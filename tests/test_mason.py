@@ -4247,6 +4247,29 @@ class Step76CrossWing(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class RefinementAfterStep76(unittest.TestCase):
+    def test_a_taller_cross_wing(self):
+        b = compile_file(os.path.join(STEPS, 'step76b_taller_cross_wing.mason'))
+        x, wb, w = b.box, b.wing.box, b.world
+        self.assertEqual((wb.x0, wb.x1, wb.top, x.top), (4, 10, 6, 3))
+        self.assertEqual((b.roof.ridge_y, b.wing.roof_y), (6, 10))
+        for y in range(x.top + 1, wb.top + 1):                                 # its walls up through the hall's roof
+            self.assertEqual(w.get(7, y, x.z1).name, 'stone_bricks')
+        self.assertEqual(w.get(7, 9, x.z1).name, 'stone_bricks')              # its front gable over the hall's ridge
+        self.assertEqual(w.get(7, 10, x.z1).name, 'oak_slab')
+        self.assertIsNone(w.get(7, x.top, x.z1 + 1))                           # no hall eave inside it
+
+    def test_errors(self):
+        two = 'box: 9 wide, 6 deep, 4 tall\n'
+        for said, msg in (('wing: right, 5 wide, 3 deep, 7 tall', 'Only a wing at the back'),
+                          ('storeys: 2\nwing: back, 5 wide, 3 deep, 7 tall', 'one storey so far'),
+                          ('wing: back, 5 wide, 3 deep, 7 tall, 8 tall', 'extra'),
+                          ('wing: back, 5 wide, 3 deep, 2 tall\nwindows: 1 per wall, 2 tall', 'at least 3 tall')):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text(two + said + '\n')
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

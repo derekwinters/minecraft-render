@@ -129,7 +129,8 @@ def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs
         fail('windows', "there is no upstairs: add 'storeys: 2'")
     full = range(box.storeys - bool(box.upper))         # a half storey's windows may reach into a gable
     tall = max([windows.of(s, 'tall') for s in full])
-    if tall >= box.height:                          # a row of wall under each, from the floor
+    low = min(box.height, wing.box.height) if wing else box.height   # a lower wing's walls too
+    if tall >= low:                                 # a row of wall under each, from the floor
         fail('windows', f'a window {tall} tall needs a storey at least {tall + 1} tall: '
                         f'windows start 1 block above the floor')
     stack = ch.against if ch else []                # the wall the chimney stands against

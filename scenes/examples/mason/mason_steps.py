@@ -292,7 +292,7 @@ def _labels(b, view):
                          else (bx + 0.5, by + 2, bz + 0.1), side='right'))
     if b.wing and b.wing.cross:                       # behind the box: its gable over the box's roof
         wb = b.wing.box
-        out.append(L(line(b, 'wing', f'x = {wb.x0} to {wb.x1}, ridge at y = {b.wing.roof_y}'),
+        out.append(L(line(b, 'wing', f'ridge at y = {b.wing.roof_y}, x = {wb.x0} to {wb.x1}'),
                      ((wb.x0 + wb.x1 + 1) / 2, b.wing.roof_y + 0.5, wb.z0 + 1.5), side='right'))
     elif b.wing:
         wb = b.wing.box

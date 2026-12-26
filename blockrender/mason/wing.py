@@ -36,6 +36,7 @@ class Wing:
     wide: int             # along x: how far a side wing sticks out; a cross wing's width
     deep: int             # along z: a side wing's depth; how far a cross wing sticks out
     storeys: int = 0      # fewer storeys than the box; 0 means as many
+    tall: int = 0         # a cross wing's walls' own height; 0 means the box's
     box: Box | None = None   # the wing as a box (the shared wall included), set when built
     roof_y: int = 0       # y of its roof's ridge (a shed's high side), set when built
     shed_y: tuple = ()    # (low, high): y of a shed's outer and inner rows, set when built
@@ -48,29 +49,39 @@ class Wing:
         """Where the box's roof stops for a cross wing -> keep_out(x, z): over
         the wing behind the shared wall, between its side walls."""
         b = self.box
-        return lambda x, z: self.cross and b.x0 <= x <= b.x1 and z > box.z1
+        return lambda x, z: self.cross and b.height >= box.height and b.x0 <= x <= b.x1 and z > box.z1
 
 
 # ------------------------------------------------------------------ reading
 def read_wing(src, n, value):
     """'right, 5 wide, 3 deep, 1 storey' (any order; the storeys may be left
-    out: as many as the box), or 'back, 7 wide, 4 deep' -> a Wing."""
-    storeys, rest, example = 0, [], 'wing: right, 5 wide, 3 deep, 1 storey'
+    out: as many as the box), or 'back, 7 wide, 4 deep, 11 tall' -> a Wing."""
+    storeys, tall, rest, example = 0, 0, [], 'wing: right, 5 wide, 3 deep, 1 storey'
     for p in _phrases(value):
+        t = re.fullmatch(r'(\d+)(?: blocks?)? (?:tall|high)', p)
+        if t and tall:
+            _err(src, n, f"'{p}' is extra: say how tall once, like 'wing: back, 7 wide, 4 deep, 11 tall'")
+        if t:
+            tall = int(t[1])
+            continue
         if re.search(r'\b(roof|shed|lean-to|gable|hip|flat)\b', p):
             _err(src, n, "the wing's roof goes on the roof line, like 'roof: gable, oak, shed on the wing'")
         m = re.fullmatch(r'(\d+)[\s-]+(storey|story|stories|storeys)( tall| high)?', p)
         if not m and re.search(r'\b(storey|story|stories|storeys|floors?|lower)\b|\d+ (tall|high)', p):
             _err(src, n, f"a wing's storeys are as tall as the box's; for a lower wing, say how many "
-                         f"storeys, like '{example}'")
+                         f"storeys, like '{example}', or for a wing at the back, how tall its walls are, "
+                         f"like 'wing: back, 7 wide, 4 deep, 11 tall'")
         if m and storeys:
             _err(src, n, f"'{p}' is extra: say how many storeys once, like '{example}'")
         if _place(p, ('front',)) == 'front':
             _err(src, n, "a wing goes on the left, the right or the back so far: write it like "
                          "'wing: back, 7 wide, 4 deep'")
         storeys, rest = (int(m[1]), rest) if m else (storeys, rest + [_place(p, SIDES)])
+    if tall and 'back' not in rest:
+        _err(src, n, f"a wing's storeys are as tall as the box's; for a lower wing, say how many storeys, "
+                     f"like '{example}'. Only a wing at the back has walls of its own height so far")
     size, side = _sizes(src, n, ', '.join(rest), 'wing: right, 5 wide, 3 deep', ('wide', 'deep'), SIDES)
-    return Wing(side, size['wide'], size['deep'], storeys)
+    return Wing(side, size['wide'], size['deep'], storeys, tall)
 
 
 # ------------------------------------------------------------------ laying out
@@ -95,8 +106,11 @@ def join_wing(site, box, wing, fail):
     that); no more storeys than the box, and on the site."""
     if wing.storeys > box.storeys:
         fail('wing', f"a wing can have as many storeys as the box ({box.storeys}) but no more")
+    if wing.tall and (box.storeys > 1 or box.setback):
+        fail('wing', "a wing of its own height goes on a house of one storey so far: leave out 'tall', "
+                     "or say how many storeys")
     if wing.cross:
-        wing.box = dataclasses.replace(box, width=wing.wide, depth=wing.deep + 1, z0=box.z1,
+        wing.box = dataclasses.replace(box, width=wing.wide, depth=wing.deep + 1, z0=box.z1, height=wing.tall or box.height,
                                        x0=box.x0 + (box.width - wing.wide) // 2,
                                        storeys=wing.storeys or box.storeys, jetty=0)
     else:
@@ -115,7 +129,8 @@ def open_into_wing(w, box, wing):
     if wing.cross:
         b = wing.box
         for i in range(b.storeys):
-            w.clear(b.x0 + 1, box.storey_base(i), box.z1, b.x1 - 1, box.storey_base(i) + box.height_of(i) - 1, box.z1)
+            w.clear(b.x0 + 1, box.storey_base(i), box.z1, b.x1 - 1,
+                    box.storey_base(i) + min(box.height_of(i), b.height_of(i)) - 1, box.z1)
         return
     shared = box.x1 if wing.right else box.x0
     for i in range(wing.box.storeys):
@@ -140,6 +155,9 @@ def build_wing_roof(src, n, w, box, wing, roof):
                  keep_out=lambda x, z: z < box.z1)
         for (x, y, z), blk in scratch.items():          # over the box's roof on the shared wall
             w.put(x, y, z, blk.name, **blk.props)
+        for x in range(b.x0, b.x1 + 1):                 # a taller wing's walls up through the box's roof
+            for y in range(box.top + 1, b.top + 1):
+                w.put(x, y, box.z1, b.corners_of(0) if x in (b.x0, b.x1) else b.walls_of(0))
         wing.roof_y = r.ridge_y
         if roof.crenellated:
             crenellate(w, b, r.ridge_y + 1, b.walls_of(b.storeys - 1), lambda x, z: z <= box.z1)
