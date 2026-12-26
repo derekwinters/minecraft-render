@@ -16,6 +16,7 @@
   .box { background: #fff; border: 1px solid #ddd6c8; border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
   .big { font-size: 15px; font-weight: 600; }
   .muted { color: #666; }
+  #hand.off { opacity: 0.45; }
   .row { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
   input[type=range] { flex: 1; min-width: 0; }
   button { font: inherit; padding: 3px 8px; border: 1px solid #bdb6a6; background: #fff; border-radius: 6px; cursor: pointer; color: #222; }
@@ -83,6 +84,7 @@
   <h2>Layer</h2>
   <div id="layerslot"><div class="row" id="layerrow"><button id="ydn" title="one layer down (also: PageDown / S)">&minus;</button><input type="range" id="ys" aria-label="layer"><button id="yup" title="one layer up (also: PageUp / W)">+</button><span id="yval"></span></div></div>
   <div class="row"><label><input type="checkbox" id="only"> This layer only (layers below ghosted)</label></div>
+  <div class="row" id="handrow" hidden><label><input type="checkbox" id="showhand" checked> Show hand-placed items (entities, decor)</label></div>
   <div class="row"><button id="all">Show whole build</button></div>
   <h2>Camera</h2>
   <div class="row" style="flex-wrap:wrap">
@@ -93,6 +95,7 @@
   <h2>Materials</h2>
   <div class="row"><button id="tl" class="on">This layer</button><button id="tw">Whole build</button></div>
   <div id="mat"></div>
+  <div id="hand"></div>
   <div class="muted" id="unm" style="margin-top:8px"></div>
   </div>
 </div>
@@ -106,6 +109,8 @@
 const D = /*__DATA__*/null;
 const O = D.origin, SZ = D.size, PAL = D.palette;
 const NB = D.blocks.length / 4;
+// layer range: the files' box, grown for any place-by-hand item outside it
+const YLO = D.ylo !== undefined ? D.ylo : O[1], YHI = D.yhi !== undefined ? D.yhi : D.max[1];
 const BG = [236/255, 233/255, 226/255];
 const $ = id => document.getElementById(id);
 
@@ -116,9 +121,10 @@ $('place').innerHTML =
   '<div class="big">Paste corner: X ' + O[0] + ' &nbsp;Y ' + O[1] + ' &nbsp;Z ' + O[2] + '</div>' +
   '<div class="muted">the minimum corner (north-west, bottom) of the box</div>' +
   '<div>World box X ' + O[0] + '..' + D.max[0] + ', Y ' + O[1] + '..' + D.max[1] + ', Z ' + O[2] + '..' + D.max[2] + '</div>' +
-  '<div>Size ' + SZ[0] + ' (E-W) &times; ' + SZ[1] + ' (up) &times; ' + SZ[2] + ' (N-S) &middot; ' + D.total + ' blocks</div>' +
+  '<div>Size ' + SZ[0] + ' (E-W) &times; ' + SZ[1] + ' (up) &times; ' + SZ[2] + ' (N-S) &middot; ' + D.total + ' blocks' +
+  (D.hand_total ? ' + ' + D.hand_total + ' to place by hand' : '') + '</div>' +
   '<div class="muted">Minecraft axes: +X east, +Z south, +Y up (as in game, not mirrored)</div>';
-if (D.unmapped && D.unmapped.length) $('unm').textContent = 'Not exported: ' + D.unmapped.join('; ');
+if (D.unmapped && D.unmapped.length) $('unm').textContent = 'Not in the .litematic / .nbt: ' + D.unmapped.join('; ');
 
 // ------------------------------------------------------------ occupancy
 const occ = new Map();
@@ -201,10 +207,11 @@ const FACES = [ // corner offsets (0/1 of lo/hi) per face, two triangles
   [[1,0,1],[1,1,1],[0,1,1],[0,0,1]], [[0,0,0],[0,1,0],[1,1,0],[1,0,0]]];
 const STEP = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 function buildMesh(translucent) {
-  const v = [];   // x y z face r g b a id y cap tile (12 floats)
+  const v = [], hv = [];   // x y z face r g b a id y cap tile (12 floats); hv: place-by-hand items, drawn last
   for (let i = 0; i < NB; i++) {
     const b = D.blocks, x = b[4*i], y = b[4*i+1], z = b[4*i+2], e = PAL[b[4*i+3]];
     if ((e.alpha < 1) !== translucent) continue;
+    const out = e.hand ? hv : v;
     for (const bx of e.boxes) {
       for (let f = 0; f < 6; f++) {
         let cap = 0;
@@ -216,15 +223,19 @@ function buildMesh(translucent) {
         }
         const col = f === 2 || f === 3 ? e.top : e.side;
         const q = FACES[f].map(c => [x + bx[0] + c[0] * (bx[3] - bx[0]), y + bx[1] + c[1] * (bx[4] - bx[1]), z + bx[2] + c[2] * (bx[5] - bx[2])]);
-        const tile = ATLAS && e.tile !== undefined ? e.tile + (f === 2 || f === 3 ? 0 : 1) : -1;
+        const t0 = bx.length > 6 ? bx[6] : e.tile;   // a box may carry its own texture (armour stand: wood / plate)
+        const tile = ATLAS && t0 !== undefined ? t0 + (f === 2 || f === 3 ? 0 : 1) : -1;
         const cc = tile >= 0 ? [1, 1, 1] : [col[0] / 255, col[1] / 255, col[2] / 255];
-        for (const k of [0, 1, 2, 0, 2, 3]) v.push(q[k][0], q[k][1], q[k][2], f, cc[0], cc[1], cc[2], e.alpha, i, y, cap, tile);
+        for (const k of [0, 1, 2, 0, 2, 3]) out.push(q[k][0], q[k][1], q[k][2], f, cc[0], cc[1], cc[2], e.alpha, i, y, cap, tile);
       }
     }
   }
+  const nb = v.length / 12;
+  for (const x of hv) v.push(x);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
-  return { buf, n: v.length / 12 };
+  // hand-placed items sit after the first nb vertices: hiding them only shortens the draw
+  return { buf, n: v.length / 12, nb };
 }
 let opaque, glass;
 function buildAll() { opaque = buildMesh(false); glass = buildMesh(true); }
@@ -301,14 +312,24 @@ const VIEWS = { n: [Math.PI, 0.35], s: [0, 0.35], e: [Math.PI / 2, 0.35], w: [-M
 
 // ------------------------------------------------------------ layers
 const ys = $('ys');
-ys.min = O[1]; ys.max = D.max[1]; ys.value = D.max[1];
-let maxY = SZ[1] - 1, only = false, sel = -1, pinned = -1, matMode = 'layer';
-function setY(wy) { wy = Math.max(O[1], Math.min(D.max[1], wy)); ys.value = wy; maxY = wy - O[1]; $('yval').textContent = 'Y ' + wy; materials(); draw(); }
+ys.min = YLO; ys.max = YHI; ys.value = YHI;
+let maxY = SZ[1] - 1, only = false, sel = -1, pinned = -1, matMode = 'layer', showHand = true;
+function setY(wy) { wy = Math.max(YLO, Math.min(YHI, wy)); ys.value = wy; maxY = wy - O[1]; $('yval').textContent = 'Y ' + wy; materials(); draw(); }
 ys.oninput = () => setY(+ys.value);
 $('ydn').onclick = () => setY(+ys.value - 1);
 $('yup').onclick = () => setY(+ys.value + 1);
-$('all').onclick = () => { $('only').checked = false; only = false; setY(D.max[1]); };
+$('all').onclick = () => { $('only').checked = false; only = false; setY(YHI); };
 $('only').onchange = () => { only = $('only').checked; draw(); };
+// entities and non-vanilla decor: a cheap show / hide (no mesh rebuild); hidden ones are not picked either
+function setShowHand(on) {
+  showHand = on; $('showhand').checked = on; $('hand').classList.toggle('off', !on);
+  const isHand = i => i >= 0 && PAL[D.blocks[4*i+3]].hand;
+  if (!on && isHand(pinned)) { pinned = -1; showInfo(-1, false); }
+  if (!on && isHand(sel)) sel = pinned;
+  draw();
+}
+if (D.hand_total) $('handrow').hidden = false;
+$('showhand').onchange = () => setShowHand($('showhand').checked);
 $('tl').onclick = () => { matMode = 'layer'; $('tl').className = 'on'; $('tw').className = ''; materials(); };
 $('tw').onclick = () => { matMode = 'all'; $('tw').className = 'on'; $('tl').className = ''; materials(); };
 document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = VIEWS[b.dataset.v]; C.yaw = v[0]; C.pitch = v[1]; draw(); });
@@ -321,10 +342,11 @@ function pretty(n) { return n.replace(/_/g, ' '); }
 function rgb(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
 function stacks(n) { const s = Math.floor(n / 64), r = n % 64; return s ? (s + '&times;64' + (r ? ' + ' + r : '')) : ''; }
 function materials() {
-  const cnt = new Map(), col = new Map();
+  const cnt = new Map(), col = new Map(), hand = new Map();
   for (let i = 0; i < NB; i++) {
     const b = D.blocks, e = PAL[b[4*i+3]];
     if (matMode === 'layer' && b[4*i+1] !== maxY) continue;
+    if (e.hand) { const h = hand.get(e.id) || { n: 0, e }; h.n++; hand.set(e.id, h); continue; }
     if (!e.count) continue;
     cnt.set(e.item, (cnt.get(e.item) || 0) + e.count);
     if (!col.has(e.item)) col.set(e.item, e.side);
@@ -334,6 +356,14 @@ function materials() {
   const head = matMode === 'layer' ? 'Layer Y ' + (maxY + O[1]) : 'Whole build';
   $('mat').innerHTML = '<div class="muted">' + head + ': ' + tot + ' items</div><table>' +
     rows.map(r => '<tr><td><span class="sw" style="background:' + rgb(col.get(r[0])) + '"></span>' + pretty(r[0]) + '</td><td class="n">' + r[1] + '</td><td class="n muted">' + stacks(r[1]) + '</td></tr>').join('') + '</table>';
+  // entities and library-only decor: not blocks, not in the .litematic / .nbt
+  if (!D.hand_total) { $('hand').innerHTML = ''; return; }
+  const hr = [...hand.values()].sort((a, b) => b.n - a.n);
+  let hn = 0; hr.forEach(h => hn += h.n);
+  $('hand').innerHTML = '<h2>Place by hand (entities / non-vanilla decor)</h2>' +
+    '<div class="muted">' + head + ': ' + (hn ? hn + ' to place by hand' : 'none') + ' &middot; not in the .litematic / .nbt</div>' +
+    (hn ? '<table>' + hr.map(h => '<tr><td><span class="sw" style="background:' + rgb(h.e.side) + '"></span>' + pretty(h.e.id) +
+      '</td><td class="n">' + h.n + '</td><td class="n muted">' + (h.e.hand === 'entity' ? 'entity' : 'decor') + '</td></tr>').join('') + '</table>' : '');
 }
 
 // touch-first devices have no hover: say "tap" and show block info over the canvas too
@@ -349,11 +379,12 @@ function showInfo(i, pin) {
   const b = D.blocks, e = PAL[b[4*i+3]];
   const X = b[4*i] + O[0], Y = b[4*i+1] + O[1], Z = b[4*i+2] + O[2];
   const name = '<div class="big"><span class="sw" style="background:' + rgb(e.side) + '"></span>' + pretty(e.id.replace('minecraft:', '')) + '</div>';
+  const hand = e.hand ? '<div><b>Place by hand</b>: ' + (e.hand === 'entity' ? 'an entity' : 'decor with no vanilla block') + ', not in the .litematic / .nbt</div>' : '';
   const props = e.props ? '<div><code>' + e.props.replace(/,/g, ', ') + '</code></div>' : '';
   const xyz = '<div style="font-size:14px;margin-top:3px">X <b>' + X + '</b> &nbsp; Y <b>' + Y + '</b> &nbsp; Z <b>' + Z + '</b></div>';
   const unpin = COARSE.matches ? 'tap empty space to unpin' : 'click empty space to unpin';
-  $('info').innerHTML = name + props + xyz + '<div class="muted">' + e.id + (pin ? ' &middot; pinned (' + unpin + ')' : '') + '</div>';
-  $('tip').innerHTML = name + props + xyz;
+  $('info').innerHTML = name + hand + props + xyz + '<div class="muted">' + e.id + (pin ? ' &middot; pinned (' + unpin + ')' : '') + '</div>';
+  $('tip').innerHTML = name + hand + props + xyz;
 }
 
 // ------------------------------------------------------------ layout (wide sidebar / compact bottom sheet)
@@ -423,12 +454,13 @@ function scene(pick) {
   gl.clearColor(pick ? 0 : BG[0], pick ? 0 : BG[1], pick ? 0 : BG[2], 1);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.disable(gl.BLEND);
-  gl.useProgram(prog); uniforms(pick); bindMesh(opaque); gl.drawArrays(gl.TRIANGLES, 0, opaque.n);
-  if (pick) { bindMesh(glass); gl.drawArrays(gl.TRIANGLES, 0, glass.n); return; }
+  const cnt = m => showHand ? m.n : m.nb;
+  gl.useProgram(prog); uniforms(pick); bindMesh(opaque); gl.drawArrays(gl.TRIANGLES, 0, cnt(opaque));
+  if (pick) { bindMesh(glass); gl.drawArrays(gl.TRIANGLES, 0, cnt(glass)); return; }
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   drawLines(grid);
   gl.useProgram(prog); uniforms(false); bindMesh(glass);
-  gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, glass.n); gl.depthMask(true);
+  gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, cnt(glass)); gl.depthMask(true);
   if (sel >= 0) {
     const b = D.blocks, x = b[4*sel], y = b[4*sel+1], z = b[4*sel+2], c = [0.1, 0.1, 0.1, 1], e = 0.02;
     const P = [[x-e,y-e,z-e],[x+1+e,y-e,z-e],[x+1+e,y+1+e,z-e],[x-e,y+1+e,z-e],[x-e,y-e,z+1+e],[x+1+e,y-e,z+1+e],[x+1+e,y+1+e,z+1+e],[x-e,y+1+e,z+1+e]];
@@ -565,8 +597,8 @@ window.addEventListener('orientationchange', () => setTimeout(layout, 120));
 if (window.ResizeObserver) { new ResizeObserver(() => { resize(); draw(); }).observe(view); new ResizeObserver(() => { if (COMPACT.matches) layout(); }).observe(side); }
 
 // test hooks (used by automated checks): window.viewer.setY(93) etc.
-window.viewer = { setY, view: v => { const a = VIEWS[v]; C.yaw = a[0]; C.pitch = a[1]; draw(); }, only: on => { $('only').checked = on; only = on; draw(); }, camera: C, draw, pickAt, open: setOpen, state: () => ({ pinned, sel, compact: COMPACT.matches, open: document.body.classList.contains('open') }) };
-showInfo(-1, false); setOpen(false); setY(D.max[1]);
+window.viewer = { setY, view: v => { const a = VIEWS[v]; C.yaw = a[0]; C.pitch = a[1]; draw(); }, only: on => { $('only').checked = on; only = on; draw(); }, showHand: setShowHand, camera: C, draw, pickAt, open: setOpen, state: () => ({ pinned, sel, showHand, compact: COMPACT.matches, open: document.body.classList.contains('open') }) };
+showInfo(-1, false); setOpen(false); setY(YHI);
 </script>
 </body>
 </html>
