@@ -14,16 +14,28 @@ spires in its corners and the tallest spire in the middle.
 It is a separate style from greymantle: its own palette (`roles.py`), its own
 builder (`castle/castle.py`) and its own pages. "Palespire" is a working name.
 
-On `main` the style holds two modules, both from the same builder:
+On `main` the style holds three modules:
 
 - **Twin-tower castle** (`castle/`): the two towers and the curtain wall.
-- **Tower**: one tower on its own, to reuse in other layouts.
+- **Tower**: one tower on its own, to reuse in other layouts (same builder).
+- **Tower hall** (`tower_hall/`): a one-storey stone hall with a gently
+  pitched deepslate brick gable and a slender 2-storey corner tower, written
+  in Mason (`tower_hall/tower_hall.mason`) with only the words Mason has so
+  far. First designed as a store (netherite upgrades, netherrack,
+  cobblestone and dirt, and copper), it can serve as a workshop, guild hall
+  and so on. See `tower_hall/README.md` for what Mason can't say yet.
+
+Mason buildings take their blocks from the style's theme,
+`palespire.theme` (`theme: palespire`): stone walls on a stone brick foot,
+stone brick corners and trim, spruce floors and a steep deepslate brick roof,
+from the roles below.
 
 Render and export with
 
 ```
 python -m blockrender scenes/palespire/castle/castle_renders.py
 python -m blockrender scenes/palespire/castle/castle_export.py
+python -m blockrender scenes/palespire/tower_hall/tower_hall_mason.py
 ```
 
 ## What makes it Palespire

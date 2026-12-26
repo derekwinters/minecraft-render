@@ -2,12 +2,13 @@
 # picture (two square towers with corner pilasters and pointed-arch recesses,
 # corner turrets on stepped corbels, lit belfry slits and clusters of deepslate
 # brick spires, joined by a lower crenellated curtain wall). Plain stone walls
-# and deepslate brick roofs (USER). Its own palette (roles.py) and builder (castle/castle.py); it
+# and deepslate brick roofs (USER). Its own palette (roles.py), builder (castle/castle.py) and Mason
+# theme (palespire.theme, used by the tower hall written in Mason); it
 # shares no code or docs with greymantle, and is told apart from it by shape and
 # height, not materials (README: What makes it Palespire). "palespire" is a working name.
 # Spec: docs/tools/style-manifest.md.
 title = "Palespire"
-summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle and its tower."
+summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle, its tower and the tower hall, written in Mason."
 order = 30
 hero = "twin-tower-castle/palespire_castle_iso.png"
 
@@ -58,3 +59,28 @@ exports = [
   "out/palespire_tower_3d/palespire_tower_placement.txt",
 ]
 readme = "castle/TOWER.md"
+
+# ------------------------------------------------------------------ the tower hall
+# Named generically (USER: "This could be a lot of things besides just a store"); first designed as a store.
+# Written in Mason (tower_hall/tower_hall.mason, theme palespire.theme) with only the words Mason has today: a
+# test of the language, to be upgraded later (USER). Goods list USER; one storey and a tower USER; 4 blocks of open air USER; walls a row taller after "Is it 4 blocks high before starting the ceiling on 5?" USER (no ceiling in Mason yet, #204); smaller box, shallower roof and shorter tower USER; 2-storey tower USER ("Try 2 storey tower not 3"); the rest ESTIMATES.
+[[module]]
+id = "tower-hall"
+title = "Tower hall"
+summary = "A one-storey hall with a corner tower, written in Mason. First designed as a store selling netherite upgrades, netherrack, cobblestone and dirt, and copper, it can serve other uses: a shop, workshop, guild hall and so on. A 7 x 9 stone hall on one chunk, one storey with 5 blocks of open air to the eaves, open to the roof (Mason has no ceiling yet), with a gently pitched deepslate brick gable facing the street (ridge y 8), a door front and back, 3-tall windows with stone brick trim and a 3 x 3 tower at the front-left corner, 2 storeys, its walls to y 10 just above the ridge and its hip roof to y 12 (no way up yet). No arches, pilasters, turrets, spires or fittings yet: Mason can't say them."
+scene = ["tower_hall/tower_hall_mason.py"]
+outputs = [
+  { glob = "out/palespire_tower_hall_iso.png", caption = "From the front-left; each label quotes its line of tower_hall.mason" },
+  { glob = "out/palespire_tower_hall_iso_back.png", caption = "From the back-right: the goods door, the side windows and the tower's hip roof" },
+  { glob = "out/palespire_tower_hall_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/palespire_tower_hall_side.png", caption = "Left side elevation with block rulers" },
+  { glob = "out/palespire_tower_hall_section.png", caption = "Front and left walls cut away: the one-storey hall, open into the roof, and the tower's floors" },
+]
+hero = "palespire_tower_hall_iso.png"
+exports = [
+  "out/palespire_tower_hall_3d/palespire_tower_hall.litematic",
+  "out/palespire_tower_hall_3d/palespire_tower_hall*.nbt",
+  "out/palespire_tower_hall_3d/palespire_tower_hall_viewer.html",
+  "out/palespire_tower_hall_3d/palespire_tower_hall_placement.txt",
+]
+readme = "tower_hall/README.md"
