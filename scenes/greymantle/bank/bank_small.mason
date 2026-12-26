@@ -18,5 +18,5 @@ floor: polished andesite, stone bricks upstairs, 2 thick, under the roof   # hal
 door: front, 2 wide                  # DOOR_X 7..8, the theme's dark oak
 windows: iron bars, 2 tall, 2 wide, none at the front, 1 at the back, 1 on each side   # bars z 7..8 in the sides, x 7..8 at the back, Y fl + 1 and + 2
 roof: flat, stone bricks, parapet    # the roof surface Y 112, PARAPET_ROWS 1
-tower: every corner, 3 wide, 4 storeys, standing out, crenellated   # TOWER 3 at TOWERS (x 2..4 / 11..13, z 2..4 / 11..13), to TOWER_TOP Y 116, corner merlons
+tower: every corner, 3 wide, 23 tall, standing out, crenellated   # TOWER 3 at TOWERS (x 2..4 / 11..13, z 2..4 / 11..13); masonry Y 94..116 (TOWER_TOP): 23 rows, corner merlons Y 117
 yard: grass, gravel lane 2 wide      # the pad's grass on the usable 12 x 12, BORDER 2 of gravel lane

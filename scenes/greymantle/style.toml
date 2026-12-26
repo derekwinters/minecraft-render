@@ -144,7 +144,7 @@ scene = ["bank/bank_small_mason.py"]
 outputs = [
   { glob = "out/bank_small_mason_compare.png", caption = "The Python small bank (left) and the same massing written in Mason, bank_small.mason (right): the 10 x 10 three-storey stone block on its deepslate podium, floors 2 thick, the parapet round the flat roof, a 3 x 3 tower at every corner standing a block out of both walls to a crenellated top, the double door and barred windows; no portico, bands, quoins, vault or rooms yet" },
   { glob = "out/bank_small_mason_iso.png", caption = "The Mason small bank; each label quotes its line of bank_small.mason" },
-  { glob = "out/bank_small_mason_front.png", caption = "Front elevation with rulers: the corner towers to y 24 and their merlons at y 25, the walls to y 18, the deck the roof slab's top row at y 18, the parapet on the walls at y 19" },
+  { glob = "out/bank_small_mason_front.png", caption = "Front elevation with rulers: the corner towers to y 23 (23 tall) and their merlons at y 24, the walls to y 18, the deck the roof slab's top row at y 18, the parapet on the walls at y 19" },
 ]
 
 [[render]]

@@ -2012,7 +2012,7 @@ floor: polished andesite, stone bricks upstairs, 2 thick, under the roof
 door: front, 2 wide
 windows: iron bars, 2 tall, 2 wide, none at the front, 1 at the back, 1 on each side
 roof: flat, stone bricks, parapet
-tower: every corner, 3 wide, 4 storeys, standing out, crenellated
+tower: every corner, 3 wide, 23 tall, standing out, crenellated
 yard: grass, gravel lane 2 wide
 ```
 
@@ -2028,7 +2028,8 @@ Y 94, 100 and 106 (`F0`, `F1`, `F2`), each slab 2 thick (`SLAB`) and the
 roof slab at Y 110..111 the deck, walked on at Y 112 (`ROOF`), the
 parapet on the walls round it (step 84); the weathered stone bricks with no base course; the
 polished andesite hall floor; the four 3 x 3 towers (`TOWER`, `TOWERS`)
-a block out of both walls, from the podium; the dark oak double door at
+a block out of both walls, from the podium, their masonry to Y 116
+(`TOWER_TOP`, `23 tall`, step 85) and the corner merlons on Y 117; the dark oak double door at
 x 7..8 (`DOOR_X`); the barred window pairs in the sides (z 7..8) and the
 back (x 7..8), 2 rows over each floor; the grass and the gravel lane.
 
@@ -2036,7 +2037,7 @@ What differs, or the Python small bank has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| The towers' masonry to Y 116, merlons on Y 117 with coping slabs; Mason's towers are whole storeys, to Y 117, merlons Y 118 | `tower: ..., 23 tall` (rows, as a turret's; #223) |
+| The coping slabs on the towers' merlons | #210 |
 | The portico: two diorite columns of a giant order with capitals, an entablature and cornice from tower to tower, steps between | `portico:` (#155) |
 | Deepslate brick bands at each slab's lower row and round the towers, long and short andesite quoins, a coping on the parapet | `walls: ..., deepslate brick band at every floor` (#224); `corners: ..., long and short`; #210 |
 | No windows on the vault floor, the front's pair over the door on the first floor only; Mason's windows are the same on every storey above the ground | windows storey by storey |
@@ -5959,3 +5960,14 @@ corner, 3 wide, 13 tall, standing out, crenellated`, each tower's walls
 | in a corner, outside or standing out | The rule is the tower's, not one kind's. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 38: the small bank's towers in rows
+
+Step 85 counted the **small bank**'s towers in rows (`tower: every
+corner, 3 wide, 23 tall, standing out, crenellated`): their masonry Y 94
+to 116 as the Python's `TOWER_TOP`, the corner merlons on Y 117, where
+before they were whole storeys, a row high. Cells in common with the
+Python small bank's: 0.842 before and after (1722 of 2046 cells, then
+1706 of 2026: the towers a row lower, but their tops less solid than
+the Python's solid towers); cells holding the same block 848 before and
+after. No other file's blocks changed.

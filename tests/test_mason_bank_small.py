@@ -46,7 +46,9 @@ class MasonSmallBank(unittest.TestCase):
         self.assertEqual(t.footprint(self.b.box), K.tower_cells())
         k = t.boxes[0]
         self.assertEqual(k.base + G, K.F0)                                      # from the podium
-        self.assertEqual(k.top + G, K.TOWER_TOP + 1)                            # a row over the Python's masonry
+        self.assertEqual(k.top + G, K.TOWER_TOP)                                # the masonry to Y 116 (23 tall, #223)
+        self.assertEqual(t.roof_y + G, K.TOWER_TOP + 1)                         # the corner merlons, Y 117
+        self.assertEqual(t.tall, K.TOWER_TOP - K.F0 + 1)
 
     def test_the_door_and_windows(self):
         b = self.b
