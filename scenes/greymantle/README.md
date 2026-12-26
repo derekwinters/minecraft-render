@@ -58,6 +58,25 @@ X 2678..2679 (Y 93), the half-landings are X 2682, Z -182..-181 at Y 96, 102, 10
 last tread up into the garret is at X 2679, Z -181 (stair block at Y 116, walked at Y 117),
 onto the garret landing at X 2678.
 
+Tall tower house material and colour styles (Dec 2026, Derek: "new styles for tall tower
+house. Different materials. Different colors"): `tall_tower_house_styles.py` builds the module
+exactly as the ward does and re-skins it by role through `castlekit.style.overrides` (wall and
+its weathering mix, quoins and band, corbels, roof, plinth, the block over the door, finials,
+door, banners, chimney cap, floors); furniture, stair and plot pad stay. Eight proposals, none
+chosen yet, all palettes ESTIMATE: A sandstone and granite, B brick and dark oak, C calcite and
+cherry, D deepslate and copper, E blackstone and gold (about 240 gold blocks), F prismarine
+coastal (pale oak trim), G mud brick and mangrove, H nether brick and crimson. None reuses the
+earlier cluster rounds' wall materials (diorite, andesite, tuff, stone). Writes one labelled
+iso and one north elevation per style, a comparison sheet and `out/tall_tower_house_styles.md`
+with block counts per style. Then Derek: "Add 10 more." Ten more proposals on the same
+module, each a new wall material and colour: I terracotta and acacia, J end stone and warped
+(teal on cream), K purpur and end stone, L birch and spruce, M bamboo, N mossy cobble ruin,
+O blue terracotta seaside, P resin brick and pale oak, Q quartz and dark oak, R lapis and
+quartz. They get their own sheet, `tall_tower_house_styles_compare_2.png` (as built + I to R),
+and their own block-count table in the notes; the palette gained procedural terracotta, end
+stone, warped, purpur, bamboo, moss, resin, lapis and quartz brick and pillar blocks and seven
+more banner colours.
+
 Then Derek: "The bottom level needs a floor." The ground storey had walked on the plot's grass
 pad inside the walls; it now has its own 2-block floor like every other storey, smooth stone
 on stone (INTERIORS.md "Floors"), over the whole 6 x 8 interior, its top at the existing
