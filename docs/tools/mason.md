@@ -2773,14 +2773,28 @@ What differs, or the Python windmill has that Mason can't say yet:
 
 ## Seeing a file
 
-One command builds everything for a Mason file, or for every `.mason`
-file in a folder, with no script of its own:
+One command builds everything for a Mason file, or for every Mason file
+in a folder, with no script of its own. A Mason file is either form:
+Mason lines (`.mason`) or the YAML form (`.mason.yaml`, `.mason.yml`).
 
 ```
 python -m blockrender.mason build scenes/greymantle/butcher/butcher.mason
+python -m blockrender.mason build scenes/examples/mason/step113_yaml.mason.yaml
 python -m blockrender.mason build scenes/examples/mason          # every step
 python -m blockrender scenes/greymantle/tavern/tavern.mason      # the same
+python -m blockrender.mason to-yaml house.mason -o house.mason.yaml
 ```
+
+| Command | What |
+|---|---|
+| `build <file-or-folder> [more ...]` | every output of each file (below); a folder means each `.mason`, `.mason.yaml` and `.mason.yml` file in it, not its subfolders. Options: `--out DIR` (default `out`), `--views standard\|all\|iso,front,...`, `--jobs N` (default one per core), `--no-exports` (pictures only), `--force` (draw unchanged outputs too), `--list` (print what it would write, and stop) |
+| `to-yaml <file.mason> [-o FILE]` | the file's YAML form, printed, or written to `FILE` (a `.mason.yaml`); it builds the same blocks ("The YAML form", above) |
+
+A YAML file is named and found like a `.mason` file: its name without
+`.mason.yaml` (`step113_yaml.mason.yaml` gives `out/mason_step113_yaml_iso.png`),
+its sidecar `<stem>.mason.toml`. When a folder holds both `x.mason` and
+its twin `x.mason.yaml`, the folder build builds only `x.mason`, so the
+pictures are not written twice; name the twin to build it on its own.
 
 It writes, under `out/` (`--out` to change):
 
@@ -2869,7 +2883,8 @@ by side.
 What a picture needs beyond the building comes from small TOML files,
 nearest last: `mason.toml` in each folder from the style folder down to
 the file's (with `[match."<glob>"]` tables for the file names that
-match), then `<stem>.mason.toml` beside the file. Every key is optional:
+match), then `<stem>.mason.toml` beside the file (`x.mason.toml` for
+`x.mason` and `x.mason.yaml` alike). Every key is optional:
 
 | Key | Default | What |
 |---|---|---|
@@ -2889,8 +2904,9 @@ every view; `scenes/greymantle/mason.toml` names the modules
 `<stem>_mason`, and each module's `<stem>.mason.toml` holds its title
 where it differs from the default and its comparison
 (`scenes/greymantle/mason_compare.py` builds the Python buildings).
-A style's `style.toml` lists a `.mason` file (or a folder of them) as
-the scene: `scene = "butcher/butcher.mason"`.
+A style's `style.toml` lists a `.mason` or `.mason.yaml` file (or a
+folder of them) as the scene: `scene = "butcher/butcher.mason"`,
+`scene = "mason/step113_yaml.mason.yaml"`.
 
 ### Same bytes, and quick
 
@@ -2910,8 +2926,9 @@ for its pictures alone drawn one after another by the old per-building
 scripts.
 
 The command never reads a building file itself: `blockrender/mason/load.py`
-maps a file to a compiled Build by its extension (`LOADERS`), so another
-format is one more reader there. From Python,
+maps a file to a compiled Build by its ending (`LOADERS`: `.mason`,
+`.mason.yaml` and `.mason.yml` all go to `compile_file`, which picks the
+reader by the name), so another format is one more reader there. From Python,
 `blockrender.mason.compile_file(path)` returns the parts and a `World`
 of blocks.
 
@@ -8569,10 +8586,10 @@ the key's line number, its text the Mason line's (a mapping turned into
 it) and its word as written the Mason line's (`room box`). `words.add`
 is the one line of `parse` both share; `words.read_any` picks the reader
 by the file's name, and `compile_text` calls it, so `compile_file` builds
-a `.mason.yaml` file and every tool built on it does too. The step
-pictures' `mason_steps.py` finds a step as `.mason` or `.mason.yaml`
-(a `.mason.yaml` beside a `.mason` of the same name is its twin, not a
-step). `step83_open_to_the_house.mason.yaml` and the cottage's twin build
+a `.mason.yaml` file and every tool built on it does too. The build
+command reads `.mason.yaml` and `.mason.yml` files like `.mason` ones
+(a `.mason.yaml` beside a `.mason` of the same name is its twin, left out
+of a folder build). `step83_open_to_the_house.mason.yaml` and the cottage's twin build
 the same blocks as their originals. Every earlier file still compiles to
 exactly the same blocks.
 

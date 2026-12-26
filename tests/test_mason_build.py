@@ -155,7 +155,7 @@ class YamlFiles(unittest.TestCase):
 
     def test_names_and_sidecar(self):
         s = settings(os.path.join(STEPS, 'step113_yaml.mason.yaml'))
-        self.assertEqual((s.name, s.title), ('mason_step113_yaml', 'Mason step 113: yaml'))
+        self.assertEqual((s.name, s.title), ('mason_step113_yaml', 'Mason step 113: the YAML form, a list of buildings'))
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, 'little_shed.mason.yml')
             with open(p, 'w') as f:
