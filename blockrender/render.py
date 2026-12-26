@@ -463,6 +463,15 @@ def _axis(vec):
     return i, float(np.sign(vec[i]))
 
 
+def _ruler_step(every, px, need):
+    """How often a ruler prints its numbers: `every`, or the first of 2, 5,
+    10, 20, 50, ... times it whose numbers `need` px apart fit blocks `px` wide."""
+    k = 1
+    while every * k * px < need and k < 10 ** 6:
+        k = next(m for m in (2, 5, 10, 20, 50, 100, 200, 500, 1000, 10 ** 6) if m > k)
+    return every * k
+
+
 def draw_ruler(canvas, cam, to_screen, world, scale, grid=True, img_off=(0, 0), fnt=None,
                geo_box=None, vfmt=None, vtitle=None, hfmt=None, htitle=None, hmap=None,
                vmap=None, every=1, major=5, size=None):
@@ -522,12 +531,14 @@ def draw_ruler(canvas, cam, to_screen, world, scale, grid=True, img_off=(0, 0), 
         x = pt(h, 0)[0]
         major = hmap(h) % major_n == 0
         draw.line([(x, by), (x, by + (12 if major else 6))], fill=line, width=2 if major else 1)
+    wide = max([draw.textlength(str(hmap(h)), font=fb) for h in hvals] or [0])
+    h_every = _ruler_step(every, abs(pt(1, 0)[0] - pt(0, 0)[0]), wide + 6)
     for h in hvals:
         xa, xb = pt(h, 0)[0], pt(h + 1, 0)[0]
         if hfmt:
             s = hfmt(h)
         else:
-            s = str(hmap(h)) if hmap(h) % every == 0 else ''
+            s = str(hmap(h)) if hmap(h) % h_every == 0 else ''
         if not s:
             continue
         f = fb if hmap(h) % major_n == 0 else fnt
@@ -544,12 +555,13 @@ def draw_ruler(canvas, cam, to_screen, world, scale, grid=True, img_off=(0, 0), 
         y = pt(0, v)[1]
         major = vmap(v) % major_n == 0
         draw.line([(lx - (12 if major else 6), y), (lx, y)], fill=line, width=2 if major else 1)
+    v_every = _ruler_step(every, abs(pt(0, 1)[1] - pt(0, 0)[1]), fb.size * 1.1)
     for v in vvals:
         ya, yb = pt(0, v)[1], pt(0, v + 1)[1]
         if vfmt:
             s = vfmt(v)
         else:
-            s = str(vmap(v)) if vmap(v) % every == 0 else ''
+            s = str(vmap(v)) if vmap(v) % v_every == 0 else ''
         if not s:
             continue
         f = fb if vmap(v) % major_n == 0 else fnt
