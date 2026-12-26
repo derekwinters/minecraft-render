@@ -65,6 +65,7 @@ class Roof:
     coping: str = ''      # slabs on the parapet, on each merlon and between them: a block, 'yes' the walls', '' none
     parapet_rows: int = 1 # the parapet's rows of wall, under its merlons or coping
     merlons: int | None = None   # merlons on the site's even (0) or odd (1) blocks; None: counted from each corner
+    ring_rows: int = 2    # a spire's or cone's rows to each ring over the walls (its eave one row)
     eaves_up: bool = False   # a sloping roof's eaves a row over the walls' top row, not level with it
     solid: bool = False   # a sloping roof or a spire filled with its block under its slopes, not hollow
     parapet_corbels: str = ''   # the parapet itself a block out on corbels in the walls' top row: their block,
@@ -92,6 +93,15 @@ def read_roof(src, n, value):
         _err(src, n, "a roof is hollow already: leave out 'not solid'")
     merlons, value = _merlons(src, n, value)
     eaves_up, value = _flag(src, n, value, EAVES_UP)
+    ring_rows, rest = 0, []
+    for p in _phrases(value):                           # '3 rows a ring': a spire's or cone's steps
+        m = re.fullmatch(r'(\d+) rows? (?:a|each|per|to each|to a) (?:ring|step|stage)', p)
+        if m and ring_rows:
+            _err(src, n, f"'{p}': say the spire's rows a ring once")
+        if m and not 1 <= int(m[1]) <= 4:
+            _err(src, n, f"'{p}': a spire's ring is 1 to 4 rows")
+        ring_rows, rest = (int(m[1]), rest) if m else (ring_rows, rest + [p])
+    value = ', '.join(rest)
     sided, rest = None, []
     for p in _phrases(value):
         m = re.fullmatch(SIDED, p)
@@ -211,6 +221,8 @@ def read_roof(src, n, value):
     if solid and kind == 'flat' and not deck:
         _err(src, n, "a flat roof is one layer: 'solid' fills a sloping roof or a spire, like 'roof: spire, "
                      "deepslate tiles, solid' or 'roof: flat, stone bricks, parapet, spire, drum 14 tall, solid'")
+    if ring_rows and kind != 'spire' and not deck:
+        _err(src, n, "only a spire climbs in rings: write it like 'roof: spire, deepslate tiles, 3 rows a ring'")
     if deck and kind != 'flat':
         _err(src, n, "a spire stands on a flat roof's deck, or is the whole roof: write 'roof: flat, stone "
                      "bricks, parapet, spire of deepslate tiles', or 'roof: spire, deepslate tiles'")
@@ -218,7 +230,7 @@ def read_roof(src, n, value):
                 wing_shed=bool(wing_shed),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
                 crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), crow_block=crow_block, coping=coping,
-                parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons, eaves_up=bool(eaves_up),
+                parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons, eaves_up=bool(eaves_up), ring_rows=ring_rows or 2,
                 corbel_block=corbel_block and _block(src, n, corbel_block), **(deck or {}))
 
 
@@ -475,7 +487,7 @@ def build_deck_spire(w, top, roof, walls):
             w.fill(x, y, z, x, y + roof.drum, z, walls)
         y += roof.drum
     deck, roof.ridge_y = roof.ridge_y, 0
-    on = Roof('spire', roof.spire_block, solid=roof.solid)
+    on = Roof('spire', roof.spire_block, solid=roof.solid, ring_rows=roof.ring_rows)
     _spire_on(w, Box(d, d, 1, x0=x0, z0=z0, base=y), on)   # its top row y: the spire starts above it
     roof.ridge_y, roof.spire_top = deck, on.ridge_y
 
@@ -596,11 +608,11 @@ def _cone_on(w, b, roof):
             if roof.solid:                              # filled under its rings, down to the walls' top
                 fill_solid(w, {c: _column_top(w, c, y0, y + 1) for c in cells(b, 0)}, y0, full)
             return
-        rows = 1 if grow > 0 else 2                     # the eave, then two rows a ring
+        rows = 1 if grow > 0 else roof.ring_rows        # the eave, then two rows a ring (or as said)
         nxt = cells(b, grow - 1)
         for x, z in sorted(here - nxt):                 # this ring: what the next one leaves
-            if rows == 2:
-                w.put(x, y, z, full)
+            for yy in range(y, y + rows - 1):
+                w.put(x, yy, z, full)
             w.put(x, y + rows - 1, z, roof.block, facing=inward(b, x, z))
         for x, z in sorted(nxt - cells(b, grow - 2)):   # backed by the next ring's blocks, no gap on a slant
             for yy in range(y, y + rows):
@@ -622,15 +634,15 @@ def _spire_on(w, box, roof):
     roof.ridge_along = 'x'
     y0 = y
     while lo <= hi:
-        rows = 1 if lo < box.x0 else 2                  # the eave, then two rows a ring
+        rows = 1 if lo < box.x0 else roof.ring_rows     # the eave, then two rows a ring (or as said)
         for u in range(lo, hi + 1):
             for v in range(lo, hi + 1):
                 if lo not in (u, v) and hi not in (u, v):
                     continue                            # inside the ring: hollow
-                if rows == 2:
-                    w.put(u, y, v + dz, full)
+                for yy in range(y, y + rows - 1):
+                    w.put(u, yy, v + dz, full)
                 if hi - lo <= 1:                        # the point (on an even width, 2 x 2)
-                    w.put(u, y + 1, v + dz, tip if tip in PALETTE else full)
+                    w.put(u, y + rows - 1, v + dz, tip if tip in PALETTE else full)
                 else:
                     w.put(u, y + rows - 1, v + dz, roof.block,
                           facing='+z' if v == lo else '-z' if v == hi else '+x' if u == lo else '-x')

@@ -2005,6 +2005,28 @@ outputs = [
   { glob = "out/mason_step118_crenellated_yard_wall_rear.png", caption = "From behind: the back wall's two merlons side by side in the middle" },
 ]
 
+[[render]]
+id = "mason-step119-three-rows-a-ring"
+title = "Mason step 119: a spire's rows a ring"
+scene = [{ path = "mason/mason_steps.py", args = ["step119_three_rows_a_ring"] }]
+outputs = [
+  { glob = "out/mason_step119_three_rows_a_ring_iso.png", caption = "Isometric view: the step 61 house, its spire three rows to each ring" },
+  { glob = "out/mason_step119_three_rows_a_ring_front.png", caption = "Front elevation with rulers: the point at y 26" },
+  { glob = "out/mason_step119_three_rows_a_ring_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step119_three_rows_a_ring_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step119b-one-row-a-ring"
+title = "Mason step 119b: one row a ring, a low cone"
+scene = [{ path = "mason/mason_steps.py", args = ["step119b_one_row_a_ring"] }]
+outputs = [
+  { glob = "out/mason_step119b_one_row_a_ring_iso.png", caption = "Isometric view: the step 88 round tower under a cone of a row to each ring" },
+  { glob = "out/mason_step119b_one_row_a_ring_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step119b_one_row_a_ring_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step119b_one_row_a_ring_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
