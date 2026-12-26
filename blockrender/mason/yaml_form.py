@@ -81,6 +81,7 @@ SIDES = {'front': 'at the front', 'back': 'at the back', 'left': 'on the left', 
 WINDOW_KEYS = ('per wall', 'tall', 'wide', 'up', 'block', 'arched', *SIDES, *(f'{k} rows' for k in SIDES),
                'between the columns', 'towers', 'slits')
 LISTS = (*SIDES, *(f'{k} rows' for k in SIDES), 'towers')   # the keys that may take a [ ] of numbers
+ROOF_LISTS = ('stages', 'stepping in', 'chamfers')           # the roof's
 
 
 def _and(nums):
@@ -128,10 +129,54 @@ def _windows(src, n, said):
 
 
 def _roof(src, n, said):
-    # {style: gable, block: oak, ridge: front to back, steep: yes}
+    # {style: gable, block: oak, ridge: front to back, steep: yes}; {style: spire, stages: [3, 2, 2],
+    # first: 1 out, stepping in: 1, chamfers: [3, 2, 1]}; stages as a list of {rows: 3, in: 1, chamfer: 2}
     out = [said.pop(k)[0] for k in ('style', 'block') if k in said]
     out += [f"ridge {said.pop('ridge')[0]}"] if 'ridge' in said else []
-    return out + _flags(src, n, said, ('steep', 'flush'))
+    out += _flags(src, n, said, ('steep', 'flush', 'solid'))
+    if 'stages' in said:
+        stages, line = said.pop('stages')
+        if stages and isinstance(stages, list) and isinstance(stages[0], tuple):   # each stage a mapping
+            stages = _stage_maps(src, stages, said)
+        out.append(f"in stages of {_and(stages if isinstance(stages, list) else [stages])} rows")
+    for k, words in (('first', 'the first {}'), ('stepping in', 'stepping in {}'), ('chamfers', 'chamfers {}')):
+        if k in said:
+            v = said.pop(k)[0]
+            out.append(words.format(_and(v) if isinstance(v, list) else v))
+    return out
+
+
+def _stage_maps(src, stages, said):
+    """[{rows: 1, out: 1, chamfer: 4}, {rows: 2}, {rows: 3, in: 2}] -> the
+    rows of each, and into `said` the first's 'first' (its in or out from
+    the walls), the others' 'stepping in' (1 when not said) and every
+    stage's 'chamfers' (all or none)."""
+    rows, steps, chamfers = [], [], []
+    for i, (st, line) in enumerate(stages):
+        for k in st:
+            if k not in ('rows', 'in', 'out', 'chamfer'):
+                _err(src, line, f"'{k}' is not a part of a stage.{_hint(k, ('rows', 'in', 'out', 'chamfer'))} "
+                                f"Its parts: rows, in, out, chamfer")
+        if 'rows' not in st:
+            _err(src, line, "each stage says its rows, like '- {rows: 3, in: 1}'")
+        if 'in' in st and 'out' in st:
+            _err(src, line, "a stage steps in or out: keep one")
+        if 'out' in st and i:
+            _err(src, line, "only the first stage stands out from the walls; each after it steps in")
+        rows.append(st['rows'])
+        if i == 0 and ('in' in st or 'out' in st):
+            said['first'] = (f"{st.get('in') or st['out']} {'in' if 'in' in st else 'out'}", line)
+        elif i:
+            steps.append(st.get('in', '1'))
+        if 'chamfer' in st:
+            chamfers.append(st['chamfer'])
+    if chamfers and len(chamfers) != len(rows):
+        _err(src, stages[0][1], "give every stage a chamfer, or none")
+    if any(s != '1' for s in steps):
+        said['stepping in'] = (steps, stages[0][1])
+    if chamfers:
+        said['chamfers'] = (chamfers, stages[0][1])
+    return rows
 
 
 def _walls(src, n, said):
@@ -155,7 +200,8 @@ FORMS = {   # the words that take a short mapping, its keys, and an example
     'windows': (_windows, (*WINDOW_KEYS, *(f'{k} upstairs' for k in WINDOW_KEYS if k not in
                            ('block', 'arched', 'towers', 'slits', 'between the columns'))),
                 '{per wall: 2, tall: 2}'),
-    'roof': (_roof, ('style', 'block', 'ridge', 'steep', 'flush'), '{style: gable, block: oak}'),
+    'roof': (_roof, ('style', 'block', 'ridge', 'steep', 'flush', 'solid', 'stages', 'first', 'stepping in',
+                     'chamfers'), '{style: gable, block: oak}'),
     'walls': (_walls, ('block', 'foot', 'upstairs', 'weathered'), '{block: stone bricks, foot: cobblestone}'),
     'storeys': (_storeys, ('count', 'set back'), '{count: 2}'),
 }
@@ -178,13 +224,21 @@ def mapping_text(src, word, node, written):
         if name not in keys:
             _err(src, k.line, f"'{name}' is not a part of the {word} mapping.{_hint(name, keys)} "
                               f"Its parts: {', '.join(keys)}")
-        many = word == 'windows' and name.removesuffix(' upstairs') in LISTS
+        many = (word == 'windows' and name.removesuffix(' upstairs') in LISTS or
+                word == 'roof' and name in ROOF_LISTS)
         if isinstance(v, Sequence) and many and v.items and all(isinstance(i, Scalar) for i in v.items):
             said[name] = ([i.text.strip().lower() for i in v.items], k.line)
             continue
+        if (isinstance(v, Sequence) and word == 'roof' and name == 'stages' and v.items
+                and all(isinstance(i, Mapping) and all(isinstance(x, Scalar) for _, x in i.items) for i in v.items)):
+            said[name] = ([({_key_text(a): x.text.strip().lower() for a, x in i.items}, i.line) for i in v.items],
+                          k.line)
+            continue
         if not isinstance(v, Scalar):
             _err(src, k.line, f"'{name}:' in the {word} mapping is one value" +
-                 (", or a list of blocks or rows, like 'front: [3, 8]'" if many else ''))
+                 (", or a list of rows, like 'stages: [3, 2, 2]', or of stages, each like '- {rows: 3, in: 1}'"
+                  if word == 'roof' and many else
+                  ", or a list of blocks or rows, like 'front: [3, 8]'" if many else ''))
         said[name] = (v.text.strip().lower(), k.line)
     if not said:
         _err(src, node.line, f"'{written}:' needs something in its mapping, like '{written}: {example}'")

@@ -22,7 +22,7 @@ from dataclasses import dataclass
 
 from ..palette import PALETTE, STAIRS_FOR
 from .box import Box
-from .plan import cells, inside, inward, rim as plan_rim
+from .plan import cells, inside, inward, ring as plan_ring, rim as plan_rim, shape_cells
 from .reading import _block, _coping, _err, _merlons, _parapet_rows, _flag, _no_stray_not, _hint, _parts, _phrases, _stair_block
 from .walls import SIDES
 
@@ -66,6 +66,9 @@ class Roof:
     parapet_rows: int = 1 # the parapet's rows of wall, under its merlons or coping
     merlons: int | None = None   # merlons on the site's even (0) or odd (1) blocks; None: counted from each corner
     ring_rows: int = 2    # a spire's or cone's rows to each ring over the walls (its eave one row)
+    stages: tuple = ()    # a spire in stages, from the bottom up: (rows, inset, chamfer) each, the inset
+                          # how far in from the walls on every side (less than 0: out), the chamfer an
+                          # octagon's corner cut (None: as its width says); () a spire of rings
     eaves_up: bool = False   # a sloping roof's eaves a row over the walls' top row, not level with it
     solid: bool = False   # a sloping roof or a spire filled with its block under its slopes, not hollow
     parapet_corbels: str = ''   # the parapet itself a block out on corbels in the walls' top row: their block,
@@ -83,6 +86,7 @@ def read_roof(src, n, value):
         if p not in ROOF_STYLES and difflib.get_close_matches(p, ROOF_STYLES, n=1, cutoff=0.75):
             _err(src, n, f"unknown roof style '{p}'.{_hint(p, ROOF_STYLES)}")
         return p if p in ROOF_STYLES else None
+    value = _join_stage_lists(value)
     value = re.sub(rf'\b(at|on|along|over) the ({SIDE}) and (?:the )?({SIDE})\b', r'\1 the \2+\3', value)
     value = re.sub(rf'\b(at|on|along|over) the ([a-z+ ]+) and (?:the )?({SIDE})\b', r'\1 the \2+\3', value)
     coping, value = _coping(src, n, value)
@@ -102,6 +106,7 @@ def read_roof(src, n, value):
             _err(src, n, f"'{p}': a spire's ring is 1 to 4 rows")
         ring_rows, rest = (int(m[1]), rest) if m else (ring_rows, rest + [p])
     value = ', '.join(rest)
+    stages, value = read_stages(src, n, value)
     sided, rest = None, []
     for p in _phrases(value):
         m = re.fullmatch(SIDED, p)
@@ -221,6 +226,14 @@ def read_roof(src, n, value):
     if solid and kind == 'flat' and not deck:
         _err(src, n, "a flat roof is one layer: 'solid' fills a sloping roof or a spire, like 'roof: spire, "
                      "deepslate tiles, solid' or 'roof: flat, stone bricks, parapet, spire, drum 14 tall, solid'")
+    if stages and kind != 'spire' and not deck:
+        _err(src, n, "only a spire goes up in stages: write it like 'roof: spire, deepslate tiles, in stages of 3, "
+                     "2 and 2 rows'")
+    if stages and ring_rows:
+        _err(src, n, "a spire in stages says each stage's rows: leave out the rows a ring")
+    if stages and flush:
+        _err(src, n, "a spire in stages has no eave of its own: its first stage stands on the walls, or say how "
+                     "far out, like 'the first 1 out'")
     if ring_rows and kind != 'spire' and not deck:
         _err(src, n, "only a spire climbs in rings: write it like 'roof: spire, deepslate tiles, 3 rows a ring'")
     if deck and kind != 'flat':
@@ -230,7 +243,7 @@ def read_roof(src, n, value):
                 wing_shed=bool(wing_shed),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
                 crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), crow_block=crow_block, coping=coping,
-                parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons, eaves_up=bool(eaves_up), ring_rows=ring_rows or 2,
+                parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons, eaves_up=bool(eaves_up), ring_rows=ring_rows or 2, stages=stages,
                 corbel_block=corbel_block and _block(src, n, corbel_block), **(deck or {}))
 
 
@@ -249,6 +262,74 @@ def parapet_on_corbels(src, n, value, part):
             got, p = (_block(src, n, m[2]) if m[2] else 'yes'), part
         out.append(p)
     return got, ', '.join(out) if got else value
+
+
+LIST = r'\d+(?:\s*(?:,\s*and|,|\band\b)\s*\d+)*'
+STAGES = r'(?:in )?(?:(\d+) )?stages,? of ([0-9+]+) rows?(?: each)?'   # 'in stages of 3+2+2 rows', 'in 4 stages of 3 rows'
+FIRST = r'(?:with )?the first(?: stage)? (\d+)(?: blocks?)? (in|out)'      # 'the first 1 out'
+STEPPING = r'(?:each )?stepping in ([0-9+]+)(?: blocks?)?'                # 'stepping in 1+2+1', 'stepping in 2'
+CHAMFERS = r'(?:with )?chamfer(?:s|ed)? (?:of )?([0-9+]+)'                # 'chamfers 4+3+3+2'
+
+
+def _join_stage_lists(value):
+    """'in stages of 3, 2 and 2 rows' -> 'in stages of 3+2+2 rows' (and the
+    lists after 'stepping in' and 'chamfers'): a list kept as one part of
+    the line, its commas and 'and' its own."""
+    return re.sub(rf'\b(stages,? of|stepping in|chamfer(?:s|ed)?(?: of)?)\s+({LIST})(?=\s*(?:rows?\b|blocks?\b|,|$))',
+                  lambda m: f"{m[1]} {'+'.join(re.findall(r'[0-9]+', m[2]))}", value)
+
+
+def read_stages(src, n, value):
+    """A spire in stages: 'in stages of 3, 2 and 2 rows' (each stage a block
+    in from the one under it, the first on the walls), 'in 4 stages of 3
+    rows', 'the first 1 out' (or '2 in'), 'stepping in 1, 2' (each stage
+    after the first, or one number for all) and 'chamfers 4, 3 and 2' (an
+    octagon's, one a stage) -> ((rows, inset, chamfer) a stage, or () when
+    the line has none; the line's other parts)."""
+    got, rest = {}, []
+    for p in _phrases(value):
+        for key, pat in (('rows', STAGES), ('first', FIRST), ('step', STEPPING), ('chamfers', CHAMFERS)):
+            m = re.fullmatch(pat, p)
+            if m:
+                if key in got:
+                    _err(src, n, f"'{p}': say the spire's {'stages' if key == 'rows' else key} once")
+                got[key] = m
+                break
+        else:
+            rest.append(p)
+    value = ', '.join(rest)
+    if not got:
+        return (), value
+    if 'rows' not in got:
+        _err(src, n, "say the spire's stages and their rows, like 'roof: spire, deepslate tiles, in stages of 3, 2 "
+                     "and 2 rows'")
+    many, rows = got['rows'][1], [int(r) for r in got['rows'][2].split('+')]
+    if many:                                            # 'in 4 stages of 3 rows'
+        if len(rows) > 1:
+            _err(src, n, f"'{got['rows'][0]}': give the rows of each stage, or a number of stages of the same rows")
+        rows = rows * int(many)
+    if not rows or not all(1 <= r <= 12 for r in rows):
+        _err(src, n, "a stage is 1 to 12 rows, like 'in stages of 3, 2 and 2 rows'")
+    first = 0
+    if 'first' in got:
+        first = int(got['first'][1]) * (-1 if got['first'][2] == 'out' else 1)
+        if first < -2:
+            _err(src, n, "a spire's first stage stands at most 2 out from the walls")
+    steps = [int(s) for s in got['step'][1].split('+')] if 'step' in got else [1]
+    if len(steps) == 1:
+        steps = steps * (len(rows) - 1)
+    if len(steps) != len(rows) - 1:
+        _err(src, n, f"say how far in each stage after the first steps, {len(rows) - 1} numbers, or one for all, "
+                     f"like 'stepping in 1'")
+    chamfers = [None] * len(rows)
+    if 'chamfers' in got:
+        chamfers = [int(c) for c in got['chamfers'][1].split('+')]
+        if len(chamfers) != len(rows):
+            _err(src, n, f"say a chamfer for each of the {len(rows)} stages, like 'chamfers {', '.join(['3'] * len(rows))}'")
+    insets = [first]
+    for s in steps:
+        insets.append(insets[-1] + s)
+    return tuple(zip(rows, insets, chamfers)), value
 
 
 def _deck_spire(src, n, value):
@@ -406,7 +487,9 @@ def build_roof(w, box, roof, keep_out=lambda x, z: False):
         return
     deck = corbel_out(w, top, roof, box.walls_of(box.storeys - 1)) if roof.corbel else \
         corbel_course(w, top, roof.parapet_corbels, box.walls_of(box.storeys - 1), keep_out) if roof.parapet_corbels else top
-    if roof.style == 'spire':
+    if roof.style == 'spire' and roof.stages:          # over a floor under the roof, from its top row
+        _stages_on(w, deck, roof, deck.top + (0 if box.lid else 1))
+    elif roof.style == 'spire':
         _spire_on(w, deck, roof)
     else:
         _roof_on(w, deck, roof, keep_out)
@@ -472,6 +555,9 @@ def check_deck_spire(top, roof, fail):
     if roof.spire and not 2 <= deck_spire_square(top, roof)[2] <= room:
         fail('roof', f"the spire stands on the deck, inside its edge: make it 2 to {room} wide"
              if room >= 2 else "the deck is too small for a spire: make the box wider")
+    if roof.spire and roof.stages:
+        x0, z0, d = deck_spire_square(top, roof)
+        check_stages(Box(d, d, 1, x0=x0, z0=z0), roof.stages, fail)
 
 
 def build_deck_spire(w, top, roof, walls):
@@ -487,8 +573,9 @@ def build_deck_spire(w, top, roof, walls):
             w.fill(x, y, z, x, y + roof.drum, z, walls)
         y += roof.drum
     deck, roof.ridge_y = roof.ridge_y, 0
-    on = Roof('spire', roof.spire_block, solid=roof.solid, ring_rows=roof.ring_rows)
-    _spire_on(w, Box(d, d, 1, x0=x0, z0=z0, base=y), on)   # its top row y: the spire starts above it
+    on = Roof('spire', roof.spire_block, solid=roof.solid, ring_rows=roof.ring_rows, stages=roof.stages)
+    under = Box(d, d, 1, x0=x0, z0=z0, base=y)          # its top row y: the spire starts above it
+    _stages_on(w, under, on, under.top + 1) if on.stages else _spire_on(w, under, on)
     roof.ridge_y, roof.spire_top = deck, on.ridge_y
 
 
@@ -552,13 +639,15 @@ def crenellate(w, box, y, block, keep_out=lambda x, z: False, parity=None):
                 w.put(x, y, z, block)
 
 
-def check_spire(box, wing, fail, word='roof', what='box'):
-    """A spire stands on a square of odd width (so it ends in a point), on
-    a box with no wing so far."""
+def check_spire(box, wing, fail, word='roof', what='box', stages=()):
+    """A spire stands on a square of odd width (so it ends in a point; in
+    stages, any width its stages fit), on a box with no wing so far."""
+    if stages:
+        check_stages(box, stages, fail, word)
     if box.width != box.depth:
         fail(word, f'a spire stands on a square: make the {what} as wide as it is deep '
                    f'({box.width} wide, {box.depth} deep)')
-    if box.width % 2 == 0:
+    if box.width % 2 == 0 and not stages:
         fail(word, f'a spire ends in a point over an odd width: make the {what} {box.width - 1} or '
                    f'{box.width + 1} wide')
     if wing:
@@ -572,6 +661,9 @@ def _roof_on_plan(w, box, b, roof):
     parapet, the walls' block a row up round the ring and slabs inside it
     (over a floor under the roof, that floor is the deck: only the
     parapet); or a cone (see _cone_on)."""
+    if roof.style == 'spire' and roof.stages:          # over a floor under the roof, from its top row
+        _stages_on(w, b, roof, b.top + (0 if box.lid else 1))
+        return
     if roof.style == 'spire':
         _cone_on(w, b, roof)
         return
@@ -651,6 +743,59 @@ def _spire_on(w, box, roof):
     if roof.solid:                                      # filled under its rings, down to the walls' top
         square = [(x, z) for x in range(box.x0, box.x1 + 1) for z in range(box.z0, box.z1 + 1)]
         fill_solid(w, {c: _column_top(w, c, y0, roof.ridge_y + 1) for c in square}, y0, full)
+
+
+def stage_cells(b, stage):
+    """The cells (x, z) of a spire's stage over box b: b's plan pulled in by
+    the stage's inset on every side (out, when less than 0), an octagon's
+    corners cut by its chamfer."""
+    _, k, chamfer = stage
+    return shape_cells(b.shape, b.x0 + k, b.z0 + k, b.width - 2 * k, b.depth - 2 * k, chamfer)
+
+
+def check_stages(b, stages, fail, word='roof'):
+    """Each stage of a spire in stages is a block wide or more, and a chamfer
+    is an octagon's, less than half its stage's width."""
+    for i, (rows, k, chamfer) in enumerate(stages, 1):
+        wide = min(b.width, b.depth) - 2 * k
+        if wide < 1:
+            fail(word, f"the spire's stage {i} would be {wide} wide: on {min(b.width, b.depth)} wide walls, "
+                       f"fewer stages or less stepping in")
+        if chamfer is not None and b.shape != 'octagon':
+            fail(word, "only an octagon's stages have chamfers: leave them out, or say 'plan: octagon'")
+        if chamfer is not None and not 0 <= 2 * chamfer < max(wide, 1):
+            fail(word, f"the spire's stage {i} is {wide} wide: its chamfer is 0 to {max(wide - 1, 0) // 2}")
+
+
+def _stages_on(w, b, roof, y):
+    """A spire in stages over box b, from row y, as the greymantle Python
+    builds the ward keep's and the enchanting tower's: each stage its plan's
+    shape pulled in by its inset (an octagon cut by its chamfer), as many
+    rows as it says, full blocks of the roof's block from its edge in to
+    the next stage's ring, so each stage stands on the one under it (the
+    last stage all over), its edge in its top row stairs facing in, but on
+    a stage of 5 cells or fewer, full blocks. No point is added: the last
+    stage is the top."""
+    full = {s: k for k, s in STAIRS_FOR.items()}.get(roof.block, roof.block)
+    roof.ridge_along = 'x'
+    y0, cols = y, set()
+    shapes = [stage_cells(b, st) for st in roof.stages] + [set()]
+    for i, (rows, k, _) in enumerate(roof.stages):
+        here, nxt = shapes[i], shapes[i + 1]
+        edge, hole = plan_ring(here), nxt - plan_ring(nxt)   # left hollow: inside the next stage's ring
+        sb = dataclasses.replace(b, x0=b.x0 + k, z0=b.z0 + k, width=b.width - 2 * k, depth=b.depth - 2 * k)
+        cols |= here
+        for r in range(rows):
+            top = r == rows - 1
+            for x, z in sorted(here - hole):
+                if top and (x, z) in edge and len(here) > 5:
+                    w.put(x, y, z, roof.block, facing=inward(sb, x, z))
+                else:
+                    w.put(x, y, z, full)
+            roof.ridge_y = y
+            y += 1
+    if roof.solid:                                      # filled under its stages, down to its first row
+        fill_solid(w, {c: _column_top(w, c, y0, roof.ridge_y) for c in cols}, y0, full)
 
 
 def _column_top(w, c, y0, y1):

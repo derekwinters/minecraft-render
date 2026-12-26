@@ -59,16 +59,17 @@ def cut(width):
     return int(width / (2 + math.sqrt(2)) + 0.5)
 
 
-def shape_cells(shape, x0, z0, width, depth):
+def shape_cells(shape, x0, z0, width, depth, chamfer=None):
     """The cells (x, z) of a plan filling the box x0.. (width), z0..
-    (depth): the whole box for a square ('')."""
+    (depth): the whole box for a square (''); an octagon's corners cut
+    `chamfer` in when given, else as a regular octagon's (`cut`)."""
     xs, zs = range(x0, x0 + width), range(z0, z0 + depth)
     if not shape:
         return {(x, z) for x in xs for z in zs}
     if shape == 'round':                                # a cell's middle within width / 2 of the box's
         cx, cz, r = x0 + width / 2, z0 + depth / 2, width / 2
         return {(x, z) for x in xs for z in zs if (x + 0.5 - cx) ** 2 + (z + 0.5 - cz) ** 2 <= r * r}
-    c, x1, z1 = cut(min(width, depth)), x0 + width - 1, z0 + depth - 1
+    c, x1, z1 = cut(min(width, depth)) if chamfer is None else chamfer, x0 + width - 1, z0 + depth - 1
     return {(x, z) for x in xs for z in zs if min(x - x0, x1 - x) + min(z - z0, z1 - z) >= c}
 
 

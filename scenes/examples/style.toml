@@ -2152,3 +2152,25 @@ outputs = [
   { glob = "out/mason_step123b_slits_in_the_towers_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step123b_slits_in_the_towers_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step124-spire-in-stages"
+title = "Mason step 124: a spire in stages"
+scene = [{ path = "mason/mason_steps.py", args = ["step124_spire_in_stages"] }]
+outputs = [
+  { glob = "out/mason_step124_spire_in_stages_iso.png", caption = "Isometric view: the octagon's spire in seven stages, each its own rows and chamfer, from an eave on the floor's top row" },
+  { glob = "out/mason_step124_spire_in_stages_front.png", caption = "Front elevation with rulers: the stages 13, 11, 9, 7, 5, 3 and 1 wide, the point at y 27" },
+  { glob = "out/mason_step124_spire_in_stages_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step124_spire_in_stages_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step124b-deck-spire-in-stages"
+title = "Mason step 124b: a spire in stages on a drum"
+scene = [{ path = "mason/mason_steps.py", args = ["step124b_deck_spire_in_stages"] }]
+outputs = [
+  { glob = "out/mason_step124b_deck_spire_in_stages_iso.png", caption = "Isometric view: three stages of three rows on the drum, no eave, a flat top" },
+  { glob = "out/mason_step124b_deck_spire_in_stages_front.png", caption = "Front elevation with rulers: the stages 7, 5 and 3 wide, the top at y 22" },
+  { glob = "out/mason_step124b_deck_spire_in_stages_section.png", caption = "Cut through the middle, seen from the front: the stages filled" },
+  { glob = "out/mason_step124b_deck_spire_in_stages_top.png", caption = "Plan from above, chunk edges dashed" },
+]

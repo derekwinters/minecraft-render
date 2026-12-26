@@ -2,8 +2,9 @@
 it keeps the tiers of the Python keep (keep_concept.py), which is not
 changed. Both are in the keep's plot frame, y 0 the ground walking level.
 
-Shared blocks from the walking level up: 13988 of 19898 cells (0.70) hold a
-block in both, 8416 the same block (13404 cells, 7832 the same, before
+Shared blocks from the walking level up: 14148 of 19846 cells (0.71) hold a
+block in both, 8676 the same block (13988 of 19898, 0.70, 8416 the same,
+before step 124's spire in stages; 13404 cells, 7832 the same, before
 step 115's solid spire; before step 109's walls 3 thick: 7500
 of 19442, 0.39, and 3844 the same; before step 111's polished diorite
 coping on the walks: 13176 cells, 7616 the same).
@@ -40,7 +41,11 @@ class MasonKeep(unittest.TestCase):
         self.assertIsNone(b.world.get(x0 + 2, K.SPIRE_Y + 3, x0 + 2))    # hollow
         self.assertIsNone(b.world.get(x0 - 1, K.SPIRE_Y, x0))            # the walk round it
         self.assertTrue(b.world.get(x0, K.PYR_Y + 1, x0).name.startswith('deepslate_tile'))   # the pyramid from y 86
-        self.assertEqual(r.spire_top, K.IRON_Y)                          # its 2 x 2 point on the iron layer's row
+        self.assertEqual(r.spire_top, K.IRON_Y - 1)                      # in stages (step 124): its top under the iron layer
+        for k in range(K.PYR_RINGS):                                     # each ring PYR_STEEP rows, a block in
+            y = K.PYR_Y + k * K.PYR_STEEP
+            xs = [c[0] for c in b.world.blocks if c[1] == y]
+            self.assertEqual((min(xs), max(xs)), (x0 + k, x1 - k), y)
 
     def test_the_plot_and_base(self):
         x, s = self.b.box, self.b.site

@@ -3,6 +3,10 @@ it keeps the form of the Python tower (enchant_tower_spec.py, castlekit's
 `enchant` building in the v10 ward), which is not changed. Both are in
 the plot's frame; Mason's y 0 is the Python's walking level.
 
+Shared blocks from the walking level up: 1620 of 1860 cells (0.87) hold a
+block in both, 604 the same block (1526 of 1924, 0.79, 457 the same,
+before step 124's spire in stages).
+
     python -m pytest -q tests/test_mason_enchant_tower.py
 """
 import os

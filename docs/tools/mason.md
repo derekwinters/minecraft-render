@@ -159,6 +159,8 @@ buildings:
   | `windows` | `{front: [3, 8], back: [5], each side: 1, tall: 2, up: 2}` | `2 tall, 2 up, front at 3 and 8, back at 5, 1 on each side` |
   | `windows` | `{between the columns: yes, front rows: [1, 9], back: [6, 9], back rows: [9], towers: [15, 21, 26], slits: yes}` | `between the columns at rows 1 and 9, back at 6 and 9 at rows 9, slits in the towers at rows 15, 21 and 26` |
   | `roof` | `{style: gable, block: oak, ridge: front to back, steep: yes, flush: yes}` | `gable, oak, ridge front to back, steep, flush` |
+  | `roof` | `{style: spire, block: deepslate tiles, stages: [1, 2, 3], first: 1 out, chamfers: [4, 3, 3], solid: yes}` | `spire, deepslate tiles, solid, in stages of 1, 2 and 3 rows, the first 1 out, chamfers 4, 3 and 3` |
+  | `roof` | `stages:` a list of `- {rows: 1, out: 1, chamfer: 4}`, `- {rows: 3, in: 2}` | `in stages of 1 and 3 rows, the first 1 out, stepping in 2` (each chamfer, when one is said, on every stage) |
   | `walls` | `{block: stone bricks, foot: cobblestone, upstairs: spruce, weathered: no}` | `stone bricks, cobblestone at the foot, spruce upstairs, not weathered` |
   | `storeys` | `{count: 6, set back: 2 every 2 storeys}` | `6, set back 2 every 2 storeys` |
 
@@ -223,7 +225,7 @@ the YAML form.
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). `open` in place of the block leaves each window an empty hole, no glass (`windows: 3 per wall, 2 tall, open`; `open holes`, `no glass`, `empty` and `air` are the same); trim still frames it. `arched` steps each window's top row in to a point (`windows: 2 per wall, 3 tall, 2 wide, arched`; `pointed` is the same): it needs windows 2 wide and 2 tall or more. A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. A wall may have its own number: `windows: 2 at the front, 3 at the back, 2 on each side` (`on the left`, `on the right`; `each side` is both); a wall with no number of its own takes the `per wall` one, or none. A wall's windows may go at chosen blocks in place of spread: `windows: front at 3 and 8, back at 5, 2 tall` (`front at 2, 5 and 8`; `each side at 4`), counted along the wall from the box's front left corner as the `at:` line counts, x along the front and back, z along the sides (0 the corner; a pair's lower block), on every storey; one off the wall's run between its corners, or on the ground storey's door or hearth, is a mistake; marked `upstairs` for the storeys above (`front at 3 and 7 upstairs`). `between the columns` puts the front's windows in the middle of each gap between a roofed front patio's columns or posts but the door's (`windows: iron bars, 2 tall, 2 wide, between the columns`). `2 up` starts each window two rows up from the floor in place of one, over a base course (`2 up upstairs` for the storeys above; a window's up and tall at most the storey's height). A wall's windows may go at rows in place of one a storey: `left at rows 2 and 7` (each counted up from the ground storey's walking level, row 0, to the window's lowest block; as tall as the windows of the storey it is in, which it must fit), at the blocks the wall is placed at (`front at 3 and 8 at rows 1 and 9`, `between the columns at rows 1 and 9`), else the wall's number or one in its middle. `slits in the towers at rows 15, 21 and 26` cuts a slit a block wide in the middle of each tower's two outer faces at each row, as tall as the windows upstairs, a solid tower's too, in place of the towers' windows storey by storey (`in the towers at rows ...`: as wide as the windows upstairs; not on a corbelled turret). A tower's walls take the wall's number or the `per wall` one, never the box's blocks. |
 | `trim` | `trim: deepslate bricks` | Optional. `trim: yes` takes the theme's block. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
-| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and `high at the front` turns it to rise to the front), `flat` (one layer of slabs, or over a floor under the roof that floor itself, the deck; `roof: flat, oak, parapet` puts a low wall round it, and `crenellated` merlons on that wall, every other block: `roof: flat, oak, parapet, crenellated`, or `crenellated parapet`; `battlemented`, `castellated` and `with battlements` are the same; the merlons are counted from each corner of its wall, or `merlons on even blocks` stands them on the site's even x along the front and back and even z along the sides (`merlons on odd blocks` the others), the same on a tower's or a walk's line; `parapet 2 tall` makes it 2 rows of wall (1 to 4; `a 2 high parapet` the same); `polished diorite coping` lays a slab of that block on every column of the parapet, on each merlon and on the parapet between them, the terraces' parapets too (`coping` alone: the walls' own slab; `coped with polished diorite`, `a coping of polished diorite` the same); `corbelled 1 out` steps the deck a block out all round on a course of corbels, the parapet on its edge (`corbelled out 1`; `on deepslate brick corbels` or `corbelled 1 out on deepslate bricks` names their block, the walls' if left out; not with a wing or a tower so far); `parapet on polished diorite corbels` stands the parapet itself a block out on a course of those stairs in the walls' top row, the deck the box's own size, and runs on round towers standing out (`parapet on corbels`: the walls' stairs; not with `corbelled 1 out`, a wing or a plan); `spire of deepslate tiles` stands a spire in the middle of its deck, the deck less the parapet and a walk of one round it, or `12 wide`; `drum 14 tall` stands it on a hollow drum of the walls that many rows high, `on a drum 14 tall` is the same; left out, the spire's block is the theme's roof block) and `spire` (a tall point, stepping in a block every two rows, on a square box of odd width with no wing; `cone` is the same). `3 rows a ring` makes a spire or cone climb that many rows to each ring in place of two, a steeper point (1 to 4; `1 row a ring` a low cap; on a spire on the deck too: `spire of deepslate tiles, drum 4 tall, 3 rows a ring`). `solid` fills a sloping roof or a spire with its full block under its slopes, no attic left inside (`roof: spire, deepslate tiles, solid`; on a flat roof, its spire on the deck: `roof: flat, stone bricks, parapet, spire, drum 14 tall, solid`; `filled` the same; not a flat roof alone). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `crow-stepped` to a gable for crow-stepped gables: each end wall carried up through the roof a block above its slope, stepped, with no verge (`roof: gable, deepslate tiles, steep, crow-stepped`; `crow stepped`, `with crow steps`, `stepped gables` and `corbie-stepped` are the same). `crow-stepped with polished diorite` caps each step in that block (`of polished diorite` is the same). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. Add `eaves above the walls` to a gable, hip or shed roof to start it a row higher, its first row of stairs over the walls' top row instead of level with it, the walls carried up a row to meet it (`eaves over the walls`, `eaves a row up` the same; not with dormers, a half storey or a jetty so far). Add `flush` for a roof with no overhang, its eaves and gable ends in line with the walls (`roof: hip, deepslate tiles, flush`; `no overhang`, `no eaves`, `flush eaves` and `flush with the walls` are the same); `flush at the back and sides` takes it off those sides only (`flush at the sides`: the left and right; `overhang at the front` says the same as `flush at the back and sides`: only the sides named keep their overhang); not with a parapet; on a spire, `flush` all round only, the spire springing from the walls with no eave; over a round or octagonal plan (`plan:`), the spire is a cone of rings of its shape. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and `high at the front` turns it to rise to the front), `flat` (one layer of slabs, or over a floor under the roof that floor itself, the deck; `roof: flat, oak, parapet` puts a low wall round it, and `crenellated` merlons on that wall, every other block: `roof: flat, oak, parapet, crenellated`, or `crenellated parapet`; `battlemented`, `castellated` and `with battlements` are the same; the merlons are counted from each corner of its wall, or `merlons on even blocks` stands them on the site's even x along the front and back and even z along the sides (`merlons on odd blocks` the others), the same on a tower's or a walk's line; `parapet 2 tall` makes it 2 rows of wall (1 to 4; `a 2 high parapet` the same); `polished diorite coping` lays a slab of that block on every column of the parapet, on each merlon and on the parapet between them, the terraces' parapets too (`coping` alone: the walls' own slab; `coped with polished diorite`, `a coping of polished diorite` the same); `corbelled 1 out` steps the deck a block out all round on a course of corbels, the parapet on its edge (`corbelled out 1`; `on deepslate brick corbels` or `corbelled 1 out on deepslate bricks` names their block, the walls' if left out; not with a wing or a tower so far); `parapet on polished diorite corbels` stands the parapet itself a block out on a course of those stairs in the walls' top row, the deck the box's own size, and runs on round towers standing out (`parapet on corbels`: the walls' stairs; not with `corbelled 1 out`, a wing or a plan); `spire of deepslate tiles` stands a spire in the middle of its deck, the deck less the parapet and a walk of one round it, or `12 wide`; `drum 14 tall` stands it on a hollow drum of the walls that many rows high, `on a drum 14 tall` is the same; left out, the spire's block is the theme's roof block) and `spire` (a tall point, stepping in a block every two rows, on a square box of odd width with no wing; `cone` is the same). `3 rows a ring` makes a spire or cone climb that many rows to each ring in place of two, a steeper point (1 to 4; `1 row a ring` a low cap; on a spire on the deck too: `spire of deepslate tiles, drum 4 tall, 3 rows a ring`). `in stages of 1, 2, 3 and 3 rows` builds a spire (or cone, or a spire on the deck) in stages instead, from the bottom up, each stage that many rows of its block, the first as wide as the walls and each after it a block in on every side, with no eave of its own; the last stage is the top, no point added, so the walls may be any width the stages fit (`in 4 stages of 3 rows`; `the first 1 out` stands the first stage a block outside the walls, an eave as a stage, or `the first 2 in` inside them; `stepping in 1, 2 and 1` says how far in each stage after the first steps, or one number for all; on an octagon `chamfers 4, 3, 3 and 2` cuts each stage's corners that far in, one a stage, else as its width says; over a floor under the roof the first stage is in that floor's top row, as a flat roof's deck is; not with `flush` or rows a ring; in YAML `stages: [3, 3, 3]`, see [How a spire in stages is built](#how-a-spire-in-stages-is-built)). `solid` fills a sloping roof or a spire with its full block under its slopes, no attic left inside (`roof: spire, deepslate tiles, solid`; on a flat roof, its spire on the deck: `roof: flat, stone bricks, parapet, spire, drum 14 tall, solid`; `filled` the same; not a flat roof alone). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `crow-stepped` to a gable for crow-stepped gables: each end wall carried up through the roof a block above its slope, stepped, with no verge (`roof: gable, deepslate tiles, steep, crow-stepped`; `crow stepped`, `with crow steps`, `stepped gables` and `corbie-stepped` are the same). `crow-stepped with polished diorite` caps each step in that block (`of polished diorite` is the same). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. Add `eaves above the walls` to a gable, hip or shed roof to start it a row higher, its first row of stairs over the walls' top row instead of level with it, the walls carried up a row to meet it (`eaves over the walls`, `eaves a row up` the same; not with dormers, a half storey or a jetty so far). Add `flush` for a roof with no overhang, its eaves and gable ends in line with the walls (`roof: hip, deepslate tiles, flush`; `no overhang`, `no eaves`, `flush eaves` and `flush with the walls` are the same); `flush at the back and sides` takes it off those sides only (`flush at the sides`: the left and right; `overhang at the front` says the same as `flush at the back and sides`: only the sides named keep their overhang); not with a parapet; on a spire, `flush` all round only, the spire springing from the walls with no eave; over a round or octagonal plan (`plan:`), the spire is a cone of rings of its shape. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
 | `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
 | `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block; `spire` gives it a spire of the roof's block instead (`tower: front left, 3 wide, 3 storeys, spire`), on a tower of odd width. Several corners raise one in each, all alike (`tower: front left and back right, 3 wide, 3 storeys`; `every corner`, `each corner` or `all four corners` for the four; `the front corners`, `the back corners`, `the left corners` or `the right corners` for a pair), with a block of the box between two on one side. `outside` stands it beside the box instead, against the side wall at that corner, its front (or back) in line with the box's, from the ground up with walls of its own and a doorway into the house on each of the box's storeys (`tower: front left, 5 wide, 3 storeys, outside, spire`; `beside the box` is the same). `standing out` stands each tower a block out of both walls instead, from the ground, the box's corner in its middle (`tower: every corner, 3 wide, 4 storeys, standing out`; `sticking out` and `standing proud` are the same), with a block of the wall beside it; `standing 2 out` stands it 2 out of both walls, and `2 out at the front` (`at the back`, `at the sides`) out of those walls by their own amount, the rest by the standing out's (`tower: every corner, 5 wide, 31 tall, standing 1 out, 2 out at the front, crenellated`; `flush at the sides` for none), a block of the wall between two; towers standing out go with storeys set back, rising from the ground beside the tiers; `crenellated` gives a tower a flat top with merlons on its rim in place of a roof (`battlemented`, `castellated` the same); `stone brick coping` caps each merlon with a slab of that block (`coping` alone: the walls' slab); `merlons on even blocks` stands its merlons on the site's even blocks, as the roof line's; `crenellated on polished diorite corbels` stands the top's parapet a block out all round on a course of those stairs in its top row, the merlons on it (`crenellated on corbels`: the walls' stairs; on a box's tower or a wall run's, not a turret). `solid` fills a tower with its walls' block from its foot to its top, no rooms or windows inside, its spire or hip roof solid too (`tower: every corner, 5 wide, 31 tall, standing out, crenellated, solid`; in a corner, from over the box; not outside the box or corbelled). A tower's height may be said in rows from its foot in place of storeys (`tower: every corner, 3 wide, 23 tall, standing out, crenellated`; `23 high`, `23 rows tall` the same): its storeys are the box's, as many as reach that row, the last cut off there; in a corner, outside or standing out, more rows than the box's walls. `corbelled` hangs a turret off the corner instead, a bartizan: a block out of both walls, its walls as many rows as `6 tall` says, half under the eaves and half over, on a ring of corbels of the walls' stairs (`tower: the front corners, 3 wide, 6 tall, corbelled, spire`; `on corbels` and `corbelled out` are the same; `on deepslate brick corbels` or `corbelled on deepslate bricks` names their block).  On a wall run, towers stand along the wall from the ground: in a ring's corners (`every corner`, `front left`), in the middle of a side (`left`, `back`; a side alone is its middle), in the middle of a straight run (`middle`) or at its ends (`both ends`, `left end`, `right end`), flush with the field face or `standing 2 out` of it (`standing out` is 1), each storey as tall as the wall with a floor at its top, the walk going through by a doorway; a tower in the middle of a side reaches from the field face (or as far out as it stands) to the inner face, any other is square. A wall run may say `tower:` more than once, each line a set of towers of their own size (`tower: every corner, 8 wide, 2 storeys, standing 2 out, crenellated` and `tower: left, back and right, 4 wide, 2 storeys, standing 2 out`). `battered` rings each tower of the line with a batter from the ground, as the walls line's (`battered 1 high`: a ring of stairs alone, the greymantle corner towers' base batter); on a box, for a tower standing out or outside. |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. `inside` with a wall (`chimney: inside, right, 2 wide, with a hearth`) stands it in the room against that wall's middle instead, a chimney breast, the wall behind it carried up with it through the roof. `3 wide` makes a chimney in the middle of a wall a stack that many blocks along it (`chimney: left, stone bricks, 3 wide, with a hearth`; `across` is the same), its hearth in front of the middle block. `1 back of the middle` moves a chimney in the middle of a wall along it, as on the door line (`chimney: left, stone bricks, 3 wide, 1 back of the middle`). `capped` puts a slab of the chimney's block on top of every column (`capped with deepslate bricks`: a slab of that; `with a cap` is the same), and `1 above the ridge` stops the stack 1 block above the roof's top in place of 2 (`over the roof` is the same). Left out, the block is the theme's (plain: bricks). |
@@ -745,6 +747,40 @@ takes 5. The roof's `steep` doesn't apply (a theme's steep leaves a
 spire as it is), and a spire has no ridge. A spire on the box can't
 cover a wing so far; a tower's spire is the same, standing on the
 tower's walls.
+
+### How a spire in stages is built
+
+`roof: spire, deepslate tiles, in stages of 1, 2, 3, 3, 3, 3 and 3 rows,
+the first 1 out, chamfers 4, 3, 3, 2, 2, 1 and 0` builds the spire as a
+list of stages, from the bottom up, as the greymantle Python builds the
+enchanting tower's and the ward keep's. In YAML it is a list:
+
+```yaml
+roof:
+  style: spire
+  block: deepslate tiles
+  stages:
+    - {rows: 1, out: 1, chamfer: 4}
+    - {rows: 2, chamfer: 3}
+    - {rows: 3, chamfer: 3}
+```
+
+or, every stage a block in from the one under it, `roof: {style: spire,
+block: deepslate tiles, stages: [3, 3, 3, 3]}`. A stage is the plan's
+shape pulled in by its inset on every side: the first as wide as the
+walls (`the first 1 out`: a block outside them, `out: 1`), each after it a
+block in from the one under it (`stepping in 1, 2 and 1`, or `in: 2` on
+a stage). Each of its rows is full blocks of the roof's block from its
+edge in to the next stage's ring, so the stage above stands on it and the
+middle is hollow; its top row's edge is stairs facing in, but a stage of
+5 cells or fewer is full blocks. The last stage is covered all over and
+is the top: no point is added, so a stage list may end flat (the keep's
+6 x 6, for a beacon) or on a single block (the enchanting tower's
+needle). On an octagon each stage's corners are cut as a regular
+octagon's of its width, or by its own chamfer (`chamfers ...`, one for
+each stage, or `chamfer:` on every stage in YAML). Over a floor under the
+roof the first stage is in that floor's top row, as a flat roof's deck
+is; on a drum, on the row over it. `solid` fills under the stages.
 
 ### How a spire on a deck is built
 
@@ -2004,7 +2040,7 @@ corners: stone bricks
 floor: stone bricks, spruce upstairs, 2 thick, stone bricks under the roof
 door: front, 2 wide, arched
 windows: 2 per wall, 2 wide, 8 tall, arched, glass panes
-roof: flat, stone bricks, parapet, crenellated, spire, drum 14 tall
+roof: flat, stone bricks, parapet, crenellated, polished diorite coping, spire, drum 14 tall, solid, in 4 stages of 3 rows
 ```
 
 (the file adds a note on each line naming the Python constant it
@@ -2022,14 +2058,15 @@ corners as `parapet_ring` counts them; the theme's weathered stone
 bricks on a cobblestone foot; arched windows 2 wide in pairs; the spire
 drum 12 x 12 at x, z 10..21 (`SPIRE_INSET` 6) from the deck, its walls
 to y 85 (`SPIRE_DRUM` 14), the walk round it, and the theme's deepslate
-tile pyramid from y 86 (step 61).
+tile pyramid from y 86 (step 61), solid (step 115), in 4 stages of 3
+rows, 12, 10, 8 and 6 wide, to y 97, cell for cell (step 124).
 
 What differs, or the Python keep has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
 | The drum 2 thick and weathered, its belfry openings and corner quoins; Mason's drum is a block thick, plain stone bricks | `drum 14 tall, 2 thick, open` |
-| The pyramid 3 rows a ring with no eave, ending on a 4 x 4 iron layer and beacons at y 99; Mason's steps 2 rows a ring from an eave a block out to a 2 x 2 point of tile walls at y 98 (solid as the Python's since step 115: `drum 14 tall, solid`) | `spire of deepslate tiles, 3 rows a ring, on iron` |
+| The 4 x 4 iron layer and beacons at y 98 and 99 on the pyramid's flat top (the pyramid itself, 4 stages of 3 rows with no eave to y 97, solid, is written since step 124: `in 4 stages of 3 rows`) | a finial or cap word |
 | The panels between the pilasters recessed 1 (the walls 3 thick are done, step 109: `walls: 3 thick`) | `corners: ..., standing out` with pilasters 3 wide |
 | The gatehouse: a 12-wide frontispiece with flanking towers, a 4-wide gate under a portcullis, doors 3 in; Mason's is an arched double door | a `gate:` word |
 | Arrow slits in the base tier (open holes beside glass windows); the Gothic windows only above, in pairs by column (sayable since step 123: `each wall at 7 and 15 at rows 26, 38, 50 and 62`, 0.73 of the cells shared; not yet written, see Greymantle 74) | open slits beside glazed windows; one set of blocks a tier |
@@ -2591,7 +2628,7 @@ walls: polished diorite band 1 high at every floor
 floor: polished diorite, 2 thick, dark oak under the roof
 door: front
 windows: 1 per wall, glass panes, 2 tall, 1 per wall upstairs
-roof: spire, deepslate tiles
+roof: spire, deepslate tiles, in stages of 1, 2, 3, 3, 3, 3 and 3 rows, the first 1 out, chamfers 4, 3, 3, 2, 2, 1 and 0
 ```
 
 (the file adds a note on each line naming the Python constant it
@@ -2607,15 +2644,18 @@ foot; four storeys walking at 0, 6, 12 and 18 on floors 2 thick
 bell stage's floor over it at y 23..24; a diorite string course at each
 floor (a row low: the Python's is the slab's top row); the dark oak
 door at x 7, z 3; a glass window 2 tall in each flat face, over the
-door too upstairs; a deepslate tile spire over the octagon from y 25.
-Cells in common with the Python tower's: 0.79 of the two together (1526
-of 1924 cells above the ground); cells holding the same block 457.
+door too upstairs; a deepslate tile spire over the octagon in the
+Python's stages (step 124): an eave row 13 wide on the floor's top row
+(y 24), then 11, 9, 7, 5, 3 and 1 wide, each with its own chamfer, to
+the point at y 41. Cells in common with the Python tower's: 0.87 of the
+two together (1620 of 1860 cells above the ground); cells holding the
+same block 604 (0.79 and 457 before step 124).
 
 What differs, or the Python tower has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| The spire's stages, solid and three rows each to a needle and an amethyst finial at y 44 (Mason's cone, hollow, two rows a ring to a point at y 37), the bell chamber's openings in it | a steeper cone; a finial word |
+| The diorite and amethyst finial at y 42..44, the spire solid over its bell chamber and the chamber's lucarnes (the stages themselves are written since step 124) | a finial word; a room in a spire |
 | The deck's corbel ring of diorite stairs a block out at y 23 | `roof: ..., corbelled 1 out` round a plan |
 | Diorite quoins at the octagon's vertices, the window sills | `corners:` on a plan's vertices; #168 |
 | The enchanting room's purple glass on every face and slant, 4 rows | windows in the slants, storey by storey |
@@ -9010,3 +9050,93 @@ tower house's ground floor slits open (one block a line); the
 lighthouse's slits across a floor or behind the stair; the butcher's
 loft windows level with its floor (`0 up`); the cottage's back window
 over the stair's landing. No other file's blocks changed.
+
+### Step 124: a spire in stages
+
+Let a spire go up in stages, each its own rows and narrowing (#259):
+`step124_spire_in_stages.mason.yaml` is the step 88 house as an octagon
+11 wide with a floor under the roof, its spire a list of stages:
+
+```yaml
+roof:
+  style: spire
+  block: deepslate tiles
+  stages:
+    - {rows: 1, out: 1, chamfer: 4}
+    - {rows: 2, chamfer: 3}
+    - {rows: 3, chamfer: 3}
+    - {rows: 3, chamfer: 2}
+    - {rows: 3, chamfer: 2}
+    - {rows: 3, chamfer: 1}
+    - {rows: 3, chamfer: 0}
+```
+
+the same as the line `roof: spire, deepslate tiles, in stages of 1, 2,
+3, 3, 3, 3 and 3 rows, the first 1 out, chamfers 4, 3, 3, 2, 2, 1 and 0`:
+an eave row 13 wide on the floor's top row (y 10), then stages 11, 9, 7,
+5, 3 and 1 wide, each a block in from the one under it, each with its own
+corner cut, to the point at y 27, as the greymantle enchanting tower's.
+Steps 115b (`solid`) and 119 (`N rows a ring`) could only make a spire of
+rings steeper or filled; neither the keep's pyramid (no eave, three rows
+a ring, a flat top) nor the tower's spire (an eave on the floor, its
+chamfers its own) came out of them.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `in stages of 1, 2 and 3 rows` | yes | The stages, from the bottom up, by the one number each always has; a Mason list, as `box: 6, 4 and 5 tall`. |
+| `in 4 stages of 3 rows` | yes, the same as `in stages of 3, 3, 3 and 3 rows` | The keep's, said short. |
+| `the first 1 out`, `the first 2 in` | yes | Only the first stage is placed against the walls; every other is placed against the stage under it. |
+| `stepping in 1, 2 and 1` | yes | Each stage after the first, or one number for all; 1, the plain step, when left out. |
+| `chamfers 4, 3, 3 and 2` | yes | One a stage, as the rows; an octagon's corner cut is what the Python names a stage by. |
+| `stages: [{rows: 4, in: 1}, ...]` on one line | no | A `{ }` in a `[ ]` in a `{ }`: the YAML reader takes one nesting; the list goes on lines of its own under `stages:`. |
+| `stages: [3, 3, 3]` | yes | The short YAML form, every stage a block in. |
+| `widths 13, 11 and 9` | no | A width is the walls' less the insets; said twice, the two could disagree. |
+
+| Choice | Why |
+|---|---|
+| no eave of its own, no point added | The stages are the whole spire: an eave is a first stage `1 out`, and the last stage is the top, flat (the keep's, under its beacon) or a needle (the tower's, under its finial). |
+| each row from the stage's edge in to the next stage's ring | The stage above stands on it, the middle hollow, as the cone's rings are backed (step 88). |
+| stairs on the top row's edge, but on 5 cells or fewer | The castle kit's `octagon_stages` rule: a plus or a needle is full blocks. |
+| the first stage on a floor under the roof's top row | As a flat roof's deck is that floor (step 84); the enchanting tower's eave is the bell floor's top row. |
+| any width, odd or even | A spire of stages needn't close on one block. |
+| chamfers all or none | A list a stage long is read the one way; left out, each stage is cut as its width says. |
+
+### Refinement after step 124: on a drum
+
+`step124b_deck_spire_in_stages.mason` is the step 61 house with `spire of
+deepslate tiles, drum 4 tall, solid, in 3 stages of 3 rows`: on the drum,
+with no eave, stages 7, 5 and 3 wide, three rows each, filled, a flat
+3 x 3 on top, as the ward keep's pyramid.
+
+The parsed model: `Roof` has a new field `stages` (a tuple of (rows,
+inset, chamfer) from the bottom up: the inset from the walls on every
+side, less than 0 out; the chamfer None for as its width says), the
+castle kit's own (inset, chamfer, rows). Reading: `read_stages` and
+`_join_stage_lists` in roof.py; the YAML roof mapping takes `stages`,
+`first`, `stepping in`, `chamfers` and `solid`, and `stages:` as a list of
+`{rows, in, out, chamfer}` (yaml_form.py `_stage_maps`). Building:
+`_stages_on`, `stage_cells` and `check_stages` in roof.py, from
+`build_roof`, `_roof_on_plan` and `build_deck_spire`; plan.py's
+`shape_cells` takes a chamfer. The Build is unchanged. Every earlier file
+still compiles to exactly the same blocks.
+
+### Greymantle 75: the keep's pyramid and the enchanting tower's spire in stages
+
+Step 124 gave the **ward keep** its pyramid as the Python builds it (`spire,
+drum 14 tall, solid, in 4 stages of 3 rows`: 12, 10, 8 and 6 wide from
+`PYR_Y` 86, no eave, its top y 97 under the iron layer, cell for cell) and
+the **enchanting tower** its spire (`in stages of 1, 2, 3, 3, 3, 3 and 3
+rows, the first 1 out, chamfers 4, 3, 3, 2, 2, 1 and 0`: the eave on the
+bell floor's top row, y 24, then `SPIRE_STAGES` from y 25, the point at y
+41, the Python's top tile under its finial).
+
+| Shared with the Python (from the walking level up) | Before | After |
+|---|---|---|
+| ward keep | 13988 of 19898 cells (0.70), 8416 the same block | 14148 of 19846 (0.71), 8676 the same |
+| enchanting tower | 1526 of 1924 (0.79), 457 the same | 1620 of 1860 (0.87), 604 the same |
+
+Not used: the tower's spire `solid` (1644 of 1991, 0.83, 622 the same):
+the Python's bell chamber is hollow in its two lowest stages. Not yet: the
+keep's iron layer and beacons, the tower's finial. The spire points: the
+keep's at y 97 (98 before, a tile wall a row over the Python's tiles), the
+tower's at y 41 (37 before). No other file's blocks changed.
