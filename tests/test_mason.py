@@ -4020,6 +4020,22 @@ class Step72CorbelledDeck(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class RefinementAfterStep72(unittest.TestCase):
+    def test_the_lookouts_posts_clear_of_the_merlons(self):
+        b = compile_file(os.path.join(STEPS, 'step72b_lookout_on_a_corbelled_deck.mason'))
+        o, x, w = b.others['lookout'].box, b.box, b.world
+        self.assertEqual((o.x0, o.z0), (x.x0, x.z0))                               # on the walls' corners
+        self.assertEqual(w.get(o.x0, o.base, o.z0).name, 'oak_log')
+        self.assertEqual(w.get(x.x0 - 1, o.base, x.z0 - 1).name, 'stone_bricks')    # the merlon outside it
+        self.assertEqual(w.get(x.x0 - 1, x.top, x.z0 + 2).name, 'deepslate_bricks')
+        self.assertEqual(w.get(x.x0 - 1, x.top - 1, x.z0 + 2).name, 'deepslate_brick_stairs')
+
+    def test_a_corbels_line_points_to_the_roof(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'corbels: deepslate bricks\n')
+        self.assertIn("'roof: flat, stone bricks, parapet, corbelled 1 out'", str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

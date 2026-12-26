@@ -1090,6 +1090,17 @@ outputs = [
   { glob = "out/mason_step72_corbelled_deck_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step72b-lookout-on-a-corbelled-deck"
+title = "Mason step 72b: a lookout on a corbelled deck"
+scene = [{ path = "mason/mason_steps.py", args = ["step72b_lookout_on_a_corbelled_deck"] }]
+outputs = [
+  { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_iso.png", caption = "Isometric view: the lookout's oak posts on the walls' corners, the crenellated parapet a block out on deepslate brick corbels" },
+  { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

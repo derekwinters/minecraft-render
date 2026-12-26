@@ -4797,3 +4797,19 @@ parapet on that ring, so the roof's posts stand clear inside it.
 | not with a wing or a tower | The ring would run through them. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 72
+
+Stood the step 67b lookout on a corbelled deck
+(`step72b_lookout_on_a_corbelled_deck.mason`): `roof: flat, oak,
+parapet, crenellated, corbelled 1 out, on deepslate brick corbels`. The
+parapet is now outside the walls, so the lookout's posts stand on the
+walk at the walls' corners, clear of the merlons, where step 67's took
+the corner merlons' place.
+
+| Before | After | Why |
+|---|---|---|
+| a `corbels:` (or `machicolations:`, `platform:`) line: "unknown word" | "the corbels go on the roof line, under the parapet, like 'roof: flat, stone bricks, parapet, corbelled 1 out'" | The word a reader reaches for points to the line. |
+| the step pictures had no label for the course | "Corbels: deepslate brick stairs, the deck 1 block out all round at y = 8" | The label says the block and where the deck's edge is. |
+
+Every earlier file still compiles to exactly the same blocks.
