@@ -14,7 +14,7 @@ KIT = os.path.join(ROOT, 'scenes', 'greymantle')
 sys.path.insert(0, ROOT)
 sys.path.insert(0, KIT)
 
-import gatehouse_mason as M                              # noqa: E402
+import mason_compare as C                               # noqa: E402
 from blockrender.mason import compile_file              # noqa: E402
 
 
@@ -25,16 +25,16 @@ def filled(w):
 class MasonGatehouse(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.b = compile_file(M.MASON)
-        cls.py = M.python_gatehouse()
+        cls.b = compile_file(os.path.join(KIT, 'gatehouse.mason'))
+        cls.py = C.gatehouse()
 
     def test_the_body(self):
-        x, (sx, sz) = self.b.box, M.SHIFT
+        x, (sx, sz) = self.b.box, C.GATEHOUSE_SHIFT
         self.assertEqual((x.x0 + sx, x.x1 + sx, x.z0 + sz, x.z1 + sz), (58, 69, 21, 27))
         self.assertEqual(x.storeys, 2)
 
     def test_the_passage_in_the_python_place(self):
-        b, sx = self.b, M.SHIFT[0]
+        b, sx = self.b, C.GATEHOUSE_SHIFT[0]
         self.assertEqual(sorted({c[0] + sx for c in b.passage.cells}), [62, 63, 64, 65])
         self.assertTrue(b.passage.arched and b.passage.portcullis)
         x = b.box

@@ -219,3 +219,59 @@ def windmill(sails=True):
             continue
         out.put(x, y - K.GROUND, z, blk.name, **blk.props)
     return out
+
+
+CURTAIN_VARIANT = 'buttressed'   # FILE (buildings/curtain.json): the field face Mason writes (ward 1 now builds
+                                 # 'buttressed_wallrail', its rail and lantern posts not Mason words yet)
+CURTAIN_LEFT_OUT = ('gatehouse',)   # a module of its own (gatehouse.mason)
+CURTAIN_SITE = (96, 96)      # COUNT: curtain.mason's site, 6 x 6 chunks
+
+
+def curtain():
+    """Ward 1's curtain ring with its corner and seam towers, in its "buttressed"
+    field face, the gatehouse left out; the ward's frame is curtain.mason's, its ground g y 0."""
+    _path()
+    from castlekit import Ward
+    from check_identity import RING_IDS
+    wd = Ward(WARD)
+    w, _, _, _ = wd.build(ids=[i for i in RING_IDS if i not in CURTAIN_LEFT_OUT], curtain=True,
+                          variants={'curtain': CURTAIN_VARIANT})
+    return _grassed(_moved(w, -wd.g, wd.g - 1), *CURTAIN_SITE)
+
+
+GATEHOUSE_STUB = 6           # FILE (gatehouse_spec.py STUB): curtain either side
+GATEHOUSE_SHIFT = (40, 8)    # COUNT: the ward's x and z less these is gatehouse.mason's site (body x 58 -> 18)
+GATEHOUSE_SITE = (48, 32)    # COUNT: gatehouse.mason's site, 3 x 2 chunks
+
+
+def gatehouse():
+    """The twin-tower gatehouse with its curtain stubs (as gatehouse_spec.py builds
+    it), moved onto gatehouse.mason's site, its walking level y 0."""
+    _path()
+    from castlekit import Ward
+    wd = Ward(WARD)
+    w, _, _, _ = wd.build(ids=['gatehouse'], stubs=GATEHOUSE_STUB)
+    out, (sx, sz) = World(), GATEHOUSE_SHIFT
+    for (x, y, z), blk in w.items():
+        if y - wd.g >= -1:
+            out.put(x - sx, y - wd.g, z - sz, blk.name, **blk.props)
+    return _grassed(out, *GATEHOUSE_SITE)
+
+
+MINI_GATE_SHIFT = (16, 8)    # COUNT: the kit's local x and z plus these is mini_gate.mason's site
+MINI_GATE_SITE = (32, 32)    # COUNT: mini_gate.mason's site, 2 x 2 chunks
+
+
+def mini_gate():
+    """Form A (the stretch of ward 1's east curtain with its seam tower converted),
+    in the kit's local frame moved onto mini_gate.mason's site; the walls, not the wards' ground."""
+    _path('mini-gate')
+    import mini_gate_kit as K
+    wd = K.ward()
+    w, _, _ = K.stretch(wd, K.TOWER_SEAM)
+    K.convert_seam_tower(w, wd)
+    out, (sx, sz) = World(), MINI_GATE_SHIFT
+    for (x, y, z), blk in K.local_placement(wd, K.TOWER_SEAM).apply(w).items():
+        if y >= 0:
+            out.put(x + sx, y, z + sz, blk.name, **blk.props)
+    return _grassed(out, *MINI_GATE_SITE)

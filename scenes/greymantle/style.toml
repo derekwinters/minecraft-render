@@ -348,28 +348,50 @@ exports = [
 [[render]]
 id = "curtain-mason"
 title = "Curtain wall in Mason (a wall run round the ward, with its corner and seam towers)"
-scene = ["curtain_mason.py"]
+scene = "curtain.mason"
 outputs = [
   { glob = "out/curtain_mason_compare.png", caption = "The Python curtain round ward 1, its buttressed field face, without the gatehouse (left), and the same ring written in Mason, curtain.mason (right): a wall run 68 x 68, 4 thick, its walk behind a corbelled, crenellated parapet with a rail on the inner face, a stepped buttress every 8, corner towers 8 x 8 and seam towers 4 wide, each 2 out, and the gate passage where the gatehouse goes; no plinth, wall rail, lantern posts or the towers' corbelled tops" },
   { glob = "out/curtain_mason_iso.png", caption = "The Mason curtain; each label quotes its line of curtain.mason" },
+  { glob = "out/curtain_mason_front.png", caption = "Front elevation with rulers" },
+]
+exports = [
+  { glob = "out/curtain_mason_3d/curtain_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/curtain_mason_3d/curtain_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/curtain_mason_3d/curtain_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/curtain_mason_3d/curtain_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "gatehouse-mason"
 title = "Gatehouse in Mason (a box with a gate passage, towers at its front corners and curtain stubs)"
-scene = ["gatehouse_mason.py"]
+scene = "gatehouse.mason"
 outputs = [
   { glob = "out/gatehouse_mason_compare.png", caption = "The Python twin-tower gatehouse with its curtain stubs (left) and the same form written in Mason, gatehouse.mason (right): a body 12 x 7 of two storeys on floors 2 thick, the 4-wide arched passage with a portcullis, a crenellated tower at each front corner a storey taller, the crenellated deck, and a wall run of 6 each side; the towers stand a block out of both walls (the Python's 2 out at the front only), no corbelled tops, surround, banners or torches" },
   { glob = "out/gatehouse_mason_iso.png", caption = "The Mason gatehouse; each label quotes its line of gatehouse.mason" },
+  { glob = "out/gatehouse_mason_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/gatehouse_mason_section.png", caption = "Cut through the middle, seen from the front: the passage under the floors" },
+]
+exports = [
+  { glob = "out/gatehouse_mason_3d/gatehouse_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/gatehouse_mason_3d/gatehouse_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/gatehouse_mason_3d/gatehouse_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/gatehouse_mason_3d/gatehouse_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mini-gate-mason"
 title = "Mini gate in Mason (a stretch of curtain with its seam tower opened as a passage)"
-scene = ["mini-gate/mini_gate_mason.py"]
+scene = "mini-gate/mini_gate.mason"
 outputs = [
   { glob = "out/mini_gate_mason_compare.png", caption = "The Python mini gate, form A (left), and the same form written in Mason, mini_gate.mason (right): a wall run 27 long, 4 thick, its walk behind a corbelled parapet with a rail, buttresses every 10, the seam tower 4 wide standing 2 out, its ground storey opened as a 2-wide arched passage with a portcullis; no plinth, crenellated tower top, arch rings, wall rail, lantern posts or banners" },
   { glob = "out/mini_gate_mason_iso.png", caption = "The Mason mini gate; each label quotes its line of mini_gate.mason" },
+  { glob = "out/mini_gate_mason_front.png", caption = "Front elevation with rulers" },
+]
+exports = [
+  { glob = "out/mini_gate_mason_3d/mini_gate_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mini_gate_mason_3d/mini_gate_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/mini_gate_mason_3d/mini_gate_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/mini_gate_mason_3d/mini_gate_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 # ------------------------------------------------------------------ ward 1 modules
