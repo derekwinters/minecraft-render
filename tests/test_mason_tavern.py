@@ -58,6 +58,9 @@ class MasonTavern(unittest.TestCase):
         self.assertEqual(w.get(up.x0, K.F_UPPER - 1 - G, up.z0).name, 'dark_oak_log')   # the sill beam's corner, Y 98
         self.assertEqual(w.get(K.X1, K.PLATE_Y - G, K.Z1).name, 'dark_oak_log')        # the back corner post at the plate
         self.assertEqual(w.get(K.X0, 0, K.Z0).name, 'cobblestone')                     # the stone corner's foot
+        self.assertEqual(x.band, 'polished_diorite')                                    # the band at Y 97
+        for bx, bz in ((K.X0, K.Z0), (K.X0 + 2, K.Z0), (K.X1, K.Z1 - 2)):
+            self.assertEqual(w.get(bx, K.BAND_Y - G, bz).name, 'polished_diorite', (bx, bz))
 
     def test_the_door_chimney_and_stairs(self):
         b = self.b

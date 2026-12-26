@@ -810,6 +810,7 @@ Done since the first version, each now in `cottage.mason`:
 | Stairs, not a ladder: with 4-row storeys a straight flight along the back wall would cover the back door | `stairs: spruce, turning` (step 42): up the left wall, a landing in the back left corner, along the back wall. The landing closes the left wall's back window (z = 10) and the back wall's left one (x = 5): Mason keeps a window off a stair inside it |
 | A porch roof of its own block, on four posts, with a railing; its roof meeting the wall at the girt (eave y = 4) | `porch: front, 2 deep, birch, roofed with dark oak, 4 posts, railed with oak` (step 43): oak fence posts at x = 4, 7, 9 and 11 (the Python's at 4, 6, 9 and 11, round its 2-wide steps) and an oak railing open at the step |
 | A chimney inside the house, rising through the roof slope | `chimney: inside, back right, bricks, with a hearth` (step 44): the stack at the Python's x = 9, z = 9, a fire in its foot; its top at y = 12, the Python's (with its cap) at 13 |
+| A stripped spruce girt round the walls at the upper floor (y = 5) | `walls: spruce, stripped spruce logs band at the upper floor, ...` (step 54): between the corner posts, each log along its wall |
 
 What the Python cottage has that Mason can't say yet, each with a
 wording it could take:
@@ -819,7 +820,6 @@ wording it could take:
 | A window beside a door (the Python back wall's x = 7) | `windows: ..., next to the doors` |
 | A window beside a stair or landing (the Python stair passes its back windows) | `windows: ..., over the stairs` |
 | Board-and-batten walls: a log stripe every second column | `walls: spruce, stripped spruce battens every 2` |
-| A band (girt) round the walls at the upper floor | `walls: spruce, stripped spruce band at the upper floor` |
 | Steps two wide at the porch (the Python porch's x = 7 and 8, for a door at 8) | `porch: ..., 2 wide steps` |
 | A porch roof running one block past each side of the deck | `porch: ..., roofed with dark oak, past the sides` |
 | Window shutters | `windows: 2 per wall, oak shutters` |
@@ -842,7 +842,7 @@ at: 3 from left, 5 from front
 box: 10 wide, 8 deep, 5 tall
 storeys: 2
 cellar: 4 tall
-walls: calcite upstairs
+walls: calcite upstairs, polished diorite band under the upper floor
 corners: stone bricks, dark oak logs upstairs
 floor: spruce
 jetty: 1 block at the front
@@ -861,7 +861,7 @@ tavern.
 
 What matches: the 10 x 8 stone storey at x 3..12, z 5..12 on its 16 x
 16 plot; the theme's weathered stone bricks on a cobblestone foot, 5
-rows; the calcite storey jettied one block out to z 4 on a dark oak
+rows, the top one (Y 97) a polished diorite band (step 54); the calcite storey jettied one block out to z 4 on a dark oak
 beam at Y 98, with dark oak posts at its corners (step 51) up to the
 plate at Y 103; the 45 degree deepslate tile gable along x, ridge at
 Y 108, eaves and verges one block out; the dark oak door at x 7; the
@@ -875,7 +875,6 @@ What the Python tavern has that Mason can't say yet:
 | Missing | Suggested Mason |
 |---|---|
 | The timber frame upstairs: dark oak posts at x 3, 6, 9, 12 and z 4, 9, 12, not just the corners | `walls: ..., dark oak posts every 3 upstairs` (as board-and-batten, #164) |
-| The polished diorite band in the stone storey's top row (Y 97) | `walls: ..., polished diorite band at the top` (#165) |
 | Windows placed each on its own, and single windows beside pairs (the sides' z 6 and z 10, the back's x 9-10) | `windows: ..., 1 wide on each side` |
 | The scissor stair: the cellar flight under the up flight, in one strip; Mason's cellar has a ladder | `cellar: 4 tall, stairs down` (#170) |
 | Corbels under the jetty, the gables' centre post, a cap on the chimney | `jetty: ..., on corbels`; `chimney: ..., capped` (#169) |
@@ -3032,3 +3031,16 @@ blocks.
 |---|---|---|
 | `walls: a polished diorite band at the upper floor`: "there is no block called 'a polished diorite'" | the same band | A reader says "a band"; the article says nothing. |
 | `walls: band of polished diorite under the upper floor`: "say the band's block and where it runs" | the same band | The other order of the same words, as `upstairs spruce` is `spruce upstairs`. |
+
+### Greymantle 10: the band on the tavern and the cottage
+
+Step 54 gave both modules the band their Python kits have.
+
+| File | Now |
+|---|---|
+| `tavern.mason` | `walls: calcite upstairs, polished diorite band under the upper floor`: the top stone row, Y 97, as the Python's BAND_Y, its corners too (they are the walls' stone) |
+| `cottage.mason` | `walls: spruce, stripped spruce logs band at the upper floor, no foot, not weathered`: the girt at y 5 (D1_GIRT_Y), between the corner posts |
+
+Blocks that changed on purpose: those two files only, in the band's row.
+`tests/test_mason_tavern.py` and `tests/test_mason_cottage.py` check the
+band's row and block against the kits' constants.

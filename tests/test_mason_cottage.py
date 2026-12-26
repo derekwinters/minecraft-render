@@ -58,6 +58,14 @@ class MasonCottage(unittest.TestCase):
         self.assertEqual((x.storey_base(1) - 1, x.top), (S.D1_GIRT_Y, S.D1_WALL_TOP))   # floor at the girt, knee wall to 7
         self.assertEqual((x.height, x.upper), (S.STOREY_TOP - S.F + 1, S.D1_WALL_TOP - S.D1_GIRT_Y))
 
+    def test_the_girt(self):
+        b, w, (x0, x1, z0, z1) = self.b, self.b.world, S.D1_BODY
+        self.assertEqual((b.box.band, b.box.band_at), ('stripped_spruce_log', 'at'))
+        self.assertEqual(b.box.storey_base(1) - 1, S.D1_GIRT_Y)                       # the upper floor line, y 5
+        self.assertEqual(w.get(x0 + 1, S.D1_GIRT_Y, z0).name, 'stripped_spruce_log')
+        self.assertEqual(w.get(x0 + 1, S.D1_GIRT_Y, z0).props.get('axis'), 'x')       # along the front wall
+        self.assertEqual(w.get(x0, S.D1_GIRT_Y, z0 + 2).props.get('axis'), 'z')       # along a side
+
     def test_the_dormers(self):
         b, w = self.b, self.b.world
         self.assertEqual([c[0] for c in b.dormers.cells], [d + 1 for d in S.D1_DORMERS])   # windows at x 5 and 10
