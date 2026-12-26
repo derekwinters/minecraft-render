@@ -3,9 +3,12 @@
     python -m blockrender.mason build <file-or-folder> [more ...]
         [--out out] [--views standard|all|iso,front,...] [--jobs N]
         [--no-exports] [--force] [--list]
+    python -m blockrender.mason to-yaml house.mason [-o house.mason.yaml]
 
-For each building file (a folder means every building file in it) it
-writes, with no script of its own:
+A building file is Mason lines (`.mason`) or Mason's YAML form
+(`.mason.yaml`, `.mason.yml`); `to-yaml` writes the second from the first.
+A folder means every building file in it, a YAML twin of a .mason file
+left out. For each building file `build` writes, with no script of its own:
 
     <out>/<name>_<view>.png          the pictures pictures.py plans (iso,
                                      rear, front, section, compare, ...)
@@ -42,6 +45,7 @@ from .labels import parent_of, theme_file, REPO
 from .load import load, settings, sources
 from .pictures import draw, plan, select
 from .reading import MasonError
+from .yaml_form import to_yaml
 
 FORMATS = ('litematic', 'nbt', 'html')
 CACHE = '_mason'                 # <out>/_mason/<name>.json: the key of each output written
@@ -213,23 +217,45 @@ def build(targets, out='out', views=None, jobs=None, exports=True, force=False, 
     return made
 
 
+def _to_yaml(a):
+    """`to-yaml`: a .mason file's YAML form (yaml_form.py), which builds the same blocks."""
+    with open(a.file, encoding='utf-8') as f:
+        text = to_yaml(f.read(), os.path.basename(a.file))
+    if a.out:
+        with open(a.out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+def _build(a):
+    views = a.views.split(',') if a.views and ',' in a.views else a.views
+    build(a.targets, a.out, views, a.jobs, not a.no_exports, a.force, a.list)
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='python -m blockrender.mason',
-                                 description='Build the pictures, the 3D viewer and the schematics of Mason files.')
+                                 description='Build the pictures, the 3D viewer and the schematics of Mason '
+                                             'files, or write a .mason file in its YAML form.')
     sub = ap.add_subparsers(dest='cmd', required=True)
     bp = sub.add_parser('build', help='build every output of a building file or a folder of them')
-    bp.add_argument('targets', nargs='+', help='a building file (.mason) or a folder of them')
+    bp.add_argument('targets', nargs='+', help='a building file (.mason, .mason.yaml) or a folder of them')
     bp.add_argument('--out', default='out', help='output folder (default: out)')
     bp.add_argument('--views', help="'standard' (default), 'all', or names: iso,rear,front,section,compare,...")
     bp.add_argument('--jobs', type=int, help='processes drawing at once (default: one per core)')
     bp.add_argument('--no-exports', action='store_true', help='pictures only: no viewer or schematics')
     bp.add_argument('--force', action='store_true', help='draw every output, changed or not')
     bp.add_argument('--list', action='store_true', help='print the files it would write, and stop')
+    bp.set_defaults(run=_build)
+    tp = sub.add_parser('to-yaml', help="write a .mason file's YAML form")
+    tp.add_argument('file', help='the .mason file')
+    tp.add_argument('-o', '--out', help='write to this file (a .mason.yaml), not to the screen')
+    tp.set_defaults(run=_to_yaml)
     a = ap.parse_args(argv)
-    views = a.views.split(',') if a.views and ',' in a.views else a.views
     try:
-        build(a.targets, a.out, views, a.jobs, not a.no_exports, a.force, a.list)
+        return a.run(a)
     except MasonError as e:
         print(f'error: {e}', file=sys.stderr)
         return 1
-    return 0

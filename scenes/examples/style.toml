@@ -2693,6 +2693,92 @@ outputs = [
   { glob = "out/mason_step110_wall_rail_and_lantern_posts_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step111-coping"
+title = "Mason step 111: copings on the parapet and the merlons"
+scene = "mason/step111_coping.mason"
+outputs = [
+  { glob = "out/mason_step111_coping_iso.png", caption = "Isometric view: polished diorite slabs on the parapet's merlons and between them, stone brick slabs on the towers' merlons" },
+  { glob = "out/mason_step111_coping_front.png", caption = "Front elevation with rulers: the coping at y 10 and 11" },
+  { glob = "out/mason_step111_coping_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step111_coping_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step111b-parapet-two-tall"
+title = "Mason step 111b: a parapet 2 rows tall under a coping"
+scene = "mason/step111b_parapet_two_tall.mason"
+outputs = [
+  { glob = "out/mason_step111b_parapet_two_tall_iso.png", caption = "Isometric view: two rows of parapet and a polished diorite coping round each terrace and the top" },
+  { glob = "out/mason_step111b_parapet_two_tall_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step111b_parapet_two_tall_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step111b_parapet_two_tall_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step112-corbelled-tops"
+title = "Mason step 112: a parapet and tower tops on corbels"
+scene = "mason/step112_corbelled_tops.mason"
+outputs = [
+  { glob = "out/mason_step112_corbelled_tops_iso.png", caption = "Isometric view: the parapet a block out on polished diorite corbels, running on round the towers, and the towers' tops the same" },
+  { glob = "out/mason_step112_corbelled_tops_front.png", caption = "Front elevation with rulers: the corbels at y 11 and y 17" },
+  { glob = "out/mason_step112_corbelled_tops_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step112_corbelled_tops_arch.png", caption = "The front wall on its own: the arched door" },
+  { glob = "out/mason_step112_corbelled_tops_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step112b-corbelled-towers-on-a-wall"
+title = "Mason step 112b: a wall run's towers crenellated on corbels"
+scene = "mason/step112b_corbelled_towers_on_a_wall.mason"
+outputs = [
+  { glob = "out/mason_step112b_corbelled_towers_on_a_wall_iso.png", caption = "Isometric view: each tower's parapet a block out on deepslate brick corbels, the merlons on it" },
+  { glob = "out/mason_step112b_corbelled_towers_on_a_wall_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step112b_corbelled_towers_on_a_wall_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step113-yaml"
+title = "Mason step 113: the YAML form, a list of buildings"
+scene = "mason/step113_yaml.mason.yaml"
+outputs = [
+  { glob = "out/mason_step113_yaml_iso.png", caption = "Isometric view: the step 83 house, written as a YAML list of buildings, and a fourth entry, a workshop in the front right corner" },
+  { glob = "out/mason_step113_yaml_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step113_yaml_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step113_yaml_top.png", caption = "Plan from above, chunk edges dashed: each entry in the list a building on the site" },
+  { glob = "out/mason_step113_yaml_plan.png", caption = "Plan of the ground storey's walls, cut" },
+  { glob = "out/mason_step113_yaml_opening.png", caption = "The room's opening into the house, as in step 83" },
+  { glob = "out/mason_step113_yaml_rear.png", caption = "From behind" },
+]
+
+[[render]]
+id = "mason-step114-upper-storey-over-part-of-the-plan"
+title = "Mason step 114: an upper storey over part of the plan"
+scene = "mason/step114_upper_storey_over_part_of_the_plan.mason"
+outputs = [
+  { glob = "out/mason_step114_upper_storey_over_part_of_the_plan_iso.png", caption = "Isometric view: a storey over the back room and the strip of the house beside it, the house's roof stopping at its wall" },
+  { glob = "out/mason_step114_upper_storey_over_part_of_the_plan_front.png", caption = "Front elevation with rulers: its walls over the house's front wall" },
+  { glob = "out/mason_step114_upper_storey_over_part_of_the_plan_section.png", caption = "Cut through the middle, seen from the front: its floor over the walls below, the ladder up from the room" },
+  { glob = "out/mason_step114_upper_storey_over_part_of_the_plan_top.png", caption = "Plan from above, chunk edges dashed: it covers the room and the strip of the house beside it" },
+  { glob = "out/mason_step114_upper_storey_over_part_of_the_plan_plan.png", caption = "Plan of the ground storey's walls, cut: the house and the room open into each other" },
+  { glob = "out/mason_step114_upper_storey_over_part_of_the_plan_opening.png", caption = "The room's opening into the house, under the storey over them" },
+  { glob = "out/mason_step114_upper_storey_over_part_of_the_plan_rear.png", caption = "From behind: its back wall over the room's" },
+]
+
+[[render]]
+id = "mason-step114b-two-storeys-over-part-of-the-plan"
+title = "Mason step 114b: two storeys over part of the plan, in YAML"
+scene = "mason/step114b_two_storeys_over_part_of_the_plan.mason.yaml"
+outputs = [
+  { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_iso.png", caption = "Isometric view: the step 114 storey two storeys tall, written in the YAML form" },
+  { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_front.png", caption = "Front elevation with rulers: its walls over the house's front wall" },
+  { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_section.png", caption = "Cut through the middle, seen from the front: the ladder from the room and its own ladder on up, in one column" },
+  { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_top.png", caption = "Plan from above, chunk edges dashed: it covers the room and the strip of the house beside it" },
+  { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_plan.png", caption = "Plan of the ground storey's walls, cut: the house and the room open into each other" },
+  { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_opening.png", caption = "The room's opening into the house, under the storey over them" },
+  { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_rear.png", caption = "From behind: its back wall over the room's" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

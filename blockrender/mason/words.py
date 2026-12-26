@@ -106,6 +106,10 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('ridge',): "the ridge goes on the roof line, like 'roof: gable, oak, ridge front to back'",
     ('battlements', 'battlement', 'crenellations', 'crenellation', 'crenels', 'merlons', 'merlon', 'parapet'):
         "the parapet and its merlons go on the roof line, like 'roof: flat, stone bricks, parapet, crenellated'",
+    ('coping', 'copings', 'capping', 'merlon caps'):
+        "the coping goes on the line with its parapet or merlons, like 'roof: flat, stone bricks, parapet, "
+        "crenellated, polished diorite coping', 'walk: crenellated, polished diorite coping' or "
+        "'tower: every corner, 3 wide, 3 storeys, crenellated, stone brick coping'",
     ('corbels', 'corbel', 'corbelling', 'corbel course', 'machicolations', 'platform'):
         "the corbels go on the roof line, under the parapet, like 'roof: flat, stone bricks, parapet, corbelled 1 out'",
     ('eaves', 'eave', 'verge', 'verges'): "the eaves go on the roof line: a roof overhangs by a block, "
@@ -212,18 +216,37 @@ def lines(text, src):
         yield n, word, value, written, name
 
 
+def read_any(text, src='<text>'):
+    """`parse` for Mason lines, or for a file named '*.mason.yaml' (or
+    '.mason.yml'), its YAML list of buildings (yaml_form.py): both give the
+    same facts."""
+    if src.lower().endswith(YAML_ENDINGS):
+        from .yaml_form import parse_yaml
+        return parse_yaml(text, src)
+    return parse(text, src)
+
+
+YAML_ENDINGS = ('.mason.yaml', '.mason.yml')
+
+
 def parse(text, src='<text>'):
     """Read Mason text into {building's name: {word: (line number, value,
     value as written, word as written)}}: '' is the house, and each other
     name a second building on the same site ('shed box: ...')."""
     facts = {'': {}}
     for n, word, value, written, name in lines(text, src):
-        mine = facts.setdefault(name, {})
-        key = LINE_OF.get(word, word)
-        if key in mine and key in REPEATS:              # a second set of towers: 'tower 2'
-            key = next(f'{key} {k}' for k in range(2, 99) if f'{key} {k}' not in mine)
-        if key in mine:
-            _err(src, n, f"'{written if name else word}' is already set on line {mine[key][0]}")
-        said = '' if value == 'yes' and word in LOOKS else value   # 'trim: yes': every part left out
-        mine[key] = (n, WORDS[word](src, n, said), value, written)
+        add(facts, src, n, word, value, written, name)
     return facts
+
+
+def add(facts, src, n, word, value, written, name):
+    """One line into `facts` (see `parse`), read by its word's reader. The
+    YAML form (yaml_form.py) adds its keys through this too."""
+    mine = facts.setdefault(name, {})
+    key = LINE_OF.get(word, word)
+    if key in mine and key in REPEATS:                  # a second set of towers: 'tower 2'
+        key = next(f'{key} {k}' for k in range(2, 99) if f'{key} {k}' not in mine)
+    if key in mine:
+        _err(src, n, f"'{written if name else word}' is already set on line {mine[key][0]}")
+    said = '' if value == 'yes' and word in LOOKS else value   # 'trim: yes': every part left out
+    mine[key] = (n, WORDS[word](src, n, said), value, written)

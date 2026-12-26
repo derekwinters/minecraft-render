@@ -1,0 +1,33 @@
+# The step 83 house in Mason's YAML form: the same three buildings as
+# step83_open_to_the_house.mason, each an entry in the buildings list.
+# It builds the same blocks (tests/test_mason_yaml.py checks it).
+site: 1x1 chunks
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+
+buildings:
+  - name: house
+    at: {left: 6, front: 6}
+    box: {wide: 7, deep: 5, tall: 4}
+    raised: 1 block on cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+
+  - name: shed
+    box: {wide: 3, deep: 2, tall: 3}
+    at: back left
+    walls: spruce
+    door: {wall: front, block: spruce}
+    roof: {style: shed, block: spruce}
+
+  - name: room
+    box: {wide: 5, deep: 3, tall: 3}
+    at: {against: house, wall: back right}
+    raised: 1 block on cobblestone
+    walls: cobblestone
+    corners: oak logs
+    windows: {per wall: 1, block: glass panes}
+    roof: shed, dark oak, high at the front
+    open to: house

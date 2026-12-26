@@ -40,7 +40,7 @@ from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_pa
                     lay_out_front_patio, side_gap)
 from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
 from .reading import MasonError, _err
-from .roof import Roof, build_roof, check_deck_spire, check_spire, crenellate
+from .roof import Roof, build_roof, check_deck_spire, check_spire, cope, coping_slab, crenellate
 from .site import CHUNK, Against, OnLot, Site, against, beside, check_box_fits, check_box_on_site, lay_ground, on_lot, place_house
 from .stairs import Stairs, build_outside, build_way_up, check_stairs, deck_hole
 from .theme import EXAMPLE, find_theme, load_theme
@@ -51,8 +51,9 @@ from .walls import (build_buttresses, build_band, build_quoins, check_thick, thi
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
 from .plan import check_plan, check_plan_door
+from .over import Over, joined, lay_out as lay_out_over
 from .others import check_on_roof, check_other, footprint, in_order, open_between, stand_beside
-from .words import parse
+from .words import read_any
 from . import plots as PL
 from ..palette import PALETTE
 from .geometry import _fence
@@ -112,10 +113,12 @@ class Build:
 def compile_text(text, src='<text>', folder=None):
     """Compile Mason text into a Build (the parts and a World of blocks).
     `folder` is where the file is, the first place a theme is looked for.
+    A `src` ending '.mason.yaml' (or '.mason.yml') is read as the YAML
+    form, a list of buildings (yaml_form.py).
     Lines starting with a building's name ('shed box: ...') are a second
     building on the same site (others.py): each is built as a house is,
     then stood on the site beside the house."""
-    groups = parse(text, src)
+    groups = read_any(text, src)
     facts = groups.pop('')
     line = {word: fact[0] for word, fact in facts.items()}
     name = facts['theme'][1] if 'theme' in facts else 'plain'
@@ -139,8 +142,10 @@ def compile_text(text, src='<text>', folder=None):
     for title in in_order(src, groups):                 # a building against another after it
         mine = groups[title]
         check_other(src, title, mine, groups)
+        if isinstance(mine['at'][1], Over):             # over the plan of the buildings joined to the one it names
+            mine['at'][1].under = joined(mine['at'][1].who, facts, groups)
         others[title] = _house(src, mine, looks, name, site, title, house, others)[0]
-        if site.ground and not others[title].on_roof and check_level(src, mine[next(w_ for w_ in ('at', 'box') if w_ in mine)][0], site,
+        if site.ground and not others[title].on_roof and not isinstance(others[title].at, Over) and check_level(src, mine[next(w_ for w_ in ('at', 'box') if w_ in mine)][0], site,
                                        footprint(others[title]), title) != site.ground.datum:
             _err(src, mine['at'][0] if 'at' in mine else mine['box'][0],
                  f"the {title} stands on another level than the house: every building stands on the house's "
@@ -161,6 +166,10 @@ def compile_text(text, src='<text>', folder=None):
         reshape(w, site, ground, before)
     _yard_parts(src, facts, house, looks)
     return house
+
+
+OVER_NOT = ('raised', 'sunk', 'cellar', 'wing', 'door', 'passage', 'jetty', 'patio', 'balcony', 'tower', 'chimney',
+            'open to')   # what a building over others can't have so far (over.py)
 
 
 YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'dock')   # what stands in a yard (a dock: on its water)
@@ -295,6 +304,16 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     box, wing = got['box'], got.get('wing')
     on_roof = got.get('at') == 'roof'                   # on the house's deck (others.py)
     at = got.get('at')
+    over = at if isinstance(at, Over) else None         # over part of the plan (over.py)
+    if over:
+        if not house:
+            fail('at', "the house stands on the ground: 'over the house' is for a second building")
+        for word in OVER_NOT:
+            if word in got:
+                fail(word, f"a building over others has no {word.replace('_', ' ')} so far: it is a storey "
+                           f"(or more) on the buildings under it, reached by its ladder")
+        x0, z0, over_base = lay_out_over(house, others, got['box'], over, fail)
+        got['at'] = (x0, z0)
     if isinstance(at, (str, Against)):                  # 'right of the house', 'against the house, back right'
         if not house:
             fail('at', "the house stands on its own: say where, like 'at: 4 from left, 5 from front' or "
@@ -337,6 +356,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     set_floor_level(box, wing, plinth, sunk, line, fail)
     if on_roof:                                         # its floor the deck's slabs, or the bridge's deck
         box.base = house.box.height if house.bridge else house.roof.ridge_y + 1
+    if over:                                            # its floor where the next floor would be below it
+        box.base = over_base
     lay_out_cellar(box, got.get('cellar'), sunk, line, fail)
 
     # ---- Lay out: room on the site for the patio, every step and the chimney.
@@ -378,6 +399,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if got.get('roof') and got['roof'].corbel and (wing or tower):
         fail('roof', f"a corbelled deck steps out round the box alone so far: leave out the {'wing' if wing else 'tower'} "
                      f"or the corbels")
+    if got.get('roof') and got['roof'].parapet_corbels and (wing or box.shape):
+        fail('roof', f"a parapet on corbels stands round a square box alone so far: leave out the "
+                     f"{'wing' if wing else 'plan'} or the corbels")
     if got.get('roof'):
         check_deck_spire(box.storey_box(box.storeys - 1), got['roof'], fail)
     yard = got.get('yard')
@@ -405,7 +429,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         build_shell(w, b, plinth)
     if box.setback:                                     # the floor carried out round each tier set back
         r = got.get('roof')
-        build_terraces(w, box, r and r.parapet and (box.walls, r.crenellated and crenellate))
+        build_terraces(w, box, r and r.parapet and (box.walls, r.crenellated and crenellate, r.coping and (
+            lambda w, ring, y, walls: cope(w, ring, y, coping_slab(r.coping, walls), r.parapet_rows + 1)),
+            r.parapet_rows))
     if wing:
         open_into_wing(w, box, wing)
     if box.corners_out:                                 # under the roof's eaves, which run over them
@@ -471,7 +497,11 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if box.open:                                        # nothing but posts and a beam
         open_walls(w, box)
     if roof:
-        build_roof(w, box, roof, wing.keep_out(box) if wing else lambda x, z: False)
+        towers_at = (tower.footprint(box) if tower.out else {(x, z) for x in range(tower.box.x0, tower.box.x1 + 1)
+                     for z in range(tower.box.z0, tower.box.z1 + 1)} if tower.outside else set()) \
+            if tower and roof.parapet_corbels else set()
+        build_roof(w, box, roof, wing.keep_out(box) if wing else (lambda x, z: (x, z) in towers_at) if towers_at
+                   else lambda x, z: False)   # a parapet on corbels runs on round the towers standing out
         if stairs and stairs.to_roof:                   # the deck open over the stairs coming up through it
             for c in deck_hole(box, stairs):
                 w.remove(*c)
@@ -492,6 +522,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
             fail('chimney', 'the chimney would come up through a dormer: put it in another corner, or '
                             'make the box deeper')
         build_chimney(w, box, ch, roof, cap)
+    if stairs and stairs.outside and roof and (roof.coping or roof.parapet_rows > 1):
+        fail('stairs', "outside stairs go through a parapet a row tall with no coping so far: leave out the "
+                       "roof's coping or its height")
     if stairs and stairs.outside:                       # up the tiers' sides, from terrace to terrace
         build_outside(w, box, stairs, door.block if door else theme['door'])
     if box.batter or tower and tower.batter:            # round the foot, clear of what stands there
@@ -694,6 +727,7 @@ def given_by_theme(got, theme, looks, name, fail):
 
 
 def compile_file(path):
-    """Compile a .mason file; errors name the file and line."""
+    """Compile a .mason file, or a .mason.yaml one (its YAML form); errors
+    name the file and line."""
     with open(path, encoding='utf-8') as f:
         return compile_text(f.read(), os.path.basename(path), os.path.dirname(os.path.abspath(path)))

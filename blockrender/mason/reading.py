@@ -54,6 +54,42 @@ def _flag(src, n, value, words):
     return found, ', '.join(rest)
 
 
+COPING = r'(?:with |under )?(?:an? )?(?:(.+?) )?coping(?: (?:of|in) (.+))?|coped(?: (?:with|in) (.+))?'
+
+
+def _coping(src, n, value):
+    """Take a coping out of a line: 'polished diorite coping', 'coping',
+    'coped with polished diorite' -> (its block, 'yes' for the walls' own,
+    '' when the line doesn't say; the rest of the line)."""
+    got, rest = '', []
+    for p in _phrases(value):
+        m = re.fullmatch(COPING, p)
+        if not m:
+            rest.append(p)
+            continue
+        if got:
+            _err(src, n, f"'{p}': say the coping once")
+        words = m[1] or m[2] or m[3]
+        got = _block(src, n, words) if words else 'yes'
+    return got, ', '.join(rest) if got else value
+
+
+def _parapet_rows(src, n, value):
+    """A parapet's height: 'parapet 2 tall', 'a 2 high parapet' -> (its
+    rows, 1 when not said; the line with 'parapet' alone in its place)."""
+    rows, out, said = 1, [], False
+    for p in _phrases(value):
+        m = re.fullmatch(r'(?:an? |with an? )?(?:parapet (\d+)(?: blocks?| rows?)? (?:tall|high)|'
+                         r'(\d+)(?: blocks?| rows?)?[- ](?:tall|high) parapet)', p)
+        if m:
+            rows = int(m[1] or m[2])
+            if not 1 <= rows <= 4:
+                _err(src, n, f"'{p}': a parapet is 1 to 4 rows tall")
+            p, said = 'parapet', True
+        out.append(p)
+    return rows, ', '.join(out) if said else value
+
+
 def _no_stray_not(src, n, value, marks):
     """Stop on a 'not' left over once a line's marks are taken out: it is in
     front of something that is not one of `marks` ('not stepp')."""

@@ -16,7 +16,8 @@ at: 22 from left, 22 from front        # the ring's field face, design x 22, z 2
 wall run: 68 wide, 68 deep, 4 thick, 6 tall   # wall_thick 4; walk at g + 6 (walk_storeys 1 x storey 6)
 walls: buttresses every 8, battered    # the "buttressed" variant's buttresses (spacing 8, heights 5 and 2) and its plinth (rows 1: a row and its stair)
 floor: stone bricks, stone bricks upstairs, 2 thick   # floor_slab 2, the floor role's stone: the towers' floors meet the walk, their decks under the merlons
-walk: crenellated, corbelled 1 out, railed   # corbelled_parapet; the merlons; rail_row 3
-tower: every corner, 8 wide, 2 storeys, standing 2 out, crenellated, battered 1 high   # the corner towers, design -2..5 on each side; their base batter, a stair ring
-tower: left, back and right, 4 wide, 2 storeys, standing 2 out, crenellated   # the seam towers on the middle seams
+walk: crenellated, corbelled 1 out, railed, polished diorite coping   # corbelled_parapet; the merlons; rail_row 3; the coping (accent_a_slab) on merlons and crenels
+tower: front left and back right, 8 wide, 2 storeys, standing 2 out, crenellated, polished diorite coping, battered 1 high   # the corner towers, design -2..5 on each side; their base batter, a stair ring; the merlon caps (accent_a_slab, polished diorite on these two)
+tower: left, back and right, 4 wide, 2 storeys, standing 2 out, crenellated, stone brick coping   # the seam towers on the middle seams, their merlon caps (trim_slab)
+tower: front right and back left, 8 wide, 2 storeys, standing 2 out, crenellated, deepslate brick coping, battered 1 high   # the other two corner towers, their merlon caps deepslate brick (the ward's accent_a there)
 passage: 4 wide, 4 tall, arched, 8 right of the middle   # where the gatehouse's passage goes (x 62..65)

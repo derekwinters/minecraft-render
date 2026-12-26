@@ -2,9 +2,11 @@
 
 The `build` command (cli.py) never reads a building file itself: it asks
 `load(path)`, which picks the reader by the file's extension from
-`LOADERS`. Mason (`.mason`) is the only reader today; another format (a
-YAML reader, say) is one more entry mapping its extension to a function
-that returns a Build.
+`LOADERS`: Mason lines (`.mason`) and Mason's YAML form (`.mason.yaml`,
+`.mason.yml`) both go to `compile_file`, which picks the reader from the
+name. Another format is one more entry mapping its ending to a function
+that returns a Build. A folder holding both `x.mason` and its YAML twin
+`x.mason.yaml` builds only `x.mason` (the twin builds the same blocks).
 
 `settings(path)` gives what the pictures need beyond the building: its
 output name, title, views, extra labels and an optional comparison. They
@@ -14,7 +16,8 @@ come from TOML sidecars, nearest last:
   the tree holding a `style.toml`) down to the file's folder: defaults for
   every file there and below, with `[match."<glob>"]` tables applying to
   the file names that match;
-- `<stem>.mason.toml` beside the file: that file alone.
+- `<stem>.mason.toml` beside the file: that file alone (for `x.mason`
+  and `x.mason.yaml` alike, `x.mason.toml`).
 
 Every key is optional; with no sidecar a file gets every default. The
 keys are listed in KEYS, and docs/tools/mason.md ("Pictures from the
@@ -30,7 +33,9 @@ from dataclasses import dataclass, field
 from .compiler import compile_file
 from .reading import MasonError
 
-LOADERS = {'.mason': compile_file}       # extension -> function(path) -> Build
+LOADERS = {'.mason': compile_file,       # ending -> function(path) -> Build
+           '.mason.yaml': compile_file,  # Mason's YAML form (yaml_form.py)
+           '.mason.yml': compile_file}
 
 KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'scale', 'labels', 'compare',
         'placement', 'match'}
@@ -39,14 +44,29 @@ LABEL_KEYS = {'text', 'at', 'side', 'views'}
 NUMBERED = re.compile(r'^([a-z]+?)(\d+)(b?)_(.+)$')   # 'step11b_shed_roof': kind, number, b, what
 
 
+def ending(path):
+    """The LOADERS ending `path` has ('.mason.yaml' for 'x.mason.yaml'),
+    the longest that fits, or None."""
+    name = os.path.basename(path).lower()
+    return next((e for e in sorted(LOADERS, key=len, reverse=True) if name.endswith(e)), None)
+
+
+def stem(path):
+    """The file's name without its ending: 'cottage.mason.yaml' -> 'cottage'."""
+    name = os.path.basename(path)
+    e = ending(path)
+    return name[:-len(e)] if e else os.path.splitext(name)[0]
+
+
 def load(path):
     """The compiled Build of the building file at `path`, read by the loader
     for its extension. The Build carries `path` and `folder` too, for labels
     that name its theme's file."""
-    ext = os.path.splitext(path)[1].lower()
-    if ext not in LOADERS:
+    ext = ending(path)
+    if ext is None:
         known = ', '.join(sorted(LOADERS))
-        raise MasonError(f'{path}: no reader for {ext or "a file with no extension"} files (known: {known})')
+        other = os.path.splitext(path)[1].lower()
+        raise MasonError(f'{path}: no reader for {other or "a file with no extension"} files (known: {known})')
     b = LOADERS[ext](path)
     b.path = os.path.abspath(path)
     b.folder = os.path.dirname(b.path)
@@ -55,10 +75,14 @@ def load(path):
 
 def sources(target):
     """The building files a path names: the file itself, or every file a
-    loader reads in a folder (not its subfolders), sorted by name."""
+    loader reads in a folder (not its subfolders), sorted by name. In a
+    folder, a YAML file beside a .mason file of the same stem is its twin
+    and is left out, so each building is built once."""
     if os.path.isdir(target):
-        found = [p for ext in LOADERS for p in glob.glob(os.path.join(target, '*' + ext))]
-        return sorted(found, key=lambda p: os.path.basename(p))
+        found = sorted({p for p in glob.glob(os.path.join(target, '*.mason*')) if ending(p)},
+                       key=lambda p: os.path.basename(p))
+        lines = {stem(p) for p in found if ending(p) == '.mason'}
+        return [p for p in found if ending(p) == '.mason' or stem(p) not in lines]
     if not os.path.isfile(target):
         raise MasonError(f'{target}: no such file or folder')
     return [target]
@@ -117,10 +141,10 @@ def _read(path):
 
 def fields(path):
     """The placeholders a title or name may use, from the file name."""
-    stem = os.path.splitext(os.path.basename(path))[0]
-    m = NUMBERED.match(stem)
-    words = stem.replace('_', ' ')
-    return {'stem': stem, 'file': os.path.basename(path), 'words': words[:1].upper() + words[1:],
+    stem_ = stem(path)
+    m = NUMBERED.match(stem_)
+    words = stem_.replace('_', ' ')
+    return {'stem': stem_, 'file': os.path.basename(path), 'words': words[:1].upper() + words[1:],
             'kind': m[1] if m else '', 'number': f'{int(m[2])}{m[3]}' if m else '',
             'what': m[4].replace('_', ' ') if m else words}
 
@@ -148,7 +172,7 @@ def settings(path, overrides=None):
                 if fnmatch.fnmatch(base, pattern):
                     data.update(more)
             got.update(data)
-    own = os.path.splitext(path)[0] + '.mason.toml'
+    own = os.path.join(folder, stem(path) + '.mason.toml')
     if os.path.isfile(own):
         data = _read(own)
         data.pop('match', None)

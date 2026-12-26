@@ -71,6 +71,7 @@ import tomllib
 from dataclasses import dataclass, field, asdict
 
 MANIFEST = 'style.toml'
+MASON_ENDINGS = ('.mason', '.mason.yaml', '.mason.yml')   # building files python -m blockrender.mason build reads
 SCHEMA = 1
 DEFAULT_ORDER = 100
 OUT_PREFIX = 'out/'
@@ -310,13 +311,13 @@ def _scenes(c, raw, where, bdir, root):
         full = os.path.normpath(os.path.join(bdir, p))
         if os.path.isabs(p) or not _inside(full, bdir):
             c.err(f, f'{p!r} must be a path inside the style folder')
-        elif os.path.isdir(full) or p.endswith('.mason'):   # built by python -m blockrender.mason build
+        elif os.path.isdir(full) or p.endswith(MASON_ENDINGS):   # built by python -m blockrender.mason build
             if not os.path.exists(full):
                 c.err(f, f'{p!r} does not exist (looked for {_rel(full, root)})')
             else:
                 out.append(Scene(_rel(full, root), args, env))
         elif not p.endswith('.py'):
-            c.err(f, f'{p!r} must be a .py scene file, a .mason file or a folder of them')
+            c.err(f, f'{p!r} must be a .py scene file, a .mason (or .mason.yaml) file or a folder of them')
         elif not os.path.isfile(full):
             c.err(f, f'{p!r} does not exist (looked for {_rel(full, root)})')
         else:

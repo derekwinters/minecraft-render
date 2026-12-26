@@ -26,7 +26,8 @@ from ..palette import STAIRS_FOR
 from .bridge import smooth_soffits
 from .ground import level
 from .others import footprint
-from .roof import deck_spire_square
+from .roof import coping_slab, deck_spire_square
+from .over import Over
 from .site import Against, OnLot
 from .theme import find_theme
 from .walls import band_floors, band_rows
@@ -269,8 +270,9 @@ def hidden(b, o):
 
 
 def placed(b):
-    """The other buildings stood by a corner of the plot or against another ('at: back right')."""
-    return [o for o in b.others.values() if isinstance(o.at, (OnLot, Against))]
+    """The other buildings stood by a corner of the plot, against another
+    ('at: back right') or over others ('at: over the house, back right')."""
+    return [o for o in b.others.values() if isinstance(o.at, (OnLot, Against, Over))]
 
 
 def placed_labels(b, rear=False):
@@ -356,8 +358,9 @@ def run_labels(b, view, host=None):
             out.append(L(line(b, 'walls', ', '.join(bits)), (rx + 0.5, 0.5, x.z0), side='left'))
     if b.walk:
         bits = ([f'parapet at y = {h}'] if b.walk.parapet else []) + \
-            ([f'merlons at y = {h + 1}'] if b.walk.crenellated else []) + (['rail inside'] if b.walk.rail else []) + \
-            ([f'a rail on it at y = {h + 1}'] if b.walk.top_rail else [])
+            ([f'merlons at y = {h + b.walk.rows}'] if b.walk.crenellated else []) + (['rail inside'] if b.walk.rail else []) + \
+            ([f'a rail on it at y = {h + 1}'] if b.walk.top_rail else []) + \
+            ([f'coped with {nice(coping_slab(b.walk.coping, x.walls))}'] if b.walk.coping else [])
         wy = h + (0.5 if b.walk.parapet else -0.5)
         wx = face_x(b, 0.8, wy, x.z0 - k, host, view) if not top else x.x0 + x.width // 2
         out.append(L(line(b, 'walk', ', '.join(bits)),
@@ -378,7 +381,8 @@ def run_labels(b, view, host=None):
         tb = min((t for t, k in b.towers if k is tw),   # the frontmost of the line, on its label's side
                  key=lambda t: (t.z0, -t.x0 if right else t.x0))
         n = sum(1 for _, k in b.towers if k is tw)
-        out.append(L(line(b, word, f'its top y = {tb.top}' + (f'; {n} of them' if n > 1 else '')),
+        corb = f', corbels a block out at y = {tb.top}, merlons at y = {tb.top + 2}' if tw.top_corbels else ''
+        out.append(L(line(b, word, f'its top y = {tb.top}{corb}' + (f'; {n} of them' if n > 1 else '')),
                      (tb.x0 + tb.width / 2, tb.top - 1.5, tb.z0) if view == 'front' or right else
                      (tb.x0, tb.top - 1.5, tb.z0 + tb.depth / 2) if not top else
                      (tb.x0 + tb.width / 2, tb.top + 1, tb.z0 + tb.depth / 2), side='right' if right else 'left'))
@@ -872,7 +876,10 @@ def _labels(b, view):
                      (tx, b.tower.roof_y + 1, (tb.z0 + tb.z1 + 1) / 2) if top else (tx, ty + 1, tb.z0), side='left'))
         if not top:                                   # from above, its roof is where the tower is
             what = 'spire, its point' if b.tower.spire else 'crenellated, merlons' if b.tower.crenellated else 'hip, top'
-            out.append(L(f"Tower roof: {what} at y = {b.tower.roof_y}",
+            coped = (f', on corbels at y = {tb.top}, a block out' if b.tower.top_corbels else '') + \
+                ((f', coped with {nice(coping_slab(b.tower.coping, tb.walls_of(b.tower.storeys - 1)))} at y = '
+                  f'{b.tower.roof_y + 1}') if b.tower.coping else '')
+            out.append(L(f"Tower roof: {what} at y = {b.tower.roof_y}{coped}",
                          (tx, b.tower.roof_y + 0.5, (tb.z0 + tb.z1 + 1) / 2), side='left'))
     if b.chimney:
         c = b.chimney
@@ -882,12 +889,18 @@ def _labels(b, view):
     if b.yard:
         out += yard_labels(b, view)
     if roof is not None and roof.parapet:             # the ring of wall round the slabs
-        said = line(b, 'roof', 'slabs behind it') if view == 'front' and not roof.spire else (f'Parapet: {nice(x.walls)}, merlons on it at y = {roof.ridge_y + 1}' if roof.crenellated
-                                                                               else f'Parapet: {nice(x.walls)}, no overhang')
+        coped = (f', {roof.parapet_rows} rows' if roof.parapet_rows > 1 else '') + \
+            (f', coped with {nice(coping_slab(roof.coping, x.walls_of(x.storeys - 1)))}' if roof.coping else '')
+        said = line(b, 'roof', 'slabs behind it') if view == 'front' and not roof.spire else (f'Parapet: {nice(x.walls)}, merlons on it at y = {x.storey_box(x.storeys - 1).top + 1 + roof.parapet_rows}{coped}' if roof.crenellated
+                                                                               else f'Parapet: {nice(x.walls)}, no overhang{coped}')
         tb = x.storey_box(x.storeys - 1)              # set back: the top storey's walls carry it
         out.append(L(said,
                      (tb.x0 + 1.5, roof.ridge_y + (1 if top else 0.5), tb.z0),   # z0: a block edge, clear of the ruler
                      side='left'))
+    if roof is not None and roof.parapet_corbels and not top:   # the course in the walls' top row, on the right
+        cb = x.walls if roof.parapet_corbels == 'yes' else roof.parapet_corbels
+        out.append(L(f'Corbels: {nice(STAIRS_FOR.get(cb, cb))} a block out at y = {x.top}, the parapet on them',
+                     (x.x1 + 1.5, x.top + 0.5, x.z0 - 1), side='right'))
     if roof is not None and roof.corbel and not top:  # the course under the deck's edge, on the right
         cb = roof.corbel_block or x.walls
         out.append(L(f'Corbels: {nice(STAIRS_FOR.get(cb, cb))}, the deck {blocks(roof.corbel)} out '
@@ -1055,7 +1068,8 @@ def rear_labels(b):
                        and blk.name == x.walls)
         out.append(L(f'Back wall, filled up to the roof (y = {wall_top})',
                      ((x.x0 + x.x1 + 1) / 2, x.top + 2.5, x.z1 + 1), side='right'))
-    if roof is not None:
+    over = any(isinstance(o.at, Over) for o in b.others.values())   # a storey over the house hides its roof's back
+    if roof is not None and not over:
         rx = (x.x0 + x.x1 + 1) / 2 if not covered else next(c for c in range(x.x0, x.x1 + 1) if c not in covered) + 0.5
         out.append(L(line(b, 'roof', roof_fact(roof, b.box)),
                      (rx, roof.ridge_y + (0.5 if roof.style == 'shed' else -0.5),
@@ -1430,6 +1444,9 @@ def theme_file(b):
     return os.path.relpath(path, REPO).replace(os.sep, '/')
 
 
+ENDINGS = ('.mason', '.mason.yaml', '.mason.yml')   # a file in Mason lines, or in its YAML form
+
+
 def parent_of(path):
     """The file a file builds on, from its first note naming one ('the step
     31 house', 'the step 91 wall' -> step91_*.mason in the same folder), or None."""
@@ -1437,8 +1454,9 @@ def parent_of(path):
         m = PARENT.search(f.read())
     if not m:
         return None
-    found = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(path)),
-                                          f'{m[1]}{int(m[2]):02d}{m[3]}_*.mason')))
+    found = sorted(p for p in glob.glob(os.path.join(os.path.dirname(os.path.abspath(path)),
+                                                     f'{m[1]}{int(m[2]):02d}{m[3]}_*.mason*'))
+                   if p.endswith(ENDINGS))       # a .mason file sorts before its YAML twin
     return found[0] if found else None
 
 

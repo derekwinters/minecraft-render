@@ -132,7 +132,43 @@ class Settings(unittest.TestCase):
                 settings(p)
             with self.assertRaises(MasonError):
                 load(os.path.join(d, 'a.yaml'))
-        self.assertEqual(sorted(LOADERS), ['.mason'])
+        self.assertEqual(sorted(LOADERS), ['.mason', '.mason.yaml', '.mason.yml'])
+
+
+class YamlFiles(unittest.TestCase):
+    """The build command reads Mason's YAML form (.mason.yaml, .mason.yml) too."""
+
+    def test_twins_build_the_same_blocks(self):
+        for base in (os.path.join(STEPS, 'step83_open_to_the_house'),
+                     os.path.join(GREY, 'farmhouse_ranch', 'cottage')):
+            with self.subTest(base):
+                a, b = load(base + '.mason'), load(base + '.mason.yaml')
+                self.assertEqual(sorted((k, v.name) for k, v in a.world.items()),
+                                 sorted((k, v.name) for k, v in b.world.items()))
+
+    def test_a_folder_builds_a_twin_once(self):
+        found = [os.path.basename(p) for p in sources(STEPS)]
+        self.assertIn('step83_open_to_the_house.mason', found)
+        self.assertNotIn('step83_open_to_the_house.mason.yaml', found)
+        self.assertIn('step113_yaml.mason.yaml', found)              # no .mason beside it: built
+        self.assertNotIn('mason.toml', found)
+
+    def test_names_and_sidecar(self):
+        s = settings(os.path.join(STEPS, 'step113_yaml.mason.yaml'))
+        self.assertEqual((s.name, s.title), ('mason_step113_yaml', 'Mason step 113: yaml'))
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'little_shed.mason.yml')
+            with open(p, 'w') as f:
+                f.write('buildings:\n  - name: house\n    box: 5 wide, 4 deep, 3 tall\n    walls: oak planks\n')
+            with open(os.path.join(d, 'little_shed.mason.toml'), 'w') as f:
+                f.write('title = "A shed"\n')
+            s = settings(p)
+            self.assertEqual((s.name, s.title), ('little_shed', 'A shed'))
+            self.assertEqual(sources(d), [p])
+            self.assertEqual(load(p).box.width, 5)
+            with tempfile.TemporaryDirectory() as out:
+                made = build([p], out, 'standard', 1, False, True, False, quiet=True)
+                self.assertTrue(os.path.isfile(os.path.join(out, 'little_shed_iso.png')), made)
 
 
 if __name__ == '__main__':

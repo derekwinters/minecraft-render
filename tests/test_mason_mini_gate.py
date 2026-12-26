@@ -2,8 +2,9 @@
 it keeps form A of the Python mini gate (mini_gate_kit.py), which is not
 changed.
 
-Shared blocks from the walking level up: 925 of 991 cells (0.93) hold a
-block in both, 512 the same block (before step 110: 799 of 1049, 0.76, 424
+Shared blocks from the walking level up: 931 of 993 cells (0.94) hold a
+block in both, 518 the same block (925 of 991 and 512 before step 111's
+stone brick coping on the tower's merlons; before step 110: 799 of 1049, 0.76, 424
 the same; step 110 gave it the stone wall rail and lantern posts, its
 tower's merlons on a stone deck, and its stretch a block longer, x 2..29
 as the Python's, which puts the tower and passage on the Python's

@@ -1,0 +1,17 @@
+# Step 112: a parapet and tower tops on corbels ('roof: flat, stone bricks,
+# parapet on polished diorite corbels, crenellated'; 'tower: ...,
+# crenellated on polished diorite corbels'): a gatehouse-like block, its
+# parapet a block out of the walls on a course of polished diorite stairs
+# in the walls' top row, running on round the towers at the front; each
+# tower's top the same a storey higher, as the greymantle gatehouse's
+# machicolations.
+site: 2x1 chunks
+box: 12 wide, 7 deep, 4 tall
+storeys: 2
+walls: stone bricks
+corners: stone bricks
+floor: spruce, 2 thick, stone bricks under the roof
+door: front, 2 wide, arched
+windows: 2 at the front, 2 at the back, 2 tall
+roof: flat, stone bricks, parapet on polished diorite corbels, crenellated
+tower: the front corners, 3 wide, 3 storeys, standing out, 2 out at the front, flush at the sides, crenellated on polished diorite corbels
