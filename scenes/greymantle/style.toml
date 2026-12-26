@@ -291,7 +291,7 @@ exports = [
 id = "tall-tower-house"
 title = "Tall tower house"
 summary = "A four-storey crow-stepped tower house with corner turrets and a switchback stair (straight flights, turning only on flat landings) from the ground floor to the garret, furnished: store, hall, Derek's bedroom, personal storage and garret bunks, plot (2, 2)."
-scene = ["ward_scene.py", "tall_tower_house_stair.py", "tall_tower_house_rooms.py", "tower_workshop_options.py", { path = "spec_export.py", args = ["tall"] }]
+scene = ["ward_scene.py", "tall_tower_house_stair.py", "tall_tower_house_rooms.py", "tower_workshop_options.py", "tall_tower_house_styles.py", { path = "spec_export.py", args = ["tall"] }]
 outputs = [
   { glob = "out/ward_tall_iso.png", caption = "On its plot in the ward" },
   { glob = "out/tall_tower_house_cutaway.png", caption = "Cutaway from the north-west: the switchback stair along the south wall on every floor, a flat half-landing at each turn", kind = "section" },
@@ -332,6 +332,7 @@ outputs = [
   { glob = "out/tower_workshop_storage_cozy_plan.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: plan", kind = "plan" },
   { glob = "out/tower_workshop_storage_cozy_cutaway_right.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: double chests with flowers and candles, corner bookshelves, station bench, blue and white rug with a runner to the stair", kind = "section" },
   { glob = "out/tower_workshop_storage_cozy_cutaway_left.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: the C cask wall, red and blue banners, two hanging lanterns", kind = "section" },
+  { glob = "out/tall_tower_house_styles_compare.png", caption = "Material and colour styles (proposals): the tower as built beside eight re-skins on the same blocks, A sandstone and granite, B brick and dark oak, C calcite and cherry, D deepslate and copper, E blackstone and gold, F prismarine coastal, G mud brick and mangrove, H nether brick and crimson" },
 ]
 exports = [
   "out/tall_spec_3d/tall.litematic",
@@ -339,6 +340,86 @@ exports = [
   "out/tall_spec_3d/tall_viewer.html",
   "out/tall_spec_3d/tall_placement.txt",
 ]
+
+[[module.variants]]
+id = "style-sandstone"
+title = "Style A. Sandstone and granite"
+summary = "Desert (proposal): layered sandstone walls, polished granite quoins, corbels and roof, cut sandstone plinth."
+outputs = [
+  { glob = "out/tall_tower_house_styles_sandstone_iso.png", caption = "From the north-west, the materials labelled" },
+  { glob = "out/tall_tower_house_styles_sandstone_front.png", caption = "North (door) elevation" },
+]
+hero = "tall_tower_house_styles_sandstone_iso.png"
+
+[[module.variants]]
+id = "style-brick"
+title = "Style B. Brick and dark oak"
+summary = "Townhouse (proposal): red brick walls, stripped dark oak quoins, dark oak corbels, spruce roof, stone brick plinth."
+outputs = [
+  { glob = "out/tall_tower_house_styles_brick_iso.png", caption = "From the north-west, the materials labelled" },
+  { glob = "out/tall_tower_house_styles_brick_front.png", caption = "North (door) elevation" },
+]
+hero = "tall_tower_house_styles_brick_iso.png"
+
+[[module.variants]]
+id = "style-cherry"
+title = "Style C. Calcite and cherry"
+summary = "Proposal: white calcite walls, cherry quoins and corbels, pink cherry roof, quartz plinth."
+outputs = [
+  { glob = "out/tall_tower_house_styles_cherry_iso.png", caption = "From the north-west, the materials labelled" },
+  { glob = "out/tall_tower_house_styles_cherry_front.png", caption = "North (door) elevation" },
+]
+hero = "tall_tower_house_styles_cherry_iso.png"
+
+[[module.variants]]
+id = "style-copper"
+title = "Style D. Deepslate and copper"
+summary = "Proposal: deepslate brick walls, polished deepslate quoins, weathered copper corbels, oxidised cut copper roof."
+outputs = [
+  { glob = "out/tall_tower_house_styles_copper_iso.png", caption = "From the north-west, the materials labelled" },
+  { glob = "out/tall_tower_house_styles_copper_front.png", caption = "North (door) elevation" },
+]
+hero = "tall_tower_house_styles_copper_iso.png"
+
+[[module.variants]]
+id = "style-blackstone"
+title = "Style E. Blackstone and gold"
+summary = "Proposal: polished blackstone brick walls, gold block quoins and band (about 240 gold blocks), blackstone roof."
+outputs = [
+  { glob = "out/tall_tower_house_styles_blackstone_iso.png", caption = "From the north-west, the materials labelled" },
+  { glob = "out/tall_tower_house_styles_blackstone_front.png", caption = "North (door) elevation" },
+]
+hero = "tall_tower_house_styles_blackstone_iso.png"
+
+[[module.variants]]
+id = "style-prismarine"
+title = "Style F. Prismarine coastal"
+summary = "Proposal: prismarine brick walls, pale oak quoins and corbels, dark prismarine roof and plinth."
+outputs = [
+  { glob = "out/tall_tower_house_styles_prismarine_iso.png", caption = "From the north-west, the materials labelled" },
+  { glob = "out/tall_tower_house_styles_prismarine_front.png", caption = "North (door) elevation" },
+]
+hero = "tall_tower_house_styles_prismarine_iso.png"
+
+[[module.variants]]
+id = "style-mud"
+title = "Style G. Mud brick and mangrove"
+summary = "Earthy (proposal): mud brick walls, mangrove log quoins, mangrove corbels and roof, packed mud plinth."
+outputs = [
+  { glob = "out/tall_tower_house_styles_mud_iso.png", caption = "From the north-west, the materials labelled" },
+  { glob = "out/tall_tower_house_styles_mud_front.png", caption = "North (door) elevation" },
+]
+hero = "tall_tower_house_styles_mud_iso.png"
+
+[[module.variants]]
+id = "style-nether"
+title = "Style H. Nether brick and crimson"
+summary = "Bold (proposal): nether brick walls, red nether brick quoins and corbels, crimson roof, blackstone plinth."
+outputs = [
+  { glob = "out/tall_tower_house_styles_nether_iso.png", caption = "From the north-west, the materials labelled" },
+  { glob = "out/tall_tower_house_styles_nether_front.png", caption = "North (door) elevation" },
+]
+hero = "tall_tower_house_styles_nether_iso.png"
 
 [[module]]
 id = "lava-house"
