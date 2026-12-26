@@ -2801,6 +2801,38 @@ outputs = [
   { glob = "out/mason_step115b_solid_spire_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step116-merlons-on-even-blocks"
+title = "Mason step 116: merlons on the site's even blocks"
+scene = "mason/step116_merlons_on_even_blocks.mason"
+outputs = [
+  { glob = "out/mason_step116_merlons_on_even_blocks_iso.png", caption = "Isometric view: the step 91b ring, its walk's merlons on the site's even blocks, unbroken from tower to tower" },
+  { glob = "out/mason_step116_merlons_on_even_blocks_front.png", caption = "Front elevation with rulers: a merlon at every even x" },
+  { glob = "out/mason_step116_merlons_on_even_blocks_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step117-eaves-above-the-walls"
+title = "Mason step 117: eaves above the walls"
+scene = "mason/step117_eaves_above_the_walls.mason"
+outputs = [
+  { glob = "out/mason_step117_eaves_above_the_walls_iso.png", caption = "Isometric view: the step 2 house, its roof starting a row over the walls' top" },
+  { glob = "out/mason_step117_eaves_above_the_walls_front.png", caption = "Front elevation with rulers: the eaves at y 4, over the walls' top row at y 3" },
+  { glob = "out/mason_step117_eaves_above_the_walls_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step118-crenellated-yard-wall"
+title = "Mason step 118: a crenellated yard wall under a coping"
+scene = "mason/step118_crenellated_yard_wall.mason"
+outputs = [
+  { glob = "out/mason_step118_crenellated_yard_wall_iso.png", caption = "Isometric view: the step 60b house, its yard wall with merlons from each corner and a polished diorite coping" },
+  { glob = "out/mason_step118_crenellated_yard_wall_front.png", caption = "Front elevation with rulers: the merlons at y 3, their coping at y 4" },
+  { glob = "out/mason_step118_crenellated_yard_wall_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step118_crenellated_yard_wall_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step118_crenellated_yard_wall_rear.png", caption = "From behind: the back wall's two merlons side by side in the middle" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

@@ -3,6 +3,10 @@ it keeps the form of the Python lighthouse (lighthouse_kit.py, its sizes
 the constants at its top), which is not changed. Mason's site is the
 Python's x + 8, z + 15, its y 0 the clifftop's walking level TOP.
 
+Shared blocks from the walking level up: 676 of 911 cells (0.74) hold a
+block in both, 339 the same block (623 of 945, 0.66, and 288 the same
+before step 117 put the cottage's eaves above its walls).
+
     python -m pytest -q tests/test_mason_lighthouse.py
 """
 import os

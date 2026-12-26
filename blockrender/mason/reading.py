@@ -54,6 +54,24 @@ def _flag(src, n, value, words):
     return found, ', '.join(rest)
 
 
+MERLONS = r'(?:with )?(?:the )?merlons? on (?:the )?(even|odd)(?: numbered)? (?:blocks?|columns?|rows?)(?: of the site)?'
+
+
+def _merlons(src, n, value):
+    """Take 'merlons on even blocks' out of a line -> (0 for the site's even
+    blocks, 1 for its odd ones, None when the line doesn't say; the rest)."""
+    got, rest = None, []
+    for p in _phrases(value):
+        m = re.fullmatch(MERLONS, p)
+        if m and got is not None:
+            _err(src, n, f"'{p}': say once which blocks the merlons stand on")
+        if m:
+            got = 0 if m[1] == 'even' else 1
+        else:
+            rest.append(p)
+    return got, ', '.join(rest)
+
+
 COPING = r'(?:with |under )?(?:an? )?(?:(.+?) )?coping(?: (?:of|in) (.+))?|coped(?: (?:with|in) (.+))?'
 
 

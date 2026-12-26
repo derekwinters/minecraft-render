@@ -1,8 +1,9 @@
 """The watch tower written in Mason (scenes/greymantle/watch-tower/watch_tower.mason):
 it keeps the form of the Python watch tower (watch_tower.py), which is not changed.
 
-Shared blocks from the ground up: 1116 of 1323 cells (0.84) hold a block
-in both, 676 the same block (1081 cells, 641 the same, before step 115's
+Shared blocks from the ground up: 1199 of 1323 cells (0.91) hold a block
+in both, 743 the same block (1116 cells, 676 the same, before step 118's
+crenellated yard wall under its coping; 1081 cells, 641 the same, before step 115's
 solid pyramid; 976 cells, 465 the same, before Greymantle 67
 stood it on floors 2 thick and its deck at the Python's level; 944 before
 step 111's polished diorite coping on the lookout's parapet).
@@ -80,6 +81,13 @@ class MasonWatchTower(unittest.TestCase):
         self.assertEqual({b.world.get(x, 0, z).name for x, z in y.gap}, {'spruce_fence_gate'})   # the timber gate
         self.assertEqual(b.world.get(0, 0, 5).name.removeprefix('mossy_'), 'cobblestone')        # the wall's cobble row
         self.assertEqual(sorted({z for _, z in y.paths}), list(range(0, K.TZ0)))
+
+    def test_the_yard_walls_merlons_and_coping(self):
+        w, py = self.b.world, K.build(context=False)[0]
+        top = lambda wd: {(x, y, z): wd.get(x, y, z).name.removeprefix('mossy_').removeprefix('cracked_')   # noqa: E731
+                          for x in range(16) for z in (0, 15) for y in (K.YARD_WALL_H, K.YARD_WALL_H + 1)
+                          if wd.get(x, y, z) and 0 < x < 15 and not K.GATE_X[0] - 1 <= x <= K.GATE_X[1] + 1}
+        self.assertEqual(top(w), top(py))                  # merlons and coping cell for cell, but the gate's and corners' posts
 
     def test_the_shed_open_on_posts(self):
         o, w = self.b.others['shed'], self.b.world

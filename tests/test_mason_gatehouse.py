@@ -5,7 +5,9 @@ the sides as the Python's: the share of the Python's cells went from 983
 of 1535 (0.64, 510 the same block) to 1108 of 1432 (0.77, 606 the same),
 with step 111's polished diorite coping on the curtain stubs' walks to
 1116 of 1436 (0.78, 612 the same), and with step 112's parapet and tower
-tops on polished diorite corbels to 1266 of 1410 (0.90, 752 the same).
+tops on polished diorite corbels to 1266 of 1410 (0.90, 752 the same),
+and with step 116's merlons on the stubs' even blocks to 1268 of 1406
+(0.90, 758 the same).
 
     python -m pytest -q tests/test_mason_gatehouse.py
 """

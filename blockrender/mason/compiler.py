@@ -461,6 +461,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     doors = (door.cells if door else []) + ([balcony.door] if balcony else [])   # (x, y, z) of each lower half
     fire = [ch.fire] if ch and ch.hearth and not ch.inside else []   # a fire in a wall
     dormers = got.get('dormers')
+    if roof and roof.eaves_up and (dormers or box.upper or box.jetty):
+        fail('roof', f"eaves above the walls go on a plain roof so far: leave out the "
+                     f"{'dormers' if dormers else 'half storey' if box.upper else 'jetty'} or 'eaves above the walls'")
     if windows:                                         # no windows beside a door or a hearth
         build_windows(src, line.get('roof'), w, box, windows, doors, fire, ch, wing, stairs, roof, fail,
                       dormers.count if dormers else (), tower.beside(box) if tower else ())
