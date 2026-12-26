@@ -1,0 +1,15 @@
+# Step 107: the step 80b house with long and short quoins ('corners:
+# polished diorite, quoins 3 high'): in each corner of the walls, courses
+# of 3 rows counted from the walls' lowest row, the corner stone and the
+# one beside it along the front or back wall in one course, along the
+# side wall in the next, as the greymantle tall tower house's quoins.
+site: 1x1 chunks
+box: 8 wide, 6 deep, 4 tall
+storeys: 3
+stairs: spruce
+walls: stone bricks, polished diorite band 2 high at the top, on deepslate brick corbels
+corners: polished diorite, quoins 3 high
+floor: spruce, 2 thick, stone bricks under the roof
+door: front, oak
+windows: 1 per wall, glass panes, 2 tall
+roof: gable, deepslate tiles, flush

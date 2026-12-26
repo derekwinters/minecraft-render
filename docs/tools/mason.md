@@ -80,7 +80,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio); `under the whole site` digs it under the whole plot instead, its walls on the site's edge (`cellar: 4 tall, under the whole site`; `under the whole plot`, `under the site` are the same). A block on the line makes its walls and floor of that block, not the house's walls' and floor's (`cellar: 4 tall, under the whole site, deepslate bricks`; `of deepslate bricks` is the same). A box can be sunk or have a cellar, not both. `basement:`, `vault:` and `undercroft:` are `cellar:`. |
 | `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. A block marked `band at the upper floor` is one row of it round the walls, level with the floor between the ground storey and the one above (`walls: stone bricks, polished diorite band at the upper floor`); `band under the upper floor` puts it in the ground storey's top row, just under that floor. It needs `storeys:` of 2 or more; as thick as the floor on floors 2 thick. `band at every floor` runs it at each floor between storeys and at the floor under the roof, and round towers standing out or outside at the same rows (`deepslate brick band at every floor`; `at each floor` the same, `under every floor` the rows just under each; it needs 2 storeys or a floor under the roof). `1 high` (or `2 high`) gives a band at a floor that many rows, from the floor's lowest row (`deepslate brick band 1 high at every floor`). A block marked `band at the top` is a band in the walls' top row, or `2 high` in their top two, a crown or a wall plate (`polished diorite band 2 high at the top`; `at the eaves`, `at the head` the same; `stripped spruce log plate` on walls that aren't open is `stripped spruce log band at the top`); `on deepslate brick corbels` (a part of its own, or after the band) stands it on a course of corbels a block out (see [How a band is built](#how-a-band-is-built)).  A block marked `posts every 3` stands one post of it every 3 blocks along each wall, between the corners, the walls' full height (`walls: calcite, dark oak posts every 3 upstairs` on the storeys above the ground one only); `battens` and `studs` are the same as `posts`. A place after them stands them in those walls only (`oak log posts every 3 in the open front`; `at the front`, `at the front and back`, `on the sides`). They are counted from the left (or front) corner; `from the right` counts them from the right corner, and `from the back` along the sides from the back one (`oak log posts every 3 from the right in the open front`). `open` leaves the walls out, the building on its corner posts with a beam along the top of each side (`walls: open`, `none` or `no walls`; `open, on posts` says the same; `no beam` leaves the beam out, the roof on the posts alone; `dark oak log beam` makes it of that block, whatever the posts are, `beam of dark oak logs` the same); `open at the front` (`at the front and back`, `on the sides`) leaves only those walls out, as a stable's front (see [How open walls are built](#how-open-walls-are-built)).  `buttresses every 8` stands a stepped buttress every 8 blocks along each wall, counted from its left (or front) corner, wherever the wall's column has no door or window and nothing stands outside it: a block wide, a block out from the ground to the row under the eaves with a stair of the walls on it, 2 out for its lowest third (2 rows at least) with a stair on that, its lowest row the foot's block (`stone brick buttresses every 8` names their block; `buttressed every 8` the same); on a wall run, along the field face only, up to the walk's row, none in front of a passage (see [How buttresses are built](#how-buttresses-are-built)). Not with a plan, a wing or open walls so far.  `battered` stands the walls on a sloped foot a block out, from the ground: full rows of the foot's block (the walls' when there is none), then a row of its stairs on top, their backs to the wall; 2 rows (a full row and the stair) unless it says `battered 3 high`, or `battered 1 high` for the stair alone (`with a battered foot`, `battered plinth`, `a batter 2 high` the same). Round a square box's four walls on the ground, round a raised box's plinth, none in front of a door or a passage nor where something already stands (a step, a buttress, a tower); on a wall run, along the field face, a block clear of each tower (see [How a batter is built](#how-a-batter-is-built)). |
-| `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. A block marked `upstairs` is the posts of every storey above the ground storey (`corners: stone bricks, dark oak logs upstairs`), and the beam under walls upstairs; it needs `storeys:` of 2 or more, and the ground storey's posts are the line's other block, or the theme's (`dark oak logs upstairs` alone keeps a theme's corners below). `spruce logs on stone bricks` stands each post on a pier of that block, its lowest block (`on stone brick piers`, `on piers of stone bricks`; not with `standing out`). Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. |
+| `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. A block marked `upstairs` is the posts of every storey above the ground storey (`corners: stone bricks, dark oak logs upstairs`), and the beam under walls upstairs; it needs `storeys:` of 2 or more, and the ground storey's posts are the line's other block, or the theme's (`dark oak logs upstairs` alone keeps a theme's corners below). `spruce logs on stone bricks` stands each post on a pier of that block, its lowest block (`on stone brick piers`, `on piers of stone bricks`; not with `standing out`). Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. `quoins` sets stones of the line's block in the walls' corners in place of posts, long and short: in courses of 2 rows (`quoins 3 high` for 3) counted from the walls' lowest row, the corner stone and the one beside it along the front or back wall in one course, along the side wall in the next (`corners: polished diorite, quoins 3 high`; `long and short`, `long and short quoins`, `quoined` the same); `every other row` sets the corner stone alone in every other row instead, the walls' block between (`corners: polished andesite, every other row`; `alternate rows` the same). Quoins go up each tier's corners and each tower's but a corbelled turret's, and take the place of the walls' blocks only, never the foot, a band, a window or a door (see [How quoins are built](#how-quoins-are-built)); not with `standing out`, a pier, posts upstairs, a wing or open walls so far. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. `2 thick` makes every floor above the ground two rows, the walls' block under the floor's (`floor: spruce, 2 thick`; `2 blocks thick` is the same); a storey's `tall` is still its room, so it is 4 + 2 = 6 floor to floor. A block marked `under the roof` lays a floor over the top storey too, as thick as the others, the walls carried up round it and the roof on it: a garret floor or a roof deck (`floor: spruce, 2 thick, stone bricks under the roof`; `under the roof` alone is the floors upstairs' block); not with a half storey. A theme gives the floors' blocks only. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. `back` makes it a cross wing out of the middle of the box's back wall, a T-shaped plan: `wing: back, 7 wide, 4 deep` is 7 wide along that wall (3 or more, no wider than the box) and sticks out 4 behind it, its roof running back from the box so a gable's ridge crosses the box's (see [How a wing is built](#how-a-wing-is-built)). `11 tall` gives a wing at the back walls of their own height, on a house of one storey: taller, they go up through the box's roof and its gable rises out of the box's slope (`wing: back, 7 wide, 4 deep, 11 tall`). |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). `arched` puts a pointed arch over every door on the line, which must be 2 wide (`door: front, 2 wide, arched`; `pointed` is the same). A place marked `upstairs` is a door in that wall of every storey above the ground one, opening onto a ledge (`doors: front and back upstairs`; `upstairs at the back` is the same); the line's block, width, move and arch are for it too. |
@@ -326,6 +326,27 @@ round it. The walls, doors and windows stay where they were: the
 pilasters are outside the box, so the rooms are the same. They need a
 block of the site round the box, and a house with no wing or jetty so
 far (the wing would meet a pilaster at the shared wall).
+
+### How quoins are built
+
+`corners: polished diorite, quoins 3 high` builds the walls as if the
+corners line named no block (the walls run round the corners), then,
+once everything else in the walls is built (windows, bands, towers),
+sets the quoins:
+
+- Each storey's four corners, a tier set back having corners of its own,
+  from the storey's lowest row (the floor's rows under it included) to its
+  top; and each tower's four corners from its foot to its top, but a
+  corbelled turret's. A box corner inside a tower standing out is left
+  out (it is the tower's middle); under a turret hung off a corner the
+  box's corner stops under the turret's corbels.
+- The rows are counted in courses from the box's lowest wall row, so the
+  courses are level all round. Long and short: in even courses the corner
+  stone and the one beside it along the front or back wall, in odd courses
+  the corner stone and the one beside it along the side wall, each turned
+  inward. Every other row: the corner stone alone in the even rows.
+- A quoin replaces only the walls' block (or the walls upstairs'): a foot,
+  band, crown, window, door, merlon or corbel stays.
 
 ### How a jetty is built
 
@@ -2247,7 +2268,7 @@ What differs, or the Python tower house has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| Long and short quoins (2 blocks, turning every 3 rows); Mason's corner posts are one column | `corners: polished diorite, long and short every 3` |
+| ~~Long and short quoins (2 blocks, turning every 3 rows)~~ | done, step 107: `corners: polished diorite, quoins 3 high`, cell for cell |
 | The side windows flank the breast at z 6 and 9 on every storey; Mason spreads them to z 6 and 10 below, z 5 and 11 above (clear of the breast); the ground floor's are open slits | windows placed each on its own; `open` for one wall's windows |
 | The stack a block wide inside the wall from the roof up; Mason's breast runs from the floor with the wall carried up behind it | `chimney: ..., 1 wide, not the wall` |
 | The turrets are built before the roof, so the gables' steps cut their spires; Mason hangs them after, whole. Their inner corner is hollow over the eaves | a choice, said if the owner wants the Python's |
@@ -2309,7 +2330,7 @@ What differs, or the Python small bank has that Mason can't say yet:
 |---|---|
 | The coping slabs on the towers' merlons | #210 |
 | The portico's chiseled bases and capitals, its entablature and cornice from tower to tower (x 5..10, Mason's 6..9), the deepslate band in it, the cornice's stairs, the steps beside the columns and the lanterns | decor words; `patio: ..., 6 wide` with the columns placed |
-| The band under the towers' tops (Y 116), long and short andesite quoins, a coping on the parapet | `corners: ..., long and short`; #210 |
+| The band under the towers' tops (Y 116), a coping on the parapet; the andesite quoins (every other row on the towers' corners) are written, step 107b, but over the bands, where Mason's band wins | #210 |
 | No windows on the vault floor, the front's pair over the door on the first floor only; Mason's windows are the same on every storey above the ground | windows storey by storey |
 | The towers solid; Mason's hollow, a one-block shaft (inside only) | `tower: ..., solid` if wanted |
 | The trading desk and tellers, the storage, the counting room, the vault and its door, the stairs | later: a `room:` word (#172), `stairs: ..., turning` |
@@ -7784,3 +7805,69 @@ blocks on the ring), the piers' feet and cutwaters, the buttresses on the
 20s, the lantern and block posts, the cornice and the kerbs. No other
 file's blocks changed.
 
+
+### Step 107: long and short quoins
+
+Set quoins in a box's corners (#248): `step107_quoins.mason` is the step
+80b house with `corners: polished diorite, quoins 3 high`. In each corner
+of its walls, in courses of 3 rows from y 0: y 0 to 2 the corner stone and
+the one beside it along the front (or back) wall, y 3 to 5 the corner
+stone and the one beside it along the side wall, and so on to the walls'
+top, where the crown keeps its own block. The walls run round the corners
+in stone bricks; no post is built.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `quoins` on the corners line | yes | The corners line already says what is at the corners; one mark turns its block from a post into quoins. |
+| `quoins 3 high` | yes | The course's height, as a band's `2 high`; 2 when not said. |
+| `long and short`, `long and short quoins`, `quoined` | yes, the same | The mason's names for it. |
+| `long and short every 3` (the tall tower house's suggestion) | no | `3 high` says the same with the word every other height in Mason uses. |
+| a `quoins:` line | no | A second line for the corners' fact; `quoins:` now points to the corners line. |
+
+| Choice | Why |
+|---|---|
+| courses counted from the box's lowest wall row, the same rows all round | The Python tower house's ((y - g) // quoin_rows), the foot row in the first course. |
+| the first course along the front or back wall, the next along the side | The Python's (k = 0: x + dx). |
+| only the walls' blocks replaced | A foot, band, crown, window or door stays: the tower house's crown and base course keep their blocks. |
+| each tier's own corners, each tower's but a turret's | A set-back tier's corners are its own; the Python turrets have none. |
+| under a turret hung off a corner, the corner stops under its corbels | The Python's quoins stop there, the turret's middle above. |
+
+The parsed model: `read_corners` returns a fifth item, the quoins: `None`,
+or `('long and short', rows)` or `('every other row', 1)`. The Build's Box
+has three new fields: `quoins` (the block, '' for none), `quoin_way`
+(`'long and short'` or `'every other row'`) and `quoin_rows`; with quoins
+`box.corners` is the walls' block. `build_quoins` lays them after the
+towers. A file with no quoins builds as before: every earlier file still
+compiles to exactly the same blocks.
+
+### Refinement after step 107: quoins every other row
+
+`step107b_quoins_every_other_row.mason` is the step 81b house with
+`corners: polished andesite, every other row`: the corner stone alone at y
+0, 2, 4, ..., the walls' block between, in each tower's four corners (the
+box's own corners are the towers' middles, so they are left out). The step
+pictures point the corners label at the front-left tower's corner.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `every other row` | yes | Plain, and the banks' pattern exactly. |
+| `alternate rows`, `quoins every other row` | yes, the same | |
+| `quoins 1 high, short only` | no | Two marks for one pattern. |
+
+### Greymantle 60: quoins on the tall tower house and both banks
+
+Step 107 gave the **tall tower house** its quoins: `corners: polished
+diorite, quoins 3 high`, cell for cell with the Python's (the diorite
+cells left different are the turrets' heads). Step 107b gave the **small
+bank** and the **large bank** theirs: `corners: polished andesite, every
+other row`, on each tower's four corners. The Python small bank's quoins
+also cover its bands at the corners; Mason's band wins there, as the large
+bank's does.
+
+| Shared with the Python (from the walking level up) | Before | After |
+|---|---|---|
+| tall tower house | 1588 of 1918 cells (0.83), 968 the same block | 1588 of 1918, 1043 the same |
+| small bank | 1740 of 2026 cells (0.86), 983 the same block | 1740 of 2026, 1111 the same |
+| large bank | 4752 of 5966 cells (0.80), 2795 the same block | 4752 of 5966, 2966 the same |
+
+No other file's blocks changed.

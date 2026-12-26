@@ -576,6 +576,16 @@ def _labels(b, view):
         out.append(L(line(b, 'corners', f'{nice(x.upper_corners)} from y = {up - 1}, '
                                         f'{nice(x.corners)} below'),
                      (ub.x0 + 0.5, up + 1.5, ub.z0), side='left'))
+    elif x.quoins and not top:                        # quoins: a front-left corner, in its second course
+        ty = x.base + x.quoin_rows + (x.quoin_rows if x.quoin_way == 'every other row' else 0) + 0.5
+        fact = (f'courses of {x.quoin_rows} from y = {x.base}' if x.quoin_way == 'long and short'
+                else f'at y = {x.base}, {x.base + 2}, {x.base + 4}, ...')
+        tw = b.tower if b.tower and not b.tower.corbelled else None
+        at = (x.x0, ty, x.z0)
+        if tw:                                        # the box's corners are in the towers: a tower's
+            tb = tw.boxes[0] if tw.boxes else tw.box
+            fact, at = fact + ", every tower's corners too", (tb.x0, ty, tb.z0)
+        out.append(L(line(b, 'corners', fact), at, side='left'))
     elif (x.corners != x.walls or 'theme' in b.said and 'corners' in b.said) and not (top and roof is not None):
         out_ = x.corners_out                          # a pilaster: its front face, a block out
         out.append(L(line(b, 'corners', 'pilasters 2 x 2, a block out' if out_ else

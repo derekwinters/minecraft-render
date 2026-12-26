@@ -46,7 +46,7 @@ from .stairs import Stairs, build_outside, build_way_up, check_stairs, deck_hole
 from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower, check_standing_out, lay_out_outside_tower
 from .trim import build_trim, lay_out_arches
-from .walls import (build_buttresses, build_band, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
+from .walls import (build_buttresses, build_band, build_quoins, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
                     weather_walls)
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
@@ -497,6 +497,11 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         if tower and tower.batter:
             batter_towers(w, [(tb, tower) for tb in tower.boxes or [tower.box]], box.foot or box.walls,
                           openings(door.cells if door else [], passage, box.base))
+    if box.quoins:                                      # in the walls' corners and the towers', after all else in them
+        if wing or box.open:
+            fail('corners', f"quoins go in a box's corners so far: leave out the {'wing' if wing else 'open walls'}")
+        tbs = (tower.boxes or [tower.box]) if tower else []
+        build_quoins(w, box, [] if tower and tower.corbelled else tbs, tbs if tower and tower.corbelled else [])
     if windows:                                         # nothing built into an open window
         open_holes(w, windows)
     if box.weathered:                                   # the walls' blocks round the house's edge

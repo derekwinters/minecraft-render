@@ -195,15 +195,45 @@ def battered_rows(src, n, p, m):
     return rows
 
 
+QUOINS = r'(?:long-short|long-and-short)(?: quoins?)?|quoins?|quoined'   # stones at the corners, long and short
+ALTERNATE = r'(?:(?:quoins? )?(?:on )?every other (?:row|course)|(?:in )?alternate (?:rows|courses))'   # the corner block a row in two
+QUOIN_ROWS = 2            # rows in a course of long and short quoins when the line gives none
+
+
 def read_corners(src, n, value):
     """'stone bricks, dark oak logs upstairs, standing out' (each may be
     left out) -> (the posts' block, the posts' block above the ground
     storey, each None when not said; whether they stand out as 2 x 2
-    pilasters)."""
+    pilasters; the pier's block; quoins: None, or ('long and short', rows
+    in a course) or ('every other row', 1), the block then set in the
+    walls' corners in place of a post)."""
+    value = re.sub(r'\blong and short\b', 'long-short', value)   # one part, not two
     out, value = _flag(src, n, value, STANDING_OUT)
     _no_stray_not(src, n, value, ['standing out'])
-    parts, got = [], {}
+    parts, got, quoins, rows = [], {}, None, None
     for p in _phrases(value):
+        if m := re.fullmatch(rf'(?:(.+?) )?(?:{QUOINS})(?: (\d+)(?: blocks?| rows?)? (?:high|tall))?', p):
+            if quoins == 'long and short':
+                _err(src, n, f"'{p}': say the quoins once, like 'corners: polished diorite, quoins 3 high'")
+            quoins = quoins or 'long and short'
+            rows = int(m[2]) if m[2] else rows
+            block = re.sub(r'(^| )long-short$', '', m[1] or '')   # 'long and short quoins'
+            if block:
+                parts.append(block)
+            continue
+        if m := re.fullmatch(rf'(?:(.+?) )?{ALTERNATE}', p):
+            if quoins == 'every other row':
+                _err(src, n, f"'{p}' is said twice")
+            quoins = 'every other row'
+            block = re.sub(r'(^| )quoins?$', '', m[1] or '')   # 'quoins every other row'
+            if block:
+                parts.append(block)
+            continue
+        if m := re.fullmatch(r'(\d+)(?: blocks?| rows?)? (?:high|tall)', p):
+            if rows is not None:
+                _err(src, n, f"'{p}': say once how high each course of quoins is, like 'quoins 3 high'")
+            rows = int(m[1])
+            continue
         m = re.fullmatch(r'(.+?) on (?:an? )?(?:piers? of |plinths? of )?(.+?)(?: piers?| plinths?| pier blocks?)?', p)
         if m and not re.search(r'\b(stor(e?y|ies|eys)|floors?|ground|top|upstairs)\b', m[2]):   # 'spruce logs on stone bricks'
             if 'pier' in got or m[1].endswith('upstairs'):
@@ -228,8 +258,17 @@ def read_corners(src, n, value):
             parts.append(p)
     if got.get('pier') and out:
         _err(src, n, "corners standing out are pilasters from the ground: leave out the pier or 'standing out'")
+    if rows is not None and quoins != 'long and short':
+        _err(src, n, "a height is for a course of quoins: write it like 'corners: polished diorite, quoins 3 high'"
+             if quoins is None else "every other row is one row a course: leave out the height")
+    if quoins and (out or got.get('pier') or got.get('upstairs')):
+        _err(src, n, "quoins are stones set in the walls' corners: leave out "
+                     f"{'standing out' if out else 'the pier' if got.get('pier') else 'the block upstairs'}")
+    if rows is not None and not rows:
+        _err(src, n, "a course of quoins is a row high at least")
+    q = (quoins, 1 if quoins == 'every other row' else rows or QUOIN_ROWS) if quoins else None
     return (_block(src, n, ', '.join(parts) or None), _block(src, n, got.get('upstairs')), bool(out),
-            _block(src, n, got.get('pier')))
+            _block(src, n, got.get('pier')), q)
 
 
 UNDER_ROOF = r'(?:(.+?) )?(?:under|below|beneath) the roof'   # a floor over the top storey
@@ -286,9 +325,13 @@ def dress_box(box, got, theme, fail):
     if box.lid and box.upper:
         fail('floor', "a half storey is the room under the roof: leave out the floor under the roof, or "
                       "the half storey")
-    corners, box.upper_corners, box.corners_out, box.pier = got.get('corners', (None, None, False, None))
+    corners, box.upper_corners, box.corners_out, box.pier, q = got.get('corners', (None, None, False, None, None))
     box.pier = box.pier or ''
     box.corners = corners or theme.get('corners') or box.walls
+    if q:                                               # stones in the walls' corners, not posts
+        if box.corners in (box.walls, box.upstairs):
+            fail('corners', "the quoins are the walls' block: name another, like 'corners: polished diorite, quoins'")
+        box.quoins, (box.quoin_way, box.quoin_rows), box.corners = box.corners, q, box.walls
     box.upper_corners = box.upper_corners or ''
     box.band, box.band_at, box.band_every, box.band_high = said[4] or ('', '', False, 0)
     box.posts, box.posts_every, box.posts_up, box.posts_at, box.posts_from = said[5] or ('', 0, False, (), '')
@@ -539,6 +582,51 @@ def build_pilasters(w, box, skip=''):
             w.fill(min(x, x + dx), y0, min(z, z + dz), max(x, x + dx), box.top, max(z, z + dz), box.corners)
             if yf is not None:
                 w.fill(min(x, x + dx), yf, min(z, z + dz), max(x, x + dx), yf, max(z, z + dz), box.foot)
+
+
+def quoin_columns(box, towers=(), turrets=()):
+    """Where quoins go -> [(x, z, dx, dz, low, high)]: each corner of each
+    storey's walls (a tier set back has its own), of each tower but a
+    turret, (dx, dz) the way along its two walls inward, its rows low to
+    high; under a turret hung off a corner, the box's corner stops under
+    its corbels."""
+    out = []
+    for i in range(box.storeys):
+        b = box.storey_box(i)
+        low = box.base if i == 0 else box.storey_base(i) - box.thick
+        high = box.storey_base(i) + box.height_of(i) - 1 if i < box.storeys - 1 else box.top
+        out += [(x, z, dx, dz, low, high) for x, dx in ((b.x0, 1), (b.x1, -1)) for z, dz in ((b.z0, 1), (b.z1, -1))]
+    for tb in turrets:                                  # the corner in the turret's middle: up to under its corbels
+        out = [(x, z, dx, dz, low, min(high, tb.base - 2) if tb.x0 < x < tb.x1 and tb.z0 < z < tb.z1 else high)
+               for x, z, dx, dz, low, high in out]
+    for tb in towers:                                   # a corner inside a tower standing out is the tower's
+        out = [c for c in out if not (tb.x0 < c[0] < tb.x1 and tb.z0 < c[1] < tb.z1)]
+    for tb in towers:
+        out += [(x, z, dx, dz, tb.base, tb.top) for x, dx in ((tb.x0, 1), (tb.x1, -1))
+                for z, dz in ((tb.z0, 1), (tb.z1, -1))]
+    return out
+
+
+def build_quoins(w, box, towers=(), turrets=()):
+    """Quoins in the walls' corners, of the corners' block, in courses of
+    so many rows counted from the walls' lowest row (level all round):
+    long and short, the corner stone and the one beside it along the
+    front or back wall in one course, along the side wall in the next;
+    every other row, the corner stone alone in every other row. They take
+    the place of the walls' blocks only (not the foot, a band, a window or
+    a door)."""
+    walls = {box.walls, box.upstairs} - {''}
+    for x, z, dx, dz, low, high in quoin_columns(box, towers, turrets):
+        for y in range(low, high + 1):
+            k = (y - box.base) // box.quoin_rows
+            if box.quoin_way == 'every other row':
+                cells = [(x, z)] if k % 2 == 0 else []
+            else:
+                cells = [(x, z), (x + dx, z) if k % 2 == 0 else (x, z + dz)]
+            for cx, cz in cells:
+                blk = w.get(cx, y, cz)
+                if blk and blk.name in walls:
+                    w.put(cx, y, cz, box.quoins)
 
 
 def _weather(block, x, y, z):
