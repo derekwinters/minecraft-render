@@ -458,6 +458,72 @@ exports = [
   { glob = "out/animal_pens_mason_3d/animal_pens_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
+[[render]]
+id = "barracks-mason"
+title = "Barracks in Mason (three tiers set back on a battered base, outside stairs)"
+scene = "barracks/barracks.mason"
+outputs = [
+  { glob = "out/barracks_mason_compare.png", caption = "The Python barracks (left) and the same tiers written in Mason, barracks.mason (right): the mess hall on a battered deepslate base, the bunk tier set back 4 at each end and 1 at the front, the kit-room block 3 more at each end, a crenellated parapet round each terrace and the watch platform, an outside stair up each end; Mason's corners are dark oak logs (the theme's) where the Python's are stone, its kit block has windows where the Python's has iron bands and straps, and there are no lintels, banners, portal or rooms" },
+  { glob = "out/barracks_mason_iso.png", caption = "The Mason barracks; each label quotes its line of barracks.mason" },
+  { glob = "out/barracks_mason_front.png", caption = "Front elevation with rulers: the three tiers, the door at x 15 and 16" },
+  { glob = "out/barracks_mason_section.png", caption = "Cut through the middle: the floors 2 thick, the ladder, the outside stairs" },
+]
+exports = [
+  { glob = "out/barracks_mason_3d/barracks_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/barracks_mason_3d/barracks_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/barracks_mason_3d/barracks_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/barracks_mason_3d/barracks_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "bank-large-mason"
+title = "Large bank in Mason (four storeys with an attic, corner towers and a colonnade)"
+scene = "bank/bank_large.mason"
+outputs = [
+  { glob = "out/bank_large_mason_compare.png", caption = "The Python large bank (left) and the same massing written in Mason, bank_large.mason (right): a long block on a deepslate podium banded at every floor, an attic over the middle, a 5 x 5 crenellated tower at each corner standing 2 out at the front and 1 at the sides, six polished diorite columns two storeys tall under a flat porch roof; no column bases or capitals, cornice, quoins, slits, barred windows or back buttresses" },
+  { glob = "out/bank_large_mason_iso.png", caption = "The Mason large bank; each label quotes its line of bank_large.mason" },
+  { glob = "out/bank_large_mason_front.png", caption = "Front elevation with rulers: the towers, the attic and the colonnade" },
+  { glob = "out/bank_large_mason_section.png", caption = "Cut through the middle: the floors 2 thick, the bands and the ladder up to the attic" },
+]
+exports = [
+  { glob = "out/bank_large_mason_3d/bank_large_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/bank_large_mason_3d/bank_large_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/bank_large_mason_3d/bank_large_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/bank_large_mason_3d/bank_large_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "path-mason"
+title = "Path in Mason (paths laid leg by leg, bending, climbing, with stairs and junctions)"
+scene = "path/path.mason"
+outputs = [
+  { glob = "out/path_mason_compare.png", caption = "The Python path showcase, finished stage (front), and the same six paths written in Mason, path.mason (behind): polished andesite 5 wide between stone brick edges, a 45-degree bend, a climb over the mound in half steps, a flight of stairs up to the gate, a crossing and a tee with lantern posts every 10; Mason's walk is one stone where the Python's is a random chevron mix, and there is no landing pad, inlays, gate stub, river, bridge or mound beyond the path" },
+  { glob = "out/path_mason_iso.png", caption = "The Mason paths; each path's label quotes its part of the paths line of path.mason" },
+  { glob = "out/path_mason_front.png", caption = "Front elevation with rulers: the climb and the stairs" },
+]
+exports = [
+  { glob = "out/path_mason_3d/path_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/path_mason_3d/path_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/path_mason_3d/path_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/path_mason_3d/path_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "gate-court-mason"
+title = "Gate court in Mason (a yard on its own with a route, a fountain, stores and lantern posts)"
+scene = "gate_court.mason"
+outputs = [
+  { glob = "out/gate_court_mason_compare.png", caption = "The Python gate court, fountain variant, on its ward plot (left), and the same yard written in Mason, gate_court.mason (right): grass inside a gravel lane, a dirt route 4 wide from the gate back to the lane, a stone brick basin with polished diorite coping, two patches of barrels and hay, a lantern post either side of the route front and back; no hitching rail, and the stores are stacked in turn where the Python's follow its own pattern" },
+  { glob = "out/gate_court_mason_iso.png", caption = "The Mason gate court; each label quotes its line of gate_court.mason" },
+  { glob = "out/gate_court_mason_front.png", caption = "Front elevation with rulers: the posts, the basin and the stores" },
+]
+exports = [
+  { glob = "out/gate_court_mason_3d/gate_court_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/gate_court_mason_3d/gate_court_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/gate_court_mason_3d/gate_court_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/gate_court_mason_3d/gate_court_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
 id = "gatehouse"

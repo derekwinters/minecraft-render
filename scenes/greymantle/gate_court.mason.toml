@@ -1,0 +1,7 @@
+# The gate_court.mason pictures (python -m blockrender.mason build scenes/greymantle/gate_court.mason).
+title = "Gate court in Mason (gate_court.mason)"
+[compare]                      # optional extra: the Python court beside the Mason one
+python = "mason_compare.py:gate_court"
+label = "Python: court_gate.py, fountain variant (hitching rail)"
+gap = 4                        # ESTIMATE (view only): blocks between the two plots
+title = "Gate court: the Python court and the same yard in Mason"

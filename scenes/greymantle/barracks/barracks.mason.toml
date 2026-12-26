@@ -1,0 +1,7 @@
+# The barracks.mason pictures (python -m blockrender.mason build scenes/greymantle/barracks/barracks.mason).
+title = "Barracks in Mason (barracks.mason)"
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:barracks"
+label = "Python: barracks_kit.py (lintels, banners, kit-room straps, rooms)"
+gap = 4                        # ESTIMATE (view only): blocks between the two plots
+title = "Barracks: the Python barracks and the same tiers in Mason"

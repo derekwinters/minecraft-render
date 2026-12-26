@@ -343,11 +343,21 @@ def grounds_labels(b, view):
         gx, gz = pe.gate_cells[0]
         out.append(L(f'Gate of each pen, on its {pe.gates}', (gx + 0.5, 0.5 + up / 2, gz + 0.5), side='left'))
     if pa:
-        cx, cz = pa.cells[len(pa.cells) // 3]
+        mx, mz = (sum(c[i] for c in pa.cells) / len(pa.cells) for i in (0, 1))   # the cell nearest their middle
+        cx, cz = min(pa.cells, key=lambda c: (c[0] - mx) ** 2 + (c[1] - mz) ** 2)
         if pa.routes:                                 # the first path's start
             cx, cz = pa.routes[0].cells[0]
         bits = [f'{pa.wide} wide'] + ([f'lantern posts every {pa.posts}'] if pa.posts else [])
-        out.append(L(line(b, 'paths', ', '.join(bits)), (cx + 0.5, up, cz + 0.5), side='right'))
+        head, *legs = re.split(r',\s*(?=starting at )', b.said.get('paths', ''))
+        if len(pa.routes) > 1 and len(legs) == len(pa.routes):   # several paths: each its own label, at its middle
+            out.append(L(f"{b.words.get('paths', 'paths')}: {head}  ({', '.join(bits)})",
+                         (cx + 0.5, pa.routes[0].levels[0] + up, cz + 0.5), side='right'))
+            for i, (r, said) in enumerate(zip(pa.routes, legs)):
+                k = len(r.cells) // 2
+                rx, rz = r.cells[k]
+                out.append(L(f'Path {i + 1}: {said}', (rx + 0.5, r.levels[k] + up, rz + 0.5)))
+        else:
+            out.append(L(line(b, 'paths', ', '.join(bits)), (cx + 0.5, up, cz + 0.5), side='right'))
         hs = pa.heights
         if pa.lanterns:
             lx, lz = pa.lanterns[0]
@@ -554,7 +564,9 @@ def _labels(b, view):
         p = None
     px0 = p.x0 if p else x.x0                         # a patio as wide as it says: its left end
     if p and not (top and (b.balcony or p.roofed)):   # covered from above
-        out.append(L(line(b, 'patio', 'on the ground' if p.ground else 'at floor level'),
+        lp = min(p.posts) if p.roofed and p.posts and view == 'front' else None   # its leftmost post's middle,
+        out.append(L(line(b, 'patio', 'on the ground' if p.ground else 'at floor level'),   # clear of the site's point
+                     (lp[0] + 0.5, x.base + (p.roof_y[0] - x.base) / 2, lp[1]) if lp else
                      (px0 + 1.5, x.base - (0.5 if view == 'front' else 0), p.z0 + 1.5 if top else p.z0)
                      if view != 'iso' else (px0 + 1.5, 0, p.z0 + 0.5) if p.ground else
                      (px0 + 1.5, x.base - p.roofed / 2, p.z0 + 1.5 * (not p.roofed)),
@@ -732,8 +744,9 @@ def _labels(b, view):
     if roof is not None and roof.parapet:             # the ring of wall round the slabs
         said = line(b, 'roof', 'slabs behind it') if view == 'front' and not roof.spire else (f'Parapet: {nice(x.walls)}, merlons on it at y = {roof.ridge_y + 1}' if roof.crenellated
                                                                                else f'Parapet: {nice(x.walls)}, no overhang')
+        tb = x.storey_box(x.storeys - 1)              # set back: the top storey's walls carry it
         out.append(L(said,
-                     (x.x0 + 1.5, roof.ridge_y + (1 if top else 0.5), x.z0),   # z0: a block edge, clear of the ruler
+                     (tb.x0 + 1.5, roof.ridge_y + (1 if top else 0.5), tb.z0),   # z0: a block edge, clear of the ruler
                      side='left'))
     if roof is not None and roof.corbel and not top:  # the course under the deck's edge, on the right
         cb = roof.corbel_block or x.walls
@@ -1005,7 +1018,10 @@ def section_labels(b, zcut=None):
         shown = [c for c in st.cells if c[2] >= zcut]  # the lowest stair the cut shows
         if shown:
             sx, sy, sz = shown[0]
-            out.append(L(line(b, 'stairs', f'{len(st.cells)} up, {st.way}'),
+            n = len(st.cells)
+            if st.outside:                            # a flight each side: one flight's treads
+                n = sum(b.world.get(*c).name.endswith('_stairs') for c in st.cells) // len(st.outside)
+            out.append(L(line(b, 'stairs', f'{n} up{" on each side" if len(st.outside or ()) > 1 else ""}, {st.way}'),
                          (sx + 0.5, sy + 1, sz + 0.5), side='left'))
     if x.cellar:
         cf = x.cellar_floor
@@ -1017,7 +1033,10 @@ def section_labels(b, zcut=None):
                      (lx + 0.5, ly + 0.5, lz + 0.9), side='right'))
     if b.ladder:
         lx, ly, lz = b.ladder[len(b.ladder) // 2]
-        out.append(L(f'Ladder up, {len(b.ladder)} high (' + ('at the back wall, by its left end)' if x.shape else 'inside the back left corner)'),
+        where = ('at the back wall, by its left end)' if x.shape else 'inside the back left corner)'
+                 if not (b.tower and b.tower.out and not b.tower.corbelled and b.ladder[0][0] != x.x0 + 1)
+                 else 'against the back wall, clear of the tower)')
+        out.append(L(f'Ladder up, {len(b.ladder)} high (' + where,
                      (lx + 0.5, ly + 0.5, lz + 0.9), side='left'))
     if pl is not None:
         out.append(L(f'Plinth: {nice(pl.block)}, {blocks(pl.height)} above the ground',
@@ -1222,7 +1241,7 @@ def upper_labels(b):
 
 # Computed labels (not a file line) and the line each belongs to, by the
 # words they start with: a label shows only when its line is new in the step.
-COMPUTED = (('Path between the plots', 'plots'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Half step:', 'paths'), ('Climbing 1 a block', 'paths'), ('Under the landing', 'stairs'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
+COMPUTED = (('Path between the plots', 'plots'), ('Path ', 'paths'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Half step:', 'paths'), ('Climbing 1 a block', 'paths'), ('Under the landing', 'stairs'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
             ('Right step', 'door'), ('Back step', 'door'), ('Back windows', 'windows'),
             ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Column', 'patio'), ('Railing', 'patio'), ('Beam', 'walls'),
             ('Foot of the walls', 'walls'), ('Door onto the balcony', 'balcony'), ('Parapet', 'roof'),

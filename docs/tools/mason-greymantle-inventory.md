@@ -238,7 +238,9 @@ stairs up a set-back tier (#236, `stairs: stone bricks, outside at the
 sides`). The **barracks** is written, `nearly`: its tiers, battered base,
 outside stairs and terrace doors land cell for cell. Gaps found on the
 way: a tier with no windows, and a tier of another block with walls 2
-thick (its kit block).
+thick (its kit block). It is on the docs site with its iso, front
+elevation, section and a comparison with the Python barracks (0.97 of
+Mason's blocks where the Python has one).
 
 Steps 99 to 99b gave Mason corner towers standing out of each wall by
 its own amount (#237, `tower: every corner, 5 wide, 31 tall, standing 1
@@ -247,7 +249,10 @@ and a colonnade (#238, `patio: ..., 6 polished diorite columns`), the
 attic a storey set back at the sides (step 98's word). The **large bank**
 is written, `nearly`: its body, attic, towers and colonnade land cell for
 cell. The gatehouse could now say its towers flush at the sides; it is not
-rewritten yet.
+rewritten yet. The large bank is on the docs site with its iso, front
+elevation, section and a comparison with the Python bank; writing it
+moved the ladder out of the back-left tower's corner, where it had been
+buried.
 
 Steps 100 to 100b gave `paths:` paths laid leg by leg (#239: `starting
 at 22 from left and 44 from front, then 20 to the front, then 6 to the
@@ -255,7 +260,9 @@ front right`, `rising 3`, `falling 3`) and stairs and junctions (#240: a
 leg climbing a block a block is a flight; a path starting on another a
 crossing or a tee, with its posts). The **path** is written, `nearly`.
 Gaps found on the way: a landing pad at a path's end, a walk of mixed
-blocks, and the mound round a climb (ground that isn't flat).
+blocks, and the mound round a climb (ground that isn't flat). The path
+is on the docs site with its iso (a label for each path, at its middle),
+front elevation and a comparison with the Python showcase.
 
 
 Steps 101 to 101b gave the yard a fountain (#241, `fountain: 4 wide, 4
@@ -263,4 +270,6 @@ deep, 10 from left, 6 from front, stone bricks, polished diorite
 coping`), stores (#242, `stores: 2 wide, 3 deep, 2 from left, 8 from
 front, barrels and hay`, said more than once) and lantern posts at places
 of their own (`lantern posts: at 3 and 12 from left, at 5 and 12 from
-front`). The **gate court** is written, `yes`.
+front`). The **gate court** is written, `yes`, and on the docs site with
+its iso, front elevation and a comparison with the court on its ward
+plot (the ward's pad, lane and route with it).

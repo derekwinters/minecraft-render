@@ -346,3 +346,41 @@ def animal_pens():
     w, mine, _, _, _ = AE.build(wd)
     x0, _, z0, _ = wd.module_box(AE.BID)
     return _grassed(_cut(AE.sub(w, mine), (-x0, -wd.g, -z0), ANIMAL_PENS_SITE), *ANIMAL_PENS_SITE)
+
+
+def barracks():
+    """The barracks (barracks_kit.py) on its two plots, the lane's walking level at y 0."""
+    _path('barracks')
+    import barracks_kit as K
+    return _moved(K.build()[0], -K.GROUND, K.GROUND - 1)
+
+
+def bank_large():
+    """The large bank (bank_large_kit.py) on its two plots, the walking level at y 0."""
+    _path('bank')
+    import bank_large_kit as K
+    return _moved(K.build()[0], -K.GROUND, K.GROUND - 1)
+
+
+PATH_SHIFT = (20, 0, 20)           # FILE (path.mason): the showcase moved 20 along and 20 back
+PATH_SITE = (128, 64)              # COUNT: path.mason's site, 8 x 4 chunks
+
+
+def path():
+    """The path showcase (path.py, finished stage) with its gate stub and bridge, its
+    terrain down to the ground layer, moved onto path.mason's site."""
+    _path('path')
+    import path as P
+    return _grassed(_cut(P.build('finished')[0], PATH_SHIFT, PATH_SITE), *PATH_SITE)
+
+
+def gate_court():
+    """The gate court's fountain variant (court_gate.py, as ward 1 builds it on its plot,
+    with the ward's pad: its grass, gravel lane and dirt route), in the plot's frame,
+    the walking level at y 0."""
+    _path()
+    from castlekit import Ward
+    wd = Ward(WARD)
+    w, _, _, _ = wd.build(ids=['court'], pads=True)
+    x0, _, z0, _ = wd.module_box('court')
+    return _cut(w, (-x0, -wd.g, -z0), (PLOT, PLOT))
