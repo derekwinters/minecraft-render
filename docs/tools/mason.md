@@ -79,7 +79,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
 | `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block; `spire` gives it a spire of the roof's block instead (`tower: front left, 3 wide, 3 storeys, spire`), on a tower of odd width. `outside` stands it beside the box instead, against the side wall at that corner, its front (or back) in line with the box's, from the ground up with walls of its own and a doorway into the house on each of the box's storeys (`tower: front left, 5 wide, 3 storeys, outside, spire`; `beside the box` is the same). |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. `inside` with a wall (`chimney: inside, right, 2 wide, with a hearth`) stands it in the room against that wall's middle instead, a chimney breast, the wall behind it carried up with it through the roof. `3 wide` makes a chimney in the middle of a wall a stack that many blocks along it (`chimney: left, stone bricks, 3 wide, with a hearth`; `across` is the same), its hearth in front of the middle block. `1 back of the middle` moves a chimney in the middle of a wall along it, as on the door line (`chimney: left, stone bricks, 3 wide, 1 back of the middle`). `capped` puts a slab of the chimney's block on top of every column (`capped with deepslate bricks`: a slab of that; `with a cap` is the same), and `1 above the ridge` stops the stack 1 block above the roof's top in place of 2 (`over the roof` is the same). Left out, the block is the theme's (plain: bricks). |
-| `yard` | `yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate` | Optional. The site round the house, each part a noun with its block in front (`spruce fence`) or after `of` (`fence of spruce`): the ground (a block alone; left out, grass; `lawn` is grass too), a `path` from the yard's front edge to the front door's lowest step (`to the door` may be left out; as wide as the front door, or `3 wide path`; left out, dirt path, and `dirt path` and `path of dirt` both mean it), a `lane` round the site's edge, the yard inside it (`gravel lane 2 wide`, `2-wide lane of gravel`; left out, 2 wide and gravel), and a `fence` round the yard's edge, open where the path comes in (left out, of the patio's wood, the theme's: plain oak, greymantle spruce; `fenced with oak` is `oak fence`), or `walled`: a wall round the yard's edge of the house's walls, its foot the bottom row, 2 tall (`walled, 3 tall`; `walled with stone bricks` or `wall of stone bricks` is all that block). `gate` hangs a fence gate of the fence's wood in the opening (`with a gate`, `gated`; `spruce gate` names its wood). A size on its own (`2 wide`) belongs to a part only when the line has one it can be: say it in the part otherwise. |
+| `yard` | `yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate` | Optional. The site round the house, each part a noun with its block in front (`spruce fence`) or after `of` (`fence of spruce`): the ground (a block alone; left out, grass; `lawn` is grass too), a `path` from the yard's front edge to the front door's lowest step (`to the door` may be left out; as wide as the front door, or `3 wide path`; left out, dirt path, and `dirt path` and `path of dirt` both mean it), a `lane` round the site's edge, the yard inside it (`gravel lane 2 wide`, `2-wide lane of gravel`; left out, 2 wide and gravel), and a `fence` round the yard's edge, open where the path comes in (left out, of the patio's wood, the theme's: plain oak, greymantle spruce; `fenced with oak` is `oak fence`), or `walled`: a wall round the yard's edge of the house's walls, its foot the bottom row, 2 tall (`walled, 3 tall`; `walled with stone bricks` or `wall of stone bricks` is all that block). `along the front` puts the fence or wall on the yard's front edge only (`at the front`, `across the front`). `gate` hangs a fence gate of the fence's wood in the opening (`with a gate`, `gated`; `spruce gate` names its wood). A size on its own (`2 wide`) belongs to a part only when the line has one it can be: say it in the part otherwise. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
 after a number may be left out (`raised: 1` is the same).
@@ -752,7 +752,9 @@ from the yard's front edge (the lane's inner edge, or the site's front
 edge) straight back to the block in front of the lowest front step
 (the patio's steps with a patio; with no steps, to the wall or the
 deck), centred on the steps (a 3-wide path for a door at x 7 is x 6 to
-8), in the ground's layer. The fence stands on the yard's edge, one
+8; when it can't be centred, the extra block goes on the left, as the
+cottage's 2-wide path at x 7..8 for its door at x 8), in the ground's
+layer. The fence stands on the yard's edge, one
 block tall all round, and leaves open the blocks where the path comes
 in (where it would, with no path): in line with the front door, as wide
 as the path. `gate` puts a fence gate there, closed, along the fence.
@@ -896,6 +898,7 @@ Done since the first version, each now in `cottage.mason`:
 | A chimney inside the house, rising through the roof slope | `chimney: inside, back right, bricks, with a hearth` (step 44): the stack at the Python's x = 9, z = 9, a fire in its foot; its top at y = 12, the Python's (with its cap) at 13 |
 | A stripped spruce girt round the walls at the upper floor (y = 5) | `walls: spruce, stripped spruce logs band at the upper floor, ...` (step 54): between the corner posts, each log along its wall |
 | Board-and-batten walls: a log stripe every second column | `walls: spruce, stripped spruce log battens every 2, ...` (step 55): on the even columns, as D1_BATTEN_EVERY, up both storeys; the girt runs over them |
+| The yard: the ward's gravel lane, grass, a path to the steps, oak pickets along the front | `yard: grass, 2 wide dirt path to the door, gravel lane 2 wide, oak fence along the front` (step 60): the path at design1's x 7..8, z 2; pickets on z 2 at x 3..6 and 9..12 as the Python's, and at the corners x 2 and 13, which the Python leaves open |
 
 What the Python cottage has that Mason can't say yet, each with a
 wording it could take:
@@ -910,7 +913,7 @@ wording it could take:
 | Sills under the windows without lintels | `trim: oak slabs, sills only` |
 | A cap on the chimney (trapdoors round a lit campfire), and a brick breast in front of the hearth | `chimney: inside, back right, bricks, with a hearth, smoking` (step 57 caps with slabs; this cap has none) |
 | A cellar under the whole plot, in its own stone, down a stair rather than a ladder | `cellar: 4 tall, under the whole plot, deepslate bricks, stairs down` |
-| The yard: a path to the steps, a picket fence, flower beds and bushes | `yard: path to the front, picket fence, flowers` |
+| The yard's flower beds and bushes | `yard: ..., flowers along the porch` |
 | The rooms: kitchen, table, beds, storage chests | later: a `room:` word, one line per room |
 
 ## Toward greymantle: the tavern
@@ -935,6 +938,7 @@ windows: 2 tall, 2 wide, 2 at the front, 1 at the back, 1 on each side, 3 at the
 stairs: yes
 roof: gable, not steep
 chimney: left, stone bricks, 3 wide, 1 back of the middle, with a hearth, 1 above the ridge, capped
+yard: grass, 3 wide dirt path to the door, gravel lane 2 wide
 ```
 
 (the file adds a note on each line naming the Python constant it
@@ -964,7 +968,7 @@ What the Python tavern has that Mason can't say yet:
 | The scissor stair: the cellar flight under the up flight, in one strip; Mason's cellar has a ladder | `cellar: 4 tall, stairs down` (#170) |
 | Corbels under the jetty, the gables' centre post | `jetty: ..., on corbels` |
 | The campfire in the middle of the chimney's cap (Mason's cap is slabs all along) | `chimney: ..., capped, smoking` |
-| The lane, the lawn, the path, the lantern posts and the hanging sign | `yard: ...` (#171) |
+| The lantern posts either side of the path and the hanging sign (the lane, lawn and path are `yard: grass, 3 wide dirt path to the door, gravel lane 2 wide`, step 60) | `yard: ..., lantern posts at the gate` |
 | The taproom, bar, cellar racks and guest rooms | later: a `room:` word (#172) |
 
 ## Toward greymantle: the armory
@@ -3613,4 +3617,23 @@ tavern's iso 2314 px). No blocks changed.
 | break at commas, every word kept | A label still quotes its line word for word: a reader matches it to the file. |
 | `...` cut-offs | no: the cut part is often the one the picture shows. |
 | shorter lines in the .mason files | no: the file says what the house is; the picture adapts to it. |
+
+### Greymantle 16: the yard on the tavern and the cottage
+
+Step 60 gave both ported houses the yard their Python plots draw.
+
+| File | Now |
+|---|---|
+| `tavern.mason` | `yard: grass, 3 wide dirt path to the door, gravel lane 2 wide`: the gravel lane on the 2-block border (`BORDER`), the lawn on the usable 12 x 12, the dirt path at `PATH_X` 6..8 from the lane (z 2) to the door (z 4) |
+| `cottage.mason` | `yard: grass, 2 wide dirt path to the door, gravel lane 2 wide, oak fence along the front`: the ward's gravel lane, design1's dirt path at x 7..8 on z 2 (`D1_STEPS`), the oak pickets on z 2 |
+
+| Choice | Why |
+|---|---|
+| `along the front` added to the fence | The cottage's pickets run along the lane only; a fence all round would add 30 blocks the Python doesn't have. |
+| a path that can't be centred puts its extra block on the left | The Python cottage's steps and path are x 7..8 for a door at 8; it is also the door pair's rule. Step 60's files don't change (their paths centre). |
+| the armory, kitchen house and lava house keep no yard | Their Python plots are plain grass round the house, with decor (a trough, logs, a garden behind with a back path) Mason has no word for yet. |
+
+Blocks that changed on purpose: those two files only, in the ground
+layer and the cottage's pickets on z 2. The module tests check the lane,
+the path and the pickets against the Python constants.
 

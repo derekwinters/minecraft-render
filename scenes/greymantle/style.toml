@@ -23,7 +23,7 @@ id = "cottage-mason"
 title = "Farmhouse cottage in Mason (first greymantle module in the Mason language)"
 scene = ["farmhouse_ranch/cottage_mason.py"]
 outputs = [
-  { glob = "out/cottage_mason_compare.png", caption = "The Python cottage's approved exterior (left) and the same form written in Mason, cottage.mason (right): footprint, half storey, roof, dormers, porch with posts and railing, doors, windows, inside chimney, turning stairs; no decor yet" },
+  { glob = "out/cottage_mason_compare.png", caption = "The Python cottage's approved exterior (left) and the same form written in Mason, cottage.mason (right): footprint, half storey, roof, dormers, porch with posts and railing, doors, windows, inside chimney, turning stairs, the lane, path and pickets; no decor yet" },
   { glob = "out/cottage_mason_iso.png", caption = "The Mason cottage; each label quotes its line of cottage.mason" },
   { glob = "out/cottage_mason_front.png", caption = "Front elevation with rulers" },
   { glob = "out/cottage_mason_section.png", caption = "Cut through the middle and the left wall: the ground storey, the knee wall, the turning stairs, the hearth in the inside chimney and the cellar" },
@@ -34,7 +34,7 @@ id = "tavern-mason"
 title = "Tavern in Mason (the second greymantle module in the Mason language)"
 scene = ["tavern/tavern_mason.py"]
 outputs = [
-  { glob = "out/tavern_mason_compare.png", caption = "The Python tavern (left) and the same form written in Mason, tavern.mason (right): footprint, stone storey, jettied calcite storey with dark oak posts and beam, 45 degree slate gable, chimney with a hearth, cellar, door and front windows; no lane, lawn, timber frame or sign yet" },
+  { glob = "out/tavern_mason_compare.png", caption = "The Python tavern (left) and the same form written in Mason, tavern.mason (right): footprint, stone storey, jettied calcite storey with dark oak posts and beam, 45 degree slate gable, chimney with a hearth, cellar, door and front windows, and the lane, lawn and path; no timber frame, sign or lantern posts yet" },
   { glob = "out/tavern_mason_iso.png", caption = "The Mason tavern; each label quotes its line of tavern.mason" },
   { glob = "out/tavern_mason_front.png", caption = "Front elevation with rulers" },
   { glob = "out/tavern_mason_section.png", caption = "The stone storey and the cellar, cut through the hearth: the straight stairs along the back wall and the cellar below" },

@@ -48,6 +48,7 @@ def labels(b, view):
         L(said(b, 'corners'), (ub.x0 + 0.5, up + 1, ub.z0), side='left'),
         L(said(b, 'jetty') + f'  (beam at y = {up - 1})', (ub.x0 + 1.5, up - 0.5, ub.z0), side='left'),
         L(said(b, 'door'), (fx + 0.5, x.base + 1, fz), side='right'),
+        L(said(b, 'yard'), (b.yard.paths[0][0] + 0.5, 0, b.yard.paths[0][1] + (0.5 if iso_view else 0)), side='right'),
         L(said(b, 'windows'), (wx + 0.5, wy + 0.5, wz), side='right'),
         L('Upstairs: 3 pairs at the front', (ux + 0.5, uy + 0.5, uz), side='right'),
         L(said(b, 'roof') + f'  (ridge at y = {r.ridge_y})', (mid, r.ridge_y - 1.5, ub.z0 + 1.5), side='left'),
@@ -87,7 +88,7 @@ def compare(b):
         if y >= -1:                                   # the plots side by side, above ground
             w.put(x + dx, y, z, blk.name, **blk.props)
     x = b.box
-    labs = [L('Python: tavern_kit.py (lane, lawn, timber frame, sign)', (x.x0 + 0.5, b.roof.ridge_y + 1, x.z0 + 2.5),
+    labs = [L('Python: tavern_kit.py (timber frame, sign, lantern posts)', (x.x0 + 0.5, b.roof.ridge_y + 1, x.z0 + 2.5),
               side='left'),
             L('Mason: tavern.mason', (x.x1 + dx + 0.5, b.roof.ridge_y + 1, x.z0 + 2.5), side='right')]
     render(w, iso('front-left'), 'out/tavern_mason_compare.png', style=Style(ao=0.3), labels=labs,

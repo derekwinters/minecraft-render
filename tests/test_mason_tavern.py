@@ -97,5 +97,13 @@ class MasonTavern(unittest.TestCase):
         self.assertEqual(b.windows.of(0, 'tall'), K.WIN_H)
 
 
+    def test_the_lane_lawn_and_path(self):
+        b, y = self.b, self.b.yard
+        self.assertEqual((y.lane, y.lane_block, y.ground), (K.BORDER, 'gravel', 'grass_block'))
+        self.assertEqual(sorted({x for x, _ in y.paths}), list(range(K.PATH_X[0], K.PATH_X[1] + 1)))
+        self.assertEqual(sorted({z for _, z in y.paths}), list(range(K.USABLE_Z[0], K.Z0 - 1 + 1)))
+        self.assertEqual(b.world.get(K.PATH_X[0], -1, K.USABLE_Z[0]).name, 'dirt_path')
+        self.assertEqual(b.world.get(0, -1, 0).name, 'gravel')
+
 if __name__ == '__main__':
     unittest.main()

@@ -23,6 +23,14 @@ class MasonCottage(unittest.TestCase):
     def setUpClass(cls):
         cls.b = compile_file(os.path.join(KIT, 'cottage.mason'))
 
+    def test_the_yard(self):
+        y = self.b.yard
+        self.assertEqual((y.lane, y.lane_block, y.fence_block, y.front), (2, 'gravel', S.D1_M['rail'], True))
+        self.assertEqual(sorted(y.paths), [(x, 2) for x in S.D1_STEPS])             # design1's path at z 2
+        pickets = [x for x, z in y.ring]
+        self.assertEqual({z for _, z in y.ring}, {2})
+        self.assertEqual(sorted(set(pickets) - {2, 13}), [3, 4, 5, 6, 9, 10, 11, 12])   # the Python pickets
+
     def test_the_footprint_and_porch(self):
         x, p = self.b.box, self.b.patio
         self.assertEqual((x.x0, x.x1, x.z0, x.z1), S.D1_BODY)
@@ -116,6 +124,7 @@ class RefinementAfterGreymantle1(unittest.TestCase):
         with self.assertRaises(MasonError) as cm:
             compile_text('box: 7 wide, 5 deep, 4 tall\nwalls: spruce, no foot, oak at the foot\n', 'house.mason')
         self.assertIn("house.mason:2: 'oak at the foot' is extra", str(cm.exception))
+
 
 
 if __name__ == '__main__':

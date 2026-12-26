@@ -54,6 +54,7 @@ def labels(b, view):
         L(said(b, 'raised'), (x.x0, 0.5, x.z0 + 1.5) if iso_view else (x.x0 + 0.5, 0.5, x.z0), side='left'),
         L(said(b, 'patio'), (px + 0.5, x.base + 0.5, pz + 0.5), side='left'),
         L(said(b, 'door'), (fx + 0.5, x.base + 1, fz), side='right'),
+        L(said(b, 'yard'), (b.yard.paths[0][0] + 0.5, 0, b.yard.paths[0][1] + (0.5 if iso_view else 0)), side='right'),
         L(said(b, 'windows'), (left[0], left[1] + 0.5, left[2] + 0.5) if iso_view else (wx + 0.5, wy + 0.5, wz),
           side='left' if iso_view else 'right'),
         L(said(b, 'roof') + f'  (ridge at y = {r.ridge_y})', (mid, r.ridge_y - 1.5, x.z0 + 1.5), side='left'),
