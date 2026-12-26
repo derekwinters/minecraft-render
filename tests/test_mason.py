@@ -3050,6 +3050,49 @@ class RefinementAfterStep56(unittest.TestCase):
             self.assertIn('the eaves go on the roof line', str(cm.exception))
 
 
+class Step57ChimneyCap(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step57_chimney_cap.mason'))
+
+    def test_a_slab_on_every_column_and_nothing_else_changes(self):
+        b, c = self.b, self.b.chimney
+        base = compile_file(os.path.join(STEPS, 'step52_wide_chimney.mason'))
+        self.assertTrue(c.capped)
+        self.assertEqual(c.top, base.chimney.top)
+        caps = {(x, z) for (x, y, z), blk in b.world.items() if y == c.top + 1}
+        self.assertEqual(caps, set(c.cells))
+        self.assertEqual({b.world.get(x, c.top + 1, z).name for x, z in c.cells}, {'stone_brick_slab'})
+        self.assertEqual(changed(base.world, b.world), {(x, c.top + 1, z) for x, z in c.cells})
+
+    def test_a_cap_of_another_block_and_a_lower_top(self):
+        b = compile_text(BOX + 'roof: gable, oak\nchimney: left, stone bricks, capped with deepslate bricks, '
+                               '1 above the ridge\n')
+        c = b.chimney
+        self.assertEqual(c.top, b.roof.ridge_y + 1)
+        self.assertEqual(b.world.get(c.x, c.top + 1, c.z).name, 'deepslate_brick_slab')
+
+    def test_a_breast_caps_the_wall_behind_it_too(self):
+        b = compile_text(BOX + 'roof: gable, oak\nchimney: inside, left, 2 wide, capped\n')
+        c = b.chimney
+        caps = {(x, z) for (x, y, z), blk in b.world.items() if y == c.top + 1}
+        self.assertEqual(caps, set(c.cells + c.against))
+
+    def test_said_other_ways(self):
+        for said in ('with a cap', 'a cap of stone bricks', 'capped in stone bricks'):
+            self.assertTrue(compile_text(BOX + 'chimney: left, stone bricks, ' + said + '\n').chimney.capped, said)
+        for said in ('top 1 above the ridge', '1 block over the roof'):
+            self.assertEqual(compile_text(BOX + 'chimney: left, ' + said + '\n').chimney.above, 1, said)
+
+    def test_errors(self):
+        for text, said in (('chimney: left, stone, capped', "no slabs of 'stone'"),
+                           ('chimney: left, capped, capped with oak', 'say it once'),
+                           ('chimney: left, 0 above the ridge', 'at least 1 above'),
+                           ('chimney: left, 1 above the ridge, 2 above the ridge', 'say it once')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text + '\n')
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

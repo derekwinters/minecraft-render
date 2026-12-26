@@ -28,7 +28,7 @@ from ..world import World
 from .balcony import Balcony, build_balcony
 from .box import Box, build_shell, check_half_storey
 from .cellar import build_cellar, lay_out_cellar
-from .chimney import Chimney, build_chimney, clearance, place_chimney
+from .chimney import Chimney, build_chimney, check_cap, clearance, place_chimney
 from .doors import Door, build_doors, build_upper_doors, check_wing_door, lay_out_doors, lay_out_upper_doors
 from .dormers import Dormers, build_dormers
 from .jetty import check_jetty_fits, lay_out_jetty
@@ -124,6 +124,7 @@ def compile_text(text, src='<text>', folder=None):
     up_spots = lay_out_upper_doors(site, box, wing, door, got.get('balcony'), patio, fail) if door else {}
     if ch:
         place_chimney(site, box, wing, ch, places + (door.up if door else []), fail)
+        cap = check_cap(src, line['chimney'], ch) if ch.capped else None
 
     tower = got.get('tower')
     if tower and tower.outside:
@@ -195,7 +196,7 @@ def compile_text(text, src='<text>', folder=None):
         if ch.inside and dormers and set(ch.cells + ch.against) & dormers.footprint:
             fail('chimney', 'the chimney would come up through a dormer: put it in another corner, or '
                             'make the box deeper')
-        build_chimney(w, box, ch, roof)
+        build_chimney(w, box, ch, roof, cap)
     if windows:                                         # nothing built into an open window
         open_holes(w, windows)
     if box.weathered:                                   # the walls' blocks round the house's edge

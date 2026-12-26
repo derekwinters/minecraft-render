@@ -275,8 +275,8 @@ def _labels(b, view):
                          (tx, b.tower.roof_y + 0.5, (tb.z0 + tb.z1 + 1) / 2), side='left'))
     if b.chimney:
         c = b.chimney
-        out.append(L(line(b, 'chimney', f'top at y = {c.top}'),
-                     (c.x + 0.5, c.top + (1 if top else 0.5), c.z + (0.5 if top else 0)),
+        out.append(L(line(b, 'chimney', f'top at y = {c.top}' + (f', its cap at y = {c.top + 1}' if c.capped else '')),
+                     (c.x + 0.5, c.top + (1 if top else 0.5) + 0.75 * c.capped, c.z + (0.5 if top else 0)),
                      side='left' if top and c.wall == 'left' else 'right'))   # from above: clear of the box's
     if roof is not None and roof.parapet:             # the ring of wall round the slabs
         said = line(b, 'roof', 'slabs behind it') if view == 'front' else f'Parapet: {nice(x.walls)}, no overhang'

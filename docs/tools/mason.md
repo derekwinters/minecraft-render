@@ -78,7 +78,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and the back is the only high side so far), `flat` (one layer of slabs; `roof: flat, oak, parapet` puts a low wall round it) and `spire` (a tall point, stepping in a block every two rows, on a square box of odd width with no wing; `cone` is the same). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. Add `flush` for a roof with no overhang, its eaves and gable ends in line with the walls (`roof: hip, deepslate tiles, flush`; `no overhang`, `no eaves`, `flush eaves` and `flush with the walls` are the same); not on a spire or with a parapet. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
 | `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
 | `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block; `spire` gives it a spire of the roof's block instead (`tower: front left, 3 wide, 3 storeys, spire`), on a tower of odd width. `outside` stands it beside the box instead, against the side wall at that corner, its front (or back) in line with the box's, from the ground up with walls of its own and a doorway into the house on each of the box's storeys (`tower: front left, 5 wide, 3 storeys, outside, spire`; `beside the box` is the same). |
-| `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. `inside` with a wall (`chimney: inside, right, 2 wide, with a hearth`) stands it in the room against that wall's middle instead, a chimney breast, the wall behind it carried up with it through the roof. `3 wide` makes a chimney in the middle of a wall a stack that many blocks along it (`chimney: left, stone bricks, 3 wide, with a hearth`; `across` is the same), its hearth in front of the middle block. `1 back of the middle` moves a chimney in the middle of a wall along it, as on the door line (`chimney: left, stone bricks, 3 wide, 1 back of the middle`). Left out, the block is the theme's (plain: bricks). |
+| `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. `inside` with a wall (`chimney: inside, right, 2 wide, with a hearth`) stands it in the room against that wall's middle instead, a chimney breast, the wall behind it carried up with it through the roof. `3 wide` makes a chimney in the middle of a wall a stack that many blocks along it (`chimney: left, stone bricks, 3 wide, with a hearth`; `across` is the same), its hearth in front of the middle block. `1 back of the middle` moves a chimney in the middle of a wall along it, as on the door line (`chimney: left, stone bricks, 3 wide, 1 back of the middle`). `capped` puts a slab of the chimney's block on top of every column (`capped with deepslate bricks`: a slab of that; `with a cap` is the same), and `1 above the ridge` stops the stack 1 block above the roof's top in place of 2 (`over the roof` is the same). Left out, the block is the theme's (plain: bricks). |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
 after a number may be left out (`raised: 1` is the same).
@@ -669,6 +669,17 @@ the stack going on from the block above that. Stairs keep off the stack
 and, with a hearth, every block beside it. An inside chimney at a corner
 needs a box at least 5 wide and 5 deep, can't come up
 through a dormer, and can't share a corner with a tower.
+
+### How a chimney cap is built
+
+`capped` puts one slab on top of each column of the stack, a row over
+its top, of the chimney's own block (`capped with deepslate bricks`: of
+that block, which must come as a slab). A breast's cap covers the wall
+carried up behind it too. The stack is as tall as without a cap, so the
+cap is the row above it: a chimney 2 above the ridge (the rule) has its
+cap 3 above. `1 above the ridge` (any number from 1) sets how far the
+stack's top stands over the roof's top, or over the walls with no roof;
+with a cap, the cap is one row higher.
 
 ### How a hearth is built
 
@@ -3259,4 +3270,29 @@ step 53 gave a chimney breast.
 band, the roof, the door, the windows, the stack and the ladder against
 the lava house's measurements in `styles/greymantle.json`. Blocks that
 changed on purpose: none in any other file.
+
+### Step 57: a chimney cap
+
+Added two marks to the chimney line (#169), with no new word: `chimney:
+left, stone bricks, 3 wide, with a hearth, capped` on the step 52 house.
+A stone brick slab sits on each of the stack's three columns, a row
+over its top (y 15); nothing else moves.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `capped` | yes | The issue's word; one mark on the line it finishes. |
+| `capped with deepslate bricks` | yes | The kitchen house's cap is its accent block, not the stack's; `with` names the block as `roofed with` does on the patio line. |
+| `with a cap`, `a cap of ...` | same | A reader may say it as a thing the chimney has. |
+| `1 above the ridge` | yes | The greymantle stacks stand 1 above the ridge under their cap (the tavern, the armory); the rule's 2 would put the cap a row high. Said as a builder measures it. |
+| `top at the ridge` / `0 above the ridge` | no | A stack's smoke must clear the roof: the message says at least 1. |
+| a `cap:` line | no | The cap is the chimney's; a second line would split one fact. |
+| `smoking` (a campfire on top) | not yet | The cottage's, kitchen's and lava house's caps hold a campfire in trapdoors; that is decor on a cap and can come as its own mark. |
+
+| Choice | Why |
+|---|---|
+| the cap above the stack, the stack unchanged | Adding `capped` never moves anything already built; the cap is one more row. |
+| a slab on every column | The tavern's and armory's caps are slabs over the whole stack (the armory's round an open flue). |
+| a breast's cap covers its wall | The wall carried up is part of the stack above the roof. |
+
+Every earlier file still compiles to exactly the same blocks.
 

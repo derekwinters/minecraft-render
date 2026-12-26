@@ -10,7 +10,10 @@ off the site. `3 wide` makes a chimney in a wall's middle a stack that many
 blocks along the wall (`chimney: left, stone bricks, 3 wide, with a
 hearth`), centred as a door pair is; its hearth is in front of the middle
 block, and no window opens behind the stack. `1 back of the middle` moves
-a chimney in a wall's middle along it, as a door's move does.
+a chimney in a wall's middle along it, as a door's move does. `capped`
+puts a slab of the chimney's block on top of every column (`capped with
+deepslate bricks`, a slab of that), and `1 above the ridge` stops the
+stack a block above the roof's top instead of 2.
 
 `chimney: inside, back right` stands the stack in the room instead, one
 block in from both walls at that corner (the corner itself stays free
@@ -24,7 +27,8 @@ import re
 from dataclasses import dataclass, field
 
 from .geometry import _door_spot, _pair
-from .reading import OUT, _block, _err, _flag, _no_stray_not, _move, _parts, _phrases, _spot
+from ..palette import PALETTE
+from .reading import OUT, _block, _err, _flag, _no_stray_not, _move, _parts, _phrases, _spot, _stair_block
 
 HEARTH_BLOCK = 'campfire'     # the fire in a hearth
 
@@ -45,6 +49,9 @@ class Chimney:
     wide: int = 1         # blocks along its wall, for a chimney in a wall's middle
     cells: list = field(default_factory=list)   # (x, z) of every column of the stack, set when built
     shift: tuple = (0, 0) # (x, z) blocks it is moved along its wall from the middle
+    capped: bool = False  # a slab on top of every column
+    cap: str | None = None   # the cap's block, as written; None: the chimney's own
+    above: int = 2        # rows its top stands above the roof's top
 
     wall = property(lambda self: self.place if self.place in OUT else '')
     against = property(lambda self: [(x - self.out * OUT[self.wall][0], z - self.out * OUT[self.wall][1])
@@ -61,8 +68,17 @@ def read_chimney(src, n, value):
     hearth, value = _flag(src, n, value, ('with a hearth', 'hearth', 'with a fireplace', 'fireplace'))
     inside, value = _flag(src, n, value, ('inside', 'indoors', 'in the house', 'inside the house'))
     _no_stray_not(src, n, value, ['with a hearth', 'inside'])
-    wide, rest, shift = 1, [], None
+    wide, rest, shift, cap, above = 1, [], None, None, None
     for p in _phrases(value):
+        c = re.fullmatch(r'(?:capped|with a cap|a cap)(?:\s+(?:with|of|in)\s+(.+))?', p)
+        a = re.fullmatch(r'(?:(?:its )?top\s+)?(\d+)(?:\s+blocks?)?\s+(?:above|over)\s+(?:the\s+)?(?:ridge|roof)', p)
+        if c or a:
+            if (cap if c else above) is not None:
+                _err(src, n, f"'{p}' is extra: say it once, like 'chimney: left, stone bricks, capped'")
+            if a and not int(a[1]):
+                _err(src, n, "a chimney stands at least 1 above the ridge, so its smoke clears the roof")
+            cap, above = (c[1] or '') if c else cap, int(a[1]) if a else above
+            continue
         m = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:wide|across)', p)
         if m and wide != 1:
             _err(src, n, f"'{p}' is extra: say how wide once, like 'chimney: left, stone bricks, 3 wide'")
@@ -97,7 +113,19 @@ def read_chimney(src, n, value):
     if shift and where not in OUT:
         _err(src, n, "a chimney at a corner stands at it: only a chimney in the middle of a wall moves along it, "
                      "like 'chimney: left, 1 back of the middle'")
-    return Chimney(where, _block(src, n, block), bool(hearth), bool(inside), wide=wide, shift=shift or (0, 0))
+    return Chimney(where, _block(src, n, block), bool(hearth), bool(inside), wide=wide, shift=shift or (0, 0),
+                   capped=cap is not None, cap=cap or None, above=2 if above is None else above)
+
+
+def check_cap(src, n, ch):
+    """The cap's slab: of the block the line names for it, else the chimney's own."""
+    words = ch.cap or ch.block.replace('_', ' ')
+    stairs = _stair_block(src, n, words)
+    slab = stairs.replace('_stairs', '_slab')
+    if slab not in PALETTE:
+        _err(src, n, f"there are no slabs of '{words}' for the chimney's cap: name another block, like "
+                     f"'capped with stone bricks'")
+    return slab
 
 
 # ------------------------------------------------------------------ laying out
@@ -154,15 +182,18 @@ def clearance(ch):
 
 
 # ------------------------------------------------------------------ building
-def build_chimney(w, box, ch, roof):
-    """The column, from the ground (inside: the floor) to 2 blocks above the
-    roof's top (or the walls' top), and the hearth's fire (inside: in its
-    foot, open above)."""
-    ch.top = (roof.ridge_y if roof else box.top) + 2
+def build_chimney(w, box, ch, roof, cap=None):
+    """The column, from the ground (inside: the floor) to 2 blocks (or as
+    many as the line says) above the roof's top (or the walls' top), a
+    `cap` slab on top of every column, and the hearth's fire (inside: in
+    its foot, open above)."""
+    ch.top = (roof.ridge_y if roof else box.top) + ch.above
     for x, z in ch.cells:
         w.fill(x, box.base if ch.inside else 0, z, x, ch.top, z, ch.block)
     for x, z in ch.against if ch.inside else ():     # a breast inside: the wall behind it carried up too
         w.fill(x, box.top + 1, z, x, ch.top, z, ch.block)
+    for x, z in (ch.cells + (ch.against if ch.inside else [])) if cap else ():
+        w.put(x, ch.top + 1, z, cap)
     if ch.hearth:
         w.put(*ch.fire, HEARTH_BLOCK)
     if ch.hearth and ch.inside:                     # the fireplace's mouth
