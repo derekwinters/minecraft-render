@@ -39,6 +39,7 @@ TALL = {'fence': 1, 'wall': 2}    # rows when the line gives none
 TO = (r'(?:(.*\b(?:fence|fenced|wall|walled|fencing|pickets)\b.*?) )?'
       r'(?:running |that runs |runs )?(?:up to|as far as|into|meeting|to) the (.+)')   # a fence to a building
 IN_FROM = r"(?:the yard |set )?(\d+)(?: blocks?)? in from the (?:site's |plot's )?edges?"   # no lane, the yard set in
+FROM = r'(\d+)(?: blocks?)? from (?:the )?(left|right)(?: edge| side)?'   # where the gate hangs
 DOOR = ('door', 'front door', 'front', 'steps', 'front steps')   # where a path goes, not a fence
 LANE = 2                  # a lane's width when the line gives none: greymantle's plot border
 EXAMPLE = 'yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate'
@@ -59,6 +60,8 @@ class Yard:
     sides: tuple = ()     # the yard's sides the fence or wall stands on ('front', 'left', ...); () all four
     gate: bool = False    # a fence gate where the path comes in
     gate_block: str = ''  # '' : of the fence's wood
+    gate_wide: int = 0    # blocks wide; 0: as wide as the path (or the front door)
+    gate_at: tuple = ()   # ('left' or 'right', blocks from that edge of the site) of its outer block; (): the door's line
     paths: list = field(default_factory=list)    # (x, z) of each block of path, set when built
     ring: list = field(default_factory=list)     # (x, z) of each block of fence or wall, set when built
     walks: list = field(default_factory=list)    # the fence's two runs from the gap, each [(x, z)], laid out
@@ -112,6 +115,12 @@ def read_yard(src, n, value):
         if m := re.search(r'(?:,? )(\d+)(?: blocks?)? in from the (?:site.s |plot.s )?edges?$', p):
             _err(src, n, f"'{p}': the yard's edge is a part of its own, for the fence, the wall and the "
                          f"path alike: write it like 'oak fence, {m[1]} in from the edge'")
+        if m := re.fullmatch(rf'(?:(.*\bgated?\b.*?),? )?{FROM}', p):   # 'gate 9 from left', or on its own
+            if yard.gate_at:
+                _err(src, n, f"'{p}': the gate hangs in one place, said once")
+            yard.gate_at, p = (m[3], int(m[2])), m[1] or ''
+            if not p:
+                continue
         got = _noun_phrase(p)
         if re.fullmatch(r'\d+ (wide|tall|high)', p):    # a size on its own: said for a part below
             sizes.append(p)
@@ -128,8 +137,8 @@ def read_yard(src, n, value):
             _err(src, n, f"the {noun} is said twice on this line")
         if tail and not re.fullmatch(TAILS[noun], tail):
             _err(src, n, f"'{p}': write it like '{EXAMPLE}'")
-        if size and (unit == 'wide') != (noun in ('path', 'lane')):
-            _err(src, n, f"'{p}': a path or lane is so many wide, a fence or wall so many tall")
+        if size and (unit == 'wide') != (noun in ('path', 'lane', 'gate')):
+            _err(src, n, f"'{p}': a path, lane or gate is so many wide, a fence or wall so many tall")
         said[noun] = (words, size, p)
         if noun in ('fence', 'wall') and (m := re.fullmatch(ALONG, tail)):
             got = {w for part in m[1].split('+') for w in SIDES[part.removesuffix(' side')]}
@@ -138,7 +147,7 @@ def read_yard(src, n, value):
         _err(src, n, "the yard has a fence or a wall round it, not both: keep one")
     for p in sizes:
         k, unit = int(p.split()[0]), {'high': 'tall'}.get(p.split()[1], p.split()[1])
-        whose = [noun for noun in (('path', 'lane') if unit == 'wide' else ('fence', 'wall')) if noun in said]
+        whose = [noun for noun in (('path', 'lane', 'gate') if unit == 'wide' else ('fence', 'wall')) if noun in said]
         if len(whose) != 1 or said[whose[0]][1]:
             _err(src, n, f"say what is {p} in its own part, like '3 wide path to the door', "
                          f"'gravel lane 2 wide' or 'wall of stone bricks 2 tall'")
@@ -150,6 +159,8 @@ def read_yard(src, n, value):
         _err(src, n, f"say what is in the yard, like '{EXAMPLE}'")
     if 'gate' in said and not ({'fence', 'wall'} & set(said)):
         _err(src, n, "a gate hangs in the yard's fence or wall: add one, like 'spruce fence, gate'")
+    if yard.gate_at and 'gate' not in said:
+        _err(src, n, f"say what hangs there, like 'gate, {yard.gate_at[1]} from {yard.gate_at[0]}'")
     if yard.to and not ({'fence', 'wall'} & set(said)):
         _err(src, n, f"say what runs to the {yard.to}, like 'spruce fence to the {yard.to}'")
     if 'gate' in said and yard.sides and 'front' not in yard.sides:
@@ -173,6 +184,9 @@ def read_yard(src, n, value):
     if 'gate' in said:
         yard.gate = True
         yard.gate_block = said['gate'][0] and gate_of(src, n, said['gate'][0])
+        yard.gate_wide = said['gate'][1]
+    if yard.gate_wide and yard.path_wide > yard.gate_wide:
+        _err(src, n, f"the path comes in through the gate: make the gate {yard.path_wide} wide, or the path narrower")
     return yard
 
 
@@ -209,14 +223,22 @@ def lay_out_yard(src, n, site, yard, xs, end, patio_block):
     the fence's blocks round the yard's edge; and the blocks a fence or
     gate is made of, when the line gives none."""
     lo, x1, z1 = yard.lane, site.width - 1 - yard.lane, site.depth - 1 - yard.lane
-    wide = yard.path_wide or len(xs)
+    wide = yard.gate_wide or yard.path_wide or len(xs)  # the opening
     x0 = min(xs) - (wide - len(xs) + 1) // 2           # can't be centred: the extra block on the left
+    if yard.gate_at:                                    # 'gate 9 from left': its outer block there
+        edge, k = yard.gate_at
+        x0 = k if edge == 'left' else site.width - 1 - k - (wide - 1)
+        if x0 <= lo or x0 + wide - 1 >= x1:
+            _err(src, n, f"the gate hangs in the yard's front edge, between its corners: from left, "
+                         f"{lo + 1} to {x1 - wide}")
     yard.gap = [(x, lo) for x in range(x0, x0 + wide)]
     if yard.path:
         if end < lo:
             _err(src, n, "there is no room for the path: the front steps reach the yard's edge; "
                          "move the house back with at:, or make the lane narrower")
-        yard.paths = [(x, z) for x in range(x0, x0 + wide) for z in range(lo, end + 1)]
+        pw = yard.path_wide or (len(xs) if yard.gate_wide else wide)   # through the gate, from its left
+        px = x0 + (wide - pw) // 2 if yard.gate_at or yard.gate_wide else x0
+        yard.paths = [(x, z) for x in range(px, px + pw) for z in range(lo, end + 1)]
     if yard.fence:
         lay_out_walks(site, yard, z1)
     if yard.fence == 'fence' and not yard.fence_block:

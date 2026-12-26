@@ -1016,6 +1016,17 @@ outputs = [
   { glob = "out/mason_step68b_walled_in_from_the_edge_top.png", caption = "Plan from above, chunk edges dashed: the yard's edge 2 in, no lane" },
 ]
 
+[[render]]
+id = "mason-step69-gate-placed"
+title = "Mason step 69: a gate placed"
+scene = [{ path = "mason/mason_steps.py", args = ["step69_gate_placed"] }]
+outputs = [
+  { glob = "out/mason_step69_gate_placed_iso.png", caption = "Isometric view: a pair of oak gates 9 blocks from the site's left edge, off the door's line" },
+  { glob = "out/mason_step69_gate_placed_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step69_gate_placed_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step69_gate_placed_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

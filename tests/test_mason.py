@@ -3844,6 +3844,39 @@ class RefinementAfterStep68(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class Step69GatePlaced(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step69_gate_placed.mason'))
+
+    def test_two_gates_9_from_left(self):
+        y, w = self.b.yard, self.b.world
+        self.assertEqual(y.gap, [(9, 2), (10, 2)])
+        self.assertEqual([w.get(x, 0, 2).name for x in (8, 9, 10, 11)],
+                         ['oak_fence', 'oak_fence_gate', 'oak_fence_gate', 'oak_fence'])
+
+    def test_said_other_ways(self):
+        for said, gap in (('gate 2 wide, 9 from left', [9, 10]), ('2 wide gate 9 from the left', [9, 10]),
+                          ('gate, 2 wide, 9 from left', [9, 10]), ('gate 3 from right', [12]),
+                          ('gate, 3 blocks from the right edge', [12])):
+            b = compile_text(BOX + f'yard: oak fence, {said}\n')
+            self.assertEqual([x for x, _ in b.yard.gap], gap, said)
+
+    def test_the_path_comes_in_through_the_gate(self):
+        b = compile_text(BOX + 'door: front\nyard: dirt path to the door, oak fence, gate 4 from left\n')
+        self.assertEqual({x for x, _ in b.yard.paths}, {4})
+        b = compile_text(BOX + 'door: front\nyard: dirt path to the door, oak fence, gate 3 wide\n')
+        self.assertEqual(([x for x, _ in b.yard.gap], {x for x, _ in b.yard.paths}), ([6, 7, 8], {7}))
+
+    def test_errors(self):
+        for text, said in (('oak fence, 9 from left', "like 'gate, 9 from left'"),
+                           ('oak fence, gate 0 from left', 'between its corners'),
+                           ('3 wide path, oak fence, gate 2 wide', 'make the gate 3 wide'),
+                           ('oak fence, gate 2 tall', 'a path, lane or gate is so many wide')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + f'door: front\nyard: {text}\n')
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

@@ -373,7 +373,10 @@ def yard_labels(b, view):
                      side='left'))
     if yd.gate:
         gx, gz = yd.gap[len(yd.gap) // 2]
-        out.append(L(f'Gate: {nice(yd.gate_block)}, where the path comes in', (gx + 0.5, 0.5 + up / 2, gz + 0.5 * top),
+        xs = [x for x, _ in yd.gap]
+        where = (f'{len(xs)} wide, x = {xs[0]}' + (f' to {xs[-1]}' if len(xs) > 1 else '')
+                 if yd.gate_wide or yd.gate_at else 'where the path comes in')
+        out.append(L(f'Gate: {nice(yd.gate_block)}, {where}', (gx + 0.5, 0.5 + up / 2, gz + 0.5 * top),
                      side='right' if view == 'iso' else 'left'))
     return out
 
