@@ -961,6 +961,17 @@ outputs = [
   { glob = "out/mason_step66_fence_to_the_shed_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step66b-high-at-the-front"
+title = "Mason step 66b: a lean-to high at the front"
+scene = [{ path = "mason/mason_steps.py", args = ["step66b_high_at_the_front"] }]
+outputs = [
+  { glob = "out/mason_step66b_high_at_the_front_iso.png", caption = "Isometric view: the lean-to's spruce roof high at its open front, facing the yard, falling to its back wall" },
+  { glob = "out/mason_step66b_high_at_the_front_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step66b_high_at_the_front_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step66b_high_at_the_front_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

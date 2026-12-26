@@ -2,7 +2,7 @@
 
 `roof: gable, oak` builds a gable roof of oak stairs and slabs. The styles
 are `gable` (two slopes and a ridge), `hip` (all four sides slope), `shed`
-(one slope, high at the back), `flat` (one layer of slabs) and `spire` (a
+(one slope, high at the back, or `high at the front`), `flat` (one layer of slabs) and `spire` (a
 tall point on a square box, stepping in a block every two rows). The
 first four follow one rule: rings, or rows from front to back, of stairs climbing
 one block per block inward from a one-block overhang, the walls filled up
@@ -45,6 +45,7 @@ class Roof:
     spire_wide: int = 0   # its width; 0: the deck less the parapet and a walk of one round it
     drum: int = 0         # rows of hollow wall the spire stands on, from the deck; 0: on the deck itself
     spire_top: int = 0    # y of the spire's point, set when built
+    high: str = 'back'    # a shed's high side: 'back' or 'front'
 
 
 # ------------------------------------------------------------------ reading
@@ -77,9 +78,9 @@ def read_roof(src, n, value):
                          f"'roof: gable, oak, flush'")
         if not r and re.match(r'(the )?ridge\b', p):
             _err(src, n, "say which way the ridge runs: 'ridge front to back' or 'ridge side to side'")
-        if m and m[1] != 'back':
-            _err(src, n, "a shed roof can only be high at the back so far: write 'high at the back'")
-        high = high or bool(m)
+        if m and m[1] not in ('back', 'front'):
+            _err(src, n, "a shed roof is high at the back or the front so far: write 'high at the front'")
+        high = high or (m and m[1])
         if r:
             ridge = 'z' if 'front' in r[1] else 'x'
         elif not m:
@@ -117,7 +118,7 @@ def read_roof(src, n, value):
         _err(src, n, "a spire stands on a flat roof's deck, or is the whole roof: write 'roof: flat, stone "
                      "bricks, parapet, spire of deepslate tiles', or 'roof: spire, deepslate tiles'")
     return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=steep, ridge=ridge,
-                wing_shed=bool(wing_shed), flush=bool(flush),
+                wing_shed=bool(wing_shed), flush=bool(flush), high=high or 'back',
                 crenellated=bool(crenellated), **(deck or {}))
 
 
@@ -180,10 +181,14 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
     v0, v1 = (box.z0, box.z1) if along_x else (box.x0, box.x1)
     up, down, right, left = ('+z', '-z', '+x', '-x') if along_x else ('+x', '-x', '+z', '-z')
     hip, shed, flat = roof.style == 'hip', roof.style == 'shed', roof.style == 'flat'
+    turned = shed and roof.high == 'front'              # high at the front: the rows from the back up
+    if turned:
+        up, down = down, up
     one_way = shed or flat                              # rows from front to back, no ridge
     cap = roof.block.replace('_stairs', '_slab')        # on the ridge, a flat roof, a shed's half rows
 
     def at(u, y, v):
+        v = v0 + v1 - v if turned else v
         return (u, y, v) if along_x else (v, y, u)
 
     def put(u, y, v, name, **props):

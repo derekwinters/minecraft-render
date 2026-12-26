@@ -3731,6 +3731,23 @@ class Step66FenceToTheShed(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep66(unittest.TestCase):
+    def test_a_lean_to_high_at_the_front(self):
+        b = compile_file(os.path.join(STEPS, 'step66b_high_at_the_front.mason'))
+        o, w = b.others['shed'], b.world
+        x = o.box
+        self.assertEqual(o.roof.high, 'front')
+        self.assertEqual(w.get(x.x0 + 1, 3, x.z1).name, 'spruce_slab')            # low over the back wall
+        self.assertEqual(w.get(x.x0 + 1, 3, x.z0 + 1).props.get('facing'), '-z')  # climbing to the front
+        self.assertEqual(w.get(x.x0 + 1, 4, x.z0).name, 'spruce_slab')            # high over the open front
+        self.assertEqual([w.get(x.x0, y, x.z0).name for y in range(4)], ['stone_bricks'] * 4)   # the side wall up to it
+
+    def test_still_not_on_the_sides(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'roof: shed, oak, high at the left\n')
+        self.assertIn("'high at the front'", str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
@@ -3822,7 +3839,7 @@ class Errors(unittest.TestCase):
         self.check(BOX + 'storeys: 2\nstairs: glass\n', 'house.mason:5:', 'no stairs')
 
     def test_high_side_only_for_a_shed_at_the_back(self):
-        self.check(BOX + 'roof: shed, high at the left\n', 'house.mason:4:', 'only be high at the back')
+        self.check(BOX + 'roof: shed, high at the left\n', 'house.mason:4:', 'high at the back or the front')
         self.check(BOX + 'roof: gable, high at the back\n', 'house.mason:4:', 'only a shed roof')
         self.check(BOX + 'roof: flat, high at the back\n', 'house.mason:4:', 'only a shed roof')
 
