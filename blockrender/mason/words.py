@@ -100,6 +100,8 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('spire', 'spires', 'cone', 'steeple', 'drum', 'top'): "a spire goes on the roof line, like 'roof: spire, deepslate tiles' "
         "or on a flat roof's deck, 'roof: flat, stone bricks, parapet, spire, drum 14 tall', "
         "or on the tower line, like 'tower: front left, 3 wide, 3 storeys, spire'",
+    ('paddock', 'pen', 'enclosure'): "a paddock is the yard, fenced: write it on the yard line, like "
+        "'yard: grass, oak fence along the front and left, gate'",
     ('path', 'paths', 'lane', 'fence', 'gate', 'garden', 'lawn', 'paving', 'grounds', 'courtyard', 'plot'):
         "the ground round the house goes on the yard line, like "
         "'yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate'",

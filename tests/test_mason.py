@@ -3675,6 +3675,24 @@ class Step65FenceIntoTheHouse(unittest.TestCase):
         self.assertIn("'along the front' too", str(cm.exception))
 
 
+class RefinementAfterStep65(unittest.TestCase):
+    def test_walled_along_the_front_and_left(self):
+        b = compile_file(os.path.join(STEPS, 'step65b_walled_along_the_sides.mason'))
+        y = b.yard
+        self.assertEqual((y.fence, y.tall, y.sides), ('wall', 2, ('front', 'left')))
+        self.assertEqual(max(z for x, z in y.ring if x == 2), b.box.z0 - 1)
+        self.assertEqual(b.world.get(2, 1, 5).name, 'stone_bricks')
+
+    def test_fenced_along_a_side(self):
+        b = compile_text(BOX + 'yard: fenced with oak along the front\n')
+        self.assertEqual((b.yard.fence_block, b.yard.sides), ('oak_fence', ('front',)))
+
+    def test_a_paddock_line_points_to_the_yard_line(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'paddock: oak fence\n')
+        self.assertIn('a paddock is the yard', str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

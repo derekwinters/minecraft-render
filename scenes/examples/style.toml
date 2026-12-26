@@ -939,6 +939,17 @@ outputs = [
   { glob = "out/mason_step65_fence_into_the_house_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step65b-walled-along-the-sides"
+title = "Mason step 65b: walled along the sides"
+scene = [{ path = "mason/mason_steps.py", args = ["step65b_walled_along_the_sides"] }]
+outputs = [
+  { glob = "out/mason_step65b_walled_along_the_sides_iso.png", caption = "Isometric view: a stone wall on the yard's front and left sides only, ending at the house" },
+  { glob = "out/mason_step65b_walled_along_the_sides_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step65b_walled_along_the_sides_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step65b_walled_along_the_sides_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

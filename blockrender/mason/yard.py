@@ -67,9 +67,9 @@ def _noun_phrase(p):
     p = re.sub(r'\blane border\b', 'lane', p)
     for other, noun in SAME.items():
         p = re.sub(rf'\b{other}\b', noun, p)
-    m = re.fullmatch(r'(fenced|walled)(?: in)?(?: with (.+))?', p)
+    m = re.fullmatch(rf'(fenced|walled)(?: in)?(?: with (.+?))?(?: ({TAILS["wall"]}))?', p)
     if m:                                               # 'walled with stone bricks': a wall of them
-        p = f"{m[2] or ''} {'fence' if m[1] == 'fenced' else 'wall'}".strip()
+        p = f"{m[2] or ''} {'fence' if m[1] == 'fenced' else 'wall'} {m[3] or ''}".strip()
     if re.fullmatch(r'(?:with )?(?:an? )?gated?', p):
         p = 'gate'
     nouns = '|'.join(NOUNS)
