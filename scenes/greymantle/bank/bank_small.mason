@@ -1,8 +1,8 @@
 # The small bank in Mason: the massing of the Python small bank
 # (bank_small_kit.py; its sizes are the constants at its top) without its
-# portico, bands, quoins or rooms. A three-storey block of the greymantle
+# portico, quoins or rooms. A three-storey block of the greymantle
 # theme's weathered stone bricks on a deepslate brick podium, floors 2
-# thick, a parapet round its flat roof, and a 3 x 3 tower at every corner
+# thick, banded at each floor, a parapet round its flat roof, and a 3 x 3 tower at every corner
 # standing a block out of both walls, rising past the parapet to a
 # crenellated top. Sources: each number is the Python small bank's (the
 # names are its constants); its plot frame, y 0 its walking level Y 93.
@@ -12,7 +12,7 @@ at: 3 from left, 3 from front        # X0, Z0: the body's walls x 3..12, z 3..12
 box: 10 wide, 10 deep, 4 tall        # X0..X1, Z0..Z1; STOREY 6: 4 clear rows under each SLAB
 storeys: 3                           # F0, F1, F2: Y 94, 100, 106 (the hall, the storage, the vault)
 raised: 1 block on deepslate bricks  # PODIUM 1: the plinth role (deepslate bricks) at Y 93
-walls: no foot                       # the theme's stone bricks, weathered (st.weather); no base course
+walls: no foot, deepslate brick band 1 high at every floor   # the theme's stone bricks, weathered (st.weather); no base course; the accent_b band at each slab's lower row (F1 - SLAB, F2 - SLAB, ROOF - SLAB: Y 98, 104, 110)
 corners: stone bricks                # no posts: the stone walls run round the corners
 floor: polished andesite, stone bricks upstairs, 2 thick, under the roof   # hall_floor; the slabs' floor role; the roof slab Y 110..111
 door: front, 2 wide                  # DOOR_X 7..8, the theme's dark oak

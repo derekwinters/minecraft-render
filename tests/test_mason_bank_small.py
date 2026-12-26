@@ -50,6 +50,13 @@ class MasonSmallBank(unittest.TestCase):
         self.assertEqual(t.roof_y + G, K.TOWER_TOP + 1)                         # the corner merlons, Y 117
         self.assertEqual(t.tall, K.TOWER_TOP - K.F0 + 1)
 
+    def test_the_bands_at_every_floor(self):
+        x, w, k = self.b.box, self.b.world, self.b.tower.boxes[0]
+        self.assertEqual((x.band, x.band_every, x.band_high), ('deepslate_bricks', True, 1))
+        for y in (K.F1 - K.SLAB, K.F2 - K.SLAB, K.ROOF - K.SLAB):               # Y 98, 104, 110 (#224)
+            self.assertEqual(w.get(x.x0 + 4, y - G, x.z0).name, 'deepslate_bricks', y)
+            self.assertEqual(w.get(k.x0, y - G, k.z0 + 1).name, 'deepslate_bricks', y)   # round the towers
+
     def test_the_door_and_windows(self):
         b = self.b
         self.assertEqual(sorted({c[0] for c in b.door.cells}), list(K.DOOR_X))

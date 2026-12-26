@@ -2006,7 +2006,7 @@ at: 3 from left, 3 from front
 box: 10 wide, 10 deep, 4 tall
 storeys: 3
 raised: 1 block on deepslate bricks
-walls: no foot
+walls: no foot, deepslate brick band 1 high at every floor
 corners: stone bricks
 floor: polished andesite, stone bricks upstairs, 2 thick, under the roof
 door: front, 2 wide
@@ -2026,7 +2026,9 @@ What matches: the body's walls at x 3..12, z 3..12 (`X0`..`Z1`) on a
 deepslate brick podium a block high (`PODIUM`); three storeys walking at
 Y 94, 100 and 106 (`F0`, `F1`, `F2`), each slab 2 thick (`SLAB`) and the
 roof slab at Y 110..111 the deck, walked on at Y 112 (`ROOF`), the
-parapet on the walls round it (step 84); the weathered stone bricks with no base course; the
+parapet on the walls round it (step 84); the weathered stone bricks with no base course; the deepslate brick
+bands at each slab's lower row (Y 98, 104 and 110), round the towers
+too (step 86); the
 polished andesite hall floor; the four 3 x 3 towers (`TOWER`, `TOWERS`)
 a block out of both walls, from the podium, their masonry to Y 116
 (`TOWER_TOP`, `23 tall`, step 85) and the corner merlons on Y 117; the dark oak double door at
@@ -2039,7 +2041,7 @@ What differs, or the Python small bank has that Mason can't say yet:
 |---|---|
 | The coping slabs on the towers' merlons | #210 |
 | The portico: two diorite columns of a giant order with capitals, an entablature and cornice from tower to tower, steps between | `portico:` (#155) |
-| Deepslate brick bands at each slab's lower row and round the towers, long and short andesite quoins, a coping on the parapet | `walls: ..., deepslate brick band at every floor` (#224); `corners: ..., long and short`; #210 |
+| The band under the towers' tops (Y 116), long and short andesite quoins, a coping on the parapet | `corners: ..., long and short`; #210 |
 | No windows on the vault floor, the front's pair over the door on the first floor only; Mason's windows are the same on every storey above the ground | windows storey by storey |
 | The towers solid; Mason's hollow, a one-block shaft (inside only) | `tower: ..., solid` if wanted |
 | The trading desk and tellers, the storage, the counting room, the vault and its door, the stairs | later: a `room:` word (#172), `stairs: ..., turning` |
@@ -6013,3 +6015,13 @@ round the towers too.
 | a band round a tower in a corner of the box | Its lower walls are the box's, banded already; above the box, it has no floors of the house. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 39: the small bank's bands
+
+Step 86 and its refinement banded the **small bank** (`walls: no foot,
+deepslate brick band 1 high at every floor`): deepslate bricks at each
+slab's lower row, Y 98, 104 and 110, round the walls and the four towers,
+as the Python's `accent_b` rows. Cells in common with the Python small
+bank's stay 0.84 of the two together (the band changes blocks, not
+cells); cells holding the same block from 848 to 962. No other file's
+blocks changed.
