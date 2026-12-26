@@ -4,10 +4,9 @@
 # gatehouse_spec.py draws it. A body 12 wide and 7 deep of two storeys on
 # floors 2 thick over its gate hall, the 4-wide passage through it,
 # arched, a portcullis behind its front; a crenellated tower at each front
-# corner, a storey taller; a crenellated parapet round its deck; 6 blocks
-# of curtain each side. Not yet: the towers 2 out at the front and flush
-# at the sides (Mason's stand a block out of both walls), their corbelled
-# tops, the body's corbelled parapet and small roof, the diorite
+# corner, a storey taller, 2 out at the front and flush at the sides; a
+# crenellated parapet round its deck; 6 blocks of curtain each side. Not
+# yet: the towers' corbelled tops, the body's corbelled parapet and small roof, the diorite
 # surround, banners and torches. Sources: the form's measurements (width
 # 12, depth 7, storeys 2, tower_width 3, tower_up_storeys 1,
 # opening_width 4, opening_height storey_clear 4); the curtain's wall
@@ -20,7 +19,7 @@ storeys: 2                                # storeys 2
 corners: stone bricks                     # no posts: the castle's corners are its walls
 floor: 2 thick, stone bricks under the roof   # floor_slab 2; the deck
 passage: 4 wide, 4 tall, arched, portcullis   # opening 4 x 4, x 62..65; the arch's springers, the bars
-tower: the front corners, 3 wide, 3 storeys, standing out, crenellated   # tower_width 3, tower_up_storeys 1
+tower: the front corners, 3 wide, 3 storeys, standing out, 2 out at the front, flush at the sides, crenellated   # tower_width 3, tower_up_storeys 1
 roof: flat, stone bricks, parapet, crenellated   # the deck's parapet
 left curtain wall run: 6 long, 4 thick, 6 tall   # the stub, x 52..57, z 22..25
 left curtain at: 12 from left, 14 from front

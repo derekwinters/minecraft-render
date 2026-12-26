@@ -8026,3 +8026,17 @@ keeps its merlons; the rail is for the "buttressed_wallrail" face when the
 curtain is written in it. Not yet: the merlons' copings (#210) and the
 corbelled tower tops. No other file's blocks changed.
 
+
+### Greymantle 64: the gatehouse's towers flush at the sides
+
+The **gatehouse**'s towers now say `standing out, 2 out at the front,
+flush at the sides` (step 99's words), as the Python's stand: x 58 to 60
+and 67 to 69 in the ward's frame, flush with the body's side walls, and z
+19 to 21, 2 out of its front. Nothing in the language changed.
+
+| Shared with the Python (from the ground up) | Before | After |
+|---|---|---|
+| gatehouse | 983 of 1535 cells (0.64), 510 the same block | 1108 of 1432 (0.77), 606 the same |
+
+Not yet: the towers' corbelled tops, the body's corbelled parapet and
+small roof, the diorite surround. No other file's blocks changed.

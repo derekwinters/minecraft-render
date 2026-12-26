@@ -38,7 +38,7 @@ numbers are the open GitHub issues for a gap.
 | Lighthouse | round tower 38 tall, spiral stair, lantern, keeper's cottage | yes (done: `lighthouse/lighthouse.mason`, its stair round a newel up to the lantern on the roof) | the skirt, ledge and bands, slits along the stair, slab landings, the lamp and finial |
 | Apiary | open timber shed over hives, lean-to shed, fenced yard | yes (done: `apiary/apiary.mason`, the lean-to a second building) | the path's walk ring, the hives and flowers |
 | Animal pens | fenced pens with airlock gates, raised coop | nearly (`animal_pens.mason`: the yard, its paths and the three pens with their gates) | the coop on stilts (a building on posts in a yard with no house), airlocks, pergolas |
-| Gatehouse | twin towers flanking a gate passage in the curtain | nearly (`gatehouse.mason`: the body with its arched passage and portcullis, towers at the front corners a storey taller, curtain stubs as wall runs) | towers 2 out at the front and flush at the sides (Mason's stand a block out of both walls), their corbelled tops, the body's corbelled parapet, the diorite surround |
+| Gatehouse | twin towers flanking a gate passage in the curtain | nearly (`gatehouse.mason`: the body with its arched passage and portcullis, towers at the front corners a storey taller, 2 out at the front and flush at the sides, curtain stubs as wall runs) | the towers' corbelled tops, the body's corbelled parapet, the diorite surround |
 | Curtain wall | 4-thick wall round the ward, corner and seam towers | nearly (`curtain.mason`: the ring as a wall run, its corbelled crenellated walk and rail, buttresses every 8, corner and seam towers 2 out, the gate passage, its towers' floors and decks in stone, step 110) | the stone wall rail and lantern posts in ward 1's current face (a word now, step 110; its Python is the crenellated face), the towers' corbelled tops (its battered plinth and the corner towers' stair ring done, step 94) |
 | Mini gate | passage through the curtain | nearly (`mini-gate/mini_gate.mason`, form A: a stretch of wall run, its seam tower opened as an arched passage with a portcullis) | the arch rings, the merlons' copings (its battered plinth done, step 94; its wall rail and lantern posts, crenellated tower on a stone deck and the Python's length, step 110: 0.93 of its cells shared) |
 | Gate court | paved court with a fountain and stores | yes (done: `gate_court.mason`, a yard on its own: its route, lantern posts, basin and stores cell for cell) | the hitching rail, the stores stacked in the Python's pattern, the basin's stone floor |
@@ -245,8 +245,8 @@ out, 2 out at the front`; `flush at the sides` too, the gatehouse's gap)
 and a colonnade (#238, `patio: ..., 6 polished diorite columns`), the
 attic a storey set back at the sides (step 98's word). The **large bank**
 is written, `nearly`: its body, attic, towers and colonnade land cell for
-cell. The gatehouse could now say its towers flush at the sides; it is not
-rewritten yet.
+cell. The gatehouse now says its towers 2 out at the front and flush at
+the sides (Greymantle 64).
 
 Steps 100 to 100b gave `paths:` paths laid leg by leg (#239: `starting
 at 22 from left and 44 from front, then 20 to the front, then 6 to the

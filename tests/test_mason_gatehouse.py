@@ -1,6 +1,8 @@
 """The gatehouse written in Mason (scenes/greymantle/gatehouse.mason): it
 keeps the form of the Python twin-tower gatehouse with its curtain stubs,
-which is not changed.
+which is not changed. Its towers stand 2 out at the front and flush at
+the sides as the Python's: the share of the Python's cells went from 983
+of 1535 (0.64, 510 the same block) to 1108 of 1432 (0.77, 606 the same).
 
     python -m pytest -q tests/test_mason_gatehouse.py
 """
@@ -46,8 +48,12 @@ class MasonGatehouse(unittest.TestCase):
         t = self.b.tower
         self.assertEqual(t.places, ('front left', 'front right'))
         self.assertEqual((t.wide, t.storeys), (3, 3))                       # a storey over the body
+        self.assertEqual((t.out_of('front'), t.out_of('left'), t.out_of('right')), (2, 0, 0))
+        x, (sx, sz) = self.b.box, M.SHIFT
+        self.assertEqual([(cx + sx, cz + sz) for cx, cz in (t.corner(x, p) for p in t.places)],
+                         [(58, 19), (67, 19)])                               # flush with the body's sides
         self.assertEqual(sorted(self.b.others), ['left curtain', 'right curtain'])
 
     def test_much_of_the_python_gatehouse(self):
         a, b = filled(self.py), filled(self.b.world)
-        self.assertGreater(len(a & b) / len(a | b), 0.6)
+        self.assertGreater(len(a & b) / len(a | b), 0.75)
