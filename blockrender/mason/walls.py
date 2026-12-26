@@ -321,6 +321,10 @@ def open_walls(w, box):
                     w.put(x, top, z, box.beam_block or (box.posts if timber else box.corners_of(i)), axis=axis)
                 elif (got := w.get(x, top, z)) and got.name != box.posts:   # 'no beam': open to the roof
                     w.remove(x, top, z)
+        for x, z in [(x, z) for x in (b.x0, b.x1) for z in (b.z0, b.z1)] if box.beam and box.beam_block else ():
+            front = 'front' in box.open and z == b.z0 or 'back' in box.open and z == b.z1
+            if front or 'left' in box.open and x == b.x0 or 'right' in box.open and x == b.x1:
+                w.put(x, top, z, box.beam_block, axis='x' if front else 'z')   # a beam of its own: over the posts
     if box.posts and not box.posts_up:                  # a post in an open wall: from the ground to the plate
         beams = {box.storey_base(i) + box.height_of(i) - 1 for i in range(box.storeys)}
         b = box.storey_box(0)

@@ -10,7 +10,8 @@ theme: greymantle
 site: 1x1 chunks                     # PLOT 16
 at: 5 from left, 4 from front        # POST_X 5 and 12, POST_Z 4 and 9: the shelter's posts at its corners
 box: 8 wide, 6 deep, 5 tall          # POST_H 4: posts y 0..3, the beam ring at BEAM_Y 4 on top
-walls: open                          # open on every side: the posts (the theme's dark oak corners, the beam role) and the beam ring
+walls: open, dark oak log beam       # open on every side; the beam ring the beam role (dark oak), over posts of another wood
+corners: spruce logs on stone bricks # POST spruce logs y 1..3 on a stone brick pier (PIER_H 1) at y 0
 roof: gable, flush, not steep        # ROOF 'gable', ROOF_PITCH 1, no overhang: eaves at EAVE_Y 5 on the beams, ridge rows z 6 and 7 at RIDGE_Y 7
 yard: grass, dirt path to the door, gravel lane 2 wide, fence to the lean-to, gate 7 from left   # LANE 2; GATE_X 7, the path in through it (PATH_FRONT); FENCE_X 2 and 13, FENCE_Z 2 and LEANTO_Z0 11: the fence meets the lean-to's front corners; the theme's spruce fence and gate
 lean-to box: 5 wide, 3 deep, 2 tall  # LEANTO x 2..6, z 11..13; LEANTO_BACK_H 2: the back wall y 0..1

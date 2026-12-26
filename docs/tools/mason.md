@@ -830,7 +830,9 @@ lying along it, the plate the roof stands on. A post on a pier
 (`corners: spruce logs on stone bricks`) has the pier's block in its
 lowest row, at the ground (or the floor), the post above it. A beam
 of its own block (`walls: open, dark oak log beam`) is that block along
-every open side, over posts of any block. A post along the walls
+every open side and over the corner posts at its ends, the posts
+stopping under it, a ring on an open building (a post carried up to a
+roof above it goes on over the beam). A post along the walls
 (`oak log posts every 3`) still stands in an open side, under the beam,
 and then the beam is of the posts' block, the timber they carry (`oak
 log posts every 3 in the open front` stands them there only, none in
@@ -1507,7 +1509,8 @@ theme: greymantle
 site: 1x1 chunks
 at: 5 from left, 4 from front
 box: 8 wide, 6 deep, 5 tall
-walls: open
+walls: open, dark oak log beam
+corners: spruce logs on stone bricks
 roof: gable, flush, not steep
 yard: grass, dirt path to the door, gravel lane 2 wide, fence to the lean-to, gate 7 from left
 lean-to box: 5 wide, 3 deep, 2 tall
@@ -1523,7 +1526,9 @@ blockrender scenes/greymantle/apiary/apiary_mason.py` renders it, with
 `out/apiary_mason_compare.png` beside the Python apiary.
 
 What matches: the shelter's posts at x 5 and 12, z 4 and 9 (`POST_X`,
-`POST_Z`), the dark oak beam ring on them at y 4 (`BEAM_Y`); the low
+`POST_Z`), spruce logs on a stone brick pier each (`PIER_H`, step 71),
+the dark oak beam ring on them at y 4 (`BEAM_Y`, step 71b), corners and
+all; the low
 deepslate tile gable with no overhang, its eaves on the beams at y 5
 and its ridge rows at y 7 (`RIDGE_Y`), the gable ends open; the gravel
 lane 2 wide and the grass; the lean-to at x 2..6, z 11..13 (`LEANTO`):
@@ -1539,7 +1544,6 @@ What differs, or the Python apiary has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| The posts spruce logs on a stone brick pier block, the beam ring dark oak; Mason's posts and beam are one block (the theme's dark oak) | `corners: spruce logs on stone bricks`, the beam on the walls line |
 | The lantern posts either side of the gate and at the back-right corner | `yard: ..., gate between lantern posts` |
 | The dirt path's walk ring round the hives and its branch along z 10 to the lean-to; Mason's path stops at the yard's edge | `yard: ..., path to the lean-to` |
 | The lean-to's floor of dirt path; Mason's is the theme's smooth stone, and a beam of its stone across the open front under the roof's high edge (y 3) | `lean-to floor: dirt path`; the beam left out |
@@ -4737,3 +4741,20 @@ apiary's shelter.
 | `corners: ..., dark oak beam` | no | The corners line is the posts; the beam lies along the walls. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 28: the apiary's posts on piers
+
+Step 71 and its refinement gave the apiary's shelter its frame: `walls:
+open, dark oak log beam` and `corners: spruce logs on stone bricks`, the
+spruce posts on stone brick piers under a dark oak ring, every post,
+pier and beam block where the Python's is.
+
+| Choice | Why |
+|---|---|
+| a beam of its own block lies over the corner posts too | The Python's beam ring is whole, dark oak at the corners, the posts stopping under it; with the posts' or the corners' own block nothing changes. |
+
+`tests/test_mason_apiary.py` checks the piers, the posts and the ring.
+Blocks that changed on purpose: `apiary.mason`, and
+`step71b_beam_of_another_wood.mason` (its shed's beam now over its
+corner posts, re-pinned). Every other file still compiles to exactly the
+same blocks.

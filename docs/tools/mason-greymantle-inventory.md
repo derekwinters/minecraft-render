@@ -36,7 +36,7 @@ numbers are the open GitHub issues for a gap.
 | Enchanting tower | 11 x 11 octagon, bell spire | no | round plan, winding stairs |
 | Windmill | octagon base and tower, cap, sails | no | round plan, sails |
 | Lighthouse | round tower 38 tall, spiral stair, lantern, keeper's cottage | no | round plan, winding stairs, two buildings on a site |
-| Apiary | open timber shed over hives, lean-to shed, fenced yard | yes (done: `apiary/apiary.mason`, the lean-to a second building) | posts on stone piers under a beam of another wood, the path's walk ring, the hives and flowers |
+| Apiary | open timber shed over hives, lean-to shed, fenced yard | yes (done: `apiary/apiary.mason`, the lean-to a second building) | the path's walk ring, the hives and flowers |
 | Animal pens | fenced pens with airlock gates, raised coop | no | pens inside the yard, open building on posts |
 | Gatehouse | twin towers flanking a gate passage in the curtain | no | gate passage, a wall run |
 | Curtain wall | 4-thick wall round the ward, corner and seam towers | no | a wall run, buttresses |

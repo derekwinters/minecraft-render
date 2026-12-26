@@ -28,9 +28,11 @@ class MasonApiary(unittest.TestCase):
         self.assertEqual(x.open, ('front', 'back', 'left', 'right'))
         for px in K.POST_X:
             for pz in K.POST_Z:
-                self.assertEqual(w.get(px, K.BEAM_Y - 1, pz).name, 'dark_oak_log')
-        self.assertEqual({w.get(px, K.BEAM_Y, K.POST_Z[0]).name for px in range(K.POST_X[0], K.POST_X[1] + 1)},
-                         {'dark_oak_log'})                                   # the beam ring
+                self.assertEqual(w.get(px, 0, pz).name, K.ROLES['pier'])             # the pier, PIER_H 1
+                self.assertEqual({w.get(px, y, pz).name for y in range(K.PIER_H, K.BEAM_Y)}, {K.ROLES['post']})
+        ring = [(px, pz) for px in range(K.POST_X[0], K.POST_X[1] + 1) for pz in range(K.POST_Z[0], K.POST_Z[1] + 1)
+                if px in K.POST_X or pz in K.POST_Z]
+        self.assertEqual({w.get(px, K.BEAM_Y, pz).name for px, pz in ring}, {'dark_oak_log'})   # the beam ring, over the posts
         self.assertIsNone(w.get(K.MID, 1, K.POST_Z[0]))                      # open
 
     def test_the_low_gable(self):
