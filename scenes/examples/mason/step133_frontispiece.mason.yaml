@@ -1,0 +1,45 @@
+# Step 133: a frontispiece (frontispiece: {wide: 11, tall: 7, out: flush,
+# ...}): the step 132 house, its storeys 12 tall, with a block 11 wide in
+# the middle of its front, flush with the pilasters, filling the panel's
+# recess: 7 rows with a deepslate brick band in its top row, a parapet and
+# merlons under a polished diorite coping, its end columns towers 3 wide
+# and 10 tall with a polished diorite band at their top and a slit 2 tall
+# up each at rows 2 and 6, and a passage 3 wide and 4 tall through it and
+# the front wall, arched, with a portcullis, in place of the door, as the
+# greymantle ward keep's gatehouse. It says what the line 'frontispiece:
+# 11 wide, 7 tall, flush, deepslate brick band, parapet, crenellated,
+# polished diorite coping, towers 3 wide by 10 tall, polished diorite
+# tower band, slits 2 tall in the towers at rows 2 and 6, passage 3 wide
+# by 4 tall, arched, portcullis' says.
+site: 2x2 chunks
+buildings:
+  - name: house
+    box: {wide: 19, deep: 19, tall: 12}
+    at: {left: 6, front: 6}
+    storeys: {count: 3, set back: 2 every storey}
+    walls:
+      block: stone bricks
+      foot: cobblestone
+      thick: 3
+      pilasters: 3
+      recessed: 1
+      set-back bands: [polished diorite, deepslate bricks]
+      plinth: yes
+    floor: stone bricks, spruce upstairs, 2 thick, stone bricks under the roof
+    frontispiece:
+      wide: 11
+      tall: 7
+      out: flush
+      band: deepslate bricks
+      parapet: yes
+      crenellated: yes
+      coping: polished diorite
+      towers: 3 wide by 10 tall
+      tower band: polished diorite
+      slits: [2, 6]
+      slits tall: 2
+      passage: 3 wide by 4 tall
+      arched: yes
+      portcullis: yes
+    windows: {front upstairs: [5, 12], back: [5, 12], each side: [5, 12], wide: 2, tall: 3, arched: yes}
+    roof: flat, stone bricks, parapet, crenellated

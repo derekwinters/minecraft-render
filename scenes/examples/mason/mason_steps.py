@@ -212,7 +212,7 @@ def labels(b, view):
     out = (run_labels(b, view) if b.run else bridge_labels(b, view) if b.bridge else
            grounds_labels(b, view) if 'box' not in b.said else
            _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view) + outside_stairs_labels(b, view)
-           + placed_window_labels(b, view)) \
+           + placed_window_labels(b, view) + frontispiece_labels(b, view)) \
         + passage_labels(b, view) + other_labels(b, view) + ground_labels(b, view) + dock_labels(b, view)
     if 'box' in b.said and view != 'front':          # trees round a house (a yard alone labels its own)
         out += [lb for lb in yard_thing_labels(b, view) if lb.text.startswith('trees')]
@@ -601,6 +601,35 @@ def passage_labels(b, view):
     fact = f'x = {along[0]} to {along[-1]}, y = {b.box.base} to {y - 1}'
     at = (along[0] + p.wide / 2, y - 0.5, near) if view != 'top' else (along[0] + p.wide / 2, y + 1, near + 0.5)
     return [L(line(b, 'passage', fact), at, side='right')]
+
+
+def frontispiece_labels(b, view):
+    """A frontispiece (step 133 on): its line at its top's middle, its left
+    tower and slit, and its passage, each with where Mason put it."""
+    f = b.frontispiece
+    if not f or not f.cells:
+        return []
+    (x0, x1), (zf, zb), base = f.cells['x'], f.cells['z'], b.box.base
+    near = zf if view != 'top' else zf + 0.5
+    top = base + f.tall + (1 if f.parapet else 0)
+    out = [L(line(b, 'frontispiece', f'x = {x0} to {x1}, y = {base} to {base + f.tall - 1}, z = {zf}'
+                  + (f' to {zb}' if zb > zf else '')),
+             ((x0 + x1 + 1) / 2, top + 0.5 if view != 'top' else top + 1, near), side='right')]
+    if f.cells['towers'] and view != 'top':
+        a, b2 = f.cells['towers'][0]
+        out.append(L(f'Frontispiece tower: x = {a} to {b2}, its top row y = {base + f.tower_tall - 1}',
+                     (a + 0.5, base + f.tower_tall - 0.5, near), side='left'))
+        for r in f.slits:
+            out.append(L(f'Frontispiece slit at row {r} (y = {base + r} to {base + r + f.slit_tall - 1})',
+                         (a + f.tower_wide / 2, base + r + f.slit_tall / 2, near), side='left'))
+    if f.passage and view != 'top':
+        pw, pt = f.passage
+        xs = sorted({x for x, _ in f.cells['passage']})
+        what = (', a portcullis ' + f.portcullis + ' at z = ' + str(zf + 1) if f.portcullis else '') + \
+            (f', doors at z = {zf + f.doors_in}' if f.doors_in else '')
+        out.append(L(f'Frontispiece passage: x = {xs[0]} to {xs[-1]}, y = {base} to {base + pt - 1}{what}',
+                     (xs[0] + pw / 2, base + pt / 2, near), side='right'))
+    return out
 
 
 def tower_lines(b):
@@ -1375,7 +1404,8 @@ COMPUTED = (('Front window at', 'windows'), ('Set-back bands:', 'walls'), ('Betw
             ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'),
             ('Arch over the doors', 'door'), ('Arch:', 'windows'), ('Ledge under it', 'door'),
             ('Doorway into the tower', 'tower'), ('Lane:', 'yard'), ('Fence:', 'yard'), ('Wall:', 'yard'),
-            ('Gate:', 'yard'), ('Corbels:', 'roof'), ("Yard's edge", 'yard'), ('Drum:', 'roof'))
+            ('Gate:', 'yard'), ('Corbels:', 'roof'), ("Yard's edge", 'yard'), ('Drum:', 'roof'),
+            ('Frontispiece', 'frontispiece'))
 
 
 def label_word(b, lb):
@@ -1589,6 +1619,29 @@ def render_step(path):
         render(w, iso('front-left'), f'out/mason_{step}_opening.png', style=Style(ao=0.3),
                clip={'z': (min(z for _, _, wall, _ in b.openings for _, z in wall), None)}, labels=cut,
                min_long_side=canvas(cut), title=f'{title}: the opening, the house in front of it cut away')
+    f = b.frontispiece
+    if f and f.cells:                                 # the frontispiece close up, and cut through its passage
+        (x0, x1), (zf, zb), y0 = f.cells['x'], f.cells['z'], b.box.base
+        top = y0 + max(f.tall, f.tower_tall) + 2
+        near = on_edges(only_new(b, frontispiece_labels(b, 'front'), new, own=True))
+        render(w, ortho('front'), f'out/mason_{step}_frontispiece.png', ruler=True, grid=True,
+               clip={'x': (x0 - 2, x1 + 2), 'y': (y0 - 1, top), 'z': (zf, zb)},
+               title=f'{title}: the frontispiece on its own, from the front', labels=near, min_long_side=canvas(near))
+        if f.passage:
+            xs = sorted({x for x, _ in f.cells['passage']})
+            xm = xs[len(xs) // 2]
+            zs = [z for _, z in f.cells['passage']]
+            cut = [L(f'Passage: z = {zf} to {max(zs)}, through the frontispiece and the front wall',
+                     (xm + 0.5, y0 + f.passage[1] - 0.5, (zf + max(zs) + 1) / 2), side='right')]
+            if f.portcullis:
+                cut.append(L(f'Portcullis {f.portcullis}, a block in (z = {zf + 1})',
+                             (xm + 0.5, y0 + 0.5, zf + 1.5), side='left'))
+            if f.doors_in:
+                cut.append(L(f'Doors {f.doors_in} in (z = {zf + f.doors_in})',
+                             (xm + 0.5, y0 + 1, zf + f.doors_in + 0.5), side='right'))
+            render(w, ortho('left'), f'out/mason_{step}_passage.png', ruler=True, grid=True,
+                   clip={'x': (xm, None), 'y': (y0 - 1, top), 'z': (zf - 2, max(zs) + 3)},
+                   title=f'{title}: cut through the passage, seen from the left', labels=cut, min_long_side=canvas(cut))
     if b.box.wall_thick > 1:                          # the ground storey's walls cut, from above: their thickness
         x, t = b.box, b.box.wall_thick
         cut = [L(f'Walls {t} thick, the door and windows through them', (x.x0 + t / 2, x.base + 2, x.z0 + t / 2 + 2),

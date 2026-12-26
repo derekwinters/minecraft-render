@@ -226,6 +226,8 @@ buildings:
   | `roof` | `stages:` a list of `- {rows: 1, out: 1, chamfer: 4}`, `- {rows: 3, in: 2}` | `in stages of 1 and 3 rows, the first 1 out, stepping in 2` (each chamfer, when one is said, on every stage) |
   | `walls` | `{block: stone bricks, foot: cobblestone, upstairs: spruce, weathered: no}` | `stone bricks, cobblestone at the foot, spruce upstairs, not weathered` |
   | `storeys` | `{count: 6, set back: 2 every 2 storeys}` | `6, set back 2 every 2 storeys` |
+  | `frontispiece` | `{wide: 12, tall: 14, out: flush, band: deepslate bricks, parapet: yes, crenellated: yes, coping: polished diorite, towers: 3 wide by 20 tall, tower band: polished diorite, slits: [6, 12], slits tall: 3}` | `12 wide, 14 tall, flush, deepslate bricks band, parapet, crenellated, polished diorite coping, towers 3 wide by 20 tall, polished diorite tower band, slits 3 tall in the towers at rows 6 and 12` |
+  | `frontispiece` | `{passage: 4 wide by 5 tall, arched: yes, portcullis: lowered, arch ring: polished diorite, keystones: chiseled stone bricks, springers: deepslate bricks, doors: 3 in}` | `passage 4 wide by 5 tall, arched, portcullis lowered, polished diorite arch ring, chiseled stone bricks keystones, deepslate bricks springers, doors 3 in` |
 
   A mark set to `no` is `not` the mark, to turn a theme's off. In the
   windows mapping a wall (`front`, `back`, `left`, `right`, `each side`)
@@ -287,6 +289,7 @@ the YAML form.
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. `back` makes it a cross wing out of the middle of the box's back wall, a T-shaped plan: `wing: back, 7 wide, 4 deep` is 7 wide along that wall (3 or more, no wider than the box) and sticks out 4 behind it, its roof running back from the box so a gable's ridge crosses the box's (see [How a wing is built](#how-a-wing-is-built)). `11 tall` gives a wing at the back walls of their own height, on a house of one storey: taller, they go up through the box's roof and its gable rises out of the box's slope (`wing: back, 7 wide, 4 deep, 11 tall`). |
 | `door` | `door: front, oak`; YAML `door: {wall: front, block: oak}` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). `arched` puts a pointed arch over every door on the line, which must be 2 wide (`door: front, 2 wide, arched`; `pointed` is the same). A place marked `upstairs` is a door in that wall of every storey above the ground one, opening onto a ledge (`doors: front and back upstairs`; `upstairs at the back` is the same); the line's block, width, move and arch are for it too. |
 | `passage` | `passage: 4 wide, 4 tall, arched, portcullis` | Optional. A gate passage, front to back, in the middle of the front: through a wall run's whole thickness (and through a tower standing over it), the walk carried over it on the wall; or through a box's ground storey, its front and back walls opened that wide and tall, the room between the gate hall, no window in or beside it on the ground storey. `arched` steps its top row's two end blocks in with upside-down stairs of the walls' block on both faces (`pointed` the same); `portcullis` hangs iron bars across its top row a block in from the front, raised. `2 left of the middle` moves it along the wall; on a wall run round a square, `back`, `left` or `right` puts it in that side's middle. At most as tall as the wall less its top row (a box's ground storey's walls); not with a front door, a plan, a wing or open walls. `gate passage:`, `gateway:` and `archway:` are `passage:`. |
+| `frontispiece` | `frontispiece: 12 wide, 14 tall, 1 out, parapet, crenellated, towers 3 wide by 20 tall, passage 4 wide by 5 tall, arched, portcullis`; YAML `frontispiece: {wide: 12, tall: 14, out: flush, band: deepslate bricks, parapet: yes, crenellated: yes, coping: polished diorite, towers: 3 wide by 20 tall, passage: 4 wide by 5 tall, arched: yes, portcullis: lowered}` | Optional. A block standing out of the middle of the front wall from the ground, as a gatehouse front, a porch tower or a keep's forebuilding: `12 wide` along the front, `14 tall` in rows from the floor, `1 out` of the face (to 4), or `flush`, in the face itself, filling the recess of panels between pilasters (`walls: ..., panels recessed 1 ...`); of the walls' block, the foot's in the foot's rows. `2 left of the middle` moves it along the wall. `deepslate brick band` lays its top row of that block (`band at the top`). `parapet` raises a row round its top, `crenellated` stands merlons on that (with no parapet, on its top row), counted from each corner as a flat roof's, and `polished diorite coping` caps merlons and gaps with slabs (`coping` alone: the walls'). `towers 3 wide by 20 tall` raises its end columns to that row (`at the ends`), crenellated and coped as it is, `polished diorite tower band` their top row; `slits 3 tall in the towers at rows 6 and 12` cuts a slit up the middle of each tower at those rows from the floor, through it and the wall behind. `passage 4 wide by 5 tall` opens a way in, in its middle, through it and the front wall into the room: `arched` stands upside-down stairs in its top corners on the front face (the walls', or `deepslate brick springers`), `portcullis` hangs iron bars across its top row a block in (`portcullis lowered`: every row), `polished diorite arch ring` rings it as the castle kit's arches (jambs from its second row, a head over it, a tip over its middle, `chiseled stone brick keystones` in the head's middle, the portcullis's teeth between the springers; it is arched), and `doors 3 in` hangs a row of the theme's doors across it that far in. Windows of the front wall behind it are walled up. On a square box, not with a front door or a `passage:` line (see [How a frontispiece is built](#how-a-frontispiece-is-built)). `gate front:` and `forebuilding:` are `frontispiece:`. |
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:`, `porch:` and `veranda:` are `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. `front` may be left out; `left` or `right` lays it along that side wall instead, the box's whole depth, its roof falling away from the wall (`patio: left, 3 deep, roofed`; so far on a box on the ground, with nothing else against that wall). Add `steep` for a roof that climbs a block for every one, all stairs (`patio: left, 3 deep, roofed, steep`). Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same); `roofed with dark oak` makes the roof of that block, not the deck's wood, and `4 posts` adds a post either side of the front steps. Add `railed` for a fence round its edge, open at the front steps (`fenced` is the same); the posts and the railing are one fence, of the deck's wood or `railed with oak`. At the front, `3 wide` makes it a porch in the middle of the wall, at the front door, that wide, its roof and railing as wide (at least 2 wide, as wide as the door and a block each side for posts when roofed; `patio: front, 2 deep, 3 wide, roofed`; not with a balcony so far). `roofed flat` gives it a flat roof instead of a lean-to: a beam of the roof's block over the patio, level with the floor over the ground storey (as thick), or the walls' top row on a one-storey box, slabs of it on top (`roofed flat with stone bricks`; `flat` beside `roofed with ...` the same); `2 storeys tall` stands the roof by that many storeys, a giant order; `polished diorite columns` makes its posts full blocks of that block (`posts of polished diorite`, `on polished diorite pillars`). `6 polished diorite columns` (or `6 posts`, `6 columns`) stands a row of that many along its front edge instead of the corner posts, a colonnade: as far apart as fit, the same gap between each two, what is left over split between the two ends, so a door in the middle of an even row opens between the middle two (`patio: front, 2 deep, 18 wide, on the ground, roofed flat with stone bricks, 2 storeys tall, 6 polished diorite columns`; 4 keeps its meaning, the corners and beside the front steps). `on the ground` lays the deck at the ground's level, not the floor's, the front step up to the door on it (`at ground level`, `at grade`; on a box on the ground or raised). Together, a portico: `patio: front, 1 deep, 4 wide, on the ground, roofed flat with stone bricks, 2 storeys tall, polished diorite columns`. `chiseled stone brick bases and capitals` makes each column's lowest block its base and its top block its capital, of that block (`chiseled stone brick bases`, `capitals of stone bricks`, `on ... bases`, `with ... capitals` for one alone; columns only). `cornice` edges a flat roof's front row with stairs of the roof's block in place of slabs, their backs to the wall (`deepslate brick cornice` for another block; `with a cornice` the same). A band in the walls (`band at every floor`) runs along a flat roof's beam too, in the rows where it is level with it: the entablature's band. |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
@@ -1377,6 +1380,40 @@ faces, facing in, as the greymantle gatehouse's springers; `portcullis`
 fills the top row a block behind the front with iron bars, between the
 arch's corners. On a box, windows the ground storey would have had in or
 beside the opening are wall instead.
+
+### How a frontispiece is built
+
+`frontispiece: 12 wide, 14 tall, 1 out` takes the columns in the middle
+of the front (moved as `2 left of the middle` says) and builds a solid
+block of the ground storey's walls there from the floor up, `1 out` of
+the face back to it; `flush` builds it in the face's own row instead,
+and with panels recessed between pilasters fills the recess behind it,
+so it stands flush with the pilasters, as the greymantle ward keep's
+gatehouse. Its rows in the foot's rows are the foot's block; a band is
+its top row. Towers are its end columns carried up to their own row,
+the band of the towers in their top row. A parapet is a row on its rim
+over its top (between the towers, when it has them); merlons stand on
+that rim, every other block counted from each corner, on the towers'
+rims too; a coping is a slab on each merlon and on the top of each gap,
+the parapet's or the towers' top row.
+
+A slit is cut up the middle column of each tower, from the frontispiece's
+front back through the walls' thickness, its rows counted from the
+floor. A passage is cleared in its middle columns from its front back
+through the front wall, or to the row of doors when they stand further
+in, from the floor up its height; the springers go in its top row's end
+columns on the front face, facing out of the opening; a ring's jambs
+stand a column out each side from its second row to the head row over
+it, the tip on the head's middle one or two columns; the teeth fill the
+top row between the springers. A raised portcullis is the top row a
+block in, between the springers; a lowered one every row, the whole
+width. The doors are a row across the passage, hinged in pairs, facing
+out.
+
+It is built last in the walls, after the panels and the bands at every
+set-back, before the quoins and the weathering, which weathers it with
+the walls. A window of the front wall behind it, its lowest row under
+the frontispiece's top there, is walled up through the wall's thickness.
 
 ### How buttresses are built
 
@@ -3153,6 +3190,7 @@ its error messages) and how it is built (where its blocks go).
 | `bridge.py` | `bridge:`, `arches:` and `piers:`: a building that is a bridge, its arches or piers laid out along it and built under its deck, its walk on the deck's edges. `compiler.py` builds one in place of a box (`_bridge`); a building on its deck goes through `on the bridge`. |
 | `plots.py` | `plots:`, `pens:`, `paths:` (straight, or leg by leg: `Route`, `build_routes`), `fountain:`, `stores:` and `lantern posts:`: the crop table, reading each line and laying each out in the yard. `compiler.py` builds them after the yard (`_yard_parts`), and builds a site with a yard and no building (`_grounds`). |
 | `passage.py` | `passage:`: the gate passage's columns, its arch and portcullis, through a wall run or a box. |
+| `frontispiece.py` | `frontispiece:`: a block standing out of the middle of the front, its band, parapet, merlons and coping, its towers and slits, and its passage with its arch, ring, portcullis and doors; the windows behind it walled up. |
 | `wallrun.py` | `wall run:` and `walk:`: a building that is a wall, straight or round a square, its walk, and its towers' boxes and doorways. `compiler.py` builds one in place of a box (`_wall_run`). |
 | `chimney.py` | `chimney:`: the column, the hearth and the cap. |
 | `yard.py` | `yard:`: the ground round the house, the path, the lane round the site, the fence or wall and its gate. |
@@ -9875,3 +9913,106 @@ Not used: the quoins on the pilasters' arris (`QUOIN_ROWS` 3, every
 other course counted from each tier's `rec_lo`): Mason's quoins count
 from the ground and `every other row` is a row a course. No other file's
 blocks changed.
+
+### Step 133: a frontispiece
+
+Stood a block out of the middle of the front (#274):
+`step133_frontispiece.mason.yaml` is the step 132 house, its storeys 12
+tall, with
+
+```yaml
+frontispiece:
+  wide: 11
+  tall: 7
+  out: flush
+  band: deepslate bricks
+  parapet: yes
+  crenellated: yes
+  coping: polished diorite
+  towers: 3 wide by 10 tall
+  tower band: polished diorite
+  slits: [2, 6]
+  slits tall: 2
+  passage: 3 wide by 4 tall
+  arched: yes
+  portcullis: yes
+```
+
+the same as the line `frontispiece: 11 wide, 7 tall, flush, deepslate
+brick band, parapet, crenellated, polished diorite coping, towers 3
+wide by 10 tall, polished diorite tower band, slits 2 tall in the
+towers at rows 2 and 6, passage 3 wide by 4 tall, arched, portcullis`:
+a block 11 wide in the face's row, filling the panel's recess, flush
+with the pilasters; 7 rows with a deepslate brick top row, a parapet
+and merlons under a polished diorite coping; its end columns towers 3
+wide and 10 tall under a polished diorite row, merlons on their ends, a
+slit 2 tall up each at rows 2 and 6; and a passage 3 wide and 4 tall
+through it and the front wall in place of the door, stairs in its top
+corners, iron bars across its top row a block in. The front's windows
+are upstairs only (`front upstairs: [5, 12]`); a window behind it would
+be walled up.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `frontispiece:` a word | yes | The architectural name for a block standing out of a façade's middle; it covers a gatehouse front, a porch tower and a forebuilding, so `gate front:` and `forebuilding:` are the same word. |
+| `wing: front, ...` | no | A wing is a room with the box's storeys, floors and roof; this is a solid block in front of the face, with its own top. |
+| `tower: front, ...` | no | A tower stands in a corner, or along a wall run; this one is in the middle of the front and has towers of its own. |
+| `flush` / `1 out` | yes | As `standing 2 out` on a tower; `flush` because the keep's stands in the face, filling the recess. |
+| `parapet, crenellated, polished diorite coping` | yes | A flat roof's words, read the same way: a row round the top, merlons on it, slabs on merlons and gaps. |
+| `towers 3 wide by 10 tall`, `passage 3 wide by 4 tall` | yes | One phrase each, `by` as the belfry's openings (step 131): a bare `3 wide` is the frontispiece's own. |
+| `slits 2 tall in the towers at rows 2 and 6` | yes | The windows line's slits in the towers (step 123), the height in the phrase. |
+| `polished diorite tower band` | yes | The block, then the part, as `polished diorite drum band` (step 131b). |
+| `passage:` its own line | no | That word goes through a box's front and back walls; this way in goes through the frontispiece and the front wall only, so it is said on the frontispiece's line. |
+
+| Choice | Why |
+|---|---|
+| the coping on the gaps too | The keep's gatehouse caps every column of its parapet and towers, as a parapet's coping does. |
+| merlons counted from each corner | As every other crenellation in Mason; the Python's middle counts from the left and adds the last (2 blocks differ). |
+| windows behind it walled up, not refused | A house written with windows spread along the front keeps them where the frontispiece leaves room. |
+
+The parsed model: a new `Frontispiece` (frontispiece.py) under the word
+`frontispiece`, its `cells` set when built. Reading: `read_frontispiece`;
+the YAML form's `frontispiece` mapping. Building: `wall_up` and
+`build_frontispiece` from the compiler, after the panels and the bands
+at every set-back, its columns weathered with the walls. The Build has a
+new field `frontispiece`. Every earlier file still compiles to exactly
+the same blocks.
+
+### Refinement after step 133: an arch ring, a lowered portcullis and doors
+
+`step133b_arch_ring_and_doors.mason` is the step 133 house in Mason
+lines, its passage `polished diorite arch ring, chiseled stone brick
+keystones, deepslate brick springers, portcullis lowered, doors 3 in`
+(YAML `arch ring:`, `keystones:`, `springers:`, `portcullis: lowered`,
+`doors: 3 in`): jambs of polished diorite a column out each side from
+the passage's second row, a head over it with a chiseled keystone in its
+middle and a tip over that, deepslate brick springers in its top
+corners and iron bar teeth between them, the portcullis lowered a block
+in, every row, and a row of oak doors 3 in, as the castle kit's
+`parts.arch` and the ward keep's gate.
+
+The parsed model: `Frontispiece`'s `ring`, `keystones`, `springers`,
+`portcullis` (`'raised'` or `'lowered'`) and `doors_in`. Reading and
+building as step 133's. The Build is as step 133 left it. Every earlier
+file still compiles to exactly the same blocks.
+
+### Greymantle 85: the keep's gatehouse, sayable, not yet written
+
+Steps 133 and 133b say the **ward keep**'s gatehouse: `frontispiece: 12
+wide, 14 tall, flush, deepslate brick band, parapet, crenellated,
+polished diorite coping, towers 3 wide by 20 tall, polished diorite
+tower band, slits 3 tall in the towers at rows 6 and 12, passage 4 wide
+by 5 tall, polished diorite arch ring, chiseled stone brick keystones,
+deepslate brick springers, portcullis lowered, doors 3 in` in place of
+its door line builds `gatehouse()` cell for cell but the middle merlons
+(`tests/test_mason_frontispiece.py`).
+
+| Shared with the Python (from the walking level up) | Now | With the frontispiece |
+|---|---|---|
+| ward keep | 15132 of 16580 cells (0.91), 9527 the same block | 15368 of 16547 (0.93), 9722 the same |
+
+Not yet in `keep.mason`: the frontispiece's passage is the way in, so the
+file has no front door, and the keep's render script, `keep_mason.py`,
+labels the front door and stops without one. The torches beside the
+arch and the paving under the passage (below the walking level) are not
+sayable. No other file's blocks changed.
