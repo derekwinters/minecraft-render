@@ -45,4 +45,5 @@ class KeepDrum(unittest.TestCase):
     def test_the_keeps_drum_two_thick(self):
         b = compile_file(os.path.join(ROOT, 'scenes', 'greymantle', 'ward-keep', 'keep.mason'))
         row = [(x, z) for (x, y, z) in b.world.blocks if y == 78]
-        self.assertEqual(len(row), 12 * 12 - 8 * 8)          # SPIRE_W 12, the walls 2 thick
+        self.assertEqual(len(row), 12 * 12 - 8 * 8 - 4 * 2 * 2)   # SPIRE_W 12, the walls 2 thick, less the belfry
+                                                               # openings 2 wide through both (step 131)

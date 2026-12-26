@@ -57,6 +57,12 @@ class Roof:
     spire_wide: int = 0   # its width; 0: the deck less the parapet and a walk of one round it
     drum: int = 0         # rows of hollow wall the spire stands on, from the deck; 0: on the deck itself
     drum_thick: int = 1   # the drum's walls, blocks thick inward from its face
+    belfry: tuple = ()    # (wide, tall) of an opening in the middle of each face of the drum; () none
+    belfry_sill: str = '' # a slab of this block under each opening, in the drum's face; '' none
+    belfry_head: str = '' # a block of this over each opening, in the drum's face; '' none
+    drum_foot: str = ''   # a ring of this block round the drum's face in its lowest row; '' none
+    drum_band: str = ''   # and in its top row; '' none
+    drum_corners: str = ''   # the drum's four outer corners, every row, this block; '' none
     deck_roof: str = ''   # a flat roof: a 'hip' or 'gable' roof standing on its deck inside the parapet; '' none
     deck_roof_block: str | None = None   # its stairs block; None until the theme gives it (its roof block)
     deck_roof_top: int = 0   # y of its ridge, set when built
@@ -400,6 +406,20 @@ def _deck_spire(src, n, value):
                          r'(?: of (.+?))?(?: (\d+) wide)?', p)
         d = re.fullmatch(r'(?:on |with )?(?:an? )?(?:(\d+)[- ](?:tall|high) )?drum(?: (\d+) (?:tall|high))?', p)
         t = re.fullmatch(r'(?:the )?(?:drum )?(\d+)(?: blocks?)? thick(?: drum)?', p)
+        b = re.fullmatch(r'(?:with )?(?:a )?belfry(?: openings?)?(?: (\d+) wide(?: (?:by|and|x) (\d+) (?:tall|high))?)?', p)
+        part = re.fullmatch(r'(?:the )?(belfry sills?|belfry heads?|belfry lintels?|drum foot|drum band|drum corners?)'
+                            r' (?:of|in) (.+)|(?:an? )?(.+?) (belfry sills?|belfry heads?|belfry lintels?|drum foot|'
+                            r'drum band|drum corners?)', p)
+        if b:
+            if not (b[1] and b[2]):
+                _err(src, n, f"'{p}': say how wide and tall each opening is, like 'belfry openings 2 wide by 8 tall'")
+            got['belfry'] = (int(b[1]), int(b[2]))
+            continue
+        if part:
+            which = (part[1] or part[4]).removesuffix('s').replace('lintel', 'head').replace(' ', '_')
+            got[which if which.startswith('belfry') else {'drum_corner': 'drum_corners'}.get(which, which)] = \
+                _block(src, n, part[2] or part[3])
+            continue
         if m and (flat or m[2] or m[3]) and 'spire' not in got:
             words = m[2] or m[3]
             got.update(spire=True, spire_block=words and roof_block(src, n, words) or None,
@@ -416,6 +436,12 @@ def _deck_spire(src, n, value):
         _err(src, n, "only a drum is a number of blocks thick on the roof line: write it like 'spire, drum 14 tall, 2 thick'")
     if not 1 <= got.get('drum_thick', 1) <= 3:
         _err(src, n, "a drum's walls are 1 to 3 blocks thick")
+    if any(k in got for k in ('belfry', 'belfry_sill', 'belfry_head', 'drum_foot', 'drum_band', 'drum_corners')) \
+            and 'drum' not in got:
+        _err(src, n, "the belfry openings and the drum's rings are in a drum: add one, like 'spire, drum 14 tall, "
+                     "belfry openings 2 wide by 8 tall'")
+    if ('belfry_sill' in got or 'belfry_head' in got) and 'belfry' not in got:
+        _err(src, n, "the sills and heads go with belfry openings: add them, like 'belfry openings 2 wide by 8 tall'")
     if 'drum' in got and 'spire' not in got:
         _err(src, n, "the drum carries a spire: add one, like 'roof: flat, stone bricks, parapet, spire, drum 14 tall'")
     return {**got, 'rest': ', '.join(rest)} if got else None
@@ -623,6 +649,14 @@ def check_deck_spire(top, roof, fail):
     if roof.spire and roof.stages:
         x0, z0, d = deck_spire_square(top, roof)
         check_stages(Box(d, d, 1, x0=x0, z0=z0), roof.stages, fail)
+    if roof.belfry:
+        wide, tall = roof.belfry
+        d = deck_spire_square(top, roof)[2]
+        if not 1 <= wide <= d - 4:
+            fail('roof', f"the belfry openings stand clear of the drum's corners: make them 1 to {d - 4} wide")
+        if tall + 3 + bool(roof.belfry_head) > roof.drum:
+            fail('roof', f"the belfry openings, 2 rows over the drum's foot, fit under its top row: make them at most "
+                         f"{roof.drum - 3 - bool(roof.belfry_head)} tall")
     if roof.spire and roof.drum and 2 * roof.drum_thick >= deck_spire_square(top, roof)[2] - 1:
         fail('roof', f"the drum's walls leave no room inside it: make them thinner than "
                      f"{(deck_spire_square(top, roof)[2] - 1) // 2} blocks")
@@ -640,6 +674,7 @@ def build_deck_spire(w, top, roof, walls):
                 if min(x - x0, x0 + d - 1 - x, z - z0, z0 + d - 1 - z) < t]
         for x, z in ring:
             w.fill(x, y, z, x, y + roof.drum, z, walls)
+        dress_drum(w, x0, z0, d, y + 1, y + roof.drum, roof)
         y += roof.drum
     deck, roof.ridge_y = roof.ridge_y, 0
     on = Roof('spire', roof.spire_block, solid=roof.solid, ring_rows=roof.ring_rows, stages=roof.stages,
@@ -649,6 +684,37 @@ def build_deck_spire(w, top, roof, walls):
     top_with(w, on, spire_top_cells(w, x0, x0 + d - 1, z0, z0 + d - 1, on.ridge_y), on.ridge_y)
     roof.finial_top = on.finial_top
     roof.ridge_y, roof.spire_top = deck, on.ridge_y
+
+
+def dress_drum(w, x0, z0, d, y0, y1, roof):
+    """A drum's corners, rings and belfry openings, its rows y0..y1 on the
+    square d wide at (x0, z0): the corner columns, then the ring round its
+    face in its lowest row and in its top row; then in the middle of each
+    face an opening (wide, tall) from 2 rows over its foot, through the
+    drum's thickness, a slab sill under it and a head block over it."""
+    x1, z1 = x0 + d - 1, z0 + d - 1
+    rim = [(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1) if x in (x0, x1) or z in (z0, z1)]
+    if roof.drum_corners:
+        for x in (x0, x1):
+            for z in (z0, z1):
+                w.fill(x, y0, z, x, y1, z, roof.drum_corners)
+    for y, block in ((y0, roof.drum_foot), (y1, roof.drum_band)):
+        if block:
+            w.put_cells(rim, y, block)
+    if not roof.belfry:
+        return
+    wide, tall = roof.belfry
+    a = (d - 1) // 2 - (wide - 1) // 2                 # the opening's first column along each face
+    sill = coping_slab(roof.belfry_sill, roof.belfry_sill) if roof.belfry_sill else ''
+    for i in range(a, a + wide):
+        for fx, fz, dx, dz in ((x0 + i, z0, 0, 1), (x1 - i, z1, 0, -1), (x0, z1 - i, 1, 0), (x1, z0 + i, -1, 0)):
+            for k in range(roof.drum_thick):
+                for y in range(y0 + 2, y0 + 2 + tall):
+                    w.remove(fx + dx * k, y, fz + dz * k)
+            if sill:
+                w.put(fx, y0 + 1, fz, sill, **({'half': 'bottom'} if sill.endswith('_slab') else {}))
+            if roof.belfry_head:
+                w.put(fx, y0 + 2 + tall, fz, roof.belfry_head)
 
 
 def deck_roof_area(w, top, roof):

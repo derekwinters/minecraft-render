@@ -81,6 +81,7 @@ SIDES = {'front': 'at the front', 'back': 'at the back', 'left': 'on the left', 
 WINDOW_KEYS = ('per wall', 'tall', 'wide', 'up', 'block', 'arched', *SIDES, *(f'{k} rows' for k in SIDES),
                'between the columns', 'towers', 'slits')
 LISTS = (*SIDES, *(f'{k} rows' for k in SIDES), 'towers')   # the keys that may take a [ ] of numbers
+DRUM_PARTS = ('belfry sills', 'belfry heads', 'drum corners', 'drum foot', 'drum band')   # the roof's: 'X belfry sills'
 ROOF_LISTS = ('stages', 'stepping in', 'chamfers', 'topped with')           # the roof's
 
 
@@ -133,7 +134,14 @@ def _roof(src, n, said):
     # first: 1 out, stepping in: 1, chamfers: [3, 2, 1]}; stages as a list of {rows: 3, in: 1, chamfer: 2}
     out = [said.pop(k)[0] for k in ('style', 'block') if k in said]
     out += [f"ridge {said.pop('ridge')[0]}"] if 'ridge' in said else []
-    out += _flags(src, n, said, ('steep', 'flush', 'solid'))
+    out += _flags(src, n, said, ('parapet', 'crenellated', 'steep', 'flush', 'solid'))
+    # a spire on a flat roof's deck and its drum: {spire: deepslate tiles, drum: 14, drum thick: 2,
+    # belfry: 2 wide by 8 tall, belfry sills: polished diorite, drum corners: deepslate bricks, ...}
+    out += [f"spire of {said.pop('spire')[0]}"] if 'spire' in said else []
+    out += [f"drum {said.pop('drum')[0].removesuffix(' tall')} tall"] if 'drum' in said else []
+    out += [f"drum {said.pop('drum thick')[0]} thick"] if 'drum thick' in said else []
+    out += [f"belfry openings {said.pop('belfry')[0]}"] if 'belfry' in said else []
+    out += [f'{said.pop(k)[0]} {k}' for k in DRUM_PARTS if k in said]
     if 'stages' in said:
         stages, line = said.pop('stages')
         if stages and isinstance(stages, list) and isinstance(stages[0], tuple):   # each stage a mapping
@@ -218,8 +226,9 @@ FORMS = {   # the words that take a short mapping, its keys, and an example
     'windows': (_windows, (*WINDOW_KEYS, *(f'{k} upstairs' for k in WINDOW_KEYS if k not in
                            ('block', 'arched', 'towers', 'slits', 'between the columns'))),
                 '{per wall: 2, tall: 2}'),
-    'roof': (_roof, ('style', 'block', 'ridge', 'steep', 'flush', 'solid', 'stages', 'first', 'stepping in',
-                     'chamfers', 'topped with'), '{style: gable, block: oak}'),
+    'roof': (_roof, ('style', 'block', 'ridge', 'parapet', 'crenellated', 'steep', 'flush', 'solid', 'stages', 'first',
+                     'stepping in', 'chamfers', 'topped with', 'spire', 'drum', 'drum thick', 'belfry', *DRUM_PARTS),
+             '{style: gable, block: oak}'),
     'walls': (_walls, ('block', 'foot', 'foot rows', 'upstairs', 'weathered', 'thick', 'pilasters', 'recessed'),
               '{block: stone bricks, foot: cobblestone}'),
     'storeys': (_storeys, ('count', 'set back'), '{count: 2}'),

@@ -2,8 +2,9 @@
 it keeps the tiers of the Python keep (keep_concept.py), which is not
 changed. Both are in the keep's plot frame, y 0 the ground walking level.
 
-Shared blocks from the walking level up: 15132 of 16708 cells (0.91) hold a
-block in both, 8783 the same block (14632 of 19910, 0.73, 9025 the same,
+Shared blocks from the walking level up: 15132 of 16580 cells (0.91) hold a
+block in both, 8935 the same block (15132 of 16708, 8783 the same, before
+step 131's belfry openings and 131b's drum rings and corners; 14632 of 19910, 0.73, 9025 the same,
 before step 129's recessed panels and step 129b's base course 2 high: the
 panels' own weathering differs from the Python's; 14608 cells, 8994 the same, before
 step 128's corner pinnacles; 14588 cells, 8974 the same, before
@@ -41,8 +42,8 @@ class MasonKeep(unittest.TestCase):
         x1 = x0 + K.SPIRE_W - 1
         self.assertEqual(r.drum, K.SPIRE_DRUM)
         for y in range(K.SPIRE_Y, K.PYR_Y):                              # its rows, y 72..85
-            self.assertTrue(b.world.get(x0, y, x0).name.endswith('stone_bricks'))
-            self.assertTrue(b.world.get(x1, y, x1).name.endswith('stone_bricks'))
+            self.assertTrue(b.world.get(x0, y, x0).name.endswith(('stone_bricks', 'deepslate_bricks', 'diorite')))
+            self.assertTrue(b.world.get(x1, y, x1).name.endswith(('stone_bricks', 'deepslate_bricks', 'diorite')))
         self.assertIsNone(b.world.get(x0 + 2, K.SPIRE_Y + 3, x0 + 2))    # hollow
         self.assertIsNone(b.world.get(x0 - 1, K.SPIRE_Y, x0))            # the walk round it
         self.assertTrue(b.world.get(x0, K.PYR_Y + 1, x0).name.startswith('deepslate_tile'))   # the pyramid from y 86

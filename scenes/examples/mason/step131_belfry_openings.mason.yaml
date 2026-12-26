@@ -1,0 +1,31 @@
+# Step 131: belfry openings in a spire's drum (roof: {..., drum: 10,
+# drum thick: 2, belfry: 2 wide by 6 tall, belfry sills: polished
+# diorite, belfry heads: chiseled stone bricks}): a house 14 x 14 with a
+# flat roof, its spire on a drum 10 tall and 2 thick, an opening 2 wide
+# and 6 tall in the middle of each of the drum's faces, 2 rows over its
+# foot, through both blocks of its walls, a slab sill under it and a
+# chiseled block over it, as the greymantle ward keep's belfry. It says
+# what the line '..., spire of deepslate tiles, drum 10 tall, 2 thick,
+# belfry openings 2 wide by 6 tall, polished diorite belfry sills,
+# chiseled stone brick belfry heads' says.
+site: 1x1 chunks
+buildings:
+  - name: house
+    box: {wide: 14, deep: 14, tall: 5}
+    walls: stone bricks, cobblestone at the foot
+    floor: spruce, 2 thick, stone bricks under the roof
+    door: {wall: front, wide: 2, arched: yes}
+    windows: {per wall: 2, tall: 2}
+    roof:
+      style: flat
+      block: stone bricks
+      parapet: yes
+      crenellated: yes
+      spire: deepslate tiles
+      drum: 10
+      drum thick: 2
+      belfry: 2 wide by 6 tall
+      belfry sills: polished diorite
+      belfry heads: chiseled stone bricks
+      solid: yes
+      stages: [2, 2, 2, 2, 2]
