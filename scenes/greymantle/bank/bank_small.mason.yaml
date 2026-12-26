@@ -1,0 +1,30 @@
+# The small bank in Mason: the massing of the Python small bank
+# (bank_small_kit.py; its sizes are the constants at its top) without its
+# portico's lanterns, or rooms; its quoins every other
+# row on the towers' corners. A three-storey block of the greymantle
+# theme's weathered stone bricks on a deepslate brick podium, floors 2
+# thick, banded at each floor, a parapet round its flat roof, and a 3 x 3 tower at every corner
+# standing a block out of both walls, rising past the parapet to a
+# crenellated top, and a portico of two diorite columns two storeys tall
+# in front of the door. Sources: each number is the Python small bank's (the
+# names are its constants); its plot frame, y 0 its walking level Y 93.
+# This is its YAML form: the same words, the same blocks as
+# bank_small.mason, each building an entry in the list.
+theme: greymantle
+site: 1x1 chunks                     # PLOT 16: one plot
+yard: grass, gravel lane 2 wide      # the pad's grass on the usable 12 x 12, BORDER 2 of gravel lane
+
+buildings:
+  - name: house
+    at: {left: 3, front: 3}          # X0, Z0: the body's walls x 3..12, z 3..12
+    box: {wide: 10, deep: 10, tall: 4}   # STOREY 6: 4 clear rows under each SLAB
+    storeys: 3                       # F0, F1, F2: the hall, the storage, the vault
+    raised: 1 block on deepslate bricks   # PODIUM 1: the plinth role
+    walls: no foot, deepslate brick band 1 high at every floor   # the theme's weathered stone bricks; the accent_b band at each slab's lower row
+    corners: polished andesite, every other row   # the quoin role on each tower's corners, a row in two
+    floor: polished andesite, stone bricks upstairs, 2 thick, under the roof   # hall_floor; the slabs' floor role; the roof slab
+    door: {wall: front, wide: 2}     # DOOR_X 7..8, the theme's dark oak
+    patio: front, 1 deep, 4 wide, deepslate bricks, on the ground, roofed flat with stone bricks, 2 storeys tall, polished diorite columns, chiseled stone brick bases and capitals, cornice   # the portico at COL_Z: a giant order of two storeys, its entablature and cornice
+    windows: {block: iron bars, tall: 2, wide: 2, front: [4], front rows: [7], back: [4], back rows: [1, 7], each side: [4], each side rows: [1, 7], towers: [19], slits: yes}   # bars z 7..8 in the sides, x 7..8 at the back
+    roof: flat, stone bricks, parapet, stone brick coping   # PARAPET_ROWS 1, the coping slab on it
+    tower: every corner, 3 wide, 23 tall, standing out, crenellated, stone brick coping, solid   # TOWER 3 at TOWERS, masonry through: 23 rows, corner merlons, their coping
