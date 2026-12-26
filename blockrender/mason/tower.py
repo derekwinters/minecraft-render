@@ -35,7 +35,7 @@ from .geometry import _door_spot, _spread, _storey, _walls
 from .walls import BATTER, battered_rows, build_band
 from .reading import OUT, _block, _coping, _err, _flag, _no_stray_not, _phrases, _sizes, _spot
 from ..palette import PALETTE, STAIRS_FOR
-from .roof import (CRENELLATED, Roof, _roof_on, _spire_on, check_spire, cope, coping_slab, corbel_course, crenellate,
+from .roof import (CRENELLATED, SOLID, Roof, _roof_on, _spire_on, check_spire, cope, coping_slab, corbel_course, crenellate,
                    parapet_on_corbels, rim)
 
 
@@ -77,6 +77,7 @@ class Tower:
                           # out by its own amount there (`2 out at the front`, `flush at the sides`); {} : out_by all round
     coping: str = ''      # a crenellated top's slabs on each merlon: a block, 'yes' the walls', '' none
     top_corbels: str = '' # a crenellated top standing a block out on corbels: their block, 'yes' the walls', '' none
+    solid: bool = False   # filled with its walls' block from its foot to its top, no rooms or windows; its spire too
 
     def out_of(self, side):
         """How far a box's tower standing out stands out of the `side` wall ('front', 'back', 'left', 'right')."""
@@ -111,6 +112,9 @@ def read_tower(src, n, value):
     example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', [], 0, []
     coping, value = _coping(src, n, value)
     top_corbels, value = parapet_on_corbels(src, n, value, 'crenellated')
+    solid, value = _flag(src, n, value, SOLID)
+    if solid is False:
+        _err(src, n, "a tower is hollow already: leave out 'not solid'")
     spire, value = _flag(src, n, value, ('spire', 'with a spire', 'a spire', 'spire roof', 'cone', 'spired'))
     outside, value = _flag(src, n, value, OUTSIDE)
     out_by, parts, batter, out_at = 1, [], 0, {}
@@ -145,6 +149,8 @@ def read_tower(src, n, value):
         parts.append(p)
     corbelled, value = _flag(src, n, ', '.join(parts), CORBELLED)
     _no_stray_not(src, n, value, ['spire', 'outside', 'corbelled', 'standing out', 'crenellated'])
+    if solid and (outside or corbelled):
+        _err(src, n, f"a solid tower stands on the ground in its corner or out of it: {'a tower outside has doorways into the house' if outside else 'a corbelled turret hangs off the wall'}, so leave out 'solid'")
     tall = 0
     for p in _phrases(value):                          # a turret's rows, or a tower's from its foot
         t = re.fullmatch(r'(\d+)(?: blocks?| rows?)? (?:tall|high)', p)
@@ -208,7 +214,7 @@ def read_tower(src, n, value):
     return Tower(where[0], _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire),
                  outside=bool(outside), places=tuple(where) if len(where) > 1 else (), corbelled=bool(corbelled),
                  tall=tall, corbel_block=corbel_block, out=bool(out), crenellated=bool(crenellated), out_by=out_by,
-                 batter=batter, out_at=out_at, coping=coping, top_corbels=top_corbels)
+                 batter=batter, out_at=out_at, coping=coping, top_corbels=top_corbels, solid=bool(solid))
 
 
 def rows_of(tower):
@@ -342,12 +348,14 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
         w.clear(tb.x0 - (not right), box.top + 1, tb.z0 - (not back), tb.x1 + right, y, tb.z1 + back)
         for i in range(box.storeys, tower.storeys):
             _storey(w, tb, i)
+    if tower.solid:                                     # filled inside, from its foot to its top
+        fill_tower(w, box, tb, tower)
     if box.band and (tower.out or tower.outside):       # the walls' band round it too, at the same rows
         build_band(w, box, None, [tb])
     if roof and tb.top < roof.ridge_y:
         _err(src, n, f"the tower's top (y = {tb.top}) is under the roof's ridge (y = {roof.ridge_y}): "
                      f"give it more storeys")
-    for s in range(0 if tower.outside else box.storeys, tower.storeys) if windows else ():
+    for s in range(0 if tower.outside else box.storeys, tower.storeys) if windows and not tower.solid else ():
         if tb.storey_base(s) + windows.of(s, 'tall') > tb.top:   # cut off under its top row: no room
             continue
         for name, cells, axis in _walls(tb, [], None):
@@ -361,9 +369,23 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
     if tower.crenellated:                               # a flat top, merlons on its rim
         crenellate_top(w, tb, tower, tb.walls_of(tower.storeys - 1))
     elif roof:
-        r = Roof('spire' if tower.spire else 'hip', roof.block, steep=roof.steep, flush=roof.flush and not tower.spire)
+        r = Roof('spire' if tower.spire else 'hip', roof.block, steep=roof.steep, flush=roof.flush and not tower.spire,
+                 solid=tower.solid)
         (_spire_on if tower.spire else _roof_on)(w, tb, r)
         tower.roof_y = r.ridge_y
+
+
+def fill_tower(w, box, tb, tower):
+    """A solid tower: inside its walls, every row from its foot (over the
+    box's, in the box's corner) to its top filled with that storey's walls'
+    block, its floors and the house's ladder too, as the greymantle large
+    bank's corner towers are."""
+    foot = box.base if tower.out else box.top + 1
+    for y in range(foot, tb.top + 1):
+        i = max([k for k in range(tower.storeys) if tb.storey_base(k) - (k > 0) * tb.thick <= y] or [0])
+        for x in range(tb.x0 + 1, tb.x1):
+            for z in range(tb.z0 + 1, tb.z1):
+                w.put(x, y, z, tb.walls_of(i))
 
 
 def crenellate_top(w, tb, tower, walls):

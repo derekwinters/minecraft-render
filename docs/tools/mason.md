@@ -214,9 +214,9 @@ the YAML form.
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). `open` in place of the block leaves each window an empty hole, no glass (`windows: 3 per wall, 2 tall, open`; `open holes`, `no glass`, `empty` and `air` are the same); trim still frames it. `arched` steps each window's top row in to a point (`windows: 2 per wall, 3 tall, 2 wide, arched`; `pointed` is the same): it needs windows 2 wide and 2 tall or more. A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. A wall may have its own number: `windows: 2 at the front, 3 at the back, 2 on each side` (`on the left`, `on the right`; `each side` is both); a wall with no number of its own takes the `per wall` one, or none. |
 | `trim` | `trim: deepslate bricks` | Optional. `trim: yes` takes the theme's block. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
-| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and `high at the front` turns it to rise to the front), `flat` (one layer of slabs, or over a floor under the roof that floor itself, the deck; `roof: flat, oak, parapet` puts a low wall round it, and `crenellated` merlons on that wall, every other block: `roof: flat, oak, parapet, crenellated`, or `crenellated parapet`; `battlemented`, `castellated` and `with battlements` are the same; `parapet 2 tall` makes it 2 rows of wall (1 to 4; `a 2 high parapet` the same); `polished diorite coping` lays a slab of that block on every column of the parapet, on each merlon and on the parapet between them, the terraces' parapets too (`coping` alone: the walls' own slab; `coped with polished diorite`, `a coping of polished diorite` the same); `corbelled 1 out` steps the deck a block out all round on a course of corbels, the parapet on its edge (`corbelled out 1`; `on deepslate brick corbels` or `corbelled 1 out on deepslate bricks` names their block, the walls' if left out; not with a wing or a tower so far); `parapet on polished diorite corbels` stands the parapet itself a block out on a course of those stairs in the walls' top row, the deck the box's own size, and runs on round towers standing out (`parapet on corbels`: the walls' stairs; not with `corbelled 1 out`, a wing or a plan); `spire of deepslate tiles` stands a spire in the middle of its deck, the deck less the parapet and a walk of one round it, or `12 wide`; `drum 14 tall` stands it on a hollow drum of the walls that many rows high, `on a drum 14 tall` is the same; left out, the spire's block is the theme's roof block) and `spire` (a tall point, stepping in a block every two rows, on a square box of odd width with no wing; `cone` is the same). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `crow-stepped` to a gable for crow-stepped gables: each end wall carried up through the roof a block above its slope, stepped, with no verge (`roof: gable, deepslate tiles, steep, crow-stepped`; `crow stepped`, `with crow steps`, `stepped gables` and `corbie-stepped` are the same). `crow-stepped with polished diorite` caps each step in that block (`of polished diorite` is the same). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. Add `flush` for a roof with no overhang, its eaves and gable ends in line with the walls (`roof: hip, deepslate tiles, flush`; `no overhang`, `no eaves`, `flush eaves` and `flush with the walls` are the same); `flush at the back and sides` takes it off those sides only (`flush at the sides`: the left and right; `overhang at the front` says the same as `flush at the back and sides`: only the sides named keep their overhang); not with a parapet; on a spire, `flush` all round only, the spire springing from the walls with no eave; over a round or octagonal plan (`plan:`), the spire is a cone of rings of its shape. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
+| `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and `high at the front` turns it to rise to the front), `flat` (one layer of slabs, or over a floor under the roof that floor itself, the deck; `roof: flat, oak, parapet` puts a low wall round it, and `crenellated` merlons on that wall, every other block: `roof: flat, oak, parapet, crenellated`, or `crenellated parapet`; `battlemented`, `castellated` and `with battlements` are the same; `parapet 2 tall` makes it 2 rows of wall (1 to 4; `a 2 high parapet` the same); `polished diorite coping` lays a slab of that block on every column of the parapet, on each merlon and on the parapet between them, the terraces' parapets too (`coping` alone: the walls' own slab; `coped with polished diorite`, `a coping of polished diorite` the same); `corbelled 1 out` steps the deck a block out all round on a course of corbels, the parapet on its edge (`corbelled out 1`; `on deepslate brick corbels` or `corbelled 1 out on deepslate bricks` names their block, the walls' if left out; not with a wing or a tower so far); `parapet on polished diorite corbels` stands the parapet itself a block out on a course of those stairs in the walls' top row, the deck the box's own size, and runs on round towers standing out (`parapet on corbels`: the walls' stairs; not with `corbelled 1 out`, a wing or a plan); `spire of deepslate tiles` stands a spire in the middle of its deck, the deck less the parapet and a walk of one round it, or `12 wide`; `drum 14 tall` stands it on a hollow drum of the walls that many rows high, `on a drum 14 tall` is the same; left out, the spire's block is the theme's roof block) and `spire` (a tall point, stepping in a block every two rows, on a square box of odd width with no wing; `cone` is the same). `solid` fills a sloping roof or a spire with its full block under its slopes, no attic left inside (`roof: spire, deepslate tiles, solid`; on a flat roof, its spire on the deck: `roof: flat, stone bricks, parapet, spire, drum 14 tall, solid`; `filled` the same; not a flat roof alone). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `crow-stepped` to a gable for crow-stepped gables: each end wall carried up through the roof a block above its slope, stepped, with no verge (`roof: gable, deepslate tiles, steep, crow-stepped`; `crow stepped`, `with crow steps`, `stepped gables` and `corbie-stepped` are the same). `crow-stepped with polished diorite` caps each step in that block (`of polished diorite` is the same). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. Add `flush` for a roof with no overhang, its eaves and gable ends in line with the walls (`roof: hip, deepslate tiles, flush`; `no overhang`, `no eaves`, `flush eaves` and `flush with the walls` are the same); `flush at the back and sides` takes it off those sides only (`flush at the sides`: the left and right; `overhang at the front` says the same as `flush at the back and sides`: only the sides named keep their overhang); not with a parapet; on a spire, `flush` all round only, the spire springing from the walls with no eave; over a round or octagonal plan (`plan:`), the spire is a cone of rings of its shape. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
 | `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
-| `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block; `spire` gives it a spire of the roof's block instead (`tower: front left, 3 wide, 3 storeys, spire`), on a tower of odd width. Several corners raise one in each, all alike (`tower: front left and back right, 3 wide, 3 storeys`; `every corner`, `each corner` or `all four corners` for the four; `the front corners`, `the back corners`, `the left corners` or `the right corners` for a pair), with a block of the box between two on one side. `outside` stands it beside the box instead, against the side wall at that corner, its front (or back) in line with the box's, from the ground up with walls of its own and a doorway into the house on each of the box's storeys (`tower: front left, 5 wide, 3 storeys, outside, spire`; `beside the box` is the same). `standing out` stands each tower a block out of both walls instead, from the ground, the box's corner in its middle (`tower: every corner, 3 wide, 4 storeys, standing out`; `sticking out` and `standing proud` are the same), with a block of the wall beside it; `standing 2 out` stands it 2 out of both walls, and `2 out at the front` (`at the back`, `at the sides`) out of those walls by their own amount, the rest by the standing out's (`tower: every corner, 5 wide, 31 tall, standing 1 out, 2 out at the front, crenellated`; `flush at the sides` for none), a block of the wall between two; towers standing out go with storeys set back, rising from the ground beside the tiers; `crenellated` gives a tower a flat top with merlons on its rim in place of a roof (`battlemented`, `castellated` the same); `stone brick coping` caps each merlon with a slab of that block (`coping` alone: the walls' slab); `crenellated on polished diorite corbels` stands the top's parapet a block out all round on a course of those stairs in its top row, the merlons on it (`crenellated on corbels`: the walls' stairs; on a box's tower or a wall run's, not a turret). A tower's height may be said in rows from its foot in place of storeys (`tower: every corner, 3 wide, 23 tall, standing out, crenellated`; `23 high`, `23 rows tall` the same): its storeys are the box's, as many as reach that row, the last cut off there; in a corner, outside or standing out, more rows than the box's walls. `corbelled` hangs a turret off the corner instead, a bartizan: a block out of both walls, its walls as many rows as `6 tall` says, half under the eaves and half over, on a ring of corbels of the walls' stairs (`tower: the front corners, 3 wide, 6 tall, corbelled, spire`; `on corbels` and `corbelled out` are the same; `on deepslate brick corbels` or `corbelled on deepslate bricks` names their block).  On a wall run, towers stand along the wall from the ground: in a ring's corners (`every corner`, `front left`), in the middle of a side (`left`, `back`; a side alone is its middle), in the middle of a straight run (`middle`) or at its ends (`both ends`, `left end`, `right end`), flush with the field face or `standing 2 out` of it (`standing out` is 1), each storey as tall as the wall with a floor at its top, the walk going through by a doorway; a tower in the middle of a side reaches from the field face (or as far out as it stands) to the inner face, any other is square. A wall run may say `tower:` more than once, each line a set of towers of their own size (`tower: every corner, 8 wide, 2 storeys, standing 2 out, crenellated` and `tower: left, back and right, 4 wide, 2 storeys, standing 2 out`). `battered` rings each tower of the line with a batter from the ground, as the walls line's (`battered 1 high`: a ring of stairs alone, the greymantle corner towers' base batter); on a box, for a tower standing out or outside. |
+| `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block; `spire` gives it a spire of the roof's block instead (`tower: front left, 3 wide, 3 storeys, spire`), on a tower of odd width. Several corners raise one in each, all alike (`tower: front left and back right, 3 wide, 3 storeys`; `every corner`, `each corner` or `all four corners` for the four; `the front corners`, `the back corners`, `the left corners` or `the right corners` for a pair), with a block of the box between two on one side. `outside` stands it beside the box instead, against the side wall at that corner, its front (or back) in line with the box's, from the ground up with walls of its own and a doorway into the house on each of the box's storeys (`tower: front left, 5 wide, 3 storeys, outside, spire`; `beside the box` is the same). `standing out` stands each tower a block out of both walls instead, from the ground, the box's corner in its middle (`tower: every corner, 3 wide, 4 storeys, standing out`; `sticking out` and `standing proud` are the same), with a block of the wall beside it; `standing 2 out` stands it 2 out of both walls, and `2 out at the front` (`at the back`, `at the sides`) out of those walls by their own amount, the rest by the standing out's (`tower: every corner, 5 wide, 31 tall, standing 1 out, 2 out at the front, crenellated`; `flush at the sides` for none), a block of the wall between two; towers standing out go with storeys set back, rising from the ground beside the tiers; `crenellated` gives a tower a flat top with merlons on its rim in place of a roof (`battlemented`, `castellated` the same); `stone brick coping` caps each merlon with a slab of that block (`coping` alone: the walls' slab); `crenellated on polished diorite corbels` stands the top's parapet a block out all round on a course of those stairs in its top row, the merlons on it (`crenellated on corbels`: the walls' stairs; on a box's tower or a wall run's, not a turret). `solid` fills a tower with its walls' block from its foot to its top, no rooms or windows inside, its spire or hip roof solid too (`tower: every corner, 5 wide, 31 tall, standing out, crenellated, solid`; in a corner, from over the box; not outside the box or corbelled). A tower's height may be said in rows from its foot in place of storeys (`tower: every corner, 3 wide, 23 tall, standing out, crenellated`; `23 high`, `23 rows tall` the same): its storeys are the box's, as many as reach that row, the last cut off there; in a corner, outside or standing out, more rows than the box's walls. `corbelled` hangs a turret off the corner instead, a bartizan: a block out of both walls, its walls as many rows as `6 tall` says, half under the eaves and half over, on a ring of corbels of the walls' stairs (`tower: the front corners, 3 wide, 6 tall, corbelled, spire`; `on corbels` and `corbelled out` are the same; `on deepslate brick corbels` or `corbelled on deepslate bricks` names their block).  On a wall run, towers stand along the wall from the ground: in a ring's corners (`every corner`, `front left`), in the middle of a side (`left`, `back`; a side alone is its middle), in the middle of a straight run (`middle`) or at its ends (`both ends`, `left end`, `right end`), flush with the field face or `standing 2 out` of it (`standing out` is 1), each storey as tall as the wall with a floor at its top, the walk going through by a doorway; a tower in the middle of a side reaches from the field face (or as far out as it stands) to the inner face, any other is square. A wall run may say `tower:` more than once, each line a set of towers of their own size (`tower: every corner, 8 wide, 2 storeys, standing 2 out, crenellated` and `tower: left, back and right, 4 wide, 2 storeys, standing 2 out`). `battered` rings each tower of the line with a batter from the ground, as the walls line's (`battered 1 high`: a ring of stairs alone, the greymantle corner towers' base batter); on a box, for a tower standing out or outside. |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. `inside` with a wall (`chimney: inside, right, 2 wide, with a hearth`) stands it in the room against that wall's middle instead, a chimney breast, the wall behind it carried up with it through the roof. `3 wide` makes a chimney in the middle of a wall a stack that many blocks along it (`chimney: left, stone bricks, 3 wide, with a hearth`; `across` is the same), its hearth in front of the middle block. `1 back of the middle` moves a chimney in the middle of a wall along it, as on the door line (`chimney: left, stone bricks, 3 wide, 1 back of the middle`). `capped` puts a slab of the chimney's block on top of every column (`capped with deepslate bricks`: a slab of that; `with a cap` is the same), and `1 above the ridge` stops the stack 1 block above the roof's top in place of 2 (`over the roof` is the same). Left out, the block is the theme's (plain: bricks). |
 | `yard` | `yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate` | Optional. The site round the house, each part a noun with its block in front (`spruce fence`) or after `of` (`fence of spruce`): the ground (a block alone; left out, grass; `lawn` is grass too), a `path` from the yard's front edge to the front door's lowest step (`to the door` may be left out; as wide as the front door, or `3 wide path`; left out, dirt path, and `dirt path` and `path of dirt` both mean it), a `lane` round the site's edge, the yard inside it (`gravel lane 2 wide`, `2-wide lane of gravel`; left out, 2 wide and gravel; `2 in from the edge` sets the yard in that far with no lane, its ground out to the site's edge, as a plot whose border is another's), and a `fence` round the yard's edge, open where the path comes in (left out, of the patio's wood, the theme's: plain oak, greymantle spruce; `fenced with oak` is `oak fence`), or `walled`: a wall round the yard's edge of the house's walls, its foot the bottom row, 2 tall (`walled, 3 tall`; `walled with stone bricks` or `wall of stone bricks` is all that block). `along the front` puts the fence or wall on the yard's front edge only (`at the front`, `across the front`); `along the front and left` on those sides (`on the sides`; `walled along the front and left` for a wall). The fence runs from its opening round each way and ends where it meets a building, as a paddock's fence runs into its stable. `spruce fence to the lean-to` runs the yard's back edge along that building's front, so the fence meets its front corners and stops, the building half out of the yard (`up to the lean-to`, `as far as`; `to the house` for the house). `gate` hangs a fence gate of the fence's wood in the opening (`with a gate`, `gated`; `spruce gate` names its wood); `gate 2 wide` makes the opening that wide, a gate in each block, and `9 from left` hangs it there, its left block 9 from the site's left edge, as `at:` counts (`gate 3 from right`: its right block from the right edge; `gate 2 wide, 9 from left` or `2 wide gate 9 from left`), the path, if any, coming in through it. A size on its own (`2 wide`) belongs to a part only when the line has one it can be: say it in the part otherwise. |
 | `plots` | `plots: 2 wide, 8 deep, 3 from left, 4 from front, wheat, carrots, potatoes` | Optional, in the yard, said once for the site. A strip of crop plots, one for each crop named, left to right from that corner (counted from the site's edges, as `at:` is), each `2 wide` and `8 deep`, in pairs either side of a channel of water a block wide (a lone last plot has its channel on its left); `a path every 4 plots` puts a path a block wide of the yard's path block after every 4 (an even number). Each crop grows on the ground it needs (sand under sugar cane and cactus, soul sand under nether wart, podzol under mushrooms, farmland under the rest, dirt under any other block), as tall as it grows (sugar cane 3, bamboo 8, a pitcher plant 2), cactus, pumpkins and melons on every other block. `pumpkins`, `melons`, `beetroot`, `mushrooms`, `berries` are the game's own names said plainly. A site may have plots, pens and paths with no building at all (see [How plots, pens and paths are built](#how-plots-pens-and-paths-are-built)). `plot:` is `plots:`. |
@@ -1004,6 +1004,20 @@ taller tower). It can't share a corner with a corner chimney, can't
 stand where a wing's roof would run into it, and a jettied house can't
 have one so far. There is no way up into it yet; it is a lookout seen
 from outside.
+
+### How a solid tower or roof is built
+
+`solid` on the tower line fills each tower inside its walls, from its foot
+(the ground for a tower standing out; over the box's top row for one in
+the box's corner) to its top row, with the walls' block of the storey each
+row is in: the floors and the house's ladder inside it too. Its storeys
+get no windows, and its hip roof or spire is solid as well. On the roof
+line, after a sloping roof or a spire is built, each column under it is
+filled with the roof's full block (`deepslate tiles` under deepslate tile
+stairs) from the row over the walls' top up to under the roof's top block
+there; the eaves, which hang a row out, have nothing under them to fill.
+On a spire on the deck, the fill starts over the drum. Only empty cells are
+filled: a crow step or a chimney stays as it is.
 
 ### How a corbelled turret is built
 
@@ -1995,7 +2009,7 @@ What differs, or the Python keep has that Mason can't say yet:
 | Missing | Suggested Mason |
 |---|---|
 | The drum 2 thick and weathered, its belfry openings and corner quoins; Mason's drum is a block thick, plain stone bricks | `drum 14 tall, 2 thick, open` |
-| The pyramid 3 rows a ring with no eave, ending on a 4 x 4 iron layer and beacons at y 99; Mason's steps 2 rows a ring from an eave a block out to a 2 x 2 point of tile walls at y 98 | `spire of deepslate tiles, 3 rows a ring, on iron` |
+| The pyramid 3 rows a ring with no eave, ending on a 4 x 4 iron layer and beacons at y 99; Mason's steps 2 rows a ring from an eave a block out to a 2 x 2 point of tile walls at y 98 (solid as the Python's since step 115: `drum 14 tall, solid`) | `spire of deepslate tiles, 3 rows a ring, on iron` |
 | The panels between the pilasters recessed 1 (the walls 3 thick are done, step 109: `walls: 3 thick`) | `corners: ..., standing out` with pilasters 3 wide |
 | The gatehouse: a 12-wide frontispiece with flanking towers, a 4-wide gate under a portcullis, doors 3 in; Mason's is an arched double door | a `gate:` word |
 | Arrow slits in the base tier, the Gothic windows only above, placed in pairs by column and with sills; Mason's windows are on every storey, spread along each wall | `windows: ..., none in the first tier`; slits |
@@ -2013,14 +2027,14 @@ at its top; unchanged). Step 60's yard gave it its walled yard:
 theme: greymantle
 site: 1x1 chunks
 at: 7 from left, 7 from front
-box: 7 wide, 7 deep, 6 tall
+box: 7 wide, 7 deep, 5 tall
 storeys: 3
 walls: battered
 corners: stone bricks
-floor: stone bricks, spruce upstairs
+floor: stone bricks, spruce upstairs, 2 thick, under the roof
 door: front
 windows: 3 tall, open, 1 per wall, none at the front, 2 per wall upstairs
-roof: flat, stone bricks, parapet, crenellated, corbelled 1 out, on deepslate brick corbels
+roof: flat, stone bricks, parapet, crenellated, polished diorite coping, corbelled 1 out, on deepslate brick corbels
 yard: 3 wide dirt path to the door, walled, 3 tall, gate
 shed box: 4 wide, 3 deep, 3 tall
 shed at: 1 from left, 12 from front
@@ -2039,15 +2053,17 @@ renders it, with `out/watch_tower_mason_compare.png` beside the Python
 watch tower.
 
 What matches: the 7 x 7 shaft at x, z 7..13 in the back right of the
-plot; three storeys walking at y 0, 7 and 14 (`STOREY_H` 7); the theme's
+plot; three storeys walking at y 0, 7 and 14 (`STOREY_H` 7), each 5 rows
+of wall (`STOREY_CLEAR`) on a slab 2 thick (`FLOOR_T`, Greymantle 67); the theme's
 weathered stone bricks on a cobblestone foot; the dark oak door at x 10;
 the arrow slits, open, 1 wide and 3 tall from a block over each floor,
 one in the middle of each face in the guard room (none over the door)
 and two (columns 2 and 4) a face above, as `SLIT_COLS`; a crenellated
-deck on top, slabs at y 20 under the Python's walking level 21, the
+deck on top, the slab under the roof at y 19..20, walked on at 21
+(`DECK_Y`, Greymantle 67), the
 platform corbelled out a block all round (`OVERHANG`, step 72), 9 x 9, on
-its deepslate brick course and edge ring, block for block a row under
-the Python's as the deck is, the parapet on the ring; the yard
+its deepslate brick course and edge ring, block for block the Python's,
+the parapet on the ring under its polished diorite coping (step 111); the yard
 wall on the plot's edge, 3 rows (`YARD_WALL_H`), a cobblestone row under
 weathered stone bricks; spruce gates at x 9..11 (`GATE_X`); a 3-wide dirt
 path from the gate to the door; the supply shed at x 1..4, z 12..14
@@ -2064,10 +2080,10 @@ What differs, or the Python watch tower has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| The pyramid's top a full block with a spruce fence finial; Mason's is a slab | `lookout roof: ..., with a finial` |
+| The pyramid's top a full block with a spruce fence finial; Mason's is a slab (the pyramid solid since step 115: `lookout roof: hip, flush, not steep, solid`) | `lookout roof: ..., with a finial` |
 | The parapet 2 rows (merlons) and 1 (crenels) under a diorite slab coping, the brazier and lantern pinnacles; Mason's is 1 row with merlons on it | `roof: flat, ..., parapet 2 tall, coped with polished diorite` (#210) |
 | 3 cobblestone rows up the shaft; Mason's foot is 1 (the battered foot itself is `walls: battered` since step 94, cell for cell) | `walls: ..., cobblestone at the foot 3 high` |
-| The floors 2 thick (5 clear rows); Mason's 1 row, 6 clear | `floor: ..., 2 thick` |
+| ~~The floors 2 thick (5 clear rows)~~ | done, Greymantle 67: `floor: ..., 2 thick, under the roof` |
 | The yard wall's merlons and diorite coping, the gate's posts, lintel and lanterns | `yard: ..., walled, crenellated` |
 | The eave slab over the shed's front; Mason's front is flush (its roof's run a block past the right side matches since step 70, its plate under the high edge since Greymantle 22) | `roof: ..., a slab eave at the front` |
 | The shed's hay, logs, barrels and chest; the well, the trough and the woodpile | decor |
@@ -2532,7 +2548,7 @@ What differs, or the Python small bank has that Mason can't say yet:
 | The portico's entablature and cornice from tower to tower (x 5..10, Mason's 6..9), the steps beside the columns and the lanterns (its bases, capitals, cornice and band done, step 108) | `patio: ..., 6 wide` with the columns placed |
 | The band under the towers' tops (Y 116), a coping on the parapet; the andesite quoins (every other row on the towers' corners) are written, step 107b, but over the bands, where Mason's band wins | #210 |
 | No windows on the vault floor, the front's pair over the door on the first floor only; Mason's windows are the same on every storey above the ground | windows storey by storey |
-| The towers solid; Mason's hollow, a one-block shaft (inside only) | `tower: ..., solid` if wanted |
+| ~~The towers solid~~ | done, step 115: `tower: ..., solid` |
 | The trading desk and tellers, the storage, the counting room, the vault and its door, the stairs | later: a `room:` word (#172), `stairs: ..., turning` |
 
 ## Toward greymantle: the enchanting tower
@@ -8643,3 +8659,87 @@ house in the YAML form, its upper storey `storeys: 2`: the ladder from the
 room climbs through its floor (y 1 to 5) and its own ladder goes on up in
 the same column (y 6 to 9) to the storey above. The house and the room are
 as they were; the same lines in Mason build the same blocks.
+
+### Greymantle 67: the watch tower on floors 2 thick, its deck at the Python's level
+
+No new word: the **watch tower** now says its floors as the Python's,
+`box: 7 wide, 7 deep, 5 tall` and `floor: stone bricks, spruce upstairs, 2
+thick, under the roof` (step 79's words): each storey 5 rows of wall on a
+slab 2 thick, still 7 floor to floor, and the slab under the roof its
+deck, walked on at y 21 (`DECK_Y`). The corbel course, the deck's edge
+ring, the parapet, its merlons and their coping all rise a row to the
+Python's, cell for cell.
+
+| Shared with the Python (from the ground up) | Before | After |
+|---|---|---|
+| watch tower | 976 of 1355 cells (0.72), 465 the same block | 1081 of 1323 (0.82), 641 the same |
+
+Not yet: the yard wall's merlons and coping, the gate's posts and
+lanterns, the corner pinnacles, the solid pyramid and its finial. No other
+file's blocks changed.
+
+### Step 115: solid towers and roofs
+
+Filled a tower or a roof with its block (#253):
+`step115_solid_towers.mason` is the step 81 house with `tower: every
+corner, 3 wide, 4 storeys, standing out, crenellated, solid`: each corner
+tower stone bricks from the ground to its top row (y 0 to 18), no rooms,
+floors or windows inside, the merlons on its rim. The greymantle banks'
+corner towers are masonry through, and the ward keep's spire and the watch
+tower's pyramid are filled with tiles; Mason built every one hollow.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `solid` | yes | One mark, the same on the tower and the roof line: what the part is made of all through. |
+| `filled` | yes, the same | |
+| `solid masonry`, `filled with stone bricks` | no | The block is the walls' (a tower) or the roof's (a roof) already; a second block inside is for later. |
+| `no rooms` | no | Says what is missing, not what is there. |
+
+| Choice | Why |
+|---|---|
+| a tower in the box's corner filled from over the box | Its lower storeys are the box's rooms. |
+| no windows in a solid tower | A window into masonry is a blind hole. |
+| a solid tower's spire or hip roof solid too | A solid tower is solid to its tip; a hollow tower with a solid spire is for later. |
+| not outside the box, nor a corbelled turret | A tower outside has doorways into the house on every storey; a turret hangs off the wall. |
+| only empty cells filled | A chimney, a crow step or a ladder already in the attic stays. |
+
+### Refinement after step 115: a solid spire
+
+`step115b_solid_spire.mason` is the step 61 house with `roof: flat, oak,
+parapet, crenellated, spire of deepslate tiles, drum 4 tall, solid`: the
+spire filled with deepslate tiles under its rings, from over the drum to
+its point, as the ward keep's. The same `solid` fills a hip, gable or shed
+roof under its slopes (`roof: hip, oak, solid`) and a cone over a round or
+octagonal plan; a flat roof alone has nothing to fill and says so.
+
+The parsed model: `Roof` and `Tower` each have a new field `solid`
+(False). Reading: `SOLID` in roof.py, read by `read_roof` and
+`read_tower` with `_flag`. Building: `fill_solid` (and `_column_top`) in
+roof.py, called at the end of `_roof_on`, `_spire_on` and `_cone_on`;
+`fill_tower` in tower.py; a deck spire's and a tower's roof take the
+`solid` on. The Build is unchanged. Every earlier file still compiles to
+exactly the same blocks.
+
+### Greymantle 68: solid towers on the banks, a solid spire on the keep
+
+Step 115 filled the parts the Python builds solid: the **large bank**'s
+and the **small bank**'s corner towers (`tower: ..., crenellated, stone
+brick coping, solid`), the **ward keep**'s spire (`spire, drum 14 tall,
+solid`), the **watch tower**'s lookout pyramid (`lookout roof: hip, flush,
+not steep, solid`) and the **apothecary**'s hipped roof (`roof: hip,
+deepslate tiles, not steep, solid`).
+
+| Shared with the Python (from the walking level up) | Before | After |
+|---|---|---|
+| large bank | 4838 of 5966 cells (0.81), 3118 the same block | 5378 of 6218 (0.86), 3399 the same |
+| small bank | 1780 of 2026 cells (0.88), 1163 the same block | 1844 of 2026 (0.91), 1197 the same |
+| ward keep | 13404 of 19898 cells (0.67), 7832 the same block | 13988 of 19898 (0.70), 8416 the same |
+| watch tower | 1081 of 1323 cells (0.82), 641 the same block | 1116 of 1323 (0.84), 676 the same |
+| apothecary | 384 of 623 cells (0.62), 129 the same block | 402 of 623 (0.65), 132 the same |
+
+Not used: the enchanting tower's spire is solid in the Python too, but
+Mason's cone is taller (2 rows a ring to the Python's 3 rows a stage
+from a wider base): filled, it shares less (0.76, from 0.79), so it waits
+for a cone's own rows. The large bank's front-left tower has a small room
+and a ladder shaft in the Python; Mason's is solid through. No other
+file's blocks changed.

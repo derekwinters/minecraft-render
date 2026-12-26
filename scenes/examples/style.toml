@@ -2779,6 +2779,28 @@ outputs = [
   { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_rear.png", caption = "From behind: its back wall over the room's" },
 ]
 
+[[render]]
+id = "mason-step115-solid-towers"
+title = "Mason step 115: solid towers"
+scene = "mason/step115_solid_towers.mason"
+outputs = [
+  { glob = "out/mason_step115_solid_towers_iso.png", caption = "Isometric view: the step 81 house, its four corner towers filled with stone bricks from the ground to the merlons" },
+  { glob = "out/mason_step115_solid_towers_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step115_solid_towers_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step115_solid_towers_top.png", caption = "Plan from above, chunk edges dashed: the towers' tops solid between their merlons" },
+]
+
+[[render]]
+id = "mason-step115b-solid-spire"
+title = "Mason step 115b: a solid spire"
+scene = "mason/step115b_solid_spire.mason"
+outputs = [
+  { glob = "out/mason_step115b_solid_spire_iso.png", caption = "Isometric view: the step 61 house, its spire on the drum" },
+  { glob = "out/mason_step115b_solid_spire_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step115b_solid_spire_section.png", caption = "Cut through the middle, seen from the front: the spire filled with deepslate tiles from over the drum to its point" },
+  { glob = "out/mason_step115b_solid_spire_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
