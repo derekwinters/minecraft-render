@@ -66,7 +66,7 @@ brick box in the middle of a one-chunk plot of grass.
 |---|---|---|
 | `theme` | `theme: greymantle` | Optional. The look: what each part is made of when the file doesn't say, read from the theme's file (see [Themes](#themes)). A block written in the file wins. Left out, the theme is `plain`, Mason's own blocks. |
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
-| `ground` | `ground: cliff 7 high, 16 back from the front, water 3 deep in front` | Optional, once for the whole site. Ground that isn't flat: the ground rises `7 high` at the row `16 back from the front` (the cliff's face), stone (or `andesite cliff 7 high`) under a row of earth and the grass on top; in front of the face the ground is low, and `water 3 deep in front` makes it water on a gravel bed. Every building, yard part and path stands on the ground where it is. y = 0 is the ground the house stands on (with no house, the low ground in front), so a house on the clifftop builds exactly as on a flat site and the low ground is 7 below it. A building stands on one level, all on the clifftop or all in front, never in the water; the yard's fence and lane stop at the water. Left out, the site is one flat layer of grass. |
+| `ground` | `ground: cliff 7 high, 16 back from the front, water 3 deep in front` | Optional, once for the whole site. Ground that isn't flat: the ground rises `7 high` at the row `16 back from the front` (the cliff's face), stone (or `andesite cliff 7 high`) under a row of earth and the grass on top; in front of the face the ground is low, and `water 3 deep in front` makes it water on a gravel bed. `ground: river 27 wide, 3 deep, banks 3 high` runs a river across the site, front to back, in place of a cliff: a channel 27 wide along x, water 3 deep in it on a gravel bed (`sand bed`, `bed of sand` for another block), a bank either side 3 high, stone (or `andesite banks 3 high`) under two rows of earth and the grass, its face sheer or `sloping`, a block up for every block back from the water's edge; it lies under a bridge's middle (with no bridge, the site's), or `22 from left` puts its left edge there. On a river y = 0 is the water's surface under a bridge, which stands on the riverbed with its ends on the banks (see [How a bridge is built](#how-a-bridge-is-built)). Every building, yard part and path stands on the ground where it is. y = 0 is the ground the house stands on (with no house, the low ground in front, or the water's surface), so a house on the clifftop or a bank builds exactly as on a flat site and the low ground is 7 below it. A building stands on one level, all on the clifftop or all in front, never in the water, all on one bank; the yard's fence and lane stop at the water. Left out, the site is one flat layer of grass. |
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). `6 tall at the top` gives the top storey walls of their own height, a bell stage or a lantern's shaft (`box: 11 wide, 11 deep, 4 tall, 5 tall at the top`; `top storey 6 tall` the same); it needs 2 storeys or more, and is not a half storey. `6, 4 and 5 tall` gives each storey its own height in turn, from the ground up, one for each storey (`box: 26 wide, 10 deep, 6, 4 and 5 tall` with `storeys: 3`); not with a half storey or `at the top`. |
 | `wall run` | `wall run: 24 long, 4 thick, 6 tall` | In place of `box:`: a building that is a wall, solid from the ground to its top row, `24 long` along the front, `4 thick` front to back, `6 tall`; its front is the field face, its back the inner face. `wall run: 68 wide, 68 deep, 4 thick, 6 tall` runs it round a square instead, a ring that wide and deep outside, the yard inside open, its outside the field face all round. Its `walls:` line gives the block, the foot (the field face's bottom row) and weathering; `walk:` its top; `tower:` towers along it; `floor:` the towers' floors (see [How a wall run is built](#how-a-wall-run-is-built)). A wall run has no roof, door, windows or storeys so far. `run of wall:` is `wall run:`. |
 | `bridge` | `bridge: 45 long, 5 wide, 4 high` | In place of `box:`: a bridge, its deck `45 long` along the front, `5 wide` across, its walking level `4 high` above the ground (the deck's own row the one under it, of the floor line's block, the walls' if none). An `arches:` or a `piers:` line says what carries it, of the walls line's block; the walls line gives that block, its foot (the bottom row of the outside faces) and weathering; `walk:` a parapet or a rail on both edges of the deck; a second building may stand on its deck, `cover at: on the bridge` (see [How a bridge is built](#how-a-bridge-is-built)). A bridge has no roof, door, windows or storeys of its own. |
@@ -957,6 +957,15 @@ the outside faces; then the deck row of the floor's block and the walk
 on both edges. A building `on the bridge` is built as a house is, its
 floor at the walking level, in the middle of the deck: a covered
 bridge's sides are `walls: open` on posts and its roof the roof line's.
+
+Over a river (`ground: river 27 wide, 3 deep, banks 3 high`) y = 0 is
+the water's surface, so `high` is the walking level over the water. The
+river must lie between the bridge's ends. The body, the ends and the
+piers start on the riverbed, the row over the bed's (y -3 for water 3
+deep), through the water and through the banks' earth, so each end stands
+in its bank; an opening is open from the riverbed, the water in it. A
+foot is every block under the water's surface as well as the bottom row
+above it on the outside faces, and weathering reaches the riverbed.
 
 ### How a wall run is built
 
@@ -2577,7 +2586,7 @@ its error messages) and how it is built (where its blocks go).
 | `theme.py` | `theme:`: finding a theme's file, reading it over plain's, the words a theme can set (`LOOKS`) and the marks it may carry (`MARKS`). `compiler.py` gives each part the file names no block for the theme's (`given_by_theme`). The theme files of the library are in `themes/` (`plain.theme`). |
 | `site.py` | `site:` and `at:`: the plot, where the house stands, and the grass and earth. |
 | `dock.py` | `dock:`: the walkway, its fingers and slips, the piles, the posts and the rail, on the water at the cliff's foot. |
-| `ground.py` | `ground:`: a cliff and water; `level(site, x, z)`, the walking level anywhere on the site; `reshape`, setting a site built flat on its ground; `on_ground`, laying a yard part on the ground where it stands. |
+| `ground.py` | `ground:`: a cliff and water, or a river and its banks (`place_river`, where it lies); `level(site, x, z)`, the walking level anywhere on the site; `reshape`, setting a site built flat on its ground; `on_ground`, laying a yard part on the ground where it stands. |
 | `plan.py` | `plan:`: the shape of a round or octagonal plan, its wall ring, inside and flat faces, which every word building round the walls asks for (`rim`, `inside`, `faces`), and what a plan can't have yet. |
 | `box.py` | `box:` and `storeys:`: the box, its floor and its storeys, and the terraces where storeys are set back. |
 | `raised_and_sunk.py` | `raised:` and `sunk:`: the plinth, the floor's level, and the steps outside the doors. |
@@ -7598,3 +7607,51 @@ loading bay, the eaves a row higher, the windows in the timber row, the
 trees, boats, crates, the forecourt's paving and the lanterns in the
 tunnel and on the landings. It has no renders of its own yet. No other
 file's blocks changed. The test is `tests/test_mason_cliff_dock.py`.
+
+### Step 105: a river under a bridge
+
+Ran a river under a bridge (#246): `step105_river.mason` is the step
+95b bridge on piers (33 long, walking 4 up, piers 3 thick) without its
+cover, on a site 48 x 16 with `ground: river 27 wide, 3 deep, banks 3
+high`: a channel x 10 to 36, under the bridge's middle, running front to
+back, water y -3 to -1 on gravel at y -4; a bank either side, sheer,
+stone up to y -1, dirt at y 0 and 1, grass at y 2. The deck (y 3) is a
+row over the banks' grass, as the Python timber bridge's; the piers
+stand on the gravel, cobblestone (the foot) up to the water's surface,
+stone bricks over it; the solid ends x 7 to 9 and 37 to 39 stand in the
+banks from the riverbed up.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `river 27 wide, 3 deep` | yes | The river's two numbers, as `cliff 7 high` gives the cliff's. `water 3 deep` reads the same, as on a cliff line. |
+| `banks 3 high` | yes | What stands each side, how high, as the cliff's height. |
+| `sloping` | yes | The stone bridge's banks climb a block a block; sheer when not said. |
+| `22 from left` | same | Only when the river isn't under the bridge's middle; `at:` counts from the left the same way. |
+| `sand bed` | yes | The bed's block, when not gravel (on a cliff's water too). |
+| `river: 27 wide` as a word of its own | no | The river is the site's ground, as the cliff is: one line. |
+| a river along x, a bend, a ford | not yet | Both greymantle bridges cross a river running front to back. |
+
+| Choice | Why |
+|---|---|
+| y 0 the water's surface under a bridge | A bridge's `high` is then its walking level over the water: 8 for the stone bridge (y 71 over the waterline 63), 4 for the timber. |
+| the river under the bridge's middle | Both Python bridges' rivers fill the span between the ends: 81 - 57 = 24, 12 each side; 45 - 39 = 6, 3 each side. |
+| the body from the riverbed | The Python bridges' piers and abutments stand on the bed; an end stands in its bank, nothing to say. |
+| two rows of earth on a bank | Both Python bridges' banks; the cliff keeps its one (the Python dock's). |
+| everything under the water the foot | The timber bridge's cobblestone footings fill its piers and abutments below the surface. |
+| a bridge needs a river, a dock a cliff | Each is what its module has; Mason says so. |
+
+The parsed model: `Ground` (ground.py) gains `river` (its width, 0 for a
+cliff), `left` (its left edge, set when laid out unless said), `banks`,
+`sloping` and `bed` (`gravel` unless said, on a cliff too), the property
+`right`, and the property `earth` (rows of earth under the grass: 2 on a
+river, 1 on a cliff); `cliff` and `back` now default to 0 so a river is
+`Ground(water=3, river=27, banks=3)`. `height` and `wet` follow the
+river. `place_river(src, n, site, bridge)` places it and checks it lies
+on the site and between the bridge's ends; on a river the datum is 0
+under a bridge, the bank's height under a house. `build_bridge` takes a
+`bottom`, the body's lowest row (0 on dry ground). `ground` is now a word
+a bridge may have (`BRIDGE_WORDS`). The Build is unchanged. The step
+pictures draw the chunk edges on the ground at each column's level and
+label the river at the left bank's face. A file with no river builds
+exactly as before: every earlier file still compiles to exactly the same
+blocks.

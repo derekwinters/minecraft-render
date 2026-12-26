@@ -1763,6 +1763,16 @@ outputs = [
   { glob = "out/mason_step104_dock_dock.png", caption = "Cut along the walkway's outer row: spruce log piles every 3 on the gravel bed, the rail and its lantern posts" },
 ]
 
+[[render]]
+id = "mason-step105-river"
+title = "Mason step 105: a river with banks under a bridge"
+scene = [{ path = "mason/mason_steps.py", args = ["step105_river"] }]
+outputs = [
+  { glob = "out/mason_step105_river_iso.png", caption = "Isometric view: a river 27 wide running front to back under a bridge on two piers, sheer banks 3 high either side" },
+  { glob = "out/mason_step105_river_front.png", caption = "Front elevation with rulers: the water's top row at y -1 on a gravel bed at y -4, the banks' grass at y 2, the deck at y 3" },
+  { glob = "out/mason_step105_river_top.png", caption = "Plan from above, chunk edges dashed on the ground at each level: the river x 10 to 36" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

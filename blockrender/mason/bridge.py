@@ -36,7 +36,7 @@ EXAMPLE = 'bridge: 45 long, 5 wide, 4 high'
 ARCHES = 'arches: 3, 17 wide'
 PIERS = 'piers: 2, 3 thick'
 PIER_THICK = 3            # a pier's thickness along the bridge when its line gives none
-BRIDGE_WORDS = ('theme', 'site', 'at', 'bridge', 'walls', 'floor', 'arches', 'piers', 'walk')   # what a bridge may have
+BRIDGE_WORDS = ('theme', 'site', 'ground', 'at', 'bridge', 'walls', 'floor', 'arches', 'piers', 'walk')   # what a bridge may have
 
 
 @dataclass
@@ -178,12 +178,13 @@ def arch_top(wide, crown, i):
 
 
 # ------------------------------------------------------------------ building
-def build_bridge(w, box, bridge, arches, piers, walk, deck_block, rail_block):
-    """The body (or its ends and piers), the deck on it, the walk on its edges."""
+def build_bridge(w, box, bridge, arches, piers, walk, deck_block, rail_block, bottom=0):
+    """The body (or its ends and piers), the deck on it, the walk on its
+    edges. `bottom`: the body's lowest row, under 0 on a riverbed."""
     top = box.height - 1                                # the deck's row
     zs = range(box.z0, box.z1 + 1)
     if arches:                                          # solid, then each opening cut through it
-        w.fill(box.x0, 0, box.z0, box.x1, top - 1, box.z1, box.walls)
+        w.fill(box.x0, bottom, box.z0, box.x1, top - 1, box.z1, box.walls)
         stairs = STAIRS_FOR.get(box.walls, box.walls + '_stairs')
         crown = top - 3
         ring_stairs = STAIRS_FOR.get(arches.ring, arches.ring + '_stairs')
@@ -192,7 +193,7 @@ def build_bridge(w, box, bridge, arches, piers, walk, deck_block, rail_block):
             for i, t in enumerate(tops):
                 x = x0 + i
                 if t >= 0:
-                    w.clear(x, 0, box.z0, x, t, box.z1)
+                    w.clear(x, bottom, box.z0, x, t, box.z1)
                 inner = tops[i + 1] if i + 1 < len(tops) and 2 * i < arches.wide - 1 else \
                     tops[i - 1] if i and 2 * i > arches.wide - 1 else t
                 if inner > t and stairs in PALETTE:     # a step of the soffit: its stair, low to the outside
@@ -209,11 +210,11 @@ def build_bridge(w, box, bridge, arches, piers, walk, deck_block, rail_block):
     if piers:                                           # the ends and the piers, open between
         for x0, x1 in piers.ends + piers.spans:
             if x0 <= x1 and top > 0:
-                w.fill(x0, 0, box.z0, x1, top - 1, box.z1, box.walls)
-    if box.foot:                                        # the bottom row of the outside faces
+                w.fill(x0, bottom, box.z0, x1, top - 1, box.z1, box.walls)
+    if box.foot:                                        # the bottom row of the outside faces, all under the water
         for (x, y, z), b in list(w.items()):
-            if y == 0 and b.name == box.walls and (z in (box.z0, box.z1) or x in (box.x0, box.x1)):
-                w.put(x, 0, z, box.foot)
+            if b.name == box.walls and (y < 0 or y == 0 and (z in (box.z0, box.z1) or x in (box.x0, box.x1))):
+                w.put(x, y, z, box.foot)
     w.fill(box.x0, top, box.z0, box.x1, top, box.z1, deck_block)
     if walk and (walk.parapet or walk.rail):            # on both edges of the deck
         block = box.walls if walk.parapet else rail_block

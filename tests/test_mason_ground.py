@@ -200,3 +200,72 @@ class Step104Dock(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+RIVER = 'site: 3x1 chunks\nground: river 27 wide, 3 deep, banks 3 high\n'
+
+
+class Step105River(unittest.TestCase):
+    """A river across the site front to back under a bridge on piers, sheer banks either side."""
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step105_river.mason'))
+        self.g = self.b.site.ground
+
+    def test_the_river_as_read_and_laid_out(self):
+        g = self.g
+        self.assertEqual((g.river, g.water, g.banks, g.sloping, g.bed), (27, 3, 3, False, 'gravel'))
+        self.assertEqual((g.left, g.right), (10, 36))                  # under the bridge's middle, x 7..39
+        self.assertEqual(g.datum, 0)                                   # y 0 the water's surface
+        self.assertEqual([level(self.b.site, x, 3) for x in (9, 10, 36, 37)], [3, 0, 0, 3])
+
+    def test_the_water_and_the_bank(self):
+        w = self.b.world
+        self.assertEqual(column(w, 20, 1), {-4: 'gravel', -3: 'water', -2: 'water', -1: 'water'})
+        self.assertEqual(column(w, 3, 1), {-4: 'stone', -3: 'stone', -2: 'stone', -1: 'stone', 0: 'dirt', 1: 'dirt',
+                                           2: 'grass_block'})
+
+    def test_the_piers_stand_on_the_riverbed(self):
+        w, (p0, _) = self.b.world, self.b.piers.spans[0]
+        self.assertEqual(w.get(p0, -4, 7).name, 'gravel')
+        self.assertEqual({w.get(p0, y, 7).name for y in (-3, -2, -1)}, {'cobblestone'})   # the foot under the water
+        self.assertEqual(w.get(p0, 1, 7).name, 'stone_bricks')
+        self.assertIsNone(w.get(p0 - 1, 0, 7))                         # the bay open over the water
+        self.assertEqual(w.get(p0 - 1, -1, 7).name, 'water')
+
+    def test_the_ends_meet_the_banks(self):
+        w, x = self.b.world, self.b.box
+        self.assertEqual(w.get(x.x0, x.height - 1, 7).name, 'spruce_planks')   # the deck a row over the bank's grass
+        self.assertEqual(w.get(x.x0 - 1, 2, 7).name, 'grass_block')
+        self.assertEqual(w.get(x.x0, 2, 7).name, 'stone_bricks')
+        self.assertEqual(w.get(x.x0, -3, 7).name, 'cobblestone')
+
+    def test_said_where(self):
+        b = compile_text(RIVER.replace('3 high', '3 high, 12 from left, sand bed') +
+                         'bridge: 33 long, 5 wide, 4 high\npiers: 2\n')
+        self.assertEqual((b.site.ground.left, b.site.ground.bed), (12, 'sand'))
+        self.assertEqual(b.world.get(15, -4, 1).name, 'sand')
+
+    def test_a_house_on_a_bank(self):
+        b = compile_text(RIVER + 'at: 1 from left, 2 from front\nbox: 7 wide, 5 deep, 4 tall\n')
+        self.assertEqual(b.site.ground.datum, 3)                       # the house's ground: the bank
+        self.assertEqual(level(b.site, 20, 3), -3)
+
+    def test_a_cliff_still_reads_as_before(self):
+        g = compile_text(CLIFF + 'box: 7 wide, 5 deep, 4 tall\nat: 3 from left, 14 from front\n').site.ground
+        self.assertEqual((g.river, g.left, g.banks, g.bed, g.earth), (0, None, 0, 'gravel', 1))
+
+    def test_errors(self):
+        for text, says in (
+                ('ground: river 27 wide, banks 3 high\nbox: 7 wide, 5 deep, 4 tall\n', 'how deep'),
+                ('ground: river 27 wide, 3 deep, banks 3 high, cliff 4 high\nbox: 7 wide, 5 deep, 4 tall\n',
+                 'not both'),
+                ('ground: cliff 4 high, 3 from front, sloping\nbox: 7 wide, 5 deep, 4 tall\n', "a river's"),
+                (RIVER + 'box: 7 wide, 5 deep, 4 tall\n', 'in the river'),
+                (RIVER + 'bridge: 25 long, 5 wide, 4 high\npiers: 1\n', "doesn't cross the river"),
+                (RIVER.replace('3 high', '3 high, 40 from left') + 'yard: grass\n', 'runs off the site'),
+                (CLIFF + 'bridge: 25 long, 5 wide, 4 high\npiers: 1\n', "a bridge's ground is a river"),
+                (RIVER + 'dock: 3 wide, 20 long, 2 from left\n', 'a dock stands on water')):
+            with self.subTest(says):
+                with self.assertRaises(MasonError) as e:
+                    compile_text(text)
+                self.assertIn(says, str(e.exception))

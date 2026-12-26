@@ -41,6 +41,14 @@ def chunk_guides(site):
     xs = range(0, site.width + 1, CHUNK)
     zs = range(0, site.depth + 1, CHUNK)
     g = site.ground
+    if g and g.river:                                   # each line on the ground where it runs: x lines across, z lines broken by level
+        lv = lambda x: level(site, min(max(x, 0), site.width - 1), 0) + 0.02   # noqa: E731
+        out = [((x, lv(x if x < g.left or x <= g.right else x - 1), 0),
+                (x, lv(x if x < g.left or x <= g.right else x - 1), site.depth), CHUNK_LINE) for x in xs]
+        for z in zs:
+            for x in range(site.width):
+                out.append(((x, lv(x), z), (x + 1, lv(x), z), CHUNK_LINE))
+        return out
     if g:
         low, high = level(site, 0, 0) + 0.02, level(site, 0, site.depth - 1) + 0.02
         on = lambda z: low if z < g.back or (z == g.back and z == 0) else high   # noqa: E731
@@ -58,6 +66,12 @@ def ground_labels(b, view):
     g, s = b.site.ground, b.site
     if not g:
         return []
+    if g.river:                                         # at the left bank's face, or the water's middle from above
+        fact = f"water's top row y = {-g.datum - 1}, banks y = {g.banks - g.datum}" + (', sloping' if g.sloping else '')
+        if view == 'top':
+            return [L(line(b, 'ground', fact), (g.left + g.river / 2, -g.datum, 1.5), side='right')]
+        x = g.left - 1 - (g.banks // 2 if g.sloping else 0)
+        return [L(line(b, 'ground', fact), (x + 0.5, level(s, x, 0) - 0.5, 0), side='left')]
     high, low = g.cliff - g.datum, -g.datum
     fact = f'clifftop y = {high}, ' + (f"water's top row y = {low - 1}" if g.water else f'low ground y = {low}')
     if view == 'top':
@@ -421,7 +435,12 @@ def bridge_labels(b, view):
         x0, x1 = p.spans[0]
         out.append(L(line(b, 'piers', f'the first x = {x0} to {x1}, solid ends {p.ends[0][1] - p.ends[0][0] + 1} long'),
                      ((x0 + x1 + 1) / 2, max(0.5, deck - 1.5), x.z0), side='left'))
-    if 'walls' in b.said and not top:
+    river = s.ground and s.ground.river
+    if 'walls' in b.said and not top and river:         # the ends are in the banks: at the first pier, over the water
+        px = p.spans[0][0] if p else a.spans[0][1] + 1
+        out.append(L(line(b, 'walls', 'the piers and the solid ends, from the riverbed'),
+                     (px + 0.5, 0.5, x.z0), side='left'))
+    elif 'walls' in b.said and not top:
         ex = p.ends[0] if p else (x.x0, (a.spans[0][0] - 1) if a else x.x1)
         out.append(L(line(b, 'walls', 'the body, the solid ends' if p else 'the body'),
                      (ex[0] + 0.5, 0.5, x.z0), side='left'))
