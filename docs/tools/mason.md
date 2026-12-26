@@ -79,6 +79,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
 | `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block; `spire` gives it a spire of the roof's block instead (`tower: front left, 3 wide, 3 storeys, spire`), on a tower of odd width. `outside` stands it beside the box instead, against the side wall at that corner, its front (or back) in line with the box's, from the ground up with walls of its own and a doorway into the house on each of the box's storeys (`tower: front left, 5 wide, 3 storeys, outside, spire`; `beside the box` is the same). |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. `inside` with a wall (`chimney: inside, right, 2 wide, with a hearth`) stands it in the room against that wall's middle instead, a chimney breast, the wall behind it carried up with it through the roof. `3 wide` makes a chimney in the middle of a wall a stack that many blocks along it (`chimney: left, stone bricks, 3 wide, with a hearth`; `across` is the same), its hearth in front of the middle block. `1 back of the middle` moves a chimney in the middle of a wall along it, as on the door line (`chimney: left, stone bricks, 3 wide, 1 back of the middle`). `capped` puts a slab of the chimney's block on top of every column (`capped with deepslate bricks`: a slab of that; `with a cap` is the same), and `1 above the ridge` stops the stack 1 block above the roof's top in place of 2 (`over the roof` is the same). Left out, the block is the theme's (plain: bricks). |
+| `yard` | `yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate` | Optional. The site round the house, each part a noun with its block in front (`spruce fence`) or after `of` (`fence of spruce`): the ground (a block alone; left out, grass; `lawn` is grass too), a `path` from the yard's front edge to the front door's lowest step (`to the door` may be left out; as wide as the front door, or `3 wide path`; left out, dirt path, and `dirt path` and `path of dirt` both mean it), a `lane` round the site's edge, the yard inside it (`gravel lane 2 wide`, `2-wide lane of gravel`; left out, 2 wide and gravel), and a `fence` round the yard's edge, open where the path comes in (left out, of the patio's wood, the theme's: plain oak, greymantle spruce; `fenced with oak` is `oak fence`). `gate` hangs a fence gate of the fence's wood in the opening (`with a gate`, `gated`; `spruce gate` names its wood). A size on its own (`2 wide`) belongs to a part only when the line has one it can be: say it in the part otherwise. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
 after a number may be left out (`raised: 1` is the same).
@@ -741,6 +742,28 @@ the fire. It can't stand where a tower in the box's corner rises (nor a
 block beside it), or against a wall with dormers over it. Unlike a corner chimney, it stands against its wall, not a
 block in: a breast is part of its wall.
 
+### How a yard is built
+
+The yard is the site's ground layer (y = -1, where the grass was), so
+nothing of the house moves. With a lane, the outer ring of the site that
+many blocks wide is the lane's block and everything inside it the
+yard's ground; with none, the whole site is the yard. The path runs
+from the yard's front edge (the lane's inner edge, or the site's front
+edge) straight back to the block in front of the lowest front step
+(the patio's steps with a patio; with no steps, to the wall or the
+deck), centred on the steps (a 3-wide path for a door at x 7 is x 6 to
+8), in the ground's layer. The fence stands on the yard's edge, one
+block tall all round, and leaves open the blocks where the path comes
+in (where it would, with no path): in line with the front door, as wide
+as the path. `gate` puts a fence gate there, closed, along the fence.
+
+The house must keep out of the lane: nothing of it may stand in the
+lane's lowest three rows (its eaves may overhang the lane higher up), so
+a house too near the edge gets "the house stands in the lane: move it
+with at:, or make the lane narrower". The fence must not run into the
+house (a step, a patio, a chimney), and the path needs room between the
+yard's edge and the steps.
+
 ## Themes
 
 A theme says, once, what each part of a house is made of, so a house file
@@ -1207,6 +1230,7 @@ its error messages) and how it is built (where its blocks go).
 | `dormers.py` | `dormers:`: spreading the dormers along a slope's wall, and building each. |
 | `tower.py` | `tower:`: the corner tower. |
 | `chimney.py` | `chimney:`: the column, the hearth and the cap. |
+| `yard.py` | `yard:`: the ground round the house, the path, the lane round the site, the fence or wall and its gate. |
 
 A new word gets a file of its own, a line in `words.py`, and a step in
 `compiler.py` where it is laid out or built.
@@ -3500,4 +3524,42 @@ stands on a battered base.
 and floor, the walks and their merlons, the top deck and the windows
 against `keep_concept.py`. Blocks that changed on purpose: none in any
 other file.
+
+### Step 60: a yard
+
+Added the word `yard:` (#171): `yard: grass, dirt path to the door,
+gravel lane 2 wide, oak fence, gate` on the step 6 house. A gravel ring
+2 wide round the 16 x 16 site (the greymantle plots' lane border), grass
+inside it, a dirt path from the lane (z 2) to the front step, an oak
+fence round the grass and a gate at x 7 where the path comes in.
+
+Of the eight modules the inventory says need a yard, and the ported
+ones that have one, the most common yard is the same: the plot's 2-block
+lane (gravel at the tavern and the butcher, a dirt path at the Nether
+portal hall), grass inside it, and a path from the lane to the door
+(dirt path at the tavern, butcher and watch tower, 3 wide at the tavern
+and the watch tower). Next come a fence or a wall round the yard with a
+gate where the path comes in (the cottage's pickets along the front,
+the apiary's spruce fence, the watch tower's wall on the plot edge, the
+butcher's back yard). Step 60 says those; the wall is the refinement's.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| one `yard:` line, each part a noun (`path`, `lane`, `fence`, `gate`) | yes | One fact, the ground round the house, as the issue's wording (`yard: path to the front, picket fence, flowers`); a reader names each thing in the yard once. |
+| the block in front (`spruce fence`, `gravel lane`) or after `of` (`fence of spruce`) | yes | Both are how people say it; `dirt path` is the game's block and the noun at once, so it means a path of dirt path. |
+| the size in the part (`3 wide path`, `gravel lane 2 wide`) | yes | A path and a lane both have a width: a bare `2 wide` would not say whose. It may stand alone when only one part can have it. |
+| `path:`, `lane:`, `fence:` lines | no | Four lines for one yard, and each would need the others' places; they point to the yard line (refinement). |
+| a `ground:` or `garden:` word | no | The same fact under another name. |
+| `path to the front` / `to the back door` | front only | Every module's path so far goes to the front door; a back path (the butcher's) can come later. |
+| `gate at the front` | the gate is where the path comes in | A gate anywhere else would need a place of its own; the path decides it, so `gate` alone says it. |
+| lane 2 wide when left out | yes | The greymantle plot rule (`BORDER = 2`). |
+| fence of the patio's wood when left out | yes | A theme gives blocks, and greymantle's patio wood (spruce) is the style's fences (the tavern's railing, the butcher's gate); plain's is oak. No new theme line was needed. |
+
+| Choice | Why |
+|---|---|
+| the yard is the ground layer only | Adding a yard never moves the house: every earlier block stays (the test compares the step 6 house block for block inside the fence). |
+| the fence opens where the path would come in, path or not | A yard with no way in is never wanted; the opening and the gate follow the door. |
+| the lane's walking room checked | The ward rule keeps the lane clear; the eaves may overhang it from y 3 up (rows y 0 to 2 are checked). |
+
+Every earlier file still compiles to exactly the same blocks.
 

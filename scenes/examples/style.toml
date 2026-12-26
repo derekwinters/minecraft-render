@@ -818,6 +818,17 @@ outputs = [
   { glob = "out/mason_step59b_tiers_of_two_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step60-yard"
+title = "Mason step 60: a yard"
+scene = [{ path = "mason/mason_steps.py", args = ["step60_yard"] }]
+outputs = [
+  { glob = "out/mason_step60_yard_iso.png", caption = "Isometric view: a gravel lane round the site, grass inside, a dirt path to the step, an oak fence and gate" },
+  { glob = "out/mason_step60_yard_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step60_yard_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step60_yard_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

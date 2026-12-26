@@ -280,6 +280,8 @@ def _labels(b, view):
         out.append(L(line(b, 'chimney', f'top at y = {c.top}' + (f', its cap at y = {c.top + 1}' if c.capped else '')),
                      (c.x + 0.5, c.top + (1 if top else 0.5) + 0.75 * c.capped, c.z + (0.5 if top else 0)),
                      side='left' if top and c.wall == 'left' else 'right'))   # from above: clear of the box's
+    if b.yard:
+        out += yard_labels(b, view)
     if roof is not None and roof.parapet:             # the ring of wall round the slabs
         said = line(b, 'roof', 'slabs behind it') if view == 'front' else (f'Parapet: {nice(x.walls)}, merlons on it at y = {roof.ridge_y + 1}' if roof.crenellated
                                                                                else f'Parapet: {nice(x.walls)}, no overhang')
@@ -289,6 +291,37 @@ def _labels(b, view):
     if roof is not None and not (roof.parapet and view == 'front'):   # the slabs hide behind it
         out.append(L(line(b, 'roof', roof_fact(roof)),
                      roof_point(b), side='right' if top or roof.style == 'flat' or roof.ridge else 'left'))
+    return out
+
+
+def yard_labels(b, view):
+    """Labels for the yard: its line at the path, then the lane, the fence and the gate."""
+    yd, s, top = b.yard, b.site, view == 'top'
+    up = 1 if top else 0                              # from above: on the ground's top face
+    out = []
+    if yd.paths:                                      # the path's middle
+        px, pz = yd.paths[len(yd.paths) // 2]
+        zs = [z for _, z in yd.paths]
+        out.append(L(line(b, 'yard', f'path z = {min(zs)} to {max(zs)}'),
+                     (px + 0.5, 0, pz + 0.5) if view != 'front' else (px + 0.5, 0, pz), side='right'))
+    else:
+        out.append(L(line(b, 'yard'), (s.width / 2, 0, yd.lane + 0.5), side='right'))
+    if yd.lane and view != 'front':                   # the lane's right side, halfway back
+        out.append(L(f'Lane: {nice(yd.lane_block)}, {blocks(yd.lane)} wide round the site',
+                     (s.width - 3.5, 0, yd.lane / 2) if view == 'iso' else (s.width - 0.5, 0, s.depth / 2), side='right'))
+    if view == 'front':                               # the yard is flat: from the front, its line alone
+        return out
+    if yd.ring:
+        lo = yd.lane
+        what = nice(yd.fence_block) if yd.fence == 'fence' else nice(b.world.get(lo, yd.tall - 1, s.depth // 2).name)
+        name = 'Fence' if yd.fence == 'fence' else 'Wall'
+        out.append(L(f'{name}: {what}, {blocks(yd.tall)} tall, round the yard',
+                     (lo + 0.5, yd.tall / 2 + up / 2, s.depth / 2) if view == 'iso' else (lo + 0.5, yd.tall, s.depth / 2),
+                     side='left'))
+    if yd.gate:
+        gx, gz = yd.gap[len(yd.gap) // 2]
+        out.append(L(f'Gate: {nice(yd.gate_block)}, where the path comes in', (gx + 0.5, 0.5 + up / 2, gz + 0.5 * top),
+                     side='right' if view == 'iso' else 'left'))
     return out
 
 
@@ -603,7 +636,8 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('L
             ('Upper front wall', 'jetty'), ('Upstairs:', 'windows'), ('Wing roof', 'wing'),
             ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'),
             ('Arch over the doors', 'door'), ('Arch:', 'windows'), ('Ledge under it', 'door'),
-            ('Doorway into the tower', 'tower'))
+            ('Doorway into the tower', 'tower'), ('Lane:', 'yard'), ('Fence:', 'yard'), ('Wall:', 'yard'),
+            ('Gate:', 'yard'))
 
 
 def label_word(b, lb):

@@ -26,6 +26,7 @@ from .trim import read_trim
 from .walls import read_corners, read_floor, read_walls
 from .windows import read_windows
 from .wing import read_wing
+from .yard import read_yard
 
 WORDS = {                 # in the order a file is read: the look, then ground up
     'theme': read_theme,
@@ -51,6 +52,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'dormers': read_dormers,
     'tower': read_tower,
     'chimney': read_chimney,
+    'yard': read_yard,
 }
 SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio', 'porch': 'patio', 'veranda': 'patio',
            'overhang': 'jetty', 'basement': 'cellar', 'turret': 'tower'}

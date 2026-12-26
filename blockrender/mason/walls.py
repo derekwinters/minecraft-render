@@ -240,12 +240,13 @@ def _weather(block, x, y, z):
     return (cracked if k < 18 else mossy if k < 30 else None) or block
 
 
-def weather_walls(w, box, wing):
+def weather_walls(w, box, wing, more=()):
     """Swap some of the walls' blocks round the house's edge (every storey's,
-    and the wing's) for their cracked and mossy kinds."""
+    and the wing's, and `more`: (x, z) of a yard's wall) for their cracked
+    and mossy kinds."""
     rims = [box.storey_box(i) for i in range(box.storeys)] + ([wing.box] if wing else [])
     rim = {(x, z) for b in rims for x in range(b.x0, b.x1 + 1) for z in range(b.z0, b.z1 + 1)
-           if x in (b.x0, b.x1) or z in (b.z0, b.z1)}
+           if x in (b.x0, b.x1) or z in (b.z0, b.z1)} | set(more)
     for (x, y, z), blk in list(w.items()):
         if (x, z) in rim and blk.name in (box.walls, box.foot, box.upstairs):
             w.put(x, y, z, _weather(blk.name, x, y, z))

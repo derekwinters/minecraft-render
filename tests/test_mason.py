@@ -3236,6 +3236,67 @@ class RefinementAfterStep59(unittest.TestCase):
             self.assertIn('a set-back goes on the storeys line', str(cm.exception))
 
 
+class Step60Yard(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step60_yard.mason'))
+
+    def test_a_gravel_lane_round_the_site_and_grass_inside(self):
+        w = self.b.world
+        self.assertEqual({w.get(x, -1, z).name for x in (0, 1, 14, 15) for z in range(16)}, {'gravel'})
+        self.assertEqual({w.get(x, -1, z).name for x in range(16) for z in (0, 1, 14, 15)}, {'gravel'})
+        self.assertEqual(w.get(3, -1, 12).name, 'grass_block')
+
+    def test_a_dirt_path_from_the_lane_to_the_front_step(self):
+        b = self.b
+        (sx, sy, sz), = b.steps
+        self.assertEqual(b.yard.paths, [(sx, z) for z in range(2, sz)])
+        self.assertEqual({b.world.get(x, -1, z).name for x, z in b.yard.paths}, {'dirt_path'})
+
+    def test_an_oak_fence_round_the_yard_and_a_gate_where_the_path_comes_in(self):
+        w, yd = self.b.world, self.b.yard
+        ring = {(x, z) for x in range(2, 14) for z in range(2, 14) if x in (2, 13) or z in (2, 13)}
+        self.assertEqual(set(yd.ring) | set(yd.gap), ring)
+        self.assertEqual({w.get(x, 0, z).name for x, z in yd.ring}, {'oak_fence'})
+        self.assertEqual([w.get(x, 0, z).name for x, z in yd.gap], ['oak_fence_gate'])
+        self.assertEqual(yd.gap, [(self.b.door.at['front'][0], 2)])
+
+    def test_the_house_is_the_step_6_house(self):
+        a = compile_file(os.path.join(STEPS, 'step06_door_and_windows.mason')).world
+        b = self.b.world
+        self.assertEqual({p: k.name for p, k in a.items() if p[1] >= 0 and 2 < p[0] < 13 and 2 < p[2] < 13},
+                         {p: k.name for p, k in b.items() if p[1] >= 0 and 2 < p[0] < 13 and 2 < p[2] < 13})
+
+    def test_said_other_ways(self):
+        for said in ('grass, path of dirt path to the door, lane of gravel 2 wide, fence of oak with a gate',
+                     'oak fence and gate, 2-wide gravel lane round the edge, dirt path up to the door',
+                     'fenced with oak, gated, a gravel lane, a dirt path'):
+            b = compile_text(BOX + 'door: front\n' + f'yard: {said}\n')
+            y = b.yard
+            self.assertEqual((y.path, y.path_block, y.lane, y.lane_block, y.fence_block, y.gate),
+                             (True, 'dirt_path', 2, 'gravel', 'oak_fence', True), said)
+
+    def test_a_3_wide_path_and_the_fence_of_the_theme_patio_wood(self):
+        b = compile_text('theme: greymantle\n' + BOX + 'door: front\nyard: 3 wide path to the door, fence, gate\n')
+        x = b.door.at['front'][0]
+        self.assertEqual(sorted({px for px, _ in b.yard.paths}), [x - 1, x, x + 1])
+        self.assertEqual((b.yard.fence_block, b.yard.gate_block), ('spruce_fence', 'spruce_fence_gate'))
+        self.assertEqual(len(b.yard.gap), 3)
+
+    def test_errors(self):
+        for text, said in (('yard: gravel lane 6 wide', 'the house stands in the lane'),
+                           ('yard: grass, cobblestone', "is extra"),
+                           ('yard: gate', 'a gate hangs in'),
+                           ('yard: fence, walled', 'not both'),
+                           ('yard: path to the back door', 'to the front door so far'),
+                           ('yard: fence, 2 wide', 'say what is 2 wide'),
+                           ('yard: path 2 tall', 'so many wide'),
+                           ('yard: stone fence', "no fence of 'stone'"),
+                           ('yard: fence, birch gate', "no gate of 'birch'")):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + 'door: front\n' + text + '\n')
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

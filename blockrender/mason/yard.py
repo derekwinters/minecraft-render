@@ -1,0 +1,226 @@
+"""The word `yard:`: the ground round the house, within the site.
+
+`yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate`
+says what the site round the house is: its ground (grass if left out), a
+path from the yard's front edge to the front door's steps, a lane of
+another block round the site's edge (the yard is inside it), and a fence
+round the yard, open where the path comes in; `gate` hangs a fence gate
+there. Each part is a noun with its block in front (`spruce fence`) or
+after `of` (`fence of spruce`), and a size (`3 wide path`, `lane 2 wide`).
+`walled` in place of a fence is a wall of the house's walls, its foot the
+bottom row, 2 tall unless the line says (`walled with stone bricks, 3
+tall`). Left out, the path is dirt path and as wide as the front door,
+the lane gravel, the fence of the patio's wood (the theme's) and the gate
+of the same wood.
+"""
+import re
+from dataclasses import dataclass, field
+
+from ..palette import PALETTE
+from .geometry import _fence
+from .reading import _block, _err, _phrases
+
+NOUNS = ('path', 'lane', 'fence', 'wall', 'gate')
+SAME = {'walk': 'path', 'track': 'path', 'border': 'lane', 'picket fence': 'fence', 'fencing': 'fence',
+        'pickets': 'fence'}   # other names for a part
+GROUNDS = {'grass': 'grass_block', 'lawn': 'grass_block'}   # a ground written as the game doesn't name it
+TAILS = {'path': r'(?:up )?to the (?:front )?door|to the front( steps)?|to the steps',
+         'lane': r'round (?:it|the edge|the site|the yard|the plot)|all round|at the edge|along the edges?',
+         'fence': r'round (?:it|the yard|the house)|all round', 'wall': r'round (?:it|the yard|the house)|all round',
+         'gate': r'at the (?:front|path)|where the path comes in|in the (?:fence|wall)'}
+TALL = {'fence': 1, 'wall': 2}    # rows when the line gives none
+LANE = 2                  # a lane's width when the line gives none: greymantle's plot border
+EXAMPLE = 'yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate'
+
+
+@dataclass
+class Yard:
+    """The site round the house: its ground, a path, a lane round the edge, a fence or wall."""
+    ground: str = GROUNDS['grass']
+    path: bool = False    # a path from the yard's front edge to the front steps
+    path_block: str = 'dirt_path'
+    path_wide: int = 0    # 0: as wide as the front door
+    lane: int = 0         # blocks wide round the site's edge, outside the yard; 0: none
+    lane_block: str = 'gravel'
+    fence: str = ''       # 'fence', 'wall' or '' for none
+    fence_block: str = '' # '' : a fence of the patio's wood, a wall of the house's walls
+    tall: int = 0         # rows of fence or wall
+    gate: bool = False    # a fence gate where the path comes in
+    gate_block: str = ''  # '' : of the fence's wood
+    paths: list = field(default_factory=list)    # (x, z) of each block of path, set when built
+    ring: list = field(default_factory=list)     # (x, z) of each block of fence or wall, set when built
+    gap: list = field(default_factory=list)      # (x, z) where the path comes in, set when built
+
+
+# ------------------------------------------------------------------ reading
+def _noun_phrase(p):
+    """'2 wide gravel lane round the edge', 'path of gravel to the door' ->
+    (noun, block words or '', size or 0, size word or ''); anything with no
+    noun -> None."""
+    p = re.sub(r'\blane border\b', 'lane', p)
+    for other, noun in SAME.items():
+        p = re.sub(rf'\b{other}\b', noun, p)
+    m = re.fullmatch(r'(fenced|walled)(?: in)?(?: with (.+))?', p)
+    if m:                                               # 'walled with stone bricks': a wall of them
+        p = f"{m[2] or ''} {'fence' if m[1] == 'fenced' else 'wall'}".strip()
+    if re.fullmatch(r'(?:with )?(?:an? )?gated?', p):
+        p = 'gate'
+    nouns = '|'.join(NOUNS)
+    tails = '|'.join(t for t in TAILS.values())
+    rest = rf'({nouns})(?: of (.+?))?(?: (\d+) (wide|tall|high))?(?: ({tails}))?'
+    m = next(filter(None, (re.fullmatch(rf'(?:an? |the )?(?:(\d+)[- ](wide|tall|high) )?{block}{rest}', p)
+                           for block in ('()', '(?:(.+?) )'))), None)   # 'path of dirt path': the noun first
+    if not m:
+        return None
+    size, unit = (m[1], m[2]) if m[1] else (m[6], m[7])
+    return m[4], m[3] or m[5] or '', int(size or 0), {'high': 'tall'}.get(unit, unit or ''), m[8] or ''
+
+
+def read_yard(src, n, value):
+    """'grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate'
+    (any order; every part may be left out) -> a Yard."""
+    yard, said, ground, sizes = Yard(), {}, None, []
+    value = re.sub(r'\s+with an? ((?:\w+ )?gate)\b', r', \1', value)   # 'fence with a gate': two parts
+    for p in _phrases(value):
+        got = _noun_phrase(p)
+        if re.fullmatch(r'\d+ (wide|tall|high)', p):    # a size on its own: said for a part below
+            sizes.append(p)
+            continue
+        if got is None:
+            if re.search(r'\b(back|side|left|right) door\b|\bto the back\b', p):
+                _err(src, n, "a path goes to the front door so far: write 'path to the door'")
+            if ground is not None:
+                _err(src, n, f"'{p}' is extra: the yard has one ground, like '{EXAMPLE}'")
+            ground = p
+            continue
+        noun, words, size, unit, tail = got
+        if noun in said:
+            _err(src, n, f"the {noun} is said twice on this line")
+        if tail and not re.fullmatch(TAILS[noun], tail):
+            _err(src, n, f"'{p}': write it like '{EXAMPLE}'")
+        if size and (unit == 'wide') != (noun in ('path', 'lane')):
+            _err(src, n, f"'{p}': a path or lane is so many wide, a fence or wall so many tall")
+        said[noun] = (words, size, p)
+    if 'fence' in said and 'wall' in said:
+        _err(src, n, "the yard has a fence or a wall round it, not both: keep one")
+    for p in sizes:
+        k, unit = int(p.split()[0]), {'high': 'tall'}.get(p.split()[1], p.split()[1])
+        whose = [noun for noun in (('path', 'lane') if unit == 'wide' else ('fence', 'wall')) if noun in said]
+        if len(whose) != 1 or said[whose[0]][1]:
+            _err(src, n, f"say what is {p} in its own part, like '3 wide path to the door', "
+                         f"'gravel lane 2 wide' or 'wall of stone bricks 2 tall'")
+        said[whose[0]] = (said[whose[0]][0], k, said[whose[0]][2])
+    if not ground and not said:
+        _err(src, n, f"say what is in the yard, like '{EXAMPLE}'")
+    if 'gate' in said and not ({'fence', 'wall'} & set(said)):
+        _err(src, n, "a gate hangs in the yard's fence or wall: add one, like 'spruce fence, gate'")
+    if ground:
+        yard.ground = GROUNDS.get(ground) or _block(src, n, ground)
+    if 'path' in said:
+        words, yard.path_wide, _ = said['path']
+        yard.path = True
+        yard.path_block = path_block(src, n, words) if words else yard.path_block
+    if 'lane' in said:
+        words, wide, _ = said['lane']
+        yard.lane, yard.lane_block = wide or LANE, _block(src, n, words) if words else yard.lane_block
+    for noun in ('fence', 'wall'):
+        if noun in said:
+            words, tall, _ = said[noun]
+            yard.fence, yard.tall = noun, tall or TALL[noun]
+            yard.fence_block = words and (fence_of(src, n, words) if noun == 'fence' else _block(src, n, words))
+    if 'gate' in said:
+        yard.gate = True
+        yard.gate_block = said['gate'][0] and gate_of(src, n, said['gate'][0])
+    return yard
+
+
+def path_block(src, n, words):
+    """A path's block: 'dirt' or 'dirt path' -> dirt_path; 'gravel' -> gravel."""
+    name = '_'.join(words.split())
+    return name + '_path' if name + '_path' in PALETTE else _block(src, n, words)
+
+
+def fence_of(src, n, words):
+    """A fence's block: 'spruce', 'spruce fence', 'spruce planks' -> spruce_fence."""
+    block = _block(src, n, words)
+    wood = block.removesuffix('_fence').removesuffix('_planks')
+    if wood + '_fence' not in PALETTE:
+        fences = sorted(k[:-6].replace('_', ' ') for k in PALETTE if k.endswith('_fence'))
+        _err(src, n, f"there is no fence of '{words}': the fences are {', '.join(fences)}")
+    return wood + '_fence'
+
+
+def gate_of(src, n, words):
+    """A gate's block: 'spruce' -> spruce_fence_gate."""
+    wood = fence_of(src, n, words).removesuffix('_fence')
+    if wood + '_fence_gate' not in PALETTE:
+        gates = sorted(k[:-11].replace('_', ' ') for k in PALETTE if k.endswith('_fence_gate'))
+        _err(src, n, f"there is no gate of '{words}': the gates are {', '.join(gates)}")
+    return wood + '_fence_gate'
+
+
+# ------------------------------------------------------------------ laying out
+def lay_out_yard(src, n, site, yard, xs, end, patio_block):
+    """The path's blocks, from the yard's front edge to `end` (the z of the
+    block in front of the lowest front step), centred on `xs` (the front
+    steps' x); where it comes into the yard (the opening in a fence), and
+    the fence's blocks round the yard's edge; and the blocks a fence or
+    gate is made of, when the line gives none."""
+    lo, x1, z1 = yard.lane, site.width - 1 - yard.lane, site.depth - 1 - yard.lane
+    wide = yard.path_wide or len(xs)
+    x0 = min(xs) - (wide - len(xs)) // 2
+    yard.gap = [(x, lo) for x in range(x0, x0 + wide)]
+    if yard.path:
+        if end < lo:
+            _err(src, n, "there is no room for the path: the front steps reach the yard's edge; "
+                         "move the house back with at:, or make the lane narrower")
+        yard.paths = [(x, z) for x in range(x0, x0 + wide) for z in range(lo, end + 1)]
+    if yard.fence:
+        yard.ring = [(x, z) for x in range(lo, x1 + 1) for z in range(lo, z1 + 1)
+                     if (x in (lo, x1) or z in (lo, z1)) and (x, z) not in yard.gap]
+    if yard.fence == 'fence' and not yard.fence_block:
+        yard.fence_block = _fence(patio_block)
+    if yard.gate and not yard.gate_block:
+        wood = (yard.fence_block if yard.fence == 'fence' else _fence(patio_block)).removesuffix('_fence')
+        yard.gate_block = wood + '_fence_gate' if wood + '_fence_gate' in PALETTE else 'oak_fence_gate'
+
+
+# ------------------------------------------------------------------ building
+def build_yard_ground(w, site, yard):
+    """The lane round the site's edge and the yard's ground inside it, in the ground's layer."""
+    for x in range(site.width):
+        for z in range(site.depth):
+            lane = min(x, z, site.width - 1 - x, site.depth - 1 - z) < yard.lane
+            w.put(x, -1, z, yard.lane_block if lane else yard.ground)
+
+
+def build_path(w, yard):
+    """The path, in the ground's layer."""
+    for x, z in yard.paths:
+        w.put(x, -1, z, yard.path_block)
+
+
+def build_fence(src, n, w, site, box, yard):
+    """Nothing of the house in the lane's walking room; then the fence (or
+    wall) round the yard's edge, the house's foot under a wall of its walls,
+    and a gate in the opening -> the wall's blocks, for weathering."""
+    for (x, y, z), _ in w.items():
+        if 0 <= y <= 2 and min(x, z, site.width - 1 - x, site.depth - 1 - z) < yard.lane:
+            _err(src, n, f"the house stands in the lane (at x = {x}, z = {z}): move it with at:, "
+                         f"or make the lane narrower")
+    rows = range(0, yard.tall)
+    for x, z in yard.ring + (yard.gap if yard.gate else []):
+        if any(w.get(x, y, z) for y in rows):
+            _err(src, n, f"the {yard.fence} would run into the house at x = {x}, z = {z}: move the house "
+                         f"with at:, or make the lane narrower")
+    walled = []
+    for x, z in yard.ring:
+        for y in rows:
+            if yard.fence == 'fence':
+                w.put(x, y, z, yard.fence_block)
+            else:
+                w.put(x, y, z, yard.fence_block or (box.foot if y == 0 and box.foot else box.walls))
+                walled.append((x, z))
+    for x, z in yard.gap if yard.gate else []:
+        w.put(x, 0, z, yard.gate_block, axis='x')
+    return walled

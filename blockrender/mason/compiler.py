@@ -45,6 +45,7 @@ from .walls import build_band, build_pilasters, build_posts, check_corners_out, 
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
 from .words import parse
+from .yard import Yard, build_fence, build_path, build_yard_ground, lay_out_yard
 
 
 @dataclass
@@ -74,6 +75,7 @@ class Build:
     dormers: Dormers | None = None
     theme: str = 'plain'  # the theme's name
     themed: dict = field(default_factory=dict)   # {word: what the theme's line says}, for each part it gave
+    yard: Yard | None = None
 
 
 def compile_text(text, src='<text>', folder=None):
@@ -133,14 +135,22 @@ def compile_text(text, src='<text>', folder=None):
     lay_out_arches(box, door, got.get('windows'), got.get('trim'), fail)
     if got.get('roof') and got['roof'].style == 'spire':
         check_spire(box.storey_box(box.storeys - 1), wing, fail)
+    yard = got.get('yard')
+    if yard:                                            # the path ends in front of the lowest front step
+        lay_out_yard(src, line['yard'], site, yard, front_xs(box, spots, door), front - n_front - 1,
+                     theme['patio'])
 
     # ---- Place the blocks, from the ground up.
     w = World()
     lay_ground(w, site, box, sunk)
+    if yard:
+        build_yard_ground(w, site, yard)
     if patio:
         build_deck(w, box, patio, plinth, sunk, front)
     steps = build_front_steps(w, box, spots, door, front, n_front, plinth)
     gap = front_xs(box, spots, door)                    # the front steps' x: open in a railing
+    if yard:
+        build_path(w, yard)
     if patio and patio.railed:
         build_railing(w, box, patio, gap)
     for b in (box, wing.box) if wing else (box,):
@@ -203,13 +213,14 @@ def compile_text(text, src='<text>', folder=None):
         build_chimney(w, box, ch, roof, cap)
     if windows:                                         # nothing built into an open window
         open_holes(w, windows)
-    if box.weathered:                                   # the walls' blocks round the house's edge
-        weather_walls(w, box, wing)
+    walled = build_fence(src, line['yard'], w, site, box, yard) if yard else []
+    if box.weathered:                                   # the walls' blocks round the house's edge, and a yard's wall
+        weather_walls(w, box, wing, walled)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
-                 themed=themed)
+                 themed=themed, yard=yard)
 
 
 def given_by_theme(got, theme, looks, name, fail):
