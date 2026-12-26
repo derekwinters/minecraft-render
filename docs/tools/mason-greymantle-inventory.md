@@ -29,9 +29,9 @@ numbers are the open GitHub issues for a gap.
 | Stable | 12 x 5 range, open timber front, low gable, loft; paddock | yes (done: `stable/stable.mason`, its paddock fenced on two sides) | the loft's plank front, the tack door in the open front, the trampled ground |
 | Tall tower house | four storeys, crow-stepped gables, corner turrets | yes (done: `tall-tower-house/tall_tower_house.mason`, crow-stepped, its turrets corbelled out) | long and short quoins, the stair and rooms (floors 2 thick and the crown on its corbel course done) |
 | Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly (`bank/bank_small.mason`: its massing, the towers standing out, 23 tall, crenellated, bands at every floor, the portico) | the portico's bases, capitals and cornice, quoins |
-| Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | towers standing out 2 at the front and 1 at the sides, colonnade (towers standing out and buttresses are words, and the attic a set-back storey) |
+| Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | nearly (`bank/bank_large.mason`: its body, attic, towers 2 out at the front and 1 at the sides, colonnade of six and entablature cell for cell) | the columns' bases and capitals, the cornice, quoins, barred windows and slits, the buttresses on the back (a word, not yet placed as the Python's), copings |
 | Ward keep | 24 x 24 base in three set-back tiers, Gothic windows, spire | nearly (`ward-keep/keep.mason`: the tiers and the spire on its drum) | the gatehouse, walls 3 thick |
-| Barracks | stepped crenellated block on a battered base, outside stairs | no | set-backs that differ side by side (Mason's are the same all round), outside stairs (its battered base is a word: `walls: ..., battered 3 high`) |
+| Barracks | stepped crenellated block on a battered base, outside stairs | nearly (`barracks/barracks.mason`: its three tiers set back by side, each its own height, on its battered base, crenellated, its outside stairs and terrace doors cell for cell) | the kit block with no windows (Mason's slits are in every tier), its walls 2 thick, iron bands and straps; the ladder to the watch platform, slit lintels, portal, banners |
 | Apothecary | round stone kiln under a cone, joined to a hipped shop range | yes (done: `apothecary/apothecary.mason`, the kiln a round second building) | the cone's rows and cowl, slit windows, the herb garden, the open doorway, decor |
 | Enchanting tower | 11 x 11 octagon, bell spire | yes (done: `enchant_tower.mason`, an octagon with a taller top storey) | the spire's solid stages and finial, the corbel ring, quoins on the vertices, windows in the slants |
 | Windmill | octagon base and tower, cap, sails | nearly (`windmill/windmill.mason`: the body, its three tiers cell for cell, the cap on the deck) | sails; the sloped skirt, course, band and curb; the cap overhanging its deck |
@@ -48,7 +48,7 @@ numbers are the open GitHub issues for a gap.
 | Timber bridge | covered bridge on stone piers | yes (done: `bridges/timber/timber_bridge.mason`, on two piers, its cover a building open on posts on the deck) | the river and banks, sills and braces, portal lintels and gable infill, lantern posts |
 | Path | 5-wide path network with posts | no | straight paths with edges and lantern posts are words (`paths:`, step 97); bends, curves, slopes and junction details are not |
 
-**19 yes, 7 nearly, 5 no** (31 modules). Written in Mason so far: all nineteen of the `yes` and all seven `nearly` in their basic form (the ward keep, the small bank's massing, the windmill's body, the gatehouse, the curtain wall and the mini gate).
+**19 yes, 9 nearly, 3 no** (31 modules). Written in Mason so far: all nineteen of the `yes` and all nine `nearly` in their basic form (the ward keep, the small bank's massing, the windmill's body, the gatehouse, the curtain wall, the mini gate, the animal pens, the barracks and the large bank).
 
 ## Missing words, most needed first
 
@@ -57,7 +57,8 @@ numbers are the open GitHub issues for a gap.
 | Crops, pens and paths on their own in a yard | done (`plots:`, `pens:`, `paths:`, a yard with no building, steps 96 to 97): the food farm and the animal pens written; the path needs bends and slopes | #234 |
 | Two buildings on one site | done (`shed box:` lines, step 62): the watch tower's shed, the butcher's smokehouse and the apiary's lean-to written | #195 |
 | Round or octagonal plan | done (`plan: round`, `plan: octagon`, step 88; a top storey of its own height, step 90): the apothecary, the enchanting tower, the lighthouse and the windmill's body written | #194 |
-| Set-backs that differ side by side | 1 (barracks) | #196 |
+| Towers standing out by side, a colonnade, an attic | done (`tower: ..., standing 1 out, 2 out at the front`, `patio: ..., 6 polished diorite columns`, the attic a storey set back, steps 99 to 99b): the large bank written | #237, #238 |
+| Set-backs that differ side by side, outside stairs | done (`storeys: 3, set back 4 then 3 at the sides, 1 at the front`, `box: ..., 6, 4 and 5 tall`, `stairs: ..., outside at the sides`, steps 98 to 98b): the barracks written | #235, #236 |
 | Buttresses | done (`walls: buttresses every 8`, step 93, on a wall run's field face or a box's walls): the curtain and the mini gate written with them | #197 |
 | Crow-stepped gables, corbelled turrets | done (`roof: gable, crow-stepped`, step 77; `tower: ..., 6 tall, corbelled`, step 78): the tall tower house written | #185 |
 | Floors 2 thick, a floor under the roof | done (`floor: ..., 2 thick, under the roof`, step 79): the tall tower house, the lava house, the kitchen house, the small bank and the ward keep on them, a flat roof's deck on the floor under the roof (step 84, #222) | #220, #222 |
@@ -229,3 +230,21 @@ in a yard with no house). Gaps found on the way: paths that bend, curve
 and climb; two gates in an airlock; a building in a yard with no house.
 Both yards are on the docs site with their iso, front elevation and a
 comparison with the Python build (no section: a yard has no storey).
+
+Steps 98 to 98b gave Mason set-backs that differ side by side (#235,
+`storeys: 3, set back 4 then 3 at the sides, 1 at the front`), a height
+for each storey (`box: 26 wide, 10 deep, 6, 4 and 5 tall`) and outside
+stairs up a set-back tier (#236, `stairs: stone bricks, outside at the
+sides`). The **barracks** is written, `nearly`: its tiers, battered base,
+outside stairs and terrace doors land cell for cell. Gaps found on the
+way: a tier with no windows, and a tier of another block with walls 2
+thick (its kit block).
+
+Steps 99 to 99b gave Mason corner towers standing out of each wall by
+its own amount (#237, `tower: every corner, 5 wide, 31 tall, standing 1
+out, 2 out at the front`; `flush at the sides` too, the gatehouse's gap)
+and a colonnade (#238, `patio: ..., 6 polished diorite columns`), the
+attic a storey set back at the sides (step 98's word). The **large bank**
+is written, `nearly`: its body, attic, towers and colonnade land cell for
+cell. The gatehouse could now say its towers flush at the sides; it is not
+rewritten yet.

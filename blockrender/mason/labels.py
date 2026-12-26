@@ -124,7 +124,7 @@ def labels(b, view):
     and each other building's own lines."""
     out = (run_labels(b, view) if b.run else bridge_labels(b, view) if b.bridge else
            grounds_labels(b, view) if 'box' not in b.said else
-           _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view)) \
+           _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view) + outside_stairs_labels(b, view)) \
         + passage_labels(b, view) + other_labels(b, view)
     return on_edges(out) if view == 'front' else out
 
@@ -395,6 +395,24 @@ def buttress_labels(b, view):
     return []
 
 
+def outside_stairs_labels(b, view):
+    """Outside stairs: the stairs line at the left flight's top stair, and
+    its landing and door in the cut along it."""
+    st = b.stairs
+    if not st or not st.outside or view == 'top':
+        return []
+    tread = [c for c in st.cells if b.world.get(*c).name.endswith('_stairs')]
+    sx, sy, sz = tread[len(tread) // (2 * len(st.outside))]
+    out = [L(line(b, 'stairs', f'{len(tread) // len(st.outside)} up on each side, from the terrace at y = '
+                               f'{tread[0][1]}'), (sx + 0.5, sy + 1, sz + 0.5), side='left')]
+    if view == 'stairs':
+        lx, ly, lz = next(c for c in st.cells if not b.world.get(*c).name.endswith('_stairs'))
+        out.append(L(f'Landing at y = {ly}, the parapet open beside it', (lx + 0.5, ly + 1, lz + 0.5), side='right'))
+        out.append(L(f'Under the landing: the way to the door out of the tier, y = {tread[0][1]}',
+                     (lx + 0.5, tread[0][1] + 1, lz + 0.5), side='right'))
+    return out
+
+
 def batter_labels(b, view):
     """A box's batter: the walls line, at the batter's left end along the front."""
     x = b.box
@@ -560,7 +578,15 @@ def _labels(b, view):
     if x.storeys > 1 and not top:
         up = x.storey_base(1)
         each = f'{x.height} tall, {x.upper} upstairs' if x.upper else f'each {x.height} tall'
-        if x.setback:                                 # where the first tier set back starts
+        if x.heights:                                 # a height for each storey in turn
+            each = ', '.join(map(str, x.heights[:-1])) + f' and {x.heights[-1]} tall'
+        if x.setback_sides:                           # each side's own, tier by tier
+            sides = dict(x.setback_sides)
+            if sides.get('left') == sides.get('right') and 'left' in sides:   # both sides alike: 'at the sides'
+                sides = {'sides': sides.pop('left'), **{k: v for k, v in sides.items() if k != 'right'}}
+            each += ', the tiers ' + ', '.join(f"{' then '.join(map(str, a))} in at the {s}"
+                                               for s, a in sides.items() if any(a)) + ', terraces round them'
+        elif x.setback:                               # where the first tier set back starts
             each += f', each tier {x.setback} in, a terrace round it'
         out.append(L(line(b, 'storeys', each if x.setback else f'{each}, a floor between'),
                      (x.x1 + 0.5, up + 1.5, uz) if view == 'front' else (x.x0 + 1.5, up + 2.5, uz),

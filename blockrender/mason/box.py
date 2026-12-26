@@ -14,7 +14,7 @@ added to it.
 """
 import dataclasses
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .geometry import _storey
 from .plan import cells, inside, rim as plan_rim
@@ -72,9 +72,14 @@ class Box:
     buttress_every: int = 0
     batter: int = 0       # a battered foot a block out round the walls, this many rows, a stair on top; 0 none
     shape: str = ''       # the plan seen from above: 'round', 'octagon', or '' for the box's square (plan.py)
+    heights: tuple = ()   # each storey's wall height in turn, bottom up (`6, 4 and 5 tall`); () means by `height`
+    setback_sides: dict = field(default_factory=dict)   # {'front', 'back', 'left', 'right': (blocks in for each
+                          # tier in turn, the last again for any more)} when the sides differ; {} means `setback` all round
 
     def height_of(self, i):
         """Storey i's wall height."""
+        if self.heights:
+            return self.heights[min(i, len(self.heights) - 1)]
         if self.last and i == self.storeys - 1:
             return self.last
         return self.upper if i and self.upper else self.height
@@ -88,7 +93,13 @@ class Box:
         as much bigger as the jetty sticks out."""
         j = self.jetty if i else 0
         s = j if self.jetty_sides else 0
-        k = -self.setback * (i // self.setback_every)     # a tier set back: smaller on every side
+        t = i // self.setback_every                     # tiers under it
+        if self.setback_sides:                          # each side in by its own amounts, tier by tier
+            f, b, l, r = (sum(self.setback_sides.get(side, (0,))[min(k, len(self.setback_sides.get(side, (0,))) - 1)]
+                              for k in range(t)) for side in ('front', 'back', 'left', 'right'))
+            return dataclasses.replace(self, x0=self.x0 - s + l, width=self.width + 2 * s - l - r,
+                                       z0=self.z0 - j + f, depth=self.depth + j - f - b)
+        k = -self.setback * t                           # a tier set back: smaller on every side
         return dataclasses.replace(self, x0=self.x0 - s - k, width=self.width + 2 * (s + k), z0=self.z0 - j - k,
                                    depth=self.depth + j + 2 * k)
 
@@ -112,7 +123,24 @@ class Box:
 def read_box(src, n, value):
     """'7 wide, 5 deep, 4 tall' -> a Box; '2 tall upstairs' may follow."""
     example, upper, last, rest = 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs', 0, 0, []
+    heights, lone = [], []                              # '6, 4 and 5 tall': a height for each storey in turn
     for p in _phrases(value):
+        if re.fullmatch(r'\d+', p):
+            lone.append(int(p))
+            continue
+        t = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:tall|high)(?:\s+per storey)?', p)
+        if lone and t:
+            if heights:
+                _err(src, n, f"say the storeys' heights once, like 'box: 26 wide, 10 deep, 6, 4 and 5 tall'")
+            heights, lone = lone + [int(t[1])], []
+            if not all(heights):
+                _err(src, n, "a storey 0 tall is no storey: say each storey's height, like "
+                             "'box: 26 wide, 10 deep, 6, 4 and 5 tall'")
+            rest.append(f'{heights[0]} tall')
+            continue
+        if lone:
+            _err(src, n, f"'{lone[0]}' what? Say a height for each storey in turn, like "
+                         f"'box: 26 wide, 10 deep, 6, 4 and 5 tall'")
         t = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:tall|high) (?:at|on) the top(?: storey)?|'
                          r'(?:the )?top storey,? (\d+)(?:\s+blocks?)?\s+(?:tall|high)', p)
         if t:                                           # 'box: 11 wide, 11 deep, 4 tall, 5 tall at the top'
@@ -127,13 +155,18 @@ def read_box(src, n, value):
         if m and upper:
             _err(src, n, f"'{p}' is extra: say it once, like '{example}'")
         upper, rest = (int(m[1] or m[2]), rest) if m else (upper, rest + [p])
+    if lone:
+        _err(src, n, f"'{lone[0]}' what? Say what each number is, like 'box: 7 wide, 5 deep, 4 tall', or a height "
+                     f"for each storey in turn, like 'box: 26 wide, 10 deep, 6, 4 and 5 tall'")
     size, _ = _sizes(src, n, ', '.join(rest), 'box: 7 wide, 5 deep, 4 tall')
     if upper and not 0 < upper < size['tall']:
         _err(src, n, f"a half storey is lower than the storey under it: '{upper} tall upstairs' must be "
                      f"less than {size['tall']} tall, like '{example}'")
     if upper and last:
         _err(src, n, "a half storey is the top storey, its height said 'upstairs': leave out 'at the top'")
-    return Box(size['wide'], size['deep'], size['tall'], upper=upper, last=last)
+    if heights and (upper or last):
+        _err(src, n, f"the storeys' heights are said in turn: leave out '{'upstairs' if upper else 'at the top'}'")
+    return Box(size['wide'], size['deep'], size['tall'], upper=upper, last=last, heights=tuple(heights))
 
 
 SET_BACK = (r'(?:set back|set in|stepping in|stepped in|steps? in)\s+(\d+)(?:\s+blocks?)?'
@@ -141,26 +174,52 @@ SET_BACK = (r'(?:set back|set in|stepping in|stepped in|steps? in)\s+(\d+)(?:\s+
             r'(?:\s+(?:every|each)\s+(\d+\s+)?storeys?)?')
 
 
+SIDE_BACK = (r'(?:(?:set back|set in|stepping in|stepped in|steps? in)\s+)?(none|\d+(?:\s+then\s+\d+)*)(?:\s+blocks?)?'
+             r'\s+(?:at|on) the (front|back|sides|left|right)(?: sides?| walls?)?')
+SIDES = {'front': ('front',), 'back': ('back',), 'left': ('left',), 'right': ('right',), 'sides': ('left', 'right')}
+
+
 def read_storeys(src, n, value):
-    """'2' -> (2, 0, 1); '6, set back 2 every 2 storeys' -> (6, 2, 2): how
-    many, how far each tier stands in, and how many storeys a tier holds.
-    A cellar is not counted here: it has a line of its own."""
+    """'2' -> (2, 0, 1, {}); '6, set back 2 every 2 storeys' -> (6, 2, 2, {}):
+    how many, how far each tier stands in, how many storeys a tier holds,
+    and, when the sides differ ('set back 4 then 3 at the sides, 1 at the
+    front'), each side's amounts tier by tier. A cellar is not counted
+    here: it has a line of its own."""
     example = "storeys: 6, set back 2 every 2 storeys"
-    back, rest = None, []
+    sides_example = "storeys: 3, set back 4 then 3 at the sides, 1 at the front"
+    back, rest, sides, every = None, [], {}, None
     for p in _phrases(value):
+        e = re.fullmatch(r'(?:every|each)\s+(\d+\s+)?storeys?', p)
+        if e and (sides or back):                       # 'set back 2 at the sides, every 2 storeys'
+            every = int(e[1] or 1)
+            continue
+        q = re.fullmatch(SIDE_BACK + r'(?:\s+(?:every|each)\s+(\d+\s+)?storeys?)?', p)
+        if q and (sides or re.match(r'(set back|set in|stepping in|stepped in|steps? in)\b', p)):
+            amounts = (0,) if q[1] == 'none' else tuple(int(a) for a in q[1].split('then'))
+            for side in SIDES[q[2]]:
+                if side in sides:
+                    _err(src, n, f"the {side} is set back twice: say each side once, like '{sides_example}'")
+                sides[side] = amounts
+            every = int(q[3] or 1) if q[3] else every
+            continue
         m = re.fullmatch(SET_BACK, p)
         if not m and re.search(r'\b(set ?back|setback|step|stepping|stepped|tiers?)\b', p):
-            _err(src, n, f"say how far each tier stands in and how many storeys it holds, like '{example}'")
-        if m and back:
+            _err(src, n, f"say how far each tier stands in and how many storeys it holds, like '{example}', "
+                         f"or each side's, like '{sides_example}'")
+        if m and (back or sides):
             _err(src, n, f"'{p}' is extra: say it once, like '{example}'")
         if m and not int(m[1]):
             _err(src, n, f"a tier set back 0 is no set-back: leave it out, or write it like '{example}'")
         back, rest = ((int(m[1]), int(m[2] or 1)), rest) if m else (back, rest + [p])
     count = _storeys(src, n, ', '.join(rest))
+    if sides:
+        if not any(any(a) for a in sides.values()):
+            _err(src, n, f"every side is set back 0, which is no set-back: write it like '{sides_example}'")
+        back = (max(max(a) for a in sides.values()), every or 1)
     if back and back[1] >= count:
         _err(src, n, f"with {count} storeys, a tier of {back[1]} has nothing above it to set back: "
                      f"write it like '{example}'")
-    return (count, *(back or (0, 1)))
+    return (count, *(back or (0, 1)), sides)
 
 
 def _storeys(src, n, value):
@@ -181,9 +240,10 @@ def check_set_back(box, got, fail):
     top = box.storey_box(box.storeys - 1)
     if top.width < 3 or top.depth < 3:
         fail('storeys', f'the top tier would be {top.width} x {top.depth}: set back less, or make the box bigger')
-    for word, what in (('jetty', 'a jetty'), ('wing', 'a wing'), ('tower', 'a tower'), ('balcony', 'a balcony'),
+    for word, what in (('jetty', 'a jetty'), ('wing', 'a wing'), ('tower', 'a tower in a corner'), ('balcony', 'a balcony'),
                        ('chimney', 'a chimney'), ('stairs', 'stairs (the ladder climbs each tier)')):
-        if word in got and not (word == 'stairs' and got[word].winding):   # winding stairs go round each tier
+        if word in got and not (word == 'stairs' and (got[word].winding or got[word].outside)) \
+                and not (word == 'tower' and got[word].out):   # winding stairs go round each tier; towers standing out rise from the ground
             fail('storeys', f"storeys set back can't have {what} so far: leave out one or the other")
     if box.corners_out:
         fail('storeys', "storeys set back can't have corners standing out so far: leave out one or the other")
@@ -213,7 +273,11 @@ def build_terraces(w, box, parapet=None):
 
 def check_half_storey(box, fail):
     """A half storey is the storey above the ground one, under the roof;
-    a top storey of its own height has storeys under it."""
+    a top storey of its own height has storeys under it; a height for
+    each storey, as many as there are."""
+    if box.heights and len(box.heights) != box.storeys:
+        fail('box', f"the box line gives {len(box.heights)} storeys' heights and the storeys line says "
+                    f"{box.storeys}: give one height for each storey")
     if box.last and box.storeys < 2:
         fail('box', f"the top storey is the only one: say its height as the box's, like 'box: {box.width} wide, "
                     f"{box.depth} deep, {box.last} tall', or add 'storeys: 2'")

@@ -1,0 +1,15 @@
+# Refinement after step 99: a colonnade and an attic. The step 99 block
+# with a third storey: across the front between the towers, a deck on
+# the ground under a flat roof two storeys tall on a row of six polished
+# diorite columns ('patio: front, 2 deep, 18 wide, ..., 6 polished
+# diorite columns'), and an attic over the middle, the top storey set
+# back 8 at each side ('storeys: 3, set back 8 at the sides every 2
+# storeys').
+site: 2x1 chunks
+box: 26 wide, 9 deep, 4 tall
+storeys: 3, set back 8 at the sides every 2 storeys
+floor: spruce, 2 thick, stone bricks under the roof
+door: front, 2 wide
+patio: front, 2 deep, 18 wide, on the ground, roofed flat with stone bricks, 2 storeys tall, 6 polished diorite columns
+roof: flat, stone bricks, parapet
+tower: every corner, 5 wide, 4 storeys, standing 1 out, 2 out at the front, crenellated

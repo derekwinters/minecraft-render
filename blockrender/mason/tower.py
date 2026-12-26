@@ -28,7 +28,7 @@ rows from 3 under the eaves to 3 over them, on a ring of corbels.
 import dataclasses
 import itertools
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .box import Box, build_shell
 from .geometry import _door_spot, _spread, _storey, _walls
@@ -72,6 +72,12 @@ class Tower:
     crenellated: bool = False   # a flat top with merlons on its rim, not a hip roof or a spire
     out_by: int = 1       # standing out this many blocks (`standing 2 out`; on a wall run only so far)
     batter: int = 0       # a battered foot a block out round it, this many rows, a stair on top; 0 none
+    out_at: dict = field(default_factory=dict)   # {'front', 'back', 'sides': blocks out} where a box's tower stands
+                          # out by its own amount there (`2 out at the front`, `flush at the sides`); {} : out_by all round
+
+    def out_of(self, side):
+        """How far a box's tower standing out stands out of the `side` wall ('front', 'back', 'left', 'right')."""
+        return self.out_at.get('sides' if side in ('left', 'right') else side, self.out_by)
 
     right = property(lambda self: 'right' in self.place)
     back = property(lambda self: 'back' in self.place)
@@ -87,10 +93,14 @@ class Tower:
 
     def footprint(self, box):
         """Standing out: the (x, z) of each corner's tower, a block out of both walls."""
-        t = self.wide
         return {(x + i, z + j) for place in self.places or (self.place,)
-                for x in [box.x1 - t + 2 if 'right' in place else box.x0 - 1]
-                for z in [box.z1 - t + 2 if 'back' in place else box.z0 - 1] for i in range(t) for j in range(t)}
+                for x, z in [self.corner(box, place)] for i in range(self.wide) for j in range(self.wide)}
+
+    def corner(self, box, place):
+        """Standing out: (x0, z0) of the tower at `place`, out of each wall by its own amount."""
+        t = self.wide
+        return (box.x1 - t + 1 + self.out_of('right') if 'right' in place else box.x0 - self.out_of('left'),
+                box.z1 - t + 1 + self.out_of('back') if 'back' in place else box.z0 - self.out_of('front'))
 
 
 def read_tower(src, n, value):
@@ -98,7 +108,7 @@ def read_tower(src, n, value):
     example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', [], 0, []
     spire, value = _flag(src, n, value, ('spire', 'with a spire', 'a spire', 'spire roof', 'cone', 'spired'))
     outside, value = _flag(src, n, value, OUTSIDE)
-    out_by, parts, batter = 1, [], 0
+    out_by, parts, batter, out_at = 1, [], 0, {}
     for p in _phrases(value):                          # 'battered 2 high': a sloped foot round it
         if m := re.fullmatch(BATTER, p):
             if batter:
@@ -112,6 +122,12 @@ def read_tower(src, n, value):
         m = re.fullmatch(r'(?:standing|sticking) (\d+)(?: blocks?)? out(?: of the walls?| of the field face)?', p)
         if m and not int(m[1]):
             _err(src, n, f"'{p}': a tower standing out stands at least 1 out; leave it out for none")
+        side = re.fullmatch(r'(\d+|flush)(?: blocks?)?(?: out)? (?:at|on|of) the (front|back|sides)(?: walls?)?', p)
+        if side:                                        # '2 out at the front', 'flush at the sides'
+            if side[2] in out_at:
+                _err(src, n, f"how far the towers stand out at the {side[2]} is said twice: say it once")
+            out_at[side[2]] = 0 if side[1] == 'flush' else int(side[1])
+            continue
         out_by, p = (int(m[1]), 'standing out') if m else (out_by, p)
         parts.append(p)
     out, value = _flag(src, n, ', '.join(parts), STANDING_OUT)
@@ -163,6 +179,9 @@ def read_tower(src, n, value):
     if out and (outside or corbelled):
         _err(src, n, f"a tower stands out of its corner from the ground, or is {'outside the box' if outside else 'corbelled'}"
                      f": keep one")
+    if out_at and not out:
+        _err(src, n, "how far a tower stands out at a side goes with 'standing out', like 'tower: every corner, "
+                     "5 wide, 31 tall, standing 1 out, 2 out at the front'")
     if crenellated and spire:
         _err(src, n, "a tower has a crenellated top or a spire: keep one")
 
@@ -178,7 +197,7 @@ def read_tower(src, n, value):
     return Tower(where[0], _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire),
                  outside=bool(outside), places=tuple(where) if len(where) > 1 else (), corbelled=bool(corbelled),
                  tall=tall, corbel_block=corbel_block, out=bool(out), crenellated=bool(crenellated), out_by=out_by,
-                 batter=batter)
+                 batter=batter, out_at=out_at)
 
 
 def rows_of(tower):
@@ -252,7 +271,9 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
     if tower.places:
         for a, b in itertools.combinations(tower.places, 2):
             (af, al), (bf, bl) = a.split(), b.split()
-            if 2 * tower.wide + 1 > (box.width if af == bf else box.depth if al == bl else 2 * tower.wide + 1):
+            gain = (tower.out_of('left') + tower.out_of('right') if af == bf else
+                    tower.out_of('front') + tower.out_of('back')) if tower.out and tower.out_at else 0
+            if 2 * tower.wide + 1 > (box.width if af == bf else box.depth if al == bl else 2 * tower.wide + 1) + gain:
                 _err(src, n, f"the towers in the {a} and {b} corners would meet: make them narrower, "
                              f"leaving a block of the box between")
         one = [dataclasses.replace(tower, place=place, places=()) for place in tower.places]
@@ -267,12 +288,17 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
         return
     if tower.out:                                       # from the ground, a block out of both walls
         check_tower(box, tower, fail)
-        if not 3 <= t <= min(box.width, box.depth) - 3:
+        top = min(box.width - 2 * t + tower.out_of('left') + tower.out_of('right'),
+                  box.depth - 2 * t + tower.out_of('front') + tower.out_of('back'))
+        if not tower.out_at and not 3 <= t <= min(box.width, box.depth) - 3:
             _err(src, n, f'a tower standing out is at least 3 wide and leaves a block of the wall beside it: here 3 '
                          f'to {min(box.width, box.depth) - 3}')
-        tb = tower.box = dataclasses.replace(box, x0=box.x1 - t + 2 if right else box.x0 - 1, width=t, depth=t,
-                                             z0=box.z1 - t + 2 if back else box.z0 - 1, storeys=tower.storeys,
-                                             rows=rows_of(tower))
+        if tower.out_at and (t < 3 or top < 1):
+            _err(src, n, 'a tower standing out is at least 3 wide and leaves a block of the wall between two: '
+                         'make it narrower, or stand it further out')
+        x0, z0 = tower.corner(box, tower.place)
+        tb = tower.box = dataclasses.replace(box, x0=x0, width=t, depth=t, z0=z0, storeys=tower.storeys,
+                                             rows=rows_of(tower), setback=0, setback_sides={})
         build_shell(w, tb, plinth)
     elif tower.outside:                                 # from the ground, beside the box
         tb = tower.box

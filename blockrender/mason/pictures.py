@@ -171,6 +171,11 @@ def close_ups(b, s, title, only):
         add('upper', ('ortho', 'top'), 'plan of the floor between storeys, cut out on its own',
             only(T.upper_labels(b), 'upper', own=True),
             clip={'y': (x.storey_base(1) - 1, x.storey_base(1) - 1)})
+    elif b.stairs and b.stairs.outside:               # cut along the left flight, seen from the right
+        sx = min(c[0] for c in b.stairs.cells)
+        cut = only(T.outside_stairs_labels(b, 'stairs'), 'stairs', own=True)
+        add('stairs', ('ortho', 'right'), 'cut along the left outside stairs, seen from the right', cut,
+            clip={'x': (None, sx)})
     elif b.stairs:                                    # the front wall and upper storey cut away
         add('inside', ('iso', 'front-left'), 'inside the ground storey, front and left walls and floor above cut away',
             only(T.inside_labels(b), 'inside', own=True),

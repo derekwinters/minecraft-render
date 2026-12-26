@@ -1,0 +1,22 @@
+# The barracks in Mason: the form of the Python barracks (barracks_kit.py;
+# its sizes are the constants at its top) without its slits' lintels,
+# banners, kit room's iron straps and bands or rooms. Three tiers on a
+# battered deepslate base: the mess hall, the bunk tier set back 4 at each
+# end and 1 at the front, the kit-room block 3 more at each end and 1 more
+# at the front, the back sheer; a crenellated parapet round each terrace
+# and the watch platform, and an outside stair up each end of the bunk
+# tier from terrace 1 to terrace 2. Sources: each number is the Python's
+# (the names are its constants); its plot frame, y 0 the lane's walking
+# level (GROUND, Y 93).
+theme: greymantle
+site: 2x1 chunks                     # SITE_X, SITE_Z: two plots side by side, 32 x 16
+at: 3 from left, 3 from front        # TIER1 x 3..28, z 3..12
+box: 26 wide, 10 deep, 6, 4 and 5 tall   # TIER1 26 x 10; HALL_ROWS 6, TIER2_ROWS 4, KIT_ROWS 5
+storeys: 3, set back 4 then 3 at the sides, 1 at the front   # TIER2 x 7..24, z 4..12; KIT x 10..21, z 5..12
+raised: 1 block on deepslate bricks  # PODIUM 1: the hall's walking level Y 94
+walls: stone bricks, deepslate bricks at the foot, battered 3 high   # BASE x 2..29, z 2..13: two rows and a course of stairs (Y 93..95)
+floor: polished andesite, stone bricks upstairs, 2 thick, polished deepslate under the roof   # SLAB 2; the kit-room lid (LID, Y 113..114) the watch platform
+door: front, 2 wide, dark oak        # DOOR_X 15, 16 in the front wall (z 3)
+windows: 4 at the front, 3 at the back, 1 on the left, 3 tall, 2 tall upstairs, open   # HALL_SLITS, BACK_SLITS, END_SLIT_Z; T2_SLITS 2 tall
+roof: flat, stone bricks, parapet, crenellated   # the watch platform's parapet (WATCH, Y 115) and its merlons
+stairs: stone bricks, outside at the sides   # EXT_STAIRS x 6 and 25, z 11 -> 6, the landing at EXT_LANDING_Z 5; TERRACE_DOOR_Z 5
