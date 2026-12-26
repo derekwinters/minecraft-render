@@ -127,6 +127,17 @@ outputs = [
 ]
 
 [[render]]
+id = "tall-tower-house-mason"
+title = "Tall tower house in Mason (the fourteenth greymantle module in the Mason language)"
+scene = ["tall-tower-house/tall_tower_house_mason.py"]
+outputs = [
+  { glob = "out/tall_tower_house_mason_compare.png", caption = "The Python tall tower house (left) and the same form written in Mason, tall_tower_house.mason (right): four storeys of weathered stone on a cobblestone foot, diorite quoins, the 2-wide door, windows, the steep slate gable front to back with crow-stepped ends and no eaves, three turrets corbelled out of the corners on deepslate brick under slate spires, the chimney stack in the right wall; no crown, corbel course, long and short quoins, banners, stair or rooms yet, and the floors one block thick" },
+  { glob = "out/tall_tower_house_mason_iso.png", caption = "The Mason tall tower house; each label quotes its line of tall_tower_house.mason" },
+  { glob = "out/tall_tower_house_mason_rear.png", caption = "From behind: the crow-stepped back gable, the back left turret on its corbels, none at the back right" },
+  { glob = "out/tall_tower_house_mason_front.png", caption = "Front elevation with rulers: the turrets from y 20 to 25 on corbels at y 19, the crow steps to y 31" },
+]
+
+[[render]]
 id = "stable-mason"
 title = "Stable in Mason (the ninth greymantle module in the Mason language)"
 scene = ["stable/stable_mason.py"]

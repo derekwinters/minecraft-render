@@ -27,8 +27,8 @@ numbers are the open GitHub issues for a gap.
 | Nether portal hall | 9 x 6 hall crossed by a taller 7 x 5 bay | yes (done: `nether-portal/nether_portal.mason`, the bay a taller cross wing) | buttresses #197, lancets in the bay's walls #219, full ridges, bands, the portal and decor |
 | Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly (`watch-tower/watch_tower.mason`: its walled yard, its shed open on posts, the lookout's roof on posts on its corbelled deck) | the battered foot |
 | Stable | 12 x 5 range, open timber front, low gable, loft; paddock | yes (done: `stable/stable.mason`, its paddock fenced on two sides) | the loft's plank front, the tack door in the open front, the trampled ground |
-| Tall tower house | four storeys, crow-stepped gables, corner turrets | nearly | crow steps, turrets corbelled out of the corners #185 (towers at several corners are a word now) |
-| Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly | the towers standing a block out of the walls #218, portico #155 (towers at several corners are a word now) |
+| Tall tower house | four storeys, crow-stepped gables, corner turrets | yes (done: `tall-tower-house/tall_tower_house.mason`, crow-stepped, its turrets corbelled out) | floors 2 thick #220, the crown and corbel course #221, long and short quoins, the stair and rooms |
+| Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly | the towers standing a block out of the walls #218 (corbelled turrets stand a block out from the eaves; these from the ground), portico #155 |
 | Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | the towers standing out #218, colonnade, buttresses (towers at several corners are a word, and the attic a set-back storey) |
 | Ward keep | 24 x 24 base in three set-back tiers, Gothic windows, spire | nearly (`ward-keep/keep.mason`: the tiers and the spire on its drum) | the gatehouse, walls 3 thick |
 | Barracks | stepped crenellated block on a battered base, outside stairs | no | set-backs that differ side by side (Mason's are the same all round), battered base, outside stairs |
@@ -48,7 +48,7 @@ numbers are the open GitHub issues for a gap.
 | Timber bridge | covered bridge on stone piers | no | a bridge, open building on posts |
 | Path | 5-wide path network with posts | no | a path network on its own, off a house |
 
-**11 yes, 4 nearly, 16 no** (31 modules). Written in Mason so far: all eleven of the `yes` and two `nearly` in their basic form (the ward keep and the watch tower, with its shed).
+**12 yes, 3 nearly, 16 no** (31 modules). Written in Mason so far: all twelve of the `yes` and two `nearly` in their basic form (the ward keep and the watch tower, with its shed).
 
 ## Missing words, most needed first
 
@@ -59,16 +59,17 @@ numbers are the open GitHub issues for a gap.
 | Round or octagonal plan | 4 (apothecary, enchanting tower, windmill, lighthouse) | none |
 | Set-backs that differ side by side | 1 (barracks) | #196 |
 | Buttresses | 4 (armory textured, nether portal, bank large, curtain) | #197 |
+| Crow-stepped gables, corbelled turrets | done (`roof: gable, crow-stepped`, step 77; `tower: ..., 6 tall, corbelled`, step 78): the tall tower house written | #185 |
+| Floors 2 thick | 3 (tall tower house, kitchen house, lava house; all written, a row off) | #220 |
 | A cross wing | done (`wing: back, 7 wide, 4 deep, 11 tall`, step 76): the Nether portal hall written | none |
 | Open building or wall on posts | done (`walls: open`, step 63): the watch tower's shed, the stable and the apiary written | #199 |
-| Towers at several corners | done (`tower: every corner, 3 wide, 3 storeys`, step 75; `the front corners`, 75b): what the three modules still need is the towers standing out (#218) or corbelled (#185) | #200 |
+| Towers at several corners | done (`tower: every corner, 3 wide, 3 storeys`, step 75; `the front corners`, 75b): what the banks still need is the towers standing out (#218); the tall tower house has its turrets corbelled (#185) | #200 |
 | Whole-plot cellar | done (`cellar: 4 tall, under the whole site, deepslate bricks`, step 73): the stonemason written | #170 |
 | A wall run and a gate passage | 3 (gatehouse, curtain, mini gate) | none |
 | Winding stairs | 2 (enchanting tower, lighthouse) | none |
 | A bridge | 2 (stone arch, timber) | none |
 
-The rest are one module each: crow-stepped gables (tall tower house),
-a portico (bank small, #155), a pentice (butcher), ground that isn't flat (cliff dock), sails
+The rest are one module each: a portico (bank small, #155), a pentice (butcher), ground that isn't flat (cliff dock), sails
 (windmill).
 
 ## Next to move
@@ -135,3 +136,12 @@ its own width on a shared line (#213), a wall plate at the walls' top
 (#214), windows a row higher over a base course (#215), a stair down
 into the cellar (#216, the rest of #170), patio posts of another block
 (#217) and corner towers standing out of the walls (#218, the banks).
+
+Steps 76 to 78 closed three more: a cross wing joined to the middle of
+the back wall, of a height of its own (`wing: back, 7 wide, 4 deep, 11
+tall`), crow-stepped gables (`roof: gable, crow-stepped`) and turrets
+corbelled out of the corners (#185, `tower: front left, front right and
+back left, 3 wide, 6 tall, corbelled on deepslate bricks, spire`). The
+**Nether portal hall** and the **tall tower house** are written. New
+gaps found on the way: windows in a wing's own walls (#219), floors 2
+thick (#220) and a crown and corbel course at the walls' head (#221).
