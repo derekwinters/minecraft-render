@@ -94,6 +94,8 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
         "pilasters are the corner posts standing out: write 'corners: stone bricks, standing out'",
     ('loading door', 'goods door', 'upper door', 'door upstairs'):
         "a door upstairs goes on the door line, like 'doors: front and back upstairs'",
+    ('open', 'open side', 'open sides', 'open wall', 'open front', 'open walls'):
+        "open walls go on the walls line, like 'walls: open' or 'walls: stone bricks, open at the front'",
     ('lintel', 'sill'): "lintels and sills are the trim: write it like 'trim: deepslate bricks'",
     ('spire', 'spires', 'cone', 'steeple', 'drum', 'top'): "a spire goes on the roof line, like 'roof: spire, deepslate tiles' "
         "or on a flat roof's deck, 'roof: flat, stone bricks, parapet, spire, drum 14 tall', "

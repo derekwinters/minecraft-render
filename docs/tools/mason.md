@@ -1363,7 +1363,7 @@ its error messages) and how it is built (where its blocks go).
 | `box.py` | `box:` and `storeys:`: the box, its floor and its storeys, and the terraces where storeys are set back. |
 | `raised_and_sunk.py` | `raised:` and `sunk:`: the plinth, the floor's level, and the steps outside the doors. |
 | `cellar.py` | `cellar:`: the room under the ground floor and its ladder. |
-| `walls.py` | `walls:`, `corners:` and `floor:`: what the box is made of, the foot, the walls upstairs, weathering and corners standing out. |
+| `walls.py` | `walls:`, `corners:` and `floor:`: what the box is made of, the foot, the walls upstairs, weathering, corners standing out, and open walls on posts. |
 | `wing.py` | `wing:`: the wing, the wall it shares with the box, and its roof (a shed on the wing too). |
 | `doors.py` | `door:`: where each door goes and building it. |
 | `jetty.py` | `jetty:`: the upper storeys sticking out, and what it can't go with. |
@@ -3949,3 +3949,27 @@ open wall on posts".
 | the gable or high side over an open wall open | The Python apiary's gables and sheds are open above the beam. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 63
+
+Wrote the stable's and the apiary lean-to's shape, one wall open, on the
+step 63 house (`step63b_open_front.mason`): the shed made a spruce
+lean-to 5 wide, `shed walls: spruce, open at the front, oak log posts
+every 2`. Its back and sides are walls with a floor; an oak log stands
+in the open front every 2 blocks under the beam (and in the walls, as
+battens).
+
+| Before | After | Why |
+|---|---|---|
+| a box 2 deep (or wide) lost the middle of its walls (the room inside was cleared across them) | its walls stay | The step 62 shed, 2 deep, had a hole in its back wall at x 4; the lean-to showed it. No earlier file has a box 2 deep or wide, so only step 62's blocks change. |
+| an `open:` (or `open sides:`, `open front:`) line: "unknown word" | "open walls go on the walls line, like 'walls: open' or 'walls: stone bricks, open at the front'" | The word a reader reaches for points to its line. |
+| `walls: open at the front and back` read as a wall of "back" | one part: the front and back open | `and` is a comma elsewhere, but here it joins the places of one mark, as on the door line. |
+
+| Wording | Kept? | Why |
+|---|---|---|
+| posts along an open side from the walls line's `posts every 2` | yes | The stable's stall posts and the apiary's: the same posts a timber wall has, standing alone where the wall is open. |
+| posts only in the open side (`posts every 2 in the open front`) | not yet | The lean-to's battens on the closed walls are timber framing; a place for the posts can come with the stable. |
+
+Blocks that changed on purpose: `step62_two_buildings.mason` only (its
+shed's back wall closed at x 4). Every other file still compiles to
+exactly the same blocks.

@@ -3559,6 +3559,30 @@ class Step63OpenOnPosts(unittest.TestCase):
         self.assertIn("'open' goes in the house's own", str(cm.exception))
 
 
+class RefinementAfterStep63(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step63b_open_front.mason'))
+
+    def test_open_at_the_front_on_posts_every_2(self):
+        w, x = self.b.world, self.b.others['shed'].box
+        self.assertEqual(x.open, ('front',))
+        self.assertEqual([w.get(px, 0, x.z0).name if w.get(px, 0, x.z0) else None for px in range(x.x0, x.x1 + 1)],
+                         ['oak_log', None, 'oak_log', None, 'oak_log'])
+        self.assertEqual({w.get(px, 2, x.z0).name for px in range(x.x0, x.x1 + 1)}, {'oak_log'})   # the beam
+        self.assertEqual(w.get(x.x0 + 1, 1, x.z1).name, 'spruce_planks')         # the back, a wall
+        self.assertEqual(w.get(x.x0 + 1, -1, x.z0).name, 'spruce_planks')        # its floor
+
+    def test_a_box_2_deep_keeps_its_walls(self):
+        b = compile_text('box: 5 wide, 2 deep, 3 tall\n')
+        self.assertEqual(b.world.get(b.box.x0 + 2, 1, b.box.z1).name, 'stone_bricks')
+
+    def test_an_open_line_points_to_the_walls_line(self):
+        for line in ('open: front', 'open sides: all'):
+            with self.subTest(line), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + line + '\n')
+            self.assertIn('open walls go on the walls line', str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

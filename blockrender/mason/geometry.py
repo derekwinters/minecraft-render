@@ -29,8 +29,10 @@ def _storey(w, box, i):
     x0, x1, z0, z1 = b.x0, b.x1, b.z0, b.z1
     y0, y1 = box.storey_base(i) - (i > 0), box.storey_base(i) + box.height_of(i) - 1
     w.hollow(x0, y0, z0, x1, y1, z1, box.walls_of(i))
-    w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y1, z1 - 1)
-    if i:                                           # the floor under it
+    room = x1 - x0 > 1 and z1 - z0 > 1              # a box 2 deep (or wide) has no room inside
+    if room:
+        w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y1, z1 - 1)
+    if i and room:                                           # the floor under it
         w.fill(x0 + 1, y0, z0 + 1, x1 - 1, y0, z1 - 1, box.upper_floor)
     posts = box.corners_of(i)
     for x, z in ((x0, z0), (x1, z1)) if i and box.upstairs else ():   # the beam round its foot
@@ -42,7 +44,8 @@ def _storey(w, box, i):
     if not i and box.foot:                          # a band round the lowest row that shows
         yf = max(y0, 0)                             # (on a sunk box, the one at the grass)
         w.hollow(x0, yf, z0, x1, yf, z1, box.foot)
-        w.clear(x0 + 1, yf, z0 + 1, x1 - 1, yf, z1 - 1)
+        if room:
+            w.clear(x0 + 1, yf, z0 + 1, x1 - 1, yf, z1 - 1)
 
 
 def _door_spot(b, place, wide=1):
