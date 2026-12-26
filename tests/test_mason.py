@@ -4074,6 +4074,8 @@ class RefinementAfterStep73(unittest.TestCase):
         w, x = b.world, b.box
         self.assertEqual(x.cellar_walls, 'deepslate_bricks')
         self.assertEqual(w.get(0, -3, 7).name, 'deepslate_bricks')
+        self.assertEqual(w.get(1, x.cellar_floor, 1).name, 'deepslate_bricks')        # its floor too
+        self.assertEqual(w.get(x.x0 + 1, x.base - 1, x.z0 + 1).name, 'stone_bricks')   # not the house's
         self.assertEqual(w.get(x.x0, 3, x.z0 + 1).name, 'stone_bricks')     # the house's walls stay
         under = compile_text(BOX + 'cellar: 3 tall, of deepslate bricks\n')
         self.assertEqual(under.world.get(under.box.x0, -2, under.box.z0 + 1).name, 'deepslate_bricks')
