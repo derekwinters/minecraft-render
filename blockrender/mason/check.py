@@ -155,10 +155,6 @@ def _yaml_key(f, facts, k, v, building, top):
             if part not in parts:
                 f.add(pk.line, whose, written, f"'{part}' is not a part of the {word} mapping."
                       f"{_near(part, parts)} Its parts: {', '.join(parts)}", token=pk.text)
-            elif isinstance(pv, Sequence) and not (word == 'windows' and
-                                                   part.removesuffix(' upstairs') in yaml_form.LISTS):
-                f.add(pk.line, whose, written, f"'{part}:' is one value, not a list: write it like "
-                      f"'{written}: {yaml_form.FORMS[word][2]}'", token=pk.text)
             elif (word, part) in NUMBERS and isinstance(pv, Scalar) and not re.fullmatch(r'\d+', pv.text.strip()):
                 f.add(pk.line, whose, written, f"'{part}:' is a number of blocks, like '{part}: 7', "
                       f"not '{pv.text.strip()}'", token=pk.text)
@@ -177,6 +173,8 @@ def _yaml_key(f, facts, k, v, building, top):
         line, msg = _strip(e)
         if word == 'roof':
             msg = _roof_hint(f.src, line or k.line, v, msg)
+        if word in yaml_form.FORMS and msg.endswith('mapping is one value'):   # a list where the reader takes none
+            msg += f", not a list: write it like '{written}: {yaml_form.FORMS[word][2]}'"
         f.add(line or k.line, whose, written, msg)
         return
     mine = facts.setdefault(name, {})

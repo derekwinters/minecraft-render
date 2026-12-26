@@ -73,7 +73,7 @@ class YamlMistakes(unittest.TestCase):
 
     def test_a_list_where_a_number_goes(self):
         self.one(changed('box: {wide: 7, deep: 5, tall: 4}', 'box: {wide: [7, 8], deep: 5, tall: 4}'),
-                 f'{SRC}:14:', "'wide:' is one value, not a list", '{wide: 7, deep: 5, tall: 4}')
+                 f'{SRC}:14:', "'wide:' in the box mapping is one value, not a list", '{wide: 7, deep: 5, tall: 4}')
 
     def test_a_list_where_one_value_goes(self):
         self.one(changed(SHED_WALLS, '    walls: [spruce, oak]'), f'{SRC}:25:5:', 'in the shed',
