@@ -3,15 +3,21 @@ the form of the Python large bank (bank/bank_large_kit.py), which is not
 changed.
 
 Shared blocks in the plot frame from the walking level up (Mason's y 0 is
-the Python's GROUND, Y 93): 5378 of 6218 cells (0.86) hold a block in
-both, 3399 the same block (4838 of 5966 cells, 3118 the same, before step
-115's solid towers; 2795 before step 107's quoins, 2966 before step
+the Python's GROUND, Y 93): 5378 of 6228 cells (0.86) hold a block in
+both, 3397 the same block (5378 of 6218, 3399 the same, before the ladder
+moved out of the back-left tower into the hall; 4838 of 5966 cells, 3118
+the same, before step 115's solid towers; 2795 before step 107's quoins, 2966 before step
 108's column ends, cornice and entablature band; 4752 cells and 3032 the
 same before step 111's stone brick copings on the parapets and merlons). Its body,
 attic, four towers (2 out at the front, 1 at the sides and back), six
 columns with their entablature and the towers' quoins every other row land
 cell for cell; not written: the column bases, capitals and cornice, the
 slits and barred windows, the buttresses on the back and the rooms.
+The Python's back-left tower is hollow from the ground floor to the vault
+floor round its spiral stair (solid above), the other three solid but
+for their rooms; all four stay solid here: a box has one tower line, and
+the back-left one hollow (to its top, a floor at each storey, as Mason
+builds it) shares fewer, 5282 of 6126 cells (0.86), 3343 the same.
 
     python -m pytest -q tests/test_mason_bank_large.py
 """
