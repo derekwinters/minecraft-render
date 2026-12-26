@@ -2646,6 +2646,43 @@ outputs = [
   { glob = "out/mason_step107b_quoins_every_other_row_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step108-bases-capitals-and-cornice"
+title = "Mason step 108: column bases, capitals and a cornice"
+scene = "mason/step108_bases_capitals_and_cornice.mason"
+outputs = [
+  { glob = "out/mason_step108_bases_capitals_and_cornice_iso.png", caption = "Isometric view: the portico's diorite columns on chiseled bases under chiseled capitals, a stair cornice on its roof's front edge" },
+  { glob = "out/mason_step108_bases_capitals_and_cornice_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step108_bases_capitals_and_cornice_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step108_bases_capitals_and_cornice_side.png", caption = "Cut through the door, seen from the left: base, column, capital, beam and cornice" },
+  { glob = "out/mason_step108_bases_capitals_and_cornice_rear.png", caption = "From behind" },
+  { glob = "out/mason_step108_bases_capitals_and_cornice_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step108b-band-along-the-entablature"
+title = "Mason step 108b: the band along the entablature"
+scene = "mason/step108b_band_along_the_entablature.mason"
+outputs = [
+  { glob = "out/mason_step108b_band_along_the_entablature_iso.png", caption = "Isometric view: the walls' deepslate band carried along the colonnade's entablature, a cornice over it" },
+  { glob = "out/mason_step108b_band_along_the_entablature_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step108b_band_along_the_entablature_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step108b_band_along_the_entablature_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step108b_band_along_the_entablature_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step109-thick-walls"
+title = "Mason step 109: walls 2 thick"
+scene = "mason/step109_thick_walls.mason"
+outputs = [
+  { glob = "out/mason_step109_thick_walls_iso.png", caption = "Isometric view: two tiers, their walls 2 thick" },
+  { glob = "out/mason_step109_thick_walls_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step109_thick_walls_section.png", caption = "Cut through the middle, seen from the front: the floors inside the walls, the ladder on their inside face" },
+  { glob = "out/mason_step109_thick_walls_walls.png", caption = "Plan of the ground storey's walls, cut through the windows: 2 thick, the openings through them" },
+  { glob = "out/mason_step109_thick_walls_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

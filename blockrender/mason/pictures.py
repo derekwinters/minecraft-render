@@ -187,6 +187,14 @@ def plan(b, s):
         out.append(View('arch', ('ortho', 'front'), f'{title}: the first opening close up, from the front',
                         T.on_edges(unique(T.smooth_arch_labels(b) + extra_labels(s, 'arch'))),
                         {'clip': {'x': (x0 - 3, x1 + 3), 'z': (x.z0, x.z1)}}))
+    if x.wall_thick > 1:                              # the ground storey's walls cut, from above: their thickness
+        t = x.wall_thick
+        cut = [L(f'Walls {t} thick, the door and windows through them', (x.x0 + t / 2, x.base + 2, x.z0 + t / 2 + 2),
+                 side='left'),
+               L(f'Room inside: {x.width - 2 * t} x {x.depth - 2 * t}', (x.x0 + x.width / 2, x.base + 1, x.z0 + x.depth / 2),
+                 side='right')]
+        out.append(View('walls', ('ortho', 'top'), f"{title}: plan of the ground storey's walls, cut through the windows",
+                        unique(cut + extra_labels(s, 'walls')), {'clip': {'y': (x.base + 1, x.base + 1)}}))
     out += close_ups(b, s, title, only)
     if s.compare:
         out.append(compare_view(b, s, title))

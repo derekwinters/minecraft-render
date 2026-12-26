@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 
 from ..palette import STAIRS_FOR
 from .plan import inside as room_of, ladder_spot
+from .walls import inner
 from .reading import FACING, MasonError, _err, _flag, _no_stray_not, _phrases, _spot, _stair_block
 
 LADDER_BLOCK = 'ladder'       # the way up between storeys, when there are no stairs
@@ -126,6 +127,7 @@ def build_way_up(src, n, w, box, stairs, inside, roof_room=False, avoid=()):
         y, below = box.storey_base(i) - 1, box.storey_base(i - 1)
         if not stairs:                              # set back: in the upper tier's corner, on a pier below it
             b = box.storey_box(i) if box.setback else box
+            b = inner(b, box.wall_thick - 1)            # on the walls' inside face
             lx, lz = ladder_spot(b, avoid)              # the wall it hangs on
             for yy in range(below, y + 1):
                 if not w.get(lx, yy, lz):
@@ -143,7 +145,7 @@ def build_way_up(src, n, w, box, stairs, inside, roof_room=False, avoid=()):
                 if 0 < yy - (below + k) < box.height:
                     w.remove(x, yy, z)
     if box.lid and not stairs and roof_room:        # up through the floor under the roof, too
-        b, y = box.storey_box(box.storeys - 1), box.top
+        b, y = inner(box.storey_box(box.storeys - 1), box.wall_thick - 1), box.top
         lx, lz = ladder_spot(b, avoid)
         for yy in range(box.storey_base(box.storeys - 1), y + 1):
             w.put(lx, yy, lz - 1, LADDER_BLOCK, wall='+z')

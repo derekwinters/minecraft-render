@@ -46,7 +46,7 @@ from .stairs import Stairs, build_outside, build_way_up, check_stairs, deck_hole
 from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower, check_standing_out, lay_out_outside_tower
 from .trim import build_trim, lay_out_arches
-from .walls import (build_buttresses, build_band, build_quoins, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
+from .walls import (build_buttresses, build_band, build_quoins, check_thick, thicken, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
                     weather_walls)
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
@@ -322,6 +322,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         box.corners, box.upper_corners = box.walls, ''
     check_set_back(box, got, fail)
     lay_out_jetty(box, got, fail)
+    check_thick(box, got, wing, fail)
     check_box_fits(site, box, fail)
     check_wing_size(site, box, wing, fail)
     if isinstance(at, OnLot):                           # 'at: back right': that corner of the plot
@@ -500,6 +501,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         if tower and tower.batter:
             batter_towers(w, [(tb, tower) for tb in tower.boxes or [tower.box]], box.foot or box.walls,
                           openings(door.cells if door else [], passage, box.base))
+    if box.wall_thick > 1:                              # inward, behind the face and its openings
+        thicken(w, box)
     if box.quoins:                                      # in the walls' corners and the towers', after all else in them
         if wing or box.open:
             fail('corners', f"quoins go in a box's corners so far: leave out the {'wing' if wing else 'open walls'}")
@@ -593,6 +596,8 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
         RUN.clear_before(w, box, run, passage, near)    # no buttress in front of it
         build_passage(w, box, passage, box.walls, near, far, lambda x, z: True)
     box.batter = said[11] or 0
+    if len(said) > 12 and said[12]:
+        fail('walls', "a wall run's thickness is on its own line, like 'wall run: 24 long, 4 thick, 6 tall'")
     if box.batter:                                      # along the field face, a block clear of each tower
         batter_run(w, box, run, tboxes, passage)
     batter_towers(w, tboxes, box.foot or box.walls, openings((), passage, 0))
@@ -619,7 +624,7 @@ def _bridge(src, facts, got, line, theme, themed, name, site, title, house, othe
     box = Box(br.long, br.wide, br.high)
     said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
     box.walls, box.foot, _ = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
-    if said[2] or said[4] or said[5] or said[6] or said[9] or said[10] or said[11]:
+    if said[2] or said[4] or said[5] or said[6] or said[9] or said[10] or said[11] or len(said) > 12 and said[12]:
         fail('walls', "a bridge's walls line says its block, its foot and whether it is weathered so far")
     box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
     floor, look = got.get('floor', (None, None, 1, None)), theme.get('floor', (None, None))
