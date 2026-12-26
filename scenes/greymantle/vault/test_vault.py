@@ -1,4 +1,4 @@
-"""Jarngard standard chunk vault: the rule checks and the approved counts.
+"""Greymantle standard chunk vault: the rule checks and the approved counts.
 
 Every core option builds with no rule problems (at most 9 double chests per golem, 2 clear
 rows over every tread, solid under every tread, every column reachable from the door, no
@@ -7,7 +7,7 @@ vault cell touching the stair or landing); the counts are the approved ones (cor
 unbroken hopper column; the recommended slots reach all 30 chests; both feeds stay within
 the line limit; the farmhouse example fits with its own stair (36, 4 golems).
 
-    python -m pytest scenes/jarngard/vault/test_vault.py -q
+    python -m pytest scenes/greymantle/vault/test_vault.py -q
 """
 import os
 import sys

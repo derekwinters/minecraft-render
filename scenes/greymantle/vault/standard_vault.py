@@ -1,19 +1,19 @@
-"""Jarngard standard chunk vault: renders. The builder, every design constant and the rule
+"""Greymantle standard chunk vault: renders. The builder, every design constant and the rule
 checks are in vault_kit.py; the constants here only say what to show.
 
-    python -m blockrender scenes/jarngard/vault/vault_standard.py
+    python -m blockrender scenes/greymantle/vault/standard_vault.py
 
-    out/vault_standard_sheet.png         the standard on one sheet: plan, cutaway, section,
+    out/standard_vault_sheet.png         the standard on one sheet: plan, cutaway, section,
                                          network and the key numbers
-    out/vault_standard_plan.png          one chunk at vault level (corner core)
-    out/vault_standard_iso.png           cutaway from the north-west
-    out/vault_standard_section.png       stepped section looking east, with the level ruler
-    out/vault_standard_network.png       3 x 2 chunks: halls join on every chunk line
-    out/vault_standard_core_options.png  the 7 core positions and the 8 orientations
-    out/vault_standard_copper_slots.png  the 13 copper chest slots, recommended 4 ringed
-    out/vault_standard_feed.png          section: hidden wall feed and the open ceiling line
-    out/vault_standard_farmhouse.png     worked example: the farmhouse cottage, 2 plans
-    out/vault_standard_farmhouse_iso.png worked example: the farmhouse lifted off its vault
+    out/standard_vault_plan.png          one chunk at vault level (corner core)
+    out/standard_vault_iso.png           cutaway from the north-west
+    out/standard_vault_section.png       stepped section looking east, with the level ruler
+    out/standard_vault_network.png       3 x 2 chunks: halls join on every chunk line
+    out/standard_vault_core_options.png  the 7 core positions and the 8 orientations
+    out/standard_vault_copper_slots.png  the 13 copper chest slots, recommended 4 ringed
+    out/standard_vault_feed.png          section: hidden wall feed and the open ceiling line
+    out/standard_vault_farmhouse.png     worked example: the farmhouse cottage, 2 plans
+    out/standard_vault_farmhouse_iso.png worked example: the farmhouse lifted off its vault
 
 Every view is drawn world-true (castlekit/handed.py: the design frame mirrored in x), so
 in the plans north (the front) is at the bottom and east on the left.
@@ -33,8 +33,8 @@ from castlekit.handed import L                          # noqa: E402
 from PIL import Image, ImageDraw                        # noqa: E402
 
 OUT = os.environ.get('OUT', 'out')
-TILES = os.path.join(OUT, '_vault_standard')
-PREFIX = 'vault_standard'
+TILES = os.path.join(OUT, '_standard_vault')
+PREFIX = 'standard_vault'
 PLAN_SCALE = 56          # ESTIMATE (view only): px per block, one-chunk plans
 ISO_SCALE = 48           # ESTIMATE (view only)
 ISO_YAW = 28             # ESTIMATE (view only)
@@ -468,7 +468,7 @@ def farmhouse():
     W = max(p.width for p in ps) + 2 * pad
     sheet = Image.new('RGB', (max(W, 1900), th + sum(p.height for p in ps) + 2 * pad), BG)
     d = ImageDraw.Draw(sheet)
-    d.text((pad, 22), 'Worked example: the farmhouse cottage (ward 1, plot 3, 2) over the '
+    d.text((pad, 22), 'Worked example: the farmhouse cottage (Jarngard ward 1, plot 3, 2) over the '
            'standard vault', font=font(34), fill=INK)
     d.text((pad, 72), 'Its own cellar stair is the core. One scale, north at the bottom, east on the '
            'left. Blue: house walls. Purple: deposit barrel. Red: stair opening.',
@@ -520,7 +520,7 @@ def farmhouse_iso():
 
 # ---------------------------------------------------------------- the standard sheet
 SHEET_RULES = [
-    'Dig every chunk Y 84..92 (g = Y 93) before building. Vault walk g-6 (Y 87), 4 clear rows.',
+    'Dig every chunk g-9..g-1 before building (Jarngard: Y 84..92, g = Y 93). Vault walk g-6, 4 clear rows.',
     'Outer row of each chunk = hall: neighbours join into 2-wide halls on every chunk line.',
     'Ring 1 thick on rows 1 / 14; vault 12 x 12 on rows 2..13; chests 3 high on the Model one room rules.',
     'Core: corner standard (30 double chests, 4 golems), 8 orientations; slide in 2 (36) or 4 / middle (33);',
@@ -550,7 +550,7 @@ def sheet():
     Hh = head_h + 2 * cap + sum(rh) + 3 * pad + rules_h
     s = Image.new('RGB', (W, Hh), BG)
     d = ImageDraw.Draw(s)
-    d.text((pad, 28), 'Jarngard standard chunk vault', font=font(46), fill=INK)
+    d.text((pad, 28), 'Greymantle standard chunk vault', font=font(46), fill=INK)
     y = head_h
     for r in range(2):
         for c in range(2):

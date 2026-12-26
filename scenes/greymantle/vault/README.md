@@ -1,30 +1,31 @@
 # Standard chunk vault
 
-Every Jarngard plot is one chunk, and every chunk is dug out and fitted with the same vault
-**before** its building goes up. Every vault then joins the underground hall network right
+The greymantle plot is one chunk, and a city built in the style digs out every chunk and fits
+it with the same vault **before** its building goes up. Every vault then joins the underground hall network right
 away, and the building above only has to cover a few fixed cells: the stair opening and one
 deposit barrel per copper chest. Derek approved the standard in Dec 2026.
 
 The builder, every constant with its source and the rule checks are in `vault_kit.py`. The
-renders come from `vault_standard.py` (`python -m blockrender scenes/jarngard/vault/vault_standard.py`).
+renders come from `standard_vault.py` (`python -m blockrender scenes/greymantle/vault/standard_vault.py`).
 The tests are in `test_vault.py`.
 
 **Frame.** Plot-local x 0..15 runs west to east and z 0..15 runs from the front (north,
-z 0) to the back. y is relative to the ground walking level g (g = world Y 93). Ranges are
+z 0) to the back. y is relative to the ground walking level g; every level here is given against g, so the
+standard fits any city (Jarngard sets g = world Y 93: [Jarngard notes](../../jarngard/README.md#standard-chunk-vault)). Ranges are
 inclusive. "Walk g-6" means the floor block is at g-7. The renders are world-true: in the
 plans north is at the bottom and east is on the left, as in game.
 
 **Sources.** USER = stated or approved by Derek. MODEL = the golem house "Model one room"
-(`scenes/greymantle/GOLEM_VARIANTS.md`). RESEARCH = copper golem behaviour (minecraft.wiki
+(`../GOLEM_VARIANTS.md`). RESEARCH = copper golem behaviour (minecraft.wiki
 "Copper Golem"). CODE = read from the cottage kit. ESTIMATE = chosen while planning.
 
 ## Dimensions
 
 | Item | Value | Source |
 |---|---|---|
-| Dig | the whole chunk from Y 84 to Y 92 (g-9 .. g-1, 9 layers), then build back up | USER |
+| Dig | the whole chunk from g-9 to g-1 (9 layers; Jarngard Y 84..92), then build back up | USER |
 | Plot | 1 chunk, 16 x 16; 2-block lane border; usable 12 x 12 at x, z 2..13 | USER |
-| Levels | vault walk g-6 (Y 87), 4 clear rows g-6..g-3; ceiling slab g-2..g-1 (g-1 = building floor row); floor slab g-8..g-7, stepped down to g-9 under chests, pillars and strips | MODEL |
+| Levels | vault walk g-6 (Jarngard Y 87), 4 clear rows g-6..g-3; ceiling slab g-2..g-1 (g-1 = building floor row); floor slab g-8..g-7, stepped down to g-9 under chests, pillars and strips | MODEL |
 | Hall | each chunk's outer row (x 0, x 15, z 0, z 15), walk g-6, 4 clear rows, solid ground below | USER |
 | Joined hall | 2 wide on every chunk line, under the middle of the 4-wide lane; 2 x 2 crossings at the chunk corners | USER |
 | Hall lighting | 1 lantern per hall row at g-3; on a joined hall they alternate sides about every 6 blocks | ESTIMATE |
@@ -118,7 +119,8 @@ Counts: a full-size building on slots 1, 3, 5, 13 with wall barrels uses 23 hopp
 
 ## Worked example: the farmhouse cottage
 
-Ward 1 plot (3, 2), white pale oak, **at its current position** (CODE: cottage kit design
+The greymantle cottage module, white pale oak, on Jarngard ward 1 plot (3, 2) **at its current
+position** (CODE: cottage kit design
 `a`). Its own cellar stair (x 10, 7 treads, iron door (9, 3)) is a standard straight core
 with its landing on the front ring and an arch (10, 1) into the front hall: no move and no
 passage. The vault holds **36 double chests and 4 golems** (bays W 9, K 9, E 9, F 3, C 3,
@@ -132,17 +134,10 @@ This is drawn as an example only: the cottage kit's own whole-plot cellar is unc
 
 ## Open points
 
-- **Stonemason vault (built).** Its ring is on the plot edge, so its chunk has no hall rows
-  and the grid has a hole there. Joining it needs a 2-high doorway through its ring into a
-  neighbour's hall row (behind a door if golems can reach it), at the cost of a column there.
-- **Outer halls vs the curtain.** The outermost chunks' outer hall rows run into the curtain
-  foundations: seal the outer row, or end the network one chunk short. Both need the
-  curtain's footing depth against g-9.
-- **Hall-only chunk type.** Streets, squares and gates still need a chunk type that carries
-  the halls through (hall rows plus solid fill or a plain ring).
 - **Golem behaviour to test in game** before copying the vault: whether a golem on the
   sunken strip (block g-7) can use the top chest (g-5) under the 1-above reach rule (if not,
   drop the strip or make the runs 2 high); nearest-first chest choice; item frames on a
   hopper face.
-- **Already-built hallways** may not line up with the chunk-line halls; check them before
-  digging the next chunk.
+- City-specific points (where the hall network meets built vaults, walls and streets) live
+  with the city: Jarngard's are in its
+  [README](../../jarngard/README.md#standard-chunk-vault).

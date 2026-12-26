@@ -1,6 +1,7 @@
-"""Jarngard standard chunk vault: the builder, every design constant and the rule checks.
+"""Greymantle standard chunk vault: the builder, every design constant and the rule checks.
 
-Every Jarngard plot is one chunk (16 x 16) and is dug out before its building goes up. Each
+The style's plot is one chunk (16 x 16); a city built in greymantle digs each chunk out
+before its building goes up. Each
 chunk gets the same vault: its outermost row on all 4 sides is hall, so 2 neighbours' edge
 rows join into one 2-wide hall on every chunk line (under the lanes); a 1-thick vault ring
 seals a 12 x 12 vault under the usable 12 x 12, built on the golem house "Model one room"
@@ -8,11 +9,13 @@ chest rules (3 high, spacers, sunken strips, L-pillars, frame band). A parametri
 core holds the stair, the landing with open arches into the halls and the one iron door.
 Copper chests sit in wall slots with their hoppers flush in the wall; a deposit barrel can
 stand anywhere on the building floor (hidden feed where possible, otherwise a hopper line
-seen in the vault ceiling). The rules are written up in VAULT_STANDARD.md.
+seen in the vault ceiling). The rules are written up in README.md.
 
 Frame: plot-local x 0..15 west -> east (the ward's design frame, as every greymantle kit),
 z 0..15 from the front (north, z 0) to the back, y relative to the ground walking level g
-(g = 0 = world Y 93). Inclusive ranges. "Walk g-6" = floor block at g-7. Renders mirror x
+(g = 0; every level here is relative to g, so the kit is city-neutral. Jarngard sets
+g = world Y 93, see scenes/jarngard/README.md). Inclusive ranges. "Walk g-6" = floor block
+at g-7. Renders mirror x
 for the view only (castlekit/handed.py), so they read as the world.
 
 Sources: USER = stated or approved by Derek; MODEL = golem house "Model one room"
@@ -39,10 +42,11 @@ from golem_house import u1_columns, BUTTON                       # noqa: E402
 from vault_palettes import OPTIONS as VAULT_PALETTES             # noqa: E402
 
 # ---------------------------------------------------------------- plot and levels
-G_WORLD_Y = 93           # USER: ground walking level g = world Y 93
+G_WORLD_Y = 93           # USER (Jarngard): g = world Y 93; used only for the world Y labels on
+#                          the section ruler. Another city sets its own g.
 CHUNK = 16               # USER: every plot is exactly one chunk
 USABLE = (2, 13)         # USER: 2-block lane border, usable 12 x 12 at x, z 2..13
-DIG_Y = (84, 92)         # USER: dig the whole chunk from Y 84 to Y 92 (g-9 .. g-1)
+DIG = (-9, -1)           # USER: dig the whole chunk from g-9 to g-1 (Jarngard: Y 84..92)
 B = -6                   # MODEL: vault walk g-6 (4 clear rows g-6..g-3)
 LOW = B - 1              # MODEL: bottom chest row and sunken strip walk g-7
 BAND = B + 2             # MODEL: frame band (item frames) g-4
@@ -529,7 +533,8 @@ def reach(info, picks):
 
 
 # ---------------------------------------------------------------- the farmhouse example
-# Ward 1 placement 'farmhouse' (wards/v10_ward.json): farmhouse cottage, white pale oak, plot
+# A greymantle module example: the farmhouse cottage (the cottage module, white pale oak) as
+# placed on Jarngard ward 1 (placement 'farmhouse' in wards/v10_ward.json), plot
 # (3, 2). Its own position is kept; its own cellar stair is the core (CODE, cottage kit).
 # Drawn here as a worked example only: the cottage kit's cellar is not replaced.
 FARM_DESIGN = 'a'                # CODE: variant white-pale-oak = cottage_kit design 'a'

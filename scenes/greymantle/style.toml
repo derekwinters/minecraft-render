@@ -2,7 +2,7 @@
 # stone bricks, cobblestone base, polished diorite and deepslate-brick accents,
 # deepslate-tile roofs) and every building and structure built in it. Each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, butcher, apiary, bank, barracks, windmill, bridges, path)
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, butcher, apiary, bank, barracks, windmill, bridges, path, standard chunk vault)
 # and the mini gate between wards, each standalone design with its
 # kit code and README in its own subfolder. No whole-style render: the layouts (ward 1,
 # ward 2, the wards 1 to 4 site plan) belong to Jarngard, the city built in this style
@@ -13,7 +13,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: the curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the butcher, the apiary, the bank (small and large), the barracks, the windmill, the logging hut, the bridges and the path."
+summary = "The grey stone castle style: the curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the butcher, the apiary, the bank (small and large), the barracks, the windmill, the logging hut, the bridges, the path and the standard chunk vault."
 order = 10
 hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
@@ -1270,3 +1270,27 @@ exports = [
 ]
 hero = "path_finished_iso.png"
 readme = "path/README.md"
+
+# Standard chunk vault (APPROVED by Derek, Dec 2026): every chunk dug g-9..g-1 (Jarngard
+# Y 84..92) before its building; outer row = hall (2-wide halls on every chunk line),
+# 1-thick ring, 12 x 12 vault on the Model one room rules, parametric stair core, copper chests in wall slots. Builder,
+# constants with sources and rule checks in vault/vault_kit.py; rules in vault/README.md.
+[[module]]
+id = "standard-vault"
+title = "Standard chunk vault"
+summary = "The vault a city digs under every chunk before its building goes up (Jarngard builds every chunk on it): each chunk's outer row is hall, so neighbours join into 2-wide halls on every chunk line; a 1-thick ring seals a 12 x 12 golem vault (30 to 36 double chests, 4 copper golems) under a stair core that can sit in any corner, slide along a wall or go deep, with copper chests hidden in wall slots and a deposit barrel anywhere on the building floor."
+scene = ["vault/standard_vault.py"]
+outputs = [
+  { glob = "out/standard_vault_sheet.png", caption = "The standard on one sheet: plan, cutaway, section, the 3 x 2 chunk network and the key rules" },
+  { glob = "out/standard_vault_plan.png", caption = "One chunk at vault level with the corner core: halls, ring, stair and landing, iron door, 30 double chests and the 4 copper chests in wall slots (north at the bottom, east on the left)" },
+  { glob = "out/standard_vault_iso.png", caption = "Cutaway from the north-west, ceiling off: hall, arches, stair, iron door, chest bays and a hopper column flush in the back wall" },
+  { glob = "out/standard_vault_section.png", caption = "Stepped section looking east with the level ruler (g and world Y): 2-wide halls, arch, iron door, stair headroom, chest column and sunken strip" },
+  { glob = "out/standard_vault_network.png", caption = "3 x 2 chunks: identical vaults whose outer rows join into 2-wide halls on every chunk line, with 2 x 2 crossings at the chunk corners" },
+  { glob = "out/standard_vault_core_options.png", caption = "The 7 core positions at one scale (corner, out 1, in 2, in 4, middle, deep straight, deep U-stair) with their chest and golem counts, and the 8 orientations of the corner core" },
+  { glob = "out/standard_vault_copper_slots.png", caption = "The 13 standard copper chest slots of the corner vault (spacer, corner-pillar and core-wall slots); the recommended set 1, 3, 5, 13 ringed" },
+  { glob = "out/standard_vault_feed.png", caption = "Feed section: a barrel set in a wall over a slot needs no line; a barrel anywhere on the floor feeds through a hopper line at g-2 that shows in the vault ceiling" },
+  { glob = "out/standard_vault_farmhouse.png", caption = "Worked example: the greymantle farmhouse cottage on Jarngard ward 1 plot (3, 2) unmoved, its own cellar stair as the core; main floor and vault plans (36 double chests, 4 golems)" },
+  { glob = "out/standard_vault_farmhouse_iso.png", caption = "Worked example: the farmhouse lifted off its vault, barrel lines dropping to the copper chests in the walls" },
+]
+hero = "standard_vault_sheet.png"
+readme = "vault/README.md"
