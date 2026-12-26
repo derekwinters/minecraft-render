@@ -244,13 +244,13 @@ def placed_window_labels(b, view):
         for r in win.rows['towers']:
             out.append(L(f"{'Slit' if win.slits else 'Window'} at row {r} (y = {x.base + r})",
                          (tb.x0 + tb.width / 2, x.base + r + 0.5, tb.z0), side='left'))
-    for sl in [sl for sl in win.wall_slits if sl.wall == 'front']:   # a wall's slits of their own (step 134)
-        for r in sl.rows:
-            cx, cy, cz = min(c for c in sl.cells if c[1] == x.base + r)
-            tall = sl.tall or win.of(0, 'tall')
-            out.append(L(f"{'Open slits' if sl.open else 'Slits'} {tall} tall at {', '.join(map(str, sl.at))} "
-                         f"from the left corner, row {r} (y = {cy} to {cy + tall - 1})",
-                         (cx + 0.5, cy + tall / 2, cz), side='left'))
+    for sl in [sl for sl in win.wall_slits if sl.wall == 'front']:   # a wall's slits of their own (step 134):
+        tall = sl.tall or win.of(0, 'tall')                            # one label a set, at its lowest row's
+        cx, cy, cz = min(c for c in sl.cells if c[1] == x.base + sl.rows[0])   # first slit (one a row
+        spans = ' and '.join(f'{x.base + r} to {x.base + r + tall - 1}' for r in sl.rows)   # would repeat its head)
+        out.append(L(f"{'Open slits' if sl.open else 'Slits'} {tall} tall at {_and(list(map(str, sl.at)))} "
+                     f"from the left corner at rows {_and(list(map(str, sl.rows)))} (y = {spans})",
+                     (cx + 0.5, cy + tall / 2, cz), side='left'))
     if win.up > 1 and fronts:
         cx, cy, cz = fronts[0]
         out.append(L(f'{win.up} up: from y = {cy}, the floor at y = {x.base}', (cx + 0.5, cy + 0.5, cz), side='left'))
@@ -716,6 +716,11 @@ def frontispiece_labels(b, view):
                      + (f', {nice(f.coping) if f.coping != "yes" else "the walls\'"} coping' if f.coping else ''),
                      (lx, base + f.tall + 0.5, near), side='left'))
     return out
+
+
+def _and(items):
+    """['4', '8', '15'] -> '4, 8 and 15'."""
+    return ', '.join(items[:-1]) + ' and ' + items[-1] if len(items) > 1 else items[0]
 
 
 def tower_lines(b):
