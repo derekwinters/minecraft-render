@@ -3031,6 +3031,25 @@ class Step56FlushEaves(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep56(unittest.TestCase):
+    def test_a_flush_steep_gable_keeps_its_ridge_and_chimney(self):
+        a = compile_file(os.path.join(STEPS, 'step27_steep_roof.mason'))
+        b = compile_file(os.path.join(STEPS, 'step56b_flush_gable.mason'))
+        self.assertEqual((b.roof.ridge_y, b.chimney.top), (a.roof.ridge_y, a.chimney.top))
+        tiles = [p for p, blk in b.world.items() if blk.name.startswith('deepslate_tile')]
+        self.assertEqual(min(p[2] for p in tiles), b.box.storey_box(1).z0)   # the jettied front, no further
+
+    def test_eaves_said_as_there_point_to_flush(self):
+        for said in ('with eaves', '1 block overhang', 'overhang of 2', 'eaves'):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + 'roof: gable, ' + said + '\n')
+            self.assertIn("for none, write it like 'roof: gable, oak, flush'", str(cm.exception))
+        for line in ('eaves: none', 'verge: flush'):
+            with self.subTest(line), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + line + '\n')
+            self.assertIn('the eaves go on the roof line', str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

@@ -735,6 +735,19 @@ outputs = [
   { glob = "out/mason_step56_flush_eaves_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step56b-flush-gable"
+title = "Mason step 56b: a steep gable with no overhang"
+scene = [{ path = "mason/mason_steps.py", args = ["step56b_flush_gable"] }]
+outputs = [
+  { glob = "out/mason_step56b_flush_gable_iso.png", caption = "Isometric view: the steep slate gable flush with the walls and the gable ends" },
+  { glob = "out/mason_step56b_flush_gable_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step56b_flush_gable_side.png", caption = "Cut through the door, seen from the left: the jettied storey's roof starts on its walls" },
+  { glob = "out/mason_step56b_flush_gable_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step56b_flush_gable_hearth.png", caption = "The hearth from inside, a slice by its wall" },
+  { glob = "out/mason_step56b_flush_gable_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

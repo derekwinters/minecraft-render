@@ -1,0 +1,16 @@
+# Step 56b: the step 27 house with its steep gable flush: the eaves and
+# the gable ends in line with the walls, as the greymantle kitchen
+# house's slate roof is. The ridge and the chimney's top stay where
+# they were.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall per storey
+storeys: 2
+raised: 1 block on cobblestone
+cellar: 3 tall
+walls: stone bricks, cobblestone at the foot, calcite upstairs
+jetty: 1 block at the front
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, deepslate tiles, steep, no overhang
+chimney: left, stone bricks, with a hearth

@@ -69,6 +69,8 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
         "'chimney: inside, left, 2 wide'",
     ('wing roof', 'shed'): "the wing's roof goes on the roof line, like 'roof: gable, oak, shed on the wing'",
     ('ridge',): "the ridge goes on the roof line, like 'roof: gable, oak, ridge front to back'",
+    ('eaves', 'eave', 'verge', 'verges'): "the eaves go on the roof line: a roof overhangs by a block, "
+        "or for none, 'roof: gable, oak, flush'",
     ('posts upstairs', 'battens', 'batten', 'studs', 'timber frame', 'timber framing', 'half timbering', 'frame'):
         "posts along the walls go on the walls line, like 'walls: calcite, dark oak posts every 3 upstairs'",
     ('band', 'girt', 'string course', 'belt course', 'stripe'):

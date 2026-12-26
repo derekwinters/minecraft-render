@@ -3149,3 +3149,18 @@ built this way.
 
 Every earlier file still compiles to exactly the same blocks.
 
+### Refinement after step 56
+
+Wrote the flush roof the ways a reader might, on the step 27 house's
+steep gable (`step56b_flush_gable.mason`: `roof: gable, deepslate
+tiles, steep, no overhang`). The ridge (y 15) and the chimney's top
+(y 17) stay where they were; the jettied storey's roof starts on its
+own front wall. No other file needed a change; every file still
+compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `roof: gable, with eaves` (or `eaves`, `1 block overhang`, `overhang of 2`): "... is extra" | "a roof overhangs the walls by one block already; for none, write it like 'roof: gable, oak, flush'" | A reader who thinks of the eaves says them; the message names the one choice there is. |
+| an `eaves:` (or `eave:`, `verge:`) line: "unknown word" | "the eaves go on the roof line ..." | As `ridge:` points to the roof line. |
+| the roof's label added "no overhang" | the line alone | The line already says it, word for word. |
+

@@ -66,8 +66,7 @@ def roof_fact(roof):
         return f'slabs at y = {roof.ridge_y}, on the walls'
     if roof.style == 'shed':
         return f'back edge at y = {roof.ridge_y}'
-    return f'ridge at y = {roof.ridge_y}' + (', 2 up for each 1 in' if roof.steep else '') + \
-        (', no overhang' if roof.flush else '')
+    return f'ridge at y = {roof.ridge_y}' + (', 2 up for each 1 in' if roof.steep else '')
 
 
 def nice(block):
