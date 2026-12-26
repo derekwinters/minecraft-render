@@ -168,7 +168,8 @@ def _labels(b, view):
     if x.open and not top:                            # an open wall: its first post, mid-height
         sides = 'all round' if len(x.open) == 4 else 'at the ' + ' and '.join(x.open)
         timber = x.posts and set(x.open) & set(x.posts_at or x.open)   # posts stand in it: the beam is theirs
-        fact = (f'open {sides}: {nice(x.posts)} posts and beam at y = {x.top}' if timber else
+        fact = (f'open {sides}: a {nice(x.beam_block)} beam at y = {x.top}' if x.beam_block else
+                f'open {sides}: {nice(x.posts)} posts and beam at y = {x.top}' if timber else
                 f'open {sides}: posts, a beam at y = {x.top}' if x.beam else
                 f'open {sides}: posts to y = {x.top}, the roof on them')
         out.append(L(line(b, 'walls', fact),

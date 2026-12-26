@@ -79,6 +79,16 @@ def read_walls(src, n, value):
         _err(src, n, f"'{beamless[0]}': the beam runs along the top of an open wall: write it like "
                      f"'walls: open, no beam'")
     value = ', '.join(p for p in parts if p not in beamless)
+    beam = None
+    for p in _phrases(value):                           # 'dark oak log beam': the beam of its own block
+        if m := re.fullmatch(r'(?:an? |the )?(?:(.+?) (?:beams?|plates?)|(?:beams?|plates?) of (.+?))', p):
+            if not opened:
+                _err(src, n, f"'{p}': the beam runs along the top of an open wall: write it like "
+                             f"'walls: open, dark oak log beam'")
+            if beamless:
+                _err(src, n, f"'{p}': the line says 'no beam' too: keep one")
+            beam = _block(src, n, m[1] or m[2])
+    value = ', '.join(p for p in _phrases(value) if not re.fullmatch(r'(?:an? |the )?(?:.+? (?:beams?|plates?)|(?:beams?|plates?) of .+)', p))
     weathered, value = _flag(src, n, value, WEATHERED)
     _no_stray_not(src, n, value, ['weathered'])
     post = r'(?:posts?|battens?|studs?)'
@@ -127,7 +137,7 @@ def read_walls(src, n, value):
         got[kind] = '' if p.startswith('no ') else m[1] or m[2]
     foot = '' if got.get('foot') == '' else _block(src, n, got.get('foot'))   # 'no foot': '', over a theme's
     return (_block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered, got.get('band'),
-            got.get('posts'), opened, not beamless)
+            got.get('posts'), opened, not beamless, beam)
 
 
 def read_corners(src, n, value):
@@ -190,7 +200,7 @@ def dress_box(box, got, theme, fail):
     are weathered: each the file's, else the theme's. Walls upstairs written
     in the file need an upstairs, and walls the file calls weathered a block
     with cracked or mossy kinds (the theme's weathering takes where it can)."""
-    said = got.get('walls', (None,) * 6 + ((), True))
+    said = got.get('walls', (None,) * 6 + ((), True, None))
     box.walls, box.foot, box.upstairs = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
     box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
     floor, themed = got.get('floor', (None, None)), theme.get('floor', (None, None))
@@ -202,7 +212,7 @@ def dress_box(box, got, theme, fail):
     box.upper_corners = box.upper_corners or ''
     box.band, box.band_at = said[4] or ('', '')
     box.posts, box.posts_every, box.posts_up, box.posts_at, box.posts_from = said[5] or ('', 0, False, (), '')
-    box.open, box.beam = said[6], said[7]
+    box.open, box.beam, box.beam_block = said[6], said[7], said[8] or ''
     if len(box.open) == 4:                              # open all round: no foot, on the ground
         box.foot = '' if said[1] is None else box.foot
         box.floor = '' if floor[0] is None else box.floor
@@ -308,7 +318,7 @@ def open_walls(w, box):
                     if got and got.name != box.posts:
                         w.remove(x, y, z)
                 if box.beam:
-                    w.put(x, top, z, box.posts if timber else box.corners_of(i), axis=axis)
+                    w.put(x, top, z, box.beam_block or (box.posts if timber else box.corners_of(i)), axis=axis)
                 elif (got := w.get(x, top, z)) and got.name != box.posts:   # 'no beam': open to the roof
                     w.remove(x, top, z)
     if box.posts and not box.posts_up:                  # a post in an open wall: from the ground to the plate

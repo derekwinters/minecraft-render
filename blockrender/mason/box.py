@@ -42,6 +42,7 @@ class Box:
     upper: int = 0        # the walls' height upstairs, a half storey under the roof; 0 means `height`
     corners_out: bool = False   # corner posts standing out of the walls, 2 x 2 pilasters
     pier: str = ''        # the block each corner post stands on, its lowest block; '' none
+    beam_block: str = ''  # an open wall's beam; '' : the posts' (or the corners') block
     band: str = ''        # a row of another block round the walls at the upper floor; '' means none
     band_at: str = ''     # 'at' the upper floor, or 'under' it (the ground storey's top row)
     posts: str = ''       # a post of this block every `posts_every` blocks along each wall; '' means none

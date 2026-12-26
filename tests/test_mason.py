@@ -3968,6 +3968,27 @@ class Step71PostsOnPiers(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class RefinementAfterStep71(unittest.TestCase):
+    def test_a_beam_of_another_wood(self):
+        b = compile_file(os.path.join(STEPS, 'step71b_beam_of_another_wood.mason'))
+        x, w = b.others['shed'].box, b.world
+        self.assertEqual(x.beam_block, 'dark_oak_log')
+        self.assertEqual(w.get(x.x0 + 1, x.top, x.z0).name, 'dark_oak_log')
+        self.assertEqual(w.get(x.x0, 1, x.z0).name, 'spruce_log')                # the posts stay spruce
+
+    def test_said_other_ways(self):
+        for said in ('open, dark oak log beam', 'open, beam of dark oak logs', 'open, a dark oak log plate'):
+            b = compile_text(BOX.replace('walls: stone bricks\n', '') + f'walls: {said}\n')
+            self.assertEqual(b.box.beam_block, 'dark_oak_log', said)
+
+    def test_errors(self):
+        for said, msg in (('stone bricks, oak beam', "'walls: open, dark oak log beam'"),
+                          ('open, no beam, oak beam', "'no beam' too")):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text(BOX.replace('walls: stone bricks\n', '') + f'walls: {said}\n')
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
