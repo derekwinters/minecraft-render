@@ -367,7 +367,7 @@ id = "gatehouse-mason"
 title = "Gatehouse in Mason (a box with a gate passage, towers at its front corners and curtain stubs)"
 scene = "gatehouse.mason"
 outputs = [
-  { glob = "out/gatehouse_mason_compare.png", caption = "The Python twin-tower gatehouse with its curtain stubs (left) and the same form written in Mason, gatehouse.mason (right): a body 12 x 7 of two storeys on floors 2 thick, the 4-wide arched passage with a portcullis, a crenellated tower at each front corner a storey taller, the crenellated deck, and a wall run of 6 each side; the towers stand a block out of both walls (the Python's 2 out at the front only), no corbelled tops, surround, banners or torches" },
+  { glob = "out/gatehouse_mason_compare.png", caption = "The Python twin-tower gatehouse with its curtain stubs (left) and the same form written in Mason, gatehouse.mason (right): a body 12 x 7 of two storeys on floors 2 thick, the 4-wide arched passage with a portcullis, a crenellated tower at each front corner a storey taller, the crenellated deck, and a wall run of 6 each side; the towers stand 2 out at the front and flush at the sides as the Python's; no corbelled tops, surround, banners or torches" },
   { glob = "out/gatehouse_mason_iso.png", caption = "The Mason gatehouse; each label quotes its line of gatehouse.mason" },
   { glob = "out/gatehouse_mason_front.png", caption = "Front elevation with rulers" },
   { glob = "out/gatehouse_mason_section.png", caption = "Cut through the middle, seen from the front: the passage under the floors" },
@@ -384,7 +384,7 @@ id = "mini-gate-mason"
 title = "Mini gate in Mason (a stretch of curtain with its seam tower opened as a passage)"
 scene = "mini-gate/mini_gate.mason"
 outputs = [
-  { glob = "out/mini_gate_mason_compare.png", caption = "The Python mini gate, form A (left), and the same form written in Mason, mini_gate.mason (right): a wall run 27 long, 4 thick, its walk behind a corbelled parapet with a rail, buttresses every 10, the seam tower 4 wide standing 2 out, its ground storey opened as a 2-wide arched passage with a portcullis; no plinth, crenellated tower top, arch rings, wall rail, lantern posts or banners" },
+  { glob = "out/mini_gate_mason_compare.png", caption = "The Python mini gate, form A (left), and the same form written in Mason, mini_gate.mason (right): a wall run 28 long, 4 thick, its walk behind a corbelled parapet with a rail and the stone wall rail on it, a block post every 5 and a lantern post every 10, buttresses every 10, the seam tower 4 wide standing 2 out, crenellated on a stone deck, its ground storey opened as a 2-wide arched passage with a portcullis; no plinth, arch rings, merlon copings or banners" },
   { glob = "out/mini_gate_mason_iso.png", caption = "The Mason mini gate; each label quotes its line of mini_gate.mason" },
   { glob = "out/mini_gate_mason_front.png", caption = "Front elevation with rulers" },
 ]

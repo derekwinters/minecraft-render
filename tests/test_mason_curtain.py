@@ -2,6 +2,10 @@
 keeps the ring of the Python curtain (castlekit, ward 1, the "buttressed"
 field face), which is not changed.
 
+Shared blocks from the walking level up: 8544 of 9487 cells (0.90) hold a
+block in both, 4842 the same block (4652 before its towers' floors and
+decks were said in stone bricks, step 110, as the Python's).
+
     python -m pytest -q tests/test_mason_curtain.py
 """
 import os

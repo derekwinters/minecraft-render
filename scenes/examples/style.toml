@@ -2683,6 +2683,16 @@ outputs = [
   { glob = "out/mason_step109_thick_walls_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step110-wall-rail-and-lantern-posts"
+title = "Mason step 110: a wall rail and lantern posts on the walk"
+scene = "mason/step110_wall_rail_and_lantern_posts.mason"
+outputs = [
+  { glob = "out/mason_step110_wall_rail_and_lantern_posts_iso.png", caption = "Isometric view: a stone brick wall rail along the parapet, a block post every 5, a lantern post every 10" },
+  { glob = "out/mason_step110_wall_rail_and_lantern_posts_front.png", caption = "Front elevation with rulers: the lanterns at y 10" },
+  { glob = "out/mason_step110_wall_rail_and_lantern_posts_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

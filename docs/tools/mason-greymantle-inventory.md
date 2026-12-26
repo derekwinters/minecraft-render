@@ -38,9 +38,9 @@ numbers are the open GitHub issues for a gap.
 | Lighthouse | round tower 38 tall, spiral stair, lantern, keeper's cottage | yes (done: `lighthouse/lighthouse.mason`, its stair round a newel up to the lantern on the roof) | the skirt, ledge and bands, slits along the stair, slab landings, the lamp and finial |
 | Apiary | open timber shed over hives, lean-to shed, fenced yard | yes (done: `apiary/apiary.mason`, the lean-to a second building) | the path's walk ring, the hives and flowers |
 | Animal pens | fenced pens with airlock gates, raised coop | nearly (`animal_pens.mason`: the yard, its paths and the three pens with their gates) | the coop on stilts (a building on posts in a yard with no house), airlocks, pergolas |
-| Gatehouse | twin towers flanking a gate passage in the curtain | nearly (`gatehouse.mason`: the body with its arched passage and portcullis, towers at the front corners a storey taller, curtain stubs as wall runs) | towers 2 out at the front and flush at the sides (Mason's stand a block out of both walls), their corbelled tops, the body's corbelled parapet, the diorite surround |
-| Curtain wall | 4-thick wall round the ward, corner and seam towers | nearly (`curtain.mason`: the ring as a wall run, its corbelled crenellated walk and rail, buttresses every 8, corner and seam towers 2 out, the gate passage) | the stone wall rail and lantern posts (ward 1's current face), the towers' corbelled tops (its battered plinth and the corner towers' stair ring done, step 94) |
-| Mini gate | passage through the curtain | nearly (`mini-gate/mini_gate.mason`, form A: a stretch of wall run, its seam tower opened as an arched passage with a portcullis) | a crenellated tower top, the arch rings, the wall rail and lantern posts (its battered plinth done, step 94) |
+| Gatehouse | twin towers flanking a gate passage in the curtain | nearly (`gatehouse.mason`: the body with its arched passage and portcullis, towers at the front corners a storey taller, 2 out at the front and flush at the sides, curtain stubs as wall runs) | the towers' corbelled tops, the body's corbelled parapet, the diorite surround |
+| Curtain wall | 4-thick wall round the ward, corner and seam towers | nearly (`curtain.mason`: the ring as a wall run, its corbelled crenellated walk and rail, buttresses every 8, corner and seam towers 2 out, the gate passage, its towers' floors and decks in stone, step 110) | the stone wall rail and lantern posts in ward 1's current face (a word now, step 110; its Python is the crenellated face), the towers' corbelled tops (its battered plinth and the corner towers' stair ring done, step 94) |
+| Mini gate | passage through the curtain | nearly (`mini-gate/mini_gate.mason`, form A: a stretch of wall run, its seam tower opened as an arched passage with a portcullis) | the arch rings, the merlons' copings (its battered plinth done, step 94; its wall rail and lantern posts, crenellated tower on a stone deck and the Python's length, step 110: 0.93 of its cells shared) |
 | Gate court | paved court with a fountain and stores | yes (done: `gate_court.mason`, a yard on its own: its route, lantern posts, basin and stores cell for cell) | the hitching rail, the stores stacked in the Python's pattern, the basin's stone floor |
 | Food farm | sixteen crop plots in a strip | yes (done: `food_farm.mason`, fifteen plots in pairs round water, a yard on its own) | the berry bed, service bay, lantern posts, cocoa posts |
 | Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | nearly (`cliff-dock/cliff_dock.mason`: the cliff and water, the boathouse, the stair cut down the face with its landings, parapet and foot tunnel, the walkway, fingers, slips and piles cell for cell; 0.96 of all blocks shared, 0.57 of the built ones) | the hoist (post, jib, chain and crate), the loading bay 3 wide and 3 tall, the eaves a row higher, the trees, boats, crates and lanterns in the tunnel |
@@ -74,6 +74,7 @@ numbers are the open GitHub issues for a gap.
 | Quoins | done (`corners: polished diorite, quoins 3 high`, `every other row`, steps 107 to 107b): the tall tower house and both banks | #248 |
 | Column bases and capitals, a cornice | done (`patio: ..., chiseled stone brick bases and capitals, cornice`, steps 108 to 108b, the walls' band along the entablature): both banks | #249 |
 | Walls more than 1 thick | done (`walls: stone bricks, 3 thick`, step 109): the ward keep | #250 |
+| A wall rail with lantern posts on a walk | done (`walk: ..., rail on the parapet, posts every 5, lantern posts every 10`, step 110): the mini gate | #251 |
 | A battered foot | done (`walls: battered`, `battered 3 high`, `tower: ..., battered 1 high`, step 94): the watch tower, the curtain wall and the mini gate written with it; the barracks' base | #233 |
 
 The rest are one module each: a pentice (butcher), sails (windmill), a hoist (cliff dock);
@@ -252,11 +253,11 @@ out, 2 out at the front`; `flush at the sides` too, the gatehouse's gap)
 and a colonnade (#238, `patio: ..., 6 polished diorite columns`), the
 attic a storey set back at the sides (step 98's word). The **large bank**
 is written, `nearly`: its body, attic, towers and colonnade land cell for
-cell. The gatehouse could now say its towers flush at the sides; it is not
-rewritten yet. The large bank is on the docs site with its iso, front
-elevation, section and a comparison with the Python bank; writing it
-moved the ladder out of the back-left tower's corner, where it had been
-buried.
+cell. The gatehouse now says its towers 2 out at the front and flush at
+the sides (Greymantle 64). The large bank is on the docs site with its
+iso, front elevation, section and a comparison with the Python bank;
+writing it moved the ladder out of the back-left tower's corner, where
+it had been buried.
 
 Steps 100 to 100b gave `paths:` paths laid leg by leg (#239: `starting
 at 22 from left and 44 from front, then 20 to the front, then 6 to the
@@ -322,3 +323,8 @@ thick`): inward from the face on every storey and tier, the openings
 through, the floors inside, the ladder on the inside face. The ward
 keep's shell is 3 thick: 0.66 of its cells shared with the Python's, from
 0.39.
+
+Step 110 gave a wall run's walk ward 1's stone wall rail (#251, `walk:
+parapet, rail on the parapet, posts every 5, lantern posts every 10,
+starting 1 from the left`). The mini gate has it, its tower crenellated on
+a stone deck and its stretch the Python's length.

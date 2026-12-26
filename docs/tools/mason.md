@@ -103,7 +103,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `stores` | `stores: 2 wide, 3 deep, 2 from left, 8 from front, barrels and hay` | Optional, in the yard. Yard stores on a patch that big, from that corner: the blocks named in turn like a chequerboard (`hay` and `hay bales` are hay blocks, `crates` barrels), each a block high or `stacked 2 high`. A site may say `stores:` more than once, a patch each; not on a path or anything else standing there. |
 | `lantern posts` | `lantern posts: at 3 and 12 from left, at 5 and 12 from front` | Optional, in the yard. A lantern post at every pair of the places said, each 2 rows of oak fence (or the block named) with a lantern on top, as the paths' posts. `lanterns:` and `lamp posts:` are the same. |
 | `open to` | `room open to: house` | Optional. Takes out the wall this building shares with that one, so the two are one room: between their corner posts, on every storey the two have at one level, a row left over each opening as its lintel, the floors as they were (see [How a building opens into another](#how-a-building-opens-into-another)). Either building may say it (`open to: room` on the house is the same); `joined to`, `open into` and `opens into` are the same. Several are written `open to: house and shed`. |
-| `walk` | `walk: crenellated, railed` | Optional, on a wall run or a bridge. On a bridge, `parapet` (a row of the walls' block, `crenellated` merlons on it) or `railed` (the walls' wall block, or `railed with spruce fence`) runs along both edges of the deck, at the walking level. On a wall run its top row is a walk: `parapet` a row of the walls' block on the field face, `crenellated` merlons on it every other block (`crenellated` alone says both), `railed` a rail of the walls' wall block on the inner face (`railed with spruce fence` names it); `corbelled 1 out` stands the parapet a block out of the field face on a course of upside-down stairs of the walls (`on deepslate brick corbels` names their block), the walk a block wider. `wall walk:` is `walk:`. |
+| `walk` | `walk: crenellated, railed` | Optional, on a wall run or a bridge. On a bridge, `parapet` (a row of the walls' block, `crenellated` merlons on it) or `railed` (the walls' wall block, or `railed with spruce fence`) runs along both edges of the deck, at the walking level. On a wall run its top row is a walk: `parapet` a row of the walls' block on the field face, `crenellated` merlons on it every other block (`crenellated` alone says both), `railed` a rail of the walls' wall block on the inner face (`railed with spruce fence` names it); `corbelled 1 out` stands the parapet a block out of the field face on a course of upside-down stairs of the walls (`on deepslate brick corbels` names their block), the walk a block wider. `rail on the parapet` stands a row of the walls' wall block along the parapet's top in place of merlons (`spruce fence rail on the parapet` names it; `a rail along the parapet` the same); in it, `posts every 5` sets a block of the walls every 5, and `lantern posts every 10` every 10 a block carrying two more of the rail's block and a lantern, the lantern 4 over the walk; the posts are counted along each side from its left (or front) end, `starting 1 from the left` the first that far in (on a wall run only so far). `wall walk:` is `walk:`. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
 after a number may be left out (`raised: 1` is the same).
@@ -8126,3 +8126,70 @@ thick there), the quoins every other 3 rows on the arris, the base tier's
 slits in place of windows, the gatehouse and the belfry. No other file's
 blocks changed.
 
+### Step 110: a wall rail and lantern posts on the walk
+
+Gave a wall run's parapet ward 1's stone wall rail (#251):
+`step110_wall_rail_and_lantern_posts.mason` is the step 93 wall, 44 long,
+with `walk: parapet, corbelled 1 out, railed, rail on the parapet, posts
+every 5, lantern posts every 10, starting 2 from the left`. Along the
+corbelled parapet's top (y 7) a row of stone brick wall; every 5 blocks
+from x 2 in, a block of stone bricks in it; every 10, that block carrying
+two more of the wall and a lantern at y 10, 4 over the walk. The towers'
+floors and decks are stone bricks (`floor: stone bricks, stone bricks
+upstairs, 2 thick`), their merlons on the deck.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `rail on the parapet` | yes | Says where the rail stands; `railed` keeps its meaning, the inner face. |
+| `posts every 5`, `lantern posts every 10` | yes | The yard paths' `lantern posts every 10`, the walls' `posts every 3`. |
+| `starting 1 from the left` | yes | The Python's posts are on the world's grid; a run's own frame needs the first one's place. |
+| `block posts every 5` | no | `posts` alone is a block of the walls already. |
+| a `lantern posts:` line for the walk | no | The yard's word stands lanterns on the ground; these stand in the rail. |
+
+| Choice | Why |
+|---|---|
+| the rail in place of merlons, not with them | Derek's design: no merlons on the rail curtain. |
+| a lantern post a block post with two of the rail's block on it | The wall rail section's (`LANTERN_TOP` 4, "the post the same height as the intermediate post and use 2 fences"). |
+| counted along each side from its left or front corner | One rule for a straight run and a ring; `starting` shifts the grid. |
+| the towers' stone decks from the floor line | The deck is the floor under the merlons; the theme's upstairs floor is spruce, so the file says stone for both floors. No new word. |
+
+The parsed model: `Walk` has four new fields, `top_rail` ('' none, 'wall'
+for the walls' wall block, or a block), `posts`, `lanterns` (0 none) and
+`start`. `parapet_rail` lays the rail and posts. The Build is unchanged. A
+file with no rail on the parapet builds as before: every earlier file
+still compiles to exactly the same blocks.
+
+### Greymantle 63: the mini gate's wall rail, and the towers' stone decks
+
+Step 110 gave the **mini gate** ward 1's stone wall rail, a block post
+every 5 and a lantern post every 10 from x 3 (the world's X ending in 0
+and 5), and its seam tower `crenellated` on a stone deck (`floor: stone
+bricks, stone bricks upstairs, 2 thick`). Its stretch is now 28 long, x 2
+to 29 as the Python's, which puts the tower (x 14 to 17) and its passage
+(x 15 and 16) on the Python's columns. The **curtain wall**'s towers'
+floors and decks are stone bricks too.
+
+| Shared with the Python (from the walking level up) | Before | After |
+|---|---|---|
+| mini gate | 799 of 1049 cells (0.76), 424 the same block | 925 of 991 (0.93), 512 the same |
+| curtain wall | 8544 of 9487 cells (0.90), 4652 the same block | 8544 of 9487, 4842 the same |
+
+The curtain's Python is ward 1's crenellated "buttressed" face, so it
+keeps its merlons; the rail is for the "buttressed_wallrail" face when the
+curtain is written in it. Not yet: the merlons' copings (#210) and the
+corbelled tower tops. No other file's blocks changed.
+
+
+### Greymantle 64: the gatehouse's towers flush at the sides
+
+The **gatehouse**'s towers now say `standing out, 2 out at the front,
+flush at the sides` (step 99's words), as the Python's stand: x 58 to 60
+and 67 to 69 in the ward's frame, flush with the body's side walls, and z
+19 to 21, 2 out of its front. Nothing in the language changed.
+
+| Shared with the Python (from the ground up) | Before | After |
+|---|---|---|
+| gatehouse | 983 of 1535 cells (0.64), 510 the same block | 1108 of 1432 (0.77), 606 the same |
+
+Not yet: the towers' corbelled tops, the body's corbelled parapet and
+small roof, the diorite surround. No other file's blocks changed.
