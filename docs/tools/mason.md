@@ -7762,3 +7762,25 @@ under)` gives each column's underside pair; `build_smooth` lays one
 opening. The Build is unchanged. A file with no `smooth` builds as
 before: every earlier file still compiles to exactly the same blocks.
 
+### Greymantle 59: Derek's arch on the stone bridge
+
+Step 106 gave the **stone arch bridge** its smooth arches: `arches: 3, 17
+wide, on piers 3 thick, polished diorite, smooth`. Each opening is now
+Derek's arch (`arches/arch_17_final.arch`): top slabs over the middle
+three columns, whole blocks either side half a block lower, top slabs
+half a block lower again, a stair at columns 3 and 2, the jamb stair on
+the springing line; polished diorite on the faces, stone brick slabs and
+stairs between. Each opening matches the Python's block for block,
+facing and half too, but the four jamb stairs (deepslate brick in the
+Python) and the two chiseled keystones.
+
+| Shared with the Python | Before | After |
+|---|---|---|
+| built cells from the waterline up | 2307 of 2633 (0.88), 1204 the same, 1974 leaving weathering aside | 2427 of 2633 (0.92), 1402 the same, 2193 leaving weathering aside |
+| every built cell, under the water too | 2757 of 3267 (0.84), 1439 the same | 2877 of 3267 (0.88), 1637 the same |
+
+Not yet: the deepslate brick springers and the chiseled keystone (accent
+blocks on the ring), the piers' feet and cutwaters, the buttresses on the
+20s, the lantern and block posts, the cornice and the kerbs. No other
+file's blocks changed.
+
