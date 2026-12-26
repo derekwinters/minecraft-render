@@ -199,7 +199,9 @@ def _labels(b, view):
     if x.storeys > 1 and not top:
         up = x.storey_base(1)
         each = f'{x.height} tall, {x.upper} upstairs' if x.upper else f'each {x.height} tall'
-        out.append(L(line(b, 'storeys', f'{each}, a floor between'),
+        if x.setback:                                 # where the first tier set back starts
+            each += f', each tier {x.setback} in, a terrace round it'
+        out.append(L(line(b, 'storeys', each if x.setback else f'{each}, a floor between'),
                      (x.x1 + 0.5, up + 1.5, uz) if view == 'front' else (x.x0 + 1.5, up + 2.5, uz),
                      side='right' if view == 'front' else 'left'))
     if x.upstairs and x.storeys > 1 and not top:      # the upper storey's walls and the beam under them

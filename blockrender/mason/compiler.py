@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 
 from ..world import World
 from .balcony import Balcony, build_balcony
-from .box import Box, build_shell, check_half_storey
+from .box import Box, build_shell, build_terraces, check_half_storey, check_set_back
 from .cellar import build_cellar, lay_out_cellar
 from .chimney import Chimney, build_chimney, check_cap, clearance, place_chimney
 from .doors import Door, build_doors, build_upper_doors, check_wing_door, lay_out_doors, lay_out_upper_doors
@@ -35,7 +35,7 @@ from .jetty import check_jetty_fits, lay_out_jetty
 from .patio import Patio, build_deck, build_patio_roof, build_railing
 from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
 from .reading import MasonError, _err
-from .roof import Roof, build_roof, check_spire
+from .roof import Roof, build_roof, check_spire, crenellate
 from .site import CHUNK, Site, check_box_fits, check_box_on_site, lay_ground, place_house
 from .stairs import Stairs, build_way_up, check_stairs
 from .theme import EXAMPLE, find_theme, load_theme
@@ -96,9 +96,10 @@ def compile_text(text, src='<text>', folder=None):
     if 'box' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall'")
     site, box, wing = got.get('site', Site(CHUNK, CHUNK)), got['box'], got.get('wing')
-    box.storeys = got.get('storeys', 1)
+    box.storeys, box.setback, box.setback_every = got.get('storeys', (1, 0, 1))
     check_half_storey(box, fail)
     dress_box(box, got, theme, fail)                    # walls, floor, corners
+    check_set_back(box, got, fail)
     lay_out_jetty(box, got, fail)
     check_box_fits(site, box, fail)
     check_wing_size(site, box, wing, fail)
@@ -144,6 +145,9 @@ def compile_text(text, src='<text>', folder=None):
         build_railing(w, box, patio, gap)
     for b in (box, wing.box) if wing else (box,):
         build_shell(w, b, plinth)
+    if box.setback:                                     # the floor carried out round each tier set back
+        r = got.get('roof')
+        build_terraces(w, box, r and r.parapet and (box.walls, r.crenellated and crenellate))
     if wing:
         open_into_wing(w, box, wing)
     if box.corners_out:                                 # under the roof's eaves, which run over them

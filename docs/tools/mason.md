@@ -59,7 +59,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `theme` | `theme: greymantle` | Optional. The look: what each part is made of when the file doesn't say, read from the theme's file (see [Themes](#themes)). A block written in the file wins. Left out, the theme is `plain`, Mason's own blocks. |
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). |
-| `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. |
+| `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. `set back 2 every 2 storeys` steps them in, tier by tier: every 2 storeys the walls stand 2 blocks further in on every side, the floor round them a terrace (`storeys: 6, set back 2 every 2 storeys`; `every storey` or left out, each storey; `stepping in` and `stepped in` are the same). |
 | `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
@@ -136,6 +136,20 @@ grows with it.
 A ladder, against the back wall in the inside back-left corner, climbs
 from the ground floor through a hole in each floor above. It comes with
 `storeys:`; there is no line for it. `stairs:` replaces it.
+
+### How storeys set back are built
+
+`storeys: 3, set back 2 every storey` builds each storey 2 blocks in
+from the one below on every side; `every 2 storeys` keeps two storeys
+to a tier before the next steps in. Where a tier steps in, the floor
+under it is carried out to the walls of the tier below: a terrace,
+edged with a row of that tier's walls. With a roof `parapet`, each
+terrace gets one too (and with `crenellated`, merlons), so a keep's
+walks match its top. The roof stands on the top tier. The ladder
+climbs in each upper tier's back-left corner, a pier of wall behind it
+where the tier below has no wall there. So far a set-back house can't
+have a jetty, a wing, a tower, a balcony, a chimney, stairs, a half
+storey or corners standing out: each of those meets a wall that moves.
 
 ### How a half storey is built
 
@@ -3381,4 +3395,30 @@ change; every file still compiles to exactly the same blocks.
 The barracks, the watch tower and the curtain still need more than
 merlons (set-back tiers, a lookout stepping out, a wall run); the
 inventory keeps them.
+
+### Step 59: storeys set back
+
+Added a mark to the storeys line (#196), with no new word: `storeys: 3,
+set back 2 every storey` on the step 58 house made 11 x 11. Each storey
+stands 2 blocks in from the one below on every side (11, 7 and 3 wide),
+the floor round each a terrace with a crenellated parapet, as the roof.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `set back 2 every 2 storeys` on the storeys line | yes | How the storeys stack is the storeys line's fact; `set back` is the builder's word, and it reads as one sentence. |
+| `stepping in`, `stepped in`, `set in` | same | What a reader looking at the picture says. |
+| a `tier:` (or `tiers:`) line | no | Twin words: a tier's storeys would be said on two lines, and `storeys:` would have to add them up. |
+| `box: ..., 2 in every 2 storeys` | no | The box line is a size; a set-back is how the storeys stack. |
+| `storeys: 3, 2 in` | no | Says no tier; the message asks for one. |
+| different set-backs at the front and sides (the barracks) | not yet | One rule all round reads simply; a side's own number can come as the windows line's did. |
+
+| Choice | Why |
+|---|---|
+| all round, the same each tier | The keep steps 2 in on every side every 24 blocks. |
+| the terrace's edge and parapet are the lower tier's walls | The lower tier's walls carried up, as the roof's parapet is. |
+| a parapet on a terrace only with the roof's | One edge for the whole house: a keep with a crenellated top has crenellated walks; a house with a gable has plain terraces. |
+| the ladder on a pier in each tier's corner | A ladder needs a wall behind it; the upper tier's corner is where it comes through the floor. |
+| not with a jetty, wing, tower, balcony, chimney, stairs | Each meets a wall that moves; said at the storeys line, one at a time. |
+
+Every earlier file still compiles to exactly the same blocks.
 

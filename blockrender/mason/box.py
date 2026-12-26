@@ -5,8 +5,11 @@
 with the grass). `storeys: 2` stacks a second storey of the same height on
 top, with a one-block floor between them. `2 tall upstairs` on the box
 line makes the storey above a half storey: its walls are 2 high (a knee
-wall) and its room is under the roof. The box is the only line a file
-must have; everything else is added to it.
+wall) and its room is under the roof. `set back 2 every 2 storeys` on the
+storeys line steps the storeys in, tier by tier: every 2 storeys the walls
+stand 2 blocks further in on every side, the floor between left open as a
+terrace. The box is the only line a file must have; everything else is
+added to it.
 """
 import dataclasses
 import re
@@ -43,6 +46,8 @@ class Box:
     posts: str = ''       # a post of this block every `posts_every` blocks along each wall; '' means none
     posts_every: int = 0
     posts_up: bool = False   # the posts on the walls upstairs only
+    setback: int = 0      # blocks each tier stands in from the one below, on every side; 0 means none
+    setback_every: int = 1   # storeys in each tier
 
     def height_of(self, i):
         """Storey i's wall height."""
@@ -57,8 +62,9 @@ class Box:
         as much bigger as the jetty sticks out."""
         j = self.jetty if i else 0
         s = j if self.jetty_sides else 0
-        return dataclasses.replace(self, x0=self.x0 - s, width=self.width + 2 * s, z0=self.z0 - j,
-                                   depth=self.depth + j)
+        k = -self.setback * (i // self.setback_every)     # a tier set back: smaller on every side
+        return dataclasses.replace(self, x0=self.x0 - s - k, width=self.width + 2 * (s + k), z0=self.z0 - j - k,
+                                   depth=self.depth + j + 2 * k)
 
     def walls_of(self, i):
         """The block of storey i's walls."""
@@ -92,14 +98,79 @@ def read_box(src, n, value):
     return Box(size['wide'], size['deep'], size['tall'], upper=upper)
 
 
+SET_BACK = (r'(?:set back|set in|stepping in|stepped in|steps? in)\s+(\d+)(?:\s+blocks?)?'
+            r'(?:\s+(?:on each side|each side|all round|all around))?'
+            r'(?:\s+(?:every|each)\s+(\d+\s+)?storeys?)?')
+
+
 def read_storeys(src, n, value):
-    """'2' -> 2. A cellar is not counted here: it has a line of its own."""
+    """'2' -> (2, 0, 1); '6, set back 2 every 2 storeys' -> (6, 2, 2): how
+    many, how far each tier stands in, and how many storeys a tier holds.
+    A cellar is not counted here: it has a line of its own."""
+    example = "storeys: 6, set back 2 every 2 storeys"
+    back, rest = None, []
+    for p in _phrases(value):
+        m = re.fullmatch(SET_BACK, p)
+        if not m and re.search(r'\b(set ?back|setback|step|stepping|stepped|tiers?)\b', p):
+            _err(src, n, f"say how far each tier stands in and how many storeys it holds, like '{example}'")
+        if m and back:
+            _err(src, n, f"'{p}' is extra: say it once, like '{example}'")
+        if m and not int(m[1]):
+            _err(src, n, f"a tier set back 0 is no set-back: leave it out, or write it like '{example}'")
+        back, rest = ((int(m[1]), int(m[2] or 1)), rest) if m else (back, rest + [p])
+    count = _storeys(src, n, ', '.join(rest))
+    if back and back[1] >= count:
+        _err(src, n, f"with {count} storeys, a tier of {back[1]} has nothing above it to set back: "
+                     f"write it like '{example}'")
+    return (count, *(back or (0, 1)))
+
+
+def _storeys(src, n, value):
+    """'2' -> 2."""
     if 'cellar' in value or 'basement' in value:
         _err(src, n, "the cellar goes on a line of its own, like 'cellar: 3 tall'")
     if re.search(r'\.5|half|½', value):
         _err(src, n, "for a half storey, write 'storeys: 2' and say how tall it is on the box line, "
                      "like 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs'")
     return _count('storeys', 'storey', 2)(src, n, value)
+
+
+def check_set_back(box, got, fail):
+    """Each tier fits inside the one below, and nothing so far meets a wall
+    that steps in."""
+    if not box.setback:
+        return
+    top = box.storey_box(box.storeys - 1)
+    if top.width < 3 or top.depth < 3:
+        fail('storeys', f'the top tier would be {top.width} x {top.depth}: set back less, or make the box bigger')
+    for word, what in (('jetty', 'a jetty'), ('wing', 'a wing'), ('tower', 'a tower'), ('balcony', 'a balcony'),
+                       ('chimney', 'a chimney'), ('stairs', 'stairs (the ladder climbs each tier)')):
+        if word in got:
+            fail('storeys', f"storeys set back can't have {what} so far: leave out one or the other")
+    if box.corners_out:
+        fail('storeys', "storeys set back can't have corners standing out so far: leave out one or the other")
+    if box.upper:
+        fail('storeys', "a half storey is the room under the roof; storeys set back are whole storeys: "
+                        "leave out one or the other")
+
+
+def build_terraces(w, box, parapet=None):
+    """Where a tier is set back, the floor under it carried out to the walls
+    of the tier below, a terrace, edged with that tier's walls; with the
+    roof's `parapet` (the parapet's block, and a merlon maker or None), a
+    parapet round it too."""
+    for i in range(box.setback_every, box.storeys, box.setback_every):
+        lo, up, y = box.storey_box(i - 1), box.storey_box(i), box.storey_base(i) - 1
+        for x in range(lo.x0, lo.x1 + 1):
+            for z in range(lo.z0, lo.z1 + 1):
+                if up.x0 <= x <= up.x1 and up.z0 <= z <= up.z1:
+                    continue                            # the tier above stands here
+                edge = x in (lo.x0, lo.x1) or z in (lo.z0, lo.z1)
+                w.put(x, y, z, box.walls_of(i - 1) if edge else box.upper_floor)
+                if edge and parapet:
+                    w.put(x, y + 1, z, box.walls_of(i - 1))
+        if parapet and parapet[1]:
+            parapet[1](w, lo, y + 2, box.walls_of(i - 1))
 
 
 def check_half_storey(box, fail):

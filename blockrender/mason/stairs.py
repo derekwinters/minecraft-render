@@ -55,17 +55,22 @@ def check_stairs(box, stairs, fail):
 
 def build_way_up(src, n, w, box, stairs, inside):
     """The way up between storeys: a ladder against the back wall, in the
-    inside back-left corner, through a hole in each floor above; or, with
+    inside back-left corner, through a hole in each floor above (storeys
+    set back: the upper storey's corner, a pier of wall behind the ladder
+    where the wall isn't there below); or, with
     `stairs`, a flight (see _flight), the floor above open over every
     stair but the lowest. Returns the ladder's blocks."""
     run, cells = _flight(src, n, box, stairs, inside) if stairs else None, []
     landing = {s: b for b, s in STAIRS_FOR.items()}.get(stairs.block, stairs.block) if stairs else ''
     for i in range(1, box.storeys):
         y, below = box.storey_base(i) - 1, box.storey_base(i - 1)
-        if not stairs:
+        if not stairs:                              # set back: in the upper tier's corner, on a pier below it
+            b = box.storey_box(i) if box.setback else box
             for yy in range(below, y + 1):
-                w.put(box.x0 + 1, yy, box.z1 - 1, LADDER_BLOCK, wall='+z')
-                cells.append((box.x0 + 1, yy, box.z1 - 1))
+                if not w.get(b.x0 + 1, yy, b.z1):
+                    w.put(b.x0 + 1, yy, b.z1, box.walls_of(i - 1))
+                w.put(b.x0 + 1, yy, b.z1 - 1, LADDER_BLOCK, wall='+z')
+                cells.append((b.x0 + 1, yy, b.z1 - 1))
             continue
         for k, (x, z, way) in enumerate(run[:box.height]):   # the last cell is the floor above
             if way:

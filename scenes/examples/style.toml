@@ -796,6 +796,17 @@ outputs = [
   { glob = "out/mason_step58b_crenellated_wing_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step59-set-back"
+title = "Mason step 59: storeys set back"
+scene = [{ path = "mason/mason_steps.py", args = ["step59_set_back"] }]
+outputs = [
+  { glob = "out/mason_step59_set_back_iso.png", caption = "Isometric view: each storey 2 in from the one below, a crenellated terrace round it" },
+  { glob = "out/mason_step59_set_back_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step59_set_back_section.png", caption = "Cut through the middle, seen from the front: the floors, terraces and the ladder on its piers" },
+  { glob = "out/mason_step59_set_back_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

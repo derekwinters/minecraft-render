@@ -3162,6 +3162,64 @@ class RefinementAfterStep58(unittest.TestCase):
             self.assertIn('the parapet and its merlons go on the roof line', str(cm.exception))
 
 
+class Step59SetBack(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step59_set_back.mason'))
+
+    def test_each_storey_2_in_on_every_side(self):
+        x = self.b.box
+        self.assertEqual((x.storeys, x.setback, x.setback_every), (3, 2, 1))
+        for i in range(3):
+            s = x.storey_box(i)
+            self.assertEqual((s.x0, s.z0, s.width, s.depth), (x.x0 + 2 * i, x.z0 + 2 * i, 11 - 4 * i, 11 - 4 * i))
+
+    def test_a_terrace_with_a_crenellated_parapet_round_each_tier(self):
+        b, x = self.b, self.b.box
+        y = x.storey_base(1) - 1                                  # the floor under the second storey
+        self.assertEqual(b.world.get(x.x0, y, x.z0).name, 'stone_bricks')     # the terrace's edge
+        self.assertEqual(b.world.get(x.x0 + 1, y, x.z0 + 1).name, 'oak_planks')   # its floor
+        self.assertEqual(b.world.get(x.x0, y + 1, x.z0).name, 'stone_bricks')     # the parapet
+        self.assertEqual(b.world.get(x.x0, y + 2, x.z0).name, 'stone_bricks')     # a corner merlon
+        self.assertIsNone(b.world.get(x.x0 + 1, y + 2, x.z0))                     # a gap
+        self.assertIsNone(b.world.get(x.x0 + 1, y + 1, x.z0 + 1))                 # open over the terrace
+
+    def test_the_ladder_climbs_each_tier_on_a_pier(self):
+        b, x = self.b, self.b.box
+        for i in (1, 2):
+            s = x.storey_box(i)
+            rungs = [c for c in b.ladder if c[1] in range(x.storey_base(i - 1), x.storey_base(i))]
+            self.assertEqual({(cx, cz) for cx, _, cz in rungs}, {(s.x0 + 1, s.z1 - 1)})
+            for cx, cy, cz in rungs:
+                self.assertIsNotNone(b.world.get(cx, cy, cz + 1))    # a wall or a pier behind each rung
+
+    def test_tiers_of_two_storeys_and_a_hip_roof_on_the_top_one(self):
+        b = compile_text('box: 11 wide, 11 deep, 4 tall\nstoreys: 4, set back 1 every 2 storeys\nroof: hip\n')
+        x = b.box
+        self.assertEqual([x.storey_box(i).x0 for i in range(4)], [x.x0, x.x0, x.x0 + 1, x.x0 + 1])
+        tiles = [p for p, blk in b.world.items() if blk.name.startswith('oak_stairs')]
+        self.assertEqual(min(p[0] for p in tiles), x.x0)                    # the top tier's eave, a block out
+
+    def test_said_other_ways(self):
+        for said, want in (('set back 2 each storey', (3, 2, 1)), ('stepping in 2 every 2 storeys', (4, 2, 2)),
+                           ('stepped in 1 block all round every storey', (3, 1, 1)), ('set back 2', (3, 2, 1))):
+            n = 4 if want[0] == 4 else 3
+            b = compile_text(f'box: 13 wide, 13 deep, 4 tall\nstoreys: {n}, {said}\n')
+            self.assertEqual((b.box.storeys, b.box.setback, b.box.setback_every), want, said)
+
+    def test_errors(self):
+        big = 'box: 11 wide, 11 deep, 4 tall\n'
+        for text, said in (('storeys: 2, set back 2 every 2 storeys', 'nothing above it to set back'),
+                           ('storeys: 3, set back 4', 'the top tier would be'),
+                           ('storeys: 3, tiers of 2', "say how far each tier stands in"),
+                           ('storeys: 3, set back 0', 'no set-back'),
+                           ('storeys: 3, set back 1\nchimney: left', "can't have a chimney so far"),
+                           ('storeys: 3, set back 1\nstairs: oak', "can't have stairs"),
+                           ('storeys: 3, set back 1\njetty: 1 block at the front', "can't have a jetty")):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(big + text + '\n')
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
