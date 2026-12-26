@@ -41,11 +41,14 @@ class MasonLavaHouse(unittest.TestCase):
         x = self.b.box
         self.assertEqual(x.storeys, M['storeys'])
         self.assertEqual(x.storey_base(1), STOREY)                        # the gallery walks at y 6
-        self.assertEqual(x.top, STOREY * M['storeys'] - 2)                 # y 10: the Python's 11 is its deck's top row
+        self.assertEqual(x.top, STOREY * M['storeys'] - 1)                 # y 11: the roof deck's top row
+        self.assertEqual((x.thick, x.lid), (P['floor_slab'], 'stone_bricks'))   # the slab and the deck, 2 thick
         self.assertEqual((x.walls, x.foot, x.corners, x.floor), ('stone_bricks', 'cobblestone', 'stone_bricks',
                                                                  'stone_bricks'))
         self.assertTrue(x.weathered)
-        self.assertEqual((x.band, x.band_at), ('polished_diorite', 'at'))  # accent A's top row, y 5
+        self.assertEqual((x.band, x.band_at), ('polished_diorite', 'at'))  # accent A at the upper slab
+        self.assertEqual(self.b.world.get(X0 + 3, 4, Z0).name, 'polished_diorite')   # both its rows, y 4..5
+        self.assertEqual(self.b.world.get(X0 + 3, 5, Z0).name, 'polished_diorite')
 
     def test_the_roof(self):
         r, x, w = self.b.roof, self.b.box, self.b.world
@@ -74,7 +77,7 @@ class MasonLavaHouse(unittest.TestCase):
         c = self.b.chimney
         self.assertEqual(sorted(cx for cx, _ in c.cells), M['vent_x'])
         self.assertEqual({cz for _, cz in c.cells}, {Z1 - 1})              # the Python's vent_z 11 is a block further in
-        self.assertEqual(c.top, M['vent_top'])                             # y 18: Mason's roof is a row lower
+        self.assertEqual(c.top, M['vent_top'])                             # y 18, a row over the ridge
         self.assertEqual(self.b.world.get(c.x, c.top + 1, c.z).name, 'stone_brick_slab')   # the cap row, y 19
 
     def test_the_ladder_at_the_stair_foot(self):

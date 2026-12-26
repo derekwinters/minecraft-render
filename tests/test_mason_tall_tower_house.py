@@ -39,7 +39,9 @@ class MasonTallTowerHouse(unittest.TestCase):
         self.assertEqual((x.x0, x.z0, x.width, x.depth), (ox, oz, M['width'], M['depth']))
         self.assertEqual(x.storeys, M['storeys'])
         self.assertEqual([x.storey_base(k) for k in range(x.storeys)], [k * STOREY for k in range(M['storeys'])])
-        self.assertEqual(x.top, TOP - 1)                # the Python's floors are 2 thick: its head a row higher
+        self.assertEqual(x.top, TOP)                    # the wall head, y 23, over the garret floor
+        self.assertEqual((x.thick, x.lid), (P['floor_slab'], 'stone_bricks'))   # every slab 2 thick, the garret's too
+        self.assertEqual(self.b.roof.ridge_y, 31)
 
     def test_the_crow_stepped_roof(self):
         r, x, w = self.b.roof, self.b.box, self.b.world

@@ -233,7 +233,8 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
 def build_turret(src, n, w, box, tower, roof, windows=None):
     """A corbelled turret: a square a block out of both walls at its corner,
     the rest over the box's corner, its walls (the top storey's block) from
-    half their height under the box's top row to half over, on a ring of
+    half their height under the box's top row (that row counted with the
+    half under) to half over, on a ring of
     upside-down stairs under them (as the greymantle tower houses'
     `parts.turret`), windows by the windows line's upstairs number and size
     in its two outer walls, in the middle of its height, and a hip roof or
@@ -246,8 +247,8 @@ def build_turret(src, n, w, box, tower, roof, windows=None):
         _err(src, n, f"a {'jettied house' if box.jetty else 'house with a half storey'} can't have a turret so far")
     x0 = top.x1 - t + 2 if tower.right else top.x0 - 1
     z0 = top.z1 - t + 2 if tower.back else top.z0 - 1
-    tb = tower.box = dataclasses.replace(box, x0=x0, z0=z0, width=t, depth=t, base=box.top + 1 - tower.tall // 2,
-                                         height=tower.tall, storeys=1, upper=0, jetty=0, setback=0)
+    tb = tower.box = dataclasses.replace(box, x0=x0, z0=z0, width=t, depth=t, base=box.top - tower.tall // 2,
+                                         height=tower.tall, storeys=1, upper=0, jetty=0, setback=0, thick=1, lid='')
     walls = box.walls_of(box.storeys - 1)
     block = tower.corbel_block or walls
     stairs = STAIRS_FOR.get(block, block + '_stairs')

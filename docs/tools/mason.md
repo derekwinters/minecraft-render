@@ -744,8 +744,8 @@ from outside.
 `tower: front left, 3 wide, 6 tall, corbelled` hangs a turret off the
 corner: a 3 x 3 square a block out of the front and the side wall, the
 rest over the box's corner. Its walls, the top storey's block, run 6 rows
-from 2 under the box's top row (3 under the eaves, which are level with
-it) to 3 over it, standing on a ring of upside-down stairs of the walls'
+from 3 under the box's top row to 2 over it (the tower houses' `top - 3`),
+standing on a ring of upside-down stairs of the walls'
 block (or the corbels' block) under their lowest row, one under each of
 its outer blocks, as the greymantle tower houses' turrets. On top is a
 hip roof of the roof's block, or with `spire` a spire. Its two outer walls
@@ -1271,11 +1271,11 @@ kitchen house (castlekit's `kitchen_house_yard` form, its sizes in
 theme: greymantle
 site: 1x1 chunks
 at: 2 from left, 2 from front
-box: 12 wide, 8 deep, 4 tall, 1 tall upstairs
-storeys: 2
+box: 12 wide, 8 deep, 4 tall
+floor: 2 thick, under the roof
 corners: stone bricks
 doors: front and back, 3 right of the middle
-windows: 2 tall, 3 at the front, 1 at the back, 1 on the left, none on the left upstairs
+windows: 2 tall, 3 at the front, 1 at the back, 1 on the left
 roof: gable, flush
 chimney: inside, right, stone bricks, 2 wide, with a hearth, capped with deepslate bricks
 ```
@@ -1288,9 +1288,10 @@ scenes/greymantle/kitchen_house/kitchen_house_mason.py` renders it, with
 
 What matches: the 12 x 8 house at x 2..13, z 2..9; the theme's
 weathered stone bricks on a cobblestone foot, walls to y 5, no corner
-posts; the smooth stone floor; 4 clear rows and the loft over them (a
-half storey of 1 row, `1 tall upstairs`, so the walls stop at the
-Python's y 5); the theme's steep deepslate tile gable along x, ridge at
+posts; the smooth stone floor; 4 clear rows and the loft slab over them,
+2 thick on the walls' top rows (y 4..5), a stone brick row under the
+theme's spruce (step 79 and its refinement: `floor: 2 thick, under the
+roof`; before, a half storey of 1 row on a floor 1 thick); the theme's steep deepslate tile gable along x, ridge at
 y 13, with no eaves or verge (step 56); dark oak doors front and back at x 10; the three front windows at
 x 4, 6 and 8, 2 tall; the ladder up the left wall at the back (x 3,
 z 8); the stone breast 2 wide against the east gable at x 12, z 5..6,
@@ -1302,7 +1303,6 @@ What differs, or the Python kitchen house has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| A loft floor 2 thick (a stone row under the spruce, its walking level y 6); Mason's floor between storeys is 1 block, at y 4 | `floor: ..., 2 thick upstairs` |
 | The gable walls rising through the roof's end columns (the Python's roof stops inside them); Mason's flush roof covers them | `roof: gable, flush, gable walls through` or a crow-step word later |
 | The left wall's window a pair (z 5..6) beside single windows elsewhere; Mason's windows are all 1 wide or all pairs on a storey, so it has one at z 6 | `windows: ..., 2 wide on the left` |
 | The back window at x 3, by the corner; Mason spreads it to x 6 | windows placed each on its own |
@@ -1322,15 +1322,15 @@ house (castlekit's `cauldron_hall` form, its sizes in
 theme: greymantle
 site: 1x1 chunks
 at: 2 from left, 2 from front
-box: 12 wide, 12 deep, 5 tall
+box: 12 wide, 12 deep, 4 tall
 storeys: 2
 walls: polished diorite band at the upper floor
 corners: stone bricks
-floor: stone bricks, dripstone block upstairs
+floor: stone bricks, dripstone block upstairs, 2 thick, stone bricks under the roof
 door: front, iron, 2 wide
 windows: iron bars, 2 tall, 2 on each side, 2 wide upstairs, 1 at the front upstairs, 1 at the back upstairs
 roof: hip, flush, not steep
-chimney: inside, back, stone bricks, 2 wide, capped
+chimney: inside, back, stone bricks, 2 wide, capped, 1 above the ridge
 ```
 
 (the file adds a note on each line naming the Python measurement it
@@ -1343,26 +1343,28 @@ renders it, with `out/lava_house_mason_compare.png` beside the Python
 lava house.
 
 What matches: the 12 x 12 hall at x 2..13, z 2..13; the theme's
-weathered stone bricks on a cobblestone foot, no corner posts; the
-stone brick ground floor and the dripstone gallery floor at y 5, the
-gallery walking at y 6; a polished diorite band at y 5; the iron double
+weathered stone bricks on a cobblestone foot, no corner posts, walls to
+y 11; the stone brick ground floor, the upper slab 2 thick (y 4..5, stone
+bricks under the dripstone gallery floor), the gallery walking at y 6,
+and the roof deck 2 thick (y 10..11) under the roof (step 79 and its
+refinement); a polished diorite band on both rows of the slab; the iron double
 door at x 7..8; iron-bar windows 2 tall in both side walls at z 5 and
 10 on the ground storey and in pairs upstairs (y 7..8), with one pair
 over the door; a flush 45 degree hipped slate roof, one ring a row from
-the walls' top (step 56); the 2-wide stone vent stack at x 7..8 at the
-back, through the roof, to y 18 with its cap on y 19 (step 57); the way up at x 3, z 12, the Python stair's foot.
+y 12, ridge y 17 (step 56); the 2-wide stone vent stack at x 7..8 at the
+back, through the roof, to y 18 (a row over the ridge) with its cap on
+y 19 (step 57); the way up at x 3, z 12, the Python stair's foot.
 
 What differs, or the Python lava house has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| Walls to y 11, the top storey over a 2-thick roof deck (y 10..11), the roof from y 12 (ridge y 17); Mason's walls stop at y 10, the roof a row lower (ridge y 16) | `floor: ..., 2 thick` or a `ceiling:` part |
-| The upper slab 2 thick (y 4..5), the ground storey 4 clear rows; Mason's floor is 1 row at y 5 | `floor: ..., 2 thick upstairs` (as the kitchen house) |
+| The roof deck closed but for the vent's grate; Mason's ladder climbs through it into the roof | `floor: ..., under the roof, closed` if wanted |
 | The vent stack a block in from the back wall (z 11) and only from the roof deck up, over an iron-bar grate; Mason's breast stands against the wall (z 12) from the floor | `chimney: inside, back, 2 wide, 1 in from the wall, from the roof` |
 | The vent's cap a campfire in a ring of trapdoors on y 19 (Mason's is slabs on y 19) | `chimney: ..., capped, smoking` |
 | The back wall's upper pair (x 7..8), which Mason leaves out because it would open onto the breast | follows from the stack a block in |
 | Upper side windows 3 wide by the viewing holes (z 4..6); Mason's are pairs | `windows: ..., 3 wide` |
-| Accent B: a deepslate brick eaves course (y 11) and door jambs; accent A window jambs; chiseled lintels; the band 2 rows (y 4..5) | `trim:` and band words for two rows |
+| Accent B: a deepslate brick eaves course (y 11) and door jambs; accent A window jambs; chiseled lintels | `trim:` and a band at the top (#221) |
 | A stair along the back wall; Mason keeps the ladder (a `stairs:` line puts the flight on the left wall, over the left window) | `stairs: ..., along the back` |
 | The cauldrons, dripstone and lava, the curbs, the railed viewing holes in the gallery floor, the smelting hall, lanterns | later: a `room:` word (#172), `floor: ..., holes ...` |
 
@@ -1839,9 +1841,9 @@ that step's refinement their windows:
 theme: greymantle
 site: 1x1 chunks
 at: 4 from left, 3 from front
-box: 8 wide, 10 deep, 5 tall
+box: 8 wide, 10 deep, 4 tall
 storeys: 4
-floor: smooth stone, stone bricks upstairs
+floor: smooth stone, stone bricks upstairs, 2 thick, under the roof
 corners: polished diorite
 door: front, 2 wide
 windows: 2 tall, none at the front, none at the back, 2 on each side, 2 per wall upstairs
@@ -1858,14 +1860,16 @@ Python tower house.
 
 What matches: the tower at x 4..11, z 3..12 (`offset`, `width`, `depth`);
 four storeys walking at y 0, 6, 12 and 18 (`storeys`, the style's storey
-of 6); the weathered stone on its cobblestone base course; the smooth
+of 6), each slab 2 thick (`floor_slab`) and the garret floor over the
+top storey (the crown rows, y 22..23), so the wall head is at y 23 and
+the ridge at y 31, as the Python's (step 79 and its refinement); the weathered stone on its cobblestone base course; the smooth
 stone ground floor and stone brick floors; the 2-wide dark oak door at
 x 7..8; the windows upstairs at the front and back (x 6 and 9), 2 tall
 from a row over each floor; the steep slate gable front to back with no
 eaves or verge, its gable walls stepped a block over the slope, column by
 column; the turrets off the front left, front right and back left corners
 (`turrets`), 3 x 3 (`turret`) a block out of both walls, their walls 6
-rows (`turret_h`) from y 20 on a ring of deepslate brick corbels, a pane
+rows (`turret_h`) from y 20 (3 under the wall head) on a ring of deepslate brick corbels, a pane
 in each outer face at y 22, under slate spires; the stack over the breast
 at x 10, z 7..8 (`chimney_w`).
 
@@ -1873,7 +1877,6 @@ What differs, or the Python tower house has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| Floors 2 thick: the wall head at y 23 and the roof from y 24; Mason's is a row lower (head y 22, ridge y 30 to the Python's 31) | `floor: stone bricks, 2 thick` (#220) |
 | The crown: the top 2 rows of wall and of each turret in diorite, over a deepslate brick corbel course a block out all round | `walls: ..., polished diorite band 2 high at the top, on deepslate brick corbels` (#221) |
 | Long and short quoins (2 blocks, turning every 3 rows); Mason's corner posts are one column | `corners: polished diorite, long and short every 3` |
 | The side windows flank the breast at z 6 and 9 on every storey; Mason spreads them to z 6 and 10 below, z 5 and 11 above (clear of the breast); the ground floor's are open slits | windows placed each on its own; `open` for one wall's windows |
@@ -5503,3 +5506,30 @@ floor are.
 | stairs into the roof | No module has them; the ladder (with no stairs) reaches the kitchen's loft as the Python's does. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 34: floors 2 thick on three modules
+
+Step 79 and its refinement put the greymantle slabs under three
+comparisons: the **tall tower house** (`box: 8 wide, 10 deep, 4 tall`,
+`floor: smooth stone, stone bricks upstairs, 2 thick, under the roof`),
+its wall head at y 23 and ridge at y 31 as the Python's; the **lava
+house** (`4 tall`, `floor: ..., 2 thick, stone bricks under the roof`),
+its upper slab and roof deck 2 thick, its diorite band on both rows of
+the slab, the roof's ridge at the Python's y 17 and the vent a row over
+it (`1 above the ridge`); the **kitchen house** (`box: 12 wide, 8 deep, 4
+tall`, `floor: 2 thick, under the roof`), its loft slab on the walls' top
+rows in place of a half storey. Measured as the share of filled cells
+the Python and Mason builds have in common (rooms and decor count
+against): the tall tower house from 0.67 to 0.82, the lava house from
+0.45 to 0.78, the kitchen house from 0.77 to 0.85.
+
+Changed on purpose: a corbelled turret now starts 3 rows under the wall
+head, not 2, as the Python `parts.turret` at `top - 3` (it matched
+before only because the tower house's head was a row low), so
+`step78_corbelled_turrets.mason` and `step78b_turret_windows.mason` have
+their turrets a row lower (their pins are updated); the tall tower
+house's stay where they were, at y 20. The three comparisons change as
+above. Every other file compiles to exactly the same blocks. The ward
+keep's slabs are 2 thick too, but its top deck is the top slab itself,
+and Mason's flat roof lays its deck over the floor under the roof: a gap
+(#222).

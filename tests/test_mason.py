@@ -4320,12 +4320,12 @@ class Step78CorbelledTurrets(unittest.TestCase):
         self.assertEqual([(k.x0, k.z0, k.x1, k.z1) for k in t.boxes],
                          [(x.x0 - 1, x.z0 - 1, x.x0 + 1, x.z0 + 1), (x.x1 - 1, x.z0 - 1, x.x1 + 1, x.z0 + 1)])
         k = t.boxes[0]
-        self.assertEqual((k.base, k.top), (x.top - 2, x.top + 3))                # 3 under the eaves, 3 over
+        self.assertEqual((k.base, k.top), (x.top - 3, x.top + 2))                # from 3 under the wall head, as parts.turret
         c = w.get(x.x0, k.base - 1, x.z0 - 1)
         self.assertEqual((c.name, c.props.get('half')), ('stone_brick_stairs', 'top'))   # its corbels
         self.assertIsNone(w.get(x.x0, k.base - 2, x.z0 - 1))                    # nothing under them
         self.assertEqual(w.get(x.x0 - 1, k.top, x.z0 - 1).name, 'stone_bricks')
-        self.assertEqual(t.roof_y, 16)
+        self.assertEqual(t.roof_y, 15)
 
     def test_said_other_ways_and_errors(self):
         two = 'box: 7 wide, 9 deep, 4 tall\nstoreys: 2\nroof: gable, oak\n'

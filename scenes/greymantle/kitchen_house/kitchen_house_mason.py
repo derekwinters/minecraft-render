@@ -41,8 +41,8 @@ def labels(b, view):
     fx, _, fz = b.door.at['front']
     wx, wy, wz = min(q for q in b.windows.cells if q[2] == x.z0)
     out = [
-        L(said(b, 'storeys') + f'  (the loft floor at y = {x.storey_base(1) - 1})',
-          (x.x0 + 2.5, x.base + 4.5, x.z0), side='left'),
+        L(said(b, 'floor') + f'  (the loft floor at y = {x.top - x.thick + 1} and {x.top})',
+          (x.x0 + 2.5, x.top - 0.5, x.z0), side='left'),
         L(said(b, 'box') + f'  (walls to y = {x.top})', (x.x1 - 1.5, x.base + 3.5, x.z0), side='right'),
         L(said(b, 'theme') + '  (weathered stone walls, foot, door, floors, steep roof)',
           (x.x1 - 0.5, x.base + 2, x.z0), side='right'),
@@ -62,13 +62,12 @@ def section_labels(b, zcut):
     """The cut through the breast, seen from the front."""
     x, c = b.box, b.chimney
     fx, fy, fz = c.fire
-    up = x.storey_base(1)
     out = [L(said(b, 'chimney'), (fx + 0.5, c.top + 0.5, zcut), side='right'),
             L(f'Hearth: a fire in the breast\'s foot, y = {fy}, open above', (fx + 0.5, fy + 0.5, zcut), side='right'),
             L(f'The wall behind, carried up with it from y = {x.top + 1}', (x.x1 + 0.5, x.top + 2.5, zcut),
               side='right'),
-            L(f'Loft floor: {b.box.upper_floor.replace("_", " ")}, y = {up - 1}', (x.x0 + 3.5, up - 0.5, zcut),
-              side='left'),
+            L(f'Loft floor: {x.walls.replace("_", " ")} under {x.lid.replace("_", " ")}, y = {x.top - 1} and {x.top}',
+              (x.x0 + 3.5, x.top + 0.5, zcut), side='left'),
             L(f'Ladder up to the loft, {len(b.ladder)} rungs', (b.ladder[0][0] + 0.5, 1.5, b.ladder[0][2]),
               side='left')]
     return [L(lb.text, (lb.at[0], round(lb.at[1]), lb.at[2]), side=lb.side) if lb.side == 'left' else lb

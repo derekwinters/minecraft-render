@@ -46,7 +46,9 @@ class MasonKitchenHouse(unittest.TestCase):
         x = self.b.box
         self.assertEqual((x.base, x.top), (0, STOREY * M['storeys'] - 1))      # walls y 0..5
         self.assertEqual(x.height, P['storey_clear'])                          # 4 clear rows
-        self.assertEqual(x.storey_base(1) - 1, STOREY - P['floor_slab'])       # the loft floor at y 4, its slab's lower row
+        self.assertEqual((x.thick, x.lid), (P['floor_slab'], 'spruce_planks'))   # the loft slab, 2 thick under the roof
+        w, mx, mz = self.b.world, (X0 + X1) // 2, (Z0 + Z1) // 2
+        self.assertEqual([w.get(mx, y, mz).name for y in (4, 5)], ['stone_bricks', 'spruce_planks'])   # slab_rows(1)
         self.assertEqual((x.walls, x.foot, x.corners), ('stone_bricks', 'cobblestone', 'stone_bricks'))
         self.assertTrue(x.weathered)
         self.assertEqual(x.floor, 'smooth_stone')

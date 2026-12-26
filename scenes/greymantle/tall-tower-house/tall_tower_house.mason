@@ -10,9 +10,9 @@
 theme: greymantle
 site: 1x1 chunks                     # one 16 x 16 plot
 at: 4 from left, 3 from front        # offset (4, 3)
-box: 8 wide, 10 deep, 5 tall         # width 8, depth 10; storey 6 (5 rows of wall over a floor; the Python's floors are 2 thick)
+box: 8 wide, 10 deep, 4 tall         # width 8, depth 10; storey 6: 4 clear rows under each 2-thick slab
 storeys: 4                           # storeys 4: walking levels y 0, 6, 12, 18
-floor: smooth stone, stone bricks upstairs   # ground_floor's smooth stone; the slabs' floor role (stone bricks)
+floor: smooth stone, stone bricks upstairs, 2 thick, under the roof   # ground_floor's smooth stone; floor_slab 2, the floor role (stone bricks); the garret floor = the crown rows (y 22..23)
 corners: polished diorite            # accent A quoins (light colourway)
 door: front, 2 wide                  # door '-z': x 7..8, the theme's dark oak
 windows: 2 tall, none at the front, none at the back, 2 on each side, 2 per wall upstairs   # win_h 2 from win_up 1: front and back x 6, 9 upstairs; the sides flank the breast (z 6, 9); the ground floor's slits

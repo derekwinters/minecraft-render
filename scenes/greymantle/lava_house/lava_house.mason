@@ -11,12 +11,12 @@
 theme: greymantle
 site: 1x1 chunks                     # one 16 x 16 plot
 at: 2 from left, 2 from front        # body_x 2..13, body_z 2..13
-box: 12 wide, 12 deep, 5 tall        # body_x, body_z; storey 6: the upper floor at y 5 (the slab's top row), walls to y 10 (the Python's to 11, under a 2-thick deck)
+box: 12 wide, 12 deep, 4 tall        # body_x, body_z; storey 6: 4 clear rows under each 2-thick slab
 storeys: 2                           # storeys 2: the cauldron hall and the gallery (walks at y 6)
-walls: polished diorite band at the upper floor   # accent A at the upper slab (y 4..5): its top row, y 5
+walls: polished diorite band at the upper floor   # accent A at the upper slab, both rows (y 4..5)
 corners: stone bricks                # no posts: the stone walls run round the corners
-floor: stone bricks, dripstone block upstairs     # the floor role at y -1; the gallery's dripstone finish
+floor: stone bricks, dripstone block upstairs, 2 thick, stone bricks under the roof   # the floor role at y -1; the upper slab (y 4..5) under the gallery's dripstone finish; the roof deck (y 10..11), 2 thick (USER)
 door: front, iron, 2 wide            # door_x 7..8: the iron double door
 windows: iron bars, 2 tall, 2 on each side, 2 wide upstairs, 1 at the front upstairs, 1 at the back upstairs   # ground_win_z 5 and 10; up_win_side (4..6, 10..11); up_win_fb 7..8
 roof: hip, flush, not steep          # roof_overhang 0: a flush hipped roof, 45 degrees
-chimney: inside, back, stone bricks, 2 wide, capped   # vent_x 7..8 at the back (vent_z 11: a block further in); vent_top 18, the cap row y 19
+chimney: inside, back, stone bricks, 2 wide, capped, 1 above the ridge   # vent_x 7..8 at the back (vent_z 11: a block further in); vent_top 18 (a row over the ridge, y 17), the cap row y 19
