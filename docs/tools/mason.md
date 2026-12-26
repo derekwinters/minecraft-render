@@ -1315,6 +1315,73 @@ What differs, or the Python watch tower has that Mason can't say yet:
 | The shed's hay, logs, barrels and chest; the well, the trough and the woodpile | decor |
 | The ladder in the back-right corner (Mason's in the back-left), the bell and brazier | later |
 
+## Toward greymantle: the butcher
+
+The eighth greymantle module written in Mason is the butcher,
+`scenes/greymantle/butcher/butcher.mason`, beside the Python butcher
+(`butcher_kit.py`, its sizes the constants at its top; unchanged): the
+shop is the house and the smokehouse a second building, against its
+east wall.
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 2 from left, 3 from front
+box: 7 wide, 7 deep, 4 tall, 2 tall upstairs
+storeys: 2
+cellar: 3 tall
+walls: polished diorite band at the upper floor
+corners: stone bricks
+floor: smooth stone, dark oak upstairs
+door: front, 2 left of the middle
+windows: 2 tall, none at the front, none at the back, 1 on the left, none on the right, 1 at the front upstairs, 1 at the back upstairs
+roof: gable, ridge front to back, not steep, flush
+yard: grass, dirt path to the door, gravel lane 2 wide
+smokehouse box: 5 wide, 7 deep, 7 tall
+smokehouse at: right of the house
+smokehouse walls: cobblestone
+smokehouse corners: stone bricks
+smokehouse floor: stone bricks
+smokehouse doors: back and left
+smokehouse windows: iron bars, 2 tall, 1 at the front
+smokehouse roof: hip, flush, not steep
+smokehouse chimney: right, stone bricks, 3 wide, 1 back of the middle, with a hearth
+```
+
+(the file adds a note on each line naming the Python constant it
+follows). Both are in the plot frame; Mason's y 0 is the Python's
+walking level, Y 93. `python -m blockrender
+scenes/greymantle/butcher/butcher_mason.py` renders it, with
+`out/butcher_mason_compare.png` beside the Python butcher.
+
+What matches: the 7 x 7 shop at x 2..8, z 3..9 and the 5 x 7 smokehouse
+at x 8..12 sharing the shop's x 8 wall (the shop's stone, its windows
+none); the theme's weathered stone bricks on a cobblestone foot; the
+shop's 4 rows, the polished diorite band at the loft floor (Y 97), the
+2-row knee walls to Y 99; smooth stone and dark oak floors; the cold
+store's floor at Y 88, 3 clear rows; the dark oak door at x 3; the
+45 degree deepslate tile gable, its ridge along z over x 5 at Y 103,
+its eaves on the side walls at Y 100; the loft's gable windows at x 5,
+front and back; the smokehouse's walls to Y 99, its 45 degree hip from
+the eaves (Y 100) to the ridge at Y 102; its back door at x 10 and a
+doorway through the shared wall; the barred slit in its front at x 10;
+a stone brick breast 3 wide on x 13 at z 6..8 with the fire in the east
+wall at z 7 and its top at Y 104; the gravel lane, the grass and the
+path to the door at x 3.
+
+What differs, or the Python butcher has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The open shop window 3 wide (x 5..7) over the stall board, under a tiled pentice across the front | `windows: ..., 3 wide at the front, open`; `pentice:` or `door: ..., with a pentice` |
+| The doorway into the smokehouse at z 7 and open (Mason's is a door at z 6: one line moves every door it names) | a door each on its own line, or `left 1 back of the middle` as one place |
+| The rubble mix (cobblestone, stone, andesite, mossy stone bricks) and the deepslate brick band at the smokehouse's top | `walls: rubble of ...`; a band at the top |
+| The 3 x 3 stack round the flue over both roofs, the flue in the wall; Mason's breast stands outside the wall from the ground | `chimney: ..., 3 deep over the roof` |
+| The valley between the roofs closed with full tiles (x 9, Y 100); Mason leaves a notch | follows from a roof meeting another |
+| The verges a block past the shop's gables (z 2 and 10); Mason's roof is flush all round | `roof: ..., flush at the sides` |
+| The window in the west wall at z 6 and the loft's at Y 98; Mason spreads it to z 7, a block above the floor | windows placed each on its own |
+| The walled back yard with its double gate, the hoist, the meat, the smoker feed, racks and the rooms | `yard: ..., walled at the back`; decor; a `room:` word |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -3999,3 +4066,25 @@ the theme's dark oak posts, under a spruce lean-to.
 Blocks that changed on purpose: `watch_tower.mason` only, the shed's.
 `tests/test_mason_watch_tower.py` checks its posts and roof rows against
 `watch_tower.py`.
+
+### Greymantle 20: the butcher
+
+Steps 62 and 62b let the butcher be written: the shop is the house, and
+eight lines named `smokehouse` stand the taller hipped smokehouse
+against its east wall; see [Toward greymantle: the
+butcher](#toward-greymantle-the-butcher).
+
+| Choice | Why |
+|---|---|
+| `smokehouse at: right of the house` | The Python's x 8 is the shop's wall, shared: Mason's shared wall is the house's, its windows closed. |
+| `smokehouse box: 5 wide, 7 deep, 7 tall` | `HX0..HX1` with the shared x 8, `Z0..Z1`; walls Y 93..99, one room to the roof. |
+| `roof: gable, ridge front to back, not steep, flush` (the shop) | The gable faces the street at 45 degrees; flush, its eaves stand on the side walls, as the Python's (whose verges still run a block past the gables). |
+| `smokehouse roof: hip, flush, not steep` | From the eaves at Y 100 to the ridge at Y 102 over x 10, as `hip_cells`. |
+| `smokehouse chimney: right, stone bricks, 3 wide, 1 back of the middle, with a hearth` | The breast on x 13 at z 6..8, the fire at `FIRE` (12, 7), its top 2 above the smokehouse's ridge: Y 104, `CHIM_TOP`. |
+| `smokehouse doors: back and left` | The back door at x 10; the doorway into the shop in the middle of the shared wall (z 6, the Python's z 7), as one line moves every door it names. |
+| `smokehouse walls: cobblestone` | The rubble mix's commonest stone, weathered by the theme. |
+
+`tests/test_mason_butcher.py` checks the shop, its loft, cellar, band,
+door, gable and windows, the smokehouse, its hip, doors and chimney, and
+the lane and path against `butcher_kit.py`. Blocks that changed on
+purpose: none in any other file.

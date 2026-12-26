@@ -1,0 +1,30 @@
+# The butcher in Mason: the form of the Python butcher (butcher_kit.py;
+# its sizes are the constants at its top) without its shop window and
+# stall, pentice, hoist, curing racks, smoker feed or back yard. The shop,
+# a front-gabled stone house with a loft over a cold store, and the
+# taller rubble smokehouse against its east wall under a hipped roof,
+# its chimney breast outside, on one plot inside the gravel lane. Sources:
+# each number is the Python's (the names are its constants); the plot
+# frame, y 0 the walking level (Y 93).
+theme: greymantle
+site: 1x1 chunks                     # PLOT 16: one plot
+at: 2 from left, 3 from front        # X0, Z0: the shop x 2..8, z 3..9
+box: 7 wide, 7 deep, 4 tall, 2 tall upstairs   # SHOP_ROWS 4 under the loft floor, LOFT_ROWS 2 of knee wall
+storeys: 2                           # the shop and its loft (F_LOFT 98)
+cellar: 3 tall                       # the cold store: CELLAR_ROWS 3, its walking level F_CELLAR 89
+walls: polished diorite band at the upper floor   # accent_a at the loft floor (y 97)
+corners: stone bricks                # no posts: the walls' stone to the corners
+floor: smooth stone, dark oak upstairs   # shop_floor, loft_floor
+door: front, 2 left of the middle    # DOOR_X 3, the theme's dark oak
+windows: 2 tall, none at the front, none at the back, 1 on the left, none on the right, 1 at the front upstairs, 1 at the back upstairs   # WEST_WIN_Z 6, WIN_ROWS; the loft's gable windows at RIDGE_X 5
+roof: gable, ridge front to back, not steep, flush   # 45 degrees, the ridge along z over x 5 (RIDGE_Y 103); no eaves at the sides
+yard: grass, dirt path to the door, gravel lane 2 wide   # BORDER 2 of gravel, the pad's grass, the path to the door (x 3)
+smokehouse box: 5 wide, 7 deep, 7 tall   # HX0..HX1 8..12 (the shop's x 8 shared), Z0..Z1; walls y 93..99 (SMOKE_TOP), one room to the roof
+smokehouse at: right of the house    # against the shop's east wall, its front in line
+smokehouse walls: cobblestone        # the rubble mix's commonest stone, weathered as the theme's
+smokehouse corners: stone bricks     # the smokehouse corners (the shop has no posts either)
+smokehouse floor: stone bricks       # smoke_floor
+smokehouse doors: back and left       # BACK_DOOR x 10; SMOKE_DOOR through the shared wall (Python z 7, Mason the middle, z 6: one line moves every door)
+smokehouse windows: iron bars, 2 tall, 1 at the front   # SLIT x 10, the barred louvre
+smokehouse roof: hip, flush, not steep   # 45 degrees from the eaves (y 100) to the ridge (HIP_TOP 102)
+smokehouse chimney: right, stone bricks, 3 wide, 1 back of the middle, with a hearth   # STACK z 6..8 on x 13; FIRE (12, 7) in the east wall; CHIM_TOP 104

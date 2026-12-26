@@ -73,11 +73,22 @@ outputs = [
 ]
 
 [[render]]
+id = "butcher-mason"
+title = "Butcher in Mason (the eighth greymantle module in the Mason language)"
+scene = ["butcher/butcher_mason.py"]
+outputs = [
+  { glob = "out/butcher_mason_compare.png", caption = "The Python butcher (left) and the same form written in Mason, butcher.mason (right): the front-gabled shop with its loft and cold store, the taller hipped smokehouse against its east wall as a second building, the chimney breast with its hearth; no shop window, pentice, hoist or back yard yet" },
+  { glob = "out/butcher_mason_iso.png", caption = "The Mason butcher; each label quotes its line of butcher.mason, the smokehouse's lines on the right" },
+  { glob = "out/butcher_mason_rear.png", caption = "From behind: the smokehouse's back door, the stack, the loft's back gable window" },
+  { glob = "out/butcher_mason_front.png", caption = "Front elevation with rulers: the shop's gable and the smokehouse's hip" },
+]
+
+[[render]]
 id = "watch-tower-mason"
 title = "Watch tower in Mason (the seventh greymantle module in the Mason language)"
 scene = ["watch-tower/watch_tower_mason.py"]
 outputs = [
-  { glob = "out/watch_tower_mason_compare.png", caption = "The Python watch tower (left) and the same form written in Mason, watch_tower.mason (right): the 7 x 7 tower of three storeys, arrow slits, a crenellated deck on top, the walled yard with its gate and the path to the door; no corbelled lookout, roof on posts, battered foot, shed or well yet" },
+  { glob = "out/watch_tower_mason_compare.png", caption = "The Python watch tower (left) and the same form written in Mason, watch_tower.mason (right): the 7 x 7 tower of three storeys, arrow slits, a crenellated deck on top, the walled yard with its gate and the path to the door, the supply shed open on posts in the back corner; no corbelled lookout, roof on posts, battered foot or well yet" },
   { glob = "out/watch_tower_mason_iso.png", caption = "The Mason watch tower; each label quotes its line of watch_tower.mason" },
   { glob = "out/watch_tower_mason_front.png", caption = "Front elevation with rulers: the yard wall, the gate and the slits" },
 ]
