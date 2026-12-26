@@ -23,6 +23,7 @@ both walls. `floor: oak planks` is the block of every floor. Left out, each come
 corners and the ground floor the walls' block and the floors between
 storeys oak planks.
 """
+import dataclasses
 import re
 
 from ..palette import CRACKED_FOR, PALETTE, STAIRS_FOR
@@ -110,6 +111,7 @@ def read_walls(src, n, value):
              'corbels': r'on (?:an? )?(?:(.+?) )?corbels?(?: course)?',
              'buttresses': r'(?:with )?(?:(.+?) )?buttress(?:es|ed)?(?: every (\d+)(?: blocks?)?)?',
              'batter': BATTER,
+             'thick': r'(\d+)(?: blocks?)? thick',
              'foot': r'no (foot|base course)|(.+) at the (?:foot|bottom|base)',
              'upstairs': r'upstairs (.+)|(.+) upstairs', 'walls': r'(.+)'}
     got = {}
@@ -170,6 +172,12 @@ def read_walls(src, n, value):
                 _err(src, n, f"'{p}': a band is at least 1 high, like 'deepslate brick band 1 high at every floor'")
             got['band'] = (_block(src, n, m[1] or m[2]), 'at' if m[4] == 'at' else 'under', bool(m[5]), int(m[3] or 0))
             continue
+        if kind == 'thick':                             # '3 thick': the walls this many blocks thick, inward
+            if 'thick' in got or not int(m[1]):
+                _err(src, n, f"'{p}': " + ("say once how thick the walls are" if 'thick' in got else
+                                           "walls are at least 1 thick, like 'walls: stone bricks, 3 thick'"))
+            got['thick'] = int(m[1])
+            continue
         if kind in got:
             _err(src, n, f"'{p}' is extra: write it like "
                          f"'walls: stone bricks, cobblestone at the foot, spruce upstairs'")
@@ -184,7 +192,8 @@ def read_walls(src, n, value):
             _err(src, n, "the corbels are said twice: keep one")
         crown = crown[:2] + (got['corbels'],)
     return (_block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered, got.get('band'),
-            got.get('posts'), opened, not beamless, beam, crown, got.get('buttresses'), got.get('batter'))
+            got.get('posts'), opened, not beamless, beam, crown, got.get('buttresses'), got.get('batter'),
+            got.get('thick'))
 
 
 def battered_rows(src, n, p, m):
@@ -341,6 +350,7 @@ def dress_box(box, got, theme, fail):
     box.buttresses, box.buttress_every = said[10] or ('', 0)
     box.buttresses = box.buttresses or (box.walls if box.buttress_every else '')
     box.batter = said[11] or 0
+    box.wall_thick = (said[12] if len(said) > 12 else None) or 1
     if len(box.open) == 4:                              # open all round: no foot, on the ground
         box.foot = '' if said[1] is None else box.foot
         box.floor = '' if floor[0] is None else box.floor
@@ -582,6 +592,62 @@ def build_pilasters(w, box, skip=''):
             w.fill(min(x, x + dx), y0, min(z, z + dz), max(x, x + dx), box.top, max(z, z + dz), box.corners)
             if yf is not None:
                 w.fill(min(x, x + dx), yf, min(z, z + dz), max(x, x + dx), yf, max(z, z + dz), box.foot)
+
+
+def inner(b, k):
+    """Box b k blocks in on every side: the room inside walls k + 1 thick."""
+    return dataclasses.replace(b, x0=b.x0 + k, z0=b.z0 + k, width=b.width - 2 * k, depth=b.depth - 2 * k)
+
+
+def check_thick(box, got, wing, fail):
+    """Walls more than 1 thick: room inside them, and none of what stands
+    against their inside face so far."""
+    t = box.wall_thick
+    if t < 2:
+        return
+    smallest = min(min(box.storey_box(i).width, box.storey_box(i).depth) for i in range(box.storeys))
+    if smallest - 2 * t < 1:
+        fail('walls', f"walls {t} thick leave no room inside: make them thinner, or the box bigger")
+    for word, why in (('plan', 'a plan'), ('wing', 'a wing'), ('jetty', 'a jetty'), ('stairs', 'stairs')):
+        if got.get(word):
+            fail('walls', f"walls more than 1 thick go round a square box with no {word} so far: leave out "
+                          f"{why} or the thickness")
+    if box.open:
+        fail('walls', "open walls are posts: leave out the thickness")
+    if got.get('chimney') and got['chimney'].inside:
+        fail('walls', "walls more than 1 thick and a chimney inside don't go together so far: leave one out")
+
+
+def thicken(w, box):
+    """Walls more than 1 thick: behind each block of the walls (the walls',
+    the foot's, a band's, posts', quoins'), its block again in every row
+    inward to the thickness, where nothing else stands but a floor's edge;
+    behind a window, a door or a passage the opening runs on through.
+    Each storey's walls (a tier set back has its own), from the floor under
+    it to its top."""
+    t = box.wall_thick
+    floors = {box.floor, box.upper_floor, box.lid} - {''}   # a floor's edge inside the walls is wall
+    walls = {box.walls, box.upstairs, box.foot, box.band, box.corners, box.upper_corners, box.quoins, box.crown,
+             box.posts} - {''}
+    for i in range(box.storeys):
+        b = box.storey_box(i)
+        low = box.base if i == 0 else box.storey_base(i) - box.thick
+        high = box.storey_base(i) + box.height_of(i) - 1 if i < box.storeys - 1 else box.top
+        for k in range(1, t):
+            ring = inner(b, k)
+            for x in range(ring.x0, ring.x1 + 1):
+                for z in range(ring.z0, ring.z1 + 1):
+                    if ring.x0 < x < ring.x1 and ring.z0 < z < ring.z1:
+                        continue
+                    sx = b.x0 if x == ring.x0 else b.x1 if x == ring.x1 else x   # the face block it is behind
+                    sz = b.z0 if z == ring.z0 else b.z1 if z == ring.z1 else z
+                    if sx != x and sz != z:             # an inner corner: behind the side wall's face, not the post
+                        sz = z
+                    for y in range(low, high + 1):
+                        face = w.get(sx, y, sz)
+                        here = w.get(x, y, z)
+                        if face and face.name in walls and (here is None or here.name in floors):
+                            w.put(x, y, z, face.name, **face.props)
 
 
 def quoin_columns(box, towers=(), turrets=()):

@@ -46,6 +46,7 @@ class Box:
     weathered: bool = False   # cracked and mossy blocks mixed into the walls
     upper: int = 0        # the walls' height upstairs, a half storey under the roof; 0 means `height`
     corners_out: bool = False   # corner posts standing out of the walls, 2 x 2 pilasters
+    wall_thick: int = 1   # the walls' thickness in blocks, inward from the face (`walls: ..., 3 thick`)
     quoins: str = ''      # quoins of this block set in the walls' corners in place of posts; '' none
     quoin_way: str = ''   # 'long and short' (the corner and a stone beside it, along each wall in turn) or 'every other row'
     quoin_rows: int = 0   # rows in each course of quoins

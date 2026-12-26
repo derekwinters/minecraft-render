@@ -1843,6 +1843,18 @@ outputs = [
   { glob = "out/mason_step108b_band_along_the_entablature_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step109-thick-walls"
+title = "Mason step 109: walls 2 thick"
+scene = [{ path = "mason/mason_steps.py", args = ["step109_thick_walls"] }]
+outputs = [
+  { glob = "out/mason_step109_thick_walls_iso.png", caption = "Isometric view: two tiers, their walls 2 thick" },
+  { glob = "out/mason_step109_thick_walls_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step109_thick_walls_section.png", caption = "Cut through the middle, seen from the front: the floors inside the walls, the ladder on their inside face" },
+  { glob = "out/mason_step109_thick_walls_walls.png", caption = "Plan of the ground storey's walls, cut through the windows: 2 thick, the openings through them" },
+  { glob = "out/mason_step109_thick_walls_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

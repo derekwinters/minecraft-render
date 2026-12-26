@@ -592,6 +592,10 @@ def _labels(b, view):
                           f'a {nice(x.pier)} pier at y = {max(x.base, 0)}' if x.pier else ''),
                      (x.x0 - out_ + 0.5, wall_mid, x.z0 - out_)
                      if not top else (x.x0 - out_ + 0.5, x.top + 1, x.z0 - out_ + 0.5), side='left'))
+    if x.wall_thick > 1 and view != 'top':            # thick walls: at the front wall, a storey up
+        r = x.storey_box(0)
+        out.append(L(line(b, 'walls', f'the ground storey\'s room inside them x = {r.x0 + x.wall_thick} to '
+                                      f'{r.x1 - x.wall_thick}'), (r.x0 + 1.5, x.base + x.height - 1.5, r.z0), side='left'))
     if x.open and not top:                            # an open wall: its first post, mid-height
         sides = 'all round' if len(x.open) == 4 else 'at the ' + ' and '.join(x.open)
         timber = x.posts and set(x.open) & set(x.posts_at or x.open)   # posts stand in it: the beam is theirs
@@ -1473,6 +1477,15 @@ def render_step(path):
         render(w, iso('front-left'), f'out/mason_{step}_opening.png', style=Style(ao=0.3),
                clip={'z': (min(z for _, _, wall, _ in b.openings for _, z in wall), None)}, labels=cut,
                min_long_side=canvas(cut), title=f'{title}: the opening, the house in front of it cut away')
+    if b.box.wall_thick > 1:                          # the ground storey's walls cut, from above: their thickness
+        x, t = b.box, b.box.wall_thick
+        cut = [L(f'Walls {t} thick, the door and windows through them', (x.x0 + t / 2, x.base + 2, x.z0 + t / 2 + 2),
+                 side='left'),
+               L(f'Room inside: {x.width - 2 * t} x {x.depth - 2 * t}', (x.x0 + x.width / 2, x.base + 1, x.z0 + x.depth / 2),
+                 side='right')]
+        render(w, ortho('top'), f'out/mason_{step}_walls.png', ruler=True, grid=True,
+               clip={'y': (x.base + 1, x.base + 1)}, labels=cut, min_long_side=canvas(cut),
+               title=f'{title}: plan of the ground storey\'s walls, cut through the windows')
     shed = b.roof is not None and b.roof.style == 'shed'
     back_door = b.door is not None and ('back' in b.door.at or 'back' in b.door.up)
     behind = any(o.box.z0 >= b.box.z1 for o in placed(b))   # a building stood behind the house
