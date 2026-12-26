@@ -1773,6 +1773,16 @@ outputs = [
   { glob = "out/mason_step105_river_top.png", caption = "Plan from above, chunk edges dashed on the ground at each level: the river x 10 to 36" },
 ]
 
+[[render]]
+id = "mason-step105b-sloping-banks"
+title = "Mason step 105b: sloping banks under a bridge on arches"
+scene = [{ path = "mason/mason_steps.py", args = ["step105b_sloping_banks"] }]
+outputs = [
+  { glob = "out/mason_step105b_sloping_banks_iso.png", caption = "Isometric view: a bridge on three arches over a river 33 wide, its banks climbing a block a block to the deck's walking level" },
+  { glob = "out/mason_step105b_sloping_banks_front.png", caption = "Front elevation with rulers: the slopes from the water's edge to y 7, the sand bed at y -4, the body on it" },
+  { glob = "out/mason_step105b_sloping_banks_top.png", caption = "Plan from above, chunk edges dashed on the ground at each level" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

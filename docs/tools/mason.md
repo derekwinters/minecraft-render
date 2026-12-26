@@ -7655,3 +7655,27 @@ pictures draw the chunk edges on the ground at each column's level and
 label the river at the left bank's face. A file with no river builds
 exactly as before: every earlier file still compiles to exactly the same
 blocks.
+
+### Refinement after step 105
+
+Sloped the banks (`step105b_sloping_banks.mason`: the step 95 bridge on
+three arches 9 wide on a site 64 x 16, `ground: river 33 wide, 3 deep,
+banks 7 high, sloping, sand bed`): the river x 15 to 47 under the three
+openings, water on sand at y -4; each bank climbs a block for every block
+back from the water's edge, its first column level with the water's
+surface (grass at y -1), to 7 at x 7 and x 55, level with the walking
+level. The body stands on the sand from y -3, its ends x 11 to 14 and 48
+to 51 through the slopes, each opening open down to the water.
+
+| Before | After | Why |
+|---|---|---|
+| a bank's face sheer | `sloping` too | The Python stone arch bridge's banks slope 1:1 up to its walking level. |
+| the bed gravel | `sand bed` names another | The river's bed is the one block of it a person may want to change. |
+
+| Alternative | Why not |
+|---|---|
+| `slope 1 in 1` | The one slope a module has; a number to get right for nothing. |
+| `banks 7 high at 45 degrees` | Says the same in more words. |
+
+Every earlier file still compiles to exactly the same blocks.
+

@@ -269,3 +269,28 @@ class Step105River(unittest.TestCase):
                 with self.assertRaises(MasonError) as e:
                     compile_text(text)
                 self.assertIn(says, str(e.exception))
+
+
+class Step105bSlopingBanks(unittest.TestCase):
+    """Banks climbing a block a block from the water's edge, under a bridge on arches."""
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step105b_sloping_banks.mason'))
+        self.g = self.b.site.ground
+
+    def test_the_slope(self):
+        g, s = self.g, self.b.site
+        self.assertEqual((g.left, g.right, g.sloping, g.bed), (15, 47, True, 'sand'))
+        self.assertEqual([level(s, x, 1) for x in (14, 13, 10, 8, 7, 0)], [0, 1, 4, 6, 7, 7])
+        self.assertEqual([level(s, x, 1) for x in (48, 49, 55, 63)], [0, 1, 7, 7])
+        self.assertEqual(column(self.b.world, 14, 1), {-4: 'stone', -3: 'dirt', -2: 'dirt', -1: 'grass_block'})
+
+    def test_the_body_in_the_slope_and_on_the_bed(self):
+        w, x, a = self.b.world, self.b.box, self.b.arches
+        for y in range(-3, 6):
+            self.assertEqual(w.get(13, y, 7).name, 'stone_bricks', y)  # the end, through the bank
+        p = a.spans[0][1] + 1                                          # the first pier
+        self.assertEqual(w.get(p, -3, 7).name, 'stone_bricks')
+        self.assertEqual(w.get(p, -4, 7).name, 'sand')
+        mid = (a.spans[0][0] + a.spans[0][1]) // 2
+        self.assertEqual(w.get(mid, -1, 7).name, 'water')              # the opening open to the water
+        self.assertIsNone(w.get(mid, 0, 7))
