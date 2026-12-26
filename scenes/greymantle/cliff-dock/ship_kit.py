@@ -176,6 +176,24 @@ def square_sail(f, u, h0, h1, half_w, colors=('white_wool',), stripe=1, yard='sp
             f.put(u + (2 if mid else 1), h, v, c)
 
 
+def pattern_sail(f, u, h_bottom, pattern, inks, yard='spruce_log'):
+    """A square sail carrying a picture, forward of the mast at u: `pattern`
+    is a list of equal-length strings, top row first, one character per
+    block across the beam (centred on v = 0); `inks` maps characters to
+    blocks. A yard across the top. The sail is one block thick, so both
+    faces show the picture (mirrored on the far face: use a symmetric one)."""
+    rows, width = len(pattern), len(pattern[0])
+    hw = width // 2
+    h_top = h_bottom + rows - 1
+    for v in range(-hw, hw + 1):
+        if v:
+            f.put(u, h_top + 1, v, yard, axis='v')
+    for r, row in enumerate(pattern):
+        assert len(row) == width, row
+        for c, ch in enumerate(row):
+            f.put(u + 1, h_top - r, c - hw, inks[ch])
+
+
 def gaff_sail(f, u_mast, h_boom, length, h_luff_top, rise, color='white_wool',
               spar='spruce_log'):
     """A fore-and-aft sail in the centreline plane, aft of the mast: boom at

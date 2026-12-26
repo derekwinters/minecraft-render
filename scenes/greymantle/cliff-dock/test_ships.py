@@ -72,27 +72,35 @@ class TestShips(unittest.TestCase):
 
     def test_g_options_are_f_body_with_e_sails(self):
         """Derek's pick, "F body, E sail": G1 and G2 keep F's body shape (everything
-        up to the castle tops, masts aside) and carry red and white square sails;
+        up to the castle tops, masts aside) and carry square sails (G2 red and white, G1 the pirate flag);
         no lateen and no spruce. G2 keeps F's materials block for block; G1 swaps
-        F's mangrove for dark oak (Derek's hull pick) and nothing else."""
+        F's mangrove for dark oak (Derek's hull pick) and carries the pirate flag."""
         f_ship, _ = S.ship_world('f')
         top = S.WS + max(S.ship_world('f')[1]['levels']) + 1     # castle rails
         g1_swap = {S.F_HULL: S.G1_HULL, S.F_CASTLE_MATS['post']: S.G1_POST}
         def body(w, swap=None):
             return {p: (swap or {}).get(b.name, b.name) for p, b in w.blocks.items() if p[1] <= top
-                    and b.name not in ('white_wool', 'red_wool', S.F_SPAR, 'oak_stairs')}
+                    and b.name not in ('white_wool', 'red_wool', 'black_wool', S.F_SPAR, 'oak_stairs')}
         for k, masts, swap in (('g1', 1, g1_swap), ('g2', 2, None)):
             with self.subTest(option=k):
                 w, i = S.ship_world(k)
                 self.assertEqual(body(w), body(f_ship, swap))
                 self.assertEqual(i['masts'], masts)
                 names = {b.name for b in w.blocks.values()}
-                self.assertIn('red_wool', names)
+                self.assertIn('white_wool', names)
                 self.assertFalse([n for n in names if 'spruce' in n])
                 stairs = [p for p, b in w.blocks.items() if b.name == 'oak_stairs']
                 self.assertEqual(len(stairs), 1)                 # the gangway step only, no lateen yard
-        names = {b.name for b in S.ship_world('g1')[0].blocks.values()}
+        g1, _ = S.ship_world('g1')
+        names = {b.name for b in g1.blocks.values()}
         self.assertFalse([n for n in names if 'mangrove' in n])  # Derek has no mangrove yet
+        self.assertNotIn('red_wool', names)                       # the pirate flag: black and white only
+        self.assertIn('black_banner', names)
+        sail = [b.name for (x, y, z), b in g1.blocks.items() if x == S.F_X_STERN - S.G1_MAST_U - 1
+                and b.name.endswith('_wool')]
+        pattern = ''.join(S.G1_SAIL_PATTERN)
+        self.assertEqual(sail.count('white_wool'), pattern.count('#'))
+        self.assertEqual(sail.count('black_wool'), pattern.count('.'))
 
 if __name__ == '__main__':
     unittest.main()

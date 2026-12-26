@@ -6,6 +6,7 @@
     out/ship_options_compare.png                   A to D berth views side by side
     out/ship_options_compare_cefd.png              C, E, F and D side by side (E and F sit between C and D)
     out/ship_options_compare_g.png                 G1 and G2 (F's body, E's sails) with F and E for reference
+    out/ship_options_g1_sail.png                   G1's pirate-flag sail face-on from the bow
     out/ship_options_lineup.png                    side elevation of every option at one scale
     out/ship_options_lineup_plan.png               deck plans of every option at one scale
 
@@ -36,6 +37,7 @@ LINEUP_X_STERN = 0       # ESTIMATE (view only): every stern at x 0
 LINEUP_PLAN_CUT = 7      # ESTIMATE (view only): plan cut height above the waterline (above the castle rails)
 LINEUP_SCALE = 30        # ESTIMATE (view only): px per block in the lineup views
 SHEET_W = 3200           # ESTIMATE (view only): width of the comparison sheet
+SAIL_FACE_SCALE = 44     # ESTIMATE (view only): px per block in G1's sail face view
 TILES = os.path.join(OUT, '_ship_options')   # unlabelled tiles of the comparison sheet
 style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30)
 WS = S.WS
@@ -104,7 +106,7 @@ def ship_labels(k, i):
         if k == 'f':
             rig = [L('Lateen mainsail', p['lateen'], 'left'), L('Square foresail', p['fore'], 'left')]
         elif k == 'g1':
-            rig = [L(f"One mast at x={xs - S.G1_MAST_U}: E's 9-wide striped square sail", p['sail'], 'left'),
+            rig = [L(f"One mast at x={xs - S.G1_MAST_U}: pirate-flag square sail, 9 x {len(S.G1_SAIL_PATTERN)} wool", p['sail'], 'left'),
                    L('Dark oak hull and castle posts (Derek\'s pick)', p['hull'], 'left')]
         else:
             rig = [L(f'Main mast x={xs - S.F_MAIN_U}: striped square sail, 7 wide', p['main'], 'left'),
@@ -141,6 +143,24 @@ def berth(k):
     tile = f'{TILES}/{k}.png'
     render(w, cam, tile, style=style, scale=BERTH_SCALE, clip=clip, title=i['name'], note=summary(i))
     return tile, i
+
+
+def g1_sail_face():
+    """G1's pirate-flag sail seen face-on from the bow (looking east), cut at the sail."""
+    w, i = S.ship_world('g1')
+    sail_x = S.X_STERNS['g1'] - S.G1_MAST_U - 1
+    n = len(S.G1_SAIL_PATTERN)
+    render(w, ortho('left'), f'{OUT}/ship_options_g1_sail.png', scale=SAIL_FACE_SCALE,
+           clip={'x': (sail_x, None)}, style=style, ruler=True, grid=True,
+           ruler_vfmt=lambda y: f'y{y}', ruler_vtitle='in-game Y',
+           title=f"{i['name']}: the sail face from the bow (looking east)",
+           note=(f'cut at x {sail_x}: the sail, then the ship aft of it; {2 * S.G1_SAIL_HW + 1} x {n} wool, '
+                 f"{''.join(S.G1_SAIL_PATTERN).count('.')} black and {''.join(S.G1_SAIL_PATTERN).count('#')} white; "
+                 'black banner at the masthead'),
+           labels=[L('Skull', (sail_x + 0.5, S.WS + i['levels'][0] + S.G1_SAIL_BOTTOM + n - 4.5, -7.5), 'right'),
+                   L('Crossbones', (sail_x + 0.5, S.WS + i['levels'][0] + S.G1_SAIL_BOTTOM + 3.5, -5.5), 'right'),
+                   L('Black banner at the masthead (seen edge-on)', (sail_x + 1.5, S.WS + i['levels'][0] + S.G1_MAST_H - 0.5, S.DOCK_SIDE_Z - S.F_HB - 1 + 0.93), 'right'),   # banner cell v -1, cloth on its +z side
+                   L(f"Dark oak hull, deck walk y={S.WS + i['levels'][0]}", (sail_x + 0.5, S.WS + 1.5, -11.5), 'right')])
 
 
 def sheet(paths, out, cols, title):
@@ -216,6 +236,7 @@ def lineup():
 def main():
     os.makedirs(TILES, exist_ok=True)
     tiles = {k: berth(k)[0] for k in S.OPTIONS}
+    g1_sail_face()
     sheet([tiles[k] for k in 'abcd'], f'{OUT}/ship_options_compare.png', 2,
           'Ship options at the cliff dock crane berth: A cutter, B cog, C longship, D carrack')
     sheet([tiles[k] for k in 'cefd'], f'{OUT}/ship_options_compare_cefd.png', 2,

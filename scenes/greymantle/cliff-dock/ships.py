@@ -23,7 +23,7 @@ sys.path.insert(0, HERE)
 import dock as D                                     # noqa: E402
 from blockrender import World                        # noqa: E402
 from ship_kit import (ShipFrame, Hull, mast, square_sail, gaff_sail, jib,  # noqa: E402
-                      pennant, castle, shields, lateen)
+                      pennant, castle, shields, lateen, pattern_sail)
 
 WS = D.WATER_SURFACE    # COUNT: water surface y (from dock.py)
 
@@ -182,14 +182,31 @@ F_SPAR = 'stripped_oak_log'       # ESTIMATE (material): masts, yards and bowspr
 # Derek (Dec 2026) picked "F body, E sail". Two readings: G1 = F's body with E's single mast
 # and 9-wide striped square sail; G2 = F's body and two masts, both with E-style square sails.
 # The body (hull, decks, castles, materials, bowsprit) is F's unchanged (caravel_body()).
-G1_NAME = 'Option G1: Caravel, single square sail'
+G1_NAME = 'Option G1: Caravel, single square sail (pirate flag)'
 G1_MAST_U = 12          # ESTIMATE: just aft of mid-deck (main deck u 7..21); mast at x 9 and the
                         # sail at x 8, beside the hoist arm (x 7) as on E, not under it
-G1_MAST_H = E_MAST_H    # COUNT: E's mast, 15 above the deck walking level
-G1_SAIL = E_SAIL        # COUNT: E's sail rows above the deck walking level (5..12)
-G1_SAIL_HW = E_SAIL_HW  # COUNT: E's sail, 9 wide
-G1_SAIL_COLORS = E_SAIL_COLORS   # COUNT: E's red and white stripes; change this one constant to recolour
-                                 # the sail (a picture sail, such as the pirate flag study, needs a pattern)
+G1_SAIL_PATTERN = [      # USER (Derek, Dec 2026: "Dark oak and pirate flag I like that design"): an original
+    ".........",         # skull and crossbones, top row first, 9 wide x 15 tall ('#' white, '.' black);
+    "..#####..",         # symmetric, so both faces of the sail read the same
+    ".#######.",
+    ".#..#..#.",
+    ".#..#..#.",
+    ".###.###.",
+    "..#####..",
+    "..#.#.#..",
+    ".........",
+    "##.....##",
+    ".##...##.",
+    "...###...",
+    ".##...##.",
+    "##.....##",
+    ".........",
+]
+G1_SAIL_INKS = {'#': 'white_wool', '.': 'black_wool'}   # USER (the pirate flag)
+G1_SAIL_HW = len(G1_SAIL_PATTERN[0]) // 2   # COUNT: 9 wide, as E's sail (z -4..-12, clear of the hoist arm at x 7)
+G1_SAIL_BOTTOM = 2      # ESTIMATE: first sail row above the deck walking level (2 rows of headroom)
+G1_MAST_H = G1_SAIL_BOTTOM + len(G1_SAIL_PATTERN) + 2   # COUNT: yard above the sail, banner on top = 19
+G1_PENNANT = 'black_banner'   # USER (with the pirate flag): black banner at the masthead
 G1_HULL = 'dark_oak_planks'      # USER (Derek, Dec 2026, picked "4" from the hull studies): hull planks and
                                  # rudder in dark oak instead of F's mangrove (he has no mangrove yet)
 G1_POST = 'dark_oak_log'         # USER (same choice): castle corner posts in dark oak logs
@@ -474,17 +491,16 @@ def build_f(f):
 
 
 def build_g1(f):
-    """F's body in G1's hull wood with E's rig: one mast and E's 9-wide square sail."""
+    """F's body in G1's hull wood with one mast and a 9-wide pirate-flag square sail."""
     info = caravel_body(f, hull_wood=G1_HULL, post=G1_POST)
     wk = info['levels'][0]
     top = wk + G1_MAST_H - 1
     mast(f, G1_MAST_U, wk, top, block=F_SPAR)
-    square_sail(f, G1_MAST_U, wk + G1_SAIL[0], wk + G1_SAIL[1], G1_SAIL_HW,
-                colors=G1_SAIL_COLORS, yard=F_SPAR, yard_over=0)
-    pennant(f, G1_MAST_U, top, side='-v')
+    pattern_sail(f, G1_MAST_U, wk + G1_SAIL_BOTTOM, G1_SAIL_PATTERN, G1_SAIL_INKS, yard=F_SPAR)
+    pennant(f, G1_MAST_U, top, block=G1_PENNANT, side='-v')
     info.update(masts=1, mast_h=G1_MAST_H)
     info['pts'].update(mast=f.pt(G1_MAST_U, top, 0),
-                       sail=f.pt(G1_MAST_U + 1, wk + G1_SAIL[1] - 3, -G1_SAIL_HW))
+                       sail=f.pt(G1_MAST_U + 1, wk + G1_SAIL_BOTTOM + 3, -G1_SAIL_HW))
     return info
 
 

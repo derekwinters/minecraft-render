@@ -115,19 +115,26 @@ mangrove for dark oak (below). The tests check both block for block:
 
 | Option | Rig | Masts (x at the berth) | Sails |
 |---|---|---|---|
-| G1, Caravel, single square sail | E's rig | one mast at u 12 (x 9), 15 above the deck | E's 9-wide red and white striped square sail, rows 5..12 above the deck, at x 8 beside the hoist arm (x 7) |
+| G1, Caravel, single square sail (pirate flag) | E's single square rig | one mast at u 12 (x 9), 19 above the deck (top y 83) | a 9 x 15 pirate-flag sail (skull and crossbones, 84 black and 51 white wool) from 2 rows above the deck (y 67..81), at x 8 beside the hoist arm (x 7); black banner at the masthead |
 | G2, Caravel, two square sails | F's masts | main at u 13 (x 8, 17 above the deck), fore at u 20 (x 1, 14 above) | red and white square sails, 7 wide: main rows 4..14 in the lateen's place, fore as F's |
 
-**G1 hull: dark oak.** Derek has no mangrove yet and picked dark oak ("4") from a
-study of hull woods. G1 now has its own hull constants, `G1_HULL = 'dark_oak_planks'`
-(hull and rudder) and `G1_POST = 'dark_oak_log'` (castle corner posts), passed to
-`caravel_body()`; F and G2 keep mangrove. G1's sail colours are one constant,
-`G1_SAIL_COLORS` (E's red and white for now; a picture sail such as the pirate
-flag study would need a pattern instead).
+**G1: dark oak and the pirate flag.** Derek has no mangrove yet and picked dark
+oak ("4") from a study of hull woods, then the pirate-flag sail ("Dark oak and
+pirate flag I like that design"). G1 has its own constants, passed to
+`caravel_body()` (F and G2 keep mangrove and their sails):
+
+- `G1_HULL = 'dark_oak_planks'` (hull and rudder), `G1_POST = 'dark_oak_log'` (castle corner posts);
+- `G1_SAIL_PATTERN`: the sail picture, 15 strings of 9 characters (`#` white wool, `.` black wool,
+  `G1_SAIL_INKS`), drawn by `pattern_sail()` in `ship_kit.py`. The design is original and
+  left-right symmetric, so both faces of the one-block sail read the same;
+- `G1_SAIL_BOTTOM = 2` (ESTIMATE, rows of headroom under the sail), `G1_MAST_H` (COUNT, 19:
+  the sail, the yard and the banner), `G1_PENNANT = 'black_banner'` (added to the library palette).
+
+`out/ship_options_g1_sail.png` shows the sail face-on from the bow.
 
 G2's main sail is 7 wide, not 9: its mast stands at x 8, and a 9-wide sail
 would reach z -4 and hit the hoist arm. Constants: `G1_MAST_U`, `G1_MAST_H`,
-`G1_SAIL`, `G1_SAIL_HW`, `G1_SAIL_COLORS` (E's values), `G1_HULL`, `G1_POST`, `G2_MAIN_SAIL`, `G2_MAIN_HW`.
+`G1_SAIL_PATTERN`, `G1_SAIL_INKS`, `G1_SAIL_BOTTOM`, `G1_SAIL_HW`, `G1_PENNANT`, `G1_HULL`, `G1_POST`, `G2_MAIN_SAIL`, `G2_MAIN_HW`.
 
 **Materials.** Derek, on E and F: "It also needs to be different materials than
 the dock so it doesn't blend in too much. The dock is spruce planks." The dock
@@ -178,7 +185,7 @@ coordinates, no dimensions), `ships.py` (constants and one builder per
 option), `ship_options.py` (renders), `export_ships.py` (3D files),
 `test_ships.py` (each ship fits the berth, floats clear of the bed and
 touches no dock block; E and F sit between C and D; G1 and G2 are F's body
-with E's sails).
+with square sails, G1 in dark oak with the pirate flag).
 
 ### Renders
 
@@ -187,6 +194,7 @@ with E's sails).
 berth, labelled), `out/ship_options_compare.png` (A to D side by side),
 `out/ship_options_compare_cefd.png` (C, E, F and D side by side),
 `out/ship_options_compare_g.png` (G1 and G2, with F and E for reference),
+`out/ship_options_g1_sail.png` (G1's pirate-flag sail face-on),
 `out/ship_options_lineup.png` (side elevations of every option at one scale, sterns
 lined up, dashed waterlines) and `out/ship_options_lineup_plan.png` (deck plans
 at one scale). The comparison sheet's unlabelled tiles go to `out/_ship_options/`.
@@ -197,5 +205,5 @@ at one scale). The comparison sheet's unlabelled tiles go to `out/_ship_options/
 `out/ship_options/<a..f, g1, g2>/ship_<k>.litematic`, `.nbt`, `_viewer.html` and
 `_placement.txt`: the ship alone at its berth position, in the same
 coordinates as the dock export, so with the default offset it pastes into
-the dock at the crane berth (A 202, B 619, C 298, D 1180, E 574, F 782, G1 730, G2 804 blocks). The
+the dock at the crane berth (A 202, B 619, C 298, D 1180, E 574, F 782, G1 797, G2 804 blocks). The
 schematics hold no air, so clear the water inside the hull after pasting.
