@@ -98,7 +98,7 @@ def read_roof(src, n, value):
                          r'left to right|right to left)', p.replace('-', ' '))
         if re.fullmatch(r'(?:with |an? )?(?:\d+(?: blocks?)? )?(?:overhang|overhanging|eaves?)(?: of \d+(?: blocks?)?)?', p):
             _err(src, n, f"'{p}': a roof overhangs the walls by one block already; for none, write it like "
-                         f"'roof: gable, oak, flush'")
+                         f"'roof: gable, oak, flush', or for some sides, 'flush at the sides'")
         if not r and re.match(r'(the )?ridge\b', p):
             _err(src, n, "say which way the ridge runs: 'ridge front to back' or 'ridge side to side'")
         if m and m[1] not in ('back', 'front'):

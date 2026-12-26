@@ -3928,6 +3928,22 @@ class Step70FlushAtTheSides(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class RefinementAfterStep70(unittest.TestCase):
+    def test_the_sides_are_the_boxs_whichever_way_the_ridge_runs(self):
+        b = compile_file(os.path.join(STEPS, 'step70b_turned_flush_at_the_sides.mason'))
+        x = b.box
+        roof = [(px, pz) for (px, y, pz) in b.world.blocks if y >= x.top]
+        self.assertEqual(b.roof.ridge_along, 'z')
+        self.assertEqual((min(px for px, _ in roof), max(px for px, _ in roof)), (x.x0, x.x1))   # the eaves flush
+        self.assertEqual((min(pz for _, pz in roof), max(pz for _, pz in roof)), (x.z0 - 1, x.z1 + 1))   # the verges out
+
+    def test_an_eave_word_points_to_the_sides(self):
+        for text in ('roof: gable, oak, overhang of 2\n', 'eaves: flush\n'):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text)
+            self.assertIn("flush at the sides'", str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

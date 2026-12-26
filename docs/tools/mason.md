@@ -4656,3 +4656,20 @@ gables, front and back.
 | `flush` and `flush at ...` together is an error | `flush` is every side. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 70
+
+Turned the step 70 gable to face the front
+(`step70b_turned_flush_at_the_sides.mason`): `ridge front to back, flush
+at the sides`, the eaves now on the side walls and in line with them, the
+gables over the front and back a block out, as the butcher's shop roof.
+
+| Before | After | Why |
+|---|---|---|
+| `overhang of 2`, `eaves:` said "for none, 'flush'" | they add "or for some sides, 'flush at the sides'" | The reader who wants one eave out finds the wording. |
+
+| Choice | Why |
+|---|---|
+| the sides stay the box's when the ridge turns | `flush at the sides` means the left and right walls whether they carry eaves or gables, as `sides` does on every other line. |
+
+Every earlier file still compiles to exactly the same blocks.

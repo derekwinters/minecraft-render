@@ -77,7 +77,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('battlements', 'battlement', 'crenellations', 'crenellation', 'crenels', 'merlons', 'merlon', 'parapet'):
         "the parapet and its merlons go on the roof line, like 'roof: flat, stone bricks, parapet, crenellated'",
     ('eaves', 'eave', 'verge', 'verges'): "the eaves go on the roof line: a roof overhangs by a block, "
-        "or for none, 'roof: gable, oak, flush'",
+        "or for none, 'roof: gable, oak, flush', or on some sides, 'roof: gable, oak, flush at the sides'",
     ('posts upstairs', 'battens', 'batten', 'studs', 'timber frame', 'timber framing', 'half timbering', 'frame'):
         "posts along the walls go on the walls line, like 'walls: calcite, dark oak posts every 3 upstairs'",
     ('band', 'girt', 'string course', 'belt course', 'stripe'):
