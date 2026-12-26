@@ -1411,6 +1411,32 @@ outputs = [
   { glob = "out/mason_step86b_band_one_high_round_the_towers_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step87-porch-in-the-middle"
+title = "Mason step 87: porch in the middle"
+scene = [{ path = "mason/mason_steps.py", args = ["step87_porch_in_the_middle"] }]
+outputs = [
+  { glob = "out/mason_step87_porch_in_the_middle_iso.png", caption = "Isometric view: a porch 3 wide at the front door, its own lean-to on two posts" },
+  { glob = "out/mason_step87_porch_in_the_middle_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step87_porch_in_the_middle_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step87_porch_in_the_middle_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step87_porch_in_the_middle_side.png", caption = "Cut through the door, seen from the left: the porch's profile" },
+  { glob = "out/mason_step87_porch_in_the_middle_rear.png", caption = "From behind" },
+]
+
+[[render]]
+id = "mason-step87b-portico"
+title = "Mason step 87b: portico"
+scene = [{ path = "mason/mason_steps.py", args = ["step87b_portico"] }]
+outputs = [
+  { glob = "out/mason_step87b_portico_iso.png", caption = "Isometric view: a portico 5 wide: a flat stone brick roof level with the second floor, on two polished diorite columns" },
+  { glob = "out/mason_step87b_portico_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step87b_portico_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step87b_portico_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step87b_portico_side.png", caption = "Cut through the door, seen from the left: the columns two storeys tall under the flat roof" },
+  { glob = "out/mason_step87b_portico_rear.png", caption = "From behind" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

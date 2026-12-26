@@ -4754,6 +4754,54 @@ class RefinementAfterStep86(unittest.TestCase):
         self.assertEqual(w.get(t.boxes[0].x0, 17, t.boxes[0].z0 + 1).name, 'stone_bricks')
 
 
+class Step87PorchInTheMiddle(unittest.TestCase):
+    def test_a_porch_3_wide_at_the_door(self):
+        b = compile_file(os.path.join(STEPS, 'step87_porch_in_the_middle.mason'))
+        p, x, w = b.patio, b.box, b.world
+        door_x = min(c[0] for c in b.door.cells)
+        self.assertEqual((p.wide, p.x0, p.x1), (3, door_x - 1, door_x + 1))
+        self.assertEqual(p.posts, [(p.x0, p.z0), (p.x1, p.z0)])
+        for xx in (p.x0 - 1, p.x1 + 1):                                         # the deck stops at its ends
+            self.assertIsNone(w.get(xx, x.base, p.z0))
+            self.assertNotEqual(getattr(w.get(xx, x.base - 1, p.z0), 'name', ''), 'oak_planks')
+        self.assertEqual(w.get(p.x0, x.base - 1, p.z0).name, 'oak_planks')
+
+    def test_errors(self):
+        house = 'box: 7 wide, 5 deep, 4 tall\ndoor: front, 2 wide\n'
+        for text, msg in ((house + 'patio: front, 2 deep, 8 wide\n', 'wider than the box'),
+                          (house + 'patio: front, 2 deep, 3 wide, roofed\n', 'on the front steps'),
+                          (house + 'patio: left, 2 deep, 3 wide\n', 'whole depth'),
+                          (house + 'patio: front, 2 deep, flat\n'.replace('flat', 'polished diorite columns'),
+                           "add 'roofed'")):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep87(unittest.TestCase):
+    def test_a_portico_flat_on_columns_two_storeys_tall(self):
+        b = compile_file(os.path.join(STEPS, 'step87b_portico.mason'))
+        p, x, w = b.patio, b.box, b.world
+        self.assertTrue(p.flat and p.tall == 2)
+        self.assertEqual(p.roof_y, (x.storey_base(2) - 1, x.storey_base(2)))   # level with the floor over storey 2
+        for px, pz in p.posts:
+            self.assertEqual({w.get(px, y, pz).name for y in range(x.base, p.roof_y[0])}, {'polished_diorite'})
+        self.assertEqual(w.get(p.x0 + 1, p.roof_y[0], p.z0).name, 'stone_bricks')
+        self.assertEqual(w.get(p.x0 + 1, p.roof_y[1], p.z0).name, 'stone_brick_slab')
+        self.assertTrue(p.ground)                                                # the deck on the ground,
+        self.assertEqual(w.get(p.x0 + 1, -1, p.z0).name, 'oak_planks')
+        sx, sy, sz = b.steps[0]
+        self.assertEqual((sy, sz), (0, x.z0 - 1))                               # the step up on it, at the wall
+        self.assertEqual([px for px, _ in p.posts], [p.x0, p.x1])
+
+    def test_said_other_ways(self):
+        base = 'box: 9 wide, 5 deep, 4 tall\nstoreys: 2\ndoor: front\npatio: front, 1 deep, 5 wide, '
+        for said in ('roofed flat with stone bricks, columns of andesite', 'flat roofed with stone bricks, andesite posts',
+                     'roofed with stone bricks, flat, on andesite pillars'):
+            p = compile_text(base + said + '\n').patio
+            self.assertEqual((p.flat, p.post_block, p.roof_block), (True, 'andesite', 'stone_brick_stairs'), said)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

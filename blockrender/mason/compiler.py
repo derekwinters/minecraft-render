@@ -32,7 +32,8 @@ from .chimney import Chimney, build_chimney, check_cap, clearance, place_chimney
 from .doors import Door, build_doors, build_upper_doors, check_wing_door, lay_out_doors, lay_out_upper_doors
 from .dormers import Dormers, build_dormers
 from .jetty import check_jetty_fits, lay_out_jetty
-from .patio import Patio, build_deck, build_patio_roof, build_railing, check_side_patio, side_gap
+from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_patio_storeys, check_side_patio,
+                    lay_out_front_patio, side_gap)
 from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
 from .reading import MasonError, _err
 from .roof import Roof, build_roof, check_deck_spire, check_spire, crenellate
@@ -176,12 +177,21 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     fp = patio if patio and patio.side == 'front' else None   # a patio across the front
     places = door.places if door else []
     rise = plinth.height if plinth else sunk            # steps at a door: one per block raised or sunk
-    front = box.z0 - (fp.depth if fp else 0)            # where the front steps start
+    front = box.z0 - (fp.depth if fp and not fp.ground else 0)   # where the front steps start: on a patio on the ground, at the wall
     check_wing_door(places, wing, fail)
     check_open(box, door, got, fail)
     n_front = rise if plinth or 'front' in places or fp else 0
     check_front_steps(front, n_front, fp, plinth, fail)
     spots = lay_out_doors(site, box, wing, door, places, rise, fail)   # {place: (its box, x, z, the way out)}
+    pbox = box                                          # the box a patio spans: narrower with 'N wide'
+    if fp:
+        pbox = lay_out_front_patio(box, fp, front_xs(box, spots, door), fail)
+    if patio:
+        check_patio_storeys(box, patio, fail)
+    if fp and fp.ground and sunk:
+        fail('patio', "a patio on the ground goes with a box on the ground or raised: leave out 'on the ground'")
+    if fp and fp.wide and got.get('balcony'):
+        fail('balcony', "a balcony runs over a patio across the whole front so far: leave out the patio's width")
     up_spots = lay_out_upper_doors(site, box, wing, door, got.get('balcony'), fp, fail) if door else {}
     if ch:
         place_chimney(site, box, wing, ch, places + (door.up if door else []), fail)
@@ -213,14 +223,14 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
             build_yard_ground(w, site, yard)
     ground = dict(w.items())                            # the site's ground, before any building
     if patio:
-        build_deck(w, box, patio, plinth, sunk, front)
+        build_deck(w, pbox, patio, plinth, sunk, front)
     steps = build_front_steps(w, box, spots, door, front, n_front, plinth)
     gap = front_xs(box, spots, door) if not patio or fp else side_gap(box, spots, door, patio)   # open in a railing
     if yard:
         build_path(w, yard)
         ground.update({(x, -1, z): w.get(x, -1, z) for x, z in yard.paths})
     if patio and patio.railed:
-        build_railing(w, box, patio, gap)
+        build_railing(w, pbox, patio, gap)
     for b in (box, wing.box) if wing else (box,):
         build_shell(w, b, plinth)
     if box.setback:                                     # the floor carried out round each tier set back
@@ -280,7 +290,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if tower:
         build_tower(src, line['tower'], w, box, tower, roof, windows, wing, ch, plinth)
     if patio and patio.roofed:
-        build_patio_roof(src, line['patio'], w, box, patio, gap)
+        build_patio_roof(src, line['patio'], w, pbox, patio, gap)
     if ch:
         if ch.inside and dormers and set(ch.cells + ch.against) & dormers.footprint:
             fail('chimney', 'the chimney would come up through a dormer: put it in another corner, or '

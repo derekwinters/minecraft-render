@@ -183,8 +183,10 @@ def _labels(b, view):
     out = [L(line(b, 'site', f'{s.width} x {s.depth} blocks'),
              (0, 0, 0) if not top else (0, 0, s.depth / 2), side='left'),
            L(line(b, 'box', under.strip()),
-             (x.x1 + 0.5, (x.base + x.height if x.setback else x.top) - 0.5, x.z0) if view == 'front' else (x.x0 + 2.5, x.base + 1.5, x.z0)
-             if view == 'iso' else (x.x1 + 1, x.top + 1, (x.z0 + x.z1 + 1) / 2),
+             (x.x1 + 0.5, (x.base + x.height if x.setback else x.top) - 0.5, x.z0) if view == 'front' else
+             ((x.x0, x.base + 1.5, x.z0 + 1.5) if b.patio and b.patio.wide and b.patio.side == 'front' else   # a narrow
+              (x.x0 + 2.5, x.base + 1.5, x.z0)) if view == 'iso' else   # patio's posts stand in front of the wall
+             (x.x1 + 1, x.top + 1, (x.z0 + x.z1 + 1) / 2),
              side='right')]
     if 'theme' in b.said:                             # the look: one line for the whole house
         out.append(L(line(b, 'theme', 'the file ' + os.path.relpath(find_theme('', 0, b.theme, HERE))),
@@ -221,7 +223,7 @@ def _labels(b, view):
                          side='right' if view == 'front' else 'left'))
         sx, sy, sz = b.steps[-1]                      # the lowest step
         if not (top and roof is not None and not b.patio):   # under the eaves from above
-            name = 'Step down from the patio' if b.patio else 'Front step' if b.door else \
+            name = ('Step up from the patio' if b.patio.ground else 'Step down from the patio') if b.patio else 'Front step' if b.door else \
                 'Front step (no door yet)'
             out.append(L(name, (sx + 0.5, 0.2 if view == 'front' else sy + 0.5,
                                 sz + 0.5 if top else sz), side='right'))
@@ -229,23 +231,27 @@ def _labels(b, view):
     if p and p.side != 'front':                       # along a side wall
         out += side_patio_labels(b, view, top)
         p = None
+    px0 = p.x0 if p else x.x0                         # a patio as wide as it says: its left end
     if p and not (top and (b.balcony or p.roofed)):   # covered from above
-        out.append(L(line(b, 'patio', 'at floor level'),
-                     (x.x0 + 1.5, x.base - (0.5 if view == 'front' else 0), p.z0 + 1.5 if top else p.z0)
-                     if view != 'iso' else (x.x0 + 1.5, x.base - p.roofed / 2, p.z0 + 1.5 * (not p.roofed)),
+        out.append(L(line(b, 'patio', 'on the ground' if p.ground else 'at floor level'),
+                     (px0 + 1.5, x.base - (0.5 if view == 'front' else 0), p.z0 + 1.5 if top else p.z0)
+                     if view != 'iso' else (px0 + 1.5, 0, p.z0 + 0.5) if p.ground else
+                     (px0 + 1.5, x.base - p.roofed / 2, p.z0 + 1.5 * (not p.roofed)),
                      side='left'))
     if p and p.roofed:                                # its roof, then a post
         low, high = p.roof_y
-        said = f'Patio roof: {nice(b.world.get(x.x0, low, p.z0).name)} and slabs, y = {low} to {high}'
+        mid = (p.x0 + p.x1 + 1) / 2 if p.wide else mid
+        said = (f'Patio roof: flat, {nice(b.world.get(px0, low, p.z0).name)} under slabs, y = {low} to {high}'
+                if p.flat else f'Patio roof: {nice(b.world.get(px0, low, p.z0).name)} and slabs, y = {low} to {high}')
         out.append(L(line(b, 'patio', f'its roof at y = {low} to {high}') if top else said,
                      (mid, high + 1, p.z0 + 1.5) if top
                      else (mid, low + 0.5, p.z0), side='right' if top else 'left'))
         if not top:
             px, pz = p.posts[-1]
-            out.append(L(f'Post: {nice(b.world.get(px, x.base, pz).name)}, {low - x.base} high',
+            out.append(L(f"{'Column' if p.post_block else 'Post'}: {nice(b.world.get(px, x.base, pz).name)}, {low - x.base} high",
                          (px + 0.5, x.base + (low - x.base) / 2, pz + 0.5), side='right'))
     if p and p.railed and not top:                    # the railing's front, left of the step
-        rx, ry, rz = next(c for c in p.rails if c[0] == x.x0 + 2)
+        rx, ry, rz = next(c for c in p.rails if c[0] == px0 + (2 if not p.wide else 0))
         out.append(L(f'Railing: {nice(p.fence)}, open at the front step', (rx + 0.5, ry + 0.5, rz), side='left'))
     if x.cellar and not top:                          # behind the dirt at the site's front edge
         out.append(L(line(b, 'cellar', 'its walls on the site\'s edge' if x.cellar_whole else 'under the house'), (mid, x.cellar_floor + 1.5, 0), side='right'))
@@ -700,18 +706,20 @@ def side_labels(b):
     sx, sy, sz = b.steps[-1] if b.steps else (mx, x.base, x.z0)
     out = []
     if p:
-        out.append(L(line(b, 'patio', f'at y = {x.base - 1}, level with the floor'),
-                     (mx, x.base - 0.5, p.z0 + 0.5), side='right'))
+        out.append(L(line(b, 'patio', 'on the ground, y = -1' if p.ground else f'at y = {x.base - 1}, level with the floor'),
+                     (mx, (-0.5 if p.ground else x.base - 0.5), p.z0 + 0.5), side='right'))
     if d and 'front' in d.at:                         # the floor shows behind it
         out.append(L(line(b, 'door', 'opens onto the patio' if p else door_fact(b)),
                      (mx, x.base + 1, x.z0 + 0.5), side='right'))
     if b.steps:
-        out.append(L('Step down from the patio' if p else 'Front step', (sx, sy + 0.3, sz + 0.5), side='right'))
+        out.append(L(('Step up from the patio' if p.ground else 'Step down from the patio') if p else 'Front step',
+                     (sx, sy + 0.3, sz + 0.5), side='right'))
     if p and p.roofed:
         low, high = p.roof_y
-        out.append(L(f'Patio roof: down from y = {high} at the wall to y = {low} at the post',
+        out.append(L(f'Patio roof: flat, y = {low} to {high}, level with the floor' if p.flat else
+                     f'Patio roof: down from y = {high} at the wall to y = {low} at the post',
                      (mx, high + 0.5, x.z0 - 1), side='right'))
-        out.append(L(f'Post: {low - x.base} high, under the roof\'s front edge',
+        out.append(L(f"{'Column' if p.post_block else 'Post'}: {low - x.base} high, under the roof's front edge",
                      (mx, x.base + 2, p.z0 + 0.5), side='right'))
     if x.cellar:
         out.append(L(line(b, 'cellar', f'floor at y = {x.cellar_floor}'),
@@ -830,9 +838,9 @@ def upper_labels(b):
 
 # Computed labels (not a file line) and the line each belongs to, by the
 # words they start with: a label shows only when its line is new in the step.
-COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Left step', 'door'),
+COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
             ('Right step', 'door'), ('Back step', 'door'), ('Back windows', 'windows'),
-            ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Railing', 'patio'), ('Beam', 'walls'),
+            ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Column', 'patio'), ('Railing', 'patio'), ('Beam', 'walls'),
             ('Foot of the walls', 'walls'), ('Door onto the balcony', 'balcony'), ('Parapet', 'roof'),
             ('Back wall, filled', 'roof'), ('Ground', 'site'), ('Floor:', 'box'), ('Wall, cut', 'box'),
             ('Wall upstairs', 'walls'), ('Wall post', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'), ('Floor under the roof', 'floor'), ('Corbel course', 'walls'),

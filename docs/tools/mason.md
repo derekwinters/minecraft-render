@@ -79,7 +79,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. `back` makes it a cross wing out of the middle of the box's back wall, a T-shaped plan: `wing: back, 7 wide, 4 deep` is 7 wide along that wall (3 or more, no wider than the box) and sticks out 4 behind it, its roof running back from the box so a gable's ridge crosses the box's (see [How a wing is built](#how-a-wing-is-built)). `11 tall` gives a wing at the back walls of their own height, on a house of one storey: taller, they go up through the box's roof and its gable rises out of the box's slope (`wing: back, 7 wide, 4 deep, 11 tall`). |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). `arched` puts a pointed arch over every door on the line, which must be 2 wide (`door: front, 2 wide, arched`; `pointed` is the same). A place marked `upstairs` is a door in that wall of every storey above the ground one, opening onto a ledge (`doors: front and back upstairs`; `upstairs at the back` is the same); the line's block, width, move and arch are for it too. |
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
-| `patio` | `patio: front, 3 deep, oak` | Optional (`deck:`, `porch:` and `veranda:` are `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. `front` may be left out; `left` or `right` lays it along that side wall instead, the box's whole depth, its roof falling away from the wall (`patio: left, 3 deep, roofed`; so far on a box on the ground, with nothing else against that wall). Add `steep` for a roof that climbs a block for every one, all stairs (`patio: left, 3 deep, roofed, steep`). Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same); `roofed with dark oak` makes the roof of that block, not the deck's wood, and `4 posts` adds a post either side of the front steps. Add `railed` for a fence round its edge, open at the front steps (`fenced` is the same); the posts and the railing are one fence, of the deck's wood or `railed with oak`. |
+| `patio` | `patio: front, 3 deep, oak` | Optional (`deck:`, `porch:` and `veranda:` are `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. `front` may be left out; `left` or `right` lays it along that side wall instead, the box's whole depth, its roof falling away from the wall (`patio: left, 3 deep, roofed`; so far on a box on the ground, with nothing else against that wall). Add `steep` for a roof that climbs a block for every one, all stairs (`patio: left, 3 deep, roofed, steep`). Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same); `roofed with dark oak` makes the roof of that block, not the deck's wood, and `4 posts` adds a post either side of the front steps. Add `railed` for a fence round its edge, open at the front steps (`fenced` is the same); the posts and the railing are one fence, of the deck's wood or `railed with oak`. At the front, `3 wide` makes it a porch in the middle of the wall, at the front door, that wide, its roof and railing as wide (at least 2 wide, as wide as the door and a block each side for posts when roofed; `patio: front, 2 deep, 3 wide, roofed`; not with a balcony so far). `roofed flat` gives it a flat roof instead of a lean-to: a beam of the roof's block over the patio, level with the floor over the ground storey (as thick), or the walls' top row on a one-storey box, slabs of it on top (`roofed flat with stone bricks`; `flat` beside `roofed with ...` the same); `2 storeys tall` stands the roof by that many storeys, a giant order; `polished diorite columns` makes its posts full blocks of that block (`posts of polished diorite`, `on polished diorite pillars`). `on the ground` lays the deck at the ground's level, not the floor's, the front step up to the door on it (`at ground level`, `at grade`; on a box on the ground or raised). Together, a portico: `patio: front, 1 deep, 4 wide, on the ground, roofed flat with stone bricks, 2 storeys tall, polished diorite columns`. |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
 | `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). `open` in place of the block leaves each window an empty hole, no glass (`windows: 3 per wall, 2 tall, open`; `open holes`, `no glass`, `empty` and `air` are the same); trim still frames it. `arched` steps each window's top row in to a point (`windows: 2 per wall, 3 tall, 2 wide, arched`; `pointed` is the same): it needs windows 2 wide and 2 tall or more. A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. A wall may have its own number: `windows: 2 at the front, 3 at the back, 2 on each side` (`on the left`, `on the right`; `each side` is both); a wall with no number of its own takes the `per wall` one, or none. |
 | `trim` | `trim: deepslate bricks` | Optional. `trim: yes` takes the theme's block. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
@@ -6025,3 +6025,50 @@ as the Python's `accent_b` rows. Cells in common with the Python small
 bank's stay 0.84 of the two together (the band changes blocks, not
 cells); cells holding the same block from 848 to 962. No other file's
 blocks changed.
+
+### Step 87: a porch in the middle of the wall
+
+Made a patio as wide as it says, in the middle of its wall at the front
+door (#155): `step87_porch_in_the_middle.mason` is the step 18 house
+with `patio: front, 2 deep, 3 wide, oak, roofed`, a porch 3 wide at the
+door, its own lean-to on a post at each outer corner, the step down from
+its edge.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `3 wide` on the patio line | yes | A porch is a patio not across the whole front; `wide` is how far along the wall, as for a box. `porch:` was already `patio:`. |
+| `3 wide` meaning the depth | changed | It was another way to say `3 deep`; no file said it, and along the wall is what `wide` means everywhere else. |
+| a `porch:` or `bay:` word of its own | no | The same deck, roof and posts; one line. |
+| `in the middle`, `at the door` | no | Where a narrow patio goes: the front door is in the wall's middle, the steps under it. |
+
+| Choice | Why |
+|---|---|
+| centred on the front door | The porch is for the door; the steps come down under it. |
+| its posts a block either side of the door at least | A post on the step would block it. |
+| at the front only, with no balcony | A side patio runs the box's depth; a balcony over a narrow patio waits for a module. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 87
+
+Gave the patio a flat roof on columns, standing by more than one storey
+(`step87b_portico.mason`: the house three storeys high, `patio: front, 1
+deep, 5 wide, oak, on the ground, roofed flat with stone bricks, 2
+storeys tall, polished diorite columns`): a portico, its stone brick beam
+level with the floor over the second storey (y 10), slabs on it, on two
+polished diorite columns, a giant order, its deck on the ground and the
+step up to the door on it, as the greymantle small bank's.
+
+| Before | After | Why |
+|---|---|---|
+| a patio's roof was a lean-to | `roofed flat`: a beam of the roof's block level with the floor over it, slabs on top | The roof line's word for a roof that doesn't slope; a portico's entablature is level with a floor. |
+| over the ground storey | `2 storeys tall` stands it by that many | A giant order; `storeys` and `tall` as on the tower line. |
+| posts of the fence | `polished diorite columns` | A post of a block, as `oak log posts every 3` on the walls line; `columns` and `pillars` are posts. |
+| a deck at the floor, the steps down from its edge | `on the ground`: the deck at the ground's level, the step up to the door on it | The small bank's portico row is its steps; a deck at the floor would put a step in the lane. |
+
+| Alternative | Why not |
+|---|---|
+| a `portico:` word | A portico is a patio with a flat roof on columns; three marks, each useful on its own. |
+| capitals and bases on the columns, a cornice | Decor; the small bank's are a block each, left for later. |
+
+Every earlier file still compiles to exactly the same blocks.
