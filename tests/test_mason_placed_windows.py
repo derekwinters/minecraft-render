@@ -84,5 +84,24 @@ class Step120AtChosenBlocks(unittest.TestCase):
             compile_text('buildings:\n  - box: 7 wide, 5 deep, 4 tall\n    windows: {tall: [2]}\n', 'h.mason.yaml')
 
 
+class Step121Up(unittest.TestCase):
+    def test_two_up(self):
+        b = step('step121_windows_up_over_a_base_course.mason')
+        x = b.box
+        self.assertEqual(sorted({c[1] for c in b.windows.cells}), [x.base + 2, x.storey_base(1) + 2])
+        self.assertEqual(b.world.get(x.x0 + 3, x.base, x.z0).name, 'polished_andesite')   # the course, a row under it
+        b2 = compile_text(HOUSE + 'windows: 1 per wall, 2 up, 1 up upstairs\n')
+        self.assertEqual(sorted({c[1] for c in b2.windows.cells}), [b2.box.base + 2, b2.box.storey_base(1) + 1])
+
+    def test_trim_follows_it(self):
+        b = compile_text(HOUSE + 'windows: front at 3, 2 up, 2 tall\ntrim: deepslate bricks\n')
+        x, y = b.box.x0 + 3, b.box.base + 2
+        self.assertEqual([b.world.get(x, yy, b.box.z0).name for yy in (y - 1, y + 2)], ['deepslate_bricks'] * 2)
+
+    def test_refused(self):
+        with self.assertRaisesRegex(MasonError, 'less far up'):
+            compile_text(HOUSE + 'windows: 1 per wall, 3 tall, 2 up\n')
+
+
 if __name__ == '__main__':
     unittest.main()

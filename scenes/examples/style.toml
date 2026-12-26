@@ -2105,3 +2105,14 @@ outputs = [
   { glob = "out/mason_step120b_windows_at_chosen_blocks_in_yaml_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step120b_windows_at_chosen_blocks_in_yaml_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step121-windows-up-over-a-base-course"
+title = "Mason step 121: windows 2 up over a base course"
+scene = [{ path = "mason/mason_steps.py", args = ["step121_windows_up_over_a_base_course"] }]
+outputs = [
+  { glob = "out/mason_step121_windows_up_over_a_base_course_iso.png", caption = "Isometric view: the windows a row higher, over the polished andesite course" },
+  { glob = "out/mason_step121_windows_up_over_a_base_course_front.png", caption = "Front elevation with rulers: the windows from y 3, the floor at y 1" },
+  { glob = "out/mason_step121_windows_up_over_a_base_course_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step121_windows_up_over_a_base_course_top.png", caption = "Plan from above, chunk edges dashed" },
+]

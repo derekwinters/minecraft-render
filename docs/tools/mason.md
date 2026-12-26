@@ -8858,3 +8858,23 @@ blocks; `count(storey, wall, placed=True)`. Reading: in `read_windows`
 Building: geometry.py's `_spread` now hands its panes to `_panes`, which
 placed windows use too (windows.py `_spots`). The Build is unchanged.
 Every earlier file still compiles to exactly the same blocks.
+
+### Step 121: windows a row higher
+
+Start the windows two rows up from the floor (#215):
+`step121_windows_up_over_a_base_course.mason` is the step 120 house 5 tall
+on a base course of polished andesite (`walls: stone bricks, polished
+andesite at the foot`) with `windows: front at 3 and 8, back at 5, 2 tall,
+2 up`: each window from y 3, the floor at y 1, a row of wall over the
+course, on both storeys.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `2 up` | yes | #215's wording; with `2 tall` it reads as the window's place and size. |
+| `2 up upstairs` | yes | As `2 tall upstairs`. |
+| `from the second row` | no | Longer, and `row` already counts from the walking level in `at rows`. |
+
+| Choice | Why |
+|---|---|
+| counted from the storey's walking level, 1 the old start | So `1 up` is what every file already builds. |
+| up and tall at most the storey's height | The window stays under the floor over it. |
