@@ -2,6 +2,10 @@
 it keeps the tiers of the Python keep (keep_concept.py), which is not
 changed. Both are in the keep's plot frame, y 0 the ground walking level.
 
+Shared blocks from the walking level up: 13176 of 19898 cells (0.66) hold a
+block in both, 7616 the same block (before step 109's walls 3 thick: 7500
+of 19442, 0.39, and 3844 the same).
+
     python -m pytest -q tests/test_mason_keep.py
 """
 import os
@@ -73,6 +77,16 @@ class MasonKeep(unittest.TestCase):
     def test_the_windows(self):
         w = self.b.windows
         self.assertEqual((w.wide, w.tall, w.arched), (K.WIN_W, K.WIN_REACH, True))
+
+
+class MasonKeepWalls(unittest.TestCase):
+    def test_the_walls_three_thick(self):
+        b = compile_file(os.path.join(KEEP, 'keep.mason'))
+        x, w = b.box, b.world
+        self.assertEqual(x.wall_thick, K.WALL_T)
+        for k in range(K.WALL_T):                       # the left wall at mid-depth, the ground storey
+            self.assertIsNotNone(w.get(x.x0 + k, 5, x.z0 + 11))
+        self.assertIsNone(w.get(x.x0 + K.WALL_T, 5, x.z0 + 11))
 
 
 if __name__ == '__main__':
