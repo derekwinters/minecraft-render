@@ -18,6 +18,7 @@ import re
 from dataclasses import dataclass
 
 from ..palette import PALETTE, STAIRS_FOR
+from .box import Box
 from .reading import _err, _flag, _no_stray_not, _hint, _parts, _phrases, _stair_block
 
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat', 'spire')
@@ -39,6 +40,11 @@ class Roof:
     wing_shed: bool = False   # the wing gets a lean-to against the box's wall, not the box's style
     crenellated: bool = False   # merlons on the parapet, every other block
     flush: bool = False   # no overhang: the eaves and gable ends in line with the walls
+    spire: bool = False   # a flat roof: a spire standing on its deck, in the middle
+    spire_block: str | None = None   # its stairs block; None until the theme gives it (its roof block)
+    spire_wide: int = 0   # its width; 0: the deck less the parapet and a walk of one round it
+    drum: int = 0         # rows of hollow wall the spire stands on, from the deck; 0: on the deck itself
+    spire_top: int = 0    # y of the spire's point, set when built
 
 
 # ------------------------------------------------------------------ reading
@@ -53,6 +59,9 @@ def read_roof(src, n, value):
             _err(src, n, f"unknown roof style '{p}'.{_hint(p, ROOF_STYLES)}")
         return p if p in ROOF_STYLES else None
     wing_shed, value = _flag(src, n, value, ('shed on the wing', 'shed over the wing', 'lean-to on the wing'))
+    deck = _deck_spire(src, n, value)
+    if deck:
+        value = deck.pop('rest')
     crenellated, value = _flag(src, n, value, CRENELLATED)
     parapet, value = _flag(src, n, value, ('parapet', 'with a parapet'))
     steep, value = _flag(src, n, value, STEEP)
@@ -104,9 +113,40 @@ def read_roof(src, n, value):
     if ridge and kind in ('shed', 'flat'):
         _err(src, n, f"a {kind} roof has no ridge" + (": it is high at the back" if kind == 'shed' else '')
              + "; only a gable or hip roof says which way its ridge runs")
+    if deck and kind != 'flat':
+        _err(src, n, "a spire stands on a flat roof's deck, or is the whole roof: write 'roof: flat, stone "
+                     "bricks, parapet, spire of deepslate tiles', or 'roof: spire, deepslate tiles'")
     return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=steep, ridge=ridge,
                 wing_shed=bool(wing_shed), flush=bool(flush),
-                crenellated=bool(crenellated))
+                crenellated=bool(crenellated), **(deck or {}))
+
+
+def _deck_spire(src, n, value):
+    """A spire on a flat roof's deck, and the drum under it: 'spire of
+    deepslate tiles', '12 wide spire', 'drum 14 tall' -> {spire, spire_block,
+    spire_wide, drum, rest: the line's other parts}, or None when the line
+    has no flat roof or no spire on it."""
+    value = re.sub(r'\s+on (?:an? )?((?:\d+[- ](?:tall|high) )?drum\b)', r', \1', value)   # 'spire on a drum 4 tall'
+    parts = _phrases(value)
+    flat = any(p in ('flat', 'flat roof') for p in parts)
+    got, rest = {}, []
+    for p in parts:
+        m = re.fullmatch(r'(?:an? |with an? )?(?:(\d+)[- ]wide )?(?:(.+?) )?(?:spire|cone|steeple)'
+                         r'(?: of (.+?))?(?: (\d+) wide)?', p)
+        d = re.fullmatch(r'(?:on |with )?(?:an? )?(?:(\d+)[- ](?:tall|high) )?drum(?: (\d+) (?:tall|high))?', p)
+        if m and (flat or m[2] or m[3]) and 'spire' not in got:
+            words = m[2] or m[3]
+            got.update(spire=True, spire_block=words and roof_block(src, n, words) or None,
+                       spire_wide=int(m[1] or m[4] or 0))
+        elif d:
+            if not (d[1] or d[2]):
+                _err(src, n, "say how tall the drum is, like 'drum 14 tall'")
+            got['drum'] = int(d[1] or d[2])
+        else:
+            rest.append(p)
+    if 'drum' in got and 'spire' not in got:
+        _err(src, n, "the drum carries a spire: add one, like 'roof: flat, stone bricks, parapet, spire, drum 14 tall'")
+    return {**got, 'rest': ', '.join(rest)} if got else None
 
 
 def roof_block(src, n, block):
@@ -190,6 +230,34 @@ def build_roof(w, box, roof):
     (_spire_on if roof.style == 'spire' else _roof_on)(w, top, roof)
     if roof.crenellated:
         crenellate(w, top, roof.ridge_y + 1, box.walls_of(box.storeys - 1))
+    if roof.spire:
+        build_deck_spire(w, top, roof, box.walls_of(box.storeys - 1))
+
+
+def deck_spire_square(top, roof):
+    """Where a spire on a flat roof's deck stands -> (x0, z0, width): in the
+    middle of the top storey, as wide as the line says or the deck less the
+    parapet and a walk of one round it."""
+    d = roof.spire_wide or min(top.width, top.depth) - 4
+    return top.x0 + (top.width - d) // 2, top.z0 + (top.depth - d) // 2, d
+
+
+def build_deck_spire(w, top, roof, walls):
+    """A spire on the deck: on a drum of hollow wall, a block thick, `drum`
+    rows from the deck (the deck under it solid), or on the deck itself;
+    a spire of any width, even ones ending in a top of 2 x 2."""
+    x0, z0, d = deck_spire_square(top, roof)
+    y = roof.ridge_y                                    # the deck's slabs
+    if roof.drum:
+        ring = [(x, z) for x in range(x0, x0 + d) for z in range(z0, z0 + d)
+                if x in (x0, x0 + d - 1) or z in (z0, z0 + d - 1)]
+        for x, z in ring:
+            w.fill(x, y, z, x, y + roof.drum, z, walls)
+        y += roof.drum
+    deck, roof.ridge_y = roof.ridge_y, 0
+    on = Roof('spire', roof.spire_block)
+    _spire_on(w, Box(d, d, 1, x0=x0, z0=z0, base=y), on)   # its top row y: the spire starts above it
+    roof.ridge_y, roof.spire_top = deck, on.ridge_y
 
 
 def crenellate(w, box, y, block, keep_out=lambda x: False):
@@ -238,7 +306,7 @@ def _spire_on(w, box, roof):
                     continue                            # inside the ring: hollow
                 if rows == 2:
                     w.put(u, y, v + dz, full)
-                if lo == hi:                            # the point
+                if hi - lo <= 1:                        # the point (on an even width, 2 x 2)
                     w.put(u, y + 1, v + dz, tip if tip in PALETTE else full)
                 else:
                     w.put(u, y + rows - 1, v + dz, roof.block,

@@ -3326,6 +3326,55 @@ class RefinementAfterStep60(unittest.TestCase):
             self.assertIn('goes on the yard line', str(cm.exception))
 
 
+class Step61SpireOnTheDeck(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step61_spire_on_the_deck.mason'))
+
+    def test_a_hollow_drum_in_the_middle_of_the_deck(self):
+        b, x, r = self.b, self.b.box, self.b.roof
+        top = x.storey_box(1)
+        self.assertEqual((r.ridge_y, r.drum, r.spire_block), (9, 4, 'deepslate_tile_stairs'))
+        x0, x1 = top.x0 + 2, top.x1 - 2                                    # 7 x 7: the deck less a walk
+        self.assertEqual(x1 - x0 + 1, 7)
+        for y in range(9, 14):
+            self.assertEqual(b.world.get(x0, y, top.z0 + 2).name, 'stone_bricks')
+        self.assertIsNone(b.world.get(x0 + 1, 11, top.z0 + 3))             # hollow
+        self.assertEqual(b.world.get(top.x0 + 1, 9, top.z0 + 1).name, 'oak_slab')   # the walk round it
+
+    def test_the_spire_from_its_eave_to_a_point(self):
+        b, x, r = self.b, self.b.box, self.b.roof
+        mid = x.x0 + x.width // 2
+        self.assertTrue(b.world.get(mid - 4, 14, mid).name.startswith('deepslate_tile_stairs'))   # the eave, a block out
+        self.assertEqual(r.spire_top, 22)
+        self.assertEqual(b.world.get(mid, 22, mid).name, 'deepslate_tile_wall')
+        self.assertIsNone(b.world.get(mid, 23, mid))
+
+    def test_a_spire_on_an_even_deck_ends_in_2_by_2(self):
+        b = compile_text('box: 12 wide, 12 deep, 4 tall\nroof: flat, stone bricks, parapet, spire\n')
+        r = b.roof
+        tips = sorted((x, z) for (x, y, z), k in b.world.items() if y == r.spire_top)
+        self.assertEqual(len(tips), 4)
+        self.assertEqual(r.spire_block, 'oak_stairs')                      # the theme's roof block: plain's oak
+
+    def test_said_other_ways(self):
+        for said in ('spire of deepslate tiles, drum 4 tall', 'deepslate tile spire on a drum 4 tall',
+                     'a 4-tall drum, spire of deepslate tile stairs'):
+            b = compile_text(f'box: 15 wide, 15 deep, 4 tall\nroof: flat, oak, parapet, {said}\n')
+            self.assertEqual((b.roof.spire, b.roof.drum, b.roof.spire_block), (True, 4, 'deepslate_tile_stairs'), said)
+
+    def test_a_theme_gives_the_spire_its_roof_block(self):
+        b = compile_text('theme: greymantle\nbox: 15 wide, 15 deep, 4 tall\nroof: flat, stone bricks, parapet, spire\n')
+        self.assertEqual(b.roof.spire_block, 'deepslate_tile_stairs')
+
+    def test_errors(self):
+        for text, said in (('roof: flat, oak, drum 4 tall', 'the drum carries a spire'),
+                           ('roof: flat, oak, spire, drum', 'how tall the drum is'),
+                           ('roof: gable, spire of deepslate tiles', "stands on a flat roof's deck")):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text + '\n')
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

@@ -245,6 +245,9 @@ def given_by_theme(got, theme, looks, name, fail):
                             f"with no theme, the {word} needs a block") + f": write one, like '{word}: {EXAMPLE[word]}'")
             part.block, themed[word] = theme[word], looks[word][1]
     roof = got.get('roof')
+    if roof and roof.spire and roof.spire_block is None:   # a spire on the deck: the theme's roof block
+        roof.spire_block = theme['roof']
+        themed['roof'] = ', '.join(filter(None, (themed.get('roof'), f"spire of {looks['roof'][1]}")))
     if roof and roof.steep is None:                     # the theme's steep, on a roof that can be
         slopes = roof.style not in ('flat', 'spire')     # a spire is steep already
         roof.steep = bool(theme.get('steep')) and slopes

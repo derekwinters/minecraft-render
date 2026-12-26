@@ -20,6 +20,7 @@ import sys
 from blockrender import L, Style, iso, ortho, render
 from blockrender.world import World
 from blockrender.mason import CHUNK, compile_file
+from blockrender.mason.roof import deck_spire_square
 from blockrender.mason.theme import find_theme
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,6 +40,9 @@ def chunk_guides(site):
 def roof_point(b):
     """The middle of the roof's front (or left) slope, for its label."""
     x, r = b.box, b.roof
+    if r.spire:                                       # the spire's eave, over the middle of its front
+        sx, sz, d = deck_spire_square(x.storey_box(x.storeys - 1), r)
+        return (sx + d / 2, r.ridge_y + r.drum + 1.5, sz - 1)
     if r.parapet:                                     # the slabs, inside the ring
         return ((x.x0 + x.x1 + 1) / 2, r.ridge_y + 0.5, (x.z0 + x.z1 + 1) / 2)
     if r.style == 'spire':                            # halfway up its front
@@ -58,6 +62,8 @@ def roof_point(b):
 
 def roof_fact(roof):
     """What Mason worked out about a roof, for its label."""
+    if roof.spire:
+        return f'its point at y = {roof.spire_top}'
     if roof.parapet:
         return f'slabs at y = {roof.ridge_y}'
     if roof.style == 'spire':
@@ -283,12 +289,16 @@ def _labels(b, view):
     if b.yard:
         out += yard_labels(b, view)
     if roof is not None and roof.parapet:             # the ring of wall round the slabs
-        said = line(b, 'roof', 'slabs behind it') if view == 'front' else (f'Parapet: {nice(x.walls)}, merlons on it at y = {roof.ridge_y + 1}' if roof.crenellated
+        said = line(b, 'roof', 'slabs behind it') if view == 'front' and not roof.spire else (f'Parapet: {nice(x.walls)}, merlons on it at y = {roof.ridge_y + 1}' if roof.crenellated
                                                                                else f'Parapet: {nice(x.walls)}, no overhang')
         out.append(L(said,
                      (x.x0 + 1.5, roof.ridge_y + (1 if top else 0.5), x.z0),   # z0: a block edge, clear of the ruler
                      side='left'))
-    if roof is not None and not (roof.parapet and view == 'front'):   # the slabs hide behind it
+    if roof is not None and roof.drum and not top:   # the drum's front face
+        sx, sz, d = deck_spire_square(x.storey_box(x.storeys - 1), roof)
+        out.append(L(f'Drum: {nice(x.walls_of(x.storeys - 1))}, {roof.drum} tall, {d} x {d}, hollow',
+                     (sx + d / 2, roof.ridge_y + roof.drum / 2 + 0.5, sz), side='right'))
+    if roof is not None and not (roof.parapet and view == 'front' and not roof.spire):   # the slabs hide behind it
         out.append(L(line(b, 'roof', roof_fact(roof)),
                      roof_point(b), side='right' if top or roof.style == 'flat' or roof.ridge else 'left'))
     return out
@@ -638,7 +648,7 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('L
             ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'),
             ('Arch over the doors', 'door'), ('Arch:', 'windows'), ('Ledge under it', 'door'),
             ('Doorway into the tower', 'tower'), ('Lane:', 'yard'), ('Fence:', 'yard'), ('Wall:', 'yard'),
-            ('Gate:', 'yard'))
+            ('Gate:', 'yard'), ('Drum:', 'roof'))
 
 
 def label_word(b, lb):
