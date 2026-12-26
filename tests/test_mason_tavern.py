@@ -82,7 +82,9 @@ class MasonTavern(unittest.TestCase):
         self.assertEqual(c.x, K.CHIMNEY_X)
         self.assertEqual(c.cells, [(K.CHIMNEY_X, z) for z in range(K.CHIMNEY_Z[0], K.CHIMNEY_Z[1] + 1)])   # 3 wide
         self.assertEqual(c.fire, (K.X0, 0, K.HEARTH_Z))
-        self.assertEqual(c.top + G, K.CHIMNEY_TOP + 1)                   # the Python campfire's row
+        self.assertEqual(c.top + G, K.CHIMNEY_TOP)                       # the Python stack's last row
+        self.assertEqual({self.b.world.get(c.x, c.top + 1, z).name for z in (c.cells[0][1], c.cells[-1][1])},
+                         {'stone_brick_slab'})                            # the Python's trim slabs at its ends
         self.assertEqual({z for _, _, z in b.stairs.cells}, set(K.STAIR_Z))   # along the back wall
         self.assertFalse(b.ladder)
 

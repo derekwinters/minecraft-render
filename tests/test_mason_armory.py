@@ -78,7 +78,8 @@ class MasonArmory(unittest.TestCase):
         self.assertEqual(c.fire, (c.x, 0, x.z1))
         z0, z1 = M['body_z']
         stack = M['wall_top'] + 1 + ((z0 + z1) // 2 - z0) + M['stack_over']
-        self.assertEqual(c.top, stack + 1)                                      # the Python cap row, y 12
+        self.assertEqual(c.top, stack)                                          # the Python stack's top, y 11
+        self.assertEqual({self.b.world.get(cx, c.top + 1, cz).name for cx, cz in c.cells}, {'stone_brick_slab'})   # its cap row, y 12
 
 
 if __name__ == '__main__':

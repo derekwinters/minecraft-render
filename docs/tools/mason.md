@@ -858,7 +858,7 @@ wording it could take:
 | A porch roof running one block past each side of the deck | `porch: ..., roofed with dark oak, past the sides` |
 | Window shutters | `windows: 2 per wall, oak shutters` |
 | Sills under the windows without lintels | `trim: oak slabs, sills only` |
-| A cap on the chimney (trapdoors round a lit campfire), and a brick breast in front of the hearth | `chimney: inside, back right, bricks, with a hearth, capped` |
+| A cap on the chimney (trapdoors round a lit campfire), and a brick breast in front of the hearth | `chimney: inside, back right, bricks, with a hearth, smoking` (step 57 caps with slabs; this cap has none) |
 | A cellar under the whole plot, in its own stone, down a stair rather than a ladder | `cellar: 4 tall, under the whole plot, deepslate bricks, stairs down` |
 | The yard: a path to the steps, a picket fence, flower beds and bushes | `yard: path to the front, picket fence, flowers` |
 | The rooms: kitchen, table, beds, storage chests | later: a `room:` word, one line per room |
@@ -884,7 +884,7 @@ door: front
 windows: 2 tall, 2 wide, 2 at the front, 1 at the back, 1 on each side, 3 at the front upstairs
 stairs: yes
 roof: gable, not steep
-chimney: left, stone bricks, 3 wide, 1 back of the middle, with a hearth
+chimney: left, stone bricks, 3 wide, 1 back of the middle, with a hearth, 1 above the ridge, capped
 ```
 
 (the file adds a note on each line naming the Python constant it
@@ -902,7 +902,7 @@ Y 108, eaves and verges one block out; the dark oak door at x 7; the
 front windows, 2 tall, in pairs at x 4-5 and 10-11 below and 4-5, 7-8
 and 10-11 above; spruce floors; a stone brick chimney 3 wide on the
 west gable at x 2, z 8..10 (step 52), with a fire in the wall at z 9,
-its top at the Python campfire's row (Y 110); the cellar's floor at Y 87, 4 clear rows.
+its top at the Python stack's last row (Y 109) under stone brick slabs on Y 110, the Python's cap row (step 57); the cellar's floor at Y 87, 4 clear rows.
 
 What the Python tavern has that Mason can't say yet:
 
@@ -912,7 +912,8 @@ What the Python tavern has that Mason can't say yet:
 | A plate: the top row of the frame all dark oak | `walls: ..., dark oak log plate` |
 | Windows placed each on its own, and single windows beside pairs (the sides' z 6 and z 10, the back's x 9-10) | `windows: ..., 1 wide on each side` |
 | The scissor stair: the cellar flight under the up flight, in one strip; Mason's cellar has a ladder | `cellar: 4 tall, stairs down` (#170) |
-| Corbels under the jetty, the gables' centre post, a cap on the chimney | `jetty: ..., on corbels`; `chimney: ..., capped` (#169) |
+| Corbels under the jetty, the gables' centre post | `jetty: ..., on corbels` |
+| The campfire in the middle of the chimney's cap (Mason's cap is slabs all along) | `chimney: ..., capped, smoking` |
 | The lane, the lawn, the path, the lantern posts and the hanging sign | `yard: ...` (#171) |
 | The taproom, bar, cellar racks and guest rooms | later: a `room:` word (#172) |
 
@@ -932,7 +933,7 @@ corners: stone bricks
 door: front, 2 wide
 windows: 2 tall, 2 at the front, 1 on each side
 roof: gable, not steep, flush
-chimney: back, stone bricks, 4 wide, with a hearth
+chimney: back, stone bricks, 4 wide, with a hearth, 1 above the ridge, capped
 ```
 
 (the file adds a note on each line naming the Python measurement it
@@ -953,7 +954,8 @@ rows on the walls at y 6, its ends over the gable walls); the dark oak double do
 2-tall window in each end wall at the Python's row (z 8 here) and none
 in the forge wall; a stone brick stack 4 wide at the Python's x 6..9
 (step 52), with a fire under the flue at x 7, its top at the Python
-cap's row (y 12).
+stack's (y 11, `stack_over` 1 above the ridge) and slabs on it at the
+cap's row (y 12) (step 57).
 
 What differs, or the Python armory has that Mason can't say yet:
 
@@ -985,7 +987,7 @@ corners: stone bricks
 doors: front and back, 3 right of the middle
 windows: 2 tall, 3 at the front, 1 at the back, 1 on the left, none on the left upstairs
 roof: gable, flush
-chimney: inside, right, stone bricks, 2 wide, with a hearth
+chimney: inside, right, stone bricks, 2 wide, with a hearth, capped with deepslate bricks
 ```
 
 (the file adds a note on each line naming the Python measurement it
@@ -1003,7 +1005,8 @@ y 13, with no eaves or verge (step 56); dark oak doors front and back at x 10; t
 x 4, 6 and 8, 2 tall; the ladder up the left wall at the back (x 3,
 z 8); the stone breast 2 wide against the east gable at x 12, z 5..6,
 with the gable wall carried up behind it, the fire at z 5 in its foot,
-its top at the Python cap's row (y 15) (step 53).
+its top at the Python's accent row (y 15) (step 53), and a deepslate
+brick slab on it at the cap's row (y 16) (step 57).
 
 What differs, or the Python kitchen house has that Mason can't say yet:
 
@@ -1014,7 +1017,7 @@ What differs, or the Python kitchen house has that Mason can't say yet:
 | The left wall's window a pair (z 5..6) beside single windows elsewhere; Mason's windows are all 1 wide or all pairs on a storey, so it has one at z 6 | `windows: ..., 2 wide on the left` |
 | The back window at x 3, by the corner; Mason spreads it to x 6 | windows placed each on its own |
 | Door surrounds of accent A (a frame round each door), window sills of accent B | `trim: ..., round the doors`; `trim: ..., sills only` (#168) |
-| A cap on the chimney: accent slabs and a campfire in trapdoors | `chimney: ..., capped` (#169) |
+| The cap's campfire in a ring of trapdoors, and its accent row under the slabs (Mason's top row is the stack's stone) | `chimney: ..., capped, smoking` |
 | The smoker, counters, serving table, loft worker room and stores | later: a `room:` word (#172) |
 | The kitchen yard: herb beds, a hurdle, woodpile, path | `yard: ...` (#171) |
 
@@ -1037,7 +1040,7 @@ floor: stone bricks, dripstone block upstairs
 door: front, iron, 2 wide
 windows: iron bars, 2 tall, 2 on each side, 2 wide upstairs, 1 at the front upstairs, 1 at the back upstairs
 roof: hip, flush, not steep
-chimney: inside, back, stone bricks, 2 wide
+chimney: inside, back, stone bricks, 2 wide, capped
 ```
 
 (the file adds a note on each line naming the Python measurement it
@@ -1057,7 +1060,7 @@ door at x 7..8; iron-bar windows 2 tall in both side walls at z 5 and
 10 on the ground storey and in pairs upstairs (y 7..8), with one pair
 over the door; a flush 45 degree hipped slate roof, one ring a row from
 the walls' top (step 56); the 2-wide stone vent stack at x 7..8 at the
-back, through the roof; the way up at x 3, z 12, the Python stair's foot.
+back, through the roof, to y 18 with its cap on y 19 (step 57); the way up at x 3, z 12, the Python stair's foot.
 
 What differs, or the Python lava house has that Mason can't say yet:
 
@@ -1066,7 +1069,7 @@ What differs, or the Python lava house has that Mason can't say yet:
 | Walls to y 11, the top storey over a 2-thick roof deck (y 10..11), the roof from y 12 (ridge y 17); Mason's walls stop at y 10, the roof a row lower (ridge y 16) | `floor: ..., 2 thick` or a `ceiling:` part |
 | The upper slab 2 thick (y 4..5), the ground storey 4 clear rows; Mason's floor is 1 row at y 5 | `floor: ..., 2 thick upstairs` (as the kitchen house) |
 | The vent stack a block in from the back wall (z 11) and only from the roof deck up, over an iron-bar grate; Mason's breast stands against the wall (z 12) from the floor | `chimney: inside, back, 2 wide, 1 in from the wall, from the roof` |
-| The vent's cap: a campfire in a ring of trapdoors on y 19 | `chimney: ..., capped` (#169) |
+| The vent's cap a campfire in a ring of trapdoors on y 19 (Mason's is slabs on y 19) | `chimney: ..., capped, smoking` |
 | The back wall's upper pair (x 7..8), which Mason leaves out because it would open onto the breast | follows from the stack a block in |
 | Upper side windows 3 wide by the viewing holes (z 4..6); Mason's are pairs | `windows: ..., 3 wide` |
 | Accent B: a deepslate brick eaves course (y 11) and door jambs; accent A window jambs; chiseled lintels; the band 2 rows (y 4..5) | `trim:` and band words for two rows |
@@ -3312,4 +3315,23 @@ blocks.
 
 The two marks read in either order, and `top 1 above the ridge` and
 `1 block over the roof` are the same.
+
+### Greymantle 14: caps on four modules
+
+Step 57 gave four modules the cap their Python forms draw, each at the
+Python's cap row.
+
+| File | Now |
+|---|---|
+| `tavern.mason` | `..., 1 above the ridge, capped`: the stack to Y 109 (`CHIMNEY_TOP`, one above `RIDGE_Y`, where Mason's rule had it a row higher), stone brick slabs on Y 110 where the Python has slabs at the ends and a campfire between |
+| `armory.mason` | `..., 1 above the ridge, capped`: the stack to y 11 (`stack_over` 1), slabs on y 12, as `parts.chimney` caps it (round an open flue there) |
+| `kitchen_house.mason` | `..., capped with deepslate bricks`: the stack to y 15, a deepslate brick slab on y 16, the Python's accent cap |
+| `lava_house.mason` | `..., capped`: the vent to y 18 (`vent_top`), slabs on y 19, the Python's cap row; Mason's roof is a row lower, so the rule's 2 above the ridge already reaches the Python's top |
+
+The cottage keeps its stack bare: its Python cap is a campfire in a
+ring of trapdoors, with no slab, which `smoking` may say later.
+
+Blocks that changed on purpose: those four files only, in the stack's
+top row and the cap. The module tests check each stack's top and cap
+against the Python constants.
 

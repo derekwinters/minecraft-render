@@ -74,7 +74,8 @@ class MasonLavaHouse(unittest.TestCase):
         c = self.b.chimney
         self.assertEqual(sorted(cx for cx, _ in c.cells), M['vent_x'])
         self.assertEqual({cz for _, cz in c.cells}, {Z1 - 1})              # the Python's vent_z 11 is a block further in
-        self.assertEqual(c.top, self.b.roof.ridge_y + 2)
+        self.assertEqual(c.top, M['vent_top'])                             # y 18: Mason's roof is a row lower
+        self.assertEqual(self.b.world.get(c.x, c.top + 1, c.z).name, 'stone_brick_slab')   # the cap row, y 19
 
     def test_the_ladder_at_the_stair_foot(self):
         self.assertEqual({(x, z) for x, _, z in self.b.ladder}, {(X0 + 1, Z1 - 1)})   # the Python stair's foot (3, 12)

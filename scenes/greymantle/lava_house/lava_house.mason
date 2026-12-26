@@ -19,4 +19,4 @@ floor: stone bricks, dripstone block upstairs     # the floor role at y -1; the 
 door: front, iron, 2 wide            # door_x 7..8: the iron double door
 windows: iron bars, 2 tall, 2 on each side, 2 wide upstairs, 1 at the front upstairs, 1 at the back upstairs   # ground_win_z 5 and 10; up_win_side (4..6, 10..11); up_win_fb 7..8
 roof: hip, flush, not steep          # roof_overhang 0: a flush hipped roof, 45 degrees
-chimney: inside, back, stone bricks, 2 wide   # vent_x 7..8 at the back (vent_z 11: a block further in)
+chimney: inside, back, stone bricks, 2 wide, capped   # vent_x 7..8 at the back (vent_z 11: a block further in); vent_top 18, the cap row y 19

@@ -16,11 +16,11 @@ numbers are the open GitHub issues for a gap.
 
 | Module | Its form | Mason? | Missing |
 |---|---|---|---|
-| Farmhouse cottage | 8 x 6, a half storey with dormers, porch on posts, inside chimney | yes (done: `cottage.mason`) | decor: shutters #167, sills #168, cap #169, whole-plot cellar #170 |
-| Tavern | 10 x 8 stone storey, plaster storey jettied over the front, gable, chimney with hearth, cellar | yes (done: `tavern.mason`, #136) | the gables' posts at z 9 (Mason's every 3), a log plate, corbels, chimney cap #169 |
+| Farmhouse cottage | 8 x 6, a half storey with dormers, porch on posts, inside chimney | yes (done: `cottage.mason`) | decor: shutters #167, sills #168, a campfire cap, whole-plot cellar #170 |
+| Tavern | 10 x 8 stone storey, plaster storey jettied over the front, gable, chimney with hearth, cellar | yes (done: `tavern.mason`, #136) | the gables' posts at z 9 (Mason's every 3), a log plate, corbels, the cap's campfire |
 | Armory | one-storey stone hall, gable along x, double door, forge chimney | yes (done: `armory.mason`) | forge stack on the wall (Mason's from the ground), window row and spacing, forge hood, buttresses (textured variant) |
-| Lava house | two-storey hall, hipped roof, heat-vent stack | yes (done: `lava_house.mason`) | a 2-thick roof deck and upper slab, the stack a block in from the wall from the deck up, its cap #169, 3-wide windows, viewing holes, the cauldrons and smelting hall |
-| Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | yes (done: `kitchen_house.mason`) | loft floor 2 thick, a pair beside single windows, door surrounds and sills, chimney cap #169 |
+| Lava house | two-storey hall, hipped roof, heat-vent stack | yes (done: `lava_house.mason`) | a 2-thick roof deck and upper slab, the stack a block in from the wall from the deck up, its campfire cap, 3-wide windows, viewing holes, the cauldrons and smelting hall |
+| Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | yes (done: `kitchen_house.mason`) | loft floor 2 thick, a pair beside single windows, door surrounds and sills, the cap's campfire |
 | Stonemason | 12 x 12 workshop, steep gable, 2-wide door, over a vault under the whole plot | nearly | whole-plot cellar #170 |
 | Logging hut | 9 x 9 stone hut, gable, basement, covered log yard at the side | nearly | patio at a side, whole-plot cellar #170 |
 | Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | nearly | two buildings on a site, pentice over a window, yard #171 |

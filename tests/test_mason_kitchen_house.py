@@ -87,7 +87,8 @@ class MasonKitchenHouse(unittest.TestCase):
         self.assertEqual(c.cells, [(X1 - 1, Z0 + inside(i)) for i in M['chimney_iz']])   # against the east gable
         self.assertEqual(c.against, [(X1, Z0 + inside(i)) for i in M['chimney_iz']])
         self.assertEqual(c.fire, (X1 - 1, 0, Z0 + inside(M['hearth_iz'])))
-        self.assertEqual(c.top, self.b.roof.ridge_y + 2)                    # the Python cap's row, y 15
+        self.assertEqual(c.top, self.b.roof.ridge_y + 2)                    # the Python's accent row, y 15
+        self.assertEqual(self.b.world.get(c.x, c.top + 1, c.z).name, 'deepslate_brick_slab')   # its cap slab, y 16
 
     def test_the_ladder(self):
         self.assertEqual({(x, z) for x, _, z in self.b.ladder}, {(X0 + inside(0), Z1 - 1)})   # the Python's, the left wall's back
