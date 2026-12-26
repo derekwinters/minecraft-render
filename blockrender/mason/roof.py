@@ -456,10 +456,14 @@ def _cone_on(w, b, roof):
             roof.ridge_y = y + 1
             return
         rows = 1 if grow > 0 else 2                     # the eave, then two rows a ring
-        for x, z in sorted(here - cells(b, grow - 1)):  # this ring: what the next one leaves
+        nxt = cells(b, grow - 1)
+        for x, z in sorted(here - nxt):                 # this ring: what the next one leaves
             if rows == 2:
                 w.put(x, y, z, full)
             w.put(x, y + rows - 1, z, roof.block, facing=inward(b, x, z))
+        for x, z in sorted(nxt - cells(b, grow - 2)):   # backed by the next ring's blocks, no gap on a slant
+            for yy in range(y, y + rows):
+                w.put(x, yy, z, full)
         roof.ridge_y = y + rows - 1
         grow, y = grow - 1, y + rows
 

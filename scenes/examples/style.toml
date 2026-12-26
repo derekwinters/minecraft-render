@@ -1485,6 +1485,19 @@ outputs = [
   { glob = "out/mason_step89b_round_a_newel_upper.png", caption = "Plan of the floor between storeys, cut out on its own: open over the way" },
 ]
 
+[[render]]
+id = "mason-step90-top-storey-of-its-own"
+title = "Mason step 90: top storey of its own"
+scene = [{ path = "mason/mason_steps.py", args = ["step90_top_storey_of_its_own"] }]
+outputs = [
+  { glob = "out/mason_step90_top_storey_of_its_own_iso.png", caption = "Isometric view: a round tower whose top storey is 6 tall, the two under it 4" },
+  { glob = "out/mason_step90_top_storey_of_its_own_front.png", caption = "Front elevation with rulers: the top storey's walls y 11 to 16" },
+  { glob = "out/mason_step90_top_storey_of_its_own_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step90_top_storey_of_its_own_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step90_top_storey_of_its_own_inside.png", caption = "The back left quarter, the rest and the roof cut away: the winding stairs" },
+  { glob = "out/mason_step90_top_storey_of_its_own_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

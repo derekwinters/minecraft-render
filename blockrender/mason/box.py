@@ -67,10 +67,13 @@ class Box:
     thick: int = 1        # rows in each floor between storeys (and under the roof)
     lid: str = ''         # a floor over the top storey, the roof on it, of this block; '' means none
     rows: int = 0         # the walls' rows from the base, the top storey cut off there (a tower's `23 tall`); 0: by storeys
+    last: int = 0         # the top storey's wall height when it has its own (`6 tall at the top`); 0 means `height`
     shape: str = ''       # the plan seen from above: 'round', 'octagon', or '' for the box's square (plan.py)
 
     def height_of(self, i):
         """Storey i's wall height."""
+        if self.last and i == self.storeys - 1:
+            return self.last
         return self.upper if i and self.upper else self.height
 
     def storey_base(self, i):
@@ -105,8 +108,16 @@ class Box:
 # ------------------------------------------------------------------ reading
 def read_box(src, n, value):
     """'7 wide, 5 deep, 4 tall' -> a Box; '2 tall upstairs' may follow."""
-    example, upper, rest = 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs', 0, []
+    example, upper, last, rest = 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs', 0, 0, []
     for p in _phrases(value):
+        t = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:tall|high) (?:at|on) the top(?: storey)?|'
+                         r'(?:the )?top storey,? (\d+)(?:\s+blocks?)?\s+(?:tall|high)', p)
+        if t:                                           # 'box: 11 wide, 11 deep, 4 tall, 5 tall at the top'
+            if last or not int(t[1] or t[2]):
+                _err(src, n, f"'{p}': say the top storey's height once, like 'box: 11 wide, 11 deep, 4 tall, "
+                             f"5 tall at the top'")
+            last = int(t[1] or t[2])
+            continue
         m = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:tall|high)\s+upstairs|upstairs:?\s+(\d+)(?:\s+blocks?)?\s+(?:tall|high)', p)
         if not m and re.search(r'\b(knee|half|attic)\b', p):
             _err(src, n, f"say how tall the half storey's walls are, like '{example}'")
@@ -117,7 +128,9 @@ def read_box(src, n, value):
     if upper and not 0 < upper < size['tall']:
         _err(src, n, f"a half storey is lower than the storey under it: '{upper} tall upstairs' must be "
                      f"less than {size['tall']} tall, like '{example}'")
-    return Box(size['wide'], size['deep'], size['tall'], upper=upper)
+    if upper and last:
+        _err(src, n, "a half storey is the top storey, its height said 'upstairs': leave out 'at the top'")
+    return Box(size['wide'], size['deep'], size['tall'], upper=upper, last=last)
 
 
 SET_BACK = (r'(?:set back|set in|stepping in|stepped in|steps? in)\s+(\d+)(?:\s+blocks?)?'
@@ -196,7 +209,11 @@ def build_terraces(w, box, parapet=None):
 
 
 def check_half_storey(box, fail):
-    """A half storey is the storey above the ground one, under the roof."""
+    """A half storey is the storey above the ground one, under the roof;
+    a top storey of its own height has storeys under it."""
+    if box.last and box.storeys < 2:
+        fail('box', f"the top storey is the only one: say its height as the box's, like 'box: {box.width} wide, "
+                    f"{box.depth} deep, {box.last} tall', or add 'storeys: 2'")
     if box.upper and box.storeys != 2:
         fail('box', "there is no upstairs: add 'storeys: 2'" if box.storeys < 2 else
              f"a half storey is the top one, under the roof: with '{box.upper} tall upstairs', "

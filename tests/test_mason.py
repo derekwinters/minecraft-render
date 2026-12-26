@@ -4936,6 +4936,26 @@ class RefinementAfterStep89(unittest.TestCase):
         self.assertIn('middle block', str(cm.exception))
 
 
+class Step90TopStoreyOfItsOwn(unittest.TestCase):
+    def test_the_top_storey_6_tall(self):
+        b = compile_file(os.path.join(STEPS, 'step90_top_storey_of_its_own.mason'))
+        x, w = b.box, b.world
+        self.assertEqual((x.height, x.last), (4, 6))
+        self.assertEqual([x.height_of(i) for i in range(3)], [4, 4, 6])
+        self.assertEqual(x.top, x.storey_base(2) + 5)
+        self.assertEqual(w.get(x.x0 + 4, x.top, x.z0).name, 'stone_bricks')
+        self.assertEqual(b.roof.ridge_y, 27)                              # step 89's 25, two rows up
+
+    def test_said_other_ways_and_errors(self):
+        b = compile_text('box: 7 wide, 7 deep, 4 tall, top storey 6 tall\nstoreys: 2\nroof: flat, oak\n')
+        self.assertEqual(b.box.last, 6)
+        for text, msg in (('box: 7 wide, 7 deep, 4 tall, 6 tall at the top\nroof: flat, oak\n', 'the only one'),
+                          ('box: 7 wide, 7 deep, 4 tall, 6 tall at the top, 2 tall upstairs\nstoreys: 2\n', 'half storey')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
