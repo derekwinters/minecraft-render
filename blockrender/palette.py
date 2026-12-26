@@ -624,3 +624,51 @@ STAIRS_FOR.update({'sandstone': 'sandstone_stairs', 'smooth_sandstone': 'smooth_
                    'oxidized_cut_copper': 'oxidized_cut_copper_stairs',
                    'crimson_planks': 'crimson_stairs', 'cherry_planks': 'cherry_stairs',
                    'birch_planks': 'birch_stairs', 'quartz_block': 'quartz_stairs'})
+
+# --------------------------------------------------------------- terracotta, end, purpur, bamboo, moss, resin, lapis, quartz
+block('terracotta', T.terracotta)
+block('white_terracotta', T.white_terracotta)
+block('orange_terracotta', T.orange_terracotta)
+block('end_stone', T.end_stone)
+block('end_stone_bricks', T.end_stone_bricks)
+block('end_stone_brick_stairs', T.end_stone_bricks, shape='stairs')
+block('end_stone_brick_slab', T.end_stone_bricks, shape='slab')
+block('warped_planks', T.warped_planks)
+block('warped_stairs', T.warped_planks, shape='stairs')
+block('warped_slab', T.warped_planks, shape='slab')
+block('warped_fence', T.warped_planks, shape='fence', opaque=False)
+block('purpur_block', T.purpur_block)
+block('purpur_pillar', {'side': T.purpur_pillar_side, 'top': T.purpur_pillar_top})
+block('purpur_stairs', T.purpur_block, shape='stairs')
+block('purpur_slab', T.purpur_block, shape='slab')
+block('bamboo_planks', T.bamboo_planks)
+block('bamboo_stairs', T.bamboo_planks, shape='stairs')
+block('bamboo_slab', T.bamboo_planks, shape='slab')
+block('bamboo_fence', T.bamboo_planks, shape='fence', opaque=False)
+block('bamboo_mosaic', T.bamboo_mosaic)
+block('bamboo_mosaic_stairs', T.bamboo_mosaic, shape='stairs')
+block('bamboo_mosaic_slab', T.bamboo_mosaic, shape='slab')
+block('bamboo_block', {'side': T.bamboo_block_side, 'top': T.bamboo_block_top})
+block('moss_block', T.moss_block)
+block('mossy_cobblestone_stairs', T.mossy_cobblestone, shape='stairs')
+block('mossy_cobblestone_slab', T.mossy_cobblestone, shape='slab')
+block('mossy_stone_brick_stairs', T.mossy_stone_bricks, shape='stairs')
+block('mossy_stone_brick_slab', T.mossy_stone_bricks, shape='slab')
+block('resin_bricks', T.resin_bricks)
+block('resin_brick_stairs', T.resin_bricks, shape='stairs')
+block('resin_brick_slab', T.resin_bricks, shape='slab')
+block('chiseled_resin_bricks', T.chiseled_resin_bricks)
+block('resin_block', T.resin_block)
+block('lapis_block', T.lapis_block)
+block('quartz_bricks', T.quartz_bricks)
+block('quartz_pillar', {'side': T.quartz_pillar_side, 'top': T.quartz_block_top})
+for _c in ('orange', 'cyan', 'purple', 'yellow', 'green', 'white', 'black'):
+    _f = getattr(T, f'{_c}_banner')
+    block(f'{_c}_banner', {'upper': upper(_f), 'lower': lower(_f), 'bar': T.log_side},
+          shape='banner', opaque=False)
+STAIRS_FOR.update({'end_stone_bricks': 'end_stone_brick_stairs', 'warped_planks': 'warped_stairs',
+                   'purpur_block': 'purpur_stairs', 'bamboo_planks': 'bamboo_stairs',
+                   'bamboo_mosaic': 'bamboo_mosaic_stairs',
+                   'mossy_cobblestone': 'mossy_cobblestone_stairs',
+                   'mossy_stone_bricks': 'mossy_stone_brick_stairs',
+                   'resin_bricks': 'resin_brick_stairs'})

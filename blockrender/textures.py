@@ -3749,3 +3749,205 @@ def oxidized_cut_copper():
 def crimson_planks():
     """Crimson (nether) planks: purplish maroon boards."""
     return done(planks((112, 52, 76), (64, 28, 44), rng_for('crimson')))
+
+
+# ---------------------------------------------------------------- terracotta / end / purpur / bamboo / resin / lapis
+def _terracotta(name, rgb):
+    """Matte fired clay: flat colour, fine grain, a few faint darker flecks."""
+    def gen():
+        rng = rng_for(name)
+        t = solid(rgb)
+        noise(t, rng, 5)
+        for _ in range(6):
+            r, c = rng.integers(0, N, 2)
+            t[r, c:c + 2, :3] -= 10
+        return done(t)
+    gen.__name__ = name
+    return gen
+
+
+terracotta = _terracotta('terracotta', (152, 94, 68))
+white_terracotta = _terracotta('white_terracotta', (210, 180, 162))
+orange_terracotta = _terracotta('orange_terracotta', (162, 84, 38))
+
+
+def end_stone():
+    """Pale yellow-cream stone with darker pocks."""
+    rng = rng_for('end_stone')
+    t = blobs((220, 222, 160), [(206, 208, 146), (230, 232, 174), (198, 200, 138)], rng,
+              count=14, rmin=0.8, rmax=1.8)
+    noise(t, rng, 5)
+    return done(t)
+
+
+def end_stone_bricks():
+    """Small cream bricks with grey-yellow mortar."""
+    return done(bricks((222, 226, 166), (176, 176, 126), rng_for('end_stone_bricks'),
+                       row_h=4, brick_w=8, offset=4, amp=4, hi=10, lo=-10))
+
+
+def warped_planks():
+    """Warped (nether) planks: teal boards."""
+    return done(planks((44, 106, 98), (24, 62, 58), rng_for('warped')))
+
+
+def purpur_block():
+    """Lilac-purple 8 x 8 tiles with dark seams."""
+    rng = rng_for('purpur_block')
+    return done(tiles((170, 124, 170), (120, 84, 120), rng, size=8, amp=4, hi=14, lo=-12))
+
+
+def purpur_pillar_side():
+    """Purpur with vertical flutes."""
+    rng = rng_for('purpur_pillar')
+    t = solid((172, 128, 172))
+    noise(t, rng, 4)
+    for c in range(1, N, 4):
+        t[:, c, :3] -= 26
+        t[:, c + 1, :3] += 10
+    t[0, :, :3] += 12; t[-1, :, :3] -= 24
+    return done(t)
+
+
+def purpur_pillar_top():
+    rng = rng_for('purpur_pillar_top')
+    return done(bordered((176, 132, 176), rng, edge=-30, inner_hi=12, amp=3, inset=2))
+
+
+def bamboo_planks():
+    """Bamboo planks: yellow vertical slats with dark seams."""
+    t = planks((198, 176, 84), (138, 116, 44), rng_for('bamboo_planks'), board=4)
+    return done(np.ascontiguousarray(t.transpose(1, 0, 2)))
+
+
+def bamboo_mosaic():
+    """Bamboo mosaic: short slats laid in alternating 8 x 8 squares (basketweave)."""
+    rng = rng_for('bamboo_mosaic')
+    t = solid((190, 166, 76))
+    noise(t, rng, 4)
+    for r0 in (0, 8):
+        for c0 in (0, 8):
+            vert = (r0 + c0) % 16 == 0
+            for k in range(0, 8, 2):
+                if vert:
+                    t[r0:r0 + 8, c0 + k, :3] -= 22
+                else:
+                    t[r0 + k, c0:c0 + 8, :3] -= 22
+            t[r0, c0:c0 + 8, :3] += 10
+            t[r0 + 7, c0:c0 + 8, :3] = (112, 92, 36)
+            t[r0:r0 + 8, c0 + 7, :3] = (112, 92, 36)
+    return done(t)
+
+
+def bamboo_block_side():
+    """Bundle of green bamboo stalks with pale nodes."""
+    rng = rng_for('bamboo_block')
+    t = solid((104, 132, 44))
+    noise(t, rng, 5)
+    for c in range(0, N, 4):
+        t[:, c, :3] = (62, 84, 24)
+        t[:, c + 1, :3] += 14
+        node = int(rng.integers(2, 14))
+        t[node, c + 1:c + 4, :3] = (170, 178, 96)
+    return done(t)
+
+
+def bamboo_block_top():
+    rng = rng_for('bamboo_block_top')
+    t = solid((150, 160, 76))
+    noise(t, rng, 5)
+    yy, xx = np.mgrid[0:N, 0:N]
+    for cy, cx in ((4, 4), (4, 11), (11, 4), (11, 11)):
+        d = (yy - cy) ** 2 + (xx - cx) ** 2
+        t[(d >= 5) & (d <= 9), :3] = (90, 116, 36)
+    return done(t)
+
+
+def moss_block():
+    """Soft green moss: mottled light and dark greens."""
+    rng = rng_for('moss_block')
+    t = blobs((90, 116, 48), [(78, 102, 40), (106, 134, 56), (96, 124, 46)], rng,
+              count=22, rmin=1, rmax=2.2)
+    noise(t, rng, 6)
+    return done(t)
+
+
+RESIN = (204, 96, 34)
+
+
+def resin_bricks():
+    """Resin bricks: glossy orange bricks, darker amber mortar."""
+    return done(bricks(RESIN, (132, 54, 18), rng_for('resin_bricks'),
+                       row_h=4, brick_w=8, offset=4, amp=5, hi=22, lo=-14))
+
+
+def chiseled_resin_bricks():
+    """Resin panel carved with a ringed eye between two plain courses."""
+    t = solid((198, 92, 32))
+    noise(t, rng_for('chiseled_resin_bricks'), 4)
+    t[0:2, :, :3] += 16; t[2, :, :3] -= 30
+    t[13, :, :3] -= 30; t[14:, :, :3] += 10
+    draw_mask(t, ['..####..',
+                  '.#....#.',
+                  '#..##..#',
+                  '#..##..#',
+                  '.#....#.',
+                  '..####..'], color=(122, 48, 14), origin=(5, 4))
+    return done(t)
+
+
+def resin_block():
+    """Clumped resin: orange blobs with bright glints."""
+    rng = rng_for('resin_block')
+    t = blobs((196, 88, 30), [(214, 108, 40), (176, 74, 24), (228, 130, 56)], rng,
+              count=16, rmin=1, rmax=2.4)
+    noise(t, rng, 5)
+    return done(t)
+
+
+def lapis_block():
+    """Deep blue block with lighter blue and a few gold specks."""
+    rng = rng_for('lapis_block')
+    t = blobs((34, 66, 150), [(28, 54, 128), (52, 90, 176), (40, 76, 162)], rng,
+              count=20, rmin=0.8, rmax=2.2)
+    noise(t, rng, 5)
+    for _ in range(5):
+        r, c = rng.integers(0, N, 2)
+        t[r, c, :3] = (214, 186, 90)
+    t[0, :, :3] += 10; t[-1, :, :3] -= 18
+    t[:, 0, :3] += 6; t[:, -1, :3] -= 12
+    return done(t)
+
+
+def quartz_bricks():
+    """Off-white quartz bricks, faint grey joints."""
+    return done(bricks((232, 226, 218), (196, 190, 182), rng_for('quartz_bricks'),
+                       row_h=8, brick_w=16, offset=8, amp=3, hi=8, lo=-8))
+
+
+def quartz_pillar_side():
+    """Quartz with vertical flutes and a rim at each end."""
+    rng = rng_for('quartz_pillar')
+    t = solid((232, 226, 218))
+    noise(t, rng, 3)
+    for c in range(2, N - 1, 4):
+        t[1:15, c, :3] -= 20
+        t[1:15, c + 1, :3] += 6
+    t[0, :, :3] += 6; t[-1, :, :3] -= 22
+    return done(t)
+
+
+def _banner_fn(name, base, emblem):
+    def gen(half='upper'):
+        return banner(base, emblem, half, name)
+    gen.__name__ = name
+    return gen
+
+
+orange_banner = _banner_fn('orange_banner', (204, 104, 30), (240, 226, 190))
+cyan_banner = _banner_fn('cyan_banner', (24, 120, 126), (232, 222, 190))
+purple_banner = _banner_fn('purple_banner', (110, 40, 150), (226, 206, 120))
+yellow_banner = _banner_fn('yellow_banner', (218, 178, 40), (120, 60, 30))
+green_banner = _banner_fn('green_banner', (72, 96, 30), (226, 214, 160))
+white_banner = _banner_fn('white_banner', (226, 226, 220), (44, 64, 140))
+black_banner = _banner_fn('black_banner', (34, 32, 36), (214, 182, 80))
