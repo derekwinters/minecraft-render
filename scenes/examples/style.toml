@@ -1135,6 +1135,18 @@ outputs = [
   { glob = "out/mason_step74_patio_at_a_side_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step74b-steep-patio-roof"
+title = "Mason step 74b: a steep patio roof"
+scene = [{ path = "mason/mason_steps.py", args = ["step74b_steep_patio_roof"] }]
+outputs = [
+  { glob = "out/mason_step74b_steep_patio_roof_iso.png", caption = "Isometric view: the side patio's roof all stairs, a block up for every block in to the wall" },
+  { glob = "out/mason_step74b_steep_patio_roof_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step74b_steep_patio_roof_side.png", caption = "Cut across the patio, seen from the front: the roof from y 4 at the wall to y 2 at the post" },
+  { glob = "out/mason_step74b_steep_patio_roof_left.png", caption = "Left elevation: the side door under the patio roof" },
+  { glob = "out/mason_step74b_steep_patio_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

@@ -581,9 +581,10 @@ def side_patio_section_labels(b, zcut):
     wx = x.x0 if p.side == 'left' else x.x1
     side = 'left' if p.side == 'left' else 'right'
     step = 1 if p.side == 'left' else -1
+    what = 'a block up for every one' if p.steep else 'and slabs'
     out = [L(line(b, 'patio', f'deck at y = {x.base - 1}, {p.depth} out'), (cols[0] + 0.5 + step, x.base - 0.5, zcut),
              side=side),
-           L(f'Patio roof: {nice(p.roof_block or STAIRS_FOR.get(p.block, "oak_stairs"))} and slabs, from y = {high} '
+           L(f'Patio roof: {nice(p.roof_block or STAIRS_FOR.get(p.block, "oak_stairs"))} {what}, from y = {high} '
              f'at the wall to y = {low}', (wx - step + 0.5, high + 0.5, zcut), side=side)]
     return on_edges(out)
 

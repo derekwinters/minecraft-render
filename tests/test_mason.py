@@ -4129,6 +4129,28 @@ class Step74PatioAtASide(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class RefinementAfterStep74(unittest.TestCase):
+    def test_a_steep_patio_roof(self):
+        b = compile_file(os.path.join(STEPS, 'step74b_steep_patio_roof.mason'))
+        x, w, p = b.box, b.world, b.patio
+        self.assertTrue(p.steep)
+        self.assertEqual(p.roof_y, (2, 4))
+        for k, y in enumerate((2, 3, 4)):                                   # all stairs, a block up for each
+            blk = w.get(x.x0 - 3 + k, y, x.z0 + 2)
+            self.assertEqual((blk.name, blk.props.get('facing')), ('spruce_stairs', '+x'))
+        self.assertEqual(w.get(x.x0 - 3, 1, x.z0).name, 'spruce_fence')     # posts 2 high
+        front = compile_text(BOX.replace('4 tall', '5 tall') + 'patio: 3 deep, oak, roofed, steep\n')
+        self.assertEqual(front.patio.roof_y, (2, 4))
+
+    def test_steep_needs_a_roof(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'patio: left, steep\n')
+        self.assertIn("add 'roofed'", str(cm.exception))
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'patio: left, 3 deep, roofed, steep\n')
+        self.assertIn('make the patio less deep', str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

@@ -125,14 +125,19 @@ def _arch(w, pair, y, block, axis):
         w.put(x, y, z, block, facing=way + axis, half='top')
 
 
-def _lean_to(w, rows, high, stairs, facing):
+def _lean_to(w, rows, high, stairs, facing, steep=False):
     """A lean-to roof: rows of (x, z), from the low edge to the high one,
     stairs (facing up the slope) and slabs in turn, climbing one block for
-    every two, the last row at y = high. Returns each row's y."""
-    ys = [high - len(rows) // 2 + (k + 1) // 2 for k in range(len(rows))]
+    every two, the last row at y = high; `steep`: all stairs, climbing a
+    block for every one. Returns each row's y."""
+    n = len(rows)
+    ys = [high - (n - 1 - k) if steep else high - n // 2 + (k + 1) // 2 for k in range(n)]
     for k, (row, y) in enumerate(zip(rows, ys)):
         for x, z in row:
-            w.put(x, y, z, stairs.replace('_stairs', '_slab')) if k % 2 else w.put(x, y, z, stairs, facing=facing)
+            if k % 2 and not steep:
+                w.put(x, y, z, stairs.replace('_stairs', '_slab'))
+            else:
+                w.put(x, y, z, stairs, facing=facing)
     return ys
 
 

@@ -10,7 +10,8 @@ side of the front steps). `railed` puts a fence round its edge, open at
 the front steps; the posts and the railing are one fence, of the deck's
 wood or `railed with oak`. `patio: left` (or `right`) lays it along that
 side wall instead, the whole depth of the box, its roof falling away
-from the wall and its posts at its outer corners.
+from the wall and its posts at its outer corners. `steep` makes the roof
+climb a block for every one, all stairs.
 """
 import re
 from dataclasses import dataclass, field
@@ -42,6 +43,7 @@ class Patio:
     posts: list = field(default_factory=list)   # (x, z) of each post, set when built
     rails: list = field(default_factory=list)   # (x, y, z) of each block of railing, set when built
     side: str = 'front'   # the wall it is against: 'front', 'left' or 'right'
+    steep: bool = False   # its roof climbs a block for every one, all stairs
 
     fence = property(lambda self: self.fence_block or _fence(self.block))
 
@@ -67,7 +69,10 @@ def read_patio(src, n, value):
         parts += [] if posts else [m[2] if m else p]
     roofed, value = _flag(src, n, ', '.join(parts), ('roofed', 'covered', 'with a roof'))
     railed, value = _flag(src, n, value, ('railed', 'fenced', 'with a railing', 'with railings'))
-    _no_stray_not(src, n, value, ['roofed', 'railed'])
+    steep, value = _flag(src, n, value, ('steep', 'steeply roofed', 'steep roof'))
+    _no_stray_not(src, n, value, ['roofed', 'railed', 'steep'])
+    if steep and not roofed:
+        _err(src, n, "'steep' is for the patio's roof: add 'roofed', like 'patio: left, 3 deep, roofed, steep'")
     parts = [_place(p, OUT) for p in _phrases(value)]
     sides = [p for p in parts if p in OUT]
     if 'back' in sides or len(sides) > 1:
@@ -84,7 +89,7 @@ def read_patio(src, n, value):
     return Patio(depth or PATIO_DEPTH, _block(src, n, block), bool(roofed),
                  said.get('roof') and roof_block(src, n, said['roof']) or '', bool(railed),
                  fence and (fence if fence.endswith('_fence') else _fence(fence)) or '', said.get('posts', 2),
-                 side=sides[0] if sides else 'front')
+                 side=sides[0] if sides else 'front', steep=bool(steep))
 
 
 # ------------------------------------------------------------------ laying out
@@ -169,7 +174,7 @@ def build_patio_roof(src, n, w, box, patio, gap):
     the deck up, and with 4 posts one either side of the front steps (`gap`:
     their x)."""
     high = box.top if box.storeys == 1 else box.storey_base(1) - bool(box.upper)
-    low = high - patio.depth // 2
+    low = high - (patio.depth - 1 if patio.steep else patio.depth // 2)
     if low - box.base < 2:
         _err(src, n, f'the roof over the patio would be {low - box.base} block(s) above the deck at '
                      f'its edge; it needs 2: make the patio less deep')
@@ -177,7 +182,7 @@ def build_patio_roof(src, n, w, box, patio, gap):
     patio.roof_y = (low, high)
     if patio.side != 'front':                           # falling away from a side wall
         cols = side_cells(box, patio)
-        _lean_to(w, cols, high, stairs, '+x' if patio.side == 'left' else '-x')
+        _lean_to(w, cols, high, stairs, '+x' if patio.side == 'left' else '-x', patio.steep)
         out = cols[0][0][0]
         corners = [(out, box.z0), (out, box.z1)]
         if patio.post_count == 4:                       # either side of the gap in the outer edge
@@ -187,7 +192,7 @@ def build_patio_roof(src, n, w, box, patio, gap):
         patio.posts = corners
         return
     rows = [[(x, patio.z0 + k) for x in range(box.x0, box.x1 + 1)] for k in range(patio.depth)]
-    _lean_to(w, rows, high, stairs, '+z')
+    _lean_to(w, rows, high, stairs, '+z', patio.steep)
     patio.posts = _posts(w, box, patio.z0, box.base, low - 1, patio.fence)
     if patio.post_count == 4:                           # either side of the front steps
         for x in (min(gap) - 1, max(gap) + 1):
