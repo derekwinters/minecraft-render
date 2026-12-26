@@ -179,6 +179,9 @@ def _house(src, facts, looks, name, site, title='', house=None):
     lay_out_arches(box, door, got.get('windows'), got.get('trim'), fail)
     if got.get('roof') and got['roof'].style == 'spire':
         check_spire(box.storey_box(box.storeys - 1), wing, fail)
+    if got.get('roof') and got['roof'].corbel and (wing or tower):
+        fail('roof', f"a corbelled deck steps out round the box alone so far: leave out the {'wing' if wing else 'tower'} "
+                     f"or the corbels")
     if got.get('roof'):
         check_deck_spire(box.storey_box(box.storeys - 1), got['roof'], fail)
     yard = got.get('yard')

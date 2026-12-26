@@ -1080,6 +1080,16 @@ outputs = [
   { glob = "out/mason_step71b_beam_of_another_wood_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step72-corbelled-deck"
+title = "Mason step 72: a corbelled deck"
+scene = [{ path = "mason/mason_steps.py", args = ["step72_corbelled_deck"] }]
+outputs = [
+  { glob = "out/mason_step72_corbelled_deck_iso.png", caption = "Isometric view: the flat roof's deck a block out all round on a course of stone brick corbels, the crenellated parapet on its edge" },
+  { glob = "out/mason_step72_corbelled_deck_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step72_corbelled_deck_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

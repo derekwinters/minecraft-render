@@ -13,13 +13,14 @@ eaves and the gable ends in line with the walls), `ridge front to back`
 turns a gable to face the front, and `shed on the wing` gives a lower
 wing a lean-to.
 """
+import dataclasses
 import difflib
 import re
 from dataclasses import dataclass
 
 from ..palette import PALETTE, STAIRS_FOR
 from .box import Box
-from .reading import _err, _flag, _no_stray_not, _hint, _parts, _phrases, _stair_block
+from .reading import _block, _err, _flag, _no_stray_not, _hint, _parts, _phrases, _stair_block
 from .walls import SIDES
 
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat', 'spire')
@@ -49,6 +50,8 @@ class Roof:
     drum: int = 0         # rows of hollow wall the spire stands on, from the deck; 0: on the deck itself
     spire_top: int = 0    # y of the spire's point, set when built
     high: str = 'back'    # a shed's high side: 'back' or 'front'
+    corbel: int = 0       # a flat roof's deck stepping out this many blocks all round on corbels; 0 none
+    corbel_block: str = ''   # the corbels' and the deck edge's block; '' : the walls'
 
 
 # ------------------------------------------------------------------ reading
@@ -75,6 +78,19 @@ def read_roof(src, n, value):
                           if (s in named) == m[1].startswith('flush'))
         else:
             rest.append(p)
+    corbel, corbel_block, parts = 0, '', rest
+    rest = []
+    for p in parts:                 # 'corbelled 1 out', 'on deepslate brick corbels'
+        m = re.fullmatch(r'corbell?ed(?: out)?(?: (\d+)(?: blocks?)?)?(?: out)?(?: all round)?(?: on (.+?)(?: corbels?)?)?', p)
+        c = re.fullmatch(r'on (?:an? )?(.+?) corbels?(?: course)?', p)
+        if m:
+            corbel, corbel_block = int(m[1] or 1), m[2] or corbel_block
+        elif c:
+            corbel_block = c[1]
+        else:
+            rest.append(p)
+    if corbel_block and not corbel:
+        _err(src, n, "say how far the deck steps out on its corbels, like 'roof: flat, parapet, corbelled 1 out'")
     value = ', '.join(rest)
     wing_shed, value = _flag(src, n, value, ('shed on the wing', 'shed over the wing', 'lean-to on the wing'))
     deck = _deck_spire(src, n, value)
@@ -130,6 +146,11 @@ def read_roof(src, n, value):
              f"only a flat roof's parapet is crenellated; a {kind} roof has none")
     if flush and parapet:
         _err(src, n, "a parapet stands on the walls, so the roof has no overhang already: leave out 'flush'")
+    if corbel and not parapet:
+        _err(src, n, "the corbels carry the deck's parapet out: write it like 'roof: flat, stone bricks, parapet, "
+                     "corbelled 1 out'")
+    if corbel > 1:
+        _err(src, n, "a deck steps out one block on its corbels so far: write 'corbelled 1 out'")
     if flush and kind == 'spire':
         _err(src, n, "a spire starts from its own eave, a block out all round: leave out 'flush'")
     if ridge and kind == 'spire':
@@ -143,7 +164,8 @@ def read_roof(src, n, value):
     return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=steep, ridge=ridge,
                 wing_shed=bool(wing_shed),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
-                crenellated=bool(crenellated), **(deck or {}))
+                crenellated=bool(crenellated), corbel=corbel,
+                corbel_block=corbel_block and _block(src, n, corbel_block), **(deck or {}))
 
 
 def _deck_spire(src, n, value):
@@ -260,13 +282,33 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
 
 
 def build_roof(w, box, roof):
-    """The roof on the box's top storey (a jettied one's, as far out as it sticks)."""
+    """The roof on the box's top storey (a jettied one's, as far out as it
+    sticks; a corbelled deck's, a block further all round)."""
     top = box.storey_box(box.storeys - 1)
-    (_spire_on if roof.style == 'spire' else _roof_on)(w, top, roof)
+    deck = corbel_out(w, top, roof, box.walls_of(box.storeys - 1)) if roof.corbel else top
+    (_spire_on if roof.style == 'spire' else _roof_on)(w, deck, roof)
     if roof.crenellated:
-        crenellate(w, top, roof.ridge_y + 1, box.walls_of(box.storeys - 1))
+        crenellate(w, deck, roof.ridge_y + 1, box.walls_of(box.storeys - 1))
     if roof.spire:
         build_deck_spire(w, top, roof, box.walls_of(box.storeys - 1))
+
+
+def corbel_out(w, top, roof, walls):
+    """A deck stepping out a block all round: a ring of its block outside
+    the walls' top row (the deck's edge), on a course of upside-down stairs
+    of it under that, as the greymantle castle's `parts.course` -> the box
+    the parapet stands round."""
+    block = roof.corbel_block or walls
+    stairs = STAIRS_FOR.get(block, block if block.endswith('_stairs') else block + '_stairs')
+    big = dataclasses.replace(top, x0=top.x0 - 1, z0=top.z0 - 1, width=top.width + 2, depth=top.depth + 2)
+    for x in range(big.x0, big.x1 + 1):
+        for z in range(big.z0, big.z1 + 1):
+            if x in (big.x0, big.x1) or z in (big.z0, big.z1):
+                w.put(x, top.top, z, block)
+                if stairs in PALETTE:
+                    facing = '+z' if z == big.z0 else '-z' if z == big.z1 else '+x' if x == big.x0 else '-x'
+                    w.put(x, top.top - 1, z, stairs, facing=facing, half='top')
+    return big
 
 
 def deck_spire_square(top, roof):

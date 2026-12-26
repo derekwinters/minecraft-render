@@ -21,6 +21,7 @@ from blockrender import L, Style, iso, ortho, render
 from blockrender.world import World
 from blockrender.mason import CHUNK, compile_file
 from blockrender.mason.roof import deck_spire_square
+from blockrender.palette import STAIRS_FOR
 from blockrender.mason.theme import find_theme
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -332,6 +333,10 @@ def _labels(b, view):
         out.append(L(said,
                      (x.x0 + 1.5, roof.ridge_y + (1 if top else 0.5), x.z0),   # z0: a block edge, clear of the ruler
                      side='left'))
+    if roof is not None and roof.corbel and not top:  # the course under the deck's edge, on the right
+        cb = roof.corbel_block or x.walls
+        out.append(L(f'Corbels: {nice(STAIRS_FOR.get(cb, cb))}, the deck {blocks(roof.corbel)} out '
+                     f'all round at y = {x.top}', (x.x1 + 1.5, x.top - 0.5, x.z0 - 1), side='right'))
     if roof is not None and roof.drum and not top:   # the drum's front face
         sx, sz, d = deck_spire_square(x.storey_box(x.storeys - 1), roof)
         out.append(L(f'Drum: {nice(x.walls_of(x.storeys - 1))}, {roof.drum} tall, {d} x {d}, hollow',
@@ -696,7 +701,7 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('L
             ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'),
             ('Arch over the doors', 'door'), ('Arch:', 'windows'), ('Ledge under it', 'door'),
             ('Doorway into the tower', 'tower'), ('Lane:', 'yard'), ('Fence:', 'yard'), ('Wall:', 'yard'),
-            ('Gate:', 'yard'), ("Yard's edge", 'yard'), ('Drum:', 'roof'))
+            ('Gate:', 'yard'), ('Corbels:', 'roof'), ("Yard's edge", 'yard'), ('Drum:', 'roof'))
 
 
 def label_word(b, lb):

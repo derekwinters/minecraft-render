@@ -3989,6 +3989,37 @@ class RefinementAfterStep71(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class Step72CorbelledDeck(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step72_corbelled_deck.mason'))
+
+    def test_the_deck_a_block_out_on_corbels(self):
+        b, x, w = self.b, self.b.box, self.b.world
+        self.assertEqual(b.roof.corbel, 1)
+        self.assertEqual(w.get(x.x0 - 1, x.top, x.z0 + 2).name, 'stone_bricks')            # the deck's edge
+        corbel = w.get(x.x0 - 1, x.top - 1, x.z0 + 2)
+        self.assertEqual((corbel.name, corbel.props), ('stone_brick_stairs', {'facing': '+x', 'half': 'top'}))
+        self.assertEqual(w.get(x.x1 + 1, x.top + 1, x.z1 + 1).name, 'stone_bricks')         # the parapet on the ring
+        self.assertEqual(w.get(x.x0 - 1, x.top + 2, x.z0 - 1).name, 'stone_bricks')         # a corner merlon
+        self.assertEqual(w.get(x.x0, x.top + 1, x.z0).name, 'oak_slab')                     # the deck over the walls
+        self.assertIsNone(w.get(x.x0 - 1, x.top - 2, x.z0 + 2))
+
+    def test_said_other_ways(self):
+        for said, block in (('corbelled 1 out', ''), ('corbelled out 1', ''), ('corbelled', ''),
+                            ('corbelled out 1 on deepslate bricks', 'deepslate_bricks'),
+                            ('corbelled 1 out, on deepslate brick corbels', 'deepslate_bricks')):
+            r = compile_text(BOX + f'roof: flat, parapet, {said}\n').roof
+            self.assertEqual((r.corbel, r.corbel_block), (1, block), said)
+
+    def test_errors(self):
+        for said, msg in (('flat, corbelled 1 out', 'carry the deck'), ('flat, parapet, corbelled 2 out', 'one block'),
+                          ('flat, parapet, on deepslate brick corbels', 'how far'),
+                          ('flat, parapet, corbelled 1 out\nwing: right, 3 wide, 3 deep', 'round the box alone')):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + f'roof: {said}\n')
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
