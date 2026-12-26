@@ -1481,10 +1481,10 @@ keep (`keep_concept.py`, its sizes the constants at its top; unchanged):
 theme: greymantle
 site: 2x2 chunks
 at: 4 from left, 4 from front
-box: 24 wide, 24 deep, 11 tall
+box: 24 wide, 24 deep, 10 tall
 storeys: 6, set back 2 every 2 storeys
 corners: stone bricks
-floor: stone bricks, spruce upstairs
+floor: stone bricks, spruce upstairs, 2 thick, stone bricks under the roof
 door: front, 2 wide, arched
 windows: 2 per wall, 2 wide, 8 tall, arched, glass panes
 roof: flat, stone bricks, parapet, crenellated, spire, drum 14 tall
@@ -1498,7 +1498,8 @@ renders it, with `out/keep_mason_compare.png` beside the Python keep.
 What matches: the 32 x 32 plot and the 24 x 24 base at x, z 4..27; three
 tiers of two storeys, each 2 in on every side (24, 20 and 16 wide, from
 y 0, 24 and 48, step 59); the storeys walking at y 0, 12, 24, 36, 48
-and 60; a spruce deck round each tier set back, with a crenellated
+and 60, each slab 2 thick (`FLOOR_T`) under 10 clear rows (`CLEAR_H`),
+the top slab at y 70..71 the deck, the walk round it at y 72 (step 84); a spruce deck round each tier set back, with a crenellated
 parapet at the walking level and its merlons a row up, counted from the
 corners as `parapet_ring` counts them; the theme's weathered stone
 bricks on a cobblestone foot; arched windows 2 wide in pairs; the spire
@@ -1513,7 +1514,6 @@ What differs, or the Python keep has that Mason can't say yet:
 | The drum 2 thick and weathered, its belfry openings and corner quoins; Mason's drum is a block thick, plain stone bricks | `drum 14 tall, 2 thick, open` |
 | The pyramid 3 rows a ring with no eave, ending on a 4 x 4 iron layer and beacons at y 99; Mason's steps 2 rows a ring from an eave a block out to a 2 x 2 point of tile walls at y 98 | `spire of deepslate tiles, 3 rows a ring, on iron` |
 | Walls 3 thick, the panels between the pilasters recessed 1; Mason's walls are 1 thick | `walls: ..., 3 thick` |
-| The floors 2 thick (10 clear rows under each); Mason's are 1 row, 11 clear | `floor: ..., 2 thick` |
 | The gatehouse: a 12-wide frontispiece with flanking towers, a 4-wide gate under a portcullis, doors 3 in; Mason's is an arched double door | a `gate:` word |
 | Arrow slits in the base tier, the Gothic windows only above, placed in pairs by column and with sills; Mason's windows are on every storey, spread along each wall | `windows: ..., none in the first tier`; slits |
 | The corner pinnacles with lanterns on each walk, the diorite coping, string courses, quoins, the plinth row on each tier | trim and decor words |
@@ -5922,3 +5922,16 @@ roof over a floor under the roof, loses its layer of slabs at Y 112; its
 parapet stays at Y 112, now a row over the deck as the Python's. Cells
 in common with the Python small bank's: from 0.82 to 0.84 of the two
 together. Every other file compiles to exactly the same blocks.
+
+### Greymantle 37: the ward keep on floors 2 thick
+
+Step 84 put the **ward keep** on its 2-thick slabs (`box: 24 wide, 24
+deep, 10 tall`, `floor: stone bricks, spruce upstairs, 2 thick, stone
+bricks under the roof`): 10 clear rows under each slab as the Python's
+`CLEAR_H`, the top slab at y 70..71 its deck, the walk and parapet round
+it at y 72 and the merlons at y 73, as `parapet_ring`'s, where before
+the deck's slabs were at y 71 and the parapet a row low. Its storeys
+still walk at y 0, 12, 24, 36, 48 and 60. Cells in common with the
+Python keep's: from 0.28 to 0.39 of the two together (its walls are 3
+thick, Mason's 1, so the share stays low); cells holding the same block
+from 2363 to 3844. No other file's blocks changed.

@@ -60,7 +60,7 @@ numbers are the open GitHub issues for a gap.
 | Set-backs that differ side by side | 1 (barracks) | #196 |
 | Buttresses | 4 (armory textured, nether portal, bank large, curtain) | #197 |
 | Crow-stepped gables, corbelled turrets | done (`roof: gable, crow-stepped`, step 77; `tower: ..., 6 tall, corbelled`, step 78): the tall tower house written | #185 |
-| Floors 2 thick, a floor under the roof | done (`floor: ..., 2 thick, under the roof`, step 79): the tall tower house, the lava house, the kitchen house and the small bank on them; the ward keep's top deck waits on #222 | #220 |
+| Floors 2 thick, a floor under the roof | done (`floor: ..., 2 thick, under the roof`, step 79): the tall tower house, the lava house, the kitchen house, the small bank and the ward keep on them, a flat roof's deck on the floor under the roof (step 84, #222) | #220, #222 |
 | A band at the top of the walls, on corbels | done (`walls: ..., polished diorite band 2 high at the top, on deepslate brick corbels`, `stripped spruce log plate`, step 80): the tall tower house's crown, the lava house's eaves course, the logging hut's and the tavern's plates | #221, #214 |
 | A cross wing | done (`wing: back, 7 wide, 4 deep, 11 tall`, step 76): the Nether portal hall written | none |
 | Open building or wall on posts | done (`walls: open`, step 63): the watch tower's shed, the stable and the apiary written | #199 |
