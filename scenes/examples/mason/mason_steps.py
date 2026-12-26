@@ -31,6 +31,7 @@ from blockrender.mason.site import Against, OnLot
 from blockrender.mason.over import Over
 from blockrender.palette import STAIRS_FOR
 from blockrender.mason.theme import find_theme
+from blockrender.mason.swap import swapped_text
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHUNK_LINE = (70, 90, 150)       # colour of the dashed chunk-edge guides
@@ -191,9 +192,13 @@ def on_edges(out):
 def line(b, word, extra=''):
     """A label that quotes the file's line for `word`, so the picture and the
     file read the same; `extra` adds what Mason worked out, in brackets. In
-    a file with a theme, what the theme gave the line is said too."""
+    a file with a theme, what the theme gave the line is said too (and what
+    the file's swap made of it)."""
     said, themed = b.said.get(word), b.themed.get(word) if 'theme' in b.said else None
     head = b.words.get(word, word)
+    if themed and b.swaps:                            # the theme's block, then the file's swap
+        themed = ', '.join(p if p == q else f'{q} for {p}' for p, q in
+                           zip(themed.split(', '), swapped_text(themed, b.swaps).split(', ')))
     if themed and not said:                           # the whole line from the theme
         head, said = f'{word} (theme)', themed
     elif themed:                                      # the line's block from the theme: just that
@@ -633,6 +638,9 @@ def _labels(b, view):
     if 'theme' in b.said:                             # the look: one line for the whole house
         out.append(L(line(b, 'theme', 'the file ' + os.path.relpath(find_theme('', 0, b.theme, HERE))),
                      (x.x1 + 0.5, x.top + 0.5, x.z0), side='right'))
+    if 'swap' in b.said and not top:                  # a swap: at the walls' face, the right side's
+        out.append(L(f"{b.words['swap']}: {b.said['swap']}", (x.x1 + 1, x.base + 2.5, (x.z0 + x.z1 + 1) / 2)
+                     if view == 'iso' else (x.x1 - 1.5, x.base + 2.5, x.z0), side='right'))
         if 'walls' in b.themed and not (x.upstairs and x.storeys > 1) and not top:
             out.append(L(line(b, 'walls'), (x.x0, x.base + 2.5, (x.z0 + x.z1 + 1) / 2) if view == 'iso'
                          else (x.x0 + 2.5, x.base + 1.5, x.z0), side='left'))
@@ -1470,7 +1478,7 @@ def render_step(path):
     new = new_lines(path, b)
     lab = {view: only_new(b, labels(b, view), new) for view in ('iso', 'front', 'top')}
     if kind == 'theme':                               # only the lines the theme gave a block to
-        lab = {view: [lb for lb in labs if lb.text.startswith(('theme:', 'The file')) or label_word(b, lb) in
+        lab = {view: [lb for lb in labs if lb.text.startswith(('theme:', 'The file', 'swap:')) or label_word(b, lb) in
                       set(b.themed) | {'box'} and lb.text.split(':')[0].removesuffix(' (theme)') in
                       set(b.words.values()) | set(b.themed)] for view, labs in lab.items()}
     side = 'front-' + iso_side(b)                    # the wing or side door in view
@@ -1651,21 +1659,29 @@ def render_cut(b, w, step, title):
 
 def render_pair(path, b, step, title):
     """For a theme file built on another ('the theme 2 house') in another
-    theme, or turning the theme's marks off ('not weathered'), both houses
-    on their sites side by side, the other on the left."""
+    theme, turning the theme's marks off ('not weathered') or swapping its
+    blocks ('swap:'), both houses on their sites side by side, the other
+    on the left."""
     with open(path) as f:
         m = re.search(r'the theme (\d+) house', f.read())
     found = m and glob.glob(os.path.join(HERE, f'theme{int(m[1]):02d}_*.mason'))
     a = found and compile_file(found[0])
     nots = [word for word, said in b.said.items() if re.search(r'\bnot\b', said)]
-    if not a or a.theme == b.theme and not nots:      # two themes, or the theme's marks turned off
-        return
+    if not a or a.theme == b.theme and not nots and 'swap' not in b.said:   # two themes, the theme's marks
+        return                                        # turned off, or a swap
     w, dx = World(), b.site.width + PAIR_GAP
     for (x, y, z), blk in a.world.items():
         w.put(x, y, z, blk.name, **blk.props)
     for (x, y, z), blk in b.world.items():
         w.put(x + dx, y, z, blk.name, **blk.props)
-    if a.theme != b.theme:
+    if a.theme == b.theme and 'swap' in b.said:       # the theme's blocks on the left, swapped on the right
+        x = b.box
+        labs = [L(f'theme: {a.theme}  ({os.path.basename(found[0])})', (x.x0 + 0.5, a.roof.ridge_y + 1, x.z0 + 2.5),
+                  side='left'),
+                L(f"{b.words['swap']}: {b.said['swap']}", (x.x1 + dx + 1, x.base + 2.5, (x.z0 + x.z1 + 1) / 2),
+                  side='right')]
+        say = f"{os.path.basename(found[0])} (left) and the same house with its blocks swapped (right)"
+    elif a.theme != b.theme:
         labs = [L(f'theme: {h.theme}  ({os.path.basename(p)})', (h.box.x0 + off + 0.5, h.roof.ridge_y + 1, h.box.z0 + 2.5),
                   side=side) for h, p, off, side in ((a, found[0], 0, 'left'), (b, path, dx, 'right'))]
         say = 'the same lines in two themes'

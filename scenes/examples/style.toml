@@ -2085,6 +2085,26 @@ outputs = [
 ]
 
 [[render]]
+id = "mason-theme05-swap"
+title = "Mason theme 5: swap a material"
+scene = [{ path = "mason/mason_steps.py", args = ["theme05_swap"] }]
+outputs = [
+  { glob = "out/mason_theme05_swap_pair.png", caption = "The theme 3 house (timber, left) and the same house with 'swap: calcite with quartz, spruce with dark oak' (right)" },
+  { glob = "out/mason_theme05_swap_iso.png", caption = "Isometric view: quartz walls, and a dark oak roof, door and trim, their stairs and slabs too" },
+  { glob = "out/mason_theme05_swap_front.png", caption = "Front elevation with rulers" },
+]
+
+[[render]]
+id = "mason-theme05b-theme-built-on-another"
+title = "Mason theme 5b: a theme built on another"
+scene = [{ path = "mason/mason_steps.py", args = ["theme05b_theme_built_on_another"] }]
+outputs = [
+  { glob = "out/mason_theme05b_theme_built_on_another_pair.png", caption = "The theme 3 house in timber (left) and in harbour.theme (right), which starts from timber, sets white concrete walls and swaps its woods" },
+  { glob = "out/mason_theme05b_theme_built_on_another_iso.png", caption = "Isometric view: pale oak patio and balcony, dark oak roof, door and trim" },
+  { glob = "out/mason_theme05b_theme_built_on_another_front.png", caption = "Front elevation with rulers" },
+]
+
+[[render]]
 id = "mason-step120-windows-at-chosen-blocks"
 title = "Mason step 120: windows at chosen blocks"
 scene = [{ path = "mason/mason_steps.py", args = ["step120_windows_at_chosen_blocks"] }]

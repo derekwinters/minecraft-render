@@ -1,0 +1,8 @@
+# harbour: the timber theme by the sea, for theme step 5b
+# (docs/tools/mason.md, "Swapping a material"). It starts from timber,
+# gives the walls its own block, and swaps timber's woods: oak for pale
+# oak (the floors, patio, balcony and stairs) and spruce for dark oak
+# (the door, trim and roof, their stairs and slabs too).
+theme: timber
+walls: white concrete, stone bricks at the foot
+swap: oak with pale oak, spruce with dark oak

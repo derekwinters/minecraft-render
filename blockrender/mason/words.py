@@ -27,6 +27,7 @@ from .roof import read_roof
 from .others import read_open_to
 from .site import read_at, read_site
 from .stairs import read_stairs
+from .swap import read_swap
 from .theme import LOOKS, read_theme
 from .tower import read_tower
 from .trim import read_trim
@@ -38,6 +39,7 @@ from .yard import read_yard
 
 WORDS = {                 # in the order a file is read: the look, then ground up
     'theme': read_theme,
+    'swap': read_swap,
     'site': read_site,
     'ground': read_ground,
     'box': read_box,
@@ -158,7 +160,8 @@ REPEATS = ('tower', 'stores', 'fountain', 'lantern posts', 'trees')   # words sa
 LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'
 
 
-SHARED = {'theme': "the theme is the whole file's look", 'site': 'the site is shared by every building',
+SHARED = {'theme': "the theme is the whole file's look", 'swap': 'a swap is for every block of the file',
+          'site': 'the site is shared by every building',
           'ground': 'the ground is under every building',
           'yard': 'the yard is the ground round every building', 'plots': 'the plots are in the yard',
           'pens': 'the pens are in the yard', 'paths': 'the paths are in the yard',
