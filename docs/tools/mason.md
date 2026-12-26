@@ -3680,3 +3680,18 @@ top tier's deck.
 | the spire's block from the theme's roof | As a tower's roof: a theme gives blocks, and the roof line's block is the deck's. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 61
+
+Wrote a spire straight on the deck the way a reader might, on the step
+61 house as one storey 12 x 12 (`step61b_even_spire.mason`: `roof:
+flat, oak, crenellated parapet, a deepslate tile spire`): an 8-wide
+spire, its eave on the walk, stepping in to a top of 2 x 2 at y 13.
+
+| Before | After | Why |
+|---|---|---|
+| a spire wider than the deck ran over the parapet | "the spire stands on the deck, inside its edge: make it 2 to 3 wide" (or "the deck is too small for a spire") | Said at the roof line, with the widths that fit. |
+| a `drum:` or `top:` line: "unknown word" | "a spire goes on the roof line, like ... 'roof: flat, stone bricks, parapet, spire, drum 14 tall'" | As `spire:` already pointed there. |
+| the roof's label aimed at the spire's eave, behind the merlons | at its first ring's front, over them; the label says the point's height, and a `Drum:` label its size | What the reader checks. |
+
+Every earlier file still compiles to exactly the same blocks.

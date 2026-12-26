@@ -35,7 +35,7 @@ from .jetty import check_jetty_fits, lay_out_jetty
 from .patio import Patio, build_deck, build_patio_roof, build_railing
 from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
 from .reading import MasonError, _err
-from .roof import Roof, build_roof, check_spire, crenellate
+from .roof import Roof, build_roof, check_deck_spire, check_spire, crenellate
 from .site import CHUNK, Site, check_box_fits, check_box_on_site, lay_ground, place_house
 from .stairs import Stairs, build_way_up, check_stairs
 from .theme import EXAMPLE, find_theme, load_theme
@@ -135,6 +135,8 @@ def compile_text(text, src='<text>', folder=None):
     lay_out_arches(box, door, got.get('windows'), got.get('trim'), fail)
     if got.get('roof') and got['roof'].style == 'spire':
         check_spire(box.storey_box(box.storeys - 1), wing, fail)
+    if got.get('roof'):
+        check_deck_spire(box.storey_box(box.storeys - 1), got['roof'], fail)
     yard = got.get('yard')
     if yard:                                            # the path ends in front of the lowest front step
         lay_out_yard(src, line['yard'], site, yard, front_xs(box, spots, door), front - n_front - 1,

@@ -852,6 +852,16 @@ outputs = [
   { glob = "out/mason_step61_spire_on_the_deck_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step61b-even-spire"
+title = "Mason step 61b: an even spire on the deck"
+scene = [{ path = "mason/mason_steps.py", args = ["step61b_even_spire"] }]
+outputs = [
+  { glob = "out/mason_step61b_even_spire_iso.png", caption = "Isometric view: an 8-wide spire on the deck itself, inside the crenellated parapet, to a 2 x 2 top" },
+  { glob = "out/mason_step61b_even_spire_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step61b_even_spire_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

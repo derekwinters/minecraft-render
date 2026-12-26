@@ -3375,6 +3375,26 @@ class Step61SpireOnTheDeck(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep61(unittest.TestCase):
+    def test_an_8_wide_spire_on_the_deck_itself(self):
+        b = compile_file(os.path.join(STEPS, 'step61b_even_spire.mason'))
+        r, x = b.roof, b.box
+        self.assertEqual((r.drum, r.spire_top), (0, 13))
+        tips = sorted((p[0], p[2]) for p, k in b.world.items() if p[1] == r.spire_top)
+        mid = x.x0 + x.width // 2
+        self.assertEqual(tips, [(mid - 1, mid - 1 + x.z0 - x.x0), (mid - 1, mid + x.z0 - x.x0),
+                                (mid, mid - 1 + x.z0 - x.x0), (mid, mid + x.z0 - x.x0)])
+
+    def test_a_spire_too_wide_for_the_deck(self):
+        for text, said in (('box: 7 wide, 5 deep, 4 tall\nroof: flat, oak, parapet, spire 9 wide', 'make it 2 to 3 wide'),
+                           ('box: 3 wide, 3 deep, 4 tall\nroof: flat, oak, spire', 'too small for a spire'),
+                           (BOX + 'drum: 4 tall', 'a spire goes on the roof line'),
+                           (BOX + 'top: spire', 'a spire goes on the roof line')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text + '\n')
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

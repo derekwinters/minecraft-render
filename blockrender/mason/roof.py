@@ -242,6 +242,14 @@ def deck_spire_square(top, roof):
     return top.x0 + (top.width - d) // 2, top.z0 + (top.depth - d) // 2, d
 
 
+def check_deck_spire(top, roof, fail):
+    """A spire on a deck stands inside the parapet (or the deck's edge), and is 2 wide or more."""
+    room = min(top.width, top.depth) - 2
+    if roof.spire and not 2 <= deck_spire_square(top, roof)[2] <= room:
+        fail('roof', f"the spire stands on the deck, inside its edge: make it 2 to {room} wide"
+             if room >= 2 else "the deck is too small for a spire: make the box wider")
+
+
 def build_deck_spire(w, top, roof, walls):
     """A spire on the deck: on a drum of hollow wall, a block thick, `drum`
     rows from the deck (the deck under it solid), or on the deck itself;

@@ -42,7 +42,7 @@ def roof_point(b):
     x, r = b.box, b.roof
     if r.spire:                                       # the spire's eave, over the middle of its front
         sx, sz, d = deck_spire_square(x.storey_box(x.storeys - 1), r)
-        return (sx + d / 2, r.ridge_y + r.drum + 1.5, sz - 1)
+        return (sx + d / 2, r.ridge_y + r.drum + 2.5, sz)           # its first ring's front, over the merlons
     if r.parapet:                                     # the slabs, inside the ring
         return ((x.x0 + x.x1 + 1) / 2, r.ridge_y + 0.5, (x.z0 + x.z1 + 1) / 2)
     if r.style == 'spire':                            # halfway up its front
