@@ -761,6 +761,19 @@ outputs = [
   { glob = "out/mason_step57_chimney_cap_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step57b-cap-above-the-ridge"
+title = "Mason step 57b: a capped stack 1 above the ridge"
+scene = [{ path = "mason/mason_steps.py", args = ["step57b_cap_above_the_ridge"] }]
+outputs = [
+  { glob = "out/mason_step57b_cap_above_the_ridge_iso.png", caption = "Isometric view: the stack a block lower, a deepslate brick cap on it" },
+  { glob = "out/mason_step57b_cap_above_the_ridge_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step57b_cap_above_the_ridge_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step57b_cap_above_the_ridge_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step57b_cap_above_the_ridge_hearth.png", caption = "The hearth from inside, a slice by its wall" },
+  { glob = "out/mason_step57b_cap_above_the_ridge_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

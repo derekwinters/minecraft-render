@@ -3296,3 +3296,20 @@ over its top (y 15); nothing else moves.
 
 Every earlier file still compiles to exactly the same blocks.
 
+### Refinement after step 57
+
+Wrote the tavern's cap the ways a reader might
+(`step57b_cap_above_the_ridge.mason`: `chimney: ..., 1 above the ridge,
+capped with deepslate bricks` on the step 57 house): the stack stops a
+row lower (y 13) and its cap stands where step 57's top was. No other
+file needed a change; every file still compiles to exactly the same
+blocks.
+
+| Before | After | Why |
+|---|---|---|
+| a `cap:` (or `chimney cap:`, `chimney pot:`) line: "unknown word" | "the cap goes on the chimney line, like 'chimney: left, stone bricks, capped' ..." | As `hearth:` points to the chimney line. |
+| the chimney's label said only its top | "top at y = 13, its cap at y = 14" | Two rows a reader checks against the Python. |
+
+The two marks read in either order, and `top 1 above the ridge` and
+`1 block over the roof` are the same.
+

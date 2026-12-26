@@ -62,6 +62,8 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
         "the posts at the corners go on the corners line, like 'corners: stone bricks, oak logs upstairs'",
     ('foot', 'base', 'base course', 'footing'):
         "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'",
+    ('cap', 'chimney cap', 'chimney pot', 'pot'): "the cap goes on the chimney line, like "
+        "'chimney: left, stone bricks, capped', or of another block, 'capped with deepslate bricks'",
     ('hearth', 'fireplace'): "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'",
     ('chimney breast', 'breast', 'hood', 'forge hood', 'forge', 'stack', 'flue'):
         "the chimney's stack goes on the chimney line, as wide as it is, like "

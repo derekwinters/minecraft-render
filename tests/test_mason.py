@@ -3093,6 +3093,21 @@ class Step57ChimneyCap(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep57(unittest.TestCase):
+    def test_the_cap_stands_where_step_57s_top_was(self):
+        a = compile_file(os.path.join(STEPS, 'step57_chimney_cap.mason'))
+        b = compile_file(os.path.join(STEPS, 'step57b_cap_above_the_ridge.mason'))
+        self.assertEqual(b.chimney.top + 1, a.chimney.top)
+        c = b.chimney
+        self.assertEqual({b.world.get(x, c.top + 1, z).name for x, z in c.cells}, {'deepslate_brick_slab'})
+
+    def test_a_cap_line_points_to_the_chimney_line(self):
+        for line in ('cap: bricks', 'chimney cap: stone bricks', 'chimney pot: yes'):
+            with self.subTest(line), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + line + '\n')
+            self.assertIn('the cap goes on the chimney line', str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
