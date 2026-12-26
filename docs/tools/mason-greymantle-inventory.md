@@ -29,12 +29,12 @@ numbers are the open GitHub issues for a gap.
 | Stable | 12 x 5 range, open timber front, low gable, loft; paddock | nearly | open wall on posts, yard #171 |
 | Tall tower house | four storeys, crow-stepped gables, corner turrets | nearly | crow steps, turrets at several corners #185 |
 | Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly | towers at several corners, portico #155 |
-| Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | towers at several corners, colonnade, buttresses, set-back attic |
-| Ward keep | 24 x 24 base in three set-back tiers, Gothic windows, spire | no | set-back tiers, spire on an even width |
-| Barracks | stepped crenellated block on a battered base, outside stairs | no | set-back tiers, battered base, outside stairs |
+| Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | towers at several corners, colonnade, buttresses (the attic is a set-back storey now) |
+| Ward keep | 24 x 24 base in three set-back tiers, Gothic windows, spire | nearly (basic form: `ward-keep/keep.mason`) | a spire on an even width over its drum, the gatehouse, walls 3 thick |
+| Barracks | stepped crenellated block on a battered base, outside stairs | no | set-backs that differ side by side (Mason's are the same all round), battered base, outside stairs |
 | Apothecary | round stone kiln under a cone, joined to a hipped shop range | no | round plan, two buildings on a site |
 | Enchanting tower | 11 x 11 octagon, bell spire | no | round plan, winding stairs |
-| Windmill | octagon base and tower, cap, sails | no | round plan, set-back tiers, sails |
+| Windmill | octagon base and tower, cap, sails | no | round plan, sails |
 | Lighthouse | round tower 38 tall, spiral stair, lantern, keeper's cottage | no | round plan, winding stairs, two buildings on a site |
 | Apiary | open timber shed over hives, lean-to shed, fenced yard | no | open building on posts, two buildings, yard #171 |
 | Animal pens | fenced pens with airlock gates, raised coop | no | yard #171, open building on posts |
@@ -48,7 +48,7 @@ numbers are the open GitHub issues for a gap.
 | Timber bridge | covered bridge on stone piers | no | a bridge, open building on posts |
 | Path | 5-wide path network with posts | no | yard #171 (paths) |
 
-**5 yes, 8 nearly, 18 no** (31 modules).
+**5 yes, 9 nearly, 17 no** (31 modules).
 
 ## Missing words, most needed first
 
@@ -57,7 +57,7 @@ numbers are the open GitHub issues for a gap.
 | A yard: fences, paths, paving, crops | 8 (butcher, watch tower, stable, apiary, animal pens, gate court, food farm, path) | #171 |
 | Two buildings on one site | 6 (butcher, apothecary, lighthouse, apiary, watch tower's shed, cliff dock) | none |
 | Round or octagonal plan | 4 (apothecary, enchanting tower, windmill, lighthouse) | none |
-| Set-back tiers | 4 (ward keep, barracks, windmill, bank large's attic) | none |
+| Set-backs that differ side by side | 1 (barracks) | #196 |
 | Buttresses | 4 (armory textured, nether portal, bank large, curtain) | none |
 | Open building or wall on posts | 4 (stable, apiary, animal pens, timber bridge) | none |
 | Towers at several corners | 3 (tall tower house, bank small, bank large) | #185 (corbelled turrets) |
@@ -81,6 +81,11 @@ the [reference](mason.md).
 Crenellations (#193) are now a word (`roof: flat, parapet,
 crenellated`), so the watch tower, barracks, gatehouse and curtain
 lack one thing fewer.
+
+Set-back tiers (#196) are a word too (`storeys: 6, set back 2 every 2
+storeys`): the **ward keep** is written in its basic form
+(`scenes/greymantle/ward-keep/keep.mason`), all but its spire and
+gatehouse.
 
 Next, the **stonemason** needs only a whole-plot cellar (#170) now that
 walls take a band.

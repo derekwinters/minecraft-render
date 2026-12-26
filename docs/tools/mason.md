@@ -1097,6 +1097,50 @@ What differs, or the Python lava house has that Mason can't say yet:
 | A stair along the back wall; Mason keeps the ladder (a `stairs:` line puts the flight on the left wall, over the left window) | `stairs: ..., along the back` |
 | The cauldrons, dripstone and lava, the curbs, the railed viewing holes in the gallery floor, the smelting hall, lanterns | later: a `room:` word (#172), `floor: ..., holes ...` |
 
+## Toward greymantle: the ward keep
+
+The sixth greymantle module written in Mason, in its basic form, is the
+ward keep, `scenes/greymantle/ward-keep/keep.mason`, beside the Python
+keep (`keep_concept.py`, its sizes the constants at its top; unchanged):
+
+```
+theme: greymantle
+site: 2x2 chunks
+at: 4 from left, 4 from front
+box: 24 wide, 24 deep, 11 tall
+storeys: 6, set back 2 every 2 storeys
+corners: stone bricks
+floor: stone bricks, spruce upstairs
+door: front, 2 wide, arched
+windows: 2 per wall, 2 wide, 8 tall, arched, glass panes
+roof: flat, stone bricks, parapet, crenellated
+```
+
+(the file adds a note on each line naming the Python constant it
+follows). Both are in the keep's plot frame, y = 0 the ground walking
+level. `python -m blockrender scenes/greymantle/ward-keep/keep_mason.py`
+renders it, with `out/keep_mason_compare.png` beside the Python keep.
+
+What matches: the 32 x 32 plot and the 24 x 24 base at x, z 4..27; three
+tiers of two storeys, each 2 in on every side (24, 20 and 16 wide, from
+y 0, 24 and 48, step 59); the storeys walking at y 0, 12, 24, 36, 48
+and 60; a spruce deck round each tier set back, with a crenellated
+parapet at the walking level and its merlons a row up, counted from the
+corners as `parapet_ring` counts them; the theme's weathered stone
+bricks on a cobblestone foot; arched windows 2 wide in pairs.
+
+What differs, or the Python keep has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The spire: a 12 x 12 drum with belfry openings from y 72, a stepped pyramid, the iron and beacon tip; Mason's top is a crenellated deck at y 71 | `tower: middle, 12 wide, ...` or `roof: spire` on an even width |
+| Walls 3 thick, the panels between the pilasters recessed 1; Mason's walls are 1 thick | `walls: ..., 3 thick` |
+| The floors 2 thick (10 clear rows under each); Mason's are 1 row, 11 clear | `floor: ..., 2 thick` |
+| The gatehouse: a 12-wide frontispiece with flanking towers, a 4-wide gate under a portcullis, doors 3 in; Mason's is an arched double door | a `gate:` word |
+| Arrow slits in the base tier, the Gothic windows only above, placed in pairs by column and with sills; Mason's windows are on every storey, spread along each wall | `windows: ..., none in the first tier`; slits |
+| The corner pinnacles with lanterns on each walk, the diorite coping, string courses, quoins, the plinth row on each tier | trim and decor words |
+| Stairs: the Python keep has floors only; Mason's ladder climbs each tier on a pier | `stairs:` with set-backs |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -3435,4 +3479,25 @@ every file still compiles to exactly the same blocks.
 | a `tier:` (or `tiers:`, `setback:`, `terrace:`) line: "unknown word" | "a set-back goes on the storeys line, like 'storeys: 6, set back 2 every 2 storeys'" | The word a reader reaches for first points to where it goes. |
 | the front view's box label aimed at the top tier's height, off the ground tier's corner | at the ground tier's top | The box line is the ground tier's size. |
 | the storeys label said "a floor between" | "each tier 2 in, a terrace round it" | What the line adds. |
+
+### Greymantle 15: the ward keep, in its basic form
+
+With step 59's set-back storeys and step 58's crenellations, the ward
+keep's tiers have words; see [Toward greymantle: the ward
+keep](#toward-greymantle-the-ward-keep). The barracks waits: its tiers
+step in by different amounts at the front, sides and back, and it
+stands on a battered base.
+
+| Choice | Why |
+|---|---|
+| `box: ..., 11 tall` | 12 floor to floor, as the Python's: Mason's 1-row floor and 11 rows of wall put every storey's walking level at the Python's (0, 12, 24, ...), so the tiers and their decks line up. |
+| `storeys: 6, set back 2 every 2 storeys` | The Python's `SETBACK_STEP` every `SETBACK_EVERY` (24 rows, two storeys). |
+| `roof: flat, stone bricks, parapet, crenellated` | The walk round the top deck; the spire on it is still to come. The same parapet then edges the two lower decks, as the Python's walks do. |
+| `windows: ..., 8 tall, arched` | `WIN_REACH` 8: the Python's glass and pointed head. |
+| `door: front, 2 wide, arched` | The nearest door to the gate. |
+
+`tests/test_mason_keep.py` checks the plot, the base, every tier's box
+and floor, the walks and their merlons, the top deck and the windows
+against `keep_concept.py`. Blocks that changed on purpose: none in any
+other file.
 
