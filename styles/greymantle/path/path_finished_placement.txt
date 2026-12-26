@@ -1,0 +1,13 @@
+path_finished: placement
+
+World box: X -15..106, Y 51..78, Z -12..40  (size 122 x 28 x 53: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X -15  Y 51  Z -12
+Blocks: 23835 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X -15, Y 51, Z -12 (rotation none, mirror none).
+
+Files:
+  path_finished.litematic
+  path_finished_viewer.html

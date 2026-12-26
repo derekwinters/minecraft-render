@@ -1,0 +1,3028 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Minecraft build styles rendered with the blockrender library, and the tools that render them">
+      
+      
+      
+        <link rel="canonical" href="https://derekwinters.github.io/minecraft-render/styles/greymantle/windmill/">
+      
+      
+        <link rel="prev" href="../barracks/">
+      
+      
+        <link rel="next" href="../mini-gate/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Windmill - Minecraft Render</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="brown" data-md-color-accent="green">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#windmill" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Minecraft Render" class="md-header__button md-logo" aria-label="Minecraft Render" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-6.7l-6 3.37v6.71z"></path></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Minecraft Render
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Windmill
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="brown" data-md-color-accent="green" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="brown" data-md-color-accent="green" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/derekwinters/minecraft-render" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    minecraft-render
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Styles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../cities/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Cities
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../tools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Minecraft Render" class="md-nav__button md-logo" aria-label="Minecraft Render" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-6.7l-6 3.37v6.71z"></path></svg>
+
+    </a>
+    Minecraft Render
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/derekwinters/minecraft-render" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    minecraft-render
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Styles
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Styles
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Greymantle
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Greymantle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gatehouse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gatehouse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../curtain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Curtain wall and towers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stable and paddock
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../armory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Armory and smithy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gate-court/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate court and fountain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stonemason/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stonemason
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../enchanting-tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Enchanting bell tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kitchen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kitchen house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tall-tower-house/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tall tower house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lava-house/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lava house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../animal-pens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Animal pens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../food-farm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Food farm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cottage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Farmhouse cottage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../logging-hut/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging hut
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ward-keep/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ward keep
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../watch-tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watch tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cliff-dock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cliff dock
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lighthouse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lighthouse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nether-portal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nether portal hall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tavern/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tavern
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../apothecary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apothecary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../butcher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Butcher
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bank-small/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bank (small, one plot)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bank-large/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bank (large, two plots)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../apiary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apiary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../barracks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Barracks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Windmill
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Windmill
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Views
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plans
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sections-and-cutaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sections and cutaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#layer-by-layer-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layer-by-layer build
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variants
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#downloads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Downloads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3d-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3D viewer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Notes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#layout-plot-frame-x-east-y-world-y-z-south-the-door-and-sails-face-north" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layout (plot frame: x east, y world Y, z south; the door and sails face north)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3d-files-and-placement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3D files and placement
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mini-gate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mini gate between wards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stone-arch-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stone arch bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../timber-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timber covered bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Path
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standard-vault/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standard chunk vault
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../dwarven/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dwarven
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Dwarven
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dwarven/dwarven-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dwarven bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../palespire/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Palespire
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Palespire
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palespire/twin-tower-castle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Twin-tower castle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palespire/tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palespire/tower-hall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tower hall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../cities/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cities
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Cities
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../cities/jarngard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Jarngard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../tools/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/blockrender/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    blockrender library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/writing-a-scene/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a scene
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/adding-a-style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/style-manifest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Style manifest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/render-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Render CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/site-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/module-page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module page layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/exports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/mason/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mason build language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/github-actions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub Actions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Views
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plans
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sections-and-cutaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sections and cutaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#layer-by-layer-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layer-by-layer build
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variants
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#downloads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Downloads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3d-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3D viewer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Notes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#layout-plot-frame-x-east-y-world-y-z-south-the-door-and-sails-face-north" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layout (plot frame: x east, y world Y, z south; the door and sails face north)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decisions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3d-files-and-placement" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3D files and placement
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="windmill">Windmill<a class="headerlink" href="#windmill" title="Permanent link">¶</a></h1>
+<p>A slender tower mill on a low storage base, on one 16 x 16 plot, to stand beside the food farm, centred with open grass all round (73 of the 144 usable cells). The base is one storey, an octagon 9 across: cobblestone walls under a short sloped ring of deepslate-tile stairs (Y 97..98), holding hay bales and grain barrels 2 high, meal sacks, store barrels and four chests, the foot of the sack hoist, the front door north to the lane and the farm door east, each with a step. Out of its roof rises an octagonal stone-brick tower 7 across for the milling storey, stepping in at a sloped course to 5 across for the bin storey, the polished-andesite band and the dark-oak curb, 25 tall to the ridge; a dark-oak cap 5 x 6 under a deepslate-tile gable roof; four sails (spruce-log stocks 6 long, white-wool cloth behind a spruce-fence lattice) on a windshaft out of the cap toward the lane, sweeping x 1..13 and clearing the ground by 15. Inside the tower: one pair of millstones under a hopper chute with the upright shaft and a grindstone (Y 100), the grain bin (Y 106) and the brake wheel, wallower and hoist head in the cap (Y 112), ladders between floors.</p>
+<div class="mr-hero">
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_iso_front.png" data-desc-position="bottom"><img alt="Windmill" src="windmill_iso_front.png"></a></p>
+</div>
+<h2 id="views">Views<a class="headerlink" href="#views" title="Permanent link">¶</a></h2>
+<div class="mr-gallery">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_iso_front.png" data-desc-position="bottom"><img src="windmill_iso_front.png" alt="From the front-right: the four sails on the hub, the slender tower stepping in from 7 to 5 across, the cap, the low cobblestone base with its roof ring, front door and farm door, open grass round it" loading="lazy"></a><figcaption>From the front-right: the four sails on the hub, the slender tower stepping in from 7 to 5 across, the cap, the low cobblestone base with its roof ring, front door and farm door, open grass round it</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_iso_rear.png" data-desc-position="bottom"><img src="windmill_iso_rear.png" alt="From the back: the dark-oak cap and its roof overhang, the sloped course where the tower steps in, the tower rising out of the base roof, the farm door, the open grass behind" loading="lazy"></a><figcaption>From the back: the dark-oak cap and its roof overhang, the sloped course where the tower steps in, the tower rising out of the base roof, the farm door, the open grass behind</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_front.png" data-desc-position="bottom"><img src="windmill_front.png" alt="Front elevation in in-game Y: the sails' sweep across the plot (tips Y 108..120), the hub, the base 9 wide with its roof ring (Y 97..98), the tower 7 and 5 wide" loading="lazy"></a><figcaption>Front elevation in in-game Y: the sails' sweep across the plot (tips Y 108..120), the hub, the base 9 wide with its roof ring (Y 97..98), the tower 7 and 5 wide</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_side.png" data-desc-position="bottom"><img src="windmill_side.png" alt="Side elevation from the east (the farm side): the sail plane in front of the tower, the cap, band and curb, the base roof and the farm door with its step" loading="lazy"></a><figcaption>Side elevation from the east (the farm side): the sail plane in front of the tower, the cap, band and curb, the base roof and the farm door with its step</figcaption></figure>
+</div>
+
+<h2 id="plans">Plans<a class="headerlink" href="#plans" title="Permanent link">¶</a></h2>
+<div class="mr-gallery">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_plan_site.png" data-desc-position="bottom"><img src="windmill_plan_site.png" alt="Site plan cut under the sails: the mill in the middle of the plot, the base roof ring round the tower, the two door steps, open grass all round (73 of the 144 usable cells)" loading="lazy"></a><figcaption>Site plan cut under the sails: the mill in the middle of the plot, the base roof ring round the tower, the two door steps, open grass all round (73 of the 144 usable cells)</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_plan_ground.png" data-desc-position="bottom"><img src="windmill_plan_ground.png" alt="The base storey (Y 94): hay bales and grain barrels 2 high, meal sacks by the farm door, store barrels, four chests, the hoist sack, ladder A on its post, both doors" loading="lazy"></a><figcaption>The base storey (Y 94): hay bales and grain barrels 2 high, meal sacks by the farm door, store barrels, four chests, the hoist sack, ladder A on its post, both doors</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_plan_milling.png" data-desc-position="bottom"><img src="windmill_plan_milling.png" alt="Milling floor (Y 100): the pair of millstones under the hopper chute, the meal barrel, the upright shaft, the grindstone, ladders A and B, the hoist chain" loading="lazy"></a><figcaption>Milling floor (Y 100): the pair of millstones under the hopper chute, the meal barrel, the upright shaft, the grindstone, ladders A and B, the hoist chain</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_plan_bin.png" data-desc-position="bottom"><img src="windmill_plan_bin.png" alt="Bin floor (Y 106): the grain bin over the chute, the upright shaft, the hoist chain, ladder B arriving and ladder C up" loading="lazy"></a><figcaption>Bin floor (Y 106): the grain bin over the chute, the upright shaft, the hoist chain, ladder B arriving and ladder C up</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_plan_cap.png" data-desc-position="bottom"><img src="windmill_plan_cap.png" alt="Cap floor (Y 112): the windshaft, brake wheel and wallower, the hoist head, ladder C arriving, the cap walls 5 x 6" loading="lazy"></a><figcaption>Cap floor (Y 112): the windshaft, brake wheel and wallower, the hoist head, ladder C arriving, the cap walls 5 x 6</figcaption></figure>
+</div>
+
+<h2 id="sections-and-cutaways">Sections and cutaways<a class="headerlink" href="#sections-and-cutaways" title="Permanent link">¶</a></h2>
+<div class="mr-gallery">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_cutaway_ground.png" data-desc-position="bottom"><img src="windmill_cutaway_ground.png" alt="The base storey in 3D, its roof, the tower and the front wall taken away: the store round the walls, the hoist sack, ladder A, the farm door" loading="lazy"></a><figcaption>The base storey in 3D, its roof, the tower and the front wall taken away: the store round the walls, the hoist sack, ladder A, the farm door</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_cutaway_milling.png" data-desc-position="bottom"><img src="windmill_cutaway_milling.png" alt="The milling floor in 3D: millstones, hopper chute, upright shaft, meal barrel, grindstone, the ladders and the hoist chain" loading="lazy"></a><figcaption>The milling floor in 3D: millstones, hopper chute, upright shaft, meal barrel, grindstone, the ladders and the hoist chain</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_cutaway_cap.png" data-desc-position="bottom"><img src="windmill_cutaway_cap.png" alt="The bin floor and the cap from the front-left: the grain bin over the chute, the upright shaft, ladder C, the windshaft, wallower and brake wheel, the hoist chain" loading="lazy"></a><figcaption>The bin floor and the cap from the front-left: the grain bin over the chute, the upright shaft, ladder C, the windshaft, wallower and brake wheel, the hoist chain</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_section.png" data-desc-position="bottom"><img src="windmill_section.png" alt="Section at x 7 through the windshaft, the upright shaft, the stones and chute, the hoist, ladder A and the front door, looking west: four floors over the base" loading="lazy"></a><figcaption>Section at x 7 through the windshaft, the upright shaft, the stones and chute, the hoist, ladder A and the front door, looking west: four floors over the base</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="windmill_section_farm.png" data-desc-position="bottom"><img src="windmill_section_farm.png" alt="Section at z 7 through the base, the tower and the farm door, looking south: the one-storey base and its roof ring, the tower rising out of it" loading="lazy"></a><figcaption>Section at z 7 through the base, the tower and the farm door, looking south: the one-storey base and its roof ring, the tower rising out of it</figcaption></figure>
+</div>
+
+<h2 id="layer-by-layer-build">Layer-by-layer build<a class="headerlink" href="#layer-by-layer-build" title="Permanent link">¶</a></h2>
+<p class="mr-gap">See 3D viewer: its layer slider builds the module one layer at a time; no layer-by-layer images yet.</p>
+
+<h2 id="variants">Variants<a class="headerlink" href="#variants" title="Permanent link">¶</a></h2>
+<p class="mr-gap">None: this module has no variants.</p>
+
+<h2 id="downloads">Downloads<a class="headerlink" href="#downloads" title="Permanent link">¶</a></h2>
+<p>Build it in game with Litematica or a structure block; see <a href="../../../tools/exports/">Exports</a>.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Kind</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a download="" href="windmill.litematic"><code>windmill.litematic</code></a></td>
+<td>Litematica schematic</td>
+<td>2.5 KB</td>
+</tr>
+<tr>
+<td><a download="" href="windmill.nbt"><code>windmill.nbt</code></a></td>
+<td>Structure block (NBT)</td>
+<td>18.4 KB</td>
+</tr>
+<tr>
+<td><a href="windmill_viewer.html"><code>windmill_viewer.html</code></a></td>
+<td>3D viewer (opens in the browser)</td>
+<td>75.7 KB</td>
+</tr>
+<tr>
+<td><a download="" href="windmill_placement.txt"><code>windmill_placement.txt</code></a></td>
+<td>Placement notes</td>
+<td>1.2 KB</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3d-viewer">3D viewer<a class="headerlink" href="#3d-viewer" title="Permanent link">¶</a></h2>
+<div class="mr-viewer">
+<iframe src="windmill_viewer.html" title="Windmill 3D viewer" loading="lazy"></iframe>
+</div>
+
+<p><a class="md-button" href="windmill_viewer.html">Open the 3D viewer full screen</a></p>
+<h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">¶</a></h2>
+<p>A NEW MODULE (proposal) in the <code>greymantle</code> style: a <strong>slender tower mill
+on a low storage base</strong> on <strong>one whole 16 x 16 plot</strong>, to stand beside the
+food farm (the farm grows the grain, the mill grinds it). The mill stands
+in the middle of the usable 12 x 12 inside the 2-block gravel lane with
+open grass all round it; only the sails sweep out over the lane, at least
+15 above it. Built with the style's roles and Canvas from
+<code>scenes/greymantle/castlekit</code> (nothing in that folder changed).</p>
+<p>Review history:</p>
+<ol>
+<li>"Make the building thinner. It can have a side building but the big
+   chunky tower isn't what I want." The tower went from 11 / 9 / 7 across
+   in a squat drum to <strong>7 across tapering to 5</strong>, four floors tall, with
+   the grain storage in a separate granary beside it.</li>
+<li>"Integrate the second building into the base of the windmill though.
+   So we have a little more green space." The granary is gone: its store
+   is now a <strong>low one-storey octagonal base, 9 across</strong>, round the tower's
+   foot, under a short sloped roof ring the tower rises out of. The mill
+   moved to the middle of the plot; it covers 71 of the 144 usable cells
+   (it was 90), leaving <strong>73 open</strong> (it was 54).</li>
+</ol>
+<p>Vanilla Minecraft has no milling: the millstones, shafts and wheels are
+dressing; the barrels, chests and hay are working storage.</p>
+<h3 id="files">Files<a class="headerlink" href="#files" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>windmill_common.py</code></td>
+<td>plot rules, the role palette, octagon helpers, the walk check (with ladder climbing), the light count</td>
+</tr>
+<tr>
+<td><code>windmill_kit.py</code></td>
+<td>the constants (source-tagged) and <code>build()</code>; the walk routes</td>
+</tr>
+<tr>
+<td><code>windmill.py</code></td>
+<td>the fourteen renders (below)</td>
+</tr>
+<tr>
+<td><code>export_windmill.py</code></td>
+<td><code>.litematic</code>, <code>.nbt</code>, the layer-by-layer HTML viewer and the placement note in <code>out/windmill/</code></td>
+</tr>
+<tr>
+<td><code>test_windmill.py</code></td>
+<td>plot fit, lane clearance, the open grass, walk routes (round the store, out of the farm door, up all three ladders), ladders, a low base holding the storage with a closed roof ring, a slender tower, sails, shafts, millstones and chute, hoist, glow, export checks</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>python -m blockrender scenes/greymantle/windmill/windmill.py
+python -m blockrender scenes/greymantle/windmill/export_windmill.py
+python -m unittest scenes/greymantle/windmill/test_windmill.py
+</code></pre></div>
+<p>Renders (<code>out/*.png</code>): <code>windmill_iso_front</code>, <code>windmill_iso_rear</code>,
+<code>windmill_front</code> (elevation), <code>windmill_side</code> (elevation from the east),
+<code>windmill_plan_site</code> (the whole plot cut under the sails: the open grass),
+<code>windmill_plan_ground</code> (the base storey), <code>windmill_plan_milling</code>,
+<code>windmill_plan_bin</code>, <code>windmill_plan_cap</code>, <code>windmill_cutaway_ground</code> (the
+base storey in 3D), <code>windmill_cutaway_milling</code>, <code>windmill_cutaway_cap</code>,
+<code>windmill_section</code> (at x 7, looking west) and <code>windmill_section_farm</code> (at
+z 7 through the base, the tower and the farm door, looking south).</p>
+<h3 id="layout-plot-frame-x-east-y-world-y-z-south-the-door-and-sails-face-north">Layout (plot frame: x east, y world Y, z south; the door and sails face north)<a class="headerlink" href="#layout-plot-frame-x-east-y-world-y-z-south-the-door-and-sails-face-north" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>Base</strong> (the store): a one-storey octagon round the column x 7, z 7,
+  <strong>9 across</strong> (x 3..11, z 3..11; straight sides 5 long, chamfers of 3
+  steps), 69 cells. Cobblestone walls Y 93..96 on a stone-brick floor
+  (Y 93, walking Y 94, a step up from the grass); a <strong>sloped roof ring of
+  deepslate-tile stairs</strong>: on the wall top at Y 97 (full tiles on the
+  chamfers so the hips close) and round the tower's foot at Y 98, which is
+  also the base's ceiling outside the tower; 4 clear rows inside (Y
+  94..97). The <strong>front door</strong> (7, 3) north to the lane and the <strong>farm
+  door</strong> (11, 7) east, each with a chiseled lintel and a cobblestone step
+  outside on the grass (7, 2) and (12, 7). Windows west (3, 7) and back
+  (7, 11). Inside, round the walls: <strong>hay bales</strong> 2 high (back-west),
+  <strong>grain barrels</strong> 2 high (west and back), <strong>meal sacks</strong> (barrels) by the
+  farm door for the cart, <strong>store barrels</strong> by the front door, <strong>four
+  chests</strong>; the foot of the <strong>sack hoist</strong> (a barrel on the chain at
+  (6, 6)); <strong>ladder A</strong> on a dark-oak post (7, 10) up through the ceiling
+  into the tower; a lantern.</li>
+<li><strong>Tower</strong>: an octagon round the same column (straight sides 3 long,
+  chamfers of 2 steps) rising out of the base roof: <strong>7 across</strong> (x 4..10,
+  z 4..10) for the <strong>grey stone-brick milling storey</strong> (walls from Y 99,
+  the slab Y 98..99), a stone-brick <strong>sloped course</strong> (Y 104) where it
+  steps in to <strong>5 across</strong> (x 5..9, z 5..9) for the bin storey (Y
+  104..109), the <strong>polished-andesite band</strong> (Y 110) and the <strong>dark-oak
+  curb</strong> the cap turns on (Y 111). Floors 2 thick (Y 98..99, 104..105,
+  110..111). Glass slits on the milling and bin floors. 25 tall from the
+  ground to the ridge; it rises 19 above the base roof.</li>
+<li><strong>Cap</strong>: dark-oak plank walls 5 x 6 (x 5..9, z 5..10, Y 112..114,
+  longer along the windshaft) with dark-oak corner posts and a pane in
+  each side, riding the curb, 1 over the tower top at the back on a spruce
+  deck; a deepslate-tile gable roof, ridge along z (eaves Y 114, ridge slab
+  Y 117), flush at the front and 1 over at the back.</li>
+<li><strong>Sails</strong>: a dark-oak <strong>windshaft</strong> at Y 114 from the hub (7, 114, 3)
+  through the cap's front gable to a bearing in the back wall; four
+  spruce-log <strong>stocks</strong> 6 long; on the trailing side of each a 2-wide
+  <strong>white-wool cloth</strong> (z 4) behind a <strong>spruce-fence lattice</strong> (z 3),
+  starting 2 out from the hub. A pinwheel turning anticlockwise seen from
+  the front. They sweep x 1..13, Y 108..120: the lowest tip is <strong>15 above
+  the ground</strong> and 10 above the base roof.</li>
+<li><strong>Milling floor</strong> (Y 100): <strong>one pair of millstones</strong> (7, 6), a
+  smooth-stone bed stone under a smooth-stone-slab runner, fed by a
+  <strong>hopper chute</strong> (Y 102..105) from the grain bin above; a meal barrel in
+  front; the <strong>upright shaft</strong> (7, 7) up the middle with its spur wheel
+  (trapdoors, Y 103); a grindstone; ladder B on a dark-oak post; a lantern.</li>
+<li><strong>Bin floor</strong> (Y 106): the <strong>grain bin</strong> (a barrel) over the chute, the
+  hoist chain, ladder C on the wall; a lantern.</li>
+<li><strong>Cap floor</strong> (Y 112): the windshaft with its <strong>brake wheel</strong> (a 3 x 3
+  spruce ring, z 9) and the <strong>wallower</strong> (trapdoors, Y 113) on top of the
+  upright shaft; the head of the hoist, whose chain hangs from the roof at
+  (6, 6) down through every floor to the base; a lantern.</li>
+<li><strong>Pad</strong>: grass on the usable area, the gravel lane in the 2-block border
+  (Y 92). Open grass round the mill: x 2 on the west, x 12..13 on the east
+  (the farm side), z 2 in front, z 12..13 behind.</li>
+</ul>
+<p>Totals: box 16 x 29 x 16 (Y 92..120), 1,039 blocks incl. the pad and lane,
+four lanterns. No entities.</p>
+<h3 id="decisions">Decisions<a class="headerlink" href="#decisions" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>The store is the base.</strong> The granary's hay, grain barrels and chests
+  moved into a one-storey stage round the tower's foot, so the mill is one
+  building. The base is 9 across, the smallest octagon that leaves a store
+  round the ladder and the hoist with a roof ring that reads; the tower
+  above stays 7 / 5 across and four floors tall, so it stays the dominant
+  shape (the base roof is at Y 98, the ridge at Y 117).</li>
+<li><strong>One room, no tower wall inside it.</strong> The tower's walls start on the
+  base's ceiling (Y 98..99) rather than coming down to the ground, so the
+  base is a single 7-across room (45 cells), not a ring corridor round a
+  tower. In vanilla blocks need no support.</li>
+<li><strong>Centred.</strong> The mill stands on the plot's middle (axis x 7, z 7), the
+  open grass a ring round it, 2 wide on the farm side and behind. A
+  corner position would give one wider yard but the same area; it is a
+  cheap change of <code>XC</code>, <code>ZC</code> if the user prefers it.</li>
+<li><strong>No cellar.</strong> The base holds 8 hay bales, 13 barrels and 4 chests
+  (the granary and the old ground floor held 8 hay, 12 barrels, 4 chests), so a
+  cellar was not needed.</li>
+<li><strong>Hip tiles.</strong> On the base's chamfers the eaves row is full deepslate
+  tiles rather than stairs: stairs there leave a half-block gap into the
+  room at each hip.</li>
+<li><strong>Steps outside, on the grass.</strong> Both doors are a step up (Y 94); the
+  steps stand on the usable area, never on the lane.</li>
+<li><strong>Farm door east.</strong> The farm side is not fixed until a site is chosen:
+  for a farm to the west, mirror the paste east-west.</li>
+<li><strong>One plot, sails over the lane.</strong> Everything below Y 108 stands on the
+  usable 12 x 12; the sails sweep x 1..13 at Y 108 and above, so the lane
+  stays clear to head height and nothing leaves the plot.</li>
+<li><strong>One pair of millstones.</strong> A 5-across inside takes one pair with the
+  upright shaft, a ladder, the hoist and a meal barrel.</li>
+<li><strong>Ladders, not a stair.</strong> A stair does not fit a 5- or 3-across inside;
+  ladders A and B hang on dark-oak posts, ladder C on the tower wall.</li>
+<li><strong>One step in</strong> with a sloped course, rather than a battered wall: it
+  reads at the render scales and keeps the floors round and usable.</li>
+<li><strong>Overdrift stones.</strong> The millstones are driven from above (spur wheel on
+  the upright shaft), so the base stays clear.</li>
+<li><strong>No fantail or tail pole.</strong> The cap is shown pointing into the wind; the
+  curb under it is labelled as the ring it turns on.</li>
+</ul>
+<h3 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">¶</a></h3>
+<p>The plot rules (16 x 16 plot, 2-block lane), the walking level Y 93 and the
+2-thick floors are the user's (USER); the brief (a tower mill with sails, a
+milling floor with millstones and a hopper, grain storage, a sack/hoist floor
+in the cap, a door to the farm side, ladders) is the user's issue (USER); a
+thinner tower (review 1) and the storage folded into the base of the
+windmill for more green space (review 2) are the user's (USER). <strong>Every
+size is an ESTIMATE</strong>: the mill's position, the base's size, chamfer and
+height, the tower radii and chamfer, the number of storeys, the cap, the
+sail length and cloth width, the positions of the doors, ladders, hoist,
+stones and storage. The constants in <code>windmill_kit.py</code> and
+<code>windmill_common.py</code> carry the tags.</p>
+<h3 id="3d-files-and-placement">3D files and placement<a class="headerlink" href="#3d-files-and-placement" title="Permanent link">¶</a></h3>
+<p>No site is chosen yet, so the files are in the <strong>plot frame</strong>: X and Z from
+the plot's north-west corner, Y world Y. Paste corner = the plot's north-west
+corner X, <strong>Y 92</strong>, Z. The viewer (<code>windmill_viewer.html</code>) has a layer slider
+for building it row by row.</p>
+<hr>
+<p class="mr-provenance">Rendered from commit <code>78cacff</code> · blockrender <code>224e8496419a</code></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Renders and textures are drawn procedurally; no Minecraft assets are used.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/derekwinters/minecraft-render" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy", "content.code.annotate", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": false, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Palespire tower hall (Mason)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #ece9e2; font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; color: #222; overflow: hidden; }
+  #side { position: absolute; left: 0; top: 0; bottom: 0; width: 330px; overflow-y: auto; background: #f8f6f1; border-right: 1px solid #d6d1c4; padding: 12px 14px; box-sizing: border-box; }
+  #view { position: absolute; left: 330px; top: 0; right: 0; bottom: 0; touch-action: none; }
+  #gl, #ov { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #gl { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #ov { pointer-events: none; }
+  h1 { font-size: 17px; margin: 0 0 4px; }
+  h2 { font-size: 13px; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .04em; color: #555; }
+  .box { background: #fff; border: 1px solid #ddd6c8; border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+  .big { font-size: 15px; font-weight: 600; }
+  .muted { color: #666; }
+  #hand.off { opacity: 0.45; }
+  .row { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+  input[type=range] { flex: 1; min-width: 0; }
+  button { font: inherit; padding: 3px 8px; border: 1px solid #bdb6a6; background: #fff; border-radius: 6px; cursor: pointer; color: #222; }
+  button:hover { background: #f0ece2; }
+  button.on, button.on:hover { background: #3a3f4b; color: #fff; border-color: #3a3f4b; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 2px 4px; border-bottom: 1px solid #eee8dc; vertical-align: top; }
+  td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sw { display: inline-block; width: 11px; height: 11px; border: 1px solid #0003; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+  #yval { font-weight: 700; min-width: 54px; text-align: center; font-size: 15px; }
+  #info { min-height: 58px; }
+  code { font: 12px ui-monospace, Menlo, Consolas, monospace; }
+  #help { position: absolute; right: 10px; bottom: 8px; background: #fffc; padding: 4px 8px; border-radius: 6px; color: #555; font-size: 12px; pointer-events: none; }
+  #err { position: absolute; left: 20px; top: 20px; color: #a00; font-weight: 600; }
+  #tog, #tip { display: none; }
+  #more svg { max-width: 100%; height: auto; }
+  #more table { display: table; }
+  /* touch screens: bigger targets */
+  @media (pointer: coarse) {
+    button { min-height: 40px; min-width: 40px; padding: 6px 10px; }
+    input[type=range] { height: 32px; }
+    input[type=checkbox] { width: 20px; height: 20px; vertical-align: -4px; }
+  }
+  /* ---- compact layout: phones (portrait or landscape) and narrow windows ---- */
+  @media (max-width: 760px), (max-height: 520px) and (orientation: landscape) {
+    #view { left: 0; top: 0; right: 0; bottom: 0; }
+    #side { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 72%; padding: 0;
+            display: flex; flex-direction: column; overflow: hidden; border-right: 0; border-top: 1px solid #d6d1c4;
+            border-radius: 14px 14px 0 0; box-shadow: 0 -4px 18px #0002; z-index: 5; }
+    #bar { flex: none; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "t g" "l l"; align-items: center; column-gap: 8px;
+           padding: 8px max(12px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+    body.open #bar { padding-bottom: 6px; border-bottom: 1px solid #e3ded2; }
+    #bar h1 { grid-area: t; font-size: 15px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #tog { grid-area: g; display: inline-block; }
+    #barlayer { grid-area: l; }
+    #barlayer .row { margin: 4px 0 0; }
+    #more { display: none; flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+            padding: 4px max(12px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+    body.open #more { display: block; }
+    #help { display: none; }
+    button { min-height: 40px; min-width: 40px; padding: 6px 10px; }
+    #tip { display: block; position: absolute; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
+           top: calc(8px + env(safe-area-inset-top)); background: #fffe; border: 1px solid #ddd6c8; border-radius: 10px;
+           padding: 6px 10px; font-size: 13px; box-shadow: 0 2px 8px #0001; pointer-events: none; }
+    #tip .big { font-size: 14px; }
+    #err { top: calc(60px + env(safe-area-inset-top)); }
+  }
+  /* landscape phones: the opened panel slides in from the left, full height */
+  @media (max-height: 520px) and (orientation: landscape) {
+    #bar { grid-template-columns: minmax(80px, 30%) 1fr auto; grid-template-areas: "t l g"; }
+    #barlayer .row { margin: 0; }
+    body.open #side { top: 0; right: auto; width: min(380px, 55vw); max-height: none; border-radius: 0 14px 14px 0; border-top: 0; border-right: 1px solid #d6d1c4; }
+    body.open #bar { grid-template-columns: 1fr auto; grid-template-areas: "t g" "l l"; padding-top: calc(8px + env(safe-area-inset-top)); }
+    body.open #barlayer .row { margin-top: 4px; }
+    #tip { right: auto; max-width: 46%; }
+  }
+</style>
+</head>
+<body>
+<div id="side">
+  <div id="bar"><h1 id="title"></h1><div id="barlayer"></div><button id="tog" aria-expanded="false" aria-controls="more">Controls</button></div>
+  <div id="more">
+  <div class="muted" id="note"></div>
+  <div class="box" id="place"></div>
+  <h2>Layer</h2>
+  <div id="layerslot"><div class="row" id="layerrow"><button id="ydn" title="one layer down (also: PageDown / S)">&minus;</button><input type="range" id="ys" aria-label="layer"><button id="yup" title="one layer up (also: PageUp / W)">+</button><span id="yval"></span></div></div>
+  <div class="row"><label><input type="checkbox" id="only"> This layer only (layers below ghosted)</label></div>
+  <div class="row" id="handrow" hidden><label><input type="checkbox" id="showhand" checked> Show hand-placed items (entities, decor)</label></div>
+  <div class="row"><button id="all">Show whole build</button></div>
+  <h2>Camera</h2>
+  <div class="row" style="flex-wrap:wrap">
+    <button data-v="n">From north</button><button data-v="e">From east</button><button data-v="s">From south</button><button data-v="w">From west</button><button data-v="top">Top</button><button data-v="iso">3/4</button>
+  </div>
+  <h2 id="infoh">Block under the mouse</h2>
+  <div class="box" id="info"></div>
+  <h2>Materials</h2>
+  <div class="row"><button id="tl" class="on">This layer</button><button id="tw">Whole build</button></div>
+  <div id="mat"></div>
+  <div id="hand"></div>
+  <div class="muted" id="unm" style="margin-top:8px"></div>
+  </div>
+</div>
+<div id="view"><canvas id="gl"></canvas><canvas id="ov"></canvas>
+  <div id="help">Drag: orbit &middot; Right-drag or Shift-drag: pan &middot; Wheel: zoom &middot; Click: pin block</div>
+  <div id="tip"></div>
+  <div id="err"></div>
+</div>
+<script>
+"use strict";
+const D = {"title":"Palespire tower hall (Mason)","note":"Palespire tower hall, written in Mason (tower_hall.mason, theme palespire): a 7 x 9 hall of 1 storey (walls to design y 4, ridge y 8) with a 3 x 3 tower at its front-left corner (top y 12). Design y 0 = in-game y 64 (the first wall row; the floor is one below). Front faces north. First designed as a store (goods list USER); every size an estimate.","origin":[-1,63,-1],"size":[9,14,11],"max":[7,76,9],"palette":[{"id":"minecraft:spruce_planks","props":"","item":"spruce_planks","count":1,"top":[102,73,43],"side":[102,73,43],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":0},{"id":"minecraft:stone_bricks","props":"","item":"stone_bricks","count":1,"top":[117,117,117],"side":[117,117,117],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":2},{"id":"minecraft:spruce_door","props":"facing=south,half=lower,hinge=right,open=false","item":"spruce_door","count":1,"top":[102,73,43],"side":[102,73,43],"alpha":1.0,"full":false,"boxes":[[0.0,0.0,0,1.0,1.0,0.1875]],"tile":4},{"id":"minecraft:spruce_door","props":"facing=north,half=lower,hinge=right,open=false","item":"spruce_door","count":1,"top":[102,73,43],"side":[102,73,43],"alpha":1.0,"full":false,"boxes":[[0.0,0.0,0.8125,1.0,1.0,1]],"tile":4},{"id":"minecraft:glass_pane","props":"east=true,north=false,south=false,west=true","item":"glass_pane","count":1,"top":[218,237,244],"side":[218,237,244],"alpha":0.45,"full":false,"boxes":[[0.4375,0,0.4375,0.5625,1,0.5625],[0,0,0.4375,0.4375,1,0.5625],[0.5625,0,0.4375,1,1,0.5625]],"tile":6},{"id":"minecraft:stone","props":"","item":"stone","count":1,"top":[124,124,124],"side":[124,124,124],"alpha":1.0,"full":true,"boxes":[[0,0,0,1,1,1]],"tile":8},{"id":"minecraft:spruce_door","props":"facing=south,half=upper,hinge=right,open=false","item":"spruce_door","count":0,"top":[102,73,43],"side":[102,73,43],"alpha":1.0,"full":false,"boxes":[[0.0,0.0,0,1.0,1.0,0.1875]],"tile":4},{"id":"minecraft:glass_pane","props":"east=false,north=true,south=true,west=false","item":"glass_pane","count":1,"top":[218,237,244],"side":[218,237,244],"alpha":0.45,"full":false,"boxes":[[0.4375,0,0.4375,0.5625,1,0.5625],[0.4375,0,0,0.5625,1,0.4375],[0.4375,0,0.5625,0.5625,1,1]],"tile":6},{"id":"minecraft:spruce_door","props":"facing=north,half=upper,hinge=right,open=false","item":"spruce_door","count":0,"top":[102,73,43],"side":[102,73,43],"alpha":1.0,"full":false,"boxes":[[0.0,0.0,0.8125,1.0,1.0,1]],"tile":4},{"id":"minecraft:deepslate_brick_stairs","props":"facing=east,half=bottom,shape=straight","item":"deepslate_brick_stairs","count":1,"top":[64,64,70],"side":[64,64,70],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5,1],[0.5,0.5,0,1,1,1]],"tile":10},{"id":"minecraft:deepslate_brick_stairs","props":"facing=west,half=bottom,shape=straight","item":"deepslate_brick_stairs","count":1,"top":[64,64,70],"side":[64,64,70],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5,1],[0,0.5,0,0.5,1,1]],"tile":10},{"id":"minecraft:deepslate_brick_slab","props":"type=bottom","item":"deepslate_brick_slab","count":1,"top":[64,64,70],"side":[64,64,70],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5,1]],"tile":12},{"id":"minecraft:deepslate_brick_stairs","props":"facing=south,half=bottom,shape=outer_left","item":"deepslate_brick_stairs","count":1,"top":[64,64,70],"side":[64,64,70],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5,1],[0.5,0.5,0.5,1,1,1]],"tile":10},{"id":"minecraft:deepslate_brick_stairs","props":"facing=south,half=bottom,shape=straight","item":"deepslate_brick_stairs","count":1,"top":[64,64,70],"side":[64,64,70],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5,1],[0,0.5,0.5,1,1,1]],"tile":10},{"id":"minecraft:deepslate_brick_stairs","props":"facing=south,half=bottom,shape=outer_right","item":"deepslate_brick_stairs","count":1,"top":[64,64,70],"side":[64,64,70],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5,1],[0,0.5,0.5,0.5,1,1]],"tile":10},{"id":"minecraft:deepslate_brick_stairs","props":"facing=north,half=bottom,shape=outer_right","item":"deepslate_brick_stairs","count":1,"top":[64,64,70],"side":[64,64,70],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5,1],[0.5,0.5,0,1,1,0.5]],"tile":10},{"id":"minecraft:deepslate_brick_stairs","props":"facing=north,half=bottom,shape=straight","item":"deepslate_brick_stairs","count":1,"top":[64,64,70],"side":[64,64,70],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5,1],[0,0.5,0,1,1,0.5]],"tile":10},{"id":"minecraft:deepslate_brick_stairs","props":"facing=north,half=bottom,shape=outer_left","item":"deepslate_brick_stairs","count":1,"top":[64,64,70],"side":[64,64,70],"alpha":1.0,"full":false,"boxes":[[0,0,0,1,0.5,1],[0,0.5,0,0.5,1,0.5]],"tile":10}],"blocks":[1,0,1,0,2,0,1,0,3,0,1,0,4,0,1,0,5,0,1,0,6,0,1,0,7,0,1,0,1,0,2,0,2,0,2,0,3,0,2,0,4,0,2,0,5,0,2,0,6,0,2,0,7,0,2,0,1,0,3,0,2,0,3,0,3,0,3,0,4,0,3,0,5,0,3,0,6,0,3,0,7,0,3,0,1,0,4,0,2,0,4,0,3,0,4,0,4,0,4,0,5,0,4,0,6,0,4,0,7,0,4,0,1,0,5,0,2,0,5,0,3,0,5,0,4,0,5,0,5,0,5,0,6,0,5,0,7,0,5,0,1,0,6,0,2,0,6,0,3,0,6,0,4,0,6,0,5,0,6,0,6,0,6,0,7,0,6,0,1,0,7,0,2,0,7,0,3,0,7,0,4,0,7,0,5,0,7,0,6,0,7,0,7,0,7,0,1,0,8,0,2,0,8,0,3,0,8,0,4,0,8,0,5,0,8,0,6,0,8,0,7,0,8,0,1,0,9,0,2,0,9,0,3,0,9,0,4,0,9,0,5,0,9,0,6,0,9,0,7,0,9,0,1,1,1,1,2,1,1,1,3,1,1,1,4,1,1,2,5,1,1,1,6,1,1,1,7,1,1,1,1,1,2,1,7,1,2,1,1,1,3,1,7,1,3,1,1,1,4,1,7,1,4,1,1,1,5,1,7,1,5,1,1,1,6,1,7,1,6,1,1,1,7,1,7,1,7,1,1,1,8,1,7,1,8,1,1,1,9,1,2,1,9,1,3,1,9,1,4,1,9,3,5,1,9,1,6,1,9,1,7,1,9,1,1,2,1,1,2,2,1,4,3,2,1,5,4,2,1,6,5,2,1,5,6,2,1,4,7,2,1,1,1,2,2,5,7,2,2,5,1,2,3,7,7,2,3,7,1,2,4,5,7,2,4,5,1,2,5,5,7,2,5,5,1,2,6,5,7,2,6,5,1,2,7,7,7,2,7,7,1,2,8,5,7,2,8,5,1,2,9,1,2,2,9,4,3,2,9,5,4,2,9,8,5,2,9,5,6,2,9,4,7,2,9,1,1,3,1,1,2,3,1,4,3,3,1,5,4,3,1,1,5,3,1,5,6,3,1,4,7,3,1,1,1,3,2,5,7,3,2,5,1,3,3,7,7,3,3,7,1,3,4,5,7,3,4,5,1,3,5,5,7,3,5,5,1,3,6,5,7,3,6,5,1,3,7,7,7,3,7,7,1,3,8,5,7,3,8,5,1,3,9,1,2,3,9,4,3,3,9,5,4,3,9,1,5,3,9,5,6,3,9,4,7,3,9,1,1,4,1,1,2,4,1,4,3,4,1,5,4,4,1,5,5,4,1,5,6,4,1,4,7,4,1,1,1,4,2,5,7,4,2,5,1,4,3,7,7,4,3,7,1,4,4,5,7,4,4,5,1,4,5,5,7,4,5,5,1,4,6,5,7,4,6,5,1,4,7,7,7,4,7,7,1,4,8,5,7,4,8,5,1,4,9,1,2,4,9,4,3,4,9,5,4,4,9,5,5,4,9,5,6,4,9,4,7,4,9,1,0,5,0,9,8,5,0,10,0,5,1,9,1,5,1,1,2,5,1,1,3,5,1,5,4,5,1,5,5,5,1,5,6,5,1,1,7,5,1,1,8,5,1,10,0,5,2,9,1,5,2,5,7,5,2,5,8,5,2,10,0,5,3,9,1,5,3,1,7,5,3,1,8,5,3,10,0,5,4,9,1,5,4,5,7,5,4,5,8,5,4,10,0,5,5,9,1,5,5,5,7,5,5,5,8,5,5,10,0,5,6,9,1,5,6,5,7,5,6,5,8,5,6,10,0,5,7,9,1,5,7,1,7,5,7,1,8,5,7,10,0,5,8,9,1,5,8,5,7,5,8,5,8,5,8,10,0,5,9,9,1,5,9,1,2,5,9,1,3,5,9,5,4,5,9,5,5,5,9,5,6,5,9,1,7,5,9,1,8,5,9,10,0,5,10,9,8,5,10,10,7,6,0,10,1,6,1,1,2,6,1,5,3,6,1,1,4,6,1,5,5,6,1,5,6,6,1,5,7,6,1,10,1,6,2,5,2,6,2,0,3,6,2,5,7,6,2,10,1,6,3,1,2,6,3,5,3,6,3,1,7,6,3,10,1,6,4,9,7,6,4,10,1,6,5,9,7,6,5,10,1,6,6,9,7,6,6,10,1,6,7,9,7,6,7,10,1,6,8,9,7,6,8,10,1,6,9,9,2,6,9,5,3,6,9,5,4,6,9,5,5,6,9,5,6,6,9,5,7,6,9,10,1,6,10,9,7,6,10,10,6,7,0,10,1,7,1,1,2,7,1,5,3,7,1,1,4,7,1,5,5,7,1,5,6,7,1,10,1,7,2,5,3,7,2,5,6,7,2,10,1,7,3,1,2,7,3,5,3,7,3,1,6,7,3,10,2,7,4,9,6,7,4,10,2,7,5,9,6,7,5,10,2,7,6,9,6,7,6,10,2,7,7,9,6,7,7,10,2,7,8,9,6,7,8,10,2,7,9,9,3,7,9,5,4,7,9,5,5,7,9,5,6,7,9,10,2,7,10,9,6,7,10,10,5,8,0,10,1,8,1,1,2,8,1,4,3,8,1,1,4,8,1,5,5,8,1,10,1,8,2,7,3,8,2,5,5,8,2,10,1,8,3,1,2,8,3,4,3,8,3,1,5,8,3,10,3,8,4,9,5,8,4,10,3,8,5,9,5,8,5,10,3,8,6,9,5,8,6,10,3,8,7,9,5,8,7,10,3,8,8,9,5,8,8,10,3,8,9,9,4,8,9,5,5,8,9,10,3,8,10,9,5,8,10,10,4,9,0,11,1,9,1,1,2,9,1,4,3,9,1,1,4,9,1,11,1,9,2,7,3,9,2,5,4,9,2,11,1,9,3,1,2,9,3,4,3,9,3,1,4,9,3,11,4,9,4,11,4,9,5,11,4,9,6,11,4,9,7,11,4,9,8,11,4,9,9,11,4,9,10,11,1,10,1,1,2,10,1,4,3,10,1,1,1,10,2,7,3,10,2,5,1,10,3,1,2,10,3,4,3,10,3,1,0,11,0,12,1,11,0,13,2,11,0,13,3,11,0,13,4,11,0,14,0,11,1,9,1,11,1,1,2,11,1,5,3,11,1,1,4,11,1,10,0,11,2,9,1,11,2,5,3,11,2,5,4,11,2,10,0,11,3,9,1,11,3,1,2,11,3,5,3,11,3,1,4,11,3,10,0,11,4,15,1,11,4,16,2,11,4,16,3,11,4,16,4,11,4,17,1,12,1,12,2,12,1,13,3,12,1,14,1,12,2,9,3,12,2,10,1,12,3,15,2,12,3,16,3,12,3,17,2,13,2,11],"total":379,"hand_total":0,"ylo":63,"yhi":76,"atlas":{"png":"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","cols":32,"rows":1},"unmapped":[]};
+const O = D.origin, SZ = D.size, PAL = D.palette;
+const NB = D.blocks.length / 4;
+// layer range: the files' box, grown for any place-by-hand item outside it
+const YLO = D.ylo !== undefined ? D.ylo : O[1], YHI = D.yhi !== undefined ? D.yhi : D.max[1];
+const BG = [236/255, 233/255, 226/255];
+const $ = id => document.getElementById(id);
+
+// ------------------------------------------------------------ side panel text
+$('title').textContent = D.title;
+$('note').textContent = D.note || '';
+$('place').innerHTML =
+  '<div class="big">Paste corner: X ' + O[0] + ' &nbsp;Y ' + O[1] + ' &nbsp;Z ' + O[2] + '</div>' +
+  '<div class="muted">the minimum corner (north-west, bottom) of the box</div>' +
+  '<div>World box X ' + O[0] + '..' + D.max[0] + ', Y ' + O[1] + '..' + D.max[1] + ', Z ' + O[2] + '..' + D.max[2] + '</div>' +
+  '<div>Size ' + SZ[0] + ' (E-W) &times; ' + SZ[1] + ' (up) &times; ' + SZ[2] + ' (N-S) &middot; ' + D.total + ' blocks' +
+  (D.hand_total ? ' + ' + D.hand_total + ' to place by hand' : '') + '</div>' +
+  '<div class="muted">Minecraft axes: +X east, +Z south, +Y up (as in game, not mirrored)</div>';
+if (D.unmapped && D.unmapped.length) $('unm').textContent = 'Not in the .litematic / .nbt: ' + D.unmapped.join('; ');
+
+// ------------------------------------------------------------ occupancy
+const occ = new Map();
+const key = (x, y, z) => (x * 4096 + y) * 4096 + z + 1;     // relative coords, small
+for (let i = 0; i < NB; i++) { const b = D.blocks; occ.set(key(b[4*i], b[4*i+1], b[4*i+2]), b[4*i+3]); }
+const isFull = (x, y, z) => { const p = occ.get(key(x, y, z)); return p !== undefined && PAL[p].full; };
+
+// ------------------------------------------------------------ GL
+const cv = $('gl'), ov = $('ov'), ctx = ov.getContext('2d');
+const gl = cv.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
+if (!gl) { $('err').textContent = 'WebGL is not available in this browser.'; throw new Error('no webgl'); }
+
+function shader(src, type) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+function program(vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, shader(vs, gl.VERTEX_SHADER)); gl.attachShader(p, shader(fs, gl.FRAGMENT_SHADER));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+const VS = `
+attribute vec3 aPos; attribute float aFace; attribute vec4 aCol; attribute float aId; attribute float aY; attribute float aCap; attribute float aTile;
+uniform mat4 uMVP; uniform float uMaxY; uniform float uOnly; uniform float uPick; uniform vec3 uBg; uniform float uSel;
+varying vec4 vCol; varying vec3 vP; varying float vF; varying float vT; varying float vG;
+void main() {
+  vP = aPos; vF = aFace; vT = aTile; vG = 0.0;
+  if (aY > uMaxY + 0.5 || (aCap > 0.5 && abs(aY - uMaxY) > 0.5)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vCol = vec4(0.0); return; }
+  gl_Position = uMVP * vec4(aPos, 1.0);
+  if (uPick > 0.5) {
+    float id = aId + 1.0;
+    vCol = vec4(mod(id, 256.0) / 255.0, mod(floor(id / 256.0), 256.0) / 255.0, floor(id / 65536.0) / 255.0, 1.0);
+    return;
+  }
+  // face index: 0 +x, 1 -x, 2 +y, 3 -y, 4 +z, 5 -z ; three-tone shading
+  float sh = aFace < 0.5 ? 0.80 : aFace < 1.5 ? 0.66 : aFace < 2.5 ? 1.0 : aFace < 3.5 ? 0.5 : aFace < 4.5 ? 0.72 : 0.88;
+  vec3 c = aCol.rgb * sh;
+  float a = aCol.a;
+  if (abs(aId - uSel) < 0.5) c = mix(c, vec3(1.0, 0.85, 0.2), 0.45);
+  // ghost the layers below: the fragment stage fades the final (textured) colour
+  if (uOnly > 0.5 && aY < uMaxY - 0.5) vG = 1.0;
+  vCol = vec4(c, a);
+}`;
+// block outlines: darken within a thin band of every whole-block edge on the face
+const FS = `precision highp float; varying vec4 vCol; varying vec3 vP; varying float vF; varying float vT; varying float vG; uniform float uPick;
+uniform vec3 uBg; uniform sampler2D uAtlas; uniform vec3 uAtlasN;   // tiles per row, rows, 1 when the atlas is loaded
+void main() {
+  vec4 c = vCol;
+  if (uPick < 0.5 && uAtlasN.z > 0.5 && vT > -0.5) {
+    // real procedural texture: the tile maps onto the world-aligned 1x1 block face
+    vec2 f = vF < 1.5 ? vec2(vP.z, vP.y) : vF < 3.5 ? vec2(vP.x, vP.z) : vec2(vP.x, vP.y);
+    f = clamp(fract(f + 0.0001), 0.002, 0.998);
+    f.y = 1.0 - f.y;
+    float col = mod(vT, uAtlasN.x), row = floor(vT / uAtlasN.x);
+    vec4 t = texture2D(uAtlas, vec2((col + f.x) / uAtlasN.x, (row + f.y) / uAtlasN.y));
+    if (t.a < 0.5) discard;
+    // the vertex stage sends the face shade (and highlight tints) in rgb; the texture supplies the hue
+    c = vec4(t.rgb * vCol.rgb, vCol.a);
+  }
+  if (uPick < 0.5) {
+    vec2 q = vF < 1.5 ? vP.yz : vF < 3.5 ? vP.xz : vP.xy;
+    vec2 d = abs(fract(q + 0.5) - 0.5);
+    if (min(d.x, d.y) < 0.028) c.rgb *= 0.62;
+    if (vG > 0.5) c.rgb = mix(c.rgb, uBg, 0.78);
+  }
+  gl_FragColor = c;
+}`;
+const LFS = `precision mediump float; varying vec4 vCol; void main() { gl_FragColor = vCol; }`;
+const LVS = `attribute vec3 aPos; attribute vec4 aCol; uniform mat4 uMVP; varying vec4 vCol;
+void main() { gl_Position = uMVP * vec4(aPos, 1.0); vCol = aCol; }`;
+const prog = program(VS, FS), lprog = program(LVS, LFS);
+
+// ------------------------------------------------------------ mesh
+const FACES = [ // corner offsets (0/1 of lo/hi) per face, two triangles
+  [[1,0,0],[1,1,0],[1,1,1],[1,0,1]], [[0,0,1],[0,1,1],[0,1,0],[0,0,0]],
+  [[0,1,0],[0,1,1],[1,1,1],[1,1,0]], [[0,0,0],[1,0,0],[1,0,1],[0,0,1]],
+  [[1,0,1],[1,1,1],[0,1,1],[0,0,1]], [[0,0,0],[0,1,0],[1,1,0],[1,0,0]]];
+const STEP = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+function buildMesh(translucent) {
+  const v = [], hv = [];   // x y z face r g b a id y cap tile (12 floats); hv: place-by-hand items, drawn last
+  for (let i = 0; i < NB; i++) {
+    const b = D.blocks, x = b[4*i], y = b[4*i+1], z = b[4*i+2], e = PAL[b[4*i+3]];
+    if ((e.alpha < 1) !== translucent) continue;
+    const out = e.hand ? hv : v;
+    for (const bx of e.boxes) {
+      for (let f = 0; f < 6; f++) {
+        let cap = 0;
+        if (e.full) {
+          const s = STEP[f];
+          if (isFull(x + s[0], y + s[1], z + s[2])) {
+            if (f === 2) cap = 1; else continue;     // keep top faces as caps for layer cuts
+          }
+        }
+        const col = f === 2 || f === 3 ? e.top : e.side;
+        const q = FACES[f].map(c => [x + bx[0] + c[0] * (bx[3] - bx[0]), y + bx[1] + c[1] * (bx[4] - bx[1]), z + bx[2] + c[2] * (bx[5] - bx[2])]);
+        const t0 = bx.length > 6 ? bx[6] : e.tile;   // a box may carry its own texture (armour stand: wood / plate)
+        const tile = ATLAS && t0 !== undefined ? t0 + (f === 2 || f === 3 ? 0 : 1) : -1;
+        const cc = tile >= 0 ? [1, 1, 1] : [col[0] / 255, col[1] / 255, col[2] / 255];
+        for (const k of [0, 1, 2, 0, 2, 3]) out.push(q[k][0], q[k][1], q[k][2], f, cc[0], cc[1], cc[2], e.alpha, i, y, cap, tile);
+      }
+    }
+  }
+  const nb = v.length / 12;
+  for (const x of hv) v.push(x);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  // hand-placed items sit after the first nb vertices: hiding them only shortens the draw
+  return { buf, n: v.length / 12, nb };
+}
+let opaque, glass;
+function buildAll() { opaque = buildMesh(false); glass = buildMesh(true); }
+// texture atlas: D.atlas = { png: base64, cols, rows }; palette entry .tile = top tile, .tile + 1 = side tile
+let ATLAS = null;
+buildAll();
+if (D.atlas) {
+  const img = new Image();
+  img.onload = () => {
+    const t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE0);
+    ATLAS = D.atlas; buildAll(); draw();
+  };
+  img.src = 'data:image/png;base64,' + D.atlas.png;
+}
+
+// ground grid (one block, chunk lines darker) and axes, relative coords
+function lineBuf(arr) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { buf: b, n: arr.length / 7 }; }
+const PADG = 6;
+const gx0 = -PADG, gx1 = SZ[0] + PADG, gz0 = -PADG, gz1 = SZ[2] + PADG;
+function gridLines() {
+  const a = [];
+  const add = (p, q, c) => a.push(...p, ...c, ...q, ...c);
+  for (let x = gx0; x <= gx1; x++) {
+    const wx = x + O[0], chunk = ((wx % 16) + 16) % 16 === 0;
+    add([x, 0, gz0], [x, 0, gz1], chunk ? [0.35, 0.33, 0.6, 0.9] : [0.55, 0.52, 0.45, 0.35]);
+  }
+  for (let z = gz0; z <= gz1; z++) {
+    const wz = z + O[2], chunk = ((wz % 16) + 16) % 16 === 0;
+    add([gx0, 0, z], [gx1, 0, z], chunk ? [0.35, 0.33, 0.6, 0.9] : [0.55, 0.52, 0.45, 0.35]);
+  }
+  const L = 4;
+  add([0, 0, 0], [L, 0, 0], [0.85, 0.15, 0.1, 1]);   // +X east
+  add([0, 0, 0], [0, L, 0], [0.1, 0.6, 0.15, 1]);    // +Y up
+  add([0, 0, 0], [0, 0, L], [0.1, 0.3, 0.85, 1]);    // +Z south
+  return lineBuf(a);
+}
+const grid = gridLines();
+const selBuf = gl.createBuffer();
+
+// ------------------------------------------------------------ camera
+const C = { tx: SZ[0] / 2, ty: SZ[1] * 0.4, tz: SZ[2] / 2, yaw: Math.PI * 0.8, pitch: 0.5, dist: Math.max(SZ[0], SZ[1], SZ[2]) * 2.0 };
+function mat4mul(a, b) { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+function eyePos() { const cp = Math.cos(C.pitch); return [C.tx + C.dist * cp * Math.sin(C.yaw), C.ty + C.dist * Math.sin(C.pitch), C.tz + C.dist * cp * Math.cos(C.yaw)]; }
+function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function norm(a) { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+let MVP = null, VIEWR = null;
+function matrices() {
+  const e = eyePos(), t = [C.tx, C.ty, C.tz];
+  const f = norm(sub(t, e));
+  let up = [0, 1, 0];
+  if (Math.abs(f[1]) > 0.999) up = [0, 0, -1];
+  const s = norm(cross(f, up)), u = cross(s, f);
+  VIEWR = { s, u, f };
+  const V = [s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, e), -dot(u, e), dot(f, e), 1];
+  const asp = cv.width / cv.height, fov = 0.75, n = Math.max(0.1, C.dist / 200), far = C.dist * 20 + 500;
+  const ft = 1 / Math.tan(fov / 2);
+  const P = [ft / asp, 0, 0, 0, 0, ft, 0, 0, 0, 0, (far + n) / (n - far), -1, 0, 0, 2 * far * n / (n - far), 0];
+  MVP = mat4mul(P, V);
+}
+function project(p) {
+  const m = MVP, x = p[0], y = p[1], z = p[2];
+  const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+  if (cw <= 0) return null;
+  return [(cx / cw * 0.5 + 0.5) * ov.width, (1 - (cy / cw * 0.5 + 0.5)) * ov.height];
+}
+const VIEWS = { n: [Math.PI, 0.35], s: [0, 0.35], e: [Math.PI / 2, 0.35], w: [-Math.PI / 2, 0.35], top: [Math.PI, 1.5], iso: [Math.PI * 0.8, 0.5] };
+
+// ------------------------------------------------------------ layers
+const ys = $('ys');
+ys.min = YLO; ys.max = YHI; ys.value = YHI;
+let maxY = SZ[1] - 1, only = false, sel = -1, pinned = -1, matMode = 'layer', showHand = true;
+function setY(wy) { wy = Math.max(YLO, Math.min(YHI, wy)); ys.value = wy; maxY = wy - O[1]; $('yval').textContent = 'Y ' + wy; materials(); draw(); }
+ys.oninput = () => setY(+ys.value);
+$('ydn').onclick = () => setY(+ys.value - 1);
+$('yup').onclick = () => setY(+ys.value + 1);
+$('all').onclick = () => { $('only').checked = false; only = false; setY(YHI); };
+$('only').onchange = () => { only = $('only').checked; draw(); };
+// entities and non-vanilla decor: a cheap show / hide (no mesh rebuild); hidden ones are not picked either
+function setShowHand(on) {
+  showHand = on; $('showhand').checked = on; $('hand').classList.toggle('off', !on);
+  const isHand = i => i >= 0 && PAL[D.blocks[4*i+3]].hand;
+  if (!on && isHand(pinned)) { pinned = -1; showInfo(-1, false); }
+  if (!on && isHand(sel)) sel = pinned;
+  draw();
+}
+if (D.hand_total) $('handrow').hidden = false;
+$('showhand').onchange = () => setShowHand($('showhand').checked);
+$('tl').onclick = () => { matMode = 'layer'; $('tl').className = 'on'; $('tw').className = ''; materials(); };
+$('tw').onclick = () => { matMode = 'all'; $('tw').className = 'on'; $('tl').className = ''; materials(); };
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const v = VIEWS[b.dataset.v]; C.yaw = v[0]; C.pitch = v[1]; draw(); });
+window.addEventListener('keydown', e => {
+  if (e.key === 'PageUp' || e.key === 'w' || e.key === 'W') setY(+ys.value + 1);
+  if (e.key === 'PageDown' || e.key === 's' || e.key === 'S') setY(+ys.value - 1);
+});
+
+function pretty(n) { return n.replace(/_/g, ' '); }
+function rgb(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
+function stacks(n) { const s = Math.floor(n / 64), r = n % 64; return s ? (s + '&times;64' + (r ? ' + ' + r : '')) : ''; }
+function materials() {
+  const cnt = new Map(), col = new Map(), hand = new Map();
+  for (let i = 0; i < NB; i++) {
+    const b = D.blocks, e = PAL[b[4*i+3]];
+    if (matMode === 'layer' && b[4*i+1] !== maxY) continue;
+    if (e.hand) { const h = hand.get(e.id) || { n: 0, e }; h.n++; hand.set(e.id, h); continue; }
+    if (!e.count) continue;
+    cnt.set(e.item, (cnt.get(e.item) || 0) + e.count);
+    if (!col.has(e.item)) col.set(e.item, e.side);
+  }
+  const rows = [...cnt.entries()].sort((a, b) => b[1] - a[1]);
+  let tot = 0; rows.forEach(r => tot += r[1]);
+  const head = matMode === 'layer' ? 'Layer Y ' + (maxY + O[1]) : 'Whole build';
+  $('mat').innerHTML = '<div class="muted">' + head + ': ' + tot + ' items</div><table>' +
+    rows.map(r => '<tr><td><span class="sw" style="background:' + rgb(col.get(r[0])) + '"></span>' + pretty(r[0]) + '</td><td class="n">' + r[1] + '</td><td class="n muted">' + stacks(r[1]) + '</td></tr>').join('') + '</table>';
+  // entities and library-only decor: not blocks, not in the .litematic / .nbt
+  if (!D.hand_total) { $('hand').innerHTML = ''; return; }
+  const hr = [...hand.values()].sort((a, b) => b.n - a.n);
+  let hn = 0; hr.forEach(h => hn += h.n);
+  $('hand').innerHTML = '<h2>Place by hand (entities / non-vanilla decor)</h2>' +
+    '<div class="muted">' + head + ': ' + (hn ? hn + ' to place by hand' : 'none') + ' &middot; not in the .litematic / .nbt</div>' +
+    (hn ? '<table>' + hr.map(h => '<tr><td><span class="sw" style="background:' + rgb(h.e.side) + '"></span>' + pretty(h.e.id) +
+      '</td><td class="n">' + h.n + '</td><td class="n muted">' + (h.e.hand === 'entity' ? 'entity' : 'decor') + '</td></tr>').join('') + '</table>' : '');
+}
+
+// touch-first devices have no hover: say "tap" and show block info over the canvas too
+const COARSE = window.matchMedia('(hover: none), (pointer: coarse)');
+const COMPACT = window.matchMedia('(max-width: 760px), (max-height: 520px) and (orientation: landscape)');
+function idleText() {
+  return COARSE.matches ? 'Tap a block to see what it is. Drag: orbit &middot; pinch: zoom &middot; two fingers: pan.'
+                        : 'Hover over a block (click to pin).';
+}
+function showInfo(i, pin) {
+  $('infoh').textContent = COARSE.matches ? 'Tapped block' : 'Block under the mouse';
+  if (i < 0) { $('info').innerHTML = '<span class="muted">' + idleText() + '</span>'; $('tip').innerHTML = '<span class="muted">' + idleText() + '</span>'; return; }
+  const b = D.blocks, e = PAL[b[4*i+3]];
+  const X = b[4*i] + O[0], Y = b[4*i+1] + O[1], Z = b[4*i+2] + O[2];
+  const name = '<div class="big"><span class="sw" style="background:' + rgb(e.side) + '"></span>' + pretty(e.id.replace('minecraft:', '')) + '</div>';
+  const hand = e.hand ? '<div><b>Place by hand</b>: ' + (e.hand === 'entity' ? 'an entity' : 'decor with no vanilla block') + ', not in the .litematic / .nbt</div>' : '';
+  const props = e.props ? '<div><code>' + e.props.replace(/,/g, ', ') + '</code></div>' : '';
+  const xyz = '<div style="font-size:14px;margin-top:3px">X <b>' + X + '</b> &nbsp; Y <b>' + Y + '</b> &nbsp; Z <b>' + Z + '</b></div>';
+  const unpin = COARSE.matches ? 'tap empty space to unpin' : 'click empty space to unpin';
+  $('info').innerHTML = name + hand + props + xyz + '<div class="muted">' + e.id + (pin ? ' &middot; pinned (' + unpin + ')' : '') + '</div>';
+  $('tip').innerHTML = name + hand + props + xyz;
+}
+
+// ------------------------------------------------------------ layout (wide sidebar / compact bottom sheet)
+const side = $('side'), view = $('view');
+function setOpen(on) {
+  document.body.classList.toggle('open', on);
+  $('tog').textContent = on ? 'Close' : 'Controls';
+  $('tog').setAttribute('aria-expanded', on ? 'true' : 'false');
+  layout();
+}
+$('tog').onclick = () => setOpen(!document.body.classList.contains('open'));
+function layout() {
+  const compact = COMPACT.matches;
+  // the layer stepper lives in the always-visible bar in compact mode
+  const row = $('layerrow'), home = compact ? $('barlayer') : $('layerslot');
+  if (row.parentNode !== home) home.appendChild(row);
+  // keep the canvas clear of the sheet / panel so the whole view stays visible
+  view.style.left = view.style.bottom = '';
+  if (compact) {
+    const r = side.getBoundingClientRect();
+    if (r.top <= 1 && r.right < window.innerWidth - 1) view.style.left = Math.round(r.right) + 'px';   // side panel
+    else view.style.bottom = Math.max(0, Math.round(window.innerHeight - r.top)) + 'px';             // bottom sheet
+  }
+  resize(); draw();
+}
+const onMode = () => { if (!COMPACT.matches) document.body.classList.remove('open'); setOpen(document.body.classList.contains('open')); };
+for (const m of [COMPACT, COARSE]) { if (m.addEventListener) m.addEventListener('change', () => { onMode(); showInfo(pinned, pinned >= 0); }); else if (m.addListener) m.addListener(onMode); }
+
+// ------------------------------------------------------------ drawing
+function bindMesh(m) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.buf);
+  const st = 48, A = n => gl.getAttribLocation(prog, n);
+  const set = (n, size, off) => { const l = A(n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, st, off); };
+  set('aPos', 3, 0); set('aFace', 1, 12); set('aCol', 4, 16); set('aId', 1, 32); set('aY', 1, 36); set('aCap', 1, 40); set('aTile', 1, 44);
+}
+function uniforms(pick) {
+  gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uMVP'), false, new Float32Array(MVP));
+  gl.uniform1f(gl.getUniformLocation(prog, 'uMaxY'), maxY);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uOnly'), only ? 1 : 0);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uPick'), pick ? 1 : 0);
+  gl.uniform1f(gl.getUniformLocation(prog, 'uSel'), sel);
+  gl.uniform3fv(gl.getUniformLocation(prog, 'uBg'), BG);
+  gl.uniform1i(gl.getUniformLocation(prog, 'uAtlas'), 1);
+  gl.uniform3f(gl.getUniformLocation(prog, 'uAtlasN'), ATLAS ? ATLAS.cols : 1, ATLAS ? ATLAS.rows : 1, ATLAS ? 1 : 0);
+}
+function drawLines(m, mode) {
+  gl.useProgram(lprog);
+  gl.uniformMatrix4fv(gl.getUniformLocation(lprog, 'uMVP'), false, new Float32Array(MVP));
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.buf);
+  const lp = gl.getAttribLocation(lprog, 'aPos'), lc = gl.getAttribLocation(lprog, 'aCol');
+  gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 28, 0);
+  gl.enableVertexAttribArray(lc); gl.vertexAttribPointer(lc, 4, gl.FLOAT, false, 28, 12);
+  gl.drawArrays(mode || gl.LINES, 0, m.n);
+  gl.disableVertexAttribArray(lc);
+}
+let fitted = false;
+function resize() {
+  const r = $('view').getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  // first fit only: on a tall narrow (portrait) view, back off so the build fits across
+  if (!fitted && r.width > 0 && r.height > 0) { fitted = true; C.dist *= Math.pow(Math.max(1, r.height / r.width), 0.75); }
+  for (const c of [cv, ov]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+}
+function scene(pick) {
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(pick ? 0 : BG[0], pick ? 0 : BG[1], pick ? 0 : BG[2], 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.BLEND);
+  const cnt = m => showHand ? m.n : m.nb;
+  gl.useProgram(prog); uniforms(pick); bindMesh(opaque); gl.drawArrays(gl.TRIANGLES, 0, cnt(opaque));
+  if (pick) { bindMesh(glass); gl.drawArrays(gl.TRIANGLES, 0, cnt(glass)); return; }
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  drawLines(grid);
+  gl.useProgram(prog); uniforms(false); bindMesh(glass);
+  gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, cnt(glass)); gl.depthMask(true);
+  if (sel >= 0) {
+    const b = D.blocks, x = b[4*sel], y = b[4*sel+1], z = b[4*sel+2], c = [0.1, 0.1, 0.1, 1], e = 0.02;
+    const P = [[x-e,y-e,z-e],[x+1+e,y-e,z-e],[x+1+e,y+1+e,z-e],[x-e,y+1+e,z-e],[x-e,y-e,z+1+e],[x+1+e,y-e,z+1+e],[x+1+e,y+1+e,z+1+e],[x-e,y+1+e,z+1+e]];
+    const E = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    const a = []; E.forEach(([i, j]) => a.push(...P[i], ...c, ...P[j], ...c));
+    gl.bindBuffer(gl.ARRAY_BUFFER, selBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.DYNAMIC_DRAW);
+    gl.disable(gl.DEPTH_TEST); drawLines({ buf: selBuf, n: a.length / 7 }); gl.enable(gl.DEPTH_TEST);
+  }
+}
+function overlay() {
+  ctx.clearRect(0, 0, ov.width, ov.height);
+  const dpr = window.devicePixelRatio || 1;
+  const cx = SZ[0] / 2, cz = SZ[2] / 2, r = Math.max(SZ[0], SZ[2]) / 2 + PADG - 1.5;
+  const e = eyePos(), tgt = [C.tx, C.ty, C.tz];
+  const lab = (p, t, c, size, bold, fade) => {
+    const s = project(p); if (!s) return;
+    // compass letters on the far side of the build are drawn faint (they are behind it)
+    ctx.globalAlpha = fade && dot(sub(p, tgt), sub(e, tgt)) < -1 && C.pitch < 1.2 ? 0.25 : 1;
+    ctx.font = (bold ? '700 ' : '600 ') + Math.round(size * dpr) + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4 * dpr; ctx.strokeStyle = 'rgba(248,246,241,0.9)'; ctx.strokeText(t, s[0], s[1]);
+    ctx.fillStyle = c; ctx.fillText(t, s[0], s[1]);
+    ctx.globalAlpha = 1;
+  };
+  lab([cx, 0, cz - r], 'N', '#b3261e', 26, true, true);
+  lab([cx + r, 0, cz], 'E', '#333', 22, true, true);
+  lab([cx, 0, cz + r], 'S', '#333', 22, true, true);
+  lab([cx - r, 0, cz], 'W', '#333', 22, true, true);
+  lab([4.6, 0, 0], '+X east', '#c0281a', 13, false, true);
+  lab([0, 4.6, 0], '+Y', '#1d7a2a', 13, false, true);
+  lab([0, 0, 4.6], '+Z south', '#1f4fc0', 13, false, true);
+  lab([0, 0, 0], O[0] + ' ' + O[1] + ' ' + O[2], '#222', 12, false, true);
+  // chunk labels along the north edge of the grid
+  for (let x = gx0; x <= gx1; x++) { const wx = x + O[0]; if (((wx % 16) + 16) % 16 === 8) lab([x, 0, gz0 - 0.8], 'chunk ' + Math.floor(wx / 16), '#55507a', 11, false, true); }
+  for (let z = gz0; z <= gz1; z++) { const wz = z + O[2]; if (((wz % 16) + 16) % 16 === 8) lab([gx0 - 1.5, 0, z], 'chunk z ' + Math.floor(wz / 16), '#55507a', 11, false, true); }
+}
+let pending = false;
+function draw() { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; matrices(); scene(false); overlay(); }); }
+
+// ------------------------------------------------------------ picking
+const fb = gl.createFramebuffer(), tex = gl.createTexture(), rb = gl.createRenderbuffer();
+function pickAt(px, py) {
+  const w = cv.width, h = cv.height;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+  matrices(); scene(true);
+  const px8 = new Uint8Array(4);
+  gl.readPixels(px, h - 1 - py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px8);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return px8[0] + px8[1] * 256 + px8[2] * 65536 - 1;
+}
+
+// ------------------------------------------------------------ input
+// Pointer events cover mouse, pen and touch. Mouse: drag orbit, right/shift-drag pan,
+// wheel zoom, hover shows a block, click pins. Touch: one finger orbits, two fingers
+// pinch-zoom and pan, a tap pins the block under the finger (tap empty space to unpin).
+const ptrs = new Map();   // pointerId -> [clientX, clientY]
+let gest = null;          // current gesture: { type, pan, moved, multi, sx, sy }
+function pickClient(x, y) {
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  return pickAt(Math.round((x - r.left) * dpr), Math.round((y - r.top) * dpr));
+}
+function orbit(dx, dy) { C.yaw -= dx * 0.008; C.pitch = Math.max(-1.45, Math.min(1.52, C.pitch + dy * 0.008)); }
+function pan(dx, dy) {
+  if (!VIEWR) matrices();
+  const k = C.dist * 0.0016 * (1000 / Math.max(300, cv.clientHeight || 1000)), s = VIEWR.s, u = VIEWR.u;
+  C.tx -= (s[0] * dx - u[0] * dy) * k; C.ty -= (s[1] * dx - u[1] * dy) * k; C.tz -= (s[2] * dx - u[2] * dy) * k;
+}
+function zoom(f) { C.dist = Math.max(2, Math.min(2000, C.dist * f)); }
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
+  e.preventDefault();
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 1) gest = { type: e.pointerType, pan: e.pointerType === 'mouse' && (e.button === 2 || e.shiftKey), moved: false, multi: false, sx: e.clientX, sy: e.clientY };
+  else if (gest) { gest.multi = true; gest.moved = true; }
+});
+let hoverT = 0;
+cv.addEventListener('pointermove', e => {
+  const old = ptrs.get(e.pointerId);
+  if (!old) {   // no button down: hover (mouse / pen only)
+    if (e.pointerType === 'touch' || pinned >= 0) return;
+    const now = performance.now(); if (now - hoverT < 40) return; hoverT = now;
+    const i = pickClient(e.clientX, e.clientY);
+    if (i !== sel) { sel = i; showInfo(i, false); }
+    draw(); return;
+  }
+  e.preventDefault();
+  if (ptrs.size === 1) {
+    const dx = e.clientX - old[0], dy = e.clientY - old[1];
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    const slop = gest.type === 'mouse' ? 2 : 8;   // a finger wobbles more than a mouse
+    if (!gest.moved && Math.abs(e.clientX - gest.sx) + Math.abs(e.clientY - gest.sy) > slop) gest.moved = true;
+    if (!gest.moved || gest.multi) return;        // after a pinch, a leftover finger does nothing
+    if (gest.pan) pan(dx, dy); else orbit(dx, dy);
+    draw(); return;
+  }
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    const d0 = Math.hypot(a[0] - b[0], a[1] - b[1]), m0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    const [c, d] = [...ptrs.values()];
+    const d1 = Math.hypot(c[0] - d[0], c[1] - d[1]), m1 = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];
+    if (d0 > 0 && d1 > 0) zoom(d0 / d1);
+    pan(m1[0] - m0[0], m1[1] - m0[1]);
+    draw(); return;
+  }
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+});
+function pointerEnd(e, cancelled) {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  if (ptrs.size || !gest) return;
+  const g = gest; gest = null;
+  if (cancelled || g.moved || g.multi) return;
+  const i = pickClient(e.clientX, e.clientY);   // click / tap: pin (or unpin on empty space)
+  pinned = i; sel = i; showInfo(i, i >= 0); draw();
+}
+cv.addEventListener('pointerup', e => pointerEnd(e, false));
+cv.addEventListener('pointercancel', e => pointerEnd(e, true));
+cv.addEventListener('lostpointercapture', e => { if (ptrs.has(e.pointerId)) pointerEnd(e, true); });
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); draw(); }, { passive: false });
+// stop page scroll / double-tap zoom / iOS gesture zoom over the canvas
+for (const t of ['touchstart', 'touchmove']) cv.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+cv.addEventListener('gesturestart', e => e.preventDefault());
+window.addEventListener('resize', layout);
+window.addEventListener('orientationchange', () => setTimeout(layout, 120));
+if (window.ResizeObserver) { new ResizeObserver(() => { resize(); draw(); }).observe(view); new ResizeObserver(() => { if (COMPACT.matches) layout(); }).observe(side); }
+
+// test hooks (used by automated checks): window.viewer.setY(93) etc.
+window.viewer = { setY, view: v => { const a = VIEWS[v]; C.yaw = a[0]; C.pitch = a[1]; draw(); }, only: on => { $('only').checked = on; only = on; draw(); }, showHand: setShowHand, camera: C, draw, pickAt, open: setOpen, state: () => ({ pinned, sel, showHand, compact: COMPACT.matches, open: document.body.classList.contains('open') }) };
+showInfo(-1, false); setOpen(false); setY(YHI);
+</script>
+</body>
+</html>

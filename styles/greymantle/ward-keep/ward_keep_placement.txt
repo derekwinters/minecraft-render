@@ -1,0 +1,30 @@
+ward_keep: placement
+
+PLOT FRAME, NOT A WORLD SITE: no plot is chosen for the keep yet. X and Z below
+count from the 32 x 32 plot's north-west corner; the gate faces north (-Z). Y is
+world Y (walking level Y 93, pad Y 92). In the world:
+  paste corner = plot corner X, Y 91, plot corner Z.
+
+World box: X 0..31, Y 91..192, Z 0..31  (size 32 x 102 x 32: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X 0  Y 91  Z 0
+Blocks: 17228 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X 0, Y 91, Z 0 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  ward_keep_tile_0_0_0.nbt: corner X 0 Y 91 Z 0, size 32 x 48 x 32
+  ward_keep_tile_0_1_0.nbt: corner X 0 Y 139 Z 0, size 32 x 48 x 32
+  ward_keep_tile_0_2_0.nbt: corner X 0 Y 187 Z 0, size 32 x 6 x 32
+
+Files:
+  ward_keep.litematic
+  ward_keep_tile_0_0_0.nbt
+  ward_keep_tile_0_1_0.nbt
+  ward_keep_tile_0_2_0.nbt
+  ward_keep_viewer.html

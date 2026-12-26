@@ -1,0 +1,3280 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Minecraft build styles rendered with the blockrender library, and the tools that render them">
+      
+      
+      
+        <link rel="canonical" href="https://derekwinters.github.io/minecraft-render/styles/greymantle/apothecary/">
+      
+      
+        <link rel="prev" href="../tavern/">
+      
+      
+        <link rel="next" href="../butcher/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Apothecary - Minecraft Render</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="brown" data-md-color-accent="green">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#apothecary" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Minecraft Render" class="md-header__button md-logo" aria-label="Minecraft Render" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-6.7l-6 3.37v6.71z"></path></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Minecraft Render
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Apothecary
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="brown" data-md-color-accent="green" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="brown" data-md-color-accent="green" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/derekwinters/minecraft-render" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    minecraft-render
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Styles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../cities/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Cities
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../tools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Minecraft Render" class="md-nav__button md-logo" aria-label="Minecraft Render" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-6.7l-6 3.37v6.71z"></path></svg>
+
+    </a>
+    Minecraft Render
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/derekwinters/minecraft-render" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    minecraft-render
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Styles
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Styles
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Greymantle
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Greymantle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gatehouse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gatehouse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../curtain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Curtain wall and towers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stable and paddock
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../armory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Armory and smithy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gate-court/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate court and fountain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stonemason/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stonemason
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../enchanting-tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Enchanting bell tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../kitchen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kitchen house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tall-tower-house/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tall tower house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lava-house/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lava house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../animal-pens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Animal pens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../food-farm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Food farm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cottage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Farmhouse cottage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../logging-hut/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging hut
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ward-keep/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ward keep
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../watch-tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watch tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cliff-dock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cliff dock
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lighthouse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lighthouse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nether-portal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nether portal hall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tavern/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tavern
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apothecary
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apothecary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Views
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plans
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sections-and-cutaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sections and cutaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#layer-by-layer-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layer-by-layer build
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variants
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#downloads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Downloads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3d-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3D viewer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Notes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#layout-the-plot-frame" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layout (the plot frame)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-changed-against-the-tavern" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What changed against the tavern
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#constants-all-in-apothecary_kitpy-each-tagged" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Constants (all in apothecary_kit.py, each tagged)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3d-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3D files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#decisions-and-open-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decisions and open questions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../butcher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Butcher
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bank-small/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bank (small, one plot)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bank-large/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bank (large, two plots)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../apiary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apiary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../barracks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Barracks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../windmill/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Windmill
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mini-gate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mini gate between wards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stone-arch-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stone arch bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../timber-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timber covered bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Path
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../standard-vault/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standard chunk vault
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../dwarven/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dwarven
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Dwarven
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dwarven/dwarven-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dwarven bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../palespire/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Palespire
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Palespire
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palespire/twin-tower-castle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Twin-tower castle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palespire/tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palespire/tower-hall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tower hall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../cities/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cities
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Cities
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../cities/jarngard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Jarngard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../tools/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/blockrender/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    blockrender library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/writing-a-scene/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a scene
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/adding-a-style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/style-manifest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Style manifest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/render-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Render CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/site-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/module-page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module page layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/exports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/mason/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mason build language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tools/github-actions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub Actions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#views" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Views
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plans
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sections-and-cutaways" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sections and cutaways
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#layer-by-layer-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layer-by-layer build
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variants
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#downloads" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Downloads
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3d-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3D viewer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Notes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#layout-the-plot-frame" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layout (the plot frame)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-changed-against-the-tavern" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What changed against the tavern
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#constants-all-in-apothecary_kitpy-each-tagged" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Constants (all in apothecary_kit.py, each tagged)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3d-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3D files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#decisions-and-open-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decisions and open questions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="apothecary">Apothecary<a class="headerlink" href="#apothecary" title="Permanent link">¶</a></h1>
+<p>An oast house for brewing on one 16 x 16 plot, everything above grade on the usable 12 x 12 with grass left round it: a round stone drying kiln (7 wide, two storeys) under a steep cone of deepslate tiles and a white calcite cowl, with a low vaulted stillroom (four cauldrons round a sunken fire pit, a copper still piped out through the wall) and a slatted drying floor hung with herbs up a curved stair round the drum wall; joined to a low single-storey rubble-stone shop range (7 x 5) under a hipped deepslate-tile roof, with polished-andesite quoins, a stone door hood with a hanging sign, the potion shop, and the cleric's corner under a stone arch where the one bed stands beside the one brewing stand. A walled herb bed holds nether wart on soul sand, mushrooms under a glass cold frame, berries, a rain cauldron and a composter.</p>
+<div class="mr-hero">
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="apothecary_iso_front.png" data-desc-position="bottom"><img alt="Apothecary" src="apothecary_iso_front.png"></a></p>
+</div>
+<h2 id="views">Views<a class="headerlink" href="#views" title="Permanent link">¶</a></h2>
+<div class="mr-gallery">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="apothecary_iso_front.png" data-desc-position="bottom"><img src="apothecary_iso_front.png" alt="On its one 16 x 16 plot from the front (front-right): the round kiln with its steep cone and calcite cowl beside the low hipped shop range and its door hood; the lawn, the gravel lane border and the plot's edge" loading="lazy"></a><figcaption>On its one 16 x 16 plot from the front (front-right): the round kiln with its steep cone and calcite cowl beside the low hipped shop range and its door hood; the lawn, the gravel lane border and the plot's edge</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="apothecary_iso_rear.png" data-desc-position="bottom"><img src="apothecary_iso_rear.png" alt="From the back (back-left): the walled herb garden (cold frame, berries, nether wart, rain cauldron, composter) and the grass behind the kiln" loading="lazy"></a><figcaption>From the back (back-left): the walled herb garden (cold frame, berries, nether wart, rain cauldron, composter) and the grass behind the kiln</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="apothecary_vs_tavern.png" data-desc-position="bottom"><img src="apothecary_vs_tavern.png" alt="The tavern (left) and the apothecary (right), each on its own plot, side by side at the same scale: gable and jetty against cone, drum and hip" loading="lazy"></a><figcaption>The tavern (left) and the apothecary (right), each on its own plot, side by side at the same scale: gable and jetty against cone, drum and hip</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="apothecary_front.png" data-desc-position="bottom"><img src="apothecary_front.png" alt="Front elevation across the whole plot, in-game Y" loading="lazy"></a><figcaption>Front elevation across the whole plot, in-game Y</figcaption></figure>
+</div>
+
+<h2 id="plans">Plans<a class="headerlink" href="#plans" title="Permanent link">¶</a></h2>
+<div class="mr-gallery">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="apothecary_plan_ground.png" data-desc-position="bottom"><img src="apothecary_plan_ground.png" alt="Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: shop, counter, the cleric's corner (bed beside the brewing stand), the kiln stillroom with its fire pit, still and stair, the garden and the lawns" loading="lazy"></a><figcaption>Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: shop, counter, the cleric's corner (bed beside the brewing stand), the kiln stillroom with its fire pit, still and stair, the garden and the lawns</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="apothecary_plan_drying.png" data-desc-position="bottom"><img src="apothecary_plan_drying.png" alt="Kiln drying floor plan: slats, the copper grate over the fire, barrels, the stair head and its railing" loading="lazy"></a><figcaption>Kiln drying floor plan: slats, the copper grate over the fire, barrels, the stair head and its railing</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="apothecary_plan_garden.png" data-desc-position="bottom"><img src="apothecary_plan_garden.png" alt="Garden plan: cold frame with mushrooms, berries, nether wart on soul sand, rain cauldron, composter, path, and the grass round the kiln (plants drawn as flat colours)" loading="lazy"></a><figcaption>Garden plan: cold frame with mushrooms, berries, nether wart on soul sand, rain cauldron, composter, path, and the grass round the kiln (plants drawn as flat colours)</figcaption></figure>
+</div>
+
+<h2 id="sections-and-cutaways">Sections and cutaways<a class="headerlink" href="#sections-and-cutaways" title="Permanent link">¶</a></h2>
+<div class="mr-gallery">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="apothecary_cutaway_shop.png" data-desc-position="bottom"><img src="apothecary_cutaway_shop.png" alt="The shop range in 3D, roof, front and west walls taken away: display ledge, counter, shelves in the walls, the cleric's corner, the doorway into the kiln" loading="lazy"></a><figcaption>The shop range in 3D, roof, front and west walls taken away: display ledge, counter, shelves in the walls, the cleric's corner, the doorway into the kiln</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="apothecary_cutaway_cleric.png" data-desc-position="bottom"><img src="apothecary_cutaway_cleric.png" alt="Close view of the cleric's corner from the back: the bed, the brewing stand touching its head, the stone arch, the candle" loading="lazy"></a><figcaption>Close view of the cleric's corner from the back: the bed, the brewing stand touching its head, the stone arch, the candle</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="apothecary_cutaway_stillroom.png" data-desc-position="bottom"><img src="apothecary_cutaway_stillroom.png" alt="The kiln stillroom in 3D: the sunken campfire ringed by four cauldrons, the copper still, corbels, the curved stair over barrels" loading="lazy"></a><figcaption>The kiln stillroom in 3D: the sunken campfire ringed by four cauldrons, the copper still, corbels, the curved stair over barrels</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="apothecary_cutaway_drying.png" data-desc-position="bottom"><img src="apothecary_cutaway_drying.png" alt="The kiln drying floor in 3D: slatted floor, copper grate, herb bundles, cobwebs, barrels, the stair head" loading="lazy"></a><figcaption>The kiln drying floor in 3D: slatted floor, copper grate, herb bundles, cobwebs, barrels, the stair head</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="apothecary_section.png" data-desc-position="bottom"><img src="apothecary_section.png" alt="Section at z 10 through the kiln: fire pit, cauldrons, the grate, the drying floor, herb beams, the hollow cone and the cowl, the still pipe" loading="lazy"></a><figcaption>Section at z 10 through the kiln: fire pit, cauldrons, the grate, the drying floor, herb beams, the hollow cone and the cowl, the still pipe</figcaption></figure>
+</div>
+
+<h2 id="layer-by-layer-build">Layer-by-layer build<a class="headerlink" href="#layer-by-layer-build" title="Permanent link">¶</a></h2>
+<p class="mr-gap">See 3D viewer: its layer slider builds the module one layer at a time; no layer-by-layer images yet.</p>
+
+<h2 id="variants">Variants<a class="headerlink" href="#variants" title="Permanent link">¶</a></h2>
+<p class="mr-gap">None: this module has no variants.</p>
+
+<h2 id="downloads">Downloads<a class="headerlink" href="#downloads" title="Permanent link">¶</a></h2>
+<p>Build it in game with Litematica or a structure block; see <a href="../../../tools/exports/">Exports</a>.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Kind</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a download="" href="apothecary.litematic"><code>apothecary.litematic</code></a></td>
+<td>Litematica schematic</td>
+<td>2.7 KB</td>
+</tr>
+<tr>
+<td><a download="" href="apothecary.nbt"><code>apothecary.nbt</code></a></td>
+<td>Structure block (NBT)</td>
+<td>13.8 KB</td>
+</tr>
+<tr>
+<td><a href="apothecary_viewer.html"><code>apothecary_viewer.html</code></a></td>
+<td>3D viewer (opens in the browser)</td>
+<td>95.2 KB</td>
+</tr>
+<tr>
+<td><a download="" href="apothecary_placement.txt"><code>apothecary_placement.txt</code></a></td>
+<td>Placement notes</td>
+<td>1.4 KB</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3d-viewer">3D viewer<a class="headerlink" href="#3d-viewer" title="Permanent link">¶</a></h2>
+<div class="mr-viewer">
+<iframe src="apothecary_viewer.html" title="Apothecary 3D viewer" loading="lazy"></iframe>
+</div>
+
+<p><a class="md-button" href="apothecary_viewer.html">Open the 3D viewer full screen</a></p>
+<h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">¶</a></h2>
+<p>A NEW DESIGN (proposal) in the <code>greymantle</code> style: a standalone build, NOT part of
+the castle ward, on <strong>one 16 x 16 plot</strong> (one chunk). An <strong>oast house</strong> for
+brewing:</p>
+<ul>
+<li>the <strong>drying kiln</strong>, the landmark, in the plot's back-east corner: a round
+  stone drum 7 wide and two storeys high under a steep cone of deepslate tiles
+  and a white calcite cowl with a vane. Below, the low vaulted stillroom: four
+  cauldrons ringed round a sunken fire pit and a copper still whose pipe runs
+  out through the east wall. Above, the slatted drying floor hung with herbs,
+  reached by a curved stair that hugs the inside of the drum wall;</li>
+<li>the <strong>shop range</strong> at the front-west: a low single-storey rubble-stone range
+  (7 x 5) under a hipped roof of deepslate tiles, with polished-andesite quoins
+  and window surrounds and a stone door hood. It holds the potion shop and, in
+  the back-west corner under a stone arch, the cleric's corner, where the one
+  bed stands right beside the one brewing stand;</li>
+<li>the <strong>herb garden</strong>, walled, in the back-west corner between the range and
+  the drum;</li>
+<li><strong>grass</strong> left showing round them: a lawn east of the range, a strip along
+  the front under the eaves and down the west side, and grass round the kiln's
+  foot with a few flowers.</li>
+</ul>
+<p>The first design copied the tavern and was rejected ("That's like exactly the
+tavern"); the oast house started over. It then sprawled to about 31 x 29
+blocks. The user plays on a Bedrock Realm locked to a 4-chunk simulation
+distance and wants builds tight, so this version fits <strong>everything above grade
+on the plot's usable 12 x 12</strong> inside the 2-block gravel lane border, the same
+plot rules as the logging hut, the farmhouse cottage and the Nether portal hall
+(USER). "Make the apothecary have a little grass too" (USER): about 40 of the
+144 usable cells stay open grass. <code>apothecary_vs_tavern.png</code> shows the
+apothecary on its plot beside the tavern at the same scale. Apart from the plot
+rules and the one bed beside the one brewing stand, <strong>every size is an
+ESTIMATE</strong> (the tagged constants in <code>apothecary_kit.py</code>). Built with the
+style's roles (the <strong>dark</strong> colourway: deepslate-brick bands), Canvas and parts
+from <code>scenes/greymantle/castlekit</code>; nothing in that folder changed.</p>
+<h3 id="files">Files<a class="headerlink" href="#files" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apothecary_kit.py</code></td>
+<td>the constants, the role palette and <code>build()</code>; the walk, stair, cone and grass checks</td>
+</tr>
+<tr>
+<td><code>apothecary.py</code></td>
+<td>the twelve renders (below)</td>
+</tr>
+<tr>
+<td><code>export_apothecary.py</code></td>
+<td><code>.litematic</code>, <code>.nbt</code>, the layer-by-layer HTML viewer and the placement note in <code>out/apothecary/</code></td>
+</tr>
+<tr>
+<td><code>test_apothecary.py</code></td>
+<td>the plot (everything above grade on the usable 12 x 12, pad and lane, some grass left), one bed touching the one brewing stand, the arch, walk routes (incl. the curved stair), the round drum, the cone closing, the hipped roof, no timber or plaster, wart, mushrooms, stillroom, hanging things, glow and export checks</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>python -m blockrender scenes/greymantle/apothecary/apothecary.py
+python scenes/greymantle/apothecary/export_apothecary.py [OUT_DIR]
+python -m unittest scenes/greymantle/apothecary/test_apothecary.py
+</code></pre></div>
+<p>Renders, all <code>out/*.png</code>; every one notes the footprint (one 16 x 16 plot,
+usable 12 x 12, grass cells left):</p>
+<ul>
+<li><code>apothecary_iso_front</code> (front-right, the hero view, with the pad, the lane
+  and the plot's edge) and <code>apothecary_iso_rear</code> (back-left, over the herb
+  garden);</li>
+<li><code>apothecary_vs_tavern</code>, the comparison;</li>
+<li><code>apothecary_front</code>, the elevation across the whole plot (x 0..15);</li>
+<li>the plans: <code>apothecary_plan_ground</code> (the whole plot, with the plot edge and
+  the usable 12 x 12 dashed), <code>apothecary_plan_drying</code> (the kiln's drying
+  floor) and <code>apothecary_plan_garden</code>;</li>
+<li>the cutaways: <code>apothecary_cutaway_shop</code>, <code>apothecary_cutaway_cleric</code> (a close
+  view of the corner, from the back), <code>apothecary_cutaway_stillroom</code> and
+  <code>apothecary_cutaway_drying</code>;</li>
+<li><code>apothecary_section</code>, at z 10 through the kiln.</li>
+</ul>
+<p>The kiln cutaways take away the front-west half of the drum wall (and its
+corbels) rather than clipping a box, so the round room shows. The plans draw
+the plants as flat carpets of their colour, because plant sprites vanish seen
+from straight above (as on the food farm's plans).</p>
+<h3 id="layout-the-plot-frame">Layout (the plot frame)<a class="headerlink" href="#layout-the-plot-frame" title="Permanent link">¶</a></h3>
+<p>x runs left to right along the front (east in game), y up (world Y), z into
+the plot (south in game). The plot is x, z 0..15 from its north-west corner;
+the lane border is x or z 0..1 and 14..15 (gravel), the usable area x, z 2..13
+(grass, pad Y 92, walking level Y 93). The shop door faces north onto the
+front lane.</p>
+<div class="highlight"><pre><span></span><code>z  2  G G G h P h G G G G G G      x 2..13 left to right
+   3  G R R R D R R R G G L G      R range walls, D door, h hood brackets / pots
+   4  G R a a . . l R G G G G      a arch, l display ledge, P path from the lane
+   5  G R b . . . c S G G G G      b bed, B brewing stand, c counter, S shelves
+   6  G R b B . . . S G G G G
+   7  W R R R d N k K K G G G      d back door, N shelf niche, k kiln doorway, K drum
+   8  W f f p p K K K K K G G      f cold frame, p path, W garden wall
+   9  W f f p K K K K K K K G
+  10  W e e p K K K K K K K G      e berries
+  11  W n n p K K K K K K K C      n nether wart, C drip cauldron
+  12  W n n o r K K K K K G G      o composter, r rain cauldron
+  13  W W W W W W K K K G G G      G grass, L the soul lantern post
+</code></pre></div>
+<ul>
+<li><strong>Shop range</strong> (x 3..9, z 3..7, walls y 93..97): a cobblestone plinth and a
+  rubble mix (cobblestone, stone, andesite, mossy stone bricks, stone bricks)
+  on a cobblestone foundation course; polished-andesite quoins (long and short
+  on alternate rows) and window surrounds; spruce floor y 92 and ceiling y 98.
+  Its back wall at x 8..9 is the drum's front wall.</li>
+<li><strong>Hipped roof</strong>: deepslate tiles all round, half a block up per ring (a
+    bottom slab, then a full tile) from the eaves one block out (x 2..10,
+    z 2..8, y 98, on the usable edge) to the ridge (top y 100). No gable, no
+    jetty, no timber, no plaster. It stops where it meets the drum.</li>
+<li><strong>Door hood</strong> (the porch, kept shallow): deepslate-tile slabs at y 96 over
+    x 5..7, z 2 on polished-andesite brackets, the spruce <strong>hanging sign</strong>
+    under it (2 clear rows below), potted plants either side of the door and a
+    <strong>soul lantern</strong> hung from the eaves at x 8.</li>
+<li><strong>Shop</strong>: the door at x 6 under a flat andesite arch; a display ledge in
+    the front window (x 8) with a potion in an item frame; the polished
+    andesite <strong>counter</strong> (x 8, z 5) with a candle; potion shelves set into the
+    east wall (x 9, z 5..6) and the back wall (x 7, z 7) with item frames; a
+    lantern and herbs from the ceiling. The way behind the counter (z 6) leads
+    to the <strong>doorway into the kiln</strong> (x 8, z 7) and the <strong>back door</strong> to the
+    garden (x 6, z 7).</li>
+<li><strong>The cleric's corner</strong> (back-west, x 4..5, z 5..6), under an <strong>arch</strong> of
+    upside-down stone-brick stairs across its front (x 4..5, z 4, y 95, a stone
+    header over it to the ceiling, 2 clear rows under it). The <strong>bed</strong> (white)
+    runs along the west wall (x 4, foot z 5, head z 6). The <strong>brewing stand</strong>
+    (x 5, z 6) touches the bed's head: it is the cleric's job block and the
+    only brewing stand in the build. A <strong>candle</strong> stands on a stone bracket
+    over the bed's foot, and a small west window lights the bed.</li>
+<li><strong>Kiln drum</strong> (a 7-wide circle, rows 3-5-7-7-7-5-3, centred x 9, z 10;
+  x 6..12, z 7..13; y 93..102): stone bricks (weathered as the style) on a
+  cobblestone plinth and foundation, deepslate-brick bands at the drying floor
+  (y 97) and the top (y 102). Slit windows west and south on both storeys and
+  east on the stillroom, and a <strong>purple-glass oculus</strong> (a plus of five) on the
+  east face at y 99..101. The herb beams' ends show in the wall.</li>
+<li><strong>Stillroom</strong> (y 93..96, smooth-stone floor, 5 wide inside): a <strong>campfire</strong>
+    sunk into the floor at the centre (y 92, on deepslate bricks), <strong>ringed by
+    four cauldrons</strong> (water and potion); round them a one-wide walk from the
+    doorway, west and back round to the <strong>copper still</strong> against the east wall
+    under the stair's landing (a copper block with a cut-copper cap), its
+    weathered-cut-copper <strong>pipe</strong> running out through the wall at y 95 over a
+    drip cauldron outside (x 13, z 11); stone-brick corbels round the wall
+    under the drying floor (the low vault); herbs hung from the slats.</li>
+<li><strong>Curved stair</strong>: 5 spruce treads round the front-east of the drum from
+    the doorway (dx, dz from the centre: 0,-2; 1,-2; 1,-1; 2,-1; 2,0),
+    y 93..97, landing at (2, 1) on the drying floor. Each tread is against the
+    wall or one in at the circle's corners, each facing the next, with 3 clear
+    rows over every tread. Barrels are stacked under the higher treads and a
+    spruce railing guards the opening on the drying floor.</li>
+<li><strong>Drying floor</strong> (slats y 97, walking y 98; rows y 98..102): spruce
+    trapdoors and slabs in alternate rows, a <strong>copper grate</strong> over the fire so
+    the heat vents up. Three spruce beams cross the drum at y 102 with <strong>herb
+    bundles</strong> (hanging roots) under them, 3 clear rows above the floor.
+    Barrels of dried herbs and a chest stand on the west side with <strong>cobwebs</strong>
+    over them, and a soul lantern hangs from a beam.</li>
+<li><strong>Cone</strong> (y 103..106): it springs <strong>flush from the drum wall</strong> (no eave past
+  the drum, as on real oast roundels, so the kiln stays inside the usable
+  area): the 7-wide circle one row, then the 5-wide circle two rows, then 3 x 3
+  one row. The wall rows are full tiles and the steps deepslate-tile stairs
+  facing the axis. It is hollow and open to the drying floor.</li>
+<li><strong>Cowl</strong> (y 107..108): calcite, 3 x 3, its <strong>vent</strong> open to the east, capped,
+  with a spruce-fence <strong>vane</strong> (y 109..110) and a trapdoor blade on top. The
+  cone is closed everywhere else.</li>
+<li><strong>Herb garden</strong> (back-west, x 2..6, z 7..13; the wall a cobblestone row with
+  a stone-brick wall coping, 2 high, on x 2 and z 13, meeting the drum):</li>
+<li>a <strong>glass cold frame</strong> against the range (x 3..4, z 8..9: a glass lid) with
+    <strong>mushrooms on podzol</strong> under it;</li>
+<li><strong>sweet berries</strong> (x 3..4, z 10); <strong>nether wart on soul sand</strong> (x 3..4,
+    z 11..12);</li>
+<li>a dirt path from the back door along the drum (x 5, z 8..11), a
+    <strong>composter</strong> at its end and a <strong>rain cauldron</strong> against the drum (x 6,
+    z 12).</li>
+<li><strong>Grass</strong> (40 of the 144 usable cells): the front strip under the eaves
+  (z 2) and the west strip (x 2, z 2..6); the east lawn (x 10..13, z 2..7) with
+  a <strong>soul lantern on a post</strong> (x 12, z 3); grass round the kiln's foot east
+  and behind it (x 11..13, z 7..13) with five flowers (allium, azure bluet,
+  cornflower, oxeye daisy, lily of the valley).</li>
+<li><strong>Pad</strong>: grass at Y 92 on the usable area, a dirt path from the front lane to
+  the door (x 6, z 2), gravel in the 2-block lane border.</li>
+</ul>
+<h3 id="what-changed-against-the-tavern">What changed against the tavern<a class="headerlink" href="#what-changed-against-the-tavern" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Tavern</th>
+<th>Apothecary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Footprint</td>
+<td>one 16 x 16 plot (since issue 124; first a 31 x 28 site), house 10 x 8</td>
+<td>one 16 x 16 plot, everything above grade on 12 x 12</td>
+</tr>
+<tr>
+<td>Massing</td>
+<td>one rectangular block</td>
+<td>two joined masses: a round drum 7 wide and a 7 x 5 range</td>
+</tr>
+<tr>
+<td>Storeys</td>
+<td>stone ground storey, jettied upper storey</td>
+<td>a single-storey range; a two-storey drum</td>
+</tr>
+<tr>
+<td>Roof</td>
+<td>45-degree gable, ridge along x</td>
+<td>a steep cone to y 106 with a calcite cowl; a low hip (26.5 degrees, top y 100)</td>
+</tr>
+<tr>
+<td>Walls</td>
+<td>stone bricks below, dark-oak frame with calcite plaster above</td>
+<td>rubble stone with polished-andesite quoins; stone-brick drum; no timber, no plaster</td>
+</tr>
+<tr>
+<td>Chimney</td>
+<td>stone stack on the west gable</td>
+<td>none: the kiln vents through the copper grate, the cone and the cowl</td>
+</tr>
+<tr>
+<td>Entrance</td>
+<td>door under the jetty</td>
+<td>a stone door hood</td>
+</tr>
+</tbody>
+</table>
+<h3 id="constants-all-in-apothecary_kitpy-each-tagged">Constants (all in <code>apothecary_kit.py</code>, each tagged)<a class="headerlink" href="#constants-all-in-apothecary_kitpy-each-tagged" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Value</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PLOT, BORDER, USABLE</td>
+<td>16, 2, x and z 2..13 (12 x 12)</td>
+<td>USER (the plot rules)</td>
+</tr>
+<tr>
+<td>GROUND</td>
+<td>93 (pad Y 92)</td>
+<td>USER (as every plot module)</td>
+</tr>
+<tr>
+<td>CONTEXT, SITE_X0..X1, SITE_Z0..Z1</td>
+<td>0, 0..15, 0..15</td>
+<td>ESTIMATE (view only), COUNT</td>
+</tr>
+<tr>
+<td>X0..X1, Z0..Z1</td>
+<td>3..9, 3..7 (7 x 5)</td>
+<td>ESTIMATE</td>
+</tr>
+<tr>
+<td>RANGE_ROWS, CEIL_Y, PLINTH_ROWS</td>
+<td>5, 98, 1</td>
+<td>ESTIMATE, COUNT, ESTIMATE</td>
+</tr>
+<tr>
+<td>HIP_OVERHANG, HIP_RINGS, RIDGE_TOP</td>
+<td>1, 3, 100</td>
+<td>ESTIMATE, COUNT, COUNT</td>
+</tr>
+<tr>
+<td>KX, KZ</td>
+<td>9, 10</td>
+<td>ESTIMATE</td>
+</tr>
+<tr>
+<td>DRUM_ROWS, CORE_ROWS</td>
+<td>3-5-7-7-7-5-3, 3-5-5-5-3</td>
+<td>ESTIMATE, COUNT</td>
+</tr>
+<tr>
+<td>STILL_ROWS, F_DRY, DRY_ROWS, DRUM_TOP, BEAM_Y</td>
+<td>4, 98, 5, 102, 102</td>
+<td>ESTIMATE, COUNT, ESTIMATE, COUNT, COUNT</td>
+</tr>
+<tr>
+<td>CONE, CONE_Y0, CONE_TOP</td>
+<td>7 x 1 row, 5 x 2 rows, 3 x 1 row; 103; 106</td>
+<td>ESTIMATE, COUNT, COUNT</td>
+</tr>
+<tr>
+<td>COWL_Y, COWL_ROWS, COWL_CAP, VENT, VANE_ROWS</td>
+<td>107, 1, 108, east side, 2</td>
+<td>COUNT, ESTIMATE, COUNT, ESTIMATE, ESTIMATE</td>
+</tr>
+<tr>
+<td>STAIR, HEADROOM, LANDING, RAILING</td>
+<td>5 treads (above), 3, (2, 1), 3 posts</td>
+<td>ESTIMATE</td>
+</tr>
+<tr>
+<td>CAULDRONS, STILL, PIPE_Y, DRIP, STILL_HERBS</td>
+<td>4 round the centre, (2, 1), 95, (13, 93, 11), 2</td>
+<td>ESTIMATE, ESTIMATE, ESTIMATE, COUNT, ESTIMATE</td>
+</tr>
+<tr>
+<td>DOOR_X, BACK_DOOR_X, KILN_DOOR</td>
+<td>6, 6, (8, 7)</td>
+<td>ESTIMATE, ESTIMATE, COUNT</td>
+</tr>
+<tr>
+<td>WIN_ROWS, WIN_FRONT, WIN_WEST, OCULUS_Y, SLITS</td>
+<td>94..95; x 4, x 8; z 5; 100; west, back, east</td>
+<td>ESTIMATE</td>
+</tr>
+<tr>
+<td>HOOD_X, HOOD_Y</td>
+<td>5..7, 96</td>
+<td>ESTIMATE</td>
+</tr>
+<tr>
+<td>COUNTER_Z, COUNTER_X, LEDGE_X, NICHE, EAST_SHELF_Z</td>
+<td>5, 8, 8, (7, 7), 5..6</td>
+<td>ESTIMATE</td>
+</tr>
+<tr>
+<td>ALCOVE_X, ARCH_Z, ARCH_Y</td>
+<td>4..5, 4, 95</td>
+<td>ESTIMATE, COUNT, ESTIMATE</td>
+</tr>
+<tr>
+<td>BED_X, BED_Z, BREW, CANDLE</td>
+<td>4, 5..6, (5, 6), (4, 96, 5)</td>
+<td>ESTIMATE (one bed beside the brewing stand: USER, from the issue)</td>
+</tr>
+<tr>
+<td>GARDEN_X0, GARDEN_Z1, GARDEN_WALL_ROWS</td>
+<td>2, 13, 2</td>
+<td>COUNT, COUNT, ESTIMATE</td>
+</tr>
+<tr>
+<td>GARDEN_PATH_X, GARDEN_PATH_Z, FRAME</td>
+<td>5, 8..11, x 3..4 z 8..9</td>
+<td>ESTIMATE</td>
+</tr>
+<tr>
+<td>BERRIES, WART_BED, RAIN, COMPOSTER</td>
+<td>x 3..4 z 10; x 3..4 z 11..12; (6, 12); (5, 12)</td>
+<td>ESTIMATE</td>
+</tr>
+<tr>
+<td>LAWN_FLOWERS, LAMP</td>
+<td>5 flowers; (12, 3)</td>
+<td>ESTIMATE</td>
+</tr>
+<tr>
+<td>LIGHTS_MAX</td>
+<td>12</td>
+<td>ESTIMATE (the glow stays subtle: 7 light sources in the build)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3d-files">3D files<a class="headerlink" href="#3d-files" title="Permanent link">¶</a></h3>
+<p><code>export_apothecary.py</code> writes four files to <code>out/apothecary/</code>:
+<code>apothecary.litematic</code>, <code>apothecary.nbt</code>, <code>apothecary_viewer.html</code> (with a
+layer slider) and <code>apothecary_placement.txt</code>. No site is chosen, so the files
+are in the <strong>plot frame</strong>, as the logging hut's and the Nether portal hall's:
+X and Z count from the plot's north-west corner and Y is world Y (walking level
+Y 93, pad Y 92). The box is the whole plot, <strong>16 x 20 x 16</strong> (Y 91..110), and
+holds 814 blocks, including the pad and the lane. The only block below the pad
+is the sunken fire pit, so the <strong>paste corner = plot corner X, Y 91, plot
+corner Z</strong>. Every block exports to a vanilla block (the filled cauldrons as
+water cauldrons). The 4 item frames are entities: the placement note lists
+them to hang by hand.</p>
+<h3 id="decisions-and-open-questions">Decisions and open questions<a class="headerlink" href="#decisions-and-open-questions" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>One plot</strong> (USER: a Realm at 4-chunk simulation distance): the kiln went
+  from 9 to 7 wide, the range from 13 x 7 to 7 x 5 with the porch cut to a door
+  hood, and the garden from a walled yard to a compact walled bed. The kiln
+  shares its front wall with the range's back-east corner, so the two masses
+  stay distinct without taking more ground.</li>
+<li><strong>Flush cone</strong>: an eave past a 7-wide drum would need 9 x 9 and push the
+  kiln to the plot's middle or past the usable edge, so the cone springs from
+  the wall top. The cowl tops out 15 blocks above the ground (23 on the
+  9-wide kiln), in proportion to the smaller drum.</li>
+<li><strong>Grass</strong>: the lane border stays clear gravel; about 40 usable cells stay
+  open grass (a test keeps it between 24 and half the usable area), mostly
+  east of the range and round the kiln, where the front view sees it.</li>
+<li><strong>Stillroom walk</strong>: with four cauldrons round the fire in a 5-wide room the
+  walk is a one-wide path round the west and back to the still; the stair
+  takes the front-east quarter.</li>
+<li><strong>Oast house, not a second tavern</strong>: round against rectangular, a cone and a
+  hip against a gable, and rubble with andesite quoins against timber and
+  plaster.</li>
+<li><strong>Cleric's corner in the range, not the kiln</strong>: the bed touches the brewing
+  stand under the stone arch. It is the only brewing stand in the build, so a
+  villager has one job block to claim.</li>
+<li><strong>Copper</strong>: the palette's copper block, weathered cut copper, cut-copper
+  stairs and copper grate were already there, so no library change was needed.</li>
+<li><strong>Rubble mix</strong>: build-specific role overrides on the greymantle palette,
+  chosen for the "rough, mossy" look.</li>
+<li><strong>Calcite</strong> appears only in the cowl (a test checks this), so there is no
+  plaster look.</li>
+<li><strong>Eerie touches</strong>: soul lanterns under the eaves, on the drying floor and on
+  the lawn post; herbs hung to dry; cobwebs; the purple oculus. The glow stays
+  subtle, with 7 light sources in all.</li>
+<li><strong>Mushroom cover</strong>: the mushrooms grow on podzol under the cold frame's
+  glass lid. Mushrooms on podzol grow in any light, so the cover is for the
+  look.</li>
+</ul>
+<hr>
+<p class="mr-provenance">Rendered from commit <code>78cacff</code> · blockrender <code>224e8496419a</code></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Renders and textures are drawn procedurally; no Minecraft assets are used.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/derekwinters/minecraft-render" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy", "content.code.annotate", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": false, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

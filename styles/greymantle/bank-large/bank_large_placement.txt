@@ -1,0 +1,33 @@
+bank_large: placement
+
+PLOT FRAME, NOT A WORLD SITE: no site is chosen for the bank yet. X and Z below count
+from the north-west corner of the west plot of the two; the doors face north (-Z). Y is world Y (walking
+level Y 93 on the pad, the bank's ground floor Y 94 on its podium). In the world:
+  paste corner = plot corner X, Y 92, plot corner Z.
+Villagers, item frames and armour stands are entities: place them by hand.
+
+World box: X 0..31, Y 92..126, Z 0..15  (size 32 x 35 x 16: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X 0  Y 92  Z 0
+Blocks: 6337 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X 0, Y 92, Z 0 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  bank_large.nbt: corner X 0 Y 92 Z 0, size 32 x 35 x 16
+
+Not exported (no Minecraft block, or an entity; the HTML viewer shows the
+ones the library can draw, marked "place by hand"):
+  armor_stand (an entity, place it by hand): 2
+  item_frame (an entity, place it by hand): 77
+  villager (an entity, place it by hand): 6
+
+Files:
+  bank_large.litematic
+  bank_large.nbt
+  bank_large_viewer.html

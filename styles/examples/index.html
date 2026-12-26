@@ -1,0 +1,4123 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Minecraft build styles rendered with the blockrender library, and the tools that render them">
+      
+      
+      
+        <link rel="canonical" href="https://derekwinters.github.io/minecraft-render/styles/examples/">
+      
+      
+        <link rel="prev" href="../palespire/tower-hall/">
+      
+      
+        <link rel="next" href="../../cities/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Examples - Minecraft Render</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="brown" data-md-color-accent="green">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#examples" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Minecraft Render" class="md-header__button md-logo" aria-label="Minecraft Render" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-6.7l-6 3.37v6.71z"></path></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Minecraft Render
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Examples
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="brown" data-md-color-accent="green" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="brown" data-md-color-accent="green" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/derekwinters/minecraft-render" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    minecraft-render
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Styles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../cities/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Cities
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Minecraft Render" class="md-nav__button md-logo" aria-label="Minecraft Render" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-6.7l-6 3.37v6.71z"></path></svg>
+
+    </a>
+    Minecraft Render
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/derekwinters/minecraft-render" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    minecraft-render
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked="">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Styles
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Styles
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../greymantle/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Greymantle
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Greymantle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/gatehouse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gatehouse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/curtain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Curtain wall and towers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/stable/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stable and paddock
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/armory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Armory and smithy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/gate-court/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gate court and fountain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/stonemason/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stonemason
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/enchanting-tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Enchanting bell tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/kitchen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Kitchen house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/tall-tower-house/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tall tower house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/lava-house/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lava house
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/animal-pens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Animal pens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/food-farm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Food farm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/cottage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Farmhouse cottage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/logging-hut/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logging hut
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/ward-keep/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ward keep
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/watch-tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watch tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/cliff-dock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cliff dock
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/lighthouse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lighthouse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/nether-portal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nether portal hall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/tavern/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tavern
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/apothecary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apothecary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/butcher/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Butcher
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/bank-small/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bank (small, one plot)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/bank-large/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bank (large, two plots)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/apiary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Apiary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/barracks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Barracks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/windmill/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Windmill
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/mini-gate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mini gate between wards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/stone-arch-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stone arch bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/timber-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timber covered bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Path
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../greymantle/standard-vault/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standard chunk vault
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../dwarven/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dwarven
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Dwarven
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dwarven/dwarven-bridge/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dwarven bridge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../palespire/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Palespire
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Palespire
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../palespire/twin-tower-castle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Twin-tower castle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../palespire/tower/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tower
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../palespire/tower-hall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tower hall
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#whole-style-renders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Whole-style renders
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Whole-style renders">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#blocks-demo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blocks demo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-1-a-box" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 1: a box
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-2-a-gable-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 2: a gable roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-3-corner-posts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 3: corner posts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-4-raised-on-a-plinth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 4: raised on a plinth
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-5-sunk-into-the-ground" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 5: sunk into the ground
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-6-a-door-and-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 6: a door and windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-7-a-chimney" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 7: a chimney
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-8-a-second-storey" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 8: a second storey
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-9-a-patio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 9: a patio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-10-stairs-inside" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 10: stairs inside
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-11-a-hip-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 11: a hip roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-11b-a-shed-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 11b: a shed roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-12-a-wing-an-l-shaped-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 12: a wing (an L-shaped plan)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-13-doors-and-windows-in-the-wing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 13: doors and windows in the wing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-14-a-flat-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 14: a flat roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-15-a-balcony-over-the-patio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 15: a balcony over the patio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-16-a-back-door" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 16: a back door
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-17-a-parapet-on-a-flat-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 17: a parapet on a flat roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-18-a-roof-over-the-patio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 18: a roof over the patio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-19-a-side-door" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 19: a side door
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-20-a-balcony-on-posts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 20: a balcony on posts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-21-timber-walls-upstairs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 21: timber walls upstairs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-22-a-jetty" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 22: a jetty
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-23-a-cellar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 23: a cellar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-24-a-stone-tile-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 24: a stone tile roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-25-a-base-course" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 25: a base course
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-26-a-side-chimney-with-a-hearth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 26: a side chimney with a hearth
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-27-a-steep-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 27: a steep roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-28-trim-round-doors-and-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 28: trim round doors and windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-29-weathered-walls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 29: weathered walls
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-30-taller-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 30: taller windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-31-a-double-front-door" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 31: a double front door
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-32-a-gable-at-the-front" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 32: a gable at the front
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-33-fewer-windows-upstairs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 33: fewer windows upstairs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-34-a-wing-one-storey-high" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 34: a wing one storey high
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-35-paired-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 35: paired windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-36-a-shed-roof-on-the-wing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 36: a shed roof on the wing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-37-a-corner-tower" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 37: a corner tower
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-38-a-half-storey" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 38: a half storey
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-39-dormers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 39: dormers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-40-a-door-off-the-middle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 40: a door off the middle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-41-windows-wall-by-wall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 41: windows wall by wall
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-42-stairs-that-turn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 42: stairs that turn
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-43-a-porch-roof-of-its-own-on-posts-with-a-railing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 43: a porch roof of its own, on posts, with a railing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-44-a-chimney-inside-through-the-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 44: a chimney inside, through the roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-theme-1-greymantle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason theme 1: greymantle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-theme-1b-a-block-in-the-file-wins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason theme 1b: a block in the file wins
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-theme-2-every-part-from-the-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason theme 2: every part from the theme
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-theme-3-the-same-house-in-the-timber-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason theme 3: the same house in the timber theme
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-theme-4-weathered-walls-and-a-steep-roof-from-the-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason theme 4: weathered walls and a steep roof from the theme
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-theme-4b-not-turns-a-themes-mark-off" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason theme 4b: 'not' turns a theme's mark off
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../cities/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cities
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Cities
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cities/jarngard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Jarngard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../tools/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/blockrender/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    blockrender library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/writing-a-scene/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writing a scene
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/adding-a-style/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a style
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/style-manifest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Style manifest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/render-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Render CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/site-pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Site pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/module-page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module page layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/exports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/mason/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mason build language
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tools/github-actions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub Actions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#whole-style-renders" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Whole-style renders
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Whole-style renders">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#blocks-demo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blocks demo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-1-a-box" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 1: a box
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-2-a-gable-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 2: a gable roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-3-corner-posts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 3: corner posts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-4-raised-on-a-plinth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 4: raised on a plinth
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-5-sunk-into-the-ground" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 5: sunk into the ground
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-6-a-door-and-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 6: a door and windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-7-a-chimney" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 7: a chimney
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-8-a-second-storey" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 8: a second storey
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-9-a-patio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 9: a patio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-10-stairs-inside" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 10: stairs inside
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-11-a-hip-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 11: a hip roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-11b-a-shed-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 11b: a shed roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-12-a-wing-an-l-shaped-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 12: a wing (an L-shaped plan)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-13-doors-and-windows-in-the-wing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 13: doors and windows in the wing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-14-a-flat-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 14: a flat roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-15-a-balcony-over-the-patio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 15: a balcony over the patio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-16-a-back-door" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 16: a back door
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-17-a-parapet-on-a-flat-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 17: a parapet on a flat roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-18-a-roof-over-the-patio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 18: a roof over the patio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-19-a-side-door" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 19: a side door
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-20-a-balcony-on-posts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 20: a balcony on posts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-21-timber-walls-upstairs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 21: timber walls upstairs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-22-a-jetty" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 22: a jetty
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-23-a-cellar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 23: a cellar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-24-a-stone-tile-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 24: a stone tile roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-25-a-base-course" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 25: a base course
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-26-a-side-chimney-with-a-hearth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 26: a side chimney with a hearth
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-27-a-steep-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 27: a steep roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-28-trim-round-doors-and-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 28: trim round doors and windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-29-weathered-walls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 29: weathered walls
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-30-taller-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 30: taller windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-31-a-double-front-door" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 31: a double front door
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-32-a-gable-at-the-front" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 32: a gable at the front
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-33-fewer-windows-upstairs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 33: fewer windows upstairs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-34-a-wing-one-storey-high" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 34: a wing one storey high
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-35-paired-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 35: paired windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-36-a-shed-roof-on-the-wing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 36: a shed roof on the wing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-37-a-corner-tower" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 37: a corner tower
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-38-a-half-storey" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 38: a half storey
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-39-dormers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 39: dormers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-40-a-door-off-the-middle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 40: a door off the middle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-41-windows-wall-by-wall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 41: windows wall by wall
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-42-stairs-that-turn" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 42: stairs that turn
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-43-a-porch-roof-of-its-own-on-posts-with-a-railing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 43: a porch roof of its own, on posts, with a railing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-step-44-a-chimney-inside-through-the-roof" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason step 44: a chimney inside, through the roof
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-theme-1-greymantle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason theme 1: greymantle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-theme-1b-a-block-in-the-file-wins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason theme 1b: a block in the file wins
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-theme-2-every-part-from-the-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason theme 2: every part from the theme
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-theme-3-the-same-house-in-the-timber-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason theme 3: the same house in the timber theme
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-theme-4-weathered-walls-and-a-steep-roof-from-the-theme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason theme 4: weathered walls and a steep roof from the theme
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mason-theme-4b-not-turns-a-themes-mark-off" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mason theme 4b: 'not' turns a theme's mark off
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">¶</a></h1>
+<p>Every shape type and a selection of blocks: the blockrender demo scene.</p>
+<div class="mr-hero">
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="blocks-demo/blocks_demo_iso.png" data-desc-position="bottom"><img alt="Examples" src="blocks-demo/blocks_demo_iso.png"></a></p>
+</div>
+<h2 id="whole-style-renders">Whole-style renders<a class="headerlink" href="#whole-style-renders" title="Permanent link">¶</a></h2>
+<h3 id="blocks-demo">Blocks demo<a class="headerlink" href="#blocks-demo" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="blocks-demo/blocks_demo_iso.png" data-desc-position="bottom"><img src="blocks-demo/blocks_demo_iso.png" alt="Isometric view" loading="lazy"></a><figcaption>Isometric view</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="blocks-demo/blocks_demo_front.png" data-desc-position="bottom"><img src="blocks-demo/blocks_demo_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="blocks-demo/blocks_demo_top.png" data-desc-position="bottom"><img src="blocks-demo/blocks_demo_top.png" alt="Top view with rulers" loading="lazy"></a><figcaption>Top view with rulers</figcaption></figure>
+</div>
+
+<h3 id="mason-step-1-a-box">Mason step 1: a box<a class="headerlink" href="#mason-step-1-a-box" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step01-box/mason_step01_box_iso.png" data-desc-position="bottom"><img src="mason-step01-box/mason_step01_box_iso.png" alt="Isometric view" loading="lazy"></a><figcaption>Isometric view</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step01-box/mason_step01_box_front.png" data-desc-position="bottom"><img src="mason-step01-box/mason_step01_box_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step01-box/mason_step01_box_top.png" data-desc-position="bottom"><img src="mason-step01-box/mason_step01_box_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-2-a-gable-roof">Mason step 2: a gable roof<a class="headerlink" href="#mason-step-2-a-gable-roof" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step02-gable/mason_step02_gable_iso.png" data-desc-position="bottom"><img src="mason-step02-gable/mason_step02_gable_iso.png" alt="Isometric view" loading="lazy"></a><figcaption>Isometric view</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step02-gable/mason_step02_gable_front.png" data-desc-position="bottom"><img src="mason-step02-gable/mason_step02_gable_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step02-gable/mason_step02_gable_top.png" data-desc-position="bottom"><img src="mason-step02-gable/mason_step02_gable_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-3-corner-posts">Mason step 3: corner posts<a class="headerlink" href="#mason-step-3-corner-posts" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step03-corners/mason_step03_corners_iso.png" data-desc-position="bottom"><img src="mason-step03-corners/mason_step03_corners_iso.png" alt="Isometric view" loading="lazy"></a><figcaption>Isometric view</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step03-corners/mason_step03_corners_front.png" data-desc-position="bottom"><img src="mason-step03-corners/mason_step03_corners_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step03-corners/mason_step03_corners_top.png" data-desc-position="bottom"><img src="mason-step03-corners/mason_step03_corners_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-4-raised-on-a-plinth">Mason step 4: raised on a plinth<a class="headerlink" href="#mason-step-4-raised-on-a-plinth" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step04-raised/mason_step04_raised_iso.png" data-desc-position="bottom"><img src="mason-step04-raised/mason_step04_raised_iso.png" alt="Isometric view" loading="lazy"></a><figcaption>Isometric view</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step04-raised/mason_step04_raised_front.png" data-desc-position="bottom"><img src="mason-step04-raised/mason_step04_raised_front.png" alt="Front elevation with rulers: the plinth under the walls" loading="lazy"></a><figcaption>Front elevation with rulers: the plinth under the walls</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step04-raised/mason_step04_raised_top.png" data-desc-position="bottom"><img src="mason-step04-raised/mason_step04_raised_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step04-raised/mason_step04_raised_section.png" data-desc-position="bottom"><img src="mason-step04-raised/mason_step04_raised_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+</div>
+
+<h3 id="mason-step-5-sunk-into-the-ground">Mason step 5: sunk into the ground<a class="headerlink" href="#mason-step-5-sunk-into-the-ground" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step05-sunk/mason_step05_sunk_iso.png" data-desc-position="bottom"><img src="mason-step05-sunk/mason_step05_sunk_iso.png" alt="Isometric view" loading="lazy"></a><figcaption>Isometric view</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step05-sunk/mason_step05_sunk_front.png" data-desc-position="bottom"><img src="mason-step05-sunk/mason_step05_sunk_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step05-sunk/mason_step05_sunk_top.png" data-desc-position="bottom"><img src="mason-step05-sunk/mason_step05_sunk_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step05-sunk/mason_step05_sunk_section.png" data-desc-position="bottom"><img src="mason-step05-sunk/mason_step05_sunk_section.png" alt="Cut through the middle, seen from the front: the wall below the grass" loading="lazy"></a><figcaption>Cut through the middle, seen from the front: the wall below the grass</figcaption></figure>
+</div>
+
+<h3 id="mason-step-6-a-door-and-windows">Mason step 6: a door and windows<a class="headerlink" href="#mason-step-6-a-door-and-windows" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step06-door-and-windows/mason_step06_door_and_windows_iso.png" data-desc-position="bottom"><img src="mason-step06-door-and-windows/mason_step06_door_and_windows_iso.png" alt="Isometric view" loading="lazy"></a><figcaption>Isometric view</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step06-door-and-windows/mason_step06_door_and_windows_front.png" data-desc-position="bottom"><img src="mason-step06-door-and-windows/mason_step06_door_and_windows_front.png" alt="Front elevation with rulers: the door at the top of the step" loading="lazy"></a><figcaption>Front elevation with rulers: the door at the top of the step</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step06-door-and-windows/mason_step06_door_and_windows_top.png" data-desc-position="bottom"><img src="mason-step06-door-and-windows/mason_step06_door_and_windows_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step06-door-and-windows/mason_step06_door_and_windows_section.png" data-desc-position="bottom"><img src="mason-step06-door-and-windows/mason_step06_door_and_windows_section.png" alt="Cut through the middle, seen from the front: the back windows" loading="lazy"></a><figcaption>Cut through the middle, seen from the front: the back windows</figcaption></figure>
+</div>
+
+<h3 id="mason-step-7-a-chimney">Mason step 7: a chimney<a class="headerlink" href="#mason-step-7-a-chimney" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step07-chimney/mason_step07_chimney_iso.png" data-desc-position="bottom"><img src="mason-step07-chimney/mason_step07_chimney_iso.png" alt="Isometric view" loading="lazy"></a><figcaption>Isometric view</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step07-chimney/mason_step07_chimney_front.png" data-desc-position="bottom"><img src="mason-step07-chimney/mason_step07_chimney_front.png" alt="Front elevation with rulers: the chimney 2 above the ridge" loading="lazy"></a><figcaption>Front elevation with rulers: the chimney 2 above the ridge</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step07-chimney/mason_step07_chimney_top.png" data-desc-position="bottom"><img src="mason-step07-chimney/mason_step07_chimney_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step07-chimney/mason_step07_chimney_section.png" data-desc-position="bottom"><img src="mason-step07-chimney/mason_step07_chimney_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step07-chimney/mason_step07_chimney_rear.png" data-desc-position="bottom"><img src="mason-step07-chimney/mason_step07_chimney_rear.png" alt="Isometric view from behind: the chimney at the back right" loading="lazy"></a><figcaption>Isometric view from behind: the chimney at the back right</figcaption></figure>
+</div>
+
+<h3 id="mason-step-8-a-second-storey">Mason step 8: a second storey<a class="headerlink" href="#mason-step-8-a-second-storey" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step08-two-storeys/mason_step08_two_storeys_iso.png" data-desc-position="bottom"><img src="mason-step08-two-storeys/mason_step08_two_storeys_iso.png" alt="Isometric view" loading="lazy"></a><figcaption>Isometric view</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step08-two-storeys/mason_step08_two_storeys_front.png" data-desc-position="bottom"><img src="mason-step08-two-storeys/mason_step08_two_storeys_front.png" alt="Front elevation with rulers: the windows again on the upper storey" loading="lazy"></a><figcaption>Front elevation with rulers: the windows again on the upper storey</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step08-two-storeys/mason_step08_two_storeys_top.png" data-desc-position="bottom"><img src="mason-step08-two-storeys/mason_step08_two_storeys_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step08-two-storeys/mason_step08_two_storeys_section.png" data-desc-position="bottom"><img src="mason-step08-two-storeys/mason_step08_two_storeys_section.png" alt="Cut through the middle, seen from the front: the floor between the storeys and the ladder" loading="lazy"></a><figcaption>Cut through the middle, seen from the front: the floor between the storeys and the ladder</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step08-two-storeys/mason_step08_two_storeys_rear.png" data-desc-position="bottom"><img src="mason-step08-two-storeys/mason_step08_two_storeys_rear.png" alt="Isometric view from behind: the chimney grows with the house" loading="lazy"></a><figcaption>Isometric view from behind: the chimney grows with the house</figcaption></figure>
+</div>
+
+<h3 id="mason-step-9-a-patio">Mason step 9: a patio<a class="headerlink" href="#mason-step-9-a-patio" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step09-patio/mason_step09_patio_iso.png" data-desc-position="bottom"><img src="mason-step09-patio/mason_step09_patio_iso.png" alt="Isometric view" loading="lazy"></a><figcaption>Isometric view</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step09-patio/mason_step09_patio_front.png" data-desc-position="bottom"><img src="mason-step09-patio/mason_step09_patio_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step09-patio/mason_step09_patio_top.png" data-desc-position="bottom"><img src="mason-step09-patio/mason_step09_patio_top.png" alt="Plan from above, chunk edges dashed: the patio across the front" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed: the patio across the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step09-patio/mason_step09_patio_side.png" data-desc-position="bottom"><img src="mason-step09-patio/mason_step09_patio_side.png" alt="Cut through the door, seen from the left: the patio level with the floor, the step down at its edge" loading="lazy"></a><figcaption>Cut through the door, seen from the left: the patio level with the floor, the step down at its edge</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step09-patio/mason_step09_patio_section.png" data-desc-position="bottom"><img src="mason-step09-patio/mason_step09_patio_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step09-patio/mason_step09_patio_rear.png" data-desc-position="bottom"><img src="mason-step09-patio/mason_step09_patio_rear.png" alt="Isometric view from behind" loading="lazy"></a><figcaption>Isometric view from behind</figcaption></figure>
+</div>
+
+<h3 id="mason-step-10-stairs-inside">Mason step 10: stairs inside<a class="headerlink" href="#mason-step-10-stairs-inside" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step10-stairs/mason_step10_stairs_inside.png" data-desc-position="bottom"><img src="mason-step10-stairs/mason_step10_stairs_inside.png" alt="Inside the ground storey, front and left walls and the floor above cut away: the flight along the back wall" loading="lazy"></a><figcaption>Inside the ground storey, front and left walls and the floor above cut away: the flight along the back wall</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step10-stairs/mason_step10_stairs_upper.png" data-desc-position="bottom"><img src="mason-step10-stairs/mason_step10_stairs_upper.png" alt="Plan of the floor between storeys: open over the stairs" loading="lazy"></a><figcaption>Plan of the floor between storeys: open over the stairs</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step10-stairs/mason_step10_stairs_section.png" data-desc-position="bottom"><img src="mason-step10-stairs/mason_step10_stairs_section.png" alt="Cut through the middle, seen from the front: the stairs climb to the floor above" loading="lazy"></a><figcaption>Cut through the middle, seen from the front: the stairs climb to the floor above</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step10-stairs/mason_step10_stairs_iso.png" data-desc-position="bottom"><img src="mason-step10-stairs/mason_step10_stairs_iso.png" alt="Isometric view: the outside is the same as step 9" loading="lazy"></a><figcaption>Isometric view: the outside is the same as step 9</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step10-stairs/mason_step10_stairs_front.png" data-desc-position="bottom"><img src="mason-step10-stairs/mason_step10_stairs_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step10-stairs/mason_step10_stairs_top.png" data-desc-position="bottom"><img src="mason-step10-stairs/mason_step10_stairs_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step10-stairs/mason_step10_stairs_side.png" data-desc-position="bottom"><img src="mason-step10-stairs/mason_step10_stairs_side.png" alt="Cut through the door, seen from the left" loading="lazy"></a><figcaption>Cut through the door, seen from the left</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step10-stairs/mason_step10_stairs_rear.png" data-desc-position="bottom"><img src="mason-step10-stairs/mason_step10_stairs_rear.png" alt="Isometric view from behind" loading="lazy"></a><figcaption>Isometric view from behind</figcaption></figure>
+</div>
+
+<h3 id="mason-step-11-a-hip-roof">Mason step 11: a hip roof<a class="headerlink" href="#mason-step-11-a-hip-roof" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step11-hip-roof/mason_step11_hip_roof_iso.png" data-desc-position="bottom"><img src="mason-step11-hip-roof/mason_step11_hip_roof_iso.png" alt="Isometric view: all four sides slope" loading="lazy"></a><figcaption>Isometric view: all four sides slope</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step11-hip-roof/mason_step11_hip_roof_front.png" data-desc-position="bottom"><img src="mason-step11-hip-roof/mason_step11_hip_roof_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step11-hip-roof/mason_step11_hip_roof_top.png" data-desc-position="bottom"><img src="mason-step11-hip-roof/mason_step11_hip_roof_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-11b-a-shed-roof">Mason step 11b: a shed roof<a class="headerlink" href="#mason-step-11b-a-shed-roof" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step11b-shed-roof/mason_step11b_shed_roof_iso.png" data-desc-position="bottom"><img src="mason-step11b-shed-roof/mason_step11b_shed_roof_iso.png" alt="Isometric view: one slope, rising to the back" loading="lazy"></a><figcaption>Isometric view: one slope, rising to the back</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step11b-shed-roof/mason_step11b_shed_roof_front.png" data-desc-position="bottom"><img src="mason-step11b-shed-roof/mason_step11b_shed_roof_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step11b-shed-roof/mason_step11b_shed_roof_top.png" data-desc-position="bottom"><img src="mason-step11b-shed-roof/mason_step11b_shed_roof_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step11b-shed-roof/mason_step11b_shed_roof_rear.png" data-desc-position="bottom"><img src="mason-step11b-shed-roof/mason_step11b_shed_roof_rear.png" alt="Isometric view from behind: the back wall filled up to the roof" loading="lazy"></a><figcaption>Isometric view from behind: the back wall filled up to the roof</figcaption></figure>
+</div>
+
+<h3 id="mason-step-12-a-wing-an-l-shaped-plan">Mason step 12: a wing (an L-shaped plan)<a class="headerlink" href="#mason-step-12-a-wing-an-l-shaped-plan" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step12-wing/mason_step12_wing_iso.png" data-desc-position="bottom"><img src="mason-step12-wing/mason_step12_wing_iso.png" alt="Isometric view from the front right: the wing's lower roof stops at the house" loading="lazy"></a><figcaption>Isometric view from the front right: the wing's lower roof stops at the house</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step12-wing/mason_step12_wing_front.png" data-desc-position="bottom"><img src="mason-step12-wing/mason_step12_wing_front.png" alt="Front elevation with rulers: the wing set back, its ridge lower" loading="lazy"></a><figcaption>Front elevation with rulers: the wing set back, its ridge lower</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step12-wing/mason_step12_wing_top.png" data-desc-position="bottom"><img src="mason-step12-wing/mason_step12_wing_top.png" alt="Plan from above, chunk edges dashed: the L-shaped plan" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed: the L-shaped plan</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step12-wing/mason_step12_wing_rear.png" data-desc-position="bottom"><img src="mason-step12-wing/mason_step12_wing_rear.png" alt="Isometric view from behind: the back walls in line" loading="lazy"></a><figcaption>Isometric view from behind: the back walls in line</figcaption></figure>
+</div>
+
+<h3 id="mason-step-13-doors-and-windows-in-the-wing">Mason step 13: doors and windows in the wing<a class="headerlink" href="#mason-step-13-doors-and-windows-in-the-wing" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step13-wing-door-and-windows/mason_step13_wing_door_and_windows_iso.png" data-desc-position="bottom"><img src="mason-step13-wing-door-and-windows/mason_step13_wing_door_and_windows_iso.png" alt="Isometric view from the front right: a door in the house and one in the wing" loading="lazy"></a><figcaption>Isometric view from the front right: a door in the house and one in the wing</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step13-wing-door-and-windows/mason_step13_wing_door_and_windows_front.png" data-desc-position="bottom"><img src="mason-step13-wing-door-and-windows/mason_step13_wing_door_and_windows_front.png" alt="Front elevation with rulers: the wing's door and window" loading="lazy"></a><figcaption>Front elevation with rulers: the wing's door and window</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step13-wing-door-and-windows/mason_step13_wing_door_and_windows_top.png" data-desc-position="bottom"><img src="mason-step13-wing-door-and-windows/mason_step13_wing_door_and_windows_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step13-wing-door-and-windows/mason_step13_wing_door_and_windows_rear.png" data-desc-position="bottom"><img src="mason-step13-wing-door-and-windows/mason_step13_wing_door_and_windows_rear.png" alt="Isometric view from behind: windows in the wing's back and side walls" loading="lazy"></a><figcaption>Isometric view from behind: windows in the wing's back and side walls</figcaption></figure>
+</div>
+
+<h3 id="mason-step-14-a-flat-roof">Mason step 14: a flat roof<a class="headerlink" href="#mason-step-14-a-flat-roof" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step14-flat-roof/mason_step14_flat_roof_iso.png" data-desc-position="bottom"><img src="mason-step14-flat-roof/mason_step14_flat_roof_iso.png" alt="Isometric view: one layer of slabs on the walls" loading="lazy"></a><figcaption>Isometric view: one layer of slabs on the walls</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step14-flat-roof/mason_step14_flat_roof_front.png" data-desc-position="bottom"><img src="mason-step14-flat-roof/mason_step14_flat_roof_front.png" alt="Front elevation with rulers: the slabs overhang by a block" loading="lazy"></a><figcaption>Front elevation with rulers: the slabs overhang by a block</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step14-flat-roof/mason_step14_flat_roof_top.png" data-desc-position="bottom"><img src="mason-step14-flat-roof/mason_step14_flat_roof_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-15-a-balcony-over-the-patio">Mason step 15: a balcony over the patio<a class="headerlink" href="#mason-step-15-a-balcony-over-the-patio" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step15-balcony/mason_step15_balcony_iso.png" data-desc-position="bottom"><img src="mason-step15-balcony/mason_step15_balcony_iso.png" alt="Isometric view: the upper floor carried out over the patio, a fence round it" loading="lazy"></a><figcaption>Isometric view: the upper floor carried out over the patio, a fence round it</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step15-balcony/mason_step15_balcony_front.png" data-desc-position="bottom"><img src="mason-step15-balcony/mason_step15_balcony_front.png" alt="Front elevation with rulers: a door onto the balcony above the front door" loading="lazy"></a><figcaption>Front elevation with rulers: a door onto the balcony above the front door</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step15-balcony/mason_step15_balcony_side.png" data-desc-position="bottom"><img src="mason-step15-balcony/mason_step15_balcony_side.png" alt="Cut through the door, seen from the left: the balcony level with the upper floor" loading="lazy"></a><figcaption>Cut through the door, seen from the left: the balcony level with the upper floor</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step15-balcony/mason_step15_balcony_top.png" data-desc-position="bottom"><img src="mason-step15-balcony/mason_step15_balcony_top.png" alt="Plan from above, chunk edges dashed: the balcony covers the patio" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed: the balcony covers the patio</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step15-balcony/mason_step15_balcony_section.png" data-desc-position="bottom"><img src="mason-step15-balcony/mason_step15_balcony_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step15-balcony/mason_step15_balcony_inside.png" data-desc-position="bottom"><img src="mason-step15-balcony/mason_step15_balcony_inside.png" alt="Inside the ground storey, as in step 10" loading="lazy"></a><figcaption>Inside the ground storey, as in step 10</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step15-balcony/mason_step15_balcony_upper.png" data-desc-position="bottom"><img src="mason-step15-balcony/mason_step15_balcony_upper.png" alt="Plan of the floor between storeys, cut out on its own" loading="lazy"></a><figcaption>Plan of the floor between storeys, cut out on its own</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step15-balcony/mason_step15_balcony_rear.png" data-desc-position="bottom"><img src="mason-step15-balcony/mason_step15_balcony_rear.png" alt="Isometric view from behind" loading="lazy"></a><figcaption>Isometric view from behind</figcaption></figure>
+</div>
+
+<h3 id="mason-step-16-a-back-door">Mason step 16: a back door<a class="headerlink" href="#mason-step-16-a-back-door" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step16-back-door/mason_step16_back_door_rear.png" data-desc-position="bottom"><img src="mason-step16-back-door/mason_step16_back_door_rear.png" alt="Isometric view from behind: the back door and its step down" loading="lazy"></a><figcaption>Isometric view from behind: the back door and its step down</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step16-back-door/mason_step16_back_door_iso.png" data-desc-position="bottom"><img src="mason-step16-back-door/mason_step16_back_door_iso.png" alt="Isometric view: the front is as in step 6" loading="lazy"></a><figcaption>Isometric view: the front is as in step 6</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step16-back-door/mason_step16_back_door_front.png" data-desc-position="bottom"><img src="mason-step16-back-door/mason_step16_back_door_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step16-back-door/mason_step16_back_door_top.png" data-desc-position="bottom"><img src="mason-step16-back-door/mason_step16_back_door_top.png" alt="Plan from above, chunk edges dashed: both steps are under the eaves" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed: both steps are under the eaves</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step16-back-door/mason_step16_back_door_section.png" data-desc-position="bottom"><img src="mason-step16-back-door/mason_step16_back_door_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+</div>
+
+<h3 id="mason-step-17-a-parapet-on-a-flat-roof">Mason step 17: a parapet on a flat roof<a class="headerlink" href="#mason-step-17-a-parapet-on-a-flat-roof" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step17-parapet/mason_step17_parapet_iso.png" data-desc-position="bottom"><img src="mason-step17-parapet/mason_step17_parapet_iso.png" alt="Isometric view: the walls carried up a block round the slabs" loading="lazy"></a><figcaption>Isometric view: the walls carried up a block round the slabs</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step17-parapet/mason_step17_parapet_front.png" data-desc-position="bottom"><img src="mason-step17-parapet/mason_step17_parapet_front.png" alt="Front elevation with rulers: no overhang, the parapet on the wall line" loading="lazy"></a><figcaption>Front elevation with rulers: no overhang, the parapet on the wall line</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step17-parapet/mason_step17_parapet_top.png" data-desc-position="bottom"><img src="mason-step17-parapet/mason_step17_parapet_top.png" alt="Plan from above, chunk edges dashed: the slabs inside the ring" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed: the slabs inside the ring</figcaption></figure>
+</div>
+
+<h3 id="mason-step-18-a-roof-over-the-patio">Mason step 18: a roof over the patio<a class="headerlink" href="#mason-step-18-a-roof-over-the-patio" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step18-roofed-patio/mason_step18_roofed_patio_iso.png" data-desc-position="bottom"><img src="mason-step18-roofed-patio/mason_step18_roofed_patio_iso.png" alt="Isometric view: a lean-to over the patio on two fence posts" loading="lazy"></a><figcaption>Isometric view: a lean-to over the patio on two fence posts</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step18-roofed-patio/mason_step18_roofed_patio_side.png" data-desc-position="bottom"><img src="mason-step18-roofed-patio/mason_step18_roofed_patio_side.png" alt="Cut through the door, seen from the left: the roof slopes down away from the house" loading="lazy"></a><figcaption>Cut through the door, seen from the left: the roof slopes down away from the house</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step18-roofed-patio/mason_step18_roofed_patio_front.png" data-desc-position="bottom"><img src="mason-step18-roofed-patio/mason_step18_roofed_patio_front.png" alt="Front elevation with rulers: the roof meets the wall under the upper windows" loading="lazy"></a><figcaption>Front elevation with rulers: the roof meets the wall under the upper windows</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step18-roofed-patio/mason_step18_roofed_patio_top.png" data-desc-position="bottom"><img src="mason-step18-roofed-patio/mason_step18_roofed_patio_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step18-roofed-patio/mason_step18_roofed_patio_section.png" data-desc-position="bottom"><img src="mason-step18-roofed-patio/mason_step18_roofed_patio_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step18-roofed-patio/mason_step18_roofed_patio_rear.png" data-desc-position="bottom"><img src="mason-step18-roofed-patio/mason_step18_roofed_patio_rear.png" alt="Isometric view from behind" loading="lazy"></a><figcaption>Isometric view from behind</figcaption></figure>
+</div>
+
+<h3 id="mason-step-19-a-side-door">Mason step 19: a side door<a class="headerlink" href="#mason-step-19-a-side-door" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step19-side-door/mason_step19_side_door_iso.png" data-desc-position="bottom"><img src="mason-step19-side-door/mason_step19_side_door_iso.png" alt="Isometric view: a door in the middle of the left wall, with its own step" loading="lazy"></a><figcaption>Isometric view: a door in the middle of the left wall, with its own step</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step19-side-door/mason_step19_side_door_left.png" data-desc-position="bottom"><img src="mason-step19-side-door/mason_step19_side_door_left.png" alt="Left elevation with rulers: the door centred, no room for windows beside it" loading="lazy"></a><figcaption>Left elevation with rulers: the door centred, no room for windows beside it</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step19-side-door/mason_step19_side_door_front.png" data-desc-position="bottom"><img src="mason-step19-side-door/mason_step19_side_door_front.png" alt="Front elevation with rulers: the front is as in step 6" loading="lazy"></a><figcaption>Front elevation with rulers: the front is as in step 6</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step19-side-door/mason_step19_side_door_top.png" data-desc-position="bottom"><img src="mason-step19-side-door/mason_step19_side_door_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step19-side-door/mason_step19_side_door_section.png" data-desc-position="bottom"><img src="mason-step19-side-door/mason_step19_side_door_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+</div>
+
+<h3 id="mason-step-20-a-balcony-on-posts">Mason step 20: a balcony on posts<a class="headerlink" href="#mason-step-20-a-balcony-on-posts" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step20-balcony-on-posts/mason_step20_balcony_on_posts_iso.png" data-desc-position="bottom"><img src="mason-step20-balcony-on-posts/mason_step20_balcony_on_posts_iso.png" alt="Isometric view: the upper floor carried out over the grass on two fence posts" loading="lazy"></a><figcaption>Isometric view: the upper floor carried out over the grass on two fence posts</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step20-balcony-on-posts/mason_step20_balcony_on_posts_side.png" data-desc-position="bottom"><img src="mason-step20-balcony-on-posts/mason_step20_balcony_on_posts_side.png" alt="Cut through the door, seen from the left: a post from the ground to the balcony floor" loading="lazy"></a><figcaption>Cut through the door, seen from the left: a post from the ground to the balcony floor</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step20-balcony-on-posts/mason_step20_balcony_on_posts_front.png" data-desc-position="bottom"><img src="mason-step20-balcony-on-posts/mason_step20_balcony_on_posts_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step20-balcony-on-posts/mason_step20_balcony_on_posts_top.png" data-desc-position="bottom"><img src="mason-step20-balcony-on-posts/mason_step20_balcony_on_posts_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step20-balcony-on-posts/mason_step20_balcony_on_posts_section.png" data-desc-position="bottom"><img src="mason-step20-balcony-on-posts/mason_step20_balcony_on_posts_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step20-balcony-on-posts/mason_step20_balcony_on_posts_rear.png" data-desc-position="bottom"><img src="mason-step20-balcony-on-posts/mason_step20_balcony_on_posts_rear.png" alt="Isometric view from behind" loading="lazy"></a><figcaption>Isometric view from behind</figcaption></figure>
+</div>
+
+<h3 id="mason-step-21-timber-walls-upstairs">Mason step 21: timber walls upstairs<a class="headerlink" href="#mason-step-21-timber-walls-upstairs" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step21-timber-upstairs/mason_step21_timber_upstairs_iso.png" data-desc-position="bottom"><img src="mason-step21-timber-upstairs/mason_step21_timber_upstairs_iso.png" alt="Isometric view: stone bricks below, spruce planks above, on an oak log beam" loading="lazy"></a><figcaption>Isometric view: stone bricks below, spruce planks above, on an oak log beam</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step21-timber-upstairs/mason_step21_timber_upstairs_front.png" data-desc-position="bottom"><img src="mason-step21-timber-upstairs/mason_step21_timber_upstairs_front.png" alt="Front elevation with rulers: the beam at the upper floor" loading="lazy"></a><figcaption>Front elevation with rulers: the beam at the upper floor</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step21-timber-upstairs/mason_step21_timber_upstairs_section.png" data-desc-position="bottom"><img src="mason-step21-timber-upstairs/mason_step21_timber_upstairs_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step21-timber-upstairs/mason_step21_timber_upstairs_top.png" data-desc-position="bottom"><img src="mason-step21-timber-upstairs/mason_step21_timber_upstairs_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step21-timber-upstairs/mason_step21_timber_upstairs_rear.png" data-desc-position="bottom"><img src="mason-step21-timber-upstairs/mason_step21_timber_upstairs_rear.png" alt="Isometric view from behind" loading="lazy"></a><figcaption>Isometric view from behind</figcaption></figure>
+</div>
+
+<h3 id="mason-step-22-a-jetty">Mason step 22: a jetty<a class="headerlink" href="#mason-step-22-a-jetty" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step22-jetty/mason_step22_jetty_iso.png" data-desc-position="bottom"><img src="mason-step22-jetty/mason_step22_jetty_iso.png" alt="Isometric view: the timber upper storey one block out over the stone front wall" loading="lazy"></a><figcaption>Isometric view: the timber upper storey one block out over the stone front wall</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step22-jetty/mason_step22_jetty_side.png" data-desc-position="bottom"><img src="mason-step22-jetty/mason_step22_jetty_side.png" alt="Cut through the door, seen from the left: the beam and floor show under the overhang" loading="lazy"></a><figcaption>Cut through the door, seen from the left: the beam and floor show under the overhang</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step22-jetty/mason_step22_jetty_front.png" data-desc-position="bottom"><img src="mason-step22-jetty/mason_step22_jetty_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step22-jetty/mason_step22_jetty_section.png" data-desc-position="bottom"><img src="mason-step22-jetty/mason_step22_jetty_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step22-jetty/mason_step22_jetty_top.png" data-desc-position="bottom"><img src="mason-step22-jetty/mason_step22_jetty_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step22-jetty/mason_step22_jetty_rear.png" data-desc-position="bottom"><img src="mason-step22-jetty/mason_step22_jetty_rear.png" alt="Isometric view from behind: the overhang shows at the far corner" loading="lazy"></a><figcaption>Isometric view from behind: the overhang shows at the far corner</figcaption></figure>
+</div>
+
+<h3 id="mason-step-23-a-cellar">Mason step 23: a cellar<a class="headerlink" href="#mason-step-23-a-cellar" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step23-cellar/mason_step23_cellar_section.png" data-desc-position="bottom"><img src="mason-step23-cellar/mason_step23_cellar_section.png" alt="Cut through the middle, seen from the front: the cellar under the ground floor, and the ladder down" loading="lazy"></a><figcaption>Cut through the middle, seen from the front: the cellar under the ground floor, and the ladder down</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step23-cellar/mason_step23_cellar_iso.png" data-desc-position="bottom"><img src="mason-step23-cellar/mason_step23_cellar_iso.png" alt="Isometric view: the house of step 22, the cellar hidden in the ground" loading="lazy"></a><figcaption>Isometric view: the house of step 22, the cellar hidden in the ground</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step23-cellar/mason_step23_cellar_side.png" data-desc-position="bottom"><img src="mason-step23-cellar/mason_step23_cellar_side.png" alt="Cut through the door, seen from the left" loading="lazy"></a><figcaption>Cut through the door, seen from the left</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step23-cellar/mason_step23_cellar_front.png" data-desc-position="bottom"><img src="mason-step23-cellar/mason_step23_cellar_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step23-cellar/mason_step23_cellar_top.png" data-desc-position="bottom"><img src="mason-step23-cellar/mason_step23_cellar_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step23-cellar/mason_step23_cellar_rear.png" data-desc-position="bottom"><img src="mason-step23-cellar/mason_step23_cellar_rear.png" alt="Isometric view from behind" loading="lazy"></a><figcaption>Isometric view from behind</figcaption></figure>
+</div>
+
+<h3 id="mason-step-24-a-stone-tile-roof">Mason step 24: a stone tile roof<a class="headerlink" href="#mason-step-24-a-stone-tile-roof" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step24-tile-roof/mason_step24_tile_roof_iso.png" data-desc-position="bottom"><img src="mason-step24-tile-roof/mason_step24_tile_roof_iso.png" alt="Isometric view: deepslate tile roof, calcite walls upstairs between the oak frame" loading="lazy"></a><figcaption>Isometric view: deepslate tile roof, calcite walls upstairs between the oak frame</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step24-tile-roof/mason_step24_tile_roof_front.png" data-desc-position="bottom"><img src="mason-step24-tile-roof/mason_step24_tile_roof_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step24-tile-roof/mason_step24_tile_roof_rear.png" data-desc-position="bottom"><img src="mason-step24-tile-roof/mason_step24_tile_roof_rear.png" alt="Isometric view from behind" loading="lazy"></a><figcaption>Isometric view from behind</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step24-tile-roof/mason_step24_tile_roof_section.png" data-desc-position="bottom"><img src="mason-step24-tile-roof/mason_step24_tile_roof_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step24-tile-roof/mason_step24_tile_roof_side.png" data-desc-position="bottom"><img src="mason-step24-tile-roof/mason_step24_tile_roof_side.png" alt="Cut through the door, seen from the left" loading="lazy"></a><figcaption>Cut through the door, seen from the left</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step24-tile-roof/mason_step24_tile_roof_top.png" data-desc-position="bottom"><img src="mason-step24-tile-roof/mason_step24_tile_roof_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-25-a-base-course">Mason step 25: a base course<a class="headerlink" href="#mason-step-25-a-base-course" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step25-base-course/mason_step25_base_course_iso.png" data-desc-position="bottom"><img src="mason-step25-base-course/mason_step25_base_course_iso.png" alt="Isometric view: the bottom row of the stone walls in cobblestone, on the cobblestone plinth" loading="lazy"></a><figcaption>Isometric view: the bottom row of the stone walls in cobblestone, on the cobblestone plinth</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step25-base-course/mason_step25_base_course_front.png" data-desc-position="bottom"><img src="mason-step25-base-course/mason_step25_base_course_front.png" alt="Front elevation with rulers: the foot at y = 1, the plinth at y = 0" loading="lazy"></a><figcaption>Front elevation with rulers: the foot at y = 1, the plinth at y = 0</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step25-base-course/mason_step25_base_course_rear.png" data-desc-position="bottom"><img src="mason-step25-base-course/mason_step25_base_course_rear.png" alt="Isometric view from behind" loading="lazy"></a><figcaption>Isometric view from behind</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step25-base-course/mason_step25_base_course_section.png" data-desc-position="bottom"><img src="mason-step25-base-course/mason_step25_base_course_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step25-base-course/mason_step25_base_course_side.png" data-desc-position="bottom"><img src="mason-step25-base-course/mason_step25_base_course_side.png" alt="Cut through the door, seen from the left" loading="lazy"></a><figcaption>Cut through the door, seen from the left</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step25-base-course/mason_step25_base_course_top.png" data-desc-position="bottom"><img src="mason-step25-base-course/mason_step25_base_course_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-26-a-side-chimney-with-a-hearth">Mason step 26: a side chimney with a hearth<a class="headerlink" href="#mason-step-26-a-side-chimney-with-a-hearth" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step26-side-chimney/mason_step26_side_chimney_iso.png" data-desc-position="bottom"><img src="mason-step26-side-chimney/mason_step26_side_chimney_iso.png" alt="Isometric view: a stone chimney in the middle of the left wall, through the gable's overhang" loading="lazy"></a><figcaption>Isometric view: a stone chimney in the middle of the left wall, through the gable's overhang</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step26-side-chimney/mason_step26_side_chimney_hearth.png" data-desc-position="bottom"><img src="mason-step26-side-chimney/mason_step26_side_chimney_hearth.png" alt="The hearth from inside: a campfire in the wall at floor level, the chimney behind it" loading="lazy"></a><figcaption>The hearth from inside: a campfire in the wall at floor level, the chimney behind it</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step26-side-chimney/mason_step26_side_chimney_section.png" data-desc-position="bottom"><img src="mason-step26-side-chimney/mason_step26_side_chimney_section.png" alt="Cut through the middle, seen from the front: the fire in the wall and the chimney outside it" loading="lazy"></a><figcaption>Cut through the middle, seen from the front: the fire in the wall and the chimney outside it</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step26-side-chimney/mason_step26_side_chimney_front.png" data-desc-position="bottom"><img src="mason-step26-side-chimney/mason_step26_side_chimney_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step26-side-chimney/mason_step26_side_chimney_side.png" data-desc-position="bottom"><img src="mason-step26-side-chimney/mason_step26_side_chimney_side.png" alt="Cut through the door, seen from the left" loading="lazy"></a><figcaption>Cut through the door, seen from the left</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step26-side-chimney/mason_step26_side_chimney_top.png" data-desc-position="bottom"><img src="mason-step26-side-chimney/mason_step26_side_chimney_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-27-a-steep-roof">Mason step 27: a steep roof<a class="headerlink" href="#mason-step-27-a-steep-roof" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step27-steep-roof/mason_step27_steep_roof_iso.png" data-desc-position="bottom"><img src="mason-step27-steep-roof/mason_step27_steep_roof_iso.png" alt="Isometric view: the deepslate tile gable climbs two blocks for each block in" loading="lazy"></a><figcaption>Isometric view: the deepslate tile gable climbs two blocks for each block in</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step27-steep-roof/mason_step27_steep_roof_side.png" data-desc-position="bottom"><img src="mason-step27-steep-roof/mason_step27_steep_roof_side.png" alt="Cut through the door, seen from the left: the steep profile, a full block under each stair" loading="lazy"></a><figcaption>Cut through the door, seen from the left: the steep profile, a full block under each stair</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step27-steep-roof/mason_step27_steep_roof_front.png" data-desc-position="bottom"><img src="mason-step27-steep-roof/mason_step27_steep_roof_front.png" alt="Front elevation with rulers: the ridge at y = 15" loading="lazy"></a><figcaption>Front elevation with rulers: the ridge at y = 15</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step27-steep-roof/mason_step27_steep_roof_hearth.png" data-desc-position="bottom"><img src="mason-step27-steep-roof/mason_step27_steep_roof_hearth.png" alt="The hearth from inside" loading="lazy"></a><figcaption>The hearth from inside</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step27-steep-roof/mason_step27_steep_roof_section.png" data-desc-position="bottom"><img src="mason-step27-steep-roof/mason_step27_steep_roof_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step27-steep-roof/mason_step27_steep_roof_top.png" data-desc-position="bottom"><img src="mason-step27-steep-roof/mason_step27_steep_roof_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-28-trim-round-doors-and-windows">Mason step 28: trim round doors and windows<a class="headerlink" href="#mason-step-28-trim-round-doors-and-windows" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step28-trim/mason_step28_trim_iso.png" data-desc-position="bottom"><img src="mason-step28-trim/mason_step28_trim_iso.png" alt="Isometric view: deepslate brick lintels over every opening and sills under every window" loading="lazy"></a><figcaption>Isometric view: deepslate brick lintels over every opening and sills under every window</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step28-trim/mason_step28_trim_front.png" data-desc-position="bottom"><img src="mason-step28-trim/mason_step28_trim_front.png" alt="Front elevation with rulers: lintels at y = 3 and 8, sills at y = 1 and 6" loading="lazy"></a><figcaption>Front elevation with rulers: lintels at y = 3 and 8, sills at y = 1 and 6</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step28-trim/mason_step28_trim_hearth.png" data-desc-position="bottom"><img src="mason-step28-trim/mason_step28_trim_hearth.png" alt="The hearth from inside: a lintel over the fire" loading="lazy"></a><figcaption>The hearth from inside: a lintel over the fire</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step28-trim/mason_step28_trim_section.png" data-desc-position="bottom"><img src="mason-step28-trim/mason_step28_trim_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step28-trim/mason_step28_trim_side.png" data-desc-position="bottom"><img src="mason-step28-trim/mason_step28_trim_side.png" alt="Cut through the door, seen from the left" loading="lazy"></a><figcaption>Cut through the door, seen from the left</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step28-trim/mason_step28_trim_top.png" data-desc-position="bottom"><img src="mason-step28-trim/mason_step28_trim_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-29-weathered-walls">Mason step 29: weathered walls<a class="headerlink" href="#mason-step-29-weathered-walls" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step29-weathered-walls/mason_step29_weathered_walls_iso.png" data-desc-position="bottom"><img src="mason-step29-weathered-walls/mason_step29_weathered_walls_iso.png" alt="Isometric view: cracked and mossy stone bricks mixed into the ground storey, the calcite upstairs clean" loading="lazy"></a><figcaption>Isometric view: cracked and mossy stone bricks mixed into the ground storey, the calcite upstairs clean</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step29-weathered-walls/mason_step29_weathered_walls_rear.png" data-desc-position="bottom"><img src="mason-step29-weathered-walls/mason_step29_weathered_walls_rear.png" alt="Isometric view from behind: the back and right walls, weathered" loading="lazy"></a><figcaption>Isometric view from behind: the back and right walls, weathered</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step29-weathered-walls/mason_step29_weathered_walls_front.png" data-desc-position="bottom"><img src="mason-step29-weathered-walls/mason_step29_weathered_walls_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step29-weathered-walls/mason_step29_weathered_walls_hearth.png" data-desc-position="bottom"><img src="mason-step29-weathered-walls/mason_step29_weathered_walls_hearth.png" alt="The hearth from inside" loading="lazy"></a><figcaption>The hearth from inside</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step29-weathered-walls/mason_step29_weathered_walls_section.png" data-desc-position="bottom"><img src="mason-step29-weathered-walls/mason_step29_weathered_walls_section.png" alt="Cut through the middle, seen from the front: the cellar walls weathered too" loading="lazy"></a><figcaption>Cut through the middle, seen from the front: the cellar walls weathered too</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step29-weathered-walls/mason_step29_weathered_walls_side.png" data-desc-position="bottom"><img src="mason-step29-weathered-walls/mason_step29_weathered_walls_side.png" alt="Cut through the door, seen from the left" loading="lazy"></a><figcaption>Cut through the door, seen from the left</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step29-weathered-walls/mason_step29_weathered_walls_top.png" data-desc-position="bottom"><img src="mason-step29-weathered-walls/mason_step29_weathered_walls_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-30-taller-windows">Mason step 30: taller windows<a class="headerlink" href="#mason-step-30-taller-windows" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step30-tall-windows/mason_step30_tall_windows_front.png" data-desc-position="bottom"><img src="mason-step30-tall-windows/mason_step30_tall_windows_front.png" alt="Front elevation with rulers: windows 2 high from y = 2 and 7, lintels at y = 4 and 9" loading="lazy"></a><figcaption>Front elevation with rulers: windows 2 high from y = 2 and 7, lintels at y = 4 and 9</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step30-tall-windows/mason_step30_tall_windows_iso.png" data-desc-position="bottom"><img src="mason-step30-tall-windows/mason_step30_tall_windows_iso.png" alt="Isometric view: every window two blocks high" loading="lazy"></a><figcaption>Isometric view: every window two blocks high</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step30-tall-windows/mason_step30_tall_windows_rear.png" data-desc-position="bottom"><img src="mason-step30-tall-windows/mason_step30_tall_windows_rear.png" alt="Isometric view from behind: the back windows" loading="lazy"></a><figcaption>Isometric view from behind: the back windows</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step30-tall-windows/mason_step30_tall_windows_hearth.png" data-desc-position="bottom"><img src="mason-step30-tall-windows/mason_step30_tall_windows_hearth.png" alt="The hearth from inside" loading="lazy"></a><figcaption>The hearth from inside</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step30-tall-windows/mason_step30_tall_windows_section.png" data-desc-position="bottom"><img src="mason-step30-tall-windows/mason_step30_tall_windows_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step30-tall-windows/mason_step30_tall_windows_side.png" data-desc-position="bottom"><img src="mason-step30-tall-windows/mason_step30_tall_windows_side.png" alt="Cut through the door, seen from the left" loading="lazy"></a><figcaption>Cut through the door, seen from the left</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step30-tall-windows/mason_step30_tall_windows_top.png" data-desc-position="bottom"><img src="mason-step30-tall-windows/mason_step30_tall_windows_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-31-a-double-front-door">Mason step 31: a double front door<a class="headerlink" href="#mason-step-31-a-double-front-door" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step31-double-door/mason_step31_double_door_front.png" data-desc-position="bottom"><img src="mason-step31-double-door/mason_step31_double_door_front.png" alt="Front elevation with rulers: a pair of dark oak doors at x = 6 and 7, a step and a lintel over each" loading="lazy"></a><figcaption>Front elevation with rulers: a pair of dark oak doors at x = 6 and 7, a step and a lintel over each</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step31-double-door/mason_step31_double_door_iso.png" data-desc-position="bottom"><img src="mason-step31-double-door/mason_step31_double_door_iso.png" alt="Isometric view: the double door, the front windows kept clear of it" loading="lazy"></a><figcaption>Isometric view: the double door, the front windows kept clear of it</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step31-double-door/mason_step31_double_door_side.png" data-desc-position="bottom"><img src="mason-step31-double-door/mason_step31_double_door_side.png" alt="Cut through the door, seen from the left" loading="lazy"></a><figcaption>Cut through the door, seen from the left</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step31-double-door/mason_step31_double_door_rear.png" data-desc-position="bottom"><img src="mason-step31-double-door/mason_step31_double_door_rear.png" alt="Isometric view from behind" loading="lazy"></a><figcaption>Isometric view from behind</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step31-double-door/mason_step31_double_door_hearth.png" data-desc-position="bottom"><img src="mason-step31-double-door/mason_step31_double_door_hearth.png" alt="The hearth from inside" loading="lazy"></a><figcaption>The hearth from inside</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step31-double-door/mason_step31_double_door_section.png" data-desc-position="bottom"><img src="mason-step31-double-door/mason_step31_double_door_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step31-double-door/mason_step31_double_door_top.png" data-desc-position="bottom"><img src="mason-step31-double-door/mason_step31_double_door_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-32-a-gable-at-the-front">Mason step 32: a gable at the front<a class="headerlink" href="#mason-step-32-a-gable-at-the-front" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step32-front-gable/mason_step32_front_gable_front.png" data-desc-position="bottom"><img src="mason-step32-front-gable/mason_step32_front_gable_front.png" alt="Front elevation with rulers: the steep slate gable faces the front, its ridge at y = 17" loading="lazy"></a><figcaption>Front elevation with rulers: the steep slate gable faces the front, its ridge at y = 17</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step32-front-gable/mason_step32_front_gable_iso.png" data-desc-position="bottom"><img src="mason-step32-front-gable/mason_step32_front_gable_iso.png" alt="Isometric view: the ridge runs from front to back" loading="lazy"></a><figcaption>Isometric view: the ridge runs from front to back</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step32-front-gable/mason_step32_front_gable_side.png" data-desc-position="bottom"><img src="mason-step32-front-gable/mason_step32_front_gable_side.png" alt="Cut through the door, seen from the left: along the ridge, a gable at each end" loading="lazy"></a><figcaption>Cut through the door, seen from the left: along the ridge, a gable at each end</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step32-front-gable/mason_step32_front_gable_rear.png" data-desc-position="bottom"><img src="mason-step32-front-gable/mason_step32_front_gable_rear.png" alt="Isometric view from behind: the back gable" loading="lazy"></a><figcaption>Isometric view from behind: the back gable</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step32-front-gable/mason_step32_front_gable_section.png" data-desc-position="bottom"><img src="mason-step32-front-gable/mason_step32_front_gable_section.png" alt="Cut through the middle, seen from the front: the back gable" loading="lazy"></a><figcaption>Cut through the middle, seen from the front: the back gable</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step32-front-gable/mason_step32_front_gable_hearth.png" data-desc-position="bottom"><img src="mason-step32-front-gable/mason_step32_front_gable_hearth.png" alt="The hearth from inside" loading="lazy"></a><figcaption>The hearth from inside</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step32-front-gable/mason_step32_front_gable_top.png" data-desc-position="bottom"><img src="mason-step32-front-gable/mason_step32_front_gable_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-33-fewer-windows-upstairs">Mason step 33: fewer windows upstairs<a class="headerlink" href="#mason-step-33-fewer-windows-upstairs" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step33-windows-upstairs/mason_step33_windows_upstairs_front.png" data-desc-position="bottom"><img src="mason-step33-windows-upstairs/mason_step33_windows_upstairs_front.png" alt="Front elevation with rulers: one window in the middle of the gable wall upstairs, under two-to-a-wall below" loading="lazy"></a><figcaption>Front elevation with rulers: one window in the middle of the gable wall upstairs, under two-to-a-wall below</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step33-windows-upstairs/mason_step33_windows_upstairs_iso.png" data-desc-position="bottom"><img src="mason-step33-windows-upstairs/mason_step33_windows_upstairs_iso.png" alt="Isometric view" loading="lazy"></a><figcaption>Isometric view</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step33-windows-upstairs/mason_step33_windows_upstairs_rear.png" data-desc-position="bottom"><img src="mason-step33-windows-upstairs/mason_step33_windows_upstairs_rear.png" alt="Isometric view from behind: one window in the middle of each upper wall" loading="lazy"></a><figcaption>Isometric view from behind: one window in the middle of each upper wall</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step33-windows-upstairs/mason_step33_windows_upstairs_section.png" data-desc-position="bottom"><img src="mason-step33-windows-upstairs/mason_step33_windows_upstairs_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step33-windows-upstairs/mason_step33_windows_upstairs_side.png" data-desc-position="bottom"><img src="mason-step33-windows-upstairs/mason_step33_windows_upstairs_side.png" alt="Cut through the door, seen from the left" loading="lazy"></a><figcaption>Cut through the door, seen from the left</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step33-windows-upstairs/mason_step33_windows_upstairs_hearth.png" data-desc-position="bottom"><img src="mason-step33-windows-upstairs/mason_step33_windows_upstairs_hearth.png" alt="The hearth from inside" loading="lazy"></a><figcaption>The hearth from inside</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step33-windows-upstairs/mason_step33_windows_upstairs_top.png" data-desc-position="bottom"><img src="mason-step33-windows-upstairs/mason_step33_windows_upstairs_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-34-a-wing-one-storey-high">Mason step 34: a wing one storey high<a class="headerlink" href="#mason-step-34-a-wing-one-storey-high" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step34-lower-wing/mason_step34_lower_wing_iso.png" data-desc-position="bottom"><img src="mason-step34-lower-wing/mason_step34_lower_wing_iso.png" alt="Isometric view: the wing's roof meets the house's left wall under the upper windows" loading="lazy"></a><figcaption>Isometric view: the wing's roof meets the house's left wall under the upper windows</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step34-lower-wing/mason_step34_lower_wing_front.png" data-desc-position="bottom"><img src="mason-step34-lower-wing/mason_step34_lower_wing_front.png" alt="Front elevation with rulers: the wing's ridge at y = 6, the upper windows at y = 7" loading="lazy"></a><figcaption>Front elevation with rulers: the wing's ridge at y = 6, the upper windows at y = 7</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step34-lower-wing/mason_step34_lower_wing_rear.png" data-desc-position="bottom"><img src="mason-step34-lower-wing/mason_step34_lower_wing_rear.png" alt="Isometric view from behind: the wing's back wall in line with the house's" loading="lazy"></a><figcaption>Isometric view from behind: the wing's back wall in line with the house's</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step34-lower-wing/mason_step34_lower_wing_section.png" data-desc-position="bottom"><img src="mason-step34-lower-wing/mason_step34_lower_wing_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step34-lower-wing/mason_step34_lower_wing_top.png" data-desc-position="bottom"><img src="mason-step34-lower-wing/mason_step34_lower_wing_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-35-paired-windows">Mason step 35: paired windows<a class="headerlink" href="#mason-step-35-paired-windows" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step35-paired-windows/mason_step35_paired_windows_iso.png" data-desc-position="bottom"><img src="mason-step35-paired-windows/mason_step35_paired_windows_iso.png" alt="Isometric view: every window a pair of panes side by side" loading="lazy"></a><figcaption>Isometric view: every window a pair of panes side by side</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step35-paired-windows/mason_step35_paired_windows_front.png" data-desc-position="bottom"><img src="mason-step35-paired-windows/mason_step35_paired_windows_front.png" alt="Front elevation with rulers: a pair either side of the door, at x = 4-5 and 9-10" loading="lazy"></a><figcaption>Front elevation with rulers: a pair either side of the door, at x = 4-5 and 9-10</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step35-paired-windows/mason_step35_paired_windows_section.png" data-desc-position="bottom"><img src="mason-step35-paired-windows/mason_step35_paired_windows_section.png" alt="Cut through the middle, seen from the front: the back wall's two pairs" loading="lazy"></a><figcaption>Cut through the middle, seen from the front: the back wall's two pairs</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step35-paired-windows/mason_step35_paired_windows_top.png" data-desc-position="bottom"><img src="mason-step35-paired-windows/mason_step35_paired_windows_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-36-a-shed-roof-on-the-wing">Mason step 36: a shed roof on the wing<a class="headerlink" href="#mason-step-36-a-shed-roof-on-the-wing" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step36-shed-on-the-wing/mason_step36_shed_on_the_wing_iso.png" data-desc-position="bottom"><img src="mason-step36-shed-on-the-wing/mason_step36_shed_on_the_wing_iso.png" alt="Isometric view: a lean-to on the wing, sloping down away from the house" loading="lazy"></a><figcaption>Isometric view: a lean-to on the wing, sloping down away from the house</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step36-shed-on-the-wing/mason_step36_shed_on_the_wing_front.png" data-desc-position="bottom"><img src="mason-step36-shed-on-the-wing/mason_step36_shed_on_the_wing_front.png" alt="Front elevation with rulers: the shed from y = 3 at its outer edge to y = 6 against the house, under the upper windows at y = 7" loading="lazy"></a><figcaption>Front elevation with rulers: the shed from y = 3 at its outer edge to y = 6 against the house, under the upper windows at y = 7</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step36-shed-on-the-wing/mason_step36_shed_on_the_wing_rear.png" data-desc-position="bottom"><img src="mason-step36-shed-on-the-wing/mason_step36_shed_on_the_wing_rear.png" alt="Isometric view from behind: the wing's back wall built up under the slope" loading="lazy"></a><figcaption>Isometric view from behind: the wing's back wall built up under the slope</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step36-shed-on-the-wing/mason_step36_shed_on_the_wing_section.png" data-desc-position="bottom"><img src="mason-step36-shed-on-the-wing/mason_step36_shed_on_the_wing_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step36-shed-on-the-wing/mason_step36_shed_on_the_wing_top.png" data-desc-position="bottom"><img src="mason-step36-shed-on-the-wing/mason_step36_shed_on_the_wing_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-37-a-corner-tower">Mason step 37: a corner tower<a class="headerlink" href="#mason-step-37-a-corner-tower" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step37-corner-tower/mason_step37_corner_tower_iso.png" data-desc-position="bottom"><img src="mason-step37-corner-tower/mason_step37_corner_tower_iso.png" alt="Isometric view: the front left corner of the house rises one storey above the eaves, with its own hip roof" loading="lazy"></a><figcaption>Isometric view: the front left corner of the house rises one storey above the eaves, with its own hip roof</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step37-corner-tower/mason_step37_corner_tower_front.png" data-desc-position="bottom"><img src="mason-step37-corner-tower/mason_step37_corner_tower_front.png" alt="Front elevation with rulers: the tower's walls up to y = 14, its roof's top at y = 16" loading="lazy"></a><figcaption>Front elevation with rulers: the tower's walls up to y = 14, its roof's top at y = 16</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step37-corner-tower/mason_step37_corner_tower_rear.png" data-desc-position="bottom"><img src="mason-step37-corner-tower/mason_step37_corner_tower_rear.png" alt="Isometric view from behind: the tower's back and right windows above the roof" loading="lazy"></a><figcaption>Isometric view from behind: the tower's back and right windows above the roof</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step37-corner-tower/mason_step37_corner_tower_section.png" data-desc-position="bottom"><img src="mason-step37-corner-tower/mason_step37_corner_tower_section.png" alt="Cut through the middle, seen from the front: the tower's floor at the eaves" loading="lazy"></a><figcaption>Cut through the middle, seen from the front: the tower's floor at the eaves</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step37-corner-tower/mason_step37_corner_tower_top.png" data-desc-position="bottom"><img src="mason-step37-corner-tower/mason_step37_corner_tower_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-38-a-half-storey">Mason step 38: a half storey<a class="headerlink" href="#mason-step-38-a-half-storey" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step38-half-storey/mason_step38_half_storey_iso.png" data-desc-position="bottom"><img src="mason-step38-half-storey/mason_step38_half_storey_iso.png" alt="Isometric view: a 2-high knee wall upstairs, its windows only in the gable ends" loading="lazy"></a><figcaption>Isometric view: a 2-high knee wall upstairs, its windows only in the gable ends</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step38-half-storey/mason_step38_half_storey_front.png" data-desc-position="bottom"><img src="mason-step38-half-storey/mason_step38_half_storey_front.png" alt="Front elevation with rulers: the knee wall at y = 6 to 7, under the eaves" loading="lazy"></a><figcaption>Front elevation with rulers: the knee wall at y = 6 to 7, under the eaves</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step38-half-storey/mason_step38_half_storey_rear.png" data-desc-position="bottom"><img src="mason-step38-half-storey/mason_step38_half_storey_rear.png" alt="Isometric view from behind" loading="lazy"></a><figcaption>Isometric view from behind</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step38-half-storey/mason_step38_half_storey_section.png" data-desc-position="bottom"><img src="mason-step38-half-storey/mason_step38_half_storey_section.png" alt="Cut through the middle, seen from the front: the knee wall and the room under the roof" loading="lazy"></a><figcaption>Cut through the middle, seen from the front: the knee wall and the room under the roof</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step38-half-storey/mason_step38_half_storey_top.png" data-desc-position="bottom"><img src="mason-step38-half-storey/mason_step38_half_storey_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-39-dormers">Mason step 39: dormers<a class="headerlink" href="#mason-step-39-dormers" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step39-dormers/mason_step39_dormers_iso.png" data-desc-position="bottom"><img src="mason-step39-dormers/mason_step39_dormers_iso.png" alt="Isometric view: two dormers on the front slope, lighting the half storey" loading="lazy"></a><figcaption>Isometric view: two dormers on the front slope, lighting the half storey</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step39-dormers/mason_step39_dormers_front.png" data-desc-position="bottom"><img src="mason-step39-dormers/mason_step39_dormers_front.png" alt="Front elevation with rulers: each dormer's window from y = 7 to 8, over the ground storey's windows" loading="lazy"></a><figcaption>Front elevation with rulers: each dormer's window from y = 7 to 8, over the ground storey's windows</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step39-dormers/mason_step39_dormers_rear.png" data-desc-position="bottom"><img src="mason-step39-dormers/mason_step39_dormers_rear.png" alt="Isometric view from behind: the back slope has none" loading="lazy"></a><figcaption>Isometric view from behind: the back slope has none</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step39-dormers/mason_step39_dormers_section.png" data-desc-position="bottom"><img src="mason-step39-dormers/mason_step39_dormers_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step39-dormers/mason_step39_dormers_top.png" data-desc-position="bottom"><img src="mason-step39-dormers/mason_step39_dormers_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-40-a-door-off-the-middle">Mason step 40: a door off the middle<a class="headerlink" href="#mason-step-40-a-door-off-the-middle" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step40-off-centre-door/mason_step40_off_centre_door_iso.png" data-desc-position="bottom"><img src="mason-step40-off-centre-door/mason_step40_off_centre_door_iso.png" alt="Isometric view: the front door one block right of the middle, its step under it" loading="lazy"></a><figcaption>Isometric view: the front door one block right of the middle, its step under it</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step40-off-centre-door/mason_step40_off_centre_door_front.png" data-desc-position="bottom"><img src="mason-step40-off-centre-door/mason_step40_off_centre_door_front.png" alt="Front elevation with rulers: the door at x = 8, one window left of it, clear of the door" loading="lazy"></a><figcaption>Front elevation with rulers: the door at x = 8, one window left of it, clear of the door</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step40-off-centre-door/mason_step40_off_centre_door_rear.png" data-desc-position="bottom"><img src="mason-step40-off-centre-door/mason_step40_off_centre_door_rear.png" alt="Isometric view from behind" loading="lazy"></a><figcaption>Isometric view from behind</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step40-off-centre-door/mason_step40_off_centre_door_section.png" data-desc-position="bottom"><img src="mason-step40-off-centre-door/mason_step40_off_centre_door_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step40-off-centre-door/mason_step40_off_centre_door_top.png" data-desc-position="bottom"><img src="mason-step40-off-centre-door/mason_step40_off_centre_door_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-41-windows-wall-by-wall">Mason step 41: windows wall by wall<a class="headerlink" href="#mason-step-41-windows-wall-by-wall" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step41-windows-per-wall/mason_step41_windows_per_wall_iso.png" data-desc-position="bottom"><img src="mason-step41-windows-per-wall/mason_step41_windows_per_wall_iso.png" alt="Isometric view: one window at the front, two in each side" loading="lazy"></a><figcaption>Isometric view: one window at the front, two in each side</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step41-windows-per-wall/mason_step41_windows_per_wall_rear.png" data-desc-position="bottom"><img src="mason-step41-windows-per-wall/mason_step41_windows_per_wall_rear.png" alt="Isometric view from behind: three windows in the back wall" loading="lazy"></a><figcaption>Isometric view from behind: three windows in the back wall</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step41-windows-per-wall/mason_step41_windows_per_wall_front.png" data-desc-position="bottom"><img src="mason-step41-windows-per-wall/mason_step41_windows_per_wall_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step41-windows-per-wall/mason_step41_windows_per_wall_section.png" data-desc-position="bottom"><img src="mason-step41-windows-per-wall/mason_step41_windows_per_wall_section.png" alt="Cut through the middle, seen from the front: the three back windows" loading="lazy"></a><figcaption>Cut through the middle, seen from the front: the three back windows</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step41-windows-per-wall/mason_step41_windows_per_wall_top.png" data-desc-position="bottom"><img src="mason-step41-windows-per-wall/mason_step41_windows_per_wall_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-42-stairs-that-turn">Mason step 42: stairs that turn<a class="headerlink" href="#mason-step-42-stairs-that-turn" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step42-turning-stairs/mason_step42_turning_stairs_inside.png" data-desc-position="bottom"><img src="mason-step42-turning-stairs/mason_step42_turning_stairs_inside.png" alt="Inside the ground storey: up the left wall, a landing in the back left corner, then along the back wall" loading="lazy"></a><figcaption>Inside the ground storey: up the left wall, a landing in the back left corner, then along the back wall</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step42-turning-stairs/mason_step42_turning_stairs_upper.png" data-desc-position="bottom"><img src="mason-step42-turning-stairs/mason_step42_turning_stairs_upper.png" alt="Plan of the floor between storeys: open over the turning flight" loading="lazy"></a><figcaption>Plan of the floor between storeys: open over the turning flight</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step42-turning-stairs/mason_step42_turning_stairs_section.png" data-desc-position="bottom"><img src="mason-step42-turning-stairs/mason_step42_turning_stairs_section.png" alt="Cut through the middle, seen from the front: the landing and the last stair" loading="lazy"></a><figcaption>Cut through the middle, seen from the front: the landing and the last stair</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step42-turning-stairs/mason_step42_turning_stairs_iso.png" data-desc-position="bottom"><img src="mason-step42-turning-stairs/mason_step42_turning_stairs_iso.png" alt="Isometric view" loading="lazy"></a><figcaption>Isometric view</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step42-turning-stairs/mason_step42_turning_stairs_front.png" data-desc-position="bottom"><img src="mason-step42-turning-stairs/mason_step42_turning_stairs_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step42-turning-stairs/mason_step42_turning_stairs_rear.png" data-desc-position="bottom"><img src="mason-step42-turning-stairs/mason_step42_turning_stairs_rear.png" alt="Isometric view from behind" loading="lazy"></a><figcaption>Isometric view from behind</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step42-turning-stairs/mason_step42_turning_stairs_top.png" data-desc-position="bottom"><img src="mason-step42-turning-stairs/mason_step42_turning_stairs_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-43-a-porch-roof-of-its-own-on-posts-with-a-railing">Mason step 43: a porch roof of its own, on posts, with a railing<a class="headerlink" href="#mason-step-43-a-porch-roof-of-its-own-on-posts-with-a-railing" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step43-porch/mason_step43_porch_iso.png" data-desc-position="bottom"><img src="mason-step43-porch/mason_step43_porch_iso.png" alt="Isometric view: a birch deck, a dark oak roof on 4 posts and a railing open at the front step" loading="lazy"></a><figcaption>Isometric view: a birch deck, a dark oak roof on 4 posts and a railing open at the front step</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step43-porch/mason_step43_porch_front.png" data-desc-position="bottom"><img src="mason-step43-porch/mason_step43_porch_front.png" alt="Front elevation with rulers: posts at the corners and either side of the step" loading="lazy"></a><figcaption>Front elevation with rulers: posts at the corners and either side of the step</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step43-porch/mason_step43_porch_side.png" data-desc-position="bottom"><img src="mason-step43-porch/mason_step43_porch_side.png" alt="Cut through the door, seen from the left: the porch roof meets the half storey's floor at y = 5" loading="lazy"></a><figcaption>Cut through the door, seen from the left: the porch roof meets the half storey's floor at y = 5</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step43-porch/mason_step43_porch_section.png" data-desc-position="bottom"><img src="mason-step43-porch/mason_step43_porch_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step43-porch/mason_step43_porch_inside.png" data-desc-position="bottom"><img src="mason-step43-porch/mason_step43_porch_inside.png" alt="Inside the ground storey: the turning stairs" loading="lazy"></a><figcaption>Inside the ground storey: the turning stairs</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step43-porch/mason_step43_porch_upper.png" data-desc-position="bottom"><img src="mason-step43-porch/mason_step43_porch_upper.png" alt="Plan of the floor between storeys" loading="lazy"></a><figcaption>Plan of the floor between storeys</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step43-porch/mason_step43_porch_rear.png" data-desc-position="bottom"><img src="mason-step43-porch/mason_step43_porch_rear.png" alt="Isometric view from behind" loading="lazy"></a><figcaption>Isometric view from behind</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step43-porch/mason_step43_porch_top.png" data-desc-position="bottom"><img src="mason-step43-porch/mason_step43_porch_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-step-44-a-chimney-inside-through-the-roof">Mason step 44: a chimney inside, through the roof<a class="headerlink" href="#mason-step-44-a-chimney-inside-through-the-roof" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step44-inside-chimney/mason_step44_inside_chimney_chimney.png" data-desc-position="bottom"><img src="mason-step44-inside-chimney/mason_step44_inside_chimney_chimney.png" alt="Cut through the chimney, seen from the front: a fire in its foot, up through the floor between storeys and the roof" loading="lazy"></a><figcaption>Cut through the chimney, seen from the front: a fire in its foot, up through the floor between storeys and the roof</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step44-inside-chimney/mason_step44_inside_chimney_iso.png" data-desc-position="bottom"><img src="mason-step44-inside-chimney/mason_step44_inside_chimney_iso.png" alt="Isometric view: the stack comes up through the roof behind the dormers" loading="lazy"></a><figcaption>Isometric view: the stack comes up through the roof behind the dormers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step44-inside-chimney/mason_step44_inside_chimney_rear.png" data-desc-position="bottom"><img src="mason-step44-inside-chimney/mason_step44_inside_chimney_rear.png" alt="Isometric view from behind: no chimney outside the walls" loading="lazy"></a><figcaption>Isometric view from behind: no chimney outside the walls</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step44-inside-chimney/mason_step44_inside_chimney_front.png" data-desc-position="bottom"><img src="mason-step44-inside-chimney/mason_step44_inside_chimney_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step44-inside-chimney/mason_step44_inside_chimney_section.png" data-desc-position="bottom"><img src="mason-step44-inside-chimney/mason_step44_inside_chimney_section.png" alt="Cut through the middle, seen from the front" loading="lazy"></a><figcaption>Cut through the middle, seen from the front</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step44-inside-chimney/mason_step44_inside_chimney_inside.png" data-desc-position="bottom"><img src="mason-step44-inside-chimney/mason_step44_inside_chimney_inside.png" alt="Inside the ground storey: the turning stairs, clear of the hearth" loading="lazy"></a><figcaption>Inside the ground storey: the turning stairs, clear of the hearth</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step44-inside-chimney/mason_step44_inside_chimney_upper.png" data-desc-position="bottom"><img src="mason-step44-inside-chimney/mason_step44_inside_chimney_upper.png" alt="Plan of the floor between storeys: the stack passes through it" loading="lazy"></a><figcaption>Plan of the floor between storeys: the stack passes through it</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step44-inside-chimney/mason_step44_inside_chimney_side.png" data-desc-position="bottom"><img src="mason-step44-inside-chimney/mason_step44_inside_chimney_side.png" alt="Cut through the door, seen from the left" loading="lazy"></a><figcaption>Cut through the door, seen from the left</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-step44-inside-chimney/mason_step44_inside_chimney_top.png" data-desc-position="bottom"><img src="mason-step44-inside-chimney/mason_step44_inside_chimney_top.png" alt="Plan from above, chunk edges dashed" loading="lazy"></a><figcaption>Plan from above, chunk edges dashed</figcaption></figure>
+</div>
+
+<h3 id="mason-theme-1-greymantle">Mason theme 1: greymantle<a class="headerlink" href="#mason-theme-1-greymantle" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-theme01-greymantle/mason_theme01_greymantle_iso.png" data-desc-position="bottom"><img src="mason-theme01-greymantle/mason_theme01_greymantle_iso.png" alt="Isometric view: walls, foot, corners and the roof's block from the greymantle theme" loading="lazy"></a><figcaption>Isometric view: walls, foot, corners and the roof's block from the greymantle theme</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-theme01-greymantle/mason_theme01_greymantle_front.png" data-desc-position="bottom"><img src="mason-theme01-greymantle/mason_theme01_greymantle_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+</div>
+
+<h3 id="mason-theme-1b-a-block-in-the-file-wins">Mason theme 1b: a block in the file wins<a class="headerlink" href="#mason-theme-1b-a-block-in-the-file-wins" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-theme01b-override/mason_theme01b_override_iso.png" data-desc-position="bottom"><img src="mason-theme01b-override/mason_theme01b_override_iso.png" alt="Isometric view: the file's oak roof and stone brick corners over the greymantle theme" loading="lazy"></a><figcaption>Isometric view: the file's oak roof and stone brick corners over the greymantle theme</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-theme01b-override/mason_theme01b_override_front.png" data-desc-position="bottom"><img src="mason-theme01b-override/mason_theme01b_override_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+</div>
+
+<h3 id="mason-theme-2-every-part-from-the-theme">Mason theme 2: every part from the theme<a class="headerlink" href="#mason-theme-2-every-part-from-the-theme" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-theme02-every-part/mason_theme02_every_part_iso.png" data-desc-position="bottom"><img src="mason-theme02-every-part/mason_theme02_every_part_iso.png" alt="Isometric view: every block from the greymantle theme; 'yes' takes the theme's stairs and trim" loading="lazy"></a><figcaption>Isometric view: every block from the greymantle theme; 'yes' takes the theme's stairs and trim</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-theme02-every-part/mason_theme02_every_part_front.png" data-desc-position="bottom"><img src="mason-theme02-every-part/mason_theme02_every_part_front.png" alt="Front elevation with rulers: polished diorite trim, dark oak doors, spruce patio and balcony" loading="lazy"></a><figcaption>Front elevation with rulers: polished diorite trim, dark oak doors, spruce patio and balcony</figcaption></figure>
+</div>
+
+<h3 id="mason-theme-3-the-same-house-in-the-timber-theme">Mason theme 3: the same house in the timber theme<a class="headerlink" href="#mason-theme-3-the-same-house-in-the-timber-theme" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-theme03-timber/mason_theme03_timber_pair.png" data-desc-position="bottom"><img src="mason-theme03-timber/mason_theme03_timber_pair.png" alt="The theme 2 house (greymantle, left) and the same lines in the timber theme (right)" loading="lazy"></a><figcaption>The theme 2 house (greymantle, left) and the same lines in the timber theme (right)</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-theme03-timber/mason_theme03_timber_iso.png" data-desc-position="bottom"><img src="mason-theme03-timber/mason_theme03_timber_iso.png" alt="Isometric view: every block from the timber theme" loading="lazy"></a><figcaption>Isometric view: every block from the timber theme</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-theme03-timber/mason_theme03_timber_front.png" data-desc-position="bottom"><img src="mason-theme03-timber/mason_theme03_timber_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+</div>
+
+<h3 id="mason-theme-4-weathered-walls-and-a-steep-roof-from-the-theme">Mason theme 4: weathered walls and a steep roof from the theme<a class="headerlink" href="#mason-theme-4-weathered-walls-and-a-steep-roof-from-the-theme" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-theme04-marks/mason_theme04_marks_iso.png" data-desc-position="bottom"><img src="mason-theme04-marks/mason_theme04_marks_iso.png" alt="Isometric view: the greymantle theme's walls line says weathered and its roof line steep; the file says neither" loading="lazy"></a><figcaption>Isometric view: the greymantle theme's walls line says weathered and its roof line steep; the file says neither</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-theme04-marks/mason_theme04_marks_front.png" data-desc-position="bottom"><img src="mason-theme04-marks/mason_theme04_marks_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+</div>
+
+<h3 id="mason-theme-4b-not-turns-a-themes-mark-off">Mason theme 4b: 'not' turns a theme's mark off<a class="headerlink" href="#mason-theme-4b-not-turns-a-themes-mark-off" title="Permanent link">¶</a></h3>
+<div class="mr-gallery mr-gallery--wide">
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-theme04b-not-weathered/mason_theme04b_not_weathered_pair.png" data-desc-position="bottom"><img src="mason-theme04b-not-weathered/mason_theme04b_not_weathered_pair.png" alt="The theme 4 house (left) and the same house with 'walls: not weathered' and 'roof: gable, not steep' (right)" loading="lazy"></a><figcaption>The theme 4 house (left) and the same house with 'walls: not weathered' and 'roof: gable, not steep' (right)</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-theme04b-not-weathered/mason_theme04b_not_weathered_iso.png" data-desc-position="bottom"><img src="mason-theme04b-not-weathered/mason_theme04b_not_weathered_iso.png" alt="Isometric view: clean walls and a gentle roof in the greymantle theme's blocks" loading="lazy"></a><figcaption>Isometric view: clean walls and a gentle roof in the greymantle theme's blocks</figcaption></figure>
+<figure><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="mason-theme04b-not-weathered/mason_theme04b_not_weathered_front.png" data-desc-position="bottom"><img src="mason-theme04b-not-weathered/mason_theme04b_not_weathered_front.png" alt="Front elevation with rulers" loading="lazy"></a><figcaption>Front elevation with rulers</figcaption></figure>
+</div>
+
+<hr>
+<p class="mr-provenance">Rendered from commit <code>78cacff</code> · blockrender <code>224e8496419a</code></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Renders and textures are drawn procedurally; no Minecraft assets are used.
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/derekwinters/minecraft-render" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.code.annotate", "navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": false, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

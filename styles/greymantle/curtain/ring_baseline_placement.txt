@@ -1,0 +1,28 @@
+ring_baseline: placement
+
+World box: X 2635..2708, Y 92..112, Z -230..-156  (size 74 x 21 x 75: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X 2635  Y 92  Z -230
+Blocks: 10719 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X 2635, Y 92, Z -230 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  ring_baseline_tile_0_0_0.nbt: corner X 2635 Y 92 Z -230, size 48 x 21 x 48
+  ring_baseline_tile_0_0_1.nbt: corner X 2635 Y 92 Z -182, size 48 x 21 x 27
+  ring_baseline_tile_1_0_0.nbt: corner X 2683 Y 92 Z -230, size 26 x 21 x 48
+  ring_baseline_tile_1_0_1.nbt: corner X 2683 Y 92 Z -182, size 26 x 21 x 27
+
+Files:
+  ring_baseline.litematic
+  ring_baseline_tile_0_0_0.nbt
+  ring_baseline_tile_0_0_1.nbt
+  ring_baseline_tile_1_0_0.nbt
+  ring_baseline_tile_1_0_1.nbt
+  ring_baseline_viewer.html
+  ring_baseline_blocks.json

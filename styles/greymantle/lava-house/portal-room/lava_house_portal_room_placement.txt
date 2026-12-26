@@ -1,0 +1,27 @@
+lava_house_portal_room: placement
+
+World box: X 2688..2701, Y 92..112, Z -208..-193  (size 14 x 21 x 16: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X 2688  Y 92  Z -208
+Blocks: 1489 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X 2688, Y 92, Z -208 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  lava_house_portal_room.nbt: corner X 2688 Y 92 Z -208, size 14 x 21 x 16
+
+Not exported (no Minecraft block, or an entity; the HTML viewer shows the
+ones the library can draw, marked "place by hand"):
+  armor_stand (an entity, place it by hand): 1
+
+Files:
+  lava_house_portal_room.litematic
+  lava_house_portal_room.nbt
+  lava_house_portal_room_viewer.html
+  lava_house_portal_room.obj
+  lava_house_portal_room.mtl

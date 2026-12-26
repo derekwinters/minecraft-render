@@ -1,0 +1,28 @@
+windmill: placement
+
+PLOT FRAME, NOT A WORLD SITE: no site is chosen for the windmill yet. X and Z below count
+from the plot's north-west corner; the front door and the sails face north (-Z), the farm
+door east (+X). Y is world Y (walking level Y 93 on the pad, the base's floor Y 94
+a step up). In the world: paste corner = plot corner X, Y 92,
+plot corner Z.
+For a farm to the west, mirror the paste east-west (the farm door then faces west).
+
+World box: X 0..15, Y 92..120, Z 0..15  (size 16 x 29 x 16: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X 0  Y 92  Z 0
+Blocks: 1039 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X 0, Y 92, Z 0 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  windmill.nbt: corner X 0 Y 92 Z 0, size 16 x 29 x 16
+
+Files:
+  windmill.litematic
+  windmill.nbt
+  windmill_viewer.html

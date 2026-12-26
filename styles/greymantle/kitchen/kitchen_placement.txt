@@ -1,0 +1,32 @@
+kitchen: placement
+
+World box: X 2658..2670, Y 92..109, Z -190..-179  (size 13 x 18 x 12: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X 2658  Y 92  Z -190
+Blocks: 786 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X 2658, Y 92, Z -190 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  kitchen.nbt: corner X 2658 Y 92 Z -190, size 13 x 18 x 12
+
+Not exported (no Minecraft block, or an entity; the HTML viewer shows the
+ones the library can draw, marked "place by hand"):
+  chopping_block (no vanilla block): 1
+  log_pile (no vanilla block): 4
+
+Notes:
+  cauldron with contents exported as water_cauldron (x2)
+
+Files:
+  kitchen.litematic
+  kitchen.nbt
+  kitchen_viewer.html
+  kitchen.obj
+  kitchen.mtl
+  kitchen_blocks.json

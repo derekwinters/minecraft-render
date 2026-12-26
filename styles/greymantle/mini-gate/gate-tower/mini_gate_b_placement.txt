@@ -1,0 +1,23 @@
+mini_gate_b: placement
+
+World box: X 2700..2707, Y 92..106, Z -214..-203  (size 8 x 15 x 12: east-west x height x north-south)
+Placement corner (minimum X, Y, Z = north-west bottom corner): X 2700  Y 92  Z -214
+Blocks: 543 (air not counted)
+Minecraft Java data version 3953; east = +X, south = +Z, up = +Y.
+
+Litematica: load the .litematic, then in the placement settings set the
+origin to X 2700, Y 92, Z -214 (rotation none, mirror none).
+
+Structure block (vanilla): put the .nbt file(s) in
+  <world>/generated/minecraft/structures/  (name = file name without .nbt),
+place a structure block in Load mode, and set its relative position so the
+structure starts at the corner given below (the structure block itself must
+not be inside the box).
+  mini_gate_b.nbt: corner X 2700 Y 92 Z -214, size 8 x 15 x 12
+
+Files:
+  mini_gate_b.litematic
+  mini_gate_b.nbt
+  mini_gate_b_viewer.html
+  mini_gate_b.obj
+  mini_gate_b.mtl

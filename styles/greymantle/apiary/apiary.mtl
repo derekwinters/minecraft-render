@@ -1,0 +1,148 @@
+newmtl minecraft_gravel
+Kd 0.482 0.459 0.447
+d 1.00
+
+newmtl minecraft_dirt_path
+Kd 0.467 0.329 0.220
+d 1.00
+
+newmtl minecraft_grass_block
+Kd 0.451 0.373 0.227
+d 1.00
+
+newmtl minecraft_spruce_fence
+Kd 0.400 0.286 0.169
+d 1.00
+
+newmtl minecraft_spruce_fence_gate
+Kd 0.400 0.286 0.169
+d 1.00
+
+newmtl minecraft_lilac
+Kd 0.259 0.518 0.169
+d 1.00
+
+newmtl minecraft_dandelion
+Kd 0.655 0.694 0.161
+d 1.00
+
+newmtl minecraft_flowering_azalea
+Kd 0.373 0.431 0.227
+d 1.00
+
+newmtl minecraft_poppy
+Kd 0.557 0.310 0.153
+d 1.00
+
+newmtl minecraft_cornflower
+Kd 0.275 0.463 0.537
+d 1.00
+
+newmtl minecraft_peony
+Kd 0.255 0.514 0.169
+d 1.00
+
+newmtl minecraft_allium
+Kd 0.467 0.475 0.475
+d 1.00
+
+newmtl minecraft_stone_bricks
+Kd 0.459 0.459 0.459
+d 1.00
+
+newmtl minecraft_azure_bluet
+Kd 0.518 0.663 0.420
+d 1.00
+
+newmtl minecraft_oxeye_daisy
+Kd 0.592 0.718 0.478
+d 1.00
+
+newmtl minecraft_red_tulip
+Kd 0.455 0.416 0.169
+d 1.00
+
+newmtl minecraft_orange_tulip
+Kd 0.478 0.522 0.165
+d 1.00
+
+newmtl minecraft_campfire
+Kd 0.314 0.220 0.125
+d 1.00
+
+newmtl minecraft_white_tulip
+Kd 0.482 0.655 0.404
+d 1.00
+
+newmtl minecraft_pink_tulip
+Kd 0.478 0.549 0.353
+d 1.00
+
+newmtl minecraft_lily_of_the_valley
+Kd 0.322 0.592 0.282
+d 1.00
+
+newmtl minecraft_torchflower
+Kd 0.647 0.537 0.149
+d 1.00
+
+newmtl minecraft_cracked_stone_bricks
+Kd 0.435 0.435 0.435
+d 1.00
+
+newmtl minecraft_rose_bush
+Kd 0.204 0.439 0.145
+d 1.00
+
+newmtl minecraft_cobblestone
+Kd 0.463 0.463 0.463
+d 1.00
+
+newmtl minecraft_honey_block
+Kd 0.918 0.647 0.180
+d 0.45
+
+newmtl minecraft_spruce_stairs
+Kd 0.400 0.286 0.169
+d 1.00
+
+newmtl minecraft_water_cauldron
+Kd 0.212 0.212 0.235
+d 1.00
+
+newmtl minecraft_chest
+Kd 0.455 0.314 0.157
+d 1.00
+
+newmtl minecraft_barrel
+Kd 0.380 0.278 0.180
+d 1.00
+
+newmtl minecraft_spruce_log
+Kd 0.271 0.184 0.106
+d 1.00
+
+newmtl minecraft_yellow_carpet
+Kd 0.871 0.729 0.180
+d 1.00
+
+newmtl minecraft_mossy_stone_bricks
+Kd 0.416 0.451 0.369
+d 1.00
+
+newmtl minecraft_lantern
+Kd 0.651 0.537 0.329
+d 1.00
+
+newmtl minecraft_beehive
+Kd 0.725 0.573 0.298
+d 1.00
+
+newmtl minecraft_dark_oak_log
+Kd 0.220 0.157 0.094
+d 1.00
+
+newmtl minecraft_deepslate_tile_stairs
+Kd 0.200 0.200 0.224
+d 1.00
+
