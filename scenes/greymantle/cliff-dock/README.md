@@ -81,3 +81,67 @@ deepslate tile stairs 88, spruce fence 57, stone bricks 33 (+ 10 cracked, 3 moss
 lanterns 19, smooth stone 13, stone-brick stairs 12, deepslate tiles 11, stone-brick
 wall 10, barrels 9, chain 7, oak slab 6, glass pane 6, oak stairs 4, oak fence 4,
 dark oak door 2, chests 2, polished diorite 2, chiseled stone bricks 1, spruce stairs 1.
+
+## Ship options (design study, every ship number a proposal)
+
+Four original ship designs for the user to choose from, each moored at the
+**crane berth**: the open water in front of the west walkway (x 0..22),
+under the boathouse hoist at x=7 with its hanging barrel and the crates on
+the walkway. The slips (3 wide) are too narrow for a real ship. Every ship
+lies along the walkway, bow west (-x), its dock-side hull one block of water
+off the walkway edge (z -5), with a gangway (plank or step) in the rail gap
+under the hoist at x=7. Ships stay at x <= 22, one block clear of the first
+finger pier.
+
+| Option | Type | Length x beam | Draught | Masts (tallest above deck) | Character |
+|---|---|---|---|---|---|
+| A, Greywater cutter | single-mast sloop | 13 x 5 (+3 bowsprit) | 2 | 1 (12) | Small and quick: spruce hull, dark oak gunwale, oak deck, gaff mainsail and jib, tiller and stern lantern; deck level with the walkway |
+| B, Harbour cog | broad cargo cog | 17 x 9 | 3 | 1 (16) | Tubby trader: dark oak hull, bluff bow, flat stern with rudder, stern castle and forecastle, red and white square sail, cargo hatch under the hoist |
+| C, Oared longship | long, low, double-ended | 23 x 5 | 2 | 1 (12) | Curled stem and stern posts, a rising gunwale at both ends, shields along both sides, rowers' sea chests, blue and white striped sail, steering oar |
+| D, Three-masted carrack | large three-master | 27 x 9 (+5 bowsprit) | 4 | 3 (23) | Flagship: two-tier stern castle with windows and lanterns, forecastle, gun ports in the wale, course and topsail on fore and main, fore-and-aft mizzen |
+
+Constants are in `ships.py`, one block per option (`A_*`, `B_*`, `C_*`, `D_*`:
+length, half-beam, draught, deck and gunwale rows, taper lengths, castle
+extents, mast positions and heights, sail rows, stern x at the berth), all
+ESTIMATE; the berth values are:
+
+| Constant | Value | Source |
+|---|---|---|
+| BERTH_GAP | 1 (hull side at z -5) | ESTIMATE |
+| SHIP_WATER_DEPTH, SHIP_SEABED | 6, 56 | ESTIMATE, COUNT |
+| WEST_X | -14 | ESTIMATE |
+| BERTH_X1 | 22 | COUNT (first finger pier x 24, minus 2) |
+| GANGWAY_X | 7 | COUNT (= HOIST_X) |
+| A/B/C/D stern x | 13 / 14 / 17 / 22 | ESTIMATE (B's hatch and A's hold under the hoist; C's sail beside the hoist arm, not under it) |
+
+The ship scenes change only their own copy of the dock: they deepen the
+water from 3 to 6 blocks (Option D draws 4) and carry the cliff, water and
+bed on west to x -14 so the bowsprits have water under them. `dock.py`
+and the dock renders are unchanged; for the real build the berth needs at
+least draught + 1 blocks of water. Ship hulls are blocks (the library has no
+boat entity); square sails are wool sheets across the beam, fore-and-aft
+sails wool in the centreline plane.
+
+Code: `ship_kit.py` (hull, mast, sail and castle helpers in ship-local
+coordinates, no dimensions), `ships.py` (constants and one builder per
+option), `ship_options.py` (renders), `export_ships.py` (3D files),
+`test_ships.py` (each ship fits the berth, floats clear of the bed and
+touches no dock block).
+
+### Renders
+
+`python -m blockrender scenes/greymantle/cliff-dock/ship_options.py` writes
+`out/ship_options_a_berth.png` .. `_d_berth.png` (each option at the crane
+berth, labelled), `out/ship_options_compare.png` (all four side by side),
+`out/ship_options_lineup.png` (side elevations at one scale, sterns lined up,
+dashed waterlines) and `out/ship_options_lineup_plan.png` (deck plans at one
+scale). The comparison sheet's unlabelled tiles go to `out/_ship_options/`.
+
+### 3D export
+
+`python scenes/greymantle/cliff-dock/export_ships.py [OUT_DIR] [X,Y,Z]` writes
+`out/ship_options/<a|b|c|d>/ship_<k>.litematic`, `.nbt`, `_viewer.html` and
+`_placement.txt`: the ship alone at its berth position, in the same
+coordinates as the dock export, so with the default offset it pastes into
+the dock at the crane berth (A 202, B 619, C 298, D 1180 blocks). The
+schematics hold no air, so clear the water inside the hull after pasting.

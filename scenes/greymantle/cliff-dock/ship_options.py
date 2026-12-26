@@ -1,0 +1,196 @@
+"""Ship options moored at the cliff dock's crane berth: renders.
+
+    python -m blockrender scenes/greymantle/cliff-dock/ship_options.py
+
+    out/ship_options_a_berth.png .. _d_berth.png   each option at the crane berth, from the water
+    out/ship_options_compare.png                   the four berth views side by side
+    out/ship_options_lineup.png                    side elevation of all four at one scale
+    out/ship_options_lineup_plan.png               deck plans of all four at one scale
+
+Ship dimensions are the named constants in ships.py, the dock's in dock.py.
+The user gave no ship sizes: every ship number is an ESTIMATE (a proposal).
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import dock as D                                  # noqa: E402
+import ships as S                                 # noqa: E402
+from blockrender import World, render, iso, ortho, L, Style   # noqa: E402
+
+OUT = 'out'
+LABEL_SIZE = 24          # ESTIMATE (view only): label font px
+BERTH_CLIP_X = (-12, 24)          # ESTIMATE (view only): berth views show x -12..24
+BERTH_CLIP_Y = (S.WS - 1, None)   # ESTIMATE (view only): only the top water row (hides the deep box)
+BERTH_SCALE = 30         # ESTIMATE (view only): px per block in the berth views
+BERTH_PITCH = 28         # ESTIMATE (view only): a little flatter than isometric, to show the sails
+BERTH_CLIP_Z = (None, 9)          # ESTIMATE (view only): water to the boathouse's back wall
+BERTH_YAW = 35           # ESTIMATE (view only): turn toward the water side
+LINEUP_ROW_GAP = 3       # ESTIMATE (view only): elevation: empty rows between the stacked ships
+LINEUP_ROW_Z = 12        # ESTIMATE (view only): plan: z pitch of the ships side by side
+LINEUP_X_STERN = 0       # ESTIMATE (view only): every stern at x 0
+LINEUP_PLAN_CUT = 7      # ESTIMATE (view only): plan cut height above the waterline (above the castle rails)
+LINEUP_SCALE = 30        # ESTIMATE (view only): px per block in the lineup views
+SHEET_W = 3200           # ESTIMATE (view only): width of the comparison sheet
+TILES = os.path.join(OUT, '_ship_options')   # unlabelled tiles of the comparison sheet
+style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30)
+WS = S.WS
+
+
+def summary(i):
+    m = 'mast' if i['masts'] == 1 else 'masts'
+    return (f"{i['length']} long x {i['beam']} beam, draught {i['draught']}, "
+            f"{i['masts']} {m}, tallest {i['mast_h']} above deck")
+
+
+def dock_labels(k):
+    jib_y = D.TOP + D.STONE_ROWS + D.TIMBER_ROWS - 1     # the hoist arm row (as in dock.boathouse)
+    out = [
+        L(f'Hoist arm at x={D.HOIST_X} over the walkway', (D.HOIST_X + 0.5, jib_y + 0.5, D.HOOK_Z + 0.5), 'right'),
+        L('Boathouse', (2, D.TOP + 4, D.BH_Z0), 'right'),
+    ]
+    if k == 'c':             # the longship's sail stands clear of the hook barrel and crates
+        out.append(L('Hanging barrel and crates under the hook', (D.HOIST_X - 0.5, D.DECK_TOP + 0.5, -D.WALK_W + 1.5), 'right'))
+    return out
+
+
+def ship_labels(k, i):
+    p = i['pts']
+    g = [L(f'Gangway from the walkway (y={D.DECK_TOP}), in the rail gap under the hoist', p['gangway'], 'right')]
+    if k == 'a':
+        return g + [
+            L('Single mast, gaff mainsail', p['sail'], 'left'),
+            L('Jib to the bowsprit', p['jib'], 'left'),
+            L(f'Bowsprit, {S.A_SPRIT} beyond the stem', p['sprit'], 'left'),
+            L('Spruce hull, dark oak gunwale, oak deck', p['hull'], 'left'),
+            L('Tiller post and stern lantern', p['stern'], 'right'),
+            L('Barrels on deck', p['deck'], 'left'),
+        ]
+    if k == 'b':
+        return g + [
+            L('Red and white square sail', p['sail'], 'left'),
+            L('Stern castle with a door to the deck', p['castle'], 'right'),
+            L('Forecastle', p['fore'], 'left'),
+            L('Cargo hatch and barrels', p['hatch'], 'left'),
+            L('Dark oak hull, spruce strake', p['hull'], 'left'),
+            L('Stern lantern', p['stern'], 'right'),
+        ]
+    if k == 'c':
+        return g + [
+            L('Striped square sail, wider than the hull', p['sail'], 'left'),
+            L('Curled stem post (stern the same)', p['stem'], 'left'),
+            L('Shields along both sides', p['shields'], 'left'),
+            L("Rowers' sea chests", p['chests'], 'left'),
+            L('Steering oar', p['oar'], 'right'),
+        ]
+    return g + [
+        L('Main mast: course and topsail', p['course'], 'left'),
+        L('Foremast', p['fore'], 'left'),
+        L('Mizzen with a fore-and-aft sail', p['mizzen'], 'right'),
+        L('Stern castle, two tiers, lanterns', p['poop'], 'right'),
+        L('Forecastle', p['forecastle'], 'left'),
+        L(f'Bowsprit, {S.D_SPRIT} beyond the stem', p['sprit'], 'left'),
+        L('Gun ports in the wale', p['gunports'], 'left'),
+    ]
+
+
+def berth(k):
+    """The labelled berth view, and an unlabelled tile for the comparison sheet."""
+    w, dinfo, i = S.berth_world(k)
+    path = f'{OUT}/ship_options_{k}_berth.png'
+    cam = iso('front-left', yaw=BERTH_YAW, pitch=BERTH_PITCH)
+    clip = {'x': BERTH_CLIP_X, 'y': BERTH_CLIP_Y, 'z': BERTH_CLIP_Z}
+    render(w, cam, path, style=style, scale=BERTH_SCALE, clip=clip,
+           title=f"{i['name']} at the crane berth",
+           note=summary(i) + f'; water deepened to {S.SHIP_WATER_DEPTH} in this view (dock renders: 3)',
+           labels=ship_labels(k, i) + dock_labels(k))
+    tile = f'{TILES}/{k}.png'
+    render(w, cam, tile, style=style, scale=BERTH_SCALE, clip=clip, title=i['name'], note=summary(i))
+    return tile, i
+
+
+def sheet(paths, out, cols, title):
+    from PIL import Image, ImageDraw
+    from blockrender.render import font
+    ims = [Image.open(p).convert('RGB') for p in paths]
+    w = max(i.width for i in ims)
+    h = max(i.height for i in ims)
+    rows = (len(ims) + cols - 1) // cols
+    head = 90
+    sh = Image.new('RGB', (cols * w, head + rows * h), (236, 233, 226))
+    d = ImageDraw.Draw(sh)
+    d.text((30, 24), title, fill=(30, 30, 30), font=font(44))
+    for n, im in enumerate(ims):
+        sh.paste(im, ((n % cols) * w + (w - im.width) // 2, head + (n // cols) * h))
+    if sh.width > SHEET_W:
+        sh = sh.resize((SHEET_W, round(sh.height * SHEET_W / sh.width)), Image.LANCZOS)
+    sh.save(out)
+    print(f'wrote {out}  {sh.width}x{sh.height}')
+
+
+def _row_world(axis):
+    """All four ships, sterns lined up at x = LINEUP_X_STERN, bows west, stacked
+    one above the other (axis 'y', for the elevation) or side by side in z
+    (axis 'z', for the plan). Returns (world, {key: (info, waterline y, zc)})."""
+    w = World()
+    out = {}
+    ws = 0
+    for n, k in enumerate(reversed(S.OPTIONS)):          # D at the bottom / front
+        probe = World()
+        S.place(probe, k, LINEUP_X_STERN, 0, ws=0)
+        (_, lo, _), (_, hi, _) = probe.bounds()
+        if axis == 'y':
+            ws += -lo if n == 0 else -lo + LINEUP_ROW_GAP
+        zc = 0 if axis == 'y' else -n * LINEUP_ROW_Z
+        _, i = S.place(w, k, LINEUP_X_STERN, zc, ws=ws if axis == 'y' else WS)
+        out[k] = (i, ws if axis == 'y' else WS, zc)
+        if axis == 'y':
+            out[k] += (lo, hi)
+            ws += hi + 1
+    return w, out
+
+
+def lineup():
+    """Side elevation and deck plans of all four ships at one scale, without water."""
+    w, rows = _row_world('y')
+    x0 = LINEUP_X_STERN - S.D_LEN - S.D_SPRIT - 2
+    guides, labels = [], []
+    for k, (i, ws, zc, lo, hi) in rows.items():
+        guides.append(((x0, ws, 0.5), (LINEUP_X_STERN + 3, ws, 0.5)))
+        side = 'left' if k in 'bd' else 'right'
+        labels.append(L(f"{i['name']}: {summary(i)}", (i['x_bow'] + 0.5, ws + 1.5, 0.5), side))
+    i, ws = rows['d'][:2]
+    labels.append(L(f'Waterline (dashed); Option D keel {S.D_DRAUGHT} below it', (LINEUP_X_STERN - 12.5, ws - S.D_DRAUGHT + 0.5, 0.5), 'right'))
+    note = ('Bows to the left, sterns lined up. Lengths stem to stern (bowsprits extra); '
+            'ruler: blocks above each ship\'s own waterline. Square sails are seen edge-on.')
+    render(w, ortho('front'), f'{OUT}/ship_options_lineup.png', scale=LINEUP_SCALE, ruler=True, grid=True,
+           ruler_vfmt=lambda y: next((f'{y - r[1]}' for r in rows.values() if r[1] + r[3] <= y <= r[1] + r[4]), ''),
+           ruler_vtitle='above waterline', style=style, guides=guides,
+           title='Ship options A to D at one scale: side elevation', note=note, labels=labels)
+    w, rows = _row_world('z')
+    labels = []
+    for k, (i, ws, zc) in rows.items():
+        labels.append(L(f"{i['name']}: {i['length']} long x {i['beam']} beam",
+                        (i['x_bow'] + 0.5, WS + 1, zc + 0.5), 'left'))
+    render(w, ortho('top'), f'{OUT}/ship_options_lineup_plan.png', scale=LINEUP_SCALE, ruler=True, grid=True,
+           ruler_vfmt=lambda z: f'z{z}', style=style, clip={'y': (None, WS + LINEUP_PLAN_CUT)},
+           title=f'Ship options A to D at one scale: deck plans (cut {LINEUP_PLAN_CUT} above the waterline)',
+           note='Bows to the left, sterns lined up; masts and sails above the cut are left off.',
+           labels=labels)
+
+
+def main():
+    os.makedirs(TILES, exist_ok=True)
+    paths = []
+    for k in S.OPTIONS:
+        p, _ = berth(k)
+        paths.append(p)
+    sheet(paths, f'{OUT}/ship_options_compare.png', 2,
+          'Ship options at the cliff dock crane berth: A cutter, B cog, C longship, D carrack')
+    lineup()
+
+
+if __name__ == '__main__':
+    main()

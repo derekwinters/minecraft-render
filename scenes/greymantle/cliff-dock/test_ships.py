@@ -1,0 +1,60 @@
+"""Ship options at the cliff dock: each ship fits the crane berth, floats
+clear of the (deepened) bed, keeps off the dock and leaves the dock build
+itself unchanged."""
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
+
+import dock as D                                     # noqa: E402
+import ships as S                                    # noqa: E402
+
+LOOSE = {'water', 'air'}
+
+
+class TestShips(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.dock, _ = D.build()                 # as the ship scenes see it: extended, deepened
+        S.extend_west(cls.dock, S.WEST_X)
+        S.deepen(cls.dock, S.SHIP_SEABED)
+
+    def test_dock_build_unchanged(self):
+        """The ship scenes change only their own copy of the dock."""
+        a, _ = D.build()
+        S.berth_world('d')
+        b, _ = D.build()
+        self.assertEqual(a.blocks, b.blocks)
+
+    def test_each_ship_fits_the_berth(self):
+        for k in S.OPTIONS:
+            with self.subTest(option=k):
+                ship, info = S.ship_world(k)
+                (x0, y0, z0), (x1, y1, z1) = ship.bounds()
+                self.assertLessEqual(x1, S.BERTH_X1)          # clear of the first finger pier
+                self.assertGreaterEqual(x0, S.WEST_X)         # water under the bowsprit
+                self.assertGreater(y0, S.SHIP_SEABED)          # keel above the deepened bed
+                self.assertGreaterEqual(z0, -D.WATER_REACH)   # inside the water
+                hull_z1 = S.DOCK_SIDE_Z
+                self.assertEqual(info['zc'] + S.HALF_BEAMS[k], hull_z1)
+
+    def test_ships_keep_off_the_dock(self):
+        """No ship block lands on a dock block other than water, except the
+        gangway step in the gap between the hull and the walkway."""
+        for k in S.OPTIONS:
+            with self.subTest(option=k):
+                ship, _ = S.ship_world(k)
+                for (x, y, z), b in ship.blocks.items():
+                    d = self.dock.get(x, y, z)
+                    if d is not None and d.name not in LOOSE:
+                        self.fail(f'{k}: {b.name} at {(x, y, z)} hits {d.name}')
+                gang = [p for p, b in ship.blocks.items() if p[2] == S.DOCK_SIDE_Z + 1 and p[1] <= D.DECK_TOP
+                        and not b.name.endswith('trapdoor')]   # shields hang in the gap
+                self.assertTrue(gang and all(p[0] == S.GANGWAY_X for p in gang), gang)
+
+
+if __name__ == '__main__':
+    unittest.main()
