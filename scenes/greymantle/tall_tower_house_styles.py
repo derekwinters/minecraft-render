@@ -1,4 +1,4 @@
-"""The tall tower house re-skinned: eight material and colour styles (a palette study).
+"""The tall tower house re-skinned: eighteen material and colour styles (a palette study).
 
 Same module, same form, same blocks in the same places as wards/v10_ward.json builds it
 (castlekit form crow_stepped, buildings/tall_tower_house.json, plot (2, 2)); only the
@@ -26,6 +26,21 @@ of those wall materials is used again here.
                                  packed mud plinth
     H. Nether brick and crimson  nether bricks, red nether brick quoins, crimson roof
 
+Second round (Derek: "Add 10 more"):
+
+    I. Terracotta and acacia     white terracotta walls, orange terracotta quoins, acacia
+                                 corbels and roof
+    J. End stone and warped      end stone bricks, warped plank quoins, corbels and roof
+    K. Purpur and end stone      purpur walls, end stone brick quoins and corbels, purpur roof
+    L. Birch and spruce          birch plank walls, spruce log quoins, spruce roof
+    M. Bamboo                    bamboo plank walls, bamboo block quoins, bamboo mosaic roof
+    N. Mossy cobble ruin         mossy cobblestone, mossy stone brick quoins, mossy cobble roof
+    O. Blue terracotta seaside   light blue terracotta, white concrete quoins, quartz
+                                 corbels, spruce roof
+    P. Resin brick and pale oak  resin bricks, stripped pale oak quoins, pale oak roof
+    Q. Quartz and dark oak       quartz bricks, dark oak log quoins and corbels, dark oak roof
+    R. Lapis and quartz          lapis walls, quartz pillar quoins, quartz corbels and roof
+
 Every palette is a PROPOSAL (ESTIMATE): Claude's picks, not Derek's. The weathering
 mixes are ESTIMATE. Block counts exclude the plot pad (grass, gravel lane and its
 plinth stays in the style's base block), the furniture, the stair and the hearths,
@@ -34,8 +49,9 @@ which are the same in every style.
     python -m blockrender scenes/greymantle/tall_tower_house_styles.py
 
 Writes out/tall_tower_house_styles_<key>_iso.png (labelled, from the north-west),
-out/tall_tower_house_styles_<key>_front.png (north elevation), the sheet
-out/tall_tower_house_styles_compare.png (as built + the eight styles) and
+out/tall_tower_house_styles_<key>_front.png (north elevation), the sheets
+out/tall_tower_house_styles_compare.png (as built + A to H),
+out/tall_tower_house_styles_compare_2.png (as built + I to R) and
 out/tall_tower_house_styles.md (block counts per style). Sheet tiles go under
 out/_tall_tower_house_styles/.
 """
@@ -70,8 +86,10 @@ TILE_SCALE = 14             # ESTIMATE: px per block for the sheet tiles
 TITLE_H = 118               # ESTIMATE: tile title + two subtitle lines, px
 GAP = 26                    # ESTIMATE: sheet gaps, px
 MARGIN = 40                 # ESTIMATE: sheet margin, px
-COLS = 3                    # ESTIMATE: sheet columns (as built + 8 styles = 3 x 3)
+COLS = 3                    # ESTIMATE: sheet 1 columns (as built + A-H = 3 x 3)
+COLS_2 = 4                  # ESTIMATE: sheet 2 columns (as built + I-R = 11 tiles, 4 x 3)
 HEADER = 'Tall tower house: material and colour styles (proposals)'
+HEADER_2 = 'Tall tower house: material and colour styles I to R (proposals)'
 
 # Roles that are furniture, stair or hearth, or the plot round the tower: left as built
 # and left out of the block counts (CODE: styles/greymantle.json roles, castlekit fitouts).
@@ -216,6 +234,159 @@ STYLES = [
                    roof='Crimson roof',
                    base='Blackstone plinth',
                    feature='Red nether brick over the door')),
+    dict(key='terracotta', title='I. Terracotta and acacia',
+         look='Mesa: white terracotta walls, orange terracotta quoins, acacia corbels and roof',
+         roles=dict(wall='white_terracotta', base='terracotta', roof='acacia_planks',
+                    roof_stairs='acacia_stairs', feature='orange_terracotta',
+                    floor='acacia_planks', fence='acacia_fence', door='oak_door',
+                    chimney_trapdoor='oak_trapdoor', banner='cyan_banner'),
+         a=fam('orange_terracotta', 'acacia_stairs', 'acacia_slab', 'orange terracotta'),
+         b=fam('acacia_planks', 'acacia_stairs', 'acacia_slab', 'acacia'),
+         mix=[['white_terracotta', 1.0]],
+         text=dict(wall='White terracotta walls',
+                   quoin='Orange terracotta quoins and band',
+                   corbel='Acacia stair corbels',
+                   roof='Acacia roof',
+                   base='Terracotta plinth',
+                   feature='Orange terracotta over an oak door, cyan banners')),
+    dict(key='endstone', title='J. End stone and warped',
+         look='Teal on cream: end stone bricks, warped plank quoins, corbels and roof',
+         roles=dict(wall='end_stone_bricks', base='end_stone', roof='warped_planks',
+                    roof_stairs='warped_stairs', feature='warped_planks',
+                    floor='warped_planks', fence='warped_fence', door='dark_oak_door',
+                    chimney_trapdoor='dark_oak_trapdoor', banner='purple_banner'),
+         a=fam('warped_planks', 'warped_stairs', 'warped_slab', 'warped'),
+         b=fam('warped_planks', 'warped_stairs', 'warped_slab', 'warped'),
+         mix=[['end_stone_bricks', 0.85], ['end_stone', 0.15]],
+         text=dict(wall='End stone bricks, some plain end stone',
+                   quoin='Warped plank quoins and band',
+                   corbel='Warped stair corbels',
+                   roof='Warped roof (teal)',
+                   base='End stone plinth',
+                   feature='Warped planks over the door, purple banners')),
+    dict(key='purpur', title='K. Purpur and end stone',
+         look='Lilac: purpur walls, end stone brick quoins and corbels, purpur roof',
+         roles=dict(wall='purpur_block', base='end_stone_bricks', roof='purpur_block',
+                    roof_stairs='purpur_stairs', feature='purpur_pillar',
+                    floor='birch_planks', fence='birch_fence', door='pale_oak_door',
+                    chimney_trapdoor='pale_oak_trapdoor', banner='yellow_banner'),
+         a=fam('end_stone_bricks', 'end_stone_brick_stairs', 'end_stone_brick_slab',
+               'end stone brick'),
+         b=fam('end_stone_bricks', 'end_stone_brick_stairs', 'end_stone_brick_slab',
+               'end stone brick'),
+         mix=[['purpur_block', 1.0]],
+         text=dict(wall='Purpur block walls',
+                   quoin='End stone brick quoins and band',
+                   corbel='End stone brick corbels',
+                   roof='Purpur roof',
+                   base='End stone brick plinth',
+                   feature='Purpur pillar over a pale oak door, yellow banners')),
+    dict(key='birch', title='L. Birch and spruce',
+         look='Nordic: birch plank walls, spruce log quoins, spruce corbels and roof',
+         roles=dict(wall='birch_planks', base='cobblestone', roof='spruce_planks',
+                    roof_stairs='spruce_stairs', feature='stripped_spruce_log',
+                    floor='spruce_planks', fence='spruce_fence', door='spruce_door',
+                    chimney_trapdoor='spruce_trapdoor', banner='red_banner'),
+         a=fam('spruce_log', 'spruce_stairs', 'spruce_slab', 'spruce log'),
+         b=fam('spruce_planks', 'spruce_stairs', 'spruce_slab', 'spruce'),
+         mix=[['birch_planks', 1.0]],
+         text=dict(wall='Birch plank walls',
+                   quoin='Spruce log quoins and band',
+                   corbel='Spruce stair corbels',
+                   roof='Spruce roof',
+                   base='Cobblestone plinth',
+                   feature='Stripped spruce over a spruce door, red banners')),
+    dict(key='bamboo', title='M. Bamboo',
+         look='Bamboo plank walls, green bamboo block quoins, bamboo mosaic roof',
+         roles=dict(wall='bamboo_planks', base='bamboo_block', roof='bamboo_mosaic',
+                    roof_stairs='bamboo_mosaic_stairs', feature='bamboo_mosaic',
+                    floor='bamboo_planks', fence='bamboo_fence', door='oak_door',
+                    chimney_trapdoor='oak_trapdoor', banner='red_banner'),
+         a=fam('bamboo_block', 'bamboo_stairs', 'bamboo_slab', 'bamboo block'),
+         b=fam('bamboo_planks', 'bamboo_stairs', 'bamboo_slab', 'bamboo'),
+         mix=[['bamboo_planks', 1.0]],
+         text=dict(wall='Bamboo plank walls',
+                   quoin='Bamboo block quoins and band (green)',
+                   corbel='Bamboo stair corbels',
+                   roof='Bamboo mosaic roof',
+                   base='Bamboo block plinth',
+                   feature='Bamboo mosaic over an oak door, red banners')),
+    dict(key='moss', title='N. Mossy cobble ruin',
+         look='Overgrown: mossy cobblestone, mossy stone brick quoins, mossy cobble roof',
+         roles=dict(wall='mossy_cobblestone', base='moss_block', roof='mossy_cobblestone',
+                    roof_stairs='mossy_cobblestone_stairs', feature='moss_block',
+                    floor='oak_planks', fence='dark_oak_fence', door='spruce_door',
+                    chimney_trapdoor='spruce_trapdoor', banner='green_banner'),
+         a=fam('mossy_stone_bricks', 'mossy_stone_brick_stairs', 'mossy_stone_brick_slab',
+               'mossy stone brick'),
+         b=fam('dark_oak_planks', 'dark_oak_stairs', 'dark_oak_slab', 'dark oak'),
+         mix=[['mossy_cobblestone', 0.7], ['cobblestone', 0.3]],
+         text=dict(wall='Mossy cobblestone, 3 in 10 plain cobble',
+                   quoin='Mossy stone brick quoins and band',
+                   corbel='Dark oak stair corbels',
+                   roof='Mossy cobblestone roof',
+                   base='Moss block plinth',
+                   feature='Moss block over a spruce door, green banners')),
+    dict(key='seaside', title='O. Blue terracotta seaside',
+         look='Dusty blue terracotta walls, white concrete quoins, quartz corbels, spruce roof',
+         roles=dict(wall='light_blue_terracotta', base='smooth_stone', roof='spruce_planks',
+                    roof_stairs='spruce_stairs', feature='white_concrete',
+                    floor='birch_planks', fence='birch_fence', door='pale_oak_door',
+                    chimney_trapdoor='pale_oak_trapdoor', banner='white_banner'),
+         a=fam('white_concrete', 'quartz_stairs', 'quartz_slab', 'white concrete'),
+         b=fam('quartz_block', 'quartz_stairs', 'quartz_slab', 'quartz'),
+         mix=[['light_blue_terracotta', 1.0]],
+         text=dict(wall='Light blue terracotta walls',
+                   quoin='White concrete quoins and band',
+                   corbel='Quartz stair corbels',
+                   roof='Spruce roof',
+                   base='Smooth stone plinth',
+                   feature='White concrete over a pale oak door, white banners')),
+    dict(key='resin', title='P. Resin brick and pale oak',
+         look='Bright orange resin bricks, stripped pale oak quoins, pale oak roof',
+         roles=dict(wall='resin_bricks', base='resin_block', roof='pale_oak_planks',
+                    roof_stairs='pale_oak_stairs', feature='chiseled_resin_bricks',
+                    floor='pale_oak_planks', fence='pale_oak_fence', door='pale_oak_door',
+                    chimney_trapdoor='pale_oak_trapdoor', banner='black_banner'),
+         a=fam('stripped_pale_oak_log', 'pale_oak_stairs', 'pale_oak_slab', 'pale oak'),
+         b=fam('resin_bricks', 'resin_brick_stairs', 'resin_brick_slab', 'resin brick'),
+         mix=[['resin_bricks', 1.0]],
+         text=dict(wall='Resin brick walls',
+                   quoin='Stripped pale oak quoins and band',
+                   corbel='Resin brick stair corbels',
+                   roof='Pale oak roof',
+                   base='Resin block plinth',
+                   feature='Chiseled resin bricks over the door, black banners')),
+    dict(key='quartz', title='Q. Quartz and dark oak',
+         look='Manor: quartz brick walls, dark oak log quoins and corbels, dark oak roof',
+         roles=dict(wall='quartz_bricks', base='stone_bricks', roof='dark_oak_planks',
+                    roof_stairs='dark_oak_stairs', feature='quartz_pillar',
+                    floor='dark_oak_planks', fence='dark_oak_fence', door='dark_oak_door',
+                    chimney_trapdoor='dark_oak_trapdoor', banner='blue_banner'),
+         a=fam('dark_oak_log', 'dark_oak_stairs', 'dark_oak_slab', 'dark oak log'),
+         b=fam('dark_oak_planks', 'dark_oak_stairs', 'dark_oak_slab', 'dark oak'),
+         mix=[['quartz_bricks', 0.85], ['quartz_block', 0.15]],
+         text=dict(wall='Quartz bricks, some quartz block',
+                   quoin='Dark oak log quoins and band',
+                   corbel='Dark oak stair corbels',
+                   roof='Dark oak roof',
+                   base='Stone brick plinth',
+                   feature='Quartz pillar over a dark oak door, blue banners')),
+    dict(key='lapis', title='R. Lapis and quartz',
+         look='Royal blue: lapis walls, quartz pillar quoins, quartz corbels and roof',
+         roles=dict(wall='lapis_block', base='quartz_bricks', roof='quartz_block',
+                    roof_stairs='quartz_stairs', feature='gold_block',
+                    floor='birch_planks', fence='pale_oak_fence', door='iron_door',
+                    chimney_trapdoor='pale_oak_trapdoor', banner='white_banner'),
+         a=fam('quartz_pillar', 'quartz_stairs', 'quartz_slab', 'quartz pillar'),
+         b=fam('quartz_block', 'quartz_stairs', 'quartz_slab', 'quartz'),
+         mix=[['lapis_block', 1.0]],
+         text=dict(wall='Lapis block walls',
+                   quoin='Quartz pillar quoins and band',
+                   corbel='Quartz stair corbels',
+                   roof='Quartz roof (white)',
+                   base='Quartz brick plinth',
+                   feature='Gold block over an iron door, white banners')),
 ]
 AS_BUILT = dict(key='as_built', title='As built (greymantle)',
                 look='Stone bricks (weathered), diorite quoins, deepslate tile roof')
@@ -304,17 +475,17 @@ def labels(w, rmap, s, info, g):
 
 
 # ---------------------------------------------------------------- sheet
-def sheet(tiles, out):
-    rows_n = (len(tiles) + COLS - 1) // COLS
+def sheet(tiles, out, cols=COLS, header=HEADER):
+    rows_n = (len(tiles) + cols - 1) // cols
     tile_h = max(im.height for im, *_ in tiles) + TITLE_H
     head_h = 80
-    W = 2 * MARGIN + COLS * TILE_W + (COLS - 1) * GAP
+    W = 2 * MARGIN + cols * TILE_W + (cols - 1) * GAP
     Hh = 2 * MARGIN + head_h + rows_n * tile_h + (rows_n - 1) * GAP
     sh = Image.new('RGB', (W, Hh), BG)
     d = ImageDraw.Draw(sh)
-    d.text((MARGIN, MARGIN), HEADER, font=font(44), fill=INK)
+    d.text((MARGIN, MARGIN), header, font=font(44), fill=INK)
     for i, (im, title, sub1, sub2) in enumerate(tiles):
-        r, c = divmod(i, COLS)
+        r, c = divmod(i, cols)
         x = MARGIN + c * (TILE_W + GAP)
         y = MARGIN + head_h + r * (tile_h + GAP)
         d.rounded_rectangle((x - 6, y - 6, x + TILE_W + 6, y + tile_h + 6), 14,
@@ -333,6 +504,20 @@ def split_look(look, width=44):
     while words and len(a) + len(words[0]) + 1 <= width:
         a = (a + ' ' + words.pop(0)).strip()
     return a, ' '.join(words)
+
+
+def count_table(results):
+    """Markdown table of block counts, one column per style."""
+    names = sorted({n for *_, c in results for n in c},
+                   key=lambda n: (-max(c[n] for *_, c in results), n))
+    rows = ['| Block | ' + ' | '.join(s['title'] for s, *_ in results) + ' |',
+            '|---|' + '---:|' * len(results)]
+    for n in names:
+        rows.append(f'| {n} | ' + ' | '.join(fmt(c[n]) if c[n] else '-' for *_, c in results)
+                    + ' |')
+    rows.append('| **Total** | ' + ' | '.join(f'**{fmt(sum(c.values()))}**'
+                                              for *_, c in results) + ' |')
+    return '\n'.join(rows)
 
 
 def main():
@@ -356,27 +541,21 @@ def main():
         render(H.world(w), ortho('front'), p, style=st,
                title=f'{s["title"]}: north (door) elevation')
 
-    # ---- block counts (stdout + markdown)
-    names = sorted({n for *_, c in results for n in c},
-                   key=lambda n: (-max(c[n] for *_, c in results), n))
-    head = '| Block | ' + ' | '.join(s['title'] for s, *_ in results) + ' |'
-    rows = [head, '|---|' + '---:|' * len(results)]
-    for n in names:
-        rows.append(f'| {n} | ' + ' | '.join(fmt(c[n]) if c[n] else '-' for *_, c in results)
-                    + ' |')
-    rows.append('| **Total** | ' + ' | '.join(f'**{fmt(sum(c.values()))}**'
-                                              for *_, c in results) + ' |')
-    table = '\n'.join(rows)
-    print(table)
+    # ---- block counts (stdout + markdown): one table per round, each beside the as-built
+    tables = [count_table(results[:9]), count_table(results[:1] + results[9:])]
+    for t in tables:
+        print(t)
     md = ['# Tall tower house: material and colour styles', '',
           'The ward\'s tall tower house (plot (2, 2)) with the same blocks in the same '
-          'places, re-skinned by role in eight proposed styles. Every palette is a '
-          'proposal (estimate), not yet chosen by Derek; weathering mixes are estimates.', '',
+          'places, re-skinned by role in eighteen proposed styles (A to H, then I to R). '
+          'Every palette is a proposal (estimate), not yet chosen by Derek; weathering '
+          'mixes are estimates.', '',
           'Counts cover the shell: walls, quoins and bands, corbels, roof, plinth, '
           'floors, door, windows, banners, finials, chimney. The plot pad, the furniture, '
           'the stair and the hearths are left out (the same in every style).', '']
     md += [f'- **{s["title"]}**: {s["look"]}.' for s, *_ in results]
-    md += ['', table, '']
+    md += ['', '## Block counts, A to H', '', tables[0], '',
+           '## Block counts, I to R', '', tables[1], '']
     with open(f'{OUT}/{NAME}.md', 'w') as f:
         f.write('\n'.join(md))
     print(f'wrote {OUT}/{NAME}.md')
@@ -391,7 +570,8 @@ def main():
             im = im.resize((TILE_W, round(im.height * TILE_W / im.width)), Image.LANCZOS)
         a, b = split_look(s['look'])
         tiles.append((im, s['title'], a, b))
-    sheet(tiles, f'{OUT}/{NAME}_compare.png')
+    sheet(tiles[:9], f'{OUT}/{NAME}_compare.png')
+    sheet(tiles[:1] + tiles[9:], f'{OUT}/{NAME}_compare_2.png', cols=COLS_2, header=HEADER_2)
 
 
 if __name__ == '__main__':

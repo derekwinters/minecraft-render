@@ -68,7 +68,14 @@ cherry, D deepslate and copper, E blackstone and gold (about 240 gold blocks), F
 coastal (pale oak trim), G mud brick and mangrove, H nether brick and crimson. None reuses the
 earlier cluster rounds' wall materials (diorite, andesite, tuff, stone). Writes one labelled
 iso and one north elevation per style, a comparison sheet and `out/tall_tower_house_styles.md`
-with block counts per style.
+with block counts per style. Then Derek: "Add 10 more." Ten more proposals on the same
+module, each a new wall material and colour: I terracotta and acacia, J end stone and warped
+(teal on cream), K purpur and end stone, L birch and spruce, M bamboo, N mossy cobble ruin,
+O blue terracotta seaside, P resin brick and pale oak, Q quartz and dark oak, R lapis and
+quartz. They get their own sheet, `tall_tower_house_styles_compare_2.png` (as built + I to R),
+and their own block-count table in the notes; the palette gained procedural terracotta, end
+stone, warped, purpur, bamboo, moss, resin, lapis and quartz brick and pillar blocks and seven
+more banner colours.
 
 Then Derek: "The bottom level needs a floor." The ground storey had walked on the plot's grass
 pad inside the walls; it now has its own 2-block floor like every other storey, smooth stone
