@@ -1,10 +1,10 @@
 """The watch tower written in Mason (scenes/greymantle/watch-tower/watch_tower.mason):
 it keeps the form of the Python watch tower (watch_tower.py), which is not changed.
 
-Shared blocks from the ground up: 976 of 1355 cells (0.72) hold a block
-in both, 465 the same block (944 cells before step 111's polished diorite
-coping on the lookout's parapet; the same blocks unchanged, Mason's deck a
-row under the Python's).
+Shared blocks from the ground up: 1081 of 1323 cells (0.82) hold a block
+in both, 641 the same block (976 cells, 465 the same, before Greymantle 67
+stood it on floors 2 thick and its deck at the Python's level; 944 before
+step 111's polished diorite coping on the lookout's parapet).
 
     python -m pytest -q tests/test_mason_watch_tower.py
 """
@@ -66,11 +66,11 @@ class MasonWatchTower(unittest.TestCase):
         lo, hi = K.TX0 - K.OVERHANG, K.TX1 + K.OVERHANG                     # the 9 x 9 platform
         edge = [(x, z) for x in range(lo, hi + 1) for z in range(lo, hi + 1) if x in (lo, hi) or z in (lo, hi)]
         for dy in (2, 1):                                                   # the corbels, then the deck's edge
-            mine = {(x, z): (w.get(x, K.DECK_Y - dy - 1, z).name, w.get(x, K.DECK_Y - dy - 1, z).props) for x, z in edge}
+            mine = {(x, z): (w.get(x, K.DECK_Y - dy, z).name, w.get(x, K.DECK_Y - dy, z).props) for x, z in edge}
             python = {(x, z): (py.get(x, K.DECK_Y - dy, z).name, py.get(x, K.DECK_Y - dy, z).props) for x, z in edge}
-            self.assertEqual(mine, python)                                  # a row lower: Mason's deck is a row lower
+            self.assertEqual(mine, python)                                  # the same rows: the deck on its 2-thick slab
         parapet = lambda wd, y: {(x, z) for x, z in edge if wd.get(x, y, z)}   # noqa: E731
-        self.assertEqual(parapet(w, K.DECK_Y - 1), parapet(py, K.DECK_Y))     # on the edge ring
+        self.assertEqual(parapet(w, K.DECK_Y), parapet(py, K.DECK_Y))         # on the edge ring
 
     def test_the_walled_yard_gate_and_path(self):
         b, y = self.b, self.b.yard

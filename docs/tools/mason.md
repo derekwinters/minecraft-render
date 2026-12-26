@@ -2011,14 +2011,14 @@ at its top; unchanged). Step 60's yard gave it its walled yard:
 theme: greymantle
 site: 1x1 chunks
 at: 7 from left, 7 from front
-box: 7 wide, 7 deep, 6 tall
+box: 7 wide, 7 deep, 5 tall
 storeys: 3
 walls: battered
 corners: stone bricks
-floor: stone bricks, spruce upstairs
+floor: stone bricks, spruce upstairs, 2 thick, under the roof
 door: front
 windows: 3 tall, open, 1 per wall, none at the front, 2 per wall upstairs
-roof: flat, stone bricks, parapet, crenellated, corbelled 1 out, on deepslate brick corbels
+roof: flat, stone bricks, parapet, crenellated, polished diorite coping, corbelled 1 out, on deepslate brick corbels
 yard: 3 wide dirt path to the door, walled, 3 tall, gate
 shed box: 4 wide, 3 deep, 3 tall
 shed at: 1 from left, 12 from front
@@ -2037,15 +2037,17 @@ renders it, with `out/watch_tower_mason_compare.png` beside the Python
 watch tower.
 
 What matches: the 7 x 7 shaft at x, z 7..13 in the back right of the
-plot; three storeys walking at y 0, 7 and 14 (`STOREY_H` 7); the theme's
+plot; three storeys walking at y 0, 7 and 14 (`STOREY_H` 7), each 5 rows
+of wall (`STOREY_CLEAR`) on a slab 2 thick (`FLOOR_T`, Greymantle 67); the theme's
 weathered stone bricks on a cobblestone foot; the dark oak door at x 10;
 the arrow slits, open, 1 wide and 3 tall from a block over each floor,
 one in the middle of each face in the guard room (none over the door)
 and two (columns 2 and 4) a face above, as `SLIT_COLS`; a crenellated
-deck on top, slabs at y 20 under the Python's walking level 21, the
+deck on top, the slab under the roof at y 19..20, walked on at 21
+(`DECK_Y`, Greymantle 67), the
 platform corbelled out a block all round (`OVERHANG`, step 72), 9 x 9, on
-its deepslate brick course and edge ring, block for block a row under
-the Python's as the deck is, the parapet on the ring; the yard
+its deepslate brick course and edge ring, block for block the Python's,
+the parapet on the ring under its polished diorite coping (step 111); the yard
 wall on the plot's edge, 3 rows (`YARD_WALL_H`), a cobblestone row under
 weathered stone bricks; spruce gates at x 9..11 (`GATE_X`); a 3-wide dirt
 path from the gate to the door; the supply shed at x 1..4, z 12..14
@@ -2065,7 +2067,7 @@ What differs, or the Python watch tower has that Mason can't say yet:
 | The pyramid's top a full block with a spruce fence finial; Mason's is a slab | `lookout roof: ..., with a finial` |
 | The parapet 2 rows (merlons) and 1 (crenels) under a diorite slab coping, the brazier and lantern pinnacles; Mason's is 1 row with merlons on it | `roof: flat, ..., parapet 2 tall, coped with polished diorite` (#210) |
 | 3 cobblestone rows up the shaft; Mason's foot is 1 (the battered foot itself is `walls: battered` since step 94, cell for cell) | `walls: ..., cobblestone at the foot 3 high` |
-| The floors 2 thick (5 clear rows); Mason's 1 row, 6 clear | `floor: ..., 2 thick` |
+| ~~The floors 2 thick (5 clear rows)~~ | done, Greymantle 67: `floor: ..., 2 thick, under the roof` |
 | The yard wall's merlons and diorite coping, the gate's posts, lintel and lanterns | `yard: ..., walled, crenellated` |
 | The eave slab over the shed's front; Mason's front is flush (its roof's run a block past the right side matches since step 70, its plate under the high edge since Greymantle 22) | `roof: ..., a slab eave at the front` |
 | The shed's hay, logs, barrels and chest; the well, the trough and the woodpile | decor |
@@ -8473,3 +8475,21 @@ house in the YAML form, its upper storey `storeys: 2`: the ladder from the
 room climbs through its floor (y 1 to 5) and its own ladder goes on up in
 the same column (y 6 to 9) to the storey above. The house and the room are
 as they were; the same lines in Mason build the same blocks.
+
+### Greymantle 67: the watch tower on floors 2 thick, its deck at the Python's level
+
+No new word: the **watch tower** now says its floors as the Python's,
+`box: 7 wide, 7 deep, 5 tall` and `floor: stone bricks, spruce upstairs, 2
+thick, under the roof` (step 79's words): each storey 5 rows of wall on a
+slab 2 thick, still 7 floor to floor, and the slab under the roof its
+deck, walked on at y 21 (`DECK_Y`). The corbel course, the deck's edge
+ring, the parapet, its merlons and their coping all rise a row to the
+Python's, cell for cell.
+
+| Shared with the Python (from the ground up) | Before | After |
+|---|---|---|
+| watch tower | 976 of 1355 cells (0.72), 465 the same block | 1081 of 1323 (0.82), 641 the same |
+
+Not yet: the yard wall's merlons and coping, the gate's posts and
+lanterns, the corner pinnacles, the solid pyramid and its finial. No other
+file's blocks changed.
