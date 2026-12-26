@@ -1646,7 +1646,7 @@ What differs, or the Python stonemason has that Mason can't say yet:
 |---|---|
 | The vault's floor a row lower (y -7) under a ceiling slab at y -2: a ceiling 2 thick | `cellar: ..., ceiling 2 thick` |
 | The vault's deepslate tile course, diorite band and cornice, its polished deepslate floor (Mason's is the walls' deepslate bricks) | `cellar: ..., deepslate tile foot, polished diorite band` (the walls line's words, on the cellar) |
-| The stair down under the back wall, through a vestibule and one iron door; Mason's way down is a ladder in the back right corner | `cellar: ..., stairs down` |
+| The stair down under the back wall, through a vestibule and one iron door; Mason's way down is a ladder in the back right corner | `cellar: ..., stairs down` (#216) |
 | The golem storage: chest columns on a sunken strip, the inner spine, copper chests, hopper columns | decor; later a `room:` word |
 | The back's windows at x 4, 7, 8 and 11 (7 and 8 a pair); Mason spreads four to 4, 6, 9 and 11. The left side's at z 4 and 6; Mason's at 5 and 10 | windows placed each on its own |
 | The door's polished diorite surround and chiseled lintel, the torches beside it | `door: ..., framed with polished diorite` |
@@ -1706,13 +1706,13 @@ What differs, or the Python logging hut has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| The log yard's roof runs on past the hut's front to the plot's edge, over the front yard (z 2..4 here), its posts one in from the back and at that front end | `patio: left, ..., 3 past the front` |
-| The loading door on the log yard side is a pair (2 wide), the front door single; Mason's `2 wide` is for every door on the line | `doors: front, left 2 wide` |
-| The posts are dark oak logs (role `timber`); Mason's are fence of the deck's wood (oak, for coarse dirt) | `patio: ..., dark oak log posts` |
-| The wall plate: a row of stripped spruce logs round the walls' top (y 5), the posts and plate one frame | `walls: ..., stripped spruce log band at the top` |
-| Windows from y 2 (a row over the base course); Mason's start a row above the floor, y 1. The front's at x 7 and 11; Mason spreads them to 7 and 12. The side's at z 8; Mason's at 9 | `windows: ..., 2 up`; windows placed each on its own |
+| The log yard's roof runs on past the hut's front to the plot's edge, over the front yard (z 2..4 here), its posts one in from the back and at that front end | `patio: left, ..., 3 past the front` (#212) |
+| The loading door on the log yard side is a pair (2 wide), the front door single; Mason's `2 wide` is for every door on the line | `doors: front, left 2 wide` (#213) |
+| The posts are dark oak logs (role `timber`); Mason's are fence of the deck's wood (oak, for coarse dirt) | `patio: ..., dark oak log posts` (#217) |
+| The wall plate: a row of stripped spruce logs round the walls' top (y 5), the posts and plate one frame | `walls: ..., stripped spruce log band at the top` (#214) |
+| Windows from y 2 (a row over the base course); Mason's start a row above the floor, y 1. The front's at x 7 and 11; Mason spreads them to 7 and 12. The side's at z 8; Mason's at 9 | `windows: ..., 2 up` (#215); windows placed each on its own |
 | The stack a block wide inside the back wall, its diorite cap block at y 10 and a campfire on it; Mason carries the back wall up with it and caps it with a slab at y 12 | `chimney: ..., 1 wide, not the wall` |
-| The cellar's stair in a vestibule down the west wall, its iron door, the golem storage | `cellar: ..., stairs down`; decor |
+| The cellar's stair in a vestibule down the west wall, its iron door, the golem storage | `cellar: ..., stairs down` (#216); decor |
 | Spruce tie beams and lanterns, shutters, flower pots, the door's lintel and torches; the sawmill, axe rack, log stacks, hand cart, chopping blocks, sawbuck and lantern posts | decor |
 
 ## Seeing a file

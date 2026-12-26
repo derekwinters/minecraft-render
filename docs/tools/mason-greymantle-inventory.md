@@ -27,9 +27,9 @@ numbers are the open GitHub issues for a gap.
 | Nether portal hall | 9 x 6 hall crossed by a taller 7 x 5 bay | nearly | a taller cross wing, buttresses |
 | Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly (`watch-tower/watch_tower.mason`: its walled yard, its shed open on posts, the lookout's roof on posts on its corbelled deck) | the battered foot |
 | Stable | 12 x 5 range, open timber front, low gable, loft; paddock | yes (done: `stable/stable.mason`, its paddock fenced on two sides) | the loft's plank front, the tack door in the open front, the trampled ground |
-| Tall tower house | four storeys, crow-stepped gables, corner turrets | nearly | crow steps, turrets at several corners #185 |
-| Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly | towers at several corners, portico #155 |
-| Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | towers at several corners, colonnade, buttresses (the attic is a set-back storey now) |
+| Tall tower house | four storeys, crow-stepped gables, corner turrets | nearly | crow steps, turrets corbelled out of the corners #185 (towers at several corners are a word now) |
+| Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly | the towers standing a block out of the walls #218, portico #155 (towers at several corners are a word now) |
+| Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | the towers standing out #218, colonnade, buttresses (towers at several corners are a word, and the attic a set-back storey) |
 | Ward keep | 24 x 24 base in three set-back tiers, Gothic windows, spire | nearly (`ward-keep/keep.mason`: the tiers and the spire on its drum) | the gatehouse, walls 3 thick |
 | Barracks | stepped crenellated block on a battered base, outside stairs | no | set-backs that differ side by side (Mason's are the same all round), battered base, outside stairs |
 | Apothecary | round stone kiln under a cone, joined to a hipped shop range | no | round plan, two buildings on a site |
@@ -60,7 +60,7 @@ numbers are the open GitHub issues for a gap.
 | Set-backs that differ side by side | 1 (barracks) | #196 |
 | Buttresses | 4 (armory textured, nether portal, bank large, curtain) | none |
 | Open building or wall on posts | done (`walls: open`, step 63): the watch tower's shed, the stable and the apiary written | #199 |
-| Towers at several corners | 3 (tall tower house, bank small, bank large) | #185 (corbelled turrets) |
+| Towers at several corners | done (`tower: every corner, 3 wide, 3 storeys`, step 75; `the front corners`, 75b): what the three modules still need is the towers standing out (#218) or corbelled (#185) | #200 |
 | Whole-plot cellar | done (`cellar: 4 tall, under the whole site, deepslate bricks`, step 73): the stonemason written | #170 |
 | A wall run and a gate passage | 3 (gatehouse, curtain, mini gate) | none |
 | Winding stairs | 2 (enchanting tower, lighthouse) | none |
@@ -125,3 +125,13 @@ on its posts alone (`walls: open, no beam`, step 67b) gave the **watch
 tower** its lookout roof; it lacks only the corbelling and its battered
 foot.
 
+Steps 73 to 75 closed three gaps: a cellar under the whole plot (#170,
+`cellar: 4 tall, under the whole site, deepslate bricks`), a patio at a
+side (`patio: left, 3 deep, roofed, steep`) and towers at several
+corners (#200, `tower: every corner`, `the front corners`). The
+**stonemason** and the **logging hut** are written. New gaps found on
+the way: a side patio's roof past the house's front (#212), a door of
+its own width on a shared line (#213), a wall plate at the walls' top
+(#214), windows a row higher over a base course (#215), a stair down
+into the cellar (#216, the rest of #170), patio posts of another block
+(#217) and corner towers standing out of the walls (#218, the banks).
