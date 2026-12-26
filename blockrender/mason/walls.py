@@ -744,6 +744,15 @@ def build_buttresses(w, box, keep_out=lambda x, z: False):
             buttress(w, x, z, (dx, dz), rows, box.buttresses, box.foot, box.base)
 
 
+def weather(w, x, y, z, block):
+    """Put `block`'s weathered kind for (x, y, z) there (_weather), and
+    note on the World that it was `block`, weathered: a swap (swap.py)
+    weathers the new block there in its place, as if it had been built."""
+    w.put(x, y, z, _weather(block, x, y, z))
+    put = w.blocks[(x, y, z)]
+    w.__dict__.setdefault('aged', {})[id(put)] = (put, block, (x, y, z))
+
+
 def weather_walls(w, box, wing, more=()):
     """Swap some of the walls' blocks round the house's edge (every storey's,
     and the wing's, and `more`: (x, z) of a yard's wall) for their cracked
@@ -752,4 +761,4 @@ def weather_walls(w, box, wing, more=()):
     edge = {(x, z) for b in rims for x, z, _ in rim(b)} | set(more)
     for (x, y, z), blk in list(w.items()):
         if (x, z) in edge and blk.name in (box.walls, box.foot, box.upstairs):
-            w.put(x, y, z, _weather(blk.name, x, y, z))
+            weather(w, x, y, z, blk.name)

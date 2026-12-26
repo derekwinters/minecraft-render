@@ -175,7 +175,8 @@ def _front(src, n, value, example, read=lambda p: None):
 
 def _block(src, n, words, default=None):
     """A block written in plain words ('stone bricks', 'oak logs', 'stone
-    brick') -> its palette name. A wood alone ('oak') means its planks.
+    brick') -> its palette name. A wood alone ('oak') means its planks,
+    and 'quartz' its block.
     No words: `default`."""
     if not words:
         return default
@@ -183,7 +184,7 @@ def _block(src, n, words, default=None):
         _err(src, n, f"'{words}': 'not' goes only in front of a mark, like 'walls: not weathered' "
                      f"or 'roof: gable, not steep'")
     name = '_'.join(words.split())
-    for guess in (name, name.removesuffix('s'), name + 's', name + '_planks'):
+    for guess in (name, name.removesuffix('s'), name + 's', name + '_planks', name + '_block'):
         if guess in PALETTE:
             return guess
     _err(src, n, f"there is no block called '{words}'.{_hint(name, PALETTE).replace('_', ' ')}")

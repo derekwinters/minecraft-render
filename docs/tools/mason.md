@@ -197,7 +197,7 @@ buildings:
 </td></tr>
 </table>
 
-- The words said once for the whole site go at the top: `theme`, `site`,
+- The words said once for the whole site go at the top: `theme`, `swap`, `site`,
   `ground`, `yard`, and the yard's `plots`, `pens`, `paths`, `fountain`,
   `stores`, `lantern posts` and `dock`. Every other word goes on a building.
 - `buildings:` is the list, one entry per building, each starting `- `.
@@ -249,6 +249,9 @@ buildings:
   `#` notes, and values plain or in quotes. Anchors, tags, text over
   several lines (`|`, `>`) and tabs are refused. A value with `: ` or ` #`
   in it goes in quotes; a comma inside `{ }` too.
+- `swap:` takes a mapping of each block to what it becomes, `swap:
+  {white concrete: pale oak, oak: spruce}`, or a list of swaps, `swap:
+  [white concrete with pale oak]` (see [Swapping a material](#swapping-a-material)).
 - `python -m blockrender.mason to-yaml house.mason` prints a Mason file's
   YAML form (`-o house.mason.yaml` writes it), the note at its top kept.
   Every `.mason` file in the repo converts to a YAML file that builds the
@@ -263,6 +266,7 @@ the YAML form.
 | Word | Example | Means |
 |---|---|---|
 | `theme` | `theme: greymantle` | Optional. The look: what each part is made of when the file doesn't say, read from the theme's file (see [Themes](#themes)). A block written in the file wins. Left out, the theme is `plain`, Mason's own blocks. |
+| `swap` | `swap: white concrete with pale oak, oak with spruce`; YAML `swap: {white concrete: pale oak, oak: spruce}` | Optional, once for the whole site. One block for another, everywhere the build uses it: the blocks the theme gave and the file's own, and what is made of it with it (its stairs, slabs, walls, fences, fence gates, doors, trapdoors and panes); weathered walls weather the new block. Several swaps go on one line with commas; each maps from the block as it was, so they don't chain. A theme file may swap too, for the theme's blocks only; a later swap of the same block wins (see [Swapping a material](#swapping-a-material)). |
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
 | `ground` | `ground: cliff 7 high, 16 back from the front, water 3 deep in front` | Optional, once for the whole site. Ground that isn't flat: the ground rises `7 high` at the row `16 back from the front` (the cliff's face), stone (or `andesite cliff 7 high`) under a row of earth and the grass on top; in front of the face the ground is low, and `water 3 deep in front` makes it water on a gravel bed. `ground: river 27 wide, 3 deep, banks 3 high` runs a river across the site, front to back, in place of a cliff: a channel 27 wide along x, water 3 deep in it on a gravel bed (`sand bed`, `bed of sand` for another block), a bank either side 3 high, stone (or `andesite banks 3 high`) under two rows of earth and the grass, its face sheer or `sloping`, a block up for every block back from the water's edge; it lies under a bridge's middle (with no bridge, the site's), or `22 from left` puts its left edge there. On a river y = 0 is the water's surface under a bridge, which stands on the riverbed with its ends on the banks (see [How a bridge is built](#how-a-bridge-is-built)). Every building, yard part and path stands on the ground where it is. y = 0 is the ground the house stands on (with no house, the low ground in front, or the water's surface), so a house on the clifftop or a bank builds exactly as on a flat site and the low ground is 7 below it. A building stands on one level, all on the clifftop or all in front, never in the water, all on one bank; the yard's fence and lane stop at the water. Left out, the site is one flat layer of grass. |
 | `box` | `box: 7 wide, 5 deep, 4 tall`; YAML `box: {wide: 7, deep: 5, tall: 4}` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). `6 tall at the top` gives the top storey walls of their own height, a bell stage or a lantern's shaft (`box: 11 wide, 11 deep, 4 tall, 5 tall at the top`; `top storey 6 tall` the same); it needs 2 storeys or more, and is not a half storey. `6, 4 and 5 tall` gives each storey its own height in turn, from the ground up, one for each storey (`box: 26 wide, 10 deep, 6, 4 and 5 tall` with `storeys: 3`); not with a half storey or `at the top`. |
@@ -1832,6 +1836,91 @@ chimney: deepslate bricks
   door), `patio`, `balcony` (its fence is the block's wood), `windows`,
   `trim`, `roof` (the tower's and the wing's roof too) and `chimney`.
 
+### Swapping a material
+
+`swap:` changes one block for another everywhere a house uses it, so a
+theme's look can change one material at a time:
+
+```
+theme: timber
+box: 7 wide, 5 deep, 4 tall
+door: front
+roof: gable
+swap: calcite with quartz, spruce with dark oak
+```
+
+is the timber house with quartz in place of the calcite plaster, and a
+dark oak roof, door and trim in place of spruce
+(`theme05_swap.mason`, with a pair render beside the timber house).
+
+- **What is made of a block goes with it.** `swap: spruce with dark oak`
+  turns the roof's spruce stairs and slabs, the spruce door, fences,
+  fence gates and trapdoors into dark oak ones (and `glass with purple
+  stained glass` the glass panes): each kind both blocks have, walls
+  and panes included. A wood alone (`oak`) is its planks, as on every
+  line; its logs are a block of their own (`swap: oak logs with spruce
+  logs`). A kind named on its own (`oak slab with spruce slab`) swaps alone, and
+  wins over the kind its whole block would bring.
+- **Several swaps, one line.** `swap: white concrete with pale oak, oak
+  with spruce`; `swaps:` is the same word. Swaps on a line don't chain:
+  each maps from the block as it was, so `oak with spruce, spruce with
+  birch` turns oak to spruce and spruce to birch, not oak to birch.
+- **Weathered walls weather the new block.** The swap comes before the
+  weathering: `walls: stone bricks, weathered` with `swap: stone bricks
+  with deepslate bricks` mixes cracked deepslate bricks into the walls
+  in Mason's pattern, as if the house were built of deepslate bricks;
+  with quartz, which has no cracked or mossy kind, the walls are plain
+  quartz.
+- **In a theme file too.** A theme's `swap:` line changes the blocks the
+  theme gives (plain's, for the parts it leaves out, included) and
+  nothing the house file names itself. A house's own `swap:` changes
+  every block of the build, the theme's and its own. So blocks are
+  settled in this order: the theme's lines, the swaps of the theme it
+  starts from, its own swaps, the house's own lines, the house's swaps
+  and last the command line's `--swap`. A later swap of the same block
+  wins, with no error: `swap: spruce with mangrove` in a house whose
+  theme swaps spruce with dark oak makes the theme's spruce mangrove.
+  The house's and the command line's swaps are one set (`--swap` wins
+  for the same block, and they don't chain); a house swap also changes
+  a block a theme swap made (theme `spruce with dark oak`, house `dark
+  oak with mangrove`: mangrove).
+- **A theme built on another.** A theme file may start with `theme:
+  NAME`: it reads that theme first, in place of plain, then its own
+  lines win and its swaps apply to everything it gives:
+
+  ```
+  # scenes/examples/mason/harbour.theme
+  theme: timber
+  walls: white concrete, stone bricks at the foot
+  swap: oak with pale oak, spruce with dark oak
+  ```
+
+  (`theme05b_theme_built_on_another.mason` builds the theme 3 house in
+  it.) A ring of themes starting from each other is an error that names
+  them: `a.theme:1: themes can't start from each other in a ring:
+  a.theme -> b.theme -> a.theme`.
+- **Mistakes**, at the swap's line: a block Mason doesn't know (`there
+  is no block called 'spruse'`), a block swapped with itself, the same
+  block swapped twice, a whole block swapped with stairs or a slab
+  (`swap like for like`), and a new block that lacks a kind the build
+  has: `swap: oak with cherry` on a house with a gable roof says
+  `there are no slabs of 'cherry', and the build has oak slab (from
+  swapping 'oak')`. A theme's swap is checked against what the house
+  builds, so a theme that swaps spruce for a wood with no doors is fine
+  for a house with no door. (A house that names that same block itself,
+  `door: front, spruce`, gets the theme's message too: the build can't
+  tell the two apart.)
+- **In the YAML form** `swap:` is said at the top of the file, as a
+  mapping of each block to what it becomes, `swap: {white concrete: pale
+  oak, oak: spruce}`, or a list, `swap: [white concrete with pale oak,
+  oak with spruce]` (or `- ` items under it); `to-yaml` writes the
+  mapping.
+- **From the command line,** `python -m blockrender.mason render
+  house.mason --swap "white concrete=quartz" --swap "oak=spruce"`
+  builds the file and renders it (`out/house_iso.png`; `--view front`,
+  `-o`), each `--swap` said after the file's own swaps (it wins for the same block). From Python,
+  `compile_file(path, swaps=['white concrete=quartz'])`.
+
 ## Toward greymantle: the farmhouse cottage
 
 Which greymantle modules Mason can write today, and the words each still
@@ -2957,8 +3046,10 @@ only `_iso.png` and `_front.png`, labelling the lines a theme gave a
 block to: `walls (theme): ...` for a line all from the theme, and
 `door: front  (theme: dark oak)` for the block of a line the file
 wrote. A theme file built on another ("the theme 2 house") in another
-theme, or turning the theme's marks off with `not`, also gets
-`_pair.png`: both houses side by side. The greymantle module scenes
+theme, turning the theme's marks off with `not`, or swapping its blocks
+with `swap:`, also gets `_pair.png`: both houses side by side; a theme
+label then says what a swap made of the theme's block (`theme: dark oak
+for spruce`). The greymantle module scenes
 (`*_mason.py`) break a long line's label at its commas into a few
 labels under one another at the same point
 (`scenes/greymantle/mason_labels.py`), so each render stays near 1800
@@ -2979,7 +3070,8 @@ its error messages) and how it is built (where its blocks go).
 | `words.py` | The list of words, in the order of the word table above (the order `Words Mason knows: ...` lists them), their other names (`stories:`), words that belong on another line (`hearth:`), and reading a file line by line. |
 | `reading.py` | Helpers every reader shares: splitting a line into parts, a block in plain words, a number, a size, a place or corner, and the error message with the file and line. |
 | `geometry.py` | Shapes more than one word builds with: a storey, a door's spot in the middle of a wall, a wall's run between its corners, windows spread along it, a lean-to, posts and a fence. |
-| `theme.py` | `theme:`: finding a theme's file, reading it over plain's, the words a theme can set (`LOOKS`) and the marks it may carry (`MARKS`). `compiler.py` gives each part the file names no block for the theme's (`given_by_theme`). The theme files of the library are in `themes/` (`plain.theme`). |
+| `theme.py` | `theme:`: finding a theme's file, reading it over plain's, the words a theme can set (`LOOKS`) and the marks it may carry (`MARKS`). `compiler.py` gives each part the file names no block for the theme's (`given_by_theme`). The theme files of the library are in `themes/` (`plain.theme`). A theme file may start from another (`theme: timber`) and swap blocks. |
+| `swap.py` | `swap:`: reading a swap line (`read_swap`) and `--swap` (`read_cli`), layers merged with the later swap winning (`merge`), the kinds a block takes with it (`family`: stairs, slabs, walls, fences, gates, doors, trapdoors, panes), swapping a theme's blocks (`swap_blocks`) and every block of a build (`swap_world`, which `compile_text` runs last, weathering a weathered block again from its new block: `walls.weather` notes each one). |
 | `site.py` | `site:` and `at:`: the plot, where the house stands, and the grass and earth. |
 | `dock.py` | `dock:`: the walkway, its fingers and slips, the piles, the posts and the rail, on the water at the cliff's foot. |
 | `ground.py` | `ground:`: a cliff and water, or a river and its banks (`place_river`, where it lies); `level(site, x, z)`, the walking level anywhere on the site; `reshape`, setting a site built flat on its ground; `on_ground`, laying a yard part on the ground where it stands. |
@@ -4167,6 +4259,35 @@ same blocks as after theme 4.
 | `roof: gable, not stepp`: "there is no block called 'not stepp'" | "'not stepp': 'not' goes in front of a mark this line can have: steep, parapet, shed on the wing. Did you mean 'steep'?" | A misspelt mark after `not` is not a block; the message lists the line's marks. |
 | `corners: not oak`: "there is no block called 'not oak'" | "'not oak': 'not' goes only in front of a mark, like 'walls: not weathered' or 'roof: gable, not steep'" | `not` turns marks off, not blocks. |
 | `roof: deepslate tiles, parapet` in a theme: "a theme line says one block, like 'roof: deepslate tiles'" | "a theme line says one block and may add 'steep', like 'roof: deepslate tiles, steep'" | The message shows the one mark the line may carry. |
+
+### Theme 5: swapping a material
+
+Added a word, `swap:` (see [Swapping a material](#swapping-a-material)),
+for a house file and a theme file, themes that start from another
+(`theme: timber` in a theme file), the YAML mapping and list forms, and
+`python -m blockrender.mason render --swap`. New examples:
+`theme05_swap.mason` (the theme 3 house with two blocks swapped) and
+`theme05b_theme_built_on_another.mason` with `harbour.theme` beside it,
+each with a pair render.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `swap: white concrete with pale oak` | yes | Reads as said aloud; the block first, then what it becomes. |
+| `replace:`, `instead of:` | no | `swap` is one short word; `instead of` reads backwards with the old block second. |
+| `white concrete -> pale oak`, `white concrete: pale oak` | no | Symbols where a word does; a second colon on a line. The YAML mapping says it that way, where it is plain YAML. |
+
+| Choice | Why |
+|---|---|
+| a swap takes the block's stairs, slabs, walls, fences, gates, doors and trapdoors | "Use pale oak instead of oak" means the oak roof's stairs too; a swap that left them would need a line per kind. |
+| logs are not a kind of planks | A wood's logs and planks are two blocks a theme sets on two lines (`corners: oak logs`, `floor: oak`); swap each as wanted. |
+| the theme's swaps change only the theme's blocks; the house's every block | A theme is "the lines a house leaves out", so its swaps can only reach those; a house's swap is the last word on its own build. |
+| a theme's missing kind is a mistake only if the house builds it | A theme must not make an error at a house that never used the part (as with its marks). |
+| swaps on a line don't chain | `oak with spruce, spruce with oak` swaps the two; each swap reads the block as it was. |
+| a later swap of the same block wins, across layers, with no error | A house can change a theme's choice as it changes a theme's block; the command line can try a block without editing the file. |
+| a swap comes before the weathering | Weathered walls of the new block look as if built of it (its own cracked and mossy kinds, in Mason's fixed pattern). Mason notes each block it weathers, and the swap weathers the new block there. |
+| a wood's panes and a glass's panes go with it | `glass with tinted glass` should not leave plain panes in the windows. |
+
+Every step file still compiles to exactly the same blocks.
 
 ### Greymantle 1: the farmhouse cottage
 

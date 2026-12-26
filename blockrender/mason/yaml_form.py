@@ -19,7 +19,8 @@ a second building, as the lines that start with its name are in Mason.
 Each key is a Mason word, and its value the text after the word's colon,
 so every word works as it does on a Mason line. A few words also take a
 short mapping (FORMS), turned into that same text. A word said more than
-once (a second set of towers) takes a list.
+once (a second set of towers) takes a list. `swap:` also takes a mapping
+of each block to what it becomes, or a list of swaps.
 
 `parse_yaml` gives what `words.parse` gives, each key read by its word's
 reader with the key's line number; `to_yaml` writes a Mason file's YAML
@@ -253,8 +254,27 @@ def mapping_text(src, word, node, written):
 
 
 # ------------------------------------------------------------------ reading
+def _swaps(src, node, written):
+    """`swap: {white concrete: pale oak, oak: spruce}` or `swap: [white
+    concrete with pale oak]` -> 'white concrete with pale oak, oak with spruce'."""
+    if isinstance(node, Mapping):
+        out = []
+        for k, v in node.items:
+            if not isinstance(v, Scalar) or not v.text.strip():
+                _err(src, k.line, f"'{_key_text(k)}:' in the {written} mapping is the one block it becomes, "
+                                  f"like '{written}: {{white concrete: pale oak}}'")
+            out.append(f'{_key_text(k)} with {v.text.strip().lower()}')
+        return node.line, ', '.join(out)
+    if not node.items or not all(isinstance(i, Scalar) for i in node.items):
+        _err(src, node.line, f"'{written}:' is a list of swaps, each like 'white concrete with pale oak', or a "
+                             f"mapping, like '{written}: {{white concrete: pale oak}}'")
+    return node.line, ', '.join(i.text.strip().lower() for i in node.items)
+
+
 def _value(src, word, node, written):
     """A key's value -> (line number, the text of its Mason line)."""
+    if word == 'swap' and isinstance(node, (Mapping, Sequence)):
+        return _swaps(src, node, written)
     if isinstance(node, Mapping):
         return node.line, mapping_text(src, word, node, written)
     if isinstance(node, Sequence):
@@ -352,6 +372,16 @@ def _yaml_scalar(text):
     return text if plain else '"' + text.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
 
+def _swap_map(said):
+    """'white concrete with pale oak, oak with spruce' -> '{white concrete:
+    pale oak, oak: spruce}', the swap's YAML mapping; '' when a part
+    doesn't read back plain."""
+    pairs = [re.fullmatch(r'(.+?)\s+with\s+(.+)', p) for p in re.split(r',|\band\b', said) if p.strip()]
+    if not pairs or not all(pairs) or any(set(x) & _SPECIAL for m in pairs for x in (m[1].strip(), m[2].strip())):
+        return ''
+    return '{' + ', '.join(f'{m[1].strip()}: {m[2].strip()}' for m in pairs) + '}'
+
+
 def to_yaml(text, src='<text>'):
     """A Mason file's YAML form: the same words and values, the shared ones
     at the top, each building an entry in `buildings:` (the house first),
@@ -374,7 +404,9 @@ def to_yaml(text, src='<text>'):
         rows = []
         for bare, values in keys.items():
             into = top if not name and _known(bare) in SHARED else rows
-            if len(values) > 1:
+            if _known(bare) == 'swap' and len(values) == 1 and _swap_map(values[0]):
+                into.append(f'{bare}: {_swap_map(values[0])}')
+            elif len(values) > 1:
                 into.append(f'{bare}:')
                 into += [f'  - {_yaml_scalar(v)}' for v in values]
             else:
