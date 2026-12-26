@@ -350,4 +350,28 @@ def draw(b, v, path):
         cam, opts['style'] = iso(corner), Style(ao=0.3)
     else:
         cam, opts['ruler'], opts['grid'] = ortho(corner), True, True
-    render(world, cam, path, title=v.title, labels=labs, min_long_side=T.canvas(labs), **opts)
+    render(world, cam, path, title=v.title, labels=labs, min_long_side=long_side(world, v, labs), **opts)
+
+
+WIDE = 48                        # blocks across past which a picture grows with the build
+PX_WIDE = 12                     # px a block a wide build keeps between the label columns
+LONGEST = 3200                   # px: the longest side a wide build grows to
+
+
+def long_side(world, v, labs):
+    """The picture's long side: T.canvas's, or for a build more than WIDE
+    blocks across the view (a long site, a cliff dock, a path showcase),
+    wide enough to keep it about PX_WIDE px a block beside the label columns."""
+    base = T.canvas(labs)
+    clip = v.options.get('clip') or {}
+    pts = [k for k, _ in (world.clipped(**clip) if clip else world).items()]
+    if not pts:
+        return base
+    span = lambda i: max(p[i] for p in pts) - min(p[i] for p in pts) + 1   # noqa: E731
+    kind, corner = v.camera
+    across = ((span(0) + span(2)) * 0.87 if kind == 'iso' else
+              span(2) if corner in ('left', 'right') else span(0))
+    if across <= WIDE:
+        return base
+    cols = 18 * sum(max([len(lb.text) for lb in labs if lb.side == side] or [0]) for side in ('left', 'right'))
+    return int(min(LONGEST, max(base, cols + PX_WIDE * across)))
