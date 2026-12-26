@@ -108,12 +108,17 @@ def on_the_ground(b, lb):
 def roof_point(b):
     """The middle of the roof's front (or left) slope, for its label."""
     x, r = b.box, b.roof
+    if r.finial_top:                                  # the finial on the spire's top, in the middle
+        sx, sz, d = deck_spire_square(x.storey_box(x.storeys - 1), r) if r.spire else (x.x0, x.z0, x.width)
+        return (sx + d / 2, r.finial_top + 0.5, sz + d / 2)
     tf = top_front(b)
     if tf and r.style == 'flat' and not r.parapet and not r.spire:   # the slabs' front edge on the top tier
         return (tf[0] + 0.5, r.ridge_y + 0.25, tf[1])
     if r.spire:                                       # the spire's eave, over the middle of its front
         sx, sz, d = deck_spire_square(x.storey_box(x.storeys - 1), r)
         return (sx + d / 2, r.ridge_y + r.drum + 2.5, sz)           # its first ring's front, over the merlons
+    if r.deck_roof:                                   # the roof on the deck: its top, in the middle
+        return ((x.x0 + x.x1 + 1) / 2, r.deck_roof_top + 0.5, (x.z0 + x.z1 + 1) / 2 + 1)
     if r.parapet:                                     # the slabs (or the floor's top), inside the ring
         return ((x.x0 + x.x1 + 1) / 2, r.ridge_y + (1 if x.lid else 0.5), (x.z0 + x.z1 + 1) / 2)
     if r.style == 'spire':                            # halfway up its front
@@ -135,8 +140,12 @@ def roof_point(b):
 
 def roof_fact(roof, box=None):
     """What Mason worked out about a roof, for its label."""
+    if roof.finial_top:
+        return f'its point at y = {roof.spire_top or roof.ridge_y}, the finial to y = {roof.finial_top}'
     if roof.spire:
         return f'its point at y = {roof.spire_top}'
+    if roof.deck_roof:
+        return f'deck at y = {roof.ridge_y}; the {roof.deck_roof} on it, its top at y = {roof.deck_roof_top}'
     if roof.parapet and box is not None and box.lid:
         return f'deck: the floor under the roof, its top at y = {roof.ridge_y}; parapet at y = {roof.ridge_y + 1}'
     if roof.parapet:

@@ -81,7 +81,7 @@ SIDES = {'front': 'at the front', 'back': 'at the back', 'left': 'on the left', 
 WINDOW_KEYS = ('per wall', 'tall', 'wide', 'up', 'block', 'arched', *SIDES, *(f'{k} rows' for k in SIDES),
                'between the columns', 'towers', 'slits')
 LISTS = (*SIDES, *(f'{k} rows' for k in SIDES), 'towers')   # the keys that may take a [ ] of numbers
-ROOF_LISTS = ('stages', 'stepping in', 'chamfers')           # the roof's
+ROOF_LISTS = ('stages', 'stepping in', 'chamfers', 'topped with')           # the roof's
 
 
 def _and(nums):
@@ -143,6 +143,9 @@ def _roof(src, n, said):
         if k in said:
             v = said.pop(k)[0]
             out.append(words.format(_and(v) if isinstance(v, list) else v))
+    if 'topped with' in said:                          # [polished diorite, amethyst block]: layers bottom up
+        v = said.pop('topped with')[0]
+        out.append('topped with ' + (' then '.join(v) if isinstance(v, list) else v))
     return out
 
 
@@ -201,7 +204,7 @@ FORMS = {   # the words that take a short mapping, its keys, and an example
                            ('block', 'arched', 'towers', 'slits', 'between the columns'))),
                 '{per wall: 2, tall: 2}'),
     'roof': (_roof, ('style', 'block', 'ridge', 'steep', 'flush', 'solid', 'stages', 'first', 'stepping in',
-                     'chamfers'), '{style: gable, block: oak}'),
+                     'chamfers', 'topped with'), '{style: gable, block: oak}'),
     'walls': (_walls, ('block', 'foot', 'upstairs', 'weathered'), '{block: stone bricks, foot: cobblestone}'),
     'storeys': (_storeys, ('count', 'set back'), '{count: 2}'),
 }

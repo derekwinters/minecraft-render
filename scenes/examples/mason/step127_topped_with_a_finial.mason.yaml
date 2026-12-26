@@ -1,0 +1,30 @@
+# Step 127: a finial (roof: {..., topped with: [...]}): the step 124 house,
+# its spire's needle topped with polished diorite, an amethyst block and
+# an amethyst cluster, a layer a row, as the greymantle enchanting tower's
+# finial. On a wider top each layer is a block in from the one under it,
+# as the ward keep's iron blocks and beacons on its pyramid. It says what
+# the line '..., topped with polished diorite then amethyst block then
+# amethyst cluster' says.
+site: 1x1 chunks
+buildings:
+  - name: house
+    box: {wide: 11, deep: 11, tall: 4}
+    plan: octagon
+    storeys: 2
+    raised: 1 block on cobblestone
+    walls: stone bricks, cobblestone at the foot, polished diorite band at the upper floor
+    floor: spruce, under the roof
+    door: {wall: front, block: oak}
+    windows: 1 per wall, glass panes, 2 tall
+    roof:
+      style: spire
+      block: deepslate tiles
+      stages:
+        - {rows: 1, out: 1, chamfer: 4}
+        - {rows: 2, chamfer: 3}
+        - {rows: 3, chamfer: 3}
+        - {rows: 3, chamfer: 2}
+        - {rows: 3, chamfer: 2}
+        - {rows: 3, chamfer: 1}
+        - {rows: 3, chamfer: 0}
+      topped with: [polished diorite, amethyst block, amethyst cluster]

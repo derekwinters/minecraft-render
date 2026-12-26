@@ -3049,3 +3049,48 @@ outputs = [
   { glob = "out/mason_step125_drum_two_thick_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step125_drum_two_thick_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step126-hip-roof-on-the-deck"
+title = "Mason step 126: a hip roof on the deck"
+scene = "mason/step126_hip_roof_on_the_deck.mason.yaml"
+outputs = [
+  { glob = "out/mason_step126_hip_roof_on_the_deck_iso.png", caption = "Isometric view: a low hip roof of deepslate tiles on the deck, inside the parapet, behind the towers' tops" },
+  { glob = "out/mason_step126_hip_roof_on_the_deck_front.png", caption = "Front elevation with rulers: the hip's top at y 14" },
+  { glob = "out/mason_step126_hip_roof_on_the_deck_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step126_hip_roof_on_the_deck_top.png", caption = "Plan from above: the hip 12 x 6, the front row of the deck clear" },
+  { glob = "out/mason_step126_hip_roof_on_the_deck_arch.png", caption = "The arched door, close up, from the front" },
+]
+
+[[render]]
+id = "mason-step127-topped-with-a-finial"
+title = "Mason step 127: a finial on a spire"
+scene = "mason/step127_topped_with_a_finial.mason.yaml"
+outputs = [
+  { glob = "out/mason_step127_topped_with_a_finial_iso.png", caption = "Isometric view: polished diorite, an amethyst block and an amethyst cluster on the spire's needle" },
+  { glob = "out/mason_step127_topped_with_a_finial_front.png", caption = "Front elevation with rulers: the finial y 28 to 30" },
+  { glob = "out/mason_step127_topped_with_a_finial_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step127_topped_with_a_finial_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step127b-beacon-on-the-spire"
+title = "Mason step 127b: a beacon on a spire in stages"
+scene = "mason/step127b_beacon_on_the_spire.mason"
+outputs = [
+  { glob = "out/mason_step127b_beacon_on_the_spire_iso.png", caption = "Isometric view: an iron block and a beacon on the spire's flat top, each layer a block in" },
+  { glob = "out/mason_step127b_beacon_on_the_spire_front.png", caption = "Front elevation with rulers: the beacon at y 24" },
+  { glob = "out/mason_step127b_beacon_on_the_spire_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step127b_beacon_on_the_spire_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step128-corner-pinnacles"
+title = "Mason step 128: corner pinnacles"
+scene = "mason/step128_corner_pinnacles.mason"
+outputs = [
+  { glob = "out/mason_step128_corner_pinnacles_iso.png", caption = "Isometric view: a pinnacle of polished diorite and a lantern on each corner of every parapet" },
+  { glob = "out/mason_step128_corner_pinnacles_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step128_corner_pinnacles_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step128_corner_pinnacles_top.png", caption = "Plan from above, chunk edges dashed" },
+]
