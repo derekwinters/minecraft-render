@@ -23,7 +23,7 @@ class PalespireStore(unittest.TestCase):
 
     def test_the_hall(self):
         x = self.b.box
-        self.assertEqual((x.width, x.depth, x.storeys), (9, 11, 1))   # USER: one storey and a tower
+        self.assertEqual((x.width, x.depth, x.storeys), (7, 9, 1))    # USER: one storey and a tower; 7 x 9 after "Try a smaller box"
         self.assertEqual(x.height, 4)                    # USER: 4 blocks of open air
         self.assertEqual(x.top - x.base + 1, 4)          # 4 rows of wall over the floor, all air inside
         cx, cz = (x.x0 + x.x1) // 2, (x.z0 + x.z1) // 2
@@ -36,7 +36,7 @@ class PalespireStore(unittest.TestCase):
     def test_the_palespire_blocks(self):
         x, r = self.b.box, self.b.roof
         self.assertEqual((x.walls, x.foot, x.floor), ('stone', 'stone_bricks', 'spruce_planks'))
-        self.assertTrue(r.steep)
+        self.assertFalse(r.steep)                       # USER: "more shallow roof pitch": the store turns the theme's steep off
         self.assertIn('deepslate_brick_stairs', self.blocks)
         self.assertFalse(x.weathered)                    # palespire weathers low down only, Mason up the whole wall
 
@@ -45,7 +45,8 @@ class PalespireStore(unittest.TestCase):
         self.assertEqual(t.place, 'front left')
         self.assertGreater(t.box.top, r.ridge_y)
         self.assertGreaterEqual(t.box.top - r.ridge_y, 3)      # clearly above the lower ridge
-        self.assertGreaterEqual((t.roof_y + 1) / t.wide, 5)   # at least the castle tower's 5 : 1
+        self.assertEqual((t.wide, t.storeys), (3, 3))          # USER: "Probably shorter tower too"
+        self.assertGreaterEqual((t.roof_y + 1) / t.wide, 5)   # still at least the castle tower's 5 : 1
 
     def test_no_greymantle(self):
         for path in ('palespire.theme', os.path.join('store', 'store.mason')):

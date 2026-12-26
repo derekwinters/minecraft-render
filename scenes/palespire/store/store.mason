@@ -1,21 +1,23 @@
-# The Palespire store in Mason: a one-storey stone shop hall with a steep
-# deepslate brick roof and a slender tower at its front-left corner. It
-# sells netherite upgrades, netherrack, cobblestone and dirt, and copper,
+# The Palespire store in Mason: a one-storey stone shop hall with a gently
+# pitched deepslate brick roof and a slender tower at its front-left corner.
+# It sells netherite upgrades, netherrack, cobblestone and dirt, and copper,
 # with room for goods to come (USER: the goods list). Built only with the
 # words Mason has today; what the design needs that Mason can't say yet
 # (pointed arches, pilasters, corbelled turrets, cone spires, the shop's
 # counters, a way up the tower) is listed in README.md.
 # Sources: the goods are USER; one storey and a tower are USER ("Make it one
 # story and a tower"); the 4 blocks of open air are USER ("Interior should be
-# 4 blocks of open air height"); the smaller footprint is an ESTIMATE after
-# the user's "way bigger than we want"; the rest are ESTIMATES in the
-# palespire proportions (the style README, "What makes it Palespire").
+# 4 blocks of open air height"); the smaller box, the shallower roof and the
+# shorter tower follow the user's "Try a smaller box and more shallow roof
+# pitch. Probably shorter tower too" (USER), their sizes ESTIMATES; the rest
+# are ESTIMATES in the palespire proportions (the style README, "What makes
+# it Palespire").
 theme: palespire                    # scenes/palespire/palespire.theme
 site: 1x1 chunks                    # ESTIMATE: one 16 x 16 chunk, the smallest plot
-box: 9 wide, 11 deep, 4 tall per storey    # USER: 4 blocks of open air; ESTIMATE: 9 x 11 after "way bigger than we want"
+box: 7 wide, 9 deep, 4 tall per storey     # USER: 4 blocks of open air; ESTIMATE: 7 x 9 after "Try a smaller box"
 storeys: 1                          # USER: "Make it one story and a tower": the shop is the one floor
-doors: front and back, 2 wide       # ESTIMATE: a double shop door; a double goods door at the back
-windows: 2 per wall, 2 tall        # ESTIMATE: 2-tall slits, as many as the small walls hold
+doors: front and back, 1 wide       # ESTIMATE: one door, centred in the 7-wide front; the goods door at the back
+windows: 2 per wall, 2 tall        # ESTIMATE: 2-tall slits, one each side of the doors, two down each side
 trim: yes                           # stone brick lintels and sills (theme)
-roof: gable, ridge front to back    # steep deepslate bricks (theme): the gable faces the street
-tower: front left, 3 wide, 4 storeys   # USER: a tower; ESTIMATE: 3 wide and 4 storeys, clear of the ridge (3 storeys only reach it)
+roof: gable, ridge front to back, not steep   # USER: "more shallow roof pitch": the normal pitch, not the theme's steep; deepslate bricks (theme); the gable faces the street
+tower: front left, 3 wide, 3 storeys   # USER: a tower, "Probably shorter tower too"; ESTIMATE: 3 wide, 3 storeys, walls 6 clear of the ridge (2 storeys clear it by 1)

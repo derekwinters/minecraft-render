@@ -66,9 +66,9 @@ def front_labels(b, view):
     _, (wx, wy, wz) = window(b, 'front')
     elev = view != 'iso'
     out = [
-        L(said(b, 'theme'), (mid + 2, x.top + 5.5, x.z0), side='right'),
+        L(said(b, 'theme'), (mid + 1, x.top + 1.5, x.z0), side='right'),
         L(said(b, 'box'), (x.x1 + (0.5 if elev else 1), x.base + 2.5, x.z0), side='right'),
-        L(said(b, 'door') + '  (front pair)', (fx + 1, x.base + 1, fz), side='right'),
+        L(said(b, 'door') + '  (the shop door)', (fx + 0.5, x.base + 1, fz), side='right'),
         L(said(b, 'windows'), (wx + 0.5, wy + b.windows.tall / 2, wz), side='right'),
         L(said(b, 'trim') + '  (stone brick sills and lintels)', (wx + 0.5, wy + b.windows.tall + 0.5, wz), side='right'),
         L(said(b, 'roof') + f'  (ridge at y = {r.ridge_y})', (mid, r.ridge_y + 0.5, x.z0 - 1), side='right'),
@@ -78,8 +78,8 @@ def front_labels(b, view):
           (x.x0 + 3.5, x.top + 0.5, x.z0), side='left'),
         L('walls (theme): stone, stone bricks at the foot', (x.x0 + 2.5, x.base + 0.9, x.z0) if elev
           else (x.x0, x.base + 0.5, x.z0 + x.depth - 2.5), side='left'),
-        L('corners (theme): stone bricks', (x.x0 + 0.5, x.base + 3.5, x.z0) if elev
-          else (x.x0, x.base + 2.5, x.z0), side='left'),
+        L('corners (theme): stone bricks', (x.x0 + 0.5, x.base + 2, x.z0) if elev
+          else (x.x0, x.base + 1.5, x.z0), side='left'),
     ]
     if elev:                                          # left leaders cross the y ruler: between its numbers
         out = [L(lb.text, (lb.at[0], round(lb.at[1]), lb.at[2]), side=lb.side) if lb.side == 'left' else lb
@@ -92,9 +92,9 @@ def back_labels(b):
     bx, _, bz = b.door.at['back']
     (rx, ry, rz), _ = window(b, 'right', 0)
     return [
-        L(said(b, 'door') + '  (back pair: the goods door)', (bx + 1, x.base + 1, bz + 1), side='left'),
+        L(said(b, 'door') + '  (back: the goods door)', (bx + 0.5, x.base + 1, bz + 1), side='left'),
         L(said(b, 'windows') + '  (every wall)', (rx + 1, ry + 0.5, rz + 0.5), side='right'),
-        L(said(b, 'roof') + f'  (steep, from the theme)', (x.x1 - 3, r.ridge_y - 6, (x.z0 + x.z1) / 2),
+        L(said(b, 'roof') + '  (the normal pitch: the theme\'s steep turned off)', (x.x1 - 1, r.ridge_y - 0.5, (x.z0 + x.z1) / 2),
           side='right'),
         L(said(b, 'tower') + f'  (hip roof, top y = {b.tower.roof_y})', (t.x0 + 2.5, b.tower.roof_y, t.z0 + 2.5),
           side='left'),
@@ -109,7 +109,7 @@ def side_labels(b):
     return [
         L(said(b, 'box') + f'  ({x.depth} deep)', (x.x0, x.base + 0.5, (x.z0 + x.z1) / 2 + 2), side='right'),
         L(said(b, 'windows'), (lx, ly + 1.5, lz + 1), side='right'),
-        L(said(b, 'roof') + f'  (ridge at y = {r.ridge_y})', (x.x0, r.ridge_y - 4, (x.z0 + x.z1 + 1) / 2 + 4),
+        L(said(b, 'roof') + f'  (ridge at y = {r.ridge_y})', (x.x0, r.ridge_y - 1.5, (x.z0 + x.z1 + 1) / 2 + 2),
           side='right'),
         L(said(b, 'tower') + f'  (top y = {b.tower.roof_y})', (t.x0, t.top - 1, t.z0 + 2.5), side='left'),
     ]
