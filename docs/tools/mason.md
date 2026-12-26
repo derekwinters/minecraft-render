@@ -8195,3 +8195,25 @@ unchanged. Every earlier file still compiles to exactly the same blocks.
 The step pictures' parapet label now gives the merlons' row from the top
 storey's top row, right over a floor under the roof too (it said a row low
 there), and a walk's label its coping.
+
+### Greymantle 66: the gatehouse's machicolations
+
+Step 112 gave the **gatehouse** its machicolations, as the Python's:
+`roof: flat, stone bricks, parapet on polished diorite corbels,
+crenellated` (the corbels at y 11, a block out of the body's walls, the
+parapet on them round the body and on past the towers' flush sides and
+between them, the merlons at y 13) and `tower: ..., crenellated on
+polished diorite corbels` (corbels at y 17, parapet 18, merlons 19), each
+cell for cell with the Python's but its course, parapet and merlon inside
+the towers' hollows.
+
+| Shared with the Python (from the ground up) | Before | After |
+|---|---|---|
+| gatehouse | 1116 of 1436 cells (0.78), 612 the same block | 1266 of 1410 (0.90), 752 the same |
+
+The **curtain wall** needs neither: ward 1's corner and seam towers end in
+capped merlons on their rim, no corbels (the inventory said corbelled
+tops), and its walk's corbelled parapet already meets each tower's wall as
+the Python's does. Not yet: the gatehouse's small hip roof inside the
+parapet, the diorite surround, banners and torches. No other file's
+blocks changed.

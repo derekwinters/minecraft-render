@@ -3,8 +3,9 @@ keeps the form of the Python twin-tower gatehouse with its curtain stubs,
 which is not changed. Its towers stand 2 out at the front and flush at
 the sides as the Python's: the share of the Python's cells went from 983
 of 1535 (0.64, 510 the same block) to 1108 of 1432 (0.77, 606 the same),
-and with step 111's polished diorite coping on the curtain stubs' walks to
-1116 of 1436 (0.78, 612 the same).
+with step 111's polished diorite coping on the curtain stubs' walks to
+1116 of 1436 (0.78, 612 the same), and with step 112's parapet and tower
+tops on polished diorite corbels to 1266 of 1410 (0.90, 752 the same).
 
     python -m pytest -q tests/test_mason_gatehouse.py
 """
@@ -58,4 +59,15 @@ class MasonGatehouse(unittest.TestCase):
 
     def test_much_of_the_python_gatehouse(self):
         a, b = filled(self.py), filled(self.b.world)
-        self.assertGreater(len(a & b) / len(a | b), 0.75)
+        self.assertGreater(len(a & b) / len(a | b), 0.88)
+
+    def test_the_machicolations(self):
+        b, w, x = self.b, self.b.world, self.b.box
+        self.assertEqual((b.roof.parapet_corbels, b.tower.top_corbels), ('polished_diorite', 'polished_diorite'))
+        for c in ((x.x0 - 1, x.top, x.z1 + 1), (x.x0 + 5, x.top, x.z0 - 1)):   # the body's, behind and between the towers
+            self.assertEqual(w.get(*c).name, self.py.get(*c).name, c)
+        tb = b.tower.boxes[0]
+        for y in range(tb.top, tb.top + 3):                                   # a tower's corner: corbel, parapet, merlon
+            c = (tb.x0 - 1, y, tb.z0 - 1)
+            self.assertEqual(w.get(*c).name.removeprefix('cracked_').removeprefix('mossy_'),
+                             self.py.get(*c).name.removeprefix('cracked_').removeprefix('mossy_'), c)
