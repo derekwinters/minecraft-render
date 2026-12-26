@@ -16,13 +16,13 @@ numbers are the open GitHub issues for a gap.
 
 | Module | Its form | Mason? | Missing |
 |---|---|---|---|
-| Farmhouse cottage | 8 x 6, a half storey with dormers, porch on posts, inside chimney | yes (done: `cottage.mason`, with its yard) | decor: shutters #167, sills #168, a campfire cap, flowers, whole-plot cellar #170 |
+| Farmhouse cottage | 8 x 6, a half storey with dormers, porch on posts, inside chimney | yes (done: `cottage.mason`, with its yard) | decor: shutters #167, sills #168, a campfire cap, flowers; its cellar under the whole plot (a word now, #170, not yet used) |
 | Tavern | 10 x 8 stone storey, plaster storey jettied over the front, gable, chimney with hearth, cellar | yes (done: `tavern.mason`, #136) | the gables' posts at z 9 (Mason's every 3), a log plate, corbels, the cap's campfire |
 | Armory | one-storey stone hall, gable along x, double door, forge chimney | yes (done: `armory.mason`) | forge stack on the wall (Mason's from the ground), window row and spacing, forge hood, buttresses (textured variant) |
 | Lava house | two-storey hall, hipped roof, heat-vent stack | yes (done: `lava_house.mason`) | a 2-thick roof deck and upper slab, the stack a block in from the wall from the deck up, its campfire cap, 3-wide windows, viewing holes, the cauldrons and smelting hall |
 | Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | yes (done: `kitchen_house.mason`) | loft floor 2 thick, a pair beside single windows, door surrounds and sills, the cap's campfire |
-| Stonemason | 12 x 12 workshop, steep gable, 2-wide door, over a vault under the whole plot | nearly | whole-plot cellar #170 |
-| Logging hut | 9 x 9 stone hut, gable, basement, covered log yard at the side | nearly | patio at a side, whole-plot cellar #170 |
+| Stonemason | 12 x 12 workshop, steep gable, 2-wide door, over a vault under the whole plot | yes (done: `stonemason/stonemason.mason`, its vault under the whole plot) | the vault's stair down, its course and band, the golem storage, the door surround, lintels without sills |
+| Logging hut | 9 x 9 stone hut, gable, basement, covered log yard at the side | nearly | patio at a side (the whole-plot cellar is a word now) |
 | Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | yes (done: `butcher/butcher.mason`, the smokehouse a second building) | the 3-wide open shop window and stall, the pentice, a door each moved on its own, the walled back yard, the 3 x 3 stack over both roofs |
 | Nether portal hall | 9 x 6 hall crossed by a taller 7 x 5 bay | nearly | a taller cross wing, buttresses |
 | Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly (`watch-tower/watch_tower.mason`: its walled yard, its shed open on posts, the lookout's roof on posts on its corbelled deck) | the battered foot |
@@ -48,7 +48,7 @@ numbers are the open GitHub issues for a gap.
 | Timber bridge | covered bridge on stone piers | no | a bridge, open building on posts |
 | Path | 5-wide path network with posts | no | a path network on its own, off a house |
 
-**8 yes, 7 nearly, 16 no** (31 modules). Written in Mason so far: all eight of the `yes` and two `nearly` in their basic form (the ward keep and the watch tower, with its shed).
+**9 yes, 6 nearly, 16 no** (31 modules). Written in Mason so far: all nine of the `yes` and two `nearly` in their basic form (the ward keep and the watch tower, with its shed).
 
 ## Missing words, most needed first
 
@@ -61,7 +61,7 @@ numbers are the open GitHub issues for a gap.
 | Buttresses | 4 (armory textured, nether portal, bank large, curtain) | none |
 | Open building or wall on posts | done (`walls: open`, step 63): the watch tower's shed, the stable and the apiary written | #199 |
 | Towers at several corners | 3 (tall tower house, bank small, bank large) | #185 (corbelled turrets) |
-| Whole-plot cellar | 3 (stonemason, logging hut, cottage) | #170 |
+| Whole-plot cellar | done (`cellar: 4 tall, under the whole site, deepslate bricks`, step 73): the stonemason written | #170 |
 | A wall run and a gate passage | 3 (gatehouse, curtain, mini gate) | none |
 | Winding stairs | 2 (enchanting tower, lighthouse) | none |
 | A bridge | 2 (stone arch, timber) | none |
@@ -87,8 +87,9 @@ storeys`): the **ward keep** is written in its basic form
 (`scenes/greymantle/ward-keep/keep.mason`), all but its spire and
 gatehouse.
 
-Next, the **stonemason** needs only a whole-plot cellar (#170) now that
-walls take a band.
+The **stonemason** is written: step 73 dug its vault under the whole
+plot (`cellar: 4 tall, under the whole site`), and its refinement gave
+the vault deepslate bricks of its own.
 
 The yard (#171) is a word now (`yard: grass, dirt path to the door,
 gravel lane 2 wide, spruce fence, gate`, or `walled, 3 tall`): the

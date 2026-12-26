@@ -1576,6 +1576,60 @@ What differs, or the Python apiary has that Mason can't say yet:
 | The lean-to's floor of dirt path; Mason's is the theme's smooth stone, and a beam of its stone across the open front under the roof's high edge (y 3) | `lean-to floor: dirt path`; the beam left out |
 | The hives on carpets on lit campfires, the lanterns, flower beds, tall flowers, azaleas, the lean-to's cauldron, chest, barrels, honey block and bench | decor |
 
+## Toward greymantle: the stonemason
+
+The eleventh greymantle module written in Mason is the stonemason,
+`scenes/greymantle/stonemason/stonemason.mason`, beside the Python
+stonemason (the form `castlekit/forms/workshop_vault.py`, its sizes in
+`styles/greymantle.json`, `forms.workshop.options.vault_workshop`;
+unchanged). Step 73 gave it its vault under the whole plot, and its
+refinement the vault's deepslate:
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 2 from left, 2 from front
+box: 12 wide, 12 deep, 4 tall
+cellar: 4 tall, under the whole site, deepslate bricks
+corners: polished diorite
+floor: spruce
+door: front, 2 wide
+windows: 2 tall, 2 at the front, 4 at the back, 2 on each side
+roof: gable, ridge side to side, flush at the sides
+yard: gravel lane 2 wide
+```
+
+(the file adds a note on each line naming the Python measurement it
+follows). Both are in the plot frame, y 0 the walking level. `python -m
+blockrender scenes/greymantle/stonemason/stonemason_mason.py` renders it,
+with `out/stonemason_mason_compare.png` beside the Python stonemason.
+
+What matches: the workshop at x and z 2..13 (`building_x`,
+`building_z`), walls to y 3, the theme's weathered stone bricks on a
+cobblestone foot, polished diorite quoins from y 1 up on the foot (accent
+A, the light colourway); the dark oak double door at x 7..8
+(`door_x`); the front windows at x 4 and 11 (`window_x`) and the right
+side's at z 5 and 10 (`window_side_z`), 2 tall from y 1; the steep slate
+gable along x, its eaves one out over the front and back only
+(`roof_eaves`), flush at the gable ends, row for row the Python's to its
+top row at y 15; the spruce floor; the vault's deepslate brick ring on
+the plot's edge, rows 0 and 15 (`vault_ring`), 4 clear rows
+(`storey_clear`); the gravel lane round the workshop.
+
+What differs, or the Python stonemason has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The vault's floor a row lower (y -7) under a ceiling slab at y -2: a ceiling 2 thick | `cellar: ..., ceiling 2 thick` |
+| The vault's deepslate tile course, diorite band and cornice, its polished deepslate floor (Mason's is the walls' deepslate bricks) | `cellar: ..., deepslate tile foot, polished diorite band` (the walls line's words, on the cellar) |
+| The stair down under the back wall, through a vestibule and one iron door; Mason's way down is a ladder in the back right corner | `cellar: ..., stairs down` |
+| The golem storage: chest columns on a sunken strip, the inner spine, copper chests, hopper columns | decor; later a `room:` word |
+| The back's windows at x 4, 7, 8 and 11 (7 and 8 a pair); Mason spreads four to 4, 6, 9 and 11. The left side's at z 4 and 6; Mason's at 5 and 10 | windows placed each on its own |
+| The door's polished diorite surround and chiseled lintel, the torches beside it | `door: ..., framed with polished diorite` |
+| A deepslate brick lintel over each window, no sill | `trim: deepslate bricks, lintels only` (#168's other half) |
+| The cobblestone apron in front of the door (Mason's lane is gravel all round) | `yard: ..., cobblestone in front` |
+| The dark oak tie beams and lanterns, the furnace bank, the stonecutters and benches | decor |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -4886,3 +4940,14 @@ Python vaults have deepslate brick walls under stone or timber houses.
 | the theme gives the cellar a block | Every greymantle cellar so far (the tavern's, the cottage's) is the walls' block; a theme block would change them. A file says it. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 30: the stonemason
+
+Step 73 and its refinement made the **stonemason** writable: its
+workshop is a plain one-storey box, and its vault a cellar under the
+whole plot of deepslate bricks (`cellar: 4 tall, under the whole site,
+deepslate bricks`). `scenes/greymantle/stonemason/stonemason.mason`
+follows the Python's measurements; its roof matches row for row.
+`tests/test_mason_stonemason.py` checks the footprint, walls, quoins,
+vault ring, door, windows and roof against `styles/greymantle.json`.
+No other file's blocks changed.

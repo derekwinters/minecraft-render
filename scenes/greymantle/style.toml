@@ -94,6 +94,17 @@ outputs = [
 ]
 
 [[render]]
+id = "stonemason-mason"
+title = "Stonemason in Mason (the eleventh greymantle module in the Mason language)"
+scene = ["stonemason/stonemason_mason.py"]
+outputs = [
+  { glob = "out/stonemason_mason_compare.png", caption = "The Python stonemason (left) and the same form written in Mason, stonemason.mason (right): the 12 x 12 workshop of weathered stone on a cobblestone foot, polished diorite quoins, the 2-wide door, windows, the steep slate gable along x with eaves at the front and back only, over a deepslate vault under the whole plot; no golem storage, furnace bank, door surround, lintels or stair yet" },
+  { glob = "out/stonemason_mason_iso.png", caption = "The Mason stonemason; each label quotes its line of stonemason.mason" },
+  { glob = "out/stonemason_mason_front.png", caption = "Front elevation with rulers: the workshop over the vault's deepslate ring on the plot's edge" },
+  { glob = "out/stonemason_mason_section.png", caption = "Cut through the workshop and the vault, seen from the front: the vault out to the plot's edge, its ceiling the ground and the workshop's floor, the ladder down" },
+]
+
+[[render]]
 id = "stable-mason"
 title = "Stable in Mason (the ninth greymantle module in the Mason language)"
 scene = ["stable/stable_mason.py"]
