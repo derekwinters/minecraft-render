@@ -299,6 +299,7 @@ the YAML form.
 | `dock` | `dock: 3 wide, 46 long, 6 from left, spruce, railed, lantern posts every 12, 4 slips 3 wide, 9 long` | Optional, once, with `ground: ..., water 3 deep in front`. A walkway of the wood's planks (the theme's patio block if none is named) on the water along the cliff's foot, against its face, `3 wide`, `46 long` from `6 from left`, a block over the water's top row, on piles of the wood's logs standing on the bed every 3 along its outer row. `4 slips 3 wide, 9 long` puts 4 slips of water at its right end between finger piers 2 wide (`fingers 1 wide`), one more finger than slips, the last at the walkway's end, 9 long out from it, piles down each finger's sides every 3 and at its tip; each tip has a mooring post 2 high at both corners, a lantern on one of them, left and right in turn, and a post a block high on both sides halfway along. `railed` runs a fence of the wood along the walkway's water edge from its second block to 2 short of the first finger; `lantern posts every 12` stands a lantern post on it at the walkway's start, every 12 and at the rail's end (none within 2 of it). |
 | `fountain` | `fountain: 4 wide, 4 deep, 10 from left, 6 from front` | Optional, in the yard. A basin standing there, its front-left corner that far from the site's left and front: a rim a block high round its edge, of the theme's walls' block or the one named (`stone bricks`), a coping of slabs on the rim (the rim's, or `polished diorite coping`), water inside on a floor of the rim's block. At least 3 x 3; not on a path or anything else standing there. A site may have more than one, a line each. `basin:` is `fountain:`. |
 | `stores` | `stores: 2 wide, 3 deep, 2 from left, 8 from front, barrels and hay` | Optional, in the yard. Yard stores on a patch that big, from that corner: the blocks named in turn like a chequerboard (`hay` and `hay bales` are hay blocks, `crates` barrels), each a block high or `stacked 2 high`. A site may say `stores:` more than once, a patch each; not on a path or anything else standing there. |
+| `trees` | YAML `trees: [{kind: oak, left: 6, front: 17, seed: 3}]` (a list, an entry a tree); `trees: oak, 6 from left, 17 from front, seed 3` | Optional, in the yard; a line a tree. A broadleaf tree with its trunk at that place on the ground (counted from the site's edges, as `at:` is): a trunk 4 to 6 tall by its seed (a birch a row taller), leaves in its top four rows, 5 x 5 for the lower two and 3 x 3 for the top two, the 3 x 3s' corners left out and the 5 x 5s' in a ragged pattern by the seed and the place, as the greymantle castle kit's trees, cell for cell; leaves only where nothing stands. `oak` or `birch` (oak if left out); `seed` 1 if left out. Its trunk on ground nothing else stands on. `tree:` is the same. See [How trees are built](#how-trees-are-built). |
 | `lantern posts` | `lantern posts: at 3 and 12 from left, at 5 and 12 from front` | Optional, in the yard. A lantern post at every pair of the places said, each 2 rows of oak fence (or the block named) with a lantern on top, as the paths' posts. `lanterns:` and `lamp posts:` are the same. |
 | `open to` | `room open to: house` | Optional. Takes out the wall this building shares with that one, so the two are one room: between their corner posts, on every storey the two have at one level, a row left over each opening as its lintel, the floors as they were (see [How a building opens into another](#how-a-building-opens-into-another)). Either building may say it (`open to: room` on the house is the same); `joined to`, `open into` and `opens into` are the same. Several are written `open to: house and shed`. |
 | `walk` | `walk: crenellated, railed` | Optional, on a wall run or a bridge. On a bridge, `parapet` (a row of the walls' block, `crenellated` merlons on it) or `railed` (the walls' wall block, or `railed with spruce fence`) runs along both edges of the deck, at the walking level. On a wall run its top row is a walk: `parapet` a row of the walls' block on the field face, `crenellated` merlons on it every other block (`crenellated` alone says both), counted from each corner of the ring or end of the run, or on the site's even blocks with `merlons on even blocks` (`odd` the others), `railed` a rail of the walls' wall block on the inner face (`railed with spruce fence` names it); `corbelled 1 out` stands the parapet a block out of the field face on a course of upside-down stairs of the walls (`on deepslate brick corbels` names their block; `parapet on deepslate brick corbels` says both), the walk a block wider. `parapet 2 tall` makes the parapet 2 rows of wall (on a bridge too), and `polished diorite coping` lays a slab on every column of it, on each merlon and between them (on a bridge too; not with a rail on the parapet). `rail on the parapet` stands a row of the walls' wall block along the parapet's top in place of merlons (`spruce fence rail on the parapet` names it; `a rail along the parapet` the same); in it, `posts every 5` sets a block of the walls every 5, and `lantern posts every 10` every 10 a block carrying two more of the rail's block and a lantern, the lantern 4 over the walk; the posts are counted along each side from its left (or front) end, `starting 1 from the left` the first that far in (on a wall run only so far). `wall walk:` is `walk:`. |
@@ -1520,6 +1521,27 @@ Lantern posts stand at every pair of the places said: two places from
 the left and two from the front are four posts, a block of fence each
 row and a lantern on top.
 
+### How trees are built
+
+```yaml
+trees:
+  - {kind: oak, left: 6, front: 17, seed: 3}
+  - {kind: oak, left: 10, front: 9, seed: 5}
+```
+
+(the lines `trees: oak, 6 from left, 17 from front, seed 3` and `trees:
+oak, 10 from left, 9 from front, seed 5`) stand two oaks in the yard, the
+greymantle stable's shade oaks. Each is laid after the paths, as a
+fountain or stores are: its trunk from the ground up, `4 + (seed x
+2654435761 >> 7) mod 3` rows (4, 4, 5, 5, 5, 6 for seeds 1 to 6), then
+four rows of leaves from three under the trunk's top to one over it,
+each a square round the trunk, 5 x 5 for the lower two and 3 x 3 for the
+top two. A 3 x 3's corners are left out; a 5 x 5's corner is kept when
+`x x 7 + z x 13 + its row + seed` is a multiple of 3 (its row counted
+from the ground), so the leaves are ragged the same way every time. A
+leaf goes only where nothing stands yet: a tree beside a wall wraps its
+leaves round it.
+
 ### How a yard is built
 
 The yard is the site's ground layer (y = -1, where the grass was), so
@@ -2364,7 +2386,8 @@ What differs, or the Python stable has that Mason can't say yet:
 | The lantern posts beside the paddock gate (#209) | `yard: ..., gate between lantern posts` |
 | The hay door in the west gable; the tack partition, stall dividers, hay, troughs, lanterns, the ladder at the front | decor; later a `room:` word |
 | The trampled coarse dirt 2 deep in front of the stalls (x 3..13, z 21..22) and the grazed patches of it in the paddock (#211) | `yard: ..., coarse dirt 2 deep in front of the stable` |
-| The trough, the hay rack, the shade trees, the horses | decor |
+| ~~The shade trees~~ | done, step 130: `trees: oak, 6 from left, 17 from front, seed 3` and `trees: oak, 10 from left, 9 from front, seed 5`, cell for cell |
+| The trough, the hay rack, the horses | decor |
 
 ## Toward greymantle: the apiary
 
@@ -9511,3 +9534,59 @@ Python's, so they stay. Not yet: the windows at the Python's blocks and
 rows (sayable since step 123, but the keep's render script labels a
 ground-storey window), the gatehouse, the bands at each tier's top. No
 other file's blocks changed.
+
+### Step 130: trees
+
+Stood trees in the yard (#269): `step130_trees.mason.yaml` is a cottage
+in a fenced yard with three trees, a list of entries under `trees:`:
+
+```yaml
+trees:
+  - {kind: oak, left: 4, front: 4, seed: 1}
+  - {kind: oak, left: 26, front: 4, seed: 3}
+  - {kind: birch, left: 27, front: 11, seed: 6}
+```
+
+each entry what a line says (`trees: oak, 4 from left, 4 from front,
+seed 1`, a line a tree): a trunk 4 to 6 tall by its seed, a birch a row
+taller, and ragged leaves in its top four rows, as the greymantle
+castle kit's `parts.tree`, cell for cell.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `trees: oak, 6 from left, 17 from front, seed 3` | yes | What, where (as stores and fountains say it) and which of its shapes. |
+| `seed 3` | yes | The kit's trees differ by a seed (their height and the leaves' corners); a number keeps the same tree every time. `pattern 3` the same. |
+| `5 tall` | no | Height alone leaves the leaves' corners unsaid; the seed gives both. |
+| several trees on one line, `at 6 and 10 from left` | no | Lantern posts read two lists as a grid; trees stand where they stand, one a line (one an entry in YAML). |
+| `spruce`, `dark oak` | not yet | The kit's conifers and 2 x 2 trunks are other shapes; no greymantle module needs one. |
+
+| Choice | Why |
+|---|---|
+| the castle kit's shape, cell for cell | The greymantle stable, lighthouse and cliff dock plant `parts.tree`; the same shape lets a Mason file match them. |
+| leaves only in the air | As the kit's `_leaf`: a tree by a fence or a wall leaves them standing. |
+| on the ground's level | On a cliff the tree stands on the level under its trunk, as lantern posts do. |
+
+The parsed model: a new word `trees` (repeatable, said for the whole
+site, as `stores`), read into `Tree` (x, z, seed, kind; its trunk cells
+and top set when built). Reading: `read_trees` in plots.py; the YAML
+form takes a list of `{kind, left, front, seed}` mappings. Building:
+`tree_height`, `tree_cells` and `build_tree` in plots.py, from the
+compiler's yard parts. The Build is unchanged (the trees are in
+`yard_things`). Every earlier file still compiles to exactly the same
+blocks.
+
+### Greymantle 82: the stable's shade oaks and the cliff dock's trees
+
+Step 130 planted the **stable**'s two shade oaks in its paddock
+(`trees: oak, 6 from left, 17 from front, seed 3` and `trees: oak, 10
+from left, 9 from front, seed 5`, the style's `stable_paddock` trees)
+and the **cliff dock**'s five clifftop oaks (dock.py's spots and seeds,
+moved by the site's x + 6, z + 16), each cell for cell.
+
+| Shared with the Python | Before | After |
+|---|---|---|
+| stable (from the walking level up) | 279 of 462 cells (0.60), 205 the same block | 392 of 462 (0.85), 318 the same |
+| cliff dock (the built blocks) | 831 of 1211 (0.69), 728 the same | 1114 of 1211 (0.92), 1011 the same |
+
+Not used: the lighthouse's five trees stand off its Mason site (only
+seven of their leaves reach it). No other file's blocks changed.

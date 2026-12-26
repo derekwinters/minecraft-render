@@ -106,7 +106,7 @@ class Build:
     plots: object = None     # crop plots in the yard (plots.Plots)
     pens: object = None      # fenced pens in the yard (plots.Pens)
     paths: object = None     # straight paths across the yard (plots.Paths)
-    yard_things: list = field(default_factory=list)   # fountains, stores and lantern posts in the yard (plots.py)
+    yard_things: list = field(default_factory=list)   # fountains, stores, lantern posts and trees in the yard (plots.py)
     dock: object = None      # a walkway and slips on the water at a cliff's foot (dock.Dock)
 
 
@@ -172,7 +172,7 @@ OVER_NOT = ('raised', 'sunk', 'cellar', 'wing', 'door', 'passage', 'jetty', 'pat
             'open to')   # what a building over others can't have so far (over.py)
 
 
-YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'dock')   # what stands in a yard (a dock: on its water)
+YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'trees', 'dock')   # what stands in a yard (a dock: on its water)
 
 
 def _one(key):
@@ -184,7 +184,7 @@ def _yard_parts(src, facts, b, looks):
     """The plots, pens and paths in the yard (plots.py), on ground no
     building or fence stands on."""
     got = {word: facts[word][1] for word in ('plots', 'pens', 'paths') if word in facts}
-    things = [(k, facts[k][1]) for k in facts if _one(k) in ('fountain', 'stores', 'lantern posts')]
+    things = [(k, facts[k][1]) for k in facts if _one(k) in ('fountain', 'stores', 'lantern posts', 'trees')]
     if not got and not things and 'dock' not in facts:
         return
     w, site, yard = b.world, b.site, b.yard
@@ -227,6 +227,8 @@ def _yard_parts(src, facts, b, looks):
                                                            keep_out(key, walked)))
         elif word == 'stores':
             on_ground(w, site, lambda w: PL.build_stores(w, thing, keep_out(key, walked)))
+        elif word == 'trees':
+            on_ground(w, site, lambda w: PL.build_tree(w, thing, keep_out(key, walked)))
         else:
             on_ground(w, site, lambda w: PL.build_lanterns(w, thing, keep_out(key, walked)))
         walked |= {(x, z) for (x, y, z) in w.blocks if 0 <= y - level(site, x, z) <= 2}

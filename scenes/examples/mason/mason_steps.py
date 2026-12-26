@@ -209,6 +209,8 @@ def labels(b, view):
            _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view) + outside_stairs_labels(b, view)
            + placed_window_labels(b, view)) \
         + passage_labels(b, view) + other_labels(b, view) + ground_labels(b, view) + dock_labels(b, view)
+    if 'box' in b.said and view != 'front':          # trees round a house (a yard alone labels its own)
+        out += [lb for lb in yard_thing_labels(b, view) if lb.text.startswith('trees')]
     out = [on_the_ground(b, lb) for lb in out]
     return on_edges(out) if view == 'front' else out
 
@@ -455,7 +457,7 @@ def yard_thing_labels(b, view):
     """A yard's fountains, stores and lantern posts: each line at what it stood."""
     out, top, seen = [], view == 'top', set()
     for key in b.said:
-        word = key.split(' ')[0] if key.split(' ')[0] in ('fountain', 'stores') else \
+        word = key.split(' ')[0] if key.split(' ')[0] in ('fountain', 'stores', 'trees') else \
             'lantern posts' if key.startswith('lantern posts') else ''
         if not word:
             continue
@@ -468,6 +470,10 @@ def yard_thing_labels(b, view):
         elif word == 'stores':
             sx, sz = thing.cells[0]
             out.append(L(text, (sx + 0.5, thing.high, sz + 0.5), side='left'))
+        elif word == 'trees':
+            tx, tz = thing.cells[0]
+            out.append(L(text, (tx + 0.5, thing.top + 1, tz + 0.5),
+                         side='right' if tx > b.site.width / 2 else 'left'))
         else:
             lx, lz = thing.cells[0]
             out.append(L(text, (lx + 0.5, 2.5, lz + 0.5), side='left'))

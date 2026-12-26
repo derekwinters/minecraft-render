@@ -204,6 +204,13 @@ def _storeys(src, n, said):
     return out + ([f"set back {said.pop('set back')[0]}"] if 'set back' in said else [])
 
 
+def _trees(src, n, said):
+    # {kind: oak, left: 6, front: 17, seed: 3} -> 'oak, 6 from left, 17 from front, seed 3'
+    out = [said.pop('kind')[0]] if 'kind' in said else []
+    out += [f'{said.pop(k)[0]} from {k}' for k in ('left', 'front') if k in said]
+    return out + ([f"seed {said.pop('seed')[0]}"] if 'seed' in said else [])
+
+
 FORMS = {   # the words that take a short mapping, its keys, and an example
     'box': (_box, ('wide', 'deep', 'tall'), '{wide: 7, deep: 5, tall: 4}'),
     'at': (_at, ('left', 'front', 'corner', 'against', 'over', 'wall'), '{left: 2, front: 3}'),
@@ -216,6 +223,7 @@ FORMS = {   # the words that take a short mapping, its keys, and an example
     'walls': (_walls, ('block', 'foot', 'foot rows', 'upstairs', 'weathered', 'thick', 'pilasters', 'recessed'),
               '{block: stone bricks, foot: cobblestone}'),
     'storeys': (_storeys, ('count', 'set back'), '{count: 2}'),
+    'trees': (_trees, ('kind', 'left', 'front', 'seed'), '{kind: oak, left: 6, front: 17, seed: 3}'),
 }
 
 

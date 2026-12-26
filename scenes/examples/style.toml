@@ -2256,3 +2256,13 @@ outputs = [
   { glob = "out/mason_step129b_foot_two_high_arch.png", caption = "The arched door, close up, from the front" },
   { glob = "out/mason_step129b_foot_two_high_walls.png", caption = "Plan of the ground storey's walls" },
 ]
+
+[[render]]
+id = "mason-step130-trees"
+title = "Mason step 130: trees in the yard"
+scene = [{ path = "mason/mason_steps.py", args = ["step130_trees"] }]
+outputs = [
+  { glob = "out/mason_step130_trees_iso.png", caption = "Isometric view: two oaks and a birch in the yard, each trunk as tall as its seed says, ragged leaves in its top four rows" },
+  { glob = "out/mason_step130_trees_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step130_trees_top.png", caption = "Plan from above, chunk edges dashed" },
+]
