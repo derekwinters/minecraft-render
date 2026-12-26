@@ -13,7 +13,7 @@ seen in the vault ceiling). The rules are written up in README.md.
 
 Frame: plot-local x 0..15 west -> east (the ward's design frame, as every greymantle kit),
 z 0..15 from the front (north, z 0) to the back, y relative to the ground walking level g
-(g = 0; every level here is relative to g, so the kit is city-neutral. Jarngard sets
+(g = 0; every level here is relative to g, so the kit is city-neutral. Järngård sets
 g = world Y 93, see scenes/jarngard/README.md). Inclusive ranges. "Walk g-6" = floor block
 at g-7. Renders mirror x
 for the view only (castlekit/handed.py), so they read as the world.
@@ -42,11 +42,11 @@ from golem_house import u1_columns, BUTTON                       # noqa: E402
 from vault_palettes import OPTIONS as VAULT_PALETTES             # noqa: E402
 
 # ---------------------------------------------------------------- plot and levels
-G_WORLD_Y = 93           # USER (Jarngard): g = world Y 93; used only for the world Y labels on
+G_WORLD_Y = 93           # USER (Järngård): g = world Y 93; used only for the world Y labels on
 #                          the section ruler. Another city sets its own g.
 CHUNK = 16               # USER: every plot is exactly one chunk
 USABLE = (2, 13)         # USER: 2-block lane border, usable 12 x 12 at x, z 2..13
-DIG = (-9, -1)           # USER: dig the whole chunk from g-9 to g-1 (Jarngard: Y 84..92)
+DIG = (-9, -1)           # USER: dig the whole chunk from g-9 to g-1 (Järngård: Y 84..92)
 B = -6                   # MODEL: vault walk g-6 (4 clear rows g-6..g-3)
 LOW = B - 1              # MODEL: bottom chest row and sunken strip walk g-7
 BAND = B + 2             # MODEL: frame band (item frames) g-4
@@ -534,7 +534,7 @@ def reach(info, picks):
 
 # ---------------------------------------------------------------- the farmhouse example
 # A greymantle module example: the farmhouse cottage (the cottage module, white pale oak) as
-# placed on Jarngard ward 1 (placement 'farmhouse' in wards/v10_ward.json), plot
+# placed on Järngård ward 1 (placement 'farmhouse' in wards/v10_ward.json), plot
 # (3, 2). Its own position is kept; its own cellar stair is the core (CODE, cottage kit).
 # Drawn here as a worked example only: the cottage kit's cellar is not replaced.
 FARM_DESIGN = 'a'                # CODE: variant white-pale-oak = cottage_kit design 'a'

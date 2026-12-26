@@ -403,7 +403,7 @@ gate court. The armory stands with `"mirror": true`.
 The ward's design frame is the world's (x east, z south), which is right-handed,
 while the library draws +x to the right looking along +z. A render straight
 from the design frame is therefore a mirror image of the world. The ward views
-(`ward_scene.py`, Jarngard's `ward_gate_front.py`, `stable_spec.py`, the curtain close-ups
+(`ward_scene.py`, Järngård's `ward_gate_front.py`, `stable_spec.py`, the curtain close-ups
 in `curtain_variants.py`) draw world-true through `castlekit/handed.py`: the
 world, label points, clip ranges and compass are mirrored in x for the view
 only. After that mirror, `iso('front-right')` looks from the north-west and
