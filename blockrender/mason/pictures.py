@@ -168,6 +168,12 @@ def plan(b, s):
         out.append(View('section', ('ortho', 'front'), f'{title}: cut {where}, seen from the front',
                         only(T.section_labels(b, z) + T.shared_door_labels(b), 'section', own=True),
                         {'clip': {'z': (z, None)}}))
+    if b.dock:                                        # cut along the walkway's outer row: the piles
+        d = b.dock
+        zo = b.site.ground.back - d.wide
+        out.append(View('dock', ('ortho', 'front'), f"{title}: cut along the walkway's outer row, seen from the front",
+                        T.on_edges(only(T.dock_labels(b, 'dock'), 'dock', own=True)),
+                        {'clip': {'z': (zo, zo), 'x': (d.x - 2, d.x + d.long + 1)}}))
     out += close_ups(b, s, title, only)
     if s.compare:
         out.append(compare_view(b, s, title))

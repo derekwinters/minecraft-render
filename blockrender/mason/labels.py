@@ -59,6 +59,34 @@ def ground_labels(b, view):
     return [L(line(b, 'ground', fact), at, side='left')]
 
 
+def dock_labels(b, view):
+    """A dock: its line at the walkway, a finger, a slip, the piles and a mooring post."""
+    d = b.dock
+    if not d:
+        return []
+    top, y, out = view == 'top', d.y, []
+    zo = min(z for _, z in d.deck if z >= b.site.ground.back - d.wide)   # the walkway's outer row
+    xm = d.x + (d.fingers[0][0] - d.x if d.fingers else d.long) // 2
+    out.append(L(line(b, 'dock', f'deck y = {y}'), (xm + 0.5, y + 1, zo + (1.5 if top else 0)), side='left'))
+    if d.fingers and view != 'dock':
+        a, b_ = d.fingers[1] if len(d.fingers) > 1 else d.fingers[0]
+        tip = min(z for x, z in d.deck if x == a)
+        out.append(L(f'Finger pier {d.finger} wide, {d.slip_long} long; mooring posts at its tip',
+                     (b_ + 1, y + 1, tip + 0.5) if not top else (b_ + 0.5, y + 1, tip + 2.5), side='right'))
+        s0, s1 = d.water[0]
+        out.append(L(f'Slip: water {d.slip_wide} wide between two fingers', ((s0 + s1 + 1) / 2, y, zo - 2.5),
+                     side='right'))
+    if view == 'dock':
+        px, pz = d.piles[1]
+        out.append(L(f'Piles: {nice(b.world.get(px, y - 1, pz).name)}, every 3, on the bed',
+                     (px + 0.5, y - 1.5, pz), side='left'))
+    if d.rail and view == 'iso':
+        rx, rz = d.rail[len(d.rail) // 3]
+        out.append(L(f'Rail on the water edge: {nice(b.world.get(rx, y + 1, rz).name)}', (rx + 0.5, y + 1.5, rz + 0.5),
+                     side='left'))
+    return out
+
+
 def on_the_ground(b, lb):
     """The site's label, on the ground at its corner (on a cliff, the low
     ground's or the water's top)."""
@@ -149,7 +177,7 @@ def labels(b, view):
     out = (run_labels(b, view) if b.run else bridge_labels(b, view) if b.bridge else
            grounds_labels(b, view) if 'box' not in b.said else
            _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view) + outside_stairs_labels(b, view)) \
-        + passage_labels(b, view) + other_labels(b, view) + ground_labels(b, view)
+        + passage_labels(b, view) + other_labels(b, view) + ground_labels(b, view) + dock_labels(b, view)
     out = [on_the_ground(b, lb) for lb in out]
     return on_edges(out) if view == 'front' else out
 
@@ -1266,7 +1294,9 @@ def upper_labels(b):
 
 # Computed labels (not a file line) and the line each belongs to, by the
 # words they start with: a label shows only when its line is new in the step.
-COMPUTED = (('Path between the plots', 'plots'), ('Path ', 'paths'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Half step:', 'paths'), ('Climbing 1 a block', 'paths'), ('Under the landing', 'stairs'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
+COMPUTED = (('Finger pier', 'dock'), ('Slip: ', 'dock'), ('Piles: ', 'dock'), ('Rail on the water', 'dock'),
+            ('Falling 1 a block', 'paths'), ('A level leg', 'paths'), ('The face: ', 'paths'), ('In a tunnel', 'paths'),
+            ('Path between the plots', 'plots'), ('Path ', 'paths'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Half step:', 'paths'), ('Climbing 1 a block', 'paths'), ('Under the landing', 'stairs'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
             ('Right step', 'door'), ('Back step', 'door'), ('Back windows', 'windows'),
             ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Column', 'patio'), ('Railing', 'patio'), ('Beam', 'walls'),
             ('Foot of the walls', 'walls'), ('Door onto the balcony', 'balcony'), ('Parapet', 'roof'),
@@ -1301,7 +1331,7 @@ def label_word(b, lb):
     return next((word for start, word in COMPUTED if lb.text.startswith(start)), '')
 
 
-PARENT = re.compile(r'\bthe ([a-z]+) (\d+)(b?) (?:house|wall)\b')
+PARENT = re.compile(r'\bthe ([a-z]+) (\d+)(b?) (?:house|wall|cliff)\b')
 
 
 def theme_file(b):
