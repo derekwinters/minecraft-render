@@ -12,8 +12,12 @@ wing's roof and a jetty.
 side wall, its front (or back) in line with the box's, from the ground
 up, with walls of its own and a doorway into the house on each of the
 box's storeys.
+
+`tower: front left and back right, 3 wide, 3 storeys` (or `every corner`)
+raises one in each corner named, all alike.
 """
 import dataclasses
+import itertools
 import re
 from dataclasses import dataclass
 
@@ -23,6 +27,8 @@ from .reading import OUT, _err, _flag, _no_stray_not, _phrases, _sizes, _spot
 from .roof import Roof, _roof_on, _spire_on, check_spire
 
 
+CORNERS = ('front left', 'front right', 'back left', 'back right')
+EVERY = r'(?:every|each|all(?: four)?|the four|four) corners?'    # 'every corner'
 OUTSIDE = ('outside', 'outside the box', 'outside the house', 'beside the box', 'beside the house')   # the mark, other names
 
 
@@ -38,6 +44,8 @@ class Tower:
     spire: bool = False   # a spire on top, not a hip roof
     outside: bool = False # beside the box, against its side wall, not in its corner
     doorway: tuple = ()   # outside: (x of the box's wall, x of the tower's, z) of the doorway between, set when laid out
+    places: tuple = ()    # every corner it stands in ('front left', 'back right'); () means `place` alone
+    boxes: list = None    # each tower as a box, set when built
 
     right = property(lambda self: 'right' in self.place)
     back = property(lambda self: 'back' in self.place)
@@ -52,7 +60,7 @@ class Tower:
 
 def read_tower(src, n, value):
     """'front left, 3 wide, 3 storeys' (any order) -> a Tower."""
-    example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', None, 0, []
+    example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', [], 0, []
     spire, value = _flag(src, n, value, ('spire', 'with a spire', 'a spire', 'spire roof', 'cone', 'spired'))
     outside, value = _flag(src, n, value, OUTSIDE)
     _no_stray_not(src, n, value, ['spire', 'outside'])
@@ -66,16 +74,22 @@ def read_tower(src, n, value):
         m = re.fullmatch(r'(\d+)[\s-]+(storey|story|stories|storeys)', p)
         if re.search(r'\b(above|higher|over|tall|high)\b', p) or m and storeys:
             _err(src, n, f"count the tower's storeys once, from the ground, like '{example}'")
-        if _spot(p) and where:
-            _err(src, n, f"'{p}' is extra: a tower stands in one corner, like '{example}'")
-        where, storeys = (where or _spot(p), storeys) if _spot(p) else (where, int(m[1]) if m else storeys)
-        rest += [] if _spot(p) or m else [p]
-    if not where or ' ' not in where:
+        spots = list(CORNERS) if re.fullmatch(EVERY, p) else [_spot(p)] if _spot(p) else []
+        if set(spots) & set(where) or (spots and ' ' not in spots[0]):
+            _err(src, n, f"'{p}' is extra: name each corner once, like 'tower: front left and back right, "
+                         f"3 wide, 3 storeys'" if spots[0] in where else
+                         f"which corner? 'front left', 'front right', 'back left' or 'back right', like '{example}'")
+        where, storeys = (where + spots, storeys) if spots else (where, int(m[1]) if m else storeys)
+        rest += [] if spots or m else [p]
+    if not where:
         _err(src, n, f"which corner? 'front left', 'front right', 'back left' or 'back right', like '{example}'")
+    if outside and len(where) > 1:
+        _err(src, n, "a tower outside stands at one corner so far: name one, or leave out 'outside'")
     if not storeys:
         _err(src, n, f"how many storeys, counted from the ground? Write it like '{example}'")
-    return Tower(where, _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire),
-                 outside=bool(outside))
+    where = sorted(where, key=CORNERS.index)
+    return Tower(where[0], _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire),
+                 outside=bool(outside), places=tuple(where) if len(where) > 1 else ())
 
 
 def check_tower(box, tower, fail):
@@ -117,7 +131,19 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
     the overhang on its outer sides), then its storeys above the box's,
     each built as a storey of the box is, the first standing on a floor at
     the box's eaves; windows in its walls where the box's roof is not in
-    front of them; and a hip roof of the box's roof block on top."""
+    front of them; and a hip roof of the box's roof block on top. A tower
+    in several corners is one built in each."""
+    if tower.places:
+        for a, b in itertools.combinations(tower.places, 2):
+            (af, al), (bf, bl) = a.split(), b.split()
+            if 2 * tower.wide + 1 > (box.width if af == bf else box.depth if al == bl else 2 * tower.wide + 1):
+                _err(src, n, f"the towers in the {a} and {b} corners would meet: make them narrower, "
+                             f"leaving a block of the box between")
+        one = [dataclasses.replace(tower, place=place, places=()) for place in tower.places]
+        for t in one:
+            build_tower(src, n, w, box, t, roof, windows, wing, ch, plinth)
+        tower.boxes, tower.box, tower.roof_y = [t.box for t in one], one[0].box, one[0].roof_y
+        return
     right, back, t = tower.right, tower.back, tower.wide
     fail = lambda _, msg: _err(src, n, msg)
     if tower.outside:                                   # from the ground, beside the box

@@ -1987,7 +1987,7 @@ class RefinementAfterStep37(unittest.TestCase):
         two = 'box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nroof: gable, oak\n'
         self.assertEqual(compile_text(two + 'turret: front right, 3 wide, 3 storeys\n').tower.place, 'front right')
         for said, expect in (('front left, 3 wide, 3 storeys, 4 storeys', "storeys once, from the ground"),
-                             ('front left, back right, 3 wide, 3 storeys', "'back right' is extra"),
+                             ('front left, front left, 3 wide, 3 storeys', "'front left' is extra"),
                              ('front left, 3 storeys', 'say how wide the tower is')):
             with self.assertRaises(MasonError) as cm:
                 compile_text(two + f'tower: {said}\n')
@@ -4149,6 +4149,41 @@ class RefinementAfterStep74(unittest.TestCase):
         with self.assertRaises(MasonError) as cm:
             compile_text(BOX + 'patio: left, 3 deep, roofed, steep\n')
         self.assertIn('make the patio less deep', str(cm.exception))
+
+
+class Step75TowersAtEveryCorner(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step75_towers_at_every_corner.mason'))
+
+    def test_a_tower_in_each_corner(self):
+        b, x, w = self.b, self.b.box, self.b.world
+        t = b.tower
+        self.assertEqual(t.places, ('front left', 'front right', 'back left', 'back right'))
+        self.assertEqual([(k.x0, k.z0) for k in t.boxes],
+                         [(x.x0, x.z0), (x.x1 - 2, x.z0), (x.x0, x.z1 - 2), (x.x1 - 2, x.z1 - 2)])
+        for k in t.boxes:
+            self.assertEqual(k.top, 13)
+            self.assertIsNotNone(w.get(k.x0 + 1, t.roof_y, k.z0 + 1))        # its hip roof's top
+        self.assertEqual(w.get(x.x0 + 5, 9, x.z0).name, 'stone_bricks')     # the parapet between them
+        self.assertIsNone(w.get(x.x0 + 5, 11, x.z0))
+
+    def test_said_other_ways(self):
+        two = 'box: 9 wide, 9 deep, 4 tall\nstoreys: 2\nroof: flat, oak, parapet\n'
+        for said, places in (('every corner', 4), ('each corner', 4), ('all four corners', 4), ('the four corners', 4),
+                             ('front left and back right', 2), ('back right, front left', 2)):
+            t = compile_text(two + f'towers: {said}, 3 wide, 3 storeys\n').tower
+            self.assertEqual(len(t.places), places, said)
+        self.assertEqual(compile_text(two + 'tower: back right, front left, 3 wide, 3 storeys\n').tower.place,
+                         'front left')                                        # in the corners' order
+
+    def test_errors(self):
+        two = 'box: 6 wide, 9 deep, 4 tall\nstoreys: 2\nroof: flat, oak, parapet\n'
+        for said, msg in (('every corner, 3 wide, 3 storeys', 'front left and front right corners would meet'),
+                          ('front left and front left, 3 wide, 3 storeys', "'front left' is extra"),
+                          ('every corner, 3 wide, 3 storeys, outside', 'one corner so far')):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text(two + f'tower: {said}\n')
+            self.assertIn(msg, str(cm.exception))
 
 
 class StepLabels(unittest.TestCase):
