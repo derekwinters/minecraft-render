@@ -16,8 +16,8 @@ numbers are the open GitHub issues for a gap.
 
 | Module | Its form | Mason? | Missing |
 |---|---|---|---|
-| Farmhouse cottage | 8 x 6, a half storey with dormers, porch on posts, inside chimney | yes (done: `cottage.mason`) | decor: battens #164, shutters #167, sills #168, cap #169, whole-plot cellar #170 |
-| Tavern | 10 x 8 stone storey, plaster storey jettied over the front, gable, chimney with hearth, cellar | yes (done: `tavern.mason`, #136) | timber frame #164 |
+| Farmhouse cottage | 8 x 6, a half storey with dormers, porch on posts, inside chimney | yes (done: `cottage.mason`) | decor: shutters #167, sills #168, cap #169, whole-plot cellar #170 |
+| Tavern | 10 x 8 stone storey, plaster storey jettied over the front, gable, chimney with hearth, cellar | yes (done: `tavern.mason`, #136) | the gables' posts at z 9 (Mason's every 3), a log plate, corbels, chimney cap #169 |
 | Armory | one-storey stone hall, gable along x, double door, forge chimney | yes (done: `armory.mason`) | forge stack on the wall (Mason's from the ground), flush eaves, window row and spacing, forge hood, buttresses (textured variant) |
 | Lava house | two-storey hall, hipped roof, heat-vent stack | nearly | its 2-wide stack a block in from the back wall (Mason's breast stands against it); a flush hip roof; viewing holes in the floor |
 | Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | yes (done: `kitchen_house.mason`) | loft floor 2 thick, flush eaves, a pair beside single windows, door surrounds and sills, chimney cap #169 |

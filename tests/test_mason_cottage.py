@@ -66,6 +66,19 @@ class MasonCottage(unittest.TestCase):
         self.assertEqual(w.get(x0 + 1, S.D1_GIRT_Y, z0).props.get('axis'), 'x')       # along the front wall
         self.assertEqual(w.get(x0, S.D1_GIRT_Y, z0 + 2).props.get('axis'), 'z')       # along a side
 
+    def test_the_battens(self):
+        b, w, (x0, x1, z0, z1) = self.b, self.b.world, S.D1_BODY
+        self.assertEqual((b.box.posts, b.box.posts_every, b.box.posts_up), ('stripped_spruce_log', S.D1_BATTEN_EVERY, False))
+        for y in (1, 4, 6):                                       # boards between, a batten on each even column
+            for x in range(x0 + 1, x1):
+                want = 'stripped_spruce_log' if x % S.D1_BATTEN_EVERY == 0 else 'spruce_planks'
+                if w.get(x, y, z0).name not in ('glass_pane', 'dark_oak_door'):
+                    self.assertEqual(w.get(x, y, z0).name, want, (x, y))
+            for z in range(z0 + 1, z1):
+                if w.get(x0, y, z).name != 'glass_pane':
+                    self.assertEqual(w.get(x0, y, z).name,
+                                     'stripped_spruce_log' if z % S.D1_BATTEN_EVERY == 0 else 'spruce_planks', (z, y))
+
     def test_the_dormers(self):
         b, w = self.b, self.b.world
         self.assertEqual([c[0] for c in b.dormers.cells], [d + 1 for d in S.D1_DORMERS])   # windows at x 5 and 10

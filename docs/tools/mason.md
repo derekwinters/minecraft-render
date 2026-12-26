@@ -823,6 +823,7 @@ Done since the first version, each now in `cottage.mason`:
 | A porch roof of its own block, on four posts, with a railing; its roof meeting the wall at the girt (eave y = 4) | `porch: front, 2 deep, birch, roofed with dark oak, 4 posts, railed with oak` (step 43): oak fence posts at x = 4, 7, 9 and 11 (the Python's at 4, 6, 9 and 11, round its 2-wide steps) and an oak railing open at the step |
 | A chimney inside the house, rising through the roof slope | `chimney: inside, back right, bricks, with a hearth` (step 44): the stack at the Python's x = 9, z = 9, a fire in its foot; its top at y = 12, the Python's (with its cap) at 13 |
 | A stripped spruce girt round the walls at the upper floor (y = 5) | `walls: spruce, stripped spruce logs band at the upper floor, ...` (step 54): between the corner posts, each log along its wall |
+| Board-and-batten walls: a log stripe every second column | `walls: spruce, stripped spruce log battens every 2, ...` (step 55): on the even columns, as D1_BATTEN_EVERY, up both storeys; the girt runs over them |
 
 What the Python cottage has that Mason can't say yet, each with a
 wording it could take:
@@ -831,7 +832,6 @@ wording it could take:
 |---|---|
 | A window beside a door (the Python back wall's x = 7) | `windows: ..., next to the doors` |
 | A window beside a stair or landing (the Python stair passes its back windows) | `windows: ..., over the stairs` |
-| Board-and-batten walls: a log stripe every second column | `walls: spruce, stripped spruce battens every 2` |
 | Steps two wide at the porch (the Python porch's x = 7 and 8, for a door at 8) | `porch: ..., 2 wide steps` |
 | A porch roof running one block past each side of the deck | `porch: ..., roofed with dark oak, past the sides` |
 | Window shutters | `windows: 2 per wall, oak shutters` |
@@ -854,7 +854,7 @@ at: 3 from left, 5 from front
 box: 10 wide, 8 deep, 5 tall
 storeys: 2
 cellar: 4 tall
-walls: calcite upstairs, polished diorite band under the upper floor
+walls: calcite upstairs, dark oak log posts every 3 upstairs, polished diorite band under the upper floor
 corners: stone bricks, dark oak logs upstairs
 floor: spruce
 jetty: 1 block at the front
@@ -875,7 +875,7 @@ What matches: the 10 x 8 stone storey at x 3..12, z 5..12 on its 16 x
 16 plot; the theme's weathered stone bricks on a cobblestone foot, 5
 rows, the top one (Y 97) a polished diorite band (step 54); the calcite storey jettied one block out to z 4 on a dark oak
 beam at Y 98, with dark oak posts at its corners (step 51) up to the
-plate at Y 103; the 45 degree deepslate tile gable along x, ridge at
+plate at Y 103, and between them at x 6 and 9 front and back (step 55); the 45 degree deepslate tile gable along x, ridge at
 Y 108, eaves and verges one block out; the dark oak door at x 7; the
 front windows, 2 tall, in pairs at x 4-5 and 10-11 below and 4-5, 7-8
 and 10-11 above; spruce floors; a stone brick chimney 3 wide on the
@@ -886,7 +886,8 @@ What the Python tavern has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| The timber frame upstairs: dark oak posts at x 3, 6, 9, 12 and z 4, 9, 12, not just the corners | `walls: ..., dark oak posts every 3 upstairs` (as board-and-batten, #164) |
+| The gables' posts where the rooms meet (z 9); Mason's stand every 3, at z 7 and 10 | `posts every 3 at the front, every 5 on the sides` |
+| A plate: the top row of the frame all dark oak | `walls: ..., dark oak log plate` |
 | Windows placed each on its own, and single windows beside pairs (the sides' z 6 and z 10, the back's x 9-10) | `windows: ..., 1 wide on each side` |
 | The scissor stair: the cellar flight under the up flight, in one strip; Mason's cellar has a ladder | `cellar: 4 tall, stairs down` (#170) |
 | Corbels under the jetty, the gables' centre post, a cap on the chimney | `jetty: ..., on corbels`; `chimney: ..., capped` (#169) |
@@ -3098,3 +3099,17 @@ still compiles to exactly the same blocks.
 
 A wood name alone is still its planks (`dark oak posts` are dark oak
 planks), as on every other line; say `dark oak log posts` for logs.
+
+### Greymantle 11: posts on the tavern and battens on the cottage
+
+Step 55 gave both modules the frame their Python kits have.
+
+| File | Now |
+|---|---|
+| `tavern.mason` | `walls: calcite upstairs, dark oak log posts every 3 upstairs, ...`: posts at x 6 and 9 front and back, the Python's POSTS_X; on the gables at z 7 and 10, where the Python has one at z 9 |
+| `cottage.mason` | `walls: spruce, stripped spruce log battens every 2, ...`: a batten on each even column, the Python's D1_BATTEN_EVERY, matching it column for column on the front and the sides |
+
+Blocks that changed on purpose: those two files only, in the posts'
+columns. `tests/test_mason_tavern.py` and `tests/test_mason_cottage.py`
+check them against the kits' constants. The tavern's iso and front
+labels moved so the walls leader points at a post and no leaders cross.

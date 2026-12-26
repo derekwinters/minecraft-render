@@ -62,6 +62,18 @@ class MasonTavern(unittest.TestCase):
         for bx, bz in ((K.X0, K.Z0), (K.X0 + 2, K.Z0), (K.X1, K.Z1 - 2)):
             self.assertEqual(w.get(bx, K.BAND_Y - G, bz).name, 'polished_diorite', (bx, bz))
 
+    def test_the_timber_posts(self):
+        w, x = self.b.world, self.b.box
+        self.assertEqual((x.posts, x.posts_every, x.posts_up), ('dark_oak_log', 3, True))
+        zf, zb = K.UP_Z
+        for y in range(K.F_UPPER, K.PLATE_Y):
+            for px in K.POSTS_X:                                         # the front and back posts match
+                for pz in (zf, zb):
+                    self.assertEqual(w.get(px, y - G, pz).name, 'dark_oak_log', (px, y, pz))
+            for pz in (7, 10):                                           # the sides: every 3, not the Python's z 9
+                self.assertEqual(w.get(K.X0, y - G, pz).name, 'dark_oak_log', (y, pz))
+        self.assertEqual(w.get(K.X0 + 3, K.GROUND - G + 1, K.Z0).name, 'stone_bricks')   # none on the stone storey
+
     def test_the_door_chimney_and_stairs(self):
         b = self.b
         self.assertEqual(b.door.at['front'][0], K.DOOR_X)

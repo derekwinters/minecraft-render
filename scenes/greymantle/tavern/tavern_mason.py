@@ -42,9 +42,9 @@ def labels(b, view):
           side='right'),
         L(said(b, 'box'), (x.x1 - 3.5, x.base + 3.5, x.z0), side='right'),
         L(said(b, 'storeys') + f'  (walls to y = {x.top})', (ub.x1 - 0.5, up + 3.5, ub.z0), side='right'),
-        L(said(b, 'walls'), (ub.x0 + 3.5, up + 3, ub.z0), side='left'),
-        L(said(b, 'corners'), (ub.x0 + 0.5, up + 1.5, ub.z0), side='left'),
-        L(said(b, 'jetty') + f'  (beam at y = {up - 1})', (ub.x0 + 4.5, up - 0.5, ub.z0), side='left'),
+        L(said(b, 'walls'), (ub.x0 + 3.5, up + 2.5, ub.z0), side='left'),     # on a post
+        L(said(b, 'corners'), (ub.x0 + 0.5, up + 1, ub.z0), side='left'),
+        L(said(b, 'jetty') + f'  (beam at y = {up - 1})', (ub.x0 + 1.5, up - 0.5, ub.z0), side='left'),
         L(said(b, 'door'), (fx + 0.5, x.base + 1, fz), side='right'),
         L(said(b, 'windows'), (wx + 0.5, wy + 0.5, wz), side='right'),
         L('Upstairs: 3 pairs at the front', (ux + 0.5, uy + 0.5, uz), side='right'),

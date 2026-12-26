@@ -12,7 +12,7 @@ storeys: 2                          # the ground storey and the half storey unde
 stairs: spruce, turning             # cottage_kit: spruce stairs, no ladders (a straight flight would block the back door)
 raised: 1 block on mud bricks       # D1 plinth: mud bricks, main floor one step up
 cellar: 4 tall                      # cottage_kit B: 4 clear rows (the vault is under the whole plot)
-walls: spruce, stripped spruce logs band at the upper floor, no foot, not weathered   # spruce boards, the girt at y 5 (D1_GIRT_Y), no base course
+walls: spruce, stripped spruce log battens every 2, stripped spruce logs band at the upper floor, no foot, not weathered   # spruce boards, a batten every 2nd column (D1_BATTEN_EVERY), the girt at y 5 (D1_GIRT_Y), no base course
 corners: stripped spruce logs       # D1 trim: corner posts
 floor: oak                          # cottage_kit: oak floors
 doors: front and back, 1 right of the middle   # D1_DOOR_X and D1_BACK_DOOR_X: both at x 8
