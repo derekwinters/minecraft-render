@@ -312,6 +312,29 @@ def grounds_labels(b, view):
         if stair and not top:
             out.append(L('Climbing 1 a block: a flight of stairs', (stair[0] + 0.5, hs[stair], stair[1] + 0.5),
                          side='left'))
+    return out + yard_thing_labels(b, view)
+
+
+def yard_thing_labels(b, view):
+    """A yard's fountains, stores and lantern posts: each line at what it stood."""
+    out, top, seen = [], view == 'top', set()
+    for key in b.said:
+        word = key.split(' ')[0] if key.split(' ')[0] in ('fountain', 'stores') else \
+            'lantern posts' if key.startswith('lantern posts') else ''
+        if not word:
+            continue
+        thing = b.yard_things[len(seen)]
+        seen.add(key)
+        text = f"{b.words[key]}: {b.said[key]}"
+        if word == 'fountain':
+            wx, wz = thing.water[len(thing.water) // 2]
+            out.append(L(text, (wx + 0.5, 0.9, wz + 0.5), side='right'))
+        elif word == 'stores':
+            sx, sz = thing.cells[0]
+            out.append(L(text, (sx + 0.5, thing.high, sz + 0.5), side='left'))
+        else:
+            lx, lz = thing.cells[0]
+            out.append(L(text, (lx + 0.5, 2.5, lz + 0.5), side='left'))
     return out
 
 
