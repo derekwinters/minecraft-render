@@ -279,7 +279,8 @@ def _labels(b, view):
                      (c.x + 0.5, c.top + (1 if top else 0.5) + 0.75 * c.capped, c.z + (0.5 if top else 0)),
                      side='left' if top and c.wall == 'left' else 'right'))   # from above: clear of the box's
     if roof is not None and roof.parapet:             # the ring of wall round the slabs
-        said = line(b, 'roof', 'slabs behind it') if view == 'front' else f'Parapet: {nice(x.walls)}, no overhang'
+        said = line(b, 'roof', 'slabs behind it') if view == 'front' else (f'Parapet: {nice(x.walls)}, merlons on it at y = {roof.ridge_y + 1}' if roof.crenellated
+                                                                               else f'Parapet: {nice(x.walls)}, no overhang')
         out.append(L(said,
                      (x.x0 + 1.5, roof.ridge_y + (1 if top else 0.5), x.z0),   # z0: a block edge, clear of the ruler
                      side='left'))

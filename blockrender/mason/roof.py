@@ -7,7 +7,8 @@ tall point on a square box, stepping in a block every two rows). The
 first four follow one rule: rings, or rows from front to back, of stairs climbing
 one block per block inward from a one-block overhang, the walls filled up
 to meet them. On the same line: `steep` climbs twice as fast, `parapet`
-puts a low wall round a flat roof, `flush` leaves out the overhang (the
+puts a low wall round a flat roof (`crenellated`: with merlons on it,
+every other block), `flush` leaves out the overhang (the
 eaves and the gable ends in line with the walls), `ridge front to back`
 turns a gable to face the front, and `shed on the wing` gives a lower
 wing a lean-to.
@@ -21,6 +22,7 @@ from .reading import _err, _flag, _no_stray_not, _hint, _parts, _phrases, _stair
 
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat', 'spire')
 STEEP = ('steep', 'steeply pitched')   # the mark, and its other name
+CRENELLATED = ('crenellated', 'castellated', 'battlemented', 'with battlements', 'with crenellations')
 FLUSH = ('flush', 'flush eaves', 'flush with the walls', 'no overhang', 'no eaves', 'without eaves')   # and its others
 ROOF_SAME_AS = {'hipped': 'hip', 'lean-to': 'shed', 'lean to': 'shed', 'cone': 'spire', 'steeple': 'spire'}   # other names for a style
 
@@ -35,6 +37,7 @@ class Roof:
     steep: bool | None = None   # climbs twice as fast, full blocks under the stairs; None: as the theme says
     ridge: str = ''       # 'x' (side to side) or 'z' (front to back) when the file says; '' means the longer side
     wing_shed: bool = False   # the wing gets a lean-to against the box's wall, not the box's style
+    crenellated: bool = False   # merlons on the parapet, every other block
     flush: bool = False   # no overhang: the eaves and gable ends in line with the walls
 
 
@@ -50,10 +53,11 @@ def read_roof(src, n, value):
             _err(src, n, f"unknown roof style '{p}'.{_hint(p, ROOF_STYLES)}")
         return p if p in ROOF_STYLES else None
     wing_shed, value = _flag(src, n, value, ('shed on the wing', 'shed over the wing', 'lean-to on the wing'))
+    crenellated, value = _flag(src, n, value, CRENELLATED)
     parapet, value = _flag(src, n, value, ('parapet', 'with a parapet'))
     steep, value = _flag(src, n, value, STEEP)
     flush, value = _flag(src, n, value, FLUSH)
-    _no_stray_not(src, n, value, ['steep', 'parapet', 'flush', 'shed on the wing'])
+    _no_stray_not(src, n, value, ['steep', 'parapet', 'crenellated', 'flush', 'shed on the wing'])
     parts, high, ridge = [], None, ''
     for p in _phrases(value):
         m = re.fullmatch(r'(?:high|rising) (?:at|to) (?:the )?(front|back|left|right)', p)
@@ -87,6 +91,10 @@ def read_roof(src, n, value):
         _err(src, n, "a flat roof doesn't slope: leave out 'steep'")
     if steep and kind == 'spire':
         _err(src, n, "a spire is steep already, two rows up for each block in: leave out 'steep'")
+    if crenellated and not parapet:
+        _err(src, n, "the merlons stand on a parapet: write it like 'roof: flat, stone bricks, parapet, crenellated'"
+             if kind in ('flat', None) else
+             f"only a flat roof's parapet is crenellated; a {kind} roof has none")
     if flush and parapet:
         _err(src, n, "a parapet stands on the walls, so the roof has no overhang already: leave out 'flush'")
     if flush and kind == 'spire':
@@ -97,7 +105,8 @@ def read_roof(src, n, value):
         _err(src, n, f"a {kind} roof has no ridge" + (": it is high at the back" if kind == 'shed' else '')
              + "; only a gable or hip roof says which way its ridge runs")
     return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=steep, ridge=ridge,
-                wing_shed=bool(wing_shed), flush=bool(flush))
+                wing_shed=bool(wing_shed), flush=bool(flush),
+                crenellated=bool(crenellated))
 
 
 def roof_block(src, n, block):
@@ -177,7 +186,24 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
 
 def build_roof(w, box, roof):
     """The roof on the box's top storey (a jettied one's, as far out as it sticks)."""
-    (_spire_on if roof.style == 'spire' else _roof_on)(w, box.storey_box(box.storeys - 1), roof)
+    top = box.storey_box(box.storeys - 1)
+    (_spire_on if roof.style == 'spire' else _roof_on)(w, top, roof)
+    if roof.crenellated:
+        crenellate(w, top, roof.ridge_y + 1, box.walls_of(box.storeys - 1))
+
+
+def crenellate(w, box, y, block, keep_out=lambda x: False):
+    """Merlons on a parapet's ring at y: each corner, then every other block
+    counted from the nearer corner of its wall, so every wall reads the same
+    from either end (an even wall has a merlon or a gap 2 wide in its middle),
+    as the greymantle castle's `parts.crenellate`."""
+    for x in range(box.x0, box.x1 + 1):
+        for z in range(box.z0, box.z1 + 1):
+            if keep_out(x) or not (x in (box.x0, box.x1) or z in (box.z0, box.z1)):
+                continue
+            d = min(x - box.x0, box.x1 - x) if z in (box.z0, box.z1) else min(z - box.z0, box.z1 - z)
+            if d % 2 == 0:
+                w.put(x, y, z, block)
 
 
 def check_spire(box, wing, fail, word='roof', what='box'):

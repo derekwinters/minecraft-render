@@ -3108,6 +3108,45 @@ class RefinementAfterStep57(unittest.TestCase):
             self.assertIn('the cap goes on the chimney line', str(cm.exception))
 
 
+class Step58Crenellations(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step58_crenellations.mason'))
+
+    def test_merlons_every_other_block_from_each_corner(self):
+        b, x = self.b, self.b.box
+        y = b.roof.ridge_y + 1
+        merlons = {(p[0], p[2]) for p in b.world.blocks if p[1] == y}
+        self.assertEqual({mx for mx, mz in merlons if mz == x.z0}, {x.x0, x.x0 + 2, x.x1 - 2, x.x1})
+        self.assertEqual({mz for mx, mz in merlons if mx == x.x0}, {x.z0, x.z0 + 2, x.z1})
+        self.assertEqual({b.world.get(mx, y, mz).name for mx, mz in merlons}, {'stone_bricks'})
+        base = compile_file(os.path.join(STEPS, 'step17_parapet.mason'))
+        self.assertEqual(changed(base.world, b.world), {(mx, y, mz) for mx, mz in merlons})
+
+    def test_an_even_wall_is_the_same_from_either_end(self):
+        for wide, want in ((6, [0, 2, 3, 5]), (8, [0, 2, 5, 7])):    # a merlon, or a gap, 2 wide in the middle
+            b = compile_text(f'box: {wide} wide, 5 deep, 4 tall\nroof: flat, parapet, crenellated\n')
+            x, y = b.box, b.roof.ridge_y + 1
+            front = sorted(p[0] - x.x0 for p in b.world.blocks if p[1] == y and p[2] == x.z0)
+            self.assertEqual(front, want, wide)
+
+    def test_a_wing_gets_merlons_on_its_own_parapet(self):
+        b = compile_text('box: 9 wide, 7 deep, 4 tall\nwing: right, 4 wide, 4 deep\nroof: flat, parapet, crenellated\n')
+        wb, y = b.wing.box, b.wing.roof_y + 1
+        self.assertTrue([p for p in b.world.blocks if p[1] == y and p[0] > b.box.x1])
+        self.assertIsNotNone(b.world.get(wb.x1, y, wb.z1))                # its outer corner
+
+    def test_said_other_ways(self):
+        for said in ('crenellated parapet', 'parapet, battlemented', 'parapet, with battlements', 'castellated parapet'):
+            self.assertTrue(compile_text(BOX + 'roof: flat, ' + said + '\n').roof.crenellated, said)
+
+    def test_errors(self):
+        for text, said in (('roof: flat, crenellated', 'the merlons stand on a parapet'),
+                           ('roof: gable, crenellated', "only a flat roof's parapet is crenellated")):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text + '\n')
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from .box import Box
 from .geometry import _lean_to
 from .reading import FACING, _err, _phrases, _sizes
-from .roof import _roof_on
+from .roof import _roof_on, crenellate
 
 
 @dataclass
@@ -91,8 +91,11 @@ def build_wing_roof(src, n, w, box, wing, roof):
     b, out = wing.box, 1 if wing.right else -1
     if not roof.wing_shed:
         r = dataclasses.replace(roof)
-        _roof_on(w, b, r, along_x=True, keep_out=(lambda x: x <= box.x1) if wing.right else (lambda x: x >= box.x0))
+        keep = (lambda x: x <= box.x1) if wing.right else (lambda x: x >= box.x0)
+        _roof_on(w, b, r, along_x=True, keep_out=keep)
         wing.roof_y = r.ridge_y
+        if roof.crenellated:                            # its parapet's merlons; the box's wall has its own
+            crenellate(w, b, r.ridge_y + 1, b.walls_of(b.storeys - 1), keep)
         return
     if b.storeys >= box.storeys:
         _err(src, n, "a shed on the wing leans against the box's wall above it: give the wing fewer "

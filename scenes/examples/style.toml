@@ -774,6 +774,16 @@ outputs = [
   { glob = "out/mason_step57b_cap_above_the_ridge_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step58-crenellations"
+title = "Mason step 58: crenellations on the parapet"
+scene = [{ path = "mason/mason_steps.py", args = ["step58_crenellations"] }]
+outputs = [
+  { glob = "out/mason_step58_crenellations_iso.png", caption = "Isometric view: merlons on the parapet at each corner and every other block" },
+  { glob = "out/mason_step58_crenellations_front.png", caption = "Front elevation with rulers: the merlons a row over the parapet" },
+  { glob = "out/mason_step58_crenellations_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

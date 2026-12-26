@@ -350,7 +350,7 @@ class RefinementAfterTheme4(unittest.TestCase):
 
     def test_not_before_something_that_is_not_a_mark(self):
         self.check('roof: gable, not stepp\n', "'not stepp': 'not' goes in front of a mark this line can have: "
-                   "steep, parapet, flush, shed on the wing", "Did you mean 'steep'?")
+                   "steep, parapet, crenellated, flush, shed on the wing", "Did you mean 'steep'?")
         self.check('walls: stone bricks, not weatherd\n', "'not weatherd'", 'weathered')
         self.check('walls: not\n', "a mark this line can have: weathered")
         self.check('floor: not oak\n', "'not oak': 'not' goes only in front of a mark")   # corners have a mark since step 48
