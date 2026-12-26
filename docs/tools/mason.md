@@ -4533,3 +4533,17 @@ doesn't have.
 | a lane and `in from the edge` together is an error | Both say where the yard's edge is. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 68
+
+Walled the step 68 paddock (`step68b_walled_in_from_the_edge.mason`):
+`walled along the front and left, 2 in from the edge`, the wall where
+the fence stood, grass all round it.
+
+| Before | After | Why |
+|---|---|---|
+| `oak fence 2 in from the edge` in one part: "'... ' is extra" | "the yard's edge is a part of its own ...: write it like 'oak fence, 2 in from the edge'" | The edge is the yard's, for the fence, the wall and the path alike; the message points to the part. |
+| `site: 1x1 chunks, 2 in from the edge`: "site should look like ..." | "how far in the yard stands goes on the yard line" | The site is the plot; where the yard stands on it is the yard's fact. |
+| the plan said nothing of the edge with no lane | a label "Yard's edge: 2 blocks in from the site's edge, no lane" | With no lane, nothing on the ground shows where the edge is. |
+
+Every earlier file still compiles to exactly the same blocks.

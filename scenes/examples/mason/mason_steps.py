@@ -355,6 +355,9 @@ def yard_labels(b, view):
     if yd.lane and yd.lane_block and view != 'front':   # the lane's right side, halfway back
         out.append(L(f'Lane: {nice(yd.lane_block)}, {blocks(yd.lane)} wide round the site',
                      (s.width - 3.5, 0, yd.lane / 2) if view == 'iso' else (s.width - 0.5, 0, s.depth / 2), side='right'))
+    if yd.lane and not yd.lane_block and view == 'top':   # no lane: where the yard's edge is
+        out.append(L(f"Yard's edge: {blocks(yd.lane)} in from the site's edge, no lane",
+                     (s.width - yd.lane - 0.5, up, s.depth / 2), side='right'))
     if view == 'front':                               # the yard is flat: from the front, its line alone
         return out
     if yd.ring:
@@ -688,7 +691,7 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('L
             ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'),
             ('Arch over the doors', 'door'), ('Arch:', 'windows'), ('Ledge under it', 'door'),
             ('Doorway into the tower', 'tower'), ('Lane:', 'yard'), ('Fence:', 'yard'), ('Wall:', 'yard'),
-            ('Gate:', 'yard'), ('Drum:', 'roof'))
+            ('Gate:', 'yard'), ("Yard's edge", 'yard'), ('Drum:', 'roof'))
 
 
 def label_word(b, lb):

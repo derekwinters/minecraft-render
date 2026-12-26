@@ -29,6 +29,9 @@ class Site:
 def read_site(src, n, value):
     """'1x1 chunks' -> a Site."""
     m = re.fullmatch(r'(\d+)\s*x\s*(\d+)\s+chunks?', value)
+    if not m and re.search(r'\bin from the (?:site.s |plot.s )?edges?\b', value):
+        _err(src, n, "how far in the yard stands goes on the yard line: write it like "
+                     "'yard: grass, 2 in from the edge, oak fence'")
     if not m:
         _err(src, n, f"site should look like '1x1 chunks', not '{value}'")
     return Site(int(m[1]) * CHUNK, int(m[2]) * CHUNK)

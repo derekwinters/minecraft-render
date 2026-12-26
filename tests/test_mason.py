@@ -3828,6 +3828,22 @@ class Step68InFromTheEdge(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep68(unittest.TestCase):
+    def test_walled_in_from_the_edge(self):
+        b = compile_file(os.path.join(STEPS, 'step68b_walled_in_from_the_edge.mason'))
+        y = b.yard
+        self.assertEqual((y.fence, y.lane, y.lane_block), ('wall', 2, ''))
+        self.assertEqual(b.world.get(2, 1, 5).name, 'stone_bricks')
+        self.assertEqual(b.world.get(0, -1, 0).name, 'grass_block')
+
+    def test_misplaced_edge_points_to_its_part(self):
+        for text, said in (('yard: oak fence 2 in from the edge\n', "'oak fence, 2 in from the edge'"),
+                           ('site: 1x1 chunks, 2 in from the edge\n', 'goes on the yard line')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text + 'box: 7 wide, 5 deep, 4 tall\n')
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

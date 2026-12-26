@@ -109,6 +109,9 @@ def read_yard(src, n, value):
         if m := re.fullmatch(IN_FROM, p):              # '2 in from the edge': the fence's line, no lane
             margin = int(m[1])
             continue
+        if m := re.search(r'(?:,? )(\d+)(?: blocks?)? in from the (?:site.s |plot.s )?edges?$', p):
+            _err(src, n, f"'{p}': the yard's edge is a part of its own, for the fence, the wall and the "
+                         f"path alike: write it like 'oak fence, {m[1]} in from the edge'")
         got = _noun_phrase(p)
         if re.fullmatch(r'\d+ (wide|tall|high)', p):    # a size on its own: said for a part below
             sizes.append(p)
