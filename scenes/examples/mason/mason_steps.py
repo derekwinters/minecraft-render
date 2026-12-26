@@ -116,7 +116,19 @@ def other_labels(b, view):
     """The labels of each other building on the site ('shed box: ...'): the
     ones quoting its own lines."""
     return [lb for title, o in b.others.items() for lb in _labels(o, view)
-            if lb.text.startswith(title + ' ')]
+            if lb.text.startswith(title + ' ') and 'the middle of the wall' not in lb.text]
+
+
+def shared_door_labels(b):
+    """In the cut through the middle: each other building's door in a side
+    wall, through the wall it shares with the house."""
+    out = []
+    for title, o in b.others.items():
+        for place, (dx, dy, dz) in (o.door.at if o.door else {}).items():
+            if place in ('left', 'right'):
+                out.append(L(line(o, 'door', f'through the {place} wall, shared with the house'),
+                             (dx + 0.5, dy + 1, dz + 0.5), side='right'))
+    return out
 
 
 def _labels(b, view):
@@ -361,6 +373,7 @@ def weathering(b):
 def iso_side(b):
     """The side the iso view looks from: the one with the wing or the side door."""
     right = b.wing.right if b.wing else bool(b.door) and 'right' in b.door.at and 'left' not in b.door.at
+    right = right or any(o.box.x0 >= b.box.x1 for o in b.others.values())   # a building on the right
     return 'right' if right else 'left'
 
 
@@ -751,7 +764,7 @@ def render_step(path):
         zmid = (b.box.z0 + b.box.z1) // 2
         render(w, ortho('front'), f'out/mason_{step}_section.png', ruler=True, grid=True,
                clip={'z': (zmid, None)}, title=f'{title}: cut through the middle, seen from the front',
-               labels=only_new(b, section_labels(b), new, own=True))
+               labels=only_new(b, section_labels(b) + shared_door_labels(b), new, own=True))
     if b.stairs:                                      # the front wall and upper storey cut away
         render(w, iso('front-left'), f'out/mason_{step}_inside.png', style=Style(ao=0.3),
                clip={'y': (None, b.box.storey_base(1) - 2), 'z': (b.box.z0 + 1, None),

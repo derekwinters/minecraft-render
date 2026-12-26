@@ -3461,6 +3461,42 @@ class Step62TwoBuildings(unittest.TestCase):
         self.assertIn('for every building', str(cm.exception))
 
 
+class RefinementAfterStep62(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step62b_shared_wall.mason'))
+
+    def test_right_of_the_house_shares_its_wall(self):
+        h, o = self.b.box, self.b.others['smokehouse'].box
+        self.assertEqual((o.x0, o.z0, o.x1), (h.x1, h.z0, 12))
+
+    def test_the_shared_wall_is_the_houses_with_the_door_through_it(self):
+        w, x = self.b.world, self.b.box.x1
+        self.assertEqual(w.get(x, 1, 8).name, 'spruce_door')
+        self.assertEqual(w.get(x, 1, 7).name, 'stone_bricks')
+        self.assertEqual({w.get(x, 2, z).name for z in (7, 9)}, {'stone_bricks'})   # its windows closed
+        self.assertEqual(w.get(11, 1, 6).name, 'cobblestone')                     # the smokehouse's own wall
+
+    def test_the_house_eaves_stop_at_the_smokehouse_walls(self):
+        w = self.b.world
+        self.assertEqual(w.get(10, 5, 6).name, 'cobblestone')
+        self.assertIsNone(w.get(10, 5, 8))                                        # inside it, open
+
+    def test_said_other_ways(self):
+        for said, x0 in (('left of the house', -1), ('against the house\'s right wall', 9),
+                         ('behind the house', 3)):
+            b = compile_text('box: 7 wide, 5 deep, 4 tall\nat: 5 from left, 3 from front\n'
+                             f'shed box: 3 wide, 3 deep, 3 tall\nshed at: {said}\n')
+            o = b.others['shed'].box
+            self.assertEqual(o.x0, {-1: 3, 9: 11, 3: 5}[x0], said)
+
+    def test_errors(self):
+        for text, said in (('box: 7 wide, 5 deep, 4 tall\nat: right of the house', 'the house stands on its own'),
+                           ('box: 7 wide, 5 deep, 4 tall\nshed: 3 wide', "a shed of its own is a second building")):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text + '\n')
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

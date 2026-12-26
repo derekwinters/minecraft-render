@@ -9,9 +9,12 @@ Every line whose word has a name in front ('smokehouse roof:') is the
 building of that name; the lines with no name are the house. Each
 building is built as a house is, from its own lines, in the file's theme;
 the site, the theme and the yard are said once, for all of them. A second
-building needs a box and an `at:`, and stands beside the house: two
+building needs a box and an `at:` (`at: right of the house` stands it
+against that wall, sharing it), and stands beside the house: two
 buildings may share a wall (the house's stays, with a door either one
-puts in it), no more. Where they meet, the house's blocks win.
+puts in it and no window), no more. The house's eaves stop at the
+other's walls; above them, and in the shared wall, the house's blocks
+win.
 """
 from .reading import _err, _hint
 
@@ -55,6 +58,11 @@ def stand_beside(src, house, others, title, facts, ground):
                     _err(src, n, f"the {title} runs into the {who}: two buildings may share a wall, "
                                  f"no more; move it with '{title} at:'")
     w = house.world
+    shut(house, footprint(b))
+    mine = {(x, z) for x0, x1, z0, z1 in footprint(b) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
+    theirs = {(x, z) for x0, x1, z0, z1 in footprint(house) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
+    for x, y, z in [p for p in w.blocks if (p[0], p[2]) in mine - theirs and 0 <= p[1] <= b.box.top]:
+        w.remove(x, y, z)                               # the house's eaves stop at its walls
     for pos, blk in b.world.items():
         if pos not in w or w.blocks[pos] is ground.get(pos):
             w.blocks[pos] = blk
@@ -64,3 +72,20 @@ def stand_beside(src, house, others, title, facts, ground):
                 w.blocks[(x, y + k, z)] = b.world.blocks[(x, y + k, z)]
             else:
                 w.remove(x, y + k, z)
+
+
+def shut(house, boxes):
+    """No window of the house opens onto another building: where a wall is
+    shared (the strip its box shares with one of `boxes`), the house's
+    windows there are its walls."""
+    x, win = house.box, house.windows
+    if not win:
+        return
+    strip = {(px, pz) for x0, x1, z0, z1 in footprint(house) for a0, a1, c0, c1 in boxes
+             for px in range(max(x0, a0), min(x1, a1) + 1) for pz in range(max(z0, c0), min(z1, c1) + 1)}
+    for wx, wy, wz in win.cells:
+        i = int(x.storeys > 1 and wy >= x.storey_base(1))   # the window's storey
+        for y in range(wy, wy + win.of(i, 'tall')):
+            got = house.world.get(wx, y, wz)
+            if (wx, wz) in strip and (got is None or got.name == win.block):
+                house.world.put(wx, y, wz, x.walls_of(i))

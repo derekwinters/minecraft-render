@@ -873,6 +873,17 @@ outputs = [
   { glob = "out/mason_step62_two_buildings_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step62b-shared-wall"
+title = "Mason step 62b: a smokehouse sharing the house's wall"
+scene = [{ path = "mason/mason_steps.py", args = ["step62b_shared_wall"] }]
+outputs = [
+  { glob = "out/mason_step62b_shared_wall_iso.png", caption = "Isometric view: a taller cobblestone smokehouse against the house's right wall, under a deepslate hip" },
+  { glob = "out/mason_step62b_shared_wall_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step62b_shared_wall_section.png", caption = "Cut through the middle, seen from the front: the smokehouse's door through the shared wall" },
+  { glob = "out/mason_step62b_shared_wall_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

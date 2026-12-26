@@ -67,7 +67,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. `set back 2 every 2 storeys` steps them in, tier by tier: every 2 storeys the walls stand 2 blocks further in on every side, the floor round them a terrace (`storeys: 6, set back 2 every 2 storeys`; `every storey` or left out, each storey; `stepping in` and `stepped in` are the same). |
 | `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
-| `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. |
+| `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. A second building needs one, and may say `right of the house` (or `left of`, `behind`): against that wall, sharing it (see [How a second building is built](#how-a-second-building-is-built)). |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
@@ -808,9 +808,12 @@ shed roof: shed, spruce
 
 A building is built exactly as a house is, from its own lines (any word
 but `site`, `theme` and `yard`), in the file's theme, so `shed walls:`
-left out is the theme's walls. It needs a box and an `at:` (where its
-front-left corner stands; a second building in the middle of the site
-would stand in the house). The name is any word or words that are not
+left out is the theme's walls. It needs a box and an `at:`: where its
+front-left corner stands (a second building in the middle of the site
+would stand in the house), or `right of the house` (`left of the house`,
+`behind the house`; `against the house's right wall` is the same): its
+box against that wall of the house, sharing it, its front (or behind,
+its left side) in line with the house's. The name is any word or words that are not
 a Mason word (`shed`, `smokehouse`, `cold store`), and may start with
 `the`; `the shed roof:` is `shed roof:`.
 
@@ -818,9 +821,10 @@ The site's ground and the yard are laid once: a building's floor takes
 the place of the ground under it, and the yard's fence (or wall) and
 lane must keep clear of every building, as of the house. Two buildings
 may share a wall (their boxes overlap by one block, along a wall): the
-wall is the house's (or the building named first), with a door either
-of them puts in it. Anywhere else they meet, such as an eave over the
-other's wall, the house's blocks stay. A building may not run further
+wall is the house's, with a door either of them puts in it, and no
+window of the house opens onto the other building (its windows there
+are wall). The house's eaves and verges stop at the other building's
+walls, up to their top; above them the house's blocks stay. A building may not run further
 into another ("the shed runs into the house: two buildings may share a
 wall, no more"). It can't be sunk or have a cellar so far (the earth a
 cellar needs is laid under the whole site, with the house's).
@@ -3866,5 +3870,29 @@ and the yard.
 | where they meet, the house's blocks stay; a door goes through | The shared wall is the house's (the butcher's x 8 is the shop's stone), and a door the second building puts in it opens through. |
 | no cellar or sunk floor on a second building so far | The earth under a cellar is laid under the whole site with the house's. |
 | the picture labels a building's own lines | `shed box:`, `shed roof:` quote the file as the house's labels do; the site and yard are labelled once. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 62
+
+Wrote the butcher's shape the way a reader says it, on the step 62
+house moved to the left of its yard (`step62b_shared_wall.mason`): a
+taller cobblestone smokehouse under a deepslate hip, `smokehouse at:
+right of the house`, the two sharing the house's right wall, the
+smokehouse's door through it (`smokehouse door: left, spruce`).
+
+| Before | After | Why |
+|---|---|---|
+| a building beside the house placed by counting (`at: 9 from left, 6 from front`) | `at: right of the house` (`left of the house`, `behind the house`, `against the house's right wall`) | What a reader says; the box shares the wall, its front in line, without counting the house's corner. |
+| the house's windows in the shared wall stayed, opening into the smokehouse | closed with the house's walls | The butcher's shared wall has none: a window there looks into the next room. |
+| the house's verge stood in the smokehouse's wall and room | stops at its walls, up to their top | A roof meets the wall of the building beside it. |
+| a `shed:` line pointed to the wing's roof only | also says a shed of its own is a second building, `shed box: ...` | The reader most likely meant one. |
+| the picture labelled a side door in a shared wall in the iso view, where the house hides it | the cut through the middle labels it, "through the left wall, shared with the house"; the iso looks from the side the other building is on | The label points at what shows. |
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `right of the house` sharing the wall | yes | The butcher's smokehouse and every terrace of buildings share theirs; a gap would say `at:` in numbers. |
+| `next to the house` | no | Which side? The line would need a second part. |
+| a separate `shares: right wall` line | no | Where a building stands is its `at:` line's fact. |
 
 Every earlier file still compiles to exactly the same blocks.

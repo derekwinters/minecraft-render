@@ -34,10 +34,19 @@ def read_site(src, n, value):
     return Site(int(m[1]) * CHUNK, int(m[2]) * CHUNK)
 
 
+BESIDE = (r"(?:on the )?(right|left) of the house|(behind) the house|against the house'?s? (right|left|back) wall"
+          r"|beside the house,? (?:on the )?(right|left)|at the back of the house")
+
+
 def read_at(src, n, value):
-    """'4 from left, 5 from front' -> (4, 5); 'middle' -> None (centred)."""
+    """'4 from left, 5 from front' -> (4, 5); 'middle' -> None (centred);
+    for a second building, 'right of the house' -> 'right': against that
+    wall of the house, sharing it."""
     if value in ('middle', 'centre', 'center'):
         return None
+    if m := re.fullmatch(BESIDE, value):
+        side = next(filter(None, m.groups()), 'back')
+        return {'behind': 'back'}.get(side, side)
     spot = {}
     for p in _phrases(value):
         m = re.fullmatch(r'(\d+)\s+from\s+(left|front)', p)
@@ -50,6 +59,15 @@ def read_at(src, n, value):
 
 
 # ------------------------------------------------------------------ laying out
+def beside(house, box, side):
+    """Where a second building stands 'right of the house' (`side`):
+    against that wall of the house, sharing it, its front (or, behind the
+    house, its left side) in line with the house's -> (x, z) of its
+    front-left corner."""
+    h = house.storey_box(0)
+    return {'right': (h.x1, h.z0), 'left': (h.x0 - box.width + 1, h.z0), 'back': (h.x0, h.z1)}[side]
+
+
 def check_box_fits(site, box, fail):
     """The box is no bigger than the site."""
     if box.width > site.width or box.depth > site.depth:

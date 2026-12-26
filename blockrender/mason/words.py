@@ -71,7 +71,8 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
         "the chimney's stack goes on the chimney line, as wide as it is, like "
         "'chimney: left, stone bricks, 3 wide, with a hearth', or for a breast in the room, "
         "'chimney: inside, left, 2 wide'",
-    ('wing roof', 'shed'): "the wing's roof goes on the roof line, like 'roof: gable, oak, shed on the wing'",
+    ('wing roof', 'shed'): "the wing's roof goes on the roof line, like 'roof: gable, oak, shed on the wing'; "
+        "a shed of its own is a second building, its lines named, like 'shed box: 3 wide, 2 deep, 3 tall'",
     ('ridge',): "the ridge goes on the roof line, like 'roof: gable, oak, ridge front to back'",
     ('battlements', 'battlement', 'crenellations', 'crenellation', 'crenels', 'merlons', 'merlon', 'parapet'):
         "the parapet and its merlons go on the roof line, like 'roof: flat, stone bricks, parapet, crenellated'",

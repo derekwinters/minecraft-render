@@ -36,7 +36,7 @@ from .patio import Patio, build_deck, build_patio_roof, build_railing
 from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
 from .reading import MasonError, _err
 from .roof import Roof, build_roof, check_deck_spire, check_spire, crenellate
-from .site import CHUNK, Site, check_box_fits, check_box_on_site, lay_ground, place_house
+from .site import CHUNK, Site, beside, check_box_fits, check_box_on_site, lay_ground, place_house
 from .stairs import Stairs, build_way_up, check_stairs
 from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower, lay_out_outside_tower
@@ -99,7 +99,7 @@ def compile_text(text, src='<text>', folder=None):
     others = {}
     for title, mine in groups.items():
         check_other(src, title, mine, groups)
-        others[title] = _house(src, mine, looks, name, site, title)[0]
+        others[title] = _house(src, mine, looks, name, site, title, house)[0]
         stand_beside(src, house, others, title, mine, ground)
     house.others = others
     yard, w, box = house.yard, house.world, house.box
@@ -110,9 +110,9 @@ def compile_text(text, src='<text>', folder=None):
     return house
 
 
-def _house(src, facts, looks, name, site, title=''):
+def _house(src, facts, looks, name, site, title='', house=None):
     """Build one building: the house (with the site's ground and yard), or
-    the building called `title` -> (its Build, the site's ground blocks
+    the building called `title` (beside `house`) -> (its Build, the site's ground blocks
     {(x, y, z): Block} laid before the house, for the house)."""
     got = {word: fact[1] for word, fact in facts.items()}   # what each line says, read
     line = {word: fact[0] for word, fact in facts.items()}  # its line number
@@ -126,6 +126,11 @@ def _house(src, facts, looks, name, site, title=''):
 
     # ---- Lay out: the box and its wing, and where they stand.
     box, wing = got['box'], got.get('wing')
+    if isinstance(got.get('at'), str):                  # 'right of the house'
+        if not house:
+            fail('at', "the house stands on its own: say where, like 'at: 4 from left, 5 from front'; "
+                       "'right of the house' is for a second building")
+        got['at'] = beside(house.box, box, got['at'])
     box.storeys, box.setback, box.setback_every = got.get('storeys', (1, 0, 1))
     check_half_storey(box, fail)
     dress_box(box, got, theme, fail)                    # walls, floor, corners
