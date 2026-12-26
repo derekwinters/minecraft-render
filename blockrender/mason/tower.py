@@ -13,8 +13,8 @@ side wall, its front (or back) in line with the box's, from the ground
 up, with walls of its own and a doorway into the house on each of the
 box's storeys.
 
-`tower: front left and back right, 3 wide, 3 storeys` (or `every corner`)
-raises one in each corner named, all alike.
+`tower: front left and back right, 3 wide, 3 storeys` (or `every corner`,
+`the front corners`) raises one in each corner named, all alike.
 """
 import dataclasses
 import itertools
@@ -28,7 +28,8 @@ from .roof import Roof, _roof_on, _spire_on, check_spire
 
 
 CORNERS = ('front left', 'front right', 'back left', 'back right')
-EVERY = r'(?:every|each|all(?: four)?|the four|four) corners?'    # 'every corner'
+EVERY = r'(?:(?:at|in) )?(?:every|each|all(?: four)?|the four|four) corners?'    # 'every corner'
+PAIR = r'(?:(?:at|in) )?(?:the |both )?(front|back|left|right) (?:two )?corners'   # 'the front corners'
 OUTSIDE = ('outside', 'outside the box', 'outside the house', 'beside the box', 'beside the house')   # the mark, other names
 
 
@@ -74,7 +75,9 @@ def read_tower(src, n, value):
         m = re.fullmatch(r'(\d+)[\s-]+(storey|story|stories|storeys)', p)
         if re.search(r'\b(above|higher|over|tall|high)\b', p) or m and storeys:
             _err(src, n, f"count the tower's storeys once, from the ground, like '{example}'")
-        spots = list(CORNERS) if re.fullmatch(EVERY, p) else [_spot(p)] if _spot(p) else []
+        pair = re.fullmatch(PAIR, p)
+        spots = list(CORNERS) if re.fullmatch(EVERY, p) else [c for c in CORNERS if pair[1] in c] if pair else \
+            [_spot(re.sub(r'^(at|in) ', '', p))] if _spot(re.sub(r'^(at|in) ', '', p)) else []
         if set(spots) & set(where) or (spots and ' ' not in spots[0]):
             _err(src, n, f"'{p}' is extra: name each corner once, like 'tower: front left and back right, "
                          f"3 wide, 3 storeys'" if spots[0] in where else

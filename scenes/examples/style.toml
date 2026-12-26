@@ -1158,6 +1158,17 @@ outputs = [
   { glob = "out/mason_step75_towers_at_every_corner_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step75b-towers-at-the-front-corners"
+title = "Mason step 75b: towers at the front corners"
+scene = [{ path = "mason/mason_steps.py", args = ["step75b_towers_at_the_front_corners"] }]
+outputs = [
+  { glob = "out/mason_step75b_towers_at_the_front_corners_iso.png", caption = "Isometric view: two spired towers at the front corners, rising through the gable's front slope" },
+  { glob = "out/mason_step75b_towers_at_the_front_corners_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step75b_towers_at_the_front_corners_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step75b_towers_at_the_front_corners_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

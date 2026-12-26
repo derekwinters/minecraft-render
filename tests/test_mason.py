@@ -4186,6 +4186,26 @@ class Step75TowersAtEveryCorner(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class RefinementAfterStep75(unittest.TestCase):
+    def test_the_front_corners(self):
+        b = compile_file(os.path.join(STEPS, 'step75b_towers_at_the_front_corners.mason'))
+        x, t = b.box, b.tower
+        self.assertEqual(t.places, ('front left', 'front right'))
+        self.assertEqual([(k.x0, k.z0) for k in t.boxes], [(x.x0, x.z0), (x.x1 - 2, x.z0)])
+        self.assertTrue(t.spire)
+
+    def test_pairs_said_other_ways(self):
+        two = 'box: 9 wide, 9 deep, 4 tall\nstoreys: 2\nroof: flat, oak, parapet\n'
+        for said, places in (('front corners', ('front left', 'front right')),
+                             ('the back corners', ('back left', 'back right')),
+                             ('at the left corners', ('front left', 'back left')),
+                             ('both right corners', ('front right', 'back right')),
+                             ('at every corner', ('front left', 'front right', 'back left', 'back right')),
+                             ('in the front left', ('front left',))):
+            t = compile_text(two + f'tower: {said}, 3 wide, 3 storeys\n').tower
+            self.assertEqual(t.places or (t.place,), places, said)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
