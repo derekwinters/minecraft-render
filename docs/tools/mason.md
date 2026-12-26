@@ -69,7 +69,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). |
 | `plan` | `plan: round` | Optional. The box's shape seen from above, filling its square: `round` (a Minecraft circle: the cells whose middles lie within half the width of the middle, 7 wide rows 3, 5, 7, 7, 7, 5, 3; `circle`, `circular` the same) or `octagon` (its corners cut at 45 degrees as far in as a regular octagon's, width / (2 + 1.41) to the nearest block: 7 wide 2 in, 9 and 11 wide 3; `octagonal` the same). The walls, floors, foot, band, band at the top, weathering, plinth, storeys set back and a flat roof's slabs, parapet and merlons follow it; a spire over it is a cone of rings of the same shape; the door and windows go in its four flat faces (see [How a round plan is built](#how-a-round-plan-is-built)). The box is as wide as it is deep, at least 5. Left out, or `square`, the box's square. `shape:` is `plan:`. |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. `set back 2 every 2 storeys` steps them in, tier by tier: every 2 storeys the walls stand 2 blocks further in on every side, the floor round them a terrace (`storeys: 6, set back 2 every 2 storeys`; `every storey` or left out, each storey; `stepping in` and `stepped in` are the same). |
-| `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
+| `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Add `winding` for stairs that go round and round just inside the walls, through every floor, from the block beside the front door, a stair up where the way runs straight and a flat landing where it turns (`stairs: winding, stone bricks`; on a round plan its slants are landings; `round the walls` the same; see [How winding stairs are built](#how-winding-stairs-are-built)); `winding round a newel` winds them round a column of their block in the middle of the room instead, the 8 blocks round it, 4 up a lap (`spiral` and `with a newel` the same; the room needs a middle block, an odd width). Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. A corner of the plot stands it there, inside the lane, with room for its eaves (`at: back right`; `front left`, `front right`, `back left`; `the back right corner of the site` is the same), and an edge stands it in that edge's middle (`at: back`; `front`, `left`, `right`). A second building needs one, and may say `against the house, back right`: against the house's back wall, sharing it, at its right end, its right side in line with the house's: the wall first, then which end of it (`against the house, right back` is the right wall at its back end), or the wall alone for its middle (`against the house, back`); any other building may be named in place of the house (`against the shed, right`). `against: house, back right` is the same line, written short. `right of the house` (or `left of`, `behind`) is against that wall at its front (behind: its left) end, and `on the roof` on the house's flat roof, in the middle of its deck (see [How a second building is built](#how-a-second-building-is-built)). |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
@@ -330,6 +330,29 @@ round. Every flight, straight or turning, keeps clear of the block just
 inside each door and in front of a hearth, and its stairs keep off the
 top of the cellar's ladder; if no corner is left, Mason says what is in
 the way, or how long the two walls must be.
+
+### How winding stairs are built
+
+`stairs: winding` takes the cells just inside the walls, every one with
+a block of wall beside it or at its corner, in order round the room:
+the front, the right, the back, the left. It starts beside the front
+door, going right, so the stair has climbed out of the way by the time
+it comes round to the door. Where the way runs straight the cell is a
+stair, a block up; where it turns (a square's corner, every block of a
+round plan's slant) it is a landing, a full block of the stairs' block,
+level with the stair before it, as the greymantle enchanting tower's
+winding stair is flat across each chamfer. It goes on round to a stair
+under each floor's top row, steps off onto the floor, and on from the
+next block, up to the top storey; the floors are open over every block
+of the way a storey's height, and a window that would open onto a stair
+is left as wall. A storey set back: the way goes round the smaller room
+from the nearest block. A lap needs 4 stairs at least, so there are 3
+clear rows under the lap above, and the way must be above head height
+in front of a door. `winding round a newel` runs the same way round the
+8 blocks round the room's middle block, a column of the stairs' block
+from the ground floor to the top floor's top row, a stair on each side
+and a landing at each corner, 4 up a lap, as the greymantle
+lighthouse's newel stair.
 
 ### How a patio is built
 
@@ -2145,7 +2168,7 @@ its error messages) and how it is built (where its blocks go).
 | `jetty.py` | `jetty:`: the upper storeys sticking out, and what it can't go with. |
 | `patio.py` | `patio:`: the deck and the roof over it. |
 | `balcony.py` | `balcony:`: the floor carried out, its fence and its door. |
-| `stairs.py` | `stairs:`, and the ladder it replaces. |
+| `stairs.py` | `stairs:`, and the ladder it replaces: a straight or turning flight, or winding stairs round the walls or a newel. |
 | `windows.py` | `windows:`: how many fit in each wall, and what they keep clear of. |
 | `trim.py` | `trim:`: lintels and sills. |
 | `roof.py` | `roof:`: every style by one rule, flush or with eaves, and the merlons on a parapet. |
@@ -6171,5 +6194,53 @@ the middle of each flat face.
 | Alternative | Why not |
 |---|---|
 | a tier of another shape (round on an octagon) | No module asks for it. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Step 89: winding stairs
+
+Wound the stairs round the room (#202): `step89_winding_stairs.mason`
+is the step 88 tower three storeys high with `stairs: winding, stone
+bricks`: from the block beside the front door round to the right, a
+stair up wherever the way runs straight and a flat landing on each of
+the circle's slants, 4 stairs to each floor, through both floors.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `winding` on the stairs line | yes | The issue's; a mark on the stairs, as `turning` is. |
+| `round the walls`, `wound` | same | How else it is said. |
+| `curved`, `circular`, `helical` | no, with a message | They say what it looks like, not where it goes; the message names `winding`. |
+| `3 treads per face` | no | Where the way runs straight is a stair, where it turns a landing: the plan says it. |
+
+| Choice | Why |
+|---|---|
+| just inside the walls, stepping on the slants | A stair against the wall leaves the room's middle free; on a slant the way steps side to side so every block meets the next. |
+| a landing wherever it turns | A stair faces one way; the enchanting tower's stair is flat across each chamfer. |
+| from beside the front door, going right | The door's block is reached last, highest. |
+| one way through every floor | A tower's stair goes on up; the floors are open over it. |
+| at least 4 stairs a lap | 3 clear rows under the lap above, as the lighthouse's. |
+| in any box, square or round | The rule is the way round the room, not the plan's. |
+
+Every earlier file still compiles to exactly the same blocks. The step
+pictures show the stairs in the tower's back left quarter, the rest cut
+away.
+
+### Refinement after step 89
+
+Wound the stairs round a newel (`step89b_round_a_newel.mason`: the step
+89 tower with `stairs: winding round a newel, stone bricks`): the 8
+blocks round a column of stone bricks in the room's middle, a stair on
+each side and a landing at each corner, 4 up a lap, the column from the
+ground floor to the top floor.
+
+| Before | After | Why |
+|---|---|---|
+| winding stairs went round the walls | `round a newel`: round a column in the middle | The lighthouse's stair winds round its newel, the rooms round it. |
+| `spiral` stopped with a message | `spiral` is winding round a newel | What a builder means by a spiral stair. |
+
+| Alternative | Why not |
+|---|---|
+| a well wider than 3 x 3 | No module asks for one. |
+| slabs for the landings | The lighthouse's; Mason's landings are full blocks, as on a turning flight. |
 
 Every earlier file still compiles to exactly the same blocks.

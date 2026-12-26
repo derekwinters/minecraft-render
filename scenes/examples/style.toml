@@ -1459,6 +1459,32 @@ outputs = [
   { glob = "out/mason_step88b_octagon_set_back_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step89-winding-stairs"
+title = "Mason step 89: winding stairs"
+scene = [{ path = "mason/mason_steps.py", args = ["step89_winding_stairs"] }]
+outputs = [
+  { glob = "out/mason_step89_winding_stairs_iso.png", caption = "Isometric view: a round tower 9 wide of three storeys" },
+  { glob = "out/mason_step89_winding_stairs_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step89_winding_stairs_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step89_winding_stairs_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step89_winding_stairs_inside.png", caption = "The back left quarter, the rest and the roof cut away: winding stairs round the circle's wall, flat on its slants" },
+  { glob = "out/mason_step89_winding_stairs_upper.png", caption = "Plan of the floor between storeys, cut out on its own: open over the way" },
+]
+
+[[render]]
+id = "mason-step89b-round-a-newel"
+title = "Mason step 89b: round a newel"
+scene = [{ path = "mason/mason_steps.py", args = ["step89b_round_a_newel"] }]
+outputs = [
+  { glob = "out/mason_step89b_round_a_newel_iso.png", caption = "Isometric view: a round tower 9 wide of three storeys" },
+  { glob = "out/mason_step89b_round_a_newel_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step89b_round_a_newel_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step89b_round_a_newel_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step89b_round_a_newel_inside.png", caption = "The back left quarter, the rest and the roof cut away: winding stairs round a newel in the middle of the room" },
+  { glob = "out/mason_step89b_round_a_newel_upper.png", caption = "Plan of the floor between storeys, cut out on its own: open over the way" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

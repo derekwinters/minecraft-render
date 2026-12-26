@@ -818,6 +818,16 @@ def inside_labels(b):
     """Labels for the ground storey with its front wall and the floor above
     cut away: the stairs."""
     x, st = b.box, b.stairs
+    if st.winding:                                    # the tower cut in half: the back half's way up
+        zmid = (x.z0 + x.z1) // 2
+        seen = [c for c in st.cells if c[2] > zmid and c[0] <= (x.x0 + x.x1) // 2 and c[1] >= x.base]
+        sx, sy, sz = next(c for c in seen if b.world.get(*c).name.endswith('_stairs'))
+        lx, ly, lz = next(c for c in seen if not b.world.get(*c).name.endswith('_stairs'))
+        tx, ty, tz = max(seen, key=lambda c: c[1])
+        return [L(line(b, 'stairs', f'{len(st.cells)} blocks, {st.way}'), (sx + 0.5, sy + 1, sz + 0.5), side='left'),
+                L(f'Landing: {nice(b.world.get(lx, ly, lz).name)} where the way turns, y = {ly}',
+                  (lx + 0.5, ly + 1, lz + 0.5), side='right'),
+                L(f'Top stair in view at y = {ty}', (tx + 0.5, ty + 1, tz + 0.5), side='right')]
     bx, by, bz = st.cells[0]
     tx, ty, tz = st.cells[-1]
     out = [L(line(b, 'stairs', f'{len(st.cells)} up, {st.way}'), (bx + 0.5, by + 1, bz + 0.5), side='left'),
@@ -890,6 +900,14 @@ def upper_labels(b):
     """Labels for the plan of the floor between storeys: the opening over the stairs."""
     x, st = b.box, b.stairs
     up = x.storey_base(1) - 1
+    if st.winding:                                    # the floor cut open along the way
+        from blockrender.mason.plan import inside as room
+        holes = sorted(c for c in room(x) if b.world.get(c[0], up, c[1]) is None or
+                       b.world.get(c[0], up, c[1]).name != x.upper_floor)
+        fx, fz = next(c for c in sorted(room(x), key=lambda c: (c[1], c[0])) if c not in holes)
+        hx, hz = holes[len(holes) // 2]
+        return [L(f'Floor between storeys: {nice(x.upper_floor)} at y = {up}', (fx + 0.5, up + 1, fz + 0.5), side='left'),
+                L(f'Open over the way, a storey high ({len(holes)} blocks)', (hx + 0.5, up + 1, hz + 0.5), side='right')]
     hx, hy, hz = st.cells[-1]
     lx, ly, lz = st.cells[0]
     ex, ez = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}[b.world.get(hx, hy, hz).props['facing']]
@@ -911,7 +929,7 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('S
             ('Wall upstairs', 'walls'), ('Wall post', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'), ('Floor under the roof', 'floor'), ('Corbel course', 'walls'),
             ('Cellar wall', 'cellar'), ('Ladder down', 'cellar'), ('Ladder up', 'storeys'),
             ('Plinth', 'raised'), ('Top stair', 'stairs'), ('Open over', 'stairs'),
-            ('Over the lowest', 'stairs'), ('Step off', 'stairs'), ('Landing', 'stairs'), ('Hearth', 'chimney'),
+            ('Over the lowest', 'stairs'), ('Top stair in view', 'stairs'), ('Step off', 'stairs'), ('Landing', 'stairs'), ('Hearth', 'chimney'),
             ('Lintel over the fire', 'chimney'), ('Up through the roof', 'chimney'), ('Through the floor', 'chimney'), ('Wall over the fire', 'chimney'),
             ('Upper front wall', 'jetty'), ('Upstairs:', 'windows'), ('Wing roof', 'wing'),
             ('Shed on the wing', 'roof'), ('Tower roof', 'tower'), ('Knee wall', 'box'),
@@ -1023,7 +1041,16 @@ def render_step(path):
         render(w, ortho('front'), f'out/mason_{step}_section.png', ruler=True, grid=True,
                clip={'z': (zmid, None)}, title=f'{title}: cut through the middle, seen from the front',
                labels=only_new(b, section_labels(b) + shared_door_labels(b), new, own=True))
-    if b.stairs:                                      # the front wall and upper storey cut away
+    if b.stairs and b.stairs.winding:                 # cut in half from top to bottom: the way round
+        zmid = (b.box.z0 + b.box.z1) // 2
+        inside = only_new(b, inside_labels(b), new, own=True)
+        render(w, iso('front-right'), f'out/mason_{step}_inside.png', style=Style(ao=0.3),
+               clip={'z': (zmid + 1, None), 'x': (None, (b.box.x0 + b.box.x1) // 2), 'y': (None, b.box.top)},
+               title=f'{title}: the back left quarter, the rest and the roof cut away', labels=inside, min_long_side=canvas(inside))
+        render(w, ortho('top'), f'out/mason_{step}_upper.png', ruler=True, grid=True,
+               clip={'y': (b.box.storey_base(1) - 1, b.box.storey_base(1) - 1)},
+               title=f'{title}: plan of the floor between storeys, cut out on its own', labels=only_new(b, upper_labels(b), new, own=True))
+    elif b.stairs:                                    # the front wall and upper storey cut away
         render(w, iso('front-left'), f'out/mason_{step}_inside.png', style=Style(ao=0.3),
                clip={'y': (None, b.box.storey_base(1) - 2), 'z': (b.box.z0 + 1, None),
                      'x': (b.box.x0 + 1, None)},

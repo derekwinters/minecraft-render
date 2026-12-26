@@ -2264,7 +2264,7 @@ class RefinementAfterStep42(unittest.TestCase):
         two = 'box: 7 wide, 5 deep, 4 tall\nstoreys: 2\n'
         for said, expect in (('oak, turning, back left', "Mason picks where the stairs go"),
                              ('oak, in the back left corner', "leave out 'in the back left corner'"),
-                             ('spiral, oak', "straight, or turn once at a landing")):
+                             ('circular, oak', "'winding'")):   # since step 89: spiral is winding round a newel
             with self.assertRaises(MasonError) as cm:
                 compile_text(two + f'stairs: {said}\n')
             self.assertIn(expect, str(cm.exception), said)
@@ -4879,6 +4879,61 @@ class RefinementAfterStep88(unittest.TestCase):
         self.assertEqual(w.get(up.x0 + 4, r.ridge_y, up.z0 + 4).name, 'stone_brick_slab')
         self.assertEqual(w.get(up.x0 + 4, r.ridge_y + 1, up.z0).name, 'stone_bricks')   # a merlon mid-face
         self.assertIsNone(w.get(up.x0 + 3, r.ridge_y + 1, up.z0))
+
+
+class Step89WindingStairs(unittest.TestCase):
+    def test_round_and_round_inside_the_wall(self):
+        b = compile_file(os.path.join(STEPS, 'step89_winding_stairs.mason'))
+        x, st, w = b.box, b.stairs, b.world
+        self.assertTrue(st.winding)
+        self.assertEqual(st.way, 'winding round the walls')
+        self.assertEqual(b.ladder, [])
+        dx, dy, dz = b.door.cells[0]
+        first = next(c for c in st.cells if c[1] >= x.base)
+        self.assertEqual(first, (dx + 1, x.base, dz + 1))                 # beside the front door, going right
+        self.assertEqual(w.get(*first).name, 'stone_brick_stairs')
+        top = x.storey_base(2)
+        self.assertEqual(max(y for _, y, _ in st.cells), top - 2)           # the last stair under the top floor
+        for cx, cy, cz in st.cells:                                         # no floor over a stair, a storey up
+            for yy in range(cy + 1, cy + 1 + x.height):
+                got = w.get(cx, yy, cz)
+                self.assertFalse(got and got.name == 'spruce_planks', (cx, cy, cz, yy))
+
+    def test_a_flat_landing_where_it_turns(self):
+        b = compile_file(os.path.join(STEPS, 'step89_winding_stairs.mason'))
+        names = [b.world.get(*c).name for c in b.stairs.cells if c[1] >= b.box.base]
+        self.assertIn('stone_bricks', names)
+        self.assertEqual((names.count('stone_brick_stairs'), names.count('stone_bricks')), (8, 8))   # 4 up to each floor, landings on the slants
+
+    def test_in_a_square_box_too_and_errors(self):
+        b = compile_text('box: 7 wide, 7 deep, 4 tall\nstoreys: 2\ndoor: front\nstairs: oak, winding\n')
+        self.assertEqual(b.stairs.way, 'winding round the walls')
+        for text, msg in (('box: 4 wide, 4 deep, 4 tall\nstoreys: 2\nstairs: oak, winding\n', 'a lap round this room'),
+                          ('box: 9 wide, 9 deep, 4 tall\nstoreys: 2\nstairs: oak, winding, turning\n', "keep 'winding'"),
+                          ('box: 9 wide, 9 deep, 4 tall\nstoreys: 2\nstairs: oak, helical\n', "'winding'")):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep89(unittest.TestCase):
+    def test_round_a_newel(self):
+        b = compile_file(os.path.join(STEPS, 'step89b_round_a_newel.mason'))
+        x, st, w = b.box, b.stairs, b.world
+        self.assertTrue(st.newel)
+        cx, cz = st.newel_at
+        self.assertEqual((cx, cz), (x.x0 + 4, x.z0 + 4))
+        for y in range(x.base, x.storey_base(2)):
+            self.assertEqual(w.get(cx, y, cz).name, 'stone_bricks', y)       # the newel up to the top floor
+        self.assertTrue(all(max(abs(c[0] - cx), abs(c[2] - cz)) == 1 for c in st.cells))
+        treads = [c for c in st.cells if w.get(*c).name == 'stone_brick_stairs']
+        self.assertEqual(len({c[1] for c in treads}), len(treads))           # one stair a row: 4 a lap
+        self.assertEqual(compile_text('box: 9 wide, 9 deep, 4 tall\nstoreys: 2\nstairs: oak, spiral\n').stairs.newel, True)
+
+    def test_errors(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text('box: 8 wide, 8 deep, 4 tall\nstoreys: 2\nstairs: oak, winding round a newel\n')
+        self.assertIn('middle block', str(cm.exception))
 
 
 class StepLabels(unittest.TestCase):
