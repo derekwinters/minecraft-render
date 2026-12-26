@@ -1169,6 +1169,98 @@ outputs = [
   { glob = "out/mason_step75b_towers_at_the_front_corners_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step76-cross-wing"
+title = "Mason step 76: cross wing"
+scene = [{ path = "mason/mason_steps.py", args = ["step76_cross_wing"] }]
+outputs = [
+  { glob = "out/mason_step76_cross_wing_iso.png", caption = "Isometric view: a cross wing out of the middle of the back wall, its gable's ridge crossing the box's" },
+  { glob = "out/mason_step76_cross_wing_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step76_cross_wing_rear.png", caption = "Rear view" },
+  { glob = "out/mason_step76_cross_wing_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step76b-taller-cross-wing"
+title = "Mason step 76b: taller cross wing"
+scene = [{ path = "mason/mason_steps.py", args = ["step76b_taller_cross_wing"] }]
+outputs = [
+  { glob = "out/mason_step76b_taller_cross_wing_iso.png", caption = "Isometric view: the cross wing's walls taller, its gable rising out of the box's slope" },
+  { glob = "out/mason_step76b_taller_cross_wing_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step76b_taller_cross_wing_rear.png", caption = "Rear view" },
+  { glob = "out/mason_step76b_taller_cross_wing_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step77-crow-stepped-gables"
+title = "Mason step 77: crow stepped gables"
+scene = [{ path = "mason/mason_steps.py", args = ["step77_crow_stepped_gables"] }]
+outputs = [
+  { glob = "out/mason_step77_crow_stepped_gables_iso.png", caption = "Isometric view: the steep gable's ends carried up through the roof in steps" },
+  { glob = "out/mason_step77_crow_stepped_gables_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step77_crow_stepped_gables_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step77_crow_stepped_gables_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step77b-crow-steps-of-their-own-block"
+title = "Mason step 77b: crow steps of their own block"
+scene = [{ path = "mason/mason_steps.py", args = ["step77b_crow_steps_of_their_own_block"] }]
+outputs = [
+  { glob = "out/mason_step77b_crow_steps_of_their_own_block_iso.png", caption = "Isometric view: each crow step capped in polished diorite" },
+  { glob = "out/mason_step77b_crow_steps_of_their_own_block_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step77b_crow_steps_of_their_own_block_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step77b_crow_steps_of_their_own_block_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step78-corbelled-turrets"
+title = "Mason step 78: corbelled turrets"
+scene = [{ path = "mason/mason_steps.py", args = ["step78_corbelled_turrets"] }]
+outputs = [
+  { glob = "out/mason_step78_corbelled_turrets_iso.png", caption = "Isometric view: a turret on corbels off each front corner, under a spire" },
+  { glob = "out/mason_step78_corbelled_turrets_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step78_corbelled_turrets_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step78_corbelled_turrets_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step78b-turret-windows"
+title = "Mason step 78b: turret windows"
+scene = [{ path = "mason/mason_steps.py", args = ["step78b_turret_windows"] }]
+outputs = [
+  { glob = "out/mason_step78b_turret_windows_iso.png", caption = "Isometric view: turrets off three corners, a pane in each outer face" },
+  { glob = "out/mason_step78b_turret_windows_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step78b_turret_windows_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step78b_turret_windows_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step79-floors-two-thick"
+title = "Mason step 79: floors two thick"
+scene = [{ path = "mason/mason_steps.py", args = ["step79_floors_two_thick"] }]
+outputs = [
+  { glob = "out/mason_step79_floors_two_thick_iso.png", caption = "Isometric view: a three-storey stone house on floors 2 thick" },
+  { glob = "out/mason_step79_floors_two_thick_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step79_floors_two_thick_section.png", caption = "Cut through the middle, seen from the front: each floor two rows, stone bricks under spruce, the storeys 6 apart" },
+  { glob = "out/mason_step79_floors_two_thick_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
+  { glob = "out/mason_step79_floors_two_thick_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
+  { glob = "out/mason_step79_floors_two_thick_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step79b-floor-under-the-roof"
+title = "Mason step 79b: floor under the roof"
+scene = [{ path = "mason/mason_steps.py", args = ["step79b_floor_under_the_roof"] }]
+outputs = [
+  { glob = "out/mason_step79b_floor_under_the_roof_iso.png", caption = "Isometric view: the walls two rows higher round the floor under the roof" },
+  { glob = "out/mason_step79b_floor_under_the_roof_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step79b_floor_under_the_roof_section.png", caption = "Cut through the middle, seen from the front: the floor under the roof at y 16 and 17, the roof on it" },
+  { glob = "out/mason_step79b_floor_under_the_roof_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
+  { glob = "out/mason_step79b_floor_under_the_roof_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
+  { glob = "out/mason_step79b_floor_under_the_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

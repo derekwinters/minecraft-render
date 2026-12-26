@@ -124,7 +124,10 @@ def load_theme(path):
         if word == 'walls' and (look[4] or look[5]):
             _err(src, n, f"a theme gives the walls' blocks, and the house says what it has: the "
                          f"{'band' if look[4] else 'posts'} go{'es' if look[4] else ''} in the house's own 'walls:' line")
+        if word == 'floor' and (look[2] > 1 or look[3] is not None):
+            _err(src, n, "a theme gives the floors' blocks, and the house says what it has: how thick they are "
+                         "and a floor under the roof go in the house's own 'floor:' line")
         if word in SPLIT:                               # part by part: the foot alone keeps plain's walls
-            look = tuple(a or b for a, b in zip(look[:3], got.get(word, ((None,) * 3,))[0]))
+            look = tuple(a or b for a, b in zip(look[:3 if word == 'walls' else 2], got.get(word, ((None,) * 3,))[0]))
         got[word] = (look, value)
     return got

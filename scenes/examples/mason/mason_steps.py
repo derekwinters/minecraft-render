@@ -534,8 +534,15 @@ def section_labels(b):
                      (x.x1 + 0.5, -0.5, 0), side='right'))
     for i in range(1, x.storeys):
         y = x.storey_base(i) - 1
+        if x.thick > 1 and i == 1:                    # a thick floor: its line, at the first
+            out.append(L(line(b, 'floor', f'its rows y = {y - x.thick + 1} to {y}, {nice(x.walls)} under the top'),
+                         ((x.x0 + x.x1 + 1) / 2 + 1, y + 0.5, 0), side='right'))
+            continue
         out.append(L(f'Floor between storeys: {nice(x.upper_floor)} at y = {y}',
                      ((x.x0 + x.x1 + 1) / 2 + 1, y + 0.5, 0), side='right'))
+    if x.lid:
+        out.append(L(f'Floor under the roof: {nice(x.lid)} at y = {x.top}, the walls round it',
+                     ((x.x0 + x.x1 + 1) / 2 + 1, x.top + 0.5, 0), side='right'))
     if b.stairs:
         st = b.stairs
         zmid = (x.z0 + x.z1) // 2                      # the lowest stair the cut shows
@@ -742,7 +749,7 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('L
             ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Railing', 'patio'), ('Beam', 'walls'),
             ('Foot of the walls', 'walls'), ('Door onto the balcony', 'balcony'), ('Parapet', 'roof'),
             ('Back wall, filled', 'roof'), ('Ground', 'site'), ('Floor:', 'box'), ('Wall, cut', 'box'),
-            ('Wall upstairs', 'walls'), ('Wall post', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'),
+            ('Wall upstairs', 'walls'), ('Wall post', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'), ('Floor under the roof', 'floor'),
             ('Cellar wall', 'cellar'), ('Ladder down', 'cellar'), ('Ladder up', 'storeys'),
             ('Plinth', 'raised'), ('Top stair', 'stairs'), ('Open over', 'stairs'),
             ('Over the lowest', 'stairs'), ('Step off', 'stairs'), ('Landing', 'stairs'), ('Hearth', 'chimney'),

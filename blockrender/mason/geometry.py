@@ -24,16 +24,23 @@ def _storey(w, box, i):
     """Storey i of a box: its walls' block round the edge (with other walls
     upstairs, a beam of its corners' block round its foot) and corner posts.
     Above the ground storey, a storey starts with the floor under it, the
-    floor's block inside its walls."""
+    floor's block inside its walls (a thick floor: the walls' block under
+    its top row). The top storey may have a floor over it too, under the
+    roof (`box.lid`), its walls carried up round it."""
     b = box.storey_box(i)
     x0, x1, z0, z1 = b.x0, b.x1, b.z0, b.z1
-    y0, y1 = box.storey_base(i) - (i > 0), box.storey_base(i) + box.height_of(i) - 1
+    lid = box.thick if box.lid and i == box.storeys - 1 else 0
+    y0 = box.storey_base(i) - (box.thick if i else 0)
+    y1 = box.storey_base(i) + box.height_of(i) - 1 + lid
     w.hollow(x0, y0, z0, x1, y1, z1, box.walls_of(i))
     room = x1 - x0 > 1 and z1 - z0 > 1              # a box 2 deep (or wide) has no room inside
     if room:
         w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y1, z1 - 1)
-    if i and room:                                           # the floor under it
-        w.fill(x0 + 1, y0, z0 + 1, x1 - 1, y0, z1 - 1, box.upper_floor)
+    floors = [(y0, box.upper_floor)] if i else []   # the floor under it, by its top row, and over it
+    floors += [(y1 - lid + 1, box.lid)] if lid else []
+    for y, top in floors if room else ():
+        for k in range(box.thick):
+            w.fill(x0 + 1, y + k, z0 + 1, x1 - 1, y + k, z1 - 1, top if k == box.thick - 1 else box.walls)
     posts = box.corners_of(i)
     for x, z in ((x0, z0), (x1, z1)) if i and box.upstairs else ():   # the beam round its foot
         w.fill(x0 + 1, y0, z, x1 - 1, y0, z, posts, axis='x')

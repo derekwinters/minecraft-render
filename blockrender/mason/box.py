@@ -3,7 +3,8 @@
 `box: 7 wide, 5 deep, 4 tall` is a hollow box of walls 7 blocks across,
 5 back and 4 high above its floor, standing on the ground (its floor level
 with the grass). `storeys: 2` stacks a second storey of the same height on
-top, with a one-block floor between them. `2 tall upstairs` on the box
+top, with a floor between them (one block thick, or as many as the
+floor line says: walls.py). `2 tall upstairs` on the box
 line makes the storey above a half storey: its walls are 2 high (a knee
 wall) and its room is under the roof. `set back 2 every 2 storeys` on the
 storeys line steps the storeys in, tier by tier: every 2 storeys the walls
@@ -57,6 +58,8 @@ class Box:
     setback_every: int = 1   # storeys in each tier
     open: tuple = ()      # the walls left open, on posts: 'front', 'back', 'left', 'right'
     beam: bool = True     # a beam along the top of each open wall; False for 'no beam'
+    thick: int = 1        # rows in each floor between storeys (and under the roof)
+    lid: str = ''         # a floor over the top storey, the roof on it, of this block; '' means none
 
     def height_of(self, i):
         """Storey i's wall height."""
@@ -64,7 +67,7 @@ class Box:
 
     def storey_base(self, i):
         """y of the lowest wall layer of storey i (0 is the ground storey)."""
-        return self.base + sum(self.height_of(k) + 1 for k in range(i))
+        return self.base + sum(self.height_of(k) + self.thick for k in range(i))
 
     def storey_box(self, i):
         """Storey i's walls as a box of their own: above the ground storey,
@@ -83,7 +86,8 @@ class Box:
         """The block of storey i's corner posts."""
         return self.upper_corners if i and self.upper_corners else self.corners
 
-    top = property(lambda self: self.storey_base(self.storeys) - 2)    # y of the highest wall layer
+    top = property(lambda self: self.storey_base(self.storeys) - 1 - (0 if self.lid else self.thick))   # the
+                          # highest wall layer: the top storey's, or with a floor under the roof, that floor's
     cellar_floor = property(lambda self: self.base - 2 - self.cellar)   # y of the cellar's floor
     x1 = property(lambda self: self.x0 + self.width - 1)               # the back-right corner
     z1 = property(lambda self: self.z0 + self.depth - 1)
@@ -175,6 +179,8 @@ def build_terraces(w, box, parapet=None):
                 if up.x0 <= x <= up.x1 and up.z0 <= z <= up.z1:
                     continue                            # the tier above stands here
                 edge = x in (lo.x0, lo.x1) or z in (lo.z0, lo.z1)
+                for yy in range(y - box.thick + 1, y):  # a thick floor's rows under its top one
+                    w.put(x, yy, z, box.walls_of(i - 1))
                 w.put(x, y, z, box.walls_of(i - 1) if edge else box.upper_floor)
                 if edge and parapet:
                     w.put(x, y + 1, z, box.walls_of(i - 1))

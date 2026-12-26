@@ -4356,6 +4356,63 @@ class RefinementAfterStep78(unittest.TestCase):
         self.assertEqual(w.get(b2.x0 + 1, y, b2.z1).name, 'glass_pane')
 
 
+class Step79FloorsTwoThick(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step79_floors_two_thick.mason'))
+
+    def test_each_floor_two_rows_and_the_storeys_six_apart(self):
+        b, x, w = self.b, self.b.box, self.b.world
+        self.assertEqual(x.thick, 2)
+        self.assertEqual([x.storey_base(i) for i in range(3)], [0, 6, 12])
+        self.assertEqual(x.top, 15)                                             # 4 rows over the top floor
+        mx, mz = x.x0 + 3, x.z0 + 2
+        self.assertEqual([w.get(mx, y, mz).name for y in (4, 5, 10, 11)],
+                         ['stone_bricks', 'spruce_planks', 'stone_bricks', 'spruce_planks'])
+        self.assertIsNone(w.get(mx, 6, mz))
+
+    def test_the_stairs_climb_five_to_each_floor(self):
+        st, w = self.b.stairs, self.b.world
+        self.assertEqual(len(st.cells), 10)
+        self.assertEqual([c[1] for c in st.cells[:5]], [0, 1, 2, 3, 4])
+        x, y, z = st.cells[4]
+        self.assertEqual(w.get(x, y, z).name, 'spruce_stairs')                 # the top stair, in the floor's lower row
+        self.assertIsNone(w.get(x, y + 1, z))                                   # open over it
+
+    def test_said_other_ways_and_errors(self):
+        two = 'box: 7 wide, 6 deep, 4 tall\nstoreys: 2\n'
+        for said in ('2 thick', '2 blocks thick', '2 rows thick'):
+            self.assertEqual(compile_text(two + f'floor: oak, {said}\n').box.thick, 2, said)
+        self.assertEqual(compile_text(two).box.thick, 1)
+        for text, msg in (('box: 7 wide, 6 deep, 4 tall\nfloor: oak, 2 thick\n', "add 'storeys: 2'"),
+                          (two + 'floor: oak, 2 thick, 3 thick\n', 'say once'),
+                          (two + 'floor: oak, 0 thick\n', 'say once')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep79(unittest.TestCase):
+    def test_a_floor_under_the_roof(self):
+        b = compile_file(os.path.join(STEPS, 'step79b_floor_under_the_roof.mason'))
+        x, w = b.box, b.world
+        self.assertEqual((x.lid, x.top), ('stone_bricks', 17))                 # the walls up round it
+        mx, mz = x.x0 + 3, x.z0 + 2
+        self.assertEqual([w.get(mx, y, mz).name for y in (16, 17)], ['stone_bricks', 'stone_bricks'])
+        self.assertEqual(w.get(x.x0, 17, x.z0 + 2).name, 'stone_bricks')        # wall
+        self.assertEqual(b.roof.ridge_y, 20)
+
+    def test_its_block_and_the_ladder_through_it(self):
+        one = 'box: 7 wide, 6 deep, 4 tall\nroof: gable, oak\n'
+        b = compile_text(one + 'floor: oak, under the roof\n')
+        self.assertEqual((b.box.lid, b.box.top), ('oak_planks', 4))
+        self.assertEqual(b.ladder[-1][1], 4)                                    # up through it
+        b = compile_text(one + 'floor: oak, 2 thick, spruce under the roof\n')
+        self.assertEqual((b.box.lid, b.box.top), ('spruce_planks', 5))
+        with self.assertRaises(MasonError) as cm:
+            compile_text('box: 7 wide, 6 deep, 4 tall, 2 tall upstairs\nstoreys: 2\nfloor: oak, under the roof\n')
+        self.assertIn('half storey', str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

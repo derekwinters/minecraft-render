@@ -73,7 +73,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio); `under the whole site` digs it under the whole plot instead, its walls on the site's edge (`cellar: 4 tall, under the whole site`; `under the whole plot`, `under the site` are the same). A block on the line makes its walls and floor of that block, not the house's walls' and floor's (`cellar: 4 tall, under the whole site, deepslate bricks`; `of deepslate bricks` is the same). A box can be sunk or have a cellar, not both. `basement:`, `vault:` and `undercroft:` are `cellar:`. |
 | `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. A block marked `band at the upper floor` is one row of it round the walls, level with the floor between the ground storey and the one above (`walls: stone bricks, polished diorite band at the upper floor`); `band under the upper floor` puts it in the ground storey's top row, just under that floor. It needs `storeys:` of 2 or more.  A block marked `posts every 3` stands one post of it every 3 blocks along each wall, between the corners, the walls' full height (`walls: calcite, dark oak posts every 3 upstairs` on the storeys above the ground one only); `battens` and `studs` are the same as `posts`. A place after them stands them in those walls only (`oak log posts every 3 in the open front`; `at the front`, `at the front and back`, `on the sides`). They are counted from the left (or front) corner; `from the right` counts them from the right corner, and `from the back` along the sides from the back one (`oak log posts every 3 from the right in the open front`). `open` leaves the walls out, the building on its corner posts with a beam along the top of each side (`walls: open`, `none` or `no walls`; `open, on posts` says the same; `no beam` leaves the beam out, the roof on the posts alone; `dark oak log beam` makes it of that block, whatever the posts are, `beam of dark oak logs` the same); `open at the front` (`at the front and back`, `on the sides`) leaves only those walls out, as a stable's front (see [How open walls are built](#how-open-walls-are-built)). |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. A block marked `upstairs` is the posts of every storey above the ground storey (`corners: stone bricks, dark oak logs upstairs`), and the beam under walls upstairs; it needs `storeys:` of 2 or more, and the ground storey's posts are the line's other block, or the theme's (`dark oak logs upstairs` alone keeps a theme's corners below). `spruce logs on stone bricks` stands each post on a pier of that block, its lowest block (`on stone brick piers`, `on piers of stone bricks`; not with `standing out`). Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. |
-| `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
+| `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. `2 thick` makes every floor above the ground two rows, the walls' block under the floor's (`floor: spruce, 2 thick`; `2 blocks thick` is the same); a storey's `tall` is still its room, so it is 4 + 2 = 6 floor to floor. A block marked `under the roof` lays a floor over the top storey too, as thick as the others, the walls carried up round it and the roof on it: a garret floor or a roof deck (`floor: spruce, 2 thick, stone bricks under the roof`; `under the roof` alone is the floors upstairs' block); not with a half storey. A theme gives the floors' blocks only. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. `back` makes it a cross wing out of the middle of the box's back wall, a T-shaped plan: `wing: back, 7 wide, 4 deep` is 7 wide along that wall (3 or more, no wider than the box) and sticks out 4 behind it, its roof running back from the box so a gable's ridge crosses the box's (see [How a wing is built](#how-a-wing-is-built)). `11 tall` gives a wing at the back walls of their own height, on a house of one storey: taller, they go up through the box's roof and its gable rises out of the box's slope (`wing: back, 7 wide, 4 deep, 11 tall`). |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). `arched` puts a pointed arch over every door on the line, which must be 2 wide (`door: front, 2 wide, arched`; `pointed` is the same). A place marked `upstairs` is a door in that wall of every storey above the ground one, opening onto a ledge (`doors: front and back upstairs`; `upstairs at the back` is the same); the line's block, width, move and arch are for it too. |
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
@@ -155,6 +155,20 @@ tall` with `storeys: 2` is 4 + 1 + 4 = 9 blocks of wall. The door is on
 the ground storey only; the windows are the same on every storey, one
 above the other. The roof sits on top of the last storey, and a chimney
 grows with it.
+
+`floor: spruce, 2 thick` makes each floor between storeys two rows: the
+walls' block in the lower row and the floor's block on top, as the
+greymantle style's slabs are ("floors are 2 blocks thick"). `4 tall`
+still counts the room, so the storeys are 4 + 2 = 6 apart and the walls
+of three storeys are 4 + 2 + 4 + 2 + 4 = 16 high. Stairs climb a block
+more to each floor (5 for a storey 4 tall), the top one in the floor's
+lower row, the floor open over every stair a storey's height under it;
+a band `at the upper floor` is as many rows as the floor.
+`stone bricks under the roof` lays one more floor over the top storey,
+the walls carried up round it: the tall tower house's garret floor (its
+crown), the lava house's roof deck, the kitchen house's loft floor. The
+roof stands on it, and without stairs the ladder climbs through it into
+the roof (not under a flat roof, which has no room).
 
 A ladder, against the back wall in the inside back-left corner, climbs
 from the ground floor through a hole in each floor above. It comes with
@@ -5445,3 +5459,47 @@ roof, turrets, door and chimney against `styles/greymantle.json`. New
 gaps found: floors 2 thick (#220), and a crown and corbel course at the
 walls' head (#221). No other file's blocks changed.
 
+### Step 79: floors 2 thick
+
+Made the floors between storeys two rows thick (#220), for the
+greymantle modules whose slabs are: `step79_floors_two_thick.mason` is a
+three-storey stone house with `floor: spruce, 2 thick`, each floor stone
+bricks under spruce, the storeys 6 apart and the stairs climbing 5.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `floor: ..., 2 thick` | yes | The issue's and the owner's words ("floors are 2 blocks thick"); on the floor line, a part of it. |
+| `2 blocks thick`, `2 rows thick` | same | How else it is said. |
+| `box: ..., 6 tall` | no | The room is what a builder measures; the floor's thickness is the floor's. |
+| a `slab:` word | no | A slab is a floor; one line for the floors. |
+
+| Choice | Why |
+|---|---|
+| the walls' block under, the floor's on top | The style's `floor` role is the wall block (stone bricks), with a finish on top: the kitchen house's planks, the lava house's dripstone. |
+| `tall` stays the room's height | The Python storey of 6 is 4 clear rows and the slab; the walking levels match with `4 tall`. |
+| the ground floor stays one row | It lies on the ground; the Python's ground floor of 2 is under the walking level. |
+| a stair more to each floor, the top one in the floor's lower row | A flight still rises a block a step from floor to floor. |
+| a band at the upper floor as thick as the floor | The lava house's diorite band covers both rows of its slab. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 79
+
+Laid a floor over the top storey (`step79b_floor_under_the_roof.mason`:
+`floor: spruce, 2 thick, stone bricks under the roof`), the walls carried
+up round it and the roof on it, as the tall tower house's garret floor
+(its crown rows), the lava house's roof deck and the kitchen house's loft
+floor are.
+
+| Before | After | Why |
+|---|---|---|
+| the roof stood on the top storey's walls | a block marked `under the roof` is a floor over the top storey, the walls round it | A part of the floors: on the floor line, a block with its place, as `upstairs` is. |
+| a loft was a half storey (`1 tall upstairs`) | a floor under the roof, the roof's room over it | The kitchen house's loft floor is the slab on its walls' top rows. |
+
+| Alternative | Why not |
+|---|---|
+| `garret floor:` or `ceiling:` | A line for one floor; the floor line has the rest. |
+| always a floor over the top storey with `2 thick` | A file says what it has; the step 79 house has none. |
+| stairs into the roof | No module has them; the ladder (with no stairs) reaches the kitchen's loft as the Python's does. |
+
+Every earlier file still compiles to exactly the same blocks.

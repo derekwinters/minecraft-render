@@ -229,7 +229,8 @@ def _house(src, facts, looks, name, site, title='', house=None):
         inside.append(('tower doorway', (bx + (1 if bx == box.x0 else -1), z)))
     if box.cellar:                                      # nor over the cellar's ladder
         inside.append(('cellar ladder', (box.x1 - 1, box.z1 - 1)))
-    ladder = build_way_up(src, line.get('stairs', 0), w, box, stairs, inside)
+    ladder = build_way_up(src, line.get('stairs', 0), w, box, stairs, inside,
+                          bool(got.get('roof')) and got['roof'].style != 'flat')   # room under the roof
     balcony = got.get('balcony')
     if balcony:
         build_balcony(src, line['balcony'], w, box, balcony, patio, door.block if door else theme['door'],
