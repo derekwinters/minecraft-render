@@ -4270,6 +4270,33 @@ class RefinementAfterStep76(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class Step77CrowSteppedGables(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step77_crow_stepped_gables.mason'))
+
+    def test_each_gable_a_block_above_the_roof(self):
+        b, x, w = self.b, self.b.box, self.b.world
+        r = b.roof
+        self.assertTrue(r.crow)
+        self.assertEqual((r.ridge_along, r.ridge_y), ('z', 16))
+        for z in (x.z0, x.z1):
+            for xx, step in ((x.x0, x.top + 3), (x.x0 + 1, x.top + 5), (x.x0 + 3, r.ridge_y + 1)):
+                self.assertEqual(w.get(xx, step, z).name, 'stone_bricks')       # a step over the slope
+                self.assertIsNone(w.get(xx, step + 1, z))
+        self.assertIsNone(w.get(x.x0 + 3, r.ridge_y, x.z0 - 1))                 # no verge
+        self.assertEqual(w.get(x.x0 - 1, x.top, x.z0 + 3).name, 'deepslate_tile_stairs')   # the eaves stay
+
+    def test_said_other_ways_and_errors(self):
+        box = 'box: 7 wide, 9 deep, 4 tall\n'
+        for said in ('crow stepped', 'with crow steps', 'stepped gables', 'corbie-stepped'):
+            self.assertTrue(compile_text(box + f'roof: gable, oak, {said}\n').roof.crow, said)
+        self.assertFalse(compile_text(box + 'roof: gable, oak\n').roof.crow)
+        for said, msg in (('hip, oak, crow-stepped', 'only a gable'), ('gable, oak, not crowstepped', "'not' goes")):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text(box + f'roof: {said}\n')
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

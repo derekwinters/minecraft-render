@@ -10,8 +10,9 @@ to meet them. On the same line: `steep` climbs twice as fast, `parapet`
 puts a low wall round a flat roof (`crenellated`: with merlons on it,
 every other block), `flush` leaves out the overhang (the
 eaves and the gable ends in line with the walls), `ridge front to back`
-turns a gable to face the front, and `shed on the wing` gives a lower
-wing a lean-to.
+turns a gable to face the front, `shed on the wing` gives a lower
+wing a lean-to, and `crow-stepped` carries a gable's end walls up through
+the roof, a block above its slope, stepped.
 """
 import dataclasses
 import difflib
@@ -25,6 +26,8 @@ from .walls import SIDES
 
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat', 'spire')
 STEEP = ('steep', 'steeply pitched')   # the mark, and its other name
+CROW = ('crow-stepped', 'crow stepped', 'with crow steps', 'crow steps', 'corbie-stepped', 'stepped gables',
+        'with stepped gables')
 CRENELLATED = ('crenellated', 'castellated', 'battlemented', 'with battlements', 'with crenellations')
 FLUSH = ('flush', 'flush eaves', 'flush with the walls', 'no overhang', 'no eaves', 'without eaves')   # and its others
 SIDE = r'(?:front|back|left|right|sides?)(?: side| wall)?'
@@ -52,6 +55,7 @@ class Roof:
     high: str = 'back'    # a shed's high side: 'back' or 'front'
     corbel: int = 0       # a flat roof's deck stepping out this many blocks all round on corbels; 0 none
     corbel_block: str = ''   # the corbels' and the deck edge's block; '' : the walls'
+    crow: bool = False    # a gable's ends crow-stepped: the gable wall up through the roof, a block above it
 
 
 # ------------------------------------------------------------------ reading
@@ -99,6 +103,7 @@ def read_roof(src, n, value):
     crenellated, value = _flag(src, n, value, CRENELLATED)
     parapet, value = _flag(src, n, value, ('parapet', 'with a parapet'))
     steep, value = _flag(src, n, value, STEEP)
+    crow, value = _flag(src, n, value, CROW)
     flush, value = _flag(src, n, value, FLUSH)
     if flush and sided is not None:
         _err(src, n, "'flush' is every side; for some, say which, like 'roof: gable, flush at the sides'")
@@ -106,7 +111,7 @@ def read_roof(src, n, value):
         flush = sided
         if not flush:
             _err(src, n, "a roof overhangs every side already: leave out 'overhang at ...'")
-    _no_stray_not(src, n, value, ['steep', 'parapet', 'crenellated', 'flush', 'shed on the wing'])
+    _no_stray_not(src, n, value, ['steep', 'parapet', 'crenellated', 'flush', 'shed on the wing', 'crow-stepped'])
     parts, high, ridge = [], None, ''
     for p in _phrases(value):
         m = re.fullmatch(r'(?:high|rising) (?:at|to) (?:the )?(front|back|left|right)', p)
@@ -136,6 +141,9 @@ def read_roof(src, n, value):
         _err(src, n, f"only a shed roof has a high side; a {kind} roof is the same height all round")
     if parapet and kind != 'flat':
         _err(src, n, f"only a flat roof has a parapet; a {kind} roof sheds its rain over the eaves")
+    if crow and kind != 'gable':
+        _err(src, n, f"only a gable has ends to crow-step; a {kind} roof has none: write it like "
+                     f"'roof: gable, deepslate tiles, crow-stepped'")
     if steep and kind == 'flat':
         _err(src, n, "a flat roof doesn't slope: leave out 'steep'")
     if steep and kind == 'spire':
@@ -164,7 +172,7 @@ def read_roof(src, n, value):
     return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=steep, ridge=ridge,
                 wing_shed=bool(wing_shed),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
-                crenellated=bool(crenellated), corbel=corbel,
+                crenellated=bool(crenellated), corbel=corbel, crow=bool(crow),
                 corbel_block=corbel_block and _block(src, n, corbel_block), **(deck or {}))
 
 
@@ -242,13 +250,18 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
         v = v0 + v1 - v if turned else v
         return (u, y, v) if along_x else (v, y, u)
 
+    steps = {}                                          # (u, v): the crow step's y, a block over the gable
+
     def put(u, y, v, name, **props):
         x, _, z = at(u, y, v)
-        if keep_out(x, z) or past(x, z):
+        if keep_out(x, z) or past(x, z) or roof.crow and not u0 <= u <= u1:   # crow-stepped: no verge
             return
         on_wall = (u in (u0, u1) and v0 <= v <= v1) or (v in (v0, v1) and u0 <= u <= u1)
-        if roof.parapet and on_wall:                    # the walls go on up one block
+        gable = roof.crow and u in (u0, u1) and v0 <= v <= v1
+        if roof.parapet and on_wall or gable:           # the walls go on up one block
             name, props = box.walls_of(box.storeys - 1), {}
+        if gable:
+            steps[(u, v)] = max(steps.get((u, v), y), y)
         w.put(*at(u, y, v), name, **props)
         if on_wall:
             for yy in range(box.top + 1, y):            # the wall under it, filled up round a window
@@ -279,6 +292,8 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
         roof.ridge_y = y
         vlo, vhi, k = vlo + 1, vhi - (not one_way), k + 1
         ulo, uhi = ulo + hip, uhi - hip
+    for (u, v), y in steps.items():                     # each step a block above the gable
+        w.put(*at(u, y + 1, v), box.walls_of(box.storeys - 1))
 
 
 def build_roof(w, box, roof, keep_out=lambda x, z: False):

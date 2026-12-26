@@ -1,0 +1,12 @@
+# Step 77: crow-stepped gables ('roof: gable, deepslate tiles, steep,
+# crow-stepped'): a narrow two-storey stone house, its steep gable's ridge
+# front to back, each gable wall carried up through the roof a block
+# above its slope, stepped, with no verge, as the greymantle tower houses'.
+site: 1x1 chunks
+box: 7 wide, 9 deep, 4 tall
+storeys: 2
+walls: stone bricks
+corners: stone bricks
+door: front, oak
+windows: 1 per wall, glass panes
+roof: gable, deepslate tiles, steep, crow-stepped

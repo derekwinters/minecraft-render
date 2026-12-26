@@ -54,6 +54,8 @@ def roof_point(b):
     if r.style == 'shed':                             # halfway up its one slope
         zm = (x.z0 + x.z1) // 2                       # it climbs 1 for every 2 back
         return ((x.x0 + x.x1 + 1) / 2, x.top + (zm - x.z0 + 2) / 2 + 0.5, zm + 0.5)
+    if r.crow and r.ridge_along == 'z':                 # the top step of the front gable
+        return ((x.x0 + x.x1 + 1) / 2, r.ridge_y + 1.5, x.z0)
     if r.ridge_along == 'x':
         return ((x.x0 + x.x1 + 1) / 2, r.ridge_y - 0.5, x.z0 + 0.5)
     if r.ridge:                                       # the file turned it: the ridge's front end
