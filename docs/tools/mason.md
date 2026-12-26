@@ -88,6 +88,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block; `spire` gives it a spire of the roof's block instead (`tower: front left, 3 wide, 3 storeys, spire`), on a tower of odd width. Several corners raise one in each, all alike (`tower: front left and back right, 3 wide, 3 storeys`; `every corner`, `each corner` or `all four corners` for the four; `the front corners`, `the back corners`, `the left corners` or `the right corners` for a pair), with a block of the box between two on one side. `outside` stands it beside the box instead, against the side wall at that corner, its front (or back) in line with the box's, from the ground up with walls of its own and a doorway into the house on each of the box's storeys (`tower: front left, 5 wide, 3 storeys, outside, spire`; `beside the box` is the same). `standing out` stands each tower a block out of both walls instead, from the ground, the box's corner in its middle (`tower: every corner, 3 wide, 4 storeys, standing out`; `sticking out` and `standing proud` are the same), with a block of the wall beside it; `crenellated` gives a tower a flat top with merlons on its rim in place of a roof (`battlemented`, `castellated` the same). `corbelled` hangs a turret off the corner instead, a bartizan: a block out of both walls, its walls as many rows as `6 tall` says, half under the eaves and half over, on a ring of corbels of the walls' stairs (`tower: the front corners, 3 wide, 6 tall, corbelled, spire`; `on corbels` and `corbelled out` are the same; `on deepslate brick corbels` or `corbelled on deepslate bricks` names their block). |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. `inside` with a wall (`chimney: inside, right, 2 wide, with a hearth`) stands it in the room against that wall's middle instead, a chimney breast, the wall behind it carried up with it through the roof. `3 wide` makes a chimney in the middle of a wall a stack that many blocks along it (`chimney: left, stone bricks, 3 wide, with a hearth`; `across` is the same), its hearth in front of the middle block. `1 back of the middle` moves a chimney in the middle of a wall along it, as on the door line (`chimney: left, stone bricks, 3 wide, 1 back of the middle`). `capped` puts a slab of the chimney's block on top of every column (`capped with deepslate bricks`: a slab of that; `with a cap` is the same), and `1 above the ridge` stops the stack 1 block above the roof's top in place of 2 (`over the roof` is the same). Left out, the block is the theme's (plain: bricks). |
 | `yard` | `yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate` | Optional. The site round the house, each part a noun with its block in front (`spruce fence`) or after `of` (`fence of spruce`): the ground (a block alone; left out, grass; `lawn` is grass too), a `path` from the yard's front edge to the front door's lowest step (`to the door` may be left out; as wide as the front door, or `3 wide path`; left out, dirt path, and `dirt path` and `path of dirt` both mean it), a `lane` round the site's edge, the yard inside it (`gravel lane 2 wide`, `2-wide lane of gravel`; left out, 2 wide and gravel; `2 in from the edge` sets the yard in that far with no lane, its ground out to the site's edge, as a plot whose border is another's), and a `fence` round the yard's edge, open where the path comes in (left out, of the patio's wood, the theme's: plain oak, greymantle spruce; `fenced with oak` is `oak fence`), or `walled`: a wall round the yard's edge of the house's walls, its foot the bottom row, 2 tall (`walled, 3 tall`; `walled with stone bricks` or `wall of stone bricks` is all that block). `along the front` puts the fence or wall on the yard's front edge only (`at the front`, `across the front`); `along the front and left` on those sides (`on the sides`; `walled along the front and left` for a wall). The fence runs from its opening round each way and ends where it meets a building, as a paddock's fence runs into its stable. `spruce fence to the lean-to` runs the yard's back edge along that building's front, so the fence meets its front corners and stops, the building half out of the yard (`up to the lean-to`, `as far as`; `to the house` for the house). `gate` hangs a fence gate of the fence's wood in the opening (`with a gate`, `gated`; `spruce gate` names its wood); `gate 2 wide` makes the opening that wide, a gate in each block, and `9 from left` hangs it there, its left block 9 from the site's left edge, as `at:` counts (`gate 3 from right`: its right block from the right edge; `gate 2 wide, 9 from left` or `2 wide gate 9 from left`), the path, if any, coming in through it. A size on its own (`2 wide`) belongs to a part only when the line has one it can be: say it in the part otherwise. |
+| `open to` | `room open to: house` | Optional. Takes out the wall this building shares with that one, so the two are one room: between their corner posts, on every storey the two have at one level, a row left over each opening as its lintel, the floors as they were (see [How a building opens into another](#how-a-building-opens-into-another)). Either building may say it (`open to: room` on the house is the same); `joined to`, `open into` and `opens into` are the same. Several are written `open to: house and shed`. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
 after a number may be left out (`raised: 1` is the same).
@@ -1070,6 +1071,36 @@ posts of a lookout open on posts (`lookout walls: open`) take the place
 of the corner merlons of a crenellated parapet. The house needs a flat
 roof with nothing else on its deck (no spire), and the building may be
 no bigger than the deck.
+
+### How a building opens into another
+
+```
+room box: 5 wide, 3 deep, 3 tall
+room at: against the house, back right
+room open to: house
+```
+
+Two buildings that share a wall (one stood against the other, or `right
+of the house`) are two closed boxes; `open to:` takes out the wall
+between them. The wall is the strip their ground storeys' boxes share,
+less every corner of either box: the corner post they share and the
+other building's corner, standing in the house's wall, stay, so the
+opening runs between them (a room 5 wide against the house's back wall
+opens 3 wide). On each storey the two have at one level (the same floor
+height), its rows from the floor up are taken out but the storey's top
+row, left as the lintel over the opening, as wide as it; a storey of one
+the other has at another level keeps its wall. The floor under the
+wall, a floor between storeys, the roofs and the eaves stay as they
+were. A post along the wall (`posts every 3`) stays, and so does a block
+a ladder hangs on. A door or window in that wall goes with it.
+
+The two floors must be level ("the room's floor (y = 1) and the house's
+(y = 0) must be level to open into each other: raise one with
+'raised:'"), the two must share a wall ("share no wall to open: stand the
+room against it"), and a chimney in the wall stops it ("the house's
+chimney stands in the wall between the room and the house"). Either
+building may say it, of the house or of any other building; said by
+both, it is one opening.
 
 ## Themes
 
@@ -2076,7 +2107,7 @@ its error messages) and how it is built (where its blocks go).
 | `tower.py` | `tower:`: the corner tower, and a corbelled turret. |
 | `chimney.py` | `chimney:`: the column, the hearth and the cap. |
 | `yard.py` | `yard:`: the ground round the house, the path, the lane round the site, the fence or wall and its gate. |
-| `others.py` | A second building (`shed box:`): what it needs, the order they are built in (each after the one it stands against), and standing it on the site beside the house, a wall shared at most. `site.py` works out where `at: back right` and `against the house, back right` put it. `words.py` reads the name in front of a line's word; `compiler.py` builds each building as it builds the house. |
+| `others.py` | A second building (`shed box:`): what it needs, the order they are built in (each after the one it stands against), standing it on the site beside the house, a wall shared at most, and taking that wall out (`open to:`). `site.py` works out where `at: back right` and `against the house, back right` put it. `words.py` reads the name in front of a line's word; `compiler.py` builds each building as it builds the house. |
 
 A new word gets a file of its own, a line in `words.py`, and a step in
 `compiler.py` where it is laid out or built.
@@ -5813,3 +5844,30 @@ left corner, `shed at: front left`, its roof flush at the sides, and
 | `against:` with a number (`2 from the back`) | No module asks for it yet; `at:` takes numbers. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Step 83: a building open into another
+
+Joined two buildings that touch into one room (#226):
+`step83_open_to_the_house.mason` is the step 82 house with its back
+room a block wider and `room open to: house`: the wall the two share
+taken out between their corner posts, 3 wide and 2 high, under a lintel
+of the house's stone bricks.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `open to: house` | yes | Says what happens to the wall; `open` already means a wall taken out on the walls line. |
+| `joined to`, `open into`, `opens into` | same | The issue's and how else it is said. |
+| `open` as a mark on the `at:` line | no | A building can share a wall without being stood against it (`right of the house`, numbers); the opening is a fact of its own. |
+| `walls: open to the house` | no | The walls line is the building's own walls; this is a wall two buildings share. |
+
+| Choice | Why |
+|---|---|
+| between the corner posts | The structure stays: the posts the two stand on, the other's corner in the house's wall. |
+| the top row a lintel | The house's wall above the opening needs something to stand on, and a doorway reads as one. |
+| the floor, floors between and roofs kept | Only the wall goes; the two roofs meet as they did. |
+| the floors must be level | An opening onto a step would need stairs; said, not guessed. |
+| one word for either building, of any building | The house may open into its room, a lean-to into a shed. |
+
+Every earlier file still compiles to exactly the same blocks. The step
+pictures show the opening in a plan of the ground storey cut and a view
+with the house in front of it cut away.

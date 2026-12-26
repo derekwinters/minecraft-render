@@ -4587,6 +4587,64 @@ class RefinementAfterStep82(unittest.TestCase):
         self.assertIn('is already set on line', str(cm.exception))
 
 
+class Step83OpenToTheHouse(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step83_open_to_the_house.mason'))
+
+    def test_the_shared_wall_open_between_the_corners_under_a_lintel(self):
+        w, h, r = self.b.world, self.b.box, self.b.others['room'].box
+        self.assertEqual(self.b.openings, [('room', 'house', [(9, h.z1), (10, h.z1), (11, h.z1)], [(1, 2)])])
+        for x in (9, 10, 11):
+            self.assertEqual([w.get(x, y, h.z1) for y in (1, 2)], [None, None], x)
+            self.assertEqual(w.get(x, 3, h.z1).name, 'stone_bricks')            # the lintel
+            self.assertEqual(w.get(x, 0, h.z1).name, 'cobblestone')             # the floor under it
+        self.assertEqual(w.get(r.x0, 1, h.z1).name, 'stone_bricks')             # the room's corner, the house's wall
+        self.assertEqual(w.get(h.x1, 1, h.z1).name, 'oak_log')                  # the corner post they share
+        self.assertEqual(w.get(7, 1, h.z1).name, 'stone_bricks')                # the house's wall past the room
+
+    def test_only_that_wall_changes(self):
+        a = self.b
+        text = open(os.path.join(STEPS, 'step83_open_to_the_house.mason')).read().replace('room open to: house\n', '')
+        shut = compile_text(text)
+        gone = {p for p in shut.world.blocks if p not in a.world.blocks}
+        self.assertEqual(gone, {(x, y, 10) for x in (9, 10, 11) for y in (1, 2)})
+        self.assertFalse({p for p in a.world.blocks if p not in shut.world.blocks})
+
+    def test_said_other_ways(self):
+        base = ('box: 7 wide, 5 deep, 4 tall\nat: 5 from left, 5 from front\n'
+                'room box: 5 wide, 3 deep, 4 tall\nroom at: against the house, back right\n')
+        for line in ('room open to: house', 'room open to: the house', 'room joined to: house',
+                     'room opens into: the house', 'open to: room', 'the room open into: house'):
+            b = compile_text(base + line + '\n')
+            self.assertEqual([o[2] for o in b.openings], [[(8, 9), (9, 9), (10, 9)]], line)
+        b = compile_text(base + 'room open to: house\nopen to: room\n')
+        self.assertEqual(len(b.openings), 1)                                    # said twice: one opening
+
+    def test_beside_a_side_wall_and_between_two_others(self):
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nat: 3 from left, 5 from front\n'
+                         'shed box: 4 wide, 5 deep, 4 tall\nshed at: right of the house\n'
+                         'lean-to box: 3 wide, 4 deep, 4 tall\nlean-to at: against the shed, back\n'
+                         'lean-to open to: shed\nshed open to: house\n')
+        self.assertEqual([(o[0], o[1], o[2]) for o in b.openings],
+                         [('shed', 'house', [(9, z) for z in (6, 7, 8)]), ('lean-to', 'shed', [(10, 9)])])
+        self.assertIsNone(b.world.get(9, 1, 7))
+
+    def test_errors(self):
+        base = 'box: 7 wide, 5 deep, 4 tall\nat: 5 from left, 5 from front\nroom box: 5 wide, 3 deep, 4 tall\n'
+        for text, said in ((base + 'room at: 0 from left, 0 from front\nroom open to: house\n', 'share no wall'),
+                           (base + 'room at: against the house, back\nroom open to: hose\n', "Did you mean 'house'?"),
+                           (base + 'room at: against the house, back\nroom open to: room\n', "can't open into itself"),
+                           (base + 'room at: against the house, back\nroom raised: 1\nroom open to: house\n',
+                            'must be level'),
+                           (base + 'room at: against the house, back\nroom open to:\n', 'needs something'),
+                           ('box: 7 wide, 5 deep, 4 tall\nat: 5 from left, 5 from front\nchimney: back, with a hearth\n'
+                            'room box: 7 wide, 3 deep, 4 tall\nroom at: against the house, back\nroom open to: house\n',
+                            'chimney stands in the wall')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

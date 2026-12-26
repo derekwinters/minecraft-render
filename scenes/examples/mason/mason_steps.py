@@ -497,7 +497,8 @@ def rear_labels(b):
     if c:
         out.append(L(line(b, 'chimney', '2 above the ridge'),
                      (c.x + 0.5, c.top + 1, c.z + 0.5), side='right' if c.right else 'left'))
-    back = [p for p in b.windows.cells if p[2] == x.z1] if b.windows else []
+    covered = {cx for o in b.others.values() if hidden(b, o) for cx in range(o.box.x0, o.box.x1 + 1)}   # behind a building
+    back = [p for p in b.windows.cells if p[2] == x.z1 and p[0] not in covered] if b.windows else []
     if back:
         wx, wy, wz = back[0]
         clear = b.door is not None and ('back' in b.door.at or 'back' in b.door.up)
@@ -527,8 +528,9 @@ def rear_labels(b):
         out.append(L(f'Back wall, filled up to the roof (y = {wall_top})',
                      ((x.x0 + x.x1 + 1) / 2, x.top + 2.5, x.z1 + 1), side='right'))
     if roof is not None:
+        rx = (x.x0 + x.x1 + 1) / 2 if not covered else next(c for c in range(x.x0, x.x1 + 1) if c not in covered) + 0.5
         out.append(L(line(b, 'roof', roof_fact(roof)),
-                     ((x.x0 + x.x1 + 1) / 2, roof.ridge_y + (0.5 if roof.style == 'shed' else -0.5),
+                     (rx, roof.ridge_y + (0.5 if roof.style == 'shed' else -0.5),
                       x.z1 + (1.5 if roof.style == 'shed' else 0.5)), side='left'))
     return out
 
@@ -553,6 +555,42 @@ def tower_plan_labels(b):
               ((tb.x0 + tb.x1 + 1) / 2, x.base + 2, (tb.z0 + tb.z1 + 1) / 2), side=side),
             L(f'Doorway into the tower, on each storey (z = {z})', ((bx + tx + 1) / 2, x.base + 2, z + 0.5),
               side='right' if side == 'left' else 'left')]
+
+
+def opening_label(b, me, who, wall, rows):
+    """The `open to:` line that took a wall out, with how wide and high the opening is."""
+    o = b if me == 'house' else b.others[me]
+    xs, zs = [x for x, _ in wall], [z for _, z in wall]
+    span = f'x = {min(xs)} to {max(xs)}' if len(set(xs)) > 1 else f'z = {min(zs)} to {max(zs)}'
+    ys = ' and '.join(f'{low} to {high}' for low, high in rows)
+    return line(o, 'open to', f'the wall between open, {span}, y = {ys}')
+
+
+def opening_plan_labels(b):
+    """Labels for the ground storey's plan: each wall taken out, and the posts kept at its ends."""
+    out = []
+    for me, who, wall, rows in b.openings:
+        (ax, az), (zx, zz) = wall[0], wall[-1]
+        mid = ((ax + zx + 1) / 2, rows[0][0] + 1, (az + zz + 1) / 2)
+        out.append(L(opening_label(b, me, who, wall, rows), mid, side='right'))
+        end = (ax - 0.5, rows[0][0] + 1, az + 0.5) if ax != zx else (ax + 0.5, rows[0][0] + 1, az - 0.5)
+        ends = f'x = {ax - 1} and {zx + 1}' if ax != zx else f'z = {az - 1} and {zz + 1}'
+        out.append(L(f'Kept at its ends: the corners, {ends}', end, side='left'))
+    return out
+
+
+def opening_cut_labels(b):
+    """Labels for the view through the opening: the wall taken out, and the lintel left over it."""
+    out = []
+    for me, who, wall, rows in b.openings:
+        (ax, az), (zx, zz) = wall[0], wall[-1]
+        mx, mz = (ax + zx + 1) / 2, min(az, zz)          # the wall's front face, the cut
+        out.append(L(opening_label(b, me, who, wall, rows), (mx, rows[0][0] + 1, mz + 0.5), side='right'))
+        lid = b.world.get(wall[0][0], rows[0][1] + 1, wall[0][1])
+        if lid:
+            out.append(L(f'Lintel: {nice(lid.name)} at y = {rows[0][1] + 1}, over the opening',
+                         (mx, rows[0][1] + 1.5, mz), side='left'))
+    return out
 
 
 def section_labels(b):
@@ -815,6 +853,9 @@ def label_word(b, lb):
         return head
     if lb.text.startswith('Post'):
         return 'balcony' if b.balcony and b.balcony.posts else 'patio'
+    if b.openings and lb.text.startswith(('Kept at its ends', 'Lintel: ')):   # the wall an `open to:` took out
+        me = b.openings[0][0]
+        return 'open to' if me == 'house' else f'{me} open to'
     return next((word for start, word in COMPUTED if lb.text.startswith(start)), '')
 
 
@@ -955,6 +996,16 @@ def render_step(path):
         render(w, ortho('top'), f'out/mason_{step}_plan.png', ruler=True, grid=True,
                clip={'y': (b.box.base, b.box.base + 1)}, labels=plan, min_long_side=canvas(plan),
                title=f'{title}: plan of the ground storey\'s walls, cut through the doors')
+    if b.openings and not (b.tower and b.tower.outside):   # the ground storey cut, from above: the opening
+        plan = only_new(b, opening_plan_labels(b), new, own=True)
+        render(w, ortho('top'), f'out/mason_{step}_plan.png', ruler=True, grid=True,
+               clip={'y': (None, b.box.base + 1)}, labels=plan, min_long_side=canvas(plan),
+               title=f'{title}: plan of the ground storey\'s walls, cut through the opening')
+        x = b.box                                     # and from the front, the house's front cut away
+        cut = only_new(b, opening_cut_labels(b), new, own=True)
+        render(w, iso('front-left'), f'out/mason_{step}_opening.png', style=Style(ao=0.3),
+               clip={'z': (min(z for _, _, wall, _ in b.openings for _, z in wall), None)}, labels=cut,
+               min_long_side=canvas(cut), title=f'{title}: the opening, the house in front of it cut away')
     shed = b.roof is not None and b.roof.style == 'shed'
     back_door = b.door is not None and ('back' in b.door.at or 'back' in b.door.up)
     behind = any(o.box.z0 >= b.box.z1 for o in placed(b))   # a building stood behind the house

@@ -45,7 +45,7 @@ from .walls import (build_band, build_crown, build_pilasters, build_posts, check
                     weather_walls)
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
-from .others import check_on_roof, check_other, footprint, in_order, stand_beside
+from .others import check_on_roof, check_other, footprint, in_order, open_between, stand_beside
 from .words import parse
 from .yard import Yard, build_fence, build_path, build_yard_ground, fence_to, lay_out_walks, lay_out_yard
 
@@ -81,6 +81,7 @@ class Build:
     title: str = ''       # a second building's name ('shed'); '' for the house
     others: dict = field(default_factory=dict)   # {name: Build} of each other building on the site
     on_roof: bool = False # a second building standing on the house's flat roof ('lookout at: on the roof')
+    openings: list = field(default_factory=list)   # (name, the other's name, (x, z) of the wall, [(low, high) rows]) of each wall taken out ('room open to: house')
     at: object = None     # its `at:` line as read: (x, z), OnLot('back right'), Against(...), 'right', ...
 
 
@@ -106,6 +107,7 @@ def compile_text(text, src='<text>', folder=None):
         others[title] = _house(src, mine, looks, name, site, title, house, others)[0]
         stand_beside(src, house, others, title, mine, ground)
     house.others = others
+    open_between(src, house, facts, others, groups)     # 'room open to: house': the wall between taken out
     yard, w, box = house.yard, house.world, house.box
     if yard:                                            # round every building
         boxes = footprint(house) + [k for o in others.values() for k in footprint(o)]

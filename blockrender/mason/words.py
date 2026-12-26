@@ -18,6 +18,7 @@ from .patio import read_patio
 from .raised_and_sunk import read_raised, read_sunk
 from .reading import _err, _hint
 from .roof import read_roof
+from .others import read_open_to
 from .site import read_at, read_site
 from .stairs import read_stairs
 from .theme import LOOKS, read_theme
@@ -54,9 +55,12 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'tower': read_tower,
     'chimney': read_chimney,
     'yard': read_yard,
+    'open to': read_open_to,
 }
 SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio', 'porch': 'patio', 'veranda': 'patio',
-           'overhang': 'jetty', 'basement': 'cellar', 'vault': 'cellar', 'undercroft': 'cellar', 'turret': 'tower'}
+           'overhang': 'jetty', 'basement': 'cellar', 'vault': 'cellar', 'undercroft': 'cellar', 'turret': 'tower',
+           'joined to': 'open to', 'opening into': 'open to', 'open into': 'open to', 'opens into': 'open to',
+           'opens to': 'open to'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "
@@ -138,7 +142,11 @@ def _named(written):
     word = _known(written)
     if word in WORDS or word in PART_OF or ' ' not in written:
         return '', word
-    name, _, last = written.rpartition(' ')
+    parts = written.split(' ')
+    if len(parts) > 2 and _known(' '.join(parts[-2:])) in WORDS:   # a word of two words: 'room open to'
+        name, last = ' '.join(parts[:-2]), ' '.join(parts[-2:])
+    else:
+        name, _, last = written.rpartition(' ')
     name = name.removeprefix('the ')
     if _known(last) not in WORDS or _known(name) in WORDS:
         return '', word                                 # 'porch roofs', 'colour scheme': not a building's line

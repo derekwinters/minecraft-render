@@ -17,7 +17,9 @@ puts in it and no window), no more. The house's eaves stop at the
 other's walls; above them, and in the shared wall, the house's blocks
 win.
 """
-from .reading import _err, _hint
+import re
+
+from .reading import _err, _hint, _phrases
 from .site import Against
 
 EXAMPLE = '{0} box: 4 wide, 3 deep, 3 tall'
@@ -134,3 +136,78 @@ def shut(house, boxes, world):
             got = world.get(wx, y, wz)
             if (wx, wz) in strip and (got is None or got.name == win.block):
                 world.put(wx, y, wz, x.walls_of(i))
+
+
+# ------------------------------------------------------------------ opening into another
+def read_open_to(src, n, value):
+    """'house', 'the house and the shed' -> ('house', 'shed'): the buildings
+    this one opens into, through the wall it shares with each."""
+    names = tuple(re.sub(r"^the\s+|'s?$", '', p).strip() for p in _phrases(value))
+    if not all(names):
+        _err(src, n, "say which building it opens into, like 'room open to: house'")
+    return names
+
+
+def open_between(src, house, facts, others, groups):
+    """'room open to: house': take out the wall the two share, storey by
+    storey, so they are one room (house.openings)."""
+    every = {'house': house, **others}
+    done = set()
+    for title, mine in [('', facts)] + [(t, groups[t]) for t in others]:
+        if 'open to' not in mine:
+            continue
+        n, names = mine['open to'][0], mine['open to'][1]
+        me = title or 'house'
+        for who in names:
+            if who == me:
+                _err(src, n, f"the {me} can't open into itself: name the building it stands against")
+            if who not in every:
+                _err(src, n, f"there is no building called '{who}' to open into.{_hint(who, list(every))}")
+            if frozenset((me, who)) not in done:
+                done.add(frozenset((me, who)))
+                open_wall(src, n, house, every[me], every[who], me, who)
+
+
+def open_wall(src, n, house, a, b, me, who):
+    """Take out the wall `a` (called `me`) shares with `b` (`who`): every
+    block of it but the two buildings' corner posts, any post along it, a
+    floor or the top row of a storey (a lintel the width of the opening),
+    and a block a ladder hangs on; on each storey the two have at one
+    level -> house.openings gets (me, who, the wall's (x, z), [(low, high)
+    rows of each storey's opening])."""
+    p, q = a.box.storey_box(0), b.box.storey_box(0)
+    x0, x1, z0, z1 = max(p.x0, q.x0), min(p.x1, q.x1), max(p.z0, q.z0), min(p.z1, q.z1)
+    if x0 > x1 or z0 > z1 or (x1 - x0) == (z1 - z0):
+        _err(src, n, f"the {me} and the {who} share no wall to open: stand the {me} against it, like "
+                     f"'{me} at: against the {who}, back right'" if me != 'house' else
+                     f"the house and the {who} share no wall to open: stand the {who} against it, like "
+                     f"'{who} at: against the house, back right'")
+    corners = {(k.x0, k.z0) for k in (p, q)} | {(k.x0, k.z1) for k in (p, q)} | \
+              {(k.x1, k.z0) for k in (p, q)} | {(k.x1, k.z1) for k in (p, q)}
+    wall = [(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1) if (x, z) not in corners]
+    if not wall:
+        _err(src, n, f"the wall the {me} and the {who} share is only their corner posts: nothing to open")
+    if p.base != q.base:
+        _err(src, n, f"the {me}'s floor (y = {p.base - 1}) and the {who}'s (y = {q.base - 1}) must be level to "
+                     f"open into each other: raise one with 'raised:'")
+    for o, name in ((a, me), (b, who)):
+        ch = o.chimney
+        if ch and (set(ch.cells) & set(wall) or ch.fire and (ch.fire[0], ch.fire[2]) in wall):
+            _err(src, n, f"the {name}'s chimney stands in the wall between the {me} and the {who}: move it, "
+                         f"or leave the wall")
+    posts = {o.box.posts for o in (a, b)} - {''}
+    ladders = {(x, y, z) for o in (a, b) for x, y, z in o.ladder}
+    w, rows = house.world, []
+    for i in range(min(a.box.storeys, b.box.storeys)):
+        low = a.box.storey_base(i)
+        if low != b.box.storey_base(i):                 # the storeys above at other levels: walls
+            break
+        high = low + min(a.box.height_of(i), b.box.height_of(i)) - 2   # the top row a lintel
+        rows.append((low, high))
+        for x, z in wall:
+            for y in range(low, high + 1):
+                got = w.get(x, y, z)
+                hung = any((x + dx, y, z + dz) in ladders for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                if got is not None and got.name not in posts and not hung:
+                    w.remove(x, y, z)
+    house.openings.append((me, who, wall, rows))
