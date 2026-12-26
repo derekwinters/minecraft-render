@@ -5198,6 +5198,64 @@ class RefinementAfterStep94(unittest.TestCase):
         self.assertIsNone(w.get(left.x0 - 1, 1, left.z0 + 2))
 
 
+class Step95Bridge(unittest.TestCase):
+    """A bridge: a deck on a solid body with arches through it."""
+    def test_on_arches(self):
+        b = compile_file(os.path.join(STEPS, 'step95_bridge_on_arches.mason'))
+        x, w, a = b.box, b.world, b.arches
+        self.assertEqual((x.width, x.depth, x.height), (41, 5, 7))
+        self.assertEqual(a.spans, [(x.x0 + 4, x.x0 + 12), (x.x0 + 16, x.x0 + 24), (x.x0 + 28, x.x0 + 36)])
+        self.assertEqual(w.get(x.x0 + 3, 6, x.z0 + 2).name, 'smooth_stone')     # the deck's row
+        self.assertEqual(w.get(x.x0 + 3, 2, x.z0 + 2).name, 'stone_bricks')     # a solid end
+        mid = x.x0 + 8
+        self.assertIsNone(w.get(mid, 3, x.z0 + 2))                              # open to its crown, 3 under the walk
+        self.assertEqual(w.get(mid, 4, x.z0).name, 'polished_diorite')          # its ring on the face
+        self.assertEqual(w.get(mid, 4, x.z0 + 2).name, 'stone_bricks')
+        st = w.get(x.x0 + 4, 2, x.z0 + 2)                                       # a step of the soffit
+        self.assertEqual((st.name, st.props), ('stone_brick_stairs', {'facing': '-x', 'half': 'top'}))
+        self.assertEqual(w.get(x.x0, 7, x.z0).name, 'stone_brick_wall')          # the rail on both edges
+        self.assertEqual(w.get(x.x0, 7, x.z1).name, 'stone_brick_wall')
+
+    def test_arch_top(self):
+        from blockrender.mason.bridge import arch_top
+        self.assertEqual([arch_top(17, 4, i) for i in range(9)], [1, 2, 3, 4, 4, 4, 4, 4, 4])
+        self.assertEqual([arch_top(17, 4, i) for i in range(17)], [arch_top(17, 4, 16 - i) for i in range(17)])
+
+    def test_errors(self):
+        for text, msg in (('site: 2x1 chunks\nbridge: 20 long, 5 wide, 6 high\n', 'what carries'),
+                          ('site: 2x1 chunks\nbridge: 20 long, 5 wide, 6 high\narches: 2, 12 wide\n', 'at least'),
+                          ('site: 2x1 chunks\nbridge: 20 long, 5 wide, 6 high\narches: 1, 9 wide\npiers: 1\n', 'keep one'),
+                          ('site: 2x1 chunks\nbridge: 20 long, 5 wide, 6 high\narches: 1, 9 wide\nroof: gable, oak\n', 'no roof'),
+                          ('box: 9 wide, 5 deep, 4 tall\npiers: 2\n', "'bridge:' line"),
+                          ('bridge: 20 long, 5 wide\n', 'how high')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep95(unittest.TestCase):
+    """A covered bridge: piers, and a building open on posts standing on the deck."""
+    def test_on_piers_covered(self):
+        b = compile_file(os.path.join(STEPS, 'step95b_covered_bridge_on_piers.mason'))
+        x, w, p = b.box, b.world, b.piers
+        self.assertEqual(p.spans, [(x.x0 + 10, x.x0 + 12), (x.x0 + 20, x.x0 + 22)])   # bays of 7, ends 3
+        self.assertEqual(p.ends, [(x.x0, x.x0 + 2), (x.x1 - 2, x.x1)])
+        self.assertIsNone(w.get(x.x0 + 6, 1, x.z0 + 2))                        # a bay, open under the deck
+        self.assertEqual(w.get(x.x0 + 11, 0, x.z0).name, 'cobblestone')         # a pier's foot
+        self.assertEqual(w.get(x.x0 + 11, 2, x.z0 + 2).name, 'stone_bricks')
+        cover = b.others['cover']
+        self.assertEqual((cover.box.x0, cover.box.z0, cover.box.base), (x.x0, x.z0, 4))
+        self.assertEqual(w.get(x.x0 + 4, 5, x.z0).name, 'stripped_spruce_log')   # a post every 4
+        self.assertEqual(w.get(x.x0 + 2, 4, x.z0).name, 'spruce_fence')          # the rail between
+        self.assertEqual(w.get(x.x0 + 2, 7, x.z0).name, 'dark_oak_log')          # the beam
+
+    def test_piers_apart(self):
+        b = compile_text('site: 2x1 chunks\nbridge: 30 long, 5 wide, 4 high\npiers: 1, 2 thick, 10 apart\n')
+        x = b.box
+        self.assertEqual(b.piers.spans, [(x.x0 + 14, x.x0 + 15)])
+        self.assertEqual(b.piers.ends, [(x.x0, x.x0 + 3), (x.x1 - 3, x.x1)])
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

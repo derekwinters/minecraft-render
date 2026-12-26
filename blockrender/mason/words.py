@@ -9,6 +9,7 @@ stops with a message on anything it doesn't know.
 """
 from .balcony import read_balcony
 from .box import read_box, read_storeys
+from .bridge import read_arches, read_bridge, read_piers
 from .cellar import read_cellar
 from .chimney import read_chimney
 from .doors import read_door
@@ -37,6 +38,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'site': read_site,
     'box': read_box,
     'wall run': read_wall_run,
+    'bridge': read_bridge,
     'plan': read_plan,
     'storeys': read_storeys,
     'stairs': read_stairs,
@@ -63,6 +65,8 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'yard': read_yard,
     'open to': read_open_to,
     'walk': read_walk,
+    'arches': read_arches,
+    'piers': read_piers,
 }
 SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio', 'porch': 'patio', 'veranda': 'patio',
            'overhang': 'jetty', 'basement': 'cellar', 'vault': 'cellar', 'undercroft': 'cellar', 'turret': 'tower',
@@ -122,7 +126,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('path', 'paths', 'lane', 'fence', 'gate', 'garden', 'lawn', 'paving', 'grounds', 'courtyard', 'plot'):
         "the ground round the house goes on the yard line, like "
         "'yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate'",
-    ('arch', 'arches'): "an arch goes on its opening's line: 'windows: 2 per wall, 3 tall, 2 wide, arched' "
+    ('arch',): "an arch goes on its opening's line: 'windows: 2 per wall, 3 tall, 2 wide, arched' "
         "or 'door: front, 2 wide, arched'",
 }.items() for word in words}
 

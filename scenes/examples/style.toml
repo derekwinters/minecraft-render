@@ -1592,6 +1592,26 @@ outputs = [
   { glob = "out/mason_step94b_battered_wall_and_towers_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step95-bridge-on-arches"
+title = "Mason step 95: a bridge on arches"
+scene = [{ path = "mason/mason_steps.py", args = ["step95_bridge_on_arches"] }]
+outputs = [
+  { glob = "out/mason_step95_bridge_on_arches_iso.png", caption = "Isometric view: a deck 41 long on a stone body with three arches 9 wide, ringed with polished diorite, a wall rail on both edges" },
+  { glob = "out/mason_step95_bridge_on_arches_front.png", caption = "Front elevation with rulers: each opening a half ellipse stepped with upside-down stairs, its crown 3 under the walk" },
+  { glob = "out/mason_step95_bridge_on_arches_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step95b-covered-bridge-on-piers"
+title = "Mason step 95b: a covered bridge on piers"
+scene = [{ path = "mason/mason_steps.py", args = ["step95b_covered_bridge_on_piers"] }]
+outputs = [
+  { glob = "out/mason_step95b_covered_bridge_on_piers_iso.png", caption = "Isometric view: a spruce deck on two stone piers, and on it a building open on posts every 4 under a dark oak gable" },
+  { glob = "out/mason_step95b_covered_bridge_on_piers_front.png", caption = "Front elevation with rulers: the piers and ends 3 thick, the bays between equal" },
+  { glob = "out/mason_step95b_covered_bridge_on_piers_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

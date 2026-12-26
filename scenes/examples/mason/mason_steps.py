@@ -117,7 +117,8 @@ def line(b, word, extra=''):
 def labels(b, view):
     """A few labels: the site's edge, the box, and each part the file adds,
     and each other building's own lines."""
-    out = (run_labels(b, view) if b.run else _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view)) \
+    out = (run_labels(b, view) if b.run else bridge_labels(b, view) if b.bridge else
+           _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view)) \
         + passage_labels(b, view) + other_labels(b, view)
     return on_edges(out) if view == 'front' else out
 
@@ -263,6 +264,36 @@ def run_labels(b, view):
         tb = b.towers[0][0]
         out.append(L(line(b, 'floor', f'the towers\' floors, the top at y = {tb.storey_base(1) - 1}'),
                      (tb.x0 + 0.5, tb.storey_base(1) - 1.5, tb.z0), side='left'))
+    return out
+
+
+def bridge_labels(b, view):
+    """A bridge's labels: the site, the deck, the body's walls, the deck's
+    floor, its arches or piers and its walk, at the parts they made."""
+    s, x, top = b.site, b.box, view == 'top'
+    deck = x.height - 1
+    out = [L(line(b, 'site', f'{s.width} x {s.depth} blocks'), (0, 0, 0) if not top else (0, 0, s.depth / 2),
+             side='left'),
+           L(line(b, 'bridge', f'the deck\'s row y = {deck}, walking at y = {x.height}'),
+             (x.x0 + x.width * 0.6, deck + 0.5, x.z0) if not top else (x.x0 + x.width * 0.6, x.height, x.z0 + 0.5),
+             side='right')]
+    if 'floor' in b.said and not top:
+        out.append(L(line(b, 'floor', 'the deck'), (x.x0 + 1.5, deck + 0.5, x.z0), side='left'))
+    a, p = b.arches, b.piers
+    if a and not top:
+        x0, x1 = a.spans[0]
+        out.append(L(line(b, 'arches', f'the first x = {x0} to {x1}, its crown open to y = {deck - 3}'),
+                     ((x0 + x1 + 1) / 2, deck - 2.5, x.z0), side='left'))
+    if p and not top:
+        x0, x1 = p.spans[0]
+        out.append(L(line(b, 'piers', f'the first x = {x0} to {x1}, solid ends {p.ends[0][1] - p.ends[0][0] + 1} long'),
+                     ((x0 + x1 + 1) / 2, max(0.5, deck - 1.5), x.z0), side='left'))
+    if 'walls' in b.said and not top:
+        ex = p.ends[0] if p else (x.x0, (a.spans[0][0] - 1) if a else x.x1)
+        out.append(L(line(b, 'walls', 'the body, the solid ends' if p else 'the body'),
+                     (ex[0] + 0.5, 0.5, x.z0), side='left'))
+    if b.walk and not top:
+        out.append(L(line(b, 'walk', 'on both edges of the deck'), (x.x1 - 1.5, x.height + 0.5, x.z0), side='right'))
     return out
 
 

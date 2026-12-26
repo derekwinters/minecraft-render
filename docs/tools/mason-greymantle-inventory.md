@@ -44,11 +44,11 @@ numbers are the open GitHub issues for a gap.
 | Gate court | paved court with a fountain and stores | no | a fountain and stores in a paved yard (the yard is a word now) |
 | Food farm | sixteen crop plots in a strip | no | crop plots in a yard |
 | Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | no | ground that isn't flat (a cliff, water), two buildings on a site |
-| Stone arch bridge | 5-wide deck on 20-block arched bays | no | a bridge |
-| Timber bridge | covered bridge on stone piers | no | a bridge, open building on posts |
+| Stone arch bridge | 5-wide deck on 20-block arched bays | yes (done: `bridges/stone-arch/stone_arch_bridge.mason`, its deck on three arches 17 wide) | the river and banks (ground that isn't flat), buttresses on the 20s, lantern and block posts, cornice, kerbs |
+| Timber bridge | covered bridge on stone piers | yes (done: `bridges/timber/timber_bridge.mason`, on two piers, its cover a building open on posts on the deck) | the river and banks, sills and braces, portal lintels and gable infill, lantern posts |
 | Path | 5-wide path network with posts | no | a path network on its own, off a house |
 
-**16 yes, 6 nearly, 9 no** (31 modules). Written in Mason so far: all sixteen of the `yes` and all six `nearly` in their basic form (the ward keep, the small bank's massing, the windmill's body, the gatehouse, the curtain wall and the mini gate).
+**18 yes, 6 nearly, 7 no** (31 modules). Written in Mason so far: all eighteen of the `yes` and all six `nearly` in their basic form (the ward keep, the small bank's massing, the windmill's body, the gatehouse, the curtain wall and the mini gate).
 
 ## Missing words, most needed first
 
@@ -68,7 +68,7 @@ numbers are the open GitHub issues for a gap.
 | Whole-plot cellar | done (`cellar: 4 tall, under the whole site, deepslate bricks`, step 73): the stonemason written | #170 |
 | A wall run and a gate passage | done (`wall run: 68 wide, 68 deep, 4 thick, 6 tall`, `walk: crenellated, corbelled 1 out, railed`, step 91; `passage: 4 wide, 4 tall, arched, portcullis`, step 92): the gatehouse, the curtain wall and the mini gate written | #201 |
 | Winding stairs | done (`stairs: winding`, `winding round a newel`, step 89; `to the roof`, step 90b): the lighthouse's stair up to its lantern | #202 |
-| A bridge | 2 (stone arch, timber) | #203 |
+| A bridge | done (`bridge: 81 long, 5 wide, 8 high`, `arches: 3, 17 wide`, `piers: 2, 3 thick`, a building `on the bridge`, step 95): the stone arch and the timber bridge written | #203 |
 | A battered foot | done (`walls: battered`, `battered 3 high`, `tower: ..., battered 1 high`, step 94): the watch tower, the curtain wall and the mini gate written with it; the barracks' base | #233 |
 
 The rest are one module each: a pentice (butcher), ground that isn't flat (cliff dock), sails
@@ -206,3 +206,10 @@ high` for a ring of stairs round each tower). The **watch tower** is now
 **mini gate** have their plinth, the curtain's corner towers their stair
 ring. The barracks' base is a word now; it still needs set-backs that
 differ side by side and outside stairs.
+
+Step 95 gave Mason a bridge (#203, `bridge: 45 long, 5 wide, 4 high`, on
+`arches: 3, 17 wide` or `piers: 2, 3 thick`, `walk:` on its edges, a
+covered bridge's sides and roof a building `on the bridge`). The **stone
+arch bridge** and the **timber bridge** are written. Gaps found on the
+way: a river and banks under a bridge (ground that isn't flat), buttresses
+and posts on a grid of their own, and an open building's gables closed.
