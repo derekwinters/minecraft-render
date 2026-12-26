@@ -4,6 +4,10 @@ styles/greymantle.json), which is not changed. The Mason file turns the
 Python armory round on its 16 x 16 plot (x 15 - x, z 15 - z) so its door is
 at the front; y 0 is the walking level in both.
 
+Shared blocks from the walking level up: 372 of 538 cells (0.69) hold a
+block in both, 248 the same block (324 of 567, 0.57, and 211 the same with
+the forge stack outside the back wall, before Greymantle 73).
+
     python -m pytest -q tests/test_mason_armory.py
 """
 import json
@@ -75,7 +79,8 @@ class MasonArmory(unittest.TestCase):
         fa, fb = M['flue_x']
         self.assertEqual([x for x, _ in c.cells], list(range(fa - 1, fb + 2)))  # the Python stack, x 6..9
         self.assertIn(c.x, M['flue_x'])                                         # the fire under the flue
-        self.assertEqual(c.fire, (c.x, 0, x.z1))
+        self.assertTrue(c.inside)                                               # against the forge wall, in the room
+        self.assertEqual(c.fire, (c.x, 0, x.z1 - 1))                            # the fire in its foot
         z0, z1 = M['body_z']
         stack = M['wall_top'] + 1 + ((z0 + z1) // 2 - z0) + M['stack_over']
         self.assertEqual(c.top, stack)                                          # the Python stack's top, y 11

@@ -25,7 +25,7 @@ lantern plan: round                  # LANTERN_CH 1: rows 3, 5, 5, 5, 3
 lantern at: on the roof              # on the sill, the shaft running straight into it
 lantern walls: glass panes, no foot  # bare glass, no walkway
 lantern floor: polished deepslate    # the lantern room's floor inside the sill
-lantern roof: spire, deepslate tiles, flush   # ROOF_STAGES 5, 3, 1 from y 104, no overhang
+lantern roof: spire, deepslate tiles, flush, 1 row a ring   # ROOF_STAGES 5, 3, 1 from y 104, a row each (step 119), no overhang
 cottage box: 7 wide, 5 deep, 3 tall  # COT_X0..COT_X1, COT_Z0..COT_Z1; COT_STONE_ROWS 3 (y 70..72)
 cottage at: 11 from left, 6 from front   # its west wall on the tower's east flat (x 3, the Python's)
 cottage door: back                   # the land side
