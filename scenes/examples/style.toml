@@ -1993,6 +1993,18 @@ outputs = [
   { glob = "out/mason_step117_eaves_above_the_walls_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step118-crenellated-yard-wall"
+title = "Mason step 118: a crenellated yard wall under a coping"
+scene = [{ path = "mason/mason_steps.py", args = ["step118_crenellated_yard_wall"] }]
+outputs = [
+  { glob = "out/mason_step118_crenellated_yard_wall_iso.png", caption = "Isometric view: the step 60b house, its yard wall with merlons from each corner and a polished diorite coping" },
+  { glob = "out/mason_step118_crenellated_yard_wall_front.png", caption = "Front elevation with rulers: the merlons at y 3, their coping at y 4" },
+  { glob = "out/mason_step118_crenellated_yard_wall_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step118_crenellated_yard_wall_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step118_crenellated_yard_wall_rear.png", caption = "From behind: the back wall's two merlons side by side in the middle" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

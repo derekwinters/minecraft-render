@@ -14,7 +14,9 @@ left edge, the path coming in through it). Each part is a noun with its block in
 after `of` (`fence of spruce`), and a size (`3 wide path`, `lane 2 wide`).
 `walled` in place of a fence is a wall of the house's walls, its foot the
 bottom row, 2 tall unless the line says (`walled with stone bricks, 3
-tall`). Left out, the path is dirt path and as wide as the front door,
+tall`); `crenellated` stands merlons on its top every other block,
+counted from each corner, and `polished diorite coping` caps every column
+with a slab, merlon or not. Left out, the path is dirt path and as wide as the front door,
 the lane gravel, the fence of the patio's wood (the theme's) and the gate
 of the same wood.
 """
@@ -23,7 +25,7 @@ from dataclasses import dataclass, field
 
 from ..palette import PALETTE
 from .geometry import _fence
-from .reading import _block, _err, _phrases
+from .reading import _block, _coping, _err, _flag, _phrases
 from .walls import SIDES
 
 NOUNS = ('path', 'lane', 'fence', 'wall', 'gate')
@@ -69,6 +71,8 @@ class Yard:
     walks: list = field(default_factory=list)    # the fence's two runs from the gap, each [(x, z)], laid out
     gap: list = field(default_factory=list)      # (x, z) where the path comes in, set when built
     to: str = ''          # the building whose front the fence's back edge runs along ('lean-to'); '' none
+    crenellated: bool = False   # a wall's merlons on its top row, every other block from each corner
+    coping: str = ''      # a wall's slabs on every column, merlon or not: a block, 'yes' the wall's, '' none
 
 
 # ------------------------------------------------------------------ reading
@@ -103,6 +107,10 @@ def read_yard(src, n, value):
     sides = r'(front|back|left|right|sides?)(?: side)?'
     while re.search(rf'\b(along|at|across|on) the ([a-z+]+) and (?:the )?{sides}\b', value):   # one part
         value = re.sub(rf'\b(along|at|across|on) the ([a-z+]+) and (?:the )?{sides}\b', r'\1 the \2+\3', value)
+    from .roof import CRENELLATED
+    yard.coping, value = _coping(src, n, value)
+    crenellated, value = _flag(src, n, value, CRENELLATED)
+    yard.crenellated = bool(crenellated)
     for p in _phrases(value):
         m = re.fullmatch(TO, p)
         if m and m[2] not in DOOR:                      # 'spruce fence to the lean-to': its back edge
@@ -168,6 +176,9 @@ def read_yard(src, n, value):
         _err(src, n, f"say what hangs there, like 'gate, {yard.gate_at[1]} from {yard.gate_at[0]}'")
     if yard.to and not ({'fence', 'wall'} & set(said)):
         _err(src, n, f"say what runs to the {yard.to}, like 'spruce fence to the {yard.to}'")
+    if (yard.crenellated or yard.coping) and 'wall' not in said:
+        _err(src, n, f"only a wall has {'merlons' if yard.crenellated else 'a coping'}: write it like 'yard: grass, "
+                     f"walled, 3 tall, crenellated, polished diorite coping'")
     if 'gate' in said and yard.sides and 'front' not in yard.sides:
         _err(src, n, "the gate hangs where the path comes in, at the front: put the fence 'along the front' too")
     if ground:
@@ -324,6 +335,26 @@ def build_fence(src, n, w, site, box, yard, boxes=()):
             else:
                 w.put(x, y, z, yard.fence_block or (box.foot if y == 0 and box.foot else box.walls))
                 walled.append((x, z))
+    if yard.fence == 'wall' and (yard.crenellated or yard.coping):
+        top_of_wall(w, box, yard)
     for x, z in yard.gap if yard.gate else []:
         w.put(x, 0, z, yard.gate_block, axis='x')
     return walled
+
+
+def top_of_wall(w, box, yard):
+    """A yard wall's top: merlons on its row over the wall, every other block
+    counted from the nearer corner of the yard's edge along each side (as a
+    parapet's, roof.crenellate), and a coping slab on every column, on a
+    merlon or on the wall between them, as the greymantle watch tower's yard."""
+    from types import SimpleNamespace
+    from .roof import cope, coping_slab, crenellate
+    block = yard.fence_block or box.walls
+    loop = [(x, z) for x, z, _ in yard.walks[0]] if yard.walks else yard.ring
+    xs, zs = [x for x, _ in loop], [z for _, z in loop]
+    edge = SimpleNamespace(x0=min(xs), x1=max(xs), z0=min(zs), z1=max(zs), shape='')
+    ring = set(yard.ring)
+    if yard.crenellated:
+        crenellate(w, edge, yard.tall, block, lambda x, z: (x, z) not in ring)
+    if yard.coping:
+        cope(w, yard.ring, yard.tall - 1, coping_slab(yard.coping, block))
