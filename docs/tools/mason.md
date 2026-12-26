@@ -217,7 +217,9 @@ the roof (not under a flat roof, which has no room).
 
 A ladder, against the back wall in the inside back-left corner, climbs
 from the ground floor through a hole in each floor above. It comes with
-`storeys:`; there is no line for it. `stairs:` replaces it.
+`storeys:`; there is no line for it. `stairs:` replaces it. Where a tower
+standing out takes that corner, the ladder moves along the back wall to
+the first block clear of it.
 
 ### How storeys set back are built
 

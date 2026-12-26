@@ -393,8 +393,11 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         inside.append(('tower doorway', (bx + (1 if bx == box.x0 else -1), z)))
     if box.cellar:                                      # nor over the cellar's ladder
         inside.append(('cellar ladder', (box.x1 - 1, box.z1 - 1)))
+    standing = [(x0, x0 + tower.wide - 1, z0, z0 + tower.wide - 1)   # towers from the ground take the corners
+                for x0, z0 in (tower.corner(box, p) for p in (tower.places or [tower.place]))] \
+        if tower and tower.out and not tower.corbelled else []
     ladder = build_way_up(src, line.get('stairs', 0), w, box, None if stairs and stairs.outside else stairs, inside,
-                          bool(got.get('roof')) and got['roof'].style != 'flat')   # room under the roof
+                          bool(got.get('roof')) and got['roof'].style != 'flat', standing)   # room under the roof
     balcony = got.get('balcony')
     if balcony:
         build_balcony(src, line['balcony'], w, box, balcony, patio, door.block if door else theme['door'],

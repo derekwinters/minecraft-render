@@ -107,7 +107,7 @@ def check_stairs(box, stairs, fail, roof=None):
                        "give the house 'roof: flat' and 'floor: <block>, <block> under the roof'")
 
 
-def build_way_up(src, n, w, box, stairs, inside, roof_room=False):
+def build_way_up(src, n, w, box, stairs, inside, roof_room=False, avoid=()):
     """The way up between storeys: a ladder against the back wall, in the
     inside back-left corner, through a hole in each floor above (storeys
     set back: the upper storey's corner, a pier of wall behind the ladder
@@ -115,7 +115,8 @@ def build_way_up(src, n, w, box, stairs, inside, roof_room=False):
     `stairs`, a flight (see _flight), the floor above open over every
     stair but the lowest. With a floor under the roof and room over it
     (`roof_room`), the ladder climbs through that floor too. Returns the
-    ladder's blocks."""
+    ladder's blocks. `avoid`: towers standing in the room's corners (see
+    ladder_spot)."""
     if stairs and stairs.winding:
         _winding(src, n, w, box, stairs, inside)
         return []
@@ -125,7 +126,7 @@ def build_way_up(src, n, w, box, stairs, inside, roof_room=False):
         y, below = box.storey_base(i) - 1, box.storey_base(i - 1)
         if not stairs:                              # set back: in the upper tier's corner, on a pier below it
             b = box.storey_box(i) if box.setback else box
-            lx, lz = ladder_spot(b)                     # the wall it hangs on
+            lx, lz = ladder_spot(b, avoid)              # the wall it hangs on
             for yy in range(below, y + 1):
                 if not w.get(lx, yy, lz):
                     w.put(lx, yy, lz, box.walls_of(i - 1))
@@ -143,7 +144,7 @@ def build_way_up(src, n, w, box, stairs, inside, roof_room=False):
                     w.remove(x, yy, z)
     if box.lid and not stairs and roof_room:        # up through the floor under the roof, too
         b, y = box.storey_box(box.storeys - 1), box.top
-        lx, lz = ladder_spot(b)
+        lx, lz = ladder_spot(b, avoid)
         for yy in range(box.storey_base(box.storeys - 1), y + 1):
             w.put(lx, yy, lz - 1, LADDER_BLOCK, wall='+z')
             cells.append((lx, yy, lz - 1))
