@@ -43,7 +43,7 @@ from .stairs import Stairs, build_way_up, check_stairs, deck_hole
 from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower, check_standing_out, lay_out_outside_tower
 from .trim import build_trim, lay_out_arches
-from .walls import (build_band, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
+from .walls import (build_buttresses, build_band, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
                     weather_walls)
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
@@ -292,6 +292,11 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         build_band(w, box, wing)
     if box.crown:                                       # round the walls' top, after the openings in them
         build_crown(w, box, wing)
+    if box.buttresses:                                  # against the walls, between the openings in them
+        if box.shape or wing or box.open:
+            fail('walls', f"buttresses stand along a square box's walls so far: leave out the "
+                          f"{'plan' if box.shape else 'wing' if wing else 'open walls'}")
+        build_buttresses(w, box)
     passage = got.get('passage')
     if passage:                                         # through the front and back walls, after what is in them
         check_passage(box, passage, fail)
@@ -367,10 +372,13 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
         if word not in RUN.RUN_WORDS and not word.startswith('tower '):
             fail(word, f"a wall run has no {word} so far: it has {', '.join(RUN.RUN_WORDS[3:])}")
     box = Box(run.width, run.depth, run.height)
-    said = got.get('walls', (None,) * 6 + ((), True, None, None))
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None))
     box.walls, box.foot, up = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
     if said[2] or said[4] or said[5] or said[6] or said[9]:
-        fail('walls', "a wall run's walls line says its block, its foot and whether it is weathered so far")
+        fail('walls', "a wall run's walls line says its block, its foot, its buttresses and whether it is "
+                      "weathered so far")
+    box.buttresses, box.buttress_every = said[10] or ('', 0)
+    box.buttresses = box.buttresses or (box.walls if box.buttress_every else '')
     box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
     floor, look = got.get('floor', (None, None, 1, None)), theme.get('floor', (None, None))
     box.floor = floor[0] or look[0] or box.walls
@@ -402,6 +410,7 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
     if passage:                                         # through the wall, and a tower standing over it
         check_passage(box, passage, fail, run)
         near, far = RUN.passage_ends(box, run, passage, tboxes)
+        RUN.clear_before(w, box, run, passage, near)    # no buttress in front of it
         build_passage(w, box, passage, box.walls, near, far, lambda x, z: True)
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
               words={word: fact[3] for word, fact in facts.items()}, theme=name, themed=themed, title=title,

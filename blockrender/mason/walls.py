@@ -105,6 +105,7 @@ def read_walls(src, n, value):
              'crown': r'(?:an? )?(?:(.+?) band|band of (.+?))(?: (\d+)(?: blocks?| rows?)? (?:high|tall))? at the '
                       r'(?:top|head|eaves)(?: of the walls)?(?:,? on (?:an? )?(?:(.+?) )?(corbels?)(?: course)?)?',
              'corbels': r'on (?:an? )?(?:(.+?) )?corbels?(?: course)?',
+             'buttresses': r'(?:with )?(?:(.+?) )?buttress(?:es|ed)?(?: every (\d+)(?: blocks?)?)?',
              'foot': r'no (foot|base course)|(.+) at the (?:foot|bottom|base)',
              'upstairs': r'upstairs (.+)|(.+) upstairs', 'walls': r'(.+)'}
     got = {}
@@ -135,6 +136,12 @@ def read_walls(src, n, value):
                              f"in the open front' (or 'at the front and back'), or leave the place out for every wall")
             got['posts'] = (_block(src, n, m[1] or m[2]), int(m[4]), bool(m[3] or m[5]),
                             tuple(w for w in OUT if any(w in ws for ws in at)), start[1] if start else '')
+            continue
+        if kind == 'buttresses':                        # 'buttresses every 8', stepped, along the walls
+            if 'buttresses' in got or not m[2] or int(m[2]) < 2:
+                _err(src, n, f"'{p}': " + ("say the buttresses once" if 'buttresses' in got else
+                                           "say how far apart, at least 2, like 'walls: stone bricks, buttresses every 8'"))
+            got['buttresses'] = (_block(src, n, m[1]) if m[1] else '', int(m[2]))
             continue
         if kind in ('crown', 'corbels'):              # the band at the top of the walls, on its corbels
             if kind in got:
@@ -168,7 +175,7 @@ def read_walls(src, n, value):
             _err(src, n, "the corbels are said twice: keep one")
         crown = crown[:2] + (got['corbels'],)
     return (_block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered, got.get('band'),
-            got.get('posts'), opened, not beamless, beam, crown)
+            got.get('posts'), opened, not beamless, beam, crown, got.get('buttresses'))
 
 
 def read_corners(src, n, value):
@@ -248,7 +255,7 @@ def dress_box(box, got, theme, fail):
     are weathered: each the file's, else the theme's. Walls upstairs written
     in the file need an upstairs, and walls the file calls weathered a block
     with cracked or mossy kinds (the theme's weathering takes where it can)."""
-    said = got.get('walls', (None,) * 6 + ((), True, None, None))
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None))
     box.walls, box.foot, box.upstairs = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
     box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
     floor, themed = got.get('floor', (None, None, 1, None)), theme.get('floor', (None, None))
@@ -271,6 +278,8 @@ def dress_box(box, got, theme, fail):
     box.open, box.beam, box.beam_block = said[6], said[7], said[8] or ''
     box.crown, box.crown_high, box.corbels = said[9] or ('', 0, '')
     box.corbels = box.walls if box.corbels is True else box.corbels or ''
+    box.buttresses, box.buttress_every = said[10] or ('', 0)
+    box.buttresses = box.buttresses or (box.walls if box.buttress_every else '')
     if len(box.open) == 4:                              # open all round: no foot, on the ground
         box.foot = '' if said[1] is None else box.foot
         box.floor = '' if floor[0] is None else box.floor
@@ -523,6 +532,44 @@ def _weather(block, x, y, z):
     cracked, mossy = _aged(block)
     k = (n ^ (n >> 16)) % 100
     return (cracked if k < 18 else mossy if k < 30 else None) or block
+
+
+def buttress(w, x, z, out, rows, block, foot='', base=0):
+    """One stepped buttress against the wall at its column (x, z), `out`
+    the way out (dx, dz): a block out from the foot to the row under the
+    walls' top, a stair on it; 2 out for its lowest third (2 rows at
+    least), a stair on that; its lowest row of the foot's block."""
+    dx, dz = out
+    stairs = STAIRS_FOR.get(block, block + '_stairs')
+    facing = {(0, -1): '+z', (0, 1): '-z', (-1, 0): '+x', (1, 0): '-x'}[out]
+    for k, high in ((1, rows), (2, max(2, rows // 3))):
+        bx, bz = x + dx * k, z + dz * k
+        if w.get(bx, base, bz) is not None and w.get(bx, base, bz).name not in (block, foot):
+            return
+        w.fill(bx, base, bz, bx, base + high - 2, bz, block)
+        w.put(bx, base + high - 1, bz, stairs if stairs in PALETTE else block,
+              **({'facing': facing} if stairs in PALETTE else {}))
+        if foot:
+            w.put(bx, base, bz, foot)
+
+
+def build_buttresses(w, box, keep_out=lambda x, z: False):
+    """Buttresses along each wall of the box, every so many blocks from
+    its left (or front) corner, in a wall column with nothing in it but
+    wall (no door or window) and nothing outside it."""
+    walls = {box.walls, box.foot, box.upstairs} - {''}
+    every, rows = box.buttress_every, box.top - box.base   # its cap under the eaves
+    for name, (dx, dz) in OUT.items():
+        along = range(box.x0 + every, box.x1, every) if dz else range(box.z0 + every, box.z1, every)
+        for a in along:
+            x, z = (a, box.z0 if dz < 0 else box.z1) if dz else (box.x0 if dx < 0 else box.x1, a)
+            col = [w.get(x, y, z) for y in range(box.base, box.top + 1)]
+            if keep_out(x, z) or any(b is None or b.name not in walls and not b.name.startswith(('cracked_', 'mossy_'))
+                                     for b in col):
+                continue
+            if any(w.get(x + dx, y, z + dz) is not None for y in range(box.base, box.top + 1)):
+                continue
+            buttress(w, x, z, (dx, dz), rows, box.buttresses, box.foot, box.base)
 
 
 def weather_walls(w, box, wing, more=()):

@@ -5108,6 +5108,44 @@ class RefinementAfterStep92(unittest.TestCase):
         self.assertEqual({c[0] for c in b.passage.cells}, {b.box.x0, b.box.x0 + 1, b.box.x0 + 2})
 
 
+class Step93Buttresses(unittest.TestCase):
+    """Stepped buttresses along a wall run's field face."""
+    def test_along_the_field_face(self):
+        b = compile_file(os.path.join(STEPS, 'step93_buttresses.mason'))
+        x, w = b.box, b.world
+        self.assertEqual((x.buttresses, x.buttress_every), ('stone_bricks', 6))
+        bx = x.x0 + 6
+        self.assertEqual(w.get(bx, 0, x.z0 - 1).name, 'cobblestone')        # its foot
+        self.assertEqual(w.get(bx, 3, x.z0 - 1).name, 'stone_bricks')       # a block out to the row under the top
+        self.assertEqual(w.get(bx, 5, x.z0 - 1).name, 'stone_brick_stairs')  # the corbel over it
+        self.assertEqual(w.get(bx, 1, x.z0 - 2).name, 'stone_brick_stairs')  # 2 out at its foot, capped
+        self.assertIsNone(w.get(bx, 2, x.z0 - 2))
+        self.assertIsNone(w.get(bx + 1, 1, x.z0 - 1))                       # 1 wide
+        self.assertIsNone(w.get(x.x0 + 12, 1, x.z0 - 1))                     # none in front of the passage
+
+    def test_errors(self):
+        for text, msg in (('box: 9 wide, 5 deep, 4 tall\nwalls: stone bricks, buttresses\n', 'how far apart'),
+                          ('box: 9 wide, 9 deep, 4 tall\nplan: round\nwalls: buttresses every 3\nroof: flat, oak\n',
+                           "square box"),):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep93(unittest.TestCase):
+    """Buttresses along a box's walls, where the wall is whole."""
+    def test_on_a_box(self):
+        b = compile_file(os.path.join(STEPS, 'step93b_buttresses_on_a_box.mason'))
+        x, w = b.box, b.world
+        self.assertEqual(w.get(x.x0 + 3, 2, x.z0 - 1).name, 'stone_bricks')   # beside the door
+        self.assertEqual(w.get(x.x0 + 3, x.top - 1, x.z0 - 1).name, 'stone_brick_stairs')
+        for wx, wy, wz in b.windows.cells:                                  # none in front of a window
+            out = {x.z0: (0, -1), x.z1: (0, 1)}.get(wz) or ((-1, 0) if wx == x.x0 else (1, 0))
+            self.assertIsNone(w.get(wx + out[0], wy, wz + out[1]))
+        plain = compile_text('box: 10 wide, 7 deep, 5 tall\nwalls: stone bricks\n')
+        self.assertEqual(plain.box.buttresses, '')
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

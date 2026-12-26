@@ -117,7 +117,8 @@ def line(b, word, extra=''):
 def labels(b, view):
     """A few labels: the site's edge, the box, and each part the file adds,
     and each other building's own lines."""
-    out = (run_labels(b, view) if b.run else _labels(b, view)) + passage_labels(b, view) + other_labels(b, view)
+    out = (run_labels(b, view) if b.run else _labels(b, view) + buttress_labels(b, view)) + passage_labels(b, view) \
+        + other_labels(b, view)
     return on_edges(out) if view == 'front' else out
 
 
@@ -261,6 +262,18 @@ def run_labels(b, view):
         out.append(L(line(b, 'floor', f'the towers\' floors, the top at y = {tb.storey_base(1) - 1}'),
                      (tb.x0 + 0.5, tb.storey_base(1) - 1.5, tb.z0), side='left'))
     return out
+
+
+def buttress_labels(b, view):
+    """A box's buttresses: the walls line, at the first one along the front."""
+    x = b.box
+    if not x.buttresses or view == 'top':
+        return []
+    for bx in range(x.x0 + x.buttress_every, x.x1, x.buttress_every):
+        if b.world.get(bx, x.base + 1, x.z0 - 1):
+            return [L(line(b, 'walls', f'a buttress every {x.buttress_every} where the wall is whole'),
+                      (bx + 0.5, x.base + 1.5, x.z0 - 1), side='left')]
+    return []
 
 
 def passage_labels(b, view):

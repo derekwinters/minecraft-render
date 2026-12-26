@@ -1552,6 +1552,26 @@ outputs = [
   { glob = "out/mason_step92b_through_a_box_section.png", caption = "Cut through the middle, seen from the front: the gate hall under the floor 2 thick" },
 ]
 
+[[render]]
+id = "mason-step93-buttresses"
+title = "Mason step 93: buttresses"
+scene = [{ path = "mason/mason_steps.py", args = ["step93_buttresses"] }]
+outputs = [
+  { glob = "out/mason_step93_buttresses_iso.png", caption = "Isometric view: the step 92 wall with a stepped buttress every 6 along its field face, the parapet corbelled a block out over them" },
+  { glob = "out/mason_step93_buttresses_front.png", caption = "Front elevation with rulers: buttresses at x 10 and 22, none in front of the passage" },
+  { glob = "out/mason_step93_buttresses_top.png", caption = "Plan from above, chunk edges dashed: each buttress 2 out at its foot" },
+]
+
+[[render]]
+id = "mason-step93b-buttresses-on-a-box"
+title = "Mason step 93b: buttresses on a box"
+scene = [{ path = "mason/mason_steps.py", args = ["step93b_buttresses_on_a_box"] }]
+outputs = [
+  { glob = "out/mason_step93b_buttresses_on_a_box_iso.png", caption = "Isometric view: a hall with a buttress every 3 along each wall where it has no door or window" },
+  { glob = "out/mason_step93b_buttresses_on_a_box_front.png", caption = "Front elevation with rulers: each buttress capped under the eaves" },
+  { glob = "out/mason_step93b_buttresses_on_a_box_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

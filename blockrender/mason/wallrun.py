@@ -32,7 +32,7 @@ from ..palette import PALETTE, STAIRS_FOR
 from .box import Box, build_shell
 from .reading import _block, _err, _flag, _no_stray_not, _phrases
 from .roof import CRENELLATED, Roof, _spire_on, crenellate
-from .walls import UPPER_FLOOR_BLOCK, _weather
+from .walls import UPPER_FLOOR_BLOCK, _weather, buttress
 
 EXAMPLE = 'wall run: 24 long, 4 thick, 6 tall'
 RING = 'wall run: 40 wide, 30 deep, 4 thick, 6 tall'
@@ -246,6 +246,14 @@ def passage_ends(box, run, passage, towers):
     return max([box.x1] + [tb.x1 for tb in over if tb.x1 > box.x1 - t]), box.x1 - t + 1
 
 
+def clear_before(w, box, run, passage, near):
+    """Nothing standing out of the field face (a buttress) in front of a passage."""
+    from .passage import columns
+    a, b = (near + 1, near + 2) if passage.side in ('back', 'right') else (near - 2, near - 1)
+    for x, z in columns(box, passage, a, b):
+        w.clear(x, 0, z, x, box.height - 1, z)
+
+
 # ------------------------------------------------------------------ building
 def build_run(w, box, run, walk, towers, roof_block=None):
     """The wall: solid from the ground to its top row, the foot on the field
@@ -257,6 +265,14 @@ def build_run(w, box, run, walk, towers, roof_block=None):
     out, inner = faces(box, run)
     for x, z in out if box.foot else ():
         w.put(x, 0, z, box.foot)
+    if box.buttresses:                                  # along the field face, from each corner or end
+        every = box.buttress_every
+        sides = [('front', (0, -1))] + ([('back', (0, 1)), ('left', (-1, 0)), ('right', (1, 0))] if run.ring else [])
+        for side, (dx, dz) in sides:
+            along = range(box.x0 + every, box.x1, every) if dz else range(box.z0 + every, box.z1, every)
+            for a in along:
+                x, z = (a, box.z0 if dz < 0 else box.z1) if dz else (box.x0 if dx < 0 else box.x1, a)
+                buttress(w, x, z, (dx, dz), box.height, box.buttresses, box.foot)
     if walk and walk.parapet:
         k = walk.corbel
         block = walk.corbel_block or box.walls
