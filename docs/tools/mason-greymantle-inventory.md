@@ -25,21 +25,21 @@ numbers are the open GitHub issues for a gap.
 | Logging hut | 9 x 9 stone hut, gable, basement, covered log yard at the side | nearly | patio at a side, whole-plot cellar #170 |
 | Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | nearly | two buildings on a site, pentice over a window, yard #171 |
 | Nether portal hall | 9 x 6 hall crossed by a taller 7 x 5 bay | nearly | a taller cross wing, buttresses |
-| Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly | top storey stepping out all round, crenellations, roof on posts, yard #171 |
+| Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly | top storey stepping out all round, roof on posts, yard #171 |
 | Stable | 12 x 5 range, open timber front, low gable, loft; paddock | nearly | open wall on posts, yard #171 |
 | Tall tower house | four storeys, crow-stepped gables, corner turrets | nearly | crow steps, turrets at several corners #185 |
 | Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly | towers at several corners, portico #155 |
 | Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | towers at several corners, colonnade, buttresses, set-back attic |
 | Ward keep | 24 x 24 base in three set-back tiers, Gothic windows, spire | no | set-back tiers, spire on an even width |
-| Barracks | stepped crenellated block on a battered base, outside stairs | no | set-back tiers, crenellations, battered base, outside stairs |
+| Barracks | stepped crenellated block on a battered base, outside stairs | no | set-back tiers, battered base, outside stairs |
 | Apothecary | round stone kiln under a cone, joined to a hipped shop range | no | round plan, two buildings on a site |
 | Enchanting tower | 11 x 11 octagon, bell spire | no | round plan, winding stairs |
 | Windmill | octagon base and tower, cap, sails | no | round plan, set-back tiers, sails |
 | Lighthouse | round tower 38 tall, spiral stair, lantern, keeper's cottage | no | round plan, winding stairs, two buildings on a site |
 | Apiary | open timber shed over hives, lean-to shed, fenced yard | no | open building on posts, two buildings, yard #171 |
 | Animal pens | fenced pens with airlock gates, raised coop | no | yard #171, open building on posts |
-| Gatehouse | twin towers flanking a gate passage in the curtain | no | gate passage, a wall run, crenellations |
-| Curtain wall | 4-thick wall round the ward, corner and seam towers | no | a wall run, crenellations, buttresses |
+| Gatehouse | twin towers flanking a gate passage in the curtain | no | gate passage, a wall run |
+| Curtain wall | 4-thick wall round the ward, corner and seam towers | no | a wall run, buttresses |
 | Mini gate | passage through the curtain | no | gate passage, a wall run |
 | Gate court | paved court with a fountain and stores | no | yard #171 |
 | Food farm | sixteen crop plots in a strip | no | yard #171 (crops) |
@@ -58,7 +58,6 @@ numbers are the open GitHub issues for a gap.
 | Two buildings on one site | 6 (butcher, apothecary, lighthouse, apiary, watch tower's shed, cliff dock) | none |
 | Round or octagonal plan | 4 (apothecary, enchanting tower, windmill, lighthouse) | none |
 | Set-back tiers | 4 (ward keep, barracks, windmill, bank large's attic) | none |
-| Crenellations | 4 (watch tower, barracks, gatehouse, curtain) | none |
 | Buttresses | 4 (armory textured, nether portal, bank large, curtain) | none |
 | Open building or wall on posts | 4 (stable, apiary, animal pens, timber bridge) | none |
 | Towers at several corners | 3 (tall tower house, bank small, bank large) | #185 (corbelled turrets) |
@@ -78,6 +77,10 @@ Done: the cottage, the **tavern**, the **armory**, the **kitchen
 house** and the **lava house**, each a `.mason` file beside its Python
 module; what each still lacks is in its "Toward greymantle" section of
 the [reference](mason.md).
+
+Crenellations (#193) are now a word (`roof: flat, parapet,
+crenellated`), so the watch tower, barracks, gatehouse and curtain
+lack one thing fewer.
 
 Next, the **stonemason** needs only a whole-plot cellar (#170) now that
 walls take a band.

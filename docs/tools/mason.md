@@ -3365,3 +3365,20 @@ front wall's at x 4, 6, 8 and 10.
 
 Every earlier file still compiles to exactly the same blocks.
 
+### Refinement after step 58
+
+Wrote a small keep in stone with its lower wing
+(`step58b_crenellated_wing.mason`: `roof: flat, stone bricks,
+crenellated parapet` on the step 34 house): each parapet has its own
+merlons, the wing's a storey under the keep's. No other file needed a
+change; every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| a `battlements:` (or `crenellations:`, `merlons:`, `parapet:`) line: "unknown word" | "the parapet and its merlons go on the roof line, like 'roof: flat, stone bricks, parapet, crenellated'" | As `ridge:` and `eaves:` point to the roof line. |
+| the parapet's label said "no overhang" | "merlons on it at y = 11" when crenellated | What the reader checks. |
+
+The barracks, the watch tower and the curtain still need more than
+merlons (set-back tiers, a lookout stepping out, a wall run); the
+inventory keeps them.
+

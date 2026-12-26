@@ -784,6 +784,18 @@ outputs = [
   { glob = "out/mason_step58_crenellations_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step58b-crenellated-wing"
+title = "Mason step 58b: a crenellated keep and its lower wing"
+scene = [{ path = "mason/mason_steps.py", args = ["step58b_crenellated_wing"] }]
+outputs = [
+  { glob = "out/mason_step58b_crenellated_wing_iso.png", caption = "Isometric view: each parapet with its own merlons" },
+  { glob = "out/mason_step58b_crenellated_wing_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step58b_crenellated_wing_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step58b_crenellated_wing_rear.png", caption = "From behind" },
+  { glob = "out/mason_step58b_crenellated_wing_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

@@ -3147,6 +3147,21 @@ class Step58Crenellations(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep58(unittest.TestCase):
+    def test_a_keep_and_its_lower_wing_each_crenellated(self):
+        b = compile_file(os.path.join(STEPS, 'step58b_crenellated_wing.mason'))
+        x, wb = b.box, b.wing.box
+        self.assertIsNotNone(b.world.get(x.x0, b.roof.ridge_y + 1, x.z0))     # the keep's corner merlon
+        self.assertIsNotNone(b.world.get(wb.x0, b.wing.roof_y + 1, wb.z0))    # the wing's
+        self.assertLess(b.wing.roof_y, b.roof.ridge_y)
+
+    def test_a_battlements_line_points_to_the_roof_line(self):
+        for line in ('battlements: stone bricks', 'crenellations: yes', 'parapet: stone bricks', 'merlons: every 2'):
+            with self.subTest(line), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + line + '\n')
+            self.assertIn('the parapet and its merlons go on the roof line', str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
