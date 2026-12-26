@@ -20,13 +20,14 @@ from .jetty import read_jetty
 from .passage import read_passage
 from .patio import read_patio
 from .plan import read_plan
-from .plots import read_fountain, read_lanterns, read_paths, read_pens, read_plots, read_stores
+from .plots import read_fountain, read_lanterns, read_paths, read_pens, read_plots, read_stores, read_trees
 from .raised_and_sunk import read_raised, read_sunk
 from .reading import _err, _hint
 from .roof import read_roof
 from .others import read_open_to
 from .site import read_at, read_site
 from .stairs import read_stairs
+from .swap import read_swap
 from .theme import LOOKS, read_theme
 from .tower import read_tower
 from .trim import read_trim
@@ -38,6 +39,7 @@ from .yard import read_yard
 
 WORDS = {                 # in the order a file is read: the look, then ground up
     'theme': read_theme,
+    'swap': read_swap,
     'site': read_site,
     'ground': read_ground,
     'box': read_box,
@@ -73,6 +75,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'fountain': read_fountain,
     'stores': read_stores,
     'lantern posts': read_lanterns,
+    'trees': read_trees,
     'dock': read_dock,
     'open to': read_open_to,
     'walk': read_walk,
@@ -127,7 +130,9 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
         "the patio's roof, posts and railing go on the patio line, like "
         "'patio: front, 2 deep, birch, roofed with dark oak, 4 posts, railed'",
     ('pilaster', 'pilasters', 'panel', 'panels'):
-        "pilasters are the corner posts standing out: write 'corners: stone bricks, standing out'",
+        "panels set back between pilasters go on the walls line, like 'walls: stone bricks, 3 thick, panels recessed "
+        "1 between pilasters 3 wide'; otherwise pilasters are the corner posts standing out: write "
+        "'corners: stone bricks, standing out'",
     ('loading door', 'goods door', 'upper door', 'door upstairs'):
         "a door upstairs goes on the door line, like 'doors: front and back upstairs'",
     ('open', 'open side', 'open sides', 'open wall', 'open front', 'open walls'):
@@ -149,18 +154,19 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
 }.items() for word in words}
 
 
-REPEATS = ('tower', 'stores', 'fountain', 'lantern posts')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts
+REPEATS = ('tower', 'stores', 'fountain', 'lantern posts', 'trees')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts
 
 
 LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'
 
 
-SHARED = {'theme': "the theme is the whole file's look", 'site': 'the site is shared by every building',
+SHARED = {'theme': "the theme is the whole file's look", 'swap': 'a swap is for every block of the file',
+          'site': 'the site is shared by every building',
           'ground': 'the ground is under every building',
           'yard': 'the yard is the ground round every building', 'plots': 'the plots are in the yard',
           'pens': 'the pens are in the yard', 'paths': 'the paths are in the yard',
           'fountain': 'a fountain is in the yard', 'stores': 'the stores are in the yard',
-          'lantern posts': 'the lantern posts are in the yard', 'dock': 'the dock is on the water at the cliff'}   # words said once, for the whole site
+          'lantern posts': 'the lantern posts are in the yard', 'trees': 'the trees are in the yard', 'dock': 'the dock is on the water at the cliff'}   # words said once, for the whole site
 
 
 def _known(word):

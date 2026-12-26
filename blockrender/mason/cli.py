@@ -4,11 +4,16 @@
         [--out out] [--views standard|all|iso,front,...] [--jobs N]
         [--no-exports] [--force] [--list] [--debug]
     python -m blockrender.mason to-yaml house.mason [-o house.mason.yaml] [--debug]
+    python -m blockrender.mason render house.mason [--swap "OLD=NEW" ...] [--view iso|front|...] [-o out.png]
 
 Every file is checked first (check.py): each mistake in every file is
 said on a line of its own (file:line:column, the building, the key, what
 is allowed), and nothing is built. `--debug` shows the Python traceback
 of an error.
+
+`render` builds one file and draws one view of it with no labels, to
+out/<file>_<view>.png (or -o); each `--swap` comes after the file's own
+swaps and wins for the same block (swap.py).
 
 A building file is Mason lines (`.mason`) or Mason's YAML form
 (`.mason.yaml`, `.mason.yml`); `to-yaml` writes the second from the first.
@@ -236,6 +241,22 @@ def _to_yaml(a):
     return 0
 
 
+def _render(a):
+    """`render`: one view of one file, no labels, with any `--swap`s after the file's own."""
+    from .. import Style, iso, ortho, render
+    from .compiler import compile_file
+    checked(a.file)
+    b = compile_file(a.file, a.swap)
+    name = os.path.basename(a.file).split('.')[0]
+    out = a.out or os.path.join('out', f'{name}_{a.view}.png')
+    os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
+    camera = iso('front-left') if a.view == 'iso' else ortho(a.view)
+    swapped = ', '.join(a.swap)
+    render(b.world, camera, out, style=Style(ao=0.3), title=name + (f'  (swapped: {swapped})' if swapped else ''))
+    print(out)
+    return 0
+
+
 def checked(*targets):
     """Check every building file the targets name (check.py) before any is
     built: every mistake in every file, at once."""
@@ -254,7 +275,7 @@ def _build(a):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='python -m blockrender.mason',
                                  description='Build the pictures, the 3D viewer and the schematics of Mason '
-                                             'files, or write a .mason file in its YAML form.')
+                                             'files, write a .mason file in its YAML form, or render one view.')
     sub = ap.add_subparsers(dest='cmd', required=True)
     bp = sub.add_parser('build', help='build every output of a building file or a folder of them')
     bp.add_argument('targets', nargs='+', help='a building file (.mason, .mason.yaml) or a folder of them')
@@ -269,7 +290,15 @@ def main(argv=None):
     tp.add_argument('file', help='the .mason file')
     tp.add_argument('-o', '--out', help='write to this file (a .mason.yaml), not to the screen')
     tp.set_defaults(run=_to_yaml)
-    for p in (bp, tp):
+    rp = sub.add_parser('render', help='build a building file and draw one view of it, with no labels')
+    rp.add_argument('file', help='the .mason (or .mason.yaml) file')
+    rp.add_argument('--swap', action='append', default=[], metavar='"OLD=NEW"',
+                    help="swap a block, after the file's own swaps (it wins for the same block), like "
+                         "--swap 'white concrete=quartz' (repeatable)")
+    rp.add_argument('--view', default='iso', choices=('iso', 'front', 'back', 'left', 'right', 'top'))
+    rp.add_argument('-o', '--out', help='the PNG to write (default out/<file>_<view>.png)')
+    rp.set_defaults(run=_render)
+    for p in (bp, tp, rp):
         p.add_argument('--debug', action='store_true', help='show the Python traceback of an error')
     a = ap.parse_args(argv)
     try:

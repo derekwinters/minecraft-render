@@ -73,6 +73,8 @@ FROM = r'(\d+)(?: blocks?)? from (?:the )?(left|front)(?: edge)?'
 FOUNTAIN = 'fountain: 4 wide, 4 deep, 10 from left, 6 from front'
 STORES = 'stores: 2 wide, 3 deep, 2 from left, 8 from front, barrels and hay'
 LANTERNS = 'lantern posts: at 3 and 12 from left, at 5 and 12 from front'
+TREES = 'trees: oak, 6 from left, 17 from front, seed 3'
+TREE_KINDS = {'oak': ('oak_log', 'oak_leaves', 0), 'birch': ('birch_log', 'birch_leaves', 1)}   # log, leaves, taller
 STORE_NAMES = {'hay': 'hay_block', 'hay bales': 'hay_block', 'hay bale': 'hay_block', 'bales': 'hay_block',
                'barrels': 'barrel', 'crates': 'barrel', 'chests': 'chest', 'logs': 'oak_log',
                'firewood': 'oak_log', 'pumpkins': 'pumpkin', 'melons': 'melon'}
@@ -136,6 +138,17 @@ class Lanterns:
     zs: list
     block: str = POST_BLOCK
     cells: list = field(default_factory=list)   # (x, z) of each, set when built
+
+
+@dataclass
+class Tree:
+    """A broadleaf tree standing on the ground at (x, z)."""
+    x: int
+    z: int
+    seed: int = 1
+    kind: str = 'oak'
+    cells: list = field(default_factory=list)   # (x, z) of its trunk, set when built
+    top: int = 0          # its highest row of leaves, set when built
 
 
 @dataclass
@@ -357,7 +370,63 @@ def read_lanterns(src, n, value):
     return Lanterns(got['left'], got['front'], block)
 
 
+def read_trees(src, n, value):
+    """'oak, 6 from left, 17 from front, seed 3' -> Tree."""
+    at, seed, kind = {}, 1, 'oak'
+    for p in _phrases(value):
+        if m := re.fullmatch(r'(?:at )?' + FROM, p):
+            if m[2] in at:
+                _err(src, n, f"'{p}': a tree stands at one place; say each tree on a line of its own, like '{TREES}'")
+            at[m[2]] = int(m[1])
+        elif m := re.fullmatch(r'(?:seed|pattern|number|no\.?) (\d+)', p):
+            seed = int(m[1])
+        elif p.removesuffix(' trees').removesuffix(' tree').removesuffix('s') in TREE_KINDS:
+            kind = p.removesuffix(' trees').removesuffix(' tree').removesuffix('s')
+        else:
+            _err(src, n, f"'{p}': a tree is {' or '.join(TREE_KINDS)}, at a place from the left and the front, "
+                         f"with a seed for its height and leaves, like '{TREES}'")
+    if set(at) != {'left', 'front'}:
+        _err(src, n, f"say where the tree stands, from the left and from the front, like '{TREES}'")
+    return Tree(at['left'], at['front'], seed, kind)
+
+
+def tree_height(seed, taller=0):
+    """A tree's trunk rows: 4 to 6 by its seed (the greymantle castle kit's oak), a row more for a birch."""
+    return 4 + (seed * 2654435761 >> 7) % 3 + taller
+
+
+def tree_cells(t):
+    """A tree's blocks -> [(x, y, z, 'log' or 'leaves')], the trunk on the
+    ground (y 0) as tall as its seed says; its leaves in the trunk's top
+    four rows, 5 x 5 for two and 3 x 3 for the top two, the corners of the
+    3 x 3s left out and of the 5 x 5s in a ragged pattern by the seed and
+    the place (castlekit's parts.tree)."""
+    h = tree_height(t.seed, TREE_KINDS[t.kind][2])
+    out = [(t.x, y, t.z, 'log') for y in range(h)]
+    for dy in range(h - 3, h + 1):
+        r = 2 if dy < h - 1 else 1
+        for x in range(t.x - r, t.x + r + 1):
+            for z in range(t.z - r, t.z + r + 1):
+                if abs(x - t.x) == r and abs(z - t.z) == r and (r == 1 or (x * 7 + z * 13 + dy + t.seed) % 3):
+                    continue
+                out.append((x, dy, z, 'leaves'))
+    return out
+
+
 # ------------------------------------------------------------------ building
+def build_tree(w, t, keep_out):
+    """The trunk, then leaves where nothing stands yet."""
+    log, leaves, _ = TREE_KINDS[t.kind]
+    keep_out(t.x, t.z)
+    for x, y, z, part in tree_cells(t):
+        if part == 'log':
+            w.put(x, y, z, log)
+        elif w.get(x, y, z) is None:
+            w.put(x, y, z, leaves)
+        t.top = max(t.top, y)
+    t.cells.append((t.x, t.z))
+
+
 def build_fountain(w, f, rim, keep_out):
     """The rim a block high round the edge with its coping on it; inside,
     water on a floor of the rim's block."""

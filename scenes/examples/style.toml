@@ -2949,6 +2949,26 @@ exports = [
 ]
 
 [[render]]
+id = "mason-theme05-swap"
+title = "Mason theme 5: swap a material"
+scene = "mason/theme05_swap.mason"
+outputs = [
+  { glob = "out/mason_theme05_swap_pair.png", caption = "The theme 3 house (timber, left) and the same house with 'swap: calcite with quartz, spruce with dark oak' (right)" },
+  { glob = "out/mason_theme05_swap_iso.png", caption = "Isometric view: quartz walls, and a dark oak roof, door and trim, their stairs and slabs too" },
+  { glob = "out/mason_theme05_swap_front.png", caption = "Front elevation with rulers" },
+]
+
+[[render]]
+id = "mason-theme05b-theme-built-on-another"
+title = "Mason theme 5b: a theme built on another"
+scene = "mason/theme05b_theme_built_on_another.mason"
+outputs = [
+  { glob = "out/mason_theme05b_theme_built_on_another_pair.png", caption = "The theme 3 house in timber (left) and in harbour.theme (right), which starts from timber, sets white concrete walls and swaps its woods" },
+  { glob = "out/mason_theme05b_theme_built_on_another_iso.png", caption = "Isometric view: pale oak patio and balcony, dark oak roof, door and trim" },
+  { glob = "out/mason_theme05b_theme_built_on_another_front.png", caption = "Front elevation with rulers" },
+]
+
+[[render]]
 id = "mason-step120-windows-at-chosen-blocks"
 title = "Mason step 120: windows at chosen blocks"
 scene = "mason/step120_windows_at_chosen_blocks.mason"
@@ -3093,4 +3113,75 @@ outputs = [
   { glob = "out/mason_step128_corner_pinnacles_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step128_corner_pinnacles_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step128_corner_pinnacles_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step129-recessed-panels"
+title = "Mason step 129: recessed panels between corner pilasters"
+scene = "mason/step129_recessed_panels.mason.yaml"
+outputs = [
+  { glob = "out/mason_step129_recessed_panels_iso.png", caption = "Isometric view: each tier's walls a block back between corner pilasters 3 wide, the windows and door set back with them" },
+  { glob = "out/mason_step129_recessed_panels_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step129_recessed_panels_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step129_recessed_panels_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step129_recessed_panels_arch.png", caption = "The arched door, close up, from the front" },
+  { glob = "out/mason_step129_recessed_panels_walls.png", caption = "Plan of the ground storey's walls: the pilasters at the face, the panels a block back" },
+]
+
+[[render]]
+id = "mason-step129b-foot-two-high"
+title = "Mason step 129b: a foot 2 high"
+scene = "mason/step129b_foot_two_high.mason"
+outputs = [
+  { glob = "out/mason_step129b_foot_two_high_iso.png", caption = "Isometric view: two rows of cobblestone at the foot, the panels from the row above" },
+  { glob = "out/mason_step129b_foot_two_high_front.png", caption = "Front elevation with rulers: the foot y 0 to 1" },
+  { glob = "out/mason_step129b_foot_two_high_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step129b_foot_two_high_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step129b_foot_two_high_arch.png", caption = "The arched door, close up, from the front" },
+  { glob = "out/mason_step129b_foot_two_high_walls.png", caption = "Plan of the ground storey's walls" },
+]
+
+[[render]]
+id = "mason-step130-trees"
+title = "Mason step 130: trees in the yard"
+scene = "mason/step130_trees.mason.yaml"
+outputs = [
+  { glob = "out/mason_step130_trees_iso.png", caption = "Isometric view: two oaks and a birch in the yard, each trunk as tall as its seed says, ragged leaves in its top four rows" },
+  { glob = "out/mason_step130_trees_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step130_trees_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step131-belfry-openings"
+title = "Mason step 131: belfry openings in a spire's drum"
+scene = "mason/step131_belfry_openings.mason.yaml"
+outputs = [
+  { glob = "out/mason_step131_belfry_openings_iso.png", caption = "Isometric view: an opening 2 wide and 6 tall in the middle of each of the drum's faces, a diorite sill under it and a chiseled block over it" },
+  { glob = "out/mason_step131_belfry_openings_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step131_belfry_openings_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step131_belfry_openings_arch.png", caption = "The arched door, close up, from the front" },
+]
+
+[[render]]
+id = "mason-step131b-drum-rings"
+title = "Mason step 131b: a drum's rings and corners"
+scene = "mason/step131b_drum_rings.mason"
+outputs = [
+  { glob = "out/mason_step131b_drum_rings_iso.png", caption = "Isometric view: the drum's corners and foot of deepslate bricks, a band of polished diorite in its top row" },
+  { glob = "out/mason_step131b_drum_rings_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step131b_drum_rings_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step131b_drum_rings_arch.png", caption = "The arched door, close up, from the front" },
+]
+
+[[render]]
+id = "mason-step132-bands-at-every-set-back"
+title = "Mason step 132: bands at every set-back"
+scene = "mason/step132_bands_at_every_set_back.mason.yaml"
+outputs = [
+  { glob = "out/mason_step132_bands_at_every_set_back_iso.png", caption = "Isometric view: polished diorite under deepslate bricks round each tier's set-back floor, a deepslate brick plinth on each walk" },
+  { glob = "out/mason_step132_bands_at_every_set_back_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step132_bands_at_every_set_back_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step132_bands_at_every_set_back_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step132_bands_at_every_set_back_arch.png", caption = "The arched door, close up, from the front" },
+  { glob = "out/mason_step132_bands_at_every_set_back_walls.png", caption = "Plan of the ground storey's walls" },
 ]

@@ -144,7 +144,7 @@ def plan(b, s):
     lab = {v: only(T.labels(b, v), v) for v in ('iso', 'front', 'top')}
     if theme:                                         # only the lines the theme gave a block to
         def themed(labs):
-            kept = [lb for lb in labs if lb.text.startswith(('theme:', 'The file')) or T.label_word(b, lb) in
+            kept = [lb for lb in labs if lb.text.startswith(('theme:', 'The file', 'swap:')) or T.label_word(b, lb) in
                     set(b.themed) | {'box'} and lb.text.split(':')[0].removesuffix(' (theme)') in
                     set(b.words.values()) | set(b.themed)]
             at = {lb.at for lb in kept}               # and the pieces a long one was split into
@@ -323,11 +323,13 @@ def compare_view(b, s, title):
 
 def pair_view(b, s, parent_path, parent, title):
     """A theme example built on another ('the theme 2 house') in another
-    theme, or turning the theme's marks off ('not weathered'): both houses
-    on their sites side by side, the other on the left. None otherwise."""
+    theme, turning the theme's marks off ('not weathered') or swapping its
+    blocks ('swap:'): both houses on their sites side by side, the other on
+    the left. None otherwise."""
     nots = [word for word, said in b.said.items() if re.search(r'\bnot\b', said)]
     a = parent
-    if not a or a.theme == b.theme and not nots:
+    swapped = 'swap' in b.said
+    if not a or a.theme == b.theme and not nots and not swapped:
         return None
 
     def make():
@@ -336,7 +338,13 @@ def pair_view(b, s, parent_path, parent, title):
             w.put(x, y, z, blk.name, **blk.props)
         for (x, y, z), blk in b.world.items():
             w.put(x + dx, y, z, blk.name, **blk.props)
-        if a.theme != b.theme:
+        if a.theme == b.theme and swapped:            # the theme's blocks on the left, swapped on the right
+            x = b.box
+            labs = [L(f'theme: {a.theme}  ({os.path.basename(parent_path)})',
+                      (x.x0 + 0.5, a.roof.ridge_y + 1, x.z0 + 2.5), side='left'),
+                    L(f"{b.words['swap']}: {b.said['swap']}", (x.x1 + dx + 1, x.base + 2.5, (x.z0 + x.z1 + 1) / 2),
+                      side='right')]
+        elif a.theme != b.theme:
             labs = [L(f'theme: {h.theme}  ({os.path.basename(p)})', (h.box.x0 + off + 0.5, h.roof.ridge_y + 1,
                                                                      h.box.z0 + 2.5), side=side)
                     for h, p, off, side in ((a, parent_path, 0, 'left'), (b, s.path, dx, 'right'))]
@@ -349,7 +357,8 @@ def pair_view(b, s, parent_path, parent, title):
                      for word in nots if word in at]
         return w, labs
 
-    say = ('the same lines in two themes' if a.theme != b.theme else
+    say = (f"{os.path.basename(parent_path)} (left) and the same house with its blocks swapped (right)"
+           if a.theme == b.theme and swapped else 'the same lines in two themes' if a.theme != b.theme else
            f"{os.path.basename(parent_path)} (left) and the theme's marks turned off (right)")
     return View('pair', ('iso', 'front-left'), f'{title}: {say}', make=make)
 

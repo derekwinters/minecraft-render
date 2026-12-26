@@ -30,7 +30,8 @@ from .roof import coping_slab, deck_spire_square
 from .over import Over
 from .site import Against, OnLot
 from .theme import find_theme
-from .walls import band_floors, band_rows
+from .swap import swapped_text
+from .walls import band_floors, band_rows, setback_floors
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -179,9 +180,13 @@ def on_edges(out):
 def line(b, word, extra=''):
     """A label that quotes the file's line for `word`, so the picture and the
     file read the same; `extra` adds what Mason worked out, in brackets. In
-    a file with a theme, what the theme gave the line is said too."""
+    a file with a theme, what the theme gave the line is said too (and what
+    the file's swap made of it)."""
     said, themed = b.said.get(word), b.themed.get(word) if 'theme' in b.said else None
     head = b.words.get(word, word)
+    if themed and b.swaps:                            # the theme's block, then the file's swap
+        themed = ', '.join(p if p == q else f'{q} for {p}' for p, q in
+                           zip(themed.split(', '), swapped_text(themed, b.swaps).split(', ')))
     if themed and not said:                           # the whole line from the theme
         head, said = f'{word} (theme)', themed
     elif themed:                                      # the line's block from the theme: just that
@@ -198,6 +203,8 @@ def labels(b, view):
            + path_labels(b, view) + cut_labels(b, view) + yard_thing_labels(b, view)
            + placed_window_labels(b, view)) \
         + passage_labels(b, view) + other_labels(b, view) + ground_labels(b, view) + dock_labels(b, view)
+    if 'box' in b.said and view != 'front':          # trees round a house (a yard alone labels its own)
+        out += [lb for lb in yard_thing_labels(b, view) if lb.text.startswith('trees')]
     out = [on_the_ground(b, lb) for lb in out]
     return on_edges(out) if view == 'front' else out
 
@@ -523,7 +530,7 @@ def yard_thing_labels(b, view):
     """A yard's fountains, stores and lantern posts: each line at what it stood."""
     out, top, seen = [], view == 'top', set()
     for key in b.said:
-        word = key.split(' ')[0] if key.split(' ')[0] in ('fountain', 'stores') else \
+        word = key.split(' ')[0] if key.split(' ')[0] in ('fountain', 'stores', 'trees') else \
             'lantern posts' if key.startswith('lantern posts') else ''
         if not word:
             continue
@@ -536,6 +543,10 @@ def yard_thing_labels(b, view):
         elif word == 'stores':
             sx, sz = thing.cells[0]
             out.append(L(text, (sx + 0.5, thing.high, sz + 0.5), side='left'))
+        elif word == 'trees':
+            tx, tz = thing.cells[0]
+            out.append(L(text, (tx + 0.5, thing.top + 1, tz + 0.5),
+                         side='right' if tx > b.site.width / 2 else 'left'))
         else:
             lx, lz = thing.cells[0]
             out.append(L(text, (lx + 0.5, level(b.site, lx, lz) + 2.5, lz + 0.5), side='left'))
@@ -701,6 +712,9 @@ def _labels(b, view):
         if 'walls' in b.themed and not (x.upstairs and x.storeys > 1) and not top:
             out.append(L(line(b, 'walls'), (x.x0, x.base + 2.5, (x.z0 + x.z1 + 1) / 2) if view == 'iso'
                          else (x.x0 + 2.5, x.base + 1.5, x.z0), side='left'))
+    if 'swap' in b.said and not top:                  # a swap: at the walls' face, the right side's
+        out.append(L(f"{b.words['swap']}: {b.said['swap']}", (x.x1 + 1, x.base + 2.5, (x.z0 + x.z1 + 1) / 2)
+                     if view == 'iso' else (x.x1 - 1.5, x.base + 2.5, x.z0), side='right'))
     if x.upper_corners and not top:                   # the posts upstairs: aim at the upper storey's
         ub, up = x.storey_box(1), x.storey_base(1)     # front-left post, and say where they start
         out.append(L(line(b, 'corners', f'{nice(x.upper_corners)} from y = {up - 1}, '
@@ -722,6 +736,9 @@ def _labels(b, view):
                           f'a {nice(x.pier)} pier at y = {max(x.base, 0)}' if x.pier else ''),
                      (x.x0 - out_ + 0.5, wall_mid, x.z0 - out_)
                      if not top else (x.x0 - out_ + 0.5, x.top + 1, x.z0 - out_ + 0.5), side='left'))
+    if x.panels and not top:                          # recessed panels: the front wall's first, by its pilaster
+        out.append(L(f'Panels: recessed {blocks(x.panels)} between pilasters {x.pilasters} wide at the corners',
+                     (x.x0 + x.pilasters + 1.5, x.base + 2.5, x.z0 + x.panels), side='left'))
     if x.wall_thick > 1 and view != 'top':            # thick walls: at the front wall, a storey up
         r = x.storey_box(0)
         out.append(L(line(b, 'walls', f'the ground storey\'s room inside them x = {r.x0 + x.wall_thick} to '
@@ -844,9 +861,17 @@ def _labels(b, view):
                      side='right' if view == 'iso' else 'left'))
         out.append(L(f'Beam: {nice(x.corners_of(1))}, y = {up - 1}', (x.x0 + 2.5, up - 0.5, uz), side='left'))
     if x.foot and not top and not ('theme' in b.said and 'walls' in b.themed):   # the walls' bottom row
-        out.append(L(f'Foot of the walls: {nice(x.foot)}, y = {x.base}', (x.x0 + 1.5, x.base + 0.5, x.z0),
+        out.append(L(f'Foot of the walls: {nice(x.foot)}, ' + (f'y = {x.base} to {x.base + x.foot_rows - 1}' if x.foot_rows > 1 else f'y = {x.base}'), (x.x0 + 1.5, x.base + 0.5, x.z0),
                      side='left'))
-    if x.band and not top:                            # a row round the walls at the upper floor
+    if x.band and x.band_at == 'setback' and not top:   # at every set-back: the walls line is labelled already
+        fl = setback_floors(x)
+        rows = [(x.storey_base(i) - x.thick, x.storey_base(i) - 1) for i in fl]
+        bb = x.storey_box(fl[0] - 1)
+        layers = ' then '.join(nice(k) for k in (x.band,) + tuple(x.band_more))
+        out.append(L(f'Set-back bands: {layers}, y = ' + ', '.join(f'{a} to {c}' for a, c in rows)
+                     + (', a plinth over each' if x.band_plinth else ''),
+                     (bb.x1 - 1.5, rows[0][1] + 0.5, bb.z0), side='right'))
+    elif x.band and not top:                          # a row round the walls at the upper floor
         fl = band_floors(x)                           # at every floor: the lowest, the rows of each said
         rows = band_rows(x, fl[0])
         by, bb = rows[-1], x.storey_box(fl[0] if x.band_at == 'at' else fl[0] - 1)
@@ -962,8 +987,21 @@ def _labels(b, view):
                      f'all round at y = {x.top}', (x.x1 + 1.5, x.top - 0.5, x.z0 - 1), side='right'))
     if roof is not None and roof.drum and not top:   # the drum's front face
         sx, sz, d = deck_spire_square(x.storey_box(x.storeys - 1), roof)
+        y0, y1 = roof.ridge_y + 1, roof.ridge_y + roof.drum   # its rows (roof.dress_drum)
         out.append(L(f'Drum: {nice(x.walls_of(x.storeys - 1))}, {roof.drum} tall, {d} x {d}, hollow' + (f', its walls {roof.drum_thick} thick' if roof.drum_thick > 1 else ''),
-                     (sx + d / 2, roof.ridge_y + roof.drum / 2 + 0.5, sz), side='right'))
+                     (sx + (1.5 if roof.belfry else d / 2), roof.ridge_y + roof.drum / 2 + 0.5, sz), side='right'))
+        if roof.belfry:                               # the front face's opening, from 2 rows over the foot
+            wide, tall = roof.belfry
+            out.append(L(f'Belfry openings: {wide} x {tall} in the middle of each face, y = {y0 + 2} to {y0 + 1 + tall}'
+                         + (f', {nice(roof.belfry_sill)} sills' if roof.belfry_sill else '')
+                         + (f', {nice(roof.belfry_head)} heads' if roof.belfry_head else ''),
+                         (sx + d / 2, y0 + 2 + tall / 2, sz), side='right'))
+        rings = ([f'{nice(roof.drum_foot)} foot at y = {y0}'] if roof.drum_foot else []) + \
+                ([f'{nice(roof.drum_band)} band at y = {y1}'] if roof.drum_band else []) + \
+                ([f'{nice(roof.drum_corners)} corners'] if roof.drum_corners else [])
+        if rings:                                     # at its front right corner, in the foot's row (or the band's)
+            out.append(L('Drum rings: ' + ', '.join(rings),
+                         (sx + d - 0.5, (y0 if roof.drum_foot or not roof.drum_band else y1) + 0.5, sz), side='right'))
     if roof is not None and not (roof.parapet and view == 'front' and not roof.spire):   # the slabs hide behind it
         out.append(L(line(b, 'roof', roof_fact(roof, b.box)),
                      roof_point(b), side='right' if top or roof.style == 'flat' or roof.ridge else 'left'))
@@ -1450,7 +1488,7 @@ def upper_labels(b):
 
 # Computed labels (not a file line) and the line each belongs to, by the
 # words they start with: a label shows only when its line is new in the step.
-COMPUTED = (('Front window at', 'windows'), ('Between the columns', 'windows'), ('Slit at row', 'windows'),
+COMPUTED = (('Front window at', 'windows'), ('Set-back bands:', 'walls'), ('Panels: recessed', 'walls'), ('Belfry openings:', 'roof'), ('Drum rings:', 'roof'), ('Between the columns', 'windows'), ('Slit at row', 'windows'),
             ('Window at row', 'windows'), ('2 up:', 'windows'), ('3 up:', 'windows'), ('Lantern post every', 'walk'), ('Block post every', 'walk'), ('Finger pier', 'dock'), ('Slip: ', 'dock'), ('Piles: ', 'dock'), ('Rail on the water', 'dock'),
             ('Falling 1 a block', 'paths'), ('A level leg', 'paths'), ('The face: ', 'paths'), ('In a tunnel', 'paths'),
             ('Path between the plots', 'plots'), ('Path ', 'paths'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Half step:', 'paths'), ('Climbing 1 a block', 'paths'), ('Under the landing', 'stairs'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),

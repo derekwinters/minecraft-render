@@ -15,7 +15,9 @@ line is read and how it is built. This file is the order they run in:
    part the file names no block for takes the theme's;
 2. lay out: the box, its wing and every part, where they stand on the
    site, and every check that needs only the plan;
-3. place the blocks, from the ground up.
+3. place the blocks, from the ground up;
+4. the file's swaps (swap.py) and the command line's, on every block
+   (weathered blocks weathered again from the new block).
 
 Coordinates follow the repo: x left to right, y up, z into the build. The
 site's ground is the block layer y = -1, so a box's floor is level with the
@@ -43,10 +45,11 @@ from .reading import MasonError, _err
 from .roof import Roof, build_deck_roof, build_roof, check_deck_spire, check_spire, cope, coping_slab, crenellate, pinnacle
 from .site import CHUNK, Against, OnLot, Site, against, beside, check_box_fits, check_box_on_site, lay_ground, on_lot, place_house
 from .stairs import Stairs, build_outside, build_way_up, check_stairs, deck_hole
-from .theme import EXAMPLE, find_theme, load_theme
+from .swap import merge, read_cli, swap_world
+from .theme import EXAMPLE, LACKING, find_theme, load_theme
 from .tower import Tower, build_tower, check_standing_out, lay_out_outside_tower
 from .trim import build_trim, lay_out_arches
-from .walls import (build_buttresses, build_band, build_quoins, check_thick, thicken, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
+from .walls import (build_buttresses, build_band, build_quoins, check_panels, check_thick, recess_panels, thicken, build_setback_bands, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
                     weather_walls)
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
@@ -106,26 +109,43 @@ class Build:
     plots: object = None     # crop plots in the yard (plots.Plots)
     pens: object = None      # fenced pens in the yard (plots.Pens)
     paths: object = None     # straight paths across the yard (plots.Paths)
-    yard_things: list = field(default_factory=list)   # fountains, stores and lantern posts in the yard (plots.py)
+    yard_things: list = field(default_factory=list)   # fountains, stores, lantern posts and trees in the yard (plots.py)
     dock: object = None      # a walkway and slips on the water at a cliff's foot (dock.Dock)
+    swaps: tuple = ()        # the file's `swap:` line, read: ((line, old block, new block), ...) (swap.py)
+    lacking: dict = field(default_factory=dict)   # {block: message}: what the theme's swaps couldn't make
 
 
-def compile_text(text, src='<text>', folder=None):
+def compile_text(text, src='<text>', folder=None, swaps=()):
     """Compile Mason text into a Build (the parts and a World of blocks).
     `folder` is where the file is, the first place a theme is looked for.
+    `swaps` are more swaps, after the file's own, each 'white
+    concrete=quartz' (the command line's `--swap`, swap.py).
     A `src` ending '.mason.yaml' (or '.mason.yml') is read as the YAML
     form, a list of buildings (yaml_form.py).
     Lines starting with a building's name ('shed box: ...') are a second
     building on the same site (others.py): each is built as a house is,
     then stood on the site beside the house."""
+    more = read_cli(swaps)
+    b = _compile(text, src, folder, more)
+    worlds = {id(w): w for w in [b.world] + [o.world for o in b.others.values()]}
+    aged = {k: v for w in worlds.values() for k, v in w.__dict__.get('aged', {}).items()}
+    for w in worlds.values():                           # the house's swaps and the command line's, on every block
+        swap_world(w, merge(b.swaps, more), b.lacking, aged)
+    return b
+
+
+def _compile(text, src, folder, more=()):
+    """compile_text, but for the swaps: `more` are the command line's, for
+    the theme to know which of its swaps a later one wins over."""
     groups = read_any(text, src)
     facts = groups.pop('')
     line = {word: fact[0] for word, fact in facts.items()}
     name = facts['theme'][1] if 'theme' in facts else 'plain'
-    looks = load_theme(find_theme(src, line.get('theme', 0), name, folder))
+    later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
+    looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
     if not {'box', 'wall run', 'bridge'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
-        return _grounds(src, facts, looks, name)
+        return _swaps(_grounds(src, facts, looks, name), facts, looks)
     if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
@@ -165,14 +185,22 @@ def compile_text(text, src='<text>', folder=None):
     if site.ground:                                     # the ground set on its levels, under the buildings
         reshape(w, site, ground, before)
     _yard_parts(src, facts, house, looks)
-    return house
+    return _swaps(house, facts, looks)
+
+
+def _swaps(b, facts, looks):
+    """Keep the file's `swap:` line on its Build, and the blocks its theme's
+    swaps couldn't make, for compile_text to swap with."""
+    b.swaps = facts['swap'][1] if 'swap' in facts else ()
+    b.lacking = looks.get(LACKING, ({},))[0]
+    return b
 
 
 OVER_NOT = ('raised', 'sunk', 'cellar', 'wing', 'door', 'passage', 'jetty', 'patio', 'balcony', 'tower', 'chimney',
             'open to')   # what a building over others can't have so far (over.py)
 
 
-YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'dock')   # what stands in a yard (a dock: on its water)
+YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'trees', 'dock')   # what stands in a yard (a dock: on its water)
 
 
 def _one(key):
@@ -184,7 +212,7 @@ def _yard_parts(src, facts, b, looks):
     """The plots, pens and paths in the yard (plots.py), on ground no
     building or fence stands on."""
     got = {word: facts[word][1] for word in ('plots', 'pens', 'paths') if word in facts}
-    things = [(k, facts[k][1]) for k in facts if _one(k) in ('fountain', 'stores', 'lantern posts')]
+    things = [(k, facts[k][1]) for k in facts if _one(k) in ('fountain', 'stores', 'lantern posts', 'trees')]
     if not got and not things and 'dock' not in facts:
         return
     w, site, yard = b.world, b.site, b.yard
@@ -227,6 +255,8 @@ def _yard_parts(src, facts, b, looks):
                                                            keep_out(key, walked)))
         elif word == 'stores':
             on_ground(w, site, lambda w: PL.build_stores(w, thing, keep_out(key, walked)))
+        elif word == 'trees':
+            on_ground(w, site, lambda w: PL.build_tree(w, thing, keep_out(key, walked)))
         else:
             on_ground(w, site, lambda w: PL.build_lanterns(w, thing, keep_out(key, walked)))
         walked |= {(x, z) for (x, y, z) in w.blocks if 0 <= y - level(site, x, z) <= 2}
@@ -342,6 +372,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     check_set_back(box, got, fail)
     lay_out_jetty(box, got, fail)
     check_thick(box, got, wing, fail)
+    check_panels(box, got, wing, fail)
     check_box_fits(site, box, fail)
     check_wing_size(site, box, wing, fail)
     if isinstance(at, OnLot):                           # 'at: back right': that corner of the plot
@@ -476,7 +507,11 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     trimmed = build_trim(w, box, trim, lintels, fire, windows, fail) if trim else []
     if box.posts:                                       # up the walls, after the openings in them
         build_posts(w, box, wing)
-    if box.band:                                        # round the walls, after the openings in them
+    if box.band and box.band_at == 'setback':           # at every set-back: after the thickening, below
+        for word, why in (('wing', wing), ('patio', patio), ('tower', tower)):
+            if why:
+                fail('walls', f"bands at every set-back go round a box's tiers alone so far: leave out the {word}")
+    elif box.band:                                      # round the walls, after the openings in them
         build_band(w, box, wing)
     if box.crown:                                       # round the walls' top, after the openings in them
         build_crown(w, box, wing)
@@ -544,6 +579,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
                           openings(door.cells if door else [], passage, box.base))
     if box.wall_thick > 1:                              # inward, behind the face and its openings
         thicken(w, box)
+    panels = recess_panels(w, box) if box.panels else set()   # behind the pilasters' faces, after the thickening
+    if box.band and box.band_at == 'setback':           # in the face alone
+        build_setback_bands(w, box)
     if box.quoins:                                      # in the walls' corners and the towers', after all else in them
         if wing or box.open:
             fail('corners', f"quoins go in a box's corners so far: leave out the {'wing' if wing else 'open walls'}")
@@ -552,7 +590,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if windows:                                         # nothing built into an open window
         open_holes(w, windows)
     if box.weathered:                                   # the walls' blocks round the house's edge
-        weather_walls(w, box, wing)
+        weather_walls(w, box, wing, panels)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
@@ -691,10 +729,10 @@ def _bridge(src, facts, got, line, theme, themed, name, site, title, house, othe
     bottom = -site.ground.water if site.ground and site.ground.river else 0   # on the riverbed
     BR.build_bridge(w, box, br, arches, piers, walk, deck, rail, bottom)
     if box.weathered:
-        from .walls import _weather
+        from .walls import weather
         for (x, y, z), blk in list(w.items()):
             if y >= bottom and blk.name in (box.walls, box.foot):
-                w.put(x, y, z, _weather(blk.name, x, y, z))
+                weather(w, x, y, z, blk.name)
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
               words={word: fact[3] for word, fact in facts.items()}, theme=name, themed=themed, title=title,
               at=got.get('at'), walk=walk, bridge=br, arches=arches, piers=piers)
@@ -737,8 +775,8 @@ def given_by_theme(got, theme, looks, name, fail):
     return themed
 
 
-def compile_file(path):
+def compile_file(path, swaps=()):
     """Compile a .mason file, or a .mason.yaml one (its YAML form); errors
-    name the file and line."""
+    name the file and line. `swaps` as for compile_text."""
     with open(path, encoding='utf-8') as f:
-        return compile_text(f.read(), os.path.basename(path), os.path.dirname(os.path.abspath(path)))
+        return compile_text(f.read(), os.path.basename(path), os.path.dirname(os.path.abspath(path)), swaps)

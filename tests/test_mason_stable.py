@@ -2,9 +2,10 @@
 keeps the form of the Python stable (castlekit/forms/stable_paddock.py, as
 the v10 ward builds it), which is not changed.
 
-Shared blocks from the walking level up: 279 of 462 cells (0.60) hold a
-block in both, 205 the same block (204 before Greymantle 74 put its back
-windows over the stalls' first blocks).
+Shared blocks from the walking level up: 392 of 462 cells (0.85) hold a
+block in both, 318 the same block (279 cells, 0.60, and 205 the same
+before step 130's two shade oaks in the paddock; 204 the same before
+Greymantle 74 put its back windows over the stalls' first blocks).
 
     python -m pytest -q tests/test_mason_stable.py
 """

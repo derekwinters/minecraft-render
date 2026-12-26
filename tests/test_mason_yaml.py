@@ -277,6 +277,17 @@ class ToYamlCommand(unittest.TestCase):
         y = to_yaml('box: 7 wide, 5 deep, 4 tall\n')
         self.assertIn('    box: 7 wide, 5 deep, 4 tall\n', y)
 
+    def test_a_swap_is_written_as_a_mapping(self):
+        text = 'theme: timber\nbox: 7 wide, 5 deep, 4 tall\nroof: gable\nswaps: calcite with quartz, spruce with dark oak\n'
+        y = to_yaml(text, 'house.mason')
+        self.assertIn('swaps: {calcite: quartz, spruce: dark oak}\n', y)
+        self.assertTrue(y.index('swaps:') < y.index('buildings:'))   # said once, at the top
+        self.assertEqual(said(parse_yaml(y, 'house.mason.yaml')), said(parse(text, 'house.mason')))
+        self.assertEqual(blocks(compile_text(y, 'house.mason.yaml')), blocks(compile_text(text, 'house.mason')))
+        self.assertEqual(blocks(compile_text(y.replace('{calcite: quartz, spruce: dark oak}',
+                                                       '[calcite with quartz, spruce with dark oak]'),
+                                             'house.mason.yaml')), blocks(compile_text(text, 'house.mason')))
+
 
 if __name__ == '__main__':
     unittest.main()

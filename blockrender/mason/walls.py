@@ -35,6 +35,9 @@ BATTER = (r'(?:with )?(?:an? )?(?:battered|sloped)(?: (?:foot|base|plinth))?(?: 
           r'(?: (?:foot|base|plinth))?|(?:an? )?batter(?: (\d+)(?: blocks?| rows?)? (?:high|tall))?')   # 'battered 3 high'
 BATTER_ROWS = 2           # a batter's rows when the line gives none: a full row, then the stair on it
 WEATHERED = ('weathered', 'worn')  # the mark, and its other name
+PANELS = (r'(?:(?:the )?(?:wall )?panels? (?:are )?(?:recessed|set back|sunk)(?: (\d+))?(?: blocks?)?|'
+          r'(?:the )?recessed panels?(?: (\d+)(?: blocks?)? deep)?)'
+          r'(?: between (?:the )?(?:corner )?pilasters(?: (\d+)(?: blocks?)? wide)?)?')   # 'panels recessed 1 between pilasters 3 wide'
 STANDING_OUT = ('standing out', 'stand out', 'sticking out', 'proud', 'as pilasters', 'pilasters')   # the mark, other names
 
 
@@ -106,13 +109,16 @@ def read_walls(src, n, value):
                       rf'(?: (?:in|at|on|along) (?:the )?(?:open )?([a-z+]+?)(?: walls?| sides?)?)?',
              'band': r'(?:an? )?(?:(.+?) band|band of (.+?))(?: (\d+)(?: blocks?| rows?)? (?:high|tall))? (at|under|below) '
                      r'(?:the (?:upper|upstairs|first) floor|(every|each) floor)',
+             'setback band': r'(?:an? )?(.+?) bands? (?:at|on|round) (?:every|each) set-?backs?(,? (?:with|on) (?:an? |its )?plinth)?',
              'crown': r'(?:an? )?(?:(.+?) band|band of (.+?))(?: (\d+)(?: blocks?| rows?)? (?:high|tall))? at the '
                       r'(?:top|head|eaves)(?: of the walls)?(?:,? on (?:an? )?(?:(.+?) )?(corbels?)(?: course)?)?',
              'corbels': r'on (?:an? )?(?:(.+?) )?corbels?(?: course)?',
              'buttresses': r'(?:with )?(?:(.+?) )?buttress(?:es|ed)?(?: every (\d+)(?: blocks?)?)?',
              'batter': BATTER,
              'thick': r'(\d+)(?: blocks?)? thick',
-             'foot': r'no (foot|base course)|(.+) at the (?:foot|bottom|base)',
+             'panels': PANELS,
+             'foot': r'no (foot|base course)|(.+?)(?: (\d+)(?: blocks?| rows?)? (?:high|tall))? at the (?:foot|bottom|base)'
+                     r'(?: (\d+)(?: blocks?| rows?)? (?:high|tall))?',
              'upstairs': r'upstairs (.+)|(.+) upstairs', 'walls': r'(.+)'}
     got = {}
     for p in _phrases(value):
@@ -122,13 +128,25 @@ def read_walls(src, n, value):
                 _err(src, n, f"'{p}': posts are counted from the left or front corner; 'from the right' (or "
                              f"'from the back') counts them from the other, like 'oak log posts every 3 from the right'")
             p = p[:start.start()] + p[start.end():]
-        if re.search(r'\b(set back|setback|recessed|panels?)\b', p):
+        if re.search(r'\b(set back|setback|recessed|panels?)\b', p) and not re.fullmatch(PANELS, p):
             _err(src, n, f"'{p}': Mason stands the corners out of the walls rather than setting the walls "
                          f"back: write 'corners: stone bricks, standing out'")
+        if re.fullmatch(r'(?:with |on )(?:an? |its )?plinth(?: row)?', p):   # the set-back band's last block on the walk
+            got['plinth'] = True
+            continue
         kind, m = next((k, m) for k, pat in marks.items() if (m := re.fullmatch(pat, p)))
         if kind != 'posts' and re.search(r'\b(posts?|battens?|studs?|timber[ -]fram(e|ed|ing)|half[ -]timber(ed)?)\b', p):
             _err(src, n, f"'{p}': say the posts' block and how far apart, like 'walls: calcite, dark oak posts "
                          f"every 3' (or 'every 3 upstairs')")
+        if kind == 'setback band':                       # 'polished diorite then deepslate brick band at every set-back'
+            if 'band' in got:
+                _err(src, n, f"'{p}' is extra: a house has one band so far")
+            blocks = [_block(src, n, b.strip()) for b in re.split(r' then ', re.sub(r'\bbrick\b(?= |$)', 'bricks', m[1]))]
+            got['band'] = (blocks[0], 'setback', True, len(blocks))
+            got['band more'] = (tuple(blocks[1:]), bool(m[2]))
+            continue
+
+            continue
         if kind not in ('band', 'posts', 'crown') and re.search(r'\b(band|girt|string course|belt course|stripe)\b', p):
             _err(src, n, f"'{p}': say the band's block and where it runs, like 'walls: stone bricks, "
                          f"polished diorite band at the upper floor' (or 'under the upper floor')")
@@ -172,6 +190,18 @@ def read_walls(src, n, value):
                 _err(src, n, f"'{p}': a band is at least 1 high, like 'deepslate brick band 1 high at every floor'")
             got['band'] = (_block(src, n, m[1] or m[2]), 'at' if m[4] == 'at' else 'under', bool(m[5]), int(m[3] or 0))
             continue
+        if kind == 'panels':                            # 'panels recessed 1 between pilasters 3 wide'
+            if 'panels' in got:
+                _err(src, n, f"'{p}' is extra: say the panels once")
+            if not m[3]:
+                _err(src, n, f"'{p}': say how wide the pilasters at the corners are, like 'panels recessed 1 "
+                             f"between pilasters 3 wide', or stand the corners out of the walls instead: write "
+                             f"'corners: stone bricks, standing out'")
+            deep, wide = int(m[1] or m[2] or 1), int(m[3])
+            if not deep or not wide:
+                _err(src, n, f"'{p}': a panel is recessed at least 1, between pilasters at least 1 wide")
+            got['panels'] = (deep, wide)
+            continue
         if kind == 'thick':                             # '3 thick': the walls this many blocks thick, inward
             if 'thick' in got or not int(m[1]):
                 _err(src, n, f"'{p}': " + ("say once how thick the walls are" if 'thick' in got else
@@ -181,7 +211,16 @@ def read_walls(src, n, value):
         if kind in got:
             _err(src, n, f"'{p}' is extra: write it like "
                          f"'walls: stone bricks, cobblestone at the foot, spruce upstairs'")
+        if kind == 'foot' and (m[3] or m[4]):           # 'cobblestone 2 high at the foot': a base course of rows
+            if m[3] and m[4]:
+                _err(src, n, f"'{p}': say how high the foot is once")
+            if not 1 <= int(m[3] or m[4]) <= 4:
+                _err(src, n, f"'{p}': a foot is 1 to 4 rows high, like 'cobblestone 2 high at the foot'")
+            got['foot rows'] = int(m[3] or m[4])
         got[kind] = '' if p.startswith('no ') else m[1] or m[2]
+    if got.get('plinth') and 'band more' not in got:
+        _err(src, n, "a plinth goes with a band at every set-back, like 'walls: stone bricks, polished diorite then "
+                     "deepslate brick band at every set-back, with a plinth'")
     foot = '' if got.get('foot') == '' else _block(src, n, got.get('foot'))   # 'no foot': '', over a theme's
     crown = got.get('crown')
     if 'corbels' in got and not crown:
@@ -193,7 +232,8 @@ def read_walls(src, n, value):
         crown = crown[:2] + (got['corbels'],)
     return (_block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered, got.get('band'),
             got.get('posts'), opened, not beamless, beam, crown, got.get('buttresses'), got.get('batter'),
-            got.get('thick'))
+            got.get('thick'), got.get('panels'), got.get('foot rows'),
+            got.get('band more') and (got['band more'][0], got['band more'][1] or bool(got.get('plinth'))))
 
 
 def battered_rows(src, n, p, m):
@@ -351,6 +391,18 @@ def dress_box(box, got, theme, fail):
     box.buttresses = box.buttresses or (box.walls if box.buttress_every else '')
     box.batter = said[11] or 0
     box.wall_thick = (said[12] if len(said) > 12 else None) or 1
+    box.panels, box.pilasters = (said[13] if len(said) > 13 else None) or (0, 0)
+    box.foot_rows = (said[14] if len(said) > 14 else None) or 1
+    box.band_more, box.band_plinth = (said[15] if len(said) > 15 else None) or ((), False)
+    if box.band_at == 'setback' and not box.setback and not box.setback_sides:
+        fail('walls', "there is no set-back for the band: add one, like 'storeys: 4, set back 2 every 2 storeys'")
+    if box.foot_rows > 1 and not box.foot:
+        fail('walls', "there is no foot to make taller: name its block, like 'walls: stone bricks, cobblestone 2 high "
+                      "at the foot'")
+    if box.foot_rows > 1 and box.open:
+        fail('walls', "open walls stand on their posts: leave out how high the foot is")
+    if box.foot_rows >= box.height_of(0):
+        fail('walls', f"a foot {box.foot_rows} high fills the ground storey's walls: make it lower")
     if len(box.open) == 4:                              # open all round: no foot, on the ground
         box.foot = '' if said[1] is None else box.foot
         box.floor = '' if floor[0] is None else box.floor
@@ -531,6 +583,34 @@ def build_band(w, box, wing, rings=None):
                 w.put(x, y, z, box.band, axis=axis)
 
 
+def setback_floors(box):
+    """The floors at each set-back, by the storey above each (the
+    storeys' count for the floor under the roof, when there is one)."""
+    edge = lambda i: (lambda b: (b.x0, b.x1, b.z0, b.z1))(box.storey_box(i))   # noqa: E731
+    return [i for i in range(1, box.storeys) if edge(i) != edge(i - 1)] + ([box.storeys] if box.lid else [])
+
+
+def build_setback_bands(w, box):
+    """Bands at every set-back: round the face of the tier under each
+    set-back floor (and the floor under the roof), in the floor's rows,
+    its blocks bottom up a row each, the last for any rows more; `with a
+    plinth`, the last block again round the tier above in its lowest row.
+    After the walls are thickened, so it stays in the face. It takes the
+    place of the walls' blocks only."""
+    blocks = (box.band,) + tuple(box.band_more)
+    walls = {box.walls, box.foot, box.upstairs, box.posts} - {''}
+    for i in setback_floors(box):
+        floor = box.storey_base(i) - box.thick
+        rows = [(box.storey_box(i - 1), floor + k, blocks[min(k, len(blocks) - 1)]) for k in range(box.thick)]
+        if box.band_plinth and i < box.storeys:
+            rows.append((box.storey_box(i), box.storey_base(i), blocks[-1]))
+        for b, y, block in rows:
+            for x, z, axis in rim(b):
+                blk = w.get(x, y, z)
+                if blk and blk.name in walls:
+                    w.put(x, y, z, block, axis=axis)
+
+
 def build_crown(w, box, wing):
     """The band at the top: its block in the walls' top rows (the wing's
     too), in place of the walls' blocks only, as the band; with corbels, a
@@ -650,6 +730,85 @@ def thicken(w, box):
                             w.put(x, y, z, face.name, **face.props)
 
 
+def check_panels(box, got, wing, fail):
+    """Panels recessed between the corner pilasters: walls thick enough to
+    keep a wall behind them, round a square box with nothing standing
+    against its faces."""
+    if not box.panels:
+        return
+    if box.panels >= box.wall_thick:
+        fail('walls', f"panels recessed {box.panels} leave no wall behind them: make the walls thicker, like "
+                      f"'walls: stone bricks, {box.panels + 2} thick, panels recessed {box.panels} between pilasters "
+                      f"{box.pilasters} wide'")
+    if box.corners_out:
+        fail('walls', "the pilasters are the walls' own corners left proud of the panels: leave out the corners "
+                      "'standing out'")
+    tower = got.get('tower')
+    for word, why in (('jetty', box.jetty), ('buttresses', box.buttresses), ('batter', box.batter),
+                      ('tower', tower and (tower.out or tower.outside)), ('passage', got.get('passage'))):
+        if why:
+            fail('walls', f"recessed panels go between a plain box's corners so far: leave out the {word}")
+    for i in range(box.storeys):
+        b = box.storey_box(i)
+        if min(b.width, b.depth) <= 2 * box.pilasters:
+            fail('walls', f"pilasters {box.pilasters} wide at each corner leave no panel on a wall "
+                          f"{min(b.width, b.depth)} long: make them narrower")
+
+
+def panel_tiers(box):
+    """Each tier of the walls (storeys with the same walls; set back, each
+    tier its own) -> [(its box, lowest panel row, highest)]: from above its
+    lowest row (on the ground, above the foot) to its top storey's last row
+    of wall, under the floor over it; through the floors between."""
+    out, i = [], 0
+    while i < box.storeys:
+        b, j = box.storey_box(i), i
+        key = (b.x0, b.x1, b.z0, b.z1)
+        while j + 1 < box.storeys and (lambda c: (c.x0, c.x1, c.z0, c.z1))(box.storey_box(j + 1)) == key:
+            j += 1
+        low = box.base + (box.foot_rows if box.foot else 1) if i == 0 else box.storey_base(i) + 1
+        high = box.storey_base(j) + box.height_of(j) - 1
+        out.append((b, low, high))
+        i = j + 1
+    return out
+
+
+def panel_columns(b, wide):
+    """A tier's box b -> [(x, z, (dx, dz))]: each column of its faces
+    between pilasters `wide` at each corner, (dx, dz) the way in."""
+    out = []
+    for x in range(b.x0 + wide, b.x1 - wide + 1):
+        out += [(x, b.z0, (0, 1)), (x, b.z1, (0, -1))]
+    for z in range(b.z0 + wide, b.z1 - wide + 1):
+        out += [(b.x0, z, (1, 0)), (b.x1, z, (-1, 0))]
+    return out
+
+
+def recess_panels(w, box):
+    """Panels recessed between the corner pilasters: in each tier, every
+    column of each face between them, from above the tier's lowest row to
+    its top storey's last row of wall, set back `panels` blocks, a window,
+    a door or trim in it moved back with it (a door whole, from its foot).
+    -> the (x, z) of the panels' new face."""
+    d = box.panels
+    walls = {box.walls, box.upstairs, box.foot, box.band, box.corners, box.upper_corners, box.quoins, box.crown,
+             box.posts} - {''}
+    faces = set()
+    for t, (b, low, high) in enumerate(panel_tiers(box)):
+        for x, z, (dx, dz) in panel_columns(b, box.pilasters):
+            rows = list(range(low, high + 1))
+            rows = [y for y in range(box.base if t == 0 else low, low)
+                    if (blk := w.get(x, y, z)) is not None and blk.name.endswith('_door')] + rows
+            for y in rows:
+                face = w.get(x, y, z)
+                if face is not None and face.name not in walls:
+                    w.put(x + dx * d, y, z + dz * d, face.name, **face.props)
+                for k in range(d):
+                    w.remove(x + dx * k, y, z + dz * k)
+            faces.add((x + dx * d, z + dz * d))
+    return faces
+
+
 def quoin_columns(box, towers=(), turrets=()):
     """Where quoins go -> [(x, z, dx, dz, low, high)]: each corner of each
     storey's walls (a tier set back has its own), of each tower but a
@@ -744,6 +903,15 @@ def build_buttresses(w, box, keep_out=lambda x, z: False):
             buttress(w, x, z, (dx, dz), rows, box.buttresses, box.foot, box.base)
 
 
+def weather(w, x, y, z, block):
+    """Put `block`'s weathered kind for (x, y, z) there (_weather), and
+    note on the World that it was `block`, weathered: a swap (swap.py)
+    weathers the new block there in its place, as if it had been built."""
+    w.put(x, y, z, _weather(block, x, y, z))
+    put = w.blocks[(x, y, z)]
+    w.__dict__.setdefault('aged', {})[id(put)] = (put, block, (x, y, z))
+
+
 def weather_walls(w, box, wing, more=()):
     """Swap some of the walls' blocks round the house's edge (every storey's,
     and the wing's, and `more`: (x, z) of a yard's wall) for their cracked
@@ -752,4 +920,4 @@ def weather_walls(w, box, wing, more=()):
     edge = {(x, z) for b in rims for x, z, _ in rim(b)} | set(more)
     for (x, y, z), blk in list(w.items()):
         if (x, z) in edge and blk.name in (box.walls, box.foot, box.upstairs):
-            w.put(x, y, z, _weather(blk.name, x, y, z))
+            weather(w, x, y, z, blk.name)

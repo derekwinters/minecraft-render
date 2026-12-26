@@ -26,3 +26,8 @@ paths: 2 wide, stone bricks, starting at 16 from left and 17 from front, then 2 
 dock: 3 wide, 46 long, 6 from left, spruce, railed, lantern posts every 12, 4 slips 3 wide, 9 long   # WALK_W 3, WALK_X0..WALK_X1 = 0..45, SLIP_COUNT 4, SLIP_WIDTH 3, SLIP_LENGTH 9, FINGER_WIDTH 2, PILE_EVERY 3; posts at x 0, 12, RAIL_X1 22
 lantern posts: at 15 from left, at 19 and 23 from front, spruce fence   # the door's lantern posts (role post), x1 + 1, DOOR_Z -/+ 2
 lantern posts: at 16 from left, at 16 and 19 from front, stone brick wall   # the stair head's gateposts, HEAD_X - 1, z 0 and 3 (the Python's base, wall and accent, a row taller)
+trees: oak, 30 from left, 24 from front, seed 1   # the clifftop trees, dock.py (x, z, seed): (24, 8, 1)
+trees: oak, 36 from left, 26 from front, seed 2   # (30, 10, 2)
+trees: oak, 46 from left, 23 from front, seed 3   # (40, 7, 3)
+trees: oak, 52 from left, 26 from front, seed 4   # (46, 10, 4)
+trees: oak, 2 from left, 26 from front, seed 5    # (-4, 10, 5)

@@ -49,7 +49,7 @@ class YamlMistakes(unittest.TestCase):
 
     def test_misspelled_top_key(self):
         self.one(changed('yard: grass', 'yrad: grass'), f'{SRC}:9:1:', 'at the top of the file',
-                 "unknown key 'yrad'", "Did you mean 'yard'?", 'Keys at the top: theme, site')
+                 "unknown key 'yrad'", "Did you mean 'yard'?", 'Keys at the top: theme,')
 
     def test_misspelled_buildings_list(self):
         self.one(changed('buildings:', 'buildngs:'), f'{SRC}:11:1:', "Did you mean 'buildings'?")
@@ -148,6 +148,16 @@ class YamlMistakes(unittest.TestCase):
     def test_a_part_of_another_word(self):
         self.one(changed(SHED_WALLS, '    hearth: yes\n' + SHED_WALLS), f'{SRC}:25:5:',
                  'the hearth goes on the chimney line')
+
+    def test_misspelled_newer_words_and_parts(self):
+        self.one(changed('yard: grass', 'tress: oak, 6 from left, 17 from front, seed 3\nyard: grass'),
+                 "Did you mean 'trees'?")
+        self.one(changed('yard: grass', 'swp: oak with spruce\nyard: grass'), "Did you mean 'swap'?")
+        self.one(changed(SHED_WALLS, '    walls: {block: spruce, pilastres: 3}'), "Did you mean 'pilasters'?")
+        self.one(changed('roof: {style: shed, block: spruce}', 'roof: {style: flat, block: spruce, belfy: 2}'),
+                 "Did you mean 'belfry'?")
+        self.assertEqual(said(changed('yard: grass', 'trees: oak, 6 from left, 17 from front, seed 3\n'
+                                                     'swap: oak with spruce\nyard: grass')), [])
 
     def test_several_mistakes_at_once(self):
         text = (changed('yard: grass', 'yrad: grass').replace(SHED_WALLS, '    windwos: 2\n    walls: chese')

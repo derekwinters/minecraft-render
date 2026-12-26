@@ -19,7 +19,8 @@ a second building, as the lines that start with its name are in Mason.
 Each key is a Mason word, and its value the text after the word's colon,
 so every word works as it does on a Mason line. A few words also take a
 short mapping (FORMS), turned into that same text. A word said more than
-once (a second set of towers) takes a list.
+once (a second set of towers) takes a list. `swap:` also takes a mapping
+of each block to what it becomes, or a list of swaps.
 
 `parse_yaml` gives what `words.parse` gives, each key read by its word's
 reader with the key's line number; `to_yaml` writes a Mason file's YAML
@@ -81,6 +82,7 @@ SIDES = {'front': 'at the front', 'back': 'at the back', 'left': 'on the left', 
 WINDOW_KEYS = ('per wall', 'tall', 'wide', 'up', 'block', 'arched', *SIDES, *(f'{k} rows' for k in SIDES),
                'between the columns', 'towers', 'slits')
 LISTS = (*SIDES, *(f'{k} rows' for k in SIDES), 'towers')   # the keys that may take a [ ] of numbers
+DRUM_PARTS = ('belfry sills', 'belfry heads', 'drum corners', 'drum foot', 'drum band')   # the roof's: 'X belfry sills'
 ROOF_LISTS = ('stages', 'stepping in', 'chamfers', 'topped with')           # the roof's
 
 
@@ -133,7 +135,14 @@ def _roof(src, n, said):
     # first: 1 out, stepping in: 1, chamfers: [3, 2, 1]}; stages as a list of {rows: 3, in: 1, chamfer: 2}
     out = [said.pop(k)[0] for k in ('style', 'block') if k in said]
     out += [f"ridge {said.pop('ridge')[0]}"] if 'ridge' in said else []
-    out += _flags(src, n, said, ('steep', 'flush', 'solid'))
+    out += _flags(src, n, said, ('parapet', 'crenellated', 'steep', 'flush', 'solid'))
+    # a spire on a flat roof's deck and its drum: {spire: deepslate tiles, drum: 14, drum thick: 2,
+    # belfry: 2 wide by 8 tall, belfry sills: polished diorite, drum corners: deepslate bricks, ...}
+    out += [f"spire of {said.pop('spire')[0]}"] if 'spire' in said else []
+    out += [f"drum {said.pop('drum')[0].removesuffix(' tall')} tall"] if 'drum' in said else []
+    out += [f"drum {said.pop('drum thick')[0]} thick"] if 'drum thick' in said else []
+    out += [f"belfry openings {said.pop('belfry')[0]}"] if 'belfry' in said else []
+    out += [f'{said.pop(k)[0]} {k}' for k in DRUM_PARTS if k in said]
     if 'stages' in said:
         stages, line = said.pop('stages')
         if stages and isinstance(stages, list) and isinstance(stages[0], tuple):   # each stage a mapping
@@ -183,10 +192,23 @@ def _stage_maps(src, stages, said):
 
 
 def _walls(src, n, said):
-    # {block: stone bricks, foot: cobblestone, upstairs: spruce, weathered: yes}
+    # {block: stone bricks, foot: cobblestone, foot rows: 2, upstairs: spruce, weathered: yes, thick: 3,
+    #  pilasters: 3, recessed: 1}
     out = [said.pop('block')[0]] if 'block' in said else []
-    out += [f"{said.pop('foot')[0]} at the foot"] if 'foot' in said else []
+    if 'foot' in said:
+        rows = f" {said.pop('foot rows')[0]} high" if 'foot rows' in said else ''
+        out += [f"{said.pop('foot')[0]}{rows} at the foot"]
+    out += [f"{said.pop('thick')[0]} thick"] if 'thick' in said else []
+    if 'pilasters' in said or 'recessed' in said:     # the panels between the corner pilasters
+        deep = said.pop('recessed')[0] if 'recessed' in said else '1'
+        out += [f"panels recessed {deep}" + (f" between pilasters {said.pop('pilasters')[0]} wide"
+                                             if 'pilasters' in said else '')]
     out += [f"{said.pop('upstairs')[0]} upstairs"] if 'upstairs' in said else []
+    if 'set-back bands' in said:                       # [polished diorite, deepslate bricks]: bottom up
+        v = said.pop('set-back bands')[0]
+        out.append(f"{' then '.join(v) if isinstance(v, list) else v} band at every set-back")
+        if 'plinth' in said and _flags(src, n, said, ('plinth',)) == ['plinth']:
+            out.append('with a plinth')
     return out + _flags(src, n, said, ('weathered',))
 
 
@@ -196,6 +218,13 @@ def _storeys(src, n, said):
     return out + ([f"set back {said.pop('set back')[0]}"] if 'set back' in said else [])
 
 
+def _trees(src, n, said):
+    # {kind: oak, left: 6, front: 17, seed: 3} -> 'oak, 6 from left, 17 from front, seed 3'
+    out = [said.pop('kind')[0]] if 'kind' in said else []
+    out += [f'{said.pop(k)[0]} from {k}' for k in ('left', 'front') if k in said]
+    return out + ([f"seed {said.pop('seed')[0]}"] if 'seed' in said else [])
+
+
 FORMS = {   # the words that take a short mapping, its keys, and an example
     'box': (_box, ('wide', 'deep', 'tall'), '{wide: 7, deep: 5, tall: 4}'),
     'at': (_at, ('left', 'front', 'corner', 'against', 'over', 'wall'), '{left: 2, front: 3}'),
@@ -203,10 +232,14 @@ FORMS = {   # the words that take a short mapping, its keys, and an example
     'windows': (_windows, (*WINDOW_KEYS, *(f'{k} upstairs' for k in WINDOW_KEYS if k not in
                            ('block', 'arched', 'towers', 'slits', 'between the columns'))),
                 '{per wall: 2, tall: 2}'),
-    'roof': (_roof, ('style', 'block', 'ridge', 'steep', 'flush', 'solid', 'stages', 'first', 'stepping in',
-                     'chamfers', 'topped with'), '{style: gable, block: oak}'),
-    'walls': (_walls, ('block', 'foot', 'upstairs', 'weathered'), '{block: stone bricks, foot: cobblestone}'),
+    'roof': (_roof, ('style', 'block', 'ridge', 'parapet', 'crenellated', 'steep', 'flush', 'solid', 'stages', 'first',
+                     'stepping in', 'chamfers', 'topped with', 'spire', 'drum', 'drum thick', 'belfry', *DRUM_PARTS),
+             '{style: gable, block: oak}'),
+    'walls': (_walls, ('block', 'foot', 'foot rows', 'upstairs', 'weathered', 'thick', 'pilasters', 'recessed',
+                       'set-back bands', 'plinth'),
+              '{block: stone bricks, foot: cobblestone}'),
     'storeys': (_storeys, ('count', 'set back'), '{count: 2}'),
+    'trees': (_trees, ('kind', 'left', 'front', 'seed'), '{kind: oak, left: 6, front: 17, seed: 3}'),
 }
 
 
@@ -228,7 +261,7 @@ def mapping_text(src, word, node, written):
             _err(src, k.line, f"'{name}' is not a part of the {word} mapping.{_hint(name, keys)} "
                               f"Its parts: {', '.join(keys)}")
         many = (word == 'windows' and name.removesuffix(' upstairs') in LISTS or
-                word == 'roof' and name in ROOF_LISTS)
+                word == 'roof' and name in ROOF_LISTS or word == 'walls' and name == 'set-back bands')
         if isinstance(v, Sequence) and many and v.items and all(isinstance(i, Scalar) for i in v.items):
             said[name] = ([i.text.strip().lower() for i in v.items], k.line)
             continue
@@ -253,8 +286,27 @@ def mapping_text(src, word, node, written):
 
 
 # ------------------------------------------------------------------ reading
+def _swaps(src, node, written):
+    """`swap: {white concrete: pale oak, oak: spruce}` or `swap: [white
+    concrete with pale oak]` -> 'white concrete with pale oak, oak with spruce'."""
+    if isinstance(node, Mapping):
+        out = []
+        for k, v in node.items:
+            if not isinstance(v, Scalar) or not v.text.strip():
+                _err(src, k.line, f"'{_key_text(k)}:' in the {written} mapping is the one block it becomes, "
+                                  f"like '{written}: {{white concrete: pale oak}}'")
+            out.append(f'{_key_text(k)} with {v.text.strip().lower()}')
+        return node.line, ', '.join(out)
+    if not node.items or not all(isinstance(i, Scalar) for i in node.items):
+        _err(src, node.line, f"'{written}:' is a list of swaps, each like 'white concrete with pale oak', or a "
+                             f"mapping, like '{written}: {{white concrete: pale oak}}'")
+    return node.line, ', '.join(i.text.strip().lower() for i in node.items)
+
+
 def _value(src, word, node, written):
     """A key's value -> (line number, the text of its Mason line)."""
+    if word == 'swap' and isinstance(node, (Mapping, Sequence)):
+        return _swaps(src, node, written)
     if isinstance(node, Mapping):
         return node.line, mapping_text(src, word, node, written)
     if isinstance(node, Sequence):
@@ -352,6 +404,16 @@ def _yaml_scalar(text):
     return text if plain else '"' + text.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
 
+def _swap_map(said):
+    """'white concrete with pale oak, oak with spruce' -> '{white concrete:
+    pale oak, oak: spruce}', the swap's YAML mapping; '' when a part
+    doesn't read back plain."""
+    pairs = [re.fullmatch(r'(.+?)\s+with\s+(.+)', p) for p in re.split(r',|\band\b', said) if p.strip()]
+    if not pairs or not all(pairs) or any(set(x) & _SPECIAL for m in pairs for x in (m[1].strip(), m[2].strip())):
+        return ''
+    return '{' + ', '.join(f'{m[1].strip()}: {m[2].strip()}' for m in pairs) + '}'
+
+
 def to_yaml(text, src='<text>'):
     """A Mason file's YAML form: the same words and values, the shared ones
     at the top, each building an entry in `buildings:` (the house first),
@@ -374,7 +436,9 @@ def to_yaml(text, src='<text>'):
         rows = []
         for bare, values in keys.items():
             into = top if not name and _known(bare) in SHARED else rows
-            if len(values) > 1:
+            if _known(bare) == 'swap' and len(values) == 1 and _swap_map(values[0]):
+                into.append(f'{bare}: {_swap_map(values[0])}')
+            elif len(values) > 1:
                 into.append(f'{bare}:')
                 into += [f'  - {_yaml_scalar(v)}' for v in values]
             else:

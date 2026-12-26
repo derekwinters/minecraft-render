@@ -33,7 +33,7 @@ from .box import Box, build_shell
 from .reading import _block, _coping, _err, _merlons, _parapet_rows, _flag, _no_stray_not, _phrases
 from .roof import CRENELLATED, Roof, _spire_on, cope, coping_slab, crenellate, parapet_on_corbels
 from .tower import crenellate_top
-from .walls import UPPER_FLOOR_BLOCK, _weather, buttress
+from .walls import UPPER_FLOOR_BLOCK, buttress, weather
 
 EXAMPLE = 'wall run: 24 long, 4 thick, 6 tall'
 RING = 'wall run: 40 wide, 30 deep, 4 thick, 6 tall'
@@ -389,4 +389,4 @@ def build_run(w, box, run, walk, towers, roof_block=None):
     if box.weathered:
         for (x, y, z), blk in list(w.items()):
             if y >= 0 and blk.name in (box.walls, box.foot):
-                w.put(x, y, z, _weather(blk.name, x, y, z))
+                weather(w, x, y, z, blk.name)

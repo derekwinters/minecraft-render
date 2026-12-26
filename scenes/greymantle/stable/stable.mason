@@ -18,3 +18,5 @@ floor: smooth stone, spruce upstairs # paving; the loft's timber planks
 windows: back at 3, 6 and 9          # a small window per stall in the back wall over its first block, x 5, 8, 11 (step 120), y 1
 roof: gable, not steep, flush at the back and sides   # a low slate gable, ridge along x at y 7; eave_front: the front eave a block out over the stall gates, the back eave and the verges flush
 yard: grass, 2 in from the edge, oak fence along the front and left, gate 2 wide, 9 from left   # the paddock: the fence role (oak) on the usable edge, z 2 and x 2, into the range's corner; the gate pair at x 9..10 (gate_x); no lane: the border round the module is the ward's, grass on the stable's own
+trees: oak, 6 from left, 17 from front, seed 3   # the paddock's shade oaks (styles/greymantle.json stable_paddock "trees": (6, 17, 3))
+trees: oak, 10 from left, 9 from front, seed 5   # and (10, 9, 5): castlekit parts.tree, its trunk 4 to 6 by the seed

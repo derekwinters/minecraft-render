@@ -47,6 +47,9 @@ class Box:
     upper: int = 0        # the walls' height upstairs, a half storey under the roof; 0 means `height`
     corners_out: bool = False   # corner posts standing out of the walls, 2 x 2 pilasters
     wall_thick: int = 1   # the walls' thickness in blocks, inward from the face (`walls: ..., 3 thick`)
+    foot_rows: int = 1    # the foot's rows (`cobblestone 2 high at the foot`)
+    panels: int = 0       # the walls between the corner pilasters recessed this many blocks; 0 none
+    pilasters: int = 0    # the pilasters' width along each face, the corner in it
     quoins: str = ''      # quoins of this block set in the walls' corners in place of posts; '' none
     quoin_way: str = ''   # 'long and short' (the corner and a stone beside it, along each wall in turn) or 'every other row'
     quoin_rows: int = 0   # rows in each course of quoins
@@ -55,6 +58,8 @@ class Box:
     band: str = ''        # a row of another block round the walls at the upper floor; '' means none
     band_at: str = ''     # 'at' the upper floor, or 'under' it (the ground storey's top row)
     band_every: bool = False   # the band at every floor (and the floor under the roof), not the upper one only
+    band_more: tuple = () # a band at every set-back: its blocks after the first, a row each, bottom up
+    band_plinth: bool = False   # and its last block round the tier above in its lowest row
     band_high: int = 0    # its rows; 0: as thick as the floor (at it), or 1 (under it)
     posts: str = ''       # a post of this block every `posts_every` blocks along each wall; '' means none
     posts_every: int = 0
