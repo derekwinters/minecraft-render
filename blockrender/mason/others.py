@@ -29,12 +29,12 @@ EXAMPLE = '{0} box: 4 wide, 3 deep, 3 tall'
 def check_other(src, title, facts, groups):
     """The building called `title` has a box and says where it stands."""
     first = min(fact[0] for fact in facts.values())
-    if 'box' not in facts:
+    if 'box' not in facts and 'wall run' not in facts:
         near = _hint(title, [t for t in groups if t != title and 'box' in groups[t]])
         _err(src, first, f"there is no '{title} box:' line.{near} A building called {title} needs its box, "
                          f"like '{EXAMPLE.format(title)}'")
     if 'at' not in facts or facts['at'][1] is None:
-        _err(src, facts['box'][0], f"say where the {title} stands on the site, like "
+        _err(src, facts.get('box', facts.get('wall run'))[0], f"say where the {title} stands on the site, like "
                                    f"'{title} at: 1 from left, 12 from front'")
     for word, what in (('cellar', 'a cellar'), ('sunk', 'a sunk floor')):
         if word in facts:

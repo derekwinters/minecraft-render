@@ -117,7 +117,7 @@ def line(b, word, extra=''):
 def labels(b, view):
     """A few labels: the site's edge, the box, and each part the file adds,
     and each other building's own lines."""
-    out = _labels(b, view) + other_labels(b, view)
+    out = (run_labels(b, view) if b.run else _labels(b, view)) + other_labels(b, view)
     return on_edges(out) if view == 'front' else out
 
 
@@ -226,6 +226,51 @@ def shared_door_labels(b):
                 out.append(L(line(o, 'door', f'through the {place} wall, shared with the house'),
                              (dx + 0.5, dy + 1, dz + 0.5), side='right'))
     return out
+
+
+def run_labels(b, view):
+    """A wall run's labels: the site, the run, its walls, its walk, the
+    towers' floors and each tower line, at the parts they made."""
+    s, x, r, top = b.site, b.box, b.run, view == 'top'
+    h, k = x.height, b.walk.corbel if b.walk else 0
+    kind = f'round a square, {r.thick} thick' if r.ring else f'{r.thick} thick'
+    out = [L(line(b, 'site', f'{s.width} x {s.depth} blocks'), (0, 0, 0) if not top else (0, 0, s.depth / 2),
+             side='left'),
+           L(line(b, 'wall run', f'{kind}, its top row y = {h - 1}'),
+             (x.x0 + x.width * 0.4, h - 1.5, x.z0) if not top else (x.x0 + x.width * 0.4, h, x.z0 + 0.5), side='left')]
+    if 'walls' in b.said and not top:
+        out.append(L(line(b, 'walls', 'the foot on the field face' if x.foot else ''),
+                     (x.x0 + x.width * 0.3, 0.5, x.z0), side='left'))
+    if b.walk:
+        mid = x.x0 + x.width // 2 + 0.5
+        bits = ([f'parapet at y = {h}'] if b.walk.parapet else []) + \
+            ([f'merlons at y = {h + 1}'] if b.walk.crenellated else []) + (['rail inside'] if b.walk.rail else [])
+        out.append(L(line(b, 'walk', ', '.join(bits)),
+                     (mid, h + (1.5 if b.walk.crenellated else 0.5), x.z0 - k) if not top else
+                     (mid, h + 2, x.z0 + r.thick / 2), side='right'))
+    for i, (word, tw) in enumerate(tower_lines(b)):
+        right = i % 2 == 0                              # the lines in turn on either side
+        tb = min((t for t, k in b.towers if k is tw),   # the frontmost of the line, on its label's side
+                 key=lambda t: (t.z0, -t.x0 if right else t.x0))
+        out.append(L(line(b, word, f'its top y = {tb.top}'),
+                     (tb.x0 + tb.width / 2, tb.top - 1.5, tb.z0) if view == 'front' or right else
+                     (tb.x0, tb.top - 1.5, tb.z0 + tb.depth / 2) if not top else
+                     (tb.x0 + tb.width / 2, tb.top + 1, tb.z0 + tb.depth / 2), side='right' if right else 'left'))
+    if 'floor' in b.said and b.towers and not top:
+        tb = b.towers[0][0]
+        out.append(L(line(b, 'floor', f'the towers\' floors, the top at y = {tb.storey_base(1) - 1}'),
+                     (tb.x0 + 0.5, tb.storey_base(1) - 1.5, tb.z0), side='left'))
+    return out
+
+
+def tower_lines(b):
+    """(word, Tower) of each of a wall run's tower lines, in order."""
+    seen, out = [], []
+    for _, tw in b.towers:
+        if not any(tw is s for s in seen):
+            seen.append(tw)
+    words = [w for w in b.said if w == 'tower' or w.startswith('tower ')]
+    return list(zip(words, seen))
 
 
 def _labels(b, view):
@@ -959,7 +1004,7 @@ def label_word(b, lb):
 def parent_of(path):
     """The step a file builds on, from its first note ('the step 31 house'), or None."""
     with open(path) as f:
-        m = re.search(r'the step (\d+)(b?) house', f.read())
+        m = re.search(r'the step (\d+)(b?) (?:house|wall)', f.read())
     if not m:
         return None
     found = glob.glob(os.path.join(HERE, f'step{int(m[1]):02d}{m[2]}_*.mason'))
@@ -982,7 +1027,7 @@ def only_new(b, labs, new, own=False):
     """The labels for the site, the box and the step's new lines. A view drawn
     for an older feature (`own`: a hearth, a cut through the door) keeps its
     labels when the step adds nothing to it."""
-    boxes = {'site', 'box'} | {f'{title} box' for title in b.others}
+    boxes = {'site', 'box', 'wall run'} | {f'{title} box' for title in b.others}
     kept = [lb for lb in labs if label_word(b, lb) in new | boxes]
     if own and not any(label_word(b, lb) in new for lb in kept):
         kept = labs

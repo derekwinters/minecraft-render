@@ -49,6 +49,8 @@ from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_w
 from .plan import check_plan, check_plan_door
 from .others import check_on_roof, check_other, footprint, in_order, open_between, stand_beside
 from .words import parse
+from . import wallrun as RUN
+from .walls import UPPER_FLOOR_BLOCK
 from .yard import Yard, build_fence, build_path, build_yard_ground, fence_to, lay_out_walks, lay_out_yard
 
 
@@ -85,6 +87,9 @@ class Build:
     on_roof: bool = False # a second building standing on the house's flat roof ('lookout at: on the roof')
     openings: list = field(default_factory=list)   # (name, the other's name, (x, z) of the wall, [(low, high) rows]) of each wall taken out ('room open to: house')
     at: object = None     # its `at:` line as read: (x, z), OnLot('back right'), Against(...), 'right', ...
+    run: object = None    # a wall run (`wall run:`, wallrun.Run) in place of a box; `box` is then its bounds
+    walk: object = None   # the walk on a wall run's top (wallrun.Walk)
+    towers: list = field(default_factory=list)   # a wall run's towers: (their Box, their Tower) each
 
 
 def compile_text(text, src='<text>', folder=None):
@@ -98,8 +103,9 @@ def compile_text(text, src='<text>', folder=None):
     line = {word: fact[0] for word, fact in facts.items()}
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder))
-    if 'box' not in facts:
-        raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall'")
+    if 'box' not in facts and 'wall run' not in facts:
+        raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', or a "
+                         f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall'")
     site = facts['site'][1] if 'site' in facts else Site(CHUNK, CHUNK)
     house, ground = _house(src, facts, looks, name, site)
     others = {}
@@ -134,6 +140,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     # ---- The look: the theme's block for each part the file names none for.
     theme = {word: look for word, (look, _) in looks.items()}
     themed = given_by_theme(got, theme, looks, name, fail)
+    if 'wall run' in got:                               # a wall, not a box (wallrun.py)
+        return _wall_run(src, facts, got, line, theme, themed, name, site, title, house, others, fail)
+    _box_towers(got, fail)
 
     # ---- Lay out: the box and its wing, and where they stand.
     box, wing = got['box'], got.get('wing')
@@ -314,6 +323,68 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
                  themed=themed, yard=yard, title=title, on_roof=on_roof, at=at), ground
+
+
+def _box_towers(got, fail):
+    """What a box's towers can't have that a wall run's can: a place but
+    a corner, standing out more than a block, or a second tower line."""
+    more = [word for word in got if word.startswith('tower ')]
+    if more:
+        fail(more[0], "a box has one tower line so far, every corner on it, like 'tower: front left and back "
+                      "right, 3 wide, 3 storeys'; more than one is for a wall run")
+    tower = got.get('tower')
+    if tower and any(p not in RUN.CORNERS for p in tower.places or (tower.place,)):
+        fail('tower', "which corner? 'front left', 'front right', 'back left' or 'back right', like 'tower: front "
+                      "left, 3 wide, 3 storeys'; a side's middle and an end are for a wall run")
+    if tower and tower.out and tower.out_by != 1:
+        fail('tower', "a tower stands a block out of a box's walls so far: write 'standing out'")
+
+
+def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, others, fail):
+    """Build a wall run (wallrun.py): its box is the run's bounds, placed
+    as a box is -> (its Build, the site's ground blocks)."""
+    run = got['wall run']
+    if 'box' in got:
+        fail('box', "a building is a box or a wall run, not both: keep one")
+    for word in got:
+        if word not in RUN.RUN_WORDS and not word.startswith('tower '):
+            fail(word, f"a wall run has no {word} so far: it has {', '.join(RUN.RUN_WORDS[3:])}")
+    box = Box(run.width, run.depth, run.height)
+    said = got.get('walls', (None,) * 6 + ((), True, None, None))
+    box.walls, box.foot, up = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
+    if said[2] or said[4] or said[5] or said[6] or said[9]:
+        fail('walls', "a wall run's walls line says its block, its foot and whether it is weathered so far")
+    box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
+    floor, look = got.get('floor', (None, None, 1, None)), theme.get('floor', (None, None))
+    box.floor = floor[0] or look[0] or box.walls
+    box.upper_floor = floor[1] or look[1] or floor[0] or look[0] or UPPER_FLOOR_BLOCK
+    box.thick, box.corners = floor[2], box.walls
+    if box.thick >= run.height:
+        fail('floor', f"a tower's floors are thinner than the wall is tall ({run.height})")
+    at = got.get('at')
+    if isinstance(at, (str, Against)):
+        if not house:
+            fail('at', "the house stands on its own: say where, like 'at: 4 from left, 5 from front'")
+        if at == 'roof':
+            fail('at', "a wall run stands on the ground")
+        at = against((house if at.who == 'house' else others[at.who]).box, box, at) if isinstance(at, Against) \
+            else beside(house.box, box, at)
+    elif isinstance(at, OnLot):
+        at = on_lot(site, house.yard if house else None, box, {}, at.spot)
+    check_box_fits(site, box, lambda _, msg: fail('wall run', msg.replace('the box', 'the wall run')))
+    place_house(site, box, None, at)
+    check_box_on_site(src, line.get('at', line['wall run']), site, box)
+    towers = [(got[w], line[w]) for w in got if w == 'tower' or w.startswith('tower ')]
+    tboxes = RUN.lay_out_towers(site, box, run, towers, lambda n, msg: _err(src, n, msg))
+    w = World()
+    if not title:
+        lay_ground(w, site, box, 0)
+    ground = dict(w.items())
+    RUN.build_run(w, box, run, got.get('walk'), tboxes, theme.get('roof'))
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, theme=name, themed=themed, title=title,
+              at=got.get('at'), run=run, walk=got.get('walk'), towers=tboxes)
+    return b, ground
 
 
 def given_by_theme(got, theme, looks, name, fail):

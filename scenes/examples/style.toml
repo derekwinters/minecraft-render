@@ -1511,6 +1511,26 @@ outputs = [
   { glob = "out/mason_step90b_stairs_up_to_the_roof_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
 ]
 
+[[render]]
+id = "mason-step91-wall-run"
+title = "Mason step 91: wall run"
+scene = [{ path = "mason/mason_steps.py", args = ["step91_wall_run"] }]
+outputs = [
+  { glob = "out/mason_step91_wall_run_iso.png", caption = "Isometric view: a solid wall 24 long and 4 thick, a walk on top behind a crenellated parapet, a rail inside, a tower at each end" },
+  { glob = "out/mason_step91_wall_run_front.png", caption = "Front elevation with rulers: the wall's top row y 5, the parapet y 6, the towers' tops y 11" },
+  { glob = "out/mason_step91_wall_run_top.png", caption = "Plan from above, chunk edges dashed: the walk between the parapet and the rail, through each tower" },
+]
+
+[[render]]
+id = "mason-step91b-round-a-square"
+title = "Mason step 91b: round a square"
+scene = [{ path = "mason/mason_steps.py", args = ["step91b_round_a_square"] }]
+outputs = [
+  { glob = "out/mason_step91b_round_a_square_iso.png", caption = "Isometric view: the wall round a square, a yard inside, towers at the corners and in the middle of the left and right sides" },
+  { glob = "out/mason_step91b_round_a_square_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step91b_round_a_square_top.png", caption = "Plan from above, chunk edges dashed: the ring 4 thick, corner towers 6 x 6, side towers 4 wide to the inner face" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

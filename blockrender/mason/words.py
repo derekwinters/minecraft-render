@@ -26,6 +26,7 @@ from .theme import LOOKS, read_theme
 from .tower import read_tower
 from .trim import read_trim
 from .walls import read_corners, read_floor, read_walls
+from .wallrun import read_walk, read_wall_run
 from .windows import read_windows
 from .wing import read_wing
 from .yard import read_yard
@@ -34,6 +35,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'theme': read_theme,
     'site': read_site,
     'box': read_box,
+    'wall run': read_wall_run,
     'plan': read_plan,
     'storeys': read_storeys,
     'stairs': read_stairs,
@@ -58,11 +60,13 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'chimney': read_chimney,
     'yard': read_yard,
     'open to': read_open_to,
+    'walk': read_walk,
 }
 SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio', 'porch': 'patio', 'veranda': 'patio',
            'overhang': 'jetty', 'basement': 'cellar', 'vault': 'cellar', 'undercroft': 'cellar', 'turret': 'tower',
            'joined to': 'open to', 'opening into': 'open to', 'open into': 'open to', 'opens into': 'open to',
-           'opens to': 'open to'}
+           'opens to': 'open to', 'run of wall': 'wall run', 'wall walk': 'walk', 'walkway': 'walk',
+           'allure': 'walk'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "
@@ -119,6 +123,9 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('arch', 'arches'): "an arch goes on its opening's line: 'windows: 2 per wall, 3 tall, 2 wide, arched' "
         "or 'door: front, 2 wide, arched'",
 }.items() for word in words}
+
+
+REPEATS = ('tower',)      # words a wall run may say more than once, each line a set of its own ('tower 2')
 
 
 LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'
@@ -189,6 +196,8 @@ def parse(text, src='<text>'):
     for n, word, value, written, name in lines(text, src):
         mine = facts.setdefault(name, {})
         key = LINE_OF.get(word, word)
+        if key in mine and key in REPEATS:              # a second set of towers: 'tower 2'
+            key = next(f'{key} {k}' for k in range(2, 99) if f'{key} {k}' not in mine)
         if key in mine:
             _err(src, n, f"'{written if name else word}' is already set on line {mine[key][0]}")
         said = '' if value == 'yes' and word in LOOKS else value   # 'trim: yes': every part left out

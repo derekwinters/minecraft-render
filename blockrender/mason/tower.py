@@ -43,6 +43,10 @@ EVERY = r'(?:(?:at|in) )?(?:every|each|all(?: four)?|the four|four) corners?'   
 PAIR = r'(?:(?:at|in) )?(?:the |both )?(front|back|left|right) (?:two )?corners'   # 'the front corners'
 OUTSIDE = ('outside', 'outside the box', 'outside the house', 'beside the box', 'beside the house')   # the mark, other names
 CORBELLED = ('corbelled', 'corbelled out', 'corbelled out 1', 'on corbels', 'corbelled out of the corner')
+ENDS = r'(?:at )?(?:(?:both|each|either|the two|the) ends|(?:the )?(left|right) end)(?: of the (?:wall|run))?'   # a straight wall run's
+MIDDLE = r'(?:in )?(?:the )?middle(?: of the (?:wall|run))?'      # a straight wall run's middle
+SIDES = ('front', 'back', 'left', 'right')          # a side alone: its middle, on a wall run
+PLACES = CORNERS + SIDES + ('middle', 'left end', 'right end')   # in the order they are said back
 STANDING_OUT = ('standing out', 'sticking out', 'standing proud', 'proud of the walls', 'standing out of the walls')
 
 
@@ -66,6 +70,7 @@ class Tower:
     corbel_block: str = ''   # its corbels' block; '' : the walls'
     out: bool = False     # standing a block out of both walls, from the ground: the corner in its middle
     crenellated: bool = False   # a flat top with merlons on its rim, not a hip roof or a spire
+    out_by: int = 1       # standing out this many blocks (`standing 2 out`; on a wall run only so far)
 
     right = property(lambda self: 'right' in self.place)
     back = property(lambda self: 'back' in self.place)
@@ -92,7 +97,14 @@ def read_tower(src, n, value):
     example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', [], 0, []
     spire, value = _flag(src, n, value, ('spire', 'with a spire', 'a spire', 'spire roof', 'cone', 'spired'))
     outside, value = _flag(src, n, value, OUTSIDE)
-    out, value = _flag(src, n, value, STANDING_OUT)
+    out_by, parts = 1, []
+    for p in _phrases(value):                          # 'standing 2 out': how far
+        m = re.fullmatch(r'(?:standing|sticking) (\d+)(?: blocks?)? out(?: of the walls?| of the field face)?', p)
+        if m and not int(m[1]):
+            _err(src, n, f"'{p}': a tower standing out stands at least 1 out; leave it out for none")
+        out_by, p = (int(m[1]), 'standing out') if m else (out_by, p)
+        parts.append(p)
+    out, value = _flag(src, n, ', '.join(parts), STANDING_OUT)
     crenellated, value = _flag(src, n, value, CRENELLATED)
     corbel_block, parts = '', []
     for p in _phrases(value):       # 'on deepslate brick corbels', 'corbelled on deepslate bricks'
@@ -117,10 +129,12 @@ def read_tower(src, n, value):
         m = re.fullmatch(r'(\d+)[\s-]+(storey|story|stories|storeys)', p)
         if re.search(r'\b(above|higher|over|tall|high)\b', p) or m and storeys:
             _err(src, n, f"count the tower's storeys once, from the ground, like '{example}'")
-        pair = re.fullmatch(PAIR, p)
+        pair, end = re.fullmatch(PAIR, p), re.fullmatch(ENDS, p)
         spots = list(CORNERS) if re.fullmatch(EVERY, p) else [c for c in CORNERS if pair[1] in c] if pair else \
+            [f'{end[1]} end'] if end and end[1] else ['left end', 'right end'] if end else \
+            ['middle'] if re.fullmatch(MIDDLE, p) else \
             [_spot(re.sub(r'^(at|in) ', '', p))] if _spot(re.sub(r'^(at|in) ', '', p)) else []
-        if set(spots) & set(where) or (spots and ' ' not in spots[0]):
+        if set(spots) & set(where):
             _err(src, n, f"'{p}' is extra: name each corner once, like 'tower: front left and back right, "
                          f"3 wide, 3 storeys'" if spots[0] in where else
                          f"which corner? 'front left', 'front right', 'back left' or 'back right', like '{example}'")
@@ -149,10 +163,10 @@ def read_tower(src, n, value):
     if not storeys and not corbelled and not tall:
         _err(src, n, f"how many storeys, counted from the ground? Write it like '{example}', or its rows from "
                      f"its foot, like 'tower: every corner, 3 wide, 23 tall, standing out'")
-    where = sorted(where, key=CORNERS.index)
+    where = sorted(where, key=PLACES.index)
     return Tower(where[0], _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire),
                  outside=bool(outside), places=tuple(where) if len(where) > 1 else (), corbelled=bool(corbelled),
-                 tall=tall, corbel_block=corbel_block, out=bool(out), crenellated=bool(crenellated))
+                 tall=tall, corbel_block=corbel_block, out=bool(out), crenellated=bool(crenellated), out_by=out_by)
 
 
 def rows_of(tower):
