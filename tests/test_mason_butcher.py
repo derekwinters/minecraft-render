@@ -42,6 +42,9 @@ class MasonButcher(unittest.TestCase):
         self.assertEqual(b.roof.ridge_y, K.RIDGE_Y - G)
         self.assertEqual(b.roof.ridge_along, 'z')
         self.assertEqual(b.world.get(K.X0, K.PLATE_Y - G, 5).name, 'deepslate_tile_stairs')   # eaves on the walls
+        self.assertIsNone(b.world.get(K.X0 - 1, K.PLATE_Y - G, 5))            # flush at the sides
+        for z in (K.Z0 - 1, K.Z1 + 1):                                          # the verges a block past the gables
+            self.assertEqual(b.world.get(5, K.RIDGE_Y - G, z).name, 'deepslate_tile_slab')
         gable = sorted((c[0], c[2]) for c in b.windows.cells if c[1] > b.box.storey_base(1))
         self.assertEqual(gable, [(K.RIDGE_X, K.Z0), (K.RIDGE_X, K.Z1)])
 

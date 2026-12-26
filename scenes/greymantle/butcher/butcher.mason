@@ -17,7 +17,7 @@ corners: stone bricks                # no posts: the walls' stone to the corners
 floor: smooth stone, dark oak upstairs   # shop_floor, loft_floor
 door: front, 2 left of the middle    # DOOR_X 3, the theme's dark oak
 windows: 2 tall, none at the front, none at the back, 1 on the left, none on the right, 1 at the front upstairs, 1 at the back upstairs   # WEST_WIN_Z 6, WIN_ROWS; the loft's gable windows at RIDGE_X 5
-roof: gable, ridge front to back, not steep, flush   # 45 degrees, the ridge along z over x 5 (RIDGE_Y 103); no eaves at the sides
+roof: gable, ridge front to back, not steep, flush at the sides   # 45 degrees, the ridge along z over x 5 (RIDGE_Y 103); no eaves at the sides, the verges a block past the gables (z 2 and 10)
 yard: grass, dirt path to the door, gravel lane 2 wide   # BORDER 2 of gravel, the pad's grass, the path to the door (x 3)
 smokehouse box: 5 wide, 7 deep, 7 tall   # HX0..HX1 8..12 (the shop's x 8 shared), Z0..Z1; walls y 93..99 (SMOKE_TOP), one room to the roof
 smokehouse at: right of the house    # against the shop's east wall, its front in line

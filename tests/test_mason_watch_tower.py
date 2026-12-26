@@ -69,6 +69,9 @@ class MasonWatchTower(unittest.TestCase):
         self.assertEqual(w.get(x0 + 1, -1, z0 + 1).name, 'grass_block')     # on the yard, no floor
         self.assertEqual(w.get(x0 + 1, h + 1, z1).name, 'dark_oak_log')      # the plate under the high edge, y 4
         self.assertIsNone(w.get(x0 + 1, h - 1, z1))
+        py = K.build(context=False)[0]
+        stairs = lambda wd: {p for p, blk in wd.items() if blk.name == 'spruce_stairs' and p[0] <= 6 and p[2] >= 11}   # noqa: E731
+        self.assertEqual(stairs(w), stairs(py))                                # the roof, a block past the right side
 
 
     def test_the_lookout_roof_on_posts(self):

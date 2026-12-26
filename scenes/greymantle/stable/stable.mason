@@ -16,5 +16,5 @@ walls: open at the front, spruce log posts every 3 from the right in the open fr
 corners: stone bricks                # the end walls run round the corners: no posts
 floor: smooth stone, spruce upstairs # paving; the loft's timber planks
 windows: 3 at the back               # a small window per stall in the back wall, y 1
-roof: gable, not steep               # a low slate gable, ridge along x at y 7, the front eave a block out over the stall gates
+roof: gable, not steep, flush at the back and sides   # a low slate gable, ridge along x at y 7; eave_front: the front eave a block out over the stall gates, the back eave and the verges flush
 yard: grass, 2 in from the edge, oak fence along the front and left, gate 2 wide, 9 from left   # the paddock: the fence role (oak) on the usable edge, z 2 and x 2, into the range's corner; the gate pair at x 9..10 (gate_x); no lane: the border round the module is the ward's, grass on the stable's own

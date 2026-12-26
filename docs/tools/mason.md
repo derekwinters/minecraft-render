@@ -1323,7 +1323,7 @@ yard: 3 wide dirt path to the door, walled, 3 tall, gate
 shed box: 4 wide, 3 deep, 3 tall
 shed at: 1 from left, 12 from front
 shed walls: open
-shed roof: shed, spruce, flush
+shed roof: shed, spruce, overhang at the right
 lookout box: 7 wide, 7 deep, 5 tall
 lookout at: on the roof
 lookout walls: open, no beam
@@ -1349,7 +1349,8 @@ path from the gate to the door; the supply shed at x 1..4, z 12..14
 (`SHED`): dark oak posts at its corners, the front ones 3 tall
 (`SHED_FRONT_H`), the back ones up to the roof, and its spruce lean-to
 falling a row a block from y 5 at the back to y 3 at the front, as the
-Python's, on the yard's ground; the lookout's roof on four dark oak
+Python's, a block past its right side (`overhang at the right`, step
+70), on the yard's ground; the lookout's roof on four dark oak
 posts at the shaft's corners, from the deck (y 21) up 5 rows
 (`ROOF_CLEAR`), and its deepslate tile pyramid, rings 7, 5, 3 and 1 wide
 a row each from y 26 (`ROOF_Y`) to 29.
@@ -1364,7 +1365,7 @@ What differs, or the Python watch tower has that Mason can't say yet:
 | The battered foot: a cobblestone row and stairs stepping out, 3 cobblestone rows up the shaft | `walls: ..., battered foot 3 tall` |
 | The floors 2 thick (5 clear rows); Mason's 1 row, 6 clear | `floor: ..., 2 thick` |
 | The yard wall's merlons and diorite coping, the gate's posts, lintel and lanterns | `yard: ..., walled, crenellated` |
-| The shed's roof running a block past the right side, an eave slab in front; Mason's roof is flush, clear of the yard wall (its plate under the high edge, y 4, matches since Greymantle 22) | `roof: ..., past the right side` |
+| The eave slab over the shed's front; Mason's front is flush (its roof's run a block past the right side matches since step 70, its plate under the high edge since Greymantle 22) | `roof: ..., a slab eave at the front` |
 | The shed's hay, logs, barrels and chest; the well, the trough and the woodpile | decor |
 | The ladder in the back-right corner (Mason's in the back-left), the bell and brazier | later |
 
@@ -1388,7 +1389,7 @@ corners: stone bricks
 floor: smooth stone, dark oak upstairs
 door: front, 2 left of the middle
 windows: 2 tall, none at the front, none at the back, 1 on the left, none on the right, 1 at the front upstairs, 1 at the back upstairs
-roof: gable, ridge front to back, not steep, flush
+roof: gable, ridge front to back, not steep, flush at the sides
 yard: grass, dirt path to the door, gravel lane 2 wide
 smokehouse box: 5 wide, 7 deep, 7 tall
 smokehouse at: right of the house
@@ -1414,7 +1415,8 @@ shop's 4 rows, the polished diorite band at the loft floor (Y 97), the
 2-row knee walls to Y 99; smooth stone and dark oak floors; the cold
 store's floor at Y 88, 3 clear rows; the dark oak door at x 3; the
 45 degree deepslate tile gable, its ridge along z over x 5 at Y 103,
-its eaves on the side walls at Y 100; the loft's gable windows at x 5,
+its eaves on the side walls at Y 100 and its verges a block past the
+gables at z 2 and 10 (`flush at the sides`, step 70); the loft's gable windows at x 5,
 front and back; the smokehouse's walls to Y 99, its 45 degree hip from
 the eaves (Y 100) to the ridge at Y 102; its back door at x 10 and a
 doorway through the shared wall; the barred slit in its front at x 10;
@@ -1431,7 +1433,6 @@ What differs, or the Python butcher has that Mason can't say yet:
 | The rubble mix (cobblestone, stone, andesite, mossy stone bricks) and the deepslate brick band at the smokehouse's top | `walls: rubble of ...`; a band at the top |
 | The 3 x 3 stack round the flue over both roofs, the flue in the wall; Mason's breast stands outside the wall from the ground | `chimney: ..., 3 deep over the roof` |
 | The valley between the roofs closed with full tiles (x 9, Y 100); Mason leaves a notch | follows from a roof meeting another |
-| The verges a block past the shop's gables (z 2 and 10); Mason's roof is flush all round | `roof: ..., flush at the sides` |
 | The window in the west wall at z 6 and the loft's at Y 98; Mason spreads it to z 7, a block above the floor | windows placed each on its own |
 | The walled back yard with its double gate, the hoist, the meat, the smoker feed, racks and the rooms | `yard: ..., walled at the back`; decor; a `room:` word |
 
@@ -1454,7 +1455,7 @@ walls: open at the front, spruce log posts every 3 from the right in the open fr
 corners: stone bricks
 floor: smooth stone, spruce upstairs
 windows: 3 at the back
-roof: gable, not steep
+roof: gable, not steep, flush at the back and sides
 yard: grass, 2 in from the edge, oak fence along the front and left, gate 2 wide, 9 from left
 ```
 
@@ -1470,7 +1471,8 @@ walls, to y 4; the open front with spruce log posts at x 4, 7 and 10
 from the ground to the eaves and a spruce log lintel across it at y 2;
 the smooth stone floor and the loft's spruce floor at y 3; a low slate
 gable along x, its ridge at y 7 and its front eave a block out over the
-front at y 4; the paddock's oak fence on z 2 and up the west side (x 2)
+front at y 4, flush at the back and the gables (step 70), every tile
+where the Python's is; the paddock's oak fence on z 2 and up the west side (x 2)
 into the range's corner, none on the east side or behind the range; a
 pair of oak gates in the front fence at x 9..10 (step 69); grass to the module's edge, no lane (step
 68: the fence 2 in from the edge, where the Python's usable area ends).
@@ -1481,7 +1483,6 @@ What differs, or the Python stable has that Mason can't say yet:
 |---|---|
 | The loft's front above the lintel: spruce planks between the posts (y 3..4); Mason's floor edge is the walls' stone (y 3) and the top beam spruce (y 4) | `walls: ..., spruce planks over the open front` |
 | The tack bay's door in the open front (x 3) and a gate pair in each stall | an open wall has no door so far: `door: front, in the open front` |
-| The verges flush with the gables and the back eave flush with the back wall; Mason's roof overhangs a block all round (only the front's matches) | `roof: ..., flush at the back and sides` |
 | The back windows over each stall's first block (x 5, 8, 11); Mason spreads them to 4, 8 and 11 | windows placed each on its own |
 | The lantern posts beside the paddock gate | `yard: ..., gate between lantern posts` |
 | The hay door in the west gable; the tack partition, stall dividers, hay, troughs, lanterns, the ladder at the front | decor; later a `room:` word |
@@ -4673,3 +4674,15 @@ gables over the front and back a block out, as the butcher's shop roof.
 | the sides stay the box's when the ridge turns | `flush at the sides` means the left and right walls whether they carry eaves or gables, as `sides` does on every other line. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 27: roofs flush at some sides
+
+Step 70 gave three roofs the overhang the Python's have: the stable's
+`flush at the back and sides` (every slate tile where the Python's is),
+the butcher's shop `flush at the sides` (its verges a block past the
+gables at z 2 and 10, its eaves on the side walls), and the watch
+tower's shed `overhang at the right` (its spruce roof x 1..5, a block
+past the right side, flush at its front and back, clear of the yard
+wall). The tests check each against the Python. Blocks that changed on
+purpose: `stable.mason`, `butcher.mason` and `watch_tower.mason` only.
+Every other file still compiles to exactly the same blocks.

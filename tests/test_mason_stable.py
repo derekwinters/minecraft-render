@@ -53,6 +53,8 @@ class MasonStable(unittest.TestCase):
         self.assertEqual(r.ridge_y, self.info['ridge'] - 1)                      # the ridge row, y 7
         self.assertEqual(w.get(x.x0 + 3, x.top, x.z0 - 1).name, 'deepslate_tile_stairs')   # the front eave
         self.assertEqual(self.py.get(x.x0 + 3, x.top, x.z0 - 1).name, 'deepslate_tile_stairs')
+        tiles = lambda wd: {p for p, blk in wd.items() if blk.name.startswith('deepslate_tile')}   # noqa: E731
+        self.assertEqual(tiles(w), tiles(self.py))                             # flush at the back and the verges
 
     def test_the_paddock_fence(self):
         y = self.b.yard

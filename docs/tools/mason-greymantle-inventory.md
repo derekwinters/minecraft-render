@@ -26,7 +26,7 @@ numbers are the open GitHub issues for a gap.
 | Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | yes (done: `butcher/butcher.mason`, the smokehouse a second building) | the 3-wide open shop window and stall, the pentice, a door each moved on its own, the walled back yard, the 3 x 3 stack over both roofs |
 | Nether portal hall | 9 x 6 hall crossed by a taller 7 x 5 bay | nearly | a taller cross wing, buttresses |
 | Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly (`watch-tower/watch_tower.mason`: its walled yard, its shed open on posts and the lookout's roof on posts on the deck) | the lookout corbelled out all round, the battered foot |
-| Stable | 12 x 5 range, open timber front, low gable, loft; paddock | yes (done: `stable/stable.mason`, its paddock fenced on two sides) | the loft's plank front, the tack door in the open front, flush verges and back eave, the 2-wide gate |
+| Stable | 12 x 5 range, open timber front, low gable, loft; paddock | yes (done: `stable/stable.mason`, its paddock fenced on two sides) | the loft's plank front, the tack door in the open front, the trampled ground |
 | Tall tower house | four storeys, crow-stepped gables, corner turrets | nearly | crow steps, turrets at several corners #185 |
 | Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly | towers at several corners, portico #155 |
 | Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | towers at several corners, colonnade, buttresses (the attic is a set-back storey now) |
@@ -36,7 +36,7 @@ numbers are the open GitHub issues for a gap.
 | Enchanting tower | 11 x 11 octagon, bell spire | no | round plan, winding stairs |
 | Windmill | octagon base and tower, cap, sails | no | round plan, sails |
 | Lighthouse | round tower 38 tall, spiral stair, lantern, keeper's cottage | no | round plan, winding stairs, two buildings on a site |
-| Apiary | open timber shed over hives, lean-to shed, fenced yard | yes (done: `apiary/apiary.mason`, the lean-to a second building) | posts on stone piers under a beam of another wood, the gate off the middle, the path's walk ring, the hives and flowers |
+| Apiary | open timber shed over hives, lean-to shed, fenced yard | yes (done: `apiary/apiary.mason`, the lean-to a second building) | posts on stone piers under a beam of another wood, the path's walk ring, the hives and flowers |
 | Animal pens | fenced pens with airlock gates, raised coop | no | pens inside the yard, open building on posts |
 | Gatehouse | twin towers flanking a gate passage in the curtain | no | gate passage, a wall run |
 | Curtain wall | 4-thick wall round the ward, corner and seam towers | no | a wall run, buttresses |
