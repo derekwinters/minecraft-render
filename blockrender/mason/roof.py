@@ -60,6 +60,8 @@ class Roof:
     deck_roof: str = ''   # a flat roof: a 'hip' or 'gable' roof standing on its deck inside the parapet; '' none
     deck_roof_block: str | None = None   # its stairs block; None until the theme gives it (its roof block)
     deck_roof_top: int = 0   # y of its ridge, set when built
+    topped: tuple = ()    # a spire's finial: blocks laid on its top, bottom up, each layer a block in
+    finial_top: int = 0   # y of the finial's last layer, set when built
     spire_top: int = 0    # y of the spire's point, set when built
     high: str = 'back'    # a shed's high side: 'back' or 'front'
     corbel: int = 0       # a flat roof's deck stepping out this many blocks all round on corbels; 0 none
@@ -111,6 +113,16 @@ def read_roof(src, n, value):
         ring_rows, rest = (int(m[1]), rest) if m else (ring_rows, rest + [p])
     value = ', '.join(rest)
     stages, value = read_stages(src, n, value)
+    topped, rest = (), []
+    for p in _phrases(value):                           # 'topped with iron blocks then beacons'
+        m = re.fullmatch(r'(?:with an? finial of|finial of|topped with|capped with|tipped with) (.+)', p)
+        if m and topped:
+            _err(src, n, f"'{p}': say what tops the spire once, its layers joined with 'then'")
+        if m:
+            topped = tuple(_block(src, n, b.strip()) for b in re.split(r'\bthen\b', m[1]))
+        else:
+            rest.append(p)
+    value = ', '.join(rest)
     sided, rest = None, []
     for p in _phrases(value):
         m = re.fullmatch(SIDED, p)
@@ -251,6 +263,9 @@ def read_roof(src, n, value):
     if stages and flush:
         _err(src, n, "a spire in stages has no eave of its own: its first stage stands on the walls, or say how "
                      "far out, like 'the first 1 out'")
+    if topped and kind != 'spire' and not deck:
+        _err(src, n, "a finial tops a spire: write it like 'roof: spire, deepslate tiles, topped with "
+                     "polished diorite then amethyst block'")
     if ring_rows and kind != 'spire' and not deck:
         _err(src, n, "only a spire climbs in rings: write it like 'roof: spire, deepslate tiles, 3 rows a ring'")
     if on_deck and (kind != 'flat' or not parapet):
@@ -265,7 +280,7 @@ def read_roof(src, n, value):
                 wing_shed=bool(wing_shed),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
                 crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), crow_block=crow_block, coping=coping,
-                parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons, eaves_up=bool(eaves_up), ring_rows=ring_rows or 2, stages=stages,
+                parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons, eaves_up=bool(eaves_up), ring_rows=ring_rows or 2, stages=stages, topped=topped,
                 corbel_block=corbel_block and _block(src, n, corbel_block), **(deck or {}), **on_deck)
 
 
@@ -522,6 +537,8 @@ def build_roof(w, box, roof, keep_out=lambda x, z: False):
         _spire_on(w, deck, roof)
     else:
         _roof_on(w, deck, roof, keep_out)
+    if roof.style == 'spire':
+        top_with(w, roof, spire_top_cells(w, deck.x0, deck.x1, deck.z0, deck.z1, roof.ridge_y), roof.ridge_y)
     ring = [c for c in rim(deck) if not keep_out(*c)]
     if roof.parapet:
         raise_parapet(w, ring, deck.top + 1, roof.parapet_rows, box.walls_of(box.storeys - 1))
@@ -606,9 +623,12 @@ def build_deck_spire(w, top, roof, walls):
             w.fill(x, y, z, x, y + roof.drum, z, walls)
         y += roof.drum
     deck, roof.ridge_y = roof.ridge_y, 0
-    on = Roof('spire', roof.spire_block, solid=roof.solid, ring_rows=roof.ring_rows, stages=roof.stages)
+    on = Roof('spire', roof.spire_block, solid=roof.solid, ring_rows=roof.ring_rows, stages=roof.stages,
+              topped=roof.topped)
     under = Box(d, d, 1, x0=x0, z0=z0, base=y)          # its top row y: the spire starts above it
     _stages_on(w, under, on, under.top + 1) if on.stages else _spire_on(w, under, on)
+    top_with(w, on, spire_top_cells(w, x0, x0 + d - 1, z0, z0 + d - 1, on.ridge_y), on.ridge_y)
+    roof.finial_top = on.finial_top
     roof.ridge_y, roof.spire_top = deck, on.ridge_y
 
 
@@ -735,11 +755,9 @@ def _roof_on_plan(w, box, b, roof):
     parapet, the walls' block a row up round the ring and slabs inside it
     (over a floor under the roof, that floor is the deck: only the
     parapet); or a cone (see _cone_on)."""
-    if roof.style == 'spire' and roof.stages:          # over a floor under the roof, from its top row
-        _stages_on(w, b, roof, b.top + (0 if box.lid else 1))
-        return
-    if roof.style == 'spire':
-        _cone_on(w, b, roof)
+    if roof.style == 'spire':                          # in stages over a floor under the roof, from its top row
+        _stages_on(w, b, roof, b.top + (0 if box.lid else 1)) if roof.stages else _cone_on(w, b, roof)
+        top_with(w, roof, spire_top_cells(w, b.x0, b.x1, b.z0, b.z1, roof.ridge_y), roof.ridge_y)
         return
     y, walls = b.top + 1, box.walls_of(box.storeys - 1)
     ring = {(x, z) for x, z, _ in plan_rim(b)}
@@ -870,6 +888,27 @@ def _stages_on(w, b, roof, y):
             y += 1
     if roof.solid:                                      # filled under its stages, down to its first row
         fill_solid(w, {c: _column_top(w, c, y0, roof.ridge_y) for c in cols}, y0, full)
+
+
+def top_with(w, roof, cells, y):
+    """A finial: on the spire's top cells (x, z) in row y, its layers
+    (roof.topped) one a row, bottom up, each a block in on every side from
+    the one under it while it is wider than 2, else as wide."""
+    if not roof.topped or not cells:
+        return
+    xs, zs = [c[0] for c in cells], [c[1] for c in cells]
+    x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
+    for block in roof.topped:
+        if x1 - x0 >= 2 and z1 - z0 >= 2:
+            x0, x1, z0, z1 = x0 + 1, x1 - 1, z0 + 1, z1 - 1
+        y += 1
+        w.fill(x0, y, z0, x1, y, z1, block)
+    roof.finial_top = y
+
+
+def spire_top_cells(w, x0, x1, z0, z1, y):
+    """The cells holding a block in row y over x0..x1, z0..z1: a spire's top."""
+    return [(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1) if w.get(x, y, z)]
 
 
 def _column_top(w, c, y0, y1):

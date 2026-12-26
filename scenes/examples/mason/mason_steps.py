@@ -123,6 +123,9 @@ def on_the_ground(b, lb):
 def roof_point(b):
     """The middle of the roof's front (or left) slope, for its label."""
     x, r = b.box, b.roof
+    if r.finial_top:                                  # the finial on the spire's top, in the middle
+        sx, sz, d = deck_spire_square(x.storey_box(x.storeys - 1), r) if r.spire else (x.x0, x.z0, x.width)
+        return (sx + d / 2, r.finial_top + 0.5, sz + d / 2)
     if r.spire:                                       # the spire's eave, over the middle of its front
         sx, sz, d = deck_spire_square(x.storey_box(x.storeys - 1), r)
         return (sx + d / 2, r.ridge_y + r.drum + 2.5, sz)           # its first ring's front, over the merlons
@@ -149,6 +152,8 @@ def roof_point(b):
 
 def roof_fact(roof, box=None):
     """What Mason worked out about a roof, for its label."""
+    if roof.finial_top:
+        return f'its point at y = {roof.spire_top or roof.ridge_y}, the finial to y = {roof.finial_top}'
     if roof.spire:
         return f'its point at y = {roof.spire_top}'
     if roof.deck_roof:
