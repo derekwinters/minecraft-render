@@ -360,6 +360,12 @@ class TestViewerHandPlaced(unittest.TestCase):
             r = export(self.world(), os.path.join(d, 'yard'), ('litematic', 'nbt', 'html'),
                        placement=Placement(offset=off), quiet=True)
             data = _viewer_json(os.path.join(d, 'yard_viewer.html'))
+            with open(os.path.join(d, 'yard_viewer.html')) as f:
+                html = f.read()
+            # a show / hide toggle for them, shown only when the build has some
+            self.assertIn('Show hand-placed items (entities, decor)', html)
+            self.assertIn('id="showhand" checked', html)
+            self.assertIn("if (D.hand_total) $('handrow').hidden = false;", html)
             hand = _hand_items(data)
             self.assertEqual(hand[(101, 61, -19)], 'armor_stand')
             self.assertEqual(len(hand), 6)

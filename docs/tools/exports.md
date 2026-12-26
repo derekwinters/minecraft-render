@@ -99,6 +99,11 @@ on an otherwise empty top layer), only the layer slider's range grows to
 reach it. `Model.extras` holds them (position -> library name); the files
 never do.
 
+When a build has any such items, a "Show hand-placed items (entities,
+decor)" checkbox sits under "this layer only", checked by default.
+Unchecking it hides them from the view and from hover and click picking;
+the "Place by hand" list stays, greyed out.
+
 ## Reproducible files
 
 The same world gives the same bytes. NBT files are gzip with `mtime=0`, and
