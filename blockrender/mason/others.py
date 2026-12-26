@@ -18,6 +18,7 @@ other's walls; above them, and in the shared wall, the house's blocks
 win.
 """
 from .reading import _err, _hint
+from .site import Against
 
 EXAMPLE = '{0} box: 4 wide, 3 deep, 3 tall'
 
@@ -35,6 +36,30 @@ def check_other(src, title, facts, groups):
     for word, what in (('cellar', 'a cellar'), ('sunk', 'a sunk floor')):
         if word in facts:
             _err(src, facts[word][0], f"a second building can't have {what} so far: give it to the house")
+
+
+def in_order(src, groups):
+    """The second buildings' names, each after the one it stands against
+    ('lean-to at: against the shed, right' comes after the shed)."""
+    names = [t for t in groups if t]
+    on = {t: groups[t]['at'][1].who for t in names
+          if 'at' in groups[t] and isinstance(groups[t]['at'][1], Against) and groups[t]['at'][1].who != 'house'}
+    for t, who in on.items():
+        n = groups[t]['at'][0]
+        if who == t:
+            _err(src, n, f"the {t} can't stand against itself: name the house or another building")
+        if who not in groups:
+            near = _hint(who, ['house'] + names)
+            _err(src, n, f"there is no building called '{who}' to stand against.{near}")
+    done = []
+    while len(done) < len(names):
+        ready = [t for t in names if t not in done and on.get(t, 'house') in done + ['house']]
+        if not ready:
+            t = next(t for t in names if t not in done)
+            _err(src, groups[t]['at'][0], f"the {t} and the {on[t]} each stand against the other: "
+                                          f"stand one of them somewhere else")
+        done += ready[:1]
+    return done
 
 
 def check_on_roof(house, box, fail):
@@ -75,9 +100,12 @@ def stand_beside(src, house, others, title, facts, ground):
                     _err(src, n, f"the {title} runs into the {who}: two buildings may share a wall, "
                                  f"no more; move it with '{title} at:'")
     w = house.world
-    shut(house, footprint(b))
+    built = [house] + [o for t, o in others.items() if t != title and not o.on_roof]   # stood before it
+    for o in built:
+        shut(o, footprint(b), w)
     mine = {(x, z) for x0, x1, z0, z1 in footprint(b) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
-    theirs = {(x, z) for x0, x1, z0, z1 in footprint(house) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
+    theirs = {(x, z) for o in built for x0, x1, z0, z1 in footprint(o)
+              for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
     for x, y, z in [p for p in w.blocks if (p[0], p[2]) in mine - theirs and 0 <= p[1] <= b.box.top]:
         w.remove(x, y, z)                               # the house's eaves stop at its walls
     for pos, blk in b.world.items():
@@ -91,10 +119,10 @@ def stand_beside(src, house, others, title, facts, ground):
                 w.remove(x, y + k, z)
 
 
-def shut(house, boxes):
-    """No window of the house opens onto another building: where a wall is
-    shared (the strip its box shares with one of `boxes`), the house's
-    windows there are its walls."""
+def shut(house, boxes, world):
+    """No window of a building (`house`) opens onto another: where a wall is
+    shared (the strip its box shares with one of `boxes`), its windows
+    there are its walls, in the site's `world`."""
     x, win = house.box, house.windows
     if not win:
         return
@@ -103,6 +131,6 @@ def shut(house, boxes):
     for wx, wy, wz in win.cells:
         i = int(x.storeys > 1 and wy >= x.storey_base(1))   # the window's storey
         for y in range(wy, wy + win.of(i, 'tall')):
-            got = house.world.get(wx, y, wz)
+            got = world.get(wx, y, wz)
             if (wx, wz) in strip and (got is None or got.name == win.block):
-                house.world.put(wx, y, wz, x.walls_of(i))
+                world.put(wx, y, wz, x.walls_of(i))

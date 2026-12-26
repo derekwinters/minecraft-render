@@ -1,0 +1,27 @@
+# Step 82: the step 62 house with its shed moved to the back left corner
+# of the yard ('shed at: back left') and a back room against the house's
+# back wall, at its right end ('room at: against the house, back right'):
+# neither placed by hand. A corner of the plot stands inside the lane; a
+# room against a wall shares it, its right side in line with the house's.
+site: 1x1 chunks
+at: 6 from left, 6 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+shed box: 3 wide, 2 deep, 3 tall
+shed at: back left
+shed walls: spruce
+shed door: front, spruce
+shed roof: shed, spruce
+room box: 4 wide, 3 deep, 3 tall
+room at: against the house, back right
+room raised: 1 block on cobblestone
+room walls: cobblestone
+room corners: oak logs
+room windows: 1 per wall, glass panes
+room roof: shed, dark oak, high at the front

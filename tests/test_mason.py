@@ -4505,6 +4505,59 @@ class RefinementAfterStep81(unittest.TestCase):
         self.assertIsNone(w.get(k.x0 + 1, k.top + 2, k.z0 + 1))                   # no roof
 
 
+class Step82ByTheLotCorner(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step82_by_the_lot_corner.mason'))
+
+    def test_a_shed_in_the_back_left_corner_inside_the_lane(self):
+        x = self.b.others['shed'].box                    # the lane 2, the eaves 1
+        self.assertEqual((x.x0, x.x1, x.z0, x.z1), (3, 5, 11, 12))
+
+    def test_a_room_against_the_houses_back_wall_at_its_right_end(self):
+        h, x = self.b.box, self.b.others['room'].box
+        self.assertEqual((x.x1, x.z0), (h.x1, h.z1))       # sharing the wall, its right side in line
+        self.assertEqual((x.x0, x.z1), (h.x1 - 3, h.z1 + 2))
+        self.assertEqual(self.b.world.get(h.x1 - 2, 2, h.z1).name, 'stone_bricks')   # the house's wall, shared
+
+    def test_every_corner_and_side_of_the_plot(self):
+        for spot, want in (('front left', (1, 1)), ('front right', (11, 1)), ('back left', (1, 11)),
+                           ('back right', (11, 11)), ('front', (6, 1)), ('back', (6, 11)), ('left', (1, 6)),
+                           ('right', (11, 6)), ('the back right corner', (11, 11)),
+                           ('back right of the site', (11, 11)), ('right back', (11, 11))):
+            b = compile_text(f'box: 4 wide, 4 deep, 3 tall\nroof: gable\nat: {spot}\n')
+            self.assertEqual((b.box.x0, b.box.z0), want, spot)
+        b = compile_text('box: 4 wide, 4 deep, 3 tall\nat: back right\nyard: grass, gravel lane 2 wide\n')
+        self.assertEqual((b.box.x0, b.box.z0), (10, 10))           # no roof, no eaves: on the lane's edge
+
+    def test_room_for_a_patio_steps_and_a_chimney(self):
+        b = compile_text('box: 4 wide, 4 deep, 3 tall\nraised: 1\npatio: front, 2 deep\nchimney: left\n'
+                         'at: front left\n')
+        self.assertEqual((b.box.x0, b.box.z0), (1, 3))             # the chimney; the patio and a step
+
+    def test_every_wall_and_end_of_another_building(self):
+        base = 'box: 7 wide, 5 deep, 4 tall\nat: 5 from left, 5 from front\nshed box: 3 wide, 2 deep, 3 tall\n'
+        for said, want in (('back right', (9, 9)), ('back left', (5, 9)), ('back', (7, 9)),
+                           ('front left', (5, 4)), ('front right', (9, 4)), ('right front', (11, 5)),
+                           ('right back', (11, 8)), ('left back', (3, 8)), ('left', (3, 6)),
+                           ('right', (11, 6)), ('the back wall, at the right end', (9, 9))):
+            b = compile_text(base + f'shed at: against the house, {said}\n')
+            o = b.others['shed'].box
+            self.assertEqual((o.x0, o.z0), want, said)
+
+    def test_errors(self):
+        base = 'box: 7 wide, 5 deep, 4 tall\nat: 5 from left, 5 from front\nshed box: 3 wide, 2 deep, 3 tall\n'
+        for text, said in ((base + 'shed at: against the house\n', 'say which wall of the house'),
+                           (base + 'shed at: against the house, back front\n', 'its left or right'),
+                           (base + 'shed at: against the house, left right\n', 'its front or back'),
+                           (base + 'shed at: against the hose, back\n', "Did you mean 'house'?"),
+                           (base + 'shed at: against the shed, back\n', "can't stand against itself"),
+                           (base + 'shed at: against, back\n', 'say which building'),
+                           ('box: 7 wide, 5 deep, 4 tall\nat: against the house, back\n', 'the house stands on its own')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

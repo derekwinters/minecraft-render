@@ -50,11 +50,13 @@ brick box in the middle of a one-chunk plot of grass.
   is oak log, `stone brick` is stone bricks), and a wood alone means its
   planks (`oak` is oak planks).
 - A second building on the same site has lines of its own, each starting
-  with its name: `shed box: 3 wide, 2 deep, 3 tall`, `shed at: 3 from
-  left, 3 from front`, `shed roof: shed, spruce` (see [How a second
-  building is built](#how-a-second-building-is-built)). The lines with no
-  name are the house; `site:`, `theme:` and `yard:` are said once, for
-  every building.
+  with its name: `shed box: 3 wide, 2 deep, 3 tall`, `shed at: back
+  left`, `shed roof: shed, spruce` (see [How a second building is
+  built](#how-a-second-building-is-built)). The lines with no name are the
+  house; `site:`, `theme:` and `yard:` are said once, for every building.
+  A building stands by a corner of the plot (`at: back left`) or against
+  another (`room at: against the house, back right`), so no position is
+  worked out by hand.
 - A mistake stops Mason with the file name and line number, for example
   `house.mason:3: unknown word 'colour'. Words Mason knows: site, box, ...`.
 
@@ -67,7 +69,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. `set back 2 every 2 storeys` steps them in, tier by tier: every 2 storeys the walls stand 2 blocks further in on every side, the floor round them a terrace (`storeys: 6, set back 2 every 2 storeys`; `every storey` or left out, each storey; `stepping in` and `stepped in` are the same). |
 | `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
-| `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. A second building needs one, and may say `right of the house` (or `left of`, `behind`): against that wall, sharing it, or `on the roof`: on the house's flat roof, in the middle of its deck (see [How a second building is built](#how-a-second-building-is-built)). |
+| `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. A corner of the plot stands it there, inside the lane, with room for its eaves (`at: back right`; `front left`, `front right`, `back left`; `the back right corner of the site` is the same), and an edge stands it in that edge's middle (`at: back`; `front`, `left`, `right`). A second building needs one, and may say `against the house, back right`: against the house's back wall, sharing it, at its right end, its right side in line with the house's: the wall first, then which end of it (`against the house, right back` is the right wall at its back end), or the wall alone for its middle (`against the house, back`); any other building may be named in place of the house (`against the shed, right`). `against: house, back right` is the same line, written short. `right of the house` (or `left of`, `behind`) is against that wall at its front (behind: its left) end, and `on the roof` on the house's flat roof, in the middle of its deck (see [How a second building is built](#how-a-second-building-is-built)). |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio); `under the whole site` digs it under the whole plot instead, its walls on the site's edge (`cellar: 4 tall, under the whole site`; `under the whole plot`, `under the site` are the same). A block on the line makes its walls and floor of that block, not the house's walls' and floor's (`cellar: 4 tall, under the whole site, deepslate bricks`; `of deepslate bricks` is the same). A box can be sunk or have a cellar, not both. `basement:`, `vault:` and `undercroft:` are `cellar:`. |
@@ -1009,10 +1011,40 @@ A building is built exactly as a house is, from its own lines (any word
 but `site`, `theme` and `yard`), in the file's theme, so `shed walls:`
 left out is the theme's walls. It needs a box and an `at:`: where its
 front-left corner stands (a second building in the middle of the site
-would stand in the house), or `right of the house` (`left of the house`,
-`behind the house`; `against the house's right wall` is the same): its
-box against that wall of the house, sharing it, its front (or behind,
-its left side) in line with the house's. The name is any word or words that are not
+would stand in the house), a corner or an edge of the plot (`shed at:
+back left`, as for the house), or against another building:
+
+```
+room box: 4 wide, 3 deep, 3 tall
+room at: against the house, back right
+log store against: shed, right
+```
+
+`against the house, back right` stands its box against the house's back
+wall, sharing it (their boxes overlap by the wall's one block), at the
+wall's right end: its right side in line with the house's. The wall
+comes first, then the end: a front or back wall's ends are its left and
+right, a side wall's its front and back (`right back` is the right
+wall, at its back end). The wall alone stands it in the wall's middle
+(`against the house, back`; an odd block left over goes on the left or
+the front). The wall is the box's ground storey; a building may be named
+in place of the house (`against the shed, right`), and is then built
+first, whatever order the lines come in. `against: shed, right` is the
+same as `at: against the shed, right`. `right of the house` (`left of the
+house`, `behind the house`; `against the house's right wall` is the
+same) says it as before: against that wall, its front (or behind, its
+left side) in line with the house's, so `behind the house` is `against
+the house, back left`.
+
+A corner of the plot (`at: back right`) stands the building in that
+corner of the yard: inside the lane (or a yard set in from the edge),
+or with neither on the site's edge, with room on the plot for what
+stands out of its box: its eaves (a block, none on a flush side), a
+front patio and the steps off it, a step at a side or back door, a
+chimney outside, corners or towers standing out. A side alone (`at:
+back`) is the middle of that edge, the same room kept from it. The
+house may say it too (`at: back right`); a wing or a tower outside
+counts with its box. The name is any word or words that are not
 a Mason word (`shed`, `smokehouse`, `cold store`), and may start with
 `the`; `the shed roof:` is `shed roof:`.
 
@@ -1020,10 +1052,11 @@ The site's ground and the yard are laid once: a building's floor takes
 the place of the ground under it, and the yard's fence (or wall) and
 lane must keep clear of every building, as of the house. Two buildings
 may share a wall (their boxes overlap by one block, along a wall): the
-wall is the house's, with a door either of them puts in it, and no
-window of the house opens onto the other building (its windows there
-are wall). The house's eaves and verges stop at the other building's
-walls, up to their top; above them the house's blocks stay. A building may not run further
+wall is the house's (or the one built first's), with a door either of
+them puts in it, and no window of it opens onto the other building (its
+windows there are wall). The house's (or that building's) eaves and
+verges stop at the other building's walls, up to their top; above them
+its blocks stay. A building may not run further
 into another ("the shed runs into the house: two buildings may share a
 wall, no more"). It can't be sunk or have a cellar so far (the earth a
 cellar needs is laid under the whole site, with the house's).
@@ -2043,7 +2076,7 @@ its error messages) and how it is built (where its blocks go).
 | `tower.py` | `tower:`: the corner tower, and a corbelled turret. |
 | `chimney.py` | `chimney:`: the column, the hearth and the cap. |
 | `yard.py` | `yard:`: the ground round the house, the path, the lane round the site, the fence or wall and its gate. |
-| `others.py` | A second building (`shed box:`): what it needs, and standing it on the site beside the house, a wall shared at most. `words.py` reads the name in front of a line's word; `compiler.py` builds each building as it builds the house. |
+| `others.py` | A second building (`shed box:`): what it needs, the order they are built in (each after the one it stands against), and standing it on the site beside the house, a wall shared at most. `site.py` works out where `at: back right` and `against the house, back right` put it. `words.py` reads the name in front of a line's word; `compiler.py` builds each building as it builds the house. |
 
 A new word gets a file of its own, a line in `words.py`, and a step in
 `compiler.py` where it is laid out or built.
@@ -5728,3 +5761,37 @@ crenellated` on floors 2 thick. Cells in common with the Python small
 bank's: 0.82 of the two together. `tests/test_mason_bank_small.py`
 checks its body, storeys, towers, door and windows against
 `bank_small_kit.py`. No other file's blocks changed.
+
+### Step 82: by a corner of the lot, or against another building
+
+Stood a second building by a corner of the plot or against another
+building, with no position worked out by hand (#225):
+`step82_by_the_lot_corner.mason` is the step 62 house with its shed in
+the back left corner of the yard (`shed at: back left`) and a back room
+against the house's back wall, at its right end (`room at: against the
+house, back right`).
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `at: back right` | yes | `at:` is already where a building stands; a corner is said as the chimney and tower lines say one. |
+| `at: back`, `front`, `left`, `right` | yes | An edge's middle, the same vocabulary. |
+| `against the house, back right` | yes | The issue's; the wall first, then which end of it, so every wall and both its ends read the same way. |
+| `against the house, back` | yes | The wall alone: its middle. |
+| `against the shed, right` | yes | Any building, not only the house. |
+| `in the corner:`, `beside:`, `next to:` words | no | A second word for where a building stands; one line, `at:`, says it. |
+| `right back` for the back right corner of the plot | same | A corner of the plot has one meaning in either order. |
+
+| Choice | Why |
+|---|---|
+| inside the lane, with room for the eaves | The lane must be clear of the house's lowest rows; eaves off the plot would hang over the next one. |
+| room for a patio, steps, a chimney, corners or towers standing out | So `at: front left` works for any house, not just a plain box. |
+| against a wall: sharing it | As `right of the house` already did: the two boxes overlap by the wall, the house's wall stays. |
+| a building against another is built after it | The lines can come in any order. |
+
+Every earlier file still compiles to exactly the same blocks. A
+building's windows in a wall another building shares are now closed for
+every building, not only the house, and every building's eaves stop at
+the walls of one built after it; no earlier file has two second buildings
+sharing a wall, so none changes. The step pictures label a building
+stood this way in the plan and, behind the house, in a new view from
+behind.

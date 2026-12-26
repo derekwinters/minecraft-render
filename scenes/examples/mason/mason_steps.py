@@ -7,7 +7,7 @@ With no arguments it renders every .mason file in this folder (the theme*
 files to out/mason_<theme>_iso.png and _front.png only). Each
 step writes out/mason_<step>_iso.png, _front.png and _top.png (plus
 _section.png for a raised or sunk box or more than one storey, and
-_rear.png for a chimney at the back, a shed roof, a wing or a back door, _side.png for a patio, balcony or jetty, _inside.png
+_rear.png for a chimney at the back, a shed roof, a wing, a back door or a building stood behind the house, _side.png for a patio, balcony or jetty, _inside.png
 and _upper.png for stairs, _left.png or _right.png for a side door). Every
 dimension lives in the .mason file itself (all are proposals: this is a
 language example, not a building that exists).
@@ -22,6 +22,7 @@ from blockrender.world import World
 from blockrender.mason.walls import band_rows
 from blockrender.mason import CHUNK, compile_file
 from blockrender.mason.roof import deck_spire_square
+from blockrender.mason.site import Against, OnLot
 from blockrender.palette import STAIRS_FOR
 from blockrender.mason.theme import find_theme
 
@@ -119,12 +120,43 @@ def labels(b, view):
 def other_labels(b, view):
     """The labels of each other building on the site ('shed box: ...'): the
     ones quoting its own lines."""
-    out = [lb for title, o in b.others.items() for lb in _labels(o, view)
+    out = [lb for title, o in b.others.items() if view == 'top' or not behind(b, o) for lb in _labels(o, view)
            if lb.text.startswith(title + ' ') and 'the middle of the wall' not in lb.text]
     for o in b.others.values():                       # one on the roof: where it stands, on the deck
         if o.on_roof and view != 'top':
             x = o.box
             out.append(L(line(o, 'at', f'on the deck at y = {x.base}'), (x.x1 + 0.5, x.base + 0.5, x.z0), side='right'))
+    return out + [lb for o, lb in zip(placed(b), placed_labels(b)) if view == 'top' or view == 'iso' and not hidden(b, o)]
+
+
+def behind(b, o):
+    """A building stood behind the house's back wall ('at: back left'): its
+    front out of sight from the front, its own lines labelled in the plan."""
+    return isinstance(o.at, (OnLot, Against)) and o.box.z0 >= b.box.z1
+
+
+def hidden(b, o):
+    """A building stood behind the house, within its width: hidden from the
+    front, its labels go in the view from behind and the plan."""
+    return behind(b, o) and o.box.x0 <= b.box.x1 and o.box.x1 >= b.box.x0
+
+
+def placed(b):
+    """The other buildings stood by a corner of the plot or against another ('at: back right')."""
+    return [o for o in b.others.values() if isinstance(o.at, (OnLot, Against))]
+
+
+def placed_labels(b, rear=False):
+    """Each building stood by a corner of the plot or against another: its
+    `at:` line, at its roof, with where it came to stand (seen from behind,
+    `rear`, the house's left is on the picture's right)."""
+    out = []
+    for o in placed(b):
+        x = o.box
+        aim = (((x.x0 + x.x1 + 1) / 2, x.base + 1.5, x.z1 + 1) if rear else roof_point(o) if o.roof   # its back wall
+               else ((x.x0 + x.x1 + 1) / 2, x.top + 1, (x.z0 + x.z1 + 1) / 2))
+        out.append(L(line(o, 'at', f'x = {x.x0} to {x.x1}, z = {x.z0} to {x.z1}'), aim,
+                     side='left' if ((x.x0 + x.x1) / 2 < (b.box.x0 + b.box.x1) / 2) != rear else 'right'))
     return out
 
 
@@ -480,6 +512,7 @@ def rear_labels(b):
             out.append(L('Back step ' + ('down to' if b.plinth else 'up to') + ' the grass',
                          (sx + 0.5, sy + 0.5, sz + 0.5), side='left'))
     out += upper_door_labels(b, 'back')
+    out += placed_labels(b, rear=True)
     if b.wing:
         wb = b.wing.box
         out.append(L(line(b, 'wing', f'{b.wing.deep} out behind the box' if b.wing.cross else
@@ -924,7 +957,8 @@ def render_step(path):
                title=f'{title}: plan of the ground storey\'s walls, cut through the doors')
     shed = b.roof is not None and b.roof.style == 'shed'
     back_door = b.door is not None and ('back' in b.door.at or 'back' in b.door.up)
-    if (b.chimney and b.chimney.back) or shed or b.wing or back_door or b.box.weathered:   # look from behind
+    behind = any(o.box.z0 >= b.box.z1 for o in placed(b))   # a building stood behind the house
+    if (b.chimney and b.chimney.back) or shed or b.wing or back_door or b.box.weathered or behind:   # look from behind
         c = b.chimney                                 # a chimney in a side wall's middle: the other side
         right = b.wing.right if b.wing else not c or (c.wall != 'right' if c.wall else c.right)
         rear = only_new(b, rear_labels(b), new, own=True)

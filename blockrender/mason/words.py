@@ -35,6 +35,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'storeys': read_storeys,
     'stairs': read_stairs,
     'at': read_at,
+    'against': lambda src, n, value: read_at(src, n, 'against ' + value),   # 'against: house, back right'
     'raised': read_raised,
     'sunk': read_sunk,
     'cellar': read_cellar,
@@ -114,6 +115,9 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
 }.items() for word in words}
 
 
+LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'
+
+
 SHARED = {'theme': "the theme is the whole file's look", 'site': 'the site is shared by every building',
           'yard': 'the yard is the ground round every building'}   # words said once, for the whole site
 
@@ -174,8 +178,9 @@ def parse(text, src='<text>'):
     facts = {'': {}}
     for n, word, value, written, name in lines(text, src):
         mine = facts.setdefault(name, {})
-        if word in mine:
-            _err(src, n, f"'{written if name else word}' is already set on line {mine[word][0]}")
+        key = LINE_OF.get(word, word)
+        if key in mine:
+            _err(src, n, f"'{written if name else word}' is already set on line {mine[key][0]}")
         said = '' if value == 'yes' and word in LOOKS else value   # 'trim: yes': every part left out
-        mine[word] = (n, WORDS[word](src, n, said), value, written)
+        mine[key] = (n, WORDS[word](src, n, said), value, written)
     return facts

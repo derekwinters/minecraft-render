@@ -36,7 +36,7 @@ from .patio import Patio, build_deck, build_patio_roof, build_railing, check_sid
 from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
 from .reading import MasonError, _err
 from .roof import Roof, build_roof, check_deck_spire, check_spire, crenellate
-from .site import CHUNK, Site, beside, check_box_fits, check_box_on_site, lay_ground, place_house
+from .site import CHUNK, Against, OnLot, Site, against, beside, check_box_fits, check_box_on_site, lay_ground, on_lot, place_house
 from .stairs import Stairs, build_way_up, check_stairs
 from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower, check_standing_out, lay_out_outside_tower
@@ -45,7 +45,7 @@ from .walls import (build_band, build_crown, build_pilasters, build_posts, check
                     weather_walls)
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
-from .others import check_on_roof, check_other, footprint, stand_beside
+from .others import check_on_roof, check_other, footprint, in_order, stand_beside
 from .words import parse
 from .yard import Yard, build_fence, build_path, build_yard_ground, fence_to, lay_out_walks, lay_out_yard
 
@@ -81,6 +81,7 @@ class Build:
     title: str = ''       # a second building's name ('shed'); '' for the house
     others: dict = field(default_factory=dict)   # {name: Build} of each other building on the site
     on_roof: bool = False # a second building standing on the house's flat roof ('lookout at: on the roof')
+    at: object = None     # its `at:` line as read: (x, z), OnLot('back right'), Against(...), 'right', ...
 
 
 def compile_text(text, src='<text>', folder=None):
@@ -99,9 +100,10 @@ def compile_text(text, src='<text>', folder=None):
     site = facts['site'][1] if 'site' in facts else Site(CHUNK, CHUNK)
     house, ground = _house(src, facts, looks, name, site)
     others = {}
-    for title, mine in groups.items():
+    for title in in_order(src, groups):                 # a building against another after it
+        mine = groups[title]
         check_other(src, title, mine, groups)
-        others[title] = _house(src, mine, looks, name, site, title, house)[0]
+        others[title] = _house(src, mine, looks, name, site, title, house, others)[0]
         stand_beside(src, house, others, title, mine, ground)
     house.others = others
     yard, w, box = house.yard, house.world, house.box
@@ -115,7 +117,7 @@ def compile_text(text, src='<text>', folder=None):
     return house
 
 
-def _house(src, facts, looks, name, site, title='', house=None):
+def _house(src, facts, looks, name, site, title='', house=None, others=None):
     """Build one building: the house (with the site's ground and yard), or
     the building called `title` (beside `house`) -> (its Build, the site's ground blocks
     {(x, y, z): Block} laid before the house, for the house)."""
@@ -132,13 +134,18 @@ def _house(src, facts, looks, name, site, title='', house=None):
     # ---- Lay out: the box and its wing, and where they stand.
     box, wing = got['box'], got.get('wing')
     on_roof = got.get('at') == 'roof'                   # on the house's deck (others.py)
-    if isinstance(got.get('at'), str):                  # 'right of the house'
+    at = got.get('at')
+    if isinstance(at, (str, Against)):                  # 'right of the house', 'against the house, back right'
         if not house:
-            fail('at', "the house stands on its own: say where, like 'at: 4 from left, 5 from front'; "
-                       "'right of the house' and 'on the roof' are for a second building")
+            fail('at', "the house stands on its own: say where, like 'at: 4 from left, 5 from front' or "
+                       "'at: back right'; 'right of the house', 'against the house' and 'on the roof' are for a "
+                       "second building")
         if on_roof:
             check_on_roof(house, box, fail)
-        got['at'] = beside(house.box, box, got['at'])
+        if isinstance(at, Against):
+            got['at'] = against((house if at.who == 'house' else others[at.who]).box, box, at)
+        else:
+            got['at'] = beside(house.box, box, at)
     box.storeys, box.setback, box.setback_every = got.get('storeys', (1, 0, 1))
     check_half_storey(box, fail)
     dress_box(box, got, theme, fail)                    # walls, floor, corners
@@ -146,6 +153,8 @@ def _house(src, facts, looks, name, site, title='', house=None):
     lay_out_jetty(box, got, fail)
     check_box_fits(site, box, fail)
     check_wing_size(site, box, wing, fail)
+    if isinstance(at, OnLot):                           # 'at: back right': that corner of the plot
+        got['at'] = on_lot(site, house.yard if house else got.get('yard'), box, got, at.spot)
     place_house(site, box, wing, got.get('at'), got.get('tower'))
     check_jetty_fits(site, box, fail)
     check_corners_out(site, box, wing, fail)
@@ -283,7 +292,7 @@ def _house(src, facts, looks, name, site, title='', house=None):
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
-                 themed=themed, yard=yard, title=title, on_roof=on_roof), ground
+                 themed=themed, yard=yard, title=title, on_roof=on_roof, at=at), ground
 
 
 def given_by_theme(got, theme, looks, name, fail):
