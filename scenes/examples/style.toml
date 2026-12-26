@@ -1027,6 +1027,17 @@ outputs = [
   { glob = "out/mason_step69_gate_placed_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step69b-wide-gate-round-the-path"
+title = "Mason step 69b: a wide gate round the path"
+scene = [{ path = "mason/mason_steps.py", args = ["step69b_wide_gate_round_the_path"] }]
+outputs = [
+  { glob = "out/mason_step69b_wide_gate_round_the_path_iso.png", caption = "Isometric view: the walled paddock's gates 3 wide, 4 from the left edge, the dirt path through their middle to the door" },
+  { glob = "out/mason_step69b_wide_gate_round_the_path_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step69b_wide_gate_round_the_path_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step69b_wide_gate_round_the_path_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

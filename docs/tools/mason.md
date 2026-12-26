@@ -4595,3 +4595,18 @@ in line with the front door (the middle of the house with none).
 | the gate stands between the yard's front corners | A gate in a corner has no fence to hang on. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 69
+
+Walled the step 69 paddock and gave it its path again
+(`step69b_wide_gate_round_the_path.mason`): `gate 3 wide, 4 from left`
+round a 1-wide path to the door, which comes in through the gate's
+middle block.
+
+| Before | After | Why |
+|---|---|---|
+| `gate 3 from front`: "'...' is extra" | "the gate hangs in the yard's front edge, so count it from the left or right edge of the site" | The gate is in the front edge; only a count along it says where. |
+| the gate's label said "where the path comes in" | "3 wide, x = 4 to 6" for a gate with a width or a place | The label says what Mason worked out. |
+| a path in a wider gate | in the gate's middle, the extra block on the left | As a path is centred on the steps. |
+
+Every earlier file still compiles to exactly the same blocks.

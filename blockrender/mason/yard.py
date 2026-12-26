@@ -8,7 +8,9 @@ the edge` sets the yard in as far with no lane, its ground all round), and a fen
 round the yard (`along the front`: on its front edge only; `along the
 front and left`: those sides), open where the path comes in, running
 from there round each way until it meets a building (`fence to the
-lean-to`: its back edge along that building's front); `gate` hangs a fence gate there. Each part is a noun with its block in front (`spruce fence`) or
+lean-to`: its back edge along that building's front); `gate` hangs a fence gate there
+(`gate 2 wide, 9 from left`: that wide, its left block 9 from the site's
+left edge, the path coming in through it). Each part is a noun with its block in front (`spruce fence`) or
 after `of` (`fence of spruce`), and a size (`3 wide path`, `lane 2 wide`).
 `walled` in place of a fence is a wall of the house's walls, its foot the
 bottom row, 2 tall unless the line says (`walled with stone bricks, 3
@@ -121,6 +123,9 @@ def read_yard(src, n, value):
             yard.gate_at, p = (m[3], int(m[2])), m[1] or ''
             if not p:
                 continue
+        if re.search(r'\bgated?\b.*\b\d+(?: blocks?)? from (?:the )?(?:front|back)\b', p):
+            _err(src, n, f"'{p}': the gate hangs in the yard's front edge, so count it from the left or "
+                         f"right edge of the site, like 'gate 2 wide, 9 from left'")
         got = _noun_phrase(p)
         if re.fullmatch(r'\d+ (wide|tall|high)', p):    # a size on its own: said for a part below
             sizes.append(p)

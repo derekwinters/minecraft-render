@@ -3877,6 +3877,21 @@ class Step69GatePlaced(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep69(unittest.TestCase):
+    def test_a_wide_gate_round_the_path(self):
+        b = compile_file(os.path.join(STEPS, 'step69b_wide_gate_round_the_path.mason'))
+        y = b.yard
+        self.assertEqual([x for x, _ in y.gap], [4, 5, 6])
+        self.assertEqual({x for x, _ in y.paths}, {5})                            # through its middle
+        self.assertEqual({b.world.get(x, 0, 2).name for x in (4, 5, 6)}, {'oak_fence_gate'})
+        self.assertEqual(b.world.get(3, 1, 2).name, 'stone_bricks')
+
+    def test_counted_from_the_front_points_to_left_or_right(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'yard: oak fence, gate 3 from front\n')
+        self.assertIn('from the left or right edge', str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

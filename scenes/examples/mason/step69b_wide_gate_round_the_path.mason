@@ -1,0 +1,14 @@
+# Step 69b: the step 69 house's paddock walled, its dirt path back to the
+# door through a gate 3 wide hung 4 from the site's left edge ('gate 3
+# wide, 4 from left'): the gate is wider than the path, which comes in
+# through its middle block, in line with the door.
+site: 1x1 chunks
+at: 2 from left, 9 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, 2 in from the edge, walled along the front and left, gate 3 wide, 4 from left
