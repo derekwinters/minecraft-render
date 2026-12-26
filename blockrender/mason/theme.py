@@ -91,7 +91,10 @@ def load_theme(path):
         text = f.read()
     got = {} if src == 'plain.theme' else load_theme(os.path.join(HERE, 'themes', 'plain.theme'))
     said = {}
-    for n, word, value, _ in lines(text, src):
+    for n, word, value, written, name in lines(text, src):
+        if name:
+            _err(src, n, f"a theme says what parts are made of, for every building: write '{word}:', "
+                         f"not '{written}:'")
         if word not in LOOKS:
             _err(src, n, f"a theme says what parts are made of, and '{word}:' is not one of them. "
                          f"A theme can set: {', '.join(LOOKS)}")

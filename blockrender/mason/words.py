@@ -105,9 +105,37 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
 }.items() for word in words}
 
 
+SHARED = {'theme': "the theme is the whole file's look", 'site': 'the site is shared by every building',
+          'yard': 'the yard is the ground round every building'}   # words said once, for the whole site
+
+
+def _known(word):
+    """'window' -> 'windows', 'stories' -> 'storeys': the word Mason knows by
+    this name (or one that belongs on another line), else the word as it is."""
+    word = SAME_AS.get(word, word)                      # 'stories:' is 'storeys:'
+    for other in (word + 's', word.removesuffix('s')):  # 'window:' is 'windows:', 'sills:' 'sill:'
+        if word not in WORDS and word not in PART_OF and (other in WORDS or other in PART_OF):
+            word = other
+    return word
+
+
+def _named(written):
+    """'shed roof' -> ('shed', 'roof'): a line of a second building starts
+    with the building's name; any other line -> ('', its word)."""
+    word = _known(written)
+    if word in WORDS or word in PART_OF or ' ' not in written:
+        return '', word
+    name, _, last = written.rpartition(' ')
+    name = name.removeprefix('the ')
+    if _known(last) not in WORDS or _known(name) in WORDS:
+        return '', word                                 # 'porch roofs', 'colour scheme': not a building's line
+    return name, _known(last)
+
+
 def lines(text, src):
     """Each line of Mason text that says something -> (line number, word,
-    what it says, the word as written); stops on a word Mason doesn't know."""
+    what it says, the word as written, the building's name: '' for the
+    house, 'shed' for 'shed roof:'); stops on a word Mason doesn't know."""
     for n, line in enumerate(text.splitlines(), 1):
         line = line.split('#', 1)[0].strip().lower()
         if not line:
@@ -116,27 +144,29 @@ def lines(text, src):
         written, value = written.strip(), value.strip()
         if not colon:
             _err(src, n, f"'{line}' needs a colon, like 'box: ...'")
-        word = SAME_AS.get(written, written)                # 'stories:' is 'storeys:'
-        for other in (word + 's', word.removesuffix('s')):   # 'window:' is 'windows:', 'sills:' 'sill:'
-            if word not in WORDS and word not in PART_OF and (other in WORDS or other in PART_OF):
-                word = other
+        name, word = _named(written)
         if word in PART_OF:
             _err(src, n, PART_OF[word])
         if word not in WORDS:
             _err(src, n, f"unknown word '{word}'.{_hint(word, WORDS)} "
                          f"Words Mason knows: {', '.join(WORDS)}")
+        if name and word in SHARED:
+            _err(src, n, f"{SHARED[word]}: write '{word}:' once, with no building's name in front")
         if not value:
-            _err(src, n, f"'{word}:' needs something after the colon"
+            _err(src, n, f"'{written if name else word}:' needs something after the colon"
                          + (", or 'yes' for the theme's block" if word in LOOKS else ''))
-        yield n, word, value, written
+        yield n, word, value, written, name
 
 
 def parse(text, src='<text>'):
-    """Read Mason text into {word: (line number, value, value as written, word as written)}."""
-    facts = {}
-    for n, word, value, written in lines(text, src):
-        if word in facts:
-            _err(src, n, f"'{word}' is already set on line {facts[word][0]}")
+    """Read Mason text into {building's name: {word: (line number, value,
+    value as written, word as written)}}: '' is the house, and each other
+    name a second building on the same site ('shed box: ...')."""
+    facts = {'': {}}
+    for n, word, value, written, name in lines(text, src):
+        mine = facts.setdefault(name, {})
+        if word in mine:
+            _err(src, n, f"'{written if name else word}' is already set on line {mine[word][0]}")
         said = '' if value == 'yes' and word in LOOKS else value   # 'trim: yes': every part left out
-        facts[word] = (n, WORDS[word](src, n, said), value, written)
+        mine[word] = (n, WORDS[word](src, n, said), value, written)
     return facts

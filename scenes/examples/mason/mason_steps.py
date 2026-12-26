@@ -106,9 +106,17 @@ def line(b, word, extra=''):
 
 
 def labels(b, view):
-    """A few labels: the site's edge, the box, and each part the file adds."""
-    out = _labels(b, view)
+    """A few labels: the site's edge, the box, and each part the file adds,
+    and each other building's own lines."""
+    out = _labels(b, view) + other_labels(b, view)
     return on_edges(out) if view == 'front' else out
+
+
+def other_labels(b, view):
+    """The labels of each other building on the site ('shed box: ...'): the
+    ones quoting its own lines."""
+    return [lb for title, o in b.others.items() for lb in _labels(o, view)
+            if lb.text.startswith(title + ' ')]
 
 
 def _labels(b, view):
@@ -655,6 +663,7 @@ def label_word(b, lb):
     """The file line a label belongs to: the one it quotes, or for a computed
     label, the line that made it ('Post' belongs to the balcony or patio)."""
     said = {written: word for word, written in b.words.items()}
+    said.update({o.words[word]: f'{title} {word}' for title, o in b.others.items() for word in o.words})
     head = lb.text.split(':')[0].removesuffix(' (theme)')
     if head in said:
         return said[head]
@@ -679,10 +688,12 @@ def new_lines(path, b):
     """The lines a step adds or changes against the step it builds on (all of
     them for the first step)."""
     parent = parent_of(path)
+    mine = {f'{t} {word}': said for t, o in b.others.items() for word, said in o.said.items()}
     if parent is None:
-        return set(b.said) | set(b.themed)
-    was = compile_file(parent).said
-    return {word for word, said in b.said.items() if was.get(word) != said}
+        return set(b.said) | set(b.themed) | set(mine)
+    a = compile_file(parent)
+    was = a.said | {f'{t} {word}': said for t, o in a.others.items() for word, said in o.said.items()}
+    return {word for word, said in (b.said | mine).items() if was.get(word) != said}
 
 
 def only_new(b, labs, new, own=False):

@@ -862,6 +862,17 @@ outputs = [
   { glob = "out/mason_step61b_even_spire_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step62-two-buildings"
+title = "Mason step 62: two buildings on one site"
+scene = [{ path = "mason/mason_steps.py", args = ["step62_two_buildings"] }]
+outputs = [
+  { glob = "out/mason_step62_two_buildings_iso.png", caption = "Isometric view: the step 60 house and a spruce shed of its own on one site, inside one fence" },
+  { glob = "out/mason_step62_two_buildings_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step62_two_buildings_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step62_two_buildings_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

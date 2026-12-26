@@ -44,6 +44,7 @@ from .trim import build_trim, lay_out_arches
 from .walls import build_band, build_pilasters, build_posts, check_corners_out, dress_box, weather_walls
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
+from .others import check_other, stand_beside
 from .words import parse
 from .yard import Yard, build_fence, build_path, build_yard_ground, lay_out_yard
 
@@ -76,12 +77,43 @@ class Build:
     theme: str = 'plain'  # the theme's name
     themed: dict = field(default_factory=dict)   # {word: what the theme's line says}, for each part it gave
     yard: Yard | None = None
+    title: str = ''       # a second building's name ('shed'); '' for the house
+    others: dict = field(default_factory=dict)   # {name: Build} of each other building on the site
 
 
 def compile_text(text, src='<text>', folder=None):
     """Compile Mason text into a Build (the parts and a World of blocks).
-    `folder` is where the file is, the first place a theme is looked for."""
-    facts = parse(text, src)
+    `folder` is where the file is, the first place a theme is looked for.
+    Lines starting with a building's name ('shed box: ...') are a second
+    building on the same site (others.py): each is built as a house is,
+    then stood on the site beside the house."""
+    groups = parse(text, src)
+    facts = groups.pop('')
+    line = {word: fact[0] for word, fact in facts.items()}
+    name = facts['theme'][1] if 'theme' in facts else 'plain'
+    looks = load_theme(find_theme(src, line.get('theme', 0), name, folder))
+    if 'box' not in facts:
+        raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall'")
+    site = facts['site'][1] if 'site' in facts else Site(CHUNK, CHUNK)
+    house, ground = _house(src, facts, looks, name, site)
+    others = {}
+    for title, mine in groups.items():
+        check_other(src, title, mine, groups)
+        others[title] = _house(src, mine, looks, name, site, title)[0]
+        stand_beside(src, house, others, title, mine, ground)
+    house.others = others
+    yard, w, box = house.yard, house.world, house.box
+    if yard:                                            # round every building
+        walled = build_fence(src, line['yard'], w, site, box, yard)
+        if walled and box.weathered:                    # the yard's wall, weathered with the house
+            weather_walls(w, box, house.wing, walled)
+    return house
+
+
+def _house(src, facts, looks, name, site, title=''):
+    """Build one building: the house (with the site's ground and yard), or
+    the building called `title` -> (its Build, the site's ground blocks
+    {(x, y, z): Block} laid before the house, for the house)."""
     got = {word: fact[1] for word, fact in facts.items()}   # what each line says, read
     line = {word: fact[0] for word, fact in facts.items()}  # its line number
 
@@ -89,15 +121,11 @@ def compile_text(text, src='<text>', folder=None):
         _err(src, line[word], msg)
 
     # ---- The look: the theme's block for each part the file names none for.
-    name = got.get('theme', 'plain')
-    looks = load_theme(find_theme(src, line.get('theme', 0), name, folder))
     theme = {word: look for word, (look, _) in looks.items()}
     themed = given_by_theme(got, theme, looks, name, fail)
 
     # ---- Lay out: the box and its wing, and where they stand.
-    if 'box' not in facts:
-        raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall'")
-    site, box, wing = got.get('site', Site(CHUNK, CHUNK)), got['box'], got.get('wing')
+    box, wing = got['box'], got.get('wing')
     box.storeys, box.setback, box.setback_every = got.get('storeys', (1, 0, 1))
     check_half_storey(box, fail)
     dress_box(box, got, theme, fail)                    # walls, floor, corners
@@ -144,15 +172,18 @@ def compile_text(text, src='<text>', folder=None):
 
     # ---- Place the blocks, from the ground up.
     w = World()
-    lay_ground(w, site, box, sunk)
-    if yard:
-        build_yard_ground(w, site, yard)
+    if not title:                                       # the site's ground, under the house
+        lay_ground(w, site, box, sunk)
+        if yard:
+            build_yard_ground(w, site, yard)
+    ground = dict(w.items())                            # the site's ground, before any building
     if patio:
         build_deck(w, box, patio, plinth, sunk, front)
     steps = build_front_steps(w, box, spots, door, front, n_front, plinth)
     gap = front_xs(box, spots, door)                    # the front steps' x: open in a railing
     if yard:
         build_path(w, yard)
+        ground.update({(x, -1, z): w.get(x, -1, z) for x, z in yard.paths})
     if patio and patio.railed:
         build_railing(w, box, patio, gap)
     for b in (box, wing.box) if wing else (box,):
@@ -215,14 +246,13 @@ def compile_text(text, src='<text>', folder=None):
         build_chimney(w, box, ch, roof, cap)
     if windows:                                         # nothing built into an open window
         open_holes(w, windows)
-    walled = build_fence(src, line['yard'], w, site, box, yard) if yard else []
-    if box.weathered:                                   # the walls' blocks round the house's edge, and a yard's wall
-        weather_walls(w, box, wing, walled)
+    if box.weathered:                                   # the walls' blocks round the house's edge
+        weather_walls(w, box, wing)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
-                 themed=themed, yard=yard)
+                 themed=themed, yard=yard, title=title), ground
 
 
 def given_by_theme(got, theme, looks, name, fail):

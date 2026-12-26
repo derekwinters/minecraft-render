@@ -49,6 +49,12 @@ brick box in the middle of a one-chunk plot of grass.
   `stone bricks`, `oak planks`. Singular or plural both work (`oak logs`
   is oak log, `stone brick` is stone bricks), and a wood alone means its
   planks (`oak` is oak planks).
+- A second building on the same site has lines of its own, each starting
+  with its name: `shed box: 3 wide, 2 deep, 3 tall`, `shed at: 3 from
+  left, 3 from front`, `shed roof: shed, spruce` (see [How a second
+  building is built](#how-a-second-building-is-built)). The lines with no
+  name are the house; `site:`, `theme:` and `yard:` are said once, for
+  every building.
 - A mistake stops Mason with the file name and line number, for example
   `house.mason:3: unknown word 'colour'. Words Mason knows: site, box, ...`.
 
@@ -788,6 +794,37 @@ with at:, or make the lane narrower". The fence must not run into the
 house (a step, a patio, a chimney), and the path needs room between the
 yard's edge and the steps.
 
+### How a second building is built
+
+Every line whose word has a name in front is a building of that name:
+
+```
+shed box: 3 wide, 2 deep, 3 tall
+shed at: 3 from left, 3 from front
+shed walls: spruce
+shed door: front, spruce
+shed roof: shed, spruce
+```
+
+A building is built exactly as a house is, from its own lines (any word
+but `site`, `theme` and `yard`), in the file's theme, so `shed walls:`
+left out is the theme's walls. It needs a box and an `at:` (where its
+front-left corner stands; a second building in the middle of the site
+would stand in the house). The name is any word or words that are not
+a Mason word (`shed`, `smokehouse`, `cold store`), and may start with
+`the`; `the shed roof:` is `shed roof:`.
+
+The site's ground and the yard are laid once: a building's floor takes
+the place of the ground under it, and the yard's fence (or wall) and
+lane must keep clear of every building, as of the house. Two buildings
+may share a wall (their boxes overlap by one block, along a wall): the
+wall is the house's (or the building named first), with a door either
+of them puts in it. Anywhere else they meet, such as an eave over the
+other's wall, the house's blocks stay. A building may not run further
+into another ("the shed runs into the house: two buildings may share a
+wall, no more"). It can't be sunk or have a cellar so far (the earth a
+cellar needs is laid under the whole site, with the house's).
+
 ## Themes
 
 A theme says, once, what each part of a house is made of, so a house file
@@ -1315,6 +1352,7 @@ its error messages) and how it is built (where its blocks go).
 | `tower.py` | `tower:`: the corner tower. |
 | `chimney.py` | `chimney:`: the column, the hearth and the cap. |
 | `yard.py` | `yard:`: the ground round the house, the path, the lane round the site, the fence or wall and its gate. |
+| `others.py` | A second building (`shed box:`): what it needs, and standing it on the site beside the house, a wall shared at most. `words.py` reads the name in front of a line's word; `compiler.py` builds each building as it builds the house. |
 
 A new word gets a file of its own, a line in `words.py`, and a step in
 `compiler.py` where it is laid out or built.
@@ -3790,3 +3828,43 @@ tower](#toward-greymantle-the-watch-tower).
 door, every slit, the deck, the yard wall, the gate and the path against
 `watch_tower.py`. Blocks that changed on purpose: none in any other file.
 
+
+### Step 62: two buildings on one site
+
+Added a second building to a file (#195), with no new word: each of its
+lines starts with its name. `step62_two_buildings.mason` is the step 60
+house moved to the back right of its yard (`at: 6 from left, 6 from
+front`) with a spruce shed in the front left: `shed box: 3 wide, 2 deep,
+3 tall`, `shed at: 3 from left, 3 from front`, `shed walls: spruce`,
+`shed door: front, spruce`, `shed roof: shed, spruce`. The shed's floor
+takes the grass's place, and the oak fence goes round both.
+
+Before choosing, the three greymantle sites with two buildings: the
+butcher's smokehouse shares the shop's east wall and is taller, under a
+hip roof where the shop has a gable facing the street; the watch tower's
+supply shed stands apart in the back corner of the walled yard, open on
+posts under a lean-to; the apiary's hive shelter stands in the middle of
+the fenced yard, the keeper's lean-to at its back. Each second building
+has its own size, place, walls and roof, and shares the site, the theme
+and the yard.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| the name in front of each line (`shed roof: shed, spruce`) | yes | Every line still says one fact on its own, and the lines can come in any order: a reader sees whose roof it is on the line itself. Each word appears once per building, and a misplaced word still points to its line. |
+| a `building: shed` line, the lines under it the shed's | no | The lines would mean something different moved up or down the file: Mason's lines can come in any order. |
+| one file per building, the site file listing them (`buildings: shop, shed`) | no | Three files for one plot, on a phone; a reader flips between files to see where the shed stands beside the house. It may come back for a city's ward, many modules on one map. |
+| a separator line (`---`) between buildings | no | Order again, and nothing says which building a line is. |
+| `box 2:`, `second roof:` | no | Numbers say nothing a reader can picture; `smokehouse roof` does. |
+| `the shed roof:` | same | What a reader says. |
+| `wing:` for the smokehouse | no | A wing is part of the house: its height, walls and roof style are the box's, so the butcher's taller, hipped smokehouse in rubble could not be said. |
+
+| Choice | Why |
+|---|---|
+| `site`, `theme` and `yard` once, with no name | One plot, one look, one ground round every building: `shed yard:` says "the yard is the ground round every building: write 'yard:' once". The theme applies to every building, part by part (file > theme > plain, building by building). |
+| a building needs `at:` | In the middle of the site it would stand in the house. |
+| two buildings may share a wall, no more | The butcher's shop and smokehouse share one; any deeper overlap is a mistake, said at the `at:` line. |
+| where they meet, the house's blocks stay; a door goes through | The shared wall is the house's (the butcher's x 8 is the shop's stone), and a door the second building puts in it opens through. |
+| no cellar or sunk floor on a second building so far | The earth under a cellar is laid under the whole site with the house's. |
+| the picture labels a building's own lines | `shed box:`, `shed roof:` quote the file as the house's labels do; the site and yard are labelled once. |
+
+Every earlier file still compiles to exactly the same blocks.

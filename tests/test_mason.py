@@ -3395,6 +3395,72 @@ class RefinementAfterStep61(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class Step62TwoBuildings(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step62_two_buildings.mason'))
+
+    def test_a_shed_of_its_own_beside_the_house(self):
+        o = self.b.others['shed']
+        x, w = o.box, self.b.world
+        self.assertEqual((x.x0, x.x1, x.z0, x.z1, x.height), (3, 5, 3, 4, 3))
+        self.assertEqual(w.get(3, 1, 3).name, 'spruce_planks')                 # its own walls
+        self.assertEqual(w.get(4, 0, 3).name, 'spruce_door')                   # its own door
+        self.assertEqual(w.get(4, -1, 4).name, 'spruce_planks')                # its floor, over the grass
+        self.assertEqual((o.roof.style, o.roof.ridge_y), ('shed', 4))
+        self.assertEqual(o.said['box'], '3 wide, 2 deep, 3 tall')
+        self.assertEqual(o.words['roof'], 'shed roof')
+
+    def test_the_house_is_the_step_60_house_moved(self):
+        a = compile_file(os.path.join(STEPS, 'step60_yard.mason'))
+        dx, dz = self.b.box.x0 - a.box.x0, self.b.box.z0 - a.box.z0
+        x = a.box
+        for (px, py, pz), k in a.world.items():
+            if py >= 0 and x.x0 - 1 <= px <= x.x1 + 1 and x.z0 - 2 <= pz <= x.z1 + 1:
+                self.assertEqual(self.b.world.get(px + dx, py, pz + dz).name, k.name, (px, py, pz))
+
+    def test_one_site_and_one_yard_for_both(self):
+        self.assertEqual(self.b.others['shed'].yard, None)
+        self.assertEqual(self.b.world.get(2, 0, 3).name, 'oak_fence')          # the fence round both
+        self.assertNotIn('site', self.b.others['shed'].said)
+
+    def test_said_other_ways(self):
+        for line in ('the shed box: 3 wide, 2 deep, 3 tall', 'shed box: 3 deep, 3 wide, 3 tall'):
+            b = compile_text(BOX + line + '\nshed at: 1 from left, 1 from front\n')
+            self.assertEqual(b.others['shed'].box.width, 3, line)
+        b = compile_text(BOX + 'shed box: 3 wide, 3 deep, 3 tall\nshed at: 1 from left, 1 from front\n'
+                         'shed window: 1 per wall\n')
+        self.assertEqual(b.others['shed'].windows.of(0, 'per_wall'), 1)     # 'window' is 'windows' here too
+
+    def test_errors(self):
+        for text, said in (('shed roof: gable', "there is no 'shed box:' line"),
+                           ('shed box: 3 wide, 3 deep, 3 tall', 'say where the shed stands'),
+                           ('shed box: 3 wide, 3 deep, 3 tall\nshed at: 1 from left, 1 from front\nshd roof: gable',
+                            "Did you mean 'shed'?"),
+                           ('shed site: 2x1 chunks', 'the site is shared'),
+                           ('shed yard: grass', 'the yard is the ground round every building'),
+                           ('shed theme: greymantle', "the whole file's look"),
+                           ('shed box: 3 wide, 3 deep, 3 tall\nshed at: 6 from left, 6 from front',
+                            'the shed runs into the house'),
+                           ('shed box: 3 wide, 3 deep, 3 tall\nshed at: 1 from left, 1 from front\nshed cellar: 3 tall',
+                            "can't have a cellar so far"),
+                           ('shed box: 3 wide, 3 deep, 3 tall\nshed at: 1 from left, 1 from front\n'
+                            'shed box: 4 wide, 3 deep, 3 tall', "'shed box' is already set on line 4")):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text + '\n')
+            self.assertIn(said, str(cm.exception))
+
+    def test_a_theme_line_is_for_every_building(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, 'mine.theme'), 'w') as f:
+                f.write('shed roof: oak\n')
+            with open(os.path.join(d, 'h.mason'), 'w') as f:
+                f.write('theme: mine\n' + BOX)
+            with self.assertRaises(MasonError) as cm:
+                compile_file(os.path.join(d, 'h.mason'))
+        self.assertIn('for every building', str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
