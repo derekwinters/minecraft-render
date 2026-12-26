@@ -920,7 +920,7 @@ box: 10 wide, 9 deep, 6 tall
 corners: stone bricks
 door: front, 2 wide
 windows: 2 tall, 2 at the front, 1 on each side
-roof: gable, not steep
+roof: gable, not steep, flush
 chimney: back, stone bricks, 4 wide, with a hearth
 ```
 
@@ -937,7 +937,8 @@ armory (turned the same way).
 What matches: the 10 x 9 hall at x 3..12; the theme's weathered stone
 bricks on a cobblestone base course, walls to y 5, with no corner posts;
 the smooth stone floor; the 45 degree deepslate tile gable along x,
-ridge at y 10 on the centre row; the dark oak double door at x 7..8; a
+ridge at y 10 on the centre row, with no eaves (step 56: its lowest
+rows on the walls at y 6, its ends over the gable walls); the dark oak double door at x 7..8; a
 2-tall window in each end wall at the Python's row (z 8 here) and none
 in the forge wall; a stone brick stack 4 wide at the Python's x 6..9
 (step 52), with a fire under the flue at x 7, its top at the Python
@@ -949,7 +950,6 @@ What differs, or the Python armory has that Mason can't say yet:
 |---|---|
 | The forge stack 3 deep, standing on the wall from the eaves up over a 2-wide flue; Mason's is 1 deep, outside the back wall from the ground, over one fire | `chimney: back, ..., on the wall` |
 | The forge hood: masonry over the whole hearth row inside, with a corbelled lip, blast furnaces and two lava pots in it | later: a `room:` word, or `chimney: ..., with a hood` |
-| No eaves: the Python roof starts on the wall; Mason's eaves stand a block out (y 5) | `roof: gable, flush` |
 | Windows a row higher (y 2..3; Mason's start a block above the floor, y 1..2) | `windows: ..., 2 up` |
 | The front windows at x 5 and 10, either side of the door alike; Mason spreads them to x 5 and 11 | `windows: ..., 2 from each corner` |
 | A lintel over the door only (Mason's trim puts lintels and sills on the windows too) | `trim: chiseled stone bricks, over the doors` |
@@ -973,7 +973,7 @@ storeys: 2
 corners: stone bricks
 doors: front and back, 3 right of the middle
 windows: 2 tall, 3 at the front, 1 at the back, 1 on the left, none on the left upstairs
-roof: gable
+roof: gable, flush
 chimney: inside, right, stone bricks, 2 wide, with a hearth
 ```
 
@@ -988,7 +988,7 @@ weathered stone bricks on a cobblestone foot, walls to y 5, no corner
 posts; the smooth stone floor; 4 clear rows and the loft over them (a
 half storey of 1 row, `1 tall upstairs`, so the walls stop at the
 Python's y 5); the theme's steep deepslate tile gable along x, ridge at
-y 13; dark oak doors front and back at x 10; the three front windows at
+y 13, with no eaves or verge (step 56); dark oak doors front and back at x 10; the three front windows at
 x 4, 6 and 8, 2 tall; the ladder up the left wall at the back (x 3,
 z 8); the stone breast 2 wide against the east gable at x 12, z 5..6,
 with the gable wall carried up behind it, the fire at z 5 in its foot,
@@ -999,7 +999,7 @@ What differs, or the Python kitchen house has that Mason can't say yet:
 | Missing | Suggested Mason |
 |---|---|
 | A loft floor 2 thick (a stone row under the spruce, its walking level y 6); Mason's floor between storeys is 1 block, at y 4 | `floor: ..., 2 thick upstairs` |
-| No eaves: the steep roof starts on the wall; Mason's eaves stand a block out | `roof: gable, flush` |
+| The gable walls rising through the roof's end columns (the Python's roof stops inside them); Mason's flush roof covers them | `roof: gable, flush, gable walls through` or a crow-step word later |
 | The left wall's window a pair (z 5..6) beside single windows elsewhere; Mason's windows are all 1 wide or all pairs on a storey, so it has one at z 6 | `windows: ..., 2 wide on the left` |
 | The back window at x 3, by the corner; Mason spreads it to x 6 | windows placed each on its own |
 | Door surrounds of accent A (a frame round each door), window sills of accent B | `trim: ..., round the doors`; `trim: ..., sills only` (#168) |
@@ -3163,4 +3163,24 @@ compiles to exactly the same blocks.
 | `roof: gable, with eaves` (or `eaves`, `1 block overhang`, `overhang of 2`): "... is extra" | "a roof overhangs the walls by one block already; for none, write it like 'roof: gable, oak, flush'" | A reader who thinks of the eaves says them; the message names the one choice there is. |
 | an `eaves:` (or `eave:`, `verge:`) line: "unknown word" | "the eaves go on the roof line ..." | As `ridge:` points to the roof line. |
 | the roof's label added "no overhang" | the line alone | The line already says it, word for word. |
+
+### Greymantle 12: flush roofs on the armory and the kitchen house
+
+Step 56 gave both modules the roof their Python forms draw. The armory's
+`gable_profile` runs over `body_x` and `body_z` only, and the kitchen
+house's `steep_gable` has no eaves or verge (both checked in
+`castlekit/forms/`); the cottage and the tavern keep their eaves (the
+tavern's `ROOF_OVERHANG` and `VERGE`, the cottage's `D1_ROOF_BASE` a
+block out).
+
+| File | Was | Now |
+|---|---|---|
+| `armory.mason` | `roof: gable, not steep`: eaves at z 3 and 13, y 5 | `roof: gable, not steep, flush`: the lowest rows on the walls at y 6, as the Python's |
+| `kitchen_house.mason` | `roof: gable`: eaves and verges a block out | `roof: gable, flush`: on the walls from y 6, the ends over the gable walls |
+
+Blocks that changed on purpose: those two files only, in the ring
+outside the walls. The ridges (y 10 and y 13) did not move.
+`tests/test_mason_armory.py` and `tests/test_mason_kitchen_house.py`
+check that every roof block is over the walls' footprint and that the
+lowest row sits on the walls.
 

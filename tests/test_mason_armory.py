@@ -47,6 +47,14 @@ class MasonArmory(unittest.TestCase):
         z0, z1 = M['body_z']
         self.assertEqual(r.ridge_y, M['wall_top'] + 1 + ((z0 + z1) // 2 - z0))   # the Python ridge row, y 10
 
+    def test_the_roof_has_no_eaves(self):
+        x, w = self.b.box, self.b.world                   # gable_profile over body_x and body_z only
+        tiles = [p for p, blk in w.items() if blk.name.startswith('deepslate_tile')]
+        self.assertTrue(self.b.roof.flush)
+        self.assertEqual((min(p[0] for p in tiles), max(p[0] for p in tiles)), tuple(M['body_x']))
+        self.assertEqual((min(p[2] for p in tiles), max(p[2] for p in tiles)), (x.z0, x.z1))
+        self.assertEqual(min(p[1] for p in tiles), M['wall_top'] + 1)   # the lowest row on the wall, y 6
+
     def test_the_door(self):
         d = self.b.door
         self.assertEqual((d.at['front'][0], d.wide), (M['door_x'], 2))   # x 7..8: the turn maps the pair onto itself

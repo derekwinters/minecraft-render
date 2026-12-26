@@ -57,6 +57,14 @@ class MasonKitchenHouse(unittest.TestCase):
         self.assertEqual(r.ridge_y, 13)                 # the Python steep_gable's top row (its "ridge" 14 is the row above)
         self.assertEqual(r.ridge_y, STOREY + 1 + 2 * ((M['depth'] - 1) // 2))   # from y 7 on the wall, two rows up for each one in
 
+    def test_the_roof_has_no_eaves(self):
+        x, w = self.b.box, self.b.world                   # steep_gable with eaves 0, verge 0
+        tiles = [p for p, blk in w.items() if blk.name.startswith('deepslate_tile')]
+        self.assertTrue(self.b.roof.flush)
+        self.assertEqual((min(p[0] for p in tiles), max(p[0] for p in tiles)), (X0, X1))
+        self.assertEqual((min(p[2] for p in tiles), max(p[2] for p in tiles)), (Z0, Z1))
+        self.assertEqual(min(p[1] for p in tiles), x.top + 1)   # a full block on the wall, then its stair
+
     def test_the_doors(self):
         d = self.b.door
         self.assertEqual(d.at['front'], (X0 + inside(M['door_ix']), 0, Z0))

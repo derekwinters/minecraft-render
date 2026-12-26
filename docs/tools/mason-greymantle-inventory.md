@@ -18,9 +18,9 @@ numbers are the open GitHub issues for a gap.
 |---|---|---|---|
 | Farmhouse cottage | 8 x 6, a half storey with dormers, porch on posts, inside chimney | yes (done: `cottage.mason`) | decor: shutters #167, sills #168, cap #169, whole-plot cellar #170 |
 | Tavern | 10 x 8 stone storey, plaster storey jettied over the front, gable, chimney with hearth, cellar | yes (done: `tavern.mason`, #136) | the gables' posts at z 9 (Mason's every 3), a log plate, corbels, chimney cap #169 |
-| Armory | one-storey stone hall, gable along x, double door, forge chimney | yes (done: `armory.mason`) | forge stack on the wall (Mason's from the ground), flush eaves, window row and spacing, forge hood, buttresses (textured variant) |
-| Lava house | two-storey hall, hipped roof, heat-vent stack | nearly | its 2-wide stack a block in from the back wall (Mason's breast stands against it); a flush hip roof; viewing holes in the floor |
-| Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | yes (done: `kitchen_house.mason`) | loft floor 2 thick, flush eaves, a pair beside single windows, door surrounds and sills, chimney cap #169 |
+| Armory | one-storey stone hall, gable along x, double door, forge chimney | yes (done: `armory.mason`) | forge stack on the wall (Mason's from the ground), window row and spacing, forge hood, buttresses (textured variant) |
+| Lava house | two-storey hall, hipped roof, heat-vent stack | nearly | its 2-wide stack a block in from the back wall (Mason's breast stands against it); viewing holes in the floor |
+| Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | yes (done: `kitchen_house.mason`) | loft floor 2 thick, a pair beside single windows, door surrounds and sills, chimney cap #169 |
 | Stonemason | 12 x 12 workshop, steep gable, 2-wide door, over a vault under the whole plot | nearly | whole-plot cellar #170 |
 | Logging hut | 9 x 9 stone hut, gable, basement, covered log yard at the side | nearly | patio at a side, whole-plot cellar #170 |
 | Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | nearly | two buildings on a site, pentice over a window, yard #171 |
@@ -62,7 +62,6 @@ numbers are the open GitHub issues for a gap.
 | Buttresses | 4 (armory textured, nether portal, bank large, curtain) | none |
 | Open building or wall on posts | 4 (stable, apiary, animal pens, timber bridge) | none |
 | Towers at several corners | 3 (tall tower house, bank small, bank large) | #185 (corbelled turrets) |
-| A roof with no eaves (flush with the walls) | 3 (armory, kitchen house, lava house) | none |
 | Whole-plot cellar | 3 (stonemason, logging hut, cottage) | #170 |
 | A wall run and a gate passage | 3 (gatehouse, curtain, mini gate) | none |
 | Winding stairs | 2 (enchanting tower, lighthouse) | none |
