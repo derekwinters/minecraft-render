@@ -2394,6 +2394,28 @@ the line (`door: front  (2 high; theme: dark oak)`). Each points at a
 slope, the chimney's top), never at a pixel. A long label is broken at
 its commas into a few under one another at the same point, so a picture
 stays near 1800 to 2900 px wide; a line said twice is labelled once.
+
+The standard pictures keep their labels readable
+(`blockrender/mason/tidy.py`). The iso view and the front elevation
+label nearly the same lines, so each part is labelled in whichever of
+the two shows it better:
+
+- a part whose point is hidden in one view (a block stands between it
+  and the viewer) is left out of that view when the other shows it in
+  sight, for example windows in a side wall the iso looks away from;
+- a view with more than 10 rows of labels a side (20 in all) hands parts
+  to the other view: the iso hands on the parts seen face on (windows,
+  corners, walls, storeys, ...), the front the parts seen in depth (the
+  yard, the cellar, the chimney, the theme, the roof, ...). A part is
+  never left out of both, and the site, the box and the door stay in the
+  iso, so a busy building may keep a few rows over the cap;
+- each label goes in the column on the side of the picture its point is
+  on, the two columns kept about as long, so a leader rarely crosses the
+  building.
+
+The renderer then orders each column so leaders do not cross (see
+`docs/tools/blockrender.md`, "Labels"). Close-ups keep their labels and
+sides as listed.
 A file that builds on another, named in its first note ("the step 31
 house": `step31_*.mason` in the same folder), labels only the site, the
 box and the lines it adds or changes; a view drawn for an older feature,
@@ -6661,10 +6683,11 @@ nineteen greymantle `*_mason.py` scenes and the step ladder's
 `mason_steps.py`. The ladder's labeller moved into the library
 (`blockrender/mason/labels.py`) and labels every file from what it
 builds; what differs between files (an output name, a title, a
-comparison with the Python building) is in TOML sidecars. Every step
-picture but sixteen is byte for byte what the old script drew: the
-sections are drawn larger, fitted to their labels, and the theme
-examples' roof labels also say the roof's pitch. The greymantle modules
+comparison with the Python building) is in TOML sidecars. Most step
+pictures came out byte for byte as the old script drew them; the others
+differed in that the sections are drawn larger, fitted to their labels,
+and the theme examples' roof labels also say the roof's pitch (labels
+have since been rearranged: see [Tidier labels](#tidier-labels)). The greymantle modules
 gain a view from behind where there is something to see there and a
 section where there is more than one storey or a cellar; their labels
 are the generic ones now, not hand-placed. No blocks changed.
@@ -6675,3 +6698,23 @@ are the generic ones now, not hand-placed. No blocks changed.
 | A loader by extension | The command is independent of the file format: a YAML reader would be one entry in `LOADERS`. |
 | A key per output, kept in `out/_mason/` | Re-running after editing one file redraws that file's pictures only; a library change redraws everything. |
 | One process per core | A picture takes 0.3 to 1.5 s and compiling 0.02 s: drawing is the cost, and pictures are independent. |
+
+### Tidier labels
+
+No new word. On busy buildings (the tavern, the butcher, the watch
+tower) a picture had up to 33 labels, and their leaders crossed the
+building and each other: 77 crossings over the 61 standard greymantle
+pictures. The renderer now keeps a split label's pieces together, orders
+each column to avoid crossings and right-aligns the left column, so every
+leader leaves its column on one line; Mason puts each label on the side
+its point is on and moves parts between the iso and the front as above.
+The greymantle pictures now have 3 crossings and 870 labels (from 1002);
+the leaders run over a quarter less of the building. No blocks changed.
+
+| Choice | Why |
+|---|---|
+| A part moves only to a view that labels it too | Each part stays labelled in some standard picture. |
+| The cap counts rows (a split label's pieces) | A row is what takes room in the column. |
+| Over the cap only when nothing can move | Losing a part's label is worse than a long column. |
+| A point counts as hidden only behind a block 1.5 or more away | Points sit on or in the block they name (a roof stair, a pane); a nearer block is usually that part. |
+| The left column right-aligned | Leaders leaving boxes of different widths crossed each other; from one line they can be ordered not to. |

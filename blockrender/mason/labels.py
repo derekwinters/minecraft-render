@@ -12,10 +12,9 @@ position. A part the building does not have gets no label.
 views that show one part (pictures.py says which view uses which).
 `only_new` keeps the labels of the lines a file adds to the file it builds
 on (the Mason ladder's steps), and `split_long` breaks a long label in
-pieces so the picture stays narrow. Moved here from the step ladder's
-picture script (scenes/examples/mason/mason_steps.py) so every .mason file
-gets them with no script of its own. Reference: docs/tools/mason.md,
-"Pictures from the command line".
+pieces so the picture stays narrow. Every .mason file gets them with no
+picture script of its own; tidy.py then spreads them between the
+standard views. Reference: docs/tools/mason.md, "Seeing a file".
 """
 import glob
 import math

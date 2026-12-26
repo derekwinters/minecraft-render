@@ -34,6 +34,7 @@ from dataclasses import dataclass, field
 from ..render import L, Style, iso, ortho, render
 from ..world import World
 from . import labels as T
+from .tidy import arrange
 from .load import load
 
 CHUNK_LINE = (70, 90, 150)       # colour of the dashed chunk-edge guides
@@ -140,7 +141,7 @@ def plan(b, s):
     out.append(View('front', ('ortho', 'front'), f'{title}: front elevation', lab['front']))
     if theme:                                         # a theme is about the look: two views say it
         pair = pair_view(b, s, parent_path, parent, title)
-        return out + ([pair] if pair else [])
+        return arrange(b, out + ([pair] if pair else []))
     out.append(View('top', ('ortho', 'top'), f'{title}: plan from above', lab['top'],
                     {'guides': chunk_guides(b.site)}, standard=False))
     if x.base != 0 or x.storeys > 1 or x.cellar:      # cut across the box
@@ -152,7 +153,7 @@ def plan(b, s):
     out += close_ups(b, s, title, only)
     if s.compare:
         out.append(compare_view(b, s, title))
-    return out
+    return arrange(b, out)
 
 
 def close_ups(b, s, title, only):
