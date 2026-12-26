@@ -240,9 +240,10 @@ def check_set_back(box, got, fail):
     top = box.storey_box(box.storeys - 1)
     if top.width < 3 or top.depth < 3:
         fail('storeys', f'the top tier would be {top.width} x {top.depth}: set back less, or make the box bigger')
-    for word, what in (('jetty', 'a jetty'), ('wing', 'a wing'), ('tower', 'a tower'), ('balcony', 'a balcony'),
+    for word, what in (('jetty', 'a jetty'), ('wing', 'a wing'), ('tower', 'a tower in a corner'), ('balcony', 'a balcony'),
                        ('chimney', 'a chimney'), ('stairs', 'stairs (the ladder climbs each tier)')):
-        if word in got and not (word == 'stairs' and (got[word].winding or got[word].outside)):   # winding stairs go round each tier
+        if word in got and not (word == 'stairs' and (got[word].winding or got[word].outside)) \
+                and not (word == 'tower' and got[word].out):   # winding stairs go round each tier; towers standing out rise from the ground
             fail('storeys', f"storeys set back can't have {what} so far: leave out one or the other")
     if box.corners_out:
         fail('storeys', "storeys set back can't have corners standing out so far: leave out one or the other")

@@ -2298,7 +2298,7 @@ class Step43Porch(unittest.TestCase):
         b = compile_text(two + 'patio: 2 deep, spruce, railed\n')
         self.assertFalse(b.patio.roofed or b.patio.posts)
         self.assertEqual(b.patio.fence, 'spruce_fence')
-        for text, expect in (('patio: oak, roofed, 3 posts', '2 posts (its outer corners) or 4'),
+        for text, expect in (('patio: oak, roofed, 1 post', '2 posts (its outer corners), 4'),
                              ('patio: oak, 4 posts', "add 'roofed'"),
                              ('patio: oak, roofed with stone', "no slabs of 'stone'"),
                              ('patio: oak, not roofed with oak', "write 'not roofed' alone"),
@@ -5029,8 +5029,8 @@ class Step91WallRun(unittest.TestCase):
                           ('wall run: 10 long, 3 thick, 4 tall\ntower: front left, 3 wide, 2 storeys\n', 'ends, not corners'),
                           ('wall run: 10 long, 3 thick, 4 tall\ntower: both ends, 3 wide, 1 storey\n', 'rises above'),
                           ('box: 7 wide, 7 deep, 4 tall\ntower: left, 3 wide, 3 storeys\n', 'which corner'),
-                          ('box: 9 wide, 9 deep, 4 tall\ntower: every corner, 3 wide, 3 storeys, standing 2 out\n',
-                           'a block out'),
+                          ('wall run: 10 long, 3 thick, 4 tall\ntower: both ends, 3 wide, 2 storeys, standing 1 out, '
+                           '2 out at the front\n', 'field face only'),
                           ('box: 9 wide, 9 deep, 4 tall\ntower: front left, 3 wide, 3 storeys\n'
                            'tower: back right, 3 wide, 3 storeys\n', 'one tower line')):
             with self.subTest(text), self.assertRaises(MasonError) as cm:
@@ -5371,6 +5371,53 @@ class RefinementAfterStep98(unittest.TestCase):
                            'deeper'),
                           ('site: 2x1 chunks\nbox: 20 wide, 8 deep, 4 tall\nstoreys: 3, set back 3 at the sides\n'
                            'stairs: oak, outside, turning\n', 'straight')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class Step99TowersOutBySide(unittest.TestCase):
+    """Towers standing out of each wall by its own amount."""
+    def test_towers(self):
+        b = compile_file(os.path.join(STEPS, 'step99_towers_out_by_side.mason'))
+        x, t = b.box, b.tower
+        self.assertEqual(t.out_at, {'front': 2})
+        fl = next(tb for tb in t.boxes if tb.x0 < x.x0 and tb.z0 < x.z0)
+        br = next(tb for tb in t.boxes if tb.x1 > x.x1 and tb.z1 > x.z1)
+        self.assertEqual((x.x0 - fl.x0, x.z0 - fl.z0), (1, 2))                      # 1 out of the side, 2 of the front
+        self.assertEqual((br.x1 - x.x1, br.z1 - x.z1), (1, 1))
+        self.assertEqual(b.world.get(fl.x0, fl.top, fl.z0).name, 'stone_bricks')
+
+    def test_flush(self):
+        b = compile_text('site: 2x1 chunks\nbox: 20 wide, 9 deep, 4 tall\nroof: flat, oak\n'
+                         'tower: front left and front right, 4 wide, 2 storeys, standing 2 out, flush at the sides\n')
+        tb = b.tower.boxes[0]
+        self.assertEqual((tb.x0, tb.z0), (b.box.x0, b.box.z0 - 2))
+
+    def test_errors(self):
+        for text, msg in (('box: 9 wide, 9 deep, 4 tall\ntower: every corner, 3 wide, 2 storeys, 2 out at the front\n',
+                           "'standing out'"),
+                          ('box: 9 wide, 9 deep, 4 tall\ntower: every corner, 3 wide, 2 storeys, standing out, '
+                           '2 out at the front, 1 out at the front\n', 'twice')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep99(unittest.TestCase):
+    """A colonnade of six columns, and an attic set back at the sides."""
+    def test_colonnade_and_attic(self):
+        b = compile_file(os.path.join(STEPS, 'step99b_colonnade_and_attic.mason'))
+        x, p, w = b.box, b.patio, b.world
+        self.assertEqual([c for c, _ in p.posts], [8, 11, 14, 17, 20, 23])           # even, the door's opening between
+        self.assertEqual(w.get(14, 0, p.z0).name, 'polished_diorite')
+        attic = x.storey_box(2)
+        self.assertEqual((attic.x0 - x.x0, x.x1 - attic.x1, attic.z0, attic.z1), (8, 8, x.z0, x.z1))
+        self.assertEqual(p.roof_y[0], x.storey_base(2) - 2)                          # level with the floor under the attic
+
+    def test_errors(self):
+        for text, msg in (('box: 9 wide, 5 deep, 4 tall\npatio: front, 2 deep, roofed flat, 6 oak columns\n', 'fewer'),
+                          ('box: 9 wide, 5 deep, 4 tall\npatio: left, 2 deep, roofed, 3 posts\n', 'at the front')):
             with self.subTest(text), self.assertRaises(MasonError) as cm:
                 compile_text(text)
             self.assertIn(msg, str(cm.exception))

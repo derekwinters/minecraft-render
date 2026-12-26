@@ -468,7 +468,7 @@ def check_batter(box, wing, tower, sunk, fail):
 
 def _box_towers(got, fail):
     """What a box's towers can't have that a wall run's can: a place but
-    a corner, standing out more than a block, or a second tower line."""
+    a corner, or a second tower line."""
     more = [word for word in got if word.startswith('tower ')]
     if more:
         fail(more[0], "a box has one tower line so far, every corner on it, like 'tower: front left and back "
@@ -477,8 +477,6 @@ def _box_towers(got, fail):
     if tower and any(p not in RUN.CORNERS for p in tower.places or (tower.place,)):
         fail('tower', "which corner? 'front left', 'front right', 'back left' or 'back right', like 'tower: front "
                       "left, 3 wide, 3 storeys'; a side's middle and an end are for a wall run")
-    if tower and tower.out and tower.out_by != 1:
-        fail('tower', "a tower stands a block out of a box's walls so far: write 'standing out'")
 
 
 def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, others, fail):
@@ -490,6 +488,9 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
     for word in got:
         if word not in RUN.RUN_WORDS and not word.startswith('tower '):
             fail(word, f"a wall run has no {word} so far: it has {', '.join(RUN.RUN_WORDS[3:])}")
+    for word in [w_ for w_ in got if w_ == 'tower' or w_.startswith('tower ')]:
+        if got[word].out_at:
+            fail(word, "a wall run's tower stands out of its field face only: say how far once, like 'standing 2 out'")
     box = Box(run.width, run.depth, run.height)
     said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
     box.walls, box.foot, up = (t or '' if s is None else s for s, t in zip(said, theme['walls']))

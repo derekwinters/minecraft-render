@@ -77,6 +77,9 @@ def read_patio(src, n, value):
             flat, p = True, 'roofed' + (r[2] or r[3] or '')
         size = re.fullmatch(r'(\d+)(?: blocks?)? wide', p)
         high = re.fullmatch(r'(\d+) (?:storeys?|stories|story) (?:tall|high)', p)
+        many = re.fullmatch(r'(?:on |a colonnade of )?(\d+) (?!posts?$|columns?$|pillars?$)(.+?) (?:posts|columns|pillars)', p)
+        if many:                                        # '6 polished diorite columns': how many, and their block
+            said['posts'], p = int(many[1]), f'{many[2]} columns'
         col = re.fullmatch(r'(?:on )?(?:(?!\d)(.+?) (?:posts|columns|pillars)|(?:posts|columns|pillars) of (.+))', p)
         if size or high or col:
             if size:
@@ -87,7 +90,7 @@ def read_patio(src, n, value):
                 post_block = _block(src, n, col[1] or col[2])
             continue
         m = re.fullmatch(r'(not )?(roofed|covered|railed|fenced) with (.+)', p)
-        posts = re.fullmatch(r'(\d+) posts?', p)
+        posts = re.fullmatch(r'(\d+) (?:posts?|columns?|pillars?)', p)
         if m and m[1]:
             _err(src, n, f"'{p}': write 'not {m[2]}' alone, or the block alone")
         if m:
@@ -123,9 +126,9 @@ def read_patio(src, n, value):
                      f"'{wide and f'{wide} wide' or f'{tall} storeys tall'}'")
     if wide == 1:
         _err(src, n, "a patio is at least 2 wide: its posts stand at its ends")
-    if said.get('posts', 2) not in (2, 4):
-        _err(src, n, "a patio's roof stands on 2 posts (its outer corners) or 4 (and either side of the "
-                     f"front steps): write it like '{example}'")
+    if said.get('posts', 2) < 2 or said.get('posts', 2) not in (2, 4) and (sides and sides[0] != 'front'):
+        _err(src, n, "a patio's roof stands on 2 posts (its outer corners), 4 (and either side of the "
+                     f"front steps) or, at the front, a row of any other number: write it like '{example}'")
     if 'posts' in said and not roofed:
         _err(src, n, "the posts hold up the patio's roof: add 'roofed'")
     fence = said.get('fence') and _block(src, n, said['fence'])
@@ -301,6 +304,16 @@ def build_patio_roof(src, n, w, box, patio, gap):
     if high is not None:
         rows = [[(x, patio.z0 + k) for x in range(box.x0, box.x1 + 1)] for k in range(patio.depth)]
         _lean_to(w, rows, high, stairs, '+z', patio.steep)
+    if patio.post_count not in (2, 4):                  # a colonnade: evenly along the front edge
+        n_, step = patio.post_count, box.width // patio.post_count
+        if step < 2:
+            _err(src, n, f"{n_} posts don't fit along the patio's {box.width} blocks with room between: "
+                         f"use fewer, or make it wider")
+        x0 = box.x0 + (box.width - (n_ - 1) * step - 1) // 2
+        patio.posts = [(x0 + k * step, patio.z0) for k in range(n_)]
+        for x, z in patio.posts:
+            w.fill(x, foot, z, x, low - 1, z, patio.post)
+        return
     patio.posts = _posts(w, box, patio.z0, foot, low - 1, patio.post)
     if patio.post_count == 4:                           # either side of the front steps
         for x in (min(gap) - 1, max(gap) + 1):

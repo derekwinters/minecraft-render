@@ -1665,6 +1665,29 @@ outputs = [
   { glob = "out/mason_step98b_outside_stairs_stairs.png", caption = "Cut along the left flight, seen from the right: six stairs, solid under, the landing at the top beside the open parapet" },
 ]
 
+[[render]]
+id = "mason-step99-towers-out-by-side"
+title = "Mason step 99: towers standing out by side"
+scene = [{ path = "mason/mason_steps.py", args = ["step99_towers_out_by_side"] }]
+outputs = [
+  { glob = "out/mason_step99_towers_out_by_side_iso.png", caption = "Isometric view: a 5 x 5 tower at every corner, standing 2 out of the front wall and 1 out of the sides and back, crenellated" },
+  { glob = "out/mason_step99_towers_out_by_side_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step99_towers_out_by_side_top.png", caption = "Plan from above, chunk edges dashed: the towers 2 out at the front, 1 at the sides and back" },
+  { glob = "out/mason_step99_towers_out_by_side_section.png", caption = "Cut through the middle, seen from the front" },
+]
+
+[[render]]
+id = "mason-step99b-colonnade-and-attic"
+title = "Mason step 99b: a colonnade and an attic"
+scene = [{ path = "mason/mason_steps.py", args = ["step99b_colonnade_and_attic"] }]
+outputs = [
+  { glob = "out/mason_step99b_colonnade_and_attic_iso.png", caption = "Isometric view: six polished diorite columns two storeys tall across the front between the towers, an attic over the middle set back 8 at each side" },
+  { glob = "out/mason_step99b_colonnade_and_attic_front.png", caption = "Front elevation with rulers: the columns 3 apart, the door's opening between the middle two" },
+  { glob = "out/mason_step99b_colonnade_and_attic_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step99b_colonnade_and_attic_section.png", caption = "Cut through the middle, seen from the front: the attic on the floor under the roof's level" },
+  { glob = "out/mason_step99b_colonnade_and_attic_side.png", caption = "Cut through the door, seen from the left: the deck on the ground, the entablature level with the floor over the second storey" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
