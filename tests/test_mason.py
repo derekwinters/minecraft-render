@@ -2996,6 +2996,41 @@ class RefinementAfterStep55(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class Step56FlushEaves(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step56_flush_eaves.mason'))
+
+    def test_no_overhang_and_the_same_ridge(self):
+        b, x = self.b, self.b.box
+        base = compile_file(os.path.join(STEPS, 'step11_hip_roof.mason'))
+        self.assertTrue(b.roof.flush)
+        self.assertEqual(b.roof.ridge_y, base.roof.ridge_y)
+        roof = [p for p, blk in b.world.items() if blk.name.startswith('oak_s')]
+        self.assertEqual((min(p[0] for p in roof), max(p[0] for p in roof)), (x.x0, x.x1))
+        self.assertEqual((min(p[2] for p in roof), max(p[2] for p in roof)), (x.z0, x.z1))
+        self.assertEqual(min(p[1] for p in roof), x.top + 1)         # on the walls' top
+        self.assertEqual(changed(base.world, b.world) - {p for p, _ in base.world.items()
+                                                          if base.world.get(*p).name.startswith('oak_s')}, set())
+
+    def test_every_style_but_a_spire(self):
+        for roof in ('gable, flush', 'gable, steep, flush', 'shed, flush', 'flat, flush', 'flush hip'):
+            b = compile_text(BOX + 'roof: ' + roof + '\n')
+            xs = [p[0] for p, blk in b.world.items() if 'stairs' in blk.name or 'slab' in blk.name]
+            self.assertEqual((min(xs), max(xs)), (b.box.x0, b.box.x1), roof)
+
+    def test_said_other_ways(self):
+        for said in ('no overhang', 'no eaves', 'flush eaves', 'flush with the walls'):
+            self.assertTrue(compile_text(BOX + 'roof: hip, ' + said + '\n').roof.flush, said)
+
+    def test_errors(self):
+        for text, said in (('roof: flat, parapet, flush', 'no overhang already'),
+                           ('roof: spire, flush', 'its own eave'),
+                           ('roof: gable, flush, no eaves', 'said twice')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text('box: 7 wide, 7 deep, 4 tall\n' + text + '\n')
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

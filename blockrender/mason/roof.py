@@ -7,8 +7,10 @@ tall point on a square box, stepping in a block every two rows). The
 first four follow one rule: rings, or rows from front to back, of stairs climbing
 one block per block inward from a one-block overhang, the walls filled up
 to meet them. On the same line: `steep` climbs twice as fast, `parapet`
-puts a low wall round a flat roof, `ridge front to back` turns a gable to
-face the front, and `shed on the wing` gives a lower wing a lean-to.
+puts a low wall round a flat roof, `flush` leaves out the overhang (the
+eaves and the gable ends in line with the walls), `ridge front to back`
+turns a gable to face the front, and `shed on the wing` gives a lower
+wing a lean-to.
 """
 import difflib
 import re
@@ -19,6 +21,7 @@ from .reading import _err, _flag, _no_stray_not, _hint, _parts, _phrases, _stair
 
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat', 'spire')
 STEEP = ('steep', 'steeply pitched')   # the mark, and its other name
+FLUSH = ('flush', 'flush eaves', 'flush with the walls', 'no overhang', 'no eaves', 'without eaves')   # and its others
 ROOF_SAME_AS = {'hipped': 'hip', 'lean-to': 'shed', 'lean to': 'shed', 'cone': 'spire', 'steeple': 'spire'}   # other names for a style
 
 
@@ -32,6 +35,7 @@ class Roof:
     steep: bool | None = None   # climbs twice as fast, full blocks under the stairs; None: as the theme says
     ridge: str = ''       # 'x' (side to side) or 'z' (front to back) when the file says; '' means the longer side
     wing_shed: bool = False   # the wing gets a lean-to against the box's wall, not the box's style
+    flush: bool = False   # no overhang: the eaves and gable ends in line with the walls
 
 
 # ------------------------------------------------------------------ reading
@@ -48,7 +52,8 @@ def read_roof(src, n, value):
     wing_shed, value = _flag(src, n, value, ('shed on the wing', 'shed over the wing', 'lean-to on the wing'))
     parapet, value = _flag(src, n, value, ('parapet', 'with a parapet'))
     steep, value = _flag(src, n, value, STEEP)
-    _no_stray_not(src, n, value, ['steep', 'parapet', 'shed on the wing'])
+    flush, value = _flag(src, n, value, FLUSH)
+    _no_stray_not(src, n, value, ['steep', 'parapet', 'flush', 'shed on the wing'])
     parts, high, ridge = [], None, ''
     for p in _phrases(value):
         m = re.fullmatch(r'(?:high|rising) (?:at|to) (?:the )?(front|back|left|right)', p)
@@ -79,13 +84,17 @@ def read_roof(src, n, value):
         _err(src, n, "a flat roof doesn't slope: leave out 'steep'")
     if steep and kind == 'spire':
         _err(src, n, "a spire is steep already, two rows up for each block in: leave out 'steep'")
+    if flush and parapet:
+        _err(src, n, "a parapet stands on the walls, so the roof has no overhang already: leave out 'flush'")
+    if flush and kind == 'spire':
+        _err(src, n, "a spire starts from its own eave, a block out all round: leave out 'flush'")
     if ridge and kind == 'spire':
         _err(src, n, "a spire has no ridge: it rises to a point")
     if ridge and kind in ('shed', 'flat'):
         _err(src, n, f"a {kind} roof has no ridge" + (": it is high at the back" if kind == 'shed' else '')
              + "; only a gable or hip roof says which way its ridge runs")
     return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=steep, ridge=ridge,
-                wing_shed=bool(wing_shed))
+                wing_shed=bool(wing_shed), flush=bool(flush))
 
 
 def roof_block(src, n, block):
@@ -104,7 +113,8 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
     """Any roof style, by one rule: rings (or, for a shed or flat roof,
     rows from front to back) of stairs that climb one block per block
     inward, from a one-block overhang (none with a parapet, whose edge row
-    is the walls' block). A shed climbs one block for every two, stairs
+    is the walls' block; none when flush, the rows over the walls as high
+    as with one). A shed climbs one block for every two, stairs
     and slabs in turn; a flat roof doesn't climb and is all slabs; an odd
     gable or hip span gets slabs on the ridge. Wherever a row passes over
     a wall, the wall is filled up to it. Nothing goes in a column x where
@@ -136,8 +146,8 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
                 if not w.get(*at(u, yy, v)):
                     w.put(*at(u, yy, v), box.walls_of(box.storeys - 1))
 
-    eave = not roof.parapet                             # the overhang
-    ulo, uhi, vlo, vhi, k = u0 - eave, u1 + eave, v0 - eave, v1 + eave, 0
+    eave = not (roof.parapet or roof.flush)             # the overhang
+    ulo, uhi, vlo, vhi, k = u0 - eave, u1 + eave, v0 - eave, v1 + eave, int(roof.flush)   # flush: from row 1
     full = {s: b for b, s in STAIRS_FOR.items()}.get(roof.block, roof.block)   # under a steep roof's stairs
 
     def rise(k):                                        # row k's height: a shed climbs half as fast,

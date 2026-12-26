@@ -725,6 +725,16 @@ outputs = [
   { glob = "out/mason_step55_posts_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step56-flush-eaves"
+title = "Mason step 56: a roof with no overhang"
+scene = [{ path = "mason/mason_steps.py", args = ["step56_flush_eaves"] }]
+outputs = [
+  { glob = "out/mason_step56_flush_eaves_iso.png", caption = "Isometric view: the hip roof flush with the walls, no eaves standing out" },
+  { glob = "out/mason_step56_flush_eaves_front.png", caption = "Front elevation with rulers: the roof starts on the walls' top" },
+  { glob = "out/mason_step56_flush_eaves_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

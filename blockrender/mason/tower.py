@@ -159,6 +159,6 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
     if tower.spire:
         check_spire(tb, None, lambda _, msg: _err(src, n, msg), what='tower')
     if roof:
-        r = Roof('spire' if tower.spire else 'hip', roof.block, steep=roof.steep)
+        r = Roof('spire' if tower.spire else 'hip', roof.block, steep=roof.steep, flush=roof.flush and not tower.spire)
         (_spire_on if tower.spire else _roof_on)(w, tb, r)
         tower.roof_y = r.ridge_y
