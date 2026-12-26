@@ -1849,7 +1849,8 @@ ridge at y 10 on the centre row, with no eaves (step 56: its lowest
 rows on the walls at y 6, its ends over the gable walls); the dark oak double door at x 7..8; a
 2-tall window in each end wall at the Python's row (z 8 here) and none
 in the forge wall; a stone brick stack 4 wide at the Python's x 6..9
-(step 52), with a fire under the flue at x 7, its top at the Python
+(step 52), inside against the forge wall where the Python's hood is
+(`chimney: inside, back, ...`, Greymantle 73), with a fire under the flue at x 7, its top at the Python
 stack's (y 11, `stack_over` 1 above the ridge) and slabs on it at the
 cap's row (y 12) (step 57).
 
@@ -1857,7 +1858,7 @@ What differs, or the Python armory has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| The forge stack 3 deep, standing on the wall from the eaves up over a 2-wide flue; Mason's is 1 deep, outside the back wall from the ground, over one fire | `chimney: back, ..., on the wall` |
+| The forge stack 3 deep, standing on the wall from the eaves up over a 2-wide flue; Mason's is 1 deep, inside against the back wall from the ground (Greymantle 73), over one fire | `chimney: back, ..., on the wall` |
 | The forge hood: masonry over the whole hearth row inside, with a corbelled lip, blast furnaces and two lava pots in it | later: a `room:` word, or `chimney: ..., with a hood` |
 | Windows a row higher (y 2..3; Mason's start a block above the floor, y 1..2) | `windows: ..., 2 up` |
 | The front windows at x 5 and 10, either side of the door alike; Mason spreads them to x 5 and 11 | `windows: ..., 2 from each corner` |
@@ -8779,3 +8780,19 @@ its point at y 104 to the Python's 98; it waits for rings of their own
 rows. The enchanting tower's spire stages start on the bell floor's top
 row and narrow by their own chamfers, which neither 2 nor 3 rows a ring
 matches. No other file's blocks changed.
+
+### Greymantle 73: the armory's forge stack inside its wall
+
+No new word: the **armory** now stands its forge stack inside, against the
+forge wall (`chimney: inside, back, stone bricks, 4 wide, with a hearth, 1
+above the ridge, capped`, step 53's word), where the Python's hood and
+stack are, not outside the wall where the Python has nothing. Its x 6..9,
+its top and cap rows are as they were; the fire is in its foot.
+
+| Shared with the Python (from the walking level up) | Before | After |
+|---|---|---|
+| armory | 324 of 567 cells (0.57), 211 the same block | 372 of 538 (0.69), 248 the same |
+
+Not yet: the hood 6 wide and 2 deep over the hearth row, the stack in the
+wall's own plane above the eaves (Mason's a block in), the blast furnaces
+and lava pots. No other file's blocks changed.
