@@ -203,6 +203,11 @@ def _walls(src, n, said):
         out += [f"panels recessed {deep}" + (f" between pilasters {said.pop('pilasters')[0]} wide"
                                              if 'pilasters' in said else '')]
     out += [f"{said.pop('upstairs')[0]} upstairs"] if 'upstairs' in said else []
+    if 'set-back bands' in said:                       # [polished diorite, deepslate bricks]: bottom up
+        v = said.pop('set-back bands')[0]
+        out.append(f"{' then '.join(v) if isinstance(v, list) else v} band at every set-back")
+        if 'plinth' in said and _flags(src, n, said, ('plinth',)) == ['plinth']:
+            out.append('with a plinth')
     return out + _flags(src, n, said, ('weathered',))
 
 
@@ -229,7 +234,8 @@ FORMS = {   # the words that take a short mapping, its keys, and an example
     'roof': (_roof, ('style', 'block', 'ridge', 'parapet', 'crenellated', 'steep', 'flush', 'solid', 'stages', 'first',
                      'stepping in', 'chamfers', 'topped with', 'spire', 'drum', 'drum thick', 'belfry', *DRUM_PARTS),
              '{style: gable, block: oak}'),
-    'walls': (_walls, ('block', 'foot', 'foot rows', 'upstairs', 'weathered', 'thick', 'pilasters', 'recessed'),
+    'walls': (_walls, ('block', 'foot', 'foot rows', 'upstairs', 'weathered', 'thick', 'pilasters', 'recessed',
+                       'set-back bands', 'plinth'),
               '{block: stone bricks, foot: cobblestone}'),
     'storeys': (_storeys, ('count', 'set back'), '{count: 2}'),
     'trees': (_trees, ('kind', 'left', 'front', 'seed'), '{kind: oak, left: 6, front: 17, seed: 3}'),
@@ -254,7 +260,7 @@ def mapping_text(src, word, node, written):
             _err(src, k.line, f"'{name}' is not a part of the {word} mapping.{_hint(name, keys)} "
                               f"Its parts: {', '.join(keys)}")
         many = (word == 'windows' and name.removesuffix(' upstairs') in LISTS or
-                word == 'roof' and name in ROOF_LISTS)
+                word == 'roof' and name in ROOF_LISTS or word == 'walls' and name == 'set-back bands')
         if isinstance(v, Sequence) and many and v.items and all(isinstance(i, Scalar) for i in v.items):
             said[name] = ([i.text.strip().lower() for i in v.items], k.line)
             continue

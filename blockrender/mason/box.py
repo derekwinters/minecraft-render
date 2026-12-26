@@ -58,6 +58,8 @@ class Box:
     band: str = ''        # a row of another block round the walls at the upper floor; '' means none
     band_at: str = ''     # 'at' the upper floor, or 'under' it (the ground storey's top row)
     band_every: bool = False   # the band at every floor (and the floor under the roof), not the upper one only
+    band_more: tuple = () # a band at every set-back: its blocks after the first, a row each, bottom up
+    band_plinth: bool = False   # and its last block round the tier above in its lowest row
     band_high: int = 0    # its rows; 0: as thick as the floor (at it), or 1 (under it)
     posts: str = ''       # a post of this block every `posts_every` blocks along each wall; '' means none
     posts_every: int = 0

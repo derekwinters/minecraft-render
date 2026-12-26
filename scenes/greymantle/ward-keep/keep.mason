@@ -11,7 +11,7 @@ site: 2x2 chunks                     # PLOT 32: a 2 x 2 plot
 at: 4 from left, 4 from front        # RING 4: the base x, z 4..27
 box: 24 wide, 24 deep, 10 tall       # BASE 24; STOREY_H 12 floor to floor: CLEAR_H 10 rows under each FLOOR_T 2 slab
 storeys: 6, set back 2 every 2 storeys   # TIERS 3 of STOREYS_PER_TIER 2; SETBACK_STEP 2 every SETBACK_EVERY 24
-walls: cobblestone 2 high at the foot, 3 thick, panels recessed 1 between pilasters 3 wide   # BASE_COURSE 2 rows of cobblestone; WALL_T 3: the shell, inward from each face; PILASTER_W 3 at each corner, the panels between recessed 1, from the tier's second row (rec_lo) to under its top slab
+walls: cobblestone 2 high at the foot, 3 thick, panels recessed 1 between pilasters 3 wide, polished diorite then deepslate brick band at every set-back, with a plinth   # the string course (accent_a, y1 - 1) and deck edge (accent_b, y1) on each tier's slab and the plinth row (accent_b) on the walk above; BASE_COURSE 2 rows of cobblestone; WALL_T 3: the shell, inward from each face; PILASTER_W 3 at each corner, the panels between recessed 1, from the tier's second row (rec_lo) to under its top slab
 corners: stone bricks                # no posts: the Python's corners are stone pilasters
 floor: stone bricks, spruce upstairs, 2 thick, stone bricks under the roof   # the slabs (FLOOR_T 2), stone under their spruce finish inside; the top slab (y 70..71) the deck
 door: front, 2 wide, arched          # the gate (GATE_W 4 under a portcullis) as near as a door comes, the theme's dark oak

@@ -21,7 +21,7 @@ import sys
 
 from blockrender import L, Style, iso, ortho, render
 from blockrender.world import World
-from blockrender.mason.walls import band_floors, band_rows
+from blockrender.mason.walls import band_floors, band_rows, setback_floors
 from blockrender.mason import CHUNK, compile_file
 from blockrender.mason.roof import coping_slab, deck_spire_square
 from blockrender.mason.others import footprint
@@ -779,7 +779,15 @@ def _labels(b, view):
     if x.foot and not top and not ('theme' in b.said and 'walls' in b.themed):   # the walls' bottom row
         out.append(L(f'Foot of the walls: {nice(x.foot)}, ' + (f'y = {x.base} to {x.base + x.foot_rows - 1}' if x.foot_rows > 1 else f'y = {x.base}'), (x.x0 + 1.5, x.base + 0.5, x.z0),
                      side='left'))
-    if x.band and not top:                            # a row round the walls at the upper floor
+    if x.band and x.band_at == 'setback' and not top:   # at every set-back: the walls line is labelled already
+        fl = setback_floors(x)
+        rows = [(x.storey_base(i) - x.thick, x.storey_base(i) - 1) for i in fl]
+        bb = x.storey_box(fl[0] - 1)
+        blocks = ' then '.join(nice(k) for k in (x.band,) + tuple(x.band_more))
+        out.append(L(f'Set-back bands: {blocks}, y = ' + ', '.join(f'{a} to {c}' for a, c in rows)
+                     + (', a plinth over each' if x.band_plinth else ''),
+                     (bb.x1 - 1.5, rows[0][1] + 0.5, bb.z0), side='right'))
+    elif x.band and not top:                          # a row round the walls at the upper floor
         fl = band_floors(x)                           # at every floor: the lowest, the rows of each said
         rows = band_rows(x, fl[0])
         by, bb = rows[-1], x.storey_box(fl[0] if x.band_at == 'at' else fl[0] - 1)
@@ -1342,7 +1350,7 @@ def upper_labels(b):
 
 # Computed labels (not a file line) and the line each belongs to, by the
 # words they start with: a label shows only when its line is new in the step.
-COMPUTED = (('Front window at', 'windows'), ('Between the columns', 'windows'), ('Slit at row', 'windows'),
+COMPUTED = (('Front window at', 'windows'), ('Set-back bands:', 'walls'), ('Between the columns', 'windows'), ('Slit at row', 'windows'),
             ('Window at row', 'windows'), ('2 up:', 'windows'), ('3 up:', 'windows'), ('Lantern post every', 'walk'), ('Block post every', 'walk'), ('Finger pier', 'dock'), ('Slip: ', 'dock'), ('Piles: ', 'dock'), ('Rail on the water', 'dock'),
             ('Falling 1 a block', 'paths'), ('A level leg', 'paths'), ('The face: ', 'paths'), ('In a tunnel', 'paths'),
             ('Path between the plots', 'plots'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Half step:', 'paths'), ('Climbing 1 a block', 'paths'), ('Under the landing', 'stairs'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),

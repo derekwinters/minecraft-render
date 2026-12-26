@@ -46,7 +46,7 @@ from .stairs import Stairs, build_outside, build_way_up, check_stairs, deck_hole
 from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower, check_standing_out, lay_out_outside_tower
 from .trim import build_trim, lay_out_arches
-from .walls import (build_buttresses, build_band, build_quoins, check_panels, check_thick, recess_panels, thicken, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
+from .walls import (build_buttresses, build_band, build_quoins, check_panels, check_thick, recess_panels, thicken, build_setback_bands, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
                     weather_walls)
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
@@ -479,7 +479,11 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     trimmed = build_trim(w, box, trim, lintels, fire, windows, fail) if trim else []
     if box.posts:                                       # up the walls, after the openings in them
         build_posts(w, box, wing)
-    if box.band:                                        # round the walls, after the openings in them
+    if box.band and box.band_at == 'setback':           # at every set-back: after the thickening, below
+        for word, why in (('wing', wing), ('patio', patio), ('tower', tower)):
+            if why:
+                fail('walls', f"bands at every set-back go round a box's tiers alone so far: leave out the {word}")
+    elif box.band:                                      # round the walls, after the openings in them
         build_band(w, box, wing)
     if box.crown:                                       # round the walls' top, after the openings in them
         build_crown(w, box, wing)
@@ -548,6 +552,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if box.wall_thick > 1:                              # inward, behind the face and its openings
         thicken(w, box)
     panels = recess_panels(w, box) if box.panels else set()   # behind the pilasters' faces, after the thickening
+    if box.band and box.band_at == 'setback':           # in the face alone
+        build_setback_bands(w, box)
     if box.quoins:                                      # in the walls' corners and the towers', after all else in them
         if wing or box.open:
             fail('corners', f"quoins go in a box's corners so far: leave out the {'wing' if wing else 'open walls'}")

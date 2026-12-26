@@ -3,7 +3,8 @@ it keeps the tiers of the Python keep (keep_concept.py), which is not
 changed. Both are in the keep's plot frame, y 0 the ground walking level.
 
 Shared blocks from the walking level up: 15132 of 16580 cells (0.91) hold a
-block in both, 8935 the same block (15132 of 16708, 8783 the same, before
+block in both, 9527 the same block (8935 the same before step 132's bands
+at every set-back; 15132 of 16708, 8783 the same, before
 step 131's belfry openings and 131b's drum rings and corners; 14632 of 19910, 0.73, 9025 the same,
 before step 129's recessed panels and step 129b's base course 2 high: the
 panels' own weathering differs from the Python's; 14608 cells, 8994 the same, before

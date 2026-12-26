@@ -2288,3 +2288,16 @@ outputs = [
   { glob = "out/mason_step131b_drum_rings_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step131b_drum_rings_arch.png", caption = "The arched door, close up, from the front" },
 ]
+
+[[render]]
+id = "mason-step132-bands-at-every-set-back"
+title = "Mason step 132: bands at every set-back"
+scene = [{ path = "mason/mason_steps.py", args = ["step132_bands_at_every_set_back"] }]
+outputs = [
+  { glob = "out/mason_step132_bands_at_every_set_back_iso.png", caption = "Isometric view: polished diorite under deepslate bricks round each tier's set-back floor, a deepslate brick plinth on each walk" },
+  { glob = "out/mason_step132_bands_at_every_set_back_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step132_bands_at_every_set_back_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step132_bands_at_every_set_back_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step132_bands_at_every_set_back_arch.png", caption = "The arched door, close up, from the front" },
+  { glob = "out/mason_step132_bands_at_every_set_back_walls.png", caption = "Plan of the ground storey's walls" },
+]
