@@ -222,26 +222,32 @@ def check_corners_out(site, box, wing, fail):
 
 
 # ------------------------------------------------------------------ building
+def post_cells(box, b):
+    """Where the posts stand in box b's walls -> {wall: [(x, z)]}: one every
+    so many blocks from its left or front corner (or the right or back one),
+    between the corners, in the walls the line names (or every wall)."""
+    at = box.posts_at or OUT
+    sx = (lambda x: b.x1 - x) if box.posts_from == 'right' else (lambda x: x - b.x0)   # counted from
+    sz = (lambda z: b.z1 - z) if box.posts_from == 'back' else (lambda z: z - b.z0)
+    cells = {side: [(x, z) for x in range(b.x0 + 1, b.x1) if sx(x) % box.posts_every == 0]
+             for z, side in ((b.z0, 'front'), (b.z1, 'back')) if side in at}
+    cells.update({side: [(x, z) for z in range(b.z0 + 1, b.z1) if sz(z) % box.posts_every == 0]
+                  for x, side in ((b.x0, 'left'), (b.x1, 'right')) if side in at})
+    return cells
+
+
 def build_posts(w, box, wing):
-    """The posts: in each outside wall (the wing's too), one every so many
-    blocks from its left or front corner, up the walls' full height
-    (upstairs only: from the floor above the ground storey), between the
-    corners. They take the place of the walls' blocks only (not the foot,
-    a window, a door or a beam)."""
+    """The posts: in each outside wall (the wing's too), up the walls' full
+    height (upstairs only: from the floor above the ground storey). They
+    take the place of the walls' blocks only (not the foot, a window, a
+    door or a beam); in an open wall see open_walls."""
     walls = (box.walls, box.upstairs) if not box.posts_up else (box.upstairs or box.walls,)
     first = 1 if box.posts_up else 0
     for b, storeys in [(box.storey_box(i), [i]) for i in range(first, box.storeys)] + \
             ([(wing.box, range(first, wing.box.storeys))] if wing else []):
         for i in storeys:
             ys = range(box.storey_base(i), box.storey_base(i) + box.height_of(i))
-            at = box.posts_at or OUT
-            sx = (lambda x: b.x1 - x) if box.posts_from == 'right' else (lambda x: x - b.x0)   # counted from
-            sz = (lambda z: b.z1 - z) if box.posts_from == 'back' else (lambda z: z - b.z0)
-            cells = [(x, z) for x in range(b.x0 + 1, b.x1) for z, side in ((b.z0, 'front'), (b.z1, 'back'))
-                     if side in at and sx(x) % box.posts_every == 0] + \
-                    [(x, z) for z in range(b.z0 + 1, b.z1) for x, side in ((b.x0, 'left'), (b.x1, 'right'))
-                     if side in at and sz(z) % box.posts_every == 0]
-            for x, z in cells:
+            for x, z in [c for cs in post_cells(box, b).values() for c in cs]:
                 for y in ys:
                     blk = w.get(x, y, z)
                     if blk and blk.name in walls:
@@ -286,6 +292,14 @@ def open_walls(w, box):
                     if got and got.name != box.posts:
                         w.remove(x, y, z)
                 w.put(x, top, z, box.posts if timber else box.corners_of(i), axis=axis)
+    if box.posts and not box.posts_up:                  # a post in an open wall: from the ground to the plate
+        beams = {box.storey_base(i) + box.height_of(i) - 1 for i in range(box.storeys)}
+        b = box.storey_box(0)
+        for side, cells in post_cells(box, b).items():
+            for x, z in cells if side in box.open else ():
+                for y in range(box.base, box.top):
+                    if y not in beams:
+                        w.put(x, y, z, box.posts)
 
 
 def open_gables(w, box):

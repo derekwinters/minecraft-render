@@ -812,7 +812,9 @@ and then the beam is of the posts' block, the timber they carry (`oak
 log posts every 3 in the open front` stands them there only, none in
 the closed walls). On a building of more storeys, each storey's open
 side is open from its own floor, a beam in its top row; the floor's edge
-between them stays.
+between them stays. A post in an open side stands from the floor (the
+foot's row too) to the top beam, through the floors' edges, under each
+storey's beam.
 Above an open side nothing fills in under the roof: a gable end or a
 shed's high side is open, and the corner posts at its ends are carried
 up to meet the roof. Open all round, the building has no floor or foot

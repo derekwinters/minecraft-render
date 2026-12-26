@@ -3612,6 +3612,13 @@ class Step64PostsInTheOpenFront(unittest.TestCase):
         self.assertEqual(w.get(x.x0 + 1, 2, x.z0).name, 'oak_log')                # the ground storey's beam stays
         self.assertIsNone(w.get(x.x0 + 1, 1, x.z0))
 
+    def test_a_post_in_an_open_wall_stands_from_the_floor(self):
+        b = compile_text('theme: greymantle\nbox: 7 wide, 5 deep, 3 tall, 1 tall upstairs\nstoreys: 2\n'
+                         'walls: open at the front, oak log posts every 3 at the front\nroof: gable\n')
+        x, w = b.box, b.world
+        self.assertEqual([w.get(x.x0 + 3, y, x.z0).name for y in range(0, 4)], ['oak_log'] * 4)   # foot row, floor edge
+        self.assertEqual(w.get(x.x0 + 3, 2, x.z0).props.get('axis'), 'x')        # under the beam
+
     def test_errors(self):
         with self.assertRaises(MasonError) as cm:
             compile_text('box: 7 wide, 5 deep, 3 tall\nwalls: stone bricks, oak log posts every 2 in the roof\n')
