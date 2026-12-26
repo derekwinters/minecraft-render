@@ -17,6 +17,7 @@ import re
 from dataclasses import dataclass
 
 from .geometry import _storey
+from .plan import cells, inside, rim as plan_rim
 from .reading import _count, _err, _phrases, _sizes
 
 
@@ -66,6 +67,7 @@ class Box:
     thick: int = 1        # rows in each floor between storeys (and under the roof)
     lid: str = ''         # a floor over the top storey, the roof on it, of this block; '' means none
     rows: int = 0         # the walls' rows from the base, the top storey cut off there (a tower's `23 tall`); 0: by storeys
+    shape: str = ''       # the plan seen from above: 'round', 'octagon', or '' for the box's square (plan.py)
 
     def height_of(self, i):
         """Storey i's wall height."""
@@ -181,16 +183,14 @@ def build_terraces(w, box, parapet=None):
     parapet round it too."""
     for i in range(box.setback_every, box.storeys, box.setback_every):
         lo, up, y = box.storey_box(i - 1), box.storey_box(i), box.storey_base(i) - 1
-        for x in range(lo.x0, lo.x1 + 1):
-            for z in range(lo.z0, lo.z1 + 1):
-                if up.x0 <= x <= up.x1 and up.z0 <= z <= up.z1:
-                    continue                            # the tier above stands here
-                edge = x in (lo.x0, lo.x1) or z in (lo.z0, lo.z1)
-                for yy in range(y - box.thick + 1, y):  # a thick floor's rows under its top one
-                    w.put(x, yy, z, box.walls_of(i - 1))
-                w.put(x, y, z, box.walls_of(i - 1) if edge else box.upper_floor)
-                if edge and parapet:
-                    w.put(x, y + 1, z, box.walls_of(i - 1))
+        rim = {(x, z) for x, z, _ in plan_rim(lo)}
+        for x, z in sorted(cells(lo) - cells(up)):      # not where the tier above stands
+            edge = (x, z) in rim
+            for yy in range(y - box.thick + 1, y):  # a thick floor's rows under its top one
+                w.put(x, yy, z, box.walls_of(i - 1))
+            w.put(x, y, z, box.walls_of(i - 1) if edge else box.upper_floor)
+            if edge and parapet:
+                w.put(x, y + 1, z, box.walls_of(i - 1))
         if parapet and parapet[1]:
             parapet[1](w, lo, y + 2, box.walls_of(i - 1))
 
@@ -207,10 +207,16 @@ def check_half_storey(box, fail):
 def build_shell(w, box, plinth):
     """A box's plinth (if raised), floor, and each storey's hollow walls and
     corner posts (see geometry._storey)."""
-    if plinth:                                          # solid under the footprint
+    if box.shape:                                       # round or an octagon: the plan's cells
+        for x, z in cells(box):
+            if plinth:
+                w.fill(x, 0, z, x, box.base - 1, z, plinth.block)
+            if box.floor and (not plinth or (x, z) in inside(box)):
+                w.put(x, box.base - 1, z, box.floor)
+    elif plinth:                                        # solid under the footprint
         w.fill(box.x0, 0, box.z0, box.x1, box.base - 1, box.z1, plinth.block)
     p = bool(plinth)                                    # the plinth's block under the walls
-    if box.floor:                                       # none: open all round, on the ground
+    if box.floor and not box.shape:                     # none: open all round, on the ground
         w.fill(box.x0 + p, box.base - 1, box.z0 + p, box.x1 - p, box.base - 1, box.z1 - p, box.floor)
     for i in range(box.storeys):
         _storey(w, box, i)

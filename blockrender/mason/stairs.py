@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass, field
 
 from ..palette import STAIRS_FOR
+from .plan import ladder_spot
 from .reading import FACING, MasonError, _err, _flag, _no_stray_not, _phrases, _spot, _stair_block
 
 LADDER_BLOCK = 'ladder'       # the way up between storeys, when there are no stairs
@@ -68,11 +69,12 @@ def build_way_up(src, n, w, box, stairs, inside, roof_room=False):
         y, below = box.storey_base(i) - 1, box.storey_base(i - 1)
         if not stairs:                              # set back: in the upper tier's corner, on a pier below it
             b = box.storey_box(i) if box.setback else box
+            lx, lz = ladder_spot(b)                     # the wall it hangs on
             for yy in range(below, y + 1):
-                if not w.get(b.x0 + 1, yy, b.z1):
-                    w.put(b.x0 + 1, yy, b.z1, box.walls_of(i - 1))
-                w.put(b.x0 + 1, yy, b.z1 - 1, LADDER_BLOCK, wall='+z')
-                cells.append((b.x0 + 1, yy, b.z1 - 1))
+                if not w.get(lx, yy, lz):
+                    w.put(lx, yy, lz, box.walls_of(i - 1))
+                w.put(lx, yy, lz - 1, LADDER_BLOCK, wall='+z')
+                cells.append((lx, yy, lz - 1))
             continue
         for k, (x, z, way) in enumerate(run[:_rise(box)]):   # the last cell is the floor above
             if way:
@@ -85,9 +87,10 @@ def build_way_up(src, n, w, box, stairs, inside, roof_room=False):
                     w.remove(x, yy, z)
     if box.lid and not stairs and roof_room:        # up through the floor under the roof, too
         b, y = box.storey_box(box.storeys - 1), box.top
+        lx, lz = ladder_spot(b)
         for yy in range(box.storey_base(box.storeys - 1), y + 1):
-            w.put(b.x0 + 1, yy, b.z1 - 1, LADDER_BLOCK, wall='+z')
-            cells.append((b.x0 + 1, yy, b.z1 - 1))
+            w.put(lx, yy, lz - 1, LADDER_BLOCK, wall='+z')
+            cells.append((lx, yy, lz - 1))
     return cells
 
 

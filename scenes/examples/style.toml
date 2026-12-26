@@ -1437,6 +1437,28 @@ outputs = [
   { glob = "out/mason_step87b_portico_rear.png", caption = "From behind" },
 ]
 
+[[render]]
+id = "mason-step88-round-plan"
+title = "Mason step 88: round plan"
+scene = [{ path = "mason/mason_steps.py", args = ["step88_round_plan"] }]
+outputs = [
+  { glob = "out/mason_step88_round_plan_iso.png", caption = "Isometric view: a round tower 9 wide, its foot, band, door and windows following the circle, under a cone" },
+  { glob = "out/mason_step88_round_plan_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step88_round_plan_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step88_round_plan_top.png", caption = "Plan from above, chunk edges dashed: the cone's eave round the circle" },
+]
+
+[[render]]
+id = "mason-step88b-octagon-set-back"
+title = "Mason step 88b: octagon set back"
+scene = [{ path = "mason/mason_steps.py", args = ["step88b_octagon_set_back"] }]
+outputs = [
+  { glob = "out/mason_step88b_octagon_set_back_iso.png", caption = "Isometric view: an octagon 11 wide, its top tier an octagon 9 wide, terrace, parapet and merlons following it" },
+  { glob = "out/mason_step88b_octagon_set_back_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step88b_octagon_set_back_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step88b_octagon_set_back_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

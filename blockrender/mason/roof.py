@@ -22,6 +22,7 @@ from dataclasses import dataclass
 
 from ..palette import PALETTE, STAIRS_FOR
 from .box import Box
+from .plan import cells, inside, inward, rim as plan_rim
 from .reading import _block, _err, _flag, _no_stray_not, _hint, _parts, _phrases, _stair_block
 from .walls import SIDES
 
@@ -165,8 +166,9 @@ def read_roof(src, n, value):
                      "corbelled 1 out'")
     if corbel > 1:
         _err(src, n, "a deck steps out one block on its corbels so far: write 'corbelled 1 out'")
-    if flush and kind == 'spire':
-        _err(src, n, "a spire starts from its own eave, a block out all round: leave out 'flush'")
+    if flush and kind == 'spire' and flush is not True:
+        _err(src, n, "a spire springs from its own eave all round, or with 'flush' from the walls all round: "
+                     "leave out the sides")
     if ridge and kind == 'spire':
         _err(src, n, "a spire has no ridge: it rises to a point")
     if ridge and kind in ('shed', 'flat'):
@@ -311,6 +313,11 @@ def build_roof(w, box, roof, keep_out=lambda x, z: False):
     sticks; a corbelled deck's, a block further all round), none where
     keep_out(x, z) (over a cross wing)."""
     top = box.storey_box(box.storeys - 1)
+    if top.shape:                                       # round or an octagon (plan.py)
+        _roof_on_plan(w, box, top, roof)
+        if roof.crenellated:
+            crenellate(w, top, top.top + 2, box.walls_of(box.storeys - 1))
+        return
     deck = corbel_out(w, top, roof, box.walls_of(box.storeys - 1)) if roof.corbel else top
     if roof.style == 'spire':
         _spire_on(w, deck, roof)
@@ -378,7 +385,14 @@ def crenellate(w, box, y, block, keep_out=lambda x, z: False):
     """Merlons on a parapet's ring at y: each corner, then every other block
     counted from the nearer corner of its wall, so every wall reads the same
     from either end (an even wall has a merlon or a gap 2 wide in its middle),
-    as the greymantle castle's `parts.crenellate`."""
+    as the greymantle castle's `parts.crenellate`. Round a plan, every
+    other block of its ring, a merlon in the middle of each flat face."""
+    if box.shape:
+        mid = box.x0 + box.width // 2 + box.z0
+        for x, z, _ in plan_rim(box):
+            if (x + z - mid) % 2 == 0 and not keep_out(x, z):
+                w.put(x, y, z, block)
+        return
     for x in range(box.x0, box.x1 + 1):
         for z in range(box.z0, box.z1 + 1):
             if keep_out(x, z) or not (x in (box.x0, box.x1) or z in (box.z0, box.z1)):
@@ -402,15 +416,64 @@ def check_spire(box, wing, fail, word='roof', what='box'):
                    "'tower: front left, 3 wide, 3 storeys, spire'")
 
 
+def _roof_on_plan(w, box, b, roof):
+    """A roof on a top storey b with a plan: a flat roof's slabs over the
+    plan a block out all round (over the walls only, when flush), or with a
+    parapet, the walls' block a row up round the ring and slabs inside it
+    (over a floor under the roof, that floor is the deck: only the
+    parapet); or a cone (see _cone_on)."""
+    if roof.style == 'spire':
+        _cone_on(w, b, roof)
+        return
+    y, walls = b.top + 1, box.walls_of(box.storeys - 1)
+    ring = {(x, z) for x, z, _ in plan_rim(b)}
+    if roof.parapet:
+        w.put_cells(sorted(ring), y, walls)
+        if not box.lid:
+            w.put_cells(sorted(inside(b)), y, roof.block.replace('_stairs', '_slab'))
+    elif not box.lid:
+        w.put_cells(sorted(cells(b, 0 if roof.flush else 1)), y, roof.block.replace('_stairs', '_slab'))
+    roof.ridge_along = 'x'
+    roof.ridge_y = b.top if box.lid else y
+
+
+def _cone_on(w, b, roof):
+    """A spire over a plan, a cone: as a square spire (see _spire_on), its
+    rings the plan's shape, each a block smaller all round: an eave a block
+    out (none when flush), then over the walls two rows a ring, a full block
+    under a stair facing in, to a point one block wide (on an even width,
+    2 x 2)."""
+    full = {s: k for k, s in STAIRS_FOR.items()}.get(roof.block, roof.block)
+    tip = roof.block.replace('_stairs', '_wall')
+    grow, y = (0 if roof.flush else 1), b.top + 1
+    roof.ridge_along = 'x'
+    while True:
+        here = cells(b, grow)
+        if b.width + 2 * grow <= 2 or not cells(b, grow - 1):   # the point
+            for x, z in sorted(here):
+                w.put(x, y, z, full)
+                w.put(x, y + 1, z, tip if tip in PALETTE else full)
+            roof.ridge_y = y + 1
+            return
+        rows = 1 if grow > 0 else 2                     # the eave, then two rows a ring
+        for x, z in sorted(here - cells(b, grow - 1)):  # this ring: what the next one leaves
+            if rows == 2:
+                w.put(x, y, z, full)
+            w.put(x, y + rows - 1, z, roof.block, facing=inward(b, x, z))
+        roof.ridge_y = y + rows - 1
+        grow, y = grow - 1, y + rows
+
+
 def _spire_on(w, box, roof):
     """A spire: square rings stepping in a block at a time, from an eave of
-    stairs one block out all round (one row), then over the walls two rows
+    stairs one block out all round (one row; none when flush), then over the walls two rows
     a ring, a full block of the roof's block under a stair facing in, to a
     point one block wide: a full block under the block's wall, if the game
     has one (deepslate tile wall), else another full block."""
     full = {s: b for b, s in STAIRS_FOR.items()}.get(roof.block, roof.block)
     tip = roof.block.replace('_stairs', '_wall')
-    lo, hi, y, dz = box.x0 - 1, box.x1 + 1, box.top + 1, box.z0 - box.x0   # x across; z = x + dz
+    e = 0 if roof.flush else 1                          # flush: no eave, from the walls
+    lo, hi, y, dz = box.x0 - e, box.x1 + e, box.top + 1, box.z0 - box.x0   # x across; z = x + dz
     roof.ridge_along = 'x'
     while lo <= hi:
         rows = 1 if lo < box.x0 else 2                  # the eave, then two rows a ring

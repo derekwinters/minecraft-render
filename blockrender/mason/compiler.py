@@ -46,6 +46,7 @@ from .walls import (build_band, build_crown, build_pilasters, build_posts, check
                     weather_walls)
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
+from .plan import check_plan, check_plan_door
 from .others import check_on_roof, check_other, footprint, in_order, open_between, stand_beside
 from .words import parse
 from .yard import Yard, build_fence, build_path, build_yard_ground, fence_to, lay_out_walks, lay_out_yard
@@ -150,8 +151,12 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         else:
             got['at'] = beside(house.box, box, at)
     box.storeys, box.setback, box.setback_every = got.get('storeys', (1, 0, 1))
+    box.shape = got['plan'].shape if 'plan' in got else ''
     check_half_storey(box, fail)
     dress_box(box, got, theme, fail)                    # walls, floor, corners
+    check_plan(box, got, fail)                          # round or an octagon: what follows it so far
+    if box.shape:                                       # no corners for a theme's posts
+        box.corners, box.upper_corners = box.walls, ''
     check_set_back(box, got, fail)
     lay_out_jetty(box, got, fail)
     check_box_fits(site, box, fail)
@@ -183,6 +188,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     n_front = rise if plinth or 'front' in places or fp else 0
     check_front_steps(front, n_front, fp, plinth, fail)
     spots = lay_out_doors(site, box, wing, door, places, rise, fail)   # {place: (its box, x, z, the way out)}
+    check_plan_door(box, door, spots, fail)
     pbox = box                                          # the box a patio spans: narrower with 'N wide'
     if fp:
         pbox = lay_out_front_patio(box, fp, front_xs(box, spots, door), fail)

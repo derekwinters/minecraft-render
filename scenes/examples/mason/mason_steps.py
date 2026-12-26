@@ -242,6 +242,14 @@ def _labels(b, view):
               (x.x0 + 2.5, x.base + 1.5, x.z0)) if view == 'iso' else   # patio's posts stand in front of the wall
              (x.x1 + 1, x.top + 1, (x.z0 + x.z1 + 1) / 2),
              side='right')]
+    if 'plan' in b.said:                              # round or an octagon: a slant of its wall
+        from blockrender.mason.plan import cells as plan_cells
+        c = plan_cells(x)
+        rows = [sum(1 for _, z in c if z == zz) for zz in range(x.z0, x.z1 + 1)]
+        sx = min(px for px, pz in c if pz == x.z0 + 1)  # the slant's first block, a row in
+        out.append(L(line(b, 'plan', f"rows {', '.join(map(str, rows))}"),
+                     (sx + 0.5, x.top + 1, x.z0 + 1.5) if top else (sx + 0.5, x.base + 1.5, x.z0 + 1),
+                     side='left'))
     if 'theme' in b.said:                             # the look: one line for the whole house
         out.append(L(line(b, 'theme', 'the file ' + os.path.relpath(find_theme('', 0, b.theme, HERE))),
                      (x.x1 + 0.5, x.top + 0.5, x.z0), side='right'))
@@ -708,7 +716,7 @@ def section_labels(b):
                      (lx + 0.5, ly + 0.5, lz + 0.9), side='right'))
     if b.ladder:
         lx, ly, lz = b.ladder[len(b.ladder) // 2]
-        out.append(L(f'Ladder up, {len(b.ladder)} high (inside the back left corner)',
+        out.append(L(f'Ladder up, {len(b.ladder)} high (' + ('at the back wall, by its left end)' if x.shape else 'inside the back left corner)'),
                      (lx + 0.5, ly + 0.5, lz + 0.9), side='left'))
     if pl is not None:
         out.append(L(f'Plinth: {nice(pl.block)}, {blocks(pl.height)} above the ground',

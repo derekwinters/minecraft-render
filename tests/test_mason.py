@@ -3024,7 +3024,7 @@ class Step56FlushEaves(unittest.TestCase):
 
     def test_errors(self):
         for text, said in (('roof: flat, parapet, flush', 'no overhang already'),
-                           ('roof: spire, flush', 'its own eave'),
+                           ('roof: spire, flush at the sides', 'its own eave'),
                            ('roof: gable, flush, no eaves', 'said twice')):
             with self.subTest(text), self.assertRaises(MasonError) as cm:
                 compile_text('box: 7 wide, 7 deep, 4 tall\n' + text + '\n')
@@ -4800,6 +4800,85 @@ class RefinementAfterStep87(unittest.TestCase):
                      'roofed with stone bricks, flat, on andesite pillars'):
             p = compile_text(base + said + '\n').patio
             self.assertEqual((p.flat, p.post_block, p.roof_block), (True, 'andesite', 'stone_brick_stairs'), said)
+
+
+class Step88RoundPlan(unittest.TestCase):
+    def test_a_round_tower_9_wide(self):
+        b = compile_file(os.path.join(STEPS, 'step88_round_plan.mason'))
+        x, w = b.box, b.world
+        self.assertEqual(x.shape, 'round')
+        row = lambda z, y: [xx - x.x0 for xx in range(x.x0, x.x1 + 1) if w.get(xx, y, z)]
+        self.assertEqual([len(row(z, 3)) for z in range(x.z0, x.z1 + 1)], [5, 2, 2, 2, 2, 2, 2, 3, 5])   # the ladder in the 8th
+        self.assertIsNone(w.get(x.x0, 3, x.z0))                              # no corner
+        self.assertEqual(w.get(x.x0 + 2, 1, x.z0).name, 'cobblestone')       # the foot round the circle
+        self.assertEqual(w.get(x.x0 + 1, 5, x.z0 + 1).name, 'polished_diorite')   # the band, on a slant
+        self.assertEqual(w.get(x.x0 + 4, 5, x.z0 + 4).name, 'spruce_planks')   # the floor between, inside
+        self.assertEqual(w.get(x.x0 + 4, 1, x.z0).name, 'oak_door')         # in the front's flat face
+        self.assertEqual(w.get(x.x0 + 2, 3, x.z1 - 1).name, 'ladder')        # at the back face's left end
+        self.assertEqual(b.roof.ridge_y, 20)
+
+    def test_a_flush_spire_springs_from_the_walls(self):
+        a = compile_text('box: 7 wide, 7 deep, 4 tall\nroof: spire, oak\n')
+        b = compile_text('box: 7 wide, 7 deep, 4 tall\nroof: spire, oak, flush\n')
+        x = b.box
+        self.assertIsNone(b.world.get(x.x0 - 1, x.top + 1, x.z0 + 3))
+        self.assertEqual(b.world.get(x.x0, x.top + 1, x.z0 + 3).name, 'oak_planks')
+        self.assertEqual(b.roof.ridge_y, a.roof.ridge_y - 1)
+
+    def test_the_cone_rings_follow_the_plan(self):
+        b = compile_file(os.path.join(STEPS, 'step88_round_plan.mason'))
+        x, w = b.box, b.world
+        self.assertEqual(w.get(x.x0 - 1, 10, x.z0 + 4).name, 'deepslate_tile_stairs')   # the eave, a block out
+        self.assertIsNone(w.get(x.x0 - 1, 10, x.z0))
+        self.assertEqual(w.get(x.x0 + 4, 20, x.z0 + 4).name, 'deepslate_tile_wall')
+
+    def test_said_other_ways_and_square_is_the_box(self):
+        base = 'box: 7 wide, 7 deep, 4 tall\nroof: flat, oak\n'
+        a = compile_text(base + 'plan: circle\n')
+        self.assertEqual(a.box.shape, 'round')
+        self.assertEqual(compile_text(base + 'shape: octagonal\n').box.shape, 'octagon')
+        sq, plain = compile_text(base + 'plan: square\n'), compile_text(base)
+        self.assertEqual(dict(sq.world.items()), dict(plain.world.items()))
+
+    def test_octagon_cut(self):
+        from blockrender.mason.plan import cut, shape_cells
+        self.assertEqual([cut(w) for w in (5, 7, 9, 11)], [1, 2, 3, 3])
+        rows = lambda c: [sum(1 for _, z in c if z == k) for k in range(11)]
+        self.assertEqual(rows(shape_cells('octagon', 0, 0, 11, 11)), [5, 7, 9, 11, 11, 11, 11, 11, 9, 7, 5])
+        self.assertEqual(rows(shape_cells('round', 0, 0, 7, 7))[:7], [3, 5, 7, 7, 7, 5, 3])
+
+    def test_errors(self):
+        box = 'box: 7 wide, 7 deep, 4 tall\nplan: round\n'
+        for text, msg in (('box: 7 wide, 5 deep, 4 tall\nplan: round\n', 'as wide as it is deep'),
+                          ('box: 3 wide, 3 deep, 4 tall\nplan: round\n', 'at least 5 wide'),
+                          (box + 'roof: gable, oak\n', 'flat roof or a spire'),
+                          (box + 'corners: oak logs\n', 'no corners'),
+                          (box + 'wing: right, 3 wide, 3 deep\n', "can't have a wing"),
+                          (box + 'chimney: left, bricks\n', "can't have a chimney"),
+                          (box + 'door: front, 2 right\n', 'off its flat face'),
+                          (box + 'storeys: 2\nstairs: oak\n', "straight stairs don't fit"),
+                          ('box: 7 wide, 7 deep, 4 tall\nplan: octagon, corners cut 2\n', 'regular octagon'),
+                          ('box: 7 wide, 7 deep, 4 tall\nplan: hexagon\n', 'round, octagon or square')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep88(unittest.TestCase):
+    def test_an_octagon_set_back_with_a_crenellated_parapet(self):
+        b = compile_file(os.path.join(STEPS, 'step88b_octagon_set_back.mason'))
+        x, w = b.box, b.world
+        lo, up = x.storey_box(1), x.storey_box(2)
+        self.assertEqual((up.width, up.shape), (9, 'octagon'))
+        y = x.storey_base(2) - 1                                            # the terrace round the top tier
+        self.assertEqual(w.get(lo.x0 + 5, y, lo.z0).name, 'stone_bricks')   # its edge
+        self.assertEqual(w.get(lo.x0 + 5, y + 1, lo.z0).name, 'stone_bricks')   # its parapet
+        self.assertIsNone(w.get(lo.x0, y, lo.z0))                            # a cut corner
+        r = b.roof
+        self.assertEqual(w.get(up.x0 + 4, r.ridge_y, up.z0).name, 'stone_bricks')   # the parapet round the top
+        self.assertEqual(w.get(up.x0 + 4, r.ridge_y, up.z0 + 4).name, 'stone_brick_slab')
+        self.assertEqual(w.get(up.x0 + 4, r.ridge_y + 1, up.z0).name, 'stone_bricks')   # a merlon mid-face
+        self.assertIsNone(w.get(up.x0 + 3, r.ridge_y + 1, up.z0))
 
 
 class StepLabels(unittest.TestCase):
