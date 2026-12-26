@@ -64,6 +64,8 @@ class MasonStable(unittest.TestCase):
         self.assertEqual(max(z for px, z in mine if px == fx0), fz1)
         self.assertEqual({z for _, z in mine if _ != fx0}, {fz0})               # the front, z 2
         self.assertEqual(y.fence_block, 'oak_fence')
+        gates = sorted((px, pz) for px, pz in python if self.py.get(px, 0, pz).name == 'oak_fence_gate')
+        self.assertEqual(y.gap, gates)                                          # the pair at x 9..10
 
     def test_no_lane(self):
         w = self.b.world

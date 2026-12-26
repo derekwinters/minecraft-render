@@ -1448,7 +1448,7 @@ corners: stone bricks
 floor: smooth stone, spruce upstairs
 windows: 3 at the back
 roof: gable, not steep
-yard: grass, 2 in from the edge, oak fence along the front and left, gate
+yard: grass, 2 in from the edge, oak fence along the front and left, gate 2 wide, 9 from left
 ```
 
 (the file adds a note on each line naming the Python measurement it
@@ -1464,8 +1464,8 @@ from the ground to the eaves and a spruce log lintel across it at y 2;
 the smooth stone floor and the loft's spruce floor at y 3; a low slate
 gable along x, its ridge at y 7 and its front eave a block out over the
 front at y 4; the paddock's oak fence on z 2 and up the west side (x 2)
-into the range's corner, none on the east side or behind the range; an
-oak gate in the front fence; grass to the module's edge, no lane (step
+into the range's corner, none on the east side or behind the range; a
+pair of oak gates in the front fence at x 9..10 (step 69); grass to the module's edge, no lane (step
 68: the fence 2 in from the edge, where the Python's usable area ends).
 
 What differs, or the Python stable has that Mason can't say yet:
@@ -1476,7 +1476,7 @@ What differs, or the Python stable has that Mason can't say yet:
 | The tack bay's door in the open front (x 3) and a gate pair in each stall | an open wall has no door so far: `door: front, in the open front` |
 | The verges flush with the gables and the back eave flush with the back wall; Mason's roof overhangs a block all round (only the front's matches) | `roof: ..., flush at the back and sides` |
 | The back windows over each stall's first block (x 5, 8, 11); Mason spreads them to 4, 8 and 11 | windows placed each on its own |
-| The paddock gate 2 wide at x 9..10, with lantern posts; Mason's is 1 wide where the path would come in, in the middle of the range (x 7) | `yard: ..., 2 wide gate 2 right of the middle` |
+| The lantern posts beside the paddock gate | `yard: ..., gate between lantern posts` |
 | The hay door in the west gable; the tack partition, stall dividers, hay, troughs, lanterns, the ladder at the front | decor; later a `room:` word |
 | The trampled coarse dirt 2 deep in front of the stalls (x 3..13, z 21..22) and the grazed patches of it in the paddock | `yard: ..., coarse dirt 2 deep in front of the stable` |
 | The trough, the hay rack, the shade trees, the horses | decor |
@@ -1497,7 +1497,7 @@ at: 5 from left, 4 from front
 box: 8 wide, 6 deep, 5 tall
 walls: open
 roof: gable, flush, not steep
-yard: grass, dirt path to the door, gravel lane 2 wide, fence to the lean-to, gate
+yard: grass, dirt path to the door, gravel lane 2 wide, fence to the lean-to, gate 7 from left
 lean-to box: 5 wide, 3 deep, 2 tall
 lean-to at: 2 from left, 11 from front
 lean-to walls: open at the front
@@ -1520,14 +1520,15 @@ the theme's weathered stone bricks on a cobblestone row, its back wall
 row a block from y 4 over the open front to y 2 over the back wall; the
 spruce fence on z 2, x 2 and x 13 and along z 11 from the lean-to's right
 wall (`fence_cells`), meeting its front corners and ending there; a
-spruce gate in the front fence.
+spruce gate in the front fence at x 7 (`GATE_X`, step 69), the dirt path
+in through it.
 
 What differs, or the Python apiary has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
 | The posts spruce logs on a stone brick pier block, the beam ring dark oak; Mason's posts and beam are one block (the theme's dark oak) | `corners: spruce logs on stone bricks`, the beam on the walls line |
-| The gate at x 7 (`GATE_X`) with lantern posts; Mason's is in front of the shelter's middle (x 8), where the path would meet a door | `yard: ..., gate 1 left of the middle` |
+| The lantern posts either side of the gate and at the back-right corner | `yard: ..., gate between lantern posts` |
 | The dirt path's walk ring round the hives and its branch along z 10 to the lean-to; Mason's path stops at the yard's edge | `yard: ..., path to the lean-to` |
 | The lean-to's floor of dirt path; Mason's is the theme's smooth stone, and a beam of its stone across the open front under the roof's high edge (y 3) | `lean-to floor: dirt path`; the beam left out |
 | The hives on carpets on lit campfires, the lanterns, flower beds, tall flowers, azaleas, the lean-to's cauldron, chest, barrels, honey block and bench | decor |
@@ -4610,3 +4611,14 @@ middle block.
 | a path in a wider gate | in the gate's middle, the extra block on the left | As a path is centred on the steps. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 26: the stable's and the apiary's gates
+
+Step 69 hung both gates where the Python's hang: the stable's `gate 2
+wide, 9 from left`, a pair at x 9..10 (its `gate_x`), and the apiary's
+`gate 7 from left` (`GATE_X`), its dirt path now in through the gate at
+x 7, as `PATH_FRONT`, where it ran at x 8. `tests/test_mason_stable.py`
+and `tests/test_mason_apiary.py` check the gates (and the apiary's path)
+against the Python. Blocks that changed on purpose: `stable.mason` and
+`apiary.mason` only. Every other file still compiles to exactly the same
+blocks.

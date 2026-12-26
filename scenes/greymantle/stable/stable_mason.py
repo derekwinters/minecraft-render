@@ -51,7 +51,8 @@ def labels(b, view):
         L(said(b, 'theme') + '  (weathered stone on a cobblestone foot, slate roof)',
           (x.x0 + 0.5, 0.5 if view == 'iso' else 2.5, x.z0), side='left'),
         L(said(b, 'yard'), (fx + 0.5, 0.5, fz + 0.5) if view == 'iso' else (gx - 2.5, 0.5, gz), side='left'),
-        L(f'Gate: {yd.gate_block.replace("_", " ")}, in the front fence', (gx + 0.5, 0.5, gz),
+        L(f'Gate: {yd.gate_block.replace("_", " ")}, {len(yd.gap)} wide, x = {gx} to {yd.gap[-1][0]}',
+          (gx + 0.5, 0.5, gz),
           side='right' if view == 'iso' else 'left'),
     ]
     if view == 'back':                                # the back wall's windows, from behind

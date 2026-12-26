@@ -54,7 +54,9 @@ class MasonApiary(unittest.TestCase):
     def test_the_fence_meets_the_lean_to(self):
         y = self.b.yard
         mine = set(y.ring) | set(y.gap)
-        self.assertEqual(mine, set(K.fence_cells()))                         # the gate one along: x 8, not 7
+        self.assertEqual(mine, set(K.fence_cells()))
+        self.assertEqual(y.gap, [(K.GATE_X, K.FENCE_Z[0])])                  # x 7, off the shelter's middle
+        self.assertEqual({x for x, _ in y.paths}, {K.GATE_X})                # the path in through it
         self.assertEqual(y.fence_block, 'spruce_fence')
         self.assertEqual(y.lane, K.LANE)
 
