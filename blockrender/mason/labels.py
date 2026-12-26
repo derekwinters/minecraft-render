@@ -32,9 +32,25 @@ from .walls import band_floors, band_rows
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+def top_front(b):
+    """The middle of the top tier's front row (x, z) when the box is round,
+    an octagon or set back, else None: its outer corners are air there."""
+    x = b.box
+    if not (x.setback or x.shape):
+        return None
+    from blockrender.mason.plan import cells as plan_cells
+    c = plan_cells(x.storey_box(x.storeys - 1) if x.setback else x)
+    z = min(pz for _, pz in c)
+    row = sorted(px for px, pz in c if pz == z)
+    return row[len(row) // 2], z
+
+
 def roof_point(b):
     """The middle of the roof's front (or left) slope, for its label."""
     x, r = b.box, b.roof
+    tf = top_front(b)
+    if tf and r.style == 'flat' and not r.parapet and not r.spire:   # the slabs' front edge on the top tier
+        return (tf[0] + 0.5, r.ridge_y + 0.25, tf[1])
     if r.spire:                                       # the spire's eave, over the middle of its front
         sx, sz, d = deck_spire_square(x.storey_box(x.storeys - 1), r)
         return (sx + d / 2, r.ridge_y + r.drum + 2.5, sz)           # its first ring's front, over the merlons
@@ -237,12 +253,15 @@ def _labels(b, view):
         c = plan_cells(x)
         rows = [sum(1 for _, z in c if z == zz) for zz in range(x.z0, x.z1 + 1)]
         sx = min(px for px, pz in c if pz == x.z0 + 1)  # the slant's first block, a row in
+        thin = x.walls.endswith('pane') or x.walls.endswith('bars')   # a pane's face is air: aim at its middle
         out.append(L(line(b, 'plan', f"rows {', '.join(map(str, rows))}"),
-                     (sx + 0.5, x.top + 1, x.z0 + 1.5) if top else (sx + 0.5, x.base + 1.5, x.z0 + 1),
+                     (sx + 0.5, x.top + 1, x.z0 + 1.5) if top else (sx + 0.5, x.base + 1.5, x.z0 + 1 + 0.5 * thin),
                      side='left'))
     if 'theme' in b.said:                             # the look: one line for the whole house
+        tf = top_front(b)                             # round or set back: the top tier's front, not the air
         out.append(L(line(b, 'theme', 'the file ' + theme_file(b)),
-                     (x.x1 + 0.5, x.top + 0.5, x.z0), side='right'))
+                     (tf[0] + 0.5, x.top - 0.5, tf[1]) if tf and not top else (x.x1 + 0.5, x.top + 0.5, x.z0),
+                     side='right'))
         if 'walls' in b.themed and not (x.upstairs and x.storeys > 1) and not top:
             out.append(L(line(b, 'walls'), (x.x0, x.base + 2.5, (x.z0 + x.z1 + 1) / 2) if view == 'iso'
                          else (x.x0 + 2.5, x.base + 1.5, x.z0), side='left'))
@@ -367,8 +386,13 @@ def _labels(b, view):
         out.append(L(line(b, 'walls', at), (bb.x1 - 1.5, by + 0.5, bb.z0), side='right'))
     if x.crown and not top:                           # the band at the top, and its corbels
         tb, lo = x.storey_box(x.storeys - 1), x.top - x.crown_high + 1
-        out.append(L(line(b, 'walls', f'band at y = {lo}' + (f' to {x.top}' if lo < x.top else '')),
-                     (tb.x1 - 1.5, x.top + 0.5, tb.z0), side='right'))
+        at = (tb.x1 - 1.5, x.top + 0.5, tb.z0)
+        if b.world.get(int(at[0]), x.top, tb.z0 - 1):   # under the front eave: hidden from the front
+            side_x = tb.x0 if iso_side(b) == 'left' else tb.x1 + 1
+            at = (side_x, x.top + 0.5, min(tb.z0 + 3.5, tb.z1)) if view == 'iso' else None   # its gable end
+        if at:
+            out.append(L(line(b, 'walls', f'band at y = {lo}' + (f' to {x.top}' if lo < x.top else '')),
+                         at, side='right'))
         if x.corbels:
             out.append(L(f'Corbel course: {nice(x.corbels)} stairs a block out, y = {lo - 1}',
                          (tb.x0 + 1.5, lo - 0.5, tb.z0 - 1), side='left'))
