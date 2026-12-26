@@ -16,4 +16,4 @@ corners: stone bricks                # no posts: the Python's corners are stone 
 floor: stone bricks, spruce upstairs, 2 thick, stone bricks under the roof   # the slabs (FLOOR_T 2), stone under their spruce finish inside; the top slab (y 70..71) the deck
 door: front, 2 wide, arched          # the gate (GATE_W 4 under a portcullis) as near as a door comes, the theme's dark oak
 windows: 2 per wall, 2 wide, 8 tall, arched, glass panes   # WIN_W 2; WIN_H 6 and the pointed head to WIN_REACH 8; WIN_COLS pairs
-roof: flat, stone bricks, parapet, crenellated, spire, drum 14 tall   # the walk round the top deck (y 72), merlons every other block from each corner; the spire drum SPIRE_W 12 (SPIRE_INSET 6) from SPIRE_Y 72, SPIRE_DRUM 14 rows, the theme's deepslate tile pyramid to TOP_Y 99
+roof: flat, stone bricks, parapet, crenellated, polished diorite coping, spire, drum 14 tall   # the walk round the top deck (y 72), merlons every other block from each corner, the diorite slab coping (accent_a_slab) on merlons and crenels; the spire drum SPIRE_W 12 (SPIRE_INSET 6) from SPIRE_Y 72, SPIRE_DRUM 14 rows, the theme's deepslate tile pyramid to TOP_Y 99

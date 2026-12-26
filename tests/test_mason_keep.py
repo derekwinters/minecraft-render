@@ -2,9 +2,10 @@
 it keeps the tiers of the Python keep (keep_concept.py), which is not
 changed. Both are in the keep's plot frame, y 0 the ground walking level.
 
-Shared blocks from the walking level up: 13176 of 19898 cells (0.66) hold a
-block in both, 7616 the same block (before step 109's walls 3 thick: 7500
-of 19442, 0.39, and 3844 the same).
+Shared blocks from the walking level up: 13404 of 19898 cells (0.67) hold a
+block in both, 7832 the same block (before step 109's walls 3 thick: 7500
+of 19442, 0.39, and 3844 the same; before step 111's polished diorite
+coping on the walks: 13176 cells, 7616 the same).
 
     python -m pytest -q tests/test_mason_keep.py
 """
@@ -67,7 +68,8 @@ class MasonKeep(unittest.TestCase):
             self.assertEqual(b.world.get(lo.x0 + 1, y - 1, lo.z0 + 1).name, 'spruce_planks')   # the deck
             self.assertIsNotNone(b.world.get(lo.x0, y, lo.z0))                  # the parapet
             self.assertIsNotNone(b.world.get(lo.x0, y + 1, lo.z0))              # a corner merlon, as parapet_ring's
-            self.assertIsNone(b.world.get(lo.x0 + 1, y + 1, lo.z0))             # the gap after it
+            self.assertEqual(b.world.get(lo.x0 + 1, y + 1, lo.z0).name, 'polished_diorite_slab')   # the gap after it, coped
+            self.assertEqual(b.world.get(lo.x0, y + 2, lo.z0).name, 'polished_diorite_slab')       # and the merlon
 
     def test_the_top(self):
         r = self.b.roof

@@ -8102,3 +8102,33 @@ reading.py. Building: `cope`, `raise_parapet`, `coping_slab` and `rim` in
 roof.py, `crenellate_top` in tower.py (a box's and a wall run's towers);
 `build_terraces` takes the coping maker and the rows. The Build is
 unchanged. Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 65: copings on the banks, the keep, the watch tower, the curtain and the mini gate
+
+Step 111 gave the greymantle modules their copings, each as its Python's:
+the **small bank** and the **large bank** `parapet, stone brick coping`
+and `crenellated, stone brick coping` on their towers; the **ward keep**
+`polished diorite coping` on its top walk and the set-back walks; the
+**watch tower** the same on its lookout's parapet; the **curtain wall**
+`polished diorite coping` on its walk, its corner towers on two lines
+(`front left and back right`, polished diorite merlon caps; `front right
+and back left`, deepslate brick: the ward's accent alternates) and stone
+brick caps on the seam towers; the **gatehouse**'s curtain stubs a polished
+diorite coping; the **mini gate**'s tower stone brick caps.
+
+| Shared with the Python (from the walking level up) | Before | After |
+|---|---|---|
+| small bank | 1740 of 2026 cells, 1123 the same block | 1780 of 2026 (0.88), 1163 the same |
+| large bank | 4752 of 5966 cells, 3032 the same block | 4838 of 5966 (0.81), 3118 the same |
+| ward keep | 13176 of 19898 cells, 7616 the same block | 13404 of 19898 (0.67), 7832 the same |
+| watch tower | 944 of 1355 cells, 465 the same block | 976 of 1355 (0.72), 465 the same |
+| curtain wall | 8544 of 9487 cells, 4842 the same block | 8741 of 9574 (0.91), 4986 the same |
+| gatehouse | 1108 of 1432 cells, 606 the same block | 1116 of 1436 (0.78), 612 the same |
+| mini gate | 925 of 991 cells, 512 the same block | 931 of 993 (0.94), 518 the same |
+
+The watch tower's same blocks don't rise: its lookout deck is a row under
+the Python's, so its coping is too. Not yet: the keep's and the watch
+tower's corner pinnacles with their lanterns (and the brazier), the
+merlons on the world's even columns (the curtain, the stubs and the mini
+gate count them from each end), the seam towers' and the mini gate
+tower's top bands. No other file's blocks changed.

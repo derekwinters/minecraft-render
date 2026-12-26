@@ -2,7 +2,9 @@
 keeps the form of the Python twin-tower gatehouse with its curtain stubs,
 which is not changed. Its towers stand 2 out at the front and flush at
 the sides as the Python's: the share of the Python's cells went from 983
-of 1535 (0.64, 510 the same block) to 1108 of 1432 (0.77, 606 the same).
+of 1535 (0.64, 510 the same block) to 1108 of 1432 (0.77, 606 the same),
+and with step 111's polished diorite coping on the curtain stubs' walks to
+1116 of 1436 (0.78, 612 the same).
 
     python -m pytest -q tests/test_mason_gatehouse.py
 """

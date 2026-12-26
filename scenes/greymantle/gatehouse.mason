@@ -24,8 +24,8 @@ roof: flat, stone bricks, parapet, crenellated   # the deck's parapet
 left curtain wall run: 6 long, 4 thick, 6 tall   # the stub, x 52..57, z 22..25
 left curtain at: 12 from left, 14 from front
 left curtain floor: 2 thick
-left curtain walk: crenellated, railed
+left curtain walk: crenellated, railed, polished diorite coping
 right curtain wall run: 6 long, 4 thick, 6 tall  # x 70..75
 right curtain at: 30 from left, 14 from front
 right curtain floor: 2 thick
-right curtain walk: crenellated, railed
+right curtain walk: crenellated, railed, polished diorite coping

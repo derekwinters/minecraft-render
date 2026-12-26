@@ -18,5 +18,5 @@ wall run: 28 long, 4 thick, 6 tall         # local x -14..13 (the kit's stretch,
 walls: buttresses every 10, battered       # ward 1's buttresses, every 10 (the Python's on the world's 0s), its battered plinth
 floor: stone bricks, stone bricks upstairs, 2 thick   # floor_slab 2, the floor role's stone: the tower's floor meets the walk
 walk: parapet, corbelled 1 out, railed, rail on the parapet, posts every 5, lantern posts every 10, starting 1 from the left   # corbelled_parapet; rail_row 3; ward 1's stone wall rail: BLOCK_GRID 5 and LANTERN_GRID 10 on the world's X (local x 3, 8, ...), the lantern at walk + 4
-tower: middle, 4 wide, 2 storeys, standing 2 out, crenellated   # the seam tower, its merlons on its deck, local x -2..1, z -2..3
+tower: middle, 4 wide, 2 storeys, standing 2 out, crenellated, stone brick coping   # the seam tower, its merlons on its deck, a stone brick slab (trim_slab) on each, local x -2..1, z -2..3
 passage: 2 wide, 4 tall, arched, portcullis   # A_PASS_W 2, PASS_H 4: the tower's inside, x -2..-1

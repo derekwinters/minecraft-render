@@ -3,9 +3,10 @@ the form of the Python large bank (bank/bank_large_kit.py), which is not
 changed.
 
 Shared blocks in the plot frame from the walking level up (Mason's y 0 is
-the Python's GROUND, Y 93): 4752 of 5966 cells (0.80) hold a block in
-both, 3032 the same block (2795 before step 107's quoins, 2966 before step
-108's column ends, cornice and entablature band). Its body,
+the Python's GROUND, Y 93): 4838 of 5966 cells (0.81) hold a block in
+both, 3118 the same block (2795 before step 107's quoins, 2966 before step
+108's column ends, cornice and entablature band; 4752 cells and 3032 the
+same before step 111's stone brick copings on the parapets and merlons). Its body,
 attic, four towers (2 out at the front, 1 at the sides and back), six
 columns with their entablature and the towers' quoins every other row land
 cell for cell; not written: the column bases, capitals and cornice, the
