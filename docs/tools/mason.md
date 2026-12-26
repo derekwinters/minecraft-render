@@ -60,6 +60,130 @@ brick box in the middle of a one-chunk plot of grass.
 - A mistake stops Mason with the file name and line number, for example
   `house.mason:3: unknown word 'colour'. Words Mason knows: site, box, ...`.
 
+## The YAML form: a list of buildings
+
+A file named `*.mason.yaml` (or `*.mason.yml`) is read as Mason's YAML
+form: the same words and meanings, written as a list of buildings, each
+with its size, place, walls, door, windows and roof. It builds exactly the
+blocks the same file in Mason lines builds. Here is step 83 both ways:
+
+<table>
+<tr><th>Mason lines (<code>step83_open_to_the_house.mason</code>)</th><th>YAML form (<code>step83_open_to_the_house.mason.yaml</code>)</th></tr>
+<tr><td>
+
+```
+site: 1x1 chunks
+at: 6 from left, 6 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+shed box: 3 wide, 2 deep, 3 tall
+shed at: back left
+shed walls: spruce
+shed door: front, spruce
+shed roof: shed, spruce
+room box: 5 wide, 3 deep, 3 tall
+room at: against the house, back right
+room raised: 1 block on cobblestone
+room walls: cobblestone
+room corners: oak logs
+room windows: 1 per wall, glass panes
+room roof: shed, dark oak, high at the front
+room open to: house
+```
+
+</td><td>
+
+```yaml
+site: 1x1 chunks
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+
+buildings:
+  - name: house
+    at: {left: 6, front: 6}
+    box: {wide: 7, deep: 5, tall: 4}
+    raised: 1 block on cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+
+  - name: shed
+    box: {wide: 3, deep: 2, tall: 3}
+    at: back left
+    walls: spruce
+    door: {wall: front, block: spruce}
+    roof: {style: shed, block: spruce}
+
+  - name: room
+    box: {wide: 5, deep: 3, tall: 3}
+    at: {against: house, wall: back right}
+    raised: 1 block on cobblestone
+    walls: cobblestone
+    corners: oak logs
+    windows: {per wall: 1, block: glass panes}
+    roof: shed, dark oak, high at the front
+    open to: house
+```
+
+</td></tr>
+</table>
+
+- The words said once for the whole site go at the top: `theme`, `site`,
+  `ground`, `yard`, and the yard's `plots`, `pens`, `paths`, `fountain`,
+  `stores`, `lantern posts` and `dock`. Every other word goes on a building.
+- `buildings:` is the list, one entry per building, each starting `- `.
+  The entry with no `name:`, or `name: house`, is the house (the one other
+  buildings stand `against`); each other entry is a second building, as
+  the lines that start with its name are in Mason (`name: shed` is the
+  `shed ...:` lines). A building's place in the list is the order it is
+  read in; where it stands is its `at:`.
+- Each key is a Mason word, and its value is the text after the word's
+  colon on a Mason line, so every word works: `roof: gable, oak, steep`.
+  A word's other names work too (`doors:`, `stories:`), and `_` may stand
+  for a space (`open_to:`).
+- A few words also take a short mapping, turned into that same text:
+
+  | Word | Mapping | Same as |
+  |---|---|---|
+  | `box` | `{wide: 7, deep: 5, tall: 4}` | `7 wide, 5 deep, 4 tall` |
+  | `at` | `{left: 2, front: 3}`, `{corner: back right}`, `{against: house, wall: back right}` | `2 from left, 3 from front`, `back right`, `against the house, back right` |
+  | `door` | `{wall: front, block: oak, wide: 2, move: 1 left, arched: yes}` | `front, oak, 2 wide, 1 left of the middle, arched` |
+  | `windows` | `{per wall: 2, tall: 2, wide: 1, block: glass panes, arched: yes}` | `2 per wall, 2 tall, 1 wide, glass panes, arched` |
+  | `roof` | `{style: gable, block: oak, ridge: front to back, steep: yes, flush: yes}` | `gable, oak, ridge front to back, steep, flush` |
+  | `walls` | `{block: stone bricks, foot: cobblestone, upstairs: spruce, weathered: no}` | `stone bricks, cobblestone at the foot, spruce upstairs, not weathered` |
+  | `storeys` | `{count: 6, set back: 2 every 2 storeys}` | `6, set back 2 every 2 storeys` |
+
+  A mark set to `no` is `not` the mark, to turn a theme's off. Anything
+  else a line can say (a half storey, windows upstairs, a chimney) is
+  written as the line's text.
+- A word said more than once (a second set of towers, more stores) takes
+  a list, one item per line: `tower:` then `- front left, 3 wide` and
+  `- back right, 3 wide` under it.
+- A key Mason doesn't know is a mistake, as a Mason word is, with its line
+  number: `house.mason.yaml:12: unknown word 'colour'`. So is a key on the
+  wrong level (`box:` at the top), a mapping part a word doesn't have, and
+  any YAML beyond what Mason reads.
+- Mason reads only a small part of YAML, with no library: `key: value`
+  lines, lists of `- ` items, `{ }` and `[ ]` of plain values on one line,
+  `#` notes, and values plain or in quotes. Anchors, tags, text over
+  several lines (`|`, `>`) and tabs are refused. A value with `: ` or ` #`
+  in it goes in quotes; a comma inside `{ }` too.
+- `python -m blockrender.mason to-yaml house.mason` prints a Mason file's
+  YAML form (`-o house.mason.yaml` writes it), the note at its top kept.
+  Every `.mason` file in the repo converts to a YAML file that builds the
+  same blocks (`tests/test_mason_yaml.py`).
+
+`scenes/greymantle/farmhouse_ranch/cottage.mason.yaml` is the greymantle
+cottage written this way, and `step113_yaml.mason.yaml` is a step file in
+the YAML form.
+
 ## Words
 
 | Word | Example | Means |
@@ -2646,6 +2770,7 @@ its error messages) and how it is built (where its blocks go).
 | File | Holds |
 |---|---|
 | `compiler.py` | The order everything runs in, top to bottom: read every line, lay out the house (where each part stands, and every check that needs only the plan), then place the blocks from the ground up. Also `Build`, what a file compiles to. |
+| `yaml_form.py` | The YAML form (`*.mason.yaml`): reading a list of buildings into the same facts as `words.parse` (`parse_yaml`, each key through `words.add`), the short mappings (`FORMS`), and writing a Mason file's YAML form (`to_yaml`, for `python -m blockrender.mason to-yaml`). `yaml_subset.py` is the small YAML reader under it. |
 | `words.py` | The list of words, in the order of the word table above (the order `Words Mason knows: ...` lists them), their other names (`stories:`), words that belong on another line (`hearth:`), and reading a file line by line. |
 | `reading.py` | Helpers every reader shares: splitting a line into parts, a block in plain words, a number, a size, a place or corner, and the error message with the file and line. |
 | `geometry.py` | Shapes more than one word builds with: a storey, a door's spot in the middle of a wall, a wall's run between its corners, windows spread along it, a lean-to, posts and a fence. |
@@ -8217,3 +8342,35 @@ tops), and its walk's corbelled parapet already meets each tower's wall as
 the Python's does. Not yet: the gatehouse's small hip roof inside the
 parapet, the diorite surround, banners and torches. No other file's
 blocks changed.
+
+### Step 113: the YAML form, a list of buildings
+
+Let Mason read a YAML list of buildings as well as its lines (#227):
+`step113_yaml.mason.yaml` is the step 83 house written that way, on a
+site two chunks wide, with a fourth entry: a workshop 6 x 4 in the front
+right corner (`at: {corner: front right}`), its gable ridge front to
+back. Adding a building is adding an entry. See [The YAML form: a list
+of buildings](#the-yaml-form-a-list-of-buildings).
+
+| Choice | Why |
+|---|---|
+| the keys are Mason's words, the values their lines' text | Every word works on day one, one meaning for both forms, and the word table stays the reference. |
+| short mappings for box, at, door, windows, roof, walls and storeys only | The common words, where the parts read well named; a mapping for every word would be a second language to learn. |
+| the house is the entry with no name, or `name: house` | Other buildings stand `against the house`; a house called something else would need its name in every `against`. |
+| shared words at the top, or on the house | Mason's `site:`, `yard:` and `theme:` are once for every building; the house is unnamed, so they are allowed there too. |
+| a small YAML reader of our own | The repo takes no dependency but Pillow and numpy; Mason needs a few YAML shapes, and everything else is refused with its line. |
+| `.mason.yaml`, not `.yaml` | A Mason file in either form is found as `*.mason*`, and the reader is picked by the name. |
+
+The parsed model is unchanged: `parse_yaml` gives exactly what
+`words.parse` gives, `{building's name: {word: (line number, value, value
+as written, word as written)}}`, each key read by its word's reader with
+the key's line number, its text the Mason line's (a mapping turned into
+it) and its word as written the Mason line's (`room box`). `words.add`
+is the one line of `parse` both share; `words.read_any` picks the reader
+by the file's name, and `compile_text` calls it, so `compile_file` builds
+a `.mason.yaml` file and every tool built on it does too. The step
+pictures' `mason_steps.py` finds a step as `.mason` or `.mason.yaml`
+(a `.mason.yaml` beside a `.mason` of the same name is its twin, not a
+step). `step83_open_to_the_house.mason.yaml` and the cottage's twin build
+the same blocks as their originals. Every earlier file still compiles to
+exactly the same blocks.

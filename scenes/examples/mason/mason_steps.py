@@ -1,4 +1,5 @@
-"""Render the Mason language ladder: one .mason file per step.
+"""Render the Mason language ladder: one .mason file per step (or a
+.mason.yaml file, a step written in Mason's YAML form).
 
     python -m blockrender scenes/examples/mason/mason_steps.py
     python -m blockrender.tools.run_scene scenes/examples/mason/mason_steps.py step01_box
@@ -1329,7 +1330,7 @@ def parent_of(path):
         m = re.search(r'the step (\d+)(b?) (?:house|wall|cliff)', f.read())
     if not m:
         return None
-    found = glob.glob(os.path.join(HERE, f'step{int(m[1]):02d}{m[2]}_*.mason'))
+    found = sorted(p for p in glob.glob(os.path.join(HERE, f'step{int(m[1]):02d}{m[2]}_*.mason*')) if p.endswith(ENDINGS))
     return found[0] if found else None
 
 
@@ -1379,9 +1380,25 @@ def canvas(labs):
     return max(1800, 18 * sum(widest))
 
 
+ENDINGS = ('.mason', '.mason.yaml', '.mason.yml')   # a step in Mason lines, or in its YAML form
+
+
+def stem(path):
+    """'step113_yaml.mason.yaml' -> 'step113_yaml'."""
+    name = os.path.basename(path)
+    return name[:-len(next(e for e in sorted(ENDINGS, key=len, reverse=True) if name.endswith(e)))]
+
+
+def step_file(name):
+    """A step's file: its .mason file, or its YAML form when it has no
+    .mason (a .mason.yaml beside a .mason file is its twin, not a step)."""
+    return next((p for p in (os.path.join(HERE, name + e) for e in ENDINGS) if os.path.exists(p)),
+                os.path.join(HERE, name + '.mason'))
+
+
 def render_step(path):
     b = compile_file(path)
-    step = os.path.splitext(os.path.basename(path))[0]
+    step = stem(path)
     num, _, what = step.partition('_')                # 'step11b_shed' -> 'Mason step 11b: shed'
     kind = num.rstrip('0123456789b')                  # 'step' or 'theme'
     title = f'Mason {kind} {num[len(kind):].lstrip("0")}: {what.replace("_", " ")}'
@@ -1603,7 +1620,7 @@ def render_pair(path, b, step, title):
 if __name__ == '__main__':
     # Step names given on the command line (python -m blockrender.tools.run_scene
     # passes them after the scene path); none means every step.
-    names = [a for a in sys.argv[1:] if not a.endswith('.py')] or sorted(os.path.splitext(os.path.basename(p))[0]
-                                   for p in glob.glob(os.path.join(HERE, '*.mason')))
+    names = [a for a in sys.argv[1:] if not a.endswith('.py')] or sorted({stem(p) for p in glob.glob(os.path.join(HERE, '*.mason*'))
+                                                                          if p.endswith(ENDINGS)})
     for name in names:
-        render_step(os.path.join(HERE, name + '.mason'))
+        render_step(step_file(name))

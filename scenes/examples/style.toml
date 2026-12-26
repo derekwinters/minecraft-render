@@ -1909,6 +1909,20 @@ outputs = [
   { glob = "out/mason_step112b_corbelled_towers_on_a_wall_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step113-yaml"
+title = "Mason step 113: the YAML form, a list of buildings"
+scene = [{ path = "mason/mason_steps.py", args = ["step113_yaml"] }]
+outputs = [
+  { glob = "out/mason_step113_yaml_iso.png", caption = "Isometric view: the step 83 house, written as a YAML list of buildings, and a fourth entry, a workshop in the front right corner" },
+  { glob = "out/mason_step113_yaml_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step113_yaml_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step113_yaml_top.png", caption = "Plan from above, chunk edges dashed: each entry in the list a building on the site" },
+  { glob = "out/mason_step113_yaml_plan.png", caption = "Plan of the ground storey's walls, cut" },
+  { glob = "out/mason_step113_yaml_opening.png", caption = "The room's opening into the house, as in step 83" },
+  { glob = "out/mason_step113_yaml_rear.png", caption = "From behind" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

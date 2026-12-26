@@ -52,7 +52,7 @@ from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
 from .plan import check_plan, check_plan_door
 from .others import check_on_roof, check_other, footprint, in_order, open_between, stand_beside
-from .words import parse
+from .words import read_any
 from . import plots as PL
 from ..palette import PALETTE
 from .geometry import _fence
@@ -112,10 +112,12 @@ class Build:
 def compile_text(text, src='<text>', folder=None):
     """Compile Mason text into a Build (the parts and a World of blocks).
     `folder` is where the file is, the first place a theme is looked for.
+    A `src` ending '.mason.yaml' (or '.mason.yml') is read as the YAML
+    form, a list of buildings (yaml_form.py).
     Lines starting with a building's name ('shed box: ...') are a second
     building on the same site (others.py): each is built as a house is,
     then stood on the site beside the house."""
-    groups = parse(text, src)
+    groups = read_any(text, src)
     facts = groups.pop('')
     line = {word: fact[0] for word, fact in facts.items()}
     name = facts['theme'][1] if 'theme' in facts else 'plain'
@@ -703,6 +705,7 @@ def given_by_theme(got, theme, looks, name, fail):
 
 
 def compile_file(path):
-    """Compile a .mason file; errors name the file and line."""
+    """Compile a .mason file, or a .mason.yaml one (its YAML form); errors
+    name the file and line."""
     with open(path, encoding='utf-8') as f:
         return compile_text(f.read(), os.path.basename(path), os.path.dirname(os.path.abspath(path)))
