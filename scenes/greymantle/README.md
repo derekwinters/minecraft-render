@@ -99,7 +99,8 @@ files (where it has them) in its own frame:
 - **Watch tower**: a frontier sentry outpost on one plot: a 31-tall stone
   watch tower in a walled yard (`watch-tower/`, a design proposal).
 - **Cliff dock**: a dock, cliff stairway and boathouse on a small cliff in
-  front of the castle (`cliff-dock/`).
+  front of the castle (`cliff-dock/`), with eight ship options to moor at its
+  crane berth (a design study).
 - **Lighthouse**: a tall, skinny round stone lighthouse with a newel (spiral)
   stair all the way up into a small bare glass lantern (no gallery,
   no railing), and a keeper's cottage, on a sea-cliff headland (`lighthouse/`, a
