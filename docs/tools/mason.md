@@ -5871,3 +5871,21 @@ of the house's stone bricks.
 Every earlier file still compiles to exactly the same blocks. The step
 pictures show the opening in a plan of the ground storey cut and a view
 with the house in front of it cut away.
+
+### Refinement after step 83
+
+Opened every storey the two share (`step83b_open_on_every_storey.mason`:
+the house and its room both `storeys: 2`, the room 4 tall as the house
+is): an opening on each storey under its own lintel, the floor between
+them kept in the wall.
+
+| Before | After | Why |
+|---|---|---|
+| a room of one storey, one opening | a room of two storeys, an opening on each | `open to:` opens every storey the two have at one level, with no word more; a storey at another level keeps its wall, its floor not meeting the other's. |
+
+| Alternative | Why not |
+|---|---|
+| `open to: house, ground storey only` | No module asks for it yet. |
+| an opening as high as the storey, no lintel | The wall above would stand on nothing; the lintel is the house's own wall. |
+
+Every earlier file still compiles to exactly the same blocks.

@@ -1347,6 +1347,20 @@ outputs = [
   { glob = "out/mason_step83_open_to_the_house_rear.png", caption = "From behind: the room against the house's back wall" },
 ]
 
+[[render]]
+id = "mason-step83b-open-on-every-storey"
+title = "Mason step 83b: open on every storey"
+scene = [{ path = "mason/mason_steps.py", args = ["step83b_open_on_every_storey"] }]
+outputs = [
+  { glob = "out/mason_step83b_open_on_every_storey_iso.png", caption = "Isometric view: the house and its back room two storeys high" },
+  { glob = "out/mason_step83b_open_on_every_storey_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step83b_open_on_every_storey_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step83b_open_on_every_storey_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step83b_open_on_every_storey_plan.png", caption = "Plan of the ground storey's walls, cut: the shared wall open between the corners" },
+  { glob = "out/mason_step83b_open_on_every_storey_opening.png", caption = "The openings on both storeys, the lintels and the floor between kept" },
+  { glob = "out/mason_step83b_open_on_every_storey_rear.png", caption = "From behind: the room against the house's back wall" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

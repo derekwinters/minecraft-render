@@ -4645,6 +4645,22 @@ class Step83OpenToTheHouse(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep83(unittest.TestCase):
+    def test_open_on_every_storey_the_floor_between_kept(self):
+        b = compile_file(os.path.join(STEPS, 'step83b_open_on_every_storey.mason'))
+        w, z = b.world, b.box.z1
+        self.assertEqual(b.openings[0][3], [(1, 3), (6, 8)])
+        for y in (1, 2, 3, 6, 7, 8):
+            self.assertIsNone(w.get(10, y, z), y)
+        self.assertEqual([w.get(10, y, z).name for y in (4, 5, 9)], ['stone_bricks'] * 3)   # lintels and the floor's row
+
+    def test_storeys_at_other_levels_stay_shut(self):
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nat: 5 from left, 5 from front\n'
+                         'room box: 5 wide, 3 deep, 3 tall\nroom storeys: 2\nroom at: against the house, back\n'
+                         'room open to: house\n')
+        self.assertEqual(b.openings[0][3], [(0, 1)])
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
