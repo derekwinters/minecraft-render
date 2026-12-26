@@ -130,7 +130,8 @@ def labels(b, view):
 def other_labels(b, view):
     """The labels of each other building on the site ('shed box: ...'): the
     ones quoting its own lines."""
-    out = [lb for title, o in b.others.items() if view == 'top' or not behind(b, o) for lb in _labels(o, view)
+    out = [lb for title, o in b.others.items() if view == 'top' or not behind(b, o)
+           for lb in (run_labels(o, view, b) if o.run else _labels(o, view))
            if lb.text.startswith(title + ' ') and 'the middle of the wall' not in lb.text]
     for o in b.others.values():                       # one on the roof: where it stands, on the deck
         if o.on_roof and view != 'top':
@@ -234,31 +235,73 @@ def shared_door_labels(b):
     return out
 
 
-def run_labels(b, view):
-    """A wall run's labels: the site, the run, its walls, its walk, the
-    towers' floors and each tower line, at the parts they made."""
+def face_x(b, frac, y, z, host=None, view='iso', ok=lambda x: True):
+    """A column x of a wall run's field face near `frac` of its length whose
+    point (x + 0.5, y, z) a leader can reach: not in a tower or within a
+    block of the passage, `ok(x)`, and in sight in the view (`host`'s world,
+    the main building's, seen by its camera); the nearest such column, or
+    the one at `frac` when there is none."""
+    from ..render import point_hidden
+    host = host or b
+    x0, x1 = b.box.x0, b.box.x1
+    want = x0 + frac * (x1 - x0)
+    near = [(tb.x0, tb.x1) for tb, _ in getattr(b, 'towers', None) or () if tb.z0 <= b.box.z0]
+    p = getattr(b, 'passage', None)
+    gate = sorted({c[0] for c in p.cells}) if p and p.cells and p.side == 'front' else []
+    cam = (iso('front-' + iso_side(host)) if view == 'iso' else ortho('front')) if view != 'top' else None
+    for x in sorted(range(x0, x1 + 1), key=lambda x: (abs(x + 0.5 - want), x)):
+        if any(a - 1 <= x <= c + 1 for a, c in near) or gate and gate[0] - 2 <= x <= gate[-1] + 2 or not ok(x):
+            continue
+        if cam is None or not point_hidden(host.world, cam, (x + 0.5, y, z), 1.5):
+            return x
+    return int(want)
+
+
+def run_labels(b, view, host=None):
+    """A wall run's labels: the site, the run, where it stands, its walls
+    (their buttresses), its walk, the towers' floors and each tower line,
+    at the parts they made. `host`: the main building, when the run is one
+    of its other buildings (a gatehouse's curtain stub): no site label then,
+    and its points are checked against the host's world."""
     s, x, r, top = b.site, b.box, b.run, view == 'top'
     h, k = x.height, b.walk.corbel if b.walk else 0
+    w = (host or b).world
     kind = f'round a square, {r.thick} thick' if r.ring else f'{r.thick} thick'
-    out = [L(line(b, 'site', f'{s.width} x {s.depth} blocks'), (0, 0, 0) if not top else (0, 0, s.depth / 2),
-             side='left'),
-           L(line(b, 'wall run', f'{kind}, its top row y = {h - 1}'),
-             (x.x0 + x.width * 0.4, h - 1.5, x.z0) if not top else (x.x0 + x.width * 0.4, h, x.z0 + 0.5), side='left')]
+    yr = max(1, h // 2 - 1) + 0.5                      # under the corbel and the buttresses' caps
+    rx = face_x(b, 0.4, yr, x.z0, host, view, lambda c: not w.get(c, 1, x.z0 - 1)
+                and not w.get(c - 1, 1, x.z0 - 1))     # between buttresses
+    out = [] if host else [L(line(b, 'site', f'{s.width} x {s.depth} blocks'),
+                             (0, 0, 0) if not top else (0, 0, s.depth / 2), side='left')]
+    out.append(L(line(b, 'wall run', f'{kind}, its top row y = {h - 1}'),
+                 (rx + 0.5, yr, x.z0) if not top else (x.x0 + x.width * 0.4, h, x.z0 + 0.5), side='left'))
+    if 'at' in b.said and not top:                    # the field face's left end, where it is in sight
+        from ..render import point_hidden
+        at = (x.x0 + 0.5, 0.5, x.z0) if host else (x.x0, 0, x.z0)
+        cam = iso('front-' + iso_side(host or b)) if view == 'iso' else ortho('front')
+        if not point_hidden(w, cam, at, 1.5):
+            out.append(L(line(b, 'at', f'the field face from x = {x.x0}, z = {x.z0}'), at, side='left'))
     if 'walls' in b.said and not top:
-        out.append(L(line(b, 'walls', 'the foot on the field face' if x.foot else ''),
-                     (x.x0 + x.width * 0.3, 0.5, x.z0), side='left'))
+        if x.buttresses:                              # at a buttress: its upper step, a block out
+            yb = max(2, h // 3) + 0.5
+            bx = face_x(b, 0.25, yb, x.z0 - 1, host, view, lambda c: bool(w.get(c, int(yb), x.z0 - 1)))
+            fact = 'stepped, against the field face' + ('; the foot along it' if x.foot else '')
+            out.append(L(line(b, 'walls', fact), (bx + 0.5, yb, x.z0 - 1), side='left'))
+        else:
+            out.append(L(line(b, 'walls', 'the foot on the field face' if x.foot else ''),
+                         (rx + 0.5, 0.5, x.z0), side='left'))
     if b.walk:
-        mid = x.x0 + x.width // 2 + 0.5
         bits = ([f'parapet at y = {h}'] if b.walk.parapet else []) + \
             ([f'merlons at y = {h + 1}'] if b.walk.crenellated else []) + (['rail inside'] if b.walk.rail else [])
+        wy = h + (0.5 if b.walk.parapet else -0.5)
+        wx = face_x(b, 0.8, wy, x.z0 - k, host, view) if not top else x.x0 + x.width // 2
         out.append(L(line(b, 'walk', ', '.join(bits)),
-                     (mid, h + (1.5 if b.walk.crenellated else 0.5), x.z0 - k) if not top else
-                     (mid, h + 2, x.z0 + r.thick / 2), side='right'))
+                     (wx + 0.5, wy, x.z0 - k) if not top else (wx + 0.5, h + 2, x.z0 + r.thick / 2), side='right'))
     for i, (word, tw) in enumerate(tower_lines(b)):
         right = i % 2 == 0                              # the lines in turn on either side
         tb = min((t for t, k in b.towers if k is tw),   # the frontmost of the line, on its label's side
                  key=lambda t: (t.z0, -t.x0 if right else t.x0))
-        out.append(L(line(b, word, f'its top y = {tb.top}'),
+        n = sum(1 for _, k in b.towers if k is tw)
+        out.append(L(line(b, word, f'its top y = {tb.top}' + (f'; {n} of them' if n > 1 else '')),
                      (tb.x0 + tb.width / 2, tb.top - 1.5, tb.z0) if view == 'front' or right else
                      (tb.x0, tb.top - 1.5, tb.z0 + tb.depth / 2) if not top else
                      (tb.x0 + tb.width / 2, tb.top + 1, tb.z0 + tb.depth / 2), side='right' if right else 'left'))
@@ -266,6 +309,9 @@ def run_labels(b, view):
         tb = b.towers[0][0]
         out.append(L(line(b, 'floor', f'the towers\' floors, the top at y = {tb.storey_base(1) - 1}'),
                      (tb.x0 + 0.5, tb.storey_base(1) - 1.5, tb.z0), side='left'))
+    elif 'floor' in b.said and host and not top:       # a stub: its floor is the walk's
+        out.append(L(line(b, 'floor', f'under the walk, its top at y = {h - 1}'),
+                     (x.x0 + 0.5, h - 0.5, x.z0 + r.thick / 2), side='left'))
     return out
 
 
@@ -623,7 +669,8 @@ def weathering(b):
 def iso_side(b):
     """The side the iso view looks from: the one with the wing or the side door."""
     right = b.wing.right if b.wing else bool(b.door) and 'right' in b.door.at and 'left' not in b.door.at
-    right = right or any(o.box.x0 >= b.box.x1 for o in b.others.values())   # a building on the right
+    right = right or (any(o.box.x0 >= b.box.x1 for o in b.others.values())   # a building on the right only
+                      and not any(o.box.x1 <= b.box.x0 for o in b.others.values()))
     return 'right' if right else 'left'
 
 

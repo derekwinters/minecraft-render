@@ -2450,6 +2450,14 @@ the line (`door: front  (2 high; theme: dark oak)`). Each points at a
 slope, the chimney's top), never at a pixel. A long label is broken at
 its commas into a few under one another at the same point, so a picture
 stays near 1800 to 2900 px wide; a line said twice is labelled once.
+A wall run's labels point along its field face, each at a column in
+sight, clear of the towers and the passage: the run itself mid-face
+between buttresses, its `at:` at the field face's left end (when no
+tower hides it), the `walls` line at a buttress's upper step, the walk
+at its parapet, and each tower line (`tower`, `tower 2`, ...) at the
+frontmost of its towers, with how many there are. A wall run standing
+as another building (a gatehouse's curtain stub) gets the same labels,
+each quoting its own lines.
 
 The standard pictures keep their labels readable
 (`blockrender/mason/tidy.py`). The iso view and the front elevation
@@ -2466,8 +2474,9 @@ the two shows it better:
   never left out of both, and the site, the box and the door stay in the
   iso, so a busy building may keep a few rows over the cap;
 - each label goes in the column on the side of the picture its point is
-  on, the two columns kept about as long, so a leader rarely crosses the
-  building.
+  on (the sides part about the building's blocks from the ground up, not
+  the middle of its site), the two columns kept about as long, so a
+  leader rarely crosses the building.
 
 The renderer then orders each column so leaders do not cross (see
 `docs/tools/blockrender.md`, "Labels"). Close-ups keep their labels and

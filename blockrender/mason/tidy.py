@@ -100,13 +100,20 @@ def cap(views):
     return out
 
 
+def built_bounds(world):
+    """The bounds of the blocks from the ground up (y >= 0), not the site's
+    grass: the columns part about the building, not the middle of its plot."""
+    pts = np.array([p for p in world.blocks if p[1] >= 0] or list(world.blocks), int)
+    return tuple(pts.min(0)), tuple(pts.max(0))
+
+
 def sided(v, world):
     """Step 3: the view's labels, each in the column on its point's side."""
     labs = v.labels
     if not labs:
         return labs
     cam = camera(v)
-    lo, hi = world.bounds()
+    lo, hi = built_bounds(world)
     corners = np.array([(x, y, z) for x in (lo[0], hi[0] + 1) for y in (lo[1], hi[1] + 1)
                         for z in (lo[2], hi[2] + 1)], float)
     xs = corners @ cam.right
