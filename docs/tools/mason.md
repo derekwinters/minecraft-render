@@ -1441,7 +1441,7 @@ corners: stone bricks
 floor: smooth stone, spruce upstairs
 windows: 3 at the back
 roof: gable, not steep
-yard: grass, gravel lane 2 wide, oak fence along the front and left, gate
+yard: grass, 2 in from the edge, oak fence along the front and left, gate
 ```
 
 (the file adds a note on each line naming the Python measurement it
@@ -1458,7 +1458,8 @@ the smooth stone floor and the loft's spruce floor at y 3; a low slate
 gable along x, its ridge at y 7 and its front eave a block out over the
 front at y 4; the paddock's oak fence on z 2 and up the west side (x 2)
 into the range's corner, none on the east side or behind the range; an
-oak gate in the front fence.
+oak gate in the front fence; grass to the module's edge, no lane (step
+68: the fence 2 in from the edge, where the Python's usable area ends).
 
 What differs, or the Python stable has that Mason can't say yet:
 
@@ -1470,7 +1471,8 @@ What differs, or the Python stable has that Mason can't say yet:
 | The back windows over each stall's first block (x 5, 8, 11); Mason spreads them to 4, 8 and 11 | windows placed each on its own |
 | The paddock gate 2 wide at x 9..10, with lantern posts; Mason's is 1 wide where the path would come in, in the middle of the range (x 7) | `yard: ..., 2 wide gate 2 right of the middle` |
 | The hay door in the west gable; the tack partition, stall dividers, hay, troughs, lanterns, the ladder at the front | decor; later a `room:` word |
-| The grazed ground, the trough, the hay rack, the shade trees, the horses; the lane is the ward's pad | decor |
+| The trampled coarse dirt 2 deep in front of the stalls (x 3..13, z 21..22) and the grazed patches of it in the paddock | `yard: ..., coarse dirt 2 deep in front of the stable` |
+| The trough, the hay rack, the shade trees, the horses | decor |
 
 ## Toward greymantle: the apiary
 
@@ -4547,3 +4549,14 @@ the fence stood, grass all round it.
 | the plan said nothing of the edge with no lane | a label "Yard's edge: 2 blocks in from the site's edge, no lane" | With no lane, nothing on the ground shows where the edge is. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 25: the stable with no lane
+
+Step 68 took the gravel lane out of the stable: `yard: grass, 2 in from
+the edge, oak fence along the front and left, gate`. The Python stable
+builds no ground of its own outside its paddock; the border round its
+module is the ward's, so on its own module it stands in grass. Its
+paddock fence stays on z 2 and x 2. `tests/test_mason_stable.py` checks
+there is no gravel. Blocks that changed on purpose: `stable.mason` only
+(the lane's gravel is grass). Every other file still compiles to exactly
+the same blocks.

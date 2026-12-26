@@ -65,6 +65,12 @@ class MasonStable(unittest.TestCase):
         self.assertEqual({z for _, z in mine if _ != fx0}, {fz0})               # the front, z 2
         self.assertEqual(y.fence_block, 'oak_fence')
 
+    def test_no_lane(self):
+        w = self.b.world
+        ground = {w.get(x, -1, z).name for x in range(16) for z in range(32) if (x, z) not in set(self.b.yard.paths)}
+        self.assertNotIn('gravel', ground)                                       # the Python stable has none
+        self.assertEqual(w.get(0, -1, 0).name, 'grass_block')
+
 
 if __name__ == '__main__':
     unittest.main()

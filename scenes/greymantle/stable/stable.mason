@@ -17,4 +17,4 @@ corners: stone bricks                # the end walls run round the corners: no p
 floor: smooth stone, spruce upstairs # paving; the loft's timber planks
 windows: 3 at the back               # a small window per stall in the back wall, y 1
 roof: gable, not steep               # a low slate gable, ridge along x at y 7, the front eave a block out over the stall gates
-yard: grass, gravel lane 2 wide, oak fence along the front and left, gate   # the paddock: the fence role (oak) on z 2 and x 2, into the range's corner; the ward's lane round the module
+yard: grass, 2 in from the edge, oak fence along the front and left, gate   # the paddock: the fence role (oak) on the usable edge, z 2 and x 2, into the range's corner; no lane: the border round the module is the ward's, grass on the stable's own
