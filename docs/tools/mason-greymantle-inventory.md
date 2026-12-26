@@ -46,15 +46,15 @@ numbers are the open GitHub issues for a gap.
 | Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | no | ground that isn't flat (a cliff, water), two buildings on a site |
 | Stone arch bridge | 5-wide deck on 20-block arched bays | yes (done: `bridges/stone-arch/stone_arch_bridge.mason`, its deck on three arches 17 wide) | the river and banks (ground that isn't flat), buttresses on the 20s, lantern and block posts, cornice, kerbs |
 | Timber bridge | covered bridge on stone piers | yes (done: `bridges/timber/timber_bridge.mason`, on two piers, its cover a building open on posts on the deck) | the river and banks, sills and braces, portal lintels and gable infill, lantern posts |
-| Path | 5-wide path network with posts | no | straight paths with edges and lantern posts are words (`paths:`, step 97); bends, curves, slopes and junction details are not |
+| Path | 5-wide path network with posts | nearly (`path/path.mason`: the showcase's six paths leg by leg, 45 degree bends, the climb with its half steps, the gate stairs, crossing and tee posts, 598 of 618 cells at the Python's level) | the landing pad, the chevron walk's mix, inlays, the mound beyond the path, the gate stub, river and bridge (ground that isn't flat) |
 
-**19 yes, 9 nearly, 3 no** (31 modules). Written in Mason so far: all nineteen of the `yes` and all nine `nearly` in their basic form (the ward keep, the small bank's massing, the windmill's body, the gatehouse, the curtain wall, the mini gate, the animal pens, the barracks and the large bank).
+**19 yes, 10 nearly, 2 no** (31 modules). Written in Mason so far: all nineteen of the `yes` and all ten `nearly` in their basic form (the ward keep, the small bank's massing, the windmill's body, the gatehouse, the curtain wall, the mini gate, the animal pens, the barracks, the large bank and the path).
 
 ## Missing words, most needed first
 
 | Missing | Modules | Issue |
 |---|---|---|
-| Crops, pens and paths on their own in a yard | done (`plots:`, `pens:`, `paths:`, a yard with no building, steps 96 to 97): the food farm and the animal pens written; the path needs bends and slopes | #234 |
+| Crops, pens and paths on their own in a yard | done (`plots:`, `pens:`, `paths:`, a yard with no building, steps 96 to 97; paths leg by leg, bending, climbing, stairs and junctions, steps 100 to 100b): the food farm, the animal pens and the path written | #234, #239, #240 |
 | Two buildings on one site | done (`shed box:` lines, step 62): the watch tower's shed, the butcher's smokehouse and the apiary's lean-to written | #195 |
 | Round or octagonal plan | done (`plan: round`, `plan: octagon`, step 88; a top storey of its own height, step 90): the apothecary, the enchanting tower, the lighthouse and the windmill's body written | #194 |
 | Towers standing out by side, a colonnade, an attic | done (`tower: ..., standing 1 out, 2 out at the front`, `patio: ..., 6 polished diorite columns`, the attic a storey set back, steps 99 to 99b): the large bank written | #237, #238 |
@@ -242,3 +242,11 @@ attic a storey set back at the sides (step 98's word). The **large bank**
 is written, `nearly`: its body, attic, towers and colonnade land cell for
 cell. The gatehouse could now say its towers flush at the sides; it is not
 rewritten yet.
+
+Steps 100 to 100b gave `paths:` paths laid leg by leg (#239: `starting
+at 22 from left and 44 from front, then 20 to the front, then 6 to the
+front right`, `rising 3`, `falling 3`) and stairs and junctions (#240: a
+leg climbing a block a block is a flight; a path starting on another a
+crossing or a tee, with its posts). The **path** is written, `nearly`.
+Gaps found on the way: a landing pad at a path's end, a walk of mixed
+blocks, and the mound round a climb (ground that isn't flat).

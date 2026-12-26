@@ -1,0 +1,13 @@
+# The path in Mason: the showcase layout of the Python path (path.py and
+# path_kit.py; its sizes are the constants at their tops), finished
+# stage, without its randomised chevron walk (one block here), chiseled
+# inlays, landing pad, gate stub, river and bridge, or the mound round the
+# climb (Mason lays earth under the path alone). Every place is the
+# Python's moved 20 along and 20 back, so its lines ending in 0 stay on
+# lines ending in 0: the site's x 20 is the showcase's x 0.
+theme: greymantle
+site: 8x4 chunks                     # EXTENT_X -15..106, EXTENT_Z -12..40, moved 20 and 20
+paths: 5 wide, polished andesite, stone brick edges, stone brick wall lantern posts every 10, starting at 22 from left and 44 from front, then 20 to the front, then 6 to the front right, then 5 to the right, then 6 to the right, rising 3, then 6 to the right, falling 3, then 24 to the right, starting at 22 from left and 47 from front, then 6 to the back, rising 6, starting at 22 from left and 36 from front, then 14 to the left, starting at 22 from left and 36 from front, then 10 to the right, then 6 to the back right, starting at 52 from left and 18 from front, then 11 to the back, starting at 111 from left and 18 from front, then 11 to the right
+# main: (2, 24) to CURVE_IN (2, 4), the 45 to CURVE_OUT (8, -2), over the mound (MOUND_X 14..25, MOUND_H 3, 1 up every SLOPE_RUN 2) to PATH_END_X 49;
+# the gate stairs (STAIR_Z0 28, STAIR_RISE 6, x 0..3: here 5 wide); west: CROSS (2, 16) to WEST_END -12; east: CROSS to BEND (12, 16) to BEND_END (18, 22);
+# tee: TEE (32, -2) to TEE_END 9; far: past the bridge, x 91 for FAR_RUN 12. WIDTH 5: WALK_W 3 between EDGE_W 1 rows; POST_EVERY 10, in pairs

@@ -1688,6 +1688,26 @@ outputs = [
   { glob = "out/mason_step99b_colonnade_and_attic_side.png", caption = "Cut through the door, seen from the left: the deck on the ground, the entablature level with the floor over the second storey" },
 ]
 
+[[render]]
+id = "mason-step100-path-bends-and-climbs"
+title = "Mason step 100: a path that bends and climbs"
+scene = [{ path = "mason/mason_steps.py", args = ["step100_path_bends_and_climbs"] }]
+outputs = [
+  { glob = "out/mason_step100_path_bends_and_climbs_iso.png", caption = "Isometric view: a path 5 wide laid leg by leg, a 45 degree bend, a climb of 3 over 6 blocks with slab half steps and the way down" },
+  { glob = "out/mason_step100_path_bends_and_climbs_front.png", caption = "Front elevation with rulers: the climb 1 up every 2 along, earth under it" },
+  { glob = "out/mason_step100_path_bends_and_climbs_top.png", caption = "Plan from above, chunk edges dashed: the 45 degree leg a staircase of blocks, the lantern posts on lines ending in 0" },
+]
+
+[[render]]
+id = "mason-step100b-path-stairs-and-junctions"
+title = "Mason step 100b: path stairs and junctions"
+scene = [{ path = "mason/mason_steps.py", args = ["step100b_path_stairs_and_junctions"] }]
+outputs = [
+  { glob = "out/mason_step100b_path_stairs_and_junctions_iso.png", caption = "Isometric view: a flight of stairs where a path climbs 6 over 6, a crossing and a tee with posts on their corners" },
+  { glob = "out/mason_step100b_path_stairs_and_junctions_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step100b_path_stairs_and_junctions_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
