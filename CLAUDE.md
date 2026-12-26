@@ -8,7 +8,7 @@ This repo renders Minecraft-style block builds as PNG images with the
   greymantle stone style or the dwarven style. Each style is a top-level
   folder `scenes/<style>/` holding its modules, kits and shared builders;
   it may have whole-style renders.
-- **City**: a specific build made in a style, e.g. Jarngard in the
+- **City**: a specific build made in a style, e.g. Järngård in the
   greymantle style. Its layouts and ward renders (ward 1, ward 2, site
   plans) live in `scenes/<city>/`, with a `style.toml` that sets
   `kind = "city"` and `style = "<style>"`; its buildings stay modules of

@@ -5,7 +5,7 @@ greymantle stone style). It has a set of *modules*, one per building or
 structure (`[[module]]`), and may have whole-style renders (`[[render]]`, for
 example a layout of several modules together). A module may have *variants*
 (material or colour alternatives).
-A *city* is one specific build made in a style (for example Jarngard, built in
+A *city* is one specific build made in a style (for example Järngård, built in
 the greymantle style): its folder holds the same manifest with `kind = "city"`
 and `style = "<style slug>"`, and its `[[render]]` groups hold the city's own
 layouts (and `[[module]]` any structure that belongs to that city alone). The

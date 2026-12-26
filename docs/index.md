@@ -23,7 +23,7 @@ procedural textures; no Minecraft assets are used.
 
     ---
 
-    Builds made in a style, such as Jarngard in Greymantle: their ward
+    Builds made in a style, such as Järngård in Greymantle: their ward
     layouts, site plans and proposals.
 
     [:octicons-arrow-right-24: Browse the cities](cities/index.md)

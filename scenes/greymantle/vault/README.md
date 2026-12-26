@@ -11,7 +11,7 @@ The tests are in `test_vault.py`.
 
 **Frame.** Plot-local x 0..15 runs west to east and z 0..15 runs from the front (north,
 z 0) to the back. y is relative to the ground walking level g; every level here is given against g, so the
-standard fits any city (Jarngard sets g = world Y 93: [Jarngard notes](../../jarngard/README.md#standard-chunk-vault)). Ranges are
+standard fits any city (Järngård sets g = world Y 93: [Järngård notes](../../jarngard/README.md#standard-chunk-vault)). Ranges are
 inclusive. "Walk g-6" means the floor block is at g-7. The renders are world-true: in the
 plans north is at the bottom and east is on the left, as in game.
 
@@ -23,9 +23,9 @@ plans north is at the bottom and east is on the left, as in game.
 
 | Item | Value | Source |
 |---|---|---|
-| Dig | the whole chunk from g-9 to g-1 (9 layers; Jarngard Y 84..92), then build back up | USER |
+| Dig | the whole chunk from g-9 to g-1 (9 layers; Järngård Y 84..92), then build back up | USER |
 | Plot | 1 chunk, 16 x 16; 2-block lane border; usable 12 x 12 at x, z 2..13 | USER |
-| Levels | vault walk g-6 (Jarngard Y 87), 4 clear rows g-6..g-3; ceiling slab g-2..g-1 (g-1 = building floor row); floor slab g-8..g-7, stepped down to g-9 under chests, pillars and strips | MODEL |
+| Levels | vault walk g-6 (Järngård Y 87), 4 clear rows g-6..g-3; ceiling slab g-2..g-1 (g-1 = building floor row); floor slab g-8..g-7, stepped down to g-9 under chests, pillars and strips | MODEL |
 | Hall | each chunk's outer row (x 0, x 15, z 0, z 15), walk g-6, 4 clear rows, solid ground below | USER |
 | Joined hall | 2 wide on every chunk line, under the middle of the 4-wide lane; 2 x 2 crossings at the chunk corners | USER |
 | Hall lighting | 1 lantern per hall row at g-3; on a joined hall they alternate sides about every 6 blocks | ESTIMATE |
@@ -119,7 +119,7 @@ Counts: a full-size building on slots 1, 3, 5, 13 with wall barrels uses 23 hopp
 
 ## Worked example: the farmhouse cottage
 
-The greymantle cottage module, white pale oak, on Jarngard ward 1 plot (3, 2) **at its current
+The greymantle cottage module, white pale oak, on Järngård ward 1 plot (3, 2) **at its current
 position** (CODE: cottage kit design
 `a`). Its own cellar stair (x 10, 7 treads, iron door (9, 3)) is a standard straight core
 with its landing on the front ring and an arch (10, 1) into the front hall: no move and no
@@ -139,5 +139,5 @@ This is drawn as an example only: the cottage kit's own whole-plot cellar is unc
   drop the strip or make the runs 2 high); nearest-first chest choice; item frames on a
   hopper face.
 - City-specific points (where the hall network meets built vaults, walls and streets) live
-  with the city: Jarngard's are in its
+  with the city: Järngård's are in its
   [README](../../jarngard/README.md#standard-chunk-vault).

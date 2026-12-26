@@ -23,7 +23,7 @@ greymantle building and structure as a module, standalone ones in subfolders suc
 `bridge/`) and `scenes/palespire/` (the stone gothic twin-tower castle and its
 tower in `castle/`), plus the tiny `scenes/examples/` (generic examples rather than a
 build style; the one CI renders on every pull request). The repo's one city is
-`scenes/jarngard/` (Jarngard, the walled-ward city built in the greymantle
+`scenes/jarngard/` (Järngård, the walled-ward city built in the greymantle
 style: ward 1, the proposed logging ward 2 and the wards 1 to 4 site plan).
 `python -m blockrender.style list` shows them all.
 
@@ -37,7 +37,7 @@ style: ward 1, the proposed logging ward 2 and the wards 1 to 4 site plan).
   several modules together; in a city, the city's own layouts (a ward, a site
   plan).
 - **City** (`kind = "city"`): one specific build made in a style, such as
-  Jarngard in the greymantle style. Its folder holds its layouts and the
+  Järngård in the greymantle style. Its folder holds its layouts and the
   scenes that draw them; the buildings stay modules of the style.
 - **Variant** (`[[module.variants]]`): a material or colour alternative of a
   module.
@@ -85,7 +85,7 @@ A city in that style:
 # scenes/jarngard/style.toml
 kind = "city"
 style = "greymantle"
-title = "Jarngard"
+title = "Järngård"
 summary = "The walled-ward city built in the Greymantle style."
 hero = "ward/ward_iso_gate.png"
 
@@ -231,7 +231,7 @@ module's `scene`); it declares only its own files.
 
 ## Cities
 
-A city is one specific build made in a style: Jarngard is a walled-ward city
+A city is one specific build made in a style: Järngård is a walled-ward city
 built in the greymantle style. The style keeps every building and structure
 (its modules, their kits and shared builders); the city's folder
 `scenes/<city>/` holds what belongs to that one build: its layouts (ward
