@@ -40,7 +40,7 @@ from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_pa
                     lay_out_front_patio, side_gap)
 from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
 from .reading import MasonError, _err
-from .roof import Roof, build_roof, check_deck_spire, check_spire, cope, coping_slab, crenellate
+from .roof import Roof, build_deck_roof, build_roof, check_deck_spire, check_spire, cope, coping_slab, crenellate
 from .site import CHUNK, Against, OnLot, Site, against, beside, check_box_fits, check_box_on_site, lay_ground, on_lot, place_house
 from .stairs import Stairs, build_outside, build_way_up, check_stairs, deck_hole
 from .theme import EXAMPLE, find_theme, load_theme
@@ -518,6 +518,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         build_dormers(src, line['dormers'], w, box, dormers, roof, windows.block if windows else theme['windows'], ch)
     if tower:
         build_tower(src, line['tower'], w, box, tower, roof, windows, wing, ch, plinth)
+    if roof and roof.deck_roof:                         # on the deck, clear of the towers' tops
+        build_deck_roof(w, box.storey_box(box.storeys - 1), roof, fail)
     if patio and patio.roofed:
         build_patio_roof(src, line['patio'], w, pbox, patio, gap)
     if ch:
@@ -721,6 +723,9 @@ def given_by_theme(got, theme, looks, name, fail):
     if roof and roof.spire and roof.spire_block is None:   # a spire on the deck: the theme's roof block
         roof.spire_block = theme['roof']
         themed['roof'] = ', '.join(filter(None, (themed.get('roof'), f"spire of {looks['roof'][1]}")))
+    if roof and roof.deck_roof and roof.deck_roof_block is None:   # a roof on the deck: the theme's roof block
+        roof.deck_roof_block = theme['roof']
+        themed['roof'] = ', '.join(filter(None, (themed.get('roof'), f"{roof.deck_roof} of {looks['roof'][1]}")))
     if roof and roof.steep is None:                     # the theme's steep, on a roof that can be
         slopes = roof.style not in ('flat', 'spire')     # a spire is steep already
         roof.steep = bool(theme.get('steep')) and slopes

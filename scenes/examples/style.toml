@@ -2185,3 +2185,15 @@ outputs = [
   { glob = "out/mason_step125_drum_two_thick_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step125_drum_two_thick_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step126-hip-roof-on-the-deck"
+title = "Mason step 126: a hip roof on the deck"
+scene = [{ path = "mason/mason_steps.py", args = ["step126_hip_roof_on_the_deck"] }]
+outputs = [
+  { glob = "out/mason_step126_hip_roof_on_the_deck_iso.png", caption = "Isometric view: a low hip roof of deepslate tiles on the deck, inside the parapet, behind the towers' tops" },
+  { glob = "out/mason_step126_hip_roof_on_the_deck_front.png", caption = "Front elevation with rulers: the hip's top at y 14" },
+  { glob = "out/mason_step126_hip_roof_on_the_deck_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step126_hip_roof_on_the_deck_top.png", caption = "Plan from above: the hip 12 x 6, the front row of the deck clear" },
+  { glob = "out/mason_step126_hip_roof_on_the_deck_arch.png", caption = "The arched door, close up, from the front" },
+]

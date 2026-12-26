@@ -126,6 +126,8 @@ def roof_point(b):
     if r.spire:                                       # the spire's eave, over the middle of its front
         sx, sz, d = deck_spire_square(x.storey_box(x.storeys - 1), r)
         return (sx + d / 2, r.ridge_y + r.drum + 2.5, sz)           # its first ring's front, over the merlons
+    if r.deck_roof:                                   # the roof on the deck: its top, in the middle
+        return ((x.x0 + x.x1 + 1) / 2, r.deck_roof_top + 0.5, (x.z0 + x.z1 + 1) / 2 + 1)
     if r.parapet:                                     # the slabs (or the floor's top), inside the ring
         return ((x.x0 + x.x1 + 1) / 2, r.ridge_y + (1 if x.lid else 0.5), (x.z0 + x.z1 + 1) / 2)
     if r.style == 'spire':                            # halfway up its front
@@ -149,6 +151,8 @@ def roof_fact(roof, box=None):
     """What Mason worked out about a roof, for its label."""
     if roof.spire:
         return f'its point at y = {roof.spire_top}'
+    if roof.deck_roof:
+        return f'deck at y = {roof.ridge_y}; the {roof.deck_roof} on it, its top at y = {roof.deck_roof_top}'
     if roof.parapet and box is not None and box.lid:
         return f'deck: the floor under the roof, its top at y = {roof.ridge_y}; parapet at y = {roof.ridge_y + 1}'
     if roof.parapet:

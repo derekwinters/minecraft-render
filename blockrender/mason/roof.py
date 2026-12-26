@@ -57,6 +57,9 @@ class Roof:
     spire_wide: int = 0   # its width; 0: the deck less the parapet and a walk of one round it
     drum: int = 0         # rows of hollow wall the spire stands on, from the deck; 0: on the deck itself
     drum_thick: int = 1   # the drum's walls, blocks thick inward from its face
+    deck_roof: str = ''   # a flat roof: a 'hip' or 'gable' roof standing on its deck inside the parapet; '' none
+    deck_roof_block: str | None = None   # its stairs block; None until the theme gives it (its roof block)
+    deck_roof_top: int = 0   # y of its ridge, set when built
     spire_top: int = 0    # y of the spire's point, set when built
     high: str = 'back'    # a shed's high side: 'back' or 'front'
     corbel: int = 0       # a flat roof's deck stepping out this many blocks all round on corbels; 0 none
@@ -134,6 +137,19 @@ def read_roof(src, n, value):
         _err(src, n, "say how far the deck steps out on its corbels, like 'roof: flat, parapet, corbelled 1 out'")
     value = ', '.join(rest)
     wing_shed, value = _flag(src, n, value, ('shed on the wing', 'shed over the wing', 'lean-to on the wing'))
+    on_deck, rest = {}, []
+    flat_line = any(p in ('flat', 'flat roof') for p in _phrases(value))
+    for p in _phrases(value):                           # 'hip of deepslate tiles': a roof on the deck
+        m = flat_line and re.fullmatch(r'(?:an? |with an? )?(?:(.+?) )?(hip|hipped|gable)(?: roof)?(?: of (.+?))?(?: on the deck| inside(?: the parapet)?)?', p)
+        if m and (m[1] or m[3] or re.search(r'on the deck|inside', p)):
+            if on_deck:
+                _err(src, n, f"'{p}': say the roof on the deck once")
+            words = m[3] or m[1]
+            on_deck = {'deck_roof': 'hip' if m[2].startswith('hip') else 'gable',
+                       'deck_roof_block': words and roof_block(src, n, words) or None}
+        else:
+            rest.append(p)
+    value = ', '.join(rest)
     deck = _deck_spire(src, n, value)
     if deck:
         value = deck.pop('rest')
@@ -237,6 +253,11 @@ def read_roof(src, n, value):
                      "far out, like 'the first 1 out'")
     if ring_rows and kind != 'spire' and not deck:
         _err(src, n, "only a spire climbs in rings: write it like 'roof: spire, deepslate tiles, 3 rows a ring'")
+    if on_deck and (kind != 'flat' or not parapet):
+        _err(src, n, "a roof on the deck stands inside a flat roof's parapet: write it like 'roof: flat, stone "
+                     "bricks, parapet, crenellated, hip of deepslate tiles'")
+    if on_deck and deck:
+        _err(src, n, "the deck holds a spire or a roof of its own: keep one")
     if deck and kind != 'flat':
         _err(src, n, "a spire stands on a flat roof's deck, or is the whole roof: write 'roof: flat, stone "
                      "bricks, parapet, spire of deepslate tiles', or 'roof: spire, deepslate tiles'")
@@ -245,7 +266,7 @@ def read_roof(src, n, value):
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
                 crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), crow_block=crow_block, coping=coping,
                 parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons, eaves_up=bool(eaves_up), ring_rows=ring_rows or 2, stages=stages,
-                corbel_block=corbel_block and _block(src, n, corbel_block), **(deck or {}))
+                corbel_block=corbel_block and _block(src, n, corbel_block), **(deck or {}), **on_deck)
 
 
 def parapet_on_corbels(src, n, value, part):
@@ -589,6 +610,47 @@ def build_deck_spire(w, top, roof, walls):
     under = Box(d, d, 1, x0=x0, z0=z0, base=y)          # its top row y: the spire starts above it
     _stages_on(w, under, on, under.top + 1) if on.stages else _spire_on(w, under, on)
     roof.ridge_y, roof.spire_top = deck, on.ridge_y
+
+
+def deck_roof_area(w, top, roof):
+    """Where a roof on the deck stands -> a box of the top storey's shape:
+    the largest rectangle of the deck inside the parapet (the box itself
+    when the parapet stands out on corbels) with nothing standing on it in
+    the row over the deck, a tower's top or a stair head."""
+    inset = 0 if roof.parapet_corbels else 1
+    x0, x1, z0, z1, y = top.x0 + inset, top.x1 - inset, top.z0 + inset, top.z1 - inset, roof.ridge_y + 1
+    free = [[not w.get(x, y, z) for x in range(x0, x1 + 1)] for z in range(z0, z1 + 1)]
+    best = None
+    for a in range(len(free)):                          # rows a..b, columns c..d, all free
+        cols = [True] * len(free[0])
+        for b in range(a, len(free)):
+            cols = [c and f for c, f in zip(cols, free[b])]
+            run = 0
+            for d, ok in enumerate(cols + [False]):
+                if ok:
+                    run += 1
+                    continue
+                if run and (best is None or run * (b - a + 1) > best[0]):
+                    best = (run * (b - a + 1), x0 + d - run, z0 + a, run, b - a + 1)
+                run = 0
+    if best is None:
+        return None
+    _, x, z, wide, deep = best
+    return dataclasses.replace(top, x0=x, z0=z, width=wide, depth=deep)
+
+
+def build_deck_roof(w, top, roof, fail):
+    """A hip or gable roof on the deck, inside its parapet, flush and not
+    steep: its first ring on the deck's row over its edge, as a roof on a
+    box whose walls stop at the deck (see deck_roof_area)."""
+    area = deck_roof_area(w, top, roof)
+    if area is None or min(area.width, area.depth) < 2:
+        fail('roof', "the deck has no room inside the parapet for a roof: leave it out")
+    lid = dataclasses.replace(area, rows=1, base=roof.ridge_y)   # its top row the deck's
+    on = Roof(roof.deck_roof, roof.deck_roof_block, steep=False, flush=('front', 'back', 'left', 'right'),
+              solid=roof.solid)
+    _roof_on(w, lid, on)
+    roof.deck_roof_top = on.ridge_y
 
 
 def rim(box):

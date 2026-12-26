@@ -7,7 +7,8 @@ with step 111's polished diorite coping on the curtain stubs' walks to
 1116 of 1436 (0.78, 612 the same), and with step 112's parapet and tower
 tops on polished diorite corbels to 1266 of 1410 (0.90, 752 the same),
 and with step 116's merlons on the stubs' even blocks to 1268 of 1406
-(0.90, 758 the same).
+(0.90, 758 the same), and with step 126's hip roof on the deck to 1340 of
+1406 (0.95, 814 the same).
 
     python -m pytest -q tests/test_mason_gatehouse.py
 """
