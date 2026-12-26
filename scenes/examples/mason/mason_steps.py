@@ -19,7 +19,7 @@ import sys
 
 from blockrender import L, Style, iso, ortho, render
 from blockrender.world import World
-from blockrender.mason.walls import band_rows
+from blockrender.mason.walls import band_floors, band_rows
 from blockrender.mason import CHUNK, compile_file
 from blockrender.mason.roof import deck_spire_square
 from blockrender.mason.site import Against, OnLot
@@ -298,8 +298,12 @@ def _labels(b, view):
         out.append(L(f'Foot of the walls: {nice(x.foot)}, y = {x.base}', (x.x0 + 1.5, x.base + 0.5, x.z0),
                      side='left'))
     if x.band and not top:                            # a row round the walls at the upper floor
-        by, bb = band_rows(x)[-1], x.storey_box(1 if x.band_at == 'at' else 0)
-        out.append(L(line(b, 'walls', f'band at y = {by}'), (bb.x1 - 1.5, by + 0.5, bb.z0), side='right'))
+        fl = band_floors(x)                           # at every floor: the lowest, the rows of each said
+        rows = band_rows(x, fl[0])
+        by, bb = rows[-1], x.storey_box(fl[0] if x.band_at == 'at' else fl[0] - 1)
+        at = f'band at y = {by}' if len(fl) == 1 else \
+            'bands at y = ' + ', '.join(f'{r[0]}' + (f' to {r[-1]}' if len(r) > 1 else '') for r in map(lambda i: band_rows(x, i), fl))
+        out.append(L(line(b, 'walls', at), (bb.x1 - 1.5, by + 0.5, bb.z0), side='right'))
     if x.crown and not top:                           # the band at the top, and its corbels
         tb, lo = x.storey_box(x.storeys - 1), x.top - x.crown_high + 1
         out.append(L(line(b, 'walls', f'band at y = {lo}' + (f' to {x.top}' if lo < x.top else '')),

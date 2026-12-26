@@ -49,6 +49,8 @@ class Box:
     beam_block: str = ''  # an open wall's beam; '' : the posts' (or the corners') block
     band: str = ''        # a row of another block round the walls at the upper floor; '' means none
     band_at: str = ''     # 'at' the upper floor, or 'under' it (the ground storey's top row)
+    band_every: bool = False   # the band at every floor (and the floor under the roof), not the upper one only
+    band_high: int = 0    # its rows; 0: as thick as the floor (at it), or 1 (under it)
     posts: str = ''       # a post of this block every `posts_every` blocks along each wall; '' means none
     posts_every: int = 0
     posts_up: bool = False   # the posts on the walls upstairs only

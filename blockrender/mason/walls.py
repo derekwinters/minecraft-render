@@ -8,7 +8,9 @@ cracked and mossy blocks into the walls round the house's edge
 (`not weathered` keeps a theme's weathering off). A block marked `band at
 the upper floor` is one row of it round the walls, level with the floor
 between the ground storey and the one above (`band under the upper floor`:
-the ground storey's top row, just under it). A block marked `posts every
+the ground storey's top row, just under it; `band at every floor`: at each
+floor between storeys and the floor under the roof, round towers standing
+from the ground too; `1 high`: that many rows). A block marked `posts every
 3` stands a post of it every 3 blocks along each wall from its corner, the
 walls' full height (`upstairs`: on the walls upstairs only; `in the open
 front`: in those walls only; `from the right`: counted from the right
@@ -97,7 +99,8 @@ def read_walls(src, n, value):
     post = r'(?:posts?|battens?|studs?)'
     marks = {'posts': rf'(?:an? )?(?:(.+?) {post}|{post} of (.+?))( upstairs)? every (\d+)(?: blocks?)?( upstairs)?'
                       rf'(?: (?:in|at|on|along) (?:the )?(?:open )?([a-z+]+?)(?: walls?| sides?)?)?',
-             'band': r'(?:an? )?(?:(.+?) band|band of (.+?)) (at|under|below) the (?:upper|upstairs|first) floor',
+             'band': r'(?:an? )?(?:(.+?) band|band of (.+?))(?: (\d+)(?: blocks?| rows?)? (?:high|tall))? (at|under|below) '
+                     r'(?:the (?:upper|upstairs|first) floor|(every|each) floor)',
              'crown': r'(?:an? )?(?:(.+?) band|band of (.+?))(?: (\d+)(?: blocks?| rows?)? (?:high|tall))? at the '
                       r'(?:top|head|eaves)(?: of the walls)?(?:,? on (?:an? )?(?:(.+?) )?(corbels?)(?: course)?)?',
              'corbels': r'on (?:an? )?(?:(.+?) )?corbels?(?: course)?',
@@ -146,7 +149,9 @@ def read_walls(src, n, value):
         if kind == 'band':
             if 'band' in got:
                 _err(src, n, f"'{p}' is extra: a house has one band so far")
-            got['band'] = (_block(src, n, m[1] or m[2]), 'at' if m[3] == 'at' else 'under')
+            if m[3] and not int(m[3]):
+                _err(src, n, f"'{p}': a band is at least 1 high, like 'deepslate brick band 1 high at every floor'")
+            got['band'] = (_block(src, n, m[1] or m[2]), 'at' if m[4] == 'at' else 'under', bool(m[5]), int(m[3] or 0))
             continue
         if kind in got:
             _err(src, n, f"'{p}' is extra: write it like "
@@ -260,7 +265,7 @@ def dress_box(box, got, theme, fail):
     box.pier = box.pier or ''
     box.corners = corners or theme.get('corners') or box.walls
     box.upper_corners = box.upper_corners or ''
-    box.band, box.band_at = said[4] or ('', '')
+    box.band, box.band_at, box.band_every, box.band_high = said[4] or ('', '', False, 0)
     box.posts, box.posts_every, box.posts_up, box.posts_at, box.posts_from = said[5] or ('', 0, False, (), '')
     box.open, box.beam, box.beam_block = said[6], said[7], said[8] or ''
     box.crown, box.crown_high, box.corbels = said[9] or ('', 0, '')
@@ -270,10 +275,12 @@ def dress_box(box, got, theme, fail):
         box.floor = '' if floor[0] is None else box.floor
     if box.posts_up and box.storeys < 2:
         fail('walls', "there is no upstairs for the posts: add 'storeys: 2', or leave out 'upstairs'")
-    for word, up in (('walls', said[2] or said[4]), ('floor', floor[1]), ('corners', box.upper_corners)):
+    for word, up in (('walls', said[2] or said[4] and not said[4][2]), ('floor', floor[1]), ('corners', box.upper_corners)):
         if up and box.storeys < 2:
-            fail(word, "there is no upstairs: add 'storeys: 2'" if not said[4] or said[2] else
+            fail(word, "there is no upstairs: add 'storeys: 2'" if not said[4] or said[2] or said[4][2] else
                  "there is no upper floor for the band: add 'storeys: 2'")
+    if box.band_every and box.storeys < 2 and not box.lid:
+        fail('walls', "there is no floor for the band: add 'storeys: 2', or a floor under the roof")
     if box.band_at == 'at' and box.upstairs:
         fail('walls', "at the upper floor the walls are the beam under the walls upstairs: put the band "
                       "'under the upper floor'")
@@ -420,17 +427,25 @@ def open_gables(w, box, roof):
                     w.put(x, yy, z, box.posts) if post else w.remove(x, yy, z)
 
 
-def build_band(w, box, wing):
+def build_band(w, box, wing, rings=None):
     """The band: its block round the walls (the wing's too, when it has an
     upper floor), level with the floor between the ground storey and the
-    one above (as many rows as the floor is thick) or in the row under it.
-    It takes the place of the walls' blocks only: windows, doors, trim,
-    corner posts of another block stay."""
+    one above (as many rows as the floor is thick, or as `2 high` says) or
+    in the row under it; `at every floor`, at each floor between storeys
+    and the floor under the roof. It takes the place of the walls' blocks
+    only: windows, doors, trim, corner posts of another block stay.
+    `rings`: other boxes it runs round at the same rows (towers from the
+    ground), each up to its top."""
     at = box.band_at == 'at'
-    rings = [box.storey_box(1 if at else 0)] + ([wing.box] if wing and wing.box.storeys > 1 else [])
-    for b in rings:
-        for x, y, z in [(x, y, z) for y in band_rows(box) for x in range(b.x0, b.x1 + 1) for z in (b.z0, b.z1)] + \
-                [(x, y, z) for y in band_rows(box) for x in (b.x0, b.x1) for z in range(b.z0 + 1, b.z1)]:
+    floors = band_floors(box)
+    if rings is None:
+        rings = [(box.storey_box(i if at else i - 1), band_rows(box, i)) for i in floors]
+        rings += [(wing.box, band_rows(box, floors[0]))] if wing and wing.box.storeys > 1 else []
+    else:
+        rings = [(b, [y for i in floors for y in band_rows(box, i) if y <= b.top]) for b in rings]
+    for b, rows in rings:
+        for x, y, z in [(x, y, z) for y in rows for x in range(b.x0, b.x1 + 1) for z in (b.z0, b.z1)] + \
+                [(x, y, z) for y in rows for x in (b.x0, b.x1) for z in range(b.z0 + 1, b.z1)]:
             blk = w.get(x, y, z)
             if blk and blk.name in (box.walls, box.foot, box.upstairs, box.posts):
                 w.put(x, y, z, box.band, axis='x' if z in (b.z0, b.z1) else 'z')
@@ -461,11 +476,24 @@ def build_crown(w, box, wing):
                 w.put(x, y, z, stairs, facing=facing, half='top') if stairs in PALETTE else w.put(x, y, z, box.corbels)
 
 
-def band_rows(box):
-    """The rows of the band at the upper floor: level with that floor, or
-    the row under it."""
-    floor = box.storey_base(1) - box.thick
-    return range(floor, floor + box.thick) if box.band_at == 'at' else range(floor - 1, floor)
+def band_floors(box):
+    """The floors the band runs at, by the storey each is under (the
+    storeys' count for the floor under the roof): the upper floor, or at
+    every floor all of them."""
+    if not box.band_every:
+        return [1]
+    return list(range(1, box.storeys)) + ([box.storeys] if box.lid else [])
+
+
+def band_rows(box, i=None):
+    """The rows of the band at floor i (the upper floor if not said): level
+    with that floor (from its lowest row, as many as the floor is thick or
+    the band high), or the rows under it. Left out, i is the band's last
+    floor."""
+    i = band_floors(box)[-1] if i is None else i
+    floor = box.storey_base(i) - box.thick
+    high = box.band_high or (box.thick if box.band_at == 'at' else 1)
+    return range(floor, floor + high) if box.band_at == 'at' else range(floor - high, floor)
 
 
 def build_pilasters(w, box, skip=''):

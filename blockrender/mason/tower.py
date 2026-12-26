@@ -32,6 +32,7 @@ from dataclasses import dataclass
 
 from .box import Box, build_shell
 from .geometry import _door_spot, _spread, _storey, _walls
+from .walls import build_band
 from .reading import OUT, _block, _err, _flag, _no_stray_not, _phrases, _sizes, _spot
 from ..palette import PALETTE, STAIRS_FOR
 from .roof import CRENELLATED, Roof, _roof_on, _spire_on, check_spire, crenellate
@@ -278,6 +279,8 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
         w.clear(tb.x0 - (not right), box.top + 1, tb.z0 - (not back), tb.x1 + right, y, tb.z1 + back)
         for i in range(box.storeys, tower.storeys):
             _storey(w, tb, i)
+    if box.band and (tower.out or tower.outside):       # the walls' band round it too, at the same rows
+        build_band(w, box, None, [tb])
     if roof and tb.top < roof.ridge_y:
         _err(src, n, f"the tower's top (y = {tb.top}) is under the roof's ridge (y = {roof.ridge_y}): "
                      f"give it more storeys")

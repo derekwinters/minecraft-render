@@ -1385,6 +1385,32 @@ outputs = [
   { glob = "out/mason_step85_tower_in_rows_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step86-band-at-every-floor"
+title = "Mason step 86: band at every floor"
+scene = [{ path = "mason/mason_steps.py", args = ["step86_band_at_every_floor"] }]
+outputs = [
+  { glob = "out/mason_step86_band_at_every_floor_iso.png", caption = "Isometric view: a diorite band round the walls at each floor and at the floor under the roof" },
+  { glob = "out/mason_step86_band_at_every_floor_front.png", caption = "Front elevation with rulers: the bands at y 4 to 5, 10 to 11 and 16 to 17" },
+  { glob = "out/mason_step86_band_at_every_floor_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step86_band_at_every_floor_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
+  { glob = "out/mason_step86_band_at_every_floor_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
+  { glob = "out/mason_step86_band_at_every_floor_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step86b-band-one-high-round-the-towers"
+title = "Mason step 86b: band one high round the towers"
+scene = [{ path = "mason/mason_steps.py", args = ["step86b_band_one_high_round_the_towers"] }]
+outputs = [
+  { glob = "out/mason_step86b_band_one_high_round_the_towers_iso.png", caption = "Isometric view: a deepslate brick band a row high at each floor, round the corner towers too" },
+  { glob = "out/mason_step86b_band_one_high_round_the_towers_front.png", caption = "Front elevation with rulers: the bands at y 4, 10 and 16" },
+  { glob = "out/mason_step86b_band_one_high_round_the_towers_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step86b_band_one_high_round_the_towers_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
+  { glob = "out/mason_step86b_band_one_high_round_the_towers_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
+  { glob = "out/mason_step86b_band_one_high_round_the_towers_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

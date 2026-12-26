@@ -4715,6 +4715,45 @@ class Step85TowerInRows(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class Step86BandAtEveryFloor(unittest.TestCase):
+    def test_a_band_at_each_floor_and_the_floor_under_the_roof(self):
+        b = compile_file(os.path.join(STEPS, 'step86_band_at_every_floor.mason'))
+        x, w = b.box, b.world
+        self.assertEqual((x.band, x.band_at, x.band_every, x.band_high), ('polished_diorite', 'at', True, 0))
+        for y in (4, 5, 10, 11, 16, 17):
+            self.assertEqual(w.get(x.x0 + 2, y, x.z0).name, 'polished_diorite', y)
+        for y in (3, 6, 9, 12, 15):
+            self.assertEqual(w.get(x.x0 + 2, y, x.z0).name, 'stone_bricks', y)
+
+    def test_said_other_ways_and_errors(self):
+        two = 'box: 7 wide, 6 deep, 4 tall\nstoreys: 3\n'
+        b = compile_text(two + 'walls: stone bricks, band of andesite under each floor\n')
+        self.assertEqual([b.box.storey_base(i) - 2 for i in (1, 2)], [3, 8])
+        self.assertEqual([b.world.get(b.box.x0 + 2, y, b.box.z0).name for y in (3, 8)], ['andesite'] * 2)
+        one = compile_text('box: 7 wide, 6 deep, 4 tall\nfloor: oak, under the roof\n'
+                           'walls: stone bricks, andesite band at every floor\n')
+        self.assertEqual(one.world.get(one.box.x0 + 2, 4, one.box.z0).name, 'andesite')   # the floor under the roof
+        for text, msg in (('box: 7 wide, 6 deep, 4 tall\nwalls: stone bricks, andesite band at every floor\n',
+                           'no floor for the band'),
+                          (two + 'walls: stone bricks, andesite band 0 high at every floor\n', 'at least 1 high')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep86(unittest.TestCase):
+    def test_one_high_and_round_the_towers(self):
+        b = compile_file(os.path.join(STEPS, 'step86b_band_one_high_round_the_towers.mason'))
+        x, w, t = b.box, b.world, b.tower
+        self.assertEqual(x.band_high, 1)
+        for y in (4, 10, 16):
+            self.assertEqual(w.get(x.x0 + 3, y, x.z0).name, 'deepslate_bricks', y)
+            self.assertEqual(w.get(x.x0 + 3, y + 1, x.z0).name, 'stone_bricks', y)
+            k = t.boxes[0]
+            self.assertEqual(w.get(k.x0, y, k.z0 + 1).name, 'deepslate_bricks', y)   # round the tower too
+        self.assertEqual(w.get(t.boxes[0].x0, 17, t.boxes[0].z0 + 1).name, 'stone_bricks')
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
