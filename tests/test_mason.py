@@ -4558,6 +4558,35 @@ class Step82ByTheLotCorner(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep82(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step82b_against_another_building.mason'))
+
+    def test_a_log_store_against_the_sheds_right_wall(self):
+        s, x = self.b.others['shed'].box, self.b.others['log store'].box
+        self.assertEqual((s.x0, s.z0), (2, 3))                     # the front left, its sides flush
+        self.assertEqual((x.x0, x.z0, x.x1, x.z1), (s.x1, s.z0, s.x1 + 1, s.z1))
+        self.assertEqual(self.b.others['log store'].said['at'], 'shed, right')
+
+    def test_against_is_at_against_in_any_order(self):
+        tail = 'shed box: 3 wide, 3 deep, 3 tall\nshed at: 1 from left, 1 from front\n'
+        lean = 'lean-to box: 2 wide, 3 deep, 2 tall\nlean-to {0}\n'
+        for line in ('against: shed, right', 'at: against the shed, right', "at: against the shed's, right wall"):
+            for text in (BOX + tail + lean.format(line), BOX + lean.format(line) + tail):
+                o = compile_text(text).others['lean-to'].box
+                self.assertEqual((o.x0, o.z0), (3, 1), text)
+
+    def test_errors(self):
+        tail = 'shed box: 3 wide, 3 deep, 3 tall\nshed at: against the lean-to, left\n'
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + tail + 'lean-to box: 2 wide, 3 deep, 2 tall\nlean-to against: shed, right\n')
+        self.assertIn('each stand against the other', str(cm.exception))
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'shed box: 3 wide, 3 deep, 3 tall\nshed at: 1 from left, 1 from front\n'
+                         'shed against: house, back\n')
+        self.assertIn('is already set on line', str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

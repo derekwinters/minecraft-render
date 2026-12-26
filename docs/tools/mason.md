@@ -5795,3 +5795,21 @@ the walls of one built after it; no earlier file has two second buildings
 sharing a wall, so none changes. The step pictures label a building
 stood this way in the plan and, behind the house, in a new view from
 behind.
+
+### Refinement after step 82
+
+Stood a building against another building, not the house, written short
+(`step82b_against_another_building.mason`: the shed moved to the front
+left corner, `shed at: front left`, its roof flush at the sides, and
+`log store against: shed, right`).
+
+| Before | After | Why |
+|---|---|---|
+| `log store at: against the shed, right` | `log store against: shed, right` the same | The issue's wording reads as a line of its own; it is `at:` all the same, so the file can't say both. |
+
+| Alternative | Why not |
+|---|---|
+| a parent's name nested (`shed log store box:`) | A building's name is any words; nesting would be a second way to say where it stands. |
+| `against:` with a number (`2 from the back`) | No module asks for it yet; `at:` takes numbers. |
+
+Every earlier file still compiles to exactly the same blocks.

@@ -1321,6 +1321,18 @@ outputs = [
   { glob = "out/mason_step82_by_the_lot_corner_rear.png", caption = "From behind: the room against the back wall, sharing it" },
 ]
 
+[[render]]
+id = "mason-step82b-against-another-building"
+title = "Mason step 82b: against another building"
+scene = [{ path = "mason/mason_steps.py", args = ["step82b_against_another_building"] }]
+outputs = [
+  { glob = "out/mason_step82b_against_another_building_iso.png", caption = "Isometric view: the shed in the front left corner, an open log store against its right wall" },
+  { glob = "out/mason_step82b_against_another_building_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step82b_against_another_building_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step82b_against_another_building_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step82b_against_another_building_rear.png", caption = "From behind: the room against the house's back wall" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
