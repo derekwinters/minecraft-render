@@ -1284,6 +1284,8 @@ def render_step(path):
     render(w, ortho('top'), f'out/mason_{step}_top.png', ruler=True, grid=True,
            title=f'{title}: plan from above', labels=lab['top'], min_long_side=canvas(lab['top']),
            guides=chunk_guides(b.site))
+    if b.paths and b.paths.cuts:                      # a path cut into the ground: close up, and cut along it
+        render_cut(b, w, step, title)
     if b.box.base != 0 or b.box.storeys > 1 or b.box.cellar:   # cut through the middle
         zmid = (b.box.z0 + b.box.z1) // 2
         render(w, ortho('front'), f'out/mason_{step}_section.png', ruler=True, grid=True,
@@ -1376,6 +1378,53 @@ def render_step(path):
         render(w, iso('back-right' if right else 'back-left'), f'out/mason_{step}_rear.png',
                style=Style(ao=0.3), title=f'{title}: from behind', labels=rear,
                min_long_side=canvas(rear))
+
+
+def cut_reach(b):
+    """The x and z the cut paths span, and a few blocks round them."""
+    cells = b.paths.cuts + b.paths.rails
+    xs, zs = [x for x, _ in cells], [z for _, z in cells]
+    return (min(xs) - 3, max(xs) + 3), (min(zs) - 4, max(zs) + 3)
+
+
+def cut_labels(b, view):
+    """A path cut into the ground: a stair, a landing, the parapet on the
+    face, the tunnel and its mouth, each at its block."""
+    pa, hs, out = b.paths, b.paths.heights, []
+    cut = set(pa.cuts)
+    stair = next((c for c in pa.cuts if pa.steps.get(c) == 'stair'), None)
+    landing = next((c for c in pa.cuts if c not in pa.steps and hs[c] > min(hs[k] for k in cut)), None)
+    low = min(cut, key=lambda c: (hs[c], -c[0]))
+    face = view == 'cut'
+    if stair:
+        out.append(L(f'Falling 1 a block: stairs, cut in, y = {hs[stair] - 1}',
+                     (stair[0] + 0.5, hs[stair] - 0.5, stair[1] + (0.5 if face else 0)), side='left'))
+    if landing:
+        out.append(L(f'A level leg: a landing, top y = {hs[landing]}',
+                     (landing[0] + 0.5, hs[landing], landing[1] + (0.5 if face else 0)), side='left'))
+    rail = next((r for r in pa.rails if (r[0], r[1] + 1) in cut and hs[(r[0], r[1] + 1)] > hs[low]), None)
+    if rail and face:
+        h = hs[(rail[0], rail[1] + 1)]
+        out.append(L('The face: a parapet a block high',
+                     (rail[0] + 0.5, h + 0.8, rail[1]), side='right'))
+    if any(r.tunnels for r in pa.routes):
+        out.append(L(f'In a tunnel: 3 rows clear, floor y = {hs[low] - 1}',
+                     (low[0] + 0.5, hs[low] + 1.5, low[1] + (0 if face else 0.5)), side='right'))
+    return out
+
+
+def render_cut(b, w, step, title):
+    """A path cut into the ground: an iso close up of the cut, and a
+    front elevation cut through the path's rows."""
+    xr, zr = cut_reach(b)
+    labs = cut_labels(b, 'cut')
+    render(w, iso('front-left'), f'out/mason_{step}_cut.png', style=Style(ao=0.3), clip={'x': xr, 'z': zr},
+           title=f'{title}: the cut, close up', labels=labs, min_long_side=canvas(labs))
+    z0 = min(z for _, z in b.paths.cuts)
+    labs = on_edges(cut_labels(b, 'section'))
+    render(w, ortho('front'), f'out/mason_{step}_section.png', ruler=True, grid=True,
+           clip={'x': xr, 'z': (z0, zr[1])}, title=f'{title}: cut along the path, seen from the front',
+           labels=labs, min_long_side=canvas(labs))
 
 
 def render_pair(path, b, step, title):

@@ -5443,7 +5443,6 @@ class Step100PathBendsAndClimbs(unittest.TestCase):
     def test_errors(self):
         for text, msg in (('paths: 5 wide, then 4 to the right\n', 'starts'),
                           ('paths: 5 wide, starting at 4 from left and 4 from front\n', 'which way'),
-                          ('paths: 4 wide, starting at 4 from left and 4 from front, then 4 to the right\n', 'odd'),
                           ('paths: 5 wide, starting at 4 from left and 4 from front, then 4 to the right, rising 5\n',
                            'at most 4'),
                           ('paths: 5 wide, rising 2\n', 'after one')):

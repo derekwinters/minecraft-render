@@ -153,6 +153,8 @@ class Paths:
     routes: list = field(default_factory=list)  # Route of each path that bends or climbs
     heights: dict = field(default_factory=dict) # {(x, z): walking level} of each route's cell, set when built
     steps: dict = field(default_factory=dict)   # {(x, z): 'slab' or 'stair'} of each half step or stair, set when built
+    cuts: list = field(default_factory=list)    # (x, z) of each path cell cut into the ground, set when built
+    rails: list = field(default_factory=list)   # (x, z) of each parapet (or tunnel mouth) on a cliff's face, set when built
 
 
 @dataclass
@@ -166,6 +168,7 @@ class Route:
     cells: list = field(default_factory=list)   # (x, z) of each centre cell in walking order, set when built
     levels: list = field(default_factory=list)  # each centre cell's walking level, set when built
     steep: list = field(default_factory=list)   # each centre cell in a flight of stairs (a leg climbing 1 a block)
+    tunnels: set = field(default_factory=set)   # the index of each leg in a tunnel, under the ground
 
 
 WAYS = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0), 'front left': (-1, -1),
@@ -247,6 +250,11 @@ def read_paths(src, n, value):
             rise = int(m[4] or 0) * (-1 if m[3] in ('falling', 'down', 'descending') else 1)
             route.legs.append((m[2], int(m[1]), rise))
             continue
+        if re.fullmatch(r'tunnell?ed|in a tunnel|through a tunnel|under the (?:rock|ground)', p):
+            if not route or not route.legs:
+                _err(src, n, f"'{p}' is a leg's: put it after one, like 'then 2 to the right, in a tunnel'")
+            route.tunnels.add(len(route.legs) - 1)
+            continue
         if m := re.fullmatch(r'(rising|climbing|up|falling|down|descending) (\d+)', p):
             if not route or not route.legs or route.legs[-1][2]:
                 _err(src, n, f"'{p}' climbs a leg: put it after one, like 'then 6 to the right, rising 3'")
@@ -279,8 +287,6 @@ def read_paths(src, n, value):
             if abs(rise) > k:
                 _err(src, n, f"a leg {k} long climbs at most {k} (a flight of stairs, 1 up a block): "
                              f"make it longer or climb less")
-    if pa.routes and pa.wide % 2 == 0:
-        _err(src, n, "a path that starts at a place runs either side of its middle: make it an odd number wide")
     if pa.posts and pa.posts < 2:
         _err(src, n, "lantern posts stand at least 2 apart")
     return pa
@@ -537,29 +543,35 @@ def build_routes(w, paths, block, keep_out=lambda x, z: None, ground=lambda x, z
     slab) on a cell whose neighbour along the path is a block higher, or in
     a flight the cell itself a stair; then the posts."""
     half = paths.wide // 2
-    off, level, steep, stepdir = {}, {}, {}, {}
+    lo, even = (paths.wide - 1) // 2, 1 - paths.wide % 2   # an even width's extra row on the walker's right
+    off, level, steep, stepdir, tunnel = {}, {}, {}, {}, {}
     ends = []
     for r in paths.routes:
         corners = lay_out_route(r, ground(r.x, r.z))
         ends += [r.cells[0], r.cells[-1]]
+        leg_of = [-1] + [i for i, (way, k, _) in enumerate(r.legs)   # the leg each centre cell is on
+                         for _ in _line((0, 0), (WAYS[way][0] * k, WAYS[way][1] * k))]
         for i, (x, z) in enumerate(r.cells):
             j = max(i, 1)
             dx, dz = r.cells[j][0] - r.cells[j - 1][0], r.cells[j][1] - r.cells[j - 1][1]
-            for k in range(-half, half + 1):
-                c = (x - k * dz, z + k * dx)
-                if abs(k) < off.get(c, 99):
-                    off[c], level[c], steep[c] = abs(k), r.levels[i], r.steep[i]
+            for k in range(-lo, half + 1):
+                c, d = (x - k * dz, z + k * dx), abs(2 * k - even)   # twice the distance out from the middle
+                if d < off.get(c, 99):
+                    off[c], level[c], steep[c] = d, r.levels[i], r.steep[i]
+                    tunnel[c] = leg_of[i] in r.tunnels
                     h, n_ = r.levels[i], len(r.levels)   # a stair faces up the flight
                     stepdir[c] = (dx, dz) if i and r.levels[i - 1] == h - 1 else \
                         (-dx, -dz) if i + 1 < n_ and r.levels[i + 1] == h - 1 else None
         for cx, cz in corners:
             i = r.cells.index((cx, cz))
-            for a in range(-half, half + 1):
-                for b in range(-half, half + 1):
-                    c, d = (cx + a, cz + b), max(abs(a), abs(b))
+            for a in range(-lo, half + 1):
+                for b in range(-lo, half + 1):
+                    c, d = (cx + a, cz + b), max(abs(2 * a - even), abs(2 * b - even))
                     if d < off.get(c, 99):
                         off[c], level[c], steep[c], stepdir[c] = d, r.levels[i], r.steep[i], None
-    edge = {c for c, k in off.items() if k == half and half}
+                        tunnel[c] = False
+    edge = {c for c, k in off.items() if k == paths.wide - 1 and paths.wide >= 3}
+    cut_into(w, paths, off, level, tunnel, ground, (paths.edge or block))
     stair_of = STAIRS_FOR.get
     flight = {c for c in off if stepdir[c] and steep[c] and stair_of(paths.edge or block if c in edge else block)}
     for (x, z) in sorted(off):
@@ -585,6 +597,36 @@ def build_routes(w, paths, block, keep_out=lambda x, z: None, ground=lambda x, z
 
 
 FACE = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}
+HEADROOM = 3              # clear rows over a path in a tunnel
+
+
+def cut_into(w, paths, off, level, tunnel, ground, block):
+    """Where a path runs below the ground, cut the ground away over it:
+    open to the sky, or in a tunnel `HEADROOM` rows high; where the cut
+    leaves a strip a block wide between the path and a drop (a cliff's
+    face), cut it down to a parapet a block high of the path's wall (or
+    open, the floor the path's, at a tunnel's mouth)."""
+    rail = (STAIRS_FOR.get(block) or '').replace('_stairs', '_wall')
+    rail = rail if rail in PALETTE else block
+    for (x, z) in sorted(off):
+        h, g = level[(x, z)], ground(x, z)
+        if h >= g:
+            continue
+        top = h + HEADROOM - 1 if tunnel[(x, z)] else g - 1
+        w.clear(x, h, z, x, top, z)
+        paths.cuts.append((x, z))
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n, m = (x + a, z + b), (x + 2 * a, z + 2 * b)
+            gn = ground(*n)
+            if n in off or gn <= h or ground(*m) >= gn or n in paths.rails:
+                continue
+            if tunnel[(x, z)]:                          # the tunnel's mouth
+                w.clear(n[0], h, n[1], n[0], h + HEADROOM - 1, n[1])
+                w.put(n[0], h - 1, n[1], block)
+            else:                                       # a parapet on the face
+                w.clear(n[0], h, n[1], n[0], gn - 1, n[1])
+                w.put(n[0], h, n[1], rail)
+            paths.rails.append(n)
 
 
 def slab_of(block):

@@ -1738,6 +1738,18 @@ outputs = [
   { glob = "out/mason_step102_cliff_top.png", caption = "Plan from above, chunk edges dashed on the ground at each level: the cliff's face at z 12" },
 ]
 
+[[render]]
+id = "mason-step103-stairs-cut-into-the-cliff"
+title = "Mason step 103: a path cut into the ground, down a cliff"
+scene = [{ path = "mason/mason_steps.py", args = ["step103_stairs_cut_into_the_cliff"] }]
+outputs = [
+  { glob = "out/mason_step103_stairs_cut_into_the_cliff_iso.png", caption = "Isometric view: a path 2 wide going down the cliff's face to the right, cut into it" },
+  { glob = "out/mason_step103_stairs_cut_into_the_cliff_front.png", caption = "Front elevation with rulers: the cut down the face, the parapet left on it" },
+  { glob = "out/mason_step103_stairs_cut_into_the_cliff_top.png", caption = "Plan from above, chunk edges dashed on the ground at each level" },
+  { glob = "out/mason_step103_stairs_cut_into_the_cliff_cut.png", caption = "The cut close up: flights of stairs, landings, the face cut down to a parapet a block high, the tunnel at the foot" },
+  { glob = "out/mason_step103_stairs_cut_into_the_cliff_section.png", caption = "Cut along the path, seen from the front: three flights of 2 stairs, landings 2 long, the tunnel's floor at the water" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

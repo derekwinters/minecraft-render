@@ -86,5 +86,57 @@ class Step102Cliff(unittest.TestCase):
                 self.assertIn(says, str(e.exception))
 
 
+class Step103StairsCutIntoTheCliff(unittest.TestCase):
+    """A path 2 wide down a cliff's face: cut in, flights and landings, a parapet, a tunnel at the foot."""
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step103_stairs_cut_into_the_cliff.mason'))
+
+    def test_the_route_starts_on_the_clifftop(self):
+        r = self.b.paths.routes[0]
+        self.assertEqual(r.levels, [7, 7, 6, 5, 5, 5, 4, 3, 3, 3, 2, 1, 1])
+        self.assertEqual(r.tunnels, {5})
+
+    def test_two_wide_on_the_walkers_right(self):
+        self.assertEqual({z for _, z in self.b.paths.cells}, {13, 14})
+
+    def test_stairs_and_landings_cut_in(self):
+        w = self.b.world
+        for x, y in ((7, 6), (8, 5), (11, 4), (12, 3), (15, 2), (16, 1)):
+            for z in (13, 14):
+                blk = w.get(x, y, z)
+                self.assertEqual((blk.name, blk.get('facing')), ('stone_brick_stairs', '-x'), (x, y, z))
+                self.assertFalse([p for p in w.blocks if p[0] == x and p[2] == z and p[1] > y], (x, z))
+        for x in (9, 10, 13, 14):
+            self.assertEqual(w.get(x, {9: 4, 10: 4, 13: 2, 14: 2}[x], 13).name, 'stone_bricks')
+
+    def test_the_face_a_parapet_a_block_high(self):
+        w, hs = self.b.world, self.b.paths.heights
+        for x in range(8, 17):
+            h = hs[(x, 13)]
+            self.assertEqual(w.get(x, h, 12).name, 'stone_brick_wall', x)
+            self.assertIn(w.get(x, h - 1, 12).name, ('stone', 'dirt'), x)
+            self.assertNotIn((x, h + 1, 12), w)
+        self.assertEqual(w.get(7, 6, 12).name, 'grass_block')         # the clifftop row, not cut
+
+    def test_the_tunnel_three_rows_clear_under_the_ground(self):
+        w = self.b.world
+        for x in (17, 18):
+            for z in (12, 13, 14):                                     # the mouth on the face too
+                self.assertEqual(w.get(x, 0, z).name, 'stone_bricks')
+                for y in (1, 2, 3):
+                    self.assertNotIn((x, y, z), w)
+            self.assertEqual(w.get(x, 6, 13).name, 'grass_block')     # the ground over it
+            self.assertEqual(w.get(x, 1, 15).name, 'stone')           # its back wall
+
+    def test_a_path_on_a_flat_site_cuts_nothing(self):
+        b = compile_text('paths: 3 wide, starting at 4 from left and 8 from front, then 6 to the right, rising 2\n')
+        self.assertEqual(b.paths.cuts, [])
+
+    def test_errors(self):
+        with self.assertRaises(MasonError) as e:
+            compile_text('paths: 3 wide, starting at 4 from left and 8 from front, in a tunnel\n')
+        self.assertIn("is a leg's", str(e.exception))
+
+
 if __name__ == '__main__':
     unittest.main()
