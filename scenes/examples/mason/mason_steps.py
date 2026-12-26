@@ -532,7 +532,7 @@ def section_labels(b):
         cf = x.cellar_floor
         out.append(L(line(b, 'cellar', f'floor at y = {cf}, {x.cellar} clear'),
                      (x.x0 + 2.5, cf + 1, 0), side='left'))   # whole ys: in order, top to bottom
-        out.append(L(f'Cellar wall: {nice(x.walls)}, below the ground', (x.x0 + 0.5, cf + 2, 0), side='left'))
+        out.append(L(f'Cellar wall: {nice(x.cellar_walls)}, below the ground', (x.x0 + 0.5, cf + 2, 0), side='left'))
         lx, ly, lz = b.cellar_ladder[1]
         out.append(L(f'Ladder down, {len(b.cellar_ladder)} high (back right corner)',
                      (lx + 0.5, ly + 0.5, lz + 0.9), side='right'))

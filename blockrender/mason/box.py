@@ -39,6 +39,7 @@ class Box:
     jetty_sides: bool = False   # and at both sides
     cellar: int = 0       # rows of headroom in a cellar under the ground floor; 0 means none
     cellar_whole: bool = False   # the cellar under the whole site, not the box alone
+    cellar_walls: str = ''   # the cellar's walls' block, set with the cellar
     weathered: bool = False   # cracked and mossy blocks mixed into the walls
     upper: int = 0        # the walls' height upstairs, a half storey under the roof; 0 means `height`
     corners_out: bool = False   # corner posts standing out of the walls, 2 x 2 pilasters

@@ -70,7 +70,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. A second building needs one, and may say `right of the house` (or `left of`, `behind`): against that wall, sharing it, or `on the roof`: on the house's flat roof, in the middle of its deck (see [How a second building is built](#how-a-second-building-is-built)). |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
-| `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio); `under the whole site` digs it under the whole plot instead, its walls on the site's edge (`cellar: 4 tall, under the whole site`; `under the whole plot`, `under the site` are the same). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
+| `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio); `under the whole site` digs it under the whole plot instead, its walls on the site's edge (`cellar: 4 tall, under the whole site`; `under the whole plot`, `under the site` are the same). A block on the line makes its walls of that block, not the house's walls' (`cellar: 4 tall, under the whole site, deepslate bricks`; `of deepslate bricks` is the same). A box can be sunk or have a cellar, not both. `basement:`, `vault:` and `undercroft:` are `cellar:`. |
 | `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. A block marked `band at the upper floor` is one row of it round the walls, level with the floor between the ground storey and the one above (`walls: stone bricks, polished diorite band at the upper floor`); `band under the upper floor` puts it in the ground storey's top row, just under that floor. It needs `storeys:` of 2 or more.  A block marked `posts every 3` stands one post of it every 3 blocks along each wall, between the corners, the walls' full height (`walls: calcite, dark oak posts every 3 upstairs` on the storeys above the ground one only); `battens` and `studs` are the same as `posts`. A place after them stands them in those walls only (`oak log posts every 3 in the open front`; `at the front`, `at the front and back`, `on the sides`). They are counted from the left (or front) corner; `from the right` counts them from the right corner, and `from the back` along the sides from the back one (`oak log posts every 3 from the right in the open front`). `open` leaves the walls out, the building on its corner posts with a beam along the top of each side (`walls: open`, `none` or `no walls`; `open, on posts` says the same; `no beam` leaves the beam out, the roof on the posts alone; `dark oak log beam` makes it of that block, whatever the posts are, `beam of dark oak logs` the same); `open at the front` (`at the front and back`, `on the sides`) leaves only those walls out, as a stable's front (see [How open walls are built](#how-open-walls-are-built)). |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. A block marked `upstairs` is the posts of every storey above the ground storey (`corners: stone bricks, dark oak logs upstairs`), and the beam under walls upstairs; it needs `storeys:` of 2 or more, and the ground storey's posts are the line's other block, or the theme's (`dark oak logs upstairs` alone keeps a theme's corners below). `spruce logs on stone bricks` stands each post on a pier of that block, its lowest block (`on stone brick piers`, `on piers of stone bricks`; not with `standing out`). Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
@@ -139,6 +139,11 @@ counted from the ground, the same as under a house on the ground; under
 a raised house the cellar reaches a row higher, into the plinth. The
 house's walls stand on the ground floor, with nothing under them. The
 ladder is where it was, in the house's back-right corner.
+
+`cellar: 4 tall, under the whole site, deepslate bricks` makes the
+cellar's walls (under the box or round the site) of deepslate bricks,
+the house's walls above keeping their own block; its floor is still the
+floor's block.
 
 ### How storeys are built
 
@@ -4861,5 +4866,23 @@ its ceiling; the ladder down is where it was.
 | the ground its ceiling round the house | One rule for the headroom: counted from the ground, as under a house on the ground. The Python's vault has a slab under its pad as well; that is a ceiling 2 thick, said if ever needed. |
 | the walls on the site's edge, not in from it | As both Python vaults: the ring on the plot's edge, rows 0 and 15. |
 | the ladder where it was | The way down still comes into the house. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 73
+
+Gave the cellar a block of its own (`step73b_cellar_of_its_own_block.mason`:
+`cellar: 3 tall, under the whole site, deepslate bricks`), as both
+Python vaults have deepslate brick walls under stone or timber houses.
+
+| Before | After | Why |
+|---|---|---|
+| the cellar's walls were always the house's walls' block | a block on the cellar line is its walls' (`deepslate bricks`, `of deepslate bricks`) | The vaults under greymantle houses are deepslate; one block on the line it belongs to, as on every other part's line. |
+| `vault:` and `undercroft:` were "unknown word" | they are `cellar:`, as `basement:` is | The word the stonemason's README uses; reversing step 73's "no": it is another name for the same part, not a second word. |
+
+| Alternative | Why not |
+|---|---|
+| `cellar walls: deepslate bricks` | Reads as a second building called "cellar". |
+| the theme gives the cellar a block | Every greymantle cellar so far (the tavern's, the cottage's) is the walls' block; a theme block would change them. A file says it. |
 
 Every earlier file still compiles to exactly the same blocks.

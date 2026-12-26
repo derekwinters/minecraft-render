@@ -55,7 +55,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'yard': read_yard,
 }
 SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio', 'porch': 'patio', 'veranda': 'patio',
-           'overhang': 'jetty', 'basement': 'cellar', 'turret': 'tower'}
+           'overhang': 'jetty', 'basement': 'cellar', 'vault': 'cellar', 'undercroft': 'cellar', 'turret': 'tower'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "
@@ -121,7 +121,7 @@ SHARED = {'theme': "the theme is the whole file's look", 'site': 'the site is sh
 def _known(word):
     """'window' -> 'windows', 'stories' -> 'storeys': the word Mason knows by
     this name (or one that belongs on another line), else the word as it is."""
-    word = SAME_AS.get(word, word)                      # 'stories:' is 'storeys:'
+    word = SAME_AS.get(word, SAME_AS.get(word.removesuffix('s'), word))   # 'stories:' is 'storeys:', 'vaults:' 'cellar:'
     for other in (word + 's', word.removesuffix('s')):  # 'window:' is 'windows:', 'sills:' 'sill:'
         if word not in WORDS and word not in PART_OF and (other in WORDS or other in PART_OF):
             word = other

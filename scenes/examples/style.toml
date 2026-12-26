@@ -1112,6 +1112,17 @@ outputs = [
   { glob = "out/mason_step73_cellar_under_the_site_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step73b-cellar-of-its-own-block"
+title = "Mason step 73b: a cellar of its own block"
+scene = [{ path = "mason/mason_steps.py", args = ["step73b_cellar_of_its_own_block"] }]
+outputs = [
+  { glob = "out/mason_step73b_cellar_of_its_own_block_iso.png", caption = "Isometric view: the cellar's walls of deepslate bricks on the site's edge, the house's stone bricks above" },
+  { glob = "out/mason_step73b_cellar_of_its_own_block_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step73b_cellar_of_its_own_block_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step73b_cellar_of_its_own_block_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

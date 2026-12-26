@@ -4061,11 +4061,28 @@ class Step73CellarUnderTheSite(unittest.TestCase):
         self.assertFalse(compile_text(BOX + 'cellar: 3 tall\n').box.cellar_whole)
 
     def test_errors(self):
-        for said, msg in (('3 tall, under the whole yard', "like 'cellar: 4 tall, under the whole site'"), ('3 tall, 2 wide', 'how many blocks tall'), ('under the whole site', 'how many blocks tall'),
+        for said, msg in (('3 tall, under the whole yard', "like 'cellar: 4 tall, under the whole site"), ('3 tall, 2 wide', "no block called '2 wide'"), ('under the whole site', 'how many blocks tall'),
                           ('3 tall, the whole plot below', 'under the whole site')):
             with self.subTest(said), self.assertRaises(MasonError) as cm:
                 compile_text(BOX + f'cellar: {said}\n')
             self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep73(unittest.TestCase):
+    def test_a_cellar_of_its_own_block(self):
+        b = compile_file(os.path.join(STEPS, 'step73b_cellar_of_its_own_block.mason'))
+        w, x = b.world, b.box
+        self.assertEqual(x.cellar_walls, 'deepslate_bricks')
+        self.assertEqual(w.get(0, -3, 7).name, 'deepslate_bricks')
+        self.assertEqual(w.get(x.x0, 3, x.z0 + 1).name, 'stone_bricks')     # the house's walls stay
+        under = compile_text(BOX + 'cellar: 3 tall, of deepslate bricks\n')
+        self.assertEqual(under.world.get(under.box.x0, -2, under.box.z0 + 1).name, 'deepslate_bricks')
+        self.assertEqual(compile_text(BOX + 'cellar: 3 tall\n').box.cellar_walls, 'stone_bricks')
+
+    def test_vault_and_undercroft_are_cellar(self):
+        want = list(compile_text(BOX + 'cellar: 3 tall\n').world.items())
+        for word in ('vault', 'undercroft', 'vaults'):
+            self.assertEqual(list(compile_text(BOX + f'{word}: 3 tall\n').world.items()), want, word)
 
 
 class StepLabels(unittest.TestCase):
