@@ -193,6 +193,13 @@ def labels(b, view):
     return on_edges(out) if view == 'front' else out
 
 
+def on_front(x, cell):
+    """Whether `cell` is in the front face of its own storey's walls (a tier
+    set back has its front face further in than the ground storey's)."""
+    i = max([k for k in range(x.storeys) if x.storey_base(k) <= cell[1]] or [0])
+    return cell[2] in (x.z0, x.storey_box(i).z0)
+
+
 def placed_window_labels(b, view):
     """Windows the line places (step 120 on): each front window at a block
     with its block and x, each at a row with its row and y, the towers'
@@ -200,7 +207,7 @@ def placed_window_labels(b, view):
     win, x = b.windows, b.box
     if not win or view == 'top' or not (win.at or win.rows or win.up > 1):
         return []
-    out, fronts = [], sorted(c for c in win.cells if c[2] == x.z0)
+    out, fronts = [], sorted(c for c in win.cells if on_front(x, c))
     if 'front' in win.at and 'front' not in win.rows:
         low = min(c[1] for c in fronts) if fronts else None
         what = 'Between the columns' if win.columns else 'Front window at'
@@ -211,8 +218,10 @@ def placed_window_labels(b, view):
                 out.append(L(f'{what} {k} from the left corner (x = {cx})' if not win.columns else
                              f'{what}: {k} from the left corner (x = {cx})', (cx + 0.5, cy + 0.5, cz), side='left'))
     for wall in [w for w in win.rows if w != 'towers'] if view == 'front' else ():
-        cells = [c for c in win.cells if c[2] == min(c2[2] for c2 in win.cells)] if wall == 'front' else []
-        for cx, cy, cz in sorted(cells, key=lambda c: c[1]):
+        rows = {}                                     # each row's leftmost front window, in its own tier's face
+        for c in sorted(fronts) if wall == 'front' else ():
+            rows.setdefault(c[1], c)
+        for cx, cy, cz in (rows[y] for y in sorted(rows)):
             out.append(L(f'Front window at row {cy - x.base} (y = {cy})', (cx + 0.5, cy + 0.5, cz), side='left'))
     if 'towers' in win.rows and b.tower and b.tower.boxes:
         tb = min(b.tower.boxes, key=lambda t: (t.x0, t.z0))   # the front left tower's front face
@@ -785,7 +794,7 @@ def _labels(b, view):
             at, side = (wx, wy + 0.5, wz + 0.5), 'left'
         else:                                         # the front wall's right window, the ground storey's first
             fronts = (x.z0, b.wing.box.z0) if b.wing else (x.z0,)   # the rightmost front window
-            front = [p for p in b.windows.cells if p[2] in fronts]
+            front = [p for p in b.windows.cells if p[2] in fronts or on_front(x, p)]
             front = [p for p in front if p[1] == x.base + 1] or front
             wx, wy, wz = max(front, key=lambda p: (-p[1], p)) if front else (None, None, None)
             at, side = (wx + 0.5, wy + 0.5, wz) if front else None, 'right'

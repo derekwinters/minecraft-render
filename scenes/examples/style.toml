@@ -2951,7 +2951,7 @@ exports = [
 [[render]]
 id = "mason-step120-windows-at-chosen-blocks"
 title = "Mason step 120: windows at chosen blocks"
-scene = [{ path = "mason/mason_steps.py", args = ["step120_windows_at_chosen_blocks"] }]
+scene = "mason/step120_windows_at_chosen_blocks.mason"
 outputs = [
   { glob = "out/mason_step120_windows_at_chosen_blocks_iso.png", caption = "Isometric view: the front's windows at 3 and 8 blocks from the left corner" },
   { glob = "out/mason_step120_windows_at_chosen_blocks_front.png", caption = "Front elevation with rulers: the windows at x 5 and 10 on both storeys" },
@@ -2962,7 +2962,7 @@ outputs = [
 [[render]]
 id = "mason-step120b-windows-at-chosen-blocks-in-yaml"
 title = "Mason step 120b: windows at chosen blocks in YAML"
-scene = [{ path = "mason/mason_steps.py", args = ["step120b_windows_at_chosen_blocks_in_yaml"] }]
+scene = "mason/step120b_windows_at_chosen_blocks_in_yaml.mason.yaml"
 outputs = [
   { glob = "out/mason_step120b_windows_at_chosen_blocks_in_yaml_iso.png", caption = "Isometric view: the step 120 house written as YAML, a window in each side and pairs upstairs" },
   { glob = "out/mason_step120b_windows_at_chosen_blocks_in_yaml_front.png", caption = "Front elevation with rulers: the front's pairs upstairs at 3 and 7" },
@@ -2973,7 +2973,7 @@ outputs = [
 [[render]]
 id = "mason-step121-windows-up-over-a-base-course"
 title = "Mason step 121: windows 2 up over a base course"
-scene = [{ path = "mason/mason_steps.py", args = ["step121_windows_up_over_a_base_course"] }]
+scene = "mason/step121_windows_up_over_a_base_course.mason"
 outputs = [
   { glob = "out/mason_step121_windows_up_over_a_base_course_iso.png", caption = "Isometric view: the windows a row higher, over the polished andesite course" },
   { glob = "out/mason_step121_windows_up_over_a_base_course_front.png", caption = "Front elevation with rulers: the windows from y 3, the floor at y 1" },
@@ -2984,7 +2984,7 @@ outputs = [
 [[render]]
 id = "mason-step122-windows-between-the-columns"
 title = "Mason step 122: windows between the columns"
-scene = [{ path = "mason/mason_steps.py", args = ["step122_windows_between_the_columns"] }]
+scene = "mason/step122_windows_between_the_columns.mason"
 outputs = [
   { glob = "out/mason_step122_windows_between_the_columns_iso.png", caption = "Isometric view: iron-bar pairs in the colonnade's gaps" },
   { glob = "out/mason_step122_windows_between_the_columns_front.png", caption = "Front elevation with rulers: the pairs at x 9, 12, 18 and 21, none in the door's gap" },
@@ -2996,7 +2996,7 @@ outputs = [
 [[render]]
 id = "mason-step123-windows-at-rows"
 title = "Mason step 123: windows at rows"
-scene = [{ path = "mason/mason_steps.py", args = ["step123_windows_at_rows"] }]
+scene = "mason/step123_windows_at_rows.mason"
 outputs = [
   { glob = "out/mason_step123_windows_at_rows_iso.png", caption = "Isometric view: each face's windows at rows of its own" },
   { glob = "out/mason_step123_windows_at_rows_front.png", caption = "Front elevation with rulers: the front's windows at rows 6 and 11" },
@@ -3009,7 +3009,7 @@ outputs = [
 [[render]]
 id = "mason-step123b-slits-in-the-towers"
 title = "Mason step 123b: slits in the towers"
-scene = [{ path = "mason/mason_steps.py", args = ["step123b_slits_in_the_towers"] }]
+scene = "mason/step123b_slits_in_the_towers.mason"
 outputs = [
   { glob = "out/mason_step123b_slits_in_the_towers_iso.png", caption = "Isometric view: a slit of iron bars in each tower's outer faces at rows 6, 11 and 16" },
   { glob = "out/mason_step123b_slits_in_the_towers_front.png", caption = "Front elevation with rulers: the slits at y 6, 11 and 16" },
