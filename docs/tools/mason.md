@@ -1736,6 +1736,58 @@ What differs, or the Python logging hut has that Mason can't say yet:
 | The cellar's stair in a vestibule down the west wall, its iron door, the golem storage | `cellar: ..., stairs down` (#216); decor |
 | Spruce tie beams and lanterns, shutters, flower pots, the door's lintel and torches; the sawmill, axe rack, log stacks, hand cart, chopping blocks, sawbuck and lantern posts | decor |
 
+## Toward greymantle: the Nether portal hall
+
+The thirteenth greymantle module written in Mason is the Nether portal
+hall, `scenes/greymantle/nether-portal/nether_portal.mason`, beside the
+Python hall (`nether-portal/nether_portal_kit.py`, unchanged). Step 76
+gave it its portal bay as a cross wing behind the hall, and that step's
+refinement the bay's own, taller walls:
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 3 from left, 3 from front
+box: 9 wide, 6 deep, 8 tall
+wing: back, 7 wide, 4 deep, 11 tall
+cellar: 4 tall, under the whole site, deepslate bricks
+corners: polished diorite
+door: front
+windows: 2 tall, 2 at the front, 1 on each side
+roof: gable, not steep
+yard: grass, 3 wide polished andesite path to the door, dirt path lane 1 wide
+```
+
+(the file adds a note on each line naming the Python constant it
+follows). Both are in the plot frame, y 0 the main floor's walking level.
+`python -m blockrender scenes/greymantle/nether-portal/nether_portal_mason.py`
+renders it, with `out/nether_portal_mason_compare.png` beside the Python hall.
+
+What matches: the hall at x 3..11, z 3..8 (`HX0..HX1`, `HZ0..HZ1`), its
+walls and the plate under the first roof row to y 7 (`ROOF_Y`); the bay at
+x 4..10, z 8..12 (`BX0..BX1`, `BZ0..BZ1`), its front wall the hall's back
+wall, its walls to y 10 (`BAY_ROOF_Y`); both 45 degree slate gables, one
+block of overhang, row for row the Python's: the hall's along x to y 10
+(`RIDGE_Y`), stopping over the bay, and the bay's along z to y 14
+(`BAY_RIDGE_Y`), from the shared wall to a block past its back, its front
+gable rising out of the hall's back slope; the weathered stone on a
+cobblestone foot, diorite quoins at every corner; the dark oak door at
+x 7 (`MID`); the deepslate vault under the whole plot, 4 clear rows; the
+dirt path ring on the plot's edge, the grass and the andesite path to the
+door.
+
+What differs, or the Python hall has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The ridges are rows of full slate blocks; Mason's are stairs (the hall's even span) and slabs (the bay's odd one) | `roof: gable, full ridge` |
+| A lancet 4 tall in each bay side wall; Mason gives a wing's walls the `per wall` number only | `windows: ..., 1 on the wing's sides, 4 tall on the wing` (#219) |
+| The windows from y 2, over the 2-row plinth; the front's at x 4 and 10, Mason's at 5 and 10; a 2-wide window in each hall side wall | `windows: ..., 2 up` (#215); windows placed each on its own |
+| The plinth 2 rows; the quoins every other 2 rows; the diorite band on the hall's wall top, the blackstone band on the bay's | `walls: ..., cobblestone at the foot 2 high`; `corners: ..., every other 2`; a band at the top (#214) |
+| Two-step buttresses on the bay's sides and back | buttresses (#197) |
+| The vault's ceiling a slab, its floor at y -7; the 6-tread stair down from the portal floor | the cellar's ceiling; `cellar: ..., stairs down` (#216) |
+| The portal on its dais under a pointed arch, the arch into the bay, the purple round gable windows, the hall gable windows, the door hood and surround, tie beams, lantern posts, the cobbled apron, the vault's chests and display | decor |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -5197,4 +5249,16 @@ the hall's back slope to a ridge 4 above the hall's).
 | own height with several storeys | The storeys' floors would not line up with the box's; no module asks. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 32: the Nether portal hall
+
+Step 76 and its refinement made the **Nether portal hall** writable: its
+portal bay is a cross wing behind the hall, taller than it (`wing: back,
+7 wide, 4 deep, 11 tall`), its gable crossing the hall's ridge and rising
+out of its back slope. `scenes/greymantle/nether-portal/nether_portal.mason`
+follows the Python kit's constants; both roofs match row for row but for
+the ridge blocks. `tests/test_mason_nether_portal.py` checks the hall, the
+bay, both roofs, the door and the vault against `nether_portal_kit.py`.
+New gap found: windows in a wing's own walls (#219). No other file's
+blocks changed.
 

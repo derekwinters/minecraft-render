@@ -1,0 +1,18 @@
+# The Nether portal hall in Mason: the form of the Python hall
+# (nether_portal_kit.py) with less decor. A 9 x 6 stone hall with a
+# gentle slate gable along x, and behind it the taller 7 x 5 portal bay,
+# a cross wing whose gable crosses the hall's ridge and rises out of its
+# back slope; diorite quoins, a dark oak door, over a deepslate vault
+# under the whole plot. Sources: each number is the Python kit's named
+# constant (its frame: the plot, y 0 the main floor's walking level).
+theme: greymantle
+site: 1x1 chunks                     # PLOT 16: one 16 x 16 plot
+at: 3 from left, 3 from front        # HX0 3, HZ0 3
+box: 9 wide, 6 deep, 8 tall          # hall HX0..HX1 3..11, HZ0..HZ1 3..8; WALL_TOP 6 and the plate under the roof at y 7 (ROOF_Y)
+wing: back, 7 wide, 4 deep, 11 tall  # bay BX0..BX1 4..10, BZ0..BZ1 8..12 (front wall the hall's back wall); BAY_TOP 9 and the plate at y 10
+cellar: 4 tall, under the whole site, deepslate bricks   # the vault on the plot edge, 4 clear rows (VAULT_DEPTH 6: 4 clear over a 2-thick slab)
+corners: polished diorite            # diorite quoins on every corner (accent A)
+door: front                          # MID x 7, the theme's dark oak
+windows: 2 tall, 2 at the front, 1 on each side   # FRONT_WIN_XS 4, 10; SIDE_WIN_ZS 5..6; WIN_H 2
+roof: gable, not steep               # 45 degree deepslate-tile gables, OVERHANG 1 (the theme's slate)
+yard: grass, 3 wide polished andesite path to the door, dirt path lane 1 wide   # the dirt path ring on the plot edge (PATH_RING 1), grass inside it; the andesite path x 6..8 to the door

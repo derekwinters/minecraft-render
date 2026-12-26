@@ -24,7 +24,7 @@ numbers are the open GitHub issues for a gap.
 | Stonemason | 12 x 12 workshop, steep gable, 2-wide door, over a vault under the whole plot | yes (done: `stonemason/stonemason.mason`, its vault under the whole plot) | the vault's stair down, its course and band, the golem storage, the door surround, lintels without sills |
 | Logging hut | 9 x 9 timber-framed hut, gable, basement, covered log yard at the side | yes (done: `logging-hut/logging_hut.mason`, its log yard a patio at the side) | the log yard's roof past the hut's front, a door pair beside a single door, log posts, the wall plate, the cellar's stair, decor |
 | Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | yes (done: `butcher/butcher.mason`, the smokehouse a second building) | the 3-wide open shop window and stall, the pentice, a door each moved on its own, the walled back yard, the 3 x 3 stack over both roofs |
-| Nether portal hall | 9 x 6 hall crossed by a taller 7 x 5 bay | nearly | a taller cross wing, buttresses |
+| Nether portal hall | 9 x 6 hall crossed by a taller 7 x 5 bay | yes (done: `nether-portal/nether_portal.mason`, the bay a taller cross wing) | buttresses #197, lancets in the bay's walls #219, full ridges, bands, the portal and decor |
 | Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly (`watch-tower/watch_tower.mason`: its walled yard, its shed open on posts, the lookout's roof on posts on its corbelled deck) | the battered foot |
 | Stable | 12 x 5 range, open timber front, low gable, loft; paddock | yes (done: `stable/stable.mason`, its paddock fenced on two sides) | the loft's plank front, the tack door in the open front, the trampled ground |
 | Tall tower house | four storeys, crow-stepped gables, corner turrets | nearly | crow steps, turrets corbelled out of the corners #185 (towers at several corners are a word now) |
@@ -48,7 +48,7 @@ numbers are the open GitHub issues for a gap.
 | Timber bridge | covered bridge on stone piers | no | a bridge, open building on posts |
 | Path | 5-wide path network with posts | no | a path network on its own, off a house |
 
-**10 yes, 5 nearly, 16 no** (31 modules). Written in Mason so far: all ten of the `yes` and two `nearly` in their basic form (the ward keep and the watch tower, with its shed).
+**11 yes, 4 nearly, 16 no** (31 modules). Written in Mason so far: all eleven of the `yes` and two `nearly` in their basic form (the ward keep and the watch tower, with its shed).
 
 ## Missing words, most needed first
 
@@ -58,7 +58,8 @@ numbers are the open GitHub issues for a gap.
 | Two buildings on one site | done (`shed box:` lines, step 62): the watch tower's shed, the butcher's smokehouse and the apiary's lean-to written | #195 |
 | Round or octagonal plan | 4 (apothecary, enchanting tower, windmill, lighthouse) | none |
 | Set-backs that differ side by side | 1 (barracks) | #196 |
-| Buttresses | 4 (armory textured, nether portal, bank large, curtain) | none |
+| Buttresses | 4 (armory textured, nether portal, bank large, curtain) | #197 |
+| A cross wing | done (`wing: back, 7 wide, 4 deep, 11 tall`, step 76): the Nether portal hall written | none |
 | Open building or wall on posts | done (`walls: open`, step 63): the watch tower's shed, the stable and the apiary written | #199 |
 | Towers at several corners | done (`tower: every corner, 3 wide, 3 storeys`, step 75; `the front corners`, 75b): what the three modules still need is the towers standing out (#218) or corbelled (#185) | #200 |
 | Whole-plot cellar | done (`cellar: 4 tall, under the whole site, deepslate bricks`, step 73): the stonemason written | #170 |
@@ -66,8 +67,7 @@ numbers are the open GitHub issues for a gap.
 | Winding stairs | 2 (enchanting tower, lighthouse) | none |
 | A bridge | 2 (stone arch, timber) | none |
 
-The rest are one module each: a taller cross wing (nether portal),
-crow-stepped gables (tall tower house),
+The rest are one module each: crow-stepped gables (tall tower house),
 a portico (bank small, #155), a pentice (butcher), ground that isn't flat (cliff dock), sails
 (windmill).
 

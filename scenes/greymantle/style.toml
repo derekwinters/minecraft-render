@@ -116,6 +116,17 @@ outputs = [
 ]
 
 [[render]]
+id = "nether-portal-mason"
+title = "Nether portal hall in Mason (the thirteenth greymantle module in the Mason language)"
+scene = ["nether-portal/nether_portal_mason.py"]
+outputs = [
+  { glob = "out/nether_portal_mason_compare.png", caption = "The Python Nether portal hall (left) and the same form written in Mason, nether_portal.mason (right): the 9 x 6 hall with its gentle slate gable along x and the taller 7 x 5 portal bay behind it, a cross wing whose gable crosses the hall's ridge and rises out of its back slope, diorite quoins, the door, the dirt path ring and andesite path, the deepslate vault under the whole plot; no portal, buttresses, hood, bands, gable windows or vault fit-out yet" },
+  { glob = "out/nether_portal_mason_iso.png", caption = "The Mason Nether portal hall; each label quotes its line of nether_portal.mason" },
+  { glob = "out/nether_portal_mason_rear.png", caption = "From behind: the bay standing 4 out behind the hall, the hall's back eave running on beside it" },
+  { glob = "out/nether_portal_mason_front.png", caption = "Front elevation with rulers: the bay's front gable rising over the hall's roof to its ridge at y 14" },
+]
+
+[[render]]
 id = "stable-mason"
 title = "Stable in Mason (the ninth greymantle module in the Mason language)"
 scene = ["stable/stable_mason.py"]
