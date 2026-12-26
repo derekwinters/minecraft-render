@@ -63,6 +63,10 @@ class Walk:
     rail: str = ''        # the rail's block; '' none; 'wall': the walls' wall block
     corbel: int = 0       # the parapet stands this far out of the field face, on corbels
     corbel_block: str = ''   # the corbels' block; '' : the walls'
+    top_rail: str = ''    # a rail along the parapet's top, of this block; '' none; 'wall': the walls' wall block
+    posts: int = 0        # a block of the walls in that rail every so many blocks; 0 none
+    lanterns: int = 0     # a lantern post (two of the rail's block on a post, a lantern on top) every so many; 0 none
+    start: int = 0        # the first post this many blocks from the run's left end (a side's left or front corner)
 
 
 # ------------------------------------------------------------------ reading
@@ -109,6 +113,24 @@ def read_walk(src, n, value):
     _no_stray_not(src, n, value, ['crenellated', 'parapet'])
     walk = Walk(parapet=bool(parapet or crenellated), crenellated=bool(crenellated))
     for p in _phrases(value):
+        top = re.fullmatch(r'(?:with )?(?:an? )?(?:(.+?) )?rail (?:on|along) (?:the )?(?:top of the )?parapet', p)
+        if top:                                         # 'rail on the parapet', 'spruce fence rail on the parapet'
+            if walk.top_rail:
+                _err(src, n, f"'{p}': there is one rail on the parapet")
+            walk.top_rail = _block(src, n, top[1]) if top[1] else 'wall'
+            continue
+        every = re.fullmatch(r'(lantern )?posts every (\d+)(?: blocks?)?', p)
+        if every:                                       # 'posts every 5', 'lantern posts every 10'
+            kind = 'lanterns' if every[1] else 'posts'
+            if getattr(walk, kind) or int(every[2]) < 2:
+                _err(src, n, f"'{p}': " + (f"say the {'lantern ' if every[1] else ''}posts once" if getattr(walk, kind)
+                                           else "posts stand at least 2 apart"))
+            setattr(walk, kind, int(every[2]))
+            continue
+        first = re.fullmatch(r'(?:the first |starting |first )(\d+)(?: blocks?)? (?:from|in from) the (?:left|end|corner)', p)
+        if first:                                       # 'starting 1 from the left': where the posts are counted from
+            walk.start = int(first[1])
+            continue
         corbel = re.fullmatch(r'corbell?ed(?: out)?(?: (\d+))?(?: out)?(?: on (?:an? )?(.+?)(?: corbels?)?)?'
                               r'|on (?:an? )?(.+?) corbels?', p)
         rail = re.fullmatch(r'(?:railed|with a rail|a rail)(?: (?:with|of) (.+))?|(?:an? )?(.+?) rail', p)
@@ -122,6 +144,15 @@ def read_walk(src, n, value):
         elif p not in ('on top', 'along the top', 'yes'):
             _err(src, n, f"'{p}' is not part of a walk: write it like '{WALK}', or 'walk: parapet, corbelled 1 out, "
                          f"railed'")
+    if walk.top_rail and not walk.parapet:
+        _err(src, n, "the rail stands on the parapet: write it like 'walk: parapet, rail on the parapet'")
+    if walk.top_rail and walk.crenellated:
+        _err(src, n, "a rail on the parapet stands in place of merlons: leave out 'crenellated' or the rail")
+    if (walk.posts or walk.lanterns) and not walk.top_rail:
+        _err(src, n, "the posts stand in the rail on the parapet: add it, like 'walk: parapet, rail on the "
+                     "parapet, posts every 5, lantern posts every 10'")
+    if walk.start and not (walk.posts or walk.lanterns):
+        _err(src, n, "where the posts start is for posts: add 'posts every 5' or 'lantern posts every 10'")
     if walk.corbel and not walk.parapet:
         _err(src, n, "the corbels carry the parapet: write it like 'walk: crenellated, corbelled 1 out'")
     return walk
@@ -255,6 +286,28 @@ def clear_before(w, box, run, passage, near):
 
 
 # ------------------------------------------------------------------ building
+POST_ROWS = 2             # a lantern post's rows of the rail's block over its post, under the lantern
+
+
+def parapet_rail(w, box, ring, y, walk):
+    """A rail along the parapet's top (row y), of the walls' wall block or
+    its own; every `posts` blocks a block of the walls in it, every
+    `lanterns` that post carrying two more of the rail's block and a
+    lantern, counted from `start` blocks along each side from its left (or
+    front) corner."""
+    rail = rail_block(box.walls) if walk.top_rail == 'wall' else walk.top_rail
+    for x, z in ring:
+        along = (x - box.x0 if box.z0 > z or z > box.z1 else z - box.z0) - walk.start
+        lamp = walk.lanterns and along % walk.lanterns == 0
+        if lamp or walk.posts and along % walk.posts == 0:
+            w.put(x, y, z, box.walls)
+            if lamp:
+                w.fill(x, y + 1, z, x, y + POST_ROWS, z, rail)
+                w.put(x, y + POST_ROWS + 1, z, 'lantern')
+        else:
+            w.put(x, y, z, rail)
+
+
 def build_run(w, box, run, walk, towers, roof_block=None):
     """The wall: solid from the ground to its top row, the foot on the field
     face, the walk on top, then each tower: the wall cleared inside it, its
@@ -286,6 +339,8 @@ def build_run(w, box, run, walk, towers, roof_block=None):
                 w.put(x, top, z, stairs, facing=facing, half='top')
             elif k:
                 w.put(x, top, z, block)
+        if walk.top_rail:                               # a rail along its top, posts in it
+            parapet_rail(w, box, ring, top + 2, walk)
         if walk.crenellated:
             pb = dataclasses.replace(box, x0=box.x0 - k, z0=box.z0 - k, width=box.width + 2 * k,
                                      depth=(box.depth + 2 * k) if run.ring else 1, shape='')

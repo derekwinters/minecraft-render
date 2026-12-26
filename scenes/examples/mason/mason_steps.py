@@ -326,10 +326,22 @@ def run_labels(b, view):
     if b.walk:
         mid = x.x0 + x.width // 2 + 0.5
         bits = ([f'parapet at y = {h}'] if b.walk.parapet else []) + \
-            ([f'merlons at y = {h + 1}'] if b.walk.crenellated else []) + (['rail inside'] if b.walk.rail else [])
+            ([f'merlons at y = {h + 1}'] if b.walk.crenellated else []) + (['rail inside'] if b.walk.rail else []) + \
+            ([f'a rail on it at y = {h + 1}'] if b.walk.top_rail else [])
         out.append(L(line(b, 'walk', ', '.join(bits)),
-                     (mid, h + (1.5 if b.walk.crenellated else 0.5), x.z0 - k) if not top else
+                     (mid, h + (1.5 if b.walk.crenellated or b.walk.top_rail else 0.5), x.z0 - k) if not top else
                      (mid, h + 2, x.z0 + r.thick / 2), side='right'))
+        lamps = sorted((lx, lz) for (lx, ly, lz), blk in b.world.items() if blk.name == 'lantern' and ly == h + 4)
+        if lamps and not top:                         # the first lantern post along the front
+            lx, lz = min(lamps, key=lambda c: (c[1], c[0]))
+            out.append(L(f'Lantern post every {b.walk.lanterns}: a block, two walls, the lantern at y = {h + 4}',
+                         (lx + 0.5, h + 4.5, lz), side='left'))
+        posts = sorted(px for (px, py, pz), blk in b.world.items() if py == h + 1 and pz == x.z0 - k
+                       and blk.name in (x.walls, 'cracked_' + x.walls, 'mossy_' + x.walls)
+                       and b.world.get(px, py + 1, pz) is None) if b.walk.posts else []
+        if posts and not top:                         # a plain post in the rail
+            out.append(L(f'Block post every {b.walk.posts}: a block of the walls in the rail', (posts[len(posts) // 2] + 0.5, h + 1.5, x.z0 - k),
+                         side='right'))
     for i, (word, tw) in enumerate(tower_lines(b)):
         right = i % 2 == 0                              # the lines in turn on either side
         tb = min((t for t, k in b.towers if k is tw),   # the frontmost of the line, on its label's side
@@ -1263,7 +1275,7 @@ def upper_labels(b):
 
 # Computed labels (not a file line) and the line each belongs to, by the
 # words they start with: a label shows only when its line is new in the step.
-COMPUTED = (('Finger pier', 'dock'), ('Slip: ', 'dock'), ('Piles: ', 'dock'), ('Rail on the water', 'dock'),
+COMPUTED = (('Lantern post every', 'walk'), ('Block post every', 'walk'), ('Finger pier', 'dock'), ('Slip: ', 'dock'), ('Piles: ', 'dock'), ('Rail on the water', 'dock'),
             ('Falling 1 a block', 'paths'), ('A level leg', 'paths'), ('The face: ', 'paths'), ('In a tunnel', 'paths'),
             ('Path between the plots', 'plots'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Half step:', 'paths'), ('Climbing 1 a block', 'paths'), ('Under the landing', 'stairs'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
             ('Right step', 'door'), ('Back step', 'door'), ('Back windows', 'windows'),
