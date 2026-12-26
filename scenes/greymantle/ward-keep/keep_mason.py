@@ -13,9 +13,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))   # scenes/greymantle: mason_labels
 
 import keep_concept as K                                 # noqa: E402
 from blockrender import L, Style, iso, ortho, render    # noqa: E402
+from mason_labels import canvas, wrap                    # noqa: E402
 from blockrender.mason import compile_file              # noqa: E402
 from blockrender.world import World                     # noqa: E402
 
@@ -53,10 +55,6 @@ def labels(b, view):
     return out
 
 
-def canvas(labs):
-    """The image's long side: room for both label columns and the keep between."""
-    widest = [max([len(lb.text) for lb in labs if lb.side == s] or [0]) for s in ('left', 'right')]
-    return max(2000, 18 * sum(widest))
 
 
 def compare(b):
@@ -77,10 +75,10 @@ def compare(b):
 def main():
     b = compile_file(MASON)
     title = 'Ward keep in Mason (keep.mason)'
-    lab = labels(b, 'iso')
+    lab = wrap(labels(b, 'iso'))
     render(b.world, iso('front-left'), 'out/keep_mason_iso.png', style=Style(ao=0.3), title=title,
            labels=lab, min_long_side=canvas(lab))
-    lab = labels(b, 'front')
+    lab = wrap(labels(b, 'front'))
     render(b.world, ortho('front'), 'out/keep_mason_front.png', ruler=True, grid=True,
            title=f'{title}: front elevation', labels=lab, min_long_side=canvas(lab))
     compare(b)

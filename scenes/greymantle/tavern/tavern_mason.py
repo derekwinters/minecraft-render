@@ -14,9 +14,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))   # scenes/greymantle: mason_labels
 
 import tavern_kit as K                                   # noqa: E402
 from blockrender import L, Style, iso, ortho, render    # noqa: E402
+from mason_labels import canvas, wrap                    # noqa: E402
 from blockrender.mason import compile_file              # noqa: E402
 from blockrender.world import World                     # noqa: E402
 
@@ -74,10 +76,6 @@ def section_labels(b, zcut):
               (x.x0 + 0.5, x.base + 3.5, zcut), side='left')]
 
 
-def canvas(labs):
-    """The image's long side: room for both label columns and the house between."""
-    widest = [max([len(lb.text) for lb in labs if lb.side == s] or [0]) for s in ('left', 'right')]
-    return max(1800, 18 * sum(widest))
 
 
 def compare(b):
@@ -99,14 +97,14 @@ def compare(b):
 def main():
     b = compile_file(MASON)
     title = 'Tavern in Mason (tavern.mason)'
-    lab = labels(b, 'iso')
+    lab = wrap(labels(b, 'iso'))
     render(b.world, iso('front-left'), 'out/tavern_mason_iso.png', style=Style(ao=0.3), title=title,
            labels=lab, min_long_side=canvas(lab))
-    lab = labels(b, 'front')
+    lab = wrap(labels(b, 'front'))
     render(b.world, ortho('front'), 'out/tavern_mason_front.png', ruler=True, grid=True,
            title=f'{title}: front elevation', labels=lab, min_long_side=canvas(lab))
     zcut = b.chimney.z                              # through the hearth
-    lab = section_labels(b, zcut)
+    lab = wrap(section_labels(b, zcut))
     render(b.world, iso('front-left'), 'out/tavern_mason_section.png', style=Style(ao=0.3),
            clip={'z': (zcut, None), 'y': (None, b.box.storey_base(1) - 2)},
            title=f'{title}: the ground storey and cellar, cut through the hearth', labels=lab,

@@ -21,6 +21,7 @@ sys.path.insert(0, STYLE)
 from castlekit import Ward                               # noqa: E402
 from castlekit.canvas import Canvas                      # noqa: E402
 from blockrender import L, Style, iso, ortho, render    # noqa: E402
+from mason_labels import canvas, wrap                    # noqa: E402
 from blockrender.mason import compile_file              # noqa: E402
 from blockrender.world import World                     # noqa: E402
 
@@ -66,10 +67,6 @@ def rear_labels(b):
             L(said(b, 'roof'), (x.x1 - 3.5, b.roof.ridge_y - 2.5, x.z1 - 2.5), side='left')]
 
 
-def canvas(labs):
-    """The image's long side: room for both label columns and the house between."""
-    widest = [max([len(lb.text) for lb in labs if lb.side == s] or [0]) for s in ('left', 'right')]
-    return max(1800, 18 * sum(widest))
 
 
 def python_lava():
@@ -105,13 +102,13 @@ def compare(b):
 def main():
     b = compile_file(MASON)
     title = 'Lava house in Mason (lava_house.mason)'
-    lab = labels(b, 'iso')
+    lab = wrap(labels(b, 'iso'))
     render(b.world, iso('front-left'), 'out/lava_house_mason_iso.png', style=Style(ao=0.3), title=title,
            labels=lab, min_long_side=canvas(lab))
-    lab = labels(b, 'front')
+    lab = wrap(labels(b, 'front'))
     render(b.world, ortho('front'), 'out/lava_house_mason_front.png', ruler=True, grid=True,
            title=f'{title}: front elevation', labels=lab, min_long_side=canvas(lab))
-    lab = rear_labels(b)
+    lab = wrap(rear_labels(b))
     render(b.world, iso('back-right'), 'out/lava_house_mason_rear.png', style=Style(ao=0.3),
            title=f'{title}: from behind, the heat-vent stack', labels=lab, min_long_side=canvas(lab))
     compare(b)

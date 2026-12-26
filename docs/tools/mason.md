@@ -1202,7 +1202,11 @@ block to: `walls (theme): ...` for a line all from the theme, and
 `door: front  (theme: dark oak)` for the block of a line the file
 wrote. A theme file built on another ("the theme 2 house") in another
 theme, or turning the theme's marks off with `not`, also gets
-`_pair.png`: both houses side by side. From Python, `blockrender.mason.compile_file(path)` returns
+`_pair.png`: both houses side by side. The greymantle module scenes
+(`*_mason.py`) break a long line's label at its commas into a few
+labels under one another at the same point
+(`scenes/greymantle/mason_labels.py`), so each render stays near 1800
+to 2600 px wide. From Python, `blockrender.mason.compile_file(path)` returns
 the parts and a `World` of blocks.
 
 ## How the compiler is organised
@@ -3592,4 +3596,21 @@ weathered with them, three oak gates where a 3-wide path comes in.
 | a theme `yard:` line | not yet | The yard's blocks come from the theme already (the patio's wood, the walls); a lane or path block of the style's own can come when a module differs. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Labels: the module renders no wider than a phone wants
+
+The tavern's iso render was 4900 px wide: its labels quote whole lines,
+and the walls line is 150 letters, so the label column (and the canvas
+fitted round it) grew with it. The six module scenes now share
+`scenes/greymantle/mason_labels.py`: `wrap` breaks a label longer than
+52 letters after a comma into pieces under one another, all aimed at
+the same point, and the part Mason worked out (in brackets) stays on the
+last piece when it fits. Every render is now 2240 to 2460 px wide (the
+tavern's iso 2314 px). No blocks changed.
+
+| Choice | Why |
+|---|---|
+| break at commas, every word kept | A label still quotes its line word for word: a reader matches it to the file. |
+| `...` cut-offs | no: the cut part is often the one the picture shows. |
+| shorter lines in the .mason files | no: the file says what the house is; the picture adapts to it. |
 

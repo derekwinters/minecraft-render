@@ -21,6 +21,7 @@ sys.path.insert(0, STYLE)
 from castlekit import Ward                               # noqa: E402
 from castlekit.canvas import Canvas                      # noqa: E402
 from blockrender import L, Style, iso, ortho, render    # noqa: E402
+from mason_labels import canvas, wrap                    # noqa: E402
 from blockrender.mason import compile_file              # noqa: E402
 from blockrender.world import World                     # noqa: E402
 
@@ -74,10 +75,6 @@ def section_labels(b, zcut):
             for lb in out]                            # left leaders cross the y ruler: between its numbers
 
 
-def canvas(labs):
-    """The image's long side: room for both label columns and the house between."""
-    widest = [max([len(lb.text) for lb in labs if lb.side == s] or [0]) for s in ('left', 'right')]
-    return max(1800, 18 * sum(widest))
 
 
 def python_kitchen():
@@ -113,14 +110,14 @@ def compare(b):
 def main():
     b = compile_file(MASON)
     title = 'Kitchen house in Mason (kitchen_house.mason)'
-    lab = labels(b, 'iso')
+    lab = wrap(labels(b, 'iso'))
     render(b.world, iso('front-left'), 'out/kitchen_house_mason_iso.png', style=Style(ao=0.3), title=title,
            labels=lab, min_long_side=canvas(lab))
-    lab = labels(b, 'front')
+    lab = wrap(labels(b, 'front'))
     render(b.world, ortho('front'), 'out/kitchen_house_mason_front.png', ruler=True, grid=True,
            title=f'{title}: front elevation', labels=lab, min_long_side=canvas(lab))
     zcut = b.chimney.z                                # through the fire
-    lab = section_labels(b, zcut)
+    lab = wrap(section_labels(b, zcut))
     render(b.world, ortho('front'), 'out/kitchen_house_mason_section.png', ruler=True, grid=True,
            clip={'z': (zcut, None)}, title=f'{title}: cut through the chimney breast, seen from the front',
            labels=lab, min_long_side=canvas(lab))
