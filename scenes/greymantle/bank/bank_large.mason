@@ -1,6 +1,6 @@
 # The large bank in Mason: the form of the Python large bank
 # (bank_large_kit.py; its sizes are the constants at its top) without its
-# column bases, capitals and cornice, slits and barred
+# slits and barred
 # windows, buttresses or rooms (its quoins every other row on the towers'
 # corners). A long three-storey block on a deepslate
 # brick podium, floors 2 thick, banded at each floor, with an attic over
@@ -20,7 +20,7 @@ walls: no foot, deepslate brick band 1 high at every floor   # accent_b at each 
 corners: polished andesite, every other row   # the quoin role on each tower's corners, a row in two ((y - F0) % 2 == 0), the bands over them
 floor: polished andesite, stone bricks upstairs, 2 thick, under the roof   # hall_floor; the slabs; the attic roof slab Y 118..119
 door: front, 2 wide                  # DOOR_X 15, 16, the theme's dark oak
-patio: front, 2 deep, 18 wide, deepslate bricks, on the ground, roofed flat with stone bricks, 2 storeys tall, 6 polished diorite columns   # COL_Z 2 and the porch z 3, x 7..24; COLUMNS x 8, 11, .., 23 to CAPITAL_Y; the entablature Y 106..107 and its cornice Y 108
+patio: front, 2 deep, 18 wide, deepslate bricks, on the ground, roofed flat with stone bricks, 2 storeys tall, 6 polished diorite columns, chiseled stone brick bases and capitals, cornice   # COL_Z 2 and the porch z 3, x 7..24; COLUMNS x 8, 11, .., 23 to CAPITAL_Y; the entablature Y 106..107 and its cornice Y 108
 roof: flat, stone bricks, parapet    # the wing roofs' parapet (ROOF, Y 114) and the attic's (ATTIC_ROOF, Y 120)
 tower: every corner, 5 wide, 31 tall, standing 1 out, 2 out at the front, crenellated   # TOWER 5 at TOWERS (x 2..6 / 25..29, z 2..6 / 9..13); masonry Y 94..124 (TOWER_TOP), merlons Y 125
 yard: grass, gravel lane 2 wide      # the pad's grass on the usable 28 x 12, BORDER 2 of gravel lane
