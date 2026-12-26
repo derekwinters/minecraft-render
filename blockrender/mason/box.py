@@ -68,6 +68,8 @@ class Box:
     lid: str = ''         # a floor over the top storey, the roof on it, of this block; '' means none
     rows: int = 0         # the walls' rows from the base, the top storey cut off there (a tower's `23 tall`); 0: by storeys
     last: int = 0         # the top storey's wall height when it has its own (`6 tall at the top`); 0 means `height`
+    buttresses: str = ''  # a stepped buttress of this block every `buttress_every` blocks along each wall; '' none
+    buttress_every: int = 0
     shape: str = ''       # the plan seen from above: 'round', 'octagon', or '' for the box's square (plan.py)
 
     def height_of(self, i):

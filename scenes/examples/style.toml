@@ -2261,6 +2261,103 @@ exports = [
   { glob = "out/mason_step90b_stairs_up_to_the_roof_3d/mason_step90b_stairs_up_to_the_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
+[[render]]
+id = "mason-step91-wall-run"
+title = "Mason step 91: wall run"
+scene = "mason/step91_wall_run.mason"
+outputs = [
+  { glob = "out/mason_step91_wall_run_iso.png", caption = "Isometric view: a solid wall 24 long and 4 thick, a walk on top behind a crenellated parapet, a rail inside, a tower at each end" },
+  { glob = "out/mason_step91_wall_run_front.png", caption = "Front elevation with rulers: the wall's top row y 5, the parapet y 6, the towers' tops y 11" },
+  { glob = "out/mason_step91_wall_run_top.png", caption = "Plan from above, chunk edges dashed: the walk between the parapet and the rail, through each tower" },
+]
+exports = [
+  { glob = "out/mason_step91_wall_run_3d/mason_step91_wall_run_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step91_wall_run_3d/mason_step91_wall_run.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step91_wall_run_3d/mason_step91_wall_run*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step91_wall_run_3d/mason_step91_wall_run_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step91b-round-a-square"
+title = "Mason step 91b: round a square"
+scene = "mason/step91b_round_a_square.mason"
+outputs = [
+  { glob = "out/mason_step91b_round_a_square_iso.png", caption = "Isometric view: the wall round a square, a yard inside, towers at the corners and in the middle of the left and right sides" },
+  { glob = "out/mason_step91b_round_a_square_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step91b_round_a_square_top.png", caption = "Plan from above, chunk edges dashed: the ring 4 thick, corner towers 6 x 6, side towers 4 wide to the inner face" },
+]
+exports = [
+  { glob = "out/mason_step91b_round_a_square_3d/mason_step91b_round_a_square_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step91b_round_a_square_3d/mason_step91b_round_a_square.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step91b_round_a_square_3d/mason_step91b_round_a_square*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step91b_round_a_square_3d/mason_step91b_round_a_square_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step92-gate-passage"
+title = "Mason step 92: gate passage"
+scene = "mason/step92_gate_passage.mason"
+outputs = [
+  { glob = "out/mason_step92_gate_passage_iso.png", caption = "Isometric view: the step 91 wall with a passage 4 wide and 4 high through its middle, the walk carried over it" },
+  { glob = "out/mason_step92_gate_passage_front.png", caption = "Front elevation with rulers: the opening x 14 to 17, its top corners stepped in, the portcullis behind" },
+  { glob = "out/mason_step92_gate_passage_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step92_gate_passage_3d/mason_step92_gate_passage_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step92_gate_passage_3d/mason_step92_gate_passage.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step92_gate_passage_3d/mason_step92_gate_passage*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step92_gate_passage_3d/mason_step92_gate_passage_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step92b-through-a-box"
+title = "Mason step 92b: through a box"
+scene = "mason/step92b_through_a_box.mason"
+outputs = [
+  { glob = "out/mason_step92b_through_a_box_iso.png", caption = "Isometric view: a two-storey gatehouse, the passage through its front and back walls, towers standing out at the front corners" },
+  { glob = "out/mason_step92b_through_a_box_front.png", caption = "Front elevation with rulers: no window beside the passage on the ground storey" },
+  { glob = "out/mason_step92b_through_a_box_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step92b_through_a_box_section.png", caption = "Cut through the middle, seen from the front: the gate hall under the floor 2 thick" },
+]
+exports = [
+  { glob = "out/mason_step92b_through_a_box_3d/mason_step92b_through_a_box_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step92b_through_a_box_3d/mason_step92b_through_a_box.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step92b_through_a_box_3d/mason_step92b_through_a_box*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step92b_through_a_box_3d/mason_step92b_through_a_box_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step93-buttresses"
+title = "Mason step 93: buttresses"
+scene = "mason/step93_buttresses.mason"
+outputs = [
+  { glob = "out/mason_step93_buttresses_iso.png", caption = "Isometric view: the step 92 wall with a stepped buttress every 6 along its field face, the parapet corbelled a block out over them" },
+  { glob = "out/mason_step93_buttresses_front.png", caption = "Front elevation with rulers: buttresses at x 10 and 22, none in front of the passage" },
+  { glob = "out/mason_step93_buttresses_top.png", caption = "Plan from above, chunk edges dashed: each buttress 2 out at its foot" },
+]
+exports = [
+  { glob = "out/mason_step93_buttresses_3d/mason_step93_buttresses_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step93_buttresses_3d/mason_step93_buttresses.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step93_buttresses_3d/mason_step93_buttresses*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step93_buttresses_3d/mason_step93_buttresses_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step93b-buttresses-on-a-box"
+title = "Mason step 93b: buttresses on a box"
+scene = "mason/step93b_buttresses_on_a_box.mason"
+outputs = [
+  { glob = "out/mason_step93b_buttresses_on_a_box_iso.png", caption = "Isometric view: a hall with a buttress every 3 along each wall where it has no door or window" },
+  { glob = "out/mason_step93b_buttresses_on_a_box_front.png", caption = "Front elevation with rulers: each buttress capped under the eaves" },
+  { glob = "out/mason_step93b_buttresses_on_a_box_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step93b_buttresses_on_a_box_3d/mason_step93b_buttresses_on_a_box_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step93b_buttresses_on_a_box_3d/mason_step93b_buttresses_on_a_box.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step93b_buttresses_on_a_box_3d/mason_step93b_buttresses_on_a_box*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step93b_buttresses_on_a_box_3d/mason_step93b_buttresses_on_a_box_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

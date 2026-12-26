@@ -1,0 +1,13 @@
+# Refinement after step 92: a passage through a box, a gatehouse: a box 12
+# wide and 7 deep of two storeys, its ground storey the gate hall, the
+# passage through its front and back walls, a crenellated tower at each
+# front corner standing out, a parapet round the roof's deck.
+site: 1x1 chunks
+box: 12 wide, 7 deep, 4 tall
+storeys: 2
+walls: stone bricks, cobblestone at the foot
+floor: spruce, 2 thick, stone bricks under the roof
+passage: 4 wide, 4 tall, arched, portcullis
+windows: 2 per wall, glass panes, 2 tall
+tower: the front corners, 3 wide, 3 storeys, standing out, crenellated
+roof: flat, stone bricks, parapet, crenellated

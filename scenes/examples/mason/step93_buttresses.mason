@@ -1,0 +1,11 @@
+# Step 93: buttresses ('walls: ..., buttresses every 6'): the step 92 wall
+# with a stepped buttress every 6 blocks along its field face, a block out
+# to the row under the top and 2 out at its foot, each step capped with a
+# stair; its parapet now corbelled a block out over them.
+site: 2x1 chunks
+wall run: 24 long, 4 thick, 6 tall
+walls: stone bricks, cobblestone at the foot, buttresses every 6
+floor: spruce, 2 thick
+walk: crenellated, corbelled 1 out, railed
+tower: both ends, 5 wide, 2 storeys, standing out, crenellated
+passage: 4 wide, 4 tall, arched, portcullis

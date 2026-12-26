@@ -1,0 +1,316 @@
+"""The words `wall run:` and `walk:`: a building that is a wall.
+
+`wall run: 24 long, 4 thick, 6 tall` is a solid wall 24 blocks along x,
+4 deep, 6 high, in place of a box: its front is the field face, its back
+the inner face. `wall run: 68 wide, 68 deep, 4 thick, 6 tall` is a wall
+round a square instead, a ring 68 x 68 outside, 4 thick, the yard inside
+open to the sky: its outside is the field face all round.
+
+`walk: crenellated, railed` makes the wall's top row a walk: a parapet a
+row high on the field face, merlons on it every other block
+(`crenellated`; `parapet` alone for none), and a rail on the inner face
+(`railed`, of the walls' wall block, or `railed with spruce fence`).
+`corbelled 1 out` stands the parapet a block out of the field face on a
+course of upside-down stairs, so the walk is a block wider.
+
+The walls line gives the blocks (`walls: stone bricks, cobblestone at the
+foot, weathered`; the foot is the field face's bottom row), and towers
+stand along it: in a ring's corners, in the middle of a side (`left`,
+`back`), in the middle of a straight run (`middle`) or at its ends
+(`both ends`), each `standing 2 out` of the field face or flush with it,
+its storeys as tall as the wall, a floor at the top of each (the floor
+line's), the walk going through it by a doorway 3 high. A tower in the
+middle of a side is as wide as it says along the wall and reaches from
+the field face (or as far out as it stands) to the inner face; any other
+is square.
+"""
+import dataclasses
+import re
+from dataclasses import dataclass
+
+from ..palette import PALETTE, STAIRS_FOR
+from .box import Box, build_shell
+from .reading import _block, _err, _flag, _no_stray_not, _phrases
+from .roof import CRENELLATED, Roof, _spire_on, crenellate
+from .walls import UPPER_FLOOR_BLOCK, _weather, buttress
+
+EXAMPLE = 'wall run: 24 long, 4 thick, 6 tall'
+RING = 'wall run: 40 wide, 30 deep, 4 thick, 6 tall'
+WALK = 'walk: crenellated, railed'
+DOORWAY = 3               # rows of a doorway where the walk goes through a tower: a person's height and one
+RUN_WORDS = ('theme', 'site', 'at', 'wall run', 'walls', 'floor', 'walk', 'tower', 'passage')   # what a wall run may have
+CORNERS = ('front left', 'front right', 'back left', 'back right')
+
+
+@dataclass
+class Run:
+    """A wall run: straight along x (`long`) or a ring round a square
+    (`wide` and `deep`), `thick` deep through, `tall` high."""
+    width: int            # along x: a straight run's length, a ring's outside width
+    depth: int            # along z: a straight run's thickness, a ring's outside depth
+    height: int           # rows from the ground to the walk's floor, its top row
+    thick: int            # blocks through, field face to inner face
+    ring: bool = False    # round a square, not straight
+
+
+@dataclass
+class Walk:
+    """The walk on a wall's top: a parapet on the field face (merlons on
+    it when crenellated), a rail on the inner face, the parapet perhaps
+    corbelled a block out."""
+    parapet: bool = False
+    crenellated: bool = False
+    rail: str = ''        # the rail's block; '' none; 'wall': the walls' wall block
+    corbel: int = 0       # the parapet stands this far out of the field face, on corbels
+    corbel_block: str = ''   # the corbels' block; '' : the walls'
+
+
+# ------------------------------------------------------------------ reading
+def read_wall_run(src, n, value):
+    """'24 long, 4 thick, 6 tall' -> a straight Run; '68 wide, 68 deep, 4
+    thick, 6 tall' -> a ring round a square."""
+    size = {}
+    for p in _phrases(value):
+        if p in ('round', 'all round', 'a ring', 'ring', 'round a square', 'round the yard'):
+            size['round'] = 1
+            continue
+        m = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(long|wide|deep|thick|tall|high)', p)
+        if not m:
+            _err(src, n, f"'{p}' is not a size: write it like '{EXAMPLE}', or round a square, like '{RING}'")
+        word = {'high': 'tall'}.get(m[2], m[2])
+        if word in size or not int(m[1]):
+            _err(src, n, f"'{p}': say each size once, more than 0, like '{EXAMPLE}'")
+        size[word] = int(m[1])
+    ring = 'wide' in size or 'deep' in size or 'round' in size
+    if ring and 'long' in size:
+        _err(src, n, f"a wall run is straight, '24 long', or round a square, '40 wide, 30 deep': write one, like "
+                     f"'{EXAMPLE}' or '{RING}'")
+    need = ('wide', 'deep', 'thick', 'tall') if ring else ('long', 'thick', 'tall')
+    missing = [k for k in need if k not in size]
+    if missing:
+        _err(src, n, f"say how {' and '.join(missing)} the wall run is, like '{RING if ring else EXAMPLE}'")
+    t = size['thick']
+    if ring and 2 * t + 1 > min(size['wide'], size['deep']):
+        _err(src, n, f"a wall {t} thick round a square needs it at least {2 * t + 1} wide and deep, with a yard "
+                     f"inside")
+    if not ring and size['long'] < t:
+        _err(src, n, f"a wall run is longer than it is thick: make it at least {t} long")
+    if size['tall'] < 2:
+        _err(src, n, "a wall run is at least 2 tall")
+    return Run(size['wide'], size['deep'], size['tall'], t, True) if ring else \
+        Run(size['long'], t, size['tall'], t)
+
+
+def read_walk(src, n, value):
+    """'crenellated, railed' -> a Walk; 'parapet, corbelled 1 out, railed
+    with spruce fence' (any order)."""
+    crenellated, value = _flag(src, n, value, CRENELLATED)
+    parapet, value = _flag(src, n, value, ('parapet', 'with a parapet', 'a parapet'))
+    _no_stray_not(src, n, value, ['crenellated', 'parapet'])
+    walk = Walk(parapet=bool(parapet or crenellated), crenellated=bool(crenellated))
+    for p in _phrases(value):
+        corbel = re.fullmatch(r'corbell?ed(?: out)?(?: (\d+))?(?: out)?(?: on (?:an? )?(.+?)(?: corbels?)?)?'
+                              r'|on (?:an? )?(.+?) corbels?', p)
+        rail = re.fullmatch(r'(?:railed|with a rail|a rail)(?: (?:with|of) (.+))?|(?:an? )?(.+?) rail', p)
+        if corbel:
+            walk.corbel = int(corbel[1] or 1)
+            walk.corbel_block = _block(src, n, corbel[2] or corbel[3]) or ''
+            if walk.corbel != 1:
+                _err(src, n, f"'{p}': a parapet is corbelled 1 out so far")
+        elif rail:
+            walk.rail = _block(src, n, rail[1] or rail[2]) if rail[1] or rail[2] else 'wall'
+        elif p not in ('on top', 'along the top', 'yes'):
+            _err(src, n, f"'{p}' is not part of a walk: write it like '{WALK}', or 'walk: parapet, corbelled 1 out, "
+                         f"railed'")
+    if walk.corbel and not walk.parapet:
+        _err(src, n, "the corbels carry the parapet: write it like 'walk: crenellated, corbelled 1 out'")
+    return walk
+
+
+# ------------------------------------------------------------------ laying out
+def cells(box, run):
+    """The (x, z) of every column of the wall."""
+    t = run.thick
+    return [(x, z) for x in range(box.x0, box.x1 + 1) for z in range(box.z0, box.z1 + 1)
+            if not run.ring or x < box.x0 + t or x > box.x1 - t or z < box.z0 + t or z > box.z1 - t]
+
+
+def faces(box, run, grow=0):
+    """(field face, inner face): the (x, z) of each column on the wall's
+    outside and inside; `grow` blocks further out for the field face."""
+    if not run.ring:
+        return ([(x, box.z0 - grow) for x in range(box.x0, box.x1 + 1)],
+                [(x, box.z1) for x in range(box.x0, box.x1 + 1)])
+    g, t = grow, run.thick
+    out = [(x, z) for x in range(box.x0 - g, box.x1 + g + 1) for z in range(box.z0 - g, box.z1 + g + 1)
+           if x in (box.x0 - g, box.x1 + g) or z in (box.z0 - g, box.z1 + g)]
+    a0, a1, c0, c1 = box.x0 + t - 1, box.x1 - t + 1, box.z0 + t - 1, box.z1 - t + 1
+    inner = [(x, z) for x in range(a0, a1 + 1) for z in range(c0, c1 + 1) if x in (a0, a1) or z in (c0, c1)]
+    return out, inner
+
+
+def outward(box, run, x, z):
+    """The way out of the field face at its column (x, z) -> (dx, dz)."""
+    if not run.ring or z < box.z0:
+        return 0, -1
+    if z > box.z1:
+        return 0, 1
+    return (-1, 0) if x < box.x0 else (1, 0) if x > box.x1 else (0, -1)
+
+
+def lane(box, run, walk):
+    """The (x, z) of the walk's columns: between the parapet and the rail
+    (the field face too when the parapet stands out on corbels)."""
+    out, inner = faces(box, run)
+    keep = set(inner) if walk and walk.rail else set()
+    keep |= set(out) if walk and walk.parapet and not walk.corbel else set()
+    return [c for c in cells(box, run) if c not in keep]
+
+
+def rail_block(walls):
+    """The walls' own wall block ('stone_bricks' -> 'stone_brick_wall'), or the walls'."""
+    for guess in (walls.removesuffix('s') + '_wall', walls + '_wall'):
+        if guess in PALETTE:
+            return guess
+    return walls
+
+
+def tower_box(box, run, tower, place, fail):
+    """Where one tower of the run stands -> its (x0, z0, width, depth)."""
+    t, wide, out = run.thick, tower.wide, tower.out_by if tower.out else 0
+    if place in CORNERS:
+        if not run.ring:
+            fail("a straight wall run has ends, not corners: write 'left end', 'right end' or 'both ends'")
+        return (box.x1 - wide + 1 + out if 'right' in place else box.x0 - out,
+                box.z1 - wide + 1 + out if 'back' in place else box.z0 - out, wide, wide)
+    if place.endswith(' end'):
+        if run.ring:
+            fail("a wall run round a square has corners, not ends: write 'every corner' or 'front left'")
+        return box.x1 - wide + 1 if place == 'right end' else box.x0, box.z0 - out, wide, wide
+    if place == 'middle' and run.ring:
+        fail("which side's middle? Write 'front', 'back', 'left' or 'right'")
+    side = 'front' if place == 'middle' else place
+    if not run.ring and side != 'front':
+        fail(f"a straight wall run has one side for a tower to stand in: write 'middle', not '{place}'")
+    deep = out + t
+    if side in ('front', 'back'):
+        return (box.x0 + (box.width - wide) // 2, box.z0 - out if side == 'front' else box.z1 - t + 1, wide, deep)
+    return (box.x0 - out if side == 'left' else box.x1 - t + 1, box.z0 + (box.depth - wide) // 2, deep, wide)
+
+
+def lay_out_towers(site, box, run, towers, fail):
+    """Each tower's box: storeys as tall as the wall, a floor at the top of
+    each, on the site and clear of the others -> [Box]."""
+    boxes = []
+    for tower, n in towers:
+        say = lambda msg, n=n: fail(n, msg)             # noqa: E731
+        if not 3 <= tower.wide:
+            say("a tower is at least 3 wide")
+        if tower.corbelled or tower.outside:
+            say(f"a tower on a wall run stands in it from the ground: leave out "
+                f"'{'corbelled' if tower.corbelled else 'outside'}'")
+        rows = tower.tall or tower.storeys * box.height
+        if rows <= box.height:
+            say(f"a tower rises above the wall: make it more than {box.height} tall, or 2 storeys or more")
+        storeys = -(-rows // box.height)
+        for place in tower.places or (tower.place,):
+            x0, z0, wd, dp = tower_box(box, run, tower, place, say)
+            tb = dataclasses.replace(box, x0=x0, z0=z0, width=wd, depth=dp, height=box.height - box.thick,
+                                     storeys=storeys, rows=rows if tower.tall else 0, lid=box.upper_floor,
+                                     corners=box.walls, upper_corners='')
+            if tb.x0 < 0 or tb.z0 < 0 or tb.x1 >= site.width or tb.z1 >= site.depth:
+                say("there is no room on the site for the tower: move the wall run with at:")
+            for other, _ in boxes:
+                if tb.x0 <= other.x1 and other.x0 <= tb.x1 and tb.z0 <= other.z1 and other.z0 <= tb.z1:
+                    say("two towers would meet: make them narrower, or stand them elsewhere")
+            boxes.append((tb, tower))
+    return boxes
+
+
+def passage_ends(box, run, passage, towers):
+    """Where a passage through the wall starts and ends -> (near, far): the
+    field face (or as far out as a tower standing over it stands) and the
+    inner face, in z (front, back) or x (left, right)."""
+    from .passage import columns
+    t, side = run.thick, passage.side
+    cols = set(columns(box, passage, 0, 0))
+    along = {c[0] if side in ('front', 'back') else c[1] for c in cols}
+    over = [tb for tb, _ in towers if any((tb.x0 <= a <= tb.x1) if side in ('front', 'back') else (tb.z0 <= a <= tb.z1)
+                                          for a in along)]
+    if side == 'front':
+        return min([box.z0] + [tb.z0 for tb in over if tb.z0 < box.z0 + t]), box.z0 + t - 1
+    if side == 'back':
+        return max([box.z1] + [tb.z1 for tb in over if tb.z1 > box.z1 - t]), box.z1 - t + 1
+    if side == 'left':
+        return min([box.x0] + [tb.x0 for tb in over if tb.x0 < box.x0 + t]), box.x0 + t - 1
+    return max([box.x1] + [tb.x1 for tb in over if tb.x1 > box.x1 - t]), box.x1 - t + 1
+
+
+def clear_before(w, box, run, passage, near):
+    """Nothing standing out of the field face (a buttress) in front of a passage."""
+    from .passage import columns
+    a, b = (near + 1, near + 2) if passage.side in ('back', 'right') else (near - 2, near - 1)
+    for x, z in columns(box, passage, a, b):
+        w.clear(x, 0, z, x, box.height - 1, z)
+
+
+# ------------------------------------------------------------------ building
+def build_run(w, box, run, walk, towers, roof_block=None):
+    """The wall: solid from the ground to its top row, the foot on the field
+    face, the walk on top, then each tower: the wall cleared inside it, its
+    hollow storeys, its top, and a doorway where the walk goes through."""
+    top = box.height - 1
+    for x, z in cells(box, run):
+        w.fill(x, 0, z, x, top, z, box.walls)
+    out, inner = faces(box, run)
+    for x, z in out if box.foot else ():
+        w.put(x, 0, z, box.foot)
+    if box.buttresses:                                  # along the field face, from each corner or end
+        every = box.buttress_every
+        sides = [('front', (0, -1))] + ([('back', (0, 1)), ('left', (-1, 0)), ('right', (1, 0))] if run.ring else [])
+        for side, (dx, dz) in sides:
+            along = range(box.x0 + every, box.x1, every) if dz else range(box.z0 + every, box.z1, every)
+            for a in along:
+                x, z = (a, box.z0 if dz < 0 else box.z1) if dz else (box.x0 if dx < 0 else box.x1, a)
+                buttress(w, x, z, (dx, dz), box.height, box.buttresses, box.foot)
+    if walk and walk.parapet:
+        k = walk.corbel
+        block = walk.corbel_block or box.walls
+        stairs = STAIRS_FOR.get(block, block + '_stairs')
+        ring, _ = faces(box, run, k)
+        for x, z in ring:
+            w.put(x, top + 1, z, box.walls)
+            if k and stairs in PALETTE:                 # under it, a corbel facing the wall
+                dx, dz = outward(box, run, x, z)
+                facing = {(0, -1): '+z', (0, 1): '-z', (-1, 0): '+x', (1, 0): '-x'}[(dx, dz)]
+                w.put(x, top, z, stairs, facing=facing, half='top')
+            elif k:
+                w.put(x, top, z, block)
+        if walk.crenellated:
+            pb = dataclasses.replace(box, x0=box.x0 - k, z0=box.z0 - k, width=box.width + 2 * k,
+                                     depth=(box.depth + 2 * k) if run.ring else 1, shape='')
+            if not run.ring:
+                pb = dataclasses.replace(pb, z0=box.z0 - k)
+            crenellate(w, pb, top + 2, box.walls)
+    if walk and walk.rail:
+        rail = rail_block(box.walls) if walk.rail == 'wall' else walk.rail
+        for x, z in inner:
+            w.put(x, top + 1, z, rail)
+    walkway = set(lane(box, run, walk))
+    for tb, tower in towers:
+        w.clear(tb.x0, 0, tb.z0, tb.x1, top + 2, tb.z1)
+        build_shell(w, tb, None)
+        if tower.crenellated:
+            crenellate(w, tb, tb.top + 1, box.walls)
+        elif tower.spire and roof_block:
+            _spire_on(w, tb, Roof('spire', roof_block))
+        inside = lambda x, z: tb.x0 <= x <= tb.x1 and tb.z0 <= z <= tb.z1   # noqa: E731
+        for x, z in walkway if walk else ():            # the walk goes through its walls
+            if inside(x, z) and (x in (tb.x0, tb.x1) or z in (tb.z0, tb.z1)) and any(
+                    (x + dx, z + dz) in walkway and not inside(x + dx, z + dz)
+                    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                w.clear(x, top + 1, z, x, top + DOORWAY, z)
+    if box.weathered:
+        for (x, y, z), blk in list(w.items()):
+            if y >= 0 and blk.name in (box.walls, box.foot):
+                w.put(x, y, z, _weather(blk.name, x, y, z))
