@@ -21,7 +21,7 @@ corners: spruce logs                 # the timber corner posts, full height
 floor: spruce                        # timber_planks floor at TOP - 1
 door: right                          # DOOR_Z 5: the east gable wall's middle, facing the stair head
 windows: 1 tall, 2 at the front, 2 at the back, 2 on the left   # glass at x 2, 6 front and back, z 4, 6 in the west gable
-roof: gable, ridge side to side, not steep   # gable along x, ridge over zm, ROOF_OVERHANG 1
+roof: gable, ridge side to side, not steep, eaves above the walls   # gable along x, ridge over zm, ROOF_OVERHANG 1; the eaves a row over the walls' top (step 117)
 paths: 2 wide, stone bricks, starting at 16 from left and 17 from front, then 2 to the right, falling 2, then 2 to the right, then 2 to the right, falling 2, then 2 to the right, then 2 to the right, falling 2, then 2 to the right, in a tunnel   # HEAD_X - 1 = 10, STAIR_WIDTH 2 (z 1..2), RUN_STAIRS 2, RUNS 3, LANDING_LEN 2; FOOT_LEN 2, FOOT_CLEAR 3
 dock: 3 wide, 46 long, 6 from left, spruce, railed, lantern posts every 12, 4 slips 3 wide, 9 long   # WALK_W 3, WALK_X0..WALK_X1 = 0..45, SLIP_COUNT 4, SLIP_WIDTH 3, SLIP_LENGTH 9, FINGER_WIDTH 2, PILE_EVERY 3; posts at x 0, 12, RAIL_X1 22
 lantern posts: at 15 from left, at 19 and 23 from front, spruce fence   # the door's lantern posts (role post), x1 + 1, DOOR_Z -/+ 2

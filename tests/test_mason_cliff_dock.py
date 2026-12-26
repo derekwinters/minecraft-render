@@ -4,21 +4,22 @@ is not changed.
 
 Shared blocks in the Python's frame, moved so the site starts at its
 corner (x + 6, y - 70, z + 16), inside the Python's bounds: of its 12810
-blocks, 12366 are where Mason has one too (Mason 12477; 0.957 of the two
-together), 9982 the same block. The terrain is most of that: every one of
+blocks, 12464 are where Mason has one too (0.970 of the two together;
+12366 of 12921, 0.957, before step 117's eaves above the walls), 10070
+the same block (9982 before). The terrain is most of that: every one of
 the Python's 11625 rock, earth, water and bed blocks is where Mason has
 one (the Python's rock a mix of stone, andesite and cobblestone, Mason's
 stone; Mason's face has none of its recessed cells). Of the built blocks
-(the boathouse, the stair, the dock, the posts and the trees), 733 of the
-Python's 1185 are where Mason has one (Mason 829; 0.57), 640 the same.
+(the boathouse, the stair, the dock, the posts and the trees), 831 of
+1211 cells hold a block in both (0.69; 733 of 1281, 0.57, before step
+117), 728 the same (640 before).
 Cell for cell: the stair's 12 treads, its landings, its parapet but the
 top stair's, the walkway, fingers and their 168 pile blocks, the rail,
 the mooring posts and their lanterns. Not written: the hoist (post, jib,
 chain and crate), the loading bay, the trees, the boats and crates, the
 lanterns in the tunnel and on the landings, the foot's spruce deck (Mason
-lays the path's stone bricks), the forecourt's paving; the roof's eaves sit
-a row lower (Mason's gable starts at the walls' top row) and the windows
-in the stone rows (#215).
+lays the path's stone bricks), the forecourt's paving; the windows in the stone rows (#215). The roof's
+eaves sit a row over the walls' top, as the Python's (step 117).
 
     python -m pytest -q tests/test_mason_cliff_dock.py
 """
@@ -121,10 +122,10 @@ class MasonCliffDock(unittest.TestCase):
     def test_the_shared_share(self):
         both = set(self.py) & set(self.ma)
         self.assertGreaterEqual(len(both) / len(set(self.py) | set(self.ma)), 0.95)
-        self.assertGreaterEqual(sum(self.py[p] == self.ma[p] for p in both), 9900)
+        self.assertGreaterEqual(sum(self.py[p] == self.ma[p] for p in both), 10000)
         built = lambda d: {p for p, n in d.items() if n not in TERRAIN or p[1] >= 0}   # noqa: E731
         bp, bm = built(self.py), built(self.ma)
-        self.assertGreaterEqual(len(bp & bm), 730)
+        self.assertGreaterEqual(len(bp & bm), 820)
         terrain = set(self.py) - bp
         self.assertEqual(terrain - set(self.ma), set())
 

@@ -30,6 +30,8 @@ ROOF_STYLES = ('gable', 'hip', 'shed', 'flat', 'spire')
 STEEP = ('steep', 'steeply pitched')   # the mark, and its other name
 CROW = ('crow-stepped', 'crow stepped', 'with crow steps', 'crow steps', 'corbie-stepped', 'stepped gables',
         'with stepped gables')
+EAVES_UP = ('eaves above the walls', 'eaves over the walls', 'eaves on the walls', 'eaves a row up',
+            'eaves 1 up', 'eaves a block up')   # the eaves a row over the walls' top, not level with it
 SOLID = ('solid', 'filled', 'filled in', 'solid inside')   # a roof or spire filled with its block, not hollow
 CRENELLATED = ('crenellated', 'castellated', 'battlemented', 'with battlements', 'with crenellations')
 FLUSH = ('flush', 'flush eaves', 'flush with the walls', 'no overhang', 'no eaves', 'without eaves')   # and its others
@@ -63,6 +65,7 @@ class Roof:
     coping: str = ''      # slabs on the parapet, on each merlon and between them: a block, 'yes' the walls', '' none
     parapet_rows: int = 1 # the parapet's rows of wall, under its merlons or coping
     merlons: int | None = None   # merlons on the site's even (0) or odd (1) blocks; None: counted from each corner
+    eaves_up: bool = False   # a sloping roof's eaves a row over the walls' top row, not level with it
     solid: bool = False   # a sloping roof or a spire filled with its block under its slopes, not hollow
     parapet_corbels: str = ''   # the parapet itself a block out on corbels in the walls' top row: their block,
                                 # 'yes' the walls', '' none (`corbel` is the deck stepping out instead)
@@ -88,6 +91,7 @@ def read_roof(src, n, value):
     if solid is False:
         _err(src, n, "a roof is hollow already: leave out 'not solid'")
     merlons, value = _merlons(src, n, value)
+    eaves_up, value = _flag(src, n, value, EAVES_UP)
     sided, rest = None, []
     for p in _phrases(value):
         m = re.fullmatch(SIDED, p)
@@ -201,6 +205,9 @@ def read_roof(src, n, value):
     if merlons is not None and not crenellated:
         _err(src, n, "which blocks the merlons stand on goes with merlons: write it like 'roof: flat, stone "
                      "bricks, parapet, crenellated, merlons on even blocks'")
+    if eaves_up and kind in ('flat', 'spire'):
+        _err(src, n, f"a {kind} roof has no eaves on the walls" + (": its slabs lie over the walls' top already"
+             if kind == 'flat' else ": its eave hangs a row over the walls' top already"))
     if solid and kind == 'flat' and not deck:
         _err(src, n, "a flat roof is one layer: 'solid' fills a sloping roof or a spire, like 'roof: spire, "
                      "deepslate tiles, solid' or 'roof: flat, stone bricks, parapet, spire, drum 14 tall, solid'")
@@ -211,7 +218,7 @@ def read_roof(src, n, value):
                 wing_shed=bool(wing_shed),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
                 crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), crow_block=crow_block, coping=coping,
-                parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons,
+                parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons, eaves_up=bool(eaves_up),
                 corbel_block=corbel_block and _block(src, n, corbel_block), **(deck or {}))
 
 
@@ -338,8 +345,9 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
         return (k * (1 + roof.steep) + shed) // (1 + shed)   # a steep roof twice as fast
 
     while vlo <= vhi and ulo <= uhi:
-        y = box.top + (1 if flat else rise(k))
-        under = range(box.top + 1 + rise(max(k - 1, 0)), y)   # filled with full blocks, up from the row below
+        lift = roof.eaves_up and not flat               # the eaves a row over the walls' top
+        y = box.top + (1 if flat else rise(k)) + lift
+        under = range(box.top + 1 + rise(max(k - 1, 0)) + (lift if k else 0), y)   # filled with full blocks, up from the row below
         row = [(u, vlo, None if flat or rise(k) == rise(k + 1) else up) for u in range(ulo, uhi + 1)]   # level: slabs
         if vlo == vhi and not one_way:                  # the ridge: a slab
             row = [(u, vlo, None) for u in range(ulo, uhi + 1)]

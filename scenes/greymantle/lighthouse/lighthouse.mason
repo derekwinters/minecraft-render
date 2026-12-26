@@ -29,4 +29,4 @@ lantern roof: spire, deepslate tiles, flush   # ROOF_STAGES 5, 3, 1 from y 104, 
 cottage box: 7 wide, 5 deep, 3 tall  # COT_X0..COT_X1, COT_Z0..COT_Z1; COT_STONE_ROWS 3 (y 70..72)
 cottage at: 11 from left, 6 from front   # its west wall on the tower's east flat (x 3, the Python's)
 cottage door: back                   # the land side
-cottage roof: gable, deepslate tiles, not steep   # COT_RIDGE y 76
+cottage roof: gable, deepslate tiles, not steep, eaves above the walls   # COT_RIDGE y 76; the eaves at y 73, over the walls' top row (step 117)
