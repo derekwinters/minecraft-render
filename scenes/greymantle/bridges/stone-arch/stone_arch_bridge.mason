@@ -6,7 +6,8 @@
 # lantern and block posts, the cornice and the kerbs. A deck 81 long and 5
 # wide on a solid body of weathered stone bricks with three arches 17 wide
 # on piers 3 thick, the ends left over solid, each opening ringed with
-# polished diorite on both faces, a stone brick wall rail along both
+# polished diorite on both faces and stepped in half blocks as Derek's
+# arch (slabs and stairs), a stone brick wall rail along both
 # edges. Its frame is the Python's moved 80 along x and 5 across: the deck
 # x 10..90 is world x 90..170, z 5..9 is its z 0..4, and y 0, the ground,
 # is the waterline y 63 where the arches spring. The river runs under the
@@ -18,5 +19,5 @@ at: 10 from left, 5 from front          # xa = -12 local, world x 90 (WALL_BODY_
 bridge: 81 long, 5 wide, 8 high         # length 81 (ends 90..170); 5 wide (PARAPET_OUT_FLUSH); walk0 71 = 63 + 8
 walls: stone bricks, weathered          # the castle stone, cracked and mossy (PALETTE)
 floor: stone bricks                     # the deck's paving row y 70
-arches: 3, 17 wide, on piers 3 thick, polished diorite   # openings 17 (bays at local 0, 20, 40); pier_t 3; diorite faces
+arches: 3, 17 wide, on piers 3 thick, polished diorite, smooth   # openings 17 (bays at local 0, 20, 40); pier_t 3; diorite faces; Derek's arch (arch_17_final.arch)
 walk: railed                            # stone brick wall rail on the deck edges (parapet 'fence', flush)

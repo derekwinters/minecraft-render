@@ -1,0 +1,13 @@
+# Step 106: smooth arches ('arches: 3, 13 wide, smooth'): a deck 51 long
+# and 5 wide, walking 7 over the ground, on a stone brick body with 3
+# openings 13 wide on piers 3 thick, each opening's top stepped in half
+# blocks: from the crown outward, runs of two columns each half a block
+# lower (a slab, then a block), then a stair a column down to a stair on
+# the springing line; slabs and stairs of polished diorite on both faces,
+# of stone bricks between them, the ring round each opening.
+site: 4x1 chunks
+bridge: 51 long, 5 wide, 7 high
+walls: stone bricks
+floor: smooth stone
+arches: 3, 13 wide, polished diorite, smooth
+walk: railed

@@ -10,7 +10,13 @@ same leaving weathering aside. With the river (step 105) the body stands
 on the riverbed: every built cell, under the water too, 2757 of 3267
 (0.84, before 2307, 0.71), 1439 the same block, 2424 leaving weathering
 aside. The river and banks, in the Python's terrain box: 7002 of 7722
-cells (0.91, before 1178, 0.15), 6984 the same block.
+cells (0.91, before 1178, 0.15), 6984 the same block. With smooth arches
+(step 106), Derek's arch: from the waterline up 2427 of 2633 cells (0.92,
+before 0.88), 1402 the same block (before 1204), 2193 leaving weathering
+aside (before 1974); every built cell 2877 of 3267 (0.88), 1637 the same.
+Each opening matches the Python's block for block, facing and half too,
+but the jamb stairs (deepslate brick in the Python, the ring's diorite in
+Mason) and the chiseled keystone.
 
     python -m pytest -q tests/test_mason_stone_arch_bridge.py
 """
@@ -75,8 +81,26 @@ class MasonStoneArchBridge(unittest.TestCase):
 
     def test_most_of_the_python_bridge(self):
         a, b = cells(self.py, SHIFT), cells(self.b.world)
-        self.assertGreater(len(a.keys() & b.keys()) / len(a.keys() | b.keys()), 0.85)
+        self.assertGreater(len(a.keys() & b.keys()) / len(a.keys() | b.keys()), 0.9)
         self.assertLessEqual(len(b.keys() - a.keys()), 0.01 * len(b))     # nothing Mason has that the Python hasn't
+
+    def test_derek_s_arch_block_for_block(self):
+        a, w, x, (dx, dy, dz) = self.b.arches, self.b.world, self.b.box, SHIFT
+        base = {'cracked_stone_bricks': 'stone_bricks', 'mossy_stone_bricks': 'stone_bricks'}
+
+        def look(b):
+            return None if b is None else (base.get(b.name, b.name), b.props.get('facing'), b.props.get('half'))
+        for x0, x1 in a.spans:
+            odd = []
+            for z in range(x.z0, x.z1 + 1):
+                for cx in range(x0, x1 + 1):
+                    for y in range(0, x.height - 1):
+                        theirs, mine = look(self.py.get(cx - dx, y - dy, z - dz)), look(w.get(cx, y, z))
+                        if theirs != mine:
+                            odd.append((cx - x0, y, z - x.z0, theirs[0] if theirs else None))
+            self.assertEqual(sorted(odd), sorted([(0, 0, 0, 'deepslate_brick_stairs'), (16, 0, 0, 'deepslate_brick_stairs'),
+                                                  (0, 0, 4, 'deepslate_brick_stairs'), (16, 0, 4, 'deepslate_brick_stairs'),
+                                                  (8, 6, 0, 'chiseled_stone_bricks'), (8, 6, 4, 'chiseled_stone_bricks')]))
 
     def test_the_river_and_its_sloping_banks(self):
         g, a = self.b.site.ground, self.b.arches

@@ -70,7 +70,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). `6 tall at the top` gives the top storey walls of their own height, a bell stage or a lantern's shaft (`box: 11 wide, 11 deep, 4 tall, 5 tall at the top`; `top storey 6 tall` the same); it needs 2 storeys or more, and is not a half storey. `6, 4 and 5 tall` gives each storey its own height in turn, from the ground up, one for each storey (`box: 26 wide, 10 deep, 6, 4 and 5 tall` with `storeys: 3`); not with a half storey or `at the top`. |
 | `wall run` | `wall run: 24 long, 4 thick, 6 tall` | In place of `box:`: a building that is a wall, solid from the ground to its top row, `24 long` along the front, `4 thick` front to back, `6 tall`; its front is the field face, its back the inner face. `wall run: 68 wide, 68 deep, 4 thick, 6 tall` runs it round a square instead, a ring that wide and deep outside, the yard inside open, its outside the field face all round. Its `walls:` line gives the block, the foot (the field face's bottom row) and weathering; `walk:` its top; `tower:` towers along it; `floor:` the towers' floors (see [How a wall run is built](#how-a-wall-run-is-built)). A wall run has no roof, door, windows or storeys so far. `run of wall:` is `wall run:`. |
 | `bridge` | `bridge: 45 long, 5 wide, 4 high` | In place of `box:`: a bridge, its deck `45 long` along the front, `5 wide` across, its walking level `4 high` above the ground (the deck's own row the one under it, of the floor line's block, the walls' if none). An `arches:` or a `piers:` line says what carries it, of the walls line's block; the walls line gives that block, its foot (the bottom row of the outside faces) and weathering; `walk:` a parapet or a rail on both edges of the deck; a second building may stand on its deck, `cover at: on the bridge` (see [How a bridge is built](#how-a-bridge-is-built)). A bridge has no roof, door, windows or storeys of its own. |
-| `arches` | `arches: 3, 17 wide` | On a bridge. The body solid from the ground to the deck, with this many arched openings this wide through it, front to back, on piers 3 thick between them (`on piers 2 thick`), in the middle of the bridge, the ends left over solid; each opening's top a half ellipse from the ground at its sides to its crown 3 rows under the walking level, each step of it an upside-down stair; a block on the line rings each opening on both faces with it (`arches: 3, 17 wide, polished diorite`). |
+| `arches` | `arches: 3, 17 wide` | On a bridge. The body solid from the ground to the deck, with this many arched openings this wide through it, front to back, on piers 3 thick between them (`on piers 2 thick`), in the middle of the bridge, the ends left over solid; each opening's top a half ellipse from the ground at its sides to its crown 3 rows under the walking level, each step of it an upside-down stair; a block on the line rings each opening on both faces with it (`arches: 3, 17 wide, polished diorite`). `smooth` steps each opening's top in half blocks instead, its crown's underside 2.5 under the walking level: from the crown outward runs of two columns each half a block lower (top slabs, then whole blocks, ...) while the half ellipse allows, then a stair a column, each a block lower, down to a stair on the springing line; the slabs and stairs of the ring's block on the faces, of the walls' between (`arches: 3, 17 wide, polished diorite, smooth`; at least 5 wide). |
 | `piers` | `piers: 2, 3 thick` | On a bridge. This many piers this thick along the bridge (3 if not said), from the ground to under the deck, as wide as it, the bays between open, a solid end at each end as long as a pier is thick, the bays equal; `11 apart` says the bays, the ends taking what is left (`piers: 2, 3 thick, 11 apart`). |
 | `plan` | `plan: round` | Optional. The box's shape seen from above, filling its square: `round` (a Minecraft circle: the cells whose middles lie within half the width of the middle, 7 wide rows 3, 5, 7, 7, 7, 5, 3; `circle`, `circular` the same) or `octagon` (its corners cut at 45 degrees as far in as a regular octagon's, width / (2 + 1.41) to the nearest block: 7 wide 2 in, 9 and 11 wide 3; `octagonal` the same). The walls, floors, foot, band, band at the top, weathering, plinth, storeys set back and a flat roof's slabs, parapet and merlons follow it; a spire over it is a cone of rings of the same shape; the door and windows go in its four flat faces (see [How a round plan is built](#how-a-round-plan-is-built)). The box is as wide as it is deep, at least 5. Left out, or `square`, the box's square. `shape:` is `plan:`. |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. `set back 2 every 2 storeys` steps them in, tier by tier: every 2 storeys the walls stand 2 blocks further in on every side, the floor round them a terrace (`storeys: 6, set back 2 every 2 storeys`; `every storey` or left out, each storey; `stepping in` and `stepped in` are the same). Each side may have its own: `set back 4 at the sides, 1 at the front` steps in 4 at the left and right and 1 at the front, a side not named not at all (here the back, sheer from the ground to the top); `4 then 3` is 4 for the first tier and 3 more for the next, the last number again for any after (`storeys: 3, set back 4 then 3 at the sides, 1 at the front`; `at the left`, `at the right`, `at the back`; `none at the back` says it). |
@@ -968,6 +968,24 @@ deep), through the water and through the banks' earth, so each end stands
 in its bank; an opening is open from the riverbed, the water in it. A
 foot is every block under the water's surface as well as the bottom row
 above it on the outside faces, and weathering reaches the riverbed.
+
+Smooth arches (`smooth` on the arches line) are built in half blocks.
+Each column's top has an underside in each half: from the crown, whose
+underside is 2.5 under the walking level (a top slab under the row under
+the deck), outward in runs of two columns (the middle column in both
+halves when the width is odd), each run half a block lower than the one
+before, so slab, block, slab; a run is laid while the half ellipse
+through the crown, at the run's outer column, is no more than half a
+block under it. The columns left are a stair each, the first one's inner
+half level with the last run, each a block lower, and the last column is
+a stair on the springing line. A column whose halves are level is a
+whole block (open under) or a top slab; one whose halves differ is an
+upside-down stair, its low half outward. The pieces are the ring's slabs
+and stairs on the two faces and the walls' between; the ring is the
+first solid block over each column on both faces, down each step to the
+next column's and up each side from the springing line to the jamb's.
+For an opening 17 wide under a deck walking 8 up this is the Python stone
+bridge's arch (Derek's runs) cell for cell.
 
 ### How a wall run is built
 
@@ -7863,4 +7881,59 @@ said. Under the water the Python's pier feet stand a block proud
 (the stone bridge's batter and cutwaters, the timber bridge's cutwater
 noses and abutment wings) and its footings go down into the bed's row.
 No other file's blocks changed.
+
+### Step 106: smooth arches
+
+Smoothed a bridge's arches (#247): `step106_smooth_arches.mason` is
+`bridge: 51 long, 5 wide, 7 high` on `arches: 3, 13 wide, polished
+diorite, smooth`: three openings x 9 to 21, 25 to 37 and 41 to 53, each
+top in half blocks: the middle three columns top slabs at y 4 (their
+underside y 4.5), two whole blocks each side at y 4, then a stair a column
+at y 3 and y 2, low to the outside, and the jamb stair on the ground at
+y 0; polished diorite slabs and stairs on the faces, stone brick slabs
+and stairs between, the polished diorite ring over each column, down
+each step and up each side. The step pictures add `_arch.png`, the first
+opening close up from the front.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `smooth` on the arches line | yes | One word for the whole profile: its runs and stairs follow from the width and the height. |
+| smooth the default | no | Every earlier bridge would change; whole steps stay the default. |
+| `runs: 8-10 slab, 6-7 block, ...` (Derek's arch text) | no | The column-by-column list the arch study needs; the rule gives the same arch from two numbers already said. |
+| `pointed`, `segmental` | not yet | The greymantle bridges' arches are this one shape. |
+
+| Choice | Why |
+|---|---|
+| runs of two, half a block lower each | Derek's runs (8-10 slab, 6-7 block, 4-5 slab). |
+| the runs end where the half ellipse falls more than half a block under them | For 17 wide this leaves three columns of stairs, as Derek's; it gives a sensible arch at other widths (7 wide: one run then a stair). |
+| stairs a block lower each, the first level with the last run | Derek's columns 3 and 2 (4/4.5, 3/3.5). |
+| the jamb a stair on the springing line, a wall up to the next | Derek's column 1, the 2.5-block drop faced with the ring. |
+| the crown's underside 2.5 under the walk | Derek's middle slabs (68.5 under the walk at 71); a row of body over them, then the deck. |
+
+The parsed model: `Arches.smooth` (False unless said). `smooth_soffits(wide,
+under)` gives each column's underside pair; `build_smooth` lays one
+opening. The Build is unchanged. A file with no `smooth` builds as
+before: every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 59: Derek's arch on the stone bridge
+
+Step 106 gave the **stone arch bridge** its smooth arches: `arches: 3, 17
+wide, on piers 3 thick, polished diorite, smooth`. Each opening is now
+Derek's arch (`arches/arch_17_final.arch`): top slabs over the middle
+three columns, whole blocks either side half a block lower, top slabs
+half a block lower again, a stair at columns 3 and 2, the jamb stair on
+the springing line; polished diorite on the faces, stone brick slabs and
+stairs between. Each opening matches the Python's block for block,
+facing and half too, but the four jamb stairs (deepslate brick in the
+Python) and the two chiseled keystones.
+
+| Shared with the Python | Before | After |
+|---|---|---|
+| built cells from the waterline up | 2307 of 2633 (0.88), 1204 the same, 1974 leaving weathering aside | 2427 of 2633 (0.92), 1402 the same, 2193 leaving weathering aside |
+| every built cell, under the water too | 2757 of 3267 (0.84), 1439 the same | 2877 of 3267 (0.88), 1637 the same |
+
+Not yet: the deepslate brick springers and the chiseled keystone (accent
+blocks on the ring), the piers' feet and cutwaters, the buttresses on the
+20s, the lantern and block posts, the cornice and the kerbs. No other
+file's blocks changed.
 

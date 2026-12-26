@@ -399,9 +399,10 @@ id = "stone-arch-bridge-mason"
 title = "Stone arch bridge in Mason (a bridge on three arches)"
 scene = "bridges/stone-arch/stone_arch_bridge.mason"
 outputs = [
-  { glob = "out/stone_arch_bridge_mason_compare.png", caption = "The chosen Python stone arch bridge over its river and banks (front), and the same form written in Mason, stone_arch_bridge.mason (behind): a deck 81 long and 5 wide on a solid body of weathered stone bricks, three arches 17 wide on piers 3 thick ringed in polished diorite, a stone brick wall rail on both edges, over a river 57 wide and 3 deep, the banks sloping a block a block up to the deck and running on to the site's edges where the Python's stop; the Mason arches are stepped where the Python's are Derek's smoothed profile, and there are no buttresses, cutwaters, lantern or block posts" },
+  { glob = "out/stone_arch_bridge_mason_compare.png", caption = "The chosen Python stone arch bridge over its river and banks (front), and the same form written in Mason, stone_arch_bridge.mason (behind): a deck 81 long and 5 wide on a solid body of weathered stone bricks, three arches 17 wide on piers 3 thick ringed in polished diorite and stepped in half blocks as Derek's arch, a stone brick wall rail on both edges, over a river 57 wide and 3 deep, the banks sloping a block a block up to the deck and running on to the site's edges where the Python's stop; the arches match the Python's block for block but the springers and keystones, and there are no buttresses, cutwaters, lantern or block posts" },
   { glob = "out/stone_arch_bridge_mason_iso.png", caption = "The Mason stone arch bridge; each label quotes its line of stone_arch_bridge.mason" },
   { glob = "out/stone_arch_bridge_mason_front.png", caption = "Front elevation with rulers: the deck at y 7, walking at y 8, the three openings" },
+  { glob = "out/stone_arch_bridge_mason_arch.png", caption = "The first opening close up, from the front: top slabs at the crown, a run of blocks half a block lower, a stair a column, a stair on the springing line, the polished diorite ring" },
 ]
 exports = [
   { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },

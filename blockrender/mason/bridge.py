@@ -54,6 +54,7 @@ class Arches:
     wide: int
     thick: int = PIER_THICK
     ring: str = ''        # the blocks round each opening on both faces; '' : the body's
+    smooth: bool = False  # its top in half blocks, slabs and stairs (smooth_soffits), not whole steps
     spans: list = None    # (x0, x1) of each opening, set when laid out
 
 
@@ -115,12 +116,16 @@ def read_arches(src, n, value):
             a.thick = int(m[1] or m[2])
         elif p in ('arched', 'round', 'through', 'under the deck'):
             continue
+        elif p in ('smooth', 'smoothed', 'smooth arches'):
+            a.smooth = True
         else:
             a.ring = _block(src, n, re.sub(r'^(?:a |an )?(?:arch )?(?:rings? )?(?:of )?', '', p).removesuffix(' ring'))
     if a.wide < 3:
         _err(src, n, f"how wide is each arch, at least 3? Write it like '{ARCHES}'")
     if a.thick < 1:
         _err(src, n, "a pier between arches is at least 1 thick")
+    if a.smooth and a.wide < 5:
+        _err(src, n, "a smooth arch is at least 5 wide, room for its slabs and stairs")
     return a
 
 
@@ -177,6 +182,68 @@ def arch_top(wide, crown, i):
     return math.ceil((crown + 1) * math.sqrt(max(0.0, 1 - (u / half) ** 2))) - 1
 
 
+def smooth_soffits(wide, under):
+    """Per column (left to right) of a smooth arch `wide`: the underside of
+    its top (its left half's, its right half's), in half blocks over the
+    springing line, the crown's `under`. From the crown outward, runs of
+    two columns each half a block lower (a slab, then a block, ...) while
+    the half ellipse through the crown stays within half a block of the
+    run at its outer column; then a stair a column, each a block lower, the
+    first one's inner half level with the last run; the last column a stair
+    on the springing line. The Python stone bridge's 17-wide arch exactly."""
+    m, a = (wide + 1) // 2, wide / 2                # columns in each half (the middle one in both when odd)
+    curve = lambda u: under * math.sqrt(max(0.0, 1 - (u / a) ** 2))   # noqa: E731
+    side, lev = [], under                           # the middle outward: (outer half, inner half)
+    while len(side) + 2 <= m - 1:
+        u = len(side) + 1 + (0 if wide % 2 else 0.5)    # the run's outer column, from the middle
+        if side and curve(u) < lev - 0.5:
+            break
+        side += [(lev, lev)] * 2
+        lev -= 0.5
+    inner = lev + 0.5 if side else under
+    while len(side) < m - 1:
+        inner = max(inner, 0.5)
+        side.append((inner - 0.5, inner))
+        inner -= 1
+    side.append((0, 0.5))                           # the jamb, on the springing line
+    left = [(o, i) for o, i in reversed(side)]      # left half: its outer half is its left
+    right = [(i, o) for o, i in side]
+    return left + right[1:] if wide % 2 else left + right
+
+
+def build_smooth(w, x0, wide, under, bottom, zs, faces, walls, ring):
+    """One smooth opening from x0: open from `bottom` up to each column's
+    top, its slab or stair there (the walls', or the ring's on the faces),
+    and on the faces the ring on each column's first solid row, down each
+    step and up each side from the springing line."""
+    first = {}
+    for i, (l, r) in enumerate(smooth_soffits(wide, under)):
+        x, lo = x0 + i, min(l, r)
+        cell = math.floor(lo)                           # the piece's row, or the first solid one
+        first[x] = cell + (0 if l == r and lo == cell else 1)
+        w.clear(x, bottom, zs[0], x, cell - (0 if first[x] > cell else 1), zs[-1])
+        if first[x] == cell:                            # a whole block: nothing in the open
+            continue
+        for z in zs:
+            of = ring if z in faces and ring else walls
+            stairs = STAIRS_FOR.get(of, of + '_stairs')
+            if l == r:                                  # a top slab
+                slab = stairs.replace('_stairs', '_slab')
+                w.put(x, cell, z, slab if slab in PALETTE else of, half='top')
+            else:                                       # an upside-down stair, low to the outside
+                w.put(x, cell, z, stairs if stairs in PALETTE else of, facing='-x' if l < r else '+x', half='top')
+    if ring:
+        for z in faces:
+            for x, y in first.items():
+                w.put(x, y, z, ring)
+                for nb in (x - 1, x + 1):               # down each step
+                    for yy in range(first.get(nb, y), y):
+                        w.put(nb, yy, z, ring)
+            for x in (x0 - 1, x0 + wide):               # up each side
+                for y in range(0, first[x0] + 1):
+                    w.put(x, y, z, ring)
+
+
 # ------------------------------------------------------------------ building
 def build_bridge(w, box, bridge, arches, piers, walk, deck_block, rail_block, bottom=0):
     """The body (or its ends and piers), the deck on it, the walk on its
@@ -188,7 +255,9 @@ def build_bridge(w, box, bridge, arches, piers, walk, deck_block, rail_block, bo
         stairs = STAIRS_FOR.get(box.walls, box.walls + '_stairs')
         crown = top - 3
         ring_stairs = STAIRS_FOR.get(arches.ring, arches.ring + '_stairs')
-        for x0, x1 in arches.spans:
+        for x0, x1 in arches.spans if arches.smooth else ():
+            build_smooth(w, x0, arches.wide, top - 1.5, bottom, list(zs), (box.z0, box.z1), box.walls, arches.ring)
+        for x0, x1 in arches.spans if not arches.smooth else ():
             tops = [arch_top(arches.wide, crown, i) for i in range(arches.wide)]
             for i, t in enumerate(tops):
                 x = x0 + i

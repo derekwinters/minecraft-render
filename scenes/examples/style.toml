@@ -2611,6 +2611,17 @@ outputs = [
   { glob = "out/mason_step105b_sloping_banks_top.png", caption = "Plan from above, chunk edges dashed on the ground at each level" },
 ]
 
+[[render]]
+id = "mason-step106-smooth-arches"
+title = "Mason step 106: smooth arches in slabs and stairs"
+scene = "mason/step106_smooth_arches.mason"
+outputs = [
+  { glob = "out/mason_step106_smooth_arches_iso.png", caption = "Isometric view: a deck 51 long on three openings 13 wide, each stepped in half blocks, ringed with polished diorite" },
+  { glob = "out/mason_step106_smooth_arches_front.png", caption = "Front elevation with rulers: the crown's underside at y 4.5, the openings smooth from crown to springing" },
+  { glob = "out/mason_step106_smooth_arches_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step106_smooth_arches_arch.png", caption = "The first opening close up: top slabs at the crown, a run of blocks half a block lower, a stair a column, a stair on the springing line" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

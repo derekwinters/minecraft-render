@@ -182,6 +182,11 @@ def plan(b, s):
         out.append(View('dock', ('ortho', 'front'), f"{title}: cut along the walkway's outer row, seen from the front",
                         T.on_edges(only(T.dock_labels(b, 'dock'), 'dock', own=True)),
                         {'clip': {'z': (zo, zo), 'x': (d.x - 2, d.x + d.long + 1)}}))
+    if b.arches and b.arches.smooth:                  # the first opening close up: its slabs and stairs
+        x0, x1 = b.arches.spans[0]
+        out.append(View('arch', ('ortho', 'front'), f'{title}: the first opening close up, from the front',
+                        T.on_edges(unique(T.smooth_arch_labels(b) + extra_labels(s, 'arch'))),
+                        {'clip': {'x': (x0 - 3, x1 + 3), 'z': (x.z0, x.z1)}}))
     out += close_ups(b, s, title, only)
     if s.compare:
         out.append(compare_view(b, s, title))
