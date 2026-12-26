@@ -1,0 +1,6 @@
+# The apothecary.mason pictures (python -m blockrender.mason build scenes/greymantle/apothecary/apothecary.mason).
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:apothecary"
+label = "Python: apothecary_kit.py (hood, still, garden, stair, rooms)"
+gap = 4                        # ESTIMATE (view only): blocks between the two plots
+underground = true

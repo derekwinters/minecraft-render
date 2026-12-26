@@ -1,0 +1,8 @@
+# The nether_portal.mason pictures (python -m blockrender.mason build scenes/greymantle/nether-portal/nether_portal.mason).
+title = "Nether portal hall in Mason (nether_portal.mason)"
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:nether_portal"
+label = "Python: nether_portal_kit (portal, buttresses, hood, gable windows, vault fit-out)"
+gap = 4                       # ESTIMATE (view only): blocks between the two plots
+title = "Nether portal hall: the Python hall and the same form in Mason"
+underground = true

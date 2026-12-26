@@ -1,0 +1,7 @@
+# The food_farm.mason pictures (python -m blockrender.mason build scenes/greymantle/food_farm.mason).
+title = "Food farm in Mason (food_farm.mason)"
+[compare]                      # optional extra: the Python farm beside the Mason one
+python = "mason_compare.py:food_farm"
+label = "Python: food_farm.py, plan D (curtain and towers left out)"
+gap = 4                        # ESTIMATE (view only): blocks between the two sites
+title = "Food farm: the Python farm and the same yard in Mason"

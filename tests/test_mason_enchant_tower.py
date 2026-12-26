@@ -21,10 +21,9 @@ from blockrender.mason import compile_file              # noqa: E402
 class MasonEnchantingTower(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        import enchant_tower_mason as M
-        cls.M = M
-        cls.b = compile_file(M.MASON)
-        cls.py = M.python_tower()
+        import mason_compare as M                     # scenes/greymantle: the comparison's Python world
+        cls.b = compile_file(os.path.join(GM, 'enchant_tower.mason'))
+        cls.py = M.enchant_tower()
 
     def test_the_octagon_where_the_pythons_stands(self):
         x = self.b.box

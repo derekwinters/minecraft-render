@@ -1,0 +1,8 @@
+# The stone_arch_bridge.mason pictures (python -m blockrender.mason build scenes/greymantle/bridges/stone-arch/stone_arch_bridge.mason).
+title = "Stone arch bridge in Mason (stone_arch_bridge.mason)"
+[compare]                      # optional extra: the Python bridge beside the Mason one
+python = "../../mason_compare.py:stone_arch_bridge"
+label = "Python: arch_kit.py, the chosen design (castle-wall body, 20-block bays, Derek's arch)"
+underground = true             # the river down to its bed, the piers standing on it
+gap = 4                        # ESTIMATE (view only): blocks between the two sites
+title = "Stone arch bridge: the Python bridge and the same form in Mason"

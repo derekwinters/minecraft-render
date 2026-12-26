@@ -119,6 +119,21 @@ world point. Labels are white rounded boxes stacked in a column at the side
 of the picture without overlapping, with a leader line to the point. Never
 place labels by hand in pixel coordinates.
 
+- `side='auto'` puts a label in the column on the side its point falls;
+  while one column has more than two rows over the other, the auto label
+  nearest the middle moves across (`choose_sides`).
+- Labels in a row at one point and on one side (a long label split in
+  pieces) stay together, in their order.
+- Each column is first ordered by the height of its points; then a label
+  moves to another place in the column whenever that leaves fewer leader
+  lines crossing. The left column is right-aligned, so all its leaders
+  start on one line, as the right column's do.
+- `render(..., layout=[])` fills the list with a `Leader` for each drawn
+  label (box, start, end, and `over`: its pixels over the picture);
+  `leader_crossings(layout)` counts the pairs of leaders that cross, the
+  measure of a tidy layout. `point_hidden(world, camera, p)` tells whether
+  a block stands between a point and the viewer.
+
 ## Style
 
 Keep the house style so every render on the site matches:

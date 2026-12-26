@@ -219,6 +219,10 @@ covered bridge's sides and roof a building `on the bridge`). The **stone
 arch bridge** and the **timber bridge** are written. Gaps found on the
 way: a river and banks under a bridge (ground that isn't flat), buttresses
 and posts on a grid of their own, and an open building's gables closed.
+Both are on the docs site with `mason build` pictures: the iso, the
+front elevation and a comparison with the Python bridge (in front, the
+Mason one behind it), whose differences are the gaps above and the
+stone arches' steps where the Python has Derek's smoothed profile.
 
 Steps 96 to 97 gave Mason what goes inside a yard (#234): crop plots in
 pairs round water (`plots: 2 wide, 8 deep, 3 from left, 4 from front, a
@@ -229,6 +233,8 @@ across 8 from front`), on a site with no building. The **food farm** is
 written and the **animal pens** nearly (its coop is a building on posts
 in a yard with no house). Gaps found on the way: paths that bend, curve
 and climb; two gates in an airlock; a building in a yard with no house.
+Both yards are on the docs site with their iso, front elevation and a
+comparison with the Python build (no section: a yard has no storey).
 
 Steps 98 to 98b gave Mason set-backs that differ side by side (#235,
 `storeys: 3, set back 4 then 3 at the sides, 1 at the front`), a height
@@ -237,7 +243,9 @@ stairs up a set-back tier (#236, `stairs: stone bricks, outside at the
 sides`). The **barracks** is written, `nearly`: its tiers, battered base,
 outside stairs and terrace doors land cell for cell. Gaps found on the
 way: a tier with no windows, and a tier of another block with walls 2
-thick (its kit block).
+thick (its kit block). It is on the docs site with its iso, front
+elevation, section and a comparison with the Python barracks (0.97 of
+Mason's blocks where the Python has one).
 
 Steps 99 to 99b gave Mason corner towers standing out of each wall by
 its own amount (#237, `tower: every corner, 5 wide, 31 tall, standing 1
@@ -246,7 +254,10 @@ and a colonnade (#238, `patio: ..., 6 polished diorite columns`), the
 attic a storey set back at the sides (step 98's word). The **large bank**
 is written, `nearly`: its body, attic, towers and colonnade land cell for
 cell. The gatehouse now says its towers 2 out at the front and flush at
-the sides (Greymantle 64).
+the sides (Greymantle 64). The large bank is on the docs site with its
+iso, front elevation, section and a comparison with the Python bank;
+writing it moved the ladder out of the back-left tower's corner, where
+it had been buried.
 
 Steps 100 to 100b gave `paths:` paths laid leg by leg (#239: `starting
 at 22 from left and 44 from front, then 20 to the front, then 6 to the
@@ -254,7 +265,9 @@ front right`, `rising 3`, `falling 3`) and stairs and junctions (#240: a
 leg climbing a block a block is a flight; a path starting on another a
 crossing or a tee, with its posts). The **path** is written, `nearly`.
 Gaps found on the way: a landing pad at a path's end, a walk of mixed
-blocks, and the mound round a climb (ground that isn't flat).
+blocks, and the mound round a climb (ground that isn't flat). The path
+is on the docs site with its iso (a label for each path, at its middle),
+front elevation and a comparison with the Python showcase.
 
 
 Steps 101 to 101b gave the yard a fountain (#241, `fountain: 4 wide, 4
@@ -262,7 +275,24 @@ deep, 10 from left, 6 from front, stone bricks, polished diorite
 coping`), stores (#242, `stores: 2 wide, 3 deep, 2 from left, 8 from
 front, barrels and hay`, said more than once) and lantern posts at places
 of their own (`lantern posts: at 3 and 12 from left, at 5 and 12 from
-front`). The **gate court** is written, `yes`.
+front`). The **gate court** is written, `yes`, and on the docs site with
+its iso, front elevation and a comparison with the court on its ward
+plot (the ward's pad, lane and route with it).
+
+Steps 102 to 104 gave Mason ground that isn't flat (`ground: cliff 7
+high, 16 back from the front, water 3 deep in front`), a path cut down
+into it (`falling 2`, `in a tunnel`) and a dock (`dock: 3 wide, 46 long,
+..., 4 slips 3 wide, 9 long`). The **cliff dock** is written, `nearly`,
+and on the docs site with its iso, front elevation, the cut close up, a
+section along the path, a cut along the walkway and a comparison with
+`dock.py` moved onto its site, the cliff, water and seabed whole. Inside
+the Python's cliff, 0.99 of Mason's blocks stand where the Python has
+one; the dock, piles and stair notch match cell for cell, the boathouse
+about two thirds (its roof a row lower, no loading bay or hoist). Its
+pictures label the cliff and water (the ground line, at the end of the
+cliff the iso sees), the stair, the parapet on the face and the tunnel,
+the dock's walkway, fingers, slips, piles and rail, the lantern posts and
+the paths line, which no longer repeats its width in brackets.
 
 Steps 105 to 105b gave `ground:` a river (#246, `ground: river 57 wide, 3
 deep, banks 8 high, sloping`): a channel running front to back under a

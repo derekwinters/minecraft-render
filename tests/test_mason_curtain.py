@@ -18,7 +18,7 @@ KIT = os.path.join(ROOT, 'scenes', 'greymantle')
 sys.path.insert(0, ROOT)
 sys.path.insert(0, KIT)
 
-import curtain_mason as M                                # noqa: E402
+import mason_compare as C                               # noqa: E402
 from blockrender.mason import compile_file              # noqa: E402
 
 
@@ -29,8 +29,8 @@ def filled(w):
 class MasonCurtain(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.b = compile_file(M.MASON)
-        cls.py = M.python_curtain()
+        cls.b = compile_file(os.path.join(KIT, 'curtain.mason'))
+        cls.py = C.curtain()
 
     def test_the_ring(self):
         x, r = self.b.box, self.b.run

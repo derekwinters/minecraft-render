@@ -218,7 +218,9 @@ its ward plot (3, 2).
   the style's blocks, weathered walls and steep roofs, and the farmhouse
   cottage and the tavern are written in Mason too
   (`farmhouse_ranch/cottage.mason` and `tavern/tavern.mason`, each rendered
-  beside its Python module by the `*_mason.py` scene next to it). Which
+  beside its Python module by `python -m blockrender.mason build`, from the
+  `.mason` file and its `<stem>.mason.toml` sidecar; the Python side of each
+  comparison comes from `mason_compare.py`). Which
   modules Mason can write next is in `docs/tools/mason-greymantle-inventory.md`.
 - `ward_scene.py` renders the ward 1 modules on their plots (the whole-ward
   views are Jarngard's, `scenes/jarngard/ward1_scene.py`); each module page

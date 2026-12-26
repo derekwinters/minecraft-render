@@ -45,8 +45,8 @@ class MasonWindmill(unittest.TestCase):
         self.assertEqual(self.b.door.cells[0][0], K.FRONT_DOOR[0])
 
     def test_cells_in_common(self):
-        import windmill_mason as M
-        a = {k for k in M.python_windmill(sails=False).blocks if k[1] >= 0}
+        import mason_compare as M                     # scenes/greymantle: the comparison's Python world
+        a = {k for k in M.windmill(sails=False).blocks if k[1] >= 0}
         b = {k for k in self.b.world.blocks if k[1] >= 0}
         self.assertGreater(len(a & b) / len(a | b), 0.65)
 

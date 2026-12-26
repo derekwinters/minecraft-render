@@ -1,0 +1,235 @@
+"""Build everything for Mason files: pictures, the 3D viewer and schematics.
+
+    python -m blockrender.mason build <file-or-folder> [more ...]
+        [--out out] [--views standard|all|iso,front,...] [--jobs N]
+        [--no-exports] [--force] [--list]
+
+For each building file (a folder means every building file in it) it
+writes, with no script of its own:
+
+    <out>/<name>_<view>.png          the pictures pictures.py plans (iso,
+                                     rear, front, section, compare, ...)
+    <out>/<name>_3d/<name>.litematic Litematica schematic
+    <out>/<name>_3d/<name>.nbt       structure-block file (or _tile_*.nbt)
+    <out>/<name>_3d/<name>_viewer.html   the layer-by-layer 3D viewer
+    <out>/<name>_3d/<name>_placement.txt the corner to paste at
+
+`<name>` and the rest come from the file's sidecars (load.py). The same
+files always give the same bytes. Two things keep it quick:
+
+- a picture is drawn again only when something it depends on changed:
+  each output's key (a hash of the building file, its sidecars, its theme,
+  the file it builds on, the library's code and the view) is kept in
+  <out>/_mason/<name>.json, and an output whose key matches and whose file
+  is there is skipped, its time set to now as if written (`--force`
+  draws everything);
+- the pictures of every file are drawn in parallel, one process per core
+  (`--jobs`).
+
+Reference: docs/tools/mason.md, "Pictures from the command line".
+"""
+import argparse
+import glob
+import hashlib
+import json
+import multiprocessing
+import os
+import sys
+import time
+
+from ..export import Placement, export
+from .labels import parent_of, theme_file, REPO
+from .load import load, settings, sources
+from .pictures import draw, plan, select
+from .reading import MasonError
+
+FORMATS = ('litematic', 'nbt', 'html')
+CACHE = '_mason'                 # <out>/_mason/<name>.json: the key of each output written
+_PLANNED = {}                    # {path: (Build, Settings, [View])}, shared with forked workers
+_LIB = None
+
+
+def library_key():
+    """A hash of the library's code and data: a change to any of it draws everything again."""
+    global _LIB
+    if _LIB is None:
+        h = hashlib.sha256()
+        lib = os.path.join(REPO, 'blockrender')
+        for d, dirs, files in sorted(os.walk(lib)):
+            dirs[:] = sorted(x for x in dirs if x != '__pycache__' and x != 'tools')
+            for f in sorted(files):
+                if f.endswith(('.py', '.json', '.html')):
+                    p = os.path.join(d, f)
+                    h.update(os.path.relpath(p, lib).encode() + b'\0')
+                    with open(p, 'rb') as fh:
+                        h.update(fh.read())
+        _LIB = h.hexdigest()
+    return _LIB
+
+
+def _hash_files(h, paths):
+    for p in paths:
+        h.update(os.path.basename(p).encode() + b'\0')
+        with open(p, 'rb') as f:
+            h.update(f.read())
+
+
+def input_key(b, s):
+    """A hash of everything a file's outputs depend on but the view: the file,
+    its sidecars, its theme, the file it builds on, and the library."""
+    h = hashlib.sha256(library_key().encode())
+    parent = s.builds_on or parent_of(s.path)
+    files = [s.path, *s.sidecars, os.path.join(REPO, theme_file(b))] + ([parent] if parent else [])
+    _hash_files(h, [f for f in files if os.path.isfile(f)])
+    h.update(repr(sorted((k, repr(v)) for k, v in vars(s).items() if k != 'sidecars')).encode())
+    return h.hexdigest()
+
+
+def compare_key(s):
+    """A hash of the comparison's Python: every .py file in its folder's tree."""
+    h = hashlib.sha256()
+    folder = s.compare['folder']
+    for d, dirs, files in sorted(os.walk(folder)):
+        dirs[:] = sorted(x for x in dirs if x != '__pycache__')
+        _hash_files(h, [os.path.join(d, f) for f in sorted(files) if f.endswith('.py')])
+    return h.hexdigest()
+
+
+def prepare(path, overrides):
+    """Compile and plan one file (once per process)."""
+    path = os.path.abspath(path)
+    if path not in _PLANNED:
+        b, s = load(path), settings(path, overrides)
+        _PLANNED[path] = (b, s, plan(b, s))
+    return _PLANNED[path]
+
+
+def formats(s):
+    return () if s.exports is False else FORMATS if s.exports is True else tuple(s.exports)
+
+
+def outputs(path, overrides, out, views=None):
+    """[(job, the files it writes, its key)] for one file: one job per picture, and one for the exports."""
+    b, s, vs = prepare(path, overrides)
+    base = input_key(b, s)
+    jobs = []
+    for v in select(vs, views or s.views):
+        key = base + v.name + (compare_key(s) if v.name == 'compare' else '')
+        jobs.append(((path, v.name), [os.path.join(out, f'{s.name}_{v.name}.png')],
+                     hashlib.sha256(key.encode()).hexdigest()))
+    fm = formats(s)
+    if fm:
+        prefix = os.path.join(out, f'{s.name}_3d', s.name)
+        files = [prefix + {'litematic': '.litematic', 'nbt': '.nbt', 'html': '_viewer.html', 'obj': '.obj',
+                           'json': '_blocks.json'}[f] for f in fm] + [prefix + '_placement.txt']
+        if 'nbt' in fm and not os.path.exists(files[list(fm).index('nbt')]):   # a big build: in tiles,
+            files[list(fm).index('nbt'):list(fm).index('nbt') + 1] = sorted(   # kept current with the rest
+                glob.glob(glob.escape(prefix) + '_tile_*.nbt'))
+        jobs.append(((path, '3d'), files, hashlib.sha256((base + '3d' + repr(fm)).encode()).hexdigest()))
+    return s, jobs
+
+
+def run_job(args):
+    """Draw one picture, or write one file's exports -> (job, seconds)."""
+    (path, what), overrides, out = args
+    t = time.perf_counter()
+    b, s, vs = prepare(path, overrides)
+    if what == '3d':
+        p = s.placement
+        place = Placement(offset=tuple(p.get('offset', (0, 0, 0))), rotate=p.get('rotate', 0),
+                          mirror_x=p.get('mirror_x', False))
+        export(b.world, os.path.join(out, f'{s.name}_3d', s.name), formats=formats(s), placement=place,
+               name=s.name, title=s.title, note=f'Built from {os.path.basename(path)} by blockrender.mason',
+               quiet=True)
+    else:
+        v = next(v for v in vs if v.name == what)
+        draw(b, v, os.path.join(out, f'{s.name}_{what}.png'))
+    return (path, what), time.perf_counter() - t
+
+
+def read_cache(out, name):
+    try:
+        with open(os.path.join(out, CACHE, name + '.json')) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def write_cache(out, name, keys):
+    os.makedirs(os.path.join(out, CACHE), exist_ok=True)
+    with open(os.path.join(out, CACHE, name + '.json'), 'w') as f:
+        json.dump(keys, f, indent=1, sort_keys=True)
+        f.write('\n')
+
+
+def build(targets, out='out', views=None, jobs=None, exports=True, force=False, listing=False, quiet=False):
+    """Build every file the targets name -> {path: [files written or kept]}."""
+    t0 = time.perf_counter()
+    overrides = {} if exports else {'exports': False}
+    paths = [os.path.abspath(p) for t in targets for p in sources(t)]
+    todo, kept, made, names = [], {}, {}, {}
+    for path in paths:
+        s, js = outputs(path, overrides, out, views)
+        if s.name in names:
+            raise MasonError(f'{path}: writes the same files as {names[s.name]} ({s.name}_*): '
+                             'give one a name in its sidecar')
+        names[s.name] = path
+        cache = {} if force else read_cache(out, s.name)
+        made[path] = [f for _, files, _ in js for f in files]
+        for job, files, key in js:
+            if listing:
+                continue
+            if cache.get(job[1]) == key and all(os.path.exists(f) for f in files):
+                kept.setdefault(path, []).append(job[1])
+                for f in files:                       # current: as if written now (the render tool
+                    os.utime(f)                       # lists the files a run touched)
+            else:
+                todo.append((job, key, s.name))
+    if listing:
+        for path in paths:
+            print('\n'.join(made[path]))
+        return made
+    os.makedirs(out, exist_ok=True)
+    args = [(job, overrides, out) for job, _, _ in todo]
+    n = max(1, min(jobs or os.cpu_count() or 1, len(args)))
+    if n > 1 and 'fork' in multiprocessing.get_all_start_methods():
+        with multiprocessing.get_context('fork').Pool(n) as pool:   # the workers share the plans
+            done = pool.map(run_job, args, chunksize=1)
+    else:
+        done = [run_job(a) for a in args]
+    took = dict(done)
+    for name in sorted(set(nm for _, _, nm in todo)):   # every output's key, once it is written
+        keys = read_cache(out, name)
+        keys.update({job[1]: key for job, key, nm in todo if nm == name})
+        write_cache(out, name, keys)
+    if not quiet:
+        for path in paths:
+            mine = [(job[1], took[job]) for job, _, _ in todo if job[0] == path]
+            skip = kept.get(path, [])
+            said = ', '.join(f'{w} {t:.1f}s' for w, t in mine) or 'nothing'
+            print(f'{os.path.relpath(path)}: drew {said}' + (f'; unchanged: {", ".join(skip)}' if skip else ''))
+        print(f'{len(paths)} file(s): {len(todo)} output(s) written, '
+              f'{sum(len(v) for v in kept.values())} unchanged, {time.perf_counter() - t0:.1f} s with {n} job(s)')
+    return made
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog='python -m blockrender.mason',
+                                 description='Build the pictures, the 3D viewer and the schematics of Mason files.')
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    bp = sub.add_parser('build', help='build every output of a building file or a folder of them')
+    bp.add_argument('targets', nargs='+', help='a building file (.mason) or a folder of them')
+    bp.add_argument('--out', default='out', help='output folder (default: out)')
+    bp.add_argument('--views', help="'standard' (default), 'all', or names: iso,rear,front,section,compare,...")
+    bp.add_argument('--jobs', type=int, help='processes drawing at once (default: one per core)')
+    bp.add_argument('--no-exports', action='store_true', help='pictures only: no viewer or schematics')
+    bp.add_argument('--force', action='store_true', help='draw every output, changed or not')
+    bp.add_argument('--list', action='store_true', help='print the files it would write, and stop')
+    a = ap.parse_args(argv)
+    views = a.views.split(',') if a.views and ',' in a.views else a.views
+    try:
+        build(a.targets, a.out, views, a.jobs, not a.no_exports, a.force, a.list)
+    except MasonError as e:
+        print(f'error: {e}', file=sys.stderr)
+        return 1
+    return 0

@@ -310,8 +310,13 @@ def _scenes(c, raw, where, bdir, root):
         full = os.path.normpath(os.path.join(bdir, p))
         if os.path.isabs(p) or not _inside(full, bdir):
             c.err(f, f'{p!r} must be a path inside the style folder')
+        elif os.path.isdir(full) or p.endswith('.mason'):   # built by python -m blockrender.mason build
+            if not os.path.exists(full):
+                c.err(f, f'{p!r} does not exist (looked for {_rel(full, root)})')
+            else:
+                out.append(Scene(_rel(full, root), args, env))
         elif not p.endswith('.py'):
-            c.err(f, f'{p!r} must be a .py scene file')
+            c.err(f, f'{p!r} must be a .py scene file, a .mason file or a folder of them')
         elif not os.path.isfile(full):
             c.err(f, f'{p!r} does not exist (looked for {_rel(full, root)})')
         else:

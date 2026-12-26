@@ -1,0 +1,5 @@
+# The tavern.mason pictures (python -m blockrender.mason build scenes/greymantle/tavern/tavern.mason).
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:tavern"
+label = "Python: tavern_kit.py (timber frame, sign, lantern posts)"
+gap = 4                       # ESTIMATE (view only): blocks between the two plots

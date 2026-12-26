@@ -46,8 +46,8 @@ class MasonApothecary(unittest.TestCase):
         self.assertEqual(w.get(8, 0, 7).name, 'dark_oak_door')               # KILN_DOOR, through the shared wall
 
     def test_cells_in_common(self):
-        import apothecary_mason as M
-        a = {k for k in M.python_apothecary().blocks if k[1] >= 0}
+        import mason_compare as M                     # scenes/greymantle: the comparison's Python world
+        a = {k for k in M.apothecary().blocks if k[1] >= 0}
         b = {k for k in self.b.world.blocks if k[1] >= 0}
         self.assertGreater(len(a & b) / len(a | b), 0.6)
 

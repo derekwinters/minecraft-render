@@ -54,8 +54,8 @@ class MasonLighthouse(unittest.TestCase):
         self.assertGreaterEqual(top + 1 + G, K.SILL_Y)
 
     def test_cells_in_common(self):
-        import lighthouse_mason as M
-        a = {k for k in M.python_lighthouse().blocks if k[1] >= 0}
+        import mason_compare as M                     # scenes/greymantle: the comparison's Python world
+        a = {k for k in M.lighthouse().blocks if k[1] >= 0}
         b = {k for k in self.b.world.blocks if k[1] >= 0}
         self.assertGreater(len(a & b) / len(a | b), 0.6)
 

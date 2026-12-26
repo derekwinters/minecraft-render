@@ -1,0 +1,5 @@
+# The lava_house.mason pictures (python -m blockrender.mason build scenes/greymantle/lava_house/lava_house.mason).
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:lava_house"
+label = "Python: cauldron_hall (cauldrons, lava, smelting hall, vent cap)"
+gap = 4                       # ESTIMATE (view only): blocks between the two plots

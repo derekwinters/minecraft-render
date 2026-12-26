@@ -1,0 +1,7 @@
+# The animal_pens.mason pictures (python -m blockrender.mason build scenes/greymantle/animal_pens.mason).
+title = "Animal pens in Mason (animal_pens.mason)"
+[compare]                      # optional extra: the Python pens beside the Mason ones
+python = "mason_compare.py:animal_pens"
+label = "Python: animal_farm_pens.py, option A (animals left out)"
+gap = 4                        # ESTIMATE (view only): blocks between the two sites
+title = "Animal pens: the Python pens and the same yard in Mason"

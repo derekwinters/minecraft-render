@@ -1,0 +1,5 @@
+# The watch_tower.mason pictures (python -m blockrender.mason build scenes/greymantle/watch-tower/watch_tower.mason).
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:watch_tower"
+label = "Python: watch_tower.py (corbelled lookout, bell, well)"
+gap = 6                       # ESTIMATE (view only): blocks between the two plots

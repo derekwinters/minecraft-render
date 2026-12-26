@@ -1,0 +1,8 @@
+# The cliff_dock.mason pictures (python -m blockrender.mason build scenes/greymantle/cliff-dock/cliff_dock.mason).
+title = "Cliff dock in Mason (cliff_dock.mason)"
+[compare]                      # optional extra: the Python cliff dock beside the Mason one
+python = "../mason_compare.py:cliff_dock"
+label = "Python: dock.py (boats, hoist, trees)"
+underground = true             # the cliff, the water and the seabed below the clifftop
+gap = 4                        # ESTIMATE (view only): blocks between the two sites
+title = "Cliff dock: the Python dock and the same form in Mason"

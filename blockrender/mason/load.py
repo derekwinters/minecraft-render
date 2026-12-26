@@ -1,0 +1,164 @@
+"""Load a building file into a compiled Build, and read its picture settings.
+
+The `build` command (cli.py) never reads a building file itself: it asks
+`load(path)`, which picks the reader by the file's extension from
+`LOADERS`. Mason (`.mason`) is the only reader today; another format (a
+YAML reader, say) is one more entry mapping its extension to a function
+that returns a Build.
+
+`settings(path)` gives what the pictures need beyond the building: its
+output name, title, views, extra labels and an optional comparison. They
+come from TOML sidecars, nearest last:
+
+- `mason.toml` in each folder from the style folder (the topmost one up
+  the tree holding a `style.toml`) down to the file's folder: defaults for
+  every file there and below, with `[match."<glob>"]` tables applying to
+  the file names that match;
+- `<stem>.mason.toml` beside the file: that file alone.
+
+Every key is optional; with no sidecar a file gets every default. The
+keys are listed in KEYS, and docs/tools/mason.md ("Pictures from the
+command line") describes them.
+"""
+import fnmatch
+import glob
+import os
+import re
+import tomllib
+from dataclasses import dataclass, field
+
+from .compiler import compile_file
+from .reading import MasonError
+
+LOADERS = {'.mason': compile_file}       # extension -> function(path) -> Build
+
+KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'scale', 'labels', 'compare',
+        'placement', 'match'}
+COMPARE_KEYS = {'python', 'label', 'title', 'camera', 'gap', 'underground'}
+LABEL_KEYS = {'text', 'at', 'side', 'views'}
+NUMBERED = re.compile(r'^([a-z]+?)(\d+)(b?)_(.+)$')   # 'step11b_shed_roof': kind, number, b, what
+
+
+def load(path):
+    """The compiled Build of the building file at `path`, read by the loader
+    for its extension. The Build carries `path` and `folder` too, for labels
+    that name its theme's file."""
+    ext = os.path.splitext(path)[1].lower()
+    if ext not in LOADERS:
+        known = ', '.join(sorted(LOADERS))
+        raise MasonError(f'{path}: no reader for {ext or "a file with no extension"} files (known: {known})')
+    b = LOADERS[ext](path)
+    b.path = os.path.abspath(path)
+    b.folder = os.path.dirname(b.path)
+    return b
+
+
+def sources(target):
+    """The building files a path names: the file itself, or every file a
+    loader reads in a folder (not its subfolders), sorted by name."""
+    if os.path.isdir(target):
+        found = [p for ext in LOADERS for p in glob.glob(os.path.join(target, '*' + ext))]
+        return sorted(found, key=lambda p: os.path.basename(p))
+    if not os.path.isfile(target):
+        raise MasonError(f'{target}: no such file or folder')
+    return [target]
+
+
+@dataclass
+class Settings:
+    """What the pictures of one file need beyond the building itself."""
+    path: str                   # the building file, absolute
+    name: str                   # output name: out/<name>_<view>.png
+    title: str                  # every picture's title starts with it
+    views: object = 'standard'  # 'standard', 'all' or a list of view names
+    exports: object = True      # True, False, or a list of formats (litematic, nbt, html, obj, json)
+    focus: str = ''             # 'theme': only the lines a theme gave, and the pair beside its parent
+    builds_on: str | None = None   # the file it builds on: only its new lines are labelled
+    scale: float | None = None  # px per block in the isometric views (default: fit the canvas)
+    labels: list = field(default_factory=list)   # extra labels: {text, at, side, views}
+    compare: dict | None = None # {python: 'file.py:function', label, title, camera, gap, underground}
+    placement: dict = field(default_factory=dict)   # {offset: [x, y, z], rotate: 0..3, mirror_x}
+    sidecars: list = field(default_factory=list)    # the TOML files read, nearest last
+
+
+def style_root(folder):
+    """The style folder above `folder`: the topmost folder in its chain holding
+    a style.toml (a module's own leftover manifest does not stop it), or `folder`."""
+    found, d = folder, folder
+    while True:
+        if os.path.isfile(os.path.join(d, 'style.toml')):
+            found = d
+        up = os.path.dirname(d)
+        if up == d:
+            return found
+        d = up
+
+
+def _read(path):
+    with open(path, 'rb') as f:
+        try:
+            data = tomllib.load(f)
+        except tomllib.TOMLDecodeError as e:
+            raise MasonError(f'{path}: {e}') from None
+    bad = sorted(set(data) - KEYS)
+    if bad:
+        raise MasonError(f'{path}: unknown key {bad[0]!r} (known: {", ".join(sorted(KEYS))})')
+    if 'compare' in data:
+        bad = sorted(set(data['compare']) - COMPARE_KEYS)
+        if bad or 'python' not in data['compare']:
+            raise MasonError(f"{path}: compare needs python = 'file.py:function'"
+                             + (f'; unknown key {bad[0]!r}' if bad else ''))
+        data['compare'] = dict(data['compare'], folder=os.path.dirname(os.path.abspath(path)))
+    for lb in data.get('labels', []):
+        if set(lb) - LABEL_KEYS or 'text' not in lb or len(lb.get('at', ())) != 3:
+            raise MasonError(f"{path}: a label is {{text = '...', at = [x, y, z], side = 'left', views = ['iso']}}")
+    return data
+
+
+def fields(path):
+    """The placeholders a title or name may use, from the file name."""
+    stem = os.path.splitext(os.path.basename(path))[0]
+    m = NUMBERED.match(stem)
+    words = stem.replace('_', ' ')
+    return {'stem': stem, 'file': os.path.basename(path), 'words': words[:1].upper() + words[1:],
+            'kind': m[1] if m else '', 'number': f'{int(m[2])}{m[3]}' if m else '',
+            'what': m[4].replace('_', ' ') if m else words}
+
+
+def settings(path, overrides=None):
+    """The Settings of the building file at `path`: the defaults, then each
+    sidecar from the style folder down, then `overrides` (from the command line)."""
+    path = os.path.abspath(path)
+    folder = os.path.dirname(path)
+    top = style_root(folder)
+    chain, d = [], folder
+    while True:                                       # the folders from the file's up to the style's
+        chain.append(d)
+        if d == top or os.path.dirname(d) == d:
+            break
+        d = os.path.dirname(d)
+    got, read = {}, []
+    base = os.path.basename(path)
+    for d in reversed(chain):
+        p = os.path.join(d, 'mason.toml')
+        if os.path.isfile(p):
+            data = _read(p)
+            read.append(p)
+            for pattern, more in sorted(data.pop('match', {}).items()):
+                if fnmatch.fnmatch(base, pattern):
+                    data.update(more)
+            got.update(data)
+    own = os.path.splitext(path)[0] + '.mason.toml'
+    if os.path.isfile(own):
+        data = _read(own)
+        data.pop('match', None)
+        got.update(data)
+        read.append(own)
+    got.update({k: v for k, v in (overrides or {}).items() if v is not None})
+    f = fields(path)
+    name = got.pop('name', '{stem}').format(**f)
+    title = got.pop('title', '{words} in Mason ({file})').format(**f)
+    builds_on = got.pop('builds_on', None)
+    if builds_on:
+        builds_on = os.path.normpath(os.path.join(folder, builds_on))
+    return Settings(path, name, title, builds_on=builds_on, sidecars=read, **got)
