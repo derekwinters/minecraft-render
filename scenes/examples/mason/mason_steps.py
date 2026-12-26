@@ -324,7 +324,10 @@ def _labels(b, view):
         ty = tb.storey_base(x.storeys)
         if b.tower.outside and not top:               # its own walls from the ground: beside its window
             tx, ty = tb.x0 + 1.5, tb.base + 1.5
-        out.append(L(line(b, 'tower', f'walls to y = {tb.top}'),
+        if b.tower.corbelled:                         # hung off the corner: its front face
+            ty = tb.base
+        out.append(L(line(b, 'tower', f'walls y = {tb.base} to {tb.top}, on corbels at y = {tb.base - 1}'
+                          if b.tower.corbelled else f'walls to y = {tb.top}'),
                      (tx, b.tower.roof_y + 1, (tb.z0 + tb.z1 + 1) / 2) if top else (tx, ty + 1, tb.z0), side='left'))
         if not top:                                   # from above, its roof is where the tower is
             out.append(L(f"Tower roof: {'spire, its point' if b.tower.spire else 'hip, top'} at y = {b.tower.roof_y}",

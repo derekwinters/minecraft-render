@@ -4309,6 +4309,39 @@ class RefinementAfterStep77(unittest.TestCase):
                              .roof.crow_block, 'polished_diorite', said)
 
 
+class Step78CorbelledTurrets(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step78_corbelled_turrets.mason'))
+
+    def test_a_turret_off_each_front_corner(self):
+        b, x, w = self.b, self.b.box, self.b.world
+        t = b.tower
+        self.assertTrue(t.corbelled)
+        self.assertEqual([(k.x0, k.z0, k.x1, k.z1) for k in t.boxes],
+                         [(x.x0 - 1, x.z0 - 1, x.x0 + 1, x.z0 + 1), (x.x1 - 1, x.z0 - 1, x.x1 + 1, x.z0 + 1)])
+        k = t.boxes[0]
+        self.assertEqual((k.base, k.top), (x.top - 2, x.top + 3))                # 3 under the eaves, 3 over
+        c = w.get(x.x0, k.base - 1, x.z0 - 1)
+        self.assertEqual((c.name, c.props.get('half')), ('stone_brick_stairs', 'top'))   # its corbels
+        self.assertIsNone(w.get(x.x0, k.base - 2, x.z0 - 1))                    # nothing under them
+        self.assertEqual(w.get(x.x0 - 1, k.top, x.z0 - 1).name, 'stone_bricks')
+        self.assertEqual(t.roof_y, 16)
+
+    def test_said_other_ways_and_errors(self):
+        two = 'box: 7 wide, 9 deep, 4 tall\nstoreys: 2\nroof: gable, oak\n'
+        for said, block in (('on corbels', ''), ('corbelled out', ''), ('on deepslate brick corbels', 'deepslate_bricks'),
+                            ('corbelled on deepslate bricks', 'deepslate_bricks')):
+            t = compile_text(two + f'tower: front left, 3 wide, 6 tall, {said}\n').tower
+            self.assertEqual((t.corbelled, t.corbel_block), (True, block), said)
+        for said, msg in (('front left, 3 wide, 3 storeys, corbelled', 'say how tall its walls are'),
+                          ('front left, 3 wide, corbelled', 'how tall'),
+                          ('front left, 3 wide, 6 tall, corbelled, outside', 'not both'),
+                          ('front left, 6 wide, 6 tall, corbelled', 'leaves 2 blocks')):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text(two + f'tower: {said}\n')
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

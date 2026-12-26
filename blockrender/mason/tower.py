@@ -15,6 +15,10 @@ box's storeys.
 
 `tower: front left and back right, 3 wide, 3 storeys` (or `every corner`,
 `the front corners`) raises one in each corner named, all alike.
+
+`tower: front left, 3 wide, 6 tall, corbelled, spire` hangs a turret off
+the corner instead (a bartizan): a block out of both walls, its walls 6
+rows from 3 under the eaves to 3 over them, on a ring of corbels.
 """
 import dataclasses
 import itertools
@@ -23,7 +27,8 @@ from dataclasses import dataclass
 
 from .box import Box, build_shell
 from .geometry import _door_spot, _spread, _storey, _walls
-from .reading import OUT, _err, _flag, _no_stray_not, _phrases, _sizes, _spot
+from .reading import OUT, _block, _err, _flag, _no_stray_not, _phrases, _sizes, _spot
+from ..palette import PALETTE, STAIRS_FOR
 from .roof import Roof, _roof_on, _spire_on, check_spire
 
 
@@ -31,6 +36,7 @@ CORNERS = ('front left', 'front right', 'back left', 'back right')
 EVERY = r'(?:(?:at|in) )?(?:every|each|all(?: four)?|the four|four) corners?'    # 'every corner'
 PAIR = r'(?:(?:at|in) )?(?:the |both )?(front|back|left|right) (?:two )?corners'   # 'the front corners'
 OUTSIDE = ('outside', 'outside the box', 'outside the house', 'beside the box', 'beside the house')   # the mark, other names
+CORBELLED = ('corbelled', 'corbelled out', 'corbelled out 1', 'on corbels', 'corbelled out of the corner')
 
 
 @dataclass
@@ -47,6 +53,9 @@ class Tower:
     doorway: tuple = ()   # outside: (x of the box's wall, x of the tower's, z) of the doorway between, set when laid out
     places: tuple = ()    # every corner it stands in ('front left', 'back right'); () means `place` alone
     boxes: list = None    # each tower as a box, set when built
+    corbelled: bool = False   # a turret hung off the corner on corbels, a block out of both walls
+    tall: int = 0         # a corbelled turret's walls, in rows: half under the eaves, half over
+    corbel_block: str = ''   # its corbels' block; '' : the walls'
 
     right = property(lambda self: 'right' in self.place)
     back = property(lambda self: 'back' in self.place)
@@ -64,7 +73,19 @@ def read_tower(src, n, value):
     example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', [], 0, []
     spire, value = _flag(src, n, value, ('spire', 'with a spire', 'a spire', 'spire roof', 'cone', 'spired'))
     outside, value = _flag(src, n, value, OUTSIDE)
-    _no_stray_not(src, n, value, ['spire', 'outside'])
+    corbel_block, parts = '', []
+    for p in _phrases(value):       # 'on deepslate brick corbels', 'corbelled on deepslate bricks'
+        m = re.fullmatch(r'(?:corbell?ed(?: out)? )?on (?:an? )?(.+?)(?: corbels?)?', p)
+        if m and (p.startswith('corbel') or p.endswith('corbels') or p.endswith('corbel')) and m[1] != 'corbels':
+            corbel_block, p = _block(src, n, m[1]), 'corbelled'
+        parts.append(p)
+    corbelled, value = _flag(src, n, ', '.join(parts), CORBELLED)
+    _no_stray_not(src, n, value, ['spire', 'outside', 'corbelled'])
+    tall = 0
+    for p in _phrases(value) if corbelled else ():
+        t = re.fullmatch(r'(\d+)(?: blocks?| rows?)? (?:tall|high)', p)
+        if t:
+            tall, value = int(t[1]), ', '.join(q for q in _phrases(value) if q != p)
     for p in _phrases(value):
         if re.search(r'\b(against|in front|next to)\b', p):
             _err(src, n, "name the corner: a tower outside stands at it, against that side wall, like "
@@ -88,11 +109,20 @@ def read_tower(src, n, value):
         _err(src, n, f"which corner? 'front left', 'front right', 'back left' or 'back right', like '{example}'")
     if outside and len(where) > 1:
         _err(src, n, "a tower outside stands at one corner so far: name one, or leave out 'outside'")
-    if not storeys:
+    if corbelled and (storeys or outside):
+        _err(src, n, "a corbelled turret hangs off the corner, half under the eaves and half over: say how tall its "
+                     "walls are, like 'tower: front left, 3 wide, 6 tall, corbelled'" if storeys else
+                     "a tower is corbelled out of its corner or stands outside the box, not both")
+    if corbelled and tall < 2:
+        _err(src, n, "how tall are the turret's walls? Write it like 'tower: front left, 3 wide, 6 tall, corbelled'")
+    if corbel_block and not corbelled:
+        _err(src, n, "the corbels carry a corbelled turret: write it like 'tower: front left, 3 wide, 6 tall, corbelled'")
+    if not storeys and not corbelled:
         _err(src, n, f"how many storeys, counted from the ground? Write it like '{example}'")
     where = sorted(where, key=CORNERS.index)
     return Tower(where[0], _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire),
-                 outside=bool(outside), places=tuple(where) if len(where) > 1 else ())
+                 outside=bool(outside), places=tuple(where) if len(where) > 1 else (), corbelled=bool(corbelled),
+                 tall=tall, corbel_block=corbel_block)
 
 
 def check_tower(box, tower, fail):
@@ -149,6 +179,9 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
         return
     right, back, t = tower.right, tower.back, tower.wide
     fail = lambda _, msg: _err(src, n, msg)
+    if tower.corbelled:
+        build_turret(src, n, w, box, tower, roof)
+        return
     if tower.outside:                                   # from the ground, beside the box
         tb = tower.box
         build_shell(w, tb, plinth)
@@ -195,3 +228,38 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
         r = Roof('spire' if tower.spire else 'hip', roof.block, steep=roof.steep, flush=roof.flush and not tower.spire)
         (_spire_on if tower.spire else _roof_on)(w, tb, r)
         tower.roof_y = r.ridge_y
+
+
+def build_turret(src, n, w, box, tower, roof):
+    """A corbelled turret: a square a block out of both walls at its corner,
+    the rest over the box's corner, its walls (the top storey's block) from
+    half their height under the box's top row to half over, on a ring of
+    upside-down stairs under them (as the greymantle tower houses'
+    `parts.turret`), with a hip roof or a spire of the roof's block."""
+    t, top = tower.wide, box.storey_box(box.storeys - 1)
+    if not 3 <= t <= min(top.width, top.depth) - 2:
+        _err(src, n, f'a corbelled turret is at least 3 wide and leaves 2 blocks of the wall beside it: here 3 to '
+                     f'{min(top.width, top.depth) - 2}')
+    if box.jetty or box.upper:
+        _err(src, n, f"a {'jettied house' if box.jetty else 'house with a half storey'} can't have a turret so far")
+    x0 = top.x1 - t + 2 if tower.right else top.x0 - 1
+    z0 = top.z1 - t + 2 if tower.back else top.z0 - 1
+    tb = tower.box = dataclasses.replace(box, x0=x0, z0=z0, width=t, depth=t, base=box.top + 1 - tower.tall // 2,
+                                         height=tower.tall, storeys=1, upper=0, jetty=0, setback=0)
+    walls = box.walls_of(box.storeys - 1)
+    block = tower.corbel_block or walls
+    stairs = STAIRS_FOR.get(block, block + '_stairs')
+    for x in range(tb.x0, tb.x1 + 1):
+        for z in range(tb.z0, tb.z1 + 1):
+            if x in (tb.x0, tb.x1) or z in (tb.z0, tb.z1):
+                facing = '+z' if z == tb.z0 else '-z' if z == tb.z1 else '+x' if x == tb.x0 else '-x'
+                w.put(x, tb.base - 1, z, stairs if stairs in PALETTE else block,
+                      **({'facing': facing, 'half': 'top'} if stairs in PALETTE else {}))
+                w.fill(x, tb.base, z, x, tb.top, z, walls)
+    if tower.spire:
+        check_spire(tb, None, lambda _, msg: _err(src, n, msg), what='turret')
+    if roof:
+        r = Roof('spire' if tower.spire else 'hip', roof.block, steep=roof.steep)
+        (_spire_on if tower.spire else _roof_on)(w, tb, r)
+        tower.roof_y = r.ridge_y
+
