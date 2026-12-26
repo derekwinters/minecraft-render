@@ -2,8 +2,13 @@
 
     python -m blockrender.mason build <file-or-folder> [more ...]
         [--out out] [--views standard|all|iso,front,...] [--jobs N]
-        [--no-exports] [--force] [--list]
-    python -m blockrender.mason to-yaml house.mason [-o house.mason.yaml]
+        [--no-exports] [--force] [--list] [--debug]
+    python -m blockrender.mason to-yaml house.mason [-o house.mason.yaml] [--debug]
+
+Every file is checked first (check.py): each mistake in every file is
+said on a line of its own (file:line:column, the building, the key, what
+is allowed), and nothing is built. `--debug` shows the Python traceback
+of an error.
 
 A building file is Mason lines (`.mason`) or Mason's YAML form
 (`.mason.yaml`, `.mason.yml`); `to-yaml` writes the second from the first.
@@ -44,6 +49,7 @@ from ..export import Placement, export
 from .labels import parent_of, theme_file, REPO
 from .load import load, settings, sources
 from .pictures import draw, plan, select
+from .check import MasonErrors, check_file
 from .reading import MasonError
 from .yaml_form import to_yaml
 
@@ -219,6 +225,7 @@ def build(targets, out='out', views=None, jobs=None, exports=True, force=False, 
 
 def _to_yaml(a):
     """`to-yaml`: a .mason file's YAML form (yaml_form.py), which builds the same blocks."""
+    checked(a.file)
     with open(a.file, encoding='utf-8') as f:
         text = to_yaml(f.read(), os.path.basename(a.file))
     if a.out:
@@ -229,7 +236,16 @@ def _to_yaml(a):
     return 0
 
 
+def checked(*targets):
+    """Check every building file the targets name (check.py) before any is
+    built: every mistake in every file, at once."""
+    problems = [p for t in targets for path in sources(t) for p in check_file(path)]
+    if problems:
+        raise MasonErrors(problems)
+
+
 def _build(a):
+    checked(*a.targets)
     views = a.views.split(',') if a.views and ',' in a.views else a.views
     build(a.targets, a.out, views, a.jobs, not a.no_exports, a.force, a.list)
     return 0
@@ -253,9 +269,24 @@ def main(argv=None):
     tp.add_argument('file', help='the .mason file')
     tp.add_argument('-o', '--out', help='write to this file (a .mason.yaml), not to the screen')
     tp.set_defaults(run=_to_yaml)
+    for p in (bp, tp):
+        p.add_argument('--debug', action='store_true', help='show the Python traceback of an error')
     a = ap.parse_args(argv)
     try:
         return a.run(a)
+    except MasonErrors as e:
+        for p in e.problems:
+            print(f'error: {p}', file=sys.stderr)
+        files = len({p.src for p in e.problems})
+        print(f'{len(e.problems)} mistake(s) in {files} file(s); nothing was built', file=sys.stderr)
+        return 1
     except MasonError as e:
+        if a.debug:
+            raise
         print(f'error: {e}', file=sys.stderr)
+        return 1
+    except Exception as e:   # a bug, or a file the system can't read: one line, the traceback on --debug
+        if a.debug:
+            raise
+        print(f'error: {type(e).__name__}: {e} (run again with --debug for the traceback)', file=sys.stderr)
         return 1

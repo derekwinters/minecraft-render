@@ -176,9 +176,9 @@ buildings:
   a list, one item per line: `tower:` then `- front left, 3 wide` and
   `- back right, 3 wide` under it.
 - A key Mason doesn't know is a mistake, as a Mason word is, with its line
-  number: `house.mason.yaml:12: unknown word 'colour'`. So is a key on the
-  wrong level (`box:` at the top), a mapping part a word doesn't have, and
-  any YAML beyond what Mason reads.
+  number. So is a key on the wrong level (`box:` at the top), a mapping
+  part a word doesn't have, and any YAML beyond what Mason reads
+  ("Errors", below).
 - Mason reads only a small part of YAML, with no library: `key: value`
   lines, lists of `- ` items, `{ }` and `[ ]` of plain values on one line,
   `#` notes, and values plain or in quotes. Anchors, tags, text over
@@ -192,6 +192,34 @@ buildings:
 `scenes/greymantle/farmhouse_ranch/cottage.mason.yaml` is the greymantle
 cottage written this way, and `step113_yaml.mason.yaml` is a step file in
 the YAML form.
+
+## Errors
+
+`python -m blockrender.mason build` and `to-yaml` check every file before
+building anything (`blockrender/mason/check.py`). Each mistake is one line:
+the file, the line and column, the building, the key, what is wrong, and
+what is allowed or the nearest word meant. Every mistake in every file is
+said at once, then the command stops with exit status 1 and builds nothing:
+
+```
+error: house.mason.yaml:25:5: in the shed, 'windwos:': unknown key 'windwos'. Did you mean 'windows'? A building's keys: box, wall run, bridge, ...
+error: house.mason.yaml:27:19: in the shed, 'roof:': 'pointy' is not a roof style. Roof styles: gable, hip, shed, flat, spire (or hipped, lean-to, lean to, cone, steeple)
+error: house.mason.yaml:31:19: in the room, 'at:': there is no building called 'barn' to stand against. Buildings in this file: house, shed, room, workshop
+3 mistake(s) in 1 file(s); nothing was built
+```
+
+The check reads each key (or line) with its word's own reader, so its
+words, parts and styles are the readers' own, and a file that builds
+passes it. Beyond one key it checks a building named twice, a key said
+twice under two names (`storeys:` and `stories:`), a building standing
+against, over, or opening into one the file doesn't have, `on the bridge`
+with no bridge, and a sidecar's `builds_on` naming no file. In the YAML
+form it also says when a key is written the line form's way (`shed walls:`
+in the shed's entry is `walls:`). YAML itself it can't read (a tab, a bad
+indent) stops at that line. The line form gets the same checks, a line at
+a time. A mistake only the whole build shows (a building too big for its
+site) still comes from the compiler, one at a time. No error prints a
+Python traceback; `--debug` shows it.
 
 ## Words
 
@@ -2824,7 +2852,7 @@ python -m blockrender.mason to-yaml house.mason -o house.mason.yaml
 
 | Command | What |
 |---|---|
-| `build <file-or-folder> [more ...]` | every output of each file (below); a folder means each `.mason`, `.mason.yaml` and `.mason.yml` file in it, not its subfolders. Options: `--out DIR` (default `out`), `--views standard\|all\|iso,front,...`, `--jobs N` (default one per core), `--no-exports` (pictures only), `--force` (draw unchanged outputs too), `--list` (print what it would write, and stop) |
+| `build <file-or-folder> [more ...]` | every output of each file (below); a folder means each `.mason`, `.mason.yaml` and `.mason.yml` file in it, not its subfolders. Options: `--out DIR` (default `out`), `--views standard\|all\|iso,front,...`, `--jobs N` (default one per core), `--no-exports` (pictures only), `--force` (draw unchanged outputs too), `--list` (print what it would write, and stop), `--debug` (show an error's Python traceback); every file is checked first ("Errors", above) |
 | `to-yaml <file.mason> [-o FILE]` | the file's YAML form, printed, or written to `FILE` (a `.mason.yaml`); it builds the same blocks ("The YAML form", above) |
 
 A YAML file is named and found like a `.mason` file: its name without
