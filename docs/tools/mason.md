@@ -1395,6 +1395,57 @@ What differs, or the Python butcher has that Mason can't say yet:
 | The window in the west wall at z 6 and the loft's at Y 98; Mason spreads it to z 7, a block above the floor | windows placed each on its own |
 | The walled back yard with its double gate, the hoist, the meat, the smoker feed, racks and the rooms | `yard: ..., walled at the back`; decor; a `room:` word |
 
+## Toward greymantle: the stable
+
+The ninth greymantle module written in Mason is the stable,
+`scenes/greymantle/stable/stable.mason`, beside the Python stable (the
+form `castlekit/forms/stable_paddock.py`, its sizes in
+`styles/greymantle.json` and `buildings/stable.json`'s "corner" variant;
+unchanged). Steps 64 and 65 gave it its open front's posts and its
+paddock fence:
+
+```
+theme: greymantle
+site: 1x2 chunks
+at: 2 from left, 23 from front
+box: 12 wide, 5 deep, 3 tall, 1 tall upstairs
+storeys: 2
+walls: open at the front, spruce log posts every 3 from the right in the open front
+corners: stone bricks
+floor: smooth stone, spruce upstairs
+windows: 3 at the back
+roof: gable, not steep
+yard: grass, gravel lane 2 wide, oak fence along the front and left, gate
+```
+
+(the file adds a note on each line naming the Python measurement it
+follows). Both are in the module's own frame, 16 x 32, y 0 the walking
+level. `python -m blockrender scenes/greymantle/stable/stable_mason.py`
+renders it, with `out/stable_mason_compare.png` beside the Python
+stable.
+
+What matches: the 12 x 5 range at x 2..13, z 23..27; the theme's
+weathered stone bricks on a cobblestone foot round the end and back
+walls, to y 4; the open front with spruce log posts at x 4, 7 and 10
+from the ground to the eaves and a spruce log lintel across it at y 2;
+the smooth stone floor and the loft's spruce floor at y 3; a low slate
+gable along x, its ridge at y 7 and its front eave a block out over the
+front at y 4; the paddock's oak fence on z 2 and up the west side (x 2)
+into the range's corner, none on the east side or behind the range; an
+oak gate in the front fence.
+
+What differs, or the Python stable has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The loft's front above the lintel: spruce planks between the posts (y 3..4); Mason's floor edge is the walls' stone (y 3) and the top beam spruce (y 4) | `walls: ..., spruce planks over the open front` |
+| The tack bay's door in the open front (x 3) and a gate pair in each stall | an open wall has no door so far: `door: front, in the open front` |
+| The verges flush with the gables and the back eave flush with the back wall; Mason's roof overhangs a block all round (only the front's matches) | `roof: ..., flush at the back and sides` |
+| The back windows over each stall's first block (x 5, 8, 11); Mason spreads them to 4, 8 and 11 | windows placed each on its own |
+| The paddock gate 2 wide at x 9..10, with lantern posts; Mason's is 1 wide where the path would come in, in the middle of the range (x 7) | `yard: ..., 2 wide gate 2 right of the middle` |
+| The hay door in the west gable; the tack partition, stall dividers, hay, troughs, lanterns, the ladder at the front | decor; later a `room:` word |
+| The grazed ground, the trough, the hay rack, the shade trees, the horses; the lane is the ward's pad | decor |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -4194,4 +4245,25 @@ at the house, its gate where the path comes in.
 | `along the front, left and right` in the reference | left out | `and` is a comma, so the line would read 'left' as a ground; two places joined by `and` (or `the sides`) is what the line takes. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 21: the stable
+
+Steps 64 and 65 let the stable be written: its open front on spruce
+posts, and its paddock fence on two sides running into the range; see
+[Toward greymantle: the stable](#toward-greymantle-the-stable).
+
+| Choice | Why |
+|---|---|
+| `box: 12 wide, 5 deep, 3 tall, 1 tall upstairs` with `storeys: 2` | `wall_h` 4 over the base course is walls y 0..4; `loft_y` 3 puts the loft floor at y 3, a half storey of one row above it. |
+| `walls: open at the front, spruce log posts every 3 from the right in the open front` | The open timber front: the posts at the partition and the stall dividers, counted from the right corner (the tack bay is the odd one at the left), and the lintel of the same timber at the ground storey's top row. |
+| `corners: stone bricks` | The end walls' stone runs round the corners; the theme's dark oak posts would stand at them. |
+| `roof: gable, not steep` | A low gable, a row a block: the ridge at y 7 as the Python's, the front eave over the stall front. |
+| `yard: grass, gravel lane 2 wide, oak fence along the front and left, gate` | The fence role (oak) on the usable area's edge (z 2, x 2), into the range's corner; the east side is the ward's curtain. The lane is the ward's border round the module. |
+
+`tests/test_mason_stable.py` checks the range, the loft floor, the posts
+and lintel, the gable's ridge and front eave, and the paddock's fence
+against the Python form. A rule changed on the way (step 64's fix):
+a post in an open wall stands from the floor to the top beam, through the
+foot's row and the floor's edge. Blocks that changed on purpose: none in
+any other file.
 

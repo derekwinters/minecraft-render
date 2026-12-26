@@ -84,6 +84,17 @@ outputs = [
 ]
 
 [[render]]
+id = "stable-mason"
+title = "Stable in Mason (the ninth greymantle module in the Mason language)"
+scene = ["stable/stable_mason.py"]
+outputs = [
+  { glob = "out/stable_mason_compare.png", caption = "The Python stable (left) and the same form written in Mason, stable.mason (right): the 12 x 5 stone range open at the front on spruce posts, the hay loft under a low slate gable, the paddock fenced on the front and the west side into the range; no stalls, tack, hay, trough, rack or trees" },
+  { glob = "out/stable_mason_iso.png", caption = "The Mason stable; each label quotes its line of stable.mason" },
+  { glob = "out/stable_mason_back.png", caption = "From behind: the stall windows in the back wall and the stone corners" },
+  { glob = "out/stable_mason_front.png", caption = "Front elevation with rulers: the spruce posts every 3 from the right, the beam at y 2, the loft floor's edge and the top beam" },
+]
+
+[[render]]
 id = "watch-tower-mason"
 title = "Watch tower in Mason (the seventh greymantle module in the Mason language)"
 scene = ["watch-tower/watch_tower_mason.py"]

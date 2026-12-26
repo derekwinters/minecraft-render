@@ -26,7 +26,7 @@ numbers are the open GitHub issues for a gap.
 | Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | yes (done: `butcher/butcher.mason`, the smokehouse a second building) | the 3-wide open shop window and stall, the pentice, a door each moved on its own, the walled back yard, the 3 x 3 stack over both roofs |
 | Nether portal hall | 9 x 6 hall crossed by a taller 7 x 5 bay | nearly | a taller cross wing, buttresses |
 | Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly (basic form: `watch-tower/watch_tower.mason`, with its walled yard and its shed open on posts) | top storey stepping out all round, the lookout's roof on posts over the deck |
-| Stable | 12 x 5 range, open timber front, low gable, loft; paddock | yes (`walls: ..., open at the front, posts every 3`) | the paddock's fence on one side of the yard, posts in the open front only |
+| Stable | 12 x 5 range, open timber front, low gable, loft; paddock | yes (done: `stable/stable.mason`, its paddock fenced on two sides) | the loft's plank front, the tack door in the open front, flush verges and back eave, the 2-wide gate |
 | Tall tower house | four storeys, crow-stepped gables, corner turrets | nearly | crow steps, turrets at several corners #185 |
 | Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly | towers at several corners, portico #155 |
 | Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | towers at several corners, colonnade, buttresses (the attic is a set-back storey now) |
@@ -48,7 +48,7 @@ numbers are the open GitHub issues for a gap.
 | Timber bridge | covered bridge on stone piers | no | a bridge, open building on posts |
 | Path | 5-wide path network with posts | no | a path network on its own, off a house |
 
-**7 yes, 8 nearly, 16 no** (31 modules). Written in Mason so far: six of the `yes` (all but the stable) and two `nearly` in their basic form (the ward keep and the watch tower, with its shed).
+**7 yes, 8 nearly, 16 no** (31 modules). Written in Mason so far: all seven of the `yes` and two `nearly` in their basic form (the ward keep and the watch tower, with its shed).
 
 ## Missing words, most needed first
 
@@ -101,6 +101,8 @@ Two buildings on one site (#195: lines named for the building, `shed
 box: ...`, `smokehouse at: right of the house`) and open walls on posts
 (#199: `walls: open`, `open at the front`) are words now: the watch
 tower has its shed and the **butcher** is written, shop and smokehouse.
-Next, the **stable** needs no new word, and the **apiary** only a fence
-that runs into its lean-to.
+The **stable** is written: posts in its open front only, counted from
+the right (step 64), and its paddock's fence on the front and left sides,
+ending where it meets the range (step 65). Next, the **apiary** needs
+only its fence to end in line with its lean-to's front.
 
