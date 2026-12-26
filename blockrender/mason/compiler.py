@@ -51,6 +51,7 @@ from .walls import (build_buttresses, build_band, build_quoins, check_thick, thi
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
 from .plan import check_plan, check_plan_door
+from .over import Over, joined, lay_out as lay_out_over
 from .others import check_on_roof, check_other, footprint, in_order, open_between, stand_beside
 from .words import read_any
 from . import plots as PL
@@ -141,8 +142,10 @@ def compile_text(text, src='<text>', folder=None):
     for title in in_order(src, groups):                 # a building against another after it
         mine = groups[title]
         check_other(src, title, mine, groups)
+        if isinstance(mine['at'][1], Over):             # over the plan of the buildings joined to the one it names
+            mine['at'][1].under = joined(mine['at'][1].who, facts, groups)
         others[title] = _house(src, mine, looks, name, site, title, house, others)[0]
-        if site.ground and not others[title].on_roof and check_level(src, mine[next(w_ for w_ in ('at', 'box') if w_ in mine)][0], site,
+        if site.ground and not others[title].on_roof and not isinstance(others[title].at, Over) and check_level(src, mine[next(w_ for w_ in ('at', 'box') if w_ in mine)][0], site,
                                        footprint(others[title]), title) != site.ground.datum:
             _err(src, mine['at'][0] if 'at' in mine else mine['box'][0],
                  f"the {title} stands on another level than the house: every building stands on the house's "
@@ -163,6 +166,10 @@ def compile_text(text, src='<text>', folder=None):
         reshape(w, site, ground, before)
     _yard_parts(src, facts, house, looks)
     return house
+
+
+OVER_NOT = ('raised', 'sunk', 'cellar', 'wing', 'door', 'passage', 'jetty', 'patio', 'balcony', 'tower', 'chimney',
+            'open to')   # what a building over others can't have so far (over.py)
 
 
 YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'dock')   # what stands in a yard (a dock: on its water)
@@ -297,6 +304,16 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     box, wing = got['box'], got.get('wing')
     on_roof = got.get('at') == 'roof'                   # on the house's deck (others.py)
     at = got.get('at')
+    over = at if isinstance(at, Over) else None         # over part of the plan (over.py)
+    if over:
+        if not house:
+            fail('at', "the house stands on the ground: 'over the house' is for a second building")
+        for word in OVER_NOT:
+            if word in got:
+                fail(word, f"a building over others has no {word.replace('_', ' ')} so far: it is a storey "
+                           f"(or more) on the buildings under it, reached by its ladder")
+        x0, z0, over_base = lay_out_over(house, others, got['box'], over, fail)
+        got['at'] = (x0, z0)
     if isinstance(at, (str, Against)):                  # 'right of the house', 'against the house, back right'
         if not house:
             fail('at', "the house stands on its own: say where, like 'at: 4 from left, 5 from front' or "
@@ -339,6 +356,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     set_floor_level(box, wing, plinth, sunk, line, fail)
     if on_roof:                                         # its floor the deck's slabs, or the bridge's deck
         box.base = house.box.height if house.bridge else house.roof.ridge_y + 1
+    if over:                                            # its floor where the next floor would be below it
+        box.base = over_base
     lay_out_cellar(box, got.get('cellar'), sunk, line, fail)
 
     # ---- Lay out: room on the site for the patio, every step and the chimney.

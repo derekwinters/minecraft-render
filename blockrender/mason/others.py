@@ -22,6 +22,7 @@ import re
 from .reading import _err, _hint, _phrases
 from .site import Against
 from .stairs import deck_hole
+from .over import Over, stand_over
 
 EXAMPLE = '{0} box: 4 wide, 3 deep, 3 tall'
 
@@ -54,6 +55,11 @@ def in_order(src, groups):
         if who not in groups:
             near = _hint(who, ['house'] + names)
             _err(src, n, f"there is no building called '{who}' to stand against.{near}")
+    for t in names:                                     # a storey over the plan: after every building on the ground
+        if is_over(groups[t]) and t in on.values():
+            who = next(u for u, v in on.items() if v == t)
+            _err(src, groups[who]['at'][0], f"the {who} stands against the {t}, which stands over other "
+                                             f"buildings: stand it against a building on the ground")
     done = []
     while len(done) < len(names):
         ready = [t for t in names if t not in done and on.get(t, 'house') in done + ['house']]
@@ -62,7 +68,14 @@ def in_order(src, groups):
             _err(src, groups[t]['at'][0], f"the {t} and the {on[t]} each stand against the other: "
                                           f"stand one of them somewhere else")
         done += ready[:1]
-    return done
+    over = [t for t in done if is_over(groups[t])]
+    return [t for t in done if t not in over] + over
+
+
+def is_over(facts):
+    """A building standing over others ('upper at: over the house, back right', over.py)."""
+    from .over import Over
+    return 'at' in facts and isinstance(facts['at'][1], Over)
 
 
 def check_on_roof(house, box, fail):
@@ -92,6 +105,9 @@ def stand_beside(src, house, others, title, facts, ground):
     nothing but the site's ground (`ground`) is; its doors go through a
     wall it shares."""
     b, n = others[title], facts['at'][0]
+    if isinstance(b.at, Over):                          # over the plan: the roofs below stop round it (over.py)
+        stand_over(src, n, house, others, title, b, title)
+        return
     if b.on_roof:                                       # on the deck: its blocks win over the parapet's
         house.world.blocks.update(b.world.blocks)
         for c in deck_hole(house.box, house.stairs):    # its floor open over stairs up to the roof

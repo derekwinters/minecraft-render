@@ -80,6 +80,9 @@ def read_at(src, n, value):
         return {'behind': 'back'}.get(side, side)
     if re.match(r'against\b', value):                  # 'against the house, back right'
         return read_against(src, n, value)
+    if re.match(r'over\b', value):                     # 'over the house, back right': a storey over the plan
+        from .over import read_over
+        return read_over(src, n, value)
     lot = re.sub(r'\s+(?:of|on|in) the (?:site|lot|plot|yard)$', '', value)
     if spot := _spot(lot):                              # 'back right': a corner of the plot
         return OnLot(spot)

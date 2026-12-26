@@ -153,7 +153,7 @@ buildings:
   | Word | Mapping | Same as |
   |---|---|---|
   | `box` | `{wide: 7, deep: 5, tall: 4}` | `7 wide, 5 deep, 4 tall` |
-  | `at` | `{left: 2, front: 3}`, `{corner: back right}`, `{against: house, wall: back right}` | `2 from left, 3 from front`, `back right`, `against the house, back right` |
+  | `at` | `{left: 2, front: 3}`, `{corner: back right}`, `{against: house, wall: back right}`, `{over: house, wall: back right}` | `2 from left, 3 from front`, `back right`, `against the house, back right`, `over the house, back right` |
   | `door` | `{wall: front, block: oak, wide: 2, move: 1 left, arched: yes}` | `front, oak, 2 wide, 1 left of the middle, arched` |
   | `windows` | `{per wall: 2, tall: 2, wide: 1, block: glass panes, arched: yes}` | `2 per wall, 2 tall, 1 wide, glass panes, arched` |
   | `roof` | `{style: gable, block: oak, ridge: front to back, steep: yes, flush: yes}` | `gable, oak, ridge front to back, steep, flush` |
@@ -199,7 +199,7 @@ the YAML form.
 | `plan` | `plan: round` | Optional. The box's shape seen from above, filling its square: `round` (a Minecraft circle: the cells whose middles lie within half the width of the middle, 7 wide rows 3, 5, 7, 7, 7, 5, 3; `circle`, `circular` the same) or `octagon` (its corners cut at 45 degrees as far in as a regular octagon's, width / (2 + 1.41) to the nearest block: 7 wide 2 in, 9 and 11 wide 3; `octagonal` the same). The walls, floors, foot, band, band at the top, weathering, plinth, storeys set back and a flat roof's slabs, parapet and merlons follow it; a spire over it is a cone of rings of the same shape; the door and windows go in its four flat faces (see [How a round plan is built](#how-a-round-plan-is-built)). The box is as wide as it is deep, at least 5. Left out, or `square`, the box's square. `shape:` is `plan:`. |
 | `storeys` | `storeys: 2` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. `set back 2 every 2 storeys` steps them in, tier by tier: every 2 storeys the walls stand 2 blocks further in on every side, the floor round them a terrace (`storeys: 6, set back 2 every 2 storeys`; `every storey` or left out, each storey; `stepping in` and `stepped in` are the same). Each side may have its own: `set back 4 at the sides, 1 at the front` steps in 4 at the left and right and 1 at the front, a side not named not at all (here the back, sheer from the ground to the top); `4 then 3` is 4 for the first tier and 3 more for the next, the last number again for any after (`storeys: 3, set back 4 then 3 at the sides, 1 at the front`; `at the left`, `at the right`, `at the back`; `none at the back` says it). |
 | `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Add `winding` for stairs that go round and round just inside the walls, through every floor, from the block beside the front door, a stair up where the way runs straight and a flat landing where it turns (`stairs: winding, stone bricks`; on a round plan its slants are landings; `round the walls` the same; see [How winding stairs are built](#how-winding-stairs-are-built)); `winding round a newel` winds them round a column of their block in the middle of the room instead, the 8 blocks round it, 4 up a lap (`spiral` and `with a newel` the same; the room needs a middle block, an odd width). Add `to the roof` to winding stairs to take them on up through the floor under the roof onto a flat roof's deck (`stairs: winding round a newel, stone, to the roof`; needs `roof: flat` and a floor under the roof; a building `on the roof` keeps the hole). Winding stairs go with storeys set back, round each smaller tier. `outside at the sides` puts the stairs outside instead, with storeys set back: on each terrace that has a terrace over it, a straight flight against each side of the tier standing on it, climbing from the back toward the front, solid under, to a landing level with the terrace above, the parapet open beside the landing and a door out of the tier under it; the ladder stays the way up inside (`stairs: stone bricks, outside at the sides`; `outside on the left`, `outside`; see [How storeys set back are built](#how-storeys-set-back-are-built)). Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. |
-| `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. A corner of the plot stands it there, inside the lane, with room for its eaves (`at: back right`; `front left`, `front right`, `back left`; `the back right corner of the site` is the same), and an edge stands it in that edge's middle (`at: back`; `front`, `left`, `right`). A second building needs one, and may say `against the house, back right`: against the house's back wall, sharing it, at its right end, its right side in line with the house's: the wall first, then which end of it (`against the house, right back` is the right wall at its back end), or the wall alone for its middle (`against the house, back`); any other building may be named in place of the house (`against the shed, right`). `against: house, back right` is the same line, written short. `right of the house` (or `left of`, `behind`) is against that wall at its front (behind: its left) end, and `on the roof` on the house's flat roof, in the middle of its deck, or on a bridge's deck (`on the bridge`, its floor the deck, its walls on the deck's edges when as big; see [How a second building is built](#how-a-second-building-is-built)). |
+| `at` | `at: 2 from left, 3 from front` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. A corner of the plot stands it there, inside the lane, with room for its eaves (`at: back right`; `front left`, `front right`, `back left`; `the back right corner of the site` is the same), and an edge stands it in that edge's middle (`at: back`; `front`, `left`, `right`). A second building needs one, and may say `against the house, back right`: against the house's back wall, sharing it, at its right end, its right side in line with the house's: the wall first, then which end of it (`against the house, right back` is the right wall at its back end), or the wall alone for its middle (`against the house, back`); any other building may be named in place of the house (`against the shed, right`). `against: house, back right` is the same line, written short. `right of the house` (or `left of`, `behind`) is against that wall at its front (behind: its left) end, and `on the roof` on the house's flat roof, in the middle of its deck, or on a bridge's deck (`on the bridge`, its floor the deck, its walls on the deck's edges when as big; see [How a second building is built](#how-a-second-building-is-built)). `over the house, back right` stands it over the house and every building that opens into it, a storey on them, its back right corner on their plan's: the roofs below stop round it and a ladder climbs to it (see [How a storey over part of the plan is built](#how-a-storey-over-part-of-the-plan-is-built)). |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio); `under the whole site` digs it under the whole plot instead, its walls on the site's edge (`cellar: 4 tall, under the whole site`; `under the whole plot`, `under the site` are the same). A block on the line makes its walls and floor of that block, not the house's walls' and floor's (`cellar: 4 tall, under the whole site, deepslate bricks`; `of deepslate bricks` is the same). A box can be sunk or have a cellar, not both. `basement:`, `vault:` and `undercroft:` are `cellar:`. |
@@ -1543,6 +1543,53 @@ chimney stands in the wall between the room and the house"). Either
 building may say it, of the house or of any other building; said by
 both, it is one opening.
 
+### How a storey over part of the plan is built
+
+```
+room box: 5 wide, 4 deep, 4 tall
+room at: against the house, back right
+room open to: house
+upper box: 5 wide, 8 deep, 4 tall
+upper at: over the house, back right
+upper walls: spruce
+upper windows: 1 per wall
+upper roof: gable, spruce, ridge front to back
+```
+
+`at: over the house, back right` stands a second building over others,
+as a storey (or more) on them, not on the ground. It stands over the plan
+of the building it names and every building that opens into it or that
+it opens into (`open to:`), and theirs in turn: here the house and its
+back room, one plan. Its box is a rectangle of that plan: `back right`
+puts its back right corner on the plan's back right corner (the plan's
+outline from above, the house and the room together), an edge alone
+(`over the house, back`) in that edge's middle, and nothing more in the
+middle of the plan. Every block of it must stand over the plan ("it would
+stand over nothing at x = 6, z = 9"), no bigger than the plan, and every
+building under it must be as tall, so it stands level ("the buildings
+under it must be as tall").
+
+Its floor is where the next storey's floor would be on the buildings under
+it, its walls from there up are built as any building's, from its own
+lines: walls, corners, windows, storeys, roof. Where its edge is on the
+plan's edge its walls stand over the walls below, the floor's row in them
+that wall's block (a corner post below carried up as a post); elsewhere
+they stand on the floor. The roofs below stop round it: every block over
+it above the walls below is taken out, and a block further out where its
+edge is on the plan's edge, so the eaves go too; what is left of a roof
+runs into its wall. A building wholly under it loses its roof, so it may
+leave its roof line out. A window that would open onto a roof below is
+wall. A ladder climbs to it from the floor below, against a wall of the
+plan's edge it shares (its back first, then its left, right and front),
+in a room below, clear of windows and doors, through a hole in its floor;
+with more than one storey, its own ladder goes on up in the same column.
+
+So far it stands over square boxes with no wing, tower, chimney in its
+way or flat roof (a flat roof's deck takes `on the roof`), and has no
+door, plinth, cellar, wing, patio, balcony, jetty, tower, chimney or
+`open to:` of its own; no building stands against it. In the YAML form,
+`at: {over: house, wall: back right}`.
+
 ## Themes
 
 A theme says, once, what each part of a house is made of, so a house file
@@ -2801,6 +2848,7 @@ its error messages) and how it is built (where its blocks go).
 | `wallrun.py` | `wall run:` and `walk:`: a building that is a wall, straight or round a square, its walk, and its towers' boxes and doorways. `compiler.py` builds one in place of a box (`_wall_run`). |
 | `chimney.py` | `chimney:`: the column, the hearth and the cap. |
 | `yard.py` | `yard:`: the ground round the house, the path, the lane round the site, the fence or wall and its gate. |
+| `over.py` | A building over others (`upper at: over the house, back right`): the plan it stands over (`joined`), where it stands on it and what it checks (`lay_out`), and standing it there: the roofs below taken out round it, the floor's edge, its windows onto a roof shut and the ladder up (`stand_over`). |
 | `others.py` | A second building (`shed box:`): what it needs, the order they are built in (each after the one it stands against), standing it on the site beside the house, a wall shared at most, and taking that wall out (`open to:`). `site.py` works out where `at: back right` and `against the house, back right` put it. `words.py` reads the name in front of a line's word; `compiler.py` builds each building as it builds the house. |
 
 A new word gets a file of its own, a line in `words.py`, and a step in
@@ -8374,3 +8422,54 @@ pictures' `mason_steps.py` finds a step as `.mason` or `.mason.yaml`
 step). `step83_open_to_the_house.mason.yaml` and the cottage's twin build
 the same blocks as their originals. Every earlier file still compiles to
 exactly the same blocks.
+
+### Step 114: an upper storey over part of the plan
+
+Put a storey over only part of a plan (#228): the owner wanted a second
+storey over a back addition and the strip of house beside it ("drop a
+6x11 rectangle or whatever covers it"), which Mason could only do by
+recutting the house into two buildings.
+`step114_upper_storey_over_part_of_the_plan.mason` is the step 83 house
+(its shed left out), its back room a block deeper and as tall as the
+house, with `upper box: 5 wide, 8 deep, 4 tall` and `upper at: over the
+house, back right`: a spruce storey over the room and the two columns of
+the house beside it, 5 x 8, its floor at y 5 where a second storey's
+would be, its walls over the house's front and right walls and the
+room's back and right walls, those walls' blocks in the floor's row
+(the house's corner post carried up). The house's gable roof stops at its
+left wall, the room needs no roof under it, and a ladder climbs from the
+room against its back wall (x 9, y 1 to 5) through its floor. See [How a
+storey over part of the plan is built](#how-a-storey-over-part-of-the-plan-is-built).
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `upper at: over the house, back right` | yes | An `at:` like `against the house, back right`: the building it is placed by, then which corner; the box line says how big, as every building's does. |
+| `upper storey: 6 wide, 11 deep, at the back right` | no | A new word that is a box and a place in one line, and a building's own walls, windows and roof would need words of their own. |
+| `room on top: over the room and 2 into the house` | no | Counting into another building is a second way to say a size the box already says. |
+| `on top of the house, back right` | no | `on top of the house` already means on its flat roof's deck (`on the roof`). |
+
+| Choice | Why |
+|---|---|
+| over the named building and everything it opens into | A plan of several boxes is one room only where they open into each other; the owner's addition opened into the house. |
+| a second building, not a word on the house | It has its own walls, windows, storeys and roof, as any building; Mason already reads all of them. |
+| buildings under it as tall | A storey stands on one floor level; a step in the floor is for later. |
+| the roof taken out over it and one block further on the plan's edge | The lower roof runs into its walls; its eaves don't hang out under the upper walls. |
+| a ladder, not stairs | A ladder against an outer wall needs no room planned below; stairs up into it are for later. |
+
+The parsed model: `at:` may read `over ...` into `over.Over(who, wall,
+end)`, a new `at` value beside `Against` and `OnLot`, filled in with the
+names of the plan's buildings (`under`), its rectangle (`rect`), its
+floor's lowest row (`floor_y`) and its ladder. Building: `over.lay_out`
+from `_house`, `over.stand_over` from `stand_beside`; `in_order` builds a
+building over others after every building on the ground. The YAML `at`
+mapping takes `over:`. The step pictures label its `at:` as they do a
+building stood against another. Every earlier file still compiles to
+exactly the same blocks.
+
+### Refinement after step 114: two storeys over part of the plan
+
+`step114b_two_storeys_over_part_of_the_plan.mason.yaml` is the step 114
+house in the YAML form, its upper storey `storeys: 2`: the ladder from the
+room climbs through its floor (y 1 to 5) and its own ladder goes on up in
+the same column (y 6 to 9) to the storey above. The house and the room are
+as they were; the same lines in Mason build the same blocks.

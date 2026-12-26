@@ -58,10 +58,11 @@ def _box(src, n, said):
 
 def _at(src, n, said):
     # {left: 2, front: 3} -> '2 from left, 3 from front'; {corner: back right};
-    # {against: house, wall: back right} -> 'against the house, back right'
-    if 'against' in said:
-        who = said.pop('against')[0]
-        return [f'against the {who.removeprefix("the ")}'] + ([said.pop('wall')[0]] if 'wall' in said else [])
+    # {against: house, wall: back right} -> 'against the house, back right'; {over: house, wall: back right}
+    for how in ('against', 'over'):                    # {over: house, wall: back right} -> 'over the house, back right'
+        if how in said:
+            who = said.pop(how)[0]
+            return [f'{how} the {who.removeprefix("the ")}'] + ([said.pop('wall')[0]] if 'wall' in said else [])
     if 'corner' in said:
         return [said.pop('corner')[0]]
     return [f'{said.pop(k)[0]} from {k}' for k in ('left', 'front') if k in said]
@@ -106,7 +107,7 @@ def _storeys(src, n, said):
 
 FORMS = {   # the words that take a short mapping, its keys, and an example
     'box': (_box, ('wide', 'deep', 'tall'), '{wide: 7, deep: 5, tall: 4}'),
-    'at': (_at, ('left', 'front', 'corner', 'against', 'wall'), '{left: 2, front: 3}'),
+    'at': (_at, ('left', 'front', 'corner', 'against', 'over', 'wall'), '{left: 2, front: 3}'),
     'door': (_door, ('wall', 'block', 'wide', 'move', 'arched'), '{wall: front, block: oak}'),
     'windows': (_windows, ('per wall', 'tall', 'wide', 'block', 'arched'), '{per wall: 2, tall: 2}'),
     'roof': (_roof, ('style', 'block', 'ridge', 'steep', 'flush'), '{style: gable, block: oak}'),

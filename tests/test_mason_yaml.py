@@ -144,6 +144,8 @@ class Reading(unittest.TestCase):
         text = ('buildings:\n  - box: 7 wide, 5 deep, 4 tall\n  - name: room\n    box: 4 wide, 3 deep, 3 tall\n'
                 '    at: {against: house, wall: back right}\n')
         self.assertEqual(parse_yaml(text)['room']['at'][2], 'against the house, back right')
+        over = text.replace('against: house', 'over: house')
+        self.assertEqual(parse_yaml(over)['room']['at'][2], 'over the house, back right')
 
     def test_a_list_for_a_word_said_twice(self):
         text = ('buildings:\n  - box: 9 wide, 9 deep, 4 tall\n    storeys: 2\n    tower:\n'

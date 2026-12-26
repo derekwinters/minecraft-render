@@ -1923,6 +1923,34 @@ outputs = [
   { glob = "out/mason_step113_yaml_rear.png", caption = "From behind" },
 ]
 
+[[render]]
+id = "mason-step114-upper-storey-over-part-of-the-plan"
+title = "Mason step 114: an upper storey over part of the plan"
+scene = [{ path = "mason/mason_steps.py", args = ["step114_upper_storey_over_part_of_the_plan"] }]
+outputs = [
+  { glob = "out/mason_step114_upper_storey_over_part_of_the_plan_iso.png", caption = "Isometric view: a storey over the back room and the strip of the house beside it, the house's roof stopping at its wall" },
+  { glob = "out/mason_step114_upper_storey_over_part_of_the_plan_front.png", caption = "Front elevation with rulers: its walls over the house's front wall" },
+  { glob = "out/mason_step114_upper_storey_over_part_of_the_plan_section.png", caption = "Cut through the middle, seen from the front: its floor over the walls below, the ladder up from the room" },
+  { glob = "out/mason_step114_upper_storey_over_part_of_the_plan_top.png", caption = "Plan from above, chunk edges dashed: it covers the room and the strip of the house beside it" },
+  { glob = "out/mason_step114_upper_storey_over_part_of_the_plan_plan.png", caption = "Plan of the ground storey's walls, cut: the house and the room open into each other" },
+  { glob = "out/mason_step114_upper_storey_over_part_of_the_plan_opening.png", caption = "The room's opening into the house, under the storey over them" },
+  { glob = "out/mason_step114_upper_storey_over_part_of_the_plan_rear.png", caption = "From behind: its back wall over the room's" },
+]
+
+[[render]]
+id = "mason-step114b-two-storeys-over-part-of-the-plan"
+title = "Mason step 114b: two storeys over part of the plan, in YAML"
+scene = [{ path = "mason/mason_steps.py", args = ["step114b_two_storeys_over_part_of_the_plan"] }]
+outputs = [
+  { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_iso.png", caption = "Isometric view: the step 114 storey two storeys tall, written in the YAML form" },
+  { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_front.png", caption = "Front elevation with rulers: its walls over the house's front wall" },
+  { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_section.png", caption = "Cut through the middle, seen from the front: the ladder from the room and its own ladder on up, in one column" },
+  { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_top.png", caption = "Plan from above, chunk edges dashed: it covers the room and the strip of the house beside it" },
+  { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_plan.png", caption = "Plan of the ground storey's walls, cut: the house and the room open into each other" },
+  { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_opening.png", caption = "The room's opening into the house, under the storey over them" },
+  { glob = "out/mason_step114b_two_storeys_over_part_of_the_plan_rear.png", caption = "From behind: its back wall over the room's" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

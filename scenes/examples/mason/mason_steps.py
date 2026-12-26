@@ -28,6 +28,7 @@ from blockrender.mason.others import footprint
 from blockrender.mason.ground import level
 from blockrender.mason.bridge import smooth_soffits
 from blockrender.mason.site import Against, OnLot
+from blockrender.mason.over import Over
 from blockrender.palette import STAIRS_FOR
 from blockrender.mason.theme import find_theme
 
@@ -279,8 +280,9 @@ def hidden(b, o):
 
 
 def placed(b):
-    """The other buildings stood by a corner of the plot or against another ('at: back right')."""
-    return [o for o in b.others.values() if isinstance(o.at, (OnLot, Against))]
+    """The other buildings stood by a corner of the plot, against another
+    ('at: back right') or over others ('at: over the house, back right')."""
+    return [o for o in b.others.values() if isinstance(o.at, (OnLot, Against, Over))]
 
 
 def placed_labels(b, rear=False):
@@ -970,7 +972,8 @@ def rear_labels(b):
                        and blk.name == x.walls)
         out.append(L(f'Back wall, filled up to the roof (y = {wall_top})',
                      ((x.x0 + x.x1 + 1) / 2, x.top + 2.5, x.z1 + 1), side='right'))
-    if roof is not None:
+    over = any(isinstance(o.at, Over) for o in b.others.values())   # a storey over the house hides its roof's back
+    if roof is not None and not over:
         rx = (x.x0 + x.x1 + 1) / 2 if not covered else next(c for c in range(x.x0, x.x1 + 1) if c not in covered) + 0.5
         out.append(L(line(b, 'roof', roof_fact(roof, b.box)),
                      (rx, roof.ridge_y + (0.5 if roof.style == 'shed' else -0.5),
