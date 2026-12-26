@@ -66,7 +66,7 @@ brick box in the middle of a one-chunk plot of grass.
 |---|---|---|
 | `theme` | `theme: greymantle` | Optional. The look: what each part is made of when the file doesn't say, read from the theme's file (see [Themes](#themes)). A block written in the file wins. Left out, the theme is `plain`, Mason's own blocks. |
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
-| `ground` | `ground: cliff 7 high, 16 back from the front, water 3 deep in front` | Optional, once for the whole site. Ground that isn't flat: the ground rises `7 high` at the row `16 back from the front` (the cliff's face), stone (or `andesite cliff 7 high`) under two rows of earth and the grass on top; in front of the face the ground is low, and `water 3 deep in front` makes it water on a gravel bed. Every building, yard part and path stands on the ground where it is. y = 0 is the ground the house stands on (with no house, the low ground in front), so a house on the clifftop builds exactly as on a flat site and the low ground is 7 below it. A building stands on one level, all on the clifftop or all in front, never in the water; the yard's fence and lane stop at the water. Left out, the site is one flat layer of grass. |
+| `ground` | `ground: cliff 7 high, 16 back from the front, water 3 deep in front` | Optional, once for the whole site. Ground that isn't flat: the ground rises `7 high` at the row `16 back from the front` (the cliff's face), stone (or `andesite cliff 7 high`) under a row of earth and the grass on top; in front of the face the ground is low, and `water 3 deep in front` makes it water on a gravel bed. Every building, yard part and path stands on the ground where it is. y = 0 is the ground the house stands on (with no house, the low ground in front), so a house on the clifftop builds exactly as on a flat site and the low ground is 7 below it. A building stands on one level, all on the clifftop or all in front, never in the water; the yard's fence and lane stop at the water. Left out, the site is one flat layer of grass. |
 | `box` | `box: 7 wide, 5 deep, 4 tall` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). `6 tall at the top` gives the top storey walls of their own height, a bell stage or a lantern's shaft (`box: 11 wide, 11 deep, 4 tall, 5 tall at the top`; `top storey 6 tall` the same); it needs 2 storeys or more, and is not a half storey. `6, 4 and 5 tall` gives each storey its own height in turn, from the ground up, one for each storey (`box: 26 wide, 10 deep, 6, 4 and 5 tall` with `storeys: 3`); not with a half storey or `at the top`. |
 | `wall run` | `wall run: 24 long, 4 thick, 6 tall` | In place of `box:`: a building that is a wall, solid from the ground to its top row, `24 long` along the front, `4 thick` front to back, `6 tall`; its front is the field face, its back the inner face. `wall run: 68 wide, 68 deep, 4 thick, 6 tall` runs it round a square instead, a ring that wide and deep outside, the yard inside open, its outside the field face all round. Its `walls:` line gives the block, the foot (the field face's bottom row) and weathering; `walk:` its top; `tower:` towers along it; `floor:` the towers' floors (see [How a wall run is built](#how-a-wall-run-is-built)). A wall run has no roof, door, windows or storeys so far. `run of wall:` is `wall run:`. |
 | `bridge` | `bridge: 45 long, 5 wide, 4 high` | In place of `box:`: a bridge, its deck `45 long` along the front, `5 wide` across, its walking level `4 high` above the ground (the deck's own row the one under it, of the floor line's block, the walls' if none). An `arches:` or a `piers:` line says what carries it, of the walls line's block; the walls line gives that block, its foot (the bottom row of the outside faces) and weathering; `walk:` a parapet or a rail on both edges of the deck; a second building may stand on its deck, `cover at: on the bridge` (see [How a bridge is built](#how-a-bridge-is-built)). A bridge has no roof, door, windows or storeys of its own. |
@@ -7626,8 +7626,8 @@ weathering. No other file's blocks changed. The test is
 
 Gave the site a shape (#243): `step102_cliff.mason` says `ground: cliff
 6 high, 12 back from the front, water 3 deep in front`: on a site 32 x 32
-the ground rises 6 blocks at z 12, stone from the bed's row up under two
-rows of dirt and the grass; in front of the face, water 3 deep (y -9 to
+the ground rises 6 blocks at z 12, stone from the bed's row up under a
+row of dirt and the grass (the Python dock's soil); in front of the face, water 3 deep (y -9 to
 -7) on gravel at y -10. A cottage stands on the clifftop at z 14, its
 ground y 0, its blocks exactly those of the same lines on a flat site.
 
@@ -7724,3 +7724,30 @@ The parsed model: `Dock` (dock.py), on `Build.dock`; its `y`, `deck`,
 `fingers`, `water`, `piles`, `rail` and `lanterns` set when built. The
 step pictures add `_dock.png`, cut along the walkway's outer row. Every
 earlier file still compiles to exactly the same blocks.
+
+### Greymantle 57: the cliff dock
+
+Steps 102 to 104 wrote the **cliff dock**
+(`scenes/greymantle/cliff-dock/cliff_dock.mason`), the last greymantle
+module Mason couldn't say: on a site 64 x 32, a cliff 7 high with its
+face at z 16 over water 3 deep; on the clifftop the boathouse, 9 x 7, its
+stone brick walls on a cobblestone course, the top 2 rows a spruce band,
+spruce log corner posts, a gable along x, its door in the east wall; the
+stair 2 wide cut down the face from x 16 in three flights of 2 with two
+landings, the face a stone brick wall parapet, the foot tunnel 3 clear
+under the rock; the walkway 3 wide from x 6 to 51 at y -7 on spruce log
+piles, four slips 3 wide between fingers 2 wide and 9 long, a rail and
+lantern posts at x 6, 18 and 28; lantern posts at the door and the stair
+head. Moved so the site starts at the Python's corner (x + 6, z + 16, y -
+70: the clifftop is y 0), of the Python's 12810 blocks 12366 are where
+Mason has one too (Mason 12477 in its bounds; 0.957 of the two together),
+9982 the same block, most of them terrain (all 11625 of the Python's rock,
+earth, water and bed cells, its rock a mix where Mason's is stone); of
+the built blocks, 733 of the Python's 1185 (with 283 of trees) are in
+Mason's 829 (0.57), 640 the same. The stair's treads, landings and
+parapet (but the top stair's), the tunnel, the walkway, fingers, piles,
+rail and the dock's lanterns land cell for cell. Not yet: the hoist, the
+loading bay, the eaves a row higher, the windows in the timber row, the
+trees, boats, crates, the forecourt's paving and the lanterns in the
+tunnel and on the landings. It has no renders of its own yet. No other
+file's blocks changed. The test is `tests/test_mason_cliff_dock.py`.
