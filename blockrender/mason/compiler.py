@@ -246,7 +246,7 @@ def _house(src, facts, looks, name, site, title='', house=None):
         elif roof.wing_shed:
             fail('roof', "there is no wing for the shed: add a 'wing:' line")
     if box.open and roof:                               # the gables over open walls open too
-        open_gables(w, box)
+        open_gables(w, box, roof)
     if dormers:
         build_dormers(src, line['dormers'], w, box, dormers, roof, windows.block if windows else theme['windows'], ch)
     if tower:

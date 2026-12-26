@@ -67,6 +67,8 @@ class MasonWatchTower(unittest.TestCase):
         for i, z in enumerate(range(z1, z0 - 1, -1)):                        # the roof: a row down a block
             self.assertEqual(w.get(x0 + 1, h + 2 - i, z).name, 'spruce_stairs')
         self.assertEqual(w.get(x0 + 1, -1, z0 + 1).name, 'grass_block')     # on the yard, no floor
+        self.assertEqual(w.get(x0 + 1, h + 1, z1).name, 'dark_oak_log')      # the plate under the high edge, y 4
+        self.assertIsNone(w.get(x0 + 1, h - 1, z1))
 
 
 if __name__ == '__main__':

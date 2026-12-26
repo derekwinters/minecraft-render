@@ -302,9 +302,11 @@ def open_walls(w, box):
                         w.put(x, y, z, box.posts)
 
 
-def open_gables(w, box):
+def open_gables(w, box, roof):
     """Above an open wall, no wall under the roof: the gable or the shed's
-    high side open too, and the posts at its ends carried up to the roof."""
+    high side open too, and the posts at its ends carried up to the roof.
+    Along a shed's high side, open, the beam goes up under the roof's edge,
+    the plate it stands on."""
     b, top = box.storey_box(box.storeys - 1), box.top
     plane = {'front': lambda x, z: z == b.z0, 'back': lambda x, z: z == b.z1,
              'left': lambda x, z: x == b.x0, 'right': lambda x, z: x == b.x1}
@@ -320,6 +322,17 @@ def open_gables(w, box):
                     y += 1
                 if w.get(x, y, z) is not None:
                     w.fill(x, top + 1, z, x, y - 1, z, box.corners_of(box.storeys - 1)) if y > top + 1 else None
+    if roof.style == 'shed' and roof.high in box.open:  # the plate under the high edge
+        z = b.z1 if roof.high == 'back' else b.z0
+        for x in range(b.x0 + 1, b.x1):
+            y = top + 1
+            while w.get(x, y, z) is None and y <= top + b.depth:
+                y += 1
+            if y > top + 1 and w.get(x, y, z) is not None:
+                w.put(x, y - 1, z, w.get(x, top, z).name, axis='x')
+                post = box.posts and (w.get(x, top - 1, z) or w.get(x, top, z)).name == box.posts
+                for yy in range(top, y - 1):            # a post stands on up to it; else open under it
+                    w.put(x, yy, z, box.posts) if post else w.remove(x, yy, z)
 
 
 def build_band(w, box, wing):

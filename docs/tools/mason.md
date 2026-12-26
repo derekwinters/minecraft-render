@@ -820,7 +820,9 @@ foot's row too) to the top beam, through the floors' edges, under each
 storey's beam.
 Above an open side nothing fills in under the roof: a gable end or a
 shed's high side is open, and the corner posts at its ends are carried
-up to meet the roof. Open all round, the building has no floor or foot
+up to meet the roof. Along a shed's high side, open, the beam goes up
+under the roof's edge (a post there carried up to it), the plate the
+roof's high edge stands on. Open all round, the building has no floor or foot
 of its own (it stands on the site's ground or yard) unless the file
 says one (`floor: spruce`). `open at the front` (or any walls) leaves
 those out only; the rest are walls as before, with their floor and
@@ -1327,7 +1329,7 @@ What differs, or the Python watch tower has that Mason can't say yet:
 | The battered foot: a cobblestone row and stairs stepping out, 3 cobblestone rows up the shaft | `walls: ..., battered foot 3 tall` |
 | The floors 2 thick (5 clear rows); Mason's 1 row, 6 clear | `floor: ..., 2 thick` |
 | The yard wall's merlons and diorite coping, the gate's posts, lintel and lanterns | `yard: ..., walled, crenellated` |
-| The shed's plate under the roof's high edge (y 4) and its roof running a block past the right side, an eave slab in front; Mason's beams run along every side at the posts' top (y 2) and its roof is flush, clear of the yard wall | `roof: ..., past the right side` |
+| The shed's roof running a block past the right side, an eave slab in front; Mason's roof is flush, clear of the yard wall (its plate under the high edge, y 4, matches since Greymantle 22) | `roof: ..., past the right side` |
 | The shed's hay, logs, barrels and chest; the well, the trough and the woodpile | decor |
 | The ladder in the back-right corner (Mason's in the back-left), the bell and brazier | later |
 
@@ -4322,4 +4324,20 @@ the other way, tall part in the front").
 | `high at the left` (or right) | not yet | No greymantle module has one. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 22: the plate under a lean-to's high edge
+
+Writing the apiary's lean-to (open at its high front) showed the beam
+along an open high side standing at the posts' top, under a gap of open
+rows, the roof's high edge on nothing. A beam is the plate the roof
+stands on, so along a shed roof's high side, when that side is open, it
+now goes up under the roof's edge; a post in that side is carried up to
+it.
+
+The watch tower's shed (open all round, high at the back) gets the
+Python's plate under its high edge at y 4, which its "What differs"
+table listed. Blocks that changed on purpose: `watch_tower.mason` (the
+shed's back beam from y 2 to y 4) and `step66b_high_at_the_front.mason`
+(the lean-to's front beam from y 1 to y 3, re-pinned). Every other file
+still compiles to exactly the same blocks.
 
