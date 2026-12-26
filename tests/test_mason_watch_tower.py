@@ -55,6 +55,19 @@ class MasonWatchTower(unittest.TestCase):
         self.assertEqual(b.world.get(0, 0, 5).name.removeprefix('mossy_'), 'cobblestone')        # the wall's cobble row
         self.assertEqual(sorted({z for _, z in y.paths}), list(range(0, K.TZ0)))
 
+    def test_the_shed_open_on_posts(self):
+        o, w = self.b.others['shed'], self.b.world
+        x0, x1, z0, z1 = K.SHED
+        x = o.box
+        self.assertEqual((x.x0, x.x1, x.z0, x.z1, x.open), (x0, x1, z0, z1, ('front', 'back', 'left', 'right')))
+        for px in (x0, x1):
+            self.assertEqual({w.get(px, y, z0).name for y in range(K.SHED_FRONT_H)}, {'dark_oak_log'})   # front posts
+            self.assertEqual({w.get(px, y, z1).name for y in range(K.SHED_FRONT_H + 2)}, {'dark_oak_log'})   # back posts, to the roof
+        h = K.SHED_FRONT_H
+        for i, z in enumerate(range(z1, z0 - 1, -1)):                        # the roof: a row down a block
+            self.assertEqual(w.get(x0 + 1, h + 2 - i, z).name, 'spruce_stairs')
+        self.assertEqual(w.get(x0 + 1, -1, z0 + 1).name, 'grass_block')     # on the yard, no floor
+
 
 if __name__ == '__main__':
     unittest.main()

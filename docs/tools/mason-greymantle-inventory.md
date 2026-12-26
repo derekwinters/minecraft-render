@@ -25,7 +25,7 @@ numbers are the open GitHub issues for a gap.
 | Logging hut | 9 x 9 stone hut, gable, basement, covered log yard at the side | nearly | patio at a side, whole-plot cellar #170 |
 | Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | nearly | two buildings on a site, pentice over a window |
 | Nether portal hall | 9 x 6 hall crossed by a taller 7 x 5 bay | nearly | a taller cross wing, buttresses |
-| Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly (basic form: `watch-tower/watch_tower.mason`, with its walled yard) | top storey stepping out all round, roof on posts |
+| Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | nearly (basic form: `watch-tower/watch_tower.mason`, with its walled yard and its shed open on posts) | top storey stepping out all round, the lookout's roof on posts over the deck |
 | Stable | 12 x 5 range, open timber front, low gable, loft; paddock | nearly | open wall on posts |
 | Tall tower house | four storeys, crow-stepped gables, corner turrets | nearly | crow steps, turrets at several corners #185 |
 | Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly | towers at several corners, portico #155 |
@@ -55,11 +55,11 @@ numbers are the open GitHub issues for a gap.
 | Missing | Modules | Issue |
 |---|---|---|
 | Crops, pens and paths on their own in a yard | 3 (animal pens, food farm, path) | none (the yard itself is a word, #171) |
-| Two buildings on one site | 6 (butcher, apothecary, lighthouse, apiary, watch tower's shed, cliff dock) | #195 |
+| Two buildings on one site | done (`shed box:` lines, step 62): the watch tower's shed written | #195 |
 | Round or octagonal plan | 4 (apothecary, enchanting tower, windmill, lighthouse) | none |
 | Set-backs that differ side by side | 1 (barracks) | #196 |
 | Buttresses | 4 (armory textured, nether portal, bank large, curtain) | none |
-| Open building or wall on posts | 4 (stable, apiary, animal pens, timber bridge) | none |
+| Open building or wall on posts | done (`walls: open`, step 63): the watch tower's shed written | #199 |
 | Towers at several corners | 3 (tall tower house, bank small, bank large) | #185 (corbelled turrets) |
 | Whole-plot cellar | 3 (stonemason, logging hut, cottage) | #170 |
 | A wall run and a gate passage | 3 (gatehouse, curtain, mini gate) | none |

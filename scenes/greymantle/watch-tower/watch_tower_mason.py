@@ -4,8 +4,8 @@
 
 writes out/watch_tower_mason_iso.png and _front.png, each label quoting the
 line of watch_tower.mason it shows, and out/watch_tower_mason_compare.png:
-the Python watch tower (watch_tower.build(), with its lookout, roof on posts,
-shed and well) on the left and the Mason one on the right, each on its own
+the Python watch tower (watch_tower.build(), with its lookout, roof on posts
+and well) on the left and the Mason one on the right, each on its own
 16 x 16 plot, same camera. Every dimension is in watch_tower.mason; the
 Python watch tower is not changed.
 """
@@ -50,6 +50,12 @@ def labels(b, view):
         L(said(b, 'door'), (fx + 0.5, x.base + 1, fz), side='right'),
         L('Gate: where the path comes in', (yd.gap[1][0] + 0.5, 0.5, 0), side='right'),
     ]
+    o = b.others['shed']                              # the shed: its posts, then its roof
+    s = o.box
+    out += [L(said(o, 'walls') + f'  (posts and beams, {o.box.height} tall)', (s.x1 + 0.5, 1.5, s.z0), side='left'),
+            L(said(o, 'box'), (s.x0 + 2, s.top + 0.5, s.z0), side='left'),
+            L(said(o, 'roof') + f'  (y = {s.top + 1} to {o.roof.ridge_y})', (s.x0 + 2.5, s.top + 1.5, s.z0 + 1),
+              side='left')]
     if not iso_view:                                  # left leaders cross the y ruler: between its numbers
         out = [L(lb.text, (lb.at[0], round(lb.at[1]), lb.at[2]), side=lb.side) if lb.side == 'left' else lb
                for lb in out]
@@ -64,7 +70,7 @@ def compare(b):
         if y >= -1:                                   # the plots side by side, above ground
             w.put(x + dx, y, z, blk.name, **blk.props)
     x = b.box
-    labs = [L('Python: watch_tower.py (lookout, roof on posts, shed, well)',
+    labs = [L('Python: watch_tower.py (lookout, roof on posts, well)',
               (x.x0 + 0.5, 24, x.z0), side='left'),
             L('Mason: watch_tower.mason', (x.x1 + dx + 0.5, b.roof.ridge_y, x.z0), side='right')]
     render(w, iso('front-left'), 'out/watch_tower_mason_compare.png', style=Style(ao=0.3), labels=labs,

@@ -1275,6 +1275,10 @@ door: front
 windows: 3 tall, open, 1 per wall, none at the front, 2 per wall upstairs
 roof: flat, stone bricks, parapet, crenellated
 yard: 3 wide dirt path to the door, walled, 3 tall, gate
+shed box: 4 wide, 3 deep, 3 tall
+shed at: 1 from left, 12 from front
+shed walls: open
+shed roof: shed, spruce, flush
 ```
 
 (the file adds a note on each line naming the Python constant it
@@ -1292,7 +1296,11 @@ and two (columns 2 and 4) a face above, as `SLIT_COLS`; a crenellated
 deck on top, slabs at y 20 under the Python's walking level 21; the yard
 wall on the plot's edge, 3 rows (`YARD_WALL_H`), a cobblestone row under
 weathered stone bricks; spruce gates at x 9..11 (`GATE_X`); a 3-wide dirt
-path from the gate to the door.
+path from the gate to the door; the supply shed at x 1..4, z 12..14
+(`SHED`): dark oak posts at its corners, the front ones 3 tall
+(`SHED_FRONT_H`), the back ones up to the roof, and its spruce lean-to
+falling a row a block from y 5 at the back to y 3 at the front, as the
+Python's, on the yard's ground.
 
 What differs, or the Python watch tower has that Mason can't say yet:
 
@@ -1303,7 +1311,8 @@ What differs, or the Python watch tower has that Mason can't say yet:
 | The battered foot: a cobblestone row and stairs stepping out, 3 cobblestone rows up the shaft | `walls: ..., battered foot 3 tall` |
 | The floors 2 thick (5 clear rows); Mason's 1 row, 6 clear | `floor: ..., 2 thick` |
 | The yard wall's merlons and diorite coping, the gate's posts, lintel and lanterns | `yard: ..., walled, crenellated` |
-| The lean-to shed against the back wall, the well, the trough and the woodpile | two buildings on a site (#195); decor |
+| The shed's plate under the roof's high edge (y 4) and its roof running a block past the right side, an eave slab in front; Mason's beams run along every side at the posts' top (y 2) and its roof is flush, clear of the yard wall | `roof: ..., past the right side` |
+| The shed's hay, logs, barrels and chest; the well, the trough and the woodpile | decor |
 | The ladder in the back-right corner (Mason's in the back-left), the bell and brazier | later |
 
 ## Seeing a file
@@ -3973,3 +3982,20 @@ battens).
 Blocks that changed on purpose: `step62_two_buildings.mason` only (its
 shed's back wall closed at x 4). Every other file still compiles to
 exactly the same blocks.
+
+### Greymantle 19: the watch tower's shed
+
+Steps 62 and 63 gave the watch tower its supply shed: four lines named
+`shed`, a box 4 x 3 at the Python's `SHED` (x 1..4, z 12..14), open on
+the theme's dark oak posts, under a spruce lean-to.
+
+| Choice | Why |
+|---|---|
+| `shed box: 4 wide, 3 deep, 3 tall` | `SHED`, and `SHED_FRONT_H` 3: the front posts y 0..2, the roof's low edge on them at y 3. |
+| `shed walls: open` | Four posts and nothing between, as the Python's; the posts are the theme's corners (dark oak logs, the Python's `beam` role). |
+| `shed roof: shed, spruce, flush` | The theme's steep lean-to climbs a row a block: y 3, 4, 5 from front to back, the Python's rows. `flush`: an overhang would stand on the yard wall at x 0 (the Python's runs past the right side only). |
+| the lookout's roof on posts | not yet: it stands on the tower's deck, and a second building stands on the ground. A deck spire on four posts (`roof: flat, ..., spire on posts 5 tall`) is the likelier word. |
+
+Blocks that changed on purpose: `watch_tower.mason` only, the shed's.
+`tests/test_mason_watch_tower.py` checks its posts and roof rows against
+`watch_tower.py`.
