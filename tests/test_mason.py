@@ -2910,7 +2910,7 @@ class Step54Band(unittest.TestCase):
         for text, said in (('box: 7 wide, 5 deep, 4 tall\nwalls: andesite band at the upper floor\n',
                             'no upper floor for the band'),
                            (two + 'walls: andesite band\n', "say the band's block and where it runs"),
-                           (two + 'walls: andesite band at the top\n', "say the band's block and where it runs"),
+                           (two + 'walls: andesite band at the middle\n', "say the band's block and where it runs"),
                            (two + 'walls: andesite band at the upper floor, granite band under the upper floor\n',
                             'one band so far'),
                            (two + 'walls: stone bricks, spruce upstairs, andesite band at the upper floor\n',
@@ -4411,6 +4411,58 @@ class RefinementAfterStep79(unittest.TestCase):
         with self.assertRaises(MasonError) as cm:
             compile_text('box: 7 wide, 6 deep, 4 tall, 2 tall upstairs\nstoreys: 2\nfloor: oak, under the roof\n')
         self.assertIn('half storey', str(cm.exception))
+
+
+class Step80BandAtTheTop(unittest.TestCase):
+    def test_the_walls_top_two_rows(self):
+        b = compile_file(os.path.join(STEPS, 'step80_band_at_the_top.mason'))
+        x, w = b.box, b.world
+        self.assertEqual((x.crown, x.crown_high, x.corbels), ('polished_diorite', 2, ''))
+        for y in (16, 17):
+            self.assertEqual(w.get(x.x0 + 2, y, x.z0).name, 'polished_diorite')
+            self.assertEqual(w.get(x.x0, y, x.z0 + 2).name, 'polished_diorite')
+        self.assertEqual(w.get(x.x0 + 2, 15, x.z0).name, 'stone_bricks')
+        self.assertEqual(w.get(x.x0 + 2, 17, x.z0 + 2).name, 'stone_bricks')           # the floor inside stays
+
+    def test_said_other_ways(self):
+        one = 'box: 7 wide, 5 deep, 4 tall\nroof: gable, oak\n'
+        for said, want in (('oak log band at the top', ('oak_log', 1)), ('oak log plate', ('oak_log', 1)),
+                           ('a wall plate of oak logs', ('oak_log', 1)), ('band of andesite 2 high at the eaves', ('andesite', 2)),
+                           ('andesite band 3 rows high at the top of the walls', ('andesite', 3))):
+            x = compile_text(one + f'walls: stone bricks, {said}\n').box
+            self.assertEqual((x.crown, x.crown_high), want, said)
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nwalls: stone bricks, andesite band at the upper floor, '
+                         'oak log plate\n')
+        self.assertEqual((b.box.band, b.box.crown), ('andesite', 'oak_log'))            # one of each
+        self.assertEqual(b.world.get(b.box.x0 + 2, b.box.top, b.box.z0).name, 'oak_log')
+        self.assertEqual(compile_text(one + 'walls: open, oak log plate\n').box.beam_block, 'oak_log')   # open: the beam
+        for said, msg in (('andesite band at the top, oak log plate', 'one band at the top'),
+                          ('on andesite corbels', 'the corbels carry a band'),
+                          ('andesite band 0 high at the top', 'at least 1 high')):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text(one + f'walls: stone bricks, {said}\n')
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep80(unittest.TestCase):
+    def test_a_course_of_corbels_under_it(self):
+        b = compile_file(os.path.join(STEPS, 'step80b_on_corbels.mason'))
+        x, w = b.box, b.world
+        self.assertEqual(x.corbels, 'deepslate_bricks')
+        c = w.get(x.x0 + 2, 15, x.z0 - 1)
+        self.assertEqual((c.name, c.props.get('half'), c.props.get('facing')), ('deepslate_brick_stairs', 'top', '+z'))
+        self.assertEqual(w.get(x.x0 - 1, 15, x.z0 - 1).name, 'deepslate_brick_stairs')   # round the corner
+        self.assertIsNone(w.get(x.x0 + 2, 16, x.z0 - 1))
+        one = 'box: 7 wide, 5 deep, 4 tall\n'
+        for said in ('andesite band at the top, on corbels', 'andesite band at the top on corbels'):
+            self.assertEqual(compile_text(one + f'walls: stone bricks, {said}\n').box.corbels, 'stone_bricks', said)
+
+    def test_a_turret_takes_the_band(self):
+        b = compile_text('box: 7 wide, 9 deep, 4 tall\nstoreys: 2\nwalls: stone bricks, andesite band 2 high at the top\n'
+                         'roof: gable, oak\ntower: front left, 3 wide, 6 tall, corbelled\n')
+        k = b.tower.box
+        self.assertEqual([b.world.get(k.x0, y, k.z0).name for y in (k.top - 2, k.top - 1, k.top)],
+                         ['stone_bricks', 'andesite', 'andesite'])
 
 
 class StepLabels(unittest.TestCase):

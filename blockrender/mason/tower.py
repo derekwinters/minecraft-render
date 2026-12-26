@@ -237,8 +237,9 @@ def build_turret(src, n, w, box, tower, roof, windows=None):
     half under) to half over, on a ring of
     upside-down stairs under them (as the greymantle tower houses'
     `parts.turret`), windows by the windows line's upstairs number and size
-    in its two outer walls, in the middle of its height, and a hip roof or
-    a spire of the roof's block."""
+    in its two outer walls, in the middle of its height, the walls' band at
+    the top in as many rows of its own top, and a hip roof or a spire of
+    the roof's block."""
     t, top = tower.wide, box.storey_box(box.storeys - 1)
     if not 3 <= t <= min(top.width, top.depth) - 2:
         _err(src, n, f'a corbelled turret is at least 3 wide and leaves 2 blocks of the wall beside it: here 3 to '
@@ -259,6 +260,8 @@ def build_turret(src, n, w, box, tower, roof, windows=None):
                 w.put(x, tb.base - 1, z, stairs if stairs in PALETTE else block,
                       **({'facing': facing, 'half': 'top'} if stairs in PALETTE else {}))
                 w.fill(x, tb.base, z, x, tb.top, z, walls)
+                for y in range(tb.top - box.crown_high + 1, tb.top + 1) if box.crown else ():   # the walls' band at the top
+                    w.put(x, y, z, box.crown)
     for name, cells, axis in _walls(tb, [], None) if windows else ():
         if name in (('right' if tower.right else 'left'), ('back' if tower.back else 'front')):   # its outer walls
             _spread(w, windows, 1, name, cells, axis, tb.base + (tb.height - windows.of(1, 'tall')) // 2,

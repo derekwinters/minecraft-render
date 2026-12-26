@@ -58,6 +58,9 @@ class Box:
     setback_every: int = 1   # storeys in each tier
     open: tuple = ()      # the walls left open, on posts: 'front', 'back', 'left', 'right'
     beam: bool = True     # a beam along the top of each open wall; False for 'no beam'
+    crown: str = ''       # a band of this block round the walls' top rows; '' means none
+    crown_high: int = 0   # its rows
+    corbels: str = ''     # a course of corbels of this block under it, a block out; '' means none
     thick: int = 1        # rows in each floor between storeys (and under the roof)
     lid: str = ''         # a floor over the top storey, the roof on it, of this block; '' means none
 

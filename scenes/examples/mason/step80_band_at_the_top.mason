@@ -1,0 +1,15 @@
+# Step 80: a band at the top of the walls ('walls: stone bricks, polished
+# diorite band 2 high at the top'): the step 79b house with its walls'
+# top two rows, round the floor under the roof, of polished diorite, a
+# crown, as the greymantle tower houses', its roof flush so the crown
+# shows; one row of logs is a timber house's wall plate ('stripped spruce
+# log plate').
+site: 1x1 chunks
+box: 8 wide, 6 deep, 4 tall
+storeys: 3
+stairs: spruce
+walls: stone bricks, polished diorite band 2 high at the top
+floor: spruce, 2 thick, stone bricks under the roof
+door: front, oak
+windows: 1 per wall, glass panes, 2 tall
+roof: gable, deepslate tiles, flush

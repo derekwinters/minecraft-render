@@ -1261,6 +1261,32 @@ outputs = [
   { glob = "out/mason_step79b_floor_under_the_roof_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step80-band-at-the-top"
+title = "Mason step 80: band at the top"
+scene = [{ path = "mason/mason_steps.py", args = ["step80_band_at_the_top"] }]
+outputs = [
+  { glob = "out/mason_step80_band_at_the_top_iso.png", caption = "Isometric view: the walls' top two rows polished diorite, a crown round the floor under the flush roof" },
+  { glob = "out/mason_step80_band_at_the_top_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step80_band_at_the_top_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step80_band_at_the_top_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
+  { glob = "out/mason_step80_band_at_the_top_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
+  { glob = "out/mason_step80_band_at_the_top_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step80b-on-corbels"
+title = "Mason step 80b: on corbels"
+scene = [{ path = "mason/mason_steps.py", args = ["step80b_on_corbels"] }]
+outputs = [
+  { glob = "out/mason_step80b_on_corbels_iso.png", caption = "Isometric view: a course of deepslate brick corbels a block out under the diorite crown" },
+  { glob = "out/mason_step80b_on_corbels_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step80b_on_corbels_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step80b_on_corbels_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
+  { glob = "out/mason_step80b_on_corbels_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
+  { glob = "out/mason_step80b_on_corbels_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

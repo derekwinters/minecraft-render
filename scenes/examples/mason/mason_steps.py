@@ -19,6 +19,7 @@ import sys
 
 from blockrender import L, Style, iso, ortho, render
 from blockrender.world import World
+from blockrender.mason.walls import band_rows
 from blockrender.mason import CHUNK, compile_file
 from blockrender.mason.roof import deck_spire_square
 from blockrender.palette import STAIRS_FOR
@@ -263,8 +264,15 @@ def _labels(b, view):
         out.append(L(f'Foot of the walls: {nice(x.foot)}, y = {x.base}', (x.x0 + 1.5, x.base + 0.5, x.z0),
                      side='left'))
     if x.band and not top:                            # a row round the walls at the upper floor
-        by, bb = x.storey_base(1) - (1 if x.band_at == 'at' else 2), x.storey_box(1 if x.band_at == 'at' else 0)
+        by, bb = band_rows(x)[-1], x.storey_box(1 if x.band_at == 'at' else 0)
         out.append(L(line(b, 'walls', f'band at y = {by}'), (bb.x1 - 1.5, by + 0.5, bb.z0), side='right'))
+    if x.crown and not top:                           # the band at the top, and its corbels
+        tb, lo = x.storey_box(x.storeys - 1), x.top - x.crown_high + 1
+        out.append(L(line(b, 'walls', f'band at y = {lo}' + (f' to {x.top}' if lo < x.top else '')),
+                     (tb.x1 - 1.5, x.top + 0.5, tb.z0), side='right'))
+        if x.corbels:
+            out.append(L(f'Corbel course: {nice(x.corbels)} stairs a block out, y = {lo - 1}',
+                         (tb.x0 + 1.5, lo - 0.5, tb.z0 - 1), side='left'))
     if x.posts and not top:                           # the first post along the front wall
         pb = x.storey_box(1 if x.posts_up else 0)
         py = x.storey_base(1 if x.posts_up else 0)
@@ -749,7 +757,7 @@ COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('L
             ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Railing', 'patio'), ('Beam', 'walls'),
             ('Foot of the walls', 'walls'), ('Door onto the balcony', 'balcony'), ('Parapet', 'roof'),
             ('Back wall, filled', 'roof'), ('Ground', 'site'), ('Floor:', 'box'), ('Wall, cut', 'box'),
-            ('Wall upstairs', 'walls'), ('Wall post', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'), ('Floor under the roof', 'floor'),
+            ('Wall upstairs', 'walls'), ('Wall post', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'), ('Floor under the roof', 'floor'), ('Corbel course', 'walls'),
             ('Cellar wall', 'cellar'), ('Ladder down', 'cellar'), ('Ladder up', 'storeys'),
             ('Plinth', 'raised'), ('Top stair', 'stairs'), ('Open over', 'stairs'),
             ('Over the lowest', 'stairs'), ('Step off', 'stairs'), ('Landing', 'stairs'), ('Hearth', 'chimney'),
@@ -814,9 +822,15 @@ def split_long(lb, longest=56):
     other at the same point: the line, then what Mason worked out. A narrow
     label column keeps the picture big and the text readable on a phone."""
     said, gap, fact = lb.text.partition('  (')
-    if not gap or len(lb.text) <= longest:
+    if len(lb.text) <= longest:
         return [lb]
-    return [L(said, lb.at, side=lb.side), L(fact[:1].upper() + fact[1:-1], lb.at, side=lb.side)]
+    out = []
+    while len(said) > longest + 10 and ', ' in said[:longest]:   # a long line: broken at its commas
+        cut = said[:longest].rindex(', ') + 1
+        out.append(L(said[:cut], lb.at, side=lb.side))
+        said = said[cut + 1:]
+    out.append(L(said, lb.at, side=lb.side))
+    return out + ([L(fact[:1].upper() + fact[1:-1], lb.at, side=lb.side)] if gap else [])
 
 
 def canvas(labs):

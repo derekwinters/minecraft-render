@@ -41,7 +41,7 @@ from .stairs import Stairs, build_way_up, check_stairs
 from .theme import EXAMPLE, find_theme, load_theme
 from .tower import Tower, build_tower, lay_out_outside_tower
 from .trim import build_trim, lay_out_arches
-from .walls import (build_band, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
+from .walls import (build_band, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
                     weather_walls)
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
@@ -250,6 +250,8 @@ def _house(src, facts, looks, name, site, title='', house=None):
         build_posts(w, box, wing)
     if box.band:                                        # round the walls, after the openings in them
         build_band(w, box, wing)
+    if box.crown:                                       # round the walls' top, after the openings in them
+        build_crown(w, box, wing)
     if box.open:                                        # nothing but posts and a beam
         open_walls(w, box)
     if roof:

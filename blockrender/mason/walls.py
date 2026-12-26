@@ -23,7 +23,7 @@ storeys oak planks.
 """
 import re
 
-from ..palette import CRACKED_FOR, PALETTE
+from ..palette import CRACKED_FOR, PALETTE, STAIRS_FOR
 from .reading import OUT, _block, _err, _flag, _no_stray_not, _phrases
 
 UPPER_FLOOR_BLOCK = 'oak_planks'   # the floors between storeys
@@ -73,6 +73,9 @@ def read_walls(src, n, value):
     the upper floor) or None; the posts: (their block, every how many,
     upstairs only) or None)."""
     opened, value = _open(src, n, value)
+    if not opened:                                      # 'stripped spruce log plate': a wall plate, the band at the top
+        value = ', '.join(re.sub(r'^(?:an? |the )?(?:wall )?(?:(.+?) (?:wall )?plates?|plates? of (.+?))$',
+                                 lambda m: f'{m[1] or m[2]} band at the top', p) for p in _phrases(value))
     parts = _phrases(value)
     beamless = [p for p in parts if re.fullmatch(r'(?:with )?no (?:beams?|plates?)|without (?:a )?(?:beams?|plates?)', p)]
     if beamless and not opened:
@@ -95,6 +98,9 @@ def read_walls(src, n, value):
     marks = {'posts': rf'(?:an? )?(?:(.+?) {post}|{post} of (.+?))( upstairs)? every (\d+)(?: blocks?)?( upstairs)?'
                       rf'(?: (?:in|at|on|along) (?:the )?(?:open )?([a-z+]+?)(?: walls?| sides?)?)?',
              'band': r'(?:an? )?(?:(.+?) band|band of (.+?)) (at|under|below) the (?:upper|upstairs|first) floor',
+             'crown': r'(?:an? )?(?:(.+?) band|band of (.+?))(?: (\d+)(?: blocks?| rows?)? (?:high|tall))? at the '
+                      r'(?:top|head|eaves)(?: of the walls)?(?:,? on (?:an? )?(?:(.+?) )?(corbels?)(?: course)?)?',
+             'corbels': r'on (?:an? )?(?:(.+?) )?corbels?(?: course)?',
              'foot': r'no (foot|base course)|(.+) at the (?:foot|bottom|base)',
              'upstairs': r'upstairs (.+)|(.+) upstairs', 'walls': r'(.+)'}
     got = {}
@@ -112,7 +118,7 @@ def read_walls(src, n, value):
         if kind != 'posts' and re.search(r'\b(posts?|battens?|studs?|timber[ -]fram(e|ed|ing)|half[ -]timber(ed)?)\b', p):
             _err(src, n, f"'{p}': say the posts' block and how far apart, like 'walls: calcite, dark oak posts "
                          f"every 3' (or 'every 3 upstairs')")
-        if kind not in ('band', 'posts') and re.search(r'\b(band|girt|string course|belt course|stripe)\b', p):
+        if kind not in ('band', 'posts', 'crown') and re.search(r'\b(band|girt|string course|belt course|stripe)\b', p):
             _err(src, n, f"'{p}': say the band's block and where it runs, like 'walls: stone bricks, "
                          f"polished diorite band at the upper floor' (or 'under the upper floor')")
         if kind == 'posts':
@@ -126,6 +132,17 @@ def read_walls(src, n, value):
             got['posts'] = (_block(src, n, m[1] or m[2]), int(m[4]), bool(m[3] or m[5]),
                             tuple(w for w in OUT if any(w in ws for ws in at)), start[1] if start else '')
             continue
+        if kind in ('crown', 'corbels'):              # the band at the top of the walls, on its corbels
+            if kind in got:
+                _err(src, n, f"'{p}' is extra: the walls have one band at the top, on one course of corbels")
+            if kind == 'crown' and not int(m[3] or 1):
+                _err(src, n, f"'{p}': a band is at least 1 high, like 'polished diorite band 2 high at the top'")
+            if kind == 'crown':
+                got['crown'] = (_block(src, n, m[1] or m[2]), int(m[3] or 1),
+                                m[5] and (_block(src, n, m[4]) if m[4] else True))
+            else:
+                got['corbels'] = _block(src, n, m[1]) if m[1] else True
+            continue
         if kind == 'band':
             if 'band' in got:
                 _err(src, n, f"'{p}' is extra: a house has one band so far")
@@ -136,8 +153,16 @@ def read_walls(src, n, value):
                          f"'walls: stone bricks, cobblestone at the foot, spruce upstairs'")
         got[kind] = '' if p.startswith('no ') else m[1] or m[2]
     foot = '' if got.get('foot') == '' else _block(src, n, got.get('foot'))   # 'no foot': '', over a theme's
+    crown = got.get('crown')
+    if 'corbels' in got and not crown:
+        _err(src, n, "the corbels carry a band at the top of the walls: write it like 'walls: stone bricks, "
+                     "polished diorite band 2 high at the top, on deepslate brick corbels'")
+    if crown and 'corbels' in got:
+        if crown[2]:
+            _err(src, n, "the corbels are said twice: keep one")
+        crown = crown[:2] + (got['corbels'],)
     return (_block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered, got.get('band'),
-            got.get('posts'), opened, not beamless, beam)
+            got.get('posts'), opened, not beamless, beam, crown)
 
 
 def read_corners(src, n, value):
@@ -217,7 +242,7 @@ def dress_box(box, got, theme, fail):
     are weathered: each the file's, else the theme's. Walls upstairs written
     in the file need an upstairs, and walls the file calls weathered a block
     with cracked or mossy kinds (the theme's weathering takes where it can)."""
-    said = got.get('walls', (None,) * 6 + ((), True, None))
+    said = got.get('walls', (None,) * 6 + ((), True, None, None))
     box.walls, box.foot, box.upstairs = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
     box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
     floor, themed = got.get('floor', (None, None, 1, None)), theme.get('floor', (None, None))
@@ -238,6 +263,8 @@ def dress_box(box, got, theme, fail):
     box.band, box.band_at = said[4] or ('', '')
     box.posts, box.posts_every, box.posts_up, box.posts_at, box.posts_from = said[5] or ('', 0, False, (), '')
     box.open, box.beam, box.beam_block = said[6], said[7], said[8] or ''
+    box.crown, box.crown_high, box.corbels = said[9] or ('', 0, '')
+    box.corbels = box.walls if box.corbels is True else box.corbels or ''
     if len(box.open) == 4:                              # open all round: no foot, on the ground
         box.foot = '' if said[1] is None else box.foot
         box.floor = '' if floor[0] is None else box.floor
@@ -316,7 +343,7 @@ def check_open(box, door, got, fail):
                        ('chimney', 'a chimney'), ('cellar', 'a cellar'), ('dormers', 'dormers'), ('trim', 'trim')):
         if word in got:
             fail('walls', f"an open building can't have {what} so far: leave out one or the other")
-    if box.corners_out or box.band or box.upstairs:
+    if box.corners_out or box.band or box.upstairs or box.crown:
         fail('walls', "an open wall is posts and a beam: leave out the band, the walls upstairs or the "
                       "corners standing out")
     if len(box.open) == 4 and box.foot and 'walls' in got and got['walls'][1]:
@@ -407,6 +434,31 @@ def build_band(w, box, wing):
             blk = w.get(x, y, z)
             if blk and blk.name in (box.walls, box.foot, box.upstairs, box.posts):
                 w.put(x, y, z, box.band, axis='x' if z in (b.z0, b.z1) else 'z')
+
+
+def build_crown(w, box, wing):
+    """The band at the top: its block in the walls' top rows (the wing's
+    too), in place of the walls' blocks only, as the band; with corbels, a
+    ring of upside-down stairs of their block a block out of the walls, in
+    the row under it (as the greymantle castle's `parts.course`), where
+    nothing else stands."""
+    walls = (box.walls, box.foot, box.upstairs, box.posts)
+    for b in [box.storey_box(box.storeys - 1)] + ([wing.box] if wing else []):
+        for y in range(b.top - box.crown_high + 1, b.top + 1):
+            for x, z in [(x, z) for x in range(b.x0, b.x1 + 1) for z in (b.z0, b.z1)] + \
+                    [(x, z) for x in (b.x0, b.x1) for z in range(b.z0 + 1, b.z1)]:
+                if (blk := w.get(x, y, z)) and blk.name in walls:
+                    w.put(x, y, z, box.crown, axis='x' if z in (b.z0, b.z1) else 'z')
+    if box.corbels:
+        b = box.storey_box(box.storeys - 1)
+        stairs = STAIRS_FOR.get(box.corbels, box.corbels + '_stairs')
+        y = b.top - box.crown_high
+        ring = [(x, b.z0 - 1, '+z') for x in range(b.x0 - 1, b.x1 + 2)] + \
+               [(x, b.z1 + 1, '-z') for x in range(b.x0 - 1, b.x1 + 2)] + \
+               [(b.x0 - 1, z, '+x') for z in range(b.z0, b.z1 + 1)] + [(b.x1 + 1, z, '-x') for z in range(b.z0, b.z1 + 1)]
+        for x, z, facing in ring:
+            if w.get(x, y, z) is None:
+                w.put(x, y, z, stairs, facing=facing, half='top') if stairs in PALETTE else w.put(x, y, z, box.corbels)
 
 
 def band_rows(box):
