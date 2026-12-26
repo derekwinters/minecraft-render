@@ -3422,3 +3422,17 @@ the floor round each a terrace with a crenellated parapet, as the roof.
 
 Every earlier file still compiles to exactly the same blocks.
 
+### Refinement after step 59
+
+Wrote the keep's tiers the way the ward keep's README says them: two
+storeys a tier (`step59b_tiers_of_two.mason`: `storeys: 4, set back 2
+every 2 storeys` under a hip roof). The upper tier is 7 x 7 on an
+11 x 11 base, a plain terrace round it. No other file needed a change;
+every file still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| a `tier:` (or `tiers:`, `setback:`, `terrace:`) line: "unknown word" | "a set-back goes on the storeys line, like 'storeys: 6, set back 2 every 2 storeys'" | The word a reader reaches for first points to where it goes. |
+| the front view's box label aimed at the top tier's height, off the ground tier's corner | at the ground tier's top | The box line is the ground tier's size. |
+| the storeys label said "a floor between" | "each tier 2 in, a terrace round it" | What the line adds. |
+

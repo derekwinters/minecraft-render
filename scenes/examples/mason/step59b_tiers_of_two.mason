@@ -1,0 +1,11 @@
+# Step 59b: the step 59 house as two tiers of two storeys, under a hip
+# roof of deepslate tiles: the upper tier 2 in on every side, a plain
+# terrace round it (the roof has no parapet to repeat).
+site: 1x1 chunks
+box: 11 wide, 11 deep, 4 tall
+storeys: 4, set back 2 every 2 storeys
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 1 per wall, glass panes
+roof: hip, deepslate tiles

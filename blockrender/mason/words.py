@@ -80,6 +80,8 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('band', 'girt', 'string course', 'belt course', 'stripe'):
         "the band goes on the walls line, like 'walls: stone bricks, polished diorite band at the upper floor'",
     ('weathering',): "weathering goes on the walls line, like 'walls: stone bricks, weathered'",
+    ('tier', 'tiers', 'setback', 'setbacks', 'set back', 'terrace', 'terraces', 'step back'):
+        "a set-back goes on the storeys line, like 'storeys: 6, set back 2 every 2 storeys'",
     ('knee wall', 'half storey', 'half story'):
         "a half storey's height goes on the box line, like 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs'",
     ('post', 'railing', 'rail', 'porch roof', 'patio roof'):

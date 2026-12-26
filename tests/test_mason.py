@@ -3220,6 +3220,22 @@ class Step59SetBack(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep59(unittest.TestCase):
+    def test_two_tiers_of_two_and_a_plain_terrace(self):
+        b = compile_file(os.path.join(STEPS, 'step59b_tiers_of_two.mason'))
+        x = b.box
+        self.assertEqual([x.storey_box(i).width for i in range(4)], [11, 11, 7, 7])
+        y = x.storey_base(2) - 1
+        self.assertEqual(b.world.get(x.x0 + 1, y, x.z0 + 1).name, 'oak_planks')   # the terrace
+        self.assertIsNone(b.world.get(x.x0, y + 1, x.z0))                          # no parapet: the roof has none
+
+    def test_a_tier_line_points_to_the_storeys_line(self):
+        for line in ('tiers: 3', 'setback: 2', 'terrace: 2 wide'):
+            with self.subTest(line), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + line + '\n')
+            self.assertIn('a set-back goes on the storeys line', str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

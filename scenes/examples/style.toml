@@ -807,6 +807,17 @@ outputs = [
   { glob = "out/mason_step59_set_back_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step59b-tiers-of-two"
+title = "Mason step 59b: two tiers of two storeys"
+scene = [{ path = "mason/mason_steps.py", args = ["step59b_tiers_of_two"] }]
+outputs = [
+  { glob = "out/mason_step59b_tiers_of_two_iso.png", caption = "Isometric view: the upper tier 2 in, a plain terrace round it, a hip roof on top" },
+  { glob = "out/mason_step59b_tiers_of_two_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step59b_tiers_of_two_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step59b_tiers_of_two_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
