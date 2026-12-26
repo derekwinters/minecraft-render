@@ -4297,6 +4297,18 @@ class Step77CrowSteppedGables(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class RefinementAfterStep77(unittest.TestCase):
+    def test_steps_of_their_own_block(self):
+        b = compile_file(os.path.join(STEPS, 'step77b_crow_steps_of_their_own_block.mason'))
+        x, w, r = b.box, b.world, b.roof
+        self.assertEqual(r.crow_block, 'polished_diorite')
+        self.assertEqual(w.get(x.x0, x.top + 3, x.z0).name, 'polished_diorite')      # the step
+        self.assertEqual(w.get(x.x0, x.top + 2, x.z0).name, 'stone_bricks')          # the gable under it
+        for said in ('crow-stepped of polished diorite', 'with crow steps in polished diorite'):
+            self.assertEqual(compile_text('box: 7 wide, 9 deep, 4 tall\nroof: gable, oak, ' + said + '\n')
+                             .roof.crow_block, 'polished_diorite', said)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

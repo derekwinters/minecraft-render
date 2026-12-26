@@ -56,6 +56,7 @@ class Roof:
     corbel: int = 0       # a flat roof's deck stepping out this many blocks all round on corbels; 0 none
     corbel_block: str = ''   # the corbels' and the deck edge's block; '' : the walls'
     crow: bool = False    # a gable's ends crow-stepped: the gable wall up through the roof, a block above it
+    crow_block: str = ''  # the steps' block, a coping on each; '' : the walls'
 
 
 # ------------------------------------------------------------------ reading
@@ -103,7 +104,11 @@ def read_roof(src, n, value):
     crenellated, value = _flag(src, n, value, CRENELLATED)
     parapet, value = _flag(src, n, value, ('parapet', 'with a parapet'))
     steep, value = _flag(src, n, value, STEEP)
-    crow, value = _flag(src, n, value, CROW)
+    crow_block, parts = '', []
+    for p in _phrases(value):       # 'crow-stepped with polished diorite': the steps of that block
+        m = re.fullmatch(rf"({'|'.join(CROW)}) (?:with|of|in|capped with) (.+)", p)
+        crow_block, parts = (_block(src, n, m[2]), parts + [m[1]]) if m else (crow_block, parts + [p])
+    crow, value = _flag(src, n, ', '.join(parts), CROW)
     flush, value = _flag(src, n, value, FLUSH)
     if flush and sided is not None:
         _err(src, n, "'flush' is every side; for some, say which, like 'roof: gable, flush at the sides'")
@@ -172,7 +177,7 @@ def read_roof(src, n, value):
     return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=steep, ridge=ridge,
                 wing_shed=bool(wing_shed),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
-                crenellated=bool(crenellated), corbel=corbel, crow=bool(crow),
+                crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), crow_block=crow_block,
                 corbel_block=corbel_block and _block(src, n, corbel_block), **(deck or {}))
 
 
@@ -293,7 +298,7 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
         vlo, vhi, k = vlo + 1, vhi - (not one_way), k + 1
         ulo, uhi = ulo + hip, uhi - hip
     for (u, v), y in steps.items():                     # each step a block above the gable
-        w.put(*at(u, y + 1, v), box.walls_of(box.storeys - 1))
+        w.put(*at(u, y + 1, v), roof.crow_block or box.walls_of(box.storeys - 1))
 
 
 def build_roof(w, box, roof, keep_out=lambda x, z: False):
