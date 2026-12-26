@@ -1,0 +1,35 @@
+# Refinement after step 114: the step 114 house in Mason's YAML form,
+# its upper storey two storeys tall ('storeys: 2'): the ladder from the
+# room climbs through its floor, and its own ladder goes on up from there
+# to the storey above. The house and the room are as they were.
+site: 1x1 chunks
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+
+buildings:
+  - name: house
+    at: {left: 6, front: 4}
+    box: {wide: 7, deep: 5, tall: 4}
+    raised: 1 block on cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+
+  - name: room
+    box: {wide: 5, deep: 4, tall: 4}
+    at: {against: house, wall: back right}
+    raised: 1 block on cobblestone
+    walls: cobblestone
+    corners: oak logs
+    windows: {per wall: 1, block: glass panes}
+    open to: house
+
+  - name: upper                          # over the room and the strip of the house beside it
+    box: {wide: 5, deep: 8, tall: 4}
+    at: {over: house, wall: back right}
+    storeys: 2
+    walls: spruce
+    corners: oak logs
+    windows: {per wall: 1, block: glass panes}
+    roof: {style: gable, block: spruce, ridge: front to back}

@@ -1,0 +1,12 @@
+# Step 61: the step 59 house made 15 x 15 in two tiers, with a spire of
+# deepslate tiles on its top deck: a drum of stone bricks 4 tall in the
+# middle, 7 x 7 (the deck less the parapet and a walk round it), and the
+# spire stepping in from its eave to a point.
+site: 1x1 chunks
+box: 15 wide, 15 deep, 4 tall
+storeys: 2, set back 2 every storey
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 1 per wall, glass panes
+roof: flat, oak, parapet, crenellated, spire of deepslate tiles, drum 4 tall

@@ -1,0 +1,29 @@
+# The watch tower in Mason: the form of the Python watch tower
+# (watch_tower.py; its sizes are the constants at its top) without its
+# corbelling or the yard's well and merlons. A 7 x 7
+# stone tower of three storeys in the greymantle theme's weathered stone
+# bricks on a battered cobblestone foot, arrow slits, a crenellated deck on top
+# with the lookout's pyramid roof on four posts over it, in a walled yard
+# with a gate and a path to the door, and the supply shed open on posts
+# in its back corner. Sources: each number is the Python's (the names are
+# its constants); its plot frame, y 0 the ground walking level.
+theme: greymantle
+site: 1x1 chunks                     # PLOT 16: one plot
+at: 7 from left, 7 from front        # TOWER_X0, TOWER_Z0: the shaft x, z 7..13
+box: 7 wide, 7 deep, 6 tall          # TOWER_W 7; STOREY_H 7 floor to floor: 6 rows of wall, then the floor (Python: 5 clear under a 2-thick slab)
+storeys: 3                           # STOREYS: guard room, bunk room, armoury
+walls: battered                      # BATTER 1, BATTER_ROWS 2: a cobblestone ring, then cobblestone stairs
+corners: stone bricks                # no posts: the Python's corners are stone with diorite quoins
+floor: stone bricks, spruce upstairs # storey_floor: spruce planks on the stone slabs
+door: front                          # DOOR_COL 3: x 10, the theme's dark oak
+windows: 3 tall, open, 1 per wall, none at the front, 2 per wall upstairs   # SLIT_H 3, SLIT_UP 1; SLIT_COLS: one a face in the guard room (none over the door), two (x 9 and 11) above
+roof: flat, stone bricks, parapet, crenellated, polished diorite coping, corbelled 1 out, on deepslate brick corbels   # the lookout deck at DECK_Y 21 with its merlons and their diorite slab coping; OVERHANG 1: a 9 x 9 platform on the accent_b (deepslate brick) corbel course and edge ring
+yard: 3 wide dirt path to the door, walled, 3 tall, gate   # YARD_WALL_H 3 on the plot edge (a cobblestone row, stone above); GATE_X 9..11; the dirt path to the door
+shed box: 4 wide, 3 deep, 3 tall     # SHED x 1..4, z 12..14; SHED_FRONT_H 3: posts y 0..2 at the front
+shed at: 1 from left, 12 from front  # SHED: against the yard wall's left and back
+shed walls: open                     # four dark oak posts (the theme's corners, the Python's beam role), nothing between
+shed roof: shed, spruce, overhang at the right   # timber_stairs, falling to the front a row a block (the theme's steep): y 3 at z 12 to y 5 at z 14; x 1..5, a block past the right side; flush elsewhere, clear of the yard wall
+lookout box: 7 wide, 7 deep, 5 tall  # ROOF_W 7: the roof covers the walk (the shaft's 7 x 7); ROOF_CLEAR 5: posts y 21..25 on the deck
+lookout at: on the roof              # on the deck at DECK_Y 21, the posts at the shaft's corners
+lookout walls: open, no beam         # four posts (the theme's dark oak corners, the beam role) and nothing between: the roof on them
+lookout roof: hip, flush, not steep  # the pyramid of deepslate tiles: rings 7, 5, 3, 1 wide, a row each, from ROOF_Y 26 to 29

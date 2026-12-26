@@ -23,6 +23,14 @@ class MasonCottage(unittest.TestCase):
     def setUpClass(cls):
         cls.b = compile_file(os.path.join(KIT, 'cottage.mason'))
 
+    def test_the_yard(self):
+        y = self.b.yard
+        self.assertEqual((y.lane, y.lane_block, y.fence_block, y.sides), (2, 'gravel', S.D1_M['rail'], ('front',)))
+        self.assertEqual(sorted(y.paths), [(x, 2) for x in S.D1_STEPS])             # design1's path at z 2
+        pickets = [x for x, z in y.ring]
+        self.assertEqual({z for _, z in y.ring}, {2})
+        self.assertEqual(sorted(set(pickets) - {2, 13}), [3, 4, 5, 6, 9, 10, 11, 12])   # the Python pickets
+
     def test_the_footprint_and_porch(self):
         x, p = self.b.box, self.b.patio
         self.assertEqual((x.x0, x.x1, x.z0, x.z1), S.D1_BODY)
@@ -57,6 +65,27 @@ class MasonCottage(unittest.TestCase):
         x = self.b.box
         self.assertEqual((x.storey_base(1) - 1, x.top), (S.D1_GIRT_Y, S.D1_WALL_TOP))   # floor at the girt, knee wall to 7
         self.assertEqual((x.height, x.upper), (S.STOREY_TOP - S.F + 1, S.D1_WALL_TOP - S.D1_GIRT_Y))
+
+    def test_the_girt(self):
+        b, w, (x0, x1, z0, z1) = self.b, self.b.world, S.D1_BODY
+        self.assertEqual((b.box.band, b.box.band_at), ('stripped_spruce_log', 'at'))
+        self.assertEqual(b.box.storey_base(1) - 1, S.D1_GIRT_Y)                       # the upper floor line, y 5
+        self.assertEqual(w.get(x0 + 1, S.D1_GIRT_Y, z0).name, 'stripped_spruce_log')
+        self.assertEqual(w.get(x0 + 1, S.D1_GIRT_Y, z0).props.get('axis'), 'x')       # along the front wall
+        self.assertEqual(w.get(x0, S.D1_GIRT_Y, z0 + 2).props.get('axis'), 'z')       # along a side
+
+    def test_the_battens(self):
+        b, w, (x0, x1, z0, z1) = self.b, self.b.world, S.D1_BODY
+        self.assertEqual((b.box.posts, b.box.posts_every, b.box.posts_up), ('stripped_spruce_log', S.D1_BATTEN_EVERY, False))
+        for y in (1, 4, 6):                                       # boards between, a batten on each even column
+            for x in range(x0 + 1, x1):
+                want = 'stripped_spruce_log' if x % S.D1_BATTEN_EVERY == 0 else 'spruce_planks'
+                if w.get(x, y, z0).name not in ('glass_pane', 'dark_oak_door'):
+                    self.assertEqual(w.get(x, y, z0).name, want, (x, y))
+            for z in range(z0 + 1, z1):
+                if w.get(x0, y, z).name != 'glass_pane':
+                    self.assertEqual(w.get(x0, y, z).name,
+                                     'stripped_spruce_log' if z % S.D1_BATTEN_EVERY == 0 else 'spruce_planks', (z, y))
 
     def test_the_dormers(self):
         b, w = self.b, self.b.world
@@ -95,6 +124,7 @@ class RefinementAfterGreymantle1(unittest.TestCase):
         with self.assertRaises(MasonError) as cm:
             compile_text('box: 7 wide, 5 deep, 4 tall\nwalls: spruce, no foot, oak at the foot\n', 'house.mason')
         self.assertIn("house.mason:2: 'oak at the foot' is extra", str(cm.exception))
+
 
 
 if __name__ == '__main__':

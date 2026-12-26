@@ -1,0 +1,20 @@
+# The stable in Mason: the form of the Python stable (the form
+# castlekit/forms/stable_paddock.py, its sizes in styles/greymantle.json,
+# forms.stable.options.stable_paddock, and buildings/stable.json's
+# "corner" variant, as the ward places it) without its stalls, tack, loft
+# hay or paddock decor. A 12 x 5 stone range, open at the front on spruce
+# posts between the stalls, a hay loft under a low slate gable, and its
+# paddock fenced on the front and the west side, running into the range.
+# Sources: each number is the Python's (the names are its measurements);
+# the module's own frame (two plots, 16 x 32), its walking level at y 0.
+theme: greymantle
+site: 1x2 chunks                     # the module: plots (0, 0) + (1, 0), 16 x 32
+at: 2 from left, 23 from front       # range_x 2..13; range_z 23..27 (the corner variant)
+box: 12 wide, 5 deep, 3 tall, 1 tall upstairs   # wall_h 4 over the base course: walls y 0..4; loft_y 3: the loft floor at y 3, one row of wall above it
+storeys: 2                           # the stalls and the hay loft
+walls: open at the front, spruce log posts every 3 from the right in the open front   # the open timber front: timber posts at x 4, 7, 10 (the partition and the stall dividers) and the timber lintel at y 2
+corners: stone bricks                # the end walls run round the corners: no posts
+floor: smooth stone, spruce upstairs # paving; the loft's timber planks
+windows: 3 at the back               # a small window per stall in the back wall, y 1
+roof: gable, not steep, flush at the back and sides   # a low slate gable, ridge along x at y 7; eave_front: the front eave a block out over the stall gates, the back eave and the verges flush
+yard: grass, 2 in from the edge, oak fence along the front and left, gate 2 wide, 9 from left   # the paddock: the fence role (oak) on the usable edge, z 2 and x 2, into the range's corner; the gate pair at x 9..10 (gate_x); no lane: the border round the module is the ward's, grass on the stable's own

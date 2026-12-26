@@ -1,0 +1,25 @@
+# The apothecary in Mason: the form of the Python apothecary
+# (apothecary_kit.py; its sizes are the constants at its top) without
+# its door hood, sign, still, herb garden, stair or rooms. A low shop
+# range of the greymantle theme's weathered stone on a cobblestone foot,
+# polished andesite quoins, under a hipped deepslate tile roof, and a
+# round kiln drum of two storeys against its back, under a cone springing
+# from its wall. Sources: each number is the Python apothecary's (the
+# names are its constants); its plot frame, y 0 its walking level Y 93.
+theme: greymantle
+site: 1x1 chunks                     # PLOT 16: one plot
+at: 3 from left, 3 from front        # X0, Z0: the range x 3..9, z 3..7
+box: 7 wide, 5 deep, 5 tall          # X0..X1, Z0..Z1; RANGE_ROWS 5: y 93..97
+corners: polished andesite           # the range's quoins
+door: front                          # DOOR_X 6, the theme's dark oak
+windows: 2 at the front, 1 on the left   # WIN_FRONT x 4 and 8, WIN_WEST z 5, WIN_ROWS y 94..95
+roof: hip, deepslate tiles, not steep    # HIP_OVERHANG 1, HIP_RINGS 3: the ridge at y 100
+yard: grass, gravel lane 2 wide      # BORDER 2 of gravel lane, the lawn on the usable 12 x 12
+kiln box: 7 wide, 7 deep, 4 tall, 5 tall at the top   # DRUM_ROWS 7 wide; STILL_ROWS 4 (y 93..96), DRY_ROWS 5 (y 98..102)
+kiln plan: round                     # DRUM_ROWS 3, 5, 7, 7, 7, 5, 3
+kiln at: 6 from left, 7 from front   # KX, KZ 9, 10: the drum x 6..12, z 7..13, its front the range's back wall
+kiln storeys: 2                      # the stillroom, and the drying floor at F_DRY 98 on its slats (y 97)
+kiln walls: deepslate brick band at the top   # the deepslate brick ring at DRUM_TOP, y 102
+kiln floor: spruce                   # the drying floor's slats
+kiln door: front, 1 left of the middle   # KILN_DOOR (8, 7): the doorway from the range
+kiln roof: spire, deepslate tiles, flush   # CONE: from the drum's wall (no eave), y 103 up

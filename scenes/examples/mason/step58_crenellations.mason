@@ -1,0 +1,8 @@
+# Step 58: the step 17 house with its parapet crenellated: a merlon at
+# each corner, then every other block along each wall, counted from the
+# nearer corner, on top of the parapet.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+walls: stone bricks
+corners: oak logs
+roof: flat, oak, parapet, crenellated

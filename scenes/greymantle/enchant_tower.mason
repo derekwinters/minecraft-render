@@ -1,0 +1,20 @@
+# The enchanting bell tower in Mason: the form of the Python tower
+# (enchant_tower_spec.py, built from buildings/enchant_tower.json through
+# castlekit; its sizes are enchant_tower.py's constants at width 11)
+# without its quoins, purple glass, corbel ring, bell or rooms. An
+# octagon 11 wide of the greymantle theme's weathered stone bricks on a
+# cobblestone foot, four storeys on floors 2 thick, the enchanting room
+# a row taller, a dark oak floor under the roof and a cone of deepslate
+# tiles over it. Sources: each number is the Python tower's; its plot
+# frame, y 0 its walking level.
+theme: greymantle
+site: 1x1 chunks                     # CELL 16: one plot
+at: 2 from left, 3 from front        # the octagon x 2..12, z 3..13
+box: 11 wide, 11 deep, 4 tall, 5 tall at the top   # TOWER 11; STOREY 6: 4 clear rows (HEADROOM) on each 2-row floor; the enchanting room y 18..22
+plan: octagon                        # CHAMFER 3: rows 5, 7, 9, 11, ..., 9, 7, 5
+storeys: 4                           # walking levels 0, 6, 12, 18 (levels)
+walls: polished diorite band 1 high at every floor   # the theme's stone bricks, weathered, cobblestone foot; a diorite string course at each floor (the Python's at the slab's top row, y 5, 11, 17; Mason's at its lowest, y 4, 10, 16)
+floor: polished diorite, 2 thick, dark oak under the roof   # FLOOR_T 2; the floors' diorite top; the bell stage's dark oak floor y 23..24
+door: front                          # the dark oak door at x 7, z 3 (the theme's dark oak)
+windows: 1 per wall, glass panes, 2 tall, 1 per wall upstairs   # LOW_WIN_H 2: x 2 and 12 at z 8, x 7 at z 13, y fl + 1 and + 2
+roof: spire, deepslate tiles         # SPIRE_STAGES: octagonal rings of deepslate tiles from y 25

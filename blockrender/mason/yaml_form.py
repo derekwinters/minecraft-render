@@ -1,0 +1,283 @@
+"""Mason's YAML form: a list of buildings, read into the same facts as
+Mason lines.
+
+    site: 1x1 chunks
+    yard: grass, dirt path to the door
+    buildings:
+      - name: house
+        box: {wide: 7, deep: 5, tall: 4}
+        roof: {style: gable, block: oak}
+      - name: shed
+        box: 3 wide, 2 deep, 3 tall
+        at: back left
+
+A file named '*.mason.yaml' (or '.mason.yml') is read this way. The
+words said once for the whole site (`site:`, `theme:`, `ground:`, `yard:`
+and the yard's parts) may go at the top; `buildings:` is the list. The
+entry with no `name:` (or `name: house`) is the house; each other entry is
+a second building, as the lines that start with its name are in Mason.
+Each key is a Mason word, and its value the text after the word's colon,
+so every word works as it does on a Mason line. A few words also take a
+short mapping (FORMS), turned into that same text. A word said more than
+once (a second set of towers) takes a list.
+
+`parse_yaml` gives what `words.parse` gives, each key read by its word's
+reader with the key's line number; `to_yaml` writes a Mason file's YAML
+form. yaml_subset.py reads the YAML itself.
+"""
+import re
+
+from .reading import _err, _hint
+from .theme import LOOKS
+from .words import PART_OF, REPEATS, SHARED, WORDS, _known, add, parse
+from .yaml_subset import Mapping, Scalar, Sequence, YamlError, load
+
+BUILDINGS = 'buildings'
+
+
+# ------------------------------------------------------------------ the short mappings
+def _flags(src, n, said, flags):
+    """`arched: yes` -> 'arched'; `weathered: no` -> 'not weathered'."""
+    out = []
+    for flag in flags:
+        if flag in said:
+            v, line = said.pop(flag)
+            if v in ('yes', 'true'):
+                out.append(flag)
+            elif v in ('no', 'false'):
+                out.append('not ' + flag)
+            else:
+                _err(src, line, f"'{flag}:' is yes or no, not '{v}'")
+    return out
+
+
+def _box(src, n, said):
+    # {wide: 7, deep: 5, tall: 4} -> '7 wide, 5 deep, 4 tall'
+    return [f'{said.pop(k)[0]} {k}' for k in ('wide', 'deep', 'tall') if k in said]
+
+
+def _at(src, n, said):
+    # {left: 2, front: 3} -> '2 from left, 3 from front'; {corner: back right};
+    # {against: house, wall: back right} -> 'against the house, back right'; {over: house, wall: back right}
+    for how in ('against', 'over'):                    # {over: house, wall: back right} -> 'over the house, back right'
+        if how in said:
+            who = said.pop(how)[0]
+            return [f'{how} the {who.removeprefix("the ")}'] + ([said.pop('wall')[0]] if 'wall' in said else [])
+    if 'corner' in said:
+        return [said.pop('corner')[0]]
+    return [f'{said.pop(k)[0]} from {k}' for k in ('left', 'front') if k in said]
+
+
+def _door(src, n, said):
+    # {wall: front, block: oak, wide: 2, move: 1 left, arched: yes} -> 'front, oak, 2 wide, 1 left of the middle, arched'
+    out = [said.pop(k)[0] for k in ('wall', 'block') if k in said]
+    out += [f"{said.pop('wide')[0]} wide"] if 'wide' in said else []
+    out += [f"{said.pop('move')[0]} of the middle"] if 'move' in said else []
+    return out + _flags(src, n, said, ('arched',))
+
+
+def _windows(src, n, said):
+    # {per wall: 2, tall: 2, wide: 1, block: glass panes, arched: yes}
+    out = [f"{said.pop('per wall')[0]} per wall"] if 'per wall' in said else []
+    out += [f'{said.pop(k)[0]} {k}' for k in ('tall', 'wide') if k in said]
+    out += [said.pop('block')[0]] if 'block' in said else []
+    return out + _flags(src, n, said, ('arched',))
+
+
+def _roof(src, n, said):
+    # {style: gable, block: oak, ridge: front to back, steep: yes}
+    out = [said.pop(k)[0] for k in ('style', 'block') if k in said]
+    out += [f"ridge {said.pop('ridge')[0]}"] if 'ridge' in said else []
+    return out + _flags(src, n, said, ('steep', 'flush'))
+
+
+def _walls(src, n, said):
+    # {block: stone bricks, foot: cobblestone, upstairs: spruce, weathered: yes}
+    out = [said.pop('block')[0]] if 'block' in said else []
+    out += [f"{said.pop('foot')[0]} at the foot"] if 'foot' in said else []
+    out += [f"{said.pop('upstairs')[0]} upstairs"] if 'upstairs' in said else []
+    return out + _flags(src, n, said, ('weathered',))
+
+
+def _storeys(src, n, said):
+    # {count: 6, set back: 2 every 2 storeys} -> '6, set back 2 every 2 storeys'
+    out = [said.pop('count')[0]] if 'count' in said else []
+    return out + ([f"set back {said.pop('set back')[0]}"] if 'set back' in said else [])
+
+
+FORMS = {   # the words that take a short mapping, its keys, and an example
+    'box': (_box, ('wide', 'deep', 'tall'), '{wide: 7, deep: 5, tall: 4}'),
+    'at': (_at, ('left', 'front', 'corner', 'against', 'over', 'wall'), '{left: 2, front: 3}'),
+    'door': (_door, ('wall', 'block', 'wide', 'move', 'arched'), '{wall: front, block: oak}'),
+    'windows': (_windows, ('per wall', 'tall', 'wide', 'block', 'arched'), '{per wall: 2, tall: 2}'),
+    'roof': (_roof, ('style', 'block', 'ridge', 'steep', 'flush'), '{style: gable, block: oak}'),
+    'walls': (_walls, ('block', 'foot', 'upstairs', 'weathered'), '{block: stone bricks, foot: cobblestone}'),
+    'storeys': (_storeys, ('count', 'set back'), '{count: 2}'),
+}
+
+
+def _key_text(key):
+    """'per_wall' and 'Per Wall' -> 'per wall'."""
+    return ' '.join(key.text.replace('_', ' ').lower().split())
+
+
+def mapping_text(src, word, node, written):
+    """A short mapping -> the text of its Mason line ('7 wide, 5 deep, 4 tall')."""
+    if word not in FORMS:
+        _err(src, node.line, f"write '{written}:' as the text of its Mason line, like '{written}: ...'; "
+                             f"the {{ }} form is for {', '.join(FORMS)} only")
+    read, keys, example = FORMS[word]
+    said = {}
+    for k, v in node.items:
+        name = _key_text(k)
+        if name not in keys:
+            _err(src, k.line, f"'{name}' is not a part of the {word} mapping.{_hint(name, keys)} "
+                              f"Its parts: {', '.join(keys)}")
+        if not isinstance(v, Scalar):
+            _err(src, k.line, f"'{name}:' in the {word} mapping is one value")
+        said[name] = (v.text.strip().lower(), k.line)
+    if not said:
+        _err(src, node.line, f"'{written}:' needs something in its mapping, like '{written}: {example}'")
+    out = read(src, node.line, said)
+    if said:                                           # a part that can't stand alone ('wall' with no 'against')
+        k = next(iter(said))
+        _err(src, said[k][1], f"'{k}:' in the {word} mapping doesn't go with what else it says")
+    return ', '.join(out)
+
+
+# ------------------------------------------------------------------ reading
+def _value(src, word, node, written):
+    """A key's value -> (line number, the text of its Mason line)."""
+    if isinstance(node, Mapping):
+        return node.line, mapping_text(src, word, node, written)
+    if isinstance(node, Sequence):
+        _err(src, node.line, f"'{written}:' takes one value: a list is for a word said more than once, "
+                             f"like a second set of towers ({', '.join(REPEATS)})")
+    return node.line, node.text.strip().lower()
+
+
+def _building(src, facts, node, name, top=False):
+    """One mapping of keys -> facts[name], each key read as a Mason line."""
+    for k, v in node.items:
+        written = _key_text(k)
+        if top and written == BUILDINGS or not top and written == 'name':
+            continue
+        word = _known(written)
+        if word in PART_OF:
+            _err(src, k.line, PART_OF[word])
+        if word not in WORDS:
+            _err(src, k.line, f"unknown word '{written}'.{_hint(word, list(WORDS) + [BUILDINGS])} "
+                              f"Words Mason knows: {', '.join(WORDS)}")
+        if top and word not in SHARED:
+            _err(src, k.line, f"'{written}:' belongs to a building: put it on an entry in the "
+                              f"'{BUILDINGS}:' list")
+        if name and word in SHARED:
+            _err(src, k.line, f"{SHARED[word]}: write '{written}:' once, at the top of the file, "
+                              f"not on the {name}")
+        items = v.items if isinstance(v, Sequence) and word in REPEATS else [v]
+        if isinstance(v, Sequence) and not items:
+            _err(src, k.line, f"'{written}:' has an empty list")
+        for item in items:
+            n, text = _value(src, word, item, written)
+            n = k.line if item is v else n             # the key's line, or each list item's
+            if not text:
+                _err(src, n, f"'{written}:' needs a value" + (", or 'yes' for the theme's block"
+                                                              if word in LOOKS else ''))
+            add(facts, src, n, word, text, f'{name} {written}' if name else written, name)
+
+
+def parse_yaml(text, src='<text>'):
+    """Read Mason's YAML form into what `words.parse` gives: {building's
+    name: {word: (line number, value, value as written, word as written)}},
+    '' the house."""
+    try:
+        root = load(text)
+    except YamlError as e:
+        _err(src, e.line, e.msg)
+    facts = {'': {}}
+    if root is None:
+        return facts
+    if not isinstance(root, Mapping):
+        _err(src, root.line, f"the file is keys, like 'site: 1x1 chunks', and a '{BUILDINGS}:' list")
+    _building(src, facts, root, '', top=True)
+    key, entries = next(((k, v) for k, v in root.items if _key_text(k) == BUILDINGS), (None, None))
+    if entries is None:
+        return facts
+    if not isinstance(entries, Sequence):
+        _err(src, key.line, f"'{BUILDINGS}:' is a list: each building on lines under it, starting '- '")
+    names, house = {}, None
+    for entry in entries.items:
+        if not isinstance(entry, Mapping):
+            _err(src, entry.line, "each building is keys, like '- name: shed' then 'box: 3 wide, 2 deep, 3 tall'")
+        named = next((v for k, v in entry.items if _key_text(k) == 'name'), None)
+        if named is not None and not isinstance(named, Scalar):
+            _err(src, named.line, "'name:' is one name, like 'name: shed'")
+        name = ' '.join(named.text.lower().split()).removeprefix('the ') if named is not None else ''
+        if named is not None and not name:
+            _err(src, named.line, "'name:' needs a name, like 'name: shed', or leave it out for the house")
+        if name == 'house':
+            name = ''
+        if not name:
+            if house is not None:
+                _err(src, entry.line, f"two houses: the entry on line {house} is the house already; "
+                                      f"give this one a name, like 'name: shed'")
+            house = entry.line
+        elif name in names:
+            _err(src, entry.line, f"two buildings called '{name}': the other is on line {names[name]}")
+        elif _known(name) in WORDS:
+            _err(src, named.line, f"'{name}' is a Mason word: call the building something else")
+        else:
+            names[name] = entry.line
+        _building(src, facts, entry, name)
+    if entries.items and house is None:
+        _err(src, key.line, "one building is the house: leave its 'name:' out, or write 'name: house'")
+    return facts
+
+
+# ------------------------------------------------------------------ writing
+_SPECIAL = set('-?:,[]{}#&*!|>\'"%@`')
+
+
+def _yaml_scalar(text):
+    """Text as a YAML value: plain when it reads back the same, else quoted."""
+    plain = (text and text[0] not in _SPECIAL and text == text.strip() and ': ' not in text
+             and ' #' not in text and not text.endswith(':'))
+    return text if plain else '"' + text.replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+
+def to_yaml(text, src='<text>'):
+    """A Mason file's YAML form: the same words and values, the shared ones
+    at the top, each building an entry in `buildings:` (the house first),
+    in the order the file names them. The note at the top of the file is
+    kept; notes further down are left out."""
+    facts = parse(text, src)
+    notes = []
+    for line in text.splitlines():
+        if line.strip() and not line.lstrip().startswith('#'):
+            break
+        notes.append(line.rstrip())
+    while notes and not notes[-1].strip():
+        notes.pop()
+    top, entries = [], []
+    for name, mine in facts.items():
+        keys = {}                                     # the word as written -> its values, in order
+        for key, (n, _, said, written) in sorted(mine.items(), key=lambda kv: kv[1][0]):
+            bare = written[len(name) + 1:] if name else written
+            keys.setdefault(bare, []).append(said)
+        rows = []
+        for bare, values in keys.items():
+            into = top if not name and _known(bare) in SHARED else rows
+            if len(values) > 1:
+                into.append(f'{bare}:')
+                into += [f'  - {_yaml_scalar(v)}' for v in values]
+            else:
+                into.append(f'{bare}: {_yaml_scalar(values[0])}')
+        if rows or name:
+            entries.append([f'name: {_yaml_scalar(name or "house")}'] + rows)
+    out = notes + top
+    if entries:
+        out.append(f'{BUILDINGS}:')
+        for rows in entries:
+            out.append('  - ' + rows[0])
+            out += ['    ' + r for r in rows[1:]]
+    return '\n'.join(out) + '\n'

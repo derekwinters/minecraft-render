@@ -9,31 +9,45 @@ stops with a message on anything it doesn't know.
 """
 from .balcony import read_balcony
 from .box import read_box, read_storeys
+from .bridge import read_arches, read_bridge, read_piers
 from .cellar import read_cellar
 from .chimney import read_chimney
+from .dock import read_dock
 from .doors import read_door
+from .ground import read_ground
 from .dormers import read_dormers
 from .jetty import read_jetty
+from .passage import read_passage
 from .patio import read_patio
+from .plan import read_plan
+from .plots import read_fountain, read_lanterns, read_paths, read_pens, read_plots, read_stores
 from .raised_and_sunk import read_raised, read_sunk
 from .reading import _err, _hint
 from .roof import read_roof
+from .others import read_open_to
 from .site import read_at, read_site
 from .stairs import read_stairs
 from .theme import LOOKS, read_theme
 from .tower import read_tower
 from .trim import read_trim
 from .walls import read_corners, read_floor, read_walls
+from .wallrun import read_walk, read_wall_run
 from .windows import read_windows
 from .wing import read_wing
+from .yard import read_yard
 
 WORDS = {                 # in the order a file is read: the look, then ground up
     'theme': read_theme,
     'site': read_site,
+    'ground': read_ground,
     'box': read_box,
+    'wall run': read_wall_run,
+    'bridge': read_bridge,
+    'plan': read_plan,
     'storeys': read_storeys,
     'stairs': read_stairs,
     'at': read_at,
+    'against': lambda src, n, value: read_at(src, n, 'against ' + value),   # 'against: house, back right'
     'raised': read_raised,
     'sunk': read_sunk,
     'cellar': read_cellar,
@@ -42,6 +56,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'floor': read_floor,
     'wing': read_wing,
     'door': read_door,
+    'passage': read_passage,
     'jetty': read_jetty,
     'patio': read_patio,
     'balcony': read_balcony,
@@ -51,30 +66,134 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'dormers': read_dormers,
     'tower': read_tower,
     'chimney': read_chimney,
+    'yard': read_yard,
+    'plots': read_plots,
+    'pens': read_pens,
+    'paths': read_paths,
+    'fountain': read_fountain,
+    'stores': read_stores,
+    'lantern posts': read_lanterns,
+    'dock': read_dock,
+    'open to': read_open_to,
+    'walk': read_walk,
+    'arches': read_arches,
+    'piers': read_piers,
 }
-SAME_AS = {'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio', 'porch': 'patio', 'veranda': 'patio',
-           'overhang': 'jetty', 'basement': 'cellar', 'turret': 'tower'}
+SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio', 'porch': 'patio', 'veranda': 'patio',
+           'overhang': 'jetty', 'basement': 'cellar', 'vault': 'cellar', 'undercroft': 'cellar', 'turret': 'tower',
+           'joined to': 'open to', 'opening into': 'open to', 'open into': 'open to', 'opens into': 'open to',
+           'opens to': 'open to', 'run of wall': 'wall run', 'wall walk': 'walk', 'walkway': 'walk',
+           'allure': 'walk', 'lanterns': 'lantern posts', 'lamp posts': 'lantern posts', 'basin': 'fountain',
+           'yard stores': 'stores', 'terrain': 'ground', 'land': 'ground', 'quay': 'dock', 'wharf': 'dock', 'gate passage': 'passage', 'gateway': 'passage', 'archway': 'passage'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
-    ('beam',): "the beam is the corners' block: set it with 'corners: oak logs'",
+    ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "
+               "or for the posts upstairs only, 'corners: stone bricks, oak logs upstairs'",
+    ('corner post', 'corner posts'):
+        "the posts at the corners go on the corners line, like 'corners: stone bricks, oak logs upstairs'",
+    ('quoin', 'quoins'): "quoins go on the corners line, like 'corners: polished diorite, quoins 3 high'",
     ('foot', 'base', 'base course', 'footing'):
         "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'",
+    ('cap', 'chimney cap', 'chimney pot', 'pot'): "the cap goes on the chimney line, like "
+        "'chimney: left, stone bricks, capped', or of another block, 'capped with deepslate bricks'",
     ('hearth', 'fireplace'): "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'",
-    ('wing roof', 'shed'): "the wing's roof goes on the roof line, like 'roof: gable, oak, shed on the wing'",
+    ('chimney breast', 'breast', 'hood', 'forge hood', 'forge', 'stack', 'flue'):
+        "the chimney's stack goes on the chimney line, as wide as it is, like "
+        "'chimney: left, stone bricks, 3 wide, with a hearth', or for a breast in the room, "
+        "'chimney: inside, left, 2 wide'",
+    ('wing roof', 'shed'): "the wing's roof goes on the roof line, like 'roof: gable, oak, shed on the wing'; "
+        "a shed of its own is a second building, its lines named, like 'shed box: 3 wide, 2 deep, 3 tall'",
     ('ridge',): "the ridge goes on the roof line, like 'roof: gable, oak, ridge front to back'",
+    ('battlements', 'battlement', 'crenellations', 'crenellation', 'crenels', 'merlons', 'merlon', 'parapet'):
+        "the parapet and its merlons go on the roof line, like 'roof: flat, stone bricks, parapet, crenellated'",
+    ('coping', 'copings', 'capping', 'merlon caps'):
+        "the coping goes on the line with its parapet or merlons, like 'roof: flat, stone bricks, parapet, "
+        "crenellated, polished diorite coping', 'walk: crenellated, polished diorite coping' or "
+        "'tower: every corner, 3 wide, 3 storeys, crenellated, stone brick coping'",
+    ('corbels', 'corbel', 'corbelling', 'corbel course', 'machicolations', 'platform'):
+        "the corbels go on the roof line, under the parapet, like 'roof: flat, stone bricks, parapet, corbelled 1 out'",
+    ('eaves', 'eave', 'verge', 'verges'): "the eaves go on the roof line: a roof overhangs by a block, "
+        "or for none, 'roof: gable, oak, flush', or on some sides, 'roof: gable, oak, flush at the sides'",
+    ('posts upstairs', 'battens', 'batten', 'studs', 'timber frame', 'timber framing', 'half timbering', 'frame'):
+        "posts along the walls go on the walls line, like 'walls: calcite, dark oak posts every 3 upstairs'",
+    ('band', 'girt', 'string course', 'belt course', 'stripe'):
+        "the band goes on the walls line, like 'walls: stone bricks, polished diorite band at the upper floor'",
     ('weathering',): "weathering goes on the walls line, like 'walls: stone bricks, weathered'",
+    ('tier', 'tiers', 'setback', 'setbacks', 'set back', 'terrace', 'terraces', 'step back'):
+        "a set-back goes on the storeys line, like 'storeys: 6, set back 2 every 2 storeys'",
     ('knee wall', 'half storey', 'half story'):
         "a half storey's height goes on the box line, like 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs'",
     ('post', 'railing', 'rail', 'porch roof', 'patio roof'):
         "the patio's roof, posts and railing go on the patio line, like "
         "'patio: front, 2 deep, birch, roofed with dark oak, 4 posts, railed'",
+    ('pilaster', 'pilasters', 'panel', 'panels'):
+        "pilasters are the corner posts standing out: write 'corners: stone bricks, standing out'",
+    ('loading door', 'goods door', 'upper door', 'door upstairs'):
+        "a door upstairs goes on the door line, like 'doors: front and back upstairs'",
+    ('open', 'open side', 'open sides', 'open wall', 'open front', 'open walls'):
+        "open walls go on the walls line, like 'walls: open' or 'walls: stone bricks, open at the front'",
     ('lintel', 'sill'): "lintels and sills are the trim: write it like 'trim: deepslate bricks'",
+    ('lookout', 'belfry'): "a lookout on the deck is a building of its own on the roof: name its lines, like "
+        "'lookout box: 7 wide, 7 deep, 5 tall', 'lookout at: on the roof', 'lookout walls: open'",
+    ('spire', 'spires', 'cone', 'steeple', 'drum', 'top'): "a spire goes on the roof line, like 'roof: spire, deepslate tiles' "
+        "or on a flat roof's deck, 'roof: flat, stone bricks, parapet, spire, drum 14 tall', "
+        "or on the tower line, like 'tower: front left, 3 wide, 3 storeys, spire'",
+    ('paddock', 'enclosure'): "a paddock is the yard, fenced: write it on the yard line, like "
+        "'yard: grass, oak fence along the front and left, gate', or pens inside it, 'pens: 9 wide, 7 deep, "
+        "3 from left, 5 from front'",
+    ('path', 'lane', 'fence', 'gate', 'garden', 'lawn', 'paving', 'grounds', 'courtyard'):
+        "the ground round the house goes on the yard line, like "
+        "'yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate'",
+    ('arch',): "an arch goes on its opening's line: 'windows: 2 per wall, 3 tall, 2 wide, arched' "
+        "or 'door: front, 2 wide, arched'",
 }.items() for word in words}
+
+
+REPEATS = ('tower', 'stores', 'fountain', 'lantern posts')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts
+
+
+LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'
+
+
+SHARED = {'theme': "the theme is the whole file's look", 'site': 'the site is shared by every building',
+          'ground': 'the ground is under every building',
+          'yard': 'the yard is the ground round every building', 'plots': 'the plots are in the yard',
+          'pens': 'the pens are in the yard', 'paths': 'the paths are in the yard',
+          'fountain': 'a fountain is in the yard', 'stores': 'the stores are in the yard',
+          'lantern posts': 'the lantern posts are in the yard', 'dock': 'the dock is on the water at the cliff'}   # words said once, for the whole site
+
+
+def _known(word):
+    """'window' -> 'windows', 'stories' -> 'storeys': the word Mason knows by
+    this name (or one that belongs on another line), else the word as it is."""
+    word = SAME_AS.get(word, SAME_AS.get(word.removesuffix('s'), word))   # 'stories:' is 'storeys:', 'vaults:' 'cellar:'
+    for other in (word + 's', word.removesuffix('s')):  # 'window:' is 'windows:', 'sills:' 'sill:'
+        if word not in WORDS and word not in PART_OF and (other in WORDS or other in PART_OF):
+            word = other
+    return word
+
+
+def _named(written):
+    """'shed roof' -> ('shed', 'roof'): a line of a second building starts
+    with the building's name; any other line -> ('', its word)."""
+    word = _known(written)
+    if word in WORDS or word in PART_OF or ' ' not in written:
+        return '', word
+    parts = written.split(' ')
+    if len(parts) > 2 and _known(' '.join(parts[-2:])) in WORDS:   # a word of two words: 'room open to'
+        name, last = ' '.join(parts[:-2]), ' '.join(parts[-2:])
+    else:
+        name, _, last = written.rpartition(' ')
+    name = name.removeprefix('the ')
+    if _known(last) not in WORDS or _known(name) in WORDS:
+        return '', word                                 # 'porch roofs', 'colour scheme': not a building's line
+    return name, _known(last)
 
 
 def lines(text, src):
     """Each line of Mason text that says something -> (line number, word,
-    what it says, the word as written); stops on a word Mason doesn't know."""
+    what it says, the word as written, the building's name: '' for the
+    house, 'shed' for 'shed roof:'); stops on a word Mason doesn't know."""
     for n, line in enumerate(text.splitlines(), 1):
         line = line.split('#', 1)[0].strip().lower()
         if not line:
@@ -83,27 +202,51 @@ def lines(text, src):
         written, value = written.strip(), value.strip()
         if not colon:
             _err(src, n, f"'{line}' needs a colon, like 'box: ...'")
-        word = SAME_AS.get(written, written)                # 'stories:' is 'storeys:'
-        for other in (word + 's', word.removesuffix('s')):   # 'window:' is 'windows:', 'sills:' 'sill:'
-            if word not in WORDS and word not in PART_OF and (other in WORDS or other in PART_OF):
-                word = other
+        name, word = _named(written)
         if word in PART_OF:
             _err(src, n, PART_OF[word])
         if word not in WORDS:
             _err(src, n, f"unknown word '{word}'.{_hint(word, WORDS)} "
                          f"Words Mason knows: {', '.join(WORDS)}")
+        if name and word in SHARED:
+            _err(src, n, f"{SHARED[word]}: write '{word}:' once, with no building's name in front")
         if not value:
-            _err(src, n, f"'{word}:' needs something after the colon"
+            _err(src, n, f"'{written if name else word}:' needs something after the colon"
                          + (", or 'yes' for the theme's block" if word in LOOKS else ''))
-        yield n, word, value, written
+        yield n, word, value, written, name
+
+
+def read_any(text, src='<text>'):
+    """`parse` for Mason lines, or for a file named '*.mason.yaml' (or
+    '.mason.yml'), its YAML list of buildings (yaml_form.py): both give the
+    same facts."""
+    if src.lower().endswith(YAML_ENDINGS):
+        from .yaml_form import parse_yaml
+        return parse_yaml(text, src)
+    return parse(text, src)
+
+
+YAML_ENDINGS = ('.mason.yaml', '.mason.yml')
 
 
 def parse(text, src='<text>'):
-    """Read Mason text into {word: (line number, value, value as written, word as written)}."""
-    facts = {}
-    for n, word, value, written in lines(text, src):
-        if word in facts:
-            _err(src, n, f"'{word}' is already set on line {facts[word][0]}")
-        said = '' if value == 'yes' and word in LOOKS else value   # 'trim: yes': every part left out
-        facts[word] = (n, WORDS[word](src, n, said), value, written)
+    """Read Mason text into {building's name: {word: (line number, value,
+    value as written, word as written)}}: '' is the house, and each other
+    name a second building on the same site ('shed box: ...')."""
+    facts = {'': {}}
+    for n, word, value, written, name in lines(text, src):
+        add(facts, src, n, word, value, written, name)
     return facts
+
+
+def add(facts, src, n, word, value, written, name):
+    """One line into `facts` (see `parse`), read by its word's reader. The
+    YAML form (yaml_form.py) adds its keys through this too."""
+    mine = facts.setdefault(name, {})
+    key = LINE_OF.get(word, word)
+    if key in mine and key in REPEATS:                  # a second set of towers: 'tower 2'
+        key = next(f'{key} {k}' for k in range(2, 99) if f'{key} {k}' not in mine)
+    if key in mine:
+        _err(src, n, f"'{written if name else word}' is already set on line {mine[key][0]}")
+    said = '' if value == 'yes' and word in LOOKS else value   # 'trim: yes': every part left out
+    mine[key] = (n, WORDS[word](src, n, said), value, written)

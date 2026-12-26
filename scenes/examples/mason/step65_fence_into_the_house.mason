@@ -1,0 +1,15 @@
+# Step 65: the step 60 house moved to the back left of its yard, a
+# paddock in front of it, and the oak fence on the yard's front and left
+# sides only ('along the front and left'). The fence runs from its gate
+# round each way: along the left side it meets the house and ends there,
+# as a paddock's fence runs into the stable.
+site: 1x1 chunks
+at: 2 from left, 9 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence along the front and left, gate

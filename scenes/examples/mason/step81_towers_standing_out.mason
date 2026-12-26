@@ -1,0 +1,13 @@
+# Step 81: towers standing out of the walls ('tower: every corner, 3 wide,
+# 3 storeys, standing out'): the step 75 house with each corner tower a
+# block out of both walls, from the ground, the box's corner in its
+# middle, as the greymantle small bank's corner towers.
+site: 1x1 chunks
+box: 11 wide, 11 deep, 4 tall
+storeys: 2
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 1 per wall, glass panes
+roof: flat, oak, parapet, crenellated
+tower: every corner, 3 wide, 3 storeys, standing out

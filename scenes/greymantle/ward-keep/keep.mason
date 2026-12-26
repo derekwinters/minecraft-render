@@ -1,0 +1,19 @@
+# The ward keep in Mason: the form of the Python keep (keep_concept.py; its
+# sizes are the constants at its top) without its gatehouse, pilasters, belfry
+# or Gothic tracery. Three tiers of two storeys in the greymantle theme's
+# weathered stone bricks on a cobblestone foot, each tier 2 in from the one
+# below, a crenellated walk on each set-back deck and round the top, arched
+# windows in pairs and an arched double door at the front. Sources: each
+# number is the Python keep's (the names are its constants); its plot frame,
+# y 0 the ground walking level.
+theme: greymantle
+site: 2x2 chunks                     # PLOT 32: a 2 x 2 plot
+at: 4 from left, 4 from front        # RING 4: the base x, z 4..27
+box: 24 wide, 24 deep, 10 tall       # BASE 24; STOREY_H 12 floor to floor: CLEAR_H 10 rows under each FLOOR_T 2 slab
+storeys: 6, set back 2 every 2 storeys   # TIERS 3 of STOREYS_PER_TIER 2; SETBACK_STEP 2 every SETBACK_EVERY 24
+walls: 3 thick                       # WALL_T 3: the shell, inward from each face
+corners: stone bricks                # no posts: the Python's corners are stone pilasters
+floor: stone bricks, spruce upstairs, 2 thick, stone bricks under the roof   # the slabs (FLOOR_T 2), stone under their spruce finish inside; the top slab (y 70..71) the deck
+door: front, 2 wide, arched          # the gate (GATE_W 4 under a portcullis) as near as a door comes, the theme's dark oak
+windows: 2 per wall, 2 wide, 8 tall, arched, glass panes   # WIN_W 2; WIN_H 6 and the pointed head to WIN_REACH 8; WIN_COLS pairs
+roof: flat, stone bricks, parapet, crenellated, polished diorite coping, spire, drum 14 tall   # the walk round the top deck (y 72), merlons every other block from each corner, the diorite slab coping (accent_a_slab) on merlons and crenels; the spire drum SPIRE_W 12 (SPIRE_INSET 6) from SPIRE_Y 72, SPIRE_DRUM 14 rows, the theme's deepslate tile pyramid to TOP_Y 99

@@ -6,19 +6,34 @@ puts a straight flight of oak stairs there instead: one stair per block of
 storey height, then one block of floor to step off onto, along the inside
 of the back wall when it is long enough, else along the left wall.
 `turning` bends the flight round an inside corner, with a one-block
-landing in the corner, so a tall storey fits on short walls. A flight is
+landing in the corner, so a tall storey fits on short walls. `winding`
+goes round and round just inside the walls through every floor, a stair
+where the way runs straight and a landing where it turns; `winding round
+a newel` round a column in the middle of the room. A flight is
 never in front of a door, a hearth or the cellar's ladder. The floor above
-is open over it.
+is open over it. `outside at the sides` puts the stairs outside instead:
+on each terrace of storeys set back, against the sides of the tier
+standing on it, climbing to the terrace above toward the front, solid
+under, onto a landing through a gap in the parapet, a door out of the
+tier under the landing; the ladder stays the way up inside.
 """
+import math
 import re
 from dataclasses import dataclass, field
 
 from ..palette import STAIRS_FOR
+from .plan import inside as room_of, ladder_spot
+from .walls import inner
 from .reading import FACING, MasonError, _err, _flag, _no_stray_not, _phrases, _spot, _stair_block
 
 LADDER_BLOCK = 'ladder'       # the way up between storeys, when there are no stairs
 TURNING = ('turning', 'l-shaped', 'with a landing')   # the mark, and its other names
+WINDING = ('winding', 'wound', 'winding round the walls', 'round the walls')   # the mark, and its other names
+TO_ROOF = ('up to the roof', 'to the roof', 'onto the roof', 'up onto the roof')   # winding on up through the deck
+NEWEL = ('round a newel', 'around a newel', 'with a newel', 'on a newel', 'spiral', 'newel')   # winding round a column
 CORNERS = ('back left', 'back right', 'front left', 'front right')   # the order a turning flight tries them
+OUTSIDE = (r'(?:up )?(?:the )?outside(?: stairs?)?(?:,? (?:at|on|against|up) (?:the |each |both )?'
+           r'(sides?|ends?|left|right)(?: sides?| ends?| walls?)?)?|outside stairs?')   # 'outside at the sides'
 
 
 @dataclass
@@ -27,8 +42,14 @@ class Stairs:
     along one inside wall, or turning at a landing in an inside corner."""
     block: str | None     # a stairs block; None until the theme gives it
     turning: bool = False # round an inside corner, with a landing there
+    winding: bool = False # round and round inside the walls, a landing at each turn, through every floor
+    newel: bool = False   # winding round a column in the middle of the room, not the walls
+    to_roof: bool = False # winding on up through the floor under the roof, onto a flat roof's deck
+    newel_at: tuple = ()  # (x, z) of the newel, set when built
+    outside: tuple = ()   # the tiers' sides a flight climbs outside, against ('left', 'right'); () inside
     way: str = ''         # where it runs, set when built: 'along the back wall', 'turning in the back left corner'
     cells: list = field(default_factory=list)   # (x, y, z) of each stair (and landing), set when built
+    opened: list = field(default_factory=list)  # (x, y, z) of each floor block taken out over them, set when built
 
     along = property(lambda self: self.way.split()[2] if self.way.startswith('along') else '')   # 'back', 'left'
 
@@ -37,52 +58,111 @@ def read_stairs(src, n, value):
     """'oak' (or 'oak stairs', 'stone bricks'; nothing: the theme's), and
     'turning' -> Stairs."""
     turning, value = _flag(src, n, value, TURNING)
-    _no_stray_not(src, n, value, ['turning'])
+    winding, value = _flag(src, n, value, WINDING)
+    newel, value = _flag(src, n, value, NEWEL)
+    to_roof, value = _flag(src, n, value, TO_ROOF)
+    outside, rest = (), []
+    for p in _phrases(value):                           # 'outside at the sides', 'outside on the left'
+        m = re.fullmatch(OUTSIDE, p)
+        if m and outside:
+            _err(src, n, "say where the outside stairs go once, like 'stairs: stone bricks, outside at the sides'")
+        if m:
+            side = (m[1] or 'sides').removesuffix('s')
+            outside = ('left', 'right') if side in ('side', 'end') else (side,)
+        elif outside and re.fullmatch(r'(?:and )?(?:on |at )?(?:the )?(left|right)(?: sides?)?', p):
+            outside = tuple(sorted(set(outside) | {re.fullmatch(r'(?:and )?(?:on |at )?(?:the )?(left|right).*', p)[1]}))
+        else:
+            rest.append(p)
+    value = ', '.join(rest)
+    if outside and (turning or winding or to_roof):
+        _err(src, n, "outside stairs climb straight up a tier's side: leave out 'turning', 'winding' and 'to the roof'")
+    _no_stray_not(src, n, value, ['turning', 'winding', 'round a newel', 'to the roof'])
+    winding = winding or newel                          # 'spiral' alone: winding round a newel
+    if to_roof and not winding:
+        _err(src, n, "only winding stairs go on up to the roof so far, like 'stairs: winding, oak, to the roof'")
+    if turning and winding:
+        _err(src, n, "winding stairs turn at every corner already: keep 'winding' or 'turning'")
     for p in _phrases(value):
         if _spot(re.sub(r'^(in|at|along|up) ', '', p)) or re.match(r'(in|at|along|up) the ', p):
             _err(src, n, f"Mason picks where the stairs go, keeping them clear of the doors: leave out '{p}'")
-        if re.fullmatch(r'(spiral|winding|curved|round|circular)( stairs| staircase)?', p):
-            _err(src, n, f"Mason's stairs are straight, or turn once at a landing: write it like "
-                         f"'stairs: oak, turning'")
-    return Stairs(value and _stair_block(src, n, value) or None, bool(turning))
+        if re.fullmatch(r'(curved|round|circular|helical)( stairs| staircase)?', p):
+            _err(src, n, f"stairs that go round and round are 'winding', like 'stairs: winding, stone bricks'")
+    return Stairs(value and _stair_block(src, n, value) or None, bool(turning), bool(winding), bool(newel),
+                  bool(to_roof), outside=outside)
 
 
-def check_stairs(box, stairs, fail):
-    """Stairs need a storey to go up to."""
+def check_stairs(box, stairs, fail, roof=None):
+    """Stairs need a storey to go up to; stairs up to the roof, a deck to
+    step out on."""
     if stairs and box.storeys < 2:
         fail('stairs', "stairs go up to a second storey: add 'storeys: 2'")
+    if stairs and stairs.outside:
+        if not box.setback or box.storeys < 2 * box.setback_every + 1:
+            fail('stairs', "outside stairs climb from a terrace to the terrace above it: they need storeys set back "
+                           "with a terrace over a tier, like 'storeys: 3, set back 4 then 3 at the sides, 1 at the front'")
+        for i, side, why in outside_fits(box, stairs):
+            if why:
+                fail('stairs', f"the outside stairs on the {side} of tier {i // box.setback_every + 1} {why}")
+    if stairs and stairs.to_roof and not (roof and roof.style == 'flat' and box.lid):
+        fail('stairs', "stairs up to the roof come out on a flat roof's deck, through the floor under it: "
+                       "give the house 'roof: flat' and 'floor: <block>, <block> under the roof'")
 
 
-def build_way_up(src, n, w, box, stairs, inside):
+def build_way_up(src, n, w, box, stairs, inside, roof_room=False):
     """The way up between storeys: a ladder against the back wall, in the
-    inside back-left corner, through a hole in each floor above; or, with
+    inside back-left corner, through a hole in each floor above (storeys
+    set back: the upper storey's corner, a pier of wall behind the ladder
+    where the wall isn't there below); or, with
     `stairs`, a flight (see _flight), the floor above open over every
-    stair but the lowest. Returns the ladder's blocks."""
+    stair but the lowest. With a floor under the roof and room over it
+    (`roof_room`), the ladder climbs through that floor too. Returns the
+    ladder's blocks."""
+    if stairs and stairs.winding:
+        _winding(src, n, w, box, stairs, inside)
+        return []
     run, cells = _flight(src, n, box, stairs, inside) if stairs else None, []
     landing = {s: b for b, s in STAIRS_FOR.items()}.get(stairs.block, stairs.block) if stairs else ''
     for i in range(1, box.storeys):
         y, below = box.storey_base(i) - 1, box.storey_base(i - 1)
-        if not stairs:
+        if not stairs:                              # set back: in the upper tier's corner, on a pier below it
+            b = box.storey_box(i) if box.setback else box
+            b = inner(b, box.wall_thick - 1)            # on the walls' inside face
+            lx, lz = ladder_spot(b)                     # the wall it hangs on
             for yy in range(below, y + 1):
-                w.put(box.x0 + 1, yy, box.z1 - 1, LADDER_BLOCK, wall='+z')
-                cells.append((box.x0 + 1, yy, box.z1 - 1))
+                if not w.get(lx, yy, lz):
+                    w.put(lx, yy, lz, box.walls_of(i - 1))
+                w.put(lx, yy, lz - 1, LADDER_BLOCK, wall='+z')
+                cells.append((lx, yy, lz - 1))
             continue
-        for k, (x, z, way) in enumerate(run[:box.height]):   # the last cell is the floor above
+        for k, (x, z, way) in enumerate(run[:_rise(box)]):   # the last cell is the floor above
             if way:
                 w.put(x, below + k, z, stairs.block, facing=FACING[way])
             else:                                   # the landing: a full block
                 w.put(x, below + k, z, landing)
             stairs.cells.append((x, below + k, z))
-            if k:
-                w.remove(x, y, z)
+            for yy in range(y - box.thick + 1, y + 1):   # the floor open over it, a storey's height up
+                if 0 < yy - (below + k) < box.height:
+                    w.remove(x, yy, z)
+    if box.lid and not stairs and roof_room:        # up through the floor under the roof, too
+        b, y = inner(box.storey_box(box.storeys - 1), box.wall_thick - 1), box.top
+        lx, lz = ladder_spot(b)
+        for yy in range(box.storey_base(box.storeys - 1), y + 1):
+            w.put(lx, yy, lz - 1, LADDER_BLOCK, wall='+z')
+            cells.append((lx, yy, lz - 1))
     return cells
+
+
+def _rise(box):
+    """Stairs in a flight: one per block from a floor to the top row of the
+    floor above, less the one stepped off onto."""
+    return box.height + box.thick - 1
 
 
 def _runs(box, stairs):
     """Every place a flight could go, in the order Mason tries them ->
     [(where, [(x, z, the way it climbs, or None for the landing)])], bottom
     first. A cell outside the room makes a run that doesn't fit: []."""
-    h, xi, zi = box.height, (box.x0 + 1, box.x1 - 1), (box.z0 + 1, box.z1 - 1)
+    h, xi, zi = _rise(box), (box.x0 + 1, box.x1 - 1), (box.z0 + 1, box.z1 - 1)
 
     def run(start, moves, landing=None):            # a cell, then one per move: the last is the floor above
         out = [start]
@@ -119,18 +199,19 @@ def _flight(src, n, box, stairs, inside):
         if not any(blocks(cells, what, cell) for what, cell in inside):
             stairs.way = where
             return cells
-    h, up = box.height, box.height // 2
+    h, up = _rise(box), _rise(box) // 2
+    storey = f'a storey {box.height} tall' + (f' on floors {box.thick} thick' if box.thick > 1 else '')
     turn = '' if stairs.turning or not _flight_fits(box, inside) else \
         "; add 'turning' to bend them round a corner, like 'stairs: oak, turning'"
     for what, cell in inside:
         if any(blocks(cells, what, cell) for _, cells in runs):
             _err(src, n, f'the stairs would block the {what} in every corner they fit' if stairs.turning else
                  f'the stairs would block the {what}, and no other inside wall is long enough for them: '
-                 f'a storey {h} tall needs {h + 1} blocks along one' + turn)
+                 f'{storey} needs {h + 1} blocks along one' + turn)
     if stairs.turning:
-        _err(src, n, f'there is no room for turning stairs: a storey {h} tall needs {up + 1} blocks along one '
+        _err(src, n, f'there is no room for turning stairs: {storey} needs {up + 1} blocks along one '
                      f'inside wall and {h - up + 1} along the next, the corner in both')
-    _err(src, n, f'there is no room for stairs: a storey {h} tall needs {h + 1} blocks '
+    _err(src, n, f'there is no room for stairs: {storey} needs {h + 1} blocks '
                  f'along an inside wall, and the longest is {max(box.width, box.depth) - 2}' + turn)
 
 
@@ -141,3 +222,194 @@ def _flight_fits(box, inside):
     except MasonError:
         return False
     return True
+
+
+HEADROOM = 3              # clear rows over a winding stair, under the stair a lap above it
+
+
+def _winding(src, n, w, box, stairs, inside):
+    """Winding stairs: round and round the room, on the cells just inside
+    its walls (stepping on the slants of a plan), front, right, back,
+    left, from the block beside the front door, a stair up wherever the
+    way runs straight and a landing (a full block) wherever it turns, so a
+    round plan's slants and a square's corners are flat; up through every
+    floor, open over the way the height of a storey, to the top storey's
+    floor ('to the roof': on up through the floor under the roof, onto
+    the deck). A storey set back: the way goes on round its smaller room
+    from the nearest block. It needs a lap of 4 stairs at least, so there are 3
+    clear rows under the lap above, and the block inside each door clear
+    of a stair under head height."""
+    landing = {s: b for b, s in STAIRS_FOR.items()}.get(stairs.block, stairs.block)
+    keep = {cell: what for what, cell in inside}
+    levels = [(k, box.storey_base(k)) for k in range(1, box.storeys)]   # (the storey round whose room, the floor)
+    if stairs.to_roof:                                  # and the deck, over the floor under the roof
+        levels.append((box.storeys - 1, box.top + 1))
+    top, t, at = levels[-1][1], box.base, None          # t: the walking level the way has reached
+    for i, level in levels:
+        way = round_newel(box.storey_box(i)) if stairs.newel else round_the(box.storey_box(i))
+        if len(way) < 4:
+            _err(src, n, "there is no room for stairs round a newel: the room needs a middle block, an odd width, "
+                         "and a block all round it" if stairs.newel else
+                         "there is no room for winding stairs: the room needs a way round it inside its walls")
+        lap = sum(1 for k in range(len(way)) if _straight(way, k))
+        if lap < HEADROOM + 1:
+            _err(src, n, f"there is no room for winding stairs: a lap round this room is {lap} stairs, and "
+                         f"a stair needs {HEADROOM} clear rows under the lap above it: make the box bigger")
+        k = _start(way, keep, at)
+        while t < level - 1:                            # up to a stair under the floor's top row
+            x, z = way[k]
+            nxt = way[(k + 1) % len(way)]
+            if _straight(way, k):
+                w.put(x, t, z, stairs.block, facing=FACING[(nxt[0] - x, nxt[1] - z)])
+                y, t = t, t + 1
+            else:
+                y = t - 1
+                if y >= box.base:                       # (on the ground floor: the floor itself)
+                    w.put(x, y, z, landing)
+            stairs.cells.append((x, y, z))
+            f = _floor_under(box, y)                    # under head height in front of a door of this storey
+            if (x, z) in keep and y < f + 2 and ('upstairs' in keep[(x, z)]) == (f > box.base):
+                _err(src, n, f"the winding stairs would pass in front of the {keep[(x, z)]} under head height: "
+                             f"make the storeys taller or the box bigger")
+            for yy in range(y + 1, y + 1 + box.height):  # open over it: no floor in the way
+                got = w.get(x, yy, z)
+                if got and got.name in (box.upper_floor, box.walls, box.lid) and \
+                        (_in_floor(box, yy) or stairs.to_roof and yy == box.top):
+                    w.remove(x, yy, z)
+                    stairs.opened.append((x, yy, z))
+            at, k = (x, z), (k + 1) % len(way)
+        at, t = way[k], level                           # the next block is the floor: stepped off onto
+    stairs.way = 'winding round the walls'
+    if stairs.newel:                                    # the column in the middle, up to the top floor
+        b = box.storey_box(box.storeys - 1)
+        cx, cz = b.x0 + b.width // 2, b.z0 + b.depth // 2
+        w.fill(cx, box.base, cz, cx, top - 1, cz, landing)
+        stairs.way, stairs.newel_at = 'winding round a newel', (cx, cz)
+
+
+def deck_hole(box, stairs):
+    """The blocks of the roof's deck taken out over stairs up to the roof."""
+    return [c for c in stairs.opened if c[1] >= box.top] if stairs and stairs.to_roof else []
+
+
+def _floor_under(box, y):
+    """The walking level of the storey a row y is in."""
+    return max([box.storey_base(i) for i in range(box.storeys) if box.storey_base(i) <= y] or [box.base])
+
+
+def _in_floor(box, y):
+    """Whether row y is a floor between storeys (or the floor under the roof)."""
+    return any(box.storey_base(i) - box.thick <= y < box.storey_base(i) for i in range(1, box.storeys))
+
+
+def round_the(b):
+    """The way round box b's room, just inside its walls -> [(x, z)] in
+    order, front, right, back, left, each a side away from the last: every
+    cell inside with a block of wall beside it or at its corner."""
+    room = room_of(b)
+    edge = {(x, z) for x, z in room if any((x + dx, z + dz) not in room
+                                          for dx in (-1, 0, 1) for dz in (-1, 0, 1))}
+    cx, cz = b.x0 + b.width / 2, b.z0 + b.depth / 2
+    way = sorted(edge, key=lambda c: (math.atan2(c[1] + 0.5 - cz, c[0] + 0.5 - cx), c))
+    for a, c in zip(way, way[1:] + way[:1]):
+        if abs(a[0] - c[0]) + abs(a[1] - c[1]) != 1:
+            return []
+    return way
+
+
+def round_newel(b):
+    """The way round a newel in the middle of box b's room -> the 8 cells
+    round its middle block, in order front, right, back, left; [] when the
+    box has no middle block or no room round it."""
+    if b.width % 2 == 0 or b.depth % 2 == 0:
+        return []
+    cx, cz = b.x0 + b.width // 2, b.z0 + b.depth // 2
+    ring = [(cx - 1, cz - 1), (cx, cz - 1), (cx + 1, cz - 1), (cx + 1, cz), (cx + 1, cz + 1), (cx, cz + 1),
+            (cx - 1, cz + 1), (cx - 1, cz)]
+    return ring if set(ring) <= room_of(b) else []
+
+
+def _straight(way, k):
+    """Whether the way runs straight through its k-th cell (a stair), not
+    turning (a landing)."""
+    a, b, c = way[k - 1], way[k], way[(k + 1) % len(way)]
+    return (b[0] - a[0], b[1] - a[1]) == (c[0] - b[0], c[1] - b[1])
+
+
+def _start(way, keep, at):
+    """Where the way starts: the cell after the one nearest `at` (where it
+    left off below), or the one after the block inside the front door, or
+    the first."""
+    if at is not None:
+        near = min(range(len(way)), key=lambda k: (abs(way[k][0] - at[0]) + abs(way[k][1] - at[1]), k))
+        return near if way[near] != at else (near + 1) % len(way)
+    door = [c for c, what in keep.items() if what == 'front door']
+    if not door:
+        return 0
+    near = min(range(len(way)), key=lambda k: (abs(way[k][0] - door[0][0]) + abs(way[k][1] - door[0][1]), k))
+    return (near + 1) % len(way)                        # beside the door, going round to the right
+
+
+# ------------------------------------------------------------------ outside stairs
+def outside_tiers(box):
+    """The storeys starting a tier that stands on a terrace and has a terrace
+    of its own over it: an outside stair climbs its sides."""
+    e = box.setback_every
+    return [i for i in range(e, box.storeys, e) if i + e < box.storeys]
+
+
+def outside_flight(box, i, side):
+    """Tier i's outside stair on `side` -> (x, landing z, the terrace's
+    walking level, rise): against the tier's side wall on the terrace,
+    a stair per block of rise from the back toward the front, a landing
+    at the front a block in from the tier's front wall."""
+    lo, up = box.storey_box(i - 1), box.storey_box(i)
+    x = up.x0 - 1 if side == 'left' else up.x1 + 1
+    rise = box.storey_base(i + box.setback_every) - box.storey_base(i)
+    return x, up.z0 + 1, box.storey_base(i), rise
+
+
+def outside_fits(box, stairs):
+    """(storey, side, what is wrong or '') for each outside flight."""
+    out = []
+    for i in outside_tiers(box):
+        lo = box.storey_box(i - 1)
+        for side in stairs.outside:
+            x, zl, _, rise = outside_flight(box, i, side)
+            why = ''
+            if not lo.x0 < x < lo.x1:
+                why = "has no terrace to stand on: set that side back 2 or more"
+            elif zl + rise > lo.z1 - 1:
+                why = (f"needs {rise + 1} blocks from the tier's front to the terrace's back wall: set the front "
+                       f"back less, or make the box deeper")
+            out.append((i, side, why))
+    return out
+
+
+def build_outside(w, box, stairs, door_block):
+    """Each outside stair: a stair of the line's block per block of rise,
+    from the terrace's back toward the front, each solid under with the
+    tier's walls' block; a landing at the top as thick as the floor, level
+    with the terrace above; the parapet beside it open; and a door out of
+    the tier under the landing. Fills stairs.cells."""
+    landing = {s: b for b, s in STAIRS_FOR.items()}.get(stairs.block, stairs.block)
+    stairs.way = 'outside, against the ' + ' and '.join(stairs.outside) + (' sides' if len(stairs.outside) > 1 else ' side')
+    for i in outside_tiers(box):
+        up = box.storey_box(i)
+        for side in stairs.outside:
+            x, zl, y0, rise = outside_flight(box, i, side)
+            for k in range(rise):
+                z = zl + rise - k
+                for yy in range(y0, y0 + k):
+                    w.put(x, yy, z, box.walls_of(i))
+                w.put(x, y0 + k, z, stairs.block, facing='-z')
+                stairs.cells.append((x, y0 + k, z))
+            top = y0 + rise - 1                         # the landing's top: the terrace above's floor
+            for yy in range(top - box.thick + 1, top + 1):
+                w.put(x, yy, zl, landing if yy == top else box.walls_of(i))
+            stairs.cells.append((x, top, zl))
+            wx = up.x0 if side == 'left' else up.x1     # the parapet over the tier's wall, open beside it
+            for yy in (top + 1, top + 2):
+                w.remove(wx, yy, zl)
+            if up.z0 > box.storey_box(i - 1).z0:        # a door out under the landing, onto the terrace
+                w.door(wx, y0, zl, door_block, facing='-x' if side == 'left' else '+x')

@@ -225,8 +225,10 @@ its ward plot (3, 2).
 - Mason, the plain-text build language (`docs/tools/mason.md`), is growing
   into the style's design language: `greymantle.theme` gives a Mason house
   the style's blocks, weathered walls and steep roofs, and the farmhouse
-  cottage is written in Mason too (`farmhouse_ranch/cottage.mason`, rendered
-  by `farmhouse_ranch/cottage_mason.py` beside the Python cottage).
+  cottage and the tavern are written in Mason too
+  (`farmhouse_ranch/cottage.mason` and `tavern/tavern.mason`, each rendered
+  beside its Python module by the `*_mason.py` scene next to it). Which
+  modules Mason can write next is in `docs/tools/mason-greymantle-inventory.md`.
 - `ward_scene.py` renders the ward 1 modules on their plots (the whole-ward
   views are Jarngard's, `scenes/jarngard/ward1_scene.py`); each module page
   lists the scene that renders it and offers its Litematica, structure-block

@@ -1,0 +1,14 @@
+# The food farm in Mason: the Python food farm (food_farm.py, approved
+# plan D) without its context (the curtain and towers beside it), the
+# berry bed on the back wall, the service bay, the lantern posts, the
+# cocoa's jungle posts and the dirt path under the walks. A yard on its
+# own, no building: gravel, an oak fence a block in from the edge along
+# the front (north) and left (west) with a gate 2 wide in the middle, and
+# fifteen crop plots 2 wide and 8 deep in a strip, in pairs either side
+# of a water channel, a path between every four. Its frame is the
+# Python's (the plot's local frame), y 0 the walking level (the Python's
+# ground layer is Mason's y -1). Sources: the Python's constants, named
+# on each line.
+site: 3x1 chunks                       # FARM_W 48, FARM_D 16: the 1 x 3 chunk strip
+yard: gravel, 1 in from the edge, oak fence along the front and left, gate 2 wide, 23 from left   # FENCE_Z 1, FENCE_X 1; GATE_X 23..24
+plots: 2 wide, 8 deep, 3 from left, 4 from front, a path every 4 plots, sugar cane, cactus, wheat, carrots, potatoes, beetroot, torchflower, pitcher plant, pumpkins, melons, poppy, nether wart, mushrooms, cocoa, bamboo   # PLOT_W 2, PLOT_L 8, PLOT_Z 4..11; COLS, PLOTS in order (dye flowers as poppies)

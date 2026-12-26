@@ -1,0 +1,13 @@
+# Refinement after step 81: the step 81 house with crenellated towers
+# ('tower: every corner, 3 wide, 3 storeys, standing out, crenellated'):
+# each tower's top flat, a merlon at each of its corners, in place of a
+# hip roof, as the small bank's.
+site: 1x1 chunks
+box: 11 wide, 11 deep, 4 tall
+storeys: 2
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 1 per wall, glass panes
+roof: flat, oak, parapet, crenellated
+tower: every corner, 3 wide, 3 storeys, standing out, crenellated

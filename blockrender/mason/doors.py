@@ -5,16 +5,19 @@
 `left`, `right` and, with a wing, `wing front`. `2 wide` makes each a pair
 side by side, and `1 right of the middle` moves each along its wall
 (`left` and `right` along a front or back wall, `front` and `back` along a
-side wall). A raised or sunk box gets steps outside every door. A door
+side wall). `arched` puts a pointed arch over each pair. A place marked
+`upstairs` (`doors: front and back upstairs`) is a door in that wall of
+every storey above the ground one, opening onto a ledge: the floor
+between storeys carried a block out under it, as a loading door has. A raised or sunk box gets steps outside every door. A door
 can't go in the wall shared with the wing, or a wall too short for it.
 """
 import re
 from dataclasses import dataclass, field
 
 from ..palette import PALETTE
-from .geometry import _door_spot, _pair
+from .geometry import ARCHED, _arch, _door_spot, _no_round_arch, _pair
 from .raised_and_sunk import _steps
-from .reading import FACING, OUT, _err, _hint, _parts, _phrases, _place
+from .reading import FACING, OUT, _err, _flag, _hint, _move, _parts, _phrases, _place
 
 DOOR_PLACES = {'front': 'front', 'back': 'back', 'left': 'left', 'right': 'right',
                'wing front': 'wing front', 'wing': 'wing front', 'front of the wing': 'wing front'}
@@ -29,19 +32,35 @@ class Door:
     wide: int = 1         # 2: a pair of doors side by side
     shift: tuple = (0, 0) # (x, z) blocks each door is moved from the middle of its wall
     at: dict = field(default_factory=dict)      # {place: (x, y, z) of its (first) lower half}, set when built
+    arched: bool | None = None   # a pointed arch over each pair
+    arch: str = ''        # the arch's stairs block, set when laid out
+    up: list = field(default_factory=list)      # the walls with a door upstairs: 'back', ...
+    up_at: dict = field(default_factory=dict)   # {(place, storey): (x, y, z) of its (first) lower half}, set when built
+    ledges: list = field(default_factory=list)  # (x, y, z) of each ledge block under a door upstairs, set when built
 
     @property
     def cells(self):
         """(x, y, z) of every door's lower half, the second of a pair next along its wall."""
-        return [(cx, y, cz) for place, (x, y, z) in self.at.items() for cx, cz in _pair(place, x, z, self.wide)]
+        at = [(place, xyz) for place, xyz in self.at.items()] + [(p, xyz) for (p, _), xyz in self.up_at.items()]
+        return [(cx, y, cz) for place, (x, y, z) in at for cx, cz in _pair(place, x, z, self.wide)]
 
 
 # ------------------------------------------------------------------ reading
 def read_door(src, n, value):
     """'front and back, oak, 2 wide' (any order; places, block and width
     may be left out) -> a Door."""
-    places, rest, wide, shift = [], [], 0, (0, 0)
+    places, up, rest, wide, shift = [], [], [], 0, (0, 0)
+    _no_round_arch(src, n, value, 'door: front, 2 wide, arched')
+    arched, value = _flag(src, n, value, ARCHED)
     for p in _phrases(value):
+        upper = re.fullmatch(r'(.+?)\s+upstairs|upstairs\s+(?:(?:at|on|in)\s+)?(.+)', p)
+        if upper or p == 'upstairs':
+            where = _place((upper[1] or upper[2]) if upper else '', OUT)
+            if where not in OUT:
+                _err(src, n, "'upstairs' goes on the place it marks, like 'door: back upstairs' (a door in "
+                             "the front, back, left or right wall), or 'doors: front and back upstairs'")
+            up.append(where)
+            continue
         p, m = _place(p, DOOR_PLACES), re.fullmatch(r'(\d+)(\s+blocks?)?\s+wide', p)
         if p in DOOR_PLACES:
             places.append(DOOR_PLACES[p])
@@ -49,18 +68,19 @@ def read_door(src, n, value):
             wide = int(m[1])
             if wide not in (1, 2):
                 _err(src, n, f"a door is 1 or 2 wide (a pair), not {wide}: write it like 'door: front, oak, 2 wide'")
-        elif off := re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:to the\s+)?(left|right|front|back)'
-                                 r'(?:\s+of(?:\s+the)?\s+(?:middle|centre|center))?', p):
+        elif off := _move(p):
             if shift != (0, 0):
                 _err(src, n, f"'{p}' is extra: say once how far from the middle, like "
                              f"'door: front, 1 right of the middle'")
-            dx, dz = OUT[off[2]]
-            shift = (dx * int(off[1]), dz * int(off[1]))
+            shift = off
         elif m or re.fullmatch(r'double( doors?)?|pair( of doors)?', p):
             _err(src, n, f"'{p}' is extra: say how wide once, like 'door: front, oak, 2 wide'" if m else
                          "for a pair of doors, say how wide, like 'door: front, oak, 2 wide'")
         elif re.fullmatch(r'off[\s-]+(centre|center|middle)|(not )?(in the )?(middle|centred|centered)', p):
             _err(src, n, "say which way and how far from the middle, like 'door: front, 1 right of the middle'")
+        elif re.search(r'\b(floor|storey|story|level)\b', p):
+            _err(src, n, "a door on the storeys above the ground one is marked 'upstairs', like "
+                         "'doors: front and back upstairs'")
         elif re.fullmatch(r'\d+(\s+blocks?)?\s+(tall|high)', p):
             _err(src, n, "a door is always 2 high: leave out the height, like 'door: front, oak, 2 wide'")
         elif p.startswith('wing '):
@@ -69,8 +89,8 @@ def read_door(src, n, value):
         else:
             rest.append(p)
     _, p = _parts(src, n, ', '.join(rest), lambda p: None, 'door: front, oak')
-    places, wide = list(dict.fromkeys(places)) or ['front'], wide or 1
-    return Door(p and door_block(src, n, p), places, wide, shift)
+    places, wide = list(dict.fromkeys(places)) or ([] if up else ['front']), wide or 1
+    return Door(p and door_block(src, n, p), places, wide, shift, arched=arched, up=list(dict.fromkeys(up)))
 
 
 def door_block(src, n, p):
@@ -97,9 +117,11 @@ def lay_out_doors(site, box, wing, door, places, rise, fail):
     site for its step."""
     spots = {}
     for place in places:
-        if wing and place == ('right' if wing.right else 'left'):
-            fail('door', f"the {place} wall is shared with the wing: put the door "
-                         f"on the {'left' if wing.right else 'right'}")
+        if wing and place == wing.side:
+            fail('door', "the back wall's middle opens into the wing: put the door in another wall" if wing.cross
+                 else f"the {place} wall is shared with the wing: put the door on the {wing.joined}")
+        if wing and wing.cross and place == 'wing front':
+            fail('door', "a wing at the back has the box's back wall for its front: put the door in another wall")
         b = wing.box if place == 'wing front' else box
         x, z, (dx, dz) = _door_spot(b, place, door.wide)
         sx, sz = door.shift
@@ -116,7 +138,66 @@ def lay_out_doors(site, box, wing, door, places, rise, fail):
     return spots
 
 
+def lay_out_upper_doors(site, box, wing, door, balcony, patio, fail):
+    """Where each door upstairs goes -> {(place, storey): (its storey's box,
+    x, z, the way out)}: in a full storey above the ground one, not in the
+    wall shared with the wing, nor in front over a balcony or a patio's
+    roof, and with room on the site for its ledge."""
+    if not door.up:
+        return {}
+    if box.storeys < 2:
+        fail('door', "there is no upstairs: add 'storeys: 2'")
+    if box.upper:
+        fail('door', 'a door upstairs goes in a full storey so far, not a half storey under the roof')
+    if 'front' in door.up and (balcony or patio and patio.roofed):
+        fail('door', f"{'the balcony has a door upstairs at the front already' if balcony else 'the patio roof runs across the front wall upstairs'}: "
+                     f"leave out 'front upstairs'")
+    spots = {}
+    for place in door.up:
+        if wing and place == wing.side:
+            fail('door', f"the {place} wall is shared with the wing: put the door upstairs on "
+                         + ("another wall" if wing.cross else f"the {wing.joined}"))
+        for i in range(1, box.storeys):
+            b = box.storey_box(i)
+            x, z, out = _door_spot(b, place, door.wide)
+            x, z = x + door.shift[0], z + door.shift[1]
+            if any(not (b.x0 < cx < b.x1 or b.z0 < cz < b.z1) or
+                   not (0 <= cx + out[0] < site.width and 0 <= cz + out[1] < site.depth)
+                   for cx, cz in _pair(place, x, z, door.wide)):
+                fail('door', f'there is no room for the {place} door upstairs: its wall is too short, '
+                             f'or there is no room on the site for its ledge')
+            spots[(place, i)] = (b, x, z, out)
+    return spots
+
+
 # ------------------------------------------------------------------ building
+def _hang(w, place, x, y, z, out, door):
+    """A door (a pair hinged at its outer sides) at (x, y, z), facing out of
+    its wall, under its arch when arched -> its blocks [(x, z)]."""
+    pair = _pair(place, x, z, door.wide)
+    for i, (px, pz) in enumerate(pair):
+        hinge = 'left' if len(pair) == 1 or (i == 0) == (out[1] - out[0] < 0) else 'right'
+        w.door(px, y, pz, door.block, facing=FACING[out], hinge=hinge)
+    if door.arched:                                     # over the pair, the row above the door
+        _arch(w, pair, y + 2, door.arch, 'z' if out[0] else 'x')
+    return pair
+
+
+def build_upper_doors(w, box, door, spots):
+    """Each door upstairs, and its ledge: the floor's block a block out
+    under it. Returns [(what, (x, z))]: the block just inside each, which
+    the stairs keep clear of (so no stairwell opens there)."""
+    inside = []
+    for (place, i), (b, x, z, out) in spots.items():
+        y = box.storey_base(i)
+        door.up_at[(place, i)] = (x, y, z)
+        for px, pz in _hang(w, place, x, y, z, out, door):
+            w.put(px + out[0], y - 1, pz + out[1], box.upper_floor)
+            door.ledges.append((px + out[0], y - 1, pz + out[1]))
+            inside.append((f'{place} door upstairs', (px - out[0], pz - out[1])))
+    return inside
+
+
 def build_doors(w, box, door, spots, steps, rise, plinth):
     """Each door (a pair hinged at its outer sides), and its own step when
     raised or sunk (the front steps are already built; these go in front
@@ -125,10 +206,7 @@ def build_doors(w, box, door, spots, steps, rise, plinth):
     inside = []
     for place, (b, x, z, out) in spots.items():
         door.at[place] = (x, box.base, z)
-        pair = _pair(place, x, z, door.wide)
-        for i, (x, z) in enumerate(pair):               # a pair hinged at its outer sides
-            hinge = 'left' if len(pair) == 1 or (i == 0) == (out[1] - out[0] < 0) else 'right'
-            w.door(x, box.base, z, door.block, facing=FACING[out], hinge=hinge)
+        for x, z in _hang(w, place, x, box.base, z, out, door):
             if place != 'front':                        # its own step, when raised or sunk
                 steps[:0] = _steps(w, b, x, z, out, rise, plinth)
             if b is box:

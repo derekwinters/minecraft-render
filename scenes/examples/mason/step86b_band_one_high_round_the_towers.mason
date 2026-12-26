@@ -1,0 +1,16 @@
+# Refinement after step 86: the step 86 house with its band 1 high, in
+# deepslate bricks ('deepslate brick band 1 high at every floor'), in each
+# floor's lowest row, and a tower at every corner standing out ('tower:
+# every corner, 3 wide, 21 tall, standing out, crenellated'), the band
+# running round the towers too, as the small bank's; the box a block
+# deeper, to leave a block of wall between two towers.
+site: 1x1 chunks
+box: 8 wide, 7 deep, 4 tall
+storeys: 3
+stairs: spruce
+walls: stone bricks, deepslate brick band 1 high at every floor
+floor: spruce, 2 thick, stone bricks under the roof
+door: front, oak
+windows: 1 per wall, glass panes, 2 tall
+roof: flat, stone bricks, parapet, crenellated
+tower: every corner, 3 wide, 21 tall, standing out, crenellated

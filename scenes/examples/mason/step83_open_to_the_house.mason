@@ -1,0 +1,28 @@
+# Step 83: the step 82 house with its back room, a block wider, opened
+# into it ('room open to: house'): the wall the two share taken out
+# between their corner posts, a row left over the opening as its lintel,
+# the floors and roofs as they were, so the house and the room are one
+# room.
+site: 1x1 chunks
+at: 6 from left, 6 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+shed box: 3 wide, 2 deep, 3 tall
+shed at: back left
+shed walls: spruce
+shed door: front, spruce
+shed roof: shed, spruce
+room box: 5 wide, 3 deep, 3 tall
+room at: against the house, back right
+room raised: 1 block on cobblestone
+room walls: cobblestone
+room corners: oak logs
+room windows: 1 per wall, glass panes
+room roof: shed, dark oak, high at the front
+room open to: house

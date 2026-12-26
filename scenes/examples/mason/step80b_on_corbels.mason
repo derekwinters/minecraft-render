@@ -1,0 +1,14 @@
+# Refinement after step 80: the step 80 house with its band on corbels
+# ('walls: ..., polished diorite band 2 high at the top, on deepslate
+# brick corbels'): a course of upside-down deepslate brick stairs a block
+# out of the walls all round, in the row under the band, as the tower
+# houses' corbel course under their crown.
+site: 1x1 chunks
+box: 8 wide, 6 deep, 4 tall
+storeys: 3
+stairs: spruce
+walls: stone bricks, polished diorite band 2 high at the top, on deepslate brick corbels
+floor: spruce, 2 thick, stone bricks under the roof
+door: front, oak
+windows: 1 per wall, glass panes, 2 tall
+roof: gable, deepslate tiles, flush

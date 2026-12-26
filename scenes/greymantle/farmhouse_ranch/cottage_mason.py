@@ -15,9 +15,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))   # scenes/greymantle: mason_labels
 
 import cottage_palettes as CP                            # noqa: E402
 from blockrender import L, Style, iso, ortho, render    # noqa: E402
+from mason_labels import canvas, wrap                    # noqa: E402
 from blockrender.mason import compile_file              # noqa: E402
 from blockrender.world import World                     # noqa: E402
 
@@ -52,6 +54,7 @@ def labels(b, view):
         L(said(b, 'raised'), (x.x0, 0.5, x.z0 + 1.5) if iso_view else (x.x0 + 0.5, 0.5, x.z0), side='left'),
         L(said(b, 'patio'), (px + 0.5, x.base + 0.5, pz + 0.5), side='left'),
         L(said(b, 'door'), (fx + 0.5, x.base + 1, fz), side='right'),
+        L(said(b, 'yard'), (b.yard.paths[0][0] + 0.5, 0, b.yard.paths[0][1] + (0.5 if iso_view else 0)), side='right'),
         L(said(b, 'windows'), (left[0], left[1] + 0.5, left[2] + 0.5) if iso_view else (wx + 0.5, wy + 0.5, wz),
           side='left' if iso_view else 'right'),
         L(said(b, 'roof') + f'  (ridge at y = {r.ridge_y})', (mid, r.ridge_y - 1.5, x.z0 + 1.5), side='left'),
@@ -82,10 +85,6 @@ def section_labels(b, zcut):
             L(said(b, 'raised'), (x.x1 + 0.5, 0.5, zcut), side='right')]
 
 
-def canvas(labs):
-    """The image's long side: room for both label columns and the house between."""
-    widest = [max([len(lb.text) for lb in labs if lb.side == s] or [0]) for s in ('left', 'right')]
-    return max(1800, 18 * sum(widest))
 
 
 def python_cottage():
@@ -114,14 +113,14 @@ def compare(b):
 def main():
     b = compile_file(MASON)
     title = 'Farmhouse cottage in Mason (cottage.mason)'
-    lab = labels(b, 'iso')
+    lab = wrap(labels(b, 'iso'))
     render(b.world, iso('front-left'), 'out/cottage_mason_iso.png', style=Style(ao=0.3), title=title,
            labels=lab, min_long_side=canvas(lab))
-    lab = labels(b, 'front')
+    lab = wrap(labels(b, 'front'))
     render(b.world, ortho('front'), 'out/cottage_mason_front.png', ruler=True, grid=True,
            title=f'{title}: front elevation', labels=lab, min_long_side=canvas(lab))
     zcut = (b.box.z0 + b.box.z1) // 2
-    lab = section_labels(b, zcut)
+    lab = wrap(section_labels(b, zcut))
     render(b.world, iso('front-left'), 'out/cottage_mason_section.png', style=Style(ao=0.3),
            clip={'z': (zcut, None), 'x': (b.box.x0 + 1, None)},
            title=f'{title}: cut through the middle and the left wall', labels=lab, min_long_side=canvas(lab))

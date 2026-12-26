@@ -1,0 +1,14 @@
+# Step 75: towers at every corner ('tower: every corner, 3 wide, 3
+# storeys'): the step 58 house a storey taller and 11 x 11, a 3 x 3 tower
+# in each of its four corners rising a storey above its crenellated
+# deck, each with its hip roof, as the greymantle banks' corner towers
+# and the tall tower house's turrets.
+site: 1x1 chunks
+box: 11 wide, 11 deep, 4 tall
+storeys: 2
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 1 per wall, glass panes
+roof: flat, oak, parapet, crenellated
+tower: every corner, 3 wide, 3 storeys

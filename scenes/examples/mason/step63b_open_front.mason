@@ -1,0 +1,19 @@
+# Step 63b: the step 63 house with its shed made a spruce lean-to 5 wide, open at the
+# front only: its back and sides are walls, an oak log post every 2
+# blocks stands in the open front under the beam (and in the walls, as
+# battens), and it keeps a floor of its own.
+site: 1x1 chunks
+at: 6 from left, 6 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+shed box: 5 wide, 2 deep, 3 tall
+shed at: 3 from left, 3 from front
+shed walls: spruce, open at the front, oak log posts every 2
+shed roof: shed, spruce
+shed corners: oak logs

@@ -1,0 +1,21 @@
+# Step 62b: the step 62 house moved to the left of its yard, with a
+# smokehouse against its right wall in place of the shed: the two share
+# that wall (the house's, its windows there closed), and the smokehouse's
+# door goes through it. Taller, in cobblestone, under a deepslate hip.
+site: 1x1 chunks
+at: 3 from left, 6 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+smokehouse box: 4 wide, 5 deep, 6 tall
+smokehouse at: right of the house
+smokehouse raised: 1 block on cobblestone
+smokehouse walls: cobblestone
+smokehouse corners: stone bricks
+smokehouse door: left, spruce
+smokehouse roof: hip, deepslate tiles

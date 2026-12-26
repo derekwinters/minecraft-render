@@ -1,0 +1,26 @@
+# The large bank in Mason: the form of the Python large bank
+# (bank_large_kit.py; its sizes are the constants at its top) without its
+# slits and barred
+# windows, buttresses or rooms (its quoins every other row on the towers'
+# corners). A long three-storey block on a deepslate
+# brick podium, floors 2 thick, banded at each floor, with an attic over
+# the middle (the top storey set back 8 at each side), a 5 x 5 tower at
+# every corner standing 2 out of the front and 1 out of the sides and back
+# to a crenellated top, and across the front between the towers a
+# colonnade of six polished diorite columns two storeys tall. Sources:
+# each number is the Python's (the names are its constants); its plot
+# frame, y 0 the walking level Y 93.
+theme: greymantle
+site: 2x1 chunks                     # PLOTS_X, PLOTS_Z: two plots side by side, 32 x 16
+at: 3 from left, 4 from front        # X0, Z0: the body's walls x 3..28, z 4..12
+box: 26 wide, 9 deep, 6, 4, 4 and 4 tall   # HALL_ROWS 6; STOREY 6: 4 clear rows under each SLAB; the attic's the same
+storeys: 4, set back 8 at the sides every 3 storeys   # F0, F1, F2 and F3 (Y 94, 102, 108, 114); ATTIC_X 11..20, z 4..12
+raised: 1 block on deepslate bricks  # PODIUM 1: the plinth role at Y 93
+walls: no foot, deepslate brick band 1 high at every floor   # accent_b at each slab's lower row (Y 100, 106, 112), round the towers too
+corners: polished andesite, every other row   # the quoin role on each tower's corners, a row in two ((y - F0) % 2 == 0), the bands over them
+floor: polished andesite, stone bricks upstairs, 2 thick, under the roof   # hall_floor; the slabs; the attic roof slab Y 118..119
+door: front, 2 wide                  # DOOR_X 15, 16, the theme's dark oak
+patio: front, 2 deep, 18 wide, deepslate bricks, on the ground, roofed flat with stone bricks, 2 storeys tall, 6 polished diorite columns, chiseled stone brick bases and capitals, cornice   # COL_Z 2 and the porch z 3, x 7..24; COLUMNS x 8, 11, .., 23 to CAPITAL_Y; the entablature Y 106..107 and its cornice Y 108
+roof: flat, stone bricks, parapet, stone brick coping    # the wing roofs' parapet (ROOF, Y 114) and the attic's (ATTIC_ROOF, Y 120), the coping slabs on each
+tower: every corner, 5 wide, 31 tall, standing 1 out, 2 out at the front, crenellated, stone brick coping   # TOWER 5 at TOWERS (x 2..6 / 25..29, z 2..6 / 9..13); masonry Y 94..124 (TOWER_TOP), merlons Y 125, their coping Y 126
+yard: grass, gravel lane 2 wide      # the pad's grass on the usable 28 x 12, BORDER 2 of gravel lane

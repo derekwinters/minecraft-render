@@ -1,0 +1,15 @@
+# Step 90: the step 89 house with a top storey of its own height
+# ('box: 9 wide, 9 deep, 4 tall, 6 tall at the top'): its walls 6 rows
+# where the storeys under it have 4, a bell stage or a lantern's shaft,
+# its windows as the others, the cone on top of it.
+site: 1x1 chunks
+box: 9 wide, 9 deep, 4 tall, 6 tall at the top
+plan: round
+storeys: 3
+raised: 1 block on cobblestone
+walls: stone bricks, cobblestone at the foot, polished diorite band at the upper floor
+floor: spruce
+door: front, oak
+stairs: winding, stone bricks
+windows: 1 per wall, glass panes, 2 tall
+roof: spire, deepslate tiles

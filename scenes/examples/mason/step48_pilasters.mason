@@ -1,0 +1,12 @@
+# Step 48: the step 46 house in plain stone, its corner posts now stone
+# brick pilasters: each 2 x 2, standing a block out of both walls, from
+# the ground to the top of the walls.
+site: 1x1 chunks
+box: 9 wide, 6 deep, 5 tall
+raised: 1 block on cobblestone
+walls: stone
+corners: stone bricks, standing out
+door: front, oak, 2 wide, arched
+windows: 2 per wall, open, 2 wide, 3 tall, arched
+trim: polished andesite
+roof: gable, oak

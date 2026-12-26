@@ -1,0 +1,14 @@
+# Step 69: the step 68 house's paddock with its gate 2 wide, 9 blocks
+# from the site's left edge ('gate 2 wide, 9 from left'), off the door's
+# line, a pair of oak gates in the front fence, as the greymantle
+# stable's paddock gate; no path, the paddock's grass up to the house.
+site: 1x1 chunks
+at: 2 from left, 9 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, 2 in from the edge, oak fence along the front and left, gate 2 wide, 9 from left

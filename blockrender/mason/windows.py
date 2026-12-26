@@ -3,7 +3,9 @@
 `windows: 2 per wall, glass panes` spreads 2 windows evenly along every
 outside wall of the box and its wing, on every storey, one above the
 other; a wall too short for that many gets as many as fit. `2 tall` and
-`2 wide` make each window taller or a pair of panes. A number or size
+`2 wide` make each window taller or a pair of panes; `open` in place of
+the block leaves each an empty hole, no glass; `arched` steps a pair's
+top row in to a point. A number or size
 marked `upstairs` is for the storeys above the ground one. Windows start
 one block above the floor, keep a block of wall beside every corner, door
 and hearth, and never open onto a stair or hide behind a lower wing's roof.
@@ -13,8 +15,10 @@ import re
 from dataclasses import dataclass, field
 
 from ..world import World
-from .geometry import _spread, _walls
-from .reading import OUT, _block, _err, _number, _parts, _phrases
+from .geometry import ARCHED, OPEN, _no_round_arch, _spread, _walls
+from .reading import OUT, _block, _err, _flag, _number, _parts, _phrases
+
+OPEN_SAME_AS = ('open', 'open holes', 'no glass', 'empty', 'air')   # an open hole: in place of the block
 from .roof import build_roof
 from .wing import build_wing_roof
 
@@ -24,12 +28,15 @@ class Windows:
     """The same number of windows in every wall, each one block wide or a
     pair; the storeys above the ground one may have a number or size of their own."""
     per_wall: int
-    block: str | None     # None until the theme gives it
+    block: str | None     # None until the theme gives it; OPEN: an empty hole
     tall: int = 1         # blocks high, up from one block above the floor
     upstairs: dict = field(default_factory=dict)   # {'per_wall': 1, 'tall': 1}: above the ground storey
     wide: int = 1         # 2: a pair side by side
     cells: list = field(default_factory=list)   # (x, y, z) of each window's lowest blocks, set when built
     walls: dict = field(default_factory=dict)   # {'front': 2, ...}: a wall's own number, over per_wall
+    holes: list = field(default_factory=list)   # (x, y, z) of every block of an open window, set when built
+    arched: bool | None = None   # a pointed arch in each window's top row
+    arch: str = ''        # the arch's stairs block, set when laid out
 
     def of(self, storey, what):
         """Storey `storey`'s 'per_wall', 'tall' or 'wide'."""
@@ -52,6 +59,8 @@ def read_windows(src, n, value):
     the sizes may be left out: glass panes, 1 tall, 1 wide) -> Windows. A
     number or size marked 'upstairs' is for the storeys above the ground one."""
     example = 'windows: 2 per wall, glass panes, 2 tall, 2 wide'
+    _no_round_arch(src, n, value, 'windows: 2 per wall, 3 tall, 2 wide, arched')
+    arched, value = _flag(src, n, value, ARCHED)
     count = _number(r'(\d+)\s+(?:windows?\s+)?(?:per|in each|each)\s+wall')
     ground, upstairs, rest = {}, {}, []
     for p in _phrases(value):
@@ -90,39 +99,55 @@ def read_windows(src, n, value):
             into[what] = got
         else:
             rest.append(p)
+    if any(p in OPEN_SAME_AS for p in rest) and len([p for p in rest if not count(p)]) > 1:
+        _err(src, n, "an open window has no block: keep 'open' or the block, like 'windows: 2 per wall, open'")
+    if 'not open' in rest:
+        _err(src, n, "'open' stands in place of the windows' block: for glass, write the block, "
+                     "like 'windows: 2 per wall, glass panes'")
     per_wall, block = _parts(src, n, ', '.join(rest), count, example)
     if not per_wall and not ground.get('walls'):
         _err(src, n, "how many on the ground storey? Write it like 'windows: 2 per wall, 1 per wall upstairs'"
              if upstairs else "how many? Write it like 'windows: 2 per wall'")
-    return Windows(per_wall, _block(src, n, block), ground.get('tall', 1), upstairs,
-                   ground.get('wide', 1), walls=ground.get('walls', {}))
+    return Windows(per_wall, window_block(src, n, block), ground.get('tall', 1), upstairs,
+                   ground.get('wide', 1), walls=ground.get('walls', {}), arched=arched)
+
+
+def window_block(src, n, words):
+    """A window's block in plain words ('glass panes'), or 'open' (no
+    glass, an empty hole) -> its palette name or OPEN; nothing: None."""
+    return OPEN if words in OPEN_SAME_AS else _block(src, n, words)
 
 
 # ------------------------------------------------------------------ building
-def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs, roof, fail, dormers=()):
+def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs, roof, fail, dormers=(), beside=()):
     """Check the windows fit the storeys, work out what each storey keeps
     clear of (`doors` and `fire`: (x, y, z) of each door's lower half and
     the hearth's fire), which of the box's wall is hidden behind a lower
-    wing's roof, and where a half storey has no wall, then put the windows
+    wing's roof or a tower outside (`beside`), and where a half storey has no wall, then put the windows
     in (see _windows_in)."""
     if windows.upstairs and box.storeys < 2:
         fail('windows', "there is no upstairs: add 'storeys: 2'")
     full = range(box.storeys - bool(box.upper))         # a half storey's windows may reach into a gable
     tall = max([windows.of(s, 'tall') for s in full])
-    if tall >= box.height:                          # a row of wall under each, from the floor
+    low = min(box.height, wing.box.height) if wing else box.height   # a lower wing's walls too
+    if tall >= low:                                 # a row of wall under each, from the floor
         fail('windows', f'a window {tall} tall needs a storey at least {tall + 1} tall: '
                         f'windows start 1 block above the floor')
+    stack = ch.against if ch else []                # the wall the chimney stands against
     keep = [(x, z) for x, _, z in doors + fire]
     if windows.upstairs:                            # upstairs: clear of its own doors and the chimney
-        behind = [(ch.x - OUT[ch.wall][0], ch.z - OUT[ch.wall][1])] if ch and ch.wall else []
-        up_keep = [(x, z) for x, y, z in doors if y > box.base] + behind
+        up_keep = [(x, z) for x, y, z in doors if y > box.base] + stack
     hidden = set()                                  # the box's wall behind a lower wing's roof
     if wing and wing.box.storeys < box.storeys and roof:
         scratch, shared, out = World(), box.x1 if wing.right else box.x0, 1 if wing.right else -1
         build_wing_roof(src, roof_line, scratch, box, wing, roof)
-        hidden = {(shared, y, z) for (x, y, z), _ in scratch.items() if x == shared + out}
+        hidden = {(x, y, box.z1) for (x, y, z), _ in scratch.items() if z in (box.z1, box.z1 + 1)} if wing.cross else \
+            {(shared, y, z) for (x, y, z), _ in scratch.items() if x == shared + out}
     if box.upper:                                   # the half storey: its knee wall, and a gable over it
         hidden = set(hidden) | above_the_walls(box, roof, dormers, wing)
+    hidden = set(hidden) | set(beside)
+    if ch and (ch.wide > 1 or ch.inside):           # no window opens onto a wide stack or a breast
+        hidden |= {(x, y, z) for x, z in stack for y in range(box.base, box.top + 1)}
     _windows_in(w, box, windows, keep, wing, stairs, up_keep if windows.upstairs else keep, hidden)
 
 
@@ -157,10 +182,12 @@ def _windows_in(w, box, windows, keep, wing, stairs, up_keep, hidden=()):
     walls = []                                          # [storey][(name, cells, axis)]
     for s in range(box.storeys):
         winged = wing and s < wing.box.storeys          # the side shared with the wing: shut
-        shut = ('right' if wing.right else 'left') if winged else None
-        walls.append(_walls(box.storey_box(s), keeps[s], shut) +
-                     ([('wing ' + n, c, a) for n, c, a in _walls(wing.box, keeps[s], 'left' if wing.right else 'right')]
-                      if winged else []))
+        mine = _walls(box.storey_box(s), keeps[s], wing.side if winged and not wing.cross else None)
+        if winged and wing.cross:                       # the back wall but the wing's stretch, a block beside it
+            mine = [(n, [(x, z) for x, z in c if n != 'back' or not wing.box.x0 - 1 <= x <= wing.box.x1 + 1], a)
+                    for n, c, a in mine]
+        walls.append(mine + ([('wing ' + n, c, a) for n, c, a in _walls(wing.box, keeps[s], wing.joined)]
+                             if winged else []))
     names = list(dict.fromkeys(n for ws in walls for n, _, _ in ws))   # each wall, each storey up
     on_stairs = set(stairs.cells) if stairs else set()
     for name in names:
@@ -171,3 +198,10 @@ def _windows_in(w, box, windows, keep, wing, stairs, up_keep, hidden=()):
             _spread(w, windows, s, name, cells, axis, box.storey_base(s) + 1, lambda pane, rows:
                     on_stairs & {(x + dx, yy, z + dz) for x, z in pane for yy in rows for dx, dz in OUT.values()}
                     or {(x, yy, z) for x, z in pane for yy in rows} & set(hidden))
+
+
+def open_holes(w, windows):
+    """Take out anything built into an open window after it (a gable
+    filled up under the roof): it stays an empty hole."""
+    for cell in windows.holes:
+        w.remove(*cell)

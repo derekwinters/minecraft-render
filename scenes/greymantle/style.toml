@@ -23,10 +23,212 @@ id = "cottage-mason"
 title = "Farmhouse cottage in Mason (first greymantle module in the Mason language)"
 scene = ["farmhouse_ranch/cottage_mason.py"]
 outputs = [
-  { glob = "out/cottage_mason_compare.png", caption = "The Python cottage's approved exterior (left) and the same form written in Mason, cottage.mason (right): footprint, half storey, roof, dormers, porch with posts and railing, doors, windows, inside chimney, turning stairs; no decor yet" },
+  { glob = "out/cottage_mason_compare.png", caption = "The Python cottage's approved exterior (left) and the same form written in Mason, cottage.mason (right): footprint, half storey, roof, dormers, porch with posts and railing, doors, windows, inside chimney, turning stairs, the lane, path and pickets; no decor yet" },
   { glob = "out/cottage_mason_iso.png", caption = "The Mason cottage; each label quotes its line of cottage.mason" },
   { glob = "out/cottage_mason_front.png", caption = "Front elevation with rulers" },
   { glob = "out/cottage_mason_section.png", caption = "Cut through the middle and the left wall: the ground storey, the knee wall, the turning stairs, the hearth in the inside chimney and the cellar" },
+]
+
+[[render]]
+id = "tavern-mason"
+title = "Tavern in Mason (the second greymantle module in the Mason language)"
+scene = ["tavern/tavern_mason.py"]
+outputs = [
+  { glob = "out/tavern_mason_compare.png", caption = "The Python tavern (left) and the same form written in Mason, tavern.mason (right): footprint, stone storey, jettied calcite storey with dark oak posts, beam and plate, 45 degree slate gable, chimney with a hearth, cellar, door and front windows, and the lane, lawn and path; no timber frame, sign or lantern posts yet" },
+  { glob = "out/tavern_mason_iso.png", caption = "The Mason tavern; each label quotes its line of tavern.mason" },
+  { glob = "out/tavern_mason_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/tavern_mason_section.png", caption = "The stone storey and the cellar, cut through the hearth: the straight stairs along the back wall and the cellar below" },
+]
+
+[[render]]
+id = "armory-mason"
+title = "Armory in Mason (the third greymantle module in the Mason language)"
+scene = ["armory/armory_mason.py"]
+outputs = [
+  { glob = "out/armory_mason_compare.png", caption = "The Python armory, turned round so its door faces the camera (left), and the same form written in Mason, armory.mason (right): footprint, weathered stone walls on a cobblestone foot, 45 degree slate gable, double door, windows, the forge chimney with a fire; no forge hood, lava pots, tie beams or yard yet" },
+  { glob = "out/armory_mason_iso.png", caption = "The Mason armory; each label quotes its line of armory.mason" },
+  { glob = "out/armory_mason_front.png", caption = "Front elevation with rulers" },
+]
+
+[[render]]
+id = "kitchen-house-mason"
+title = "Kitchen house in Mason (the fourth greymantle module in the Mason language)"
+scene = ["kitchen_house/kitchen_house_mason.py"]
+outputs = [
+  { glob = "out/kitchen_house_mason_compare.png", caption = "The Python kitchen house (left) and the same form written in Mason, kitchen_house.mason (right): footprint, weathered stone walls on a cobblestone foot, the loft slab 2 thick on the walls' top rows, steep slate gable, front and back doors, windows, the chimney breast against the east gable with a fire in its foot; no door surrounds, sills, chimney cap, rooms or yard yet" },
+  { glob = "out/kitchen_house_mason_iso.png", caption = "The Mason kitchen house; each label quotes its line of kitchen_house.mason" },
+  { glob = "out/kitchen_house_mason_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/kitchen_house_mason_section.png", caption = "Cut through the chimney breast, seen from the front: the fire in its foot, the loft floor, the ladder, the stack through the roof with the gable wall carried up behind it" },
+]
+
+[[render]]
+id = "lava-house-mason"
+title = "Lava house in Mason (the fifth greymantle module in the Mason language)"
+scene = ["lava_house/lava_house_mason.py"]
+outputs = [
+  { glob = "out/lava_house_mason_compare.png", caption = "The Python lava house in its own frame, door at the front (left), and the same form written in Mason, lava_house.mason (right): footprint, weathered stone walls on a cobblestone foot, the upper slab and roof deck 2 thick, the diorite band on the slab and the deepslate eaves course, iron double door, iron-bar windows, the flush hipped slate roof, the heat-vent stack at the back; no cauldrons, lava, viewing holes, smelting hall or vent cap yet" },
+  { glob = "out/lava_house_mason_iso.png", caption = "The Mason lava house; each label quotes its line of lava_house.mason" },
+  { glob = "out/lava_house_mason_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/lava_house_mason_rear.png", caption = "From behind: the heat-vent stack, a breast against the back wall carried up through the roof" },
+]
+
+[[render]]
+id = "butcher-mason"
+title = "Butcher in Mason (the eighth greymantle module in the Mason language)"
+scene = ["butcher/butcher_mason.py"]
+outputs = [
+  { glob = "out/butcher_mason_compare.png", caption = "The Python butcher (left) and the same form written in Mason, butcher.mason (right): the front-gabled shop with its loft and cold store, the taller hipped smokehouse against its east wall as a second building, the chimney breast with its hearth; no shop window, pentice, hoist or back yard yet" },
+  { glob = "out/butcher_mason_iso.png", caption = "The Mason butcher; each label quotes its line of butcher.mason, the smokehouse's lines on the right" },
+  { glob = "out/butcher_mason_rear.png", caption = "From behind: the smokehouse's back door, the stack, the loft's back gable window" },
+  { glob = "out/butcher_mason_front.png", caption = "Front elevation with rulers: the shop's gable and the smokehouse's hip" },
+]
+
+[[render]]
+id = "apiary-mason"
+title = "Apiary in Mason (the tenth greymantle module in the Mason language)"
+scene = ["apiary/apiary_mason.py"]
+outputs = [
+  { glob = "out/apiary_mason_compare.png", caption = "The Python apiary (left) and the same form written in Mason, apiary.mason (right): the honeycomb building open on four dark oak posts under a low slate gable, the beekeeper's stone lean-to roofed high over its open front, the spruce fence running into its front corners; no hives, campfires, flowers or fittings" },
+  { glob = "out/apiary_mason_iso.png", caption = "The Mason apiary; each label quotes its line of apiary.mason, the lean-to's lines on the left" },
+  { glob = "out/apiary_mason_front.png", caption = "Front elevation with rulers: the beam ring at y 4, the gable to y 7, the lean-to's roof high at its front" },
+]
+
+[[render]]
+id = "stonemason-mason"
+title = "Stonemason in Mason (the eleventh greymantle module in the Mason language)"
+scene = ["stonemason/stonemason_mason.py"]
+outputs = [
+  { glob = "out/stonemason_mason_compare.png", caption = "The Python stonemason (left) and the same form written in Mason, stonemason.mason (right): the 12 x 12 workshop of weathered stone on a cobblestone foot, polished diorite quoins, the 2-wide door, windows, the steep slate gable along x with eaves at the front and back only, over a deepslate vault under the whole plot; no golem storage, furnace bank, door surround, lintels or stair yet" },
+  { glob = "out/stonemason_mason_iso.png", caption = "The Mason stonemason; each label quotes its line of stonemason.mason" },
+  { glob = "out/stonemason_mason_front.png", caption = "Front elevation with rulers: the workshop over the vault's deepslate ring on the plot's edge" },
+  { glob = "out/stonemason_mason_section.png", caption = "Cut through the workshop and the vault, seen from the front: the vault out to the plot's edge, its ceiling the ground and the workshop's floor, the ladder down" },
+]
+
+[[render]]
+id = "logging-hut-mason"
+title = "Logging hut in Mason (the twelfth greymantle module in the Mason language)"
+scene = ["logging-hut/logging_hut_mason.py"]
+outputs = [
+  { glob = "out/logging_hut_mason_compare.png", caption = "The Python logging hut, turned round so its door faces the camera (left), and the same form written in Mason, logging_hut.mason (right): the 9 x 9 birch hut on a cobblestone foot with stripped spruce corner posts and wall plate, the flush dark oak gable, the hearth's stack, the steep lean-to log yard along its side over coarse dirt, the deepslate cellar under the whole plot; no shutters, sawmill, log stacks, cart or yard decor yet, and the lean-to stops at the hut's front" },
+  { glob = "out/logging_hut_mason_iso.png", caption = "The Mason logging hut; each label quotes its line of logging_hut.mason" },
+  { glob = "out/logging_hut_mason_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/logging_hut_mason_section.png", caption = "Cut across the hut and its log yard through the hearth, seen from the front: the lean-to from y 5 at the wall to y 3 at its post, the stack up through the roof, the cellar under the whole plot" },
+]
+
+[[render]]
+id = "nether-portal-mason"
+title = "Nether portal hall in Mason (the thirteenth greymantle module in the Mason language)"
+scene = ["nether-portal/nether_portal_mason.py"]
+outputs = [
+  { glob = "out/nether_portal_mason_compare.png", caption = "The Python Nether portal hall (left) and the same form written in Mason, nether_portal.mason (right): the 9 x 6 hall with its gentle slate gable along x and the taller 7 x 5 portal bay behind it, a cross wing whose gable crosses the hall's ridge and rises out of its back slope, diorite quoins, the door, the dirt path ring and andesite path, the deepslate vault under the whole plot; no portal, buttresses, hood, bands, gable windows or vault fit-out yet" },
+  { glob = "out/nether_portal_mason_iso.png", caption = "The Mason Nether portal hall; each label quotes its line of nether_portal.mason" },
+  { glob = "out/nether_portal_mason_rear.png", caption = "From behind: the bay standing 4 out behind the hall, the hall's back eave running on beside it" },
+  { glob = "out/nether_portal_mason_front.png", caption = "Front elevation with rulers: the bay's front gable rising over the hall's roof to its ridge at y 14" },
+]
+
+[[render]]
+id = "tall-tower-house-mason"
+title = "Tall tower house in Mason (the fourteenth greymantle module in the Mason language)"
+scene = ["tall-tower-house/tall_tower_house_mason.py"]
+outputs = [
+  { glob = "out/tall_tower_house_mason_compare.png", caption = "The Python tall tower house (left) and the same form written in Mason, tall_tower_house.mason (right): four storeys of weathered stone on a cobblestone foot, on floors 2 thick with the garret floor under the roof, the diorite crown on its deepslate corbel course, diorite quoins, the 2-wide door, windows, the steep slate gable front to back with crow-stepped ends and no eaves, three turrets corbelled out of the corners on deepslate brick under slate spires, the chimney stack in the right wall; no long and short quoins, banners, stair or rooms yet" },
+  { glob = "out/tall_tower_house_mason_iso.png", caption = "The Mason tall tower house; each label quotes its line of tall_tower_house.mason" },
+  { glob = "out/tall_tower_house_mason_rear.png", caption = "From behind: the crow-stepped back gable, the back left turret on its corbels, none at the back right" },
+  { glob = "out/tall_tower_house_mason_front.png", caption = "Front elevation with rulers: the turrets from y 20 to 25 on corbels at y 19, the crow steps to y 31" },
+]
+
+[[render]]
+id = "enchanting-tower-mason"
+title = "Enchanting tower in Mason (the form of the greymantle enchanting bell tower in the Mason language)"
+scene = ["enchant_tower_mason.py"]
+outputs = [
+  { glob = "out/enchant_tower_mason_compare.png", caption = "The Python enchanting tower (left) and the same form written in Mason, enchant_tower.mason (right): the octagon 11 wide of weathered stone on a cobblestone foot, four storeys on floors 2 thick with the enchanting room a row taller, a diorite string course at each floor, the dark oak door, a window in each flat face, the bell stage's floor and a cone of deepslate tiles; no quoins, purple glass, corbel ring, bell chamber openings, finial or rooms yet" },
+  { glob = "out/enchant_tower_mason_iso.png", caption = "The Mason enchanting tower; each label quotes its line of enchant_tower.mason" },
+]
+
+[[render]]
+id = "windmill-mason"
+title = "Windmill body in Mason (the form of the greymantle windmill's body in the Mason language)"
+scene = ["windmill/windmill_mason.py"]
+outputs = [
+  { glob = "out/windmill_mason_compare.png", caption = "The Python windmill (left) and its body written in Mason, windmill.mason (right): a round cobblestone base 9 wide a step up off the grass, the stone brick tower set back out of it twice, 7 wide then 5, on floors 2 thick, and the dark oak cap on the deck under a gable of deepslate tiles; no sails, machinery, sloped skirt, course, band, curb, lane or rooms" },
+  { glob = "out/windmill_mason_iso.png", caption = "The Mason windmill body; each label quotes its line of windmill.mason" },
+]
+
+[[render]]
+id = "lighthouse-mason"
+title = "Lighthouse in Mason (the form of the greymantle lighthouse in the Mason language)"
+scene = ["lighthouse/lighthouse_mason.py"]
+outputs = [
+  { glob = "out/lighthouse_mason_compare.png", caption = "The Python lighthouse (left, cut to the same clifftop) and the same form written in Mason, lighthouse.mason (right): a round tower 7 wide of three 5-row storeys, set back a block to a shaft 14 rows tall, a winding stair round a newel up through the deck, a round glass lantern on the roof under a flush cap of deepslate tiles, and the keeper's cottage against its east flat; no skirt, ledge, bands, lamp, rooms, path or headland" },
+  { glob = "out/lighthouse_mason_iso.png", caption = "The Mason lighthouse; each label quotes its line of lighthouse.mason" },
+]
+
+[[render]]
+id = "apothecary-mason"
+title = "Apothecary in Mason (the form of the greymantle apothecary in the Mason language)"
+scene = ["apothecary/apothecary_mason.py"]
+outputs = [
+  { glob = "out/apothecary_mason_compare.png", caption = "The Python apothecary (left) and the same form written in Mason, apothecary.mason (right): the 7 x 5 shop range of weathered stone with polished andesite quoins under its hipped deepslate tile roof, and the round kiln drum 7 wide of two storeys against its back, a second building with a round plan, its deepslate brick ring at the top and a cone springing from its wall, the doorway between them; no door hood, sign, still, cowl, vane, herb garden, stair or rooms yet" },
+  { glob = "out/apothecary_mason_iso.png", caption = "The Mason apothecary; each label quotes its line of apothecary.mason, the kiln's lines on the left" },
+]
+
+[[render]]
+id = "bank-small-mason"
+title = "Small bank in Mason (the massing of the greymantle small bank in the Mason language)"
+scene = ["bank/bank_small_mason.py"]
+outputs = [
+  { glob = "out/bank_small_mason_compare.png", caption = "The Python small bank (left) and the same massing written in Mason, bank_small.mason (right): the 10 x 10 three-storey stone block on its deepslate podium, floors 2 thick, a deepslate brick band at every floor round the walls and towers, the parapet round the flat roof, a 3 x 3 tower at every corner standing a block out of both walls to a crenellated top, the double door under a portico of two diorite columns two storeys tall, and barred windows; no capitals, quoins, vault or rooms yet" },
+  { glob = "out/bank_small_mason_iso.png", caption = "The Mason small bank; each label quotes its line of bank_small.mason" },
+  { glob = "out/bank_small_mason_front.png", caption = "Front elevation with rulers: the corner towers to y 23 (23 tall) and their merlons at y 24, the walls to y 18, the deck the roof slab's top row at y 18, the parapet on the walls at y 19" },
+]
+
+[[render]]
+id = "stable-mason"
+title = "Stable in Mason (the ninth greymantle module in the Mason language)"
+scene = ["stable/stable_mason.py"]
+outputs = [
+  { glob = "out/stable_mason_compare.png", caption = "The Python stable (left) and the same form written in Mason, stable.mason (right): the 12 x 5 stone range open at the front on spruce posts, the hay loft under a low slate gable, the paddock fenced on the front and the west side into the range; no stalls, tack, hay, trough, rack or trees" },
+  { glob = "out/stable_mason_iso.png", caption = "The Mason stable; each label quotes its line of stable.mason" },
+  { glob = "out/stable_mason_back.png", caption = "From behind: the stall windows in the back wall and the stone corners" },
+  { glob = "out/stable_mason_front.png", caption = "Front elevation with rulers: the spruce posts every 3 from the right, the beam at y 2, the loft floor's edge and the top beam" },
+]
+
+[[render]]
+id = "watch-tower-mason"
+title = "Watch tower in Mason (the seventh greymantle module in the Mason language)"
+scene = ["watch-tower/watch_tower_mason.py"]
+outputs = [
+  { glob = "out/watch_tower_mason_compare.png", caption = "The Python watch tower (left) and the same form written in Mason, watch_tower.mason (right): the 7 x 7 tower of three storeys, arrow slits, a crenellated deck on top, the walled yard with its gate and the path to the door, the supply shed open on posts in the back corner; no corbelled lookout, roof on posts, battered foot or well yet" },
+  { glob = "out/watch_tower_mason_iso.png", caption = "The Mason watch tower; each label quotes its line of watch_tower.mason" },
+  { glob = "out/watch_tower_mason_front.png", caption = "Front elevation with rulers: the yard wall, the gate and the slits" },
+]
+
+[[render]]
+id = "curtain-mason"
+title = "Curtain wall in Mason (a wall run round the ward, with its corner and seam towers)"
+scene = ["curtain_mason.py"]
+outputs = [
+  { glob = "out/curtain_mason_compare.png", caption = "The Python curtain round ward 1, its buttressed field face, without the gatehouse (left), and the same ring written in Mason, curtain.mason (right): a wall run 68 x 68, 4 thick, its walk behind a corbelled, crenellated parapet with a rail on the inner face, a stepped buttress every 8, corner towers 8 x 8 and seam towers 4 wide, each 2 out, and the gate passage where the gatehouse goes; no plinth, wall rail, lantern posts or the towers' corbelled tops" },
+  { glob = "out/curtain_mason_iso.png", caption = "The Mason curtain; each label quotes its line of curtain.mason" },
+]
+
+[[render]]
+id = "gatehouse-mason"
+title = "Gatehouse in Mason (a box with a gate passage, towers at its front corners and curtain stubs)"
+scene = ["gatehouse_mason.py"]
+outputs = [
+  { glob = "out/gatehouse_mason_compare.png", caption = "The Python twin-tower gatehouse with its curtain stubs (left) and the same form written in Mason, gatehouse.mason (right): a body 12 x 7 of two storeys on floors 2 thick, the 4-wide arched passage with a portcullis, a crenellated tower at each front corner a storey taller, the crenellated deck, and a wall run of 6 each side; the towers stand a block out of both walls (the Python's 2 out at the front only), no corbelled tops, surround, banners or torches" },
+  { glob = "out/gatehouse_mason_iso.png", caption = "The Mason gatehouse; each label quotes its line of gatehouse.mason" },
+]
+
+[[render]]
+id = "mini-gate-mason"
+title = "Mini gate in Mason (a stretch of curtain with its seam tower opened as a passage)"
+scene = ["mini-gate/mini_gate_mason.py"]
+outputs = [
+  { glob = "out/mini_gate_mason_compare.png", caption = "The Python mini gate, form A (left), and the same form written in Mason, mini_gate.mason (right): a wall run 27 long, 4 thick, its walk behind a corbelled parapet with a rail, buttresses every 10, the seam tower 4 wide standing 2 out, its ground storey opened as a 2-wide arched passage with a portcullis; no plinth, crenellated tower top, arch rings, wall rail, lantern posts or banners" },
+  { glob = "out/mini_gate_mason_iso.png", caption = "The Mason mini gate; each label quotes its line of mini_gate.mason" },
 ]
 
 # ------------------------------------------------------------------ ward 1 modules

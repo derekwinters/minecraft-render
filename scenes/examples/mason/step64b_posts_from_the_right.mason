@@ -1,0 +1,18 @@
+# Step 64b: the step 64 house with the stall's posts every 3, counted
+# from its right corner ('from the right'), as the greymantle stable's
+# stall posts are: the one post stands 3 in from the right corner, a
+# 2-wide bay beside it, where 'every 3' alone counts from the left.
+site: 1x1 chunks
+at: 6 from left, 6 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+shed box: 5 wide, 2 deep, 3 tall
+shed at: 3 from left, 3 from front
+shed walls: stone bricks, open at the front, oak log posts every 3 from the right in the open front
+shed roof: shed, spruce

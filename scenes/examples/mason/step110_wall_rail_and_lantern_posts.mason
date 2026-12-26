@@ -1,0 +1,15 @@
+# Step 110: the step 93 wall, 44 long, with a stone wall rail on its parapet and
+# lantern posts ('walk: parapet, corbelled 1 out, railed, rail on the
+# parapet, posts every 5, lantern posts every 10, starting 2 from the
+# left'): in place of merlons, a row of stone brick wall along the
+# parapet's top, a block of the walls in it every 5, every 10 that block
+# carrying two more of the wall and a lantern, as ward 1's curtain; the
+# towers' decks stone bricks under their merlons ('floor: stone bricks,
+# stone bricks upstairs, 2 thick').
+site: 3x1 chunks
+wall run: 44 long, 4 thick, 6 tall
+walls: stone bricks, cobblestone at the foot, buttresses every 6
+floor: stone bricks, stone bricks upstairs, 2 thick
+walk: parapet, corbelled 1 out, railed, rail on the parapet, posts every 5, lantern posts every 10, starting 2 from the left
+tower: both ends, 5 wide, 2 storeys, standing out, crenellated
+passage: 4 wide, 4 tall, arched, portcullis

@@ -29,7 +29,8 @@ import re
 from .doors import door_block
 from .reading import _block, _err, _flag, _hint, _phrases, _stair_block
 from .roof import STEEP, roof_block
-from .walls import WEATHERED, read_floor, read_walls
+from .walls import STANDING_OUT, WEATHERED, read_floor, read_walls
+from .windows import window_block
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
@@ -43,7 +44,7 @@ LOOKS = {                 # the words a theme can set, in the order of the word 
     'door': door_block,
     'patio': _block,
     'balcony': _block,
-    'windows': _block,
+    'windows': window_block,
     'trim': _block,
     'roof': roof_block,
     'chimney': _block,
@@ -90,7 +91,10 @@ def load_theme(path):
         text = f.read()
     got = {} if src == 'plain.theme' else load_theme(os.path.join(HERE, 'themes', 'plain.theme'))
     said = {}
-    for n, word, value, _ in lines(text, src):
+    for n, word, value, written, name in lines(text, src):
+        if name:
+            _err(src, n, f"a theme says what parts are made of, for every building: write '{word}:', "
+                         f"not '{written}:'")
         if word not in LOOKS:
             _err(src, n, f"a theme says what parts are made of, and '{word}:' is not one of them. "
                          f"A theme can set: {', '.join(LOOKS)}")
@@ -106,12 +110,33 @@ def load_theme(path):
                 got[mark] = (on, mark if on else 'not ' + mark)
             if not value:                               # 'walls: weathered': plain's blocks, weathered
                 continue
+        if word == 'corners' and _flag(src, n, value, STANDING_OUT)[0] is not None:
+            _err(src, n, "a theme gives the corners' block, and the house says what it has: "
+                         "'standing out' goes in the house's own 'corners:' line")
         if word not in SPLIT and len(_phrases(value)) > 1:   # 'roof: gable, oak': the style is the house's
             mark = f" and may add '{MARKS[word][0]}'" if word in MARKS else ''
             _err(src, n, f"a theme line says one block{mark}, like '{word}: {EXAMPLE[word]}"
                          f"{', ' + MARKS[word][0] if mark else ''}'; the rest goes in the house's own '{word}:' line")
         look = LOOKS[word](src, n, value)
+        if word == 'walls' and look[6]:
+            _err(src, n, "a theme gives the walls' blocks, and the house says what it has: 'open' goes in "
+                         "the house's own 'walls:' line")
+        if word == 'walls' and look[9]:
+            _err(src, n, "a theme gives the walls' blocks, and the house says what it has: the band at the "
+                         "top goes in the house's own 'walls:' line")
+        if word == 'walls' and look[10]:
+            _err(src, n, "a theme gives the walls' blocks, and the house says what it has: buttresses go in the "
+                         "house's own 'walls:' line")
+        if word == 'walls' and look[11]:
+            _err(src, n, "a theme gives the walls' blocks, and the house says what it has: a batter goes in the "
+                         "house's own 'walls:' line")
+        if word == 'walls' and (look[4] or look[5]):
+            _err(src, n, f"a theme gives the walls' blocks, and the house says what it has: the "
+                         f"{'band' if look[4] else 'posts'} go{'es' if look[4] else ''} in the house's own 'walls:' line")
+        if word == 'floor' and (look[2] > 1 or look[3] is not None):
+            _err(src, n, "a theme gives the floors' blocks, and the house says what it has: how thick they are "
+                         "and a floor under the roof go in the house's own 'floor:' line")
         if word in SPLIT:                               # part by part: the foot alone keeps plain's walls
-            look = tuple(a or b for a, b in zip(look[:3], got.get(word, ((None,) * 3,))[0]))
+            look = tuple(a or b for a, b in zip(look[:3 if word == 'walls' else 2], got.get(word, ((None,) * 3,))[0]))
         got[word] = (look, value)
     return got

@@ -1,0 +1,13 @@
+# Step 60: the step 6 house in a yard: grass round it inside a gravel
+# lane 2 wide round the site's edge, a dirt path from the lane to the
+# front step, and an oak fence round the grass with a gate where the
+# path comes in.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate

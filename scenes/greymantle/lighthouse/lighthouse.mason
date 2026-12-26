@@ -1,0 +1,32 @@
+# The lighthouse in Mason: the form of the Python lighthouse
+# (lighthouse_kit.py; its sizes are the constants at its top) without
+# its headland and sea, skirt, ledge, bands, lamp, rooms or path. A
+# round tower of the greymantle theme's weathered stone on a cobblestone
+# foot, three storeys 7 wide, then set back to a shaft 5 wide 14 rows
+# tall, a deepslate brick sill under a glass lantern on its deck, a cap
+# of deepslate tiles, a stair round a newel all the way up the tower,
+# and the keeper's cottage against its east flat. Sources: each number
+# is the Python lighthouse's (the names are its constants); the tower's
+# centre TX, TZ at x 8, z 8 (the Python's x + 8, z + 15), y 0 the
+# clifftop's walking level TOP (y 70).
+theme: greymantle
+site: 2x1 chunks                     # the clifftop round the tower and the cottage
+at: 5 from left, 5 from front        # the tower x 5..11, z 5..11 round TX, TZ
+box: 7 wide, 7 deep, 4 tall, 14 tall at the top   # BASE_W 7; STOREY_RISE 5: 4 clear rows on each floor; SHAFT_ROWS 14 (y 85..98)
+plan: round                          # BASE_W 7, BASE_CH 2: rows 3, 5, 7, 7, 7, 5, 3
+storeys: 4, set back 1 every 3 storeys   # F_STORE, F_KEEPER, F_WATCH (y 70, 75, 80), the shaft from SETBACK_Y 85, SHAFT_W 5
+floor: spruce, deepslate bricks under the roof   # the rooms' spruce floors; the SILL_Y deepslate brick row (y 99)
+door: back                           # DOOR_SIDE +z: the tower door faces the land
+stairs: winding round a newel, polished andesite, to the roof   # the newel stair round the 3 x 3 well, STAIR_TOP: up to the lantern floor
+windows: 1 per wall, glass panes, 2 tall   # WATCH_WIN (1, 2), SLIT_H 2
+roof: flat, deepslate bricks         # the lantern's floor on the sill
+lantern box: 5 wide, 5 deep, 4 tall  # LANTERN_W 5, LANTERN_ROWS 4: the glass y 100..103
+lantern plan: round                  # LANTERN_CH 1: rows 3, 5, 5, 5, 3
+lantern at: on the roof              # on the sill, the shaft running straight into it
+lantern walls: glass panes, no foot  # bare glass, no walkway
+lantern floor: polished deepslate    # the lantern room's floor inside the sill
+lantern roof: spire, deepslate tiles, flush   # ROOF_STAGES 5, 3, 1 from y 104, no overhang
+cottage box: 7 wide, 5 deep, 3 tall  # COT_X0..COT_X1, COT_Z0..COT_Z1; COT_STONE_ROWS 3 (y 70..72)
+cottage at: 11 from left, 6 from front   # its west wall on the tower's east flat (x 3, the Python's)
+cottage door: back                   # the land side
+cottage roof: gable, deepslate tiles, not steep   # COT_RIDGE y 76

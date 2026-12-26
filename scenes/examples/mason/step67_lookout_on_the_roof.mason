@@ -1,0 +1,15 @@
+# Step 67: the step 58 house, made 7 x 7 and two storeys, with a lookout
+# on its deck: a second building ('lookout') standing on the flat roof
+# ('lookout at: on the roof'), open on four oak log posts at the deck's
+# corners, under a hip roof of its own with no overhang.
+site: 1x1 chunks
+box: 7 wide, 7 deep, 4 tall
+storeys: 2
+walls: stone bricks
+corners: oak logs
+roof: flat, oak, parapet, crenellated
+lookout box: 7 wide, 7 deep, 4 tall
+lookout at: on the roof
+lookout walls: open
+lookout corners: oak logs
+lookout roof: hip, spruce, flush

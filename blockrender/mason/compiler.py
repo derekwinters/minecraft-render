@@ -26,25 +26,41 @@ from dataclasses import dataclass, field
 
 from ..world import World
 from .balcony import Balcony, build_balcony
-from .box import Box, build_shell, check_half_storey
+from . import bridge as BR
+from .batter import batter_box, batter_run, batter_towers, openings
+from .box import Box, build_shell, build_terraces, check_half_storey, check_set_back
 from .cellar import build_cellar, lay_out_cellar
-from .chimney import Chimney, build_chimney, clearance, place_chimney
-from .doors import Door, build_doors, check_wing_door, lay_out_doors
+from .chimney import Chimney, build_chimney, check_cap, clearance, place_chimney
+from .dock import build_dock
+from .doors import Door, build_doors, build_upper_doors, check_wing_door, lay_out_doors, lay_out_upper_doors
 from .dormers import Dormers, build_dormers
 from .jetty import check_jetty_fits, lay_out_jetty
-from .patio import Patio, build_deck, build_patio_roof, build_railing
+from .passage import build_passage, check_passage, columns
+from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_patio_storeys, check_side_patio,
+                    lay_out_front_patio, side_gap)
 from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
 from .reading import MasonError, _err
-from .roof import Roof, build_roof
-from .site import CHUNK, Site, check_box_fits, check_box_on_site, lay_ground, place_house
-from .stairs import Stairs, build_way_up, check_stairs
+from .roof import Roof, build_roof, check_deck_spire, check_spire, cope, coping_slab, crenellate
+from .site import CHUNK, Against, OnLot, Site, against, beside, check_box_fits, check_box_on_site, lay_ground, on_lot, place_house
+from .stairs import Stairs, build_outside, build_way_up, check_stairs, deck_hole
 from .theme import EXAMPLE, find_theme, load_theme
-from .tower import Tower, build_tower
-from .trim import build_trim
-from .walls import dress_box, weather_walls
-from .windows import Windows, build_windows
+from .tower import Tower, build_tower, check_standing_out, lay_out_outside_tower
+from .trim import build_trim, lay_out_arches
+from .walls import (build_buttresses, build_band, build_quoins, check_thick, thicken, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
+                    weather_walls)
+from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
-from .words import parse
+from .plan import check_plan, check_plan_door
+from .over import Over, joined, lay_out as lay_out_over
+from .others import check_on_roof, check_other, footprint, in_order, open_between, stand_beside
+from .words import read_any
+from . import plots as PL
+from ..palette import PALETTE
+from .geometry import _fence
+from .ground import RIVER, check_level, level, on_ground, place_river, reshape
+from . import wallrun as RUN
+from .walls import UPPER_FLOOR_BLOCK
+from .yard import Yard, build_fence, build_path, build_yard_ground, fence_to, lay_out_walks, lay_out_yard
 
 
 @dataclass
@@ -74,12 +90,197 @@ class Build:
     dormers: Dormers | None = None
     theme: str = 'plain'  # the theme's name
     themed: dict = field(default_factory=dict)   # {word: what the theme's line says}, for each part it gave
+    yard: Yard | None = None
+    title: str = ''       # a second building's name ('shed'); '' for the house
+    others: dict = field(default_factory=dict)   # {name: Build} of each other building on the site
+    on_roof: bool = False # a second building standing on the house's flat roof ('lookout at: on the roof')
+    openings: list = field(default_factory=list)   # (name, the other's name, (x, z) of the wall, [(low, high) rows]) of each wall taken out ('room open to: house')
+    at: object = None     # its `at:` line as read: (x, z), OnLot('back right'), Against(...), 'right', ...
+    run: object = None    # a wall run (`wall run:`, wallrun.Run) in place of a box; `box` is then its bounds
+    walk: object = None   # the walk on a wall run's top (wallrun.Walk)
+    towers: list = field(default_factory=list)   # a wall run's towers: (their Box, their Tower) each
+    passage: object = None   # a gate passage through the wall run or the box (passage.Passage)
+    bridge: object = None    # a bridge (`bridge:`, bridge.Bridge) in place of a box; `box` is then its deck's bounds
+    arches: object = None    # the arches under a bridge (bridge.Arches)
+    piers: object = None     # the piers under a bridge (bridge.Piers)
+    plots: object = None     # crop plots in the yard (plots.Plots)
+    pens: object = None      # fenced pens in the yard (plots.Pens)
+    paths: object = None     # straight paths across the yard (plots.Paths)
+    yard_things: list = field(default_factory=list)   # fountains, stores and lantern posts in the yard (plots.py)
+    dock: object = None      # a walkway and slips on the water at a cliff's foot (dock.Dock)
 
 
 def compile_text(text, src='<text>', folder=None):
     """Compile Mason text into a Build (the parts and a World of blocks).
-    `folder` is where the file is, the first place a theme is looked for."""
-    facts = parse(text, src)
+    `folder` is where the file is, the first place a theme is looked for.
+    A `src` ending '.mason.yaml' (or '.mason.yml') is read as the YAML
+    form, a list of buildings (yaml_form.py).
+    Lines starting with a building's name ('shed box: ...') are a second
+    building on the same site (others.py): each is built as a house is,
+    then stood on the site beside the house."""
+    groups = read_any(text, src)
+    facts = groups.pop('')
+    line = {word: fact[0] for word, fact in facts.items()}
+    name = facts['theme'][1] if 'theme' in facts else 'plain'
+    looks = load_theme(find_theme(src, line.get('theme', 0), name, folder))
+    if not {'box', 'wall run', 'bridge'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+            and not groups:
+        return _grounds(src, facts, looks, name)
+    if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts:
+        raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
+                         f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
+                         f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
+    site = facts['site'][1] if 'site' in facts else Site(CHUNK, CHUNK)
+    site.ground = facts['ground'][1] if 'ground' in facts else None
+    house, ground = _house(src, facts, looks, name, site)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge') if w_ in line)
+    if site.ground and site.ground.river:               # under a bridge's middle, or the site's
+        place_river(src, line['ground'], site, house.box if house.bridge else None)
+    if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
+        site.ground.datum = check_level(src, line[first], site, footprint(house), 'house')
+    others = {}
+    for title in in_order(src, groups):                 # a building against another after it
+        mine = groups[title]
+        check_other(src, title, mine, groups)
+        if isinstance(mine['at'][1], Over):             # over the plan of the buildings joined to the one it names
+            mine['at'][1].under = joined(mine['at'][1].who, facts, groups)
+        others[title] = _house(src, mine, looks, name, site, title, house, others)[0]
+        if site.ground and not others[title].on_roof and not isinstance(others[title].at, Over) and check_level(src, mine[next(w_ for w_ in ('at', 'box') if w_ in mine)][0], site,
+                                       footprint(others[title]), title) != site.ground.datum:
+            _err(src, mine['at'][0] if 'at' in mine else mine['box'][0],
+                 f"the {title} stands on another level than the house: every building stands on the house's "
+                 f"level so far")
+        stand_beside(src, house, others, title, mine, ground)
+    house.others = others
+    open_between(src, house, facts, others, groups)     # 'room open to: house': the wall between taken out
+    yard, w, box = house.yard, house.world, house.box
+    before = dict(w.blocks) if site.ground else None    # the buildings, before the yard's fence
+    if yard:                                            # round every building
+        boxes = footprint(house) + [k for o in others.values() for k in footprint(o)]
+        if yard.to:                                     # the fence's back edge along that building's front
+            lay_out_walks(site, yard, fence_to(src, line['yard'], yard, house, others))
+        walled = build_fence(src, line['yard'], w, site, box, yard, boxes)
+        if walled and box.weathered:                    # the yard's wall, weathered with the house
+            weather_walls(w, box, house.wing, walled)
+    if site.ground:                                     # the ground set on its levels, under the buildings
+        reshape(w, site, ground, before)
+    _yard_parts(src, facts, house, looks)
+    return house
+
+
+OVER_NOT = ('raised', 'sunk', 'cellar', 'wing', 'door', 'passage', 'jetty', 'patio', 'balcony', 'tower', 'chimney',
+            'open to')   # what a building over others can't have so far (over.py)
+
+
+YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'dock')   # what stands in a yard (a dock: on its water)
+
+
+def _one(key):
+    """'stores 2' -> 'stores': a repeated word's key, the word itself."""
+    return next((w_ for w_ in YARD_WORDS + ('tower',) if key == w_ or key.startswith(w_ + ' ')), key)
+
+
+def _yard_parts(src, facts, b, looks):
+    """The plots, pens and paths in the yard (plots.py), on ground no
+    building or fence stands on."""
+    got = {word: facts[word][1] for word in ('plots', 'pens', 'paths') if word in facts}
+    things = [(k, facts[k][1]) for k in facts if _one(k) in ('fountain', 'stores', 'lantern posts')]
+    if not got and not things and 'dock' not in facts:
+        return
+    w, site, yard = b.world, b.site, b.yard
+    taken = {(x, z) for (x, y, z) in w.blocks if 0 <= y - level(site, x, z) <= 2}   # on the ground there
+
+    def keep_out(word, more=()):
+        ring = set(yard.ring) if word == 'pens' and yard else set()   # a pen's fence may be the yard's
+        what = _one(word)
+
+        def check(x, z):
+            if not (0 <= x < site.width and 0 <= z < site.depth):
+                _err(src, facts[word][0], f"the {what} run off the site at x = {x}, z = {z}: move them, or make "
+                                          f"the site bigger")
+            if (x, z) in (taken | set(more)) - ring:
+                _err(src, facts[word][0], f"the {what} run into what stands at x = {x}, z = {z}: move them")
+        return check
+    path_block = yard.path_block if yard else 'dirt_path'
+    if 'paths' in got:
+        lo = yard.lane if yard else 0
+        on_ground(w, site, lambda w: PL.build_paths(w, site, got['paths'], got['paths'].block or path_block,
+                                                    (lo, site.width - 1 - lo, site.depth - 1 - lo)))
+        if got['paths'].routes:                         # paths that bend and climb, from the ground at their start
+            PL.build_routes(w, got['paths'], got['paths'].block or path_block, keep_out('paths'),
+                            lambda x, z: level(site, x, z))
+    if 'plots' in got:
+        on_ground(w, site, lambda w: PL.build_plots(w, got['plots'], path_block, keep_out('plots')))
+    if 'pens' in got:
+        pens = got['pens']
+        fence = pens.fence or (yard.fence_block if yard and yard.fence == 'fence' and yard.fence_block else
+                               _fence(looks['patio'][0] if 'patio' in looks else 'oak_planks'))
+        wood = fence.removesuffix('_fence')
+        on_ground(w, site, lambda w: PL.build_pens(w, pens, fence, wood + '_fence_gate' if wood + '_fence_gate' in
+                                                   PALETTE else 'oak_fence_gate', keep_out('pens')))
+    b.plots, b.pens, b.paths = got.get('plots'), got.get('pens'), got.get('paths')
+    walked = set(b.paths.cells) if b.paths else set()   # nothing stands on a path
+    for key, thing in things:                           # what stands in the yard, on ground left free
+        word = _one(key)
+        if word == 'fountain':
+            on_ground(w, site, lambda w: PL.build_fountain(w, thing, thing.rim or b.box.walls or 'stone_bricks',
+                                                           keep_out(key, walked)))
+        elif word == 'stores':
+            on_ground(w, site, lambda w: PL.build_stores(w, thing, keep_out(key, walked)))
+        else:
+            on_ground(w, site, lambda w: PL.build_lanterns(w, thing, keep_out(key, walked)))
+        walked |= {(x, z) for (x, y, z) in w.blocks if 0 <= y - level(site, x, z) <= 2}
+    b.yard_things = [thing for _, thing in things]
+    if 'dock' in facts:                                 # on the water at the cliff's foot (dock.py)
+        b.dock = facts['dock'][1]
+        build_dock(src, facts['dock'][0], w, site, b.dock, b.dock.block or (looks['patio'][0] if 'patio' in looks else '') or 'oak_planks', level)
+
+
+def _grounds(src, facts, looks, name):
+    """A site with a yard and no building: its ground, lane and fence, then
+    its plots, pens and paths -> a Build whose box is the yard's inside."""
+    got = {word: fact[1] for word, fact in facts.items()}
+    line = {word: fact[0] for word, fact in facts.items()}
+    for word in got:
+        if _one(word) not in ('theme', 'site', 'ground') + YARD_WORDS:
+            _err(src, line[word], f"a {word} belongs to a building: add a 'box:' line, or leave the {word} out")
+    theme = {word: look for word, (look, _) in looks.items()}
+    site = got.get('site') or Site(CHUNK, CHUNK)
+    site.ground = got.get('ground')                     # with no house, y = 0 is the low ground in front
+    if site.ground and site.ground.river:
+        place_river(src, line['ground'], site)
+    yard = got.get('yard') or Yard()
+    if yard.path:
+        _err(src, line['yard'], "a yard's path goes to a front door: with no building, lay paths with 'paths:', "
+                                "like 'paths: 3 wide, across 4 from front'")
+    if yard.to:
+        _err(src, line['yard'], f"there is no {yard.to} for the fence to run to: the site has no building")
+    lo = yard.lane
+    box = Box(site.width - 2 * lo, site.depth - 2 * lo, 1)
+    box.x0, box.z0 = lo, lo
+    box.walls, box.foot = theme['walls'][0] or 'stone_bricks', theme['walls'][1] or ''
+    mid = site.width // 2
+    if 'yard' in line:
+        lay_out_yard(src, line['yard'], site, yard, [mid - 1, mid], lo - 1, theme['patio'])
+    w = World()
+    lay_ground(w, site, box, 0)
+    build_yard_ground(w, site, yard)
+    flat = dict(w.blocks) if site.ground else None      # the flat ground, its lane and paths
+    if yard.fence:
+        build_fence(src, line['yard'], w, site, box, yard)
+    if site.ground:
+        reshape(w, site, flat, flat)
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, theme=name,
+              themed=given_by_theme({}, theme, looks, name, None), yard=yard if 'yard' in line else None)
+    _yard_parts(src, facts, b, looks)
+    return b
+
+
+def _house(src, facts, looks, name, site, title='', house=None, others=None):
+    """Build one building: the house (with the site's ground and yard), or
+    the building called `title` (beside `house`) -> (its Build, the site's ground blocks
+    {(x, y, z): Block} laid before the house, for the house)."""
     got = {word: fact[1] for word, fact in facts.items()}   # what each line says, read
     line = {word: fact[0] for word, fact in facts.items()}  # its line number
 
@@ -87,64 +288,168 @@ def compile_text(text, src='<text>', folder=None):
         _err(src, line[word], msg)
 
     # ---- The look: the theme's block for each part the file names none for.
-    name = got.get('theme', 'plain')
-    looks = load_theme(find_theme(src, line.get('theme', 0), name, folder))
     theme = {word: look for word, (look, _) in looks.items()}
     themed = given_by_theme(got, theme, looks, name, fail)
+    if 'wall run' in got:                               # a wall, not a box (wallrun.py)
+        return _wall_run(src, facts, got, line, theme, themed, name, site, title, house, others, fail)
+    if 'bridge' in got:                                 # a deck on arches or piers (bridge.py)
+        return _bridge(src, facts, got, line, theme, themed, name, site, title, house, others, fail)
+    for word in ('arches', 'piers'):
+        if word in got:
+            fail(word, f"{word} carry a bridge's deck: write a 'bridge:' line, like '{BR.EXAMPLE}', in place of "
+                       f"the box")
+    _box_towers(got, fail)
 
     # ---- Lay out: the box and its wing, and where they stand.
-    if 'box' not in facts:
-        raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall'")
-    site, box, wing = got.get('site', Site(CHUNK, CHUNK)), got['box'], got.get('wing')
-    box.storeys = got.get('storeys', 1)
+    box, wing = got['box'], got.get('wing')
+    on_roof = got.get('at') == 'roof'                   # on the house's deck (others.py)
+    at = got.get('at')
+    over = at if isinstance(at, Over) else None         # over part of the plan (over.py)
+    if over:
+        if not house:
+            fail('at', "the house stands on the ground: 'over the house' is for a second building")
+        for word in OVER_NOT:
+            if word in got:
+                fail(word, f"a building over others has no {word.replace('_', ' ')} so far: it is a storey "
+                           f"(or more) on the buildings under it, reached by its ladder")
+        x0, z0, over_base = lay_out_over(house, others, got['box'], over, fail)
+        got['at'] = (x0, z0)
+    if isinstance(at, (str, Against)):                  # 'right of the house', 'against the house, back right'
+        if not house:
+            fail('at', "the house stands on its own: say where, like 'at: 4 from left, 5 from front' or "
+                       "'at: back right'; 'right of the house', 'against the house' and 'on the roof' are for a "
+                       "second building")
+        if on_roof and house.bridge:                    # on the bridge's deck, in its middle
+            hb = house.box
+            if box.width > hb.width or box.depth > hb.depth:
+                fail('box', f"it stands on the bridge's deck, {hb.width} x {hb.depth}: make it no bigger")
+        elif on_roof:
+            check_on_roof(house, box, fail)
+        if on_roof and house.bridge:
+            got['at'] = (house.box.x0 + (house.box.width - box.width) // 2,
+                         house.box.z0 + (house.box.depth - box.depth) // 2)
+        elif isinstance(at, Against):
+            got['at'] = against((house if at.who == 'house' else others[at.who]).box, box, at)
+        else:
+            got['at'] = beside(house.box, box, at)
+    box.storeys, box.setback, box.setback_every, box.setback_sides = got.get('storeys', (1, 0, 1, {}))
+    box.shape = got['plan'].shape if 'plan' in got else ''
     check_half_storey(box, fail)
     dress_box(box, got, theme, fail)                    # walls, floor, corners
+    check_plan(box, got, fail)                          # round or an octagon: what follows it so far
+    if box.shape:                                       # no corners for a theme's posts
+        box.corners, box.upper_corners = box.walls, ''
+    check_set_back(box, got, fail)
     lay_out_jetty(box, got, fail)
+    check_thick(box, got, wing, fail)
     check_box_fits(site, box, fail)
     check_wing_size(site, box, wing, fail)
-    place_house(site, box, wing, got.get('at'))
+    if isinstance(at, OnLot):                           # 'at: back right': that corner of the plot
+        got['at'] = on_lot(site, house.yard if house else got.get('yard'), box, got, at.spot)
+    place_house(site, box, wing, got.get('at'), got.get('tower'))
     check_jetty_fits(site, box, fail)
+    check_corners_out(site, box, wing, fail)
     check_box_on_site(src, line.get('at', line['box']), site, box)
     if wing:
         join_wing(site, box, wing, fail)
     plinth, sunk = got.get('raised'), got.get('sunk', 0)
     set_floor_level(box, wing, plinth, sunk, line, fail)
-    lay_out_cellar(box, got.get('cellar', 0), sunk, line, fail)
+    if on_roof:                                         # its floor the deck's slabs, or the bridge's deck
+        box.base = house.box.height if house.bridge else house.roof.ridge_y + 1
+    if over:                                            # its floor where the next floor would be below it
+        box.base = over_base
+    lay_out_cellar(box, got.get('cellar'), sunk, line, fail)
 
     # ---- Lay out: room on the site for the patio, every step and the chimney.
     patio, door, ch = got.get('patio'), got.get('door'), got.get('chimney')
+    if patio:
+        check_side_patio(site, box, patio, got, fail)
+    fp = patio if patio and patio.side == 'front' else None   # a patio across the front
     places = door.places if door else []
     rise = plinth.height if plinth else sunk            # steps at a door: one per block raised or sunk
-    front = box.z0 - (patio.depth if patio else 0)      # where the front steps start
+    front = box.z0 - (fp.depth if fp and not fp.ground else 0)   # where the front steps start: on a patio on the ground, at the wall
     check_wing_door(places, wing, fail)
-    n_front = rise if plinth or 'front' in places or patio else 0
-    check_front_steps(front, n_front, patio, plinth, fail)
+    check_open(box, door, got, fail)
+    n_front = rise if plinth or 'front' in places or fp else 0
+    check_front_steps(front, n_front, fp, plinth, fail)
     spots = lay_out_doors(site, box, wing, door, places, rise, fail)   # {place: (its box, x, z, the way out)}
+    check_plan_door(box, door, spots, fail)
+    pbox = box                                          # the box a patio spans: narrower with 'N wide'
+    if fp:
+        pbox = lay_out_front_patio(box, fp, front_xs(box, spots, door), fail)
+    if patio:
+        check_patio_storeys(box, patio, fail)
+    if fp and fp.ground and sunk:
+        fail('patio', "a patio on the ground goes with a box on the ground or raised: leave out 'on the ground'")
+    if fp and fp.wide and got.get('balcony'):
+        fail('balcony', "a balcony runs over a patio across the whole front so far: leave out the patio's width")
+    up_spots = lay_out_upper_doors(site, box, wing, door, got.get('balcony'), fp, fail) if door else {}
     if ch:
-        place_chimney(site, box, wing, ch, places, fail)
+        place_chimney(site, box, wing, ch, places + (door.up if door else []), fail)
+        cap = check_cap(src, line['chimney'], ch) if ch.capped else None
+
+    tower = got.get('tower')
+    if tower and tower.outside:
+        lay_out_outside_tower(site, box, tower, wing, ch, door, fail)
+    if tower and tower.out:
+        check_standing_out(site, box, tower, fail)
+    lay_out_arches(box, door, got.get('windows'), got.get('trim'), fail)
+    if got.get('roof') and got['roof'].style == 'spire':
+        check_spire(box.storey_box(box.storeys - 1), wing, fail)
+    if got.get('roof') and got['roof'].corbel and (wing or tower):
+        fail('roof', f"a corbelled deck steps out round the box alone so far: leave out the {'wing' if wing else 'tower'} "
+                     f"or the corbels")
+    if got.get('roof') and got['roof'].parapet_corbels and (wing or box.shape):
+        fail('roof', f"a parapet on corbels stands round a square box alone so far: leave out the "
+                     f"{'wing' if wing else 'plan'} or the corbels")
+    if got.get('roof'):
+        check_deck_spire(box.storey_box(box.storeys - 1), got['roof'], fail)
+    yard = got.get('yard')
+    if yard:                                            # the path ends in front of the lowest front step
+        lay_out_yard(src, line['yard'], site, yard, front_xs(box, spots, door), front - n_front - 1,
+                     theme['patio'])
 
     # ---- Place the blocks, from the ground up.
     w = World()
-    lay_ground(w, site, box, sunk)
+    if not title:                                       # the site's ground, under the house
+        lay_ground(w, site, box, sunk)
+        if yard:
+            build_yard_ground(w, site, yard)
+    ground = dict(w.items())                            # the site's ground, before any building
     if patio:
-        build_deck(w, box, patio, plinth, sunk, front)
+        build_deck(w, pbox, patio, plinth, sunk, front)
     steps = build_front_steps(w, box, spots, door, front, n_front, plinth)
-    gap = front_xs(box, spots, door)                    # the front steps' x: open in a railing
+    gap = front_xs(box, spots, door) if not patio or fp else side_gap(box, spots, door, patio)   # open in a railing
+    if yard:
+        build_path(w, yard)
+        ground.update({(x, -1, z): w.get(x, -1, z) for x, z in yard.paths})
     if patio and patio.railed:
-        build_railing(w, box, patio, gap)
+        build_railing(w, pbox, patio, gap)
     for b in (box, wing.box) if wing else (box,):
         build_shell(w, b, plinth)
+    if box.setback:                                     # the floor carried out round each tier set back
+        r = got.get('roof')
+        build_terraces(w, box, r and r.parapet and (box.walls, r.crenellated and crenellate, r.coping and (
+            lambda w, ring, y, walls: cope(w, ring, y, coping_slab(r.coping, walls), r.parapet_rows + 1)),
+            r.parapet_rows))
     if wing:
         open_into_wing(w, box, wing)
-    cellar_ladder = build_cellar(w, box) if box.cellar else []
+    if box.corners_out:                                 # under the roof's eaves, which run over them
+        build_pilasters(w, box, tower.place if tower and tower.outside else '')
+    cellar_ladder = build_cellar(w, box, site) if box.cellar else []
     stairs = got.get('stairs')
-    check_stairs(box, stairs, fail)
+    check_stairs(box, stairs, fail, got.get('roof'))
     inside = build_doors(w, box, door, spots, steps, rise, plinth)   # the block just inside each door
+    inside += build_upper_doors(w, box, door, up_spots) if door else []
     if ch:                                              # nothing in front of the fire, nor on an inside stack
         inside += clearance(ch)
+    if tower and tower.outside:                         # nor in the doorway into the tower
+        bx, _, z = tower.doorway
+        inside.append(('tower doorway', (bx + (1 if bx == box.x0 else -1), z)))
     if box.cellar:                                      # nor over the cellar's ladder
         inside.append(('cellar ladder', (box.x1 - 1, box.z1 - 1)))
-    ladder = build_way_up(src, line.get('stairs', 0), w, box, stairs, inside)
+    ladder = build_way_up(src, line.get('stairs', 0), w, box, None if stairs and stairs.outside else stairs, inside,
+                          bool(got.get('roof')) and got['roof'].style != 'flat')   # room under the roof
     balcony = got.get('balcony')
     if balcony:
         build_balcony(src, line['balcony'], w, box, balcony, patio, door.block if door else theme['door'],
@@ -155,41 +460,241 @@ def compile_text(text, src='<text>', folder=None):
     dormers = got.get('dormers')
     if windows:                                         # no windows beside a door or a hearth
         build_windows(src, line.get('roof'), w, box, windows, doors, fire, ch, wing, stairs, roof, fail,
-                      dormers.count if dormers else ())
+                      dormers.count if dormers else (), tower.beside(box) if tower else ())
     trim = got.get('trim')
-    trimmed = build_trim(w, box, trim, doors, fire, windows, fail) if trim else []
+    arched = door.cells if door and door.arched else []   # their lintel: over the arch
+    lintels = [(x, y + ((x, y, z) in arched), z) for x, y, z in doors]
+    trimmed = build_trim(w, box, trim, lintels, fire, windows, fail) if trim else []
+    if box.posts:                                       # up the walls, after the openings in them
+        build_posts(w, box, wing)
+    if box.band:                                        # round the walls, after the openings in them
+        build_band(w, box, wing)
+    if box.crown:                                       # round the walls' top, after the openings in them
+        build_crown(w, box, wing)
+    if box.buttresses:                                  # against the walls, between the openings in them
+        if box.shape or wing or box.open:
+            fail('walls', f"buttresses stand along a square box's walls so far: leave out the "
+                          f"{'plan' if box.shape else 'wing' if wing else 'open walls'}")
+        build_buttresses(w, box)
+    passage = got.get('passage')
+    if passage:                                         # through the front and back walls, after what is in them
+        check_passage(box, passage, fail)
+        if door and 'front' in door.places:
+            fail('passage', "the passage is the way in at the front: leave out the front door")
+        if box.shape or wing or box.open:
+            fail('passage', f"a passage goes through a square box's front and back walls so far: leave out the "
+                            f"{'plan' if box.shape else 'wing' if wing else 'open walls'}")
+        xs = {x for x, _ in columns(box, passage, box.z0, box.z1)}
+        for c in list(windows.cells) if windows else ():   # no window in or beside it on the ground storey
+            wx, wy, wz = c
+            if wz in (box.z0, box.z1) and min(xs) - 1 <= wx <= max(xs) + 1 and wy < box.storey_base(1):
+                w.fill(wx, wy, wz, wx, wy + windows.of(0, 'tall') - 1, wz, box.walls)
+                windows.cells.remove(c)
+        build_passage(w, box, passage, box.walls, box.z0, box.z1, lambda x, z: z in (box.z0, box.z1))
+    if box.open:                                        # nothing but posts and a beam
+        open_walls(w, box)
     if roof:
-        build_roof(w, box, roof)
+        towers_at = (tower.footprint(box) if tower.out else {(x, z) for x in range(tower.box.x0, tower.box.x1 + 1)
+                     for z in range(tower.box.z0, tower.box.z1 + 1)} if tower.outside else set()) \
+            if tower and roof.parapet_corbels else set()
+        build_roof(w, box, roof, wing.keep_out(box) if wing else (lambda x, z: (x, z) in towers_at) if towers_at
+                   else lambda x, z: False)   # a parapet on corbels runs on round the towers standing out
+        if stairs and stairs.to_roof:                   # the deck open over the stairs coming up through it
+            for c in deck_hole(box, stairs):
+                w.remove(*c)
         if wing:
             build_wing_roof(src, line['roof'], w, box, wing, roof)
         elif roof.wing_shed:
             fail('roof', "there is no wing for the shed: add a 'wing:' line")
+    if box.open and roof:                               # the gables over open walls open too
+        open_gables(w, box, roof)
     if dormers:
         build_dormers(src, line['dormers'], w, box, dormers, roof, windows.block if windows else theme['windows'], ch)
-    tower = got.get('tower')
     if tower:
-        build_tower(src, line['tower'], w, box, tower, roof, windows, wing, ch)
+        build_tower(src, line['tower'], w, box, tower, roof, windows, wing, ch, plinth)
     if patio and patio.roofed:
-        build_patio_roof(src, line['patio'], w, box, patio, gap)
+        build_patio_roof(src, line['patio'], w, pbox, patio, gap)
     if ch:
-        if ch.inside and dormers and (ch.x, ch.z) in dormers.footprint:
+        if ch.inside and dormers and set(ch.cells + ch.against) & dormers.footprint:
             fail('chimney', 'the chimney would come up through a dormer: put it in another corner, or '
                             'make the box deeper')
-        build_chimney(w, box, ch, roof)
+        build_chimney(w, box, ch, roof, cap)
+    if stairs and stairs.outside and roof and (roof.coping or roof.parapet_rows > 1):
+        fail('stairs', "outside stairs go through a parapet a row tall with no coping so far: leave out the "
+                       "roof's coping or its height")
+    if stairs and stairs.outside:                       # up the tiers' sides, from terrace to terrace
+        build_outside(w, box, stairs, door.block if door else theme['door'])
+    if box.batter or tower and tower.batter:            # round the foot, clear of what stands there
+        check_batter(box, wing, tower, sunk, fail)
+        if box.batter:
+            batter_box(w, box, (door.cells if door else []), passage)
+        if tower and tower.batter:
+            batter_towers(w, [(tb, tower) for tb in tower.boxes or [tower.box]], box.foot or box.walls,
+                          openings(door.cells if door else [], passage, box.base))
+    if box.wall_thick > 1:                              # inward, behind the face and its openings
+        thicken(w, box)
+    if box.quoins:                                      # in the walls' corners and the towers', after all else in them
+        if wing or box.open:
+            fail('corners', f"quoins go in a box's corners so far: leave out the {'wing' if wing else 'open walls'}")
+        tbs = (tower.boxes or [tower.box]) if tower else []
+        build_quoins(w, box, [] if tower and tower.corbelled else tbs, tbs if tower and tower.corbelled else [])
+    if windows:                                         # nothing built into an open window
+        open_holes(w, windows)
     if box.weathered:                                   # the walls' blocks round the house's edge
         weather_walls(w, box, wing)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
-                 themed=themed)
+                 themed=themed, yard=yard, title=title, on_roof=on_roof, at=at, passage=passage), ground
+
+
+def check_batter(box, wing, tower, sunk, fail):
+    """A batter goes round a square box on the ground, or a tower standing on it."""
+    if box.batter and (box.shape or wing or box.open or sunk):
+        fail('walls', "a batter goes round a square box's walls on the ground so far: leave out the "
+                      f"{'plan' if box.shape else 'wing' if wing else 'open walls' if box.open else 'sunk line'}")
+    if tower and tower.batter and not (tower.out or tower.outside):
+        fail('tower', "a batter goes round a tower's foot on the ground: stand it 'outside' or 'standing out' "
+                      "(a tower in the box's corner has the box's walls' batter)")
+
+
+def _box_towers(got, fail):
+    """What a box's towers can't have that a wall run's can: a place but
+    a corner, or a second tower line."""
+    more = [word for word in got if word.startswith('tower ')]
+    if more:
+        fail(more[0], "a box has one tower line so far, every corner on it, like 'tower: front left and back "
+                      "right, 3 wide, 3 storeys'; more than one is for a wall run")
+    tower = got.get('tower')
+    if tower and any(p not in RUN.CORNERS for p in tower.places or (tower.place,)):
+        fail('tower', "which corner? 'front left', 'front right', 'back left' or 'back right', like 'tower: front "
+                      "left, 3 wide, 3 storeys'; a side's middle and an end are for a wall run")
+
+
+def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, others, fail):
+    """Build a wall run (wallrun.py): its box is the run's bounds, placed
+    as a box is -> (its Build, the site's ground blocks)."""
+    run = got['wall run']
+    if 'box' in got:
+        fail('box', "a building is a box or a wall run, not both: keep one")
+    for word in got:
+        if word not in RUN.RUN_WORDS and not word.startswith('tower '):
+            fail(word, f"a wall run has no {word} so far: it has {', '.join(RUN.RUN_WORDS[3:])}")
+    for word in [w_ for w_ in got if w_ == 'tower' or w_.startswith('tower ')]:
+        if got[word].out_at:
+            fail(word, "a wall run's tower stands out of its field face only: say how far once, like 'standing 2 out'")
+    box = Box(run.width, run.depth, run.height)
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
+    box.walls, box.foot, up = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
+    if said[2] or said[4] or said[5] or said[6] or said[9]:
+        fail('walls', "a wall run's walls line says its block, its foot, its buttresses and whether it is "
+                      "weathered so far")
+    box.buttresses, box.buttress_every = said[10] or ('', 0)
+    box.buttresses = box.buttresses or (box.walls if box.buttress_every else '')
+    box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
+    floor, look = got.get('floor', (None, None, 1, None)), theme.get('floor', (None, None))
+    box.floor = floor[0] or look[0] or box.walls
+    box.upper_floor = floor[1] or look[1] or floor[0] or look[0] or UPPER_FLOOR_BLOCK
+    box.thick, box.corners = floor[2], box.walls
+    if box.thick >= run.height:
+        fail('floor', f"a tower's floors are thinner than the wall is tall ({run.height})")
+    at = got.get('at')
+    if isinstance(at, (str, Against)):
+        if not house:
+            fail('at', "the house stands on its own: say where, like 'at: 4 from left, 5 from front'")
+        if at == 'roof':
+            fail('at', "a wall run stands on the ground")
+        at = against((house if at.who == 'house' else others[at.who]).box, box, at) if isinstance(at, Against) \
+            else beside(house.box, box, at)
+    elif isinstance(at, OnLot):
+        at = on_lot(site, house.yard if house else None, box, {}, at.spot)
+    check_box_fits(site, box, lambda _, msg: fail('wall run', msg.replace('the box', 'the wall run')))
+    place_house(site, box, None, at)
+    check_box_on_site(src, line.get('at', line['wall run']), site, box)
+    towers = [(got[w], line[w]) for w in got if w == 'tower' or w.startswith('tower ')]
+    tboxes = RUN.lay_out_towers(site, box, run, towers, lambda n, msg: _err(src, n, msg))
+    w = World()
+    if not title:
+        lay_ground(w, site, box, 0)
+    ground = dict(w.items())
+    RUN.build_run(w, box, run, got.get('walk'), tboxes, theme.get('roof'))
+    passage = got.get('passage')
+    if passage:                                         # through the wall, and a tower standing over it
+        check_passage(box, passage, fail, run)
+        near, far = RUN.passage_ends(box, run, passage, tboxes)
+        RUN.clear_before(w, box, run, passage, near)    # no buttress in front of it
+        build_passage(w, box, passage, box.walls, near, far, lambda x, z: True)
+    box.batter = said[11] or 0
+    if len(said) > 12 and said[12]:
+        fail('walls', "a wall run's thickness is on its own line, like 'wall run: 24 long, 4 thick, 6 tall'")
+    if box.batter:                                      # along the field face, a block clear of each tower
+        batter_run(w, box, run, tboxes, passage)
+    batter_towers(w, tboxes, box.foot or box.walls, openings((), passage, 0))
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, theme=name, themed=themed, title=title,
+              at=got.get('at'), run=run, walk=got.get('walk'), towers=tboxes, passage=passage)
+    return b, ground
+
+
+def _bridge(src, facts, got, line, theme, themed, name, site, title, house, others, fail):
+    """Build a bridge (bridge.py): its box is the deck's bounds, the body
+    under it from the ground, placed as a box is -> (its Build, the site's ground blocks)."""
+    br = got['bridge']
+    for word in got:
+        if word not in BR.BRIDGE_WORDS:
+            fail(word, f"a bridge has no {word} so far: it has {', '.join(BR.BRIDGE_WORDS[4:])}; a covered "
+                       f"bridge's sides and roof are a building on its deck ('cover at: on the bridge')")
+    if title:
+        fail('bridge', "a bridge is the site's first building: write its lines with no name in front")
+    if site.ground and not site.ground.river:
+        fail('ground', f"a bridge's ground is a river under it so far, like '{RIVER}'")
+    if 'arches' not in got and 'piers' not in got:
+        fail('bridge', f"what carries the deck? Add '{BR.ARCHES}' or '{BR.PIERS}'")
+    box = Box(br.long, br.wide, br.high)
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
+    box.walls, box.foot, _ = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
+    if said[2] or said[4] or said[5] or said[6] or said[9] or said[10] or said[11] or len(said) > 12 and said[12]:
+        fail('walls', "a bridge's walls line says its block, its foot and whether it is weathered so far")
+    box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
+    floor, look = got.get('floor', (None, None, 1, None)), theme.get('floor', (None, None))
+    if floor[1] or floor[2] > 1 or floor[3] is not None:
+        fail('floor', "a bridge's floor line says the deck's block so far")
+    deck = floor[0] or look[0] or box.walls
+    at = got.get('at')
+    if isinstance(at, (str, Against, OnLot)):
+        fail('at', "a bridge stands on its own: say where, like 'at: 4 from left, 5 from front', or leave it in the "
+                   "middle")
+    check_box_fits(site, box, lambda _, msg: fail('bridge', msg.replace('the box', 'the bridge')))
+    place_house(site, box, None, at)
+    check_box_on_site(src, line.get('at', line['bridge']), site, box)
+    arches, piers = got.get('arches'), got.get('piers')
+    BR.lay_out(box, arches, piers, fail)
+    w = World()
+    lay_ground(w, site, box, 0)
+    ground = dict(w.items())
+    walk = got.get('walk')
+    if walk and walk.corbel:
+        fail('walk', "a bridge's walk stands on its edges: leave out the corbels")
+    rail = RUN.rail_block(box.walls) if walk and walk.rail == 'wall' else walk.rail if walk else ''
+    bottom = -site.ground.water if site.ground and site.ground.river else 0   # on the riverbed
+    BR.build_bridge(w, box, br, arches, piers, walk, deck, rail, bottom)
+    if box.weathered:
+        from .walls import _weather
+        for (x, y, z), blk in list(w.items()):
+            if y >= bottom and blk.name in (box.walls, box.foot):
+                w.put(x, y, z, _weather(blk.name, x, y, z))
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, theme=name, themed=themed, title=title,
+              at=got.get('at'), walk=walk, bridge=br, arches=arches, piers=piers)
+    return b, ground
 
 
 def given_by_theme(got, theme, looks, name, fail):
     """Give each part the file names no block for the theme's, and the
     theme's marks (weathered, steep) where the file doesn't say, and say
     which the theme gave -> {word: what the theme gave it, as written}."""
-    themed = {word: looks[word][1] for word in ('corners',) if word in theme and word not in got}
+    themed = {word: looks[word][1] for word in ('corners',) if word in theme and not got.get(word, (None,))[0]}
     floor = [mark.format(t.replace('_', ' ')) for s, t, mark in
              zip(got.get('floor', (None, None)), theme.get('floor', (None, None)), ('{}', '{} upstairs')) if t and not s]
     if floor:
@@ -207,14 +712,19 @@ def given_by_theme(got, theme, looks, name, fail):
                             f"with no theme, the {word} needs a block") + f": write one, like '{word}: {EXAMPLE[word]}'")
             part.block, themed[word] = theme[word], looks[word][1]
     roof = got.get('roof')
+    if roof and roof.spire and roof.spire_block is None:   # a spire on the deck: the theme's roof block
+        roof.spire_block = theme['roof']
+        themed['roof'] = ', '.join(filter(None, (themed.get('roof'), f"spire of {looks['roof'][1]}")))
     if roof and roof.steep is None:                     # the theme's steep, on a roof that can be
-        roof.steep = bool(theme.get('steep')) and roof.style != 'flat'
-        if 'steep' in theme and roof.style != 'flat':
+        slopes = roof.style not in ('flat', 'spire')     # a spire is steep already
+        roof.steep = bool(theme.get('steep')) and slopes
+        if 'steep' in theme and slopes:
             themed['roof'] = ', '.join(filter(None, (themed.get('roof'), looks['steep'][1])))
     return themed
 
 
 def compile_file(path):
-    """Compile a .mason file; errors name the file and line."""
+    """Compile a .mason file, or a .mason.yaml one (its YAML form); errors
+    name the file and line."""
     with open(path, encoding='utf-8') as f:
         return compile_text(f.read(), os.path.basename(path), os.path.dirname(os.path.abspath(path)))

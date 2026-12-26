@@ -1,0 +1,19 @@
+# The armory and smithy in Mason: the form of the Python armory (the form
+# castlekit/forms/armory_smithy.py, its sizes in styles/greymantle.json,
+# forms.armory.options.armory_smithy) with less decor. A one-storey hall of
+# the greymantle theme's weathered stone bricks on a cobblestone foot, a
+# double door onto the ward, a 45 degree slate gable along its length and
+# the forge's stone chimney in the back wall, with a fire at its foot.
+# Sources: each number is the Python armory's (the names are its
+# measurements). The Python armory draws its door on the +z side, so this
+# file turns it round (x 15 - x, z 15 - z on its 16 x 16 plot): the door is
+# at the front here, the forge at the back; its walking level is y 0.
+theme: greymantle
+site: 1x1 chunks                     # one 16 x 16 plot
+at: 3 from left, 4 from front        # body_x 3..12; body_z 3..11, turned round: z 4..12
+box: 10 wide, 9 deep, 6 tall         # body_x, body_z; wall_top 5: the base course y 0 and the walls y 1..5
+corners: stone bricks                # no posts: the stone walls run round the corners
+door: front, 2 wide                  # door_x 7: a double door, x 7..8, the theme's dark oak
+windows: 2 tall, 2 at the front, 1 on each side   # front_windows 5 and 10; side_windows 7; none in the forge wall
+roof: gable, not steep, flush        # 45 degrees, the ridge along x on the centre row at y 10; no eaves (gable_profile over body_x, body_z)
+chimney: back, stone bricks, 4 wide, with a hearth, 1 above the ridge, capped   # the forge's stack, x 6..9 (flue_x 7..8 and a block either side), over a fire; stack_over 1, then the slab cap (y 12)

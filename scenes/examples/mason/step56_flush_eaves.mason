@@ -1,0 +1,7 @@
+# Step 56: the step 11 house with its hip roof flush: no overhang, the
+# eaves in line with the walls, the roof starting on the walls' top.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+walls: stone bricks
+corners: oak logs
+roof: hip, oak, flush

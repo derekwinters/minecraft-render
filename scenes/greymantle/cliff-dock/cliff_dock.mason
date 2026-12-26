@@ -1,0 +1,28 @@
+# The cliff dock in Mason: the form of the Python cliff dock (dock.py
+# beside this file) with less decor. A cliff 7 high over water 3 deep;
+# on the clifftop a 9 x 7 boathouse of stone bricks on a cobblestone
+# course, its top 2 rows spruce, spruce log corner posts, a deepslate
+# gable along x, its door in the east wall facing the stair head; a stair
+# 2 wide cut down the face to the right in three flights with two
+# landings, the face left as a stone brick wall parapet, a tunnel at its
+# foot; at the cliff's foot a spruce walkway 3 wide on piles, four slips
+# between finger piers at its right end. Sources: each number is dock.py's
+# (the names are its constants), moved so the site starts at its corner:
+# x is the Python's x + 6 (CLIFF_X0 -6), z is its z + 16 (WATER_REACH 16:
+# the face at z 16), y is its y - 70 (TOP 70: the clifftop, the house's
+# ground, at y 0; the water's surface WATER_SURFACE 63 at y -7).
+theme: greymantle
+site: 4x2 chunks                     # CLIFF_X0..CLIFF_X1 = -6..51 (58 wide), z -16..12 (29 deep)
+ground: cliff 7 high, 16 back from the front, water 3 deep in front   # CLIFF_HEIGHT 7 (USER), WATER_DEPTH 3; CLIFF_DEPTH 13 runs on to the site's back
+at: 6 from left, 18 from front       # BH_X0..BH_X1 = 0..8, BH_Z0..BH_Z1 = 2..8
+box: 9 wide, 7 deep, 5 tall          # STONE_ROWS 3 + TIMBER_ROWS 2: wall rows y 70..74
+walls: stone bricks, cobblestone at the foot, spruce band 2 high at the top   # base course, 2 stone brick rows, the timber_planks rows
+corners: spruce logs                 # the timber corner posts, full height
+floor: spruce                        # timber_planks floor at TOP - 1
+door: right                          # DOOR_Z 5: the east gable wall's middle, facing the stair head
+windows: 1 tall, 2 at the front, 2 at the back, 2 on the left   # glass at x 2, 6 front and back, z 4, 6 in the west gable
+roof: gable, ridge side to side, not steep   # gable along x, ridge over zm, ROOF_OVERHANG 1
+paths: 2 wide, stone bricks, starting at 16 from left and 17 from front, then 2 to the right, falling 2, then 2 to the right, then 2 to the right, falling 2, then 2 to the right, then 2 to the right, falling 2, then 2 to the right, in a tunnel   # HEAD_X - 1 = 10, STAIR_WIDTH 2 (z 1..2), RUN_STAIRS 2, RUNS 3, LANDING_LEN 2; FOOT_LEN 2, FOOT_CLEAR 3
+dock: 3 wide, 46 long, 6 from left, spruce, railed, lantern posts every 12, 4 slips 3 wide, 9 long   # WALK_W 3, WALK_X0..WALK_X1 = 0..45, SLIP_COUNT 4, SLIP_WIDTH 3, SLIP_LENGTH 9, FINGER_WIDTH 2, PILE_EVERY 3; posts at x 0, 12, RAIL_X1 22
+lantern posts: at 15 from left, at 19 and 23 from front, spruce fence   # the door's lantern posts (role post), x1 + 1, DOOR_Z -/+ 2
+lantern posts: at 16 from left, at 16 and 19 from front, stone brick wall   # the stair head's gateposts, HEAD_X - 1, z 0 and 3 (the Python's base, wall and accent, a row taller)

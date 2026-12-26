@@ -1,0 +1,12 @@
+# Step 109: the step 59b house with walls 2 thick ('walls: stone bricks,
+# 2 thick'): each tier's walls run 2 blocks in from their face, the
+# windows and the door cut through both, the floors inside them and
+# the ladder on their inside face, as the greymantle ward keep's shell.
+site: 1x1 chunks
+box: 11 wide, 11 deep, 4 tall
+storeys: 4, set back 2 every 2 storeys
+walls: stone bricks, 2 thick
+corners: oak logs
+door: front, oak
+windows: 1 per wall, glass panes
+roof: hip, deepslate tiles

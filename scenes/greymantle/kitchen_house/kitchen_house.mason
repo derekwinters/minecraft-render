@@ -1,0 +1,19 @@
+# The kitchen house in Mason: the form of the Python kitchen house (the form
+# castlekit/forms/kitchen_house_yard.py, its sizes in styles/greymantle.json,
+# forms.kitchen.options.kitchen_house_yard) with less decor. A one-storey
+# house of the greymantle theme's weathered stone bricks on a cobblestone
+# foot, a loft under a steep slate gable, front and back doors, and a big
+# stone chimney breast against the right (east) gable, a cooking fire in
+# its foot. Sources: each number is the Python kitchen house's (the names
+# are its measurements and the style's proportions); the plot's own frame,
+# its walking level at y 0.
+theme: greymantle
+site: 1x1 chunks                     # one 16 x 16 plot
+at: 2 from left, 2 from front        # offset (2, 2): the house x 2..13, z 2..9
+box: 12 wide, 8 deep, 4 tall         # width 12, depth 8; storey 6: 4 clear rows under the loft slab
+floor: 2 thick, under the roof       # the loft slab, slab_rows(1): y 4..5, the floor role (stone bricks) under the theme's spruce planks
+corners: stone bricks                # no posts: the stone walls run round the corners
+doors: front and back, 3 right of the middle   # door_ix 7: x 10, the theme's dark oak
+windows: 2 tall, 3 at the front, 1 at the back, 1 on the left   # windows front 1, 3, 5; back 0; left 2 and 3 (win_h 2)
+roof: gable, flush                   # the theme's steep deepslate tiles, the ridge along x at y 13; steep_gable with no eaves or verge
+chimney: inside, right, stone bricks, 2 wide, with a hearth, capped with deepslate bricks   # the accent cap slab at ridge + 2 (y 16); chimney_iz 2..3: z 5..6 against the east gable; hearth_iz 2, the one campfire
