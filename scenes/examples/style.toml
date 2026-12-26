@@ -994,6 +994,17 @@ outputs = [
   { glob = "out/mason_step67b_no_beam_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step68-in-from-the-edge"
+title = "Mason step 68: the yard in from the edge"
+scene = [{ path = "mason/mason_steps.py", args = ["step68_in_from_the_edge"] }]
+outputs = [
+  { glob = "out/mason_step68_in_from_the_edge_iso.png", caption = "Isometric view: no lane, the grass to the site's edge, the oak fence 2 blocks in from it on the front and left" },
+  { glob = "out/mason_step68_in_from_the_edge_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step68_in_from_the_edge_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step68_in_from_the_edge_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

@@ -352,7 +352,7 @@ def yard_labels(b, view):
                      (px + 0.5, 0, pz + 0.5) if view != 'front' else (px + 0.5, 0, pz), side='right'))
     else:
         out.append(L(line(b, 'yard'), (s.width / 2, 0, yd.lane + 0.5), side='right'))
-    if yd.lane and view != 'front':                   # the lane's right side, halfway back
+    if yd.lane and yd.lane_block and view != 'front':   # the lane's right side, halfway back
         out.append(L(f'Lane: {nice(yd.lane_block)}, {blocks(yd.lane)} wide round the site',
                      (s.width - 3.5, 0, yd.lane / 2) if view == 'iso' else (s.width - 0.5, 0, s.depth / 2), side='right'))
     if view == 'front':                               # the yard is flat: from the front, its line alone

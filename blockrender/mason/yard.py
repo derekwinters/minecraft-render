@@ -3,7 +3,8 @@
 `yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate`
 says what the site round the house is: its ground (grass if left out), a
 path from the yard's front edge to the front door's steps, a lane of
-another block round the site's edge (the yard is inside it), and a fence
+another block round the site's edge (the yard is inside it; `2 in from
+the edge` sets the yard in as far with no lane, its ground all round), and a fence
 round the yard (`along the front`: on its front edge only; `along the
 front and left`: those sides), open where the path comes in, running
 from there round each way until it meets a building (`fence to the
@@ -37,6 +38,7 @@ TAILS = {'path': r'(?:up )?to the (?:front )?door|to the front( steps)?|to the s
 TALL = {'fence': 1, 'wall': 2}    # rows when the line gives none
 TO = (r'(?:(.*\b(?:fence|fenced|wall|walled|fencing|pickets)\b.*?) )?'
       r'(?:running |that runs |runs )?(?:up to|as far as|into|meeting|to) the (.+)')   # a fence to a building
+IN_FROM = r"(?:the yard |set )?(\d+)(?: blocks?)? in from the (?:site's |plot's )?edges?"   # no lane, the yard set in
 DOOR = ('door', 'front door', 'front', 'steps', 'front steps')   # where a path goes, not a fence
 LANE = 2                  # a lane's width when the line gives none: greymantle's plot border
 EXAMPLE = 'yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate'
@@ -50,7 +52,7 @@ class Yard:
     path_block: str = 'dirt_path'
     path_wide: int = 0    # 0: as wide as the front door
     lane: int = 0         # blocks wide round the site's edge, outside the yard; 0: none
-    lane_block: str = 'gravel'
+    lane_block: str = 'gravel'   # '' : the yard's own ground (the yard set in from the site's edge, no lane)
     fence: str = ''       # 'fence', 'wall' or '' for none
     fence_block: str = '' # '' : a fence of the patio's wood, a wall of the house's walls
     tall: int = 0         # rows of fence or wall
@@ -91,7 +93,7 @@ def _noun_phrase(p):
 def read_yard(src, n, value):
     """'grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate'
     (any order; every part may be left out) -> a Yard."""
-    yard, said, ground, sizes = Yard(), {}, None, []
+    yard, said, ground, sizes, margin = Yard(), {}, None, [], 0
     value = re.sub(r'\s+with an? ((?:\w+ )?gate)\b', r', \1', value)   # 'fence with a gate': two parts
     sides = r'(front|back|left|right|sides?)(?: side)?'
     while re.search(rf'\b(along|at|across|on) the ([a-z+]+) and (?:the )?{sides}\b', value):   # one part
@@ -104,6 +106,9 @@ def read_yard(src, n, value):
             yard.to, p = m[2].removeprefix('the '), m[1] or ''
             if not p:
                 continue
+        if m := re.fullmatch(IN_FROM, p):              # '2 in from the edge': the fence's line, no lane
+            margin = int(m[1])
+            continue
         got = _noun_phrase(p)
         if re.fullmatch(r'\d+ (wide|tall|high)', p):    # a size on its own: said for a part below
             sizes.append(p)
@@ -135,7 +140,10 @@ def read_yard(src, n, value):
             _err(src, n, f"say what is {p} in its own part, like '3 wide path to the door', "
                          f"'gravel lane 2 wide' or 'wall of stone bricks 2 tall'")
         said[whose[0]] = (said[whose[0]][0], k, said[whose[0]][2])
-    if not ground and not said:
+    if margin and 'lane' in said:
+        _err(src, n, "the yard is inside the lane already: say the lane ('gravel lane 2 wide') or how far "
+                     "in the yard is with no lane ('2 in from the edge'), not both")
+    if not ground and not said and not margin:
         _err(src, n, f"say what is in the yard, like '{EXAMPLE}'")
     if 'gate' in said and not ({'fence', 'wall'} & set(said)):
         _err(src, n, "a gate hangs in the yard's fence or wall: add one, like 'spruce fence, gate'")
@@ -152,6 +160,8 @@ def read_yard(src, n, value):
     if 'lane' in said:
         words, wide, _ = said['lane']
         yard.lane, yard.lane_block = wide or LANE, _block(src, n, words) if words else yard.lane_block
+    if margin:
+        yard.lane, yard.lane_block = margin, ''
     for noun in ('fence', 'wall'):
         if noun in said:
             words, tall, _ = said[noun]
@@ -245,7 +255,7 @@ def build_yard_ground(w, site, yard):
     for x in range(site.width):
         for z in range(site.depth):
             lane = min(x, z, site.width - 1 - x, site.depth - 1 - z) < yard.lane
-            w.put(x, -1, z, yard.lane_block if lane else yard.ground)
+            w.put(x, -1, z, yard.lane_block if lane and yard.lane_block else yard.ground)
 
 
 def build_path(w, yard):
@@ -263,7 +273,9 @@ def build_fence(src, n, w, site, box, yard, boxes=()):
     for (x, y, z), _ in w.items():
         if 0 <= y <= 2 and min(x, z, site.width - 1 - x, site.depth - 1 - z) < yard.lane:
             _err(src, n, f"the house stands in the lane (at x = {x}, z = {z}): move it with at:, "
-                         f"or make the lane narrower")
+                         f"or make the lane narrower" if yard.lane_block else
+                         f"the house stands outside the yard (at x = {x}, z = {z}): move it with at:, "
+                         f"or bring the yard nearer the site's edge")
     inside = lambda x, z: any(x0 <= x <= x1 and z0 <= z <= z1 for x0, x1, z0, z1 in boxes)   # noqa: E731
     yard.ring, on = [], yard.sides or ('front', 'back', 'left', 'right')
     for walk in yard.walks:                             # each run ends where it meets a building

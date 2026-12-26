@@ -3804,6 +3804,30 @@ class RefinementAfterStep67(unittest.TestCase):
         self.assertIn("'walls: open, no beam'", str(cm.exception))
 
 
+class Step68InFromTheEdge(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step68_in_from_the_edge.mason'))
+
+    def test_grass_to_the_edge_and_the_fence_where_it_was(self):
+        b, y = self.b, self.b.yard
+        a = compile_file(os.path.join(STEPS, 'step65_fence_into_the_house.mason'))
+        self.assertEqual(sorted(y.ring), sorted(a.yard.ring))                    # the fence 2 in, as inside the lane
+        self.assertEqual({b.world.get(x, -1, z).name for x in (0, 1, 14, 15) for z in range(16)}, {'grass_block'})
+        self.assertEqual((y.lane, y.lane_block), (2, ''))
+
+    def test_said_other_ways(self):
+        for said in ('2 in from the edge', "2 blocks in from the site's edge", 'set 2 in from the edges'):
+            b = compile_text(BOX + f'yard: grass, {said}, oak fence\n')
+            self.assertEqual((b.yard.lane, min(z for _, z in b.yard.ring)), (2, 2), said)
+
+    def test_errors(self):
+        for text, said in (('yard: gravel lane 2 wide, 2 in from the edge, oak fence\n', 'not both'),
+                           ('at: 1 from left, 5 from front\nyard: 2 in from the edge\n', 'stands outside the yard')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text)
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
