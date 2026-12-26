@@ -107,6 +107,16 @@ ending where it meets the range (step 65). The **apiary** is written
 too: its fence runs to the lean-to (`fence to the lean-to`, step 66),
 whose roof rises to its open front (`high at the front`, step 66b).
 
+Steps 68 to 72 closed five gaps found in those modules: a yard set in
+from the site's edge with no lane (the stable has no lane of its own), a
+gate at a place and width of its own (#207: the stable's pair, the
+apiary's off the middle), a roof flush at some sides only (#208: the
+stable, the butcher's shop, the watch tower's shed), posts on piers under
+a beam of another wood (#206: the apiary) and a corbelled deck (#205: the
+watch tower's platform). New gaps found on the way: lantern posts beside
+a gate (#209), a taller parapet with a coping (#210), and worn ground
+and paths beyond the front door (#211).
+
 A building on the roof (`lookout at: on the roof`, step 67) with its roof
 on its posts alone (`walls: open, no beam`, step 67b) gave the **watch
 tower** its lookout roof; it lacks only the corbelling and its battered

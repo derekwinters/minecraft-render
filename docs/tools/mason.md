@@ -1378,7 +1378,7 @@ What differs, or the Python watch tower has that Mason can't say yet:
 | Missing | Suggested Mason |
 |---|---|
 | The pyramid's top a full block with a spruce fence finial; Mason's is a slab | `lookout roof: ..., with a finial` |
-| The parapet 2 rows (merlons) and 1 (crenels) under a diorite slab coping, the brazier and lantern pinnacles; Mason's is 1 row with merlons on it | `roof: flat, ..., parapet 2 tall, coped with polished diorite` |
+| The parapet 2 rows (merlons) and 1 (crenels) under a diorite slab coping, the brazier and lantern pinnacles; Mason's is 1 row with merlons on it | `roof: flat, ..., parapet 2 tall, coped with polished diorite` (#210) |
 | The battered foot: a cobblestone row and stairs stepping out, 3 cobblestone rows up the shaft | `walls: ..., battered foot 3 tall` |
 | The floors 2 thick (5 clear rows); Mason's 1 row, 6 clear | `floor: ..., 2 thick` |
 | The yard wall's merlons and diorite coping, the gate's posts, lintel and lanterns | `yard: ..., walled, crenellated` |
@@ -1501,9 +1501,9 @@ What differs, or the Python stable has that Mason can't say yet:
 | The loft's front above the lintel: spruce planks between the posts (y 3..4); Mason's floor edge is the walls' stone (y 3) and the top beam spruce (y 4) | `walls: ..., spruce planks over the open front` |
 | The tack bay's door in the open front (x 3) and a gate pair in each stall | an open wall has no door so far: `door: front, in the open front` |
 | The back windows over each stall's first block (x 5, 8, 11); Mason spreads them to 4, 8 and 11 | windows placed each on its own |
-| The lantern posts beside the paddock gate | `yard: ..., gate between lantern posts` |
+| The lantern posts beside the paddock gate (#209) | `yard: ..., gate between lantern posts` |
 | The hay door in the west gable; the tack partition, stall dividers, hay, troughs, lanterns, the ladder at the front | decor; later a `room:` word |
-| The trampled coarse dirt 2 deep in front of the stalls (x 3..13, z 21..22) and the grazed patches of it in the paddock | `yard: ..., coarse dirt 2 deep in front of the stable` |
+| The trampled coarse dirt 2 deep in front of the stalls (x 3..13, z 21..22) and the grazed patches of it in the paddock (#211) | `yard: ..., coarse dirt 2 deep in front of the stable` |
 | The trough, the hay rack, the shade trees, the horses | decor |
 
 ## Toward greymantle: the apiary
@@ -1555,8 +1555,8 @@ What differs, or the Python apiary has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| The lantern posts either side of the gate and at the back-right corner | `yard: ..., gate between lantern posts` |
-| The dirt path's walk ring round the hives and its branch along z 10 to the lean-to; Mason's path stops at the yard's edge | `yard: ..., path to the lean-to` |
+| The lantern posts either side of the gate and at the back-right corner (#209) | `yard: ..., gate between lantern posts` |
+| The dirt path's walk ring round the hives and its branch along z 10 to the lean-to; Mason's path stops in front of the shelter (#211) | `yard: ..., path to the lean-to` |
 | The lean-to's floor of dirt path; Mason's is the theme's smooth stone, and a beam of its stone across the open front under the roof's high edge (y 3) | `lean-to floor: dirt path`; the beam left out |
 | The hives on carpets on lit campfires, the lanterns, flower beds, tall flowers, azaleas, the lean-to's cauldron, chest, barrels, honey block and bench | decor |
 
