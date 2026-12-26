@@ -4342,6 +4342,20 @@ class Step78CorbelledTurrets(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class RefinementAfterStep78(unittest.TestCase):
+    def test_windows_in_each_turrets_outer_walls(self):
+        b = compile_file(os.path.join(STEPS, 'step78b_turret_windows.mason'))
+        x, w, t = b.box, b.world, b.tower
+        self.assertEqual(t.places, ('front left', 'front right', 'back left'))
+        k = t.boxes[0]                                                          # front left: its front and left faces
+        y = k.base + 2
+        self.assertEqual(w.get(k.x0 + 1, y, k.z0).name, 'glass_pane')
+        self.assertEqual(w.get(k.x0, y, k.z0 + 1).name, 'glass_pane')
+        self.assertEqual(w.get(k.x1, y, k.z0 + 1).name, 'stone_bricks')         # not on its inner side
+        b2 = t.boxes[2]                                                         # back left: its back and left
+        self.assertEqual(w.get(b2.x0 + 1, y, b2.z1).name, 'glass_pane')
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

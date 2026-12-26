@@ -734,9 +734,10 @@ from 2 under the box's top row (3 under the eaves, which are level with
 it) to 3 over it, standing on a ring of upside-down stairs of the walls'
 block (or the corbels' block) under their lowest row, one under each of
 its outer blocks, as the greymantle tower houses' turrets. On top is a
-hip roof of the roof's block, or with `spire` a spire. The box's walls
-and roof run on inside it; it has no floor or way in so far, and no
-windows. Several corners hang one each, all alike.
+hip roof of the roof's block, or with `spire` a spire. Its two outer walls
+get windows by the windows line's upstairs number and size, in the middle
+of its height (a 1-tall window 2 rows over its lowest). The box's walls
+and roof run on inside it; it has no floor or way in so far. Several corners hang one each, all alike.
 
 ### How a tower outside is built
 
@@ -5348,6 +5349,28 @@ spire.
 | a block out of both walls, the rest over the box | The Python `parts.turret` at the corner's feet (x0 - 1, z0 - 1). |
 | half its walls under the eaves, half over | The tower houses': 6 rows from 3 under the wall head. |
 | built over the box's roof and walls | A turret hangs in front of both; where they meet its walls win. |
-| no windows so far | Left for the refinement. |
+| no windows so far | Left for the refinement (below). |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 78
+
+Gave each corbelled turret windows in its two outer walls
+(`step78b_turret_windows.mason`: the step 78 house with turrets off three
+corners, as the tall tower house's, each with a pane in the middle of its
+front or back and its side face, halfway up), as the Python turrets' two
+panes.
+
+| Before | After | Why |
+|---|---|---|
+| a turret had no windows | the windows line's upstairs number and size in its two outer walls, in the middle of its height | A tower's windows come from the windows line; the turret's do too, with no word of their own. Its inner sides are over the box's roof. |
+
+| Alternative | Why not |
+|---|---|
+| `tower: ..., slits` | The windows line already says how many and what block; one place for windows. |
+| windows from a row over its floor, as a tower's | A turret has no floor; its middle is where the Python's panes are. |
+
+Changed on purpose: `step78_corbelled_turrets.mason`, which has a windows
+line, now has a pane in each turret's outer walls (its pin is updated).
+Every other earlier file still compiles to exactly the same blocks.
+
