@@ -2155,6 +2155,66 @@ What differs, or the Python tower has that Mason can't say yet:
 | The 2-thick ground floor; the lantern posts by the door | a ground floor 2 thick; #209 |
 | The rooms, the bookshelf ring and table, the ladder at x 9, z 12 (Mason's at x 5) | later: a `room:` word (#172) |
 
+## Toward greymantle: the apothecary
+
+The seventeenth greymantle module written in Mason, in its form, is the
+apothecary, `scenes/greymantle/apothecary/apothecary.mason`, beside the
+Python apothecary (`apothecary_kit.py`, its sizes the constants at its
+top; unchanged). Step 88 made its round kiln and step 90 the kiln's
+taller drying floor:
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 3 from left, 3 from front
+box: 7 wide, 5 deep, 5 tall
+corners: polished andesite
+door: front
+windows: 2 at the front, 1 on the left
+roof: hip, deepslate tiles, not steep
+yard: grass, gravel lane 2 wide
+kiln box: 7 wide, 7 deep, 4 tall, 5 tall at the top
+kiln plan: round
+kiln at: 6 from left, 7 from front
+kiln storeys: 2
+kiln walls: deepslate brick band at the top
+kiln floor: spruce
+kiln door: front, 1 left of the middle
+kiln roof: spire, deepslate tiles, flush
+```
+
+(the file adds a note on each line naming the Python constant it
+follows). Both are in the plot's frame; Mason's y 0 is the Python's
+walking level Y 93. `python -m blockrender
+scenes/greymantle/apothecary/apothecary_mason.py` renders it, with
+`out/apothecary_mason_compare.png` beside the Python apothecary.
+
+What matches: the shop range at x 3..9, z 3..7 (`X0`..`Z1`), its walls
+to Y 97 (`RANGE_ROWS`), weathered stone on a cobblestone foot,
+polished andesite quoins, the hipped deepslate tile roof a block over
+the walls with its ridge at Y 100 (`HIP_OVERHANG`, `RIDGE_TOP`), the
+door at x 6 (`DOOR_X`), the front windows at x 4 and 8 and the west one
+(`WIN_FRONT`, `WIN_WEST`); the kiln drum, round 7 wide at x 6..12, z
+7..13 (`DRUM_ROWS`, `KX`, `KZ`), its wall ring the Python's cell for
+cell, the stillroom 4 rows and the drying floor on its slats at Y 98
+(`STILL_ROWS`, `F_DRY`), 5 rows to Y 102 (`DRY_ROWS`, `DRUM_TOP`), the
+deepslate brick ring at its top, the doorway from the range at x 8, z 7
+(`KILN_DOOR`) through the shared wall, a cone springing from its wall;
+the grass and the gravel lane. Cells in common with the Python
+apothecary's: 0.62 of the two together (384 of 623 cells above the
+ground); cells holding the same block 129.
+
+What differs, or the Python apothecary has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The cone's rings one, two and one rows (y 103..106) under a calcite cowl and vane (Mason's two rows a ring, to y 17) | a cone's rows; a cowl or finial word |
+| The door hood on brackets, the hanging sign, the soul lantern post | decor words; #209 |
+| The kiln's slit windows and purple oculus, the still's pipe and its cauldron | windows in a plan's slants, decor |
+| The open doorway (Mason hangs a door in it) | `door: ..., open` |
+| The walled herb garden, cold frame, berries and wart | a garden in the yard |
+| The curved stair up the drum wall, the fire pit, cauldrons, the shop and the cleric's corner (Mason's ladder) | `stairs: winding` in the kiln (#202); a `room:` word (#172) |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -6329,3 +6389,17 @@ and `roof: spire, deepslate tiles`, a cone of octagonal rings. Cells in
 common with the Python tower's: 0.79 of the two together (1526 of 1924
 cells above the ground); cells holding the same block 457. No other
 file's blocks changed.
+
+### Greymantle 42: the apothecary
+
+Steps 88 and 90 wrote the **apothecary**
+(`scenes/greymantle/apothecary/apothecary.mason`): the hipped shop range
+as the house and the kiln a second building, `kiln plan: round`, `kiln
+box: 7 wide, 7 deep, 4 tall, 5 tall at the top`, against the range's
+back wall at numbers, its doorway through the wall they share, under
+`kiln roof: spire, deepslate tiles, flush`. Its drum's wall is the
+Python's ring cell for cell. Cells in common with the Python
+apothecary's: 0.62 of the two together (384 of 623 cells above the
+ground; the Python's cone is shorter and its garden walls are not
+Mason's); cells holding the same block 129. No other file's blocks
+changed.

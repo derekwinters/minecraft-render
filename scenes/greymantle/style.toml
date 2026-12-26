@@ -147,6 +147,15 @@ outputs = [
 ]
 
 [[render]]
+id = "apothecary-mason"
+title = "Apothecary in Mason (the form of the greymantle apothecary in the Mason language)"
+scene = ["apothecary/apothecary_mason.py"]
+outputs = [
+  { glob = "out/apothecary_mason_compare.png", caption = "The Python apothecary (left) and the same form written in Mason, apothecary.mason (right): the 7 x 5 shop range of weathered stone with polished andesite quoins under its hipped deepslate tile roof, and the round kiln drum 7 wide of two storeys against its back, a second building with a round plan, its deepslate brick ring at the top and a cone springing from its wall, the doorway between them; no door hood, sign, still, cowl, vane, herb garden, stair or rooms yet" },
+  { glob = "out/apothecary_mason_iso.png", caption = "The Mason apothecary; each label quotes its line of apothecary.mason, the kiln's lines on the left" },
+]
+
+[[render]]
 id = "bank-small-mason"
 title = "Small bank in Mason (the massing of the greymantle small bank in the Mason language)"
 scene = ["bank/bank_small_mason.py"]
