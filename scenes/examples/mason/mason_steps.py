@@ -219,7 +219,7 @@ def _labels(b, view):
         py = x.storey_base(1 if x.posts_up else 0)
         out.append(L(f'Wall post: {nice(x.posts)}, every {x.posts_every} blocks' + (' upstairs' if x.posts_up else ''),
                      (pb.x0, py + 1.5, pb.z0 + x.posts_every + 0.5) if view == 'iso'   # on the left wall,
-                     else (pb.x0 + x.posts_every + 0.5, py + 1.5, pb.z0), side='left'))   # clear of the walls label
+                     else (pb.x0 + x.posts_every + 0.5, py + 1, pb.z0), side='left'))   # clear of the walls label
     if b.trim and not top:                            # the front door's lintel, or the first one
         tx, ty, tz = next((p for p in b.trim if p[2] == x.z0 and p[1] == x.base + 2), b.trim[0])
         out.append(L(line(b, 'trim', 'over each opening, under each window'), (tx + 0.5, ty + 0.5, tz),
