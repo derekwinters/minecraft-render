@@ -378,6 +378,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if got.get('roof') and got['roof'].corbel and (wing or tower):
         fail('roof', f"a corbelled deck steps out round the box alone so far: leave out the {'wing' if wing else 'tower'} "
                      f"or the corbels")
+    if got.get('roof') and got['roof'].parapet_corbels and (wing or box.shape):
+        fail('roof', f"a parapet on corbels stands round a square box alone so far: leave out the "
+                     f"{'wing' if wing else 'plan'} or the corbels")
     if got.get('roof'):
         check_deck_spire(box.storey_box(box.storeys - 1), got['roof'], fail)
     yard = got.get('yard')
@@ -470,7 +473,11 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if box.open:                                        # nothing but posts and a beam
         open_walls(w, box)
     if roof:
-        build_roof(w, box, roof, wing.keep_out(box) if wing else lambda x, z: False)
+        towers_at = (tower.footprint(box) if tower.out else {(x, z) for x in range(tower.box.x0, tower.box.x1 + 1)
+                     for z in range(tower.box.z0, tower.box.z1 + 1)} if tower.outside else set()) \
+            if tower and roof.parapet_corbels else set()
+        build_roof(w, box, roof, wing.keep_out(box) if wing else (lambda x, z: (x, z) in towers_at) if towers_at
+                   else lambda x, z: False)   # a parapet on corbels runs on round the towers standing out
         if stairs and stairs.to_roof:                   # the deck open over the stairs coming up through it
             for c in deck_hole(box, stairs):
                 w.remove(*c)

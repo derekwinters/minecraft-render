@@ -76,6 +76,7 @@ numbers are the open GitHub issues for a gap.
 | Walls more than 1 thick | done (`walls: stone bricks, 3 thick`, step 109): the ward keep | #250 |
 | A wall rail with lantern posts on a walk | done (`walk: ..., rail on the parapet, posts every 5, lantern posts every 10`, step 110): the mini gate | #251 |
 | Copings, a parapet more than a row tall | done (`roof: flat, ..., parapet, crenellated, polished diorite coping`, `tower: ..., crenellated, stone brick coping`, `walk: ..., polished diorite coping`, `parapet 2 tall`, steps 111 to 111b): the banks, the keep, the watch tower, the curtain, the gatehouse's stubs, the mini gate | #210 |
+| A parapet and tower tops on corbels | done (`roof: flat, ..., parapet on polished diorite corbels, crenellated`, `tower: ..., crenellated on polished diorite corbels`, `walk: parapet on deepslate brick corbels`, steps 112 to 112b) | #252 |
 | A battered foot | done (`walls: battered`, `battered 3 high`, `tower: ..., battered 1 high`, step 94): the watch tower, the curtain wall and the mini gate written with it; the barracks' base | #233 |
 
 The rest are one module each: a pentice (butcher), sails (windmill), a hoist (cliff dock);

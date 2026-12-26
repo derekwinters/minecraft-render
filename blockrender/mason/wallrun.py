@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from ..palette import PALETTE, STAIRS_FOR
 from .box import Box, build_shell
 from .reading import _block, _coping, _err, _parapet_rows, _flag, _no_stray_not, _phrases
-from .roof import CRENELLATED, Roof, _spire_on, cope, coping_slab, crenellate
+from .roof import CRENELLATED, Roof, _spire_on, cope, coping_slab, crenellate, parapet_on_corbels
 from .tower import crenellate_top
 from .walls import UPPER_FLOOR_BLOCK, _weather, buttress
 
@@ -113,11 +113,13 @@ def read_walk(src, n, value):
     with spruce fence' (any order)."""
     coping, value = _coping(src, n, value)
     rows, value = _parapet_rows(src, n, value)
+    on_corbels, value = parapet_on_corbels(src, n, value, 'parapet')   # 'parapet on corbels': corbelled 1 out
     crenellated, value = _flag(src, n, value, CRENELLATED)
     parapet, value = _flag(src, n, value, ('parapet', 'with a parapet', 'a parapet'))
     _no_stray_not(src, n, value, ['crenellated', 'parapet'])
     walk = Walk(parapet=bool(parapet or crenellated), crenellated=bool(crenellated), coping=coping,
-                rows=rows)
+                rows=rows, corbel=1 if on_corbels else 0,
+                corbel_block='' if on_corbels in ('', 'yes') else on_corbels)
     for p in _phrases(value):
         top = re.fullmatch(r'(?:with )?(?:an? )?(?:(.+?) )?rail (?:on|along) (?:the )?(?:top of the )?parapet', p)
         if top:                                         # 'rail on the parapet', 'spruce fence rail on the parapet'

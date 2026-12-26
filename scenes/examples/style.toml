@@ -1887,6 +1887,28 @@ outputs = [
   { glob = "out/mason_step111b_parapet_two_tall_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step112-corbelled-tops"
+title = "Mason step 112: a parapet and tower tops on corbels"
+scene = [{ path = "mason/mason_steps.py", args = ["step112_corbelled_tops"] }]
+outputs = [
+  { glob = "out/mason_step112_corbelled_tops_iso.png", caption = "Isometric view: the parapet a block out on polished diorite corbels, running on round the towers, and the towers' tops the same" },
+  { glob = "out/mason_step112_corbelled_tops_front.png", caption = "Front elevation with rulers: the corbels at y 11 and y 17" },
+  { glob = "out/mason_step112_corbelled_tops_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step112_corbelled_tops_arch.png", caption = "The front wall on its own: the arched door" },
+  { glob = "out/mason_step112_corbelled_tops_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step112b-corbelled-towers-on-a-wall"
+title = "Mason step 112b: a wall run's towers crenellated on corbels"
+scene = [{ path = "mason/mason_steps.py", args = ["step112b_corbelled_towers_on_a_wall"] }]
+outputs = [
+  { glob = "out/mason_step112b_corbelled_towers_on_a_wall_iso.png", caption = "Isometric view: each tower's parapet a block out on deepslate brick corbels, the merlons on it" },
+  { glob = "out/mason_step112b_corbelled_towers_on_a_wall_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step112b_corbelled_towers_on_a_wall_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

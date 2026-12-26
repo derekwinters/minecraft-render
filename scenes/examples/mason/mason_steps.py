@@ -326,8 +326,9 @@ def run_labels(b, view):
     if b.walk:
         mid = x.x0 + x.width // 2 + 0.5
         bits = ([f'parapet at y = {h}'] if b.walk.parapet else []) + \
-            ([f'merlons at y = {h + 1}'] if b.walk.crenellated else []) + (['rail inside'] if b.walk.rail else []) + \
-            ([f'a rail on it at y = {h + 1}'] if b.walk.top_rail else [])
+            ([f'merlons at y = {h + b.walk.rows}'] if b.walk.crenellated else []) + (['rail inside'] if b.walk.rail else []) + \
+            ([f'a rail on it at y = {h + 1}'] if b.walk.top_rail else []) + \
+            ([f'coped with {nice(coping_slab(b.walk.coping, x.walls))}'] if b.walk.coping else [])
         out.append(L(line(b, 'walk', ', '.join(bits)),
                      (mid, h + (1.5 if b.walk.crenellated or b.walk.top_rail else 0.5), x.z0 - k) if not top else
                      (mid, h + 2, x.z0 + r.thick / 2), side='right'))
@@ -346,7 +347,8 @@ def run_labels(b, view):
         right = i % 2 == 0                              # the lines in turn on either side
         tb = min((t for t, k in b.towers if k is tw),   # the frontmost of the line, on its label's side
                  key=lambda t: (t.z0, -t.x0 if right else t.x0))
-        out.append(L(line(b, word, f'its top y = {tb.top}'),
+        corb = f', corbels a block out at y = {tb.top}, merlons at y = {tb.top + 2}' if tw.top_corbels else ''
+        out.append(L(line(b, word, f'its top y = {tb.top}{corb}'),
                      (tb.x0 + tb.width / 2, tb.top - 1.5, tb.z0) if view == 'front' or right else
                      (tb.x0, tb.top - 1.5, tb.z0 + tb.depth / 2) if not top else
                      (tb.x0 + tb.width / 2, tb.top + 1, tb.z0 + tb.depth / 2), side='right' if right else 'left'))
@@ -802,8 +804,9 @@ def _labels(b, view):
                      (tx, b.tower.roof_y + 1, (tb.z0 + tb.z1 + 1) / 2) if top else (tx, ty + 1, tb.z0), side='left'))
         if not top:                                   # from above, its roof is where the tower is
             what = 'spire, its point' if b.tower.spire else 'crenellated, merlons' if b.tower.crenellated else 'hip, top'
-            coped = (f', coped with {nice(coping_slab(b.tower.coping, tb.walls_of(b.tower.storeys - 1)))} at y = '
-                     f'{b.tower.roof_y + 1}') if b.tower.coping else ''
+            coped = (f', on corbels at y = {tb.top}, a block out' if b.tower.top_corbels else '') + \
+                ((f', coped with {nice(coping_slab(b.tower.coping, tb.walls_of(b.tower.storeys - 1)))} at y = '
+                  f'{b.tower.roof_y + 1}') if b.tower.coping else '')
             out.append(L(f"Tower roof: {what} at y = {b.tower.roof_y}{coped}",
                          (tx, b.tower.roof_y + 0.5, (tb.z0 + tb.z1 + 1) / 2), side='left'))
     if b.chimney:
@@ -816,7 +819,7 @@ def _labels(b, view):
     if roof is not None and roof.parapet:             # the ring of wall round the slabs
         coped = (f', {roof.parapet_rows} rows' if roof.parapet_rows > 1 else '') + \
             (f', coped with {nice(coping_slab(roof.coping, x.walls_of(x.storeys - 1)))}' if roof.coping else '')
-        said = line(b, 'roof', 'slabs behind it') if view == 'front' and not roof.spire else (f'Parapet: {nice(x.walls)}, merlons on it at y = {roof.ridge_y + roof.parapet_rows}{coped}' if roof.crenellated
+        said = line(b, 'roof', 'slabs behind it') if view == 'front' and not roof.spire else (f'Parapet: {nice(x.walls)}, merlons on it at y = {x.storey_box(x.storeys - 1).top + 1 + roof.parapet_rows}{coped}' if roof.crenellated
                                                                                else f'Parapet: {nice(x.walls)}, no overhang{coped}')
         out.append(L(said,
                      (x.x0 + 1.5, roof.ridge_y + (1 if top else 0.5), x.z0),   # z0: a block edge, clear of the ruler
@@ -825,6 +828,10 @@ def _labels(b, view):
         cb = roof.corbel_block or x.walls
         out.append(L(f'Corbels: {nice(STAIRS_FOR.get(cb, cb))}, the deck {blocks(roof.corbel)} out '
                      f'all round at y = {x.top}', (x.x1 + 1.5, x.top - 0.5, x.z0 - 1), side='right'))
+    if roof is not None and roof.parapet_corbels and not top:   # the course in the walls' top row, on the right
+        cb = x.walls if roof.parapet_corbels == 'yes' else roof.parapet_corbels
+        out.append(L(f'Corbels: {nice(STAIRS_FOR.get(cb, cb))} a block out at y = {x.top}, the parapet on them',
+                     (x.x1 + 1.5, x.top + 0.5, x.z0 - 1), side='right'))
     if roof is not None and roof.drum and not top:   # the drum's front face
         sx, sz, d = deck_spire_square(x.storey_box(x.storeys - 1), roof)
         out.append(L(f'Drum: {nice(x.walls_of(x.storeys - 1))}, {roof.drum} tall, {d} x {d}, hollow',

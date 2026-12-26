@@ -35,7 +35,8 @@ from .geometry import _door_spot, _spread, _storey, _walls
 from .walls import BATTER, battered_rows, build_band
 from .reading import OUT, _block, _coping, _err, _flag, _no_stray_not, _phrases, _sizes, _spot
 from ..palette import PALETTE, STAIRS_FOR
-from .roof import CRENELLATED, Roof, _roof_on, _spire_on, check_spire, cope, coping_slab, crenellate, rim
+from .roof import (CRENELLATED, Roof, _roof_on, _spire_on, check_spire, cope, coping_slab, corbel_course, crenellate,
+                   parapet_on_corbels, rim)
 
 
 CORNERS = ('front left', 'front right', 'back left', 'back right')
@@ -75,6 +76,7 @@ class Tower:
     out_at: dict = field(default_factory=dict)   # {'front', 'back', 'sides': blocks out} where a box's tower stands
                           # out by its own amount there (`2 out at the front`, `flush at the sides`); {} : out_by all round
     coping: str = ''      # a crenellated top's slabs on each merlon: a block, 'yes' the walls', '' none
+    top_corbels: str = '' # a crenellated top standing a block out on corbels: their block, 'yes' the walls', '' none
 
     def out_of(self, side):
         """How far a box's tower standing out stands out of the `side` wall ('front', 'back', 'left', 'right')."""
@@ -108,6 +110,7 @@ def read_tower(src, n, value):
     """'front left, 3 wide, 3 storeys' (any order) -> a Tower."""
     example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', [], 0, []
     coping, value = _coping(src, n, value)
+    top_corbels, value = parapet_on_corbels(src, n, value, 'crenellated')
     spire, value = _flag(src, n, value, ('spire', 'with a spire', 'a spire', 'spire roof', 'cone', 'spired'))
     outside, value = _flag(src, n, value, OUTSIDE)
     out_by, parts, batter, out_at = 1, [], 0, {}
@@ -190,6 +193,9 @@ def read_tower(src, n, value):
         _err(src, n, "a coping caps the merlons of a crenellated top: write it like 'tower: every corner, 3 wide, "
                      "3 storeys, crenellated, stone brick coping'")
 
+    if top_corbels and corbelled:
+        _err(src, n, "a corbelled turret hangs on its own corbels: its top is crenellated on them or it is a turret, "
+                     "keep one")
     if corbel_block and not corbelled:
         _err(src, n, "the corbels carry a corbelled turret: write it like 'tower: front left, 3 wide, 6 tall, corbelled'")
     if tall and storeys:
@@ -202,7 +208,7 @@ def read_tower(src, n, value):
     return Tower(where[0], _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire),
                  outside=bool(outside), places=tuple(where) if len(where) > 1 else (), corbelled=bool(corbelled),
                  tall=tall, corbel_block=corbel_block, out=bool(out), crenellated=bool(crenellated), out_by=out_by,
-                 batter=batter, out_at=out_at, coping=coping)
+                 batter=batter, out_at=out_at, coping=coping, top_corbels=top_corbels)
 
 
 def rows_of(tower):
@@ -362,7 +368,19 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
 
 def crenellate_top(w, tb, tower, walls):
     """A tower's crenellated top: merlons on its rim over its top row, a
-    coping on each when said."""
+    coping on each when said; on corbels, a parapet a block out all round
+    on a course of them in its top row, the merlons on that, as the
+    greymantle gatehouse's `machicolation`."""
+    if tower.top_corbels:
+        big = corbel_course(w, tb, tower.top_corbels, walls)
+        for x, z in rim(big):
+            if not w.get(x, tb.top + 1, z):
+                w.put(x, tb.top + 1, z, walls)
+        crenellate(w, big, tb.top + 2, walls)
+        if tower.coping:
+            cope(w, rim(big), tb.top + 1, coping_slab(tower.coping, walls))
+        tower.roof_y = tb.top + 2
+        return
     crenellate(w, tb, tb.top + 1, walls)
     if tower.coping:
         cope(w, rim(tb), tb.top + 1, coping_slab(tower.coping, walls), 1)
