@@ -1229,5 +1229,56 @@ class TestEnchantStairs(unittest.TestCase):
         self.assertIsNone(self.built.stair)
 
 
+
+class TestThemes(unittest.TestCase):
+    """castlekit.themes: Mason themes read into castlekit roles, and material swaps."""
+
+    def test_seaside_theme_gives_the_roles(self):
+        from castlekit import themes
+        o = themes.look('seaside', {'feature': 'white_concrete'})
+        r = o['roles']
+        self.assertEqual((r['wall'], r['base'], r['roof'], r['roof_stairs'], r['floor'], r['door']),
+                         ('light_blue_terracotta', 'smooth_stone', 'spruce_planks', 'spruce_stairs',
+                          'birch_planks', 'pale_oak_door'))
+        a, b = o['accent_families']['style_a'], o['accent_families']['style_b']
+        self.assertEqual((a['full'], a['stairs'], a['slab']), ('white_concrete', 'quartz_stairs', 'quartz_slab'))
+        self.assertEqual((b['full'], b['stairs']), ('quartz_block', 'quartz_stairs'))
+        self.assertEqual(o['weathering'], {'mix': [['light_blue_terracotta', 1.0]]})
+
+    def test_swap_maps_stairs_slabs_and_wood_family(self):
+        from castlekit import themes
+        m = themes.swap_map({'spruce_planks': 'pale_oak_planks'})
+        for k, v in (('spruce_planks', 'pale_oak_planks'), ('spruce_stairs', 'pale_oak_stairs'),
+                     ('spruce_slab', 'pale_oak_slab'), ('spruce_fence', 'pale_oak_fence'),
+                     ('spruce_door', 'pale_oak_door'), ('spruce_trapdoor', 'pale_oak_trapdoor')):
+            self.assertEqual(m[k], v)
+        self.assertEqual(themes.swap_map({'white_concrete': 'quartz_block'}),
+                         {'white_concrete': 'quartz_block'})   # concrete has no stairs or slabs
+
+    def test_swap_reaches_roof_quoins_and_extras(self):
+        from castlekit import themes
+        o = themes.look('seaside', {'feature': 'white_concrete'},
+                        swaps={'white_concrete': 'pale_oak_planks', 'spruce_planks': 'dark_oak_planks'})
+        a = o['accent_families']['style_a']
+        self.assertEqual((a['full'], a['stairs'], a['slab']),
+                         ('pale_oak_planks', 'pale_oak_stairs', 'pale_oak_slab'))
+        self.assertEqual(o['roles']['feature'], 'pale_oak_planks')
+        self.assertEqual((o['roles']['roof'], o['roles']['roof_stairs']), ('dark_oak_planks', 'dark_oak_stairs'))
+
+    def test_swap_needs_real_blocks(self):
+        from castlekit import themes
+        with self.assertRaises(KeyError):
+            themes.swap_map({'white_concrete': 'pale_oak'})
+
+    def test_tower_looks_read_from_themes(self):
+        import tall_tower_house_styles as S
+        for s in S.STYLES:
+            with self.subTest(s['key']):
+                o = S.style_overrides(s)
+                self.assertIn('wall', o['roles'])
+                self.assertTrue(o['accent_families']['style_a']['stairs'])
+                self.assertTrue(o['accent_families']['style_b']['slab'])
+
+
 if __name__ == '__main__':
     unittest.main()

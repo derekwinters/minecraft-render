@@ -76,6 +76,19 @@ quartz. They get their own sheet, `tall_tower_house_styles_compare_2.png` (as bu
 and their own block-count table in the notes; the palette gained procedural terracotta, end
 stone, warped, purpur, bamboo, moss, resin, lapis and quartz brick and pillar blocks and seven
 more banner colours.
+Then Derek: "I want to create all of these as themes, and I'd like to make it easy to swap
+materials. Like instead of white concrete use pale oak or quartz." The eighteen looks are now
+generic Mason themes, `blockrender/mason/themes/<key>.theme` (sandstone, brick, cherry, copper,
+blackstone, prismarine, mud, nether, terracotta, endstone, purpur, birch, bamboo, moss, seaside,
+resin, quartz, lapis), and the scene reads its looks from them: `castlekit/themes.py` loads a
+theme with Mason's reader and maps its parts back to roles (walls -> wall, raised -> base,
+corners -> quoins and band, trim -> corbels, roof, floor, door). What a theme cannot hold stays
+in the scene as each look's `extras`: the block over the door, the finials, the chimney
+trapdoors, the banners and the wall's second mix block. `themes.look(key, extras,
+swaps={'white_concrete': 'quartz_block'})` swaps a block after the theme, with its stairs,
+slab, fence, gate, door, trapdoor and wall where both blocks have them. `SWAP_DEMO` renders
+look O with its white concrete swapped for quartz block and for pale oak planks
+(`tall_tower_house_styles_seaside_swap_*_iso.png`, sheet `tall_tower_house_styles_swap_compare.png`).
 
 Then Derek: "The bottom level needs a floor." The ground storey had walked on the plot's grass
 pad inside the walls; it now has its own 2-block floor like every other storey, smooth stone

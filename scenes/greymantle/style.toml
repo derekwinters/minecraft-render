@@ -334,6 +334,7 @@ outputs = [
   { glob = "out/tower_workshop_storage_cozy_cutaway_left.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: the C cask wall, red and blue banners, two hanging lanterns", kind = "section" },
   { glob = "out/tall_tower_house_styles_compare.png", caption = "Material and colour styles (proposals): the tower as built beside the first eight re-skins on the same blocks, A sandstone and granite, B brick and dark oak, C calcite and cherry, D deepslate and copper, E blackstone and gold, F prismarine coastal, G mud brick and mangrove, H nether brick and crimson" },
   { glob = "out/tall_tower_house_styles_compare_2.png", caption = "Material and colour styles, second round (proposals): the tower as built beside ten more re-skins, I terracotta and acacia, J end stone and warped, K purpur and end stone, L birch and spruce, M bamboo, N mossy cobble ruin, O blue terracotta seaside, P resin brick and pale oak, Q quartz and dark oak, R lapis and quartz" },
+  { glob = "out/tall_tower_house_styles_swap_compare.png", caption = "Swapping a material: style O as its seaside theme gives it, then with its white concrete swapped for quartz block and for pale oak planks (the swap carries the block's stairs and slabs)" },
 ]
 exports = [
   "out/tall_spec_3d/tall.litematic",
@@ -489,6 +490,8 @@ summary = "Seaside (proposal): light blue terracotta walls, white concrete quoin
 outputs = [
   { glob = "out/tall_tower_house_styles_seaside_iso.png", caption = "From the north-west, the materials labelled" },
   { glob = "out/tall_tower_house_styles_seaside_front.png", caption = "North (door) elevation" },
+  { glob = "out/tall_tower_house_styles_seaside_swap_quartz_iso.png", caption = "Swap: white concrete for quartz block (quoins, band and over the door)" },
+  { glob = "out/tall_tower_house_styles_seaside_swap_pale_oak_iso.png", caption = "Swap: white concrete for pale oak planks (quoins, band and over the door)" },
 ]
 hero = "tall_tower_house_styles_seaside_iso.png"
 
