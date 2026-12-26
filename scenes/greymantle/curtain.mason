@@ -1,0 +1,21 @@
+# The curtain wall in Mason: the ring of the Python curtain (castlekit,
+# ward 1's frame, wards/v10_ward.json, its "buttressed" field face,
+# buildings/curtain.json) with its corner and seam towers, without the
+# gatehouse (a module of its own) or ward 1's stone wall rail and lantern
+# posts. A wall 4 thick round the ward, 68 x 68 outside, the walk on its
+# top row y 5 behind a corbelled, crenellated parapet, its rail on the
+# inner face; a stepped buttress every 8; corner towers 8 x 8 and seam
+# towers 4 wide, each 2 out of the field face. Sources: the style's wall
+# standard (styles/greymantle.json, proportions: wall_thick 4, walk_rows
+# 1..2, rail_row 3, walk_storeys 1, storey_clear 4, floor_slab 2); the
+# ward's ring and towers (vision.py); y 0 the ward's ground g (y 9).
+theme: greymantle
+site: 6x6 chunks                       # ward 1's frame: the ring x and z 22..89, towers to 20 and 91
+at: 22 from left, 22 from front        # the ring's field face, design x 22, z 22
+wall run: 68 wide, 68 deep, 4 thick, 6 tall   # wall_thick 4; walk at g + 6 (walk_storeys 1 x storey 6)
+walls: buttresses every 8              # the "buttressed" variant's buttresses (spacing 8, heights 5 and 2)
+floor: 2 thick                         # floor_slab 2: the towers' floors meet the walk
+walk: crenellated, corbelled 1 out, railed   # corbelled_parapet; the merlons; rail_row 3
+tower: every corner, 8 wide, 2 storeys, standing 2 out, crenellated   # the corner towers, design -2..5 on each side
+tower: left, back and right, 4 wide, 2 storeys, standing 2 out, crenellated   # the seam towers on the middle seams
+passage: 4 wide, 4 tall, arched, 8 right of the middle   # where the gatehouse's passage goes (x 62..65)

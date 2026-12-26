@@ -6775,3 +6775,49 @@ eaves, so none stands in front of the door or a window.
 | moving windows to make room | The windows line says where they go; the buttresses fit round them. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 45: the curtain wall
+
+Steps 91 to 93 wrote the **curtain wall**
+(`scenes/greymantle/curtain.mason`): `wall run: 68 wide, 68 deep, 4
+thick, 6 tall` round ward 1's ring, `walls: buttresses every 8`, `floor:
+2 thick`, `walk: crenellated, corbelled 1 out, railed`, the corner
+towers (`tower: every corner, 8 wide, 2 storeys, standing 2 out,
+crenellated`), the seam towers on a second tower line (`tower: left,
+back and right, 4 wide, ...`) and the gate passage where the gatehouse
+goes (`passage: 4 wide, 4 tall, arched, 8 right of the middle`). It is
+compared with the Python ring's "buttressed" field face without the
+gatehouse. Cells in common: 0.86 of the two together (8130 of 9449
+cells from the walking level up); cells holding the same block 4341.
+Not yet: the battered plinth, ward 1's stone wall rail and lantern
+posts, the towers' corbelled tops. No other file's blocks changed.
+
+### Greymantle 46: the gatehouse
+
+Steps 91 and 92 wrote the **gatehouse**
+(`scenes/greymantle/gatehouse.mason`): a box 12 x 7 of two storeys on
+floors 2 thick, `passage: 4 wide, 4 tall, arched, portcullis` through
+its ground storey in the Python's place (x 62 to 65 in the ward's
+frame), crenellated towers at the front corners a storey taller, a
+crenellated parapet round its deck, and the curtain's stubs as two more
+buildings, `left curtain wall run: 6 long, 4 thick, 6 tall` and the
+right. Cells in common with the Python gatehouse and its stubs: 0.64 of
+the two together (983 of 1535); cells holding the same block 510. Not
+yet: the towers 2 out at the front and flush at the sides (a box's
+towers stand a block out of both walls), their corbelled tops, the
+body's corbelled parapet, the diorite surround, banners and torches. No
+other file's blocks changed.
+
+### Greymantle 47: the mini gate
+
+Steps 91 to 93 wrote the **mini gate**, form A
+(`scenes/greymantle/mini-gate/mini_gate.mason`): `wall run: 27 long, 4
+thick, 6 tall` in the kit's local frame, `walls: buttresses every 10`,
+`walk: parapet, corbelled 1 out, railed`, the seam tower `tower:
+middle, 4 wide, 2 storeys, standing 2 out`, and its ground storey
+opened as `passage: 2 wide, 4 tall, arched, portcullis`. Cells in common
+with the Python gate's: 0.73 of the two together (761 of 1047); cells
+holding the same block 388. Not yet: the plinth, a crenellated tower
+top, the diorite arch rings, the wall rail and lantern posts, and the
+Python's buttresses on the world's grid (Mason counts from the wall's
+end). No other file's blocks changed.

@@ -29,7 +29,7 @@ numbers are the open GitHub issues for a gap.
 | Stable | 12 x 5 range, open timber front, low gable, loft; paddock | yes (done: `stable/stable.mason`, its paddock fenced on two sides) | the loft's plank front, the tack door in the open front, the trampled ground |
 | Tall tower house | four storeys, crow-stepped gables, corner turrets | yes (done: `tall-tower-house/tall_tower_house.mason`, crow-stepped, its turrets corbelled out) | long and short quoins, the stair and rooms (floors 2 thick and the crown on its corbel course done) |
 | Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly (`bank/bank_small.mason`: its massing, the towers standing out, 23 tall, crenellated, bands at every floor, the portico) | the portico's bases, capitals and cornice, quoins |
-| Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | towers standing out 2 at the front and 1 at the sides, colonnade, buttresses (towers standing out are a word, and the attic a set-back storey) |
+| Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | towers standing out 2 at the front and 1 at the sides, colonnade (towers standing out and buttresses are words, and the attic a set-back storey) |
 | Ward keep | 24 x 24 base in three set-back tiers, Gothic windows, spire | nearly (`ward-keep/keep.mason`: the tiers and the spire on its drum) | the gatehouse, walls 3 thick |
 | Barracks | stepped crenellated block on a battered base, outside stairs | no | set-backs that differ side by side (Mason's are the same all round), battered base, outside stairs |
 | Apothecary | round stone kiln under a cone, joined to a hipped shop range | yes (done: `apothecary/apothecary.mason`, the kiln a round second building) | the cone's rows and cowl, slit windows, the herb garden, the open doorway, decor |
@@ -38,9 +38,9 @@ numbers are the open GitHub issues for a gap.
 | Lighthouse | round tower 38 tall, spiral stair, lantern, keeper's cottage | yes (done: `lighthouse/lighthouse.mason`, its stair round a newel up to the lantern on the roof) | the skirt, ledge and bands, slits along the stair, slab landings, the lamp and finial |
 | Apiary | open timber shed over hives, lean-to shed, fenced yard | yes (done: `apiary/apiary.mason`, the lean-to a second building) | the path's walk ring, the hives and flowers |
 | Animal pens | fenced pens with airlock gates, raised coop | no | pens inside the yard, open building on posts |
-| Gatehouse | twin towers flanking a gate passage in the curtain | no | gate passage, a wall run |
-| Curtain wall | 4-thick wall round the ward, corner and seam towers | no | a wall run, buttresses |
-| Mini gate | passage through the curtain | no | gate passage, a wall run |
+| Gatehouse | twin towers flanking a gate passage in the curtain | nearly (`gatehouse.mason`: the body with its arched passage and portcullis, towers at the front corners a storey taller, curtain stubs as wall runs) | towers 2 out at the front and flush at the sides (Mason's stand a block out of both walls), their corbelled tops, the body's corbelled parapet, the diorite surround |
+| Curtain wall | 4-thick wall round the ward, corner and seam towers | nearly (`curtain.mason`: the ring as a wall run, its corbelled crenellated walk and rail, buttresses every 8, corner and seam towers 2 out, the gate passage) | the battered plinth, the stone wall rail and lantern posts (ward 1's current face), the towers' corbelled tops |
+| Mini gate | passage through the curtain | nearly (`mini-gate/mini_gate.mason`, form A: a stretch of wall run, its seam tower opened as an arched passage with a portcullis) | the plinth, a crenellated tower top, the arch rings, the wall rail and lantern posts |
 | Gate court | paved court with a fountain and stores | no | a fountain and stores in a paved yard (the yard is a word now) |
 | Food farm | sixteen crop plots in a strip | no | crop plots in a yard |
 | Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | no | ground that isn't flat (a cliff, water), two buildings on a site |
@@ -48,7 +48,7 @@ numbers are the open GitHub issues for a gap.
 | Timber bridge | covered bridge on stone piers | no | a bridge, open building on posts |
 | Path | 5-wide path network with posts | no | a path network on its own, off a house |
 
-**15 yes, 4 nearly, 12 no** (31 modules). Written in Mason so far: all fifteen of the `yes` and all four `nearly` in their basic form (the ward keep, the watch tower with its shed, the small bank's massing and the windmill's body).
+**15 yes, 7 nearly, 9 no** (31 modules). Written in Mason so far: all fifteen of the `yes` and all seven `nearly` in their basic form (the ward keep, the watch tower with its shed, the small bank's massing, the windmill's body, the gatehouse, the curtain wall and the mini gate).
 
 ## Missing words, most needed first
 
@@ -58,7 +58,7 @@ numbers are the open GitHub issues for a gap.
 | Two buildings on one site | done (`shed box:` lines, step 62): the watch tower's shed, the butcher's smokehouse and the apiary's lean-to written | #195 |
 | Round or octagonal plan | done (`plan: round`, `plan: octagon`, step 88; a top storey of its own height, step 90): the apothecary, the enchanting tower, the lighthouse and the windmill's body written | #194 |
 | Set-backs that differ side by side | 1 (barracks) | #196 |
-| Buttresses | 4 (armory textured, nether portal, bank large, curtain) | #197 |
+| Buttresses | done (`walls: buttresses every 8`, step 93, on a wall run's field face or a box's walls): the curtain and the mini gate written with them | #197 |
 | Crow-stepped gables, corbelled turrets | done (`roof: gable, crow-stepped`, step 77; `tower: ..., 6 tall, corbelled`, step 78): the tall tower house written | #185 |
 | Floors 2 thick, a floor under the roof | done (`floor: ..., 2 thick, under the roof`, step 79): the tall tower house, the lava house, the kitchen house, the small bank and the ward keep on them, a flat roof's deck on the floor under the roof (step 84, #222) | #220, #222 |
 | A band at the top of the walls, on corbels | done (`walls: ..., polished diorite band 2 high at the top, on deepslate brick corbels`, `stripped spruce log plate`, step 80): the tall tower house's crown, the lava house's eaves course, the logging hut's and the tavern's plates | #221, #214 |
@@ -66,7 +66,7 @@ numbers are the open GitHub issues for a gap.
 | Open building or wall on posts | done (`walls: open`, step 63): the watch tower's shed, the stable and the apiary written | #199 |
 | Towers at several corners | done (`tower: every corner, 3 wide, 3 storeys`, step 75; `the front corners`, 75b; `standing out, crenellated`, step 81): the small bank written; the tall tower house has its turrets corbelled (#185) | #200, #218 |
 | Whole-plot cellar | done (`cellar: 4 tall, under the whole site, deepslate bricks`, step 73): the stonemason written | #170 |
-| A wall run and a gate passage | 3 (gatehouse, curtain, mini gate) | none |
+| A wall run and a gate passage | done (`wall run: 68 wide, 68 deep, 4 thick, 6 tall`, `walk: crenellated, corbelled 1 out, railed`, step 91; `passage: 4 wide, 4 tall, arched, portcullis`, step 92): the gatehouse, the curtain wall and the mini gate written | #201 |
 | Winding stairs | done (`stairs: winding`, `winding round a newel`, step 89; `to the roof`, step 90b): the lighthouse's stair up to its lantern | #202 |
 | A bridge | 2 (stone arch, timber) | none |
 
@@ -182,3 +182,17 @@ way: windows in a plan's slants, a cone's own rows and a finial, a
 sloped skirt round a set back, a band at a chosen floor, slab landings
 and windows that follow the stair, and a building on the roof that may
 overhang its deck.
+
+Steps 91 to 93b gave Mason a wall run (#201, `wall run: 27 long, 4
+thick, 6 tall`, or round a square, `68 wide, 68 deep`), its walk
+(`walk: crenellated, corbelled 1 out, railed`), towers on it at its
+corners, ends, sides or middle, standing out by a number of blocks
+(`tower: every corner, 8 wide, 2 storeys, standing 2 out`), a gate
+passage through a wall run or a box (`passage: 4 wide, 4 tall, arched,
+portcullis`) and stepped buttresses on a wall run's field face or a
+box's walls (#197, `walls: buttresses every 8`). The **curtain wall**,
+the **gatehouse** and the **mini gate** are written in their basic form.
+Gaps found on the way: a battered plinth at a wall's foot, towers
+standing out at the front only, corbelled tower tops, a stone wall rail
+with lantern posts, and buttresses spaced on the world's grid rather
+than from the wall's end.
