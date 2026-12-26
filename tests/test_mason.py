@@ -4956,6 +4956,35 @@ class Step90TopStoreyOfItsOwn(unittest.TestCase):
             self.assertIn(msg, str(cm.exception))
 
 
+class RefinementAfterStep90(unittest.TestCase):
+    """Winding stairs up to the roof, through a storey set back."""
+    def test_up_through_the_deck(self):
+        b = compile_file(os.path.join(STEPS, 'step90b_stairs_up_to_the_roof.mason'))
+        x, s, w = b.box, b.stairs, b.world
+        self.assertTrue(s.to_roof and s.newel)
+        self.assertEqual(max(y for _, y, _ in s.cells), x.top - 1)          # a stair under the deck's row
+        hole = [c for c in s.opened if c[1] == x.top]
+        self.assertTrue(hole)
+        for c in hole:                                                    # open to the sky over it
+            self.assertTrue(all(w.get(c[0], y, c[2]) is None for y in range(x.top, x.top + 3)))
+        cx, cz = s.newel_at
+        self.assertIsNotNone(w.get(cx, x.top, cz))                        # the newel's top in the deck
+        top = x.storey_box(2)                                            # round the tier set back, inside it
+        self.assertTrue(all(top.x0 < cx_ < top.x1 for cx_, y, _ in s.cells if y >= x.storey_base(2) - 1))
+
+    def test_errors(self):
+        house = 'box: 7 wide, 7 deep, 4 tall\nplan: round\nstoreys: 2\nfloor: oak, stone under the roof\n'
+        for text, msg in ((house + 'stairs: oak, to the roof\nroof: flat, oak\n', 'only winding'),
+                          (house + 'stairs: winding, oak, to the roof\nroof: spire, oak\n', "flat roof's deck"),
+                          ('box: 7 wide, 7 deep, 4 tall\nplan: round\nstoreys: 2\n'
+                           'stairs: winding, oak, to the roof\nroof: flat, oak\n', 'under the roof'),
+                          ('box: 9 wide, 9 deep, 4 tall\nstoreys: 3, set back 1 every 2 storeys\n'
+                           'stairs: oak\nroof: flat, oak\n', 'set back')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

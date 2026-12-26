@@ -147,6 +147,15 @@ outputs = [
 ]
 
 [[render]]
+id = "lighthouse-mason"
+title = "Lighthouse in Mason (the form of the greymantle lighthouse in the Mason language)"
+scene = ["lighthouse/lighthouse_mason.py"]
+outputs = [
+  { glob = "out/lighthouse_mason_compare.png", caption = "The Python lighthouse (left, cut to the same clifftop) and the same form written in Mason, lighthouse.mason (right): a round tower 7 wide of three 5-row storeys, set back a block to a shaft 14 rows tall, a winding stair round a newel up through the deck, a round glass lantern on the roof under a flush cap of deepslate tiles, and the keeper's cottage against its east flat; no skirt, ledge, bands, lamp, rooms, path or headland" },
+  { glob = "out/lighthouse_mason_iso.png", caption = "The Mason lighthouse; each label quotes its line of lighthouse.mason" },
+]
+
+[[render]]
 id = "apothecary-mason"
 title = "Apothecary in Mason (the form of the greymantle apothecary in the Mason language)"
 scene = ["apothecary/apothecary_mason.py"]

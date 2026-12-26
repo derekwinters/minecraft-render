@@ -1498,6 +1498,19 @@ outputs = [
   { glob = "out/mason_step90_top_storey_of_its_own_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
 ]
 
+[[render]]
+id = "mason-step90b-stairs-up-to-the-roof"
+title = "Mason step 90b: stairs up to the roof"
+scene = [{ path = "mason/mason_steps.py", args = ["step90b_stairs_up_to_the_roof"] }]
+outputs = [
+  { glob = "out/mason_step90b_stairs_up_to_the_roof_iso.png", caption = "Isometric view: a round tower set back a block at the top storey, a flat deck behind its parapet" },
+  { glob = "out/mason_step90b_stairs_up_to_the_roof_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step90b_stairs_up_to_the_roof_section.png", caption = "Cut through the middle, seen from the front: the newel up into the deck" },
+  { glob = "out/mason_step90b_stairs_up_to_the_roof_top.png", caption = "Plan from above, chunk edges dashed: the deck open over the stairs" },
+  { glob = "out/mason_step90b_stairs_up_to_the_roof_inside.png", caption = "The back left quarter, the rest and the roof cut away: the stairs round the newel, round the smaller tier at the top" },
+  { glob = "out/mason_step90b_stairs_up_to_the_roof_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
