@@ -47,6 +47,17 @@ class MasonWatchTower(unittest.TestCase):
         self.assertTrue(r.parapet and r.crenellated)
         self.assertEqual(r.ridge_y, K.DECK_Y - 1)                    # the slabs under the Python's walking level
 
+    def test_the_platform_corbelled_out(self):
+        w, py = self.b.world, K.build(context=False)[0]
+        lo, hi = K.TX0 - K.OVERHANG, K.TX1 + K.OVERHANG                     # the 9 x 9 platform
+        edge = [(x, z) for x in range(lo, hi + 1) for z in range(lo, hi + 1) if x in (lo, hi) or z in (lo, hi)]
+        for dy in (2, 1):                                                   # the corbels, then the deck's edge
+            mine = {(x, z): (w.get(x, K.DECK_Y - dy - 1, z).name, w.get(x, K.DECK_Y - dy - 1, z).props) for x, z in edge}
+            python = {(x, z): (py.get(x, K.DECK_Y - dy, z).name, py.get(x, K.DECK_Y - dy, z).props) for x, z in edge}
+            self.assertEqual(mine, python)                                  # a row lower: Mason's deck is a row lower
+        parapet = lambda wd, y: {(x, z) for x, z in edge if wd.get(x, y, z)}   # noqa: E731
+        self.assertEqual(parapet(w, K.DECK_Y - 1), parapet(py, K.DECK_Y))     # on the edge ring
+
     def test_the_walled_yard_gate_and_path(self):
         b, y = self.b, self.b.yard
         self.assertEqual((y.lane, y.fence, y.tall), (0, 'wall', K.YARD_WALL_H))

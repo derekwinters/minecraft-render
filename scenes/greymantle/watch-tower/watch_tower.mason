@@ -16,7 +16,7 @@ corners: stone bricks                # no posts: the Python's corners are stone 
 floor: stone bricks, spruce upstairs # storey_floor: spruce planks on the stone slabs
 door: front                          # DOOR_COL 3: x 10, the theme's dark oak
 windows: 3 tall, open, 1 per wall, none at the front, 2 per wall upstairs   # SLIT_H 3, SLIT_UP 1; SLIT_COLS: one a face in the guard room (none over the door), two (x 9 and 11) above
-roof: flat, stone bricks, parapet, crenellated   # the lookout deck at DECK_Y 21 with its merlons, here on the shaft's own walls
+roof: flat, stone bricks, parapet, crenellated, corbelled 1 out, on deepslate brick corbels   # the lookout deck at DECK_Y 21 with its merlons; OVERHANG 1: a 9 x 9 platform on the accent_b (deepslate brick) corbel course and edge ring
 yard: 3 wide dirt path to the door, walled, 3 tall, gate   # YARD_WALL_H 3 on the plot edge (a cobblestone row, stone above); GATE_X 9..11; the dirt path to the door
 shed box: 4 wide, 3 deep, 3 tall     # SHED x 1..4, z 12..14; SHED_FRONT_H 3: posts y 0..2 at the front
 shed at: 1 from left, 12 from front  # SHED: against the yard wall's left and back

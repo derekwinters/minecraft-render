@@ -1333,7 +1333,7 @@ corners: stone bricks
 floor: stone bricks, spruce upstairs
 door: front
 windows: 3 tall, open, 1 per wall, none at the front, 2 per wall upstairs
-roof: flat, stone bricks, parapet, crenellated
+roof: flat, stone bricks, parapet, crenellated, corbelled 1 out, on deepslate brick corbels
 yard: 3 wide dirt path to the door, walled, 3 tall, gate
 shed box: 4 wide, 3 deep, 3 tall
 shed at: 1 from left, 12 from front
@@ -1357,7 +1357,10 @@ weathered stone bricks on a cobblestone foot; the dark oak door at x 10;
 the arrow slits, open, 1 wide and 3 tall from a block over each floor,
 one in the middle of each face in the guard room (none over the door)
 and two (columns 2 and 4) a face above, as `SLIT_COLS`; a crenellated
-deck on top, slabs at y 20 under the Python's walking level 21; the yard
+deck on top, slabs at y 20 under the Python's walking level 21, the
+platform corbelled out a block all round (`OVERHANG`, step 72), 9 x 9, on
+its deepslate brick course and edge ring, block for block a row under
+the Python's as the deck is, the parapet on the ring; the yard
 wall on the plot's edge, 3 rows (`YARD_WALL_H`), a cobblestone row under
 weathered stone bricks; spruce gates at x 9..11 (`GATE_X`); a 3-wide dirt
 path from the gate to the door; the supply shed at x 1..4, z 12..14
@@ -1374,9 +1377,8 @@ What differs, or the Python watch tower has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| The lookout platform corbelled out a block all round (9 x 9) on a deepslate brick course | `roof: flat, ..., corbelled out 1` |
 | The pyramid's top a full block with a spruce fence finial; Mason's is a slab | `lookout roof: ..., with a finial` |
-| The roof's posts stand on the deck inside the corbelled parapet; Mason's parapet is on the shaft's walls, so the posts take its corner merlons | with the corbelling, `roof: flat, ..., corbelled out 1` |
+| The parapet 2 rows (merlons) and 1 (crenels) under a diorite slab coping, the brazier and lantern pinnacles; Mason's is 1 row with merlons on it | `roof: flat, ..., parapet 2 tall, coped with polished diorite` |
 | The battered foot: a cobblestone row and stairs stepping out, 3 cobblestone rows up the shaft | `walls: ..., battered foot 3 tall` |
 | The floors 2 thick (5 clear rows); Mason's 1 row, 6 clear | `floor: ..., 2 thick` |
 | The yard wall's merlons and diorite coping, the gate's posts, lintel and lanterns | `yard: ..., walled, crenellated` |
@@ -4813,3 +4815,15 @@ the corner merlons' place.
 | the step pictures had no label for the course | "Corbels: deepslate brick stairs, the deck 1 block out all round at y = 8" | The label says the block and where the deck's edge is. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 29: the watch tower's corbelled platform
+
+Step 72 gave the watch tower its lookout platform: `roof: flat, stone
+bricks, parapet, crenellated, corbelled 1 out, on deepslate brick
+corbels`, a 9 x 9 deck on a deepslate brick course and edge ring, the
+crenellated parapet on the ring. The lookout's four posts now stand on
+the walk at the shaft's corners, clear of the merlons, as the Python's
+roof posts do. `tests/test_mason_watch_tower.py` checks the course, the
+edge ring and the parapet's ring against `watch_tower.py`. Blocks that
+changed on purpose: `watch_tower.mason` only. Every other file still
+compiles to exactly the same blocks.
