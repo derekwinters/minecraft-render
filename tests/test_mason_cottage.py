@@ -1,6 +1,10 @@
 """The farmhouse cottage written in Mason (scenes/greymantle/farmhouse_ranch/cottage.mason):
 it keeps the form of the Python cottage (exterior_studies.design1), which is not changed.
 
+Shared blocks from the walking level up: 385 of 492 cells (0.78) hold a
+block in both, 352 the same block (350 before Greymantle 74 put its back
+windows at the Python's blocks).
+
     python -m pytest -q tests/test_mason_cottage.py
 """
 import os
@@ -99,7 +103,7 @@ class MasonCottage(unittest.TestCase):
         b, (x0, x1, z0, z1) = self.b, S.D1_BODY
         self.assertEqual((b.door.at['front'][0], b.door.at['back'][0]), (S.D1_DOOR_X, S.D1_BACK_DOOR_X))
         self.assertEqual(tuple(sorted(c[0] for c in b.windows.cells if c[2] == z0)), S.D1_WIN_FRONT)
-        self.assertEqual([c[0] for c in b.windows.cells if c[2] == z1], [S.D1_WIN_BACK[-1]])   # x 5: the landing inside
+        self.assertEqual(sorted(c[0] for c in b.windows.cells if c[2] == z1), list(S.D1_WIN_BACK[1:]))   # placed, step 120; x 5: the landing inside
         self.assertEqual(sorted(c[2] for c in b.windows.cells if c[0] == x0), [8, 9])   # z 10: the landing; 1 in the gable
 
 

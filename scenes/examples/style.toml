@@ -2947,3 +2947,72 @@ exports = [
   { glob = "out/mason_theme04b_not_weathered_3d/mason_theme04b_not_weathered*.nbt", caption = "Structure-block file" },
   { glob = "out/mason_theme04b_not_weathered_3d/mason_theme04b_not_weathered_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
+
+[[render]]
+id = "mason-step120-windows-at-chosen-blocks"
+title = "Mason step 120: windows at chosen blocks"
+scene = [{ path = "mason/mason_steps.py", args = ["step120_windows_at_chosen_blocks"] }]
+outputs = [
+  { glob = "out/mason_step120_windows_at_chosen_blocks_iso.png", caption = "Isometric view: the front's windows at 3 and 8 blocks from the left corner" },
+  { glob = "out/mason_step120_windows_at_chosen_blocks_front.png", caption = "Front elevation with rulers: the windows at x 5 and 10 on both storeys" },
+  { glob = "out/mason_step120_windows_at_chosen_blocks_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step120_windows_at_chosen_blocks_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step120b-windows-at-chosen-blocks-in-yaml"
+title = "Mason step 120b: windows at chosen blocks in YAML"
+scene = [{ path = "mason/mason_steps.py", args = ["step120b_windows_at_chosen_blocks_in_yaml"] }]
+outputs = [
+  { glob = "out/mason_step120b_windows_at_chosen_blocks_in_yaml_iso.png", caption = "Isometric view: the step 120 house written as YAML, a window in each side and pairs upstairs" },
+  { glob = "out/mason_step120b_windows_at_chosen_blocks_in_yaml_front.png", caption = "Front elevation with rulers: the front's pairs upstairs at 3 and 7" },
+  { glob = "out/mason_step120b_windows_at_chosen_blocks_in_yaml_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step120b_windows_at_chosen_blocks_in_yaml_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step121-windows-up-over-a-base-course"
+title = "Mason step 121: windows 2 up over a base course"
+scene = [{ path = "mason/mason_steps.py", args = ["step121_windows_up_over_a_base_course"] }]
+outputs = [
+  { glob = "out/mason_step121_windows_up_over_a_base_course_iso.png", caption = "Isometric view: the windows a row higher, over the polished andesite course" },
+  { glob = "out/mason_step121_windows_up_over_a_base_course_front.png", caption = "Front elevation with rulers: the windows from y 3, the floor at y 1" },
+  { glob = "out/mason_step121_windows_up_over_a_base_course_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step121_windows_up_over_a_base_course_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step122-windows-between-the-columns"
+title = "Mason step 122: windows between the columns"
+scene = [{ path = "mason/mason_steps.py", args = ["step122_windows_between_the_columns"] }]
+outputs = [
+  { glob = "out/mason_step122_windows_between_the_columns_iso.png", caption = "Isometric view: iron-bar pairs in the colonnade's gaps" },
+  { glob = "out/mason_step122_windows_between_the_columns_front.png", caption = "Front elevation with rulers: the pairs at x 9, 12, 18 and 21, none in the door's gap" },
+  { glob = "out/mason_step122_windows_between_the_columns_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step122_windows_between_the_columns_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step122_windows_between_the_columns_side.png", caption = "From the side: the colonnade in front of the windows" },
+]
+
+[[render]]
+id = "mason-step123-windows-at-rows"
+title = "Mason step 123: windows at rows"
+scene = [{ path = "mason/mason_steps.py", args = ["step123_windows_at_rows"] }]
+outputs = [
+  { glob = "out/mason_step123_windows_at_rows_iso.png", caption = "Isometric view: each face's windows at rows of its own" },
+  { glob = "out/mason_step123_windows_at_rows_front.png", caption = "Front elevation with rulers: the front's windows at rows 6 and 11" },
+  { glob = "out/mason_step123_windows_at_rows_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step123_windows_at_rows_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step123_windows_at_rows_inside.png", caption = "Inside: the stair round its newel" },
+  { glob = "out/mason_step123_windows_at_rows_upper.png", caption = "The upper storeys" },
+]
+
+[[render]]
+id = "mason-step123b-slits-in-the-towers"
+title = "Mason step 123b: slits in the towers"
+scene = [{ path = "mason/mason_steps.py", args = ["step123b_slits_in_the_towers"] }]
+outputs = [
+  { glob = "out/mason_step123b_slits_in_the_towers_iso.png", caption = "Isometric view: a slit of iron bars in each tower's outer faces at rows 6, 11 and 16" },
+  { glob = "out/mason_step123b_slits_in_the_towers_front.png", caption = "Front elevation with rulers: the slits at y 6, 11 and 16" },
+  { glob = "out/mason_step123b_slits_in_the_towers_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step123b_slits_in_the_towers_top.png", caption = "Plan from above, chunk edges dashed" },
+]

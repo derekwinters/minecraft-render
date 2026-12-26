@@ -186,10 +186,43 @@ def labels(b, view):
     out = (run_labels(b, view) if b.run else bridge_labels(b, view) if b.bridge else
            grounds_labels(b, view) if 'box' not in b.said else
            _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view) + outside_stairs_labels(b, view)
-           + path_labels(b, view) + cut_labels(b, view) + yard_thing_labels(b, view)) \
+           + path_labels(b, view) + cut_labels(b, view) + yard_thing_labels(b, view)
+           + placed_window_labels(b, view)) \
         + passage_labels(b, view) + other_labels(b, view) + ground_labels(b, view) + dock_labels(b, view)
     out = [on_the_ground(b, lb) for lb in out]
     return on_edges(out) if view == 'front' else out
+
+
+def placed_window_labels(b, view):
+    """Windows the line places (step 120 on): each front window at a block
+    with its block and x, each at a row with its row and y, the towers'
+    slits, and windows a row or more up from the floor."""
+    win, x = b.windows, b.box
+    if not win or view == 'top' or not (win.at or win.rows or win.up > 1):
+        return []
+    out, fronts = [], sorted(c for c in win.cells if c[2] == x.z0)
+    if 'front' in win.at and 'front' not in win.rows:
+        low = min(c[1] for c in fronts) if fronts else None
+        what = 'Between the columns' if win.columns else 'Front window at'
+        for k in win.at['front']:
+            got = [c for c in fronts if c[0] == x.x0 + k and c[1] == low]
+            if got:
+                cx, cy, cz = got[0]
+                out.append(L(f'{what} {k} from the left corner (x = {cx})' if not win.columns else
+                             f'{what}: {k} from the left corner (x = {cx})', (cx + 0.5, cy + 0.5, cz), side='left'))
+    for wall in [w for w in win.rows if w != 'towers'] if view == 'front' else ():
+        cells = [c for c in win.cells if c[2] == min(c2[2] for c2 in win.cells)] if wall == 'front' else []
+        for cx, cy, cz in sorted(cells, key=lambda c: c[1]):
+            out.append(L(f'Front window at row {cy - x.base} (y = {cy})', (cx + 0.5, cy + 0.5, cz), side='left'))
+    if 'towers' in win.rows and b.tower and b.tower.boxes:
+        tb = min(b.tower.boxes, key=lambda t: (t.x0, t.z0))   # the front left tower's front face
+        for r in win.rows['towers']:
+            out.append(L(f"{'Slit' if win.slits else 'Window'} at row {r} (y = {x.base + r})",
+                         (tb.x0 + tb.width / 2, x.base + r + 0.5, tb.z0), side='left'))
+    if win.up > 1 and fronts:
+        cx, cy, cz = fronts[0]
+        out.append(L(f'{win.up} up: from y = {cy}, the floor at y = {x.base}', (cx + 0.5, cy + 0.5, cz), side='left'))
+    return out
 
 
 def other_labels(b, view):
@@ -756,14 +789,18 @@ def _labels(b, view):
             front = [p for p in front if p[1] == x.base + 1] or front
             wx, wy, wz = max(front, key=lambda p: (-p[1], p)) if front else (None, None, None)
             at, side = (wx + 0.5, wy + 0.5, wz) if front else None, 'right'
-        each = 'on each storey' if x.storeys > 1 and not b.windows.upstairs else ''
+        each = 'on each storey' if x.storeys > 1 and not b.windows.upstairs and not set(b.windows.rows) - {'towers'} else ''
         if at:                                        # none in a wall seen here: the rear view or plan says them
             out.append(L(line(b, 'windows', each), at, side=side))
         ups = [p for p in b.windows.cells if p[1] > x.base + 1 and p[2] == x.storey_box(1).z0]   # upper front
         n = b.windows.of(1, 'per_wall') if b.windows.upstairs else None
-        if ups and n:                                 # a count per wall upstairs (not one per side)
+        at = (b.windows.upstairs or {}).get('at', {}).get('front')
+        if ups and (n or at):                         # a count per wall upstairs (not one per side), or placed
             ux, uy, uz = ups[len(ups) // 2]
-            out.append(L(f"Upstairs: {n} {'window' if n == 1 else 'windows'} to a wall, {blocks(b.windows.of(1, 'tall'))} tall",
+            many = f"the front's at {', '.join(map(str, at))}" if at else \
+                f"{n} {'window' if n == 1 else 'windows'} to a wall"
+            size = f"{b.windows.of(1, 'wide')} wide, " if 'wide' in b.windows.upstairs else ''
+            out.append(L(f"Upstairs: {many}, {size}{blocks(b.windows.of(1, 'tall'))} tall",
                          (ux + 0.5, uy + 0.5, uz), side='right'))
     uz = x.storey_box(1).z0                           # the upper storey's front wall
     if x.storeys > 1 and not top:
@@ -1395,7 +1432,8 @@ def upper_labels(b):
 
 # Computed labels (not a file line) and the line each belongs to, by the
 # words they start with: a label shows only when its line is new in the step.
-COMPUTED = (('Lantern post every', 'walk'), ('Block post every', 'walk'), ('Finger pier', 'dock'), ('Slip: ', 'dock'), ('Piles: ', 'dock'), ('Rail on the water', 'dock'),
+COMPUTED = (('Front window at', 'windows'), ('Between the columns', 'windows'), ('Slit at row', 'windows'),
+            ('Window at row', 'windows'), ('2 up:', 'windows'), ('3 up:', 'windows'), ('Lantern post every', 'walk'), ('Block post every', 'walk'), ('Finger pier', 'dock'), ('Slip: ', 'dock'), ('Piles: ', 'dock'), ('Rail on the water', 'dock'),
             ('Falling 1 a block', 'paths'), ('A level leg', 'paths'), ('The face: ', 'paths'), ('In a tunnel', 'paths'),
             ('Path between the plots', 'plots'), ('Path ', 'paths'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Half step:', 'paths'), ('Climbing 1 a block', 'paths'), ('Under the landing', 'stairs'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
             ('Right step', 'door'), ('Back step', 'door'), ('Back windows', 'windows'),

@@ -3,6 +3,10 @@ it keeps the form of the Python butcher (butcher_kit.py), which is not
 changed. Both are in the plot frame; Mason's y 0 is the Python's walking
 level, Y 93 (K.GROUND).
 
+Shared blocks from the walking level up: 415 of 596 cells (0.70) hold a
+block in both, 260 the same block (258 before Greymantle 74 put its west
+window at the Python's block).
+
     python -m pytest -q tests/test_mason_butcher.py
 """
 import os

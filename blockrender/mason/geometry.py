@@ -115,19 +115,26 @@ def _beside(a, b):
     return abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1
 
 
-def _spread(w, windows, s, wall, cells, axis, y, blocked):
+def _spread(w, windows, s, wall, cells, axis, y, blocked, k=None):
     """Storey s's windows in one wall (`wall`: its name; `cells`: [(x, z)] between its
     corners and clear of doors), from row y up: the wall shared out into
     equal stretches, a window (its panes nearest the middle) in each; as
-    many as fit with wall either side of each. A window where
-    blocked(panes, rows) is left as wall."""
+    many as fit with wall either side of each (`k` of them, or the wall's
+    number). A window where blocked(panes, rows) is left as wall."""
     wide = windows.of(s, 'wide')
     ends = [0] + [i for i in range(1, len(cells)) if not _beside(cells[i - 1], cells[i])] + [len(cells)]
     fit = sum((b - a + 1) // (wide + 1) for a, b in zip(ends, ends[1:]))
-    k = min(windows.count(s, wall), fit)
-    for i in range(k):
-        at = int((i + 0.5) * len(cells) / k + 0.5 - wide / 2)
-        pane, rows = cells[at:at + wide], range(y, y + windows.of(s, 'tall'))
+    k = min(windows.count(s, wall) if k is None else k, fit)
+    _panes(w, windows, s, [cells[at:at + wide] for at in
+                           (int((i + 0.5) * len(cells) / k + 0.5 - wide / 2) for i in range(k))], axis, y, blocked)
+
+
+def _panes(w, windows, s, panes, axis, y, blocked):
+    """Storey s's windows, each its panes ([(x, z)] along a wall) from row y
+    up, as tall as the storey's windows; one where blocked(panes, rows) is
+    left as wall, and so is a pair split by a door."""
+    for pane in panes:
+        rows = range(y, y + windows.of(s, 'tall'))
         if len(pane) == 2 and not _beside(*pane) or blocked(pane, rows):
             continue                                    # (a pair split by a door)
         for x, z in pane:
@@ -135,6 +142,7 @@ def _spread(w, windows, s, wall, cells, axis, y, blocked):
                 _glaze(w, x, yy, z, windows.block, axis)
                 windows.holes += [(x, yy, z)] if windows.block == OPEN else []
             windows.cells.append((x, y, z))
+            windows.heights[(x, y, z)] = len(rows)
         if windows.arched:
             _arch(w, pane, rows[-1], windows.arch, axis)
 

@@ -14,6 +14,6 @@ at: 3 from left, 4 from front        # body_x 3..12; body_z 3..11, turned round:
 box: 10 wide, 9 deep, 6 tall         # body_x, body_z; wall_top 5: the base course y 0 and the walls y 1..5
 corners: stone bricks                # no posts: the stone walls run round the corners
 door: front, 2 wide                  # door_x 7: a double door, x 7..8, the theme's dark oak
-windows: 2 tall, 2 at the front, 1 on each side   # front_windows 5 and 10; side_windows 7; none in the forge wall
+windows: 2 tall, 2 up, front at 2 and 7, each side at 4   # front_windows 5 and 10; side_windows 8; y 2..3 (steps 120, 121); none in the forge wall
 roof: gable, not steep, flush        # 45 degrees, the ridge along x on the centre row at y 10; no eaves (gable_profile over body_x, body_z)
 chimney: inside, back, stone bricks, 4 wide, with a hearth, 1 above the ridge, capped   # the forge's stack inside against the forge wall (its hood, z 10..11; Greymantle 73), x 6..9 (flue_x 7..8 and a block either side), over a fire; stack_over 1, then the slab cap (y 12)

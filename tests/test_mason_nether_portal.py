@@ -3,6 +3,10 @@ nether_portal.mason): it keeps the form of the Python hall
 (nether_portal_kit.py), which is not changed. Both are in the plot's own
 frame, y 0 the main floor's walking level.
 
+Shared blocks from the walking level up: 490 of 636 cells (0.77) hold a
+block in both, 258 the same block (248 before Greymantle 74 put its
+windows at the Python's blocks, 2 up).
+
     python -m pytest -q tests/test_mason_nether_portal.py
 """
 import os

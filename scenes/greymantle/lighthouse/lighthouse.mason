@@ -18,7 +18,7 @@ storeys: 4, set back 1 every 3 storeys   # F_STORE, F_KEEPER, F_WATCH (y 70, 75,
 floor: spruce, deepslate bricks under the roof   # the rooms' spruce floors; the SILL_Y deepslate brick row (y 99)
 door: back                           # DOOR_SIDE +z: the tower door faces the land
 stairs: winding round a newel, polished andesite, to the roof   # the newel stair round the 3 x 3 well, STAIR_TOP: up to the lantern floor
-windows: 1 per wall, glass panes, 2 tall   # WATCH_WIN (1, 2), SLIT_H 2
+windows: glass panes, 2 tall, front at rows 5, 11, 17 and 25, back at rows 7, 11, 19, 23 and 27, left at rows 11, 16, 20 and 24, right at rows 18 and 26   # SLIT_H 2: the slits behind the treads on each face, at the Python's rows (step 123); WATCH_WIN (1, 2) at y 11 on every face; not where the stair is just inside or the cottage stands
 roof: flat, deepslate bricks         # the lantern's floor on the sill
 lantern box: 5 wide, 5 deep, 4 tall  # LANTERN_W 5, LANTERN_ROWS 4: the glass y 100..103
 lantern plan: round                  # LANTERN_CH 1: rows 3, 5, 5, 5, 3

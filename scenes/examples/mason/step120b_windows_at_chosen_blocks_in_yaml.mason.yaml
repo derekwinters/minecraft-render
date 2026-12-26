@@ -1,0 +1,18 @@
+# Refinement after step 120: the step 120 house in Mason's YAML form, its
+# windows a mapping: a wall given a list is placed at those blocks
+# (front: [3, 8]), a wall given a number has that many spread along it
+# (each side: 1), and upstairs every window is a pair, the front's at
+# blocks of their own (front upstairs: [3, 7], wide upstairs: 2). It
+# says what the line 'windows: front at 3 and 8, back at 5, 1 on each
+# side, 2 tall, front at 3 and 7 upstairs, 2 wide upstairs' says.
+site: 1x1 chunks
+buildings:
+  - name: house
+    box: {wide: 11, deep: 6, tall: 4}
+    storeys: 2
+    raised: 1 block on cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {front: [3, 8], back: [5], each side: 1, tall: 2, front upstairs: [3, 7], wide upstairs: 2}
+    roof: {style: gable, block: oak}

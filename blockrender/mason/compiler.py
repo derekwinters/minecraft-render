@@ -466,7 +466,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
                      f"{'dormers' if dormers else 'half storey' if box.upper else 'jetty'} or 'eaves above the walls'")
     if windows:                                         # no windows beside a door or a hearth
         build_windows(src, line.get('roof'), w, box, windows, doors, fire, ch, wing, stairs, roof, fail,
-                      dormers.count if dormers else (), tower.beside(box) if tower else ())
+                      dormers.count if dormers else (), tower.beside(box) if tower else (), (patio, gap))
     trim = got.get('trim')
     arched = door.cells if door and door.arched else []   # their lintel: over the arch
     lintels = [(x, y + ((x, y, z) in arched), z) for x, y, z in doors]

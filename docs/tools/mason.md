@@ -156,13 +156,22 @@ buildings:
   | `at` | `{left: 2, front: 3}`, `{corner: back right}`, `{against: house, wall: back right}`, `{over: house, wall: back right}` | `2 from left, 3 from front`, `back right`, `against the house, back right`, `over the house, back right` |
   | `door` | `{wall: front, block: oak, wide: 2, move: 1 left, arched: yes}` | `front, oak, 2 wide, 1 left of the middle, arched` |
   | `windows` | `{per wall: 2, tall: 2, wide: 1, block: glass panes, arched: yes}` | `2 per wall, 2 tall, 1 wide, glass panes, arched` |
+  | `windows` | `{front: [3, 8], back: [5], each side: 1, tall: 2, up: 2}` | `2 tall, 2 up, front at 3 and 8, back at 5, 1 on each side` |
+  | `windows` | `{between the columns: yes, front rows: [1, 9], back: [6, 9], back rows: [9], towers: [15, 21, 26], slits: yes}` | `between the columns at rows 1 and 9, back at 6 and 9 at rows 9, slits in the towers at rows 15, 21 and 26` |
   | `roof` | `{style: gable, block: oak, ridge: front to back, steep: yes, flush: yes}` | `gable, oak, ridge front to back, steep, flush` |
   | `walls` | `{block: stone bricks, foot: cobblestone, upstairs: spruce, weathered: no}` | `stone bricks, cobblestone at the foot, spruce upstairs, not weathered` |
   | `storeys` | `{count: 6, set back: 2 every 2 storeys}` | `6, set back 2 every 2 storeys` |
 
-  A mark set to `no` is `not` the mark, to turn a theme's off. Anything
-  else a line can say (a half storey, windows upstairs, a chimney) is
-  written as the line's text.
+  A mark set to `no` is `not` the mark, to turn a theme's off. In the
+  windows mapping a wall (`front`, `back`, `left`, `right`, `each side`)
+  takes a list of the blocks its windows are at (`front: [3, 8]`) or a
+  number spread along it (`front: 2`); `front rows: [1, 9]` puts that
+  wall's windows at rows; `towers: [15, 21]` the towers' (`slits: yes`
+  makes them slits); a key ending ` upstairs` is for the storeys above
+  the ground one (`front upstairs: [3, 7]`, `tall upstairs: 1`). A list
+  in a `{ }` is the one `[ ]` inside another that Mason reads. Anything
+  else a line can say (a half storey, a chimney) is written as the line's
+  text.
 - A word said more than once (a second set of towers, more stores) takes
   a list, one item per line: `tower:` then `- front left, 3 wide` and
   `- back right, 3 wide` under it.
@@ -212,7 +221,7 @@ the YAML form.
 | `jetty` | `jetty: 1 block at the front` | Optional. The storeys above the ground storey stick out this many blocks past the front wall (`1 block` may be left out), with the floor between showing underneath. `jetty: front and sides` sticks out at both sides too. `overhang:` is `jetty:`. Needs `storeys:` of 2 or more; not with a balcony or a roofed patio so far, and with `sides`, not with a wing or a chimney. |
 | `patio` | `patio: front, 3 deep, oak` | Optional (`deck:`, `porch:` and `veranda:` are `patio:`). A deck across the whole front of the box, level with its floor, this many blocks out. `front` may be left out; `left` or `right` lays it along that side wall instead, the box's whole depth, its roof falling away from the wall (`patio: left, 3 deep, roofed`; so far on a box on the ground, with nothing else against that wall). Add `steep` for a roof that climbs a block for every one, all stairs (`patio: left, 3 deep, roofed, steep`). Left out, it is 3 deep and the theme's block (plain: oak planks). Add `roofed` for a lean-to roof over it on two posts (`covered` is the same); `roofed with dark oak` makes the roof of that block, not the deck's wood, and `4 posts` adds a post either side of the front steps. Add `railed` for a fence round its edge, open at the front steps (`fenced` is the same); the posts and the railing are one fence, of the deck's wood or `railed with oak`. At the front, `3 wide` makes it a porch in the middle of the wall, at the front door, that wide, its roof and railing as wide (at least 2 wide, as wide as the door and a block each side for posts when roofed; `patio: front, 2 deep, 3 wide, roofed`; not with a balcony so far). `roofed flat` gives it a flat roof instead of a lean-to: a beam of the roof's block over the patio, level with the floor over the ground storey (as thick), or the walls' top row on a one-storey box, slabs of it on top (`roofed flat with stone bricks`; `flat` beside `roofed with ...` the same); `2 storeys tall` stands the roof by that many storeys, a giant order; `polished diorite columns` makes its posts full blocks of that block (`posts of polished diorite`, `on polished diorite pillars`). `6 polished diorite columns` (or `6 posts`, `6 columns`) stands a row of that many along its front edge instead of the corner posts, a colonnade: as far apart as fit, the same gap between each two, what is left over split between the two ends, so a door in the middle of an even row opens between the middle two (`patio: front, 2 deep, 18 wide, on the ground, roofed flat with stone bricks, 2 storeys tall, 6 polished diorite columns`; 4 keeps its meaning, the corners and beside the front steps). `on the ground` lays the deck at the ground's level, not the floor's, the front step up to the door on it (`at ground level`, `at grade`; on a box on the ground or raised). Together, a portico: `patio: front, 1 deep, 4 wide, on the ground, roofed flat with stone bricks, 2 storeys tall, polished diorite columns`. `chiseled stone brick bases and capitals` makes each column's lowest block its base and its top block its capital, of that block (`chiseled stone brick bases`, `capitals of stone bricks`, `on ... bases`, `with ... capitals` for one alone; columns only). `cornice` edges a flat roof's front row with stairs of the roof's block in place of slabs, their backs to the wall (`deepslate brick cornice` for another block; `with a cornice` the same). A band in the walls (`band at every floor`) runs along a flat roof's beam too, in the rows where it is level with it: the entablature's band. |
 | `balcony` | `balcony: front, oak` | Optional. The upper storey's floor carried out over the whole patio, with a fence round its edge and a door onto it above the front door. Needs `storeys:` of 2 or more, and a `patio:` under it or `on posts` (`balcony: front, oak, on posts`). Left out, the block is the theme's (plain: oak planks); the fence is the same wood's (oak if the block is not a wood). Only `front` so far, and it may be left out. |
-| `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). `open` in place of the block leaves each window an empty hole, no glass (`windows: 3 per wall, 2 tall, open`; `open holes`, `no glass`, `empty` and `air` are the same); trim still frames it. `arched` steps each window's top row in to a point (`windows: 2 per wall, 3 tall, 2 wide, arched`; `pointed` is the same): it needs windows 2 wide and 2 tall or more. A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. A wall may have its own number: `windows: 2 at the front, 3 at the back, 2 on each side` (`on the left`, `on the right`; `each side` is both); a wall with no number of its own takes the `per wall` one, or none. |
+| `windows` | `windows: 2 per wall, glass panes, 2 tall` | Optional. This many windows, each one block wide, in every outside wall, the wing's too, on every storey. A wall too short for that many gets as many as fit. `2 tall` makes each window 2 blocks high (`2 high` is the same); a window is at most one block less tall than a storey. `2 wide` makes each window a pair of panes side by side; a window is 1 or 2 wide. Left out, the block is the theme's (plain: glass panes) and the windows are 1 tall and 1 wide (`windows: 2 per wall`). `open` in place of the block leaves each window an empty hole, no glass (`windows: 3 per wall, 2 tall, open`; `open holes`, `no glass`, `empty` and `air` are the same); trim still frames it. `arched` steps each window's top row in to a point (`windows: 2 per wall, 3 tall, 2 wide, arched`; `pointed` is the same): it needs windows 2 wide and 2 tall or more. A number or size marked `upstairs` is for the storeys above the ground storey (`windows: 2 per wall, 2 tall, 1 per wall upstairs`); it needs `storeys:` of 2 or more. A wall may have its own number: `windows: 2 at the front, 3 at the back, 2 on each side` (`on the left`, `on the right`; `each side` is both); a wall with no number of its own takes the `per wall` one, or none. A wall's windows may go at chosen blocks in place of spread: `windows: front at 3 and 8, back at 5, 2 tall` (`front at 2, 5 and 8`; `each side at 4`), counted along the wall from the box's front left corner as the `at:` line counts, x along the front and back, z along the sides (0 the corner; a pair's lower block), on every storey; one off the wall's run between its corners, or on the ground storey's door or hearth, is a mistake; marked `upstairs` for the storeys above (`front at 3 and 7 upstairs`). `between the columns` puts the front's windows in the middle of each gap between a roofed front patio's columns or posts but the door's (`windows: iron bars, 2 tall, 2 wide, between the columns`). `2 up` starts each window two rows up from the floor in place of one, over a base course (`2 up upstairs` for the storeys above; a window's up and tall at most the storey's height). A wall's windows may go at rows in place of one a storey: `left at rows 2 and 7` (each counted up from the ground storey's walking level, row 0, to the window's lowest block; as tall as the windows of the storey it is in, which it must fit), at the blocks the wall is placed at (`front at 3 and 8 at rows 1 and 9`, `between the columns at rows 1 and 9`), else the wall's number or one in its middle. `slits in the towers at rows 15, 21 and 26` cuts a slit a block wide in the middle of each tower's two outer faces at each row, as tall as the windows upstairs, a solid tower's too, in place of the towers' windows storey by storey (`in the towers at rows ...`: as wide as the windows upstairs; not on a corbelled turret). A tower's walls take the wall's number or the `per wall` one, never the box's blocks. |
 | `trim` | `trim: deepslate bricks` | Optional. `trim: yes` takes the theme's block. A lintel of this block over every door, window and hearth, and a sill under every window, on every storey and every wall (the wing's too). It replaces only wall (the walls' block, the foot or the walls upstairs), never a corner post, a beam or the roof. Needs a door, windows or a hearth. `lintel:` and `sill:` point here. |
 | `roof` | `roof: gable, oak` | Optional. A roof on the box: a style and a block. The styles are `gable` (two slopes and a ridge), `hip` (all four sides slope) and `shed` (one slope, rising to the back, one block for every two back; `roof: shed, high at the back, oak` says so, and `high at the front` turns it to rise to the front), `flat` (one layer of slabs, or over a floor under the roof that floor itself, the deck; `roof: flat, oak, parapet` puts a low wall round it, and `crenellated` merlons on that wall, every other block: `roof: flat, oak, parapet, crenellated`, or `crenellated parapet`; `battlemented`, `castellated` and `with battlements` are the same; the merlons are counted from each corner of its wall, or `merlons on even blocks` stands them on the site's even x along the front and back and even z along the sides (`merlons on odd blocks` the others), the same on a tower's or a walk's line; `parapet 2 tall` makes it 2 rows of wall (1 to 4; `a 2 high parapet` the same); `polished diorite coping` lays a slab of that block on every column of the parapet, on each merlon and on the parapet between them, the terraces' parapets too (`coping` alone: the walls' own slab; `coped with polished diorite`, `a coping of polished diorite` the same); `corbelled 1 out` steps the deck a block out all round on a course of corbels, the parapet on its edge (`corbelled out 1`; `on deepslate brick corbels` or `corbelled 1 out on deepslate bricks` names their block, the walls' if left out; not with a wing or a tower so far); `parapet on polished diorite corbels` stands the parapet itself a block out on a course of those stairs in the walls' top row, the deck the box's own size, and runs on round towers standing out (`parapet on corbels`: the walls' stairs; not with `corbelled 1 out`, a wing or a plan); `spire of deepslate tiles` stands a spire in the middle of its deck, the deck less the parapet and a walk of one round it, or `12 wide`; `drum 14 tall` stands it on a hollow drum of the walls that many rows high, `on a drum 14 tall` is the same; left out, the spire's block is the theme's roof block) and `spire` (a tall point, stepping in a block every two rows, on a square box of odd width with no wing; `cone` is the same). `3 rows a ring` makes a spire or cone climb that many rows to each ring in place of two, a steeper point (1 to 4; `1 row a ring` a low cap; on a spire on the deck too: `spire of deepslate tiles, drum 4 tall, 3 rows a ring`). `solid` fills a sloping roof or a spire with its full block under its slopes, no attic left inside (`roof: spire, deepslate tiles, solid`; on a flat roof, its spire on the deck: `roof: flat, stone bricks, parapet, spire, drum 14 tall, solid`; `filled` the same; not a flat roof alone). `hipped` is `hip` and `lean-to` is `shed`. The block is made into stairs and slabs for you (`oak`, `oak planks` and `oak stairs` all mean oak stairs and slabs; `deepslate tiles` and `stone bricks` work the same way), so it must be a block the game has both of: `roof: gable, stone` says "there are no slabs of 'stone'". Left out, it is the theme's (plain: oak). Add `crow-stepped` to a gable for crow-stepped gables: each end wall carried up through the roof a block above its slope, stepped, with no verge (`roof: gable, deepslate tiles, steep, crow-stepped`; `crow stepped`, `with crow steps`, `stepped gables` and `corbie-stepped` are the same). `crow-stepped with polished diorite` caps each step in that block (`of polished diorite` is the same). Add `steep` for a roof that climbs twice as fast (`roof: gable, deepslate tiles, steep`, or `roof: steep gable, deepslate tiles`); not on a flat roof. `not steep` keeps a theme's steep roof gentle. Add `eaves above the walls` to a gable, hip or shed roof to start it a row higher, its first row of stairs over the walls' top row instead of level with it, the walls carried up a row to meet it (`eaves over the walls`, `eaves a row up` the same; not with dormers, a half storey or a jetty so far). Add `flush` for a roof with no overhang, its eaves and gable ends in line with the walls (`roof: hip, deepslate tiles, flush`; `no overhang`, `no eaves`, `flush eaves` and `flush with the walls` are the same); `flush at the back and sides` takes it off those sides only (`flush at the sides`: the left and right; `overhang at the front` says the same as `flush at the back and sides`: only the sides named keep their overhang); not with a parapet; on a spire, `flush` all round only, the spire springing from the walls with no eave; over a round or octagonal plan (`plan:`), the spire is a cone of rings of its shape. A gable or hip roof's ridge runs along the box's longer side; `ridge front to back` turns it so a gable faces the front, and `ridge side to side` keeps it across the front whatever the box's shape (`left to right` and `back to front` also work). A wing's roof is the same style, unless the line adds `shed on the wing` (`roof: gable, oak, shed on the wing`): then the wing, which must have fewer storeys than the box, gets a lean-to against the box's wall. |
 | `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
@@ -1749,7 +1758,7 @@ wording it could take:
 
 | Missing | Suggested Mason |
 |---|---|
-| A window beside a door (the Python back wall's x = 7) | `windows: ..., next to the doors` |
+| ~~A window beside a door (the Python back wall's x = 7)~~ | done, step 120: `back at 3 and 6` (x 7 and 10; the landing still closes x 5) |
 | A window beside a stair or landing (the Python stair passes its back windows) | `windows: ..., over the stairs` |
 | Steps two wide at the porch (the Python porch's x = 7 and 8, for a door at 8) | `porch: ..., 2 wide steps` |
 | A porch roof running one block past each side of the deck | `porch: ..., roofed with dark oak, past the sides` |
@@ -1862,8 +1871,8 @@ What differs, or the Python armory has that Mason can't say yet:
 |---|---|
 | The forge stack 3 deep, standing on the wall from the eaves up over a 2-wide flue; Mason's is 1 deep, inside against the back wall from the ground (Greymantle 73), over one fire | `chimney: back, ..., on the wall` |
 | The forge hood: masonry over the whole hearth row inside, with a corbelled lip, blast furnaces and two lava pots in it | later: a `room:` word, or `chimney: ..., with a hood` |
-| Windows a row higher (y 2..3; Mason's start a block above the floor, y 1..2) | `windows: ..., 2 up` |
-| The front windows at x 5 and 10, either side of the door alike; Mason spreads them to x 5 and 11 | `windows: ..., 2 from each corner` |
+| ~~Windows a row higher (y 2..3)~~ | done, steps 120 and 121: `windows: 2 tall, 2 up, front at 2 and 7, each side at 4` |
+| ~~The front windows at x 5 and 10, either side of the door alike~~ | done, step 120: `front at 2 and 7` |
 | A lintel over the door only (Mason's trim puts lintels and sills on the windows too) | `trim: chiseled stone bricks, over the doors` |
 | The textured variant: buttresses, a battered plinth, corbelled eaves | `walls: ..., buttresses at the sides` |
 | The tie beams, lanterns, anvils, racks, furnaces and storage | later: a `room:` word (#172) |
@@ -1913,8 +1922,8 @@ What differs, or the Python kitchen house has that Mason can't say yet:
 | Missing | Suggested Mason |
 |---|---|
 | The gable walls rising through the roof's end columns (the Python's roof stops inside them); Mason's flush roof covers them | `roof: gable, flush, gable walls through` or a crow-step word later |
-| The left wall's window a pair (z 5..6) beside single windows elsewhere; Mason's windows are all 1 wide or all pairs on a storey, so it has one at z 6 | `windows: ..., 2 wide on the left` |
-| The back window at x 3, by the corner; Mason spreads it to x 6 | windows placed each on its own |
+| ~~The left wall's window a pair (z 5..6) beside single windows elsewhere~~ | done, step 120: two single panes side by side, `left at 3 and 4` |
+| ~~The back window at x 3, by the corner; Mason spreads it to x 6~~ | done, Greymantle 74: `windows: ..., back at 1, left at 3 and 4` |
 | Door surrounds of accent A (a frame round each door), window sills of accent B | `trim: ..., round the doors`; `trim: ..., sills only` (#168) |
 | The cap's campfire in a ring of trapdoors, and its accent row under the slabs (Mason's top row is the stack's stone) | `chimney: ..., capped, smoking` |
 | The smoker, counters, serving table, loft worker room and stores | later: a `room:` word (#172) |
@@ -1974,7 +1983,7 @@ What differs, or the Python lava house has that Mason can't say yet:
 | The vent stack a block in from the back wall (z 11) and only from the roof deck up, over an iron-bar grate; Mason's breast stands against the wall (z 12) from the floor | `chimney: inside, back, 2 wide, 1 in from the wall, from the roof` |
 | The vent's cap a campfire in a ring of trapdoors on y 19 (Mason's is slabs on y 19) | `chimney: ..., capped, smoking` |
 | The back wall's upper pair (x 7..8), which Mason leaves out because it would open onto the breast | follows from the stack a block in |
-| Upper side windows 3 wide by the viewing holes (z 4..6); Mason's are pairs | `windows: ..., 3 wide` |
+| ~~Upper side windows 3 wide by the viewing holes (z 4..6)~~ | done, step 120: single panes side by side, `each side at 2, 3, 4, 8 and 9 upstairs` |
 | Accent B door jambs; accent A window jambs; chiseled lintels | `trim:` words |
 | A stair along the back wall; Mason keeps the ladder (a `stairs:` line puts the flight on the left wall, over the left window) | `stairs: ..., along the back` |
 | The cauldrons, dripstone and lava, the curbs, the railed viewing holes in the gallery floor, the smelting hall, lanterns | later: a `room:` word (#172), `floor: ..., holes ...` |
@@ -2023,7 +2032,7 @@ What differs, or the Python keep has that Mason can't say yet:
 | The pyramid 3 rows a ring with no eave, ending on a 4 x 4 iron layer and beacons at y 99; Mason's steps 2 rows a ring from an eave a block out to a 2 x 2 point of tile walls at y 98 (solid as the Python's since step 115: `drum 14 tall, solid`) | `spire of deepslate tiles, 3 rows a ring, on iron` |
 | The panels between the pilasters recessed 1 (the walls 3 thick are done, step 109: `walls: 3 thick`) | `corners: ..., standing out` with pilasters 3 wide |
 | The gatehouse: a 12-wide frontispiece with flanking towers, a 4-wide gate under a portcullis, doors 3 in; Mason's is an arched double door | a `gate:` word |
-| Arrow slits in the base tier, the Gothic windows only above, placed in pairs by column and with sills; Mason's windows are on every storey, spread along each wall | `windows: ..., none in the first tier`; slits |
+| Arrow slits in the base tier (open holes beside glass windows); the Gothic windows only above, in pairs by column (sayable since step 123: `each wall at 7 and 15 at rows 26, 38, 50 and 62`, 0.73 of the cells shared; not yet written, see Greymantle 74) | open slits beside glazed windows; one set of blocks a tier |
 | The corner pinnacles with lanterns on each walk, the diorite coping, string courses, quoins, the plinth row on each tier | trim and decor words |
 | Stairs: the Python keep has floors only; Mason's ladder climbs each tier on a pier | `stairs:` with set-backs |
 
@@ -2164,7 +2173,7 @@ What differs, or the Python butcher has that Mason can't say yet:
 | The rubble mix (cobblestone, stone, andesite, mossy stone bricks) and the deepslate brick band at the smokehouse's top | `walls: rubble of ...`; a band at the top |
 | The 3 x 3 stack round the flue over both roofs, the flue in the wall; Mason's breast stands outside the wall from the ground | `chimney: ..., 3 deep over the roof` |
 | The valley between the roofs closed with full tiles (x 9, Y 100); Mason leaves a notch | follows from a roof meeting another |
-| The window in the west wall at z 6 and the loft's at Y 98; Mason spreads it to z 7, a block above the floor | windows placed each on its own |
+| The loft's window at Y 98, level with its floor (the west wall's at z 6 done, Greymantle 74: `left at 3`) | `windows: ..., 0 up upstairs` |
 | The walled back yard with its double gate, the hoist, the meat, the smoker feed, racks and the rooms | `yard: ..., walled at the back`; decor; a `room:` word |
 
 ## Toward greymantle: the stable
@@ -2214,7 +2223,7 @@ What differs, or the Python stable has that Mason can't say yet:
 |---|---|
 | The loft's front above the lintel: spruce planks between the posts (y 3..4); Mason's floor edge is the walls' stone (y 3) and the top beam spruce (y 4) | `walls: ..., spruce planks over the open front` |
 | The tack bay's door in the open front (x 3) and a gate pair in each stall | an open wall has no door so far: `door: front, in the open front` |
-| The back windows over each stall's first block (x 5, 8, 11); Mason spreads them to 4, 8 and 11 | windows placed each on its own |
+| ~~The back windows over each stall's first block (x 5, 8, 11)~~ | done, Greymantle 74: `windows: back at 3, 6 and 9` |
 | The lantern posts beside the paddock gate (#209) | `yard: ..., gate between lantern posts` |
 | The hay door in the west gable; the tack partition, stall dividers, hay, troughs, lanterns, the ladder at the front | decor; later a `room:` word |
 | The trampled coarse dirt 2 deep in front of the stalls (x 3..13, z 21..22) and the grazed patches of it in the paddock (#211) | `yard: ..., coarse dirt 2 deep in front of the stable` |
@@ -2322,7 +2331,7 @@ What differs, or the Python stonemason has that Mason can't say yet:
 | The vault's deepslate tile course, diorite band and cornice, its polished deepslate floor (Mason's is the walls' deepslate bricks) | `cellar: ..., deepslate tile foot, polished diorite band` (the walls line's words, on the cellar) |
 | The stair down under the back wall, through a vestibule and one iron door; Mason's way down is a ladder in the back right corner | `cellar: ..., stairs down` (#216) |
 | The golem storage: chest columns on a sunken strip, the inner spine, copper chests, hopper columns | decor; later a `room:` word |
-| The back's windows at x 4, 7, 8 and 11 (7 and 8 a pair); Mason spreads four to 4, 6, 9 and 11. The left side's at z 4 and 6; Mason's at 5 and 10 | windows placed each on its own |
+| ~~The back's windows at x 4, 7, 8 and 11 (7 and 8 a pair); the left side's at z 4 and 6~~ | done, Greymantle 74: `windows: 2 tall, front at 2 and 9, back at 2, 5, 6 and 9, left at 2 and 4, right at 3 and 8` |
 | The door's polished diorite surround and chiseled lintel, the torches beside it | `door: ..., framed with polished diorite` |
 | A deepslate brick lintel over each window, no sill | `trim: deepslate bricks, lintels only` (#168's other half) |
 | The cobblestone apron in front of the door (Mason's lane is gravel all round) | `yard: ..., cobblestone in front` |
@@ -2384,7 +2393,7 @@ What differs, or the Python logging hut has that Mason can't say yet:
 | The log yard's roof runs on past the hut's front to the plot's edge, over the front yard (z 2..4 here), its posts one in from the back and at that front end | `patio: left, ..., 3 past the front` (#212) |
 | The loading door on the log yard side is a pair (2 wide), the front door single; Mason's `2 wide` is for every door on the line | `doors: front, left 2 wide` (#213) |
 | The posts are dark oak logs (role `timber`); Mason's are fence of the deck's wood (oak, for coarse dirt) | `patio: ..., dark oak log posts` (#217) |
-| Windows from y 2 (a row over the base course); Mason's start a row above the floor, y 1. The front's at x 7 and 11; Mason spreads them to 7 and 12. The side's at z 8; Mason's at 9 | `windows: ..., 2 up` (#215); windows placed each on its own |
+| ~~Windows from y 2 (a row over the base course), the front's at x 7 and 11, the side's at z 8~~ | done, steps 120 and 121: `windows: 2 tall, 2 up, front at 2 and 6, right at 3` |
 | The stack a block wide inside the back wall, its diorite cap block at y 10 and a campfire on it; Mason carries the back wall up with it and caps it with a slab at y 12 | `chimney: ..., 1 wide, not the wall` |
 | The cellar's stair in a vestibule down the west wall, its iron door, the golem storage | `cellar: ..., stairs down` (#216); decor |
 | Spruce tie beams and lanterns, shutters, flower pots, the door's lintel and torches; the sawmill, axe rack, log stacks, hand cart, chopping blocks, sawbuck and lantern posts | decor |
@@ -2435,7 +2444,7 @@ What differs, or the Python hall has that Mason can't say yet:
 |---|---|
 | The ridges are rows of full slate blocks; Mason's are stairs (the hall's even span) and slabs (the bay's odd one) | `roof: gable, full ridge` |
 | A lancet 4 tall in each bay side wall; Mason gives a wing's walls the `per wall` number only | `windows: ..., 1 on the wing's sides, 4 tall on the wing` (#219) |
-| The windows from y 2, over the 2-row plinth; the front's at x 4 and 10, Mason's at 5 and 10; a 2-wide window in each hall side wall | `windows: ..., 2 up` (#215); windows placed each on its own |
+| ~~The windows from y 2, over the 2-row plinth; the front's at x 4 and 10; a 2-wide window in each hall side wall~~ | done, steps 120 and 121: `windows: 2 tall, 2 up, front at 1 and 7, each side at 2 and 3` |
 | The plinth 2 rows; the quoins every other 2 rows; the diorite band on the hall's wall top, the blackstone band on the bay's | `walls: ..., cobblestone at the foot 2 high`; `corners: ..., every other 2`; a band at the top (#214) |
 | Two-step buttresses on the bay's sides and back | buttresses (#197) |
 | The vault's ceiling a slab, its floor at y -7; the 6-tread stair down from the portal floor | the cellar's ceiling; `cellar: ..., stairs down` (#216) |
@@ -2496,7 +2505,7 @@ What differs, or the Python tower house has that Mason can't say yet:
 | Missing | Suggested Mason |
 |---|---|
 | ~~Long and short quoins (2 blocks, turning every 3 rows)~~ | done, step 107: `corners: polished diorite, quoins 3 high`, cell for cell |
-| The side windows flank the breast at z 6 and 9 on every storey; Mason spreads them to z 6 and 10 below, z 5 and 11 above (clear of the breast); the ground floor's are open slits | windows placed each on its own; `open` for one wall's windows |
+| The ground floor's side windows are open slits (the side windows at z 6 and 9 on every storey, the front and back x 6 and 9 upstairs, done, Greymantle 74) | `open` for one storey's windows |
 | The stack a block wide inside the wall from the roof up; Mason's breast runs from the floor with the wall carried up behind it | `chimney: ..., 1 wide, not the wall` |
 | The turrets are built before the roof, so the gables' steps cut their spires; Mason hangs them after, whole. Their inner corner is hollow over the eaves | a choice, said if the owner wants the Python's |
 | The ridge's top rows are full slate on the Python, stairs on Mason; its spires end in a fence finial | `roof: gable, full ridge` |
@@ -2558,7 +2567,7 @@ What differs, or the Python small bank has that Mason can't say yet:
 | The coping slabs on the towers' merlons | #210 |
 | The portico's entablature and cornice from tower to tower (x 5..10, Mason's 6..9), the steps beside the columns and the lanterns (its bases, capitals, cornice and band done, step 108) | `patio: ..., 6 wide` with the columns placed |
 | The band under the towers' tops (Y 116), a coping on the parapet; the andesite quoins (every other row on the towers' corners) are written, step 107b, but over the bands, where Mason's band wins | #210 |
-| No windows on the vault floor, the front's pair over the door on the first floor only; Mason's windows are the same on every storey above the ground | windows storey by storey |
+| ~~No windows on the vault floor, the front's pair over the door on the first floor only~~ | done, step 123: `front at 4 at row 7, back at 4 at rows 1 and 7, ...`; the towers' slits, step 123b |
 | ~~The towers solid~~ | done, step 115: `tower: ..., solid` |
 | The trading desk and tellers, the storage, the counting room, the vault and its door, the stairs | later: a `room:` word (#172), `stairs: ..., turning` |
 
@@ -2733,7 +2742,7 @@ What differs, or the Python lighthouse has that Mason can't say yet:
 |---|---|
 | The skirt of cobblestone stairs round the foot, the setback ledge of stone brick stairs, the diorite bands | a foot `skirt`; a ledge on a set back; bands at chosen rows |
 | ~~The cottage's eaves a row over its walls~~ | done, step 117: `cottage roof: ..., eaves above the walls` |
-| The slit windows one per tread, following the stair (Mason's one per wall) | windows that follow the stairs |
+| The slit windows across a floor or with the stair just inside (the rest at the Python's rows on each face, done, Greymantle 74: `front at rows 5, 11, 17 and 25, ...`) | windows that follow the stairs |
 | The stair's slab landings (`LANDING_HALF`; Mason's are full blocks) | `stairs: ..., slab landings` |
 | The lamp, pedestal and chain, the finial wall (Mason's cap ends in a block; its rings 5, 3 and 1 a row each since step 119: `lantern roof: spire, deepslate tiles, flush, 1 row a ring`) | a finial word; decor |
 | The rooms' furniture, the path, the headland, cliff and sea | a `room:` word (#172); a path in the yard; terrain |
@@ -2989,7 +2998,7 @@ its error messages) and how it is built (where its blocks go).
 | `patio.py` | `patio:`: the deck and the roof over it. |
 | `balcony.py` | `balcony:`: the floor carried out, its fence and its door. |
 | `stairs.py` | `stairs:`, and the ladder it replaces: a straight or turning flight, or winding stairs round the walls or a newel; outside stairs up a set-back tier's sides (`outside_tiers`, `build_outside`). |
-| `windows.py` | `windows:`: how many fit in each wall, and what they keep clear of. |
+| `windows.py` | `windows:`: how many fit in each wall, and what they keep clear of; windows at chosen blocks, rows and between the columns. |
 | `trim.py` | `trim:`: lintels and sills. |
 | `roof.py` | `roof:`: every style by one rule, flush or with eaves, and the merlons on a parapet. |
 | `dormers.py` | `dormers:`: spreading the dormers along a slope's wall, and building each. |
@@ -8966,3 +8975,206 @@ its top and cap rows are as they were; the fire is in its foot.
 Not yet: the hood 6 wide and 2 deep over the hearth row, the stack in the
 wall's own plane above the eaves (Mason's a block in), the blast furnaces
 and lava pots. No other file's blocks changed.
+
+### Step 120: windows at chosen blocks
+
+Let a wall's windows go where the line says, in place of spread evenly
+(#258): `step120_windows_at_chosen_blocks.mason` is the step 35 house
+made 11 wide and two storeys with `windows: front at 3 and 8, back at 5,
+2 tall`: the front's windows 3 and 8 blocks from the box's front left
+corner (x 5 and 10), the back's 5, on both storeys, none in the sides.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `front at 3 and 8` | yes | The wall, then where: the same `at` as `at: 3 from left`, and short. |
+| `front at 2, 5 and 8`, `each side at 4`, `each wall at 7 and 15` | yes, the same | A list keeps its commas and `and`; `each side` is both sides, `each wall` all four. |
+| `front at 3 and 7 upstairs` | yes | As every other part of the line marked `upstairs`. |
+| `windows at x 5 and 10` | no | The site's x moves when the building does; counted from its own corner, a building keeps its windows wherever it stands. |
+| `3 from the left at the front` | no | Longer, and `left` reads as the left wall. |
+
+| Choice | Why |
+|---|---|
+| counted from the box's front left corner (0), x along the front and back, z along the sides | One frame for every wall, the frame `at:` and the Python modules use; the back is not counted from its own left as seen from behind. |
+| a pair's lower block | As a door pair's. |
+| no block kept beside a door | A placed window is where the line says; Python modules often have one beside the door. One on the ground storey's door or hearth, or off the wall's run between its corners, is a mistake. |
+| on a storey set back past it, left out | The upper wall is shorter: the line still says one set of blocks. |
+| a tower's walls ignore the blocks | They are the box's; a tower takes the wall's number or `per wall`. |
+
+### Refinement after step 120: in YAML
+
+`step120b_windows_at_chosen_blocks_in_yaml.mason.yaml` is the step 120
+house in Mason's YAML form, its windows a mapping: `windows: {front: [3,
+8], back: [5], each side: 1, tall: 2, front upstairs: [3, 7], wide
+upstairs: 2}`. A wall given a list is placed at those blocks; given a
+number, that many are spread along it; a key ending ` upstairs` is for
+the storeys above. It reads as the line `2 tall, front at 3 and 8, back
+at 5, 1 on each side, 2 wide upstairs, front at 3 and 7 upstairs` and
+builds the same blocks; `python -m blockrender.mason to-yaml` writes any
+line as its text, so every file still round-trips.
+
+| Choice | Why |
+|---|---|
+| `[3, 8]` a list, `2` a number | YAML already tells the two apart, so a wall needs no second key. |
+| a `[ ]` in a `{ }` | The one nesting the YAML reader now takes (yaml_subset.py); a `{ }` in a `{ }` or a `[ ]` in a `[ ]` is still refused. |
+
+The parsed model: `Windows` has new fields `at` ({wall: [blocks]}), `rows`
+({wall: [rows]}, `towers` too), `up` (1), `columns`, `slits` and
+`heights` ({(x, y, z) of each window's lowest block: how tall}, set when
+built; trim reads it); `Windows.at_of(storey, wall)` gives a wall's
+blocks; `count(storey, wall, placed=True)`. Reading: in `read_windows`
+(`_join_lists`, `_placed`); the YAML mapping in yaml_form.py `_windows`.
+Building: geometry.py's `_spread` now hands its panes to `_panes`, which
+placed windows use too (windows.py `_spots`). The Build is unchanged.
+Every earlier file still compiles to exactly the same blocks.
+
+### Step 121: windows a row higher
+
+Start the windows two rows up from the floor (#215):
+`step121_windows_up_over_a_base_course.mason` is the step 120 house 5 tall
+on a base course of polished andesite (`walls: stone bricks, polished
+andesite at the foot`) with `windows: front at 3 and 8, back at 5, 2 tall,
+2 up`: each window from y 3, the floor at y 1, a row of wall over the
+course, on both storeys.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `2 up` | yes | #215's wording; with `2 tall` it reads as the window's place and size. |
+| `2 up upstairs` | yes | As `2 tall upstairs`. |
+| `from the second row` | no | Longer, and `row` already counts from the walking level in `at rows`. |
+
+| Choice | Why |
+|---|---|
+| counted from the storey's walking level, 1 the old start | So `1 up` is what every file already builds. |
+| up and tall at most the storey's height | The window stays under the floor over it. |
+
+### Step 122: windows between the columns
+
+`step122_windows_between_the_columns.mason` is the step 108b house, a long
+block, with `windows: iron bars, 2 tall, 2 wide, between the columns`: a
+pair of iron bars in the middle of each gap of its colonnade but the
+door's (x 9, 12, 18 and 21), on each storey whose front wall is behind
+them, as the greymantle large bank's.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `between the columns` | yes | What the window is placed by; the patio line names its columns. |
+| `between the posts` | no | The posts of a patio stand in the same places; one wording. |
+| `front between the columns` | yes, the same | The columns stand in front of the front wall only. |
+
+| Choice | Why |
+|---|---|
+| the door's gap left out, on every storey | The Python bank's first floor keeps it wall too. |
+| the lower block when a gap can't centre it | As a door pair's. |
+| needs a roofed front patio | Its posts are what the line counts from. |
+
+### Step 123: windows at rows
+
+`step123_windows_at_rows.mason` is the step 89b tower with `windows: glass
+panes, 2 tall, front at rows 6 and 11, left at rows 2 and 7, back at rows
+2 and 12, right at rows 1 and 10`: each face's windows at the rows the
+line says, counted up from the walking level (row 0) to each window's
+lowest block, not one a storey; they climb round the tower with its
+stair, as the greymantle lighthouse's slits.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `left at rows 2 and 7` | yes | The wall, then where up it: the same `at` as the blocks. |
+| `front at 3 and 8 at rows 1 and 9` | yes | Both: those blocks, at those rows. |
+| `between the columns at rows 1 and 9` | yes | The same, from the columns. |
+| `at y 3 and 8` | no | The site's y moves with a raised box or a cliff; rows are the building's. |
+
+| Choice | Why |
+|---|---|
+| row 0 the ground storey's walking level | `2 up` counts from it too; a tower's `31 tall` from its foot. |
+| as tall as the windows of the storey it is in, which it must fit | A window across a floor is a mistake: the message names the storey's rows. |
+| the wall's number or one in its middle when no blocks are said | A row needs a window; one is the plain case. |
+| clear only of a door on that storey | A window over the door, upstairs, is where many towers have one. |
+
+### Refinement after step 123: slits in the towers
+
+`step123b_slits_in_the_towers.mason` is the step 115 house with `windows:
+1 per wall, iron bars, 2 tall, slits in the towers at rows 6, 11 and 16`:
+a slit of iron bars a block wide in the middle of each solid tower's two
+outer faces at each row, cut into the masonry, as the greymantle large
+bank's.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `slits in the towers at rows 6, 11 and 16` | yes | The windows line says the windows; the towers are where. |
+| `in the towers at rows ...` | yes | Windows as wide as those upstairs. |
+| `tower windows: slits at rows ...` | no | A word for one part of another word: `tower` is a word, so `tower windows:` would read as a building called "tower"; one place for windows (step 13's choice). |
+| `tower: ..., slits` | no | The windows line already says the block and how tall (step 75's choice). |
+
+| Choice | Why |
+|---|---|
+| the two outer faces, the sides the tower's corner names | Its other faces are against the box or hidden by it. |
+| in place of the towers' windows storey by storey | One way for a tower's windows on a line. |
+| as tall as the windows upstairs | A slit is in a tower, above the ground storey. |
+| not on a corbelled turret | Its rows start high on the wall; not needed yet. |
+
+The Build is unchanged. Every earlier file still compiles to exactly the
+same blocks.
+
+### Greymantle 74: windows where the Python modules have them
+
+Steps 120 to 123b put fourteen modules' windows where their Pythons
+have them:
+
+- the **large bank**: `windows: iron bars, 3 tall, 2 wide, 2 tall upstairs,
+  between the columns at rows 1 and 9, back at 6, 9, 15 and 18 at row 9,
+  slits in the towers at rows 15, 21 and 26` and `trim: polished
+  andesite` (the quoin blocks over and under each barred window): every
+  one of its 104 iron bars cell for cell;
+- the **tall tower house**: `each side at 3 and 6, front at 2 and 5
+  upstairs, back at 2 and 5 upstairs`, flanking the breast as the Python's;
+- the **stonemason**: `front at 2 and 9, back at 2, 5, 6 and 9, left at 2
+  and 4, right at 3 and 8`, the back's pair beside the door;
+- the **Nether portal hall**: `2 up, front at 1 and 7, each side at 2 and
+  3`, its side windows a pair of single panes;
+- the **logging hut**: `2 up, front at 2 and 6, right at 3`;
+- the **lighthouse**: each face's windows at the Python's slit rows, where
+  no stair is just inside and the cottage doesn't stand;
+- the **small bank**: `front at 4 at row 7, back at 4 at rows 1 and 7, each
+  side at 4 at rows 1 and 7, slits in the towers at row 19`, every iron bar
+  cell for cell;
+- the **armory** (`2 up, front at 2 and 7, each side at 4`), the
+  **apothecary** (`2 tall, front at 1 and 5, left at 2`), the **kitchen
+  house** (`back at 1, left at 3 and 4`), the **butcher** (`left at 3`),
+  the **stable** (`back at 3, 6 and 9`), the **lava house** (`each side at
+  2, 3, 4, 8 and 9 upstairs, front at 5 and 6 upstairs, back at 5 and 6
+  upstairs`, its 3-wide upper windows as single panes side by side) and the
+  **cottage** (`back at 3 and 6`; its YAML twin `windows: {per wall: 2,
+  back: [3, 6], each side upstairs: 1, tall: 2}`).
+
+| Shared with the Python (from the walking level up) | Before | After |
+|---|---|---|
+| bank (large) | 5378 of 6228 cells (0.86), 3397 the same block | 5378 of 6228 (0.86), 3549 the same |
+| tall tower house | 1588 of 1918 (0.83), 1043 the same | 1588 of 1918 (0.83), 1074 the same |
+| stonemason | 608 of 673 (0.90), 446 the same | 608 of 673 (0.90), 459 the same |
+| Nether portal hall | 490 of 636 (0.77), 248 the same | 490 of 636 (0.77), 258 the same |
+| logging hut | 346 of 526 (0.66), 315 the same | 346 of 526 (0.66), 325 the same |
+| lighthouse | 677 of 881 (0.77), 360 the same | 677 of 881 (0.77), 384 the same |
+| bank (small) | 1845 of 2033 (0.91), 1193 the same | 1845 of 2033 (0.91), 1221 the same |
+| armory | 372 of 538 (0.69), 248 the same | 372 of 538 (0.69), 255 the same |
+| apothecary | 402 of 623 (0.65), 132 the same | 402 of 623 (0.65), 135 the same |
+| kitchen house | 611 of 719 (0.85), 436 the same | 611 of 719 (0.85), 442 the same |
+| butcher | 415 of 596 (0.70), 258 the same | 415 of 596 (0.70), 260 the same |
+| stable | 279 of 462 (0.60), 204 the same | 279 of 462 (0.60), 205 the same |
+| lava house | 1038 of 1334 (0.78), 760 the same | 1038 of 1334 (0.78), 764 the same |
+| cottage | 385 of 492 (0.78), 350 the same | 385 of 492 (0.78), 352 the same |
+
+Not used: the enchanting tower's windows are already one in each face's
+middle; placed at rows, with none over the door or in the enchanting
+room, it shares no more (457 the same either way), and its purple glass
+in the top room is a block of its own. Not kept: the **ward keep**'s
+`each wall at 7 and 15 at rows 26, 38, 50 and 62` (its Gothic pairs from
+`WIN_SILL` 2 on the middle and upper shafts, none in the base tier)
+shares 14492 of 19914 cells (0.73) and 8722 the same block to 13988 of
+19898 (0.70) and 8416, but its render script labels a ground-storey
+window, which it would no longer have; it waits for that label to move.
+Not yet: the keep's upper shaft pairs at blocks of their own, its base
+tier's open slits beside glass windows; the tall
+tower house's ground floor slits open (one block a line); the
+lighthouse's slits across a floor or behind the stair; the butcher's
+loft windows level with its floor (`0 up`); the cottage's back window
+over the stair's landing. No other file's blocks changed.

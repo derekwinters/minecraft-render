@@ -4,6 +4,10 @@ cauldron_hall form, its sizes in styles/greymantle.json), which is not
 changed. Both are in the house's own frame (the Python's turn 0: the door at
 the front), y 0 the walking level.
 
+Shared blocks from the walking level up: 1038 of 1334 cells (0.78) hold a
+block in both, 764 the same block (760 before Greymantle 74 put its upper
+windows at the Python's blocks).
+
     python -m pytest -q tests/test_mason_lava_house.py
 """
 import json

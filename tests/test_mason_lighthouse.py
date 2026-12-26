@@ -4,7 +4,8 @@ the constants at its top), which is not changed. Mason's site is the
 Python's x + 8, z + 15, its y 0 the clifftop's walking level TOP.
 
 Shared blocks from the walking level up: 677 of 881 cells (0.77) hold a
-block in both, 360 the same block (676 of 911, 339 the same, before step
+block in both, 384 the same block (360 before Greymantle 74 put each
+face's windows at the Python's slit rows; 676 of 911, 339 the same, before step
 119's lantern cap a row a ring; 623 of 945, 0.66, and 288 the same
 before step 117 put the cottage's eaves above its walls).
 

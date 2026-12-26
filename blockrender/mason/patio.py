@@ -305,6 +305,17 @@ def build_flat_patio_roof(src, n, w, box, patio):
     return rows[0]
 
 
+def patio_post_xs(patio, gap):
+    """The x of each post (or column) along a front patio's edge, left to
+    right, as roof_and_posts stands them (`gap`: the front steps' x)."""
+    x0, x1 = patio.x0, patio.x1
+    if patio.post_count not in (2, 4):                  # a colonnade: evenly along the front edge
+        n_, step = patio.post_count, (x1 - x0 + 1) // patio.post_count
+        first = x0 + (x1 - x0 + 1 - (n_ - 1) * step - 1) // 2
+        return [first + k * step for k in range(n_)]
+    return sorted({x0, x1} | ({min(gap) - 1, max(gap) + 1} if patio.post_count == 4 else set()))
+
+
 def build_patio_roof(src, n, w, box, patio, gap):
     """The patio's roof and posts (see roof_and_posts), then each column's
     base and capital: its lowest and top blocks of their own blocks."""
