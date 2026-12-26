@@ -257,3 +257,18 @@ def shields(f, hull, h, us, blocks=('spruce_trapdoor', 'dark_oak_trapdoor')):
         b = blocks[i % len(blocks)]
         f.put(u, h, w + 1, b, open=True, facing='-v')
         f.put(u, h, -w - 1, b, open=True, facing='+v')
+
+
+def lateen(f, u_mast, fwd, aft, h_foot, color='white_wool', spar='spruce_stairs'):
+    """A triangular lateen sail in the centreline plane: foot along h_foot
+    from u_mast - aft to u_mast + fwd, the yard rising one row per row aft
+    from the forward tip to the peak over the aft end (h_foot + fwd + aft),
+    vertical leech aft. The yard is a line of stairs, so it reads as one
+    smooth diagonal spar. The mast column is left standing through the sail."""
+    for i in range(fwd + aft + 1):
+        u = u_mast + fwd - i
+        top = h_foot + i - 1
+        if u != u_mast:
+            for h in range(h_foot, top + 1):
+                f.put(u, h, 0, color)
+        f.put(u, top + 1, 0, spar, facing='-u', half='bottom')

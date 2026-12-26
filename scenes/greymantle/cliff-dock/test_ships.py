@@ -56,5 +56,19 @@ class TestShips(unittest.TestCase):
                 self.assertTrue(gang and all(p[0] == S.GANGWAY_X for p in gang), gang)
 
 
+    def test_e_and_f_sit_between_c_and_d(self):
+        """Derek's brief for E and F: between C and D in size, long and low, a few levels."""
+        _, c = S.ship_world('c')
+        _, d = S.ship_world('d')
+        for k in ('e', 'f'):
+            with self.subTest(option=k):
+                _, i = S.ship_world(k)
+                self.assertTrue(c['length'] < i['length'] < d['length'])
+                self.assertTrue(c['beam'] < i['beam'] < d['beam'])
+                self.assertLessEqual(i['mast_h'], 18)
+                wk, q, p, fc = i['levels']
+                self.assertTrue(wk < q < p and wk < fc)     # main deck, 2 castle tiers, forecastle
+
+
 if __name__ == '__main__':
     unittest.main()

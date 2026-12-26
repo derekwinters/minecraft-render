@@ -84,7 +84,7 @@ dark oak door 2, chests 2, polished diorite 2, chiseled stone bricks 1, spruce s
 
 ## Ship options (design study, every ship number a proposal)
 
-Four original ship designs for the user to choose from, each moored at the
+Six original ship designs for the user to choose from, each moored at the
 **crane berth**: the open water in front of the west walkway (x 0..22),
 under the boathouse hoist at x=7 with its hanging barrel and the crates on
 the walkway. The slips (3 wide) are too narrow for a real ship. Every ship
@@ -99,6 +99,14 @@ finger pier.
 | B, Harbour cog | broad cargo cog | 17 x 9 | 3 | 1 (16) | Tubby trader: dark oak hull, bluff bow, flat stern with rudder, stern castle and forecastle, red and white square sail, cargo hatch under the hoist |
 | C, Oared longship | long, low, double-ended | 23 x 5 | 2 | 1 (12) | Curled stem and stern posts, a rising gunwale at both ends, shields along both sides, rowers' sea chests, blue and white striped sail, steering oar |
 | D, Three-masted carrack | large three-master | 27 x 9 (+5 bowsprit) | 4 | 3 (23) | Flagship: two-tier stern castle with windows and lanterns, forecastle, gun ports in the wale, course and topsail on fore and main, fore-and-aft mizzen |
+| E, Castled war galley | long, low galley with castles | 25 x 7 | 2 | 1 (15) | Dark oak, main deck level with the walkway (y 64); two-tier stern castle (cabin walk y 67 with windows, quarterdeck y 70 with lanterns), forecastle y 67 with a curled stem post, shields and oar ports along both sides, one big black and white square sail 9 wide |
+| F, Two-masted caravel | sleek two-masted trader | 26 x 7 (+2 bowsprit) | 3 | 2 (17) | Spruce hull with a dark oak wale and hold ports just above the water; main deck y 65, two-tier aftcastle (cabin y 68 with windows, poop deck y 71 with lanterns), forecastle y 68; lateen main (yard a smooth line of stairs) and a square foresail |
+
+E and F answer Derek's feedback on A to D (Dec 2026): "something between C and D,
+but not B. B is too tall and short. I do want a few levels though like B and D."
+Both sit between C and D in length and beam, keep C's low freeboard and masts at
+most 17 above the deck, and carry a main deck, a two-tier stern castle and a
+forecastle (`test_ships.py` checks that).
 
 Constants are in `ships.py`, one block per option (`A_*`, `B_*`, `C_*`, `D_*`:
 length, half-beam, draught, deck and gunwale rows, taper lengths, castle
@@ -112,7 +120,7 @@ ESTIMATE; the berth values are:
 | WEST_X | -14 | ESTIMATE |
 | BERTH_X1 | 22 | COUNT (first finger pier x 24, minus 2) |
 | GANGWAY_X | 7 | COUNT (= HOIST_X) |
-| A/B/C/D stern x | 13 / 14 / 17 / 22 | ESTIMATE (B's hatch and A's hold under the hoist; C's sail beside the hoist arm, not under it) |
+| A/B/C/D/E/F stern x | 13 / 14 / 17 / 22 / 21 / 21 | ESTIMATE (B's hatch and A's hold under the hoist; C's and E's sails beside the hoist arm, not under it; F's rudder at the berth end) |
 
 The ship scenes change only their own copy of the dock: they deepen the
 water from 3 to 6 blocks (Option D draws 4) and carry the cliff, water and
@@ -126,22 +134,23 @@ Code: `ship_kit.py` (hull, mast, sail and castle helpers in ship-local
 coordinates, no dimensions), `ships.py` (constants and one builder per
 option), `ship_options.py` (renders), `export_ships.py` (3D files),
 `test_ships.py` (each ship fits the berth, floats clear of the bed and
-touches no dock block).
+touches no dock block; E and F sit between C and D).
 
 ### Renders
 
 `python -m blockrender scenes/greymantle/cliff-dock/ship_options.py` writes
-`out/ship_options_a_berth.png` .. `_d_berth.png` (each option at the crane
-berth, labelled), `out/ship_options_compare.png` (all four side by side),
-`out/ship_options_lineup.png` (side elevations at one scale, sterns lined up,
-dashed waterlines) and `out/ship_options_lineup_plan.png` (deck plans at one
-scale). The comparison sheet's unlabelled tiles go to `out/_ship_options/`.
+`out/ship_options_a_berth.png` .. `_f_berth.png` (each option at the crane
+berth, labelled), `out/ship_options_compare.png` (A to D side by side),
+`out/ship_options_compare_cefd.png` (C, E, F and D side by side),
+`out/ship_options_lineup.png` (side elevations of all six at one scale, sterns
+lined up, dashed waterlines) and `out/ship_options_lineup_plan.png` (deck plans
+at one scale). The comparison sheet's unlabelled tiles go to `out/_ship_options/`.
 
 ### 3D export
 
 `python scenes/greymantle/cliff-dock/export_ships.py [OUT_DIR] [X,Y,Z]` writes
-`out/ship_options/<a|b|c|d>/ship_<k>.litematic`, `.nbt`, `_viewer.html` and
+`out/ship_options/<a..f>/ship_<k>.litematic`, `.nbt`, `_viewer.html` and
 `_placement.txt`: the ship alone at its berth position, in the same
 coordinates as the dock export, so with the default offset it pastes into
-the dock at the crane berth (A 202, B 619, C 298, D 1180 blocks). The
+the dock at the crane berth (A 202, B 619, C 298, D 1180, E 574, F 782 blocks). The
 schematics hold no air, so clear the water inside the hull after pasting.

@@ -1,4 +1,4 @@
-"""Ship options for the cliff dock: four original ship designs moored at the
+"""Ship options for the cliff dock: six original ship designs moored at the
 crane berth (the open water in front of the west walkway, under the boathouse
 hoist at HOIST_X). Constants + builders; the renders are in ship_options.py.
 
@@ -23,7 +23,7 @@ sys.path.insert(0, HERE)
 import dock as D                                     # noqa: E402
 from blockrender import World                        # noqa: E402
 from ship_kit import (ShipFrame, Hull, mast, square_sail, gaff_sail, jib,  # noqa: E402
-                      pennant, castle, shields)
+                      pennant, castle, shields, lateen)
 
 WS = D.WATER_SURFACE    # COUNT: water surface y (from dock.py)
 
@@ -113,7 +113,54 @@ D_FORE_TOP = (13, 16)     # ESTIMATE
 D_GUNPORT_U = (9, 12, 17, 20)   # ESTIMATE: dark gun ports along the wale row
 D_X_STERN = BERTH_X1    # COUNT: stern at the east end of the berth (x 22), bow at x -4
 
-OPTIONS = ('a', 'b', 'c', 'd')
+# ---------------------------------------------------------------- Option E: war galley
+# Derek (Dec 2026) asked for "something between C and D, but not B" with "a few levels like
+# B and D": long and low like C, castles fore and aft like D, no taller than about D's foremast.
+E_NAME = 'Option E: Castled war galley'
+E_LEN = 25              # ESTIMATE: between C (23) and D (27)
+E_HB = 3                # ESTIMATE: beam 7, between C (5) and D (9)
+E_DRAUGHT = 2           # ESTIMATE
+E_DECK = 0              # ESTIMATE: main deck walking level y 64, level with the walkway (low, like C)
+E_GUNWALE = 1           # ESTIMATE
+E_BOW_LEN, E_STERN_LEN, E_STERN_HB = 7, 4, 1   # ESTIMATE: fine bow, narrow stern
+E_CASTLE_U = (0, 5)     # ESTIMATE: stern castle tier 1 (cabin, walking level y 67)
+E_POOP_U = (0, 2)       # ESTIMATE: tier 2 (quarterdeck, walking level y 70)
+E_FORE_U = (20, 24)     # ESTIMATE: forecastle (walking level y 67)
+E_CASTLE_ROWS = 3       # ESTIMATE: each tier: 2 rows of headroom and a floor
+E_STEM_H = 6            # ESTIMATE: stem post top above the deck walking level
+E_MAST_U = 12           # ESTIMATE
+E_MAST_H = 15           # ESTIMATE: mast top above the main deck walking level
+E_SAIL = (5, 12)        # ESTIMATE: sail rows above the main deck walking level
+E_SAIL_HW = 4           # ESTIMATE: 9 wide, wider than the hull
+E_SHIELD_U = (7, 9, 11, 15, 17, 19)   # ESTIMATE: shields both sides (none at the gangway)
+E_PORT_U = (8, 10, 12, 16, 18)    # ESTIMATE: oar ports along the deck row (none at the gangway)
+E_X_STERN = 21          # ESTIMATE: mast at x 9, sail at x 8, beside the hoist arm (x 7)
+
+# ---------------------------------------------------------------- Option F: caravel trader
+F_NAME = 'Option F: Two-masted caravel'
+F_LEN = 26              # ESTIMATE
+F_HB = 3                # ESTIMATE: beam 7
+F_DRAUGHT = 3           # ESTIMATE
+F_DECK = 1              # ESTIMATE: main deck walking level y 65
+F_GUNWALE = 2           # ESTIMATE
+F_BOW_LEN, F_STERN_LEN, F_STERN_HB = 8, 3, 2   # ESTIMATE
+F_CASTLE_U = (0, 6)     # ESTIMATE: aftcastle tier 1 (cabin, walking level y 68)
+F_POOP_U = (0, 3)       # ESTIMATE: tier 2 (poop deck, walking level y 71)
+F_FORE_U = (22, 25)     # ESTIMATE: forecastle (walking level y 68)
+F_CASTLE_ROWS = 3       # ESTIMATE
+F_PORT_U = (9, 12, 16, 19)   # ESTIMATE: hold ports along the row above the water
+F_MAIN_U = 13           # ESTIMATE: main mast (lateen)
+F_MAIN_H = 17           # ESTIMATE: main mast top above the main deck walking level
+F_LATEEN = (4, 6, 4)    # ESTIMATE: rows forward / aft of the mast, foot above the deck walking level
+                        # (the yard rises one row per row: peak 14 above the deck at the aft end)
+F_FORE_MU = 20          # ESTIMATE: foremast (square sail)
+F_FORE_H = 14           # ESTIMATE
+F_FORE_SAIL = (6, 12)   # ESTIMATE: fore sail rows above the main deck walking level
+F_FORE_HW = 3           # ESTIMATE: 7 wide
+F_SPRIT = 2             # ESTIMATE: bowsprit beyond the stem
+F_X_STERN = BERTH_X1 - 1   # COUNT: stern at x 21 (rudder at 22, the berth end), bow at x -4
+
+OPTIONS = ('a', 'b', 'c', 'd', 'e', 'f')
 
 
 def _gangway(f, hull, u, walk_h):
@@ -284,10 +331,101 @@ def build_d(f):
                          windows=f.pt(0, q + 1, -1)))
 
 
-BUILDERS = {'a': build_a, 'b': build_b, 'c': build_c, 'd': build_d}
-NAMES = {'a': A_NAME, 'b': B_NAME, 'c': C_NAME, 'd': D_NAME}
-HALF_BEAMS = {'a': A_HB, 'b': B_HB, 'c': C_HB, 'd': D_HB}
-X_STERNS = {'a': A_X_STERN, 'b': B_X_STERN, 'c': C_X_STERN, 'd': D_X_STERN}
+def _doors(f, cells):
+    """Doors in castle fronts: cells (u, h, facing)."""
+    for u, h, d in cells:
+        f.remove(u, h, 0)
+        f.remove(u, h + 1, 0)
+        f.w.door(*f.xyz(u, h, 0), 'spruce_door', facing=f.dir(d))
+
+
+def build_e(f):
+    hull = Hull(f, E_LEN, E_HB, E_DRAUGHT, E_DECK, E_GUNWALE, E_BOW_LEN, E_STERN_LEN, E_STERN_HB,
+                bow_pow=0.7, stern_pow=0.8, bilge=[1, 2])
+    hull.build('dark_oak_planks', 'spruce_planks', wale='spruce_planks', wale_h=E_GUNWALE)
+    wk = E_DECK + 1
+    g = E_GUNWALE
+    bow = E_LEN - 1
+    for u in E_PORT_U:                                  # oar ports in the deck row
+        for s in (1, -1):
+            f.put(u, E_DECK, hull.side_v(u, s, h=E_DECK), 'polished_blackstone')
+    q = castle(f, hull, *E_CASTLE_U, g, E_CASTLE_ROWS, wall='dark_oak_planks',
+               windows=[(0, g, -1), (0, g, 1), (2, g, -E_HB), (2, g, E_HB), (4, g, -E_HB), (4, g, E_HB)])
+    p = castle(f, hull, *E_POOP_U, q, E_CASTLE_ROWS, wall='dark_oak_planks',
+               windows=[(0, q, 0), (1, q, -hull.top()[1]), (1, q, hull.top()[1])])
+    fc = castle(f, hull, *E_FORE_U, g, E_CASTLE_ROWS, wall='dark_oak_planks')
+    _doors(f, [(E_CASTLE_U[1], wk, '-u'), (E_POOP_U[1], q, '-u'), (E_FORE_U[0], wk, '+u')])
+    for h in range(fc, wk + E_STEM_H):                  # stem post curling forward over the forecastle
+        f.put(bow, h, 0, 'dark_oak_planks')
+    f.put(bow + 1, wk + E_STEM_H - 1, 0, 'dark_oak_stairs', facing='-u', half='top')
+    shields(f, hull, g, E_SHIELD_U)
+    mast(f, E_MAST_U, wk, wk + E_MAST_H - 1)
+    square_sail(f, E_MAST_U, wk + E_SAIL[0], wk + E_SAIL[1], E_SAIL_HW,
+                colors=('black_wool', 'white_wool'), yard_over=0)
+    for v in (-hull.top()[0], hull.top()[0]):           # lanterns on the quarterdeck rail
+        f.put(0, p + 1, v, 'lantern')
+    f.put(E_FORE_U[1] - 1, fc + 1, 0, 'lantern')
+    for h in range(-1, g + 1):                          # stern rudder
+        f.put(-1, h, 0, 'dark_oak_planks')
+    top = wk + E_MAST_H - 1
+    pennant(f, E_MAST_U, top, side='-v')
+    gu = E_X_STERN - GANGWAY_X
+    _gangway(f, hull, gu, wk)
+    return dict(hull=hull, length=E_LEN, beam=2 * E_HB + 1, draught=E_DRAUGHT, masts=1,
+                mast_h=E_MAST_H, overall=E_LEN + 1, levels=(wk, q, p, fc),
+                pts=dict(mast=f.pt(E_MAST_U, top, 0), sail=f.pt(E_MAST_U + 1, wk + 9, -E_SAIL_HW),
+                         poop=f.pt(1, p, -hull.top()[1]), cabin=f.pt(4, g, -E_HB),
+                         fore=f.pt(22, fc, -2), stem=f.pt(bow, wk + E_STEM_H - 2, 0),
+                         shields=f.pt(E_SHIELD_U[1], g, -hull.row(g)[E_SHIELD_U[1]] - 1),
+                         ports=f.pt(E_PORT_U[-1], E_DECK, -hull.row(E_DECK)[E_PORT_U[-1]]), gangway=f.pt(gu, 0, E_HB + 1),
+                         deck=f.pt(9, wk, 0)))
+
+
+def build_f(f):
+    hull = Hull(f, F_LEN, F_HB, F_DRAUGHT, F_DECK, F_GUNWALE, F_BOW_LEN, F_STERN_LEN, F_STERN_HB,
+                bow_pow=0.6, stern_pow=1, rake_stern=0, bilge=[0, 1, 2])
+    hull.build('spruce_planks', 'oak_planks', wale='dark_oak_planks', wale_h=0)
+    wk = F_DECK + 1
+    g = F_GUNWALE
+    bow = F_LEN - 1
+    for u in F_PORT_U:                                  # hold ports in the wale row
+        for s in (1, -1):
+            f.put(u, 0, hull.side_v(u, s, h=0), 'polished_blackstone')
+    q = castle(f, hull, *F_CASTLE_U, g, F_CASTLE_ROWS, wall='spruce_planks', post='dark_oak_log',
+               windows=[(0, g, -1), (0, g, 1), (3, g, -F_HB), (3, g, F_HB), (5, g, -F_HB), (5, g, F_HB)])
+    p = castle(f, hull, *F_POOP_U, q, F_CASTLE_ROWS, wall='spruce_planks', post='dark_oak_log',
+               windows=[(0, q, -1), (0, q, 1), (2, q, -F_HB), (2, q, F_HB)])
+    fc = castle(f, hull, *F_FORE_U, g, F_CASTLE_ROWS, wall='spruce_planks', post='dark_oak_log')
+    _doors(f, [(F_CASTLE_U[1], wk, '-u'), (F_POOP_U[1], q, '-u'), (F_FORE_U[0], wk, '+u')])
+    for u in range(bow + 1, bow + F_SPRIT + 1):
+        f.put(u, fc - 1, 0, 'spruce_log', axis='u')
+    mast(f, F_MAIN_U, wk, wk + F_MAIN_H - 1)
+    mast(f, F_FORE_MU, wk, wk + F_FORE_H - 1)
+    fwd, aft, foot = F_LATEEN
+    lateen(f, F_MAIN_U, fwd, aft, wk + foot)
+    square_sail(f, F_FORE_MU, wk + F_FORE_SAIL[0], wk + F_FORE_SAIL[1], F_FORE_HW, yard_over=0)
+    for v in (-F_STERN_HB, F_STERN_HB):
+        f.put(0, p + 1, v, 'lantern')
+    for h in range(-F_DRAUGHT + 1, g + 1):              # stern rudder
+        f.put(-1, h, 0, 'dark_oak_planks')
+    tm, tf = wk + F_MAIN_H - 1, wk + F_FORE_H - 1
+    pennant(f, F_MAIN_U, tm, side='-v')
+    pennant(f, F_FORE_MU, tf, side='-v')
+    gu = F_X_STERN - GANGWAY_X
+    _gangway(f, hull, gu, wk)
+    return dict(hull=hull, length=F_LEN, beam=2 * F_HB + 1, draught=F_DRAUGHT, masts=2,
+                mast_h=F_MAIN_H, overall=F_LEN + F_SPRIT, levels=(wk, q, p, fc),
+                pts=dict(mast=f.pt(F_MAIN_U, tm, 0), lateen=f.pt(F_MAIN_U - 4, wk + 6, 0),
+                         fore=f.pt(F_FORE_MU + 1, wk + 9, -F_FORE_HW), poop=f.pt(1, p, -F_STERN_HB),
+                         cabin=f.pt(3, g, -F_HB), forecastle=f.pt(23, fc, -2),
+                         ports=f.pt(F_PORT_U[1], 0, -F_HB), sprit=f.pt(bow + F_SPRIT, fc - 1, 0),
+                         gangway=f.pt(gu, 1, F_HB + 1), deck=f.pt(10, wk, 0)))
+
+
+BUILDERS = {'a': build_a, 'b': build_b, 'c': build_c, 'd': build_d, 'e': build_e, 'f': build_f}
+NAMES = {'a': A_NAME, 'b': B_NAME, 'c': C_NAME, 'd': D_NAME, 'e': E_NAME, 'f': F_NAME}
+HALF_BEAMS = {'a': A_HB, 'b': B_HB, 'c': C_HB, 'd': D_HB, 'e': E_HB, 'f': F_HB}
+X_STERNS = {'a': A_X_STERN, 'b': B_X_STERN, 'c': C_X_STERN, 'd': D_X_STERN, 'e': E_X_STERN, 'f': F_X_STERN}
 
 
 def extend_west(w, x0):

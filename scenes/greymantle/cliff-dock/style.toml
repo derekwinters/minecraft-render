@@ -38,7 +38,7 @@ exports = [
 [[module]]
 id = "ship-options"
 title = "Ship options at the crane berth"
-summary = "Four original ship designs to choose from, each moored in the open water in front of the west walkway under the boathouse hoist: A a small cutter, B a broad cog with castles, C an oared longship, D a three-masted carrack. Every ship size is a proposal."
+summary = "Six original ship designs to choose from, each moored in the open water in front of the west walkway under the boathouse hoist: A a small cutter, B a broad cog with castles, C an oared longship, D a three-masted carrack, and, between C and D (Derek's ask), E a castled war galley and F a two-masted caravel. Every ship size is a proposal."
 scene = ["ship_options.py", "export_ships.py"]
 outputs = [
   { glob = "out/ship_options_compare.png", kind = "view", caption = "All four options at the crane berth, side by side" },
@@ -46,8 +46,11 @@ outputs = [
   { glob = "out/ship_options_b_berth.png", kind = "view", caption = "Option B, Harbour cog: 17 x 9, one square sail, stern castle and forecastle" },
   { glob = "out/ship_options_c_berth.png", kind = "view", caption = "Option C, Oared longship: 23 x 5, striped square sail, shields, curled stem and stern posts" },
   { glob = "out/ship_options_d_berth.png", kind = "view", caption = "Option D, Three-masted carrack: 27 x 9, two-tier stern castle, forecastle, bowsprit" },
-  { glob = "out/ship_options_lineup.png", kind = "view", caption = "Side elevation of all four at one scale, sterns lined up" },
-  { glob = "out/ship_options_lineup_plan.png", kind = "plan", caption = "Deck plans of all four at one scale" },
+  { glob = "out/ship_options_compare_cefd.png", kind = "view", caption = "Between the longship and the carrack: C, E, F and D side by side" },
+  { glob = "out/ship_options_e_berth.png", kind = "view", caption = "Option E, Castled war galley: 25 x 7, one big square sail, shields and oar ports, two-tier stern castle and a forecastle" },
+  { glob = "out/ship_options_f_berth.png", kind = "view", caption = "Option F, Two-masted caravel: 26 x 7, lateen main and square fore sail, two-tier aftcastle, forecastle, hold ports" },
+  { glob = "out/ship_options_lineup.png", kind = "view", caption = "Side elevation of all six at one scale, sterns lined up" },
+  { glob = "out/ship_options_lineup_plan.png", kind = "plan", caption = "Deck plans of all six at one scale" },
 ]
 hero = "ship_options_compare.png"
 exports = [
@@ -63,4 +66,10 @@ exports = [
   "out/ship_options/d/ship_d.litematic",
   "out/ship_options/d/ship_d_viewer.html",
   "out/ship_options/d/ship_d_placement.txt",
+  "out/ship_options/e/ship_e.litematic",
+  "out/ship_options/e/ship_e_viewer.html",
+  "out/ship_options/e/ship_e_placement.txt",
+  "out/ship_options/f/ship_f.litematic",
+  "out/ship_options/f/ship_f_viewer.html",
+  "out/ship_options/f/ship_f_placement.txt",
 ]
