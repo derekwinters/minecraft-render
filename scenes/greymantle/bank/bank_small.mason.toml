@@ -1,0 +1,8 @@
+# The bank_small.mason pictures (python -m blockrender.mason build scenes/greymantle/bank/bank_small.mason).
+title = "Small bank in Mason (bank_small.mason)"
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:bank_small"
+label = "Python: bank_small_kit.py (portico, bands, quoins, vault, rooms)"
+gap = 4                       # ESTIMATE (view only): blocks between the two plots
+title = "Small bank: the Python small bank and the same massing in Mason"
+underground = true

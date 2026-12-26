@@ -1,0 +1,6 @@
+# The stable.mason pictures (python -m blockrender.mason build scenes/greymantle/stable/stable.mason).
+scale = 34                     # ESTIMATE (view only): px per block in the isometric views
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:stable"
+label = "Python: stable_paddock (stalls, tack, loft hay, trough, rack, trees)"
+gap = 4                       # ESTIMATE (view only): blocks between the two plots

@@ -1,0 +1,5 @@
+# The kitchen_house.mason pictures (python -m blockrender.mason build scenes/greymantle/kitchen_house/kitchen_house.mason).
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:kitchen_house"
+label = "Python: kitchen_house_yard (door surrounds, sills, chimney cap, yard)"
+gap = 4                       # ESTIMATE (view only): blocks between the two plots

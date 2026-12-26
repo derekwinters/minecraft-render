@@ -43,9 +43,16 @@ exports = [
 [[render]]
 id = "keep-mason"
 title = "Ward keep in Mason (its tiers in the Mason language)"
-scene = ["keep_mason.py"]
+scene = "keep.mason"
 outputs = [
-  { glob = "out/keep_mason_compare.png", caption = "The Python keep (left) and its form written in Mason, keep.mason (right): the 24 x 24 base, three tiers of two storeys each 2 in, crenellated walks on the decks and round the top, arched windows in pairs, the spire on its drum; no gatehouse, belfry, pilasters or Gothic tracery yet" },
   { glob = "out/keep_mason_iso.png", caption = "The Mason keep; each label quotes its line of keep.mason" },
   { glob = "out/keep_mason_front.png", caption = "Front elevation with rulers: the tiers at y 0, 24 and 48" },
+  { glob = "out/keep_mason_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/keep_mason_compare.png", caption = "The Python keep (left) and its form written in Mason, keep.mason (right): the 24 x 24 base, three tiers of two storeys each 2 in, crenellated walks on the decks and round the top, arched windows in pairs, the spire on its drum; no gatehouse, belfry, pilasters or Gothic tracery yet" },
+]
+exports = [
+  { glob = "out/keep_mason_3d/keep_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/keep_mason_3d/keep_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/keep_mason_3d/keep_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/keep_mason_3d/keep_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]

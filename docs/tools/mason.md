@@ -1218,8 +1218,8 @@ width porch 2 deep with a dark oak lean-to roof on four oak posts and an oak rai
 10, two in each side, one in each gable), a brick stack inside at the back
 right, up through the back slope, with a hearth in its foot, turning spruce stairs to the half storey and a cellar. It is in the greymantle theme and names its own blocks where the
 spruce cottage differs (and turns off the theme's weathering and steep
-roof with `not`, and its foot with `no foot`). `python -m blockrender
-scenes/greymantle/farmhouse_ranch/cottage_mason.py` renders it, with
+roof with `not`, and its foot with `no foot`). `python -m blockrender.mason build
+scenes/greymantle/farmhouse_ranch/cottage.mason` renders it, with
 `out/cottage_mason_compare.png` beside the Python cottage.
 
 Done since the first version, each now in `cottage.mason`:
@@ -1280,7 +1280,7 @@ yard: grass, 3 wide dirt path to the door, gravel lane 2 wide
 
 (the file adds a note on each line naming the Python constant it
 follows). Mason's y = 0 is the Python tavern's walking level, Y 93.
-`python -m blockrender scenes/greymantle/tavern/tavern_mason.py`
+`python -m blockrender.mason build scenes/greymantle/tavern/tavern.mason`
 renders it, with `out/tavern_mason_compare.png` beside the Python
 tavern.
 
@@ -1333,7 +1333,7 @@ forge against the curtain at -z; Mason's front is the door's side, so
 the file turns the armory round on its plot (x 15 - x, z 15 - z). The
 armory is symmetric across its door, so only z changes: the body's
 z 3..11 is z 4..12 here. y = 0 is the walking level in both.
-`python -m blockrender scenes/greymantle/armory/armory_mason.py`
+`python -m blockrender.mason build scenes/greymantle/armory/armory.mason`
 renders it, with `out/armory_mason_compare.png` beside the Python
 armory (turned the same way).
 
@@ -1383,8 +1383,8 @@ chimney: inside, right, stone bricks, 2 wide, with a hearth, capped with deepsla
 
 (the file adds a note on each line naming the Python measurement it
 follows). Both are in the plot's own frame, y = 0 the walking level.
-`python -m blockrender
-scenes/greymantle/kitchen_house/kitchen_house_mason.py` renders it, with
+`python -m blockrender.mason build
+scenes/greymantle/kitchen_house/kitchen_house.mason` renders it, with
 `out/kitchen_house_mason_compare.png` beside the Python kitchen house.
 
 What matches: the 12 x 8 house at x 2..13, z 2..9; the theme's
@@ -1439,7 +1439,7 @@ follows). The Python draws the house in its own frame, its door at the
 low-z wall, then turns it on its plot (`turn` 3, the door to the west
 lane); the file is in that own frame, and the compare draws the Python
 house unturned. y = 0 is the walking level in both.
-`python -m blockrender scenes/greymantle/lava_house/lava_house_mason.py`
+`python -m blockrender.mason build scenes/greymantle/lava_house/lava_house.mason`
 renders it, with `out/lava_house_mason_compare.png` beside the Python
 lava house.
 
@@ -1492,7 +1492,7 @@ roof: flat, stone bricks, parapet, crenellated, spire, drum 14 tall
 
 (the file adds a note on each line naming the Python constant it
 follows). Both are in the keep's plot frame, y = 0 the ground walking
-level. `python -m blockrender scenes/greymantle/ward-keep/keep_mason.py`
+level. `python -m blockrender.mason build scenes/greymantle/ward-keep/keep.mason`
 renders it, with `out/keep_mason_compare.png` beside the Python keep.
 
 What matches: the 32 x 32 plot and the 24 x 24 base at x, z 4..27; three
@@ -1550,7 +1550,7 @@ lookout roof: hip, flush, not steep
 
 (the file adds a note on each line naming the Python constant it
 follows). Both are in the plot's frame, y 0 the ground walking level.
-`python -m blockrender scenes/greymantle/watch-tower/watch_tower_mason.py`
+`python -m blockrender.mason build scenes/greymantle/watch-tower/watch_tower.mason`
 renders it, with `out/watch_tower_mason_compare.png` beside the Python
 watch tower.
 
@@ -1624,8 +1624,8 @@ smokehouse chimney: right, stone bricks, 3 wide, 1 back of the middle, with a he
 
 (the file adds a note on each line naming the Python constant it
 follows). Both are in the plot frame; Mason's y 0 is the Python's
-walking level, Y 93. `python -m blockrender
-scenes/greymantle/butcher/butcher_mason.py` renders it, with
+walking level, Y 93. `python -m blockrender.mason build
+scenes/greymantle/butcher/butcher.mason` renders it, with
 `out/butcher_mason_compare.png` beside the Python butcher.
 
 What matches: the 7 x 7 shop at x 2..8, z 3..9 and the 5 x 7 smokehouse
@@ -1681,7 +1681,7 @@ yard: grass, 2 in from the edge, oak fence along the front and left, gate 2 wide
 
 (the file adds a note on each line naming the Python measurement it
 follows). Both are in the module's own frame, 16 x 32, y 0 the walking
-level. `python -m blockrender scenes/greymantle/stable/stable_mason.py`
+level. `python -m blockrender.mason build scenes/greymantle/stable/stable.mason`
 renders it, with `out/stable_mason_compare.png` beside the Python
 stable.
 
@@ -1736,7 +1736,7 @@ lean-to roof: shed, spruce, flush, high at the front
 
 (the file adds a note on each line naming the Python constant it
 follows). Both are in the plot frame, y 0 the walking level. `python -m
-blockrender scenes/greymantle/apiary/apiary_mason.py` renders it, with
+blockrender.mason build scenes/greymantle/apiary/apiary.mason` renders it, with
 `out/apiary_mason_compare.png` beside the Python apiary.
 
 What matches: the shelter's posts at x 5 and 12, z 4 and 9 (`POST_X`,
@@ -1788,7 +1788,7 @@ yard: gravel lane 2 wide
 
 (the file adds a note on each line naming the Python measurement it
 follows). Both are in the plot frame, y 0 the walking level. `python -m
-blockrender scenes/greymantle/stonemason/stonemason_mason.py` renders it,
+blockrender.mason build scenes/greymantle/stonemason/stonemason.mason` renders it,
 with `out/stonemason_mason_compare.png` beside the Python stonemason.
 
 What matches: the workshop at x and z 2..13 (`building_x`,
@@ -1848,7 +1848,7 @@ yard: grass, dirt path to the door, gravel lane 2 wide
 
 (the file adds a note on each line naming the Python measurement it
 follows). Both are in the plot frame, y 0 the walking level. `python -m
-blockrender scenes/greymantle/logging-hut/logging_hut_mason.py` renders
+blockrender.mason build scenes/greymantle/logging-hut/logging_hut.mason` renders
 it, with `out/logging_hut_mason_compare.png` beside the Python hut,
 turned round.
 
@@ -1902,7 +1902,7 @@ yard: grass, 3 wide polished andesite path to the door, dirt path lane 1 wide
 
 (the file adds a note on each line naming the Python constant it
 follows). Both are in the plot frame, y 0 the main floor's walking level.
-`python -m blockrender scenes/greymantle/nether-portal/nether_portal_mason.py`
+`python -m blockrender.mason build scenes/greymantle/nether-portal/nether_portal.mason`
 renders it, with `out/nether_portal_mason_compare.png` beside the Python hall.
 
 What matches: the hall at x 3..11, z 3..8 (`HX0..HX1`, `HZ0..HZ1`), its
@@ -1958,7 +1958,7 @@ chimney: inside, right, 2 wide, stone bricks, capped
 
 (the file adds a note on each line naming the Python measurement it
 follows). Both are in the plot frame, y 0 the walking level. `python -m
-blockrender scenes/greymantle/tall-tower-house/tall_tower_house_mason.py`
+blockrender.mason build scenes/greymantle/tall-tower-house/tall_tower_house.mason`
 renders it, with `out/tall_tower_house_mason_compare.png` beside the
 Python tower house.
 
@@ -2019,8 +2019,8 @@ yard: grass, gravel lane 2 wide
 
 (the file adds a note on each line naming the Python constant it
 follows). Both are in the plot's frame; Mason's y 0 is the Python's
-walking level Y 93. `python -m blockrender
-scenes/greymantle/bank/bank_small_mason.py` renders it, with
+walking level Y 93. `python -m blockrender.mason build
+scenes/greymantle/bank/bank_small.mason` renders it, with
 `out/bank_small_mason_compare.png` beside the Python small bank.
 
 What matches: the body's walls at x 3..12, z 3..12 (`X0`..`Z1`) on a
@@ -2053,42 +2053,114 @@ What differs, or the Python small bank has that Mason can't say yet:
 
 ## Seeing a file
 
-Each label in a picture starts with the line of the file it shows,
-word for word, and adds what Mason worked out in brackets, for example
-`roof: gable, oak  (ridge at y = 7)`; a long one puts that under the
-line, in a second label. To keep the text readable on a phone, a step's
-pictures label only the site, the box and the lines that step adds or
-changes against the step it builds on (named in the file's first note,
-"the step 31 house"). A view drawn for an older feature, such as the
-hearth, keeps its own labels when the step adds nothing to it.
+One command builds everything for a Mason file, or for every `.mason`
+file in a folder, with no script of its own:
 
 ```
-python -m blockrender scenes/examples/mason/mason_steps.py
+python -m blockrender.mason build scenes/greymantle/butcher/butcher.mason
+python -m blockrender.mason build scenes/examples/mason          # every step
+python -m blockrender scenes/greymantle/tavern/tavern.mason      # the same
 ```
 
-renders every step to `out/mason_<step>_iso.png`, `_front.png` and
-`_top.png`, plus `_section.png` (a cut through the middle, seen from the
-front) for a raised or sunk box, more than one storey or a cellar, `_rear.png` (from
-behind) for a chimney at the back or weathered walls, and `_side.png` (a cut through the
-door, seen from the left) for a patio, balcony or jetty, `_rear.png` for a back door,
-`_plan.png` (the ground storey's walls from above, cut through the doors) for a tower outside, `_left.png` or `_right.png` (the elevation from that side) for a side door, `_back.png` (or `_left.png`, `_right.png`) for a door upstairs in that wall, and `_inside.png` (the ground
-storey with its front and left walls and the floor above cut away) and
-`_upper.png` (the floor between storeys on its own) for stairs, and
-`_hearth.png` (a slice of the ground storey by the hearth's wall, seen
-from inside) for a hearth. Arched windows or doors add `_arch.png`: the front wall on its own, in elevation. A shed
-roof or a wing also gets `_rear.png`; with a wing on the right the iso
-view is from the front right. The theme files (`theme*.mason`) render
-only `_iso.png` and `_front.png`, labelling the lines a theme gave a
-block to: `walls (theme): ...` for a line all from the theme, and
-`door: front  (theme: dark oak)` for the block of a line the file
-wrote. A theme file built on another ("the theme 2 house") in another
-theme, or turning the theme's marks off with `not`, also gets
-`_pair.png`: both houses side by side. The greymantle module scenes
-(`*_mason.py`) break a long line's label at its commas into a few
-labels under one another at the same point
-(`scenes/greymantle/mason_labels.py`), so each render stays near 1800
-to 2600 px wide. From Python, `blockrender.mason.compile_file(path)` returns
-the parts and a `World` of blocks.
+It writes, under `out/` (`--out` to change):
+
+| File | What |
+|---|---|
+| `<name>_iso.png` | the isometric view from the front corner on the side with the wing, a side door or another building |
+| `<name>_rear.png` | from behind, when there is something to see there: a back door (the house's or another building's), a chimney at the back, a shed roof, a wing, or a building behind the house |
+| `<name>_front.png` | the front elevation with rulers |
+| `<name>_section.png` | a cut across the box, seen from the front, through a hearth in a side wall or else through the middle: for more than one storey, a cellar, or a floor raised or sunk |
+| `<name>_compare.png` | the building beside one built in Python, when its sidecar names one (below) |
+| `<name>_3d/<name>_viewer.html` | the layer-by-layer 3D viewer ([Exports](exports.md)) |
+| `<name>_3d/<name>.litematic`, `.nbt` | Litematica schematic and structure-block file |
+| `<name>_3d/<name>_placement.txt` | the corner to paste at |
+
+Those are the standard views. `--views all` (or `views = "all"` in a
+sidecar) adds the close-ups the step ladder shows each feature in:
+`_top.png` (the plan from above, chunk edges dashed), `_inside.png`
+(the ground storey with its front and left walls and the floor above cut
+away) and `_upper.png` (the floor between storeys on its own) for
+stairs, `_hearth.png` (a slice by the hearth's wall, seen from inside)
+for a hearth, `_chimney.png` (a cut through an inside stack), `_arch.png`
+(the front wall on its own) for arched windows or doors, `_side.png` (a
+cut through the door, seen from the left, or across a side patio) for a
+patio, balcony or jetty, `_left.png` or `_right.png` for a side door,
+`_back.png` (or `_left.png`, `_right.png`) for a door upstairs in that
+wall, `_plan.png` (the ground storey's walls from above) for a tower
+outside or a wall taken out, `_opening.png` for that wall, and
+`_rear.png` for weathered walls too. `--views iso,front` draws only the
+views named.
+
+The labels are chosen from what the file builds
+(`blockrender/mason/labels.py`): a part the building has gets one, a
+part it lacks gets none. Each label starts with the line of the file it
+shows, word for word, and adds what Mason worked out in brackets, for
+example `roof: gable, oak  (ridge at y = 7)`, and what the theme gave
+the line (`door: front  (2 high; theme: dark oak)`). Each points at a
+3D point of the part it names (the door's lower half, the roof's front
+slope, the chimney's top), never at a pixel. A long label is broken at
+its commas into a few under one another at the same point, so a picture
+stays near 1800 to 2900 px wide; a line said twice is labelled once.
+A file that builds on another, named in its first note ("the step 31
+house": `step31_*.mason` in the same folder), labels only the site, the
+box and the lines it adds or changes; a view drawn for an older feature,
+such as the hearth, keeps its own labels when the file adds nothing to
+it. A theme example (`focus = "theme"`) draws only `_iso.png` and
+`_front.png`, labelling the lines a theme gave a block to (`walls
+(theme): ...`), and, when it is built on another file in another theme
+or turns the theme's marks off with `not`, `_pair.png`: both houses side
+by side.
+
+### Sidecars
+
+What a picture needs beyond the building comes from small TOML files,
+nearest last: `mason.toml` in each folder from the style folder down to
+the file's (with `[match."<glob>"]` tables for the file names that
+match), then `<stem>.mason.toml` beside the file. Every key is optional:
+
+| Key | Default | What |
+|---|---|---|
+| `name` | `"{stem}"` | output name: `out/<name>_<view>.png`; may use `{stem}` |
+| `title` | `"{words} in Mason ({file})"` | the pictures' title; may use `{stem}`, `{file}`, `{words}` (the stem in words), and for a numbered stem (`step11b_shed_roof`) `{kind}`, `{number}`, `{what}` |
+| `views` | `"standard"` | `"standard"`, `"all"`, or a list of view names |
+| `exports` | `true` | `false` for pictures only, or a list of formats (`litematic`, `nbt`, `html`, `obj`, `json`) |
+| `placement` | origin | `{ offset = [x, y, z], rotate = 0, mirror_x = false }` for the schematics' world corner |
+| `scale` | fitted | px per block in the isometric views |
+| `focus` | none | `"theme"`: a theme example, as above |
+| `builds_on` | from the first note | the file it builds on, relative to it |
+| `labels` | none | extra labels: `[{ text = "...", at = [x, y, z], side = "left", views = ["iso"] }]` |
+| `compare` | none | `{ python = "../mason_compare.py:butcher", label = "Python: ...", title = "...", camera = "front-left", gap = 4, underground = false }`: draw `_compare.png`, the World that function returns on the left (its walking level at y 0) and the Mason building on the right |
+
+`scenes/examples/mason/mason.toml` names the steps `mason_<stem>` with
+every view; `scenes/greymantle/mason.toml` names the modules
+`<stem>_mason`, and each module's `<stem>.mason.toml` holds its title
+where it differs from the default and its comparison
+(`scenes/greymantle/mason_compare.py` builds the Python buildings).
+A style's `style.toml` lists a `.mason` file (or a folder of them) as
+the scene: `scene = "butcher/butcher.mason"`.
+
+### Same bytes, and quick
+
+The same files always give the same bytes: nothing depends on the time,
+the process, the hash seed or the order of a set (`tests/test_mason_build.py`
+builds twice in fresh processes with different hash seeds and compares).
+A picture is drawn again only when something it depends on changed: each
+output's key (a hash of the file, its sidecars, its theme, the file it
+builds on, the library's code and the view; and the comparison's Python
+for `_compare.png`) is kept in `out/_mason/<name>.json`, and an output
+whose key matches and whose file is there is skipped (`--force` draws
+everything). The pictures are drawn in parallel, one process per core
+(`--jobs`). Building the butcher takes about 1.5 s for six outputs, and
+nothing when nothing changed; the whole Mason set (140 files, 665
+pictures and their 3D files) about 110 s on 4 cores, against 405 s for
+its pictures alone drawn one after another by the old per-building
+scripts.
+
+The command never reads a building file itself: `blockrender/mason/load.py`
+maps a file to a compiled Build by its extension (`LOADERS`), so another
+format is one more reader there. From Python,
+`blockrender.mason.compile_file(path)` returns the parts and a `World`
+of blocks.
 
 ## How the compiler is organised
 
@@ -6091,3 +6163,27 @@ bank's: from 0.84 to 0.86 of the two together (1706 of 2026 cells, then
 1740 of 2026); cells holding the same block from 962 to 983. A portico 6
 wide, tower to tower, with `4 posts` measured 0.856: its two outer
 columns are not the Python's. No other file's blocks changed.
+
+### Pictures: one command for every file
+
+No new word. The pictures, the 3D viewer and the schematics of every
+Mason file now come from one command, `python -m blockrender.mason build
+<file-or-folder>` (see [Seeing a file](#seeing-a-file)), in place of the
+fifteen greymantle `*_mason.py` scenes and the step ladder's
+`mason_steps.py`. The ladder's labeller moved into the library
+(`blockrender/mason/labels.py`) and labels every file from what it
+builds; what differs between files (an output name, a title, a
+comparison with the Python building) is in TOML sidecars. Every step
+picture but sixteen is byte for byte what the old script drew: the
+sections are drawn larger, fitted to their labels, and the theme
+examples' roof labels also say the roof's pitch. The greymantle modules
+gain a view from behind where there is something to see there and a
+section where there is more than one storey or a cellar; their labels
+are the generic ones now, not hand-placed. No blocks changed.
+
+| Choice | Why |
+|---|---|
+| Sidecars in TOML | The `.mason` file says what is built; output names, titles and comparisons are about the pictures. TOML is what `style.toml` uses, read with the standard library. |
+| A loader by extension | The command is independent of the file format: a YAML reader would be one entry in `LOADERS`. |
+| A key per output, kept in `out/_mason/` | Re-running after editing one file redraws that file's pictures only; a library change redraws everything. |
+| One process per core | A picture takes 0.3 to 1.5 s and compiling 0.02 s: drawing is the cost, and pictures are independent. |

@@ -20,1476 +20,2226 @@ outputs = [
 [[render]]
 id = "mason-step01-box"
 title = "Mason step 1: a box"
-scene = [{ path = "mason/mason_steps.py", args = ["step01_box"] }]
+scene = "mason/step01_box.mason"
 outputs = [
   { glob = "out/mason_step01_box_iso.png", caption = "Isometric view" },
   { glob = "out/mason_step01_box_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step01_box_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+exports = [
+  { glob = "out/mason_step01_box_3d/mason_step01_box_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step01_box_3d/mason_step01_box.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step01_box_3d/mason_step01_box*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step01_box_3d/mason_step01_box_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step02-gable"
 title = "Mason step 2: a gable roof"
-scene = [{ path = "mason/mason_steps.py", args = ["step02_gable"] }]
+scene = "mason/step02_gable.mason"
 outputs = [
   { glob = "out/mason_step02_gable_iso.png", caption = "Isometric view" },
   { glob = "out/mason_step02_gable_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step02_gable_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+exports = [
+  { glob = "out/mason_step02_gable_3d/mason_step02_gable_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step02_gable_3d/mason_step02_gable.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step02_gable_3d/mason_step02_gable*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step02_gable_3d/mason_step02_gable_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step03-corners"
 title = "Mason step 3: corner posts"
-scene = [{ path = "mason/mason_steps.py", args = ["step03_corners"] }]
+scene = "mason/step03_corners.mason"
 outputs = [
   { glob = "out/mason_step03_corners_iso.png", caption = "Isometric view" },
   { glob = "out/mason_step03_corners_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step03_corners_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+exports = [
+  { glob = "out/mason_step03_corners_3d/mason_step03_corners_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step03_corners_3d/mason_step03_corners.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step03_corners_3d/mason_step03_corners*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step03_corners_3d/mason_step03_corners_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step04-raised"
 title = "Mason step 4: raised on a plinth"
-scene = [{ path = "mason/mason_steps.py", args = ["step04_raised"] }]
+scene = "mason/step04_raised.mason"
 outputs = [
   { glob = "out/mason_step04_raised_iso.png", caption = "Isometric view" },
   { glob = "out/mason_step04_raised_front.png", caption = "Front elevation with rulers: the plinth under the walls" },
   { glob = "out/mason_step04_raised_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step04_raised_section.png", caption = "Cut through the middle, seen from the front" },
 ]
+exports = [
+  { glob = "out/mason_step04_raised_3d/mason_step04_raised_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step04_raised_3d/mason_step04_raised.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step04_raised_3d/mason_step04_raised*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step04_raised_3d/mason_step04_raised_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step05-sunk"
 title = "Mason step 5: sunk into the ground"
-scene = [{ path = "mason/mason_steps.py", args = ["step05_sunk"] }]
+scene = "mason/step05_sunk.mason"
 outputs = [
   { glob = "out/mason_step05_sunk_iso.png", caption = "Isometric view" },
   { glob = "out/mason_step05_sunk_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step05_sunk_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step05_sunk_section.png", caption = "Cut through the middle, seen from the front: the wall below the grass" },
 ]
+exports = [
+  { glob = "out/mason_step05_sunk_3d/mason_step05_sunk_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step05_sunk_3d/mason_step05_sunk.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step05_sunk_3d/mason_step05_sunk*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step05_sunk_3d/mason_step05_sunk_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step06-door-and-windows"
 title = "Mason step 6: a door and windows"
-scene = [{ path = "mason/mason_steps.py", args = ["step06_door_and_windows"] }]
+scene = "mason/step06_door_and_windows.mason"
 outputs = [
   { glob = "out/mason_step06_door_and_windows_iso.png", caption = "Isometric view" },
   { glob = "out/mason_step06_door_and_windows_front.png", caption = "Front elevation with rulers: the door at the top of the step" },
   { glob = "out/mason_step06_door_and_windows_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step06_door_and_windows_section.png", caption = "Cut through the middle, seen from the front: the back windows" },
 ]
+exports = [
+  { glob = "out/mason_step06_door_and_windows_3d/mason_step06_door_and_windows_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step06_door_and_windows_3d/mason_step06_door_and_windows.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step06_door_and_windows_3d/mason_step06_door_and_windows*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step06_door_and_windows_3d/mason_step06_door_and_windows_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step07-chimney"
 title = "Mason step 7: a chimney"
-scene = [{ path = "mason/mason_steps.py", args = ["step07_chimney"] }]
+scene = "mason/step07_chimney.mason"
 outputs = [
   { glob = "out/mason_step07_chimney_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step07_chimney_rear.png", caption = "Isometric view from behind: the chimney at the back right" },
   { glob = "out/mason_step07_chimney_front.png", caption = "Front elevation with rulers: the chimney 2 above the ridge" },
   { glob = "out/mason_step07_chimney_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step07_chimney_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step07_chimney_rear.png", caption = "Isometric view from behind: the chimney at the back right" },
+]
+exports = [
+  { glob = "out/mason_step07_chimney_3d/mason_step07_chimney_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step07_chimney_3d/mason_step07_chimney.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step07_chimney_3d/mason_step07_chimney*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step07_chimney_3d/mason_step07_chimney_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step08-two-storeys"
 title = "Mason step 8: a second storey"
-scene = [{ path = "mason/mason_steps.py", args = ["step08_two_storeys"] }]
+scene = "mason/step08_two_storeys.mason"
 outputs = [
   { glob = "out/mason_step08_two_storeys_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step08_two_storeys_rear.png", caption = "Isometric view from behind: the chimney grows with the house" },
   { glob = "out/mason_step08_two_storeys_front.png", caption = "Front elevation with rulers: the windows again on the upper storey" },
   { glob = "out/mason_step08_two_storeys_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step08_two_storeys_section.png", caption = "Cut through the middle, seen from the front: the floor between the storeys and the ladder" },
-  { glob = "out/mason_step08_two_storeys_rear.png", caption = "Isometric view from behind: the chimney grows with the house" },
+]
+exports = [
+  { glob = "out/mason_step08_two_storeys_3d/mason_step08_two_storeys_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step08_two_storeys_3d/mason_step08_two_storeys.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step08_two_storeys_3d/mason_step08_two_storeys*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step08_two_storeys_3d/mason_step08_two_storeys_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step09-patio"
 title = "Mason step 9: a patio"
-scene = [{ path = "mason/mason_steps.py", args = ["step09_patio"] }]
+scene = "mason/step09_patio.mason"
 outputs = [
   { glob = "out/mason_step09_patio_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step09_patio_rear.png", caption = "Isometric view from behind" },
   { glob = "out/mason_step09_patio_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step09_patio_top.png", caption = "Plan from above, chunk edges dashed: the patio across the front" },
-  { glob = "out/mason_step09_patio_side.png", caption = "Cut through the door, seen from the left: the patio level with the floor, the step down at its edge" },
   { glob = "out/mason_step09_patio_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step09_patio_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step09_patio_side.png", caption = "Cut through the door, seen from the left: the patio level with the floor, the step down at its edge" },
+]
+exports = [
+  { glob = "out/mason_step09_patio_3d/mason_step09_patio_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step09_patio_3d/mason_step09_patio.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step09_patio_3d/mason_step09_patio*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step09_patio_3d/mason_step09_patio_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step10-stairs"
 title = "Mason step 10: stairs inside"
-scene = [{ path = "mason/mason_steps.py", args = ["step10_stairs"] }]
+scene = "mason/step10_stairs.mason"
 outputs = [
-  { glob = "out/mason_step10_stairs_inside.png", caption = "Inside the ground storey, front and left walls and the floor above cut away: the flight along the back wall" },
-  { glob = "out/mason_step10_stairs_upper.png", caption = "Plan of the floor between storeys: open over the stairs" },
-  { glob = "out/mason_step10_stairs_section.png", caption = "Cut through the middle, seen from the front: the stairs climb to the floor above" },
   { glob = "out/mason_step10_stairs_iso.png", caption = "Isometric view: the outside is the same as step 9" },
+  { glob = "out/mason_step10_stairs_rear.png", caption = "Isometric view from behind" },
   { glob = "out/mason_step10_stairs_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step10_stairs_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step10_stairs_section.png", caption = "Cut through the middle, seen from the front: the stairs climb to the floor above" },
+  { glob = "out/mason_step10_stairs_inside.png", caption = "Inside the ground storey, front and left walls and the floor above cut away: the flight along the back wall" },
+  { glob = "out/mason_step10_stairs_upper.png", caption = "Plan of the floor between storeys: open over the stairs" },
   { glob = "out/mason_step10_stairs_side.png", caption = "Cut through the door, seen from the left" },
-  { glob = "out/mason_step10_stairs_rear.png", caption = "Isometric view from behind" },
+]
+exports = [
+  { glob = "out/mason_step10_stairs_3d/mason_step10_stairs_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step10_stairs_3d/mason_step10_stairs.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step10_stairs_3d/mason_step10_stairs*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step10_stairs_3d/mason_step10_stairs_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step11-hip-roof"
 title = "Mason step 11: a hip roof"
-scene = [{ path = "mason/mason_steps.py", args = ["step11_hip_roof"] }]
+scene = "mason/step11_hip_roof.mason"
 outputs = [
   { glob = "out/mason_step11_hip_roof_iso.png", caption = "Isometric view: all four sides slope" },
   { glob = "out/mason_step11_hip_roof_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step11_hip_roof_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+exports = [
+  { glob = "out/mason_step11_hip_roof_3d/mason_step11_hip_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step11_hip_roof_3d/mason_step11_hip_roof.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step11_hip_roof_3d/mason_step11_hip_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step11_hip_roof_3d/mason_step11_hip_roof_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step11b-shed-roof"
 title = "Mason step 11b: a shed roof"
-scene = [{ path = "mason/mason_steps.py", args = ["step11b_shed_roof"] }]
+scene = "mason/step11b_shed_roof.mason"
 outputs = [
   { glob = "out/mason_step11b_shed_roof_iso.png", caption = "Isometric view: one slope, rising to the back" },
+  { glob = "out/mason_step11b_shed_roof_rear.png", caption = "Isometric view from behind: the back wall filled up to the roof" },
   { glob = "out/mason_step11b_shed_roof_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step11b_shed_roof_top.png", caption = "Plan from above, chunk edges dashed" },
-  { glob = "out/mason_step11b_shed_roof_rear.png", caption = "Isometric view from behind: the back wall filled up to the roof" },
+]
+exports = [
+  { glob = "out/mason_step11b_shed_roof_3d/mason_step11b_shed_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step11b_shed_roof_3d/mason_step11b_shed_roof.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step11b_shed_roof_3d/mason_step11b_shed_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step11b_shed_roof_3d/mason_step11b_shed_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step12-wing"
 title = "Mason step 12: a wing (an L-shaped plan)"
-scene = [{ path = "mason/mason_steps.py", args = ["step12_wing"] }]
+scene = "mason/step12_wing.mason"
 outputs = [
   { glob = "out/mason_step12_wing_iso.png", caption = "Isometric view from the front right: the wing's lower roof stops at the house" },
+  { glob = "out/mason_step12_wing_rear.png", caption = "Isometric view from behind: the back walls in line" },
   { glob = "out/mason_step12_wing_front.png", caption = "Front elevation with rulers: the wing set back, its ridge lower" },
   { glob = "out/mason_step12_wing_top.png", caption = "Plan from above, chunk edges dashed: the L-shaped plan" },
-  { glob = "out/mason_step12_wing_rear.png", caption = "Isometric view from behind: the back walls in line" },
+]
+exports = [
+  { glob = "out/mason_step12_wing_3d/mason_step12_wing_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step12_wing_3d/mason_step12_wing.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step12_wing_3d/mason_step12_wing*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step12_wing_3d/mason_step12_wing_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step13-wing-door-and-windows"
 title = "Mason step 13: doors and windows in the wing"
-scene = [{ path = "mason/mason_steps.py", args = ["step13_wing_door_and_windows"] }]
+scene = "mason/step13_wing_door_and_windows.mason"
 outputs = [
   { glob = "out/mason_step13_wing_door_and_windows_iso.png", caption = "Isometric view from the front right: a door in the house and one in the wing" },
+  { glob = "out/mason_step13_wing_door_and_windows_rear.png", caption = "Isometric view from behind: windows in the wing's back and side walls" },
   { glob = "out/mason_step13_wing_door_and_windows_front.png", caption = "Front elevation with rulers: the wing's door and window" },
   { glob = "out/mason_step13_wing_door_and_windows_top.png", caption = "Plan from above, chunk edges dashed" },
-  { glob = "out/mason_step13_wing_door_and_windows_rear.png", caption = "Isometric view from behind: windows in the wing's back and side walls" },
+]
+exports = [
+  { glob = "out/mason_step13_wing_door_and_windows_3d/mason_step13_wing_door_and_windows_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step13_wing_door_and_windows_3d/mason_step13_wing_door_and_windows.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step13_wing_door_and_windows_3d/mason_step13_wing_door_and_windows*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step13_wing_door_and_windows_3d/mason_step13_wing_door_and_windows_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step14-flat-roof"
 title = "Mason step 14: a flat roof"
-scene = [{ path = "mason/mason_steps.py", args = ["step14_flat_roof"] }]
+scene = "mason/step14_flat_roof.mason"
 outputs = [
   { glob = "out/mason_step14_flat_roof_iso.png", caption = "Isometric view: one layer of slabs on the walls" },
   { glob = "out/mason_step14_flat_roof_front.png", caption = "Front elevation with rulers: the slabs overhang by a block" },
   { glob = "out/mason_step14_flat_roof_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+exports = [
+  { glob = "out/mason_step14_flat_roof_3d/mason_step14_flat_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step14_flat_roof_3d/mason_step14_flat_roof.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step14_flat_roof_3d/mason_step14_flat_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step14_flat_roof_3d/mason_step14_flat_roof_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step15-balcony"
 title = "Mason step 15: a balcony over the patio"
-scene = [{ path = "mason/mason_steps.py", args = ["step15_balcony"] }]
+scene = "mason/step15_balcony.mason"
 outputs = [
   { glob = "out/mason_step15_balcony_iso.png", caption = "Isometric view: the upper floor carried out over the patio, a fence round it" },
+  { glob = "out/mason_step15_balcony_rear.png", caption = "Isometric view from behind" },
   { glob = "out/mason_step15_balcony_front.png", caption = "Front elevation with rulers: a door onto the balcony above the front door" },
-  { glob = "out/mason_step15_balcony_side.png", caption = "Cut through the door, seen from the left: the balcony level with the upper floor" },
   { glob = "out/mason_step15_balcony_top.png", caption = "Plan from above, chunk edges dashed: the balcony covers the patio" },
   { glob = "out/mason_step15_balcony_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step15_balcony_inside.png", caption = "Inside the ground storey, as in step 10" },
   { glob = "out/mason_step15_balcony_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
-  { glob = "out/mason_step15_balcony_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step15_balcony_side.png", caption = "Cut through the door, seen from the left: the balcony level with the upper floor" },
+]
+exports = [
+  { glob = "out/mason_step15_balcony_3d/mason_step15_balcony_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step15_balcony_3d/mason_step15_balcony.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step15_balcony_3d/mason_step15_balcony*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step15_balcony_3d/mason_step15_balcony_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step16-back-door"
 title = "Mason step 16: a back door"
-scene = [{ path = "mason/mason_steps.py", args = ["step16_back_door"] }]
+scene = "mason/step16_back_door.mason"
 outputs = [
-  { glob = "out/mason_step16_back_door_rear.png", caption = "Isometric view from behind: the back door and its step down" },
   { glob = "out/mason_step16_back_door_iso.png", caption = "Isometric view: the front is as in step 6" },
+  { glob = "out/mason_step16_back_door_rear.png", caption = "Isometric view from behind: the back door and its step down" },
   { glob = "out/mason_step16_back_door_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step16_back_door_top.png", caption = "Plan from above, chunk edges dashed: both steps are under the eaves" },
   { glob = "out/mason_step16_back_door_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step16_back_door_3d/mason_step16_back_door_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step16_back_door_3d/mason_step16_back_door.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step16_back_door_3d/mason_step16_back_door*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step16_back_door_3d/mason_step16_back_door_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step17-parapet"
 title = "Mason step 17: a parapet on a flat roof"
-scene = [{ path = "mason/mason_steps.py", args = ["step17_parapet"] }]
+scene = "mason/step17_parapet.mason"
 outputs = [
   { glob = "out/mason_step17_parapet_iso.png", caption = "Isometric view: the walls carried up a block round the slabs" },
   { glob = "out/mason_step17_parapet_front.png", caption = "Front elevation with rulers: no overhang, the parapet on the wall line" },
   { glob = "out/mason_step17_parapet_top.png", caption = "Plan from above, chunk edges dashed: the slabs inside the ring" },
 ]
+exports = [
+  { glob = "out/mason_step17_parapet_3d/mason_step17_parapet_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step17_parapet_3d/mason_step17_parapet.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step17_parapet_3d/mason_step17_parapet*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step17_parapet_3d/mason_step17_parapet_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step18-roofed-patio"
 title = "Mason step 18: a roof over the patio"
-scene = [{ path = "mason/mason_steps.py", args = ["step18_roofed_patio"] }]
+scene = "mason/step18_roofed_patio.mason"
 outputs = [
   { glob = "out/mason_step18_roofed_patio_iso.png", caption = "Isometric view: a lean-to over the patio on two fence posts" },
-  { glob = "out/mason_step18_roofed_patio_side.png", caption = "Cut through the door, seen from the left: the roof slopes down away from the house" },
+  { glob = "out/mason_step18_roofed_patio_rear.png", caption = "Isometric view from behind" },
   { glob = "out/mason_step18_roofed_patio_front.png", caption = "Front elevation with rulers: the roof meets the wall under the upper windows" },
   { glob = "out/mason_step18_roofed_patio_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step18_roofed_patio_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step18_roofed_patio_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step18_roofed_patio_side.png", caption = "Cut through the door, seen from the left: the roof slopes down away from the house" },
+]
+exports = [
+  { glob = "out/mason_step18_roofed_patio_3d/mason_step18_roofed_patio_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step18_roofed_patio_3d/mason_step18_roofed_patio.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step18_roofed_patio_3d/mason_step18_roofed_patio*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step18_roofed_patio_3d/mason_step18_roofed_patio_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step19-side-door"
 title = "Mason step 19: a side door"
-scene = [{ path = "mason/mason_steps.py", args = ["step19_side_door"] }]
+scene = "mason/step19_side_door.mason"
 outputs = [
   { glob = "out/mason_step19_side_door_iso.png", caption = "Isometric view: a door in the middle of the left wall, with its own step" },
-  { glob = "out/mason_step19_side_door_left.png", caption = "Left elevation with rulers: the door centred, no room for windows beside it" },
   { glob = "out/mason_step19_side_door_front.png", caption = "Front elevation with rulers: the front is as in step 6" },
   { glob = "out/mason_step19_side_door_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step19_side_door_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step19_side_door_left.png", caption = "Left elevation with rulers: the door centred, no room for windows beside it" },
+]
+exports = [
+  { glob = "out/mason_step19_side_door_3d/mason_step19_side_door_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step19_side_door_3d/mason_step19_side_door.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step19_side_door_3d/mason_step19_side_door*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step19_side_door_3d/mason_step19_side_door_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step20-balcony-on-posts"
 title = "Mason step 20: a balcony on posts"
-scene = [{ path = "mason/mason_steps.py", args = ["step20_balcony_on_posts"] }]
+scene = "mason/step20_balcony_on_posts.mason"
 outputs = [
   { glob = "out/mason_step20_balcony_on_posts_iso.png", caption = "Isometric view: the upper floor carried out over the grass on two fence posts" },
-  { glob = "out/mason_step20_balcony_on_posts_side.png", caption = "Cut through the door, seen from the left: a post from the ground to the balcony floor" },
+  { glob = "out/mason_step20_balcony_on_posts_rear.png", caption = "Isometric view from behind" },
   { glob = "out/mason_step20_balcony_on_posts_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step20_balcony_on_posts_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step20_balcony_on_posts_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step20_balcony_on_posts_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step20_balcony_on_posts_side.png", caption = "Cut through the door, seen from the left: a post from the ground to the balcony floor" },
+]
+exports = [
+  { glob = "out/mason_step20_balcony_on_posts_3d/mason_step20_balcony_on_posts_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step20_balcony_on_posts_3d/mason_step20_balcony_on_posts.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step20_balcony_on_posts_3d/mason_step20_balcony_on_posts*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step20_balcony_on_posts_3d/mason_step20_balcony_on_posts_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step21-timber-upstairs"
 title = "Mason step 21: timber walls upstairs"
-scene = [{ path = "mason/mason_steps.py", args = ["step21_timber_upstairs"] }]
+scene = "mason/step21_timber_upstairs.mason"
 outputs = [
   { glob = "out/mason_step21_timber_upstairs_iso.png", caption = "Isometric view: stone bricks below, spruce planks above, on an oak log beam" },
-  { glob = "out/mason_step21_timber_upstairs_front.png", caption = "Front elevation with rulers: the beam at the upper floor" },
-  { glob = "out/mason_step21_timber_upstairs_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step21_timber_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step21_timber_upstairs_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step21_timber_upstairs_front.png", caption = "Front elevation with rulers: the beam at the upper floor" },
+  { glob = "out/mason_step21_timber_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step21_timber_upstairs_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step21_timber_upstairs_3d/mason_step21_timber_upstairs_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step21_timber_upstairs_3d/mason_step21_timber_upstairs.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step21_timber_upstairs_3d/mason_step21_timber_upstairs*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step21_timber_upstairs_3d/mason_step21_timber_upstairs_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step22-jetty"
 title = "Mason step 22: a jetty"
-scene = [{ path = "mason/mason_steps.py", args = ["step22_jetty"] }]
+scene = "mason/step22_jetty.mason"
 outputs = [
   { glob = "out/mason_step22_jetty_iso.png", caption = "Isometric view: the timber upper storey one block out over the stone front wall" },
-  { glob = "out/mason_step22_jetty_side.png", caption = "Cut through the door, seen from the left: the beam and floor show under the overhang" },
-  { glob = "out/mason_step22_jetty_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step22_jetty_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step22_jetty_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step22_jetty_rear.png", caption = "Isometric view from behind: the overhang shows at the far corner" },
+  { glob = "out/mason_step22_jetty_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step22_jetty_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step22_jetty_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step22_jetty_side.png", caption = "Cut through the door, seen from the left: the beam and floor show under the overhang" },
+]
+exports = [
+  { glob = "out/mason_step22_jetty_3d/mason_step22_jetty_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step22_jetty_3d/mason_step22_jetty.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step22_jetty_3d/mason_step22_jetty*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step22_jetty_3d/mason_step22_jetty_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step23-cellar"
 title = "Mason step 23: a cellar"
-scene = [{ path = "mason/mason_steps.py", args = ["step23_cellar"] }]
+scene = "mason/step23_cellar.mason"
 outputs = [
-  { glob = "out/mason_step23_cellar_section.png", caption = "Cut through the middle, seen from the front: the cellar under the ground floor, and the ladder down" },
   { glob = "out/mason_step23_cellar_iso.png", caption = "Isometric view: the house of step 22, the cellar hidden in the ground" },
-  { glob = "out/mason_step23_cellar_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step23_cellar_rear.png", caption = "Isometric view from behind" },
   { glob = "out/mason_step23_cellar_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step23_cellar_top.png", caption = "Plan from above, chunk edges dashed" },
-  { glob = "out/mason_step23_cellar_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step23_cellar_section.png", caption = "Cut through the middle, seen from the front: the cellar under the ground floor, and the ladder down" },
+  { glob = "out/mason_step23_cellar_side.png", caption = "Cut through the door, seen from the left" },
+]
+exports = [
+  { glob = "out/mason_step23_cellar_3d/mason_step23_cellar_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step23_cellar_3d/mason_step23_cellar.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step23_cellar_3d/mason_step23_cellar*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step23_cellar_3d/mason_step23_cellar_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step24-tile-roof"
 title = "Mason step 24: a stone tile roof"
-scene = [{ path = "mason/mason_steps.py", args = ["step24_tile_roof"] }]
+scene = "mason/step24_tile_roof.mason"
 outputs = [
   { glob = "out/mason_step24_tile_roof_iso.png", caption = "Isometric view: deepslate tile roof, calcite walls upstairs between the oak frame" },
-  { glob = "out/mason_step24_tile_roof_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step24_tile_roof_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step24_tile_roof_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step24_tile_roof_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step24_tile_roof_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step24_tile_roof_side.png", caption = "Cut through the door, seen from the left" },
-  { glob = "out/mason_step24_tile_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step24_tile_roof_3d/mason_step24_tile_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step24_tile_roof_3d/mason_step24_tile_roof.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step24_tile_roof_3d/mason_step24_tile_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step24_tile_roof_3d/mason_step24_tile_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step25-base-course"
 title = "Mason step 25: a base course"
-scene = [{ path = "mason/mason_steps.py", args = ["step25_base_course"] }]
+scene = "mason/step25_base_course.mason"
 outputs = [
   { glob = "out/mason_step25_base_course_iso.png", caption = "Isometric view: the bottom row of the stone walls in cobblestone, on the cobblestone plinth" },
-  { glob = "out/mason_step25_base_course_front.png", caption = "Front elevation with rulers: the foot at y = 1, the plinth at y = 0" },
   { glob = "out/mason_step25_base_course_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step25_base_course_front.png", caption = "Front elevation with rulers: the foot at y = 1, the plinth at y = 0" },
+  { glob = "out/mason_step25_base_course_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step25_base_course_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step25_base_course_side.png", caption = "Cut through the door, seen from the left" },
-  { glob = "out/mason_step25_base_course_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step25_base_course_3d/mason_step25_base_course_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step25_base_course_3d/mason_step25_base_course.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step25_base_course_3d/mason_step25_base_course*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step25_base_course_3d/mason_step25_base_course_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step26-side-chimney"
 title = "Mason step 26: a side chimney with a hearth"
-scene = [{ path = "mason/mason_steps.py", args = ["step26_side_chimney"] }]
+scene = "mason/step26_side_chimney.mason"
 outputs = [
   { glob = "out/mason_step26_side_chimney_iso.png", caption = "Isometric view: a stone chimney in the middle of the left wall, through the gable's overhang" },
-  { glob = "out/mason_step26_side_chimney_hearth.png", caption = "The hearth from inside: a campfire in the wall at floor level, the chimney behind it" },
-  { glob = "out/mason_step26_side_chimney_section.png", caption = "Cut through the middle, seen from the front: the fire in the wall and the chimney outside it" },
   { glob = "out/mason_step26_side_chimney_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step26_side_chimney_side.png", caption = "Cut through the door, seen from the left" },
   { glob = "out/mason_step26_side_chimney_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step26_side_chimney_section.png", caption = "Cut through the middle, seen from the front: the fire in the wall and the chimney outside it" },
+  { glob = "out/mason_step26_side_chimney_hearth.png", caption = "The hearth from inside: a campfire in the wall at floor level, the chimney behind it" },
+  { glob = "out/mason_step26_side_chimney_side.png", caption = "Cut through the door, seen from the left" },
+]
+exports = [
+  { glob = "out/mason_step26_side_chimney_3d/mason_step26_side_chimney_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step26_side_chimney_3d/mason_step26_side_chimney.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step26_side_chimney_3d/mason_step26_side_chimney*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step26_side_chimney_3d/mason_step26_side_chimney_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step27-steep-roof"
 title = "Mason step 27: a steep roof"
-scene = [{ path = "mason/mason_steps.py", args = ["step27_steep_roof"] }]
+scene = "mason/step27_steep_roof.mason"
 outputs = [
   { glob = "out/mason_step27_steep_roof_iso.png", caption = "Isometric view: the deepslate tile gable climbs two blocks for each block in" },
-  { glob = "out/mason_step27_steep_roof_side.png", caption = "Cut through the door, seen from the left: the steep profile, a full block under each stair" },
   { glob = "out/mason_step27_steep_roof_front.png", caption = "Front elevation with rulers: the ridge at y = 15" },
-  { glob = "out/mason_step27_steep_roof_hearth.png", caption = "The hearth from inside" },
-  { glob = "out/mason_step27_steep_roof_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step27_steep_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step27_steep_roof_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step27_steep_roof_hearth.png", caption = "The hearth from inside" },
+  { glob = "out/mason_step27_steep_roof_side.png", caption = "Cut through the door, seen from the left: the steep profile, a full block under each stair" },
+]
+exports = [
+  { glob = "out/mason_step27_steep_roof_3d/mason_step27_steep_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step27_steep_roof_3d/mason_step27_steep_roof.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step27_steep_roof_3d/mason_step27_steep_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step27_steep_roof_3d/mason_step27_steep_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step28-trim"
 title = "Mason step 28: trim round doors and windows"
-scene = [{ path = "mason/mason_steps.py", args = ["step28_trim"] }]
+scene = "mason/step28_trim.mason"
 outputs = [
   { glob = "out/mason_step28_trim_iso.png", caption = "Isometric view: deepslate brick lintels over every opening and sills under every window" },
   { glob = "out/mason_step28_trim_front.png", caption = "Front elevation with rulers: lintels at y = 3 and 8, sills at y = 1 and 6" },
-  { glob = "out/mason_step28_trim_hearth.png", caption = "The hearth from inside: a lintel over the fire" },
-  { glob = "out/mason_step28_trim_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step28_trim_side.png", caption = "Cut through the door, seen from the left" },
   { glob = "out/mason_step28_trim_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step28_trim_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step28_trim_hearth.png", caption = "The hearth from inside: a lintel over the fire" },
+  { glob = "out/mason_step28_trim_side.png", caption = "Cut through the door, seen from the left" },
+]
+exports = [
+  { glob = "out/mason_step28_trim_3d/mason_step28_trim_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step28_trim_3d/mason_step28_trim.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step28_trim_3d/mason_step28_trim*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step28_trim_3d/mason_step28_trim_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step29-weathered-walls"
 title = "Mason step 29: weathered walls"
-scene = [{ path = "mason/mason_steps.py", args = ["step29_weathered_walls"] }]
+scene = "mason/step29_weathered_walls.mason"
 outputs = [
   { glob = "out/mason_step29_weathered_walls_iso.png", caption = "Isometric view: cracked and mossy stone bricks mixed into the ground storey, the calcite upstairs clean" },
   { glob = "out/mason_step29_weathered_walls_rear.png", caption = "Isometric view from behind: the back and right walls, weathered" },
   { glob = "out/mason_step29_weathered_walls_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step29_weathered_walls_hearth.png", caption = "The hearth from inside" },
-  { glob = "out/mason_step29_weathered_walls_section.png", caption = "Cut through the middle, seen from the front: the cellar walls weathered too" },
-  { glob = "out/mason_step29_weathered_walls_side.png", caption = "Cut through the door, seen from the left" },
   { glob = "out/mason_step29_weathered_walls_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step29_weathered_walls_section.png", caption = "Cut through the middle, seen from the front: the cellar walls weathered too" },
+  { glob = "out/mason_step29_weathered_walls_hearth.png", caption = "The hearth from inside" },
+  { glob = "out/mason_step29_weathered_walls_side.png", caption = "Cut through the door, seen from the left" },
+]
+exports = [
+  { glob = "out/mason_step29_weathered_walls_3d/mason_step29_weathered_walls_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step29_weathered_walls_3d/mason_step29_weathered_walls.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step29_weathered_walls_3d/mason_step29_weathered_walls*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step29_weathered_walls_3d/mason_step29_weathered_walls_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step30-tall-windows"
 title = "Mason step 30: taller windows"
-scene = [{ path = "mason/mason_steps.py", args = ["step30_tall_windows"] }]
+scene = "mason/step30_tall_windows.mason"
 outputs = [
-  { glob = "out/mason_step30_tall_windows_front.png", caption = "Front elevation with rulers: windows 2 high from y = 2 and 7, lintels at y = 4 and 9" },
   { glob = "out/mason_step30_tall_windows_iso.png", caption = "Isometric view: every window two blocks high" },
   { glob = "out/mason_step30_tall_windows_rear.png", caption = "Isometric view from behind: the back windows" },
-  { glob = "out/mason_step30_tall_windows_hearth.png", caption = "The hearth from inside" },
-  { glob = "out/mason_step30_tall_windows_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step30_tall_windows_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step30_tall_windows_front.png", caption = "Front elevation with rulers: windows 2 high from y = 2 and 7, lintels at y = 4 and 9" },
   { glob = "out/mason_step30_tall_windows_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step30_tall_windows_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step30_tall_windows_hearth.png", caption = "The hearth from inside" },
+  { glob = "out/mason_step30_tall_windows_side.png", caption = "Cut through the door, seen from the left" },
+]
+exports = [
+  { glob = "out/mason_step30_tall_windows_3d/mason_step30_tall_windows_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step30_tall_windows_3d/mason_step30_tall_windows.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step30_tall_windows_3d/mason_step30_tall_windows*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step30_tall_windows_3d/mason_step30_tall_windows_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step31-double-door"
 title = "Mason step 31: a double front door"
-scene = [{ path = "mason/mason_steps.py", args = ["step31_double_door"] }]
+scene = "mason/step31_double_door.mason"
 outputs = [
-  { glob = "out/mason_step31_double_door_front.png", caption = "Front elevation with rulers: a pair of dark oak doors at x = 6 and 7, a step and a lintel over each" },
   { glob = "out/mason_step31_double_door_iso.png", caption = "Isometric view: the double door, the front windows kept clear of it" },
-  { glob = "out/mason_step31_double_door_side.png", caption = "Cut through the door, seen from the left" },
   { glob = "out/mason_step31_double_door_rear.png", caption = "Isometric view from behind" },
-  { glob = "out/mason_step31_double_door_hearth.png", caption = "The hearth from inside" },
-  { glob = "out/mason_step31_double_door_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step31_double_door_front.png", caption = "Front elevation with rulers: a pair of dark oak doors at x = 6 and 7, a step and a lintel over each" },
   { glob = "out/mason_step31_double_door_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step31_double_door_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step31_double_door_hearth.png", caption = "The hearth from inside" },
+  { glob = "out/mason_step31_double_door_side.png", caption = "Cut through the door, seen from the left" },
+]
+exports = [
+  { glob = "out/mason_step31_double_door_3d/mason_step31_double_door_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step31_double_door_3d/mason_step31_double_door.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step31_double_door_3d/mason_step31_double_door*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step31_double_door_3d/mason_step31_double_door_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step32-front-gable"
 title = "Mason step 32: a gable at the front"
-scene = [{ path = "mason/mason_steps.py", args = ["step32_front_gable"] }]
+scene = "mason/step32_front_gable.mason"
 outputs = [
-  { glob = "out/mason_step32_front_gable_front.png", caption = "Front elevation with rulers: the steep slate gable faces the front, its ridge at y = 17" },
   { glob = "out/mason_step32_front_gable_iso.png", caption = "Isometric view: the ridge runs from front to back" },
-  { glob = "out/mason_step32_front_gable_side.png", caption = "Cut through the door, seen from the left: along the ridge, a gable at each end" },
   { glob = "out/mason_step32_front_gable_rear.png", caption = "Isometric view from behind: the back gable" },
+  { glob = "out/mason_step32_front_gable_front.png", caption = "Front elevation with rulers: the steep slate gable faces the front, its ridge at y = 17" },
+  { glob = "out/mason_step32_front_gable_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step32_front_gable_section.png", caption = "Cut through the middle, seen from the front: the back gable" },
   { glob = "out/mason_step32_front_gable_hearth.png", caption = "The hearth from inside" },
-  { glob = "out/mason_step32_front_gable_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step32_front_gable_side.png", caption = "Cut through the door, seen from the left: along the ridge, a gable at each end" },
+]
+exports = [
+  { glob = "out/mason_step32_front_gable_3d/mason_step32_front_gable_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step32_front_gable_3d/mason_step32_front_gable.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step32_front_gable_3d/mason_step32_front_gable*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step32_front_gable_3d/mason_step32_front_gable_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step33-windows-upstairs"
 title = "Mason step 33: fewer windows upstairs"
-scene = [{ path = "mason/mason_steps.py", args = ["step33_windows_upstairs"] }]
+scene = "mason/step33_windows_upstairs.mason"
 outputs = [
-  { glob = "out/mason_step33_windows_upstairs_front.png", caption = "Front elevation with rulers: one window in the middle of the gable wall upstairs, under two-to-a-wall below" },
   { glob = "out/mason_step33_windows_upstairs_iso.png", caption = "Isometric view" },
   { glob = "out/mason_step33_windows_upstairs_rear.png", caption = "Isometric view from behind: one window in the middle of each upper wall" },
-  { glob = "out/mason_step33_windows_upstairs_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step33_windows_upstairs_side.png", caption = "Cut through the door, seen from the left" },
-  { glob = "out/mason_step33_windows_upstairs_hearth.png", caption = "The hearth from inside" },
+  { glob = "out/mason_step33_windows_upstairs_front.png", caption = "Front elevation with rulers: one window in the middle of the gable wall upstairs, under two-to-a-wall below" },
   { glob = "out/mason_step33_windows_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step33_windows_upstairs_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step33_windows_upstairs_hearth.png", caption = "The hearth from inside" },
+  { glob = "out/mason_step33_windows_upstairs_side.png", caption = "Cut through the door, seen from the left" },
+]
+exports = [
+  { glob = "out/mason_step33_windows_upstairs_3d/mason_step33_windows_upstairs_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step33_windows_upstairs_3d/mason_step33_windows_upstairs.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step33_windows_upstairs_3d/mason_step33_windows_upstairs*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step33_windows_upstairs_3d/mason_step33_windows_upstairs_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step34-lower-wing"
 title = "Mason step 34: a wing one storey high"
-scene = [{ path = "mason/mason_steps.py", args = ["step34_lower_wing"] }]
+scene = "mason/step34_lower_wing.mason"
 outputs = [
   { glob = "out/mason_step34_lower_wing_iso.png", caption = "Isometric view: the wing's roof meets the house's left wall under the upper windows" },
-  { glob = "out/mason_step34_lower_wing_front.png", caption = "Front elevation with rulers: the wing's ridge at y = 6, the upper windows at y = 7" },
   { glob = "out/mason_step34_lower_wing_rear.png", caption = "Isometric view from behind: the wing's back wall in line with the house's" },
-  { glob = "out/mason_step34_lower_wing_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step34_lower_wing_front.png", caption = "Front elevation with rulers: the wing's ridge at y = 6, the upper windows at y = 7" },
   { glob = "out/mason_step34_lower_wing_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step34_lower_wing_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step34_lower_wing_3d/mason_step34_lower_wing_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step34_lower_wing_3d/mason_step34_lower_wing.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step34_lower_wing_3d/mason_step34_lower_wing*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step34_lower_wing_3d/mason_step34_lower_wing_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step35-paired-windows"
 title = "Mason step 35: paired windows"
-scene = [{ path = "mason/mason_steps.py", args = ["step35_paired_windows"] }]
+scene = "mason/step35_paired_windows.mason"
 outputs = [
   { glob = "out/mason_step35_paired_windows_iso.png", caption = "Isometric view: every window a pair of panes side by side" },
   { glob = "out/mason_step35_paired_windows_front.png", caption = "Front elevation with rulers: a pair either side of the door, at x = 4-5 and 9-10" },
-  { glob = "out/mason_step35_paired_windows_section.png", caption = "Cut through the middle, seen from the front: the back wall's two pairs" },
   { glob = "out/mason_step35_paired_windows_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step35_paired_windows_section.png", caption = "Cut through the middle, seen from the front: the back wall's two pairs" },
+]
+exports = [
+  { glob = "out/mason_step35_paired_windows_3d/mason_step35_paired_windows_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step35_paired_windows_3d/mason_step35_paired_windows.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step35_paired_windows_3d/mason_step35_paired_windows*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step35_paired_windows_3d/mason_step35_paired_windows_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step36-shed-on-the-wing"
 title = "Mason step 36: a shed roof on the wing"
-scene = [{ path = "mason/mason_steps.py", args = ["step36_shed_on_the_wing"] }]
+scene = "mason/step36_shed_on_the_wing.mason"
 outputs = [
   { glob = "out/mason_step36_shed_on_the_wing_iso.png", caption = "Isometric view: a lean-to on the wing, sloping down away from the house" },
-  { glob = "out/mason_step36_shed_on_the_wing_front.png", caption = "Front elevation with rulers: the shed from y = 3 at its outer edge to y = 6 against the house, under the upper windows at y = 7" },
   { glob = "out/mason_step36_shed_on_the_wing_rear.png", caption = "Isometric view from behind: the wing's back wall built up under the slope" },
-  { glob = "out/mason_step36_shed_on_the_wing_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step36_shed_on_the_wing_front.png", caption = "Front elevation with rulers: the shed from y = 3 at its outer edge to y = 6 against the house, under the upper windows at y = 7" },
   { glob = "out/mason_step36_shed_on_the_wing_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step36_shed_on_the_wing_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step36_shed_on_the_wing_3d/mason_step36_shed_on_the_wing_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step36_shed_on_the_wing_3d/mason_step36_shed_on_the_wing.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step36_shed_on_the_wing_3d/mason_step36_shed_on_the_wing*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step36_shed_on_the_wing_3d/mason_step36_shed_on_the_wing_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step37-corner-tower"
 title = "Mason step 37: a corner tower"
-scene = [{ path = "mason/mason_steps.py", args = ["step37_corner_tower"] }]
+scene = "mason/step37_corner_tower.mason"
 outputs = [
   { glob = "out/mason_step37_corner_tower_iso.png", caption = "Isometric view: the front left corner of the house rises one storey above the eaves, with its own hip roof" },
-  { glob = "out/mason_step37_corner_tower_front.png", caption = "Front elevation with rulers: the tower's walls up to y = 14, its roof's top at y = 16" },
   { glob = "out/mason_step37_corner_tower_rear.png", caption = "Isometric view from behind: the tower's back and right windows above the roof" },
-  { glob = "out/mason_step37_corner_tower_section.png", caption = "Cut through the middle, seen from the front: the tower's floor at the eaves" },
+  { glob = "out/mason_step37_corner_tower_front.png", caption = "Front elevation with rulers: the tower's walls up to y = 14, its roof's top at y = 16" },
   { glob = "out/mason_step37_corner_tower_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step37_corner_tower_section.png", caption = "Cut through the middle, seen from the front: the tower's floor at the eaves" },
+]
+exports = [
+  { glob = "out/mason_step37_corner_tower_3d/mason_step37_corner_tower_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step37_corner_tower_3d/mason_step37_corner_tower.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step37_corner_tower_3d/mason_step37_corner_tower*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step37_corner_tower_3d/mason_step37_corner_tower_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step38-half-storey"
 title = "Mason step 38: a half storey"
-scene = [{ path = "mason/mason_steps.py", args = ["step38_half_storey"] }]
+scene = "mason/step38_half_storey.mason"
 outputs = [
   { glob = "out/mason_step38_half_storey_iso.png", caption = "Isometric view: a 2-high knee wall upstairs, its windows only in the gable ends" },
-  { glob = "out/mason_step38_half_storey_front.png", caption = "Front elevation with rulers: the knee wall at y = 6 to 7, under the eaves" },
   { glob = "out/mason_step38_half_storey_rear.png", caption = "Isometric view from behind" },
-  { glob = "out/mason_step38_half_storey_section.png", caption = "Cut through the middle, seen from the front: the knee wall and the room under the roof" },
+  { glob = "out/mason_step38_half_storey_front.png", caption = "Front elevation with rulers: the knee wall at y = 6 to 7, under the eaves" },
   { glob = "out/mason_step38_half_storey_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step38_half_storey_section.png", caption = "Cut through the middle, seen from the front: the knee wall and the room under the roof" },
+]
+exports = [
+  { glob = "out/mason_step38_half_storey_3d/mason_step38_half_storey_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step38_half_storey_3d/mason_step38_half_storey.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step38_half_storey_3d/mason_step38_half_storey*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step38_half_storey_3d/mason_step38_half_storey_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step39-dormers"
 title = "Mason step 39: dormers"
-scene = [{ path = "mason/mason_steps.py", args = ["step39_dormers"] }]
+scene = "mason/step39_dormers.mason"
 outputs = [
   { glob = "out/mason_step39_dormers_iso.png", caption = "Isometric view: two dormers on the front slope, lighting the half storey" },
-  { glob = "out/mason_step39_dormers_front.png", caption = "Front elevation with rulers: each dormer's window from y = 7 to 8, over the ground storey's windows" },
   { glob = "out/mason_step39_dormers_rear.png", caption = "Isometric view from behind: the back slope has none" },
-  { glob = "out/mason_step39_dormers_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step39_dormers_front.png", caption = "Front elevation with rulers: each dormer's window from y = 7 to 8, over the ground storey's windows" },
   { glob = "out/mason_step39_dormers_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step39_dormers_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step39_dormers_3d/mason_step39_dormers_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step39_dormers_3d/mason_step39_dormers.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step39_dormers_3d/mason_step39_dormers*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step39_dormers_3d/mason_step39_dormers_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step40-off-centre-door"
 title = "Mason step 40: a door off the middle"
-scene = [{ path = "mason/mason_steps.py", args = ["step40_off_centre_door"] }]
+scene = "mason/step40_off_centre_door.mason"
 outputs = [
   { glob = "out/mason_step40_off_centre_door_iso.png", caption = "Isometric view: the front door one block right of the middle, its step under it" },
-  { glob = "out/mason_step40_off_centre_door_front.png", caption = "Front elevation with rulers: the door at x = 8, one window left of it, clear of the door" },
   { glob = "out/mason_step40_off_centre_door_rear.png", caption = "Isometric view from behind" },
-  { glob = "out/mason_step40_off_centre_door_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step40_off_centre_door_front.png", caption = "Front elevation with rulers: the door at x = 8, one window left of it, clear of the door" },
   { glob = "out/mason_step40_off_centre_door_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step40_off_centre_door_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step40_off_centre_door_3d/mason_step40_off_centre_door_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step40_off_centre_door_3d/mason_step40_off_centre_door.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step40_off_centre_door_3d/mason_step40_off_centre_door*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step40_off_centre_door_3d/mason_step40_off_centre_door_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step41-windows-per-wall"
 title = "Mason step 41: windows wall by wall"
-scene = [{ path = "mason/mason_steps.py", args = ["step41_windows_per_wall"] }]
+scene = "mason/step41_windows_per_wall.mason"
 outputs = [
   { glob = "out/mason_step41_windows_per_wall_iso.png", caption = "Isometric view: one window at the front, two in each side" },
   { glob = "out/mason_step41_windows_per_wall_rear.png", caption = "Isometric view from behind: three windows in the back wall" },
   { glob = "out/mason_step41_windows_per_wall_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step41_windows_per_wall_section.png", caption = "Cut through the middle, seen from the front: the three back windows" },
   { glob = "out/mason_step41_windows_per_wall_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step41_windows_per_wall_section.png", caption = "Cut through the middle, seen from the front: the three back windows" },
+]
+exports = [
+  { glob = "out/mason_step41_windows_per_wall_3d/mason_step41_windows_per_wall_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step41_windows_per_wall_3d/mason_step41_windows_per_wall.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step41_windows_per_wall_3d/mason_step41_windows_per_wall*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step41_windows_per_wall_3d/mason_step41_windows_per_wall_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step42-turning-stairs"
 title = "Mason step 42: stairs that turn"
-scene = [{ path = "mason/mason_steps.py", args = ["step42_turning_stairs"] }]
+scene = "mason/step42_turning_stairs.mason"
 outputs = [
+  { glob = "out/mason_step42_turning_stairs_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step42_turning_stairs_rear.png", caption = "Isometric view from behind" },
+  { glob = "out/mason_step42_turning_stairs_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step42_turning_stairs_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step42_turning_stairs_section.png", caption = "Cut through the middle, seen from the front: the landing and the last stair" },
   { glob = "out/mason_step42_turning_stairs_inside.png", caption = "Inside the ground storey: up the left wall, a landing in the back left corner, then along the back wall" },
   { glob = "out/mason_step42_turning_stairs_upper.png", caption = "Plan of the floor between storeys: open over the turning flight" },
-  { glob = "out/mason_step42_turning_stairs_section.png", caption = "Cut through the middle, seen from the front: the landing and the last stair" },
-  { glob = "out/mason_step42_turning_stairs_iso.png", caption = "Isometric view" },
-  { glob = "out/mason_step42_turning_stairs_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step42_turning_stairs_rear.png", caption = "Isometric view from behind" },
-  { glob = "out/mason_step42_turning_stairs_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step42_turning_stairs_3d/mason_step42_turning_stairs_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step42_turning_stairs_3d/mason_step42_turning_stairs.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step42_turning_stairs_3d/mason_step42_turning_stairs*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step42_turning_stairs_3d/mason_step42_turning_stairs_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step43-porch"
 title = "Mason step 43: a porch roof of its own, on posts, with a railing"
-scene = [{ path = "mason/mason_steps.py", args = ["step43_porch"] }]
+scene = "mason/step43_porch.mason"
 outputs = [
   { glob = "out/mason_step43_porch_iso.png", caption = "Isometric view: a birch deck, a dark oak roof on 4 posts and a railing open at the front step" },
+  { glob = "out/mason_step43_porch_rear.png", caption = "Isometric view from behind" },
   { glob = "out/mason_step43_porch_front.png", caption = "Front elevation with rulers: posts at the corners and either side of the step" },
-  { glob = "out/mason_step43_porch_side.png", caption = "Cut through the door, seen from the left: the porch roof meets the half storey's floor at y = 5" },
+  { glob = "out/mason_step43_porch_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step43_porch_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step43_porch_inside.png", caption = "Inside the ground storey: the turning stairs" },
   { glob = "out/mason_step43_porch_upper.png", caption = "Plan of the floor between storeys" },
-  { glob = "out/mason_step43_porch_rear.png", caption = "Isometric view from behind" },
-  { glob = "out/mason_step43_porch_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step43_porch_side.png", caption = "Cut through the door, seen from the left: the porch roof meets the half storey's floor at y = 5" },
+]
+exports = [
+  { glob = "out/mason_step43_porch_3d/mason_step43_porch_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step43_porch_3d/mason_step43_porch.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step43_porch_3d/mason_step43_porch*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step43_porch_3d/mason_step43_porch_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step44-inside-chimney"
 title = "Mason step 44: a chimney inside, through the roof"
-scene = [{ path = "mason/mason_steps.py", args = ["step44_inside_chimney"] }]
+scene = "mason/step44_inside_chimney.mason"
 outputs = [
-  { glob = "out/mason_step44_inside_chimney_chimney.png", caption = "Cut through the chimney, seen from the front: a fire in its foot, up through the floor between storeys and the roof" },
   { glob = "out/mason_step44_inside_chimney_iso.png", caption = "Isometric view: the stack comes up through the roof behind the dormers" },
   { glob = "out/mason_step44_inside_chimney_rear.png", caption = "Isometric view from behind: no chimney outside the walls" },
   { glob = "out/mason_step44_inside_chimney_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step44_inside_chimney_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step44_inside_chimney_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step44_inside_chimney_inside.png", caption = "Inside the ground storey: the turning stairs, clear of the hearth" },
   { glob = "out/mason_step44_inside_chimney_upper.png", caption = "Plan of the floor between storeys: the stack passes through it" },
+  { glob = "out/mason_step44_inside_chimney_chimney.png", caption = "Cut through the chimney, seen from the front: a fire in its foot, up through the floor between storeys and the roof" },
   { glob = "out/mason_step44_inside_chimney_side.png", caption = "Cut through the door, seen from the left" },
-  { glob = "out/mason_step44_inside_chimney_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step44_inside_chimney_3d/mason_step44_inside_chimney_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step44_inside_chimney_3d/mason_step44_inside_chimney.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step44_inside_chimney_3d/mason_step44_inside_chimney*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step44_inside_chimney_3d/mason_step44_inside_chimney_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step45-open-windows"
 title = "Mason step 45: open windows"
-scene = [{ path = "mason/mason_steps.py", args = ["step45_open_windows"] }]
+scene = "mason/step45_open_windows.mason"
 outputs = [
   { glob = "out/mason_step45_open_windows_iso.png", caption = "Isometric view: each pair of windows an empty hole, no glass" },
   { glob = "out/mason_step45_open_windows_front.png", caption = "Front elevation with rulers: through the holes, the back wall and its own holes" },
-  { glob = "out/mason_step45_open_windows_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step45_open_windows_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step45_open_windows_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step45_open_windows_3d/mason_step45_open_windows_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step45_open_windows_3d/mason_step45_open_windows.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step45_open_windows_3d/mason_step45_open_windows*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step45_open_windows_3d/mason_step45_open_windows_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step46-arches"
 title = "Mason step 46: pointed arches over windows and doors"
-scene = [{ path = "mason/mason_steps.py", args = ["step46_arches"] }]
+scene = "mason/step46_arches.mason"
 outputs = [
-  { glob = "out/mason_step46_arches_arch.png", caption = "The front wall on its own: each window's top row steps in to a point, and an arch stands over the pair of doors" },
   { glob = "out/mason_step46_arches_iso.png", caption = "Isometric view" },
   { glob = "out/mason_step46_arches_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step46_arches_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step46_arches_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step46_arches_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step46_arches_arch.png", caption = "The front wall on its own: each window's top row steps in to a point, and an arch stands over the pair of doors" },
+]
+exports = [
+  { glob = "out/mason_step46_arches_3d/mason_step46_arches_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step46_arches_3d/mason_step46_arches.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step46_arches_3d/mason_step46_arches*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step46_arches_3d/mason_step46_arches_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step47-spire"
 title = "Mason step 47: a spire on the tower"
-scene = [{ path = "mason/mason_steps.py", args = ["step47_spire"] }]
+scene = "mason/step47_spire.mason"
 outputs = [
   { glob = "out/mason_step47_spire_iso.png", caption = "Isometric view: the tower's spire steps in a block every two rows to a point" },
   { glob = "out/mason_step47_spire_front.png", caption = "Front elevation with rulers: the spire's eave at y = 12, its point at y = 16" },
+  { glob = "out/mason_step47_spire_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step47_spire_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step47_spire_arch.png", caption = "The front wall on its own: the arches" },
-  { glob = "out/mason_step47_spire_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step47_spire_3d/mason_step47_spire_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step47_spire_3d/mason_step47_spire.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step47_spire_3d/mason_step47_spire*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step47_spire_3d/mason_step47_spire_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step47b-spire-roof"
 title = "Mason step 47b: a spire for the whole roof"
-scene = [{ path = "mason/mason_steps.py", args = ["step47b_spire_roof"] }]
+scene = "mason/step47b_spire_roof.mason"
 outputs = [
   { glob = "out/mason_step47b_spire_roof_iso.png", caption = "Isometric view: a 9 x 9 box under a spire of deepslate tiles" },
   { glob = "out/mason_step47b_spire_roof_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step47b_spire_roof_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step47b_spire_roof_section.png", caption = "Cut through the middle, seen from the front: the spire is hollow" },
   { glob = "out/mason_step47b_spire_roof_arch.png", caption = "The front wall on its own: the arches" },
-  { glob = "out/mason_step47b_spire_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step47b_spire_roof_3d/mason_step47b_spire_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step47b_spire_roof_3d/mason_step47b_spire_roof.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step47b_spire_roof_3d/mason_step47b_spire_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step47b_spire_roof_3d/mason_step47b_spire_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step48-pilasters"
 title = "Mason step 48: corner pilasters standing out of the walls"
-scene = [{ path = "mason/mason_steps.py", args = ["step48_pilasters"] }]
+scene = "mason/step48_pilasters.mason"
 outputs = [
   { glob = "out/mason_step48_pilasters_iso.png", caption = "Isometric view: a 2 x 2 stone brick pilaster at each corner, a block out of both walls" },
   { glob = "out/mason_step48_pilasters_front.png", caption = "Front elevation with rulers: the pilasters from the ground to the eaves" },
+  { glob = "out/mason_step48_pilasters_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step48_pilasters_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step48_pilasters_arch.png", caption = "The front wall on its own: the arches" },
-  { glob = "out/mason_step48_pilasters_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step48_pilasters_3d/mason_step48_pilasters_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step48_pilasters_3d/mason_step48_pilasters.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step48_pilasters_3d/mason_step48_pilasters*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step48_pilasters_3d/mason_step48_pilasters_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step49-door-upstairs"
 title = "Mason step 49: a door upstairs"
-scene = [{ path = "mason/mason_steps.py", args = ["step49_door_upstairs"] }]
+scene = "mason/step49_door_upstairs.mason"
 outputs = [
-  { glob = "out/mason_step49_door_upstairs_back.png", caption = "Back elevation: a pair of arched goods doors upstairs, on a ledge of the floor between storeys" },
-  { glob = "out/mason_step49_door_upstairs_rear.png", caption = "From behind" },
   { glob = "out/mason_step49_door_upstairs_iso.png", caption = "Isometric view" },
+  { glob = "out/mason_step49_door_upstairs_rear.png", caption = "From behind" },
   { glob = "out/mason_step49_door_upstairs_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step49_door_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step49_door_upstairs_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step49_door_upstairs_arch.png", caption = "The front wall on its own: the arches" },
-  { glob = "out/mason_step49_door_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step49_door_upstairs_back.png", caption = "Back elevation: a pair of arched goods doors upstairs, on a ledge of the floor between storeys" },
+]
+exports = [
+  { glob = "out/mason_step49_door_upstairs_3d/mason_step49_door_upstairs_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step49_door_upstairs_3d/mason_step49_door_upstairs.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step49_door_upstairs_3d/mason_step49_door_upstairs*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step49_door_upstairs_3d/mason_step49_door_upstairs_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step50-tower-outside"
 title = "Mason step 50: a tower outside the box"
-scene = [{ path = "mason/mason_steps.py", args = ["step50_tower_outside"] }]
+scene = "mason/step50_tower_outside.mason"
 outputs = [
   { glob = "out/mason_step50_tower_outside_iso.png", caption = "Isometric view: a 5-wide tower against the left wall at the front, from the ground up to a spire" },
-  { glob = "out/mason_step50_tower_outside_plan.png", caption = "Plan of the ground storey's walls: the doorway through both walls into the tower" },
-  { glob = "out/mason_step50_tower_outside_front.png", caption = "Front elevation with rulers: the tower's walls to y = 17, its spire's point at y = 24" },
-  { glob = "out/mason_step50_tower_outside_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step50_tower_outside_back.png", caption = "Back elevation: the goods door upstairs" },
   { glob = "out/mason_step50_tower_outside_rear.png", caption = "From behind" },
-  { glob = "out/mason_step50_tower_outside_arch.png", caption = "The front wall on its own: the arches" },
+  { glob = "out/mason_step50_tower_outside_front.png", caption = "Front elevation with rulers: the tower's walls to y = 17, its spire's point at y = 24" },
   { glob = "out/mason_step50_tower_outside_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step50_tower_outside_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step50_tower_outside_arch.png", caption = "The front wall on its own: the arches" },
+  { glob = "out/mason_step50_tower_outside_back.png", caption = "Back elevation: the goods door upstairs" },
+  { glob = "out/mason_step50_tower_outside_plan.png", caption = "Plan of the ground storey's walls: the doorway through both walls into the tower" },
+]
+exports = [
+  { glob = "out/mason_step50_tower_outside_3d/mason_step50_tower_outside_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step50_tower_outside_3d/mason_step50_tower_outside.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step50_tower_outside_3d/mason_step50_tower_outside*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step50_tower_outside_3d/mason_step50_tower_outside_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step51-corners-upstairs"
 title = "Mason step 51: corner posts upstairs only"
-scene = [{ path = "mason/mason_steps.py", args = ["step51_corners_upstairs"] }]
+scene = "mason/step51_corners_upstairs.mason"
 outputs = [
   { glob = "out/mason_step51_corners_upstairs_iso.png", caption = "Isometric view: stone brick corners on the ground storey, oak log posts on the jettied storey above" },
+  { glob = "out/mason_step51_corners_upstairs_rear.png", caption = "From behind" },
   { glob = "out/mason_step51_corners_upstairs_front.png", caption = "Front elevation with rulers: the oak posts from the beam at y = 5 up" },
+  { glob = "out/mason_step51_corners_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step51_corners_upstairs_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step51_corners_upstairs_side.png", caption = "Cut through the door, from the left: the jetty" },
-  { glob = "out/mason_step51_corners_upstairs_rear.png", caption = "From behind" },
-  { glob = "out/mason_step51_corners_upstairs_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step51_corners_upstairs_3d/mason_step51_corners_upstairs_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step51_corners_upstairs_3d/mason_step51_corners_upstairs.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step51_corners_upstairs_3d/mason_step51_corners_upstairs*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step51_corners_upstairs_3d/mason_step51_corners_upstairs_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step52-wide-chimney"
 title = "Mason step 52: a wide chimney"
-scene = [{ path = "mason/mason_steps.py", args = ["step52_wide_chimney"] }]
+scene = "mason/step52_wide_chimney.mason"
 outputs = [
   { glob = "out/mason_step52_wide_chimney_iso.png", caption = "Isometric view: a stone stack three blocks along the middle of the left wall" },
-  { glob = "out/mason_step52_wide_chimney_hearth.png", caption = "The hearth from inside: the fire in the wall in front of the stack's middle block" },
   { glob = "out/mason_step52_wide_chimney_front.png", caption = "Front elevation with rulers: the stack's top at y = 14" },
-  { glob = "out/mason_step52_wide_chimney_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step52_wide_chimney_side.png", caption = "Cut through the door, seen from the left" },
   { glob = "out/mason_step52_wide_chimney_top.png", caption = "Plan from above, chunk edges dashed: the stack z 6..8" },
+  { glob = "out/mason_step52_wide_chimney_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step52_wide_chimney_hearth.png", caption = "The hearth from inside: the fire in the wall in front of the stack's middle block" },
+  { glob = "out/mason_step52_wide_chimney_side.png", caption = "Cut through the door, seen from the left" },
+]
+exports = [
+  { glob = "out/mason_step52_wide_chimney_3d/mason_step52_wide_chimney_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step52_wide_chimney_3d/mason_step52_wide_chimney.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step52_wide_chimney_3d/mason_step52_wide_chimney*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step52_wide_chimney_3d/mason_step52_wide_chimney_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step53-chimney-breast"
 title = "Mason step 53: a chimney breast inside a wall"
-scene = [{ path = "mason/mason_steps.py", args = ["step53_chimney_breast"] }]
+scene = "mason/step53_chimney_breast.mason"
 outputs = [
   { glob = "out/mason_step53_chimney_breast_iso.png", caption = "Isometric view: the stack comes up through the roof over the left wall, the wall behind it carried up with it" },
-  { glob = "out/mason_step53_chimney_breast_chimney.png", caption = "Cut through the breast, seen from the front: the fire in its foot, up through the floor between storeys and the roof" },
   { glob = "out/mason_step53_chimney_breast_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step53_chimney_breast_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step53_chimney_breast_side.png", caption = "Cut through the door, seen from the left" },
   { glob = "out/mason_step53_chimney_breast_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step53_chimney_breast_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step53_chimney_breast_chimney.png", caption = "Cut through the breast, seen from the front: the fire in its foot, up through the floor between storeys and the roof" },
+  { glob = "out/mason_step53_chimney_breast_side.png", caption = "Cut through the door, seen from the left" },
+]
+exports = [
+  { glob = "out/mason_step53_chimney_breast_3d/mason_step53_chimney_breast_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step53_chimney_breast_3d/mason_step53_chimney_breast.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step53_chimney_breast_3d/mason_step53_chimney_breast*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step53_chimney_breast_3d/mason_step53_chimney_breast_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step54-band"
 title = "Mason step 54: a band round the walls"
-scene = [{ path = "mason/mason_steps.py", args = ["step54_band"] }]
+scene = "mason/step54_band.mason"
 outputs = [
   { glob = "out/mason_step54_band_iso.png", caption = "Isometric view: a row of polished diorite round the walls at the floor between the storeys" },
-  { glob = "out/mason_step54_band_front.png", caption = "Front elevation with rulers: the band at y = 5, the oak corner posts through it" },
-  { glob = "out/mason_step54_band_section.png", caption = "Cut through the middle, seen from the front: the band level with the floor between" },
   { glob = "out/mason_step54_band_rear.png", caption = "From behind" },
+  { glob = "out/mason_step54_band_front.png", caption = "Front elevation with rulers: the band at y = 5, the oak corner posts through it" },
   { glob = "out/mason_step54_band_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step54_band_section.png", caption = "Cut through the middle, seen from the front: the band level with the floor between" },
+]
+exports = [
+  { glob = "out/mason_step54_band_3d/mason_step54_band_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step54_band_3d/mason_step54_band.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step54_band_3d/mason_step54_band*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step54_band_3d/mason_step54_band_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step55-posts"
 title = "Mason step 55: posts along the upper walls"
-scene = [{ path = "mason/mason_steps.py", args = ["step55_posts"] }]
+scene = "mason/step55_posts.mason"
 outputs = [
   { glob = "out/mason_step55_posts_iso.png", caption = "Isometric view: oak log posts every 3 blocks along the spruce upper walls" },
-  { glob = "out/mason_step55_posts_front.png", caption = "Front elevation with rulers: posts between the corners upstairs only" },
-  { glob = "out/mason_step55_posts_side.png", caption = "Left side: posts every 3 along the depth" },
-  { glob = "out/mason_step55_posts_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step55_posts_rear.png", caption = "From behind" },
+  { glob = "out/mason_step55_posts_front.png", caption = "Front elevation with rulers: posts between the corners upstairs only" },
   { glob = "out/mason_step55_posts_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step55_posts_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step55_posts_side.png", caption = "Left side: posts every 3 along the depth" },
+]
+exports = [
+  { glob = "out/mason_step55_posts_3d/mason_step55_posts_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step55_posts_3d/mason_step55_posts.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step55_posts_3d/mason_step55_posts*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step55_posts_3d/mason_step55_posts_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step56-flush-eaves"
 title = "Mason step 56: a roof with no overhang"
-scene = [{ path = "mason/mason_steps.py", args = ["step56_flush_eaves"] }]
+scene = "mason/step56_flush_eaves.mason"
 outputs = [
   { glob = "out/mason_step56_flush_eaves_iso.png", caption = "Isometric view: the hip roof flush with the walls, no eaves standing out" },
   { glob = "out/mason_step56_flush_eaves_front.png", caption = "Front elevation with rulers: the roof starts on the walls' top" },
   { glob = "out/mason_step56_flush_eaves_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+exports = [
+  { glob = "out/mason_step56_flush_eaves_3d/mason_step56_flush_eaves_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step56_flush_eaves_3d/mason_step56_flush_eaves.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step56_flush_eaves_3d/mason_step56_flush_eaves*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step56_flush_eaves_3d/mason_step56_flush_eaves_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step56b-flush-gable"
 title = "Mason step 56b: a steep gable with no overhang"
-scene = [{ path = "mason/mason_steps.py", args = ["step56b_flush_gable"] }]
+scene = "mason/step56b_flush_gable.mason"
 outputs = [
   { glob = "out/mason_step56b_flush_gable_iso.png", caption = "Isometric view: the steep slate gable flush with the walls and the gable ends" },
   { glob = "out/mason_step56b_flush_gable_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step56b_flush_gable_side.png", caption = "Cut through the door, seen from the left: the jettied storey's roof starts on its walls" },
+  { glob = "out/mason_step56b_flush_gable_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step56b_flush_gable_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step56b_flush_gable_hearth.png", caption = "The hearth from inside, a slice by its wall" },
-  { glob = "out/mason_step56b_flush_gable_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step56b_flush_gable_side.png", caption = "Cut through the door, seen from the left: the jettied storey's roof starts on its walls" },
+]
+exports = [
+  { glob = "out/mason_step56b_flush_gable_3d/mason_step56b_flush_gable_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step56b_flush_gable_3d/mason_step56b_flush_gable.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step56b_flush_gable_3d/mason_step56b_flush_gable*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step56b_flush_gable_3d/mason_step56b_flush_gable_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step57-chimney-cap"
 title = "Mason step 57: a cap on the chimney"
-scene = [{ path = "mason/mason_steps.py", args = ["step57_chimney_cap"] }]
+scene = "mason/step57_chimney_cap.mason"
 outputs = [
   { glob = "out/mason_step57_chimney_cap_iso.png", caption = "Isometric view: a stone brick slab on top of each column of the wide stack" },
   { glob = "out/mason_step57_chimney_cap_front.png", caption = "Front elevation with rulers: the cap a row over the stack's top" },
-  { glob = "out/mason_step57_chimney_cap_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step57_chimney_cap_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step57_chimney_cap_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step57_chimney_cap_hearth.png", caption = "The hearth from inside, a slice by its wall" },
-  { glob = "out/mason_step57_chimney_cap_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step57_chimney_cap_side.png", caption = "Cut through the door, seen from the left" },
+]
+exports = [
+  { glob = "out/mason_step57_chimney_cap_3d/mason_step57_chimney_cap_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step57_chimney_cap_3d/mason_step57_chimney_cap.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step57_chimney_cap_3d/mason_step57_chimney_cap*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step57_chimney_cap_3d/mason_step57_chimney_cap_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step57b-cap-above-the-ridge"
 title = "Mason step 57b: a capped stack 1 above the ridge"
-scene = [{ path = "mason/mason_steps.py", args = ["step57b_cap_above_the_ridge"] }]
+scene = "mason/step57b_cap_above_the_ridge.mason"
 outputs = [
   { glob = "out/mason_step57b_cap_above_the_ridge_iso.png", caption = "Isometric view: the stack a block lower, a deepslate brick cap on it" },
   { glob = "out/mason_step57b_cap_above_the_ridge_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step57b_cap_above_the_ridge_side.png", caption = "Cut through the door, seen from the left" },
+  { glob = "out/mason_step57b_cap_above_the_ridge_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step57b_cap_above_the_ridge_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step57b_cap_above_the_ridge_hearth.png", caption = "The hearth from inside, a slice by its wall" },
-  { glob = "out/mason_step57b_cap_above_the_ridge_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step57b_cap_above_the_ridge_side.png", caption = "Cut through the door, seen from the left" },
+]
+exports = [
+  { glob = "out/mason_step57b_cap_above_the_ridge_3d/mason_step57b_cap_above_the_ridge_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step57b_cap_above_the_ridge_3d/mason_step57b_cap_above_the_ridge.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step57b_cap_above_the_ridge_3d/mason_step57b_cap_above_the_ridge*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step57b_cap_above_the_ridge_3d/mason_step57b_cap_above_the_ridge_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step58-crenellations"
 title = "Mason step 58: crenellations on the parapet"
-scene = [{ path = "mason/mason_steps.py", args = ["step58_crenellations"] }]
+scene = "mason/step58_crenellations.mason"
 outputs = [
   { glob = "out/mason_step58_crenellations_iso.png", caption = "Isometric view: merlons on the parapet at each corner and every other block" },
   { glob = "out/mason_step58_crenellations_front.png", caption = "Front elevation with rulers: the merlons a row over the parapet" },
   { glob = "out/mason_step58_crenellations_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+exports = [
+  { glob = "out/mason_step58_crenellations_3d/mason_step58_crenellations_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step58_crenellations_3d/mason_step58_crenellations.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step58_crenellations_3d/mason_step58_crenellations*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step58_crenellations_3d/mason_step58_crenellations_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step58b-crenellated-wing"
 title = "Mason step 58b: a crenellated keep and its lower wing"
-scene = [{ path = "mason/mason_steps.py", args = ["step58b_crenellated_wing"] }]
+scene = "mason/step58b_crenellated_wing.mason"
 outputs = [
   { glob = "out/mason_step58b_crenellated_wing_iso.png", caption = "Isometric view: each parapet with its own merlons" },
-  { glob = "out/mason_step58b_crenellated_wing_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step58b_crenellated_wing_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step58b_crenellated_wing_rear.png", caption = "From behind" },
+  { glob = "out/mason_step58b_crenellated_wing_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step58b_crenellated_wing_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step58b_crenellated_wing_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step58b_crenellated_wing_3d/mason_step58b_crenellated_wing_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step58b_crenellated_wing_3d/mason_step58b_crenellated_wing.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step58b_crenellated_wing_3d/mason_step58b_crenellated_wing*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step58b_crenellated_wing_3d/mason_step58b_crenellated_wing_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step59-set-back"
 title = "Mason step 59: storeys set back"
-scene = [{ path = "mason/mason_steps.py", args = ["step59_set_back"] }]
+scene = "mason/step59_set_back.mason"
 outputs = [
   { glob = "out/mason_step59_set_back_iso.png", caption = "Isometric view: each storey 2 in from the one below, a crenellated terrace round it" },
   { glob = "out/mason_step59_set_back_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step59_set_back_section.png", caption = "Cut through the middle, seen from the front: the floors, terraces and the ladder on its piers" },
   { glob = "out/mason_step59_set_back_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step59_set_back_section.png", caption = "Cut through the middle, seen from the front: the floors, terraces and the ladder on its piers" },
+]
+exports = [
+  { glob = "out/mason_step59_set_back_3d/mason_step59_set_back_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step59_set_back_3d/mason_step59_set_back.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step59_set_back_3d/mason_step59_set_back*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step59_set_back_3d/mason_step59_set_back_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step59b-tiers-of-two"
 title = "Mason step 59b: two tiers of two storeys"
-scene = [{ path = "mason/mason_steps.py", args = ["step59b_tiers_of_two"] }]
+scene = "mason/step59b_tiers_of_two.mason"
 outputs = [
   { glob = "out/mason_step59b_tiers_of_two_iso.png", caption = "Isometric view: the upper tier 2 in, a plain terrace round it, a hip roof on top" },
   { glob = "out/mason_step59b_tiers_of_two_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step59b_tiers_of_two_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step59b_tiers_of_two_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step59b_tiers_of_two_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step59b_tiers_of_two_3d/mason_step59b_tiers_of_two_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step59b_tiers_of_two_3d/mason_step59b_tiers_of_two.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step59b_tiers_of_two_3d/mason_step59b_tiers_of_two*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step59b_tiers_of_two_3d/mason_step59b_tiers_of_two_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step60-yard"
 title = "Mason step 60: a yard"
-scene = [{ path = "mason/mason_steps.py", args = ["step60_yard"] }]
+scene = "mason/step60_yard.mason"
 outputs = [
   { glob = "out/mason_step60_yard_iso.png", caption = "Isometric view: a gravel lane round the site, grass inside, a dirt path to the step, an oak fence and gate" },
   { glob = "out/mason_step60_yard_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step60_yard_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step60_yard_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step60_yard_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step60_yard_3d/mason_step60_yard_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step60_yard_3d/mason_step60_yard.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step60_yard_3d/mason_step60_yard*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step60_yard_3d/mason_step60_yard_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step60b-walled-yard"
 title = "Mason step 60b: a walled yard"
-scene = [{ path = "mason/mason_steps.py", args = ["step60b_walled_yard"] }]
+scene = "mason/step60b_walled_yard.mason"
 outputs = [
   { glob = "out/mason_step60b_walled_yard_iso.png", caption = "Isometric view: a paved yard walled round the site in the house's weathered walls, three gates, a 3-wide dirt path" },
-  { glob = "out/mason_step60b_walled_yard_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step60b_walled_yard_rear.png", caption = "From behind" },
-  { glob = "out/mason_step60b_walled_yard_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step60b_walled_yard_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step60b_walled_yard_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step60b_walled_yard_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step60b_walled_yard_3d/mason_step60b_walled_yard_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step60b_walled_yard_3d/mason_step60b_walled_yard.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step60b_walled_yard_3d/mason_step60b_walled_yard*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step60b_walled_yard_3d/mason_step60b_walled_yard_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step61-spire-on-the-deck"
 title = "Mason step 61: a spire on the deck"
-scene = [{ path = "mason/mason_steps.py", args = ["step61_spire_on_the_deck"] }]
+scene = "mason/step61_spire_on_the_deck.mason"
 outputs = [
   { glob = "out/mason_step61_spire_on_the_deck_iso.png", caption = "Isometric view: a hollow drum in the middle of the top deck and a deepslate tile spire on it" },
   { glob = "out/mason_step61_spire_on_the_deck_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step61_spire_on_the_deck_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step61_spire_on_the_deck_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step61_spire_on_the_deck_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step61_spire_on_the_deck_3d/mason_step61_spire_on_the_deck_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step61_spire_on_the_deck_3d/mason_step61_spire_on_the_deck.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step61_spire_on_the_deck_3d/mason_step61_spire_on_the_deck*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step61_spire_on_the_deck_3d/mason_step61_spire_on_the_deck_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step61b-even-spire"
 title = "Mason step 61b: an even spire on the deck"
-scene = [{ path = "mason/mason_steps.py", args = ["step61b_even_spire"] }]
+scene = "mason/step61b_even_spire.mason"
 outputs = [
   { glob = "out/mason_step61b_even_spire_iso.png", caption = "Isometric view: an 8-wide spire on the deck itself, inside the crenellated parapet, to a 2 x 2 top" },
   { glob = "out/mason_step61b_even_spire_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step61b_even_spire_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+exports = [
+  { glob = "out/mason_step61b_even_spire_3d/mason_step61b_even_spire_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step61b_even_spire_3d/mason_step61b_even_spire.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step61b_even_spire_3d/mason_step61b_even_spire*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step61b_even_spire_3d/mason_step61b_even_spire_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step62-two-buildings"
 title = "Mason step 62: two buildings on one site"
-scene = [{ path = "mason/mason_steps.py", args = ["step62_two_buildings"] }]
+scene = "mason/step62_two_buildings.mason"
 outputs = [
   { glob = "out/mason_step62_two_buildings_iso.png", caption = "Isometric view: the step 60 house and a spruce shed of its own on one site, inside one fence" },
   { glob = "out/mason_step62_two_buildings_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step62_two_buildings_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step62_two_buildings_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step62_two_buildings_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step62_two_buildings_3d/mason_step62_two_buildings_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step62_two_buildings_3d/mason_step62_two_buildings.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step62_two_buildings_3d/mason_step62_two_buildings*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step62_two_buildings_3d/mason_step62_two_buildings_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step62b-shared-wall"
 title = "Mason step 62b: a smokehouse sharing the house's wall"
-scene = [{ path = "mason/mason_steps.py", args = ["step62b_shared_wall"] }]
+scene = "mason/step62b_shared_wall.mason"
 outputs = [
   { glob = "out/mason_step62b_shared_wall_iso.png", caption = "Isometric view: a taller cobblestone smokehouse against the house's right wall, under a deepslate hip" },
   { glob = "out/mason_step62b_shared_wall_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step62b_shared_wall_section.png", caption = "Cut through the middle, seen from the front: the smokehouse's door through the shared wall" },
   { glob = "out/mason_step62b_shared_wall_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step62b_shared_wall_section.png", caption = "Cut through the middle, seen from the front: the smokehouse's door through the shared wall" },
+]
+exports = [
+  { glob = "out/mason_step62b_shared_wall_3d/mason_step62b_shared_wall_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step62b_shared_wall_3d/mason_step62b_shared_wall.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step62b_shared_wall_3d/mason_step62b_shared_wall*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step62b_shared_wall_3d/mason_step62b_shared_wall_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step63-open-on-posts"
 title = "Mason step 63: open on posts"
-scene = [{ path = "mason/mason_steps.py", args = ["step63_open_on_posts"] }]
+scene = "mason/step63_open_on_posts.mason"
 outputs = [
   { glob = "out/mason_step63_open_on_posts_iso.png", caption = "Isometric view: the shed open all round, on oak log posts with a beam along each side under its roof" },
   { glob = "out/mason_step63_open_on_posts_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step63_open_on_posts_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step63_open_on_posts_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step63_open_on_posts_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step63_open_on_posts_3d/mason_step63_open_on_posts_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step63_open_on_posts_3d/mason_step63_open_on_posts.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step63_open_on_posts_3d/mason_step63_open_on_posts*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step63_open_on_posts_3d/mason_step63_open_on_posts_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step63b-open-front"
 title = "Mason step 63b: open at the front"
-scene = [{ path = "mason/mason_steps.py", args = ["step63b_open_front"] }]
+scene = "mason/step63b_open_front.mason"
 outputs = [
   { glob = "out/mason_step63b_open_front_iso.png", caption = "Isometric view: a spruce lean-to open at the front, an oak log post every 2 blocks under the beam" },
   { glob = "out/mason_step63b_open_front_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step63b_open_front_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step63b_open_front_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step63b_open_front_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step63b_open_front_3d/mason_step63b_open_front_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step63b_open_front_3d/mason_step63b_open_front.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step63b_open_front_3d/mason_step63b_open_front*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step63b_open_front_3d/mason_step63b_open_front_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step64-posts-in-the-open-front"
 title = "Mason step 64: posts in the open front"
-scene = [{ path = "mason/mason_steps.py", args = ["step64_posts_in_the_open_front"] }]
+scene = "mason/step64_posts_in_the_open_front.mason"
 outputs = [
   { glob = "out/mason_step64_posts_in_the_open_front_iso.png", caption = "Isometric view: a stone stall open at the front, oak log posts in the open front only and their oak beam" },
   { glob = "out/mason_step64_posts_in_the_open_front_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step64_posts_in_the_open_front_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step64_posts_in_the_open_front_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step64_posts_in_the_open_front_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step64_posts_in_the_open_front_3d/mason_step64_posts_in_the_open_front_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step64_posts_in_the_open_front_3d/mason_step64_posts_in_the_open_front.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step64_posts_in_the_open_front_3d/mason_step64_posts_in_the_open_front*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step64_posts_in_the_open_front_3d/mason_step64_posts_in_the_open_front_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step64b-posts-from-the-right"
 title = "Mason step 64b: posts from the right"
-scene = [{ path = "mason/mason_steps.py", args = ["step64b_posts_from_the_right"] }]
+scene = "mason/step64b_posts_from_the_right.mason"
 outputs = [
   { glob = "out/mason_step64b_posts_from_the_right_iso.png", caption = "Isometric view: the stall's oak post counted 3 from its right corner" },
   { glob = "out/mason_step64b_posts_from_the_right_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step64b_posts_from_the_right_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step64b_posts_from_the_right_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step64b_posts_from_the_right_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step64b_posts_from_the_right_3d/mason_step64b_posts_from_the_right_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step64b_posts_from_the_right_3d/mason_step64b_posts_from_the_right.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step64b_posts_from_the_right_3d/mason_step64b_posts_from_the_right*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step64b_posts_from_the_right_3d/mason_step64b_posts_from_the_right_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step65-fence-into-the-house"
 title = "Mason step 65: a fence into the house"
-scene = [{ path = "mason/mason_steps.py", args = ["step65_fence_into_the_house"] }]
+scene = "mason/step65_fence_into_the_house.mason"
 outputs = [
   { glob = "out/mason_step65_fence_into_the_house_iso.png", caption = "Isometric view: the oak fence on the yard's front and left sides only, ending where it meets the house" },
   { glob = "out/mason_step65_fence_into_the_house_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step65_fence_into_the_house_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step65_fence_into_the_house_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step65_fence_into_the_house_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step65_fence_into_the_house_3d/mason_step65_fence_into_the_house_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step65_fence_into_the_house_3d/mason_step65_fence_into_the_house.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step65_fence_into_the_house_3d/mason_step65_fence_into_the_house*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step65_fence_into_the_house_3d/mason_step65_fence_into_the_house_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step65b-walled-along-the-sides"
 title = "Mason step 65b: walled along the sides"
-scene = [{ path = "mason/mason_steps.py", args = ["step65b_walled_along_the_sides"] }]
+scene = "mason/step65b_walled_along_the_sides.mason"
 outputs = [
   { glob = "out/mason_step65b_walled_along_the_sides_iso.png", caption = "Isometric view: a stone wall on the yard's front and left sides only, ending at the house" },
   { glob = "out/mason_step65b_walled_along_the_sides_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step65b_walled_along_the_sides_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step65b_walled_along_the_sides_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step65b_walled_along_the_sides_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step65b_walled_along_the_sides_3d/mason_step65b_walled_along_the_sides_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step65b_walled_along_the_sides_3d/mason_step65b_walled_along_the_sides.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step65b_walled_along_the_sides_3d/mason_step65b_walled_along_the_sides*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step65b_walled_along_the_sides_3d/mason_step65b_walled_along_the_sides_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step66-fence-to-the-shed"
 title = "Mason step 66: a fence to the shed"
-scene = [{ path = "mason/mason_steps.py", args = ["step66_fence_to_the_shed"] }]
+scene = "mason/step66_fence_to_the_shed.mason"
 outputs = [
   { glob = "out/mason_step66_fence_to_the_shed_iso.png", caption = "Isometric view: the oak fence's back edge in line with the lean-to's front, meeting its front corners and ending there" },
   { glob = "out/mason_step66_fence_to_the_shed_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step66_fence_to_the_shed_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step66_fence_to_the_shed_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step66_fence_to_the_shed_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step66_fence_to_the_shed_3d/mason_step66_fence_to_the_shed_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step66_fence_to_the_shed_3d/mason_step66_fence_to_the_shed.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step66_fence_to_the_shed_3d/mason_step66_fence_to_the_shed*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step66_fence_to_the_shed_3d/mason_step66_fence_to_the_shed_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step66b-high-at-the-front"
 title = "Mason step 66b: a lean-to high at the front"
-scene = [{ path = "mason/mason_steps.py", args = ["step66b_high_at_the_front"] }]
+scene = "mason/step66b_high_at_the_front.mason"
 outputs = [
   { glob = "out/mason_step66b_high_at_the_front_iso.png", caption = "Isometric view: the lean-to's spruce roof high at its open front, facing the yard, falling to its back wall" },
   { glob = "out/mason_step66b_high_at_the_front_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step66b_high_at_the_front_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step66b_high_at_the_front_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step66b_high_at_the_front_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step66b_high_at_the_front_3d/mason_step66b_high_at_the_front_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step66b_high_at_the_front_3d/mason_step66b_high_at_the_front.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step66b_high_at_the_front_3d/mason_step66b_high_at_the_front*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step66b_high_at_the_front_3d/mason_step66b_high_at_the_front_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step67-lookout-on-the-roof"
 title = "Mason step 67: a lookout on the roof"
-scene = [{ path = "mason/mason_steps.py", args = ["step67_lookout_on_the_roof"] }]
+scene = "mason/step67_lookout_on_the_roof.mason"
 outputs = [
   { glob = "out/mason_step67_lookout_on_the_roof_iso.png", caption = "Isometric view: a lookout standing on the flat roof's deck, open on four oak posts at its corners under a spruce hip roof" },
   { glob = "out/mason_step67_lookout_on_the_roof_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step67_lookout_on_the_roof_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step67_lookout_on_the_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step67_lookout_on_the_roof_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step67_lookout_on_the_roof_3d/mason_step67_lookout_on_the_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step67_lookout_on_the_roof_3d/mason_step67_lookout_on_the_roof.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step67_lookout_on_the_roof_3d/mason_step67_lookout_on_the_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step67_lookout_on_the_roof_3d/mason_step67_lookout_on_the_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step67b-no-beam"
 title = "Mason step 67b: no beam"
-scene = [{ path = "mason/mason_steps.py", args = ["step67b_no_beam"] }]
+scene = "mason/step67b_no_beam.mason"
 outputs = [
   { glob = "out/mason_step67b_no_beam_iso.png", caption = "Isometric view: the lookout's roof on its four posts alone, no beam ring under its eaves" },
   { glob = "out/mason_step67b_no_beam_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step67b_no_beam_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step67b_no_beam_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step67b_no_beam_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step67b_no_beam_3d/mason_step67b_no_beam_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step67b_no_beam_3d/mason_step67b_no_beam.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step67b_no_beam_3d/mason_step67b_no_beam*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step67b_no_beam_3d/mason_step67b_no_beam_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step68-in-from-the-edge"
 title = "Mason step 68: the yard in from the edge"
-scene = [{ path = "mason/mason_steps.py", args = ["step68_in_from_the_edge"] }]
+scene = "mason/step68_in_from_the_edge.mason"
 outputs = [
   { glob = "out/mason_step68_in_from_the_edge_iso.png", caption = "Isometric view: no lane, the grass to the site's edge, the oak fence 2 blocks in from it on the front and left" },
   { glob = "out/mason_step68_in_from_the_edge_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step68_in_from_the_edge_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step68_in_from_the_edge_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step68_in_from_the_edge_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step68_in_from_the_edge_3d/mason_step68_in_from_the_edge_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step68_in_from_the_edge_3d/mason_step68_in_from_the_edge.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step68_in_from_the_edge_3d/mason_step68_in_from_the_edge*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step68_in_from_the_edge_3d/mason_step68_in_from_the_edge_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step68b-walled-in-from-the-edge"
 title = "Mason step 68b: walled in from the edge"
-scene = [{ path = "mason/mason_steps.py", args = ["step68b_walled_in_from_the_edge"] }]
+scene = "mason/step68b_walled_in_from_the_edge.mason"
 outputs = [
   { glob = "out/mason_step68b_walled_in_from_the_edge_iso.png", caption = "Isometric view: the paddock walled in stone on the front and left, 2 blocks in from the site's edge, grass all round" },
   { glob = "out/mason_step68b_walled_in_from_the_edge_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step68b_walled_in_from_the_edge_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step68b_walled_in_from_the_edge_top.png", caption = "Plan from above, chunk edges dashed: the yard's edge 2 in, no lane" },
+  { glob = "out/mason_step68b_walled_in_from_the_edge_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step68b_walled_in_from_the_edge_3d/mason_step68b_walled_in_from_the_edge_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step68b_walled_in_from_the_edge_3d/mason_step68b_walled_in_from_the_edge.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step68b_walled_in_from_the_edge_3d/mason_step68b_walled_in_from_the_edge*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step68b_walled_in_from_the_edge_3d/mason_step68b_walled_in_from_the_edge_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step69-gate-placed"
 title = "Mason step 69: a gate placed"
-scene = [{ path = "mason/mason_steps.py", args = ["step69_gate_placed"] }]
+scene = "mason/step69_gate_placed.mason"
 outputs = [
   { glob = "out/mason_step69_gate_placed_iso.png", caption = "Isometric view: a pair of oak gates 9 blocks from the site's left edge, off the door's line" },
   { glob = "out/mason_step69_gate_placed_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step69_gate_placed_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step69_gate_placed_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step69_gate_placed_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step69_gate_placed_3d/mason_step69_gate_placed_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step69_gate_placed_3d/mason_step69_gate_placed.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step69_gate_placed_3d/mason_step69_gate_placed*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step69_gate_placed_3d/mason_step69_gate_placed_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step69b-wide-gate-round-the-path"
 title = "Mason step 69b: a wide gate round the path"
-scene = [{ path = "mason/mason_steps.py", args = ["step69b_wide_gate_round_the_path"] }]
+scene = "mason/step69b_wide_gate_round_the_path.mason"
 outputs = [
   { glob = "out/mason_step69b_wide_gate_round_the_path_iso.png", caption = "Isometric view: the walled paddock's gates 3 wide, 4 from the left edge, the dirt path through their middle to the door" },
   { glob = "out/mason_step69b_wide_gate_round_the_path_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step69b_wide_gate_round_the_path_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step69b_wide_gate_round_the_path_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step69b_wide_gate_round_the_path_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step69b_wide_gate_round_the_path_3d/mason_step69b_wide_gate_round_the_path_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step69b_wide_gate_round_the_path_3d/mason_step69b_wide_gate_round_the_path.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step69b_wide_gate_round_the_path_3d/mason_step69b_wide_gate_round_the_path*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step69b_wide_gate_round_the_path_3d/mason_step69b_wide_gate_round_the_path_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step70-flush-at-the-sides"
 title = "Mason step 70: flush at the sides"
-scene = [{ path = "mason/mason_steps.py", args = ["step70_flush_at_the_sides"] }]
+scene = "mason/step70_flush_at_the_sides.mason"
 outputs = [
   { glob = "out/mason_step70_flush_at_the_sides_iso.png", caption = "Isometric view: the oak gable flush with the side walls and the back wall, only the front eave a block out" },
   { glob = "out/mason_step70_flush_at_the_sides_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step70_flush_at_the_sides_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+exports = [
+  { glob = "out/mason_step70_flush_at_the_sides_3d/mason_step70_flush_at_the_sides_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step70_flush_at_the_sides_3d/mason_step70_flush_at_the_sides.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step70_flush_at_the_sides_3d/mason_step70_flush_at_the_sides*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step70_flush_at_the_sides_3d/mason_step70_flush_at_the_sides_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step70b-turned-flush-at-the-sides"
 title = "Mason step 70b: turned, flush at the sides"
-scene = [{ path = "mason/mason_steps.py", args = ["step70b_turned_flush_at_the_sides"] }]
+scene = "mason/step70b_turned_flush_at_the_sides.mason"
 outputs = [
   { glob = "out/mason_step70b_turned_flush_at_the_sides_iso.png", caption = "Isometric view: a gable facing the front, its eaves flush with the side walls, its verges a block past the front and back" },
   { glob = "out/mason_step70b_turned_flush_at_the_sides_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step70b_turned_flush_at_the_sides_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+exports = [
+  { glob = "out/mason_step70b_turned_flush_at_the_sides_3d/mason_step70b_turned_flush_at_the_sides_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step70b_turned_flush_at_the_sides_3d/mason_step70b_turned_flush_at_the_sides.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step70b_turned_flush_at_the_sides_3d/mason_step70b_turned_flush_at_the_sides*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step70b_turned_flush_at_the_sides_3d/mason_step70b_turned_flush_at_the_sides_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step71-posts-on-piers"
 title = "Mason step 71: posts on piers"
-scene = [{ path = "mason/mason_steps.py", args = ["step71_posts_on_piers"] }]
+scene = "mason/step71_posts_on_piers.mason"
 outputs = [
   { glob = "out/mason_step71_posts_on_piers_iso.png", caption = "Isometric view: the open shed's spruce log posts each on a stone brick pier" },
   { glob = "out/mason_step71_posts_on_piers_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step71_posts_on_piers_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step71_posts_on_piers_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step71_posts_on_piers_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step71_posts_on_piers_3d/mason_step71_posts_on_piers_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step71_posts_on_piers_3d/mason_step71_posts_on_piers.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step71_posts_on_piers_3d/mason_step71_posts_on_piers*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step71_posts_on_piers_3d/mason_step71_posts_on_piers_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step71b-beam-of-another-wood"
 title = "Mason step 71b: a beam of another wood"
-scene = [{ path = "mason/mason_steps.py", args = ["step71b_beam_of_another_wood"] }]
+scene = "mason/step71b_beam_of_another_wood.mason"
 outputs = [
   { glob = "out/mason_step71b_beam_of_another_wood_iso.png", caption = "Isometric view: the shed's spruce posts on stone piers under a dark oak log beam" },
   { glob = "out/mason_step71b_beam_of_another_wood_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step71b_beam_of_another_wood_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step71b_beam_of_another_wood_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step71b_beam_of_another_wood_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step71b_beam_of_another_wood_3d/mason_step71b_beam_of_another_wood_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step71b_beam_of_another_wood_3d/mason_step71b_beam_of_another_wood.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step71b_beam_of_another_wood_3d/mason_step71b_beam_of_another_wood*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step71b_beam_of_another_wood_3d/mason_step71b_beam_of_another_wood_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step72-corbelled-deck"
 title = "Mason step 72: a corbelled deck"
-scene = [{ path = "mason/mason_steps.py", args = ["step72_corbelled_deck"] }]
+scene = "mason/step72_corbelled_deck.mason"
 outputs = [
   { glob = "out/mason_step72_corbelled_deck_iso.png", caption = "Isometric view: the flat roof's deck a block out all round on a course of stone brick corbels, the crenellated parapet on its edge" },
   { glob = "out/mason_step72_corbelled_deck_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step72_corbelled_deck_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+exports = [
+  { glob = "out/mason_step72_corbelled_deck_3d/mason_step72_corbelled_deck_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step72_corbelled_deck_3d/mason_step72_corbelled_deck.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step72_corbelled_deck_3d/mason_step72_corbelled_deck*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step72_corbelled_deck_3d/mason_step72_corbelled_deck_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 [[render]]
 id = "mason-step72b-lookout-on-a-corbelled-deck"
 title = "Mason step 72b: a lookout on a corbelled deck"
-scene = [{ path = "mason/mason_steps.py", args = ["step72b_lookout_on_a_corbelled_deck"] }]
+scene = "mason/step72b_lookout_on_a_corbelled_deck.mason"
 outputs = [
   { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_iso.png", caption = "Isometric view: the lookout's oak posts on the walls' corners, the crenellated parapet a block out on deepslate brick corbels" },
   { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_3d/mason_step72b_lookout_on_a_corbelled_deck_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_3d/mason_step72b_lookout_on_a_corbelled_deck.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_3d/mason_step72b_lookout_on_a_corbelled_deck*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_3d/mason_step72b_lookout_on_a_corbelled_deck_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step73-cellar-under-the-site"
 title = "Mason step 73: a cellar under the whole site"
-scene = [{ path = "mason/mason_steps.py", args = ["step73_cellar_under_the_site"] }]
+scene = "mason/step73_cellar_under_the_site.mason"
 outputs = [
   { glob = "out/mason_step73_cellar_under_the_site_iso.png", caption = "Isometric view: the cellar's stone brick walls on the site's edge, the lane, grass and path over it" },
   { glob = "out/mason_step73_cellar_under_the_site_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step73_cellar_under_the_site_section.png", caption = "Cut through the middle, seen from the front: the cellar out to the site's edge, the ladder down in the house's back right corner" },
   { glob = "out/mason_step73_cellar_under_the_site_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step73_cellar_under_the_site_section.png", caption = "Cut through the middle, seen from the front: the cellar out to the site's edge, the ladder down in the house's back right corner" },
+]
+exports = [
+  { glob = "out/mason_step73_cellar_under_the_site_3d/mason_step73_cellar_under_the_site_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step73_cellar_under_the_site_3d/mason_step73_cellar_under_the_site.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step73_cellar_under_the_site_3d/mason_step73_cellar_under_the_site*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step73_cellar_under_the_site_3d/mason_step73_cellar_under_the_site_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step73b-cellar-of-its-own-block"
 title = "Mason step 73b: a cellar of its own block"
-scene = [{ path = "mason/mason_steps.py", args = ["step73b_cellar_of_its_own_block"] }]
+scene = "mason/step73b_cellar_of_its_own_block.mason"
 outputs = [
   { glob = "out/mason_step73b_cellar_of_its_own_block_iso.png", caption = "Isometric view: the cellar's walls of deepslate bricks on the site's edge, the house's stone bricks above" },
   { glob = "out/mason_step73b_cellar_of_its_own_block_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step73b_cellar_of_its_own_block_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step73b_cellar_of_its_own_block_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step73b_cellar_of_its_own_block_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step73b_cellar_of_its_own_block_3d/mason_step73b_cellar_of_its_own_block_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step73b_cellar_of_its_own_block_3d/mason_step73b_cellar_of_its_own_block.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step73b_cellar_of_its_own_block_3d/mason_step73b_cellar_of_its_own_block*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step73b_cellar_of_its_own_block_3d/mason_step73b_cellar_of_its_own_block_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step74-patio-at-a-side"
 title = "Mason step 74: a patio at a side"
-scene = [{ path = "mason/mason_steps.py", args = ["step74_patio_at_a_side"] }]
+scene = "mason/step74_patio_at_a_side.mason"
 outputs = [
   { glob = "out/mason_step74_patio_at_a_side_iso.png", caption = "Isometric view: a spruce deck along the whole left wall, its lean-to roof falling away from the wall on a post at each outer corner, a door onto it" },
   { glob = "out/mason_step74_patio_at_a_side_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step74_patio_at_a_side_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step74_patio_at_a_side_side.png", caption = "Cut across the patio, seen from the front: the deck at floor level, the roof's rows from the wall down to the post" },
   { glob = "out/mason_step74_patio_at_a_side_left.png", caption = "Left elevation: the side door under the patio roof" },
-  { glob = "out/mason_step74_patio_at_a_side_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step74_patio_at_a_side_3d/mason_step74_patio_at_a_side_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step74_patio_at_a_side_3d/mason_step74_patio_at_a_side.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step74_patio_at_a_side_3d/mason_step74_patio_at_a_side*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step74_patio_at_a_side_3d/mason_step74_patio_at_a_side_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step74b-steep-patio-roof"
 title = "Mason step 74b: a steep patio roof"
-scene = [{ path = "mason/mason_steps.py", args = ["step74b_steep_patio_roof"] }]
+scene = "mason/step74b_steep_patio_roof.mason"
 outputs = [
   { glob = "out/mason_step74b_steep_patio_roof_iso.png", caption = "Isometric view: the side patio's roof all stairs, a block up for every block in to the wall" },
   { glob = "out/mason_step74b_steep_patio_roof_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step74b_steep_patio_roof_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step74b_steep_patio_roof_side.png", caption = "Cut across the patio, seen from the front: the roof from y 4 at the wall to y 2 at the post" },
   { glob = "out/mason_step74b_steep_patio_roof_left.png", caption = "Left elevation: the side door under the patio roof" },
-  { glob = "out/mason_step74b_steep_patio_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step74b_steep_patio_roof_3d/mason_step74b_steep_patio_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step74b_steep_patio_roof_3d/mason_step74b_steep_patio_roof.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step74b_steep_patio_roof_3d/mason_step74b_steep_patio_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step74b_steep_patio_roof_3d/mason_step74b_steep_patio_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step75-towers-at-every-corner"
 title = "Mason step 75: towers at every corner"
-scene = [{ path = "mason/mason_steps.py", args = ["step75_towers_at_every_corner"] }]
+scene = "mason/step75_towers_at_every_corner.mason"
 outputs = [
   { glob = "out/mason_step75_towers_at_every_corner_iso.png", caption = "Isometric view: a 3 x 3 tower in each of the four corners, rising a storey over the crenellated deck, each with its hip roof" },
   { glob = "out/mason_step75_towers_at_every_corner_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step75_towers_at_every_corner_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step75_towers_at_every_corner_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step75_towers_at_every_corner_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step75_towers_at_every_corner_3d/mason_step75_towers_at_every_corner_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step75_towers_at_every_corner_3d/mason_step75_towers_at_every_corner.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step75_towers_at_every_corner_3d/mason_step75_towers_at_every_corner*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step75_towers_at_every_corner_3d/mason_step75_towers_at_every_corner_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step75b-towers-at-the-front-corners"
 title = "Mason step 75b: towers at the front corners"
-scene = [{ path = "mason/mason_steps.py", args = ["step75b_towers_at_the_front_corners"] }]
+scene = "mason/step75b_towers_at_the_front_corners.mason"
 outputs = [
   { glob = "out/mason_step75b_towers_at_the_front_corners_iso.png", caption = "Isometric view: two spired towers at the front corners, rising through the gable's front slope" },
   { glob = "out/mason_step75b_towers_at_the_front_corners_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step75b_towers_at_the_front_corners_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step75b_towers_at_the_front_corners_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step75b_towers_at_the_front_corners_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step75b_towers_at_the_front_corners_3d/mason_step75b_towers_at_the_front_corners_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step75b_towers_at_the_front_corners_3d/mason_step75b_towers_at_the_front_corners.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step75b_towers_at_the_front_corners_3d/mason_step75b_towers_at_the_front_corners*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step75b_towers_at_the_front_corners_3d/mason_step75b_towers_at_the_front_corners_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step76-cross-wing"
 title = "Mason step 76: cross wing"
-scene = [{ path = "mason/mason_steps.py", args = ["step76_cross_wing"] }]
+scene = "mason/step76_cross_wing.mason"
 outputs = [
   { glob = "out/mason_step76_cross_wing_iso.png", caption = "Isometric view: a cross wing out of the middle of the back wall, its gable's ridge crossing the box's" },
-  { glob = "out/mason_step76_cross_wing_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step76_cross_wing_rear.png", caption = "Rear view" },
+  { glob = "out/mason_step76_cross_wing_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step76_cross_wing_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step76_cross_wing_3d/mason_step76_cross_wing_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step76_cross_wing_3d/mason_step76_cross_wing.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step76_cross_wing_3d/mason_step76_cross_wing*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step76_cross_wing_3d/mason_step76_cross_wing_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step76b-taller-cross-wing"
 title = "Mason step 76b: taller cross wing"
-scene = [{ path = "mason/mason_steps.py", args = ["step76b_taller_cross_wing"] }]
+scene = "mason/step76b_taller_cross_wing.mason"
 outputs = [
   { glob = "out/mason_step76b_taller_cross_wing_iso.png", caption = "Isometric view: the cross wing's walls taller, its gable rising out of the box's slope" },
-  { glob = "out/mason_step76b_taller_cross_wing_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step76b_taller_cross_wing_rear.png", caption = "Rear view" },
+  { glob = "out/mason_step76b_taller_cross_wing_front.png", caption = "Front elevation with rulers" },
   { glob = "out/mason_step76b_taller_cross_wing_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step76b_taller_cross_wing_3d/mason_step76b_taller_cross_wing_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step76b_taller_cross_wing_3d/mason_step76b_taller_cross_wing.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step76b_taller_cross_wing_3d/mason_step76b_taller_cross_wing*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step76b_taller_cross_wing_3d/mason_step76b_taller_cross_wing_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step77-crow-stepped-gables"
 title = "Mason step 77: crow stepped gables"
-scene = [{ path = "mason/mason_steps.py", args = ["step77_crow_stepped_gables"] }]
+scene = "mason/step77_crow_stepped_gables.mason"
 outputs = [
   { glob = "out/mason_step77_crow_stepped_gables_iso.png", caption = "Isometric view: the steep gable's ends carried up through the roof in steps" },
   { glob = "out/mason_step77_crow_stepped_gables_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step77_crow_stepped_gables_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step77_crow_stepped_gables_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step77_crow_stepped_gables_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step77_crow_stepped_gables_3d/mason_step77_crow_stepped_gables_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step77_crow_stepped_gables_3d/mason_step77_crow_stepped_gables.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step77_crow_stepped_gables_3d/mason_step77_crow_stepped_gables*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step77_crow_stepped_gables_3d/mason_step77_crow_stepped_gables_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step77b-crow-steps-of-their-own-block"
 title = "Mason step 77b: crow steps of their own block"
-scene = [{ path = "mason/mason_steps.py", args = ["step77b_crow_steps_of_their_own_block"] }]
+scene = "mason/step77b_crow_steps_of_their_own_block.mason"
 outputs = [
   { glob = "out/mason_step77b_crow_steps_of_their_own_block_iso.png", caption = "Isometric view: each crow step capped in polished diorite" },
   { glob = "out/mason_step77b_crow_steps_of_their_own_block_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step77b_crow_steps_of_their_own_block_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step77b_crow_steps_of_their_own_block_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step77b_crow_steps_of_their_own_block_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step77b_crow_steps_of_their_own_block_3d/mason_step77b_crow_steps_of_their_own_block_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step77b_crow_steps_of_their_own_block_3d/mason_step77b_crow_steps_of_their_own_block.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step77b_crow_steps_of_their_own_block_3d/mason_step77b_crow_steps_of_their_own_block*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step77b_crow_steps_of_their_own_block_3d/mason_step77b_crow_steps_of_their_own_block_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step78-corbelled-turrets"
 title = "Mason step 78: corbelled turrets"
-scene = [{ path = "mason/mason_steps.py", args = ["step78_corbelled_turrets"] }]
+scene = "mason/step78_corbelled_turrets.mason"
 outputs = [
   { glob = "out/mason_step78_corbelled_turrets_iso.png", caption = "Isometric view: a turret on corbels off each front corner, under a spire" },
   { glob = "out/mason_step78_corbelled_turrets_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step78_corbelled_turrets_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step78_corbelled_turrets_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step78_corbelled_turrets_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step78_corbelled_turrets_3d/mason_step78_corbelled_turrets_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step78_corbelled_turrets_3d/mason_step78_corbelled_turrets.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step78_corbelled_turrets_3d/mason_step78_corbelled_turrets*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step78_corbelled_turrets_3d/mason_step78_corbelled_turrets_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step78b-turret-windows"
 title = "Mason step 78b: turret windows"
-scene = [{ path = "mason/mason_steps.py", args = ["step78b_turret_windows"] }]
+scene = "mason/step78b_turret_windows.mason"
 outputs = [
   { glob = "out/mason_step78b_turret_windows_iso.png", caption = "Isometric view: turrets off three corners, a pane in each outer face" },
   { glob = "out/mason_step78b_turret_windows_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step78b_turret_windows_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step78b_turret_windows_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step78b_turret_windows_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step78b_turret_windows_3d/mason_step78b_turret_windows_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step78b_turret_windows_3d/mason_step78b_turret_windows.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step78b_turret_windows_3d/mason_step78b_turret_windows*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step78b_turret_windows_3d/mason_step78b_turret_windows_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step79-floors-two-thick"
 title = "Mason step 79: floors two thick"
-scene = [{ path = "mason/mason_steps.py", args = ["step79_floors_two_thick"] }]
+scene = "mason/step79_floors_two_thick.mason"
 outputs = [
   { glob = "out/mason_step79_floors_two_thick_iso.png", caption = "Isometric view: a three-storey stone house on floors 2 thick" },
   { glob = "out/mason_step79_floors_two_thick_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step79_floors_two_thick_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step79_floors_two_thick_section.png", caption = "Cut through the middle, seen from the front: each floor two rows, stone bricks under spruce, the storeys 6 apart" },
   { glob = "out/mason_step79_floors_two_thick_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
   { glob = "out/mason_step79_floors_two_thick_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
-  { glob = "out/mason_step79_floors_two_thick_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step79_floors_two_thick_3d/mason_step79_floors_two_thick_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step79_floors_two_thick_3d/mason_step79_floors_two_thick.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step79_floors_two_thick_3d/mason_step79_floors_two_thick*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step79_floors_two_thick_3d/mason_step79_floors_two_thick_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step79b-floor-under-the-roof"
 title = "Mason step 79b: floor under the roof"
-scene = [{ path = "mason/mason_steps.py", args = ["step79b_floor_under_the_roof"] }]
+scene = "mason/step79b_floor_under_the_roof.mason"
 outputs = [
   { glob = "out/mason_step79b_floor_under_the_roof_iso.png", caption = "Isometric view: the walls two rows higher round the floor under the roof" },
   { glob = "out/mason_step79b_floor_under_the_roof_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step79b_floor_under_the_roof_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step79b_floor_under_the_roof_section.png", caption = "Cut through the middle, seen from the front: the floor under the roof at y 16 and 17, the roof on it" },
   { glob = "out/mason_step79b_floor_under_the_roof_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
   { glob = "out/mason_step79b_floor_under_the_roof_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
-  { glob = "out/mason_step79b_floor_under_the_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step79b_floor_under_the_roof_3d/mason_step79b_floor_under_the_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step79b_floor_under_the_roof_3d/mason_step79b_floor_under_the_roof.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step79b_floor_under_the_roof_3d/mason_step79b_floor_under_the_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step79b_floor_under_the_roof_3d/mason_step79b_floor_under_the_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step80-band-at-the-top"
 title = "Mason step 80: band at the top"
-scene = [{ path = "mason/mason_steps.py", args = ["step80_band_at_the_top"] }]
+scene = "mason/step80_band_at_the_top.mason"
 outputs = [
   { glob = "out/mason_step80_band_at_the_top_iso.png", caption = "Isometric view: the walls' top two rows polished diorite, a crown round the floor under the flush roof" },
   { glob = "out/mason_step80_band_at_the_top_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step80_band_at_the_top_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step80_band_at_the_top_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step80_band_at_the_top_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
   { glob = "out/mason_step80_band_at_the_top_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
-  { glob = "out/mason_step80_band_at_the_top_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step80_band_at_the_top_3d/mason_step80_band_at_the_top_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step80_band_at_the_top_3d/mason_step80_band_at_the_top.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step80_band_at_the_top_3d/mason_step80_band_at_the_top*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step80_band_at_the_top_3d/mason_step80_band_at_the_top_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step80b-on-corbels"
 title = "Mason step 80b: on corbels"
-scene = [{ path = "mason/mason_steps.py", args = ["step80b_on_corbels"] }]
+scene = "mason/step80b_on_corbels.mason"
 outputs = [
   { glob = "out/mason_step80b_on_corbels_iso.png", caption = "Isometric view: a course of deepslate brick corbels a block out under the diorite crown" },
   { glob = "out/mason_step80b_on_corbels_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step80b_on_corbels_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step80b_on_corbels_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step80b_on_corbels_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
   { glob = "out/mason_step80b_on_corbels_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
-  { glob = "out/mason_step80b_on_corbels_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step80b_on_corbels_3d/mason_step80b_on_corbels_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step80b_on_corbels_3d/mason_step80b_on_corbels.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step80b_on_corbels_3d/mason_step80b_on_corbels*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step80b_on_corbels_3d/mason_step80b_on_corbels_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step81-towers-standing-out"
 title = "Mason step 81: towers standing out"
-scene = [{ path = "mason/mason_steps.py", args = ["step81_towers_standing_out"] }]
+scene = "mason/step81_towers_standing_out.mason"
 outputs = [
   { glob = "out/mason_step81_towers_standing_out_iso.png", caption = "Isometric view: a 3 x 3 tower at every corner standing a block out of both walls, from the ground, each with its hip roof" },
   { glob = "out/mason_step81_towers_standing_out_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step81_towers_standing_out_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step81_towers_standing_out_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step81_towers_standing_out_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step81_towers_standing_out_3d/mason_step81_towers_standing_out_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step81_towers_standing_out_3d/mason_step81_towers_standing_out.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step81_towers_standing_out_3d/mason_step81_towers_standing_out*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step81_towers_standing_out_3d/mason_step81_towers_standing_out_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step81b-crenellated-towers"
 title = "Mason step 81b: crenellated towers"
-scene = [{ path = "mason/mason_steps.py", args = ["step81b_crenellated_towers"] }]
+scene = "mason/step81b_crenellated_towers.mason"
 outputs = [
   { glob = "out/mason_step81b_crenellated_towers_iso.png", caption = "Isometric view: the towers' tops flat, a merlon at each of their corners" },
   { glob = "out/mason_step81b_crenellated_towers_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step81b_crenellated_towers_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step81b_crenellated_towers_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step81b_crenellated_towers_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step81b_crenellated_towers_3d/mason_step81b_crenellated_towers_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step81b_crenellated_towers_3d/mason_step81b_crenellated_towers.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step81b_crenellated_towers_3d/mason_step81b_crenellated_towers*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step81b_crenellated_towers_3d/mason_step81b_crenellated_towers_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step82-by-the-lot-corner"
 title = "Mason step 82: by the lot corner"
-scene = [{ path = "mason/mason_steps.py", args = ["step82_by_the_lot_corner"] }]
+scene = "mason/step82_by_the_lot_corner.mason"
 outputs = [
   { glob = "out/mason_step82_by_the_lot_corner_iso.png", caption = "Isometric view: the shed in the back left corner of the yard, inside the lane, the room hidden behind the house" },
-  { glob = "out/mason_step82_by_the_lot_corner_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step82_by_the_lot_corner_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step82_by_the_lot_corner_top.png", caption = "Plan from above, chunk edges dashed: the shed in the corner, the room against the house's back wall at its right end" },
   { glob = "out/mason_step82_by_the_lot_corner_rear.png", caption = "From behind: the room against the back wall, sharing it" },
+  { glob = "out/mason_step82_by_the_lot_corner_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step82_by_the_lot_corner_top.png", caption = "Plan from above, chunk edges dashed: the shed in the corner, the room against the house's back wall at its right end" },
+  { glob = "out/mason_step82_by_the_lot_corner_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step82_by_the_lot_corner_3d/mason_step82_by_the_lot_corner_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step82_by_the_lot_corner_3d/mason_step82_by_the_lot_corner.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step82_by_the_lot_corner_3d/mason_step82_by_the_lot_corner*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step82_by_the_lot_corner_3d/mason_step82_by_the_lot_corner_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step82b-against-another-building"
 title = "Mason step 82b: against another building"
-scene = [{ path = "mason/mason_steps.py", args = ["step82b_against_another_building"] }]
+scene = "mason/step82b_against_another_building.mason"
 outputs = [
   { glob = "out/mason_step82b_against_another_building_iso.png", caption = "Isometric view: the shed in the front left corner, an open log store against its right wall" },
-  { glob = "out/mason_step82b_against_another_building_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step82b_against_another_building_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step82b_against_another_building_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step82b_against_another_building_rear.png", caption = "From behind: the room against the house's back wall" },
+  { glob = "out/mason_step82b_against_another_building_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step82b_against_another_building_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step82b_against_another_building_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step82b_against_another_building_3d/mason_step82b_against_another_building_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step82b_against_another_building_3d/mason_step82b_against_another_building.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step82b_against_another_building_3d/mason_step82b_against_another_building*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step82b_against_another_building_3d/mason_step82b_against_another_building_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step83-open-to-the-house"
 title = "Mason step 83: open to the house"
-scene = [{ path = "mason/mason_steps.py", args = ["step83_open_to_the_house"] }]
+scene = "mason/step83_open_to_the_house.mason"
 outputs = [
   { glob = "out/mason_step83_open_to_the_house_iso.png", caption = "Isometric view: the back room behind the house, the wall between them open inside" },
+  { glob = "out/mason_step83_open_to_the_house_rear.png", caption = "From behind: the room against the house's back wall" },
   { glob = "out/mason_step83_open_to_the_house_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step83_open_to_the_house_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step83_open_to_the_house_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step83_open_to_the_house_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step83_open_to_the_house_plan.png", caption = "Plan of the ground storey's walls, cut: the shared wall open between the corners" },
   { glob = "out/mason_step83_open_to_the_house_opening.png", caption = "The opening, the house in front of it cut away: the lintel over it" },
-  { glob = "out/mason_step83_open_to_the_house_rear.png", caption = "From behind: the room against the house's back wall" },
+]
+exports = [
+  { glob = "out/mason_step83_open_to_the_house_3d/mason_step83_open_to_the_house_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step83_open_to_the_house_3d/mason_step83_open_to_the_house.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step83_open_to_the_house_3d/mason_step83_open_to_the_house*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step83_open_to_the_house_3d/mason_step83_open_to_the_house_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step83b-open-on-every-storey"
 title = "Mason step 83b: open on every storey"
-scene = [{ path = "mason/mason_steps.py", args = ["step83b_open_on_every_storey"] }]
+scene = "mason/step83b_open_on_every_storey.mason"
 outputs = [
   { glob = "out/mason_step83b_open_on_every_storey_iso.png", caption = "Isometric view: the house and its back room two storeys high" },
+  { glob = "out/mason_step83b_open_on_every_storey_rear.png", caption = "From behind: the room against the house's back wall" },
   { glob = "out/mason_step83b_open_on_every_storey_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step83b_open_on_every_storey_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step83b_open_on_every_storey_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step83b_open_on_every_storey_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step83b_open_on_every_storey_plan.png", caption = "Plan of the ground storey's walls, cut: the shared wall open between the corners" },
   { glob = "out/mason_step83b_open_on_every_storey_opening.png", caption = "The openings on both storeys, the lintels and the floor between kept" },
-  { glob = "out/mason_step83b_open_on_every_storey_rear.png", caption = "From behind: the room against the house's back wall" },
+]
+exports = [
+  { glob = "out/mason_step83b_open_on_every_storey_3d/mason_step83b_open_on_every_storey_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step83b_open_on_every_storey_3d/mason_step83b_open_on_every_storey.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step83b_open_on_every_storey_3d/mason_step83b_open_on_every_storey*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step83b_open_on_every_storey_3d/mason_step83b_open_on_every_storey_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step84-deck-on-the-floor-under-the-roof"
 title = "Mason step 84: deck on the floor under the roof"
-scene = [{ path = "mason/mason_steps.py", args = ["step84_deck_on_the_floor_under_the_roof"] }]
+scene = "mason/step84_deck_on_the_floor_under_the_roof.mason"
 outputs = [
   { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_iso.png", caption = "Isometric view: the floor under the roof is the deck, the crenellated parapet on the walls round it" },
   { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_section.png", caption = "Cut through the middle, seen from the front: the deck at y 16 and 17, the parapet at y 18" },
   { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
   { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
-  { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_3d/mason_step84_deck_on_the_floor_under_the_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_3d/mason_step84_deck_on_the_floor_under_the_roof.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_3d/mason_step84_deck_on_the_floor_under_the_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_3d/mason_step84_deck_on_the_floor_under_the_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step85-tower-in-rows"
 title = "Mason step 85: tower in rows"
-scene = [{ path = "mason/mason_steps.py", args = ["step85_tower_in_rows"] }]
+scene = "mason/step85_tower_in_rows.mason"
 outputs = [
   { glob = "out/mason_step85_tower_in_rows_iso.png", caption = "Isometric view: each corner tower 13 rows from its foot, its merlons on that" },
   { glob = "out/mason_step85_tower_in_rows_front.png", caption = "Front elevation with rulers: the towers' walls to y 12, merlons at y 13" },
-  { glob = "out/mason_step85_tower_in_rows_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step85_tower_in_rows_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step85_tower_in_rows_section.png", caption = "Cut through the middle, seen from the front" },
+]
+exports = [
+  { glob = "out/mason_step85_tower_in_rows_3d/mason_step85_tower_in_rows_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step85_tower_in_rows_3d/mason_step85_tower_in_rows.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step85_tower_in_rows_3d/mason_step85_tower_in_rows*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step85_tower_in_rows_3d/mason_step85_tower_in_rows_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step86-band-at-every-floor"
 title = "Mason step 86: band at every floor"
-scene = [{ path = "mason/mason_steps.py", args = ["step86_band_at_every_floor"] }]
+scene = "mason/step86_band_at_every_floor.mason"
 outputs = [
   { glob = "out/mason_step86_band_at_every_floor_iso.png", caption = "Isometric view: a diorite band round the walls at each floor and at the floor under the roof" },
   { glob = "out/mason_step86_band_at_every_floor_front.png", caption = "Front elevation with rulers: the bands at y 4 to 5, 10 to 11 and 16 to 17" },
+  { glob = "out/mason_step86_band_at_every_floor_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step86_band_at_every_floor_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step86_band_at_every_floor_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
   { glob = "out/mason_step86_band_at_every_floor_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
-  { glob = "out/mason_step86_band_at_every_floor_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step86_band_at_every_floor_3d/mason_step86_band_at_every_floor_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step86_band_at_every_floor_3d/mason_step86_band_at_every_floor.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step86_band_at_every_floor_3d/mason_step86_band_at_every_floor*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step86_band_at_every_floor_3d/mason_step86_band_at_every_floor_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step86b-band-one-high-round-the-towers"
 title = "Mason step 86b: band one high round the towers"
-scene = [{ path = "mason/mason_steps.py", args = ["step86b_band_one_high_round_the_towers"] }]
+scene = "mason/step86b_band_one_high_round_the_towers.mason"
 outputs = [
   { glob = "out/mason_step86b_band_one_high_round_the_towers_iso.png", caption = "Isometric view: a deepslate brick band a row high at each floor, round the corner towers too" },
   { glob = "out/mason_step86b_band_one_high_round_the_towers_front.png", caption = "Front elevation with rulers: the bands at y 4, 10 and 16" },
+  { glob = "out/mason_step86b_band_one_high_round_the_towers_top.png", caption = "Plan from above, chunk edges dashed" },
   { glob = "out/mason_step86b_band_one_high_round_the_towers_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step86b_band_one_high_round_the_towers_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
   { glob = "out/mason_step86b_band_one_high_round_the_towers_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
-  { glob = "out/mason_step86b_band_one_high_round_the_towers_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step86b_band_one_high_round_the_towers_3d/mason_step86b_band_one_high_round_the_towers_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step86b_band_one_high_round_the_towers_3d/mason_step86b_band_one_high_round_the_towers.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step86b_band_one_high_round_the_towers_3d/mason_step86b_band_one_high_round_the_towers*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step86b_band_one_high_round_the_towers_3d/mason_step86b_band_one_high_round_the_towers_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step87-porch-in-the-middle"
 title = "Mason step 87: porch in the middle"
-scene = [{ path = "mason/mason_steps.py", args = ["step87_porch_in_the_middle"] }]
+scene = "mason/step87_porch_in_the_middle.mason"
 outputs = [
   { glob = "out/mason_step87_porch_in_the_middle_iso.png", caption = "Isometric view: a porch 3 wide at the front door, its own lean-to on two posts" },
-  { glob = "out/mason_step87_porch_in_the_middle_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step87_porch_in_the_middle_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step87_porch_in_the_middle_top.png", caption = "Plan from above, chunk edges dashed" },
-  { glob = "out/mason_step87_porch_in_the_middle_side.png", caption = "Cut through the door, seen from the left: the porch's profile" },
   { glob = "out/mason_step87_porch_in_the_middle_rear.png", caption = "From behind" },
+  { glob = "out/mason_step87_porch_in_the_middle_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step87_porch_in_the_middle_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step87_porch_in_the_middle_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step87_porch_in_the_middle_side.png", caption = "Cut through the door, seen from the left: the porch's profile" },
+]
+exports = [
+  { glob = "out/mason_step87_porch_in_the_middle_3d/mason_step87_porch_in_the_middle_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step87_porch_in_the_middle_3d/mason_step87_porch_in_the_middle.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step87_porch_in_the_middle_3d/mason_step87_porch_in_the_middle*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step87_porch_in_the_middle_3d/mason_step87_porch_in_the_middle_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-step87b-portico"
 title = "Mason step 87b: portico"
-scene = [{ path = "mason/mason_steps.py", args = ["step87b_portico"] }]
+scene = "mason/step87b_portico.mason"
 outputs = [
   { glob = "out/mason_step87b_portico_iso.png", caption = "Isometric view: a portico 5 wide: a flat stone brick roof level with the second floor, on two polished diorite columns" },
-  { glob = "out/mason_step87b_portico_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/mason_step87b_portico_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/mason_step87b_portico_top.png", caption = "Plan from above, chunk edges dashed" },
-  { glob = "out/mason_step87b_portico_side.png", caption = "Cut through the door, seen from the left: the columns two storeys tall under the flat roof" },
   { glob = "out/mason_step87b_portico_rear.png", caption = "From behind" },
+  { glob = "out/mason_step87b_portico_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step87b_portico_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step87b_portico_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step87b_portico_side.png", caption = "Cut through the door, seen from the left: the columns two storeys tall under the flat roof" },
+]
+exports = [
+  { glob = "out/mason_step87b_portico_3d/mason_step87b_portico_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step87b_portico_3d/mason_step87b_portico.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step87b_portico_3d/mason_step87b_portico*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step87b_portico_3d/mason_step87b_portico_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
 title = "Mason theme 1: greymantle"
-scene = [{ path = "mason/mason_steps.py", args = ["theme01_greymantle"] }]
+scene = "mason/theme01_greymantle.mason"
 outputs = [
   { glob = "out/mason_theme01_greymantle_iso.png", caption = "Isometric view: walls, foot, corners and the roof's block from the greymantle theme" },
   { glob = "out/mason_theme01_greymantle_front.png", caption = "Front elevation with rulers" },
+]
+exports = [
+  { glob = "out/mason_theme01_greymantle_3d/mason_theme01_greymantle_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_theme01_greymantle_3d/mason_theme01_greymantle.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_theme01_greymantle_3d/mason_theme01_greymantle*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_theme01_greymantle_3d/mason_theme01_greymantle_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-theme01b-override"
 title = "Mason theme 1b: a block in the file wins"
-scene = [{ path = "mason/mason_steps.py", args = ["theme01b_override"] }]
+scene = "mason/theme01b_override.mason"
 outputs = [
   { glob = "out/mason_theme01b_override_iso.png", caption = "Isometric view: the file's oak roof and stone brick corners over the greymantle theme" },
   { glob = "out/mason_theme01b_override_front.png", caption = "Front elevation with rulers" },
+]
+exports = [
+  { glob = "out/mason_theme01b_override_3d/mason_theme01b_override_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_theme01b_override_3d/mason_theme01b_override.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_theme01b_override_3d/mason_theme01b_override*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_theme01b_override_3d/mason_theme01b_override_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-theme02-every-part"
 title = "Mason theme 2: every part from the theme"
-scene = [{ path = "mason/mason_steps.py", args = ["theme02_every_part"] }]
+scene = "mason/theme02_every_part.mason"
 outputs = [
   { glob = "out/mason_theme02_every_part_iso.png", caption = "Isometric view: every block from the greymantle theme; 'yes' takes the theme's stairs and trim" },
   { glob = "out/mason_theme02_every_part_front.png", caption = "Front elevation with rulers: polished diorite trim, dark oak doors, spruce patio and balcony" },
+]
+exports = [
+  { glob = "out/mason_theme02_every_part_3d/mason_theme02_every_part_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_theme02_every_part_3d/mason_theme02_every_part.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_theme02_every_part_3d/mason_theme02_every_part*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_theme02_every_part_3d/mason_theme02_every_part_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-theme03-timber"
 title = "Mason theme 3: the same house in the timber theme"
-scene = [{ path = "mason/mason_steps.py", args = ["theme03_timber"] }]
+scene = "mason/theme03_timber.mason"
 outputs = [
-  { glob = "out/mason_theme03_timber_pair.png", caption = "The theme 2 house (greymantle, left) and the same lines in the timber theme (right)" },
   { glob = "out/mason_theme03_timber_iso.png", caption = "Isometric view: every block from the timber theme" },
   { glob = "out/mason_theme03_timber_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_theme03_timber_pair.png", caption = "The theme 2 house (greymantle, left) and the same lines in the timber theme (right)" },
+]
+exports = [
+  { glob = "out/mason_theme03_timber_3d/mason_theme03_timber_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_theme03_timber_3d/mason_theme03_timber.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_theme03_timber_3d/mason_theme03_timber*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_theme03_timber_3d/mason_theme03_timber_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-theme04-marks"
 title = "Mason theme 4: weathered walls and a steep roof from the theme"
-scene = [{ path = "mason/mason_steps.py", args = ["theme04_marks"] }]
+scene = "mason/theme04_marks.mason"
 outputs = [
   { glob = "out/mason_theme04_marks_iso.png", caption = "Isometric view: the greymantle theme's walls line says weathered and its roof line steep; the file says neither" },
   { glob = "out/mason_theme04_marks_front.png", caption = "Front elevation with rulers" },
+]
+exports = [
+  { glob = "out/mason_theme04_marks_3d/mason_theme04_marks_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_theme04_marks_3d/mason_theme04_marks.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_theme04_marks_3d/mason_theme04_marks*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_theme04_marks_3d/mason_theme04_marks_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
 id = "mason-theme04b-not-weathered"
 title = "Mason theme 4b: 'not' turns a theme's mark off"
-scene = [{ path = "mason/mason_steps.py", args = ["theme04b_not_weathered"] }]
+scene = "mason/theme04b_not_weathered.mason"
 outputs = [
-  { glob = "out/mason_theme04b_not_weathered_pair.png", caption = "The theme 4 house (left) and the same house with 'walls: not weathered' and 'roof: gable, not steep' (right)" },
   { glob = "out/mason_theme04b_not_weathered_iso.png", caption = "Isometric view: clean walls and a gentle roof in the greymantle theme's blocks" },
   { glob = "out/mason_theme04b_not_weathered_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_theme04b_not_weathered_pair.png", caption = "The theme 4 house (left) and the same house with 'walls: not weathered' and 'roof: gable, not steep' (right)" },
+]
+exports = [
+  { glob = "out/mason_theme04b_not_weathered_3d/mason_theme04b_not_weathered_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_theme04b_not_weathered_3d/mason_theme04b_not_weathered.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_theme04b_not_weathered_3d/mason_theme04b_not_weathered*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_theme04b_not_weathered_3d/mason_theme04b_not_weathered_placement.txt", caption = "Placement note: the corner to paste at" },
 ]

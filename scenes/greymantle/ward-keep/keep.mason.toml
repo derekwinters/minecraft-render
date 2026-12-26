@@ -1,0 +1,7 @@
+# The keep.mason pictures (python -m blockrender.mason build scenes/greymantle/ward-keep/keep.mason).
+title = "Ward keep in Mason (keep.mason)"
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:keep"
+label = "Python: keep_concept.py (gatehouse, pilasters, belfry, Gothic windows)"
+gap = 16                       # ESTIMATE (view only): blocks between the two plots
+title = "Ward keep: the Python keep and the same form in Mason"

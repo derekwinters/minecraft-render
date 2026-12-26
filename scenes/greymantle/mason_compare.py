@@ -1,0 +1,165 @@
+"""The Python greymantle buildings, for the Mason comparison pictures.
+
+Each greymantle module written in Mason has a sidecar (<stem>.mason.toml)
+whose `[compare]` table names one of these functions:
+
+    python -m blockrender.mason build scenes/greymantle/butcher/butcher.mason
+
+then draws out/butcher_mason_compare.png: the World the function returns
+(the Python building on its own plot, its walking level at y 0, like the
+Mason site) on the left, the Mason building on the right, same camera.
+The comparison is an optional extra: the Mason pictures need no Python.
+The Python buildings themselves are not changed here.
+"""
+import os
+import sys
+
+from blockrender.world import World
+
+STYLE = os.path.dirname(os.path.abspath(__file__))
+WARD = 'v10_ward'            # the ward file placing the ward-built Python buildings
+PLOT = 16                    # the style's plot, 16 x 16 (stated by the style)
+TURN = {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}   # a half turn about the plot's middle
+
+
+def _path(*sub):
+    """Put the style folder (castlekit, mason kits) and a module folder on sys.path."""
+    for p in (STYLE, os.path.join(STYLE, *sub)):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+
+
+def _moved(pw, dy=0, low=None):
+    """A copy of `pw` moved `dy` up, without the blocks below `low`."""
+    w = World()
+    for (x, y, z), blk in pw.items():
+        if low is None or y >= low:
+            w.put(x, y + dy, z, blk.name, **blk.props)
+    return w
+
+
+def _grassed(w, width=PLOT, depth=PLOT):
+    """Grass where the plot has no ground."""
+    for x in range(width):
+        for z in range(depth):
+            if not w.get(x, -1, z):
+                w.put(x, -1, z, 'grass_block')
+    return w
+
+
+def _ward(bid, **m):
+    """A ward-built Python building on its own plot, weathered as the ward weathers it."""
+    _path()
+    from castlekit import Ward
+    from castlekit.canvas import Canvas
+    wd = Ward(WARD)
+    b = wd.building(bid)
+    w = World()
+    b.form.build(Canvas(w, (0, 0, 0), 0, b.roles), dict(b.m, **m), wd.style.p)
+    wd.style.weather(w)
+    return w
+
+
+def apiary():
+    _path('apiary')
+    import apiary as K
+    return K.build(with_bees=False)[0]
+
+
+def armory():
+    """The plain variant, turned round so its door is at the front."""
+    _path('armory')
+    import armory_export as A
+    from castlekit.canvas import Canvas
+    wd = A.design_ward()
+    b = wd.building(A.BID, variant='plain')
+    w = World()
+    b.form.build(Canvas(w, (PLOT - 1, 0, PLOT - 1), 0, b.roles, axes=(-1, 0, 0, -1)), b.m, wd.style.p)
+    wd.style.weather(w)
+    return _grassed(w)
+
+
+def bank_small():
+    _path('bank')
+    import bank_small_kit as K
+    return _moved(K.build()[0], -K.GROUND)
+
+
+def butcher():
+    """With its shop front, hoist and walled back yard; above the pad."""
+    _path('butcher')
+    import butcher_kit as K
+    return _moved(K.build()[0], -K.GROUND, K.GROUND - 1)
+
+
+def cottage():
+    """The approved exterior: design 1 in the spruce finish, on grass."""
+    _path('farmhouse_ranch')
+    import cottage_palettes as CP
+    w = World()
+    for x in range(PLOT):
+        for z in range(PLOT):
+            w.put(x, -1, z, 'grass_block')
+    CP.builder('base')(w)
+    return w
+
+
+def kitchen_house():
+    return _grassed(_ward('kitchen'))
+
+
+def lava_house():
+    """In its own frame (turn 0, the door at the front)."""
+    return _grassed(_ward('lava_house', turn=0))
+
+
+def logging_hut():
+    """With its decor and weathering, turned round so its door is at the front."""
+    _path('logging-hut')
+    import logging_hut_site
+    w, _, _, _ = logging_hut_site.build()
+    out = World()
+    for (x, y, z), blk in w.items():
+        props = {k: TURN.get(v, v) if k in ('facing', 'wall') else v for k, v in blk.props.items()}
+        out.put(PLOT - 1 - x, y, PLOT - 1 - z, blk.name, **props)
+    return out
+
+
+def nether_portal():
+    _path('nether-portal')
+    import nether_portal_kit as K
+    return K.build(context=False)[0]
+
+
+def stable():
+    """The corner variant on its 16 x 32 module, without its horses and armour stands."""
+    w = _grassed(_ward('stable'), 16, 32)
+    for (x, y, z) in [p for p, blk in w.items() if blk.name in ('horse', 'armor_stand')]:
+        w.remove(x, y, z)                             # entities: not in a comparison of blocks
+    return w
+
+
+def stonemason():
+    return _ward('stonemason')
+
+
+def tall_tower_house():
+    return _ward('tall')
+
+
+def tavern():
+    _path('tavern')
+    import tavern_kit as K
+    return _moved(K.build()[0], -K.GROUND)
+
+
+def keep():
+    _path('ward-keep')
+    import keep_concept as K
+    return K.build(context=False)[0]
+
+
+def watch_tower():
+    _path('watch-tower')
+    import watch_tower as K
+    return K.build(context=False)[0]

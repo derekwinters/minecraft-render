@@ -24,7 +24,7 @@ ESTIMATE** (the tagged constants in `tavern_kit.py`).
 | `tavern.py` | the ten renders (below) |
 | `export_tavern.py` | `.litematic`, `.nbt`, the layer-by-layer HTML viewer and the placement note in `out/tavern/`, in the plot frame |
 | `test_tavern.py` | the plot, the lane, the lawn, walkability, stairs, rooms, bar, hearth, hanging things, jetty, roof, glow, export checks |
-| `tavern.mason`, `tavern_mason.py` | the same form written in Mason (theme greymantle), and its renders beside this tavern (`out/tavern_mason_*.png`; tests in `tests/test_mason_tavern.py`) |
+| `tavern.mason`, `tavern.mason.toml` | the same form written in Mason (theme greymantle), and its picture settings: `python -m blockrender.mason build scenes/greymantle/tavern/tavern.mason` renders it beside this tavern (`out/tavern_mason_*.png`; tests in `tests/test_mason_tavern.py`) |
 
 ```
 python -m blockrender scenes/greymantle/tavern/tavern.py
