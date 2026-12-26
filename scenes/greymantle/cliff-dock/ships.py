@@ -135,6 +135,16 @@ E_SAIL_HW = 4           # ESTIMATE: 9 wide, wider than the hull
 E_SHIELD_U = (7, 9, 11, 15, 17, 19)   # ESTIMATE: shields both sides (none at the gangway)
 E_PORT_U = (8, 10, 12, 16, 18)    # ESTIMATE: oar ports along the deck row (none at the gangway)
 E_X_STERN = 21          # ESTIMATE: mast at x 9, sail at x 8, beside the hoist arm (x 7)
+# Materials: Derek (Dec 2026): "different materials than the dock so it doesn't blend in too
+# much. The dock is spruce planks." The dock and boathouse use spruce planks, logs, fences and
+# stairs, so E and F use no spruce at all. E: near-black hull, red painted strake, pale deck.
+E_HULL = 'dark_oak_planks'        # ESTIMATE (material)
+E_WALE = 'red_terracotta'         # ESTIMATE (material): painted strake along the gunwale
+E_DECK_WOOD = 'pale_oak_planks'   # ESTIMATE (material): light deck, well off the spruce walkway
+E_CASTLE_MATS = dict(wall='dark_oak_planks', floor='pale_oak_planks', rail='pale_oak_fence',
+                     post='dark_oak_log')   # ESTIMATE (material)
+E_SPAR = 'dark_oak_log'           # ESTIMATE (material): mast and yard
+E_SAIL_COLORS = ('red_wool', 'white_wool')   # ESTIMATE (material)
 
 # ---------------------------------------------------------------- Option F: caravel trader
 F_NAME = 'Option F: Two-masted caravel'
@@ -159,21 +169,29 @@ F_FORE_SAIL = (6, 12)   # ESTIMATE: fore sail rows above the main deck walking l
 F_FORE_HW = 3           # ESTIMATE: 7 wide
 F_SPRIT = 2             # ESTIMATE: bowsprit beyond the stem
 F_X_STERN = BERTH_X1 - 1   # COUNT: stern at x 21 (rudder at 22, the berth end), bow at x -4
+# Materials (no spruce, see E): F is warm and bright: red mangrove hull, pale strake with
+# dark hold ports, yellow oak deck, pale castles framed in mangrove logs.
+F_HULL = 'mangrove_planks'        # ESTIMATE (material)
+F_WALE = 'pale_oak_planks'        # ESTIMATE (material): pale strake just above the water
+F_DECK_WOOD = 'oak_planks'        # ESTIMATE (material)
+F_CASTLE_MATS = dict(wall='pale_oak_planks', floor='oak_planks', rail='oak_fence',
+                     post='mangrove_log')   # ESTIMATE (material)
+F_SPAR = 'stripped_oak_log'       # ESTIMATE (material): masts, yards and bowsprit
 
 OPTIONS = ('a', 'b', 'c', 'd', 'e', 'f')
 
 
-def _gangway(f, hull, u, walk_h):
+def _gangway(f, hull, u, walk_h, wood='spruce'):
     """Opening in the dock-side bulwark at u and a step from the walkway onto
-    the deck. walk_h: the deck walking row (h)."""
+    the deck. walk_h: the deck walking row (h). wood: slab / stairs wood."""
     v = hull.side_v(u)
     for h in range(hull.deck + 1, hull.gunwale + 1):
         f.remove(u, h, v)
         f.remove(u, h, v + 1)        # nothing hung outside the opening
     if walk_h == 1:              # level with the walkway: a plank across the gap
-        f.put(u, 0, v + 1, 'spruce_slab', half='top')
+        f.put(u, 0, v + 1, f'{wood}_slab', half='top')
     else:                        # one step up from the walkway, then onto the deck
-        f.put(u, 1, v + 1, 'spruce_stairs', facing='-v', half='bottom')
+        f.put(u, 1, v + 1, f'{wood}_stairs', facing='-v', half='bottom')
 
 
 def build_a(f):
@@ -331,37 +349,37 @@ def build_d(f):
                          windows=f.pt(0, q + 1, -1)))
 
 
-def _doors(f, cells):
+def _doors(f, cells, door='spruce_door'):
     """Doors in castle fronts: cells (u, h, facing)."""
     for u, h, d in cells:
         f.remove(u, h, 0)
         f.remove(u, h + 1, 0)
-        f.w.door(*f.xyz(u, h, 0), 'spruce_door', facing=f.dir(d))
+        f.w.door(*f.xyz(u, h, 0), door, facing=f.dir(d))
 
 
 def build_e(f):
     hull = Hull(f, E_LEN, E_HB, E_DRAUGHT, E_DECK, E_GUNWALE, E_BOW_LEN, E_STERN_LEN, E_STERN_HB,
                 bow_pow=0.7, stern_pow=0.8, bilge=[1, 2])
-    hull.build('dark_oak_planks', 'spruce_planks', wale='spruce_planks', wale_h=E_GUNWALE)
+    hull.build(E_HULL, E_DECK_WOOD, wale=E_WALE, wale_h=E_GUNWALE)
     wk = E_DECK + 1
     g = E_GUNWALE
     bow = E_LEN - 1
     for u in E_PORT_U:                                  # oar ports in the deck row
         for s in (1, -1):
             f.put(u, E_DECK, hull.side_v(u, s, h=E_DECK), 'polished_blackstone')
-    q = castle(f, hull, *E_CASTLE_U, g, E_CASTLE_ROWS, wall='dark_oak_planks',
+    q = castle(f, hull, *E_CASTLE_U, g, E_CASTLE_ROWS, **E_CASTLE_MATS,
                windows=[(0, g, -1), (0, g, 1), (2, g, -E_HB), (2, g, E_HB), (4, g, -E_HB), (4, g, E_HB)])
-    p = castle(f, hull, *E_POOP_U, q, E_CASTLE_ROWS, wall='dark_oak_planks',
+    p = castle(f, hull, *E_POOP_U, q, E_CASTLE_ROWS, **E_CASTLE_MATS,
                windows=[(0, q, 0), (1, q, -hull.top()[1]), (1, q, hull.top()[1])])
-    fc = castle(f, hull, *E_FORE_U, g, E_CASTLE_ROWS, wall='dark_oak_planks')
-    _doors(f, [(E_CASTLE_U[1], wk, '-u'), (E_POOP_U[1], q, '-u'), (E_FORE_U[0], wk, '+u')])
+    fc = castle(f, hull, *E_FORE_U, g, E_CASTLE_ROWS, **E_CASTLE_MATS)
+    _doors(f, [(E_CASTLE_U[1], wk, '-u'), (E_POOP_U[1], q, '-u'), (E_FORE_U[0], wk, '+u')], door='dark_oak_door')
     for h in range(fc, wk + E_STEM_H):                  # stem post curling forward over the forecastle
         f.put(bow, h, 0, 'dark_oak_planks')
     f.put(bow + 1, wk + E_STEM_H - 1, 0, 'dark_oak_stairs', facing='-u', half='top')
-    shields(f, hull, g, E_SHIELD_U)
-    mast(f, E_MAST_U, wk, wk + E_MAST_H - 1)
+    shields(f, hull, g, E_SHIELD_U, blocks=('dark_oak_trapdoor', 'pale_oak_trapdoor'))
+    mast(f, E_MAST_U, wk, wk + E_MAST_H - 1, block=E_SPAR)
     square_sail(f, E_MAST_U, wk + E_SAIL[0], wk + E_SAIL[1], E_SAIL_HW,
-                colors=('black_wool', 'white_wool'), yard_over=0)
+                colors=E_SAIL_COLORS, yard=E_SPAR, yard_over=0)
     for v in (-hull.top()[0], hull.top()[0]):           # lanterns on the quarterdeck rail
         f.put(0, p + 1, v, 'lantern')
     f.put(E_FORE_U[1] - 1, fc + 1, 0, 'lantern')
@@ -370,7 +388,7 @@ def build_e(f):
     top = wk + E_MAST_H - 1
     pennant(f, E_MAST_U, top, side='-v')
     gu = E_X_STERN - GANGWAY_X
-    _gangway(f, hull, gu, wk)
+    _gangway(f, hull, gu, wk, wood='dark_oak')
     return dict(hull=hull, length=E_LEN, beam=2 * E_HB + 1, draught=E_DRAUGHT, masts=1,
                 mast_h=E_MAST_H, overall=E_LEN + 1, levels=(wk, q, p, fc),
                 pts=dict(mast=f.pt(E_MAST_U, top, 0), sail=f.pt(E_MAST_U + 1, wk + 9, -E_SAIL_HW),
@@ -384,35 +402,35 @@ def build_e(f):
 def build_f(f):
     hull = Hull(f, F_LEN, F_HB, F_DRAUGHT, F_DECK, F_GUNWALE, F_BOW_LEN, F_STERN_LEN, F_STERN_HB,
                 bow_pow=0.6, stern_pow=1, rake_stern=0, bilge=[0, 1, 2])
-    hull.build('spruce_planks', 'oak_planks', wale='dark_oak_planks', wale_h=0)
+    hull.build(F_HULL, F_DECK_WOOD, wale=F_WALE, wale_h=0)
     wk = F_DECK + 1
     g = F_GUNWALE
     bow = F_LEN - 1
     for u in F_PORT_U:                                  # hold ports in the wale row
         for s in (1, -1):
             f.put(u, 0, hull.side_v(u, s, h=0), 'polished_blackstone')
-    q = castle(f, hull, *F_CASTLE_U, g, F_CASTLE_ROWS, wall='spruce_planks', post='dark_oak_log',
+    q = castle(f, hull, *F_CASTLE_U, g, F_CASTLE_ROWS, **F_CASTLE_MATS,
                windows=[(0, g, -1), (0, g, 1), (3, g, -F_HB), (3, g, F_HB), (5, g, -F_HB), (5, g, F_HB)])
-    p = castle(f, hull, *F_POOP_U, q, F_CASTLE_ROWS, wall='spruce_planks', post='dark_oak_log',
+    p = castle(f, hull, *F_POOP_U, q, F_CASTLE_ROWS, **F_CASTLE_MATS,
                windows=[(0, q, -1), (0, q, 1), (2, q, -F_HB), (2, q, F_HB)])
-    fc = castle(f, hull, *F_FORE_U, g, F_CASTLE_ROWS, wall='spruce_planks', post='dark_oak_log')
-    _doors(f, [(F_CASTLE_U[1], wk, '-u'), (F_POOP_U[1], q, '-u'), (F_FORE_U[0], wk, '+u')])
+    fc = castle(f, hull, *F_FORE_U, g, F_CASTLE_ROWS, **F_CASTLE_MATS)
+    _doors(f, [(F_CASTLE_U[1], wk, '-u'), (F_POOP_U[1], q, '-u'), (F_FORE_U[0], wk, '+u')], door='oak_door')
     for u in range(bow + 1, bow + F_SPRIT + 1):
-        f.put(u, fc - 1, 0, 'spruce_log', axis='u')
-    mast(f, F_MAIN_U, wk, wk + F_MAIN_H - 1)
-    mast(f, F_FORE_MU, wk, wk + F_FORE_H - 1)
+        f.put(u, fc - 1, 0, F_SPAR, axis='u')
+    mast(f, F_MAIN_U, wk, wk + F_MAIN_H - 1, block=F_SPAR)
+    mast(f, F_FORE_MU, wk, wk + F_FORE_H - 1, block=F_SPAR)
     fwd, aft, foot = F_LATEEN
-    lateen(f, F_MAIN_U, fwd, aft, wk + foot)
-    square_sail(f, F_FORE_MU, wk + F_FORE_SAIL[0], wk + F_FORE_SAIL[1], F_FORE_HW, yard_over=0)
+    lateen(f, F_MAIN_U, fwd, aft, wk + foot, spar='oak_stairs')
+    square_sail(f, F_FORE_MU, wk + F_FORE_SAIL[0], wk + F_FORE_SAIL[1], F_FORE_HW, yard=F_SPAR, yard_over=0)
     for v in (-F_STERN_HB, F_STERN_HB):
         f.put(0, p + 1, v, 'lantern')
     for h in range(-F_DRAUGHT + 1, g + 1):              # stern rudder
-        f.put(-1, h, 0, 'dark_oak_planks')
+        f.put(-1, h, 0, F_HULL)
     tm, tf = wk + F_MAIN_H - 1, wk + F_FORE_H - 1
     pennant(f, F_MAIN_U, tm, side='-v')
     pennant(f, F_FORE_MU, tf, side='-v')
     gu = F_X_STERN - GANGWAY_X
-    _gangway(f, hull, gu, wk)
+    _gangway(f, hull, gu, wk, wood='oak')
     return dict(hull=hull, length=F_LEN, beam=2 * F_HB + 1, draught=F_DRAUGHT, masts=2,
                 mast_h=F_MAIN_H, overall=F_LEN + F_SPRIT, levels=(wk, q, p, fc),
                 pts=dict(mast=f.pt(F_MAIN_U, tm, 0), lateen=f.pt(F_MAIN_U - 4, wk + 6, 0),

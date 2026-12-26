@@ -47,8 +47,8 @@ outputs = [
   { glob = "out/ship_options_c_berth.png", kind = "view", caption = "Option C, Oared longship: 23 x 5, striped square sail, shields, curled stem and stern posts" },
   { glob = "out/ship_options_d_berth.png", kind = "view", caption = "Option D, Three-masted carrack: 27 x 9, two-tier stern castle, forecastle, bowsprit" },
   { glob = "out/ship_options_compare_cefd.png", kind = "view", caption = "Between the longship and the carrack: C, E, F and D side by side" },
-  { glob = "out/ship_options_e_berth.png", kind = "view", caption = "Option E, Castled war galley: 25 x 7, one big square sail, shields and oar ports, two-tier stern castle and a forecastle" },
-  { glob = "out/ship_options_f_berth.png", kind = "view", caption = "Option F, Two-masted caravel: 26 x 7, lateen main and square fore sail, two-tier aftcastle, forecastle, hold ports" },
+  { glob = "out/ship_options_e_berth.png", kind = "view", caption = "Option E, Castled war galley: 25 x 7, dark oak hull with a red strake and a pale oak deck (no spruce, to stand out from the dock), one big square sail, shields and oar ports, two-tier stern castle and a forecastle" },
+  { glob = "out/ship_options_f_berth.png", kind = "view", caption = "Option F, Two-masted caravel: 26 x 7, mangrove hull with a pale oak strake and an oak deck (no spruce, to stand out from the dock), lateen main and square fore sail, two-tier aftcastle, forecastle, hold ports" },
   { glob = "out/ship_options_lineup.png", kind = "view", caption = "Side elevation of all six at one scale, sterns lined up" },
   { glob = "out/ship_options_lineup_plan.png", kind = "plan", caption = "Deck plans of all six at one scale" },
 ]

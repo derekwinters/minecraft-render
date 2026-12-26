@@ -99,14 +99,36 @@ finger pier.
 | B, Harbour cog | broad cargo cog | 17 x 9 | 3 | 1 (16) | Tubby trader: dark oak hull, bluff bow, flat stern with rudder, stern castle and forecastle, red and white square sail, cargo hatch under the hoist |
 | C, Oared longship | long, low, double-ended | 23 x 5 | 2 | 1 (12) | Curled stem and stern posts, a rising gunwale at both ends, shields along both sides, rowers' sea chests, blue and white striped sail, steering oar |
 | D, Three-masted carrack | large three-master | 27 x 9 (+5 bowsprit) | 4 | 3 (23) | Flagship: two-tier stern castle with windows and lanterns, forecastle, gun ports in the wale, course and topsail on fore and main, fore-and-aft mizzen |
-| E, Castled war galley | long, low galley with castles | 25 x 7 | 2 | 1 (15) | Dark oak, main deck level with the walkway (y 64); two-tier stern castle (cabin walk y 67 with windows, quarterdeck y 70 with lanterns), forecastle y 67 with a curled stem post, shields and oar ports along both sides, one big black and white square sail 9 wide |
-| F, Two-masted caravel | sleek two-masted trader | 26 x 7 (+2 bowsprit) | 3 | 2 (17) | Spruce hull with a dark oak wale and hold ports just above the water; main deck y 65, two-tier aftcastle (cabin y 68 with windows, poop deck y 71 with lanterns), forecastle y 68; lateen main (yard a smooth line of stairs) and a square foresail |
+| E, Castled war galley | long, low galley with castles | 25 x 7 | 2 | 1 (15) | Near-black dark oak hull with a red terracotta strake, pale oak deck; main deck level with the walkway (y 64); two-tier stern castle (cabin walk y 67 with windows, quarterdeck y 70 with lanterns), forecastle y 67 with a curled stem post, dark and pale oak shields, oar ports, one big red and white square sail 9 wide |
+| F, Two-masted caravel | sleek two-masted trader | 26 x 7 (+2 bowsprit) | 3 | 2 (17) | Red mangrove hull with a pale oak strake and dark hold ports just above the water, yellow oak deck; main deck y 65, two-tier aftcastle in pale oak framed with mangrove logs (cabin y 68 with windows, poop deck y 71 with lanterns), forecastle y 68; stripped oak masts, lateen main (oak stair yard) and a square foresail |
 
 E and F answer Derek's feedback on A to D (Dec 2026): "something between C and D,
 but not B. B is too tall and short. I do want a few levels though like B and D."
 Both sit between C and D in length and beam, keep C's low freeboard and masts at
 most 17 above the deck, and carry a main deck, a two-tier stern castle and a
 forecastle (`test_ships.py` checks that).
+
+**Materials.** Derek, on E and F: "It also needs to be different materials than
+the dock so it doesn't blend in too much. The dock is spruce planks." The dock
+and boathouse use spruce planks, logs, fences and stairs (plus the dark oak
+boathouse door), so E and F carry no spruce at all, and each has its own
+palette (constants `E_HULL`, `E_WALE`, `E_DECK_WOOD`, `E_CASTLE_MATS`, `E_SPAR`,
+`E_SAIL_COLORS` and the `F_` set in `ships.py`):
+
+| Part | E, war galley | F, caravel |
+|---|---|---|
+| Hull | dark oak planks | mangrove planks |
+| Strake (wale) | red terracotta, along the gunwale | pale oak planks, just above the water, with dark hold ports |
+| Deck | pale oak planks | oak planks |
+| Castle walls, corner posts | dark oak planks, dark oak logs | pale oak planks, mangrove logs |
+| Castle floors, rails | pale oak planks, pale oak fence | oak planks, oak fence |
+| Masts, yards | dark oak logs | stripped oak logs (oak stair lateen yard) |
+| Doors, gangway | dark oak | oak |
+| Sails, details | red and white stripes; dark and pale oak trapdoor shields | white; red banners |
+
+Pale oak blocks need Minecraft Java 1.21.4 or later. A to D still use spruce
+(A spruce hull and masts, B spruce strake, deck, rails and masts, C spruce hull
+and deck, D spruce strake, deck, rails and masts); they were left as they are.
 
 Constants are in `ships.py`, one block per option (`A_*`, `B_*`, `C_*`, `D_*`:
 length, half-beam, draught, deck and gunwale rows, taper lengths, castle
