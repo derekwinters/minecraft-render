@@ -3892,6 +3892,42 @@ class RefinementAfterStep69(unittest.TestCase):
         self.assertIn('from the left or right edge', str(cm.exception))
 
 
+class Step70FlushAtTheSides(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step70_flush_at_the_sides.mason'))
+
+    def test_only_the_front_overhangs(self):
+        b, x = self.b, self.b.box
+        roof = [(px, pz) for (px, y, pz) in b.world.blocks if y >= x.top]
+        self.assertEqual(min(pz for _, pz in roof), x.z0 - 1)                    # the front eave
+        self.assertEqual(max(pz for _, pz in roof), x.z1)                        # the back flush
+        self.assertEqual((min(px for px, _ in roof), max(px for px, _ in roof)), (x.x0, x.x1))   # the gable ends
+        self.assertEqual(b.roof.ridge_y, compile_file(os.path.join(STEPS, 'step02_gable.mason')).roof.ridge_y)
+
+    def test_said_other_ways(self):
+        for said, sides in (('flush at the back and sides', ('back', 'left', 'right')),
+                            ('overhang at the front', ('back', 'left', 'right')),
+                            ('overhang only at the front', ('back', 'left', 'right')),
+                            ('flush at the sides', ('left', 'right')),
+                            ('flush on the left side and the back', ('back', 'left')),
+                            ('overhanging at the front and back', ('left', 'right')),
+                            ('flush', ('front', 'back', 'left', 'right'))):
+            self.assertEqual(compile_text(BOX + f'roof: gable, oak, {said}\n').roof.flush, sides, said)
+
+    def test_a_flush_box_is_the_same_as_before(self):
+        a = compile_text(BOX + 'roof: hip, oak, flush\n')
+        b = compile_text(BOX + 'roof: hip, oak, flush at the front and back and sides\n')
+        self.assertEqual(a.world.blocks.keys(), b.world.blocks.keys())
+
+    def test_errors(self):
+        for said, msg in (('flush, flush at the sides', "'flush' is every side"),
+                          ('overhang at the front and back and sides', 'overhangs every side already'),
+                          ('flat, parapet, flush at the sides', 'no overhang already')):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + f'roof: {said}\n')
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

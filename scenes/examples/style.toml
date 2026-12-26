@@ -1038,6 +1038,16 @@ outputs = [
   { glob = "out/mason_step69b_wide_gate_round_the_path_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step70-flush-at-the-sides"
+title = "Mason step 70: flush at the sides"
+scene = [{ path = "mason/mason_steps.py", args = ["step70_flush_at_the_sides"] }]
+outputs = [
+  { glob = "out/mason_step70_flush_at_the_sides_iso.png", caption = "Isometric view: the oak gable flush with the side walls and the back wall, only the front eave a block out" },
+  { glob = "out/mason_step70_flush_at_the_sides_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step70_flush_at_the_sides_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

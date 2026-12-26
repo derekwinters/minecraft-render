@@ -20,11 +20,14 @@ from dataclasses import dataclass
 from ..palette import PALETTE, STAIRS_FOR
 from .box import Box
 from .reading import _err, _flag, _no_stray_not, _hint, _parts, _phrases, _stair_block
+from .walls import SIDES
 
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat', 'spire')
 STEEP = ('steep', 'steeply pitched')   # the mark, and its other name
 CRENELLATED = ('crenellated', 'castellated', 'battlemented', 'with battlements', 'with crenellations')
 FLUSH = ('flush', 'flush eaves', 'flush with the walls', 'no overhang', 'no eaves', 'without eaves')   # and its others
+SIDE = r'(?:front|back|left|right|sides?)(?: side| wall)?'
+SIDED = rf'(flush|(?:with an? |an? )?overhang(?:s|ing)?(?: only)?) (?:at|on|along|over) the ({SIDE}(?:\+{SIDE})*)(?: only)?'   # some sides
 ROOF_SAME_AS = {'hipped': 'hip', 'lean-to': 'shed', 'lean to': 'shed', 'cone': 'spire', 'steeple': 'spire'}   # other names for a style
 
 
@@ -39,7 +42,7 @@ class Roof:
     ridge: str = ''       # 'x' (side to side) or 'z' (front to back) when the file says; '' means the longer side
     wing_shed: bool = False   # the wing gets a lean-to against the box's wall, not the box's style
     crenellated: bool = False   # merlons on the parapet, every other block
-    flush: bool = False   # no overhang: the eaves and gable ends in line with the walls
+    flush: tuple = ()     # the sides with no overhang ('front', 'back', 'left', 'right'): eaves or gable ends in line with the walls
     spire: bool = False   # a flat roof: a spire standing on its deck, in the middle
     spire_block: str | None = None   # its stairs block; None until the theme gives it (its roof block)
     spire_wide: int = 0   # its width; 0: the deck less the parapet and a walk of one round it
@@ -59,6 +62,20 @@ def read_roof(src, n, value):
         if p not in ROOF_STYLES and difflib.get_close_matches(p, ROOF_STYLES, n=1, cutoff=0.75):
             _err(src, n, f"unknown roof style '{p}'.{_hint(p, ROOF_STYLES)}")
         return p if p in ROOF_STYLES else None
+    value = re.sub(rf'\b(at|on|along|over) the ({SIDE}) and (?:the )?({SIDE})\b', r'\1 the \2+\3', value)
+    value = re.sub(rf'\b(at|on|along|over) the ([a-z+ ]+) and (?:the )?({SIDE})\b', r'\1 the \2+\3', value)
+    sided, rest = None, []
+    for p in _phrases(value):
+        m = re.fullmatch(SIDED, p)
+        if m and sided is not None:
+            _err(src, n, f"'{p}': say once which sides overhang, like 'roof: gable, flush at the sides'")
+        if m:
+            named = {s for w in m[2].split('+') for s in SIDES[re.sub(r' (side|wall)$', '', w)]}
+            sided = tuple(s for s in ('front', 'back', 'left', 'right')
+                          if (s in named) == m[1].startswith('flush'))
+        else:
+            rest.append(p)
+    value = ', '.join(rest)
     wing_shed, value = _flag(src, n, value, ('shed on the wing', 'shed over the wing', 'lean-to on the wing'))
     deck = _deck_spire(src, n, value)
     if deck:
@@ -67,6 +84,12 @@ def read_roof(src, n, value):
     parapet, value = _flag(src, n, value, ('parapet', 'with a parapet'))
     steep, value = _flag(src, n, value, STEEP)
     flush, value = _flag(src, n, value, FLUSH)
+    if flush and sided is not None:
+        _err(src, n, "'flush' is every side; for some, say which, like 'roof: gable, flush at the sides'")
+    if sided is not None:
+        flush = sided
+        if not flush:
+            _err(src, n, "a roof overhangs every side already: leave out 'overhang at ...'")
     _no_stray_not(src, n, value, ['steep', 'parapet', 'crenellated', 'flush', 'shed on the wing'])
     parts, high, ridge = [], None, ''
     for p in _phrases(value):
@@ -118,7 +141,8 @@ def read_roof(src, n, value):
         _err(src, n, "a spire stands on a flat roof's deck, or is the whole roof: write 'roof: flat, stone "
                      "bricks, parapet, spire of deepslate tiles', or 'roof: spire, deepslate tiles'")
     return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=steep, ridge=ridge,
-                wing_shed=bool(wing_shed), flush=bool(flush), high=high or 'back',
+                wing_shed=bool(wing_shed),
+                flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
                 crenellated=bool(crenellated), **(deck or {}))
 
 
@@ -187,12 +211,18 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
     one_way = shed or flat                              # rows from front to back, no ridge
     cap = roof.block.replace('_stairs', '_slab')        # on the ridge, a flat roof, a shed's half rows
 
+    def past(x, z):                                     # outside a flush side's wall
+        f = roof.flush
+        return ('left' in f and x < box.x0 or 'right' in f and x > box.x1 or
+                'front' in f and z < box.z0 or 'back' in f and z > box.z1)
+
     def at(u, y, v):
         v = v0 + v1 - v if turned else v
         return (u, y, v) if along_x else (v, y, u)
 
     def put(u, y, v, name, **props):
-        if keep_out(at(u, y, v)[0]):
+        x, _, z = at(u, y, v)
+        if keep_out(x) or past(x, z):
             return
         on_wall = (u in (u0, u1) and v0 <= v <= v1) or (v in (v0, v1) and u0 <= u <= u1)
         if roof.parapet and on_wall:                    # the walls go on up one block
@@ -203,8 +233,8 @@ def _roof_on(w, box, roof, keep_out=lambda x: False, along_x=None):
                 if not w.get(*at(u, yy, v)):
                     w.put(*at(u, yy, v), box.walls_of(box.storeys - 1))
 
-    eave = not (roof.parapet or roof.flush)             # the overhang
-    ulo, uhi, vlo, vhi, k = u0 - eave, u1 + eave, v0 - eave, v1 + eave, int(roof.flush)   # flush: from row 1
+    eave = not roof.parapet                             # the overhang, but on the sides flush
+    ulo, uhi, vlo, vhi, k = u0 - eave, u1 + eave, v0 - eave, v1 + eave, 0
     full = {s: b for b, s in STAIRS_FOR.items()}.get(roof.block, roof.block)   # under a steep roof's stairs
 
     def rise(k):                                        # row k's height: a shed climbs half as fast,

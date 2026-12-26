@@ -49,7 +49,7 @@ class MasonLavaHouse(unittest.TestCase):
 
     def test_the_roof(self):
         r, x, w = self.b.roof, self.b.box, self.b.world
-        self.assertEqual((r.style, r.steep, r.flush), ('hip', False, M['roof_overhang'] == 0))
+        self.assertEqual((r.style, r.steep, bool(r.flush)), ('hip', False, M['roof_overhang'] == 0))
         tiles = [p for p, blk in w.items() if blk.name.startswith('deepslate_tile')]
         self.assertEqual((min(p[0] for p in tiles), max(p[0] for p in tiles)), (X0, X1))
         self.assertEqual((min(p[2] for p in tiles), max(p[2] for p in tiles)), (Z0, Z1))
