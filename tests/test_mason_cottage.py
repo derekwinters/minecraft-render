@@ -25,7 +25,7 @@ class MasonCottage(unittest.TestCase):
 
     def test_the_yard(self):
         y = self.b.yard
-        self.assertEqual((y.lane, y.lane_block, y.fence_block, y.front), (2, 'gravel', S.D1_M['rail'], True))
+        self.assertEqual((y.lane, y.lane_block, y.fence_block, y.sides), (2, 'gravel', S.D1_M['rail'], ('front',)))
         self.assertEqual(sorted(y.paths), [(x, 2) for x in S.D1_STEPS])             # design1's path at z 2
         pickets = [x for x, z in y.ring]
         self.assertEqual({z for _, z in y.ring}, {2})

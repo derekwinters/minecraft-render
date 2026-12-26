@@ -45,7 +45,7 @@ from .walls import (build_band, build_pilasters, build_posts, check_corners_out,
                     weather_walls)
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
-from .others import check_other, stand_beside
+from .others import check_other, footprint, stand_beside
 from .words import parse
 from .yard import Yard, build_fence, build_path, build_yard_ground, lay_out_yard
 
@@ -105,7 +105,8 @@ def compile_text(text, src='<text>', folder=None):
     house.others = others
     yard, w, box = house.yard, house.world, house.box
     if yard:                                            # round every building
-        walled = build_fence(src, line['yard'], w, site, box, yard)
+        boxes = footprint(house) + [k for o in others.values() for k in footprint(o)]
+        walled = build_fence(src, line['yard'], w, site, box, yard, boxes)
         if walled and box.weathered:                    # the yard's wall, weathered with the house
             weather_walls(w, box, house.wing, walled)
     return house

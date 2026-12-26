@@ -3638,6 +3638,43 @@ class RefinementAfterStep64(unittest.TestCase):
             self.assertIn("'from the right'", str(cm.exception))
 
 
+class Step65FenceIntoTheHouse(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step65_fence_into_the_house.mason'))
+
+    def test_on_the_front_and_left_only(self):
+        y = self.b.yard
+        self.assertEqual(y.sides, ('front', 'left'))
+        self.assertEqual({z for x, z in y.ring if x != 2}, {2})                   # the front, x 3..13
+        self.assertNotIn((13, 3), y.ring)                                        # no right side
+
+    def test_it_ends_where_it_meets_the_house(self):
+        y, x = self.b.yard, self.b.box
+        self.assertEqual(max(z for px, z in y.ring if px == 2), x.z0 - 1)        # up to the house's front
+        self.assertFalse([c for c in y.ring if c[1] > x.z1])                     # nothing behind it
+
+    def test_a_ring_round_the_yard_runs_into_a_house_and_stops(self):
+        b = compile_text('box: 7 wide, 5 deep, 4 tall\nat: 2 from left, 9 from front\ndoor: front\n'
+                         'yard: grass, gravel lane 2 wide, oak fence, gate\n')
+        ring = set(b.yard.ring)
+        self.assertIn((13, 13), ring)                                            # round the right and back
+        self.assertNotIn((2, 13), ring)                                          # behind the house, past it
+        self.assertIn((9, 13), ring)
+
+    def test_said_other_ways(self):
+        for said, sides in (('along the front and left', ('front', 'left')),
+                            ('at the front and the left side', ('front', 'left')),
+                            ('along the sides', ('left', 'right')), ('across the front', ('front',)),
+                            ('round the yard', ())):
+            b = compile_text(BOX + f'yard: oak fence {said}\n')
+            self.assertEqual(b.yard.sides, sides, said)
+
+    def test_a_gate_needs_the_front(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text(BOX + 'yard: oak fence along the left, gate\n')
+        self.assertIn("'along the front' too", str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
