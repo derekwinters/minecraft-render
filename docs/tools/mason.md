@@ -2032,7 +2032,7 @@ What differs, or the Python keep has that Mason can't say yet:
 | The pyramid 3 rows a ring with no eave, ending on a 4 x 4 iron layer and beacons at y 99; Mason's steps 2 rows a ring from an eave a block out to a 2 x 2 point of tile walls at y 98 (solid as the Python's since step 115: `drum 14 tall, solid`) | `spire of deepslate tiles, 3 rows a ring, on iron` |
 | The panels between the pilasters recessed 1 (the walls 3 thick are done, step 109: `walls: 3 thick`) | `corners: ..., standing out` with pilasters 3 wide |
 | The gatehouse: a 12-wide frontispiece with flanking towers, a 4-wide gate under a portcullis, doors 3 in; Mason's is an arched double door | a `gate:` word |
-| Arrow slits in the base tier (open holes beside glass windows); the Gothic windows only above, in pairs by column (done, Greymantle 74: `each wall at 7 and 15 at rows 26, 38, 50 and 62`; the upper shaft's pairs at 8 and 14 take the middle's 7 and 15) | open slits beside glazed windows; one set of blocks a tier |
+| Arrow slits in the base tier (open holes beside glass windows); the Gothic windows only above, in pairs by column (sayable since step 123: `each wall at 7 and 15 at rows 26, 38, 50 and 62`, 0.73 of the cells shared; not yet written, see Greymantle 74) | open slits beside glazed windows; one set of blocks a tier |
 | The corner pinnacles with lanterns on each walk, the diorite coping, string courses, quoins, the plinth row on each tier | trim and decor words |
 | Stairs: the Python keep has floors only; Mason's ladder climbs each tier on a pier | `stairs:` with set-backs |
 
@@ -8949,7 +8949,7 @@ same blocks.
 
 ### Greymantle 74: windows where the Python modules have them
 
-Steps 120 to 123b put fifteen modules' windows where their Pythons
+Steps 120 to 123b put fourteen modules' windows where their Pythons
 have them:
 
 - the **large bank**: `windows: iron bars, 3 tall, 2 wide, 2 tall upstairs,
@@ -8957,9 +8957,6 @@ have them:
   slits in the towers at rows 15, 21 and 26` and `trim: polished
   andesite` (the quoin blocks over and under each barred window): every
   one of its 104 iron bars cell for cell;
-- the **ward keep**: `each wall at 7 and 15 at rows 26, 38, 50 and 62`, its
-  Gothic pairs from `WIN_SILL` 2 on the middle and upper shafts only, none
-  in the base tier;
 - the **tall tower house**: `each side at 3 and 6, front at 2 and 5
   upstairs, back at 2 and 5 upstairs`, flanking the breast as the Python's;
 - the **stonemason**: `front at 2 and 9, back at 2, 5, 6 and 9, left at 2
@@ -8984,7 +8981,6 @@ have them:
 | Shared with the Python (from the walking level up) | Before | After |
 |---|---|---|
 | bank (large) | 5378 of 6228 cells (0.86), 3397 the same block | 5378 of 6228 (0.86), 3549 the same |
-| ward keep | 13988 of 19898 (0.70), 8416 the same | 14492 of 19914 (0.73), 8722 the same |
 | tall tower house | 1588 of 1918 (0.83), 1043 the same | 1588 of 1918 (0.83), 1074 the same |
 | stonemason | 608 of 673 (0.90), 446 the same | 608 of 673 (0.90), 459 the same |
 | Nether portal hall | 490 of 636 (0.77), 248 the same | 490 of 636 (0.77), 258 the same |
@@ -9002,9 +8998,14 @@ have them:
 Not used: the enchanting tower's windows are already one in each face's
 middle; placed at rows, with none over the door or in the enchanting
 room, it shares no more (457 the same either way), and its purple glass
-in the top room is a block of its own. Not yet: the keep's upper shaft
-pairs at 8 and 14 (one set of blocks a line: they take the middle shaft's
-7 and 15), its base tier's open slits beside glass windows; the tall
+in the top room is a block of its own. Not kept: the **ward keep**'s
+`each wall at 7 and 15 at rows 26, 38, 50 and 62` (its Gothic pairs from
+`WIN_SILL` 2 on the middle and upper shafts, none in the base tier)
+shares 14492 of 19914 cells (0.73) and 8722 the same block to 13988 of
+19898 (0.70) and 8416, but its render script labels a ground-storey
+window, which it would no longer have; it waits for that label to move.
+Not yet: the keep's upper shaft pairs at blocks of their own, its base
+tier's open slits beside glass windows; the tall
 tower house's ground floor slits open (one block a line); the
 lighthouse's slits across a floor or behind the stair; the butcher's
 loft windows level with its floor (`0 up`); the cottage's back window
