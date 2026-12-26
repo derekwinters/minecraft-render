@@ -9,15 +9,18 @@
 # story and a tower"); the 4 blocks of open air are USER ("Interior should be
 # 4 blocks of open air height"); the smaller box, the shallower roof and the
 # shorter tower follow the user's "Try a smaller box and more shallow roof
-# pitch. Probably shorter tower too" (USER), their sizes ESTIMATES; the rest
+# pitch. Probably shorter tower too" (USER), their sizes ESTIMATES; the walls
+# are a row taller after "That building feels too low. Is it 4 blocks high
+# before starting the ceiling on 5?" (USER): Mason can't put a ceiling under
+# the roof yet (#204), so the shop has 5 rows of air open to the roof; the rest
 # are ESTIMATES in the palespire proportions (the style README, "What makes
 # it Palespire").
 theme: palespire                    # scenes/palespire/palespire.theme
 site: 1x1 chunks                    # ESTIMATE: one 16 x 16 chunk, the smallest plot
-box: 7 wide, 9 deep, 4 tall per storey     # USER: 4 blocks of open air; ESTIMATE: 7 x 9 after "Try a smaller box"
+box: 7 wide, 9 deep, 5 tall per storey     # USER: "Is it 4 blocks high before starting the ceiling on 5?": Mason has no ceiling under a roof yet, so 5 rows of air open to the roof; ESTIMATE: 7 x 9 after "Try a smaller box"
 storeys: 1                          # USER: "Make it one story and a tower": the shop is the one floor
 doors: front and back, 1 wide       # ESTIMATE: one door, centred in the 7-wide front; the goods door at the back
-windows: 2 per wall, 2 tall        # ESTIMATE: 2-tall slits, one each side of the doors, two down each side
+windows: 2 per wall, 3 tall        # ESTIMATE: 3-tall slits on the taller wall (were 2 tall), one each side of the doors, two down each side
 trim: yes                           # stone brick lintels and sills (theme)
 roof: gable, ridge front to back, not steep   # USER: "more shallow roof pitch": the normal pitch, not the theme's steep; deepslate bricks (theme); the gable faces the street
-tower: front left, 3 wide, 3 storeys   # USER: a tower, "Probably shorter tower too"; ESTIMATE: 3 wide, 3 storeys, walls 6 clear of the ridge (2 storeys clear it by 1)
+tower: front left, 3 wide, 3 storeys   # USER: a tower, "Probably shorter tower too"; ESTIMATE: 3 wide, 3 storeys, walls 8 clear of the ridge (2 storeys clear it by 2)

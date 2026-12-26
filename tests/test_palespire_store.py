@@ -24,14 +24,15 @@ class PalespireStore(unittest.TestCase):
     def test_the_hall(self):
         x = self.b.box
         self.assertEqual((x.width, x.depth, x.storeys), (7, 9, 1))    # USER: one storey and a tower; 7 x 9 after "Try a smaller box"
-        self.assertEqual(x.height, 4)                    # USER: 4 blocks of open air
-        self.assertEqual(x.top - x.base + 1, 4)          # 4 rows of wall over the floor, all air inside
+        self.assertEqual(x.height, 5)                    # USER: 4 rows of air and a ceiling on row 5; no ceiling in Mason yet (#204)
+        self.assertEqual(x.top - x.base + 1, 5)          # 5 rows of wall over the floor, all air inside
         cx, cz = (x.x0 + x.x1) // 2, (x.z0 + x.z1) // 2
         self.assertEqual(self.b.world.get(cx, x.base - 1, cz).name, 'spruce_planks')
         for y in range(x.base, x.top + 1):
             self.assertIsNone(self.b.world.get(cx, y, cz))
         self.assertEqual(sorted(self.b.door.at), ['back', 'front'])
         self.assertFalse(self.b.stairs.cells if self.b.stairs else None)   # one storey: no stairs
+        self.assertEqual(self.b.roof.ridge_y, 8)          # the shallow ridge, one row up with the walls
 
     def test_the_palespire_blocks(self):
         x, r = self.b.box, self.b.roof

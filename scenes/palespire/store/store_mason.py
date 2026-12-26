@@ -74,7 +74,7 @@ def front_labels(b, view):
         L(said(b, 'roof') + f'  (ridge at y = {r.ridge_y})', (mid, r.ridge_y + 0.5, x.z0 - 1), side='right'),
         L(said(b, 'tower') + f'  (walls to y = {t.top}, top y = {b.tower.roof_y})',
           (t.x0 + 0.5, t.top - 3, t.z0) if elev else (t.x0, t.top - 2, t.z0 + 2.5), side='left'),
-        L(said(b, 'storeys') + f'  (walls to y = {x.top}: {x.height} blocks of open air)',
+        L(said(b, 'storeys') + f'  (walls to y = {x.top}: {x.height} rows of air, open to the roof)',
           (x.x0 + 3.5, x.top + 0.5, x.z0), side='left'),
         L('walls (theme): stone, stone bricks at the foot', (x.x0 + 2.5, x.base + 0.9, x.z0) if elev
           else (x.x0, x.base + 0.5, x.z0 + x.depth - 2.5), side='left'),
@@ -120,7 +120,7 @@ def section_labels(b, zcut):
     return [
         L('shop (the one storey): netherite upgrades, netherrack, cobblestone and dirt, copper; room for more',
           (x.x1 - 3.5, x.base + 0.5, zcut), side='right'),
-        L(said(b, 'storeys') + f'  ({x.height} blocks of open air, walls to y = {x.top})',
+        L(said(b, 'storeys') + f'  ({x.height} rows of air, walls to y = {x.top}; no ceiling: Mason has none yet)',
           (x.x1, x.top + 0.5, x.z0 + 1.5), side='right'),
         L(said(b, 'tower') + f'  (no way up yet: Mason has none)', (t.x1 + 0.5, t.top - 1, t.z0 + 1.5),
           side='left'),
