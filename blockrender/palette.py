@@ -306,6 +306,8 @@ block('red_banner', {'upper': upper(T.red_banner), 'lower': lower(T.red_banner),
                      'bar': T.log_side}, shape='banner', opaque=False)
 block('blue_banner', {'upper': upper(T.blue_banner), 'lower': lower(T.blue_banner),
                       'bar': T.log_side}, shape='banner', opaque=False)
+block('black_banner', {'upper': upper(T.black_banner), 'lower': lower(T.black_banner),
+                       'bar': T.log_side}, shape='banner', opaque=False)
 
 # --------------------------------------------------------------- working blocks (job sites)
 block('smoker', {'side': T.smoker_side, 'front': T.smoker_front, 'front_lit': T.smoker_front_lit,
