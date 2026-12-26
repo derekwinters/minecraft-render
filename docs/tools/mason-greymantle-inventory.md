@@ -37,24 +37,24 @@ numbers are the open GitHub issues for a gap.
 | Windmill | octagon base and tower, cap, sails | nearly (`windmill/windmill.mason`: the body, its three tiers cell for cell, the cap on the deck) | sails; the sloped skirt, course, band and curb; the cap overhanging its deck |
 | Lighthouse | round tower 38 tall, spiral stair, lantern, keeper's cottage | yes (done: `lighthouse/lighthouse.mason`, its stair round a newel up to the lantern on the roof) | the skirt, ledge and bands, slits along the stair, slab landings, the lamp and finial |
 | Apiary | open timber shed over hives, lean-to shed, fenced yard | yes (done: `apiary/apiary.mason`, the lean-to a second building) | the path's walk ring, the hives and flowers |
-| Animal pens | fenced pens with airlock gates, raised coop | no | pens inside the yard, open building on posts |
+| Animal pens | fenced pens with airlock gates, raised coop | nearly (`animal_pens.mason`: the yard, its paths and the three pens with their gates) | the coop on stilts (a building on posts in a yard with no house), airlocks, pergolas |
 | Gatehouse | twin towers flanking a gate passage in the curtain | nearly (`gatehouse.mason`: the body with its arched passage and portcullis, towers at the front corners a storey taller, curtain stubs as wall runs) | towers 2 out at the front and flush at the sides (Mason's stand a block out of both walls), their corbelled tops, the body's corbelled parapet, the diorite surround |
 | Curtain wall | 4-thick wall round the ward, corner and seam towers | nearly (`curtain.mason`: the ring as a wall run, its corbelled crenellated walk and rail, buttresses every 8, corner and seam towers 2 out, the gate passage) | the stone wall rail and lantern posts (ward 1's current face), the towers' corbelled tops (its battered plinth and the corner towers' stair ring done, step 94) |
 | Mini gate | passage through the curtain | nearly (`mini-gate/mini_gate.mason`, form A: a stretch of wall run, its seam tower opened as an arched passage with a portcullis) | a crenellated tower top, the arch rings, the wall rail and lantern posts (its battered plinth done, step 94) |
 | Gate court | paved court with a fountain and stores | no | a fountain and stores in a paved yard (the yard is a word now) |
-| Food farm | sixteen crop plots in a strip | no | crop plots in a yard |
+| Food farm | sixteen crop plots in a strip | yes (done: `food_farm.mason`, fifteen plots in pairs round water, a yard on its own) | the berry bed, service bay, lantern posts, cocoa posts |
 | Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | no | ground that isn't flat (a cliff, water), two buildings on a site |
 | Stone arch bridge | 5-wide deck on 20-block arched bays | yes (done: `bridges/stone-arch/stone_arch_bridge.mason`, its deck on three arches 17 wide) | the river and banks (ground that isn't flat), buttresses on the 20s, lantern and block posts, cornice, kerbs |
 | Timber bridge | covered bridge on stone piers | yes (done: `bridges/timber/timber_bridge.mason`, on two piers, its cover a building open on posts on the deck) | the river and banks, sills and braces, portal lintels and gable infill, lantern posts |
-| Path | 5-wide path network with posts | no | a path network on its own, off a house |
+| Path | 5-wide path network with posts | no | straight paths with edges and lantern posts are words (`paths:`, step 97); bends, curves, slopes and junction details are not |
 
-**18 yes, 6 nearly, 7 no** (31 modules). Written in Mason so far: all eighteen of the `yes` and all six `nearly` in their basic form (the ward keep, the small bank's massing, the windmill's body, the gatehouse, the curtain wall and the mini gate).
+**19 yes, 7 nearly, 5 no** (31 modules). Written in Mason so far: all nineteen of the `yes` and all seven `nearly` in their basic form (the ward keep, the small bank's massing, the windmill's body, the gatehouse, the curtain wall and the mini gate).
 
 ## Missing words, most needed first
 
 | Missing | Modules | Issue |
 |---|---|---|
-| Crops, pens and paths on their own in a yard | 3 (animal pens, food farm, path) | #234 (the yard itself is a word, #171) |
+| Crops, pens and paths on their own in a yard | done (`plots:`, `pens:`, `paths:`, a yard with no building, steps 96 to 97): the food farm and the animal pens written; the path needs bends and slopes | #234 |
 | Two buildings on one site | done (`shed box:` lines, step 62): the watch tower's shed, the butcher's smokehouse and the apiary's lean-to written | #195 |
 | Round or octagonal plan | done (`plan: round`, `plan: octagon`, step 88; a top storey of its own height, step 90): the apothecary, the enchanting tower, the lighthouse and the windmill's body written | #194 |
 | Set-backs that differ side by side | 1 (barracks) | #196 |
@@ -213,3 +213,13 @@ covered bridge's sides and roof a building `on the bridge`). The **stone
 arch bridge** and the **timber bridge** are written. Gaps found on the
 way: a river and banks under a bridge (ground that isn't flat), buttresses
 and posts on a grid of their own, and an open building's gables closed.
+
+Steps 96 to 97 gave Mason what goes inside a yard (#234): crop plots in
+pairs round water (`plots: 2 wide, 8 deep, 3 from left, 4 from front, a
+path every 4 plots, wheat, carrots, ...`), fenced pens one behind the
+other (`pens: 9 wide, 7, 11 and 19 deep, ..., gates on the left`) and
+straight paths with edge rows and lantern posts (`paths: 5 wide, ...,
+across 8 from front`), on a site with no building. The **food farm** is
+written and the **animal pens** nearly (its coop is a building on posts
+in a yard with no house). Gaps found on the way: paths that bend, curve
+and climb; two gates in an airlock; a building in a yard with no house.

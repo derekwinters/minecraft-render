@@ -94,6 +94,9 @@ brick box in the middle of a one-chunk plot of grass.
 | `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block; `spire` gives it a spire of the roof's block instead (`tower: front left, 3 wide, 3 storeys, spire`), on a tower of odd width. Several corners raise one in each, all alike (`tower: front left and back right, 3 wide, 3 storeys`; `every corner`, `each corner` or `all four corners` for the four; `the front corners`, `the back corners`, `the left corners` or `the right corners` for a pair), with a block of the box between two on one side. `outside` stands it beside the box instead, against the side wall at that corner, its front (or back) in line with the box's, from the ground up with walls of its own and a doorway into the house on each of the box's storeys (`tower: front left, 5 wide, 3 storeys, outside, spire`; `beside the box` is the same). `standing out` stands each tower a block out of both walls instead, from the ground, the box's corner in its middle (`tower: every corner, 3 wide, 4 storeys, standing out`; `sticking out` and `standing proud` are the same), with a block of the wall beside it; `crenellated` gives a tower a flat top with merlons on its rim in place of a roof (`battlemented`, `castellated` the same). A tower's height may be said in rows from its foot in place of storeys (`tower: every corner, 3 wide, 23 tall, standing out, crenellated`; `23 high`, `23 rows tall` the same): its storeys are the box's, as many as reach that row, the last cut off there; in a corner, outside or standing out, more rows than the box's walls. `corbelled` hangs a turret off the corner instead, a bartizan: a block out of both walls, its walls as many rows as `6 tall` says, half under the eaves and half over, on a ring of corbels of the walls' stairs (`tower: the front corners, 3 wide, 6 tall, corbelled, spire`; `on corbels` and `corbelled out` are the same; `on deepslate brick corbels` or `corbelled on deepslate bricks` names their block).  On a wall run, towers stand along the wall from the ground: in a ring's corners (`every corner`, `front left`), in the middle of a side (`left`, `back`; a side alone is its middle), in the middle of a straight run (`middle`) or at its ends (`both ends`, `left end`, `right end`), flush with the field face or `standing 2 out` of it (`standing out` is 1), each storey as tall as the wall with a floor at its top, the walk going through by a doorway; a tower in the middle of a side reaches from the field face (or as far out as it stands) to the inner face, any other is square. A wall run may say `tower:` more than once, each line a set of towers of their own size (`tower: every corner, 8 wide, 2 storeys, standing 2 out, crenellated` and `tower: left, back and right, 4 wide, 2 storeys, standing 2 out`). `battered` rings each tower of the line with a batter from the ground, as the walls line's (`battered 1 high`: a ring of stairs alone, the greymantle corner towers' base batter); on a box, for a tower standing out or outside. |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. `inside` with a wall (`chimney: inside, right, 2 wide, with a hearth`) stands it in the room against that wall's middle instead, a chimney breast, the wall behind it carried up with it through the roof. `3 wide` makes a chimney in the middle of a wall a stack that many blocks along it (`chimney: left, stone bricks, 3 wide, with a hearth`; `across` is the same), its hearth in front of the middle block. `1 back of the middle` moves a chimney in the middle of a wall along it, as on the door line (`chimney: left, stone bricks, 3 wide, 1 back of the middle`). `capped` puts a slab of the chimney's block on top of every column (`capped with deepslate bricks`: a slab of that; `with a cap` is the same), and `1 above the ridge` stops the stack 1 block above the roof's top in place of 2 (`over the roof` is the same). Left out, the block is the theme's (plain: bricks). |
 | `yard` | `yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate` | Optional. The site round the house, each part a noun with its block in front (`spruce fence`) or after `of` (`fence of spruce`): the ground (a block alone; left out, grass; `lawn` is grass too), a `path` from the yard's front edge to the front door's lowest step (`to the door` may be left out; as wide as the front door, or `3 wide path`; left out, dirt path, and `dirt path` and `path of dirt` both mean it), a `lane` round the site's edge, the yard inside it (`gravel lane 2 wide`, `2-wide lane of gravel`; left out, 2 wide and gravel; `2 in from the edge` sets the yard in that far with no lane, its ground out to the site's edge, as a plot whose border is another's), and a `fence` round the yard's edge, open where the path comes in (left out, of the patio's wood, the theme's: plain oak, greymantle spruce; `fenced with oak` is `oak fence`), or `walled`: a wall round the yard's edge of the house's walls, its foot the bottom row, 2 tall (`walled, 3 tall`; `walled with stone bricks` or `wall of stone bricks` is all that block). `along the front` puts the fence or wall on the yard's front edge only (`at the front`, `across the front`); `along the front and left` on those sides (`on the sides`; `walled along the front and left` for a wall). The fence runs from its opening round each way and ends where it meets a building, as a paddock's fence runs into its stable. `spruce fence to the lean-to` runs the yard's back edge along that building's front, so the fence meets its front corners and stops, the building half out of the yard (`up to the lean-to`, `as far as`; `to the house` for the house). `gate` hangs a fence gate of the fence's wood in the opening (`with a gate`, `gated`; `spruce gate` names its wood); `gate 2 wide` makes the opening that wide, a gate in each block, and `9 from left` hangs it there, its left block 9 from the site's left edge, as `at:` counts (`gate 3 from right`: its right block from the right edge; `gate 2 wide, 9 from left` or `2 wide gate 9 from left`), the path, if any, coming in through it. A size on its own (`2 wide`) belongs to a part only when the line has one it can be: say it in the part otherwise. |
+| `plots` | `plots: 2 wide, 8 deep, 3 from left, 4 from front, wheat, carrots, potatoes` | Optional, in the yard, said once for the site. A strip of crop plots, one for each crop named, left to right from that corner (counted from the site's edges, as `at:` is), each `2 wide` and `8 deep`, in pairs either side of a channel of water a block wide (a lone last plot has its channel on its left); `a path every 4 plots` puts a path a block wide of the yard's path block after every 4 (an even number). Each crop grows on the ground it needs (sand under sugar cane and cactus, soul sand under nether wart, podzol under mushrooms, farmland under the rest, dirt under any other block), as tall as it grows (sugar cane 3, bamboo 8, a pitcher plant 2), cactus, pumpkins and melons on every other block. `pumpkins`, `melons`, `beetroot`, `mushrooms`, `berries` are the game's own names said plainly. A site may have plots, pens and paths with no building at all (see [How plots, pens and paths are built](#how-plots-pens-and-paths-are-built)). `plot:` is `plots:`. |
+| `pens` | `pens: 9 wide, 7, 11 and 19 deep, 3 from left, 5 from front, gates on the left` | Optional, in the yard. Fenced pens one behind the other, each `9 wide` inside, as deep as each number in turn, sharing the fence between two, the fence's front-left corner at that place; each pen's gate in its left fence at its front row (`gates on the right`, or `gates at the front`: in the middle of its front fence). The fence is the yard's, or `spruce fence` names it, the gates of its wood. `pen:` is `pens:`. |
+| `paths` | `paths: 5 wide, across 8 from front, back 20 from left` | Optional, in the yard. Straight paths: `across 8 from front` runs left to right inside the yard's edge, its front row 8 from the site's front; `back 20 from left` front to back, its left column 20 from the site's left; each as wide as the line says, of the yard's path block or the one named (`polished andesite`). `stone brick edges` makes each path's two outer rows of that block (not where two cross); `lantern posts every 10` stands a post with a lantern on top on each edge every 10 blocks along, counted from the site's edge, none at or beside a crossing, 2 rows of oak fence or of the block named (`stone brick wall lantern posts every 10`). |
 | `open to` | `room open to: house` | Optional. Takes out the wall this building shares with that one, so the two are one room: between their corner posts, on every storey the two have at one level, a row left over each opening as its lintel, the floors as they were (see [How a building opens into another](#how-a-building-opens-into-another)). Either building may say it (`open to: room` on the house is the same); `joined to`, `open into` and `opens into` are the same. Several are written `open to: house and shed`. |
 | `walk` | `walk: crenellated, railed` | Optional, on a wall run or a bridge. On a bridge, `parapet` (a row of the walls' block, `crenellated` merlons on it) or `railed` (the walls' wall block, or `railed with spruce fence`) runs along both edges of the deck, at the walking level. On a wall run its top row is a walk: `parapet` a row of the walls' block on the field face, `crenellated` merlons on it every other block (`crenellated` alone says both), `railed` a rail of the walls' wall block on the inner face (`railed with spruce fence` names it); `corbelled 1 out` stands the parapet a block out of the field face on a course of upside-down stairs of the walls (`on deepslate brick corbels` names their block), the walk a block wider. `wall walk:` is `walk:`. |
 
@@ -1073,6 +1076,23 @@ No window opens onto it; stairs keep off it and the block in front of
 the fire. It can't stand where a tower in the box's corner rises (nor a
 block beside it), or against a wall with dormers over it. Unlike a corner chimney, it stands against its wall, not a
 block in: a breast is part of its wall.
+
+### How plots, pens and paths are built
+
+They are laid after the yard's ground, lane and fence and after every
+building, in the order paths, plots, pens: a path's blocks in the
+ground's layer, its edge rows (outside a crossing) of their block and
+its posts on them; then the plots left to right, each pair a plot, its
+water channel and a plot, a path column before the next pair when
+`a path every N plots` says, each plot's cells its crop's ground in the
+ground's layer and the crop over it; then the pens front to back, each
+a fence ring sharing its front row with the pen before, the gate in it.
+A plot or a pen may not stand on a building or the yard's fence (a pen's
+fence may be the yard's fence), nor run off the site. With no `box:`,
+`wall run:` or `bridge:` line the site is a yard on its own: its box is
+the yard's inside, its fence runs round the yard (or along the sides
+named) from the gate, which stands in the middle of the front unless the
+line places it, and the yard can't have a path to a door.
 
 ### How a yard is built
 
@@ -2515,6 +2535,7 @@ its error messages) and how it is built (where its blocks go).
 | `tower.py` | `tower:`: the corner tower, and a corbelled turret; the places a wall run's towers may name. |
 | `batter.py` | A battered foot round a box, along a wall run's field face and round towers; the walls and tower lines read it (`walls.py`: `BATTER`, `battered_rows`). |
 | `bridge.py` | `bridge:`, `arches:` and `piers:`: a building that is a bridge, its arches or piers laid out along it and built under its deck, its walk on the deck's edges. `compiler.py` builds one in place of a box (`_bridge`); a building on its deck goes through `on the bridge`. |
+| `plots.py` | `plots:`, `pens:` and `paths:`: the crop table, reading each line and laying each out in the yard. `compiler.py` builds them after the yard (`_yard_parts`), and builds a site with a yard and no building (`_grounds`). |
 | `passage.py` | `passage:`: the gate passage's columns, its arch and portcullis, through a wall run or a box. |
 | `wallrun.py` | `wall run:` and `walk:`: a building that is a wall, straight or round a square, its walk, and its towers' boxes and doorways. `compiler.py` builds one in place of a box (`_wall_run`). |
 | `chimney.py` | `chimney:`: the column, the hearth and the cap. |
@@ -7011,3 +7032,103 @@ the abutments' wings and caps, the piers' caps and cutwaters, the sill
 logs and stringer, the braces and tie beams, the portals' lintels and
 gable infill (Mason's open gables are open), the step and the lantern
 posts. No other file's blocks changed.
+
+### Step 96: crop plots in a yard
+
+Laid crop plots in a yard (#234): `step96_crop_plots.mason` is a site
+with no building, `yard: gravel, 1 in from the edge, oak fence along the
+front and left, gate 2 wide, 15 from left`, and `plots: 2 wide, 6 deep,
+3 from left, 4 from front, a path every 4 plots` with eight crops: plots
+at x 3, 6, 8, 11, 14, 17, 19 and 22, water channels at x 5, 10, 16 and
+21, a dirt path at x 13; the sugar cane on sand 3 tall, the cactus and
+the pumpkins on every other block, the nether wart on soul sand.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `plots:` with the crops named in order | yes | The crops are what a person picks; the list reads as the strip does, left to right. |
+| `2 wide, 8 deep`, `3 from left, 4 from front` | yes | The size of each and where the strip starts, as `box:` and `at:` say them. |
+| `a path every 4 plots` | yes | The food farm's walks between groups; one number. |
+| `water: every 2 plots` | no | Plots in pairs round water is how a farm is watered (water reaches 4 blocks); not a choice to make. |
+| crops on the yard line | no | Fifteen crops make the yard line unreadable; a line of their own. |
+| a yard on its own, no `box:` | yes | The food farm, the pens and a path have no building. |
+
+| Choice | Why |
+|---|---|
+| each crop's ground and height from a table | The game's rule (sand under cane, soul sand under wart), the food farm's heights; nothing to say. |
+| a lone last plot with its water on its left | The food farm's bamboo has its channel beside it. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 96
+
+Stood pens in a yard (`step96b_pens.mason`: `yard: grass, gravel lane 2
+wide, oak fence along the front and right, gate 2 wide, 7 from left`,
+`paths: 2 wide, dirt path, across 2 from front, back 2 from left` and
+`pens: 7 wide, 4, 5 and 6 deep, 4 from left, 5 from front, gates on the
+left`): three pens inside x 5 to 11, z 6 to 9, 11 to 15 and 17 to 22,
+sharing the fence rows z 10 and 16, the yard's fence on the right their
+own, each gate at x 4 on its pen's front row, and the dirt path across
+the front and down the left.
+
+| Before | After | Why |
+|---|---|---|
+| a yard was fenced round its edge | pens inside it, one behind the other | The animal pens: chickens, sheep and cows each fenced, sharing a fence. |
+| a yard's path went to the front door | `paths:` lays straight paths anywhere in it | The pens' entry lane and spur, and the path module. |
+
+| Alternative | Why not |
+|---|---|
+| a line for each pen | Their width and fence are the same; one line, their depths in turn. |
+| airlocks (two gates) | One module so far; a later word. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Step 97: paths
+
+Laid straight paths with edges and lantern posts
+(`step97_paths.mason`: `paths: 5 wide, polished andesite, stone brick
+edges, stone brick wall lantern posts every 10, across 14 from front,
+back 14 from left`): two paths crossing at x and z 14 to 18, their walk
+polished andesite, their outer rows stone bricks, all walk where they
+cross, and a pair of posts on the edges at x (or z) 0, 10, 20 and 30, 2
+rows of stone brick wall with a lantern on top, none at the crossing.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `across 14 from front`, `back 14 from left` | yes | Which way it runs and where, from the site's edges as everything else is. |
+| `stone brick edges` | yes | The greymantle path's flush edge rows. |
+| `lantern posts every 10` | yes | The greymantle posts on every line ending in 0; counted from the site's edge. |
+| `from 4,8 to 30,8` | no | Coordinates in pairs are hard to read; a path runs the yard's length. |
+| bends, curves, slopes | not yet | The path module's showcase has them; a straight network first. |
+
+Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 51: the food farm
+
+Step 96 wrote the **food farm** (`scenes/greymantle/food_farm.mason`): a
+yard on its own, gravel inside its oak fence along the front and left,
+the gate at x 23 and 24, and `plots: 2 wide, 8 deep, 3 from left, 4 from
+front, a path every 4 plots` with the fifteen crops in the Python's
+order (the dye flowers as poppies). Fourteen plots land on the Python's
+columns cell for cell, each crop on its ground; the bamboo stands 2 left
+of the Python's (whose last walk is 2 wide). Cells in common above the
+ground, the curtain and towers left out: 0.48 (304 of 633), the same
+block 275; in the ground layer 416 of 640 the same block. Not yet: the
+berry bed, the service bay, the lantern posts, the cocoa's jungle posts,
+the dirt path walks and the first channel. No other file's blocks
+changed.
+
+### Greymantle 52: the animal pens
+
+Step 96b wrote the **animal pens**, option A
+(`scenes/greymantle/animal_pens.mason`): a grass yard in a gravel lane,
+its oak fence along the front and right with the gate at lx 7 and 8, the
+dirt path across the front and down the left, and `pens: 9 wide, 7, 11
+and 19 deep, 3 from left, 5 from front, gates on the left`: the chicken,
+sheep and cow pens on the Python's boxes, each gate on the Python's
+outer airlock gate. Cells in common above the ground, the animals left
+out: 0.49 (130 of 268), the same block 128, all but 2 of Mason's fences
+among the Python's; in the ground layer 533 of 640 the same block. Not
+yet: the chicken coop on stilts, the pergolas, the airlocks' inner gates,
+the service spot, troughs, feed and lanterns. The path module needs
+bends, curves and slopes, so it is not written yet. No other file's
+blocks changed.

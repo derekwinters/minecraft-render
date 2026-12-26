@@ -5256,6 +5256,73 @@ class RefinementAfterStep95(unittest.TestCase):
         self.assertEqual(b.piers.ends, [(x.x0, x.x0 + 3), (x.x1 - 3, x.x1)])
 
 
+class Step96CropPlots(unittest.TestCase):
+    """A yard on its own, with crop plots in pairs round water."""
+    def test_the_strip(self):
+        b = compile_file(os.path.join(STEPS, 'step96_crop_plots.mason'))
+        w, p = b.world, b.plots
+        self.assertEqual(len(p.cells), 8)
+        self.assertEqual(sorted({x for x, _ in p.water}), [5, 10, 16, 21])          # a channel in each pair
+        self.assertEqual(sorted({x for x, _ in p.paths}), [13])                     # after the fourth plot
+        self.assertEqual((w.get(3, -1, 4).name, w.get(3, 2, 4).name), ('sand', 'sugar_cane'))   # 3 tall
+        self.assertIsNone(w.get(3, 3, 4))
+        self.assertEqual((w.get(8, -1, 4).name, w.get(8, 0, 4).name), ('farmland', 'wheat'))
+        self.assertEqual(w.get(6, 0, 4).name, 'cactus')                             # every other block
+        self.assertIsNone(w.get(7, 0, 4))
+        self.assertEqual(w.get(22, -1, 9).name, 'soul_sand')
+        self.assertEqual(b.yard.gap, [(15, 1), (16, 1)])
+        self.assertEqual(w.get(15, 0, 1).name, 'oak_fence_gate')
+
+    def test_errors(self):
+        for text, msg in (('yard: grass\nplots: 2 wide, 4 deep\n', 'crop'),
+                          ('yard: grass\nplots: 2 wide, wheat\n', 'how wide and deep'),
+                          ('yard: grass\nplots: 2 wide, 4 deep, a path every 3 plots, wheat\n', 'even'),
+                          ('yard: grass, path to the door\nplots: 2 wide, 4 deep, wheat\n', "'paths:'"),
+                          ('yard: grass\nplots: 2 wide, 4 deep, 15 from left, wheat, oats\n', "oats"),
+                          ('yard: grass\nplots: 2 wide, 4 deep, 14 from left, wheat, carrots\n', 'off the site'),
+                          ('box: 7 wide, 5 deep, 4 tall\nplots: 2 wide, 4 deep, 5 from left, 6 from front, wheat\n',
+                           'run into')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep96(unittest.TestCase):
+    """Fenced pens one behind the other, and paths, in a yard."""
+    def test_pens(self):
+        b = compile_file(os.path.join(STEPS, 'step96b_pens.mason'))
+        w, pe = b.world, b.pens
+        self.assertEqual(pe.boxes, [(5, 11, 6, 9), (5, 11, 11, 15), (5, 11, 17, 22)])   # sharing a fence row
+        self.assertEqual(pe.gate_cells, [(4, 6), (4, 11), (4, 17)])
+        self.assertEqual(w.get(4, 0, 11).name, 'oak_fence_gate')
+        self.assertEqual(w.get(8, 0, 10).name, 'oak_fence')                          # the shared row
+        self.assertEqual(w.get(8, -1, 8).name, 'grass_block')
+        self.assertEqual(w.get(2, -1, 20).name, 'dirt_path')                         # the path down the left
+        pen = compile_text('yard: grass\npens: 3 wide, 2 deep, 4 from left, 4 from front, gates at the front\n').pens
+        self.assertEqual(pen.gate_cells, [(6, 4)])
+
+
+class Step97Paths(unittest.TestCase):
+    """Straight paths with edge rows and lantern posts."""
+    def test_crossing(self):
+        b = compile_file(os.path.join(STEPS, 'step97_paths.mason'))
+        w, pa = b.world, b.paths
+        self.assertEqual(w.get(5, -1, 16).name, 'polished_andesite')                # the walk
+        self.assertEqual(w.get(5, -1, 14).name, 'stone_bricks')                     # an edge row
+        self.assertEqual(w.get(16, -1, 14).name, 'polished_andesite')               # the crossing, all walk
+        self.assertEqual((w.get(10, 0, 14).name, w.get(10, 2, 14).name), ('stone_brick_wall', 'lantern'))
+        self.assertEqual(w.get(10, 0, 18).name, 'stone_brick_wall')                 # its pair across
+        self.assertFalse([c for c in pa.lanterns if 13 <= c[0] <= 19 and 13 <= c[1] <= 19])   # none at the crossing
+        self.assertTrue(all(x % 10 == 0 or z % 10 == 0 for x, z in pa.lanterns))
+
+    def test_errors(self):
+        for text, msg in (('paths: 3 wide\n', 'where each runs'), ('paths: across 3 from front\n', 'how wide'),
+                          ('paths: 3 wide, across 3 from front, lantern posts every 1\n', 'at least 2')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

@@ -52,6 +52,9 @@ from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_w
 from .plan import check_plan, check_plan_door
 from .others import check_on_roof, check_other, footprint, in_order, open_between, stand_beside
 from .words import parse
+from . import plots as PL
+from ..palette import PALETTE
+from .geometry import _fence
 from . import wallrun as RUN
 from .walls import UPPER_FLOOR_BLOCK
 from .yard import Yard, build_fence, build_path, build_yard_ground, fence_to, lay_out_walks, lay_out_yard
@@ -97,6 +100,9 @@ class Build:
     bridge: object = None    # a bridge (`bridge:`, bridge.Bridge) in place of a box; `box` is then its deck's bounds
     arches: object = None    # the arches under a bridge (bridge.Arches)
     piers: object = None     # the piers under a bridge (bridge.Piers)
+    plots: object = None     # crop plots in the yard (plots.Plots)
+    pens: object = None      # fenced pens in the yard (plots.Pens)
+    paths: object = None     # straight paths across the yard (plots.Paths)
 
 
 def compile_text(text, src='<text>', folder=None):
@@ -110,6 +116,9 @@ def compile_text(text, src='<text>', folder=None):
     line = {word: fact[0] for word, fact in facts.items()}
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder))
+    if not {'box', 'wall run', 'bridge'} & set(facts) and {'yard', 'plots', 'pens', 'paths'} & set(facts) \
+            and not groups:
+        return _grounds(src, facts, looks, name)
     if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
@@ -132,7 +141,79 @@ def compile_text(text, src='<text>', folder=None):
         walled = build_fence(src, line['yard'], w, site, box, yard, boxes)
         if walled and box.weathered:                    # the yard's wall, weathered with the house
             weather_walls(w, box, house.wing, walled)
+    _yard_parts(src, facts, house, looks)
     return house
+
+
+def _yard_parts(src, facts, b, looks):
+    """The plots, pens and paths in the yard (plots.py), on ground no
+    building or fence stands on."""
+    got = {word: facts[word][1] for word in ('plots', 'pens', 'paths') if word in facts}
+    if not got:
+        return
+    w, site, yard = b.world, b.site, b.yard
+    taken = {(x, z) for (x, y, z) in w.blocks if 0 <= y <= 2}
+
+    def keep_out(word):
+        ring = set(yard.ring) if word == 'pens' and yard else set()   # a pen's fence may be the yard's
+
+        def check(x, z):
+            if not (0 <= x < site.width and 0 <= z < site.depth):
+                _err(src, facts[word][0], f"the {word} run off the site at x = {x}, z = {z}: move them, or make "
+                                          f"the site bigger")
+            if (x, z) in taken - ring:
+                _err(src, facts[word][0], f"the {word} run into what stands at x = {x}, z = {z}: move them")
+        return check
+    path_block = yard.path_block if yard else 'dirt_path'
+    if 'paths' in got:
+        lo = yard.lane if yard else 0
+        PL.build_paths(w, site, got['paths'], got['paths'].block or path_block,
+                       (lo, site.width - 1 - lo, site.depth - 1 - lo))
+    if 'plots' in got:
+        PL.build_plots(w, got['plots'], path_block, keep_out('plots'))
+    if 'pens' in got:
+        pens = got['pens']
+        fence = pens.fence or (yard.fence_block if yard and yard.fence == 'fence' and yard.fence_block else
+                               _fence(looks['patio'][0] if 'patio' in looks else 'oak_planks'))
+        wood = fence.removesuffix('_fence')
+        PL.build_pens(w, pens, fence, wood + '_fence_gate' if wood + '_fence_gate' in PALETTE else 'oak_fence_gate',
+                      keep_out('pens'))
+    b.plots, b.pens, b.paths = got.get('plots'), got.get('pens'), got.get('paths')
+
+
+def _grounds(src, facts, looks, name):
+    """A site with a yard and no building: its ground, lane and fence, then
+    its plots, pens and paths -> a Build whose box is the yard's inside."""
+    got = {word: fact[1] for word, fact in facts.items()}
+    line = {word: fact[0] for word, fact in facts.items()}
+    for word in got:
+        if word not in ('theme', 'site', 'yard', 'plots', 'pens', 'paths'):
+            _err(src, line[word], f"a {word} belongs to a building: add a 'box:' line, or leave the {word} out")
+    theme = {word: look for word, (look, _) in looks.items()}
+    site = got.get('site') or Site(CHUNK, CHUNK)
+    yard = got.get('yard') or Yard()
+    if yard.path:
+        _err(src, line['yard'], "a yard's path goes to a front door: with no building, lay paths with 'paths:', "
+                                "like 'paths: 3 wide, across 4 from front'")
+    if yard.to:
+        _err(src, line['yard'], f"there is no {yard.to} for the fence to run to: the site has no building")
+    lo = yard.lane
+    box = Box(site.width - 2 * lo, site.depth - 2 * lo, 1)
+    box.x0, box.z0 = lo, lo
+    box.walls, box.foot = theme['walls'][0] or 'stone_bricks', theme['walls'][1] or ''
+    mid = site.width // 2
+    if 'yard' in line:
+        lay_out_yard(src, line['yard'], site, yard, [mid - 1, mid], lo - 1, theme['patio'])
+    w = World()
+    lay_ground(w, site, box, 0)
+    build_yard_ground(w, site, yard)
+    if yard.fence:
+        build_fence(src, line['yard'], w, site, box, yard)
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, theme=name,
+              themed=given_by_theme({}, theme, looks, name, None), yard=yard if 'yard' in line else None)
+    _yard_parts(src, facts, b, looks)
+    return b
 
 
 def _house(src, facts, looks, name, site, title='', house=None, others=None):

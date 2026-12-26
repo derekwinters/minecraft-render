@@ -1612,6 +1612,36 @@ outputs = [
   { glob = "out/mason_step95b_covered_bridge_on_piers_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step96-crop-plots"
+title = "Mason step 96: crop plots in a yard"
+scene = [{ path = "mason/mason_steps.py", args = ["step96_crop_plots"] }]
+outputs = [
+  { glob = "out/mason_step96_crop_plots_iso.png", caption = "Isometric view: a yard with no building, eight crop plots in pairs either side of a water channel, a path between every four" },
+  { glob = "out/mason_step96_crop_plots_front.png", caption = "Front elevation with rulers: sugar cane 3 tall, the rest a block" },
+  { glob = "out/mason_step96_crop_plots_top.png", caption = "Plan from above, chunk edges dashed: the strip from x 3, the fence along the front and left, the gate at x 15 and 16" },
+]
+
+[[render]]
+id = "mason-step96b-pens"
+title = "Mason step 96b: pens in a yard"
+scene = [{ path = "mason/mason_steps.py", args = ["step96b_pens"] }]
+outputs = [
+  { glob = "out/mason_step96b_pens_iso.png", caption = "Isometric view: three fenced pens one behind the other, sharing the fence between two, a gate in each one's left fence" },
+  { glob = "out/mason_step96b_pens_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step96b_pens_top.png", caption = "Plan from above, chunk edges dashed: the pens 7 wide inside, 4, 5 and 6 deep, the dirt path across the front and down the left" },
+]
+
+[[render]]
+id = "mason-step97-paths"
+title = "Mason step 97: paths"
+scene = [{ path = "mason/mason_steps.py", args = ["step97_paths"] }]
+outputs = [
+  { glob = "out/mason_step97_paths_iso.png", caption = "Isometric view: two paths 5 wide crossing, edge rows of stone bricks, lantern posts in pairs every 10" },
+  { glob = "out/mason_step97_paths_front.png", caption = "Front elevation with rulers: each post 2 rows of stone brick wall and a lantern" },
+  { glob = "out/mason_step97_paths_top.png", caption = "Plan from above, chunk edges dashed: no posts at the crossing" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

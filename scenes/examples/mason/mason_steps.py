@@ -118,6 +118,7 @@ def labels(b, view):
     """A few labels: the site's edge, the box, and each part the file adds,
     and each other building's own lines."""
     out = (run_labels(b, view) if b.run else bridge_labels(b, view) if b.bridge else
+           grounds_labels(b, view) if 'box' not in b.said else
            _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view)) \
         + passage_labels(b, view) + other_labels(b, view)
     return on_edges(out) if view == 'front' else out
@@ -264,6 +265,41 @@ def run_labels(b, view):
         tb = b.towers[0][0]
         out.append(L(line(b, 'floor', f'the towers\' floors, the top at y = {tb.storey_base(1) - 1}'),
                      (tb.x0 + 0.5, tb.storey_base(1) - 1.5, tb.z0), side='left'))
+    return out
+
+
+def grounds_labels(b, view):
+    """A site with a yard and no building: the site, the yard, and its plots, pens and paths."""
+    s, top = b.site, view == 'top'
+    up = 1 if top else 0
+    out = [L(line(b, 'site', f'{s.width} x {s.depth} blocks'), (0, 0, 0) if not top else (0, 0, s.depth / 2),
+             side='left')]
+    out += yard_labels(b, view) if b.yard else []
+    if view == 'front':
+        return out
+    pl, pe, pa = b.plots, b.pens, b.paths
+    if pl:
+        (x0, z0), (x1, _) = pl.cells[0][0], pl.cells[len(pl.cells) - 1][-1]
+        out.append(L(line(b, 'plots', f'x = {x0} to {x1}, {len(pl.cells)} plots, water between each pair'),
+                     (x0 + 0.5, 0.5 + up / 2, z0 + 0.5 * top), side='left'))
+        if pl.paths:
+            px, pz = pl.paths[0]
+            out.append(L(f'Path between the plots: {nice(b.world.get(px, -1, pz).name)}, x = {px}',
+                         (px + 0.5, up, pz + 0.5), side='right'))
+    if pe:
+        x0, x1, z0, z1 = pe.boxes[0]
+        out.append(L(line(b, 'pens', f'{len(pe.boxes)} pens, the first inside x = {x0} to {x1}, z = {z0} to {z1}'),
+                     (x1 + 1, 0.5 + up / 2, (z0 + z1) / 2) if not top else (x1 + 1.5, 1, (z0 + z1) / 2), side='right'))
+        gx, gz = pe.gate_cells[0]
+        out.append(L(f'Gate of each pen, on its {pe.gates}', (gx + 0.5, 0.5 + up / 2, gz + 0.5), side='left'))
+    if pa:
+        cx, cz = pa.cells[len(pa.cells) // 3]
+        bits = [f'{pa.wide} wide'] + ([f'lantern posts every {pa.posts}'] if pa.posts else [])
+        out.append(L(line(b, 'paths', ', '.join(bits)), (cx + 0.5, up, cz + 0.5), side='right'))
+        if pa.lanterns:
+            lx, lz = pa.lanterns[0]
+            out.append(L(f'Lantern post: {nice(pa.post_block)}, x = {lx}, z = {lz}', (lx + 0.5, 2.5, lz + 0.5),
+                         side='left'))
     return out
 
 
@@ -1038,7 +1074,7 @@ def upper_labels(b):
 
 # Computed labels (not a file line) and the line each belongs to, by the
 # words they start with: a label shows only when its line is new in the step.
-COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
+COMPUTED = (('Path between the plots', 'plots'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
             ('Right step', 'door'), ('Back step', 'door'), ('Back windows', 'windows'),
             ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Column', 'patio'), ('Railing', 'patio'), ('Beam', 'walls'),
             ('Foot of the walls', 'walls'), ('Door onto the balcony', 'balcony'), ('Parapet', 'roof'),
