@@ -1,0 +1,19 @@
+# Step 64: the step 63b house with its lean-to made a little stone stall:
+# stone brick walls, open at the front, and the oak log posts in the open
+# front only ('in the open front'), none in the closed walls. The beam
+# along the open front is of the posts' oak, the timber they carry; the
+# corners are the walls' stone.
+site: 1x1 chunks
+at: 6 from left, 6 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+shed box: 5 wide, 2 deep, 3 tall
+shed at: 3 from left, 3 from front
+shed walls: stone bricks, open at the front, oak log posts every 2 in the open front
+shed roof: shed, spruce

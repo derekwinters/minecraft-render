@@ -10,8 +10,9 @@ the upper floor` is one row of it round the walls, level with the floor
 between the ground storey and the one above (`band under the upper floor`:
 the ground storey's top row, just under it). A block marked `posts every
 3` stands a post of it every 3 blocks along each wall from its corner, the
-walls' full height (`upstairs`: on the walls upstairs only), a timber
-frame or board-and-batten (`battens` is the same). `corners: oak logs` is a post of that block at each corner;
+walls' full height (`upstairs`: on the walls upstairs only; `in the open
+front`: in those walls only), a timber frame or board-and-batten
+(`battens` is the same); in an open wall the beam is then the posts'. `corners: oak logs` is a post of that block at each corner;
 a block marked `upstairs` is the posts of every storey above the ground
 one; `standing out` makes each post a 2 x 2 pilaster, a block proud of
 both walls. `floor: oak planks` is the block of every floor. Left out, each comes from the theme
@@ -74,7 +75,8 @@ def read_walls(src, n, value):
     weathered, value = _flag(src, n, value, WEATHERED)
     _no_stray_not(src, n, value, ['weathered'])
     post = r'(?:posts?|battens?|studs?)'
-    marks = {'posts': rf'(?:an? )?(?:(.+?) {post}|{post} of (.+?))( upstairs)? every (\d+)(?: blocks?)?( upstairs)?',
+    marks = {'posts': rf'(?:an? )?(?:(.+?) {post}|{post} of (.+?))( upstairs)? every (\d+)(?: blocks?)?( upstairs)?'
+                      rf'(?: (?:in|at|on|along) (?:the )?(?:open )?([a-z+]+?)(?: walls?| sides?)?)?',
              'band': r'(?:an? )?(?:(.+?) band|band of (.+?)) (at|under|below) the (?:upper|upstairs|first) floor',
              'foot': r'no (foot|base course)|(.+) at the (?:foot|bottom|base)',
              'upstairs': r'upstairs (.+)|(.+) upstairs', 'walls': r'(.+)'}
@@ -94,7 +96,12 @@ def read_walls(src, n, value):
             if 'posts' in got or not int(m[4]) > 1:
                 _err(src, n, f"'{p}': " + ("say the posts once, like 'walls: calcite, dark oak posts every 3'"
                                            if 'posts' in got else "posts stand at least 2 apart, with wall between"))
-            got['posts'] = (_block(src, n, m[1] or m[2]), int(m[4]), bool(m[3] or m[5]))
+            at = [SIDES.get(w) for w in (m[6] or '').split('+') if w]
+            if None in at:
+                _err(src, n, f"'{p}': say which walls the posts stand in, like 'oak log posts every 3 "
+                             f"in the open front' (or 'at the front and back'), or leave the place out for every wall")
+            got['posts'] = (_block(src, n, m[1] or m[2]), int(m[4]), bool(m[3] or m[5]),
+                            tuple(w for w in OUT if any(w in ws for ws in at)))
             continue
         if kind == 'band':
             if 'band' in got:
@@ -171,7 +178,7 @@ def dress_box(box, got, theme, fail):
     box.corners = corners or theme.get('corners') or box.walls
     box.upper_corners = box.upper_corners or ''
     box.band, box.band_at = said[4] or ('', '')
-    box.posts, box.posts_every, box.posts_up = said[5] or ('', 0, False)
+    box.posts, box.posts_every, box.posts_up, box.posts_at = said[5] or ('', 0, False, ())
     box.open = said[6]
     if len(box.open) == 4:                              # open all round: no foot, on the ground
         box.foot = '' if said[1] is None else box.foot
@@ -220,8 +227,11 @@ def build_posts(w, box, wing):
             ([(wing.box, range(first, wing.box.storeys))] if wing else []):
         for i in storeys:
             ys = range(box.storey_base(i), box.storey_base(i) + box.height_of(i))
-            cells = [(x, z) for x in range(b.x0 + 1, b.x1) for z in (b.z0, b.z1) if (x - b.x0) % box.posts_every == 0] + \
-                    [(x, z) for z in range(b.z0 + 1, b.z1) for x in (b.x0, b.x1) if (z - b.z0) % box.posts_every == 0]
+            at = box.posts_at or OUT
+            cells = [(x, z) for x in range(b.x0 + 1, b.x1) for z, side in ((b.z0, 'front'), (b.z1, 'back'))
+                     if side in at and (x - b.x0) % box.posts_every == 0] + \
+                    [(x, z) for z in range(b.z0 + 1, b.z1) for x, side in ((b.x0, 'left'), (b.x1, 'right'))
+                     if side in at and (z - b.z0) % box.posts_every == 0]
             for x, z in cells:
                 for y in ys:
                     blk = w.get(x, y, z)
@@ -254,17 +264,19 @@ def open_walls(w, box):
     for i in range(box.storeys):
         b = box.storey_box(i)
         y0, top = box.storey_base(i), box.storey_base(i) + box.height_of(i) - 1
+        y0 = min(y0, max(box.base, 0)) if i == 0 else y0   # a sunk box's open wall: from the grass
         runs = {'front': [(x, b.z0, 'x') for x in range(b.x0 + 1, b.x1)],
                 'back': [(x, b.z1, 'x') for x in range(b.x0 + 1, b.x1)],
                 'left': [(b.x0, z, 'z') for z in range(b.z0 + 1, b.z1)],
                 'right': [(b.x1, z, 'z') for z in range(b.z0 + 1, b.z1)]}
         for side in box.open:
+            timber = box.posts and side in (box.posts_at or OUT) and not (box.posts_up and not i)
             for x, z, axis in runs[side]:
-                for y in range(min(y0, max(box.base, 0)), top):
+                for y in range(y0, top):
                     got = w.get(x, y, z)
                     if got and got.name != box.posts:
                         w.remove(x, y, z)
-                w.put(x, top, z, box.corners_of(i), axis=axis)
+                w.put(x, top, z, box.posts if timber else box.corners_of(i), axis=axis)
 
 
 def open_gables(w, box):

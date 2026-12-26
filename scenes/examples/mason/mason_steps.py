@@ -161,7 +161,10 @@ def _labels(b, view):
                      if not top else (x.x0 - out_ + 0.5, x.top + 1, x.z0 - out_ + 0.5), side='left'))
     if x.open and not top:                            # an open wall: its first post, mid-height
         sides = 'all round' if len(x.open) == 4 else 'at the ' + ' and '.join(x.open)
-        out.append(L(line(b, 'walls', f'open {sides}: posts, a beam at y = {x.top}'),
+        timber = x.posts and set(x.open) & set(x.posts_at or x.open)   # posts stand in it: the beam is theirs
+        fact = (f'open {sides}: {nice(x.posts)} posts and beam at y = {x.top}' if timber else
+                f'open {sides}: posts, a beam at y = {x.top}')
+        out.append(L(line(b, 'walls', fact),
                      ((x.x0 + x.x1 + 1) / 2, x.top + 0.5, x.z0) if 'front' in x.open
                      else (x.x0, x.top + 0.5, (x.z0 + x.z1 + 1) / 2), side='left'))
     if pl is not None:
@@ -250,7 +253,8 @@ def _labels(b, view):
     if x.posts and not top:                           # the first post along the front wall
         pb = x.storey_box(1 if x.posts_up else 0)
         py = x.storey_base(1 if x.posts_up else 0)
-        out.append(L(f'Wall post: {nice(x.posts)}, every {x.posts_every} blocks' + (' upstairs' if x.posts_up else ''),
+        out.append(L(f'Wall post: {nice(x.posts)}, every {x.posts_every} blocks' + (' upstairs' if x.posts_up else '')
+                     + (f" in the {' and '.join(x.posts_at)}" if x.posts_at else ''),
                      (pb.x0, py + 1.5, pb.z0 + x.posts_every + 0.5) if view == 'iso'   # on the left wall,
                      else (pb.x0 + x.posts_every + 0.5, py + 1, pb.z0), side='left'))   # clear of the walls label
     if b.trim and not top:                            # the front door's lintel, or the first one

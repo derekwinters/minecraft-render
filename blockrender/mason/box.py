@@ -46,6 +46,7 @@ class Box:
     posts: str = ''       # a post of this block every `posts_every` blocks along each wall; '' means none
     posts_every: int = 0
     posts_up: bool = False   # the posts on the walls upstairs only
+    posts_at: tuple = ()  # the walls the posts stand in ('front', ...); () means every wall
     setback: int = 0      # blocks each tier stands in from the one below, on every side; 0 means none
     setback_every: int = 1   # storeys in each tier
     open: tuple = ()      # the walls left open, on posts: 'front', 'back', 'left', 'right'

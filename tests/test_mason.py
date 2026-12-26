@@ -3583,6 +3583,41 @@ class RefinementAfterStep63(unittest.TestCase):
             self.assertIn('open walls go on the walls line', str(cm.exception))
 
 
+class Step64PostsInTheOpenFront(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step64_posts_in_the_open_front.mason'))
+
+    def test_posts_in_the_open_front_only(self):
+        w, x = self.b.world, self.b.others['shed'].box
+        self.assertEqual(x.posts_at, ('front',))
+        self.assertEqual(w.get(x.x0 + 2, 0, x.z0).name, 'oak_log')                # a post in the open front
+        self.assertEqual({w.get(px, 1, x.z1).name for px in range(x.x0, x.x1 + 1)}, {'stone_bricks'})   # none at the back
+
+    def test_the_beam_is_the_posts_timber(self):
+        w, x = self.b.world, self.b.others['shed'].box
+        self.assertEqual(x.corners, 'stone_bricks')
+        self.assertEqual({w.get(px, 2, x.z0).name for px in range(x.x0 + 1, x.x1)}, {'oak_log'})
+
+    def test_said_other_ways(self):
+        for said, at in (('in the open front', ('front',)), ('at the front', ('front',)),
+                         ('along the front wall', ('front',)), ('at the front and back', ('front', 'back')),
+                         ('on the sides', ('left', 'right')), ('', ())):
+            b = compile_text(f'box: 7 wide, 5 deep, 3 tall\nwalls: stone bricks, oak log posts every 2 {said}\n')
+            self.assertEqual(b.box.posts_at, at, said)
+
+    def test_an_open_storey_upstairs_keeps_the_one_below(self):
+        b = compile_text('box: 7 wide, 5 deep, 3 tall, 1 tall upstairs\nstoreys: 2\n'
+                         'walls: open at the front, oak log posts every 3 at the front\nroof: gable\n')
+        x, w = b.box, b.world
+        self.assertEqual(w.get(x.x0 + 1, 2, x.z0).name, 'oak_log')                # the ground storey's beam stays
+        self.assertIsNone(w.get(x.x0 + 1, 1, x.z0))
+
+    def test_errors(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_text('box: 7 wide, 5 deep, 3 tall\nwalls: stone bricks, oak log posts every 2 in the roof\n')
+        self.assertIn('say which walls the posts stand in', str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
