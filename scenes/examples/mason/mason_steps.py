@@ -313,10 +313,11 @@ def yard_labels(b, view):
         return out
     if yd.ring:
         lo = yd.lane
-        what = nice(yd.fence_block) if yd.fence == 'fence' else nice(b.world.get(lo, yd.tall - 1, s.depth // 2).name)
+        what = nice(yd.fence_block or b.box.walls) + ('' if yd.fence_block or not b.box.foot else
+                                                       f' on {nice(b.box.foot)}')   # a wall of the house's walls
         name = 'Fence' if yd.fence == 'fence' else 'Wall'
         out.append(L(f'{name}: {what}, {blocks(yd.tall)} tall, round the yard',
-                     (lo + 0.5, yd.tall / 2 + up / 2, s.depth / 2) if view == 'iso' else (lo + 0.5, yd.tall, s.depth / 2),
+                     (lo + 0.5, yd.tall / 2 + up / 2, s.depth / 2) if view == 'iso' else (lo + 0.5, yd.tall, s.depth * 0.75),
                      side='left'))
     if yd.gate:
         gx, gz = yd.gap[len(yd.gap) // 2]
@@ -399,7 +400,7 @@ def rear_labels(b):
         out.append(L(line(b, 'wing', 'its back wall in line with the box\'s'),
                      ((wb.x0 + wb.x1 + 1) / 2, wb.base + 1.5, wb.z1 + 1), side='right'))
     if x.weathered:                                   # the back wall: the most stone in one view
-        out.append(L(line(b, 'walls', weathering(b)), (x.x1 - 0.5, x.base + 2.5, x.z1 + 1), side='left'))
+        out.append(L(line(b, 'walls', weathering(b)), (x.x1 - 0.5, x.base + 1.5, x.z1 + 1), side='left'))
     if roof is not None and roof.style == 'shed':
         mid = (x.x0 + x.x1) // 2
         wall_top = max(y for (xx, y, z), blk in b.world.items() if (xx, z) == (mid, x.z1)

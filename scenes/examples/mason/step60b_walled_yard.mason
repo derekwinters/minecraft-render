@@ -1,0 +1,13 @@
+# Step 60b: the step 60 house with weathered walls on a cobblestone foot,
+# in a paved yard walled round the site's edge (no lane): the wall is
+# the house's walls, its foot the bottom row, 3 tall, weathered with
+# them; a 3-wide dirt path through the gate to the front step.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks, cobblestone at the foot, weathered
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: cobblestone, 3 wide path to the door, walled, 3 tall, gate

@@ -96,6 +96,9 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('lintel', 'sill'): "lintels and sills are the trim: write it like 'trim: deepslate bricks'",
     ('spire', 'spires', 'cone', 'steeple'): "a spire goes on the roof line, like 'roof: spire, deepslate tiles', "
         "or on the tower line, like 'tower: front left, 3 wide, 3 storeys, spire'",
+    ('path', 'paths', 'lane', 'fence', 'gate', 'garden', 'lawn', 'paving', 'grounds', 'courtyard', 'plot'):
+        "the ground round the house goes on the yard line, like "
+        "'yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate'",
     ('arch', 'arches'): "an arch goes on its opening's line: 'windows: 2 per wall, 3 tall, 2 wide, arched' "
         "or 'door: front, 2 wide, arched'",
 }.items() for word in words}

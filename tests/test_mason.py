@@ -3297,6 +3297,35 @@ class Step60Yard(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep60(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step60b_walled_yard.mason'))
+
+    def test_a_paved_yard_walled_round_the_site_in_the_house_walls(self):
+        w, yd = self.b.world, self.b.yard
+        self.assertEqual((yd.lane, yd.fence, yd.tall), (0, 'wall', 3))
+        self.assertEqual(w.get(3, -1, 12).name, 'cobblestone')
+        self.assertEqual({w.get(x, 0, z).name for x, z in yd.ring} - {'mossy_cobblestone'}, {'cobblestone'})   # the foot
+        self.assertEqual({w.get(x, 2, z).name.split('_stone')[0] for x, z in yd.ring} - {'stone_bricks'},
+                         {'cracked', 'mossy'})                                    # weathered with the house
+
+    def test_a_3_wide_path_through_3_gates(self):
+        w, yd = self.b.world, self.b.yard
+        self.assertEqual(yd.gap, [(6, 0), (7, 0), (8, 0)])
+        self.assertEqual({w.get(x, 0, z).name for x, z in yd.gap}, {'oak_fence_gate'})
+        self.assertIsNone(w.get(7, 1, 0))                                         # open above the gate
+
+    def test_a_wall_of_its_own_block(self):
+        b = compile_text(BOX + 'door: front\nyard: walled with mossy cobblestone\n')
+        self.assertEqual({b.world.get(x, y, z).name for x, z in b.yard.ring for y in (0, 1)}, {'mossy_cobblestone'})
+
+    def test_a_yard_part_line_points_to_the_yard_line(self):
+        for line in ('path: gravel', 'fence: oak', 'lane: 2 wide', 'garden: grass', 'gate: spruce'):
+            with self.subTest(line), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + line + '\n')
+            self.assertIn('goes on the yard line', str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
