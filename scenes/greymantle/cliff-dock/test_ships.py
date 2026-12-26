@@ -71,25 +71,28 @@ class TestShips(unittest.TestCase):
 
 
     def test_g_options_are_f_body_with_e_sails(self):
-        """Derek's pick, "F body, E sail": G1 and G2 keep F's body block for block
-        (everything up to the castle tops, masts aside) and carry E's red and
-        white square sails; no lateen and no spruce."""
+        """Derek's pick, "F body, E sail": G1 and G2 keep F's body shape (everything
+        up to the castle tops, masts aside) and carry red and white square sails;
+        no lateen and no spruce. G2 keeps F's materials block for block; G1 swaps
+        F's mangrove for dark oak (Derek's hull pick) and nothing else."""
         f_ship, _ = S.ship_world('f')
         top = S.WS + max(S.ship_world('f')[1]['levels']) + 1     # castle rails
-        def body(w):
-            return {p: b.name for p, b in w.blocks.items() if p[1] <= top
+        g1_swap = {S.F_HULL: S.G1_HULL, S.F_CASTLE_MATS['post']: S.G1_POST}
+        def body(w, swap=None):
+            return {p: (swap or {}).get(b.name, b.name) for p, b in w.blocks.items() if p[1] <= top
                     and b.name not in ('white_wool', 'red_wool', S.F_SPAR, 'oak_stairs')}
-        for k, masts in (('g1', 1), ('g2', 2)):
+        for k, masts, swap in (('g1', 1, g1_swap), ('g2', 2, None)):
             with self.subTest(option=k):
                 w, i = S.ship_world(k)
-                self.assertEqual(body(w), body(f_ship))
+                self.assertEqual(body(w), body(f_ship, swap))
                 self.assertEqual(i['masts'], masts)
                 names = {b.name for b in w.blocks.values()}
                 self.assertIn('red_wool', names)
                 self.assertFalse([n for n in names if 'spruce' in n])
                 stairs = [p for p, b in w.blocks.items() if b.name == 'oak_stairs']
                 self.assertEqual(len(stairs), 1)                 # the gangway step only, no lateen yard
-
+        names = {b.name for b in S.ship_world('g1')[0].blocks.values()}
+        self.assertFalse([n for n in names if 'mangrove' in n])  # Derek has no mangrove yet
 
 if __name__ == '__main__':
     unittest.main()

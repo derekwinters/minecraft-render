@@ -110,17 +110,24 @@ forecastle (`test_ships.py` checks that).
 
 **Derek's pick: G1 and G2.** Derek chose "F body, E sail", built two ways so he
 can confirm which he meant. Both keep F's body (`caravel_body()` in `ships.py`:
-hull, decks, castles, materials, bowsprit) unchanged, which the tests check
-block for block:
+hull, decks, castles, bowsprit). G2 keeps F's materials too; G1 swaps the
+mangrove for dark oak (below). The tests check both block for block:
 
 | Option | Rig | Masts (x at the berth) | Sails |
 |---|---|---|---|
 | G1, Caravel, single square sail | E's rig | one mast at u 12 (x 9), 15 above the deck | E's 9-wide red and white striped square sail, rows 5..12 above the deck, at x 8 beside the hoist arm (x 7) |
 | G2, Caravel, two square sails | F's masts | main at u 13 (x 8, 17 above the deck), fore at u 20 (x 1, 14 above) | red and white square sails, 7 wide: main rows 4..14 in the lateen's place, fore as F's |
 
+**G1 hull: dark oak.** Derek has no mangrove yet and picked dark oak ("4") from a
+study of hull woods. G1 now has its own hull constants, `G1_HULL = 'dark_oak_planks'`
+(hull and rudder) and `G1_POST = 'dark_oak_log'` (castle corner posts), passed to
+`caravel_body()`; F and G2 keep mangrove. G1's sail colours are one constant,
+`G1_SAIL_COLORS` (E's red and white for now; a picture sail such as the pirate
+flag study would need a pattern instead).
+
 G2's main sail is 7 wide, not 9: its mast stands at x 8, and a 9-wide sail
 would reach z -4 and hit the hoist arm. Constants: `G1_MAST_U`, `G1_MAST_H`,
-`G1_SAIL`, `G1_SAIL_HW` (E's values), `G2_MAIN_SAIL`, `G2_MAIN_HW`.
+`G1_SAIL`, `G1_SAIL_HW`, `G1_SAIL_COLORS` (E's values), `G1_HULL`, `G1_POST`, `G2_MAIN_SAIL`, `G2_MAIN_HW`.
 
 **Materials.** Derek, on E and F: "It also needs to be different materials than
 the dock so it doesn't blend in too much. The dock is spruce planks." The dock

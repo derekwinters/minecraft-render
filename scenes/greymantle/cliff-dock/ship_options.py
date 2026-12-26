@@ -104,7 +104,8 @@ def ship_labels(k, i):
         if k == 'f':
             rig = [L('Lateen mainsail', p['lateen'], 'left'), L('Square foresail', p['fore'], 'left')]
         elif k == 'g1':
-            rig = [L(f"One mast at x={xs - S.G1_MAST_U}: E's 9-wide striped square sail", p['sail'], 'left')]
+            rig = [L(f"One mast at x={xs - S.G1_MAST_U}: E's 9-wide striped square sail", p['sail'], 'left'),
+                   L('Dark oak hull and castle posts (Derek\'s pick)', p['hull'], 'left')]
         else:
             rig = [L(f'Main mast x={xs - S.F_MAIN_U}: striped square sail, 7 wide', p['main'], 'left'),
                    L(f'Foremast x={xs - S.F_FORE_MU}: striped square sail, 7 wide', p['fore'], 'left')]
