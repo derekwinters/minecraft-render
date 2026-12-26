@@ -4,8 +4,9 @@
 # arched passage on the lane's line, a raised portcullis behind its field
 # face. Its frame is the kit's local frame (local_placement) moved by 16
 # along the wall and 8 in: the old field face z 8, the tower 2 out of it,
-# y 0 the walking level. Not yet: the curtain's stone wall rail and
-# lantern posts (Mason's parapet is plain), the diorite arch rings, fence
+# y 0 the walking level. Its parapet carries ward 1's stone wall rail with
+# a block post every 5 and a lantern post every 10, its tower's merlons on
+# a stone deck. Not yet: the diorite arch rings and merlon copings, fence
 # gates, torches, ward 2's lane. Sources: the
 # kit's PASS_H 4, A_PASS_W 2, PORTCULLIS; the seam tower 4 wide, 2 out
 # (buildings/seam_tower.json); the curtain's wall standard (4 thick, walk
@@ -13,9 +14,9 @@
 theme: greymantle
 site: 2x2 chunks
 at: 2 from left, 8 from front              # the stretch's left end, local x -14, on the field face
-wall run: 27 long, 4 thick, 6 tall         # local x -14..12; wall_thick 4, walk at 6
+wall run: 28 long, 4 thick, 6 tall         # local x -14..13 (the kit's stretch, x 2..29 here); wall_thick 4, walk at 6
 walls: buttresses every 10, battered       # ward 1's buttresses, every 10 (the Python's on the world's 0s), its battered plinth
-floor: 2 thick                             # floor_slab 2: the tower's floor meets the walk
-walk: parapet, corbelled 1 out, railed     # corbelled_parapet; rail_row 3
-tower: middle, 4 wide, 2 storeys, standing 2 out   # the seam tower, local x -3..0, z -2..3
+floor: stone bricks, stone bricks upstairs, 2 thick   # floor_slab 2, the floor role's stone: the tower's floor meets the walk
+walk: parapet, corbelled 1 out, railed, rail on the parapet, posts every 5, lantern posts every 10, starting 1 from the left   # corbelled_parapet; rail_row 3; ward 1's stone wall rail: BLOCK_GRID 5 and LANTERN_GRID 10 on the world's X (local x 3, 8, ...), the lantern at walk + 4
+tower: middle, 4 wide, 2 storeys, standing 2 out, crenellated   # the seam tower, its merlons on its deck, local x -2..1, z -2..3
 passage: 2 wide, 4 tall, arched, portcullis   # A_PASS_W 2, PASS_H 4: the tower's inside, x -2..-1
