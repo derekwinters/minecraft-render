@@ -200,7 +200,7 @@ outputs = [
   { glob = "out/tall_tower_house_mason_iso.png", caption = "The Mason tall tower house; each label quotes its line of tall_tower_house.mason" },
   { glob = "out/tall_tower_house_mason_front.png", caption = "Front elevation with rulers: the turrets from y 20 to 25 on corbels at y 19, the crow steps to y 31" },
   { glob = "out/tall_tower_house_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/tall_tower_house_mason_compare.png", caption = "The Python tall tower house (left) and the same form written in Mason, tall_tower_house.mason (right): four storeys of weathered stone on a cobblestone foot, on floors 2 thick with the garret floor under the roof, the diorite crown on its deepslate corbel course, diorite quoins, the 2-wide door, windows, the steep slate gable front to back with crow-stepped ends and no eaves, three turrets corbelled out of the corners on deepslate brick under slate spires, the chimney stack in the right wall; no long and short quoins, banners, stair or rooms yet" },
+  { glob = "out/tall_tower_house_mason_compare.png", caption = "The Python tall tower house (left) and the same form written in Mason, tall_tower_house.mason (right): four storeys of weathered stone on a cobblestone foot, on floors 2 thick with the garret floor under the roof, the diorite crown on its deepslate corbel course, diorite quoins long and short in courses of 3, the 2-wide door, windows, the steep slate gable front to back with crow-stepped ends and no eaves, three turrets corbelled out of the corners on deepslate brick under slate spires, the chimney stack in the right wall; no banners, stair or rooms yet" },
 ]
 exports = [
   { glob = "out/tall_tower_house_mason_3d/tall_tower_house_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
@@ -302,7 +302,7 @@ outputs = [
   { glob = "out/bank_small_mason_iso.png", caption = "The Mason small bank; each label quotes its line of bank_small.mason" },
   { glob = "out/bank_small_mason_front.png", caption = "Front elevation with rulers: the corner towers to y 23 (23 tall) and their merlons at y 24, the walls to y 18, the deck the roof slab's top row at y 18, the parapet on the walls at y 19" },
   { glob = "out/bank_small_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/bank_small_mason_compare.png", caption = "The Python small bank (left) and the same massing written in Mason, bank_small.mason (right): the 10 x 10 three-storey stone block on its deepslate podium, floors 2 thick, a deepslate brick band at every floor round the walls and towers, the parapet round the flat roof, a 3 x 3 tower at every corner standing a block out of both walls to a crenellated top, the double door under a portico of two diorite columns two storeys tall, and barred windows; no capitals, quoins, vault or rooms yet" },
+  { glob = "out/bank_small_mason_compare.png", caption = "The Python small bank (left) and the same massing written in Mason, bank_small.mason (right): the 10 x 10 three-storey stone block on its deepslate podium, floors 2 thick, a deepslate brick band at every floor round the walls and towers, the parapet round the flat roof, a 3 x 3 tower at every corner standing a block out of both walls to a crenellated top, polished andesite quoins in every other row of its corners, the double door under a portico of two diorite columns two storeys tall, and barred windows; no capitals, vault or rooms yet" },
 ]
 exports = [
   { glob = "out/bank_small_mason_3d/bank_small_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
@@ -481,7 +481,7 @@ id = "bank-large-mason"
 title = "Large bank in Mason (four storeys with an attic, corner towers and a colonnade)"
 scene = "bank/bank_large.mason"
 outputs = [
-  { glob = "out/bank_large_mason_compare.png", caption = "The Python large bank (left) and the same massing written in Mason, bank_large.mason (right): a long block on a deepslate podium banded at every floor, an attic over the middle, a 5 x 5 crenellated tower at each corner standing 2 out at the front and 1 at the sides, six polished diorite columns two storeys tall under a flat porch roof; no column bases or capitals, cornice, quoins, slits, barred windows or back buttresses" },
+  { glob = "out/bank_large_mason_compare.png", caption = "The Python large bank (left) and the same massing written in Mason, bank_large.mason (right): a long block on a deepslate podium banded at every floor, an attic over the middle, a 5 x 5 crenellated tower at each corner standing 2 out at the front and 1 at the sides, polished andesite quoins in every other row of its corners, six polished diorite columns two storeys tall under a flat porch roof; no column bases or capitals, cornice, slits, barred windows or back buttresses" },
   { glob = "out/bank_large_mason_iso.png", caption = "The Mason large bank; each label quotes its line of bank_large.mason" },
   { glob = "out/bank_large_mason_front.png", caption = "Front elevation with rulers: the towers, the attic and the colonnade" },
   { glob = "out/bank_large_mason_section.png", caption = "Cut through the middle: the floors 2 thick, the bands and the ladder up to the attic" },

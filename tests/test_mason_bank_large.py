@@ -4,11 +4,11 @@ changed.
 
 Shared blocks in the plot frame from the walking level up (Mason's y 0 is
 the Python's GROUND, Y 93): 4752 of 5966 cells (0.80) hold a block in
-both, 2795 the same block. Its body, attic, four towers (2 out at the
-front, 1 at the sides and back) and six columns with their entablature
-land cell for cell; not written: the column bases, capitals and cornice,
-the quoins, slits and barred windows, the buttresses on the back and the
-rooms.
+both, 2966 the same block (2795 before step 107's quoins). Its body,
+attic, four towers (2 out at the front, 1 at the sides and back), six
+columns with their entablature and the towers' quoins every other row land
+cell for cell; not written: the column bases, capitals and cornice, the
+slits and barred windows, the buttresses on the back and the rooms.
 
     python -m pytest -q tests/test_mason_bank_large.py
 """

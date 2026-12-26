@@ -2622,6 +2622,30 @@ outputs = [
   { glob = "out/mason_step106_smooth_arches_arch.png", caption = "The first opening close up: top slabs at the crown, a run of blocks half a block lower, a stair a column, a stair on the springing line" },
 ]
 
+[[render]]
+id = "mason-step107-quoins"
+title = "Mason step 107: long and short quoins"
+scene = "mason/step107_quoins.mason"
+outputs = [
+  { glob = "out/mason_step107_quoins_iso.png", caption = "Isometric view: polished diorite quoins in courses of 3, along the front and the side in turn" },
+  { glob = "out/mason_step107_quoins_front.png", caption = "Front elevation with rulers: the long and short courses at each corner" },
+  { glob = "out/mason_step107_quoins_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step107_quoins_inside.png", caption = "Inside the ground storey, the front and left walls and the floor above cut away" },
+  { glob = "out/mason_step107_quoins_upper.png", caption = "Plan of the floor between storeys, cut out on its own" },
+  { glob = "out/mason_step107_quoins_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[render]]
+id = "mason-step107b-quoins-every-other-row"
+title = "Mason step 107b: quoins every other row"
+scene = "mason/step107b_quoins_every_other_row.mason"
+outputs = [
+  { glob = "out/mason_step107b_quoins_every_other_row_iso.png", caption = "Isometric view: polished andesite in every other row of each tower's corners" },
+  { glob = "out/mason_step107b_quoins_every_other_row_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step107b_quoins_every_other_row_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step107b_quoins_every_other_row_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

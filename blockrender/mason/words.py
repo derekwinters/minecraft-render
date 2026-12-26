@@ -89,8 +89,9 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "
                "or for the posts upstairs only, 'corners: stone bricks, oak logs upstairs'",
-    ('corner post', 'corner posts', 'quoin', 'quoins'):
+    ('corner post', 'corner posts'):
         "the posts at the corners go on the corners line, like 'corners: stone bricks, oak logs upstairs'",
+    ('quoin', 'quoins'): "quoins go on the corners line, like 'corners: polished diorite, quoins 3 high'",
     ('foot', 'base', 'base course', 'footing'):
         "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'",
     ('cap', 'chimney cap', 'chimney pot', 'pot'): "the cap goes on the chimney line, like "
