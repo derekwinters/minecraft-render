@@ -783,8 +783,8 @@ def _labels(b, view):
         fl = setback_floors(x)
         rows = [(x.storey_base(i) - x.thick, x.storey_base(i) - 1) for i in fl]
         bb = x.storey_box(fl[0] - 1)
-        blocks = ' then '.join(nice(k) for k in (x.band,) + tuple(x.band_more))
-        out.append(L(f'Set-back bands: {blocks}, y = ' + ', '.join(f'{a} to {c}' for a, c in rows)
+        layers = ' then '.join(nice(k) for k in (x.band,) + tuple(x.band_more))
+        out.append(L(f'Set-back bands: {layers}, y = ' + ', '.join(f'{a} to {c}' for a, c in rows)
                      + (', a plinth over each' if x.band_plinth else ''),
                      (bb.x1 - 1.5, rows[0][1] + 0.5, bb.z0), side='right'))
     elif x.band and not top:                          # a row round the walls at the upper floor
