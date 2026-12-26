@@ -85,8 +85,9 @@ def roof_block(src, n, block):
     stairs = _stair_block(src, n, block)
     if stairs.replace('_stairs', '_slab') not in PALETTE:     # every style needs both
         both = [k[:-7] for k in PALETTE if k.endswith('_stairs') and k[:-7] + '_slab' in PALETTE]
+        same = [k for k in both if k.startswith(stairs[:-7] + '_')]   # 'stone' -> 'stone brick'
         _err(src, n, f"there are no slabs of '{block}': a roof is made of stairs and slabs."
-                     f"{_hint(stairs[:-7], both).replace('_', ' ')}")
+                     f"{_hint(stairs[:-7], same or both).replace('_', ' ')}")
     return stairs
 
 

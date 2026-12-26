@@ -3658,3 +3658,94 @@ def poplar_leaves_yellow():
 
 def poplar_sapling():
     return _sapling((128, 118, 108), (214, 150, 48), (186, 96, 36), 'poplar_sapling', 'cone')
+
+
+# ---------------------------------------------------------------- sandstone / prismarine / copper / crimson
+SAND = (214, 198, 150)
+
+
+def sandstone_side():
+    """Layered sandstone: tan with a pale top band, faint strata and a darker foot."""
+    rng = rng_for('sandstone_side')
+    t = solid(SAND)
+    noise(t, rng, 5)
+    t[0:3, :, :3] += 12
+    t[3, :, :3] -= 10
+    for r in (7, 11):
+        t[r, :, :3] -= 6
+    t[13:, :, :3] -= 12
+    t[15, :, :3] -= 10
+    return done(t)
+
+
+def sandstone_top():
+    rng = rng_for('sandstone_top')
+    t = solid((222, 208, 160))
+    noise(t, rng, 4)
+    return done(t)
+
+
+def smooth_sandstone():
+    """Plain pale tan, barely any grain."""
+    rng = rng_for('smooth_sandstone')
+    t = solid((226, 212, 166))
+    noise(t, rng, 3)
+    return done(t)
+
+
+def cut_sandstone():
+    """Two smooth horizontal courses with a light top and dark bottom edge each."""
+    rng = rng_for('cut_sandstone')
+    t = solid((218, 202, 154))
+    noise(t, rng, 4)
+    for r0 in (0, 8):
+        t[r0, :, :3] += 14
+        t[r0 + 7, :, :3] -= 26
+    t[:, 0, :3] += 6
+    t[:, -1, :3] -= 12
+    return done(t)
+
+
+def chiseled_sandstone():
+    """Sandstone panel with a carved stepped-diamond motif between two plain bands."""
+    t = solid((216, 200, 152))
+    noise(t, rng_for('chiseled_sandstone'), 4)
+    t[0:2, :, :3] += 10
+    t[2, :, :3] -= 22
+    t[13, :, :3] -= 22
+    t[14:, :, :3] += 6
+    draw_mask(t, ['....##....',
+                  '...#..#...',
+                  '..#.##.#..',
+                  '.#.#..#.#.',
+                  '..#.##.#..',
+                  '...#..#...',
+                  '....##....'], color=(160, 138, 92), origin=(4, 3))
+    return done(t)
+
+
+def dark_prismarine():
+    """Dark sea-green plates: 8 x 8 panels with dark seams and lighter rims."""
+    rng = rng_for('dark_prismarine')
+    t = tiles((54, 96, 80), (30, 58, 48), rng, size=8, amp=5, hi=12, lo=-10)
+    return done(t)
+
+
+def oxidized_cut_copper():
+    """Fully oxidised cut copper: pale verdigris panels with a few bluer spots."""
+    rng = rng_for('oxidized_cut_copper')
+    t = blobs((86, 160, 132), [(74, 146, 124), (104, 176, 150), (80, 150, 140)], rng,
+              count=10, rmin=1, rmax=2.5)
+    noise(t, rng, 4)
+    for r0 in (0, 8):
+        t[r0 + 7, :, :3] -= 30
+        t[r0, :, :3] += 14
+        for c0 in (0, 8):
+            t[r0:r0 + 7, c0, :3] += 8
+            t[r0:r0 + 7, c0 + 7, :3] -= 22
+    return done(t)
+
+
+def crimson_planks():
+    """Crimson (nether) planks: purplish maroon boards."""
+    return done(planks((112, 52, 76), (64, 28, 44), rng_for('crimson')))
