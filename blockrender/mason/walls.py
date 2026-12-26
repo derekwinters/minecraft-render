@@ -11,7 +11,8 @@ between the ground storey and the one above (`band under the upper floor`:
 the ground storey's top row, just under it). A block marked `posts every
 3` stands a post of it every 3 blocks along each wall from its corner, the
 walls' full height (`upstairs`: on the walls upstairs only; `in the open
-front`: in those walls only), a timber frame or board-and-batten
+front`: in those walls only; `from the right`: counted from the right
+corner, or `from the back` along the sides), a timber frame or board-and-batten
 (`battens` is the same); in an open wall the beam is then the posts'. `corners: oak logs` is a post of that block at each corner;
 a block marked `upstairs` is the posts of every storey above the ground
 one; `standing out` makes each post a 2 x 2 pilaster, a block proud of
@@ -82,6 +83,12 @@ def read_walls(src, n, value):
              'upstairs': r'upstairs (.+)|(.+) upstairs', 'walls': r'(.+)'}
     got = {}
     for p in _phrases(value):
+        start = re.search(r',? (?:counted |measured )?from the (left|right|front|back)(?: corners?)?\b', p)
+        if start:                                       # 'posts every 3 from the right': counted from there
+            if not re.search(rf'\b{post}\b', p) or start[1] in ('left', 'front'):
+                _err(src, n, f"'{p}': posts are counted from the left or front corner; 'from the right' (or "
+                             f"'from the back') counts them from the other, like 'oak log posts every 3 from the right'")
+            p = p[:start.start()] + p[start.end():]
         if re.search(r'\b(set back|setback|recessed|panels?)\b', p):
             _err(src, n, f"'{p}': Mason stands the corners out of the walls rather than setting the walls "
                          f"back: write 'corners: stone bricks, standing out'")
@@ -101,7 +108,7 @@ def read_walls(src, n, value):
                 _err(src, n, f"'{p}': say which walls the posts stand in, like 'oak log posts every 3 "
                              f"in the open front' (or 'at the front and back'), or leave the place out for every wall")
             got['posts'] = (_block(src, n, m[1] or m[2]), int(m[4]), bool(m[3] or m[5]),
-                            tuple(w for w in OUT if any(w in ws for ws in at)))
+                            tuple(w for w in OUT if any(w in ws for ws in at)), start[1] if start else '')
             continue
         if kind == 'band':
             if 'band' in got:
@@ -178,7 +185,7 @@ def dress_box(box, got, theme, fail):
     box.corners = corners or theme.get('corners') or box.walls
     box.upper_corners = box.upper_corners or ''
     box.band, box.band_at = said[4] or ('', '')
-    box.posts, box.posts_every, box.posts_up, box.posts_at = said[5] or ('', 0, False, ())
+    box.posts, box.posts_every, box.posts_up, box.posts_at, box.posts_from = said[5] or ('', 0, False, (), '')
     box.open = said[6]
     if len(box.open) == 4:                              # open all round: no foot, on the ground
         box.foot = '' if said[1] is None else box.foot
@@ -228,10 +235,12 @@ def build_posts(w, box, wing):
         for i in storeys:
             ys = range(box.storey_base(i), box.storey_base(i) + box.height_of(i))
             at = box.posts_at or OUT
+            sx = (lambda x: b.x1 - x) if box.posts_from == 'right' else (lambda x: x - b.x0)   # counted from
+            sz = (lambda z: b.z1 - z) if box.posts_from == 'back' else (lambda z: z - b.z0)
             cells = [(x, z) for x in range(b.x0 + 1, b.x1) for z, side in ((b.z0, 'front'), (b.z1, 'back'))
-                     if side in at and (x - b.x0) % box.posts_every == 0] + \
+                     if side in at and sx(x) % box.posts_every == 0] + \
                     [(x, z) for z in range(b.z0 + 1, b.z1) for x, side in ((b.x0, 'left'), (b.x1, 'right'))
-                     if side in at and (z - b.z0) % box.posts_every == 0]
+                     if side in at and sz(z) % box.posts_every == 0]
             for x, z in cells:
                 for y in ys:
                     blk = w.get(x, y, z)

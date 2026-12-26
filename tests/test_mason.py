@@ -3618,6 +3618,26 @@ class Step64PostsInTheOpenFront(unittest.TestCase):
         self.assertIn('say which walls the posts stand in', str(cm.exception))
 
 
+class RefinementAfterStep64(unittest.TestCase):
+    def test_posts_counted_from_the_right(self):
+        b = compile_file(os.path.join(STEPS, 'step64b_posts_from_the_right.mason'))
+        w, x = b.world, b.others['shed'].box
+        self.assertEqual(x.posts_from, 'right')
+        self.assertEqual([px for px in range(x.x0 + 1, x.x1) if w.get(px, 0, x.z0)], [x.x1 - 3])
+
+    def test_from_the_back_along_the_sides(self):
+        b = compile_text('box: 7 wide, 7 deep, 3 tall\nwalls: stone bricks, oak log posts every 4 from the back '
+                         'on the sides\n')
+        x, w = b.box, b.world
+        self.assertEqual([z for z in range(x.z0 + 1, x.z1) if w.get(x.x0, 1, z).name == 'oak_log'], [x.z1 - 4])
+
+    def test_errors(self):
+        for said in ('stone bricks from the right', 'stone bricks, oak log posts every 3 from the left'):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text(f'box: 7 wide, 5 deep, 3 tall\nwalls: {said}\n')
+            self.assertIn("'from the right'", str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

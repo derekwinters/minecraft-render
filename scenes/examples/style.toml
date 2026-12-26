@@ -917,6 +917,17 @@ outputs = [
   { glob = "out/mason_step64_posts_in_the_open_front_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step64b-posts-from-the-right"
+title = "Mason step 64b: posts from the right"
+scene = [{ path = "mason/mason_steps.py", args = ["step64b_posts_from_the_right"] }]
+outputs = [
+  { glob = "out/mason_step64b_posts_from_the_right_iso.png", caption = "Isometric view: the stall's oak post counted 3 from its right corner" },
+  { glob = "out/mason_step64b_posts_from_the_right_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step64b_posts_from_the_right_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step64b_posts_from_the_right_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"
