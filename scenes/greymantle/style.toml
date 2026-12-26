@@ -138,6 +138,15 @@ outputs = [
 ]
 
 [[render]]
+id = "enchanting-tower-mason"
+title = "Enchanting tower in Mason (the form of the greymantle enchanting bell tower in the Mason language)"
+scene = ["enchant_tower_mason.py"]
+outputs = [
+  { glob = "out/enchant_tower_mason_compare.png", caption = "The Python enchanting tower (left) and the same form written in Mason, enchant_tower.mason (right): the octagon 11 wide of weathered stone on a cobblestone foot, four storeys on floors 2 thick with the enchanting room a row taller, a diorite string course at each floor, the dark oak door, a window in each flat face, the bell stage's floor and a cone of deepslate tiles; no quoins, purple glass, corbel ring, bell chamber openings, finial or rooms yet" },
+  { glob = "out/enchant_tower_mason_iso.png", caption = "The Mason enchanting tower; each label quotes its line of enchant_tower.mason" },
+]
+
+[[render]]
 id = "bank-small-mason"
 title = "Small bank in Mason (the massing of the greymantle small bank in the Mason language)"
 scene = ["bank/bank_small_mason.py"]

@@ -2104,6 +2104,57 @@ What differs, or the Python small bank has that Mason can't say yet:
 | The towers solid; Mason's hollow, a one-block shaft (inside only) | `tower: ..., solid` if wanted |
 | The trading desk and tellers, the storage, the counting room, the vault and its door, the stairs | later: a `room:` word (#172), `stairs: ..., turning` |
 
+## Toward greymantle: the enchanting tower
+
+The sixteenth greymantle module written in Mason, in its form, is the
+enchanting bell tower, `scenes/greymantle/enchant_tower.mason`, beside
+the Python tower (`enchant_tower_spec.py`, castlekit's `enchant`
+building in the v10 ward, its sizes `enchant_tower.py`'s constants at
+width 11; unchanged). Step 88 made its octagon and step 90 its taller
+top storey:
+
+```
+theme: greymantle
+site: 1x1 chunks
+at: 2 from left, 3 from front
+box: 11 wide, 11 deep, 4 tall, 5 tall at the top
+plan: octagon
+storeys: 4
+walls: polished diorite band 1 high at every floor
+floor: polished diorite, 2 thick, dark oak under the roof
+door: front
+windows: 1 per wall, glass panes, 2 tall, 1 per wall upstairs
+roof: spire, deepslate tiles
+```
+
+(the file adds a note on each line naming the Python constant it
+follows). Both are in the plot's frame; Mason's y 0 is the Python's
+walking level. `python -m blockrender
+scenes/greymantle/enchant_tower_mason.py` renders it, with
+`out/enchant_tower_mason_compare.png` beside the Python tower.
+
+What matches: the octagon 11 wide at x 2..12, z 3..13, its corners cut
+3 (`TOWER`, `CHAMFER`); the weathered stone bricks on a cobblestone
+foot; four storeys walking at 0, 6, 12 and 18 on floors 2 thick
+(`STOREY`, `FLOOR_T`), the enchanting room 5 rows (y 18..22) and the
+bell stage's floor over it at y 23..24; a diorite string course at each
+floor (a row low: the Python's is the slab's top row); the dark oak
+door at x 7, z 3; a glass window 2 tall in each flat face, over the
+door too upstairs; a deepslate tile spire over the octagon from y 25.
+Cells in common with the Python tower's: 0.79 of the two together (1526
+of 1924 cells above the ground); cells holding the same block 457.
+
+What differs, or the Python tower has that Mason can't say yet:
+
+| Missing | Suggested Mason |
+|---|---|
+| The spire's stages, solid and three rows each to a needle and an amethyst finial at y 44 (Mason's cone, hollow, two rows a ring to a point at y 37), the bell chamber's openings in it | a steeper cone; a finial word |
+| The deck's corbel ring of diorite stairs a block out at y 23 | `roof: ..., corbelled 1 out` round a plan |
+| Diorite quoins at the octagon's vertices, the window sills | `corners:` on a plan's vertices; #168 |
+| The enchanting room's purple glass on every face and slant, 4 rows | windows in the slants, storey by storey |
+| The 2-thick ground floor; the lantern posts by the door | a ground floor 2 thick; #209 |
+| The rooms, the bookshelf ring and table, the ladder at x 9, z 12 (Mason's at x 5) | later: a `room:` word (#172) |
+
 ## Seeing a file
 
 Each label in a picture starts with the line of the file it shows,
@@ -6267,3 +6318,14 @@ top`: its third storey's walls 6 rows, y 11 to 16, under the cone.
 Every earlier file still compiles to exactly the same blocks. The cone
 of steps 88 and 89 now backs each ring with the next one's blocks, so
 no gap shows through a slant; their pins changed with it.
+
+### Greymantle 41: the enchanting tower
+
+Steps 88 and 90 wrote the **enchanting bell tower**
+(`scenes/greymantle/enchant_tower.mason`): `box: 11 wide, 11 deep, 4
+tall, 5 tall at the top` with `plan: octagon`, four storeys on floors 2
+thick, a diorite band at every floor, a dark oak floor under the roof
+and `roof: spire, deepslate tiles`, a cone of octagonal rings. Cells in
+common with the Python tower's: 0.79 of the two together (1526 of 1924
+cells above the ground); cells holding the same block 457. No other
+file's blocks changed.
