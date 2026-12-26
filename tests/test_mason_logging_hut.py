@@ -4,6 +4,10 @@ logging_hut.mason): it keeps the form of the Python logging hut
 which is not changed. The Mason file is the Python's plot turned round
 (x is 15 - x, z is 15 - z), so its door faces the front.
 
+Shared blocks from the walking level up: 346 of 526 cells (0.66) hold a
+block in both, 325 the same block (315 before Greymantle 74 put its
+windows at the Python's blocks, 2 up).
+
     python -m pytest -q tests/test_mason_logging_hut.py
 """
 import json

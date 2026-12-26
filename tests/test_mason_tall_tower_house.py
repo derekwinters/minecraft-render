@@ -5,7 +5,8 @@ buildings/tall_tower_house.json), which is not changed. Both are in the
 plot's own frame, y 0 the walking level.
 
 Shared blocks from the walking level up: 1588 of 1918 cells (0.83) hold a
-block in both, 1043 the same block (968 before step 107's long and short
+block in both, 1074 the same block (1043 before Greymantle 74 put its
+windows at the Python's blocks; 968 before step 107's long and short
 quoins, which match the Python's cell for cell).
 
     python -m pytest -q tests/test_mason_tall_tower_house.py

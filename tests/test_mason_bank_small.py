@@ -3,8 +3,9 @@ it keeps the massing of the Python small bank (bank_small_kit.py, its sizes
 the constants at its top), which is not changed. Both are in the plot's
 frame; Mason's y 0 is the Python's walking level Y 93.
 
-Shared blocks from the walking level up: 1844 of 2026 cells (0.91) hold a
-block in both, 1197 the same block (1780 cells and 1163 the same before
+Shared blocks from the walking level up: 1845 of 2033 cells (0.91) hold a
+block in both, 1221 the same block (1193 the same before Greymantle 74
+put its barred windows at the Python's rows and its towers' slits; 1780 cells and 1163 the same before
 step 115's solid towers; 983 before step 107b's quoins every
 other row on the towers' corners, 1111 before step 108's column bases,
 capitals, cornice and entablature band; 1740 cells and 1123 the same

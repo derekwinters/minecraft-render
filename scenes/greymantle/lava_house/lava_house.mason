@@ -17,6 +17,6 @@ walls: polished diorite band at the upper floor, deepslate brick band at the top
 corners: stone bricks                # no posts: the stone walls run round the corners
 floor: stone bricks, dripstone block upstairs, 2 thick, stone bricks under the roof   # the floor role at y -1; the upper slab (y 4..5) under the gallery's dripstone finish; the roof deck (y 10..11), 2 thick (USER)
 door: front, iron, 2 wide            # door_x 7..8: the iron double door
-windows: iron bars, 2 tall, 2 on each side, 2 wide upstairs, 1 at the front upstairs, 1 at the back upstairs   # ground_win_z 5 and 10; up_win_side (4..6, 10..11); up_win_fb 7..8
+windows: iron bars, 2 tall, 2 on each side, each side at 2, 3, 4, 8 and 9 upstairs, front at 5 and 6 upstairs, back at 5 and 6 upstairs   # ground_win_z 5 and 10; up_win_side z 4..6 and 10..11, up_win_fb x 7..8, each a pane at its block (step 120)
 roof: hip, flush, not steep          # roof_overhang 0: a flush hipped roof, 45 degrees
 chimney: inside, back, stone bricks, 2 wide, capped, 1 above the ridge   # vent_x 7..8 at the back (vent_z 11: a block further in); vent_top 18 (a row over the ridge, y 17), the cap row y 19

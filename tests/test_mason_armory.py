@@ -5,7 +5,8 @@ Python armory round on its 16 x 16 plot (x 15 - x, z 15 - z) so its door is
 at the front; y 0 is the walking level in both.
 
 Shared blocks from the walking level up: 372 of 538 cells (0.69) hold a
-block in both, 248 the same block (324 of 567, 0.57, and 211 the same with
+block in both, 255 the same block (248 before Greymantle 74 put its
+windows at the Python's blocks, 2 up; 324 of 567, 0.57, and 211 the same with
 the forge stack outside the back wall, before Greymantle 73).
 
     python -m pytest -q tests/test_mason_armory.py

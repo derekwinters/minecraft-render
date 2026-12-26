@@ -3,6 +3,10 @@ kitchen_house.mason): it keeps the form of the Python kitchen house
 (castlekit's kitchen_house_yard form, its sizes in styles/greymantle.json),
 which is not changed. Both are in the plot's own frame, y 0 the walking level.
 
+Shared blocks from the walking level up: 611 of 719 cells (0.85) hold a
+block in both, 442 the same block (436 before Greymantle 74 put its back
+and left windows at the Python's blocks).
+
     python -m pytest -q tests/test_mason_kitchen_house.py
 """
 import json
@@ -77,10 +81,10 @@ class MasonKitchenHouse(unittest.TestCase):
         self.assertEqual(b.windows.of(0, 'tall'), P['window_h'])
         front = sorted(x for x, _, z in b.windows.cells if z == Z0)
         self.assertEqual(front, [X0 + inside(i) for i in WIN['front']])
-        left = [z for x, _, z in b.windows.cells if x == X0]
-        self.assertEqual(len(left), 1)
-        self.assertIn(left[0], [Z0 + inside(i) for i in WIN['left']])       # one of the Python pair, z 6
-        self.assertEqual(len([c for c in b.windows.cells if c[2] == Z1]), len(WIN['back']))
+        left = sorted(z for x, _, z in b.windows.cells if x == X0)
+        self.assertEqual(left, [Z0 + inside(i) for i in WIN['left']])       # the Python pair, placed (step 120)
+        back = [x for x, _, z in b.windows.cells if z == Z1]
+        self.assertEqual(back, [X0 + inside(i) for i in WIN['back']])
         self.assertFalse([c for c in b.windows.cells if c[1] > 0 and c[1] >= b.box.storey_base(1)])   # none in the loft
 
     def test_the_chimney_breast(self):

@@ -3,6 +3,10 @@ stonemason.mason): it keeps the form of the Python stonemason (castlekit's
 vault_workshop form, its sizes in styles/greymantle.json), which is not
 changed. Both are in the plot's own frame, y 0 the walking level.
 
+Shared blocks from the walking level up: 608 of 673 cells (0.90) hold a
+block in both, 459 the same block (446 before Greymantle 74 put its
+windows at the Python's blocks).
+
     python -m pytest -q tests/test_mason_stonemason.py
 """
 import json

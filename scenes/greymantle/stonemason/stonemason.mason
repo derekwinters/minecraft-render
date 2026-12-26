@@ -15,6 +15,6 @@ cellar: 4 tall, under the whole site, deepslate bricks   # vault_ring 0..15 of v
 corners: polished diorite            # accent A corner quoins (light colourway)
 floor: spruce                        # timber planks over the vault's ceiling
 door: front, 2 wide                  # door_x 7..8, the theme's dark oak
-windows: 2 tall, 2 at the front, 4 at the back, 2 on each side   # window_x 4, 11; the back also at door_x; window_side_z 5, 10; window_left_z 4, 6
+windows: 2 tall, front at 2 and 9, back at 2, 5, 6 and 9, left at 2 and 4, right at 3 and 8   # window_x 4, 11; the back also at door_x 7, 8; window_side_z 5, 10; window_left_z 4, 6 (step 120)
 roof: gable, ridge side to side, flush at the sides   # steep slate gable along x (the theme's), roof_eaves 1 over the front and back only
 yard: gravel lane 2 wide             # the plot's 2-block border, gravel round the workshop
