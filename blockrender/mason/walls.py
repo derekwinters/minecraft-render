@@ -41,7 +41,7 @@ def read_walls(src, n, value):
     the upper floor) or None)."""
     weathered, value = _flag(src, n, value, WEATHERED)
     _no_stray_not(src, n, value, ['weathered'])
-    marks = {'band': r'(.+?) band (at|under|below) the (?:upper|upstairs|first) floor',
+    marks = {'band': r'(?:an? )?(?:(.+?) band|band of (.+?)) (at|under|below) the (?:upper|upstairs|first) floor',
              'foot': r'no (foot|base course)|(.+) at the (?:foot|bottom|base)',
              'upstairs': r'upstairs (.+)|(.+) upstairs', 'walls': r'(.+)'}
     got = {}
@@ -56,7 +56,7 @@ def read_walls(src, n, value):
         if kind == 'band':
             if 'band' in got:
                 _err(src, n, f"'{p}' is extra: a house has one band so far")
-            got['band'] = (_block(src, n, m[1]), 'at' if m[2] == 'at' else 'under')
+            got['band'] = (_block(src, n, m[1] or m[2]), 'at' if m[3] == 'at' else 'under')
             continue
         if kind in got:
             _err(src, n, f"'{p}' is extra: write it like "

@@ -2922,6 +2922,15 @@ class Step54Band(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep54(unittest.TestCase):
+    def test_a_band_said_other_ways(self):
+        for said, want in (('a polished diorite band at the upper floor', ('polished_diorite', 'at')),
+                           ('band of polished diorite under the upper floor', ('polished_diorite', 'under')),
+                           ('an andesite band below the first floor', ('andesite', 'under'))):
+            b = compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nwalls: ' + said + '\n')
+            self.assertEqual((b.box.band, b.box.band_at), want, said)
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

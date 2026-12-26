@@ -3020,3 +3020,15 @@ floor between the storeys; the oak corner posts run through it.
 | not in a theme | A band is a part a house has, not what a part is made of. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 54
+
+Reread the walls lines of every step file and module with a band in mind,
+and wrote the tavern's and the cottage's bands the ways a reader might.
+No file needed a change; every file still compiles to exactly the same
+blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `walls: a polished diorite band at the upper floor`: "there is no block called 'a polished diorite'" | the same band | A reader says "a band"; the article says nothing. |
+| `walls: band of polished diorite under the upper floor`: "say the band's block and where it runs" | the same band | The other order of the same words, as `upstairs spruce` is `spruce upstairs`. |
