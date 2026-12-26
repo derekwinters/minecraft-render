@@ -1058,6 +1058,17 @@ outputs = [
   { glob = "out/mason_step70b_turned_flush_at_the_sides_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step71-posts-on-piers"
+title = "Mason step 71: posts on piers"
+scene = [{ path = "mason/mason_steps.py", args = ["step71_posts_on_piers"] }]
+outputs = [
+  { glob = "out/mason_step71_posts_on_piers_iso.png", caption = "Isometric view: the open shed's spruce log posts each on a stone brick pier" },
+  { glob = "out/mason_step71_posts_on_piers_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step71_posts_on_piers_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step71_posts_on_piers_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

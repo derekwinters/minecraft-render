@@ -41,6 +41,7 @@ class Box:
     weathered: bool = False   # cracked and mossy blocks mixed into the walls
     upper: int = 0        # the walls' height upstairs, a half storey under the roof; 0 means `height`
     corners_out: bool = False   # corner posts standing out of the walls, 2 x 2 pilasters
+    pier: str = ''        # the block each corner post stands on, its lowest block; '' none
     band: str = ''        # a row of another block round the walls at the upper floor; '' means none
     band_at: str = ''     # 'at' the upper floor, or 'under' it (the ground storey's top row)
     posts: str = ''       # a post of this block every `posts_every` blocks along each wall; '' means none

@@ -3944,6 +3944,30 @@ class RefinementAfterStep70(unittest.TestCase):
             self.assertIn("flush at the sides'", str(cm.exception))
 
 
+class Step71PostsOnPiers(unittest.TestCase):
+    def test_spruce_posts_on_stone_piers(self):
+        b = compile_file(os.path.join(STEPS, 'step71_posts_on_piers.mason'))
+        x, w = b.others['shed'].box, b.world
+        for px in (x.x0, x.x1):
+            for pz in (x.z0, x.z1):
+                self.assertEqual(w.get(px, 0, pz).name, 'stone_bricks')
+                self.assertEqual(w.get(px, 1, pz).name, 'spruce_log')
+        self.assertEqual(w.get(x.x0 + 1, x.top, x.z0).name, 'spruce_log')       # the beam, the posts' block
+
+    def test_said_other_ways(self):
+        for said in ('spruce logs on stone bricks', 'spruce logs on stone brick piers',
+                     'spruce logs on piers of stone bricks', 'spruce logs on a stone brick pier'):
+            b = compile_text(BOX.replace('stone bricks', 'open') + f'corners: {said}\n')
+            self.assertEqual((b.box.corners, b.box.pier), ('spruce_log', 'stone_bricks'), said)
+
+    def test_errors(self):
+        for said, msg in (('stone bricks on cobblestone, standing out', 'leave out the pier'),
+                          ('oak logs on the upper storey', "marked 'upstairs'")):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + f'corners: {said}\n')
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

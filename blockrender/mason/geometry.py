@@ -46,6 +46,8 @@ def _storey(w, box, i):
         w.hollow(x0, yf, z0, x1, yf, z1, box.foot)
         if room:
             w.clear(x0 + 1, yf, z0 + 1, x1 - 1, yf, z1 - 1)
+    for x, z in ((x0, z0), (x0, z1), (x1, z0), (x1, z1)) if not i and box.pier else ():   # each post on its pier
+        w.put(x, max(y0, 0), z, box.pier)
 
 
 def _door_spot(b, place, wide=1):

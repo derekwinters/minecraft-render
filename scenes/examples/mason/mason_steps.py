@@ -161,7 +161,8 @@ def _labels(b, view):
                      (ub.x0 + 0.5, up + 1.5, ub.z0), side='left'))
     elif (x.corners != x.walls or 'theme' in b.said and 'corners' in b.said) and not (top and roof is not None):
         out_ = x.corners_out                          # a pilaster: its front face, a block out
-        out.append(L(line(b, 'corners', 'pilasters 2 x 2, a block out' if out_ else ''),
+        out.append(L(line(b, 'corners', 'pilasters 2 x 2, a block out' if out_ else
+                          f'a {nice(x.pier)} pier at y = {max(x.base, 0)}' if x.pier else ''),
                      (x.x0 - out_ + 0.5, wall_mid, x.z0 - out_)
                      if not top else (x.x0 - out_ + 0.5, x.top + 1, x.z0 - out_ + 0.5), side='left'))
     if x.open and not top:                            # an open wall: its first post, mid-height

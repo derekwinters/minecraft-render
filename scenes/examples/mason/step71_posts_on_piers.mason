@@ -1,0 +1,19 @@
+# Step 71: the step 63 house with its shed's posts of spruce logs, each
+# standing on a stone brick pier ('shed corners: spruce logs on stone
+# bricks'), as the greymantle apiary's shelter posts; the beam along the
+# top is the posts' spruce, as before.
+site: 1x1 chunks
+at: 6 from left, 6 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+shed box: 3 wide, 2 deep, 3 tall
+shed at: 3 from left, 3 from front
+shed walls: open
+shed roof: shed, spruce
+shed corners: spruce logs on stone bricks

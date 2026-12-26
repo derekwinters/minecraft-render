@@ -72,7 +72,7 @@ brick box in the middle of a one-chunk plot of grass.
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio). A box can be sunk or have a cellar, not both. `basement:` is `cellar:`. |
 | `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. A block marked `band at the upper floor` is one row of it round the walls, level with the floor between the ground storey and the one above (`walls: stone bricks, polished diorite band at the upper floor`); `band under the upper floor` puts it in the ground storey's top row, just under that floor. It needs `storeys:` of 2 or more.  A block marked `posts every 3` stands one post of it every 3 blocks along each wall, between the corners, the walls' full height (`walls: calcite, dark oak posts every 3 upstairs` on the storeys above the ground one only); `battens` and `studs` are the same as `posts`. A place after them stands them in those walls only (`oak log posts every 3 in the open front`; `at the front`, `at the front and back`, `on the sides`). They are counted from the left (or front) corner; `from the right` counts them from the right corner, and `from the back` along the sides from the back one (`oak log posts every 3 from the right in the open front`). `open` leaves the walls out, the building on its corner posts with a beam along the top of each side (`walls: open`, `none` or `no walls`; `open, on posts` says the same; `no beam` leaves the beam out, the roof on the posts alone); `open at the front` (`at the front and back`, `on the sides`) leaves only those walls out, as a stable's front (see [How open walls are built](#how-open-walls-are-built)). |
-| `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. A block marked `upstairs` is the posts of every storey above the ground storey (`corners: stone bricks, dark oak logs upstairs`), and the beam under walls upstairs; it needs `storeys:` of 2 or more, and the ground storey's posts are the line's other block, or the theme's (`dark oak logs upstairs` alone keeps a theme's corners below). Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. |
+| `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. A block marked `upstairs` is the posts of every storey above the ground storey (`corners: stone bricks, dark oak logs upstairs`), and the beam under walls upstairs; it needs `storeys:` of 2 or more, and the ground storey's posts are the line's other block, or the theme's (`dark oak logs upstairs` alone keeps a theme's corners below). `spruce logs on stone bricks` stands each post on a pier of that block, its lowest block (`on stone brick piers`, `on piers of stone bricks`; not with `standing out`). Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. |
 | `door` | `door: front, oak` | Optional. A two-high door in the middle of the front wall. The block is made into a door for you (`oak` and `oak door` both mean an oak door); left out, it is the theme's (plain: oak). The places are `front`, `back`, `left` and `right` (the middle of that wall of the box) and, with a wing, `wing front` (the middle of the wing's front wall); `doors: front and back, oak` makes two. Left out, the place is `front`. `2 wide` makes every door on the line a pair side by side (`door: front, dark oak, 2 wide`); a door is 1 or 2 wide. `1 right of the middle` moves every door on the line along its wall (`left` or `right` in a front or back wall, as seen from the front; `front` or `back` in a side wall; `of the middle` may be left out). `arched` puts a pointed arch over every door on the line, which must be 2 wide (`door: front, 2 wide, arched`; `pointed` is the same). A place marked `upstairs` is a door in that wall of every storey above the ground one, opening onto a ledge (`doors: front and back upstairs`; `upstairs at the back` is the same); the line's block, width, move and arch are for it too. |
@@ -826,7 +826,9 @@ and the steps.
 posts (the corners line's block, the theme's dark oak logs in
 greymantle, or the walls' block with none) stand the storey's full
 height, and the top row of each open side is a beam of the same block
-lying along it, the plate the roof stands on. A post along the walls
+lying along it, the plate the roof stands on. A post on a pier
+(`corners: spruce logs on stone bricks`) has the pier's block in its
+lowest row, at the ground (or the floor), the post above it. A post along the walls
 (`oak log posts every 3`) still stands in an open side, under the beam,
 and then the beam is of the posts' block, the timber they carry (`oak
 log posts every 3 in the open front` stands them there only, none in
@@ -4686,3 +4688,30 @@ past the right side, flush at its front and back, clear of the yard
 wall). The tests check each against the Python. Blocks that changed on
 purpose: `stable.mason`, `butcher.mason` and `watch_tower.mason` only.
 Every other file still compiles to exactly the same blocks.
+
+### Step 71: posts on piers
+
+Added a pier under each corner post, for the apiary's shelter:
+`step71_posts_on_piers.mason` is the step 63 house with `shed corners:
+spruce logs on stone bricks`, each of the open shed's posts a stone brick
+block at the ground and spruce logs above it, the beam the posts' spruce.
+
+The Python apiary's shelter stands on four spruce posts, each on a stone
+brick pier block (`PIER_H` 1), under a dark oak beam ring. Mason's posts
+were one block from the ground to the beam.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `corners: spruce logs on stone bricks` | yes | The issue's wording, on the corners line: the pier is part of the post, as `upstairs` is. |
+| `on stone brick piers`, `on piers of stone bricks`, `on a stone brick pier` | same | What a reader says. |
+| `walls: open, spruce posts on stone piers` | no | The posts of an open building are its corners; the walls line already names the posts along a wall, and two lines would name the same post. |
+| `piers: stone bricks` | no | A word for one block of a post. |
+| `on stone bricks 2 tall` | not yet | Every greymantle pier is one block. |
+
+| Choice | Why |
+|---|---|
+| the pier is the post's lowest block, at the walking level | The apiary's pier is y 0, the post y 1..3, the beam y 4: the storey keeps its height. |
+| not with `standing out` | A pilaster stands from the ground already. |
+| `on the upper storey` still points to `upstairs` | The pier is a block, never a storey. |
+
+Every earlier file still compiles to exactly the same blocks.

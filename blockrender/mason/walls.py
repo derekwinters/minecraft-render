@@ -139,6 +139,12 @@ def read_corners(src, n, value):
     _no_stray_not(src, n, value, ['standing out'])
     parts, got = [], {}
     for p in _phrases(value):
+        m = re.fullmatch(r'(.+?) on (?:an? )?(?:piers? of |plinths? of )?(.+?)(?: piers?| plinths?| pier blocks?)?', p)
+        if m and not re.search(r'\b(stor(e?y|ies|eys)|floors?|ground|top|upstairs)\b', m[2]):   # 'spruce logs on stone bricks'
+            if 'pier' in got or m[1].endswith('upstairs'):
+                _err(src, n, f"'{p}': the posts stand on one pier each, at the ground, like "
+                             f"'corners: spruce logs on stone bricks'")
+            got['pier'], p = m[2], m[1]
         if m := re.fullmatch(r'(\d+)(\s+blocks?)?\s+(wide|thick|square)', p):
             if m[1] != '2' or not out:
                 _err(src, n, f"'{p}': a corner post is one block, or 2 x 2 when it stands out of the walls: "
@@ -155,7 +161,10 @@ def read_corners(src, n, value):
             got['upstairs'] = m[1] or m[2]
         else:
             parts.append(p)
-    return _block(src, n, ', '.join(parts) or None), _block(src, n, got.get('upstairs')), bool(out)
+    if got.get('pier') and out:
+        _err(src, n, "corners standing out are pilasters from the ground: leave out the pier or 'standing out'")
+    return (_block(src, n, ', '.join(parts) or None), _block(src, n, got.get('upstairs')), bool(out),
+            _block(src, n, got.get('pier')))
 
 
 def read_floor(src, n, value):
@@ -187,7 +196,8 @@ def dress_box(box, got, theme, fail):
     floor, themed = got.get('floor', (None, None)), theme.get('floor', (None, None))
     box.floor = floor[0] or themed[0] or box.walls      # part by part, as the walls
     box.upper_floor = floor[1] or themed[1] or floor[0] or themed[0] or UPPER_FLOOR_BLOCK
-    corners, box.upper_corners, box.corners_out = got.get('corners', (None, None, False))
+    corners, box.upper_corners, box.corners_out, box.pier = got.get('corners', (None, None, False, None))
+    box.pier = box.pier or ''
     box.corners = corners or theme.get('corners') or box.walls
     box.upper_corners = box.upper_corners or ''
     box.band, box.band_at = said[4] or ('', '')
