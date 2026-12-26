@@ -30,6 +30,9 @@ from .plan import cells, inward, rim, ring as plan_ring
 from .reading import OUT, _block, _err, _flag, _no_stray_not, _phrases
 
 UPPER_FLOOR_BLOCK = 'oak_planks'   # the floors between storeys
+BATTER = (r'(?:with )?(?:an? )?(?:battered|sloped)(?: (?:foot|base|plinth))?(?: (\d+)(?: blocks?| rows?)? (?:high|tall))?'
+          r'(?: (?:foot|base|plinth))?|(?:an? )?batter(?: (\d+)(?: blocks?| rows?)? (?:high|tall))?')   # 'battered 3 high'
+BATTER_ROWS = 2           # a batter's rows when the line gives none: a full row, then the stair on it
 WEATHERED = ('weathered', 'worn')  # the mark, and its other name
 STANDING_OUT = ('standing out', 'stand out', 'sticking out', 'proud', 'as pilasters', 'pilasters')   # the mark, other names
 
@@ -106,6 +109,7 @@ def read_walls(src, n, value):
                       r'(?:top|head|eaves)(?: of the walls)?(?:,? on (?:an? )?(?:(.+?) )?(corbels?)(?: course)?)?',
              'corbels': r'on (?:an? )?(?:(.+?) )?corbels?(?: course)?',
              'buttresses': r'(?:with )?(?:(.+?) )?buttress(?:es|ed)?(?: every (\d+)(?: blocks?)?)?',
+             'batter': BATTER,
              'foot': r'no (foot|base course)|(.+) at the (?:foot|bottom|base)',
              'upstairs': r'upstairs (.+)|(.+) upstairs', 'walls': r'(.+)'}
     got = {}
@@ -143,6 +147,11 @@ def read_walls(src, n, value):
                                            "say how far apart, at least 2, like 'walls: stone bricks, buttresses every 8'"))
             got['buttresses'] = (_block(src, n, m[1]) if m[1] else '', int(m[2]))
             continue
+        if kind == 'batter':                            # 'battered', 'battered 3 high': a sloped foot a block out
+            if 'batter' in got:
+                _err(src, n, f"'{p}' is extra: say the batter once, like 'walls: stone bricks, battered'")
+            got['batter'] = battered_rows(src, n, p, m)
+            continue
         if kind in ('crown', 'corbels'):              # the band at the top of the walls, on its corbels
             if kind in got:
                 _err(src, n, f"'{p}' is extra: the walls have one band at the top, on one course of corbels")
@@ -175,7 +184,15 @@ def read_walls(src, n, value):
             _err(src, n, "the corbels are said twice: keep one")
         crown = crown[:2] + (got['corbels'],)
     return (_block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered, got.get('band'),
-            got.get('posts'), opened, not beamless, beam, crown, got.get('buttresses'))
+            got.get('posts'), opened, not beamless, beam, crown, got.get('buttresses'), got.get('batter'))
+
+
+def battered_rows(src, n, p, m):
+    """'battered 3 high' (matched by BATTER) -> its rows, the stair on top among them."""
+    rows = int(m[1] or m[2] or BATTER_ROWS)
+    if rows < 1:
+        _err(src, n, f"'{p}': a batter is at least 1 high, its stair alone, like 'battered 1 high'")
+    return rows
 
 
 def read_corners(src, n, value):
@@ -255,7 +272,7 @@ def dress_box(box, got, theme, fail):
     are weathered: each the file's, else the theme's. Walls upstairs written
     in the file need an upstairs, and walls the file calls weathered a block
     with cracked or mossy kinds (the theme's weathering takes where it can)."""
-    said = got.get('walls', (None,) * 6 + ((), True, None, None, None))
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
     box.walls, box.foot, box.upstairs = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
     box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
     floor, themed = got.get('floor', (None, None, 1, None)), theme.get('floor', (None, None))
@@ -280,6 +297,7 @@ def dress_box(box, got, theme, fail):
     box.corbels = box.walls if box.corbels is True else box.corbels or ''
     box.buttresses, box.buttress_every = said[10] or ('', 0)
     box.buttresses = box.buttresses or (box.walls if box.buttress_every else '')
+    box.batter = said[11] or 0
     if len(box.open) == 4:                              # open all round: no foot, on the ground
         box.foot = '' if said[1] is None else box.foot
         box.floor = '' if floor[0] is None else box.floor

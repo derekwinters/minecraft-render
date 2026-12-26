@@ -1,0 +1,25 @@
+# The timber covered bridge in Mason: the long span of the Python timber
+# bridge (bridge_kit.py, timber_bridge.py LONG_CLEAR 39, LONG_PIERS 2)
+# without the river and its banks, the abutments' wings and caps, the
+# piers' cutwaters and caps, the sill logs and stringer, the braces, the
+# tie beams, the portal lintels and gable infill, the step and lantern
+# posts. A spruce deck 45 long and 5 wide, its walking level 4 over the
+# water, on two stone brick piers 3 thick and stone ends as long, a
+# spruce fence along both edges, and on the deck its cover: walls open on
+# stripped spruce log posts every 4 under a dark oak log plate, a dark
+# oak gable over them. Its frame is the Python's moved 5 along x and 5
+# across (deck x 5..49, z 5..9 is its x 0..44, z 0..4); y 0 is the
+# water's top row plus one, as the Python's. Sources: bridge_kit.py's
+# constants, named on each line.
+site: 4x1 chunks
+at: 5 from left, 5 from front           # x0 0, deck z 0..DECK_W-1
+bridge: 45 long, 5 wide, 4 high         # L = LONG_CLEAR 39 + 2 x ABUT_LEN 3; DECK_W 5; DECK_Y 3, walking at 4
+walls: stone bricks, cobblestone at the foot   # ABUTMENT stone bricks on a FOOTING of cobblestone
+floor: spruce                           # DECK spruce planks
+piers: 2, 3 thick                       # LONG_PIERS 2, PIER_W 3: bays of 11, ends ABUT_LEN 3
+walk: railed with spruce fence          # RAIL: spruce fence on the deck's edge planks
+cover box: 45 wide, 5 deep, 4 tall      # the truss sides: WALL_H 4 from the walking level, the plate included
+cover at: on the bridge                 # on the deck, walking level y 4
+cover walls: open, dark oak log beam, stripped spruce log posts every 4   # POST every POST_EVERY 4; PLATE dark oak log
+cover corners: stripped spruce logs     # the end posts
+cover roof: gable, dark oak             # ROOF dark oak stairs, EAVE_OUT and GABLE_OUT 1

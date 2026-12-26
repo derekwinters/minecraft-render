@@ -1,0 +1,12 @@
+# Refinement after step 94: a battered field face and towers ('walls: ...,
+# battered', 'tower: ..., battered 1 high'): the step 93 wall with the
+# batter along its field face between the buttresses, a block clear of
+# each tower and of the passage, and each tower ringed by a batter 1 high,
+# its stairs alone.
+site: 2x1 chunks
+wall run: 24 long, 4 thick, 6 tall
+walls: stone bricks, cobblestone at the foot, buttresses every 6, battered
+floor: spruce, 2 thick
+walk: crenellated, corbelled 1 out, railed
+tower: both ends, 5 wide, 2 storeys, standing out, crenellated, battered 1 high
+passage: 4 wide, 4 tall, arched, portcullis

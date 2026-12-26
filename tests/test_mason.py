@@ -5146,6 +5146,183 @@ class RefinementAfterStep93(unittest.TestCase):
         self.assertEqual(plain.box.buttresses, '')
 
 
+class Step94BatteredFoot(unittest.TestCase):
+    """A battered foot a block out round a box's walls."""
+    def test_round_the_box(self):
+        b = compile_file(os.path.join(STEPS, 'step94_battered_foot.mason'))
+        x, w = b.box, b.world
+        self.assertEqual(x.batter, 2)
+        self.assertEqual(w.get(x.x0, 0, x.z0 - 1).name, 'cobblestone')      # a full row
+        top = w.get(x.x0, 1, x.z0 - 1)
+        self.assertEqual((top.name, top.props), ('cobblestone_stairs', {'facing': '+z', 'half': 'bottom'}))
+        self.assertEqual(w.get(x.x1 + 1, 1, x.z0 + 2).props['facing'], '-x')  # its back to the right wall
+        self.assertIsNone(w.get(x.x0, 2, x.z0 - 1))
+        for dx, _, dz in b.door.cells:                                      # none in front of the door
+            self.assertIsNone(w.get(dx, 0, dz - 1))
+
+    def test_reading(self):
+        from blockrender.mason.walls import read_walls
+        for text, rows in (('battered', 2), ('battered 3 high', 3), ('a battered foot 1 high', 1),
+                           ('with a battered plinth', 2), ('stone bricks, batter 2 high', 2)):
+            self.assertEqual(read_walls('t', 1, text)[11], rows, text)
+        self.assertIsNone(read_walls('t', 1, 'stone bricks')[11])
+
+    def test_errors(self):
+        for text, msg in (('box: 9 wide, 5 deep, 4 tall\nwalls: battered, battered 3 high\n', 'once'),
+                          ('box: 9 wide, 9 deep, 4 tall\nplan: round\nwalls: battered\nroof: flat, oak\n',
+                           'square box'),
+                          ('box: 9 wide, 5 deep, 4 tall\nsunk: 1 block\nwalls: battered\n', 'on the ground'),
+                          ('box: 9 wide, 9 deep, 4 tall\nstoreys: 2\ntower: front left, 3 wide, 3 storeys, '
+                           'battered\n', "tower's foot")):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep94(unittest.TestCase):
+    """A battered field face, clear of the towers and the passage, and towers ringed by a stair."""
+    def test_field_face_and_towers(self):
+        b = compile_file(os.path.join(STEPS, 'step94b_battered_wall_and_towers.mason'))
+        x, w = b.box, b.world
+        (left, tw), (right, _) = b.towers
+        self.assertEqual(tw.batter, 1)
+        z = x.z0 - 1
+        self.assertIsNone(w.get(left.x1 + 1, 1, z))                         # a block clear of the tower
+        self.assertEqual(w.get(left.x1 + 3, 1, z).name, 'cobblestone_stairs')
+        self.assertEqual(w.get(left.x1 + 3, 0, z).name, 'cobblestone')
+        for px, pz in b.passage.cells:                                      # none in front of the passage
+            if pz == x.z0:
+                self.assertIsNone(w.get(px, 0, z))
+        ring = w.get(left.x0 - 1, 0, left.z0 + 2)                           # the tower's ring: its stair alone
+        self.assertEqual((ring.name, ring.props['facing']), ('cobblestone_stairs', '+x'))
+        self.assertIsNone(w.get(left.x0 - 1, 1, left.z0 + 2))
+
+
+class Step95Bridge(unittest.TestCase):
+    """A bridge: a deck on a solid body with arches through it."""
+    def test_on_arches(self):
+        b = compile_file(os.path.join(STEPS, 'step95_bridge_on_arches.mason'))
+        x, w, a = b.box, b.world, b.arches
+        self.assertEqual((x.width, x.depth, x.height), (41, 5, 7))
+        self.assertEqual(a.spans, [(x.x0 + 4, x.x0 + 12), (x.x0 + 16, x.x0 + 24), (x.x0 + 28, x.x0 + 36)])
+        self.assertEqual(w.get(x.x0 + 3, 6, x.z0 + 2).name, 'smooth_stone')     # the deck's row
+        self.assertEqual(w.get(x.x0 + 3, 2, x.z0 + 2).name, 'stone_bricks')     # a solid end
+        mid = x.x0 + 8
+        self.assertIsNone(w.get(mid, 3, x.z0 + 2))                              # open to its crown, 3 under the walk
+        self.assertEqual(w.get(mid, 4, x.z0).name, 'polished_diorite')          # its ring on the face
+        self.assertEqual(w.get(mid, 4, x.z0 + 2).name, 'stone_bricks')
+        st = w.get(x.x0 + 4, 2, x.z0 + 2)                                       # a step of the soffit
+        self.assertEqual((st.name, st.props), ('stone_brick_stairs', {'facing': '-x', 'half': 'top'}))
+        self.assertEqual(w.get(x.x0, 7, x.z0).name, 'stone_brick_wall')          # the rail on both edges
+        self.assertEqual(w.get(x.x0, 7, x.z1).name, 'stone_brick_wall')
+
+    def test_arch_top(self):
+        from blockrender.mason.bridge import arch_top
+        self.assertEqual([arch_top(17, 4, i) for i in range(9)], [1, 2, 3, 4, 4, 4, 4, 4, 4])
+        self.assertEqual([arch_top(17, 4, i) for i in range(17)], [arch_top(17, 4, 16 - i) for i in range(17)])
+
+    def test_errors(self):
+        for text, msg in (('site: 2x1 chunks\nbridge: 20 long, 5 wide, 6 high\n', 'what carries'),
+                          ('site: 2x1 chunks\nbridge: 20 long, 5 wide, 6 high\narches: 2, 12 wide\n', 'at least'),
+                          ('site: 2x1 chunks\nbridge: 20 long, 5 wide, 6 high\narches: 1, 9 wide\npiers: 1\n', 'keep one'),
+                          ('site: 2x1 chunks\nbridge: 20 long, 5 wide, 6 high\narches: 1, 9 wide\nroof: gable, oak\n', 'no roof'),
+                          ('box: 9 wide, 5 deep, 4 tall\npiers: 2\n', "'bridge:' line"),
+                          ('bridge: 20 long, 5 wide\n', 'how high')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep95(unittest.TestCase):
+    """A covered bridge: piers, and a building open on posts standing on the deck."""
+    def test_on_piers_covered(self):
+        b = compile_file(os.path.join(STEPS, 'step95b_covered_bridge_on_piers.mason'))
+        x, w, p = b.box, b.world, b.piers
+        self.assertEqual(p.spans, [(x.x0 + 10, x.x0 + 12), (x.x0 + 20, x.x0 + 22)])   # bays of 7, ends 3
+        self.assertEqual(p.ends, [(x.x0, x.x0 + 2), (x.x1 - 2, x.x1)])
+        self.assertIsNone(w.get(x.x0 + 6, 1, x.z0 + 2))                        # a bay, open under the deck
+        self.assertEqual(w.get(x.x0 + 11, 0, x.z0).name, 'cobblestone')         # a pier's foot
+        self.assertEqual(w.get(x.x0 + 11, 2, x.z0 + 2).name, 'stone_bricks')
+        cover = b.others['cover']
+        self.assertEqual((cover.box.x0, cover.box.z0, cover.box.base), (x.x0, x.z0, 4))
+        self.assertEqual(w.get(x.x0 + 4, 5, x.z0).name, 'stripped_spruce_log')   # a post every 4
+        self.assertEqual(w.get(x.x0 + 2, 4, x.z0).name, 'spruce_fence')          # the rail between
+        self.assertEqual(w.get(x.x0 + 2, 7, x.z0).name, 'dark_oak_log')          # the beam
+
+    def test_piers_apart(self):
+        b = compile_text('site: 2x1 chunks\nbridge: 30 long, 5 wide, 4 high\npiers: 1, 2 thick, 10 apart\n')
+        x = b.box
+        self.assertEqual(b.piers.spans, [(x.x0 + 14, x.x0 + 15)])
+        self.assertEqual(b.piers.ends, [(x.x0, x.x0 + 3), (x.x1 - 3, x.x1)])
+
+
+class Step96CropPlots(unittest.TestCase):
+    """A yard on its own, with crop plots in pairs round water."""
+    def test_the_strip(self):
+        b = compile_file(os.path.join(STEPS, 'step96_crop_plots.mason'))
+        w, p = b.world, b.plots
+        self.assertEqual(len(p.cells), 8)
+        self.assertEqual(sorted({x for x, _ in p.water}), [5, 10, 16, 21])          # a channel in each pair
+        self.assertEqual(sorted({x for x, _ in p.paths}), [13])                     # after the fourth plot
+        self.assertEqual((w.get(3, -1, 4).name, w.get(3, 2, 4).name), ('sand', 'sugar_cane'))   # 3 tall
+        self.assertIsNone(w.get(3, 3, 4))
+        self.assertEqual((w.get(8, -1, 4).name, w.get(8, 0, 4).name), ('farmland', 'wheat'))
+        self.assertEqual(w.get(6, 0, 4).name, 'cactus')                             # every other block
+        self.assertIsNone(w.get(7, 0, 4))
+        self.assertEqual(w.get(22, -1, 9).name, 'soul_sand')
+        self.assertEqual(b.yard.gap, [(15, 1), (16, 1)])
+        self.assertEqual(w.get(15, 0, 1).name, 'oak_fence_gate')
+
+    def test_errors(self):
+        for text, msg in (('yard: grass\nplots: 2 wide, 4 deep\n', 'crop'),
+                          ('yard: grass\nplots: 2 wide, wheat\n', 'how wide and deep'),
+                          ('yard: grass\nplots: 2 wide, 4 deep, a path every 3 plots, wheat\n', 'even'),
+                          ('yard: grass, path to the door\nplots: 2 wide, 4 deep, wheat\n', "'paths:'"),
+                          ('yard: grass\nplots: 2 wide, 4 deep, 15 from left, wheat, oats\n', "oats"),
+                          ('yard: grass\nplots: 2 wide, 4 deep, 14 from left, wheat, carrots\n', 'off the site'),
+                          ('box: 7 wide, 5 deep, 4 tall\nplots: 2 wide, 4 deep, 5 from left, 6 from front, wheat\n',
+                           'run into')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep96(unittest.TestCase):
+    """Fenced pens one behind the other, and paths, in a yard."""
+    def test_pens(self):
+        b = compile_file(os.path.join(STEPS, 'step96b_pens.mason'))
+        w, pe = b.world, b.pens
+        self.assertEqual(pe.boxes, [(5, 11, 6, 9), (5, 11, 11, 15), (5, 11, 17, 22)])   # sharing a fence row
+        self.assertEqual(pe.gate_cells, [(4, 6), (4, 11), (4, 17)])
+        self.assertEqual(w.get(4, 0, 11).name, 'oak_fence_gate')
+        self.assertEqual(w.get(8, 0, 10).name, 'oak_fence')                          # the shared row
+        self.assertEqual(w.get(8, -1, 8).name, 'grass_block')
+        self.assertEqual(w.get(2, -1, 20).name, 'dirt_path')                         # the path down the left
+        pen = compile_text('yard: grass\npens: 3 wide, 2 deep, 4 from left, 4 from front, gates at the front\n').pens
+        self.assertEqual(pen.gate_cells, [(6, 4)])
+
+
+class Step97Paths(unittest.TestCase):
+    """Straight paths with edge rows and lantern posts."""
+    def test_crossing(self):
+        b = compile_file(os.path.join(STEPS, 'step97_paths.mason'))
+        w, pa = b.world, b.paths
+        self.assertEqual(w.get(5, -1, 16).name, 'polished_andesite')                # the walk
+        self.assertEqual(w.get(5, -1, 14).name, 'stone_bricks')                     # an edge row
+        self.assertEqual(w.get(16, -1, 14).name, 'polished_andesite')               # the crossing, all walk
+        self.assertEqual((w.get(10, 0, 14).name, w.get(10, 2, 14).name), ('stone_brick_wall', 'lantern'))
+        self.assertEqual(w.get(10, 0, 18).name, 'stone_brick_wall')                 # its pair across
+        self.assertFalse([c for c in pa.lanterns if 13 <= c[0] <= 19 and 13 <= c[1] <= 19])   # none at the crossing
+        self.assertTrue(all(x % 10 == 0 or z % 10 == 0 for x, z in pa.lanterns))
+
+    def test_errors(self):
+        for text, msg in (('paths: 3 wide\n', 'where each runs'), ('paths: across 3 from front\n', 'how wide'),
+                          ('paths: 3 wide, across 3 from front, lantern posts every 1\n', 'at least 2')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

@@ -127,6 +127,9 @@ def load_theme(path):
         if word == 'walls' and look[10]:
             _err(src, n, "a theme gives the walls' blocks, and the house says what it has: buttresses go in the "
                          "house's own 'walls:' line")
+        if word == 'walls' and look[11]:
+            _err(src, n, "a theme gives the walls' blocks, and the house says what it has: a batter goes in the "
+                         "house's own 'walls:' line")
         if word == 'walls' and (look[4] or look[5]):
             _err(src, n, f"a theme gives the walls' blocks, and the house says what it has: the "
                          f"{'band' if look[4] else 'posts'} go{'es' if look[4] else ''} in the house's own 'walls:' line")

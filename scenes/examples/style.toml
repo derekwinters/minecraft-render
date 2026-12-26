@@ -2358,6 +2358,118 @@ exports = [
   { glob = "out/mason_step93b_buttresses_on_a_box_3d/mason_step93b_buttresses_on_a_box_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
+[[render]]
+id = "mason-step94-battered-foot"
+title = "Mason step 94: a battered foot"
+scene = "mason/step94_battered_foot.mason"
+outputs = [
+  { glob = "out/mason_step94_battered_foot_iso.png", caption = "Isometric view: the step 93b hall on a battered foot, a row of cobblestone and a row of its stairs a block out all round" },
+  { glob = "out/mason_step94_battered_foot_front.png", caption = "Front elevation with rulers: the batter at y 0 and 1, none in front of the door" },
+  { glob = "out/mason_step94_battered_foot_top.png", caption = "Plan from above, chunk edges dashed: the batter a block out round the walls" },
+]
+exports = [
+  { glob = "out/mason_step94_battered_foot_3d/mason_step94_battered_foot_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step94_battered_foot_3d/mason_step94_battered_foot.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step94_battered_foot_3d/mason_step94_battered_foot*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step94_battered_foot_3d/mason_step94_battered_foot_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step94b-battered-wall-and-towers"
+title = "Mason step 94b: a battered wall and towers"
+scene = "mason/step94b_battered_wall_and_towers.mason"
+outputs = [
+  { glob = "out/mason_step94b_battered_wall_and_towers_iso.png", caption = "Isometric view: the step 93 wall battered along its field face between the buttresses, each tower ringed by a stair" },
+  { glob = "out/mason_step94b_battered_wall_and_towers_front.png", caption = "Front elevation with rulers: the batter a block clear of each tower and of the passage" },
+  { glob = "out/mason_step94b_battered_wall_and_towers_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step94b_battered_wall_and_towers_3d/mason_step94b_battered_wall_and_towers_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step94b_battered_wall_and_towers_3d/mason_step94b_battered_wall_and_towers.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step94b_battered_wall_and_towers_3d/mason_step94b_battered_wall_and_towers*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step94b_battered_wall_and_towers_3d/mason_step94b_battered_wall_and_towers_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step95-bridge-on-arches"
+title = "Mason step 95: a bridge on arches"
+scene = "mason/step95_bridge_on_arches.mason"
+outputs = [
+  { glob = "out/mason_step95_bridge_on_arches_iso.png", caption = "Isometric view: a deck 41 long on a stone body with three arches 9 wide, ringed with polished diorite, a wall rail on both edges" },
+  { glob = "out/mason_step95_bridge_on_arches_front.png", caption = "Front elevation with rulers: each opening a half ellipse stepped with upside-down stairs, its crown 3 under the walk" },
+  { glob = "out/mason_step95_bridge_on_arches_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step95_bridge_on_arches_3d/mason_step95_bridge_on_arches_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step95_bridge_on_arches_3d/mason_step95_bridge_on_arches.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step95_bridge_on_arches_3d/mason_step95_bridge_on_arches*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step95_bridge_on_arches_3d/mason_step95_bridge_on_arches_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step95b-covered-bridge-on-piers"
+title = "Mason step 95b: a covered bridge on piers"
+scene = "mason/step95b_covered_bridge_on_piers.mason"
+outputs = [
+  { glob = "out/mason_step95b_covered_bridge_on_piers_iso.png", caption = "Isometric view: a spruce deck on two stone piers, and on it a building open on posts every 4 under a dark oak gable" },
+  { glob = "out/mason_step95b_covered_bridge_on_piers_front.png", caption = "Front elevation with rulers: the piers and ends 3 thick, the bays between equal" },
+  { glob = "out/mason_step95b_covered_bridge_on_piers_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+exports = [
+  { glob = "out/mason_step95b_covered_bridge_on_piers_3d/mason_step95b_covered_bridge_on_piers_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step95b_covered_bridge_on_piers_3d/mason_step95b_covered_bridge_on_piers.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step95b_covered_bridge_on_piers_3d/mason_step95b_covered_bridge_on_piers*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step95b_covered_bridge_on_piers_3d/mason_step95b_covered_bridge_on_piers_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step96-crop-plots"
+title = "Mason step 96: crop plots in a yard"
+scene = "mason/step96_crop_plots.mason"
+outputs = [
+  { glob = "out/mason_step96_crop_plots_iso.png", caption = "Isometric view: a yard with no building, eight crop plots in pairs either side of a water channel, a path between every four" },
+  { glob = "out/mason_step96_crop_plots_front.png", caption = "Front elevation with rulers: sugar cane 3 tall, the rest a block" },
+  { glob = "out/mason_step96_crop_plots_top.png", caption = "Plan from above, chunk edges dashed: the strip from x 3, the fence along the front and left, the gate at x 15 and 16" },
+]
+exports = [
+  { glob = "out/mason_step96_crop_plots_3d/mason_step96_crop_plots_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step96_crop_plots_3d/mason_step96_crop_plots.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step96_crop_plots_3d/mason_step96_crop_plots*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step96_crop_plots_3d/mason_step96_crop_plots_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step96b-pens"
+title = "Mason step 96b: pens in a yard"
+scene = "mason/step96b_pens.mason"
+outputs = [
+  { glob = "out/mason_step96b_pens_iso.png", caption = "Isometric view: three fenced pens one behind the other, sharing the fence between two, a gate in each one's left fence" },
+  { glob = "out/mason_step96b_pens_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step96b_pens_top.png", caption = "Plan from above, chunk edges dashed: the pens 7 wide inside, 4, 5 and 6 deep, the dirt path across the front and down the left" },
+]
+exports = [
+  { glob = "out/mason_step96b_pens_3d/mason_step96b_pens_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step96b_pens_3d/mason_step96b_pens.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step96b_pens_3d/mason_step96b_pens*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step96b_pens_3d/mason_step96b_pens_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "mason-step97-paths"
+title = "Mason step 97: paths"
+scene = "mason/step97_paths.mason"
+outputs = [
+  { glob = "out/mason_step97_paths_iso.png", caption = "Isometric view: two paths 5 wide crossing, edge rows of stone bricks, lantern posts in pairs every 10" },
+  { glob = "out/mason_step97_paths_front.png", caption = "Front elevation with rulers: each post 2 rows of stone brick wall and a lantern" },
+  { glob = "out/mason_step97_paths_top.png", caption = "Plan from above, chunk edges dashed: no posts at the crossing" },
+]
+exports = [
+  { glob = "out/mason_step97_paths_3d/mason_step97_paths_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/mason_step97_paths_3d/mason_step97_paths.litematic", caption = "Litematica schematic" },
+  { glob = "out/mason_step97_paths_3d/mason_step97_paths*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step97_paths_3d/mason_step97_paths_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

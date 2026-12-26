@@ -1,0 +1,12 @@
+# Step 95: a bridge ('bridge: 41 long, 5 wide, 7 high', 'arches: 3, 9
+# wide'): a deck 41 long and 5 wide, its walking level 7 over the ground,
+# on a solid body of stone bricks with 3 arched openings 9 wide through it
+# on piers 3 thick, the ends left over solid; each opening's top a half
+# ellipse stepped with upside-down stairs, ringed with polished diorite on
+# both faces; a stone brick wall rail along both edges of the deck.
+site: 3x1 chunks
+bridge: 41 long, 5 wide, 7 high
+walls: stone bricks
+floor: smooth stone
+arches: 3, 9 wide, polished diorite
+walk: railed

@@ -61,7 +61,8 @@ BESIDE = (r"(?:on the )?(right|left) of the house|(behind) the house|against the
           r"|beside the house,? (?:on the )?(right|left)|at the back of the house")
 
 
-ON_ROOF = r"on (?:the |top of the )?(?:house'?s? )?(?:flat )?(?:roof|deck)(?:'?s deck| deck)?|on top of the house"
+ON_ROOF = (r"on (?:the |top of the )?(?:house'?s? |bridge'?s? )?(?:flat )?(?:roof|deck)(?:'?s deck| deck)?|on top of the house"
+           r"|on (?:the |top of the )?bridge")   # on a bridge, its deck
 
 
 def read_at(src, n, value):

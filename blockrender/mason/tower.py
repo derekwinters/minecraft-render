@@ -32,7 +32,7 @@ from dataclasses import dataclass
 
 from .box import Box, build_shell
 from .geometry import _door_spot, _spread, _storey, _walls
-from .walls import build_band
+from .walls import BATTER, battered_rows, build_band
 from .reading import OUT, _block, _err, _flag, _no_stray_not, _phrases, _sizes, _spot
 from ..palette import PALETTE, STAIRS_FOR
 from .roof import CRENELLATED, Roof, _roof_on, _spire_on, check_spire, crenellate
@@ -71,6 +71,7 @@ class Tower:
     out: bool = False     # standing a block out of both walls, from the ground: the corner in its middle
     crenellated: bool = False   # a flat top with merlons on its rim, not a hip roof or a spire
     out_by: int = 1       # standing out this many blocks (`standing 2 out`; on a wall run only so far)
+    batter: int = 0       # a battered foot a block out round it, this many rows, a stair on top; 0 none
 
     right = property(lambda self: 'right' in self.place)
     back = property(lambda self: 'back' in self.place)
@@ -97,7 +98,16 @@ def read_tower(src, n, value):
     example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', [], 0, []
     spire, value = _flag(src, n, value, ('spire', 'with a spire', 'a spire', 'spire roof', 'cone', 'spired'))
     outside, value = _flag(src, n, value, OUTSIDE)
-    out_by, parts = 1, []
+    out_by, parts, batter = 1, [], 0
+    for p in _phrases(value):                          # 'battered 2 high': a sloped foot round it
+        if m := re.fullmatch(BATTER, p):
+            if batter:
+                _err(src, n, f"'{p}' is extra: say the batter once, like 'tower: every corner, 8 wide, 2 storeys, "
+                             f"standing 2 out, battered'")
+            batter = battered_rows(src, n, p, m)
+            continue
+        parts.append(p)
+    value, parts = ', '.join(parts), []
     for p in _phrases(value):                          # 'standing 2 out': how far
         m = re.fullmatch(r'(?:standing|sticking) (\d+)(?: blocks?)? out(?: of the walls?| of the field face)?', p)
         if m and not int(m[1]):
@@ -155,6 +165,7 @@ def read_tower(src, n, value):
                      f": keep one")
     if crenellated and spire:
         _err(src, n, "a tower has a crenellated top or a spire: keep one")
+
     if corbel_block and not corbelled:
         _err(src, n, "the corbels carry a corbelled turret: write it like 'tower: front left, 3 wide, 6 tall, corbelled'")
     if tall and storeys:
@@ -166,7 +177,8 @@ def read_tower(src, n, value):
     where = sorted(where, key=PLACES.index)
     return Tower(where[0], _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire),
                  outside=bool(outside), places=tuple(where) if len(where) > 1 else (), corbelled=bool(corbelled),
-                 tall=tall, corbel_block=corbel_block, out=bool(out), crenellated=bool(crenellated), out_by=out_by)
+                 tall=tall, corbel_block=corbel_block, out=bool(out), crenellated=bool(crenellated), out_by=out_by,
+                 batter=batter)
 
 
 def rows_of(tower):

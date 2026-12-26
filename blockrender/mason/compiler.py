@@ -26,6 +26,8 @@ from dataclasses import dataclass, field
 
 from ..world import World
 from .balcony import Balcony, build_balcony
+from . import bridge as BR
+from .batter import batter_box, batter_run, batter_towers, openings
 from .box import Box, build_shell, build_terraces, check_half_storey, check_set_back
 from .cellar import build_cellar, lay_out_cellar
 from .chimney import Chimney, build_chimney, check_cap, clearance, place_chimney
@@ -50,6 +52,9 @@ from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_w
 from .plan import check_plan, check_plan_door
 from .others import check_on_roof, check_other, footprint, in_order, open_between, stand_beside
 from .words import parse
+from . import plots as PL
+from ..palette import PALETTE
+from .geometry import _fence
 from . import wallrun as RUN
 from .walls import UPPER_FLOOR_BLOCK
 from .yard import Yard, build_fence, build_path, build_yard_ground, fence_to, lay_out_walks, lay_out_yard
@@ -92,6 +97,12 @@ class Build:
     walk: object = None   # the walk on a wall run's top (wallrun.Walk)
     towers: list = field(default_factory=list)   # a wall run's towers: (their Box, their Tower) each
     passage: object = None   # a gate passage through the wall run or the box (passage.Passage)
+    bridge: object = None    # a bridge (`bridge:`, bridge.Bridge) in place of a box; `box` is then its deck's bounds
+    arches: object = None    # the arches under a bridge (bridge.Arches)
+    piers: object = None     # the piers under a bridge (bridge.Piers)
+    plots: object = None     # crop plots in the yard (plots.Plots)
+    pens: object = None      # fenced pens in the yard (plots.Pens)
+    paths: object = None     # straight paths across the yard (plots.Paths)
 
 
 def compile_text(text, src='<text>', folder=None):
@@ -105,9 +116,13 @@ def compile_text(text, src='<text>', folder=None):
     line = {word: fact[0] for word, fact in facts.items()}
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder))
-    if 'box' not in facts and 'wall run' not in facts:
-        raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', or a "
-                         f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall'")
+    if not {'box', 'wall run', 'bridge'} & set(facts) and {'yard', 'plots', 'pens', 'paths'} & set(facts) \
+            and not groups:
+        return _grounds(src, facts, looks, name)
+    if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts:
+        raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
+                         f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
+                         f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
     site = facts['site'][1] if 'site' in facts else Site(CHUNK, CHUNK)
     house, ground = _house(src, facts, looks, name, site)
     others = {}
@@ -126,7 +141,79 @@ def compile_text(text, src='<text>', folder=None):
         walled = build_fence(src, line['yard'], w, site, box, yard, boxes)
         if walled and box.weathered:                    # the yard's wall, weathered with the house
             weather_walls(w, box, house.wing, walled)
+    _yard_parts(src, facts, house, looks)
     return house
+
+
+def _yard_parts(src, facts, b, looks):
+    """The plots, pens and paths in the yard (plots.py), on ground no
+    building or fence stands on."""
+    got = {word: facts[word][1] for word in ('plots', 'pens', 'paths') if word in facts}
+    if not got:
+        return
+    w, site, yard = b.world, b.site, b.yard
+    taken = {(x, z) for (x, y, z) in w.blocks if 0 <= y <= 2}
+
+    def keep_out(word):
+        ring = set(yard.ring) if word == 'pens' and yard else set()   # a pen's fence may be the yard's
+
+        def check(x, z):
+            if not (0 <= x < site.width and 0 <= z < site.depth):
+                _err(src, facts[word][0], f"the {word} run off the site at x = {x}, z = {z}: move them, or make "
+                                          f"the site bigger")
+            if (x, z) in taken - ring:
+                _err(src, facts[word][0], f"the {word} run into what stands at x = {x}, z = {z}: move them")
+        return check
+    path_block = yard.path_block if yard else 'dirt_path'
+    if 'paths' in got:
+        lo = yard.lane if yard else 0
+        PL.build_paths(w, site, got['paths'], got['paths'].block or path_block,
+                       (lo, site.width - 1 - lo, site.depth - 1 - lo))
+    if 'plots' in got:
+        PL.build_plots(w, got['plots'], path_block, keep_out('plots'))
+    if 'pens' in got:
+        pens = got['pens']
+        fence = pens.fence or (yard.fence_block if yard and yard.fence == 'fence' and yard.fence_block else
+                               _fence(looks['patio'][0] if 'patio' in looks else 'oak_planks'))
+        wood = fence.removesuffix('_fence')
+        PL.build_pens(w, pens, fence, wood + '_fence_gate' if wood + '_fence_gate' in PALETTE else 'oak_fence_gate',
+                      keep_out('pens'))
+    b.plots, b.pens, b.paths = got.get('plots'), got.get('pens'), got.get('paths')
+
+
+def _grounds(src, facts, looks, name):
+    """A site with a yard and no building: its ground, lane and fence, then
+    its plots, pens and paths -> a Build whose box is the yard's inside."""
+    got = {word: fact[1] for word, fact in facts.items()}
+    line = {word: fact[0] for word, fact in facts.items()}
+    for word in got:
+        if word not in ('theme', 'site', 'yard', 'plots', 'pens', 'paths'):
+            _err(src, line[word], f"a {word} belongs to a building: add a 'box:' line, or leave the {word} out")
+    theme = {word: look for word, (look, _) in looks.items()}
+    site = got.get('site') or Site(CHUNK, CHUNK)
+    yard = got.get('yard') or Yard()
+    if yard.path:
+        _err(src, line['yard'], "a yard's path goes to a front door: with no building, lay paths with 'paths:', "
+                                "like 'paths: 3 wide, across 4 from front'")
+    if yard.to:
+        _err(src, line['yard'], f"there is no {yard.to} for the fence to run to: the site has no building")
+    lo = yard.lane
+    box = Box(site.width - 2 * lo, site.depth - 2 * lo, 1)
+    box.x0, box.z0 = lo, lo
+    box.walls, box.foot = theme['walls'][0] or 'stone_bricks', theme['walls'][1] or ''
+    mid = site.width // 2
+    if 'yard' in line:
+        lay_out_yard(src, line['yard'], site, yard, [mid - 1, mid], lo - 1, theme['patio'])
+    w = World()
+    lay_ground(w, site, box, 0)
+    build_yard_ground(w, site, yard)
+    if yard.fence:
+        build_fence(src, line['yard'], w, site, box, yard)
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, theme=name,
+              themed=given_by_theme({}, theme, looks, name, None), yard=yard if 'yard' in line else None)
+    _yard_parts(src, facts, b, looks)
+    return b
 
 
 def _house(src, facts, looks, name, site, title='', house=None, others=None):
@@ -144,6 +231,12 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     themed = given_by_theme(got, theme, looks, name, fail)
     if 'wall run' in got:                               # a wall, not a box (wallrun.py)
         return _wall_run(src, facts, got, line, theme, themed, name, site, title, house, others, fail)
+    if 'bridge' in got:                                 # a deck on arches or piers (bridge.py)
+        return _bridge(src, facts, got, line, theme, themed, name, site, title, house, others, fail)
+    for word in ('arches', 'piers'):
+        if word in got:
+            fail(word, f"{word} carry a bridge's deck: write a 'bridge:' line, like '{BR.EXAMPLE}', in place of "
+                       f"the box")
     _box_towers(got, fail)
 
     # ---- Lay out: the box and its wing, and where they stand.
@@ -155,9 +248,16 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
             fail('at', "the house stands on its own: say where, like 'at: 4 from left, 5 from front' or "
                        "'at: back right'; 'right of the house', 'against the house' and 'on the roof' are for a "
                        "second building")
-        if on_roof:
+        if on_roof and house.bridge:                    # on the bridge's deck, in its middle
+            hb = house.box
+            if box.width > hb.width or box.depth > hb.depth:
+                fail('box', f"it stands on the bridge's deck, {hb.width} x {hb.depth}: make it no bigger")
+        elif on_roof:
             check_on_roof(house, box, fail)
-        if isinstance(at, Against):
+        if on_roof and house.bridge:
+            got['at'] = (house.box.x0 + (house.box.width - box.width) // 2,
+                         house.box.z0 + (house.box.depth - box.depth) // 2)
+        elif isinstance(at, Against):
             got['at'] = against((house if at.who == 'house' else others[at.who]).box, box, at)
         else:
             got['at'] = beside(house.box, box, at)
@@ -182,8 +282,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         join_wing(site, box, wing, fail)
     plinth, sunk = got.get('raised'), got.get('sunk', 0)
     set_floor_level(box, wing, plinth, sunk, line, fail)
-    if on_roof:                                         # its floor the deck's slabs
-        box.base = house.roof.ridge_y + 1
+    if on_roof:                                         # its floor the deck's slabs, or the bridge's deck
+        box.base = house.box.height if house.bridge else house.roof.ridge_y + 1
     lay_out_cellar(box, got.get('cellar'), sunk, line, fail)
 
     # ---- Lay out: room on the site for the patio, every step and the chimney.
@@ -336,6 +436,13 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
             fail('chimney', 'the chimney would come up through a dormer: put it in another corner, or '
                             'make the box deeper')
         build_chimney(w, box, ch, roof, cap)
+    if box.batter or tower and tower.batter:            # round the foot, clear of what stands there
+        check_batter(box, wing, tower, sunk, fail)
+        if box.batter:
+            batter_box(w, box, (door.cells if door else []), passage)
+        if tower and tower.batter:
+            batter_towers(w, [(tb, tower) for tb in tower.boxes or [tower.box]], box.foot or box.walls,
+                          openings(door.cells if door else [], passage, box.base))
     if windows:                                         # nothing built into an open window
         open_holes(w, windows)
     if box.weathered:                                   # the walls' blocks round the house's edge
@@ -345,6 +452,16 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
                  themed=themed, yard=yard, title=title, on_roof=on_roof, at=at, passage=passage), ground
+
+
+def check_batter(box, wing, tower, sunk, fail):
+    """A batter goes round a square box on the ground, or a tower standing on it."""
+    if box.batter and (box.shape or wing or box.open or sunk):
+        fail('walls', "a batter goes round a square box's walls on the ground so far: leave out the "
+                      f"{'plan' if box.shape else 'wing' if wing else 'open walls' if box.open else 'sunk line'}")
+    if tower and tower.batter and not (tower.out or tower.outside):
+        fail('tower', "a batter goes round a tower's foot on the ground: stand it 'outside' or 'standing out' "
+                      "(a tower in the box's corner has the box's walls' batter)")
 
 
 def _box_towers(got, fail):
@@ -372,7 +489,7 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
         if word not in RUN.RUN_WORDS and not word.startswith('tower '):
             fail(word, f"a wall run has no {word} so far: it has {', '.join(RUN.RUN_WORDS[3:])}")
     box = Box(run.width, run.depth, run.height)
-    said = got.get('walls', (None,) * 6 + ((), True, None, None, None))
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
     box.walls, box.foot, up = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
     if said[2] or said[4] or said[5] or said[6] or said[9]:
         fail('walls', "a wall run's walls line says its block, its foot, its buttresses and whether it is "
@@ -412,9 +529,63 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
         near, far = RUN.passage_ends(box, run, passage, tboxes)
         RUN.clear_before(w, box, run, passage, near)    # no buttress in front of it
         build_passage(w, box, passage, box.walls, near, far, lambda x, z: True)
+    box.batter = said[11] or 0
+    if box.batter:                                      # along the field face, a block clear of each tower
+        batter_run(w, box, run, tboxes, passage)
+    batter_towers(w, tboxes, box.foot or box.walls, openings((), passage, 0))
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
               words={word: fact[3] for word, fact in facts.items()}, theme=name, themed=themed, title=title,
               at=got.get('at'), run=run, walk=got.get('walk'), towers=tboxes, passage=passage)
+    return b, ground
+
+
+def _bridge(src, facts, got, line, theme, themed, name, site, title, house, others, fail):
+    """Build a bridge (bridge.py): its box is the deck's bounds, the body
+    under it from the ground, placed as a box is -> (its Build, the site's ground blocks)."""
+    br = got['bridge']
+    for word in got:
+        if word not in BR.BRIDGE_WORDS:
+            fail(word, f"a bridge has no {word} so far: it has {', '.join(BR.BRIDGE_WORDS[3:])}; a covered "
+                       f"bridge's sides and roof are a building on its deck ('cover at: on the bridge')")
+    if title:
+        fail('bridge', "a bridge is the site's first building: write its lines with no name in front")
+    if 'arches' not in got and 'piers' not in got:
+        fail('bridge', f"what carries the deck? Add '{BR.ARCHES}' or '{BR.PIERS}'")
+    box = Box(br.long, br.wide, br.high)
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
+    box.walls, box.foot, _ = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
+    if said[2] or said[4] or said[5] or said[6] or said[9] or said[10] or said[11]:
+        fail('walls', "a bridge's walls line says its block, its foot and whether it is weathered so far")
+    box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
+    floor, look = got.get('floor', (None, None, 1, None)), theme.get('floor', (None, None))
+    if floor[1] or floor[2] > 1 or floor[3] is not None:
+        fail('floor', "a bridge's floor line says the deck's block so far")
+    deck = floor[0] or look[0] or box.walls
+    at = got.get('at')
+    if isinstance(at, (str, Against, OnLot)):
+        fail('at', "a bridge stands on its own: say where, like 'at: 4 from left, 5 from front', or leave it in the "
+                   "middle")
+    check_box_fits(site, box, lambda _, msg: fail('bridge', msg.replace('the box', 'the bridge')))
+    place_house(site, box, None, at)
+    check_box_on_site(src, line.get('at', line['bridge']), site, box)
+    arches, piers = got.get('arches'), got.get('piers')
+    BR.lay_out(box, arches, piers, fail)
+    w = World()
+    lay_ground(w, site, box, 0)
+    ground = dict(w.items())
+    walk = got.get('walk')
+    if walk and walk.corbel:
+        fail('walk', "a bridge's walk stands on its edges: leave out the corbels")
+    rail = RUN.rail_block(box.walls) if walk and walk.rail == 'wall' else walk.rail if walk else ''
+    BR.build_bridge(w, box, br, arches, piers, walk, deck, rail)
+    if box.weathered:
+        from .walls import _weather
+        for (x, y, z), blk in list(w.items()):
+            if y >= 0 and blk.name in (box.walls, box.foot):
+                w.put(x, y, z, _weather(blk.name, x, y, z))
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, theme=name, themed=themed, title=title,
+              at=got.get('at'), walk=walk, bridge=br, arches=arches, piers=piers)
     return b, ground
 
 

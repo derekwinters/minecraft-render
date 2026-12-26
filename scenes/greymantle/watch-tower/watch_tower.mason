@@ -1,8 +1,8 @@
 # The watch tower in Mason: the form of the Python watch tower
 # (watch_tower.py; its sizes are the constants at its top) without its
-# corbelling, the battered foot or the yard's well and merlons. A 7 x 7
+# corbelling or the yard's well and merlons. A 7 x 7
 # stone tower of three storeys in the greymantle theme's weathered stone
-# bricks on a cobblestone foot, arrow slits, a crenellated deck on top
+# bricks on a battered cobblestone foot, arrow slits, a crenellated deck on top
 # with the lookout's pyramid roof on four posts over it, in a walled yard
 # with a gate and a path to the door, and the supply shed open on posts
 # in its back corner. Sources: each number is the Python's (the names are
@@ -12,6 +12,7 @@ site: 1x1 chunks                     # PLOT 16: one plot
 at: 7 from left, 7 from front        # TOWER_X0, TOWER_Z0: the shaft x, z 7..13
 box: 7 wide, 7 deep, 6 tall          # TOWER_W 7; STOREY_H 7 floor to floor: 6 rows of wall, then the floor (Python: 5 clear under a 2-thick slab)
 storeys: 3                           # STOREYS: guard room, bunk room, armoury
+walls: battered                      # BATTER 1, BATTER_ROWS 2: a cobblestone ring, then cobblestone stairs
 corners: stone bricks                # no posts: the Python's corners are stone with diorite quoins
 floor: stone bricks, spruce upstairs # storey_floor: spruce planks on the stone slabs
 door: front                          # DOOR_COL 3: x 10, the theme's dark oak

@@ -9,6 +9,7 @@ stops with a message on anything it doesn't know.
 """
 from .balcony import read_balcony
 from .box import read_box, read_storeys
+from .bridge import read_arches, read_bridge, read_piers
 from .cellar import read_cellar
 from .chimney import read_chimney
 from .doors import read_door
@@ -17,6 +18,7 @@ from .jetty import read_jetty
 from .passage import read_passage
 from .patio import read_patio
 from .plan import read_plan
+from .plots import read_paths, read_pens, read_plots
 from .raised_and_sunk import read_raised, read_sunk
 from .reading import _err, _hint
 from .roof import read_roof
@@ -37,6 +39,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'site': read_site,
     'box': read_box,
     'wall run': read_wall_run,
+    'bridge': read_bridge,
     'plan': read_plan,
     'storeys': read_storeys,
     'stairs': read_stairs,
@@ -61,8 +64,13 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'tower': read_tower,
     'chimney': read_chimney,
     'yard': read_yard,
+    'plots': read_plots,
+    'pens': read_pens,
+    'paths': read_paths,
     'open to': read_open_to,
     'walk': read_walk,
+    'arches': read_arches,
+    'piers': read_piers,
 }
 SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio', 'porch': 'patio', 'veranda': 'patio',
            'overhang': 'jetty', 'basement': 'cellar', 'vault': 'cellar', 'undercroft': 'cellar', 'turret': 'tower',
@@ -117,12 +125,13 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('spire', 'spires', 'cone', 'steeple', 'drum', 'top'): "a spire goes on the roof line, like 'roof: spire, deepslate tiles' "
         "or on a flat roof's deck, 'roof: flat, stone bricks, parapet, spire, drum 14 tall', "
         "or on the tower line, like 'tower: front left, 3 wide, 3 storeys, spire'",
-    ('paddock', 'pen', 'enclosure'): "a paddock is the yard, fenced: write it on the yard line, like "
-        "'yard: grass, oak fence along the front and left, gate'",
-    ('path', 'paths', 'lane', 'fence', 'gate', 'garden', 'lawn', 'paving', 'grounds', 'courtyard', 'plot'):
+    ('paddock', 'enclosure'): "a paddock is the yard, fenced: write it on the yard line, like "
+        "'yard: grass, oak fence along the front and left, gate', or pens inside it, 'pens: 9 wide, 7 deep, "
+        "3 from left, 5 from front'",
+    ('path', 'lane', 'fence', 'gate', 'garden', 'lawn', 'paving', 'grounds', 'courtyard'):
         "the ground round the house goes on the yard line, like "
         "'yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate'",
-    ('arch', 'arches'): "an arch goes on its opening's line: 'windows: 2 per wall, 3 tall, 2 wide, arched' "
+    ('arch',): "an arch goes on its opening's line: 'windows: 2 per wall, 3 tall, 2 wide, arched' "
         "or 'door: front, 2 wide, arched'",
 }.items() for word in words}
 
@@ -134,7 +143,8 @@ LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: h
 
 
 SHARED = {'theme': "the theme is the whole file's look", 'site': 'the site is shared by every building',
-          'yard': 'the yard is the ground round every building'}   # words said once, for the whole site
+          'yard': 'the yard is the ground round every building', 'plots': 'the plots are in the yard',
+          'pens': 'the pens are in the yard', 'paths': 'the paths are in the yard'}   # words said once, for the whole site
 
 
 def _known(word):

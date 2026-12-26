@@ -122,8 +122,10 @@ def line(b, word, extra=''):
 def labels(b, view):
     """A few labels: the site's edge, the box, and each part the file adds,
     and each other building's own lines."""
-    out = (run_labels(b, view) if b.run else _labels(b, view) + buttress_labels(b, view)) + passage_labels(b, view) \
-        + other_labels(b, view)
+    out = (run_labels(b, view) if b.run else bridge_labels(b, view) if b.bridge else
+           grounds_labels(b, view) if 'box' not in b.said else
+           _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view)) \
+        + passage_labels(b, view) + other_labels(b, view)
     return on_edges(out) if view == 'front' else out
 
 
@@ -268,8 +270,8 @@ def run_labels(b, view, host=None):
     w = (host or b).world
     kind = f'round a square, {r.thick} thick' if r.ring else f'{r.thick} thick'
     yr = max(1, h // 2 - 1) + 0.5                      # under the corbel and the buttresses' caps
-    rx = face_x(b, 0.4, yr, x.z0, host, view, lambda c: not w.get(c, 1, x.z0 - 1)
-                and not w.get(c - 1, 1, x.z0 - 1))     # between buttresses
+    rx = face_x(b, 0.4, yr, x.z0, host, view, lambda c: not w.get(c, int(yr), x.z0 - 1)
+                and not w.get(c - 1, int(yr), x.z0 - 1))   # between buttresses (above a batter)
     out = [] if host else [L(line(b, 'site', f'{s.width} x {s.depth} blocks'),
                              (0, 0, 0) if not top else (0, 0, s.depth / 2), side='left')]
     out.append(L(line(b, 'wall run', f'{kind}, its top row y = {h - 1}'),
@@ -281,14 +283,15 @@ def run_labels(b, view, host=None):
         if not point_hidden(w, cam, at, 1.5):
             out.append(L(line(b, 'at', f'the field face from x = {x.x0}, z = {x.z0}'), at, side='left'))
     if 'walls' in b.said and not top:
+        bits = (['the foot on the field face'] if x.foot and not x.buttresses else []) + \
+            ([f'battered {x.batter} high'] if x.batter else [])
         if x.buttresses:                              # at a buttress: its upper step, a block out
             yb = max(2, h // 3) + 0.5
             bx = face_x(b, 0.25, yb, x.z0 - 1, host, view, lambda c: bool(w.get(c, int(yb), x.z0 - 1)))
-            fact = 'stepped, against the field face' + ('; the foot along it' if x.foot else '')
-            out.append(L(line(b, 'walls', fact), (bx + 0.5, yb, x.z0 - 1), side='left'))
+            bits = ['stepped buttresses on the field face'] + (['the foot'] if x.foot else []) + bits
+            out.append(L(line(b, 'walls', ', '.join(bits)), (bx + 0.5, yb, x.z0 - 1), side='left'))
         else:
-            out.append(L(line(b, 'walls', 'the foot on the field face' if x.foot else ''),
-                         (rx + 0.5, 0.5, x.z0), side='left'))
+            out.append(L(line(b, 'walls', ', '.join(bits)), (rx + 0.5, 0.5, x.z0), side='left'))
     if b.walk:
         bits = ([f'parapet at y = {h}'] if b.walk.parapet else []) + \
             ([f'merlons at y = {h + 1}'] if b.walk.crenellated else []) + (['rail inside'] if b.walk.rail else [])
@@ -315,6 +318,71 @@ def run_labels(b, view, host=None):
     return out
 
 
+def grounds_labels(b, view):
+    """A site with a yard and no building: the site, the yard, and its plots, pens and paths."""
+    s, top = b.site, view == 'top'
+    up = 1 if top else 0
+    out = [L(line(b, 'site', f'{s.width} x {s.depth} blocks'), (0, 0, 0) if not top else (0, 0, s.depth / 2),
+             side='left')]
+    out += yard_labels(b, view) if b.yard else []
+    if view == 'front':
+        return out
+    pl, pe, pa = b.plots, b.pens, b.paths
+    if pl:
+        (x0, z0), (x1, _) = pl.cells[0][0], pl.cells[len(pl.cells) - 1][-1]
+        out.append(L(line(b, 'plots', f'x = {x0} to {x1}, {len(pl.cells)} plots, water between each pair'),
+                     (x0 + 0.5, 0.5 + up / 2, z0 + 0.5 * top), side='left'))
+        if pl.paths:
+            px, pz = pl.paths[0]
+            out.append(L(f'Path between the plots: {nice(b.world.get(px, -1, pz).name)}, x = {px}',
+                         (px + 0.5, up, pz + 0.5), side='right'))
+    if pe:
+        x0, x1, z0, z1 = pe.boxes[0]
+        out.append(L(line(b, 'pens', f'{len(pe.boxes)} pens, the first inside x = {x0} to {x1}, z = {z0} to {z1}'),
+                     (x1 + 1, 0.5 + up / 2, (z0 + z1) / 2) if not top else (x1 + 1.5, 1, (z0 + z1) / 2), side='right'))
+        gx, gz = pe.gate_cells[0]
+        out.append(L(f'Gate of each pen, on its {pe.gates}', (gx + 0.5, 0.5 + up / 2, gz + 0.5), side='left'))
+    if pa:
+        cx, cz = pa.cells[len(pa.cells) // 3]
+        bits = [f'{pa.wide} wide'] + ([f'lantern posts every {pa.posts}'] if pa.posts else [])
+        out.append(L(line(b, 'paths', ', '.join(bits)), (cx + 0.5, up, cz + 0.5), side='right'))
+        if pa.lanterns:
+            lx, lz = pa.lanterns[0]
+            out.append(L(f'Lantern post: {nice(pa.post_block)}, x = {lx}, z = {lz}', (lx + 0.5, 2.5, lz + 0.5),
+                         side='left'))
+    return out
+
+
+def bridge_labels(b, view):
+    """A bridge's labels: the site, the deck, the body's walls, the deck's
+    floor, its arches or piers and its walk, at the parts they made."""
+    s, x, top = b.site, b.box, view == 'top'
+    deck = x.height - 1
+    out = [L(line(b, 'site', f'{s.width} x {s.depth} blocks'), (0, 0, 0) if not top else (0, 0, s.depth / 2),
+             side='left'),
+           L(line(b, 'bridge', f'the deck\'s row y = {deck}, walking at y = {x.height}'),
+             (x.x0 + x.width * 0.6, deck + 0.5, x.z0) if not top else (x.x0 + x.width * 0.6, x.height, x.z0 + 0.5),
+             side='right')]
+    if 'floor' in b.said and not top:
+        out.append(L(line(b, 'floor', 'the deck'), (x.x0 + 1.5, deck + 0.5, x.z0), side='left'))
+    a, p = b.arches, b.piers
+    if a and not top:
+        x0, x1 = a.spans[0]
+        out.append(L(line(b, 'arches', f'the first x = {x0} to {x1}, its crown open to y = {deck - 3}'),
+                     ((x0 + x1 + 1) / 2, deck - 2.5, x.z0), side='left'))
+    if p and not top:
+        x0, x1 = p.spans[0]
+        out.append(L(line(b, 'piers', f'the first x = {x0} to {x1}, solid ends {p.ends[0][1] - p.ends[0][0] + 1} long'),
+                     ((x0 + x1 + 1) / 2, max(0.5, deck - 1.5), x.z0), side='left'))
+    if 'walls' in b.said and not top:
+        ex = p.ends[0] if p else (x.x0, (a.spans[0][0] - 1) if a else x.x1)
+        out.append(L(line(b, 'walls', 'the body, the solid ends' if p else 'the body'),
+                     (ex[0] + 0.5, 0.5, x.z0), side='left'))
+    if b.walk and not top:
+        out.append(L(line(b, 'walk', 'on both edges of the deck'), (x.x1 - 1.5, x.height + 0.5, x.z0), side='right'))
+    return out
+
+
 def buttress_labels(b, view):
     """A box's buttresses: the walls line, at the first one along the front."""
     x = b.box
@@ -325,6 +393,15 @@ def buttress_labels(b, view):
             return [L(line(b, 'walls', f'a buttress every {x.buttress_every} where the wall is whole'),
                       (bx + 0.5, x.base + 1.5, x.z0 - 1), side='left')]
     return []
+
+
+def batter_labels(b, view):
+    """A box's batter: the walls line, at the batter's left end along the front."""
+    x = b.box
+    if not x.batter or view == 'top' or x.buttresses:   # with buttresses, their label says the line
+        return []
+    return [L(line(b, 'walls', f'battered {x.batter} high, a block out, its top row stairs'),
+              (x.x0 + 1.5, x.batter - 0.5, x.z0 - 1), side='left')]
 
 
 def passage_labels(b, view):
@@ -1067,7 +1144,7 @@ def upper_labels(b):
 
 # Computed labels (not a file line) and the line each belongs to, by the
 # words they start with: a label shows only when its line is new in the step.
-COMPUTED = (('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
+COMPUTED = (('Path between the plots', 'plots'), ('Gate of each pen', 'pens'), ('Lantern post:', 'paths'), ('Front step', 'raised'), ('Step down from the patio', 'patio'), ('Step up from the patio', 'patio'), ('Left step', 'door'),
             ('Right step', 'door'), ('Back step', 'door'), ('Back windows', 'windows'),
             ('Wing front door', 'door'), ('Patio roof', 'patio'), ('Column', 'patio'), ('Railing', 'patio'), ('Beam', 'walls'),
             ('Foot of the walls', 'walls'), ('Door onto the balcony', 'balcony'), ('Parapet', 'roof'),
@@ -1157,7 +1234,18 @@ def split_long(lb, longest=56):
         out.append(L(said[:cut], lb.at, side=lb.side))
         said = said[cut + 1:]
     out.append(L(said, lb.at, side=lb.side))
-    return out + ([L(fact[:1].upper() + fact[1:-1], lb.at, side=lb.side)] if gap else [])
+    if not gap:
+        return out
+    fact = fact[:1].upper() + fact[1:-1]
+    while len(fact) > longest + 10:                   # a long fact: broken at a semicolon, else a comma
+        head = fact[:longest + 10]
+        cut = head.rfind('; ') if '; ' in head else head.rfind(', ')
+        if cut <= 0:
+            break
+        out.append(L(fact[:cut + (fact[cut] == ',')], lb.at, side=lb.side))
+        fact = fact[cut + 2:]
+        fact = fact[:1].upper() + fact[1:]
+    return out + [L(fact, lb.at, side=lb.side)]
 
 
 def canvas(labs):
