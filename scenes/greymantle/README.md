@@ -203,6 +203,15 @@ files (where it has them) in its own frame:
   bridge head where the path meets the bridge's 5-wide deck row for row. The
   ten proposals stay as the record, with a phone-sized comparison sheet
   (`path/proposals.py`).
+- **Standard chunk vault** (`vault/`, approved by Derek, Dec 2026): the vault
+  a city digs under every chunk before its building goes up. Each chunk's
+  outer row is hall, so neighbours join into 2-wide halls on every chunk
+  line; a 1-thick ring seals a 12 x 12 golem vault on the Model one room
+  rules, under a stair core that can sit in any corner, slide along a wall
+  or go deep. Copper chests sit in wall slots; a deposit barrel can stand
+  anywhere on the building floor. Levels are relative to g (Jarngard:
+  g = Y 93, see `../jarngard/README.md`); the farmhouse cottage is the
+  worked example.
 
 Each of these folders keeps its own builder ("kit") code and README, which is
 the module page's notes. The farmhouse cottage's own renders and 3D files use
@@ -223,4 +232,5 @@ its ward plot (3, 2).
   lists the scene that renders it and offers its Litematica, structure-block
   and viewer files.
 - Background and history: `catalog.md` (grid, storey standard, materials and
-  earlier layouts), `GOLEM_VARIANTS.md` (the storage vaults).
+  earlier layouts), `GOLEM_VARIANTS.md` (the storage vaults; the standard chunk vault,
+  `vault/README.md`, builds on its Model one room).

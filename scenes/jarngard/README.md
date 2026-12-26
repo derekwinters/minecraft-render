@@ -128,6 +128,28 @@ world Z -210..-207) and carries ward 1's lane between the stable and the animal 
 ward 2. Ward 1's ward file is unchanged. Details, sources and the open points are in
 `ward2/README.md`.
 
+## Standard chunk vault
+
+Jarngard builds every chunk on the greymantle
+[standard chunk vault](../greymantle/vault/README.md) (approved by Derek, Dec 2026): each
+chunk is dug out and fitted with the vault before its building goes up.
+
+- **World levels.** g = world Y 93; vault walk g-6 = Y 87; dig each chunk Y 84..92
+  (g-9..g-1).
+- **Halls join across the wards.** Every chunk's outer row is hall, so neighbouring chunks
+  join into 2-wide halls on every chunk line under the lanes, ward to ward.
+- **Open points.**
+  - *Stonemason vault (built):* its ring is on the plot edge, so its chunk has no hall rows
+    and the grid has a hole there; joining it needs a 2-high doorway through its ring into a
+    neighbour's hall row (behind a door if golems can reach it), at the cost of a column.
+  - *Outer halls vs the curtain:* the outermost chunks' hall rows run into the curtain
+    foundations: seal the outer row or end the network one chunk short; both need the
+    curtain's footing depth against g-9.
+  - *Hall-only chunks:* streets, squares and gates need a chunk type that carries the halls
+    through (hall rows plus solid fill or a plain ring).
+  - *Already-built hallways* may not line up with the chunk-line halls; check them before
+    digging the next chunk.
+
 ## How it is built
 
 - `ward1_scene.py` builds the whole ward from the ward file through greymantle's layered
