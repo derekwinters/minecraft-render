@@ -35,6 +35,9 @@ BATTER = (r'(?:with )?(?:an? )?(?:battered|sloped)(?: (?:foot|base|plinth))?(?: 
           r'(?: (?:foot|base|plinth))?|(?:an? )?batter(?: (\d+)(?: blocks?| rows?)? (?:high|tall))?')   # 'battered 3 high'
 BATTER_ROWS = 2           # a batter's rows when the line gives none: a full row, then the stair on it
 WEATHERED = ('weathered', 'worn')  # the mark, and its other name
+PANELS = (r'(?:(?:the )?(?:wall )?panels? (?:are )?(?:recessed|set back|sunk)(?: (\d+))?(?: blocks?)?|'
+          r'(?:the )?recessed panels?(?: (\d+)(?: blocks?)? deep)?)'
+          r'(?: between (?:the )?(?:corner )?pilasters(?: (\d+)(?: blocks?)? wide)?)?')   # 'panels recessed 1 between pilasters 3 wide'
 STANDING_OUT = ('standing out', 'stand out', 'sticking out', 'proud', 'as pilasters', 'pilasters')   # the mark, other names
 
 
@@ -112,7 +115,9 @@ def read_walls(src, n, value):
              'buttresses': r'(?:with )?(?:(.+?) )?buttress(?:es|ed)?(?: every (\d+)(?: blocks?)?)?',
              'batter': BATTER,
              'thick': r'(\d+)(?: blocks?)? thick',
-             'foot': r'no (foot|base course)|(.+) at the (?:foot|bottom|base)',
+             'panels': PANELS,
+             'foot': r'no (foot|base course)|(.+?)(?: (\d+)(?: blocks?| rows?)? (?:high|tall))? at the (?:foot|bottom|base)'
+                     r'(?: (\d+)(?: blocks?| rows?)? (?:high|tall))?',
              'upstairs': r'upstairs (.+)|(.+) upstairs', 'walls': r'(.+)'}
     got = {}
     for p in _phrases(value):
@@ -122,7 +127,7 @@ def read_walls(src, n, value):
                 _err(src, n, f"'{p}': posts are counted from the left or front corner; 'from the right' (or "
                              f"'from the back') counts them from the other, like 'oak log posts every 3 from the right'")
             p = p[:start.start()] + p[start.end():]
-        if re.search(r'\b(set back|setback|recessed|panels?)\b', p):
+        if re.search(r'\b(set back|setback|recessed|panels?)\b', p) and not re.fullmatch(PANELS, p):
             _err(src, n, f"'{p}': Mason stands the corners out of the walls rather than setting the walls "
                          f"back: write 'corners: stone bricks, standing out'")
         kind, m = next((k, m) for k, pat in marks.items() if (m := re.fullmatch(pat, p)))
@@ -172,6 +177,18 @@ def read_walls(src, n, value):
                 _err(src, n, f"'{p}': a band is at least 1 high, like 'deepslate brick band 1 high at every floor'")
             got['band'] = (_block(src, n, m[1] or m[2]), 'at' if m[4] == 'at' else 'under', bool(m[5]), int(m[3] or 0))
             continue
+        if kind == 'panels':                            # 'panels recessed 1 between pilasters 3 wide'
+            if 'panels' in got:
+                _err(src, n, f"'{p}' is extra: say the panels once")
+            if not m[3]:
+                _err(src, n, f"'{p}': say how wide the pilasters at the corners are, like 'panels recessed 1 "
+                             f"between pilasters 3 wide', or stand the corners out of the walls instead: write "
+                             f"'corners: stone bricks, standing out'")
+            deep, wide = int(m[1] or m[2] or 1), int(m[3])
+            if not deep or not wide:
+                _err(src, n, f"'{p}': a panel is recessed at least 1, between pilasters at least 1 wide")
+            got['panels'] = (deep, wide)
+            continue
         if kind == 'thick':                             # '3 thick': the walls this many blocks thick, inward
             if 'thick' in got or not int(m[1]):
                 _err(src, n, f"'{p}': " + ("say once how thick the walls are" if 'thick' in got else
@@ -181,6 +198,12 @@ def read_walls(src, n, value):
         if kind in got:
             _err(src, n, f"'{p}' is extra: write it like "
                          f"'walls: stone bricks, cobblestone at the foot, spruce upstairs'")
+        if kind == 'foot' and (m[3] or m[4]):           # 'cobblestone 2 high at the foot': a base course of rows
+            if m[3] and m[4]:
+                _err(src, n, f"'{p}': say how high the foot is once")
+            if not 1 <= int(m[3] or m[4]) <= 4:
+                _err(src, n, f"'{p}': a foot is 1 to 4 rows high, like 'cobblestone 2 high at the foot'")
+            got['foot rows'] = int(m[3] or m[4])
         got[kind] = '' if p.startswith('no ') else m[1] or m[2]
     foot = '' if got.get('foot') == '' else _block(src, n, got.get('foot'))   # 'no foot': '', over a theme's
     crown = got.get('crown')
@@ -193,7 +216,7 @@ def read_walls(src, n, value):
         crown = crown[:2] + (got['corbels'],)
     return (_block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered, got.get('band'),
             got.get('posts'), opened, not beamless, beam, crown, got.get('buttresses'), got.get('batter'),
-            got.get('thick'))
+            got.get('thick'), got.get('panels'), got.get('foot rows'))
 
 
 def battered_rows(src, n, p, m):
@@ -351,6 +374,15 @@ def dress_box(box, got, theme, fail):
     box.buttresses = box.buttresses or (box.walls if box.buttress_every else '')
     box.batter = said[11] or 0
     box.wall_thick = (said[12] if len(said) > 12 else None) or 1
+    box.panels, box.pilasters = (said[13] if len(said) > 13 else None) or (0, 0)
+    box.foot_rows = (said[14] if len(said) > 14 else None) or 1
+    if box.foot_rows > 1 and not box.foot:
+        fail('walls', "there is no foot to make taller: name its block, like 'walls: stone bricks, cobblestone 2 high "
+                      "at the foot'")
+    if box.foot_rows > 1 and box.open:
+        fail('walls', "open walls stand on their posts: leave out how high the foot is")
+    if box.foot_rows >= box.height_of(0):
+        fail('walls', f"a foot {box.foot_rows} high fills the ground storey's walls: make it lower")
     if len(box.open) == 4:                              # open all round: no foot, on the ground
         box.foot = '' if said[1] is None else box.foot
         box.floor = '' if floor[0] is None else box.floor
@@ -648,6 +680,85 @@ def thicken(w, box):
                         here = w.get(x, y, z)
                         if face and face.name in walls and (here is None or here.name in floors):
                             w.put(x, y, z, face.name, **face.props)
+
+
+def check_panels(box, got, wing, fail):
+    """Panels recessed between the corner pilasters: walls thick enough to
+    keep a wall behind them, round a square box with nothing standing
+    against its faces."""
+    if not box.panels:
+        return
+    if box.panels >= box.wall_thick:
+        fail('walls', f"panels recessed {box.panels} leave no wall behind them: make the walls thicker, like "
+                      f"'walls: stone bricks, {box.panels + 2} thick, panels recessed {box.panels} between pilasters "
+                      f"{box.pilasters} wide'")
+    if box.corners_out:
+        fail('walls', "the pilasters are the walls' own corners left proud of the panels: leave out the corners "
+                      "'standing out'")
+    tower = got.get('tower')
+    for word, why in (('jetty', box.jetty), ('buttresses', box.buttresses), ('batter', box.batter),
+                      ('tower', tower and (tower.out or tower.outside)), ('passage', got.get('passage'))):
+        if why:
+            fail('walls', f"recessed panels go between a plain box's corners so far: leave out the {word}")
+    for i in range(box.storeys):
+        b = box.storey_box(i)
+        if min(b.width, b.depth) <= 2 * box.pilasters:
+            fail('walls', f"pilasters {box.pilasters} wide at each corner leave no panel on a wall "
+                          f"{min(b.width, b.depth)} long: make them narrower")
+
+
+def panel_tiers(box):
+    """Each tier of the walls (storeys with the same walls; set back, each
+    tier its own) -> [(its box, lowest panel row, highest)]: from above its
+    lowest row (on the ground, above the foot) to its top storey's last row
+    of wall, under the floor over it; through the floors between."""
+    out, i = [], 0
+    while i < box.storeys:
+        b, j = box.storey_box(i), i
+        key = (b.x0, b.x1, b.z0, b.z1)
+        while j + 1 < box.storeys and (lambda c: (c.x0, c.x1, c.z0, c.z1))(box.storey_box(j + 1)) == key:
+            j += 1
+        low = box.base + (box.foot_rows if box.foot else 1) if i == 0 else box.storey_base(i) + 1
+        high = box.storey_base(j) + box.height_of(j) - 1
+        out.append((b, low, high))
+        i = j + 1
+    return out
+
+
+def panel_columns(b, wide):
+    """A tier's box b -> [(x, z, (dx, dz))]: each column of its faces
+    between pilasters `wide` at each corner, (dx, dz) the way in."""
+    out = []
+    for x in range(b.x0 + wide, b.x1 - wide + 1):
+        out += [(x, b.z0, (0, 1)), (x, b.z1, (0, -1))]
+    for z in range(b.z0 + wide, b.z1 - wide + 1):
+        out += [(b.x0, z, (1, 0)), (b.x1, z, (-1, 0))]
+    return out
+
+
+def recess_panels(w, box):
+    """Panels recessed between the corner pilasters: in each tier, every
+    column of each face between them, from above the tier's lowest row to
+    its top storey's last row of wall, set back `panels` blocks, a window,
+    a door or trim in it moved back with it (a door whole, from its foot).
+    -> the (x, z) of the panels' new face."""
+    d = box.panels
+    walls = {box.walls, box.upstairs, box.foot, box.band, box.corners, box.upper_corners, box.quoins, box.crown,
+             box.posts} - {''}
+    faces = set()
+    for t, (b, low, high) in enumerate(panel_tiers(box)):
+        for x, z, (dx, dz) in panel_columns(b, box.pilasters):
+            rows = list(range(low, high + 1))
+            rows = [y for y in range(box.base if t == 0 else low, low)
+                    if (blk := w.get(x, y, z)) is not None and blk.name.endswith('_door')] + rows
+            for y in rows:
+                face = w.get(x, y, z)
+                if face is not None and face.name not in walls:
+                    w.put(x + dx * d, y, z + dz * d, face.name, **face.props)
+                for k in range(d):
+                    w.remove(x + dx * k, y, z + dz * k)
+            faces.add((x + dx * d, z + dz * d))
+    return faces
 
 
 def quoin_columns(box, towers=(), turrets=()):

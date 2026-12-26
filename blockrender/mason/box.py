@@ -47,6 +47,9 @@ class Box:
     upper: int = 0        # the walls' height upstairs, a half storey under the roof; 0 means `height`
     corners_out: bool = False   # corner posts standing out of the walls, 2 x 2 pilasters
     wall_thick: int = 1   # the walls' thickness in blocks, inward from the face (`walls: ..., 3 thick`)
+    foot_rows: int = 1    # the foot's rows (`cobblestone 2 high at the foot`)
+    panels: int = 0       # the walls between the corner pilasters recessed this many blocks; 0 none
+    pilasters: int = 0    # the pilasters' width along each face, the corner in it
     quoins: str = ''      # quoins of this block set in the walls' corners in place of posts; '' none
     quoin_way: str = ''   # 'long and short' (the corner and a stone beside it, along each wall in turn) or 'every other row'
     quoin_rows: int = 0   # rows in each course of quoins

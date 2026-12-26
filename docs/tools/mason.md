@@ -277,7 +277,7 @@ the YAML form.
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
 | `cellar` | `cellar: 3 tall` | Optional. A storey under the ground floor with this many blocks of headroom, reached by a ladder. The cellar is under the box only (not a wing or patio); `under the whole site` digs it under the whole plot instead, its walls on the site's edge (`cellar: 4 tall, under the whole site`; `under the whole plot`, `under the site` are the same). A block on the line makes its walls and floor of that block, not the house's walls' and floor's (`cellar: 4 tall, under the whole site, deepslate bricks`; `of deepslate bricks` is the same). A box can be sunk or have a cellar, not both. `basement:`, `vault:` and `undercroft:` are `cellar:`. |
-| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs`; YAML `walls: {block: stone bricks, foot: cobblestone, upstairs: spruce}` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's. A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. A block marked `band at the upper floor` is one row of it round the walls, level with the floor between the ground storey and the one above (`walls: stone bricks, polished diorite band at the upper floor`); `band under the upper floor` puts it in the ground storey's top row, just under that floor. It needs `storeys:` of 2 or more; as thick as the floor on floors 2 thick. `band at every floor` runs it at each floor between storeys and at the floor under the roof, and round towers standing out or outside at the same rows (`deepslate brick band at every floor`; `at each floor` the same, `under every floor` the rows just under each; it needs 2 storeys or a floor under the roof). `1 high` (or `2 high`) gives a band at a floor that many rows, from the floor's lowest row (`deepslate brick band 1 high at every floor`). A block marked `band at the top` is a band in the walls' top row, or `2 high` in their top two, a crown or a wall plate (`polished diorite band 2 high at the top`; `at the eaves`, `at the head` the same; `stripped spruce log plate` on walls that aren't open is `stripped spruce log band at the top`); `on deepslate brick corbels` (a part of its own, or after the band) stands it on a course of corbels a block out (see [How a band is built](#how-a-band-is-built)).  A block marked `posts every 3` stands one post of it every 3 blocks along each wall, between the corners, the walls' full height (`walls: calcite, dark oak posts every 3 upstairs` on the storeys above the ground one only); `battens` and `studs` are the same as `posts`. A place after them stands them in those walls only (`oak log posts every 3 in the open front`; `at the front`, `at the front and back`, `on the sides`). They are counted from the left (or front) corner; `from the right` counts them from the right corner, and `from the back` along the sides from the back one (`oak log posts every 3 from the right in the open front`). `open` leaves the walls out, the building on its corner posts with a beam along the top of each side (`walls: open`, `none` or `no walls`; `open, on posts` says the same; `no beam` leaves the beam out, the roof on the posts alone; `dark oak log beam` makes it of that block, whatever the posts are, `beam of dark oak logs` the same); `open at the front` (`at the front and back`, `on the sides`) leaves only those walls out, as a stable's front (see [How open walls are built](#how-open-walls-are-built)).  `buttresses every 8` stands a stepped buttress every 8 blocks along each wall, counted from its left (or front) corner, wherever the wall's column has no door or window and nothing stands outside it: a block wide, a block out from the ground to the row under the eaves with a stair of the walls on it, 2 out for its lowest third (2 rows at least) with a stair on that, its lowest row the foot's block (`stone brick buttresses every 8` names their block; `buttressed every 8` the same); on a wall run, along the field face only, up to the walk's row, none in front of a passage (see [How buttresses are built](#how-buttresses-are-built)). Not with a plan, a wing or open walls so far.  `3 thick` makes the walls 3 blocks thick, inward from their face, on every storey and tier: behind each block of the face its block again, behind a window, door or passage the opening running on through, a floor's edge inside them wall, the ladder on their inside face (`walls: stone bricks, 3 thick`; `3 blocks thick` the same); the box must leave a room inside them; not with a plan, a wing, a jetty, stairs, open walls or a chimney inside so far, nor on a wall run or a bridge, which have thicknesses of their own.  `battered` stands the walls on a sloped foot a block out, from the ground: full rows of the foot's block (the walls' when there is none), then a row of its stairs on top, their backs to the wall; 2 rows (a full row and the stair) unless it says `battered 3 high`, or `battered 1 high` for the stair alone (`with a battered foot`, `battered plinth`, `a batter 2 high` the same). Round a square box's four walls on the ground, round a raised box's plinth, none in front of a door or a passage nor where something already stands (a step, a buttress, a tower); on a wall run, along the field face, a block clear of each tower (see [How a batter is built](#how-a-batter-is-built)). |
+| `walls` | `walls: stone bricks, cobblestone at the foot, spruce upstairs`; YAML `walls: {block: stone bricks, foot: cobblestone, upstairs: spruce}`, `walls: {block: stone bricks, foot: cobblestone, foot rows: 2, thick: 3, pilasters: 3, recessed: 1}` | Optional. The block the walls are made of; the theme's if left out (plain: stone bricks). A block marked `at the foot` is the bottom row of the ground storey's walls, a base course (`at the bottom` is the same); `no foot` means none, over a theme's; `cobblestone 2 high at the foot` makes it that many rows, 1 to 4 (`cobblestone at the foot 2 high` the same; YAML `foot rows: 2`). A block marked `upstairs` is the walls of every storey above the ground storey; it needs `storeys:` of 2 or more (`upstairs spruce` is the same). Any of the three may be left out, in any order. Add `weathered` to mix cracked and mossy blocks into them (`walls: stone bricks, weathered`, or `walls: weathered stone bricks`; `worn` is the same); `not weathered` keeps a theme's weathering off. A block marked `band at the upper floor` is one row of it round the walls, level with the floor between the ground storey and the one above (`walls: stone bricks, polished diorite band at the upper floor`); `band under the upper floor` puts it in the ground storey's top row, just under that floor. It needs `storeys:` of 2 or more; as thick as the floor on floors 2 thick. `band at every floor` runs it at each floor between storeys and at the floor under the roof, and round towers standing out or outside at the same rows (`deepslate brick band at every floor`; `at each floor` the same, `under every floor` the rows just under each; it needs 2 storeys or a floor under the roof). `1 high` (or `2 high`) gives a band at a floor that many rows, from the floor's lowest row (`deepslate brick band 1 high at every floor`). A block marked `band at the top` is a band in the walls' top row, or `2 high` in their top two, a crown or a wall plate (`polished diorite band 2 high at the top`; `at the eaves`, `at the head` the same; `stripped spruce log plate` on walls that aren't open is `stripped spruce log band at the top`); `on deepslate brick corbels` (a part of its own, or after the band) stands it on a course of corbels a block out (see [How a band is built](#how-a-band-is-built)).  A block marked `posts every 3` stands one post of it every 3 blocks along each wall, between the corners, the walls' full height (`walls: calcite, dark oak posts every 3 upstairs` on the storeys above the ground one only); `battens` and `studs` are the same as `posts`. A place after them stands them in those walls only (`oak log posts every 3 in the open front`; `at the front`, `at the front and back`, `on the sides`). They are counted from the left (or front) corner; `from the right` counts them from the right corner, and `from the back` along the sides from the back one (`oak log posts every 3 from the right in the open front`). `open` leaves the walls out, the building on its corner posts with a beam along the top of each side (`walls: open`, `none` or `no walls`; `open, on posts` says the same; `no beam` leaves the beam out, the roof on the posts alone; `dark oak log beam` makes it of that block, whatever the posts are, `beam of dark oak logs` the same); `open at the front` (`at the front and back`, `on the sides`) leaves only those walls out, as a stable's front (see [How open walls are built](#how-open-walls-are-built)).  `buttresses every 8` stands a stepped buttress every 8 blocks along each wall, counted from its left (or front) corner, wherever the wall's column has no door or window and nothing stands outside it: a block wide, a block out from the ground to the row under the eaves with a stair of the walls on it, 2 out for its lowest third (2 rows at least) with a stair on that, its lowest row the foot's block (`stone brick buttresses every 8` names their block; `buttressed every 8` the same); on a wall run, along the field face only, up to the walk's row, none in front of a passage (see [How buttresses are built](#how-buttresses-are-built)). Not with a plan, a wing or open walls so far.  `3 thick` makes the walls 3 blocks thick, inward from their face, on every storey and tier: behind each block of the face its block again, behind a window, door or passage the opening running on through, a floor's edge inside them wall, the ladder on their inside face (`walls: stone bricks, 3 thick`; `3 blocks thick` the same); the box must leave a room inside them; not with a plan, a wing, a jetty, stairs, open walls or a chimney inside so far, nor on a wall run or a bridge, which have thicknesses of their own.  `panels recessed 1 between pilasters 3 wide` sets each face's wall back a block between a pilaster 3 wide at each corner (the corner in it), in each tier from the row above its lowest (on the ground, above the foot) to its top storey's last row of wall, through the floors between; a window, trim or a door in a panel goes back with it, a door whole (`recessed panels between pilasters 3 wide`, `panels set back 1 ...` the same; YAML `pilasters: 3, recessed: 1`; it needs walls thicker than the recess, and not corners standing out, a jetty, buttresses, a batter, towers standing out or outside, or a passage so far; see [How recessed panels are built](#how-recessed-panels-are-built)).  `battered` stands the walls on a sloped foot a block out, from the ground: full rows of the foot's block (the walls' when there is none), then a row of its stairs on top, their backs to the wall; 2 rows (a full row and the stair) unless it says `battered 3 high`, or `battered 1 high` for the stair alone (`with a battered foot`, `battered plinth`, `a batter 2 high` the same). Round a square box's four walls on the ground, round a raised box's plinth, none in front of a door or a passage nor where something already stands (a step, a buttress, a tower); on a wall run, along the field face, a block clear of each tower (see [How a batter is built](#how-a-batter-is-built)). |
 | `corners` | `corners: oak logs` | Optional. A post of another block at each of the box's four corners, the full height of the walls. The theme's if left out; with no theme corners, the walls' block. A block marked `upstairs` is the posts of every storey above the ground storey (`corners: stone bricks, dark oak logs upstairs`), and the beam under walls upstairs; it needs `storeys:` of 2 or more, and the ground storey's posts are the line's other block, or the theme's (`dark oak logs upstairs` alone keeps a theme's corners below). `spruce logs on stone bricks` stands each post on a pier of that block, its lowest block (`on stone brick piers`, `on piers of stone bricks`; not with `standing out`). Add `standing out` to make each post a pilaster 2 x 2, standing a block out of both walls, from the ground to the eaves (`corners: stone bricks, standing out`; `sticking out` and `pilasters` are the same, and `2 wide` may be said); not with a wing or a jetty so far. `quoins` sets stones of the line's block in the walls' corners in place of posts, long and short: in courses of 2 rows (`quoins 3 high` for 3) counted from the walls' lowest row, the corner stone and the one beside it along the front or back wall in one course, along the side wall in the next (`corners: polished diorite, quoins 3 high`; `long and short`, `long and short quoins`, `quoined` the same); `every other row` sets the corner stone alone in every other row instead, the walls' block between (`corners: polished andesite, every other row`; `alternate rows` the same). Quoins go up each tier's corners and each tower's but a corbelled turret's, and take the place of the walls' blocks only, never the foot, a band, a window or a door (see [How quoins are built](#how-quoins-are-built)); not with `standing out`, a pier, posts upstairs, a wing or open walls so far. |
 | `floor` | `floor: oak planks` | Optional. The block of every floor. A block marked `upstairs` is the floors between storeys (`floor: smooth stone, spruce upstairs`); it needs `storeys:` of 2 or more. Left out, the theme's; with no theme floor, the ground floor is the walls' block and any floor between storeys is oak planks. `2 thick` makes every floor above the ground two rows, the walls' block under the floor's (`floor: spruce, 2 thick`; `2 blocks thick` is the same); a storey's `tall` is still its room, so it is 4 + 2 = 6 floor to floor. A block marked `under the roof` lays a floor over the top storey too, as thick as the others, the walls carried up round it and the roof on it: a garret floor or a roof deck (`floor: spruce, 2 thick, stone bricks under the roof`; `under the roof` alone is the floors upstairs' block); not with a half storey. A theme gives the floors' blocks only. |
 | `wing` | `wing: right, 5 wide, 3 deep` | Optional. A second, smaller box joined to the box's `right` or `left` side, making an L-shaped plan. `5 wide` is how far it sticks out from the box; it can be as deep as the box but no deeper. It has the box's height, storeys, walls, corners and floor, and a roof of the same style. `1 storey` makes it lower than a taller box (`wing: left, 5 wide, 3 deep, 1 storey`); it can have fewer storeys than the box, not more. `back` makes it a cross wing out of the middle of the box's back wall, a T-shaped plan: `wing: back, 7 wide, 4 deep` is 7 wide along that wall (3 or more, no wider than the box) and sticks out 4 behind it, its roof running back from the box so a gable's ridge crosses the box's (see [How a wing is built](#how-a-wing-is-built)). `11 tall` gives a wing at the back walls of their own height, on a house of one storey: taller, they go up through the box's roof and its gable rises out of the box's slope (`wing: back, 7 wide, 4 deep, 11 tall`). |
@@ -526,6 +526,24 @@ round it. The walls, doors and windows stay where they were: the
 pilasters are outside the box, so the rooms are the same. They need a
 block of the site round the box, and a house with no wing or jetty so
 far (the wing would meet a pilaster at the shared wall).
+
+### How recessed panels are built
+
+`walls: stone bricks, cobblestone 2 high at the foot, 3 thick, panels
+recessed 1 between pilasters 3 wide` (in YAML `walls: {block: stone
+bricks, foot: cobblestone, foot rows: 2, thick: 3, pilasters: 3,
+recessed: 1}`) builds the walls whole and thickened first, then, tier by
+tier (a set-back tier its own; a box not set back one tier), takes the
+face out of every column of each face but the 3 at each end, from the
+row above the tier's lowest (the ground tier's foot, 2 rows here, stays
+whole) to its top storey's last row of wall; the floor over it stays at
+the face, a band between the tiers. What stood in the face other than
+wall (glass, a window's trim, the stairs of an arch) is put a block back
+in the wall behind, so a window sits in the panel's plane with its
+opening running on behind it; a door goes back whole, its foot too. The
+weathering of weathered walls takes the panels' new face as well. The
+greymantle ward keep's tiers are built this way (`keep_concept.py`'s
+`PILASTER_W` and `BASE_COURSE`).
 
 ### How quoins are built
 
@@ -2139,14 +2157,17 @@ drum 12 x 12 at x, z 10..21 (`SPIRE_INSET` 6) from the deck, its walls
 to y 85 (`SPIRE_DRUM` 14), the walk round it, and the theme's deepslate
 tile pyramid from y 86 (step 61), solid (step 115), in 4 stages of 3
 rows, 12, 10, 8 and 6 wide, to y 97, cell for cell (step 124), its drum
-2 thick (step 125), the iron layer and beacons on it (step 127).
+2 thick (step 125), the iron layer and beacons on it (step 127), the
+panels between the corner pilasters 3 wide recessed 1 on every tier and
+the base course 2 rows of cobblestone (`walls: cobblestone 2 high at the
+foot, 3 thick, panels recessed 1 between pilasters 3 wide`, steps 129
+and 129b).
 
 What differs, or the Python keep has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
 | The drum weathered, its belfry openings, the deepslate brick and diorite rings and corner quoins (its walls 2 thick are written since step 125: `drum 14 tall, 2 thick`) | `drum 14 tall, 2 thick, open` |
-| The panels between the pilasters recessed 1 (the walls 3 thick are done, step 109: `walls: 3 thick`) | `corners: ..., standing out` with pilasters 3 wide |
 | The gatehouse: a 12-wide frontispiece with flanking towers, a 4-wide gate under a portcullis, doors 3 in; Mason's is an arched double door | a `gate:` word |
 | Arrow slits in the base tier (open holes beside glass windows); the Gothic windows only above, in pairs by column (sayable since step 123: `each wall at 7 and 15 at rows 26, 38, 50 and 62`, 0.73 of the cells shared; not yet written, see Greymantle 74) | open slits beside glazed windows; one set of blocks a tier |
 | The string courses, quoins, the plinth row on each tier (the diorite coping is written since step 111, the corner pinnacles with lanterns since step 128) | trim and decor words |
@@ -9404,3 +9425,89 @@ lanterns (`corner pinnacles of polished diorite with lanterns`), as
 
 Not used: the watch tower's lanterns stand on its lookout's posts and its
 yard wall's corners, not on a parapet's. No other file's blocks changed.
+
+### Step 129: recessed panels
+
+Set a wall back between its corner pilasters (#266):
+`step129_recessed_panels.mason.yaml` is a house 15 x 15 in two tiers set
+back 2, its walls 3 thick:
+
+```yaml
+walls:
+  block: stone bricks
+  foot: cobblestone
+  thick: 3
+  pilasters: 3
+  recessed: 1
+```
+
+the same as the line `walls: stone bricks, cobblestone at the foot, 3
+thick, panels recessed 1 between pilasters 3 wide`: on each face of each
+tier the 3 columns at each end stay at the face, the corner pilasters,
+and the wall between them is a block back, from the tier's second row to
+under the floor over it, its windows and its door set back with it, as
+the greymantle ward keep's tiers.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `panels recessed 1 between pilasters 3 wide` | yes | What is set back, how far, and what stays proud, in the order seen. |
+| `recessed panels between pilasters 3 wide`, `panels set back 1 ...` | yes, the same | 1 when the depth is left out. |
+| `panels recessed 1` alone | no | The pilasters' width is the design; the error asks for it. |
+| `corners: ..., standing out` with a width | no | That adds pilasters outside the box; the keep's stand in its face, the panels set in. |
+| YAML `panels: {recessed: 1, pilasters: 3}` | no | A mapping in the walls mapping: the reader takes one nesting; the two keys go in the walls mapping itself. |
+
+| Choice | Why |
+|---|---|
+| from the tier's second row to its top storey's last row of wall | `keep_concept.py`'s `rec_lo` to `y1 - 2`: the plinth row on the walk and the slab at the top stay at the face, framing each tier's panel. |
+| through the floors between storeys | The Python clears the face through its mid-tier slab too. |
+| a window, trim and a door moved back with the panel | The Python's glass is "in the panel plane"; a door cut off at the foot row would be half a door. |
+| needs walls thicker than the recess | A wall 1 thick has nothing behind its face to be the panel. |
+
+The parsed model: `Box` has new fields `panels` (the recess, 0 none) and
+`pilasters` (their width). Reading: in `read_walls` (the `PANELS`
+pattern; the older error for `recessed` alone now asks for the
+pilasters' width as well as offering corners standing out); the YAML
+walls mapping takes `thick`, `pilasters` and `recessed`. Building:
+`check_panels`, `panel_tiers`, `panel_columns` and `recess_panels` in
+walls.py, called from the compiler after the walls are thickened; the
+weathering takes the panels' new face. The Build is unchanged. Every
+earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 129: a foot 2 high
+
+`step129b_foot_two_high.mason` is the step 129 house with `cobblestone 2
+high at the foot` (YAML `foot rows: 2`): a base course of two rows, the
+panels from the row above it, as the keep's `BASE_COURSE` 2.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `cobblestone 2 high at the foot`, `cobblestone at the foot 2 high` | yes | As a band's `2 high`. |
+| `2 rows of cobblestone at the foot` | no | The block's name goes first on the walls line, as everywhere else. |
+
+The parsed model: `Box` has a new field `foot_rows` (1). Reading: in
+`read_walls`; the YAML walls mapping takes `foot rows`. Building: the
+shell lays the foot that many rows (a square box or a plan);
+`panel_tiers` starts the ground tier's panels above it. The Build is
+unchanged. Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 81: the keep's recessed panels and base course
+
+Steps 129 and 129b gave the **ward keep** its pilasters and panels
+(`walls: cobblestone 2 high at the foot, 3 thick, panels recessed 1
+between pilasters 3 wide`): on every tier the face between the corner
+pilasters 3 wide a block back from `rec_lo` to under the tier's slab,
+its windows in the panels' plane, its two rows of cobblestone under the
+base tier's panels, cell for cell with `tier()`.
+
+| Shared with the Python (from the walking level up) | Before | After |
+|---|---|---|
+| ward keep | 14632 of 19910 cells (0.73), 9025 the same block | 15132 of 16708 (0.91), 8783 the same |
+
+The same-block count falls: the panels' new face is weathered by Mason's
+pattern, where the hidden blocks behind the old face were plain stone
+bricks that matched the Python's plain ones more often (left
+unweathered, the panels share 9243). The weathered panels look like the
+Python's, so they stay. Not yet: the windows at the Python's blocks and
+rows (sayable since step 123, but the keep's render script labels a
+ground-storey window), the gatehouse, the bands at each tier's top. No
+other file's blocks changed.

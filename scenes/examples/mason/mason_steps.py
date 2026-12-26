@@ -771,7 +771,7 @@ def _labels(b, view):
                      side='right' if view == 'iso' else 'left'))
         out.append(L(f'Beam: {nice(x.corners_of(1))}, y = {up - 1}', (x.x0 + 2.5, up - 0.5, uz), side='left'))
     if x.foot and not top and not ('theme' in b.said and 'walls' in b.themed):   # the walls' bottom row
-        out.append(L(f'Foot of the walls: {nice(x.foot)}, y = {x.base}', (x.x0 + 1.5, x.base + 0.5, x.z0),
+        out.append(L(f'Foot of the walls: {nice(x.foot)}, ' + (f'y = {x.base} to {x.base + x.foot_rows - 1}' if x.foot_rows > 1 else f'y = {x.base}'), (x.x0 + 1.5, x.base + 0.5, x.z0),
                      side='left'))
     if x.band and not top:                            # a row round the walls at the upper floor
         fl = band_floors(x)                           # at every floor: the lowest, the rows of each said

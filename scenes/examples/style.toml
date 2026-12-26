@@ -2230,3 +2230,29 @@ outputs = [
   { glob = "out/mason_step128_corner_pinnacles_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step128_corner_pinnacles_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step129-recessed-panels"
+title = "Mason step 129: recessed panels between corner pilasters"
+scene = [{ path = "mason/mason_steps.py", args = ["step129_recessed_panels"] }]
+outputs = [
+  { glob = "out/mason_step129_recessed_panels_iso.png", caption = "Isometric view: each tier's walls a block back between corner pilasters 3 wide, the windows and door set back with them" },
+  { glob = "out/mason_step129_recessed_panels_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step129_recessed_panels_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step129_recessed_panels_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step129_recessed_panels_arch.png", caption = "The arched door, close up, from the front" },
+  { glob = "out/mason_step129_recessed_panels_walls.png", caption = "Plan of the ground storey's walls: the pilasters at the face, the panels a block back" },
+]
+
+[[render]]
+id = "mason-step129b-foot-two-high"
+title = "Mason step 129b: a foot 2 high"
+scene = [{ path = "mason/mason_steps.py", args = ["step129b_foot_two_high"] }]
+outputs = [
+  { glob = "out/mason_step129b_foot_two_high_iso.png", caption = "Isometric view: two rows of cobblestone at the foot, the panels from the row above" },
+  { glob = "out/mason_step129b_foot_two_high_front.png", caption = "Front elevation with rulers: the foot y 0 to 1" },
+  { glob = "out/mason_step129b_foot_two_high_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step129b_foot_two_high_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step129b_foot_two_high_arch.png", caption = "The arched door, close up, from the front" },
+  { glob = "out/mason_step129b_foot_two_high_walls.png", caption = "Plan of the ground storey's walls" },
+]

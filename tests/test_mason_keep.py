@@ -2,8 +2,10 @@
 it keeps the tiers of the Python keep (keep_concept.py), which is not
 changed. Both are in the keep's plot frame, y 0 the ground walking level.
 
-Shared blocks from the walking level up: 14632 of 19910 cells (0.73) hold a
-block in both, 9025 the same block (14608 cells, 8994 the same, before
+Shared blocks from the walking level up: 15132 of 16708 cells (0.91) hold a
+block in both, 8783 the same block (14632 of 19910, 0.73, 9025 the same,
+before step 129's recessed panels and step 129b's base course 2 high: the
+panels' own weathering differs from the Python's; 14608 cells, 8994 the same, before
 step 128's corner pinnacles; 14588 cells, 8974 the same, before
 step 127's iron and beacons; 14148 of 19846, 0.71, 8676 the same,
 before step 125's drum 2 thick; 13988 of 19898, 0.70, 8416 the same,
@@ -98,9 +100,12 @@ class MasonKeepWalls(unittest.TestCase):
         b = compile_file(os.path.join(KEEP, 'keep.mason'))
         x, w = b.box, b.world
         self.assertEqual(x.wall_thick, K.WALL_T)
-        for k in range(K.WALL_T):                       # the left wall at mid-depth, the ground storey
-            self.assertIsNotNone(w.get(x.x0 + k, 5, x.z0 + 11))
+        for k in range(K.WALL_T):                       # the left wall at mid-depth, the ground storey, in the
+            self.assertIsNotNone(w.get(x.x0 + k, 1, x.z0 + 11))   # base course under the recessed panel
         self.assertIsNone(w.get(x.x0 + K.WALL_T, 5, x.z0 + 11))
+        self.assertIsNone(w.get(x.x0, 5, x.z0 + 11))    # the panel recessed 1 (step 129)
+        for k in range(1, K.WALL_T):
+            self.assertIsNotNone(w.get(x.x0 + k, 5, x.z0 + 11))
 
 
 if __name__ == '__main__':

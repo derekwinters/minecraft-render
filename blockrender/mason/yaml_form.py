@@ -183,9 +183,17 @@ def _stage_maps(src, stages, said):
 
 
 def _walls(src, n, said):
-    # {block: stone bricks, foot: cobblestone, upstairs: spruce, weathered: yes}
+    # {block: stone bricks, foot: cobblestone, foot rows: 2, upstairs: spruce, weathered: yes, thick: 3,
+    #  pilasters: 3, recessed: 1}
     out = [said.pop('block')[0]] if 'block' in said else []
-    out += [f"{said.pop('foot')[0]} at the foot"] if 'foot' in said else []
+    if 'foot' in said:
+        rows = f" {said.pop('foot rows')[0]} high" if 'foot rows' in said else ''
+        out += [f"{said.pop('foot')[0]}{rows} at the foot"]
+    out += [f"{said.pop('thick')[0]} thick"] if 'thick' in said else []
+    if 'pilasters' in said or 'recessed' in said:     # the panels between the corner pilasters
+        deep = said.pop('recessed')[0] if 'recessed' in said else '1'
+        out += [f"panels recessed {deep}" + (f" between pilasters {said.pop('pilasters')[0]} wide"
+                                             if 'pilasters' in said else '')]
     out += [f"{said.pop('upstairs')[0]} upstairs"] if 'upstairs' in said else []
     return out + _flags(src, n, said, ('weathered',))
 
@@ -205,7 +213,8 @@ FORMS = {   # the words that take a short mapping, its keys, and an example
                 '{per wall: 2, tall: 2}'),
     'roof': (_roof, ('style', 'block', 'ridge', 'steep', 'flush', 'solid', 'stages', 'first', 'stepping in',
                      'chamfers', 'topped with'), '{style: gable, block: oak}'),
-    'walls': (_walls, ('block', 'foot', 'upstairs', 'weathered'), '{block: stone bricks, foot: cobblestone}'),
+    'walls': (_walls, ('block', 'foot', 'foot rows', 'upstairs', 'weathered', 'thick', 'pilasters', 'recessed'),
+              '{block: stone bricks, foot: cobblestone}'),
     'storeys': (_storeys, ('count', 'set back'), '{count: 2}'),
 }
 
