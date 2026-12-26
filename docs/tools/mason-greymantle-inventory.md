@@ -30,7 +30,7 @@ numbers are the open GitHub issues for a gap.
 | Tall tower house | four storeys, crow-stepped gables, corner turrets | nearly | crow steps, turrets at several corners #185 |
 | Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | nearly | towers at several corners, portico #155 |
 | Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | no | towers at several corners, colonnade, buttresses (the attic is a set-back storey now) |
-| Ward keep | 24 x 24 base in three set-back tiers, Gothic windows, spire | nearly (basic form: `ward-keep/keep.mason`) | a spire on an even width over its drum, the gatehouse, walls 3 thick |
+| Ward keep | 24 x 24 base in three set-back tiers, Gothic windows, spire | nearly (`ward-keep/keep.mason`: the tiers and the spire on its drum) | the gatehouse, walls 3 thick |
 | Barracks | stepped crenellated block on a battered base, outside stairs | no | set-backs that differ side by side (Mason's are the same all round), battered base, outside stairs |
 | Apothecary | round stone kiln under a cone, joined to a hipped shop range | no | round plan, two buildings on a site |
 | Enchanting tower | 11 x 11 octagon, bell spire | no | round plan, winding stairs |

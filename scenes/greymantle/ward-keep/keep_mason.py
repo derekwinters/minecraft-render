@@ -37,7 +37,8 @@ def labels(b, view):
     side = (lambda q: q[0] == x.x0) if view == 'iso' else (lambda q: q[2] == x.z0)   # the left wall's, or the front's
     wx, wy, wz = min(q for q in b.windows.cells if side(q) and q[1] == x.base + 1)
     out = [
-        L(said(b, 'roof') + f'  (slabs at y = {r.ridge_y})', (t2.x0, r.ridge_y + 1.5, t2.z0), side='left'),
+        L(said(b, 'roof') + f'  (deck at y = {r.ridge_y}, the point at y = {r.spire_top})',
+          (t2.x0 + t2.width / 2, r.ridge_y + r.drum / 2, t2.z0 + 2), side='left'),
         L(said(b, 'storeys') + f'  (tiers from y = 0, {x.storey_base(2)}, {x.storey_base(4)})',
           (t1.x0 + 0.5, x.storey_base(2) + 3.5, t1.z0), side='left'),
         L(f'The walk on the deck: parapet y = {x.storey_base(2)}, merlons y = {x.storey_base(2) + 1}',
@@ -65,11 +66,11 @@ def compare(b):
         if y >= -1:                                   # the plots side by side, above ground
             w.put(x + dx, y, z, blk.name, **blk.props)
     x = b.box
-    labs = [L('Python: keep_concept.py (spire, gatehouse, pilasters, Gothic windows)',
+    labs = [L('Python: keep_concept.py (gatehouse, pilasters, belfry, Gothic windows)',
               (x.x0 + 1, 40, x.z0 + 2), side='left'),
             L('Mason: keep.mason', (x.x0 + dx + 3, b.roof.ridge_y, x.z0 + 4), side='right')]
     render(w, iso('front-left'), 'out/keep_mason_compare.png', style=Style(ao=0.3), labels=labs,
-           title='Ward keep: the Python keep and the same tiers in Mason', min_long_side=canvas(labs))
+           title='Ward keep: the Python keep and the same form in Mason', min_long_side=canvas(labs))
 
 
 def main():

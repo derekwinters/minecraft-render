@@ -23,6 +23,19 @@ class MasonKeep(unittest.TestCase):
     def setUpClass(cls):
         cls.b = compile_file(os.path.join(KEEP, 'keep.mason'))
 
+    def test_the_spire_on_its_drum(self):
+        b, r = self.b, self.b.roof
+        x0 = K.X0 + K.SPIRE_INSET                                        # the drum: x, z 10..21
+        x1 = x0 + K.SPIRE_W - 1
+        self.assertEqual(r.drum, K.SPIRE_DRUM)
+        for y in range(K.SPIRE_Y, K.PYR_Y):                              # its rows, y 72..85
+            self.assertTrue(b.world.get(x0, y, x0).name.endswith('stone_bricks'))
+            self.assertTrue(b.world.get(x1, y, x1).name.endswith('stone_bricks'))
+        self.assertIsNone(b.world.get(x0 + 2, K.SPIRE_Y + 3, x0 + 2))    # hollow
+        self.assertIsNone(b.world.get(x0 - 1, K.SPIRE_Y, x0))            # the walk round it
+        self.assertTrue(b.world.get(x0, K.PYR_Y + 1, x0).name.startswith('deepslate_tile'))   # the pyramid from y 86
+        self.assertEqual(r.spire_top, K.IRON_Y)                          # its 2 x 2 point on the iron layer's row
+
     def test_the_plot_and_base(self):
         x, s = self.b.box, self.b.site
         self.assertEqual((s.width, s.depth), (K.PLOT, K.PLOT))

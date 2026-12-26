@@ -1162,7 +1162,7 @@ corners: stone bricks
 floor: stone bricks, spruce upstairs
 door: front, 2 wide, arched
 windows: 2 per wall, 2 wide, 8 tall, arched, glass panes
-roof: flat, stone bricks, parapet, crenellated
+roof: flat, stone bricks, parapet, crenellated, spire, drum 14 tall
 ```
 
 (the file adds a note on each line naming the Python constant it
@@ -1176,13 +1176,17 @@ y 0, 24 and 48, step 59); the storeys walking at y 0, 12, 24, 36, 48
 and 60; a spruce deck round each tier set back, with a crenellated
 parapet at the walking level and its merlons a row up, counted from the
 corners as `parapet_ring` counts them; the theme's weathered stone
-bricks on a cobblestone foot; arched windows 2 wide in pairs.
+bricks on a cobblestone foot; arched windows 2 wide in pairs; the spire
+drum 12 x 12 at x, z 10..21 (`SPIRE_INSET` 6) from the deck, its walls
+to y 85 (`SPIRE_DRUM` 14), the walk round it, and the theme's deepslate
+tile pyramid from y 86 (step 61).
 
 What differs, or the Python keep has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| The spire: a 12 x 12 drum with belfry openings from y 72, a stepped pyramid, the iron and beacon tip; Mason's top is a crenellated deck at y 71 | `tower: middle, 12 wide, ...` or `roof: spire` on an even width |
+| The drum 2 thick and weathered, its belfry openings and corner quoins; Mason's drum is a block thick, plain stone bricks | `drum 14 tall, 2 thick, open` |
+| The pyramid 3 rows a ring with no eave, ending on a 4 x 4 iron layer and beacons at y 99; Mason's steps 2 rows a ring from an eave a block out to a 2 x 2 point of tile walls at y 98 | `spire of deepslate tiles, 3 rows a ring, on iron` |
 | Walls 3 thick, the panels between the pilasters recessed 1; Mason's walls are 1 thick | `walls: ..., 3 thick` |
 | The floors 2 thick (10 clear rows under each); Mason's are 1 row, 11 clear | `floor: ..., 2 thick` |
 | The gatehouse: a 12-wide frontispiece with flanking towers, a 4-wide gate under a portcullis, doors 3 in; Mason's is an arched double door | a `gate:` word |
@@ -3695,3 +3699,27 @@ spire, its eave on the walk, stepping in to a top of 2 x 2 at y 13.
 | the roof's label aimed at the spire's eave, behind the merlons | at its first ring's front, over them; the label says the point's height, and a `Drum:` label its size | What the reader checks. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Greymantle 17: the ward keep's spire
+
+Step 61 gave the keep its spire: `roof: flat, stone bricks, parapet,
+crenellated, spire, drum 14 tall`. The drum stands in the middle of the
+top deck at the Python's x, z 10..21, from the deck to y 85, and the
+spire, of the theme's roof block (deepslate tiles, the Python's `roof`
+role), starts at y 86, the Python pyramid's first row.
+
+| Choice | Why |
+|---|---|
+| `spire` with no block | The theme's roof block is the Python's pyramid block; the line's block (stone bricks) is the deck's. |
+| `drum 14 tall` | `SPIRE_DRUM`: with the deck at y 71, the drum's rows run y 72..85, as the Python's. |
+| no width on the spire | The deck less the parapet and a walk is 12, `SPIRE_W`. |
+
+What still differs is in [Toward greymantle: the ward
+keep](#toward-greymantle-the-ward-keep): the drum's thickness and belfry,
+the pyramid's pitch (Mason's spire climbs two rows a ring from an eave,
+the Python's three with none; both reach the iron layer's row, y 98).
+
+Blocks that changed on purpose: `keep.mason` only, above the top deck.
+`tests/test_mason_keep.py` checks the drum, the walk round it, the
+pyramid's first row and the point against `keep_concept.py`.
+
