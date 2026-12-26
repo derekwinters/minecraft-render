@@ -2981,6 +2981,21 @@ class Step55Posts(unittest.TestCase):
             self.assertIn(said, str(cm.exception))
 
 
+class RefinementAfterStep55(unittest.TestCase):
+    def test_posts_said_other_ways(self):
+        for said in ('a dark oak log post every 3 upstairs', 'posts of dark oak log every 3 upstairs',
+                     'dark oak log posts upstairs every 3', 'dark oak log studs every 3 blocks upstairs'):
+            b = compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nwalls: spruce, ' + said + '\n')
+            self.assertEqual((b.box.posts, b.box.posts_every, b.box.posts_up), ('dark_oak_log', 3, True), said)
+
+    def test_a_stray_post_or_band_word_after_another_mark_points_to_its_form(self):
+        for said, msg in (('dark oak posts upstairs', "say the posts' block and how far apart"),
+                          ('cobblestone band at the foot', "say the band's block and where it runs")):
+            with self.subTest(said), self.assertRaises(MasonError) as cm:
+                compile_text('box: 7 wide, 5 deep, 4 tall\nstoreys: 2\nwalls: spruce, ' + said + '\n')
+            self.assertIn(msg, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

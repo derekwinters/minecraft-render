@@ -3082,3 +3082,19 @@ corner posts; the stone storey keeps its plain walls.
 | not in a theme | Posts are a part a house has, not what a part is made of. |
 
 Every earlier file still compiles to exactly the same blocks.
+
+### Refinement after step 55
+
+Wrote the tavern's and the cottage's posts the ways a reader might, and
+tried each against the compiler. No file needed a change; every file
+still compiles to exactly the same blocks.
+
+| Before | After | Why |
+|---|---|---|
+| `walls: a dark oak log post every 3 upstairs`: "there is no block called 'a dark oak post every 3'" | the same posts | Singular and plural both work, as everywhere. |
+| `walls: posts of dark oak log every 3`: "there is no block called ..." | the same posts | The other order, as `band of polished diorite`. |
+| `walls: dark oak log posts upstairs every 3`: "say the posts' block and how far apart" | the same posts | `upstairs` may come before or after the spacing. |
+| `walls: dark oak posts upstairs`: "there is no block called 'dark oak posts'" | "say the posts' block and how far apart" | A post or band word in any part of the line now gets the message for its form, not a missing block. |
+
+A wood name alone is still its planks (`dark oak posts` are dark oak
+planks), as on every other line; say `dark oak log posts` for logs.

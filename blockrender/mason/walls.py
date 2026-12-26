@@ -45,7 +45,8 @@ def read_walls(src, n, value):
     upstairs only) or None)."""
     weathered, value = _flag(src, n, value, WEATHERED)
     _no_stray_not(src, n, value, ['weathered'])
-    marks = {'posts': r'(?:an? )?(.+?) (?:posts|battens|studs) every (\d+)(?: blocks?)?( upstairs)?',
+    post = r'(?:posts?|battens?|studs?)'
+    marks = {'posts': rf'(?:an? )?(?:(.+?) {post}|{post} of (.+?))( upstairs)? every (\d+)(?: blocks?)?( upstairs)?',
              'band': r'(?:an? )?(?:(.+?) band|band of (.+?)) (at|under|below) the (?:upper|upstairs|first) floor',
              'foot': r'no (foot|base course)|(.+) at the (?:foot|bottom|base)',
              'upstairs': r'upstairs (.+)|(.+) upstairs', 'walls': r'(.+)'}
@@ -55,17 +56,17 @@ def read_walls(src, n, value):
             _err(src, n, f"'{p}': Mason stands the corners out of the walls rather than setting the walls "
                          f"back: write 'corners: stone bricks, standing out'")
         kind, m = next((k, m) for k, pat in marks.items() if (m := re.fullmatch(pat, p)))
-        if kind == 'walls' and re.search(r'\b(posts?|battens?|studs?|timber[ -]fram(e|ed|ing)|half[ -]timber(ed)?)\b', p):
+        if kind != 'posts' and re.search(r'\b(posts?|battens?|studs?|timber[ -]fram(e|ed|ing)|half[ -]timber(ed)?)\b', p):
             _err(src, n, f"'{p}': say the posts' block and how far apart, like 'walls: calcite, dark oak posts "
                          f"every 3' (or 'every 3 upstairs')")
-        if kind == 'walls' and re.search(r'\b(band|girt|string course|belt course|stripe)\b', p):
+        if kind not in ('band', 'posts') and re.search(r'\b(band|girt|string course|belt course|stripe)\b', p):
             _err(src, n, f"'{p}': say the band's block and where it runs, like 'walls: stone bricks, "
                          f"polished diorite band at the upper floor' (or 'under the upper floor')")
         if kind == 'posts':
-            if 'posts' in got or not int(m[2]) > 1:
+            if 'posts' in got or not int(m[4]) > 1:
                 _err(src, n, f"'{p}': " + ("say the posts once, like 'walls: calcite, dark oak posts every 3'"
                                            if 'posts' in got else "posts stand at least 2 apart, with wall between"))
-            got['posts'] = (_block(src, n, m[1]), int(m[2]), bool(m[3]))
+            got['posts'] = (_block(src, n, m[1] or m[2]), int(m[4]), bool(m[3] or m[5]))
             continue
         if kind == 'band':
             if 'band' in got:
