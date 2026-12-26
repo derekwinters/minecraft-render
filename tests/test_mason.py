@@ -3700,6 +3700,37 @@ class RefinementAfterStep65(unittest.TestCase):
         self.assertIn('a paddock is the yard', str(cm.exception))
 
 
+class Step66FenceToTheShed(unittest.TestCase):
+    def setUp(self):
+        self.b = compile_file(os.path.join(STEPS, 'step66_fence_to_the_shed.mason'))
+
+    def test_its_back_edge_along_the_sheds_front(self):
+        y, o = self.b.yard, self.b.others['shed'].box
+        self.assertEqual(y.to, 'shed')
+        self.assertEqual(max(z for _, z in y.ring), o.z0)                         # no fence behind z 11
+        self.assertEqual(sorted(x for x, z in y.ring if z == o.z0), list(range(o.x1 + 1, 14)))   # from the shed's corner
+        self.assertEqual(max(z for x, z in y.ring if x == y.lane), o.z0 - 1)      # the left side, into its corner
+
+    def test_said_other_ways(self):
+        for said in ('oak fence to the shed', 'oak fence up to the shed', 'oak fence running to the shed',
+                     'oak fence, to the shed', 'fenced with oak as far as the shed'):
+            b = compile_text(BOX + 'at: 4 from left, 4 from front\n'
+                             f'yard: gravel lane 2 wide, {said}\nshed box: 4 wide, 3 deep, 3 tall\n'
+                             'shed at: 2 from left, 11 from front\n')
+            self.assertEqual((b.yard.to, max(z for _, z in b.yard.ring)), ('shed', 11), said)
+
+    def test_the_path_still_goes_to_the_door(self):
+        b = compile_text(BOX + 'door: front\nyard: dirt path to the door, oak fence\n')
+        self.assertEqual(b.yard.to, '')
+
+    def test_errors(self):
+        for text, said in (('yard: oak fence to the barn\n', 'no building called barn'),
+                           ('yard: grass, to the house\n', 'say what runs to the house')):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(BOX + text)
+            self.assertIn(said, str(cm.exception))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

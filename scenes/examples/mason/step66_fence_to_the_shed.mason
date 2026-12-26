@@ -1,0 +1,18 @@
+# Step 66: the step 60 house with a stone lean-to in the back left of the
+# site, open at the front toward the house, and the oak fence run to the
+# lean-to ('oak fence to the shed'): the yard's back edge in line with
+# the lean-to's front, the fence meeting its two front corners and
+# ending there, so the lean-to stands half out of the yard.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence to the shed, gate
+shed box: 5 wide, 3 deep, 3 tall
+shed at: 2 from left, 11 from front
+shed walls: stone bricks, open at the front
+shed roof: shed, spruce, flush

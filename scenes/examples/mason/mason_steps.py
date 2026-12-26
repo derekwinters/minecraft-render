@@ -356,6 +356,7 @@ def yard_labels(b, view):
                                                        f' on {nice(b.box.foot)}')   # a wall of the house's walls
         name = 'Fence' if yd.fence == 'fence' else 'Wall'
         where = 'along the ' + ' and '.join(yd.sides) if yd.sides else 'round the yard'
+        where += f', to the {yd.to}, ending at its corners' if yd.to else ''
         fx, fz = min(yd.ring, key=lambda c: abs(c[0] - lo) + abs(c[1] - s.depth / 2))   # on the left side, halfway
         out.append(L(f'{name}: {what}, {blocks(yd.tall)} tall, {where}',
                      (fx + 0.5, yd.tall / 2 + up / 2, fz) if view == 'iso' else (fx + 0.5, yd.tall, fz + 0.5),
