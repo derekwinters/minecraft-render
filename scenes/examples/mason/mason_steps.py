@@ -628,14 +628,19 @@ def _labels(b, view):
     if p and p.roofed:                                # its roof, then a post
         low, high = p.roof_y
         mid = (p.x0 + p.x1 + 1) / 2 if p.wide else mid
-        said = (f'Patio roof: flat, {nice(b.world.get(px0, low, p.z0).name)} under slabs, y = {low} to {high}'
+        said = (f'Patio roof: flat, {nice(b.world.get(px0, high - 1, p.z0).name)} under slabs, y = {low} to {high}'
                 if p.flat else f'Patio roof: {nice(b.world.get(px0, low, p.z0).name)} and slabs, y = {low} to {high}')
+        if p.flat and p.cornice:                      # its front edge in stairs
+            said += f', a {nice(b.world.get(px0, high, p.z0).name.removesuffix("_stairs"))} cornice at the front'
         out.append(L(line(b, 'patio', f'its roof at y = {low} to {high}') if top else said,
                      (mid, high + 1, p.z0 + 1.5) if top
                      else (mid, low + 0.5, p.z0), side='right' if top else 'left'))
         if not top:
             px, pz = p.posts[-1]
-            out.append(L(f"{'Column' if p.post_block else 'Post'}: {nice(b.world.get(px, x.base, pz).name)}, {low - x.base} high",
+            parts = ([f'its base {nice(p.base_block)}'] if p.base_block else []) + \
+                ([f'its capital {nice(p.capital_block)}'] if p.capital_block else [])
+            out.append(L(f"{'Column' if p.post_block else 'Post'}: {nice(b.world.get(px, x.base + 1, pz).name)}, {low - x.base} high"
+                         + ''.join(', ' + q for q in parts),
                          (px + 0.5, x.base + (low - x.base) / 2, pz + 0.5), side='right'))
     if p and p.railed and not top:                    # the railing's front, left of the step
         rx, ry, rz = next(c for c in p.rails if c[0] == px0 + (2 if not p.wide else 0))
