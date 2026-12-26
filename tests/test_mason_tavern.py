@@ -61,6 +61,10 @@ class MasonTavern(unittest.TestCase):
         self.assertEqual(x.band, 'polished_diorite')                                    # the band at Y 97
         for bx, bz in ((K.X0, K.Z0), (K.X0 + 2, K.Z0), (K.X1, K.Z1 - 2)):
             self.assertEqual(w.get(bx, K.BAND_Y - G, bz).name, 'polished_diorite', (bx, bz))
+        self.assertEqual(x.crown, 'dark_oak_log')                                       # the plate, the frame's top row
+        self.assertEqual(x.top, K.PLATE_Y - G)
+        for px, pz in ((K.X0 + 2, up.z0), (K.X0, K.Z1 - 2)):
+            self.assertEqual(w.get(px, K.PLATE_Y - G, pz).name, 'dark_oak_log', (px, pz))
 
     def test_the_timber_posts(self):
         w, x = self.b.world, self.b.box

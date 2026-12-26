@@ -49,6 +49,8 @@ class MasonLavaHouse(unittest.TestCase):
         self.assertEqual((x.band, x.band_at), ('polished_diorite', 'at'))  # accent A at the upper slab
         self.assertEqual(self.b.world.get(X0 + 3, 4, Z0).name, 'polished_diorite')   # both its rows, y 4..5
         self.assertEqual(self.b.world.get(X0 + 3, 5, Z0).name, 'polished_diorite')
+        self.assertEqual((x.crown, x.crown_high), ('deepslate_bricks', 1))   # accent B's eaves course
+        self.assertEqual(self.b.world.get(X0 + 3, 11, Z0).name, 'deepslate_bricks')
 
     def test_the_roof(self):
         r, x, w = self.b.roof, self.b.box, self.b.world

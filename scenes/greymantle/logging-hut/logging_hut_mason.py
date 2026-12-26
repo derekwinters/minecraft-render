@@ -97,7 +97,7 @@ def compare(b):
     for (x, y, z), blk in b.world.items():
         w.put(x + dx, y, z, blk.name, **blk.props)
     x = b.box
-    labs = [L('Python: logging_hut, turned round (storage cellar, sawmill, log stacks, cart, wall plate)',
+    labs = [L('Python: logging_hut, turned round (storage cellar, sawmill, log stacks, cart)',
               (x.x0 + 0.5, b.roof.ridge_y + 1, x.z0 + 4.5), side='left'),
             L('Mason: logging_hut.mason', (x.x1 + dx + 0.5, b.roof.ridge_y + 1, x.z0 + 4.5), side='right')]
     render(w, iso('front-left'), 'out/logging_hut_mason_compare.png', style=Style(ao=0.3), labels=labs,

@@ -13,7 +13,7 @@ site: 1x1 chunks                     # one 16 x 16 plot
 at: 2 from left, 2 from front        # body_x 2..13, body_z 2..13
 box: 12 wide, 12 deep, 4 tall        # body_x, body_z; storey 6: 4 clear rows under each 2-thick slab
 storeys: 2                           # storeys 2: the cauldron hall and the gallery (walks at y 6)
-walls: polished diorite band at the upper floor   # accent A at the upper slab, both rows (y 4..5)
+walls: polished diorite band at the upper floor, deepslate brick band at the top   # accent A at the upper slab, both rows (y 4..5); accent B eaves course (y 11)
 corners: stone bricks                # no posts: the stone walls run round the corners
 floor: stone bricks, dripstone block upstairs, 2 thick, stone bricks under the roof   # the floor role at y -1; the upper slab (y 4..5) under the gallery's dripstone finish; the roof deck (y 10..11), 2 thick (USER)
 door: front, iron, 2 wide            # door_x 7..8: the iron double door

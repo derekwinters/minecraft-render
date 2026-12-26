@@ -43,6 +43,16 @@ class MasonTallTowerHouse(unittest.TestCase):
         self.assertEqual((x.thick, x.lid), (P['floor_slab'], 'stone_bricks'))   # every slab 2 thick, the garret's too
         self.assertEqual(self.b.roof.ridge_y, 31)
 
+    def test_the_crown_on_its_corbel_course(self):
+        x, w = self.b.box, self.b.world
+        self.assertEqual((x.crown, x.crown_high, x.corbels), ('polished_diorite', M['crown_rows'], 'deepslate_bricks'))
+        for y in range(TOP - M['crown_rows'] + 1, TOP + 1):                   # the crown rows, y 22..23
+            self.assertEqual(w.get(x.x0 + 4, y, x.z0).name, 'polished_diorite')
+        c = w.get(x.x0 + 4, TOP - M['crown_rows'], x.z0 - 1)                 # the course, y 21, a block out
+        self.assertEqual((c.name, c.props.get('half')), ('deepslate_brick_stairs', 'top'))
+        fl = self.b.tower.boxes[0]                                            # the turret heads' top 2 rows
+        self.assertEqual([w.get(fl.x0, y, fl.z0).name for y in (fl.top - 1, fl.top)], ['polished_diorite'] * 2)
+
     def test_the_crow_stepped_roof(self):
         r, x, w = self.b.roof, self.b.box, self.b.world
         self.assertEqual((r.style, r.ridge_along, r.steep, r.crow), ('gable', M['axis'], True, True))

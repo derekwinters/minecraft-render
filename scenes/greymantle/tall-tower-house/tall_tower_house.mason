@@ -12,6 +12,7 @@ site: 1x1 chunks                     # one 16 x 16 plot
 at: 4 from left, 3 from front        # offset (4, 3)
 box: 8 wide, 10 deep, 4 tall         # width 8, depth 10; storey 6: 4 clear rows under each 2-thick slab
 storeys: 4                           # storeys 4: walking levels y 0, 6, 12, 18
+walls: polished diorite band 2 high at the top, on deepslate brick corbels   # the crown: the top crown_rows 2 (y 22..23) in accent A over the accent B corbel course (y 21); the turrets' heads too
 floor: smooth stone, stone bricks upstairs, 2 thick, under the roof   # ground_floor's smooth stone; floor_slab 2, the floor role (stone bricks); the garret floor = the crown rows (y 22..23)
 corners: polished diorite            # accent A quoins (light colourway)
 door: front, 2 wide                  # door '-z': x 7..8, the theme's dark oak

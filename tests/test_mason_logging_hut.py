@@ -42,6 +42,8 @@ class MasonLoggingHut(unittest.TestCase):
     def test_the_walls(self):
         x = self.b.box
         self.assertEqual((x.base, x.top), (0, M['wall_top']))                # base course y 0, walls to y 5
+        self.assertEqual((x.crown, x.crown_high), ('stripped_spruce_log', 1))   # the frame's wall plate, y 5
+        self.assertEqual(self.b.world.get(x.x0 + 2, x.top, x.z0).name, 'stripped_spruce_log')
         self.assertEqual((x.walls, x.foot, x.corners), (ROLES['wall'], 'cobblestone', ROLES['frame_post']))
         self.assertFalse(x.weathered)
 

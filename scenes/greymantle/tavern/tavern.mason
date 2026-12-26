@@ -11,7 +11,7 @@ at: 3 from left, 5 from front        # X0, Z0: stone storey x 3..12, z 5..12
 box: 10 wide, 8 deep, 5 tall         # 10 x 8; STONE_ROWS 5, and the upper storey's 4 rows and plate (UPPER_ROWS + 1)
 storeys: 2                           # the stone storey and the timber storey
 cellar: 4 tall                       # CELLAR_ROWS: 4 clear rows, under the stone storey only
-walls: calcite upstairs, dark oak log posts every 3 upstairs, polished diorite band under the upper floor   # plaster infill upstairs; POSTS_X 6, 9 (Python's side posts are at z 9 only, Mason's every 3 at z 7, 10); BAND_Y: the top stone row; the theme's stone bricks, foot and weathering below
+walls: calcite upstairs, dark oak log posts every 3 upstairs, polished diorite band under the upper floor, dark oak log plate   # plaster infill upstairs; the plate: the frame's top row (Y 103) all dark oak; POSTS_X 6, 9 (Python's side posts are at z 9 only, Mason's every 3 at z 7, 10); BAND_Y: the top stone row; the theme's stone bricks, foot and weathering below
 corners: stone bricks, dark oak logs upstairs   # stone corners below; dark oak posts (POSTS_X, POSTS_Z ends) and sill beam above
 floor: spruce                        # spruce floors, both storeys
 jetty: 1 block at the front          # JETTY: the upper storey out to z 4

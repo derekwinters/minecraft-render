@@ -1181,7 +1181,7 @@ at: 3 from left, 5 from front
 box: 10 wide, 8 deep, 5 tall
 storeys: 2
 cellar: 4 tall
-walls: calcite upstairs, dark oak log posts every 3 upstairs, polished diorite band under the upper floor
+walls: calcite upstairs, dark oak log posts every 3 upstairs, polished diorite band under the upper floor, dark oak log plate
 corners: stone bricks, dark oak logs upstairs
 floor: spruce
 jetty: 1 block at the front
@@ -1203,7 +1203,8 @@ What matches: the 10 x 8 stone storey at x 3..12, z 5..12 on its 16 x
 16 plot; the theme's weathered stone bricks on a cobblestone foot, 5
 rows, the top one (Y 97) a polished diorite band (step 54); the calcite storey jettied one block out to z 4 on a dark oak
 beam at Y 98, with dark oak posts at its corners (step 51) up to the
-plate at Y 103, and between them at x 6 and 9 front and back (step 55); the 45 degree deepslate tile gable along x, ridge at
+dark oak plate at Y 103, the frame's top row (`dark oak log plate`, step
+80), and between them at x 6 and 9 front and back (step 55); the 45 degree deepslate tile gable along x, ridge at
 Y 108, eaves and verges one block out; the dark oak door at x 7; the
 front windows, 2 tall, in pairs at x 4-5 and 10-11 below and 4-5, 7-8
 and 10-11 above; spruce floors; a stone brick chimney 3 wide on the
@@ -1215,7 +1216,6 @@ What the Python tavern has that Mason can't say yet:
 | Missing | Suggested Mason |
 |---|---|
 | The gables' posts where the rooms meet (z 9); Mason's stand every 3, at z 7 and 10 | `posts every 3 at the front, every 5 on the sides` |
-| A plate: the top row of the frame all dark oak | `walls: ..., dark oak log plate` |
 | Windows placed each on its own, and single windows beside pairs (the sides' z 6 and z 10, the back's x 9-10) | `windows: ..., 1 wide on each side` |
 | The scissor stair: the cellar flight under the up flight, in one strip; Mason's cellar has a ladder | `cellar: 4 tall, stairs down` (#170) |
 | Corbels under the jetty, the gables' centre post | `jetty: ..., on corbels` |
@@ -1340,7 +1340,7 @@ site: 1x1 chunks
 at: 2 from left, 2 from front
 box: 12 wide, 12 deep, 4 tall
 storeys: 2
-walls: polished diorite band at the upper floor
+walls: polished diorite band at the upper floor, deepslate brick band at the top
 corners: stone bricks
 floor: stone bricks, dripstone block upstairs, 2 thick, stone bricks under the roof
 door: front, iron, 2 wide
@@ -1363,7 +1363,9 @@ weathered stone bricks on a cobblestone foot, no corner posts, walls to
 y 11; the stone brick ground floor, the upper slab 2 thick (y 4..5, stone
 bricks under the dripstone gallery floor), the gallery walking at y 6,
 and the roof deck 2 thick (y 10..11) under the roof (step 79 and its
-refinement); a polished diorite band on both rows of the slab; the iron double
+refinement); a polished diorite band on both rows of the slab and the
+deepslate brick eaves course at y 11 (step 80, `deepslate brick band at
+the top`); the iron double
 door at x 7..8; iron-bar windows 2 tall in both side walls at z 5 and
 10 on the ground storey and in pairs upstairs (y 7..8), with one pair
 over the door; a flush 45 degree hipped slate roof, one ring a row from
@@ -1380,7 +1382,7 @@ What differs, or the Python lava house has that Mason can't say yet:
 | The vent's cap a campfire in a ring of trapdoors on y 19 (Mason's is slabs on y 19) | `chimney: ..., capped, smoking` |
 | The back wall's upper pair (x 7..8), which Mason leaves out because it would open onto the breast | follows from the stack a block in |
 | Upper side windows 3 wide by the viewing holes (z 4..6); Mason's are pairs | `windows: ..., 3 wide` |
-| Accent B: a deepslate brick eaves course (y 11) and door jambs; accent A window jambs; chiseled lintels | `trim:` and a band at the top (#221) |
+| Accent B door jambs; accent A window jambs; chiseled lintels | `trim:` words |
 | A stair along the back wall; Mason keeps the ladder (a `stairs:` line puts the flight on the left wall, over the left window) | `stairs: ..., along the back` |
 | The cauldrons, dripstone and lava, the curbs, the railed viewing holes in the gallery floor, the smelting hall, lanterns | later: a `room:` word (#172), `floor: ..., holes ...` |
 
@@ -1748,7 +1750,7 @@ site: 1x1 chunks
 at: 5 from left, 5 from front
 box: 9 wide, 9 deep, 6 tall
 cellar: 4 tall, under the whole site, deepslate bricks
-walls: birch, not weathered
+walls: birch, stripped spruce log plate, not weathered
 corners: stripped spruce logs
 floor: spruce
 doors: front and left
@@ -1768,7 +1770,8 @@ turned round.
 What matches: the hut at x and z 5..13 (`body_x`, `body_z` turned
 round); birch plank walls (role `wall`) to y 5 (`wall_top`) on the
 cobblestone base course, unweathered; stripped spruce corner posts (role
-`frame_post`); the dark oak gable at 45 degrees with no eaves or verge,
+`frame_post`) and the wall plate round the walls' top row (role
+`frame_plate`, `stripped spruce log plate`, step 80); the dark oak gable at 45 degrees with no eaves or verge,
 row for row the Python's to its ridge row at y 10 on the centre row; the
 birch gable ends; the spruce floor; the front door at x 9 (`front_door`);
 the hearth's campfire in the back wall's middle (`hearth.x`), its stack
@@ -1785,7 +1788,6 @@ What differs, or the Python logging hut has that Mason can't say yet:
 | The log yard's roof runs on past the hut's front to the plot's edge, over the front yard (z 2..4 here), its posts one in from the back and at that front end | `patio: left, ..., 3 past the front` (#212) |
 | The loading door on the log yard side is a pair (2 wide), the front door single; Mason's `2 wide` is for every door on the line | `doors: front, left 2 wide` (#213) |
 | The posts are dark oak logs (role `timber`); Mason's are fence of the deck's wood (oak, for coarse dirt) | `patio: ..., dark oak log posts` (#217) |
-| The wall plate: a row of stripped spruce logs round the walls' top (y 5), the posts and plate one frame | `walls: ..., stripped spruce log band at the top` (#214) |
 | Windows from y 2 (a row over the base course); Mason's start a row above the floor, y 1. The front's at x 7 and 11; Mason spreads them to 7 and 12. The side's at z 8; Mason's at 9 | `windows: ..., 2 up` (#215); windows placed each on its own |
 | The stack a block wide inside the back wall, its diorite cap block at y 10 and a campfire on it; Mason carries the back wall up with it and caps it with a slab at y 12 | `chimney: ..., 1 wide, not the wall` |
 | The cellar's stair in a vestibule down the west wall, its iron door, the golem storage | `cellar: ..., stairs down` (#216); decor |
@@ -1859,6 +1861,7 @@ site: 1x1 chunks
 at: 4 from left, 3 from front
 box: 8 wide, 10 deep, 4 tall
 storeys: 4
+walls: polished diorite band 2 high at the top, on deepslate brick corbels
 floor: smooth stone, stone bricks upstairs, 2 thick, under the roof
 corners: polished diorite
 door: front, 2 wide
@@ -1878,7 +1881,10 @@ What matches: the tower at x 4..11, z 3..12 (`offset`, `width`, `depth`);
 four storeys walking at y 0, 6, 12 and 18 (`storeys`, the style's storey
 of 6), each slab 2 thick (`floor_slab`) and the garret floor over the
 top storey (the crown rows, y 22..23), so the wall head is at y 23 and
-the ridge at y 31, as the Python's (step 79 and its refinement); the weathered stone on its cobblestone base course; the smooth
+the ridge at y 31, as the Python's (step 79 and its refinement); the
+crown, the top 2 rows of wall and of each turret in diorite, over a
+deepslate brick corbel course a block out all round at y 21 (step 80 and
+its refinement); the weathered stone on its cobblestone base course; the smooth
 stone ground floor and stone brick floors; the 2-wide dark oak door at
 x 7..8; the windows upstairs at the front and back (x 6 and 9), 2 tall
 from a row over each floor; the steep slate gable front to back with no
@@ -1893,7 +1899,6 @@ What differs, or the Python tower house has that Mason can't say yet:
 
 | Missing | Suggested Mason |
 |---|---|
-| The crown: the top 2 rows of wall and of each turret in diorite, over a deepslate brick corbel course a block out all round | `walls: ..., polished diorite band 2 high at the top, on deepslate brick corbels` (#221) |
 | Long and short quoins (2 blocks, turning every 3 rows); Mason's corner posts are one column | `corners: polished diorite, long and short every 3` |
 | The side windows flank the breast at z 6 and 9 on every storey; Mason spreads them to z 6 and 10 below, z 5 and 11 above (clear of the breast); the ground floor's are open slits | windows placed each on its own; `open` for one wall's windows |
 | The stack a block wide inside the wall from the roof up; Mason's breast runs from the floor with the wall carried up behind it | `chimney: ..., 1 wide, not the wall` |
@@ -5592,3 +5597,17 @@ the row under the band, as the tower houses' corbel course.
 
 Every earlier file still compiles to exactly the same blocks. The step
 pictures now break a long line's label at its commas (labels only).
+
+### Greymantle 35: crowns, an eaves course and wall plates
+
+Step 80 and its refinement put the walls' heads on four comparisons: the
+**tall tower house**'s crown (`walls: polished diorite band 2 high at the
+top, on deepslate brick corbels`), its top 2 rows and its turrets' in
+diorite over the corbel course at y 21; the **lava house**'s deepslate
+brick eaves course at y 11 beside its diorite band at the slab
+(`deepslate brick band at the top`); the **logging hut**'s stripped
+spruce wall plate (`stripped spruce log plate`) and the **tavern**'s dark
+oak plate at Y 103 (`dark oak log plate`). Cells holding the same block
+as the Python's: the tall tower house from 866 to 968, the lava house from
+716 to 760, the logging hut from 287 to 315. No other file's blocks
+changed.

@@ -15,7 +15,7 @@ site: 1x1 chunks                     # one 16 x 16 plot module
 at: 5 from left, 5 from front        # body_x 2..10, body_z 2..10, turned round: x 5..13, z 5..13
 box: 9 wide, 9 deep, 6 tall          # 9 x 9; base course y 0, walls y 1..5 (wall_top 5)
 cellar: 4 tall, under the whole site, deepslate bricks   # basement ring on the plot edge, 4 clear rows (castle stone)
-walls: birch, not weathered          # role wall: birch planks; the theme's cobblestone foot (role base); the style's weathering skips it
+walls: birch, stripped spruce log plate, not weathered   # role wall: birch planks; frame_plate: the wall plate round the top row (y 5); the theme's cobblestone foot (role base); the style's weathering skips it
 corners: stripped spruce logs        # role frame_post: the timber frame's corner posts
 floor: spruce                        # role timber_planks
 doors: front and left                # front_door x 6 (turned: 9); loading_door on the east (turned: left) wall at z 5..6; the theme's dark oak

@@ -53,6 +53,8 @@ def labels(b, view):
         L(said(b, 'windows'), (x.x0 + 2.5, x.storey_base(1) + 1.5, x.z0), side='right'),
         L(said(b, 'box') + f'  (walls to y = {x.top})', (x.x1 - 1.5, x.storey_base(2) + 3.5, x.z0), side='right'),
         L(said(b, 'door'), (fx + 1, x.base + 1, fz), side='right'),
+        L(said(b, 'walls') + f'  (crown y = {x.top - x.crown_high + 1} to {x.top}, corbels at y = {x.top - x.crown_high})',
+          (x.x0 + 4.5, x.top + 0.5, x.z0), side='right'),
     ]
     if front:                                         # left leaders cross the y ruler: between its numbers
         out = [L(lb.text, (lb.at[0], round(lb.at[1]), lb.at[2]), side=lb.side) if lb.side == 'left' else lb
@@ -87,7 +89,7 @@ def compare(b):
     for (x, y, z), blk in b.world.items():
         w.put(x + dx, y, z, blk.name, **blk.props)
     x = b.box
-    labs = wrap([L('Python: crow_stepped (crown, long and short quoins, banners, stair, rooms)',
+    labs = wrap([L('Python: crow_stepped (long and short quoins, banners, stair, rooms)',
                    (x.x0 + 0.5, b.roof.ridge_y + 3, x.z0 + 5.5), side='left'),
                  L('Mason: tall_tower_house.mason', (x.x1 + dx + 0.5, b.roof.ridge_y + 3, x.z0 + 5.5), side='right')])
     render(w, iso('front-left'), 'out/tall_tower_house_mason_compare.png', style=Style(ao=0.3), labels=labs,
