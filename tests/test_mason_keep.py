@@ -2,8 +2,9 @@
 it keeps the tiers of the Python keep (keep_concept.py), which is not
 changed. Both are in the keep's plot frame, y 0 the ground walking level.
 
-Shared blocks from the walking level up: 14608 of 19910 cells (0.73) hold a
-block in both, 8994 the same block (14588 cells, 8974 the same, before
+Shared blocks from the walking level up: 14632 of 19910 cells (0.73) hold a
+block in both, 9025 the same block (14608 cells, 8994 the same, before
+step 128's corner pinnacles; 14588 cells, 8974 the same, before
 step 127's iron and beacons; 14148 of 19846, 0.71, 8676 the same,
 before step 125's drum 2 thick; 13988 of 19898, 0.70, 8416 the same,
 before step 124's spire in stages; 13404 cells, 7832 the same, before
@@ -77,7 +78,10 @@ class MasonKeep(unittest.TestCase):
             self.assertIsNotNone(b.world.get(lo.x0, y, lo.z0))                  # the parapet
             self.assertIsNotNone(b.world.get(lo.x0, y + 1, lo.z0))              # a corner merlon, as parapet_ring's
             self.assertEqual(b.world.get(lo.x0 + 1, y + 1, lo.z0).name, 'polished_diorite_slab')   # the gap after it, coped
-            self.assertEqual(b.world.get(lo.x0, y + 2, lo.z0).name, 'polished_diorite_slab')       # and the merlon
+            self.assertEqual(b.world.get(lo.x0 + 2, y + 2, lo.z0).name, 'polished_diorite_slab')   # and the next merlon
+            self.assertTrue(b.world.get(lo.x0, y + 2, lo.z0).name.endswith('stone_bricks'))       # the corner a pinnacle
+            self.assertEqual([b.world.get(lo.x0, y + i, lo.z0).name for i in (3, 4)],             # (step 128)
+                             ['polished_diorite', 'lantern'])
 
     def test_the_top(self):
         r = self.b.roof

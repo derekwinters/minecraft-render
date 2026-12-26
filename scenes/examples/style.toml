@@ -2219,3 +2219,14 @@ outputs = [
   { glob = "out/mason_step127b_beacon_on_the_spire_section.png", caption = "Cut through the middle, seen from the front" },
   { glob = "out/mason_step127b_beacon_on_the_spire_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
+
+[[render]]
+id = "mason-step128-corner-pinnacles"
+title = "Mason step 128: corner pinnacles"
+scene = [{ path = "mason/mason_steps.py", args = ["step128_corner_pinnacles"] }]
+outputs = [
+  { glob = "out/mason_step128_corner_pinnacles_iso.png", caption = "Isometric view: a pinnacle of polished diorite and a lantern on each corner of every parapet" },
+  { glob = "out/mason_step128_corner_pinnacles_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step128_corner_pinnacles_section.png", caption = "Cut through the middle, seen from the front" },
+  { glob = "out/mason_step128_corner_pinnacles_top.png", caption = "Plan from above, chunk edges dashed" },
+]

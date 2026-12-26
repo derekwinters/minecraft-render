@@ -40,7 +40,7 @@ from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_pa
                     lay_out_front_patio, side_gap)
 from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front_xs, set_floor_level
 from .reading import MasonError, _err
-from .roof import Roof, build_deck_roof, build_roof, check_deck_spire, check_spire, cope, coping_slab, crenellate
+from .roof import Roof, build_deck_roof, build_roof, check_deck_spire, check_spire, cope, coping_slab, crenellate, pinnacle
 from .site import CHUNK, Against, OnLot, Site, against, beside, check_box_fits, check_box_on_site, lay_ground, on_lot, place_house
 from .stairs import Stairs, build_outside, build_way_up, check_stairs, deck_hole
 from .theme import EXAMPLE, find_theme, load_theme
@@ -399,6 +399,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if got.get('roof') and got['roof'].corbel and (wing or tower):
         fail('roof', f"a corbelled deck steps out round the box alone so far: leave out the {'wing' if wing else 'tower'} "
                      f"or the corbels")
+    if got.get('roof') and got['roof'].pinnacles and (wing or box.shape):
+        fail('roof', f"pinnacles stand on a square box's parapet corners so far: leave out the "
+                     f"{'wing' if wing else 'plan'} or the pinnacles")
     if got.get('roof') and got['roof'].parapet_corbels and (wing or box.shape):
         fail('roof', f"a parapet on corbels stands round a square box alone so far: leave out the "
                      f"{'wing' if wing else 'plan'} or the corbels")
@@ -431,7 +434,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         r = got.get('roof')
         build_terraces(w, box, r and r.parapet and (box.walls, r.crenellated and crenellate, r.coping and (
             lambda w, ring, y, walls: cope(w, ring, y, coping_slab(r.coping, walls), r.parapet_rows + 1)),
-            r.parapet_rows))
+            r.parapet_rows, r.pinnacles and (lambda w, lo, y, walls: pinnacle(w, lo, y, r, walls))))
     if wing:
         open_into_wing(w, box, wing)
     if box.corners_out:                                 # under the roof's eaves, which run over them
