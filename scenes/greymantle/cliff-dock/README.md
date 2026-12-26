@@ -84,7 +84,7 @@ dark oak door 2, chests 2, polished diorite 2, chiseled stone bricks 1, spruce s
 
 ## Ship options (design study, every ship number a proposal)
 
-Six original ship designs for the user to choose from, each moored at the
+Original ship designs for the user to choose from, each moored at the
 **crane berth**: the open water in front of the west walkway (x 0..22),
 under the boathouse hoist at x=7 with its hanging barrel and the crates on
 the walkway. The slips (3 wide) are too narrow for a real ship. Every ship
@@ -107,6 +107,20 @@ but not B. B is too tall and short. I do want a few levels though like B and D."
 Both sit between C and D in length and beam, keep C's low freeboard and masts at
 most 17 above the deck, and carry a main deck, a two-tier stern castle and a
 forecastle (`test_ships.py` checks that).
+
+**Derek's pick: G1 and G2.** Derek chose "F body, E sail", built two ways so he
+can confirm which he meant. Both keep F's body (`caravel_body()` in `ships.py`:
+hull, decks, castles, materials, bowsprit) unchanged, which the tests check
+block for block:
+
+| Option | Rig | Masts (x at the berth) | Sails |
+|---|---|---|---|
+| G1, Caravel, single square sail | E's rig | one mast at u 12 (x 9), 15 above the deck | E's 9-wide red and white striped square sail, rows 5..12 above the deck, at x 8 beside the hoist arm (x 7) |
+| G2, Caravel, two square sails | F's masts | main at u 13 (x 8, 17 above the deck), fore at u 20 (x 1, 14 above) | red and white square sails, 7 wide: main rows 4..14 in the lateen's place, fore as F's |
+
+G2's main sail is 7 wide, not 9: its mast stands at x 8, and a 9-wide sail
+would reach z -4 and hit the hoist arm. Constants: `G1_MAST_U`, `G1_MAST_H`,
+`G1_SAIL`, `G1_SAIL_HW` (E's values), `G2_MAIN_SAIL`, `G2_MAIN_HW`.
 
 **Materials.** Derek, on E and F: "It also needs to be different materials than
 the dock so it doesn't blend in too much. The dock is spruce planks." The dock
@@ -142,7 +156,7 @@ ESTIMATE; the berth values are:
 | WEST_X | -14 | ESTIMATE |
 | BERTH_X1 | 22 | COUNT (first finger pier x 24, minus 2) |
 | GANGWAY_X | 7 | COUNT (= HOIST_X) |
-| A/B/C/D/E/F stern x | 13 / 14 / 17 / 22 / 21 / 21 | ESTIMATE (B's hatch and A's hold under the hoist; C's and E's sails beside the hoist arm, not under it; F's rudder at the berth end) |
+| A/B/C/D/E/F/G1/G2 stern x | 13 / 14 / 17 / 22 / 21 / 21 / 21 / 21 | ESTIMATE (B's hatch and A's hold under the hoist; C's and E's sails beside the hoist arm, not under it; F's rudder at the berth end) |
 
 The ship scenes change only their own copy of the dock: they deepen the
 water from 3 to 6 blocks (Option D draws 4) and carry the cliff, water and
@@ -156,23 +170,25 @@ Code: `ship_kit.py` (hull, mast, sail and castle helpers in ship-local
 coordinates, no dimensions), `ships.py` (constants and one builder per
 option), `ship_options.py` (renders), `export_ships.py` (3D files),
 `test_ships.py` (each ship fits the berth, floats clear of the bed and
-touches no dock block; E and F sit between C and D).
+touches no dock block; E and F sit between C and D; G1 and G2 are F's body
+with E's sails).
 
 ### Renders
 
 `python -m blockrender scenes/greymantle/cliff-dock/ship_options.py` writes
-`out/ship_options_a_berth.png` .. `_f_berth.png` (each option at the crane
+`out/ship_options_<a..f, g1, g2>_berth.png` (each option at the crane
 berth, labelled), `out/ship_options_compare.png` (A to D side by side),
 `out/ship_options_compare_cefd.png` (C, E, F and D side by side),
-`out/ship_options_lineup.png` (side elevations of all six at one scale, sterns
+`out/ship_options_compare_g.png` (G1 and G2, with F and E for reference),
+`out/ship_options_lineup.png` (side elevations of every option at one scale, sterns
 lined up, dashed waterlines) and `out/ship_options_lineup_plan.png` (deck plans
 at one scale). The comparison sheet's unlabelled tiles go to `out/_ship_options/`.
 
 ### 3D export
 
 `python scenes/greymantle/cliff-dock/export_ships.py [OUT_DIR] [X,Y,Z]` writes
-`out/ship_options/<a..f>/ship_<k>.litematic`, `.nbt`, `_viewer.html` and
+`out/ship_options/<a..f, g1, g2>/ship_<k>.litematic`, `.nbt`, `_viewer.html` and
 `_placement.txt`: the ship alone at its berth position, in the same
 coordinates as the dock export, so with the default offset it pastes into
-the dock at the crane berth (A 202, B 619, C 298, D 1180, E 574, F 782 blocks). The
+the dock at the crane berth (A 202, B 619, C 298, D 1180, E 574, F 782, G1 730, G2 804 blocks). The
 schematics hold no air, so clear the water inside the hull after pasting.

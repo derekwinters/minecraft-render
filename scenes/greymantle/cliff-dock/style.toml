@@ -38,7 +38,7 @@ exports = [
 [[module]]
 id = "ship-options"
 title = "Ship options at the crane berth"
-summary = "Six original ship designs to choose from, each moored in the open water in front of the west walkway under the boathouse hoist: A a small cutter, B a broad cog with castles, C an oared longship, D a three-masted carrack, and, between C and D (Derek's ask), E a castled war galley and F a two-masted caravel. Every ship size is a proposal."
+summary = "Six original ship designs to choose from, each moored in the open water in front of the west walkway under the boathouse hoist: A a small cutter, B a broad cog with castles, C an oared longship, D a three-masted carrack, between C and D (Derek's ask) E a castled war galley and F a two-masted caravel, and Derek's pick, F's body with E's sail, as G1 (one square sail) and G2 (two square sails). Every ship size is a proposal."
 scene = ["ship_options.py", "export_ships.py"]
 outputs = [
   { glob = "out/ship_options_compare.png", kind = "view", caption = "All four options at the crane berth, side by side" },
@@ -49,8 +49,11 @@ outputs = [
   { glob = "out/ship_options_compare_cefd.png", kind = "view", caption = "Between the longship and the carrack: C, E, F and D side by side" },
   { glob = "out/ship_options_e_berth.png", kind = "view", caption = "Option E, Castled war galley: 25 x 7, dark oak hull with a red strake and a pale oak deck (no spruce, to stand out from the dock), one big square sail, shields and oar ports, two-tier stern castle and a forecastle" },
   { glob = "out/ship_options_f_berth.png", kind = "view", caption = "Option F, Two-masted caravel: 26 x 7, mangrove hull with a pale oak strake and an oak deck (no spruce, to stand out from the dock), lateen main and square fore sail, two-tier aftcastle, forecastle, hold ports" },
-  { glob = "out/ship_options_lineup.png", kind = "view", caption = "Side elevation of all six at one scale, sterns lined up" },
-  { glob = "out/ship_options_lineup_plan.png", kind = "plan", caption = "Deck plans of all six at one scale" },
+  { glob = "out/ship_options_compare_g.png", kind = "view", caption = "Derek's pick, F body with E's sail: G1 and G2 side by side, with F and E for reference" },
+  { glob = "out/ship_options_g1_berth.png", kind = "view", caption = "Option G1, Caravel with a single square sail: F's body (26 x 7) with E's one mast and 9-wide red and white sail" },
+  { glob = "out/ship_options_g2_berth.png", kind = "view", caption = "Option G2, Caravel with two square sails: F's body and two masts, both with red and white square sails (7 wide)" },
+  { glob = "out/ship_options_lineup.png", kind = "view", caption = "Side elevation of every option at one scale, sterns lined up" },
+  { glob = "out/ship_options_lineup_plan.png", kind = "plan", caption = "Deck plans of every option at one scale" },
 ]
 hero = "ship_options_compare.png"
 exports = [
@@ -72,4 +75,10 @@ exports = [
   "out/ship_options/f/ship_f.litematic",
   "out/ship_options/f/ship_f_viewer.html",
   "out/ship_options/f/ship_f_placement.txt",
+  "out/ship_options/g1/ship_g1.litematic",
+  "out/ship_options/g1/ship_g1_viewer.html",
+  "out/ship_options/g1/ship_g1_placement.txt",
+  "out/ship_options/g2/ship_g2.litematic",
+  "out/ship_options/g2/ship_g2_viewer.html",
+  "out/ship_options/g2/ship_g2_placement.txt",
 ]

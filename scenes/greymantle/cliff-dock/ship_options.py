@@ -2,11 +2,12 @@
 
     python -m blockrender scenes/greymantle/cliff-dock/ship_options.py
 
-    out/ship_options_a_berth.png .. _f_berth.png   each option at the crane berth, from the water
+    out/ship_options_<a..f, g1, g2>_berth.png   each option at the crane berth, from the water
     out/ship_options_compare.png                   A to D berth views side by side
     out/ship_options_compare_cefd.png              C, E, F and D side by side (E and F sit between C and D)
-    out/ship_options_lineup.png                    side elevation of all six at one scale
-    out/ship_options_lineup_plan.png               deck plans of all six at one scale
+    out/ship_options_compare_g.png                 G1 and G2 (F's body, E's sails) with F and E for reference
+    out/ship_options_lineup.png                    side elevation of every option at one scale
+    out/ship_options_lineup_plan.png               deck plans of every option at one scale
 
 Ship dimensions are the named constants in ships.py, the dock's in dock.py.
 The user gave no ship sizes: every ship number is an ESTIMATE (a proposal).
@@ -97,11 +98,17 @@ def ship_labels(k, i):
             L('Shields along both sides', p['shields'], 'left'),
             L('Oar ports', p['ports'], 'left'),
         ]
-    if k == 'f':
+    if k in ('f', 'g1', 'g2'):                           # the caravel body (F, and G1/G2 on it)
         wk, q, pp, fc = i['levels']
-        return g + [
-            L('Lateen mainsail', p['lateen'], 'left'),
-            L('Square foresail', p['fore'], 'left'),
+        xs = i['x_stern']
+        if k == 'f':
+            rig = [L('Lateen mainsail', p['lateen'], 'left'), L('Square foresail', p['fore'], 'left')]
+        elif k == 'g1':
+            rig = [L(f"One mast at x={xs - S.G1_MAST_U}: E's 9-wide striped square sail", p['sail'], 'left')]
+        else:
+            rig = [L(f'Main mast x={xs - S.F_MAIN_U}: striped square sail, 7 wide', p['main'], 'left'),
+                   L(f'Foremast x={xs - S.F_FORE_MU}: striped square sail, 7 wide', p['fore'], 'left')]
+        return g + rig + [
             L(f'Poop deck, tier 2 (walk y={WS + pp}), lanterns', p['poop'], 'right'),
             L(f'Aft cabin, tier 1 (walk y={WS + q}), windows', p['cabin'], 'right'),
             L(f'Forecastle (walk y={WS + fc})', p['forecastle'], 'left'),
@@ -181,9 +188,9 @@ def lineup():
     w, rows = _row_world('y')
     x0 = LINEUP_X_STERN - S.D_LEN - S.D_SPRIT - 2
     guides, labels = [], []
-    for k, (i, ws, zc, lo, hi) in rows.items():
+    for n, (k, (i, ws, zc, lo, hi)) in enumerate(rows.items()):
         guides.append(((x0, ws, 0.5), (LINEUP_X_STERN + 3, ws, 0.5)))
-        side = 'left' if k in 'bdf' else 'right'
+        side = 'left' if n % 2 else 'right'
         labels.append(L(f"{i['name']}: {summary(i)}", (i['x_bow'] + 0.5, ws + 1.5, 0.5), side))
     i, ws = rows['d'][:2]
     labels.append(L(f'Waterline (dashed); Option D keel {S.D_DRAUGHT} below it', (LINEUP_X_STERN - 12.5, ws - S.D_DRAUGHT + 0.5, 0.5), 'right'))
@@ -192,7 +199,7 @@ def lineup():
     render(w, ortho('front'), f'{OUT}/ship_options_lineup.png', scale=LINEUP_SCALE, ruler=True, grid=True,
            ruler_vfmt=lambda y: next((f'{y - r[1]}' for r in rows.values() if r[1] + r[3] <= y <= r[1] + r[4]), ''),
            ruler_vtitle='above waterline', style=style, guides=guides,
-           title='Ship options A to F at one scale: side elevation', note=note, labels=labels)
+           title='Ship options A to G2 at one scale: side elevation', note=note, labels=labels)
     w, rows = _row_world('z')
     labels = []
     for k, (i, ws, zc) in rows.items():
@@ -200,7 +207,7 @@ def lineup():
                         (i['x_bow'] + 0.5, WS + 1, zc + 0.5), 'left'))
     render(w, ortho('top'), f'{OUT}/ship_options_lineup_plan.png', scale=LINEUP_SCALE, ruler=True, grid=True,
            ruler_vfmt=lambda z: f'z{z}', style=style, clip={'y': (None, WS + LINEUP_PLAN_CUT)},
-           title=f'Ship options A to F at one scale: deck plans (cut {LINEUP_PLAN_CUT} above the waterline)',
+           title=f'Ship options A to G2 at one scale: deck plans (cut {LINEUP_PLAN_CUT} above the waterline)',
            note='Bows to the left, sterns lined up; masts and sails above the cut are left off.',
            labels=labels)
 
@@ -212,6 +219,8 @@ def main():
           'Ship options at the cliff dock crane berth: A cutter, B cog, C longship, D carrack')
     sheet([tiles[k] for k in 'cefd'], f'{OUT}/ship_options_compare_cefd.png', 2,
           'Between the longship and the carrack: C longship, E war galley, F caravel, D carrack')
+    sheet([tiles[k] for k in ('g1', 'g2', 'f', 'e')], f'{OUT}/ship_options_compare_g.png', 2,
+          "F body, E sail: G1 one square sail, G2 two square sails, with F and E for reference")
     lineup()
 
 

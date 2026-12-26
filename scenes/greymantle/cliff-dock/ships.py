@@ -1,4 +1,4 @@
-"""Ship options for the cliff dock: six original ship designs moored at the
+"""Ship options for the cliff dock: eight original ship designs moored at the
 crane berth (the open water in front of the west walkway, under the boathouse
 hoist at HOIST_X). Constants + builders; the renders are in ship_options.py.
 
@@ -178,7 +178,22 @@ F_CASTLE_MATS = dict(wall='pale_oak_planks', floor='oak_planks', rail='oak_fence
                      post='mangrove_log')   # ESTIMATE (material)
 F_SPAR = 'stripped_oak_log'       # ESTIMATE (material): masts, yards and bowsprit
 
-OPTIONS = ('a', 'b', 'c', 'd', 'e', 'f')
+# ---------------------------------------------------------------- Option G: F's body, E's sail
+# Derek (Dec 2026) picked "F body, E sail". Two readings: G1 = F's body with E's single mast
+# and 9-wide striped square sail; G2 = F's body and two masts, both with E-style square sails.
+# The body (hull, decks, castles, materials, bowsprit) is F's unchanged (caravel_body()).
+G1_NAME = 'Option G1: Caravel, single square sail'
+G1_MAST_U = 12          # ESTIMATE: just aft of mid-deck (main deck u 7..21); mast at x 9 and the
+                        # sail at x 8, beside the hoist arm (x 7) as on E, not under it
+G1_MAST_H = E_MAST_H    # COUNT: E's mast, 15 above the deck walking level
+G1_SAIL = E_SAIL        # COUNT: E's sail rows above the deck walking level (5..12)
+G1_SAIL_HW = E_SAIL_HW  # COUNT: E's sail, 9 wide
+G2_NAME = 'Option G2: Caravel, two square sails'
+G2_MAIN_SAIL = (4, 14)  # ESTIMATE: main square sail rows above the deck walking level, in the lateen's place
+G2_MAIN_HW = 3          # ESTIMATE: 7 wide, inside the hull's beam: the main mast is at x 8, so a 9-wide
+                        # sail would reach z -4 and hit the hoist arm
+
+OPTIONS = ('a', 'b', 'c', 'd', 'e', 'f', 'g1', 'g2')
 
 
 def _gangway(f, hull, u, walk_h, wood='spruce'):
@@ -399,7 +414,10 @@ def build_e(f):
                          deck=f.pt(9, wk, 0)))
 
 
-def build_f(f):
+def caravel_body(f):
+    """F's body (hull, decks, castles, materials, bowsprit, rudder, lanterns,
+    gangway), without masts or sails; shared by F, G1 and G2. Returns the
+    deck levels, the hull and the body's label points."""
     hull = Hull(f, F_LEN, F_HB, F_DRAUGHT, F_DECK, F_GUNWALE, F_BOW_LEN, F_STERN_LEN, F_STERN_HB,
                 bow_pow=0.6, stern_pow=1, rake_stern=0, bilge=[0, 1, 2])
     hull.build(F_HULL, F_DECK_WOOD, wale=F_WALE, wale_h=0)
@@ -417,33 +435,78 @@ def build_f(f):
     _doors(f, [(F_CASTLE_U[1], wk, '-u'), (F_POOP_U[1], q, '-u'), (F_FORE_U[0], wk, '+u')], door='oak_door')
     for u in range(bow + 1, bow + F_SPRIT + 1):
         f.put(u, fc - 1, 0, F_SPAR, axis='u')
+    for v in (-F_STERN_HB, F_STERN_HB):
+        f.put(0, p + 1, v, 'lantern')
+    for h in range(-F_DRAUGHT + 1, g + 1):              # stern rudder
+        f.put(-1, h, 0, F_HULL)
+    gu = F_X_STERN - GANGWAY_X
+    _gangway(f, hull, gu, wk, wood='oak')
+    return dict(hull=hull, length=F_LEN, beam=2 * F_HB + 1, draught=F_DRAUGHT,
+                overall=F_LEN + F_SPRIT, levels=(wk, q, p, fc),
+                pts=dict(poop=f.pt(1, p, -F_STERN_HB), cabin=f.pt(3, g, -F_HB),
+                         forecastle=f.pt(23, fc, -2), ports=f.pt(F_PORT_U[1], 0, -F_HB),
+                         sprit=f.pt(bow + F_SPRIT, fc - 1, 0), gangway=f.pt(gu, 1, F_HB + 1),
+                         deck=f.pt(10, wk, 0)))
+
+
+def build_f(f):
+    info = caravel_body(f)
+    wk = info['levels'][0]
     mast(f, F_MAIN_U, wk, wk + F_MAIN_H - 1, block=F_SPAR)
     mast(f, F_FORE_MU, wk, wk + F_FORE_H - 1, block=F_SPAR)
     fwd, aft, foot = F_LATEEN
     lateen(f, F_MAIN_U, fwd, aft, wk + foot, spar='oak_stairs')
     square_sail(f, F_FORE_MU, wk + F_FORE_SAIL[0], wk + F_FORE_SAIL[1], F_FORE_HW, yard=F_SPAR, yard_over=0)
-    for v in (-F_STERN_HB, F_STERN_HB):
-        f.put(0, p + 1, v, 'lantern')
-    for h in range(-F_DRAUGHT + 1, g + 1):              # stern rudder
-        f.put(-1, h, 0, F_HULL)
     tm, tf = wk + F_MAIN_H - 1, wk + F_FORE_H - 1
     pennant(f, F_MAIN_U, tm, side='-v')
     pennant(f, F_FORE_MU, tf, side='-v')
-    gu = F_X_STERN - GANGWAY_X
-    _gangway(f, hull, gu, wk, wood='oak')
-    return dict(hull=hull, length=F_LEN, beam=2 * F_HB + 1, draught=F_DRAUGHT, masts=2,
-                mast_h=F_MAIN_H, overall=F_LEN + F_SPRIT, levels=(wk, q, p, fc),
-                pts=dict(mast=f.pt(F_MAIN_U, tm, 0), lateen=f.pt(F_MAIN_U - 4, wk + 6, 0),
-                         fore=f.pt(F_FORE_MU + 1, wk + 9, -F_FORE_HW), poop=f.pt(1, p, -F_STERN_HB),
-                         cabin=f.pt(3, g, -F_HB), forecastle=f.pt(23, fc, -2),
-                         ports=f.pt(F_PORT_U[1], 0, -F_HB), sprit=f.pt(bow + F_SPRIT, fc - 1, 0),
-                         gangway=f.pt(gu, 1, F_HB + 1), deck=f.pt(10, wk, 0)))
+    info.update(masts=2, mast_h=F_MAIN_H)
+    info['pts'].update(mast=f.pt(F_MAIN_U, tm, 0), lateen=f.pt(F_MAIN_U - 4, wk + 6, 0),
+                       fore=f.pt(F_FORE_MU + 1, wk + 9, -F_FORE_HW))
+    return info
 
 
-BUILDERS = {'a': build_a, 'b': build_b, 'c': build_c, 'd': build_d, 'e': build_e, 'f': build_f}
-NAMES = {'a': A_NAME, 'b': B_NAME, 'c': C_NAME, 'd': D_NAME, 'e': E_NAME, 'f': F_NAME}
-HALF_BEAMS = {'a': A_HB, 'b': B_HB, 'c': C_HB, 'd': D_HB, 'e': E_HB, 'f': F_HB}
-X_STERNS = {'a': A_X_STERN, 'b': B_X_STERN, 'c': C_X_STERN, 'd': D_X_STERN, 'e': E_X_STERN, 'f': F_X_STERN}
+def build_g1(f):
+    """F's body with E's rig: one mast and E's 9-wide red and white square sail."""
+    info = caravel_body(f)
+    wk = info['levels'][0]
+    top = wk + G1_MAST_H - 1
+    mast(f, G1_MAST_U, wk, top, block=F_SPAR)
+    square_sail(f, G1_MAST_U, wk + G1_SAIL[0], wk + G1_SAIL[1], G1_SAIL_HW,
+                colors=E_SAIL_COLORS, yard=F_SPAR, yard_over=0)
+    pennant(f, G1_MAST_U, top, side='-v')
+    info.update(masts=1, mast_h=G1_MAST_H)
+    info['pts'].update(mast=f.pt(G1_MAST_U, top, 0),
+                       sail=f.pt(G1_MAST_U + 1, wk + G1_SAIL[1] - 3, -G1_SAIL_HW))
+    return info
+
+
+def build_g2(f):
+    """F's body and masts, both carrying E-style red and white square sails."""
+    info = caravel_body(f)
+    wk = info['levels'][0]
+    tm, tf = wk + F_MAIN_H - 1, wk + F_FORE_H - 1
+    mast(f, F_MAIN_U, wk, tm, block=F_SPAR)
+    mast(f, F_FORE_MU, wk, tf, block=F_SPAR)
+    square_sail(f, F_MAIN_U, wk + G2_MAIN_SAIL[0], wk + G2_MAIN_SAIL[1], G2_MAIN_HW,
+                colors=E_SAIL_COLORS, yard=F_SPAR, yard_over=0)
+    square_sail(f, F_FORE_MU, wk + F_FORE_SAIL[0], wk + F_FORE_SAIL[1], F_FORE_HW,
+                colors=E_SAIL_COLORS, yard=F_SPAR, yard_over=0)
+    pennant(f, F_MAIN_U, tm, side='-v')
+    pennant(f, F_FORE_MU, tf, side='-v')
+    info.update(masts=2, mast_h=F_MAIN_H)
+    info['pts'].update(mast=f.pt(F_MAIN_U, tm, 0),
+                       main=f.pt(F_MAIN_U + 1, wk + G2_MAIN_SAIL[1] - 3, -G2_MAIN_HW),
+                       fore=f.pt(F_FORE_MU + 1, wk + F_FORE_SAIL[1] - 2, -F_FORE_HW))
+    return info
+
+BUILDERS = {'a': build_a, 'b': build_b, 'c': build_c, 'd': build_d, 'e': build_e, 'f': build_f,
+            'g1': build_g1, 'g2': build_g2}
+NAMES = {'a': A_NAME, 'b': B_NAME, 'c': C_NAME, 'd': D_NAME, 'e': E_NAME, 'f': F_NAME,
+         'g1': G1_NAME, 'g2': G2_NAME}
+HALF_BEAMS = {'a': A_HB, 'b': B_HB, 'c': C_HB, 'd': D_HB, 'e': E_HB, 'f': F_HB, 'g1': F_HB, 'g2': F_HB}
+X_STERNS = {'a': A_X_STERN, 'b': B_X_STERN, 'c': C_X_STERN, 'd': D_X_STERN, 'e': E_X_STERN, 'f': F_X_STERN,
+            'g1': F_X_STERN, 'g2': F_X_STERN}
 
 
 def extend_west(w, x0):

@@ -70,5 +70,26 @@ class TestShips(unittest.TestCase):
                 self.assertTrue(wk < q < p and wk < fc)     # main deck, 2 castle tiers, forecastle
 
 
+    def test_g_options_are_f_body_with_e_sails(self):
+        """Derek's pick, "F body, E sail": G1 and G2 keep F's body block for block
+        (everything up to the castle tops, masts aside) and carry E's red and
+        white square sails; no lateen and no spruce."""
+        f_ship, _ = S.ship_world('f')
+        top = S.WS + max(S.ship_world('f')[1]['levels']) + 1     # castle rails
+        def body(w):
+            return {p: b.name for p, b in w.blocks.items() if p[1] <= top
+                    and b.name not in ('white_wool', 'red_wool', S.F_SPAR, 'oak_stairs')}
+        for k, masts in (('g1', 1), ('g2', 2)):
+            with self.subTest(option=k):
+                w, i = S.ship_world(k)
+                self.assertEqual(body(w), body(f_ship))
+                self.assertEqual(i['masts'], masts)
+                names = {b.name for b in w.blocks.values()}
+                self.assertIn('red_wool', names)
+                self.assertFalse([n for n in names if 'spruce' in n])
+                stairs = [p for p, b in w.blocks.items() if b.name == 'oak_stairs']
+                self.assertEqual(len(stairs), 1)                 # the gangway step only, no lateen yard
+
+
 if __name__ == '__main__':
     unittest.main()
