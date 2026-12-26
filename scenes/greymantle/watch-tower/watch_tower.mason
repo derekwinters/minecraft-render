@@ -26,4 +26,4 @@ shed roof: shed, spruce, overhang at the right   # timber_stairs, falling to the
 lookout box: 7 wide, 7 deep, 5 tall  # ROOF_W 7: the roof covers the walk (the shaft's 7 x 7); ROOF_CLEAR 5: posts y 21..25 on the deck
 lookout at: on the roof              # on the deck at DECK_Y 21, the posts at the shaft's corners
 lookout walls: open, no beam         # four posts (the theme's dark oak corners, the beam role) and nothing between: the roof on them
-lookout roof: hip, flush, not steep  # the pyramid of deepslate tiles: rings 7, 5, 3, 1 wide, a row each, from ROOF_Y 26 to 29
+lookout roof: hip, flush, not steep, solid  # solid (step 115): the pyramid of deepslate tiles: rings 7, 5, 3, 1 wide, a row each, from ROOF_Y 26 to 29

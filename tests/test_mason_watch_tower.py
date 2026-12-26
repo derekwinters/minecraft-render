@@ -1,8 +1,9 @@
 """The watch tower written in Mason (scenes/greymantle/watch-tower/watch_tower.mason):
 it keeps the form of the Python watch tower (watch_tower.py), which is not changed.
 
-Shared blocks from the ground up: 1081 of 1323 cells (0.82) hold a block
-in both, 641 the same block (976 cells, 465 the same, before Greymantle 67
+Shared blocks from the ground up: 1116 of 1323 cells (0.84) hold a block
+in both, 676 the same block (1081 cells, 641 the same, before step 115's
+solid pyramid; 976 cells, 465 the same, before Greymantle 67
 stood it on floors 2 thick and its deck at the Python's level; 944 before
 step 111's polished diorite coping on the lookout's parapet).
 

@@ -3,6 +3,10 @@ it keeps the form of the Python apothecary (apothecary_kit.py, its sizes
 the constants at its top), which is not changed. Both are in the plot's
 frame; Mason's y 0 is the Python's walking level Y 93.
 
+Shared blocks from the walking level up: 402 of 623 cells (0.65) hold a
+block in both, 132 the same block (384 cells, 129 the same, before step
+115's solid hip roof).
+
     python -m pytest -q tests/test_mason_apothecary.py
 """
 import os

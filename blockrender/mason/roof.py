@@ -30,6 +30,7 @@ ROOF_STYLES = ('gable', 'hip', 'shed', 'flat', 'spire')
 STEEP = ('steep', 'steeply pitched')   # the mark, and its other name
 CROW = ('crow-stepped', 'crow stepped', 'with crow steps', 'crow steps', 'corbie-stepped', 'stepped gables',
         'with stepped gables')
+SOLID = ('solid', 'filled', 'filled in', 'solid inside')   # a roof or spire filled with its block, not hollow
 CRENELLATED = ('crenellated', 'castellated', 'battlemented', 'with battlements', 'with crenellations')
 FLUSH = ('flush', 'flush eaves', 'flush with the walls', 'no overhang', 'no eaves', 'without eaves')   # and its others
 SIDE = r'(?:front|back|left|right|sides?)(?: side| wall)?'
@@ -61,6 +62,7 @@ class Roof:
     crow_block: str = ''  # the steps' block, a coping on each; '' : the walls'
     coping: str = ''      # slabs on the parapet, on each merlon and between them: a block, 'yes' the walls', '' none
     parapet_rows: int = 1 # the parapet's rows of wall, under its merlons or coping
+    solid: bool = False   # a sloping roof or a spire filled with its block under its slopes, not hollow
     parapet_corbels: str = ''   # the parapet itself a block out on corbels in the walls' top row: their block,
                                 # 'yes' the walls', '' none (`corbel` is the deck stepping out instead)
 
@@ -81,6 +83,9 @@ def read_roof(src, n, value):
     coping, value = _coping(src, n, value)
     rows, value = _parapet_rows(src, n, value)
     parapet_corbels, value = parapet_on_corbels(src, n, value, 'parapet')
+    solid, value = _flag(src, n, value, SOLID)
+    if solid is False:
+        _err(src, n, "a roof is hollow already: leave out 'not solid'")
     sided, rest = None, []
     for p in _phrases(value):
         m = re.fullmatch(SIDED, p)
@@ -191,6 +196,9 @@ def read_roof(src, n, value):
     if ridge and kind in ('shed', 'flat'):
         _err(src, n, f"a {kind} roof has no ridge" + (": it is high at the back" if kind == 'shed' else '')
              + "; only a gable or hip roof says which way its ridge runs")
+    if solid and kind == 'flat' and not deck:
+        _err(src, n, "a flat roof is one layer: 'solid' fills a sloping roof or a spire, like 'roof: spire, "
+                     "deepslate tiles, solid' or 'roof: flat, stone bricks, parapet, spire, drum 14 tall, solid'")
     if deck and kind != 'flat':
         _err(src, n, "a spire stands on a flat roof's deck, or is the whole roof: write 'roof: flat, stone "
                      "bricks, parapet, spire of deepslate tiles', or 'roof: spire, deepslate tiles'")
@@ -198,7 +206,7 @@ def read_roof(src, n, value):
                 wing_shed=bool(wing_shed),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
                 crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), crow_block=crow_block, coping=coping,
-                parapet_rows=rows, parapet_corbels=parapet_corbels,
+                parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid),
                 corbel_block=corbel_block and _block(src, n, corbel_block), **(deck or {}))
 
 
@@ -295,6 +303,7 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
         return (u, y, v) if along_x else (v, y, u)
 
     steps = {}                                          # (u, v): the crow step's y, a block over the gable
+    tops = {}                                           # (x, z): the roof's top row there, for a solid roof
     lidded = flat and bool(box.lid)                     # the deck is the floor under the roof: only the parapet
 
     def put(u, y, v, name, **props):
@@ -310,6 +319,7 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
         if gable:
             steps[(u, v)] = max(steps.get((u, v), y), y)
         w.put(*at(u, y, v), name, **props)
+        tops[(x, z)] = max(tops.get((x, z), y), y)
         if on_wall:
             for yy in range(box.top + 1, y):            # the wall under it, filled up round a window
                 if not w.get(*at(u, yy, v)):
@@ -341,6 +351,18 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
         ulo, uhi = ulo + hip, uhi - hip
     for (u, v), y in steps.items():                     # each step a block above the gable
         w.put(*at(u, y + 1, v), roof.crow_block or box.walls_of(box.storeys - 1))
+    if roof.solid and not flat:
+        fill_solid(w, tops, box.top + 1, full)
+
+
+def fill_solid(w, tops, y0, block):
+    """A solid roof: in each column (x, z) of `tops` ({(x, z): the roof's
+    top row there}), every empty cell from y0 up to under that row filled
+    with `block` (the roof's full block), so no attic is left inside."""
+    for (x, z), top in sorted(tops.items()):
+        for y in range(y0, top):
+            if not w.get(x, y, z):
+                w.put(x, y, z, block)
 
 
 def build_roof(w, box, roof, keep_out=lambda x, z: False):
@@ -439,7 +461,7 @@ def build_deck_spire(w, top, roof, walls):
             w.fill(x, y, z, x, y + roof.drum, z, walls)
         y += roof.drum
     deck, roof.ridge_y = roof.ridge_y, 0
-    on = Roof('spire', roof.spire_block)
+    on = Roof('spire', roof.spire_block, solid=roof.solid)
     _spire_on(w, Box(d, d, 1, x0=x0, z0=z0, base=y), on)   # its top row y: the spire starts above it
     roof.ridge_y, roof.spire_top = deck, on.ridge_y
 
@@ -546,6 +568,7 @@ def _cone_on(w, b, roof):
     tip = roof.block.replace('_stairs', '_wall')
     grow, y = (0 if roof.flush else 1), b.top + 1
     roof.ridge_along = 'x'
+    y0 = y
     while True:
         here = cells(b, grow)
         if b.width + 2 * grow <= 2 or not cells(b, grow - 1):   # the point
@@ -553,6 +576,8 @@ def _cone_on(w, b, roof):
                 w.put(x, y, z, full)
                 w.put(x, y + 1, z, tip if tip in PALETTE else full)
             roof.ridge_y = y + 1
+            if roof.solid:                              # filled under its rings, down to the walls' top
+                fill_solid(w, {c: _column_top(w, c, y0, y + 1) for c in cells(b, 0)}, y0, full)
             return
         rows = 1 if grow > 0 else 2                     # the eave, then two rows a ring
         nxt = cells(b, grow - 1)
@@ -578,6 +603,7 @@ def _spire_on(w, box, roof):
     e = 0 if roof.flush else 1                          # flush: no eave, from the walls
     lo, hi, y, dz = box.x0 - e, box.x1 + e, box.top + 1, box.z0 - box.x0   # x across; z = x + dz
     roof.ridge_along = 'x'
+    y0 = y
     while lo <= hi:
         rows = 1 if lo < box.x0 else 2                  # the eave, then two rows a ring
         for u in range(lo, hi + 1):
@@ -593,3 +619,11 @@ def _spire_on(w, box, roof):
                           facing='+z' if v == lo else '-z' if v == hi else '+x' if u == lo else '-x')
         roof.ridge_y = y + rows - 1
         lo, hi, y = lo + 1, hi - 1, y + rows
+    if roof.solid:                                      # filled under its rings, down to the walls' top
+        square = [(x, z) for x in range(box.x0, box.x1 + 1) for z in range(box.z0, box.z1 + 1)]
+        fill_solid(w, {c: _column_top(w, c, y0, roof.ridge_y + 1) for c in square}, y0, full)
+
+
+def _column_top(w, c, y0, y1):
+    """The highest row from y0 to y1 holding a block in column c = (x, z); y0 when none."""
+    return max((y for y in range(y0, y1 + 1) if w.get(c[0], y, c[1])), default=y0)
