@@ -7,7 +7,8 @@ copper. Maybe a few other things later." (USER), then to "have the palespire
 store try out the new version of the mason language" and "just build with
 whatever features mason has for now. we'll upgrade the store later" (USER),
 and after review to "Make it one story and a tower" and "Try a smaller box
-and more shallow roof pitch. Probably shorter tower too" (USER).
+and more shallow roof pitch. Probably shorter tower too" and "Try 2 storey
+tower not 3" (USER).
 So this module uses only the words Mason has on `main`; the fuller Palespire
 details wait for Mason to grow (see "What Mason can't say yet").
 
@@ -16,7 +17,7 @@ details wait for Mason to grow (see "What Mason can't say yet").
 | `store.mason` | the store: nine lines of Mason, each with its source |
 | `../palespire.theme` | the Palespire theme: which block each part is made of (from `roles.py`) |
 | `store_mason.py` | the renders and the 3D export |
-| `../../../tests/test_palespire_store.py` | the 7 x 9 one-storey hall with 5 rows of air (no ceiling), the Palespire blocks with the roof not steep, the 3-storey tower above the ridge and at least 5 : 1 |
+| `../../../tests/test_palespire_store.py` | the 7 x 9 one-storey hall with 5 rows of air (no ceiling), the Palespire blocks with the roof not steep, the 2-storey tower with its walls above the ridge |
 
 ```
 python -m blockrender scenes/palespire/store/store_mason.py
@@ -40,11 +41,11 @@ the placement note).
 - **The roof**: a deepslate brick gable at Mason's normal pitch (one row up
   for each one in; the line says `not steep` to turn off the theme's steep),
   its ridge front to back so the gable faces the street, ridge at y 8.
-- **The tower**: a 3 x 3 tower in the front-left corner, 3 storeys from the
-  ground (walls to y 16, 8 clear of the ridge), with windows on each storey
-  and a hip (pyramid) roof of deepslate bricks at the same normal pitch to
-  y 18: about 6 times as tall as it is wide (19 : 3), taller and slenderer
-  than the hall, as Palespire towers are. There is no way up into it: Mason's tower is a lookout seen
+- **The tower**: a 3 x 3 tower in the front-left corner, 2 storeys from the
+  ground (walls to y 10, 2 rows above the ridge at y 8), with windows on
+  each storey and a hip (pyramid) roof of deepslate bricks at the same
+  normal pitch to y 12, 4 above the ridge: about 4 times as tall as it is
+  wide (13 : 3), the tallest part of the store. There is no way up into it: Mason's tower is a lookout seen
   from outside (no ladder or stair yet, #154).
 - **Doors**: a single spruce door in the middle of the front (the shop
   entrance) and another at the back (the goods door).
@@ -89,8 +90,8 @@ issue under the Mason umbrella #157):
 Mason coordinates: the 16 x 16 plot (1 chunk) has the hall's front-left
 corner at x 4, z 3 (Mason centres the house), x to the right, y up, z into
 the build. The floor is level with the grass (floor blocks at y -1), the
-walls start at y 0. Overall 9 x 20 x 11 blocks (wide x tall x deep) with
-the roof's overhang; 428 blocks without the plot.
+walls start at y 0. Overall 9 x 14 x 11 blocks (wide x tall x deep) with
+the roof's overhang; 379 blocks without the plot.
 
 | Line (store.mason) | Value | Source |
 |---|---|---|
@@ -102,7 +103,7 @@ the roof's overhang; 428 blocks without the plot.
 | `windows` | 2 per wall, 3 tall, 1 wide | ESTIMATE (3 tall on the taller wall) |
 | `trim` | stone brick sills and lintels (theme) | ESTIMATE |
 | `roof` | deepslate brick gable (theme), `not steep`, ridge front to back, ridge y 8 | USER (deepslate brick roofs; "more shallow roof pitch") / ESTIMATE (shape) |
-| `tower` | front left, 3 wide, 3 storeys: walls to y 16, roof top y 18; no way up | USER (a tower; "Probably shorter tower too") / ESTIMATE (size) |
+| `tower` | front left, 3 wide, 2 storeys: walls to y 10, roof top y 12; no way up | USER (a tower; "Probably shorter tower too"; "Try 2 storey tower not 3") / ESTIMATE (width) |
 | theme `walls` | stone, stone bricks at the foot | USER (stone walls) / roles.py |
 | theme `floor` | spruce | roles.py (`floor`) |
 | theme `door` | spruce | ESTIMATE (the castle has no doors) |
@@ -140,10 +141,12 @@ the roof's overhang; 428 blocks without the plot.
   `5 tall per storey`: 5 rows of air open to the roof, the eaves and ridge
   one row higher (ridge y 7 to y 8), and the gap is #204. The windows went
   from 2 to 3 tall to suit the taller wall (the tower's too).
-- The tower is 3 wide, Mason's smallest, and 3 storeys: at 2 storeys its
-  walls (y 10) clear the ridge (y 8) by only 2 and don't read as a
-  tower; 3 storeys stand 8 clear of the ridge, and the tower is about
-  6 : 1 (top y 18 over 3 wide). Mason gives it no way up
+- The tower is 3 wide, Mason's smallest, and 2 storeys, after Derek's "Try
+  2 storey tower not 3": its walls (y 10) stand 2 rows above the ridge
+  (y 8) and its hip roof tops out at y 12, about 4 : 1 (13 over 3 wide).
+  That is below the palespire 5 : 1 and the earlier test's "at least 3 rows
+  clear of the ridge"; the tests now follow the user's choice (2 storeys,
+  walls above the ridge at all, roof top the highest point). Mason gives it no way up
   (no ladder or stair into a tower yet, #154).
 - No weathering: Mason's `weathered` mixes cracked and mossy blocks up the
   whole wall, and Palespire weathers only low down.

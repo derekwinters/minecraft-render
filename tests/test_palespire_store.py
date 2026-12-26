@@ -41,13 +41,13 @@ class PalespireStore(unittest.TestCase):
         self.assertIn('deepslate_brick_stairs', self.blocks)
         self.assertFalse(x.weathered)                    # palespire weathers low down only, Mason up the whole wall
 
-    def test_the_tower_is_slender_and_above_the_ridge(self):
+    def test_the_tower_is_two_storeys_and_above_the_ridge(self):
         t, r = self.b.tower, self.b.roof
         self.assertEqual(t.place, 'front left')
-        self.assertGreater(t.box.top, r.ridge_y)
-        self.assertGreaterEqual(t.box.top - r.ridge_y, 3)      # clearly above the lower ridge
-        self.assertEqual((t.wide, t.storeys), (3, 3))          # USER: "Probably shorter tower too"
-        self.assertGreaterEqual((t.roof_y + 1) / t.wide, 5)   # still at least the castle tower's 5 : 1
+        self.assertEqual((t.wide, t.storeys), (3, 2))          # USER: "Try 2 storey tower not 3"
+        self.assertGreater(t.box.top, r.ridge_y)               # its walls still rise above the ridge
+        top = max(y for (_, y, _), _ in self.b.world.items())
+        self.assertEqual(t.roof_y, top)                        # the tower roof is the store's highest point
 
     def test_no_greymantle(self):
         for path in ('palespire.theme', os.path.join('store', 'store.mason')):

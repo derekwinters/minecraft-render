@@ -12,9 +12,10 @@
 # pitch. Probably shorter tower too" (USER), their sizes ESTIMATES; the walls
 # are a row taller after "That building feels too low. Is it 4 blocks high
 # before starting the ceiling on 5?" (USER): Mason can't put a ceiling under
-# the roof yet (#204), so the shop has 5 rows of air open to the roof; the rest
-# are ESTIMATES in the palespire proportions (the style README, "What makes
-# it Palespire").
+# the roof yet (#204), so the shop has 5 rows of air open to the roof; the
+# tower is 2 storeys after "Try 2 storey tower not 3" (USER); the rest are
+# ESTIMATES in the palespire proportions (the style README, "What makes it
+# Palespire").
 theme: palespire                    # scenes/palespire/palespire.theme
 site: 1x1 chunks                    # ESTIMATE: one 16 x 16 chunk, the smallest plot
 box: 7 wide, 9 deep, 5 tall per storey     # USER: "Is it 4 blocks high before starting the ceiling on 5?": Mason has no ceiling under a roof yet, so 5 rows of air open to the roof; ESTIMATE: 7 x 9 after "Try a smaller box"
@@ -23,4 +24,4 @@ doors: front and back, 1 wide       # ESTIMATE: one door, centred in the 7-wide 
 windows: 2 per wall, 3 tall        # ESTIMATE: 3-tall slits on the taller wall (were 2 tall), one each side of the doors, two down each side
 trim: yes                           # stone brick lintels and sills (theme)
 roof: gable, ridge front to back, not steep   # USER: "more shallow roof pitch": the normal pitch, not the theme's steep; deepslate bricks (theme); the gable faces the street
-tower: front left, 3 wide, 3 storeys   # USER: a tower, "Probably shorter tower too"; ESTIMATE: 3 wide, 3 storeys, walls 8 clear of the ridge (2 storeys clear it by 2)
+tower: front left, 3 wide, 2 storeys   # USER: "Try 2 storey tower not 3" (after "Probably shorter tower too"); ESTIMATE: 3 wide
