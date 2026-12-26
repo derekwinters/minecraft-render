@@ -55,7 +55,8 @@ def ground_labels(b, view):
     fact = f'clifftop y = {high}, ' + (f"water's top row y = {low - 1}" if g.water else f'low ground y = {low}')
     if view == 'top':
         return [L(line(b, 'ground', fact), (s.width - 2.5, high, g.back + 0.5), side='right')]
-    at = (0.5, high - 1.5, g.back) if view == 'front' else (0, high - 1.5, g.back + 2.5)   # its face, or its left end
+    end = s.width if view == 'iso' and iso_side(b) == 'right' else 0   # the end the iso sees
+    at = (0.5, high - 1.5, g.back) if view == 'front' else (end, high - 1.5, g.back + 2.5)   # its face, or an end
     return [L(line(b, 'ground', fact), at, side='left')]
 
 
@@ -176,7 +177,8 @@ def labels(b, view):
     and each other building's own lines."""
     out = (run_labels(b, view) if b.run else bridge_labels(b, view) if b.bridge else
            grounds_labels(b, view) if 'box' not in b.said else
-           _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view) + outside_stairs_labels(b, view)) \
+           _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view) + outside_stairs_labels(b, view)
+           + path_labels(b, view) + cut_labels(b, view) + yard_thing_labels(b, view)) \
         + passage_labels(b, view) + other_labels(b, view) + ground_labels(b, view) + dock_labels(b, view)
     out = [on_the_ground(b, lb) for lb in out]
     return on_edges(out) if view == 'front' else out
@@ -395,37 +397,52 @@ def grounds_labels(b, view):
                      (x1 + 1, 0.5 + up / 2, (z0 + z1) / 2) if not top else (x1 + 1.5, 1, (z0 + z1) / 2), side='right'))
         gx, gz = pe.gate_cells[0]
         out.append(L(f'Gate of each pen, on its {pe.gates}', (gx + 0.5, 0.5 + up / 2, gz + 0.5), side='left'))
-    if pa:
-        mx, mz = (sum(c[i] for c in pa.cells) / len(pa.cells) for i in (0, 1))   # the cell nearest their middle
-        cx, cz = min(pa.cells, key=lambda c: (c[0] - mx) ** 2 + (c[1] - mz) ** 2)
-        if pa.routes:                                 # the first path's start
-            cx, cz = pa.routes[0].cells[0]
-        bits = [f'{pa.wide} wide'] + ([f'lantern posts every {pa.posts}'] if pa.posts else [])
-        head, *legs = re.split(r',\s*(?=starting at )', b.said.get('paths', ''))
-        if len(pa.routes) > 1 and len(legs) == len(pa.routes):   # several paths: each its own label, at its middle
-            out.append(L(f"{b.words.get('paths', 'paths')}: {head}  ({', '.join(bits)})",
-                         (cx + 0.5, pa.routes[0].levels[0] + up, cz + 0.5), side='right'))
-            for i, (r, said) in enumerate(zip(pa.routes, legs)):
-                k = len(r.cells) // 2
-                rx, rz = r.cells[k]
-                out.append(L(f'Path {i + 1}: {said}', (rx + 0.5, r.levels[k] + up, rz + 0.5)))
-        else:
-            out.append(L(line(b, 'paths', ', '.join(bits)), (cx + 0.5, up, cz + 0.5), side='right'))
-        hs = pa.heights
-        if pa.lanterns:
-            lx, lz = pa.lanterns[0]
-            ly = hs.get((lx, lz), 0)
-            out.append(L(f'Lantern post: {nice(pa.post_block)}, x = {lx}, z = {lz}', (lx + 0.5, ly + 2.5, lz + 0.5),
-                         side='left'))
-        slab = next((c for c, k in sorted(pa.steps.items()) if k == 'slab'), None)
-        stair = next((c for c, k in sorted(pa.steps.items()) if k == 'stair'), None)
-        if slab and not top:
-            out.append(L(f'Half step: a slab where the next block is 1 higher, y = {hs[slab]}',
-                         (slab[0] + 0.5, hs[slab] + 0.5, slab[1] + 0.5), side='left'))
-        if stair and not top:
-            out.append(L('Climbing 1 a block: a flight of stairs', (stair[0] + 0.5, hs[stair], stair[1] + 0.5),
-                         side='left'))
+    out += path_labels(b, view)
     return out + yard_thing_labels(b, view)
+
+
+def path_labels(b, view):
+    """A paths line: its label at the first path's start (or each path its own),
+    the first lantern post, a half step and a flight; on a cliff each at its
+    level."""
+    pa, top = b.paths, view == 'top'
+    up = 1 if top else 0
+    out = []
+    if not pa:
+        return out
+    mx, mz = (sum(c[i] for c in pa.cells) / len(pa.cells) for i in (0, 1))   # the cell nearest their middle
+    cx, cz = min(pa.cells, key=lambda c: (c[0] - mx) ** 2 + (c[1] - mz) ** 2)
+    if pa.routes:                                 # the first path's start
+        cx, cz = pa.routes[0].cells[0]
+    said = b.said.get('paths', '')
+    bits = [f'{pa.wide} wide'] + ([f'lantern posts every {pa.posts}'] if pa.posts else [])
+    bits = [bit for bit in bits if bit not in said]   # what the line says already isn't said again
+    head, *legs = re.split(r',\s*(?=starting at )', said)
+    if len(pa.routes) > 1 and len(legs) == len(pa.routes):   # several paths: each its own label, at its middle
+        out.append(L(f"{b.words.get('paths', 'paths')}: {head}" + (f"  ({', '.join(bits)})" if bits else ''),
+                     (cx + 0.5, pa.routes[0].levels[0] + up, cz + 0.5), side='right'))
+        for i, (r, said) in enumerate(zip(pa.routes, legs)):
+            k = len(r.cells) // 2
+            rx, rz = r.cells[k]
+            out.append(L(f'Path {i + 1}: {said}', (rx + 0.5, r.levels[k] + up, rz + 0.5)))
+    else:
+        out.append(L(line(b, 'paths', ', '.join(bits)), (cx + 0.5, pa.heights.get((cx, cz), 0) + up, cz + 0.5),
+                     side='right'))
+    hs = pa.heights
+    if pa.lanterns:
+        lx, lz = pa.lanterns[0]
+        ly = hs.get((lx, lz), 0)
+        out.append(L(f'Lantern post: {nice(pa.post_block)}, x = {lx}, z = {lz}', (lx + 0.5, ly + 2.5, lz + 0.5),
+                     side='left'))
+    slab = next((c for c, k in sorted(pa.steps.items()) if k == 'slab'), None)
+    stair = next((c for c, k in sorted(pa.steps.items()) if k == 'stair'), None)
+    if slab and not top:
+        out.append(L(f'Half step: a slab where the next block is 1 higher, y = {hs[slab]}',
+                     (slab[0] + 0.5, hs[slab] + 0.5, slab[1] + 0.5), side='left'))
+    if stair and not top and not pa.cuts:            # a path cut down a cliff: cut_labels' stair (it falls)
+        out.append(L('Climbing 1 a block: a flight of stairs', (stair[0] + 0.5, hs[stair], stair[1] + 0.5),
+                     side='left'))
+    return out
 
 
 def yard_thing_labels(b, view):
@@ -447,7 +464,7 @@ def yard_thing_labels(b, view):
             out.append(L(text, (sx + 0.5, thing.high, sz + 0.5), side='left'))
         else:
             lx, lz = thing.cells[0]
-            out.append(L(text, (lx + 0.5, 2.5, lz + 0.5), side='left'))
+            out.append(L(text, (lx + 0.5, level(b.site, lx, lz) + 2.5, lz + 0.5), side='left'))
     return out
 
 
@@ -1319,6 +1336,9 @@ def label_word(b, lb):
     said = {written: word for word, written in b.words.items()}
     said.update({o.words[word]: f'{title} {word}' for title, o in b.others.items() for word in o.words})
     head = lb.text.split(':')[0].removesuffix(' (theme)')
+    twice = [word for word, written in b.words.items() if written == head and word in b.said]
+    if len(twice) > 1:                                # a line said more than once: the one it quotes
+        return next((word for word in twice if b.said[word] in lb.text), twice[-1])
     if head in said:
         return said[head]
     if head in b.themed:                              # a line the theme gave
@@ -1417,12 +1437,17 @@ def cut_reach(b):
 def cut_labels(b, view):
     """A path cut into the ground: a stair, a landing, the parapet on the
     face, the tunnel and its mouth, each at its block."""
-    pa, hs, out = b.paths, b.paths.heights, []
+    pa, out = b.paths, []
+    if not pa or not pa.cuts or view in ('front', 'top'):
+        return out
+    hs = pa.heights
     cut = set(pa.cuts)
     stair = next((c for c in pa.cuts if pa.steps.get(c) == 'stair'), None)
     landing = next((c for c in pa.cuts if c not in pa.steps and hs[c] > min(hs[k] for k in cut)), None)
     low = min(cut, key=lambda c: (hs[c], -c[0]))
     face = view == 'cut'
+    if view == 'iso':                                 # the whole site: the stair, not each landing
+        landing = None
     if stair:
         out.append(L(f'Falling 1 a block: stairs, cut in, y = {hs[stair] - 1}',
                      (stair[0] + 0.5, hs[stair] - 0.5, stair[1] + (0.5 if face else 0)), side='left'))
@@ -1430,13 +1455,14 @@ def cut_labels(b, view):
         out.append(L(f'A level leg: a landing, top y = {hs[landing]}',
                      (landing[0] + 0.5, hs[landing], landing[1] + (0.5 if face else 0)), side='left'))
     rail = next((r for r in pa.rails if (r[0], r[1] + 1) in cut and hs[(r[0], r[1] + 1)] > hs[low]), None)
-    if rail and face:
+    if rail and view in ('cut', 'iso'):
         h = hs[(rail[0], rail[1] + 1)]
         out.append(L('The face: a parapet a block high',
                      (rail[0] + 0.5, h + 0.8, rail[1]), side='right'))
     if any(r.tunnels for r in pa.routes):
         out.append(L(f'In a tunnel: 3 rows clear, floor y = {hs[low] - 1}',
-                     (low[0] + 0.5, hs[low] + 1.5, low[1] + (0 if face else 0.5)), side='right'))
+                     (low[0] + 0.5, hs[low] + 1.5, b.site.ground.back if view == 'iso' and b.site.ground
+                      else low[1] + (0 if face else 0.5)), side='right'))   # in the iso: its mouth in the face
     return out
 
 

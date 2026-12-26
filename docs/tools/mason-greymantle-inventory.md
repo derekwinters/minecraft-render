@@ -274,3 +274,18 @@ of their own (`lantern posts: at 3 and 12 from left, at 5 and 12 from
 front`). The **gate court** is written, `yes`, and on the docs site with
 its iso, front elevation and a comparison with the court on its ward
 plot (the ward's pad, lane and route with it).
+
+Steps 102 to 104 gave Mason ground that isn't flat (`ground: cliff 7
+high, 16 back from the front, water 3 deep in front`), a path cut down
+into it (`falling 2`, `in a tunnel`) and a dock (`dock: 3 wide, 46 long,
+..., 4 slips 3 wide, 9 long`). The **cliff dock** is written, `nearly`,
+and on the docs site with its iso, front elevation, the cut close up, a
+section along the path, a cut along the walkway and a comparison with
+`dock.py` moved onto its site, the cliff, water and seabed whole. Inside
+the Python's cliff, 0.99 of Mason's blocks stand where the Python has
+one; the dock, piles and stair notch match cell for cell, the boathouse
+about two thirds (its roof a row lower, no loading bay or hoist). Its
+pictures label the cliff and water (the ground line, at the end of the
+cliff the iso sees), the stair, the parapet on the face and the tunnel,
+the dock's walkway, fingers, slips, piles and rail, the lantern posts and
+the paths line, which no longer repeats its width in brackets.

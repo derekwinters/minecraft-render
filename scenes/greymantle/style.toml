@@ -524,6 +524,25 @@ exports = [
   { glob = "out/gate_court_mason_3d/gate_court_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
+[[render]]
+id = "cliff-dock-mason"
+title = "Cliff dock in Mason (a boathouse on a cliff, a stair cut down its face, a dock with slips at its foot)"
+scene = "cliff-dock/cliff_dock.mason"
+outputs = [
+  { glob = "out/cliff_dock_mason_compare.png", caption = "The Python cliff dock, dock.py (left), and the same form written in Mason, cliff_dock.mason (right): a cliff 7 high over water 3 deep; on the clifftop a 9 x 7 boathouse of stone bricks on a cobblestone course with a spruce band, spruce log corners and a deepslate gable; a stair 2 wide cut down the face in three flights with two landings, the face kept as a parapet, a tunnel at its foot; a spruce walkway 3 wide on piles with a fence rail, four slips between finger piers. Mason's site runs on to its 4 x 2 chunks where the Python's cliff stops; its roof sits a row lower, and there are no boats, hoist, loading bay, crates, trees or recessed rock" },
+  { glob = "out/cliff_dock_mason_iso.png", caption = "The Mason cliff dock; each label quotes its line of cliff_dock.mason" },
+  { glob = "out/cliff_dock_mason_front.png", caption = "Front elevation from the water with rulers: the clifftop at y 0, the deck at y -7, the seabed at y -11" },
+  { glob = "out/cliff_dock_mason_cut.png", caption = "The cut close up: the stair down the face, its parapet, the landings and the tunnel at its foot" },
+  { glob = "out/cliff_dock_mason_section.png", caption = "Cut along the path, seen from the front: the three flights falling 2 each and the tunnel 3 rows clear" },
+  { glob = "out/cliff_dock_mason_dock.png", caption = "Cut along the walkway's outer row: the piles every 3 standing on the seabed" },
+]
+exports = [
+  { glob = "out/cliff_dock_mason_3d/cliff_dock_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/cliff_dock_mason_3d/cliff_dock_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/cliff_dock_mason_3d/cliff_dock_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/cliff_dock_mason_3d/cliff_dock_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
 id = "gatehouse"

@@ -384,3 +384,16 @@ def gate_court():
     w, _, _, _ = wd.build(ids=['court'], pads=True)
     x0, _, z0, _ = wd.module_box('court')
     return _cut(w, (-x0, -wd.g, -z0), (PLOT, PLOT))
+
+
+CLIFF_DOCK_SHIFT = (6, -70, 16)    # FILE (cliff_dock.mason): x + 6 (CLIFF_X0 -6), y - 70 (TOP 70), z + 16 (WATER_REACH 16)
+CLIFF_DOCK_SITE = (64, 32)         # COUNT: cliff_dock.mason's site, 4 x 2 chunks
+
+
+def cliff_dock():
+    """The cliff dock (dock.py, with its boats, hoist, trees and weathering), its
+    cliff, water and seabed whole, moved onto cliff_dock.mason's site: the clifftop
+    at y 0, the seabed at y -11."""
+    _path('cliff-dock')
+    import dock as D
+    return _cut(D.build()[0], CLIFF_DOCK_SHIFT, CLIFF_DOCK_SITE, low=D.SEABED - D.TOP)
