@@ -117,8 +117,8 @@ def line(b, word, extra=''):
 def labels(b, view):
     """A few labels: the site's edge, the box, and each part the file adds,
     and each other building's own lines."""
-    out = (run_labels(b, view) if b.run else _labels(b, view) + buttress_labels(b, view)) + passage_labels(b, view) \
-        + other_labels(b, view)
+    out = (run_labels(b, view) if b.run else _labels(b, view) + buttress_labels(b, view) + batter_labels(b, view)) \
+        + passage_labels(b, view) + other_labels(b, view)
     return on_edges(out) if view == 'front' else out
 
 
@@ -240,7 +240,9 @@ def run_labels(b, view):
            L(line(b, 'wall run', f'{kind}, its top row y = {h - 1}'),
              (x.x0 + x.width * 0.4, h - 1.5, x.z0) if not top else (x.x0 + x.width * 0.4, h, x.z0 + 0.5), side='left')]
     if 'walls' in b.said and not top:
-        out.append(L(line(b, 'walls', 'the foot on the field face' if x.foot else ''),
+        bits = (['the foot on the field face'] if x.foot else []) + \
+            ([f'battered {x.batter} high, a block out, clear of the towers'] if x.batter else [])
+        out.append(L(line(b, 'walls', ', '.join(bits)),
                      (x.x0 + x.width * 0.3, 0.5, x.z0), side='left'))
     if b.walk:
         mid = x.x0 + x.width // 2 + 0.5
@@ -274,6 +276,15 @@ def buttress_labels(b, view):
             return [L(line(b, 'walls', f'a buttress every {x.buttress_every} where the wall is whole'),
                       (bx + 0.5, x.base + 1.5, x.z0 - 1), side='left')]
     return []
+
+
+def batter_labels(b, view):
+    """A box's batter: the walls line, at the batter's left end along the front."""
+    x = b.box
+    if not x.batter or view == 'top' or x.buttresses:   # with buttresses, their label says the line
+        return []
+    return [L(line(b, 'walls', f'battered {x.batter} high, a block out, its top row stairs'),
+              (x.x0 + 1.5, x.batter - 0.5, x.z0 - 1), side='left')]
 
 
 def passage_labels(b, view):

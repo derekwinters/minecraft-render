@@ -70,6 +70,7 @@ class Box:
     last: int = 0         # the top storey's wall height when it has its own (`6 tall at the top`); 0 means `height`
     buttresses: str = ''  # a stepped buttress of this block every `buttress_every` blocks along each wall; '' none
     buttress_every: int = 0
+    batter: int = 0       # a battered foot a block out round the walls, this many rows, a stair on top; 0 none
     shape: str = ''       # the plan seen from above: 'round', 'octagon', or '' for the box's square (plan.py)
 
     def height_of(self, i):

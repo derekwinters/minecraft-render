@@ -5146,6 +5146,58 @@ class RefinementAfterStep93(unittest.TestCase):
         self.assertEqual(plain.box.buttresses, '')
 
 
+class Step94BatteredFoot(unittest.TestCase):
+    """A battered foot a block out round a box's walls."""
+    def test_round_the_box(self):
+        b = compile_file(os.path.join(STEPS, 'step94_battered_foot.mason'))
+        x, w = b.box, b.world
+        self.assertEqual(x.batter, 2)
+        self.assertEqual(w.get(x.x0, 0, x.z0 - 1).name, 'cobblestone')      # a full row
+        top = w.get(x.x0, 1, x.z0 - 1)
+        self.assertEqual((top.name, top.props), ('cobblestone_stairs', {'facing': '+z', 'half': 'bottom'}))
+        self.assertEqual(w.get(x.x1 + 1, 1, x.z0 + 2).props['facing'], '-x')  # its back to the right wall
+        self.assertIsNone(w.get(x.x0, 2, x.z0 - 1))
+        for dx, _, dz in b.door.cells:                                      # none in front of the door
+            self.assertIsNone(w.get(dx, 0, dz - 1))
+
+    def test_reading(self):
+        from blockrender.mason.walls import read_walls
+        for text, rows in (('battered', 2), ('battered 3 high', 3), ('a battered foot 1 high', 1),
+                           ('with a battered plinth', 2), ('stone bricks, batter 2 high', 2)):
+            self.assertEqual(read_walls('t', 1, text)[11], rows, text)
+        self.assertIsNone(read_walls('t', 1, 'stone bricks')[11])
+
+    def test_errors(self):
+        for text, msg in (('box: 9 wide, 5 deep, 4 tall\nwalls: battered, battered 3 high\n', 'once'),
+                          ('box: 9 wide, 9 deep, 4 tall\nplan: round\nwalls: battered\nroof: flat, oak\n',
+                           'square box'),
+                          ('box: 9 wide, 5 deep, 4 tall\nsunk: 1 block\nwalls: battered\n', 'on the ground'),
+                          ('box: 9 wide, 9 deep, 4 tall\nstoreys: 2\ntower: front left, 3 wide, 3 storeys, '
+                           'battered\n', "tower's foot")):
+            with self.subTest(text), self.assertRaises(MasonError) as cm:
+                compile_text(text)
+            self.assertIn(msg, str(cm.exception))
+
+
+class RefinementAfterStep94(unittest.TestCase):
+    """A battered field face, clear of the towers and the passage, and towers ringed by a stair."""
+    def test_field_face_and_towers(self):
+        b = compile_file(os.path.join(STEPS, 'step94b_battered_wall_and_towers.mason'))
+        x, w = b.box, b.world
+        (left, tw), (right, _) = b.towers
+        self.assertEqual(tw.batter, 1)
+        z = x.z0 - 1
+        self.assertIsNone(w.get(left.x1 + 1, 1, z))                         # a block clear of the tower
+        self.assertEqual(w.get(left.x1 + 3, 1, z).name, 'cobblestone_stairs')
+        self.assertEqual(w.get(left.x1 + 3, 0, z).name, 'cobblestone')
+        for px, pz in b.passage.cells:                                      # none in front of the passage
+            if pz == x.z0:
+                self.assertIsNone(w.get(px, 0, z))
+        ring = w.get(left.x0 - 1, 0, left.z0 + 2)                           # the tower's ring: its stair alone
+        self.assertEqual((ring.name, ring.props['facing']), ('cobblestone_stairs', '+x'))
+        self.assertIsNone(w.get(left.x0 - 1, 1, left.z0 + 2))
+
+
 class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):

@@ -42,6 +42,15 @@ class MasonWatchTower(unittest.TestCase):
             self.assertEqual(front, [] if i == 0 else list(cols))      # none over the door
             self.assertIsNone(b.world.get(x.x0, y + K.SLIT_H - 1, x.z0 + cols[0]))   # 3 tall, open
 
+    def test_the_battered_foot(self):
+        w, py = self.b.world, K.build(context=False)[0]
+        lo, hi, zlo, zhi = K.TX0 - K.BATTER, K.TX1 + K.BATTER, K.TZ0 - K.BATTER, K.TZ1 + K.BATTER
+        ring = [(x, z) for x in range(lo, hi + 1) for z in range(zlo, zhi + 1) if x in (lo, hi) or z in (zlo, zhi)]
+        for y in range(K.BATTER_ROWS):                   # a cobblestone row, then its stairs; none at the door
+            mine = {c: w.get(c[0], y, c[1]) and w.get(c[0], y, c[1]).name for c in ring}
+            python = {c: py.get(c[0], y, c[1]) and py.get(c[0], y, c[1]).name for c in ring}
+            self.assertEqual(mine, python)
+
     def test_the_deck(self):
         r = self.b.roof
         self.assertTrue(r.parapet and r.crenellated)

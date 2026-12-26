@@ -1572,6 +1572,26 @@ outputs = [
   { glob = "out/mason_step93b_buttresses_on_a_box_top.png", caption = "Plan from above, chunk edges dashed" },
 ]
 
+[[render]]
+id = "mason-step94-battered-foot"
+title = "Mason step 94: a battered foot"
+scene = [{ path = "mason/mason_steps.py", args = ["step94_battered_foot"] }]
+outputs = [
+  { glob = "out/mason_step94_battered_foot_iso.png", caption = "Isometric view: the step 93b hall on a battered foot, a row of cobblestone and a row of its stairs a block out all round" },
+  { glob = "out/mason_step94_battered_foot_front.png", caption = "Front elevation with rulers: the batter at y 0 and 1, none in front of the door" },
+  { glob = "out/mason_step94_battered_foot_top.png", caption = "Plan from above, chunk edges dashed: the batter a block out round the walls" },
+]
+
+[[render]]
+id = "mason-step94b-battered-wall-and-towers"
+title = "Mason step 94b: a battered wall and towers"
+scene = [{ path = "mason/mason_steps.py", args = ["step94b_battered_wall_and_towers"] }]
+outputs = [
+  { glob = "out/mason_step94b_battered_wall_and_towers_iso.png", caption = "Isometric view: the step 93 wall battered along its field face between the buttresses, each tower ringed by a stair" },
+  { glob = "out/mason_step94b_battered_wall_and_towers_front.png", caption = "Front elevation with rulers: the batter a block clear of each tower and of the passage" },
+  { glob = "out/mason_step94b_battered_wall_and_towers_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
 # Mason themes: a whole look in one line (docs/tools/mason.md, "Themes").
 [[render]]
 id = "mason-theme01-greymantle"

@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 
 from ..world import World
 from .balcony import Balcony, build_balcony
+from .batter import batter_box, batter_run, batter_towers, openings
 from .box import Box, build_shell, build_terraces, check_half_storey, check_set_back
 from .cellar import build_cellar, lay_out_cellar
 from .chimney import Chimney, build_chimney, check_cap, clearance, place_chimney
@@ -336,6 +337,13 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
             fail('chimney', 'the chimney would come up through a dormer: put it in another corner, or '
                             'make the box deeper')
         build_chimney(w, box, ch, roof, cap)
+    if box.batter or tower and tower.batter:            # round the foot, clear of what stands there
+        check_batter(box, wing, tower, sunk, fail)
+        if box.batter:
+            batter_box(w, box, (door.cells if door else []), passage)
+        if tower and tower.batter:
+            batter_towers(w, [(tb, tower) for tb in tower.boxes or [tower.box]], box.foot or box.walls,
+                          openings(door.cells if door else [], passage, box.base))
     if windows:                                         # nothing built into an open window
         open_holes(w, windows)
     if box.weathered:                                   # the walls' blocks round the house's edge
@@ -345,6 +353,16 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
                  themed=themed, yard=yard, title=title, on_roof=on_roof, at=at, passage=passage), ground
+
+
+def check_batter(box, wing, tower, sunk, fail):
+    """A batter goes round a square box on the ground, or a tower standing on it."""
+    if box.batter and (box.shape or wing or box.open or sunk):
+        fail('walls', "a batter goes round a square box's walls on the ground so far: leave out the "
+                      f"{'plan' if box.shape else 'wing' if wing else 'open walls' if box.open else 'sunk line'}")
+    if tower and tower.batter and not (tower.out or tower.outside):
+        fail('tower', "a batter goes round a tower's foot on the ground: stand it 'outside' or 'standing out' "
+                      "(a tower in the box's corner has the box's walls' batter)")
 
 
 def _box_towers(got, fail):
@@ -372,7 +390,7 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
         if word not in RUN.RUN_WORDS and not word.startswith('tower '):
             fail(word, f"a wall run has no {word} so far: it has {', '.join(RUN.RUN_WORDS[3:])}")
     box = Box(run.width, run.depth, run.height)
-    said = got.get('walls', (None,) * 6 + ((), True, None, None, None))
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
     box.walls, box.foot, up = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
     if said[2] or said[4] or said[5] or said[6] or said[9]:
         fail('walls', "a wall run's walls line says its block, its foot, its buttresses and whether it is "
@@ -412,6 +430,10 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
         near, far = RUN.passage_ends(box, run, passage, tboxes)
         RUN.clear_before(w, box, run, passage, near)    # no buttress in front of it
         build_passage(w, box, passage, box.walls, near, far, lambda x, z: True)
+    box.batter = said[11] or 0
+    if box.batter:                                      # along the field face, a block clear of each tower
+        batter_run(w, box, run, tboxes, passage)
+    batter_towers(w, tboxes, box.foot or box.walls, openings((), passage, 0))
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
               words={word: fact[3] for word, fact in facts.items()}, theme=name, themed=themed, title=title,
               at=got.get('at'), run=run, walk=got.get('walk'), towers=tboxes, passage=passage)
