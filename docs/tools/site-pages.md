@@ -132,6 +132,29 @@ The `site` command takes the same values as `--root` and `--renders`.
     generated, so the Cities nav entry in `mkdocs.yml` resolves in a build
     with no cities (the test fixture has one, `fixture-town`).
 
+## Hand-written pages
+
+The site has five tabs: **Home**, **Styles** and **Cities** (generated, as
+above), **Mason** and **Tools**. The Mason and Tools tabs, and the home
+page, are hand-written Markdown listed in the `nav:` of `mkdocs.yml`:
+
+| Tab | Pages |
+|---|---|
+| Mason | `mason/index.md` (overview), `mason/getting-started.md`, the language reference `tools/mason.md`, `mason/examples.md` and the greymantle inventory `tools/mason-greymantle-inventory.md`. The reference and the inventory keep their `tools/` paths, which code, manifests, themes and tests name, but sit in the Mason tab. |
+| Tools | `tools/index.md` and the other `tools/*.md` pages |
+
+A hand-written page may show a render the generated pages copy into the
+site, by its docs path relative to the page:
+`![Step 113](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.png)`
+(the copies sit at `styles/<style>/<group>/<file>` and
+`cities/<city>/<group>/<file>`, S3 and S13; add `{ loading=lazy }` on a
+page with many). In a build with no renders (pull request CI without
+`index.json`) the file is not there, so `docs/hooks.py` replaces each such
+image whose file the build does not have with a one-line *Not rendered in
+this build* note, and `mkdocs build --strict` still passes. Only images
+whose path goes up into `styles/` are checked this way; any other broken
+link still fails the strict build.
+
 ## Python API
 
 ```python
