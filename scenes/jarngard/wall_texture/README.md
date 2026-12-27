@@ -299,10 +299,14 @@ merlons give way to a continuous deepslate brick wall rail.
   corner tower, row 13 round the gate deck and row 19 on the gatehouse towers.
 - **Gatehouse towers.** Where the towers stand through the gate block's parapet, the rail
   stops against them.
-- **Corner posts.** A deepslate brick block stands where the rail turns at each corner, as
-  the wall's posts stand in its rail.
-- **No lanterns.** Four lanterns on each of three tops crowd the small gatehouse towers,
-  and the wall's lantern posts already mark the run (`CORNER_LANTERNS = False`).
+- **Corner lantern posts.** The user asked for "tall light posts like the wall" at the
+  tower corners. So each corner of each top has a lantern post identical to the wall's D8
+  posts: a deepslate brick block in the rail, two deepslate brick wall blocks on it and a
+  lantern on top (`CORNER_LANTERNS = True`, `POST_ROWS = 2`).
+  - That is four on the corner tower, four on each gatehouse tower and two on the gate
+    deck's back corners.
+  - The gate deck's two front corners stand against the gatehouse towers, directly under
+    their corbel rings. They keep a plain deepslate post block with no lantern post.
 
 | Image | What it shows |
 |---|---|

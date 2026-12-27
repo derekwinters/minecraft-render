@@ -116,7 +116,7 @@ outputs = [
   { glob = "out/wall_round6_tower_close.png", kind = "view", caption = "Round 6: the corner tower and two bays, closer" },
   { glob = "out/wall_round6_gate_close.png", kind = "view", caption = "Round 6: the gatehouse and the bay beside it, closer" },
   { glob = "out/wall_round6_gate_deck.png", kind = "view", caption = "Round 6: the gatehouse from behind and above, its flat stone brick deck in place of the roof" },
-  { glob = "out/wall_round7_full.png", kind = "view", caption = "Round 7, full render: round 6 with the tower tops railed like the wall (deepslate brick wall rail on a stone parapet course over diorite corbels, deepslate corner posts)" },
+  { glob = "out/wall_round7_full.png", kind = "view", caption = "Round 7, full render: round 6 with the tower tops railed like the wall (deepslate brick wall rail on a stone parapet course over diorite corbels, lantern posts at the corners as on the wall)" },
   { glob = "out/wall_round7_vs_round6.png", caption = "Round 7 beside round 6, one scale: rails in place of merlons on the tower tops" },
   { glob = "out/wall_round7_tower_close.png", kind = "view", caption = "Round 7: the corner tower and two bays, closer" },
   { glob = "out/wall_round7_gate_close.png", kind = "view", caption = "Round 7: the gatehouse and the bay beside it, closer" },

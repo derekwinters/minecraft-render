@@ -42,7 +42,8 @@ TILES = os.path.join(OUT, '_' + NAME)
 RAIL = 'deepslate_brick_wall'   # D8: the wall's rail
 POST = 'deepslate_bricks'       # D8: the wall's posts in the rail are full blocks (deepslate in D8)
 CORNER_POSTS = True             # PROPOSAL: a post where the rail turns, at each corner of each top
-CORNER_LANTERNS = False         # PROPOSAL: none; the wall's lantern posts mark the run
+CORNER_LANTERNS = True          # USER, Dec 2026: the tower corners are tall light posts like the wall
+POST_ROWS = 2                   # CODE (D8, wallrail posts): two rail blocks over the post, then the lantern
 
 # The rail's row on each top: the merlon row of round 6, two above the corbels, as on the wall
 # (corbels row 6, parapet course 7, rail 8).
@@ -52,16 +53,20 @@ GATE_TOWER_RAIL_ROW = R6.GATE_TOWER_MERLON_ROW   # CODE: flanking towers' corbel
 GATE_RING = (57, 70, -2, 6)     # CODE: the gate block's parapet ring, design x and z from the field face
 
 
-def rail_ring(w, x0, x1, z0, z1, y, skip=()):
-    """A rail of RAIL round the rectangle's edge at row y, a POST at each corner; cells in
-    skip (x, z) are left as they are (a tower standing through the ring)."""
+def rail_ring(w, x0, x1, z0, z1, y, skip=(), no_lamp=()):
+    """A rail of RAIL round the rectangle's edge at row y, a POST at each corner carrying
+    POST_ROWS of RAIL and a lantern (as the wall's lantern posts); cells in skip (x, z) are
+    left as they are (a tower standing through the ring); corners in no_lamp keep a plain
+    post block (a lantern post there would stand against a tower)."""
     corners = {(x0, z0), (x0, z1), (x1, z0), (x1, z1)}
     for x, z in P.perimeter(x0, x1, z0, z1):
         if (x, z) in skip:
             continue
         w.put(x, y, z, POST if CORNER_POSTS and (x, z) in corners else RAIL)
-        if CORNER_LANTERNS and (x, z) in corners:
-            w.put(x, y + 1, z, 'lantern')
+        if CORNER_LANTERNS and (x, z) in corners and (x, z) not in no_lamp:
+            for k in range(1, POST_ROWS + 1):
+                w.put(x, y + k, z, RAIL)
+            w.put(x, y + POST_ROWS + 1, z, 'lantern')
 
 
 def tops(s6, w):
@@ -73,7 +78,8 @@ def tops(s6, w):
     towers = {(x, z) for a, b in R6.GATE_TOWERS for x in range(a, b + 1)
               for z in range(rz + tz0, rz + tz1 + 1)}
     gx0, gx1, gz0, gz1 = GATE_RING
-    rail_ring(ctx, gx0, gx1, rz + gz0, rz + gz1, s6.Y(GATE_RAIL_ROW), skip=towers)
+    front = {(gx0, rz + gz0), (gx1, rz + gz0)}            # against the gatehouse towers, under their corbels
+    rail_ring(ctx, gx0, gx1, rz + gz0, rz + gz1, s6.Y(GATE_RAIL_ROW), skip=towers, no_lamp=front)
     for a, b in R6.GATE_TOWERS:
         rail_ring(ctx, a - 1, b + 1, rz + tz0 - 1, rz + tz1 + 1, s6.Y(GATE_TOWER_RAIL_ROW))
 
@@ -87,7 +93,7 @@ def main():
     w7 = R6.wall_and_tower(s7)
     tops(s7, w7)
     long = ('round 6 with the tower tops finished like the wall: a deepslate brick wall rail on a '
-            'stone parapet course over diorite corbels, deepslate posts at the corners.')
+            'stone parapet course over diorite corbels, lantern posts at the corners as on the wall.')
     path = f'{OUT}/{NAME}_full.png'
     render(H.world(R2.assemble(s7, w7)), R5.cam(), path,
            title='Round 7: the tower tops railed like the wall', note=R2.note(s7, 'PROPOSAL: ' + long),
