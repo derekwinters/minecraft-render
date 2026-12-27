@@ -58,8 +58,7 @@ which are the same in every style.
 
 Writes out/tall_tower_house_styles_<key>_iso.png (labelled, from the north-west),
 out/tall_tower_house_styles_<key>_front.png (north elevation), the sheets
-out/tall_tower_house_styles_compare.png (as built + A to H),
-out/tall_tower_house_styles_compare_2.png (as built + I to R) and
+out/tall_tower_house_styles_compare.png (as built + all eighteen, A to R) and
 out/tall_tower_house_styles.md (block counts per style), and for SWAP_DEMO
 out/tall_tower_house_styles_seaside_swap_<tag>_iso.png and the sheet
 out/tall_tower_house_styles_swap_compare.png (as themed + each swap). Sheet tiles go under
@@ -92,15 +91,17 @@ STYLE_FILE = os.path.join(HERE, 'styles', 'greymantle.json')
 # ---------------------------------------------------------------- view knobs (ESTIMATE, view only)
 ISO_VIEW = 'front-right'    # ESTIMATE: from the north-west (world-true, castlekit.handed)
 LABEL_SIZE = 22             # ESTIMATE: label font px
-TILE_W = 520                # ESTIMATE: sheet tile width, px
-TILE_SCALE = 14             # ESTIMATE: px per block for the sheet tiles
-TITLE_H = 118               # ESTIMATE: tile title + two subtitle lines, px
+TILE_W = 600                # ESTIMATE: sheet tile width, px
+TILE_SCALE = 18             # ESTIMATE: px per block for the sheet tiles
+TITLE_H = 136               # ESTIMATE: tile title + two subtitle lines, px
+TITLE_FONT = 36             # ESTIMATE: tile title font px (legible with the sheet at screen width)
+SUB_FONT = 24               # ESTIMATE: tile subtitle font px
+SUB_CHARS = 40              # ESTIMATE: subtitle line length, characters (fits TILE_W at SUB_FONT)
 GAP = 26                    # ESTIMATE: sheet gaps, px
 MARGIN = 40                 # ESTIMATE: sheet margin, px
-COLS = 3                    # ESTIMATE: sheet 1 columns (as built + A-H = 3 x 3)
-COLS_2 = 4                  # ESTIMATE: sheet 2 columns (as built + I-R = 11 tiles, 4 x 3)
-HEADER = 'Tall tower house: material and colour styles (proposals)'
-HEADER_2 = 'Tall tower house: material and colour styles I to R (proposals)'
+COLS = 5                    # ESTIMATE: sheet columns (as built + A-R = 19 tiles, 5 x 4)
+HEADER = 'Tall tower house: eighteen material and colour themes, A to R (proposals)'
+HEADER_NOTE = 'Each look is a Mason theme, blockrender/mason/themes/<name>.theme'
 
 # ---------------------------------------------------------------- material swap demo (PROPOSAL)
 # Derek: "make it easy to swap materials. Like instead of white concrete use pale oak or
@@ -406,24 +407,27 @@ def labels(w, rmap, s, info, g):
 
 
 # ---------------------------------------------------------------- sheet
-def sheet(tiles, out, cols=COLS, header=HEADER):
+def sheet(tiles, out, cols=COLS, header=HEADER, note=None):
     rows_n = (len(tiles) + cols - 1) // cols
     tile_h = max(im.height for im, *_ in tiles) + TITLE_H
-    head_h = 80
+    head_h = 120 if note else 80
     W = 2 * MARGIN + cols * TILE_W + (cols - 1) * GAP
     Hh = 2 * MARGIN + head_h + rows_n * tile_h + (rows_n - 1) * GAP
     sh = Image.new('RGB', (W, Hh), BG)
     d = ImageDraw.Draw(sh)
-    d.text((MARGIN, MARGIN), header, font=font(44), fill=INK)
+    d.text((MARGIN, MARGIN), header, font=font(52), fill=INK)
+    if note:
+        d.text((MARGIN, MARGIN + 66), note, font=font(SUB_FONT + 3, bold=False),
+               fill=(90, 88, 84))
     for i, (im, title, sub1, sub2) in enumerate(tiles):
         r, c = divmod(i, cols)
         x = MARGIN + c * (TILE_W + GAP)
         y = MARGIN + head_h + r * (tile_h + GAP)
         d.rounded_rectangle((x - 6, y - 6, x + TILE_W + 6, y + tile_h + 6), 14,
                             fill=BG, outline=(200, 196, 188), width=2)
-        d.text((x + 12, y + 8), title, font=font(32), fill=INK)
-        d.text((x + 12, y + 52), sub1, font=font(19, bold=False), fill=(90, 88, 84))
-        d.text((x + 12, y + 80), sub2, font=font(19, bold=False), fill=(90, 88, 84))
+        d.text((x + 12, y + 8), title, font=font(TITLE_FONT), fill=INK)
+        d.text((x + 12, y + 58), sub1, font=font(SUB_FONT, bold=False), fill=(70, 68, 64))
+        d.text((x + 12, y + 92), sub2, font=font(SUB_FONT, bold=False), fill=(70, 68, 64))
         sh.paste(im, (x + (TILE_W - im.width) // 2, y + tile_h - im.height))
     sh.save(out)
     print(f'wrote {out}  {W}x{Hh}')
@@ -456,7 +460,7 @@ def tile(w, key):
     return im
 
 
-def split_look(look, width=44):
+def split_look(look, width=SUB_CHARS):
     """The look line in two lines for a sheet tile."""
     words, a = look.split(' '), ''
     while words and len(a) + len(words[0]) + 1 <= width:
@@ -523,8 +527,7 @@ def main():
     for s, w, c in results:
         a, b = split_look(s['look'])
         tiles.append((tile(w, s['key']), s['title'], a, b))
-    sheet(tiles[:9], f'{OUT}/{NAME}_compare.png')
-    sheet(tiles[:1] + tiles[9:], f'{OUT}/{NAME}_compare_2.png', cols=COLS_2, header=HEADER_2)
+    sheet(tiles, f'{OUT}/{NAME}_compare.png', note=HEADER_NOTE)
 
     # ---- material swap demo: the look as themed, then each swap
     key, swaps_list = SWAP_DEMO

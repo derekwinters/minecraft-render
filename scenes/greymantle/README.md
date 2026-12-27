@@ -72,8 +72,8 @@ with block counts per style. Then Derek: "Add 10 more." Ten more proposals on th
 module, each a new wall material and colour: I terracotta and acacia, J end stone and warped
 (teal on cream), K purpur and end stone, L birch and spruce, M bamboo, N mossy cobble ruin,
 O blue terracotta seaside, P resin brick and pale oak, Q quartz and dark oak, R lapis and
-quartz. They get their own sheet, `tall_tower_house_styles_compare_2.png` (as built + I to R),
-and their own block-count table in the notes; the palette gained procedural terracotta, end
+quartz. All eighteen share one comparison sheet, `tall_tower_house_styles_compare.png` (as built +
+A to R, 5 x 4 tiles), and each round has its own block-count table in the notes; the palette gained procedural terracotta, end
 stone, warped, purpur, bamboo, moss, resin, lapis and quartz brick and pillar blocks and seven
 more banner colours.
 Then Derek: "I want to create all of these as themes, and I'd like to make it easy to swap
@@ -89,6 +89,9 @@ swaps={'white_concrete': 'quartz_block'})` swaps a block after the theme, with i
 slab, fence, gate, door, trapdoor and wall where both blocks have them. `SWAP_DEMO` renders
 look O with its white concrete swapped for quartz block and for pale oak planks
 (`tall_tower_house_styles_seaside_swap_*_iso.png`, sheet `tall_tower_house_styles_swap_compare.png`).
+The study is its own module, `tall-tower-house-themes` (docs page "Tall tower house themes",
+notes in `TALL_TOWER_HOUSE_THEMES.md`): the one sheet, then every look's iso and north
+elevation captioned with its theme file, then the swap demo, all on one page.
 
 Then Derek: "The bottom level needs a floor." The ground storey had walked on the plot's grass
 pad inside the walls; it now has its own 2-block floor like every other storey, smooth stone
