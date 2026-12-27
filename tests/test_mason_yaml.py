@@ -234,6 +234,40 @@ class Twins(unittest.TestCase):
                 self.assertEqual(set(a.others), set(b.others))
 
 
+TWINS = sorted(f for f in EVERY if os.path.isfile(f + '.yaml'))
+
+
+class EveryTwin(unittest.TestCase):
+    """Every .mason file with a .mason.yaml twin: the two build the same
+    block at every cell, and a twin to-yaml wrote (its note says so) is
+    exactly what to-yaml writes now, so the two can't drift apart."""
+
+    def test_there_are_twins(self):
+        names = {os.path.basename(f) for f in TWINS}
+        self.assertGreaterEqual(len([f for f in TWINS if f'{os.sep}greymantle{os.sep}' in f]), 31)
+        self.assertTrue({'watch_tower.mason', 'keep.mason', 'path.mason', 'step83_open_to_the_house.mason'} <= names)
+
+    def test_twins_build_the_same_blocks(self):
+        for path in TWINS:
+            with self.subTest(os.path.relpath(path, ROOT)):
+                a, b = compile_file(path), compile_file(path + '.yaml')
+                self.assertEqual(blocks(a), blocks(b))
+                self.assertEqual(set(a.others), set(b.others))
+                for t in a.others:
+                    self.assertEqual(blocks(a.others[t]) if hasattr(a.others[t], 'world') else None,
+                                     blocks(b.others[t]) if hasattr(b.others[t], 'world') else None)
+
+    def test_written_twins_are_to_yamls_text(self):
+        written = [f for f in TWINS if WRITTEN in open(f + '.yaml', encoding='utf-8').read()]
+        self.assertTrue({f for f in TWINS if f'{os.sep}greymantle{os.sep}' in f} <= set(written))
+        for path in written:
+            with self.subTest(os.path.relpath(path, ROOT)):
+                text = open(path, encoding='utf-8').read()
+                self.assertEqual(to_yaml(text, os.path.basename(path)), open(path + '.yaml', encoding='utf-8').read(),
+                                 f'stale: python -m blockrender.mason to-yaml {os.path.relpath(path, ROOT)} '
+                                 f'-o {os.path.relpath(path, ROOT)}.yaml')
+
+
 class StartHere(unittest.TestCase):
     def test_the_docs_first_example_builds(self):
         """docs/tools/mason.md's 'Start here' file: three buildings, each where its at: says."""

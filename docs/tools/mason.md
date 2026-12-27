@@ -10308,3 +10308,29 @@ The same block falls: the front's pairs placed at 6 and 17 move on every
 storey, where the Python's shafts have theirs at blocks of their own
 (`WIN_COLS`), and the base tier keeps Mason's windows, which the Python's
 has none of. Not yet in `keep.mason`. No other file's blocks changed.
+
+### Greymantle 87: a YAML twin for every module
+
+No new word: every greymantle module's `.mason` file now has a
+`.mason.yaml` twin beside it, written by `python -m blockrender.mason
+to-yaml` (31 in all; the tall tower house's, the small bank's, the watch
+tower's and the cottage's written again, in to-yaml's own form, in place
+of the hand-tidied ones of Greymantle 76). `to-yaml` now keeps every
+note: a line's note after its key, lined up, or over it when long; the
+path's notes on lines of their own stay at its end. A plain `box:` and
+`at:` are written as their mappings. A folder build still builds each
+`.mason` and leaves its twin out, so no picture is new.
+
+`tests/test_mason_yaml.py` (`EveryTwin`) builds every `.mason` file that
+has a twin and its twin, block for block, and holds each twin `to-yaml`
+wrote to exactly what `to-yaml` writes now; `to-yaml --check` says the
+same from the command line. Change a `.mason` file, then write its twin
+again: `python -m blockrender.mason to-yaml x.mason -o x.mason.yaml`.
+
+| Choice | Why |
+|---|---|
+| The `.mason` file is the source, its twin written from it | One file to change; the twin can't drift (the test, `--check`). |
+| Long values kept on one line | The YAML reader takes no value over several lines, and a word that takes one value takes no list; the keep's frontispiece, windows and roof and the path's route stay long lines. |
+| `box:` and `at:` as mappings, nothing else | Theirs read back without guessing; a door, windows or roof line has parts whose order and wording the mapping would change. |
+
+No file's blocks changed.

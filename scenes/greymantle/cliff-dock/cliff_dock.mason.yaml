@@ -1,0 +1,48 @@
+# The cliff dock in Mason: the form of the Python cliff dock (dock.py
+# beside this file) with less decor. A cliff 7 high over water 3 deep;
+# on the clifftop a 9 x 7 boathouse of stone bricks on a cobblestone
+# course, its top 2 rows spruce, spruce log corner posts, a deepslate
+# gable along x, its door in the east wall facing the stair head; a stair
+# 2 wide cut down the face to the right in three flights with two
+# landings, the face left as a stone brick wall parapet, a tunnel at its
+# foot; at the cliff's foot a spruce walkway 3 wide on piles, four slips
+# between finger piers at its right end. Sources: each number is dock.py's
+# (the names are its constants), moved so the site starts at its corner:
+# x is the Python's x + 6 (CLIFF_X0 -6), z is its z + 16 (WATER_REACH 16:
+# the face at z 16), y is its y - 70 (TOP 70: the clifftop, the house's
+# ground, at y 0; the water's surface WATER_SURFACE 63 at y -7).
+# Written from cliff_dock.mason by `python -m blockrender.mason to-yaml`.
+theme: greymantle
+site: 4x2 chunks                     # CLIFF_X0..CLIFF_X1 = -6..51 (58 wide), z -16..12 (29 deep)
+# CLIFF_HEIGHT 7 (USER), WATER_DEPTH 3; CLIFF_DEPTH 13 runs on to the site's back
+ground: cliff 7 high, 16 back from the front, water 3 deep in front
+# HEAD_X - 1 = 10, STAIR_WIDTH 2 (z 1..2), RUN_STAIRS 2, RUNS 3, LANDING_LEN 2; FOOT_LEN 2, FOOT_CLEAR 3
+paths: 2 wide, stone bricks, starting at 16 from left and 17 from front, then 2 to the right, falling 2, then 2 to the right, then 2 to the right, falling 2, then 2 to the right, then 2 to the right, falling 2, then 2 to the right, in a tunnel
+# WALK_W 3, WALK_X0..WALK_X1 = 0..45, SLIP_COUNT 4, SLIP_WIDTH 3, SLIP_LENGTH 9, FINGER_WIDTH 2, PILE_EVERY 3;
+# posts at x 0, 12, RAIL_X1 22
+dock: 3 wide, 46 long, 6 from left, spruce, railed, lantern posts every 12, 4 slips 3 wide, 9 long
+lantern posts:
+# the door's lantern posts (role post), x1 + 1, DOOR_Z -/+ 2
+  - at 15 from left, at 19 and 23 from front, spruce fence
+# the stair head's gateposts, HEAD_X - 1, z 0 and 3 (the Python's base, wall and accent, a row taller)
+  - at 16 from left, at 16 and 19 from front, stone brick wall
+trees:
+  - oak, 30 from left, 24 from front, seed 1   # the clifftop trees, dock.py (x, z, seed): (24, 8, 1)
+  - oak, 36 from left, 26 from front, seed 2   # (30, 10, 2)
+  - oak, 46 from left, 23 from front, seed 3   # (40, 7, 3)
+  - oak, 52 from left, 26 from front, seed 4   # (46, 10, 4)
+  - oak, 2 from left, 26 from front, seed 5   # (-4, 10, 5)
+
+buildings:
+  - name: house
+    at: {left: 6, front: 18}         # BH_X0..BH_X1 = 0..8, BH_Z0..BH_Z1 = 2..8
+    box: {wide: 9, deep: 7, tall: 5}   # STONE_ROWS 3 + TIMBER_ROWS 2: wall rows y 70..74
+    # base course, 2 stone brick rows, the timber_planks rows
+    walls: stone bricks, cobblestone at the foot, spruce band 2 high at the top
+    corners: spruce logs             # the timber corner posts, full height
+    floor: spruce                    # timber_planks floor at TOP - 1
+    door: right                      # DOOR_Z 5: the east gable wall's middle, facing the stair head
+    # glass at x 2, 6 front and back, z 4, 6 in the west gable
+    windows: 1 tall, 2 at the front, 2 at the back, 2 on the left
+    # gable along x, ridge over zm, ROOF_OVERHANG 1; the eaves a row over the walls' top (step 117)
+    roof: gable, ridge side to side, not steep, eaves above the walls
