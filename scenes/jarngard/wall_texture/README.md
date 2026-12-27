@@ -318,6 +318,16 @@ merlons give way to a continuous deepslate brick wall rail.
   The top quoin is a short one (the front block only), so no side blocks move. Rounds 5 and
   6 keep D8 as delivered; the swap is in round 7 only.
 
+- **Post feet.** The user circled the corner tower's front-left top corner on the full
+  render: "make these corner blocks deepslate too". That block is the stone parapet course
+  directly under the corner lantern post, sitting on the diorite corbel ring. At every
+  corner with a lantern post (`POST_FOOT`), that block is now deepslate brick, so each post
+  runs down to the diorite corbels as the wall's posts do over the buttresses. That is 14
+  blocks:
+  - the corner tower's 4, at row 13;
+  - the gatehouse towers' 8, at row 18;
+  - the gate deck's 2 back corners, at row 12.
+
 | Image | What it shows |
 |---|---|
 | `wall_round7_full.png` | The whole front at round 6's camera and scale (44 px per block). |

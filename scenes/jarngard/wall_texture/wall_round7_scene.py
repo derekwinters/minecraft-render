@@ -50,6 +50,9 @@ POST_ROWS = 2                   # CODE (D8, wallrail posts): two rail blocks ove
 TOWER_RAIL_ROW = R2.TOWER_BODY + 1      # CODE: corner tower corbels at row 12, parapet 13, rail 14
 GATE_RAIL_ROW = R6.GATE_MERLON_ROW      # CODE: gate block corbels 11, parapet 12, rail 13
 GATE_TOWER_RAIL_ROW = R6.GATE_TOWER_MERLON_ROW   # CODE: flanking towers' corbels 17, parapet 18, rail 19
+POST_FOOT = True                # USER, Dec 2026 (marked-up round 7): "make these corner blocks deepslate
+#                                 too": the parapet course block under each corner lantern post, so the
+#                                 post runs down to the diorite corbels as the wall's posts do
 SWAP_PILLAR_BLOCKS = True       # USER, Dec 2026 (marked-up round 7): "swap these blocks on the pillars"
 CORBEL_ROW = R2.WALK - 1        # CODE: the diorite corbel line under the parapet (row 6)
 TOP_QUOIN_ROW = 4               # CODE (B1_QUOIN_PATTERN from row 2): the buttress's top quoin, a short one
@@ -67,6 +70,9 @@ def rail_ring(w, x0, x1, z0, z1, y, skip=(), no_lamp=()):
             continue
         w.put(x, y, z, POST if CORNER_POSTS and (x, z) in corners else RAIL)
         if CORNER_LANTERNS and (x, z) in corners and (x, z) not in no_lamp:
+            below = w.get(x, y - 1, z)
+            if POST_FOOT and below is not None and below.name in R4.DEEP:
+                w.put(x, y - 1, z, R4.DEEP[below.name], **below.props)
             for k in range(1, POST_ROWS + 1):
                 w.put(x, y + k, z, RAIL)
             w.put(x, y + POST_ROWS + 1, z, 'lantern')
