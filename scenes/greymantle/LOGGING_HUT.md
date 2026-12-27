@@ -6,12 +6,11 @@ with a sawmill and a golem-sorted storage cellar plus a covered log yard. Form
 `buildings/logging_hut.json`, defaults and sources in `styles/greymantle.json`
 (`forms.lumber_store`).
 
-USER decision (Dec 2026): **all storage in a basement, like the other ward
+The design (USER): **all storage in a basement, like the other ward
 buildings** (the stonemason's vault); **stairs to the basement, not ladders**; the
 **main level is decorative and functional space** (hearth, sawmill, tools), with no
-chests on it (only three deposit barrels, the basement's drops, see Basement). USER (Dec 2026, "Rebuild it now to match the reference"): the
-basement is the ward's shared storage-cellar design. USER (Derek, Dec 2026: **"I want
-the big stonemason basement everywhere"**): the cellar now runs under the **whole
+chests on it (only three deposit barrels, the basement's drops, see Basement). The
+basement is the ward's shared storage-cellar design: the cellar runs under the **whole
 16 x 16 plot** and is built like the stonemason vault, by the same builder
 (`castlekit/parts.py` `storage_cellar`, see Basement below).
 
@@ -127,8 +126,7 @@ unchanged.
 
 ### Outside
 
-- **Grass yard with a border** (USER, Dec 2026: "grass around instead of planks",
-  then "Grass with border"): the open front yard (z 11..13) is grass
+- **Grass yard with a border** (USER): the open front yard (z 11..13) is grass
   (`paving` = grass_block, was a mud-brick apron) with a **dirt path**
   (`front_path` = dirt_path, drawn by `logging_hut_decor.front_path`) from the front
   door (x 6) to the lane; the plot border keeps its **gravel lane**; the log yard
@@ -216,8 +214,8 @@ constants in the scene files are ESTIMATE.
 
 ## Warm palette (style only)
 
-USER request: "a little more welcoming ... too many buildings feel industrial
-with the stone and deep slate". `buildings/logging_hut.json` `roles` turn the
+A warmer, more welcoming look than the stone and deepslate of most
+buildings. `buildings/logging_hut.json` `roles` turn the
 hut into a timber-framed cabin (block choices PROPOSAL): birch-plank walls and
 gables (`wall`), stripped-spruce corner posts, wall plate and door lintel
 (`frame_post`, `frame_plate`, `feature`), dark-oak shingle roofs on the gable and

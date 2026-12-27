@@ -8,9 +8,9 @@ deepslate tile roof, spruce and dark oak timber). Materials come from
 `Roles`, `Canvas` and `parts`, as the ward keep does; nothing in the castle
 folder changes.
 
-This is a **design proposal**: the brief was "a watch tower / sentry outpost"
+This is a **design proposal**: the brief was a watch tower or sentry outpost
 with no sizes, so every number except the plot and the roof posts' height
-(stated by the user: one log higher than first proposed) is an estimate, ready
+(USER: one log higher than first proposed) is an estimate, ready
 to be corrected.
 
 ## Frame

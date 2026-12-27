@@ -1,13 +1,11 @@
 # Palespire workshops
 
-Three work buildings to grow the Palespire town round the castle towers, the
-user's picks: a **glassmaker**, a **brewery** and a **stonemason**. They are
+Three work buildings to grow the Palespire town round the castle towers: a **glassmaker**, a **brewery** and a **stonemason**. They are
 built in Python with blockrender (Mason can't say arches, spires or round
 towers yet), as one family with three distinct outlines, and shown together
 as a little street by a castle tower for scale.
 
-Outsides first. Each building is a **villager workplace** (USER: "Maybe
-villagers"), with a job site block a villager can walk to from a door or an
+Outsides first. Each building is a **villager workplace** (USER), with a job site block a villager can walk to from a door or an
 open arch and a free block beside it to stand on:
 
 | Building | Villager | Job site block |
@@ -18,8 +16,8 @@ open arch and a free block beside it to stand on:
 
 The rest of each interior stays plain (a spruce floor and ceiling, the walls
 and openings, and the work items that read from outside: kilns, casks and
-cauldrons, the stone yard), so it can change if the user picks their own
-crafting and storage instead: the job blocks are single constants
+cauldrons, the stone yard), so it can change to other crafting and
+storage: the job blocks are single constants
 (`LECTERN`, `BREWING_STAND`, `CUTTERS`) and easy to move or swap.
 
 ```
@@ -38,11 +36,10 @@ python -m blockrender scenes/palespire/workshops/workshops_export.py
 
 What the three share, so they read as Palespire and as one set:
 
-- **A compact stone hall**, 11 x 9 (USER: "smaller box" on the tower hall),
+- **A compact stone hall**, 11 x 9 (USER: as small as the tower hall),
   plain stone walls on a one-course stone brick foot.
-- **Walls 5 rows over the floor, the ceiling on row 5** (USER, from the tower
-  hall: "Is it 4 blocks high before starting the ceiling on 5?", and 4 rows
-  were "too low"): floor blocks on y 0, walls y 1-5, a spruce ceiling on y 5
+- **Walls 5 rows over the floor, the ceiling on row 5** (USER, as on the tower
+  hall: 4 rows of air under a ceiling on row 5): floor blocks on y 0, walls y 1-5, a spruce ceiling on y 5
   (the loft floor), eaves on y 6. Every opening tops out at y 4.
 - **A 2 x 2 stone brick pilaster on every corner**, standing 1 proud of both
   faces, from the ground to the eaves (the castle's corner pilasters, scaled).
@@ -101,7 +98,7 @@ magenta). 746 blocks; 15 x 14 x 11 with the kilns and overhangs.
 | `DOOR_U`, `DOOR_SPRING` | x 6-8, pointed, open (no door: the use is open), stone brick ring frame, a stone brick step | ESTIMATE |
 | `SIDE_SLIT_U`, `BACK_SLIT_U`, `BACK_DOOR_U`, `SLIT_Y` | two slits in the right gable, three at the back with a goods door, y 2-4, open | ESTIMATE |
 | `TOWER_D`, `TOWER_C` | round, 7 across (rows 3-5-7-7-7-5-3), centred on the hall's front-left corner block, so it stands 3 out of the front and the side | ESTIMATE |
-| `TOWER_TOP` | walls y 0-11: two storeys (USER: "Try 2 storey tower not 3"), one row over the hall's ridge | USER / ESTIMATE |
+| `TOWER_TOP` | walls y 0-11: two storeys (USER), one row over the hall's ridge | USER / ESTIMATE |
 | `TOWER_FLOOR2` | upper floor blocks on y 5, level with the hall's ceiling: 5 rows of air above | ESTIMATE |
 | `TOWER_DOOR_XZ`, `TOWER_DOOR_H` | the tower opens into the hall through its wall block on the diagonal: 3 tall on the ground floor, 2 into the loft | ESTIMATE |
 | `TOWER_SLITS` | an open slit on each storey toward the street and the side | ESTIMATE |

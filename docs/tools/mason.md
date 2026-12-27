@@ -1855,7 +1855,7 @@ of them change.
 |---|---|
 | `timber` in the library, `greymantle` in its style's folder | Timber belongs to no style; greymantle's blocks are its style's roles. Both are found by name, so a file doesn't say where a theme is. |
 | the same file with one line changed | Proves the shape: a theme changes every block and nothing else (a test checks the places match). |
-| a side-by-side render | The comparison the owner asked for, in one picture. |
+| a side-by-side render | The comparison, in one picture. |
 
 No change to the language was needed for a second theme. Every earlier
 file still compiles to exactly the same blocks.
@@ -1928,7 +1928,7 @@ Python cottage beside it).
 
 | Choice | Why |
 |---|---|
-| the form, not the blocks | Footprint, height, roof, porch, doors, windows and chimney match; dormers, battens and the yard are left for later steps, as the owner asked (less decor). |
+| the form, not the blocks | Footprint, height, roof, porch, doors, windows and chimney match; dormers, battens and the yard are left for later steps (less decor). |
 | `3 tall per storey`, `storeys: 2` | Mason has no half storey: two 3-row storeys put the walls' top at y = 7, as the Python cottage's (4 rows below and a 2-row knee wall). The first item on the missing list. |
 | greymantle with the cottage's own blocks | Shows a module in the style's theme that differs from it: the file names spruce, mud bricks and dark oak, and `not weathered`, `not steep`; the door and window blocks come from the theme. |
 | the file in the module's folder, beside the Python cottage | A module's Mason file lives with the module; the theme is found in the style's folder. |
@@ -2164,7 +2164,7 @@ and the cellar's ladder (in the back right corner) stay clear.
 
 | Choice | Why |
 |---|---|
-| turning stairs, though two windows close | The landing stands inside the left wall's back window and the back wall's left one; Mason keeps a window off a stair. Stairs were the owner's rule for the cottage; the windows are on the missing list. |
+| turning stairs, though two windows close | The landing stands inside the left wall's back window and the back wall's left one; Mason keeps a window off a stair. Stairs are a rule for the cottage; the windows are on the missing list. |
 
 Blocks that changed on purpose: only the cottage's.
 

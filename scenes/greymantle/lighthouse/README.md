@@ -5,8 +5,8 @@ the castle ward. A tall, skinny round stone lighthouse on a headland that juts o
 of a 7-high sea cliff (the cliff dock's cliff), with a small keeper's cottage
 against its east side and a dirt path from the land. Built with the style's roles,
 Canvas and parts from `scenes/greymantle/castlekit` (nothing in that folder
-changed). The user gave no measurements, only the brief "I want it to be a lot
-thinner of a structure. Tall skinny tower": **every size is an ESTIMATE** (the
+changed). No measurements were given, only the brief of a much thinner,
+tall skinny tower: **every size is an ESTIMATE** (the
 tagged constants in `lighthouse_kit.py`).
 
 ## Layout (x left to right along the cliff seen from the sea, y up, z into the land)
@@ -95,7 +95,7 @@ tagged constants in `lighthouse_kit.py`).
 | LAND_X0..X1, LAND_DEPTH, WATER_REACH | -16..22, 14, 21 | ESTIMATE |
 | HEAD_X0..X1, HEAD_Z0, HEAD_CHAMFER | -8..12, -13, 3 | ESTIMATE |
 | TX, TZ | 0, -7 | ESTIMATE |
-| BASE_W/CH, SHAFT_W/CH, SKIRT_W/CH | 7/2, 5/1, 9/3 | ESTIMATE (user asked for a much thinner, tall skinny tower) |
+| BASE_W/CH, SHAFT_W/CH, SKIRT_W/CH | 7/2, 5/1, 9/3 | ESTIMATE (a much thinner, tall skinny tower) |
 | LANTERN_W/CH | 5/1 | ESTIMATE |
 | ROOF_STAGES | (5, 1), (3, 0), (1, 0) | ESTIMATE |
 | STOREY_RISE, SHAFT_ROWS | 5, 14 | ESTIMATE |
@@ -110,25 +110,22 @@ tagged constants in `lighthouse_kit.py`).
 
 ## Decisions and open questions
 
-- **Thin, after feedback.** The first version (11 wide stepping to 9, 15-wide
-  gallery, 7-wide lantern, 30 tall, five floors) read as too stout; the user
-  asked for "a lot thinner of a structure. Tall skinny tower". Now 7 wide to 5,
+- **Thin.** The first version (11 wide stepping to 9, 15-wide
+  gallery, 7-wide lantern, 30 tall, five floors) read as too stout; the tower
+  is now much thinner, a tall skinny tower: 7 wide to 5,
   lantern 5, 38 tall.
 - **No gallery, no fence.** The second version had a 9-wide gallery
   deck on two corbel rows with a stone-brick wall railing and a door in the
-  glass. The user asked: "make the top of the lighthouse not have the outward
-  ring. Maybe remove the walkway but it could look good to still have the fences
-  just cling directly to the glass." The deck, corbels, wall railing and door
+  glass. The top now has no outward ring and no walkway. The deck, corbels, wall railing and door
   are gone; a deepslate-brick sill row takes the corbels' place as the line
   between shaft and lantern; the overall height is unchanged (top y 108).
   The third version hung a 7-wide ring of spruce fences on the glass at the
-  bottom pane row; the user then said "No fence", so the ring is gone and the
+  bottom pane row; that ring is gone too, and the
   lantern is bare glass on the sill, flush with the 5-wide shaft. The lantern
   has no outside access.
 - **Spiral stair all the way up.** A 3 x 3 newel stair is the smallest real
-  stair round a centre column and fits the 5-wide shaft exactly. The user asked
-  "What's the inside? I'm leaning spiral staircase. Can we fit that?": the
-  stair now runs all the way into the lantern room (30 treads, 7.5 turns); the
+  stair round a centre column and fits the 5-wide shaft exactly. The
+  stair runs all the way into the lantern room (30 treads, 7.5 turns); the
   earlier version stopped at a landing at y 94 and finished with a 6-rung ladder
   through a hatch. Trade-off: the last turn's headroom opens the lantern floor
   round the newel, so the lantern room is a stairwell with 2 cells to stand on
@@ -138,8 +135,8 @@ tagged constants in `lighthouse_kit.py`).
   headroom. Height and lantern size are unchanged (top y 108). The well is open
   to the rooms at every floor and to the lantern room (a drop next to the
   stair), as in most Minecraft spiral stairs; no railings round it.
-- **Slab landings.** The user asked "Use slabs instead of blocks for the flat
-  sections of stairs so it doesn't feel as cramped": the 30 landings (the 29
+- **Slab landings.** Slabs, not blocks, on the flat sections of the stair, so
+  it feels less cramped: the 30 landings (the 29
   corner landings and the top landing in the lantern floor) are top-half
   polished-andesite slabs instead of full blocks. Top slabs keep every walking
   level, so the route, the rise per turn and the tower height (top y 108) are
@@ -158,7 +155,7 @@ tagged constants in `lighthouse_kit.py`).
 - **Roof without an overhang** (5 wide on a 5-wide lantern) to keep the top slim.
 - **Sea lantern**: a library block (`sea_lantern`, pale blue-white, subtle glow)
   for the lamp.
-- Open questions for the user: the real sea level and cliff height at the site,
+- Open questions: the real sea level and cliff height at the site,
   whether the cottage should be on the other side or detached, a white (diorite or
   calcite) tower instead of grey stone, red-and-white stripes, a bigger lamp, and
   whether the lantern room wants more floor (it could be raised a turn, 4 blocks,
@@ -166,9 +163,8 @@ tagged constants in `lighthouse_kit.py`).
 
 ## Round outline variant
 
-The user asked: "start a second design that makes the exterior more circular.
-Interior can be the same but maybe have 3 blocks on the outer walls to make it
-more circular in appearance". `build('round')` in `lighthouse_kit.py` builds it;
+A second design with a more circular exterior: the same interior, with a
+3-block flat on each outer wall so it reads round. `build('round')` in `lighthouse_kit.py` builds it;
 the default `build()` is the design above, block for block unchanged. Every
 footprint that differs is in one `Outline` object (`BASE_OUTLINE`,
 `ROUND_OUTLINE`); the interior code (stair, floors, rooms, lamp, route check) is
@@ -186,8 +182,8 @@ shared, and the outline asserts that its interiors are the base design's.
 | Blocks | 10800 | 11460 |
 
 - **Profile.** Every footprint is symmetric both ways (a true circle: the
-  columns have the row widths) and has a 3-block flat on each cardinal face,
-  as asked. For 9 wide, 3-7-7-9-9-9-7-7-3 is the only such circle with
+  columns have the row widths) and has a 3-block flat on each cardinal face.
+  For 9 wide, 3-7-7-9-9-9-7-7-3 is the only such circle with
   smooth steps (2, then 1, then 1, then 2 round each quarter); the octagon
   3-5-7-9-9-9-7-5-3 has long 45-degree runs and reads as an octagon. For 7 wide
   3-5-7-7-7-5-3 is the only circle with 3-block flats.
@@ -204,7 +200,7 @@ shared, and the outline asserts that its interiors are the base design's.
   outer cell and the inner cell left open (a deep reveal). The slits are in the
   same places as the base.
 - **Lantern 7 wide, all glass.** A 5-wide lantern on the 7-wide shaft would have
-  left a 1-block ring round its foot, the outward ring the user asked to remove,
+  left a 1-block ring round its foot, the outward ring the design leaves out,
   so the lantern is 7 wide and flush, as the base's is flush on its shaft. Its
   ring is joined edge to edge (2 cells on each diagonal step), so the panes
   connect all the way round. Deepslate-brick mullions on the 4 diagonals were

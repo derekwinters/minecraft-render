@@ -124,10 +124,34 @@ place labels by hand in pixel coordinates.
 Keep the house style so every render on the site matches:
 
 - Neutral light background (236, 233, 226), three-tone face shading (top
-  brightest, then the two side faces), crisp outlines.
+  brightest, then the two side faces), crisp silhouette and crease
+  outlines, and no seams between coplanar blocks (below). Elevations shade
+  the faces toward the camera at 0.96; 3D views shade the top 1.0, the lit
+  side 0.94, the shadow side 0.76 and the underside 0.56, so a wall reads as
+  light in 3D as in its elevation. The 3D viewer uses the same values.
 - Labels in a side column with leader lines, as above.
 - Glow from lava, candles, torches, lanterns and fire stays subtle.
 - Renders are at least about 1600 px on the long side.
+
+### Outlines and block borders
+
+The renderer draws a line only where the surface changes plane: a crease,
+where faces facing different ways meet (a wall's corner, a stair's nose, a
+slab's top against a block's front), and, darker, a silhouette where the
+depth jumps (`Style(outline=..., silhouette=...)`). Faces of neighbouring
+blocks that lie in one plane get no line between them, even where the block
+changes (stone bricks next to andesite): in the game a wall reads as one
+continuous surface, so a scene should not look busier than the build. Blocks
+with `outline=False` in the palette (glass, water, plants) draw no crease
+or silhouette line against each other either. The 3D viewer draws no block
+edges at all and relies on face shading, as the game does.
+
+A block that has a visible frame in the game (smooth stone, the polished
+stones, chiseled stone bricks, quartz block, metal blocks, crafting table
+top) carries it in its texture (`bordered` in `textures.py`). A block that
+tiles seamlessly in the game (stone, cobblestone, every brick and plank,
+terracotta, concrete, wool) must have no border, and its pattern must line
+up from block to block.
 
 ## Adding a block or a shape
 
@@ -148,5 +172,20 @@ Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`,
 A new texture is a 16 x 16 RGBA generator in `blockrender/textures.py`,
 built from the helpers there (`bricks`, `tiles`, `bordered`, `blobs`,
 `draw_mask`, `noise`). Textures are drawn procedurally; never copy Minecraft
-assets. A new shape is a function in `blockrender/shapes.py`, registered in
+assets.
+
+The building stones (stone, the stone bricks, cobblestone, andesite, diorite,
+granite, smooth stone, gravel, calcite, the tuff, deepslate and blackstone
+families) are as bright as the game: each generator ends with
+`calibrate(t, name)`, which scales the texture so its mean colour matches the
+vanilla block's mean in `REFERENCE_MEANS` (a published table of block-average
+colours; the source is noted there). Give a new stone texture an entry there
+and end it with `calibrate`; `tests/test_texture_brightness.py` checks them
+all. Stone bricks also match the game's look, not just its level: speckled
+bricks with bright top and left bevels and dark bottom and right edges in thin
+mortar, which is what makes a stone brick wall read light in the game. The
+blue cast of a wall in a screenshot is the game's sky light, not the block, so
+the textures stay neutral grey.
+
+A new shape is a function in `blockrender/shapes.py`, registered in
 `SHAPES`.

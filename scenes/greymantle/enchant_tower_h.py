@@ -1,8 +1,8 @@
 """Enchanting bell tower, option H = G with a plain stone body on levels 1-3.
 
-Derek on G (USER): "Limited glass except level 4. Keep [levels] 1-3 less
-accents, like just the base blocks." He also asked what to put on the first
-three floors so they don't feel empty.
+USER, on G: limited glass except on level 4, fewer accents on levels 1-3 (just
+the base blocks), and something on the first three floors so they don't feel
+empty.
 
 H keeps G's section (four storeys, floors y 0-1, 6-7, 12-13, 18-19, the
 15-shelf enchanting room on level 4, the ladder at x 10, z 13), E's roof built
@@ -403,8 +403,8 @@ def md_section(w, info, cg, ch):
     return f"""{MD_MARKER}
 ## Option H: plain stone body, glowing crown (G with levels 1-3 plain)
 
-Derek on G (USER): "Limited glass except level 4. Keep 1-3 less accents, like
-just the base blocks." He also asked what to put on the first three floors.
+USER, on G: limited glass except on level 4, fewer accents on levels 1-3 (just
+the base blocks), and something on the first three floors.
 Scene: `enchant_tower_h.py` (`enchant_tower.build('H')` delegates to it).
 Renders: `enchant_tower_optH_iso.png`, `enchant_tower_optH_cutaway.png`,
 `enchant_tower_optH_floors.png`, `enchant_tower_G_vs_H.png`.

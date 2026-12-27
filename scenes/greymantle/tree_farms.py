@@ -1,8 +1,8 @@
 """Tree farms for the modular castle: three options (proposals).
 
-Derek's request (USER): "A large 32x32 or rows of 16x32 plots for tree farms
-with a central logging hut. Or maybe I make tree plots outside the main
-castle for different species of trees."
+USER request: a large 32 x 32 tree farm or rows of 16 x 32 plots with a
+central logging hut, or tree plots outside the main castle for different
+species.
 
     A  32 x 32 tree farm (four plots): one species per quadrant round a
        central logging hut (farm_kit.tree_farm, key 'trees').

@@ -1,7 +1,7 @@
 """Logging hut and lumber store: the storage is in the basement, the main
 level is living and work space, and stairs (no ladders) lead down. The
 basement is the ward's storage cellar built like the stonemason vault, under the
-whole plot (USER, Derek: "I want the big stonemason basement everywhere"; the
+whole plot (USER: the big stonemason basement everywhere; the
 shared builder parts.storage_cellar): the stair in a vestibule behind ONE iron
 door with a button each side, double chests 3 high over a sunken strip, the inner
 chest spine, a frame per chest, a copper chest and golem per group of at most 9
@@ -58,7 +58,7 @@ class TestLoggingHut(unittest.TestCase):
         self.assertEqual(self.cel['low'], -7)        # bottom chest row over the sunken strip
 
     def test_cellar_under_the_whole_plot(self):
-        # USER (Derek): "the big stonemason basement everywhere": the ring on the plot edge
+        # USER: "the big stonemason basement everywhere": the ring on the plot edge
         below = [p for p in self.w.blocks if p[1] <= -2]
         self.assertTrue(below)
         self.assertFalse([p for p in below if not (0 <= p[0] <= 15 and 0 <= p[2] <= 15)])

@@ -140,7 +140,7 @@ Java data version 3953 (1.21); newer 1.21.x versions read the files fine. Pitche
 ## Sources of the numbers
 
 Footprint, chunks, paste corner, plot size 2 x 8, 16 different crops, 2-wide gate in the middle of the north side, berry bed on the back wall,
-tower notch: USER (the approved plan D) / WARD (ward_map.md). Channel width, path layout, service bay, heights of cane, bamboo, cocoa posts,
+tower notch: USER (plan D) / WARD (ward_map.md). Channel width, path layout, service bay, heights of cane, bamboo, cocoa posts,
 lantern posts, curtain stand-ins: ESTIMATE (named constants at the top of `food_farm.py`).
 '''
 

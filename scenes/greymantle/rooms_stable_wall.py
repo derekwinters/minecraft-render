@@ -1,7 +1,7 @@
 """Wall-attached stable: two proposals that use the curtain as the back wall.
 
-Derek: "The short tower house connected to the outer wall. That could be a
-cool idea for how the stable works as well."
+USER: the short tower house is connected to the outer wall;
+the stable could work the same way.
 
     python -m blockrender scenes/greymantle/rooms_stable_wall.py
 
@@ -128,7 +128,7 @@ def lanes_clear(w, name):
 
 
 def one_of_each(w, box, n_stalls, name):
-    """Derek's rule: one of each working block per room (a symmetric pair
+    """The rule (USER): one of each working block per room (a symmetric pair
     allowed). Stall troughs and hay are one per stall; chests are storage."""
     x0, x1, z0, z1 = box
     c = Counter(b.name for (x, y, z), b in w.items()

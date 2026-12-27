@@ -6,12 +6,12 @@ the castle ward, in **two sizes** to choose between:
 - the **small bank** on **one 16 x 16 plot** (one chunk), everything above
   grade on the usable 12 x 12 inside the 2-block gravel lane border;
 - the **large bank** on **two whole plots side by side** (32 x 16, two chunks),
-  everything above grade on the usable 28 x 12, no seam inside: "a big
-  imposing structure. Strong looking. Greymantle style but with extra strength
-  and more tall, rectangular style. Pillars and towers" (USER).
+  everything above grade on the usable 28 x 12, no seam inside: a big,
+  imposing, strong-looking structure, Greymantle style with extra strength,
+  tall and rectangular, with pillars and towers (USER).
 
-Both follow the brief "high value items in some type of secure vault maybe
-higher up. Lesser valuables and storage below it" (USER): the **banking hall**
+Both follow the brief (USER): high-value items in a secure vault, higher up,
+with lesser valuables and storage below it. Each has the **banking hall**
 with a villager **trading desk** and display cases on the ground floor, the
 **storage** and the **counting room** on the first floor, and the **vault**
 on the floor above that, behind a **redstone-locked vault door**. The large

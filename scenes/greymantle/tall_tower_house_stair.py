@@ -3,14 +3,14 @@ and a plan of every floor, drawn world-true from the module exactly as wards/v10
 builds it (castlekit form crow_stepped with the `stair` measurement of
 buildings/tall_tower_house.json; parts.landing_stair).
 
-The stair climbs only on straight runs and changes direction only on flat landings (Derek,
+The stair climbs only on straight runs and changes direction only on flat landings (USER,
 Dec 2026): a 2 x 5 switchback along the south (back) wall, one lap per storey. From the
 floor landing at the west end, 3 treads up east along the inner lane, a 2-cell half-landing
 across the east end at floor +3, 3 treads back west along the south wall, the third set in
 the next floor's top slab row, flush with it, then the floor landing turns into the next
-flight (Derek: "3 stairs up one direction, three stairs up the other"). The ground storey
-has its own 2-block floor, smooth stone on stone, top at the walking level (Derek: "The
-bottom level needs a floor."; the `ground_floor` measurement).
+flight (USER: 3 stairs up one way, 3 up the other). The ground storey
+has its own 2-block floor, smooth stone on stone, top at the walking level (USER: the
+bottom level needs a floor; the `ground_floor` measurement).
 
     python -m blockrender scenes/greymantle/tall_tower_house_stair.py
 
