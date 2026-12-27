@@ -29,7 +29,7 @@ tagged constants in `kiln_house_kit.py`).
 | `kiln_house_kit.py` | the constants, `build()` and `storage_counts()`; the role palette from the Dyehouse |
 | `kiln_house.py` | the nine renders (below) |
 | `export_kiln_house.py` | `.litematic`, `.nbt`, the HTML viewer and the placement note in `out/kiln_house/` |
-| `test_kiln_house.py` | footprint and clearance, the cellar is the full chunk and passes the vault kit's check, the ward edge (nothing at g-1 under the curtains or the tower, the sealed rows), storage counts, the colour order, every deposit barrel feeding its copper chest, no plain chest above ground, the furnace bank, everything within reach, subtle glow, vanilla export |
+| `test_kiln_house.py` | footprint and clearance, the cellar is the full chunk and passes the vault kit's check, the ward edge (nothing at g-1 under the curtains or the tower, the sealed rows), storage counts, the colour order, every deposit barrel feeding its copper chest, no plain chest above ground, 2 furnaces with no hoppers but the vault's feeds, everything within reach, subtle glow, vanilla export |
 
 ```
 python -m blockrender scenes/greymantle/kiln_house/kiln_house.py
@@ -41,7 +41,7 @@ Renders, all `out/*.png`: `kiln_house_iso_front`, `kiln_house_iso_rear`,
 `kiln_house_front`, `kiln_house_plan_ground`, `kiln_house_plan_cellar`,
 `kiln_house_plan_hoppers`, `kiln_house_cutaway_kiln`,
 `kiln_house_cutaway_cellar` and `kiln_house_section` (at z 6 through the
-furnace bank, the chimney and the vault).
+2 furnaces, the chimney and the vault).
 
 ## Layout (the module frame)
 
@@ -53,23 +53,22 @@ design frame the module sits at x + 34, z + 50.
   slab, a deepslate-tile gable roof with its ridge along x from Y 100 to Y 103,
   flush with the walls (no eave into the gap). A 2-wide door in the north wall
   (x 2..3), windows 2 high east, west and in the front wall (x 5 and 7).
-- **Furnace bank** (`castlekit.furnace_bank`): 6 furnaces x 2..7 against the
-  back wall (z 6), facing north, in two groups of 3. Each group is fed from its
-  own input barrel through a hopper line over the furnaces; the output hoppers
-  under them empty into a barrel set flush at each end (x 1 and x 8). Fuel by
-  hand from the front. 18 hoppers, 2 input barrels, 2 output barrels. A smoke
-  hood of stone-brick stairs over the bank and a 2 x 2 brick **chimney** in the
-  back wall (x 4..5, z 6..7) up to Y 106 with a cap at Y 107.
+- **Two furnaces** (USER: two is fine) at x 4..5 against the back wall (z 6),
+  facing north, fed, fuelled and emptied by hand: no hoppers, no input or
+  output barrels. Over them a brick chimney breast (Y 94..96), a smoke hood of
+  stone-brick stairs and a 2 x 2 brick **chimney** in the back wall
+  (x 4..5, z 6..7) up to Y 106 with a cap at Y 107.
 - **The vault stair** comes up along the front wall (x 4..6, z 1) behind a
   stone-brick rail and opens at x 7, z 1, beside the door.
 - **Room barrels** (above ground, not golem-sorted; barrels only, so the golems
-  never touch them): the 16 **glazed terracotta** in 4 stacks of 4 on the west
-  wall (x 1, z 1..4; white..black on the floor row, then brown..yellow,
-  lime..light blue, blue..pink, front to back); **magenta and pink
-  terracotta**, the 2 the vault cannot take, in a 2-high stack on the east wall
-  (x 8, z 4); the **raw stock** in a 3-high island (x 3, z 3: sand, red sand,
-  clay; x 4, z 3: clear glass, plain terracotta, fuel). A crafting table and a
-  wash cauldron at x 6..7, z 4.
+  never touch them), every stack 3 high (Y 93..95), each filled bottom to top:
+  the 16 **glazed terracotta** on the west wall (x 1, z 1..4: white..light blue,
+  front to back) and on the back wall (x 2: blue, purple, magenta; x 3: pink),
+  then **magenta and pink terracotta**, the 2 the vault cannot take, on top of
+  the x 3 stack; the **raw stock** on the back wall beside the furnaces (x 7:
+  sand, red sand, clay; x 8: clear glass, plain terracotta, fuel). A
+  **crafting table** at x 6, z 6, between the furnaces and the raw stock. The
+  middle of the room stays open.
 - **Deposit barrels**, one per copper chest, each with an item frame:
 
   | Slot | Barrel (x, z) | Line | Hoppers (seen) |
@@ -110,8 +109,8 @@ design frame the module sits at x + 34, z + 50.
 | 16 stained glass, double | vault | 16 |
 | 16 terracotta, double | vault 14; kiln room barrels 2 (magenta, pink) | 16 |
 | 16 glazed terracotta | kiln room barrels | 16 |
-| sand, clay, glass, fuel | kiln room barrels (raw island) | 6 |
-| furnaces | kiln room | 6, hopper-fed |
+| sand, clay, glass, fuel | kiln room barrels (back wall) | 6 |
+| furnaces | kiln room | 2, by hand |
 
 30 double chests in the vault (16 stained glass, 14 terracotta), 24 barrels in
 the kiln room (16 glazed, 2 terracotta, 6 raw stock), 4 copper chests, 4
@@ -133,9 +132,9 @@ and stair design under a 10 x 8 room.
 | WALL_TOP, ROOF_Y0, RIDGE_ROWS | 99, 100, 4 | ESTIMATE, COUNT, COUNT |
 | CHIMNEY | x 4..5, z 6..7, to Y 106 (cap Y 107) | ESTIMATE |
 | DOOR_X | (2, 3) | ESTIMATE |
-| BANK_Z, BANK_X0, GROUPS | 6, 2, 2 x 3 furnaces | ESTIMATE |
-| RAILS, STACKS, STACK_H, EXTRA, STOCK, STOCK_H, RAW | see the kit | ESTIMATE |
-| CRAFT, CAULDRON, WINDOWS, LAMPS | see the kit | ESTIMATE |
+| FURNACES, BREAST | (4, 6), (5, 6); Y 94..96 | USER (two), ESTIMATE |
+| RAILS, STACKS, STACK_H, STOCK, RAW | see the kit; 3 high | ESTIMATE (USER: lower stacks fine) |
+| CRAFT, WINDOWS, LAMPS | (6, 6); see the kit | ESTIMATE |
 | FEEDS | see the table above | ESTIMATE |
 
 ## 3D files
@@ -145,7 +144,7 @@ and stair design under a 10 x 8 room.
 `kiln_house_viewer.html` and `kiln_house_placement.txt`, in the module frame
 (the ward has no world site yet). The box starts at the chunk corner: paste
 corner **X -2, Y 84, Z -2** (the vault floor slab is Y 84); box 16 x 24 x 16;
-2056 blocks. Not exported (entities, place by hand): 4 copper golems and 34
+2035 blocks. Not exported (entities, place by hand): 4 copper golems and 34
 item frames.
 
 ## Decisions (open estimates to confirm)
@@ -155,8 +154,8 @@ item frames.
 - **Stained glass first, then terracotta**; the 2 that do not fit (magenta,
   pink terracotta) and the glazed terracotta go to barrels in the kiln room.
   Closing the gap would take the kit's `in2` core (36) or a second plot.
-- **Furnaces, not blast furnaces**: blast furnaces do not smelt sand, clay or
-  cactus. Fuel by hand.
+- **Two furnaces by hand** (USER), not blast furnaces: blast furnaces do not
+  smelt sand, clay or cactus. The hopper-fed 6-furnace bank is gone.
 - **10 x 8**, one tall storey; the door moved to x 2..3 to clear the vault
   stair.
 - **The outer hall rows under the curtains are sealed**; the ring and inner rows

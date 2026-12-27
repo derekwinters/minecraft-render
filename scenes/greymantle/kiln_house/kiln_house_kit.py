@@ -9,12 +9,11 @@ curtain's z 62 and the back-east corner tower's west and north faces x 44 and z 
 WALL_CLEARANCE open blocks from all of them leaves 10 x 8 (ward x 34..43, z 50..57), roof
 and chimney included.
 
-  * KILN ROOM (walking Y 93, one tall storey): a bank of 6 furnaces along the back wall
-    in two groups of 3, each fed from its own input barrel through a hopper line, their
-    output hoppers emptying into a barrel flush in the floor at each end; fuel by hand.
-    A smoke hood over the bank and a chimney stack in the back wall. Barrel stacks for the
-    glazed terracotta, the last 2 terracotta and the raw stock; 4 deposit barrels; the vault
-    stair comes up beside the door.
+  * KILN ROOM (walking Y 93, one tall storey): 2 furnaces against the back wall (USER: two
+    is fine), fed and emptied by hand, in a brick chimney breast under a smoke hood and the
+    chimney stack in the back wall. Barrel stacks 3 high for the glazed terracotta, the last
+    2 terracotta and the raw stock; a crafting table; 4 deposit barrels; the vault stair
+    comes up beside the door.
   * THE CELLAR (walking Y 87): plot (2, 3)'s whole chunk, fitted with the standard vault
     (USER rule: a building's cellar is always the full chunk(s) of its plot;
     scenes/greymantle/vault/). The vault is turned so its stair comes up inside the kiln room:
@@ -42,7 +41,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(CASTLE)))
 
 from blockrender import World                         # noqa: E402
 from castlekit import Style                           # noqa: E402
-from furnace_bank import furnace_bank                 # noqa: E402
 import dyehouse_kit as DK                             # noqa: E402
 import vault_kit as V                                 # noqa: E402
 import vault_fit as VF                                # noqa: E402
@@ -59,8 +57,7 @@ D = 8                       # COUNT: ward z 50..57 (the corner tower's north fac
 GROUND = DK.GROUND          # USER (Järngård): walking level Y 93
 STOREY = DK.STOREY          # MODEL: 6-row storeys, 2-thick floors
 CELLAR = GROUND + V.B       # USER (the standard vault): vault walking level g-6 = Y 87
-WALL_TOP = GROUND + 6       # ESTIMATE: one tall storey, walls Y 93..99 (room for the bank's
-#                             input lines at Y 95..96 and a smoke hood at Y 97)
+WALL_TOP = GROUND + 6       # ESTIMATE: one tall storey, walls Y 93..99 (a smoke hood at Y 97)
 ROOF_Y0 = WALL_TOP + 1      # COUNT: roof from Y 100, flush with the walls (EAVES 0), ridge along x
 RIDGE_ROWS = D // 2         # COUNT: 4 courses (Y 100..103)
 CHIMNEY = ((4, 5), (6, 7), GROUND + 4, ROOF_Y0 + RIDGE_ROWS + 2)   # ESTIMATE: 2 x 2 stack in the back
@@ -82,22 +79,19 @@ VAULT_ORDER = [f'{nice(c)} stained glass' for c in COLOURS] + [f'{nice(c)} terra
 
 # ---------------------------------------------------------------- kiln room (ESTIMATE)
 DOOR_X = (2, 3)             # ESTIMATE: 2-wide door in the front (north) wall, beside the vault stair
-BANK_Z = 6                  # ESTIMATE: 6 furnaces x 2..7 against the back wall, facing north
-BANK_X0 = 2
-GROUPS = (('furnace', 3, '-'), ('furnace', 3, '+'))   # ESTIMATE: furnaces, not blast furnaces (a
-#                             blast furnace smelts only ores and metal): group A (x 2..4) sand ->
-#                             glass and cactus -> green dye; group B (x 5..7) clay -> terracotta and
-#                             dyed terracotta -> glazed; outputs to barrels flush at x 1 and x 8
+FURNACES = ((4, 6), (5, 6))  # USER (two is fine): 2 furnaces against the back wall under the chimney,
+#                             facing north, fed and emptied by hand; furnaces, not blast furnaces (a
+#                             blast furnace smelts only ores and metal: sand, clay and cactus need a furnace)
+BREAST = GROUND + 1, GROUND + 3   # ESTIMATE: a brick chimney breast over the furnaces up to the hood
 RAILS = ((4, 1), (5, 2), (6, 2))   # ESTIMATE: stone-brick wall rail round the stair opening (5..6, 1)
-STACKS = ((1, 1), (1, 2), (1, 3), (1, 4))   # ESTIMATE: barrel stacks on the west wall, 4 high
-#                             ((1, 5) stays clear: the way to the west outlet and the back-wall barrel)
-STACK_H = 4                 # ESTIMATE: 4 barrels high (Y 93..96, all within reach)
-EXTRA = ((8, 4), 2)         # ESTIMATE: a 2-high stack on the east wall for the last 2 terracotta
-STOCK = ((3, 3), (4, 3))    # ESTIMATE: raw stock barrels, 3 high, an island in the middle
-STOCK_H = 3
+STACK_H = 3                 # ESTIMATE (USER: lower stacks are fine): every barrel stack 3 high (Y 93..95)
+# Barrel stacks, front to back then along the back wall (ESTIMATE): the 16 glazed terracotta, then
+# the 2 terracotta the vault could not take, then the raw stock. (1, 5) and (1, 6) stay clear: the
+# item frames of the west-wall and back-wall deposit barrels.
+STACKS = ((1, 1), (1, 2), (1, 3), (1, 4), (2, 6), (3, 6))   # 18 = 16 glazed + magenta, pink terracotta
+STOCK = ((7, 6), (8, 6))    # ESTIMATE: raw stock beside the furnaces, 3 high
 RAW = ('Sand', 'Red sand', 'Clay', 'Glass (clear)', 'Terracotta (plain)', 'Fuel: coal / charcoal')
-CRAFT = (6, 4)              # ESTIMATE: crafting table
-CAULDRON = (7, 4)           # ESTIMATE: quench / wash cauldron
+CRAFT = (6, 6)              # ESTIMATE: crafting table beside the furnaces
 WINDOWS = ((0, 6), (9, 3), (5, 0), (7, 0))   # ESTIMATE: 2-high windows
 LAMPS = ((3, 3), (6, 3))
 # Deposit barrels and hopper lines {(plot, slot): (barrel (x, z), waypoints (x, level, z))}, as
@@ -190,16 +184,16 @@ def openings(w, R):
 
 def kiln_room(w, R, info):
     G = GROUND
-    bank = furnace_bank(w, (BANK_X0, G, BANK_Z), along='+x', back='+z', groups=GROUPS, fuel=False,
-                        input_block='barrel')
-    for g in bank['groups']:
-        w.put(*g['outlet'], 'barrel')                             # flush in the floor
-    info['bank'] = bank
-    # smoke hood over the bank (upside-down stone-brick stairs) and the chimney in the back wall
+    for x, z in FURNACES:                                         # fed and emptied by hand
+        w.put(x, G, z, 'furnace', facing='-z')
+    info['furnaces'] = [(x, G, z) for x, z in FURNACES]
+    # a brick chimney breast over the furnaces, a smoke hood (upside-down stone-brick stairs) in
+    # front of it and the chimney in the back wall
     (cx0, cx1), (cz0, cz1), cy0, cy1 = CHIMNEY
-    for x in range(BANK_X0, BANK_X0 + 6):
-        w.put(x, G + 4, BANK_Z - 1, R['hood'], facing='+z', half='top')
-        w.put(x, G + 4, BANK_Z, R['wall'])
+    for x, z in FURNACES:
+        for y in range(BREAST[0], BREAST[1] + 1):
+            w.put(x, y, z, R['hearth'])
+        w.put(x, G + 4, z - 1, R['hood'], facing='+z', half='top')
     for y in range(cy0, cy1 + 1):
         for x in range(cx0, cx1 + 1):
             for z in range(cz0, cz1 + 1):
@@ -216,20 +210,20 @@ def kiln_room(w, R, info):
     store = []
     glazed = [f'{nice(c)} glazed terracotta' for c in COLOURS]
     left = VAULT_ORDER[len(info['chests']):]                      # what the vault could not take
-    labels = glazed + left
-    spots = [((x, G + h, z), 'stack') for x, z in STACKS for h in range(STACK_H)]
-    spots += [((EXTRA[0][0], G + h, EXTRA[0][1]), 'extra') for h in range(EXTRA[1])]
-    order = sorted(spots[:len(STACKS) * STACK_H], key=lambda s_: (s_[0][1], s_[0][2])) + spots[len(STACKS) * STACK_H:]
-    for (p, kind), label in zip(order, labels + ['Spare'] * len(order)):
-        w.put(*p, 'barrel', facing='+x' if kind == 'stack' else '-x')
-        store.append(dict(where='room', cell=p, label=label))
-    for (x, z), h0 in zip(STOCK, (0, STOCK_H)):
-        for h in range(STOCK_H):
-            w.put(x, G + h, z, 'barrel', facing='-z')
-            store.append(dict(where='room', cell=(x, G + h, z), label=RAW[h0 + h]))
+    labels = iter(glazed + left + ['Spare'] * len(STACKS) * STACK_H)
+    for x, z in STACKS:
+        for h in range(STACK_H):                                  # bottom to top
+            p = (x, G + h, z)
+            w.put(*p, 'barrel', facing='+x' if x == 1 else '-z')
+            store.append(dict(where='room', cell=p, label=next(labels)))
+    raw = iter(RAW)
+    for x, z in STOCK:
+        for h in range(STACK_H):
+            p = (x, G + h, z)
+            w.put(*p, 'barrel', facing='-z')
+            store.append(dict(where='room', cell=p, label=next(raw)))
     info['room_store'] = store
     w.put(CRAFT[0], G, CRAFT[1], 'crafting_table')
-    w.put(CAULDRON[0], G, CAULDRON[1], 'water_cauldron')          # quench / wash cauldron
     for x, z in LAMPS:
         w.put(x, WALL_TOP, z, 'lantern', hanging=True)
 

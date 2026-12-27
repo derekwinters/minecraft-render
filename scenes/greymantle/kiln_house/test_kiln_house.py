@@ -5,8 +5,8 @@ turned so its stair comes up inside the kiln room, the outer hall rows under the
 sealed and the g-1 row under the curtains and the tower left to their foundations; the
 storage (16 stained glass and 14 terracotta in the vault, 2 short; 16 glazed terracotta, the
 last 2 terracotta and 6 raw stock in barrels in the room); every copper chest fed by an
-unbroken hopper line from a deposit barrel in the room; furnaces (not blast furnaces) fed by
-hopper lines into floor barrels; subtle glow; every block exports to a vanilla block.
+unbroken hopper line from a deposit barrel in the room; 2 furnaces (not blast furnaces) fed
+and emptied by hand, with no hopper above ground but the vault's feeds; subtle glow; every block exports to a vanilla block.
 
     python -m unittest scenes/greymantle/kiln_house/test_kiln_house.py
 """
@@ -119,21 +119,25 @@ class TestKilnHouse(unittest.TestCase):
     def test_no_plain_chest_above_ground(self):
         self.assertFalse([p for p in W.blocks if W.blocks[p].name == 'chest' and p[1] >= G - 1])
 
-    def test_furnace_bank(self):
-        self.assertEqual(len(cells('furnace')), 6)
+    def test_two_furnaces_by_hand(self):
+        self.assertEqual(len(cells('furnace')), 2)
         self.assertFalse(cells('blast_furnace'))
-        for g in INFO['bank']['groups']:
-            self.assertEqual(W.blocks[g['outlet']].name, 'barrel')
+        for x, y, z in INFO['furnaces']:                   # nothing feeds or empties them
+            for q in ((x, y + 1, z), (x, y - 1, z), (x - 1, y, z), (x + 1, y, z), (x, y, z + 1)):
+                self.assertNotEqual(W.blocks.get(q) and W.blocks[q].name, 'hopper', q)
+        above = [p for p in cells('hopper') if p[1] >= G - 1]
+        feed = {c for f in INFO['feeds'].values() for c in f['chain']}
+        self.assertTrue(set(above) <= feed, set(above) - feed)   # only the vault's golem feeds
+        self.assertTrue(W.blocks.get((K.CRAFT[0], G, K.CRAFT[1])).name == 'crafting_table')
 
     def test_everything_within_reach(self):
         seen = walkable((K.DOOR_X[0], 1), (1, K.W - 2, 1, K.D - 2))
         self.assertIn(INFO['vault']['approach'], seen)                       # the vault stair
         for name, f in INFO['feeds'].items():                            # every deposit barrel
             self.assertTrue(touches((f['barrel'][0], f['barrel'][2]), seen), name)
-        for x in range(K.BANK_X0, K.BANK_X0 + 6):                    # every furnace from the front
-            self.assertIn((x, K.BANK_Z - 1), seen)
-        for g in INFO['bank']['groups']:                                 # the flush output barrels
-            self.assertIn((g['outlet'][0], g['outlet'][2]), seen)
+        for x, _, z in INFO['furnaces']:                                 # every furnace from the front
+            self.assertIn((x, z - 1), seen)
+        self.assertTrue(touches(K.CRAFT, seen))
         for c in INFO['room_store']:
             self.assertTrue(touches((c['cell'][0], c['cell'][2]), seen), c)
 

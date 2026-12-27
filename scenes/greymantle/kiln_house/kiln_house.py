@@ -5,12 +5,12 @@
     out/kiln_house_iso_front.png       iso from the front-west: door, chimney stack
     out/kiln_house_iso_rear.png        iso from the back-east: the corner side (curtain and tower beyond)
     out/kiln_house_front.png           front elevation with rulers (in-game Y), the vault below grade
-    out/kiln_house_plan_ground.png     kiln room plan: the furnace bank, the room barrels, the vault stair
+    out/kiln_house_plan_ground.png     kiln room plan: the 2 furnaces, the barrel stacks, the vault stair
     out/kiln_house_plan_cellar.png     vault plan: the standard chunk vault, stained glass and terracotta
     out/kiln_house_plan_hoppers.png    the hopper lines from the deposit barrels to the copper chests
     out/kiln_house_cutaway_kiln.png    the kiln room in 3D, roof, front and east walls taken off
     out/kiln_house_cutaway_cellar.png  the vault in 3D, everything above the ceiling taken off
-    out/kiln_house_section.png         section across the building at z 6 through the bank, chimney and vault
+    out/kiln_house_section.png         section across the building at z 6 through the furnaces, chimney and vault
 
 All dimensions are the named constants in kiln_house_kit.py and the vault kit. The module frame is
 drawn as the library draws it: x (east) to the right looking into the building (+z, south), which
@@ -37,14 +37,14 @@ OX, OZ = K.CHUNK['origin']
 CX1, CZ1 = OX + 15, OZ + 15
 S = K.storage_counts(info)
 M = info['vault']
-bank = info['bank']
+FZ = K.FURNACES[0][1]
 yfmt = lambda y: f'y{y}'                          # noqa: E731
 zfmt = lambda z: f'z{z}'                          # noqa: E731
 foot = (f'{K.W} x {K.D} on plot (2, 3) of Färgargården (ward x {K.WARD_X0}..{K.WARD_X0 + X1}, '
         f'z {K.WARD_Z0}..{K.WARD_Z0 + Z1}): {K.WALL_CLEARANCE} clear of the east and back curtains and of the '
         'back-east corner tower;\nthe cellar: the plot\'s full chunk, a standard vault, its outer hall rows sealed '
         'under the curtains and the tower')
-sub = (f'{foot}.\nKiln room y={G} (6 furnaces, {S["room_barrels"]} barrels: {S["room_glazed"]} glazed, '
+sub = (f'{foot}.\nKiln room y={G} (2 furnaces, {S["room_barrels"]} barrels: {S["room_glazed"]} glazed, '
        f'{S["room_terracotta"]} terracotta, {S["raw"]} raw stock), vault y={C} ({S["double"]} double chests: '
        f'{S["stained"]} stained glass, {S["terracotta"]} terracotta; {S["copper"]} copper chests + golems);\n'
        'module frame, design y = in-game Y; sizes ESTIMATE except the plot, clearance and vault rules')
@@ -110,7 +110,6 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     ground = {'y': (G - 1, None)}
     (cx0, cx1), (cz0, cz1), cy0, cy1 = K.CHIMNEY
-    ga, gb = bank['groups']
     cp = M['coppers']
     fd = info['feeds']
     render(w, iso('front-left', yaw=35, pitch=26), f'{OUT}/kiln_house_iso_front.png', scale=SC_ISO, style=style,
@@ -150,26 +149,22 @@ def main():
            ])
     render(w, ortho('top'), f'{OUT}/kiln_house_plan_ground.png', scale=SC_PLAN, ruler=True, grid=True,
            style=style, clip={'y': (G - 1, G), 'x': (-1, K.W), 'z': (-1, K.D)}, ruler_vfmt=zfmt,
-           title=f'Kiln room plan (cut at y={G + 1}): the furnace bank, the room barrels, the vault stair',
-           note=(f'6 furnaces in two groups of 3 ({bank["hoppers"]} hoppers) along the back wall, fed from an input '
-                 f'barrel each; outputs into barrels flush in the floor at each end; fuel by hand.\n'
-                 f'Barrel stacks (4 high, west wall; 2 high, east): the {S["room_glazed"]} glazed terracotta and the last '
-                 f'{S["room_terracotta"]} terracotta; the island: {S["raw"]} raw stock (3 high). Front at the bottom.\n'
-                 + foot),
+           title=f'Kiln room plan (cut at y={G + 1}): 2 furnaces, the barrel stacks, the vault stair',
+           note=(f'2 furnaces against the back wall, fed and emptied by hand. Barrel stacks, all 3 high: the '
+                 f'{S["room_glazed"]} glazed terracotta and the last {S["room_terracotta"]} terracotta (west wall, then the '
+                 f'back wall), {S["raw"]} raw stock beside the furnaces.\nFront at the bottom. ' + foot),
            labels=[
-               L('Glazed terracotta barrels, 4 high (white .. lime from the front)', (1.5, G + 1, 2.5), 'left'),
+               L('Glazed terracotta, 3 high: white .. light blue from the front', (1.5, G + 1, 2.5), 'left'),
                L('Deposit barrel in the west wall (slot 5)', (0.5, G + 1, 5.5), 'left'),
-               L('Output barrel A (glass, green dye), flush', (ga['outlet'][0] + 0.5, G, ga['outlet'][2] + 0.5), 'left'),
-               L('Deposit barrel by the outlet (slot 1)', (1.5, G + 1, 7.5), 'left'),
+               L('Deposit barrel in the back wall (slot 1)', (1.5, G + 1, 7.5), 'left'),
+               L('Glazed blue .. pink, then magenta and pink terracotta', (2.5, G + 1, 6.5), 'left'),
                L('Front door', (K.DOOR_X[0] + 1, G, 0.5), 'left'),
-               L('Raw stock island: sand, red sand, clay / glass, terracotta, fuel', (4, G + 1, 3.5), 'left'),
                L('Vault stair opening + rail', (5.5, G, 1.5), 'right'),
                L('Deposit barrel at the stair top (slot 13)', (7.5, G + 1, 2.5), 'right'),
                L('Deposit barrel in the east wall (slot 3)', (9.5, G + 1, 1.5), 'right'),
-               L('Crafting table, wash cauldron', (6.5, G + 1, 4.5), 'right'),
-               L('Magenta and pink terracotta: 2-high stack', (8.5, G + 1, 4.5), 'right'),
-               L('Furnaces: A sand / cactus, B clay / terracotta', (5, G + 1, K.BANK_Z + 0.5), 'right'),
-               L('Output barrel B (terracotta, glazed), flush', (gb['outlet'][0] + 0.5, G, gb['outlet'][2] + 0.5), 'right'),
+               L('2 furnaces under the chimney, by hand', (5, G + 1, FZ + 0.2), 'right'),
+               L('Crafting table', (K.CRAFT[0] + 0.5, G + 1, K.CRAFT[1] + 0.5), 'right'),
+               L('Raw stock: sand, red sand, clay / glass, terracotta, fuel', (8, G + 1, FZ + 0.8), 'right'),
            ])
     labs = [
         L('Stair from the kiln room, iron door', (M['door'][0] + 0.5, C + 1, M['door'][1] + 0.5), 'left'),
@@ -202,21 +197,18 @@ def main():
                L(f'Slot 5: under the west wall ({len(f5["chain"])})', pt(f5['line'][1]), 'left'),
                L(f'Slot 1: under the back wall, across the ceiling ({len(f1["chain"])})', pt(f1['line'][-2]), 'left'),
                L(f'Slot 3: under the east wall, into the ring ({len(f3["chain"])})', pt(f3['line'][-1]), 'right'),
-               L('Furnace output hoppers into the flush barrels (not a feed)', (5.5, G, K.BANK_Z + 0.5), 'right'),
            ])
     render(cut(G - 2, K.WALL_TOP, drop_front=True, box=(-1, K.W, -1, K.D), east=True),
            iso('front-right', yaw=35, pitch=40),
            f'{OUT}/kiln_house_cutaway_kiln.png', scale=SC_CUT * 1.3, style=style,
            title='The kiln room: roof, front and east walls taken off', note=sub,
            labels=[
-               L('Glazed terracotta barrels, 4 high', (1.5, G + 3.5, 1.5), 'left'),
-               L('Input barrel, group A', (ga['input'][0] + 0.5, ga['input'][1] + 0.5, ga['input'][2]), 'left'),
-               L('Hopper line and down hoppers', (2.5, G + 1.5, K.BANK_Z), 'left'),
-               L('Furnaces (front to the room)', (6.5, G + 0.5, K.BANK_Z), 'right'),
-               L('Raw stock island', (3.5, G + 1.5, 3), 'left'),
-               L('Smoke hood over the bank', (6.5, G + 4, K.BANK_Z - 0.5), 'right'),
-               L('Input barrel, group B', (gb['input'][0] + 0.5, gb['input'][1] + 0.5, gb['input'][2]), 'right'),
-               L('Crafting table, wash cauldron', (7, G + 1, 4.5), 'right'),
+               L('Glazed terracotta barrels, 3 high', (1.5, G + 2.5, 1.5), 'left'),
+               L('Glazed and the last 2 terracotta on the back wall', (2.5, G + 2.5, FZ), 'left'),
+               L('Brick chimney breast and smoke hood', (4.5, G + 3.5, FZ - 0.5), 'left'),
+               L('2 furnaces, fed and emptied by hand', (4.5, G + 0.5, FZ), 'left'),
+               L('Crafting table', (K.CRAFT[0] + 0.5, G + 1, K.CRAFT[1] + 0.5), 'right'),
+               L('Raw stock barrels', (7.5, G + 2.5, FZ), 'right'),
                L('Vault stair opening', (5.5, G - 0.5, 1.5), 'right'),
            ])
     render(vault_cut(G - 3), iso('front-left', yaw=35, pitch=50), f'{OUT}/kiln_house_cutaway_cellar.png',
@@ -230,20 +222,19 @@ def main():
                L('Copper chest and golem in a wall slot', (cp[3]['slot'][0] + 0.5, C, cp[3]['slot'][1] + 0.5), 'right'),
                L('Sealed hall rows under the curtains', (K.SEAL + 0.5, G - 2, 10.5), 'right'),
            ])
-    zs = K.BANK_Z
+    zs = FZ
     render(w, ortho('front'), f'{OUT}/kiln_house_section.png', scale=SC_SEC, ruler=True, grid=True,
            ruler_vfmt=yfmt, ruler_vtitle='in-game Y', style=style,
            clip={'z': (zs, CZ1), 'y': (G - 9, None)},
-           title=f'Section at z={zs} through the furnace bank, the chimney and the vault (looking toward the back)',
+           title=f'Section at z={zs} through the furnaces, the chimney and the vault (looking toward the back)',
            note=sub,
            labels=[
                L(f'Chimney to y={cy1 + 1}', (cx0 + 0.5, cy1, zs), 'left'),
-               L('Input barrel > hopper line > down hopper', (2.5, G + 2.5, zs), 'left'),
-               L('Furnace', (2.5, G + 0.5, zs), 'left'),
-               L('Output hoppers into the floor barrel', (1.5, G - 0.5, zs), 'left'),
+               L('Glazed and terracotta barrels, 3 high', (2.5, G + 1.5, zs), 'left'),
+               L('Brick chimney breast', (4.5, G + 2.5, zs), 'left'),
                L(f'Vault, walking y={C}', (3.5, C + 0.5, zs), 'left'),
-               L('Smoke hood', (6.5, G + 4.5, zs), 'right'),
-               L('Furnace group B', (6.5, G + 0.5, zs), 'right'),
+               L('2 furnaces, by hand', (5.5, G + 0.5, zs), 'right'),
+               L('Crafting table, raw stock barrels', (7.5, G + 1.5, zs), 'right'),
                L('Terracotta column (B bay)', (11.5, C + 1.5, zs), 'right'),
                L(f'Sealed hall row under the curtain (x {K.SEAL})', (K.SEAL + 0.5, C + 1.5, zs), 'right'),
            ])
