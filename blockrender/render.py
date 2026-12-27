@@ -143,6 +143,7 @@ class Label:
     text: str
     at: tuple                  # world point the leader line points to
     side: str = 'auto'         # 'left', 'right' or 'auto'
+    free: bool = False         # with render(refine=True): may move to the other column (refine_sides)
 
 
 def L(text, at, side='auto'):
@@ -694,15 +695,17 @@ def _column_order(groups, targets, col_x, tie, top, bottom, h, gap):
     """The order (top first) and box top y of each group of one column:
     first by the height of its point, then one group at a time moves to
     another place in the column while that leaves fewer leader lines
-    crossing (each move must lower the count, so it ends). `col_x[i]` is where the
+    crossing (each move must lower the count, so it ends); if any still
+    cross, the whole column is tried a quarter row to a row up or down, and
+    the place with the fewest crossings kept. `col_x[i]` is where the
     leader of label i leaves its box."""
     n = len(groups)
     want = [targets[g[0]][1] for g in groups]
     sizes = [len(g) for g in groups]
     pitch = h + gap
 
-    def place(order):
-        ys = _stack(order, want, top, bottom, h, gap, sizes)
+    def place(order, shift=0.0):
+        ys = _stack(order, [w + shift for w in want], top, bottom, h, gap, sizes)
         return ys, [Leader('', '', None, (col_x[i], ys[k] + j * pitch + h / 2), targets[i])
                     for k, g in enumerate(groups) for j, i in enumerate(g)]
 
@@ -728,7 +731,97 @@ def _column_order(groups, targets, col_x, tie, top, bottom, h, gap):
                 break
         if not better:
             break
+    if best:                                        # still crossing: the whole column a little up or down
+        for f in (0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1.0, -1.0):
+            ys2, lead2 = place(order, f * pitch)
+            c = leader_crossings(lead2)
+            if c < best:
+                ys, best = ys2, c
+                if not c:
+                    break
     return ys
+
+
+CROSS_COST = 600                 # px of leader over the picture one crossing is worth (refine_sides)
+
+
+def refine_sides(labels, sides, targets, mask, col_x, top, bottom, h, gap, rows_max, edge=None,
+                 fewer=False):
+    """Move the free labels (Label.free) between the columns while that lowers
+    the layout's cost: CROSS_COST for each pair of crossing leaders, plus each
+    pixel of leader over the picture (`mask` true). A side the first pass
+    chose by where its point falls is kept unless the other is cheaper: a
+    leader that would cross the building to reach its column goes to the
+    other. Neither column grows past `rows_max` rows. `targets[i]`: label
+    i's point on the canvas; `col_x`: {side: x where its leaders leave the
+    column}; `edge(i, side)`: label i's point when it stands on `side`
+    (default its target); with `fewer`, a move must also leave fewer
+    crossings (for sides a scene chose on purpose: they change only to
+    untangle leaders). Moves one group at a time, the best move first;
+    while leaders cross and no move alone helps, a group from each column
+    may swap places, if that leaves fewer crossings. Groups and sides go in order,
+    so the result is the same every time -> sides."""
+    sides = list(sides)
+    groups = [g for g in label_groups(labels, sides) if all(labels[i].free for i in g)]
+    if not groups:
+        return sides
+    edge = edge or (lambda i, side: targets[i])
+    tie = lambda sd: [-targets[i][0] if sd[i] == 'right' else targets[i][0] for i in range(len(labels))]   # noqa: E731
+
+    def cost(sd):
+        """(the layout's cost, its crossings)."""
+        leaders, over = [], 0
+        tgt = [edge(i, sd[i]) for i in range(len(labels))]
+        tb = tie(sd)
+        for side in ('left', 'right'):
+            gs = [g for g in label_groups(labels, sd) if sd[g[0]] == side]
+            if not gs:
+                continue
+            cx = [col_x[side]] * len(labels)
+            ys = _column_order(gs, tgt, cx, tb, top, bottom, h, gap)
+            for g, y0 in zip(gs, ys):
+                for j, i in enumerate(g):
+                    a = (col_x[side], y0 + j * (h + gap) + h / 2)
+                    leaders.append(Leader('', side, None, a, tgt[i]))
+                    over += _over(mask, a, tgt[i])
+        n = leader_crossings(leaders)
+        return CROSS_COST * n + over, n
+
+    best, crossed = cost(sides)
+    if fewer and not crossed:
+        return sides
+    for _ in range(2 * len(groups)):
+        pick = None
+        for g in groups:
+            to = 'left' if sides[g[0]] == 'right' else 'right'
+            if sides.count(to) + len(g) > rows_max:
+                continue
+            sd = list(sides)
+            for i in g:
+                sd[i] = to
+            c, n = cost(sd)
+            if c < best - 1e-9 and (not fewer or n < crossed) and (pick is None or c < pick[0]):
+                pick = (c, n, sd)
+        if pick is None and crossed:                 # no move alone helps: a group from each side, swapped
+            for a in groups:
+                for g in groups:
+                    if sides[a[0]] != 'left' or sides[g[0]] != 'right':
+                        continue
+                    if (sides.count('left') - len(a) + len(g) > rows_max
+                            or sides.count('right') - len(g) + len(a) > rows_max):
+                        continue
+                    sd = list(sides)
+                    for i in a:
+                        sd[i] = 'right'
+                    for i in g:
+                        sd[i] = 'left'
+                    c, n = cost(sd)
+                    if n < crossed and c < best - 1e-9 and (pick is None or c < pick[0]):
+                        pick = (c, n, sd)
+        if pick is None:
+            break
+        best, crossed, sides = pick
+    return sides
 
 
 def _over(mask, a, b):
@@ -748,7 +841,7 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
            ruler_vfmt=None, ruler_vtitle=None, ruler_hfmt=None, ruler_htitle=None,
            ruler_hmap=None, ruler_vmap=None, ruler_every=1, ruler_major=5, ruler_size=None,
            compass=None, guides=(), style: Style | None = None, light_world=None,
-           overlay=None, layout=None):
+           overlay=None, layout=None, refine=False):
     """Render `world` with `camera` to the PNG at `path`.
 
     labels: list of Label / L(text, (x, y, z)) anchored to world points.
@@ -773,6 +866,12 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
             scene can draw its own marks at world points (e.g. text on a plan).
     layout: optional list; each drawn label is appended to it as a Leader
             (see leader_crossings), to measure how tidy the labels are.
+    refine: move free labels (Label.free) to the other column when that
+            leaves fewer crossing leaders and less leader over the picture
+            (refine_sides); 'crossings': only when that leaves fewer
+            crossings. The canvas grows no taller for it. With a ruler,
+            a label moved to the left points at a whole y (a block edge), so
+            its leader passes between the ruler's numbers.
     """
     style = style or Style()
     if clip:
@@ -830,6 +929,37 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
         texts.append(ruler_vtitle or '')
         r_left = int(max(tmp.textlength(t, font=rf) for t in texts) + 40)
     r_bot = max(100, int((ruler_size or max(11, int(scale * 0.42))) * 3.4) + 24) if ruler else 0
+    pitch = lab_h + style.label_gap
+    if refine and any(lb.free for lb in labels):
+        vert = ruler and abs(abs(float(camera.down[1])) - 1) < 1e-9   # an elevation: y runs up the ruler
+
+        def at(i, side):
+            lb = labels[i]
+            if vert and lb.free and side == 'left' and lb.side != 'left':
+                return (lb.at[0], round(lb.at[1]), lb.at[2])
+            return lb.at
+        mask = np.abs(np.asarray(geo, np.int16) - np.asarray(style.background, np.int16)).max(axis=2) > 6
+        rows0 = max(sides.count('left'), sides.count('right'))
+        stack0 = rows0 * pitch
+        top0 = -max(0, (stack0 - GH - r_bot) // 2)
+        bot0 = top0 + max(GH + r_bot, stack0)
+        rows_max = max(rows0, int((GH + r_bot) // pitch))
+        col0 = {'left': -(col_gap + r_left), 'right': GW + col_gap}
+        scr = {}
+
+        def edge(i, side):
+            p = at(i, side)
+            if p not in scr:
+                scr[p] = tuple(to_screen(p))
+            return scr[p]
+        tg = [edge(i, sides[i]) for i in range(len(labels))]
+        sides = refine_sides(labels, sides, tg, mask, col0, top0, bot0, lab_h, style.label_gap, rows_max, edge,
+                             fewer=refine == 'crossings')
+        labels = [Label(lb.text, at(i, sides[i]), sides[i], lb.free) for i, lb in enumerate(labels)]
+        colw = {s: max([tmp.textlength(lb.text, font=fl) for lb, sd in zip(labels, sides) if sd == s],
+                       default=0) for s in ('left', 'right')}
+        left_w = (colw['left'] + 2 * box_pad + col_gap) if colw['left'] else 0
+        right_w = (colw['right'] + 2 * box_pad + col_gap) if colw['right'] else 0
     n_left = sum(1 for s in sides if s == 'left')
     n_right = len(sides) - n_left
     stack_h = max(n_left, n_right) * (lab_h + style.label_gap)

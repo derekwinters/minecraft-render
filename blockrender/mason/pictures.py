@@ -29,7 +29,7 @@ settings give the same views and, through the renderer, the same bytes.
 import importlib.util
 import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from ..render import L, Style, iso, ortho, render
 from ..world import World
@@ -188,17 +188,37 @@ def plan(b, s):
                         T.on_edges(unique(T.smooth_arch_labels(b) + extra_labels(s, 'arch'))),
                         {'clip': {'x': (x0 - 3, x1 + 3), 'z': (x.z0, x.z1)}}))
     if x.wall_thick > 1:                              # the ground storey's walls cut, from above: their thickness
-        t = x.wall_thick
-        cut = [L(f'Walls {t} thick, the door and windows through them', (x.x0 + t / 2, x.base + 2, x.z0 + t / 2 + 2),
-                 side='left'),
-               L(f'Room inside: {x.width - 2 * t} x {x.depth - 2 * t}', (x.x0 + x.width / 2, x.base + 1, x.z0 + x.depth / 2),
+        t, cy, through = x.wall_thick, *walls_cut(b)
+        cut = [L(f'Walls {t} thick' + (f', the {through} through them' if through else '') + f' (cut at y = {cy})',
+                 (x.x0 + t / 2, cy + 1, x.z0 + t / 2 + 2), side='left'),
+               L(f'Room inside: {x.width - 2 * t} x {x.depth - 2 * t}', (x.x0 + x.width / 2, cy, x.z0 + x.depth / 2),
                  side='right')]
-        out.append(View('walls', ('ortho', 'top'), f"{title}: plan of the ground storey's walls, cut through the windows",
-                        unique(cut + extra_labels(s, 'walls')), {'clip': {'y': (x.base + 1, x.base + 1)}}))
+        what = f'cut through the {through}' if through else f'cut at y = {cy}'
+        out.append(View('walls', ('ortho', 'top'), f"{title}: plan of the ground storey's walls, {what}",
+                        unique(cut + extra_labels(s, 'walls')), {'clip': {'y': (cy, cy)}}))
     out += close_ups(b, s, title, only)
     if s.compare:
         out.append(compare_view(b, s, title))
     return arrange(b, out)
+
+
+def walls_cut(b):
+    """(y, what it passes through) of the cut across the ground storey's
+    walls: the lowest row of its windows (in any wall, the ground storey
+    only: a tier above has walls of its own), else the row over the floor;
+    what: 'door and windows', 'windows', 'door' or ''."""
+    x, w = b.box, b.windows
+    top = x.storey_base(1) if x.storeys > 1 else x.top + 1
+    spans = []                                        # (lowest row, rows tall) of each window and slit
+    if w:
+        spans = [(c[1], w.heights.get(tuple(c), w.of(0, 'tall'))) for c in w.cells]
+        for sl in w.wall_slits:                       # a wall's slits of their own: every row of them
+            spans += [(x.base + r, sl.tall or w.of(0, 'tall')) for r in sl.rows]
+    spans = [sp for sp in spans if x.base <= sp[0] < top]
+    cy = min(spans)[0] if spans else x.base + 1
+    door = any(dy <= cy <= dy + 1 for _, dy, _ in (b.door.cells if b.door else ()))
+    win = any(y0 <= cy < y0 + tall for y0, tall in spans)
+    return cy, ' and '.join(word for word, ok in (('door', door), ('windows', win)) if ok)
 
 
 def close_ups(b, s, title, only):
@@ -393,16 +413,21 @@ def select(views, wanted):
     return [v for v in views if every or (std and v.standard) or v.name in names]
 
 
-def draw(b, v, path):
-    """Render the view `v` of the Build `b` to the PNG at `path`."""
+def draw(b, v, path, layout=None):
+    """Render the view `v` of the Build `b` to the PNG at `path` (`layout`:
+    an optional list the drawn labels are appended to, see render.render)."""
     world, labs = v.make() if v.make else (b.world, v.labels)
+    tidied = any(lb.free for lb in labs)              # a standard view tidy.py arranged
+    if not tidied:                                    # the others keep their sides unless leaders cross
+        labs = [replace(lb, free=True) for lb in labs]
     kind, corner = v.camera
     opts = dict(v.options)
     if kind == 'iso':
         cam, opts['style'] = iso(corner), Style(ao=0.3)
     else:
         cam, opts['ruler'], opts['grid'] = ortho(corner), True, True
-    render(world, cam, path, title=v.title, labels=labs, min_long_side=long_side(world, v, labs), **opts)
+    render(world, cam, path, title=v.title, labels=labs, min_long_side=long_side(world, v, labs), layout=layout,
+           refine=True if tidied else 'crossings', **opts)
 
 
 WIDE = 48                        # blocks across past which a picture grows with the build

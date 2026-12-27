@@ -3299,9 +3299,37 @@ the two shows it better:
   the middle of its site), the two columns kept about as long, so a
   leader rarely crosses the building.
 
-The renderer then orders each column so leaders do not cross (see
-`docs/tools/blockrender.md`, "Labels"). Close-ups keep their labels and
-sides as listed.
+Each of these labels is free to move: once the picture is drawn, the
+renderer moves a label to the other column when that leaves fewer
+crossing leaders and less leader over the building, and orders each
+column so leaders do not cross (see `docs/tools/blockrender.md`,
+"Labels"). Close-ups and the plan from above keep their labels and sides
+as listed unless leaders cross; then a label moves, or one from each
+column swaps, only when that leaves fewer crossings.
+
+Labels aim at the middle of what they name: a window's label at the
+middle of its height (not its bottom row, which in an elevation would put
+the dot on the sill below), and the storeys, upper walls, beam and
+upstairs windows on the front face of their own storey, a tier set back
+or a jettied storey included; on a round or cut plan, a point with no
+block at it moves to the nearest block of that face. The plan of the
+ground storey's thick walls (`_walls.png`) is cut at the lowest row of
+its windows or slits and says what the cut passes through.
+
+### Measuring the labels
+
+```
+python -m blockrender.tools label-report [paths ...] [--views standard|all|iso,front,...]
+    [--out DIR] [--jobs N] [--json FILE] [--compare FILE] [--quiet]
+```
+
+draws the pictures of the building files named (a folder: every building
+file in it and its subfolders; no path: `scenes/greymantle` and
+`scenes/examples/mason`) and prints for each its labels, how many pairs
+of leaders cross, and how many pixels of leader lie over the picture.
+`--json` keeps the numbers; `--compare` prints each picture whose numbers
+changed since an earlier `--json` run, and both totals. `--out` keeps the
+pictures (by default they go in a folder that is removed).
 A file that builds on another, named in its first note ("the step 31
 house": `step31_*.mason` in the same folder), labels only the site, the
 box and the lines it adds or changes; a view drawn for an older feature,

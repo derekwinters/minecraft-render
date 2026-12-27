@@ -20,6 +20,7 @@ import glob
 import math
 import os
 import re
+from dataclasses import replace
 
 from ..render import L, iso, ortho
 from ..palette import STAIRS_FOR
@@ -173,7 +174,7 @@ def blocks(n):
 def on_edges(out):
     """In an elevation, left-hand leaders cross the y ruler: aim them at a
     whole y (a block edge) so they pass between its numbers, not through them."""
-    return [L(lb.text, (lb.at[0], round(lb.at[1]), lb.at[2]), side=lb.side)
+    return [replace(lb, at=(lb.at[0], round(lb.at[1]), lb.at[2]))
             if lb.side == 'left' else lb for lb in out]
 
 
@@ -209,11 +210,36 @@ def labels(b, view):
     return on_edges(out) if view == 'front' else out
 
 
+def storey_of(x, y):
+    """The storey whose walls row `y` is in (0, the ground storey, below it)."""
+    return max([k for k in range(x.storeys) if x.storey_base(k) <= y] or [0])
+
+
 def on_front(x, cell):
     """Whether `cell` is in the front face of its own storey's walls (a tier
     set back has its front face further in than the ground storey's)."""
-    i = max([k for k in range(x.storeys) if x.storey_base(k) <= cell[1]] or [0])
-    return cell[2] in (x.z0, x.storey_box(i).z0)
+    return cell[2] in (x.z0, x.storey_box(storey_of(x, cell[1])).z0)
+
+
+def face_point(b, box, p):
+    """`p` on the front face of the walls `box`, moved to the nearest block
+    there if no block is at it: a round or cut plan has no block at a
+    corner, and a dot there would sit on the building's edge."""
+    fx, fy, fz = p
+    cx, cy = math.floor(fx), math.floor(fy)
+    if (cx, cy, math.floor(fz)) in b.world:
+        return p
+    row = [(x, z) for x in range(box.x0, box.x1 + 1) for z in range(box.z0, box.z1 + 1) if (x, cy, z) in b.world]
+    if not row:
+        return p
+    x, z = min(row, key=lambda c: (c[1], abs(c[0] + 0.5 - fx), c[0]))   # the front-most row, nearest x
+    return (x + 0.5, fy, z)
+
+
+def window_middle(win, cell):
+    """The height of the middle of the window whose lowest block is `cell`:
+    a label aims there, not at its bottom row (a dot on its sill)."""
+    return cell[1] + win.heights.get(tuple(cell), win.of(0, 'tall')) / 2
 
 
 def placed_window_labels(b, view):
@@ -227,18 +253,21 @@ def placed_window_labels(b, view):
     if 'front' in win.at and 'front' not in win.rows:
         low = min(c[1] for c in fronts) if fronts else None
         what = 'Between the columns' if win.columns else 'Front window at'
+        x0 = x.storey_box(storey_of(x, low)).x0 if fronts else x.x0   # the corner of the tier they are in
         for k in win.at['front']:
-            got = [c for c in fronts if c[0] == x.x0 + k and c[1] == low]
+            got = [c for c in fronts if c[0] in (x0 + k, x.x0 + k) and c[1] == low]
             if got:
-                cx, cy, cz = got[0]
+                cx, cy, cz = min(got, key=lambda c: abs(c[0] - x0 - k))
                 out.append(L(f'{what} {k} from the left corner (x = {cx})' if not win.columns else
-                             f'{what}: {k} from the left corner (x = {cx})', (cx + 0.5, cy + 0.5, cz), side='left'))
+                             f'{what}: {k} from the left corner (x = {cx})',
+                             (cx + 0.5, window_middle(win, (cx, cy, cz)), cz), side='left'))
     for wall in [w for w in win.rows if w != 'towers'] if view == 'front' else ():
         rows = {}                                     # each row's leftmost front window, in its own tier's face
         for c in sorted(fronts) if wall == 'front' else ():
             rows.setdefault(c[1], c)
         for cx, cy, cz in (rows[y] for y in sorted(rows)):
-            out.append(L(f'Front window at row {cy - x.base} (y = {cy})', (cx + 0.5, cy + 0.5, cz), side='left'))
+            out.append(L(f'Front window at row {cy - x.base} (y = {cy})', (cx + 0.5, window_middle(win, (cx, cy, cz)), cz),
+                         side='left'))
     if 'towers' in win.rows and b.tower and b.tower.boxes:
         tb = min(b.tower.boxes, key=lambda t: (t.x0, t.z0))   # the front left tower's front face
         for r in win.rows['towers']:
@@ -879,7 +908,9 @@ def _labels(b, view):
         each = 'on each storey' if x.storeys > 1 and not b.windows.upstairs and not set(b.windows.rows) - {'towers'} else ''
         if at:                                        # none in a wall seen here: the rear view or plan says them
             out.append(L(line(b, 'windows', each), at, side=side))
-        ups = [p for p in b.windows.cells if p[1] > x.base + 1 and p[2] == x.storey_box(1).z0]   # upper front
+        ups = [p for p in b.windows.cells if p[1] >= x.storey_base(1)                       # upper front, each
+               and p[2] == x.storey_box(storey_of(x, p[1])).z0]
+        ups = [p for p in ups if p[1] == min(q[1] for q in ups)]   # in its own tier's face, the lowest
         n = b.windows.of(1, 'per_wall') if b.windows.upstairs else None
         at = (b.windows.upstairs or {}).get('at', {}).get('front')
         if ups and (n or at):                         # a count per wall upstairs (not one per side), or placed
@@ -888,8 +919,9 @@ def _labels(b, view):
                 f"{n} {'window' if n == 1 else 'windows'} to a wall"
             size = f"{b.windows.of(1, 'wide')} wide, " if 'wide' in b.windows.upstairs else ''
             out.append(L(f"Upstairs: {many}, {size}{blocks(b.windows.of(1, 'tall'))} tall",
-                         (ux + 0.5, uy + 0.5, uz), side='right'))
-    uz = x.storey_box(1).z0                           # the upper storey's front wall
+                         (ux + 0.5, window_middle(b.windows, (ux, uy, uz)), uz), side='right'))
+    ub = x.storey_box(1) if x.storeys > 1 else x      # the upper storey's walls (a tier set back: further in)
+    uz = ub.z0                                        # the upper storey's front wall
     if x.storeys > 1 and not top:
         up = x.storey_base(1)
         each = f'{x.height} tall, {x.upper} upstairs' if x.upper else f'each {x.height} tall'
@@ -904,14 +936,15 @@ def _labels(b, view):
         elif x.setback:                               # where the first tier set back starts
             each += f', each tier {x.setback} in, a terrace round it'
         out.append(L(line(b, 'storeys', each if x.setback else f'{each}, a floor between'),
-                     (x.x1 + 0.5, up + 1.5, uz) if view == 'front' else (x.x0 + 1.5, up + 2.5, uz),
+                     face_point(b, ub, (ub.x1 + 0.5, up + 1.5, uz) if view == 'front' else (ub.x0 + 1.5, up + 2.5, uz)),
                      side='right' if view == 'front' else 'left'))
     if x.upstairs and x.storeys > 1 and not top:      # the upper storey's walls and the beam under them
         up = x.storey_base(1)
         out.append(L(line(b, 'walls', weathering(b)),
-                     (x.x1 - 2.5, up + 1.5, uz) if view == 'iso' else (x.x0 + 1.5, up + 2.5, uz),
+                     face_point(b, ub, (ub.x1 - 2.5, up + 1.5, uz) if view == 'iso' else (ub.x0 + 1.5, up + 2.5, uz)),
                      side='right' if view == 'iso' else 'left'))
-        out.append(L(f'Beam: {nice(x.corners_of(1))}, y = {up - 1}', (x.x0 + 2.5, up - 0.5, uz), side='left'))
+        out.append(L(f'Beam: {nice(x.corners_of(1))}, y = {up - 1}', face_point(b, ub, (ub.x0 + 2.5, up - 0.5, uz)),
+                     side='left'))
     if x.foot and not top and not ('theme' in b.said and 'walls' in b.themed):   # the walls' bottom row
         out.append(L(f'Foot of the walls: {nice(x.foot)}, ' + (f'y = {x.base} to {x.base + x.foot_rows - 1}' if x.foot_rows > 1 else f'y = {x.base}'), (x.x0 + 1.5, x.base + 0.5, x.z0),
                      side='left'))

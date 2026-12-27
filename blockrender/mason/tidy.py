@@ -17,14 +17,17 @@ that share a part (by the file line it quotes, `labels.label_word`):
    both, and the site, the box and the door stay in the iso;
 3. sides: every standard view's labels go to the column on the side their
    point falls (`render.choose_sides`), the columns kept about as long, so
-   a leader rarely crosses the building to reach a label on the far side.
+   a leader rarely crosses the building to reach a label on the far side;
+   each label is marked free, and once the picture is drawn the renderer
+   moves a free label to the other column when that leaves fewer crossing
+   leaders and less leader over the building (`render.refine_sides`).
 
 Nothing here depends on the order of a set or dict: the same views give
 the same labels.
 """
 import numpy as np
 
-from ..render import L, choose_sides, iso, label_groups, ortho, point_hidden
+from ..render import L, Label, choose_sides, iso, label_groups, ortho, point_hidden
 from . import labels as T
 
 CAP_SIDE = 10                    # rows a label column holds before parts move to the other view
@@ -119,7 +122,7 @@ def sided(v, world):
     xs = corners @ cam.right
     free = [L(lb.text, lb.at) for lb in labs]
     sides = choose_sides(free, cam, (xs.min() + xs.max()) / 2, xs.max() - xs.min())
-    out = [L(lb.text, lb.at, side=s) for lb, s in zip(labs, sides)]
+    out = [Label(lb.text, lb.at, s, True) for lb, s in zip(labs, sides)]   # free: render may move them
     return T.on_edges(out) if v.name == 'front' else out
 
 
