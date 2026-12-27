@@ -24,7 +24,7 @@ raised: 1 block on cobblestone       # design choice
 walls: stone bricks, cobblestone at the foot
 corners: polished andesite           # design choice
 door: front, 2 wide, arched          # design choice: the theme's dark oak
-windows: glass panes, 3 tall, 2 wide, arched, each side at 2 and 7, none at the back, in the towers at rows 11   # design choice: the nave's tall lights; design choice: two bays a side; design choice: the chancel stands against it; design choice: the belfry, a light in each outer face, rows 11..13
+windows: glass panes, 3 tall, 2 wide, arched, left at 2 and 7, right at 7, none at the back, in the towers at rows 11   # design choice: the nave's tall lights; design choice: two bays a side; the tower outside stands against the right wall's front bay; design choice: the chancel stands against it; design choice: the belfry, a light in each outer face, rows 11..13
 trim: polished diorite
 patio: front, 2 deep, 4 wide, roofed   # design choice: a porch at the door
 roof: gable, deepslate tiles, ridge front to back

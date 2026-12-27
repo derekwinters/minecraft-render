@@ -387,8 +387,17 @@ in the shed's entry is `walls:`). YAML itself it can't read (a tab, a bad
 indent) stops at that line. The line form gets the same checks, a line at
 a time. A mistake only the whole build shows (a building too big for its
 site, buttresses with a wing, a lantern post under a tree's leaves)
-still comes from the compiler, one at a time, with the file and line
-only; a yard part that runs into something names what it hit (`the
+still comes from the compiler, one at a time, with the file and line,
+the building and the key (`house.mason.yaml:6: in the shed, 'walls:':
+buttresses stand along a square box's walls so far: leave out the
+wing`; no column). A window the file asks for that can't go in is said
+too: one placed at a block that would open onto a tower, the stairs, a
+wing's roof or a chimney stops the build (`the right window at 2 would
+open onto the tower beside it: move it, or leave it out`), and a wall's
+spread windows (`2 at the front`) that go in on no storey are a warning
+the build command prints (`warning: ...: the front wall's windows can't
+go in: the tower beside it is in the way of each`) and builds on; a
+yard part that runs into something names what it hit (`the
 lantern posts run into oak leaves at x = 12, z = 6: move them`). No error prints a
 Python traceback; `--debug` shows it.
 
@@ -10596,3 +10605,17 @@ the outputs, and there is no Python building to compare with), no
 Python. The labels are clean: no leader crosses another (`label-report`:
 iso 23 labels, rear 7, front 22, section 8, no crossings). No other
 file's blocks changed.
+
+### Greymantle 90: the friction found writing YAML from scratch
+
+No new word. Writing the chapel and the bakery from scratch left four
+rough edges; each is fixed, with a test (`tests/test_mason_friction.py`):
+
+| Rough edge | Now |
+|---|---|
+| A small site's rear picture about 1556 px wide, under the 1600 px rule: the scale was chosen for two label columns, then the labels moved to one | the renderer draws the build bigger until the picture is at least 0.9 of its long side (`render.MIN_FILL`, with an automatic scale only); the chapel's rear is 1618 px wide, step 49's and step 73b's grow the same way |
+| A window the file asks for left out with no word (the chapel's right window at 2, behind its tower) | a window placed at a block that would open onto a tower, the stairs, a wing's roof or a chimney is a mistake naming it and the part; a wall's spread windows that go in on no storey are a warning (`Build.warnings`, printed by `build`); steps 112 and 126 warn, as their front windows never appeared. The chapel now asks for `left: [2, 7], right: [7]`, the windows it always had |
+| A whole-build mistake from the compiler with the file and line only | it names the building and the key, as the check's do: `in the shed, 'walls:': ...` |
+| The chapel's section showing a strip of its tower's spire eaves floating over the cut (the tower stands wholly in front of it) | a section leaves out the eaves of a tower that stands wholly in front of the cut (`pictures.cut_strays`) |
+
+The chapel's blocks are the same; no other file's blocks changed.

@@ -157,10 +157,10 @@ class Theme2EveryPart(unittest.TestCase):
     def test_yes_needs_a_block_somewhere(self):
         with self.assertRaises(MasonError) as cm:
             compile_text(BOX + 'windows: 2 per wall\ntrim: yes\n', 'house.mason')
-        self.assertIn("house.mason:3: with no theme, the trim needs a block", str(cm.exception))
+        self.assertIn("house.mason:3: in the house, 'trim:': with no theme, the trim needs a block", str(cm.exception))
         with self.assertRaises(MasonError) as cm:
             compile_with('walls: calcite\n', 'theme: mine\n' + BOX + 'windows: 2 per wall\ntrim: yes\n')
-        self.assertIn("house.mason:4: the theme mine says no block for the trim", str(cm.exception))
+        self.assertIn("house.mason:4: in the house, 'trim:': the theme mine says no block for the trim", str(cm.exception))
 
     def test_refinement_after_theme_2(self):
         with self.assertRaises(MasonError) as cm:
@@ -188,7 +188,7 @@ class Theme2EveryPart(unittest.TestCase):
         self.assertEqual((b.box.floor, b.box.upper_floor), ('smooth_stone', 'birch_planks'))
         with self.assertRaises(MasonError) as cm:
             compile_text(BOX + 'floor: smooth stone, birch upstairs\n', 'house.mason')
-        self.assertIn("house.mason:2: there is no upstairs", str(cm.exception))
+        self.assertIn("house.mason:2: in the house, 'floor:': there is no upstairs", str(cm.exception))
 
     def test_the_balcony_door_without_a_door_line(self):
         b = compile_text('theme: greymantle\n' + BOX + 'storeys: 2\npatio: front\nbalcony: front\n')
@@ -309,7 +309,7 @@ class Theme4Marks(unittest.TestCase):
         self.assertNotIn('cracked', ' '.join(blk.name for _, blk in b.world.items()))
         with self.assertRaises(MasonError) as cm:
             compile_text(BOX + 'walls: oak, weathered\n', 'house.mason')
-        self.assertIn("house.mason:2: oak planks can't weather", str(cm.exception))
+        self.assertIn("house.mason:2: in the house, 'walls:': oak planks can't weather", str(cm.exception))
 
     def test_the_tower_roof_takes_the_mark(self):
         b = compile_text('theme: greymantle\nbox: 9 wide, 7 deep, 4 tall\nstoreys: 2\nroof: hip\n'

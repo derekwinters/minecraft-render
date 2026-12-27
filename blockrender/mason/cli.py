@@ -158,6 +158,13 @@ def outputs(path, overrides, out, views=None):
     return s, jobs
 
 
+def warnings_of(b):
+    """Each warning the compiler gave a Build and its other buildings: a
+    thing the file asks for that can't be built (a wall's windows with no
+    room on any storey)."""
+    return list(dict.fromkeys(b.warnings + [x for o in b.others.values() for x in getattr(o, 'warnings', [])]))
+
+
 def run_job(args):
     """Draw one picture, or write one file's exports -> (job, seconds)."""
     (path, what), overrides, out = args
@@ -199,6 +206,9 @@ def build(targets, out='out', views=None, jobs=None, exports=True, force=False, 
     todo, kept, made, names = [], {}, {}, {}
     for path in paths:
         s, js = outputs(path, overrides, out, views)
+        if not quiet and not listing:
+            for said in warnings_of(_PLANNED[path][0]):
+                print(f'warning: {said}', file=sys.stderr)
         if s.name in names:
             raise MasonError(f'{path}: writes the same files as {names[s.name]} ({s.name}_*): '
                              'give one a name in its sidecar')

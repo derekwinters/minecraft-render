@@ -127,17 +127,22 @@ def _spread(w, windows, s, wall, cells, axis, y, blocked, k=None):
     ends = [0] + [i for i in range(1, len(cells)) if not _beside(cells[i - 1], cells[i])] + [len(cells)]
     fit = sum((b - a + 1) // (wide + 1) for a, b in zip(ends, ends[1:]))
     k = min(windows.count(s, wall) if k is None else k, fit)
-    _panes(w, windows, s, [cells[at:at + wide] for at in
-                           (int((i + 0.5) * len(cells) / k + 0.5 - wide / 2) for i in range(k))], axis, y, blocked)
+    return _panes(w, windows, s, [cells[at:at + wide] for at in
+                                  (int((i + 0.5) * len(cells) / k + 0.5 - wide / 2) for i in range(k))],
+                  axis, y, blocked)
 
 
 def _panes(w, windows, s, panes, axis, y, blocked):
     """Storey s's windows, each its panes ([(x, z)] along a wall) from row y
     up, as tall as the storey's windows; one where blocked(panes, rows) is
-    left as wall, and so is a pair split by a door."""
+    left as wall, and so is a pair split by a door -> [(pane, why)] of the
+    ones left as wall, `why` what blocked(...) said (or 'a door')."""
+    left = []
     for pane in panes:
         rows = range(y, y + windows.of(s, 'tall'))
-        if len(pane) == 2 and not _beside(*pane) or blocked(pane, rows):
+        why = 'a door' if len(pane) == 2 and not _beside(*pane) else blocked(pane, rows)
+        if why:
+            left.append((pane, why))
             continue                                    # (a pair split by a door)
         for x, z in pane:
             for yy in rows[:-1] if windows.arched else rows:   # an arch's row is its own
@@ -147,6 +152,7 @@ def _panes(w, windows, s, panes, axis, y, blocked):
             windows.heights[(x, y, z)] = len(rows)
         if windows.arched:
             _arch(w, pane, rows[-1], windows.arch, axis)
+    return left
 
 
 def _glaze(w, x, y, z, block, axis):

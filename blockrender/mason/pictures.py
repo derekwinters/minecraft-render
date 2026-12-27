@@ -91,6 +91,23 @@ def section_z(b):
     return (x.z0 + x.z1) // 2
 
 
+def cut_strays(b, z):
+    """The blocks a section cut at z would show floating: the eaves of a
+    tower's roof or spire hanging back past the cut while the tower itself
+    stands wholly in front of it (a tower outside at the front corner)."""
+    t = b.tower
+    tbs = [tb for tb in ((t.boxes or [t.box]) if t else []) if tb is not None and tb.z1 < z]
+    return {p for tb in tbs for p, _ in b.world.items()
+            if tb.x0 - 3 <= p[0] <= tb.x1 + 3 and p[1] > tb.top and z <= p[2] <= tb.z1 + 3}
+
+
+def without(world, cells):
+    """A copy of `world` without the blocks at `cells`."""
+    out = World()
+    out.blocks = {p: blk for p, blk in world.items() if p not in cells}
+    return out
+
+
 def wants_rear(b, every=False):
     """Whether the view from behind shows something the front does not."""
     shed = b.roof is not None and b.roof.style == 'shed'
@@ -175,9 +192,10 @@ def plan(b, s):
     elif x.base != 0 or x.storeys > 1 or x.cellar:    # cut across the box
         z = section_z(b)
         where = 'through the hearth' if z != (x.z0 + x.z1) // 2 else 'through the middle'
+        strays = cut_strays(b, z)
         out.append(View('section', ('ortho', 'front'), f'{title}: cut {where}, seen from the front',
                         only(T.section_labels(b, z) + T.shared_door_labels(b), 'section', own=True),
-                        {'clip': {'z': (z, None)}}))
+                        {'clip': {'z': (z, None)}, **({'drop': strays} if strays else {})}))
     if b.dock:                                        # cut along the walkway's outer row: the piles
         d = b.dock
         zo = b.site.ground.back - d.wide
@@ -424,6 +442,9 @@ def draw(b, v, path, layout=None):
         labs = [replace(lb, free=True) for lb in labs]
     kind, corner = v.camera
     opts = dict(v.options)
+    if opts.get('drop'):                              # blocks a cut would leave floating (cut_strays)
+        world = without(world, opts.pop('drop'))
+    opts.pop('drop', None)
     if kind == 'iso':
         cam, opts['style'] = iso(corner), Style(ao=0.3)
     else:

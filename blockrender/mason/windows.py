@@ -273,7 +273,7 @@ def window_block(src, n, words):
 
 # ------------------------------------------------------------------ building
 def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs, roof, fail, dormers=(), beside=(),
-                  patio=(None, None)):
+                  patio=(None, None), warn=None):
     """Check the windows fit the storeys, work out what each storey keeps
     clear of (`doors` and `fire`: (x, y, z) of each door's lower half and
     the hearth's fire), which of the box's wall is hidden behind a lower
@@ -297,20 +297,22 @@ def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs
     keep = [(x, z) for x, _, z in doors + fire]
     if windows.upstairs:                            # upstairs: clear of its own doors and the chimney
         up_keep = [(x, z) for x, y, z in doors if y > box.base] + stack
-    hidden = set()                                  # the box's wall behind a lower wing's roof
-    if wing and wing.box.storeys < box.storeys and roof:
+    hidden = {}                                     # a cell a window can't use -> what is there
+    if wing and wing.box.storeys < box.storeys and roof:   # the box's wall behind a lower wing's roof
         scratch, shared, out = World(), box.x1 if wing.right else box.x0, 1 if wing.right else -1
         build_wing_roof(src, roof_line, scratch, box, wing, roof)
-        hidden = {(x, y, box.z1) for (x, y, z), _ in scratch.items() if z in (box.z1, box.z1 + 1)} if wing.cross else \
+        cells = {(x, y, box.z1) for (x, y, z), _ in scratch.items() if z in (box.z1, box.z1 + 1)} if wing.cross else \
             {(shared, y, z) for (x, y, z), _ in scratch.items() if x == shared + out}
+        hidden.update(dict.fromkeys(cells, "the wing's roof"))
     if box.upper:                                   # the half storey: its knee wall, and a gable over it
-        hidden = set(hidden) | above_the_walls(box, roof, dormers, wing)
-    hidden = set(hidden) | set(beside)
+        hidden.update(dict.fromkeys(above_the_walls(box, roof, dormers, wing), 'the roof (no wall there)'))
+    hidden.update(dict.fromkeys(beside, 'the tower beside it'))
     if ch and (ch.wide > 1 or ch.inside):           # no window opens onto a wide stack or a breast
-        hidden |= {(x, y, z) for x, z in stack for y in range(box.base, box.top + 1)}
+        hidden.update(dict.fromkeys({(x, y, z) for x, z in stack for y in range(box.base, box.top + 1)},
+                                    'the chimney'))
     on = [[(x, z) for x, y, z in doors + fire if box.storey_base(k) <= y < box.storey_base(k) + box.height_of(k)]
           + (stack if k else []) for k in range(box.storeys)]   # placed windows: what is on that storey
-    _windows_in(w, box, windows, keep, wing, stairs, up_keep if windows.upstairs else keep, hidden, fail, on)
+    _windows_in(w, box, windows, keep, wing, stairs, up_keep if windows.upstairs else keep, hidden, fail, on, warn)
     if windows.wall_slits:                          # beside the windows, after them
         slits_in(w, box, windows, wing, fail)
 
@@ -408,7 +410,7 @@ def above_the_walls(box, roof, dormers, wing):
                                                     getattr(scratch.get(x, y + 1, z), 'name', '') != box.walls_of(s))}
 
 
-def _windows_in(w, box, windows, keep, wing, stairs, up_keep, hidden=(), fail=None, on=None):
+def _windows_in(w, box, windows, keep, wing, stairs, up_keep, hidden=(), fail=None, on=None, warn=None):
     """The same number of windows in each outside wall of the box and its
     wing, from one block up from the floor (a one-block window is level
     with the top of the door) up as tall as they are, spread evenly; a wall too short for that many gets as many as fit. The
@@ -431,22 +433,51 @@ def _windows_in(w, box, windows, keep, wing, stairs, up_keep, hidden=(), fail=No
                              if winged else []))
     names = list(dict.fromkeys(n for ws in walls for n, _, _ in ws))   # each wall, each storey up
     on_stairs = set(stairs.cells) if stairs else set()
-    blocked = lambda pane, rows: (on_stairs & {(x + dx, yy, z + dz) for x, z in pane for yy in rows   # noqa: E731
-                                               for dx, dz in OUT.values()}
-                                  or {(x, yy, z) for x, z in pane for yy in rows} & set(hidden))
+    hidden = hidden if isinstance(hidden, dict) else dict.fromkeys(hidden, 'another part')
+
+    def blocked(pane, rows):                            # what a window there would open onto, or None
+        if on_stairs & {(x + dx, yy, z + dz) for x, z in pane for yy in rows for dx, dz in OUT.values()}:
+            return 'the stairs'
+        return next((hidden[c] for c in ((x, yy, z) for x, z in pane for yy in rows) if c in hidden), None)
     for name in names:
         if name in windows.rows:                        # at rows up from the walking level, not storey by storey
             _at_rows(w, box, windows, name, walls, on, wing, blocked, fail)
             continue
+        said = name in windows.walls or name in windows.at   # a wall the line names: its windows must appear
+        if said and (warn or fail) and windows.count(0, name) and not any(name in [n for n, _, _ in ws] for ws in walls):
+            (warn or fail)('windows', f"the {name} wall's windows have no wall to go in: it is shared with the wing on "
+                            f"every storey; leave them out, like 'windows: {{{name}: none}}'")
+        before, spread_left = len(windows.cells), []
         for s in range(box.storeys):
             if name not in [n for n, _, _ in walls[s]]:
                 continue
             _, cells, axis = next(wall for wall in walls[s] if wall[0] == name)
             if windows.at_of(s, name) is not None:      # at the blocks the line says
-                _panes(w, windows, s, _spots(box, windows, s, name, on[s], wing, fail), axis,
-                       box.storey_base(s) + windows.of(s, 'up'), blocked)
+                left = _panes(w, windows, s, _spots(box, windows, s, name, on[s], wing, fail), axis,
+                              box.storey_base(s) + windows.of(s, 'up'), blocked)
+                if left and s == 0 and fail:
+                    _left_out(box, name, left, fail, placed=True)
                 continue
-            _spread(w, windows, s, name, cells, axis, box.storey_base(s) + windows.of(s, 'up'), blocked)
+            spread_left += _spread(w, windows, s, name, cells, axis, box.storey_base(s) + windows.of(s, 'up'),
+                                   blocked)
+        if said and fail and windows.at_of(0, name) is None and windows.count(0, name) and \
+                len(windows.cells) == before:          # asked for, and on no storey at all
+            _left_out(box, name, spread_left, warn or fail, placed=False)
+
+
+def _left_out(box, name, left, fail, placed):
+    """A window the line asks for that can't go in, naming the window and
+    the part in the way: one placed at a block stops the build (`fail`); a
+    wall's spread windows that go in on no storey are a warning (`fail` is
+    then the compiler's warn)."""
+    along = name.removeprefix('wing ') in ('front', 'back')
+    if placed:
+        pane, why = left[0]
+        k = (pane[0][0] - box.x0) if along else (pane[0][1] - box.z0)
+        fail('windows', f"the {name} window at {k} would open onto {why}: move it, or leave it out")
+    why = left[0][1] if left else "the wall's corners, doors and hearth (no room between them)"
+    fail('windows', f"the {name} wall's windows can't go in: {why} is in the way of each; move that, "
+                    f"or leave them out, like 'windows: {{{name}: none}}'")
 
 
 def _face(box, s, name, wing):

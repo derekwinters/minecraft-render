@@ -115,6 +115,7 @@ class Build:
     dock: object = None      # a walkway and slips on the water at a cliff's foot (dock.Dock)
     swaps: tuple = ()        # the file's `swap:` line, read: ((line, old block, new block), ...) (swap.py)
     lacking: dict = field(default_factory=dict)   # {block: message}: what the theme's swaps couldn't make
+    warnings: list = field(default_factory=list)  # 'file:line: ...' of each thing asked for that can't be built
 
 
 def compile_text(text, src='<text>', folder=None, swaps=()):
@@ -326,8 +327,18 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     got = {word: fact[1] for word, fact in facts.items()}   # what each line says, read
     line = {word: fact[0] for word, fact in facts.items()}  # its line number
 
+    def where(word):                                    # 'in the shed, 'roof:': ', as the check's mistakes say
+        written = facts[word][3] if word in facts and len(facts[word]) > 3 else word
+        written = written[len(title) + 1:] if title and written.startswith(title + ' ') else written
+        return f"in the {title or 'house'}, '{written}:': "
+
     def fail(word, msg):
-        _err(src, line[word], msg)
+        _err(src, line[word], where(word) + msg)
+
+    warnings = []
+
+    def warn(word, msg):
+        warnings.append(f'{src}:{line[word]}: {where(word)}{msg}')
 
     # ---- The look: the theme's block for each part the file names none for.
     theme = {word: look for word, (look, _) in looks.items()}
@@ -512,7 +523,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
                      f"{'dormers' if dormers else 'half storey' if box.upper else 'jetty'} or 'eaves above the walls'")
     if windows:                                         # no windows beside a door or a hearth
         build_windows(src, line.get('roof'), w, box, windows, doors, fire, ch, wing, stairs, roof, fail,
-                      dormers.count if dormers else (), tower.beside(box) if tower else (), (patio, gap))
+                      dormers.count if dormers else (), tower.beside(box) if tower else (), (patio, gap), warn)
     trim = got.get('trim')
     arched = door.cells if door and door.arched else []   # their lintel: over the arch
     lintels = [(x, y + ((x, y, z) in arched), z) for x, y, z in doors]
@@ -614,7 +625,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
                  themed=themed, yard=yard, title=title, on_roof=on_roof, at=at, passage=passage,
-                 frontispiece=front), ground
+                 frontispiece=front, warnings=warnings), ground
 
 
 def check_batter(box, wing, tower, sunk, fail):

@@ -39,7 +39,8 @@ buildings:
       tall: 3                          # design choice: the nave's tall lights
       wide: 2
       arched: yes
-      each side: [2, 7]                # design choice: two bays a side
+      left: [2, 7]                     # design choice: two bays a side
+      right: [7]                       # the tower outside stands against the right wall's front bay
       back: none                       # design choice: the chancel stands against it
       towers: [11]                     # design choice: the belfry, a light in each outer face, rows 11..13
     trim: polished diorite
