@@ -836,6 +836,9 @@ def _over(mask, a, b):
 # ======================================================================
 # Public entry point
 # ======================================================================
+MIN_FILL = 0.9     # a picture with an automatic scale is at least this share of min_long_side long
+
+
 def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
            scale=None, min_long_side=1800, ruler=False, grid=False, clip=None,
            ruler_vfmt=None, ruler_vtitle=None, ruler_hfmt=None, ruler_htitle=None,
@@ -876,6 +879,7 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
     style = style or Style()
     if clip:
         world = world.clipped(**clip)
+    auto_scale = scale is None
     fl = font(style.label_size)
     ft = font(int(style.label_size * 1.25))
     fn = font(int(style.label_size * 0.85), bold=False)
@@ -919,16 +923,21 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
         title_h = max(title_h, rose + 16)
     note_lines = note.split('\n') if note else []
     note_h = int(fn.size * (0.6 + 1.4 * len(note_lines))) if note else 0
-    r_left = 70 if ruler else 0
-    if ruler and (ruler_vfmt or ruler_vtitle or ruler_vmap):
-        rf = font(ruler_size or max(11, int(scale * 0.42)), bold=True)
-        (lo, hi) = world.bounds()
-        vi = _axis(-camera.down)[0]
-        texts = [ruler_vfmt(v) if ruler_vfmt else str((ruler_vmap or (lambda q: q))(v))
-                 for v in range(lo[vi], hi[vi] + 1)]
-        texts.append(ruler_vtitle or '')
-        r_left = int(max(tmp.textlength(t, font=rf) for t in texts) + 40)
-    r_bot = max(100, int((ruler_size or max(11, int(scale * 0.42))) * 3.4) + 24) if ruler else 0
+
+    def ruler_room(scale):
+        """The ruler's room at the left and bottom, at this scale."""
+        r_left = 70 if ruler else 0
+        if ruler and (ruler_vfmt or ruler_vtitle or ruler_vmap):
+            rf = font(ruler_size or max(11, int(scale * 0.42)), bold=True)
+            (lo, hi) = world.bounds()
+            vi = _axis(-camera.down)[0]
+            texts = [ruler_vfmt(v) if ruler_vfmt else str((ruler_vmap or (lambda q: q))(v))
+                     for v in range(lo[vi], hi[vi] + 1)]
+            texts.append(ruler_vtitle or '')
+            r_left = int(max(tmp.textlength(t, font=rf) for t in texts) + 40)
+        r_bot = max(100, int((ruler_size or max(11, int(scale * 0.42))) * 3.4) + 24) if ruler else 0
+        return r_left, r_bot
+    r_left, r_bot = ruler_room(scale)
     pitch = lab_h + style.label_gap
     if refine and any(lb.free for lb in labels):
         vert = ruler and abs(abs(float(camera.down[1])) - 1) < 1e-9   # an elevation: y runs up the ruler
@@ -963,6 +972,18 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
     n_left = sum(1 for s in sides if s == 'left')
     n_right = len(sides) - n_left
     stack_h = max(n_left, n_right) * (lab_h + style.label_gap)
+    # the scale was chosen for label columns on both sides; when the labels
+    # ended up in one column (refine, or every label on one side) the picture
+    # came out short of its long side: draw the build bigger to fill it
+    if auto_scale and scale < 120:
+        sides_w = m + left_w + r_left + right_w + m
+        long0 = max(sides_w + GW, GH + r_bot + title_h + 2 * m, stack_h + title_h + 2 * m)
+        want = MIN_FILL * min_long_side
+        if long0 < want and sides_w + GW >= GH + r_bot + title_h + 2 * m:
+            scale = min(120.0, scale * (want - sides_w) / GW)
+            geo, to_screen, _ = rasterize(world, camera, scale, style, light_world)
+            GW, GH = geo.size
+            r_left, r_bot = ruler_room(scale)
     body_h = max(GH + r_bot, stack_h)
     W = int(m + left_w + r_left + GW + right_w + m)
     text_w = max([(tmp.textlength(title, font=ft) if title else 0) + (rose + 40 if rose else 0)] +
