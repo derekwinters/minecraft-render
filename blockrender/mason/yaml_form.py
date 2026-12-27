@@ -49,7 +49,7 @@ import textwrap
 from .reading import MasonError, _err, _hint
 from .theme import LOOKS
 from .words import LINE_OF, PART_OF, REPEATS, SHARED, WORDS, _known, add, parse
-from .yaml_parts import PARTS, example, keys as parts_of, split as split_parts
+from .yaml_parts import PARTS, alias, example, keys as parts_of, split as split_parts
 from .yaml_subset import Mapping, Scalar, Sequence, YamlError, load
 
 BUILDINGS = 'buildings'
@@ -355,8 +355,11 @@ def mapping_text(src, word, node, written):
     """A mapping -> the text of its Mason line: its parts (yaml_parts.PARTS)
     in the order the mapping says them, or for a mapping of the short
     forms' keys (FORMS), what that form makes of them."""
-    names = [_key_text(k) for k, _ in node.items]
     new, old = parts_of(word), FORMS[word][1] if word in FORMS else ()
+    for k, _ in node.items:                           # 'width:' is 'wide:', a door's 'side:' its 'wall:'
+        if (meant := alias(word, _key_text(k), [*new, *old])):
+            k.text = meant
+    names = [_key_text(k) for k, _ in node.items]
     if not new and not old:
         _err(src, node.line, f"write '{written}:' as the text of its Mason line, like '{written}: ...'; "
                              f"a mapping is for {', '.join(PARTS)} only")
@@ -772,3 +775,4 @@ def to_yaml(text, src='<text>'):
     if tail:
         out += ([''] if entries else []) + _wrapped(tail, 0)
     return '\n'.join(out) + '\n'
+

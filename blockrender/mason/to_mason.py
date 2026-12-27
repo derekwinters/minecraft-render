@@ -51,7 +51,15 @@ def _notes(text):
 def _row(line, note):
     if not note:
         return line
-    return f'{line:<{NOTE_AT - 1}}# {note}' if len(line) < NOTE_AT - 1 else f'{line}   # {note}'
+    return f'{line:<{NOTE_AT - 1}}# {note}' if len(line) <= NOTE_AT - 3 else f'{line}   # {note}'
+
+
+def _joined(notes):
+    """Notes joined with '; ', each once, and one that only starts another
+    left out ('design choice' beside 'design choice: the nave')."""
+    notes = [x for x in notes if x]
+    keep = [x for i, x in enumerate(notes) if x not in notes[:i] and not any(y != x and y.startswith(x) for y in notes)]
+    return '; '.join(keep)
 
 
 def to_mason(text, src='<text>'):
@@ -96,9 +104,9 @@ def to_mason(text, src='<text>'):
             m -= 1
         return out
 
-    def after(n):                                     # the key's own note and every note in its value
+    def after(n, lines=None):                         # the key's own note and every note in its value
         out = [notes[n][0]] if n in notes and not notes[n][1] else []
-        lines = span(n)
+        lines = span(n) if lines is None else lines
         for m in lines:
             if m not in notes:
                 continue
@@ -106,7 +114,7 @@ def to_mason(text, src='<text>'):
             nxt = next((c for c in content if c > m), None)
             if not alone or nxt is not None and nxt in lines:
                 out.append(note)
-        return '; '.join(x for x in out if x)
+        return _joined(out)
 
     site, buildings = [], {}
     for k, v, name in keys:
@@ -120,9 +128,19 @@ def to_mason(text, src='<text>'):
         items = v.items if isinstance(v, Sequence) and word in REPEATS else [v]
         lead = f'{name} {written}' if name else written
         rows = ['# ' + x for x in over(k.line)]
+        whole = span(k.line)
+        marks = [getattr(item, 'line', k.line) for item in items] + [whole.stop]
         for i, item in enumerate(items):
             _, said = _value(src, word, item, written)
-            rows.append(_row(f'{lead}: {said}', after(k.line) if i == 0 else ''))
+            if len(items) == 1:
+                note = after(k.line)
+            else:                                     # each item of a list its own notes
+                mine = range(max(marks[i], k.line + 1), marks[i + 1])
+                note = _joined([after(k.line, range(0)) if i == 0 else '',
+                                notes[marks[i]][0] if marks[i] in notes and not notes[marks[i]][1] else '',
+                                after(marks[i], range(marks[i] + 1, marks[i + 1]))
+                                if marks[i] != k.line else ''])
+            rows.append(_row(f'{lead}: {said}', note))
         (site if name is None else buildings.setdefault(name, [])).extend(rows)
     tail = [notes[n][0] for n in range(max(content, default=0) + 1, len(source) + 1)
             if n in notes and n >= first]
