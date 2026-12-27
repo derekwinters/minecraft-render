@@ -125,7 +125,10 @@ Keep the house style so every render on the site matches:
 
 - Neutral light background (236, 233, 226), three-tone face shading (top
   brightest, then the two side faces), crisp silhouette and crease
-  outlines, and no seams between coplanar blocks (below).
+  outlines, and no seams between coplanar blocks (below). Elevations shade
+  the faces toward the camera at 0.96; 3D views shade the top 1.0, the lit
+  side 0.94, the shadow side 0.76 and the underside 0.56, so a wall reads as
+  light in 3D as in its elevation. The 3D viewer uses the same values.
 - Labels in a side column with leader lines, as above.
 - Glow from lava, candles, torches, lanterns and fire stays subtle.
 - Renders are at least about 1600 px on the long side.
