@@ -72,9 +72,9 @@ EXIT_SIDE = +1        # ESTIMATE: the path's centreline is the stairs' centre ro
 # Derek's final stone arch bridge (PR 114: "yup that's the bridge"): the castle-wall body
 # on 20-block bays with Derek's arch, 5 wide throughout (flush parapet), on the world grid:
 # arch_kit.build(openings, grid=True, west_x=..., body='wall', bay=20, parapet_out='flush',
-# arch20='derek'), built by its own, unchanged builder.
+# arch20='drawn'), built by its own, unchanged builder.
 BRIDGE_KW = dict(body='wall', bay=A.WALL_BODY_BAY_20, parapet_out=A.PARAPET_OUT_FLUSH,
-                 arch20=A.ARCH_20_DEREK)   # USER (Derek, PR 114): the final bridge
+                 arch20=A.ARCH_20_DRAWN)   # USER (Derek, PR 114): the final bridge
 BRIDGE_ARCHES = A.short(body='wall', bay=A.WALL_BODY_BAY_20)   # matched to bridge PR 114: the
                       # short span, one 17-clear arch, 41 long (the long span, three arches
                       # 90..170, is 81 long: too long for the showcase; the path meets either

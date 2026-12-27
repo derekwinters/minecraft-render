@@ -106,7 +106,7 @@ abutments carry the deck 4 further to the bank-end lantern posts on the
 the deck, and stops at the bank-end column: each edge row runs up to one of
 the bridge's four bank-end lantern posts. The bridge is placed with its grid
 mode (`build(..., grid=True, west_x=50, body='wall', bay=20,
-parapet_out='flush', arch20='derek')`), so the showcase's x is the bridge's
+parapet_out='flush', arch20='drawn')`), so the showcase's x is the bridge's
 world x: its bank ends on x 50 and 90 (odd 10-lines), its buttresses on 60
 and 80 (the 20s), its lantern posts (both faces) on 60, 70 and 80, its block
 posts on the 5s. The path's lantern pairs are on 40 before it and 100 after

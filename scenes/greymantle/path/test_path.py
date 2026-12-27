@@ -401,16 +401,16 @@ class BridgeHead(unittest.TestCase):
         mode with its west bank-end post on an odd 10-line, moved into place: every block
         but the approach lane the path paves over."""
         w, lay, info = built('finished')
-        self.assertEqual(S.BRIDGE_KW, dict(body='wall', bay=20, parapet_out='flush', arch20='derek'))
+        self.assertEqual(S.BRIDGE_KW, dict(body='wall', bay=20, parapet_out='flush', arch20='drawn'))
         b, binfo = S.bridge_world()
         self.assertEqual((binfo['body'], binfo['bay'], binfo['parapet_out'], binfo['arch_profile'],
-                          binfo['grid']), ('wall', 20, 'flush', 'derek', True))
+                          binfo['grid']), ('wall', 20, 'flush', 'drawn', True))
         self.assertEqual(S.BRIDGE_XA % 20, 10)      # bank ends on odd 10s, buttresses on the 20s
         self.assertEqual((binfo['xa'] + binfo['ox'], binfo['xb'] + binfo['ox']),
                          (S.BRIDGE_XA, S.BRIDGE_XB))
         self.assertEqual(binfo['walk0'] + S.BRIDGE_Y0, 0)   # its walk level on the path's
         ref, _ = S.A.build(S.A.short(body='wall', bay=20), grid=True, west_x=S.BRIDGE_WEST_X,
-                           body='wall', bay=20, parapet_out='flush', arch20='derek')
+                           body='wall', bay=20, parapet_out='flush', arch20='drawn')
         self.assertEqual({p: (k.name, k.props) for p, k in b.items()},
                          {p: (k.name, k.props) for p, k in ref.items()})
         cells = info['cells']

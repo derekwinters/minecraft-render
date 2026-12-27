@@ -185,10 +185,10 @@ files (where it has them) in its own frame:
   width). An alternative to the recorded push-out growth (`catalog.md`), with
   a context render of ward 1 and a staked 2 x 4-plot ward 2.
 - **Bridges** (`bridges/`, concepts): the stone arch bridge (`stone-arch/`,
-  the castle's stone palette with its own role table) and the timber covered
-  bridge (`timber/`, spruce and dark oak from the farmhouse cottage and
-  logging hut, on stone abutments). Each is one module with a short and a
-  long span; deck, parapet and terrain options are its variants.
+  the castle's stone palette with its own role table: one design, the castle
+  wall's body on 20-block bays with the drawn arch, 5 wide throughout) and the
+  timber covered bridge (`timber/`, spruce and dark oak from the farmhouse
+  cottage and logging hut, on stone abutments, a short and a long span).
 - **Path** (`path/`, a proposal): a 5-wide path in the stone of Derek's
   final stone arch bridge (20-block bays, Derek's arch, 5 wide throughout):
   a 3-wide walk between two flush stone-brick edge rows (the deck's face

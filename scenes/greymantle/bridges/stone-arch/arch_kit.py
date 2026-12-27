@@ -53,10 +53,10 @@ the arch shape and the parapet are switches, and there are no merlons.
                 (Tudor) arches centred on the odd 10-lines, lantern posts still
                 on every 0-line (on the 20s over the buttresses, on the odd
                 10s over the crown keystones), see WALL_BODY_BAY_20
-                arch20='derek' (option, bay=20, Derek: "arch is good"): each
-                17-wide opening built from the study arch's column profile
-                (DEREK_*, shared with arch_runs.py), springing at the waterline
-                with the keystone where the Tudor one is; see ARCH_20S
+                arch20='drawn' (option, bay=20; the rendered design): each
+                17-wide opening built from the drawn arch's column profile
+                (DRAWN_*), springing at the waterline with the keystone where
+                the Tudor one is; see ARCH_20S
 
     short span  one opening on shore abutments, no piers
     long span   several openings on piers in the water, upstream cutwaters
@@ -296,69 +296,68 @@ WALL_BODY_LAYOUTS_20 = {   # COUNT: as WALL_BODY_LAYOUTS, for the 20-block bay
                                long=WALL_BODY_LONG_20, west_x=WALL_BODY_WEST_X_20,
                                profile=ARCH_PROFILE_20),
 }
-# Derek's arch: the 17-wide study arch (arch_runs.py; Derek: "arch is good"), as a column
-# profile relative to its springing line S. arch_runs.py builds the study from these, and
-# build(..., body='wall', bay=20, arch20='derek') builds every 17-wide opening from them, so
-# the two cannot drift. Columns 1..17 across the opening, 9 under the keystone.
-ARCH_20_DEREK = 'derek'    # USER (Derek: "arch is good"): build(..., bay=20, arch20='derek')
-ARCH_20S = (ARCH_PROFILE_20, ARCH_20_DEREK)   # COUNT: the 20-block bay's arches: four-centred (default,
-                        # unchanged) or Derek's arch
-DEREK_WIDTH = WALL_BODY_OPENING_20   # COUNT: 17 clear, the 20-block bay's opening (the study's width)
-DEREK_RUNS = (          # USER (Derek): his runs, crown outward: (first, last column), piece
-    ((8, 10), 'slab'),  # USER (Derek): 8-10 slab
-    ((6, 7), 'block'),  # USER (Derek): 6-7 / 11-12 block
-    ((4, 5), 'slab'),   # USER (Derek): 4-5 / 13-14 slab
+# The drawn arch: the 17-wide arch as a column profile relative to its springing line S.
+# build(..., body='wall', bay=20, arch20='drawn') builds every 17-wide opening from it.
+# Columns 1..17 across the opening, 9 under the keystone.
+ARCH_20_DRAWN = 'drawn'    # USER: the drawn arch in every opening: build(..., bay=20, arch20='drawn')
+ARCH_20S = (ARCH_PROFILE_20, ARCH_20_DRAWN)   # COUNT: the 20-block bay's arches: four-centred (default,
+                        # unchanged) or the drawn arch
+DRAWN_WIDTH = WALL_BODY_OPENING_20   # COUNT: 17 clear, the 20-block bay's opening
+DRAWN_RUNS = (          # USER: the runs, crown outward: (first, last column), piece
+    ((8, 10), 'slab'),  # USER: 8-10 slab
+    ((6, 7), 'block'),  # USER: 6-7 / 11-12 block
+    ((4, 5), 'slab'),   # USER: 4-5 / 13-14 slab
 )
-DEREK_HALF_STEP = 0.5   # USER (Derek: slab, block, slab): drop per run of his
-DEREK_CROWN = 5.5       # COUNT (the study): the middle slabs' underside, S + 5.5 (68.5 on S = 63)
-DEREK_KEYSTONE = 6      # COUNT (the study): the keystone row (chiseled above column 9), S + 6
+DRAWN_HALF_STEP = 0.5   # USER (slab, block, slab): drop per run
+DRAWN_CROWN = 5.5       # COUNT: the middle slabs' underside, S + 5.5 (68.5 on S = 63)
+DRAWN_KEYSTONE = 6      # COUNT: the keystone row (chiseled above column 9), S + 6
 # The ends, columns 3, 2, 1 on the left (15, 16, 17 mirrored): the soffit underside (outer half,
 # inner half) over S, and the label. Each an upside-down stair, its low half outward (facing down
 # the slope); column 1 the deepslate-brick jamb stair.
-DEREK_ENDS = (
-    ((4, 4.5), 'stair, inner half level with 4'),      # USER (Derek): 2, 3, 15, 16 stairs; level ESTIMATE
-    ((3, 3.5), 'stair, a block lower'),                # USER (Derek): 2 and 16 up one block (from 2/2.5)
+DRAWN_ENDS = (
+    ((4, 4.5), 'stair, inner half level with 4'),      # USER: 2, 3, 15, 16 stairs; level ESTIMATE
+    ((3, 3.5), 'stair, a block lower'),                # USER: 2 and 16 a block lower than 3 and 15
     ((0, 0.5), 'jamb stair, on the springing line'),   # ESTIMATE: the jamb stair, unchanged
 )
 _BAY_DEFAULT = object()    # opening not given: the bay's own (7 on the 10-block bay, 17 on the 20)
 
 
-def derek_mirror(col, n=DEREK_WIDTH):
+def drawn_mirror(col, n=DRAWN_WIDTH):
     """The column (1..n) mirrored about the centre: 8 -> 10, 1 -> 17."""
     return n + 1 - col
 
 
-def derek_side_widths(n=DEREK_WIDTH):
+def drawn_side_widths(n=DRAWN_WIDTH):
     """Columns per run on the left side, centre outward, the centre column counted in
     the middle run, then one per end column: (2, 2, 2, 1, 1, 1) = 9; checked
-    against DEREK_RUNS and DEREK_ENDS."""
+    against DRAWN_RUNS and DRAWN_ENDS."""
     c = n // 2 + 1
     widths, nxt = [], c
-    for (a, b), _ in DEREK_RUNS:
+    for (a, b), _ in DRAWN_RUNS:
         if a <= c <= b:                   # the middle run, mirrored about the centre
-            assert derek_mirror(a, n) == b, (a, b)
+            assert drawn_mirror(a, n) == b, (a, b)
             a, b = a, c
         assert b == nxt, (a, b, nxt)
         widths.append(b - a + 1)
         nxt = a - 1
-    assert len(DEREK_ENDS) == nxt, nxt
+    assert len(DRAWN_ENDS) == nxt, nxt
     widths += [1] * nxt
     assert sum(widths) == n // 2 + 1, widths
     return tuple(widths)
 
 
-def derek_soffits(spring, n=DEREK_WIDTH):
+def drawn_soffits(spring, n=DRAWN_WIDTH):
     """Per column (left to right) of Derek's arch springing on y = spring: the underside
     (left half, right half) of the soffit, and the run index (0 the middle run; each end
     column its own run). His runs go outward from the crown, each half a block lower than
-    the one before; columns 1-3 follow from DEREK_ENDS."""
+    the one before; columns 1-3 follow from DRAWN_ENDS."""
     left = []                             # centre (index 0) outward to the jamb: ((outer, inner), k)
-    widths = derek_side_widths(n)
-    for k in range(len(DEREK_RUNS)):
-        lev = spring + DEREK_CROWN - k * DEREK_HALF_STEP
+    widths = drawn_side_widths(n)
+    for k in range(len(DRAWN_RUNS)):
+        lev = spring + DRAWN_CROWN - k * DRAWN_HALF_STEP
         left += [((lev, lev), k)] * widths[k]
-    for j, (bot, _) in enumerate(DEREK_ENDS):
-        left.append(((spring + bot[0], spring + bot[1]), len(DEREK_RUNS) + j))
+    for j, (bot, _) in enumerate(DRAWN_ENDS):
+        left.append(((spring + bot[0], spring + bot[1]), len(DRAWN_RUNS) + j))
     half = n // 2
     out = [None] * n
     for d, ((o, i), k) in enumerate(left):
@@ -367,7 +366,7 @@ def derek_soffits(spring, n=DEREK_WIDTH):
     return out
 
 
-def derek_piece(bot):
+def drawn_piece(bot):
     """The piece that gives this soffit pair: (kind, first solid row, cell, facing).
     kind 'block' (cell None), 'slab' (top slab in cell) or 'stair' (upside-down)."""
     a, b = bot
@@ -380,18 +379,18 @@ def derek_piece(bot):
     return 'stair', int(lo) + 1, int(lo), '-x' if a < b else '+x'
 
 
-def derek_faces(w, b0, spring, z_faces, zs, p=None):
+def drawn_faces(w, b0, spring, z_faces, zs, p=None):
     """Derek's arch's face and soffit pieces for the opening starting at x = b0 springing on
-    y = spring, as the study builds them (the masonry above each column's first solid row is
+    y = spring, column by column (the masonry above each column's first solid row is
     the caller's): on the face rows (z_faces) the diorite ring on each column's first solid
     row (the chiseled keystone above the middle column) and down each riser, polished diorite
     slabs and stairs (deepslate-brick stairs at the jambs), the jamb ring up each support
     from the springing line; between the faces stone-brick slabs and stairs. Returns the
     per-column (pieces, first solid row by x, ring cells (x, y))."""
     p = p or PALETTE
-    n = DEREK_WIDTH
-    cols = derek_soffits(spring, n)
-    pieces = [derek_piece(bot) for bot, _ in cols]
+    n = DRAWN_WIDTH
+    cols = drawn_soffits(spring, n)
+    pieces = [drawn_piece(bot) for bot, _ in cols]
     top = {b0 + i: pc[1] for i, pc in enumerate(pieces)}
     b1 = b0 + n - 1
     mid = b0 + n // 2
@@ -717,8 +716,8 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
     bay (body 'wall'): WALL_BODY_BAYS, 10 (default) or 20 (piers and buttresses
     on the multiples of 20, 17-clear four-centred arches on the odd 10-lines,
     WALL_BODY_BAY_20; opening then defaults to, and must be, 17); arch20
-    (bay 20): ARCH_20S, 'four-centred' (default, the Tudor arches) or 'derek'
-    (Derek's arch, the study's column profile DEREK_*, springing so its
+    (bay 20): ARCH_20S, 'four-centred' (default, the Tudor arches) or 'drawn'
+    (the drawn arch, the column profile DRAWN_*, springing so its
     keystone row sits where the Tudor keystone does, under the deck face row).
     Returns an info dict for labels and notes."""
     if arch not in ARCH_STYLES:
@@ -757,8 +756,8 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                          f"(use short(body='wall', bay={bay}) / long(...))")
     if arch20 not in ARCH_20S:
         raise ValueError(f'arch20 must be one of {ARCH_20S}, not {arch20!r}')
-    derek = arch20 == ARCH_20_DEREK
-    if derek and not (wall_body and bay == WALL_BODY_BAY_20):
+    drawn = arch20 == ARCH_20_DRAWN
+    if drawn and not (wall_body and bay == WALL_BODY_BAY_20):
         raise ValueError("arch20 chooses the 20-block bay's arches; it needs body='wall', bay=20")
     if GRID_END_EXTEND:
         raise NotImplementedError('GRID_END_EXTEND: extending the deck onto the banks is pending Derek')
@@ -781,11 +780,11 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
     for (b0, b1) in bays:
         n = b1 - b0 + 1
         crown_top = walk[b0] - 2 - S['crown']    # top open row at the crown
-        if derek:                                # Derek's arch: keystone row on the crown course
-            spring = crown_top + 1 - DEREK_KEYSTONE
+        if drawn:                                # Derek's arch: keystone row on the crown course
+            spring = crown_top + 1 - DRAWN_KEYSTONE
             assert spring >= WATER_SURFACE, f"Derek's arch would spring below the water ({spring})"
-            cols = derek_soffits(spring, n)
-            prof = [derek_piece(bot)[1] - spring for bot, _ in cols]   # first solid row over the spring
+            cols = drawn_soffits(spring, n)
+            prof = [drawn_piece(bot)[1] - spring for bot, _ in cols]   # first solid row over the spring
             springs.append(spring)
             rises.append(max(prof))
             profiles.append(prof)
@@ -886,8 +885,8 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
         n = b1 - b0 + 1
         if arch == 'lintel':
             continue
-        if derek:                                # the study's pieces, faces diorite, soffit stone brick
-            ring_cells |= derek_faces(w, b0, spring, (0, W - 1), range(W), p)[3]
+        if drawn:                                # the drawn arch's pieces, faces diorite, soffit stone brick
+            ring_cells |= drawn_faces(w, b0, spring, (0, W - 1), range(W), p)[3]
             continue
         mid = sorted({b0 + (n - 1) // 2, b0 + n // 2})
         for z in range(W):
@@ -1053,7 +1052,7 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                 parapet_out=parapet_out if wall_body else None,
                 course_dy=course_dy if wall_body else None,
                 end_post=end_post, end_piers=end_piers, bay=bay if wall_body else None,
-                arch_profile=(ARCH_20_DEREK if derek else wb.get('profile', arch)) if wall_body else arch,
+                arch_profile=(ARCH_20_DRAWN if drawn else wb.get('profile', arch)) if wall_body else arch,
                 soffits=soffits)
 
 
@@ -1075,7 +1074,7 @@ def build(openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED, dry=DRY, 
     'flush' (5 wide from the crown row up); end_post (body 'wall', 7 across):
     'lantern' (default) or '2x2' (a 2x2 gate pier on each corner of each end);
     bay (body 'wall'): 10 (default) or 20 (WALL_BODY_BAY_20; pass short/long(...,
-    bay=20)); arch20 (bay 20): 'four-centred' (default) or 'derek' (Derek's arch).
+    bay=20)); arch20 (bay 20): 'four-centred' (default) or 'drawn' (Derek's arch).
     west_x defaults to GRID_WEST_X (100), or WALL_BODY_WEST_X_20 (90) on
     the 20-block bay, whose bank ends land on the odd 10-lines."""
     if not grid:
