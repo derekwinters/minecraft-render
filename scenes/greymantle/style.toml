@@ -545,6 +545,23 @@ exports = [
   { glob = "out/cliff_dock_mason_3d/cliff_dock_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
+[[render]]
+id = "chapel-mason"
+title = "Wayside chapel in Mason (a new module written only in Mason's YAML form)"
+scene = "chapel/chapel.mason.yaml"
+outputs = [
+  { glob = "out/chapel_mason_iso.png", caption = "The wayside chapel, written only in YAML (chapel.mason.yaml): the nave on its plinth, the bell tower and spire beside it, the porch, the walled garden with its fountain, oak, birch and lantern posts; each label quotes its line" },
+  { glob = "out/chapel_mason_rear.png", caption = "From behind: the chancel, a cross wing out of the nave's back wall" },
+  { glob = "out/chapel_mason_front.png", caption = "Front elevation with rulers: the arched double door under the porch, the tower's belfry light and its spire to y 23" },
+  { glob = "out/chapel_mason_section.png", caption = "Cut through the middle of the nave, seen from the front" },
+]
+exports = [
+  { glob = "out/chapel_mason_3d/chapel_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/chapel_mason_3d/chapel_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/chapel_mason_3d/chapel_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/chapel_mason_3d/chapel_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
 id = "gatehouse"
