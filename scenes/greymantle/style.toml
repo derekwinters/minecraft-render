@@ -290,7 +290,7 @@ exports = [
 [[module]]
 id = "tall-tower-house"
 title = "Tall tower house"
-summary = "A four-storey crow-stepped tower house with corner turrets and a switchback stair (straight flights, turning only on flat landings) from the ground floor to the garret, furnished: store, hall, Derek's bedroom, personal storage and garret bunks, plot (2, 2). Its eighteen material and colour themes are on the Tall tower house themes page."
+summary = "A four-storey crow-stepped tower house with corner turrets and a switchback stair (straight flights, turning only on flat landings) from the ground floor to the garret, furnished: store, hall, main bedroom, personal storage and garret bunks, plot (2, 2). Its eighteen material and colour themes are on the Tall tower house themes page."
 scene = ["ward_scene.py", "tall_tower_house_stair.py", "tall_tower_house_rooms.py", "tower_workshop_options.py", { path = "spec_export.py", args = ["tall"] }]
 outputs = [
   { glob = "out/ward_tall_iso.png", caption = "On its plot in the ward" },

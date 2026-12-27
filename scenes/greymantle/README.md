@@ -58,8 +58,8 @@ X 2678..2679 (Y 93), the half-landings are X 2682, Z -182..-181 at Y 96, 102, 10
 last tread up into the garret is at X 2679, Z -181 (stair block at Y 116, walked at Y 117),
 onto the garret landing at X 2678.
 
-Tall tower house material and colour styles (Dec 2026, Derek: "new styles for tall tower
-house. Different materials. Different colors"): `tall_tower_house_styles.py` builds the module
+Tall tower house material and colour studies (Dec 2026, new materials and colours for the
+tall tower house): `tall_tower_house_styles.py` builds the module
 exactly as the ward does and re-skins it by role through `castlekit.style.overrides` (wall and
 its weathering mix, quoins and band, corbels, roof, plinth, the block over the door, finials,
 door, banners, chimney cap, floors); furniture, stair and plot pad stay. Eight proposals, none
@@ -68,7 +68,7 @@ cherry, D deepslate and copper, E blackstone and gold (about 240 gold blocks), F
 coastal (pale oak trim), G mud brick and mangrove, H nether brick and crimson. None reuses the
 earlier cluster rounds' wall materials (diorite, andesite, tuff, stone). Writes one labelled
 iso and one north elevation per style, a comparison sheet and `out/tall_tower_house_styles.md`
-with block counts per style. Then Derek: "Add 10 more." Ten more proposals on the same
+with block counts per style. A second round added ten more proposals on the same
 module, each a new wall material and colour: I terracotta and acacia, J end stone and warped
 (teal on cream), K purpur and end stone, L birch and spruce, M bamboo, N mossy cobble ruin,
 O blue terracotta seaside, P resin brick and pale oak, Q quartz and dark oak, R lapis and
@@ -76,8 +76,7 @@ quartz. All eighteen share one comparison sheet, `tall_tower_house_styles_compar
 A to R, 5 x 4 tiles), and each round has its own block-count table in the notes; the palette gained procedural terracotta, end
 stone, warped, purpur, bamboo, moss, resin, lapis and quartz brick and pillar blocks and seven
 more banner colours.
-Then Derek: "I want to create all of these as themes, and I'd like to make it easy to swap
-materials. Like instead of white concrete use pale oak or quartz." The eighteen looks are now
+Then the looks were made into themes with material swaps. The eighteen looks are now
 generic Mason themes, `blockrender/mason/themes/<key>.theme` (sandstone, brick, cherry, copper,
 blackstone, prismarine, mud, nether, terracotta, endstone, purpur, birch, bamboo, moss, seaside,
 resin, quartz, lapis), and the scene reads its looks from them: `castlekit/themes.py` loads a

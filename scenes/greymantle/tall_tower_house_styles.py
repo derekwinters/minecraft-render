@@ -26,7 +26,7 @@ of those wall materials is used again here.
                                  packed mud plinth
     H. Nether brick and crimson  nether bricks, red nether brick quoins, crimson roof
 
-Second round (Derek: "Add 10 more"):
+Second round (ten more):
 
     I. Terracotta and acacia     white terracotta walls, orange terracotta quoins, acacia
                                  corbels and roof
@@ -41,15 +41,14 @@ Second round (Derek: "Add 10 more"):
     Q. Quartz and dark oak       quartz bricks, dark oak log quoins and corbels, dark oak roof
     R. Lapis and quartz          lapis walls, quartz pillar quoins, quartz corbels and roof
 
-Third step (Derek: "I want to create all of these as themes, and I'd like to make it easy
-to swap materials. Like instead of white concrete use pale oak or quartz"): each look's
+Third step (made into themes with material swaps, stated by the user): each look's
 blocks now live in a generic Mason theme, blockrender/mason/themes/<key>.theme, read here by
 castlekit.themes (theme parts -> castlekit roles); only what a theme cannot hold stays in
 STYLES as each look's `extras`. A swap ({block: block}) changes a block after the theme, with
 its stairs, slab, fence, door and trapdoor; SWAP_DEMO shows look O with its white concrete as
 quartz block and as pale oak planks.
 
-Every palette is a PROPOSAL (ESTIMATE): Claude's picks, not Derek's. The weathering
+Every palette is a PROPOSAL (ESTIMATE), not yet chosen. The weathering
 mixes are ESTIMATE. Block counts exclude the plot pad (grass, gravel lane and its
 plinth stays in the style's base block), the furniture, the stair and the hearths,
 which are the same in every style.
@@ -104,13 +103,12 @@ HEADER = 'Tall tower house: eighteen material and colour themes, A to R (proposa
 HEADER_NOTE = 'Each look is a Mason theme, blockrender/mason/themes/<name>.theme'
 
 # ---------------------------------------------------------------- material swap demo (PROPOSAL)
-# Derek: "make it easy to swap materials. Like instead of white concrete use pale oak or
-# quartz." A swap changes a block after the theme, with its stairs, slab, fence, door and
+# Material swaps (stated by the user: white concrete as quartz or pale oak). A swap changes a block after the theme, with its stairs, slab, fence, door and
 # trapdoor where both blocks have them (castlekit.themes.swap_map). The look, then
 # (file tag, tile title, swaps) for each swap; the sheet puts the look as themed first.
 SWAP_DEMO = ('seaside', [
-    ('quartz', 'Quartz block', {'white_concrete': 'quartz_block'}),        # USER: "quartz"
-    ('pale_oak', 'Pale oak planks', {'white_concrete': 'pale_oak_planks'}),  # USER: "pale oak"
+    ('quartz', 'Quartz block', {'white_concrete': 'quartz_block'}),        # stated by the user
+    ('pale_oak', 'Pale oak planks', {'white_concrete': 'pale_oak_planks'}),  # stated by the user
 ])
 HEADER_SWAP = 'Tall tower house, style O: swapping its white concrete'
 
@@ -510,7 +508,7 @@ def main():
     md = ['# Tall tower house: material and colour styles', '',
           'The ward\'s tall tower house (plot (2, 2)) with the same blocks in the same '
           'places, re-skinned by role in eighteen proposed styles (A to H, then I to R). '
-          'Every palette is a proposal (estimate), not yet chosen by Derek; weathering '
+          'Every palette is a proposal (estimate), not yet chosen; weathering '
           'mixes are estimates.', '',
           'Counts cover the shell: walls, quoins and bands, corbels, roof, plinth, '
           'floors, door, windows, banners, finials, chimney. The plot pad, the furniture, '

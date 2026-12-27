@@ -1,11 +1,11 @@
 # Tall tower house themes
 
-Derek asked for new styles for the tall tower house ("Different materials. Different
-colors"), then for all of them as themes with materials easy to swap. Every look is a
+Material and colour studies of the tall tower house, made into themes with material
+swaps. Every look is a
 generic Mason theme in `blockrender/mason/themes/`; `tall_tower_house_styles.py` builds
 the module exactly as the ward does and re-skins it from the theme (walls, quoins and band,
 corbels, roof, plinth, floors, door). Furniture, the stair and the plot pad stay as built.
-Every palette is a proposal; none is chosen yet.
+Every palette is a proposal, not yet chosen.
 
 | | Look | Theme file | Main blocks |
 |---|---|---|---|
