@@ -2,7 +2,7 @@
 the corner towers where the kits put them; Derek's clearance rule (every building and the
 sheep pens keep WALL_CLEARANCE open blocks to the curtain and every tower above ground, and
 no cellar reaches under them); 16 pens, one per colour, in the colour order, with their
-2-wide gates on the walkway; the 12 garden strips.
+an airlock vestibule (outer gate, vestibule, inner gate) for every pen; the 12 garden strips.
 
     python -m unittest scenes/jarngard/ward_dye/test_ward_dye.py
 """
@@ -42,13 +42,43 @@ class TestWardDye(unittest.TestCase):
         pg = RES['info']['pens']
         pens = [p for r in pg['rows'] for p in r['pens']]
         self.assertEqual(tuple(p['colour'] for p in pens), K.COLOURS)
-        w, g = RES['world'], RES['g']
         for p in pens:
-            for (x, z) in p['gate']:
-                self.assertEqual(w.blocks[(x, g, z)].name, K.FENCE_GATE)
             a, b, c, d = p['inside']
             self.assertEqual((b - a + 1, d - c + 1), (K.PEN_IN_X, K.PEN_PITCH - 1))
+            self.assertGreaterEqual(K.PEN_PITCH - 1, 4)                       # 4 inside along z or more
+            self.assertGreaterEqual(RES['info']['pen_grass'][p['colour']], 30)
         self.assertEqual(pg['walk'][1] - pg['walk'][0] + 1, K.WALK_W)
+
+    def test_airlocks(self):
+        """Every pen is entered through a vestibule: walkway -> outer gate -> vestibule -> inner
+        gate -> pen, the vestibule closed on every other side, never two gates side by side on
+        the walkway fence."""
+        pg = RES['info']['pens']
+        w, g = RES['world'], RES['g']
+        name = lambda c: w.blocks[(c[0], g, c[1])].name if (c[0], g, c[1]) in w.blocks else None
+        pens = {p['colour']: p for r in pg['rows'] for p in r['pens']}
+        self.assertEqual(len(pg['vestibules']), 8)
+        for v in pg['vestibules']:
+            self.assertEqual(len(v['cells']), K.VESTIBULE[0] * K.VESTIBULE[1])
+            self.assertEqual(name(v['outer']), K.FENCE_GATE)
+            for c in v['inner']:
+                self.assertEqual(name(c), K.FENCE_GATE)
+            cells = set(v['cells'])
+            for (x, z) in cells:
+                self.assertIsNone(name((x, z)))
+                for c in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                    if c not in cells:
+                        self.assertIn(name(c), (K.FENCE, K.FENCE_GATE), c)
+            self.assertIn(v['outer'], {(x + dx, z) for (x, z) in cells for dx in (-1, 1)})
+            for colour, c in zip(v['pens'], v['inner']):
+                p = pens[colour]
+                self.assertEqual(p['gate'], c)
+                self.assertTrue(any((c[0], c[1] + dz) in p['cells'] for dz in (-1, 1)), colour)
+        for p in pens.values():
+            self.assertIn('vestibule', p)
+        walkway_gates = sorted(v['outer'] for v in pg['vestibules'])
+        for (x, z), (x2, z2) in zip(walkway_gates, walkway_gates[1:]):
+            self.assertFalse(x == x2 and abs(z - z2) == 1)
 
     def test_garden(self):
         strips = RES['info']['strips']

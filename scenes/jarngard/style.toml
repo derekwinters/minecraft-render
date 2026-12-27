@@ -66,14 +66,14 @@ readme = "ward2/README.md"
 [[render]]
 id = "ward-dye"
 title = "Färgargården: the dye ward (proposal)"
-summary = "A 3 x 4 plot ward for everything made with dye: a dye garden of 2 x 8 strips across the front row, 16 sheep pens (one per colour) on the west two columns, the Dyehouse on two plots and the Kiln house on the back-east corner plot, every building and the pens kept 2 open blocks from the curtain and the corner towers."
+summary = "A 3 x 4 plot ward for everything made with dye: a dye garden of 2 x 8 strips across the front row, 16 sheep pens 9 x 4 inside (one per colour, an airlock vestibule per two pens) on the west two columns, the Dyehouse on two plots and the Kiln house on the back-east corner plot, every building and the pens kept 2 open blocks from the curtain and the corner towers."
 scene = ["ward_dye/ward_dye_scene.py"]
 outputs = [
   { glob = "out/ward_dye_plan.png", caption = "Top view, north (gate) at the bottom, east on the left: garden, pens, Dyehouse, Kiln house, lanes" },
   { glob = "out/ward_dye_iso_front.png", caption = "From outside the gate (north-west)" },
   { glob = "out/ward_dye_iso_back.png", caption = "From the back (south-east): the Kiln house in its corner" },
   { glob = "out/ward_dye_clearance.png", caption = "The east column from above: the 2-block gaps to the curtain and the back-east corner tower" },
-  { glob = "out/ward_dye_pens.png", caption = "The sheep pens' front end: entrance, walkway, 2-wide double gates" },
+  { glob = "out/ward_dye_pens.png", caption = "The sheep pens' front end: the walkway and the airlock gates (outer gate, vestibule, an inner gate into each of two pens)" },
 ]
 hero = "ward_dye_plan.png"
 readme = "ward_dye/README.md"

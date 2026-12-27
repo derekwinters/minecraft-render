@@ -7,7 +7,7 @@ ward_dye_kit.py; the constants here only say what to show.
     out/ward_dye_iso_front.png   the ward from outside the gate (north-west)
     out/ward_dye_iso_back.png    the ward from the back (south-east): the Kiln house in its corner
     out/ward_dye_clearance.png   top view of the east column with the clearances to the curtain and tower
-    out/ward_dye_pens.png        close-up: the sheep pens' front end, walkway, double gates
+    out/ward_dye_pens.png        close-up: the sheep pens' front end, walkway, airlock gates
 
 Every view is drawn world-true (castlekit/handed.py: the design frame mirrored in x).
 """
@@ -82,10 +82,9 @@ def main():
         L('Dye garden: spare strips (farmland)', (strips[9]['x'][0] + 1, g, 8.5), 'left'),
         L('Gate (front wall)', gate_pt, 'left'),
         L(f'Sheep pens: 16 colours, {K.PEN_IN_X} x {K.PEN_PITCH - 1} inside', (8, g + 1, pg['z_f'][4] + 2), 'right'),
-        L(f'{K.WALK_W}-wide walkway, 2-wide double gates', ((walk[0] + walk[1] + 1) / 2, g, pg['z_f'][6] + 2), 'right'),
-        L(f'Back yard (pens pulled back: {cl["Sheep pens"]["gap"]} clear of the tower)',
-          (10, g, pg['back_yard'][0] + 3), 'right'),
-        L(f'Pen entrance ({K.ENTRANCE} deep)', ((walk[0] + walk[1] + 1) / 2, g, K.PEN_AREA[2] + 1.5), 'right'),
+        L(f'{K.WALK_W}-wide walkway; an airlock vestibule per 2 pens', ((walk[0] + walk[1] + 1) / 2, g, pg['z_f'][6] + 2), 'right'),
+        L(f'Corner cut: fences {K.FENCE_CLEARANCE} clear of the back-west tower', (6, g, pg['z_f'][-1] - 0.5), 'right'),
+        L('Grass strip behind the pens', (24, g, pg['back_strip'][0] + 1.5), 'right'),
         L('Dye garden: 7 regrowing strips (rose bush .. cocoa)', (strips[2]['x'][0] + 1, g + 1, 8.5), 'right'),
         L('Gate path through the garden', ((K.GATE_PATH_X[0] + K.GATE_PATH_X[1] + 1) / 2, g, 10), 'right'),
     ]
@@ -112,7 +111,6 @@ def main():
         L(f'Kiln house: {kiln["gap"]} clear of the back-east tower and both curtains', kpt, 'left'),
         L('Back-east corner tower', (48, g + 14, 64), 'left'),
         L('Dyehouse, east wall: 2 clear of the curtain', (K.DYEHOUSE_AT[0] + 10, g + 6, K.DYEHOUSE_AT[1] + 20), 'right'),
-        L('Back yard behind the pens', (10, g, 57), 'left'),
         L('Back-west corner tower', (0, g + 14, 64), 'right'),
     ]
     render(tw, iso('back-left'), f'{OUT}/ward_dye_iso_back.png', labels=back, clip=under,
@@ -148,24 +146,29 @@ def main():
            scale=CLEAR_SCALE, style=st, compass=rose)
 
     # -------------------------------------------------- pens close-up
-    p0 = wrow['pens'][0]
-    p1 = erow['pens'][0]
+    p0, p1 = wrow['pens'][0], wrow['pens'][1]
+    pe = erow['pens'][0]
+    v0 = pg['vestibules'][0]
+    grass = res['info']['pen_grass']
     pl = [
-        L(f'White pen: {K.PEN_IN_X} x {K.PEN_PITCH - 1} inside, a water cauldron', ((p0['inside'][0] + p0['inside'][1]) / 2,
-                                                                               g + 1, p0['inside'][2] + 1), 'right'),
-        L('2-wide double gate on the walkway', (p0['gate'][0][0] + 0.5, g + 0.5, p0['gate'][0][1] + 1), 'right'),
-        L(f'West back fence x {K.PEN_X[0]}: 2 open blocks to the curtain', (K.PEN_X[0] + 0.5, g + 0.5, 30), 'right'),
-        L(f'Pen entrance, {K.ENTRANCE} deep', ((walk[0] + walk[1] + 1) / 2, g, K.PEN_AREA[2] + 1), 'left'),
-        L(f'{K.WALK_W}-wide walkway', ((walk[0] + walk[1] + 1) / 2, g, 24), 'left'),
-        L('Lime pen (east row starts lime)', ((p1['inside'][0] + p1['inside'][1]) / 2, g + 1, p1['inside'][2] + 1), 'left'),
+        L(f'White pen: {K.PEN_IN_X} x {K.PEN_PITCH - 1} inside, {grass["white"]} grass, a water cauldron',
+          ((p0['inside'][0] + p0['inside'][1]) / 2 - 2, g + 1, p0['inside'][2] + 1), 'right'),
+        L(f'Airlock vestibule, {K.VESTIBULE[0]} x {K.VESTIBULE[1]} inside', (v0['cells'][1][0] + 0.5, g, v0['cells'][1][1] + 0.5), 'right'),
+        L('Inner gates: one into each pen (white, light gray)', (v0['inner'][1][0] + 0.5, g + 0.5, v0['inner'][1][1] + 0.5), 'right'),
+        L(f'West back fence x {K.PEN_X[0]}: {K.FENCE_CLEARANCE} open blocks to the curtain', (K.PEN_X[0] + 0.5, g + 0.5, K.PEN_Z[0] + 0.5), 'right'),
+        L('Outer gate on the walkway fence', (v0['outer'][0] + 0.5, g + 0.5, v0['outer'][1] + 0.5), 'left'),
+        L(f'{K.WALK_W}-wide walkway, open to the lane', ((walk[0] + walk[1] + 1) / 2, g, K.PEN_Z[0] + 1), 'left'),
+        L('Lime pen (east row starts lime)', ((pe['inside'][0] + pe['inside'][1]) / 2, g + 1, pe['inside'][2] + 1), 'left'),
         L('Lantern on the walkway fence post', (erow['near'] + 0.5, g + 1.5, pg['z_f'][2] + 0.5), 'left'),
     ]
-    render(tw, iso('front-right', pitch=40), f'{OUT}/ward_dye_pens.png', labels=pl,
-           clip=H.clip({'x': (-3, 31), 'z': (14, 38), 'y': (g - 2, g + 3)}),
-           title='Färgargården: the sheep pens\' front end (from the north-west)',
-           note=(f'Pens pulled back from the plan v3 (4 x 11 inside, west row on the curtain) to keep {K.WALL_CLEARANCE} '
-                 f'open blocks to the west curtain and the back-west tower: {K.PEN_IN_X} x {K.PEN_PITCH - 1} inside, '
-                 f'fences x {K.PEN_X[0]}..{K.PEN_X[1]}, z {pg["z_f"][0]}..{pg["z_f"][-1]}.'),
+    render(tw, iso('front-right', pitch=50), f'{OUT}/ward_dye_pens.png', labels=pl,
+           clip=H.clip({'x': (-3, 31), 'z': (14, 34), 'y': (g - 2, g + 3)}),
+           title='Färgargården: the sheep pens\' front end, with the airlock gates (from the north-west)',
+           note=('USER: "double gate is the lock style entrance. so I can close one before opening another, in case a '
+                 'sheep follows me out."\nOne vestibule per two neighbouring pens: outer gate from the walkway, close it, '
+                 f'then the inner gate into either pen. Pens {K.PEN_IN_X} x {K.PEN_PITCH - 1} inside, '
+                 f'fences x {K.PEN_X[0]}..{K.PEN_X[1]}, z {pg["z_f"][0]}..{pg["z_f"][-1]}, '
+                 f'{K.FENCE_CLEARANCE} clear of the curtain and the towers.'),
            scale=PENS_SCALE, style=st, compass=rose)
 
 

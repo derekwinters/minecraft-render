@@ -64,50 +64,105 @@ REGROW = (('Rose bush', 'red', 'rose_bush'), ('Beetroot', 'red', 'beetroots'),
 COMPOSTERS = (27, 43, 13)   # PLAN: composters on the garden's back edge, east of the path
 LIGHT_POSTS = ((14, 13), (31, 13))   # ESTIMATE: two lanterns on posts at the garden's back edge
 
-# ---------------------------------------------------------------- sheep pens: plots (0..1, 1..3) (PLAN, pulled back)
+# ---------------------------------------------------------------- sheep pens: plots (0..1, 1..3) (PLAN)
 PEN_AREA = (2, 29, 18, 61)  # PLAN: usable x 2..29, z 18..61 (28 x 44)
+FENCE_CLEARANCE = 2         # ESTIMATE: fences stay 2 open blocks off the curtain and the towers
+#                             (USER: the 2-block rule is for buildings; the fences only have to
+#                             stay off the wall and the tower, kept at 2 for consistency)
 PEN_X = (4, 29)             # COUNT: west back fence x 4 (2 clear of the west curtain's inner face
-#                             x 1; the plan used the curtain itself as the west row's back side),
-#                             east back fence x 29 (the usable edge)
+#                             x 1), east back fence x 29 (the usable edge, on the lane)
+PEN_Z = (18, 58)            # COUNT: front fence z 18 on the lane's edge (no entrance apron: the
+#                             4-wide lane z 14..17 in front serves), back fence z 58 (3 clear of
+#                             the back curtain z 62; z 59..61 left as a grass strip)
+TOWER_BW = (3, 60)          # FILE: the back-west corner tower's inner corner (x <= 3, z >= 60).
+#                             Only the last west pen's back corner comes near it, so only that
+#                             corner is cut back to keep FENCE_CLEARANCE (2 cells less grass)
 WALK_W = 4                  # USER: 4-wide walkway down the middle
-PEN_IN_X = 9                # COUNT: (26 - 4 fences - 4 walkway) / 2 = 9 inside across (plan: 11)
-ENTRANCE = 3                # USER: 3-deep entrance at the front end (z 18..20)
-PEN_PITCH = 4               # COUNT: fences every 4 (3 inside along z; plan: 5, 4 inside). The
-#                             back-west corner tower's north face is z 60 (x <= 3), so with the
-#                             2-block rule the west row's fences stop at z 57; 8 pens at pitch 5
-#                             after the 3-deep entrance would end at z 61
+PEN_IN_X = 9                # COUNT: (26 - 4 fences - 4 walkway) / 2 = 9 inside across
+PEN_PITCH = 5               # COUNT: fences every 5, 4 inside along z: 8 pens from z 18 to z 58
 PENS_PER_ROW = 8            # USER: 16 colours, two rows of 8
-GATE_W = 2                  # USER: 2-wide double gates on the walkway
+# The "double gate" is an airlock (USER, verbatim: "double gate is the lock style entrance. so I
+# can close one before opening another, in case a sheep follows me out."). One vestibule is shared
+# by two neighbouring pens: on the fence between them, at the walkway, 1 wide x 2 deep inside
+# (ESTIMATE), with ONE outer gate on the walkway fence and an inner gate into each of the two pens.
+# It costs each pen 2 cells (its inner gate and the fence beside it); a 1 x 1 vestibule would cost
+# the same, because its inner gates need the same fence beside them, so the 2-deep one gives room
+# to step in with a sheep on a lead.
+VESTIBULE = (1, 2)          # ESTIMATE: inside, wide (along z) x deep (along x, into the row)
 FENCE = 'spruce_fence'
 FENCE_GATE = 'spruce_fence_gate'
 PEN_SHEEP = 2               # ESTIMATE: sheep drawn per pen (Derek: 2 to 8 per colour)
-PEN_LAMPS_EVERY = 2         # ESTIMATE: a lantern on the walkway-side fence post of every 2nd pen
+PEN_LAMPS_EVERY = 2         # ESTIMATE: a lantern on the walkway fence post of every 2nd divider
+#                             (the dividers without a vestibule)
 
 # ---------------------------------------------------------------- buildings on the east column (PLAN, cleared)
 DYEHOUSE_AT = (DK.WARD_X0, DK.WARD_Z0)   # PLAN: x 34, z 18 (plots (2, 1) + (2, 2))
 KILN_AT = (KK.WARD_X0, KK.WARD_Z0)       # PLAN: x 34, z 50 (plot (2, 3))
 
 
+def _too_near_tower(x, z):
+    """True if a fence on (x, z) would come closer than FENCE_CLEARANCE to the back-west tower."""
+    tx, tz = TOWER_BW
+    return max(max(0, x - tx), max(0, tz - z)) - 1 < FENCE_CLEARANCE
+
+
 def pen_geometry():
-    """Fences, gates and pens of the two rows (ward design x, z)."""
+    """Fences, airlock vestibules, gates and pens of the two rows (ward design x, z).
+
+    Each pen: colour, rect (its fence rectangle before any cut), cells (the grass inside),
+    gate (its inner gate), vestibule (index into vestibules). Each vestibule: cells, outer
+    (the gate on the walkway fence), inner (the two inner gates), pens."""
     x0, x1 = PEN_X
     wf = x0 + 1 + PEN_IN_X                    # west row's walkway fence (x 14)
     walk = (wf + 1, wf + WALK_W)              # walkway x 15..18
     ef = walk[1] + 1                          # east row's walkway fence (x 19)
     assert ef + PEN_IN_X + 1 == x1, (ef, x1)
-    z_f = [PEN_AREA[2] + ENTRANCE + PEN_PITCH * n for n in range(PENS_PER_ROW + 1)]
-    rows = []
+    z_f = [PEN_Z[0] + PEN_PITCH * n for n in range(PENS_PER_ROW + 1)]
+    assert z_f[-1] == PEN_Z[1], z_f
+    rows, vests, fences, gates = [], [], set(), set()
     for r, (near, far, cols) in enumerate(((wf, x0, COLOURS[:8]), (ef, x1, COLOURS[8:]))):
         lo, hi = min(near, far), max(near, far)
+        s = -1 if near > far else 1           # into the row from the walkway
         pens = []
         for n in range(PENS_PER_ROW):
             za, zb = z_f[n], z_f[n + 1]
-            gate = [za + 1 + k for k in range(GATE_W)]
-            pens.append(dict(colour=cols[n], fence=(lo, hi, za, zb), inside=(lo + 1, hi - 1, za + 1, zb - 1),
-                             gate=[(near, z) for z in gate]))
+            cells = {(x, z) for x in range(lo + 1, hi) for z in range(za + 1, zb)}
+            pens.append(dict(colour=cols[n], rect=(lo, hi, za, zb), cells=cells))
+        for n in range(1, PENS_PER_ROW, 2):   # a vestibule on every 2nd divider
+            zf = z_f[n]
+            vc = [(near + s * k, zf) for k in range(1, VESTIBULE[1] + 1)]
+            inner = [(near + s, zf - 1), (near + s, zf + 1)]
+            side = [(near + s * k, zf + d) for k in range(2, VESTIBULE[1] + 1) for d in (-1, 1)]
+            for pn, cell in ((n - 1, inner[0]), (n, inner[1])):
+                p = pens[pn]
+                p['cells'] -= set(inner) | set(side)
+                p['gate'] = cell
+                p['vestibule'] = len(vests)
+            vests.append(dict(cells=vc, outer=(near, zf), inner=inner, pens=(cols[n - 1], cols[n]),
+                              row=r))
+        for p in pens:                        # keep the fences off the back-west tower
+            p['cells'] = {(x, z) for (x, z) in p['cells']
+                          if not any(_too_near_tower(x + dx, z + dz)
+                                     for dx in (-1, 0, 1) for dz in (-1, 0, 1))}
         rows.append(dict(near=near, far=far, lo=lo, hi=hi, pens=pens))
-    return dict(walk=walk, z_f=z_f, rows=rows, entrance=(PEN_AREA[2], z_f[0] - 1),
-                back_yard=(z_f[-1] + 1, PEN_AREA[3]))
+    inside = set().union(*(p['cells'] for r in rows for p in r['pens']))
+    open_ = inside | {c for v in vests for c in v['cells']}
+    for (x, z) in inside:                     # the fence: every cell round the grass (8 ways)
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                c = (x + dx, z + dz)
+                if c not in open_:
+                    fences.add(c)
+    for v in vests:
+        gates.add(v['outer'])
+        gates.update(v['inner'])
+    fences -= gates
+    for r in rows:
+        for p in r['pens']:
+            p['inside'] = (min(c[0] for c in p['cells']), max(c[0] for c in p['cells']),
+                           min(c[1] for c in p['cells']), max(c[1] for c in p['cells']))
+    return dict(walk=walk, z_f=z_f, rows=rows, vestibules=vests, fences=fences, gates=gates,
+                back_strip=(z_f[-1] + 1, PEN_AREA[3]))
 
 
 # ================================================================= the ward
@@ -207,32 +262,37 @@ def garden(w, g, info):
 def pens(w, g, info):
     pg = pen_geometry()
     wx0, wx1 = pg['walk']
-    a, b, c, d = PEN_AREA
-    w.fill(wx0, g - 1, c, wx1, g - 1, pg['back_yard'][1] - 2, 'dirt_path')   # walkway
-    w.fill(PEN_X[0], g - 1, c, PEN_X[1], g - 1, pg['entrance'][1], 'dirt_path')  # entrance
+    w.fill(wx0, g - 1, PEN_Z[0], wx1, g - 1, PEN_Z[1], 'dirt_path')   # walkway
+    for (x, z) in pg['fences']:
+        w.put(x, g, z, FENCE)
+    for v in pg['vestibules']:
+        x, z = v['outer']
+        w.put(x, g, z, FENCE_GATE, facing='+x')            # on the walkway fence (runs along z)
+        for (x, z) in v['inner']:
+            w.put(x, g, z, FENCE_GATE, facing='+z')        # in a short fence along x
+        for (x, z) in [v['outer']] + v['cells'] + v['inner']:
+            w.put(x, g - 1, z, 'dirt_path')
     for r in pg['rows']:
+        inward = 1 if r['far'] == r['lo'] else -1
         for p in r['pens']:
-            lo, hi, za, zb = p['fence']
-            for x in range(lo, hi + 1):
-                for z in (za, zb):
-                    w.put(x, g, z, FENCE)
-            for z in range(za, zb + 1):
-                for x in (lo, hi):
-                    w.put(x, g, z, FENCE)
-            for (x, z) in p['gate']:
-                w.put(x, g, z, FENCE_GATE, axis='z', facing='+x')
-                w.put(x, g - 1, z, 'dirt_path')
             ia, ib, ic, idd = p['inside']
             sheep = 'sheep' if p['colour'] == 'white' else 'black_sheep' if p['colour'] == 'black' \
                 else f"{p['colour']}_sheep"
             for k in range(PEN_SHEEP):
-                w.put(ia + 2 + 4 * k, g, ic + 1, sheep, facing='+z' if k else '-z')
-            w.put(ib - 1, g, ic, 'water_cauldron')                 # a drink at the far end
+                w.put(ia + 2 + 4 * k, g, ic + 2, sheep, facing='+z' if k else '-z')
+            cz = idd if (r['far'] + inward, idd) in p['cells'] else ic
+            p['cauldron'] = (r['far'] + inward, cz)
+            w.put(p['cauldron'][0], g, cz, 'water_cauldron')   # a drink at the back fence
     for k, z in enumerate(pg['z_f']):
         if k % PEN_LAMPS_EVERY == 0:
             for r in pg['rows']:
                 w.put(r['near'], g + 1, z, 'lantern')
     info['pens'] = pg
+    def grass(x, z):                          # a grass block with nothing on it but sheep
+        top = w.blocks.get((x, g, z))
+        return w.blocks[(x, g - 1, z)].name == 'grass_block' and (top is None or top.name.endswith('sheep'))
+    info['pen_grass'] = {p['colour']: sum(grass(x, z) for (x, z) in p['cells'])
+                         for r in pg['rows'] for p in r['pens']}
 
 
 def build(modules=True):
