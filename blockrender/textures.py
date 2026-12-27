@@ -1171,6 +1171,10 @@ def blue_banner(half='upper'):
     return banner((44, 64, 140), (226, 222, 206), half, 'blue_banner')
 
 
+def black_banner(half='upper'):
+    return banner((28, 28, 32), (226, 222, 206), half, 'black_banner')
+
+
 def barrel_side():
     """Upright staves with two dark iron hoops."""
     rng = rng_for('barrel_side')
