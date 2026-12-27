@@ -6,7 +6,9 @@ The `build` command (cli.py) never reads a building file itself: it asks
 `.mason.yml`) both go to `compile_file`, which picks the reader from the
 name. Another format is one more entry mapping its ending to a function
 that returns a Build. A folder holding both `x.mason` and its YAML twin
-`x.mason.yaml` builds only `x.mason` (the twin builds the same blocks).
+`x.mason.yaml` builds only one of them (the twin builds the same blocks):
+`x.mason`, unless `to-mason` wrote it from the YAML (to_mason.py), when
+the YAML is the source and is built.
 
 `settings(path)` gives what the pictures need beyond the building: its
 output name, title, views, extra labels and an optional comparison. They
@@ -77,12 +79,16 @@ def sources(target):
     """The building files a path names: the file itself, or every file a
     loader reads in a folder (not its subfolders), sorted by name. In a
     folder, a YAML file beside a .mason file of the same stem is its twin
-    and is left out, so each building is built once."""
+    and is left out, so each building is built once; but a .mason that
+    `to-mason` wrote from its YAML is the twin, and the YAML is built."""
     if os.path.isdir(target):
+        from .to_mason import written_by_to_mason
         found = sorted({p for p in glob.glob(os.path.join(target, '*.mason*')) if ending(p)},
                        key=lambda p: os.path.basename(p))
-        lines = {stem(p) for p in found if ending(p) == '.mason'}
-        return [p for p in found if ending(p) == '.mason' or stem(p) not in lines]
+        yamls = {stem(p) for p in found if ending(p) != '.mason'}
+        twins = {p for p in found if ending(p) == '.mason' and stem(p) in yamls and written_by_to_mason(p)}
+        lines = {stem(p) for p in found if ending(p) == '.mason' and p not in twins}
+        return [p for p in found if p not in twins and (ending(p) == '.mason' or stem(p) not in lines)]
     if not os.path.isfile(target):
         raise MasonError(f'{target}: no such file or folder')
     return [target]

@@ -26,6 +26,7 @@ a slot for its value. A slot is
     {b}      a block                       'block: oak'       <- 'oak'
     {p}      a wall or corner              'wall: front and left'
     {then}   blocks bottom up: a list      'topped with: [iron blocks, beacons]'
+    {each}   things in turn: a list        'goods: [barrels, hay]'    <- 'barrels and hay'
     {style}  a roof's style                'style: gable'
     {~re}    words matching a pattern
 
@@ -65,6 +66,7 @@ KINDS = {   # a slot's kind -> (its pattern, the words a list of it is joined wi
     'b': (r'[^,]+?', ''),
     'p': (rf'(?:{_ONE}(?:(?:, | and ){_ONE})*(?: upstairs)?|every corner|both ends|each side|the front corners|middle)', ''),
     'then': (r'[^,]+?', 'then'),
+    'each': (r'[^,]+?', 'each'),    # 'barrels and hay': no comma, the line's parts are split by them
     'style': ('(?:' + '|'.join(sorted((*ROOF_STYLES, *ROOF_SAME_AS), key=len, reverse=True)) + ')', ''),
 }
 _SLOT = re.compile(r'\{([^{}]*)\}')
@@ -84,11 +86,11 @@ def _and(items):
 
 
 def _join(items, joiner):
-    return _and(items) if joiner == 'and' else ' then '.join(items)
+    return _and(items) if joiner == 'and' else ' and '.join(items) if joiner == 'each' else ' then '.join(items)
 
 
 def _split(text, joiner):
-    return re.split(r', | and ', text) if joiner == 'and' else text.split(' then ')
+    return re.split(r', | and ', text) if joiner == 'and' else text.split(' and ' if joiner == 'each' else ' then ')
 
 
 @dataclass
@@ -243,7 +245,7 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
               flag(WEATHERED), P('corbels', 'on {t} corbels'), P('panels', 'panels recessed {t}'),
               P('plate', '{t} plate'), P('plinth', 'with a plinth = yes'), BLOCK],
     'corners': [P('upstairs', '{t} upstairs'), flag(STANDING_OUT), P('every other row', 'every other row'),
-                P('quoins', 'quoins {t}'), P('block', '{b}', '{~[a-z ]+ on [a-z ]+}')],
+                P('quoins', 'quoins', 'quoins {t}'), P('block', '{b}', '{~[a-z ]+ on [a-z ]+}')],
     'floor': [THICK, P('under the roof', 'under the roof', '{t} under the roof'), P('upstairs', '{t} upstairs'), BLOCK],
     'door': [WIDE, MOVE, flag(ARCHED), P('wall', '{p}'), BLOCK],
     'windows': [P('per wall', '{n} per wall'), P('per wall upstairs', '{n} per wall upstairs'),
@@ -313,7 +315,7 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
                      P('portcullis', 'portcullis', 'portcullis lowered = lowered'), P('arch ring', '{t} arch ring'),
                      P('keystones', '{t} keystones'), P('springers', '{t} springers'), P('doors', 'doors {n} in')],
     'fountain': [WIDE, DEEP, LEFT, FRONT, COPING, BLOCK],
-    'stores': [WIDE, DEEP, LEFT, FRONT, P('stacked', 'stacked {n} high'), P('goods', '{t}')],
+    'stores': [WIDE, DEEP, LEFT, FRONT, P('stacked', 'stacked {n} high'), P('goods', '{t}', '{each}')],
     'lantern posts': [P('left', 'at {ns} from left'), P('front', 'at {ns} from front'), BLOCK],
     'plots': [WIDE, DEEP, LEFT, FRONT, P('path every', 'a path every {n} plots'), P('crops[]', '{t}')],
     'pens': [WIDE, P('deep', '{n} deep', '{ns} deep'), LEFT, FRONT, P('gates', 'gates on the {t}')],
@@ -415,7 +417,7 @@ def text_of(word, pairs, parts=None):
 
 
 # ------------------------------------------------------------------ examples, for messages
-SAMPLE = {'n': '2', 'ns': '[3, 8]', 'b': 'stone bricks', 'p': 'front', 'then': '[iron blocks, beacons]',
+SAMPLE = {'n': '2', 'ns': '[3, 8]', 'b': 'stone bricks', 'p': 'front', 'then': '[iron blocks, beacons]', 'each': '[barrels, hay]',
           'style': 'gable'}
 
 

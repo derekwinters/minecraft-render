@@ -22,6 +22,8 @@ from blockrender.mason.check import check_text                         # noqa: E
 from blockrender.mason.__main__ import main as mason_main              # noqa: E402
 from blockrender.mason.words import parse                              # noqa: E402
 from blockrender.mason.yaml_form import WRITTEN, parse_yaml, to_yaml            # noqa: E402
+from blockrender.mason.to_mason import WRITTEN as WRITTEN_MASON, to_mason          # noqa: E402
+from blockrender.mason.load import sources                                         # noqa: E402
 from blockrender.mason.yaml_subset import Mapping, Scalar, Sequence, YamlError, load   # noqa: E402
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
@@ -260,13 +262,93 @@ class EveryTwin(unittest.TestCase):
 
     def test_written_twins_are_to_yamls_text(self):
         written = [f for f in TWINS if WRITTEN in open(f + '.yaml', encoding='utf-8').read()]
-        self.assertTrue({f for f in TWINS if f'{os.sep}greymantle{os.sep}' in f} <= set(written))
+        yaml_first = {f for f in TWINS if WRITTEN_MASON in open(f, encoding='utf-8').read()}
+        self.assertTrue({f for f in TWINS if f'{os.sep}greymantle{os.sep}' in f} - yaml_first <= set(written))
         for path in written:
             with self.subTest(os.path.relpath(path, ROOT)):
                 text = open(path, encoding='utf-8').read()
                 self.assertEqual(to_yaml(text, os.path.basename(path)), open(path + '.yaml', encoding='utf-8').read(),
                                  f'stale: python -m blockrender.mason to-yaml {os.path.relpath(path, ROOT)} '
                                  f'-o {os.path.relpath(path, ROOT)}.yaml')
+
+
+YAML_FIRST = sorted(f for f in TWINS if WRITTEN_MASON in open(f, encoding='utf-8').read())
+
+
+class ToMason(unittest.TestCase):
+    """`to-mason` (to_mason.py): a building written first in YAML gets its
+    .mason twin, the same facts and blocks; a twin it wrote is exactly what
+    it writes now, and a folder builds the YAML, the source."""
+
+    def test_the_bakery_is_written_yaml_first(self):
+        self.assertIn(os.path.join(ROOT, 'scenes', 'greymantle', 'bakery', 'bakery.mason'), YAML_FIRST)
+
+    def test_yaml_first_twins_are_to_masons_text(self):
+        for path in YAML_FIRST:
+            with self.subTest(os.path.relpath(path, ROOT)):
+                text = open(path + '.yaml', encoding='utf-8').read()
+                self.assertEqual(to_mason(text, os.path.basename(path) + '.yaml'),
+                                 open(path, encoding='utf-8').read(),
+                                 f'stale: python -m blockrender.mason to-mason {os.path.relpath(path, ROOT)}.yaml '
+                                 f'-o {os.path.relpath(path, ROOT)}')
+
+    def test_every_yaml_file_reads_the_same_as_its_lines(self):
+        """Every .mason.yaml in the repo, written as Mason lines and read
+        back: the same facts (each value the text its mapping stands for)."""
+        files = sorted(glob.glob(os.path.join(ROOT, 'scenes', '**', '*.mason.yaml'), recursive=True))
+        self.assertGreater(len(files), 40)
+        for path in files:
+            with self.subTest(os.path.relpath(path, ROOT)):
+                text = open(path, encoding='utf-8').read()
+                src = os.path.basename(path)
+                self.assertEqual(said(parse(to_mason(text, src), src.removesuffix('.yaml'))),
+                                 said(parse_yaml(text, src)))
+
+    def test_notes_are_carried(self):
+        text = ('# A shed.\n'
+                'site: 1x1 chunks   # one plot\n'
+                'buildings:\n'
+                '  - name: house\n'
+                '    # the size\n'
+                '    box: {wide: 5, deep: 4, tall: 3}\n'
+                '    roof:\n'
+                '      style: gable   # the ridge along x\n'
+                '      block: oak\n'
+                '  - name: shed\n'
+                '    at: back left    # a corner\n'
+                '    box: 3 wide, 2 deep, 3 tall\n')
+        self.assertEqual(to_mason(text, 'h.mason.yaml'),
+                         '# A shed.\n'
+                         f'# Written from h.mason.yaml {WRITTEN_MASON}.\n'
+                         'site: 1x1 chunks                     # one plot\n'
+                         '\n'
+                         '# the size\n'
+                         'box: 5 wide, 4 deep, 3 tall\n'
+                         'roof: gable, oak                     # the ridge along x\n'
+                         '\n'
+                         'shed at: back left                   # a corner\n'
+                         'shed box: 3 wide, 2 deep, 3 tall\n')
+
+    def test_a_folder_builds_the_yaml_of_a_yaml_first_twin(self):
+        for path in YAML_FIRST:
+            got = sources(os.path.dirname(path))
+            self.assertIn(path + '.yaml', got)
+            self.assertNotIn(path, got)
+
+    def test_check_names_stale_twins(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, 'h.mason.yaml')
+            with open(src, 'w', encoding='utf-8') as f:
+                f.write('buildings:\n  - box: {wide: 5, deep: 4, tall: 3}\n')
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(mason_main(['to-mason', src, '-o', src.removesuffix('.yaml')]), 0)
+                self.assertEqual(mason_main(['to-mason', '--check', d]), 0)
+            with open(src, 'a', encoding='utf-8') as f:
+                f.write('    storeys: 2\n')
+            with redirect_stdout(out):
+                self.assertEqual(mason_main(['to-mason', '--check', d]), 1)
+            self.assertIn('stale', out.getvalue())
 
 
 class StartHere(unittest.TestCase):
@@ -377,6 +459,7 @@ STRUCTURED = (   # (a word's Mason line, the same line as a YAML mapping of its 
      'walls:\n  block: stone bricks\n  foot: cobblestone 2 high\n  thick: 3\n'
      '  band: {block: polished diorite, at: the upper floor}\n  weathered: yes'),
     ('corners: stone bricks, oak logs upstairs', 'corners: {block: stone bricks, upstairs: oak logs}'),
+    ('corners: polished diorite, quoins', 'corners: {block: polished diorite, quoins: yes}'),
     ('floor: spruce, 1 thick, stone bricks under the roof',
      'floor: {block: spruce, thick: 1, under the roof: stone bricks}'),
     ('door: front, oak, 2 wide, 1 left of the middle, arched',
@@ -433,6 +516,18 @@ class Structured(unittest.TestCase):
                 y = 'site: 1x1 chunks\n' + mapping + '\nbuildings:\n  - name: house\n' + BOX
                 m = 'site: 1x1 chunks\n' + line + '\nbox: 9 wide, 7 deep, 5 tall\nstoreys: 2\n'
                 self.assertEqual(said(parse_yaml(y, 'h.mason.yaml')), said(parse(m, 'h.mason')))
+
+    def test_goods_as_a_list(self):
+        """The stores' goods as a list, each in turn: 'goods: [barrels, hay]'
+        is 'barrels and hay'; the text still reads, and to-yaml keeps it."""
+        m = 'site: 1x1 chunks\nstores: 2 wide, 2 deep, 2 from left, 2 from front, barrels and hay\nbox: 5 wide, 4 deep, 3 tall\n'
+        for goods in ('[barrels, hay]', 'barrels and hay'):
+            y = ('site: 1x1 chunks\nstores: {wide: 2, deep: 2, left: 2, front: 2, goods: ' + goods + '}\n'
+                 'buildings:\n  - box: {wide: 5, deep: 4, tall: 3}\n')
+            with self.subTest(goods):
+                self.assertEqual(said(parse_yaml(y, 'h.mason.yaml')), said(parse(m, 'h.mason')))
+                self.assertEqual(blocks(compile_text(y, 'h.mason.yaml')), blocks(compile_text(m, 'h.mason')))
+        self.assertIn('goods: barrels and hay', to_yaml(m))
 
     def test_to_yaml_writes_these_mappings(self):
         """to-yaml splits each line into the parts above (on one line or a

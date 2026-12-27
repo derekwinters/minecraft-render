@@ -5,6 +5,8 @@
         [--no-exports] [--force] [--list] [--debug]
     python -m blockrender.mason to-yaml house.mason [-o house.mason.yaml] [--debug]
     python -m blockrender.mason to-yaml --check <file-or-folder> [more ...]
+    python -m blockrender.mason to-mason house.mason.yaml [-o house.mason] [--debug]
+    python -m blockrender.mason to-mason --check <file-or-folder> [more ...]
     python -m blockrender.mason render house.mason [--swap "OLD=NEW" ...] [--view iso|front|...] [-o out.png]
 
 Every file is checked first (check.py): each mistake in every file is
@@ -21,6 +23,9 @@ A building file is Mason lines (`.mason`) or Mason's YAML form
 `to-yaml --check` writes nothing: it names each `.mason.yaml` twin that
 `to-yaml` wrote (of the files named, or under the folders) and that is
 not what it writes now, and exits 1 if there is one.
+`to-mason` goes the other way, for a building written first in YAML: it
+writes the `.mason` twin of a `.mason.yaml` file (to_mason.py), and
+`to-mason --check` names each twin it wrote that is stale.
 A folder means every building file in it, a YAML twin of a .mason file
 left out. For each building file `build` writes, with no script of its own:
 
@@ -61,6 +66,7 @@ from .pictures import draw, plan, select
 from .check import MasonErrors, check_file
 from .reading import MasonError
 from .yaml_form import WRITTEN, to_yaml
+from . import to_mason as mason_form
 
 FORMATS = ('litematic', 'nbt', 'html')
 CACHE = '_mason'                 # <out>/_mason/<name>.json: the key of each output written
@@ -280,6 +286,29 @@ def _to_yaml(a):
     return 0
 
 
+def _to_mason(a):
+    """`to-mason`: a .mason.yaml file's Mason lines (to_mason.py), which
+    build the same blocks; with --check, the twins that are not those lines."""
+    if a.check:
+        stale = mason_form.stale_twins(a.file)
+        for twin in stale:
+            print(f'{os.path.relpath(twin)}: stale; write it again with: python -m blockrender.mason to-mason '
+                  f'{os.path.relpath(twin)}.yaml -o {os.path.relpath(twin)}')
+        return 1 if stale else 0
+    if len(a.file) != 1:
+        raise MasonError('to-mason writes one file at a time (or give --check to check several)')
+    path = a.file[0]
+    checked(path)
+    with open(path, encoding='utf-8') as f:
+        text = mason_form.to_mason(f.read(), os.path.basename(path))
+    if a.out:
+        with open(a.out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
 def _render(a):
     """`render`: one view of one file, no labels, with any `--swap`s after the file's own."""
     from .. import Style, iso, ortho, render
@@ -314,7 +343,8 @@ def _build(a):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='python -m blockrender.mason',
                                  description='Build the pictures, the 3D viewer and the schematics of Mason '
-                                             'files, write a .mason file in its YAML form, or render one view.')
+                                             'files, write a .mason file in its YAML form or a YAML file as '
+                                             'Mason lines, or render one view.')
     sub = ap.add_subparsers(dest='cmd', required=True)
     bp = sub.add_parser('build', help='build every output of a building file or a folder of them')
     bp.add_argument('targets', nargs='+', help='a building file (.mason, .mason.yaml) or a folder of them')
@@ -331,6 +361,12 @@ def main(argv=None):
     tp.add_argument('--check', action='store_true',
                     help='write nothing; list each .mason.yaml twin that is not what to-yaml writes, exit 1 if any')
     tp.set_defaults(run=_to_yaml)
+    mp = sub.add_parser('to-mason', help="write a .mason.yaml file's Mason lines (its .mason twin)")
+    mp.add_argument('file', nargs='+', help='the .mason.yaml file (with --check: files or folders)')
+    mp.add_argument('-o', '--out', help='write to this file (a .mason), not to the screen')
+    mp.add_argument('--check', action='store_true',
+                    help='write nothing; list each .mason twin to-mason wrote that is stale, exit 1 if any')
+    mp.set_defaults(run=_to_mason)
     rp = sub.add_parser('render', help='build a building file and draw one view of it, with no labels')
     rp.add_argument('file', help='the .mason (or .mason.yaml) file')
     rp.add_argument('--swap', action='append', default=[], metavar='"OLD=NEW"',
@@ -339,7 +375,7 @@ def main(argv=None):
     rp.add_argument('--view', default='iso', choices=('iso', 'front', 'back', 'left', 'right', 'top'))
     rp.add_argument('-o', '--out', help='the PNG to write (default out/<file>_<view>.png)')
     rp.set_defaults(run=_render)
-    for p in (bp, tp, rp):
+    for p in (bp, tp, mp, rp):
         p.add_argument('--debug', action='store_true', help='show the Python traceback of an error')
     a = ap.parse_args(argv)
     try:

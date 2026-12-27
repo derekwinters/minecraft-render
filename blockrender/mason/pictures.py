@@ -8,8 +8,9 @@ standard (the default set):
     iso      the isometric view from the front corner on the side with
              the wing, the side door or another building
     rear     the isometric view from behind, when there is something to
-             see there: a back door, a chimney at the back, a shed roof,
-             a wing, or a building behind the house
+             see there: a back door, a chimney at the back (the house's
+             or another building's), a shed roof, a wing, or a building
+             behind the house
     front    the front elevation with rulers
     section  the cut across the box, seen from the front (through a
              hearth in a side wall, else through the middle), for a box
@@ -96,7 +97,8 @@ def wants_rear(b, every=False):
     back_door = b.door is not None and ('back' in b.door.at or 'back' in b.door.up)
     behind = any(o.box.z0 >= b.box.z1 for o in T.placed(b))
     back_door = back_door or any(o.door and 'back' in o.door.at for o in b.others.values())
-    return bool((b.chimney and b.chimney.back) or shed or b.wing or back_door or behind
+    chimney = any(getattr(o, 'chimney', None) and o.chimney.back for o in (b, *b.others.values()))
+    return bool(chimney or shed or b.wing or back_door or behind
                 or (every and b.box.weathered))
 
 
