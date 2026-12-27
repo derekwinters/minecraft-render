@@ -604,7 +604,7 @@ readme = "watch-tower/README.md"
 id = "cliff-dock"
 title = "Cliff dock"
 summary = "A four-slip dock at the foot of a 7-high cliff, a stairway cut into the face and a boathouse with a hoist on top."
-scene = ["cliff-dock/cliff_dock.py", "cliff-dock/export_dock.py"]
+scene = ["cliff-dock/cliff_dock.py", "cliff-dock/export_dock.py", "cliff-dock/cliff_dock_lettering.py"]
 outputs = [
   { glob = "out/cliff_dock_iso_water.png", caption = "From the water side (front-left)" },
   { glob = "out/cliff_dock_iso_land.png", caption = "From the clifftop (back-left)" },
@@ -621,6 +621,17 @@ exports = [
   "out/cliff_dock/cliff_dock_placement.txt",
 ]
 readme = "cliff-dock/README.md"
+
+[[module.variants]]
+id = "lettering"
+title = "Järngård lettering"
+summary = "JÄRNGÅRD in 4-high polished blackstone capitals inlaid flush in a flat stone panel on the cliff face east of the foot tunnel (proposal; the cliff runs 7 further east than the base render so the word fits)."
+outputs = [
+  { glob = "out/cliff_dock_lettering_iso.png", kind = "view", caption = "From the water side, with JÄRNGÅRD on the cliff face" },
+  { glob = "out/cliff_dock_lettering_front.png", kind = "view", caption = "Front elevation from the water, in-game Y" },
+  { glob = "out/cliff_dock_lettering_closeup.png", kind = "view", caption = "The lettered wall face-on: 4-high capitals, umlaut dots and the Å ring in the two rows above" },
+]
+hero = "cliff_dock_lettering_iso.png"
 
 # Ship options for the cliff dock's crane berth: a design study. G1 (dark oak,
 # pirate-flag sail) is the chosen ship, so it is the hero and its exports come
