@@ -9,12 +9,11 @@ What D8's language is, and how it carries over:
 - verticals (the buttresses) are deepslate bricks, with B1's diorite long-and-short quoins
   over them (long, deepslate, short, deepslate, one row each);
 - the top: a diorite corbel line, a stone parapet course, deepslate on top (D8's rail).
-So on the corner tower and the gatehouse:
-- each exposed corner becomes a deepslate pier with diorite long-and-short quoins (long:
-  the corner and the block beside it on the front or back face; short: the corner and the
-  block beside it on the side face), from over the foot to under the corbels;
+So on the corner tower and the gatehouse (revised: the user wants no deepslate or diorite
+on the tower corners):
+- the corners stay plain stone bricks with the style's weathering mix, like the wall face;
 - the diorite corbel rings and the stone parapet courses stay; the merlons on them turn
-  deepslate bricks;
+  deepslate bricks, as D8's deepslate top;
 - the gatehouse's deepslate tile roof comes off: its stone brick deck (row 11, the top of
   the gate block) is left flat and open, inside the existing parapet and merlons.
 
@@ -47,11 +46,7 @@ NAME = 'wall_round6'
 TILES = os.path.join(OUT, '_' + NAME)
 
 # ---------------------------------------------------------------- the corner tower (PROPOSAL)
-PIER = 'deepslate_bricks'   # PROPOSAL: the piers' block, as D8's buttresses
-QUOIN = 'polished_diorite'  # B1: the quoins' block (accent A)
-QUOIN_PATTERN = R3.B1_QUOIN_PATTERN   # B1: long, plain, short, plain; one row each
-TOWER_PIER_ROWS = (R2.QUOIN_FROM, R2.TOWER_BODY - 2)   # CODE: over the base course to under the
-#                                                        corbel ring (rows 1..11), as round 2's quoins
+TOWER_CORNERS = 'plain'     # USER, Dec 2026: no deepslate or diorite on the tower corners
 
 # ---------------------------------------------------------------- the gatehouse (COUNT from the castlekit module)
 GATE_BOX = (56, 71, -5, 7)  # CODE: the gatehouse's cells, design x and z from the field face
@@ -76,37 +71,10 @@ DECK_X = (48, 72)           # DERIVED (view only)
 TILE_SCALE = R2.TILE_SCALE
 
 
-def stoneish(b):
-    return b is not None and b.name in R4.DEEP
-
-
-def pier(w, corner, along_x, along_z, rows, y0, phase=None):
-    """A deepslate pier at corner (x, z) with diorite long-and-short quoins: on a 'long' row
-    the corner and the block along_x of it, on a 'short' row the corner and the block
-    along_z of it; plain rows deepslate. Only stone-brick blocks are touched. `phase`: the
-    row the pattern is counted from (rows[0] if None), so piers on one tower line up."""
-    x, z = corner
-    phase = rows[0] if phase is None else phase
-    for row in range(rows[0], rows[1] + 1):
-        y = y0 + row
-        kind = QUOIN_PATTERN[(row - phase) % len(QUOIN_PATTERN)]
-        if not stoneish(w.get(x, y, z)) and not (w.get(x, y, z) and w.get(x, y, z).name == QUOIN):
-            continue
-        if kind == 'stone':
-            w.put(x, y, z, PIER)
-            continue
-        w.put(x, y, z, QUOIN)
-        nx, nz = (x + along_x, z) if kind == 'long' else (x, z + along_z)
-        if stoneish(w.get(nx, y, nz)):
-            w.put(nx, y, nz, QUOIN)
-
-
 def corner_tower(s, c):
-    """D8's language on the corner tower: deepslate corner piers with B1's quoins, round 2's
-    band and slits, the machicolated head with its merlons in deepslate."""
+    """D8's top on the corner tower: plain stone corners (TOWER_CORNERS), round 2's band and
+    slits, the machicolated head with its merlons in deepslate."""
     x0, x1, z0, z1 = R2.TOWER_BOX
-    for x, z in ((x0, z0), (x1, z0), (x0, z1), (x1, z1)):
-        pier(c.world, (x, z), 1 if x == x0 else -1, 1 if z == z0 else -1, TOWER_PIER_ROWS, s.g)
     R2.tower_bands(s, c, R2.TOWER_BANDS[:1])
     R2.tower_slits(s, c)
     R2.machicolated_head(s, c)
@@ -128,8 +96,8 @@ def wall_and_tower(s):
 
 
 def gatehouse(s):
-    """A copy of the site whose gatehouse matches D8: no roof, a flat deck, deepslate corner
-    piers with quoins, deepslate merlons over stone parapet courses."""
+    """A copy of the site whose gatehouse matches D8: no roof, a flat deck, plain stone
+    corners, deepslate merlons over stone parapet courses."""
     s6 = copy.copy(s)
     ctx = World()
     ctx.blocks = dict(s.context.blocks)
@@ -145,13 +113,6 @@ def gatehouse(s):
             if ctx.get(x, g + GATE_DECK_ROW, z) is None:
                 ctx.put(x, g + GATE_DECK_ROW, z, 'stone_bricks')
     tz0, tz1 = GATE_TOWER_Z
-    for tx0, tx1 in GATE_TOWERS:                         # the flanking towers' front corners
-        for x in (tx0, tx1):
-            pier(ctx, (x, rz + tz0), 1 if x == tx0 else -1, 1, (1, GATE_TOWER_TOP), g)
-            pier(ctx, (x, rz + tz1), 1 if x == tx0 else -1, -1,      # back corners, over the deck
-                 (GATE_MERLON_ROW, GATE_TOWER_TOP), g, phase=1)
-    for x in (bx0, bx1):                                 # the gate block's back corners
-        pier(ctx, (x, rz + GATE_BLOCK_Z[1]), 1 if x == bx0 else -1, -1, (1, GATE_DECK_ROW - 1), g)
     towers = {(x, z) for a, b in GATE_TOWERS for x in range(a, b + 1)
               for z in range(rz + tz0, rz + tz1 + 1)}
     R4.deepen(ctx, [p for p in gate if p[1] == g + GATE_MERLON_ROW and (p[0], p[2]) not in towers])
@@ -179,8 +140,8 @@ def main():
     d8 = R5.VARIANTS[1][1](s)
     s6 = gatehouse(s)
     w = wall_and_tower(s6)
-    long = ('D8\'s wall; the corner tower and the gatehouse to match: deepslate corner piers with '
-            'diorite long-and-short quoins, deepslate merlons; the gatehouse roof off, a flat deck.')
+    long = ('D8\'s wall; the corner tower and the gatehouse to match: deepslate merlons over stone '
+            'parapets on diorite corbels, plain stone corners; the gatehouse roof off, a flat deck.')
     render(H.world(R2.assemble(s6, w)), R5.cam(), f'{OUT}/{NAME}_full.png',
            title='Round 6: D8 with the corner tower and the gatehouse to match',
            note=R2.note(s6, 'PROPOSAL: ' + long), style=Style(**R2.STYLE), scale=R5.FULL_SCALE)

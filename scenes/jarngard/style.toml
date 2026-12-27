@@ -110,7 +110,7 @@ outputs = [
   { glob = "out/wall_round5_d1_close.png", kind = "view", caption = "Round 5 (D1): the corner tower and two bays, closer" },
   { glob = "out/wall_round5_d8_close.png", kind = "view", caption = "Round 5 (D8): the corner tower and two bays, closer" },
   { glob = "out/wall_round5_d9_close.png", kind = "view", caption = "Round 5 (D9): the corner tower and two bays, closer" },
-  { glob = "out/wall_round6_full.png", kind = "view", caption = "Round 6, full render: D8's wall with the corner tower and the gatehouse to match (deepslate corner piers with diorite long-and-short quoins, deepslate merlons), the gatehouse roof replaced by a flat deck" },
+  { glob = "out/wall_round6_full.png", kind = "view", caption = "Round 6, full render: D8's wall with the corner tower and the gatehouse to match (deepslate merlons over stone parapets on diorite corbels, plain stone corners), the gatehouse roof replaced by a flat deck" },
   { glob = "out/wall_round6_vs_d8.png", caption = "Round 6 beside round 5's D8, one scale" },
   { glob = "out/wall_round6_tower_close.png", kind = "view", caption = "Round 6: the corner tower and two bays, closer" },
   { glob = "out/wall_round6_gate_close.png", kind = "view", caption = "Round 6: the gatehouse and the bay beside it, closer" },
