@@ -170,6 +170,8 @@ mockups draw the wall as built and ways to give it more life:
   buttresses with the rail (D8) or the whole top (D9).
 - **Round 6** (`wall_round6_scene.py`) carries D8, the user's pick, onto the corner tower
   and the gatehouse, and replaces the gatehouse roof with a flat deck.
+- **Round 7** (`wall_round7_scene.py`) is round 6 with the tower tops railed like the wall
+  instead of crenellated.
 
 Ward 1's ward file and the greymantle curtain are unchanged. Details and sources are in
 `wall_texture/README.md`.

@@ -65,13 +65,14 @@ readme = "ward2/README.md"
 # enchanting tower); round 3 (wall_round3_scene.py) draws four variations of round 2's B;
 # round 4 (wall_round4_scene.py) puts deepslate on the top of round 3's B1 (3D views only);
 # round 5 (wall_round5_scene.py) draws full renders of D1, D8 and D9; round 6
-# (wall_round6_scene.py) carries D8 onto the corner tower and the gatehouse.
+# (wall_round6_scene.py) carries D8 onto the corner tower and the gatehouse; round 7
+# (wall_round7_scene.py) rails the tower tops like the wall.
 # Code, constants and sources in wall_texture/.
 [[render]]
 id = "wall-texture"
 title = "Ward 1 front wall: texture and detailing mockups (proposal)"
-summary = "The ward 1 front curtain as built in game beside ways to give it more life. Round 1, turned down: a block mix, a fortress look and a gothic look. Round 2, from the greymantle buildings: diorite corbels and quoins, diorite pilasters with a sill course and tall slits, and the corner tower crowned like the enchanting tower, each shown beside the gatehouse and the enchanting tower. Round 3: four variations of B. Round 4: deepslate on the top of B1 (rail, lantern posts, parapet course, buttresses). Round 5: full renders of D1 and of the buttresses with the rail (D8) or the whole top (D9). Round 6: D8 with the corner tower and the gatehouse to match, the gatehouse roof replaced by a flat deck."
-scene = ["wall_texture/wall_texture_scene.py", "wall_texture/wall_round2_scene.py", "wall_texture/wall_round3_scene.py", "wall_texture/wall_round4_scene.py", "wall_texture/wall_round5_scene.py", "wall_texture/wall_round6_scene.py"]
+summary = "The ward 1 front curtain as built in game beside ways to give it more life. Round 1, turned down: a block mix, a fortress look and a gothic look. Round 2, from the greymantle buildings: diorite corbels and quoins, diorite pilasters with a sill course and tall slits, and the corner tower crowned like the enchanting tower, each shown beside the gatehouse and the enchanting tower. Round 3: four variations of B. Round 4: deepslate on the top of B1 (rail, lantern posts, parapet course, buttresses). Round 5: full renders of D1 and of the buttresses with the rail (D8) or the whole top (D9). Round 6: D8 with the corner tower and the gatehouse to match, the gatehouse roof replaced by a flat deck. Round 7: the tower tops railed like the wall."
+scene = ["wall_texture/wall_texture_scene.py", "wall_texture/wall_round2_scene.py", "wall_texture/wall_round3_scene.py", "wall_texture/wall_round4_scene.py", "wall_texture/wall_round5_scene.py", "wall_texture/wall_round6_scene.py", "wall_texture/wall_round7_scene.py"]
 outputs = [
   { glob = "out/wall_texture_compare.png", caption = "As built, texture only, fortress and gothic side by side, same camera and scale" },
   { glob = "out/wall_texture_a_as_built.png", kind = "view", caption = "(a) As built, approximating the screenshot: plain stone bricks, the recesses and holes, the tall corner tower (an estimate)" },
@@ -115,5 +116,10 @@ outputs = [
   { glob = "out/wall_round6_tower_close.png", kind = "view", caption = "Round 6: the corner tower and two bays, closer" },
   { glob = "out/wall_round6_gate_close.png", kind = "view", caption = "Round 6: the gatehouse and the bay beside it, closer" },
   { glob = "out/wall_round6_gate_deck.png", kind = "view", caption = "Round 6: the gatehouse from behind and above, its flat stone brick deck in place of the roof" },
+  { glob = "out/wall_round7_full.png", kind = "view", caption = "Round 7, full render: round 6 with the tower tops railed like the wall (deepslate brick wall rail on a stone parapet course over diorite corbels, deepslate corner posts)" },
+  { glob = "out/wall_round7_vs_round6.png", caption = "Round 7 beside round 6, one scale: rails in place of merlons on the tower tops" },
+  { glob = "out/wall_round7_tower_close.png", kind = "view", caption = "Round 7: the corner tower and two bays, closer" },
+  { glob = "out/wall_round7_gate_close.png", kind = "view", caption = "Round 7: the gatehouse and the bay beside it, closer" },
+  { glob = "out/wall_round7_gate_deck.png", kind = "view", caption = "Round 7: the gatehouse from behind and above, the deck railed like the wall walk" },
 ]
 readme = "wall_texture/README.md"

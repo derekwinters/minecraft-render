@@ -285,3 +285,29 @@ their deepslate and diorite quoins.
 | `wall_round6_vs_d8.png` | Round 5's D8 beside round 6, one scale. |
 
 Code: `wall_round6_scene.py` (`corner_tower`, `gatehouse`).
+
+## Round 7: the tower tops railed like the wall
+
+The user asked to try "fences on the top of the towers": the wall's rail in place of the
+merlons. Round 7 is round 6 as revised (plain stone tower corners, the flat deck behind
+the gate, D8's wall, the enchanting tower unchanged) with one change. On the corner tower,
+both gatehouse flanking towers and the gate block's parapet round the deck, the deepslate
+merlons give way to a continuous deepslate brick wall rail.
+
+- **Rail.** It sits where the wall's does relative to its corbels: the diorite corbels, the
+  stone parapet course one row up, then the rail one row above that. That is row 14 on the
+  corner tower, row 13 round the gate deck and row 19 on the gatehouse towers.
+- **Gatehouse towers.** Where the towers stand through the gate block's parapet, the rail
+  stops against them.
+- **Corner posts.** A deepslate brick block stands where the rail turns at each corner, as
+  the wall's posts stand in its rail.
+- **No lanterns.** Four lanterns on each of three tops crowd the small gatehouse towers,
+  and the wall's lantern posts already mark the run (`CORNER_LANTERNS = False`).
+
+| Image | What it shows |
+|---|---|
+| `wall_round7_full.png` | The whole front at round 6's camera and scale (44 px per block). |
+| `wall_round7_tower_close.png` | The corner tower and the two bays next to it, closer. |
+| `wall_round7_gate_close.png` | The gatehouse and the bay beside it, closer. |
+| `wall_round7_gate_deck.png` | The gatehouse from behind and above: the deck and its rail. |
+| `wall_round7_vs_round6.png` | Round 6 (merlons) beside round 7 (rails), one scale. |
