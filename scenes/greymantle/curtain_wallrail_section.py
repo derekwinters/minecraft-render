@@ -26,7 +26,7 @@ from the field side):
     out/curtain_wallrail_section_3d/curtain_wallrail_section.litematic / .nbt /
         _viewer.html / _blocks.json / _placement.txt   the section in world coordinates
 
-Ward 1 builds this design (USER, Dec 2026: Derek approved the stone wall
+Ward 1 builds this design (USER, Dec 2026: the user approved the stone wall
 rail design for ward 1; see curtain_variants.py and styles/README.md); the blocks come from the ward
 file and buildings/curtain.json unchanged, this scene only crops and draws.
 """
@@ -44,7 +44,7 @@ from castlekit import handed as H                                # noqa: E402
 from check_identity import RING_IDS                              # noqa: E402
 
 WARD = 'v10_ward'
-VARIANT = 'buttressed_wallrail'  # USER, Dec 2026: Derek approved the stone wall rail design for ward 1
+VARIANT = 'buttressed_wallrail'  # USER, Dec 2026: the user approved the stone wall rail design for ward 1
 RUN_X = (29, 56)          # DERIVED (ward file): the free front run between the corner tower
                           # (design x 19..28) and the gatehouse (57..70)
 CONTEXT_X = (19, 58)      # DERIVED (view only): the whole corner tower and the gatehouse's west wall
@@ -52,9 +52,9 @@ TOWER_CUT = (24, 21)      # ESTIMATE (view only): ward-side iso: the corner towe
                           # x >= 24 and z >= 21 (its south-east part) cut away to show the ladder
 FIELD_OUT = 3             # DERIVED: rows in front of the field face kept (plinth 2 out, tower skirt)
 WARD_IN = 6               # ESTIMATE (view only): rows behind the field face kept (wall 4, tower 7)
-BLOCK_GRID = 5            # USER (Derek: "maybe do blocks every 5"): block posts on world X ending in 5
-LANTERN_GRID = 10         # USER (Derek: "posts every 10"): lantern posts on world X ending in 0
-LANTERN_TOP = 4           # USER (Derek: "the post the same height as the intermediate post and use
+BLOCK_GRID = 5            # USER (The user: "maybe do blocks every 5"): block posts on world X ending in 5
+LANTERN_GRID = 10         # USER (The user: "posts every 10"): lantern posts on world X ending in 0
+LANTERN_TOP = 4           # USER (The user: "the post the same height as the intermediate post and use
                           # 2 fences"): the lantern at walk + 4 (the form sets the blocks)
 GROUND_PAD = 3            # ESTIMATE (view only): grass strip around the section, in blocks
 GROUND_BLOCK = 'grass_block'   # ESTIMATE (view only): the ground drawn for context, not exported

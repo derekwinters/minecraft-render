@@ -1,7 +1,7 @@
 """Mini gate between wards: the builders (kit code) for mini_gate.py and
 mini_gate_export.py.
 
-Derek's question: if ward 1's wall is built before the castle is finished and a
+the user's question: if ward 1's wall is built before the castle is finished and a
 second ward is added later, does the old wall (and its towers) come down, or does
 it stay as an inner wall with small gate buildings between the wards? This kit
 draws the "keep it as an inner wall" answer: a small gate through ward 1's
@@ -25,7 +25,7 @@ Three ways to make the gate (all PROPOSALS):
        curtain's field face (plinth, the buttress in front of it) cleared in front of it.
 
 The wall is ward 1's curtain as built: Ward.build takes the ward file's curtain variant,
-"buttressed_wallrail" (USER, Dec 2026: Derek approved the stone wall rail design for
+"buttressed_wallrail" (USER, Dec 2026: the user approved the stone wall rail design for
 ward 1; "buttressed" from #104 before), so the stretches and every before / after count
 include it (the counts are the same on both).
 
@@ -34,7 +34,7 @@ castle kit's side frame of the east curtain: u along the side (ward z - 22),
 d from the field face into ward 1 (d 0 the old field face, d 3 the inner face,
 d < 0 outside, i.e. ward 2). y 0 is the walking level (ward g 9 = world Y 93).
 
-Source tags on every constant: USER (stated by Derek), CODE / FILE (read from the
+Source tags on every constant: USER (stated by the user), CODE / FILE (read from the
 ward and style data), COUNT (derived from other numbers), ESTIMATE (a proposal).
 """
 import copy

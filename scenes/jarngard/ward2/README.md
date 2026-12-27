@@ -23,22 +23,21 @@ python scenes/jarngard/ward2/test_ward2.py
 
 ## Decisions and sources
 
-USER = stated by Derek (Dec 2026). PLAN = the agreed plan, an estimate unless
+USER = stated by the user (Dec 2026). PLAN = the agreed plan, an estimate unless
 noted. FILE / CODE = read from the ward and style data. ESTIMATE = a proposal
 made here.
 
 - USER: a logging-focused ward 2 with a plot for each species of tree and a
   plot for a logging hut. All paths in the ward are dirt paths. Lights keep
   mobs away.
-- USER (review of the first renders): "I don't like the fences and posts
-  scattered around. I think I'll have fences around each plot but keep the
-  middle 4 of each side open. I'll also only use 2 block wide paths between
-  each plot." So: one fence ring per plot with 4-wide openings on all four
+- USER (review of the first renders): no fences and posts scattered around;
+  fences round each plot with the middle 4 of each side open, and only 2-wide
+  paths between plots. So: one fence ring per plot with 4-wide openings on all four
   sides, 2-wide paths, and no free-standing light posts, marker posts or low
   lanterns among the trees.
 - USER: ward 2 goes on the animal farm wall of ward 1, which is its **west**
   curtain (the animal pens are ward 1's column 0).
-- USER: the one spare plot is "kept empty for a future species".
+- USER: the one spare plot is kept empty for a future species.
 - USER: mini gate **form B** (the 8 x 4 gate tower, `../mini-gate/`).
 - PLAN (accepted): 3 columns x 4 rows. The plot grid is world X 2592..2639
   (chunks 162..164) by Z -224..-161 (chunks -14..-11), walking level Y 93,

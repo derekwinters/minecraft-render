@@ -16,7 +16,7 @@ Layout (default numbers, all in the style file):
            x (deepslate tile, ridge on the centre row), open rafters over
            spruce tie beams and hanging lanterns, spruce plank floor.
   basement ALL the storage, one storey down, the ward's storage cellar built like the
-           stonemason vault (USER Dec 2026, Derek: 'I want the big stonemason basement
+           stonemason vault (USER Dec 2026, the user: 'I want the big stonemason basement
            everywhere'; castlekit/forms/workshop_vault, the golem house 'one room' cellar),
            by the shared builder parts.storage_cellar. A ring on the plot EDGE (x, z
            0..15, under the hut, both yards and the lane); the stair in a vestibule

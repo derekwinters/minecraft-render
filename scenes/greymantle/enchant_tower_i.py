@@ -1,7 +1,7 @@
 """Enchanting bell tower, option I = H with diorite accents on levels 1-3 and a
 worker's room on level 1.
 
-Derek on H (USER): "Every larger building having a small room for the worker
+The user on H (USER): "Every larger building having a small room for the worker
 isn't a bad idea. Then I can grab a bed anywhere when I need to." / "A potion
 room in here would be good too." / "Use a little more color still like
 diorite. The single style brick lower levels is awkward now."
@@ -340,7 +340,7 @@ def md_section(w, info, ch, ci):
     return f"""{MD_MARKER}
 ## Option I: H with diorite accents and a worker's room
 
-Derek on H (USER): "Every larger building having a small room for the worker
+The user on H (USER): "Every larger building having a small room for the worker
 isn't a bad idea. Then I can grab a bed anywhere when I need to." "A potion
 room in here would be good too." "Use a little more color still like diorite.
 The single style brick lower levels is awkward now."

@@ -7,7 +7,7 @@
     out/arch_smoothing_7.png     front elevation: the 7-wide pointed arch (the 10-block bay's), same three
     out/arch_smoothing_iso.png   the 17-wide arch's three versions from below, so the soffit shows
 
-Derek: "Just render me a few arches. I'm curious about using slabs and stairs to help
+The user: "Just render me a few arches. I'm curious about using slabs and stairs to help
 smooth out the arch instead of just stairs." Only arch close-ups: each arch is built on
 its own in a short piece of the bridge's spandrel (DECK_W deep, solid masonry each side,
 rows above the keystone), with the bridge's materials: diorite voussoir ring on the

@@ -1,6 +1,6 @@
 """Greymantle path: ten design proposals in the stone arch bridge's style.
 
-Derek (Dec 2026): "For the sake of the path design, consider the in progress 5 wide
+The user (Dec 2026): "For the sake of the path design, consider the in progress 5 wide
 bridge final. Come up with 10 design proposals that match the style for a path."
 
 Every proposal keeps the standing path spec (USER): 5 wide = a 3-wide walk + a 1-block
@@ -11,7 +11,7 @@ blocks, the post arrangement and the side of the path where the ground falls awa
 ten are proposals (ESTIMATE); every block is one the bridge already uses. No bridge is
 drawn: its width was still being settled (PR 114), so the path stands on its own.
 
-Derek picked proposal 10, the chevron walk: "The closest to my vision is the chevron one.
+The user picked proposal 10, the chevron walk: "The closest to my vision is the chevron one.
 I don't want straight lines of blocks like the others. I'll probably be more random with
 the interior texturing than Chevron though." The path's finished stage (path_kit.py,
 path.py) is now a randomised chevron; these ten stay as the record of the choice.

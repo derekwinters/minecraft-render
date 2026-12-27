@@ -36,7 +36,7 @@
                                               10-block bays (top) above 20-block bays (bottom),
                                               on the same world x
 
-Derek: "I'm curious if a bridge could look more like the castle walls. Not
+The user: "I'm curious if a bridge could look more like the castle walls. Not
 exactly a match just with an arch cut out, but the same general design and
 style with the buttress design or something. I do like the extra colors on
 the bridge still." Then: "The bridge columns should align with the buttress
@@ -57,7 +57,7 @@ named constant in arch_kit.py (BODY, the constants after it and the
 WALL_BODY_* layout); the current bridge is unchanged (body='plain', the
 default).
 
-Then Derek: "I'd like to see a version that is 5 blocks wide instead of 7."
+Then the user: "I'd like to see a version that is 5 blocks wide instead of 7."
 The option build(..., body='wall', opening=5) keeps the 10-block bays, so
 the lantern posts still stand on the buttresses: 5-clear pointed arches
 (same ratio, crown at the same height, springing one row higher) centred on
@@ -77,7 +77,7 @@ with a full stone brick under every lantern post and on top of every
 buttress; the crown keystones stay flush in the face. Buttresses, plinth,
 arches (7 clear), bays, ends and colours as the default 7 across.
 
-Then Derek: "The whole bridge. I like the fences on the edge but I want to
+Then the user: "The whole bridge. I like the fences on the edge but I want to
 see it only 5 total blocks wide." The option build(..., body='wall',
 parapet_out='flush') (K.PARAPET_OUT_FLUSH): rail and posts (the same
 stacks) on the deck faces z = 0 and z = 4, walk 3, and nothing outside
@@ -96,10 +96,10 @@ caps, and on the outer 0-line corner a stone-brick wall and a lantern level
 with the lantern posts'; it stands on the parapet row and the deck's face row
 where they meet the level bank, and the rail runs into it.
 
-Then Derek: "What if the arches of the bridge were 20 long instead of 10? Keep
+Then the user: "What if the arches of the bridge were 20 long instead of 10? Keep
 the buttress on each 20, keep the posts on each 10." The option build(...,
 body='wall', bay=20) (K.WALL_BODY_BAY_20), shown 5 wide throughout
-(parapet_out='flush', Derek's latest): piers and their buttresses on the
+(parapet_out='flush', the user's latest): piers and their buttresses on the
 world x that are multiples of 20, one 17-clear arch between each pair centred
 on the odd 10-line; lantern posts still on every 0-line (on the 20s over the
 buttresses, on the odd 10s over the crown keystones), block posts on the 5s.
@@ -135,15 +135,15 @@ VS_WALL_LIFT = 4         # ESTIMATE (view only): empty rows between the upper br
 yfmt = lambda y: f'y{y}'                                 # design y == in-game y   # noqa: E731
 
 OUT_Z = -1               # COUNT (K.PARAPET_OUT): the corbelled parapet's plane, downstream
-NARROW_OUT = K.PARAPET_OUT_NARROW   # USER (Derek): a version 5 wide across instead of 7
+NARROW_OUT = K.PARAPET_OUT_NARROW   # USER: a version 5 wide across instead of 7
 SC_SECTION = 30          # ESTIMATE (view only): px per block, the width comparison's sections
 SECTION_X = (110, 115)   # COUNT (the grid): sections through a lantern post on its abutment
                          # buttress (110) and an arch crown under a block post (115)
 SECTION_Z = (-4, 8)      # ESTIMATE (view only): z kept in each section, 3 past the buttresses
 SECTION_DZ = 16          # ESTIMATE (view only): z offset of the 5-across sections (a drawing gap)
 SECTION_DY = 14          # ESTIMATE (view only): rows between the 110 (top) and 115 (bottom) rows
-FLUSH = K.PARAPET_OUT_FLUSH   # USER (Derek): the whole bridge 5 wide, fences on the edge
-END_PIER = K.END_POST_2X2     # USER (Derek): 2x2 posts at the bank ends
+FLUSH = K.PARAPET_OUT_FLUSH   # USER: the whole bridge 5 wide, fences on the edge
+END_PIER = K.END_POST_2X2     # USER: 2x2 posts at the bank ends
 SC_CLOSE = 80            # ESTIMATE (view only): px per block, the 2x2 end-post close-up
 CLOSE_X = (-3, 11)       # ESTIMATE (view only): world x kept in the close-up, from the west bank
                          # end (3 columns of bank beyond it, past the lantern post on 110)
@@ -222,7 +222,7 @@ def pier_note(info):
     """The 5-wide option's extra facts (empty for the 7-wide, so its notes are unchanged)."""
     if info['opening'] == K.WALL_BODY_OPENING:
         return ''
-    return (f' (option, Derek: 5 wide instead of 7), piers {info["pier_t"]} thick, springing '
+    return (f' (option: 5 wide instead of 7), piers {info["pier_t"]} thick, springing '
             f'y={info["springs"][0]}, rise {info["rises"][0]}, crown as the 7-wide')
 
 
@@ -328,7 +328,7 @@ def main():
 
 
 def five(w7, i7, y_top):
-    """The 5-wide option (Derek): short and long iso, long front, and 7 vs 5."""
+    """The 5-wide option (the user): short and long iso, long front, and 7 vs 5."""
     fl = iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH)
     o5 = K.WALL_BODY_OPENING_5
     P5 = f'{P}5'
@@ -450,7 +450,7 @@ def vs_five(w7, i7, w5, i5):
            title=f'The wall-body bridge, {o7}-wide arches (top) and {o5}-wide arches (bottom), on the same world x',
            note=(f'Top: {o7}-wide (default): arches {o7} clear between {i7["pier_t"]}-thick piers, springing '
                  f'y={i7["springs"][0]}, rise {i7["rises"][0]}, abutments {K.WALL_BODY_ABUT} long.\n'
-                 f'Bottom: {o5}-wide (option, Derek): arches {o5} clear between {i5["pier_t"]}-thick piers, springing '
+                 f'Bottom: {o5}-wide (option): arches {o5} clear between {i5["pier_t"]}-thick piers, springing '
                  f'y={i5["springs"][0]}, rise {i5["rises"][0]} (same crown), abutments {K.WALL_BODY_ABUT_5} long. '
                  'Both: 10-block bays, piers and buttresses on 120..150, block posts on the keystones on the 5s, '
                  'ends 100..170. Stacking gap is a drawing gap only'),
@@ -535,7 +535,7 @@ def across(info):
 def narrow_note(info, w):
     z0, z1, top, walk = across(info)
     n = len(info['openings'])
-    return (f'5 across (option, Derek: "5 blocks wide instead of 7"; body=\'wall\', parapet_out=0): rail and posts '
+    return (f'5 across (option: 5 blocks wide instead of 7; body=\'wall\', parapet_out=0): rail and posts '
             f'on the deck faces z = {z0} and z = {z1}, {top} across parapet to parapet, walk {walk} (kerbs, paving); '
             f'the corbel course of upside-down stone-brick stairs on z = -1 and z = {K.DECK_W} one row under the '
             'parapet, a full brick under every lantern post and on every buttress.\n'
@@ -672,7 +672,7 @@ PF = f'{P}_flush'
 def flush_note(info, w):
     z0, z1, top, walk = across(info)
     n = len(info['openings'])
-    return (f'5 wide throughout (option, Derek: "the whole bridge ... only 5 total blocks wide"; body=\'wall\', '
+    return (f'5 wide throughout (option: the whole bridge only 5 blocks wide; body=\'wall\', '
             f'parapet_out=\'flush\'): rail and posts on the deck faces z = {z0} and z = {z1}, walk {walk}, and '
             'nothing outside z 0..4 from the arch crown row up (no corbel course, no cornice).\n'
             'Below it the wall\'s features: buttresses x = '
@@ -804,7 +804,7 @@ def pier_top(info, x):
 def endpier_note(info, w):
     ox, xa, xb = info['ox'], info['xa'], info['xb']
     n = len(info['openings'])
-    return ('2x2 bank-end posts (option, Derek: "the 7 wide top still, but a 2x2 post on the ground connection sides"; '
+    return ('2x2 bank-end posts (option: the 7-wide top, with a 2x2 post at each ground connection; '
             'body=\'wall\', end_post=\'2x2\'): on each corner of each end a 2x2 pier, '
             f'x = {xa + ox}..{xa + ox + 1} and {xb + ox - 1}..{xb + ox} by z = -1..0 and z = {K.DECK_W - 1}..{K.DECK_W}: '
             f'{K.END_PIER_BODY} rows of stone bricks from rail level, stone-brick slab caps, a stone-brick wall and a '
@@ -896,7 +896,7 @@ def endpier():
 
 # ---------------------------------------------------------------- 20-block bays (bay=20)
 P20 = f'{P}20'
-BAY20 = K.WALL_BODY_BAY_20   # USER (Derek): arches 20 long, buttress on each 20, posts on each 10
+BAY20 = K.WALL_BODY_BAY_20   # USER: arches 20 long, buttress on each 20, posts on each 10
 WEST_X_20 = K.WALL_BODY_WEST_X_20   # ESTIMATE (K.WALL_BODY_WEST_X_20): west bank-end post of the 20-block bay
 VS20_DY = 20             # ESTIMATE (view only): rows between the stacked bridges of the 10 vs 20 sheet
 
@@ -912,7 +912,7 @@ def twenty_note(info, w):
     ox = info['ox']
     n = len(info['openings'])
     crowns = [(b0 + b1) // 2 + ox for b0, b1 in info['bays']]
-    return (f'20-block bays (option, Derek: "arches 20 long ... keep the buttress on each 20, keep the posts on each 10"; '
+    return (f'20-block bays (option: arches 20 long, the buttress on each 20, the posts on each 10; '
             f'body=\'wall\', bay={info["bay"]}), 5 wide throughout (parapet_out=\'flush\'): buttresses x = '
             f'{", ".join(map(str, buttress_wx(info)))} under their lantern posts; lantern posts over the crown keystones '
             f'x = {", ".join(map(str, crowns))}; block posts on the 5s.\n'
@@ -1039,7 +1039,7 @@ def vs_twenty(w20, i20):
            note=(f'Top: 10-block bays (default): five pointed arches {i10["opening"]} clear (ratio 0.8, springing '
                  f'y={i10["springs"][0]}, rise {i10["rises"][0]}), buttresses under every lantern post 110..160, '
                  f'ends {i10["xa"] + i10["ox"]}..{i10["xb"] + i10["ox"]} ({i10["length"]} long).\n'
-                 f'Bottom: 20-block bays (option, Derek): three four-centred arches {i20["opening"]} clear (springing '
+                 f'Bottom: 20-block bays (option): three four-centred arches {i20["opening"]} clear (springing '
                  f'y={i20["springs"][0]}, rise {i20["rises"][0]}, same deck), buttresses on 100, 120, 140, 160, '
                  f'lantern posts on every 0-line, ends {i20["xa"] + i20["ox"]}..{i20["xb"] + i20["ox"]} '
                  f'({i20["length"]} long). Stacking gap is a drawing gap only'),

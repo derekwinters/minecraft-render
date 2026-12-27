@@ -1,6 +1,6 @@
 # Mini gate between wards
 
-A concept for growing the castle ward by ward. Derek asked: if ward 1's wall
+A concept for growing the castle ward by ward. The user asked: if ward 1's wall
 goes up before the castle is finished, and a second ward is added later, should
 the old wall and its corner towers come down, or should they stay as an inner
 wall with small gate buildings between the wards? These renders show the
@@ -26,7 +26,7 @@ dark enough for mobs to spawn: the lowest block light in a passage is 9 (A) or
 8 (B, B2), and mobs need 0.
 
 The wall as built is ward 1's curtain, now the **stone wall rail** design
-(curtain variant `buttressed_wallrail`; USER, Dec 2026: Derek approved the
+(curtain variant `buttressed_wallrail`; USER, Dec 2026: the user approved the
 stone wall rail design for ward 1): a corbelled parapet with a stone-brick
 wall rail, block posts every 5 and lantern posts every 10, stepped buttresses
 under the lantern posts (world coordinates ending in 0), and a battered
@@ -161,7 +161,7 @@ lane's gravel).
 
 Every size here is a proposal (ESTIMATE in `mini_gate_kit.py`), except the
 plot grid and borders (USER), the curtain profile (USER v5) and B's 4-wide
-passage (the gatehouse's, USER v2). Open questions for Derek:
+passage (the gatehouse's, USER v2). Open questions for the user:
 
 - Which seam? A is fixed to the east seam tower. B and B2 can go on east seam 1
   or 3.
@@ -174,18 +174,18 @@ passage (the gatehouse's, USER v2). Open questions for Derek:
 The recorded decisions (catalog.md, *Layout: one walled ward (v5)* and
 *Layout: the wall on the plot borders (v8)*):
 
-- Derek (v5): "an outer wall with towers ... few or no inner walls; don't
-  keep tearing down wall towers."
+- USER (v5): an outer wall with towers, few or no inner walls, and wall towers
+  not torn down again and again.
 - Growth (USER chose, v5): push one side out by whole plots (usually 2 =
   32), build the lengthened sides and the new far side first, then **remove
   only the old side's curtain**. Towers are never torn down: the old side's
   corner towers stay as mid-wall towers. **No inner walls.**
 - v8 (USER): the curtain stands on the plot seam in two borders, so taking it
-  down "frees both borders, so nothing deforms".
+  down frees both borders, so nothing deforms.
 
 **Push-out (recorded).** You tear down the old side's curtain, but not its
 towers: the old corner and seam towers stay as free-standing mid-ward towers.
-You end with one ward and no inner walls, as Derek asked in v5. The freed
+You end with one ward and no inner walls, as the user asked in v5. The freed
 borders become a lane, so the plot grid does not deform. The cost is
 demolition (the old side's whole curtain run, 4 thick), and the old side's towers stand
 in the new ward's lanes.
@@ -194,7 +194,7 @@ in the new ward's lanes.
 ward 1 now and add each new ward as its own ring sharing a side. The shared
 side keeps its walk, towers and defence, and one mini gate (A: 15 blocks out)
 joins the lanes. The cost is an inner wall, which goes against the recorded
-"No inner walls". Traffic between the wards funnels through one 2-wide (A) or
+rule of no inner walls. Traffic between the wards funnels through one 2-wide (A) or
 4-wide (B, B2) gate, and the shared wall's 4-wide band stays a wall instead of
 becoming a lane.
 
@@ -203,5 +203,5 @@ plots open until the wall is built. On a 4-chunk simulation distance, a ward
 is roughly what is loaded around you anyway, so walling ward 1 now keeps the
 area round the base safe from mobs while you build.
 
-This is a choice for Derek. The concept doesn't change the recorded push-out
+This is a choice for the user. The concept doesn't change the recorded push-out
 decision. It is an option alongside it.

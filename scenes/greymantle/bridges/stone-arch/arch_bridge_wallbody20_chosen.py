@@ -1,18 +1,18 @@
-"""The 20-block bay wall-body bridge with Derek's arch (option: build(..., bay=20, arch20='derek')).
+"""The 20-block bay wall-body bridge with the chosen arch (option: build(..., bay=20, arch20='chosen')).
 
-    python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_wallbody20_derek.py
+    python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_wallbody20_chosen.py
 
-    out/arch_bridge_wallbody20_derek_long_iso.png    long span, 5 wide throughout, from downstream left
-    out/arch_bridge_wallbody20_derek_front.png       long span front elevation, in-game X and Y
-    out/arch_bridge_wallbody20_derek_closeup.png     the west arch (102..118) close up, columns
+    out/arch_bridge_wallbody20_chosen_long_iso.png    long span, 5 wide throughout, from downstream left
+    out/arch_bridge_wallbody20_chosen_front.png       long span front elevation, in-game X and Y
+    out/arch_bridge_wallbody20_chosen_closeup.png     the west arch (102..118) close up, columns
                                                      1-17 numbered across the opening
-    out/arch_bridge_wallbody20_tudor_vs_derek.png    long span front elevations: the four-centred
-                                                     (Tudor) arches (top) above Derek's arch (bottom)
+    out/arch_bridge_wallbody20_tudor_vs_chosen.png    long span front elevations: the four-centred
+                                                     (Tudor) arches (top) above the chosen arch (bottom)
 
-Derek, on the study arch (arch_runs.py): "arch is good". The wall-body bridge on
+The user, on the study arch (arch_runs.py): "arch is good". The wall-body bridge on
 20-block bays (body='wall', bay=20, parapet_out='flush': buttresses and piers on the
 20s, lantern posts on every 0-line, block posts on the 5s, the 5-wide flush deck)
-with each 17-wide opening built from the study's column profile (K.DEREK_*, which
+with each 17-wide opening built from the study's column profile (K.CHOSEN_*, which
 arch_runs.py builds the study from too) instead of the four-centred arch: over the
 springing line S, column 1 the deepslate-brick jamb stair at S / S+0.5, 2 an
 upside-down stair at S+3 / S+3.5, 3 at S+4 / S+4.5, 4-5 top slabs at S+4.5, 6-7
@@ -37,12 +37,12 @@ import arch_bridge_wall_body as WB                       # noqa: E402
 from arch_bridge import OUT, ISO_YAW, ISO_PITCH, SC_LONG, style   # noqa: E402
 from blockrender import World, render, iso, ortho, L     # noqa: E402
 
-P = 'arch_bridge_wallbody20_derek'
-P_VS = 'arch_bridge_wallbody20_tudor_vs_derek'
-BAY20 = K.WALL_BODY_BAY_20   # USER (Derek): arches 20 long, buttress on each 20, posts on each 10
+P = 'arch_bridge_wallbody20_chosen'
+P_VS = 'arch_bridge_wallbody20_tudor_vs_chosen'
+BAY20 = K.WALL_BODY_BAY_20   # USER: arches 20 long, buttress on each 20, posts on each 10
 WEST_X_20 = K.WALL_BODY_WEST_X_20   # ESTIMATE (K.WALL_BODY_WEST_X_20): west bank-end post, 90
-ARCH20 = K.ARCH_20_DEREK     # USER (Derek: "arch is good"): the study arch in every opening
-FLUSH = K.PARAPET_OUT_FLUSH  # USER (Derek): the whole bridge 5 wide, fences on the edge
+ARCH20 = K.ARCH_20_CHOSEN     # USER (The user: "arch is good"): the study arch in every opening
+FLUSH = K.PARAPET_OUT_FLUSH  # USER: the whole bridge 5 wide, fences on the edge
 FRONT_CLIP_Z = WB.FRONT_CLIP_Z   # ESTIMATE (view only): front elevations cut 2 in front of the face
 SC_FRONT = SC_LONG           # ESTIMATE (view only): px per block, long span front elevation
 SC_CLOSE = 56                # ESTIMATE (view only): px per block, the close-up
@@ -71,7 +71,7 @@ def col_pt(info, k, col, z=0):
 
 def key_pt(info, k, z=0):
     b0, b1 = info['bays'][k]
-    return at(info, (b0 + b1) // 2 + 0.5, info['springs'][k] + K.DEREK_KEYSTONE + 0.5, z)
+    return at(info, (b0 + b1) // 2 + 0.5, info['springs'][k] + K.CHOSEN_KEYSTONE + 0.5, z)
 
 
 def note(info, w):
@@ -80,11 +80,11 @@ def note(info, w):
     sp = info['springs'][0]
     crowns = [(b0 + b1) // 2 + ox for b0, b1 in info['bays']]
     return (f'20-block bays (body=\'wall\', bay={info["bay"]}), 5 wide throughout (parapet_out=\'flush\'), with '
-            f'Derek\'s arch (arch20=\'derek\'): buttresses x = {", ".join(map(str, buttress_wx(info)))} under their '
+            f'the chosen arch (arch20=\'chosen\'): buttresses x = {", ".join(map(str, buttress_wx(info)))} under their '
             f'lantern posts, lantern posts over the crown keystones x = {", ".join(map(str, crowns))}, block posts on '
             f'the 5s.\n{n} arch{"es" if n > 1 else ""} {info["opening"]} clear, the study\'s columns: 1 jamb stair '
             f'(deepslate) {sp}/{sp + 0.5}, 2 stair {sp + 3}/{sp + 3.5}, 3 stair {sp + 4}/{sp + 4.5}, 4\u20135 slab '
-            f'{sp + 4.5}, 6\u20137 block {sp + 5}, 8\u201310 slab {sp + 5.5}, keystone y={sp + K.DEREK_KEYSTONE}, '
+            f'{sp + 4.5}, 6\u20137 block {sp + 5}, 8\u201310 slab {sp + 5.5}, keystone y={sp + K.CHOSEN_KEYSTONE}, '
             f'11\u201317 mirrored; springing y={sp} (the waterline, as the Tudor arches), deck unchanged (walk '
             f'y={info["walk0"]}); ends {info["xa"] + ox}..{info["xb"] + ox} ({info["length"]} long); '
             f'{len(w.blocks)} blocks with terrain; sizes ESTIMATE')
@@ -94,7 +94,7 @@ def long_iso(w, info):
     fz = face_z(info)
     render(w, iso('front-left', yaw=ISO_YAW, pitch=ISO_PITCH), f'{OUT}/{P}_long_iso.png', style=style,
            scale=SC_LONG,
-           title='Long span on 20-block bays, 5 wide throughout, with Derek\'s arch',
+           title='Long span on 20-block bays, 5 wide throughout, with the chosen arch',
            note=note(info, w),
            labels=[
                WB.lantern_lab(info, 110, 'Lantern post 110 over the crown', 'left'),
@@ -104,7 +104,7 @@ def long_iso(w, info):
                WB.buttress_lab(info, 120, 'Pier buttress 120 (piers every 20)', 'left', dy=-3),
                WB.buttress_lab(info, 100, 'Abutment buttress 100', 'left', dy=-1),
                L('Column 1: deepslate jamb stair', col_pt(info, 0, 1), 'left'),
-               L('Derek\'s runs: 8\u201310 slab, 6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab',
+               L('the chosen runs: 8\u201310 slab, 6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab',
                  col_pt(info, 1, 12), 'right'),
                L('Chiseled keystone 130 under its lantern post', key_pt(info, 1), 'right'),
                WB.block_lab(info, 145, 'Block post 145', 'right'),
@@ -127,7 +127,7 @@ def front(w, info):
            guides=G.guides(info, y_top, z=FRONT_CLIP_Z,
                            gaps=[(K.BED, K.WATER_SURFACE - G.GUIDE_GAP),
                                  (y_top + G.GUIDE_GAP, y_top + G.GUIDE_LIFT)]),
-           title='Long span on 20-block bays with Derek\'s arch: front elevation, in-game X and Y',
+           title='Long span on 20-block bays with the chosen arch: front elevation, in-game X and Y',
            note=('Dashed (below the water and above the lanterns): world x ending in 0 (gold: lantern posts) and in 5 '
                  '(blue: block posts). Buttresses on 100, 120, 140, 160 (every 20) under their lantern posts; '
                  'arches centred on 110, 130, 150 under the other lantern posts.\n' + note(info, w)),
@@ -152,7 +152,7 @@ def front(w, info):
 
 
 def lab_runs(info, k):
-    return L('Derek\'s runs: 8\u201310 slab, 6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab',
+    return L('the chosen runs: 8\u201310 slab, 6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab',
              col_pt(info, k, 12), 'right')
 
 
@@ -167,18 +167,18 @@ def closeup(w, info):
     render(w, ortho('front'), f'{OUT}/{P}_closeup.png', style=style, scale=SC_CLOSE,
            ruler=True, grid=True, clip={'x': CLOSE_X, 'z': (FRONT_CLIP_Z, None), 'y': (CLOSE_Y0, None)},
            ruler_vfmt=WB.yfmt, ruler_vtitle='in-game Y',
-           ruler_hfmt=lambda x: (f'{col(x)}' if 1 <= col(x) <= K.DEREK_WIDTH else
+           ruler_hfmt=lambda x: (f'{col(x)}' if 1 <= col(x) <= K.CHOSEN_WIDTH else
                                  str(x) if x % G.RULER_STEP == 0 else ''),
            ruler_major=K.POST_GRID,
            ruler_htitle='column 1\u201317 across the opening (world x 102..118); in-game X outside it',
            guides=G.guides(info, y_top, x_range=CLOSE_X, z=FRONT_CLIP_Z,
                            gaps=[(K.BED, K.WATER_SURFACE - G.GUIDE_GAP),
                                  (y_top + G.GUIDE_GAP, y_top + G.GUIDE_LIFT)]),
-           title='Derek\'s arch on the 20-block bay: the west arch close up',
+           title='the chosen arch on the 20-block bay: the west arch close up',
            note=('Front elevation of the arch 102..118 between the abutment buttress 100 and the pier buttress 120. '
                  f'Over the springing line y={sp}: column 1 jamb stair {sp}/{sp + 0.5} (deepslate brick on the faces), '
                  f'2 stair {sp + 3}/{sp + 3.5}, 3 stair {sp + 4}/{sp + 4.5}, 4\u20135 top slab {sp + 4.5}, 6\u20137 block '
-                 f'{sp + 5}, 8\u201310 top slab {sp + 5.5}, keystone y={sp + K.DEREK_KEYSTONE} above 9, 11\u201317 '
+                 f'{sp + 5}, 8\u201310 top slab {sp + 5.5}, keystone y={sp + K.CHOSEN_KEYSTONE} above 9, 11\u201317 '
                  'mirrored. Polished diorite faces, stone brick between; deck face y=70, walk y=71, unchanged.'),
            labels=[
                WB.lantern_lab(info, 100, 'Lantern post 100 over its abutment buttress', 'left'),
@@ -191,9 +191,9 @@ def closeup(w, info):
                L('Water surface y=63', at(info, b0 + 3.5, K.WATER_SURFACE, FRONT_CLIP_Z), 'left'),
                WB.lantern_lab(info, 110, 'Lantern post 110 over the crown', 'right'),
                L('Chiseled keystone, y=69, above column 9', key_pt(info, 0), 'right'),
-               L('8\u201310: top slabs (Derek)', col_pt(info, 0, 10), 'right'),
-               L('11\u201312: blocks (Derek)', col_pt(info, 0, 12), 'right'),
-               L('13\u201314: top slabs (Derek)', col_pt(info, 0, 14), 'right'),
+               L('8\u201310: top slabs', col_pt(info, 0, 10), 'right'),
+               L('11\u201312: blocks', col_pt(info, 0, 12), 'right'),
+               L('13\u201314: top slabs', col_pt(info, 0, 14), 'right'),
                L('Columns 15 and 16: stairs', col_pt(info, 0, 16), 'right'),
                L('Column 17: jamb stair', col_pt(info, 0, 17), 'right'),
                WB.block_lab(info, 115, 'Block post 115', 'right'),
@@ -203,7 +203,7 @@ def closeup(w, info):
 
 
 def vs(wd, idr):
-    """Long span front elevations: Tudor (top) above Derek's arch (bottom), same world x."""
+    """Long span front elevations: Tudor (top) above the chosen arch (bottom), same world x."""
     wt, it = K.build(K.long(body='wall', bay=BAY20), **KW)
     w = World()
     w.blocks.update(wd.blocks)
@@ -223,11 +223,11 @@ def vs(wd, idr):
            ruler_vfmt=lambda y: '', ruler_vtitle=' ',
            ruler_hfmt=lambda x: str(x) if x % G.RULER_STEP == 0 else '',
            ruler_htitle='in-game X', ruler_major=K.POST_GRID, guides=gl,
-           title='20-block bays, 5 wide throughout: four-centred arches (top) and Derek\'s arch (bottom), same world x',
+           title='20-block bays, 5 wide throughout: four-centred arches (top) and the chosen arch (bottom), same world x',
            note=(f'Top: the four-centred (Tudor) arches (default, arch20=\'four-centred\'), {it["opening"]} clear, '
                  f'springing y={it["springs"][0]}, keystone y={it["springs"][0] + it["rises"][0]}.\n'
-                 f'Bottom: Derek\'s arch (arch20=\'derek\'), the study\'s columns, springing y={idr["springs"][0]}, '
-                 f'keystone y={idr["springs"][0] + K.DEREK_KEYSTONE}. Same deck, buttresses, piers and posts; '
+                 f'Bottom: the chosen arch (arch20=\'chosen\'), the study\'s columns, springing y={idr["springs"][0]}, '
+                 f'keystone y={idr["springs"][0] + K.CHOSEN_KEYSTONE}. Same deck, buttresses, piers and posts; '
                  'stacking gap is a drawing gap only'),
            labels=[
                L('Tudor: four-centred, haunch arcs from the waterline',
@@ -235,13 +235,13 @@ def vs(wd, idr):
                L('Tudor: keystone 130', up(at(it, (it['bays'][1][0] + it['bays'][1][1]) // 2 + 0.5,
                                               it['springs'][1] + it['rises'][1] + 0.5, 0)), 'right'),
                L('Both: pier and buttress on 120', up(at(it, loc(it, 120) + 0.5, K.FOOTING_TOP + 2.5, -1)), 'left'),
-               L('Derek: jamb stair, stairs 2 and 3', col_pt(idr, 0, 2), 'left'),
-               L('Derek: abutment buttress 100', at(idr, loc(idr, 100) + 0.5,
+               L('jamb stair, stairs 2 and 3', col_pt(idr, 0, 2), 'left'),
+               L('abutment buttress 100', at(idr, loc(idr, 100) + 0.5,
                                                     WB.course_y(idr, loc(idr, 100)) - 2.5, -1), 'left'),
-               L('Derek: runs 8\u201310 slab, 6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab',
+               L('runs 8\u201310 slab, 6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab',
                  col_pt(idr, 2, 12), 'right'),
-               L('Derek: keystone 130 under its lantern post', key_pt(idr, 1), 'right'),
-               L('Derek: block post 145', at(idr, loc(idr, 145) + 0.5, G.para_y(idr, loc(idr, 145)) + 0.5, 0),
+               L('keystone 130 under its lantern post', key_pt(idr, 1), 'right'),
+               L('block post 145', at(idr, loc(idr, 145) + 0.5, G.para_y(idr, loc(idr, 145)) + 0.5, 0),
                  'right'),
            ])
 

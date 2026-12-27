@@ -5,8 +5,8 @@ the castle ward. A tall, skinny round stone lighthouse on a headland that juts o
 of a 7-high sea cliff (the cliff dock's cliff), with a small keeper's cottage
 against its east side and a dirt path from the land. Built with the style's roles,
 Canvas and parts from `scenes/greymantle/castlekit` (nothing in that folder
-changed). The user gave no measurements, only the brief "I want it to be a lot
-thinner of a structure. Tall skinny tower": **every size is an ESTIMATE** (the
+changed). The user gave no measurements, only the brief: a much thinner
+structure, a tall skinny tower: **every size is an ESTIMATE** (the
 tagged constants in `lighthouse_kit.py`).
 
 ## Layout (x left to right along the cliff seen from the sea, y up, z into the land)
@@ -111,23 +111,22 @@ tagged constants in `lighthouse_kit.py`).
 ## Decisions and open questions
 
 - **Thin, after feedback.** The first version (11 wide stepping to 9, 15-wide
-  gallery, 7-wide lantern, 30 tall, five floors) read as too stout; the user
-  asked for "a lot thinner of a structure. Tall skinny tower". Now 7 wide to 5,
+  gallery, 7-wide lantern, 30 tall, five floors) read as too stout; it was to
+  be much thinner, a tall skinny tower. Now 7 wide to 5,
   lantern 5, 38 tall.
 - **No gallery, no fence.** The second version had a 9-wide gallery
   deck on two corbel rows with a stone-brick wall railing and a door in the
-  glass. The user asked: "make the top of the lighthouse not have the outward
-  ring. Maybe remove the walkway but it could look good to still have the fences
-  just cling directly to the glass." The deck, corbels, wall railing and door
+  glass. The top was to lose its outward ring and walkway, perhaps keeping fences
+  clinging directly to the glass. The deck, corbels, wall railing and door
   are gone; a deepslate-brick sill row takes the corbels' place as the line
   between shaft and lantern; the overall height is unchanged (top y 108).
   The third version hung a 7-wide ring of spruce fences on the glass at the
-  bottom pane row; the user then said "No fence", so the ring is gone and the
+  bottom pane row; then the fence went too, so the ring is gone and the
   lantern is bare glass on the sill, flush with the 5-wide shaft. The lantern
   has no outside access.
 - **Spiral stair all the way up.** A 3 x 3 newel stair is the smallest real
-  stair round a centre column and fits the 5-wide shaft exactly. The user asked
-  "What's the inside? I'm leaning spiral staircase. Can we fit that?": the
+  stair round a centre column and fits the 5-wide shaft exactly. A spiral
+  staircase was asked for inside: the
   stair now runs all the way into the lantern room (30 treads, 7.5 turns); the
   earlier version stopped at a landing at y 94 and finished with a 6-rung ladder
   through a hatch. Trade-off: the last turn's headroom opens the lantern floor
@@ -138,8 +137,8 @@ tagged constants in `lighthouse_kit.py`).
   headroom. Height and lantern size are unchanged (top y 108). The well is open
   to the rooms at every floor and to the lantern room (a drop next to the
   stair), as in most Minecraft spiral stairs; no railings round it.
-- **Slab landings.** The user asked "Use slabs instead of blocks for the flat
-  sections of stairs so it doesn't feel as cramped": the 30 landings (the 29
+- **Slab landings.** Slabs in place of blocks for the flat sections of the
+  stairs, so it feels less cramped: the 30 landings (the 29
   corner landings and the top landing in the lantern floor) are top-half
   polished-andesite slabs instead of full blocks. Top slabs keep every walking
   level, so the route, the rise per turn and the tower height (top y 108) are
@@ -166,9 +165,8 @@ tagged constants in `lighthouse_kit.py`).
 
 ## Round outline variant
 
-The user asked: "start a second design that makes the exterior more circular.
-Interior can be the same but maybe have 3 blocks on the outer walls to make it
-more circular in appearance". `build('round')` in `lighthouse_kit.py` builds it;
+A second design with a more circular exterior: the same interior, with 3-block
+faces on the outer walls to look rounder. `build('round')` in `lighthouse_kit.py` builds it;
 the default `build()` is the design above, block for block unchanged. Every
 footprint that differs is in one `Outline` object (`BASE_OUTLINE`,
 `ROUND_OUTLINE`); the interior code (stair, floors, rooms, lamp, route check) is
@@ -214,7 +212,7 @@ shared, and the outline asserts that its interiors are the base design's.
 - **Cap** 7, 5, 3 wide, one row each, so the top stays at y 108.
 - **Cottage** moved 1 east (x 4..10) so its west wall line is again the tower's
   east flat; its inner door opens into the same store-room cell.
-- Open: whether the 9-wide base is still "skinny" enough; a thinner option would
+- Open: whether the 9-wide base is still skinny enough; a thinner option would
   need a smaller interior (the rooms are the limit).
 
 Renders: `python -m blockrender scenes/greymantle/lighthouse/lighthouse_round.py`

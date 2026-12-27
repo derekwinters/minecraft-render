@@ -3,12 +3,12 @@
     python -m blockrender scenes/greymantle/bridges/stone-arch/arch_text.py
 
     out/arch_text_<name>.png   each arches/<name>.arch alone, front elevation
-    out/arch_text_runs_17.png  the 17-wide files stacked: arch_17_final (Derek's final
+    out/arch_text_runs_17.png  the 17-wide files stacked: arch_17_final (the chosen final
                                arch, the lead row), then runs_reference, runs_gentle and
                                runs_steep (the earlier rows of arch_runs_17.png)
 
-Derek: "I want a way to use mason, or maybe a new system, to define these 2D renders
-as well." The format (one fact per line, `word: value`), for Derek's final arch
+The user: "I want a way to use mason, or maybe a new system, to define these 2D renders
+as well." The format (one fact per line, `word: value`), for the final arch
 (arch_runs.py):
 
     arch: 17 wide
@@ -62,7 +62,7 @@ RISE = KEY_ROW - R.SPRING                 # COUNT (S): 6, keystone row above the
 # ---------------------------------------------------------------- views
 SC_FRONT = 40                             # ESTIMATE (view only): px per block, as arch_runs_17
 ROW_GAP = 3                               # ESTIMATE (view only): empty rows between stacked arches
-SHEET = ('arch_17_final', 'runs_reference', 'runs_gentle', 'runs_steep')   # COUNT: Derek's final arch
+SHEET = ('arch_17_final', 'runs_reference', 'runs_gentle', 'runs_steep')   # COUNT: the final arch
                                           # first, then arch_runs_17's earlier rows, top to bottom
 
 
@@ -510,7 +510,7 @@ def render_one(path):
 
 
 def sheet(names=SHEET, folder=ARCHES):
-    """The files stacked top to bottom (SHEET: Derek's final arch first)."""
+    """The files stacked top to bottom (SHEET: the final arch first)."""
     w, out, dy = World(), [], 0
     for nm in names:
         spec = load(os.path.join(folder, nm + '.arch'))
@@ -529,9 +529,9 @@ def main():
     x0 = out[0]['x0']
     n = out[0]['spec'].width
     render(w, ortho('front'), f'{OUT}/{P}_runs_17.png', style=style, scale=SC_FRONT,
-           title='Arch runs from text: Derek\'s final arch, then the reference, gentle and steep',
+           title='Arch runs from text: the final arch, then the reference, gentle and steep',
            note='Each arch drawn from its .arch file; each label is one run line (crown outward, the '
-                'right half mirrored). Top: arches/arch_17_final, Derek\'s final arch, block for block '
+                'right half mirrored). Top: arches/arch_17_final, the final arch, block for block '
                 'arch_runs.py. Below: runs_reference (the study\'s slabs only), runs_gentle and '
                 'runs_steep (the two earlier stair endings).',
            labels=labs, **_ruler(x0, n))

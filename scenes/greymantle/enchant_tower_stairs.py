@@ -1,8 +1,8 @@
 """Enchanting bell tower, short variant: two stair options in place of the
 ladder, with a retrofit list for the tower as already built.
 
-Derek (USER, Dec 2026): he built the short tower in survival, disliked the
-ladder, tried his own stairs in game and disliked those too; he asked for
+The user (USER, Dec 2026): they built the short tower in survival, disliked the
+ladder, tried their own stairs in game and disliked those too; they asked for
 better-designed stairs, "either back and forth or circular". Both options
 are building-spec variants of the short tower (buildings/enchant_tower.json,
 `short_switchback` and `short_spiral`, both `extends: short`, built by the
@@ -67,7 +67,7 @@ OUT = 'out'
 TILES = 'out/_enchant_stairs'      # plan panels (intermediate tiles of the plan sheets)
 WARD = 'v10_ward'                  # project file (wards/v10_ward.json)
 BUILDING = 'enchant'               # placement id in the ward file
-BUILT = 'short'                    # USER: the variant Derek built (with the ladder)
+BUILT = 'short'                    # USER: the variant the user built (with the ladder)
 OPTIONS = (                        # PROPOSAL: (key, spec variant, name), the two stair options
     ('switchback', 'short_switchback', 'Switchback stair'),
     ('spiral', 'short_spiral', 'Winding wall stair'),
@@ -464,7 +464,7 @@ def retrofit_md(built, opts, checks):
         'blocks to break or place; "moved" pairs a piece of furniture broken on a level with '
         'the same block placed on that level.',
         '',
-        'Current pick (Derek, Dec 2026, tentative): the winding wall stair (`short_spiral`); '
+        'Current pick (Dec 2026, tentative): the winding wall stair (`short_spiral`); '
         'the switchback (`short_switchback`) stays as the alternative.',
         '',
         'Positions are (east, south, up): blocks east of the outside of the west wall (0..10), '

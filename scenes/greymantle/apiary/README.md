@@ -7,29 +7,29 @@ roof, deepslate tile roof), on one 16 x 16 plot. Materials come from
 `Roles` and `Canvas`, as the watch tower does; nothing in the castle folder
 changes.
 
-The brief: "We need a bee keeper area. Hives with campfires and carpet
-above. Flowers around it." The hive stack (a campfire, a carpet laid on it,
+The brief: a beekeeper's area, hives with campfires and carpet above,
+flowers around it. The hive stack (a campfire, a carpet laid on it,
 the hive on the carpet) and the flowers round the hives are the user's; the
 plot rule is the ward's.
 
-Review (Dec 2026), the user: "Try a different spot for the honeycomb building
-so it can be a little bigger. Maybe 2x8 honeycomb. Make the apiary roof slant
-the other way, tall part in the front." Then, correcting our first reading
-(which had enlarged the lean-to and given the hive shelter a shed roof): "You
-made the apiary shed bigger not the honeycomb building. Keep the shed the
-same just flip the roof. Make the honeycomb building roof the way it was,
-double sided tile stairs." Our reading, recorded as USER:
+Review (Dec 2026): a different spot for the honeycomb building so it can be
+a little bigger, maybe 2 x 8 hives, and the apiary roof slanting the other
+way, tall part in front. Then, correcting our first reading (which had
+enlarged the lean-to and given the hive shelter a shed roof): the honeycomb
+building was to grow, not the shed; the shed keeps its size with its roof
+flipped, and the honeycomb building keeps its double-sided tile-stair roof.
+Our reading, recorded as USER:
 
-1. The "honeycomb building" is the **hive shelter**. It moves to a new spot
+1. The honeycomb building is the **hive shelter**. It moves to a new spot
    and grows to hold **2 x 8 hives**: two back-to-back rows of eight (our
-   reading of "2x8 honeycomb"), 16 hives in all, under the first proposal's
+   reading of 2 x 8), 16 hives in all, under the first proposal's
    **double-sided deepslate-tile stair gable**.
-2. The "apiary shed" is the **beekeeper's lean-to**. It keeps its size,
+2. The apiary shed is the **beekeeper's lean-to**. It keeps its size,
    spot, walls and fittings; only its roof is **flipped**, so the tall part
    is at the front (the open side) and it falls to the back wall.
 
-Second review (Dec 2026), the user: "Apiary is too big. The log posts and
-fence mean we can't walk around it now." Our reading (the 2 x 8 hives, the
+Second review (Dec 2026): the apiary was too big, and the log posts and fence
+left no way to walk around it. Our reading (the 2 x 8 hives, the
 double-sided tile-stair gable and the lean-to's size, spot and flipped roof
 stay exactly as the user set them):
 
@@ -45,9 +45,9 @@ stay exactly as the user set them):
    stepping over a post, hive, fence or tall plant. The posts stay; they
    stand inside the loop.
 
-Third review (Dec 2026), the user: "I liked the fence. I want the building
-smaller. Have the fence hit the shed, not surround it. The honeycomb building
-itself could be connected to the fence." Our reading (the 2 x 8 hives, their
+Third review (Dec 2026): keep the fence, make the building smaller, have the
+fence meet the shed rather than surround it; the honeycomb building may join
+the fence. Our reading (the 2 x 8 hives, their
 stack and facing, the double-sided tile-stair gable and the lean-to stay as
 the user set them):
 
@@ -70,8 +70,7 @@ the user set them):
    the way round the hives under the shelter (the first two reviews' walk,
    now tighter): the keeper's walks z 5 and z 8 joined at both gable ends.
 
-Fourth review (Dec 2026), the user: "Keep the building. Just reduce the hive
-count by a few." (An intermediate revision had replaced the building with a
+Fourth review (Dec 2026): keep the building, with a few fewer hives. (An intermediate revision had replaced the building with a
 different one; it was reverted, and this round starts again from the third
 review's design.)
 
@@ -82,9 +81,8 @@ review's design.)
    heights, beams, gable and lanterns. The two freed columns (x 3 and 12,
    between the building and the side fences) are flower beds.
 
-Fifth review (Dec 2026), the user: "Move x4z4 to x5z4", then "x4z4 is a
-position on apiary_plan. I wanted to see the whole behive moved one block
-over."
+Fifth review (Dec 2026): move x4z4 to x5z4, meaning that position on
+`apiary_plan`: the whole hive building one block over.
 
 10. The **whole honeycomb building moves one block east** (`HIVE_X0 = 6`,
     USER; it was centred at x 5): hives x 6..11, posts x 5 and 12, roof
@@ -95,9 +93,8 @@ over."
     (x 13). The gate path (x 7) and the path along z 10 still join the
     walks at x 7.
 
-Sixth review (Dec 2026), the user: "Shrink the small back shed 1 block
-shorter" and, asked whether height or length: "4 high instead of 5 at the
-front".
+Sixth review (Dec 2026): the small back shed one block shorter, in height:
+4 high at the front instead of 5.
 
 11. The **apiary shed is one block lower** (`LEANTO_BACK_H = 2`, USER):
     roof y 4 over the open front (z 11, 4 clear rows), y 3 at z 12, y 2
@@ -129,8 +126,8 @@ so the usable area is x, z 2..13 (12 x 12). y = 0 is the walking level
   below it, so honey bottles and honeycomb can be taken without angering
   the bees; here it is 2 below. The carpet covers the fire, so it cannot be
   walked into.
-- **Shelter** (the "honeycomb building"; double-sided tile gable and
-  "smaller": user's): an open timber shelter just big enough for the hives
+- **Shelter** (the honeycomb building; its double-sided tile gable and
+  smaller size the user's): an open timber shelter just big enough for the hives
   and the walk round them. Four posts at the corners, x 5 and 12 on the eave
   lines z 4 and 9 (a stone-brick pier block, then spruce logs y 1..3), a
   dark oak beam ring at y 4 and a low double-sided deepslate-tile stair
@@ -147,8 +144,8 @@ so the usable area is x, z 2..13 (12 x 12). y = 0 is the walking level
   No post stands on the ring; the posts are at its outer corners. The ring
   joins the gate path (x 7, z 0..4) and, at x 7, z 9, the path along z 10
   to the lean-to's open front (x 4..7).
-- **Fence and gate** (user: "I liked the fence ... Have the fence hit the
-  shed, not surround it"): spruce fence on the usable edge at the front
+- **Fence and gate** (the user's: the fence kept, meeting the shed rather
+  than surrounding it): spruce fence on the usable edge at the front
   (z 2) and the sides (x 2 and 13), and a back line on z 11, the lean-to's
   front line. The west side stops at z 10 against the lean-to's west wall,
   the back line at x 7 against its east wall: the lean-to closes the corner
@@ -172,7 +169,7 @@ so the usable area is x, z 2..13 (12 x 12). y = 0 is the walking level
   corners, a rose bush (12, 10) in its back-right corner and a peony (13, 13)
   in the back bed; none stands on a walk. Two flowering azaleas flank the
   gate path (x 6 and 8, z 3).
-- **Beekeeper's lean-to** (the "apiary shed"; back-left corner, x 2..6,
+- **Beekeeper's lean-to** (the apiary shed; back-left corner, x 2..6,
   z 11..13, unchanged; one block lower since the sixth review): stone-brick back and side walls on a cobblestone
   row, standing on the usable edge, an open front, and a spruce stair roof
   **tall at the front** (user's: the first proposal's roof flipped): y 4
@@ -226,8 +223,8 @@ unchanged.
   lean-to's honey block shows from the front; the fourth tall flower stands
   in the back bed instead.
 - **Lean-to heights**: the flip mirrored the first proposal's heights (y 3
-  and y 5); the user then lowered the whole shed one block ("4 high instead
-  of 5 at the front"): roof y 4 at the front, y 2 over the back wall, which
+  and y 5); the user then lowered the whole shed one block (4 high at the
+  front instead of 5): roof y 4 at the front, y 2 over the back wall, which
   is 2 high. The stacked barrels (y 0..1, under the y 3 row) and the
   hanging lantern (y 2 at z 12) still fit under the roof, unchanged.
 - **Roof**: the style's deepslate tiles (as the main buildings), not spruce;
@@ -257,23 +254,23 @@ unchanged.
 | CAMPFIRE_Y, CARPET_Y, HIVE_Y | 0, 1, 2 | USER (campfire, carpet on it, hive on top) |
 | SMOKE_REACH | 5 | RULE (Minecraft) |
 | CARPET | yellow carpet | ESTIMATE |
-| HIVE_ROW_N, HIVES_PER_ROW | 2, 6 (12 hives) | USER ("Maybe 2x8 honeycomb", then "Just reduce the hive count by a few") |
-| HIVE_X0, HIVE_XS | x 6; x 6..11 (one block east of centred) | USER ("Move x4z4 to x5z4 ... the whole behive moved one block over"); COUNT |
+| HIVE_ROW_N, HIVES_PER_ROW | 2, 6 (12 hives) | USER (2 x 8 hives at first, then a few fewer) |
+| HIVE_X0, HIVE_XS | x 6; x 6..11 (one block east of centred) | USER (the whole hive building moved one block over); COUNT |
 | HIVE_ROWS | z 6 facing north, z 7 facing south | ESTIMATE |
 | MID, GATE_X | x 7 (gate and path line) | ESTIMATE |
 | WALK_Z, LOOP_END_X | z 5, 8 (keeper's walks); x 5, 12 (the walk's ends) | COUNT |
 | POST_X, POST_Z | x 5, 12; z 4, 9 (corners, off the walk) | COUNT |
 | PIER_H, POST_H, BEAM_Y | 1, 4, 4 | ESTIMATE, COUNT |
-| ROOF | double-sided gable of deepslate-tile stairs | USER (correction: "the way it was, double sided tile stairs") |
-| ROOF_X, ROOF_Z, EAVE_Y, RIDGE_Y | x 5..12 (no overhang); z 4..9; 5; 7 | COUNT (USER: "I want the building smaller") |
+| ROOF | double-sided gable of deepslate-tile stairs | USER (correction: back to the double-sided tile stairs) |
+| ROOF_X, ROOF_Z, EAVE_Y, RIDGE_Y | x 5..12 (no overhang); z 4..9; 5; 7 | COUNT (USER: a smaller building) |
 | LANTERN_XS | x 6, 11 (over the end hives) | ESTIMATE |
 | WALK_HEADROOM | 2 free rows to walk | RULE (Minecraft) |
-| FENCE_X, FENCE_Z, LEANTO_Z0 | x 2, 13; z 2 (front), 11 (back, the lean-to's front line) | ESTIMATE (USER: "I liked the fence ... hit the shed, not surround it") |
+| FENCE_X, FENCE_Z, LEANTO_Z0 | x 2, 13; z 2 (front), 11 (back, the lean-to's front line) | ESTIMATE (USER: the fence meets the shed, not round it) |
 | GATE_LANTERNS, CORNER_LANTERN, LANTERN_POST_H | x 6, 8 at z 2; (13, 11); 2 | ESTIMATE |
 | PATH_FRONT, PATH_BACK_Z | x 7, z 0..5; z 10, x 4..7 (joined at x 7, z 9) | ESTIMATE |
-| LEANTO | x 2..6, z 11..13 | ESTIMATE (kept: USER "Keep the shed the same") |
-| LEANTO_SLOPE | rises to the open front (-z) | USER ("tall part in the front ... just flip the roof") |
-| LEANTO_BACK_H, LEANTO_DEPTH, LEANTO_FRONT_H | 2 (back wall y 0..1, roof y 2); 2; 4 (roof y 4 at the front) | USER ("Shrink the small back shed 1 block shorter"; "4 high instead of 5 at the front"), COUNT |
+| LEANTO | x 2..6, z 11..13 | ESTIMATE (kept: USER: the shed unchanged) |
+| LEANTO_SLOPE | rises to the open front (-z) | USER (the roof flipped, tall part at the front) |
+| LEANTO_BACK_H, LEANTO_DEPTH, LEANTO_FRONT_H | 2 (back wall y 0..1, roof y 2); 2; 4 (roof y 4 at the front) | USER (the back shed a block lower: 4 high at the front, not 5), COUNT |
 | YARD, BACK_BED | x 3..12, z 3..10 (inside the fence); x 7..13, z 12..13 | COUNT |
 | TALL_FLOWERS, AZALEAS | (3, 3), (12, 3), (12, 10), (13, 13); (6, 3), (8, 3) | ESTIMATE |
 | FLOWERS, CLUMP | twelve kinds; 2 cells a kind | ESTIMATE |

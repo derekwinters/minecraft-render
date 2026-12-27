@@ -36,16 +36,14 @@ the border's outer block (x or z 0, 15) is dirt path, the plot's half of the
 
 ## v5: grass border, path on the outer block
 
-The user (Dec 2026): "The paths are only 2 blocks wide, but we reserve 4
-blocks for larger paths if desired. That's only 2 blocks around each chunk.
-You have 4 blocks within a chunk. I do want that spacing. Just not on the
-ground with gravel or anything else. Just grass except the outer block."
-So the building and its 2-block spacing are unchanged, and only the ground
+USER (Dec 2026): the paths are only 2 blocks wide, 2 blocks round each
+chunk, with 4 blocks reserved for larger paths; the 4-block spacing inside a
+chunk stays, but as grass, not gravel, except the outer block. So the building and its 2-block spacing are unchanged, and only the ground
 in the border changes: v4 drew the whole border as a gravel lane; now the
 outer ring (x or z 0, 15) is **dirt path** (`PATH_RING`, `PATH_ROLE`: the
 style's `path` role, the block of the 2-wide paths in
 `scenes/jarngard/ward2/ward2_kit.py`, where each plot gives local 0 and 15
-to the path, "1 + 1 = 2 wide", and "all paths dirt, 2 wide" is the user's
+to the path, 1 + 1 = 2 wide, and all paths dirt, 2 wide, is the user's
 rule) and the inner ring is **grass** (`BORDER_ROLE`). The 3-wide andesite
 path from the door runs on across the grass ring (z 1) to the path ring
 (`DOOR_LINK`), as the butcher's and the logging hut's door paths run out to
@@ -56,9 +54,9 @@ ring (the other half of the 2-wide path) and then grass.
 
 ## Design
 
-Pulled in from the plot edge (v4, Dec 2026): the user said "I think we also
-need to shrink the building a little. It goes all the way to the full back
-of the chunk and I have walkways around all my buildings." v3 reached the
+Pulled in from the plot edge (v4, Dec 2026): the building was to shrink a
+little, as it ran to the very back of the chunk and every building has
+walkways round it. v3 reached the
 plot's back row (the back buttresses on z 15, the bay's eaves on z 15) and
 its side buttresses and verges stood on x 1 and 13, so the building is now
 a little smaller and everything above ground stays on the usable 12 x 12
@@ -72,13 +70,13 @@ border in front of it is the walkway. Margins to the plot edge: 2 at the front
 2 on the left (verge and side buttress on x 2) and 3 on the right (the
 build is centred on x 7, so the right buttress and verge end on x 12).
 
-Vault widened (v3, Dec 2026): the user said "The vault is underground it
-should take the whole chunk." The vault's walls now stand on the plot edge
+Vault widened (v3, Dec 2026): the vault, being underground, was to
+take the whole chunk. The vault's walls now stand on the plot edge
 (x 0..15, z 0..15, 14 x 14 inside) at the same depth, with twice the
 storage; the building above, the stair and its landing are unchanged.
 
-Second design (v2, Dec 2026): the user asked for "a little more flair but
-not extreme". The plain front-gabled hall of the first design is replaced by
+Second design (v2, Dec 2026): a little more flair was asked for, but
+nothing extreme. The plain front-gabled hall of the first design is replaced by
 a cross-gabled hall with a taller portal bay; the vault below keeps its
 place and its stair.
 
@@ -298,7 +296,7 @@ v3 changes only the vault:
 | PLOT | 16 (one plot) | USER (the style's plot module) |
 | BORDER, USABLE | 2; usable x, z 2..13 (12 x 12) | USER (the plot rules; convention from `butcher/butcher_kit.py` and `scenes/jarngard/README.md`) |
 | PATH_RING, PATH_ROLE | 1 (the outer block, x or z 0, 15); `path` (dirt path) | USER (v5: paths 2 wide, 1 per plot; dirt as in `scenes/jarngard/ward2/ward2_kit.py`) |
-| BORDER_ROLE | `pad` (grass) on the rest of the border | USER (v5: "just grass except the outer block") |
+| BORDER_ROLE | `pad` (grass) on the rest of the border | USER (v5: grass except the outer block) |
 | DOOR_LINK | True: the andesite door path crosses the grass ring (z 1) | ESTIMATE (as the butcher's door path) |
 | CONTEXT | 2 (view only): the neighbour's path ring, then grass | ESTIMATE |
 | HX0, HX1, HZ0, HZ1 | hall x 3..11, z 3..8 (9 x 6) | ESTIMATE |

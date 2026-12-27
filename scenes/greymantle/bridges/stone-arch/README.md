@@ -1,14 +1,14 @@
 # Stone arch bridge
 
-**Chosen design (Derek): the castle-wall body on 20-block bays with Derek's
-arch, 5 wide throughout** (Derek: "yup that's the bridge."): `build(openings,
+**Chosen design: the castle-wall body on 20-block bays with the chosen arch, 5 wide
+throughout**: `build(openings,
 grid=True, west_x=90, body='wall', bay=20, parapet_out='flush',
-arch20='derek')` on the world grid (west bank-end post on x = 90). Buttresses
+arch20='chosen')` on the world grid (west bank-end post on x = 90). Buttresses
 on the 20s (100, 120, 140, 160 on the long span), lantern posts on the 0s, block posts on the 5s, fences on the deck edges, and
-each 17-clear opening built as Derek's arch (see *Derek's arch on the 20-block
-bays* and *Derek's runs*). Rendered by `arch_bridge_wallbody20_derek.py`:
-`out/arch_bridge_wallbody20_derek_long_iso.png`, `..._front.png`,
-`..._closeup.png` and `out/arch_bridge_wallbody20_tudor_vs_derek.png`. The
+each 17-clear opening built as the chosen arch (see *the chosen arch on the 20-block
+bays* and *the chosen runs*). Rendered by `arch_bridge_wallbody20_chosen.py`:
+`out/arch_bridge_wallbody20_chosen_long_iso.png`, `..._front.png`,
+`..._closeup.png` and `out/arch_bridge_wallbody20_tudor_vs_chosen.png`. The
 build defaults are unchanged (`ARCH_STYLE =
 'pointed'`, `PARAPET = 'fence'`, `body='plain'`, `bay=10`,
 `arch20='four-centred'`), so the chosen design is reached through those
@@ -86,7 +86,7 @@ is high.
 
 - **Stepped deck** (`stepped=True`): from each bank the deck climbs one block at
   a time to a raised crown. Every walking slope is built from slabs, never
-  stairs (Derek's rule for all bridges, as on the ward 1 castle entrance): each
+  stairs (the user's rule for all bridges, as on the ward 1 castle entrance): each
   1-block rise is a row of bottom slabs across the full deck width (stone-brick
   slabs, polished andesite slabs on the kerbs) and then the full block, so the
   walk climbs in half-block steps over 2 columns (`STEP_PITCH`). The steps sit
@@ -103,7 +103,7 @@ is high.
 
 ## World grid placement (`build(..., grid=True, west_x=100)`)
 
-Derek wants the castle wall, this bridge and the paths to read as one design,
+The user wants the castle wall, this bridge and the paths to read as one design,
 the bridge taking its style from the wall. So on the world grid the bridge
 carries **the castle wall's parapet**, the curtain's wall-rail proposal (PR 129:
 a continuous stone-brick wall rail, block posts on the 5s, lantern posts on the
@@ -129,9 +129,9 @@ approved one block for block.
   | Piece | Where (both faces) | Blocks, bottom to top |
   |---|---|---|
   | Rail | every other column | `stone_brick_wall` at walk (top at walk + 1) |
-  | Block post | world x ending in 5 (`BLOCK_POST_GRID` = 5) | one stone brick (weathered mix) at walk in the rail line, nothing above (top at walk + 1, level with the rail top; Derek: "the posts on 5 should only be one block not two") |
+  | Block post | world x ending in 5 (`BLOCK_POST_GRID` = 5) | one stone brick (weathered mix) at walk in the rail line, nothing above (top at walk + 1, level with the rail top, USER: the posts on 5 one block, not two) |
   | Lantern post | world x ending in 0 (`POST_GRID` = 10) | stone bricks (weathered mix) at walk (the block post's body, no slab), `stone_brick_wall` at walk + 1 and walk + 2, `lantern` at walk + 3 |
-  | Bank-end post | the bank ends (`GRID_END_POST` = `'lantern'`) | the lantern post: stone bricks (weathered mix) at walk, `stone_brick_wall` at walk + 1 and walk + 2, `lantern` at walk + 3 (Derek: "I don't like the diorite capped posts on the shore/anchor sides of the bridge") |
+  | Bank-end post | the bank ends (`GRID_END_POST` = `'lantern'`) | the lantern post: stone bricks (weathered mix) at walk, `stone_brick_wall` at walk + 1 and walk + 2, `lantern` at walk + 3 (USER: no diorite-capped posts on the bank ends) |
 
   The deck's edge under the parapet is as approved: a stone-brick face row at
   walk - 1 on z = 0 and z = 4 (the posts' footing, as the wall's parapet row),
@@ -155,13 +155,13 @@ approved one block for block.
   places over the arches (on a ring's haunch, over a pier, on an abutment), so
   they don't make a rhythm with the arches the way the wall's buttresses do.
   The toggle is kept and tested.
-- **Bank-end posts**: Derek didn't like the approved diorite-capped end posts
+- **Bank-end posts**: the user didn't like the approved diorite-capped end posts
   (cobblestone, stone-brick wall, polished diorite, lantern) on the shore ends,
   so on the grid both ends, both faces, are built as lantern posts with the same
   helper (`GRID_END_POST`; stone brick, two stone-brick walls, lantern at
   walk + 3). With grid mode off they stay as approved. With the west one on 100 the
   east one lands on 123 (short span, 24 long) or 163 (long span, 64 long), not
-  on the grid. Pending Derek: extending the deck one block onto each bank would
+  on the grid. Pending the user: extending the deck one block onto each bank would
   put the ends on 100 and 125 (short) or 100 and 165 (long); `GRID_END_EXTEND`
   (0) is kept for it and the builder refuses other values until that is decided.
 
@@ -171,17 +171,16 @@ with their renders: the rail and posts now follow the wall's stone brick.
 
 ## Castle-wall body (option: `build(..., grid=True, body='wall')`)
 
-Derek: "I'm curious if a bridge could look more like the castle walls. Not
-exactly a match just with an arch cut out, but the same general design and
-style with the buttress design or something. I do like the extra colors on the
-bridge still." `BODY = 'plain'` (the default) is the bridge as approved, block
+Asked: could the bridge look more like the castle walls, not an exact match with an
+arch cut out but the same general design, with the buttresses, keeping the
+bridge's extra colours? `BODY = 'plain'` (the default) is the bridge as approved, block
 for block; `body='wall'` builds the grid bridge's masonry in the family of the
 buttressed curtain with the wall-rail parapet (PR 129). It needs grid mode (the
 posts it joins are the grid's), the pointed arches and water; flat or stepped
 deck. The deck height is unchanged.
 
-- **Bays: the columns line up** (Derek: "The bridge columns should align with
-  the buttress on the bridge"). As on the castle wall, which has a buttress
+- **Bays: the columns line up** (USER: the bridge columns align with the
+  buttresses). As on the castle wall, which has a buttress
   under every lantern post every 10, the wall body has its own openings
   (`K.short(body='wall')`, `K.long(body='wall')`): 10-block bays
   (`WALL_BODY_BAY`), 7-clear pointed arches (`WALL_BODY_OPENING`, ratio 0.8
@@ -207,8 +206,8 @@ deck. The deck height is unchanged.
     lantern post without a buttress, a buttress without a post or a bank end
     off the grid.
 
-- **5-wide option** (`build(..., body='wall', opening=5)`; Derek: "I'd like
-  to see a version that is 5 blocks wide instead of 7"). `WALL_BODY_OPENINGS =
+- **5-wide option** (`build(..., body='wall', opening=5)`; USER: a version 5
+  blocks wide instead of 7). `WALL_BODY_OPENINGS =
   (7, 5)`; the 7-wide stays the default (`WALL_BODY_OPENING = 7`, block for
   block as before). The 10-block bays are kept, so every lantern post still
   stands on a buttress: the arches are 5 clear, centred on the 5-lines (block
@@ -271,8 +270,8 @@ deck. The deck height is unchanged.
   springers and cutwater caps, andesite kerbs, cobblestone feet.
 
 - **5 across option** (`build(..., body='wall', parapet_out=0)`,
-  `PARAPET_OUT_NARROW`; the other reading of Derek's "5 blocks wide instead
-  of 7": the overall width, not the arches). `PARAPET_OUTS = (1, 0, 'flush')`; 1 (7
+  `PARAPET_OUT_NARROW`; the other reading of 5 blocks wide instead
+  of 7: the overall width, not the arches). `PARAPET_OUTS = (1, 0, 'flush')`; 1 (7
   across, corbelled out) stays the default, block for block as before.
   Across the deck (z), with the walk at y=71 on the flat deck:
 
@@ -301,8 +300,8 @@ deck. The deck height is unchanged.
     must be one of `PARAPET_OUTS` and needs body 'wall'.
 
 - **5 wide throughout option** (`build(..., body='wall', parapet_out='flush')`,
-  `PARAPET_OUT_FLUSH`; Derek: "The whole bridge. I like the fences on the edge
-  but I want to see it only 5 total blocks wide."). Rail and posts (same
+  `PARAPET_OUT_FLUSH`; USER: the whole bridge only 5 blocks wide, fences on
+  the edge). Rail and posts (same
   stacks) on the deck faces z = 0 and z = 4, walk 3 (kerbs, paving), and
   nothing outside z 0..4 from the arch crown row (walk - 2, y=69 on the flat
   deck) up: no corbel course and no cornice stairs on z = -1 or z = 5.
@@ -323,16 +322,15 @@ deck. The deck height is unchanged.
     no weathering stair, so the column reads as running up into the post's
     face); the lower step and its deepslate cap as before. The upstream
     cutwater middles also stop at y=68.
-  - "The whole bridge" could also mean the buttresses go too, leaving the
+  - The whole bridge could also mean the buttresses go too, leaving the
     below-deck body inside z 0..4 except the footings; not built (it would
-    drop the wall's main feature), a follow-up if Derek wants it.
+    drop the wall's main feature), a follow-up if the user wants it.
   - Bays, arches (7 clear by default; `opening=5` also works), ends, length,
     colours and deck height unchanged.
 
 - **2x2 bank-end posts option** (`build(..., body='wall', end_post='2x2')`,
-  `END_POST_2X2`, `END_POSTS = ('lantern', '2x2')`; Derek: "try a different
-  version with the 7 wide top still, but a 2x2 post on the ground connection
-  sides"). Built on the default 7 across only (`parapet_out=1`; refused
+  `END_POST_2X2`, `END_POSTS = ('lantern', '2x2')`; USER: the 7-wide top
+  still, with a 2x2 post at each ground connection). Built on the default 7 across only (`parapet_out=1`; refused
   otherwise). Each bank-end lantern post becomes a 2x2 gate pier on each
   corner of each end:
 
@@ -356,9 +354,9 @@ deck. The deck height is unchanged.
 
 - **20-block bay option** (`build(..., body='wall', bay=20)` with
   `K.short(body='wall', bay=20)` / `K.long(body='wall', bay=20)`,
-  `WALL_BODY_BAY_20`; Derek: "What if the arches of the bridge were 20 long
-  instead of 10? Keep the buttress on each 20, keep the posts on each 10.").
-  Rendered 5 wide throughout (`parapet_out='flush'`, Derek's latest); it also
+  `WALL_BODY_BAY_20`; USER: arches 20 long instead of 10, the buttress on each 20,
+  the posts on each 10).
+  Rendered 5 wide throughout (`parapet_out='flush'`, the user's latest); it also
   builds with the 7-across (`parapet_out=1`) and 5-across (`0`) parapets.
 
   - **Bays**: 3-thick piers, each with its downstream buttress (and the
@@ -402,10 +400,9 @@ deck. The deck height is unchanged.
     the 10-block bays. Flat and stepped decks both build (stepped, the arches
     rise with the deck as before).
 
-- **Derek's arch on the 20-block bays** (`build(..., body='wall', bay=20,
-  arch20='derek')`, `ARCH_20_DEREK`; Derek, on the study arch: "arch is
-  good"). Every 17-clear opening is built from the study's column profile
-  (`DEREK_RUNS`, `DEREK_ENDS`, `DEREK_CROWN`, `DEREK_KEYSTONE` in
+- **the chosen arch on the 20-block bays** (`build(..., body='wall', bay=20,
+  arch20='chosen')`, `ARCH_20_CHOSEN`; the study arch approved). Every 17-clear opening is built from the study's column profile
+  (`CHOSEN_RUNS`, `CHOSEN_ENDS`, `CHOSEN_CROWN`, `CHOSEN_KEYSTONE` in
   `arch_kit.py`, which `arch_runs.py` now builds the study from too, so the two
   cannot drift) instead of `four_centred()`. Everything else is the 20-block
   bay as above; the default (`arch20='four-centred'`) is unchanged block for
@@ -429,16 +426,16 @@ deck. The deck height is unchanged.
 
 | Constant | Value | Source |
 |---|---|---|
-| BODY | 'plain' ('wall' rendered) | USER (Derek): a bridge in the castle wall's general style, buttresses, keep the bridge's colours |
+| BODY | 'plain' ('wall' rendered) | USER: a bridge in the castle wall's general style, buttresses, keep the bridge's colours |
 | PARAPET_OUT (parapet corbelled out, the default) | 1 | USER via the wall (PR 129) |
-| PARAPET_OUT_NARROW (`parapet_out=0`: parapet on the deck faces, 5 across) | 0 | USER (Derek): a version 5 wide across instead of 7 |
-| PARAPET_OUT_FLUSH (`parapet_out='flush'`: 5 wide from the crown row up) | 'flush' | USER (Derek): the whole bridge 5 wide, fences on the edge |
+| PARAPET_OUT_NARROW (`parapet_out=0`: parapet on the deck faces, 5 across) | 0 | USER: a version 5 wide across instead of 7 |
+| PARAPET_OUT_FLUSH (`parapet_out='flush'`: 5 wide from the crown row up) | 'flush' | USER: the whole bridge 5 wide, fences on the edge |
 | FLUSH_TOP_DY (flush: buttress columns and cutwaters stop at walk - N - 1) | 2 | COUNT (crown row at walk - 2) |
 | FLUSH_BUTTRESS_CAP | None (full brick top) | ESTIMATE |
 | PARAPET_OUTS (the parapet_out values built) | (1, 0, 'flush') | COUNT |
-| END_POST (bank-end post, the default) | 'lantern' | USER (Derek): no diorite-capped posts at the bank ends |
-| END_POST_2X2 (`end_post='2x2'`) | '2x2' | USER (Derek): 2x2 posts at the bank ends |
-| END_PIER_W | 2 | USER (Derek): 2x2 |
+| END_POST (bank-end post, the default) | 'lantern' | USER: no diorite-capped posts at the bank ends |
+| END_POST_2X2 (`end_post='2x2'`) | '2x2' | USER: 2x2 posts at the bank ends |
+| END_PIER_W | 2 | USER: 2x2 |
 | END_PIER_BODY (brick rows from rail level) | 2 | ESTIMATE |
 | END_PIER_CAP | stone-brick slab | ESTIMATE |
 | END_PIER_LANTERN (wall + lantern on the outer corner) | 'outer' | ESTIMATE |
@@ -448,19 +445,19 @@ deck. The deck height is unchanged.
 | BUTTRESS_CLEAR (lower caps and plinth stairs at most walk - N) | 4 | ESTIMATE |
 | BUTTRESS_MIN_ROWS (rows a buttress must show) | 2 | ESTIMATE |
 | PIER_BUTTRESS, KEYSTONE_CORBEL | True, True | ESTIMATE |
-| ABUT_BUTTRESS (under the lantern posts over the abutments only) | True | USER (Derek): columns align with the buttresses |
-| WALL_BODY_BAY (pier and buttress spacing, lantern post on each) | 10 | USER (Derek): columns align with the buttresses; as the wall, every 10 |
+| ABUT_BUTTRESS (under the lantern posts over the abutments only) | True | USER: columns align with the buttresses |
+| WALL_BODY_BAY (pier and buttress spacing, lantern post on each) | 10 | USER: columns align with the buttresses; as the wall, every 10 |
 | WALL_BODY_OPENING (clear, between 3-thick piers) | 7 | COUNT (WALL_BODY_BAY - PIER_T) |
 | WALL_BODY_SHORT | (7,) | ESTIMATE (approved: 8) |
 | WALL_BODY_LONG | (7, 7, 7, 7, 7) | ESTIMATE (approved: 6, 8, 8, 8, 6) |
 | WALL_BODY_ABUT (bank-end post to first opening) | 12 | COUNT (bank ends on 0-lines, lantern post 110 on the abutment) |
-| WALL_BODY_OPENINGS (the clear openings built; WALL_BODY_OPENING the default) | (7, 5) | USER (Derek): a version with 5-wide arches beside the 7-wide |
-| WALL_BODY_OPENING_5 | 5 | USER (Derek): a version with 5-wide arches |
+| WALL_BODY_OPENINGS (the clear openings built; WALL_BODY_OPENING the default) | (7, 5) | USER: a version with 5-wide arches beside the 7-wide |
+| WALL_BODY_OPENING_5 | 5 | USER: a version with 5-wide arches |
 | WALL_BODY_PIER_5 (pier thickness with 5-clear arches) | 5 | COUNT (WALL_BODY_BAY - WALL_BODY_OPENING_5) |
-| WALL_BODY_SHORT_5, WALL_BODY_LONG_5 | (5,), (5, 5, 5, 5, 5) | USER (Derek) via the 7-wide (same counts of arches) |
+| WALL_BODY_SHORT_5, WALL_BODY_LONG_5 | (5,), (5, 5, 5, 5, 5) | USER via the 7-wide (same counts of arches) |
 | WALL_BODY_ABUT_5 | 13 | COUNT (arch centred on the 5-line, bank ends on the same 0-lines) |
-| WALL_BODY_BAY_20 (`bay=20`) | 20 | USER (Derek): arches 20 long, buttress on each 20, posts on each 10 |
-| WALL_BODY_BAYS | (10, 20) | USER (Derek): the 10-block bay (default) and the 20-block bay |
+| WALL_BODY_BAY_20 (`bay=20`) | 20 | USER: arches 20 long, buttress on each 20, posts on each 10 |
+| WALL_BODY_BAYS | (10, 20) | USER: the 10-block bay (default) and the 20-block bay |
 | WALL_BODY_OPENING_20 | 17 | COUNT (WALL_BODY_BAY_20 - PIER_T) |
 | WALL_BODY_SHORT_20, WALL_BODY_LONG_20 | (17,), (17, 17, 17) | ESTIMATE (one arch on 110; three, 81 long) |
 | WALL_BODY_ABUT_20 | 12 | COUNT (WALL_BODY_ABUT: the 10-block bay's abutment rule) |
@@ -468,10 +465,10 @@ deck. The deck height is unchanged.
 | ARCH_PROFILE_20 | 'four-centred' | ESTIMATE (a two-centred 17-wide arch does not fit under the deck) |
 | ARCH_20_RISE (open rows, water to crown) | 6 | COUNT (deck_h - 2 - crown + 1) |
 | ARCH_20_HAUNCH_R, ARCH_20_PHI | 3.5, 60 degrees | ESTIMATE |
-| ARCH_20S (`arch20=`) | ('four-centred', 'derek') | COUNT: the 20-block bay's arches, four-centred the default |
-| DEREK_RUNS | 8-10 slab, 6-7 block, 4-5 slab | USER (Derek) |
-| DEREK_ENDS (columns 3, 2, 1 over S) | 4/4.5, 3/3.5, 0/0.5 | USER (Derek: stairs at 2-3, 2 up one block); jamb ESTIMATE |
-| DEREK_CROWN, DEREK_KEYSTONE | S + 5.5, S + 6 | COUNT (the study) |
+| ARCH_20S (`arch20=`) | ('four-centred', 'chosen') | COUNT: the 20-block bay's arches, four-centred the default |
+| CHOSEN_RUNS | 8-10 slab, 6-7 block, 4-5 slab | USER |
+| CHOSEN_ENDS (columns 3, 2, 1 over S) | 4/4.5, 3/3.5, 0/0.5 | USER (stairs at 2-3, 2 up one block); jamb ESTIMATE |
+| CHOSEN_CROWN, CHOSEN_KEYSTONE | S + 5.5, S + 6 | COUNT (the study) |
 
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_wall_body.py`
 writes `out/arch_bridge_wallbody_*.png`: short_iso, long_iso, front (long span,
@@ -493,20 +490,20 @@ up); and for the 20-block bay option (5 wide throughout)
 `out/arch_bridge_wallbody20_short_iso.png`, `..._long_iso.png`, `..._front.png`
 (in-game X ruler) and `out/arch_bridge_wallbody_10_vs_20.png` (long span front
 elevations, 10-block bays above 20-block bays, on the same x ruler).
-`python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_wallbody20_derek.py`
-writes the 20-block bays with Derek's arch (long span, 5 wide throughout):
-`out/arch_bridge_wallbody20_derek_long_iso.png`, `..._front.png` (in-game X
+`python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge_wallbody20_chosen.py`
+writes the 20-block bays with the chosen arch (long span, 5 wide throughout):
+`out/arch_bridge_wallbody20_chosen_long_iso.png`, `..._front.png` (in-game X
 ruler), `..._closeup.png` (the west arch with the columns 1-17 numbered) and
-`out/arch_bridge_wallbody20_tudor_vs_derek.png` (long span front elevations,
-four-centred above Derek's arch, on the same x ruler). Tests: the
+`out/arch_bridge_wallbody20_tudor_vs_chosen.png` (long span front elevations,
+four-centred above the chosen arch, on the same x ruler). Tests: the
 `WallBody`, `WallBody5`, `WallBodyNarrow`, `WallBodyFlush`, `WallBodyEndPier`,
-`WallBody20`, `WallBody20Derek` and `WallBodyPinned` (the 7-wide, 5-wide, 5-across and plain grid
+`WallBody20`, `WallBody20Chosen` and `WallBodyPinned` (the 7-wide, 5-wide, 5-across and plain grid
 builds' digests) classes in `test_arch_grid.py`.
 
 ## Arch smoothing study (`arch_smoothing.py`)
 
-Derek: "Just render me a few arches. I'm curious about using slabs and stairs to
-help smooth out the arch instead of just stairs." Arch close-ups only; the bridge
+A few arches rendered to try slabs and stairs to smooth out the arch, in place of
+stairs alone. Arch close-ups only; the bridge
 builds are unchanged. Each arch stands alone in a short piece of spandrel, 5 deep
 like the deck, 3 columns of masonry each side and 2 rows above the keystone, in
 the bridge's materials (diorite ring on the faces, chiseled keystone,
@@ -544,26 +541,26 @@ only); `out/arch_smoothing_iso.png`: the 17-wide arch's three versions from
 below, so the soffit shows. Tests:
 `python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_smoothing.py`.
 
-### Derek's runs (`arch_runs.py`)
+### the chosen runs (`arch_runs.py`)
 
-On the slabs-only 17-wide arch Derek first asked for "a 3 slab middle. Then 3
-blocks, then 2 slabs, etc.", then gave the columns exactly, counting 1 to 17
-across the opening (9 under the keystone): "8-10 is slab, 6-7 / 11-12 is block,
-4-5 / 13-14 is slab". Columns 4 to 14 are level runs going outward from the
+On the slabs-only 17-wide arch the user first asked for a middle of 3 slabs, then 3
+blocks, then 2 slabs and so on, then gave the columns exactly, counting 1 to 17
+across the opening (9 under the keystone): 8-10 slab, 6-7 / 11-12 block,
+4-5 / 13-14 slab. Columns 4 to 14 are level runs going outward from the
 crown, mirrored about column 9, each run half a block lower than the one inside
 it. On the version that carried that half-block alternation on out to the
-jambs he said: "The arch should get steeper after the pattern I stated." On two
-steeper endings (column 3 a stair or a slab, 2 a block) he then said: "2,3 and
-15,16 should be a stair." So columns 2, 3, 15 and 16 are each an upside-down
+jambs, the arch was to get steeper past that pattern. On two steeper endings
+(column 3 a stair or a slab, 2 a block), columns 2, 3, 15 and 16 were to be
+stairs. So columns 2, 3, 15 and 16 are each an upside-down
 stair, its low half outward (facing down the slope), and 1 and 17 stay the
 deepslate-brick jamb stair. Of the two drop sequences shown next (gentle, half a
-block per half column; steep, 2 blocks per column) he took the steep one and said:
-"Move 2 and 16 up one block". That is Derek's arch. Columns 1 to 17 (soffit
+block per half column; steep, 2 blocks per column) the steep one was taken, with
+2 and 16 moved up one block. That is the chosen arch. Columns 1 to 17 (soffit
 underside, y; a stair as its two halves, left then right):
 
 | Version | 1 | 2 | 3 | 4-5 | 6-7 | 8-10 | 11-12 | 13-14 | 15 | 16 | 17 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Derek's arch | jamb stair 63/63.5 | stair 66/66.5 | stair 67/67.5 | slabs 67.5 | blocks 68 | slabs 68.5 | blocks 68 | slabs 67.5 | stair 67.5/67 | stair 66.5/66 | jamb stair 63.5/63 |
+| the chosen arch | jamb stair 63/63.5 | stair 66/66.5 | stair 67/67.5 | slabs 67.5 | blocks 68 | slabs 68.5 | blocks 68 | slabs 67.5 | stair 67.5/67 | stair 66.5/66 | jamb stair 63.5/63 |
 
 Column 3's inner half is level with column 4's slabs and column 2 is a block
 below 3, a smooth curve; the jamb stair's outer half sits on the springing line,
@@ -575,24 +572,24 @@ and stairs are polished diorite on the faces, the soffit between them stone-bric
 slabs, blocks and stairs. The crown (keystone row y=69 above column 9, the middle
 slabs under it) and the springing line (y=63) are the study's; the jambs run
 straight down from the jamb stair. The column profile is kept in `arch_kit.py`
-(`DEREK_*`, relative to the springing line) and shared with the 20-block bay's
-`arch20='derek'` option.
+(`CHOSEN_*`, relative to the springing line) and shared with the 20-block bay's
+`arch20='chosen'` option.
 
 `out/arch_runs_17.png`: front elevations stacked (the study's slabs only for
-reference, then Derek's arch) with the columns numbered 1 to 17;
-`out/arch_runs_iso.png`: Derek's arch from below. Tests:
+reference, then the chosen arch) with the columns numbered 1 to 17;
+`out/arch_runs_iso.png`: the chosen arch from below. Tests:
 `python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_runs.py`.
 
 ## Arch drawings from text (`arch_text.py`, `arches/*.arch`)
 
-Derek: "I want a way to use mason, or maybe a new system, to define these 2D
-renders as well." Each flat front-view arch drawing can be written as a short
+Asked for: a way to define these 2D renders in text too, as Mason does buildings.
+Each flat front-view arch drawing can be written as a short
 text file in `arches/` instead of Python. `arch_text.py` reads every `.arch`
 file there and draws it in the arch runs' style: the weathered stone-brick wall,
 the diorite ring, the slabs, blocks and stairs under it, the chiseled keystone,
 one label per run line and the columns numbered across the bottom. It builds
 with `arch_runs.py`'s own builder (`soffit_piece`), so a file draws exactly what
-the hand-coded arches draw. Derek's final 17-wide arch,
+the hand-coded arches draw. the final 17-wide arch,
 `arches/arch_17_final.arch` (without its comments and title):
 
 ```
@@ -645,18 +642,18 @@ given twice or not at all, a range that is not mirrored, a run written before
 the run inside it, an amount that is not a whole or half block, a piece that
 would drop below the springing line.
 
-`arches/arch_17_final.arch` is Derek's final arch, `arch_runs.py`'s arch:
+`arches/arch_17_final.arch` is the final arch, `arch_runs.py`'s arch:
 stairs at 3 (67/67.5) and 2 (66/66.5), then the jamb stair at 1 with its outer
 half on the springing line (63/63.5), `1: stair, down 3`; the 2.5-block drop
 from 2 to 1 is column 1's solid wall, faced with the diorite ring.
 `runs_gentle.arch` is the same but for column 1 (`1: stair, down 1`, the jamb
 stair at 65/65.5); it and `runs_steep.arch` (`2: stair, down 2`, `1: stair,
-down 2`) keep the two earlier stair endings, from before Derek raised 2 and 16,
+down 2`) keep the two earlier stair endings, from before the user raised 2 and 16,
 and `runs_reference.arch` the study's slabs only. The tests check that the files
 give the same blocks as `arch_runs.py` and `arch_smoothing.py` (the earlier
 endings through its builder), and the final file against the spec's column
 table and front elevation. `out/arch_text_<name>.png` draws each file alone and
-`out/arch_text_runs_17.png` stacks them, Derek's final arch first, then the
+`out/arch_text_runs_17.png` stacks them, the final arch first, then the
 reference, gentle and steep. To try a new
 arch, copy a file in `arches/`, change the run lines and run
 `python -m blockrender scenes/greymantle/bridges/stone-arch/arch_text.py`
@@ -681,7 +678,7 @@ fold into Mason as an `arch:` word whose run lines are these lines.
 
 | Constant | Value | Source |
 |---|---|---|
-| ARCH_STYLE, PARAPET | 'pointed', 'fence' | user (Derek chose) |
+| ARCH_STYLE, PARAPET | 'pointed', 'fence' | user (chosen) |
 | STEPPED, DRY | False, False (both rendered) | ESTIMATE |
 | ARCH_STYLES (deck_h, crown, short, long, rise, ratio) | see the table above | ESTIMATE |
 | WATER_SURFACE, WATER_DEPTH, BED | 63, 3, 59 | ESTIMATE, ESTIMATE, COUNT |
@@ -690,13 +687,13 @@ fold into Mason as an `arch:` word whose run lines are these lines.
 | FENCE_POST_EVERY, POSTS_EVERY | 4, 3 | ESTIMATE |
 | POST_GRID (grid mode: lantern posts on world x divisible by) | 10 | USER via the wall (PR 129): lantern posts on the 0s |
 | BLOCK_POST_GRID (grid mode: block posts on the other multiples of) | 5 | USER via the wall (PR 129): block posts on the 5s |
-| LIGHT_GRID (grid mode: lanterns on posts divisible by) | 10 (the lantern posts) | user (Derek) |
-| BLOCK_POST_BODY, BLOCK_POST_CAP (block post: stone bricks from the walk, then an optional bottom slab) | 1, none | USER (Derek): posts on the 5s one block, level with the rail |
+| LIGHT_GRID (grid mode: lanterns on posts divisible by) | 10 (the lantern posts) | user (the user) |
+| BLOCK_POST_BODY, BLOCK_POST_CAP (block post: stone bricks from the walk, then an optional bottom slab) | 1, none | USER: posts on the 5s one block, level with the rail |
 | LANTERN_POST_BODY, LANTERN_POST_TOP, LANTERN_POST_TOP_N (lantern post: stone bricks from the walk, then walls, then the lantern) | 1, stone-brick wall, 2 | USER via the wall (PR 129) |
 | LANTERN_CORBEL (stair corbel under the cornice below each lantern post) | False | ESTIMATE (tried, left off) |
-| GRID_END_POST (grid mode: the bank-end posts' stack) | lantern (the lantern post) | USER (Derek): no diorite-capped posts at the bank ends |
+| GRID_END_POST (grid mode: the bank-end posts' stack) | lantern (the lantern post) | USER: no diorite-capped posts at the bank ends |
 | GRID_WEST_X (grid mode: example world x of the west bank-end post) | 100 | ESTIMATE |
-| GRID_END_EXTEND (deck extended onto each bank) | 0 (only 0 is built) | pending Derek |
+| GRID_END_EXTEND (deck extended onto each bank) | 0 (only 0 is built) | pending the user |
 | PIER_T, BATTER | 3, 1 | ESTIMATE |
 | FOOTING_TOP, CUTWATER_TOP | 63, 65 | COUNT |
 | SHORT_ABUT_STEPS, LONG_ABUT_STEPS | 2, 1 | ESTIMATE |

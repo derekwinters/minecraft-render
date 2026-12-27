@@ -2,7 +2,7 @@
 
 The ward is designed in vision.py's frame (x left -> right across the front,
 z into the ward, front curtain at low z, walking level g = 9). This module
-places it in Derek's world. Every number the world guide prints goes
+places it in the user's world. Every number the world guide prints goes
 through here, so a different walking Y or gate direction is one change:
 
     GATEHOUSE_WALK_Y=70 GATEHOUSE_FACING=E \
@@ -32,9 +32,9 @@ import vision as V                            # noqa: E402
 GATE_CHUNK = (167, -14)     # USER: "chunk 167, -14 is going to be the castle entrance/gate"
                             # = blocks X 2672..2687, Z -224..-209 (the gate-court plot)
 GATE_FACING = os.environ.get('GATEHOUSE_FACING', 'N').upper()
-                            # ASSUMPTION (to confirm with Derek): the gate faces north
+                            # ASSUMPTION (to confirm with the user): the gate faces north
 WALK_Y = int(os.environ.get('GATEHOUSE_WALK_Y', '64'))
-                            # ASSUMPTION (to confirm with Derek): design g (walking level,
+                            # ASSUMPTION (to confirm with the user): design g (walking level,
                             # gate passage floor surface) = world Y 64, floor blocks at Y 63
 CHUNK = 16                  # Minecraft chunk size (fixed)
 

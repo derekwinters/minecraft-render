@@ -108,7 +108,7 @@ def main():
            title='Ward 1: the whole ward from the back (south-east)', note=note,
            scale=ISO_SCALE, style=st, compass=rose)
 
-    # -------------------------------------------------- plan in Derek's orientation
+    # -------------------------------------------------- plan in the user's orientation
     # North (gate) at the bottom, east on the left, as ward_plan_top.py: the world-true
     # top view with the front (-z) at the bottom.
     plan_ids_r = ('stable', 'animal_farm', 'enchant', 'kitchen')

@@ -45,7 +45,7 @@ numbers are the open GitHub issues for a gap.
 | Gate court | paved court with a fountain and stores | yes (done: `gate_court.mason`, a yard on its own: its route, lantern posts, basin and stores cell for cell) | the hitching rail, the stores stacked in the Python's pattern, the basin's stone floor |
 | Food farm | sixteen crop plots in a strip | yes (done: `food_farm.mason`, fifteen plots in pairs round water, a yard on its own) | the berry bed, service bay, lantern posts, cocoa posts |
 | Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | nearly (`cliff-dock/cliff_dock.mason`: the cliff and water, the boathouse, the stair cut down the face with its landings, parapet and foot tunnel, the walkway, fingers, slips and piles cell for cell; its eaves above the walls, step 117: 0.97 of all blocks shared, 0.69 of the built ones) | the hoist (post, jib, chain and crate), the loading bay 3 wide and 3 tall, boats, crates and lanterns in the tunnel (its clifftop trees done, step 130: 0.92 of the built blocks shared, 0.69 before) |
-| Stone arch bridge | 5-wide deck on 20-block arched bays | yes (done: `bridges/stone-arch/stone_arch_bridge.mason`, its deck on three arches 17 wide, over its river between sloping banks, step 105, Derek's arch in slabs and stairs, step 106) | the springers and keystones, buttresses on the 20s, lantern and block posts, cornice, kerbs |
+| Stone arch bridge | 5-wide deck on 20-block arched bays | yes (done: `bridges/stone-arch/stone_arch_bridge.mason`, its deck on three arches 17 wide, over its river between sloping banks, step 105, the chosen arch in slabs and stairs, step 106) | the springers and keystones, buttresses on the 20s, lantern and block posts, cornice, kerbs |
 | Timber bridge | covered bridge on stone piers | yes (done: `bridges/timber/timber_bridge.mason`, on two piers, its cover a building open on posts on the deck, over its river between sheer banks, step 105) | sills and braces, portal lintels and gable infill, lantern posts |
 | Path | 5-wide path network with posts | nearly (`path/path.mason`: the showcase's six paths leg by leg, 45 degree bends, the climb with its half steps, the gate stairs, crossing and tee posts, 598 of 618 cells at the Python's level) | the landing pad, the chevron walk's mix, inlays, the mound beyond the path, the gate stub, river and bridge (ground that isn't flat) |
 
@@ -241,7 +241,7 @@ and posts on a grid of their own, and an open building's gables closed.
 Both are on the docs site with `mason build` pictures: the iso, the
 front elevation and a comparison with the Python bridge (in front, the
 Mason one behind it), whose differences are the gaps above and the
-stone arches' steps where the Python has Derek's smoothed profile.
+stone arches' steps where the Python has the chosen smoothed profile.
 
 Steps 96 to 97 gave Mason what goes inside a yard (#234): crop plots in
 pairs round water (`plots: 2 wide, 8 deep, 3 from left, 4 from front, a
@@ -323,7 +323,7 @@ cells with the Python's, the timber bridge's 0.89.
 Step 106 gave `arches:` smooth arches (#247, `arches: 3, 17 wide,
 polished diorite, smooth`): each opening stepped in half blocks, runs of
 slabs and blocks from the crown, then stairs to the springing line. The
-stone bridge's openings are now Derek's arch, block for block but the
+stone bridge's openings are now the chosen arch, block for block but the
 springers and keystones; 0.92 of its built cells are shared.
 
 Steps 107 to 107b gave `corners:` quoins (#248, `corners: polished

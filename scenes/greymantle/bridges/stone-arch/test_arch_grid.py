@@ -11,7 +11,7 @@ everywhere else with nothing above it; each post is the wall's stack
 measured from the rail level (block post: one stone brick in the rail,
 level with its top, nothing above; lantern post: a stone brick, two stone-brick walls, a lantern, the
 lantern level with the bank-end posts'); the bank-end posts are the same
-lantern-post stack (Derek: no diorite-capped posts at the bank ends), so no
+lantern-post stack (The user: no diorite-capped posts at the bank ends), so no
 diorite or cobblestone anywhere in the parapet rows; every block
 outside the parapet rows is the grid-off build moved by the offset (plus
 the LANTERN_CORBEL corbels when that is on). The vs_wall sheet's stand-in
@@ -21,7 +21,7 @@ The wall body (body='wall'): WallBody (7-wide, the default), WallBody5 (the
 parapet_out=0), WallBodyPinned (7-wide, 5-wide, 5-across and plain grid digests),
 WallBodyFlush (5 wide throughout, parapet_out='flush'), WallBodyEndPier (2x2
 bank-end posts, end_post='2x2'), WallBody20 (20-block bays, bay=20) and
-WallBody20Derek (20-block bays with Derek's arch, arch20='derek').
+WallBody20Chosen (20-block bays with the chosen arch, arch20='chosen').
 
     python -m unittest scenes/greymantle/bridges/stone-arch/test_arch_grid.py
 """
@@ -187,10 +187,10 @@ class WallParapetOnGrid(unittest.TestCase):
     def test_constants(self):
         self.assertEqual((K.POST_GRID, K.BLOCK_POST_GRID, K.LIGHT_GRID), (10, 5, 10))
         self.assertEqual((K.BLOCK_POST_BODY, K.LANTERN_POST_BODY, K.LANTERN_POST_TOP_N), (1, 1, 2))
-        self.assertIsNone(K.BLOCK_POST_CAP)            # Derek: posts on the 5s one block
+        self.assertIsNone(K.BLOCK_POST_CAP)            # The user: posts on the 5s one block
         self.assertEqual(K.PALETTE[K.LANTERN_POST_TOP], 'stone_brick_wall')
         self.assertEqual(K.PALETTE['rail'], 'stone_brick_wall')
-        self.assertEqual(K.GRID_END_POST, 'lantern')   # Derek: no diorite-capped bank-end posts
+        self.assertEqual(K.GRID_END_POST, 'lantern')   # The user: no diorite-capped bank-end posts
 
     def test_world_x_of_the_posts(self):
         """West bank-end post on 100: lantern posts on the 0s, block posts on the 5s."""
@@ -419,7 +419,7 @@ GRID_PLAIN = {
 
 
 class WallBody(unittest.TestCase):
-    """body='wall' (the castle wall's body) on its own bay layout (Derek: the
+    """body='wall' (the castle wall's body) on its own bay layout (The user: the
     columns align with the buttresses): a buttress column under every lantern
     post between the bank ends on both faces and a lantern post on every
     buttress, pier middles and bank ends on 0-lines, buttresses joined to the
@@ -646,7 +646,7 @@ class WallBodyPinned(unittest.TestCase):
 
 
 class WallBody5(WallBody):
-    """The 5-wide option (Derek: "a version that is 5 blocks wide instead of 7"):
+    """The 5-wide option (The user: "a version that is 5 blocks wide instead of 7"):
     build(..., body='wall', opening=5) on the same 10-block bays: arches 5 clear
     centred on the 5-lines, piers 5 thick centred on the 0-lines, a buttress under
     every lantern post and a post on every buttress, ends on the same 0-lines (100
@@ -731,7 +731,7 @@ TERRAIN = (None, 'grass_block', 'dirt', 'stone', 'dirt_path')   # the banks wher
 
 
 class WallBodyNarrow(unittest.TestCase):
-    """5 across (Derek: "a version that is 5 blocks wide instead of 7", the overall
+    """5 across (The user: "a version that is 5 blocks wide instead of 7", the overall
     width): build(..., body='wall', parapet_out=0): rail and posts (the same stacks) on
     the deck faces z = 0 and z = W - 1, 5 across parapet to parapet, a 3-wide walk with
     kerbs and paving; the corbel course (upside-down stairs, joins under the lantern
@@ -857,7 +857,7 @@ def post_stacks(test, nm, info, faces):
 
 
 class WallBodyFlush(unittest.TestCase):
-    """5 wide throughout (Derek: "The whole bridge. I like the fences on the edge but I
+    """5 wide throughout (The user: "The whole bridge. I like the fences on the edge but I
     want to see it only 5 total blocks wide"): build(..., body='wall', parapet_out='flush'):
     rail and posts (the same stacks) on the deck faces z = 0 and z = W - 1, a 3-wide walk,
     and nothing but terrain outside z 0..W-1 from the arch crown row (walk - 2) up (no
@@ -945,7 +945,7 @@ class WallBodyFlush(unittest.TestCase):
 
 
 class WallBodyEndPier(unittest.TestCase):
-    """2x2 bank-end posts (Derek: "the 7 wide top still, but a 2x2 post on the ground
+    """2x2 bank-end posts (The user: "the 7 wide top still, but a 2x2 post on the ground
     connection sides"): build(..., body='wall', end_post='2x2') on the default 7 across:
     on each corner of each bank end a 2x2 pier (the end column on the 0-line and the next
     one inward, by z -1, 0 downstream and z W - 1, W upstream): END_PIER_BODY rows of stone
@@ -1030,7 +1030,7 @@ WALL_SPANS_20 = {'short': K.short(body='wall', bay=20), 'long': K.long(body='wal
 
 
 class WallBody20(unittest.TestCase):
-    """20-block bays (Derek: "What if the arches of the bridge were 20 long instead of 10?
+    """20-block bays (The user: "What if the arches of the bridge were 20 long instead of 10?
     Keep the buttress on each 20, keep the posts on each 10."): build(..., body='wall',
     bay=20): piers and buttresses exactly on the world x that are multiples of 20 (both
     faces over the abutments, downstream on the piers) and nowhere else; 17-clear arches
@@ -1195,9 +1195,9 @@ WALL_BODY_20 = {
     (0, 'long', False): 'e1124dbad857a49c',
     (0, 'long', True): 'de39e0cb1dd700f0',
 }
-# Derek's arch (the study, arch_runs.py), columns 1..17: soffit underside (left, right) over
+# the chosen arch (the study, arch_runs.py), columns 1..17: soffit underside (left, right) over
 # the springing line, as in the spec (arch_17_final.txt, study S = 63)
-DEREK_SPEC = [(0, 0.5), (3, 3.5), (4, 4.5), (4.5, 4.5), (4.5, 4.5), (5, 5), (5, 5),
+CHOSEN_SPEC = [(0, 0.5), (3, 3.5), (4, 4.5), (4.5, 4.5), (4.5, 4.5), (5, 5), (5, 5),
               (5.5, 5.5), (5.5, 5.5), (5.5, 5.5), (5, 5), (5, 5), (4.5, 4.5), (4.5, 4.5),
               (4.5, 4), (3.5, 3), (0.5, 0)]
 
@@ -1209,9 +1209,9 @@ def norm(b):
     return ('wall' if b.name in BRICKS else b.name, tuple(sorted(b.props.items())))
 
 
-class WallBody20Derek(unittest.TestCase):
-    """Derek's arch on the 20-block bays (Derek, on the study arch: "arch is good"):
-    build(..., body='wall', bay=20, arch20='derek'). Each 17-wide opening is the study's
+class WallBody20Chosen(unittest.TestCase):
+    """the chosen arch on the 20-block bays (The user, on the study arch: "arch is good"):
+    build(..., body='wall', bay=20, arch20='chosen'). Each 17-wide opening is the study's
     column profile exactly (block for block over its springing line, the weathered mix as one),
     mirrored, springing on the waterline with the keystone row where the Tudor keystone is
     (under the deck face row); piers, buttresses, posts, deck and every block outside the
@@ -1235,25 +1235,25 @@ class WallBody20Derek(unittest.TestCase):
                 self.assertEqual(digest(w2), want)
 
     def test_profile_constant(self):
-        self.assertEqual(K.ARCH_20S, ('four-centred', 'derek'))
-        self.assertEqual(K.DEREK_WIDTH, 17)
-        got = [(a - 63, b - 63) for (a, b), _ in K.derek_soffits(63)]
-        self.assertEqual(got, DEREK_SPEC)
-        self.assertEqual(K.DEREK_KEYSTONE, 6)
+        self.assertEqual(K.ARCH_20S, ('four-centred', 'chosen'))
+        self.assertEqual(K.CHOSEN_WIDTH, 17)
+        got = [(a - 63, b - 63) for (a, b), _ in K.chosen_soffits(63)]
+        self.assertEqual(got, CHOSEN_SPEC)
+        self.assertEqual(K.CHOSEN_KEYSTONE, 6)
         import arch_runs as R                               # the study reads the same constant
-        self.assertIs(R.COLUMNS, K.DEREK_RUNS)
-        self.assertEqual([b for b, _ in R.soffits()], [(a + R.SPRING, b + R.SPRING) for a, b in DEREK_SPEC])
+        self.assertIs(R.COLUMNS, K.CHOSEN_RUNS)
+        self.assertEqual([b for b, _ in R.soffits()], [(a + R.SPRING, b + R.SPRING) for a, b in CHOSEN_SPEC])
 
     def test_bad_arch20(self):
-        for bad in ('tudor', None, 'Derek', 1):
+        for bad in ('tudor', None, 'the user', 1):
             with self.subTest(arch20=bad), self.assertRaises(ValueError):
                 K.build(WALL_SPANS_20['short'], grid=True, body='wall', bay=20, arch20=bad)
         with self.assertRaises(ValueError):                 # needs the 20-block bay
-            K.build(K.short(body='wall'), grid=True, body='wall', arch20='derek')
+            K.build(K.short(body='wall'), grid=True, body='wall', arch20='chosen')
         with self.assertRaises(ValueError):                 # needs the wall body
-            K.build(K.short(), arch20='derek')
+            K.build(K.short(), arch20='chosen')
 
-    def test_derek(self):
+    def test_chosen(self):
         import arch_runs as R
         sw = World()
         study = R.runs_piece(sw, 0)                         # the study arch, x0 = 0, S = R.SPRING
@@ -1261,14 +1261,14 @@ class WallBody20Derek(unittest.TestCase):
             with self.subTest(parapet_out=parapet_out, span=span, stepped=stepped, west=west):
                 kw = dict(stepped=stepped, grid=True, west_x=west, body='wall', bay=20,
                           parapet_out=parapet_out)
-                w, info = K.build(ops, arch20='derek', **kw)
+                w, info = K.build(ops, arch20='chosen', **kw)
                 wt, it = K.build(ops, **kw)
                 self.check(w, info, wt, it, sw, study)
 
     def check(self, w, info, wt, it, sw, study):
         ox, walk = info['ox'], info['walk']
         bays = info['bays']
-        self.assertEqual(info['arch_profile'], 'derek')
+        self.assertEqual(info['arch_profile'], 'chosen')
         self.assertEqual(len(bays), {1: 1, 3: 3}[len(info['openings'])])
         self.assertEqual([b1 - b0 + 1 for b0, b1 in bays], [17] * len(bays))
         # the layout, piers, buttresses and posts are the four-centred build's
@@ -1280,10 +1280,10 @@ class WallBody20Derek(unittest.TestCase):
         for (b0, b1), spring, sof in zip(bays, info['springs'], info['soffits']):
             mid = (b0 + b1) // 2
             crown_top = walk[b0] - 2 - K.ARCH_STYLES['pointed']['crown']
-            self.assertEqual(spring + K.DEREK_KEYSTONE, crown_top + 1)     # keystone row = the Tudor one
+            self.assertEqual(spring + K.CHOSEN_KEYSTONE, crown_top + 1)     # keystone row = the Tudor one
             self.assertEqual(spring, it['springs'][bays.index((b0, b1))])  # same springing line
             self.assertGreaterEqual(spring, K.WATER_SURFACE)
-            self.assertEqual([(a - spring, b - spring) for a, b in sof], DEREK_SPEC)
+            self.assertEqual([(a - spring, b - spring) for a, b in sof], CHOSEN_SPEC)
             self.assertEqual(sof, [(b, a) for a, b in sof[::-1]])          # mirrored about 9
             for z in (0, W - 1):
                 self.assertEqual(w.get(mid + ox, spring + 6, z).name, 'chiseled_stone_bricks')
@@ -1294,12 +1294,12 @@ class WallBody20Derek(unittest.TestCase):
             # block for block the study over its springing line (columns, jamb ring, keystone row;
             # below the deck rows, which on a stepped deck drop a row over each step cell)
             for x in range(b0 - 1, b1 + 2):
-                for y in range(spring, min(spring + K.DEREK_KEYSTONE + 1, walk[x] - 1)):
+                for y in range(spring, min(spring + K.CHOSEN_KEYSTONE + 1, walk[x] - 1)):
                     for z in range(W):
                         want = norm(sw.get(x - b0, y - spring + R_SPRING(), z))
                         self.assertEqual(norm(w.get(x + ox, y, z)), want, (x + ox, y, z))
         # every block away from the openings is the four-centred build's
-        spans = [(b0 - 1, b1 + 1, sp, sp + K.DEREK_KEYSTONE) for (b0, b1), sp in zip(bays, info['springs'])]
+        spans = [(b0 - 1, b1 + 1, sp, sp + K.CHOSEN_KEYSTONE) for (b0, b1), sp in zip(bays, info['springs'])]
         keys = set(w.blocks) | set(wt.blocks)
         for (x, y, z) in keys:
             if any(x0 <= x - ox <= x1 and y0 <= y <= y1 for x0, x1, y0, y1 in spans):

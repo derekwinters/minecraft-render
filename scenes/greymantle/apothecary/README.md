@@ -21,13 +21,13 @@ brewing:
   the front under the eaves and down the west side, and grass round the kiln's
   foot with a few flowers.
 
-The first design copied the tavern and was rejected ("That's like exactly the
-tavern"); the oast house started over. It then sprawled to about 31 x 29
+The first design copied the tavern and was rejected as too like the
+tavern; the oast house started over. It then sprawled to about 31 x 29
 blocks. The user plays on a Bedrock Realm locked to a 4-chunk simulation
 distance and wants builds tight, so this version fits **everything above grade
 on the plot's usable 12 x 12** inside the 2-block gravel lane border, the same
 plot rules as the logging hut, the farmhouse cottage and the Nether portal hall
-(USER). "Make the apothecary have a little grass too" (USER): about 40 of the
+(USER). The apothecary was to have a little grass too (USER): about 40 of the
 144 usable cells stay open grass. `apothecary_vs_tavern.png` shows the
 apothecary on its plot beside the tavern at the same scale. Apart from the plot
 rules and the one bed beside the one brewing stand, **every size is an

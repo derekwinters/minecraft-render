@@ -109,8 +109,8 @@ is x, z 0..31 and z = 0 is its front edge. y = 0 is the ground walking level
 ## 75-block variant
 
 `keep75_concept.py` renders the keep at 75 blocks from the ground to the top of
-the beacon (USER), answering the user's question "what if 75 block was just
-two stacks instead of 3 and kept the 24 height" (USER): two 24-tall tiers, base
+the beacon (USER), answering the question of a 75-block keep in two stacks
+instead of 3, keeping the 24 height (USER): two 24-tall tiers, base
 24 x 24 and upper shaft 20 x 20, two 12-tall storeys in each (floor levels 0,
 12, 24, 36), with the 100's plot, palette, detailing, slits, gatehouse and
 parapets. Gothic windows are in the upper shaft only; the base keeps its
@@ -155,7 +155,7 @@ concept renders only: no plans, cutaway or 3D files.
 
 In `keep75_concept.py`: TOTAL_HEIGHT 75 and TIER_HEIGHTS (24, 24) (USER),
 SPIRE_INSET 4, PYR_RINGS 6, PYR_ROWS 12, SPIRE_DRUM 13 and DRUM_STEP 2
-(COUNT), SPIRE_W 16 (ESTIMATE for the user's "bigger steeple"), PYR_STEEP 2,
+(COUNT), SPIRE_W 16 (ESTIMATE for a bigger steeple, USER), PYR_STEEP 2,
 BELFRY_H 7, BELFRY_COLS (4, 5, 10, 11) and WIN_TIERS (upper shaft) (ESTIMATE),
 and the comparison's view-only scales. The comparison sheet renders one front
 tile and one front-left tile per keep, both tiles in a row at the same scale,

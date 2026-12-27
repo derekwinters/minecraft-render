@@ -1,6 +1,6 @@
 """The stone arch bridge written in Mason
 (scenes/greymantle/bridges/stone-arch/stone_arch_bridge.mason): the
-chosen Python design (arch_kit.build as arch_bridge_wallbody20_derek.py
+chosen Python design (arch_kit.build as arch_bridge_wallbody20_chosen.py
 calls it), which is not changed.
 
 Shared blocks, measured from the ground (the Python's waterline, y 63) up,
@@ -11,7 +11,7 @@ on the riverbed: every built cell, under the water too, 2757 of 3267
 (0.84, before 2307, 0.71), 1439 the same block, 2424 leaving weathering
 aside. The river and banks, in the Python's terrain box: 7002 of 7722
 cells (0.91, before 1178, 0.15), 6984 the same block. With smooth arches
-(step 106), Derek's arch: from the waterline up 2427 of 2633 cells (0.92,
+(step 106), the chosen arch: from the waterline up 2427 of 2633 cells (0.92,
 before 0.88), 1402 the same block (before 1204), 2193 leaving weathering
 aside (before 1974); every built cell 2877 of 3267 (0.88), 1637 the same.
 Each opening matches the Python's block for block, facing and half too,
@@ -38,8 +38,8 @@ TERRAIN = {'grass_block', 'dirt', 'stone', 'water', 'gravel', 'dirt_path'}
 
 
 def python_bridge():
-    """The chosen design, as arch_bridge_wallbody20_derek.py builds it."""
-    w, info = K.build(K.long(body='wall', bay=K.WALL_BODY_BAY_20), arch20=K.ARCH_20_DEREK, grid=True,
+    """The chosen design, as arch_bridge_wallbody20_chosen.py builds it."""
+    w, info = K.build(K.long(body='wall', bay=K.WALL_BODY_BAY_20), arch20=K.ARCH_20_CHOSEN, grid=True,
                       west_x=K.WALL_BODY_WEST_X_20, body='wall', parapet_out=K.PARAPET_OUT_FLUSH,
                       bay=K.WALL_BODY_BAY_20)
     return w, info
@@ -84,7 +84,7 @@ class MasonStoneArchBridge(unittest.TestCase):
         self.assertGreater(len(a.keys() & b.keys()) / len(a.keys() | b.keys()), 0.9)
         self.assertLessEqual(len(b.keys() - a.keys()), 0.01 * len(b))     # nothing Mason has that the Python hasn't
 
-    def test_derek_s_arch_block_for_block(self):
+    def test_the_chosen_arch_block_for_block(self):
         a, w, x, (dx, dy, dz) = self.b.arches, self.b.world, self.b.box, SHIFT
         base = {'cracked_stone_bricks': 'stone_bricks', 'mossy_stone_bricks': 'stone_bricks'}
 

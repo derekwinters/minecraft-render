@@ -77,7 +77,7 @@ torches, red banners and the dark-oak well roof.
 
 ## Layout: 64 x 64 ward with open plots (v9, USER)
 
-Derek (USER): "Let's make the starting build 64x64 but leave a few plots
+the user (USER): "Let's make the starting build 64x64 but leave a few plots
 open.", "Let's replace the short tower with a kitchen", "Make the stable a
 little smaller, maybe 3 or 4 stalls, so there is more open space for the
 horses too." and "No garden and well on workshop. Let's make a separate
@@ -131,7 +131,7 @@ blocks; wall ring 12,862.
 
 ## Layout: the wall on the plot borders (v8, USER)
 
-Derek (USER): "You already decided the walls would be on the border so the
+the user (USER): "You already decided the walls would be on the border so the
 build expands without becoming deformed. That's part of why the plots of a
 2 block border so a 4 block wall connects between them." and "The
 buildings should always be inside a plot. If a building straddles a plot it
@@ -150,11 +150,11 @@ position of v5 (next section). Scene: `vision.py`; notes:
   with merlons and coping, 2-wide walk at g+6, inner railing (the spec as
   written; ward 1 builds the curtain variant `buttressed_wallrail`, a stone
   wall rail with posts in place of the merlons and coping: USER, Dec 2026,
-  Derek approved the stone wall rail design for ward 1; `styles/README.md`).
+  the user approved the stone wall rail design for ward 1; `styles/README.md`).
 - **Growth**: push a side out by whole plots; the old curtain stands on the
   seam between the old and new plots, and taking it down frees both
   borders, so nothing deforms. Towers are never torn down.
-- **Growth, alternative (Dec 2026, a proposal, not decided)**: Derek asked
+- **Growth, alternative (Dec 2026, a proposal, not decided)**: the user asked
   whether to tear down the wall and corner towers when another ward comes, or
   to build small gate buildings between the wards. `mini-gate/` draws the
   second answer: the old curtain **stays as an inner wall** between ward 1
@@ -195,7 +195,7 @@ position of v5 (next section). Scene: `vision.py`; notes:
   all round).
 
 **Spec discrepancy.** The connections spec (v5, section 2) puts the
-curtain in the wall cell's outer rows, local 0..3. Derek's v8 statement
+curtain in the wall cell's outer rows, local 0..3. the user's v8 statement
 overrides it: centred on the seam. The spec's 2 gap to the curtain and its
 wall-side building zone (from local 6) are replaced by the plot border.
 
@@ -230,7 +230,7 @@ plot seam, not in the cell's outer rows, and buildings keep to the plots'
 usable areas instead of the gap rules below. The rest (wall height, walk,
 towers, growth by pushing out) still holds.*
 
-Derek (USER): an outer wall with towers; the buildings inside stand free with
+the user (USER): an outer wall with towers; the buildings inside stand free with
 space between them; few or no inner walls; don't keep tearing down wall
 towers. **No walls connect buildings**: the old yard walls (barmkin) between
 plots and the wall bay used between buildings are retired. `kit.barmkin`
@@ -270,7 +270,7 @@ All ESTIMATE unless marked.
   stand against the curtain if their roof stays under the walk (g+6) and they
   don't block a tower door. **Exception: wall-attached buildings** (next
   section) stand in or against the curtain on purpose.
-  - **Exception: wall stable roof rises to walk+3** (USER-approved: Derek
+  - **Exception: wall stable roof rises to walk+3** (USER-approved
     chose the function-rooms thread's option A). The wall-attached stable's
     mono-pitch roof springs 3 above the walk (top g+9) over the loft's walk
     edge and falls to its ward wall, so along the stable the walk has a roof
@@ -309,7 +309,7 @@ Every wall depth in `kit.py` derives from `WALL_THICK` (4), `RAIL_ROW`
 
 ### Wall-attached buildings (`kit.wall_attached`)
 
-Derek (USER): "The short tower house connected to the outer wall. That could
+the user (USER): "The short tower house connected to the outer wall. That could
 be a cool idea for how the stable works as well." A wall-attached building
 has its back on the curtain instead of standing free; it is the one
 exception to the 2-gap rule to the curtain. Everything below is ESTIMATE
@@ -441,7 +441,7 @@ to g.
 | Banners | front, x 7..8, hung at y 20 |
 | Stair (ward module only) | 2 x 5 switchback along the back wall (INTERIORS.md), x 6..10, z 10..11, one lap per storey: floor landing (7, 11) (6, 11) (6, 10); treads up +x at (7, 10) (8, 10) (9, 10) to +3; flat half-landing (10, 10) (10, 11) at +3 (polished andesite blocks); treads back -x at (9, 11) +4, (8, 11) +5 and (7, 11) +6, that top tread set in the next floor's top slab row, flush with it. 3 treads each way per storey; turns only on flat landings. A 5-cell opening in every floor (x 9..10 z 10, x 8..10 z 11); guard rails at x 8..10 z 9 (garret: (8, 10), (9..10, 9)). `kit.tower_house` itself has none |
 | Ground floor slab (ward module only) | 2 thick over the interior x 5..10, z 4..11: stone at y -2, smooth stone at y -1, top at the walking level (INTERIORS.md Floors; the `ground_floor` measurement). `kit.tower_house` itself has none (it walks on the plot pad) |
-| Furniture (ward module only) | store, hall, Derek's bedroom, personal storage, garret bunks round the switchback (the `fit_out` measurement, `castlekit/fitouts.py` TALL_SWITCHBACK; INTERIORS.md, ROOMS.md): 108 blocks, furniture only. `kit.tower_house` itself has none |
+| Furniture (ward module only) | store, hall, the owner's bedroom, personal storage, garret bunks round the switchback (the `fit_out` measurement, `castlekit/fitouts.py` TALL_SWITCHBACK; INTERIORS.md, ROOMS.md): 108 blocks, furniture only. `kit.tower_house` itself has none |
 
 ### Short tower house (`kit.SHORT`, `kit.tower_house`)
 
@@ -579,7 +579,7 @@ chapel"): the enchanting tower, option J of the enchant-tower thread
 
 ### Stable, wall-attached lean-to (`rooms.stable_wall_a`, placed by `kit.wall_attached`)
 
-Function-rooms thread, option A, chosen by Derek (USER) ("The short tower
+Function-rooms thread, option A, chosen by the user (USER) ("The short tower
 house connected to the outer wall. That could be a cool idea for how the
 stable works as well."). Builder: `rooms.stable_wall_a` (`rooms.py`, merged
 from the function-rooms branch); vision wrapper `vision.stable_canonical`;
@@ -634,7 +634,7 @@ Replaces the short tower house in the ward (USER). ESTIMATE sizes.
 
 ### Stable range, 3 stalls + open paddock, 2 plots (v10, `vision_modules.stable_paddock`)
 
-Derek (USER): "Make the stable a little smaller, maybe 3 or 4 stalls, so
+the user (USER): "Make the stable a little smaller, maybe 3 or 4 stalls, so
 there is more open space for the horses too." and "for the stable I want
 more open space. the stables can be relatively small."
 

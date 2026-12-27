@@ -15,7 +15,7 @@ This writes `out/rooms_<room>_plan.png` (top-down, cut at floor +2) and
 `out/rooms_kitchen_smoker_section.png` and `out/rooms_overview.png`. It
 also prints the checks (see "Checks" below) and stops if any fails.
 
-The stable is **option A, CHOSEN by Derek**: the lean-to range with 7 stalls
+The stable is **option A, CHOSEN by the user**: the lean-to range with 7 stalls
 against the curtain (`rooms.stable_wall_a`, see "Wall-attached stable"
 below). `rooms_function.py` reuses that builder and the option-A checks and
 views from `rooms_stable_wall.py` for its `rooms_stable_*` sheets and the
@@ -43,7 +43,7 @@ are ours.
 
 | Room | Module | Storey (walk) | Interior |
 |---|---|---|---|
-| Derek's bedroom | Tall tower house (lord's chamber, refined) | +12 | 6 x 8 |
+| the owner's bedroom | Tall tower house (lord's chamber, refined) | +12 | 6 x 8 |
 | Personal storage / wardrobe | Tall tower house (replaces the study / armoury) + 3 turret closets | +18 | 6 x 8 |
 | Potion room (brewing) | Short tower house ("apothecary tower"; replaces the hall) | +6 | 6 x 6 |
 | Potion store + nether wart | Short tower house (replaces the chamber) + 2 turret closets | +12 | 6 x 6 |
@@ -79,7 +79,7 @@ between two corner towers, keeping their door lanes clear.
 - **Tall**: newel stair in the back-right corner (`ix` 3..5, `iz` 5..7, newel (4, 6)) in these fit-outs; the ward's tall tower house module has a 2 x 5 switchback along the back wall instead (`ix` 1..5, `iz` 6..7, turning only on flat landings: `buildings/tall_tower_house.json` `stair`, INTERIORS.md), so the ward module carries its own versions of the bedroom and the storage room (below, "In the ward module"); chimney breast (5, 3..4) on the +x wall, hearth cells (4, 3..4); guard rails (2, 6..7); windows at `iz` 2 and 5 on the side walls and `ix` 1 and 4 front and back (floor +1..+2). Turret closets (fl, fr, bl) on the +18 storey, reached by steps at (0, 0), (5, 0), (0, 7).
 - **Short**: newel stair in the front-left corner (`ix` 0..2, `iz` 0..2, newel (1, 1)), clear of the breast; chimney breast (5, 2..3), hearth cells (4, 2..3); windows at 1 and 4 on every wall. +6: landing (2, 2), exits (3, 2) and (2, 3); rails (0..1, 3) and (3, 0). +12: landing (0, 2), exit (0, 3); rails (3, 0..2) and (2, 3). Turret closets (fr, bl only) on the +12 storey, steps at (5, 0) and (0, 5).
 
-### Derek's bedroom (tall tower, +12)
+### the owner's bedroom (tall tower, +12)
 Fire on the chimney breast (5, 3..4), hearth stones (4, 3..4) in the floor.
 The stair lands on (4..5, 5).
 - Red bed: foot (1, 3), head (0, 3) against the left wall. Sleeping in it sets the respawn point.
@@ -213,7 +213,7 @@ longer rendered.
 
 ## Worker rooms
 
-Derek: "Every larger building having a small room for the worker isn't a
+The user: "Every larger building having a small room for the worker isn't a
 bad idea. Then I can grab a bed anywhere when I need to." Each of the three
 new buildings gets one small room with **one bed** (sleeping sets the
 respawn point), **one chest**, **one lantern** and a **dark oak door**. The
@@ -283,14 +283,14 @@ carpet colours, and placeholder horse and sheep. All are drawn procedurally.
 ## Design changes from the brief
 
 - **Short tower is now 6 x 6** (the kit's 8 x 8 shell), with the stair in the front-left corner, clear of the breast. See "Refit to the kit tower houses" below.
-- **Stable is a lean-to against the curtain with 7 stalls** (option A, chosen by Derek), not the brief's 14 x 10 module with 8 stalls. The first answer, a freestanding 21 x 13 stable on two cells (8 stalls), is superseded.
+- **Stable is a lean-to against the curtain with 7 stalls** (option A, chosen by the user), not the brief's 14 x 10 module with 8 stalls. The first answer, a freestanding 21 x 13 stable on two cells (8 stalls), is superseded.
 - **Armory access**: kit v3's wall-walk doors and the interiors thread's ladder hatch from the guardroom. The side door and yard stair this thread first added are gone.
 - **Wool store** has 4 colours, not one per colour of the game: a 5th barrel would have shut in the banner chest. Add colours as more barrel columns if wanted.
 - **Hearths**: fires on the old hall/chamber storeys (bedroom, potion room, potion store); flue only in personal storage.
 
 ## Trimmed to one of each
 
-Derek asked for one smoker, and one of each other working block like it, in
+The user asked for one smoker, and one of each other working block like it, in
 each room, unless a pair makes a nice symmetry (as in the cartography room).
 
 - Kitchen: 4 automatic smokers -> **1** (ix 3); the 2 manual counter smokers, the counter-end campfire and the yard composter are gone; the hearth is 1 campfire, not 2. The freed cells became prep-counter slabs (2, 3), (4, 3) and counter slabs (0, 2..3); both aisles stay clear.
@@ -352,7 +352,7 @@ After merging the interiors thread (kit v3 + gatehouse interiors):
 
 ## Wall-attached stable (options A and B): A CHOSEN
 
-**Decision:** Derek chose **option A** (the lean-to range with 7 stalls). It
+**Decision:** The user chose **option A** (the lean-to range with 7 stalls). It
 replaces the freestanding two-cell stable in `rooms_function.py` and the
 overview. **Option B** is kept as the alternative (builder and renders
 unchanged).
@@ -364,7 +364,7 @@ the walk. The catalog thread must accept this as an exception for the stable
 (or ask for a change, e.g. B's low roof). Until then the check prints it as
 OPEN, not as a failure.
 
-Derek: "The short tower house connected to the outer wall. That could be a
+The user: "The short tower house connected to the outer wall. That could be a
 cool idea for how the stable works as well." Scene:
 `rooms_stable_wall.py`, builders `rooms.stable_wall_a` / `stable_wall_b`.
 Renders: `stable_wall_{a,b}_iso`, `_cut`, `_section`, `_plan` (+ `a_plan_loft`,
@@ -406,7 +406,7 @@ ESTIMATE.
     - One ladder in the field-side corner runs from the ground to the deck.
 - Range 28 x 9 (x 13..40) as a **true lean-to**: the roof's top is flush with the walk surface (g+5), so the walk stays open to the ward along the range. **6 stalls** (same stall fit-out) and a 2-wide feed bay at the east end with hay stacks.
 - Wagon doors: one in the ward wall to a paddock, one in the east end to the lane. Both are 3 fence gates, only 2 high (under the low eave).
-- Pros: follows every catalog rule. It gives Derek the tower-on-the-wall look he liked, and the groom sleeps right on the walk. Tack, groom and hay are stacked in one tower.
+- Pros: follows every catalog rule. It gives the user the tower-on-the-wall look they liked, and the groom sleeps right on the walk. Tack, groom and hay are stacked in one tower.
 - Cons: 6 stalls, not 7. A low range: the aisle has 2 clear at the ward wall and the wagon doors are 2 high. Hay comes down a ladder from g+12, not straight from the walk. It adds a tower that the 48-apart rule does not need (more stone).
 
 ### Checks (printed by `rooms_stable_wall.py`; last run: PASS)

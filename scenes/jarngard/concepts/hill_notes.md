@@ -1,6 +1,6 @@
 # Modular castle: the v10 ward on a hill
 
-Derek (USER): "Can you show me what it would look like on a hill"
+the user (USER): "Can you show me what it would look like on a hill"
 
 Scene: `vision_hill.py` (reuses the v10 builders in `vision.py`,
 `vision_modules.py`, `kit.py`; `vision.py` is unchanged). Run

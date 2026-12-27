@@ -1477,7 +1477,7 @@ and stairs on the two faces and the walls' between; the ring is the
 first solid block over each column on both faces, down each step to the
 next column's and up each side from the springing line to the jamb's.
 For an opening 17 wide under a deck walking 8 up this is the Python stone
-bridge's arch (Derek's runs) cell for cell.
+bridge's arch (the chosen runs) cell for cell.
 
 ### How a wall run is built
 
@@ -6387,7 +6387,7 @@ shed, gate`. The yard's back edge is the lean-to's front row: the left
 side runs into its front-left corner, the back edge from the right side
 into its right wall, and the lean-to's back stands outside the fence.
 
-The Python apiary: "Have the fence hit the shed, not surround it"; its
+The Python apiary has its fence meet the shed rather than surround it; its
 spruce fence runs into the two front corners of the beekeeper's lean-to
 and stops there, a back fence along the lean-to's front line (z 11) and
 a flower bed outside it beside the lean-to.
@@ -8151,7 +8151,7 @@ two together (2307 of 2633), every cell of Mason's among them; the same
 block 1204, 1974 leaving weathering aside. Not yet: the river and its
 banks, the piers' feet and cutwaters, the buttresses on the 20s, the
 lantern and block posts, the cornice, the kerbs and the exact steps of
-Derek's arch (slabs where Mason has stairs). No other file's blocks
+the chosen arch (slabs where Mason has stairs). No other file's blocks
 changed.
 
 ### Greymantle 50: the timber bridge
@@ -8793,27 +8793,27 @@ opening close up from the front.
 |---|---|---|
 | `smooth` on the arches line | yes | One word for the whole profile: its runs and stairs follow from the width and the height. |
 | smooth the default | no | Every earlier bridge would change; whole steps stay the default. |
-| `runs: 8-10 slab, 6-7 block, ...` (Derek's arch text) | no | The column-by-column list the arch study needs; the rule gives the same arch from two numbers already said. |
+| `runs: 8-10 slab, 6-7 block, ...` (the chosen arch text) | no | The column-by-column list the arch study needs; the rule gives the same arch from two numbers already said. |
 | `pointed`, `segmental` | not yet | The greymantle bridges' arches are this one shape. |
 
 | Choice | Why |
 |---|---|
-| runs of two, half a block lower each | Derek's runs (8-10 slab, 6-7 block, 4-5 slab). |
-| the runs end where the half ellipse falls more than half a block under them | For 17 wide this leaves three columns of stairs, as Derek's; it gives a sensible arch at other widths (7 wide: one run then a stair). |
-| stairs a block lower each, the first level with the last run | Derek's columns 3 and 2 (4/4.5, 3/3.5). |
-| the jamb a stair on the springing line, a wall up to the next | Derek's column 1, the 2.5-block drop faced with the ring. |
-| the crown's underside 2.5 under the walk | Derek's middle slabs (68.5 under the walk at 71); a row of body over them, then the deck. |
+| runs of two, half a block lower each | the chosen runs (8-10 slab, 6-7 block, 4-5 slab). |
+| the runs end where the half ellipse falls more than half a block under them | For 17 wide this leaves three columns of stairs, as the user's; it gives a sensible arch at other widths (7 wide: one run then a stair). |
+| stairs a block lower each, the first level with the last run | the chosen columns 3 and 2 (4/4.5, 3/3.5). |
+| the jamb a stair on the springing line, a wall up to the next | the user's column 1, the 2.5-block drop faced with the ring. |
+| the crown's underside 2.5 under the walk | the user's middle slabs (68.5 under the walk at 71); a row of body over them, then the deck. |
 
 The parsed model: `Arches.smooth` (False unless said). `smooth_soffits(wide,
 under)` gives each column's underside pair; `build_smooth` lays one
 opening. The Build is unchanged. A file with no `smooth` builds as
 before: every earlier file still compiles to exactly the same blocks.
 
-### Greymantle 59: Derek's arch on the stone bridge
+### Greymantle 59: the chosen arch on the stone bridge
 
 Step 106 gave the **stone arch bridge** its smooth arches: `arches: 3, 17
 wide, on piers 3 thick, polished diorite, smooth`. Each opening is now
-Derek's arch (`arches/arch_17_final.arch`): top slabs over the middle
+the chosen arch (`arches/arch_17_final.arch`): top slabs over the middle
 three columns, whole blocks either side half a block lower, top slabs
 half a block lower again, a stair at columns 3 and 2, the jamb stair on
 the springing line; polished diorite on the faces, stone brick slabs and
@@ -9021,7 +9021,7 @@ upstairs, 2 thick`), their merlons on the deck.
 
 | Choice | Why |
 |---|---|
-| the rail in place of merlons, not with them | Derek's design: no merlons on the rail curtain. |
+| the rail in place of merlons, not with them | the user's design: no merlons on the rail curtain. |
 | a lantern post a block post with two of the rail's block on it | The wall rail section's (`LANTERN_TOP` 4, "the post the same height as the intermediate post and use 2 fences"). |
 | counted along each side from its left or front corner | One rule for a straight run and a ring; `starting` shifts the grid. |
 | the towers' stone decks from the floor line | The deck is the floor under the merlons; the theme's upstairs floor is spruce, so the file says stone for both floors. No new word. |

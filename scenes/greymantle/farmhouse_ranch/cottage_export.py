@@ -69,7 +69,7 @@ def readme(key, wd, info, model, stem):
     V = CK.VAULT
     return f'''# {D["name"]} (3D files)
 
-An APPROVED kit design (Derek, Dec 2026: "Original and white are awesome I like both ... I
+An APPROVED kit design (Dec 2026: "Original and white are awesome I like both ... I
 approve both designs for the kit"). Its twin, **{other}**, has the same plan in other
 materials. The current farmhouse design stays as it is; these are the kit's cottages.
 
@@ -130,7 +130,7 @@ Interior (PROPOSAL): {I["summary"]}.
 
 ## Basement: all the storage, one room under the whole plot
 
-Built like the stonemason vault (Derek, Dec 2026: "I want the big stonemason basement
+Built like the stonemason vault (Dec 2026: "I want the big stonemason basement
 everywhere"), by the same builder as the castle's other storage cellars (the golem house's
 "one room" cellar, golem_house.u1_room, as castlekit's workshop vault builds it), in the
 castle's own stone, the same in both designs. Underground the castle stone is fine; the

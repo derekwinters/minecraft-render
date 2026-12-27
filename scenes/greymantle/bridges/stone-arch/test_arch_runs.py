@@ -1,9 +1,9 @@
-"""Arch runs checks (arch_runs.py): Derek's arch.
+"""Arch runs checks (arch_runs.py): the chosen arch.
 
-Derek's column runs, counting 1..17 across the opening: 8-10 slab, 6-7/11-12 block,
+the user's column runs, counting 1..17 across the opening: 8-10 slab, 6-7/11-12 block,
 4-5/13-14 slab, each run half a block lower, mirrored, the keystone above column 9;
-then upside-down stairs at 2, 3, 15, 16 (Derek: "2,3 and 15,16 should be a stair"),
-low half outward: 3 / 15 at 67/67.5, 2 / 16 at 66/66.5 (Derek: "Move 2 and 16 up one
+then upside-down stairs at 2, 3, 15, 16 (The user: "2,3 and 15,16 should be a stair"),
+low half outward: 3 / 15 at 67/67.5, 2 / 16 at 66/66.5 (The user: "Move 2 and 16 up one
 block", from 65/65.5), and the jamb stairs at 1 and 17 at 63/63.5, on the springing line.
 It stays inside the study arch's masonry box, keeps its crown and springing line, closes
 the 2.5-block drop from 2 to 1, and leaves the bridge builds' pinned digests unchanged.
@@ -23,15 +23,15 @@ import arch_smoothing as S                           # noqa: E402
 import test_arch_grid as T                           # noqa: E402
 from blockrender import World                        # noqa: E402
 
-# left half, columns 4..9 of 17 (Derek's): the soffit underside (left, right half)
-DEREK = [(67.5, 67.5), (67.5, 67.5), (68, 68), (68, 68), (68.5, 68.5), (68.5, 68.5)]
+# left half, columns 4..9 of 17 (the user's): the soffit underside (left, right half)
+CHOSEN = [(67.5, 67.5), (67.5, 67.5), (68, 68), (68, 68), (68.5, 68.5), (68.5, 68.5)]
 # columns 1..3
 ENDS_LEFT = [(63, 63.5), (66, 66.5), (67, 67.5)]
 # all 17 columns, left to right: the soffit underside (left half, right half)
 ALL = [(63, 63.5), (66, 66.5), (67, 67.5), (67.5, 67.5), (67.5, 67.5), (68, 68), (68, 68),
        (68.5, 68.5), (68.5, 68.5), (68.5, 68.5), (68, 68), (68, 68), (67.5, 67.5), (67.5, 67.5),
        (67.5, 67), (66.5, 66), (63.5, 63)]
-DEREK_KINDS = {4: 'slab', 5: 'slab', 6: 'block', 7: 'block', 8: 'slab', 9: 'slab'}
+CHOSEN_KINDS = {4: 'slab', 5: 'slab', 6: 'block', 7: 'block', 8: 'slab', 9: 'slab'}
 ENDS_KINDS = {1: 'stair', 2: 'stair', 3: 'stair'}
 
 
@@ -48,7 +48,7 @@ class Outline(unittest.TestCase):
     def test_levels(self):
         bots = [b for b, _ in R.soffits()]
         self.assertEqual(bots, ALL)
-        left = ENDS_LEFT + DEREK
+        left = ENDS_LEFT + CHOSEN
         self.assertEqual(bots[:9], left)
         self.assertEqual(bots, left + [b[::-1] for b in left[:8][::-1]])   # mirrored
 
@@ -60,9 +60,9 @@ class Outline(unittest.TestCase):
         self.assertEqual(bots[16], (63.5, 63))                   # column 17 unchanged
         self.assertEqual(min(bots[0]), R.SPRING)                 # on the springing line
 
-    def test_dereks_columns_unchanged(self):
+    def test_the_chosen_columns_unchanged(self):
         bots = [b for b, _ in R.soffits()]
-        self.assertEqual(bots[3:14], DEREK + [x[::-1] for x in DEREK[:5][::-1]])
+        self.assertEqual(bots[3:14], CHOSEN + [x[::-1] for x in CHOSEN[:5][::-1]])
 
     def test_column_table(self):
         self.assertEqual(R.side_widths(), (2, 2, 2, 1, 1, 1))
@@ -81,7 +81,7 @@ class Outline(unittest.TestCase):
     def test_pieces(self):
         _, info = build()
         got = dict(enumerate(kinds(info), 1))
-        for c, piece in {**DEREK_KINDS, **ENDS_KINDS}.items():
+        for c, piece in {**CHOSEN_KINDS, **ENDS_KINDS}.items():
             self.assertEqual(got[c], piece, c)
             self.assertEqual(got[R.mirror(c)], piece, c)
         for (a, b), piece in R.COLUMNS:     # the table's pieces, both sides
@@ -91,7 +91,7 @@ class Outline(unittest.TestCase):
         for j, (_, text) in enumerate(R.ENDS):
             self.assertTrue(text.startswith(('jamb ' if j == 2 else '') + got[3 - j]), text)
 
-    def test_dereks_runs_half_a_block(self):
+    def test_the_chosen_runs_half_a_block(self):
         _, info = build()
         lv = {}
         for (a, b), k in info['cols'][info['n'] // 2:]:
@@ -100,7 +100,7 @@ class Outline(unittest.TestCase):
         self.assertEqual(lv[0], R.CROWN_SOFFIT)
 
     def test_steeper_after_the_pattern(self):
-        """Columns 3 to 1 drop faster (by their mean underside) than Derek's half
+        """Columns 3 to 1 drop faster (by their mean underside) than the user's half
         block per run: column 3's inner half is level with column 4, 2 a block below 3,
         then 2.5 blocks (mean) down to the jamb stair on the springing line."""
         mean = [sum(b) / 2 for b, _ in R.soffits()][:4][::-1]          # columns 4, 3, 2, 1

@@ -1,6 +1,6 @@
 """Modular castle: the vision. One walled ward on the shared hill.
 
-v9: **a 4 x 4 ward (64 x 64) with plots left open** (USER). Derek: "Let's
+v9: **a 4 x 4 ward (64 x 64) with plots left open** (USER). The user: "Let's
 replace the short tower with a kitchen", "Make the stable a little smaller,
 maybe 3 or 4 stalls, so there is more open space for the horses too.", "No
 garden and well on workshop. Let's make a separate fountain plot instead of

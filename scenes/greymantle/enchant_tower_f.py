@@ -1,6 +1,6 @@
 """Enchanting bell tower, option F = "E revised".
 
-Derek picked option E ("Posts on every storey") and asked (USER): "Let's see E
+The user picked option E ("Posts on every storey") and asked (USER): "Let's see E
 with more glass, and put the room at the top level not middle."
 
 F keeps E's 12 polished diorite posts (8 octagon vertices + 4 mid-faces) from
@@ -425,7 +425,7 @@ def md_section(w=None, info=None, e_counts=None):
     return f"""{MD_MARKER}
 ## Option F: E revised (more glass, enchanting room on top)
 
-Derek picked E and asked (USER): "Let's see E with more glass, and put the room
+The user picked E and asked (USER): "Let's see E with more glass, and put the room
 at the top level not middle." Scene: `enchant_tower_f.py` (`enchant_tower.build('F')`
 delegates to it). Renders: `enchant_tower_optF_iso.png`,
 `enchant_tower_optF_closeup.png`, `enchant_tower_optF_cutaway.png`,

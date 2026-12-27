@@ -1,4 +1,4 @@
-"""One v10 ward module as 3D files in Derek's world coordinates: Litematica
+"""One v10 ward module as 3D files in the user's world coordinates: Litematica
 schematic, vanilla structure .nbt, interactive HTML viewer and OBJ.
 
     python scenes/greymantle/module_export.py MODULE [OUT_DIR]
@@ -142,7 +142,7 @@ def select(w, own, key, box=None):
     builder placed + the plot pad's top layer (g-1: grass, gravel lanes) in
     the module's plots where no ring piece stands. The pad's plinth layer
     under it (S.plinth puts one cobblestone row at g-2 even on level ground)
-    is left out: on Derek's level ground it would only swap dirt for cobble.
+    is left out: on the user's level ground it would only swap dirt for cobble.
     Context = ring pieces (not the gatehouse) within CONTEXT_REACH.
     box: the module box (build()'s spec['box']); default vision.py's."""
     x0, x1, z0, z1 = box or V.module_box(key)

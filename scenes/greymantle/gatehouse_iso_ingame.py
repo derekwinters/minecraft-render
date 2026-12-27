@@ -1,5 +1,5 @@
 """The gatehouse (v2: 12-wide body, 4-wide passage centred between two
-blocks) in 3D, seen from OUTSIDE the ward the way Derek sees it in game:
+blocks) in 3D, seen from OUTSIDE the ward the way the user sees it in game:
 standing north of the gate, east on the LEFT.
 
 blockrender draws design +x to the right when seen from the front, but in

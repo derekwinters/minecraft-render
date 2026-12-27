@@ -2,7 +2,7 @@
 farmhouse, with their interiors and basement. Plot fit and the lanes, no ladders, both
 stairs, three beds upstairs, kitchen and hearth on the main level, storage only in the
 basement (one room behind one iron door under the whole plot, double chests 3 high in columns
-along the walls and the inner chest spine), built like the stonemason vault (USER, Derek: "I
+along the walls and the inner chest spine), built like the stonemason vault (USER: "I
 want the big stonemason basement everywhere"; castlekit parts.storage_cellar, in its castle stone),
 no slate, deepslate or cobble in the house above, the approved exterior block for block (and the original's oak porch posts), and the
 export. Mirrors test_ranch.py.
@@ -37,8 +37,8 @@ HOUSE_STYLE = dict(wall='deepslate_bricks', wall_base='deepslate_tiles', frame='
                    slab='stone_bricks')
 HEAVY = ('slate', 'deepslate', 'cobble')
 
-# The approved exteriors (Derek, Dec 2026), as palettes: the original with its oak porch posts
-# (the one change he asked for) and the white farmhouse in pale oak.
+# The approved exteriors (Dec 2026), as palettes: the original with its oak porch posts
+# (the one change they asked for) and the white farmhouse in pale oak.
 APPROVED = {
     'base': dict(S.D1_PALETTE),
     'a': dict(S.D1_PALETTE, walls='pale_oak_planks', battens='stripped_pale_oak_log',

@@ -1,11 +1,11 @@
 """Greymantle path, 5 wide: a 3-wide walk between two flush 1-block edge rows, in the
-stone of Derek's final stone arch bridge (PR 114), with the bridge's lantern posts as
-light posts on the edge rows. The finished walk is Derek's pick of the ten proposals,
+stone of the final stone arch bridge (PR 114), with the bridge's lantern posts as
+light posts on the edge rows. The finished walk is the user's pick of the ten proposals,
 the chevron walk, made more random (path_kit.walk_blocks: a hashed per-block mix with a
 faint chevron, no straight lines); the edge rows keep flush chiseled inlays on the 5s.
 Shown in its three stages on one showcase layout (the same cells every stage, so an
 upgrade is a block swap): 1 dirt path + torches on the ground, 2 cobblestone + torches on
-the ground, 3 the full build with the lantern posts on the 10s (Derek: "Stage 1 dirt path
+the ground, 3 the full build with the lantern posts on the 10s (The user: "Stage 1 dirt path
 only, torches on the ground. Stage two cobblestone only, torches on the ground. Stage 3
 full build, torches on posts on 10 coordinates").
 
@@ -13,7 +13,7 @@ The showcase: the castle gate (4 wide) and the 4-wide staircase down the hill in
 it, the landing at the stairs' foot, a straight run, a 4-way crossing, a 45-degree bend,
 a smooth 90-degree curve (two 45-degree bends), a climb over a mound and back down, a T
 junction, and the final stone arch bridge's short span (the castle-wall body on 20-block
-bays with Derek's arch, 5 wide throughout; built by its own, unchanged builder,
+bays with the chosen arch, 5 wide throughout; built by its own, unchanged builder,
 bridges/stone-arch/arch_kit.py, in grid mode with its west bank-end post on x 50) with
 the path carried on across the far bank.
 
@@ -33,7 +33,7 @@ Renders (out/):
 note. Sheet tiles go to out/_path/ (scratch, not renders). The kit (rules, stages) is
 path_kit.py; README.md explains it for building in game.
 
-Sources: USER = stated by Derek; matched to bridge PR 114 = the value of Derek's final
+Sources: USER = stated by the user; matched to bridge PR 114 = the value of the chosen final
 stone arch bridge on the world grid (PR 114); ESTIMATE = a proposal of this design. The
 showcase layout (where the crossing, the mound and the bridge are) is a demonstration,
 not a site.
@@ -69,12 +69,12 @@ EXIT_SIDE = +1        # ESTIMATE: the path's centreline is the stairs' centre ro
                       # and one more; 4 to 5 cannot be symmetric
 
 # ------------------------------------------------------------------ the bridge
-# Derek's final stone arch bridge (PR 114: "yup that's the bridge"): the castle-wall body
-# on 20-block bays with Derek's arch, 5 wide throughout (flush parapet), on the world grid:
+# the final stone arch bridge (PR 114: "yup that's the bridge"): the castle-wall body
+# on 20-block bays with the chosen arch, 5 wide throughout (flush parapet), on the world grid:
 # arch_kit.build(openings, grid=True, west_x=..., body='wall', bay=20, parapet_out='flush',
-# arch20='derek'), built by its own, unchanged builder.
+# arch20='chosen'), built by its own, unchanged builder.
 BRIDGE_KW = dict(body='wall', bay=A.WALL_BODY_BAY_20, parapet_out=A.PARAPET_OUT_FLUSH,
-                 arch20=A.ARCH_20_DEREK)   # USER (Derek, PR 114): the final bridge
+                 arch20=A.ARCH_20_CHOSEN)   # USER (The user, PR 114): the final bridge
 BRIDGE_ARCHES = A.short(body='wall', bay=A.WALL_BODY_BAY_20)   # matched to bridge PR 114: the
                       # short span, one 17-clear arch, 41 long (the long span, three arches
                       # 90..170, is 81 long: too long for the showcase; the path meets either
@@ -230,7 +230,7 @@ def gate_and_stairs(w):
 
 
 def bridge_world():
-    """Derek's final stone arch bridge (short span) and its banks, exactly as
+    """the final stone arch bridge (short span) and its banks, exactly as
     arch_kit.build lays them in grid mode: in world x (its west bank-end post on
     BRIDGE_WEST_X), its own y and z."""
     return A.build(BRIDGE_ARCHES, grid=True, west_x=BRIDGE_WEST_X, **BRIDGE_KW)
@@ -428,7 +428,7 @@ def bridge_head(w, info):
         L(f'Bridge bank-end lantern post on x {xa} (the bridge\'s, unchanged)', (xa + 0.5, K.POST_H + 0.5, DECK_Z0 + 0.5), 'left'),
         L(f'Bridge lantern posts on x {BRIDGE_LANTERN_X}, {BRIDGE_LANTERN_X + 10} (and {BRIDGE_LANTERN_X + 20}): the path\'s post', (BRIDGE_LANTERN_X + 0.5, K.POST_H + 0.5, DECK_Z0 + 0.5), 'right'),
         L('Bridge railing: wall rail, block posts on the 5s (the path has inlays instead)', (BRIDGE_WEST_X + 5.5, 1.0, DECK_Z0 + 0.5), 'right'),
-        L('Final bridge: 20-block bays, Derek\'s arch, 5 wide throughout (unchanged)', (BRIDGE_X0 + BRIDGE_SPAN / 2, -3.0, DECK_Z0 + 0.0), 'right'),
+        L('Final bridge: 20-block bays, the chosen arch, 5 wide throughout (unchanged)', (BRIDGE_X0 + BRIDGE_SPAN / 2, -3.0, DECK_Z0 + 0.0), 'right'),
         L('Buttress on a 20-line', (BRIDGE_LANTERN_X + 0.5, -4.0, DECK_Z0 - 0.5), 'right'),
         L('Banks slope 1:1 down to the water; the path meets the deck level', P(BRIDGE_X0 - 6, RUN_Z - K.HALF - 3), 'left'),
         L(f'Path lantern pair on x {xa - 10}: the bridge\'s 0-line rhythm', post_top((xa - 10, RUN_Z + K.HALF)), 'left'),
@@ -546,7 +546,7 @@ def closeup(w, info):
     render(w, iso('front-left', yaw=20, pitch=50), f'{OUT}/path_finished_closeup.png', clip=CLOSE_CLIP,
            labels=labs, scale=CLOSE_SCALE, style=st(), min_long_side=2400,
            title='Finished path close up: the randomised chevron walk',
-           note=f'Derek\'s pick, the chevron walk, made more random. Walk mix: {walk_mix_note()}.')
+           note=f'the pick, the chevron walk, made more random. Walk mix: {walk_mix_note()}.')
 
 
 def walk_mix_note():
@@ -563,7 +563,7 @@ def export_3d(w):
     export(w, f'{OUT}/path_3d/path_finished', formats=('litematic', 'html'),
            placement=Placement(offset=EXPORT_OFFSET), name='path_finished',
            title='Greymantle path, 5 wide (showcase)',
-           note=f'Showcase layout, not a site; the final stone arch bridge (short span, 20-block bays, Derek\'s arch, 5 wide, grid mode, west bank-end post on x {BRIDGE_WEST_X}) is included unchanged.')
+           note=f'Showcase layout, not a site; the final stone arch bridge (short span, 20-block bays, the chosen arch, 5 wide, grid mode, west bank-end post on x {BRIDGE_WEST_X}) is included unchanged.')
 
 
 def main():

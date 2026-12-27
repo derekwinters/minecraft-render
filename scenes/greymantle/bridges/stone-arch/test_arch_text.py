@@ -1,7 +1,7 @@
 """Arch text checks (arch_text.py).
 
 The .arch files in arches/ draw exactly the hand-coded arches: arch_17_final is
-arch_runs.py's (Derek's final arch) block for block and matches the spec's table and
+arch_runs.py's (the final arch) block for block and matches the spec's table and
 front elevation; runs_gentle and runs_steep are arch_runs.py's two earlier stair endings,
 runs_reference the smoothing study's slabs-only 17-wide arch. Parsing, mirroring and the
 error messages.
@@ -44,13 +44,13 @@ def arch(name):
 
 
 # arch_runs.py's two earlier stair endings (columns 3, 2, 1, (outer, inner) underside),
-# before Derek's "Move 2 and 16 up one block"; runs_gentle and runs_steep keep them.
+# before the user's "Move 2 and 16 up one block"; runs_gentle and runs_steep keep them.
 EARLIER = {
     'runs_gentle': ((67, 67.5), (66, 66.5), (65, 65.5)),
     'runs_steep': ((67, 67.5), (65, 65.5), (63, 63.5)),
 }
 
-# Derek's final arch, from the spec (arch_17_final.txt): per column 1..17, the piece,
+# the final arch, from the spec (arch_17_final.txt): per column 1..17, the piece,
 # its facing (None for none), the face block and the underside (left half, right half).
 DIORITE, DEEPSLATE = 'polished_diorite', 'deepslate_brick'
 FINAL = (

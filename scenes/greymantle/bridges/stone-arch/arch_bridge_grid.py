@@ -15,7 +15,7 @@ x = 100 and, between the bank ends, the castle wall's parapet (the curtain's
 wall_rail proposal): the stone-brick wall rail, a block post (one stone
 brick in the rail, level with its top) on both faces at every world x ending in 5 and a
 lantern post (stone brick, two stone-brick walls, a lantern) at every one
-ending in 0. The bank-end posts are lantern posts too (Derek: no
+ending in 0. The bank-end posts are lantern posts too (The user: no
 diorite-capped posts at the bank ends). Every other block is as approved.
 The World is in world x; info keeps the bridge's local x, so labels go
 through at() (world x = local x + info['ox']).
@@ -51,13 +51,13 @@ WALL_X = (WEST_X + 1, WEST_X + 24)   # ESTIMATE (view only): the wall run shown,
 WALL_WALK = 6            # USER (the greymantle wall standard, buildings/curtain.json): walk at g + 6
 WALL_THICK = 4           # USER (the greymantle wall standard): 4 thick
 WALL_RAIL_ROW = 3        # USER (the greymantle wall standard): inner railing on row 3
-BUTTRESS = (WALL_WALK - 1, 2)   # USER (Derek chose 'buttressed'): steps [5, 2], the first solid up
+BUTTRESS = (WALL_WALK - 1, 2)   # USER (The user chose 'buttressed'): steps [5, 2], the first solid up
                          # to the corbel under the corbelled parapet
-WALL_POST = dict(block_up=1, body_up=1, top_n=2)   # USER via the wall (PR 129; Derek: posts on the 5s
+WALL_POST = dict(block_up=1, body_up=1, top_n=2)   # USER via the wall (PR 129; the user: posts on the 5s
                          # one block, level with the rail): block post one brick at walk + 1 in the rail
                          # line, nothing above; lantern post bricks to walk + 1 (the block post's
                          # body), walls at walk + 2 and walk + 3, lantern at walk + 4
-WALL_POST_JOIN = True    # USER via the wall (PR 129, Derek: "the stair under the posts above the buttress
+WALL_POST_JOIN = True    # USER via the wall (PR 129, the user: "the stair under the posts above the buttress
                          # should be a block"): the corbel under each lantern post a full stone brick
 WALL_DZ = 2              # ESTIMATE (view only): the wall run set 2 rows back, so its buttresses
                          # stay behind the elevation's cut (z >= FRONT_CLIP_Z)
@@ -114,7 +114,7 @@ def rail_label(info, wx, side, z=0):
 def end_label(info, end, side, z=0.5):
     x = info['xa'] if end == 'west' else info['xb']
     wx = x + info['ox']
-    lamp = 'lantern post' + ('' if wx % K.LIGHT_GRID == 0 else ' (not on a 0: pending Derek)')
+    lamp = 'lantern post' + ('' if wx % K.LIGHT_GRID == 0 else ' (not on a 0: pending)')
     return L(f'{end.capitalize()} bank-end post on x = {wx}: {lamp}',
              at(info, x + 0.5, info['walk'][x] + K.END_POST_H + 0.4, z), side)
 
@@ -127,7 +127,7 @@ def sub(info, w):
             f'{", ".join(map(str, lit(info)))} ({LANTERN_DESC}), block posts on x = '
             f'{", ".join(map(str, blocks(info)))} ({BLOCK_DESC}), both faces; stone-brick wall '
             f'rail between.\nBank-end posts on x = {info["xa"] + ox} and {info["xb"] + ox}: lantern posts '
-            f'(east position pending Derek); everything else as approved: pointed arches, {deck}; '
+            f'(east position pending); everything else as approved: pointed arches, {deck}; '
             f'{info["length"]} long; {len(w.blocks)} blocks with terrain; sizes ESTIMATE, post '
             'stacks as the wall')
 
@@ -247,7 +247,7 @@ def main():
                                   'lantern at walk + 3, as the bank-end posts\''),
                block_label(info, WEST_X + 15, 'right', text=f'Block post on x = {WEST_X + 15}'),
                lantern_label(info, WEST_X + 20, 'right', text=f'Lantern post on x = {WEST_X + 20}'),
-               L(f'East bank-end post on x = {info["xb"] + info["ox"]}: lantern post (position pending Derek)',
+               L(f'East bank-end post on x = {info["xb"] + info["ox"]}: lantern post (position pending)',
                  at(info, info['xb'] + 0.5, info['walk0'] + K.END_POST_H + 0.4, 0), 'right'),
                L(f'Water surface y={K.WATER_SURFACE}',
                  at(info, (b0 + b1) / 2 + 0.5, K.WATER_SURFACE, FRONT_CLIP_Z), 'right'),

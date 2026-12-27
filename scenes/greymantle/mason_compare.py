@@ -295,12 +295,12 @@ RIVERBED = -4                      # FILE (both bridges' .mason): a river 3 deep
 
 
 def stone_arch_bridge():
-    """The chosen stone arch bridge (as arch_bridge_wallbody20_derek.py builds it: the
-    long span, castle-wall body on 20-block bays, 5 wide, Derek's arch), with its banks
+    """The chosen stone arch bridge (as arch_bridge_wallbody20_chosen.py builds it: the
+    long span, castle-wall body on 20-block bays, 5 wide, the chosen arch), with its banks
     and its river down to the bed, moved onto stone_arch_bridge.mason's site."""
     _path('bridges', 'stone-arch')
     import arch_kit as K
-    w, _ = K.build(K.long(body='wall', bay=K.WALL_BODY_BAY_20), arch20=K.ARCH_20_DEREK, grid=True,
+    w, _ = K.build(K.long(body='wall', bay=K.WALL_BODY_BAY_20), arch20=K.ARCH_20_CHOSEN, grid=True,
                    west_x=K.WALL_BODY_WEST_X_20, body='wall', parapet_out=K.PARAPET_OUT_FLUSH,
                    bay=K.WALL_BODY_BAY_20)
     return _grassed(_cut(w, STONE_ARCH_SHIFT, STONE_ARCH_SITE, low=RIVERBED), *STONE_ARCH_SITE)

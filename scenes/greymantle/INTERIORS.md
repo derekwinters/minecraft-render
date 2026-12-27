@@ -48,7 +48,7 @@ breast and the newel post run through the slabs.
 ## The ward's tall tower house stair (switchback)
 
 The ward's tall tower house (`buildings/tall_tower_house.json`, castlekit
-form `crow_stepped`) got the newel stair below in Dec 2026, then Derek:
+form `crow_stepped`) got the newel stair below in Dec 2026, then the user:
 "I don't like the stairs turning directions at a connection. if the
 direction of the staircase changes, there should be a flat block landing at
 the transition." A newel stair turns on its treads at every corner, so the
@@ -58,7 +58,7 @@ drives `parts.landing_stair` in `castlekit/parts.py` (`landing_stair_path`,
 `cut_stair` / `stair_rails`). The stair goes into the shell as built: the
 floors keep the shell's stone bricks, the shell has no chimney breast inside
 (only the stack over the garret), and rails go only into empty cells.
-The ground storey has its own floor (Derek: "The bottom level needs a
+The ground storey has its own floor (The user: "The bottom level needs a
 floor."): the `ground_floor` measurement, 2 thick over the whole 6 x 8
 interior with its top at the walking level (rows g - 2 stone, role
 `ground_floor_base`, and g - 1 smooth stone, role `ground_floor`, as the
@@ -78,7 +78,7 @@ Renders and the check: `tall_tower_house_stair.py`
   across the east end at (5, 6) (5, 7), floor +3, polished andesite blocks
   level with the last tread; 3 treads back -x along iz 7, (4, 7) at +4,
   (3, 7) at +5 and (2, 7) at +6: that top tread sits in the next floor's
-  top slab row, flush with the floor, on the slab's lower row (Derek: "It
+  top slab row, flush with the floor, on the slab's lower row (The user: "It
   needs to be a stair at the top of that too. 3 stairs up one direct, three
   stairs up the other."). Then the floor landing turns flat at (1, 7) and
   (1, 6) into the next flight. The ground floor starts flat at (2, 7); in
@@ -111,18 +111,18 @@ Renders and the check: `tall_tower_house_stair.py`
   all 48 are stone under smooth stone). RESULT: PASS, 42 cells, 24
   treads, 16 changes of direction, all on flat landings.
 
-## Derek's real tall tower: floor 2 workshop options
+## the user's real tall tower: floor 2 workshop options
 
-Derek's in-game tall tower differs from the ward model: floor 1 (ground) is misc, floor 2
-is a 6 x 6 workshop (USER) and floor 3 is his bedroom. `tower_workshop_options.py` models
-only that workshop, from his screenshot: stone-brick floor, walls and ceiling, 4 clear rows
+the user's in-game tall tower differs from the ward model: floor 1 (ground) is misc, floor 2
+is a 6 x 6 workshop (USER) and floor 3 is their bedroom. `tower_workshop_options.py` models
+only that workshop, from their screenshot: stone-brick floor, walls and ceiling, 4 clear rows
 (ESTIMATE), two 1 x 2 glass-pane windows with a torch pair between them on the far wall and
 on the right wall (COUNT), diorite columns at the far corners (COUNT), and the stair up and
 down at the front, drawn simply (ESTIMATE). It furnishes the room five ways: as built (one
 row of stations on the far wall, for reference) and four proposals, A smithy (forge under
 a stone-brick hood, anvil on a hearth), B weaver (loom between banners, bookshelf wall, rug),
 C storage wall (12-barrel cask wall, two double chests, station bench) and D storage wall +
-rug (`storage_cozy`, after Derek asked for something like B and C with more carpet: C's
+rug (`storage_cozy`, after the user asked for something like B and C with more carpet: C's
 layout with a 4 x 4 blue-bordered, white-centred rug and a runner to the stair, red and
 blue banners, potted flowers and candles on the chests, two hanging lanterns and two corner
 bookshelves). Carpet counts as walkable for the clear-path check. Each keeps the 3
@@ -133,10 +133,10 @@ the stair clear, which the scene asserts; all blocks are easy survival blocks. R
 
 ## The ward's tall tower house rooms (furniture)
 
-Derek approved the room plan for the ward module (Dec 2026). The fit-out is the
+The user approved the room plan for the ward module (Dec 2026). The fit-out is the
 `fit_out` measurement of `buildings/tall_tower_house.json`: the table
 `castlekit/fitouts.py` TALL_SWITCHBACK (every piece with its cells, rows, role and
-source: USER for Derek's plan and ROOMS.md, ESTIMATE for a cell chosen to fit the
+source: USER for the user's plan and ROOMS.md, ESTIMATE for a cell chosen to fit the
 shell), placed by `parts.fit_out` after the stair. Furniture only: walls, windows, door,
 floors, stair and rails are the shell's; furniture roles (cask, chest, bed, bunk, rug,
 table_top, seat, desk, wardrobe, wardrobe_door, lectern, crafting_table, ender_chest,
@@ -158,7 +158,7 @@ solid diorite.
 |---|---|---|
 | +0 | Store | cask rack (5, 0..1), barrels on their side, 2 high; upright barrels (0, 0..1); double chest (0, 3..4); hay (5, 3..4), one more on (5, 3); lantern over (2, 3) |
 | +6 | Hall | long table (spruce top slabs) (2, 1..3), benches (1, 1..3) and (3, 1..3), lord's seat (2, 0) at the head; candles on the table; red runner (4, 0..4); sideboard: barrel + candle (5, 0), chest (5, 1); fireplace: 2 campfires (5, 3..4) under the hood; lanterns over (2, 2) and (4, 2) |
-| +12 | Derek's bedroom | ROOMS.md; the wardrobe on the east wall (5, 3..4) with open trapdoors in (4, 3..4); the fireplace a campfire in the north-east corner (5, 0) under the hood, the blanket barrel at (5, 1) |
+| +12 | the owner's bedroom | ROOMS.md; the wardrobe on the east wall (5, 3..4) with open trapdoors in (4, 3..4); the fireplace a campfire in the north-east corner (5, 0) under the hood, the blanket barrel at (5, 1) |
 | +18 | Personal storage | ROOMS.md; the back-left double chest moved to the north wall (2..3, 0), 2 high, with the frames above it, and the barrel row (was (2..3, 0)) on the east wall (5, 3..4), 2 high, frames above; no turret closets: barrels in the nooks (0, 0) and (5, 0), (0, 7) left empty |
 | +24 | Garret | 3 blue bunks side by side, heads to the west eave, feet (1, 1..3); hay (5, 1..2), one more on (5, 1); chests (1, 0) and (3, 0); lantern under the ridge over (2, 3) at garret +5 |
 

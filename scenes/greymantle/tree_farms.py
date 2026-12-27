@@ -1,6 +1,6 @@
 """Tree farms for the modular castle: three options (proposals).
 
-Derek's request (USER): "A large 32x32 or rows of 16x32 plots for tree farms
+the user's request (USER): "A large 32x32 or rows of 16x32 plots for tree farms
 with a central logging hut. Or maybe I make tree plots outside the main
 castle for different species of trees."
 

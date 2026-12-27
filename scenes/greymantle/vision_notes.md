@@ -1,12 +1,12 @@
 # Modular castle: the vision (v9, a 64 x 64 ward with open plots)
 
-Derek (USER), v9: "Let's replace the short tower with a kitchen", "Make the
+the user (USER), v9: "Let's replace the short tower with a kitchen", "Make the
 stable a little smaller, maybe 3 or 4 stalls, so there is more open space
 for the horses too.", "No garden and well on workshop. Let's make a
 separate fountain plot instead of the well." and "Let's make the starting
 build 64x64 but leave a few plots open."
 
-v10 (the stable only), Derek (USER): "for the stable I want more open
+v10 (the stable only), the user (USER): "for the stable I want more open
 space. the stables can be relatively small." The 4-stall 12 x 12 stable
 and the separate field shelter are replaced by a compact 3-stall range
 (12 x 5) along the back edge of the module, with one open paddock in front

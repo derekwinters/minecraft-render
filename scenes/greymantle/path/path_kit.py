@@ -2,7 +2,7 @@
 centreline waypoints. 5 wide = a 3-wide walk with a 1-block outer edge row each side,
 every row FLUSH (no curb, no kerb step, no fences). The light posts stand ON the edge
 rows. Built in one of three stages on the SAME cells, so an upgrade is a block swap
-(STAGES; Derek: "Stage 1 dirt path only, torches on the ground. Stage two cobblestone
+(STAGES; the user: "Stage 1 dirt path only, torches on the ground. Stage two cobblestone
 only, torches on the ground. Stage 3 full build, torches on posts on 10 coordinates"):
 
     1 dirt path + torches       every cell (walk and edge rows) dirt path, a torch
@@ -14,13 +14,13 @@ only, torches on the ground. Stage 3 full build, torches on posts on 10 coordina
                                 inlays on the 5s, the randomised chevron walk, and the
                                 bridge's lantern posts on the 0-lines
 
-The finished path is Derek's pick of the ten proposals (proposals.py), proposal 10, the
-chevron walk, made more random as he asked: "The closest to my vision is the chevron
+The finished path is the user's pick of the ten proposals (proposals.py), proposal 10, the
+chevron walk, made more random as they asked: "The closest to my vision is the chevron
 one. I don't want straight lines of blocks like the others. I'll probably be more random
 with the interior texturing than Chevron though." Across it from one side to the other:
 
     edge row   stone bricks (weathered)    the final bridge deck's face row (PR 114:
-               chiseled on the 5s           Derek's 20-block-bay bridge, flush, 5 wide),
+               chiseled on the 5s           the user's 20-block-bay bridge, flush, 5 wide),
                                            the row its rail and posts stand on; a flush
                                            chiseled stone-brick inlay where the path
                                            crosses an in-game line ending in 5
@@ -125,7 +125,7 @@ WALK = 'chevron'     # STAGES marker: the walk's blocks come from walk_blocks()
 CHEVRON_BAND = 2     # ESTIMATE (proposal 10 had bands 1 long, which on a 3-wide walk read
                      # as a checkerboard): each chevron band is 2 blocks along the
                      # centreline, so a V is 2 dark, 2 light
-WALK_MIX = {         # USER (Derek: chevron, "more random with the interior texturing"):
+WALK_MIX = {         # USER (The user: chevron, "more random with the interior texturing"):
                      # weights per chevron band; the blocks are the final bridge's walk and
                      # masonry blocks (PR 114: paving stone bricks, kerb polished andesite,
                      # its weathering mix cracked / mossy, its footing cobblestone) plus
@@ -144,7 +144,7 @@ LOOKS = {            # what reads as "the same block" from a few blocks off: the
     'stone_bricks': 'brick', 'cracked_stone_bricks': 'brick', 'mossy_stone_bricks': 'brick',
     'polished_andesite': 'smooth', 'andesite': 'smooth', 'cobblestone': 'cobble',
 }
-WALK_MAX_RUN = 2     # USER (Derek: "I don't want straight lines of blocks"): at most 2 of
+WALK_MAX_RUN = 2     # USER (The user: "I don't want straight lines of blocks"): at most 2 of
                      # one block in a row along x or z anywhere on the walk
 WALK_MAX_LOOK_RUN = 3   # ESTIMATE (from the same): at most 3 of one look (LOOKS: brick,
                      # smooth andesite, cobble) in a row; stricter (2) runs out of looks on
@@ -248,7 +248,7 @@ def walk_blocks(cells, bands, fixed=None, salt=WALK_SALT):
 
 
 # ------------------------------------------------------------------ stages
-# Derek: "Stage 1 dirt path only, torches on the ground. Stage two cobblestone only,
+# The user: "Stage 1 dirt path only, torches on the ground. Stage two cobblestone only,
 # torches on the ground. Stage 3 full build, torches on posts on 10 coordinates" (then
 # "Sorry dirt path only not dirt": the dirt path block only). Every stage lays the same
 # cells, and the torches of stages 1 and 2 stand where stage 3's lantern posts will
@@ -282,7 +282,7 @@ STAGES = {
         weather=False),
     'finished': dict(
         title='3 Full build, lantern posts on the 10s', short='full build',
-        # USER (Derek picked proposal 10, the chevron walk, "more random"; "Stage 3 full
+        # USER (The user picked proposal 10, the chevron walk, "more random"; "Stage 3 full
         # build, torches on posts on 10 coordinates"): the edge rows are the final bridge
         # deck's weathered stone-brick face rows (PR 114, arch_kit PALETTE 'wall') with
         # chiseled stone-brick inlays ('feature') on the 5-lines; the walk is the

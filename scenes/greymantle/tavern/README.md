@@ -8,8 +8,8 @@ jettied over the front, under a steep deepslate-tile gable roof with a stone
 chimney. Built with the style's roles, Canvas and parts from
 `scenes/greymantle/castlekit` (nothing in that folder changed).
 
-"The tavern needs to be re-worked to fit within a single plot. I still want it
-to have a small amount of lawn space as well." (USER, issue 124). So everything
+The tavern is reworked to fit within a single plot, still with a small amount
+of lawn (USER, issue 124). So everything
 above grade, the eaves, verges, chimney, sign and lantern posts included, stands
 on the plot's **usable 12 x 12** inside the 2-block gravel lane border, the same
 plot rules as the windmill, the apothecary and the logging hut, and **50 of the
@@ -123,7 +123,7 @@ One 1-wide strip along the back wall (z 11) carries both flights:
 |---|---|---|
 | PLOT, BORDER, USABLE_X, USABLE_Z | 16, 2, 2..13, 2..13 (12 x 12) | USER (the plot rules) |
 | GROUND | 93 (pad Y 92) | USER (as every plot module) |
-| LAWN_MIN | 15 % of the usable cells (50 open: 35 %) | USER ("a small amount of lawn"), share ESTIMATE |
+| LAWN_MIN | 15 % of the usable cells (50 open: 35 %) | USER (a small amount of lawn), share ESTIMATE |
 | LANE_CLEAR | 4 | ESTIMATE |
 | X0..X1, Z0..Z1 | 3..12, 5..12 (10 x 8) | ESTIMATE |
 | JETTY | 1 (front only) | ESTIMATE |

@@ -2,7 +2,7 @@
 
     python -m blockrender scenes/greymantle/bridges/stone-arch/arch_bridge.py
 
-    Chosen design (Derek): pointed arches, fence parapet (the arch_kit defaults)
+    Chosen design (the user): pointed arches, fence parapet (the arch_kit defaults)
     out/arch_bridge_chosen_site.png            short span, long span, stepped long span together
     out/arch_bridge_long_pointed_iso.png       long span, flat deck
     out/arch_bridge_long_pointed_upstream.png  the same from upstream: the cutwaters

@@ -1,7 +1,7 @@
 """Enchanting bell tower, short variant: J (the ward's 11 x 11 tower) one
 storey lower.
 
-Derek (USER): "a shorter version of the enchanting tower". The ward's tower
+the user (USER): "a shorter version of the enchanting tower". The ward's tower
 (J on the 11 x 11 octagon, enchant_tower_spec.py) stands 45 rows from the
 walking level to the finial tip, 10 more than the tall tower house (35). The
 short variant is the building spec's "short" variant

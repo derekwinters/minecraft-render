@@ -3,7 +3,7 @@ whose top storey is a full enchanting room (enchanting table + 15 bookshelves).
 
 Based on the chapel bell tower in kit.py (octagonal stone-brick body mixed
 with cracked / mossy, cobblestone base, deepslate-tile octagonal spire,
-polished diorite accents), with this tower's own accent set, which Derek
+polished diorite accents), with this tower's own accent set, which the user
 already likes: polished diorite used heavily, PURPLE STAINED GLASS windows
 and AMETHYST accents.
 
@@ -165,7 +165,7 @@ def check_enchanting(w, table=None):
 # ---------------------------------------------------------------- facade options
 # The tower body, floors, ladder, enchanting room, bell and spire are shared;
 # only the facade treatment changes. Option A is the original design. The
-# post-and-glass options follow Derek's brief (USER): "diorite posts with
+# post-and-glass options follow the user's brief (USER): "diorite posts with
 # purple glass in between; amethyst for post caps, roof trim". Their exact
 # layout is a PROPOSAL.
 #   lower:  'windows' 1 x 2 pane windows on the flat faces (A)
@@ -198,19 +198,19 @@ OPTIONS = {
     'E': dict(title='E. Posts on every storey', lower='twin', ench='posts', glass='pane',
               pilaster=False, quoins='top', caps='top', bell='twin', eaves=False,
               hips=False),
-    # F ("E revised", Derek: "E with more glass, and put the room at the top
+    # F ("E revised", the user: "E with more glass, and put the room at the top
     # level"): a different section (enchanting room on top, bell in a lantern on
     # the spire), so it has its own builder in enchant_tower_f.py.
     'F': dict(title='F. E revised: glass storeys, room on top', layout='top',
               lower='bays', ench='posts', glass='block', pilaster=False, quoins='top',
               caps='top', bell='lantern', eaves=False, hips=False),
-    # G (Derek: "I like the roof on E, I just wanted the room moved up a level
+    # G (The user: "I like the roof on E, I just wanted the room moved up a level
     # to be on the 4th level"): F's body under E's roof (roof() above), bell in
     # a chamber hollowed out of the lowest spire stages; enchant_tower_g.py.
     'G': dict(title="G. F's glass body, E's roof", layout='top', builder='enchant_tower_g',
               lower='bays', ench='posts', glass='block', pilaster=False, quoins='top',
               caps='top', bell='spire', eaves=False, hips=False),
-    # H (Derek: "Limited glass except level 4. Keep 1-3 less accents, like just
+    # H (The user: "Limited glass except level 4. Keep 1-3 less accents, like just
     # the base blocks."): G with a plain stone body on levels 1-3 (one small
     # window per flat face per storey) and furnished lower rooms;
     # enchant_tower_h.py.
@@ -218,7 +218,7 @@ OPTIONS = {
               builder='enchant_tower_h', lower='plain', ench='posts', glass='block',
               pilaster=False, quoins='none', caps='top', bell='spire', eaves=False,
               hips=False),
-    # I (Derek on H: a worker's room, a potion room, more diorite colour on
+    # I (The user on H: a worker's room, a potion room, more diorite colour on
     # levels 1-3): H with diorite quoins / bands / window surrounds below level 4
     # and a bedroom on level 1; enchant_tower_i.py.
     'I': dict(title='I. H + diorite, worker room', layout='top',
