@@ -54,7 +54,7 @@ USER: `CLIFF_HEIGHT = 7`. Everything else is an ESTIMATE or COUNT (derived):
 | STONE_ROWS, TIMBER_ROWS, DOOR_Z, BAY_X, HOIST_X, HOOK_Z | 3, 2, 5, 3..5, 7, -3 | ESTIMATE |
 | BOAT_SLIPS, BOAT_LEN, PILE_EVERY, WATER_DEPTH, WATER_REACH, CLIFF_DEPTH, CLIFF_X0/X1, FACE_RECESS | (0, 2), 5, 3, 3, 16, 13, -6/51, 0.12 | ESTIMATE |
 
-Open questions for the user: the real water level, which way the stair should
+Open questions: the real water level, which way the stair should
 run (it descends toward +x here), slip count and size, and where on the real
 cliff the boathouse goes.
 

@@ -1,4 +1,4 @@
-# The palespire style: a stone gothic castle look after the user's reference
+# The palespire style: a stone gothic castle look after a reference
 # picture (two square towers with corner pilasters and pointed-arch recesses,
 # corner turrets on stepped corbels, lit belfry slits and clusters of deepslate
 # brick spires, joined by a lower crenellated curtain wall). Plain stone walls
@@ -61,9 +61,9 @@ exports = [
 readme = "castle/TOWER.md"
 
 # ------------------------------------------------------------------ the tower hall
-# Named generically (USER: "This could be a lot of things besides just a store"); first designed as a store.
+# Named generically, since the building could be many things besides a store; first designed as a store.
 # Written in Mason (tower_hall/tower_hall.mason, theme palespire.theme) with only the words Mason has today: a
-# test of the language, to be upgraded later (USER). Goods list USER; one storey and a tower USER; 4 blocks of open air USER; walls a row taller after "Is it 4 blocks high before starting the ceiling on 5?" USER (no ceiling in Mason yet, #204); smaller box, shallower roof and shorter tower USER; 2-storey tower USER ("Try 2 storey tower not 3"); the rest ESTIMATES.
+# test of the language, to be upgraded later (USER). Goods list USER; one storey and a tower USER; 4 blocks of open air USER; walls a row taller, 4 rows of air under a ceiling on row 5, USER (no ceiling in Mason yet, #204); smaller box, shallower roof and shorter tower USER; 2-storey tower USER; the rest ESTIMATES.
 [[module]]
 id = "tower-hall"
 title = "Tower hall"
@@ -86,16 +86,16 @@ exports = [
 readme = "tower_hall/README.md"
 
 # ------------------------------------------------------------------ the workshops
-# Work buildings to grow the town round the castle towers (USER: the glassmaker, the brewery and the stonemason),
-# built in Python with blockrender (workshops/). Outsides first. Each is a villager workplace (USER: "Maybe villagers":
-# glassmaker librarian, brewery cleric, stonemason mason); the rest of the interior stays plain and can change if the
-# user picks their own crafting and storage instead. Walls 5 rows over the floor with the ceiling on row 5,
+# Work buildings to grow the town round the castle towers (the glassmaker, the brewery and the stonemason),
+# built in Python with blockrender (workshops/). Outsides first. Each is a villager workplace (USER:
+# glassmaker librarian, brewery cleric, stonemason mason); the rest of the interior stays plain and can change to other
+# crafting and storage. Walls 5 rows over the floor with the ceiling on row 5,
 # compact boxes, shallow-to-moderate roofs and a short (2-storey) tower: USER, from the tower hall. Every size is a
 # proposal (ESTIMATE, see workshops/README.md).
 [[module]]
 id = "glassmaker"
 title = "Glassmaker"
-summary = "An 11 x 9 stone hall with its 45-degree deepslate brick gable to the street (ridge y 11, a finial at each end), the one Palespire building with glass: a pointed portal with stained glass sidelights and head, twin stained glass lancets, a stained glass quatrefoil in the gable and lancets down the side and back. Two stone brick kilns against the left wall, each with a lit blast furnace mouth, a domed shoulder and a stack to y 10 round an open flue over a campfire closed in the kiln. A villager workplace: a librarian's lectern (librarians sell glass) inside the front door; the interior can change if Derek picks his own crafting instead."
+summary = "An 11 x 9 stone hall with its 45-degree deepslate brick gable to the street (ridge y 11, a finial at each end), the one Palespire building with glass: a pointed portal with stained glass sidelights and head, twin stained glass lancets, a stained glass quatrefoil in the gable and lancets down the side and back. Two stone brick kilns against the left wall, each with a lit blast furnace mouth, a domed shoulder and a stack to y 10 round an open flue over a campfire closed in the kiln. A villager workplace: a librarian's lectern (librarians sell glass) inside the front door; the interior can change if a different crafting setup is chosen."
 scene = ["workshops/workshops_renders.py", "workshops/workshops_export.py"]
 outputs = [
   { glob = "out/palespire_glassmaker_iso.png", caption = "From the front-left, labelled" },
@@ -115,7 +115,7 @@ readme = "workshops/README.md"
 [[module]]
 id = "brewery"
 title = "Brewery"
-summary = "An 11 x 9 brewhouse hall with its eaves to the street (ridge y 10) and a round stone tower 7 across on its front-left corner, 2 storeys to y 11, a stepped corbel ring and a round deepslate brick cone spire to y 18 ending in a stone brick flue to y 20: a campfire closed in the spire's top row smokes up its open shaft. A pointed open doorway with casks and a cauldron outside; the brewing stand between two cauldrons inside. A villager workplace: the brewing stand is the cleric's job site; the interior can change if Derek picks his own crafting instead."
+summary = "An 11 x 9 brewhouse hall with its eaves to the street (ridge y 10) and a round stone tower 7 across on its front-left corner, 2 storeys to y 11, a stepped corbel ring and a round deepslate brick cone spire to y 18 ending in a stone brick flue to y 20: a campfire closed in the spire's top row smokes up its open shaft. A pointed open doorway with casks and a cauldron outside; the brewing stand between two cauldrons inside. A villager workplace: the brewing stand is the cleric's job site; the interior can change if a different crafting setup is chosen."
 scene = ["workshops/workshops_renders.py", "workshops/workshops_export.py"]
 outputs = [
   { glob = "out/palespire_brewery_iso.png", caption = "From the front-left, labelled" },
@@ -135,7 +135,7 @@ readme = "workshops/README.md"
 [[module]]
 id = "stonemason"
 title = "Stonemason"
-summary = "An 11 x 9 workshop with a low half-pitch deepslate brick roof (ridge y 8.5) and an open front of two pointed arches on a middle pier, a stonecutter in each; to its right a 9 x 10 stone yard on gravel behind a low stone brick wall, with stacks of stone, stone bricks, cobblestone and cobbled deepslate, partly cut slabs and stairs, and a spruce gantry crane whose hoist chain holds a block over the yard. A villager workplace: each stonecutter is a mason's job site; the interior can change if Derek picks his own crafting instead."
+summary = "An 11 x 9 workshop with a low half-pitch deepslate brick roof (ridge y 8.5) and an open front of two pointed arches on a middle pier, a stonecutter in each; to its right a 9 x 10 stone yard on gravel behind a low stone brick wall, with stacks of stone, stone bricks, cobblestone and cobbled deepslate, partly cut slabs and stairs, and a spruce gantry crane whose hoist chain holds a block over the yard. A villager workplace: each stonecutter is a mason's job site; the interior can change if a different crafting setup is chosen."
 scene = ["workshops/workshops_renders.py", "workshops/workshops_export.py"]
 outputs = [
   { glob = "out/palespire_stonemason_iso.png", caption = "From the front-left, labelled" },

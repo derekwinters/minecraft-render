@@ -4,8 +4,8 @@ it (castlekit form crow_stepped with the `fit_out` measurement of
 buildings/tall_tower_house.json: castlekit/fitouts.py TALL_SWITCHBACK, placed by
 parts.fit_out).
 
-Derek approved the plan (Dec 2026): ground floor store, storey 1 hall, storey 2 his
-bedroom (ROOMS.md, the wardrobe moved to the east wall), storey 3 personal storage
+The plan was approved (USER, Dec 2026): ground floor store, storey 1 hall, storey 2 the
+main bedroom (ROOMS.md, the wardrobe moved to the east wall), storey 3 personal storage
 (ROOMS.md, the back-left double chest moved to the north wall), garret bunks. Furniture
 only: walls, windows, door, floors, stair and rails are the shell's.
 
@@ -58,10 +58,10 @@ GARRET_TOP = 5              # ESTIMATE (view only): the garret view up to the ro
 SIDES = {'rug': 'left', 'chair': 'left', 'chests_front': 'left'}   # ESTIMATE (view only):
                             # label column for pieces whose auto side crosses other leaders
 LABEL_SIZE = 22             # ESTIMATE (view only): label font px
-ROOM_NAMES = ('Store', 'Hall', "Derek's bedroom", 'Personal storage / wardrobe',
+ROOM_NAMES = ('Store', 'Hall', "Main bedroom", 'Personal storage / wardrobe',
               'Bunks')                        # USER plan (Dec 2026)
 NOTE = ('Furniture only: shell, stair and rails unchanged. Pieces and cells from '
-        'castlekit/fitouts.py TALL_SWITCHBACK (Derek\'s plan; cells ESTIMATE unless ROOMS.md '
+        'castlekit/fitouts.py TALL_SWITCHBACK (the USER plan; cells ESTIMATE unless ROOMS.md '
         'gives them).')
 
 

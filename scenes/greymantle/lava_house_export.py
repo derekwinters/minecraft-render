@@ -219,7 +219,7 @@ Form `castlekit/forms/lava_house_cauldron.py` (KIND `lava_house`), spec `buildin
 carries its source (USER / AGREED / ESTIMATE). USER: 20 cauldrons in two 2 x 5 rows, the column stack (cauldron, one dripstone,
 root, lava at y 0..3), 2-block floors, the viewing holes and railings, 4-wide central aisle, the plot size and border. ESTIMATE:
 the 12 x 12 body, windows, door lanterns, benches, stalagmites, the curb block, the turn (door west) and the vent stack, and the smelting hall layout
-(USER asked for the hall: furnaces, blast furnaces, hopper feed, ore-in and ingot-out chests; where and how it is laid out is ESTIMATE). The ground
+(USER: the hall's furnaces, blast furnaces, hopper feed, ore-in and ingot-out chests; where and how it is laid out is ESTIMATE). The ground
 benches and the 1-high stalagmite at the back-east corner were removed to make room for the hall's aisles and the ingot-out chest.
 Dropped from the earlier design because the plot's border is the ward's lane: the stalagmite clusters and lantern posts in the yard
 ring (the door lanterns hang from brackets instead) and the second footing row under the floor (the pad's cobblestone is the

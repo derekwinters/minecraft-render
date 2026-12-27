@@ -30,7 +30,7 @@ readme = "bridge/README.md"
 [[module.variants]]
 id = "stepped"
 title = "Stepped deck"
-summary = "deck_profile='stepped': the walkway climbs a half-block slab ramp from the banks, to +2 over the short span's crown and to +3 over the long span's piers and middle arch (the pale oak bridge's walkway, slabs by the user's choice); towers stay at bank level."
+summary = "deck_profile='stepped': the walkway climbs a half-block slab ramp from the banks, to +2 over the short span's crown and to +3 over the long span's piers and middle arch (the pale oak bridge's walkway, in slabs); towers stay at bank level."
 outputs = [
   { glob = "out/dwarven_bridge_short_stepped_iso.png", caption = "Short span, stepped deck, from the front-left, over water" },
   { glob = "out/dwarven_bridge_short_stepped_side.png", caption = "Short span, stepped deck, side elevation" },
@@ -41,7 +41,7 @@ outputs = [
 [[module.variants]]
 id = "railing"
 title = "Wall railing"
-summary = "parapet='railing': the user's fences in the bridge's materials, a deepslate brick wall railing on the deck ledge with tuff brick wall posts at the arch ends and crowns and at each parapet step; lantern posts and towers unchanged; works on the flat and the stepped deck."
+summary = "parapet='railing': fences in the bridge's materials, a deepslate brick wall railing on the deck ledge with tuff brick wall posts at the arch ends and crowns and at each parapet step; lantern posts and towers unchanged; works on the flat and the stepped deck."
 outputs = [
   { glob = "out/dwarven_bridge_short_railing_iso.png", caption = "Short span, wall railing, from the front-left, over water" },
   { glob = "out/dwarven_bridge_long_railing_iso.png", caption = "Long span, wall railing, from the front-left, over water" },

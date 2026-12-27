@@ -54,7 +54,7 @@ face, the footprint's inner plane and the walk height never move.
   banners            banners at row y hung on the front of every other
                      buttress (on the face at the buttress rhythm without
                      buttresses, where the cell is free).
-  wall_rail          (PROPOSAL, Derek's idea) a lighter parapet: the merlons
+  wall_rail          (PROPOSAL, the user's idea) a lighter parapet: the merlons
                      and the polished diorite slab coping (accent_a_slab) go;
                      a continuous `rail` (stone-brick wall) stands on the
                      parapet row at walk + 1. Posts on the columns whose
@@ -74,28 +74,28 @@ KIND = 'curtain'
 NAME = 'walk_parapet'
 
 # wall_rail (the stone-wall rail proposal)
-WALL_RAIL = 'rail'          # USER (Derek: "stone walls instead of diorite slabs", then "fewer
+WALL_RAIL = 'rail'          # USER (: "stone walls instead of diorite slabs", then "fewer
                             # blocks ... more fences instead"): a continuous stone_brick_wall rail
                             # on the parapet row at walk + 1, no merlons
-BLOCK_POST_GRID = 5         # USER (Derek: "keep blocks for main posts. Maybe do blocks every 5"):
+BLOCK_POST_GRID = 5         # USER (: "keep blocks for main posts. Maybe do blocks every 5"):
                             # block posts on world coordinates ending in 0 or 5
 BLOCK_POST_UP = 1           # ESTIMATE: a block post is stone bricks from the parapet row to walk + 1
                             # (level with the rail, one solid block in the rail line) ...
-BLOCK_POST_CAP = None       # USER (Derek: "the posts on 5 should only be one block not two"): ... with
+BLOCK_POST_CAP = None       # USER (: "the posts on 5 should only be one block not two"): ... with
                             # nothing on top (the last round's stone brick slab cap at walk + 2 is
                             # gone); a role here caps it again at walk + 2
-POST_GRID = 10              # USER (Derek's earlier "posts every 10", not restated in his newer note):
+POST_GRID = 10              # USER (the earlier request for posts every 10, not restated in the newer note):
                             # lantern posts on world coordinates ending in 0 (a subset of the 5s)
 POST_BODY = 'wall'          # ESTIMATE (as the stone arch bridge's 'stone' grid post): stone bricks
-POST_TOP = 'rail'           # USER (Derek: "use 2 fences instead of a block and fence to raise it"):
+POST_TOP = 'rail'           # USER (: "use 2 fences instead of a block and fence to raise it"):
 POST_TOP_N = 2              # two stone-brick walls over the body ...
 POST_LIGHT = 'lantern'      # ESTIMATE (as the bridge post): ... and a lantern standing on the top one
-POST_BODY_UP = 1            # USER (Derek: "have the post be the same height as the intermediate
+POST_BODY_UP = 1            # USER (: "have the post be the same height as the intermediate
                             # post"): a lantern post's body is stone bricks to walk + 1, as a block
                             # post's (no slab cap), the walls at walk + 2 and walk + 3 and the lantern
                             # at walk + 4 (one lower than the last round's walk + 5; 2 gives walls
                             # at walk + 3..4 and the lantern at walk + 5)
-BUTTRESS_POST_JOIN = False  # USER (Derek: "the stair under the posts above the buttress should be a
+BUTTRESS_POST_JOIN = False  # USER (: "the stair under the posts above the buttress should be a
                             # block"): on in the buttressed_wallrail variant only
 
 FEATURES = {

@@ -2,7 +2,7 @@
 
 A design study in the greymantle style: every ship number is a proposal.
 
-Original ship designs for the user to choose from, each moored at the
+Original ship designs to choose from, each moored at the
 **crane berth**: the open water in front of the west walkway (x 0..22),
 under the boathouse hoist at x=7 with its hanging barrel and the crates on
 the walkway. The slips (3 wide) are too narrow for a real ship. Every ship
@@ -20,14 +20,14 @@ finger pier.
 | E, Castled war galley | long, low galley with castles | 25 x 7 | 2 | 1 (15) | Near-black dark oak hull with a red terracotta strake, pale oak deck; main deck level with the walkway (y 64); two-tier stern castle (cabin walk y 67 with windows, quarterdeck y 70 with lanterns), forecastle y 67 with a curled stem post, dark and pale oak shields, oar ports, one big red and white square sail 9 wide |
 | F, Two-masted caravel | sleek two-masted trader | 26 x 7 (+2 bowsprit) | 3 | 2 (17) | Red mangrove hull with a pale oak strake and dark hold ports just above the water, yellow oak deck; main deck y 65, two-tier aftcastle in pale oak framed with mangrove logs (cabin y 68 with windows, poop deck y 71 with lanterns), forecastle y 68; stripped oak masts, lateen main (oak stair yard) and a square foresail |
 
-E and F answer Derek's feedback on A to D (Dec 2026): "something between C and D,
-but not B. B is too tall and short. I do want a few levels though like B and D."
+E and F answer the feedback on A to D (Dec 2026): something between C and D, not
+B (too tall and short), but with a few levels like B and D.
 Both sit between C and D in length and beam, keep C's low freeboard and masts at
 most 17 above the deck, and carry a main deck, a two-tier stern castle and a
 forecastle (`test_ships.py` checks that).
 
-**Derek's pick: G1 and G2.** Derek chose "F body, E sail", built two ways so he
-can confirm which he meant. Both keep F's body (`caravel_body()` in `ships.py`:
+**The pick: G1 and G2.** F's body with E's sail was chosen, built two ways to
+confirm which reading was meant. Both keep F's body (`caravel_body()` in `ships.py`:
 hull, decks, castles, bowsprit). G2 keeps F's materials too; G1 swaps the
 mangrove for dark oak (below). The tests check both block for block:
 
@@ -36,9 +36,9 @@ mangrove for dark oak (below). The tests check both block for block:
 | G1, Caravel, single square sail (pirate flag) | E's single square rig | one mast at u 12 (x 9), 19 above the deck (top y 83) | a 9 x 15 pirate-flag sail (skull and crossbones, 84 black and 51 white wool) from 2 rows above the deck (y 67..81), at x 8 beside the hoist arm (x 7); black banner at the masthead |
 | G2, Caravel, two square sails | F's masts | main at u 13 (x 8, 17 above the deck), fore at u 20 (x 1, 14 above) | red and white square sails, 7 wide: main rows 4..14 in the lateen's place, fore as F's |
 
-**G1: dark oak and the pirate flag.** Derek has no mangrove yet and picked dark
-oak ("4") from a study of hull woods, then the pirate-flag sail ("Dark oak and
-pirate flag I like that design"). G1 has its own constants, passed to
+**G1: dark oak and the pirate flag.** There is no mangrove in the world yet, so
+dark oak (study 4) was picked from a study of hull woods, then the pirate-flag
+sail. G1 has its own constants, passed to
 `caravel_body()` (F and G2 keep mangrove and their sails):
 
 - `G1_HULL = 'dark_oak_planks'` (hull and rudder), `G1_POST = 'dark_oak_log'` (castle corner posts);
@@ -54,8 +54,8 @@ G2's main sail is 7 wide, not 9: its mast stands at x 8, and a 9-wide sail
 would reach z -4 and hit the hoist arm. Constants: `G1_MAST_U`, `G1_MAST_H`,
 `G1_SAIL_PATTERN`, `G1_SAIL_INKS`, `G1_SAIL_BOTTOM`, `G1_SAIL_HW`, `G1_PENNANT`, `G1_HULL`, `G1_POST`, `G2_MAIN_SAIL`, `G2_MAIN_HW`.
 
-**Materials.** Derek, on E and F: "It also needs to be different materials than
-the dock so it doesn't blend in too much. The dock is spruce planks." The dock
+**Materials.** E and F needed different materials from the dock so they do not
+blend in; the dock is spruce planks. The dock
 and boathouse use spruce planks, logs, fences and stairs (plus the dark oak
 boathouse door), so E and F carry no spruce at all, and each has its own
 palette (constants `E_HULL`, `E_WALE`, `E_DECK_WOOD`, `E_CASTLE_MATS`, `E_SPAR`,
