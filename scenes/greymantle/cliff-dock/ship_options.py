@@ -7,6 +7,10 @@
     out/ship_options_compare_cefd.png              C, E, F and D side by side (E and F sit between C and D)
     out/ship_options_compare_g.png                 G1 and G2 (F's body, E's sails) with F and E for reference
     out/ship_options_g1_sail.png                   G1's pirate-flag sail face-on from the bow
+    out/ship_options_g1_lower_room.png             G1's lower room (captain's cabin) with its roof cut off
+    out/ship_options_g1_upper_room.png             G1's upper room (navigation room) with its roof cut off
+    out/ship_options_g1_plan_lower.png             plan at the lower room and main deck level, decorated
+    out/ship_options_g1_plan_upper.png             plan at the upper room, quarterdeck and forecastle roof
     out/ship_options_lineup.png                    side elevation of every option at one scale
     out/ship_options_lineup_plan.png               deck plans of every option at one scale
 
@@ -38,6 +42,12 @@ LINEUP_PLAN_CUT = 7      # ESTIMATE (view only): plan cut height above the water
 LINEUP_SCALE = 30        # ESTIMATE (view only): px per block in the lineup views
 SHEET_W = 3200           # ESTIMATE (view only): width of the comparison sheet
 SAIL_FACE_SCALE = 44     # ESTIMATE (view only): px per block in G1's sail face view
+ROOM_SCALE = 64          # ESTIMATE (view only): px per block in G1's room cutaways
+ROOM_CLIP_U = (1, 7)     # ESTIMATE (view only): room cutaways show u 1..7 (the stern wall at u 0 cut away)
+ROOM_CLIP_V = -2         # ESTIMATE (view only): and v -2 up (the water-side wall at v -3 cut away)
+ROOM_PITCH = 62          # ESTIMATE (view only): steep, to look down into the rooms
+ROOM_YAW = 40            # ESTIMATE (view only)
+PLAN_SCALE = 48          # ESTIMATE (view only): px per block in G1's decorated plans
 TILES = os.path.join(OUT, '_ship_options')   # unlabelled tiles of the comparison sheet
 style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30)
 WS = S.WS
@@ -107,7 +117,8 @@ def ship_labels(k, i):
             rig = [L('Lateen mainsail', p['lateen'], 'left'), L('Square foresail', p['fore'], 'left')]
         elif k == 'g1':
             rig = [L(f"One mast at x={xs - S.G1_MAST_U}: pirate-flag square sail, 9 x {len(S.G1_SAIL_PATTERN)} wool", p['sail'], 'left'),
-                   L('Dark oak hull and castle posts (Derek\'s pick)', p['hull'], 'left')]
+                   L('Dark oak hull and castle posts', p['hull'], 'left'),
+                   L('Deck: cargo barrels and chests, deck guns (anvils), lanterns', i['pts']['decor'], 'left')]
         else:
             rig = [L(f'Main mast x={xs - S.F_MAIN_U}: striped square sail, 7 wide', p['main'], 'left'),
                    L(f'Foremast x={xs - S.F_FORE_MU}: striped square sail, 7 wide', p['fore'], 'left')]
@@ -161,6 +172,80 @@ def g1_sail_face():
                    L('Crossbones', (sail_x + 0.5, S.WS + i['levels'][0] + S.G1_SAIL_BOTTOM + 3.5, -5.5), 'right'),
                    L('Black banner at the masthead (seen edge-on)', (sail_x + 1.5, S.WS + i['levels'][0] + S.G1_MAST_H - 0.5, S.DOCK_SIDE_Z - S.F_HB - 1 + 0.93), 'right'),   # banner cell v -1, cloth on its +z side
                    L(f"Dark oak hull, deck walk y={S.WS + i['levels'][0]}", (sail_x + 0.5, S.WS + 1.5, -11.5), 'right')])
+
+
+def _g1_pt(u, h, v):
+    """World point (cell centre) of a G1 ship-local cell at its berth position."""
+    return (S.X_STERNS['g1'] - u + 0.5, WS + h + 0.5, S.DOCK_SIDE_Z - S.F_HB + v + 0.5)
+
+
+def g1_rooms():
+    """G1's decorated rooms: a cutaway of each room (roof and ceiling cut off) and a
+    plan at each level, with the decoration labelled."""
+    w, i = S.ship_world('g1')
+    p = _g1_pt
+    xs = S.X_STERNS['g1']
+    lo, up = S.G1_LOWER_H, S.G1_UPPER_H
+    xclip = (xs - ROOM_CLIP_U[1], xs - ROOM_CLIP_U[0])
+    zclip = (S.DOCK_SIDE_Z - S.F_HB + ROOM_CLIP_V, None)
+    cam = iso('front-right', yaw=ROOM_YAW, pitch=ROOM_PITCH)   # from the stern quarter, water side
+    lower_labels = [
+        L('Bunk (red bed) across the stern alcove, 1 deep x 3 wide', p(1, lo, 0.5), 'right'),
+        L('Treasure chest', p(1, lo, -1), 'right'),
+        L('Bookshelves, a lantern on the water-side one', p(2, lo + 1, -2), 'left'),
+        L('Chart table (dark oak slabs) with candles', p(3, lo, -1), 'left'),
+        L('Lantern hanging over the table', p(4, lo + 1, -1), 'left'),
+        L('Two chairs (oak stairs)', p(4, lo, -2), 'left'),
+        L("Lectern: the captain's log", p(5, lo, -2), 'left'),
+        L('Barrels and a sea chest on the dock side', p(4, lo, 2), 'right'),
+        L('Blue carpet runner from the door', p(4, lo - 0.4, 0), 'right'),
+        L('Door to the main deck (kept clear)', p(6, lo, 0), 'right'),
+    ]
+    render(w, cam, f'{OUT}/ship_options_g1_lower_room.png', style=style, scale=ROOM_SCALE,
+           clip={'x': xclip, 'y': (None, WS + lo + 1), 'z': zclip},
+           title="Option G1: lower room (captain's cabin), roof, stern and water-side walls cut away",
+           note=(f'room u 2..5 (4 deep) x 5 wide plus the stern alcove (1 deep x 3 wide); '
+                 f'floor walk y={WS + lo}, 2 high; decoration only, walls and doors unchanged'),
+           labels=lower_labels)
+    upper_labels = [
+        L('Cartography table with a candle, under the stern windows', p(1, up, 0), 'right'),
+        L('Chest (charts)', p(1, up, -1), 'left'),
+        L('Barrel (rope and canvas)', p(1, up, 1), 'right'),
+        L('Lectern', p(2, up, -1), 'left'),
+        L('Barrels in the side cells, a lantern on one', p(2, up, 2), 'right'),
+        L('Barrel', p(2, up, -2), 'left'),
+        L('Door to the quarterdeck (kept clear)', p(3, up, 0), 'right'),
+        L('Helm: fence post with an open trapdoor wheel', p(5, up + 1, 0), 'right'),
+        L('Lower room below', p(4, lo, -2), 'left'),
+    ]
+    render(w, cam, f'{OUT}/ship_options_g1_upper_room.png', style=style, scale=ROOM_SCALE,
+           clip={'x': xclip, 'y': (None, WS + up + 1), 'z': zclip},
+           title='Option G1: upper room (navigation room), roof, stern and water-side walls cut away',
+           note=(f'room u 1..2 (2 deep) x 3 wide, plus one cell each side in the forward row; '
+                 f'floor walk y={WS + up}, 2 high; decoration only'),
+           labels=upper_labels)
+    ruler = dict(ruler=True, grid=True, ruler_vfmt=lambda z: f'z{z}')
+    render(w, ortho('top'), f'{OUT}/ship_options_g1_plan_lower.png', style=style, scale=PLAN_SCALE,
+           clip={'y': (None, WS + lo + 1)}, **ruler,
+           title='Option G1: plan at the lower room and main deck (walk y=%d), decorated' % (WS + lo),
+           note='bow to the left; cut above the lower room (castle floors, masts and sails left off)',
+           labels=[L("Lower room: captain's cabin", p(3, lo, 1), 'right'),
+                   L('Stern alcove: bunk and treasure chest', p(1, lo, -1), 'right'),
+                   L('Cargo: barrels and chests', p(8, lo, -2), 'left'),
+                   L('Deck guns (anvils)', p(16, lo, -2), 'left'),
+                   L('Lanterns on the bulwark', p(18, lo + 1, -3), 'left'),
+                   L('Gangway (kept clear)', p(14, lo, 3), 'right'),
+                   L('Mast', p(S.G1_MAST_U, lo, 0), 'left'),
+                   L('Forecastle store: two barrels', p(24, lo, 0), 'left'),
+                   L('Powder and shot: barrel and chest', p(19, lo, 2), 'right')])
+    render(w, ortho('top'), f'{OUT}/ship_options_g1_plan_upper.png', style=style, scale=PLAN_SCALE,
+           clip={'y': (None, WS + up + 1)}, **ruler,
+           title='Option G1: plan at the upper room, quarterdeck and forecastle roof (walk y=%d)' % (WS + up),
+           note='bow to the left; cut above the upper room; the main deck below shows through',
+           labels=[L('Upper room: navigation room', p(1, up, 0), 'right'),
+                   L('Helm on the quarterdeck', p(5, up, 0), 'right'),
+                   L("Ship's bell on the forecastle roof", p(24, up, 0), 'left'),
+                   L('Main deck below', p(10, lo, 0), 'left')])
 
 
 def sheet(paths, out, cols, title):
@@ -237,12 +322,13 @@ def main():
     os.makedirs(TILES, exist_ok=True)
     tiles = {k: berth(k)[0] for k in S.OPTIONS}
     g1_sail_face()
+    g1_rooms()
     sheet([tiles[k] for k in 'abcd'], f'{OUT}/ship_options_compare.png', 2,
           'Ship options at the cliff dock crane berth: A cutter, B cog, C longship, D carrack')
     sheet([tiles[k] for k in 'cefd'], f'{OUT}/ship_options_compare_cefd.png', 2,
           'Between the longship and the carrack: C longship, E war galley, F caravel, D carrack')
     sheet([tiles[k] for k in ('g1', 'g2', 'f', 'e')], f'{OUT}/ship_options_compare_g.png', 2,
-          "F body, E sail: G1 one square sail, G2 two square sails, with F and E for reference")
+          "F's body with E's sail: G1 one square sail, G2 two square sails, with F and E for reference")
     lineup()
 
 
