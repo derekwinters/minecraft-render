@@ -10,7 +10,7 @@ cartography, kitchen, kitchen_loft, stable, stable_loft;
 out/rooms_kitchen_smoker_section.png; and out/rooms_overview.png. Prints the
 stair, access, smoker, stall and worker-room checks.
 
-The stable is option A (CHOSEN by Derek): the lean-to range with 7 stalls
+The stable is option A (CHOSEN): the lean-to range with 7 stalls
 against the curtain, built by rooms.stable_wall_a. Its builder, checks and
 plan / cutaway views come from rooms_stable_wall.py. The old freestanding
 two-cell stable (rooms.stable) is superseded and no longer rendered.

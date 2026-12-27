@@ -11,7 +11,7 @@ everywhere else with nothing above it; each post is the wall's stack
 measured from the rail level (block post: one stone brick in the rail,
 level with its top, nothing above; lantern post: a stone brick, two stone-brick walls, a lantern, the
 lantern level with the bank-end posts'); the bank-end posts are the same
-lantern-post stack (Derek: no diorite-capped posts at the bank ends), so no
+lantern-post stack (USER: no diorite-capped posts at the bank ends), so no
 diorite or cobblestone anywhere in the parapet rows; every block
 outside the parapet rows is the grid-off build moved by the offset (plus
 the LANTERN_CORBEL corbels when that is on).
@@ -186,10 +186,10 @@ class WallParapetOnGrid(unittest.TestCase):
     def test_constants(self):
         self.assertEqual((K.POST_GRID, K.BLOCK_POST_GRID, K.LIGHT_GRID), (10, 5, 10))
         self.assertEqual((K.BLOCK_POST_BODY, K.LANTERN_POST_BODY, K.LANTERN_POST_TOP_N), (1, 1, 2))
-        self.assertIsNone(K.BLOCK_POST_CAP)            # Derek: posts on the 5s one block
+        self.assertIsNone(K.BLOCK_POST_CAP)            # USER: posts on the 5s one block
         self.assertEqual(K.PALETTE[K.LANTERN_POST_TOP], 'stone_brick_wall')
         self.assertEqual(K.PALETTE['rail'], 'stone_brick_wall')
-        self.assertEqual(K.GRID_END_POST, 'lantern')   # Derek: no diorite-capped bank-end posts
+        self.assertEqual(K.GRID_END_POST, 'lantern')   # USER: no diorite-capped bank-end posts
 
     def test_world_x_of_the_posts(self):
         """West bank-end post on 100: lantern posts on the 0s, block posts on the 5s."""
@@ -389,7 +389,7 @@ GRID_PLAIN = {
 
 
 class WallBody(unittest.TestCase):
-    """body='wall' (the castle wall's body) on its own bay layout (Derek: the
+    """body='wall' (the castle wall's body) on its own bay layout (USER: the
     columns align with the buttresses): a buttress column under every lantern
     post between the bank ends on both faces and a lantern post on every
     buttress, pier middles and bank ends on 0-lines, buttresses joined to the
@@ -616,7 +616,7 @@ class WallBodyPinned(unittest.TestCase):
 
 
 class WallBody5(WallBody):
-    """The 5-wide option (Derek: "a version that is 5 blocks wide instead of 7"):
+    """The 5-wide option (USER: a version 5 blocks wide instead of 7):
     build(..., body='wall', opening=5) on the same 10-block bays: arches 5 clear
     centred on the 5-lines, piers 5 thick centred on the 0-lines, a buttress under
     every lantern post and a post on every buttress, ends on the same 0-lines (100
@@ -701,7 +701,7 @@ TERRAIN = (None, 'grass_block', 'dirt', 'stone', 'dirt_path')   # the banks wher
 
 
 class WallBodyNarrow(unittest.TestCase):
-    """5 across (Derek: "a version that is 5 blocks wide instead of 7", the overall
+    """5 across (USER: a version 5 blocks wide instead of 7, read as the overall
     width): build(..., body='wall', parapet_out=0): rail and posts (the same stacks) on
     the deck faces z = 0 and z = W - 1, 5 across parapet to parapet, a 3-wide walk with
     kerbs and paving; the corbel course (upside-down stairs, joins under the lantern
@@ -827,8 +827,8 @@ def post_stacks(test, nm, info, faces):
 
 
 class WallBodyFlush(unittest.TestCase):
-    """5 wide throughout (Derek: "The whole bridge. I like the fences on the edge but I
-    want to see it only 5 total blocks wide"): build(..., body='wall', parapet_out='flush'):
+    """5 wide throughout (USER: the whole bridge 5 blocks wide, fences on the
+    edge): build(..., body='wall', parapet_out='flush'):
     rail and posts (the same stacks) on the deck faces z = 0 and z = W - 1, a 3-wide walk,
     and nothing but terrain outside z 0..W-1 from the arch crown row (walk - 2) up (no
     corbel course, no cornice); the buttresses (same columns as the default) rise on z = -1
@@ -915,8 +915,8 @@ class WallBodyFlush(unittest.TestCase):
 
 
 class WallBodyEndPier(unittest.TestCase):
-    """2x2 bank-end posts (Derek: "the 7 wide top still, but a 2x2 post on the ground
-    connection sides"): build(..., body='wall', end_post='2x2') on the default 7 across:
+    """2x2 bank-end posts (USER: the 7-wide top with a 2x2 post at each bank
+    end): build(..., body='wall', end_post='2x2') on the default 7 across:
     on each corner of each bank end a 2x2 pier (the end column on the 0-line and the next
     one inward, by z -1, 0 downstream and z W - 1, W upstream): END_PIER_BODY rows of stone
     bricks from rail level, a bottom stone-brick slab cap on three cells, a stone-brick wall
@@ -1000,8 +1000,8 @@ WALL_SPANS_20 = {'short': K.short(body='wall', bay=20), 'long': K.long(body='wal
 
 
 class WallBody20(unittest.TestCase):
-    """20-block bays (Derek: "What if the arches of the bridge were 20 long instead of 10?
-    Keep the buttress on each 20, keep the posts on each 10."): build(..., body='wall',
+    """20-block bays (USER: arches 20 long instead of 10, a buttress on each
+    20, the posts on each 10): build(..., body='wall',
     bay=20): piers and buttresses exactly on the world x that are multiples of 20 (both
     faces over the abutments, downstream on the piers) and nowhere else; 17-clear arches
     centred on the odd 10-lines; lantern posts on every 0-line, block posts on the 5s;
@@ -1203,7 +1203,7 @@ class WallBody20Drawn(unittest.TestCase):
         self.assertEqual(K.DRAWN_KEYSTONE, 6)
 
     def test_bad_arch20(self):
-        for bad in ('tudor', None, 'Derek', 1):
+        for bad in ('tudor', None, 'Drawn', 1):
             with self.subTest(arch20=bad), self.assertRaises(ValueError):
                 K.build(WALL_SPANS_20['short'], grid=True, body='wall', bay=20, arch20=bad)
         with self.assertRaises(ValueError):                 # needs the 20-block bay

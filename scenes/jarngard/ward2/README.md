@@ -23,7 +23,7 @@ python scenes/jarngard/ward2/test_ward2.py
 
 ## Decisions and sources
 
-USER = stated by Derek (Dec 2026). PLAN = the agreed plan, an estimate unless
+USER = stated by the user (Dec 2026). PLAN = the agreed plan, an estimate unless
 noted. FILE / CODE = read from the ward and style data. ESTIMATE = a proposal
 made here.
 
@@ -38,7 +38,7 @@ made here.
   lanterns among the trees.
 - USER: ward 2 goes on the animal farm wall of ward 1, which is its **west**
   curtain (the animal pens are ward 1's column 0).
-- USER: the one spare plot is "kept empty for a future species".
+- USER: the one spare plot is kept empty for a future species.
 - USER: mini gate **form B** (the 8 x 4 gate tower, `../mini-gate/`).
 - PLAN (accepted): 3 columns x 4 rows. The plot grid is world X 2592..2639
   (chunks 162..164) by Z -224..-161 (chunks -14..-11), walking level Y 93,

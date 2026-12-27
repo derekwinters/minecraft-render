@@ -77,11 +77,10 @@ torches, red banners and the dark-oak well roof.
 
 ## Layout: 64 x 64 ward with open plots (v9, USER)
 
-Derek (USER): "Let's make the starting build 64x64 but leave a few plots
-open.", "Let's replace the short tower with a kitchen", "Make the stable a
-little smaller, maybe 3 or 4 stalls, so there is more open space for the
-horses too." and "No garden and well on workshop. Let's make a separate
-fountain plot instead of the well." The v8 rules below (plot border, curtain
+USER: the starting build 64 x 64 with a few plots left open; the short tower
+replaced by a kitchen; a smaller stable, 3 or 4 stalls, with more open space
+for the horses; no garden and well on the workshop, a separate fountain plot
+instead of the well. The v8 rules below (plot border, curtain
 on the seams, buildings inside one plot or two whole plots) are unchanged.
 Scene: `vision.py`; v9 modules: `vision_modules.py`, `enchant_tower_j11.py`;
 notes: `vision_notes.md`. Placement and every size not quoted are ESTIMATE.
@@ -131,11 +130,10 @@ blocks; wall ring 12,862.
 
 ## Layout: the wall on the plot borders (v8, USER)
 
-Derek (USER): "You already decided the walls would be on the border so the
-build expands without becoming deformed. That's part of why the plots of a
-2 block border so a 4 block wall connects between them." and "The
-buildings should always be inside a plot. If a building straddles a plot it
-needs to take up two plots instead." This replaces the v7 proposal (the
+USER: the walls sit on the plot borders so the build can expand without
+deforming, which is why each plot has a 2-block border and a 4-block wall
+fits between two plots; and every building stays inside a plot, or takes
+two whole plots if it would straddle one. This replaces the v7 proposal (the
 wall in a band outside the plots), which is withdrawn, and the curtain
 position of v5 (next section). Scene: `vision.py`; notes:
 `vision_notes.md`.
@@ -150,12 +148,12 @@ position of v5 (next section). Scene: `vision.py`; notes:
   with merlons and coping, 2-wide walk at g+6, inner railing (the spec as
   written; ward 1 builds the curtain variant `buttressed_wallrail`, a stone
   wall rail with posts in place of the merlons and coping: USER, Dec 2026,
-  Derek approved the stone wall rail design for ward 1; `styles/README.md`).
+  the stone wall rail design was approved for ward 1; `styles/README.md`).
 - **Growth**: push a side out by whole plots; the old curtain stands on the
   seam between the old and new plots, and taking it down frees both
   borders, so nothing deforms. Towers are never torn down.
-- **Growth, alternative (Dec 2026, a proposal, not decided)**: Derek asked
-  whether to tear down the wall and corner towers when another ward comes, or
+- **Growth, alternative (Dec 2026, a proposal, not decided)**: the question
+  is whether to tear down the wall and corner towers when another ward comes, or
   to build small gate buildings between the wards. `mini-gate/` draws the
   second answer: the old curtain **stays as an inner wall** between ward 1
   and a new ward 2 (staked as 2 x 4 plots east of ward 1, sharing ward 1's
@@ -195,7 +193,7 @@ position of v5 (next section). Scene: `vision.py`; notes:
   all round).
 
 **Spec discrepancy.** The connections spec (v5, section 2) puts the
-curtain in the wall cell's outer rows, local 0..3. Derek's v8 statement
+curtain in the wall cell's outer rows, local 0..3. The v8 statement (USER)
 overrides it: centred on the seam. The spec's 2 gap to the curtain and its
 wall-side building zone (from local 6) are replaced by the plot border.
 
@@ -230,7 +228,7 @@ plot seam, not in the cell's outer rows, and buildings keep to the plots'
 usable areas instead of the gap rules below. The rest (wall height, walk,
 towers, growth by pushing out) still holds.*
 
-Derek (USER): an outer wall with towers; the buildings inside stand free with
+USER: an outer wall with towers; the buildings inside stand free with
 space between them; few or no inner walls; don't keep tearing down wall
 towers. **No walls connect buildings**: the old yard walls (barmkin) between
 plots and the wall bay used between buildings are retired. `kit.barmkin`
@@ -270,8 +268,8 @@ All ESTIMATE unless marked.
   stand against the curtain if their roof stays under the walk (g+6) and they
   don't block a tower door. **Exception: wall-attached buildings** (next
   section) stand in or against the curtain on purpose.
-  - **Exception: wall stable roof rises to walk+3** (USER-approved: Derek
-    chose the function-rooms thread's option A). The wall-attached stable's
+  - **Exception: wall stable roof rises to walk+3** (USER-approved: the
+    function-rooms thread's option A was chosen). The wall-attached stable's
     mono-pitch roof springs 3 above the walk (top g+9) over the loft's walk
     edge and falls to its ward wall, so along the stable the walk has a roof
     edge 3 above it on the ward side instead of open sky. It applies to the
@@ -309,11 +307,11 @@ Every wall depth in `kit.py` derives from `WALL_THICK` (4), `RAIL_ROW`
 
 ### Wall-attached buildings (`kit.wall_attached`)
 
-Derek (USER): "The short tower house connected to the outer wall. That could
-be a cool idea for how the stable works as well." A wall-attached building
+USER: the short tower house is connected to the outer wall, and the stable
+could work the same way. A wall-attached building
 has its back on the curtain instead of standing free; it is the one
 exception to the 2-gap rule to the curtain. Everything below is ESTIMATE
-(proposal) except the quote.
+(proposal) except that request.
 
 - **Two modes.** `'into'` (default, used for the short tower house): the
   building is built INTO the curtain, its back wall on the curtain's field
@@ -441,7 +439,7 @@ to g.
 | Banners | front, x 7..8, hung at y 20 |
 | Stair (ward module only) | 2 x 5 switchback along the back wall (INTERIORS.md), x 6..10, z 10..11, one lap per storey: floor landing (7, 11) (6, 11) (6, 10); treads up +x at (7, 10) (8, 10) (9, 10) to +3; flat half-landing (10, 10) (10, 11) at +3 (polished andesite blocks); treads back -x at (9, 11) +4, (8, 11) +5 and (7, 11) +6, that top tread set in the next floor's top slab row, flush with it. 3 treads each way per storey; turns only on flat landings. A 5-cell opening in every floor (x 9..10 z 10, x 8..10 z 11); guard rails at x 8..10 z 9 (garret: (8, 10), (9..10, 9)). `kit.tower_house` itself has none |
 | Ground floor slab (ward module only) | 2 thick over the interior x 5..10, z 4..11: stone at y -2, smooth stone at y -1, top at the walking level (INTERIORS.md Floors; the `ground_floor` measurement). `kit.tower_house` itself has none (it walks on the plot pad) |
-| Furniture (ward module only) | store, hall, Derek's bedroom, personal storage, garret bunks round the switchback (the `fit_out` measurement, `castlekit/fitouts.py` TALL_SWITCHBACK; INTERIORS.md, ROOMS.md): 108 blocks, furniture only. `kit.tower_house` itself has none |
+| Furniture (ward module only) | store, hall, the main bedroom, personal storage, garret bunks round the switchback (the `fit_out` measurement, `castlekit/fitouts.py` TALL_SWITCHBACK; INTERIORS.md, ROOMS.md): 108 blocks, furniture only. `kit.tower_house` itself has none |
 
 ### Short tower house (`kit.SHORT`, `kit.tower_house`)
 
@@ -579,9 +577,8 @@ chapel"): the enchanting tower, option J of the enchant-tower thread
 
 ### Stable, wall-attached lean-to (`rooms.stable_wall_a`, placed by `kit.wall_attached`)
 
-Function-rooms thread, option A, chosen by Derek (USER) ("The short tower
-house connected to the outer wall. That could be a cool idea for how the
-stable works as well."). Builder: `rooms.stable_wall_a` (`rooms.py`, merged
+Function-rooms thread, option A, chosen (USER: the stable against the
+outer wall, as the short tower house is). Builder: `rooms.stable_wall_a` (`rooms.py`, merged
 from the function-rooms branch); vision wrapper `vision.stable_canonical`;
 programme and checks in the function-rooms `ROOMS.md` ("Wall-attached
 stable"). Sizes are ESTIMATE.
@@ -634,9 +631,8 @@ Replaces the short tower house in the ward (USER). ESTIMATE sizes.
 
 ### Stable range, 3 stalls + open paddock, 2 plots (v10, `vision_modules.stable_paddock`)
 
-Derek (USER): "Make the stable a little smaller, maybe 3 or 4 stalls, so
-there is more open space for the horses too." and "for the stable I want
-more open space. the stables can be relatively small."
+USER: a smaller stable, 3 or 4 stalls, with more open space for the horses;
+the stable can be relatively small.
 
 | Item | Value |
 |---|---|
@@ -947,7 +943,7 @@ constants in `dock.py`).
 | Dock | spruce deck y=63 on piles; walkway 3 wide x 46 long along the cliff foot; **4 slips**, 3 wide x 9 long, between 5 finger piers 2 wide; mooring posts and lanterns; block-hull boats in slips 1 and 3 |
 | Boathouse | 9 x 7 on the clifftop at the stair head: cobble + stone-brick base (3 rows), 2 timber rows, deepslate-tile gable roof (ridge y=79), door facing the stair head, 3-wide loading bay, hoist arm and chain over the cliff edge |
 | Files | renders `out/cliff_dock_*.png`, `cliff_dock.litematic`, `.nbt` tiles, `cliff_dock_viewer.html`, 12810 blocks incl. cliff and water context |
-| Ship options | design study, four original ships at the crane berth under the hoist (west walkway, x 0..22): A cutter 13 x 5, B cog 17 x 9, C longship 23 x 5, D three-masted carrack 27 x 9, and between C and D (Derek's ask) E castled war galley 25 x 7 and F two-masted caravel 26 x 7, and Derek's pick (F body, E sail) as G1 (one square sail) and G2 (two square sails); renders `out/ship_options_*.png`, one `ship_<k>.litematic` and viewer each (`ships.py`, `ship_options.py`, `export_ships.py`) |
+| Ship options | design study, four original ships at the crane berth under the hoist (west walkway, x 0..22): A cutter 13 x 5, B cog 17 x 9, C longship 23 x 5, D three-masted carrack 27 x 9, and between C and D (as asked) E castled war galley 25 x 7 and F two-masted caravel 26 x 7, and the pick (F body, E sail) as G1 (one square sail) and G2 (two square sails); renders `out/ship_options_*.png`, one `ship_<k>.litematic` and viewer each (`ships.py`, `ship_options.py`, `export_ships.py`) |
 
 ### Lighthouse (`scenes/greymantle/lighthouse/`)
 

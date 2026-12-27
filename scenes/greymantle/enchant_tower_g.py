@@ -1,7 +1,6 @@
 """Enchanting bell tower, option G = F's body under E's roof.
 
-Derek on F (USER): "I like the roof on E, I just wanted the room moved up a
-level to be on the 4th level."
+USER, on F: E's roof, with the room moved up a level to the 4th.
 
 G is option F's tower body unchanged (enchant_tower_f.build): E's 12 polished
 diorite posts, purple glass in every bay (3 rows of panes per lower storey,
@@ -199,8 +198,7 @@ def md_section(w=None, info=None, e_counts=None, f_counts=None):
     return f"""{MD_MARKER}
 ## Option G: F's body under E's roof
 
-Derek on F (USER): "I like the roof on E, I just wanted the room moved up a
-level to be on the 4th level." Scene: `enchant_tower_g.py`
+USER, on F: E's roof, with the room moved up a level to the 4th. Scene: `enchant_tower_g.py`
 (`enchant_tower.build('G')` delegates to it). Renders:
 `enchant_tower_optG_iso.png`, `enchant_tower_optG_cutaway.png`,
 `enchant_tower_optG_elevation.png`, `enchant_tower_E_vs_G.png`.

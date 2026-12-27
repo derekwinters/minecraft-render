@@ -36,7 +36,7 @@ deepslate-brick accent on the smokehouse and chimney tops), Canvas and parts
 from `scenes/greymantle/castlekit`; nothing in that folder changed.
 
 **Site**: no plot is planned for the butcher on the ward map, and it is NOT in
-`wards/v10_ward.json`. If Derek wants it placed, the free plot **(2, 1)**,
+`wards/v10_ward.json`. If it is to be placed, the free plot **(2, 1)**,
 chunk **167,-13**, is the candidate; the 3D files are in the plot frame until a
 site is chosen.
 

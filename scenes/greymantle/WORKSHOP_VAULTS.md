@@ -12,7 +12,7 @@ that kind of goods (see `STORAGE_QUARTER.md`), so each workshop module replaces 
 Each workshop comes in two layouts (USER: "Try both"):
 
 - **U, underground (one plot).** The vault is the castle's **golem cellar model**, chosen in the
-  storage-vault thread (USER, Derek: "agree, 3 high with spacers"): **one room, chests 3 high with
+  storage-vault thread (USER: 3 high with spacers): **one room, chests 3 high with
   spacers**. The workshop stands on top and is that model's **drop room**.
 - **S, same level (two plots, 32 x 16).** The workshop is the front (left) part and one golem room
   is the back (right) part. S keeps its own room (see "S: why the cellar model does not fit").
@@ -218,7 +218,7 @@ Also: `workshop_vault_ore_U_plan_vault_outer_only.png` (the cellar without the i
 
   S keeps its earlier checks. All 6 designs and the spine-less variant pass.
 
-Sources: **USER** = stated by Derek. **CATALOG** = `catalog.md` or `connections_and_foundations.md`.
+Sources: **USER** = stated by the user. **CATALOG** = `catalog.md` or `connections_and_foundations.md`.
 **SHEET** = the storage quarter / old vault sheet (`vault_plan.py`, `storage_quarter.py`).
 **RESEARCH** = player reports on copper golem and hopper behaviour (check in game).
 **ESTIMATE** = a proposal of this module.

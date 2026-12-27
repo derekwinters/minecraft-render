@@ -63,7 +63,7 @@ outputs = ["out/gatehouse_spec_barbican_iso.png", "out/gatehouse_spec_barbican_i
 [[module]]
 id = "curtain"
 title = "Curtain wall and towers"
-summary = "The 4-thick curtain on the plot seams with corner towers, seam towers and the field-face texture variants; ward 1 builds the stone wall rail one, buttressed-wallrail (Derek approved it, Dec 2026)."
+summary = "The 4-thick curtain on the plot seams with corner towers, seam towers and the field-face texture variants; ward 1 builds the stone wall rail one, buttressed-wallrail (approved, Dec 2026)."
 scene = ["ward_scene.py", "curtain_variants.py", "curtain_wallrail_section.py"]
 outputs = [
   { glob = "out/ward_ring_iso.png", caption = "The ring in ward 1: stone wall rail curtain (buttresses under the lantern posts), corner and seam towers, gatehouse" },
@@ -87,14 +87,14 @@ exports = ["out/curtain_variants/corbelled/ring_corbelled.litematic", "out/curta
 [[module.variants]]
 id = "buttressed"
 title = "Buttressed"
-summary = "Ward 1's wall until the stone wall rail replaced it (Derek's choice, then Derek approved the wall rail, Dec 2026): corbelled parapet, stepped buttresses every 8, battered cobblestone plinth."
+summary = "Ward 1's wall until the stone wall rail replaced it (the earlier choice, before the wall rail was approved, Dec 2026): corbelled parapet, stepped buttresses every 8, battered cobblestone plinth."
 outputs = ["out/curtain_variants_buttressed_closeup.png", "out/curtain_variants_buttressed_profile.png"]
 exports = ["out/curtain_variants/buttressed/ring_buttressed.litematic", "out/curtain_variants/buttressed/ring_buttressed_viewer.html"]
 
 [[module.variants]]
 id = "buttressed-wallrail"
 title = "Buttressed, stone wall rail, posts every 5, buttresses under the lanterns (ward 1)"
-summary = "The ward 1 wall (Derek's idea, and Derek approved the stone wall rail design for ward 1, Dec 2026): the buttressed wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a block post (one stone brick in the rail line, no cap) on every world X (Z on the sides) ending in 5 and a lantern post (the block post's stone-brick body, two stone-brick walls, a lantern) on every one ending in 0, with the buttresses moved under the lantern posts (instead of every 8; Derek chose that alignment, Dec 2026) and each joined to its post by a full block where the corbel stair was."
+summary = "The ward 1 wall (the stone wall rail design approved for ward 1, Dec 2026): the buttressed wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a block post (one stone brick in the rail line, no cap) on every world X (Z on the sides) ending in 5 and a lantern post (the block post's stone-brick body, two stone-brick walls, a lantern) on every one ending in 0, with the buttresses moved under the lantern posts (instead of every 8; that alignment chosen, Dec 2026) and each joined to its post by a full block where the corbel stair was."
 outputs = [
   { glob = "out/curtain_variants_buttressed_wallrail_closeup.png", caption = "Front wall close up: stone wall rail, block posts (one stone block each) on X 2645, 2655, 2665, lantern posts (two wall blocks on a block post) on X 2650, 2660, 2670, each joined to the buttress under it" },
   { glob = "out/curtain_variants_buttressed_wallrail_profile.png", caption = "Wall section at world X 2660, through a lantern post and the buttress under it: one continuous column, the corbel a full block" },
@@ -250,12 +250,12 @@ outputs = [
 ]
 hero = "enchant_tower_short_iso.png"
 
-# Stairs for the short tower: Derek picked the winding (circular) wall stair,
-# tentatively ("Probably circular", Dec 2026); the switchback stays as the alternative.
+# Stairs for the short tower: the winding (circular) wall stair is the tentative pick
+# (Dec 2026); the switchback stays as the alternative.
 [[module.variants]]
 id = "short-spiral"
 title = "Short: winding wall stair (current pick)"
-summary = "Current pick, tentative (Derek, Dec 2026: \"Probably circular\"): the short tower's ladder replaced by a stair winding round the octagon's wall, 3 treads per flat face and a flat landing across each chamfer, one lap over the two storeys; the enchanting ring untouched."
+summary = "Current pick, tentative (Dec 2026): the short tower's ladder replaced by a stair winding round the octagon's wall, 3 treads per flat face and a flat landing across each chamfer, one lap over the two storeys; the enchanting ring untouched."
 outputs = [
   { glob = "out/enchant_stairs_spiral_cut.png", kind = "section", caption = "Cutaway, north and west walls and roof off: the stair up the east and north walls, then the west and south walls" },
   { glob = "out/enchant_stairs_spiral_plans.png", kind = "plan", caption = "Plans of the three levels: stair footprint, floor openings, guard rails, moved furniture, the ring's air gap kept clear" },
@@ -290,7 +290,7 @@ exports = [
 [[module]]
 id = "tall-tower-house"
 title = "Tall tower house"
-summary = "A four-storey crow-stepped tower house with corner turrets and a switchback stair (straight flights, turning only on flat landings) from the ground floor to the garret, furnished: store, hall, Derek's bedroom, personal storage and garret bunks, plot (2, 2)."
+summary = "A four-storey crow-stepped tower house with corner turrets and a switchback stair (straight flights, turning only on flat landings) from the ground floor to the garret, furnished: store, hall, the main bedroom, personal storage and garret bunks, plot (2, 2)."
 scene = ["ward_scene.py", "tall_tower_house_stair.py", "tall_tower_house_rooms.py", "tower_workshop_options.py", { path = "spec_export.py", args = ["tall"] }]
 outputs = [
   { glob = "out/ward_tall_iso.png", caption = "On its plot in the ward" },
@@ -304,34 +304,34 @@ outputs = [
   { glob = "out/tall_tower_house_plan_2_storey2.png", caption = "Storey 2 plan", kind = "plan" },
   { glob = "out/tall_tower_house_plan_3_storey3.png", caption = "Storey 3 plan", kind = "plan" },
   { glob = "out/tall_tower_house_plan_4_garret.png", caption = "Garret plan: the stair arrives", kind = "plan" },
-  { glob = "out/tall_tower_house_rooms_cutaway.png", caption = "Furnished, cutaway from the north-west: store, hall, Derek's bedroom, personal storage and garret bunks", kind = "section" },
+  { glob = "out/tall_tower_house_rooms_cutaway.png", caption = "Furnished, cutaway from the north-west: store, hall, the main bedroom, personal storage and garret bunks", kind = "section" },
   { glob = "out/tall_tower_house_room_0_groundfloor.png", caption = "Ground floor store: cask rack, upright barrels, double chest, hay, stair foot", kind = "section" },
   { glob = "out/tall_tower_house_room_1_storey1.png", caption = "Storey 1 hall: long table with benches, lord's seat, red runner, sideboard, fireplace, lanterns and candles", kind = "section" },
-  { glob = "out/tall_tower_house_room_2_storey2.png", caption = "Storey 2, Derek's bedroom: red bed, night stands, banner, clothes chest, rug, desk, lectern, fireplace; the wardrobe on the east wall", kind = "section" },
+  { glob = "out/tall_tower_house_room_2_storey2.png", caption = "Storey 2, the main bedroom: red bed, night stands, banner, clothes chest, rug, desk, lectern, fireplace; the wardrobe on the east wall", kind = "section" },
   { glob = "out/tall_tower_house_room_3_storey3.png", caption = "Storey 3, personal storage: stacked double chests (one moved to the north wall), barrels, shulker shelf, ender chest, crafting table", kind = "section" },
   { glob = "out/tall_tower_house_room_4_garret.png", caption = "Garret: 3 bunks, hay, chests, lantern under the ridge", kind = "section" },
   { glob = "out/tall_tower_house_rooms_plans.png", caption = "Furnished plans of every floor", kind = "plan" },
   { glob = "out/tall_tower_house_rooms_plan_0_groundfloor.png", caption = "Ground floor plan, furnished: store", kind = "plan" },
   { glob = "out/tall_tower_house_rooms_plan_1_storey1.png", caption = "Storey 1 plan, furnished: hall", kind = "plan" },
-  { glob = "out/tall_tower_house_rooms_plan_2_storey2.png", caption = "Storey 2 plan, furnished: Derek's bedroom", kind = "plan" },
+  { glob = "out/tall_tower_house_rooms_plan_2_storey2.png", caption = "Storey 2 plan, furnished: the main bedroom", kind = "plan" },
   { glob = "out/tall_tower_house_rooms_plan_3_storey3.png", caption = "Storey 3 plan, furnished: personal storage (cut at the floor)", kind = "plan" },
   { glob = "out/tall_tower_house_rooms_plan_4_garret.png", caption = "Garret plan, furnished: bunks", kind = "plan" },
-  { glob = "out/tower_workshop_compare.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal): the as-built room and decorating options A smithy, B weaver, C storage wall and D storage wall + rug side by side, cutaway over plan" },
-  { glob = "out/tower_workshop_current_plan.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal): as built today, one row of stations on the far wall (reference)", kind = "plan" },
-  { glob = "out/tower_workshop_current_cutaway_right.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal): as built today, cutaway onto the far and right walls", kind = "section" },
-  { glob = "out/tower_workshop_current_cutaway_left.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal): as built today, cutaway onto the far and left walls", kind = "section" },
-  { glob = "out/tower_workshop_smithy_plan.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option A smithy: plan", kind = "plan" },
-  { glob = "out/tower_workshop_smithy_cutaway_right.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option A smithy: forge under a stone-brick hood, anvil on a hearth, quench cauldron, armour stand", kind = "section" },
-  { glob = "out/tower_workshop_smithy_cutaway_left.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option A smithy: double chest with tool frames, crafting table and loom on the left wall", kind = "section" },
-  { glob = "out/tower_workshop_weaver_plan.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option B weaver: plan", kind = "plan" },
-  { glob = "out/tower_workshop_weaver_cutaway_right.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option B weaver: loom and crafting table under two banners, smithing table, anvil and chest on the right wall, rug", kind = "section" },
-  { glob = "out/tower_workshop_weaver_cutaway_left.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option B weaver: bookshelf wall with candles, wool and dye barrels, potted flowers", kind = "section" },
-  { glob = "out/tower_workshop_storage_plan.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option C storage wall: plan", kind = "plan" },
-  { glob = "out/tower_workshop_storage_cutaway_right.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option C storage wall: two double chests under the windows, station bench on the right wall", kind = "section" },
-  { glob = "out/tower_workshop_storage_cutaway_left.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option C storage wall: 12-barrel cask wall in a spruce frame with item-frame labels", kind = "section" },
-  { glob = "out/tower_workshop_storage_cozy_plan.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: plan", kind = "plan" },
-  { glob = "out/tower_workshop_storage_cozy_cutaway_right.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: double chests with flowers and candles, corner bookshelves, station bench, blue and white rug with a runner to the stair", kind = "section" },
-  { glob = "out/tower_workshop_storage_cozy_cutaway_left.png", caption = "Derek's real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: the C cask wall, red and blue banners, two hanging lanterns", kind = "section" },
+  { glob = "out/tower_workshop_compare.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal): the as-built room and decorating options A smithy, B weaver, C storage wall and D storage wall + rug side by side, cutaway over plan" },
+  { glob = "out/tower_workshop_current_plan.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal): as built today, one row of stations on the far wall (reference)", kind = "plan" },
+  { glob = "out/tower_workshop_current_cutaway_right.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal): as built today, cutaway onto the far and right walls", kind = "section" },
+  { glob = "out/tower_workshop_current_cutaway_left.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal): as built today, cutaway onto the far and left walls", kind = "section" },
+  { glob = "out/tower_workshop_smithy_plan.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option A smithy: plan", kind = "plan" },
+  { glob = "out/tower_workshop_smithy_cutaway_right.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option A smithy: forge under a stone-brick hood, anvil on a hearth, quench cauldron, armour stand", kind = "section" },
+  { glob = "out/tower_workshop_smithy_cutaway_left.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option A smithy: double chest with tool frames, crafting table and loom on the left wall", kind = "section" },
+  { glob = "out/tower_workshop_weaver_plan.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option B weaver: plan", kind = "plan" },
+  { glob = "out/tower_workshop_weaver_cutaway_right.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option B weaver: loom and crafting table under two banners, smithing table, anvil and chest on the right wall, rug", kind = "section" },
+  { glob = "out/tower_workshop_weaver_cutaway_left.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option B weaver: bookshelf wall with candles, wool and dye barrels, potted flowers", kind = "section" },
+  { glob = "out/tower_workshop_storage_plan.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option C storage wall: plan", kind = "plan" },
+  { glob = "out/tower_workshop_storage_cutaway_right.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option C storage wall: two double chests under the windows, station bench on the right wall", kind = "section" },
+  { glob = "out/tower_workshop_storage_cutaway_left.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option C storage wall: 12-barrel cask wall in a spruce frame with item-frame labels", kind = "section" },
+  { glob = "out/tower_workshop_storage_cozy_plan.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: plan", kind = "plan" },
+  { glob = "out/tower_workshop_storage_cozy_cutaway_right.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: double chests with flowers and candles, corner bookshelves, station bench, blue and white rug with a runner to the stair", kind = "section" },
+  { glob = "out/tower_workshop_storage_cozy_cutaway_left.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: the C cask wall, red and blue banners, two hanging lanterns", kind = "section" },
 ]
 exports = [
   "out/tall_spec_3d/tall.litematic",
@@ -640,8 +640,8 @@ outputs = [
   { glob = "out/ship_options_compare_cefd.png", kind = "view", caption = "Between the longship and the carrack: C, E, F and D side by side" },
   { glob = "out/ship_options_e_berth.png", kind = "view", caption = "Option E, Castled war galley: 25 x 7, dark oak hull with a red strake and a pale oak deck (no spruce, to stand out from the dock), one big square sail, shields and oar ports, two-tier stern castle and a forecastle" },
   { glob = "out/ship_options_f_berth.png", kind = "view", caption = "Option F, Two-masted caravel: 26 x 7, mangrove hull with a pale oak strake and an oak deck (no spruce, to stand out from the dock), lateen main and square fore sail, two-tier aftcastle, forecastle, hold ports" },
-  { glob = "out/ship_options_compare_g.png", kind = "view", caption = "Derek's pick, F body with E's sail: G1 and G2 side by side, with F and E for reference" },
-  { glob = "out/ship_options_g1_berth.png", kind = "view", caption = "Option G1, Caravel with a single square sail: F's body (26 x 7) in dark oak with one mast and a 9 x 15 pirate-flag sail, black banner at the masthead (Derek's picks)" },
+  { glob = "out/ship_options_compare_g.png", kind = "view", caption = "The pick, F body with E's sail: G1 and G2 side by side, with F and E for reference" },
+  { glob = "out/ship_options_g1_berth.png", kind = "view", caption = "Option G1, Caravel with a single square sail: F's body (26 x 7) in dark oak with one mast and a 9 x 15 pirate-flag sail, black banner at the masthead (the chosen hull and sail)" },
   { glob = "out/ship_options_g1_sail.png", kind = "view", caption = "G1's pirate-flag sail face-on from the bow: skull and crossbones, 9 x 15 wool (84 black, 51 white)" },
   { glob = "out/ship_options_g2_berth.png", kind = "view", caption = "Option G2, Caravel with two square sails: F's body and two masts, both with red and white square sails (7 wide)" },
   { glob = "out/ship_options_lineup.png", kind = "view", caption = "Side elevation of every option at one scale, sterns lined up" },
@@ -1139,9 +1139,9 @@ hero = "timber_bridge_compare.png"
 readme = "bridges/timber/README.md"
 
 # The path, 5 wide (USER): a 3-wide walk (USER) between two flush 1-block edge rows, no
-# curb and no railing, in the stone of Derek's final stone arch bridge (PR 114: 20-block
-# bays, Derek's arch, 5 wide throughout): the edge rows its stone-brick face rows with
-# chiseled inlays on the 5s, the walk Derek's pick of the ten proposals, the chevron walk,
+# curb and no railing, in the stone of the stone arch bridge (PR 114: 20-block
+# bays, the drawn arch, 5 wide throughout): the edge rows its stone-brick face rows with
+# chiseled inlays on the 5s, the walk the chosen one of the ten proposals, the chevron walk,
 # made more random (a hashed per-block mix with a faint chevron, no straight lines), the
 # bridge's lantern posts in pairs on the edge rows where the path crosses an in-game x or z
 # ending in 0 (USER). Laid from centreline waypoints; three stages on the same cells (USER:
@@ -1154,7 +1154,7 @@ readme = "bridges/timber/README.md"
 [[module]]
 id = "path"
 title = "Path"
-summary = "A 5-wide path in the stone of Derek's final stone arch bridge (20-block bays, Derek's arch, 5 wide throughout): a 3-wide walk between two flush stone-brick edge rows (the deck's face rows), no curb and no railing. The walk is Derek's pick of ten proposals, the chevron walk, made more random: each block picked at random from the bridge's stones (stone bricks, polished andesite, a little cracked and mossy brick, andesite and cobblestone) with a faint chevron showing through, and never three of one block in a row. Chiseled inlays mark the edge rows on the 5s; the bridge's lantern posts (one stone brick, two stone-brick walls, a lantern at walking level + 3) stand in pairs on the edge rows wherever the path crosses an in-game x or z ending in 0, as on the bridge. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the bridge's 5-wide deck row for row, level with it. Three stages on the same cells (Derek: \"Stage 1 dirt path only, torches on the ground. Stage two cobblestone only, torches on the ground. Stage 3 full build, torches on posts on 10 coordinates\"): 1 dirt path only, 2 cobblestone only, each with a torch standing on the ground on every future post spot, 3 the full build with the lantern posts."
+summary = "A 5-wide path in the stone of the stone arch bridge (20-block bays, the drawn arch, 5 wide throughout): a 3-wide walk between two flush stone-brick edge rows (the deck's face rows), no curb and no railing. The walk is the chosen one of ten proposals, the chevron walk, made more random: each block picked at random from the bridge's stones (stone bricks, polished andesite, a little cracked and mossy brick, andesite and cobblestone) with a faint chevron showing through, and never three of one block in a row. Chiseled inlays mark the edge rows on the 5s; the bridge's lantern posts (one stone brick, two stone-brick walls, a lantern at walking level + 3) stand in pairs on the edge rows wherever the path crosses an in-game x or z ending in 0, as on the bridge. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the bridge's 5-wide deck row for row, level with it. Three stages on the same cells: 1 dirt path only, 2 cobblestone only, each with a torch standing on the ground on every future post spot, 3 the full build with the lantern posts."
 scene = ["path/path.py", "path/proposals.py"]
 outputs = [
   { glob = "out/path_finished_iso.png", caption = "The showcase, finished: gate stairs and landing, crossing, 45 and 90 degree curves, the climb over a mound, T junction, the final stone arch bridge" },
@@ -1168,7 +1168,7 @@ outputs = [
   { glob = "out/path_slope_stages.png", caption = "The climb cut along the centre line in each stage: whole steps on the dirt path, cobblestone-slab half steps, then each block's own slab", kind = "section" },
   { glob = "out/path_curve_layout.png", caption = "How a curve is laid: centreline (yellow), walk (white), edge rows (red)", kind = "plan" },
   { glob = "out/path_compare.png", caption = "The three stages on the same cells, stacked: 1 dirt path + torches, 2 cobblestone + torches (the torches on the ground on the future post spots), 3 the full build, lantern posts on the 10s" },
-  { glob = "out/path_proposals_sheet.png", caption = "Ten path proposals in the bridge's style on one test piece, 2 x 5 for a phone (Derek picked 10, the chevron walk): all 5 wide with a 3-wide walk, flush, posts on the edge rows" },
+  { glob = "out/path_proposals_sheet.png", caption = "Ten path proposals in the bridge's style on one test piece, 2 x 5 for a phone (10, the chevron walk, chosen): all 5 wide with a 3-wide walk, flush, posts on the edge rows" },
   { glob = "out/path_proposals_plan_sheet.png", caption = "The ten proposals from above", kind = "plan" },
   { glob = "out/path_proposal_01_bridge_rhythm.png", caption = "Proposal 1, Bridge rhythm: the bridge deck on the ground with its whole post rhythm, lantern pairs on the 0s and one-brick posts on the 5s" },
   { glob = "out/path_proposal_02_dark_border.png", caption = "Proposal 2, Dark border: deepslate-brick edge rows, a deepslate course showing where the ground falls" },
@@ -1179,7 +1179,7 @@ outputs = [
   { glob = "out/path_proposal_07_staggered_lights.png", caption = "Proposal 7, Staggered lights: one lantern per 0-line alternating sides, block posts on the 5s, an all-andesite walk" },
   { glob = "out/path_proposal_08_buttress_posts.png", caption = "Proposal 8, Buttress posts: deepslate-brick post bases on cobblestone pads, cobble footing steps on the low side" },
   { glob = "out/path_proposal_09_mossy_lane.png", caption = "Proposal 9, Mossy lane: mossy stone-brick edge rows and a heavily weathered walk" },
-  { glob = "out/path_proposal_10_chevron_walk.png", caption = "Proposal 10, Chevron walk (Derek's pick, built more random as the finished stage): andesite and stone-brick chevrons, chiseled inlays in the edge rows on the 5s" },
+  { glob = "out/path_proposal_10_chevron_walk.png", caption = "Proposal 10, Chevron walk (chosen, built more random as the finished stage): andesite and stone-brick chevrons, chiseled inlays in the edge rows on the 5s" },
 ]
 exports = [
   "out/path_3d/path_finished.litematic",
@@ -1189,7 +1189,7 @@ exports = [
 hero = "path_finished_iso.png"
 readme = "path/README.md"
 
-# Standard chunk vault (APPROVED by Derek, Dec 2026): every chunk dug g-9..g-1 (Järngård
+# Standard chunk vault (APPROVED, Dec 2026): every chunk dug g-9..g-1 (Järngård
 # Y 84..92) before its building; outer row = hall (2-wide halls on every chunk line),
 # 1-thick ring, 12 x 12 vault on the Model one room rules, parametric stair core, copper chests in wall slots. Builder,
 # constants with sources and rule checks in vault/vault_kit.py; rules in vault/README.md.

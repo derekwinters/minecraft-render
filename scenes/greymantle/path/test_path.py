@@ -6,10 +6,10 @@ ending in 0 (USER), a pair across the path as on the bridge, and never on the wa
 stage lays the same cells (USER: 1 dirt path only and 2 cobblestone only, each with a
 torch standing on the ground on every future post spot; 3 the full build with the
 lantern posts), and no stage has a fence; junctions keep each walk open; the landing
-takes the 4-wide stairs (USER) onto walk; the finished walk is the randomised chevron Derek picked (no
+takes the 4-wide stairs (USER) onto walk; the finished walk is the chosen randomised chevron (no
 straight lines: never 3 of one block or 4 of one look in a row, with the chevron bias
 still there), its edge rows the bridge's stone bricks with chiseled inlays on the 5s; its
-post is the bridge's lantern post; the path lines up row for row with Derek's final
+post is the bridge's lantern post; the path lines up row for row with the stone arch
 bridge deck (PR 114) at the same level and carries its 0-line lantern rhythm on, and the
 bridge itself is built by its own, unchanged builder in grid mode; every block exports.
 
@@ -396,8 +396,8 @@ class BridgeHead(unittest.TestCase):
         self.assertEqual(got, [R['kerb'], R['pave'], R['kerb']])
 
     def test_bridge_unchanged(self):
-        """The showcase's bridge is Derek's final bridge (PR 114: castle-wall body, 20-block
-        bays, flush 5-wide parapet, Derek's arch) exactly as arch_kit.build lays it in grid
+        """The showcase's bridge is the stone arch bridge (PR 114: castle-wall body, 20-block
+        bays, flush 5-wide parapet, the drawn arch) exactly as arch_kit.build lays it in grid
         mode with its west bank-end post on an odd 10-line, moved into place: every block
         but the approach lane the path paves over."""
         w, lay, info = built('finished')
@@ -427,7 +427,7 @@ class BridgeHead(unittest.TestCase):
 
 
 class Walk(unittest.TestCase):
-    """The finished walk: Derek's chevron, more random, with no straight lines."""
+    """The finished walk: the chosen chevron, more random, with no straight lines."""
 
     def test_no_straight_lines(self):
         """Nowhere on the walk are 3 of one block, or 4 of one look, in a row along x or z

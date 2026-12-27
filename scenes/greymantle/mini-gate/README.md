@@ -1,6 +1,6 @@
 # Mini gate between wards
 
-A concept for growing the castle ward by ward. Derek asked: if ward 1's wall
+A concept for growing the castle ward by ward. The question: if ward 1's wall
 goes up before the castle is finished, and a second ward is added later, should
 the old wall and its corner towers come down, or should they stay as an inner
 wall with small gate buildings between the wards? These renders show the
@@ -26,8 +26,7 @@ dark enough for mobs to spawn: the lowest block light in a passage is 9 (A) or
 8 (B, B2), and mobs need 0.
 
 The wall as built is ward 1's curtain, now the **stone wall rail** design
-(curtain variant `buttressed_wallrail`; USER, Dec 2026: Derek approved the
-stone wall rail design for ward 1): a corbelled parapet with a stone-brick
+(curtain variant `buttressed_wallrail`, approved for ward 1 in Dec 2026): a corbelled parapet with a stone-brick
 wall rail, block posts every 5 and lantern posts every 10, stepped buttresses
 under the lantern posts (world coordinates ending in 0), and a battered
 cobblestone plinth, 1 to 2 blocks out on the ward-2 side. It replaced the
@@ -48,7 +47,7 @@ farmhouse plot (3, 2)) is the only seam tower that ends a real lane. The west
 seam tower backs onto the 3-plot animal pens, and the south one backs onto the
 3-plot food farm, and a multi-plot module has no lane inside it. Ward 2 is
 staked as **2 x 4 plots** east of ward 1 (chunks 169..170, -14..-11). That is
-the same new land as the recorded push-out, "usually 2 = 32". On the same plot
+the same new land as the recorded push-out (usually 2 plots, 32 blocks). On the same plot
 grid, ward 2's lane between its rows 1 and 2 is the same 4 cells (world Z -194..-191)
 as ward 1's lane, so the passage runs straight from one lane into the other.
 
@@ -161,7 +160,7 @@ lane's gravel).
 
 Every size here is a proposal (ESTIMATE in `mini_gate_kit.py`), except the
 plot grid and borders (USER), the curtain profile (USER v5) and B's 4-wide
-passage (the gatehouse's, USER v2). Open questions for Derek:
+passage (the gatehouse's, USER v2). Open questions:
 
 - Which seam? A is fixed to the east seam tower. B and B2 can go on east seam 1
   or 3.
@@ -174,18 +173,18 @@ passage (the gatehouse's, USER v2). Open questions for Derek:
 The recorded decisions (catalog.md, *Layout: one walled ward (v5)* and
 *Layout: the wall on the plot borders (v8)*):
 
-- Derek (v5): "an outer wall with towers ... few or no inner walls; don't
-  keep tearing down wall towers."
+- v5 (USER): an outer wall with towers, few or no inner walls, and no more
+  tearing down of wall towers.
 - Growth (USER chose, v5): push one side out by whole plots (usually 2 =
   32), build the lengthened sides and the new far side first, then **remove
   only the old side's curtain**. Towers are never torn down: the old side's
   corner towers stay as mid-wall towers. **No inner walls.**
 - v8 (USER): the curtain stands on the plot seam in two borders, so taking it
-  down "frees both borders, so nothing deforms".
+  down frees both borders, so nothing deforms.
 
 **Push-out (recorded).** You tear down the old side's curtain, but not its
 towers: the old corner and seam towers stay as free-standing mid-ward towers.
-You end with one ward and no inner walls, as Derek asked in v5. The freed
+You end with one ward and no inner walls, as decided in v5. The freed
 borders become a lane, so the plot grid does not deform. The cost is
 demolition (the old side's whole curtain run, 4 thick), and the old side's towers stand
 in the new ward's lanes.
@@ -194,7 +193,7 @@ in the new ward's lanes.
 ward 1 now and add each new ward as its own ring sharing a side. The shared
 side keeps its walk, towers and defence, and one mini gate (A: 15 blocks out)
 joins the lanes. The cost is an inner wall, which goes against the recorded
-"No inner walls". Traffic between the wards funnels through one 2-wide (A) or
+rule of no inner walls. Traffic between the wards funnels through one 2-wide (A) or
 4-wide (B, B2) gate, and the shared wall's 4-wide band stays a wall instead of
 becoming a lane.
 
@@ -203,5 +202,5 @@ plots open until the wall is built. On a 4-chunk simulation distance, a ward
 is roughly what is loaded around you anyway, so walling ward 1 now keeps the
 area round the base safe from mobs while you build.
 
-This is a choice for Derek. The concept doesn't change the recorded push-out
+This choice is still open. The concept doesn't change the recorded push-out
 decision. It is an option alongside it.

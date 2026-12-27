@@ -10,7 +10,7 @@ USER decision (Dec 2026): **all storage in a basement, like the other ward
 buildings** (the stonemason's vault); **stairs to the basement, not ladders**; the
 **main level is decorative and functional space** (hearth, sawmill, tools), with no
 chests on it (only three deposit barrels, the basement's drops, see Basement). USER (Dec 2026, "Rebuild it now to match the reference"): the
-basement is the ward's shared storage-cellar design. USER (Derek, Dec 2026: **"I want
+basement is the ward's shared storage-cellar design. USER (Dec 2026: **"I want
 the big stonemason basement everywhere"**): the cellar now runs under the **whole
 16 x 16 plot** and is built like the stonemason vault, by the same builder
 (`castlekit/parts.py` `storage_cellar`, see Basement below).
