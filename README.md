@@ -16,7 +16,7 @@ Renders go to `out/`, which is ignored by git. PNGs are never committed.
 - **Style**: one look and palette and every build made in it, for example
   the greymantle stone style or the dwarven style; one top-level folder
   `scenes/<style>/` each, with its modules and optional whole-style renders.
-- **City**: a specific build made in a style, for example Jarngard in the
+- **City**: a specific build made in a style, for example Järngård in the
   greymantle style; its layouts and ward renders (ward 1, ward 2, the site
   plan) live in `scenes/<city>/` (`kind = "city"` in its `style.toml`).
 - **Module**: one building or structure inside a style.

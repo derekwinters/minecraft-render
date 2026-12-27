@@ -1,7 +1,7 @@
 """Greymantle modules on their ward 1 plots: the settled layout (wards/v10_ward.json)
-built by the layered tooling. The whole-ward views are Jarngard's (the city built in this
+built by the layered tooling. The whole-ward views are Järngård's (the city built in this
 style): scenes/jarngard/ward1_scene.py, which reuses set_food_farm() and the label helpers
-here, as do the mini gate and Jarngard's ward 2.
+here, as do the mini gate and Järngård's ward 2.
 
     python -m blockrender scenes/greymantle/ward_scene.py
 

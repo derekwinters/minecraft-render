@@ -8,7 +8,9 @@ the same blocks as
                when the build is bigger than one structure block can load
     html       self-contained interactive 3D viewer (one file, no network):
                orbit / zoom / pan, layer slider, block info on hover,
-               material lists per layer and for the whole build
+               material lists per layer and for the whole build; also
+               draws entities and library-only decor (listed apart as
+               "place by hand"), which the other formats leave out
     obj        Wavefront OBJ + MTL with flat block colours (for Blender etc.)
     json       block snapshot (<name>_blocks.json): every block as
                [X, Y, Z, "minecraft:id", {state}], one per line, sorted;
@@ -55,7 +57,7 @@ from dataclasses import dataclass
 from . import nbt
 from .nbt import Int, Long, LongArray, List, COMPOUND
 from .palette import PALETTE
-from .states import Mapper, item_count, CW
+from .states import Mapper, item_count, CW, ENTITIES, MC_DIR
 from .world import World, Block
 
 # Java Edition data version written into the files. 3953 = 1.21 (newer
@@ -130,9 +132,16 @@ class Model:
         self.mapper = Mapper(self.world, fallback=fallback)
         self.states = {}                     # pos -> (id, props tuple)
         self.libname = {}                    # pos -> library block name
+        # pos -> library name of blocks left out of the files (entities such as
+        # an armour stand, library-only decor) that the palette can draw: the
+        # viewer shows them, marked "place by hand"; the files never hold them
+        self.extras = {}
         for pos in sorted(self.world.blocks, key=lambda p: (p[1], p[2], p[0])):
             st = self.mapper.state(pos)
             if st is None:
+                name = self.world.blocks[pos].name
+                if name in PALETTE:
+                    self.extras[pos] = name
                 continue
             mid, props = st
             self.states[pos] = (mid, tuple(sorted(props.items())))
@@ -517,6 +526,64 @@ def state_boxes(mid, props):
     return [((0, 0, 0), (1, 1, 1))]
 
 
+def hand_boxes(b, mapper=None, pos=None):
+    """[(lo, hi, texture key or None)] in block units approximating the library
+    shape of a block that has no vanilla block state (an entity such as an
+    armour stand or a cow, or library-only decor such as a log pile), for the
+    viewer only. Follows blockrender/shapes.py; key None = the block's own
+    top / side textures. Figures may reach outside their cell, as drawn."""
+    from .shapes import (ARMOR_STAND_PARTS, COPPER_GOLEM_PARTS, CHOPPING_BLOCK_PARTS,
+                         ANIMALS, _turn)
+    m = PALETTE.get(b.name)
+    shape = b.get('shape') or (m.shape if m else 'full')
+    facing = b.get('facing')
+    back = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}
+    if shape == 'armor_stand':
+        f = back[facing or '-z']
+        return [(*_turn(lo, hi, f), k) for lo, hi, k in ARMOR_STAND_PARTS]
+    if shape == 'copper_golem':
+        f = back[facing or '-z']
+        return [(*_turn(lo, hi, f), 'all') for lo, hi in COPPER_GOLEM_PARTS]
+    if shape == 'animal':
+        kind = b.get('kind') or b.name
+        tex = m.tex if m else {}
+        return [(*_turn(lo, hi, facing or '+z'), k if k in tex else 'body')
+                for k, lo, hi in ANIMALS.get(kind, ANIMALS['cow'])]
+    if shape == 'chopping_block':
+        return list(CHOPPING_BLOCK_PARTS)
+    if shape == 'item_frame':
+        w, th = b.get('wall', '+z'), 1 / 16
+        a0, a1 = (0, 1) if b.get('item') == 'map' else (2 / 16, 14 / 16)
+        key = 'map' if b.get('item') == 'map' else 'frame'
+        if w == '-y':
+            return [((a0, 0, a0), (a1, th, a1), key)]
+        if w in ('+z', '-z'):
+            z0, z1 = (1 - th, 1) if w == '+z' else (0, th)
+            return [((a0, a0, z0), (a1, a1, z1), key)]
+        x0, x1 = (1 - th, 1) if w == '+x' else (0, th)
+        return [((x0, a0, a0), (x1, a1, a1), key)]
+    if shape == 'bottles':
+        n = int(b.get('count', 3))
+        sw = (lambda lo, hi: ((lo[2], lo[1], lo[0]), (hi[2], hi[1], hi[0]))) \
+            if b.get('axis', 'x') == 'z' else (lambda lo, hi: (lo, hi))
+        out = []
+        for i, k in enumerate(('a', 'b', 'c')[:n]):
+            c = (i + 1) / (n + 1)
+            out.append((*sw((c - .09, 0, .41), (c + .09, .32, .59)), k))
+            out.append((*sw((c - .04, .32, .46), (c + .04, .42, .54)), 'neck'))
+        return out
+    if shape == 'stairs':
+        st = {'facing': MC_DIR[facing or '+z'], 'half': b.get('half', 'bottom'),
+              'shape': mapper.stairs_shape(pos, b) if mapper and pos else 'straight'}
+        return [(lo, hi, None) for lo, hi in state_boxes('minecraft:x_stairs', st)]
+    if shape == 'slab':
+        t = b.get('type') or b.get('half', 'bottom')
+        return [(lo, hi, None) for lo, hi in state_boxes('minecraft:x_slab', {'type': t})]
+    if shape in ('full', 'log_pile'):
+        return [((0, 0, 0), (1, 1, 1), None)]
+    return [((.2, 0, .2), (.8, .6, .8), None)]     # unknown shape: a small stand-in box
+
+
 def _avg(arr):
     import numpy as np
     a = np.asarray(arr, float)
@@ -585,6 +652,18 @@ class _Atlas:
         self.tiles += [top, side]
         return self.index[libname]
 
+    def add_part(self, libname, key):
+        """One texture of a palette block (e.g. an armour stand's wooden
+        'stand') as a top + side tile pair, for a single box."""
+        k = (libname, key)
+        if k not in self.index:
+            m = PALETTE.get(libname)
+            t = self._tile(m, [key]) if m else None
+            self.index[k] = None if t is None else len(self.tiles)
+            if t is not None:
+                self.tiles += [t, t]
+        return self.index[k]
+
     def pack(self):
         if not self.tiles:
             return None
@@ -626,10 +705,42 @@ def _viewer_data(model: Model, title, note):
     blocks = []
     for (x, y, z), st in model.states.items():
         blocks += [x - model.min[0], y - model.min[1], z - model.min[2], idx[st]]
+    # entities and library-only decor: drawn and listed apart as "place by
+    # hand", never counted as blocks. One may lie outside the files' box (an
+    # armour stand on an otherwise empty top layer): the box and paste corner
+    # stay the files', and only the layer slider's range ('ylo'..'yhi') grows
+    hand = {}
+    for pos, lib in model.extras.items():
+        b = model.world.blocks[pos]
+        parts = tuple(hand_boxes(b, model.mapper, pos))
+        k = (lib, parts)
+        if k not in hand:
+            hand[k] = len(entries)
+            top, side, alpha = block_colours(lib)
+            boxes = []
+            for lo, hi, key in parts:
+                bx = [round(v, 4) for v in (*lo, *hi)]
+                t = atlas.add_part(lib, key) if key else None
+                if t is not None:
+                    bx.append(t)
+                boxes.append(bx)
+            e = {'id': lib, 'props': ','.join(f'{pk}={pv}' for pk, pv in sorted(b.props.items())
+                                              if isinstance(pv, (str, int, float, bool))),
+                 'item': lib, 'count': 0, 'hand': 'entity' if lib in ENTITIES else 'decor',
+                 'top': top, 'side': side, 'alpha': alpha, 'full': False, 'boxes': boxes}
+            tile = atlas.add(lib)
+            if tile is not None:
+                e['tile'] = tile
+            entries.append(e)
+        x, y, z = pos
+        blocks += [x - model.min[0], y - model.min[1], z - model.min[2], hand[k]]
     return {
         'title': title, 'note': note, 'origin': list(model.min), 'size': list(model.size),
         'max': list(model.max), 'palette': entries, 'blocks': blocks,
-        'total': len(model.states), 'atlas': atlas.pack(),
+        'total': len(model.states), 'hand_total': len(model.extras),
+        'ylo': min([model.min[1]] + [p[1] for p in model.extras]),
+        'yhi': max([model.max[1]] + [p[1] for p in model.extras]),
+        'atlas': atlas.pack(),
         'unmapped': [f'{k}: {v}' for k, v in model.unmapped.items()],
     }
 
@@ -758,7 +869,8 @@ def placement_text(model: Model, files, structures=(), data_version=DATA_VERSION
             lines.append(f'  {os.path.basename(p)}: corner X {lo[0]} Y {lo[1]} Z {lo[2]}, '
                          f'size {size[0]} x {size[1]} x {size[2]}')
     if model.unmapped:
-        lines += ['', 'Not exported (no Minecraft block, or an entity):']
+        lines += ['', 'Not exported (no Minecraft block, or an entity; the HTML viewer shows the',
+                  'ones the library can draw, marked "place by hand"):']
         lines += [f'  {k}: {v}' for k, v in sorted(model.unmapped.items())]
     if model.notes:
         lines += ['', 'Notes:'] + [f'  {k} (x{v})' for k, v in sorted(model.notes.items())]

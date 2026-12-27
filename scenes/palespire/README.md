@@ -14,16 +14,43 @@ spires in its corners and the tallest spire in the middle.
 It is a separate style from greymantle: its own palette (`roles.py`), its own
 builder (`castle/castle.py`) and its own pages. "Palespire" is a working name.
 
-On `main` the style holds two modules, both from the same builder:
+On `main` the style holds these modules:
 
 - **Twin-tower castle** (`castle/`): the two towers and the curtain wall.
-- **Tower**: one tower on its own, to reuse in other layouts.
+- **Tower**: one tower on its own, to reuse in other layouts (same builder).
+- **Tower hall** (`tower_hall/`): a one-storey stone hall with a gently
+  pitched deepslate brick gable and a slender 2-storey corner tower, written
+  in Mason (`tower_hall/tower_hall.mason`) with only the words Mason has so
+  far. First designed as a store (netherite upgrades, netherrack,
+  cobblestone and dirt, and copper), it can serve as a workshop, guild hall
+  and so on. See `tower_hall/README.md` for what Mason can't say yet.
+- **Glassmaker**, **Brewery** and **Stonemason** (`workshops/`): work
+  buildings to grow the town round the castle towers, built in Python with
+  blockrender. One family of compact stone halls (walls 5 rows to the eaves,
+  the ceiling on row 5, corner pilasters, corbel tables, pointed openings,
+  deepslate brick roofs) with three outlines: the glassmaker's stained glass
+  gable and smoking kilns (the one Palespire building with glass), the
+  brewery's round tower and smoking spire, the stonemason's open work bay,
+  stone yard and crane. Each is a villager workplace (glassmaker: librarian,
+  brewery: cleric, stonemason: mason); the rest of the interior is plain and
+  can change if the user picks their own crafting instead. See
+  `workshops/README.md`.
+- **Workshop street**: the three side by side along a path, a castle tower at
+  one end for scale.
+
+Mason buildings take their blocks from the style's theme,
+`palespire.theme` (`theme: palespire`): stone walls on a stone brick foot,
+stone brick corners and trim, spruce floors and a steep deepslate brick roof,
+from the roles below.
 
 Render and export with
 
 ```
 python -m blockrender scenes/palespire/castle/castle_renders.py
 python -m blockrender scenes/palespire/castle/castle_export.py
+python -m blockrender scenes/palespire/tower_hall/tower_hall_mason.py
+python -m blockrender scenes/palespire/workshops/workshops_renders.py
+python -m blockrender scenes/palespire/workshops/workshops_export.py
 ```
 
 ## What makes it Palespire
@@ -62,7 +89,8 @@ rules (numbers from `castle/castle.py`):
   under one-row stair heads, machicolation corbels, a 1-row stone brick band
   and a deepslate brick crenellation, lower than the towers and set back.
 - **Open windows.** Every window is an open hole with no glass; only the
-  belfry and turret slits are lit glass.
+  belfry and turret slits are lit glass. The glassmaker (`workshops/`) is the one
+  exception: its windows are stained glass, to show off its work.
 
 ## Palette roles
 
@@ -90,6 +118,15 @@ the picture.
 | `window_lit` | yellow stained glass | belfry and turret slits (light them from inside in game) |
 | `floor`, `ladder` | spruce planks, ladder | interiors |
 | `growth`, `ground` | oak leaves, grass | leafy growth at the foot, the plot |
+| `door`, `ceiling` | spruce door, spruce planks | the workshops' doors and their ceiling on row 5 (USER: the ceiling on row 5) |
+| `glass_red` ... `glass_magenta` | red, blue, yellow, green, purple, orange, light blue and magenta stained glass | the glassmaker's windows, the only glass in the workshops |
+| `kiln`, `kiln_stairs`, `kiln_fire` | stone bricks, stone brick stairs, blast furnace (lit) | the glassmaker's kilns and stacks |
+| `hearth` | campfire (lit) | the fires under the open kiln flues and the brewery's flue, walled in out of reach |
+| `furnace`, `barrel`, `cauldron` | furnace, barrel, water cauldron | the trades' work blocks |
+| `lectern`, `brewing`, `cutter` | lectern, brewing stand, stonecutter | the villager job sites: librarian (glassmaker), cleric (brewery), mason (stonemason) |
+| `timber`, `timber_stairs`, `hoist` | spruce log, spruce stairs, chain | the stonemason's gantry crane |
+| `yard`, `yard_wall`, `path` | gravel, stone brick wall, dirt path | the stone yard and the street |
+| `stock_*` | stone, stone bricks, cobblestone, cobbled deepslate, smooth stone, stone brick slab, stone stairs, polished deepslate slab | the stone yard's stacks and partly cut blocks |
 
 Weathering (seeded), low down only, as in the picture: mossy stone bricks
 replace 6 % of the stone up to y 5, and 25 % mossy and 10 % cracked stone

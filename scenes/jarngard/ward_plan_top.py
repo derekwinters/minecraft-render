@@ -1,4 +1,4 @@
-"""Jarngard ward 1: a flat top-down map of the whole ward (built in the greymantle style).
+"""Järngård ward 1: a flat top-down map of the whole ward (built in the greymantle style).
 
 The ward is read the same way ward_map.py reads it (wards/v10_ward.json, the settled
 layout, plus any default branch overlays), so this map matches
@@ -88,6 +88,13 @@ def chunk_text(wb):
     xs = str(cx0) if cx0 == cx1 else f'{cx0}-{cx1}'
     zs = str(cz0) if cz0 == cz1 else f'{cz1}..{cz0}'
     return ('chunk ' if cx0 == cx1 else 'chunks ') + f'{xs},{zs}'
+
+
+def world_line(wd):
+    """'World seed ...; gate ...' from the ward file's world block (seed, gate_point, chunk, facing)."""
+    gx, gy, gz = wd['gate_point']
+    return (f'World seed {wd["seed"]}. Gate faces {wd["facing"]}; standing inside it: X {gx}, Y {gy}, Z {gz} '
+            f'(chunk {gx // 16}, {gz // 16}); gate plot = chunk {wd["chunk"][0]}, {wd["chunk"][1]}.')
 
 
 def main():
@@ -216,9 +223,10 @@ def main():
             f'Curtain ring X {rb[0]}..{rb[1]} Z {rb[2]}..{rb[3]}; plot grid X {grid_w[0]}..{grid_w[1]} '
             f'Z {grid_w[2]}..{grid_w[3]}; walk Y {geo.w["walk_y"]}, pad Y {geo.w["walk_y"] - 1}.\n'
             f'Free plots: {", ".join(free) or "none"}. Pads = usable area of each module; dashed lines = chunk '
-            f'lines (each plot is one chunk). North (gate) at the bottom, east on the left.')
+            f'lines (each plot is one chunk). North (gate) at the bottom, east on the left.\n'
+            f'{world_line(geo.w)}')
     os.makedirs('out', exist_ok=True)
-    render(w, ortho('top'), 'out/ward_plan_top.png', title='Jarngard ward 1: top-down map', note=note,
+    render(w, ortho('top'), 'out/ward_plan_top.png', title='Järngård ward 1: top-down map', note=note,
            labels=labs, ruler=True, grid=False,
            ruler_hmap=lambda v: X_HI - v, ruler_htitle='world X',
            ruler_vmap=lambda v: Z_LO + v, ruler_vtitle='world Z',

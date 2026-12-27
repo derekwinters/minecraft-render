@@ -2,10 +2,10 @@
 # stone bricks, cobblestone base, polished diorite and deepslate-brick accents,
 # deepslate-tile roofs) and every building and structure built in it. Each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, butcher, apiary, bank, barracks, windmill, wayside chapel, bakery, bridges, path)
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, butcher, apiary, bank, barracks, windmill, wayside chapel, bakery, bridges, path, standard chunk vault)
 # and the mini gate between wards, each standalone design with its
 # kit code and README in its own subfolder. No whole-style render: the layouts (ward 1,
-# ward 2, the wards 1 to 4 site plan) belong to Jarngard, the city built in this style
+# ward 2, the wards 1 to 4 site plan) belong to Järngård, the city built in this style
 # (scenes/jarngard/style.toml). Ward 1's ward file (wards/v10_ward.json) stays here,
 # because the module scenes place their buildings by it.
 #
@@ -13,7 +13,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: the curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the butcher, the apiary, the bank (small and large), the barracks, the windmill, the wayside chapel, the bakery, the logging hut, the bridges and the path."
+summary = "The grey stone castle style: the curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the butcher, the apiary, the bank (small and large), the barracks, the windmill, the wayside chapel, the bakery, the logging hut, the bridges, the path and the standard chunk vault."
 order = 10
 hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
@@ -1176,6 +1176,60 @@ exports = [
 ]
 readme = "cliff-dock/README.md"
 
+# Ship options for the cliff dock's crane berth: a design study. G1 (dark oak,
+# pirate-flag sail) is the chosen ship, so it is the hero and its exports come
+# first (the page embeds the first viewer). ship_options.py renders every view;
+# export_ships.py writes one set of 3D files per ship.
+[[module]]
+id = "ship-options"
+title = "Ship options at the crane berth"
+summary = "Eight original ship designs moored at the cliff dock's crane berth, under the boathouse hoist. The chosen ship is G1: the caravel body in dark oak with one mast and a skull-and-crossbones sail. The rest are the options it was picked from: A a small cutter, B a broad cog with castles, C an oared longship, D a three-masted carrack, E a castled war galley, F a two-masted caravel and G2 (G1 with two sails). Every ship size is a proposal."
+scene = ["cliff-dock/ship_options.py", "cliff-dock/export_ships.py"]
+outputs = [
+  { glob = "out/ship_options_compare.png", kind = "view", caption = "All four options at the crane berth, side by side" },
+  { glob = "out/ship_options_a_berth.png", kind = "view", caption = "Option A, Greywater cutter: 13 x 5, one mast, gaff mainsail and jib" },
+  { glob = "out/ship_options_b_berth.png", kind = "view", caption = "Option B, Harbour cog: 17 x 9, one square sail, stern castle and forecastle" },
+  { glob = "out/ship_options_c_berth.png", kind = "view", caption = "Option C, Oared longship: 23 x 5, striped square sail, shields, curled stem and stern posts" },
+  { glob = "out/ship_options_d_berth.png", kind = "view", caption = "Option D, Three-masted carrack: 27 x 9, two-tier stern castle, forecastle, bowsprit" },
+  { glob = "out/ship_options_compare_cefd.png", kind = "view", caption = "Between the longship and the carrack: C, E, F and D side by side" },
+  { glob = "out/ship_options_e_berth.png", kind = "view", caption = "Option E, Castled war galley: 25 x 7, dark oak hull with a red strake and a pale oak deck (no spruce, to stand out from the dock), one big square sail, shields and oar ports, two-tier stern castle and a forecastle" },
+  { glob = "out/ship_options_f_berth.png", kind = "view", caption = "Option F, Two-masted caravel: 26 x 7, mangrove hull with a pale oak strake and an oak deck (no spruce, to stand out from the dock), lateen main and square fore sail, two-tier aftcastle, forecastle, hold ports" },
+  { glob = "out/ship_options_compare_g.png", kind = "view", caption = "The pick, F body with E's sail: G1 and G2 side by side, with F and E for reference" },
+  { glob = "out/ship_options_g1_berth.png", kind = "view", caption = "Option G1, Caravel with a single square sail: F's body (26 x 7) in dark oak with one mast and a 9 x 15 pirate-flag sail, black banner at the masthead (the chosen design)" },
+  { glob = "out/ship_options_g1_sail.png", kind = "view", caption = "G1's pirate-flag sail face-on from the bow: skull and crossbones, 9 x 15 wool (84 black, 51 white)" },
+  { glob = "out/ship_options_g2_berth.png", kind = "view", caption = "Option G2, Caravel with two square sails: F's body and two masts, both with red and white square sails (7 wide)" },
+  { glob = "out/ship_options_lineup.png", kind = "view", caption = "Side elevation of every option at one scale, sterns lined up" },
+  { glob = "out/ship_options_lineup_plan.png", kind = "plan", caption = "Deck plans of every option at one scale" },
+]
+hero = "ship_options_g1_berth.png"
+exports = [
+  "out/ship_options/g1/ship_g1.litematic",
+  "out/ship_options/g1/ship_g1_viewer.html",
+  "out/ship_options/g1/ship_g1_placement.txt",
+  "out/ship_options/a/ship_a.litematic",
+  "out/ship_options/a/ship_a_viewer.html",
+  "out/ship_options/a/ship_a_placement.txt",
+  "out/ship_options/b/ship_b.litematic",
+  "out/ship_options/b/ship_b_viewer.html",
+  "out/ship_options/b/ship_b_placement.txt",
+  "out/ship_options/c/ship_c.litematic",
+  "out/ship_options/c/ship_c_viewer.html",
+  "out/ship_options/c/ship_c_placement.txt",
+  "out/ship_options/d/ship_d.litematic",
+  "out/ship_options/d/ship_d_viewer.html",
+  "out/ship_options/d/ship_d_placement.txt",
+  "out/ship_options/e/ship_e.litematic",
+  "out/ship_options/e/ship_e_viewer.html",
+  "out/ship_options/e/ship_e_placement.txt",
+  "out/ship_options/f/ship_f.litematic",
+  "out/ship_options/f/ship_f_viewer.html",
+  "out/ship_options/f/ship_f_placement.txt",
+  "out/ship_options/g2/ship_g2.litematic",
+  "out/ship_options/g2/ship_g2_viewer.html",
+  "out/ship_options/g2/ship_g2_placement.txt",
+]
+readme = "cliff-dock/ship-options.md"
+
 # The lighthouse: a standalone build in the greymantle style on a sea-cliff headland
 # (the cliff dock's 7-high cliff). lighthouse.py renders every view;
 # export_lighthouse.py writes the 3D files. Every size is an estimate.
@@ -1825,3 +1879,27 @@ exports = [
 ]
 hero = "path_finished_iso.png"
 readme = "path/README.md"
+
+# Standard chunk vault (APPROVED by the user, Dec 2026): every chunk dug g-9..g-1 (Järngård
+# Y 84..92) before its building; outer row = hall (2-wide halls on every chunk line),
+# 1-thick ring, 12 x 12 vault on the Model one room rules, parametric stair core, copper chests in wall slots. Builder,
+# constants with sources and rule checks in vault/vault_kit.py; rules in vault/README.md.
+[[module]]
+id = "standard-vault"
+title = "Standard chunk vault"
+summary = "The vault a city digs under every chunk before its building goes up (Järngård builds every chunk on it): each chunk's outer row is hall, so neighbours join into 2-wide halls on every chunk line; a 1-thick ring seals a 12 x 12 golem vault (30 to 36 double chests, 4 copper golems) under a stair core that can sit in any corner, slide along a wall or go deep, with copper chests hidden in wall slots and a deposit barrel anywhere on the building floor."
+scene = ["vault/standard_vault.py"]
+outputs = [
+  { glob = "out/standard_vault_sheet.png", caption = "The standard on one sheet: plan, cutaway, section, the 3 x 2 chunk network and the key rules" },
+  { glob = "out/standard_vault_plan.png", caption = "One chunk at vault level with the corner core: halls, ring, stair and landing, iron door, 30 double chests and the 4 copper chests in wall slots (north at the bottom, east on the left)" },
+  { glob = "out/standard_vault_iso.png", caption = "Cutaway from the north-west, ceiling off: hall, arches, stair, iron door, chest bays and a hopper column flush in the back wall" },
+  { glob = "out/standard_vault_section.png", caption = "Stepped section looking east with the level ruler (g and world Y): 2-wide halls, arch, iron door, stair headroom, chest column and sunken strip" },
+  { glob = "out/standard_vault_network.png", caption = "3 x 2 chunks: identical vaults whose outer rows join into 2-wide halls on every chunk line, with 2 x 2 crossings at the chunk corners" },
+  { glob = "out/standard_vault_core_options.png", caption = "The 7 core positions at one scale (corner, out 1, in 2, in 4, middle, deep straight, deep U-stair) with their chest and golem counts, and the 8 orientations of the corner core" },
+  { glob = "out/standard_vault_copper_slots.png", caption = "The 13 standard copper chest slots of the corner vault (spacer, corner-pillar and core-wall slots); the recommended set 1, 3, 5, 13 ringed" },
+  { glob = "out/standard_vault_feed.png", caption = "Feed section: a barrel set in a wall over a slot needs no line; a barrel anywhere on the floor feeds through a hopper line at g-2 that shows in the vault ceiling" },
+  { glob = "out/standard_vault_farmhouse.png", caption = "Worked example: the greymantle farmhouse cottage on Järngård ward 1 plot (3, 2) unmoved, its own cellar stair as the core; main floor and vault plans (36 double chests, 4 golems)" },
+  { glob = "out/standard_vault_farmhouse_iso.png", caption = "Worked example: the farmhouse lifted off its vault, barrel lines dropping to the copper chests in the walls" },
+]
+hero = "standard_vault_sheet.png"
+readme = "vault/README.md"

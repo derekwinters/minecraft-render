@@ -1,6 +1,6 @@
 # Ward 2: the logging ward (proposal)
 
-A plan for Jarngard's second ward, a logging ward. It has 3 x 4 plots and sits
+A plan for Järngård's second ward, a logging ward. It has 3 x 4 plots and sits
 **west of ward 1** on ward 1's plot grid, sharing ward 1's west curtain (the
 "animal farm wall"). Each tree species gets its own grove plot. The logging hut
 module stands on the centre plot, and one plot is kept empty for a future

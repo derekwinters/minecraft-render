@@ -481,23 +481,26 @@ def s_trapdoor(world, pos, b, mat, cam):
     return box(world, pos, mat, b, lo, hi)
 
 
+# armour stand parts (lo, hi, texture key), given for a stand looking -z;
+# shared with the 3D viewer (export.hand_boxes)
+ARMOR_STAND_PARTS = [((.12, 0, .12), (.88, 1 / 16, .88), 'stand'),        # base plate
+                     ((.3, 1 / 16, .44), (.42, .85, .56), 'stand'),       # legs
+                     ((.58, 1 / 16, .44), (.7, .85, .56), 'stand'),
+                     ((.24, .8, .36), (.76, 1.42, .64), 'all'),           # breastplate
+                     ((.08, .9, .42), (.24, 1.36, .58), 'all'),           # arms
+                     ((.76, .9, .42), (.92, 1.36, .58), 'all'),
+                     ((.34, 1.46, .34), (.66, 1.82, .66), 'all')]         # helmet
+
+
 def s_armor_stand(world, pos, b, mat, cam):
     """Armour stand wearing plate: about 2 blocks tall (leave the cell above
     empty). `facing` is the way it looks."""
     facing = b.get('facing', '-z')
-    wood, plate = mat.texture('stand'), mat.texture('all')
-    parts = [((.12, 0, .12), (.88, 1 / 16, .88), wood),                    # base plate
-             ((.3, 1 / 16, .44), (.42, .85, .56), wood),                   # legs
-             ((.58, 1 / 16, .44), (.7, .85, .56), wood),
-             ((.24, .8, .36), (.76, 1.42, .64), plate),                    # breastplate
-             ((.08, .9, .42), (.24, 1.36, .58), plate),                    # arms
-             ((.76, .9, .42), (.92, 1.36, .58), plate),
-             ((.34, 1.46, .34), (.66, 1.82, .66), plate)]                  # helmet
     face = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}[facing]
     q = []
-    for lo, hi, tex in parts:
+    for lo, hi, key in ARMOR_STAND_PARTS:
         lo, hi = _turn(lo, hi, face)
-        q += box(world, pos, mat, b, lo, hi, tex=tex, cull=False)
+        q += box(world, pos, mat, b, lo, hi, tex=mat.texture(key), cull=False)
     return q
 
 
@@ -760,11 +763,17 @@ def s_log_pile(world, pos, b, mat, cam):
 def s_chopping_block(world, pos, b, mat, cam):
     """Chopping block: a short log stump (log 'side' / 'top' textures) with
     an axe bedded in its top (handle 'handle', head 'head')."""
-    q = box(world, pos, mat, b, (.1, 0, .1), (.9, .62, .9), cull=False)
-    h, hd = mat.texture('handle'), mat.texture('head')
-    q += box(world, pos, mat, b, (.47, .62, .3), (.55, 1.05, .38), tex=h, cull=False)
-    q += box(world, pos, mat, b, (.44, .55, .38), (.58, .8, .62), tex=hd, cull=False)
+    q = []
+    for lo, hi, key in CHOPPING_BLOCK_PARTS:
+        q += box(world, pos, mat, b, lo, hi, tex=mat.texture(key) if key else None, cull=False)
     return q
+
+
+# chopping block parts (lo, hi, texture key; None = the block's own faces),
+# shared with the 3D viewer
+CHOPPING_BLOCK_PARTS = [((.1, 0, .1), (.9, .62, .9), None),               # stump
+                        ((.47, .62, .3), (.55, 1.05, .38), 'handle'),
+                        ((.44, .55, .38), (.58, .8, .62), 'head')]
 
 
 def s_pot(world, pos, b, mat, cam):
@@ -1008,21 +1017,25 @@ def s_copper_golem(world, pos, b, mat, cam):
     big head with a face on the `facing` side, lightning-rod antenna)."""
     facing = b.get('facing', '-z')
     body, face = mat.texture('all'), mat.texture('face')
-    parts = [((.30, 0, .38), (.45, .25, .62), body),                       # legs
-             ((.55, 0, .38), (.70, .25, .62), body),
-             ((.26, .25, .32), (.74, .62, .68), body),                     # body
-             ((.14, .30, .44), (.26, .58, .56), body),                     # arms
-             ((.74, .30, .44), (.86, .58, .56), body),
-             ((.20, .62, .24), (.80, 1.0, .76), body),                     # head
-             ((.46, 1.0, .46), (.54, 1.22, .54), body),                    # rod
-             ((.42, 1.22, .42), (.58, 1.32, .58), body)]
     look = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}[facing]
     q = []
-    for i, (lo, hi, tex) in enumerate(parts):
+    for i, (lo, hi) in enumerate(COPPER_GOLEM_PARTS):
         lo, hi = _turn(lo, hi, look)
         ft = {facing: face} if i == 5 else None
-        q += box(world, pos, mat, b, lo, hi, tex=tex, face_tex=ft, cull=False)
+        q += box(world, pos, mat, b, lo, hi, tex=body, face_tex=ft, cull=False)
     return q
+
+
+# copper golem parts (lo, hi), given for a golem looking -z; part 5 (the head)
+# shows the 'face' texture on its `facing` side. Shared with the 3D viewer.
+COPPER_GOLEM_PARTS = [((.30, 0, .38), (.45, .25, .62)),                   # legs
+                      ((.55, 0, .38), (.70, .25, .62)),
+                      ((.26, .25, .32), (.74, .62, .68)),                 # body
+                      ((.14, .30, .44), (.26, .58, .56)),                 # arms
+                      ((.74, .30, .44), (.86, .58, .56)),
+                      ((.20, .62, .24), (.80, 1.0, .76)),                 # head
+                      ((.46, 1.0, .46), (.54, 1.22, .54)),                # rod
+                      ((.42, 1.22, .42), (.58, 1.32, .58))]
 
 
 def s_portal(world, pos, b, mat, cam):

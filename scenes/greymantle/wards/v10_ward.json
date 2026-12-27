@@ -48,7 +48,9 @@
     "anchor_plot": {"value": [2, 0], "source": "CODE", "note": "the gate plot"},
     "chunk": {"value": [167, -14], "source": "USER", "note": "chunk 167, -14 is the castle entrance / gate"},
     "walk_y": {"value": 93, "source": "USER", "note": "y93 is my current ground level (foundation pad at Y 92)"},
-    "facing": {"value": "N", "source": "ASSUMPTION", "note": "the gate faces north (to confirm)"}
+    "facing": {"value": "N", "source": "USER", "note": "the gate faces north: confirmed by the user standing inside the gate at X 2679, Y 93, Z -225 (Dec 2026), in the gatehouse passage (gatehouse X 2674..2685, Z -229..-221) on the north side of the gate plot"},
+    "seed": {"value": "-4821082468418235260", "source": "USER", "note": "the Minecraft world seed (stated by the user); kept as a string because it is a 64-bit integer that some JSON tools would round"},
+    "gate_point": {"value": [2679, 93, -225], "source": "USER", "note": "world X, Y, Z where the user stood inside the gate (Dec 2026): chunk 167, -15, the gatehouse's north chunk, one block north of the gate plot (chunk 167, -14)"}
   },
 
   "buildings": [

@@ -172,7 +172,7 @@ class TestFarmhouse(unittest.TestCase):
             self.assertEqual((h.count('<script'), h.count('</script>')), (1, 1))
             data = json.loads(re.search(r'const D = (\{.*?\});\n', h, re.S).group(1))
             self.assertEqual(data['total'], len(m.states))
-            self.assertEqual(len(data['blocks']), 4 * len(m.states))
+            self.assertEqual(len(data['blocks']), 4 * (len(m.states) + len(m.extras)))  # entities and decor drawn too
             self.assertTrue(all(0 <= data['blocks'][i + 3] < len(data['palette'])
                                 for i in range(0, len(data['blocks']), 4)))
             with open(os.path.join(d, 'README.md')) as fh:

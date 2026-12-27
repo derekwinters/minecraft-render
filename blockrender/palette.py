@@ -306,6 +306,8 @@ block('red_banner', {'upper': upper(T.red_banner), 'lower': lower(T.red_banner),
                      'bar': T.log_side}, shape='banner', opaque=False)
 block('blue_banner', {'upper': upper(T.blue_banner), 'lower': lower(T.blue_banner),
                       'bar': T.log_side}, shape='banner', opaque=False)
+block('black_banner', {'upper': upper(T.black_banner), 'lower': lower(T.black_banner),
+                       'bar': T.log_side}, shape='banner', opaque=False)
 
 # --------------------------------------------------------------- working blocks (job sites)
 block('smoker', {'side': T.smoker_side, 'front': T.smoker_front, 'front_lit': T.smoker_front_lit,
@@ -357,6 +359,24 @@ block('purple_stained_glass_pane', T.purple_glass, shape='pane', translucent=Tru
 block('tinted_glass', T.tinted_glass, translucent=True, opaque=False, outline=False)
 block('yellow_stained_glass', T.yellow_glass, translucent=True, opaque=False, outline=False)
 block('yellow_stained_glass_pane', T.yellow_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('red_stained_glass', T.red_glass, translucent=True, opaque=False, outline=False)
+block('red_stained_glass_pane', T.red_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('orange_stained_glass', T.orange_glass, translucent=True, opaque=False, outline=False)
+block('orange_stained_glass_pane', T.orange_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('green_stained_glass', T.green_glass, translucent=True, opaque=False, outline=False)
+block('green_stained_glass_pane', T.green_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('blue_stained_glass', T.blue_glass, translucent=True, opaque=False, outline=False)
+block('blue_stained_glass_pane', T.blue_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('light_blue_stained_glass', T.light_blue_glass, translucent=True, opaque=False, outline=False)
+block('light_blue_stained_glass_pane', T.light_blue_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('magenta_stained_glass', T.magenta_glass, translucent=True, opaque=False, outline=False)
+block('magenta_stained_glass_pane', T.magenta_glass, shape='pane', translucent=True,
       opaque=False, outline=False)
 block('amethyst_block', T.amethyst_block)
 block('amethyst_cluster', T.amethyst_cluster, shape='cross', opaque=False, outline=False,

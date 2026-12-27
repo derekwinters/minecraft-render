@@ -1,4 +1,4 @@
-"""Jarngard ward 1 as a whole: the settled layout (greymantle wards/v10_ward.json) built by
+"""Järngård ward 1 as a whole: the settled layout (greymantle wards/v10_ward.json) built by
 the layered tooling, with every greymantle plot module in place.
 
     python -m blockrender scenes/jarngard/ward1_scene.py
@@ -86,8 +86,11 @@ def main():
     ] + [L(f'Free plot {plots(wd, b)}', centre(wd.module_box(b), g), 'left') for b in free]
     under = {'y': (g - 2, None)}       # the storage cellars and vaults under the plots are not shown
     note += '; cellars and vaults under the plots not shown'
+    wl = wd.world()                                 # seed and gate position (ward file, USER)
+    note += (f'\nWorld seed {wl["seed"]}; gate at X {wl["gate_point"][0]}, Y {wl["gate_point"][1]}, '
+             f'Z {wl["gate_point"][2]}')
     render(tw, iso('front-right'), f'{OUT}/ward_iso_gate.png', labels=gate, clip=under,
-           title='Ward 1: the whole ward from outside the gate', note=note,
+           title='Järngård ward 1: the whole ward from outside the gate', note=note,
            scale=ISO_SCALE, style=st, compass=rose)
 
     # -------------------------------------------------- whole ward from the back
@@ -105,7 +108,7 @@ def main():
         L(f'Food farm (16 crops), plots {plots(wd, "food_farm")}', mid('food_farm'), 'left'),
     ] + [L(f'Free plot {plots(wd, b)}', centre(wd.module_box(b), g), 'right') for b in free]
     render(tw, iso('back-left'), f'{OUT}/ward_iso_back.png', labels=back, clip=under,
-           title='Ward 1: the whole ward from the back (south-east)', note=note,
+           title='Järngård ward 1: the whole ward from the back (south-east)', note=note,
            scale=ISO_SCALE, style=st, compass=rose)
 
     # -------------------------------------------------- plan in the user's orientation
@@ -116,7 +119,7 @@ def main():
     plan = ([L(f'{title(b)} {plots(wd, b)}', centre(wd.module_box(b), g), 'right') for b in plan_ids_r]
             + [L(f'{title(b)} {plots(wd, b)}', centre(wd.module_box(b), g), 'left') for b in plan_ids_l])
     render(tw, ortho('top'), f'{OUT}/ward_plan.png', labels=plan,
-           title='Ward 1: top view (north / gate at the bottom, east on the left)', note=note,
+           title='Järngård ward 1: top view (north / gate at the bottom, east on the left)', note=note,
            scale=PLAN_SCALE, style=st, compass=rose)
 
 

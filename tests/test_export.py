@@ -14,7 +14,7 @@ from blockrender import World                                         # noqa: E4
 from blockrender import nbt                                           # noqa: E402
 from blockrender.export import (Model, Placement, export, pack_bits, unpack_bits,  # noqa: E402
                                 litematic_bits, read_litematic, read_snapshot, read_structure,
-                                structure_tiles, state_boxes, info)
+                                structure_tiles, state_boxes, info, hand_boxes, _viewer_data)
 from blockrender.states import Mapper, item_count                    # noqa: E402
 
 
@@ -316,3 +316,113 @@ class TestFiles(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def _viewer_json(path):
+    """The data object embedded in an exported _viewer.html."""
+    import json
+    with open(path, encoding='utf-8') as f:
+        html = f.read()
+    return json.loads(html[html.index('const D = ') + 10:html.index(';\nconst O')])
+
+
+def _hand_items(data):
+    """{(X, Y, Z): library name} of the viewer's place-by-hand items, world coords."""
+    pal, b, o = data['palette'], data['blocks'], data['origin']
+    return {(b[i] + o[0], b[i + 1] + o[1], b[i + 2] + o[2]): pal[b[i + 3]]['id']
+            for i in range(0, len(b), 4) if pal[b[i + 3]].get('hand')}
+
+
+class TestViewerHandPlaced(unittest.TestCase):
+    """Entities and library-only decor: shown in the viewer, never in the files."""
+
+    def world(self):
+        w = World()
+        w.fill(0, 0, 0, 4, 0, 4, 'cobblestone')
+        w.put(1, 1, 1, 'armor_stand', facing='-x')
+        w.put(3, 1, 1, 'cow', facing='+z')
+        w.put(1, 1, 3, 'log_pile', axis='x')
+        w.put(3, 1, 3, 'chopping_block')
+        w.put(2, 1, 2, 'potion_bottles', axis='z')
+        w.put(0, 1, 4, 'item_frame', wall='-z')
+        return w
+
+    def test_model_keeps_states_pure(self):
+        m = Model(self.world())
+        self.assertEqual(len(m.states), 25)
+        self.assertEqual(set(m.extras.values()), {'armor_stand', 'cow', 'log_pile',
+                                                  'chopping_block', 'potion_bottles', 'item_frame'})
+        self.assertFalse(set(m.extras) & set(m.states))
+
+    def test_viewer_lists_them_apart(self):
+        off = (100, 60, -20)
+        with tempfile.TemporaryDirectory() as d:
+            r = export(self.world(), os.path.join(d, 'yard'), ('litematic', 'nbt', 'html'),
+                       placement=Placement(offset=off), quiet=True)
+            data = _viewer_json(os.path.join(d, 'yard_viewer.html'))
+            with open(os.path.join(d, 'yard_viewer.html')) as f:
+                html = f.read()
+            # a show / hide toggle for them, shown only when the build has some
+            self.assertIn('Show hand-placed items (entities, decor)', html)
+            self.assertIn('id="showhand" checked', html)
+            self.assertIn("if (D.hand_total) $('handrow').hidden = false;", html)
+            hand = _hand_items(data)
+            self.assertEqual(hand[(101, 61, -19)], 'armor_stand')
+            self.assertEqual(len(hand), 6)
+            self.assertEqual(data['total'], 25)                 # blocks only
+            self.assertEqual(data['hand_total'], 6)
+            kinds = {e['id']: e['hand'] for e in data['palette'] if e.get('hand')}
+            self.assertEqual(kinds['cow'], 'entity')
+            self.assertEqual(kinds['log_pile'], 'decor')
+            for e in data['palette']:
+                if e.get('hand'):
+                    self.assertEqual(e['count'], 0)            # never on the materials list
+                    self.assertFalse(e['full'])
+            lit, _ = read_litematic(os.path.join(d, 'yard.litematic'))
+            st, _ = read_structure(os.path.join(d, 'yard.nbt'))
+            for blocks in (lit, st):
+                self.assertEqual(len(blocks), 25)
+                self.assertEqual({v[0] for v in blocks.values()}, {'minecraft:cobblestone'})
+            # the files' box is the cobblestone pad; the stand etc. stand on top of it:
+            # the paste corner stays, the layer slider reaches them
+            self.assertEqual(r['model'].min, (100, 60, -20))
+            self.assertEqual(data['max'][1], 60)
+            self.assertEqual((data['ylo'], data['yhi']), (60, 61))
+
+    def test_hand_boxes(self):
+        w = self.world()
+        stand = hand_boxes(w.get(1, 1, 1))
+        self.assertEqual(len(stand), 7)                         # plate, 2 legs, chest, 2 arms, helmet
+        self.assertAlmostEqual(max(hi[1] for lo, hi, k in stand), 1.82)
+        self.assertEqual({k for lo, hi, k in stand}, {'stand', 'all'})
+        # facing -x: the arms stick out along z
+        arms = [b for b in stand if b[1][1] == 1.36]
+        self.assertTrue(all(hi[0] - lo[0] < hi[2] - lo[2] for lo, hi, k in arms))
+        self.assertEqual(hand_boxes(w.get(1, 1, 3)), [((0, 0, 0), (1, 1, 1), None)])
+        frame = hand_boxes(w.get(0, 1, 4))
+        self.assertEqual(len(frame), 1)
+        self.assertLessEqual(frame[0][1][2], 1 / 16)          # flat on the -z side
+        self.assertEqual(len(hand_boxes(w.get(2, 1, 2))), 6)    # three bottles and necks
+        self.assertEqual(len(hand_boxes(w.get(3, 1, 3))), 3)
+
+    def test_nether_portal_hall_armor_stand(self):
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        sys.path.insert(0, os.path.join(here, 'scenes', 'greymantle', 'nether-portal'))
+        import nether_portal_kit as K
+        w, _ = K.build(context=False)
+        with tempfile.TemporaryDirectory() as d:
+            r = export(w, os.path.join(d, 'np'), ('litematic', 'nbt', 'html'), quiet=True)
+            m = r['model']
+            stands = [p for p, n in m.extras.items() if n == 'armor_stand']
+            self.assertEqual(len(stands), 1)
+            data = _viewer_json(os.path.join(d, 'np_viewer.html'))
+            self.assertEqual(_hand_items(data), {stands[0]: 'armor_stand'})
+            self.assertEqual(data['total'], len(m.states))
+            self.assertEqual(len(data['blocks']) // 4, len(w))  # every world block is drawn
+            lit, _ = read_litematic(os.path.join(d, 'np.litematic'))
+            st, _ = read_structure(os.path.join(d, 'np.nbt'))
+            rel = tuple(stands[0][a] - m.min[a] for a in range(3))
+            for blocks in (lit, st):
+                self.assertNotIn(rel, blocks)
+                self.assertFalse(any('armor_stand' in v[0] for v in blocks.values()))
+                self.assertEqual(len(blocks), len(m.states))

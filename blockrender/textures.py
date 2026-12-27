@@ -1171,6 +1171,10 @@ def blue_banner(half='upper'):
     return banner((44, 64, 140), (226, 222, 206), half, 'blue_banner')
 
 
+def black_banner(half='upper'):
+    return banner((28, 28, 32), (226, 222, 206), half, 'black_banner')
+
+
 def barrel_side():
     """Upright staves with two dark iron hoops."""
     rng = rng_for('barrel_side')
@@ -1324,6 +1328,49 @@ def yellow_glass():
         t[3 + i, 9 - i, :3] = (252, 236, 170)
         t[9 + i, 12 - i, :3] = (250, 228, 150)
     return done(t)
+
+
+def _stained_glass(fill, frame, streak, alpha=170):
+    """A stained glass block: a tinted pane, a darker frame and a pale streak."""
+    t = solid(fill, alpha=alpha)
+    t[0, :, 3] = t[-1, :, 3] = 235
+    t[:, 0, 3] = t[:, -1, 3] = 235
+    t[0, :, :3] = t[-1, :, :3] = frame
+    t[:, 0, :3] = t[:, -1, :3] = frame
+    for i in range(4):
+        t[3 + i, 9 - i, :3] = streak; t[3 + i, 9 - i, 3] = 200
+        t[9 + i, 12 - i, :3] = streak; t[9 + i, 12 - i, 3] = 185
+    return done(t)
+
+
+def red_glass():
+    """Red stained glass."""
+    return _stained_glass((176, 52, 48), (118, 30, 28), (232, 150, 140))
+
+
+def orange_glass():
+    """Orange stained glass."""
+    return _stained_glass((222, 124, 44), (156, 80, 24), (250, 200, 140))
+
+
+def green_glass():
+    """Green stained glass."""
+    return _stained_glass((92, 128, 44), (58, 84, 26), (176, 210, 130))
+
+
+def blue_glass():
+    """Blue stained glass."""
+    return _stained_glass((56, 76, 172), (34, 46, 116), (150, 168, 236))
+
+
+def light_blue_glass():
+    """Light blue stained glass."""
+    return _stained_glass((104, 160, 214), (62, 110, 160), (200, 226, 248))
+
+
+def magenta_glass():
+    """Magenta stained glass."""
+    return _stained_glass((178, 74, 176), (122, 44, 120), (236, 170, 232))
 
 
 def amethyst_block():

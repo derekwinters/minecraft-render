@@ -91,3 +91,10 @@ lantern posts; its tests are in `tests/test_mason_cliff_dock.py`. It has
 no renders of its own yet. Not written: the hoist, the loading bay, the
 trees, boats and crates, and the lanterns in the tunnel and on the
 landings.
+
+## Ship options
+
+Eight original ship designs to moor at the crane berth (under the boathouse
+hoist) are a separate module, *Ship options at the crane berth*, with its own
+page, notes (`ship-options.md`) and 3D files (`ships.py`, `ship_kit.py`,
+`ship_options.py`, `export_ships.py`, `test_ships.py`).

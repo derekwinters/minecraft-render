@@ -73,14 +73,14 @@ navigation entry follow.
 
 ## Adding a city
 
-A **city** is one specific build made in an existing style (Jarngard is a
+A **city** is one specific build made in an existing style (Järngård is a
 city built in greymantle). Its layouts go in their own folder,
 `scenes/<city>/`, with a `style.toml` that says what it is built in:
 
 ```toml
 kind = "city"
 style = "greymantle"
-title = "Jarngard"
+title = "Järngård"
 summary = "The walled-ward city built in the Greymantle style."
 
 [[render]]

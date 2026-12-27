@@ -1,11 +1,11 @@
-# Jarngard
+# Järngård
 
-Jarngard is the walled-ward city built in the [Greymantle](../greymantle/README.md) style:
+Järngård is the walled-ward city built in the [Greymantle](../greymantle/README.md) style:
 a castle town of **16 x 16 plot** wards, each inside a 4-thick greymantle curtain with
 corner and seam towers. Every building in it is a greymantle module (gatehouse, curtain,
 stable, stonemason, lava house, tall tower house, logging hut, mini gate and the rest; their
 kits, building specs and pages stay with the style in `scenes/greymantle/`). This folder
-holds what belongs to Jarngard itself: the layout of its wards, the scenes that draw them
+holds what belongs to Järngård itself: the layout of its wards, the scenes that draw them
 and the proposals for growing it.
 
 - `ward1_scene.py`: ward 1 as a whole (from outside the gate, from the back, top view).
@@ -20,6 +20,27 @@ Ward 1's ward file stays with the style's data, `scenes/greymantle/wards/v10_war
 the greymantle module scenes place their buildings on its plots, and a style never reads
 from a city. The scenes here put `scenes/greymantle/` on `sys.path` to use its kits
 (`castlekit`, `food_farm.py`, `ward_scene.py`'s helpers).
+
+## Where it is
+
+Järngård stands in the user's Minecraft world. The values live in the `world` block of
+`scenes/greymantle/wards/v10_ward.json`; the boxes come from
+`python scenes/jarngard/ward_map.py scenes/greymantle/wards/v10_ward.json`.
+
+| Item | Value | Source |
+|---|---|---|
+| World seed | `-4821082468418235260` (kept as a string in the ward file, since it is a 64-bit integer) | USER |
+| Gate position | X 2679, Y 93, Z -225: the user standing inside the gate (Dec 2026), in the gatehouse passage, chunk 167, -15 | USER |
+| Gate faces | north (confirmed by that position: the gatehouse is the north wall's) | USER |
+| Gate plot | chunk 167, -14: world X 2672..2687, Z -224..-209 (the gate court with the fountain) | USER |
+| Gatehouse | X 2674..2685, Z -229..-221 (chunks 167, -15..-14) | CODE |
+| Ward 1 plots | X 2640..2703, Z -224..-161 (chunks 165..168, -14..-11) | CODE |
+| Curtain ring, outer faces | X 2638..2705, Z -226..-159 (68 x 68) | CODE |
+| Whole ward with the towers | X 2636..2707, Z -229..-157 | CODE |
+| Levels | walking level Y 93, foundation pad top Y 92 | USER |
+
+In world terms the ward's design frame maps as world X = x + 2616, world Z = z - 248 (the gate
+faces north, so design +z, into the ward, is south).
 
 ## Ward 1
 
@@ -126,6 +147,28 @@ Mini gate **form B** (USER) goes through ward 1's west curtain at its first seam
 world Z -210..-207) and carries ward 1's lane between the stable and the animal pens into
 ward 2. Ward 1's ward file is unchanged. Details, sources and the open points are in
 `ward2/README.md`.
+
+## Standard chunk vault
+
+Järngård builds every chunk on the greymantle
+[standard chunk vault](../greymantle/vault/README.md) (approved by the user, Dec 2026): each
+chunk is dug out and fitted with the vault before its building goes up.
+
+- **World levels.** g = world Y 93; vault walk g-6 = Y 87; dig each chunk Y 84..92
+  (g-9..g-1).
+- **Halls join across the wards.** Every chunk's outer row is hall, so neighbouring chunks
+  join into 2-wide halls on every chunk line under the lanes, ward to ward.
+- **Open points.**
+  - *Stonemason vault (built):* its ring is on the plot edge, so its chunk has no hall rows
+    and the grid has a hole there; joining it needs a 2-high doorway through its ring into a
+    neighbour's hall row (behind a door if golems can reach it), at the cost of a column.
+  - *Outer halls vs the curtain:* the outermost chunks' hall rows run into the curtain
+    foundations: seal the outer row or end the network one chunk short; both need the
+    curtain's footing depth against g-9.
+  - *Hall-only chunks:* streets, squares and gates need a chunk type that carries the halls
+    through (hall rows plus solid fill or a plain ring).
+  - *Already-built hallways* may not line up with the chunk-line halls; check them before
+    digging the next chunk.
 
 ## How it is built
 

@@ -23,14 +23,24 @@ BG = (236, 233, 226)
 INK = (34, 34, 40)
 FONT_BOLD = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 FONT_REG = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+# Tried in order after FONT_BOLD / FONT_REG: bare names are looked up in the system font
+# folders by Pillow (Linux, macOS, Windows). All of them draw accented Latin letters (å, ä,
+# ö, é ...); Pillow's built-in fallback font does not (it draws a box), so it comes last.
+FONT_FALLBACKS = {
+    True: ('DejaVuSans-Bold.ttf', 'Arial Bold.ttf', 'arialbd.ttf', 'LiberationSans-Bold.ttf'),
+    False: ('DejaVuSans.ttf', 'Arial.ttf', 'arial.ttf', 'LiberationSans-Regular.ttf'),
+}
 COS30 = math.cos(math.radians(30))
 
 
 def font(size, bold=True):
-    try:
-        return ImageFont.truetype(FONT_BOLD if bold else FONT_REG, size)
-    except OSError:
-        return ImageFont.load_default(size)
+    bold = bool(bold)
+    for path in ((FONT_BOLD if bold else FONT_REG),) + FONT_FALLBACKS[bold]:
+        try:
+            return ImageFont.truetype(path, size)
+        except OSError:
+            continue
+    return ImageFont.load_default(size)
 
 
 # ======================================================================

@@ -493,6 +493,9 @@ overflow next to the sorted chests.
 
 ## Model one room (variant U, `cells=1`)
 
+> The greymantle standard chunk vault (`vault/README.md`) uses these
+> chest rules in a 12 x 12 vault inside a hall ring, with copper chests in wall slots.
+
 You asked for this (USER): "I would have one large room, not smaller rooms,
 behind the iron doors. Inside would be room with all the chests around the
 outside and maybe the inside could have a second ring if I needed it."
