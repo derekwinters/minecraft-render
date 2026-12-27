@@ -16,14 +16,19 @@ python -m blockrender.style check           # validate; exit 1 on any problem
 python -m blockrender.style --root DIR check   # another root (tests, fixtures)
 ```
 
-Folders in `scenes/` without a `style.toml` are ignored. The repo's
+Folders in `scenes/` without a `style.toml` are ignored. A style has exactly
+one manifest, at the top of its folder: a module in a subfolder (such as
+`cliff-dock/`) is a `[[module]]` table in `scenes/<style>/style.toml` with
+scene paths like `cliff-dock/cliff_dock.py`, never a `style.toml` of its own
+(see R9). The repo's
 styles are `scenes/greymantle/` (the grey stone castle style: every
 greymantle building and structure as a module, standalone ones in subfolders such as `ward-keep/`, `cliff-dock/`, `lighthouse/`, `nether-portal/`, `tavern/`, `apothecary/`, `butcher/`, `apiary/`, `mini-gate/`, `bank/`, `path/` and
 `bridges/stone-arch/`), `scenes/dwarven/` (the dwarven bridge in
 `bridge/`) and `scenes/palespire/` (the stone gothic twin-tower castle and its
-tower in `castle/`), plus the tiny `scenes/examples/` (generic examples rather than a
+tower in `castle/`, the tower hall in `tower_hall/` and the glassmaker, brewery
+and stonemason workshops in `workshops/`), plus the tiny `scenes/examples/` (generic examples rather than a
 build style; the one CI renders on every pull request). The repo's one city is
-`scenes/jarngard/` (Jarngard, the walled-ward city built in the greymantle
+`scenes/jarngard/` (Järngård, the walled-ward city built in the greymantle
 style: ward 1, the proposed logging ward 2 and the wards 1 to 4 site plan).
 `python -m blockrender.style list` shows them all.
 
@@ -37,7 +42,7 @@ style: ward 1, the proposed logging ward 2 and the wards 1 to 4 site plan).
   several modules together; in a city, the city's own layouts (a ward, a site
   plan).
 - **City** (`kind = "city"`): one specific build made in a style, such as
-  Jarngard in the greymantle style. Its folder holds its layouts and the
+  Järngård in the greymantle style. Its folder holds its layouts and the
   scenes that draw them; the buildings stay modules of the style.
 - **Variant** (`[[module.variants]]`): a material or colour alternative of a
   module.
@@ -85,7 +90,7 @@ A city in that style:
 # scenes/jarngard/style.toml
 kind = "city"
 style = "greymantle"
-title = "Jarngard"
+title = "Järngård"
 summary = "The walled-ward city built in the Greymantle style."
 hero = "ward/ward_iso_gate.png"
 
@@ -131,6 +136,13 @@ it.
   folder (scratch, not renders). The render tool records any image no glob
   lists, and `python -m blockrender.tools site-coverage` (a pull request
   check) fails on it ([Render CLI](render-cli.md#every-render-on-the-site-site-coverage)).
+- R9. **No nested manifests.** A `style.toml` anywhere below
+  `scenes/<style>/` (for example `scenes/greymantle/cliff-dock/style.toml`)
+  is read by no tool: its scenes are never rendered, so its images and
+  exports never reach the site, and site-coverage cannot see them either.
+  `discover()`, and so `check` and the render tool, report each one as
+  `<path>: is not read: ...`; move its tables into the style's manifest and
+  delete it. `stray_manifests(root)` lists them.
 
 ## Top level
 
@@ -231,7 +243,7 @@ module's `scene`); it declares only its own files.
 
 ## Cities
 
-A city is one specific build made in a style: Jarngard is a walled-ward city
+A city is one specific build made in a style: Järngård is a walled-ward city
 built in the greymantle style. The style keeps every building and structure
 (its modules, their kits and shared builders); the city's folder
 `scenes/<city>/` holds what belongs to that one build: its layouts (ward
@@ -256,7 +268,7 @@ plans, site plans, proposals), the scenes that draw them and their prose.
 ```python
 from blockrender.style import discover, load, ManifestError
 
-for bp in discover():                 # every scenes/*/style.toml, by (order, slug)
+for bp in discover():                 # every scenes/*/style.toml, by (order, slug); a nested one is a problem
     print(bp.slug, bp.title, bp.hero_ref, bp.kind, bp.style)   # kind 'style' or 'city'
     for g in bp.groups:               # renders first, then modules, in file order
         print(g.kind, g.id, [o.glob for o in g.outputs], [v.id for v in g.variants])

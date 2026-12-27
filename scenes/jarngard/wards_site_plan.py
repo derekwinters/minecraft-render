@@ -1,4 +1,4 @@
-"""Jarngard wards 1 to 4 (greymantle style): a site plan PROPOSAL (flat top-down, plus a low-detail iso).
+"""Järngård wards 1 to 4 (greymantle style): a site plan PROPOSAL (flat top-down, plus a low-detail iso).
 
 Ward 1 is the settled ward (wards/v10_ward.json, read through ward_map.py); wards 2, 3
 and 4 are planned around it on the same 16 x 16 plot grid. This is a plan only: the ward
@@ -182,7 +182,7 @@ VARIANTS = {
     # the clean-rectangle plan (ESTIMATE: this plan; uses USER proposal)
     'rect': dict(
         out='out/wards_site_plan.png',
-        title='Jarngard wards 1 to 4: site plan (proposal)',
+        title='Järngård wards 1 to 4: site plan (proposal)',
         wards=[
             WARD1,
             dict(ward=2, x0=2592, z0=-224, cols=3, rows=4, uses=W2_USES,          # west of ward 1
@@ -213,7 +213,7 @@ VARIANTS = {
     # corner / junction towers come from the ward chunk sets (ward_walls / ward_towers).
     'stagger': dict(
         out='out/wards_site_plan_stagger.png',
-        title='Jarngard wards 1 to 4: core and offshoots (proposal)',
+        title='Järngård wards 1 to 4: core and offshoots (proposal)',
         wards=[
             WARD1,
             # core ward, 4 x 4 like ward 1, directly behind it: chunks 165..168, -10..-7
@@ -503,8 +503,9 @@ def main():
     assert geo.wbox(geo.grid_box)[::2] == (W1_X0, W1_Z0), 'ward 1 grid moved in the ward file'
     check_ward1(plot_rows)
 
+    world = WPT.world_line(geo.w)     # seed and gate position, from the ward file's world block
     for v in VARIANTS.values():
-        site_plan(v, rows, geo)
+        site_plan(dict(v, notes=[world] + v['notes']), rows, geo)
 
     # low-detail iso of the clean-rectangle plan's pads and walls, from outside the gate (north-west)
     wi, (X_LO, X_HI, Z_LO, Z_HI), mods, towers, gates = build(VARIANTS['rect'], ISO_CURTAIN_H, ISO_TOWER_H,
@@ -514,9 +515,9 @@ def main():
         return (X_HI - X + 0.5, y, Z - Z_LO + 0.5)
     labs = [L(t, pt(*p), side=s) for t, p, s in iso_labels(towers)]
     render(wi, iso('front-right'), 'out/wards_site_plan_iso.png',
-           title='Jarngard wards 1 to 4 (proposal): pads and walls from outside the gate',
+           title='Järngård wards 1 to 4 (proposal): pads and walls from outside the gate',
            note='Low detail: plot pads coloured as in the site plan, walls and towers as blocks. '
-                'Seen from the north-west, outside ward 1\'s gate.',
+                'Seen from the north-west, outside ward 1\'s gate.\n' + world,
            labels=labs, style=Style(glow=0.2), scale=ISO_SCALE)
 
 

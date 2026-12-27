@@ -468,7 +468,7 @@ def farmhouse():
     W = max(p.width for p in ps) + 2 * pad
     sheet = Image.new('RGB', (max(W, 1900), th + sum(p.height for p in ps) + 2 * pad), BG)
     d = ImageDraw.Draw(sheet)
-    d.text((pad, 22), 'Worked example: the farmhouse cottage (Jarngard ward 1, plot 3, 2) over the '
+    d.text((pad, 22), 'Worked example: the farmhouse cottage (Järngård ward 1, plot 3, 2) over the '
            'standard vault', font=font(34), fill=INK)
     d.text((pad, 72), 'Its own cellar stair is the core. One scale, north at the bottom, east on the '
            'left. Blue: house walls. Purple: deposit barrel. Red: stair opening.',
@@ -520,7 +520,7 @@ def farmhouse_iso():
 
 # ---------------------------------------------------------------- the standard sheet
 SHEET_RULES = [
-    'Dig every chunk g-9..g-1 before building (Jarngard: Y 84..92, g = Y 93). Vault walk g-6, 4 clear rows.',
+    'Dig every chunk g-9..g-1 before building (Järngård: Y 84..92, g = Y 93). Vault walk g-6, 4 clear rows.',
     'Outer row of each chunk = hall: neighbours join into 2-wide halls on every chunk line.',
     'Ring 1 thick on rows 1 / 14; vault 12 x 12 on rows 2..13; chests 3 high on the Model one room rules.',
     'Core: corner standard (30 double chests, 4 golems), 8 orientations; slide in 2 (36) or 4 / middle (33);',

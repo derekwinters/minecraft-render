@@ -81,3 +81,10 @@ deepslate tile stairs 88, spruce fence 57, stone bricks 33 (+ 10 cracked, 3 moss
 lanterns 19, smooth stone 13, stone-brick stairs 12, deepslate tiles 11, stone-brick
 wall 10, barrels 9, chain 7, oak slab 6, glass pane 6, oak stairs 4, oak fence 4,
 dark oak door 2, chests 2, polished diorite 2, chiseled stone bricks 1, spruce stairs 1.
+
+## Ship options
+
+Eight original ship designs to moor at the crane berth (under the boathouse
+hoist) are a separate module, *Ship options at the crane berth*, with its own
+page, notes (`ship-options.md`) and 3D files (`ships.py`, `ship_kit.py`,
+`ship_options.py`, `export_ships.py`, `test_ships.py`).

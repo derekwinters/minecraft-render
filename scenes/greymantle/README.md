@@ -7,7 +7,7 @@ and deepslate-brick accents and a mantle of deepslate-tile roofs
 here: the walls, gate and buildings on **16 x 16 plot modules**, and the
 standalone buildings and structures in the same stone.
 
-Jarngard, the walled-ward city built in this style, has its own folder,
+Järngård, the walled-ward city built in this style, has its own folder,
 `scenes/jarngard/` ([README](../jarngard/README.md)): the layout of ward 1, the
 proposed logging ward 2 and the wards 1 to 4 site plan. The modules below stay
 here, with the ward file they are placed by (`wards/v10_ward.json`).
@@ -16,7 +16,7 @@ here, with the ward file they are placed by (`wards/v10_ward.json`).
 
 The curtain, its towers and the gatehouse, and the buildings on ward 1's plots. The ward
 is a 4 x 4 grid of plots inside a 4-thick curtain centred on the plot seams, with corner,
-seam and gate towers (the layout and its history are in Jarngard's README).
+seam and gate towers (the layout and its history are in Järngård's README).
 The curtain has the **stone wall
 rail** design (Derek approved it for ward 1, Dec 2026): a parapet corbelled
 1 out on upside-down stairs carrying a continuous stone-brick wall rail in
@@ -131,7 +131,8 @@ files (where it has them) in its own frame:
 - **Watch tower**: a frontier sentry outpost on one plot: a 31-tall stone
   watch tower in a walled yard (`watch-tower/`, a design proposal).
 - **Cliff dock**: a dock, cliff stairway and boathouse on a small cliff in
-  front of the castle (`cliff-dock/`).
+  front of the castle (`cliff-dock/`), with eight ship options to moor at its
+  crane berth (a design study).
 - **Lighthouse**: a tall, skinny round stone lighthouse with a newel (spiral)
   stair all the way up into a small bare glass lantern (no gallery,
   no railing), and a keeper's cottage, on a sea-cliff headland (`lighthouse/`, a
@@ -241,7 +242,7 @@ files (where it has them) in its own frame:
   line; a 1-thick ring seals a 12 x 12 golem vault on the Model one room
   rules, under a stair core that can sit in any corner, slide along a wall
   or go deep. Copper chests sit in wall slots; a deposit barrel can stand
-  anywhere on the building floor. Levels are relative to g (Jarngard:
+  anywhere on the building floor. Levels are relative to g (Järngård:
   g = Y 93, see `../jarngard/README.md`); the farmhouse cottage is the
   worked example.
 
@@ -260,7 +261,7 @@ its ward plot (3, 2).
   cottage is written in Mason too (`farmhouse_ranch/cottage.mason`, rendered
   by `farmhouse_ranch/cottage_mason.py` beside the Python cottage).
 - `ward_scene.py` renders the ward 1 modules on their plots (the whole-ward
-  views are Jarngard's, `scenes/jarngard/ward1_scene.py`); each module page
+  views are Järngård's, `scenes/jarngard/ward1_scene.py`); each module page
   lists the scene that renders it and offers its Litematica, structure-block
   and viewer files.
 - Background and history: `catalog.md` (grid, storey standard, materials and

@@ -915,7 +915,7 @@ with deposit barrels on the main level dropping into the copper chests.
 ## Ward 2: the logging ward (`scenes/jarngard/ward2/`, proposal, Dec 2026)
 
 A 3 x 4 plot ward west of ward 1 on the same grid. It shares ward 1's west curtain, the
-animal farm wall (USER). Builders: `scenes/jarngard/ward2/ward2_kit.py` (Jarngard, the city built in this style), which also adds the acacia,
+animal farm wall (USER). Builders: `scenes/jarngard/ward2/ward2_kit.py` (Järngård, the city built in this style), which also adds the acacia,
 mangrove, pale oak and poplar species to `farm_kit.SPECIES` / `grow`.
 
 | Item | Value |
@@ -947,6 +947,7 @@ constants in `dock.py`).
 | Dock | spruce deck y=63 on piles; walkway 3 wide x 46 long along the cliff foot; **4 slips**, 3 wide x 9 long, between 5 finger piers 2 wide; mooring posts and lanterns; block-hull boats in slips 1 and 3 |
 | Boathouse | 9 x 7 on the clifftop at the stair head: cobble + stone-brick base (3 rows), 2 timber rows, deepslate-tile gable roof (ridge y=79), door facing the stair head, 3-wide loading bay, hoist arm and chain over the cliff edge |
 | Files | renders `out/cliff_dock_*.png`, `cliff_dock.litematic`, `.nbt` tiles, `cliff_dock_viewer.html`, 12810 blocks incl. cliff and water context |
+| Ship options | design study, four original ships at the crane berth under the hoist (west walkway, x 0..22): A cutter 13 x 5, B cog 17 x 9, C longship 23 x 5, D three-masted carrack 27 x 9, and between C and D (Derek's ask) E castled war galley 25 x 7 and F two-masted caravel 26 x 7, and Derek's pick (F body, E sail) as G1 (one square sail) and G2 (two square sails); renders `out/ship_options_*.png`, one `ship_<k>.litematic` and viewer each (`ships.py`, `ship_options.py`, `export_ships.py`) |
 
 ### Lighthouse (`scenes/greymantle/lighthouse/`)
 

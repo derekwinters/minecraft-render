@@ -1,4 +1,4 @@
-# Jarngard: the walled-ward city built in the greymantle style (kind = "city"). Every
+# Järngård: the walled-ward city built in the greymantle style (kind = "city"). Every
 # building in it is a greymantle module (scenes/greymantle/style.toml); this manifest
 # holds the city's own layouts: ward 1 (the settled layout, the greymantle ward file
 # scenes/greymantle/wards/v10_ward.json), the proposed logging ward 2 and the wards 1 to 4
@@ -8,8 +8,8 @@
 # Spec: docs/tools/style-manifest.md ("Cities").
 kind = "city"
 style = "greymantle"
-title = "Jarngard"
-summary = "The walled-ward city built in the Greymantle style: ward 1's settled layout of greymantle buildings on 16 x 16 plots inside its curtain, the proposed logging ward 2 and the site plan for wards 1 to 4."
+title = "Järngård"
+summary = "The walled-ward city built in the Greymantle style: ward 1's settled layout of greymantle buildings on 16 x 16 plots inside its curtain, the proposed logging ward 2 and the site plan for wards 1 to 4. World seed -4821082468418235260; the gate faces north at X 2679, Y 93, Z -225 (gate plot chunk 167, -14; ward 1 plots X 2640..2703, Z -224..-161)."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
