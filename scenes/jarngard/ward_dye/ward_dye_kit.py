@@ -3,8 +3,7 @@
 A 3 x 4 plot ward for everything made with dye (USER, Dec 2026: wool, banners, carpets,
 beds, stained glass, terracotta): a dye garden across the front row, 16 small sheep pens
 on the west two columns, the Dyehouse on two plots of the east column and the Kiln house
-on the back-east corner plot. Its place in Järngård is not chosen (USER: "Ignore placement
-for now"), and no ward number is assigned yet, so it is drawn in its own design frame.
+on the back-east corner plot. Its place in Järngård is not chosen (USER), and no ward number is assigned yet, so it is drawn in its own design frame.
 
 Frame: x 0..47 across the front (+x = east), y up (walking level g = 9 = world Y 93, as
 ward 1), z 0..63 into the ward (+z = south, the gate faces north). The curtain, its corner
@@ -15,12 +14,12 @@ are centred on the corner seam points (x -4..3 / 44..51, z -4..3 / 60..67) and t
 gatehouse stands on the front wall, centred on plot (1, 0) (x 24). The geometry tests
 read these from the built World, not from these notes.
 
-Derek's rule (USER, verbatim): "I want there to be room around the buildings so even when
-they are in the corner, they are not touching the wall or the corner towers." Every
+The clearance rule (USER): buildings keep open space round them, even in a corner, and
+never touch the curtain or the corner towers. Every
 building keeps WALL_CLEARANCE open blocks to the curtain's inner face and to every tower,
 and no cellar reaches under them; the sheep pens follow the same rule.
 
-Source tags: USER (Derek), PLAN (the agreed plan v3), FILE / CODE (ward 1's data and
+Source tags: USER (the player), PLAN (the agreed plan v3), FILE / CODE (ward 1's data and
 kits), COUNT (derived), ESTIMATE (a proposal made here).
 """
 import copy
@@ -43,7 +42,7 @@ import kiln_house_kit as KK                           # noqa: E402
 WARD = 'v10_ward'           # FILE: ward 1's ward file: plot size, curtain spec and variant, towers
 PLOT = 16                   # USER: 16 x 16 plots
 BORDER = 2                  # USER: 2-block plot border (4-wide lanes)
-PLOTS = (3, 4)              # USER: "make the ward 3x4"
+PLOTS = (3, 4)              # USER: 3 x 4 plots
 GATE_PLOT = (1, 0)          # PLAN: the gatehouse centred on the front wall (x 24)
 WALL_CLEARANCE = DK.WALL_CLEARANCE   # ESTIMATE (USER rule): open blocks between a building and
 #                             the curtain's inner face or a tower
@@ -81,8 +80,8 @@ WALK_W = 4                  # USER: 4-wide walkway down the middle
 PEN_IN_X = 9                # COUNT: (26 - 4 fences - 4 walkway) / 2 = 9 inside across
 PEN_PITCH = 5               # COUNT: fences every 5, 4 inside along z: 8 pens from z 18 to z 58
 PENS_PER_ROW = 8            # USER: 16 colours, two rows of 8
-# The "double gate" is an airlock (USER, verbatim: "double gate is the lock style entrance. so I
-# can close one before opening another, in case a sheep follows me out."). One vestibule is shared
+# The double gate is an airlock (USER): each pair of pens shares a lock-style entrance, so one
+# gate can be closed before the next is opened and no sheep follows you out. One vestibule is shared
 # by two neighbouring pens: on the fence between them, at the walkway, 1 wide x 2 deep inside
 # (ESTIMATE), with ONE outer gate on the walkway fence and an inner gate into each of the two pens.
 # It costs each pen 2 cells (its inner gate and the fence beside it); a 1 x 1 vestibule would cost
@@ -91,7 +90,7 @@ PENS_PER_ROW = 8            # USER: 16 colours, two rows of 8
 VESTIBULE = (1, 2)          # ESTIMATE: inside, wide (along z) x deep (along x, into the row)
 FENCE = 'spruce_fence'
 FENCE_GATE = 'spruce_fence_gate'
-PEN_SHEEP = 2               # ESTIMATE: sheep drawn per pen (Derek: 2 to 8 per colour)
+PEN_SHEEP = 2               # ESTIMATE: sheep drawn per pen (USER: 2 to 8 per colour)
 PEN_LAMPS_EVERY = 2         # ESTIMATE: a lantern on the walkway fence post of every 2nd divider
 #                             (the dividers without a vestibule)
 

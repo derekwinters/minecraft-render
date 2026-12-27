@@ -18,9 +18,8 @@ rows, and keeps everything made with dye in one building:
 - the **16 banners** hung over the west lane in the colour order, the ward's
   shop sign.
 
-Derek (USER, verbatim): "I want there to be room around the buildings so even
-when they are in the corner, they are not touching the wall or the corner
-towers." So the building, roof included, stops `WALL_CLEARANCE` = 2 open blocks
+Rule (USER): buildings keep open space round them, even in a corner, and never
+touch the curtain or the corner towers. So the building, roof included, stops `WALL_CLEARANCE` = 2 open blocks
 short of the east curtain's inner face (ESTIMATE for the number; the rule is
 USER), and the cellar stays under the building, never under the curtain. The
 two plots' usable area is 12 x 28 (ward x 34..45, z 18..45); the Dyehouse uses
@@ -150,14 +149,14 @@ loft, 7 copper chests, 7 golems, 7 deposit barrels, 35 hoppers.
 
 `python scenes/greymantle/dyehouse/export_dyehouse.py` writes
 `out/dyehouse/dyehouse.litematic`, `dyehouse.nbt`, `dyehouse_viewer.html` and
-`dyehouse_placement.txt`. The ward has no world site yet (USER: "Ignore
-placement for now"), so the files are in the **module frame**: X and Z count
+`dyehouse_placement.txt`. The ward has no world site yet (its placement is
+open, USER), so the files are in the **module frame**: X and Z count
 from the building's north-west corner, Y is world Y. The paste corner is
 **X -1, Y 84, Z 0** (the banners hang one block west of the wall; the cellar
 floor slab is Y 84); box 11 x 25 x 28; 3503 blocks. Not exported (entities,
 place by hand): 7 copper golems and 115 item frames.
 
-## Decisions (open estimates for Derek)
+## Decisions (open estimates to confirm)
 
 - **2 open blocks** to the curtain and towers (`WALL_CLEARANCE`); the roof is
   flush with the walls so no eave crosses the gap.

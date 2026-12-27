@@ -1,9 +1,8 @@
 """Dyehouse (Färgargården, the dye ward of Järngård): the build itself (constants + build()).
 
 A greymantle stone workshop on TWO merged plots of the dye ward, (2, 1) + (2, 2): the
-east column, the middle two rows. Derek (Dec 2026): "I want there to be room around the
-buildings so even when they are in the corner, they are not touching the wall or the
-corner towers." So the building, roof included, stops WALL_CLEARANCE blocks short of
+east column, the middle two rows. Rule (USER): buildings keep open space round them,
+even in a corner, and never touch the curtain or the corner towers. So the building, roof included, stops WALL_CLEARANCE blocks short of
 the east curtain's inner face: it stands on 10 x 28 (ward x 34..43, z 18..45) of the two
 plots' usable 12 x 28, and its cellar stays under the building.
 
@@ -12,7 +11,7 @@ plots' usable 12 x 28, and its cellar stays under the building.
     partition, the TEXTILE HALL (looms, a crafting table, the stair to the loft). Seven
     deposit barrels stand over the cellar's seven copper chests. No plain chest stands on
     this floor (golem rule: the drop room holds barrels only).
-  * CELLAR (walking Y 87): the project's golem cellar model ("one room": GOLEM_VARIANTS.md,
+  * CELLAR (walking Y 87): the project's golem cellar model (the one-room variant: GOLEM_VARIANTS.md,
     golem_house.u1_room) fitted to the building: one room behind an iron door, chests
     3 high over a sunken strip, solid pillars in the corners and between the bays, one
     copper chest + copper golem per bay fed by a straight 5-hopper column from its deposit
@@ -28,7 +27,7 @@ THE MODULE FRAME: x 0..9 across the front gable (east in game), z 0..27 into the
 building (south), y = world Y (walking level 93, pad Y 92). In the dye ward's design
 frame the module sits at x + 34, z + 18 (ward_dye/ward_dye_kit.py places it).
 
-Source tags: USER (Derek), PLAN (the agreed ward plan), MODEL (the golem cellar model in
+Source tags: USER (the player), PLAN (the agreed ward plan), MODEL (the golem cellar model in
 golem_house.py / GOLEM_VARIANTS.md), COUNT (derived), ESTIMATE (a proposal made here).
 """
 import os
@@ -60,7 +59,7 @@ def nice(c):
 # ---------------------------------------------------------------- footprint (ward frame -> module frame)
 WARD_X0, WARD_Z0 = 34, 18   # PLAN: the module's -x / -z corner in the dye ward's design frame
 #                             (usable edge of plots (2, 1) + (2, 2): x 34, z 18)
-WALL_CLEARANCE = 2          # ESTIMATE (USER rule "not touching the wall or the corner towers"):
+WALL_CLEARANCE = 2          # ESTIMATE (the rule is USER: clear of the curtain and towers):
 #                             open ground kept between any part of a building and the curtain's
 #                             inner face (ward x 46) or a tower
 W = 10                      # COUNT: ward x 34..43 = usable x 34..45 less WALL_CLEARANCE (x 44..45)
@@ -102,14 +101,14 @@ STAIR_U = (2, 6)            # MODEL (vestibule stair, turned): 5 treads x 2..6 a
 STAIR_V = 1                 #   at z 1, g-6 .. g-2, climbing +x to the landing (7, 1) at g
 VEST_WALL_Z = 2             # MODEL: 1-thick vestibule wall at z 2 (x 1..8), iron door at x 1
 IRON_DOOR = (1, 2)
-HIGH = 3                    # MODEL (USER "3 high with spacers"): chests 3 high over a sunken strip
+HIGH = 3                    # MODEL (USER: 3 high with spacers): chests 3 high over a sunken strip
 LOW = CELLAR - 1            # MODEL: bottom chest one row down
 BAND, CORNICE = CELLAR + 2, CELLAR + 3   # MODEL: frame band g-4, trim course g-3
 RUN_Z = (6, 25)             # COUNT: the long-wall runs, z 6..25 (20 cells each)
 BAY_COLS = 3                # ESTIMATE: 3 double-chest columns (9 chests) per bay, within the
 #                             golems' ~10-chest check (RESEARCH in GOLEM_VARIANTS.md)
 # Spacer pillars: the model puts one between every two columns. With the cellar kept under the
-# building (Derek's clearance rule) a long wall holds 20 cells, so a pillar goes between the BAYS
+# building (the clearance rule) a long wall holds 20 cells, so a pillar goes between the BAYS
 # (every 3 columns) instead: 3 x 3 columns + 2 pillars = 20 (ESTIMATE, see README).
 BACK_RUN = (3, 6)           # COUNT: back wall run x 3..6 at z 26 (2 columns, the inputs bay)
 CORNERS = ((1, 26), (2, 26), (8, 26), (7, 26), (8, 3), (8, 4), (8, 5), (1, 5))   # MODEL: corner

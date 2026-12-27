@@ -7,7 +7,7 @@ Writes OUT_DIR/kiln_house.litematic, kiln_house.nbt, kiln_house_viewer.html and 
 (default OUT_DIR out/kiln_house). The files hold the building with its cellar, without the
 grass round it.
 
-The dye ward has no world site yet (USER: "Ignore placement for now"), so the files are in
+The dye ward has no world site yet (its placement is open, USER), so the files are in
 the MODULE FRAME: X and Z count from the building's north-west corner (its door faces north,
 -Z), Y is world Y (walking level Y 93). In the dye ward's design frame the north-west corner
 is at x 34, z 50; once the ward has a site, the paste corner is that point's world X, Z and

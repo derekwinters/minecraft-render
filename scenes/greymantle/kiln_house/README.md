@@ -9,9 +9,8 @@ fires everything the dye ward smelts:
 - clay to **terracotta**, terracotta to **glazed terracotta**;
 - cactus to **green dye**.
 
-Derek (USER, verbatim): "I want there to be room around the buildings so even
-when they are in the corner, they are not touching the wall or the corner
-towers." The plot's usable 12 x 12 is ward x 34..45, z 50..61; the east
+Rule (USER): buildings keep open space round them, even in a corner, and never
+touch the curtain or the corner towers. The plot's usable 12 x 12 is ward x 34..45, z 50..61; the east
 curtain's inner face is x 46, the back curtain's z 62, and the back-east corner
 tower's west and north faces x 44 and z 60. Keeping `WALL_CLEARANCE` = 2 open
 blocks (ESTIMATE; the rule is USER) from all of them leaves **10 x 8** (ward
@@ -104,7 +103,7 @@ x + 34, z + 50.
 cellar's floor slab is Y 79); 1308 blocks. Not exported: 54 item frames
 (entities, place by hand).
 
-## Decisions (open estimates for Derek)
+## Decisions (open estimates to confirm)
 
 - **No golems here.** A 10 x 8 room is too small for the golem model's copper
   chests, golems and walking strip, so the cellars are **hand-sorted**, two

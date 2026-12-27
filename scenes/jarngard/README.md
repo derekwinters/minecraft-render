@@ -153,8 +153,7 @@ ward 2. Ward 1's ward file is unchanged. Details, sources and the open points ar
 ## Färgargården: the dye ward (proposal)
 
 `ward_dye/` (Dec 2026, a proposal) plans a 3 x 4 plot ward for everything made with dye.
-Its place in Järngård and its ward number are not chosen yet (USER: "Ignore placement for
-now"), so it is drawn in its own frame. The front row is a dye garden of 2 x 8 strips;
+Its place in Järngård and its ward number are not chosen yet (USER), so it is drawn in its own frame. The front row is a dye garden of 2 x 8 strips;
 the west two columns behind it hold 16 sheep pens, one per colour, either side of a
 4-wide walkway; the east column holds the greymantle **Dyehouse** (two plots: dye room,
 textile hall, a golem-sorted cellar with one column of dye, wool and concrete per colour,

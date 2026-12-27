@@ -1,5 +1,5 @@
 """Färgargården (dye ward) checks, read from the built World: the curtain's inner faces and
-the corner towers where the kits put them; Derek's clearance rule (every building and the
+the corner towers where the kits put them; the clearance rule (every building and the
 sheep pens keep WALL_CLEARANCE open blocks to the curtain and every tower above ground, and
 no cellar reaches under them); 16 pens, one per colour, in the colour order, with their
 an airlock vestibule (outer gate, vestibule, inner gate) for every pen; the 12 garden strips.

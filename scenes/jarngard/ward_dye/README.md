@@ -2,30 +2,28 @@
 
 A PROPOSAL (Dec 2026) for a Järngård ward that holds everything made with dye
 (USER: wool, banners, carpets, beds, stained glass, terracotta). Its place in
-Järngård is **not chosen** (USER: "Ignore placement for now"), and it has no
+Järngård is **not chosen** (USER), and it has no
 ward number yet, so it is drawn in its own design frame. Its buildings are
 greymantle modules: the **Dyehouse** (`scenes/greymantle/dyehouse/`) and the
 **Kiln house** (`scenes/greymantle/kiln_house/`).
 
-- **Size**: 3 x 4 plots of 16 x 16, 48 x 64 (USER: "make the ward 3x4"),
+- **Size**: 3 x 4 plots of 16 x 16, 48 x 64 (USER),
   inside ward 1's greymantle curtain (4 thick on the outer plot seams) with
   its four 8 x 8 corner towers and the gatehouse on the front wall, centred on
   plot (1, 0). No seam towers are drawn (ESTIMATE: none were asked for, and
   without them the west pens and the east buildings have a straight wall to
   clear).
-- **Front row (plots (0..2, 0)) — the dye garden** (USER: "move the farm plots
-  to the bottom 3x1"): 2 x 8 strips (USER) either side of a 4-wide path from
+- **Front row (plots (0..2, 0)) — the dye garden** (USER): 2 x 8 strips (USER) either side of a 4-wide path from
   the gate: rose bush, beetroot, sunflower, peony, lilac, cactus and cocoa on
   jungle logs (the plants that regrow), then 5 spare strips; composters and
   two lantern posts on the back edge.
-- **West two columns, rows 1..3 (2 x 3 plots) — the sheep pens** (USER: "a 2x3
-  chunk section for sheep"): 16 pens, one per colour, two rows of 8 either side
+- **West two columns, rows 1..3 (2 x 3 plots) — the sheep pens** (USER, a 2 x 3
+  plot section): 16 pens, one per colour, two rows of 8 either side
   of a 4-wide walkway down the middle that opens straight onto the lane, each
   pen **9 x 4 inside** with an **airlock entrance** (below), a water cauldron
-  and 2 sheep drawn in each pen (Derek keeps 2 to 8), lanterns on the walkway
+  and 2 sheep drawn in each pen (2 to 8 kept, USER), lanterns on the walkway
   fence posts.
-- **East column** (USER: "move the kiln house above the dye house", i.e. at the
-  back): the **Dyehouse** on plots (2, 1) + (2, 2) and the **Kiln house** on
+- **East column** (USER: the kiln house behind the dye house): the **Dyehouse** on plots (2, 1) + (2, 2) and the **Kiln house** on
   the back-east corner plot (2, 3).
 
 Colour order everywhere (USER): white, light gray, gray, black, brown, red,
@@ -33,9 +31,8 @@ orange, yellow, lime, green, cyan, light blue, blue, purple, magenta, pink.
 
 ## The clearance rule
 
-Derek (USER, verbatim): "I want there to be room around the buildings so even
-when they are in the corner, they are not touching the wall or the corner
-towers." Every building keeps `WALL_CLEARANCE` = 2 open blocks
+Rule (USER): buildings keep open space round them, even in a corner, and never
+touch the curtain or the corner towers. Every building keeps `WALL_CLEARANCE` = 2 open blocks
 (ESTIMATE for the number) to the curtain's inner face and to every tower, and
 no cellar reaches under the curtain or a tower; the pen fences keep `FENCE_CLEARANCE` = 2. `test_ward_dye.py` measures it
 on the built World (Chebyshev gap, in blocks of air between the two):
@@ -48,9 +45,9 @@ on the built World (Chebyshev gap, in blocks of air between the two):
 
 ## The sheep pens and their airlocks
 
-Derek (USER, verbatim): "double gate is the lock style entrance. so I can
-close one before opening another, in case a sheep follows me out." So the
-"double gate" is an airlock, not two gates side by side. One **vestibule** is
+Each pair of pens shares a lock-style entrance (USER), so one gate can be
+closed before the next is opened and no sheep follows you out: an airlock, not
+two gates side by side. One **vestibule** is
 shared by two neighbouring pens, on the fence between them at the walkway:
 
 ```
@@ -95,7 +92,7 @@ is left.
   the curtain's inner face x 1), the apron is gone, and 8 pens at pitch 5 run
   from z 18 to z 58: **9 x 4 inside**, only the one corner near the tower cut
   back. (A first version of this PR kept the 2-block building rule for the
-  fences and the apron, and came out at 9 x 3; Derek's airlock note replaced
+  fences and the apron, and came out at 9 x 3; the airlock entrance replaced
   its 2-wide gates.)
 - **The garden strips moved back one**, z 5..12 instead of z 4..11: the
   gatehouse's inner face stands at z 4 for x 17..30, and two strips sat in

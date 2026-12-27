@@ -140,8 +140,8 @@ def main():
            clip=H.clip({'x': (28, 53), 'z': (12, 68), 'y': (g - 2, None)}),
            title=f'Färgargården: the east column, {K.WALL_CLEARANCE}-block clearance to the curtain and the corner tower',
            note=('Red dashes: the open gap, measured from the building\'s outermost block (wall, roof, chimney) to the '
-                 'curtain\'s inner face or the tower.\nUSER: "I want there to be room around the buildings so even when '
-                 'they are in the corner, they are not touching the wall or the corner towers." Clearance '
+                 'curtain\'s inner face or the tower.\nRule: buildings keep open space round them, even in a corner, and never '
+                 'touch the curtain or the corner towers. Clearance '
                  f'{K.WALL_CLEARANCE} = ESTIMATE.'),
            scale=CLEAR_SCALE, style=st, compass=rose)
 
@@ -164,8 +164,8 @@ def main():
     render(tw, iso('front-right', pitch=50), f'{OUT}/ward_dye_pens.png', labels=pl,
            clip=H.clip({'x': (-3, 31), 'z': (14, 34), 'y': (g - 2, g + 3)}),
            title='Färgargården: the sheep pens\' front end, with the airlock gates (from the north-west)',
-           note=('USER: "double gate is the lock style entrance. so I can close one before opening another, in case a '
-                 'sheep follows me out."\nOne vestibule per two neighbouring pens: outer gate from the walkway, close it, '
+           note=('Each pair of pens shares a lock-style entrance, so one gate can be closed before the next is opened.\n'
+                 'One vestibule per two neighbouring pens: outer gate from the walkway, close it, '
                  f'then the inner gate into either pen. Pens {K.PEN_IN_X} x {K.PEN_PITCH - 1} inside, '
                  f'fences x {K.PEN_X[0]}..{K.PEN_X[1]}, z {pg["z_f"][0]}..{pg["z_f"][-1]}, '
                  f'{K.FENCE_CLEARANCE} clear of the curtain and the towers.'),

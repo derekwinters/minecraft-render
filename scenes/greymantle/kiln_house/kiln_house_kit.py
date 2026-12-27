@@ -2,8 +2,8 @@
 
 A small greymantle stone workshop on the dye ward's back-east corner plot (2, 3), where
 the glass, the terracotta, the glazed terracotta and the green dye (smelted cactus) are
-fired. Derek (Dec 2026): "I want there to be room around the buildings so even when they
-are in the corner, they are not touching the wall or the corner towers." The plot's
+fired. Rule (USER): buildings keep open space round them, even in a corner, and never
+touch the curtain or the corner towers. The plot's
 usable 12 x 12 is ward x 34..45, z 50..61; the east curtain's inner face is x 46, the back
 curtain's z 62 and the back-east corner tower's west and north faces x 44 and z 60. Keeping
 WALL_CLEARANCE open blocks from all of them leaves 10 x 8 (ward x 34..43, z 50..57), roof
