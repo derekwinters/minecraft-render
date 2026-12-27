@@ -94,15 +94,17 @@ class Labels(unittest.TestCase):
         self.assertEqual(len(iso), len([lb.text for lb in views['iso'].labels]))   # no label twice
 
     def test_the_greymantle_bakery_from_its_yaml(self):
-        """Written YAML first: built from the .mason.yaml with no script, and
-        the view from behind for the bakehouse's chimney at the back."""
+        """Written YAML first: built from the .mason.yaml with no script, the
+        view from behind for the bakehouse's chimney at the back, and its
+        furnished rooms cut away."""
         path = os.path.join(GREY, 'bakery', 'bakery.mason.yaml')
         self.assertEqual(sources(os.path.dirname(path)), [path])
         b = load(path)
         s = settings(b.path)
         self.assertEqual(s.name, 'bakery_mason')
         views = {v.name: v for v in select(plan(b, s), s.views)}
-        self.assertEqual(list(views), ['iso', 'rear', 'front', 'section'])
+        self.assertEqual(list(views), ['iso', 'rear', 'front', 'section', 'rooms', 'rooms_bakehouse', 'rooms_plan',
+                                       'rooms_upstairs'])   # furnished: its rooms too (furniture.py)
         rear = {lb.text for lb in views['rear'].labels}
         self.assertTrue(any(t.startswith('bakehouse chimney: back') for t in rear))
 

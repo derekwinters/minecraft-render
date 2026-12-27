@@ -179,8 +179,9 @@ files (where it has them) in its own frame:
   stone shop with polished diorite quoins, a loft under a steep slate gable
   lit by a dormer, a door hood on posts and a shop window, and against its
   east wall a lower brick bakehouse under a hipped roof, its chimney stack
-  at the back with the oven's fire in its foot; barrels and hay before it
-  (`bakery/bakery.mason.yaml` and its `.mason` twin, a proposal; sizes
+  at the back over a domed brick oven; inside, written in the YAML too, a
+  counter, a window of cakes and the baker's loft, a hanging sign and a
+  banner outside; barrels and hay before it (`bakery/bakery.mason.yaml` and its `.mason` twin, a proposal; sizes
   estimates except the plot rules).
 - **Mini gate between wards**: ward 1's east curtain kept as the wall between
   ward 1 and a new ward 2, pierced by a small gate on a plot seam, so the

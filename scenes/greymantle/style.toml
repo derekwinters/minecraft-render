@@ -568,9 +568,13 @@ title = "Bakery in Mason (a new greymantle building, written in YAML first)"
 scene = "bakery/bakery.mason.yaml"
 outputs = [
   { glob = "out/bakery_mason_iso.png", caption = "The Mason bakery, written in YAML: the stone shop with its quoins, loft dormer, door hood and shop window, the brick bakehouse against its east wall, barrels and hay before it; each label quotes its line of bakery.mason.yaml" },
-  { glob = "out/bakery_mason_rear.png", caption = "From behind: the bakehouse's chimney stack 3 wide on its back wall, the oven's fire in its foot" },
+  { glob = "out/bakery_mason_rear.png", caption = "From behind: the bakehouse's chimney stack 3 wide on its back wall, over the oven inside" },
   { glob = "out/bakery_mason_front.png", caption = "Front elevation with rulers: the shop's ridge at y 12, the dormer, the door at x 4 under its hood, the bakehouse's hip at y 6" },
-  { glob = "out/bakery_mason_section.png", caption = "Cut through the middle, seen from the front: the shop and its loft over a spruce floor, the doorway into the bakehouse" },
+  { glob = "out/bakery_mason_section.png", caption = "Cut through the middle, seen from the front: the shop and its loft over a spruce floor, the doorway into the bakehouse, the oven's fire" },
+  { glob = "out/bakery_mason_rooms.png", caption = "Inside the shop, its front and left walls and ceiling cut away: the counter with its candles and cake, the window of cakes, the flour barrel and baker's board, the hanging lantern; each label quotes its furniture line" },
+  { glob = "out/bakery_mason_rooms_bakehouse.png", caption = "Inside the bakehouse: the domed brick oven at the chimney's foot, its fire in the arched mouth, a flour barrel with a lantern on it" },
+  { glob = "out/bakery_mason_rooms_upstairs.png", caption = "The baker's loft cut out on its own: the red bed, the chest and its lantern, the ladder coming up" },
+  { glob = "out/bakery_mason_rooms_plan.png", caption = "Plan of the shop and bakehouse, cut at floor +2" },
 ]
 exports = [
   { glob = "out/bakery_mason_3d/bakery_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },

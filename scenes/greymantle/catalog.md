@@ -698,10 +698,11 @@ scenes/greymantle/bakery/bakery.mason.yaml`.
 | Shop | **7 x 6** at local x 2..8, z 5..10: one storey 4 clear (CLEAR) + a loft with a knee wall 2 high under a steep slate gable along x (ridge g+12); body stone bricks weathered on a cobblestone base course, spruce floors |
 | Accents | light colourway: quoins = A (polished diorite), long and short in courses of 2; sills and lintels the theme's trim (polished diorite) |
 | Openings | dark oak door at x 4 under a spruce door hood 3 wide, 2 deep on two posts; shop window 2 wide at x 6..7 and one in the west wall, 2 tall (WIN_H); a dormer over the front for the loft |
-| Bakehouse | **5 x 6** at x 9..13 against the shop's east wall, front in line: one room 4 tall of bricks on a cobblestone foot, stone brick corners, stone brick floor, low hipped slate roof (ridge g+6); a doorway through the shared wall, a window to the street; a brick chimney stack 3 wide on its back wall to g+8, capped with stone brick slabs, the oven's fire in its foot |
+| Bakehouse | **5 x 6** at x 8..12 against the shop's east wall, front in line: one room 4 tall of bricks on a cobblestone foot, stone brick corners, stone brick floor, low hipped slate roof (ridge g+6); a doorway through the shared wall, a window to the street; a brick chimney stack 3 wide on its back wall to g+8, capped with stone brick slabs |
 | Yard | barrels (flour) and hay (grain) 2 x 2 at x 11..12, z 2..3 before the bakehouse; a lantern post at x 7, z 1 by the dirt path to the shop door |
-| Not yet | a brick oven dome inside, the counter and sign, a flour hoist, rooms and decor |
-| Renders | `out/bakery_mason_iso.png`, `_rear`, `_front`, `_section`; viewer and schematics in `out/bakery_mason_3d/` |
+| Rooms (`furniture:`, `sign:`) | bakehouse: brick oven 3 x 2, 3 rows, across the back wall at the chimney's foot (x 9..11, z 8..9), a lit fire in its arched mouth, a dome of brick stairs, on polished andesite; a flour barrel with a lantern. Shop: window display of barrels with cakes (x 6..7, z 6), spruce counter 3 long with candles and a cake (x 4..6, z 8), flour barrel and crafting table behind, a lantern hanging from the loft floor. Loft: red bed, chest, a lantern on it, the ladder up in the back left corner. Outside: a spruce hanging sign on a fence bracket at x 8, a red banner on the bakehouse at x 11 |
+| Not yet | a flour hoist |
+| Renders | `out/bakery_mason_iso.png`, `_rear`, `_front`, `_section`, `_rooms`, `_rooms_bakehouse`, `_rooms_upstairs`, `_rooms_plan`; viewer and schematics in `out/bakery_mason_3d/` |
 
 ## Farm and pen modules (`farm_kit.py`, listed in `kit.modules()`)
 

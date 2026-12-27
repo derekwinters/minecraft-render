@@ -437,6 +437,8 @@ Python traceback; `--debug` shows it.
 | `dormers` | `dormers: 2 at the front` | Optional. Small gabled windows standing out of the roof's slope over that wall (`front`, `back`, or for a ridge front to back, `left` and `right`; left out, `front`), lighting a half storey: each 3 wide, its window as tall as the knee wall and one row more, its roof the roof's block, its walls the walls upstairs' block, its window the windows line's block (or the theme's). `dormers: 2 at the front, 1 at the back` puts them on both slopes. Spread along the wall in equal shares. Needs `2 tall upstairs` (or any half storey) on the box line and a gable roof. `dormer:` is `dormers:`. |
 | `tower` | `tower: front left, 3 wide, 3 storeys` | Optional. A square of the box in one corner (`front left`, `front right`, `back left` or `back right`) rising through the roof: `3 wide` along both sides, and its storeys counted from the ground, more than the box's. It has the walls of the storeys above the ground one, the box's corners and floor, windows by the windows line, and a hip roof of the roof's block; `spire` gives it a spire of the roof's block instead (`tower: front left, 3 wide, 3 storeys, spire`), on a tower of odd width. Several corners raise one in each, all alike (`tower: front left and back right, 3 wide, 3 storeys`; `every corner`, `each corner` or `all four corners` for the four; `the front corners`, `the back corners`, `the left corners` or `the right corners` for a pair), with a block of the box between two on one side. `outside` stands it beside the box instead, against the side wall at that corner, its front (or back) in line with the box's, from the ground up with walls of its own and a doorway into the house on each of the box's storeys (`tower: front left, 5 wide, 3 storeys, outside, spire`; `beside the box` is the same). `standing out` stands each tower a block out of both walls instead, from the ground, the box's corner in its middle (`tower: every corner, 3 wide, 4 storeys, standing out`; `sticking out` and `standing proud` are the same), with a block of the wall beside it; `standing 2 out` stands it 2 out of both walls, and `2 out at the front` (`at the back`, `at the sides`) out of those walls by their own amount, the rest by the standing out's (`tower: every corner, 5 wide, 31 tall, standing 1 out, 2 out at the front, crenellated`; `flush at the sides` for none), a block of the wall between two; towers standing out go with storeys set back, rising from the ground beside the tiers; `crenellated` gives a tower a flat top with merlons on its rim in place of a roof (`battlemented`, `castellated` the same); `stone brick coping` caps each merlon with a slab of that block (`coping` alone: the walls' slab); `merlons on even blocks` stands its merlons on the site's even blocks, as the roof line's; `crenellated on polished diorite corbels` stands the top's parapet a block out all round on a course of those stairs in its top row, the merlons on it (`crenellated on corbels`: the walls' stairs; on a box's tower or a wall run's, not a turret). `solid` fills a tower with its walls' block from its foot to its top, no rooms or windows inside, its spire or hip roof solid too (`tower: every corner, 5 wide, 31 tall, standing out, crenellated, solid`; in a corner, from over the box; not outside the box or corbelled). A tower's height may be said in rows from its foot in place of storeys (`tower: every corner, 3 wide, 23 tall, standing out, crenellated`; `23 high`, `23 rows tall` the same): its storeys are the box's, as many as reach that row, the last cut off there; in a corner, outside or standing out, more rows than the box's walls. `corbelled` hangs a turret off the corner instead, a bartizan: a block out of both walls, its walls as many rows as `6 tall` says, half under the eaves and half over, on a ring of corbels of the walls' stairs (`tower: the front corners, 3 wide, 6 tall, corbelled, spire`; `on corbels` and `corbelled out` are the same; `on deepslate brick corbels` or `corbelled on deepslate bricks` names their block).  On a wall run, towers stand along the wall from the ground: in a ring's corners (`every corner`, `front left`), in the middle of a side (`left`, `back`; a side alone is its middle), in the middle of a straight run (`middle`) or at its ends (`both ends`, `left end`, `right end`), flush with the field face or `standing 2 out` of it (`standing out` is 1), each storey as tall as the wall with a floor at its top, the walk going through by a doorway; a tower in the middle of a side reaches from the field face (or as far out as it stands) to the inner face, any other is square. A wall run may say `tower:` more than once, each line a set of towers of their own size (`tower: every corner, 8 wide, 2 storeys, standing 2 out, crenellated` and `tower: left, back and right, 4 wide, 2 storeys, standing 2 out`). `battered` rings each tower of the line with a batter from the ground, as the walls line's (`battered 1 high`: a ring of stairs alone, the greymantle corner towers' base batter); on a box, for a tower standing out or outside. |
 | `chimney` | `chimney: left, stone bricks, with a hearth` | Optional. A one-block column outside the box, from the ground to 2 blocks above the top of the roof: against the middle of a wall (`left`, `right`, `back` or `front`), or beside a side wall at one corner (`front left`, `front right`, `back left` or `back right`). `with a hearth` (or `with a fireplace`) puts a fire in the wall at floor level, in front of a chimney in the middle of a wall. `inside` stands the stack in the room instead, a block in from both walls at a corner (`chimney: inside, back right, bricks, with a hearth`), up through every floor and the roof; its hearth is a fire in its foot. `inside` with a wall (`chimney: inside, right, 2 wide, with a hearth`) stands it in the room against that wall's middle instead, a chimney breast, the wall behind it carried up with it through the roof. `3 wide` makes a chimney in the middle of a wall a stack that many blocks along it (`chimney: left, stone bricks, 3 wide, with a hearth`; `across` is the same), its hearth in front of the middle block. `1 back of the middle` moves a chimney in the middle of a wall along it, as on the door line (`chimney: left, stone bricks, 3 wide, 1 back of the middle`). `capped` puts a slab of the chimney's block on top of every column (`capped with deepslate bricks`: a slab of that; `with a cap` is the same), and `1 above the ridge` stops the stack 1 block above the roof's top in place of 2 (`over the roof` is the same). Left out, the block is the theme's (plain: bricks). |
+| `furniture` | `furniture: oven, bricks, 0 from left, 2 from front`; YAML a list, each `{thing: oven, block: bricks, left: 0, front: 2}` or a line's text | Optional, said once for each thing (in YAML a list). One thing standing in a room, placed in the room's own coordinates as ROOMS.md places a room's fit-out: `0 from left` from the inside face of the left wall, `2 from front` from the inside face of the front wall, on the ground storey's floor; `upstairs` (or `on storey 2`, storeys counted from 1) on the floor above, `floor +1` that many rows over the floor (a lantern on a barrel). The thing comes first: `oven` (3 wide, 2 deep, 3 rows: a lit fire in its mouth under an arch, an upside-down stair, a chamber behind it, a dome of stairs on top; of bricks or the block named; `on polished andesite` makes its bottom row of that block; `facing front` is the way out of its mouth), `counter` (a row of spruce planks or the block named, `3 long` left to right or `3 deep` front to back; `topped with cake and candle` sets those on it in turn), `bed` (`red bed`, `white bed`, 2 long, its head the way it faces, the back by default), `lantern` (hanging from whatever is over it, the floor above or the roof; `standing` on the floor or `floor +1`), or any block by name (`barrels`, `chest`, `smoker`, `crafting table`): one, a row `3 long` or `3 deep`, a stack `2 high`, `facing front` turning its face, `lit` lighting a smoker, furnace or campfire. Each thing must be inside the room, on a floor, in no other thing, ladder or stair, not on the block just inside a door or in front of a hearth, nor where the ladder comes up. `furnishings:`, `fittings:` and `fit-out:` are `furniture:`. A furnished building gets its room pictures (see [Seeing a file](#seeing-a-file)). |
+| `sign` | `sign: hanging, spruce, front, 6 from left`; YAML `sign: {kind: banner, block: red, wall: front, left: 3, row: 2}` | Optional, said once for each sign. A sign outside on a wall's face, the number from the wall's left corner (from the front corner on a side wall), as a front window's: `hanging` is a hanging sign of that wood under a spruce fence bracket out of the wall, its board across the wall (`facing front` turns it to the street); `banner` a wall banner of that colour, 2 rows tall. Both hang under the ground storey's top row; `at row 2` names the row of the bracket (the banner's top) from the floor, below an eave. `banner:`, `hanging sign:` and `shop sign:` are `sign:`. |
 | `yard` | `yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate` | Optional. The site round the house, each part a noun with its block in front (`spruce fence`) or after `of` (`fence of spruce`): the ground (a block alone; left out, grass; `lawn` is grass too), a `path` from the yard's front edge to the front door's lowest step (`to the door` may be left out; as wide as the front door, or `3 wide path`; left out, dirt path, and `dirt path` and `path of dirt` both mean it), a `lane` round the site's edge, the yard inside it (`gravel lane 2 wide`, `2-wide lane of gravel`; left out, 2 wide and gravel; `2 in from the edge` sets the yard in that far with no lane, its ground out to the site's edge, as a plot whose border is another's), and a `fence` round the yard's edge, open where the path comes in (left out, of the patio's wood, the theme's: plain oak, greymantle spruce; `fenced with oak` is `oak fence`), or `walled`: a wall round the yard's edge of the house's walls, its foot the bottom row, 2 tall (`walled, 3 tall`; `walled with stone bricks` or `wall of stone bricks` is all that block); `crenellated` stands merlons on a wall's top every other block, counted from each corner of the yard's edge, and `polished diorite coping` a slab of that block on every column, merlon or not (`coping` alone: the wall's own slab; a wall only). `along the front` puts the fence or wall on the yard's front edge only (`at the front`, `across the front`); `along the front and left` on those sides (`on the sides`; `walled along the front and left` for a wall). The fence runs from its opening round each way and ends where it meets a building, as a paddock's fence runs into its stable. `spruce fence to the lean-to` runs the yard's back edge along that building's front, so the fence meets its front corners and stops, the building half out of the yard (`up to the lean-to`, `as far as`; `to the house` for the house). `gate` hangs a fence gate of the fence's wood in the opening (`with a gate`, `gated`; `spruce gate` names its wood); `gate 2 wide` makes the opening that wide, a gate in each block, and `9 from left` hangs it there, its left block 9 from the site's left edge, as `at:` counts (`gate 3 from right`: its right block from the right edge; `gate 2 wide, 9 from left` or `2 wide gate 9 from left`), the path, if any, coming in through it. A size on its own (`2 wide`) belongs to a part only when the line has one it can be: say it in the part otherwise. |
 | `plots` | `plots: 2 wide, 8 deep, 3 from left, 4 from front, wheat, carrots, potatoes` | Optional, in the yard, said once for the site. A strip of crop plots, one for each crop named, left to right from that corner (counted from the site's edges, as `at:` is), each `2 wide` and `8 deep`, in pairs either side of a channel of water a block wide (a lone last plot has its channel on its left); `a path every 4 plots` puts a path a block wide of the yard's path block after every 4 (an even number). Each crop grows on the ground it needs (sand under sugar cane and cactus, soul sand under nether wart, podzol under mushrooms, farmland under the rest, dirt under any other block), as tall as it grows (sugar cane 3, bamboo 8, a pitcher plant 2), cactus, pumpkins and melons on every other block. `pumpkins`, `melons`, `beetroot`, `mushrooms`, `berries` are the game's own names said plainly. A site may have plots, pens and paths with no building at all (see [How plots, pens and paths are built](#how-plots-pens-and-paths-are-built)). `plot:` is `plots:`. |
 | `pens` | `pens: 9 wide, 7, 11 and 19 deep, 3 from left, 5 from front, gates on the left` | Optional, in the yard. Fenced pens one behind the other, each `9 wide` inside, as deep as each number in turn, sharing the fence between two, the fence's front-left corner at that place; each pen's gate in its left fence at its front row (`gates on the right`, or `gates at the front`: in the middle of its front fence). The fence is the yard's, or `spruce fence` names it, the gates of its wood. `pen:` is `pens:`. |
@@ -3257,7 +3259,7 @@ a new building for the stone town, every number an estimate (a proposal
 for review). Its `.mason` twin is written from it by `python -m
 blockrender.mason to-mason`, and `python -m blockrender.mason build
 scenes/greymantle/bakery/bakery.mason.yaml` (or the folder) draws its
-iso, rear, front and section pictures and its viewer and schematics with
+iso, rear, front and section pictures, its room pictures, and its viewer and schematics with
 no script and no sidecar of its own (the style's `mason.toml` names them
 `bakery_mason_*`).
 
@@ -3290,6 +3292,16 @@ buildings:
     patio: {wall: front, deep: 2, wide: 3, roofed: yes}
     dormers: 1 at the front
     roof: {style: gable, steep: yes}
+    sign: hanging, spruce, front, 6 from left
+    furniture:
+      - barrels, 3 from left, 0 from front, 2 long, topped with cake
+      - counter, spruce planks, 1 from left, 2 from front, 3 long, topped with candle and cake
+      - barrel, 2 from left, 3 from front
+      - crafting table, 3 from left, 3 from front
+      - lantern, 2 from left, 1 from front
+      - red bed, 3 from left, 3 from front, upstairs, facing right
+      - chest, 2 from left, 3 from front, upstairs, facing front
+      - lantern, 2 from left, 3 from front, upstairs, floor +1, standing
 
   - name: bakehouse
     box: {wide: 5, deep: 6, tall: 4}
@@ -3304,8 +3316,12 @@ buildings:
       where: back
       block: bricks
       wide: 3
-      hearth: yes
       capped: stone bricks
+    sign: banner, red, front, 3 from left, at row 2
+    furniture:
+      - oven, bricks, 0 from left, 2 from front, facing front, on polished andesite
+      - barrel, 2 from left, 0 from front
+      - lantern, 2 from left, 0 from front, floor +1, standing
 ```
 
 (the file adds a note on each key naming its dimension, `SHOP_W`,
@@ -3319,12 +3335,25 @@ a shop window 2 wide at x 6..7, the theme's sills and lintels. The
 bakehouse stands against its east wall, front in line: a 5 x 6 brick oven
 room on a cobblestone foot, stone brick corners, under a low hipped roof
 (ridge at y 6), opening into the shop, its chimney stack 3 wide on the
-back wall to y 8, capped, the oven's fire in its foot. Barrels and hay
-stand before it, a lantern post by the shop path, inside the gravel lane.
+back wall to y 8, capped. Barrels and hay stand before it, a lantern
+post by the shop path, inside the gravel lane.
 
-What it has not got yet: a real oven (a dome of bricks with its mouth in
-the bakehouse), a shop counter and sign, a flour loft hoist, rooms; the
-bakehouse's chimney is the stack Mason makes, not a breast inside.
+Its rooms are written in the YAML too (Greymantle 91), with the words
+`furniture:` and `sign:`. Across the bakehouse's back wall, at the
+chimney's foot, stands the oven: 3 wide and 2 deep, a lit fire in its
+mouth under an upside-down brick stair, a chamber behind, a dome of brick
+stairs, on a row of polished andesite. The shop has two barrels of cakes
+in its window, a spruce counter with candles and a cake, a flour barrel
+and the baker's crafting table behind it and a lantern hanging from the
+loft floor; the loft, up the ladder, is the baker's room: a red bed, a
+chest and a lantern on it. A hanging sign on a fence bracket hangs at
+the shop's right front corner and a red banner on the bakehouse front,
+under its eave. `build` adds the room pictures: `bakery_mason_rooms`
+(the shop), `_rooms_bakehouse`, `_rooms_upstairs` (the loft) and
+`_rooms_plan`.
+
+What it has not got yet: a flour loft hoist; the bakehouse's chimney is
+the stack Mason makes, not a flue drawn through the oven.
 
 ## Seeing a file
 
@@ -3371,6 +3400,9 @@ It writes, under `out/` (`--out` to change):
 | `<name>_cut.png` | a path cut into the ground: the cut close up, from the front corner |
 | `<name>_dock.png` | a dock: cut along its walkway's outer row, seen from the front (the piles on the bed) |
 | `<name>_compare.png` | the building beside one built in Python, when its sidecar names one (below) |
+| `<name>_rooms.png`, `<name>_rooms_<building>.png` | a furnished site (`furniture:`): each building's ground storey cut out on its own, its front and left walls and what is over its ceiling cut away, from the front left, each thing labelled with its line (the house's `_rooms`, each other building's `_rooms_<name>`) |
+| `<name>_rooms_upstairs.png` | the same for the storey above, when something stands there, cut out on its own from its floor to its walls' top (`_rooms_storey3` and up for higher storeys) |
+| `<name>_rooms_plan.png` | a plan of the furnished ground storeys, cut at floor +2 (as ROOMS.md draws a room) |
 | `<name>_3d/<name>_viewer.html` | the layer-by-layer 3D viewer ([Exports](exports.md)) |
 | `<name>_3d/<name>.litematic`, `.nbt` | Litematica schematic and structure-block file |
 | `<name>_3d/<name>_placement.txt` | the corner to paste at |
@@ -10619,3 +10651,34 @@ rough edges; each is fixed, with a test (`tests/test_mason_friction.py`):
 | The chapel's section showing a strip of its tower's spire eaves floating over the cut (the tower stands wholly in front of it) | a section leaves out the eaves of a tower that stands wholly in front of the cut (`pictures.cut_strays`) |
 
 The chapel's blocks are the same; no other file's blocks changed.
+
+### Greymantle 91: rooms in YAML, the bakery furnished
+
+Two new words, so a building's rooms can be written in the file and not
+in Python: `furniture:` (said once for each thing, a list in YAML) and
+`sign:`. Things are placed in the room's own coordinates, as ROOMS.md
+and INTERIORS.md place a fit-out (`2 from left`, `1 from front` from the
+inside faces of the walls, `upstairs`, `floor +1`), and are an oven, a
+counter, a bed, a lantern or any block by name, in a row or a stack,
+facing a way, lit, topped with a display. A sign is a hanging sign under a
+fence bracket or a wall banner, on a wall's face, counted from its
+corner. Both have YAML mappings (`python -m blockrender.mason keys
+furniture`), go through `to-yaml` and `to-mason` unchanged, and stop with
+a message naming the building and key for a thing outside its room, in
+another, on the ladder's way up, just inside a door, too tall or with
+nothing to hang from; `furnishings:` is guessed as `furniture:`, and a
+misspelt thing or banner colour gets a "did you mean".
+
+A furnished building gets its room pictures in the standard set: each
+building's ground storey cut out on its own, front and left walls and
+ceiling cut away (`_rooms`, `_rooms_<building>`), each storey above with
+furniture cut out on its own (`_rooms_upstairs`), and a plan cut at floor
++2 (`_rooms_plan`); signs are labelled in the iso and front views. No
+other file has furniture or signs, so no other file's views or blocks
+changed (`tests/test_mason_furniture.py`).
+
+The bakery (`scenes/greymantle/bakery/bakery.mason.yaml`) is furnished
+with them: the brick oven at the bakehouse chimney's foot (its chimney
+lost the hearth in the wall, the oven's fire now in its mouth), the shop
+counter and window, the baker's loft, lanterns, the hanging sign and the
+banner; `bakery.mason` is rewritten from it by `to-mason`.
