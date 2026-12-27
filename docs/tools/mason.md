@@ -65,7 +65,9 @@ mostly in that line form, the newer ones in YAML. To copy from, the
 greymantle modules `tall-tower-house/tall_tower_house.mason.yaml`,
 `bank/bank_small.mason.yaml`, `watch-tower/watch_tower.mason.yaml` and
 `farmhouse_ranch/cottage.mason.yaml` are written in YAML beside their
-`.mason` files, with the Python sources noted on each line. More on the
+`.mason` files, with the Python sources noted on each line. The bakery,
+`bakery/bakery.mason.yaml`, was written in YAML first, its `.mason`
+written from it by `python -m blockrender.mason to-mason`. More on the
 YAML form: [The YAML form: a list of buildings](#the-yaml-form-a-list-of-buildings).
 
 ## A Mason file
@@ -322,6 +324,20 @@ buildings:
   `.mason`, with the command that writes it again, and exits 1 if there is
   one. A twin written by hand (step 83's) is left out; the tests still
   build it against its `.mason`.
+- `python -m blockrender.mason to-mason house.mason.yaml` goes the other
+  way, for a building written first in YAML: it prints the file's Mason
+  lines (`-o house.mason` writes them), the words said once for the site
+  first, then the house's lines, then each other building's, each
+  starting with its name, a blank line between; each value the very
+  Mason text its key stands for. The note at the top is kept, then a line
+  `# Written from house.mason.yaml by ...to-mason`; a key's note and every
+  note on the lines of its value go after its line, joined with `; `, and
+  a note on lines of its own over the line of the key under it. A folder
+  build then builds the YAML, the source, and leaves that `.mason` out;
+  `to-mason --check <files-or-folders>` lists each twin it wrote that is
+  stale, and the tests hold each to exactly what `to-mason` writes and
+  build both (`tests/test_mason_yaml.py`, `ToMason`). The bakery
+  (`scenes/greymantle/bakery/`) is written this way.
 
 `scenes/greymantle/farmhouse_ranch/cottage.mason.yaml` is the greymantle
 cottage written this way, and `step113_yaml.mason.yaml` is a step file in
@@ -3203,6 +3219,83 @@ What differs, or the Python windmill has that Mason can't say yet:
 | The farm door in the east face, the lane round the plot | a second door on another wall; `yard: grass, gravel lane` |
 | The millstones, shafts, hoist, ladders where the Python's are, the barrels and hay (Mason's ladders in each tier's corner) | a `room:` word (#172) |
 
+## Toward greymantle: the bakery
+
+The first greymantle module written YAML first, with no Python form
+before it, is the bakery, `scenes/greymantle/bakery/bakery.mason.yaml`:
+a new building for the stone town, every number an estimate (a proposal
+for review). Its `.mason` twin is written from it by `python -m
+blockrender.mason to-mason`, and `python -m blockrender.mason build
+scenes/greymantle/bakery/bakery.mason.yaml` (or the folder) draws its
+iso, rear, front and section pictures and its viewer and schematics with
+no script and no sidecar of its own (the style's `mason.toml` names them
+`bakery_mason_*`).
+
+```yaml
+theme: greymantle
+site: 1x1 chunks
+yard:
+  block: grass
+  path: dirt path to the door
+  lane: {block: gravel, wide: 2}
+stores: {wide: 2, deep: 2, left: 11, front: 2, goods: [barrels, hay]}
+lantern posts: at 7 from left, at 1 from front
+
+buildings:
+  - name: house
+    at: {left: 2, front: 5}
+    box: {wide: 7, deep: 6, tall: 4, tall upstairs: 2}
+    storeys: 2
+    corners: {block: polished diorite, quoins: yes}
+    floor: {block: spruce, upstairs: spruce}
+    door: {wall: front, move: 1 left}
+    windows:
+      tall: 2
+      front: [4]
+      wide: 2
+      back: none
+      left: [2]
+      right: none
+    trim: yes
+    patio: {wall: front, deep: 2, wide: 3, roofed: yes}
+    dormers: 1 at the front
+    roof: {style: gable, steep: yes}
+
+  - name: bakehouse
+    box: {wide: 5, deep: 6, tall: 4}
+    at: right of the house
+    walls: {block: bricks, foot: cobblestone}
+    corners: stone bricks
+    floor: stone bricks
+    doors: left
+    windows: {tall: 2, front: 1}
+    roof: {style: hip, steep: no}
+    chimney:
+      where: back
+      block: bricks
+      wide: 3
+      hearth: yes
+      capped: stone bricks
+```
+
+(the file adds a note on each key naming its dimension, `SHOP_W`,
+`OVEN_ROWS` and the rest, and its source: the catalog's plot, storey and
+window standards, every other number an ESTIMATE). The shop is 7 x 6 of
+the theme's weathered stone bricks on a cobblestone foot, polished
+diorite quoins in courses of 2, a loft with a knee wall 2 high under a
+steep deepslate tile gable (ridge along x at y 12), a dormer over the
+front, the dark oak door at x 4 under a spruce door hood on two posts,
+a shop window 2 wide at x 6..7, the theme's sills and lintels. The
+bakehouse stands against its east wall, front in line: a 5 x 6 brick oven
+room on a cobblestone foot, stone brick corners, under a low hipped roof
+(ridge at y 6), opening into the shop, its chimney stack 3 wide on the
+back wall to y 8, capped, the oven's fire in its foot. Barrels and hay
+stand before it, a lantern post by the shop path, inside the gravel lane.
+
+What it has not got yet: a real oven (a dome of bricks with its mouth in
+the bakehouse), a shop counter and sign, a flour loft hoist, rooms; the
+bakehouse's chimney is the stack Mason makes, not a breast inside.
+
 ## Seeing a file
 
 One command builds everything for a Mason file, or for every Mason file
@@ -3222,13 +3315,17 @@ python -m blockrender.mason to-yaml house.mason -o house.mason.yaml
 | `build <file-or-folder> [more ...]` | every output of each file (below); a folder means each `.mason`, `.mason.yaml` and `.mason.yml` file in it, not its subfolders. Options: `--out DIR` (default `out`), `--views standard\|all\|iso,front,...`, `--jobs N` (default one per core), `--no-exports` (pictures only), `--force` (draw unchanged outputs too), `--list` (print what it would write, and stop), `--debug` (show an error's Python traceback); every file is checked first ("Errors", above) |
 | `to-yaml <file.mason> [-o FILE]` | the file's YAML form, printed, or written to `FILE` (a `.mason.yaml`); it builds the same blocks ("The YAML form", above) |
 | `to-yaml --check <file-or-folder> [more ...]` | writes nothing; lists each `.mason.yaml` twin `to-yaml` wrote that is not what it writes now (a folder: its subfolders too), exit 1 if any ("The YAML form", above) |
+| `to-mason <file.mason.yaml> [-o FILE]` | the other way: a YAML file's Mason lines, printed, or written to `FILE` (its `.mason` twin); they build the same blocks ("The YAML form", above) |
+| `to-mason --check <file-or-folder> [more ...]` | writes nothing; lists each `.mason` twin `to-mason` wrote that is not what it writes now from its YAML (a folder: its subfolders too), exit 1 if any |
 | `render <file> [--swap "OLD=NEW" ...] [--view iso\|front\|back\|left\|right\|top] [-o FILE]` | one view of the file with no labels, to `out/<file>_<view>.png` (or `FILE`); each `--swap` comes after the file's own `swap:` and wins for the same block (`swap.py`) |
 
 A YAML file is named and found like a `.mason` file: its name without
 `.mason.yaml` (`step113_yaml.mason.yaml` gives `out/mason_step113_yaml_iso.png`),
 its sidecar `<stem>.mason.toml`. When a folder holds both `x.mason` and
-its twin `x.mason.yaml`, the folder build builds only `x.mason`, so the
-pictures are not written twice; name the twin to build it on its own.
+its twin `x.mason.yaml`, the folder build builds only one, so the
+pictures are not written twice: `x.mason`, unless `to-mason` wrote it
+from the YAML (its top note says so), when the YAML is the source and is
+the one built (the bakery's); name the other to build it on its own.
 
 It writes, under `out/` (`--out` to change):
 
@@ -10411,3 +10508,25 @@ again: `python -m blockrender.mason to-yaml x.mason -o x.mason.yaml`.
 | `box:` and `at:` as mappings, nothing else | Theirs read back without guessing; a door, windows or roof line has parts whose order and wording the mapping would change. |
 
 No file's blocks changed.
+
+### Greymantle 88: a new building written YAML first, the bakery
+
+The first module with no Python form before it, written in YAML alone
+and built with the one command: the bakery
+(`scenes/greymantle/bakery/bakery.mason.yaml`; "Toward greymantle: the
+bakery", above). What it took, each gap closed in the tooling, not in a
+script:
+
+| Gap | Closed by |
+|---|---|
+| No way from YAML to Mason lines: `to-yaml` only went the other way, so a YAML-first file had no `.mason` twin | `to-mason` (`blockrender/mason/to_mason.py`) writes it, notes and all, with `--check`; the tests hold the twin to it and read every `.mason.yaml` in the repo back as its lines, the same facts |
+| A folder build built the `.mason` and left the YAML out, the source | a `.mason` that `to-mason` wrote is the twin: the folder builds the YAML (`load.sources`) |
+| `corners: {quoins: yes}` refused: the quoins part took only `quoins 3 high` | `quoins: yes` is `quoins` (courses of 2) |
+| The stores' goods took one text, `goods: barrels and hay`, not a list as a path's legs and a spire's top do | `goods: [barrels, hay]` is `barrels and hay` (a slot of things in turn, `{each}`); the text still reads, and `to-yaml` keeps writing it |
+| No view from behind for a chimney at the back of a second building (only the house's counted), so the bakehouse's stack and hearth were in no picture | `wants_rear` counts every building's chimney at the back; no other module's views change |
+
+Nothing else needed: no `.mason.toml` (the style's `mason.toml` names
+the outputs, and there is no Python building to compare with), no
+Python. The labels are clean: no leader crosses another (`label-report`:
+iso 23 labels, rear 7, front 22, section 8, no crossings). No other
+file's blocks changed.

@@ -683,6 +683,26 @@ more open space. the stables can be relatively small."
 | Accents | door surrounds = A, deck string course = B |
 | Vision | left, right and back middle seams (world 56). `vision_towers.png` |
 
+### Bakery, one plot (Mason, `bakery/bakery.mason.yaml`)
+
+A new building for the stone town, written in Mason's YAML form first
+(no Python form); its `.mason` twin is written from it with
+`python -m blockrender.mason to-mason`. Every size is an ESTIMATE (a
+proposal for the user to review) but the catalog's plot, storey and
+window standards. Built with `python -m blockrender.mason build
+scenes/greymantle/bakery/bakery.mason.yaml`.
+
+| Item | Value |
+|---|---|
+| Plot | one 16 x 16 plot, the gravel lane 2 wide round it, grass inside; y 0 the walking level |
+| Shop | **7 x 6** at local x 2..8, z 5..10: one storey 4 clear (CLEAR) + a loft with a knee wall 2 high under a steep slate gable along x (ridge g+12); body stone bricks weathered on a cobblestone base course, spruce floors |
+| Accents | light colourway: quoins = A (polished diorite), long and short in courses of 2; sills and lintels the theme's trim (polished diorite) |
+| Openings | dark oak door at x 4 under a spruce door hood 3 wide, 2 deep on two posts; shop window 2 wide at x 6..7 and one in the west wall, 2 tall (WIN_H); a dormer over the front for the loft |
+| Bakehouse | **5 x 6** at x 9..13 against the shop's east wall, front in line: one room 4 tall of bricks on a cobblestone foot, stone brick corners, stone brick floor, low hipped slate roof (ridge g+6); a doorway through the shared wall, a window to the street; a brick chimney stack 3 wide on its back wall to g+8, capped with stone brick slabs, the oven's fire in its foot |
+| Yard | barrels (flour) and hay (grain) 2 x 2 at x 11..12, z 2..3 before the bakehouse; a lantern post at x 7, z 1 by the dirt path to the shop door |
+| Not yet | a brick oven dome inside, the counter and sign, a flour hoist, rooms and decor |
+| Renders | `out/bakery_mason_iso.png`, `_rear`, `_front`, `_section`; viewer and schematics in `out/bakery_mason_3d/` |
+
 ## Farm and pen modules (`farm_kit.py`, listed in `kit.modules()`)
 
 Optional plots: six 16 x 16 modules, three multi-plot modules and the tree

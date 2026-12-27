@@ -2,7 +2,7 @@
 # stone bricks, cobblestone base, polished diorite and deepslate-brick accents,
 # deepslate-tile roofs) and every building and structure built in it. Each building
 # or structure is a module: the ward's walls, gate and buildings, then the standalone
-# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, butcher, apiary, bank, barracks, windmill, bridges, path)
+# ones (logging hut, ward keep, watch tower, cliff dock, lighthouse, Nether portal hall, tavern, apothecary, butcher, apiary, bank, barracks, windmill, bakery, bridges, path)
 # and the mini gate between wards, each standalone design with its
 # kit code and README in its own subfolder. No whole-style render: the layouts (ward 1,
 # ward 2, the wards 1 to 4 site plan) belong to Jarngard, the city built in this style
@@ -13,7 +13,7 @@
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
 # the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
-summary = "The grey stone castle style: the curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the butcher, the apiary, the bank (small and large), the barracks, the windmill, the logging hut, the bridges and the path."
+summary = "The grey stone castle style: the curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the butcher, the apiary, the bank (small and large), the barracks, the windmill, the bakery, the logging hut, the bridges and the path."
 order = 10
 hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
@@ -543,6 +543,23 @@ exports = [
   { glob = "out/cliff_dock_mason_3d/cliff_dock_mason.litematic", caption = "Litematica schematic" },
   { glob = "out/cliff_dock_mason_3d/cliff_dock_mason*.nbt", caption = "Structure-block file" },
   { glob = "out/cliff_dock_mason_3d/cliff_dock_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+[[render]]
+id = "bakery-mason"
+title = "Bakery in Mason (a new greymantle building, written in YAML first)"
+scene = "bakery/bakery.mason.yaml"
+outputs = [
+  { glob = "out/bakery_mason_iso.png", caption = "The Mason bakery, written in YAML: the stone shop with its quoins, loft dormer, door hood and shop window, the brick bakehouse against its east wall, barrels and hay before it; each label quotes its line of bakery.mason.yaml" },
+  { glob = "out/bakery_mason_rear.png", caption = "From behind: the bakehouse's chimney stack 3 wide on its back wall, the oven's fire in its foot" },
+  { glob = "out/bakery_mason_front.png", caption = "Front elevation with rulers: the shop's ridge at y 12, the dormer, the door at x 4 under its hood, the bakehouse's hip at y 6" },
+  { glob = "out/bakery_mason_section.png", caption = "Cut through the middle, seen from the front: the shop and its loft over a spruce floor, the doorway into the bakehouse" },
+]
+exports = [
+  { glob = "out/bakery_mason_3d/bakery_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/bakery_mason_3d/bakery_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/bakery_mason_3d/bakery_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/bakery_mason_3d/bakery_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 # ------------------------------------------------------------------ ward 1 modules

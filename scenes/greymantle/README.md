@@ -174,6 +174,14 @@ files (where it has them) in its own frame:
   ground by 15. One pair of millstones under a hopper chute, the grain bin
   above, brake wheel and sack-hoist head in the cap, ladders between
   floors (`windmill/`, a proposal; sizes estimates except the plot rules).
+- **Bakery**: a baker's shop on **one 16 x 16 plot**, the first greymantle
+  building written in Mason's YAML form first, with no Python form: a 7 x 6
+  stone shop with polished diorite quoins, a loft under a steep slate gable
+  lit by a dormer, a door hood on posts and a shop window, and against its
+  east wall a lower brick bakehouse under a hipped roof, its chimney stack
+  at the back with the oven's fire in its foot; barrels and hay before it
+  (`bakery/bakery.mason.yaml` and its `.mason` twin, a proposal; sizes
+  estimates except the plot rules).
 - **Mini gate between wards**: ward 1's east curtain kept as the wall between
   ward 1 and a new ward 2, pierced by a small gate on a plot seam, so the
   4-wide lane runs straight through (`mini-gate/`, a proposal). Form A
