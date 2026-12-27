@@ -207,14 +207,15 @@ How the user's words are read:
 
 - "fences": the wall rail on the parapet (stone brick wall blocks, row walk + 1).
 - "buttresses to the light posts": the lantern posts that rise from each buttress, from the
-  rail row up to the lantern. The rail between them stays stone.
+  rail row up to the lantern. The rail between them stays stone (D2). D7 reads it as one
+  continuous dark vertical instead: the buttress itself and the post above it.
 - "the block underneath": the parapet course between the diorite corbel line and the rail
   (row walk). With the rail and posts, that is everything above the diorite.
 
 Full blocks become deepslate bricks and wall blocks deepslate brick wall. Cracked stone
 bricks become cracked deepslate bricks; mossy ones become plain deepslate bricks, since
 deepslate has no mossy form. Code: `wall_round4_scene.py` (`DEEP`, `rail`, `posts`,
-`parapet`, `tower_head`).
+`parapet`, `tower_head`, `buttresses`).
 
 | Image | What it shows |
 |---|---|
@@ -224,7 +225,8 @@ deepslate has no mossy form. Code: `wall_round4_scene.py` (`DEEP`, `rail`, `post
 | `wall_round4_d4_rail_posts.png` | D4: rail and posts in deepslate; the parapet course stays stone. |
 | `wall_round4_d5_parapet.png` | D5: only the parapet course on the corbels in deepslate bricks; rail and posts stone. |
 | `wall_round4_d6_tower.png` | D6: D3, plus the corner tower's parapet and merlons on its diorite corbel ring, so the tower top matches the wall top. |
-| `wall_round4_compare.png` | B1 and D1 to D6, one camera and scale |
+| `wall_round4_d7_buttresses.png` | D7: each buttress (from the top of its cobblestone foot, stepped foot and post corbel included) and the lantern post above it in deepslate: one dark vertical per buttress. B1's diorite long-and-short quoins stay on the buttress fronts; the rail and parapet between the posts stay stone. |
+| `wall_round4_compare.png` | B1 and D1 to D7, one camera and scale |
 | `wall_round4_bays.png` | One bay of B1 and of each variant, the same low angle, closer, one scale |
 
 On the standing wall every variant only swaps blocks; nothing is added or removed.

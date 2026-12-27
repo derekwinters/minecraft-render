@@ -23,7 +23,9 @@ mossy form). Everything else is B1 as in round 3.
     out/wall_round4_d4_rail_posts.png   D4: rail and posts deepslate, parapet stone
     out/wall_round4_d5_parapet.png      D5: parapet course deepslate, rail and posts stone
     out/wall_round4_d6_tower.png        D6: D3, plus the corner tower's head in deepslate
-    out/wall_round4_compare.png         B1 and D1 to D6, one scale
+    out/wall_round4_d7_buttresses.png   D7: buttresses and lantern posts deepslate, one dark
+                                        vertical; diorite quoins kept; rail and parapet stone
+    out/wall_round4_compare.png         B1 and D1 to D7, one scale
     out/wall_round4_bays.png            one bay of B1 and each variant, close 3D view
 """
 import os
@@ -48,6 +50,7 @@ TILES = os.path.join(OUT, '_' + NAME)
 # ---------------------------------------------------------------- the top of the wall
 PARAPET_ROW = R2.WALK       # CODE: the parapet course on the diorite corbels (row 7, counted walk)
 RAIL_ROW = R2.WALK + 1      # CODE: the wall rail on the parapet (row 8)
+BUTTRESS_FROM = 1          # CODE: the buttress above its cobblestone foot (row 0), stepped foot included
 POST_TOP = R2.WALK + 3      # CODE: the lantern posts run rows 8..10 over each buttress; lantern at 11
 DEEP = {                    # PROPOSAL: stone brick family -> deepslate brick family
     'stone_bricks': 'deepslate_bricks',
@@ -63,7 +66,7 @@ DEEP = {                    # PROPOSAL: stone brick family -> deepslate brick fa
 
 # ---------------------------------------------------------------- pictures (view only)
 TILE_SCALE = R2.TILE_SCALE  # round 2/3's tile scale, so the compare sheet matches round 3's
-SHEET_COLS = 4              # ESTIMATE (view only): B1 and six variants in two rows of four
+SHEET_COLS = 4              # ESTIMATE (view only): B1 and seven variants in two rows of four
 BAY_SCALE = 40              # ESTIMATE (view only): px per block, the close bay views (one scale)
 BAY_DEPTH = 4               # ESTIMATE (view only): the bay views keep the wall up to 4 behind the face
 
@@ -87,6 +90,13 @@ def rail(s, w):
 def posts(s, w):
     d = s.rz0 - 1
     return [(x, s.Y(row), d) for x in s.buttresses for row in range(RAIL_ROW, POST_TOP + 1)]
+
+
+def buttresses(s, w):
+    """(D7) Every buttress block in front of the face, from the top of the cobblestone foot
+    (row 1, with its stepped foot) up to the parapet row; diorite quoins stay diorite."""
+    return [(x, s.Y(row), z) for x in s.buttresses for row in range(BUTTRESS_FROM, PARAPET_ROW + 1)
+            for z in range(s.rz0 - 3, s.rz0)]
 
 
 def parapet(s, w):
@@ -124,6 +134,8 @@ VARIANTS = [
      'D5: only the parapet course on the corbels in deepslate bricks; rail and posts stone.'),
     ('d6', 'tower', variant(parapet, rail, posts, tower_head), 'D6: D3 and tower head',
      "D6: D3, plus the corner tower's parapet and merlons on its diorite corbel ring in deepslate."),
+    ('d7', 'buttresses', variant(buttresses, posts), 'D7: buttresses and posts',
+     'D7: each buttress and its lantern post in deepslate; diorite quoins kept; rail stone.'),
 ]
 
 
@@ -185,7 +197,7 @@ def main():
         tiles.append((view_tile(s, w, key), short))
         bays.append((bay_tile(s, w, key), short))
     grid(tiles, f'{OUT}/{NAME}_compare.png', 'Ward 1 front wall, round 4: deepslate on B1',
-         'B1 and six deepslate variants, one camera and scale; diorite and all else as B1.')
+         'B1 and seven deepslate variants, one camera and scale; diorite and all else as B1.')
     grid(bays, f'{OUT}/{NAME}_bays.png', 'Round 4: one bay of B1 and each variant',
          f'World X {s.X(R2.BAY_X[0])}..{s.X(R2.BAY_X[1])}: one bay and its two buttresses, '
          'the main views\' low angle, closer, one scale.')
