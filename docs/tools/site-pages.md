@@ -151,9 +151,12 @@ site, by its docs path relative to the page:
 page with many). In a build with no renders (pull request CI without
 `index.json`) the file is not there, so `docs/hooks.py` replaces each such
 image whose file the build does not have with a one-line *Not rendered in
-this build* note, and `mkdocs build --strict` still passes. Only images
-whose path goes up into `styles/` are checked this way; any other broken
-link still fails the strict build.
+this build* note, and `mkdocs build --strict` still passes. A link to a
+style's page (`[Greymantle](../styles/greymantle/index.md)`) is kept as its
+plain text in a build that has no such page (the fixture build has only the
+fixture styles). Only images and page links whose path goes up into
+`styles/` are checked this way; any other broken link still fails the
+strict build.
 
 ## Python API
 

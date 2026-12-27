@@ -58,5 +58,26 @@ class RenderImages(unittest.TestCase):
         self.assertIn('![Logo](logo.png)', out)
 
 
+@unittest.skipUnless(HAVE_MKDOCS, 'mkdocs is not installed')
+class StyleLinks(unittest.TestCase):
+    MD = ('On the [Greymantle](../styles/greymantle/index.md) page and the '
+          '[Examples style](../styles/examples/index.md#steps) page; '
+          '[Tools](../tools/index.md).\n')
+
+    def setUp(self):
+        self.hooks = load_hooks()
+
+    def test_kept_when_the_build_has_the_page(self):
+        out = self.hooks.on_page_markdown(self.MD, page('mason/index.md'), {},
+                                          Files({'styles/greymantle/index.md',
+                                                 'styles/examples/index.md'}))
+        self.assertEqual(out, self.MD)
+
+    def test_text_when_it_does_not(self):
+        out = self.hooks.on_page_markdown(self.MD, page('mason/index.md'), {}, Files(()))
+        self.assertIn('On the Greymantle page and the Examples style page', out)
+        self.assertIn('[Tools](../tools/index.md)', out)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -35,6 +35,9 @@ from blockrender.tools import site  # noqa: E402
 NAV_FILES = ('styles/SUMMARY.md', 'cities/SUMMARY.md')
 log = logging.getLogger('mkdocs.hooks.redirects')
 RENDER_IMAGE = re.compile(r'!\[([^\]]*)\]\(((?:\.\./)+styles/[^)\s]+)\)(\{[^}]*\})?')
+# A link (not an image) to a generated style page: a build from fixture renders
+# has only the fixture styles, so a link to another style's page is kept as text.
+STYLE_LINK = re.compile(r'(?<!!)\[([^\]]+)\]\(((?:\.\./)+styles/[^)\s#]+\.md)(#[^)\s]*)?\)')
 
 
 def on_files(files, config):
@@ -46,7 +49,8 @@ def on_files(files, config):
 
 
 def on_page_markdown(markdown, page, config, files):
-    """Replace each render image whose file this build does not have with a note."""
+    """Replace each render image whose file this build does not have with a note,
+    and keep as plain text each link to a style page this build does not have."""
     page_dir = posixpath.dirname(page.file.src_uri)
 
     def keep_or_note(m):
@@ -55,7 +59,13 @@ def on_page_markdown(markdown, page, config, files):
             return m.group(0)
         return f'*Not rendered in this build: {m.group(1) or posixpath.basename(target)}.*'
 
-    return RENDER_IMAGE.sub(keep_or_note, markdown)
+    def keep_or_text(m):
+        target = posixpath.normpath(posixpath.join(page_dir, m.group(2)))
+        if files.get_file_from_path(target) is not None:
+            return m.group(0)
+        return m.group(1)
+
+    return STYLE_LINK.sub(keep_or_text, RENDER_IMAGE.sub(keep_or_note, markdown))
 
 
 def on_post_build(config):
