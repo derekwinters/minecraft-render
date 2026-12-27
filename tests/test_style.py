@@ -158,6 +158,30 @@ class TestDiscovery(unittest.TestCase):
         files = {p[0] for p in cm.exception.problems}
         self.assertEqual(files, {'scenes/one/style.toml', 'scenes/two/style.toml'})
 
+    def test_nested_manifest_is_a_problem(self):
+        # A style.toml below scenes/<style>/ is read by no tool, so its renders
+        # would silently miss the docs site; discover() and check must say so.
+        self.t.add('one', MINIMAL)
+        self.t.add('one/sub', MINIMAL)
+        self.t.add('one/deep/er', MINIMAL)
+        self.assertEqual(B.stray_manifests(self.t.root),
+                         ['scenes/one/deep/er/style.toml', 'scenes/one/sub/style.toml'])
+        with self.assertRaises(B.ManifestError) as cm:
+            B.discover(self.t.root)
+        files = {p[0] for p in cm.exception.problems}
+        self.assertEqual(files, {'scenes/one/sub/style.toml', 'scenes/one/deep/er/style.toml'})
+        self.assertIn('scenes/one/sub/style.toml: is not read', str(cm.exception))
+        err = io.StringIO()
+        with redirect_stderr(err):
+            self.assertEqual(B.main(['--root', self.t.root, 'check']), 1)
+        self.assertIn('scenes/one/sub/style.toml', err.getvalue())
+
+    def test_top_level_manifests_are_not_stray(self):
+        self.t.add('one', MINIMAL)
+        self.t.add('two', 'slug = "two"\n' + MINIMAL)
+        self.assertEqual(B.stray_manifests(self.t.root), [])
+        self.assertEqual(len(B.discover(self.t.root)), 2)
+
 
 class TestValidation(unittest.TestCase):
     """Each validation error names the manifest file and the field."""

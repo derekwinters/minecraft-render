@@ -16,7 +16,11 @@ python -m blockrender.style check           # validate; exit 1 on any problem
 python -m blockrender.style --root DIR check   # another root (tests, fixtures)
 ```
 
-Folders in `scenes/` without a `style.toml` are ignored. The repo's
+Folders in `scenes/` without a `style.toml` are ignored. A style has exactly
+one manifest, at the top of its folder: a module in a subfolder (such as
+`cliff-dock/`) is a `[[module]]` table in `scenes/<style>/style.toml` with
+scene paths like `cliff-dock/cliff_dock.py`, never a `style.toml` of its own
+(see R9). The repo's
 styles are `scenes/greymantle/` (the grey stone castle style: every
 greymantle building and structure as a module, standalone ones in subfolders such as `ward-keep/`, `cliff-dock/`, `lighthouse/`, `nether-portal/`, `tavern/`, `apothecary/`, `butcher/`, `apiary/`, `mini-gate/`, `bank/`, `path/` and
 `bridges/stone-arch/`), `scenes/dwarven/` (the dwarven bridge in
@@ -131,6 +135,13 @@ it.
   folder (scratch, not renders). The render tool records any image no glob
   lists, and `python -m blockrender.tools site-coverage` (a pull request
   check) fails on it ([Render CLI](render-cli.md#every-render-on-the-site-site-coverage)).
+- R9. **No nested manifests.** A `style.toml` anywhere below
+  `scenes/<style>/` (for example `scenes/greymantle/cliff-dock/style.toml`)
+  is read by no tool: its scenes are never rendered, so its images and
+  exports never reach the site, and site-coverage cannot see them either.
+  `discover()`, and so `check` and the render tool, report each one as
+  `<path>: is not read: ...`; move its tables into the style's manifest and
+  delete it. `stray_manifests(root)` lists them.
 
 ## Top level
 
@@ -256,7 +267,7 @@ plans, site plans, proposals), the scenes that draw them and their prose.
 ```python
 from blockrender.style import discover, load, ManifestError
 
-for bp in discover():                 # every scenes/*/style.toml, by (order, slug)
+for bp in discover():                 # every scenes/*/style.toml, by (order, slug); a nested one is a problem
     print(bp.slug, bp.title, bp.hero_ref, bp.kind, bp.style)   # kind 'style' or 'city'
     for g in bp.groups:               # renders first, then modules, in file order
         print(g.kind, g.id, [o.glob for o in g.outputs], [v.id for v in g.variants])
