@@ -63,7 +63,7 @@ def main():
             f'Rule (USER): buildings keep {K.WALL_CLEARANCE}+ open blocks to the curtain and towers. '
             f'Dyehouse x {dye["box"][0] + 1}..{dye["box"][1]}, z {dye["box"][2]}..{dye["box"][3]} (gap {dye["gap"]}); '
             f'Kiln house x {kiln["box"][0]}..{kiln["box"][1]}, z {kiln["box"][2]}..{kiln["box"][3]} (gap {kiln["gap"]}); '
-            f'sheep pens gap {cl["Sheep pens"]["gap"]}; no cellar under the curtain or a tower.')
+            f'sheep pen fences {cl["Sheep pens"]["gap"]} from the curtain, {cl["Sheep pens"]["gap_tower"]} from a tower; no cellar under the curtain or a tower.')
     gx0, gx1, gz0, gz1 = K.GARDEN
     walk = pg['walk']
     wrow, erow = pg['rows']
@@ -83,7 +83,7 @@ def main():
         L('Gate (front wall)', gate_pt, 'left'),
         L(f'Sheep pens: 16 colours, {K.PEN_IN_X} x {K.PEN_PITCH - 1} inside', (8, g + 1, pg['z_f'][4] + 2), 'right'),
         L(f'{K.WALK_W}-wide walkway; an airlock vestibule per 2 pens', ((walk[0] + walk[1] + 1) / 2, g, pg['z_f'][6] + 2), 'right'),
-        L(f'Corner cut: fences {K.FENCE_CLEARANCE} clear of the back-west tower', (6, g, pg['z_f'][-1] - 0.5), 'right'),
+        L(f'Yellow pen, full size: {cl["Sheep pens"]["gap_tower"]} open block to the tower corner', (4.5, g + 0.5, pg['z_f'][-1] + 0.5), 'right'),
         L('Grass strip behind the pens', (24, g, pg['back_strip'][0] + 1.5), 'right'),
         L('Dye garden: 7 regrowing strips (rose bush .. cocoa)', (strips[2]['x'][0] + 1, g + 1, 8.5), 'right'),
         L('Gate path through the garden', ((K.GATE_PATH_X[0] + K.GATE_PATH_X[1] + 1) / 2, g, 10), 'right'),
@@ -168,7 +168,7 @@ def main():
                  'One vestibule per two neighbouring pens: outer gate from the walkway, close it, '
                  f'then the inner gate into either pen. Pens {K.PEN_IN_X} x {K.PEN_PITCH - 1} inside, '
                  f'fences x {K.PEN_X[0]}..{K.PEN_X[1]}, z {pg["z_f"][0]}..{pg["z_f"][-1]}, '
-                 f'{K.FENCE_CLEARANCE} clear of the curtain and the towers.'),
+                 f'{K.FENCE_CLEARANCE} clear of the curtain.'),
            scale=PENS_SCALE, style=st, compass=rose)
 
 

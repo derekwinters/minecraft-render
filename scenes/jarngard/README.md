@@ -160,7 +160,7 @@ textile hall, a golem-sorted cellar with one column of dye, wool and concrete pe
 a loft of carpets, beds and banners) and, in the back-east corner, the **Kiln house**
 (furnaces for glass, terracotta, glazed terracotta and green dye over two hand-sorted
 cellar levels). Every building and the pens keep 2 open blocks to the curtain and the
-corner towers (USER rule), and the pens' fences 2 off the curtain and towers; the pens are 9 x 4 inside, entered through an airlock
+corner towers (USER rule), and the pens' fences 2 off the curtain, clear of the towers; the pens are 9 x 4 inside, entered through an airlock
 (outer gate, vestibule, inner gate) shared by each two neighbouring pens. Details, sources and
 the open points are in `ward_dye/README.md`.
 

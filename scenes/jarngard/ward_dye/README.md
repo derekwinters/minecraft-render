@@ -34,14 +34,14 @@ orange, yellow, lime, green, cyan, light blue, blue, purple, magenta, pink.
 Rule (USER): buildings keep open space round them, even in a corner, and never
 touch the curtain or the corner towers. Every building keeps `WALL_CLEARANCE` = 2 open blocks
 (ESTIMATE for the number) to the curtain's inner face and to every tower, and
-no cellar reaches under the curtain or a tower; the pen fences keep `FENCE_CLEARANCE` = 2. `test_ward_dye.py` measures it
+no cellar reaches under the curtain or a tower; the pen fences keep `FENCE_CLEARANCE` = 2 to the curtain and never touch a tower. `test_ward_dye.py` measures it
 on the built World (Chebyshev gap, in blocks of air between the two):
 
 | | Box (design x, z) | Gap above ground | Gap below ground |
 |---|---|---|---|
 | Dyehouse | x 34..43 (33 with the banners over the west lane), z 18..45 | 2 | 2 |
 | Kiln house | x 34..43, z 50..57 | 2 | 1 (beside the corner tower's one-row foundation, not under it) |
-| Sheep pens (fences) | x 4..29, z 18..58 | 2 | none |
+| Sheep pens (fences) | x 4..29, z 18..58 | 2 to the curtain, 1 to the back-west tower (diagonal) | none |
 
 ## The sheep pens and their airlocks
 
@@ -53,9 +53,9 @@ shared by two neighbouring pens, on the fence between them at the walkway:
 ```
 x     4        14  18
 z 25  #.........#....     pen n+1 (light gray)
-z 24  #.......#G#....     G at x 13: inner gate into pen n+1
+z 24  #......##G#....     G at x 13: inner gate into pen n+1
 z 23  ########vvG....     v v: the vestibule (x 12..13); G at x 14: the outer gate
-z 22  #.......#G#....     G at x 13: inner gate into pen n
+z 22  #......##G#....     G at x 13: inner gate into pen n
 z 21  #.........#....     pen n (white); x 15..18 the walkway
 ```
 (the west row's first vestibule, one character per block, x left to right; the
@@ -64,22 +64,28 @@ east row is its mirror)
 Walk in through the **outer gate** on the walkway fence, close it, then open
 the **inner gate** into either pen; out the same way. The vestibule is 1 x 2
 inside (ESTIMATE): room to step in with a sheep on a lead and close the gate
-behind. It costs each pen 2 cells (its inner gate and the fence beside it); a
-1 x 1 vestibule would cost the same, because its inner gates need the same
-fence beside them. 8 vestibules serve the 16 pens; the walkway fence has one
-gate every 10 blocks, never two side by side.
+behind. The lock is a closed, linked fence ring: its side fences (z 22 and
+z 24) run one block past its inner end (to x 11) and meet the divider fence
+(z 23) in a corner, so every fence and gate joins a neighbour and there is no
+diagonal gap a sheep could slip through. Each gate joins only the fences in
+its own line, as in the game. It costs each pen 3 cells (its inner gate and
+two fences). 8 vestibules serve the 16 pens; the walkway fence has one gate
+every 10 blocks, never two side by side. `test_ward_dye.py` checks that every
+fence round a lock joins two neighbours, in the render and in the exported
+blockstates alike.
 
 | | Value |
 |---|---|
 | Pen inside | 9 x 4 (pitch 5) |
-| Grass per pen | 33 (36 cells, less the inner gate, the fence beside it and the cauldron; the vestibule is not counted) |
-| The last west pen (yellow) | 31: its back-west corner is cut by 2 cells to keep the fence 2 off the back-west corner tower |
+| Grass per pen | 32, every pen alike (36 cells, less the inner gate, two fences and the cauldron; the vestibule is not counted) |
 | Vestibule | 1 x 2 inside, one per two pens, 8 in all |
 | Fences | x 4..29, z 18..58 |
 
-The fences keep `FENCE_CLEARANCE` = 2 open blocks to the curtain and the towers
-(ESTIMATE: the 2-block rule is for buildings, so fences only have to stay off
-the wall and the tower; 2 kept for consistency). The front fence stands on the
+The fences keep `FENCE_CLEARANCE` = 2 open blocks to the curtain (ESTIMATE:
+the 2-block rule is for buildings, so fences only have to stay off the wall).
+The yellow pen (the last west pen) is full size: its back corner (x 4, z 58) is
+1 open block, diagonally, from the back-west tower's corner (3, 60), which is
+enough (USER, `FENCE_TOWER_GAP`). The front fence stands on the
 lane's edge (z 18): the 4-wide lane in front serves as the apron, so no
 entrance apron is fenced off. Behind the pens a 3-deep grass strip (z 59..61)
 is left.
@@ -90,8 +96,7 @@ is left.
   3-deep entrance apron and pens 11 x 4 inside, running to z 61 against the
   back-west corner tower. Now the west back fence stands at x 4 (2 clear of
   the curtain's inner face x 1), the apron is gone, and 8 pens at pitch 5 run
-  from z 18 to z 58: **9 x 4 inside**, only the one corner near the tower cut
-  back. (A first version of this PR kept the 2-block building rule for the
+  from z 18 to z 58: **9 x 4 inside**, all 16 alike. (A first version of this PR kept the 2-block building rule for the
   fences and the apron, and came out at 9 x 3; the airlock entrance replaced
   its 2-wide gates.)
 - **The garden strips moved back one**, z 5..12 instead of z 4..11: the
@@ -105,7 +110,7 @@ is left.
 |---|---|
 | `ward_dye_kit.py` | the constants, `ward()` (the curtain, towers and gatehouse from ward 1's ward file), `build()` (garden, pens, both modules) and the clearance measure `clearances()` |
 | `ward_dye_scene.py` | the five renders (below) |
-| `test_ward_dye.py` | the ring geometry, the clearance rule, the pens (16, the colour order, sizes, grass), the airlocks (every pen through an outer gate, a closed vestibule and its own inner gate; no two walkway gates side by side) and the garden strips |
+| `test_ward_dye.py` | the ring geometry, the clearance rule, the pens (16, the colour order, sizes, grass), the airlocks (every pen through an outer gate, a closed vestibule and its own inner gate; no two walkway gates side by side), the lock fences joining up and the garden strips |
 
 ```
 python -m blockrender scenes/jarngard/ward_dye/ward_dye_scene.py
@@ -138,7 +143,7 @@ Renders, all `out/*.png`:
 | PEN_AREA | x 2..29, z 18..61 | PLAN |
 | FENCE_CLEARANCE | 2 | ESTIMATE |
 | PEN_X, PEN_Z | x 4..29, z 18..58 | COUNT (2 clear of the west curtain; on the lane's edge; 3 clear of the back curtain) |
-| TOWER_BW | (3, 60) | FILE (the back-west tower's inner corner) |
+| FENCE_TOWER_GAP | 1 | USER (the yellow pen's corner to the back-west tower) |
 | WALK_W, PENS_PER_ROW | 4, 8 | USER |
 | PEN_IN_X, PEN_PITCH | 9, 5 | COUNT (the plan had 11 and 5) |
 | VESTIBULE | 1 x 2 inside | ESTIMATE (the airlock is USER) |

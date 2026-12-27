@@ -65,17 +65,16 @@ LIGHT_POSTS = ((14, 13), (31, 13))   # ESTIMATE: two lanterns on posts at the ga
 
 # ---------------------------------------------------------------- sheep pens: plots (0..1, 1..3) (PLAN)
 PEN_AREA = (2, 29, 18, 61)  # PLAN: usable x 2..29, z 18..61 (28 x 44)
-FENCE_CLEARANCE = 2         # ESTIMATE: fences stay 2 open blocks off the curtain and the towers
-#                             (USER: the 2-block rule is for buildings; the fences only have to
-#                             stay off the wall and the tower, kept at 2 for consistency)
+FENCE_CLEARANCE = 2         # ESTIMATE: fences stay 2 open blocks off the curtain (the 2-block
+#                             rule is for buildings; fences only have to stay off the wall)
+FENCE_TOWER_GAP = 1         # USER: the last west pen's back corner (x 4, z 58) is 1 open block
+#                             (diagonally) from the back-west tower's corner (3, 60): enough, so
+#                             the pen is not cut
 PEN_X = (4, 29)             # COUNT: west back fence x 4 (2 clear of the west curtain's inner face
 #                             x 1), east back fence x 29 (the usable edge, on the lane)
 PEN_Z = (18, 58)            # COUNT: front fence z 18 on the lane's edge (no entrance apron: the
 #                             4-wide lane z 14..17 in front serves), back fence z 58 (3 clear of
 #                             the back curtain z 62; z 59..61 left as a grass strip)
-TOWER_BW = (3, 60)          # FILE: the back-west corner tower's inner corner (x <= 3, z >= 60).
-#                             Only the last west pen's back corner comes near it, so only that
-#                             corner is cut back to keep FENCE_CLEARANCE (2 cells less grass)
 WALK_W = 4                  # USER: 4-wide walkway down the middle
 PEN_IN_X = 9                # COUNT: (26 - 4 fences - 4 walkway) / 2 = 9 inside across
 PEN_PITCH = 5               # COUNT: fences every 5, 4 inside along z: 8 pens from z 18 to z 58
@@ -84,9 +83,9 @@ PENS_PER_ROW = 8            # USER: 16 colours, two rows of 8
 # gate can be closed before the next is opened and no sheep follows you out. One vestibule is shared
 # by two neighbouring pens: on the fence between them, at the walkway, 1 wide x 2 deep inside
 # (ESTIMATE), with ONE outer gate on the walkway fence and an inner gate into each of the two pens.
-# It costs each pen 2 cells (its inner gate and the fence beside it); a 1 x 1 vestibule would cost
-# the same, because its inner gates need the same fence beside them, so the 2-deep one gives room
-# to step in with a sheep on a lead.
+# The lock is a closed fence ring: its side fences run one past its inner end to meet the divider
+# fence in a corner, so every fence and gate joins a neighbour (no diagonal gap a sheep could slip
+# through). It costs each pen 3 cells (its inner gate and two fences beside it).
 VESTIBULE = (1, 2)          # ESTIMATE: inside, wide (along z) x deep (along x, into the row)
 FENCE = 'spruce_fence'
 FENCE_GATE = 'spruce_fence_gate'
@@ -97,12 +96,6 @@ PEN_LAMPS_EVERY = 2         # ESTIMATE: a lantern on the walkway fence post of e
 # ---------------------------------------------------------------- buildings on the east column (PLAN, cleared)
 DYEHOUSE_AT = (DK.WARD_X0, DK.WARD_Z0)   # PLAN: x 34, z 18 (plots (2, 1) + (2, 2))
 KILN_AT = (KK.WARD_X0, KK.WARD_Z0)       # PLAN: x 34, z 50 (plot (2, 3))
-
-
-def _too_near_tower(x, z):
-    """True if a fence on (x, z) would come closer than FENCE_CLEARANCE to the back-west tower."""
-    tx, tz = TOWER_BW
-    return max(max(0, x - tx), max(0, tz - z)) - 1 < FENCE_CLEARANCE
 
 
 def pen_geometry():
@@ -131,7 +124,9 @@ def pen_geometry():
             zf = z_f[n]
             vc = [(near + s * k, zf) for k in range(1, VESTIBULE[1] + 1)]
             inner = [(near + s, zf - 1), (near + s, zf + 1)]
-            side = [(near + s * k, zf + d) for k in range(2, VESTIBULE[1] + 1) for d in (-1, 1)]
+            # the lock's side fences, out to one past its end so they meet the divider
+            # fence in a corner (no diagonal gap): x near+2s .. near+(deep+1)s on z = zf -/+ 1
+            side = [(near + s * k, zf + d) for k in range(2, VESTIBULE[1] + 2) for d in (-1, 1)]
             for pn, cell in ((n - 1, inner[0]), (n, inner[1])):
                 p = pens[pn]
                 p['cells'] -= set(inner) | set(side)
@@ -139,10 +134,6 @@ def pen_geometry():
                 p['vestibule'] = len(vests)
             vests.append(dict(cells=vc, outer=(near, zf), inner=inner, pens=(cols[n - 1], cols[n]),
                               row=r))
-        for p in pens:                        # keep the fences off the back-west tower
-            p['cells'] = {(x, z) for (x, z) in p['cells']
-                          if not any(_too_near_tower(x + dx, z + dz)
-                                     for dx in (-1, 0, 1) for dz in (-1, 0, 1))}
         rows.append(dict(near=near, far=far, lo=lo, hi=hi, pens=pens))
     inside = set().union(*(p['cells'] for r in rows for p in r['pens']))
     open_ = inside | {c for v in vests for c in v['cells']}
@@ -370,7 +361,8 @@ def clearances(res):
     g = res['g']
     pen = {(x, z) for (x, y, z), b in res['world'].blocks.items()
            if y == g and b.name in (FENCE, FENCE_GATE) and x <= PEN_X[1] and z >= PEN_AREA[2]}
-    out['Sheep pens'] = dict(gap=gap(pen, wall), gap_below=None,
+    towers = tower_cells(res)
+    out['Sheep pens'] = dict(gap=gap(pen, wall - towers), gap_tower=gap(pen, towers), gap_below=None,
                              box=(min(c[0] for c in pen), max(c[0] for c in pen),
                                   min(c[1] for c in pen), max(c[1] for c in pen)), cellar=None)
     return out

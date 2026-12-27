@@ -14,6 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import ward_dye_kit as K                             # noqa: E402
+from blockrender.shapes import _connects             # noqa: E402
+from blockrender.states import Mapper                # noqa: E402
 
 RES = K.build()
 CL = K.clearances(RES)
@@ -33,8 +35,10 @@ class TestWardDye(unittest.TestCase):
         self.assertIn((3, 60), towers)                   # back-west tower's inner corner
 
     def test_clearance_rule(self):
-        for name in ('Dyehouse', 'Kiln house', 'Sheep pens'):
+        for name in ('Dyehouse', 'Kiln house'):
             self.assertGreaterEqual(CL[name]['gap'], K.WALL_CLEARANCE, name)
+        self.assertGreaterEqual(CL['Sheep pens']['gap'], K.FENCE_CLEARANCE)        # the curtain
+        self.assertGreaterEqual(CL['Sheep pens']['gap_tower'], K.FENCE_TOWER_GAP)  # never touching
         for name in ('Dyehouse', 'Kiln house'):
             self.assertGreaterEqual(CL[name]['gap_below'], 0, name)   # never under the ring
 
@@ -79,6 +83,28 @@ class TestWardDye(unittest.TestCase):
         walkway_gates = sorted(v['outer'] for v in pg['vestibules'])
         for (x, z), (x2, z2) in zip(walkway_gates, walkway_gates[1:]):
             self.assertFalse(x == x2 and abs(z - z2) == 1)
+
+    def test_lock_fences_connect(self):
+        """Every fence and gate of the pens joins at least one neighbour, and every fence or
+        gate round a lock joins two, so each lock is a closed, linked ring (renderer and
+        exported blockstates agree)."""
+        pg = RES['info']['pens']
+        w, g = RES['world'], RES['g']
+        m = Mapper(w)
+        kinds = ('fence', 'fence_gate')
+        dirs = ('-x', '+x', '-z', '+z')
+        ring = set()
+        for v in pg['vestibules']:
+            for (x, z) in v['cells']:
+                for c in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                    if c not in v['cells']:
+                        ring.add(c)
+        for (x, z) in pg['fences'] | pg['gates']:
+            pos = (x, g, z)
+            links = [d for d in dirs if _connects(w, pos, d, kinds)]
+            self.assertGreaterEqual(len(links), 2 if (x, z) in ring else 1, (x, z))
+            if (x, z) in pg['fences']:
+                self.assertEqual(links, [d for d in dirs if m.fence_side(pos, d, K.FENCE)], (x, z))
 
     def test_garden(self):
         strips = RES['info']['strips']
