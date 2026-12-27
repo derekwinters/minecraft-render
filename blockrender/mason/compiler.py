@@ -38,6 +38,7 @@ from .doors import Door, build_doors, build_upper_doors, check_wing_door, lay_ou
 from .dormers import Dormers, build_dormers
 from .jetty import check_jetty_fits, lay_out_jetty
 from .frontispiece import build_frontispiece, check_frontispiece, wall_up
+from .furniture import build_furniture, build_signs, check_above_ladder
 from .passage import build_passage, check_passage, columns
 from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_patio_storeys, check_side_patio,
                     lay_out_front_patio, side_gap)
@@ -98,6 +99,8 @@ class Build:
     title: str = ''       # a second building's name ('shed'); '' for the house
     others: dict = field(default_factory=dict)   # {name: Build} of each other building on the site
     on_roof: bool = False # a second building standing on the house's flat roof ('lookout at: on the roof')
+    furniture: list = field(default_factory=list)   # (key, Thing) of each 'furniture:' line (furniture.py)
+    signs: list = field(default_factory=list)       # (key, Sign) of each 'sign:' line
     openings: list = field(default_factory=list)   # (name, the other's name, (x, z) of the wall, [(low, high) rows]) of each wall taken out ('room open to: house')
     at: object = None     # its `at:` line as read: (x, z), OnLot('back right'), Against(...), 'right', ...
     run: object = None    # a wall run (`wall run:`, wallrun.Run) in place of a box; `box` is then its bounds
@@ -620,12 +623,20 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         open_holes(w, windows)
     if box.weathered:                                   # the walls' blocks round the house's edge
         weather_walls(w, box, wing, panels)
+    things = [(k, got[k]) for k in got if k == 'furniture' or k.startswith('furniture ')]
+    if things:                                          # in the rooms, last: a lantern hangs from what is over it
+        build_furniture(w, box, things, inside, fail)
+        check_above_ladder(ladder, things, fail)
+    signs = [(k, got[k]) for k in got if k == 'sign' or k.startswith('sign ')]
+    if signs:                                           # on the walls' faces, outside
+        build_signs(w, box, signs, fail)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
                  words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
                  themed=themed, yard=yard, title=title, on_roof=on_roof, at=at, passage=passage,
-                 frontispiece=front, warnings=warnings), ground
+                 frontispiece=front, warnings=warnings,
+                 furniture=things, signs=signs), ground
 
 
 def check_batter(box, wing, tower, sunk, fail):

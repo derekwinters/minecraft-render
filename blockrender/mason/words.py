@@ -18,6 +18,7 @@ from .ground import read_ground
 from .dormers import read_dormers
 from .jetty import read_jetty
 from .frontispiece import read_frontispiece
+from .furniture import read_furniture, read_sign
 from .passage import read_passage
 from .patio import read_patio
 from .plan import read_plan
@@ -70,6 +71,8 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'dormers': read_dormers,
     'tower': read_tower,
     'chimney': read_chimney,
+    'furniture': read_furniture,
+    'sign': read_sign,
     'yard': read_yard,
     'plots': read_plots,
     'pens': read_pens,
@@ -90,7 +93,9 @@ SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories':
            'opens to': 'open to', 'run of wall': 'wall run', 'wall walk': 'walk', 'walkway': 'walk',
            'allure': 'walk', 'lanterns': 'lantern posts', 'lamp posts': 'lantern posts', 'basin': 'fountain',
            'yard stores': 'stores', 'terrain': 'ground', 'land': 'ground', 'quay': 'dock', 'wharf': 'dock', 'gate passage': 'passage', 'gateway': 'passage', 'archway': 'passage',
-           'gate front': 'frontispiece', 'forebuilding': 'frontispiece', 'frontis': 'frontispiece'}
+           'gate front': 'frontispiece', 'forebuilding': 'frontispiece', 'frontis': 'frontispiece',
+           'furnishings': 'furniture', 'fittings': 'furniture', 'fit-out': 'furniture', 'fit out': 'furniture',
+           'fitout': 'furniture', 'shop sign': 'sign', 'hanging sign': 'sign', 'banner': 'sign', 'wall banner': 'sign'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "
@@ -157,7 +162,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
 }.items() for word in words}
 
 
-REPEATS = ('tower', 'stores', 'fountain', 'lantern posts', 'trees')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts
+REPEATS = ('tower', 'stores', 'fountain', 'lantern posts', 'trees', 'furniture', 'sign')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
 
 
 LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'

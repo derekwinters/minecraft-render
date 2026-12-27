@@ -321,6 +321,12 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
     'pens': [WIDE, P('deep', '{n} deep', '{ns} deep'), LEFT, FRONT, P('gates', 'gates on the {t}')],
     'trees': [LEFT, FRONT, P('seed', 'seed {n}'), P('kind', '{t}')],
     'trim': [BLOCK],
+    'furniture': [LEFT, FRONT, P('upstairs', 'upstairs'), P('storey', 'on storey {n}'), P('floor', 'floor +{n}'),
+                  P('facing', 'facing {~front|back|left|right}'), LONG, DEEP, P('high', '{n} high'),
+                  P('standing', 'standing'), P('lit', 'lit'), P('topped with', 'topped with {each}'),
+                  P('on', 'on {b}'), P('thing', '{t}'), BLOCK],
+    'sign': [P('kind', '{~hanging|banner}'), P('wall', '{~front|back|left|right}'), LEFT, FRONT,
+             P('row', 'at row {n}'), P('facing', 'facing {~front|back|left|right}'), P('block', '{t}')],
 }
 
 # Keys a person writing YAML from scratch guesses, each -> the keys it may
@@ -329,7 +335,8 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
 # doesn't have itself (a bridge's `high` stays its own).
 ALIASES = {'width': ('wide',), 'depth': ('deep',), 'height': ('tall',), 'high': ('tall',),
            'side': ('wall', 'where'), 'place': ('wall', 'where'), 'corner': ('where', 'wall'),
-           'where': ('wall',), 'wall': ('where',), 'material': ('block',), 'blocks': ('block',)}
+           'where': ('wall',), 'wall': ('where',), 'material': ('block',), 'blocks': ('block',),
+           'what': ('thing', 'kind'), 'item': ('thing',)}
 
 
 def alias(word, key, have=None):

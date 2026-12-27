@@ -15,6 +15,11 @@ standard (the default set):
     section  the cut across the box, seen from the front (through a
              hearth in a side wall, else through the middle), for a box
              with more than one storey, a cellar, or a floor raised or sunk
+    rooms    each furnished building's ground storey (furniture.py) cut
+             out on its own, front and left walls and ceiling cut away
+             (rooms, rooms_<building>); rooms_upstairs (and
+             rooms_storey3 ...) the same for a furnished storey above;
+             rooms_plan the furnished ground storeys cut at floor +2
     compare  the building beside another one built in Python, when its
              sidecar names one (`compare`)
     pair     a theme example beside the file it builds on (focus 'theme')
@@ -160,7 +165,7 @@ def plan(b, s):
     def only(labs, view, own=False):
         return unique(T.only_new(b, labs, new, own) + extra_labels(s, view))
 
-    lab = {v: only(T.labels(b, v), v) for v in ('iso', 'front', 'top')}
+    lab = {v: only(T.labels(b, v) + (sign_labels(b) if v != 'top' else []), v) for v in ('iso', 'front', 'top')}
     if theme:                                         # only the lines the theme gave a block to
         def themed(labs):
             kept = [lb for lb in labs if lb.text.startswith(('theme:', 'The file', 'swap:')) or T.label_word(b, lb) in
@@ -196,6 +201,7 @@ def plan(b, s):
         out.append(View('section', ('ortho', 'front'), f'{title}: cut {where}, seen from the front',
                         only(T.section_labels(b, z) + T.shared_door_labels(b), 'section', own=True),
                         {'clip': {'z': (z, None)}, **({'drop': strays} if strays else {})}))
+    out += room_views(b, s, title, only)
     if b.dock:                                        # cut along the walkway's outer row: the piles
         d = b.dock
         zo = b.site.ground.back - d.wide
@@ -220,6 +226,110 @@ def plan(b, s):
     if s.compare:
         out.append(compare_view(b, s, title))
     return arrange(b, out)
+
+
+def furnished(b):
+    """The buildings of the site with a 'furniture:' line, the house first."""
+    return [o for o in (b, *b.others.values()) if o.furniture]
+
+
+def thing_point(t):
+    """A label's point on a Thing: the middle of its top (a hanging
+    lantern's body), so the leader meets it."""
+    cells = [c for c in t.cells]
+    if t.what == 'oven':                              # its arch, over the fire in its mouth
+        fire = t.mouth[0]
+        return (fire[0] + 0.5, fire[1] + 1.6, fire[2] + 0.5)
+    top = max(c[1] for c in cells)
+    row = [c for c in cells if c[1] == top]
+    x = sum(c[0] for c in row) / len(row) + 0.5
+    z = sum(c[2] for c in row) / len(row) + 0.5
+    lift = 0.6 if t.what == 'lantern' else 1
+    return (x, top + lift, z)
+
+
+def furniture_labels(b, storeys=None, right=False):
+    """A label quoting each 'furniture:' line on the storeys `storeys`
+    (all when None), at its thing; the left half of the site's things on
+    the left (with `right`, seen from behind... the camera's right side
+    first)."""
+    out = []
+    for o in furnished(b):
+        for key, t in o.furniture:
+            if storeys is not None and t.storey not in storeys:
+                continue
+            at = thing_point(t)
+            mid = (o.box.x0 + o.box.x1 + 1) / 2
+            out.append(L(T.line(o, key), at, side='left' if at[0] < mid else 'right'))
+    return out
+
+
+def sign_labels(b):
+    """A label quoting each 'sign:' line, at the sign's board (a banner's cloth)."""
+    out = []
+    for o in (b, *b.others.values()):
+        for key, sg in o.signs:
+            x, y, z = sg.cells[-1]
+            out.append(L(T.line(o, key), (x + 0.5, y + 0.4, z + 0.5),
+                         side='left' if x < (b.site.width / 2) else 'right'))
+    return out
+
+
+def inside_box(labs, x):
+    """The labels whose points are in the box `x`."""
+    return [lb for lb in labs if x.x0 <= lb.at[0] <= x.x1 + 1 and x.z0 <= lb.at[2] <= x.z1 + 1]
+
+
+def ground_top(o):
+    """The highest row of a building's ground storey room: under the floor
+    above, or its walls' top row."""
+    x = o.box
+    return x.storey_base(1) - x.thick - 1 if x.storeys > 1 else x.top
+
+
+def room_views(b, s, title, only):
+    """The rooms of a furnished site, in the standard set: each furnished
+    building's ground storey cut out on its own, its front and left walls
+    and what is over its ceiling cut away, seen from the front left (rooms
+    for the first, rooms_<name> for each other building), the same for each storey above that has furniture
+    (rooms_upstairs, rooms_storey3, ...), each storey above cut out on its
+    own, and a plan of the ground storey cut at floor +2 (rooms_plan), as
+    ROOMS.md draws a room. None for a site with no furniture."""
+    have = furnished(b)
+    if not have:
+        return []
+    out = []
+    on = lambda o, k: any(t.storey == k for _, t in o.furniture)   # noqa: E731
+    ground = [o for o in have if on(o, 0)]
+    for o in ground:                                  # each building's rooms cut out on their own
+        x = o.box
+        name = 'rooms' if o is ground[0] else 'rooms_' + o.title.replace(' ', '_')
+        clip = {'y': (None, ground_top(o)), 'z': (x.z0 + 1, x.z1), 'x': (x.x0 + 1, x.x1)}
+        out.append(View(name, ('iso', 'front-left'),
+                        f"{title}: inside the {o.title or 'house'}, its front and left walls and the ceiling cut away",
+                        only(inside_box(furniture_labels(b, {0}), x), name, own=True), {'clip': clip}))
+    if ground:
+        x0 = min(o.box.x0 for o in ground)
+        x1 = max(o.box.x1 for o in ground)
+        z0 = min(o.box.z0 for o in ground)
+        b0 = min(o.box.base for o in ground)
+        out.append(View('rooms_plan', ('ortho', 'top'), f'{title}: plan of the rooms, cut at floor +2',
+                        only(furniture_labels(b, {0}), 'rooms_plan', own=True),
+                        {'clip': {'y': (None, b0 + 1), 'x': (x0 - 1, x1 + 1),
+                                  'z': (z0 - 1, max(o.box.z1 for o in ground) + 1)}}))
+    for k in sorted({t.storey for o in have for _, t in o.furniture} - {0}):
+        for o in [o for o in have if on(o, k)]:
+            x = o.box
+            name = 'rooms_upstairs' if k == 1 else f'rooms_storey{k + 1}'
+            if len([q for q in have if on(q, k)]) > 1:
+                name += '_' + (o.title or 'house').replace(' ', '_')
+            clip = {'y': (x.storey_base(k) - x.thick, x.storey_base(k) + x.height_of(k) - 1),
+                    'z': (x.z0 + 1, x.z1), 'x': (x.x0 + 1, x.x1)}
+            what = 'upstairs' if k == 1 else f'storey {k + 1}'
+            out.append(View(name, ('iso', 'front-left'),
+                            f"{title}: the {o.title or 'house'} {what}, cut out on its own, its front wall cut away",
+                            only(inside_box(furniture_labels(b, {k}), x), name, own=True), {'clip': clip}))
+    return out
 
 
 def walls_cut(b):
