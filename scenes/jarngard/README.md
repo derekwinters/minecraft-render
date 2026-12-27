@@ -12,7 +12,7 @@ and the proposals for growing it.
 - `ward_plan_top.py`: ward 1's flat plot map; `ward_gate_front.py`: its front row.
 - `wards_site_plan.py`: the wards 1 to 4 site plan (proposal).
 - `ward2/`: the logging ward 2 (proposal).
-- `wall_texture/`: mockups to liven up ward 1's front wall as Derek built it (proposal).
+- `wall_texture/`: mockups to liven up ward 1's front wall as built in game (proposal).
 - `ward_map.py`: a plain-text map of a ward file with chunk addresses and paste corners.
 - `concepts/`: the early castle layout concepts 1 to 5 (`compare.py` puts them on one sheet with concept 6, which stays in greymantle because its tower-house studies build on it) and
   the v10 ward on a hill (`vision_hill.py`, `hill_notes.md`); not rendered for the site.
@@ -150,14 +150,20 @@ ward 2. Ward 1's ward file is unchanged. Details, sources and the open points ar
 
 ## Ward 1 front wall: texture mockups (proposal)
 
-`wall_texture/` (Dec 2026, a proposal): Derek built ward 1's front curtain in game, close to
-the stone wall rail design, with his own tall corner tower, and finds it plain: without the
-renders' block outlines the stone bricks blend smoothly. The scene draws the wall as built
-and three mockups (a block mix alone; a fortress look with built-out deepslate arches, a
-string course and arrow slits; a gothic look with pointed lancets, banners and a deepslate
-spire) without block outlines, from one viewpoint, plus a comparison sheet and two labelled
-bay close-ups. Ward 1's ward file and the greymantle curtain are unchanged. Details and
-sources are in `wall_texture/README.md`.
+`wall_texture/` (Dec 2026, a proposal). Ward 1's front curtain was built in game, close to
+the stone wall rail design but with a different tall corner tower. It reads as plain:
+without the renders' block outlines, the stone bricks blend smoothly. Two rounds of
+mockups draw the wall as built and ways to give it more life:
+
+- **Round 1** (`wall_texture_scene.py`) tried generic castle ideas: a block mix,
+  deepslate arches and slits, gothic lancets and banners. The user turned them down as not
+  fitting the building style.
+- **Round 2** (`wall_round2_scene.py`) uses only the greymantle buildings' own detailing:
+  diorite corbels, pilasters, string courses and quoins, tall slits, and the enchanting
+  tower's spire. It shows every option beside the gatehouse and the enchanting tower.
+
+Ward 1's ward file and the greymantle curtain are unchanged. Details and sources are in
+`wall_texture/README.md`.
 
 ## Standard chunk vault
 

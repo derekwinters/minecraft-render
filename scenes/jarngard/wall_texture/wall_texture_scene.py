@@ -1,15 +1,15 @@
 """Ward 1 front wall: texture and depth mockups (PROPOSAL, Dec 2026).
 
-Derek built ward 1's front curtain in game close to the stone wall rail design
-(greymantle curtain variant 'buttressed_wallrail') with his own corner tower, and
-found it boring: in game the stone bricks blend smoothly, and the black block outlines
+Ward 1's front curtain was built in game close to the stone wall rail design
+(greymantle curtain variant 'buttressed_wallrail') with a different corner tower, and the
+user found it boring: in game the stone bricks blend smoothly, and the black block outlines
 of the design renders had made plain brick look busier than it is. These mockups are
 drawn WITHOUT block outlines and with soft edge shading (Style ao), closer to the game,
 all from one viewpoint so they compare fairly:
 
     python -m blockrender scenes/jarngard/wall_texture/wall_texture_scene.py
 
-    out/wall_texture_a_as_built.png     (a) as built, approximating Derek's screenshot
+    out/wall_texture_a_as_built.png     (a) as built, approximating the in-game screenshot
     out/wall_texture_b_texture.png      (b) (a) + block mix only: cobble / andesite / mossy
                                             low, clean brick high
     out/wall_texture_c_fortress.png     (c) fortress: built-out arches, deepslate string
@@ -64,7 +64,7 @@ from check_identity import RING_IDS                     # noqa: E402
 OUT = 'out'
 NAME = 'wall_texture'
 WARD = 'v10_ward'
-VARIANT = 'buttressed_wallrail'   # USER, Dec 2026: Derek approved this curtain for ward 1
+VARIANT = 'buttressed_wallrail'   # USER, Dec 2026: the curtain approved for ward 1
 
 # ---------------------------------------------------------------- the crop (design frame)
 CONTEXT_X = (19, 62)        # DERIVED (view only): the corner tower (x 20..27), the whole free
@@ -76,7 +76,7 @@ WARD_IN = 5                 # DERIVED (view only): rows behind the field face ke
 GROUND_PAD = 4              # ESTIMATE (view only): grass strip around the section, in blocks
 GROUND_BLOCK = 'grass_block'  # ESTIMATE (view only): the ground drawn for context
 
-# ---------------------------------------------------------------- as built (Derek's screenshot)
+# ---------------------------------------------------------------- as built (the in-game screenshot)
 HOLE_ROW = 3                # COUNT, approximate (screenshot): a row of 1 x 1 dark holes, 1 deep, in
                             # the bay nearest the gatehouse (x 45..53), on every other column (under
                             # the corbel teeth, staggered against the recesses)
@@ -85,11 +85,11 @@ HOLE_BAYS = (2,)            # COUNT (screenshot): only that bay has the holes (b
 RECESS_ROW = 2              # COUNT, approximate (screenshot): a row of 1 x 1 recesses, 1 deep, just
                             # above the cobblestone, on every other column (between the teeth), in
                             # every bay; row 2, since the design's plinth stair would hide row 1
-BUTTRESS_GRID = 10          # USER (Derek: buttresses under the lantern posts, every 10 world X)
+BUTTRESS_GRID = 10          # USER: buttresses under the lantern posts, every 10 world X
 TOWER_BOX = (20, 27, 20, 27)  # CODE: the corner tower's 8 x 8 footprint (design x0, x1, z0, z1),
-                            # 2 out from the field face; Derek's tower stands on it
+                            # 2 out from the field face; the as-built tower stands on it
 TOWER_TOP = 16              # ESTIMATE (screenshot: the tower body about twice the wall's height to
-                            # its rail top, g + 8): Derek's tower body rows g .. g + 15
+                            # its rail top, g + 8): the tower body rows g .. g + 15
 TOWER_PRONG = 4             # ESTIMATE (screenshot): the "two-prong" top: a 2 x 2 pillar on each
                             # corner rising 4 above the deck (two seen from the field)
 TOWER_SKIRT = 'polished_andesite'   # ESTIMATE (screenshot: a light smooth base course): the
@@ -205,7 +205,7 @@ def plain(w):
 
 
 def derek_tower(s, w):
-    """Derek's corner tower (ESTIMATE from the screenshot): a plain stone-brick block on the
+    """The as-built corner tower (ESTIMATE from the screenshot): a plain stone-brick block on the
     design footprint, a light base course, a 2 x 2 pillar on each corner above the deck."""
     x0, x1, z0, z1 = TOWER_BOX
     g = s.g
@@ -229,7 +229,7 @@ def prongs(s, w):
 
 
 def derek_experiments(s, w):
-    """Derek's texture experiment: 1 x 1 recesses at RECESS_ROW in every bay on the columns
+    """The as-built texture experiment: 1 x 1 recesses at RECESS_ROW in every bay on the columns
     between the corbel teeth, 1 x 1 holes at HOLE_ROW under the teeth in the bay nearest the
     gatehouse."""
     rz0 = s.rz0
@@ -318,7 +318,7 @@ def pointed_arch(s, w, a, b, carve=False):
 
 
 def fill_experiments(s, w):
-    """Derek's holes and recesses filled back (they would fight the new features)."""
+    """The as-built holes and recesses filled back (they would fight the new features)."""
     for a, b in s.bays:
         for x in range(a, b + 1):
             for row in (RECESS_ROW, HOLE_ROW):

@@ -1,9 +1,13 @@
 # Ward 1 front wall: texture and depth mockups (proposal)
 
-Derek built ward 1's front curtain in game, close to the greymantle stone wall rail
-curtain (`buttressed_wallrail`), with his own tall corner tower. He finds it boring. In game
-the stone bricks blend smoothly, and the black block outlines in our renders had made
-plain brick look busier than it is. These mockups are drawn **without block outlines**,
+There are two rounds; round 2 is described at the end.
+
+## Round 1
+
+Ward 1's front curtain was built in game, close to the greymantle stone wall rail
+curtain (`buttressed_wallrail`) but with a different tall corner tower. The user finds it
+boring. In game the stone bricks blend smoothly, and the black block outlines in the old
+renders had made plain brick look busier than it is. These mockups are drawn **without block outlines**,
 with soft edge shading in place of Minecraft's smooth lighting, and all from one viewpoint
 so they compare fairly. Everything here except (a) is a **proposal**. Ward 1's ward file
 (`scenes/greymantle/wards/v10_ward.json`) and the greymantle curtain are not changed.
@@ -21,7 +25,7 @@ python -m blockrender scenes/jarngard/wall_texture/wall_texture_scene.py
 | `wall_texture_compare.png` | (a) to (d) side by side at one scale |
 | `wall_texture_c_bay.png`, `wall_texture_d_bay.png` | One bay of (c) and (d), labelled block by block |
 
-## The wall it starts from
+### The wall it starts from
 
 Every mockup starts from ward 1's own blocks: the ring is built from the ward file by the
 greymantle castlekit and cropped to the free front run between the north-west corner
@@ -38,7 +42,7 @@ Wall numbers (CODE: `styles/greymantle.json` and `castlekit/forms/curtain_walk.p
   out up to the corbel row and 2 out at the foot, so a bay is 9 blocks clear.
 - From the tower end, the bays are: 6 wide (X 2644..2649), 9, 9, and 3 against the gatehouse.
 
-## Do the ideas fit the standing wall?
+### Do the ideas fit the standing wall?
 
 - **Arches, string course, banners (c, d):** yes, with nothing taken down. The arches are
   built at d -1, in front of the existing face and flush with the buttress faces, on row 4
@@ -52,12 +56,12 @@ Wall numbers (CODE: `styles/greymantle.json` and `castlekit/forms/curtain_walk.p
   step (`LANCET_CARVE = False`) the lancets are 1 deep, and nothing is cleared from the wall.
 - **Height is the limit.** Only rows 1..4 sit between the plinth and the parapet corbels, so
   every arch is low: a flat arch over 9 blocks, or two 4-wide pointed lancets.
-- **Texture (b):** this means swapping blocks in place. Derek's holes and recesses are
+- **Texture (b):** this means swapping blocks in place. The as-built holes and recesses are
   filled back in (c) and (d), so they don't fight the new features.
 
-## Sources
+### Sources
 
-USER = stated by Derek. COUNT = counted from his screenshot (Dec 2026). CODE = read from
+USER = stated by the user. COUNT = counted from the in-game screenshot (Dec 2026). CODE = read from
 the ward and style data. ESTIMATE / PROPOSAL = made here. Every constant at the top of
 `wall_texture_scene.py` carries its source. Still estimates:
 
@@ -65,16 +69,16 @@ the ward and style data. ESTIMATE / PROPOSAL = made here. Every constant at the 
   high (about twice the wall's height to its rail top in the screenshot), a 2 x 2 pillar 4
   high on each corner (the "two-prong" top), and a polished andesite base course. Please
   count its height, width and prong size.
-- **Derek's experiment** (COUNT, approximate): 1 x 1 recesses 1 deep on every other column
+- **The texture experiment** (COUNT, approximate): 1 x 1 recesses 1 deep on every other column
   (between the corbel teeth) just above the cobblestone, drawn on row 2. On row 1 the
-  design's plinth stair would hide them, so Derek's wall may not have that plinth. Also 1 x 1
+  design's plinth stair would hide them, so the wall as built may not have that plinth. Also 1 x 1
   holes on row 3 under the teeth, in the bay next to the gatehouse only.
 - **Wall height:** drawn to the design (walk at g + 6). The screenshot hints that the face
   may be a row taller. Please count the rows from the ground to the walk.
 - The style's cracked and mossy weathering mix is left out of every mockup, because the
   wall is plain stone bricks in game.
 
-## View
+### View
 
 The library has orthographic cameras only, with no perspective. The views use the
 lowest-angle axonometric view that still reads: 9 degrees down, turned 20 degrees toward
@@ -82,3 +86,75 @@ the east so the tower's east side shows, as in the screenshot. They are drawn wi
 `Style(outline=1.0, silhouette=1.0)` (no outlines), edge shading (`ao`) and sky-light
 darkening (`sky`, from full sky down), so a 1-deep hole or the face under an arch reads
 darker. That approximates Minecraft's smooth lighting. It is not a real shadow.
+
+## Round 2: greymantle detailing
+
+The user turned down all of round 1 as not fitting the building style. Round 2 uses only
+details the greymantle buildings already have:
+
+- **Gatehouse** (`castlekit/forms/gate_twin_tower.py`): machicolation corbels and arch
+  voussoirs in accent A (polished diorite), springers in deepslate brick, chiseled keystones,
+  slits in the flanking towers.
+- **Enchanting bell tower** (`castlekit/forms/tower_enchanting.py`):
+  - a cobblestone base course, and diorite string courses at every floor band;
+  - diorite quoins on the vertices (every other 3-row step) and diorite sills under the
+    1 x 2 windows;
+  - diorite posts round the top storey and a diorite corbel cornice;
+  - a slate eave, then the stepped octagonal deepslate-tile spire
+    (`parts.octagon_stages`), purple lucarnes and an amethyst finial.
+- **Tall tower house** (`castlekit/forms/tower_house_crow.py`): long and short diorite
+  quoins, 3 rows each.
+- **Ward keep** (`ward-keep/`): corner pilasters with diorite quoins, a diorite band with
+  only a thin deepslate-brick edge, tall narrow windows.
+
+On these buildings deepslate is roof, or at most a thin edge line, never a band on a wall
+face. Their contrast is light diorite. The stone wall rail and its posts stay all stone,
+because the user replaced the diorite-capped parapet with it. So the diorite goes lower
+down.
+
+```
+python -m blockrender scenes/jarngard/wall_texture/wall_round2_scene.py
+```
+
+Every view shows the wall with the greymantle gatehouse on its left and the enchanting
+tower behind it, at one scale, so you can judge the fit. These two are the design's own
+buildings, not the in-game ones.
+
+| Image | What it shows |
+|---|---|
+| `wall_round2_as_built.png` | As built, with heights re-counted from the screenshot |
+| `wall_round2_a_corbels.png` | (A) The parapet corbels and teeth in diorite, as on the gatehouse. Long and short diorite quoins and a band on the tower, diorite caps on its corner pillars, the style's own weathering mix. |
+| `wall_round2_b_pilasters.png` | (B) A, plus: buttress fronts faced in diorite (the enchanting tower's posts), a diorite string course at row 1 as the sill line, and two tall 1 x 3 slits per bay with chiseled heads. The tower gets quoins, a band, 1 x 2 slits with sills and the gatehouse towers' machicolated head. |
+| `wall_round2_c_belltower.png` | (C) B's wall. The corner tower is crowned as the enchanting tower: diorite cornice, slate eave, octagonal deepslate-tile spire on its stages scaled to 8 wide, purple lucarnes, amethyst finial. |
+| `wall_round2_compare.png` | As built, A, B and C side by side |
+| `wall_round2_a_bay.png`, `wall_round2_b_bay.png`, `wall_round2_c_tower.png` | Labelled close-ups |
+
+### Heights re-counted (COUNT)
+
+These are counted in brick courses from the in-game screenshot. A stone brick block shows 2
+courses.
+
+- **Wall:** 10 courses (5 rows) from the top of the cobblestone row to the underside of the
+  parapet corbels. So the corbels sit on row 6 and the walk is at g + 7, one row above the
+  design's g + 6. Round 2 rebuilds the curtain with the style's `storey_clear` overridden
+  for the curtain only. The gatehouse and the enchanting tower keep the design's heights.
+- **No plinth stair:** no cobblestone stair cap shows above the cobblestone row.
+- **Corner tower:** 24 courses (12 rows) from the top of the base course to the deck, so the
+  body is rows 0..12. A 2 x 2 pillar on each corner rises 3 rows (6 courses). The face reads
+  7 to 8 blocks wide, so it is drawn on the design's 8 x 8 footprint. The base course is
+  smooth stone, 1 out, with a slab ledge.
+
+### Fit on the standing wall
+
+- **A** only swaps blocks: corbel stairs for diorite stairs, plus the tower's quoins, band and
+  caps.
+- **B** also faces the buttress fronts, swaps the row 1 face blocks for a diorite course and
+  clears 2 x 3 slots (rows 2..4, 2 deep). That leaves the wall 2 thick behind each slit, and
+  the rows under the walk are untouched. The holes and recesses already there are filled.
+- **B's tower head** and **C's spire** rebuild the top of the corner tower.
+
+### View
+
+The views use the library's default look since the block-seam change: no seams between
+coplanar blocks, with crease and silhouette lines. They add soft edge shading. The camera
+is the same low axonometric view as round 1; the library has no perspective camera.

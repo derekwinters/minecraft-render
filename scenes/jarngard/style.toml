@@ -59,23 +59,30 @@ outputs = [
 hero = "ward2_iso_front.png"
 readme = "ward2/README.md"
 
-# Ward 1 front wall texture mockups (PROPOSAL, Dec 2026): Derek built the front curtain in
-# game and finds it plain (the bricks blend smoothly without the renders' block outlines).
-# Drawn without block outlines from one viewpoint: as built, texture only, fortress and
-# gothic, a comparison sheet and two labelled bay close-ups. Code, constants and sources in
-# wall_texture/.
+# Ward 1 front wall mockups (PROPOSAL, Dec 2026): the front curtain as built in game reads as
+# plain. Round 1 (wall_texture_scene.py, generic castle ideas, turned down) and round 2
+# (wall_round2_scene.py, the greymantle buildings' own detailing beside the gatehouse and
+# enchanting tower). Code, constants and sources in wall_texture/.
 [[render]]
 id = "wall-texture"
-title = "Ward 1 front wall: texture and depth mockups (proposal)"
-summary = "The ward 1 front curtain as Derek built it, drawn without block outlines, beside three ways to give it more life: a block mix alone, a fortress look (built-out deepslate arches, string course, arrow slits, corbelled tower top) and a gothic look (pointed lancets, banners, deepslate spire with purple glass)."
-scene = ["wall_texture/wall_texture_scene.py"]
+title = "Ward 1 front wall: texture and detailing mockups (proposal)"
+summary = "The ward 1 front curtain as built in game beside ways to give it more life. Round 1, turned down: a block mix, a fortress look and a gothic look. Round 2, from the greymantle buildings: diorite corbels and quoins, diorite pilasters with a sill course and tall slits, and the corner tower crowned like the enchanting tower, each shown beside the gatehouse and the enchanting tower."
+scene = ["wall_texture/wall_texture_scene.py", "wall_texture/wall_round2_scene.py"]
 outputs = [
   { glob = "out/wall_texture_compare.png", caption = "As built, texture only, fortress and gothic side by side, same camera and scale" },
-  { glob = "out/wall_texture_a_as_built.png", kind = "view", caption = "(a) As built, approximating the screenshot: plain stone bricks, Derek's recesses and holes, his tall corner tower (an estimate)" },
+  { glob = "out/wall_texture_a_as_built.png", kind = "view", caption = "(a) As built, approximating the screenshot: plain stone bricks, the recesses and holes, the tall corner tower (an estimate)" },
   { glob = "out/wall_texture_b_texture.png", kind = "view", caption = "(b) Texture only: cobblestone, andesite, stone, mossy and cracked bricks at the foot fading to clean brick high up" },
   { glob = "out/wall_texture_c_fortress.png", kind = "view", caption = "(c) Fortress: deepslate arches built 1 out between the buttresses, deepslate string course, a tall slit per bay, block mix; tower corbelled and crenellated" },
   { glob = "out/wall_texture_d_gothic.png", kind = "view", caption = "(d) Gothic: twin pointed deepslate lancets per bay set 2 deep, a red banner per bay, block mix; tower corbelled with a deepslate spire and purple glass" },
   { glob = "out/wall_texture_c_bay.png", kind = "view", caption = "(c) One bay close up, labelled block by block" },
   { glob = "out/wall_texture_d_bay.png", kind = "view", caption = "(d) One bay close up, labelled block by block" },
+  { glob = "out/wall_round2_compare.png", caption = "Round 2 (greymantle detailing): as built, A, B and C side by side, each beside the gatehouse and the enchanting tower at one scale" },
+  { glob = "out/wall_round2_as_built.png", kind = "view", caption = "Round 2: the wall as built, heights counted from the screenshot (walk at g + 7, tower body 13 rows with 3-row corner pillars)" },
+  { glob = "out/wall_round2_a_corbels.png", kind = "view", caption = "Round 2 (A): the parapet corbels in polished diorite as on the gatehouse, long and short diorite quoins and a band on the tower; the stone rail unchanged" },
+  { glob = "out/wall_round2_b_pilasters.png", kind = "view", caption = "Round 2 (B): A plus diorite-faced buttresses, a diorite sill course and two tall slits per bay; tower with quoins, slits and a machicolated head" },
+  { glob = "out/wall_round2_c_belltower.png", kind = "view", caption = "Round 2 (C): the wall of B with the corner tower crowned as the enchanting tower: diorite cornice, slate eave, octagonal deepslate-tile spire, purple lucarnes" },
+  { glob = "out/wall_round2_a_bay.png", kind = "view", caption = "Round 2 (A): one bay close up, labelled" },
+  { glob = "out/wall_round2_b_bay.png", kind = "view", caption = "Round 2 (B and C): one bay close up, labelled" },
+  { glob = "out/wall_round2_c_tower.png", kind = "view", caption = "Round 2 (C): the corner tower close up, labelled" },
 ]
 readme = "wall_texture/README.md"
