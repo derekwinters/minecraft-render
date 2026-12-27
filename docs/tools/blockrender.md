@@ -169,5 +169,20 @@ Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`,
 A new texture is a 16 x 16 RGBA generator in `blockrender/textures.py`,
 built from the helpers there (`bricks`, `tiles`, `bordered`, `blobs`,
 `draw_mask`, `noise`). Textures are drawn procedurally; never copy Minecraft
-assets. A new shape is a function in `blockrender/shapes.py`, registered in
+assets.
+
+The building stones (stone, the stone bricks, cobblestone, andesite, diorite,
+granite, smooth stone, gravel, calcite, the tuff, deepslate and blackstone
+families) are as bright as the game: each generator ends with
+`calibrate(t, name)`, which scales the texture so its mean colour matches the
+vanilla block's mean in `REFERENCE_MEANS` (a published table of block-average
+colours; the source is noted there). Give a new stone texture an entry there
+and end it with `calibrate`; `tests/test_texture_brightness.py` checks them
+all. Stone bricks also match the game's look, not just its level: speckled
+bricks with bright top and left bevels and dark bottom and right edges in thin
+mortar, which is what makes a stone brick wall read light in the game. The
+blue cast of a wall in a screenshot is the game's sky light, not the block, so
+the textures stay neutral grey.
+
+A new shape is a function in `blockrender/shapes.py`, registered in
 `SHAPES`.
