@@ -100,7 +100,7 @@ x + 34, z + 50.
 `out/kiln_house/kiln_house.litematic`, `kiln_house.nbt`,
 `kiln_house_viewer.html` and `kiln_house_placement.txt`, in the module frame
 (the ward has no world site yet). Paste corner **X 0, Y 79, Z 0** (the lower
-cellar's floor slab is Y 79); 1308 blocks. Not exported: 54 item frames
+cellar's floor slab is Y 79); 1310 blocks. Not exported: 54 item frames
 (entities, place by hand).
 
 ## Decisions (open estimates to confirm)
