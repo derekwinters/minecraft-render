@@ -640,7 +640,7 @@ hero = "cliff_dock_lettering_iso.png"
 [[module]]
 id = "ship-options"
 title = "Ship options at the crane berth"
-summary = "Eight original ship designs moored at the cliff dock's crane berth, under the boathouse hoist. The chosen ship is G1: the caravel body in dark oak with one mast and a skull-and-crossbones sail. The rest are the options it was picked from: A a small cutter, B a broad cog with castles, C an oared longship, D a three-masted carrack, E a castled war galley, F a two-masted caravel and G2 (G1 with two sails). Every ship size is a proposal."
+summary = "Eight original ship designs moored at the cliff dock's crane berth, under the boathouse hoist. The chosen ship is G1: the caravel body in dark oak with one mast and a skull-and-crossbones sail, decorated inside (captain's cabin, navigation room) and on deck. The rest are the options it was picked from: A a small cutter, B a broad cog with castles, C an oared longship, D a three-masted carrack, E a castled war galley, F a two-masted caravel and G2 (G1 with two sails). Every ship size is a proposal."
 scene = ["cliff-dock/ship_options.py", "cliff-dock/export_ships.py"]
 outputs = [
   { glob = "out/ship_options_compare.png", kind = "view", caption = "All four options at the crane berth, side by side" },
@@ -651,9 +651,13 @@ outputs = [
   { glob = "out/ship_options_compare_cefd.png", kind = "view", caption = "Between the longship and the carrack: C, E, F and D side by side" },
   { glob = "out/ship_options_e_berth.png", kind = "view", caption = "Option E, Castled war galley: 25 x 7, dark oak hull with a red strake and a pale oak deck (no spruce, to stand out from the dock), one big square sail, shields and oar ports, two-tier stern castle and a forecastle" },
   { glob = "out/ship_options_f_berth.png", kind = "view", caption = "Option F, Two-masted caravel: 26 x 7, mangrove hull with a pale oak strake and an oak deck (no spruce, to stand out from the dock), lateen main and square fore sail, two-tier aftcastle, forecastle, hold ports" },
-  { glob = "out/ship_options_compare_g.png", kind = "view", caption = "The pick, F body with E's sail: G1 and G2 side by side, with F and E for reference" },
-  { glob = "out/ship_options_g1_berth.png", kind = "view", caption = "Option G1, Caravel with a single square sail: F's body (26 x 7) in dark oak with one mast and a 9 x 15 pirate-flag sail, black banner at the masthead (the chosen hull and sail)" },
+  { glob = "out/ship_options_compare_g.png", kind = "view", caption = "F's body with E's sail: G1 and G2 side by side, with F and E for reference" },
+  { glob = "out/ship_options_g1_berth.png", kind = "view", caption = "Option G1, Caravel with a single square sail: F's body (26 x 7) in dark oak with one mast and a 9 x 15 pirate-flag sail, black banner at the masthead, decorated inside and on deck (the chosen ship)" },
   { glob = "out/ship_options_g1_sail.png", kind = "view", caption = "G1's pirate-flag sail face-on from the bow: skull and crossbones, 9 x 15 wool (84 black, 51 white)" },
+  { glob = "out/ship_options_g1_lower_room.png", kind = "section", caption = "G1's lower room, the captain's cabin (4 deep x 5 wide plus a 1 x 3 stern alcove), roof and near walls cut away: bunk, chart table, chairs, lectern, bookshelves, chests and barrels" },
+  { glob = "out/ship_options_g1_upper_room.png", kind = "section", caption = "G1's upper room, the navigation room (2 deep x 3 wide), roof and near walls cut away: cartography table, lectern, chest and barrels; the helm on the quarterdeck" },
+  { glob = "out/ship_options_g1_plan_lower.png", kind = "plan", caption = "G1 decorated, plan at the lower room and main deck (walk y=65): cabin, cargo, deck guns, lanterns, forecastle store" },
+  { glob = "out/ship_options_g1_plan_upper.png", kind = "plan", caption = "G1 decorated, plan at the upper room, quarterdeck and forecastle roof (walk y=68): navigation room, helm, ship's bell" },
   { glob = "out/ship_options_g2_berth.png", kind = "view", caption = "Option G2, Caravel with two square sails: F's body and two masts, both with red and white square sails (7 wide)" },
   { glob = "out/ship_options_lineup.png", kind = "view", caption = "Side elevation of every option at one scale, sterns lined up" },
   { glob = "out/ship_options_lineup_plan.png", kind = "plan", caption = "Deck plans of every option at one scale" },
@@ -663,6 +667,7 @@ exports = [
   "out/ship_options/g1/ship_g1.litematic",
   "out/ship_options/g1/ship_g1_viewer.html",
   "out/ship_options/g1/ship_g1_placement.txt",
+  "out/ship_options/g1/ship_g1_decor_materials.txt",
   "out/ship_options/a/ship_a.litematic",
   "out/ship_options/a/ship_a_viewer.html",
   "out/ship_options/a/ship_a_placement.txt",

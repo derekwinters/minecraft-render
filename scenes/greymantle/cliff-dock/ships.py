@@ -114,7 +114,7 @@ D_GUNPORT_U = (9, 12, 17, 20)   # ESTIMATE: dark gun ports along the wale row
 D_X_STERN = BERTH_X1    # COUNT: stern at the east end of the berth (x 22), bow at x -4
 
 # ---------------------------------------------------------------- Option E: war galley
-# USER (Dec 2026): something between C and D, not B, with a few levels like
+# The brief: between C and D in size (not B: too tall and short), with a few levels like
 # B and D: long and low like C, castles fore and aft like D, no taller than about D's foremast.
 E_NAME = 'Option E: Castled war galley'
 E_LEN = 25              # ESTIMATE: between C (23) and D (27)
@@ -135,8 +135,8 @@ E_SAIL_HW = 4           # ESTIMATE: 9 wide, wider than the hull
 E_SHIELD_U = (7, 9, 11, 15, 17, 19)   # ESTIMATE: shields both sides (none at the gangway)
 E_PORT_U = (8, 10, 12, 16, 18)    # ESTIMATE: oar ports along the deck row (none at the gangway)
 E_X_STERN = 21          # ESTIMATE: mast at x 9, sail at x 8, beside the hoist arm (x 7)
-# Materials (USER, Dec 2026): different materials from the dock, so the ship does not blend
-# in; the dock is spruce planks. The dock and boathouse use spruce planks, logs, fences and
+# Materials: the brief asks for materials that differ from the dock, so the ship does not blend
+# into it. The dock and boathouse use spruce planks, logs, fences and
 # stairs, so E and F use no spruce at all. E: near-black hull, red painted strake, pale deck.
 E_HULL = 'dark_oak_planks'        # ESTIMATE (material)
 E_WALE = 'red_terracotta'         # ESTIMATE (material): painted strake along the gunwale
@@ -179,13 +179,13 @@ F_CASTLE_MATS = dict(wall='pale_oak_planks', floor='oak_planks', rail='oak_fence
 F_SPAR = 'stripped_oak_log'       # ESTIMATE (material): masts, yards and bowsprit
 
 # ---------------------------------------------------------------- Option G: F's body, E's sail
-# USER (Dec 2026) picked F's body with E's sail. Two readings: G1 = F's body with E's single mast
+# The chosen combination is F's body with E's sail. Two readings: G1 = F's body with E's single mast
 # and 9-wide striped square sail; G2 = F's body and two masts, both with E-style square sails.
 # The body (hull, decks, castles, materials, bowsprit) is F's unchanged (caravel_body()).
 G1_NAME = 'Option G1: Caravel, single square sail (pirate flag)'
 G1_MAST_U = 12          # ESTIMATE: just aft of mid-deck (main deck u 7..21); mast at x 9 and the
                         # sail at x 8, beside the hoist arm (x 7) as on E, not under it
-G1_SAIL_PATTERN = [      # USER (Dec 2026: "Dark oak and pirate flag I like that design"): an original
+G1_SAIL_PATTERN = [      # USER (the chosen design): an original
     ".........",         # skull and crossbones, top row first, 9 wide x 15 tall ('#' white, '.' black);
     "..#####..",         # symmetric, so both faces of the sail read the same
     ".#######.",
@@ -207,9 +207,86 @@ G1_SAIL_HW = len(G1_SAIL_PATTERN[0]) // 2   # COUNT: 9 wide, as E's sail (z -4..
 G1_SAIL_BOTTOM = 2      # ESTIMATE: first sail row above the deck walking level (2 rows of headroom)
 G1_MAST_H = G1_SAIL_BOTTOM + len(G1_SAIL_PATTERN) + 2   # COUNT: yard above the sail, banner on top = 19
 G1_PENNANT = 'black_banner'   # USER (with the pirate flag): black banner at the masthead
-G1_HULL = 'dark_oak_planks'      # USER (Dec 2026, picked "4" from the hull studies): hull planks and
-                                 # rudder in dark oak instead of F's mangrove (he has no mangrove yet)
+G1_HULL = 'dark_oak_planks'      # USER (chosen from the hull-wood studies): hull planks and
+                                 # rudder in dark oak instead of F's mangrove (no mangrove on hand yet)
 G1_POST = 'dark_oak_log'         # USER (same choice): castle corner posts in dark oak logs
+
+# ---------------------------------------------------------------- G1 decoration (rooms and deck)
+# Decoration only: every block goes into a cell that is air in the undecorated G1, and no hull,
+# wall, floor, roof, door or window changes (the ship may already be built). Cells are ship-local
+# (u from the stern, h above the water, v across the beam, -v the water side, +v the dock side).
+G1_DECOR = True         # ESTIMATE: G1 is drawn and exported decorated (False: the bare ship)
+G1_LOWER_H = F_DECK + 1                  # COUNT: lower room (aftcastle tier 1) floor walking row h 2, y 65
+G1_UPPER_H = F_GUNWALE + F_CASTLE_ROWS   # COUNT: upper room (poop cabin) and quarterdeck walking row h 5, y 68
+G1_DECK_H = F_DECK + 1                   # COUNT: main deck walking row h 2, y 65
+G1_LOWER_ROOM = ((2, 5), (-2, 2))   # COUNT (model) / USER: main part u 2..5 x v -2..2 = 4 deep x 5 wide
+G1_LOWER_ALCOVE = ((1, 1), (-1, 1))  # COUNT (model) / USER: alcove at the stern end, u 1 x v -1..1 = 1 deep x 3 wide
+G1_UPPER_ROOM = ((1, 2), (-1, 1))   # COUNT (model) / USER: u 1..2 x v -1..1 = 2 deep x 3 wide; in the model
+                                    # the forward row (u 2) also has v -2 and +2 (5 wide), see G1_UPPER_SIDE
+G1_UPPER_SIDE = ((2, -2), (2, 2))   # COUNT (model): the two extra cells of the upper room's forward row
+# Each entry: (u, h, v, block, props). Bed entries give the foot cell; the head is one cell toward
+# its facing. The door cells (lower room u 6, upper room u 3, forecastle u 22, all v 0) and the cell
+# inside each door stay clear, and so does a path down the centreline (v 0) of each room.
+G1_LOWER_DECOR = [      # ESTIMATE: the captain's cabin
+    (1, 2, 0, 'red_bed', dict(facing='+v')),             # bunk across the stern alcove, under the windows
+    (1, 2, -1, 'chest', dict(facing='+u')),              # treasure chest beside the bunk
+    (2, 2, -2, 'bookshelf', {}),                         # charts and logbooks
+    (2, 3, -2, 'lantern', {}),                           # lantern standing on the bookshelf
+    (2, 2, 2, 'bookshelf', {}),
+    (3, 2, -1, 'dark_oak_slab', dict(half='top')),       # chart table, 2 long
+    (4, 2, -1, 'dark_oak_slab', dict(half='top')),
+    (3, 3, -1, 'candle', dict(count=2)),                 # candles on the table
+    (4, 3, -1, 'lantern', dict(hanging=True)),           # lantern hanging over the table (off the path)
+    (3, 2, -2, 'oak_stairs', dict(facing='-v')),         # two chairs at the table, backs to the hull
+    (4, 2, -2, 'oak_stairs', dict(facing='-v')),
+    (5, 2, -2, 'lectern', dict(facing='+v')),            # the captain's log
+    (3, 2, 2, 'barrel', {}),                             # sea chests and barrels along the dock side
+    (4, 2, 2, 'chest', dict(facing='-v')),
+    (5, 2, 2, 'barrel', {}),
+    (2, 2, 0, 'blue_carpet', {}),                         # carpet runner from the door to the bunk
+    (3, 2, 0, 'blue_carpet', {}),
+    (4, 2, 0, 'blue_carpet', {}),
+    (5, 2, 0, 'blue_carpet', {}),
+]
+G1_UPPER_DECOR = [      # ESTIMATE: the navigation room
+    (1, 5, 0, 'cartography_table', {}),                  # map table under the stern windows
+    (1, 6, 0, 'candle', dict(count=1)),
+    (1, 5, -1, 'chest', dict(facing='+u')),              # charts
+    (1, 5, 1, 'barrel', {}),                             # rope and spare canvas
+    (2, 5, -1, 'lectern', dict(facing='+v')),            # the rutter (sailing directions)
+    (2, 5, 1, 'blue_carpet', {}),
+    (2, 5, 0, 'blue_carpet', {}),
+    (2, 5, 2, 'barrel', {}),                             # side cells (model only, see G1_UPPER_SIDE)
+    (2, 6, 2, 'lantern', {}),
+    (2, 5, -2, 'barrel', {}),
+]
+G1_DECK_DECOR = [       # ESTIMATE: a few things on the decks
+    (5, 5, 0, 'oak_fence', {}),                          # helm on the quarterdeck: post and an open
+    (5, 6, 0, 'dark_oak_trapdoor', dict(open=True, facing='+u')),   # trapdoor as the wheel
+    (8, 2, -2, 'barrel', {}),                            # cargo by the cabin door, water side
+    (8, 3, -2, 'barrel', {}),
+    (9, 2, -2, 'chest', dict(facing='+v')),
+    (8, 2, 2, 'barrel', {}),                             # dock side
+    (9, 2, 2, 'barrel', {}),
+    (11, 2, -2, 'chest', dict(facing='+v')),
+    (16, 2, -2, 'anvil', dict(axis='v')),                # deck guns (stand-ins: anvils pointing outboard)
+    (16, 2, 2, 'anvil', dict(axis='v')),
+    (19, 2, -2, 'barrel', {}),                           # powder and shot at the forecastle
+    (19, 2, 2, 'chest', dict(facing='-v')),
+    (10, 3, -3, 'lantern', {}),                          # lanterns on the bulwark top
+    (10, 3, 3, 'lantern', {}),
+    (18, 3, -3, 'lantern', {}),
+    (18, 3, 3, 'lantern', {}),
+    (24, 2, 0, 'barrel', {}),                            # forecastle store (inside the door at u 22)
+    (24, 3, 0, 'barrel', {}),
+    (24, 5, 0, 'bell', dict(axis='v')),                  # ship's bell on the forecastle roof
+]
+G1_KEEP_CLEAR = [       # COUNT: door cells and their swing / landing cells, the gangway, the deck centreline
+    (6, 2, 0), (6, 3, 0), (5, 2, 0), (5, 3, 0), (7, 2, 0), (7, 3, 0),   # lower room door
+    (3, 5, 0), (3, 6, 0), (2, 6, 0), (4, 5, 0), (4, 6, 0),               # upper room door
+    (22, 2, 0), (22, 3, 0), (23, 2, 0), (23, 3, 0), (21, 2, 0), (21, 3, 0),   # forecastle door
+    (14, 2, 3), (14, 3, 3), (14, 2, 2), (14, 3, 2), (14, 2, 1), (14, 3, 1),   # gangway
+] + [(u, h, v) for u in range(7, 22) for h in (2, 3) for v in (-1, 0, 1) if (u, v) != (G1_MAST_U, 0)]
 G2_NAME = 'Option G2: Caravel, two square sails'
 G2_MAIN_SAIL = (4, 14)  # ESTIMATE: main square sail rows above the deck walking level, in the lateen's place
 G2_MAIN_HW = 3          # ESTIMATE: 7 wide, inside the hull's beam: the main mast is at x 8, so a 9-wide
@@ -490,17 +567,63 @@ def build_f(f):
     return info
 
 
-def build_g1(f):
-    """F's body in G1's hull wood with one mast and a 9-wide pirate-flag square sail."""
+def g1_decorate(f):
+    """Put G1's decoration (G1_LOWER_DECOR, G1_UPPER_DECOR, G1_DECK_DECOR) into air cells."""
+    for u, h, v, name, props in G1_LOWER_DECOR + G1_UPPER_DECOR + G1_DECK_DECOR:
+        if name.endswith('_bed'):
+            f.w.bed(*f.xyz(u, h, v), name, facing=f.dir(props['facing']))
+        else:
+            f.put(u, h, v, name, **props)
+
+
+G1_DECOR_AREAS = (('Lower room (captain\'s cabin)', 'G1_LOWER_DECOR'),
+                  ('Upper room (navigation room)', 'G1_UPPER_DECOR'),
+                  ('Decks (main deck, quarterdeck, forecastle)', 'G1_DECK_DECOR'))
+
+
+def g1_decor_materials(entries=None):
+    """Items to bring for G1's decoration: {item: count}, most first. A bed is one
+    item (its two cells), a candle block of count n is n candles."""
+    from collections import Counter
+    c = Counter()
+    for _, _, _, name, props in (entries if entries is not None
+                                 else G1_LOWER_DECOR + G1_UPPER_DECOR + G1_DECK_DECOR):
+        c[name] += props.get('count', 1) if name == 'candle' else 1
+    return dict(sorted(c.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def g1_decor_materials_text():
+    """The decoration materials list as plain text (written next to G1's exports)."""
+    lines = [f'{G1_NAME}: decoration materials (blocks and items to bring)', '',
+             'Decoration only: no hull, wall, floor, roof, door or window changes.', '']
+    for title, key in G1_DECOR_AREAS:
+        lines.append(f'{title}:')
+        for name, n in g1_decor_materials(globals()[key]).items():
+            lines.append(f'  {name:<20} {n}')
+        lines.append('')
+    total = g1_decor_materials()
+    lines.append(f'All decoration ({sum(total.values())} items):')
+    for name, n in total.items():
+        lines.append(f'  {name:<20} {n}')
+    return '\n'.join(lines) + '\n'
+
+
+def build_g1(f, decor=None):
+    """F's body in G1's hull wood with one mast and a 9-wide pirate-flag square sail,
+    decorated inside and on deck when decor (default G1_DECOR) is true."""
+    decor = G1_DECOR if decor is None else decor
     info = caravel_body(f, hull_wood=G1_HULL, post=G1_POST)
     wk = info['levels'][0]
     top = wk + G1_MAST_H - 1
     mast(f, G1_MAST_U, wk, top, block=F_SPAR)
     pattern_sail(f, G1_MAST_U, wk + G1_SAIL_BOTTOM, G1_SAIL_PATTERN, G1_SAIL_INKS, yard=F_SPAR)
     pennant(f, G1_MAST_U, top, block=G1_PENNANT, side='-v')
-    info.update(masts=1, mast_h=G1_MAST_H)
+    if decor:
+        g1_decorate(f)
+    info.update(masts=1, mast_h=G1_MAST_H, decor=decor)
     info['pts'].update(mast=f.pt(G1_MAST_U, top, 0),
-                       sail=f.pt(G1_MAST_U + 1, wk + G1_SAIL_BOTTOM + 3, -G1_SAIL_HW))
+                       sail=f.pt(G1_MAST_U + 1, wk + G1_SAIL_BOTTOM + 3, -G1_SAIL_HW),
+                       decor=f.pt(16, G1_DECK_H, -2))
     return info
 
 
@@ -562,20 +685,21 @@ def deepen(w, bed):
         w.put(x, bed, z, 'gravel')
 
 
-def place(w, key, x_stern, zc, ws=WS):
-    """Build option `key` into world w; returns (frame, info)."""
+def place(w, key, x_stern, zc, ws=WS, **build):
+    """Build option `key` into world w (build: keyword arguments for its builder,
+    e.g. decor=False for a bare G1); returns (frame, info)."""
     f = ShipFrame(w, x_stern, zc, ws, bow='-x')
-    info = BUILDERS[key](f)
+    info = BUILDERS[key](f, **build)
     info.update(name=NAMES[key], x_stern=x_stern, zc=zc,
                 x_bow=x_stern - info['length'] + 1)
     return f, info
 
 
-def ship_world(key):
+def ship_world(key, **build):
     """Option `key` alone, at its berth coordinates (for the 3D export).
     Returns (world, ship info)."""
     w = World()
-    _, info = place(w, key, X_STERNS[key], DOCK_SIDE_Z - HALF_BEAMS[key])
+    _, info = place(w, key, X_STERNS[key], DOCK_SIDE_Z - HALF_BEAMS[key], **build)
     return w, info
 
 
