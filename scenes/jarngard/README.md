@@ -166,6 +166,8 @@ mockups draw the wall as built and ways to give it more life:
 - **Round 4** (`wall_round4_scene.py`) puts deepslate on the top of round 3's B1, the one
   the user picked: the rail, the lantern posts, the parapet course, the buttresses and mixes of those (3D
   views only).
+- **Round 5** (`wall_round5_scene.py`) draws full renders of D1 and of D7's deepslate
+  buttresses with the rail (D8) or the whole top (D9).
 
 Ward 1's ward file and the greymantle curtain are unchanged. Details and sources are in
 `wall_texture/README.md`.

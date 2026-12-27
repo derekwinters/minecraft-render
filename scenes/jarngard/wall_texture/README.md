@@ -230,3 +230,20 @@ deepslate has no mossy form. Code: `wall_round4_scene.py` (`DEEP`, `rail`, `post
 | `wall_round4_bays.png` | One bay of B1 and of each variant, the same low angle, closer, one scale |
 
 On the standing wall every variant only swaps blocks; nothing is added or removed.
+
+## Round 5: full renders of D1, D8 and D9
+
+The user liked D1 and asked to try D7 (deepslate buttresses and lantern posts) with the rail
+as in D4 or the whole top as in D3, as full renders. Round 5 reuses round 4's cell sets and
+deepslate swap, the camera and the lighting. 3D only.
+
+| Image | What it shows |
+|---|---|
+| `wall_round5_d1_full.png` | D1 (round 4): the rail in deepslate brick wall; all else B1. |
+| `wall_round5_d8_full.png` | D8: D7's buttresses and lantern posts plus D4's rail in deepslate; the parapet course stays stone. |
+| `wall_round5_d9_full.png` | D9: D7's buttresses plus everything above the diorite corbels (parapet course, rail, posts) as in D3. |
+| `wall_round5_d1_close.png`, `_d8_close.png`, `_d9_close.png` | The corner tower and the two bays next to it, the same low angle, closer. |
+| `wall_round5_compare.png` | D1, D8 and D9 side by side, one scale |
+
+The full renders are at 44 px per block (round 4's main views: 30); the close views at 72.
+B1's diorite quoins stay on the deepslate buttresses in D8 and D9.

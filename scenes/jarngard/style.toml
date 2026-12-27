@@ -63,13 +63,14 @@ readme = "ward2/README.md"
 # plain. Round 1 (wall_texture_scene.py, generic castle ideas, turned down) and round 2
 # (wall_round2_scene.py, the greymantle buildings' own detailing beside the gatehouse and
 # enchanting tower); round 3 (wall_round3_scene.py) draws four variations of round 2's B;
-# round 4 (wall_round4_scene.py) puts deepslate on the top of round 3's B1 (3D views only).
+# round 4 (wall_round4_scene.py) puts deepslate on the top of round 3's B1 (3D views only);
+# round 5 (wall_round5_scene.py) draws full renders of D1, D8 and D9.
 # Code, constants and sources in wall_texture/.
 [[render]]
 id = "wall-texture"
 title = "Ward 1 front wall: texture and detailing mockups (proposal)"
-summary = "The ward 1 front curtain as built in game beside ways to give it more life. Round 1, turned down: a block mix, a fortress look and a gothic look. Round 2, from the greymantle buildings: diorite corbels and quoins, diorite pilasters with a sill course and tall slits, and the corner tower crowned like the enchanting tower, each shown beside the gatehouse and the enchanting tower. Round 3: four variations of B. Round 4: deepslate on the top of B1 (rail, lantern posts, parapet course, buttresses)."
-scene = ["wall_texture/wall_texture_scene.py", "wall_texture/wall_round2_scene.py", "wall_texture/wall_round3_scene.py", "wall_texture/wall_round4_scene.py"]
+summary = "The ward 1 front curtain as built in game beside ways to give it more life. Round 1, turned down: a block mix, a fortress look and a gothic look. Round 2, from the greymantle buildings: diorite corbels and quoins, diorite pilasters with a sill course and tall slits, and the corner tower crowned like the enchanting tower, each shown beside the gatehouse and the enchanting tower. Round 3: four variations of B. Round 4: deepslate on the top of B1 (rail, lantern posts, parapet course, buttresses). Round 5: full renders of D1 and of the buttresses with the rail (D8) or the whole top (D9)."
+scene = ["wall_texture/wall_texture_scene.py", "wall_texture/wall_round2_scene.py", "wall_texture/wall_round3_scene.py", "wall_texture/wall_round4_scene.py", "wall_texture/wall_round5_scene.py"]
 outputs = [
   { glob = "out/wall_texture_compare.png", caption = "As built, texture only, fortress and gothic side by side, same camera and scale" },
   { glob = "out/wall_texture_a_as_built.png", kind = "view", caption = "(a) As built, approximating the screenshot: plain stone bricks, the recesses and holes, the tall corner tower (an estimate)" },
@@ -101,5 +102,12 @@ outputs = [
   { glob = "out/wall_round4_d5_parapet.png", kind = "view", caption = "Round 4 (D5): B1 with only the parapet course on the corbels in deepslate bricks" },
   { glob = "out/wall_round4_d6_tower.png", kind = "view", caption = "Round 4 (D6): D3 plus the corner tower's parapet and merlons in deepslate" },
   { glob = "out/wall_round4_d7_buttresses.png", kind = "view", caption = "Round 4 (D7): B1 with each buttress and the lantern post above it in deepslate, one dark vertical; the diorite quoins kept; rail and parapet between the posts stone" },
+  { glob = "out/wall_round5_compare.png", caption = "Round 5: D1, D8 and D9 side by side, one scale" },
+  { glob = "out/wall_round5_d1_full.png", kind = "view", caption = "Round 5 (D1), full render: B1 with the wall rail in deepslate brick wall" },
+  { glob = "out/wall_round5_d8_full.png", kind = "view", caption = "Round 5 (D8), full render: B1 with each buttress, its lantern post and the rail in deepslate; the parapet course stone" },
+  { glob = "out/wall_round5_d9_full.png", kind = "view", caption = "Round 5 (D9), full render: B1 with each buttress and everything above the diorite corbels in deepslate" },
+  { glob = "out/wall_round5_d1_close.png", kind = "view", caption = "Round 5 (D1): the corner tower and two bays, closer" },
+  { glob = "out/wall_round5_d8_close.png", kind = "view", caption = "Round 5 (D8): the corner tower and two bays, closer" },
+  { glob = "out/wall_round5_d9_close.png", kind = "view", caption = "Round 5 (D9): the corner tower and two bays, closer" },
 ]
 readme = "wall_texture/README.md"
