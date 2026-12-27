@@ -58,3 +58,24 @@ outputs = [
 ]
 hero = "ward2_iso_front.png"
 readme = "ward2/README.md"
+
+# Ward 1 front wall texture mockups (PROPOSAL, Dec 2026): Derek built the front curtain in
+# game and finds it plain (the bricks blend smoothly without the renders' block outlines).
+# Drawn without block outlines from one viewpoint: as built, texture only, fortress and
+# gothic, a comparison sheet and two labelled bay close-ups. Code, constants and sources in
+# wall_texture/.
+[[render]]
+id = "wall-texture"
+title = "Ward 1 front wall: texture and depth mockups (proposal)"
+summary = "The ward 1 front curtain as Derek built it, drawn without block outlines, beside three ways to give it more life: a block mix alone, a fortress look (built-out deepslate arches, string course, arrow slits, corbelled tower top) and a gothic look (pointed lancets, banners, deepslate spire with purple glass)."
+scene = ["wall_texture/wall_texture_scene.py"]
+outputs = [
+  { glob = "out/wall_texture_compare.png", caption = "As built, texture only, fortress and gothic side by side, same camera and scale" },
+  { glob = "out/wall_texture_a_as_built.png", kind = "view", caption = "(a) As built, approximating the screenshot: plain stone bricks, Derek's recesses and holes, his tall corner tower (an estimate)" },
+  { glob = "out/wall_texture_b_texture.png", kind = "view", caption = "(b) Texture only: cobblestone, andesite, stone, mossy and cracked bricks at the foot fading to clean brick high up" },
+  { glob = "out/wall_texture_c_fortress.png", kind = "view", caption = "(c) Fortress: deepslate arches built 1 out between the buttresses, deepslate string course, a tall slit per bay, block mix; tower corbelled and crenellated" },
+  { glob = "out/wall_texture_d_gothic.png", kind = "view", caption = "(d) Gothic: twin pointed deepslate lancets per bay set 2 deep, a red banner per bay, block mix; tower corbelled with a deepslate spire and purple glass" },
+  { glob = "out/wall_texture_c_bay.png", kind = "view", caption = "(c) One bay close up, labelled block by block" },
+  { glob = "out/wall_texture_d_bay.png", kind = "view", caption = "(d) One bay close up, labelled block by block" },
+]
+readme = "wall_texture/README.md"

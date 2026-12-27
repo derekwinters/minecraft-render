@@ -12,6 +12,7 @@ and the proposals for growing it.
 - `ward_plan_top.py`: ward 1's flat plot map; `ward_gate_front.py`: its front row.
 - `wards_site_plan.py`: the wards 1 to 4 site plan (proposal).
 - `ward2/`: the logging ward 2 (proposal).
+- `wall_texture/`: mockups to liven up ward 1's front wall as Derek built it (proposal).
 - `ward_map.py`: a plain-text map of a ward file with chunk addresses and paste corners.
 - `concepts/`: the early castle layout concepts 1 to 5 (`compare.py` puts them on one sheet with concept 6, which stays in greymantle because its tower-house studies build on it) and
   the v10 ward on a hill (`vision_hill.py`, `hill_notes.md`); not rendered for the site.
@@ -148,6 +149,17 @@ Mini gate **form B** (USER) goes through ward 1's west curtain at its first seam
 world Z -210..-207) and carries ward 1's lane between the stable and the animal pens into
 ward 2. Ward 1's ward file is unchanged. Details, sources and the open points are in
 `ward2/README.md`.
+
+## Ward 1 front wall: texture mockups (proposal)
+
+`wall_texture/` (Dec 2026, a proposal): Derek built ward 1's front curtain in game, close to
+the stone wall rail design, with his own tall corner tower, and finds it plain: without the
+renders' block outlines the stone bricks blend smoothly. The scene draws the wall as built
+and three mockups (a block mix alone; a fortress look with built-out deepslate arches, a
+string course and arrow slits; a gothic look with pointed lancets, banners and a deepslate
+spire) without block outlines, from one viewpoint, plus a comparison sheet and two labelled
+bay close-ups. Ward 1's ward file and the greymantle curtain are unchanged. Details and
+sources are in `wall_texture/README.md`.
 
 ## Standard chunk vault
 
