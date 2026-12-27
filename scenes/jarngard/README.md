@@ -168,6 +168,8 @@ mockups draw the wall as built and ways to give it more life:
   views only).
 - **Round 5** (`wall_round5_scene.py`) draws full renders of D1 and of D7's deepslate
   buttresses with the rail (D8) or the whole top (D9).
+- **Round 6** (`wall_round6_scene.py`) carries D8, the user's pick, onto the corner tower
+  and the gatehouse, and replaces the gatehouse roof with a flat deck.
 
 Ward 1's ward file and the greymantle curtain are unchanged. Details and sources are in
 `wall_texture/README.md`.

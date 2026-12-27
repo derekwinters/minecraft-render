@@ -247,3 +247,47 @@ deepslate swap, the camera and the lighting. 3D only.
 
 The full renders are at 44 px per block (round 4's main views: 30); the close views at 72.
 B1's diorite quoins stay on the deepslate buttresses in D8 and D9.
+
+## Round 6: D8 on the corner tower and the gatehouse
+
+The user picked D8 and asked for the corner tower and the entrance to match it, and for the
+gatehouse to lose the black roof behind its parapet: flat stone bricks instead, a second
+standing area. 3D only. The wall is D8 as round 5 drew it; the enchanting tower is
+unchanged.
+
+D8's language is deepslate verticals (the buttresses) carrying B1's diorite long-and-short
+quoins, and a top of a diorite corbel line, a stone parapet course and deepslate above.
+It carries over like this:
+
+- **Corner tower.** Each of its four corners is a deepslate brick pier from row 1 to row 11
+  (under the corbel ring). Diorite quoins sit over it in B1's pattern, one row each:
+  - long: the corner and the block beside it on the front or back face;
+  - plain: deepslate;
+  - short: the corner and the block beside it on the side face;
+  - plain: deepslate.
+
+  This replaces round 2's all-diorite quoins, 3 rows each. The diorite band at row 6, the
+  slits and the diorite corbel ring stay, and so does the stone parapet course. The merlons
+  turn deepslate bricks.
+- **Gatehouse.** These are changes to the castlekit gatehouse already in the scene.
+  - The four front corners of the two flanking towers get the same piers and quoins, from
+    over the foot to under their corbels (rows 1 to 16).
+  - The towers' back corners get them where they stand clear above the gate block (rows 13
+    to 16), counted from the same row so the quoins line up.
+  - The gate block's two back corners get them up to the deck (rows 1 to 10).
+  - The diorite corbel rings and the stone parapet courses stay. The merlons on the gate
+    block's parapet and on both towers' tops turn deepslate bricks.
+- **Gatehouse deck.** The deepslate tile roof is gone. The gate block's top row (row 11,
+  stone bricks) is left flat and open inside the parapet, a second standing area level
+  with the corbel ring. The gate passage, portcullis, banners and the towers' footprint
+  are unchanged.
+
+| Image | What it shows |
+|---|---|
+| `wall_round6_full.png` | The whole front at round 5's camera and scale (44 px per block). |
+| `wall_round6_tower_close.png` | The corner tower and the two bays next to it, closer. |
+| `wall_round6_gate_close.png` | The gatehouse and the bay beside it, closer. |
+| `wall_round6_gate_deck.png` | The gatehouse from behind and above: the new flat deck. |
+| `wall_round6_vs_d8.png` | Round 5's D8 beside round 6, one scale. |
+
+Code: `wall_round6_scene.py` (`pier`, `corner_tower`, `gatehouse`).
