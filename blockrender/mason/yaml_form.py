@@ -49,7 +49,7 @@ import textwrap
 from .reading import MasonError, _err, _hint
 from .theme import LOOKS
 from .words import LINE_OF, PART_OF, REPEATS, SHARED, WORDS, _known, add, parse
-from .yaml_parts import PARTS, example, keys as parts_of, split as split_parts
+from .yaml_parts import PARTS, alias, example, keys as parts_of, split as split_parts
 from .yaml_subset import Mapping, Scalar, Sequence, YamlError, load
 
 BUILDINGS = 'buildings'
@@ -355,8 +355,11 @@ def mapping_text(src, word, node, written):
     """A mapping -> the text of its Mason line: its parts (yaml_parts.PARTS)
     in the order the mapping says them, or for a mapping of the short
     forms' keys (FORMS), what that form makes of them."""
-    names = [_key_text(k) for k, _ in node.items]
     new, old = parts_of(word), FORMS[word][1] if word in FORMS else ()
+    for k, _ in node.items:                           # 'width:' is 'wide:', a door's 'side:' its 'wall:'
+        if (meant := alias(word, _key_text(k), [*new, *old])):
+            k.text = meant
+    names = [_key_text(k) for k, _ in node.items]
     if not new and not old:
         _err(src, node.line, f"write '{written}:' as the text of its Mason line, like '{written}: ...'; "
                              f"a mapping is for {', '.join(PARTS)} only")
@@ -771,4 +774,47 @@ def to_yaml(text, src='<text>'):
             out += [x for j, row in enumerate(rows) for x in _row(row, '  - ' if j == 0 else '    ')]
     if tail:
         out += ([''] if entries else []) + _wrapped(tail, 0)
+    return '\n'.join(out) + '\n'
+
+
+# ------------------------------------------------------------------ YAML -> Mason lines
+WRITTEN_LINES = 'by `python -m blockrender.mason to-mason`'
+
+
+def _note(line):
+    """A YAML line's note: the text after its first ' #' (or a '#' starting it)."""
+    m = re.search(r'(?:^|\s)#\s?(.*)$', line)
+    return m[1].rstrip() if m else ''
+
+
+def to_mason(text, src='<text>'):
+    """A YAML Mason file in Mason lines, one word a line: the note at its
+    top kept, then a line naming the file it came from; the shared words
+    first, then each building's lines (another building's starting with its
+    name), each line the text its key is read as, so it builds the same
+    blocks. A key's notes (its own line's and those of the lines under it,
+    a mapping's parts) follow its line, joined; a note on lines of its own
+    goes over the line after it."""
+    facts = parse_yaml(text, src)
+    lines = text.splitlines()
+    starts = sorted(n for d in facts.values() for n, *_ in d.values())
+    first = next((i for i, l in enumerate(lines) if l.strip() and not l.lstrip().startswith('#')), len(lines))
+    out = [l for l in lines[:first] if l.strip()]
+    out += [f'# Written from {os.path.basename(src)} {WRITTEN_LINES}.']
+    for name, mine in facts.items():
+        if name and mine:
+            out.append('')
+        for n, _, value, written in sorted(mine.values(), key=lambda f: f[0]):
+            end = next((m for m in starts if m > n), len(lines) + 1)
+            own = [l.strip() for l in lines[first:n - 1][::-1]]
+            above = []
+            for l in own:                      # the notes on lines of their own just over the key
+                if not l.startswith('#'):
+                    break
+                above.insert(0, l)
+            first = max(first, n)
+            said = [x for l in lines[n - 1:end - 1] if not l.lstrip().startswith('#') and (x := _note(l))]
+            said = [x for i, x in enumerate(said) if x not in said[:i] and not any(   # 'design choice' then
+                y != x and y.startswith(x) for y in said)]                            # 'design choice: ...'
+            out += above + [f'{written}: {value}' + (f'   # {"; ".join(said)}' if said else '')]
     return '\n'.join(out) + '\n'

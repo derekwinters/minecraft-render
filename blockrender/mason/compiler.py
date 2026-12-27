@@ -210,6 +210,15 @@ def _one(key):
     return next((w_ for w_ in YARD_WORDS + ('tower',) if key == w_ or key.startswith(w_ + ' ')), key)
 
 
+def _standing(w, site, x, z, path=()):
+    """What stands on the ground at (x, z), for a message: 'the path', 'oak leaves', ..."""
+    got = sorted((y, w.blocks[(x, y, z)]) for y in range(level(site, x, z), level(site, x, z) + 3)
+                 if (x, y, z) in w.blocks)
+    if not got:
+        return 'the path' if (x, z) in set(path) else 'what stands'
+    return str(getattr(got[0][1], 'name', got[0][1])).replace('_', ' ')
+
+
 def _yard_parts(src, facts, b, looks):
     """The plots, pens and paths in the yard (plots.py), on ground no
     building or fence stands on."""
@@ -229,7 +238,8 @@ def _yard_parts(src, facts, b, looks):
                 _err(src, facts[word][0], f"the {what} run off the site at x = {x}, z = {z}: move them, or make "
                                           f"the site bigger")
             if (x, z) in (taken | set(more)) - ring:
-                _err(src, facts[word][0], f"the {what} run into what stands at x = {x}, z = {z}: move them")
+                _err(src, facts[word][0], f"the {what} run into {_standing(w, site, x, z, more)} at x = {x}, "
+                                          f"z = {z}: move them")
         return check
     path_block = yard.path_block if yard else 'dirt_path'
     if 'paths' in got:

@@ -65,8 +65,12 @@ mostly in that line form, the newer ones in YAML. To copy from, the
 greymantle modules `tall-tower-house/tall_tower_house.mason.yaml`,
 `bank/bank_small.mason.yaml`, `watch-tower/watch_tower.mason.yaml` and
 `farmhouse_ranch/cottage.mason.yaml` are written in YAML beside their
-`.mason` files, with the Python sources noted on each line. More on the
-YAML form: [The YAML form: a list of buildings](#the-yaml-form-a-list-of-buildings).
+`.mason` files, with the Python sources noted on each line, and
+`chapel/chapel.mason.yaml` is a module written only in YAML, with no
+`.mason` beside it (a YAML file needs none; `to-mason` writes its lines
+when wanted). `python -m blockrender.mason keys tower` lists every key of
+a word's mapping and how each is written. More on the YAML form: [The YAML
+form: a list of buildings](#the-yaml-form-a-list-of-buildings).
 
 ## A Mason file
 
@@ -254,8 +258,16 @@ buildings:
   The mapping is read as the very Mason line it lists (`roof: flat, stone
   bricks, parapet, crenellated, spire, drum 14 tall, ...`), so it builds
   and labels as that line does. The keys of every word are in
-  `blockrender/mason/yaml_parts.py` (`PARTS`); a key a word doesn't have
-  is a mistake, with the nearest key it does. The older short mappings
+  `blockrender/mason/yaml_parts.py` (`PARTS`), and `python -m
+  blockrender.mason keys` lists them (`keys tower door`: every key of
+  those words, with how each is written in YAML and on a Mason line); a
+  key a word doesn't have is a mistake, with the nearest key it does. A
+  few keys people guess are read as the key meant, when the word has no
+  key of that name itself (`ALIASES`): `width`, `depth` and `height` are
+  `wide`, `deep` and `tall`; `side`, `place` and `where` are a door's,
+  patio's, wing's or balcony's `wall`, and `side`, `place`, `corner` and
+  `wall` a tower's or chimney's `where`; `material` is `block`. `trim:
+  {block: polished diorite}` is `trim: polished diorite`. The older short mappings
   below still read:
 
   | Word | Mapping | Same as |
@@ -321,7 +333,17 @@ buildings:
   note says so) and that is no longer what `to-yaml` writes from its
   `.mason`, with the command that writes it again, and exits 1 if there is
   one. A twin written by hand (step 83's) is left out; the tests still
-  build it against its `.mason`.
+  build it against its `.mason`, and a YAML file with no `.mason` beside
+  it (the chapel's) is its own source and is left out too.
+- `python -m blockrender.mason to-mason house.mason.yaml` prints the
+  other way round, the YAML file in Mason lines (`-o house.mason` writes
+  it): the note at its top kept, then a line `# Written from
+  house.mason.yaml by ...to-mason`; the shared words, then each building's
+  lines (another building's starting with its name), each the text its key
+  is read as, its notes (the key's line's and its mapping's lines', joined
+  with `;`) after it, a note on lines of its own over it. Every YAML file
+  in the repo gives lines that build the same blocks (`tests/test_mason_yaml.py`,
+  `YamlOnly`).
 
 `scenes/greymantle/farmhouse_ranch/cottage.mason.yaml` is the greymantle
 cottage written this way, and `step113_yaml.mason.yaml` is a step file in
@@ -352,7 +374,10 @@ form it also says when a key is written the line form's way (`shed walls:`
 in the shed's entry is `walls:`). YAML itself it can't read (a tab, a bad
 indent) stops at that line. The line form gets the same checks, a line at
 a time. A mistake only the whole build shows (a building too big for its
-site) still comes from the compiler, one at a time. No error prints a
+site, buttresses with a wing, a lantern post under a tree's leaves)
+still comes from the compiler, one at a time, with the file and line
+only; a yard part that runs into something names what it hit (`the
+lantern posts run into oak leaves at x = 12, z = 6: move them`). No error prints a
 Python traceback; `--debug` shows it.
 
 ## Words
@@ -3215,6 +3240,8 @@ python -m blockrender.mason build scenes/examples/mason/step113_yaml.mason.yaml
 python -m blockrender.mason build scenes/examples/mason          # every step
 python -m blockrender scenes/greymantle/tavern/tavern.mason      # the same
 python -m blockrender.mason to-yaml house.mason -o house.mason.yaml
+python -m blockrender.mason to-mason house.mason.yaml -o house.mason
+python -m blockrender.mason keys tower
 ```
 
 | Command | What |
@@ -3222,6 +3249,8 @@ python -m blockrender.mason to-yaml house.mason -o house.mason.yaml
 | `build <file-or-folder> [more ...]` | every output of each file (below); a folder means each `.mason`, `.mason.yaml` and `.mason.yml` file in it, not its subfolders. Options: `--out DIR` (default `out`), `--views standard\|all\|iso,front,...`, `--jobs N` (default one per core), `--no-exports` (pictures only), `--force` (draw unchanged outputs too), `--list` (print what it would write, and stop), `--debug` (show an error's Python traceback); every file is checked first ("Errors", above) |
 | `to-yaml <file.mason> [-o FILE]` | the file's YAML form, printed, or written to `FILE` (a `.mason.yaml`); it builds the same blocks ("The YAML form", above) |
 | `to-yaml --check <file-or-folder> [more ...]` | writes nothing; lists each `.mason.yaml` twin `to-yaml` wrote that is not what it writes now (a folder: its subfolders too), exit 1 if any ("The YAML form", above) |
+| `to-mason <file.mason.yaml> [-o FILE]` | the YAML file in Mason lines, printed, or written to `FILE` (a `.mason`); it builds the same blocks ("The YAML form", above) |
+| `keys [word ...]` | each word's YAML mapping, one line each; with words, every key of theirs and how it is written in YAML and on a Mason line, and the guessed keys read as one of them |
 | `render <file> [--swap "OLD=NEW" ...] [--view iso\|front\|back\|left\|right\|top] [-o FILE]` | one view of the file with no labels, to `out/<file>_<view>.png` (or `FILE`); each `--swap` comes after the file's own `swap:` and wins for the same block (`swap.py`) |
 
 A YAML file is named and found like a `.mason` file: its name without
@@ -10411,3 +10440,44 @@ again: `python -m blockrender.mason to-yaml x.mason -o x.mason.yaml`.
 | `box:` and `at:` as mappings, nothing else | Theirs read back without guessing; a door, windows or roof line has parts whose order and wording the mapping would change. |
 
 No file's blocks changed.
+
+### Greymantle 88: the wayside chapel, written only in YAML
+
+A new module, not a twin: `scenes/greymantle/chapel/chapel.mason.yaml`,
+written from scratch in the structured YAML form, with no `.mason` file
+and no Python. A nave 8 x 11 on a cobblestone plinth under a steep
+deepslate gable running front to back, a chancel (`wing: {wall: back,
+wide: 4, deep: 3}`) making the plan a T, a bell tower 5 wide and 16 rows
+beside the front right corner (`outside`) with a spire and a light in
+each outer face at row 11 (`windows: {towers: [11]}`), arched windows 3
+tall and 2 wide placed at blocks 2 and 7 of each side, an arched double
+door under a porch 4 wide, polished andesite corners, diorite trim, and a
+walled garden on a plot 1 x 2 chunks with a fountain, an oak, a birch and
+lantern posts by the path. One command builds its four pictures, viewer
+and schematics in about 1.5 s on 4 cores; its sidecar holds only its title,
+its `style.toml` entry lists them.
+
+Writing it from scratch showed these rough edges; the cheap ones are fixed:
+
+| Rough edge | Now |
+|---|---|
+| A place is `wall:` on a door but `where:` on a tower; `door: {side: front}` suggested `wide` | guessed keys read as the key meant (`ALIASES`, above), in the check too |
+| `width:`, `depth:`, `height:` | read as `wide:`, `deep:`, `tall:` |
+| `trim: {block: ...}` refused | trim takes a block mapping |
+| The keys of a word's mapping only in `yaml_parts.py` | `python -m blockrender.mason keys [word ...]` |
+| `the lantern posts run into what stands at x = 12, z = 6` | names it: `oak leaves` |
+| `to-yaml --check chapel.mason.yaml` crashed on a YAML file with no `.mason` | left out: a YAML-only file is its own source |
+| No way back from YAML to lines | `to-mason` |
+
+Left as they are, for a later step: a whole-build mistake (`buttresses
+stand along a square box's walls so far: leave out the wing`) gives the
+file and line but not the column, building or key the check's mistakes
+give; a window spread or placed where another part stands (`back: 1` on a
+wall the chancel covers) is left out with no word, so a file can ask for
+a window that never appears; the iso view looks from the side with a
+wing, a side door or another building and a tower outside doesn't count,
+and no sidecar key turns it (the chapel stands its tower at the front
+right so the front-left view shows the nave's windows); placed window
+blocks (`each side: [2, 7]`) don't reach a tower's walls, which take a
+number or `towers: [rows]`; the rear picture of a small site is under
+1600 px wide.

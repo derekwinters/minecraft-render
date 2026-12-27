@@ -5,6 +5,8 @@
         [--no-exports] [--force] [--list] [--debug]
     python -m blockrender.mason to-yaml house.mason [-o house.mason.yaml] [--debug]
     python -m blockrender.mason to-yaml --check <file-or-folder> [more ...]
+    python -m blockrender.mason to-mason house.mason.yaml [-o house.mason] [--debug]
+    python -m blockrender.mason keys [word ...]
     python -m blockrender.mason render house.mason [--swap "OLD=NEW" ...] [--view iso|front|...] [-o out.png]
 
 Every file is checked first (check.py): each mistake in every file is
@@ -17,7 +19,10 @@ out/<file>_<view>.png (or -o); each `--swap` comes after the file's own
 swaps and wins for the same block (swap.py).
 
 A building file is Mason lines (`.mason`) or Mason's YAML form
-(`.mason.yaml`, `.mason.yml`); `to-yaml` writes the second from the first.
+(`.mason.yaml`, `.mason.yml`); `to-yaml` writes the second from the first,
+`to-mason` the first from the second. A YAML file needs no `.mason` beside
+it. `keys` lists each word's YAML mapping keys (`keys tower`: every key of
+the tower's and how it is written).
 `to-yaml --check` writes nothing: it names each `.mason.yaml` twin that
 `to-yaml` wrote (of the files named, or under the folders) and that is
 not what it writes now, and exits 1 if there is one.
@@ -60,7 +65,7 @@ from .load import load, settings, sources
 from .pictures import draw, plan, select
 from .check import MasonErrors, check_file
 from .reading import MasonError
-from .yaml_form import WRITTEN, to_yaml
+from .yaml_form import WRITTEN, to_mason, to_yaml
 
 FORMATS = ('litematic', 'nbt', 'html')
 CACHE = '_mason'                 # <out>/_mason/<name>.json: the key of each output written
@@ -236,7 +241,8 @@ def stale_twins(targets):
     """The `.mason.yaml` twins of the .mason files the targets name (a
     folder: every one under it) that `to-yaml` wrote (they say so on a line
     of their top note) and that are not what it writes from them now. A
-    twin written by hand is left to the tests, which build both."""
+    twin written by hand is left to the tests, which build both; a YAML
+    file with no .mason beside it is its own source and is left out."""
     found = []
     for t in targets:
         if os.path.isdir(t):
@@ -248,8 +254,8 @@ def stale_twins(targets):
     stale = []
     for path in found:
         twin = path + '.yaml'
-        if not path.endswith('.mason') or not os.path.isfile(twin):
-            continue
+        if not path.endswith('.mason') or not os.path.isfile(twin) or not os.path.isfile(path):
+            continue                                   # no twin, or a YAML file with no .mason: nothing to hold
         with open(path, encoding='utf-8') as f, open(twin, encoding='utf-8') as g:
             mine = g.read()
             if WRITTEN in mine and to_yaml(f.read(), os.path.basename(path)) != mine:
@@ -277,6 +283,42 @@ def _to_yaml(a):
             f.write(text)
     else:
         sys.stdout.write(text)
+    return 0
+
+
+def _to_mason(a):
+    """`to-mason`: a YAML file in Mason lines (yaml_form.py), which builds the same blocks."""
+    checked(a.file)
+    with open(a.file, encoding='utf-8') as f:
+        text = to_mason(f.read(), a.file)
+    if a.out:
+        with open(a.out, 'w', encoding='utf-8') as f:
+            f.write(text)
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+def _keys(a):
+    """`keys`: the keys of each word's YAML mapping and how each is written
+    (yaml_parts.PARTS), so a file can be written without reading the code."""
+    from .reading import _hint
+    from .yaml_parts import PARTS, alias, example
+    from .words import WORDS, _known
+    words = [_known(w.replace('_', ' ').lower()) for w in a.words] or list(PARTS)
+    for word in words:
+        if word not in PARTS:
+            raise MasonError(f"'{word}' takes no mapping: write its line's text" if word in WORDS else
+                             f"unknown word '{word}'.{_hint(word, list(PARTS))}")
+        print(f'{word}:  like {word}: {example(word)}')
+        if a.words:
+            for p in PARTS[word]:
+                print(f'  {p.key}: ' + (f'a list of mappings, each {example(word, p.key)}' if p.group else
+                                         example(word, p.key)))
+            guessed = sorted(k for k in ('width', 'depth', 'height', 'side', 'place', 'corner', 'where', 'wall',
+                                         'material') if alias(word, k))
+            if guessed:
+                print('  also read: ' + ', '.join(f'{k} (= {alias(word, k)})' for k in guessed))
     return 0
 
 
@@ -331,6 +373,13 @@ def main(argv=None):
     tp.add_argument('--check', action='store_true',
                     help='write nothing; list each .mason.yaml twin that is not what to-yaml writes, exit 1 if any')
     tp.set_defaults(run=_to_yaml)
+    mp = sub.add_parser('to-mason', help="write a .mason.yaml file in Mason lines")
+    mp.add_argument('file', help='the .mason.yaml file')
+    mp.add_argument('-o', '--out', help='write to this file (a .mason), not to the screen')
+    mp.set_defaults(run=_to_mason)
+    kp = sub.add_parser('keys', help="list the keys of each word's YAML mapping and how each is written")
+    kp.add_argument('words', nargs='*', help='words to show every key of (default: every word, one line each)')
+    kp.set_defaults(run=_keys)
     rp = sub.add_parser('render', help='build a building file and draw one view of it, with no labels')
     rp.add_argument('file', help='the .mason (or .mason.yaml) file')
     rp.add_argument('--swap', action='append', default=[], metavar='"OLD=NEW"',
@@ -339,7 +388,7 @@ def main(argv=None):
     rp.add_argument('--view', default='iso', choices=('iso', 'front', 'back', 'left', 'right', 'top'))
     rp.add_argument('-o', '--out', help='the PNG to write (default out/<file>_<view>.png)')
     rp.set_defaults(run=_render)
-    for p in (bp, tp, rp):
+    for p in (bp, tp, mp, kp, rp):
         p.add_argument('--debug', action='store_true', help='show the Python traceback of an error')
     a = ap.parse_args(argv)
     try:

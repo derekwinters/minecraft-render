@@ -21,7 +21,7 @@ from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E
 from blockrender.mason.check import check_text                         # noqa: E402
 from blockrender.mason.__main__ import main as mason_main              # noqa: E402
 from blockrender.mason.words import parse                              # noqa: E402
-from blockrender.mason.yaml_form import WRITTEN, parse_yaml, to_yaml            # noqa: E402
+from blockrender.mason.yaml_form import WRITTEN, WRITTEN_LINES, parse_yaml, to_mason, to_yaml   # noqa: E402
 from blockrender.mason.yaml_subset import Mapping, Scalar, Sequence, YamlError, load   # noqa: E402
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
@@ -545,3 +545,91 @@ class Structured(unittest.TestCase):
                          'belfry openings 2 wide by 8 tall, polished diorite belfry sills, in 4 stages of 3 rows, '
                          'topped with iron blocks then beacons')
         self.assertEqual(facts['']['windows'][2], '2 tall, none at the front, left at 3, 1 at the front upstairs')
+
+
+CHAPEL = os.path.join(ROOT, 'scenes', 'greymantle', 'chapel', 'chapel.mason.yaml')
+EVERY_YAML = sorted(glob.glob(os.path.join(ROOT, 'scenes', '**', '*.mason.y*ml'), recursive=True))
+
+
+class YamlOnly(unittest.TestCase):
+    """A building written only in YAML (the chapel, no .mason beside it)
+    is first-class: it builds, passes the check and to-yaml --check, and
+    to-mason writes it in Mason lines that build the same blocks."""
+
+    def test_the_chapel_is_yaml_only_and_builds(self):
+        self.assertFalse(os.path.exists(CHAPEL.removesuffix('.yaml')))
+        b = compile_file(CHAPEL)
+        self.assertEqual(b.wing.side, 'back')
+        self.assertTrue(b.tower.outside and b.tower.spire)
+        self.assertEqual(check_text(open(CHAPEL, encoding='utf-8').read(), CHAPEL), [])
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(mason_main(['to-yaml', '--check', CHAPEL, os.path.dirname(CHAPEL)]), 0)
+
+    def test_every_yaml_file_in_mason_lines_builds_the_same_blocks(self):
+        self.assertGreaterEqual(len(EVERY_YAML), 40)
+        for path in EVERY_YAML:
+            with self.subTest(os.path.relpath(path, ROOT)):
+                text = to_mason(open(path, encoding='utf-8').read(), path)
+                self.assertIn(WRITTEN_LINES, text)
+                name = os.path.basename(path).split('.mason')[0] + '.mason'
+                self.assertEqual(blocks(compile_file(path)), blocks(compile_text(text, name, os.path.dirname(path))))
+
+    def test_to_mason_keeps_the_notes(self):
+        text = to_mason(open(CHAPEL, encoding='utf-8').read(), CHAPEL)
+        self.assertTrue(text.startswith('# The wayside chapel'))
+        self.assertIn('box: 8 wide, 11 deep, 6 tall   # design choice: the nave', text)
+        self.assertIn('tower: front right, 5 wide, 16 tall, outside, spire   # design choice: rows from its foot\n', text)
+
+    def test_the_command(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, 'chapel.mason')
+            self.assertEqual(mason_main(['to-mason', CHAPEL, '-o', out]), 0)
+            self.assertEqual(blocks(compile_file(out)), blocks(compile_file(CHAPEL)))
+
+
+class GuessedKeys(unittest.TestCase):
+    """Keys a person writing YAML from scratch guesses: read as the key meant."""
+
+    def build(self, door, box='{wide: 7, deep: 5, tall: 4}', more=''):
+        return yaml_build(f'buildings:\n  - box: {box}\n    door: {door}\n{more}')
+
+    def test_side_and_where_are_a_doors_wall(self):
+        want = blocks(self.build('{wall: back, block: oak}'))
+        self.assertEqual(blocks(self.build('{side: back, block: oak}')), want)
+        self.assertEqual(blocks(self.build('{where: back, material: oak}')), want)
+
+    def test_width_depth_height(self):
+        self.assertEqual(blocks(self.build('front', '{width: 7, depth: 5, height: 4}')), blocks(self.build('front')))
+
+    def test_a_towers_wall_is_its_where(self):
+        more = '    tower: {wall: front left, wide: 3, storeys: 2}\n'
+        self.assertEqual(blocks(self.build('front', more=more)),
+                         blocks(self.build('front', more=more.replace('wall:', 'where:'))))
+
+    def test_the_check_reads_them_too(self):
+        self.assertEqual(check_text('buildings:\n  - box: {width: 7, depth: 5, tall: 4}\n    door: {side: front}\n',
+                                    'x.mason.yaml'), [])
+
+    def test_trim_takes_a_block_mapping(self):
+        more = '    windows: 1 per wall\n    trim: {block: polished diorite}\n'
+        self.assertEqual(blocks(self.build('front', more=more)),
+                         blocks(self.build('front', more=more.replace('{block: polished diorite}', 'polished diorite'))))
+
+    def test_keys_lists_a_words_keys(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(mason_main(['keys', 'tower']), 0)
+        self.assertIn("  where: 'where: front'", out.getvalue())
+        self.assertIn('wall (= where)', out.getvalue())
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(mason_main(['keys']), 0)
+
+
+class WhatStandsThere(unittest.TestCase):
+    def test_a_yard_part_on_another_names_what_it_runs_into(self):
+        text = ('trees:\n  - {kind: oak, left: 13, front: 4, seed: 2}\n'
+                'lantern posts: {left: [12], front: [6]}\nbuildings:\n  - box: {wide: 5, deep: 5, tall: 4}\n'
+                '    at: back left\n')
+        with self.assertRaises(MasonError) as e:
+            compile_text(text, 'x.mason.yaml')
+        self.assertIn('the lantern posts run into oak leaves at x = 12, z = 6', str(e.exception))

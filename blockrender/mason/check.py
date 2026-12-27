@@ -155,6 +155,8 @@ def _yaml_key(f, facts, k, v, building, top):
         parts = list(dict.fromkeys([*new, *(yaml_form.FORMS[mapped][1] if mapped in yaml_form.FORMS else ())]))
         for pk, pv in v.items:
             part = yaml_form._key_text(pk)
+            if (meant := yaml_parts.alias(mapped, part, parts)):   # 'width:' is 'wide:'
+                part = pk.text = meant
             group = yaml_parts.part(mapped, part)
             if part not in parts:
                 f.add(pk.line, whose, written, f"'{part}' is not a part of the {mapped} mapping."
