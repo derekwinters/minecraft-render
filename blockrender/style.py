@@ -527,11 +527,30 @@ def manifests(root=None):
                   if os.path.isfile(os.path.join(sdir, d, MANIFEST)))
 
 
+def stray_manifests(root=None):
+    """Paths of every style.toml deeper in scenes/ than scenes/<style>/style.toml,
+    relative to `root`, sorted. No tool reads them, so their renders never reach
+    the docs site; discover() reports each one as a problem."""
+    root = os.path.abspath(root or REPO_ROOT)
+    sdir = os.path.join(root, 'scenes')
+    found = []
+    for d, dirs, files in os.walk(sdir):
+        dirs[:] = sorted(x for x in dirs if not x.startswith(('.', '_')))
+        if MANIFEST in files and os.path.dirname(d) != sdir:
+            found.append(_rel(os.path.join(d, MANIFEST), root))
+    return sorted(found)
+
+
 def discover(root=None):
     """Load every style under `root`, sorted by (order, slug). Raises one
-    ManifestError with the problems of every manifest, including duplicate slugs."""
+    ManifestError with the problems of every manifest, including duplicate slugs
+    and manifests nested below scenes/<style>/ (which no tool would read)."""
     root = os.path.abspath(root or REPO_ROOT)
     found, problems = [], []
+    for p in stray_manifests(root):
+        problems.append((p, '', 'is not read: a manifest must be scenes/<style>/'
+                         'style.toml; move its tables into that style\'s style.toml '
+                         '(scene paths relative to the style folder) and delete it'))
     for p in manifests(root):
         try:
             found.append(load(p, root))

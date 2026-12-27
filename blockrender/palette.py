@@ -271,7 +271,7 @@ block('mud_brick_slab', T.mud_bricks, shape='slab')
 block('packed_mud', T.packed_mud)
 block('chiseled_stone_bricks', T.chiseled_stone_bricks)
 block('smooth_stone', T.smooth_stone)
-block('smooth_stone_slab', T.smooth_stone, shape='slab')
+block('smooth_stone_slab', {'all': T.smooth_stone, 'side': T.smooth_stone_slab_side}, shape='slab')
 block('polished_diorite_slab', T.polished_diorite, shape='slab')
 block('polished_deepslate_wall', T.polished_deepslate, shape='wall')
 STAIRS_FOR.update({'bricks': 'brick_stairs', 'mud_bricks': 'mud_brick_stairs'})
@@ -359,6 +359,24 @@ block('purple_stained_glass_pane', T.purple_glass, shape='pane', translucent=Tru
 block('tinted_glass', T.tinted_glass, translucent=True, opaque=False, outline=False)
 block('yellow_stained_glass', T.yellow_glass, translucent=True, opaque=False, outline=False)
 block('yellow_stained_glass_pane', T.yellow_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('red_stained_glass', T.red_glass, translucent=True, opaque=False, outline=False)
+block('red_stained_glass_pane', T.red_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('orange_stained_glass', T.orange_glass, translucent=True, opaque=False, outline=False)
+block('orange_stained_glass_pane', T.orange_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('green_stained_glass', T.green_glass, translucent=True, opaque=False, outline=False)
+block('green_stained_glass_pane', T.green_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('blue_stained_glass', T.blue_glass, translucent=True, opaque=False, outline=False)
+block('blue_stained_glass_pane', T.blue_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('light_blue_stained_glass', T.light_blue_glass, translucent=True, opaque=False, outline=False)
+block('light_blue_stained_glass_pane', T.light_blue_glass, shape='pane', translucent=True,
+      opaque=False, outline=False)
+block('magenta_stained_glass', T.magenta_glass, translucent=True, opaque=False, outline=False)
+block('magenta_stained_glass_pane', T.magenta_glass, shape='pane', translucent=True,
       opaque=False, outline=False)
 block('amethyst_block', T.amethyst_block)
 block('amethyst_cluster', T.amethyst_cluster, shape='cross', opaque=False, outline=False,

@@ -224,6 +224,12 @@ python -m blockrender.tools site-coverage               # [--renders DIR] [--git
 It reads `render_check` from `<renders>/index.json` and renders nothing
 itself.
 
+It only sees images from scenes some manifest lists: a scene listed only in a
+`style.toml` nested below `scenes/<style>/` is never run, so its images are
+neither on the site nor unlisted. That case fails earlier, in
+`python -m blockrender.style check` and the render tool, which reject nested
+manifests ([Style manifest](style-manifest.md), R9).
+
 | Exit | Meaning |
 |---|---|
 | `0` | Every image the scenes wrote is listed by an `outputs` glob (scratch images under `out/_*` excepted). |
