@@ -57,7 +57,7 @@ def main(out='out/apiary_3d'):
             f'PLOT FRAME, X, Z from the plot\'s north-west corner, '
             f'entrance to the north. Walking level Y {WALK_Y}. '
             f'Hive stack, flowers, 2 x {K.HIVES_PER_ROW} hives, the gable, the apiary shed\'s front-high roof, '
-            'the smaller honeycomb building and the fence meeting the shed: the user; '
+            'the smaller honeycomb building and the fence meeting the shed: USER; '
             'every other size an estimate.')
     res = export(w, os.path.join(out, 'apiary'), FORMATS,
                  placement=Placement(offset=(PLOT_CORNER[0], WALK_Y, PLOT_CORNER[1])),

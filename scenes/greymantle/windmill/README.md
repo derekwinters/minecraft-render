@@ -121,7 +121,7 @@ four lanterns. No entities.
 - **Centred.** The mill stands on the plot's middle (axis x 7, z 7), the
   open grass a ring round it, 2 wide on the farm side and behind. A
   corner position would give one wider yard but the same area; it is a
-  cheap change of `XC`, `ZC` if the user prefers it.
+  cheap change of `XC`, `ZC`.
 - **No cellar.** The base holds 8 hay bales, 13 barrels and 4 chests
   (the granary and the old ground floor held 8 hay, 12 barrels, 4 chests), so a
   cellar was not needed.
@@ -149,11 +149,10 @@ four lanterns. No entities.
 ## Sources
 
 The plot rules (16 x 16 plot, 2-block lane), the walking level Y 93 and the
-2-thick floors are the user's (USER); the brief (a tower mill with sails, a
+2-thick floors are USER; so are the brief (a tower mill with sails, a
 milling floor with millstones and a hopper, grain storage, a sack/hoist floor
-in the cap, a door to the farm side, ladders) is the user's issue (USER); a
-thinner tower (review 1) and the storage folded into the base of the
-windmill for more green space (review 2) are the user's (USER). **Every
+in the cap, a door to the farm side, ladders), a thin tower and the storage
+folded into the base of the windmill for more green space (USER). **Every
 size is an ESTIMATE**: the mill's position, the base's size, chamfer and
 height, the tower radii and chamfer, the number of storeys, the cap, the
 sail length and cloth width, the positions of the doors, ladders, hoist,

@@ -1,6 +1,6 @@
 """Enchanting bell tower, option J shrunk to an 11 x 11 octagon (v9 vision).
 
-Derek's plot rule (USER): every building sits inside one plot's 12 x 12
+The plot rule (USER): every building sits inside one plot's 12 x 12
 usable area or takes two whole plots. J is a 13 x 13 octagon, 1 wider than
 a usable area, so the v9 vision uses this 11 x 11 version on ONE plot:
 

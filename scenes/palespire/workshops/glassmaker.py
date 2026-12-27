@@ -41,7 +41,7 @@ PORTAL_SPRING = 3       # ESTIMATE: full width y 1-3, the pointed head at y 4 (4
 LANCET_U = (2, 8)       # ESTIMATE: a stained glass lancet either side of the portal
 LANCET_Y = (1, 4)       # ESTIMATE: 4 tall, frame on row 5 under the eave
 QUATREFOIL = ((5, 7), (4, 8), (5, 8), (6, 8), (5, 9))   # ESTIMATE: (u, y) cells of the gable's glass quatrefoil
-# the glass colours (ESTIMATE: Derek's choice; several colours to show off the work)
+# the glass colours (ESTIMATE: several colours to show off the work)
 PORTAL_GLASS = {(4, 1): 'glass_blue', (6, 1): 'glass_blue', (4, 2): 'glass_light_blue', (6, 2): 'glass_light_blue',
                 (4, 3): 'glass_red', (5, 3): 'glass_yellow', (6, 3): 'glass_red', (5, 4): 'glass_purple'}
 LANCET_GLASS = ('glass_green', 'glass_yellow', 'glass_red', 'glass_blue')     # bottom up, y 1-4

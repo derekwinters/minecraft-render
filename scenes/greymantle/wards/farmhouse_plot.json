@@ -30,7 +30,7 @@
   "world": {
     "anchor_plot": {"value": [0, 0], "source": "DERIVED"},
     "chunk": {"value": [0, 0], "source": "MODULE FRAME", "note": "NOT a world site: no world site is set, so X and Z count from the plot's north-west corner (X 0, Z 0). To give it a world site, set the plot's real chunk here; the files are chunk-aligned, the paste corner is then (16 x chunk X, Y 85, 16 x chunk Z)"},
-    "walk_y": {"value": 93, "source": "USER", "note": "y93 is my current ground level (foundation pad at Y 92)"},
+    "walk_y": {"value": 93, "source": "USER", "note": "ground level Y 93 (foundation pad at Y 92)"},
     "facing": {"value": "N", "source": "ASSUMPTION", "note": "front (door, design -z) faces north like every plot building of the ward"}
   },
 

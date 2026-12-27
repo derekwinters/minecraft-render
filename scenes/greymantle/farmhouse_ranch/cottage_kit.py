@@ -1,6 +1,5 @@
-"""The dormer cottage as the farmhouse KIT design: the two approved exteriors (USER, Derek:
-"Original and white are awesome I like both ... I approve both designs for the kit we're
-building") with the settled interior program inside them.
+"""The dormer cottage as the farmhouse KIT design: the two approved exteriors (USER:
+both designs, original and white, approved for the kit) with the settled interior program inside them.
 
     base  "Farmhouse cottage, spruce": the original spruce board-and-batten cottage
           (cottage_palettes.OPTIONS['base'], oak fence porch posts)
@@ -122,7 +121,7 @@ UP_TABLE = (5, 9)            # bedside table with a candle
 UP_LAMPS = [(7, 8), (10, 9)]             # lanterns hung under the roof (y 9)
 
 # ---------------------------------------------------------------- basement (layout PROPOSAL)
-# USER (Derek, Dec 2026): "Basement storage should look [like the] others. One section, not
+# USER (Dec 2026): "Basement storage should look [like the] others. One section, not
 # two, with the iron door entrance. Double chests along the walls." and, of the first try in
 # cottage materials, "That doesn't look like the other basements". So the cellar is the
 # castle's golem cellar, model "one room" (GOLEM_VARIANTS.md; golem_house.u1_room, ported
@@ -138,7 +137,7 @@ UP_LAMPS = [(7, 8), (10, 9)]             # lanterns hung under the roof (y 9)
 # the castle stone is fine; the welcoming-materials rule is for the house above.
 VAULT = VP.OPTIONS['B']      # HOUSE STYLE (golem_house OPT 'B' = greymantle vault_*): materials
 VAULT_STAIRS = GH.stairs_for_floor(VAULT)   # HOUSE STYLE: polished diorite stairs (the vault's)
-# USER (Derek, Dec 2026): "I want the big stonemason basement everywhere": the cellar runs under
+# USER (Dec 2026): "I want the big stonemason basement everywhere": the cellar runs under
 # the WHOLE plot and is built like the stonemason vault (castlekit/forms/workshop_vault), by the
 # same builder (castlekit parts.storage_cellar): wall runs of double-chest columns 3 high over the
 # sunken strip, the stonemason's inner chest spine, a copper chest and golem per group of at most

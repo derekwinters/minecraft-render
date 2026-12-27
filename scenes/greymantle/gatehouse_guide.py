@@ -1,5 +1,5 @@
 """Gatehouse build guide: the v10 ward's gatehouse, stage by stage, in
-Minecraft WORLD coordinates (Derek's site).
+Minecraft WORLD coordinates (the user's site).
 
 Builds the gatehouse exactly as `kit.gatehouse` builds it (the kit is called,
 nothing is re-implemented) at the place vision.py puts it (gate plot (2, 0),

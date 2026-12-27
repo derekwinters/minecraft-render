@@ -1,6 +1,6 @@
 """Enchanting bell tower: facade design options for the enchanting storey and
-the bell stage, in Derek's design language (USER): "diorite posts with purple
-glass in between; amethyst for post caps, roof trim". The tower body, 2-thick
+the bell stage, in the requested design language (USER): diorite posts with
+purple glass in between, amethyst for post caps and roof trim. The tower body, 2-thick
 floors, 6-block storeys, ladder, enchanting room (15 shelves, asserted) and
 spire are shared; only the facade treatment changes (enchant_tower.OPTIONS).
 The post layouts, glass choices and amethyst placements are PROPOSALS.
@@ -214,7 +214,7 @@ def write_md(results):
     lines = ['# Enchanting bell tower: facade options', '',
              'Scene: `enchant_tower_options.py` (the builder is `enchant_tower.build(option)`; '
              'the treatments are in `enchant_tower.OPTIONS`).',
-             "Derek's brief (USER): diorite posts with purple glass in between; amethyst as "
+             "The brief (USER): diorite posts with purple glass in between; amethyst as "
              'post caps, roof trim, or wherever it works. The tower body, 2-thick floors, '
              '6-block storeys, ladder, enchanting room (15 shelves, asserted on every '
              'build) and spire are the same in every option; only the facade changes. '

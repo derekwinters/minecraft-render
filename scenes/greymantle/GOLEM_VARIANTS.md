@@ -1,6 +1,6 @@
 # Golem vaults: two variants with locked-in golems and hopper-fed copper chests
 
-> **Chosen (USER, 2026-12-12):** variant U, cellar model **one room**
+> **In use:** variant U, cellar model **one room**
 > (`house_U(n, cells=1, high=3, spacer=True)`): a full-plot cellar inside a
 > perimeter wall, one iron door, one bay per wall, chests 3 high over a
 > sunken strip, full-block spacer pillars between columns, corner pillars,
@@ -8,9 +8,8 @@
 > other models in this file are kept for reference.
 
 The storage quarter (`STORAGE_QUARTER.md`) gives every material group its
-own 16 x 16 store house with 2 walled golem cells. You asked to keep the
-golems in behind iron doors and to feed them with hoppers, and to "try
-both": the cells **underground** under a drop room, or on the **same
+own 16 x 16 store house with 2 walled golem cells. Here the golems are kept
+behind iron doors and fed with hoppers, in two layouts: the cells **underground** under a drop room, or on the **same
 level** behind a front room. This file covers both. All dimensions are
 proposals (ESTIMATE) unless marked USER, CATALOG or SHEET.
 
@@ -104,9 +103,9 @@ the right, front to back.
 
 ## Variant U: underground (full-plot golem cellar under a drop room)
 
-**Full-plot rule (USER):** "If we go underground on stuff, I want to have it
-consume the full 16x16 except for a wall around the perimeter. Then each
-underground section is cleanly isolated." So every U cellar fills its whole
+**Full-plot rule (USER):** an underground build takes the full 16 x 16 plot
+except for a wall round the perimeter, so each underground section is
+cleanly isolated. So every U cellar fills its whole
 16 x 16 plot: one perimeter wall ring, 1 thick, in the plot's edge rows
 (u 0 and 15, v 0 and 15), and everything inside it (14 x 14, u and v 1..14)
 is cellar. Two neighbouring cellars meet ring to ring (a 2-thick seam) and
@@ -390,7 +389,7 @@ from the copper chest, and leaves the blackstone buttons alone.
 
 ## Cell models compared: 4 x 6 vs 2 x 8 (variant U)
 
-You asked to see both cell models in the full-plot cellar. Both use the same
+Both cell models are shown in the full-plot cellar. Both use the same
 cellar (g-6, 1-thick perimeter ring, 2-wide corridor u 7..8 with the stair at
 u 7), the same copper chest + 5-hopper column + deposit barrel per cell, the
 same iron doors with blackstone buttons, and the same drop room above (with
@@ -496,16 +495,13 @@ overflow next to the sorted chests.
 > The greymantle standard chunk vault (`vault/README.md`) uses these
 > chest rules in a 12 x 12 vault inside a hall ring, with copper chests in wall slots.
 
-You asked for this (USER): "I would have one large room, not smaller rooms,
-behind the iron doors. Inside would be room with all the chests around the
-outside and maybe the inside could have a second ring if I needed it."
+The brief (USER): one large room behind the iron doors, not smaller rooms,
+with the chests all round the outside and, if needed, a second ring inside.
+No chests overlap in the corners; there may be blocks between the columns
+of chests. With the golems the chests can be 2 high, or 3 high with a stair
+drop to the bottom, where the block between columns is not a stair.
 
-Second round (USER): "I don't want the chests to overlap in the corners. I
-may even want blocks in between columns of chests. With the golems I can
-have the chests 2 high, or 3 high if I have a stair drop to the bottom and
-the block in between columns is not a stair."
-
-How this is read here:
+How this is built:
 
 1. **No chest in a corner.** No double chest sits in a corner or wraps
    round one. Every room corner is a solid **L-pillar**: the corner cell
@@ -639,7 +635,7 @@ from H1.
 | Bays | one per wall: 1.1 left, 1.2 front, 1.3 right, 1.4 back | ESTIMATE |
 | Spacer | 1-wide full-block pillar between columns, never a stair; optional | USER |
 | Stack height | 2 high (g-6, g-5) or 3 high (g-7, g-6, g-5) | USER (2 high, or 3 with a step down) |
-| Sunken strip (3 high) | 1 wide in front of every run, walk g-7, floor block g-8; stairs at (2, 11) and (7, 13) | USER ("stair drop") + ESTIMATE (layout) |
+| Sunken strip (3 high) | 1 wide in front of every run, walk g-7, floor block g-8; stairs at (2, 11) and (7, 13) | USER (stair drop) + ESTIMATE (layout) |
 | Floor slab under chests + strip (3 high) | g-9..g-8 (2 thick); main floor slab stays g-8..g-7 | ESTIMATE (keeps 2-thick slabs) |
 | Ring depth | g-9 (3 high), g-8 (2 high) | derived |
 | Above the top chest | g-4 air (frame band in the wall), g-3 air (cornice in the wall), ceiling slab g-2 | USER (nothing solid on a chest) + CATALOG |
@@ -648,7 +644,7 @@ from H1.
 | Vestibule / stair / door | as before: wall v 13 u 1..6, treads u 2..6 at v 14, door (1, 13) | ESTIMATE |
 | Copper chests | H1 (2, 13), H2 (6, 3), H3 (12, 6), H4 (10, 12) | ESTIMATE |
 | Golems | (3, 12), (6, 4), (11, 6), (10, 11) | ESTIMATE |
-| Inner ring (option) | 1 spine u 5..10, chests v 6 / v 8 on a wall at v 7 up to the band, 2 high | USER ("if needed", "2 high is fine") + ESTIMATE |
+| Inner ring (option) | 1 spine u 5..10, chests v 6 / v 8 on a wall at v 7 up to the band, 2 high | USER (if needed, 2 high) + ESTIMATE |
 | Forge (house 1) | blast furnaces -> 1 hand-over hopper (3, 13) -> H1; copper ingots -> 1.1.5 | ESTIMATE |
 
 **Counts per house** (every house has the same room; the outer ring
@@ -736,8 +732,7 @@ H2-H4 as their own walls, so the inner ring raises the risk.
 
 ## Used by: the stonemason vault everywhere (Dec 2026)
 
-USER (Dec 2026): "I want the big stonemason basement everywhere." Every
-in-use building with a basement now has the stonemason's vault under its
+Every in-use building with a basement now has the stonemason's vault under its
 whole plot, built by one shared builder (`castlekit/parts.py`,
 `storage_cellar_shell` and `storage_cellar`): a vestibule behind one iron
 door with a button each side, double chests 3 high in columns with spacer
@@ -752,4 +747,4 @@ through a hopper column into a copper chest.
 | Stonemason (ward 1) | 41 double chests, 4 golems | unchanged (the reference; renders identical) | 4 (one per copper chest) |
 | Logging hut | 21 double chests, 2 golems; room 10 x 10 inside | 54 double chests, 7 golems; vault 16 x 16 (14 x 14 inside) | 7 (hut, front yard, log yard) |
 | Cottage, spruce and white pale oak | 15 double chests, 2 golems; room 8 x 10 inside | 45 double chests, 6 golems; vault 16 x 16 (14 x 14 inside) | 1 (kitchen, under the main stair) |
-| Old oak farmhouse, ranch concepts A/B/C | - | retired (USER: "let's close the oak one"); left as they are | - |
+| Old oak farmhouse, ranch concepts A/B/C | - | retired; left as they are | - |

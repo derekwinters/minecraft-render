@@ -125,7 +125,10 @@ Keep the house style so every render on the site matches:
 
 - Neutral light background (236, 233, 226), three-tone face shading (top
   brightest, then the two side faces), crisp silhouette and crease
-  outlines, and no seams between coplanar blocks (below).
+  outlines, and no seams between coplanar blocks (below). Elevations shade
+  the faces toward the camera at 0.96; 3D views shade the top 1.0, the lit
+  side 0.94, the shadow side 0.76 and the underside 0.56, so a wall reads as
+  light in 3D as in its elevation. The 3D viewer uses the same values.
 - Labels in a side column with leader lines, as above.
 - Glow from lava, candles, torches, lanterns and fire stays subtle.
 - Renders are at least about 1600 px on the long side.
@@ -169,5 +172,20 @@ Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`,
 A new texture is a 16 x 16 RGBA generator in `blockrender/textures.py`,
 built from the helpers there (`bricks`, `tiles`, `bordered`, `blobs`,
 `draw_mask`, `noise`). Textures are drawn procedurally; never copy Minecraft
-assets. A new shape is a function in `blockrender/shapes.py`, registered in
+assets.
+
+The building stones (stone, the stone bricks, cobblestone, andesite, diorite,
+granite, smooth stone, gravel, calcite, the tuff, deepslate and blackstone
+families) are as bright as the game: each generator ends with
+`calibrate(t, name)`, which scales the texture so its mean colour matches the
+vanilla block's mean in `REFERENCE_MEANS` (a published table of block-average
+colours; the source is noted there). Give a new stone texture an entry there
+and end it with `calibrate`; `tests/test_texture_brightness.py` checks them
+all. Stone bricks also match the game's look, not just its level: speckled
+bricks with bright top and left bevels and dark bottom and right edges in thin
+mortar, which is what makes a stone brick wall read light in the game. The
+blue cast of a wall in a screenshot is the game's sky light, not the block, so
+the textures stay neutral grey.
+
+A new shape is a function in `blockrender/shapes.py`, registered in
 `SHAPES`.

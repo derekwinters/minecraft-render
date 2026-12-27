@@ -3,7 +3,7 @@
 The greymantle plot is one chunk, and a city built in the style digs out every chunk and fits
 it with the same vault **before** its building goes up. Every vault then joins the underground hall network right
 away, and the building above only has to cover a few fixed cells: the stair opening and one
-deposit barrel per copper chest. Derek approved the standard in Dec 2026.
+deposit barrel per copper chest. It has been the standard since Dec 2026.
 
 The builder, every constant with its source and the rule checks are in `vault_kit.py`. The
 renders come from `standard_vault.py` (`python -m blockrender scenes/greymantle/vault/standard_vault.py`).
@@ -15,7 +15,7 @@ standard fits any city (Järngård sets g = world Y 93: [Järngård notes](../..
 inclusive. "Walk g-6" means the floor block is at g-7. The renders are world-true: in the
 plans north is at the bottom and east is on the left, as in game.
 
-**Sources.** USER = stated or approved by Derek. MODEL = the golem house "Model one room"
+**Sources.** USER = stated for the build. MODEL = the golem house "Model one room"
 (`../GOLEM_VARIANTS.md`). RESEARCH = copper golem behaviour (minecraft.wiki
 "Copper Golem"). CODE = read from the cottage kit. ESTIMATE = chosen while planning.
 
@@ -105,9 +105,9 @@ never designed round one hopper.
    needs no line (for a full-size building: slots 1, 3 and 5 sit right under the east, back
    and front walls). A line can also run hidden at g-1 **under a building wall** (the wall
    above, the g-2 slab below), 1 hopper per cell.
-2. **Anywhere else, Derek's rule (USER):** "the ceilings are all 2 blocks high, so we could
-   have the upper floor in tact while the hopper chain is visible from underneath. That lets
-   us run it anywhere in the room, just at a cost of more hoppers." The first hopper sits at
+2. **Anywhere else (USER):** the ceilings are all 2 blocks high, so the upper floor can
+   stay intact with the hopper chain visible from underneath; that lets a line run
+   anywhere in the room, at the cost of more hoppers. The first hopper sits at
    g-1 under the barrel; the line runs sideways at g-2, where it shows as a strip in the
    vault ceiling; then it drops down the pillar or wall into the slot.
 3. **Length:** about **20 hoppers** per line in practice (one wall plus a turn; 100 iron).

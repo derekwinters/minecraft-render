@@ -14,7 +14,7 @@ Ward 1's grid is x 24..87; ward 2's is x -24..23, z 24..87, so ward 2's east bor
 (x 22..23) lies under ward 1's west curtain (x 22..25). World = design + (2616, 84, -248)
 (Ward.placement(): ward 2's grid is world X 2592..2639, Z -224..-161).
 
-Source tags: USER (stated by Derek), PLAN (the agreed plan, an estimate unless noted),
+Source tags: USER (stated by the user), PLAN (the agreed plan, an estimate unless noted),
 FILE / CODE (read from the ward and style data), COUNT (derived), ESTIMATE (proposal).
 """
 import copy

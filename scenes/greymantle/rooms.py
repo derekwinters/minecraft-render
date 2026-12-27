@@ -1,4 +1,4 @@
-"""Function rooms for Derek's modular castle: builder module (no renders).
+"""Function rooms for the modular castle: builder module (no renders).
 
 Nine working rooms (Minecraft Bedrock), fitted into the castle kit:
 
@@ -92,8 +92,8 @@ def lantern(w, t, ix, F, iz):
 
 
 # ================================================================ worker rooms
-# Derek: "Every larger building having a small room for the worker ...
-# Then I can grab a bed anywhere." One bed (sets the respawn point), one
+# USER: a small room for the worker in every larger building, so there is a
+# bed to use anywhere. One bed (sets the respawn point), one
 # chest, one light, a door. The tower houses already have beds.
 WORKER_LABEL = 'Worker room: bed (sets respawn), chest'
 WORKER_BED = 'red_bed'
@@ -154,7 +154,7 @@ def closet_cells(t):
 
 
 def room_bedroom(w, t, F, top):
-    """Derek's bedroom (+12 tall): the lord's chamber, refined."""
+    """The main bedroom (+12 tall): the lord's chamber, refined."""
     w.bed(t.X(1), F, t.Z(3), 'red_bed', '-x')                 # head on the left wall
     for iz in (2, 4):                                         # two night stands
         P(w, t, 0, F, iz, 'barrel')
@@ -291,7 +291,7 @@ SHORT_ROOMS = ['store', 'potion', 'potion_store', 'garret']
 ROOM_FN = dict(bedroom=room_bedroom, storage=room_storage, potion=room_potion,
                potion_store=room_potion_store)
 HEARTH_ROOMS = ('hall', 'bedroom', 'potion', 'potion_store')
-ROOM_TITLE = dict(bedroom="Derek's bedroom", storage='Personal storage / wardrobe',
+ROOM_TITLE = dict(bedroom="Main bedroom", storage='Personal storage / wardrobe',
                   potion='Potion room (brewing)', potion_store='Potion store + nether wart',
                   armory='Armory', loom='Loom and fabric room', cartography='Cartography room',
                   kitchen='Kitchen + smokehouse', stable='Stable')
@@ -703,7 +703,7 @@ def room_kitchen(w, t, F):
 
 
 # ================================================================ stable (SUPERSEDED)
-# SUPERSEDED: Derek chose the wall-attached stable, option A (stable_wall_a,
+# SUPERSEDED: the wall-attached stable was chosen, option A (stable_wall_a,
 # below). This freestanding two-cell stable is kept for reference only and is
 # no longer rendered by any scene.
 # Two cells long: the brief's 8 stalls of 3 x 3 clear with fence
@@ -1074,8 +1074,8 @@ def is_full(name):
 
 
 # ================================================================ wall-attached stable (A / B)
-# Derek: "The short tower house connected to the outer wall. That could be a
-# cool idea for how the stable works as well." Two proposals that use the
+# USER: the short tower house is connected to the outer wall; the stable could
+# work the same way. Two proposals that use the
 # curtain (kit v4: 3 thick, walk at g + 6 on local rows 1..2, no yard rail)
 # as the stable's back wall. Both are drawn against a BACK curtain: the
 # curtain's inner (walk) row is z = zc, the ward lies at z < zc, and the
@@ -1202,7 +1202,7 @@ def stable_wall_a(w, zc, g, roof=True, closed=False, x1=WS_X1, stalls=A_STALLS,
                   posts=A_POSTS, wagon=A_WAGON, loft_doors=A_LOFT_DOORS, windows=A_WINDOWS,
                   lights=A_LIGHTS):
     """Option A, lean-to range against the curtain (inner walk row z = zc).
-    closed=True (Derek: "I don't like the back of the stable being open"):
+    closed=True (USER: the back of the stable should not be open):
     the loft gets a stone-brick wall on its walk side (the row iz ID-1, up to
     the roof's high edge, roof posts kept in it) with two 1-wide doors
     (A_LOFT_DOORS) from the walk, and the tack-room ladder moves off that row

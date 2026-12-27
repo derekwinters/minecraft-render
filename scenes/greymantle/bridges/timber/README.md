@@ -1,8 +1,8 @@
 # Timber covered bridge (concept)
 
 A first, simple concept for a warm timber covered bridge in the palette of the modular
-castle's farmhouse, spruce cottage and logging hut. It is not tied to a site. The user gave
-no measurements, so **every size is an estimate** (a design proposal), recorded as a named
+castle's farmhouse, spruce cottage and logging hut. It is not tied to a site. No measurements
+were given, so **every size is an estimate** (a design proposal), recorded as a named
 constant: the cross-section, levels and blocks in `bridge_kit.py`, the two spans in
 `timber_bridge.py`.
 
@@ -95,4 +95,4 @@ The iso views cut the bank and the river open at the front of the abutment wings
 ## Open (not done in this concept)
 
 - No 3D exports, interiors or cutaways yet; no site.
-- All sizes need the user's numbers, in particular the real span and bank heights.
+- All sizes need real measurements, in particular the real span and bank heights.
