@@ -1,7 +1,10 @@
 """Färgargården (dye ward) checks, read from the built World: the curtain's inner faces and
 the corner towers where the kits put them; the clearance rule (every building and the
-sheep pens keep WALL_CLEARANCE open blocks to the curtain and every tower above ground, and
-no cellar reaches under them); 16 pens, one per colour, in the colour order, with their
+sheep pens keep WALL_CLEARANCE open blocks to the curtain and every tower above ground); the
+ward edge below ground (the buildings' full-chunk vaults reach under the curtain and the
+back-east tower, whose foundations stop at g-1: no block of a vault lands on a curtain or
+tower block, and the outer hall rows under them are sealed with a 1-thick wall; the hall
+joins the Dyehouse's and the Kiln house's vaults under the lane); 16 pens, one per colour, in the colour order, with their
 an airlock vestibule (outer gate, vestibule, inner gate) for every pen; the 12 garden strips.
 
     python -m unittest scenes/jarngard/ward_dye/test_ward_dye.py
@@ -39,8 +42,25 @@ class TestWardDye(unittest.TestCase):
             self.assertGreaterEqual(CL[name]['gap'], K.WALL_CLEARANCE, name)
         self.assertGreaterEqual(CL['Sheep pens']['gap'], K.FENCE_CLEARANCE)        # the curtain
         self.assertGreaterEqual(CL['Sheep pens']['gap_tower'], K.FENCE_TOWER_GAP)  # never touching
+
+
+    def test_ward_edge(self):
+        w, g = RES['world'], RES['g']
         for name in ('Dyehouse', 'Kiln house'):
-            self.assertGreaterEqual(CL[name]['gap_below'], 0, name)   # never under the ring
+            c = CL[name]
+            self.assertEqual(c['clash'], [], name)                   # nothing lands on the ring
+            self.assertEqual(c['foundation'], -1)                    # curtain and towers stop at g-1
+            self.assertTrue(c['under_ring'], name)                   # the vaults do reach under it
+            for x, z in c['sealed']:                                 # the sealed outer hall rows
+                for y in range(g - 6, g - 2):
+                    b = w.blocks.get((x, y, z))
+                    self.assertTrue(b is not None and b.name.endswith('stone_bricks'), (name, x, y, z))
+        self.assertEqual(CL['Dyehouse']['cellar'], (32, 47, 16, 47))  # plots (2, 1) + (2, 2)
+        self.assertEqual(CL['Kiln house']['cellar'], (32, 47, 48, 63))  # plot (2, 3)
+        for z in (47, 48):                                           # the joined hall under the lane
+            for x in range(32, 46):
+                b = w.blocks.get((x, g - 6, z))
+                self.assertTrue(b is None or b.name == 'lantern', (x, z))
 
     def test_pens(self):
         pg = RES['info']['pens']

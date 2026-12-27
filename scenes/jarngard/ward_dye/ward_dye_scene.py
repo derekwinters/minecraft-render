@@ -63,7 +63,9 @@ def main():
             f'Rule (USER): buildings keep {K.WALL_CLEARANCE}+ open blocks to the curtain and towers. '
             f'Dyehouse x {dye["box"][0] + 1}..{dye["box"][1]}, z {dye["box"][2] + 1}..{dye["box"][3]} (gap {dye["gap"]}; banners overhang 1); '
             f'Kiln house x {kiln["box"][0]}..{kiln["box"][1]}, z {kiln["box"][2]}..{kiln["box"][3]} (gap {kiln["gap"]}); '
-            f'sheep pen fences {cl["Sheep pens"]["gap"]} from the curtain, {cl["Sheep pens"]["gap_tower"]} from a tower; no cellar under the curtain or a tower.')
+            f'sheep pen fences {cl["Sheep pens"]["gap"]} from the curtain, {cl["Sheep pens"]["gap_tower"]} from a tower.\n'
+            f'Cellars: each building\'s full chunk(s), a standard vault; curtain and tower foundations go one row below the walking level, '
+            f'the vault slab lies below them and the outer hall rows under the curtain are sealed.')
     gx0, gx1, gz0, gz1 = K.GARDEN
     walk = pg['walk']
     wrow, erow = pg['rows']
@@ -75,10 +77,10 @@ def main():
     # -------------------------------------------------- plan
     strips = res['info']['strips']
     plan = [
-        L('Kiln house: glass, terracotta, glazed, cactus > green dye; 2-level cellar (54 double chests)',
+        L('Kiln house: glass, terracotta, glazed, cactus > green dye; standard vault (30 double chests)',
           (K.KILN_AT[0] + 5, g + 12, K.KILN_AT[1] + 4), 'left'),
-        L('Dyehouse (plot 2, 1): dye room, textile room, loft; golem cellar (60 double chests)', dpt, 'left'),
-        L('Plot (2, 2): free above ground (Dyehouse cellar below)', ypt, 'left'),
+        L('Dyehouse (plot 2, 1): dye room, textile room, loft; two standard vaults (60 double chests)', dpt, 'left'),
+        L('Plot (2, 2): free above ground (a Dyehouse vault below)', ypt, 'left'),
         L(f'Gap to the east curtain: {dye["gap"]} blocks of grass', (45, g, 26), 'left'),
         L('Composters (garden back edge)', (35, g + 1, K.COMPOSTERS[2] + 0.5), 'left'),
         L('Dye garden: spare strips (farmland)', (strips[9]['x'][0] + 1, g, 8.5), 'left'),
@@ -135,8 +137,8 @@ def main():
         L('Kiln corner to the tower corner (44, 60): 2 open diagonally', (44, g, 58.5), 'left'),
         L('East curtain, inner face x 46', (46.5, g + 6, 40), 'left'),
         L('Back-east corner tower x 44..51, z 60..67', (46, g + 10, 61), 'right'),
-        L('Plot (2, 2): free above ground; the Dyehouse cellar below', (38, g, 38), 'right'),
-        L('Cellars stay inside x 34..43, clear of the curtain', (36, g + 6, 24), 'right'),
+        L('Plot (2, 2): free above ground; a Dyehouse vault below', (38, g, 38), 'right'),
+        L('Under the curtain: vault rings, outer hall rows sealed', (46.5, g + 10, 30), 'right'),
         L('Lane between the Dyehouse and the Kiln house (z 46..49)', (36, g, 47.5), 'right'),
     ]
     render(tw, ortho('top'), f'{OUT}/ward_dye_clearance.png', labels=cl_l, guides=guides,

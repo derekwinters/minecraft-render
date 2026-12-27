@@ -7,6 +7,10 @@ deposit barrel per copper chest. It has been the standard since Dec 2026.
 
 The builder, every constant with its source and the rule checks are in `vault_kit.py`. The
 renders come from `standard_vault.py` (`python -m blockrender scenes/greymantle/vault/standard_vault.py`).
+`vault_fit.py` fits the kit's vault under a building: it turns a chunk vault (mirror, rotate,
+swap), places it under a plot, fills the g-1 row round the building, seals hall rows under a
+curtain or tower, and lays hopper lines from a deposit barrel to a copper chest along given
+waypoints, checking the kit's rules before the turn (used by the Dyehouse and the Kiln house).
 The tests are in `test_vault.py`.
 
 **Frame.** Plot-local x 0..15 runs west to east and z 0..15 runs from the front (north,

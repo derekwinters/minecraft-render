@@ -24,25 +24,38 @@ greymantle modules: the **Dyehouse** (`scenes/greymantle/dyehouse/`) and the
   and 2 sheep drawn in each pen (2 to 8 kept, USER), lanterns on the walkway
   fence posts.
 - **East column** (USER: the kiln house behind the dye house): the **Dyehouse** on plot (2, 1) (10 x 12), plot (2, 2) behind it **free above
-  ground** (a grass yard over the Dyehouse's golem cellar, which keeps its full
-  10 x 28 under both plots), and the **Kiln house** on the back-east corner plot (2, 3).
+  ground** (a grass yard over the Dyehouse's second standard vault), and the
+  **Kiln house** on the back-east corner plot (2, 3) over its own vault.
 
 Colour order everywhere (USER): white, light gray, gray, black, brown, red,
 orange, yellow, lime, green, cyan, light blue, blue, purple, magenta, pink.
 
-## The clearance rule
+## The clearance rule and the ward edge
 
 Rule (USER): buildings keep open space round them, even in a corner, and never
 touch the curtain or the corner towers. Every building keeps `WALL_CLEARANCE` = 2 open blocks
-(ESTIMATE for the number) to the curtain's inner face and to every tower, and
-no cellar reaches under the curtain or a tower; the pen fences keep `FENCE_CLEARANCE` = 2 to the curtain and never touch a tower. `test_ward_dye.py` measures it
-on the built World (Chebyshev gap, in blocks of air between the two):
+(ESTIMATE for the number) above ground to the curtain's inner face and to every
+tower; the pen fences keep `FENCE_CLEARANCE` = 2 to the curtain and never touch
+a tower. `test_ward_dye.py` measures it on the built World (Chebyshev gap, in
+blocks of air between the two):
 
-| | Box (design x, z) | Gap above ground | Gap below ground |
+| | Box (design x, z) | Gap above ground | Cellar (full chunks) |
 |---|---|---|---|
-| Dyehouse | x 34..43, z 18..29 (x 33 and z 17 with the banners over the lanes); cellar x 34..43, z 18..45 | 2 | 2 |
-| Kiln house | x 34..43, z 50..57 | 2 | 1 (beside the corner tower's one-row foundation, not under it) |
+| Dyehouse | x 34..43, z 18..29 (x 33 and z 17 with the banners over the lanes) | 2 | x 32..47, z 16..47: two standard vaults |
+| Kiln house | x 34..43, z 50..57 | 2 | x 32..47, z 48..63: one standard vault |
 | Sheep pens (fences) | x 4..29, z 18..58 | 2 to the curtain, 1 to the back-west tower (diagonal) | none |
+
+Rule (USER): a building's cellar is always the full chunk(s) of its plot,
+built to the standard vault layout (`scenes/greymantle/vault/`). On the east
+column those chunks reach under the curtain and the back-east corner tower.
+Every curtain and tower block goes down only one row below the walking level
+(g-1), so the vault's ceiling slab (g-2) lies under them; each building leaves
+the g-1 row there to the curtain or tower, and the outer hall rows under the
+curtain (design x 45, and z 61 under the back curtain) are **sealed with a
+1-thick wall**. The vault rings and inner hall rows run under the curtain's
+inner half and the tower's footprint. `clearances()` reports the overlap
+(`clash`, none), the foundation depth, the cells under the curtain and the
+sealed rows, and the test checks them.
 
 ## The sheep pens and their airlocks
 

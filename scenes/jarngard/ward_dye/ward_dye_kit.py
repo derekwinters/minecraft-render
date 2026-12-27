@@ -16,9 +16,13 @@ gatehouse stands on the front wall, centred on plot (1, 0) (x 24). The geometry 
 read these from the built World, not from these notes.
 
 The clearance rule (USER): buildings keep open space round them, even in a corner, and
-never touch the curtain or the corner towers. Every
-building keeps WALL_CLEARANCE open blocks to the curtain's inner face and to every tower,
-and no cellar reaches under them; the sheep pens follow the same rule.
+never touch the curtain or the corner towers. Every building keeps WALL_CLEARANCE open
+blocks to the curtain's inner face and to every tower above ground; the sheep pens follow
+the same rule. Below ground the cellar rule (USER) wins: a building's cellar is the full
+chunk(s) of its plot, fitted with the standard vault, so the east column's vaults reach under
+the inner half of the curtain and, on plot (2, 3), under the back-east tower. Those
+foundations go only one row down (g-1, on the vaults' ceiling slab); the vaults leave that
+row to them and seal the outer hall rows under them with a 1-thick wall (ward edge).
 
 Source tags: USER (the player), PLAN (the agreed plan v3), FILE / CODE (ward 1's data and
 kits), COUNT (derived), ESTIMATE (a proposal made here).
@@ -95,7 +99,7 @@ PEN_LAMPS_EVERY = 2         # ESTIMATE: a lantern on the walkway fence post of e
 #                             (the dividers without a vestibule)
 
 # ---------------------------------------------------------------- buildings on the east column (PLAN, cleared)
-DYEHOUSE_AT = (DK.WARD_X0, DK.WARD_Z0)   # PLAN: x 34, z 18 (plot (2, 1); its cellar runs on under (2, 2))
+DYEHOUSE_AT = (DK.WARD_X0, DK.WARD_Z0)   # PLAN: x 34, z 18 (plot (2, 1); its vaults fill (2, 1) + (2, 2))
 KILN_AT = (KK.WARD_X0, KK.WARD_Z0)       # PLAN: x 34, z 50 (plot (2, 3))
 
 
@@ -182,22 +186,34 @@ def ward():
     return w2
 
 
-def place(w, src, at, dy):
-    """Copy a module World into the ward World at (x0, z0), world Y -> design y by dy."""
+def place(w, src, at, dy, keep=()):
+    """Copy a module World into the ward World at (x0, z0), world Y -> design y by dy. Cells in
+    `keep` (the curtain's and towers' own blocks) are never overwritten."""
     x0, z0 = at
+    keep = set(keep)
     for (x, y, z), b in src.blocks.items():
-        w.blocks[(x + x0, y + dy, z + z0)] = b
+        p = (x + x0, y + dy, z + z0)
+        if p not in keep:
+            w.blocks[p] = b
 
 
-def ground(w, g):
-    """Grass over the merged areas (their inner lanes dropped), the gate path."""
+def ground(w, g, keep=()):
+    """Grass over the merged areas (their inner lanes dropped), the gate path; never over the
+    curtain's or a tower's own foundation (`keep`)."""
+    keep = set(keep)
+
+    def fill(x0, x1, z0, z1, name):
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if (x, g - 1, z) not in keep:
+                    w.put(x, g - 1, z, name)
     gx0, gx1, gz0, gz1 = GARDEN
-    w.fill(gx0, g - 1, gz0, gx1, g - 1, gz1, 'grass_block')
+    fill(gx0, gx1, gz0, gz1, 'grass_block')
     a, b, c, d = PEN_AREA
-    w.fill(a, g - 1, c, b, g - 1, d, 'grass_block')
-    w.fill(DYEHOUSE_AT[0], g - 1, DYEHOUSE_AT[1], 45, g - 1, 45, 'grass_block')
-    w.fill(KILN_AT[0], g - 1, KILN_AT[1], 45, g - 1, 61, 'grass_block')
-    w.fill(GATE_PATH_X[0], g - 1, 2, GATE_PATH_X[1], g - 1, PLOT + 1, 'dirt_path')
+    fill(a, b, c, d, 'grass_block')
+    fill(DYEHOUSE_AT[0], 45, DYEHOUSE_AT[1], 45, 'grass_block')
+    fill(KILN_AT[0], 45, KILN_AT[1], 61, 'grass_block')
+    fill(GATE_PATH_X[0], GATE_PATH_X[1], 2, PLOT + 1, 'dirt_path')
 
 
 def garden(w, g, info):
@@ -293,26 +309,36 @@ def build(modules=True):
     g = wd.g
     dy = g - DK.GROUND
     info = {}
-    ground(w, g)
+    keep = own_cells(own)
+    ground(w, g, keep)
     garden(w, g, info)
     pens(w, g, info)
     res = dict(world=w, wd=wd, own=own, infos=infos, g=g, dy=dy, info=info)
     if modules:
         dw, dinfo = DK.build(context=False)
         kw, kinfo = KK.build(context=False)
-        place(w, dw, DYEHOUSE_AT, dy)
-        place(w, kw, KILN_AT, dy)
+        place(w, dw, DYEHOUSE_AT, dy, keep)
+        place(w, kw, KILN_AT, dy, keep)
         res.update(dye=(dw, dinfo), kiln=(kw, kinfo))
     return res
 
 
 # ================================================================= clearance
+RING_PARTS = ('curtain', 'corner_fl', 'corner_fr', 'corner_br', 'corner_bl', 'gatehouse')
+
+
+def own_cells(own):
+    """Every (x, y, z) block of the curtain, the towers and the gatehouse."""
+    return {p for k in RING_PARTS for p in own.get(k, ())}
+
+
+
 def ring_cells(res, above=True):
     """Design (x, z) cells of the curtain, towers and gatehouse at or above the walking level
     (above=True) or anywhere (above=False, the foundations too)."""
     g = res['g']
     out = set()
-    for k in ('curtain', 'corner_fl', 'corner_fr', 'corner_br', 'corner_bl', 'gatehouse'):
+    for k in RING_PARTS:
         for (x, y, z) in res['own'].get(k, ()):
             if y >= g or not above:
                 out.add((x, z))
@@ -344,26 +370,34 @@ def gap(cells, obstacles):
 
 
 def clearances(res):
-    """{name: (gap to the curtain / towers above ground, gap to them at any depth,
-    footprint box)} for the Dyehouse, the Kiln house and the sheep pens."""
+    """{name: dict(gap to the curtain / towers above ground, footprint box, cellar box, clash:
+    module blocks that would fall on a curtain or tower block, sealed: the hall rows under the
+    curtain, under_ring: cellar cells under the curtain or a tower, foundation: the lowest
+    curtain / tower row (relative to g))} for the Dyehouse and the Kiln house, and the pens."""
     wall = ring_cells(res)
     deep = ring_cells(res, above=False)
+    g = res['g']
+    own = own_cells(res['own'])
     out = {}
     for name, key, at in (('Dyehouse', 'dye', DYEHOUSE_AT), ('Kiln house', 'kiln', KILN_AT)):
-        src = res[key][0]
+        src, minfo = res[key]
         above = module_cells(src, at, y_min=DK.GROUND)
-        below = module_cells(src, at, y_max=DK.GROUND - 1)
+        below = module_cells(src, at, y_max=DK.GROUND - 2)
         east = {c for c in above if c[0] >= 30}                    # the side facing the curtain
         xs, zs = [c[0] for c in above], [c[1] for c in above]
         bx = (min(c[0] for c in below), max(c[0] for c in below), min(c[1] for c in below), max(c[1] for c in below))
-        out[name] = dict(gap=gap(east, wall), gap_below=gap(below, deep),
-                         box=(min(xs), max(xs), min(zs), max(zs)), cellar=bx)
+        dy = res['dy']
+        clash = sorted(p for p in ((x + at[0], y + dy, z + at[1]) for (x, y, z) in src.blocks) if p in own)
+        sealed = [(x + at[0], z + at[1]) for x, z in minfo['sealed']]
+        out[name] = dict(gap=gap(east, wall), box=(min(xs), max(xs), min(zs), max(zs)), cellar=bx,
+                         clash=clash, sealed=sealed, under_ring=sorted(below & deep),
+                         foundation=min(y for (x, y, z) in own) - g)
     pg = res['info']['pens']
     g = res['g']
     pen = {(x, z) for (x, y, z), b in res['world'].blocks.items()
            if y == g and b.name in (FENCE, FENCE_GATE) and x <= PEN_X[1] and z >= PEN_AREA[2]}
     towers = tower_cells(res)
-    out['Sheep pens'] = dict(gap=gap(pen, wall - towers), gap_tower=gap(pen, towers), gap_below=None,
+    out['Sheep pens'] = dict(gap=gap(pen, wall - towers), gap_tower=gap(pen, towers),
                              box=(min(c[0] for c in pen), max(c[0] for c in pen),
                                   min(c[1] for c in pen), max(c[1] for c in pen)), cellar=None)
     return out

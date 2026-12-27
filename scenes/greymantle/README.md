@@ -130,15 +130,16 @@ files (where it has them) in its own frame:
   colourway; sizes estimates except the plot rules).
 - **Dyehouse**: the workshop of Färgargården, Järngård's proposed dye ward,
   on **one plot** kept 2 blocks clear of the curtain (10 x 12): a dye room and
-  a textile room over a golem-sorted cellar 10 x 28 that runs on under the yard
-  behind (golem model, 7 bays fed by hopper lines, one column per colour of dye,
+  a textile room over two standard chunk vaults, one under the building and one
+  under the free yard behind, joined by their hall (8 copper chests fed by hidden
+  hopper lines from deposit barrels in the building, one column per colour of dye,
   wool and concrete, plus the 10 dye inputs), a loft of single chests for
   carpets, beds and banners, and the 16 banners on the west wall and the gable (`dyehouse/`, a proposal; sizes estimates except the plot rules).
 - **Kiln house**: Färgargården's kiln on the ward's back-east corner plot,
   10 x 8 so it keeps 2 blocks to both curtains and the corner tower: 6
-  hopper-fed furnaces, a chimney, and two hand-sorted cellar levels with a
-  column per colour of stained glass, terracotta and glazed terracotta
-  (`kiln_house/`, a proposal; sizes estimates except the plot rules).
+  hopper-fed furnaces, a chimney, and the standard chunk vault below (16
+  stained glass and 14 terracotta; the last 2 terracotta, the glazed
+  terracotta and the raw stock in barrels in the kiln room) (`kiln_house/`, a proposal; sizes estimates except the plot rules).
 - **Butcher**: the butcher villager's job site on **one 16 x 16 plot**
   (usable 12 x 12): a front-gabled stone shop with an open window over a
   stall board, meat on chains and a hoist beam, the butcher's bed in the loft

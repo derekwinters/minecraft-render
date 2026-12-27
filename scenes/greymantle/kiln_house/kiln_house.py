@@ -4,17 +4,17 @@
 
     out/kiln_house_iso_front.png       iso from the front-west: door, chimney stack
     out/kiln_house_iso_rear.png        iso from the back-east: the corner side (curtain and tower beyond)
-    out/kiln_house_front.png           front elevation with rulers (in-game Y), both cellar levels below grade
-    out/kiln_house_plan_ground.png     kiln room plan: the furnace bank, stock barrels, the ladder hatch
-    out/kiln_house_plan_cellar_1.png   upper cellar plan: white..yellow columns + raw stock
-    out/kiln_house_plan_cellar_2.png   lower cellar plan: lime..pink columns + raw stock
-    out/kiln_house_cutaway_kiln.png    the kiln room in 3D, roof, front and west walls taken off
-    out/kiln_house_cutaway_cellar.png  the two cellar levels in 3D, front and west walls taken off
-    out/kiln_house_section.png         section across the building at z 6 through the bank and chimney
+    out/kiln_house_front.png           front elevation with rulers (in-game Y), the vault below grade
+    out/kiln_house_plan_ground.png     kiln room plan: the furnace bank, the room barrels, the vault stair
+    out/kiln_house_plan_cellar.png     vault plan: the standard chunk vault, stained glass and terracotta
+    out/kiln_house_plan_hoppers.png    the hopper lines from the deposit barrels to the copper chests
+    out/kiln_house_cutaway_kiln.png    the kiln room in 3D, roof, front and east walls taken off
+    out/kiln_house_cutaway_cellar.png  the vault in 3D, everything above the ceiling taken off
+    out/kiln_house_section.png         section across the building at z 6 through the bank, chimney and vault
 
-All dimensions are the named constants in kiln_house_kit.py. The module frame is drawn as the
-library draws it: x (east) to the right looking into the building (+z, south), which is
-mirrored left-right against the game.
+All dimensions are the named constants in kiln_house_kit.py and the vault kit. The module frame is
+drawn as the library draws it: x (east) to the right looking into the building (+z, south), which
+is mirrored left-right against the game.
 """
 import os
 import sys
@@ -27,56 +27,82 @@ from blockrender import World, render, iso, ortho, L, Style   # noqa: E402
 
 OUT = 'out'
 LABEL_SIZE = 24          # ESTIMATE (view only)
-SC_ISO, SC_FRONT, SC_PLAN, SC_CUT, SC_SEC = 60, 50, 80, 62, 54   # ESTIMATE (view only): px per block
+SC_ISO, SC_FRONT, SC_PLAN, SC_CUT, SC_SEC = 52, 44, 56, 44, 50   # ESTIMATE (view only): px per block
 style = Style(label_size=LABEL_SIZE, label_gap=12, ao=0.30, glow=0.3)
 
 w, info = K.build()
-G = K.GROUND
-C1, C2 = K.LEVELS
+G, C = K.GROUND, K.CELLAR
 X1, Z1 = K.W - 1, K.D - 1
+OX, OZ = K.CHUNK['origin']
+CX1, CZ1 = OX + 15, OZ + 15
 S = K.storage_counts(info)
+M = info['vault']
 bank = info['bank']
 yfmt = lambda y: f'y{y}'                          # noqa: E731
 zfmt = lambda z: f'z{z}'                          # noqa: E731
 foot = (f'{K.W} x {K.D} on plot (2, 3) of Färgargården (ward x {K.WARD_X0}..{K.WARD_X0 + X1}, '
-        f'z {K.WARD_Z0}..{K.WARD_Z0 + Z1}):\n{K.WALL_CLEARANCE} clear of the east and back curtains and of the '
-        'back-east corner tower; roof and chimney inside, cellar under the building')
-sub = (f'{foot}.\nKiln room y={G} (6 furnaces), cellar levels y={C1} and y={C2}: {S["double"]} double chests by hand '
-       f'({S["stained"]} stained glass, {S["terracotta"]} terracotta, {S["glazed"]} glazed, {S["raw"]} raw stock);\n'
-       'module frame, design y = in-game Y; sizes ESTIMATE except the plot and clearance rules')
+        f'z {K.WARD_Z0}..{K.WARD_Z0 + Z1}): {K.WALL_CLEARANCE} clear of the east and back curtains and of the '
+        'back-east corner tower;\nthe cellar: the plot\'s full chunk, a standard vault, its outer hall rows sealed '
+        'under the curtains and the tower')
+sub = (f'{foot}.\nKiln room y={G} (6 furnaces, {S["room_barrels"]} barrels: {S["room_glazed"]} glazed, '
+       f'{S["room_terracotta"]} terracotta, {S["raw"]} raw stock), vault y={C} ({S["double"]} double chests: '
+       f'{S["stained"]} stained glass, {S["terracotta"]} terracotta; {S["copper"]} copper chests + golems);\n'
+       'module frame, design y = in-game Y; sizes ESTIMATE except the plot, clearance and vault rules')
 
 
-def col_pt(level, k, r=1):
-    cols = [c for c in K.columns() if c['level'] == level]
-    (x, z), (x2, z2) = cols[k]['cells']
-    return ((x + x2) / 2 + 0.5, K.LEVELS[level] + r + 0.5, (z + z2) / 2 + 0.5)
+def col(i):
+    return info['columns'][i]
 
 
-def cut(y0, y1, drop_front=True):
+def col_pt(i, y=None):
+    (x0, z0), (x1, z1) = col(i)['cells']
+    return ((x0 + x1) / 2 + 0.5, (C + 1.5) if y is None else y, (z0 + z1) / 2 + 0.5)
+
+
+def col_text(i):
+    out = []
+    for kind in ('stained glass', 'terracotta'):
+        rows = [c['label'][:-len(kind) - 1] for c in info['chests'] if c['column'] == i and c['label'].endswith(kind)]
+        if rows:
+            out.append(', '.join(rows) + ' ' + kind)
+    return '; '.join(out)
+
+
+def cut(y0, y1, drop_front=False, box=None, east=False):
+    """drop_front takes away the front wall and the west wall (east=True: the east wall) above y0."""
     out = World()
     for (x, y, z), b in w.blocks.items():
         if not (y0 <= y <= y1):
             continue
-        if drop_front and (x <= 0 or z <= 0) and y > y0:
+        if box and not (box[0] <= x <= box[1] and box[2] <= z <= box[3]):
+            continue
+        if drop_front and ((x >= K.W - 1 if east else x <= 0) or z <= 0) and y > y0:
             continue
         out.blocks[(x, y, z)] = b
     return out
 
 
-def cellar_labels(level):
-    cols = [c for c in K.columns() if c['level'] == level]
-    out = []
-    for k, cl in enumerate(cols):
-        name = K.nice(cl['colour']) if cl['colour'] else 'raw: ' + ', '.join(cl['rows'][r] for r in (2, 1, 0))
-        x = (cl['cells'][0][0] + cl['cells'][1][0]) / 2 + 0.5
-        side = 'left' if x <= 5 else 'right'
-        px, py, pz = col_pt(level, k, 2)
-        z0 = cl['cells'][0][1]
-        if z0 == 1:
-            pz -= 0.35                    # front run: below the ladder's leader
-        elif z0 == 6 and side == 'left':
-            pz += 0.3 if x < 4 else -0.3  # back run, left side: the nearer column's leader on top
-        out.append(L(f'{k + 1}. {name}', (px, py, pz), side))
+def vault_cut(y1):
+    """The vault up to y1, the front hall row and the west ring dropped above the floor."""
+    out = World()
+    for (x, y, z), b in w.blocks.items():
+        if y > y1:
+            continue
+        if (x <= OX + 1 or z <= OZ + 1) and y > C - 1:
+            continue
+        out.blocks[(x, y, z)] = b
+    return out
+
+
+barrels = {(f['barrel'][0], f['barrel'][2]) for f in info['feeds'].values()}
+
+
+def feed_world():
+    out = World()
+    for (x, y, z), b in w.blocks.items():
+        if y <= G - 2 or (y == G - 1 and b.name == 'hopper') or (y == G and b.name == 'barrel'
+                                                                 and (x, z) in barrels):
+            out.blocks[(x, y, z)] = b
     return out
 
 
@@ -85,13 +111,15 @@ def main():
     ground = {'y': (G - 1, None)}
     (cx0, cx1), (cz0, cz1), cy0, cy1 = K.CHIMNEY
     ga, gb = bank['groups']
+    cp = M['coppers']
+    fd = info['feeds']
     render(w, iso('front-left', yaw=35, pitch=26), f'{OUT}/kiln_house_iso_front.png', scale=SC_ISO, style=style,
            clip=ground, title='Kiln house (Färgargården): from the front-west', note=sub,
            labels=[
                L(f'Chimney stack in the back wall, to y={cy1 + 1}', (cx0 + 0.5, cy1, cz0 + 0.5), 'left'),
                L('Gable roof, ridge along x, flush with the walls', (3, K.ROOF_Y0 + 2, 2), 'left'),
                L('Iron-bar vent in the gable', (0, K.ROOF_Y0 + 0.5, 3.5), 'left'),
-               L('West window', (0, G + 1.5, 3.5), 'left'),
+               L('West window', (0, G + 1.5, 6.5), 'left'),
                L('Front door, 2 wide', (K.DOOR_X[0] + 1, G + 1, 0), 'right'),
                L('Front windows', (7.5, G + 1.5, 0), 'right'),
                L('Chiseled quoins, cobblestone base course', (X1 + 1, G + 2, 0), 'right'),
@@ -101,86 +129,123 @@ def main():
            labels=[
                L('Chimney stack: brick above the roof, stone-brick cap', (cx1 + 0.5, cy1 - 1, cz1 + 1), 'left'),
                L(f'Back wall: {K.WALL_CLEARANCE}+ open blocks to the back curtain and the corner tower (not drawn)',
-                 (5, G + 2, Z1 + 1), 'left'),
-               L(f'East wall: {K.WALL_CLEARANCE} open blocks to the east curtain (not drawn)', (X1 + 1, G + 2, 4), 'right'),
+                 (5, G + 2, Z1 + 1), 'right'),
+               L(f'East wall: {K.WALL_CLEARANCE} open blocks to the east curtain (not drawn)', (X1 + 1, G + 2, 4), 'left'),
                L('Gable vent', (X1 + 1, K.ROOF_Y0 + 0.5, 4.5), 'right'),
            ])
     render(w, ortho('front'), f'{OUT}/kiln_house_front.png', scale=SC_FRONT, ruler=True, grid=True,
-           ruler_vfmt=yfmt, ruler_vtitle='in-game Y', style=style, clip={'z': (0, 0)},
-           title='Kiln house: front elevation, both cellar levels below grade', note=sub,
+           ruler_vfmt=yfmt, ruler_vtitle='in-game Y', style=style, clip={'z': (OZ + 1, None)},
+           title='Kiln house: front elevation, the vault ring below grade', note=sub,
            labels=[
                L(f'Chimney top y={cy1 + 1}', (cx0 + 1, cy1 + 1.5, cz0), 'left'),
                L(f'Ridge y={K.ROOF_Y0 + K.RIDGE_ROWS}', (1, K.ROOF_Y0 + K.RIDGE_ROWS + 0.5, 0), 'left'),
                L(f'Walls y={G}..{K.WALL_TOP}, roof from y={K.ROOF_Y0}', (0.5, K.WALL_TOP, 0), 'left'),
                L(f'Kiln room, walking y={G}', (2.5, G + 1, 0), 'left'),
-               L(f'Grade (pad y={G - 1})', (0, G - 0.5, 0), 'left'),
-               L(f'Cellar level 1, walking y={C1}', (0.5, C1 + 1, 0), 'left'),
-               L(f'Cellar level 2, walking y={C2}', (0.5, C2 + 1, 0), 'left'),
+               L(f'Grade (y={G - 1})', (OX, G - 0.5, OZ + 1), 'left'),
+               L(f'Vault ring down to y={G - 9} (the dig)', (OX + 0.5, G - 8, OZ + 1), 'left'),
                L('Door', (K.DOOR_X[1] + 0.5, G + 1, 0), 'right'),
                L(f'Width {K.W}: usable 12 less {K.WALL_CLEARANCE} clear', (X1 + 1, G + 3, 0), 'right'),
-               L(f'Foundation ring to y={C2 - 2}', (X1 + 0.5, C2 - 1.5, 0), 'right'),
+               L(f'Vault walk y={C}', (6.5, C + 0.5, OZ + 1), 'right'),
+               L(f'Ring under the east curtain (x {K.CURTAIN})', (K.CURTAIN + 0.5, C + 2, OZ + 1), 'right'),
            ])
     render(w, ortho('top'), f'{OUT}/kiln_house_plan_ground.png', scale=SC_PLAN, ruler=True, grid=True,
-           style=style, clip={'y': (G - 1, G + 1)}, ruler_vfmt=zfmt,
-           title=f'Kiln room plan (cut at y={G + 2}): the furnace bank and stock',
-           note=(f'6 furnaces in two groups of 3 ({bank["hoppers"]} hoppers), each group '
-                 f'fed from an input barrel over a hopper line,\noutputs into barrels flush in the floor at each end; '
-                 f'fuel by hand. Front (door) at the bottom. {foot}'),
+           style=style, clip={'y': (G - 1, G), 'x': (-1, K.W), 'z': (-1, K.D)}, ruler_vfmt=zfmt,
+           title=f'Kiln room plan (cut at y={G + 1}): the furnace bank, the room barrels, the vault stair',
+           note=(f'6 furnaces in two groups of 3 ({bank["hoppers"]} hoppers) along the back wall, fed from an input '
+                 f'barrel each; outputs into barrels flush in the floor at each end; fuel by hand.\n'
+                 f'Barrel stacks (4 high, west wall; 2 high, east): the {S["room_glazed"]} glazed terracotta and the last '
+                 f'{S["room_terracotta"]} terracotta; the island: {S["raw"]} raw stock (3 high). Front at the bottom.\n'
+                 + foot),
            labels=[
-               L('Ladder hatch down to both cellar levels', (K.LADDER[0] + 0.5, G - 1, K.LADDER[1] + 0.5), 'left'),
-               L('Crafting table', (K.CRAFT[0] + 0.5, G + 1, K.CRAFT[1] + 0.5), 'left'),
-               L('Wash cauldron', (1.5, G + 1, 5.5), 'left'),
+               L('Glazed terracotta barrels, 4 high (white .. lime from the front)', (1.5, G + 1, 2.5), 'left'),
+               L('Deposit barrel in the west wall (slot 5)', (0.5, G + 1, 5.5), 'left'),
                L('Output barrel A (glass, green dye), flush', (ga['outlet'][0] + 0.5, G, ga['outlet'][2] + 0.5), 'left'),
-               L('Furnaces A: sand > glass, cactus > green dye', (3.5, G + 1, K.BANK_Z + 0.5), 'left'),
-               L('Front door', (K.DOOR_X[0] + 1, G, 0.5), 'right'),
-               L('Stock barrels: sand, red sand, clay (2 high)', (8.5, G + 2, 3), 'right'),
-               L('Furnaces B: clay > terracotta, terracotta > glazed', (6.5, G + 1, K.BANK_Z + 0.5), 'right'),
+               L('Deposit barrel by the outlet (slot 1)', (1.5, G + 1, 7.5), 'left'),
+               L('Front door', (K.DOOR_X[0] + 1, G, 0.5), 'left'),
+               L('Raw stock island: sand, red sand, clay / glass, terracotta, fuel', (4, G + 1, 3.5), 'left'),
+               L('Vault stair opening + rail', (5.5, G, 1.5), 'right'),
+               L('Deposit barrel at the stair top (slot 13)', (7.5, G + 1, 2.5), 'right'),
+               L('Deposit barrel in the east wall (slot 3)', (9.5, G + 1, 1.5), 'right'),
+               L('Crafting table, wash cauldron', (6.5, G + 1, 4.5), 'right'),
+               L('Magenta and pink terracotta: 2-high stack', (8.5, G + 1, 4.5), 'right'),
+               L('Furnaces: A sand / cactus, B clay / terracotta', (5, G + 1, K.BANK_Z + 0.5), 'right'),
                L('Output barrel B (terracotta, glazed), flush', (gb['outlet'][0] + 0.5, G, gb['outlet'][2] + 0.5), 'right'),
            ])
-    for level, Cy, rng in ((0, C1, 'white .. yellow'), (1, C2, 'lime .. pink')):
-        render(w, ortho('top'), f'{OUT}/kiln_house_plan_cellar_{level + 1}.png', scale=SC_PLAN, ruler=True,
-               grid=True, style=style, clip={'y': (Cy - 2, Cy + 2)}, ruler_vfmt=zfmt,
-               title=f'Cellar level {level + 1} plan (cut at y={Cy + 3}): {rng}, hand-sorted',
-               note=('Each colour column, top to bottom: stained glass, terracotta, glazed terracotta (double chests, '
-                     '3 high); corners solid;\nnumbered round the room from the ladder. Front at the bottom. ' + foot),
-               labels=cellar_labels(level) + [
-                   L('Ladder (step off east)', (K.LADDER[0] + 0.5, Cy + 1, K.LADDER[1] + 0.5), 'left')])
-    render(cut(G - 2, K.WALL_TOP), iso('front-left', yaw=35, pitch=40), f'{OUT}/kiln_house_cutaway_kiln.png',
-           scale=SC_CUT, style=style, title='The kiln room: roof, front and west walls taken off', note=sub,
+    labs = [
+        L('Stair from the kiln room, iron door', (M['door'][0] + 0.5, C + 1, M['door'][1] + 0.5), 'left'),
+        L('Copper chest + golem (slot 1); 4 in wall slots', (cp[1]['golem'][0] + 0.5, C, cp[1]['golem'][1] + 0.5), 'left'),
+        L('Sealed hall rows under the curtains and the tower', (K.SEAL + 0.5, C + 2, 6), 'right'),
+    ]
+    labs += [L(f'{i + 1}. ' + col_text(i), col_pt(i), 'left' if col_pt(i)[0] < 6 else 'right')
+             for i in range(len(info['columns']))]
+    for lb in labs:                       # same-row anchors on the right: the farther east one on top
+        if lb.side == 'right' and lb.at[2] == 11.5:
+            lb.at = (lb.at[0], lb.at[1], 11.2 + lb.at[0] / 20)
+    render(w, ortho('top'), f'{OUT}/kiln_house_plan_cellar.png', scale=SC_PLAN, ruler=True, grid=True,
+           style=style, clip={'y': (G - 9, C + 1)}, ruler_vfmt=zfmt,
+           title=f'Vault plan (cut at y={C + 2}): the standard chunk vault, stained glass then terracotta',
+           note=(f'{S["double"]} double chests, 3 high, numbered round the room from the door (C, A, B, then the core '
+                 f'face D): {S["stained"]} stained glass, then {S["terracotta"]} terracotta.\n'
+                 f'The kit has no inner spine: {S["shortfall"]} terracotta colours (magenta, pink) and the glazed '
+                 f'terracotta stand in barrels in the kiln room. Front at the bottom.\n{foot}'),
+           labels=labs)
+    pt = lambda p: (p[0] + 0.5, p[1] + 1, p[2] + 0.5)                      # noqa: E731
+    f13, f5, f3, f1 = (fd[f'(2, 3) slot {n}'] for n in (13, 5, 3, 1))
+    render(feed_world(), ortho('top'), f'{OUT}/kiln_house_plan_hoppers.png', scale=SC_PLAN, ruler=True, grid=True,
+           style=style, clip={'y': (G - 9, G)}, ruler_vfmt=zfmt,
+           title=f'Hopper lines (top of the vault ceiling, y={G - 2}): every deposit barrel in the kiln room',
+           note=(f'{S["deposits"]} barrels, {S["hoppers"]} hoppers. Lines run hidden under the walls and over pillars '
+                 f'and the ring (the feed rule); {S["seen"]} hoppers show in the vault ceiling (the open feed).\n'
+                 f'Front at the bottom. {foot}'),
            labels=[
-               L('Input barrel, group A', (ga['input'][0] + 0.5, ga['input'][1] + 0.5, ga['input'][2] + 0.5), 'left'),
-               L('Hopper line and down hoppers', (3.5, G + 2.5, K.BANK_Z + 0.5), 'left'),
-               L('Furnaces (front to the room)', (2.5, G + 0.5, K.BANK_Z), 'left'),
-               L('Ladder hatch', (K.LADDER[0] + 0.5, G - 0.5, K.LADDER[1] + 0.5), 'left'),
-               L('Smoke hood over the bank', (6.5, G + 4.5, K.BANK_Z - 0.5), 'right'),
-               L('Input barrel, group B', (gb['input'][0] + 0.5, gb['input'][1] + 0.5, gb['input'][2] + 0.5), 'right'),
-               L('Stock barrels', (8.5, G + 1.5, 3.5), 'right'),
+               L(f'Slot 13: straight down at the stair top ({len(f13["chain"])} hoppers)', pt(f13['chain'][1]), 'left'),
+               L(f'Slot 5: under the west wall ({len(f5["chain"])})', pt(f5['line'][1]), 'left'),
+               L(f'Slot 1: under the back wall, across the ceiling ({len(f1["chain"])})', pt(f1['line'][-2]), 'left'),
+               L(f'Slot 3: under the east wall, into the ring ({len(f3["chain"])})', pt(f3['line'][-1]), 'right'),
+               L('Furnace output hoppers into the flush barrels (not a feed)', (5.5, G, K.BANK_Z + 0.5), 'right'),
            ])
-    render(cut(C2 - 2, G - 3), iso('front-left', yaw=35, pitch=35), f'{OUT}/kiln_house_cutaway_cellar.png',
-           scale=SC_CUT * 0.8, style=style, title='The two cellar levels: front and west walls taken off', note=sub,
+    render(cut(G - 2, K.WALL_TOP, drop_front=True, box=(-1, K.W, -1, K.D), east=True),
+           iso('front-right', yaw=35, pitch=40),
+           f'{OUT}/kiln_house_cutaway_kiln.png', scale=SC_CUT * 1.3, style=style,
+           title='The kiln room: roof, front and east walls taken off', note=sub,
            labels=[
-               L('Level 1: white .. yellow + sand, red sand, clay', col_pt(0, 4, 2), 'left'),
-               L('Level 2: lime .. pink + glass, plain terracotta, fuel', col_pt(1, 4, 2), 'left'),
-               L('Ladder shaft', (K.LADDER[0] + 0.5, C1 + 1, K.LADDER[1] + 0.5), 'left'),
-               L('Stained glass (top), terracotta, glazed (bottom)', col_pt(0, 2, 2), 'right'),
-               L('Solid corner', (8.5, C2 + 2, 6.5), 'right'),
+               L('Glazed terracotta barrels, 4 high', (1.5, G + 3.5, 1.5), 'left'),
+               L('Input barrel, group A', (ga['input'][0] + 0.5, ga['input'][1] + 0.5, ga['input'][2]), 'left'),
+               L('Hopper line and down hoppers', (2.5, G + 1.5, K.BANK_Z), 'left'),
+               L('Furnaces (front to the room)', (6.5, G + 0.5, K.BANK_Z), 'right'),
+               L('Raw stock island', (3.5, G + 1.5, 3), 'left'),
+               L('Smoke hood over the bank', (6.5, G + 4, K.BANK_Z - 0.5), 'right'),
+               L('Input barrel, group B', (gb['input'][0] + 0.5, gb['input'][1] + 0.5, gb['input'][2]), 'right'),
+               L('Crafting table, wash cauldron', (7, G + 1, 4.5), 'right'),
+               L('Vault stair opening', (5.5, G - 0.5, 1.5), 'right'),
+           ])
+    render(vault_cut(G - 3), iso('front-left', yaw=35, pitch=50), f'{OUT}/kiln_house_cutaway_cellar.png',
+           scale=SC_CUT, style=style,
+           title='The vault: everything above the ceiling, the front hall and the west ring taken off', note=sub,
+           labels=[
+               L('Stair up into the kiln room', (4.5, C + 2.5, 1.5), 'left'),
+               L('Iron door, polished-blackstone buttons', (M['door'][0] + 0.5, C + 1, M['door'][1] + 0.5), 'left'),
+               L('Stained glass: C and A bays', col_pt(2, C + 2.5), 'left'),
+               L('Terracotta: B bay and the core face', col_pt(6, C + 2.5), 'right'),
+               L('Copper chest and golem in a wall slot', (cp[3]['slot'][0] + 0.5, C, cp[3]['slot'][1] + 0.5), 'right'),
+               L('Sealed hall rows under the curtains', (K.SEAL + 0.5, G - 2, 10.5), 'right'),
            ])
     zs = K.BANK_Z
     render(w, ortho('front'), f'{OUT}/kiln_house_section.png', scale=SC_SEC, ruler=True, grid=True,
            ruler_vfmt=yfmt, ruler_vtitle='in-game Y', style=style,
-           clip={'z': (zs, K.D), 'y': (C2 - 2, None), 'x': (-1, K.W)},
-           title=f'Section at z={zs} through the furnace bank and the chimney (looking toward the back)',
+           clip={'z': (zs, CZ1), 'y': (G - 9, None)},
+           title=f'Section at z={zs} through the furnace bank, the chimney and the vault (looking toward the back)',
            note=sub,
            labels=[
                L(f'Chimney to y={cy1 + 1}', (cx0 + 0.5, cy1, zs), 'left'),
                L('Input barrel > hopper line > down hopper', (2.5, G + 2.5, zs), 'left'),
                L('Furnace', (2.5, G + 0.5, zs), 'left'),
                L('Output hoppers into the floor barrel', (1.5, G - 0.5, zs), 'left'),
-               L('Back run, level 1 (brown, red, orange)', (3.5, C1 + 1.5, zs), 'left'),
-               L('Back run, level 2 (green .. light blue)', (3.5, C2 + 1.5, zs), 'left'),
+               L(f'Vault, walking y={C}', (3.5, C + 0.5, zs), 'left'),
                L('Smoke hood', (6.5, G + 4.5, zs), 'right'),
                L('Furnace group B', (6.5, G + 0.5, zs), 'right'),
-               L('Corner pillar', (8.5, C1 + 2, zs), 'right'),
+               L('Terracotta column (B bay)', (11.5, C + 1.5, zs), 'right'),
+               L(f'Sealed hall row under the curtain (x {K.SEAL})', (K.SEAL + 0.5, C + 1.5, zs), 'right'),
            ])
 
 

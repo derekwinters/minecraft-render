@@ -4,7 +4,7 @@ HTML viewer (layer slider) and a placement note.
     python scenes/greymantle/kiln_house/export_kiln_house.py [OUT_DIR]
 
 Writes OUT_DIR/kiln_house.litematic, kiln_house.nbt, kiln_house_viewer.html and kiln_house_placement.txt
-(default OUT_DIR out/kiln_house). The files hold the building with its cellar, without the
+(default OUT_DIR out/kiln_house). The files hold the building with its vault (the plot's full chunk), without the
 grass round it.
 
 The dye ward has no world site yet (its placement is open, USER), so the files are in
@@ -32,22 +32,24 @@ def frame_note(path, lo):
     """Say at the top of the placement note that X and Z are the module frame."""
     x, y, z = lo
     dx = f' {x:+d}' if x else ''
-    why = ' (the banners hang 1 block west of the wall)' if x else ''
+    dz = f' {z:+d}' if z else ''
     with open(path) as f:
         lines = f.read().split('\n')
     lines[1:1] = ['', f'MODULE FRAME, NOT A WORLD SITE: the dye ward (Färgargården) has no site yet. X and Z',
                   f'below count from the building\'s north-west corner ({K.W} x {K.D}); the door faces north (-Z).',
-                  f'Y is world Y (walking level Y {K.GROUND}; the cellar floor slab is the lowest row, Y {y}).',
-                  f'In the ward\'s design frame the corner is x {K.WARD_X0}, z {K.WARD_Z0}. In the world:',
-                  f'  paste corner = the corner\'s world X{dx}, Y {y}, world Z{why}.']
+                  f'The cellar is the full chunk(s) of plot (2, 3), one standard vault; the box starts at the chunk corner,',
+                  f'X {x}, Z {z} from the building corner (the 2-block yard strip in front and to the west).',
+                  f'Y is world Y (walking level Y {K.GROUND}; the vault floor slab is the lowest row, Y {y}).',
+                  f'In the ward\'s design frame the building corner is x {K.WARD_X0}, z {K.WARD_Z0}. In the world:',
+                  f'  paste corner = the building corner\'s world X{dx}, Y {y}, world Z{dz}.']
     with open(path, 'w') as f:
         f.write('\n'.join(lines))
 
 
 def main(out='out/' + NAME):
     w, info = K.build(context=False)
-    note = (f'Greymantle Kiln house for Färgargården (the dye ward of Järngård), {K.W} x {K.D}, '
-            f'{K.WALL_CLEARANCE} clear of the curtain and towers; cellar included. MODULE FRAME: X, Z from the '
+    note = (f'Greymantle Kiln house for Färgargården (the dye ward of Järngård), {K.W} x {K.D} '
+            f'over the standard vault in its plot\'s chunk, {K.WALL_CLEARANCE} clear of the curtain and towers. MODULE FRAME: X, Z from the '
             'north-west corner, door to the north. Design proposal: sizes are estimates except the plot and '
             'clearance rules.')
     res = export(w, os.path.join(out, NAME), FORMATS,

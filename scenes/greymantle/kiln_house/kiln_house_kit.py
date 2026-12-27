@@ -3,23 +3,28 @@
 A small greymantle stone workshop on the dye ward's back-east corner plot (2, 3), where
 the glass, the terracotta, the glazed terracotta and the green dye (smelted cactus) are
 fired. Rule (USER): buildings keep open space round them, even in a corner, and never
-touch the curtain or the corner towers. The plot's
+touch the curtain or the corner towers (above ground). The plot's
 usable 12 x 12 is ward x 34..45, z 50..61; the east curtain's inner face is x 46, the back
 curtain's z 62 and the back-east corner tower's west and north faces x 44 and z 60. Keeping
 WALL_CLEARANCE open blocks from all of them leaves 10 x 8 (ward x 34..43, z 50..57), roof
-and chimney included, and the cellar stays under the building.
+and chimney included.
 
   * KILN ROOM (walking Y 93, one tall storey): a bank of 6 furnaces along the back wall
     in two groups of 3, each fed from its own input barrel through a hopper line, their
     output hoppers emptying into a barrel flush in the floor at each end; fuel by hand.
-    A smoke hood over the bank and a chimney stack in the back wall. Sand, red sand and
-    clay stock barrels; a crafting table.
-  * TWO CELLAR LEVELS (walking Y 87 and Y 81) down a ladder in the front-west corner.
-    10 x 8 is too small for the golem model's copper chests and golems (see README), so
-    these are hand-sorted: chests 3 high round the walls, corners kept solid, one COLUMN PER
-    COLOUR (stained glass on top, terracotta in the middle, glazed terracotta at the bottom,
-    double chests), white to yellow on the upper level and lime to pink on the lower, plus
-    one column of raw stock on each level.
+    A smoke hood over the bank and a chimney stack in the back wall. Barrel stacks for the
+    glazed terracotta, the last 2 terracotta and the raw stock; 4 deposit barrels; the vault
+    stair comes up beside the door.
+  * THE CELLAR (walking Y 87): plot (2, 3)'s whole chunk, fitted with the standard vault
+    (USER rule: a building's cellar is always the full chunk(s) of its plot;
+    scenes/greymantle/vault/). The vault is turned so its stair comes up inside the kiln room:
+    30 double chests, 4 copper chests and golems fed from deposit barrels in the room. Stained
+    glass (16) and terracotta take it in the colour order; the vault holds 30, so the last 2
+    terracotta colours, the 16 glazed terracotta and the raw stock stand in barrels in the kiln
+    room (the kit has no optional inner spine to add the missing 2 below ground).
+  * WARD EDGE: the chunk reaches under the east and back curtains and under the back-east
+    corner tower, whose foundations go only 1 row down (g-1, on top of the vault's ceiling
+    slab); the outer hall rows under them are sealed with a 1-thick wall.
 
 THE MODULE FRAME: x 0..9 across the front (east in game), z 0..7 into the building
 (south), y = world Y (walking level 93, pad Y 92). In the dye ward's design frame the
@@ -32,15 +37,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CASTLE = os.path.dirname(HERE)
 sys.path.insert(0, CASTLE)
 sys.path.insert(0, os.path.join(CASTLE, 'dyehouse'))
+sys.path.insert(0, os.path.join(CASTLE, 'vault'))
 sys.path.insert(0, os.path.dirname(os.path.dirname(CASTLE)))
 
 from blockrender import World                         # noqa: E402
 from castlekit import Style                           # noqa: E402
 from furnace_bank import furnace_bank                 # noqa: E402
 import dyehouse_kit as DK                             # noqa: E402
+import vault_kit as V                                 # noqa: E402
+import vault_fit as VF                                # noqa: E402
 
 COLOURS, nice, ring = DK.COLOURS, DK.nice, DK.ring
-LEVEL_COLOURS = (COLOURS[:8], COLOURS[8:])   # ESTIMATE: white..yellow upper, lime..pink lower
 
 # ---------------------------------------------------------------- footprint
 WARD_X0, WARD_Z0 = 34, 50   # PLAN: plot (2, 3)'s usable corner in the dye ward's design frame
@@ -51,7 +58,7 @@ D = 8                       # COUNT: ward z 50..57 (the corner tower's north fac
 #                             west face x 44, so the building stops 2 short of z 60)
 GROUND = DK.GROUND          # USER (Järngård): walking level Y 93
 STOREY = DK.STOREY          # MODEL: 6-row storeys, 2-thick floors
-LEVELS = (GROUND - STOREY, GROUND - 2 * STOREY)   # COUNT: cellar levels, walking Y 87 and Y 81
+CELLAR = GROUND + V.B       # USER (the standard vault): vault walking level g-6 = Y 87
 WALL_TOP = GROUND + 6       # ESTIMATE: one tall storey, walls Y 93..99 (room for the bank's
 #                             input lines at Y 95..96 and a smoke hood at Y 97)
 ROOF_Y0 = WALL_TOP + 1      # COUNT: roof from Y 100, flush with the walls (EAVES 0), ridge along x
@@ -59,68 +66,93 @@ RIDGE_ROWS = D // 2         # COUNT: 4 courses (Y 100..103)
 CHIMNEY = ((4, 5), (6, 7), GROUND + 4, ROOF_Y0 + RIDGE_ROWS + 2)   # ESTIMATE: 2 x 2 stack in the back
 #                             wall (x 4..5, z 6..7) from the hood (Y 97) to Y 106, inside the footprint
 
+# ---------------------------------------------------------------- the cellar: one standard chunk vault
+CHUNK = dict(plot=(2, 3), origin=(-2, -2), turn='swap')   # PLAN: plot (2, 3)'s north-west corner in
+#                             the module frame (ward x 32, z 48). ESTIMATE: the vault turned (x and z
+#                             swapped, one of the kit's 8 turns) so its stair climbs east along the
+#                             front ring and comes up inside the kiln room at (7, 1)
+CURTAIN = 12                # PLAN: the east (ward x 46..) and back (ward z 62..) curtains cover module
+#                             x >= 12 and z >= 12 (plot-local 14..15: the vault ring and the hall row)
+TOWER = 9                   # PLAN: the back-east corner tower's one-row foundation covers ward x >= 43,
+#                             z >= 59, i.e. module x >= 9 and z >= 9
+SEAL = 13                   # USER (ward-edge rule): the outer hall rows under the curtains (module
+#                             x 13 and z 13, plot-local 15) are filled with a 1-thick wall
+# Storage in the vault (USER: stained glass and terracotta first), then barrels in the kiln room:
+VAULT_ORDER = [f'{nice(c)} stained glass' for c in COLOURS] + [f'{nice(c)} terracotta' for c in COLOURS]
+
 # ---------------------------------------------------------------- kiln room (ESTIMATE)
-DOOR_X = (4, 5)             # ESTIMATE: 2-wide door in the front (north) wall
+DOOR_X = (2, 3)             # ESTIMATE: 2-wide door in the front (north) wall, beside the vault stair
 BANK_Z = 6                  # ESTIMATE: 6 furnaces x 2..7 against the back wall, facing north
 BANK_X0 = 2
 GROUPS = (('furnace', 3, '-'), ('furnace', 3, '+'))   # ESTIMATE: furnaces, not blast furnaces (a
 #                             blast furnace smelts only ores and metal): group A (x 2..4) sand ->
 #                             glass and cactus -> green dye; group B (x 5..7) clay -> terracotta and
 #                             dyed terracotta -> glazed; outputs to barrels flush at x 1 and x 8
-STOCK = ((8, 2), (8, 3), (8, 4))    # ESTIMATE: sand, red sand, clay stock barrels (2 high), east wall
-CRAFT = (1, 4)              # ESTIMATE: crafting table, west wall
-LADDER = (1, 1)             # ESTIMATE: ladder down both cellar levels in the front-west corner
-WINDOWS = ((0, 3), (9, 3), (2, 0), (7, 0))   # ESTIMATE: 2-high windows
+RAILS = ((4, 1), (5, 2), (6, 2))   # ESTIMATE: stone-brick wall rail round the stair opening (5..6, 1)
+STACKS = ((1, 1), (1, 2), (1, 3), (1, 4))   # ESTIMATE: barrel stacks on the west wall, 4 high
+#                             ((1, 5) stays clear: the way to the west outlet and the back-wall barrel)
+STACK_H = 4                 # ESTIMATE: 4 barrels high (Y 93..96, all within reach)
+EXTRA = ((8, 4), 2)         # ESTIMATE: a 2-high stack on the east wall for the last 2 terracotta
+STOCK = ((3, 3), (4, 3))    # ESTIMATE: raw stock barrels, 3 high, an island in the middle
+STOCK_H = 3
+RAW = ('Sand', 'Red sand', 'Clay', 'Glass (clear)', 'Terracotta (plain)', 'Fuel: coal / charcoal')
+CRAFT = (6, 4)              # ESTIMATE: crafting table
+CAULDRON = (7, 4)           # ESTIMATE: quench / wash cauldron
+WINDOWS = ((0, 6), (9, 3), (5, 0), (7, 0))   # ESTIMATE: 2-high windows
 LAMPS = ((3, 3), (6, 3))
-
-# ---------------------------------------------------------------- cellar levels (ESTIMATE)
-# Each level: inside x 1..8, z 1..6. The ladder lands in (1, 1); (2, 1) stays clear to step off.
-# Corners solid (no chest in a corner, the model's rule); runs, in order round the room:
-RUNS = (
-    ('front', [(x, 1) for x in range(3, 7)], '+z', (0, 1)),    # x 3..6 at z 1 (2 columns)
-    ('east', [(8, z) for z in range(2, 6)], '-x', (-1, 0)),    # z 2..5 at x 8 (2)
-    ('back', [(x, 6) for x in range(7, 1, -1)], '-z', (0, -1)),   # x 7..2 at z 6 (3)
-    ('west', [(1, z) for z in range(5, 1, -1)], '+x', (1, 0)),    # z 5..2 at x 1 (2)
-)
-SOLID = ((7, 1), (8, 1), (8, 6), (1, 6))   # ESTIMATE: corner pillars
-ROWS = ('glazed terracotta', 'terracotta', 'stained glass')   # ESTIMATE: bottom to top (3 high, by hand)
-RAW = (('Sand', 'Red sand', 'Clay'), ('Glass (clear)', 'Terracotta (plain)', 'Fuel: coal / charcoal'))
-#                             ESTIMATE: the 9th column on each level, top to bottom
-CELLAR_LAMPS = ((4, 3), (5, 4))
+# Deposit barrels and hopper lines {(plot, slot): (barrel (x, z), waypoints (x, level, z))}, as
+# dyehouse_kit.FEEDS (level 1 = g-1 under a wall or a barrel, 2 = g-2), ESTIMATE:
+FEEDS = {
+    ((2, 3), 13): ((7, 2), None),                                     # beside the stair top
+    ((2, 3), 5): ((0, 5), [(0, 1, 5), (0, 1, 7), (0, 2, 7)]),          # in the west wall
+    ((2, 3), 3): ((W - 1, 1), [(9, 1, 1), (9, 1, 7), (9, 2, 7), (11, 2, 7)]),   # under the east wall
+    ((2, 3), 1): ((1, D - 1), [(1, 1, 7), (1, 2, 7), (1, 2, 11), (4, 2, 11)]),  # back wall, by the outlet
+}
 
 ROLES = dict(DK.ROLES, floor='smooth_stone', hearth='bricks', hood='stone_brick_stairs')
 
 
-def columns():
-    """[(level index, cells (2), face, into, label rows {dy: label}, colour or None)]."""
-    out = []
-    for li in range(2):
-        cols = []
-        for name, cells, face, into in RUNS:
-            for k in range(0, len(cells) - 1, 2):
-                cols.append((cells[k:k + 2], face, into))
-        for ci, (cells, face, into) in enumerate(cols):
-            if ci < 8:
-                c = LEVEL_COLOURS[li][ci]
-                rows = {r: f'{nice(c)} {ROWS[r]}' for r in range(3)}
-                out.append(dict(level=li, cells=cells, face=face, into=into, rows=rows, colour=c))
-            else:
-                raw = RAW[li]
-                out.append(dict(level=li, cells=cells, face=face, into=into,
-                                rows={0: raw[2], 1: raw[1], 2: raw[0]}, colour=None))
-    return out
+def under_edge(x, z):
+    """Is the g-1 row at module (x, z) a curtain or tower foundation (not the module's)?"""
+    return x >= CURTAIN or z >= CURTAIN or (x >= TOWER and z >= TOWER)
+
+
+def chunk_cells():
+    ox, oz = CHUNK['origin']
+    return [(x, z) for x in range(ox, ox + V.CHUNK) for z in range(oz, oz + V.CHUNK)]
+
+
+def yard_cell(x, z):
+    ox, oz = CHUNK['origin']
+    return ox + 2 <= x and oz + 2 <= z
+
+
+def vault(w, info):
+    G = GROUND
+    edge = {q for q in chunk_cells() if under_edge(*q)}
+    ox, oz = CHUNK['origin']
+    seal = sorted({(SEAL, z) for z in range(oz, oz + V.CHUNK)} | {(x, SEAL) for x in range(ox, ox + V.CHUNK)})
+    ms, probs = VF.fit_cellar(w, G, [CHUNK], edge, yard_cell, dict(yard='grass_block', lane='gravel',
+                                                                      seal=ROLES['seal']), seal=seal)
+    info['vault'], info['vault_problems'], info['sealed'] = ms[0], probs, seal
+    rows = (G + V.B + 1, G + V.B, G + V.LOW)                       # top, middle, bottom
+    chests = []
+    k = 0
+    for i, cl in enumerate(VF.ordered_columns(ms[0])):
+        for y in rows:
+            label = VAULT_ORDER[k]
+            chests.append(dict(where='vault', bay=cl['bay'], cells=cl['cells'], y=y, label=label,
+                               column=i, colour=label.rsplit(' ', 2 if 'glass' in label else 1)[0]))
+            k += 1
+    info['chests'] = chests
+    info['columns'] = [dict(bay=cl['bay'], cells=cl['cells'], face=cl['face'], index=i)
+                       for i, cl in enumerate(VF.ordered_columns(ms[0]))]
 
 
 def shell(w, R):
+    """The kiln room's walls on the vault's ceiling slab (g-2), the floor row g-1, the roof."""
     G = GROUND
     x1, z1 = W - 1, D - 1
-    bottom = LEVELS[1] - 2
-    for y in range(bottom, G - 1):                                # cellar ring = foundation
-        ring(w, y, 0, x1, 0, z1, R['v_wall_base'] if y in LEVELS else R['v_wall'])
-    for C in LEVELS:                                              # each level's floor (2 thick)
-        w.fill(1, C - 2, 1, x1 - 1, C - 2, z1 - 1, R['v_slab'])
-        w.fill(1, C - 1, 1, x1 - 1, C - 1, z1 - 1, R['v_floor'])
-    w.fill(1, G - 2, 1, x1 - 1, G - 2, z1 - 1, R['slab'])         # kiln room floor
     w.fill(0, G - 1, 0, x1, G - 1, z1, R['base'])
     w.fill(1, G - 1, 1, x1 - 1, G - 1, z1 - 1, R['floor'])
     for y in range(G, WALL_TOP + 1):
@@ -176,40 +208,50 @@ def kiln_room(w, R, info):
         for z in range(cz0, cz1 + 1):
             w.put(x, cy1 + 1, z, 'stone_brick_slab')
     info['chimney'] = CHIMNEY
-    for x, z in STOCK:
-        w.put(x, G, z, 'barrel', axis='x')
-        w.put(x, G + 1, z, 'barrel', axis='x')
+    m = info['vault']
+    for p in m['slab_open']:                                      # the vault stair comes up here
+        w.remove(*p)
+    for x, z in RAILS:
+        w.put(x, G, z, R['rail'])
+    store = []
+    glazed = [f'{nice(c)} glazed terracotta' for c in COLOURS]
+    left = VAULT_ORDER[len(info['chests']):]                      # what the vault could not take
+    labels = glazed + left
+    spots = [((x, G + h, z), 'stack') for x, z in STACKS for h in range(STACK_H)]
+    spots += [((EXTRA[0][0], G + h, EXTRA[0][1]), 'extra') for h in range(EXTRA[1])]
+    order = sorted(spots[:len(STACKS) * STACK_H], key=lambda s_: (s_[0][1], s_[0][2])) + spots[len(STACKS) * STACK_H:]
+    for (p, kind), label in zip(order, labels + ['Spare'] * len(order)):
+        w.put(*p, 'barrel', facing='+x' if kind == 'stack' else '-x')
+        store.append(dict(where='room', cell=p, label=label))
+    for (x, z), h0 in zip(STOCK, (0, STOCK_H)):
+        for h in range(STOCK_H):
+            w.put(x, G + h, z, 'barrel', facing='-z')
+            store.append(dict(where='room', cell=(x, G + h, z), label=RAW[h0 + h]))
+    info['room_store'] = store
     w.put(CRAFT[0], G, CRAFT[1], 'crafting_table')
-    w.put(1, G, 5, 'water_cauldron')                              # quench / wash cauldron
+    w.put(CAULDRON[0], G, CAULDRON[1], 'water_cauldron')          # quench / wash cauldron
     for x, z in LAMPS:
         w.put(x, WALL_TOP, z, 'lantern', hanging=True)
 
 
-def cellar(w, R, info):
+def barrel_at(w, x, z):
+    """A deposit barrel at (x, G, z) with an item frame: on its room face in a wall, else on the lid."""
     G = GROUND
-    lx, lz = LADDER
-    for y in range(LEVELS[1], G):                                 # ladder shaft, through both floors
-        if (lx, y, lz) in w.blocks:
-            w.remove(lx, y, lz)
-        w.put(lx, y, lz, 'ladder', facing='+x', wall='-x')
-    chests = []
-    for C in LEVELS:
-        for x, z in SOLID:
-            for y in range(C, C + 4):
-                w.put(x, y, z, R['pillar'])
-    for cl in columns():
-        C = LEVELS[cl['level']]
-        for r, label in cl['rows'].items():
-            y = C + r
-            for x, z in cl['cells']:
-                w.put(x, y, z, 'chest', facing=cl['face'])
-            fx, fz = cl['cells'][0][0] + cl['into'][0], cl['cells'][0][1] + cl['into'][1]
-            w.put(fx, y, fz, 'item_frame', wall={'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}[cl['face']])
-            chests.append(dict(level=cl['level'], cells=cl['cells'], y=y, label=label, colour=cl['colour']))
-    info['chests'] = chests
-    for C in LEVELS:
-        for x, z in CELLAR_LAMPS:
-            w.put(x, C + 3, z, 'lantern', hanging=True)
+    w.put(x, G, z, 'barrel')
+    if x == W - 1:
+        w.put(x - 1, G, z, 'item_frame', wall='+x')
+    elif x == 0:
+        w.put(x + 1, G, z, 'item_frame', wall='-x')
+    elif z == D - 1:
+        w.put(x, G, z - 1, 'item_frame', wall='+z')
+    else:
+        w.put(x, G + 1, z, 'item_frame', wall='-y')
+
+
+def feeds(w, info):
+    info['feeds'], info['feed_problems'] = VF.fit_feeds(
+        w, GROUND, FEEDS, {CHUNK['plot']: info['vault']}, barrel=barrel_at,
+        roofed={q for q in chunk_cells() if under_edge(*q)})
 
 
 def pad(w):
@@ -227,10 +269,11 @@ def build(context=True):
     R = dict(ROLES)
     w = World()
     info = {}
+    vault(w, info)
     shell(w, R)
     openings(w, R)
     kiln_room(w, R, info)
-    cellar(w, R, info)
+    feeds(w, info)
     if context:
         pad(w)
     st.weather(w)
@@ -240,8 +283,18 @@ def build(context=True):
 
 def storage_counts(info):
     ch = info['chests']
+    rs = info['room_store']
     lab = [c['label'] for c in ch]
+    rl = [c['label'] for c in rs]
+    fd = info['feeds']
     return dict(double=len(ch), stained=sum(l.endswith('stained glass') for l in lab),
                 terracotta=sum(l.endswith(' terracotta') and 'glazed' not in l for l in lab),
                 glazed=sum(l.endswith('glazed terracotta') for l in lab),
-                raw=sum(c['colour'] is None for c in ch))
+                room_barrels=len(rs), room_glazed=sum(l.endswith('glazed terracotta') for l in rl),
+                room_terracotta=sum(l.endswith(' terracotta') and 'glazed' not in l and 'plain' not in l
+                                    for l in rl),
+                raw=sum(l in RAW for l in rl), spare=sum(l == 'Spare' for l in rl),
+                shortfall=len(VAULT_ORDER) - len(ch),
+                copper=len(fd), golems=len(fd), deposits=len(fd),
+                hoppers=sum(len(r['chain']) for r in fd.values()),
+                seen=sum(len(r['seen']) for r in fd.values()))

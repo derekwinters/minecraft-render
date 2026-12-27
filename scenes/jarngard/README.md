@@ -154,12 +154,14 @@ ward 2. Ward 1's ward file is unchanged. Details, sources and the open points ar
 Its place in Järngård and its ward number are not chosen yet (USER), so it is drawn in its own frame. The front row is a dye garden of 2 x 8 strips;
 the west two columns behind it hold 16 sheep pens, one per colour, either side of a
 4-wide walkway; the east column holds the greymantle **Dyehouse** (one plot, 10 x 12: dye room,
-textile room, a golem-sorted cellar with one column of dye, wool and concrete per colour,
-a loft of carpets, beds and banners; its cellar runs on under the next plot, which stays
-free above ground) and, in the back-east corner, the **Kiln house**
-(furnaces for glass, terracotta, glazed terracotta and green dye over two hand-sorted
-cellar levels). Every building and the pens keep 2 open blocks to the curtain and the
-corner towers (USER rule), and the pens' fences 2 off the curtain, clear of the towers; the pens are 9 x 4 inside, entered through an airlock
+textile room, a loft of carpets, beds and banners, over two standard chunk vaults with one
+column of dye, wool and concrete per colour; the second vault lies under the next plot,
+which stays free above ground) and, in the back-east corner, the **Kiln house**
+(furnaces for glass, terracotta, glazed terracotta and green dye over one standard vault).
+Every cellar is its plot's full chunk (USER rule): the vaults run under the curtain and the
+corner tower, whose foundations stop one row below grade, and their outer hall rows there
+are sealed. Every building and the pens keep 2 open blocks to the curtain and the
+corner towers above ground (USER rule), and the pens' fences 2 off the curtain, clear of the towers; the pens are 9 x 4 inside, entered through an airlock
 (outer gate, vestibule, inner gate) shared by each two neighbouring pens. Details, sources and
 the open points are in `ward_dye/README.md`.
 
