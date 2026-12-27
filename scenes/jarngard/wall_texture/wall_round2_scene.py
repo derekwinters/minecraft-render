@@ -113,9 +113,12 @@ TOWER_CROP = (17, 30)       # DERIVED (view only): the corner tower close-up
 LABEL_SIZE = 26
 MIN_LONG = 1800
 BAY_LONG = 2600             # ESTIMATE (view only): close-ups, so the bay is drawn large beside its labels
-STYLE = dict(ao=0.35, ao_width=0.5, sky=0.5, sky_full=15, sky_span=3, label_size=LABEL_SIZE,
+STYLE = dict(ao=0.35, ao_width=0.5, sky=0.5, sky_full=14, sky_span=2, label_size=LABEL_SIZE,
              label_gap=12)  # ESTIMATE (view only): the library's default look (no seams between
-             #                coplanar blocks, crease and silhouette lines) plus soft edge shading
+             #                coplanar blocks, crease and silhouette lines) plus soft edge shading.
+             #                sky_full=14: the wall face under the corbel overhang (sky light 14,
+             #                one level down, as in the game) keeps full brightness and reads as
+             #                the parapet does; slits and other real recesses (13 and below) darken
 TILES = os.path.join(OUT, '_' + NAME)
 
 

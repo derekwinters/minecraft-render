@@ -38,9 +38,10 @@ NAME = 'wall_round3'
 TILES = os.path.join(OUT, '_' + NAME)
 
 # ---------------------------------------------------------------- the variations (PROPOSAL)
-B1_QUOIN_ROWS = 1           # PROPOSAL (B1): buttress quoins alternate every row: a long stone
-                            # (the buttress front and the face block on each side) and a short one
-                            # (the front only), rows 2 to the corbel row
+B1_QUOIN_PATTERN = ('long', 'stone', 'short', 'stone')
+                            # PROPOSAL (B1): buttress front, rows 2 up, repeating: long = the
+                            # front block and the face block either side in diorite, short = the
+                            # front block only, stone = plain stone between the quoins
 B1_SLITS_PER_BAY = 1        # PROPOSAL (B1): one slit per bay, centred
 B2_SURROUND = True          # PROPOSAL (B2): each slit in a diorite surround: jambs either side,
                             # a sill under it and a head over it (as the enchanting tower's windows)
@@ -95,15 +96,16 @@ def slits(s, c, per_bay, head='feature', surround=False):
 
 
 def buttress_quoins(s, c):
-    """(B1) Long and short accent-A stones up each buttress front, rows 2 to the corbel row:
-    long = the front block and the face block either side, short = the front block."""
+    """(B1) Long-and-short accent-A quoins up each buttress front, rows 2 to below the
+    corbel row, with plain stone courses between them (B1_QUOIN_PATTERN)."""
     d = s.rz0 - 1
     for x in s.buttresses:
-        for row in range(2, R2.WALK):
-            if c.world.get(x, s.Y(row), d) is None:
+        for row in range(2, R2.WALK - 1):
+            kind = B1_QUOIN_PATTERN[(row - 2) % len(B1_QUOIN_PATTERN)]
+            if kind == 'stone' or c.world.get(x, s.Y(row), d) is None:
                 continue
             c.put(x, s.Y(row), d, 'accent_a')
-            if ((row - 2) // B1_QUOIN_ROWS) % 2 == 0:
+            if kind == 'long':
                 for fx in (x - 1, x + 1):
                     if c.world.get(fx, s.Y(row), s.rz0) is not None:
                         c.put(fx, s.Y(row), s.rz0, 'accent_a')

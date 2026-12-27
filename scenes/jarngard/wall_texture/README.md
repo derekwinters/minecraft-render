@@ -156,7 +156,9 @@ courses.
 ### View
 
 The views use the library's default look since the block-seam change: no seams between
-coplanar blocks, with crease and silhouette lines. They add soft edge shading. The camera
+coplanar blocks, with crease and silhouette lines. They add soft edge shading and sky-light
+darkening that starts one level below full sky (`sky_full=14`), so the wall face under the
+corbel overhang reads as bright as the parapet while slits stay dark. The camera
 is the same low axonometric view as round 1; the library has no perspective camera.
 
 ## Round 3: variations of B
@@ -177,7 +179,7 @@ python -m blockrender scenes/jarngard/wall_texture/wall_round3_scene.py
 
 | Image | What it shows |
 |---|---|
-| `wall_round3_b1_lighter.png` | B1, lighter: long-and-short diorite stones up each buttress front (front block every row, plus the face blocks either side on alternate rows) instead of a fully diorite face. One centred slit per bay; the sill course kept. |
+| `wall_round3_b1_lighter.png` | B1, lighter: long-and-short diorite quoins up each buttress front, with a plain stone course between each (rows 2 up: long = the front block and the face block either side, stone, short = the front block only, stone) instead of a fully diorite face. One centred slit per bay; the sill course kept. |
 | `wall_round3_b2_framed.png` | B2, framed slits: two slits per bay, each in a diorite surround (jambs, sill and head, as the enchanting tower's windows). No sill course. The buttresses are stone, with a diorite cap at the corbel row (it joins the diorite corbel line). |
 | `wall_round3_b3_courses.png` | B3, two courses: B plus a second diorite course in the face at row 5, just under the corbels. It replaces the slit heads, so each bay reads as a framed panel. The second tier of corbel teeth comes off inside the bays: with the teeth, the course either merged into one band or broke into a checker. |
 | `wall_round3_b4_tower.png` | B4: B's wall, but the corner tower keeps its own 2 x 2 corner pillars, with diorite caps, long and short quoins, a band at the corbel row and slits with sills. This replaces B's machicolated head. |
