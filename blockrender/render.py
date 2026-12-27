@@ -58,8 +58,10 @@ class Camera:
     down: np.ndarray
     far: np.ndarray
     iso: bool = False
-    side_shade: float = 0.92   # ortho: brightness of the faces facing the camera
-    tones: tuple = (1.0, 0.80, 0.62, 0.5)   # top, screen-right side, screen-left side, bottom
+    side_shade: float = 0.96   # ortho: brightness of the faces facing the camera
+    # top, screen-right side, screen-left side, bottom. The lit side sits close to an ortho
+    # front so a wall reads as light in 3D as in its elevation; the shadow side stays distinct.
+    tones: tuple = (1.0, 0.94, 0.76, 0.56)
 
     def project(self, p):
         p = np.asarray(p, float)
@@ -142,7 +144,7 @@ def ortho(view='front'):
         'top': ((1, 0, 0), (0, 0, -1), (0, -1, 0)),
     }[view]
     return Camera('ortho-' + view, *(np.array(a, float) for a in v),
-                  side_shade=1.0 if view == 'top' else 0.92)
+                  side_shade=1.0 if view == 'top' else 0.96)
 
 
 # ======================================================================

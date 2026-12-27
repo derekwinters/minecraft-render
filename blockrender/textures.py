@@ -43,6 +43,68 @@ def done(t):
     return np.clip(t, 0, 255).astype(np.uint8)
 
 
+# Mean colour of each vanilla block, averaged over its block model's textures
+# (Java Edition 1.20.4). Source: the published table blockmodel_avgs.csv in the
+# open-source project RandomGamingDev/mc_block_color_mapper on GitHub. Only these
+# averages are used; the textures themselves are drawn from scratch. calibrate()
+# scales a generated texture so its mean matches, so the renders' brightness and
+# the contrast between blocks (e.g. polished diorite against stone bricks) match
+# the game. tests/test_texture_brightness.py checks every entry.
+REFERENCE_MEANS = {
+    'stone': (126, 126, 126),
+    'stone_bricks': (122, 122, 122),
+    'cracked_stone_bricks': (118, 118, 118),
+    'mossy_stone_bricks': (116, 121, 106),
+    'chiseled_stone_bricks': (120, 119, 120),
+    'cobblestone': (128, 127, 127),
+    'mossy_cobblestone': (109, 118, 93),
+    'smooth_stone': (161, 161, 161),
+    'gravel': (132, 128, 127),
+    'andesite': (136, 136, 137),
+    'polished_andesite': (132, 135, 134),
+    'diorite': (189, 189, 190),
+    'polished_diorite': (195, 195, 197),
+    'polished_granite': (155, 107, 89),
+    'calcite': (224, 225, 221),
+    'tuff_bricks': (98, 103, 95),
+    'polished_tuff': (98, 104, 100),
+    'chiseled_tuff': (90, 95, 88),
+    'deepslate': (83, 83, 86),
+    'cobbled_deepslate': (77, 77, 80),
+    'deepslate_bricks': (71, 71, 71),
+    'cracked_deepslate_bricks': (64, 64, 65),
+    'deepslate_tiles': (56, 55, 56),
+    'polished_deepslate': (72, 72, 73),
+    'chiseled_deepslate': (55, 55, 56),
+    'blackstone': (42, 36, 42),
+    'polished_blackstone': (53, 49, 57),
+    'polished_blackstone_bricks': (48, 43, 50),
+    'cracked_polished_blackstone_bricks': (44, 38, 44),
+}
+
+
+LUMA = np.array([0.299, 0.587, 0.114], np.float32)
+
+
+def calibrate(t, name, hue=True):
+    """Scale float texture t so the mean colour of its opaque pixels matches
+    REFERENCE_MEANS[name]; keeps the pattern, fixes the level. With hue=True
+    each channel is scaled (fixing a colour cast too); with hue=False only the
+    brightness is, for textures that mix two materials (stone and moss) in
+    other proportions than the game, where a per-channel scale would tint both."""
+    ref = np.array(REFERENCE_MEANS[name], np.float32)
+    t = np.clip(t, 0, 255).astype(np.float32)
+    op = t[..., 3] > 0
+    for _ in range(3):           # repeat: clipping at 255 can leave a small shortfall
+        mean = t[..., :3][op].mean(axis=0)
+        if hue:
+            k = ref / np.maximum(mean, 1.0)
+        else:
+            k = float(ref @ LUMA) / max(float(mean @ LUMA), 1.0)
+        t[..., :3] = np.clip(t[..., :3] * k, 0, 255)
+    return t
+
+
 def shade_rect(t, r0, c0, r1, c1, delta):
     """Brighten (delta>0) or darken a rect (inclusive rows/cols)."""
     t[r0:r1 + 1, c0:c1 + 1, :3] += delta
@@ -50,8 +112,10 @@ def shade_rect(t, r0, c0, r1, c1, delta):
 
 # ---------------------------------------------------------------- patterns
 def bricks(base, mortar, rng, row_h=4, brick_w=8, offset=4, amp=6, hi=16, lo=-10,
-           first_offset=0):
-    """Running-bond bricks. Each row is row_h px: (row_h-1) brick + 1 mortar."""
+           first_offset=0, left_hi=0, right_lo=0, tone=7):
+    """Running-bond bricks. Each row is row_h px: (row_h-1) brick + 1 mortar.
+    hi/lo brighten the top and darken the bottom pixel row of each brick;
+    left_hi/right_lo do the same for its left and right pixel columns."""
     t = solid(base)
     noise(t, rng, amp)
     for r0 in range(0, N, row_h):
@@ -69,10 +133,14 @@ def bricks(base, mortar, rng, row_h=4, brick_w=8, offset=4, amp=6, hi=16, lo=-10
             a, b = max(c0 + 1, 0), min(c0 + brick_w - 1, N - 1)
             if a > b:
                 continue
-            tone = rng.uniform(-7, 7)
-            t[r0:r0 + row_h - 1, a:b + 1, :3] += tone
+            t[r0:r0 + row_h - 1, a:b + 1, :3] += rng.uniform(-tone, tone)
             t[r0, a:b + 1, :3] += hi
             t[r0 + row_h - 2, a:b + 1, :3] += lo
+            if left_hi or right_lo:
+                if c0 + 1 >= 0:          # a brick cut by the tile edge has no own left side
+                    t[r0 + 1:r0 + row_h - 2, a, :3] += left_hi
+                if c0 + brick_w - 1 <= N - 1:
+                    t[r0 + 1:r0 + row_h - 2, b, :3] += right_lo
     noise(t, rng, 3)
     return t
 
@@ -151,22 +219,22 @@ DS_MORTAR = (38, 38, 44)
 
 
 def deepslate_bricks():
-    return done(bricks(DS, DS_MORTAR, rng_for('deepslate_bricks')))
+    return done(calibrate(bricks(DS, DS_MORTAR, rng_for('deepslate_bricks')), 'deepslate_bricks'))
 
 
 def cracked_deepslate_bricks():
     rng = rng_for('cracked')
     t = bricks((72, 72, 78), DS_MORTAR, rng)
     crack(t, rng, (30, 30, 35), n=3)
-    return done(t)
+    return done(calibrate(t, 'cracked_deepslate_bricks'))
 
 
 def deepslate_tiles():
-    return done(tiles((62, 62, 68), (32, 32, 37), rng_for('deepslate_tiles')))
+    return done(calibrate(tiles((62, 62, 68), (32, 32, 37), rng_for('deepslate_tiles')), 'deepslate_tiles'))
 
 
 def polished_deepslate():
-    return done(bordered((92, 92, 98), rng_for('polished_deepslate')))
+    return done(calibrate(bordered((92, 92, 98), rng_for('polished_deepslate')), 'polished_deepslate'))
 
 
 def chiseled_deepslate():
@@ -181,7 +249,7 @@ def chiseled_deepslate():
                   '#.######.#',
                   '#........#',
                   '##########'], color=(52, 52, 58), origin=(3, 3))
-    return done(t)
+    return done(calibrate(t, 'chiseled_deepslate'))
 
 
 def cobbled_deepslate():
@@ -204,7 +272,7 @@ def cobbled_deepslate():
         m = (idx == i) & ~edge
         t[m, :3] = tones[i]
     noise(t, rng, 6, mask=(~edge).astype(np.float32))
-    return done(t)
+    return done(calibrate(t, 'cobbled_deepslate'))
 
 
 # ---------------------------------------------------------------- tuff
@@ -215,11 +283,11 @@ def tuff_bricks():
     rng = rng_for('tuff_bricks')
     t = bricks((118, 121, 110), (66, 68, 62), rng, row_h=4, brick_w=8, offset=4,
                amp=5, hi=14, lo=-10, first_offset=2)
-    return done(t)
+    return done(calibrate(t, 'tuff_bricks'))
 
 
 def polished_tuff():
-    return done(bordered((122, 125, 115), rng_for('polished_tuff'), edge=-24))
+    return done(calibrate(bordered((122, 125, 115), rng_for('polished_tuff'), edge=-24), 'polished_tuff'))
 
 
 # One period (8 px) of a greek key / meander, 7 rows tall.
@@ -242,7 +310,7 @@ def chiseled_tuff():
     for rep in range(2):
         draw_mask(t, MEANDER, color=(62, 64, 58), origin=(5, 1 + rep * 8 - 0))
     t[4, 1:15, :3] += 12  # highlight under the upper rule
-    return done(t)
+    return done(calibrate(t, 'chiseled_tuff'))
 
 
 # ---------------------------------------------------------------- wood
@@ -524,9 +592,19 @@ def grass_side():
     return done(t)
 
 
+def _stone_brick_face(base=(128, 128, 128)):
+    """Stone bricks as in the game: two courses of large speckled bricks, each
+    with a bright bevel on its top and left edge and a dark one on its bottom
+    and right, in thin mortar. The parameters are fitted so the spread of
+    brightness (5th, 25th, 50th, 75th, 95th percentile over the mean: about
+    0.79, 0.91, 1.00, 1.09, 1.22) matches a plain stone brick wall in an
+    in-game screenshot; the bright bevels are what make it read light."""
+    return bricks(base, (100, 100, 101), rng_for('stone_bricks'), row_h=8, brick_w=16,
+                  offset=8, amp=10, hi=20, lo=-10, left_hi=22, right_lo=-22, tone=5)
+
+
 def stone_bricks():
-    return done(bricks((128, 128, 128), (82, 82, 84), rng_for('stone_bricks'),
-                       row_h=8, brick_w=16, offset=8, amp=6, hi=14, lo=-12))
+    return done(calibrate(_stone_brick_face(), 'stone_bricks'))
 
 
 def copper_block():
@@ -573,23 +651,23 @@ def blackstone():
     for _ in range(6):                       # faint lighter speckles
         r, c = rng.integers(0, 16, 2)
         t[r, c, :3] += 22
-    return done(t)
+    return done(calibrate(t, 'blackstone'))
 
 
 def blackstone_top():
     rng = rng_for('blackstone_top')
     t = blobs(BS, [(40, 35, 42), (58, 51, 60)], rng, count=10, rmin=1.5, rmax=3)
     noise(t, rng, 5)
-    return done(t)
+    return done(calibrate(t, 'blackstone'))
 
 
 def polished_blackstone():
-    return done(bordered((56, 50, 58), rng_for('polished_blackstone'), edge=-18, inner_hi=12))
+    return done(calibrate(bordered((56, 50, 58), rng_for('polished_blackstone'), edge=-18, inner_hi=12), 'polished_blackstone'))
 
 
 def polished_blackstone_bricks():
-    return done(bricks((54, 48, 56), BS_MORTAR, rng_for('pbs_bricks'), row_h=4, brick_w=8,
-                       offset=4, amp=4, hi=14, lo=-8, first_offset=4))
+    return done(calibrate(bricks((54, 48, 56), BS_MORTAR, rng_for('pbs_bricks'), row_h=4, brick_w=8,
+                       offset=4, amp=4, hi=14, lo=-8, first_offset=4), 'polished_blackstone_bricks'))
 
 
 def cracked_polished_blackstone_bricks():
@@ -597,7 +675,7 @@ def cracked_polished_blackstone_bricks():
     t = bricks((50, 44, 52), BS_MORTAR, rng, row_h=4, brick_w=8, offset=4, amp=4, hi=12,
                lo=-8, first_offset=4)
     crack(t, rng, (18, 15, 20), n=3)
-    return done(t)
+    return done(calibrate(t, 'cracked_polished_blackstone_bricks'))
 
 
 def polished_basalt_side():
@@ -693,16 +771,16 @@ def _flecked_polished(base, flecks, name, edge=-26, inner_hi=10, count=26):
 
 def polished_diorite():
     """Near-white with grey flecks."""
-    return done(_flecked_polished((214, 214, 216), [(150, 150, 154), (176, 176, 180),
+    return done(calibrate(_flecked_polished((214, 214, 216), [(150, 150, 154), (176, 176, 180),
                                                      (120, 120, 126)], 'polished_diorite',
-                                  edge=-34))
+                                  edge=-34), 'polished_diorite'))
 
 
 def polished_granite():
     """Warm pinkish-tan with darker red-brown and pale flecks."""
-    return done(_flecked_polished((176, 120, 98), [(140, 88, 70), (204, 152, 128),
+    return done(calibrate(_flecked_polished((176, 120, 98), [(140, 88, 70), (204, 152, 128),
                                                    (120, 74, 60)], 'polished_granite',
-                                  edge=-30))
+                                  edge=-30), 'polished_granite'))
 
 
 def deepslate_side():
@@ -718,7 +796,7 @@ def deepslate_side():
         r, c = rng.integers(0, 16), rng.integers(0, 13)
         t[r, c:c + 3, :3] += 14
     noise(t, rng, 4)
-    return done(t)
+    return done(calibrate(t, 'deepslate'))
 
 
 def deepslate_top():
@@ -727,7 +805,7 @@ def deepslate_top():
     t = blobs((78, 78, 84), [(66, 66, 72), (92, 92, 98), (58, 58, 64)], rng, count=12,
               rmin=1.2, rmax=2.8)
     noise(t, rng, 5)
-    return done(t)
+    return done(calibrate(t, 'deepslate'))
 
 
 # ---------------------------------------------------------------- overworld basics
@@ -786,7 +864,7 @@ def spruce_log_top():
 
 
 def cobblestone():
-    return done(_cobbles())
+    return done(calibrate(_cobbles(), 'cobblestone'))
 
 
 def _cobbles():
@@ -816,7 +894,7 @@ def mossy_cobblestone():
         t[(yy - cy) ** 2 + (xx - cx) ** 2 <= r * r, :3] = np.array(
             [(88, 112, 58), (104, 128, 66), (76, 98, 50)][rng.integers(3)])
     noise(t, rng, 4)
-    return done(t)
+    return done(calibrate(t, 'mossy_cobblestone', hue=False))
 
 
 def stone():
@@ -826,7 +904,7 @@ def stone():
     for _ in range(6):
         r, c = rng.integers(0, N, 2)
         t[r, c:c + rng.integers(2, 5), :3] -= 16
-    return done(t)
+    return done(calibrate(t, 'stone'))
 
 
 def water():
@@ -889,7 +967,7 @@ def gravel():
     t = blobs((130, 124, 120), [(98, 92, 90), (156, 150, 146), (116, 104, 100), (84, 80, 80)],
               rng, count=40, rmin=0.5, rmax=1.3)
     noise(t, rng, 6)
-    return done(t)
+    return done(calibrate(t, 'gravel'))
 
 
 def dirt_path_top():
@@ -994,16 +1072,14 @@ def light_blue_terracotta():
 # ---------------------------------------------------------------- stone-brick variants / andesite / calcite
 def cracked_stone_bricks():
     rng = rng_for('cracked_stone_bricks')
-    t = bricks((124, 124, 124), (82, 82, 84), rng_for('stone_bricks'),
-               row_h=8, brick_w=16, offset=8, amp=6, hi=14, lo=-12)
-    crack(t, rng, (70, 70, 72), n=3)
-    return done(t)
+    t = _stone_brick_face()
+    crack(t, rng, (78, 78, 80), n=3)
+    return done(calibrate(t, 'cracked_stone_bricks'))
 
 
 def mossy_stone_bricks():
     rng = rng_for('mossy_stone_bricks')
-    t = bricks((128, 128, 128), (82, 82, 84), rng_for('stone_bricks'),
-               row_h=8, brick_w=16, offset=8, amp=6, hi=14, lo=-12)
+    t = _stone_brick_face()
     yy, xx = np.mgrid[0:N, 0:N]
     for _ in range(7):                      # moss patches, heavier toward the bottom
         cy, cx = rng.uniform(4, N), rng.uniform(0, N)
@@ -1011,7 +1087,7 @@ def mossy_stone_bricks():
         m = (yy - cy) ** 2 + (xx - cx) ** 2 <= r * r
         t[m, :3] = np.array([(88, 112, 58), (104, 128, 66), (76, 98, 50)][rng.integers(3)])
     noise(t, rng, 4)
-    return done(t)
+    return done(calibrate(t, 'mossy_stone_bricks', hue=False))
 
 
 def andesite():
@@ -1020,14 +1096,14 @@ def andesite():
     t = blobs((134, 134, 136), [(150, 150, 152), (114, 114, 116), (124, 124, 126),
                                 (160, 160, 160)], rng, count=16, rmin=0.8, rmax=1.8)
     noise(t, rng, 6)
-    return done(t)
+    return done(calibrate(t, 'andesite'))
 
 
 def polished_andesite():
     """Smooth mid grey with a darker bevelled border and faint flecks."""
-    return done(_flecked_polished((140, 143, 142), [(118, 120, 120), (156, 158, 158),
+    return done(calibrate(_flecked_polished((140, 143, 142), [(118, 120, 120), (156, 158, 158),
                                                      (126, 128, 128)], 'polished_andesite',
-                                  edge=-30, count=18))
+                                  edge=-30, count=18), 'polished_andesite'))
 
 
 def calcite():
@@ -1041,7 +1117,7 @@ def calcite():
             t[r % N, c % N, :3] -= 22
             r += rng.integers(0, 2)
             c += 1
-    return done(t)
+    return done(calibrate(t, 'calcite'))
 
 
 # ---------------------------------------------------------------- clay / mud bricks, cut stone
@@ -1072,7 +1148,7 @@ def chiseled_stone_bricks():
                   '#..####..#',
                   '.#......#.',
                   '..######..'], color=(84, 84, 86), origin=(3, 3))
-    return done(t)
+    return done(calibrate(t, 'chiseled_stone_bricks'))
 
 
 def smooth_stone():
@@ -1082,7 +1158,7 @@ def smooth_stone():
     noise(t, rng, 3)
     t[0, :, :3] -= 30; t[-1, :, :3] -= 30
     t[:, 0, :3] -= 30; t[:, -1, :3] -= 30
-    return done(t)
+    return done(calibrate(t, 'smooth_stone'))
 
 
 def smooth_stone_slab_side():
@@ -1094,7 +1170,7 @@ def smooth_stone_slab_side():
     for r0 in (0, N // 2):
         t[r0, :, :3] -= 30; t[r0 + N // 2 - 1, :, :3] -= 30
     t[:, 0, :3] -= 30; t[:, -1, :3] -= 30
-    return done(t)
+    return done(calibrate(t, 'smooth_stone'))
 
 
 # ---------------------------------------------------------------- furniture / interiors
@@ -2718,7 +2794,7 @@ def diorite():
     t = blobs((206, 206, 208), [(150, 150, 154), (176, 176, 180), (226, 226, 228),
                                 (128, 128, 132)], rng, count=22, rmin=0.6, rmax=1.4)
     noise(t, rng, 5)
-    return done(t)
+    return done(calibrate(t, 'diorite'))
 
 
 def _potion(color, name):
