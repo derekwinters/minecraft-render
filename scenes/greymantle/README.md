@@ -129,6 +129,17 @@ files (where it has them) in its own frame:
   rubble-stone shop range (7 x 5) with the cleric's bed beside the brewing
   stand, and a walled herb bed (`apothecary/`, a proposal, the dark
   colourway; sizes estimates except the plot rules).
+- **Dyehouse**: the workshop of Färgargården, Järngård's proposed dye ward,
+  on **two merged plots** kept 2 blocks clear of the curtain (10 x 28): a dye
+  room and a textile hall over a golem-sorted cellar (golem model, 7 bays, one
+  column per colour of dye, wool and concrete, plus the 10 dye inputs), a loft
+  of single chests for carpets, beds and banners, and the 16 banners over the
+  lane (`dyehouse/`, a proposal; sizes estimates except the plot rules).
+- **Kiln house**: Färgargården's kiln on the ward's back-east corner plot,
+  10 x 8 so it keeps 2 blocks to both curtains and the corner tower: 6
+  hopper-fed furnaces, a chimney, and two hand-sorted cellar levels with a
+  column per colour of stained glass, terracotta and glazed terracotta
+  (`kiln_house/`, a proposal; sizes estimates except the plot rules).
 - **Butcher**: the butcher villager's job site on **one 16 x 16 plot**
   (usable 12 x 12): a front-gabled stone shop with an open window over a
   stall board, meat on chains and a hoist beam, the butcher's bed in the loft

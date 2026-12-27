@@ -9,7 +9,7 @@
 kind = "city"
 style = "greymantle"
 title = "Järngård"
-summary = "The walled-ward city built in the Greymantle style: ward 1's settled layout of greymantle buildings on 16 x 16 plots inside its curtain, the proposed logging ward 2 and the site plan for wards 1 to 4. World seed -4821082468418235260; the gate faces north at X 2679, Y 93, Z -225 (gate plot chunk 167, -14; ward 1 plots X 2640..2703, Z -224..-161)."
+summary = "The walled-ward city built in the Greymantle style: ward 1's settled layout of greymantle buildings on 16 x 16 plots inside its curtain, the proposed logging ward 2, the proposed dye ward Färgargården and the site plan for wards 1 to 4. World seed -4821082468418235260; the gate faces north at X 2679, Y 93, Z -225 (gate plot chunk 167, -14; ward 1 plots X 2640..2703, Z -224..-161)."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -58,3 +58,22 @@ outputs = [
 ]
 hero = "ward2_iso_front.png"
 readme = "ward2/README.md"
+
+# Färgargården, the dye ward (PROPOSAL, Dec 2026): 3 x 4 plots, no site or ward number yet (USER):
+# dye garden on the front row, 16 sheep pens on the west two columns, the greymantle Dyehouse
+# and Kiln house on the east column, every building 2 clear of the curtain and towers (USER
+# rule). Code, constants and sources in ward_dye/.
+[[render]]
+id = "ward-dye"
+title = "Färgargården: the dye ward (proposal)"
+summary = "A 3 x 4 plot ward for everything made with dye: a dye garden of 2 x 8 strips across the front row, 16 sheep pens (one per colour) on the west two columns, the Dyehouse on two plots and the Kiln house on the back-east corner plot, every building and the pens kept 2 open blocks from the curtain and the corner towers."
+scene = ["ward_dye/ward_dye_scene.py"]
+outputs = [
+  { glob = "out/ward_dye_plan.png", caption = "Top view, north (gate) at the bottom, east on the left: garden, pens, Dyehouse, Kiln house, lanes" },
+  { glob = "out/ward_dye_iso_front.png", caption = "From outside the gate (north-west)" },
+  { glob = "out/ward_dye_iso_back.png", caption = "From the back (south-east): the Kiln house in its corner" },
+  { glob = "out/ward_dye_clearance.png", caption = "The east column from above: the 2-block gaps to the curtain and the back-east corner tower" },
+  { glob = "out/ward_dye_pens.png", caption = "The sheep pens' front end: entrance, walkway, 2-wide double gates" },
+]
+hero = "ward_dye_plan.png"
+readme = "ward_dye/README.md"

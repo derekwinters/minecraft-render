@@ -12,6 +12,7 @@ and the proposals for growing it.
 - `ward_plan_top.py`: ward 1's flat plot map; `ward_gate_front.py`: its front row.
 - `wards_site_plan.py`: the wards 1 to 4 site plan (proposal).
 - `ward2/`: the logging ward 2 (proposal).
+- `ward_dye/`: Färgargården, the dye ward (proposal).
 - `ward_map.py`: a plain-text map of a ward file with chunk addresses and paste corners.
 - `concepts/`: the early castle layout concepts 1 to 5 (`compare.py` puts them on one sheet with concept 6, which stays in greymantle because its tower-house studies build on it) and
   the v10 ward on a hill (`vision_hill.py`, `hill_notes.md`); not rendered for the site.
@@ -148,6 +149,20 @@ Mini gate **form B** (USER) goes through ward 1's west curtain at its first seam
 world Z -210..-207) and carries ward 1's lane between the stable and the animal pens into
 ward 2. Ward 1's ward file is unchanged. Details, sources and the open points are in
 `ward2/README.md`.
+
+## Färgargården: the dye ward (proposal)
+
+`ward_dye/` (Dec 2026, a proposal) plans a 3 x 4 plot ward for everything made with dye.
+Its place in Järngård and its ward number are not chosen yet (USER: "Ignore placement for
+now"), so it is drawn in its own frame. The front row is a dye garden of 2 x 8 strips;
+the west two columns behind it hold 16 sheep pens, one per colour, either side of a
+4-wide walkway; the east column holds the greymantle **Dyehouse** (two plots: dye room,
+textile hall, a golem-sorted cellar with one column of dye, wool and concrete per colour,
+a loft of carpets, beds and banners) and, in the back-east corner, the **Kiln house**
+(furnaces for glass, terracotta, glazed terracotta and green dye over two hand-sorted
+cellar levels). Every building and the pens keep 2 open blocks to the curtain and the
+corner towers (USER rule), which shrank the pens to 9 x 3 inside. Details, sources and
+the open points are in `ward_dye/README.md`.
 
 ## Standard chunk vault
 
