@@ -11,9 +11,22 @@
 # walking level. Sources: the form's and plan files' constants.
 # Written from animal_pens.mason by `python -m blockrender.mason to-yaml`.
 site: 1x3 chunks                     # the 1 x 3 plot, 16 x 48 (plot_box 0..15, 0..47)
-# BORDER 2; FENCE_N_Z 2, FENCE_E_X 13; the gate lx 7..8
-yard: grass, gravel lane 2 wide, oak fence along the front and right, gate 2 wide, 7 from left
-# the entry lane and the west spur (dirt path)
-paths: 2 wide, dirt path, across 2 from front, back 2 from left
+yard:                                # BORDER 2; FENCE_N_Z 2, FENCE_E_X 13; the gate lx 7..8
+  block: grass
+  lane: {block: gravel, wide: 2}
+  fence: {block: oak, along: front and right}
+  gate: 2 wide
+  left: 7
+paths:                               # the entry lane and the west spur (dirt path)
+  wide: 2
+  block: dirt path
+  routes:
+    - across: 2
+    - back: 2
 # pens lx 4..12: chicken lz 6..12, sheep 14..24, cow 26..44; FIRST_RING 5; gates at lx 3
-pens: 9 wide, 7, 11 and 19 deep, 3 from left, 5 from front, gates on the left
+pens:
+  wide: 9
+  deep: [7, 11, 19]
+  left: 3
+  front: 5
+  gates: left

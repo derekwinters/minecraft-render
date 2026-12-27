@@ -19,14 +19,29 @@ buildings:
   - name: house
     at: {left: 2, front: 8}          # the stretch's left end, local x -14, on the field face
     # local x -14..13 (the kit's stretch, x 2..29 here); wall_thick 4, walk at 6
-    wall run: 28 long, 4 thick, 6 tall
+    wall run: {long: 28, thick: 4, tall: 6}
     # ward 1's buttresses, every 10 (the Python's on the world's 0s), its battered plinth
-    walls: buttresses every 10, battered
+    walls: {buttresses: every 10, battered: yes}
     # floor_slab 2, the floor role's stone: the tower's floor meets the walk
-    floor: stone bricks, stone bricks upstairs, 2 thick
-    # corbelled_parapet; rail_row 3; ward 1's stone wall rail: BLOCK_GRID 5 and LANTERN_GRID 10 on the world's
-    # X (local x 3, 8, ...), the lantern at walk + 4
-    walk: parapet, corbelled 1 out, railed, rail on the parapet, posts every 5, lantern posts every 10, starting 1 from the left
-    # the seam tower, its merlons on its deck, a stone brick slab (trim_slab) on each, local x -2..1, z -2..3
-    tower: middle, 4 wide, 2 storeys, standing 2 out, crenellated, stone brick coping
-    passage: 2 wide, 4 tall, arched, portcullis   # A_PASS_W 2, PASS_H 4: the tower's inside, x -2..-1
+    floor: {block: stone bricks, upstairs: stone bricks, thick: 2}
+    # corbelled_parapet; rail_row 3; ward 1's stone wall rail: BLOCK_GRID 5 and LANTERN_GRID 10 on
+    # the world's X (local x 3, 8, ...), the lantern at walk + 4
+    walk:
+      parapet: yes
+      corbelled: 1 out
+      railed: yes
+      rail on the parapet: yes
+      posts every: 5
+      lantern posts every: 10
+      starting: 1 from the left
+    # the seam tower, its merlons on its deck, a stone brick slab (trim_slab) on each, local x
+    # -2..1, z -2..3
+    tower:
+      where: middle
+      wide: 4
+      storeys: 2
+      standing out: 2
+      crenellated: yes
+      coping: stone brick
+    # A_PASS_W 2, PASS_H 4: the tower's inside, x -2..-1
+    passage: {wide: 2, tall: 4, arched: yes, portcullis: yes}

@@ -16,15 +16,23 @@
 # Written from stone_arch_bridge.mason by `python -m blockrender.mason to-yaml`.
 site: 7x1 chunks
 # span 57 (x 0..56 local, world 102..158); WATER_DEPTH 3; terrain(): 1:1 up to walk0 - 63
-ground: river 57 wide, 3 deep, banks 8 high, sloping
+ground: {river: 57, deep: 3, banks: 8, sloping: yes}
 
 buildings:
   - name: house
-    at: {left: 10, front: 5}         # xa = -12 local, world x 90 (WALL_BODY_WEST_X_20); faces z 0..4
+    # xa = -12 local, world x 90 (WALL_BODY_WEST_X_20); faces z 0..4
+    at: {left: 10, front: 5}
     # length 81 (ends 90..170); 5 wide (PARAPET_OUT_FLUSH); walk0 71 = 63 + 8
-    bridge: 81 long, 5 wide, 8 high
-    walls: stone bricks, weathered   # the castle stone, cracked and mossy (PALETTE)
+    bridge: {long: 81, wide: 5, high: 8}
+    walls: {block: stone bricks, weathered: yes}   # the castle stone, cracked and mossy (PALETTE)
     floor: stone bricks              # the deck's paving row y 70
-    # openings 17 (bays at local 0, 20, 40); pier_t 3; diorite faces; Derek's arch (arch_17_final.arch)
-    arches: 3, 17 wide, on piers 3 thick, polished diorite, smooth
-    walk: railed                     # stone brick wall rail on the deck edges (parapet 'fence', flush)
+    # openings 17 (bays at local 0, 20, 40); pier_t 3; diorite faces; Derek's arch
+    # (arch_17_final.arch)
+    arches:
+      count: 3
+      wide: 17
+      on piers: 3
+      block: polished diorite
+      smooth: yes
+    # stone brick wall rail on the deck edges (parapet 'fence', flush)
+    walk: railed

@@ -9,12 +9,15 @@ stops with the line number on anything else:
 - flow mappings and sequences of scalars on one line (`{wide: 7, deep: 5}`,
   `[front, back]`), and a sequence of scalars as a value in a flow
   mapping (`{front: [3, 8], tall: 2}`),
-- `#` comments, plain scalars, and 'single' or "double" quoted ones.
+- `#` comments, plain scalars, and 'single' or "double" quoted ones,
+- a folded value (`key: >`, its text on the lines indented under it,
+  joined with spaces), so a long value needn't be one long line.
 
 Every scalar is kept as its text (`7` is '7'), with the line it is on, so
 a reader can say which line a mistake is on. Anchors, aliases, tags,
-block scalars (`|`, `>`), multi-line values, tabs and more than one
-document are refused.
+literal block scalars (`|`), other multi-line values, tabs and more than
+one document are refused. A `#` after a space starts a note even on a
+folded value's lines (a Mason value never holds one).
 """
 from dataclasses import dataclass, field
 
@@ -264,7 +267,9 @@ class _Reader:
                 raise YamlError(n, f"'{content}' needs a key and a colon, like 'box: 7 wide, 5 deep, 4 tall'")
             key, rest = kv
             self.i += 1
-            if rest.strip():
+            if rest.strip() in ('>', '>-'):
+                value = self.folded(n, indent)
+            elif rest.strip():
                 value = inline(rest, n)
                 self.after(n, indent)
             else:
@@ -272,6 +277,16 @@ class _Reader:
                 self.stray(indent)
             _put(m, key, value)
         return m
+
+    def folded(self, n, indent):
+        """A `>` value: the lines indented under its key, joined with spaces."""
+        words = []
+        while (nxt := self.peek()) and nxt[1] > indent:
+            words.append(nxt[2].strip())
+            self.i += 1
+        if not words:
+            raise YamlError(n, "a '>' needs its text on the lines indented under it")
+        return Scalar(' '.join(words), n)
 
     def stray(self, indent):
         nxt = self.peek()

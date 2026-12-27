@@ -1,0 +1,444 @@
+"""The parts of each Mason word's line, for the YAML form's structured
+values.
+
+A Mason line is a word and its parts, split by commas:
+
+    windows: 2 per wall, glass panes, 2 tall, front at 3 and 8, arched
+
+In the YAML form the same line may be a mapping of its parts, one key a
+part, in the order the line says them:
+
+    windows:
+      per wall: 2
+      block: glass panes
+      tall: 2
+      front: [3, 8]
+      arched: yes
+
+Each key is a part's own Mason words ('per wall', 'tall', 'belfry sills',
+'topped with') and its value the rest of the part. PARTS lists, for each
+word, its parts and how each is written on a Mason line: a template with
+a slot for its value. A slot is
+
+    {n}      a number                      'tall: 2'          <- '2 tall'
+    {ns}     numbers: a YAML list          'front: [3, 8]'    <- 'front at 3 and 8'
+    {t}      words                         'coping: polished diorite' <- 'polished diorite coping'
+    {b}      a block                       'block: oak'       <- 'oak'
+    {p}      a wall or corner              'wall: front and left'
+    {then}   blocks bottom up: a list      'topped with: [iron blocks, beacons]'
+    {style}  a roof's style                'style: gable'
+    {~re}    words matching a pattern
+
+and `{name=kind}` names a slot, so a part with two values is a short
+mapping: 'belfry: {wide: 2, tall: 8}' <- 'belfry openings 2 wide by 8
+tall'. A template with no slot is a mark, 'yes' (and 'not arched' is
+'arched: no'), or the value after its ' = ' ('foot: none' <- 'no foot').
+A key whose name ends '[]' takes several parts in a row as a list
+('crops: [wheat, carrots]'), and a group (path routes) takes a list of
+mappings, each its own parts.
+
+`phrases` turns a mapping's key and value back into the line's parts;
+`split` turns a line into its parts, keys and values, for `to-yaml`, and
+gives None when a line doesn't split back into the very same text (it is
+then written as it is). Neither changes what a line means: the YAML form
+is read as the Mason text it stands for.
+"""
+import re
+from dataclasses import dataclass, field
+
+from .reading import MasonError, _block
+from .roof import ROOF_SAME_AS, ROOF_STYLES
+from .doors import ARCHED
+from .roof import CRENELLATED, CROW, SOLID, STEEP
+from .stairs import TO_ROOF, TURNING, WINDING
+from .tower import CORBELLED, OUTSIDE, STANDING_OUT
+from .walls import WEATHERED
+
+YES, NO = ('yes', 'true'), ('no', 'false')
+
+_SIDE = r'(?:front|back|left|right)'
+_ONE = rf'(?:wing )?{_SIDE}(?: {_SIDE})?'
+KINDS = {   # a slot's kind -> (its pattern, the words a list of it is joined with: '' for one value)
+    'n': (r'\d+', ''),
+    'ns': (r'\d+(?:(?:, | and )\d+)*(?!(?:, | and )\d+(?:, | and | at |$))', 'and'),   # not stopping mid-list
+    't': (r'[^,]+?', ''),
+    'b': (r'[^,]+?', ''),
+    'p': (rf'(?:{_ONE}(?:(?:, | and ){_ONE})*(?: upstairs)?|every corner|both ends|each side|the front corners|middle)', ''),
+    'then': (r'[^,]+?', 'then'),
+    'style': ('(?:' + '|'.join(sorted((*ROOF_STYLES, *ROOF_SAME_AS), key=len, reverse=True)) + ')', ''),
+}
+_SLOT = re.compile(r'\{([^{}]*)\}')
+
+
+def _is_block(words):
+    try:
+        _block('', 0, words)
+        return True
+    except MasonError:
+        return False
+
+
+def _and(items):
+    """['3', '5', '8'] -> '3, 5 and 8'."""
+    return ', '.join(items[:-1]) + ' and ' + items[-1] if len(items) > 1 else items[0]
+
+
+def _join(items, joiner):
+    return _and(items) if joiner == 'and' else ' then '.join(items)
+
+
+def _split(text, joiner):
+    return re.split(r', | and ', text) if joiner == 'and' else text.split(' then ')
+
+
+@dataclass
+class Alt:
+    """One way a part is written: its template, compiled."""
+    template: str
+    fixed: str = ''                    # a template with no slot: the value it stands for
+    slots: list = field(default_factory=list)   # (name or '', kind, pattern, joiner)
+    pieces: list = field(default_factory=list)  # the template's words between its slots
+    regex: re.Pattern = None
+
+    def __post_init__(self):
+        text = self.template
+        if not _SLOT.search(text) and ' = ' in text:
+            text, self.fixed = text.split(' = ')
+        elif not _SLOT.search(text):
+            self.fixed = self.fixed or 'yes'
+        self.template = text
+        out, last = '', 0
+        for m in _SLOT.finditer(text):
+            self.pieces.append(text[last:m.start()])
+            out += re.escape(text[last:m.start()])
+            name, _, kind = m[1].rpartition('=')
+            if kind.startswith('~'):
+                pattern, joiner = kind[1:], ''
+            else:
+                pattern, joiner = KINDS[kind]
+            self.slots.append((name, kind, pattern, joiner))
+            out += f'({pattern})'
+            last = m.end()
+        self.pieces.append(text[last:])
+        self.regex = re.compile(out + re.escape(text[last:]) + r'(?=, |$)')
+
+    def match(self, text, pos):
+        """The part at `pos` of a line -> (where it ends, its value), or None."""
+        m = self.regex.match(text, pos)
+        if not m and not self.slots and self.fixed == 'yes' and text.startswith('not ', pos):
+            m = self.regex.match(text, pos + 4)
+            return (m.end(), 'no') if m else None
+        if not m:
+            return None
+        values = []
+        for (name, kind, pattern, joiner), got in zip(self.slots, m.groups()):
+            if kind == 'b' and not _is_block(got):
+                return None
+            values.append(_split(got, joiner) if joiner else got)
+        if not self.slots:
+            return m.end(), self.fixed
+        if self.slots[0][0]:
+            return m.end(), {name: v for (name, *_), v in zip(self.slots, values)}
+        return m.end(), values[0]
+
+    def render(self, value):
+        """A value -> the part's words, or None when the value isn't this
+        way's: a mark takes yes or no, a slot of numbers a list, a named
+        slot a mapping of its names."""
+        if not self.slots:
+            if value == self.fixed or self.fixed == 'yes' and value in YES:
+                return self.template
+            if self.fixed == 'yes' and value in NO:
+                return 'not ' + self.template
+            return None
+        named = bool(self.slots[0][0])
+        if named != isinstance(value, dict):
+            return None
+        values = [value.get(name) for name, *_ in self.slots] if named else [value]
+        if named and set(value) != {name for name, *_ in self.slots}:
+            return None
+        out = self.pieces[0]
+        for (name, kind, pattern, joiner), v, piece in zip(self.slots, values, self.pieces[1:]):
+            if isinstance(v, list) != bool(joiner) or isinstance(v, list) and not v:
+                return None
+            out += (_join(v, joiner) if joiner else v) + piece
+        got = self.match(out, 0)                       # read back as written: the slot's own words
+        return out if got and got[0] == len(out) and got[1] == value else None
+
+
+@dataclass
+class Part:
+    key: str
+    alts: list
+    many: bool = False                 # several parts in a row, a list
+    group: list = None                 # a list of mappings, each of these parts
+    starts: tuple = ()                 # the group's parts that start a new item
+
+    def phrases(self, value):
+        """A key's value -> the line's parts it stands for, or None."""
+        if self.many:
+            items = value if isinstance(value, list) else [value]
+            got = [self.one(v) for v in items]
+            return None if None in got else got
+        got = self.one(value)
+        return None if got is None else [got]
+
+    def one(self, value):
+        alts = sorted(self.alts, key=lambda a: bool(a.slots))   # a mark or fixed value first: 'none' isn't words
+        return next((p for p in (a.render(value) for a in alts) if p is not None), None)
+
+
+def P(key, *templates):
+    many = key.endswith('[]')
+    return Part(key.removesuffix('[]'), [Alt(t) for t in templates], many)
+
+
+def G(key, parts, starts):
+    return Part(key, [], group=parts, starts=starts)
+
+
+def flag(words):
+    """A mark the reader knows by these words: its key and template are the first."""
+    return P(words[0], words[0])
+
+
+WIDE, DEEP, TALL, THICK, LONG = P('wide', '{n} wide'), P('deep', '{n} deep'), P('tall', '{n} tall'), \
+    P('thick', '{n} thick'), P('long', '{n} long')
+LEFT, FRONT, BLOCK = P('left', '{n} from left'), P('front', '{n} from front'), P('block', '{b}')
+COPING, MOVE = P('coping', '{t} coping'), P('move', '{t} of the middle')
+CREN = P('crenellated', CRENELLATED[0], CRENELLATED[0] + ' {t}')
+PARAPET = P('parapet', 'parapet', 'parapet {t}')
+
+WINDOW_SIDES = {'front': 'at the front', 'back': 'at the back', 'left': 'on the left', 'right': 'on the right',
+                'each side': 'on each side', 'each wall': ''}
+
+
+def _window_sides():
+    out = []
+    for side, words in WINDOW_SIDES.items():
+        listed = [f'{side} at {{ns}}', f'{side} at {{at=ns}} at rows {{rows=ns}}', f'{side} at {{at=ns}} at row {{row=n}}',
+                  f'{side} at rows {{rows=ns}}', f'{side} at row {{row=n}}']
+        out.append(P(side, *([f'{{~\\d+|none}} {words}'] if words else []), *listed))
+        if words:
+            out.append(P(f'{side} upstairs', f'{{~\\d+|none}} {words} upstairs', f'{side} at {{ns}} upstairs'))
+    return out
+
+
+DRUM_PARTS = ('belfry sills', 'belfry heads', 'drum corners', 'drum foot', 'drum band')
+STEPS = [P('start', 'starting at {left=n} from left and {front=n} from front'), P('across', 'across {n} from front'),
+         P('back', 'back {n} from left'),
+         P('then[]', r'{~(?:rising|falling) \d+|in a tunnel}', r'then {~\d+ to the [a-z ]+}')]
+
+PARTS = {   # each word's parts, in the order they are tried: the closer fits first
+    'box': [WIDE, DEEP, P('tall per storey', '{n} tall per storey'), P('tall upstairs', '{n} tall upstairs'),
+            P('tall at the top', '{n} tall at the top'), P('tall', '{n} tall', '{ns} tall')],
+    'storeys': [P('count', '{n}'), P('set back', 'set back {t}'), P('front', '{n} at the front')],
+    'walls': [P('foot', '{t} at the foot', 'no foot = none'),
+              P('band[]', '{block=t} band at {at=t}', '{block=t} band {high=n} high at {at=t}',
+                '{block=t} band under {under=t}'),
+              P('posts', '{block=t} posts every {every=n}', '{block=t} posts every {every=n} {where=t}'),
+              P('battens', '{block=t} battens every {every=n}'),
+              P('upstairs', '{t} upstairs'), P('open', 'open', 'open {t}'), P('buttresses', 'buttresses {t}'),
+              P('beam', '{t} beam', 'no beam = none'), P('battered', 'battered', 'battered {t}'), THICK,
+              flag(WEATHERED), P('corbels', 'on {t} corbels'), P('panels', 'panels recessed {t}'),
+              P('plate', '{t} plate'), P('plinth', 'with a plinth = yes'), BLOCK],
+    'corners': [P('upstairs', '{t} upstairs'), flag(STANDING_OUT), P('every other row', 'every other row'),
+                P('quoins', 'quoins {t}'), P('block', '{b}', '{~[a-z ]+ on [a-z ]+}')],
+    'floor': [THICK, P('under the roof', 'under the roof', '{t} under the roof'), P('upstairs', '{t} upstairs'), BLOCK],
+    'door': [WIDE, MOVE, flag(ARCHED), P('wall', '{p}'), BLOCK],
+    'windows': [P('per wall', '{n} per wall'), P('per wall upstairs', '{n} per wall upstairs'),
+                P('tall upstairs', '{n} tall upstairs'), TALL, WIDE, P('up', '{n} up'), P('open', 'open'),
+                flag(ARCHED), *_window_sides(),
+                P('between the columns', 'between the columns', 'between the columns at rows {rows=ns}'),
+                P('tower slits', 'slits in the towers at rows {ns}', 'slits in the towers at row {n}'),
+                P('towers', 'in the towers at rows {ns}'),
+                *[P(k, f'{k} {{tall=n}} tall {{where=t}} at {{at=ns}} at rows {{rows=ns}}',
+                    f'{k} {{where=t}} at {{at=ns}} at rows {{rows=ns}}', f'{k} {{where=t}} at {{at=ns}}',
+                    f'{k} {{tall=n}} tall {{where=t}} at {{at=ns}}') for k in ('open slits', 'slits')], BLOCK],
+    'roof': [P('style', '{style}'), P('ridge', 'ridge {t}'), P('crenellated parapet', 'crenellated parapet'),
+             PARAPET, CREN, flag(STEEP), P('flush', 'flush', 'flush {t}'), flag(SOLID),
+             P(CROW[0], CROW[0], CROW[0] + ' {t}'), P('corbelled', 'corbelled {t}'), P('corbels', 'on {t} corbels'),
+             COPING, P('eaves', 'eaves {t}'), P('overhang', 'no overhang = none', 'overhang {t}'),
+             P('high at', 'high at {t}'), P('shed on the wing', 'shed on the wing'), THICK,
+             P('spire', 'spire', 'spire of {t}'), P('hip', 'hip of {t}'), P('drum', 'drum {n} tall'),
+             P('belfry', 'belfry openings {wide=n} wide by {tall=n} tall'), *[P(k, '{t} ' + k) for k in DRUM_PARTS],
+             P('corner pinnacles', 'corner pinnacles of {t}'),
+             P('stages', 'in stages of {ns} rows', 'in {count=n} stages of {rows=n} rows'),
+             P('rows a ring', '{~1} row a ring', '{n} rows a ring'), P('first', 'the first {t}'),
+             P('stepping in', 'stepping in {n}'), P('chamfers', 'chamfers {ns}'), P('topped with', 'topped with {then}'),
+             BLOCK],
+    'paths': [WIDE, P('edges', '{t} edges'), P('lantern posts', '{block=t} lantern posts every {every=n}'),
+              G('routes', STEPS, ('start', 'across', 'back')), BLOCK],
+    'passage': [WIDE, TALL, flag(ARCHED), P('portcullis', 'portcullis'), MOVE],
+    'tower': [WIDE, P('storeys', '{n} storeys'), CREN, P(STANDING_OUT[0], STANDING_OUT[0], 'standing {n} out'),
+              P('out at the front', '{n} out at the front'), TALL, P('spire', 'spire'), P('flush', 'flush {t}'),
+              P(CORBELLED[0], CORBELLED[0], CORBELLED[0] + ' {t}'), COPING, flag(SOLID),
+              P('battered', 'battered {t}'), flag(OUTSIDE), P('where', '{p}')],
+    'patio': [DEEP, WIDE, P('storeys', '{n} storeys tall'), P('on the ground', 'on the ground'),
+              P('roofed', 'roofed', 'roofed {t}'), P('bases and capitals', '{t} bases and capitals'),
+              P('columns', '{t} columns'), P('cornice', 'cornice'), P('posts', '{n} posts'),
+              P('railed', 'railed', 'railed with {t}'), flag(STEEP), P('wall', '{p}'), BLOCK],
+    'chimney': [WIDE, P('hearth', 'with a hearth = yes'), P('inside', 'inside'), P('above the ridge', '{n} above the ridge'),
+                P('capped', 'capped', 'capped with {t}'), MOVE, P('where', '{p}'), BLOCK],
+    'ground': [P('cliff', 'cliff {n} high'), P('back from the front', '{n} back from the front'),
+               P('water', 'water {n} deep in front'), P('river', 'river {n} wide'), DEEP, P('banks', 'banks {n} high'),
+               P('sloping', 'sloping'), P('bed', '{t} bed')],
+    'at': [LEFT, FRONT, P('against', 'against the {t}'), P('over', 'over the {t}'), P('on', 'on the {t}'),
+           P('wall', '{p}')],
+    'cellar': [TALL, P('under the whole site', 'under the whole site'), BLOCK],
+    'stairs': [P(WINDING[0], WINDING[0], WINDING[0] + ' {t}'), flag(TURNING), P(TO_ROOF[1], TO_ROOF[1]),
+               P('outside', 'outside {t}'), BLOCK],
+    'yard': [P('lane', '{block=t} lane {wide=n} wide'), P('path', '{~[^,]*path(?: to the door)?}'), P('gate', 'gate', 'gate {t}'),
+             P('fence', '{t} fence', '{block=t} fence along the {along=t}', '{block=t} fence to the {to=t}',
+               'fence to the {to=t}'),
+             P('walled', 'walled', 'walled along the {t}'), P('in from the edge', '{n} in from the edge'), LEFT, TALL,
+             CREN, COPING, BLOCK],
+    'wing': [WIDE, DEEP, P('storeys', '{n} storey', '{n} storeys'), TALL, P('wall', '{p}')],
+    'wall run': [THICK, TALL, LONG, WIDE, DEEP],
+    'walk': [P('railed', 'railed', 'railed with {t}'), CREN, P('corbelled', 'corbelled {t}'),
+             P('merlons', 'merlons on {t} blocks'), COPING, PARAPET, P('rail on the parapet', 'rail on the parapet'),
+             P('posts every', 'posts every {n}'), P('lantern posts every', 'lantern posts every {n}'),
+             P('starting', 'starting {t}')],
+    'dock': [LONG, WIDE, LEFT, P('railed', 'railed'), P('lantern posts every', 'lantern posts every {n}'),
+             P('slips', '{count=n} slips {wide=n} wide, {long=n} long', '{count=n} slips {wide=n} wide'), BLOCK],
+    'bridge': [LONG, WIDE, P('high', '{n} high')],
+    'piers': [P('count', '{n}'), THICK],
+    'arches': [P('count', '{n}'), WIDE, P('smooth', 'smooth'), P('on piers', 'on piers {n} thick'), BLOCK],
+    'balcony': [P('on posts', 'on posts'), P('wall', '{p}'), BLOCK],
+    'frontispiece': [WIDE, TALL, P('out', 'flush = flush', '{n} out'), MOVE, P('tower band', '{t} tower band'),
+                     P('band', '{t} band'), PARAPET, CREN, COPING, P('towers', 'towers {wide=n} wide by {tall=n} tall'),
+                     P('slits', 'slits {tall=n} tall in the towers at rows {rows=ns}',
+                       'slits in the towers at rows {rows=ns}'),
+                     P('passage', 'passage {wide=n} wide by {tall=n} tall'), flag(ARCHED),
+                     P('portcullis', 'portcullis', 'portcullis lowered = lowered'), P('arch ring', '{t} arch ring'),
+                     P('keystones', '{t} keystones'), P('springers', '{t} springers'), P('doors', 'doors {n} in')],
+    'fountain': [WIDE, DEEP, LEFT, FRONT, COPING, BLOCK],
+    'stores': [WIDE, DEEP, LEFT, FRONT, P('stacked', 'stacked {n} high'), P('goods', '{t}')],
+    'lantern posts': [P('left', 'at {ns} from left'), P('front', 'at {ns} from front'), BLOCK],
+    'plots': [WIDE, DEEP, LEFT, FRONT, P('path every', 'a path every {n} plots'), P('crops[]', '{t}')],
+    'pens': [WIDE, P('deep', '{n} deep', '{ns} deep'), LEFT, FRONT, P('gates', 'gates on the {t}')],
+    'trees': [LEFT, FRONT, P('seed', 'seed {n}'), P('kind', '{t}')],
+}
+
+
+def part(word, key):
+    return next((p for p in PARTS.get(word, ()) if p.key == key), None)
+
+
+def keys(word):
+    """The keys of a word's mapping, as PARTS names them."""
+    return [p.key for p in PARTS.get(word, ())]
+
+
+# ------------------------------------------------------------------ a line -> its parts
+def split(word, text):
+    """A line's text -> [(key, value)] in the line's order, a value a
+    string, a list or a mapping (a group's value a list of [(key, value)]);
+    None when a part fits no key, a key is said twice, or the parts don't
+    give back the very same text."""
+    parts = PARTS.get(word)
+    if not parts:
+        return None
+    out, pos, group = [], 0, None              # group: the open group's (Part, its items)
+    while pos < len(text):
+        got = None
+        if group:                              # a part of the open group's item, or the start of another
+            for p in group[0].group:
+                if m := _first(p, text, pos):
+                    item = group[1][-1]
+                    if p.key in group[0].starts or any(k == p.key for k, _ in item) and not (
+                            p.many and item[-1][0] == p.key):
+                        if p.key not in group[0].starts:
+                            return None
+                        group[1].append([])
+                        item = group[1][-1]
+                    _put(item, p, m[1])
+                    got = m
+                    break
+        if not got:
+            group = None
+            for p in parts:
+                if p.group:
+                    starts = [s for s in p.group if s.key in p.starts]
+                    m = next((m for s in starts if (m := _first(s, text, pos))), None)
+                    if m:
+                        if any(k == p.key for k, _ in out):
+                            return None
+                        s = next(s for s in starts if _first(s, text, pos))
+                        group = (p, [[]])
+                        _put(group[1][0], s, m[1])
+                        out.append((p.key, group[1]))
+                        got = m
+                        break
+                    continue
+                if (m := _first(p, text, pos)) and (not any(k == p.key for k, _ in out) or
+                                                     p.many and out[-1][0] == p.key):
+                    _put(out, p, m[1])
+                    got = m
+                    break
+        if not got:
+            return None
+        pos = got[0] + 2 if got[0] < len(text) else got[0]
+    return out if text_of(word, out) == text else None
+
+
+def _first(p, text, pos):
+    return next((m for a in p.alts if (m := a.match(text, pos))), None)
+
+
+def _put(out, p, value):
+    if p.many and out and out[-1][0] == p.key:
+        out[-1] = (p.key, out[-1][1] + [value])
+    else:
+        out.append((p.key, [value] if p.many else value))
+
+
+def text_of(word, pairs, parts=None):
+    """[(key, value)] -> the line's text, or None when a value isn't its key's."""
+    out = []
+    for key, value in pairs:
+        p = next((p for p in (parts or PARTS.get(word, ())) if p.key == key), None)
+        if p is None:
+            return None
+        if p.group:
+            for item in value:
+                got = text_of(word, item, p.group)
+                if got is None:
+                    return None
+                out.append(got)
+            continue
+        got = p.phrases(value)
+        if got is None:
+            return None
+        out += got
+    return ', '.join(out)
+
+
+# ------------------------------------------------------------------ examples, for messages
+SAMPLE = {'n': '2', 'ns': '[3, 8]', 'b': 'stone bricks', 'p': 'front', 'then': '[iron blocks, beacons]',
+          'style': 'gable'}
+
+
+def _sample(alt):
+    """One way of writing a part, as its YAML value: '2', '[3, 8]', 'yes',
+    '{wide: 2, tall: 2}'."""
+    if not alt.slots:
+        return alt.fixed
+    got = [SAMPLE.get(kind, '...') for _, kind, *_ in alt.slots]
+    if alt.slots[0][0]:
+        return '{' + ', '.join(f'{name}: {v}' for (name, *_), v in zip(alt.slots, got)) + '}'
+    return got[0]
+
+
+def example(word, key=None, parts=None):
+    """How a word's mapping, or one of its keys, is written: for a message."""
+    parts = parts or PARTS.get(word, ())
+    if key is None:
+        return '{' + ', '.join(f'{p.key}: {_sample(p.alts[0])}' for p in parts[:2] if p.alts) + '}'
+    p = next((p for p in parts if p.key == key), None)
+    if p is None:
+        return ''
+    if p.group:
+        return '{' + ', '.join(f'{q.key}: {_sample(q.alts[0])}' for q in p.group[:1]) + '}'
+    return ' or '.join(f"'{key}: {'yes or no' if a.fixed == 'yes' else _sample(a)}' (on a Mason line, "
+                       f"'{a.template}')" for a in p.alts)

@@ -16,23 +16,40 @@ words said once for the whole site (`site:`, `theme:`, `ground:`, `yard:`
 and the yard's parts) may go at the top; `buildings:` is the list. The
 entry with no `name:` (or `name: house`) is the house; each other entry is
 a second building, as the lines that start with its name are in Mason.
-Each key is a Mason word, and its value the text after the word's colon,
-so every word works as it does on a Mason line. A few words also take a
-short mapping (FORMS), turned into that same text. A word said more than
-once (a second set of towers) takes a list. `swap:` also takes a mapping
-of each block to what it becomes, or a list of swaps.
+Each key is a Mason word. Its value is either the text after the word's
+colon, so every word works as it does on a Mason line, or a mapping of
+the line's parts, one key a part, in the line's order:
+
+    roof:
+      style: flat
+      block: stone bricks
+      parapet: yes
+      belfry: {wide: 2, tall: 8}
+      topped with: [iron blocks, beacons]
+
+yaml_parts.PARTS lists each word's parts (a path's routes are a list of
+mappings, each its start and the legs after it). The mapping stands for
+the very Mason text it lists, so it reads, builds and is labelled as that
+line does. The older short mappings (FORMS: 'front rows:', a stage list
+of '{rows: 3, in: 1}', the slits' own mapping) still read. A word said
+more than once (a second set of towers) takes a list, each item text or
+a mapping. `swap:` also takes a mapping of each block to what it
+becomes, or a list of swaps. A long value may be folded, 'key: >' with
+its words on the lines under it.
 
 `parse_yaml` gives what `words.parse` gives, each key read by its word's
 reader with the key's line number; `to_yaml` writes a Mason file's YAML
-form. yaml_subset.py reads the YAML itself.
+form, its values split into their parts wherever every part has a key,
+and no line wider than WIDE. yaml_subset.py reads the YAML itself.
 """
 import os
 import re
 import textwrap
 
-from .reading import _err, _hint
+from .reading import MasonError, _err, _hint
 from .theme import LOOKS
 from .words import LINE_OF, PART_OF, REPEATS, SHARED, WORDS, _known, add, parse
+from .yaml_parts import PARTS, example, keys as parts_of, split as split_parts
 from .yaml_subset import Mapping, Scalar, Sequence, YamlError, load
 
 BUILDINGS = 'buildings'
@@ -335,6 +352,90 @@ def _key_text(key):
 
 
 def mapping_text(src, word, node, written):
+    """A mapping -> the text of its Mason line: its parts (yaml_parts.PARTS)
+    in the order the mapping says them, or for a mapping of the short
+    forms' keys (FORMS), what that form makes of them."""
+    names = [_key_text(k) for k, _ in node.items]
+    new, old = parts_of(word), FORMS[word][1] if word in FORMS else ()
+    if not new and not old:
+        _err(src, node.line, f"write '{written}:' as the text of its Mason line, like '{written}: ...'; "
+                             f"a mapping is for {', '.join(PARTS)} only")
+    for k, _ in node.items:
+        name = _key_text(k)
+        if name not in new and name not in old:
+            allowed = list(dict.fromkeys([*new, *old]))
+            _err(src, k.line, f"'{name}' is not a part of the {word} mapping.{_hint(name, allowed)} "
+                              f"Its parts: {', '.join(new or old)}")
+    if not node.items:
+        _err(src, node.line, f"'{written}:' needs something in its mapping, like '{written}: {example(word)}'")
+    if all(n in new for n in names):
+        try:
+            return _parts_text(src, word, node)
+        except MasonError as e:
+            if not old or not all(n in old for n in names):
+                raise
+            try:
+                return _form_text(src, word, node, written)
+            except MasonError:
+                if any(isinstance(v, Sequence) and any(isinstance(i, Mapping) for i in v.items) or
+                       isinstance(v, Mapping) for _, v in node.items):
+                    raise                              # a short form's own shape (a stage list): its message
+                raise e from None                      # the parts' message: it says how each is written
+    return _form_text(src, word, node, written)
+
+
+def _plain(src, node, what):
+    """A node -> a value for yaml_parts: text, a list of texts, or a
+    mapping of either."""
+    if isinstance(node, Scalar):
+        if not node.text.strip():
+            _err(src, node.line, f"'{what}:' needs a value")
+        return node.text.strip().lower()
+    if isinstance(node, Sequence) and node.items and all(isinstance(i, Scalar) for i in node.items):
+        return [_plain(src, i, what) for i in node.items]
+    if isinstance(node, Mapping) and node.items:
+        return {_key_text(k): _plain(src, v, f'{what} {_key_text(k)}') for k, v in node.items}
+    return None
+
+
+def _parts_text(src, word, node, parts=None, group=''):
+    """A mapping of a word's parts (or of one item of a group, like a path's
+    route) -> the line's text, its parts in the mapping's order."""
+    out = []
+    for k, v in node.items:
+        name = _key_text(k)
+        p = next((p for p in (parts or PARTS[word]) if p.key == name), None)
+        whose = f'{word} {group}'.strip()
+        if p is None:
+            allowed = [q.key for q in parts or PARTS[word]]
+            _err(src, k.line, f"'{name}' is not a part of the {whose} mapping.{_hint(name, allowed)} "
+                              f"Its parts: {', '.join(allowed)}")
+        if p.group:
+            items = v.items if isinstance(v, Sequence) else [v]
+            if not items or not all(isinstance(i, Mapping) for i in items):
+                _err(src, k.line, f"'{name}:' is a list of mappings, each on lines starting '- ', like "
+                                  f"'- {example(word, p.group[0].key, p.group)}'")
+            out += [_parts_text(src, word, i, p.group, name.removesuffix('s')) for i in items]
+            continue
+        if p.many and isinstance(v, Sequence) and v.items and all(isinstance(i, Mapping) for i in v.items):
+            value = [_plain(src, i, name) for i in v.items]
+        else:
+            value = _plain(src, v, name)
+        got = p.phrases(value) if value is not None else None
+        if got is None and word == 'windows' and name == 'slits' and isinstance(v, (Mapping, Sequence)):
+            got = _slit_map(src, v)                    # a wall's slits of their own, the short form's
+        if got is None and isinstance(value, list) and not p.many and not any(
+                slot[3] for a in p.alts for slot in a.slots if not slot[0]):
+            _err(src, k.line, f"'{name}:' in the {whose} mapping is one value, not a list: write it like "
+                              f"'{word}: {FORMS[word][2] if word in FORMS and not parts else example(word)}'")
+        if got is None:
+            _err(src, k.line, f"'{name}:' in the {whose} mapping doesn't read: write it like "
+                              f"{example(word, name, parts)}")
+        out += got
+    return ', '.join(out)
+
+
+def _form_text(src, word, node, written):
     """A short mapping -> the text of its Mason line ('7 wide, 5 deep, 4 tall')."""
     if word not in FORMS:
         _err(src, node.line, f"write '{written}:' as the text of its Mason line, like '{written}: ...'; "
@@ -504,39 +605,107 @@ def _swap_map(said):
     return '{' + ', '.join(f'{m[1].strip()}: {m[2].strip()}' for m in pairs) + '}'
 
 
-_BOX = re.compile(r'(\d+) wide, (\d+) deep, (\d+) tall')
-_AT = re.compile(r'(\d+) from left, (\d+) from front')
-_AGAINST = re.compile(r'(against|over) the ([a-z][a-z ]*?)(?:, ([a-z][a-z ]*))?')
-
-
-def _short_map(word, said):
-    """'7 wide, 5 deep, 4 tall' -> '{wide: 7, deep: 5, tall: 4}', '2 from
-    left, 3 from front' -> '{left: 2, front: 3}', 'against the house, back
-    right' -> '{against: house, wall: back right}': a box's or a place's
-    mapping (FORMS), or '' when the value is said another way."""
-    if word == 'box' and (m := _BOX.fullmatch(said)):
-        return f'{{wide: {m[1]}, deep: {m[2]}, tall: {m[3]}}}'
-    if word == 'at' and (m := _AT.fullmatch(said)):
-        return f'{{left: {m[1]}, front: {m[2]}}}'
-    if word == 'at' and (m := _AGAINST.fullmatch(said)) and not set(said) & _SPECIAL - {','}:
-        return f'{{{m[1]}: {m[2]}' + (f', wall: {m[3]}' if m[3] else '') + '}'
-    return ''
-
-
 WRITTEN = 'by `python -m blockrender.mason to-yaml`'   # on the twins it writes: --check holds them to it
-NOTE_AT, WIDE = 38, 110   # the column a line's note starts at; past this width it goes over its key
+NOTE_AT, WIDE = 38, 100   # the column a line's note starts at; past this width a note goes over its key
+FLOW = 80                 # a word's parts go on one line, '{a: 1, b: 2}', when it is no wider than this
 
 
-def _noted(row, note, indent=''):
-    """A YAML line, indented, with the Mason line's note after it at
-    NOTE_AT, or on a line of its own over it when the two are too long."""
-    row = indent + row
-    if not note:
+def _flow(value, top=False):
+    """A part's value on one line: 'oak', '[3, 8]', '{wide: 2, tall: 8}'
+    (a value of its own, `top`, may hold commas; one in a [ ] or { } not)."""
+    if top and isinstance(value, str):
+        return _yaml_scalar(value)
+    if isinstance(value, list):
+        return '[' + ', '.join(_flow(v) for v in value) + ']'
+    if isinstance(value, dict):
+        return '{' + ', '.join(f'{k}: {_flow(v)}' for k, v in value.items()) + '}'
+    return _yaml_scalar(value) if not set(value) & set('[]{},') else '"' + value + '"'
+
+
+def _part_rows(key, value, indent, group=False):
+    """One part of a word's mapping -> its YAML lines: on one line when it
+    fits, else a list (or a group's mappings) on the lines under it."""
+    if group:
+        rows = [f'{key}:']
+        for item in value:
+            inner = [r for k, v in item for r in _part_rows(k, v, indent + 4)]
+            rows += ['  - ' + inner[0]] + ['    ' + r for r in inner[1:]]
+        return rows
+    many = isinstance(value, list) and len(value) == 1 and isinstance(value[0], dict)
+    value = value[0] if many else value
+    if isinstance(value, list) and any(isinstance(v, dict) for v in value):
+        return [f'{key}:'] + [f'  - {_flow(v)}' for v in value]
+    row = f'{key}: {_flow(value, top=True)}'
+    if indent + len(row) <= WIDE or not isinstance(value, (list, dict)):
         return [row]
-    if len(row) + len(note) + 5 > WIDE:
+    if isinstance(value, list):
+        return [f'{key}:'] + [f'  - {_flow(v)}' for v in value]
+    return [f'{key}:'] + [f'  {k}: {_flow(v)}' for k, v in value.items()]
+
+
+def _folded(key, said, indent):
+    """A long value as a '>' value, its words on the lines under the key;
+    None when it fits on its line, or would not read back the same."""
+    row = f'{key}: {_yaml_scalar(said)}'
+    if indent + len(row) <= WIDE:
+        return None
+    lines = textwrap.wrap(said, WIDE - indent - 2, break_long_words=False, break_on_hyphens=False)
+    if ' '.join(lines) != said or any(l[:1] in '#\'"' or ' #' in l for l in lines):
+        return None
+    return [f'{key}: >'] + ['  ' + l for l in lines]
+
+
+def _value_rows(key, word, said, indent):
+    """A word's value -> its YAML lines, the first starting '{key}:': its
+    parts as a mapping (yaml_parts), on one line when that fits and
+    nothing in it is a mapping or a list of them, else a part a line; a
+    value of one part (or one that doesn't split) as it is, folded under
+    the key when too long for its line."""
+    if word == 'swap' and _swap_map(said):
+        return [f'{key}: {_swap_map(said)}']
+    pairs = split_parts(word, said)
+    if pairs and len(pairs) > 1:
+        groups = {p.key for p in PARTS[word] if p.group}
+        flat = all(k not in groups and not isinstance(v, dict) and ',' not in str(v) and
+                   not (isinstance(v, list) and any(isinstance(i, dict) for i in v)) for k, v in pairs)
+        row = flat and f'{key}: {{' + ', '.join(f'{k}: {_flow(v)}' for k, v in pairs) + '}'
+        if flat and indent + len(row) <= FLOW:
+            return [row]
+        return [f'{key}:'] + ['  ' + r for k, v in pairs for r in _part_rows(k, v, indent + 2, k in groups)]
+    return _folded(key, said, indent) or [f'{key}: {_yaml_scalar(said)}']
+
+
+def _noted(rows, note, indent='', rest=None):
+    """YAML lines, indented (the first by `indent`, the others by `rest`),
+    with the Mason line's note after the first at NOTE_AT, or on lines of
+    its own over it when the two are too long."""
+    rest = indent.replace('- ', '  ') if rest is None else rest
+    out = [indent + rows[0]] + [rest + r for r in rows[1:]]
+    if not note:
+        return out
+    row = out[0]
+    if max(len(row) + 3, NOTE_AT) + 2 + len(note) > WIDE:
         lead = indent.replace('- ', '  ') + '# '
-        return [lead + part for part in textwrap.wrap(note, WIDE - len(lead), break_on_hyphens=False)] + [row]
-    return [f'{row:<{NOTE_AT - 2}}   # {note}' if len(row) > NOTE_AT - 3 else f'{row:<{NOTE_AT - 1}}# {note}']
+        return [lead + part for part in textwrap.wrap(note, WIDE - len(lead), break_on_hyphens=False)] + out
+    return [f'{row:<{NOTE_AT - 2}}   # {note}' if len(row) > NOTE_AT - 3 else f'{row:<{NOTE_AT - 1}}# {note}'] + out[1:]
+
+
+def _wrapped(notes, at):
+    """Note lines over a key, each too wide for its place re-wrapped."""
+    out = []
+    for c in notes:
+        body = c[1:].strip()
+        out += [c] if at + len(c) <= WIDE or not body else \
+            ['# ' + w for w in textwrap.wrap(body, WIDE - at - 2, break_on_hyphens=False)]
+    return out
+
+
+def _row(row, indent):
+    """One (lines, note[, item's indent, its other lines' indent]) -> its lines."""
+    rows, note, *item = row
+    if item:
+        return _noted(rows, note, indent.replace('- ', '  ') + item[0], indent.replace('- ', '  ') + item[1])
+    return _noted(rows, note, indent)
 
 
 def to_yaml(text, src='<text>'):
@@ -579,24 +748,27 @@ def to_yaml(text, src='<text>'):
         for bare, values in keys.items():
             into = top if not name and _known(bare) in SHARED else rows
             n, said = values[0]
+            at = 0 if into is top else 4                 # the key's column
             for v_n, _ in values:
-                into += [(c, '') for c in over.get(v_n, [])]
-            word = _known(bare)
-            if word == 'swap' and len(values) == 1 and _swap_map(said):
-                into.append((f'{bare}: {_swap_map(said)}', note(n)))
-            elif len(values) > 1:
-                into.append((f'{bare}:', ''))
-                into += [(f'  - {_yaml_scalar(v)}', note(v_n)) for v_n, v in values]
+                into += [([c], '') for c in _wrapped(over.get(v_n, []), at)]
+            word = LINE_OF.get(_known(bare), _known(bare))
+            if len(values) > 1:                          # a word said again: a list, an item each
+                into.append(([f'{bare}:'], ''))
+                for v_n, v in values:
+                    item = _value_rows('', word, v, at + 4)
+                    item = [item[0].removeprefix(': ')] + item[1:] if item[0].startswith(': ') else \
+                        [r[2:] for r in item[1:]]       # ':' and its parts under it: the parts, a level up
+                    into.append((item, note(v_n), '  - ', '    '))
             else:
-                into.append((f'{bare}: {_short_map(LINE_OF.get(word, word), said) or _yaml_scalar(said)}', note(n)))
+                into.append((_value_rows(bare, word, said, at), note(n)))
         if rows or name:
-            entries.append([(f'name: {_yaml_scalar(name or "house")}', '')] + rows)
-    out = notes + [x for row in top for x in _noted(*row)]
+            entries.append([([f'name: {_yaml_scalar(name or "house")}'], '')] + rows)
+    out = notes + [x for row in top for x in _row(row, '')]
     if entries:
         out += ['', f'{BUILDINGS}:'] if top else [f'{BUILDINGS}:']
         for i, rows in enumerate(entries):
             out += [''] if i else []
-            out += [x for j, row in enumerate(rows) for x in _noted(*row, '  - ' if j == 0 else '    ')]
+            out += [x for j, row in enumerate(rows) for x in _row(row, '  - ' if j == 0 else '    ')]
     if tail:
-        out += ([''] if entries else []) + tail
+        out += ([''] if entries else []) + _wrapped(tail, 0)
     return '\n'.join(out) + '\n'

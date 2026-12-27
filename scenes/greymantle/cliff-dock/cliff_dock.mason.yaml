@@ -15,34 +15,65 @@
 theme: greymantle
 site: 4x2 chunks                     # CLIFF_X0..CLIFF_X1 = -6..51 (58 wide), z -16..12 (29 deep)
 # CLIFF_HEIGHT 7 (USER), WATER_DEPTH 3; CLIFF_DEPTH 13 runs on to the site's back
-ground: cliff 7 high, 16 back from the front, water 3 deep in front
-# HEAD_X - 1 = 10, STAIR_WIDTH 2 (z 1..2), RUN_STAIRS 2, RUNS 3, LANDING_LEN 2; FOOT_LEN 2, FOOT_CLEAR 3
-paths: 2 wide, stone bricks, starting at 16 from left and 17 from front, then 2 to the right, falling 2, then 2 to the right, then 2 to the right, falling 2, then 2 to the right, then 2 to the right, falling 2, then 2 to the right, in a tunnel
-# WALK_W 3, WALK_X0..WALK_X1 = 0..45, SLIP_COUNT 4, SLIP_WIDTH 3, SLIP_LENGTH 9, FINGER_WIDTH 2, PILE_EVERY 3;
-# posts at x 0, 12, RAIL_X1 22
-dock: 3 wide, 46 long, 6 from left, spruce, railed, lantern posts every 12, 4 slips 3 wide, 9 long
+ground: {cliff: 7, back from the front: 16, water: 3}
+# HEAD_X - 1 = 10, STAIR_WIDTH 2 (z 1..2), RUN_STAIRS 2, RUNS 3, LANDING_LEN 2; FOOT_LEN 2,
+# FOOT_CLEAR 3
+paths:
+  wide: 2
+  block: stone bricks
+  routes:
+    - start: {left: 16, front: 17}
+      then:
+        - 2 to the right
+        - falling 2
+        - 2 to the right
+        - 2 to the right
+        - falling 2
+        - 2 to the right
+        - 2 to the right
+        - falling 2
+        - 2 to the right
+        - in a tunnel
+# WALK_W 3, WALK_X0..WALK_X1 = 0..45, SLIP_COUNT 4, SLIP_WIDTH 3, SLIP_LENGTH 9, FINGER_WIDTH 2,
+# PILE_EVERY 3; posts at x 0, 12, RAIL_X1 22
+dock:
+  wide: 3
+  long: 46
+  left: 6
+  block: spruce
+  railed: yes
+  lantern posts every: 12
+  slips: {count: 4, wide: 3, long: 9}
 lantern posts:
-# the door's lantern posts (role post), x1 + 1, DOOR_Z -/+ 2
-  - at 15 from left, at 19 and 23 from front, spruce fence
-# the stair head's gateposts, HEAD_X - 1, z 0 and 3 (the Python's base, wall and accent, a row taller)
-  - at 16 from left, at 16 and 19 from front, stone brick wall
+  - left: [15]                       # the door's lantern posts (role post), x1 + 1, DOOR_Z -/+ 2
+    front: [19, 23]
+    block: spruce fence
+    # the stair head's gateposts, HEAD_X - 1, z 0 and 3 (the Python's base, wall and accent, a row
+    # taller)
+  - left: [16]
+    front: [16, 19]
+    block: stone brick wall
 trees:
-  - oak, 30 from left, 24 from front, seed 1   # the clifftop trees, dock.py (x, z, seed): (24, 8, 1)
-  - oak, 36 from left, 26 from front, seed 2   # (30, 10, 2)
-  - oak, 46 from left, 23 from front, seed 3   # (40, 7, 3)
-  - oak, 52 from left, 26 from front, seed 4   # (46, 10, 4)
-  - oak, 2 from left, 26 from front, seed 5   # (-4, 10, 5)
+    # the clifftop trees, dock.py (x, z, seed): (24, 8, 1)
+  - {kind: oak, left: 30, front: 24, seed: 1}
+  - {kind: oak, left: 36, front: 26, seed: 2}   # (30, 10, 2)
+  - {kind: oak, left: 46, front: 23, seed: 3}   # (40, 7, 3)
+  - {kind: oak, left: 52, front: 26, seed: 4}   # (46, 10, 4)
+  - {kind: oak, left: 2, front: 26, seed: 5}   # (-4, 10, 5)
 
 buildings:
   - name: house
     at: {left: 6, front: 18}         # BH_X0..BH_X1 = 0..8, BH_Z0..BH_Z1 = 2..8
     box: {wide: 9, deep: 7, tall: 5}   # STONE_ROWS 3 + TIMBER_ROWS 2: wall rows y 70..74
-    # base course, 2 stone brick rows, the timber_planks rows
-    walls: stone bricks, cobblestone at the foot, spruce band 2 high at the top
+    walls:                           # base course, 2 stone brick rows, the timber_planks rows
+      block: stone bricks
+      foot: cobblestone
+      band: {block: spruce, high: 2, at: the top}
     corners: spruce logs             # the timber corner posts, full height
     floor: spruce                    # timber_planks floor at TOP - 1
-    door: right                      # DOOR_Z 5: the east gable wall's middle, facing the stair head
+    # DOOR_Z 5: the east gable wall's middle, facing the stair head
+    door: right
     # glass at x 2, 6 front and back, z 4, 6 in the west gable
-    windows: 1 tall, 2 at the front, 2 at the back, 2 on the left
+    windows: {tall: 1, front: 2, back: 2, left: 2}
     # gable along x, ridge over zm, ROOF_OVERHANG 1; the eaves a row over the walls' top (step 117)
-    roof: gable, ridge side to side, not steep, eaves above the walls
+    roof: {style: gable, ridge: side to side, steep: no, eaves: above the walls}

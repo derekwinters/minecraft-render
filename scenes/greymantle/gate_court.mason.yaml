@@ -9,11 +9,27 @@
 # Written from gate_court.mason by `python -m blockrender.mason to-yaml`.
 theme: greymantle
 site: 1x1 chunks                     # one plot, 16 x 16
-yard: grass, gravel lane 2 wide      # the ward pad's grass inside its 2-block lane
-paths: 4 wide, dirt path, back 6 from left   # route [6, 4, 4, 12]: x 6..9 from the gate back to the lane
-lantern posts: at 3 and 12 from left, at 5 and 12 from front   # posts (3, 5), (12, 5), (3, 12), (12, 12)
+yard:                                # the ward pad's grass inside its 2-block lane
+  block: grass
+  lane: {block: gravel, wide: 2}
+paths:                               # route [6, 4, 4, 12]: x 6..9 from the gate back to the lane
+  wide: 4
+  block: dirt path
+  routes:
+    - back: 6
+lantern posts:                       # posts (3, 5), (12, 5), (3, 12), (12, 12)
+  left: [3, 12]
+  front: [5, 12]
 # fountain [10, 13, 6, 9]: the wall role's rim, accent_a slab coping
-fountain: 4 wide, 4 deep, 10 from left, 6 from front, stone bricks, polished diorite coping
+fountain:
+  wide: 4
+  deep: 4
+  left: 10
+  front: 6
+  block: stone bricks
+  coping: polished diorite
 stores:
-  - 2 wide, 3 deep, 2 from left, 8 from front, barrels and hay   # stores (2, 8, ['Bh', 'hb', 'B.'])
-  - 2 wide, 2 deep, 12 from left, 10 from front, barrels and hay   # stores (12, 10, ['bB', 'hH'])
+    # stores (2, 8, ['Bh', 'hb', 'B.'])
+  - {wide: 2, deep: 3, left: 2, front: 8, goods: barrels and hay}
+    # stores (12, 10, ['bB', 'hH'])
+  - {wide: 2, deep: 2, left: 12, front: 10, goods: barrels and hay}

@@ -9,7 +9,9 @@
 # Written from apothecary.mason by `python -m blockrender.mason to-yaml`.
 theme: greymantle
 site: 1x1 chunks                     # PLOT 16: one plot
-yard: grass, gravel lane 2 wide      # BORDER 2 of gravel lane, the lawn on the usable 12 x 12
+yard:                                # BORDER 2 of gravel lane, the lawn on the usable 12 x 12
+  block: grass
+  lane: {block: gravel, wide: 2}
 
 buildings:
   - name: house
@@ -18,17 +20,23 @@ buildings:
     corners: polished andesite       # the range's quoins
     door: front                      # DOOR_X 6, the theme's dark oak
     # WIN_FRONT x 4 and 8, WIN_WEST z 5, WIN_ROWS y 94..95: 2 tall (step 120)
-    windows: 2 tall, front at 1 and 5, left at 2
+    windows:
+      tall: 2
+      front: [1, 5]
+      left: [2]
     # solid under its slopes (step 115); HIP_OVERHANG 1, HIP_RINGS 3: the ridge at y 100
-    roof: hip, deepslate tiles, not steep, solid
+    roof: {style: hip, block: deepslate tiles, steep: no, solid: yes}
 
   - name: kiln
     # DRUM_ROWS 7 wide; STILL_ROWS 4 (y 93..96), DRY_ROWS 5 (y 98..102)
-    box: 7 wide, 7 deep, 4 tall, 5 tall at the top
+    box: {wide: 7, deep: 7, tall: 4, tall at the top: 5}
     plan: round                      # DRUM_ROWS 3, 5, 7, 7, 7, 5, 3
-    at: {left: 6, front: 7}          # KX, KZ 9, 10: the drum x 6..12, z 7..13, its front the range's back wall
-    storeys: 2                       # the stillroom, and the drying floor at F_DRY 98 on its slats (y 97)
+    # KX, KZ 9, 10: the drum x 6..12, z 7..13, its front the range's back wall
+    at: {left: 6, front: 7}
+    # the stillroom, and the drying floor at F_DRY 98 on its slats (y 97)
+    storeys: 2
     walls: deepslate brick band at the top   # the deepslate brick ring at DRUM_TOP, y 102
     floor: spruce                    # the drying floor's slats
-    door: front, 1 left of the middle   # KILN_DOOR (8, 7): the doorway from the range
-    roof: spire, deepslate tiles, flush   # CONE: from the drum's wall (no eave), y 103 up
+    door: {wall: front, move: 1 left}   # KILN_DOOR (8, 7): the doorway from the range
+    # CONE: from the drum's wall (no eave), y 103 up
+    roof: {style: spire, block: deepslate tiles, flush: yes}

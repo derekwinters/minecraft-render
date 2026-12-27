@@ -14,23 +14,46 @@ site: 1x1 chunks                     # one 16 x 16 plot
 buildings:
   - name: house
     at: {left: 4, front: 3}          # offset (4, 3)
-    box: {wide: 8, deep: 10, tall: 4}   # width 8, depth 10; storey 6: 4 clear rows under each 2-thick slab
+    # width 8, depth 10; storey 6: 4 clear rows under each 2-thick slab
+    box: {wide: 8, deep: 10, tall: 4}
     storeys: 4                       # storeys 4: walking levels y 0, 6, 12, 18
-    # the crown: the top crown_rows 2 (y 22..23) in accent A over the accent B corbel course (y 21); the
-    # turrets' heads too
-    walls: polished diorite band 2 high at the top, on deepslate brick corbels
-    # ground_floor's smooth stone; floor_slab 2, the floor role (stone bricks); the garret floor = the crown
-    # rows (y 22..23)
-    floor: smooth stone, stone bricks upstairs, 2 thick, under the roof
+    # the crown: the top crown_rows 2 (y 22..23) in accent A over the accent B corbel course (y 21);
+    # the turrets' heads too
+    walls:
+      band: {block: polished diorite, high: 2, at: the top}
+      corbels: deepslate brick
+    # ground_floor's smooth stone; floor_slab 2, the floor role (stone bricks); the garret floor =
+    # the crown rows (y 22..23)
+    floor:
+      block: smooth stone
+      upstairs: stone bricks
+      thick: 2
+      under the roof: yes
     # accent A quoins (light colourway), long and short, quoin_rows 3 each
-    corners: polished diorite, quoins 3 high
-    door: front, 2 wide              # door '-z': x 7..8, the theme's dark oak
-    # win_h 2 from win_up 1: the sides flank the breast (z 6, 9) on every storey; front and back x 6, 9
-    # upstairs (step 120); the ground floor's open slits glazed
-    windows: 2 tall, none at the front, none at the back, each side at 3 and 6, front at 2 and 5 upstairs, back at 2 and 5 upstairs
+    corners: {block: polished diorite, quoins: 3 high}
+    door: {wall: front, wide: 2}     # door '-z': x 7..8, the theme's dark oak
+    # win_h 2 from win_up 1: the sides flank the breast (z 6, 9) on every storey; front and back x
+    # 6, 9 upstairs (step 120); the ground floor's open slits glazed
+    windows:
+      tall: 2
+      front: none
+      back: none
+      each side: [3, 6]
+      front upstairs: [2, 5]
+      back upstairs: [2, 5]
     # steep_gable along z (axis), no eaves or verge, crow = wall; the theme's steep slate
-    roof: gable, flush, crow-stepped
+    roof: {style: gable, flush: yes, crow-stepped: yes}
     # turrets fl, fr, bl: turret 3, turret_h 6 from top - 3, accent B corbels, slate spires
-    tower: front left, front right and back left, 3 wide, 6 tall, corbelled on deepslate bricks, spire
+    tower:
+      where: front left, front right and back left
+      wide: 3
+      tall: 6
+      corbelled: on deepslate bricks
+      spire: yes
     # chimney_w 2: the stack over the breast in the +x wall (x 10, z 7..8)
-    chimney: inside, right, 2 wide, stone bricks, capped
+    chimney:
+      inside: yes
+      where: right
+      wide: 2
+      block: stone bricks
+      capped: yes

@@ -11,7 +11,32 @@
 # on each line.
 # Written from food_farm.mason by `python -m blockrender.mason to-yaml`.
 site: 3x1 chunks                     # FARM_W 48, FARM_D 16: the 1 x 3 chunk strip
-# FENCE_Z 1, FENCE_X 1; GATE_X 23..24
-yard: gravel, 1 in from the edge, oak fence along the front and left, gate 2 wide, 23 from left
+yard:                                # FENCE_Z 1, FENCE_X 1; GATE_X 23..24
+  block: gravel
+  in from the edge: 1
+  fence: {block: oak, along: front and left}
+  gate: 2 wide
+  left: 23
 # PLOT_W 2, PLOT_L 8, PLOT_Z 4..11; COLS, PLOTS in order (dye flowers as poppies)
-plots: 2 wide, 8 deep, 3 from left, 4 from front, a path every 4 plots, sugar cane, cactus, wheat, carrots, potatoes, beetroot, torchflower, pitcher plant, pumpkins, melons, poppy, nether wart, mushrooms, cocoa, bamboo
+plots:
+  wide: 2
+  deep: 8
+  left: 3
+  front: 4
+  path every: 4
+  crops:
+    - sugar cane
+    - cactus
+    - wheat
+    - carrots
+    - potatoes
+    - beetroot
+    - torchflower
+    - pitcher plant
+    - pumpkins
+    - melons
+    - poppy
+    - nether wart
+    - mushrooms
+    - cocoa
+    - bamboo

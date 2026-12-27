@@ -8,20 +8,30 @@
 # Written from nether_portal.mason by `python -m blockrender.mason to-yaml`.
 theme: greymantle
 site: 1x1 chunks                     # PLOT 16: one 16 x 16 plot
-# the dirt path ring on the plot edge (PATH_RING 1), grass inside it; the andesite path x 6..8 to the door
-yard: grass, 3 wide polished andesite path to the door, dirt path lane 1 wide
+# the dirt path ring on the plot edge (PATH_RING 1), grass inside it; the andesite path x 6..8 to
+# the door
+yard:
+  block: grass
+  path: 3 wide polished andesite path to the door
+  lane: {block: dirt path, wide: 1}
 
 buildings:
   - name: house
     at: {left: 3, front: 3}          # HX0 3, HZ0 3
     # hall HX0..HX1 3..11, HZ0..HZ1 3..8; WALL_TOP 6 and the plate under the roof at y 7 (ROOF_Y)
     box: {wide: 9, deep: 6, tall: 8}
-    # bay BX0..BX1 4..10, BZ0..BZ1 8..12 (front wall the hall's back wall); BAY_TOP 9 and the plate at y 10
-    wing: back, 7 wide, 4 deep, 11 tall
+    # bay BX0..BX1 4..10, BZ0..BZ1 8..12 (front wall the hall's back wall); BAY_TOP 9 and the plate
+    # at y 10
+    wing: {wall: back, wide: 7, deep: 4, tall: 11}
     # the vault on the plot edge, 4 clear rows (VAULT_DEPTH 6: 4 clear over a 2-thick slab)
-    cellar: 4 tall, under the whole site, deepslate bricks
+    cellar: {tall: 4, under the whole site: yes, block: deepslate bricks}
     corners: polished diorite        # diorite quoins on every corner (accent A)
     door: front                      # MID x 7, the theme's dark oak
     # FRONT_WIN_XS 4, 10; SIDE_WIN_ZS 5, 6; WIN_Y 2, WIN_H 2 (steps 120, 121)
-    windows: 2 tall, 2 up, front at 1 and 7, each side at 2 and 3
-    roof: gable, not steep           # 45 degree deepslate-tile gables, OVERHANG 1 (the theme's slate)
+    windows:
+      tall: 2
+      up: 2
+      front: [1, 7]
+      each side: [2, 3]
+    # 45 degree deepslate-tile gables, OVERHANG 1 (the theme's slate)
+    roof: {style: gable, steep: no}

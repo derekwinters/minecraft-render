@@ -210,7 +210,53 @@ buildings:
   colon on a Mason line, so every word works: `roof: gable, oak, steep`.
   A word's other names work too (`doors:`, `stories:`), and `_` may stand
   for a space (`open_to:`).
-- A few words also take a short mapping, turned into that same text:
+- Every word with parts also takes a mapping of them, one key a part, in
+  the order the line says them: the same line, structured. A key is the
+  part's own Mason words (`per wall`, `tall`, `belfry sills`, `topped
+  with`) and its value the rest of the part: a number (`tall: 2` is `2
+  tall`), a block or other words (`coping: polished diorite` is `polished
+  diorite coping`), `yes` or `no` for a mark (`steep: no` is `not
+  steep`), a list for numbers or blocks in turn (`front: [3, 8]` is
+  `front at 3 and 8`, `topped with: [iron blocks, beacons]` is `topped
+  with iron blocks then beacons`), and a short mapping for a part with
+  two numbers (`belfry: {wide: 2, tall: 8}` is `belfry openings 2 wide by
+  8 tall`). A path's routes are a list, each its `start` and the legs
+  `then` after it:
+
+  ```yaml
+  paths:
+    wide: 5
+    block: polished andesite
+    routes:
+      - start: {left: 22, front: 36}
+        then: [10 to the right, rising 3, 6 to the back right]
+      - across: 14
+  buildings:
+    - box: {wide: 24, deep: 24, tall: 10}
+      windows:
+        tall: 2
+        front: none
+        left: [3]
+        front upstairs: 1
+      roof:
+        style: flat
+        block: stone bricks
+        parapet: yes
+        crenellated: yes
+        spire: yes
+        drum: 14
+        belfry: {wide: 2, tall: 8}
+        belfry sills: polished diorite
+        stages: {count: 4, rows: 3}
+        topped with: [iron blocks, beacons]
+  ```
+
+  The mapping is read as the very Mason line it lists (`roof: flat, stone
+  bricks, parapet, crenellated, spire, drum 14 tall, ...`), so it builds
+  and labels as that line does. The keys of every word are in
+  `blockrender/mason/yaml_parts.py` (`PARTS`); a key a word doesn't have
+  is a mistake, with the nearest key it does. The older short mappings
+  below still read:
 
   | Word | Mapping | Same as |
   |---|---|---|
@@ -252,8 +298,9 @@ buildings:
   ("Errors", below).
 - Mason reads only a small part of YAML, with no library: `key: value`
   lines, lists of `- ` items, `{ }` and `[ ]` of plain values on one line,
-  `#` notes, and values plain or in quotes. Anchors, tags, text over
-  several lines (`|`, `>`) and tabs are refused. A value with `: ` or ` #`
+  `#` notes, values plain or in quotes, and a long value folded (`key: >`,
+  its words on the lines indented under it, joined with spaces). Anchors,
+  tags, `|` text and tabs are refused. A value with `: ` or ` #`
   in it goes in quotes; a comma inside `{ }` too.
 - `swap:` takes a mapping of each block to what it becomes, `swap:
   {white concrete: pale oak, oak: spruce}`, or a list of swaps, `swap:
@@ -261,10 +308,12 @@ buildings:
 - `python -m blockrender.mason to-yaml house.mason` prints a Mason file's
   YAML form (`-o house.mason.yaml` writes it): the note at its top kept,
   then a line `# Written from house.mason by ...to-yaml`; each line's note
-  after its key (over it when the two would run past 110 columns), a note
-  on lines of its own over the key that follows it; a plain `box:` and
-  `at:` as their mappings (`{wide: 7, deep: 5, tall: 4}`, `{left: 2,
-  front: 3}`); a blank line between the buildings. Every `.mason` file in
+  after its key (over it when the two would run past 100 columns), a note
+  on lines of its own over the key that follows it; each value of two
+  parts or more as its mapping, on one line when it fits (`box: {wide: 7,
+  deep: 5, tall: 4}`), else a part a line, and a value of one part (or one
+  whose parts don't all have keys) as its text, folded when too long; no
+  line past 100 columns; a blank line between the buildings. Every `.mason` file in
   the repo converts to a YAML file that builds the same blocks
   (`tests/test_mason_yaml.py`).
 - `python -m blockrender.mason to-yaml --check <files-or-folders>` writes

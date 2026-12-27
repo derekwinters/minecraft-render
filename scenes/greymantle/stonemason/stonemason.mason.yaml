@@ -17,11 +17,17 @@ buildings:
     at: {left: 2, front: 2}          # building_x and building_z 2..13
     box: {wide: 12, deep: 12, tall: 4}   # 12 x 12; walls to y 3 (p.clear - 1)
     # vault_ring 0..15 of vault_wall; storey_clear 4 clear rows
-    cellar: 4 tall, under the whole site, deepslate bricks
+    cellar: {tall: 4, under the whole site: yes, block: deepslate bricks}
     corners: polished diorite        # accent A corner quoins (light colourway)
     floor: spruce                    # timber planks over the vault's ceiling
-    door: front, 2 wide              # door_x 7..8, the theme's dark oak
-    # window_x 4, 11; the back also at door_x 7, 8; window_side_z 5, 10; window_left_z 4, 6 (step 120)
-    windows: 2 tall, front at 2 and 9, back at 2, 5, 6 and 9, left at 2 and 4, right at 3 and 8
+    door: {wall: front, wide: 2}     # door_x 7..8, the theme's dark oak
+    # window_x 4, 11; the back also at door_x 7, 8; window_side_z 5, 10; window_left_z 4, 6 (step
+    # 120)
+    windows:
+      tall: 2
+      front: [2, 9]
+      back: [2, 5, 6, 9]
+      left: [2, 4]
+      right: [3, 8]
     # steep slate gable along x (the theme's), roof_eaves 1 over the front and back only
-    roof: gable, ridge side to side, flush at the sides
+    roof: {style: gable, ridge: side to side, flush: at the sides}

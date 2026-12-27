@@ -15,19 +15,36 @@ site: 1x1 chunks                     # one 16 x 16 plot
 buildings:
   - name: house
     at: {left: 2, front: 2}          # body_x 2..13, body_z 2..13
-    box: {wide: 12, deep: 12, tall: 4}   # body_x, body_z; storey 6: 4 clear rows under each 2-thick slab
+    # body_x, body_z; storey 6: 4 clear rows under each 2-thick slab
+    box: {wide: 12, deep: 12, tall: 4}
     storeys: 2                       # storeys 2: the cauldron hall and the gallery (walks at y 6)
     # accent A at the upper slab, both rows (y 4..5); accent B eaves course (y 11)
     walls: polished diorite band at the upper floor, deepslate brick band at the top
     corners: stone bricks            # no posts: the stone walls run round the corners
-    # the floor role at y -1; the upper slab (y 4..5) under the gallery's dripstone finish; the roof deck (y
-    # 10..11), 2 thick (USER)
-    floor: stone bricks, dripstone block upstairs, 2 thick, stone bricks under the roof
-    door: front, iron, 2 wide        # door_x 7..8: the iron double door
-    # ground_win_z 5 and 10; up_win_side z 4..6 and 10..11, up_win_fb x 7..8, each a pane at its block (step
-    # 120)
-    windows: iron bars, 2 tall, 2 on each side, each side at 2, 3, 4, 8 and 9 upstairs, front at 5 and 6 upstairs, back at 5 and 6 upstairs
-    roof: hip, flush, not steep      # roof_overhang 0: a flush hipped roof, 45 degrees
-    # vent_x 7..8 at the back (vent_z 11: a block further in); vent_top 18 (a row over the ridge, y 17), the
-    # cap row y 19
-    chimney: inside, back, stone bricks, 2 wide, capped, 1 above the ridge
+    # the floor role at y -1; the upper slab (y 4..5) under the gallery's dripstone finish; the roof
+    # deck (y 10..11), 2 thick (USER)
+    floor:
+      block: stone bricks
+      upstairs: dripstone block
+      thick: 2
+      under the roof: stone bricks
+    door: {wall: front, block: iron, wide: 2}   # door_x 7..8: the iron double door
+    # ground_win_z 5 and 10; up_win_side z 4..6 and 10..11, up_win_fb x 7..8, each a pane at its
+    # block (step 120)
+    windows:
+      block: iron bars
+      tall: 2
+      each side: 2
+      each side upstairs: [2, 3, 4, 8, 9]
+      front upstairs: [5, 6]
+      back upstairs: [5, 6]
+    roof: {style: hip, flush: yes, steep: no}   # roof_overhang 0: a flush hipped roof, 45 degrees
+    # vent_x 7..8 at the back (vent_z 11: a block further in); vent_top 18 (a row over the ridge, y
+    # 17), the cap row y 19
+    chimney:
+      inside: yes
+      where: back
+      block: stone bricks
+      wide: 2
+      capped: yes
+      above the ridge: 1

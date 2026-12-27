@@ -15,13 +15,26 @@ site: 1x1 chunks                     # one 16 x 16 plot
 buildings:
   - name: house
     at: {left: 3, front: 4}          # body_x 3..12; body_z 3..11, turned round: z 4..12
-    box: {wide: 10, deep: 9, tall: 6}   # body_x, body_z; wall_top 5: the base course y 0 and the walls y 1..5
+    # body_x, body_z; wall_top 5: the base course y 0 and the walls y 1..5
+    box: {wide: 10, deep: 9, tall: 6}
     corners: stone bricks            # no posts: the stone walls run round the corners
-    door: front, 2 wide              # door_x 7: a double door, x 7..8, the theme's dark oak
+    door: {wall: front, wide: 2}     # door_x 7: a double door, x 7..8, the theme's dark oak
     # front_windows 5 and 10; side_windows 8; y 2..3 (steps 120, 121); none in the forge wall
-    windows: 2 tall, 2 up, front at 2 and 7, each side at 4
-    # 45 degrees, the ridge along x on the centre row at y 10; no eaves (gable_profile over body_x, body_z)
-    roof: gable, not steep, flush
-    # the forge's stack inside against the forge wall (its hood, z 10..11; Greymantle 73), x 6..9 (flue_x 7..8
-    # and a block either side), over a fire; stack_over 1, then the slab cap (y 12)
-    chimney: inside, back, stone bricks, 4 wide, with a hearth, 1 above the ridge, capped
+    windows:
+      tall: 2
+      up: 2
+      front: [2, 7]
+      each side: [4]
+    # 45 degrees, the ridge along x on the centre row at y 10; no eaves (gable_profile over body_x,
+    # body_z)
+    roof: {style: gable, steep: no, flush: yes}
+    # the forge's stack inside against the forge wall (its hood, z 10..11; Greymantle 73), x 6..9
+    # (flue_x 7..8 and a block either side), over a fire; stack_over 1, then the slab cap (y 12)
+    chimney:
+      inside: yes
+      where: back
+      block: stone bricks
+      wide: 4
+      hearth: yes
+      above the ridge: 1
+      capped: yes

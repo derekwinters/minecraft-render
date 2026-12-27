@@ -9,7 +9,8 @@ one on a line of its own:
 
 the file, the line and column, the building, the key, what is wrong, and
 what is allowed or meant. The words, parts and styles it accepts are the
-ones the readers use (words.py, yaml_form.FORMS, roof.ROOF_STYLES); the
+ones the readers use (words.py, yaml_parts.PARTS, yaml_form.FORMS,
+roof.ROOF_STYLES); the
 value of each key is read by its word's own reader, so a file that builds
 passes the check unchanged. A YAML file that YAML itself can't read
 (a tab, a bad indent) stops at that line, as nothing after it can be
@@ -32,7 +33,7 @@ from .roof import ROOF_SAME_AS, ROOF_STYLES
 from .site import Against, ON_ROOF
 from .over import Over
 from .words import LINE_OF, PART_OF, REPEATS, SAME_AS, SHARED, WORDS, YAML_ENDINGS, _known, _named, add, lines
-from . import yaml_form
+from . import yaml_form, yaml_parts
 from .yaml_subset import Mapping, Scalar, Sequence, YamlError, load as load_yaml
 
 BUILDINGS = yaml_form.BUILDINGS
@@ -148,13 +149,25 @@ def _yaml_key(f, facts, k, v, building, top):
             f.add(k.line, whose, written, _unknown(written, top))
         return
     before = len(f.problems)
-    if isinstance(v, Mapping) and word in yaml_form.FORMS:
-        parts = yaml_form.FORMS[word][1]
+    mapped = LINE_OF.get(word, word)
+    if isinstance(v, Mapping) and (mapped in yaml_form.FORMS or yaml_parts.PARTS.get(mapped)):
+        new = yaml_parts.keys(mapped)
+        parts = list(dict.fromkeys([*new, *(yaml_form.FORMS[mapped][1] if mapped in yaml_form.FORMS else ())]))
         for pk, pv in v.items:
             part = yaml_form._key_text(pk)
+            group = yaml_parts.part(mapped, part)
             if part not in parts:
-                f.add(pk.line, whose, written, f"'{part}' is not a part of the {word} mapping."
-                      f"{_near(part, parts)} Its parts: {', '.join(parts)}", token=pk.text)
+                f.add(pk.line, whose, written, f"'{part}' is not a part of the {mapped} mapping."
+                      f"{_near(part, parts)} Its parts: {', '.join(new or parts)}", token=pk.text)
+            elif group is not None and group.group and isinstance(pv, Sequence):
+                inner = [q.key for q in group.group]
+                for item in pv.items:
+                    for ik, _ in item.items if isinstance(item, Mapping) else ():
+                        sub = yaml_form._key_text(ik)
+                        if sub not in inner:
+                            f.add(ik.line, whose, written, f"'{sub}' is not a part of the {mapped} "
+                                  f"{part.removesuffix('s')} mapping.{_near(sub, inner)} "
+                                  f"Its parts: {', '.join(inner)}", token=ik.text)
             elif (word, part) in NUMBERS and isinstance(pv, Scalar) and not re.fullmatch(r'\d+', pv.text.strip()):
                 f.add(pk.line, whose, written, f"'{part}:' is a number of blocks, like '{part}: 7', "
                       f"not '{pv.text.strip()}'", token=pk.text)

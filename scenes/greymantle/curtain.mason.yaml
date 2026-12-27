@@ -17,21 +17,46 @@ site: 6x6 chunks                     # ward 1's frame: the ring x and z 22..89, 
 buildings:
   - name: house
     at: {left: 22, front: 22}        # the ring's field face, design x 22, z 22
-    wall run: 68 wide, 68 deep, 4 thick, 6 tall   # wall_thick 4; walk at g + 6 (walk_storeys 1 x storey 6)
-    # the "buttressed" variant's buttresses (spacing 8, heights 5 and 2) and its plinth (rows 1: a row and its
-    # stair)
-    walls: buttresses every 8, battered
-    # floor_slab 2, the floor role's stone: the towers' floors meet the walk, their decks under the merlons
-    floor: stone bricks, stone bricks upstairs, 2 thick
+    # wall_thick 4; walk at g + 6 (walk_storeys 1 x storey 6)
+    wall run: {wide: 68, deep: 68, thick: 4, tall: 6}
+    # the "buttressed" variant's buttresses (spacing 8, heights 5 and 2) and its plinth (rows 1: a
+    # row and its stair)
+    walls: {buttresses: every 8, battered: yes}
+    # floor_slab 2, the floor role's stone: the towers' floors meet the walk, their decks under the
+    # merlons
+    floor: {block: stone bricks, upstairs: stone bricks, thick: 2}
     # corbelled_parapet; the merlons on the world's even columns (step 116); rail_row 3; the coping
     # (accent_a_slab) on merlons and crenels
-    walk: crenellated, merlons on even blocks, corbelled 1 out, railed, polished diorite coping
+    walk:
+      crenellated: yes
+      merlons: even
+      corbelled: 1 out
+      railed: yes
+      coping: polished diorite
     tower:
-    # the corner towers, design -2..5 on each side; their base batter, a stair ring; the merlon caps
-    # (accent_a_slab, polished diorite on these two)
-      - front left and back right, 8 wide, 2 storeys, standing 2 out, crenellated, polished diorite coping, battered 1 high
-    # the seam towers on the middle seams, their merlon caps (trim_slab)
-      - left, back and right, 4 wide, 2 storeys, standing 2 out, crenellated, stone brick coping
-    # the other two corner towers, their merlon caps deepslate brick (the ward's accent_a there)
-      - front right and back left, 8 wide, 2 storeys, standing 2 out, crenellated, deepslate brick coping, battered 1 high
-    passage: 4 wide, 4 tall, arched, 8 right of the middle   # where the gatehouse's passage goes (x 62..65)
+        # the corner towers, design -2..5 on each side; their base batter, a stair ring; the merlon
+        # caps (accent_a_slab, polished diorite on these two)
+      - where: front left and back right
+        wide: 8
+        storeys: 2
+        standing out: 2
+        crenellated: yes
+        coping: polished diorite
+        battered: 1 high
+        # the seam towers on the middle seams, their merlon caps (trim_slab)
+      - where: left, back and right
+        wide: 4
+        storeys: 2
+        standing out: 2
+        crenellated: yes
+        coping: stone brick
+        # the other two corner towers, their merlon caps deepslate brick (the ward's accent_a there)
+      - where: front right and back left
+        wide: 8
+        storeys: 2
+        standing out: 2
+        crenellated: yes
+        coping: deepslate brick
+        battered: 1 high
+    # where the gatehouse's passage goes (x 62..65)
+    passage: {wide: 4, tall: 4, arched: yes, move: 8 right}

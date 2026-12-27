@@ -13,24 +13,32 @@ site: 1x1 chunks                     # PLOT 16: one plot
 buildings:
   - name: house
     at: {left: 3, front: 3}          # the base x 3..11, z 3..11 round XC, ZC
-    box: {wide: 9, deep: 9, tall: 4}   # R_BASE 4; CLEAR 4 rows on each SLAB 2 floor (6 floor to floor)
-    plan: round                      # BASE_CHAMFER 2: rows 5, 7, 9, 9, 9, 7, 5 (R_LOW, R_HIGH, CHAMFER 1: 7 and 5 round)
+    # R_BASE 4; CLEAR 4 rows on each SLAB 2 floor (6 floor to floor)
+    box: {wide: 9, deep: 9, tall: 4}
+    # BASE_CHAMFER 2: rows 5, 7, 9, 9, 9, 7, 5 (R_LOW, R_HIGH, CHAMFER 1: 7 and 5 round)
+    plan: round
     # F0, F1, F2 (Y 94, 100, 106): the base, the milling storey 7 wide, the bin storey 5 wide
-    storeys: 3, set back 1 every storey
+    storeys: {count: 3, set back: 1 every storey}
     raised: 1 block                  # PODIUM 1: the base's floor a step up off the grass
     # the base's cobblestone, the tower's stone bricks (weathered, the theme's)
-    walls: cobblestone, stone bricks upstairs, no foot
-    floor: spruce, 2 thick, dark oak under the roof   # SLAB 2; the cap floor over the curb (Y 110..111)
+    walls: {block: cobblestone, upstairs: stone bricks, foot: none}
+    # SLAB 2; the cap floor over the curb (Y 110..111)
+    floor: {block: spruce, thick: 2, under the roof: dark oak}
     door: front                      # FRONT_DOOR (7, 3), on the lane side
-    windows: 1 per wall, glass panes, 2 tall   # BASE_WINDOWS and the tower's panes on the four faces, 2 high
-    roof: flat, dark oak             # the cap's deck on the curb
+    # BASE_WINDOWS and the tower's panes on the four faces, 2 high
+    windows: {per wall: 1, block: glass panes, tall: 2}
+    roof: {style: flat, block: dark oak}   # the cap's deck on the curb
 
   - name: cap
     # CAP x 5..9 (the Python's 6 deep: Mason's stands within the deck); CAP_WALL_TOP: Y 112..114
     box: {wide: 5, deep: 5, tall: 3}
     at: on the roof                  # on the curb, turning in the real thing
-    walls: dark oak planks, no foot, not weathered   # cap_wall
+    walls: {block: dark oak planks, foot: none, weathered: no}   # cap_wall
     corners: dark oak logs           # cap_post
     floor: spruce                    # cap_floor: the spruce deck on the curb
-    windows: 1 on the left, 1 on the right   # CAP_WINDOWS: a pane in each side
-    roof: gable, deepslate tiles, not steep, ridge front to back   # RIDGE Y 117, eaves Y 114
+    windows: {left: 1, right: 1}     # CAP_WINDOWS: a pane in each side
+    roof:                            # RIDGE Y 117, eaves Y 114
+      style: gable
+      block: deepslate tiles
+      steep: no
+      ridge: front to back

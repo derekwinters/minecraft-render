@@ -52,11 +52,11 @@ class Step120AtChosenBlocks(unittest.TestCase):
         self.assertEqual(up, [3, 4, 7, 8])                           # pairs at 3 and 7 upstairs
 
     def test_yaml_mapping_text(self):
-        for mapping, text in (('{front: [3, 8], back: [5], tall: 2}', '2 tall, front at 3 and 8, back at 5'),
-                              ('{front: 2, up: 2}', '2 up, 2 at the front'),
+        for mapping, text in (('{front: [3, 8], back: [5], tall: 2}', 'front at 3 and 8, back at 5, 2 tall'),
+                              ('{front: 2, up: 2}', '2 at the front, 2 up'),
                               ('{front: [3, 8], front rows: [1, 9]}', 'front at 3 and 8 at rows 1 and 9'),
                               ('{left rows: [2, 7], per wall: 1}', '1 per wall, left at rows 2 and 7'),
-                              ('{between the columns: yes, tall: 2}', '2 tall, between the columns'),
+                              ('{between the columns: yes, tall: 2}', 'between the columns, 2 tall'),
                               ('{towers: [6, 11], slits: yes, per wall: 1}',
                                '1 per wall, slits in the towers at rows 6 and 11'),
                               ('{per wall: 1, front upstairs: [3, 7]}', '1 per wall, front at 3 and 7 upstairs')):

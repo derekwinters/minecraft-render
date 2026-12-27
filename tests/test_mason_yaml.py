@@ -18,6 +18,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
 from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E402
+from blockrender.mason.check import check_text                         # noqa: E402
 from blockrender.mason.__main__ import main as mason_main              # noqa: E402
 from blockrender.mason.words import parse                              # noqa: E402
 from blockrender.mason.yaml_form import WRITTEN, parse_yaml, to_yaml            # noqa: E402
@@ -172,7 +173,7 @@ class Reading(unittest.TestCase):
                 ('buildings:\n  - box: 7 wide, 5 deep, 4 tall\n    colour: red\n', 3, "unknown word 'colour'"),
                 ('buildings:\n  - box: 7 wide, 5 deep, 4 tall\n    roof: {style: gable, colour: red}\n', 3,
                  "'colour' is not a part of the roof mapping"),
-                ('buildings:\n  - box: 7 wide, 5 deep, 4 tall\n    chimney: {place: left}\n', 3, "write 'chimney:' as the text"),
+                ('buildings:\n  - box: 7 wide, 5 deep, 4 tall\n    plan: {shape: round}\n', 3, "write 'plan:' as the text"),
                 ('box: 7 wide, 5 deep, 4 tall\n', 1, "belongs to a building"),
                 ('buildings:\n  - box: 7 wide, 5 deep, 4 tall\n  - name: shed\n    site: 1x1 chunks\n', 4,
                  'once, at the top'),
@@ -309,7 +310,8 @@ class ToYamlCommand(unittest.TestCase):
 
     def test_quotes_what_needs_them(self):
         y = to_yaml('box: 7 wide, 5 deep, 4 tall\nroof: gable, oak\n')
-        self.assertIn('    roof: gable, oak\n', y)
+        self.assertIn('    roof: {style: gable, block: oak}\n', y)
+        self.assertNotIn('"', y)
 
     def test_box_and_at_as_their_mappings(self):
         y = to_yaml('box: 7 wide, 5 deep, 4 tall\nat: 2 from left, 3 from front\nshed box: 3 wide, 2 deep, 3 tall\n'
@@ -326,11 +328,11 @@ class ToYamlCommand(unittest.TestCase):
         self.assertTrue(y.startswith('# A house.\n# Written from h.mason by `python -m blockrender.mason to-yaml`.\n'
                                      'site: 1x1 chunks                     # one plot\n\nbuildings:\n'), y)
         self.assertIn('    box: {wide: 7, deep: 5, tall: 4}   # BODY_W 7\n    # the roof, from the Python\n'
-                      '    roof: gable, oak\n', y)
+                      '    roof: {style: gable, block: oak}\n', y)
         self.assertIn('\n  - name: shed\n    box: {wide: 3, deep: 2, tall: 3}   # SHED\n', y)
         self.assertIn('    # a long note', y)                         # too long to follow its key: over it
         self.assertIn('\n    windows: 2 per wall\n', y)
-        self.assertTrue(all(len(r) <= 110 for r in y.splitlines()))
+        self.assertTrue(all(len(r) <= 100 for r in y.splitlines()))
         self.assertTrue(y.endswith('\n\n# the end\n'))
         self.assertEqual(said(parse_yaml(y, 'h.mason.yaml')), said(parse(text, 'h.mason')))
 
@@ -366,3 +368,180 @@ class ToYamlCommand(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+BOX = '    box: {wide: 9, deep: 7, tall: 5}\n    storeys: 2\n'
+STRUCTURED = (   # (a word's Mason line, the same line as a YAML mapping of its parts)
+    ('walls: stone bricks, cobblestone 2 high at the foot, 3 thick, polished diorite band at the upper floor, '
+     'weathered',
+     'walls:\n  block: stone bricks\n  foot: cobblestone 2 high\n  thick: 3\n'
+     '  band: {block: polished diorite, at: the upper floor}\n  weathered: yes'),
+    ('corners: stone bricks, oak logs upstairs', 'corners: {block: stone bricks, upstairs: oak logs}'),
+    ('floor: spruce, 1 thick, stone bricks under the roof',
+     'floor: {block: spruce, thick: 1, under the roof: stone bricks}'),
+    ('door: front, oak, 2 wide, 1 left of the middle, arched',
+     'door: {wall: front, block: oak, wide: 2, move: 1 left, arched: yes}'),
+    ('windows: glass panes, 2 tall, front at 2 and 6, none at the back, 1 on the left, right at rows 1 and 3',
+     'windows:\n  block: glass panes\n  tall: 2\n  front: [2, 6]\n  back: none\n  left: 1\n'
+     '  right: {rows: [1, 3]}'),
+    ('roof: gable, oak, ridge front to back, not steep, flush at the sides',
+     'roof: {style: gable, block: oak, ridge: front to back, steep: no, flush: at the sides}'),
+    ('cellar: 3 tall, deepslate bricks', 'cellar: {tall: 3, block: deepslate bricks}'),
+    ('stairs: winding round a newel, stone bricks', 'stairs: {winding: round a newel, block: stone bricks}'),
+    ('chimney: left, bricks, 3 wide, with a hearth, 2 above the ridge, capped with deepslate bricks',
+     'chimney:\n  where: left\n  block: bricks\n  wide: 3\n  hearth: yes\n  above the ridge: 2\n'
+     '  capped: deepslate bricks'),
+    ('patio: front, 2 deep, birch, roofed with dark oak, 4 posts, railed',
+     'patio: {wall: front, deep: 2, block: birch, roofed: with dark oak, posts: 4, railed: yes}'),
+)
+TOP = (   # the same for the words said once for the site, at the top of the file
+    ('yard: grass, dirt path to the door, gravel lane 2 wide, oak fence along the front and left, gate',
+     'yard:\n  block: grass\n  path: dirt path to the door\n  lane: {block: gravel, wide: 2}\n'
+     '  fence: {block: oak, along: front and left}\n  gate: yes'),
+    ('paths: 3 wide, polished andesite, starting at 2 from left and 4 from front, then 6 to the right, rising 2, '
+     'then 3 to the back, across 12 from front',
+     'paths:\n  wide: 3\n  block: polished andesite\n  routes:\n    - start: {left: 2, front: 4}\n'
+     '      then: [6 to the right, rising 2, 3 to the back]\n    - across: 12'),
+    ('plots: 2 wide, 6 deep, 3 from left, 4 from front, a path every 4 plots, wheat, carrots',
+     'plots:\n  wide: 2\n  deep: 6\n  left: 3\n  front: 4\n  path every: 4\n  crops: [wheat, carrots]'),
+    ('pens: 7 wide, 4, 5 and 6 deep, 4 from left, 5 from front, gates on the left',
+     'pens: {wide: 7, deep: [4, 5, 6], left: 4, front: 5, gates: left}'),
+    ('trees: oak, 6 from left, 17 from front, seed 3', 'trees: {kind: oak, left: 6, front: 17, seed: 3}'),
+)
+
+
+def _yaml_of(line, top=False):
+    word, rest = line.split(':', 1)
+    return rest if top else '    ' + rest.replace('\n', '\n    ')
+
+
+class Structured(unittest.TestCase):
+    """The structured YAML form: each word's value a mapping of its line's
+    parts (yaml_parts.PARTS), read as the very Mason text it lists."""
+
+    def test_each_word_reads_as_its_line(self):
+        for line, mapping in STRUCTURED:
+            with self.subTest(line):
+                y = 'site: 1x1 chunks\nbuildings:\n  - name: house\n' + BOX + '    ' + mapping.replace('\n', '\n    ') + '\n'
+                m = 'site: 1x1 chunks\nbox: 9 wide, 7 deep, 5 tall\nstoreys: 2\n' + line + '\n'
+                self.assertEqual(said(parse_yaml(y, 'h.mason.yaml')), said(parse(m, 'h.mason')))
+                self.assertEqual(blocks(compile_text(y, 'h.mason.yaml')), blocks(compile_text(m, 'h.mason')))
+
+    def test_each_site_word_reads_as_its_line(self):
+        for line, mapping in TOP:
+            with self.subTest(line):
+                y = 'site: 1x1 chunks\n' + mapping + '\nbuildings:\n  - name: house\n' + BOX
+                m = 'site: 1x1 chunks\n' + line + '\nbox: 9 wide, 7 deep, 5 tall\nstoreys: 2\n'
+                self.assertEqual(said(parse_yaml(y, 'h.mason.yaml')), said(parse(m, 'h.mason')))
+
+    def test_to_yaml_writes_these_mappings(self):
+        """to-yaml splits each line into the parts above (on one line or a
+        part a line, as fits)."""
+        from blockrender.mason.yaml_form import _plain
+        for line, mapping in STRUCTURED + TOP:
+            word, value = line.split(': ', 1)
+            if ', ' not in value or word == 'paths':
+                continue
+            with self.subTest(line):
+                got = load(to_yaml(line + '\n'))
+                got = got.items[0][1] if word in ('yard', 'plots', 'pens', 'trees') else \
+                    got.items[0][1].items[0].items[1][1]
+                self.assertEqual(_plain('', got, word), _plain('', load(mapping).items[0][1], word))
+
+    def test_the_keep_roof_and_a_tower_list(self):
+        from blockrender.mason.yaml_parts import split
+        roof = ('flat, stone bricks, parapet, crenellated, polished diorite coping, spire, drum 14 tall, 2 thick, '
+                'belfry openings 2 wide by 8 tall, polished diorite belfry sills, solid, in 4 stages of 3 rows, '
+                'topped with iron blocks then beacons')
+        self.assertEqual(dict(split('roof', roof)), {
+            'style': 'flat', 'block': 'stone bricks', 'parapet': 'yes', 'crenellated': 'yes',
+            'coping': 'polished diorite', 'spire': 'yes', 'drum': '14', 'thick': '2',
+            'belfry': {'wide': '2', 'tall': '8'}, 'belfry sills': 'polished diorite', 'solid': 'yes',
+            'stages': {'count': '4', 'rows': '3'}, 'topped with': ['iron blocks', 'beacons']})
+        y = to_yaml('box: 9 wide, 9 deep, 5 tall\ntower: front left, 3 wide, 3 storeys, crenellated\n'
+                    'tower: back right, 2 wide, 2 storeys\n')
+        self.assertIn('    tower:\n      - {where: front left, wide: 3, storeys: 3, crenellated: yes}\n'
+                      '      - {where: back right, wide: 2, storeys: 2}\n', y)
+
+    def test_a_line_that_does_not_split_stays_text(self):
+        from blockrender.mason.yaml_parts import split
+        self.assertIsNone(split('roof', 'flat, oak, crenellated parapet, a deepslate tile spire'))
+        self.assertIsNone(split('roof', 'gable, oak, oak'))            # a key said twice
+        roof = 'flat, oak, crenellated parapet, a deepslate tile spire'
+        self.assertIn(f'    roof: {roof}\n', to_yaml(f'box: 9 wide, 9 deep, 5 tall\nroof: {roof}\n'))
+
+    def test_a_misspelled_part(self):
+        for text, line, part, near in (
+                ('buildings:\n  - box: {wide: 7, deep: 5, tall: 4}\n    windows: {per wal: 2}\n', 3, 'per wal',
+                 'per wall'),
+                ('buildings:\n  - box: 7 wide, 5 deep, 4 tall\n    roof:\n      style: gable\n'
+                 '      topped wiht: [beacons]\n', 5, 'topped wiht', 'topped with'),
+                ('paths:\n  wide: 3\n  routes:\n    - strat: {left: 2, front: 2}\n', 4, 'strat', 'start')):
+            with self.subTest(part):
+                with self.assertRaises(MasonError) as cm:
+                    parse_yaml(text, 'h.mason.yaml')
+                self.assertTrue(str(cm.exception).startswith(f'h.mason.yaml:{line}: '), str(cm.exception))
+                self.assertIn(f"'{part}' is not a part of", str(cm.exception))
+                self.assertIn(f"Did you mean '{near}'?", str(cm.exception))
+                problems = check_text(text, 'h.mason.yaml')
+                self.assertEqual([(p.line, near in p.msg) for p in problems], [(line, True)], problems)
+
+    def test_a_value_its_part_does_not_take(self):
+        for value, msg in (('{above the ridge: lots}', "'above the ridge:' in the chimney mapping doesn't read: "
+                                                         "write it like 'above the ridge: 2'"),
+                           ('{wide: [2, 3]}', "'wide:' in the chimney mapping is one value, not a list")):
+            with self.subTest(value), self.assertRaises(MasonError) as cm:
+                parse_yaml(f'buildings:\n  - box: 7 wide, 5 deep, 4 tall\n    chimney: {value}\n', 'h.mason.yaml')
+            self.assertIn(msg, str(cm.exception))
+
+    def test_folded_values(self):
+        from blockrender.mason.yaml_form import WIDE, _value_rows
+        self.assertEqual(load('a: >\n  one two\n  three   # a note\nb: 2\n').items[0][1].text, 'one two three')
+        with self.assertRaises(YamlError):
+            load('a: >\nb: 2\n')
+        text = ', '.join(['a deepslate tile spire'] * 8)             # parts no key takes: written as text
+        rows = _value_rows('roof', 'roof', text, 4)
+        self.assertEqual(rows[0], 'roof: >')
+        self.assertTrue(all(4 + len(r) <= WIDE for r in rows))
+        self.assertEqual(load('\n'.join(rows) + '\n').items[0][1].text, text)
+
+    def test_every_line_splits_back_to_itself(self):
+        """Every multi-part line in the repo that splits into parts gives
+        back its very text; every greymantle one splits."""
+        from blockrender.mason.yaml_parts import PARTS, split, text_of
+        unsplit = []
+        for path in EVERY:
+            for name, mine in parse(open(path, encoding='utf-8').read(), path).items():
+                for key, (_, _, value, _) in mine.items():
+                    word = key.rsplit(' ', 1)[0] if key.split(' ')[-1].isdigit() else key
+                    if word not in PARTS or ', ' not in value:
+                        continue
+                    got = split(word, value)
+                    if got is None:
+                        unsplit.append((path, word, value))
+                    else:
+                        self.assertEqual(text_of(word, got), value)
+        self.assertFalse([u for u in unsplit if f'{os.sep}greymantle{os.sep}' in u[0]])
+        self.assertLess(len(unsplit), 5, unsplit)
+
+    def test_twins_lines_are_short_and_unquoted(self):
+        for path in TWINS:
+            y = open(path + '.yaml', encoding='utf-8').read()
+            if WRITTEN not in y or f'{os.sep}greymantle{os.sep}' not in path:
+                continue
+            with self.subTest(os.path.relpath(path, ROOT)):
+                self.assertTrue(all(len(r) <= 100 for r in y.splitlines()))
+                self.assertFalse([r for r in y.splitlines() if '"' in r.split('#', 1)[0]])
+
+    def test_the_docs_structured_example_reads(self):
+        """docs/tools/mason.md's structured example: read as its Mason lines."""
+        text = open(os.path.join(ROOT, 'docs', 'tools', 'mason.md'), encoding='utf-8').read()
+        block = text.split('one key a part, in\n  the order the line says them', 1)[1].split('```yaml\n', 1)[1]
+        example = '\n'.join(r[2:] for r in block.split('```', 1)[0].splitlines()) + '\n'
+        facts = parse_yaml(example, 'docs.mason.yaml')
+        self.assertEqual(facts['']['paths'][2], '5 wide, polished andesite, starting at 22 from left and 36 from '
+                         'front, then 10 to the right, rising 3, then 6 to the back right, across 14 from front')
+        self.assertEqual(facts['']['roof'][2], 'flat, stone bricks, parapet, crenellated, spire, drum 14 tall, '
+                         'belfry openings 2 wide by 8 tall, polished diorite belfry sills, in 4 stages of 3 rows, '
+                         'topped with iron blocks then beacons')
+        self.assertEqual(facts['']['windows'][2], '2 tall, none at the front, left at 3, 1 at the front upstairs')

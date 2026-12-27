@@ -18,28 +18,50 @@ site: 3x2 chunks
 
 buildings:
   - name: house
-    at: {left: 18, front: 13}        # the body x 58..69, z 21..27 in the ward's frame, less 40 and 8
+    # the body x 58..69, z 21..27 in the ward's frame, less 40 and 8
+    at: {left: 18, front: 13}
     box: {wide: 12, deep: 7, tall: 4}   # width 12, depth 7; storey_clear 4
     storeys: 2                       # storeys 2
     corners: stone bricks            # no posts: the castle's corners are its walls
-    floor: 2 thick, stone bricks under the roof   # floor_slab 2; the deck
-    passage: 4 wide, 4 tall, arched, portcullis   # opening 4 x 4, x 62..65; the arch's springers, the bars
-    # tower_width 3, tower_up_storeys 1; machicolation: corbels (accent_a_stairs) at TT, parapet TT + 1,
-    # merlons TT + 2
-    tower: the front corners, 3 wide, 3 storeys, standing out, 2 out at the front, flush at the sides, crenellated on polished diorite corbels
-    # the low hip roof of slate on the deck behind the towers, rings 12 x 6 and 10 x 4 from y 12, its top 8 x
-    # 2 at y 14 (step 126); the deck's machicolation: corbels at T, parapet T + 1 round the body and on past
-    # the towers, merlons T + 2
-    roof: flat, stone bricks, parapet on polished diorite corbels, crenellated, hip of deepslate tiles
+    floor: {thick: 2, under the roof: stone bricks}   # floor_slab 2; the deck
+    # opening 4 x 4, x 62..65; the arch's springers, the bars
+    passage: {wide: 4, tall: 4, arched: yes, portcullis: yes}
+    # tower_width 3, tower_up_storeys 1; machicolation: corbels (accent_a_stairs) at TT, parapet TT
+    # + 1, merlons TT + 2
+    tower:
+      where: the front corners
+      wide: 3
+      storeys: 3
+      standing out: yes
+      out at the front: 2
+      flush: at the sides
+      crenellated: on polished diorite corbels
+    # the low hip roof of slate on the deck behind the towers, rings 12 x 6 and 10 x 4 from y 12,
+    # its top 8 x 2 at y 14 (step 126); the deck's machicolation: corbels at T, parapet T + 1 round
+    # the body and on past the towers, merlons T + 2
+    roof:
+      style: flat
+      block: stone bricks
+      parapet: on polished diorite corbels
+      crenellated: yes
+      hip: deepslate tiles
 
   - name: left curtain
-    wall run: 6 long, 4 thick, 6 tall   # the stub, x 52..57, z 22..25
+    wall run: {long: 6, thick: 4, tall: 6}   # the stub, x 52..57, z 22..25
     at: {left: 12, front: 14}
     floor: 2 thick
-    walk: crenellated, merlons on even blocks, railed, polished diorite coping
+    walk:
+      crenellated: yes
+      merlons: even
+      railed: yes
+      coping: polished diorite
 
   - name: right curtain
-    wall run: 6 long, 4 thick, 6 tall   # x 70..75
+    wall run: {long: 6, thick: 4, tall: 6}   # x 70..75
     at: {left: 30, front: 14}
     floor: 2 thick
-    walk: crenellated, merlons on even blocks, railed, polished diorite coping
+    walk:
+      crenellated: yes
+      merlons: even
+      railed: yes
+      coping: polished diorite
