@@ -62,12 +62,13 @@ readme = "ward2/README.md"
 # Ward 1 front wall mockups (PROPOSAL, Dec 2026): the front curtain as built in game reads as
 # plain. Round 1 (wall_texture_scene.py, generic castle ideas, turned down) and round 2
 # (wall_round2_scene.py, the greymantle buildings' own detailing beside the gatehouse and
-# enchanting tower). Code, constants and sources in wall_texture/.
+# enchanting tower); round 3 (wall_round3_scene.py) draws four variations of round 2's B.
+# Code, constants and sources in wall_texture/.
 [[render]]
 id = "wall-texture"
 title = "Ward 1 front wall: texture and detailing mockups (proposal)"
 summary = "The ward 1 front curtain as built in game beside ways to give it more life. Round 1, turned down: a block mix, a fortress look and a gothic look. Round 2, from the greymantle buildings: diorite corbels and quoins, diorite pilasters with a sill course and tall slits, and the corner tower crowned like the enchanting tower, each shown beside the gatehouse and the enchanting tower."
-scene = ["wall_texture/wall_texture_scene.py", "wall_texture/wall_round2_scene.py"]
+scene = ["wall_texture/wall_texture_scene.py", "wall_texture/wall_round2_scene.py", "wall_texture/wall_round3_scene.py"]
 outputs = [
   { glob = "out/wall_texture_compare.png", caption = "As built, texture only, fortress and gothic side by side, same camera and scale" },
   { glob = "out/wall_texture_a_as_built.png", kind = "view", caption = "(a) As built, approximating the screenshot: plain stone bricks, the recesses and holes, the tall corner tower (an estimate)" },
@@ -84,5 +85,11 @@ outputs = [
   { glob = "out/wall_round2_a_bay.png", kind = "view", caption = "Round 2 (A): one bay close up, labelled" },
   { glob = "out/wall_round2_b_bay.png", kind = "view", caption = "Round 2 (B and C): one bay close up, labelled" },
   { glob = "out/wall_round2_c_tower.png", kind = "view", caption = "Round 2 (C): the corner tower close up, labelled" },
+  { glob = "out/wall_round3_compare.png", caption = "Round 3: four variations of option B side by side, one scale" },
+  { glob = "out/wall_round3_bays.png", kind = "view", caption = "Round 3: one bay of B and of each variation, front elevation at one scale" },
+  { glob = "out/wall_round3_b1_lighter.png", kind = "view", caption = "Round 3 (B1, lighter): long-and-short diorite quoins on the buttresses instead of diorite faces, one centred slit per bay, the sill course kept" },
+  { glob = "out/wall_round3_b2_framed.png", kind = "view", caption = "Round 3 (B2, framed slits): two slits per bay, each in a diorite surround; no sill course; stone buttresses with a diorite cap at the corbel row" },
+  { glob = "out/wall_round3_b3_courses.png", kind = "view", caption = "Round 3 (B3, two courses): B plus a second diorite course under the corbels (the second tier of teeth off), so each bay reads as a framed panel" },
+  { glob = "out/wall_round3_b4_tower.png", kind = "view", caption = "Round 3 (B4): B's wall with the corner tower keeping its own corner pillars, with diorite caps, quoins, a band and slits" },
 ]
 readme = "wall_texture/README.md"

@@ -161,6 +161,8 @@ mockups draw the wall as built and ways to give it more life:
 - **Round 2** (`wall_round2_scene.py`) uses only the greymantle buildings' own detailing:
   diorite corbels, pilasters, string courses and quoins, tall slits, and the enchanting
   tower's spire. It shows every option beside the gatehouse and the enchanting tower.
+- **Round 3** (`wall_round3_scene.py`) draws four variations of round 2's option B (diorite
+  pilasters, a sill course and tall slits), the one the user leans toward.
 
 Ward 1's ward file and the greymantle curtain are unchanged. Details and sources are in
 `wall_texture/README.md`.

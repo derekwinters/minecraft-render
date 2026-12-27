@@ -158,3 +158,38 @@ courses.
 The views use the library's default look since the block-seam change: no seams between
 coplanar blocks, with crease and silhouette lines. They add soft edge shading. The camera
 is the same low axonometric view as round 1; the library has no perspective camera.
+
+## Round 3: variations of B
+
+The user leans toward round 2's B and asked for a few iterations on it. Each variation
+changes one or two things about B. Everything else stays as round 2 drew it:
+
+- the counted heights;
+- the all-stone wall rail and posts;
+- the diorite parapet corbels and the style's weathering mix;
+- the camera, with the gatehouse and enchanting tower beside the wall.
+
+The scene reuses round 2's code.
+
+```
+python -m blockrender scenes/jarngard/wall_texture/wall_round3_scene.py
+```
+
+| Image | What it shows |
+|---|---|
+| `wall_round3_b1_lighter.png` | B1, lighter: long-and-short diorite stones up each buttress front (front block every row, plus the face blocks either side on alternate rows) instead of a fully diorite face. One centred slit per bay; the sill course kept. |
+| `wall_round3_b2_framed.png` | B2, framed slits: two slits per bay, each in a diorite surround (jambs, sill and head, as the enchanting tower's windows). No sill course. The buttresses are stone, with a diorite cap at the corbel row (it joins the diorite corbel line). |
+| `wall_round3_b3_courses.png` | B3, two courses: B plus a second diorite course in the face at row 5, just under the corbels. It replaces the slit heads, so each bay reads as a framed panel. The second tier of corbel teeth comes off inside the bays: with the teeth, the course either merged into one band or broke into a checker. |
+| `wall_round3_b4_tower.png` | B4: B's wall, but the corner tower keeps its own 2 x 2 corner pillars, with diorite caps, long and short quoins, a band at the corbel row and slits with sills. This replaces B's machicolated head. |
+| `wall_round3_compare.png` | B1 to B4 at one scale |
+| `wall_round3_bays.png` | One bay of B and of each variation, front elevation at one scale |
+
+Round 2's B placed its two slits off-centre, 2 apart. In round 3, a pair of slits sits
+symmetrically, 3 either side of the bay's middle, on columns between the corbel teeth. The
+B tile on the bays sheet is round 2's B as it was drawn.
+
+On the standing wall:
+
+- B1, B2 and B4 add or swap blocks and clear the slits (2 deep, rows 2..4).
+- B3 also takes off the second tier of corbel teeth inside the bays.
+- B4 keeps the tower's pillars; B1 to B3 rebuild the tower head as B did.
