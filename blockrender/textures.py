@@ -2847,8 +2847,7 @@ def red_nether_bricks():
                        row_h=4, brick_w=8, offset=4, amp=5, hi=12, lo=-10))
 
 
-def purple_concrete():
-    return done(_concrete((102, 34, 156), 'purple_concrete'))
+purple_concrete = _concrete('purple_concrete', (102, 34, 156))   # was a broken call; now the factory
 
 
 def _copper_chest_base(name):
@@ -3662,3 +3661,127 @@ def poplar_leaves_yellow():
 
 def poplar_sapling():
     return _sapling((128, 118, 108), (214, 150, 48), (186, 96, 36), 'poplar_sapling', 'cone')
+
+
+# ---------------------------------------------------------------- the 16 dye colours
+# One generator per colour and kind (wool, concrete, terracotta, glazed terracotta,
+# stained glass, banner, sheep coat), drawn procedurally from an approximate colour.
+# Generators that already exist above (red_wool, white_concrete, ...) are kept.
+DYE_COLOURS = ('white', 'light_gray', 'gray', 'black', 'brown', 'red', 'orange', 'yellow',
+               'lime', 'green', 'cyan', 'light_blue', 'blue', 'purple', 'magenta', 'pink')
+DYE_WOOL = {'white': (232, 232, 228), 'light_gray': (142, 142, 134), 'gray': (64, 68, 72),
+            'black': (30, 30, 36), 'brown': (114, 72, 42), 'red': (160, 38, 34),
+            'orange': (236, 118, 22), 'yellow': (222, 186, 46), 'lime': (112, 184, 28),
+            'green': (84, 110, 30), 'cyan': (22, 136, 144), 'light_blue': (60, 172, 214),
+            'blue': (52, 66, 150), 'purple': (122, 50, 164), 'magenta': (188, 70, 178),
+            'pink': (234, 142, 172)}
+DYE_CONCRETE = {'white': (207, 213, 214), 'light_gray': (125, 125, 115), 'gray': (54, 57, 61),
+                'black': (12, 14, 18), 'brown': (96, 59, 31), 'red': (142, 33, 33),
+                'orange': (224, 97, 1), 'yellow': (240, 175, 21), 'lime': (94, 169, 24),
+                'green': (73, 91, 36), 'cyan': (21, 119, 136), 'light_blue': (36, 137, 199),
+                'blue': (44, 46, 143), 'purple': (102, 34, 156), 'magenta': (169, 48, 159),
+                'pink': (213, 101, 142)}
+DYE_TERRACOTTA = {'white': (209, 178, 161), 'light_gray': (135, 107, 98), 'gray': (58, 42, 36),
+                  'black': (37, 23, 16), 'brown': (77, 51, 36), 'red': (176, 64, 48),
+                  'orange': (161, 83, 37), 'yellow': (186, 133, 35), 'lime': (103, 117, 52),
+                  'green': (76, 83, 42), 'cyan': (86, 91, 91), 'light_blue': (116, 112, 142),
+                  'blue': (74, 59, 91), 'purple': (118, 70, 86), 'magenta': (149, 88, 108),
+                  'pink': (161, 78, 78)}
+
+
+def _shade(rgb, k):
+    return tuple(max(0, min(255, int(c * k))) for c in rgb)
+
+
+def _dye_wool(c):
+    def gen():
+        return done(_wool(DYE_WOOL[c], f'{c}_wool'))
+    gen.__name__ = f'{c}_wool'
+    return gen
+
+
+def _dye_terracotta(name, rgb):
+    def gen():
+        rng = rng_for(name)
+        t = solid(rgb)
+        noise(t, rng, 6)
+        return done(t)
+    gen.__name__ = name
+    return gen
+
+
+def _dye_glazed(c):
+    """Glazed terracotta: a glossy tile with a pale border and a corner-to-corner swirl."""
+    name = f'{c}_glazed_terracotta'
+
+    def gen():
+        rng = rng_for(name)
+        base = DYE_CONCRETE[c]
+        light = _shade(base, 1.35) if sum(base) < 360 else _shade(base, 0.72)
+        t = solid(base)
+        noise(t, rng, 4)
+        t[0, :, :3] = t[-1, :, :3] = light
+        t[:, 0, :3] = t[:, -1, :3] = light
+        yy, xx = np.mgrid[0:N, 0:N]
+        ring = np.abs(np.hypot(yy - 3.5, xx - 3.5) - 6) < 1.1      # quarter arc round one corner
+        ring |= np.abs(np.hypot(yy - 11.5, xx - 11.5) - 6) < 1.1   # and the opposite corner
+        t[ring, :3] = light
+        t[7:9, 7:9, :3] = _shade(light, 1.1)
+        return done(t)
+    gen.__name__ = name
+    return gen
+
+
+def _dye_glass(c):
+    """Stained glass: a tinted, fairly opaque pane with a darker frame and a glint."""
+    name = f'{c}_glass'
+
+    def gen():
+        rgb = DYE_WOOL[c]
+        t = solid(_shade(rgb, 1.1), alpha=150)
+        frame = _shade(rgb, 0.7)
+        t[0, :, 3] = t[-1, :, 3] = 230
+        t[:, 0, 3] = t[:, -1, 3] = 230
+        t[0, :, :3] = t[-1, :, :3] = frame
+        t[:, 0, :3] = t[:, -1, :3] = frame
+        glint = tuple(min(255, v + 70) for v in rgb)
+        for i in range(4):
+            t[3 + i, 9 - i, :3] = glint
+            t[3 + i, 9 - i, 3] = 190
+        return done(t)
+    gen.__name__ = name
+    return gen
+
+
+def _dye_banner(c):
+    name = f'{c}_banner'
+
+    def gen(half='upper'):
+        rgb = DYE_WOOL[c]
+        emblem = (226, 222, 206) if sum(rgb) < 420 else (40, 40, 46)
+        return banner(rgb, emblem, half, name)
+    gen.__name__ = name
+    return gen
+
+
+def _dye_coat(c):
+    name = f'{c}_sheep_wool'
+
+    def gen():
+        rgb = DYE_WOOL[c]
+        return _coat(rgb, [_shade(rgb, 0.9), _shade(rgb, 1.06)], name, count=14, rmin=0.8, rmax=1.6)
+    gen.__name__ = name
+    return gen
+
+
+for _c in DYE_COLOURS:
+    globals().setdefault(f'{_c}_wool', _dye_wool(_c))
+    globals().setdefault(f'{_c}_concrete', _concrete(f'{_c}_concrete', DYE_CONCRETE[_c]))
+    globals().setdefault(f'{_c}_terracotta', _dye_terracotta(f'{_c}_terracotta', DYE_TERRACOTTA[_c]))
+    globals().setdefault(f'{_c}_glazed_terracotta', _dye_glazed(_c))
+    globals().setdefault(f'{_c}_glass', _dye_glass(_c))
+    globals().setdefault(f'{_c}_banner', _dye_banner(_c))
+    globals().setdefault(f'{_c}_sheep_wool', _dye_coat(_c))
+terracotta = _dye_terracotta('terracotta', (152, 94, 67))
+red_sand = _dye_terracotta('red_sand', (190, 102, 33))
+clay = _dye_terracotta('clay', (160, 166, 179))

@@ -728,6 +728,9 @@ ANIMALS['villager'] = [('body', (.25, 0, .35), (.75, 1.35, .65)),
                        ('head', (.28, 1.35, .3), (.72, 1.9, .7)),
                        ('face', (.44, 1.42, .7), (.56, 1.62, .8))]
 ANIMALS['black_sheep'] = ANIMALS['sheep']     # same figure, black wool coat
+for _c in ('light_gray', 'gray', 'brown', 'red', 'orange', 'yellow', 'lime', 'green', 'cyan',
+           'light_blue', 'blue', 'purple', 'magenta', 'pink'):
+    ANIMALS[f'{_c}_sheep'] = ANIMALS['sheep']  # the dyed sheep: same figure, own coat
 
 
 def s_animal(world, pos, b, mat, cam):
