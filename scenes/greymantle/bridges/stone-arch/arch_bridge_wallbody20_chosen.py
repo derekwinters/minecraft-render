@@ -104,7 +104,7 @@ def long_iso(w, info):
                WB.buttress_lab(info, 120, 'Pier buttress 120 (piers every 20)', 'left', dy=-3),
                WB.buttress_lab(info, 100, 'Abutment buttress 100', 'left', dy=-1),
                L('Column 1: deepslate jamb stair', col_pt(info, 0, 1), 'left'),
-               L('the chosen runs: 8\u201310 slab, 6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab',
+               L('The chosen runs: 8\u201310 slab, 6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab',
                  col_pt(info, 1, 12), 'right'),
                L('Chiseled keystone 130 under its lantern post', key_pt(info, 1), 'right'),
                WB.block_lab(info, 145, 'Block post 145', 'right'),
@@ -152,7 +152,7 @@ def front(w, info):
 
 
 def lab_runs(info, k):
-    return L('the chosen runs: 8\u201310 slab, 6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab',
+    return L('The chosen runs: 8\u201310 slab, 6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab',
              col_pt(info, k, 12), 'right')
 
 
@@ -174,7 +174,7 @@ def closeup(w, info):
            guides=G.guides(info, y_top, x_range=CLOSE_X, z=FRONT_CLIP_Z,
                            gaps=[(K.BED, K.WATER_SURFACE - G.GUIDE_GAP),
                                  (y_top + G.GUIDE_GAP, y_top + G.GUIDE_LIFT)]),
-           title='the chosen arch on the 20-block bay: the west arch close up',
+           title='The chosen arch on the 20-block bay: the west arch close up',
            note=('Front elevation of the arch 102..118 between the abutment buttress 100 and the pier buttress 120. '
                  f'Over the springing line y={sp}: column 1 jamb stair {sp}/{sp + 0.5} (deepslate brick on the faces), '
                  f'2 stair {sp + 3}/{sp + 3.5}, 3 stair {sp + 4}/{sp + 4.5}, 4\u20135 top slab {sp + 4.5}, 6\u20137 block '
@@ -235,13 +235,13 @@ def vs(wd, idr):
                L('Tudor: keystone 130', up(at(it, (it['bays'][1][0] + it['bays'][1][1]) // 2 + 0.5,
                                               it['springs'][1] + it['rises'][1] + 0.5, 0)), 'right'),
                L('Both: pier and buttress on 120', up(at(it, loc(it, 120) + 0.5, K.FOOTING_TOP + 2.5, -1)), 'left'),
-               L('jamb stair, stairs 2 and 3', col_pt(idr, 0, 2), 'left'),
-               L('abutment buttress 100', at(idr, loc(idr, 100) + 0.5,
+               L('Jamb stair, stairs 2 and 3', col_pt(idr, 0, 2), 'left'),
+               L('Abutment buttress 100', at(idr, loc(idr, 100) + 0.5,
                                                     WB.course_y(idr, loc(idr, 100)) - 2.5, -1), 'left'),
-               L('runs 8\u201310 slab, 6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab',
+               L('Runs 8\u201310 slab, 6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab',
                  col_pt(idr, 2, 12), 'right'),
-               L('keystone 130 under its lantern post', key_pt(idr, 1), 'right'),
-               L('block post 145', at(idr, loc(idr, 145) + 0.5, G.para_y(idr, loc(idr, 145)) + 0.5, 0),
+               L('Keystone 130 under its lantern post', key_pt(idr, 1), 'right'),
+               L('Block post 145', at(idr, loc(idr, 145) + 0.5, G.para_y(idr, loc(idr, 145)) + 0.5, 0),
                  'right'),
            ])
 

@@ -1,4 +1,4 @@
-"""Arch runs: the chosen arch, their column runs for the 17-wide arch with stairs at 2-3 and 15-16.
+"""Arch runs: the chosen arch and its column runs for the 17-wide arch with stairs at 2-3 and 15-16.
 
     python -m blockrender scenes/greymantle/bridges/stone-arch/arch_runs.py
 
@@ -66,7 +66,7 @@ assert CROWN_SOFFIT == SPRING + K.CHOSEN_CROWN
 # apart), its low half outward, facing down the slope; column 1 the deepslate-brick jamb stair.
 ENDS = tuple(((SPRING + a, SPRING + b), text) for (a, b), text in K.CHOSEN_ENDS)   # USER / ESTIMATE
                                           # (K.CHOSEN_ENDS): 67/67.5, 66/66.5, 63/63.5
-NAME = "the chosen arch"                     # USER: the main row
+NAME = "The chosen arch"                     # USER: the main row
 
 # ---------------------------------------------------------------- views
 SC_FRONT = 40                             # ESTIMATE (view only): px per block, the front elevation
@@ -293,7 +293,7 @@ def main():
     labs.append(L('Column 17: jamb stair on the springing line', (x + 0.5, b['top'][x] - 0.5, 0), 'right'))
     render(w, iso('front-left', yaw=S.ISO_YAW, pitch=S.ISO_PITCH), f'{OUT}/{P}_iso.png', style=style,
            scale=SC_ISO, title='Arch runs: the chosen arch from below, the soffit',
-           note='the chosen runs 8\u201310 slab, 6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab, '
+           note='The chosen runs: 8\u201310 slab, 6\u20137 / 11\u201312 block, 4\u20135 / 13\u201314 slab, '
                 'then stairs at 3 / 15 and 2 / 16 and the jamb stairs at 1 and 17 on the springing line.',
            labels=labs)
 
