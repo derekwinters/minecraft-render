@@ -1,6 +1,6 @@
 # Storage vault: the old vault layout, rebuilt for the modular castle
 
-The user's old vault had a layout sheet (8 isles, slot codes, frame items,
+The old in-game vault had a layout sheet (8 isles, slot codes, frame items,
 isle colours and accent stairs). This module reuses that layout completely:
 every isle, bay, slot, code, title, frame item and stair bay. Only the stone
 and the block-level dimensions are new. The sheet has no block sizes, so

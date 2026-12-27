@@ -108,7 +108,7 @@ table, lectern, ladder, bell, chest.
 
 ## Stair options for the short tower (Dec 2026, PROPOSAL)
 
-**Current pick (USER, Dec 2026, tentative): the winding wall stair.** The
+**Current pick (Dec 2026, tentative): the winding wall stair.** The
 switchback stays documented, rendered and in the building spec as the
 alternative, in case the choice changes.
 

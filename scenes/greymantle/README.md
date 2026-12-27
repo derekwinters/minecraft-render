@@ -18,11 +18,11 @@ The curtain, its towers and the gatehouse, and the buildings on ward 1's plots. 
 is a 4 x 4 grid of plots inside a 4-thick curtain centred on the plot seams, with corner,
 seam and gate towers (the layout and its history are in Järngård's README).
 The curtain has the **stone wall
-rail** design (approved for ward 1, Dec 2026): a parapet corbelled
+rail** design (since Dec 2026): a parapet corbelled
 1 out on upside-down stairs carrying a continuous stone-brick wall rail in
 place of the merlons and diorite slab coping, single-block posts every 5,
 lantern posts on two walls every 10, stepped buttresses under the lantern
-posts (chosen, Dec 2026) and joined to them, and a battered
+posts (Dec 2026) and joined to them, and a battered
 cobblestone plinth (`buildings/curtain.json` variant `buttressed_wallrail`,
 with a full wall section in `curtain_wallrail_section.py`; it replaced the
 **buttressed** field face, the first choice, with merlons and buttresses
@@ -41,9 +41,8 @@ by the gate court and the paddock gate opened onto the south lane.
 
 The tall tower house (Dec 2026: stairs added that fit within the tall tower house as
 designed): the shell had 2-block floors on every storey
-but no way between them. It first got the 3 x 3 newel stair of `interiors.py`; then, as
-requested, no turning treads: wherever the stair changes direction there is a flat block
-landing. It now has a 2 x 5
+but no way between them. It has no turning treads: wherever the stair changes direction there is a
+flat block landing, so in place of the 3 x 3 newel stair of `interiors.py` it has a 2 x 5
 switchback along the south (back) wall instead: from a 3-cell floor landing at the west end, 3
 polished andesite treads up east, a flat 2-cell half-landing of polished andesite blocks across
 the east end at floor +3, 3 treads back west, the top one set in the next floor flush with it,
@@ -66,7 +65,7 @@ walking level, so the door, the stair's foot and every height stay where they we
 and `ground_floor_base`; off by default, so the short tower house is unchanged). In world
 coordinates it fills X 2677..2682, Z -188..-181, smooth stone at Y 92 and stone at Y 91.
 
-Then the rooms (plan approved, Dec 2026): ground floor store (cask rack, upright
+Then the rooms (plan settled, Dec 2026): ground floor store (cask rack, upright
 barrels, a double chest, hay), storey 1 hall (long table with benches, lord's seat, red
 runner, sideboard, a fireplace, lanterns, candles), storey 2 the main bedroom (ROOMS.md, the
 wardrobe moved to the east wall clear of the stair landing), storey 3 personal storage
@@ -204,7 +203,7 @@ files (where it has them) in its own frame:
   bridge head where the path meets the bridge's 5-wide deck row for row. The
   ten proposals stay as the record, with a phone-sized comparison sheet
   (`path/proposals.py`).
-- **Standard chunk vault** (`vault/`, approved by the user, Dec 2026): the vault
+- **Standard chunk vault** (`vault/`, the standard since Dec 2026): the vault
   a city digs under every chunk before its building goes up. Each chunk's
   outer row is hall, so neighbours join into 2-wide halls on every chunk
   line; a 1-thick ring seals a 12 x 12 golem vault on the Model one room

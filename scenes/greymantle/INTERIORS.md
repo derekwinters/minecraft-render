@@ -8,7 +8,7 @@ and the shared stair / slab helpers). Renders:
 
 writes `out/interiors_tower_house_*.png` and prints the stair / slab check.
 
-USER: every floor is 2 blocks thick. AGREED with the catalogue thread:
+Every floor is 2 blocks thick (USER). AGREED with the catalogue thread:
 storey 6 = 2-block slab + 4 clear rows; windows at floor + 1, + 2. Everything
 else here is a proposal (ESTIMATE) until confirmed.
 
@@ -48,17 +48,15 @@ breast and the newel post run through the slabs.
 ## The ward's tall tower house stair (switchback)
 
 The ward's tall tower house (`buildings/tall_tower_house.json`, castlekit
-form `crow_stepped`) got the newel stair below in Dec 2026, then a request
-(USER) for no turning treads: wherever the stair changes direction there
-should be a flat block landing. A newel stair turns on its treads at every corner, so the
+form `crow_stepped`) got the newel stair below in Dec 2026; it now has no turning treads
+(USER): wherever the stair changes direction there is a flat block landing. A newel stair turns on its treads at every corner, so the
 module now has a switchback instead: its `stair` measurement {cycle, start}
 drives `parts.landing_stair` in `castlekit/parts.py` (`landing_stair_path`,
 `stair_turns`; the slab cut and the guard rails are the newel stair's
 `cut_stair` / `stair_rails`). The stair goes into the shell as built: the
 floors keep the shell's stone bricks, the shell has no chimney breast inside
 (only the stack over the garret), and rails go only into empty cells.
-The ground storey has its own floor (USER: the bottom level needs a
-floor): the `ground_floor` measurement, 2 thick over the whole 6 x 8
+The ground storey has its own floor (USER): the `ground_floor` measurement, 2 thick over the whole 6 x 8
 interior with its top at the walking level (rows g - 2 stone, role
 `ground_floor_base`, and g - 1 smooth stone, role `ground_floor`, as the
 Floors table gives the ground floor), in place of the plot's grass pad
@@ -113,7 +111,7 @@ Renders and the check: `tall_tower_house_stair.py`
 
 The in-game tall tower differs from the ward model: floor 1 (ground) is misc, floor 2
 is a 6 x 6 workshop (USER) and floor 3 is the bedroom. `tower_workshop_options.py` models
-only that workshop, from his screenshot: stone-brick floor, walls and ceiling, 4 clear rows
+only that workshop, from an in-game screenshot: stone-brick floor, walls and ceiling, 4 clear rows
 (ESTIMATE), two 1 x 2 glass-pane windows with a torch pair between them on the far wall and
 on the right wall (COUNT), diorite columns at the far corners (COUNT), and the stair up and
 down at the front, drawn simply (ESTIMATE). It furnishes the room five ways: as built (one
@@ -131,10 +129,10 @@ the stair clear, which the scene asserts; all blocks are easy survival blocks. R
 
 ## The ward's tall tower house rooms (furniture)
 
-The room plan for the ward module was approved (USER, Dec 2026). The fit-out is the
+The room plan for the ward module is settled (USER, Dec 2026). The fit-out is the
 `fit_out` measurement of `buildings/tall_tower_house.json`: the table
 `castlekit/fitouts.py` TALL_SWITCHBACK (every piece with its cells, rows, role and
-source: USER for the approved plan and ROOMS.md, ESTIMATE for a cell chosen to fit the
+source: USER for the settled plan and ROOMS.md, ESTIMATE for a cell chosen to fit the
 shell), placed by `parts.fit_out` after the stair. Furniture only: walls, windows, door,
 floors, stair and rails are the shell's; furniture roles (cask, chest, bed, bunk, rug,
 table_top, seat, desk, wardrobe, wardrobe_door, lectern, crafting_table, ender_chest,
@@ -280,9 +278,8 @@ spruce trapdoor, armour stand, hay bale, campfire, lantern, candle.
 > but are no longer the proposal. The plain kit chapel tower is fitted out in
 > "Chapel" under "Larger modules" below.
 
-USER request: "a larger bell tower option that could fit a full
-enchantment room setup inside at the top ... amethyst or purple stained
-glass ... diorite and purple glass with amethyst accents". Builder:
+A larger bell tower option with a full enchanting room at the top, in
+diorite and purple stained glass with amethyst accents. Builder:
 `bell_tower.py`. Renders:
 
     python -m blockrender scenes/greymantle/interiors_bell_tower.py
@@ -376,7 +373,7 @@ amethyst cluster (cross sprite, faint glow), obsidian.
 
 # Worker rooms (rule)
 
-USER idea: **every larger building gets a small worker's room with a bed**,
+**Every larger building gets a small worker's room with a bed** (USER),
 so the player can sleep anywhere and set the spawn point there.
 
 - Applies to every module larger than a single tower house room: gatehouse,

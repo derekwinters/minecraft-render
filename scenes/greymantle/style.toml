@@ -23,7 +23,7 @@ id = "cottage-mason"
 title = "Farmhouse cottage in Mason (first greymantle module in the Mason language)"
 scene = ["farmhouse_ranch/cottage_mason.py"]
 outputs = [
-  { glob = "out/cottage_mason_compare.png", caption = "The Python cottage's approved exterior (left) and the same form written in Mason, cottage.mason (right): footprint, half storey, roof, dormers, porch with posts and railing, doors, windows, inside chimney, turning stairs; no decor yet" },
+  { glob = "out/cottage_mason_compare.png", caption = "The Python cottage's exterior (left) and the same form written in Mason, cottage.mason (right): footprint, half storey, roof, dormers, porch with posts and railing, doors, windows, inside chimney, turning stairs; no decor yet" },
   { glob = "out/cottage_mason_iso.png", caption = "The Mason cottage; each label quotes its line of cottage.mason" },
   { glob = "out/cottage_mason_front.png", caption = "Front elevation with rulers" },
   { glob = "out/cottage_mason_section.png", caption = "Cut through the middle and the left wall: the ground storey, the knee wall, the turning stairs, the hearth in the inside chimney and the cellar" },
@@ -63,7 +63,7 @@ outputs = ["out/gatehouse_spec_barbican_iso.png", "out/gatehouse_spec_barbican_i
 [[module]]
 id = "curtain"
 title = "Curtain wall and towers"
-summary = "The 4-thick curtain on the plot seams with corner towers, seam towers and the field-face texture variants; ward 1 builds the stone wall rail one, buttressed-wallrail (approved, Dec 2026)."
+summary = "The 4-thick curtain on the plot seams with corner towers, seam towers and the field-face texture variants; ward 1 builds the stone wall rail one, buttressed-wallrail (since Dec 2026)."
 scene = ["ward_scene.py", "curtain_variants.py", "curtain_wallrail_section.py"]
 outputs = [
   { glob = "out/ward_ring_iso.png", caption = "The ring in ward 1: stone wall rail curtain (buttresses under the lantern posts), corner and seam towers, gatehouse" },
@@ -87,14 +87,14 @@ exports = ["out/curtain_variants/corbelled/ring_corbelled.litematic", "out/curta
 [[module.variants]]
 id = "buttressed"
 title = "Buttressed"
-summary = "Ward 1's wall until the stone wall rail replaced it (the earlier choice, before the wall rail was approved, Dec 2026): corbelled parapet, stepped buttresses every 8, battered cobblestone plinth."
+summary = "Ward 1's wall until the stone wall rail replaced it (the earlier design, before the wall rail, Dec 2026): corbelled parapet, stepped buttresses every 8, battered cobblestone plinth."
 outputs = ["out/curtain_variants_buttressed_closeup.png", "out/curtain_variants_buttressed_profile.png"]
 exports = ["out/curtain_variants/buttressed/ring_buttressed.litematic", "out/curtain_variants/buttressed/ring_buttressed_viewer.html"]
 
 [[module.variants]]
 id = "buttressed-wallrail"
 title = "Buttressed, stone wall rail, posts every 5, buttresses under the lanterns (ward 1)"
-summary = "The ward 1 wall (the stone wall rail design approved for ward 1, Dec 2026): the buttressed wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a block post (one stone brick in the rail line, no cap) on every world X (Z on the sides) ending in 5 and a lantern post (the block post's stone-brick body, two stone-brick walls, a lantern) on every one ending in 0, with the buttresses moved under the lantern posts (instead of every 8; that alignment chosen, Dec 2026) and each joined to its post by a full block where the corbel stair was."
+summary = "The ward 1 wall (the stone wall rail design, used for ward 1 since Dec 2026): the buttressed wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a block post (one stone brick in the rail line, no cap) on every world X (Z on the sides) ending in 5 and a lantern post (the block post's stone-brick body, two stone-brick walls, a lantern) on every one ending in 0, with the buttresses moved under the lantern posts (instead of every 8; that alignment chosen, Dec 2026) and each joined to its post by a full block where the corbel stair was."
 outputs = [
   { glob = "out/curtain_variants_buttressed_wallrail_closeup.png", caption = "Front wall close up: stone wall rail, block posts (one stone block each) on X 2645, 2655, 2665, lantern posts (two wall blocks on a block post) on X 2650, 2660, 2670, each joined to the buttress under it" },
   { glob = "out/curtain_variants_buttressed_wallrail_profile.png", caption = "Wall section at world X 2660, through a lantern post and the buttress under it: one continuous column, the corbel a full block" },
@@ -436,7 +436,7 @@ readme = "food_farm.md"
 [[module]]
 id = "cottage"
 title = "Farmhouse cottage"
-summary = "A two-storey dormer cottage with a golem storage vault under the plot, in two approved finishes, plot (3, 2). Each finish's tab has a 3D viewer to build it layer by layer, from the vault up."
+summary = "A two-storey dormer cottage with a golem storage vault under the plot, in two finishes, plot (3, 2). Each finish's tab has a 3D viewer to build it layer by layer, from the vault up."
 scene = ["farmhouse_ranch/cottage_views.py", "farmhouse_ranch/cottage_export.py", "ward_scene.py"]
 outputs = [
   { glob = "out/ward_farmhouse_iso.png", caption = "On its ward plot (3, 2), white pale-oak finish, with the storage cellar" },
@@ -571,7 +571,7 @@ hero = "ward_keep75_iso.png"
 
 # The watch tower: a frontier sentry outpost on one 16 x 16 plot. watch_tower.py
 # renders every view; watch_tower_export.py writes the 3D files. Design proposal:
-# every size but the plot and the roof posts' height (stated by the user) is an estimate.
+# every size but the plot and the roof posts' height (USER) is an estimate.
 [[module]]
 id = "watch-tower"
 title = "Watch tower"
@@ -923,9 +923,8 @@ readme = "bank/README.md"
 
 # The apiary: a beekeeper's yard on one 16 x 16 plot (no site chosen yet; the 3D
 # files are in the plot frame). apiary.py renders every view; apiary_export.py writes the
-# 3D files. The hive stack (campfire, carpet, hive), the flowers, the 2 x 6 hives (reduced
-# from 2 x 8) under a double-sided tile gable (kept small, just over the hives and their walk), the fence meeting
-# the lean-to and the lean-to's roof flipped tall to the front are the user's; every other
+# 3D files. The hive stack (campfire, carpet, hive), the flowers, the 2 x 6 hives under a double-sided tile gable (kept small, just over the hives and their walk), the fence meeting
+# the lean-to and the lean-to's roof tall at the front are USER; every other
 # size is an estimate.
 [[module]]
 id = "apiary"
@@ -1121,7 +1120,7 @@ readme = "bridges/stone-arch/README.md"
 
 # Timber covered bridge (CONCEPT): spruce and dark oak in the palette of greymantle's
 # timber buildings (the farmhouse cottage and the logging hut) on cobblestone and
-# stone-brick abutments. The user gave no measurements.
+# stone-brick abutments. No measurements were given.
 [[module]]
 id = "timber-bridge"
 title = "Timber covered bridge"
@@ -1189,7 +1188,7 @@ exports = [
 hero = "path_finished_iso.png"
 readme = "path/README.md"
 
-# Standard chunk vault (APPROVED, Dec 2026): every chunk dug g-9..g-1 (Järngård
+# Standard chunk vault (the standard since Dec 2026): every chunk dug g-9..g-1 (Järngård
 # Y 84..92) before its building; outer row = hall (2-wide halls on every chunk line),
 # 1-thick ring, 12 x 12 vault on the Model one room rules, parametric stair core, copper chests in wall slots. Builder,
 # constants with sources and rule checks in vault/vault_kit.py; rules in vault/README.md.

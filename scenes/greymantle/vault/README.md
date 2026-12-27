@@ -3,7 +3,7 @@
 The greymantle plot is one chunk, and a city built in the style digs out every chunk and fits
 it with the same vault **before** its building goes up. Every vault then joins the underground hall network right
 away, and the building above only has to cover a few fixed cells: the stair opening and one
-deposit barrel per copper chest. The standard was approved in Dec 2026.
+deposit barrel per copper chest. It has been the standard since Dec 2026.
 
 The builder, every constant with its source and the rule checks are in `vault_kit.py`. The
 renders come from `standard_vault.py` (`python -m blockrender scenes/greymantle/vault/standard_vault.py`).
@@ -15,7 +15,7 @@ standard fits any city (Järngård sets g = world Y 93: [Järngård notes](../..
 inclusive. "Walk g-6" means the floor block is at g-7. The renders are world-true: in the
 plans north is at the bottom and east is on the left, as in game.
 
-**Sources.** USER = stated or approved by the user. MODEL = the golem house "Model one room"
+**Sources.** USER = stated for the build. MODEL = the golem house "Model one room"
 (`../GOLEM_VARIANTS.md`). RESEARCH = copper golem behaviour (minecraft.wiki
 "Copper Golem"). CODE = read from the cottage kit. ESTIMATE = chosen while planning.
 

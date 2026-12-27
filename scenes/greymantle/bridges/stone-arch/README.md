@@ -8,7 +8,7 @@ parapet_out='flush', arch20='drawn')` on the world grid, rendered by
 `arch_bridge.py`.
 
 Concept renders only: no 3D exports yet. Where the source of a value is not
-`USER` (stated by the user) it is an ESTIMATE (a design proposal) or COUNT (it
+`USER` (stated for the build) it is an ESTIMATE (a design proposal) or COUNT (it
 follows from other values), recorded with its tag in `arch_kit.py`. Every block
 is in `blockrender/palette.py`.
 
@@ -95,7 +95,7 @@ water.
 
 ## Deck and parapet: 5 wide throughout
 
-USER: the whole bridge 5 wide, with the fences on the edge. The rail and posts
+The whole bridge is 5 wide, with the fences on the edge (USER). The rail and posts
 stand on the deck faces z = 0 and z = 4, the walk is 3 (andesite kerbs on
 z = 1 and 3, stone-brick paving on z = 2), and nothing stands outside z 0..4
 from the arch crown row (y=69) up: no corbel course and no cornice. Across the

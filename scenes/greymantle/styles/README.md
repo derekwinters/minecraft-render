@@ -83,7 +83,7 @@ as written, without a variant, is unchanged. Pick a variant:
 * in a ward file: `"variant": "<variant>"` on a building's placement, or in
   the ward's `"curtain"` block. Ward 1 (`wards/v10_ward.json`) sets
   `"variant": "buttressed_wallrail"` on its curtain (the stone wall rail design,
-  approved for ward 1 in Dec 2026; it was `buttressed` before).
+  used for ward 1 since Dec 2026; it was `buttressed` before).
 
 ## Curtain field-face texture
 
@@ -118,21 +118,16 @@ and paste corner stay the same (`test_curtain_variants_contract`). The
 outermost face row changes only where a slit, recess or the walk backing
 cuts it.
 
-`buildings/curtain.json` defines five variants. `buttressed` was chosen
-for ward 1 first (Dec 2026), then `buttressed_wallrail` was approved for
-ward 1 (USER, Dec 2026), so
+`buildings/curtain.json` defines five variants. Ward 1 first used
+`buttressed` (Dec 2026) and now uses `buttressed_wallrail` (USER, Dec
+2026), so
 `wards/v10_ward.json` and every ward render and export built from it show
 the wall rail; `buttressed` stays as a variant (the wall rail extends it)
-and the other three stay PROPOSALS (`buttressed_wallrail` came from a Dec 2026 request (USER): stone walls instead
-of diorite slabs with posts every 10, then fewer blocks on the parapet and
-more fences, blocks kept for the main posts, perhaps every 5, then only the
-light posts one block higher; its buttresses stand under the lantern posts,
-every 10 (USER); then a full block, not a stair, under the posts above the
-buttress, and the post as high as the intermediate post with two fences, so
-each buttress runs up into its lantern post and the lantern stands on two
-walls on a block post's body; then the posts on the 5s one block, not two,
-so a block post is one stone block in the rail line with
-no cap), drawn beside ward 1's previous `buttressed` wall for
+and the other three stay PROPOSALS (`buttressed_wallrail` (USER, Dec 2026): a stone wall rail
+in place of the diorite slabs, with few blocks on the parapet and more fences; block posts on
+the 5s, each one stone block in the rail line with no cap; the lantern posts every 10, with a
+buttress under each that runs up into it on a full block, not a stair, so the lantern stands on
+two walls on a block post's body, as high as the intermediate posts with their two fences), drawn beside ward 1's previous `buttressed` wall for
 comparison in `out/curtain_variants_wallrail_vs_current.png`):
 
 | variant | features | ring blocks (curtain, gate, towers; no pads) | extra blocks to gather vs the plain wall |
@@ -152,7 +147,7 @@ a close-up of the front wall, a wall section for each variant, two
 side-by-side sheets and the parapet-top comparison of ward 1's previous
 wall (`buttressed`) with `buttressed_wallrail`, all in `out/`.
 
-A full wall section of `buttressed_wallrail` (as requested), ground to lanterns, comes from its own scene:
+A full wall section of `buttressed_wallrail`, ground to lanterns, comes from its own scene:
 
     python scenes/greymantle/curtain_wallrail_section.py
 
@@ -217,7 +212,7 @@ it, with `"measurements": {"chimney": {"fire": false}}` (or
 | option | greymantle | meaning |
 |---|---|---|
 | `fire` | `true` (USER) | a lit campfire (role `chimney_fire`) on the stack's first cell |
-| `housing` | `trapdoor` (USER: just one trapdoor row) | `trapdoor`, `wide` or `none`, below |
+| `housing` | `trapdoor` (USER: one trapdoor row) | `trapdoor`, `wide` or `none`, below |
 | `trapdoors` | stone_bricks / polished_diorite: `pale_oak_trapdoor`, deepslate_bricks: `dark_oak_trapdoor` (ESTIMATE) | `trapdoor` housing: the trapdoor for the stack block under the campfire; any other block takes role `chimney_trapdoor` (greymantle `pale_oak_trapdoor`) |
 | `signal_hay` | `true` (ESTIMATE) | a hay bale (role `chimney_fire_base`) under the campfire: Minecraft's signal fire, a much taller smoke column. `trapdoor`: only where the stack's own blocks hide it on all 4 sides |
 | `fire_depth` | `2` (ESTIMATE) | `wide` / `none`: the campfire is this many rows under the stack's top (cap) row |
@@ -298,7 +293,7 @@ by `turn` quarter turns so the iron door faces the lane (west) and the vent stac
 heat-vent stack carries the ward's chimney: a campfire on the cap row inside one ring of open trapdoors
 (`parts.chimney_fire`, housing `trapdoor`). The form checks itself at build (column stacks, lava closed
 on five sides, access, railings, fire safety, and the smelting hall's furnace placement, hopper feed paths and
-chest access) and raises if one fails. **Smelting hall** (USER request, layout ESTIMATE, in the ground back
+chest access) and raises if one fails. **Smelting hall** (USER, layout ESTIMATE, in the ground back
 room): 2 blast furnaces + 2 furnaces facing the aisle, each with an ore-in chest over a down hopper, a fuel chest
 over a side hopper (lava buckets or coal) and an output hopper in the floor layer feeding a chain to one
 ingot-out chest. Vanilla cannot pipe lava into a furnace: the lava is carried as buckets, which are fuel. Every number in
@@ -312,8 +307,8 @@ ingot-out chest. Vanilla cannot pipe lava into a furnace: the lava is carried as
 
 ## Gate court fountain and the farmhouse in the ward (Dec 2026)
 
-USER: "let's get rid of the fountain or move it to the gate courtyard. Move the lava house down, and
-put the farmhouse where the lava house was." In `wards/v10_ward.json`:
+The fountain moved into the gate courtyard, the lava house moved down, and the farmhouse took the
+lava house's plot. In `wards/v10_ward.json`:
 
 * The fountain plot is gone. The gate court takes the variant `fountain` of `buildings/gate_court.json`:
   a 4 x 4 basin (2 x 2 water, wall rim with an accent-slab coping) in the 4-wide strip east of the
@@ -323,7 +318,7 @@ put the farmhouse where the lava house was." In `wards/v10_ward.json`:
 * The lava house moved from plot (3, 2) to (3, 1), the old fountain plot (chunk 168, -13).
 * The farmhouse cottage (`buildings/farmhouse_cottage.json`, form farmhouse / `cottage`,
   `castlekit/forms/farmhouse_cottage.py`) is on plot (3, 2) (chunk 168, -12). The form draws the
-  approved kit cottage (`farmhouse_ranch/cottage_kit.py`) unchanged, through an identity role
+  kit cottage (`farmhouse_ranch/cottage_kit.py`) unchanged, through an identity role
   resolver; the spec's variants `spruce` and `white-pale-oak` pick the finish (the ward uses
   `white-pale-oak`). It is `standalone` with `clear_below`, as the stonemason, so the storage cellar
   under the whole plot is dug out first. `clear_below` keeps the pad level under any column where

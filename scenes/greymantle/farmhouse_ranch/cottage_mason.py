@@ -104,7 +104,7 @@ def compare(b):
         if y >= -1:                                   # the plots side by side, above ground
             w.put(x + dx, y, z, blk.name, **blk.props)
     x = b.box
-    labs = [L('Python: cottage_kit.py (approved exterior, spruce)', (x.x0 + 0.5, b.roof.ridge_y + 1, x.z0 + 2.5),
+    labs = [L('Python: cottage_kit.py (the exterior, spruce)', (x.x0 + 0.5, b.roof.ridge_y + 1, x.z0 + 2.5),
               side='left'),
             L('Mason: cottage.mason', (x.x1 + dx + 0.5, b.roof.ridge_y + 1, x.z0 + 2.5), side='right')]
     render(w, iso('front-left'), 'out/cottage_mason_compare.png', style=Style(ao=0.3), labels=labs,

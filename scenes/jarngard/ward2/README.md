@@ -23,17 +23,14 @@ python scenes/jarngard/ward2/test_ward2.py
 
 ## Decisions and sources
 
-USER = stated by the user (Dec 2026). PLAN = the agreed plan, an estimate unless
+USER = stated for the build (Dec 2026). PLAN = the agreed plan, an estimate unless
 noted. FILE / CODE = read from the ward and style data. ESTIMATE = a proposal
 made here.
 
-- USER: a logging-focused ward 2 with a plot for each species of tree and a
+- USER: a logging-focused ward 2, with a plot for each species of tree and a
   plot for a logging hut. All paths in the ward are dirt paths. Lights keep
   mobs away.
-- USER (review of the first renders): "I don't like the fences and posts
-  scattered around. I think I'll have fences around each plot but keep the
-  middle 4 of each side open. I'll also only use 2 block wide paths between
-  each plot." So: one fence ring per plot with 4-wide openings on all four
+- USER: no fences and posts scattered around: one fence ring per plot with 4-wide openings on all four
   sides, 2-wide paths, and no free-standing light posts, marker posts or low
   lanterns among the trees.
 - USER: ward 2 goes on the animal farm wall of ward 1, which is its **west**
@@ -248,7 +245,7 @@ light 6 or more, so no mob spawns on it.
   post where the fence stops.
 - **Flush lights.** The fence lanterns alone cannot reach the inner tree
   spots (8 steps from the fence), so the groves have 2 to 5 shroomlights set
-  flush in the ground in a fixed pattern (USER asked for no posts among the
+  flush in the ground in a fixed pattern (USER: no posts among the
   trees; a flush block is not a post).
 - **Ward 1's west curtain plinth and buttresses** stand 1 to 2 blocks out on
   the ward 2 side, on column 2's last usable columns (a buttress under each

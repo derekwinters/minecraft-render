@@ -2,7 +2,7 @@
 
 A design study in the greymantle style: every ship number is a proposal.
 
-Original ship designs for the user to choose from, each moored at the
+Original ship designs to choose from, each moored at the
 **crane berth**: the open water in front of the west walkway (x 0..22),
 under the boathouse hoist at x=7 with its hanging barrel and the crates on
 the walkway. The slips (3 wide) are too narrow for a real ship. Every ship

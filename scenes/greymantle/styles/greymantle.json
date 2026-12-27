@@ -136,7 +136,7 @@
     "signal_hay": {"value": true, "source": "ESTIMATE", "note": "a hay bale (role chimney_fire_base) under the campfire: the smoke column rises much higher. Housing 'wide' and 'none' always; 'trapdoor' only where the stack's own blocks hide the hay on all 4 sides, which no greymantle stack has (all are 1 thick), so the trapdoor chimneys have no hay: plain campfire smoke, still several blocks tall"},
     "fire_depth": {"value": 2, "source": "ESTIMATE", "note": "housing 'wide' / 'none' only: campfire 2 rows under the stack's top (cap) row, so the wide rim stands 1.5 blocks over it and its flames do not show even from 35 degrees up; 'trapdoor' always puts the campfire on the cap row"},
     "facing": {"value": "-z", "source": "ESTIMATE", "note": "campfire logs face the front; looks only"},
-    "housing": {"value": "trapdoor", "source": "USER (\"I like the trapdoor look better ... just one trap door row\")", "note": "hide the campfire, show only the smoke: 'trapdoor' = the campfire takes the cap's place on the stack's top masonry, one ring of open trapdoors round it on the same row (panels against it, a full block tall), open sky above; 'wide' = the stack's top widens to 3 x 3 masonry round the hay and campfire, cap slabs round the open flue, corbelled out on upside-down stairs; 'none' = campfire and hay show at the sides"},
+    "housing": {"value": "trapdoor", "source": "USER (one trapdoor row)", "note": "hide the campfire, show only the smoke: 'trapdoor' = the campfire takes the cap's place on the stack's top masonry, one ring of open trapdoors round it on the same row (panels against it, a full block tall), open sky above; 'wide' = the stack's top widens to 3 x 3 masonry round the hay and campfire, cap slabs round the open flue, corbelled out on upside-down stairs; 'none' = campfire and hay show at the sides"},
     "trapdoors": {"value": {"stone_bricks": "pale_oak_trapdoor", "polished_diorite": "pale_oak_trapdoor", "deepslate_bricks": "dark_oak_trapdoor"}, "source": "ESTIMATE (compare render)", "note": "trapdoor per stack block (the block under the campfire); any other block takes role chimney_trapdoor"},
     "_trapdoors": "Vanilla has no stone trapdoor; iron_trapdoor is out (it only stays open while powered by redstone). Hand-openable candidates compared on stone-brick, deepslate-brick and diorite stacks: pale_oak_trapdoor (near-white grey, Minecraft 1.21.4+) reads closest to grey stone and to diorite; waxed weathered / oxidized copper trapdoors (1.21+, waxed so they keep their colour) read clearly green and their slots show the fire; spruce and dark oak are brown. Deepslate bricks take dark_oak_trapdoor, the nearest in tone (alternatives: spruce_trapdoor, waxed_oxidized_copper_trapdoor). On a game older than 1.21.4 use spruce_trapdoor instead of pale oak."
   },
@@ -426,9 +426,9 @@
       "default": "farmhouse_keeper",
       "options": {
         "cottage": {
-          "_note": "The approved kit cottage (farmhouse_ranch/cottage_kit.py: dormer cottage, interior and the stonemason-style storage cellar under the whole plot) as a ward plot building; the kit's named constants hold every dimension. Frame = the plot's own.",
+          "_note": "The kit cottage (farmhouse_ranch/cottage_kit.py: dormer cottage, interior and the stonemason-style storage cellar under the whole plot) as a ward plot building; the kit's named constants hold every dimension. Frame = the plot's own.",
           "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (16 x 16 plot, 2-block lane border): the house, porch and yard stay inside it"},
-          "design": {"value": "a", "source": "PROPOSAL", "note": "cottage_kit.DESIGNS key: 'a' = white pale oak, 'base' = spruce (both approved, USER Dec 2026)"}
+          "design": {"value": "a", "source": "PROPOSAL", "note": "cottage_kit.DESIGNS key: 'a' = white pale oak, 'base' = spruce (both USER, Dec 2026)"}
         },
         "farmhouse_keeper": {
           "_note": "NEW DESIGN (proposal): the keeper's house and farm store. Frame = the plot's own, inside cells ix 0..9 (left to right) and iz 0..9 (front to back); inside cell (ix, iz) is design cell (offset x + 1 + ix, offset z + 1 + iz). USER (Dec 2026): all storage in the basement (like the other ward buildings' vaults), stairs not ladders, main level decorative and functional.",
@@ -626,7 +626,7 @@
           "bench_upper": {"value": [[3, 10], [3, 11], [12, 10], [12, 11]], "source": "ESTIMATE"},
           "stalag_ground": {"value": [[12, 12, 2]], "source": "ESTIMATE", "note": "(x, z, height) stalagmite in the back-east corner; the 1-high one at (12, 11) gave way to the ingot-out chest"},
           "stalag_upper": {"value": [[3, 12, 2], [12, 12, 2]], "source": "ESTIMATE", "note": "stalagmites in the free back corners upstairs"},
-          "smelt_kinds": {"value": ["blast_furnace", "furnace", "blast_furnace", "furnace"], "source": "ESTIMATE", "note": "SMELTING HALL (USER request): 2 blast furnaces + 2 furnaces in one row, each unit 2 cells wide (furnace + its fuel hopper), at y 0, facing the aisle (own -z)"},
+          "smelt_kinds": {"value": ["blast_furnace", "furnace", "blast_furnace", "furnace"], "source": "ESTIMATE", "note": "SMELTING HALL (USER): 2 blast furnaces + 2 furnaces in one row, each unit 2 cells wide (furnace + its fuel hopper), at y 0, facing the aisle (own -z)"},
           "smelt_x0": {"value": 4, "source": "ESTIMATE", "note": "first furnace x; the row runs x 4..11 (4 units x 2). x 3 and x 12 stay free as the side aisles to the stair foot and the ingot-out chest"},
           "smelt_row_z": {"value": 10, "source": "ESTIMATE", "note": "z of the furnace row; the working aisle is z 9 in front of it, 1 clear row (curb at z 8, y 3 only)"},
           "smelt_chain_z": {"value": 11, "source": "ESTIMATE", "note": "z of the output hopper chain (y 0), behind the furnaces; the stair stays at z 12"},
@@ -670,7 +670,7 @@
             "foot_button": {"value": "-z", "source": "HOUSE STYLE", "note": "the vestibule's button hangs over the foot on the wall straight past it (3, 1); the room's button over the door (golem_house BUTTON: polished blackstone, copper golems press copper buttons only)"},
             "band_up": {"value": 2, "source": "HOUSE STYLE", "note": "polished-diorite frame band at floor + 2 (golem_house BAND_UP)"},
             "cornice_up": {"value": 3, "source": "HOUSE STYLE", "note": "deepslate-tile cornice at floor + 3 (golem_house CORNICE_UP)"},
-            "chest_high": {"value": 3, "source": "HOUSE STYLE", "note": "double chests 3 high, the bottom one a row down over the sunken strip (golem_house U1_HIGH, USER '3 high if I have a stair drop')"},
+            "chest_high": {"value": 3, "source": "HOUSE STYLE", "note": "double chests 3 high, the bottom one a row down over the sunken strip (golem_house U1_HIGH, USER: 3 high with a stair drop)"},
             "spacer": {"value": true, "source": "HOUSE STYLE", "note": "a full block between columns (golem_house U1_SPACER)"},
             "pillars": {"value": [[5, 1], [14, 1], [14, 2], [14, 3], [14, 12], [14, 13], [14, 14], [13, 14], [1, 10]], "source": "HOUSE STYLE", "note": "solid corner and end pillars, deepslate tiles (the stonemason's L-pillars); spacers between columns come from the runs"},
             "runs": {"value": [

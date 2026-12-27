@@ -40,8 +40,8 @@ the placement note).
   floor, so 5 blocks of open air to the eaves (walls y 0-4), plain stone on
   a stone brick foot, stone brick corner posts standing in for the
   pilasters. Mason has no ceiling under a roof (#204), so the hall is open
-  up into the roof above the eaves; the requested 4 rows of air with a
-  ceiling on row 5 is the extra wall row for now.
+  up into the roof above the eaves; the 4 rows of air under a
+  ceiling on row 5 are the extra wall row for now.
 - **The roof**: a deepslate brick gable at Mason's normal pitch (one row up
   for each one in; the line says `not steep` to turn off the theme's steep),
   its ridge front to back so the gable faces the street, ridge at y 8.
@@ -103,7 +103,7 @@ the roof's overhang; 379 blocks without the plot.
 |---|---|---|
 | goods (as a store) | netherite upgrades, netherrack, cobblestone and dirt, copper; room for later goods | USER |
 | `site` | 1 x 1 chunk (16 x 16), the smallest plot | ESTIMATE |
-| `box` | 7 wide, 9 deep, 5 tall per storey (5 x 7 inside, 5 blocks of open air to the eaves, no ceiling) | USER (height: 4 rows of air before a ceiling on row 5; Mason has no ceiling yet, #204) / ESTIMATE (footprint, made smaller on request, from 9 x 11) |
+| `box` | 7 wide, 9 deep, 5 tall per storey (5 x 7 inside, 5 blocks of open air to the eaves, no ceiling) | USER (height: 4 rows of air before a ceiling on row 5; Mason has no ceiling yet, #204) / ESTIMATE (footprint, made smaller, from 9 x 11) |
 | `storeys` | 1: the hall; walls to y 4 | USER (one storey and a tower) |
 | `doors` | front and back, 1 wide, centred | ESTIMATE |
 | `windows` | 2 per wall, 3 tall, 1 wide | ESTIMATE (3 tall on the taller wall) |
@@ -117,25 +117,25 @@ the roof's overhang; 379 blocks without the plot.
 
 ## Decisions
 
-- Named the **tower hall** on request, since the building could be many
+- Named the **tower hall**, since the building could be many
   things besides a store: the module was `store` (`store/store.mason`,
   `out/palespire_store_*`) and is now `tower-hall` (`tower_hall/tower_hall.mason`,
   `out/palespire_tower_hall_*`). The build is unchanged; the store is its
   first intended use.
 - The hand-written Python store (stair tower, arches, turrets, spires, six
-  goods bays) was dropped for this Mason version at the user's request; it
+  goods bays) was dropped for this Mason version; it
   will come back as Mason grows.
-- Shrunk after review: the user found the first version (15 x 21, 6-tall
-  storeys) much too big and asked for 4 blocks of open air a storey. The hall became 9 x 11 with `4 tall per storey` (Mason's `tall`
+- Shrunk after review: the first version (15 x 21, 6-tall storeys) was much
+  too big, and a storey has 4 blocks of open air. The hall became 9 x 11 with `4 tall per storey` (Mason's `tall`
   is the wall above each floor, so 4 blocks of air), on one chunk. The
   windows dropped to 2 per wall, 2 tall, 1 wide to suit the smaller walls.
-- One storey and a tower, at the user's request: the stockroom and its
+- One storey and a tower: the stockroom and its
   stairs are gone (`stairs:` needs 2 storeys), the hall is the one floor and
   stock goes in the hall (or the tower) until decided otherwise; the back
   door stays as the goods door. The walls still give 4 blocks of open air
   (USER); with no ceiling word in Mason the room is open into the roof.
-- Smaller, shallower and shorter, at the user's request (a smaller box, a
-  shallower roof pitch, probably a shorter tower): the box
+- Smaller, shallower and shorter (a smaller box, a shallower roof pitch,
+  a shorter tower): the box
   went from 9 x 11 to 7 x 9 (still 4 blocks of open air), the roof line
   says `not steep` so it climbs one row for each one in (ridge y 13 down to
   y 7), and the tower dropped from 4 storeys to 3. The theme keeps `steep`
@@ -143,18 +143,17 @@ the roof's overhang; 379 blocks without the plot.
   as Mason's docs show. The doors went from pairs to single doors so each
   sits in the middle of the 7-wide wall with a window either side (a 2-wide
   door can't be centred in an odd wall).
-- A row taller, because the building felt too low: the request is 4 rows of
+- A row taller, because the building felt too low: the aim is 4 rows of
   air, a ceiling on row 5 and the roof above. Mason can't put a ceiling under a roof: a
   half storey (`4 tall, 1 tall upstairs` with `storeys: 2`) would lay a floor
   on row 5 but adds a knee wall and is refused with a tower. So the box is
   `5 tall per storey`: 5 rows of air open to the roof, the eaves and ridge
   one row higher (ridge y 7 to y 8), and the gap is #204. The windows went
   from 2 to 3 tall to suit the taller wall (the tower's too).
-- The tower is 3 wide, Mason's smallest, and 2 storeys, not 3, as
-  requested: its walls (y 10) stand 2 rows above the ridge
+- The tower is 3 wide, Mason's smallest, and 2 storeys, not 3: its walls (y 10) stand 2 rows above the ridge
   (y 8) and its hip roof tops out at y 12, about 4 : 1 (13 over 3 wide).
   That is below the palespire 5 : 1 and the earlier test's rule of at least 3
-  rows clear of the ridge; the tests now follow the user's choice (2 storeys,
+  rows clear of the ridge; the tests now follow the chosen design (2 storeys,
   walls above the ridge at all, roof top the highest point). Mason gives it no way up
   (no ladder or stair into a tower yet, #154).
 - No weathering: Mason's `weathered` mixes cracked and mossy blocks up the

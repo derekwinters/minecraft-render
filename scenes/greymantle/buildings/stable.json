@@ -21,7 +21,7 @@
   },
   "variants": {
     "corner": {
-      "_about": "USER, Dec 2026: \"the stable should be in the corner of the castle, and the gate entrance to the stable is on the castle gate entrance side of the fenced pen\". The range sits at the paddock's far end from the gate court (the north-west corner, by the NW corner tower) and the paddock gate moves into the front fence, which faces the lane to the gate court. Placed with turn 1 + mirror in wards/v10_ward.json",
+      "_about": "The stable stands in the corner of the castle, with its gate on the castle gate side of the fenced pen (USER). The range sits at the paddock's far end from the gate court (the north-west corner, by the NW corner tower) and the paddock gate moves into the front fence, which faces the lane to the gate court. Placed with turn 1 + mirror in wards/v10_ward.json",
       "measurements": {
         "range_z": {"value": [23, 27], "source": "ESTIMATE", "note": "range 5 deep, two rows short of the module's back edge: z 28..29 (ward x 26..27) stay clear by the NW corner tower, whose footprint reaches ward x 27"},
         "paddock": {

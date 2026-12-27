@@ -26,7 +26,7 @@ dark enough for mobs to spawn: the lowest block light in a passage is 9 (A) or
 8 (B, B2), and mobs need 0.
 
 The wall as built is ward 1's curtain, now the **stone wall rail** design
-(curtain variant `buttressed_wallrail`, approved for ward 1 in Dec 2026): a corbelled parapet with a stone-brick
+(curtain variant `buttressed_wallrail`, since Dec 2026): a corbelled parapet with a stone-brick
 wall rail, block posts every 5 and lantern posts every 10, stepped buttresses
 under the lantern posts (world coordinates ending in 0), and a battered
 cobblestone plinth, 1 to 2 blocks out on the ward-2 side. It replaced the
@@ -175,7 +175,7 @@ The recorded decisions (catalog.md, *Layout: one walled ward (v5)* and
 
 - v5 (USER): an outer wall with towers, few or no inner walls, and no more
   tearing down of wall towers.
-- Growth (USER chose, v5): push one side out by whole plots (usually 2 =
+- Growth (USER, v5): push one side out by whole plots (usually 2 =
   32), build the lengthened sides and the new far side first, then **remove
   only the old side's curtain**. Towers are never torn down: the old side's
   corner towers stay as mid-wall towers. **No inner walls.**

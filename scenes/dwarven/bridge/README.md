@@ -55,9 +55,9 @@ walking surface is y = 7.
 
 ## Stepped deck (`deck_profile='stepped'`)
 
-The multi-level walkway of the pale oak bridge, which the user liked, built
+The multi-level walkway of the pale oak bridge, built
 as a slab ramp in the dwarven materials (the default `'flat'` is unchanged).
-The user chose slabs for every bridge slope (as on the ward 1 castle
+Every bridge slope is slabs (as on the ward 1 castle
 entrance): each step rises half a block, full block, bottom slab, full block
 one row higher, and so on, at most one half step per block along the
 bridge. The deck climbs from bank level to `STEP_RISE_SHORT` (2) over the
@@ -95,7 +95,7 @@ Rise per x across the clear span, in half rows (2 = one block):
 
 ## Wall railing (`parapet='railing'`)
 
-The user asked to try fences on the bridge in the bridge's own materials.
+A fence-style railing in the bridge's own materials.
 Minecraft has no stone fences, so the stone equivalent is wall blocks. The
 default `'merlon'` parapet is unchanged.
 
@@ -137,8 +137,8 @@ default `'merlon'` parapet is unchanged.
 | DECK_TOP, SPRING_Y, CROWN_Y | 7, 1, 4 | ESTIMATE |
 | BASE_TOP, CUT_TOP, PARAPET_H | 1, 1, 2 | ESTIMATE |
 | WATER_DEPTH | 3 | ESTIMATE |
-| RAIL_CURB, RAIL_POST_H | 0, 2 | user asked for fences in the bridge's materials (wall blocks); sizes ESTIMATE |
-| STEP_RISE_SHORT, STEP_RISE_LONG | 2, 3 | the pale oak bridge's stepped deck (user liked it); climbed in half-row slab steps (user's choice) |
+| RAIL_CURB, RAIL_POST_H | 0, 2 | USER (fences in the bridge's materials: wall blocks); sizes ESTIMATE |
+| STEP_RISE_SHORT, STEP_RISE_LONG | 2, 3 | USER (the pale oak bridge's stepped deck, climbed in half-row slab steps) |
 | ABUT_LEN, ABUT_OUT, TOWER_W, TOWER_BODY | 5, 2, 3, 3 | ESTIMATE |
 | ROAD_LEN, Z_PAD | 8, 8 | ESTIMATE (context terrain) |
 | CRACKED | 0.12 | castle palette B |
@@ -168,11 +168,11 @@ default `'merlon'` parapet is unchanged.
   cut copper block, so the trim is `weathered_cut_copper`.
 - Gold: the castle uses one gold cap per corner pillar. On these small towers
   that read as a cluster, so each tower has a single gold cap and the other
-  merlons get polished deepslate slabs. Open for the user.
+  merlons get polished deepslate slabs. Still open.
 - Stepped deck checker line: the library has no `polished_granite_slab`,
   so the renders use `brick_slab` (the nearest colour) on the slab cells of
   the granite checker line. In game, use polished granite slabs.
-- Railing: open whether the user prefers it on a curb (`RAIL_CURB = 1`),
+- Railing: open whether it sits on a curb (`RAIL_CURB = 1`),
   and posts in polished deepslate wall instead of tuff brick wall.
 - Open: road width, clearance under the arches, pier spacing, whether the
   gate towers should carry an arch over the road, and the copper stage.

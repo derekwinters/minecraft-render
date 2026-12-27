@@ -23,7 +23,7 @@ from a city. The scenes here put `scenes/greymantle/` on `sys.path` to use its k
 
 ## Where it is
 
-Järngård stands in the user's Minecraft world. The values live in the `world` block of
+Järngård stands in a real Minecraft world. The values live in the `world` block of
 `scenes/greymantle/wards/v10_ward.json`; the boxes come from
 `python scenes/jarngard/ward_map.py scenes/greymantle/wards/v10_ward.json`.
 
@@ -117,7 +117,7 @@ made to read on a phone: no leader lines, just each plot's chunk id drawn on it 
 over chunk z), ward names and gate codes (MG, G1 to G4) on the plan, and a legend below
 it that lists every building by chunk id, ward by ward, front row first and each row west
 to east.
-A second version, core and offshoots (`out/wards_site_plan_stagger.png`; as requested, each
+A second version, core and offshoots (`out/wards_site_plan_stagger.png`; each
 expansion a little offset or uniquely shaped or placed, ward 3 a 4 x 4 ward like 1, wards 2
 and 4 offshoots): ward 3 is a 4 x 4 core ward directly behind ward 1
 (165..168, -10..-7, with a seam tower mid back wall as ward 1 has; its keep on
@@ -125,7 +125,7 @@ and 4 offshoots): ward 3 is a 4 x 4 core ward directly behind ward 1
 back two chunks on the west (162..164, -12..-9) and ward 4 (farms) skips row -14 on the east
 (169..170, -13..-11 plus 169..171, -10..-9), with open grass outside the walls elsewhere.
 In that version the 3 x 2 block 169..171, -10..-9 is one farm field in place of the food
-farm module (the whole plot used as one field, for a crop layout of the user's own). Both
+farm module (the whole plot used as one field, for a crop layout of its own). Both
 plans come from one table per variant (`VARIANTS` in the scene); walls and new towers are
 derived from each variant's ward chunk sets.
 
@@ -150,7 +150,7 @@ ward 2. Ward 1's ward file is unchanged. Details, sources and the open points ar
 ## Standard chunk vault
 
 Järngård builds every chunk on the greymantle
-[standard chunk vault](../greymantle/vault/README.md) (approved by the user, Dec 2026): each
+[standard chunk vault](../greymantle/vault/README.md) (the standard since Dec 2026): each
 chunk is dug out and fitted with the vault before its building goes up.
 
 - **World levels.** g = world Y 93; vault walk g-6 = Y 87; dig each chunk Y 84..92

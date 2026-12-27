@@ -213,8 +213,8 @@ longer rendered.
 
 ## Worker rooms
 
-USER: a small room for the worker in every larger building, so there is a bed
-to use anywhere. Each of the three
+Every larger building has a small worker's room, so there is a bed to use
+anywhere (USER). Each of the three
 new buildings gets one small room with **one bed** (sleeping sets the
 respawn point), **one chest**, **one lantern** and a **dark oak door**. The
 tower houses already have beds and are unchanged. The gatehouse worker
@@ -290,8 +290,8 @@ carpet colours, and placeholder horse and sheep. All are drawn procedurally.
 
 ## Trimmed to one of each
 
-The request (USER): one smoker, and one of each other working block like it, in
-each room, unless a pair makes a nice symmetry (as in the cartography room).
+One smoker, and one of each other working block like it, in each room
+(USER), unless a pair makes a nice symmetry (as in the cartography room).
 
 - Kitchen: 4 automatic smokers -> **1** (ix 3); the 2 manual counter smokers, the counter-end campfire and the yard composter are gone; the hearth is 1 campfire, not 2. The freed cells became prep-counter slabs (2, 3), (4, 3) and counter slabs (0, 2..3); both aisles stay clear.
 - Potion room: 3 brewing stands -> **1**, centred on the counter. One water cauldron.
@@ -364,8 +364,8 @@ the walk. The catalog thread must accept this as an exception for the stable
 (or ask for a change, e.g. B's low roof). Until then the check prints it as
 OPEN, not as a failure.
 
-USER: the short tower house is connected to the outer wall; the stable could
-work the same way. Scene:
+The short tower house is connected to the outer wall; the stable works the
+same way. Scene:
 `rooms_stable_wall.py`, builders `rooms.stable_wall_a` / `stable_wall_b`.
 Renders: `stable_wall_{a,b}_iso`, `_cut`, `_section`, `_plan` (+ `a_plan_loft`,
 `b_plan_walk`, `b_plan_hay`) and `stable_wall_compare.png`.
@@ -406,7 +406,7 @@ ESTIMATE.
     - One ladder in the field-side corner runs from the ground to the deck.
 - Range 28 x 9 (x 13..40) as a **true lean-to**: the roof's top is flush with the walk surface (g+5), so the walk stays open to the ward along the range. **6 stalls** (same stall fit-out) and a 2-wide feed bay at the east end with hay stacks.
 - Wagon doors: one in the ward wall to a paddock, one in the east end to the lane. Both are 3 fence gates, only 2 high (under the low eave).
-- Pros: follows every catalog rule. It gives the tower-on-the-wall look that was liked, and the groom sleeps right on the walk. Tack, groom and hay are stacked in one tower.
+- Pros: follows every catalog rule. It gives the tower-on-the-wall look, and the groom sleeps right on the walk. Tack, groom and hay are stacked in one tower.
 - Cons: 6 stalls, not 7. A low range: the aisle has 2 clear at the ward wall and the wagon doors are 2 high. Hay comes down a ladder from g+12, not straight from the walk. It adds a tower that the 48-apart rule does not need (more stone).
 
 ### Checks (printed by `rooms_stable_wall.py`; last run: PASS)

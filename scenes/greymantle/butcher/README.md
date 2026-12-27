@@ -28,8 +28,8 @@ It follows the same plot rules as the apothecary, the logging hut and the
 Nether portal hall (USER): everything above grade sits on the plot's
 **usable 12 x 12** inside the 2-block gravel lane border, walking level Y 93,
 pad Y 92, door to the north (-z). Apart from the plot rules, **every size is
-CHOSEN or an ESTIMATE** (the tagged constants in `butcher_kit.py`); the user has
-not given any butcher measurement. `butcher_vs_apothecary.png` shows the
+CHOSEN or an ESTIMATE** (the tagged constants in `butcher_kit.py`); no butcher
+measurement is stated. `butcher_vs_apothecary.png` shows the
 butcher's plot beside the apothecary's at the same scale. Built with the
 style's roles (the **light** colourway: polished-diorite band, with the sooty
 deepslate-brick accent on the smokehouse and chimney tops), Canvas and parts

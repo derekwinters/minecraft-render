@@ -1,4 +1,4 @@
-# The palespire style: a stone gothic castle look after the user's reference
+# The palespire style: a stone gothic castle look after a reference
 # picture (two square towers with corner pilasters and pointed-arch recesses,
 # corner turrets on stepped corbels, lit belfry slits and clusters of deepslate
 # brick spires, joined by a lower crenellated curtain wall). Plain stone walls
@@ -61,9 +61,9 @@ exports = [
 readme = "castle/TOWER.md"
 
 # ------------------------------------------------------------------ the tower hall
-# Named generically (USER: "This could be a lot of things besides just a store"); first designed as a store.
+# Named generically, since the building could be many things besides a store; first designed as a store.
 # Written in Mason (tower_hall/tower_hall.mason, theme palespire.theme) with only the words Mason has today: a
-# test of the language, to be upgraded later (USER). Goods list USER; one storey and a tower USER; 4 blocks of open air USER; walls a row taller after "Is it 4 blocks high before starting the ceiling on 5?" USER (no ceiling in Mason yet, #204); smaller box, shallower roof and shorter tower USER; 2-storey tower USER ("Try 2 storey tower not 3"); the rest ESTIMATES.
+# test of the language, to be upgraded later (USER). Goods list USER; one storey and a tower USER; 4 blocks of open air USER; walls a row taller, 4 rows of air under a ceiling on row 5, USER (no ceiling in Mason yet, #204); smaller box, shallower roof and shorter tower USER; 2-storey tower USER; the rest ESTIMATES.
 [[module]]
 id = "tower-hall"
 title = "Tower hall"
@@ -86,10 +86,10 @@ exports = [
 readme = "tower_hall/README.md"
 
 # ------------------------------------------------------------------ the workshops
-# Work buildings to grow the town round the castle towers (USER: the glassmaker, the brewery and the stonemason),
-# built in Python with blockrender (workshops/). Outsides first. Each is a villager workplace (USER: "Maybe villagers":
-# glassmaker librarian, brewery cleric, stonemason mason); the rest of the interior stays plain and can change if the
-# user picks their own crafting and storage instead. Walls 5 rows over the floor with the ceiling on row 5,
+# Work buildings to grow the town round the castle towers (the glassmaker, the brewery and the stonemason),
+# built in Python with blockrender (workshops/). Outsides first. Each is a villager workplace (USER:
+# glassmaker librarian, brewery cleric, stonemason mason); the rest of the interior stays plain and can change to other
+# crafting and storage. Walls 5 rows over the floor with the ceiling on row 5,
 # compact boxes, shallow-to-moderate roofs and a short (2-storey) tower: USER, from the tower hall. Every size is a
 # proposal (ESTIMATE, see workshops/README.md).
 [[module]]

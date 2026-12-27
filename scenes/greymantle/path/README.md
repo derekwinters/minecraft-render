@@ -120,10 +120,10 @@ showcase.
 |---|---|---|
 | Path width | 5 | USER |
 | Walk width | 3 | USER |
-| Edge rows | 1 each side, flush | USER (flush: "doesn't have a curb") |
+| Edge rows | 1 each side, flush | USER (flush, no curb) |
 | Edge row block | stone bricks, weathered | matched to bridge PR 114 (its deck face row) |
 | Edge row inlays | chiseled stone bricks on lines ending in 5 | USER ( picked proposal 10, which has them) |
-| Walk | randomised chevron: a hashed per-block mix, bands 2 long, no 3 of one block or 4 of one look in a row | USER (: chevron, "more random", no straight lines); band length, weights and the look rule ESTIMATE |
+| Walk | randomised chevron: a hashed per-block mix, bands 2 long, no 3 of one block or 4 of one look in a row | USER (chevron, more random, no straight lines); band length, weights and the look rule ESTIMATE |
 | Light posts | where the path crosses an in-game x or z ending in 0 | USER (from PR 108); the bridge's lantern posts are on the same 0-lines |
 | Post | 1 stone brick, 2 stone-brick walls, lantern (lantern at walking level + 3; the bridge's bank-end posts are now this same post) | matched to bridge PR 114 (its grid lantern post, `LANTERN_POST_BODY` 1, `LANTERN_POST_TOP_N` 2 of `LANTERN_POST_TOP`), laid by its `_lantern_post` |
 | Posts per line | a pair, one on each edge row | matched to bridge PR 114 (lantern posts on both faces); `POST_PAIRS = False` alternates sides by the tens digit |
@@ -140,7 +140,7 @@ The constants are at the top of `path_kit.py` (rules, materials) and
 
 ## The stages
 
-Three stages, as requested: 1, the dirt path block only (not dirt) with
+Three stages: 1, the dirt path block only (not dirt) with
 torches on the ground; 2, cobblestone only with torches on the ground; 3, the
 full build with lanterns on posts on the 10 coordinates.
 
@@ -204,7 +204,7 @@ columns and one more. Posts stand on the pad's two front corners.
 At most 1 block up per 2 blocks along, on straight runs only. A half step is
 a row of bottom slabs right across all five rows, the edge rows included, so
 the edge rows stay flush with the walk on a climb, as on the bridge's stepped
-deck. Slabs, not stairs (USER, for the bridge: "all slopes are slabs").
+deck. Slabs, not stairs (USER: on the bridge, every slope is slabs).
 
 ## Light posts
 
