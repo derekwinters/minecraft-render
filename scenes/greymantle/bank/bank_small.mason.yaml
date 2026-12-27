@@ -8,8 +8,7 @@
 # crenellated top, and a portico of two diorite columns two storeys tall
 # in front of the door. Sources: each number is the Python small bank's (the
 # names are its constants); its plot frame, y 0 its walking level Y 93.
-# This is its YAML form: the same words, the same blocks as
-# bank_small.mason, each building an entry in the list.
+# Written from bank_small.mason by `python -m blockrender.mason to-yaml`.
 theme: greymantle
 site: 1x1 chunks                     # PLOT 16: one plot
 yard: grass, gravel lane 2 wide      # the pad's grass on the usable 12 x 12, BORDER 2 of gravel lane
@@ -17,14 +16,25 @@ yard: grass, gravel lane 2 wide      # the pad's grass on the usable 12 x 12, BO
 buildings:
   - name: house
     at: {left: 3, front: 3}          # X0, Z0: the body's walls x 3..12, z 3..12
-    box: {wide: 10, deep: 10, tall: 4}   # STOREY 6: 4 clear rows under each SLAB
-    storeys: 3                       # F0, F1, F2: the hall, the storage, the vault
-    raised: 1 block on deepslate bricks   # PODIUM 1: the plinth role
-    walls: no foot, deepslate brick band 1 high at every floor   # the theme's weathered stone bricks; the accent_b band at each slab's lower row
-    corners: polished andesite, every other row   # the quoin role on each tower's corners, a row in two
-    floor: polished andesite, stone bricks upstairs, 2 thick, under the roof   # hall_floor; the slabs' floor role; the roof slab
-    door: {wall: front, wide: 2}     # DOOR_X 7..8, the theme's dark oak
-    patio: front, 1 deep, 4 wide, deepslate bricks, on the ground, roofed flat with stone bricks, 2 storeys tall, polished diorite columns, chiseled stone brick bases and capitals, cornice   # the portico at COL_Z: a giant order of two storeys, its entablature and cornice
-    windows: {block: iron bars, tall: 2, wide: 2, front: [4], front rows: [7], back: [4], back rows: [1, 7], each side: [4], each side rows: [1, 7], towers: [19], slits: yes}   # bars z 7..8 in the sides, x 7..8 at the back
-    roof: flat, stone bricks, parapet, stone brick coping   # PARAPET_ROWS 1, the coping slab on it
-    tower: every corner, 3 wide, 23 tall, standing out, crenellated, stone brick coping, solid   # TOWER 3 at TOWERS, masonry through: 23 rows, corner merlons, their coping
+    box: {wide: 10, deep: 10, tall: 4}   # X0..X1, Z0..Z1; STOREY 6: 4 clear rows under each SLAB
+    storeys: 3                       # F0, F1, F2: Y 94, 100, 106 (the hall, the storage, the vault)
+    raised: 1 block on deepslate bricks   # PODIUM 1: the plinth role (deepslate bricks) at Y 93
+    # the theme's stone bricks, weathered (st.weather); no base course; the accent_b band at each slab's lower
+    # row (F1 - SLAB, F2 - SLAB, ROOF - SLAB: Y 98, 104, 110)
+    walls: no foot, deepslate brick band 1 high at every floor
+    # the quoin role on each tower's corners, a row in two ((y - F0) % 2 == 0), the bands over them
+    corners: polished andesite, every other row
+    # hall_floor; the slabs' floor role; the roof slab Y 110..111
+    floor: polished andesite, stone bricks upstairs, 2 thick, under the roof
+    door: front, 2 wide              # DOOR_X 7..8, the theme's dark oak
+    # the portico at COL_Z (z 2): COLUMNS x 6 and 9 from the plinth Y 93 to the capitals Y 103 (a giant order
+    # of two storeys), the entablature Y 104..105 level with the vault floor and its cornice Y 106; the STEPS
+    # on its row
+    patio: front, 1 deep, 4 wide, deepslate bricks, on the ground, roofed flat with stone bricks, 2 storeys tall, polished diorite columns, chiseled stone brick bases and capitals, cornice
+    # bars z 7..8 in the sides, x 7..8 at the back, Y fl + 1 and + 2
+    windows: iron bars, 2 tall, 2 wide, front at 4 at row 7, back at 4 at rows 1 and 7, each side at 4 at rows 1 and 7, slits in the towers at row 19
+    # the roof surface Y 112, PARAPET_ROWS 1, the coping slab on it
+    roof: flat, stone bricks, parapet, stone brick coping
+    # solid masonry (step 115); TOWER 3 at TOWERS (x 2..4 / 11..13, z 2..4 / 11..13); masonry Y 94..116
+    # (TOWER_TOP): 23 rows, corner merlons Y 117, their coping Y 118
+    tower: every corner, 3 wide, 23 tall, standing out, crenellated, stone brick coping, solid

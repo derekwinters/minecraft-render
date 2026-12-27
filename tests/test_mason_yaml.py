@@ -1,7 +1,7 @@
 """Tests for Mason's YAML form (blockrender/mason/yaml_form.py, the
 YAML-subset reader yaml_subset.py, `python -m blockrender.mason to-yaml`):
-step 113, and the twins of step 83, the greymantle cottage, the tall tower
-house, the small bank and the watch tower.
+step 113, and every .mason file's .mason.yaml twin (step 83's, written
+by hand, and every greymantle module's, written by to-yaml).
 
     python -m pytest -q tests/test_mason_yaml.py
 """
@@ -20,7 +20,7 @@ sys.path.insert(0, ROOT)
 from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E402
 from blockrender.mason.__main__ import main as mason_main              # noqa: E402
 from blockrender.mason.words import parse                              # noqa: E402
-from blockrender.mason.yaml_form import parse_yaml, to_yaml            # noqa: E402
+from blockrender.mason.yaml_form import WRITTEN, parse_yaml, to_yaml            # noqa: E402
 from blockrender.mason.yaml_subset import Mapping, Scalar, Sequence, YamlError, load   # noqa: E402
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
@@ -225,8 +225,8 @@ class Twins(unittest.TestCase):
                 self.assertEqual(a.said, b.said)
 
     def test_greymantle_twins_build_the_same(self):
-        """The YAML twins written to copy from, tidied into the mapping forms:
-        the same blocks as their .mason files, every building."""
+        """The greymantle YAML twins (to-yaml's): the same blocks as their
+        .mason files, every building."""
         for base in GREYMANTLE_TWINS:
             with self.subTest(base):
                 a, b = compile_file(base + '.mason'), compile_file(base + '.mason.yaml')
@@ -267,15 +267,56 @@ class ToYamlCommand(unittest.TestCase):
         with redirect_stdout(out):
             self.assertEqual(mason_main(['to-yaml', path]), 0)
         self.assertIn('buildings:\n  - name: house\n', out.getvalue())
-        self.assertIn('  - name: room\n    box: 5 wide, 3 deep, 3 tall\n', out.getvalue())
+        self.assertIn('  - name: room\n    box: {wide: 5, deep: 3, tall: 3}\n', out.getvalue())
         with tempfile.TemporaryDirectory() as d:
             target = os.path.join(d, 'house.mason.yaml')
             self.assertEqual(mason_main(['to-yaml', path, '-o', target]), 0)
             self.assertEqual(blocks(compile_file(target)), blocks(compile_file(path)))
 
     def test_quotes_what_needs_them(self):
-        y = to_yaml('box: 7 wide, 5 deep, 4 tall\n')
-        self.assertIn('    box: 7 wide, 5 deep, 4 tall\n', y)
+        y = to_yaml('box: 7 wide, 5 deep, 4 tall\nroof: gable, oak\n')
+        self.assertIn('    roof: gable, oak\n', y)
+
+    def test_box_and_at_as_their_mappings(self):
+        y = to_yaml('box: 7 wide, 5 deep, 4 tall\nat: 2 from left, 3 from front\nshed box: 3 wide, 2 deep, 3 tall\n'
+                    'shed at: against the house, back right\nroom box: 4 wide, 3 deep, 3 tall\nroom at: back left\n', 'h.mason')
+        for row in ('box: {wide: 7, deep: 5, tall: 4}', 'at: {left: 2, front: 3}', 'box: {wide: 3, deep: 2, tall: 3}',
+                    'at: {against: house, wall: back right}', 'box: {wide: 4, deep: 3, tall: 3}', 'at: back left'):
+            self.assertIn(f'    {row}\n', y)
+
+    def test_notes_are_carried(self):
+        text = ('# A house.\n\nsite: 1x1 chunks   # one plot\nbox: 7 wide, 5 deep, 4 tall   # BODY_W 7\n'
+                '# the roof, from the Python\nroof: gable, oak\nshed box: 3 wide, 2 deep, 3 tall   # SHED\n'
+                'windows: 2 per wall   # ' + 'a long note ' * 12 + '\n# the end\n')
+        y = to_yaml(text, 'h.mason')
+        self.assertTrue(y.startswith('# A house.\n# Written from h.mason by `python -m blockrender.mason to-yaml`.\n'
+                                     'site: 1x1 chunks                     # one plot\n\nbuildings:\n'), y)
+        self.assertIn('    box: {wide: 7, deep: 5, tall: 4}   # BODY_W 7\n    # the roof, from the Python\n'
+                      '    roof: gable, oak\n', y)
+        self.assertIn('\n  - name: shed\n    box: {wide: 3, deep: 2, tall: 3}   # SHED\n', y)
+        self.assertIn('    # a long note', y)                         # too long to follow its key: over it
+        self.assertIn('\n    windows: 2 per wall\n', y)
+        self.assertTrue(all(len(r) <= 110 for r in y.splitlines()))
+        self.assertTrue(y.endswith('\n\n# the end\n'))
+        self.assertEqual(said(parse_yaml(y, 'h.mason.yaml')), said(parse(text, 'h.mason')))
+
+    def test_check_names_stale_twins(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, 'house.mason')
+            with open(src, 'w', encoding='utf-8') as f:
+                f.write('box: 7 wide, 5 deep, 4 tall\nroof: gable\n')
+            self.assertEqual(mason_main(['to-yaml', src, '-o', src + '.yaml']), 0)
+            with redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(mason_main(['to-yaml', '--check', d]), 0)
+            with open(src, 'a', encoding='utf-8') as f:
+                f.write('door: front\n')
+            with redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(mason_main(['to-yaml', '--check', d]), 1)
+            self.assertIn('house.mason.yaml: stale', out.getvalue())
+            with open(src + '.yaml', 'w', encoding='utf-8') as f:   # a twin written by hand: left to the tests
+                f.write('buildings:\n  - box: 7 wide, 5 deep, 4 tall\n')
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(mason_main(['to-yaml', '--check', src]), 0)
 
     def test_a_swap_is_written_as_a_mapping(self):
         text = 'theme: timber\nbox: 7 wide, 5 deep, 4 tall\nroof: gable\nswaps: calcite with quartz, spruce with dark oak\n'

@@ -26,11 +26,13 @@ of each block to what it becomes, or a list of swaps.
 reader with the key's line number; `to_yaml` writes a Mason file's YAML
 form. yaml_subset.py reads the YAML itself.
 """
+import os
 import re
+import textwrap
 
 from .reading import _err, _hint
 from .theme import LOOKS
-from .words import PART_OF, REPEATS, SHARED, WORDS, _known, add, parse
+from .words import LINE_OF, PART_OF, REPEATS, SHARED, WORDS, _known, add, parse
 from .yaml_subset import Mapping, Scalar, Sequence, YamlError, load
 
 BUILDINGS = 'buildings'
@@ -502,41 +504,99 @@ def _swap_map(said):
     return '{' + ', '.join(f'{m[1].strip()}: {m[2].strip()}' for m in pairs) + '}'
 
 
+_BOX = re.compile(r'(\d+) wide, (\d+) deep, (\d+) tall')
+_AT = re.compile(r'(\d+) from left, (\d+) from front')
+_AGAINST = re.compile(r'(against|over) the ([a-z][a-z ]*?)(?:, ([a-z][a-z ]*))?')
+
+
+def _short_map(word, said):
+    """'7 wide, 5 deep, 4 tall' -> '{wide: 7, deep: 5, tall: 4}', '2 from
+    left, 3 from front' -> '{left: 2, front: 3}', 'against the house, back
+    right' -> '{against: house, wall: back right}': a box's or a place's
+    mapping (FORMS), or '' when the value is said another way."""
+    if word == 'box' and (m := _BOX.fullmatch(said)):
+        return f'{{wide: {m[1]}, deep: {m[2]}, tall: {m[3]}}}'
+    if word == 'at' and (m := _AT.fullmatch(said)):
+        return f'{{left: {m[1]}, front: {m[2]}}}'
+    if word == 'at' and (m := _AGAINST.fullmatch(said)) and not set(said) & _SPECIAL - {','}:
+        return f'{{{m[1]}: {m[2]}' + (f', wall: {m[3]}' if m[3] else '') + '}'
+    return ''
+
+
+WRITTEN = 'by `python -m blockrender.mason to-yaml`'   # on the twins it writes: --check holds them to it
+NOTE_AT, WIDE = 38, 110   # the column a line's note starts at; past this width it goes over its key
+
+
+def _noted(row, note, indent=''):
+    """A YAML line, indented, with the Mason line's note after it at
+    NOTE_AT, or on a line of its own over it when the two are too long."""
+    row = indent + row
+    if not note:
+        return [row]
+    if len(row) + len(note) + 5 > WIDE:
+        lead = indent.replace('- ', '  ') + '# '
+        return [lead + part for part in textwrap.wrap(note, WIDE - len(lead), break_on_hyphens=False)] + [row]
+    return [f'{row:<{NOTE_AT - 2}}   # {note}' if len(row) > NOTE_AT - 3 else f'{row:<{NOTE_AT - 1}}# {note}']
+
+
 def to_yaml(text, src='<text>'):
     """A Mason file's YAML form: the same words and values, the shared ones
     at the top, each building an entry in `buildings:` (the house first),
-    in the order the file names them. The note at the top of the file is
-    kept; notes further down are left out."""
+    in the order the file names them, a blank line between. The note at
+    the top of the file is kept, then a line naming the file it was written
+    from; a note after a line goes after its key, and a note on lines of
+    its own goes over the key that follows it (or at the end)."""
     facts = parse(text, src)
-    notes = []
-    for line in text.splitlines():
+    source = text.splitlines()
+    notes, first = [], len(source)
+    for i, line in enumerate(source):
         if line.strip() and not line.lstrip().startswith('#'):
+            first = i
             break
         notes.append(line.rstrip())
     while notes and not notes[-1].strip():
         notes.pop()
+    if src.lower().endswith('.mason'):
+        notes.append(f'# Written from {os.path.basename(src)} {WRITTEN}.')
+    over, pending = {}, []                            # line number -> the note lines over it
+    for n, line in enumerate(source[first:], first + 1):
+        if line.lstrip().startswith('#'):
+            pending.append(line.strip())
+        elif line.strip():
+            over[n], pending = pending, []
+    tail = pending
+
+    def note(n):
+        return source[n - 1].split('#', 1)[1].strip() if '#' in source[n - 1] else ''
+
     top, entries = [], []
     for name, mine in facts.items():
-        keys = {}                                     # the word as written -> its values, in order
+        keys = {}                                     # the word as written -> its (line, value)s, in order
         for key, (n, _, said, written) in sorted(mine.items(), key=lambda kv: kv[1][0]):
             bare = written[len(name) + 1:] if name else written
-            keys.setdefault(bare, []).append(said)
+            keys.setdefault(bare, []).append((n, said))
         rows = []
         for bare, values in keys.items():
             into = top if not name and _known(bare) in SHARED else rows
-            if _known(bare) == 'swap' and len(values) == 1 and _swap_map(values[0]):
-                into.append(f'{bare}: {_swap_map(values[0])}')
+            n, said = values[0]
+            for v_n, _ in values:
+                into += [(c, '') for c in over.get(v_n, [])]
+            word = _known(bare)
+            if word == 'swap' and len(values) == 1 and _swap_map(said):
+                into.append((f'{bare}: {_swap_map(said)}', note(n)))
             elif len(values) > 1:
-                into.append(f'{bare}:')
-                into += [f'  - {_yaml_scalar(v)}' for v in values]
+                into.append((f'{bare}:', ''))
+                into += [(f'  - {_yaml_scalar(v)}', note(v_n)) for v_n, v in values]
             else:
-                into.append(f'{bare}: {_yaml_scalar(values[0])}')
+                into.append((f'{bare}: {_short_map(LINE_OF.get(word, word), said) or _yaml_scalar(said)}', note(n)))
         if rows or name:
-            entries.append([f'name: {_yaml_scalar(name or "house")}'] + rows)
-    out = notes + top
+            entries.append([(f'name: {_yaml_scalar(name or "house")}', '')] + rows)
+    out = notes + [x for row in top for x in _noted(*row)]
     if entries:
-        out.append(f'{BUILDINGS}:')
-        for rows in entries:
-            out.append('  - ' + rows[0])
-            out += ['    ' + r for r in rows[1:]]
+        out += ['', f'{BUILDINGS}:'] if top else [f'{BUILDINGS}:']
+        for i, rows in enumerate(entries):
+            out += [''] if i else []
+            out += [x for j, row in enumerate(rows) for x in _noted(*row, '  - ' if j == 0 else '    ')]
+    if tail:
+        out += ([''] if entries else []) + tail
     return '\n'.join(out) + '\n'

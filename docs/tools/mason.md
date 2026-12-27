@@ -259,9 +259,20 @@ buildings:
   {white concrete: pale oak, oak: spruce}`, or a list of swaps, `swap:
   [white concrete with pale oak]` (see [Swapping a material](#swapping-a-material)).
 - `python -m blockrender.mason to-yaml house.mason` prints a Mason file's
-  YAML form (`-o house.mason.yaml` writes it), the note at its top kept.
-  Every `.mason` file in the repo converts to a YAML file that builds the
-  same blocks (`tests/test_mason_yaml.py`).
+  YAML form (`-o house.mason.yaml` writes it): the note at its top kept,
+  then a line `# Written from house.mason by ...to-yaml`; each line's note
+  after its key (over it when the two would run past 110 columns), a note
+  on lines of its own over the key that follows it; a plain `box:` and
+  `at:` as their mappings (`{wide: 7, deep: 5, tall: 4}`, `{left: 2,
+  front: 3}`); a blank line between the buildings. Every `.mason` file in
+  the repo converts to a YAML file that builds the same blocks
+  (`tests/test_mason_yaml.py`).
+- `python -m blockrender.mason to-yaml --check <files-or-folders>` writes
+  nothing: it lists each `.mason.yaml` twin that `to-yaml` wrote (its top
+  note says so) and that is no longer what `to-yaml` writes from its
+  `.mason`, with the command that writes it again, and exits 1 if there is
+  one. A twin written by hand (step 83's) is left out; the tests still
+  build it against its `.mason`.
 
 `scenes/greymantle/farmhouse_ranch/cottage.mason.yaml` is the greymantle
 cottage written this way, and `step113_yaml.mason.yaml` is a step file in
@@ -3161,6 +3172,7 @@ python -m blockrender.mason to-yaml house.mason -o house.mason.yaml
 |---|---|
 | `build <file-or-folder> [more ...]` | every output of each file (below); a folder means each `.mason`, `.mason.yaml` and `.mason.yml` file in it, not its subfolders. Options: `--out DIR` (default `out`), `--views standard\|all\|iso,front,...`, `--jobs N` (default one per core), `--no-exports` (pictures only), `--force` (draw unchanged outputs too), `--list` (print what it would write, and stop), `--debug` (show an error's Python traceback); every file is checked first ("Errors", above) |
 | `to-yaml <file.mason> [-o FILE]` | the file's YAML form, printed, or written to `FILE` (a `.mason.yaml`); it builds the same blocks ("The YAML form", above) |
+| `to-yaml --check <file-or-folder> [more ...]` | writes nothing; lists each `.mason.yaml` twin `to-yaml` wrote that is not what it writes now (a folder: its subfolders too), exit 1 if any ("The YAML form", above) |
 | `render <file> [--swap "OLD=NEW" ...] [--view iso\|front\|back\|left\|right\|top] [-o FILE]` | one view of the file with no labels, to `out/<file>_<view>.png` (or `FILE`); each `--swap` comes after the file's own `swap:` and wins for the same block (`swap.py`) |
 
 A YAML file is named and found like a `.mason` file: its name without
