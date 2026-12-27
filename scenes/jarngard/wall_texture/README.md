@@ -308,6 +308,16 @@ merlons give way to a continuous deepslate brick wall rail.
   - The gate deck's two front corners stand against the gatehouse towers, directly under
     their corbel rings. They keep a plain deepslate post block with no lantern post.
 
+- **Pillar swap.** The user marked up the tower close view: "swap these blocks on the
+  pillars". On every buttress, two front blocks trade places (`SWAP_PILLAR_BLOCKS`), so the
+  diorite line now runs unbroken across each pillar:
+  - row 6, the diorite corbel line under the parapet, was deepslate and becomes polished
+    diorite;
+  - row 4, the buttress's top quoin, was polished diorite and becomes deepslate.
+
+  The top quoin is a short one (the front block only), so no side blocks move. Rounds 5 and
+  6 keep D8 as delivered; the swap is in round 7 only.
+
 | Image | What it shows |
 |---|---|
 | `wall_round7_full.png` | The whole front at round 6's camera and scale (44 px per block). |

@@ -50,6 +50,9 @@ POST_ROWS = 2                   # CODE (D8, wallrail posts): two rail blocks ove
 TOWER_RAIL_ROW = R2.TOWER_BODY + 1      # CODE: corner tower corbels at row 12, parapet 13, rail 14
 GATE_RAIL_ROW = R6.GATE_MERLON_ROW      # CODE: gate block corbels 11, parapet 12, rail 13
 GATE_TOWER_RAIL_ROW = R6.GATE_TOWER_MERLON_ROW   # CODE: flanking towers' corbels 17, parapet 18, rail 19
+SWAP_PILLAR_BLOCKS = True       # USER, Dec 2026 (marked-up round 7): "swap these blocks on the pillars"
+CORBEL_ROW = R2.WALK - 1        # CODE: the diorite corbel line under the parapet (row 6)
+TOP_QUOIN_ROW = 4               # CODE (B1_QUOIN_PATTERN from row 2): the buttress's top quoin, a short one
 GATE_RING = (57, 70, -2, 6)     # CODE: the gate block's parapet ring, design x and z from the field face
 
 
@@ -67,6 +70,17 @@ def rail_ring(w, x0, x1, z0, z1, y, skip=(), no_lamp=()):
             for k in range(1, POST_ROWS + 1):
                 w.put(x, y + k, z, RAIL)
             w.put(x, y + POST_ROWS + 1, z, 'lantern')
+
+
+def swap_pillars(s, w):
+    """On every buttress, swap the front block at the corbel line (deepslate) with the top
+    quoin two rows below (diorite), so the diorite line runs across each pillar."""
+    d = s.rz0 - 1
+    for x in s.buttresses:
+        a, b = (x, s.Y(CORBEL_ROW), d), (x, s.Y(TOP_QUOIN_ROW), d)
+        ba, bb = w.get(*a), w.get(*b)
+        if ba is not None and bb is not None:
+            w.blocks[a], w.blocks[b] = bb, ba
 
 
 def tops(s6, w):
@@ -92,6 +106,8 @@ def main():
     s7 = R6.gatehouse(s)
     w7 = R6.wall_and_tower(s7)
     tops(s7, w7)
+    if SWAP_PILLAR_BLOCKS:
+        swap_pillars(s7, w7)
     long = ('round 6 with the tower tops finished like the wall: a deepslate brick wall rail on a '
             'stone parapet course over diorite corbels, lantern posts at the corners as on the wall.')
     path = f'{OUT}/{NAME}_full.png'
