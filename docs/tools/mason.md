@@ -644,8 +644,8 @@ chimney: deepslate bricks
   (resin bricks, pale oak), `quartz` (quartz bricks, dark oak) and
   `lapis` (lapis, quartz). Each line's note names the castlekit role the
   part is in the tower; the tower scene reads its looks from these files; all eighteen, rendered
-  on the tower with a material swap, are on one page,
-  [Tall tower house themes](../styles/greymantle/tall-tower-house-themes/index.md)).
+  on the tower with a material swap, are on one page of the site, Styles >
+  Greymantle > Tall tower house themes).
 - A theme file follows the house file's rules: `#` notes, any order,
   singular or plural, and each word once. A mistake names the theme file
   and line, for example `greymantle.theme:3: there are no slabs of
