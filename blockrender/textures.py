@@ -1085,6 +1085,18 @@ def smooth_stone():
     return done(t)
 
 
+def smooth_stone_slab_side():
+    """Smooth stone slab side: each half framed by the edge band, so a slab
+    shows a whole frame and a double slab a line across its middle."""
+    rng = rng_for('smooth_stone_slab_side')
+    t = solid((158, 158, 158))
+    noise(t, rng, 3)
+    for r0 in (0, N // 2):
+        t[r0, :, :3] -= 30; t[r0 + N // 2 - 1, :, :3] -= 30
+    t[:, 0, :3] -= 30; t[:, -1, :3] -= 30
+    return done(t)
+
+
 # ---------------------------------------------------------------- furniture / interiors
 def dark_oak_log_side():
     return _log_side((62, 44, 26), (40, 28, 16), 'dark_oak_log')
