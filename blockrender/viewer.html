@@ -171,7 +171,8 @@ void main() {
   if (uOnly > 0.5 && aY < uMaxY - 0.5) vG = 1.0;
   vCol = vec4(c, a);
 }`;
-// block outlines: darken within a thin band of every whole-block edge on the face
+// no drawn seams at block edges: coplanar blocks blend as in the game, faces read by their
+// shade, and real block borders come baked into the textures
 const FS = `precision highp float; varying vec4 vCol; varying vec3 vP; varying float vF; varying float vT; varying float vG; uniform float uPick;
 uniform vec3 uBg; uniform sampler2D uAtlas; uniform vec3 uAtlasN;   // tiles per row, rows, 1 when the atlas is loaded
 void main() {
@@ -188,9 +189,6 @@ void main() {
     c = vec4(t.rgb * vCol.rgb, vCol.a);
   }
   if (uPick < 0.5) {
-    vec2 q = vF < 1.5 ? vP.yz : vF < 3.5 ? vP.xz : vP.xy;
-    vec2 d = abs(fract(q + 0.5) - 0.5);
-    if (min(d.x, d.y) < 0.028) c.rgb *= 0.62;
     if (vG > 0.5) c.rgb = mix(c.rgb, uBg, 0.78);
   }
   gl_FragColor = c;

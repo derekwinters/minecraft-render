@@ -57,7 +57,7 @@ class TestShips(unittest.TestCase):
 
 
     def test_e_and_f_sit_between_c_and_d(self):
-        """Derek's brief for E and F: between C and D in size, long and low, a few levels."""
+        """The brief (USER) for E and F: between C and D in size, long and low, a few levels."""
         _, c = S.ship_world('c')
         _, d = S.ship_world('d')
         for k in ('e', 'f'):
@@ -71,10 +71,10 @@ class TestShips(unittest.TestCase):
 
 
     def test_g_options_are_f_body_with_e_sails(self):
-        """Derek's pick, "F body, E sail": G1 and G2 keep F's body shape (everything
+        """The pick (USER), F's body with E's sail: G1 and G2 keep F's body shape (everything
         up to the castle tops, masts aside) and carry square sails (G2 red and white, G1 the pirate flag);
         no lateen and no spruce. G2 keeps F's materials block for block; G1 swaps
-        F's mangrove for dark oak (Derek's hull pick) and carries the pirate flag."""
+        F's mangrove for dark oak (the chosen hull) and carries the pirate flag."""
         f_ship, _ = S.ship_world('f')
         top = S.WS + max(S.ship_world('f')[1]['levels']) + 1     # castle rails
         g1_swap = {S.F_HULL: S.G1_HULL, S.F_CASTLE_MATS['post']: S.G1_POST}
@@ -93,7 +93,7 @@ class TestShips(unittest.TestCase):
                 self.assertEqual(len(stairs), 1)                 # the gangway step only, no lateen yard
         g1, _ = S.ship_world('g1')
         names = {b.name for b in g1.blocks.values()}
-        self.assertFalse([n for n in names if 'mangrove' in n])  # Derek has no mangrove yet
+        self.assertFalse([n for n in names if 'mangrove' in n])  # USER: no mangrove yet
         self.assertNotIn('red_wool', names)                       # the pirate flag: black and white only
         self.assertIn('black_banner', names)
         sail = [b.name for (x, y, z), b in g1.blocks.items() if x == S.F_X_STERN - S.G1_MAST_U - 1

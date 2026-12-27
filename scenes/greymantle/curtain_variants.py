@@ -28,20 +28,20 @@ materials compared with the baseline. The variants are defined in
 buildings/curtain.json ("variants"); the features in
 castlekit/forms/curtain_walk.py (FEATURES). The baseline is the plain wall
 as first built; ward 1 (wards/v10_ward.json) builds 'buttressed_wallrail'
-(USER, Dec 2026: Derek approved the stone wall rail design for ward 1); it
-built 'buttressed' before (USER, Dec 2026: Derek's choice); the others are
-PROPOSALS. 'buttressed_wallrail' (Derek's idea, Dec 2026) is the buttressed wall with the merlons and diorite slab
+(USER, Dec 2026: the stone wall rail design was approved for ward 1); it
+built 'buttressed' before (USER, Dec 2026: the earlier choice); the others are
+PROPOSALS. 'buttressed_wallrail' (USER idea, Dec 2026) is the buttressed wall with the merlons and diorite slab
 coping replaced by a continuous stone-brick wall rail, a stone-brick block
-post (one stone block in the rail line, no cap: Derek, "the posts on 5
-should only be one block not two") on every world X (Z on the sides)
+post (one stone block in the rail line, no cap: USER, the posts on the
+5s one block, not two) on every world X (Z on the sides)
 ending in 5 and a lantern post on
 every one ending in 0: the block post's stone-brick body with two
-stone-brick walls and a lantern on it (Derek: "the post the same height as
-the intermediate post and use 2 fences"); its buttresses stand under the
+stone-brick walls and a lantern on it (USER: the post as high as the
+intermediate post, with two fences); its buttresses stand under the
 lantern posts (world coordinates ending in 0) instead of every 8 (USER,
-Dec 2026: Derek chose "Under the lantern posts, every 10"), each joined to
-its post by a full stone-brick block where the corbel stair was (Derek:
-"the stair under the posts above the buttress should be a block").
+Dec 2026: under the lantern posts, every 10), each joined to
+its post by a full stone-brick block where the corbel stair was (USER:
+a full block, not a stair, under the posts above the buttress).
 """
 import argparse
 import json
@@ -63,12 +63,12 @@ BASELINE = 'baseline'                       # the plain wall (no variant, varian
 with open(os.path.join(HERE, 'wards', WARD + '.json')) as _f:
     WARD_VARIANT = json.load(_f)['curtain'].get('variant')   # the one the ward builds (buttressed_wallrail)
 VARIANTS = (BASELINE, 'corbelled', 'buttressed', 'buttressed_wallrail', 'banded', 'full')
-WALLRAIL = 'buttressed_wallrail'  # USER (Derek, Dec 2026): stone wall rail for the diorite slabs and merlons;
-                            # USER, Dec 2026: Derek approved the stone wall rail design for ward 1
-PREVIOUS = 'buttressed'     # USER (Derek, Dec 2026): what ward 1 built before the wall rail (vs-current sheet)
-BLOCK_GRID = 5              # USER (Derek: "maybe do blocks every 5"): block posts on X ending in 0 or 5 (labels)
-LANTERN_GRID = 10           # USER (Derek's earlier "posts every 10"): lantern posts on X ending in 0 (labels)
-LANTERN_TOP = 4             # USER (Derek: "have the post be the same height as the intermediate post
+WALLRAIL = 'buttressed_wallrail'  # USER (Dec 2026): stone wall rail for the diorite slabs and merlons;
+                            # USER, Dec 2026: the stone wall rail design was approved for ward 1
+PREVIOUS = 'buttressed'     # USER (Dec 2026): what ward 1 built before the wall rail (vs-current sheet)
+BLOCK_GRID = 5              # USER (: "maybe do blocks every 5"): block posts on X ending in 0 or 5 (labels)
+LANTERN_GRID = 10           # USER (the earlier request for posts every 10): lantern posts on X ending in 0 (labels)
+LANTERN_TOP = 4             # USER (: "have the post be the same height as the intermediate post
                             # and use 2 fences"): the lantern at walk + 4 on two stone-brick walls
                             # (labels; the form's POST_BODY_UP and POST_TOP_N set the blocks)
 FORMATS = ('litematic', 'nbt', 'html', 'json')
@@ -80,7 +80,7 @@ CLOSE_X = (28, 57)          # DERIVED (view only): the front run between the cor
 CLOSE_IN = 4                # ESTIMATE (view only): rows behind the field face shown
 SECTION_X = 38              # ESTIMATE (view only): design column of the section (a buttress)
 SECTION_X_OF = {'buttressed_wallrail': 44}   # DERIVED (view only): the wall rail's buttresses
-                            # stand under the lantern posts (USER: Derek chose it) (world X 2650, 2660, 2670 here); x 44 is
+                            # stand under the lantern posts (USER) (world X 2650, 2660, 2670 here); x 44 is
                             # world X 2660, a buttress and a lantern post
 SECTION_IN = 5              # ESTIMATE (view only): rows behind the field face in the section
 LABEL_SIZE = 26             # ESTIMATE (view only): label font px

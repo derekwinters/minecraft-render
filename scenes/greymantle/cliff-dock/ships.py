@@ -114,8 +114,8 @@ D_GUNPORT_U = (9, 12, 17, 20)   # ESTIMATE: dark gun ports along the wale row
 D_X_STERN = BERTH_X1    # COUNT: stern at the east end of the berth (x 22), bow at x -4
 
 # ---------------------------------------------------------------- Option E: war galley
-# Derek (Dec 2026) asked for "something between C and D, but not B" with "a few levels like
-# B and D": long and low like C, castles fore and aft like D, no taller than about D's foremast.
+# USER (Dec 2026): something between C and D, not B, with a few levels like
+# B and D: long and low like C, castles fore and aft like D, no taller than about D's foremast.
 E_NAME = 'Option E: Castled war galley'
 E_LEN = 25              # ESTIMATE: between C (23) and D (27)
 E_HB = 3                # ESTIMATE: beam 7, between C (5) and D (9)
@@ -135,8 +135,8 @@ E_SAIL_HW = 4           # ESTIMATE: 9 wide, wider than the hull
 E_SHIELD_U = (7, 9, 11, 15, 17, 19)   # ESTIMATE: shields both sides (none at the gangway)
 E_PORT_U = (8, 10, 12, 16, 18)    # ESTIMATE: oar ports along the deck row (none at the gangway)
 E_X_STERN = 21          # ESTIMATE: mast at x 9, sail at x 8, beside the hoist arm (x 7)
-# Materials: Derek (Dec 2026): "different materials than the dock so it doesn't blend in too
-# much. The dock is spruce planks." The dock and boathouse use spruce planks, logs, fences and
+# Materials (USER, Dec 2026): different materials from the dock, so the ship does not blend
+# in; the dock is spruce planks. The dock and boathouse use spruce planks, logs, fences and
 # stairs, so E and F use no spruce at all. E: near-black hull, red painted strake, pale deck.
 E_HULL = 'dark_oak_planks'        # ESTIMATE (material)
 E_WALE = 'red_terracotta'         # ESTIMATE (material): painted strake along the gunwale
@@ -179,13 +179,13 @@ F_CASTLE_MATS = dict(wall='pale_oak_planks', floor='oak_planks', rail='oak_fence
 F_SPAR = 'stripped_oak_log'       # ESTIMATE (material): masts, yards and bowsprit
 
 # ---------------------------------------------------------------- Option G: F's body, E's sail
-# Derek (Dec 2026) picked "F body, E sail". Two readings: G1 = F's body with E's single mast
+# USER (Dec 2026) picked F's body with E's sail. Two readings: G1 = F's body with E's single mast
 # and 9-wide striped square sail; G2 = F's body and two masts, both with E-style square sails.
 # The body (hull, decks, castles, materials, bowsprit) is F's unchanged (caravel_body()).
 G1_NAME = 'Option G1: Caravel, single square sail (pirate flag)'
 G1_MAST_U = 12          # ESTIMATE: just aft of mid-deck (main deck u 7..21); mast at x 9 and the
                         # sail at x 8, beside the hoist arm (x 7) as on E, not under it
-G1_SAIL_PATTERN = [      # USER (Derek, Dec 2026: "Dark oak and pirate flag I like that design"): an original
+G1_SAIL_PATTERN = [      # USER (Dec 2026: "Dark oak and pirate flag I like that design"): an original
     ".........",         # skull and crossbones, top row first, 9 wide x 15 tall ('#' white, '.' black);
     "..#####..",         # symmetric, so both faces of the sail read the same
     ".#######.",
@@ -207,7 +207,7 @@ G1_SAIL_HW = len(G1_SAIL_PATTERN[0]) // 2   # COUNT: 9 wide, as E's sail (z -4..
 G1_SAIL_BOTTOM = 2      # ESTIMATE: first sail row above the deck walking level (2 rows of headroom)
 G1_MAST_H = G1_SAIL_BOTTOM + len(G1_SAIL_PATTERN) + 2   # COUNT: yard above the sail, banner on top = 19
 G1_PENNANT = 'black_banner'   # USER (with the pirate flag): black banner at the masthead
-G1_HULL = 'dark_oak_planks'      # USER (Derek, Dec 2026, picked "4" from the hull studies): hull planks and
+G1_HULL = 'dark_oak_planks'      # USER (Dec 2026, picked "4" from the hull studies): hull planks and
                                  # rudder in dark oak instead of F's mangrove (he has no mangrove yet)
 G1_POST = 'dark_oak_log'         # USER (same choice): castle corner posts in dark oak logs
 G2_NAME = 'Option G2: Caravel, two square sails'

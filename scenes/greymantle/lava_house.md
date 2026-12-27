@@ -5,9 +5,8 @@ One 16 x 16 module. Builder and renders: `lava_house.py`
 cut, section, long, plan_ground, plan_upper, plans). Sizes are proposals
 (ESTIMATE) built to the shared standard in `catalog.md`: 2-block floors
 (USER), 6-row storeys and windows at floor + 1..2 (AGREED). The column
-stack, the two cauldron rows, their length (5, from "about 15-20
-sources"), the aisles and the railings are USER; revision 4 (USER) moves
-the lava down into the ground storey (cauldron y 0, dripstone y 1, root
+stack, the two cauldron rows, their length (5, for about 15-20
+sources), the aisles and the railings are USER; the lava sits in the ground storey (USER; cauldron y 0, dripstone y 1, root
 y 2, lava y 3) and opens a railed viewing hole over each lava strip.
 
 ## Purpose

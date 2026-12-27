@@ -124,10 +124,31 @@ place labels by hand in pixel coordinates.
 Keep the house style so every render on the site matches:
 
 - Neutral light background (236, 233, 226), three-tone face shading (top
-  brightest, then the two side faces), crisp outlines.
+  brightest, then the two side faces), crisp silhouette and crease
+  outlines, and no seams between coplanar blocks (below).
 - Labels in a side column with leader lines, as above.
 - Glow from lava, candles, torches, lanterns and fire stays subtle.
 - Renders are at least about 1600 px on the long side.
+
+### Outlines and block borders
+
+The renderer draws a line only where the surface changes plane: a crease,
+where faces facing different ways meet (a wall's corner, a stair's nose, a
+slab's top against a block's front), and, darker, a silhouette where the
+depth jumps (`Style(outline=..., silhouette=...)`). Faces of neighbouring
+blocks that lie in one plane get no line between them, even where the block
+changes (stone bricks next to andesite): in the game a wall reads as one
+continuous surface, so a scene should not look busier than the build. Blocks
+with `outline=False` in the palette (glass, water, plants) draw no crease
+or silhouette line against each other either. The 3D viewer draws no block
+edges at all and relies on face shading, as the game does.
+
+A block that has a visible frame in the game (smooth stone, the polished
+stones, chiseled stone bricks, quartz block, metal blocks, crafting table
+top) carries it in its texture (`bordered` in `textures.py`). A block that
+tiles seamlessly in the game (stone, cobblestone, every brick and plank,
+terracotta, concrete, wool) must have no border, and its pattern must line
+up from block to block.
 
 ## Adding a block or a shape
 

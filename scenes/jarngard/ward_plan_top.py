@@ -5,7 +5,7 @@ layout, plus any default branch overlays), so this map matches
 ward-layout/ward_map.md. Tower and gatehouse footprints come from the building forms
 through ward_map.Geo (castlekit).
 
-View: flat top-down plan in Derek's orientation, as the farm plans: NORTH (the gate /
+View: flat top-down plan in the plan orientation used for these plans, as the farm plans: NORTH (the gate /
 street side) at the BOTTOM, EAST on the LEFT (a true top view turned 180 degrees, not
 mirrored). A block at world (X, Z) goes on library x = X_HI - X, z = Z - Z_LO.
 
@@ -83,7 +83,7 @@ def court_fountain():
 
 
 def chunk_text(wb):
-    """World box -> 'chunk 165,-11..-13' / 'chunks 166-168,-11' (Derek's way of writing them)."""
+    """World box -> 'chunk 165,-11..-13' / 'chunks 166-168,-11' (the user's way of writing them)."""
     cx0, cx1, cz0, cz1 = wb[0] // 16, wb[1] // 16, wb[2] // 16, wb[3] // 16
     xs = str(cx0) if cx0 == cx1 else f'{cx0}-{cx1}'
     zs = str(cz0) if cz0 == cz1 else f'{cz1}..{cz0}'
@@ -177,7 +177,7 @@ def main():
             jj = {q[1] for q in qs}
             if len(ii) > 1 and len(jj) > 1:
                 shape = f' {len(ii)}x{len(jj)}'
-            else:                         # a row or a column: Derek writes both as 1xN
+            else:                         # a row or a column: written as 1xN either way
                 shape = f' 1x{max(len(ii), len(jj))}'
         extra = ' (plan D crops)' if spec == 'food_farm' else ''
         if spec == 'gate_court' and b.get('variant') == 'fountain':

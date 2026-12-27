@@ -4,7 +4,7 @@ The ward now gives the food farm a 1x3 row: plots (1,3)+(2,3)+(3,3), chunks
 166..168,-11 (USER). Plan C's rows (north-south 2 x 8 plots in pairs around
 water channels) run along the whole strip, one crop per plot.
 
-View: flat top-down plan in Derek's orientation, as plans A/B/C: NORTH (gate)
+View: flat top-down plan in the plan orientation used for these plans, as plans A/B/C: NORTH (gate)
 at the BOTTOM, EAST on the LEFT. A block at local (lx, lz) goes on library
 x = X_MAX - lx, z = lz - Z_MIN.
 

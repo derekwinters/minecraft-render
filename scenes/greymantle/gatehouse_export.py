@@ -1,4 +1,4 @@
-"""Gatehouse (v2) as 3D files in Derek's world coordinates: Litematica
+"""Gatehouse (v2) as 3D files in the user's world coordinates: Litematica
 schematic, vanilla structure .nbt, interactive HTML viewer and OBJ.
 
     python scenes/greymantle/gatehouse_export.py [OUT_DIR]

@@ -1,6 +1,6 @@
 """Modular castle: the v10 ward on a hill (uphill growth rules).
 
-Derek (USER): "Can you show me what it would look like on a hill". The
+USER: the ward shown on a hill. The
 same 16 plots as vision.py v10 (4 x 4 plots of 16 x 16, 2-block borders,
 4-thick curtain centred on the plot seams, corner towers on the corner seam
 crossings, seam towers mid-side, gatehouse on plot (2, 0)), laid on a slope

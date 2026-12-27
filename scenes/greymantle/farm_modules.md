@@ -3,7 +3,7 @@
 Scene: `farm_modules.py` (builders in `farm_kit.py`). Render with
 `python -m blockrender scenes/greymantle/farm_modules.py`.
 Everything is a proposal. All sizes are ESTIMATE except the 16 x 16 plot and
-the 16 x 32 / 32 x 32 multi-plot footprints, which Derek asked for (USER).
+the 16 x 32 / 32 x 32 multi-plot footprints (USER).
 
 ## Shared rules (all farm modules)
 
@@ -63,9 +63,9 @@ the 16 x 32 / 32 x 32 multi-plot footprints, which Derek asked for (USER).
 
 ## 16 x 16 modules
 
-Derek's feedback (this round): keep the grange, the tithe barn + stable yard
-and the crop farm. Replace the shared animal pen with a full pen per species
-for large herds (or one big yard for all of them), a dedicated raised chicken
+This round keeps the grange, the tithe barn + stable yard and the crop farm
+(USER), and replaces the shared animal pen with a full pen per species for
+large herds (or one big yard for all of them), a dedicated raised chicken
 coop, and a plot for bees and flowers. The old animal pen, orchard + apiary
 and kitchen garden + hen house are retired.
 
@@ -140,9 +140,9 @@ airlock gate. That is still less wall, shelter and gate than four separate
 
 ## Tree farms (proposals)
 
-Derek's request (USER): "A large 32x32 or rows of 16x32 plots for tree farms
-with a central logging hut. Or maybe I make tree plots outside the main
-castle for different species of trees." Three options, all drawn here.
+The brief (USER): a large 32 x 32 tree farm or rows of 16 x 32 plots with a
+central logging hut, or tree plots outside the main castle for different
+species. Three options, all drawn here.
 Scene: `tree_farms.py` (builders in `farm_kit.py`, the groves in
 `tree_farms.py`). Render with
 `python -m blockrender scenes/greymantle/tree_farms.py`.

@@ -33,7 +33,7 @@
   "world": {
     "anchor_plot": {"value": [2, 0], "source": "CODE", "note": "the gate plot"},
     "chunk": {"value": [167, -14], "source": "USER", "note": "chunk 167, -14 is the castle entrance / gate"},
-    "walk_y": {"value": 93, "source": "USER", "note": "y93 is my current ground level (foundation pad at Y 92)"},
+    "walk_y": {"value": 93, "source": "USER", "note": "ground level Y 93 (foundation pad at Y 92)"},
     "facing": {"value": "N", "source": "ASSUMPTION", "note": "the gate faces north (to confirm)"}
   },
 

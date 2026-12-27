@@ -44,7 +44,9 @@ This repo renders Minecraft-style block builds as PNG images with the
 
 ## Style (keep it)
 - Neutral light background (236, 233, 226), three-tone face shading (top
-  brightest, then the two side faces), crisp outlines.
+  brightest, then the two side faces), crisp silhouette and crease
+  outlines; no seams between coplanar blocks (a wall reads as one surface,
+  as in the game). Real block borders are baked into textures.
 - Labels: white rounded boxes in a column at the side, with leader lines to
   3D world points. Never place labels by hand in pixel coordinates; use
   `L(text, (x, y, z), side=...)`.
