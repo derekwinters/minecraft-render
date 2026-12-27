@@ -163,6 +163,9 @@ mockups draw the wall as built and ways to give it more life:
   tower's spire. It shows every option beside the gatehouse and the enchanting tower.
 - **Round 3** (`wall_round3_scene.py`) draws four variations of round 2's option B (diorite
   pilasters, a sill course and tall slits), the one the user leans toward.
+- **Round 4** (`wall_round4_scene.py`) puts deepslate on the top of round 3's B1, the one
+  the user picked: the rail, the lantern posts, the parapet course and mixes of those (3D
+  views only).
 
 Ward 1's ward file and the greymantle curtain are unchanged. Details and sources are in
 `wall_texture/README.md`.

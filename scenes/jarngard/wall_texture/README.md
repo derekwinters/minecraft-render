@@ -195,3 +195,36 @@ On the standing wall:
 - B1, B2 and B4 add or swap blocks and clear the slits (2 deep, rows 2..4).
 - B3 also takes off the second tier of corbel teeth inside the bays.
 - B4 keeps the tower's pillars; B1 to B3 rebuild the tower head as B did.
+
+## Round 4: deepslate on B1
+
+The user picked round 3's B1 and asked to try deepslate on the top of the wall: the rail
+only, the lantern posts only, and everything above the diorite, plus a few more variations
+of those. Round 4 draws 3D views only, no front elevations. The camera, the counted heights,
+the gatehouse and enchanting tower beside the wall, and all of B1's diorite are unchanged.
+
+How the user's words are read:
+
+- "fences": the wall rail on the parapet (stone brick wall blocks, row walk + 1).
+- "buttresses to the light posts": the lantern posts that rise from each buttress, from the
+  rail row up to the lantern. The rail between them stays stone.
+- "the block underneath": the parapet course between the diorite corbel line and the rail
+  (row walk). With the rail and posts, that is everything above the diorite.
+
+Full blocks become deepslate bricks and wall blocks deepslate brick wall. Cracked stone
+bricks become cracked deepslate bricks; mossy ones become plain deepslate bricks, since
+deepslate has no mossy form. Code: `wall_round4_scene.py` (`DEEP`, `rail`, `posts`,
+`parapet`, `tower_head`).
+
+| Image | What it shows |
+|---|---|
+| `wall_round4_d1_rail.png` | D1: the rail in deepslate brick wall; posts and parapet stone. |
+| `wall_round4_d2_posts.png` | D2: the lantern posts in deepslate; the rail between stays stone. |
+| `wall_round4_d3_above.png` | D3: everything above the diorite corbels: parapet course, rail and posts. |
+| `wall_round4_d4_rail_posts.png` | D4: rail and posts in deepslate; the parapet course stays stone. |
+| `wall_round4_d5_parapet.png` | D5: only the parapet course on the corbels in deepslate bricks; rail and posts stone. |
+| `wall_round4_d6_tower.png` | D6: D3, plus the corner tower's parapet and merlons on its diorite corbel ring, so the tower top matches the wall top. |
+| `wall_round4_compare.png` | B1 and D1 to D6, one camera and scale |
+| `wall_round4_bays.png` | One bay of B1 and of each variant, the same low angle, closer, one scale |
+
+On the standing wall every variant only swaps blocks; nothing is added or removed.

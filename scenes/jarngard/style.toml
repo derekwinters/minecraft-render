@@ -62,13 +62,14 @@ readme = "ward2/README.md"
 # Ward 1 front wall mockups (PROPOSAL, Dec 2026): the front curtain as built in game reads as
 # plain. Round 1 (wall_texture_scene.py, generic castle ideas, turned down) and round 2
 # (wall_round2_scene.py, the greymantle buildings' own detailing beside the gatehouse and
-# enchanting tower); round 3 (wall_round3_scene.py) draws four variations of round 2's B.
+# enchanting tower); round 3 (wall_round3_scene.py) draws four variations of round 2's B;
+# round 4 (wall_round4_scene.py) puts deepslate on the top of round 3's B1 (3D views only).
 # Code, constants and sources in wall_texture/.
 [[render]]
 id = "wall-texture"
 title = "Ward 1 front wall: texture and detailing mockups (proposal)"
-summary = "The ward 1 front curtain as built in game beside ways to give it more life. Round 1, turned down: a block mix, a fortress look and a gothic look. Round 2, from the greymantle buildings: diorite corbels and quoins, diorite pilasters with a sill course and tall slits, and the corner tower crowned like the enchanting tower, each shown beside the gatehouse and the enchanting tower."
-scene = ["wall_texture/wall_texture_scene.py", "wall_texture/wall_round2_scene.py", "wall_texture/wall_round3_scene.py"]
+summary = "The ward 1 front curtain as built in game beside ways to give it more life. Round 1, turned down: a block mix, a fortress look and a gothic look. Round 2, from the greymantle buildings: diorite corbels and quoins, diorite pilasters with a sill course and tall slits, and the corner tower crowned like the enchanting tower, each shown beside the gatehouse and the enchanting tower. Round 3: four variations of B. Round 4: deepslate on the top of B1 (rail, lantern posts, parapet course)."
+scene = ["wall_texture/wall_texture_scene.py", "wall_texture/wall_round2_scene.py", "wall_texture/wall_round3_scene.py", "wall_texture/wall_round4_scene.py"]
 outputs = [
   { glob = "out/wall_texture_compare.png", caption = "As built, texture only, fortress and gothic side by side, same camera and scale" },
   { glob = "out/wall_texture_a_as_built.png", kind = "view", caption = "(a) As built, approximating the screenshot: plain stone bricks, the recesses and holes, the tall corner tower (an estimate)" },
@@ -91,5 +92,13 @@ outputs = [
   { glob = "out/wall_round3_b2_framed.png", kind = "view", caption = "Round 3 (B2, framed slits): two slits per bay, each in a diorite surround; no sill course; stone buttresses with a diorite cap at the corbel row" },
   { glob = "out/wall_round3_b3_courses.png", kind = "view", caption = "Round 3 (B3, two courses): B plus a second diorite course under the corbels (the second tier of teeth off), so each bay reads as a framed panel" },
   { glob = "out/wall_round3_b4_tower.png", kind = "view", caption = "Round 3 (B4): B's wall with the corner tower keeping its own corner pillars, with diorite caps, quoins, a band and slits" },
+  { glob = "out/wall_round4_compare.png", caption = "Round 4: B1 and six deepslate variants side by side, one scale" },
+  { glob = "out/wall_round4_bays.png", kind = "view", caption = "Round 4: one bay of B1 and of each deepslate variant, close 3D view at one scale" },
+  { glob = "out/wall_round4_d1_rail.png", kind = "view", caption = "Round 4 (D1): B1 with the wall rail in deepslate brick wall" },
+  { glob = "out/wall_round4_d2_posts.png", kind = "view", caption = "Round 4 (D2): B1 with the lantern posts over the buttresses in deepslate; the rail between stays stone" },
+  { glob = "out/wall_round4_d3_above.png", kind = "view", caption = "Round 4 (D3): B1 with everything above the diorite corbels in deepslate: parapet course, rail and posts" },
+  { glob = "out/wall_round4_d4_rail_posts.png", kind = "view", caption = "Round 4 (D4): B1 with the rail and lantern posts in deepslate; the parapet course stays stone" },
+  { glob = "out/wall_round4_d5_parapet.png", kind = "view", caption = "Round 4 (D5): B1 with only the parapet course on the corbels in deepslate bricks" },
+  { glob = "out/wall_round4_d6_tower.png", kind = "view", caption = "Round 4 (D6): D3 plus the corner tower's parapet and merlons in deepslate" },
 ]
 readme = "wall_texture/README.md"
