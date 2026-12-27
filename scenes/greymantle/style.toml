@@ -1362,27 +1362,28 @@ outputs = [
 hero = "standard_vault_sheet.png"
 readme = "vault/README.md"
 
-# The Dyehouse (PROPOSAL, Dec 2026): Färgargården's workshop on two plots of the dye ward's east
-# column, 10 x 28, kept 2 blocks clear of the curtain (USER rule). Dye room + textile hall over
-# a golem cellar fitted from the model (golem_house.u1_room): one column per colour, dye / wool /
-# concrete, 7 bays; a loft of single chests for carpets, beds and banners. Code, constants and
-# sources in dyehouse/.
+# The Dyehouse (PROPOSAL, Dec 2026): Färgargården's workshop, 10 x 12 on one plot of the dye ward's
+# east column, kept 2 blocks clear of the curtain (USER rule). Dye room + textile room over a
+# golem cellar fitted from the model (golem_house.u1_room) that runs on under the yard behind:
+# one column per colour, dye / wool / concrete, 7 bays fed by hopper lines; a loft of single
+# chests for carpets, beds and banners. Code, constants and sources in dyehouse/.
 [[module]]
 id = "dyehouse"
 title = "Dyehouse (Färgargården)"
-summary = "The dye ward's workshop on two merged plots, 10 x 28 and kept 2 blocks clear of the curtain: a dye room (cauldrons for leather, crafting tables, dye barrels) and a textile hall (looms) over a golem-sorted cellar of 60 double chests, one column per colour (dye, wool, concrete), with the 10 dye inputs, 7 copper chests and golems fed from deposit barrels; a loft of 48 single chests (carpet, bed, banner per colour); the 16 banners hang over the lane. Proposal."
+summary = "The dye ward's workshop, 10 x 12 on one plot and kept 2 blocks clear of the curtain: a dye room (cauldrons for leather, a crafting table, dye barrels) and a textile room (looms) with 7 deposit barrels, over a golem-sorted cellar 10 x 28 that runs on under the yard behind (the next plot, free above ground): 60 double chests, one column per colour (dye, wool, concrete), the 10 dye inputs, 7 copper chests and golems fed by hopper lines from the deposits; a loft of 48 single chests (carpet, bed, banner per colour); the 16 banners hang on the west wall and the north gable. Proposal."
 scene = ["dyehouse/dyehouse.py", "dyehouse/export_dyehouse.py"]
 outputs = [
-  { glob = "out/dyehouse_iso_front.png", caption = "From the front-west: the north gable door, the 16 banners over the lane in the colour order, the flush deepslate-tile roof" },
-  { glob = "out/dyehouse_iso_rear.png", caption = "From the back-east: the east wall, which keeps 2 open blocks to the curtain" },
+  { glob = "out/dyehouse_iso_front.png", caption = "From the front-west: the north gable door, the banners on the west wall and the gable, the flush deepslate-tile roof, the yard behind" },
+  { glob = "out/dyehouse_iso_rear.png", caption = "From the back-east: the east wall, which keeps 2 open blocks to the curtain, and the yard over the cellar" },
   { glob = "out/dyehouse_front.png", caption = "Front elevation of the north gable in in-game Y, with the cellar wall below grade" },
-  { glob = "out/dyehouse_plan_cellar.png", caption = "Cellar plan: the golem room, 7 bays (W1-W3, E1-E3, B), each a copper chest and golem; one column per colour, dye / wool / concrete" },
-  { glob = "out/dyehouse_plan_ground.png", caption = "Ground plan: dye room and textile hall, the 7 deposit barrels, looms, cauldrons, both stairs" },
-  { glob = "out/dyehouse_plan_loft.png", caption = "Loft plan: carpets, beds and banners in single-chest colour columns with pillars between" },
-  { glob = "out/dyehouse_cutaway_cellar.png", caption = "The golem cellar in 3D: the runs 3 high over the sunken strip, hopper columns, copper chests and golems" },
-  { glob = "out/dyehouse_cutaway_ground.png", caption = "The dye room and textile hall in 3D" },
+  { glob = "out/dyehouse_plan_cellar.png", caption = "Cellar plan: the golem room under the building and the yard, 7 bays (W1-W3, E1-E3, B), each a copper chest and golem; one column per colour, dye / wool / concrete" },
+  { glob = "out/dyehouse_plan_hoppers.png", caption = "Hopper lines along the cellar ceiling: each deposit barrel in the building feeds its own copper chest" },
+  { glob = "out/dyehouse_plan_ground.png", caption = "Ground plan: dye room and textile room, the 7 deposit barrels, looms, cauldrons, the cellar stair and the loft ladder" },
+  { glob = "out/dyehouse_plan_loft.png", caption = "Loft plan: carpets, beds and banners in single-chest colour columns on the walls and a back-to-back island" },
+  { glob = "out/dyehouse_cutaway_cellar.png", caption = "The golem cellar in 3D: the runs 3 high over the sunken strip, the hopper lines, copper chests and golems" },
+  { glob = "out/dyehouse_cutaway_ground.png", caption = "The dye room and textile room in 3D" },
   { glob = "out/dyehouse_cutaway_loft.png", caption = "The loft in 3D: the single-chest colour columns" },
-  { glob = "out/dyehouse_section.png", caption = "Section at z 15: cellar, hall, loft and roof, in-game Y" },
+  { glob = "out/dyehouse_section.png", caption = "Long section at x 4: the building, the yard and the cellar under both, a hopper line along the ceiling, in-game Y" },
 ]
 hero = "dyehouse_iso_front.png"
 exports = [

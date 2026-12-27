@@ -130,11 +130,11 @@ files (where it has them) in its own frame:
   stand, and a walled herb bed (`apothecary/`, a proposal, the dark
   colourway; sizes estimates except the plot rules).
 - **Dyehouse**: the workshop of Färgargården, Järngård's proposed dye ward,
-  on **two merged plots** kept 2 blocks clear of the curtain (10 x 28): a dye
-  room and a textile hall over a golem-sorted cellar (golem model, 7 bays, one
-  column per colour of dye, wool and concrete, plus the 10 dye inputs), a loft
-  of single chests for carpets, beds and banners, and the 16 banners over the
-  lane (`dyehouse/`, a proposal; sizes estimates except the plot rules).
+  on **one plot** kept 2 blocks clear of the curtain (10 x 12): a dye room and
+  a textile room over a golem-sorted cellar 10 x 28 that runs on under the yard
+  behind (golem model, 7 bays fed by hopper lines, one column per colour of dye,
+  wool and concrete, plus the 10 dye inputs), a loft of single chests for
+  carpets, beds and banners, and the 16 banners on the west wall and the gable (`dyehouse/`, a proposal; sizes estimates except the plot rules).
 - **Kiln house**: Färgargården's kiln on the ward's back-east corner plot,
   10 x 8 so it keeps 2 blocks to both curtains and the corner tower: 6
   hopper-fed furnaces, a chimney, and two hand-sorted cellar levels with a

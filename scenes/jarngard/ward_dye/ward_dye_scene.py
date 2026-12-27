@@ -61,14 +61,15 @@ def main():
     note = (f'PROPOSAL, not placed in the world yet. 3 x 4 plots of 16 x 16 (x 0..47, z 0..63), walking level Y 93; '
             f'curtain, corner towers and gatehouse from ward 1\'s kits.\n'
             f'Rule (USER): buildings keep {K.WALL_CLEARANCE}+ open blocks to the curtain and towers. '
-            f'Dyehouse x {dye["box"][0] + 1}..{dye["box"][1]}, z {dye["box"][2]}..{dye["box"][3]} (gap {dye["gap"]}); '
+            f'Dyehouse x {dye["box"][0] + 1}..{dye["box"][1]}, z {dye["box"][2] + 1}..{dye["box"][3]} (gap {dye["gap"]}; banners overhang 1); '
             f'Kiln house x {kiln["box"][0]}..{kiln["box"][1]}, z {kiln["box"][2]}..{kiln["box"][3]} (gap {kiln["gap"]}); '
             f'sheep pen fences {cl["Sheep pens"]["gap"]} from the curtain, {cl["Sheep pens"]["gap_tower"]} from a tower; no cellar under the curtain or a tower.')
     gx0, gx1, gz0, gz1 = K.GARDEN
     walk = pg['walk']
     wrow, erow = pg['rows']
     gate_pt = (24, g, -6)
-    dpt = (K.DYEHOUSE_AT[0] + 5, g + 14, K.DYEHOUSE_AT[1] + 14)
+    dpt = (K.DYEHOUSE_AT[0] + 5, g + 14, K.DYEHOUSE_AT[1] + 6)
+    ypt = (K.DYEHOUSE_AT[0] + 5, g, K.DYEHOUSE_AT[1] + 20)    # the yard on plot (2, 2)
     kpt = (K.KILN_AT[0] + 5, g + 10, K.KILN_AT[1] + 4)
 
     # -------------------------------------------------- plan
@@ -76,8 +77,9 @@ def main():
     plan = [
         L('Kiln house: glass, terracotta, glazed, cactus > green dye; 2-level cellar (54 double chests)',
           (K.KILN_AT[0] + 5, g + 12, K.KILN_AT[1] + 4), 'left'),
-        L('Dyehouse (2 plots): dye room, textile hall, loft; golem cellar (60 double chests)', dpt, 'left'),
-        L(f'Gap to the east curtain: {dye["gap"]} blocks of grass', (45, g, 30), 'left'),
+        L('Dyehouse (plot 2, 1): dye room, textile room, loft; golem cellar (60 double chests)', dpt, 'left'),
+        L('Plot (2, 2): free above ground (Dyehouse cellar below)', ypt, 'left'),
+        L(f'Gap to the east curtain: {dye["gap"]} blocks of grass', (45, g, 26), 'left'),
         L('Composters (garden back edge)', (35, g + 1, K.COMPOSTERS[2] + 0.5), 'left'),
         L('Dye garden: spare strips (farmland)', (strips[9]['x'][0] + 1, g, 8.5), 'left'),
         L('Gate (front wall)', gate_pt, 'left'),
@@ -100,7 +102,7 @@ def main():
         L('Gatehouse (front wall, x 24)', (24, g + 16, -2), 'right'),
         L('Dye garden across the front row (behind the wall)', (18.5, g + 1, 9), 'right'),
         L('Sheep pens (two rows of 8)', (8, g + 1, 40), 'right'),
-        L('Dyehouse: the 16 banners over the lane', (K.DYEHOUSE_AT[0] - 1, g + 8, K.DYEHOUSE_AT[1] + 14), 'left'),
+        L('Dyehouse: the 16 banners over the lane', (K.DYEHOUSE_AT[0] - 1, g + 8, K.DYEHOUSE_AT[1] + 6), 'left'),
         L('Kiln house: chimney', (K.KILN_AT[0] + 4.5, g + 13, K.KILN_AT[1] + 6.5), 'left'),
         L('Back-east corner tower', (48, g + 13, 64), 'left'),
     ]
@@ -110,7 +112,7 @@ def main():
     back = [
         L(f'Kiln house: {kiln["gap"]} clear of the back-east tower and both curtains', kpt, 'left'),
         L('Back-east corner tower', (48, g + 14, 64), 'left'),
-        L('Dyehouse, east wall: 2 clear of the curtain', (K.DYEHOUSE_AT[0] + 10, g + 6, K.DYEHOUSE_AT[1] + 20), 'right'),
+        L('Dyehouse, east wall: 2 clear of the curtain', (K.DYEHOUSE_AT[0] + 10, g + 6, K.DYEHOUSE_AT[1] + 6), 'right'),
         L('Back-west corner tower', (0, g + 14, 64), 'right'),
     ]
     render(tw, iso('back-left'), f'{OUT}/ward_dye_iso_back.png', labels=back, clip=under,
@@ -121,19 +123,20 @@ def main():
     y = g + 30
     db, kb = dye['box'], kiln['box']
     guides = [
-        (H.pt((db[1] + 1, y, 31.5)), H.pt((46, y, 31.5)), GUIDE),          # dyehouse -> east curtain
+        (H.pt((db[1] + 1, y, 23.5)), H.pt((46, y, 23.5)), GUIDE),          # dyehouse -> east curtain
         (H.pt((kb[1] + 1, y, 53.5)), H.pt((46, y, 53.5)), GUIDE),          # kiln -> east curtain
         (H.pt((38.5, y, kb[3] + 1)), H.pt((38.5, y, 62)), GUIDE),          # kiln -> back curtain
         (H.pt((kb[1] + 1, y, kb[3] + 1)), H.pt((44, y, 60)), GUIDE),       # kiln corner -> tower corner
     ]
     cl_l = [
-        L(f'Dyehouse east wall x {db[1]}: x 44..45 open, curtain from x 46', (44.5, g, 31.5), 'left'),
+        L(f'Dyehouse east wall x {db[1]}: x 44..45 open, curtain from x 46', (44.5, g, 23.5), 'left'),
         L(f'Kiln house x {kb[0]}..{kb[1]}, z {kb[2]}..{kb[3]} (10 x 8)', (39, g + 8, 54), 'left'),
         L('Kiln to the back curtain (z 62): z 58..61 open', (38.5, g, 59.5), 'left'),
         L('Kiln corner to the tower corner (44, 60): 2 open diagonally', (44, g, 58.5), 'left'),
         L('East curtain, inner face x 46', (46.5, g + 6, 40), 'left'),
         L('Back-east corner tower x 44..51, z 60..67', (46, g + 10, 61), 'right'),
-        L('Cellars stay under the buildings (x 34..43)', (36, g + 6, 24), 'right'),
+        L('Plot (2, 2): free above ground; the Dyehouse cellar below', (38, g, 38), 'right'),
+        L('Cellars stay inside x 34..43, clear of the curtain', (36, g + 6, 24), 'right'),
         L('Lane between the Dyehouse and the Kiln house (z 46..49)', (36, g, 47.5), 'right'),
     ]
     render(tw, ortho('top'), f'{OUT}/ward_dye_clearance.png', labels=cl_l, guides=guides,

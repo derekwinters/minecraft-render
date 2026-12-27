@@ -23,8 +23,9 @@ greymantle modules: the **Dyehouse** (`scenes/greymantle/dyehouse/`) and the
   pen **9 x 4 inside** with an **airlock entrance** (below), a water cauldron
   and 2 sheep drawn in each pen (2 to 8 kept, USER), lanterns on the walkway
   fence posts.
-- **East column** (USER: the kiln house behind the dye house): the **Dyehouse** on plots (2, 1) + (2, 2) and the **Kiln house** on
-  the back-east corner plot (2, 3).
+- **East column** (USER: the kiln house behind the dye house): the **Dyehouse** on plot (2, 1) (10 x 12), plot (2, 2) behind it **free above
+  ground** (a grass yard over the Dyehouse's golem cellar, which keeps its full
+  10 x 28 under both plots), and the **Kiln house** on the back-east corner plot (2, 3).
 
 Colour order everywhere (USER): white, light gray, gray, black, brown, red,
 orange, yellow, lime, green, cyan, light blue, blue, purple, magenta, pink.
@@ -39,7 +40,7 @@ on the built World (Chebyshev gap, in blocks of air between the two):
 
 | | Box (design x, z) | Gap above ground | Gap below ground |
 |---|---|---|---|
-| Dyehouse | x 34..43 (33 with the banners over the west lane), z 18..45 | 2 | 2 |
+| Dyehouse | x 34..43, z 18..29 (x 33 and z 17 with the banners over the lanes); cellar x 34..43, z 18..45 | 2 | 2 |
 | Kiln house | x 34..43, z 50..57 | 2 | 1 (beside the corner tower's one-row foundation, not under it) |
 | Sheep pens (fences) | x 4..29, z 18..58 | 2 to the curtain, 1 to the back-west tower (diagonal) | none |
 

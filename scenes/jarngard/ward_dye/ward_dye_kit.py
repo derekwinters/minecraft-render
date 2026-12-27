@@ -2,7 +2,8 @@
 
 A 3 x 4 plot ward for everything made with dye (USER, Dec 2026: wool, banners, carpets,
 beds, stained glass, terracotta): a dye garden across the front row, 16 small sheep pens
-on the west two columns, the Dyehouse on two plots of the east column and the Kiln house
+on the west two columns, the Dyehouse on one plot of the east column (its cellar
+under the free yard behind) and the Kiln house
 on the back-east corner plot. Its place in Järngård is not chosen (USER), and no ward number is assigned yet, so it is drawn in its own design frame.
 
 Frame: x 0..47 across the front (+x = east), y up (walking level g = 9 = world Y 93, as
@@ -94,7 +95,7 @@ PEN_LAMPS_EVERY = 2         # ESTIMATE: a lantern on the walkway fence post of e
 #                             (the dividers without a vestibule)
 
 # ---------------------------------------------------------------- buildings on the east column (PLAN, cleared)
-DYEHOUSE_AT = (DK.WARD_X0, DK.WARD_Z0)   # PLAN: x 34, z 18 (plots (2, 1) + (2, 2))
+DYEHOUSE_AT = (DK.WARD_X0, DK.WARD_Z0)   # PLAN: x 34, z 18 (plot (2, 1); its cellar runs on under (2, 2))
 KILN_AT = (KK.WARD_X0, KK.WARD_Z0)       # PLAN: x 34, z 50 (plot (2, 3))
 
 
