@@ -1,0 +1,13 @@
+# Step 86: the step 84 house with a band at every floor ('walls: stone
+# bricks, polished diorite band at every floor'): a band of diorite round
+# the walls at each floor between storeys and at the floor under the
+# roof, as thick as the floors, as the greymantle small bank's slabs.
+site: 1x1 chunks
+box: 8 wide, 6 deep, 4 tall
+storeys: 3
+stairs: spruce
+walls: stone bricks, polished diorite band at every floor
+floor: spruce, 2 thick, stone bricks under the roof
+door: front, oak
+windows: 1 per wall, glass panes, 2 tall
+roof: flat, stone bricks, parapet, crenellated

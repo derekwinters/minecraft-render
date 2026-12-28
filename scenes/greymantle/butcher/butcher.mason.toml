@@ -1,0 +1,5 @@
+# The butcher.mason pictures (python -m blockrender.mason build scenes/greymantle/butcher/butcher.mason).
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:butcher"
+label = "Python: butcher_kit.py (shop front, hoist, back yard)"
+gap = 6                       # ESTIMATE (view only): blocks between the two plots

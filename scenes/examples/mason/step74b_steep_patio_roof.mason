@@ -1,0 +1,12 @@
+# Step 74b: the step 74 house a block taller, its side patio's roof
+# steep ('patio: left, 3 deep, spruce, roofed, steep'): all stairs,
+# climbing a block for every block out from the post to the wall, as the
+# greymantle logging hut's log yard lean-to.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 5 tall
+walls: stone bricks
+corners: oak logs
+doors: front and left, oak
+patio: left, 3 deep, spruce, roofed, steep
+windows: 2 per wall, glass panes
+roof: gable, oak

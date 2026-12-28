@@ -1,0 +1,12 @@
+# Step 76: a cross wing ('wing: back, 5 wide, 4 deep'): a 9 x 6 hall
+# with a wing out of the middle of its back wall, 5 wide and 4 behind it,
+# a T-shaped plan. The wing's gable roof runs back from the hall, so its
+# ridge crosses the hall's, as the greymantle Nether portal hall's bay.
+site: 1x1 chunks
+box: 9 wide, 6 deep, 4 tall
+wing: back, 5 wide, 4 deep
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak

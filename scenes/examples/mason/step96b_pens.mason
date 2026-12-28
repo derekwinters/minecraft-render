@@ -1,0 +1,10 @@
+# Refinement after step 96: pens in a yard ('pens: 7 wide, 4, 5 and 6
+# deep, ...'): a grass yard inside a gravel lane, its oak fence along the
+# front and right with a gate; three fenced pens one behind the other, 7
+# wide inside, 4, 5 and 6 deep, sharing the fence between two, each with
+# its gate in its left fence at its front row; and a dirt path across
+# the front and down the left.
+site: 1x2 chunks
+yard: grass, gravel lane 2 wide, oak fence along the front and right, gate 2 wide, 7 from left
+paths: 2 wide, dirt path, across 2 from front, back 2 from left
+pens: 7 wide, 4, 5 and 6 deep, 4 from left, 5 from front, gates on the left

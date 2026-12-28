@@ -1,0 +1,5 @@
+# The armory.mason pictures (python -m blockrender.mason build scenes/greymantle/armory/armory.mason).
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:armory"
+label = "Python: armory_smithy, turned round (forge hood, lava pots, tie beams, yard)"
+gap = 4                       # ESTIMATE (view only): blocks between the two plots

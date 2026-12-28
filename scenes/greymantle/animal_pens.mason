@@ -1,0 +1,15 @@
+# The animal pens in Mason: option A of the Python animal pens
+# (castlekit form animal_farm_pens.py, built by animal_pen_scene.py from
+# ward v10) without the chicken coop on its stilts, the pergolas, the
+# airlocks' inner gates, the service spot, the troughs and feed, the
+# lantern posts and the animals. A yard on its own: grass inside a gravel
+# lane 2 wide, an oak fence along its front (north) and right (east) with
+# a gate 2 wide, a dirt path across the front and down the left, and the
+# three pens one behind the other, 9 wide inside, the chickens' 7 deep,
+# the sheep's 11 and the cows' 19, each gate in its left fence at its
+# front row. Its frame is the module's local frame (lx, lz), y 0 the
+# walking level. Sources: the form's and plan files' constants.
+site: 1x3 chunks                       # the 1 x 3 plot, 16 x 48 (plot_box 0..15, 0..47)
+yard: grass, gravel lane 2 wide, oak fence along the front and right, gate 2 wide, 7 from left   # BORDER 2; FENCE_N_Z 2, FENCE_E_X 13; the gate lx 7..8
+paths: 2 wide, dirt path, across 2 from front, back 2 from left   # the entry lane and the west spur (dirt path)
+pens: 9 wide, 7, 11 and 19 deep, 3 from left, 5 from front, gates on the left   # pens lx 4..12: chicken lz 6..12, sheep 14..24, cow 26..44; FIRST_RING 5; gates at lx 3

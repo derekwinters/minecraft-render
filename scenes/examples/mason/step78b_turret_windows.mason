@@ -1,0 +1,13 @@
+# Step 78b: the step 78 house with a turret off three corners, as the
+# greymantle tall tower house's, and a window in each turret's two outer
+# walls by the windows line ('windows: 1 per wall, glass panes'): one in
+# the middle of each outer face, halfway up its walls.
+site: 1x1 chunks
+box: 7 wide, 9 deep, 4 tall
+storeys: 2
+walls: stone bricks
+corners: stone bricks
+door: front, oak
+windows: 1 per wall, glass panes
+roof: gable, deepslate tiles, steep, crow-stepped
+tower: front left, front right and back left, 3 wide, 6 tall, corbelled, spire

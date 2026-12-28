@@ -1,0 +1,7 @@
+# Step 97: paths ('paths: 5 wide, ...'): a site with two straight paths
+# crossing, one across it and one front to back, each 5 wide, a walk of
+# polished andesite between edge rows of stone bricks, and a pair of
+# lantern posts of stone brick wall on the edges every 10 blocks, none at
+# the crossing.
+site: 2x2 chunks
+paths: 5 wide, polished andesite, stone brick edges, stone brick wall lantern posts every 10, across 14 from front, back 14 from left

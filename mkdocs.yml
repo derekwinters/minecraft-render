@@ -113,6 +113,15 @@ nav:
   - Home: index.md
   - Styles: styles/
   - Cities: cities/
+  # The Mason tab: its own pages in docs/mason/, and the language reference
+  # and inventory, which stay at docs/tools/ so the many references to
+  # those paths (code, manifests, themes, tests) keep working.
+  - Mason:
+      - mason/index.md
+      - Getting started: mason/getting-started.md
+      - Language reference: tools/mason.md
+      - Examples: mason/examples.md
+      - Greymantle inventory: tools/mason-greymantle-inventory.md
   - Tools:
       - tools/index.md
       - blockrender library: tools/blockrender.md
@@ -123,7 +132,6 @@ nav:
       - Site pages: tools/site-pages.md
       - Module page layout: tools/module-page.md
       - Exports: tools/exports.md
-      - Mason build language: tools/mason.md
       - GitHub Actions: tools/github-actions.md
 
 extra:

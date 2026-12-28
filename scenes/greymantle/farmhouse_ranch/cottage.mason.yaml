@@ -1,0 +1,59 @@
+# The farmhouse cottage, spruce finish, in Mason: the form of the
+# Python cottage (cottage_kit.py, exterior_studies.design1) with less
+# decor. Its own blocks win over the greymantle theme's: spruce walls,
+# not the theme's weathered stone, and a gentle dark oak roof, not the
+# theme's steep slate. The theme gives the door and window blocks.
+# Sources: each number is the Python cottage's (exterior_studies D1_*).
+# Written from cottage.mason by `python -m blockrender.mason to-yaml`.
+theme: greymantle
+site: 1x1 chunks                     # the 16 x 16 farmhouse plot
+# USABLE 2..13 inside the ward's 2-block gravel lane; design1's dirt path at x 7..8 (D1_STEPS), z 2;
+# the oak pickets on z 2 (M['rail'])
+yard:
+  block: grass
+  path: 2 wide dirt path to the door
+  lane: {block: gravel, wide: 2}
+  fence: {block: oak, along: front}
+
+buildings:
+  - name: house
+    at: {left: 4, front: 6}          # D1_BODY: walls x 4..11, z 6..11
+    # 8 x 6; 4 rows, then a 2-row knee wall to y 7 (D1_WALL_TOP)
+    box: {wide: 8, deep: 6, tall: 4, tall upstairs: 2}
+    storeys: 2                       # the ground storey and the half storey under the roof
+    # cottage_kit: spruce stairs, no ladders (a straight flight would block the back door)
+    stairs: {block: spruce, turning: yes}
+    raised: 1 block on mud bricks    # D1 plinth: mud bricks, main floor one step up
+    # cottage_kit B: 4 clear rows (the vault is under the whole plot)
+    cellar: 4 tall
+    # spruce boards, a batten every 2nd column (D1_BATTEN_EVERY), the girt at y 5 (D1_GIRT_Y), no
+    # base course
+    walls:
+      block: spruce
+      battens: {block: stripped spruce log, every: 2}
+      band: {block: stripped spruce logs, at: the upper floor}
+      foot: none
+      weathered: no
+    corners: stripped spruce logs    # D1 trim: corner posts
+    floor: oak                       # cottage_kit: oak floors
+    doors: {wall: front and back, move: 1 right}   # D1_DOOR_X and D1_BACK_DOOR_X: both at x 8
+    # D1_PORCH: birch deck, dark oak shed roof (eave y 4), oak fence posts and rails
+    porch:
+      wall: front
+      deep: 2
+      block: birch
+      roofed: with dark oak
+      posts: 4
+      railed: oak
+    # D1_WIN_*: 2 rows; the back's at x 7 and 10 (step 120); the stairs' landing closes the left's
+    # back one and the back's at x 5
+    windows:
+      per wall: 2
+      tall: 2
+      back: [3, 6]
+      each side upstairs: 1
+    # D1_ROOF_BASE: 45 degrees, ridge side to side at y 10
+    roof: {style: gable, block: dark oak, steep: no}
+    dormers: 2 at the front          # D1_DORMERS: x 4..6 and 9..11, windows y 7..8
+    # D1_CHIMNEY: a brick stack at (9, 9) through the back slope; the hearth in its foot
+    chimney: {inside: yes, where: back right, block: bricks, hearth: yes}

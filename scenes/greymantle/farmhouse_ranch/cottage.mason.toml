@@ -1,0 +1,7 @@
+# The cottage.mason pictures (python -m blockrender.mason build scenes/greymantle/farmhouse_ranch/cottage.mason).
+title = "Farmhouse cottage in Mason (cottage.mason)"
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:cottage"
+label = "Python: cottage_kit.py (approved exterior, spruce)"
+gap = 4                       # ESTIMATE (view only): blocks between the two plots
+title = "Farmhouse cottage: the Python cottage and the same form in Mason"

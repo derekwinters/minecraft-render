@@ -1,0 +1,14 @@
+# Step 73b: the step 73 house with its cellar of a block of its own
+# ('cellar: 3 tall, under the whole site, deepslate bricks'): its walls
+# and floor deepslate bricks while the house's stay stone bricks,
+# as the greymantle stonemason's and logging hut's vaults are.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+storeys: 2
+cellar: 3 tall, under the whole site, deepslate bricks
+walls: stone bricks, spruce upstairs
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path, gravel lane 2 wide

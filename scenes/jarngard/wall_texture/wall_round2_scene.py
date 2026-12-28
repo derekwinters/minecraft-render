@@ -172,7 +172,7 @@ class Site:
 
 
 # ---------------------------------------------------------------- the as-built pieces
-def derek_tower(s, c, prongs=True):
+def as_built_tower(s, c, prongs=True):
     x0, x1, z0, z1 = TOWER_BOX
     g = s.g
     c.fill(x0 - 1, g - 1, z0 - 1, x1 + 1, g - 1, z1 + 1, 'base')
@@ -334,7 +334,7 @@ def assemble(s, wall):
 def as_built(s):
     w = R1.copy(s.wall)
     c = Canvas(w, roles=s.roles)
-    derek_tower(s, c)
+    as_built_tower(s, c)
     experiments(s, w)
     return w
 
@@ -347,7 +347,7 @@ def weather(s, w):
 def option_a(s):
     w = R1.copy(s.wall)
     c = Canvas(w, roles=s.roles)
-    derek_tower(s, c)
+    as_built_tower(s, c)
     weather(s, w)
     diorite_corbels(s, c)
     tower_quoins(s, c, s.Y(TOWER_BODY - 1))
@@ -370,7 +370,7 @@ def wall_b(s, c):
 def option_b(s):
     w = R1.copy(s.wall)
     c = Canvas(w, roles=s.roles)
-    derek_tower(s, c, prongs=False)
+    as_built_tower(s, c, prongs=False)
     weather(s, w)
     slits = wall_b(s, c)
     tower_quoins(s, c, s.Y(TOWER_BODY - 2))
@@ -383,7 +383,7 @@ def option_b(s):
 def option_c(s):
     w = R1.copy(s.wall)
     c = Canvas(w, roles=s.roles)
-    derek_tower(s, c, prongs=False)
+    as_built_tower(s, c, prongs=False)
     weather(s, w)
     slits = wall_b(s, c)
     tower_quoins(s, c, s.Y(TOWER_BANDS[1] - 1))

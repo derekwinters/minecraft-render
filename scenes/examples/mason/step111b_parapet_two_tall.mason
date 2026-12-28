@@ -1,0 +1,13 @@
+# Refinement after step 111: the step 59 stepped tower with a parapet 2
+# rows tall under a coping ('roof: flat, oak, parapet 2 tall, polished
+# diorite coping'): round the top deck and round each terrace, two rows
+# of the walls, a polished diorite slab on each column, the greymantle
+# banks' coped parapet a row taller (#210).
+site: 1x1 chunks
+box: 11 wide, 11 deep, 4 tall
+storeys: 3, set back 2 every storey
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 1 per wall, glass panes
+roof: flat, oak, parapet 2 tall, polished diorite coping

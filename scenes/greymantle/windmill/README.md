@@ -10,12 +10,12 @@ open grass all round it; only the sails sweep out over the lane, at least
 
 Review history:
 
-1. "Make the building thinner. It can have a side building but the big
-   chunky tower isn't what I want." The tower went from 11 / 9 / 7 across
+1. A thinner building, perhaps with a side building, not the big chunky
+   tower. The tower went from 11 / 9 / 7 across
    in a squat drum to **7 across tapering to 5**, four floors tall, with
    the grain storage in a separate granary beside it.
-2. "Integrate the second building into the base of the windmill though.
-   So we have a little more green space." The granary is gone: its store
+2. The second building folded into the windmill's base, for a little more
+   green space. The granary is gone: its store
    is now a **low one-storey octagonal base, 9 across**, round the tower's
    foot, under a short sloped roof ring the tower rises out of. The mill
    moved to the middle of the plot; it covers 71 of the 144 usable cells

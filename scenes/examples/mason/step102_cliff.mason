@@ -1,0 +1,13 @@
+# Step 102: ground that isn't flat ('ground: cliff 6 high, ...'): a site
+# whose ground rises 6 blocks at 12 back from its front, the cliff's
+# face the row at z 12, stone under a row of earth and the grass on
+# top; in front of it, water 3 deep on a gravel bed. A cottage stands on
+# the clifftop, 2 back from the edge: its ground is y 0, as on a flat
+# site, and the water's top is 6 below it.
+site: 2x2 chunks
+ground: cliff 6 high, 12 back from the front, water 3 deep in front
+at: 10 from left, 14 from front
+box: 9 wide, 6 deep, 4 tall
+door: front
+windows: 2 per wall
+roof: gable

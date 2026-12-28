@@ -1,0 +1,14 @@
+# Step 121: windows a row higher ('windows: front at 3 and 8, back at 5,
+# 2 tall, 2 up'): the step 120 house 5 tall on a base course of polished
+# andesite, its windows starting two rows up from the floor in place of
+# one, clear of the course and a row over it, on both storeys, as the
+# greymantle logging hut's and Nether portal hall's.
+site: 1x1 chunks
+box: 11 wide, 6 deep, 5 tall
+storeys: 2
+raised: 1 block on cobblestone
+walls: stone bricks, polished andesite at the foot
+corners: oak logs
+door: front, oak
+windows: front at 3 and 8, back at 5, 2 tall, 2 up
+roof: gable, oak

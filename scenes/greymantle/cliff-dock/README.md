@@ -108,6 +108,16 @@ lanterns 19, smooth stone 13, stone-brick stairs 12, deepslate tiles 11, stone-b
 wall 10, barrels 9, chain 7, oak slab 6, glass pane 6, oak stairs 4, oak fence 4,
 dark oak door 2, chests 2, polished diorite 2, chiseled stone bricks 1, spruce stairs 1.
 
+## In Mason
+
+`cliff_dock.mason` writes the same form in Mason (theme greymantle): the
+cliff and water (`ground:`), the boathouse, the stair cut down the face
+with its tunnel (`paths:`), the dock and its slips (`dock:`) and the
+lantern posts; its tests are in `tests/test_mason_cliff_dock.py`. It has
+no renders of its own yet. Not written: the hoist, the loading bay, the
+trees, boats and crates, and the lanterns in the tunnel and on the
+landings.
+
 ## Ship options
 
 Eight original ship designs to moor at the crane berth (under the boathouse

@@ -1,0 +1,9 @@
+# Step 101: a fountain in a paved yard ('fountain: 5 wide, 5 deep, 6 from
+# left, 6 from front, ...'): a yard on its own paved with stone bricks,
+# a path across it, and a basin beside the path: a rim of stone bricks a
+# block high with a coping of polished diorite slabs, water inside on a
+# floor of the rim's block.
+site: 1x1 chunks
+yard: stone bricks, gravel lane 1 wide
+paths: 3 wide, polished andesite, across 2 from front
+fountain: 5 wide, 5 deep, 6 from left, 6 from front, stone bricks, polished diorite coping

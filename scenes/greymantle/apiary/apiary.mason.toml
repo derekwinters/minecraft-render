@@ -1,0 +1,6 @@
+# The apiary.mason pictures (python -m blockrender.mason build scenes/greymantle/apiary/apiary.mason).
+scale = 44                     # ESTIMATE (view only): px per block in the isometric views
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:apiary"
+label = "Python: apiary.py (hives on campfires, flowers, the lean-to's fittings)"
+gap = 6                       # ESTIMATE (view only): blocks between the two plots

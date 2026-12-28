@@ -1,0 +1,62 @@
+# The curtain wall in Mason: the ring of the Python curtain (castlekit,
+# ward 1's frame, wards/v10_ward.json, its "buttressed" field face,
+# buildings/curtain.json) with its corner and seam towers, without the
+# gatehouse (a module of its own) or ward 1's stone wall rail and lantern
+# posts. Its battered plinth runs along the field face, its corner towers
+# ringed by a stair. A wall 4 thick round the ward, 68 x 68 outside, the walk on its
+# top row y 5 behind a corbelled, crenellated parapet, its rail on the
+# inner face; a stepped buttress every 8; corner towers 8 x 8 and seam
+# towers 4 wide, each 2 out of the field face. Sources: the style's wall
+# standard (styles/greymantle.json, proportions: wall_thick 4, walk_rows
+# 1..2, rail_row 3, walk_storeys 1, storey_clear 4, floor_slab 2); the
+# ward's ring and towers (vision.py); y 0 the ward's ground g (y 9).
+# Written from curtain.mason by `python -m blockrender.mason to-yaml`.
+theme: greymantle
+site: 6x6 chunks                     # ward 1's frame: the ring x and z 22..89, towers to 20 and 91
+
+buildings:
+  - name: house
+    at: {left: 22, front: 22}        # the ring's field face, design x 22, z 22
+    # wall_thick 4; walk at g + 6 (walk_storeys 1 x storey 6)
+    wall run: {wide: 68, deep: 68, thick: 4, tall: 6}
+    # the "buttressed" variant's buttresses (spacing 8, heights 5 and 2) and its plinth (rows 1: a
+    # row and its stair)
+    walls: {buttresses: every 8, battered: yes}
+    # floor_slab 2, the floor role's stone: the towers' floors meet the walk, their decks under the
+    # merlons
+    floor: {block: stone bricks, upstairs: stone bricks, thick: 2}
+    # corbelled_parapet; the merlons on the world's even columns (step 116); rail_row 3; the coping
+    # (accent_a_slab) on merlons and crenels
+    walk:
+      crenellated: yes
+      merlons: even
+      corbelled: 1 out
+      railed: yes
+      coping: polished diorite
+    tower:
+        # the corner towers, design -2..5 on each side; their base batter, a stair ring; the merlon
+        # caps (accent_a_slab, polished diorite on these two)
+      - where: front left and back right
+        wide: 8
+        storeys: 2
+        standing out: 2
+        crenellated: yes
+        coping: polished diorite
+        battered: 1 high
+        # the seam towers on the middle seams, their merlon caps (trim_slab)
+      - where: left, back and right
+        wide: 4
+        storeys: 2
+        standing out: 2
+        crenellated: yes
+        coping: stone brick
+        # the other two corner towers, their merlon caps deepslate brick (the ward's accent_a there)
+      - where: front right and back left
+        wide: 8
+        storeys: 2
+        standing out: 2
+        crenellated: yes
+        coping: deepslate brick
+        battered: 1 high
+    # where the gatehouse's passage goes (x 62..65)
+    passage: {wide: 4, tall: 4, arched: yes, move: 8 right}

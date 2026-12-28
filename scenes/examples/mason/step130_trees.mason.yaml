@@ -1,0 +1,21 @@
+# Step 130: trees (trees: a list, each {kind: oak, left: 3, front: 3,
+# seed: 1}): the step 69 cottage's yard with three trees, each a trunk 4
+# to 6 tall by its seed and ragged leaves in its top four rows, as the
+# greymantle stable's shade oaks and the cliff dock's clifftop trees.
+# Each entry says what a line 'trees: oak, 3 from left, 3 from front,
+# seed 1' says.
+site: 2x1 chunks
+yard: grass, dirt path to the door, oak fence, gate
+trees:
+  - {kind: oak, left: 4, front: 4, seed: 1}
+  - {kind: oak, left: 26, front: 4, seed: 3}
+  - {kind: birch, left: 27, front: 11, seed: 6}
+buildings:
+  - name: house
+    box: {wide: 9, deep: 7, tall: 4}
+    at: {left: 11, front: 5}
+    walls: stone bricks, cobblestone at the foot
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: 2 per wall, glass panes
+    roof: {style: gable, block: deepslate tiles}

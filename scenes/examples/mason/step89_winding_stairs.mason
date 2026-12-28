@@ -1,0 +1,16 @@
+# Step 89: the step 88 house three storeys high, with winding stairs
+# ('stairs: winding, stone bricks') in place of the ladder: round and
+# round just inside the circle's wall from the block beside the front
+# door, a stair up wherever the way runs straight and a flat landing
+# wherever it turns, up through both floors, open over the way.
+site: 1x1 chunks
+box: 9 wide, 9 deep, 4 tall
+plan: round
+storeys: 3
+raised: 1 block on cobblestone
+walls: stone bricks, cobblestone at the foot, polished diorite band at the upper floor
+floor: spruce
+door: front, oak
+stairs: winding, stone bricks
+windows: 1 per wall, glass panes, 2 tall
+roof: spire, deepslate tiles

@@ -1,0 +1,37 @@
+# The Nether portal hall in Mason: the form of the Python hall
+# (nether_portal_kit.py) with less decor. A 9 x 6 stone hall with a
+# gentle slate gable along x, and behind it the taller 7 x 5 portal bay,
+# a cross wing whose gable crosses the hall's ridge and rises out of its
+# back slope; diorite quoins, a dark oak door, over a deepslate vault
+# under the whole plot. Sources: each number is the Python kit's named
+# constant (its frame: the plot, y 0 the main floor's walking level).
+# Written from nether_portal.mason by `python -m blockrender.mason to-yaml`.
+theme: greymantle
+site: 1x1 chunks                     # PLOT 16: one 16 x 16 plot
+# the dirt path ring on the plot edge (PATH_RING 1), grass inside it; the andesite path x 6..8 to
+# the door
+yard:
+  block: grass
+  path: 3 wide polished andesite path to the door
+  lane: {block: dirt path, wide: 1}
+
+buildings:
+  - name: house
+    at: {left: 3, front: 3}          # HX0 3, HZ0 3
+    # hall HX0..HX1 3..11, HZ0..HZ1 3..8; WALL_TOP 6 and the plate under the roof at y 7 (ROOF_Y)
+    box: {wide: 9, deep: 6, tall: 8}
+    # bay BX0..BX1 4..10, BZ0..BZ1 8..12 (front wall the hall's back wall); BAY_TOP 9 and the plate
+    # at y 10
+    wing: {wall: back, wide: 7, deep: 4, tall: 11}
+    # the vault on the plot edge, 4 clear rows (VAULT_DEPTH 6: 4 clear over a 2-thick slab)
+    cellar: {tall: 4, under the whole site: yes, block: deepslate bricks}
+    corners: polished diorite        # diorite quoins on every corner (accent A)
+    door: front                      # MID x 7, the theme's dark oak
+    # FRONT_WIN_XS 4, 10; SIDE_WIN_ZS 5, 6; WIN_Y 2, WIN_H 2 (steps 120, 121)
+    windows:
+      tall: 2
+      up: 2
+      front: [1, 7]
+      each side: [2, 3]
+    # 45 degree deepslate-tile gables, OVERHANG 1 (the theme's slate)
+    roof: {style: gable, steep: no}

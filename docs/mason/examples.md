@@ -1,0 +1,289 @@
+# Examples
+
+Every greymantle building below is written in Mason's YAML form, so any
+of them is a file to copy from. Each sits in `scenes/greymantle/`, and
+most were written from a Python module of the same style; the note at the
+top of each file says which, and the notes on its lines say where each
+size comes from. Most also have a `.mason` twin in the line form beside
+them, which builds the same blocks.
+
+Build any of them with
+
+```
+python -m blockrender.mason build scenes/greymantle/chapel/chapel.mason.yaml
+```
+
+Their full render sets, and their pictures beside the Python buildings
+they were written from, are on the [Greymantle](../styles/greymantle/index.md)
+page. The steps of the language ladder, one feature each, are on the
+[Examples style](../styles/examples/index.md) page; the newer steps are
+in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
+`step113_yaml.mason.yaml`.
+
+<div class="grid cards" markdown>
+
+-   **Tall tower house**
+
+    ![Tall tower house in Mason](../styles/greymantle/tall-tower-house-mason/tall_tower_house_mason_iso.png){ loading=lazy }
+
+    Four storeys with crow-stepped gables and corbelled corner turrets.
+
+    `scenes/greymantle/tall-tower-house/tall_tower_house.mason.yaml`
+
+-   **Small bank**
+
+    ![Small bank in Mason](../styles/greymantle/bank-small-mason/bank_small_mason_iso.png){ loading=lazy }
+
+    Three storeys on a podium with a parapet, a tower at every corner and a two-storey portico.
+
+    `scenes/greymantle/bank/bank_small.mason.yaml`
+
+-   **Watch tower**
+
+    ![Watch tower in Mason](../styles/greymantle/watch-tower-mason/watch_tower_mason_iso.png){ loading=lazy }
+
+    A 7 x 7 stone tower 31 tall, a corbelled lookout with its roof on posts, and a walled yard.
+
+    `scenes/greymantle/watch-tower/watch_tower.mason.yaml`
+
+-   **Farmhouse cottage**
+
+    ![Farmhouse cottage in Mason](../styles/greymantle/cottage-mason/cottage_mason_iso.png){ loading=lazy }
+
+    A spruce cottage with a half storey, dormers, a porch on posts and an inside chimney.
+
+    `scenes/greymantle/farmhouse_ranch/cottage.mason.yaml`
+
+-   **Wayside chapel**
+
+    ![Wayside chapel in Mason](../styles/greymantle/chapel-mason/chapel_mason_iso.png){ loading=lazy }
+
+    A stone nave and chancel, a bell tower with a spire, and a walled garden; written in YAML first.
+
+    `scenes/greymantle/chapel/chapel.mason.yaml`
+
+-   **Bakery**
+
+    ![Bakery in Mason](../styles/greymantle/bakery-mason/bakery_mason_iso.png){ loading=lazy }
+
+    A baker's shop with dormers and a bakehouse against it, furnished inside; written in YAML first.
+
+    `scenes/greymantle/bakery/bakery.mason.yaml`
+
+-   **Large bank**
+
+    ![Large bank in Mason](../styles/greymantle/bank-large-mason/bank_large_mason_iso.png){ loading=lazy }
+
+    Four storeys with an attic, corner towers and a colonnade.
+
+    `scenes/greymantle/bank/bank_large.mason.yaml`
+
+-   **Ward keep**
+
+    ![Ward keep in Mason](../styles/greymantle/keep-mason/keep_mason_iso.png){ loading=lazy }
+
+    Three tiers of two storeys set back, crenellated walks, a belfried drum under a stepped spire, and a gatehouse.
+
+    `scenes/greymantle/ward-keep/keep.mason.yaml`
+
+-   **Tavern**
+
+    ![Tavern in Mason](../styles/greymantle/tavern-mason/tavern_mason_iso.png){ loading=lazy }
+
+    A stone storey with a plaster storey jettied over the front, a chimney and a cellar.
+
+    `scenes/greymantle/tavern/tavern.mason.yaml`
+
+-   **Armory**
+
+    ![Armory in Mason](../styles/greymantle/armory-mason/armory_mason_iso.png){ loading=lazy }
+
+    A one-storey stone hall with a double door and a forge chimney.
+
+    `scenes/greymantle/armory/armory.mason.yaml`
+
+-   **Kitchen house**
+
+    ![Kitchen house in Mason](../styles/greymantle/kitchen-house-mason/kitchen_house_mason_iso.png){ loading=lazy }
+
+    A storey and a loft under a steep gable, with a chimney breast in the gable.
+
+    `scenes/greymantle/kitchen_house/kitchen_house.mason.yaml`
+
+-   **Lava house**
+
+    ![Lava house in Mason](../styles/greymantle/lava-house-mason/lava_house_mason_iso.png){ loading=lazy }
+
+    A two-storey hall with a hipped roof and a heat-vent stack.
+
+    `scenes/greymantle/lava_house/lava_house.mason.yaml`
+
+-   **Butcher**
+
+    ![Butcher in Mason](../styles/greymantle/butcher-mason/butcher_mason_iso.png){ loading=lazy }
+
+    A front-gabled shop with a loft and cellar, and a taller hipped smokehouse beside it.
+
+    `scenes/greymantle/butcher/butcher.mason.yaml`
+
+-   **Stable**
+
+    ![Stable in Mason](../styles/greymantle/stable-mason/stable_mason_iso.png){ loading=lazy }
+
+    A long range with an open timber front and a loft, and a fenced paddock.
+
+    `scenes/greymantle/stable/stable.mason.yaml`
+
+-   **Apiary**
+
+    ![Apiary in Mason](../styles/greymantle/apiary-mason/apiary_mason_iso.png){ loading=lazy }
+
+    An open shelter on dark oak posts in a fenced yard, with the beekeeper's stone lean-to.
+
+    `scenes/greymantle/apiary/apiary.mason.yaml`
+
+-   **Stonemason**
+
+    ![Stonemason in Mason](../styles/greymantle/stonemason-mason/stonemason_mason_iso.png){ loading=lazy }
+
+    A 12 x 12 workshop with a steep gable over a vault under the whole plot.
+
+    `scenes/greymantle/stonemason/stonemason.mason.yaml`
+
+-   **Logging hut**
+
+    ![Logging hut in Mason](../styles/greymantle/logging-hut-mason/logging_hut_mason_iso.png){ loading=lazy }
+
+    A timber-framed hut with a basement and a covered log yard at the side.
+
+    `scenes/greymantle/logging-hut/logging_hut.mason.yaml`
+
+-   **Nether portal hall**
+
+    ![Nether portal hall in Mason](../styles/greymantle/nether-portal-mason/nether_portal_mason_iso.png){ loading=lazy }
+
+    A stone hall crossed by a taller portal bay.
+
+    `scenes/greymantle/nether-portal/nether_portal.mason.yaml`
+
+-   **Enchanting tower**
+
+    ![Enchanting tower in Mason](../styles/greymantle/enchanting-tower-mason/enchant_tower_mason_iso.png){ loading=lazy }
+
+    An octagon 11 wide, four storeys, under a cone of deepslate tiles.
+
+    `scenes/greymantle/enchant_tower.mason.yaml`
+
+-   **Apothecary**
+
+    ![Apothecary in Mason](../styles/greymantle/apothecary-mason/apothecary_mason_iso.png){ loading=lazy }
+
+    A low shop under a hipped roof, with a round kiln drum against its back.
+
+    `scenes/greymantle/apothecary/apothecary.mason.yaml`
+
+-   **Lighthouse**
+
+    ![Lighthouse in Mason](../styles/greymantle/lighthouse-mason/lighthouse_mason_iso.png){ loading=lazy }
+
+    A round tower set back to a shaft, a glass lantern on its deck, and the keeper's cottage.
+
+    `scenes/greymantle/lighthouse/lighthouse.mason.yaml`
+
+-   **Windmill body**
+
+    ![Windmill body in Mason](../styles/greymantle/windmill-mason/windmill_mason_iso.png){ loading=lazy }
+
+    The round body of the windmill, without its sails.
+
+    `scenes/greymantle/windmill/windmill.mason.yaml`
+
+-   **Barracks**
+
+    ![Barracks in Mason](../styles/greymantle/barracks-mason/barracks_mason_iso.png){ loading=lazy }
+
+    Three tiers set back on a battered base, with outside stairs.
+
+    `scenes/greymantle/barracks/barracks.mason.yaml`
+
+-   **Curtain wall**
+
+    ![Curtain wall in Mason](../styles/greymantle/curtain-mason/curtain_mason_iso.png){ loading=lazy }
+
+    A wall run round the ward, with its corner and seam towers.
+
+    `scenes/greymantle/curtain.mason.yaml`
+
+-   **Gatehouse**
+
+    ![Gatehouse in Mason](../styles/greymantle/gatehouse-mason/gatehouse_mason_iso.png){ loading=lazy }
+
+    A box with a gate passage, towers at its front corners and curtain stubs.
+
+    `scenes/greymantle/gatehouse.mason.yaml`
+
+-   **Mini gate**
+
+    ![Mini gate in Mason](../styles/greymantle/mini-gate-mason/mini_gate_mason_iso.png){ loading=lazy }
+
+    A stretch of curtain with its seam tower opened as a passage.
+
+    `scenes/greymantle/mini-gate/mini_gate.mason.yaml`
+
+-   **Stone arch bridge**
+
+    ![Stone arch bridge in Mason](../styles/greymantle/stone-arch-bridge-mason/stone_arch_bridge_mason_iso.png){ loading=lazy }
+
+    A bridge on three arches.
+
+    `scenes/greymantle/bridges/stone-arch/stone_arch_bridge.mason.yaml`
+
+-   **Timber covered bridge**
+
+    ![Timber covered bridge in Mason](../styles/greymantle/timber-bridge-mason/timber_bridge_mason_iso.png){ loading=lazy }
+
+    A bridge on piers with a covered building on its deck.
+
+    `scenes/greymantle/bridges/timber/timber_bridge.mason.yaml`
+
+-   **Cliff dock**
+
+    ![Cliff dock in Mason](../styles/greymantle/cliff-dock-mason/cliff_dock_mason_iso.png){ loading=lazy }
+
+    A boathouse on a cliff, a stair cut down its face and a dock with slips at its foot.
+
+    `scenes/greymantle/cliff-dock/cliff_dock.mason.yaml`
+
+-   **Food farm**
+
+    ![Food farm in Mason](../styles/greymantle/food-farm-mason/food_farm_mason_iso.png){ loading=lazy }
+
+    A yard on its own with crop plots.
+
+    `scenes/greymantle/food_farm.mason.yaml`
+
+-   **Animal pens**
+
+    ![Animal pens in Mason](../styles/greymantle/animal-pens-mason/animal_pens_mason_iso.png){ loading=lazy }
+
+    A yard on its own with three pens and paths.
+
+    `scenes/greymantle/animal_pens.mason.yaml`
+
+-   **Gate court**
+
+    ![Gate court in Mason](../styles/greymantle/gate-court-mason/gate_court_mason_iso.png){ loading=lazy }
+
+    A yard on its own with a route, a fountain, stores and lantern posts.
+
+    `scenes/greymantle/gate_court.mason.yaml`
+
+-   **Path**
+
+    ![Path in Mason](../styles/greymantle/path-mason/path_mason_iso.png){ loading=lazy }
+
+    Paths laid leg by leg, bending, climbing, with stairs and junctions.
+
+    `scenes/greymantle/path/path.mason.yaml`
+
+</div>

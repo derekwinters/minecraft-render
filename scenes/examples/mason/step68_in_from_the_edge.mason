@@ -1,0 +1,14 @@
+# Step 68: the step 65 house with no lane round its site: the yard is
+# grass to the site's edge, and its fence stands 2 blocks in from the
+# edge ('2 in from the edge'), where it stood inside the lane, as the
+# greymantle stable's paddock fence stands on its plot.
+site: 1x1 chunks
+at: 2 from left, 9 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, 2 in from the edge, oak fence along the front and left, gate

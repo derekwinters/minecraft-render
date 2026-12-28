@@ -1,0 +1,12 @@
+# Step 54: the step 8 house with a band: a row of polished diorite round
+# the walls, level with the floor between the two storeys.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall per storey
+storeys: 2
+raised: 1 block on cobblestone
+walls: stone bricks, polished diorite band at the upper floor
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+chimney: back right, bricks

@@ -1,0 +1,7 @@
+# The mini_gate.mason pictures (python -m blockrender.mason build scenes/greymantle/mini-gate/mini_gate.mason).
+title = "Mini gate (form A) in Mason (mini_gate.mason)"
+[compare]                      # optional extra: the Python gate beside the Mason one
+python = "../mason_compare.py:mini_gate"
+label = "Python: mini_gate_kit.py, form A (the seam tower converted)"
+gap = 4                        # ESTIMATE (view only): blocks between the two sites
+title = "Mini gate (form A): the Python gate and the same form in Mason"
