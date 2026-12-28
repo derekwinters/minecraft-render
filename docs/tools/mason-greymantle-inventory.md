@@ -31,7 +31,7 @@ numbers are the open GitHub issues for a gap.
 | Bank (small) | tall square block, four 3 x 3 corner towers, two-column portico | yes (the module itself: `bank/bank_small.mason.yaml`; its tellers, vault door, stair and frames in words) | none |
 | Bank (large) | long block, four 5 x 5 corner towers, colonnade, attic | yes (the module itself: `bank/bank_large.mason.yaml`; its buttresses, stair tower, 2-thick vault wall, strongroom stair, tellers and frames in words) | none |
 | Ward keep | 24 x 24 base in three set-back tiers, Gothic windows, spire | nearly (`ward-keep/keep.mason`: the tiers and the spire on its drum, its walls 3 thick, step 109, the walks' polished diorite coping, step 111, its spire solid, step 115, its pyramid in 4 stages of 3 rows to the Python's y 97, step 124, its drum 2 thick, step 125, its iron and beacons, step 127, its corner pinnacles with lanterns, step 128, its Gothic pairs at the Python's blocks and rows, step 123, its panels recessed between its corner pilasters and its base course 2 rows, steps 129 and 129b, its drum's belfry openings, rings and corners, steps 131 and 131b, its string courses, deck edges and plinths, step 132, the gatehouse as its frontispiece, steps 133 and 133b, its base tier's open arrow slits at the Python's 288 cells, step 134: 0.96 of its cells shared, 9938 the same block, 0.73 before steps 123 and 129 to 134) | the pilasters' quoins, the Gothic tracery, the gatehouse's middle merlons (Mason counts them from both ends) |
-| Barracks | stepped crenellated block on a battered base, outside stairs | nearly (`barracks/barracks.mason`: its three tiers set back by side, each its own height, on its battered base, crenellated, its outside stairs and terrace doors cell for cell) | the kit block with no windows (Mason's slits are in every tier), its walls 2 thick, iron bands and straps; the ladder to the watch platform, slit lintels, portal, banners |
+| Barracks | stepped crenellated block on a battered base, outside stairs | yes (the module itself: `barracks/barracks.mason.yaml`; its iron-banded kit tier, slits at two rows, portal, hearth, turning flights, outside ladder, terraces and rooms in words) | none |
 | Apothecary | round stone kiln under a cone, joined to a hipped shop range | yes (the module itself: `apothecary/apothecary.mason.yaml`, the kiln a round second building; its low hip, cone stages and cowl, slatted floor, window surrounds, door hood and herb garden in words) | the potion shelves, the still's pipe, the oculus and the slab where the roofs meet (`blocks:` lines) |
 | Enchanting tower | 11 x 11 octagon, bell spire | yes (done: `enchant_tower.mason`, an octagon with a taller top storey, its spire in the Python's stages and chamfers to y 41, step 124, its finial, step 127: 0.87 of its cells shared, 607 the same block, 457 before) | the bell chamber in the spire, the corbel ring, quoins on the vertices, windows in the slants |
 | Windmill | octagon base and tower, cap, sails | nearly (`windmill/windmill.mason`: the body, its three tiers cell for cell, the cap on the deck) | sails; the sloped skirt, course, band and curb; the cap overhanging its deck |
@@ -49,7 +49,7 @@ numbers are the open GitHub issues for a gap.
 | Timber bridge | covered bridge on stone piers | yes (the module itself: `bridges/timber/timber_bridge.mason.yaml` and its short spans, on two piers or none, sills, stringer, braces, ties, lantern posts) | the posts dropped to the sills, the portal gable infill |
 | Path | 5-wide path network with posts | nearly (`path/path.mason`: the showcase's six paths leg by leg, 45 degree bends, the climb with its half steps, the gate stairs, crossing and tee posts, 598 of 618 cells at the Python's level) | the landing pad, the chevron walk's mix, inlays, the mound beyond the path, the gate stub, river and bridge (ground that isn't flat) |
 
-**20 yes, 11 nearly, 0 no** (31 modules). Written in Mason so far: every module, all twenty of the `yes` and all eleven `nearly` in their basic form (the ward keep, the small bank's massing, the windmill's body, the gatehouse, the curtain wall, the mini gate, the animal pens, the barracks, the large bank, the path and the cliff dock).
+**24 yes, 8 nearly, 0 no** (32 modules). Written in Mason so far: every module, all twenty-four of the `yes` and all eight `nearly` in their basic form (the ward keep, the windmill's body, the animal pens, the gatehouse, the curtain wall, the mini gate, the cliff dock and the path).
 
 ## Missing words, most needed first
 
@@ -258,12 +258,10 @@ Steps 98 to 98b gave Mason set-backs that differ side by side (#235,
 `storeys: 3, set back 4 then 3 at the sides, 1 at the front`), a height
 for each storey (`box: 26 wide, 10 deep, 6, 4 and 5 tall`) and outside
 stairs up a set-back tier (#236, `stairs: stone bricks, outside at the
-sides`). The **barracks** is written, `nearly`: its tiers, battered base,
-outside stairs and terrace doors land cell for cell. Gaps found on the
-way: a tier with no windows, and a tier of another block with walls 2
-thick (its kit block). It is on the docs site with its iso, front
-elevation, section and a comparison with the Python barracks (0.97 of
-Mason's blocks where the Python has one).
+sides`). The **barracks**' tiers, battered base, outside stairs and
+terrace doors land cell for cell; its kit tier of another block with walls
+2 thick, its rooms and its fittings came with Greymantle 101, and the
+module itself is now its Mason file.
 
 Steps 99 to 99b gave Mason corner towers standing out of each wall by
 its own amount (#237, `tower: every corner, 5 wide, 31 tall, standing 1

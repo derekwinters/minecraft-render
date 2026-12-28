@@ -132,9 +132,9 @@ class Settings(unittest.TestCase):
         self.assertEqual((s.name, s.title, s.views), ('mason_step11b_shed_roof', 'Mason step 11b: shed roof', 'all'))
         t = settings(os.path.join(STEPS, 'theme01_greymantle.mason'))
         self.assertEqual(t.focus, 'theme')
-        g = settings(os.path.join(GREY, 'barracks', 'barracks.mason'))
-        self.assertEqual((g.name, g.title), ('barracks_mason', 'Barracks in Mason (barracks.mason)'))
-        self.assertTrue(g.compare['python'].endswith('mason_compare.py:barracks'))
+        g = settings(os.path.join(GREY, 'path', 'path.mason'))
+        self.assertEqual((g.name, g.title), ('path_mason', 'Path in Mason (path.mason)'))
+        self.assertTrue(g.compare['python'].endswith('mason_compare.py:path'))
 
     def test_defaults_with_no_sidecar(self):
         with tempfile.TemporaryDirectory() as d:

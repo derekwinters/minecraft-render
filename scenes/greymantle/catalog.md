@@ -1142,14 +1142,14 @@ at the front, 4 high. Every other size is an ESTIMATE (see
 
 Not part of the castle ward. A proposal for the garrison's quarters on **two
 whole 16 x 16 plots side by side** (everything above grade on the usable
-28 x 12 inside the 2-block lane), greymantle style (castlekit roles and
-Canvas, the light colourway). It re-purposes the stepped-terrace massing of
+28 x 12 inside the 2-block lane), greymantle style, written in Mason
+(`barracks.mason.yaml`). It re-purposes the stepped-terrace massing of
 the terrace bank concept, which did not read as a bank; its strongbox suits
 an armory, and the armory and smithy already make and store the weapons, so the
 summit block is the garrison's own kit room. Sizes are carried from that
 concept or are ESTIMATES, except the plot rules (see
-`scenes/greymantle/barracks/README.md` and the tagged constants in
-`barracks_kit.py`).
+`scenes/greymantle/barracks/README.md` and the comments in
+`barracks.mason.yaml`).
 
 | Item | Value |
 |---|---|
@@ -1161,7 +1161,7 @@ concept or are ESTIMATES, except the plot rules (see
 | Kit room (Y 108) | antechamber with the kit register; lever-locked kit door (two iron doors either side of an iron pier, lever on the antechamber side, button inside); three armour stands with shields over them, a weapon rack of item frames over chests of arrows, fletching table, grindstone, anvil, a fourth stand |
 | Terraces and watch | terrace 1 (Y 102) at each end: hay-bale archery butts (west), the chimney (east); terrace 2 (Y 108); external stairs from 1 to 2 at each end; a ladder on the kit block's east face to the watch platform (Y 115) through a gap in its parapet |
 | Site | not chosen yet; 3D files in the plot frame, paste corner = the west plot's north-west corner X, Y 92, Z |
-| Files | renders `out/barracks_*.png`, `out/barracks/barracks.litematic`, `.nbt`, `_viewer.html`, placement note; 3451 blocks incl. the pad and lane (36 item frames and 6 armour stands placed by hand) |
+| Files | renders `out/barracks_*.png`, `out/barracks_3d/barracks.litematic`, `.nbt`, `_viewer.html`, placement note; 3451 blocks incl. the pad and lane (36 item frames and 6 armour stands placed by hand) |
 
 ### Windmill (`scenes/greymantle/windmill/`)
 

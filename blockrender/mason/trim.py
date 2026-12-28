@@ -6,7 +6,8 @@ storey and every wall, the wing's too; `round the windows` makes it a
 surround, the jambs either side and the corners too. It only replaces wall: the walls'
 block, the foot or the walls upstairs, never a corner post, a beam or the
 roof. It needs a door, windows or a hearth to trim. `sills only` leaves
-out the lintels; `at the back and sides` trims those walls only; `over
+out the lintels, `lintels only` the sills; a wall's slits of their own are
+trimmed as its windows are; `at the back and sides` trims those walls only; `over
 the door head` sets a door's lintel over its head (`door: chiseled stone
 brick head`), not in its place.
 
@@ -27,6 +28,7 @@ class Trim:
     sills: bool = False   # the sills alone, no lintels
     walls: tuple = ()     # the walls trimmed ('front', 'back', 'left', 'right'); () every wall
     over_head: bool = False   # a door's lintel over its head, a row up
+    lintels: bool = False # the lintels alone, no sills
 
 
 ROUND = r',?\s*(?:all )?(?:round|around) (?:the |each )?windows?|,?\s*surrounds?'
@@ -38,12 +40,14 @@ def read_trim(src, n, value):
     m = re.search(ROUND, value)
     if m:
         value = (value[:m.start()] + value[m.end():]).strip(' ,')
-    sills, walls, rest, over = False, (), [], False
+    sills, walls, rest, over, lintels = False, (), [], False, False
     value = re.sub(r'\b(at|on) the (front|back|left|right|sides?) and (?:the )?(front|back|left|right|sides?)\b',
                    r'\1 the \2+\3', value)
     for p in _phrases(value):
         if re.fullmatch(r'(?:the )?sills only|only (?:the )?sills|sills', p):
             sills = True
+        elif re.fullmatch(r'(?:the )?lintels only|only (?:the )?lintels', p):
+            lintels = True
         elif p in ('over the door head', 'over the door heads', 'over the head', 'over the heads'):
             over = True
         elif w := re.fullmatch(r'(?:at|on) the ([a-z+]+)(?: walls?)?', p):
@@ -55,9 +59,11 @@ def read_trim(src, n, value):
             rest.append(p)
     if sills and m:
         _err(src, n, "a surround goes all round each window: leave out 'sills only' or 'round the windows'")
+    if lintels and (sills or m):
+        _err(src, n, "'lintels only' leaves out the sills: leave out 'sills only' or 'round the windows'")
     if over and sills:
         _err(src, n, "'over the door head' places a lintel, and 'sills only' leaves them out: say one")
-    return Trim(_block(src, n, ', '.join(rest)), bool(m), sills, walls, over)
+    return Trim(_block(src, n, ', '.join(rest)), bool(m), sills, walls, over, lintels)
 
 
 def build_trim(w, box, trim, doors, fire, windows, fail):
@@ -65,15 +71,19 @@ def build_trim(w, box, trim, doors, fire, windows, fail):
     door's lower half and the hearth's fire) and window, a sill under each
     window: wall only. Returns where they are."""
     holes = windows.cells if windows else []
+    slits = [(x, y, z, sl.tall or windows.of(_storey_of(box, y), 'tall')) for sl in windows.wall_slits
+             for x, y, z in sl.cells] if windows else []   # a wall's slits of its own: trimmed as windows
     if trim.walls:                                  # on those walls only
         on = {'front': lambda x, z: z == box.z0, 'back': lambda x, z: z == box.z1,
               'left': lambda x, z: x == box.x0, 'right': lambda x, z: x == box.x1}
         keep = lambda x, z: any(on[s](x, z) for s in trim.walls)   # noqa: E731
         holes = [c for c in holes if keep(c[0], c[2])]
+        slits = [c for c in slits if keep(c[0], c[2])]
         doors, fire = [c for c in doors if keep(c[0], c[2])], [c for c in fire if keep(c[0], c[2])]
     trimmed = ([] if trim.sills else [(x, y + 2, z) for x, y, z in doors] + [(x, y + 1, z) for x, y, z in fire] +
-               [(x, y + windows.heights[(x, y, z)], z) for x, y, z in holes]) + \
-              [(x, y - 1, z) for x, y, z in holes]
+               [(x, y + windows.heights[(x, y, z)], z) for x, y, z in holes] +
+               [(x, y + t, z) for x, y, z, t in slits]) + \
+              ([] if trim.lintels else [(x, y - 1, z) for x, y, z in holes] + [(x, y - 1, z) for x, y, z, _ in slits])
     if not trimmed:
         fail('trim', "there is nothing to trim: add a 'door:' or 'windows:' line")
     if trim.round:                                  # each window's surround: jambs and corners too
@@ -86,6 +96,11 @@ def build_trim(w, box, trim, doors, fire, windows, fail):
     for p in trimmed:
         w.put(*p, trim.block)
     return trimmed
+
+
+def _storey_of(box, y):
+    """The storey whose rows y is in."""
+    return max((k for k in range(box.storeys) if box.storey_base(k) <= y), default=0)
 
 
 def lay_out_arches(box, door, windows, trim, fail):

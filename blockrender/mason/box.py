@@ -114,6 +114,8 @@ class Box:
     batter: int = 0       # a battered foot a block out round the walls, this many rows, a stair on top; 0 none
     shape: str = ''       # the plan seen from above: 'round', 'octagon', or '' for the box's square (plan.py)
     heights: tuple = ()   # each storey's wall height in turn, bottom up (`6, 4 and 5 tall`); () means by `height`
+    terrace_floor: str = ''   # the terraces round storeys set back paved with this block; '' the floors upstairs'
+    tiers: dict = field(default_factory=dict)   # {storey from 0: tiers.Tier}: a storey's walls of their own
     setback_sides: dict = field(default_factory=dict)   # {'front', 'back', 'left', 'right': (blocks in for each
                           # tier in turn, the last again for any more)} when the sides differ; {} means `setback` all round
 
@@ -145,7 +147,10 @@ class Box:
                                    depth=self.depth + j + 2 * k)
 
     def walls_of(self, i):
-        """The block of storey i's walls."""
+        """The block of storey i's walls (its tier's own, when said)."""
+        t = self.tiers.get(i)
+        if t and t.block:
+            return t.block
         return self.upstairs if i and self.upstairs else self.walls
 
     def corners_of(self, i):
@@ -307,7 +312,7 @@ def build_terraces(w, box, parapet=None):
             edge = (x, z) in rim
             for yy in range(y - box.thick + 1, y):  # a thick floor's rows under its top one
                 w.put(x, yy, z, box.walls_of(i - 1))
-            w.put(x, y, z, box.walls_of(i - 1) if edge else box.upper_floor)
+            w.put(x, y, z, box.walls_of(i - 1) if edge else box.terrace_floor or box.upper_floor)
             if edge and parapet:
                 w.fill(x, y + 1, z, x, y + rows, z, box.walls_of(i - 1))
         if parapet and parapet[1]:

@@ -96,6 +96,7 @@ class Ladder:
     front: bool = False           # the inside front-left corner, against the left wall
     to_roof: bool = False         # on up through the floor under a flat roof, onto its deck
     side: bool = False            # in its back corner, hung on the side wall there, not the back wall
+    outside: object = None        # flights.OutsideLadder: up the top storey's outside face, not inside
 
 
 def read_ladder(src, n, value):
@@ -103,6 +104,14 @@ def read_ladder(src, n, value):
     ('back left', where it climbs when not said), and on up onto a flat
     roof's deck."""
     got = Ladder()
+    if m := re.fullmatch(r'\s*outside,? (?:on |up )?(?:the )?(left|right|back)(?: face| wall)?,? (\d+) from (?:the )?'
+                         r'(front|left)(?: corner)?\s*', value):
+        from .flights import OutsideLadder
+        if (m[1] == 'back') != (m[3] == 'left'):
+            _err(src, n, f"a ladder on the {m[1]} face is counted from its {'left' if m[1] == 'back' else 'front'} "
+                         f"corner, like 'ladder: outside, right, 4 from the front'")
+        got.outside = OutsideLadder(m[1], int(m[2]))
+        return got
     for p in _phrases(value):
         v = re.sub(r'^(?:in )?(?:the )?(?:inside )?', '', p).removesuffix(' corner')
         if v in ('front left', 'left front'):
@@ -630,7 +639,7 @@ def build_outside(w, box, stairs, door_block):
                 stairs.cells.append((x, y0 + k, z))
             top = y0 + rise - 1                         # the landing's top: the terrace above's floor
             for yy in range(top - box.thick + 1, top + 1):
-                w.put(x, yy, zl, landing if yy == top else box.walls_of(i))
+                w.put(x, yy, zl, (box.terrace_floor or landing) if yy == top else box.walls_of(i))   # paved as the terraces
             stairs.cells.append((x, top, zl))
             wx = up.x0 if side == 'left' else up.x1     # the parapet over the tier's wall, open beside it
             for yy in (top + 1, top + 2):

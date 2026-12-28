@@ -493,6 +493,9 @@ def read_floor(src, n, value):
         if p in ('ceiling over the walls', 'ceiling on the walls', 'ceiling under the roof'):
             ceiling = 'over'
             continue
+        if m := re.fullmatch(r'(.+?) on the terraces|terraces (?:of|paved with) (.+)', p):
+            got['terraces'] = m[1] or m[2]                # the terraces of storeys set back paved with it
+            continue
         if m := re.fullmatch(r'(\d+)(?: blocks?| rows?)? thick', p):
             if thick or not int(m[1]):
                 _err(src, n, f"'{p}': say once how thick the floors are, like 'floor: stone bricks, 2 thick'")
@@ -510,7 +513,8 @@ def read_floor(src, n, value):
         got[kind] = (m[1] or m[2]) if m else p
     return (_block(src, n, got.get('floor')), _block(src, n, got.get('upstairs')), thick or 1,
             lid and _block(src, n, lid), inside, ceiling, slatted, _block(src, n, got.get('footing')) or '',
-            (_block(src, n, got['lines'][0]),) + got['lines'][1:] if 'lines' in got else ())
+            (_block(src, n, got['lines'][0]),) + got['lines'][1:] if 'lines' in got else (),
+            _block(src, n, got.get('terraces')) or '')
 
 
 # ------------------------------------------------------------------ laying out
@@ -531,6 +535,9 @@ def dress_box(box, got, theme, fail):
     box.slatted = len(floor) > 6 and floor[6]
     box.footing = floor[7] if len(floor) > 7 else ''
     box.floor_lines = floor[8] if len(floor) > 8 else ()
+    box.terrace_floor = floor[9] if len(floor) > 9 else ''
+    if box.terrace_floor and not box.setback:
+        fail('floor', "terraces are the floors round storeys set back: add a set-back, like 'storeys: 3, set back 2'")
     if box.slatted and (box.storeys < 2 or not (box.upper_floor.endswith('_planks') and
                                                box.upper_floor.replace('_planks', '_trapdoor') in PALETTE)):
         fail('floor', "slatted floors are the floors between storeys, of a wood's trapdoors and slabs: write it "

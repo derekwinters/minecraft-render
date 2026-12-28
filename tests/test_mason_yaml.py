@@ -247,7 +247,7 @@ class EveryTwin(unittest.TestCase):
 
     def test_there_are_twins(self):
         names = {os.path.basename(f) for f in TWINS}
-        self.assertGreaterEqual(len([f for f in TWINS if f'{os.sep}greymantle{os.sep}' in f]), 20)
+        self.assertGreaterEqual(len([f for f in TWINS if f'{os.sep}greymantle{os.sep}' in f]), 19)
         self.assertTrue({'bakery.mason', 'keep.mason', 'path.mason', 'step83_open_to_the_house.mason'} <= names)
 
     def test_twins_build_the_same_blocks(self):

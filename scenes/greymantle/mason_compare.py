@@ -3,9 +3,9 @@
 Each greymantle module written in Mason has a sidecar (<stem>.mason.toml)
 whose `[compare]` table names one of these functions:
 
-    python -m blockrender.mason build scenes/greymantle/barracks/barracks.mason
+    python -m blockrender.mason build scenes/greymantle/path/path.mason
 
-then draws out/barracks_mason_compare.png: the World the function returns
+then draws out/path_mason_compare.png: the World the function returns
 (the Python building on its own plot, its walking level at y 0, like the
 Mason site) on the left, the Mason building on the right, same camera.
 The comparison is an optional extra: the Mason pictures need no Python.
@@ -259,13 +259,6 @@ def animal_pens():
     w, mine, _, _, _ = AE.build(wd)
     x0, _, z0, _ = wd.module_box(AE.BID)
     return _grassed(_cut(AE.sub(w, mine), (-x0, -wd.g, -z0), ANIMAL_PENS_SITE), *ANIMAL_PENS_SITE)
-
-
-def barracks():
-    """The barracks (barracks_kit.py) on its two plots, the lane's walking level at y 0."""
-    _path('barracks')
-    import barracks_kit as K
-    return _moved(K.build()[0], -K.GROUND, K.GROUND - 1)
 
 
 PATH_SHIFT = (20, 0, 20)           # FILE (path.mason): the showcase moved 20 along and 20 back
