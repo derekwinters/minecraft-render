@@ -9,7 +9,8 @@ the block leaves each an empty hole, no glass; `arched` steps a pair's
 top row in to a point. A number or size
 marked `upstairs` is for the storeys above the ground one. Windows start
 one block above the floor, keep a block of wall beside every corner, door
-and hearth, and never open onto a stair or hide behind a lower wing's roof.
+and hearth, and never open onto a stair (`behind the stairs too` lets them)
+or hide behind a lower wing's roof.
 `lintel of dark oak log across the front` lays one beam over all the
 front's ground-storey openings, a row over the highest; `pentice of
 deepslate tiles at the front on stone brick brackets` runs a row of its
@@ -72,6 +73,7 @@ class Windows:
     wall_slits: list = field(default_factory=list)   # [Slits]: slits of their own in the box's walls
     heights: dict = field(default_factory=dict)   # (x, y, z) of each window's lowest block -> how tall, set when built
     shutters: tuple = ()  # (wood, walls): open trapdoors either side of each ground-storey window in those walls
+    by_stairs: bool = False   # 'behind the stairs too': a window may open beside a stair
     sills: tuple = ()     # (wood, walls): a slab under each ground-storey window in those walls, outside
     pentice: tuple = ()   # (block, wall, brackets): a slab roof along that wall over its ground-storey openings
     lintel: tuple = ()    # (block, wall): one beam over all that wall's ground-storey openings
@@ -120,6 +122,7 @@ def read_windows(src, n, value):
     _no_round_arch(src, n, re.sub(r'\ball\s+round\b', '', value), 'windows: 2 per wall, 3 tall, 2 wide, arched')
     value = _join_lists(value)
     arched, value = _flag(src, n, value, ARCHED)
+    by_stairs, value = _flag(src, n, value, ('behind the stairs too', 'behind the stairs', 'over the stairs too'))
     count = _number(r'(\d+)\s+(?:windows?\s+)?(?:per|in each|each)\s+wall')
     ground, upstairs, rest, dress = {}, {}, [], {}
     for p in _phrases(value):
@@ -210,7 +213,7 @@ def read_windows(src, n, value):
                    columns=ground.get('columns', False), slits=ground.get('slits', False),
                    wall_slits=ground.get('wall_slits', []), shutters=dress.get('shutters', ()),
                    sills=dress.get('sills', ()), pentice=dress.get('pentice', ()), lintel=dress.get('lintel', ()),
-                   wide_at=ground.get('wide_at', {}))
+                   wide_at=ground.get('wide_at', {}), by_stairs=bool(by_stairs))
 
 
 DRESS = {'front': ('front',), 'back': ('back',), 'left': ('left',), 'right': ('right',),
@@ -608,7 +611,7 @@ def _windows_in(w, box, windows, keep, wing, stairs, up_keep, hidden=(), fail=No
 
     def blocked(pane, rows):                            # what a window there would open onto, or None
         low = list(rows)[1:] if stairs and not stairs.winding else []   # a straight flight's stair beside
-        if on_stairs & {(x + dx, yy, z + dz) for x, z in pane for yy in low or rows   # the bottom row may pass it
+        if not windows.by_stairs and on_stairs & {(x + dx, yy, z + dz) for x, z in pane for yy in low or rows   # the bottom row may pass it
                         for dx, dz in OUT.values()}:
             return 'the stairs'
         return next((hidden[c] for c in ((x, yy, z) for x, z in pane for yy in rows) if c in hidden), None)

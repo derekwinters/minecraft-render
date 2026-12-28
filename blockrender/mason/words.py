@@ -33,6 +33,7 @@ from .reading import _err, _hint
 from .roof import read_roof
 from .others import read_open_to
 from .site import read_at, read_site
+from .skirt import read_buttresses, read_plinth
 from .stairs import read_ladder, read_stairs
 from .swap import read_swap
 from .theme import LOOKS, read_theme
@@ -75,6 +76,8 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'balcony': read_balcony,
     'windows': read_windows,
     'trim': read_trim,
+    'plinth': read_plinth,
+    'buttresses': read_buttresses,
     'roof': read_roof,
     'dormers': read_dormers,
     'tower': read_tower,

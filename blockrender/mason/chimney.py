@@ -76,6 +76,8 @@ class Chimney:
     band: str = ''        # the stack's top row of this block
     on: str = ''          # a block under the hearth's fire (a hay bale under a campfire)
     through_foot: bool = False   # inside: the wall behind it of its block in the walls' foot's rows too
+    eaves: bool = False   # inside: the stack from over the walls' top only, the room under it free (over a forge hood)
+    hollow: bool = False  # its inside open, walls a block thick, the cap open over it: a flue
 
     wall = property(lambda self: self.place if self.place in OUT else '')
     against = property(lambda self: [(x - self.out * OUT[self.wall][0], z - self.out * OUT[self.wall][1])
@@ -95,7 +97,12 @@ def read_chimney(src, n, value):
     hearth = hearth or bool(hb)
     inside, value = _flag(src, n, value, ('inside', 'indoors', 'in the house', 'inside the house'))
     through, value = _flag(src, n, value, ('down through the foot', 'through the foot'))
+    eaves, value = _flag(src, n, value, ('from the eaves', 'over the walls only', 'from the walls\' top'))
+    hollow, value = _flag(src, n, value, ('hollow', 'with an open flue'))
     _no_stray_not(src, n, value, ['with a hearth', 'inside', 'down through the foot'])
+    if (eaves or hollow) and not inside:
+        _err(src, n, "'from the eaves' and 'hollow' are for a stack inside, over a forge hood: write it like "
+                     "'chimney: inside, back, 4 wide, 3 deep, from the eaves, hollow'")
     if through and not inside:
         _err(src, n, "'down through the foot' is for a chimney breast, inside: write it like "
                      "'chimney: inside, right, stone bricks, down through the foot'")
@@ -111,6 +118,9 @@ def read_chimney(src, n, value):
             mantel = True
             continue
         if m := re.fullmatch(r'(\d+)(?: blocks?)? deep above the (?:roof|walls)', p):
+            deep = int(m[1])
+            continue
+        if (m := re.fullmatch(r'(\d+)(?: blocks?)? deep', p)) and eaves:   # a stack from the eaves: its own depth
             deep = int(m[1])
             continue
         if m := re.fullmatch(r'(.+?) band at the top', p):
@@ -172,7 +182,11 @@ def read_chimney(src, n, value):
     if (between and cap is None) or (between and fire):
         _err(src, n, "'campfire between the slabs' sits on a capped stack, in place of the ring of trapdoors: write it "
                      "like 'chimney: left, stone bricks, 3 wide, capped, campfire between the slabs'")
-    if (deep > 1 or on) and (inside or not hearth or where not in OUT):
+    if eaves and (hearth or where not in OUT):
+        _err(src, n, "a stack from the eaves stands against a wall's middle over the room, its fire below in the "
+                     "room: leave out 'with a hearth', and say the wall, like 'chimney: inside, back, 4 wide, "
+                     "from the eaves'")
+    if (deep > 1 or on) and not eaves and (inside or not hearth or where not in OUT):
         _err(src, n, "a stack deep above the roof, and a fire on a block, go with a hearth in the wall: write it "
                      "like 'chimney: right, 3 wide, with a hearth, 3 deep above the roof'")
     if (hearth_block or mantel) and (inside or not hearth):
@@ -181,7 +195,7 @@ def read_chimney(src, n, value):
     return Chimney(where, _block(src, n, block), bool(hearth), bool(inside), wide=wide, shift=shift or (0, 0),
                    capped=cap is not None, cap=cap or None, above=2 if above is None else above, campfire=fire,
                    between=between, hearth_block=hearth_block, mantel=mantel, foot=foot, deep=deep, band=band, on=on,
-                   through_foot=bool(through))
+                   through_foot=bool(through), eaves=bool(eaves), hollow=bool(hollow))
 
 
 def check_cap(src, n, ch):
@@ -271,6 +285,31 @@ def build_mantel(w, box, ch):
               facing={'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}[_into(box, ch)], half='top')
 
 
+def eaves_cells(ch):
+    """An eaves stack's columns: its cells, the wall behind them, and `deep`
+    - 2 rows more inward -> (all, the open flue's: the middle when hollow)."""
+    ox, oz = (ch.cells[0][0] - ch.against[0][0], ch.cells[0][1] - ch.against[0][1])   # inward
+    rows = [ch.against, ch.cells] + [[(x + ox * d, z + oz * d) for x, z in ch.cells] for d in range(1, ch.deep - 1)]
+    cells = [c for row in rows for c in row]
+    xs, zs = [x for x, _ in cells], [z for _, z in cells]
+    flue = [(x, z) for x, z in cells if min(xs) < x < max(xs) and min(zs) < z < max(zs)] if ch.hollow else []
+    return cells, flue
+
+
+def build_eaves_stack(w, box, ch, cap):
+    """From the row over the walls' top to its top: the stack's columns
+    (eaves_cells), the flue open through it and its cap when hollow."""
+    cells, flue = eaves_cells(ch)
+    for x, z in cells:
+        for y in range(box.top + 1, ch.top + 1):
+            if (x, z) in flue:
+                w.remove(x, y, z)
+            else:
+                w.put(x, y, z, ch.block)
+        if cap and (x, z) not in flue:
+            w.put(x, ch.top + 1, z, cap)
+
+
 def build_deep_stack(w, box, ch):
     """Above the walls, the stack reaches `deep` blocks into the house over
     its whole width, the flue open over the fire up through the wall from
@@ -302,6 +341,8 @@ def clearance(ch):
     front of a hearth in a wall; an inside stack, and with a hearth every
     block round it. (An inside stack is two blocks from every wall, so
     never just inside a door.)"""
+    if ch.eaves:                                    # over the walls only: the room under it free
+        return []
     if not ch.inside:
         return [('hearth', (2 * ch.fire[0] - ch.x, 2 * ch.fire[2] - ch.z))] if ch.hearth else []
     return [('chimney', c) for c in ch.cells] + [('hearth', (ch.x + dx, ch.z + dz)) for dx, dz in OUT.values()
@@ -315,6 +356,9 @@ def build_chimney(w, box, ch, roof, cap=None):
     `cap` slab on top of every column, and the hearth's fire (inside: in
     its foot, open above)."""
     ch.top = (roof.ridge_y if roof else box.top) + ch.above
+    if ch.eaves:                                    # over the walls only: a stack against its wall, `deep` into the house
+        build_eaves_stack(w, box, ch, cap)
+        return
     for x, z in ch.cells:
         w.fill(x, box.base if ch.inside else 0, z, x, ch.top, z, ch.block)
     for x, z in ch.against if ch.inside else ():     # a breast inside: the wall behind it carried up too
