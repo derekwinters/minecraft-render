@@ -1,6 +1,6 @@
 # Windmill
 
-A NEW MODULE (proposal) in the `greymantle` style: a **slender tower mill
+A module in the `greymantle` style: a **slender tower mill
 on a low storage base** on **one whole 16 x 16 plot**, to stand beside the
 food farm (the farm grows the grain, the mill grinds it). The mill stands
 in the middle of the usable 12 x 12 inside the 2-block gravel lane with

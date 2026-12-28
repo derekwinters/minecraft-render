@@ -1,6 +1,6 @@
 # Apothecary
 
-A design proposal in the `greymantle` style: a standalone build, not part of
+A design in the `greymantle` style: a standalone build, not part of
 the castle ward, on **one 16 x 16 plot** (one chunk). An **oast house** for
 brewing:
 
@@ -46,8 +46,6 @@ python -m blockrender.mason build scenes/greymantle/apothecary/apothecary.mason.
 The build writes, in `out/`:
 
 - `apothecary_iso_front` (from the front right) and `apothecary_iso_rear` (from the back left);
-- `apothecary_vs_tavern`: the apothecary's plot beside the tavern's at the
-  same scale;
 - `apothecary_front`, the elevation;
 - the plans: `apothecary_plan_ground`, `apothecary_plan_drying` and
   `apothecary_plan_garden`;

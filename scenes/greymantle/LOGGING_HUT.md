@@ -1,6 +1,6 @@
 # Logging hut and lumber store
 
-A NEW DESIGN (proposal) in the greymantle style: the ward's lumber store, a hut
+A design in the greymantle style: the ward's lumber store, a hut
 with a sawmill and a golem-sorted storage cellar plus a covered log yard. Form
 `castlekit/forms/logging_hut.py` (KIND `lumber_store`), spec
 `buildings/logging_hut.json`, defaults and sources in `styles/greymantle.json`
@@ -207,16 +207,16 @@ chest run), section through the log yard. The 3D viewer
 
 ## Sources
 
-All sizes are PROPOSAL values except the plot size and usable area (USER), the
+All sizes are ESTIMATE values except the plot size and usable area (USER), the
 ground level Y 93 (USER) and the decision to put the storage in a basement reached
-by stairs (USER, Dec 2026); the basement depth (6) and the stair line are PROPOSAL; each has its source in the style file. View-only
+by stairs (USER, Dec 2026); the basement depth (6) and the stair line are ESTIMATE; each has its source in the style file. View-only
 constants in the scene files are ESTIMATE.
 
 ## Warm palette (style only)
 
 A warmer, more welcoming look than the stone and deepslate of most
 buildings. `buildings/logging_hut.json` `roles` turn the
-hut into a timber-framed cabin (block choices PROPOSAL): birch-plank walls and
+hut into a timber-framed cabin (block choices ESTIMATE): birch-plank walls and
 gables (`wall`), stripped-spruce corner posts, wall plate and door lintel
 (`frame_post`, `frame_plate`, `feature`), dark-oak shingle roofs on the gable and
 the log-yard lean-to (`roof`, `roof_stairs`), dark-oak tie beams and yard posts

@@ -87,13 +87,13 @@ def main():
     rw, rown, rinfos, rblds = wd.build(ids=ring_ids, curtain=True)
     ring = [
         L('Gatehouse: twin towers, passage 4 wide', rinfos['gatehouse']['at'], 'left'),
-        L('NW corner tower (8 x 8)', centre(_box(rown['corner_fl']), top(rown, 'corner_fl')), 'right'),
-        L('NE corner tower', centre(_box(rown['corner_fr']), top(rown, 'corner_fr')), 'left'),
-        L('Seam tower on the west curtain', centre(_box(rown['seam_left']), top(rown, 'seam_left')), 'right'),
-        L('Seam tower on the south (back) curtain', centre(_box(rown['seam_back']), top(rown, 'seam_back')), 'right'),
-        L('Seam tower on the east curtain', centre(_box(rown['seam_right']), top(rown, 'seam_right')), 'left'),
-        L('Curtain: 4 thick, walk at g + 6, centred on the plot seams',
-          (rx0 + 1.0, top(rown, 'curtain'), (rz0 + rz1) / 2 - 12), 'right'),
+        L('NW corner tower (8 x 8)', centre(_box(rown['corner_fl']), wd.g + rinfos['corner_fl']['top'] + 1), 'right'),
+        L('NE corner tower', centre(_box(rown['corner_fr']), wd.g + rinfos['corner_fr']['top'] + 1), 'left'),
+        L('Seam tower on the west curtain', centre(_box(rown['seam_left']), wd.g + rinfos['seam_left']['top'] + 1), 'right'),
+        L('Seam tower on the south (back) curtain', centre(_box(rown['seam_back']), wd.g + rinfos['seam_back']['top'] + 1), 'right'),
+        L('Seam tower on the east curtain', centre(_box(rown['seam_right']), wd.g + rinfos['seam_right']['top'] + 1), 'left'),
+        L(f'Curtain: 4 thick, walk at g + {wd.ring_p().wall_walk}, centred on the plot seams',
+          (rx0 + 1.5, wd.g + wd.ring_p().wall_walk, (rz0 + rz1) / 2 - 12), 'right'),
     ]
     cv = wd.curtain_spec()
     if cv.variant:                                  # the field-face texture (ward file "variant")

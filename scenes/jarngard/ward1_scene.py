@@ -31,6 +31,8 @@ WARD = 'v10_ward'
 LABEL_SIZE = 26             # ESTIMATE (view only): label font px
 ISO_SCALE = 14              # ESTIMATE (view only): px per block, whole-ward iso views
 PLAN_SCALE = 18             # ESTIMATE (view only): px per block, plan
+STABLE_RIDGE_AT = 0.05      # ESTIMATE (view only): the stable label's point this far along its ridge,
+                            # clear of the north-west corner tower's railed head in the gate view
 
 
 def main():
@@ -66,8 +68,9 @@ def main():
     fountain_pt = wd.module_point('court', (fx0 + fx1 + 1) / 2, 1.0, (fz0 + fz1 + 1) / 2)
     kx0, kx1, kz0, kz1 = _box(own['kitchen'])
     kitchen_roof = (kx0 + 1.5, (g + top(own, 'kitchen')) / 2, (kz0 + kz1 + 1) / 2)  # its door side hides behind the tower
-    ridge = [p for p in own['stable'] if p[1] == top(own, 'stable') - 1]   # the range's ridge course
-    stable_roof = centre(_box(ridge), top(own, 'stable') - 0.5)     # its ridge: the walls hide the rest
+    sx = infos['stable']['point'].__self__.build.box          # the stamped range's box
+    px, _, pz = infos['stable']['point'](STABLE_RIDGE_AT * sx.width, 0, sx.depth / 2)
+    stable_roof = (px, top(own, 'stable') - 0.5, pz)                # its ridge: the walls hide the rest
     gate = [
         L(f'Stable range in the NW corner + paddock, plots {plots(wd, "stable")}', stable_roof, 'right'),
         L(f'Animal pens, plots {plots(wd, "animal_farm")}', centre(wd.plot_box(0, 1), g + 1), 'right'),

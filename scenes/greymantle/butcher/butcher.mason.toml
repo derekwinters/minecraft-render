@@ -2,14 +2,13 @@
 name = "butcher"
 title = "Butcher"
 # the pictures the module page shows
-views = ["iso", "rear", "compare", "front", "plan_ground", "plan_storey2", "plan_cellar", "cutaway_ground",
+views = ["iso", "rear", "front", "plan_ground", "plan_storey2", "plan_cellar", "cutaway_ground",
          "cutaway_smokehouse", "cutaway_storey2", "cutaway_cellar", "section", "section_smoker"]
 exports = ["litematic", "nbt", "html"]
 
 [files]                        # the pictures' file names on the module page
 iso = "butcher_iso_front"
 rear = "butcher_iso_rear"
-compare = "butcher_vs_apothecary"
 front = "butcher_front"
 plan_ground = "butcher_plan_ground"
 plan_storey2 = "butcher_plan_loft"
@@ -20,14 +19,6 @@ cutaway_storey2 = "butcher_cutaway_loft"
 cutaway_cellar = "butcher_cutaway_cellar"
 section = "butcher_section"
 section_smoker = "butcher_section_smoker"
-
-# the apothecary beside it, each on its own plot, same scale
-[compare]
-mason = "../apothecary/apothecary.mason.yaml"
-label = "Apothecary"
-mine = "Butcher"
-title = "Butcher: beside the apothecary, each on its own plot"
-gap = 4                        # ESTIMATE (view only): blocks between the two plots
 
 # no world site yet: the plot frame, walking level Y 93
 [placement]

@@ -146,9 +146,9 @@ position of v5 (next section). Scene: `vision.py`; notes:
   and the railing (row 3) in the edge plots' borders, the parapet (row 0)
   and walk row 1 in the next plots' borders. Same profile as v5: parapet
   with merlons and coping, 2-wide walk at g+6, inner railing (the spec as
-  written; ward 1 builds the curtain variant `buttressed_wallrail`, a stone
-  wall rail with posts in place of the merlons and coping, the ward 1
-  design; `styles/README.md`).
+  written; ward 1 builds the curtain variant `railed`: the walk at g+7, a
+  deepslate wall rail with posts in place of the merlons and coping, diorite
+  detailing and deepslate buttresses; `styles/README.md`).
 - **Growth**: push a side out by whole plots; the old curtain stands on the
   seam between the old and new plots, and taking it down frees both
   borders, so nothing deforms. Towers are never torn down.
@@ -935,7 +935,7 @@ mangrove, pale oak and poplar species to `farm_kit.SPECIES` / `grow`.
 | Item | Value |
 |---|---|
 | Grid | 3 x 4 plots, design x -24..23, z 24..87 = world X 2592..2639, Z -224..-161, Y 93 (PLAN) |
-| Ring | new curtain (ward 1's buttressed spec) on the front, back and west sides; new NW / SW corner towers; seam tower on west seam 2; ward 1's west curtain and its NW / SW towers are the east side |
+| Ring | new curtain (ward 1's curtain spec and variant, `railed`) on the front, back and west sides; new NW / SW corner towers; seam tower on west seam 2; ward 1's west curtain and its NW / SW towers are the east side |
 | Plots | row 0: oak, birch, cherry; row 1: acacia, logging hut, poplar; row 2: mangrove, empty (USER: for a future species), dark oak; row 3: pale oak, giant spruce, jungle |
 | Plot fence | every plot (USER): one spruce fence ring at local 1 / 14 just inside the path, the middle 4 of each side (local 6..9) open with no gate; left out under curtains, towers, ward 1's plinth / buttresses and the 4-block apron in front of the mini gate |
 | Groves | planting inside local 2..13; a 1-wide dirt-path cross walk joining the four openings; flush shroomlights in a fixed pattern per grid (5 pinwheel on the 4 grid, 2 on the 5 grid and mangrove, 4 beside the 2 x 2 squares), planned for light 11 |
@@ -1057,7 +1057,7 @@ the issue.
 | Cone and cowl | y 103..106, flush with the drum: circles 7 (one row), 5 (two rows), 3 (one row), hollow, deepslate tiles and tile stairs; calcite cowl y 107..108, vent to the east; spruce vane y 109..110 |
 | Garden | back-west, x 2..6, z 7..13, wall 2 high on x 2 and z 13: glass cold frame on the range (mushrooms on podzol), sweet berries, nether wart on soul sand x 3..4 z 11..12, path, composter, rain cauldron |
 | Grass | front strip z 2, west strip x 2, east lawn x 10..13 with a soul lantern post, round the kiln's foot with five flowers |
-| Files | renders `out/apothecary_*.png` (incl. `apothecary_vs_tavern.png`), `out/apothecary_3d/apothecary.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 20 x 16, 814 blocks incl. the pad and lane (plus 4 item frames); paste corner = plot corner X, Y 91, plot corner Z |
+| Files | renders `out/apothecary_*.png`, `out/apothecary_3d/apothecary.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 20 x 16, 814 blocks incl. the pad and lane (plus 4 item frames); paste corner = plot corner X, Y 91, plot corner Z |
 
 ### Butcher (`scenes/greymantle/butcher/`)
 
@@ -1085,7 +1085,7 @@ the notes in the YAML file).
 | Hearth and chimney | campfire on a hay bale (signal fire) in a firebox in the east wall (12, 93, 7) under a hood of upside-down stairs (x 11, y 95); flue open to the sky in a chimney breast (x 13) and a 3 x 3 stack to y 104 |
 | Curing racks | dark-oak beams y 98 at z 5 and z 8, two sides of meat on chains under each (y 96) |
 | Yard | x 2..13, z 10..13, wall 2 high on x 2, x 13 and z 13; double spruce gate x 6..7 onto the back lane; woodpile, chopping block, hay, a stone water trough, a lantern on the gate wall |
-| Files | renders `out/butcher_*.png` (incl. `butcher_vs_apothecary.png`), `out/butcher/butcher.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 17 x 16, 972 blocks incl. the pad and lane (plus 8 item frames by hand); paste corner = plot corner X, Y 88, plot corner Z |
+| Files | renders `out/butcher_*.png`, `out/butcher_3d/butcher.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 17 x 16, 972 blocks incl. the pad and lane (plus 8 item frames by hand); paste corner = plot corner X, Y 88, plot corner Z |
 
 ### Bank (`scenes/greymantle/bank/`)
 

@@ -24,6 +24,10 @@ Both:
     out/mini_gate_context_iso.png     ward 1 and a staked ward 2 joined by gate A
     out/mini_gate_context_plan.png    the same from above (gate north at the bottom)
 
+With --current (as the docs site renders it) the before / after pictures of A
+(a_before, a_changes, a_changes_ward1, a_compare) and the forms sheet are left
+out; every form's own views and the context views are still drawn.
+
 Sheet tiles go to out/_mini_gate/ (scratch). The 3D files come from mini_gate_export.py.
 
 Frames: the module views use a game-true local frame (mini_gate_kit.local_placement): x
@@ -44,6 +48,8 @@ from PIL import Image, ImageDraw                         # noqa: E402
 from blockrender import render, iso, ortho, L, Style     # noqa: E402
 from blockrender.render import font                      # noqa: E402
 from castlekit import handed as H                        # noqa: E402
+
+CURRENT = '--current' in sys.argv[1:]   # the docs site: no before / after pictures, no forms sheet
 
 OUT = 'out'
 TILES = 'out/_mini_gate'    # sheet tiles (scratch, not renders)
@@ -168,8 +174,8 @@ def form_a(wd):
         ('Deck, merlons, banner: unchanged', p['deck'], 'right'),
         ('Old field face opened 2 wide x 4 high: the gatehouse arch (deepslate-brick ring, chiseled keys)', p['arch_out'], 'right'),
         ('Raised portcullis (iron bars, looks only)', p['bars'], 'right'),
-        ('Walk still runs through the upper storey (g + 6)', p['walk_door2'], 'left'),
-        ('Ward 1 curtain, as built', pt(u1 + 7, wd.style.p.wall_walk - 1, 0), 'left'),
+        (f'Walk still runs through the upper storey (g + {wd.ring_p().wall_walk})', p['walk_door2'], 'left'),
+        ('Ward 1 curtain, as built', pt(u1 + 7, wd.ring_p().wall_walk - 1, 0), 'left'),
         ('Torches beside both arches: no dark spot to spawn in', pt(u1 + 0.5, K.TORCH_Y + 0.5, d0 - 0.5), 'left'),
         ('Ward 2 lane (gravel), 4 wide on the plot seam', p['lane2'], 'right'),
     ]
@@ -177,7 +183,7 @@ def form_a(wd):
         ('Walk door, as built', p['walk_door'], 'left'),
         ('Old ground door (2 wide) becomes the same arch', p['arch_in'], 'left'),
         ('Ward 1 lane between the lava house and farmhouse plots', p['lane1'], 'left'),
-        ('Railing and walk continue', pt(u1 + 6, wd.style.p.wall_walk + 0.5, 3.5), 'right'),
+        ('Railing and walk continue', pt(u1 + 6, wd.ring_p().wall_walk + 0.5, 3.5), 'right'),
         ('Torches beside the arch', pt(u1 + 0.5, K.TORCH_Y + 0.5, d1 + 1.5), 'right'),
     ]
     plan = [
@@ -190,11 +196,13 @@ def form_a(wd):
     sec = [
         ('Passage: 3 clear under the springers and bars, 4 under the keys', pt(u1 - 1, 1.5, 0.5), 'left'),
         ('Ladder taken out of the passage; floor hole closed (2 blocks)', p['patch'], 'left'),
-        ('Upper storey and walk untouched', pt(u1 - 1, wd.style.p.wall_walk + 1, 1.5), 'right'),
+        ('Upper storey and walk untouched', pt(u1 - 1, wd.ring_p().wall_walk + 1, 1.5), 'right'),
         ('Fence gates', p['gates'], 'right'),
         ('Raised portcullis', p['bars'], 'left'),
     ]
     lw = views('a', title, w, wd, K.TOWER_SEAM, info, out, inn, plan, sec, note)
+    if CURRENT:
+        return w, info, stats
     # ---- before / after
     pl = K.local_placement(wd, K.TOWER_SEAM)
     q = K.local_pt(wd, K.TOWER_SEAM)
@@ -315,7 +323,7 @@ def form_b2(wd):
     ]
     inn = [
         ('Same arch on the ward 1 face', p['arch_in'], 'left'),
-        ('Railing unbroken', pt(pu1 + 2.5, wd.style.p.wall_walk + 0.5, 3.5), 'right'),
+        ('Railing unbroken', pt(pu1 + 2.5, wd.ring_p().wall_walk + 0.5, 3.5), 'right'),
         ('Ward 1 lane', p['lane1'], 'right'),
     ]
     plan = [
@@ -326,7 +334,7 @@ def form_b2(wd):
     ]
     sec = [
         ('Passage, 4 high', pt(pu1 - 0.5, 1.5, 0.5), 'left'),
-        ('Walk over the passage (g + 6)', p['walk'], 'right'),
+        (f'Walk over the passage (g + {wd.ring_p().wall_walk})', p['walk'], 'right'),
         ('Fence gates', p['gates'], 'right'),
         ('Raised portcullis', p['bars'], 'left'),
     ]
@@ -373,9 +381,9 @@ def context(wd):
         H.L('Ward 1\'s NE corner tower: now where three walls meet', _top(own, 'corner_fr', w), 'right'),
         H.L('Ward 2\'s new NE corner tower', _top(own2, 'corner_fr', ww), 'left'),
         H.L('Ward 2\'s seam tower (east side 68 long > 48)', _top(own2, 'seam_right', ww), 'left'),
-        H.L('Ward 1\'s east curtain stays: now an inner wall, walk and towers kept', pt(26, wd.style.p.wall_walk + 1, 1), 'right'),
+        H.L('Ward 1\'s east curtain stays: now an inner wall, walk and towers kept', pt(26, wd.ring_p().wall_walk + 1, 1), 'right'),
         H.L('Gatehouse (ward 1)', infos['gatehouse']['at'], 'right'),
-        H.L('B or B2 could also go here (seam 1), or on seam 3', pt(K.seam_u(wd, K.GATE_SEAM), wd.style.p.wall_walk, 0), 'right'),
+        H.L('B or B2 could also go here (seam 1), or on seam 3', pt(K.seam_u(wd, K.GATE_SEAM), wd.ring_p().wall_walk, 0), 'right'),
     ]
     tw = H.world(w)
     rose = H.rose(wd.rose())
@@ -413,7 +421,8 @@ def main():
     wa, ia, sa = form_a(wd)
     wb, ib, sb = form_b(wd)
     wb2, ib2, sb2 = form_b2(wd)
-    forms_sheet(wd, wa, wb, wb2)
+    if not CURRENT:
+        forms_sheet(wd, wa, wb, wb2)
     context(wd)
     for n, s in (('A', sa), ('B', sb), ('B2', sb2)):
         print(n, s)

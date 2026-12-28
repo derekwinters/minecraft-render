@@ -1,8 +1,8 @@
 """Gatehouse renders from the layered tooling: style + building spec + ward
 file + parts (castlekit), not kit.gatehouse. Same blocks as the kit build
-(check_identity.py --building gatehouse proves it), plus the other gate
-forms (plain arch, barbican) on the same plot to show the gate forms swap
-behind one contract.
+(check_identity.py --building gatehouse proves it), plus the plain-arch gate
+form on the same plot to show the gate forms swap behind one contract (the
+barbican form still builds: add 'barbican' to SWAP_FORMS to draw it).
 
     python -m blockrender scenes/greymantle/gatehouse_spec.py
 
@@ -10,9 +10,6 @@ behind one contract.
     out/gatehouse_spec_iso_ward.png         the same, ward side
     out/gatehouse_spec_front.png            front elevation with world rulers
     out/gatehouse_spec_plain_arch_iso.png   plain-arch gate form, same opening
-    out/gatehouse_spec_barbican_iso.png     barbican gate form (new design), same opening
-    out/gatehouse_spec_barbican_iso_ward.png  the barbican from the ward side (killing
-                                            ground, side-wall walk, inner arch)
 
 Every number comes from the data files: styles/<style>.json,
 buildings/gatehouse.json, wards/v10_ward.json.
@@ -30,7 +27,7 @@ from castlekit import Ward                             # noqa: E402
 OUT = 'out'
 WARD = 'v10_ward'           # project file (wards/v10_ward.json)
 BUILDING = 'gatehouse'      # placement id in the ward file
-SWAP_FORMS = ('plain_arch', 'barbican')   # other gate forms drawn for comparison
+SWAP_FORMS = ('plain_arch',)   # other gate forms drawn on the same plot (the barbican is not shown)
 STUB = 6                    # ESTIMATE (view only): curtain stub blocks either side
 LABEL_SIZE = 30             # ESTIMATE (view only): label font px
 ISO_SCALE = 34              # ESTIMATE (view only): px per block in the iso views

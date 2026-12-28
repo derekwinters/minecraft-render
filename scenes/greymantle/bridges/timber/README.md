@@ -1,8 +1,8 @@
-# Timber covered bridge (concept)
+# Timber covered bridge
 
-A first, simple concept for a warm timber covered bridge in the palette of the modular
+A simple, warm timber covered bridge in the palette of the modular
 castle's farmhouse, spruce cottage and logging hut. It is not tied to a site. No measurements
-were given, so **every size is an estimate** (a design proposal). It is written in Mason,
+were given, so **every size is an estimate**. It is written in Mason,
 three files here, each with a sidecar naming its pictures: `timber_bridge.mason.yaml` (the long span),
 `timber_bridge_short.mason.yaml` (the short span) and `timber_bridge_short_land.mason.yaml`
 (the short span over a dry gully). Each line's note names the size it follows.
@@ -73,7 +73,7 @@ The design does not change: `ground: ..., dry` swaps the water for a grass gully
 floor (`timber_bridge_short_land.mason.yaml`, `timber_bridge_short_land.png`). Over dry land the abutments are simply retaining
 ends; the long span's piers stand on the ground.
 
-## Palette sources (PROPOSAL)
+## Palette sources (ESTIMATE)
 
 | Role | Block | From |
 |---|---|---|
@@ -95,7 +95,7 @@ ends; the long span's piers stand on the ground.
 
 Each label is the caption a line gives with `label "..."`, or one Mason makes from the line.
 
-## Open (not done in this concept)
+## Open (not done yet)
 
 - No 3D exports, interiors or cutaways yet; no site.
 - All sizes need real measurements, in particular the real span and bank heights.

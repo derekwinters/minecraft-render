@@ -90,8 +90,8 @@ readme = "tower_hall/README.md"
 # built in Python with blockrender (workshops/). Outsides first. Each is a villager workplace (USER:
 # glassmaker librarian, brewery cleric, stonemason mason); the rest of the interior stays plain and can change to other
 # crafting and storage. Walls 5 rows over the floor with the ceiling on row 5,
-# compact boxes, shallow-to-moderate roofs and a short (2-storey) tower: USER, from the tower hall. Every size is a
-# proposal (ESTIMATE, see workshops/README.md).
+# compact boxes, shallow-to-moderate roofs and a short (2-storey) tower: USER, from the tower hall. Every size is an
+# ESTIMATE (see workshops/README.md).
 [[module]]
 id = "glassmaker"
 title = "Glassmaker"
