@@ -109,23 +109,6 @@ def enchant_tower():
     return out
 
 
-LIGHTHOUSE_SHIFT = (8, 15)   # COUNT: the Python's (x, z) to the Mason site's: TX, TZ to x 8, z 8
-LIGHTHOUSE_SITE = (32, 16)   # COUNT: the site's 2 x 1 chunks, as lighthouse.mason's `site`
-
-
-def lighthouse():
-    """The Python lighthouse's clifftop cut to the Mason site, its walking level (TOP) y 0."""
-    _path('lighthouse')
-    import lighthouse_kit as K
-    sx, sz = LIGHTHOUSE_SHIFT
-    out = World()
-    for (x, y, z), blk in K.build()[0].items():
-        mx, my, mz = x + sx, y - K.TOP, z + sz
-        if 0 <= mx < LIGHTHOUSE_SITE[0] and 0 <= mz < LIGHTHOUSE_SITE[1] and my >= -1:
-            out.put(mx, my, mz, blk.name, **blk.props)
-    return out
-
-
 MINI_GATE_SHIFT = (16, 8)    # COUNT: the kit's local x and z plus these is mini_gate.mason's site
 MINI_GATE_SITE = (32, 32)    # COUNT: mini_gate.mason's site, 2 x 2 chunks
 MINI_GATE_CURTAIN = 'buttressed_wallrail'   # FILE (buildings/curtain.json): the wall mini_gate.mason

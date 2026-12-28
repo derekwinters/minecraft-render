@@ -3129,68 +3129,24 @@ still's pipe and the oculus.
 
 ## Toward greymantle: the lighthouse
 
-The eighteenth greymantle module written in Mason, in its form, is the
-lighthouse, `scenes/greymantle/lighthouse/lighthouse.mason`, beside the
-Python lighthouse (`lighthouse_kit.py`, its sizes the constants at its
-top; unchanged). Steps 88 to 90b made its round tiers, its newel stair
-up to the roof and its tall shaft:
+The lighthouse module is written in Mason:
+`scenes/greymantle/lighthouse/lighthouse_round.mason.yaml`, a building of
+the `lighthouse:` kind with its `keeper's cottage:` line (see
+[Words](#words)) on a `headland:` (the cliff, the sea, the boulders and
+the trees, its rock by a seeded hash fixed to the world), and a
+`furniture:` line for each thing in the store, the keeper's room, the
+watch room and the cottage. Its pictures are the module page's eight
+(`lighthouse_round_iso_sea`, `lighthouse_round_iso_land`, the front, four
+plans and the cutaway with the tower's front-left quarter taken away,
+the sidecar's cuts, that one by its `away`), and its 3D files go in
+`out/lighthouse_round/`, at world Y (the clifftop Y 70; the sidecar's
+offset `[-16, 70, -21]`).
 
 ```
-theme: greymantle
-site: 2x1 chunks
-at: 5 from left, 5 from front
-box: 7 wide, 7 deep, 4 tall, 14 tall at the top
-plan: round
-storeys: 4, set back 1 every 3 storeys
-floor: spruce, deepslate bricks under the roof
-door: back
-stairs: winding round a newel, polished andesite, to the roof
-windows: 1 per wall, glass panes, 2 tall
-roof: flat, deepslate bricks
-lantern box: 5 wide, 5 deep, 4 tall
-lantern plan: round
-lantern at: on the roof
-lantern walls: glass panes, no foot
-lantern floor: polished deepslate
-lantern roof: spire, deepslate tiles, flush
-cottage box: 7 wide, 5 deep, 3 tall
-cottage at: 11 from left, 6 from front
-cottage door: back
-cottage roof: gable, deepslate tiles, not steep
+headland: {wide: 39, deep: 35, cliff: 7, land: 14, point: {wide: 21, out: 13, left: 8, chamfers: 3}}
+lighthouse: {base: 3 7 7 9 9 9 7 7 3, rooms: 3 5 5 5 3, shaft: 3 5 7 7 7 5 3, storeys: {count: 3, rows: 5}}
+keeper's cottage: {long: 7, deep: 5, flat: right, stone rows: 3, door: 3, windows: [2, 5]}
 ```
-
-(the file adds a note on each line naming the Python constant it
-follows). The Mason site is the Python's x + 8, z + 15, its y 0 the
-clifftop's walking level `TOP` (y 70). `python -m blockrender.mason build
-scenes/greymantle/lighthouse/lighthouse.mason` renders it, with
-`out/lighthouse_mason_compare.png` beside the Python lighthouse cut to
-the same clifftop (`lighthouse.mason.toml`, `mason_compare.py`).
-
-What matches: the tower round `TX`, `TZ`, 7 wide (`BASE_W`, `BASE_CH`:
-the round 7 is the Python's chamfered octagon cell for cell, as the
-round shaft 5 and lantern 5 are its `SHAFT` and `LANTERN`), three storeys 5 rows floor to floor at
-y 70, 75 and 80 (`STOREY_RISE`), set back a block to a shaft 5 wide from
-y 85 (`SETBACK_Y`, `SHAFT_W`), 14 rows tall to the sill at y 99
-(`SHAFT_ROWS`, `SILL_Y`); weathered stone on a cobblestone foot; the
-door to the land (`DOOR_SIDE`); the stair round a newel all the way up
-to the lantern floor (`STAIR_TOP`); the round glass lantern 5 wide, 4
-rows from y 100 (`LANTERN_W`, `LANTERN_ROWS`), on a polished deepslate
-floor, a deepslate tile cap flush with it; the keeper's cottage, 7 by 5
-against the tower's east flat (`COT_X0`..`COT_Z1`), 3 rows of wall under
-a gable. Cells in common with the Python lighthouse's: 0.66 of the two
-together (623 of 945 cells above the ground); cells holding the same
-block 288.
-
-What differs, or the Python lighthouse has that Mason can't say yet:
-
-| Missing | Suggested Mason |
-|---|---|
-| The skirt of cobblestone stairs round the foot, the setback ledge of stone brick stairs, the diorite bands | a foot `skirt`; a ledge on a set back; bands at chosen rows |
-| ~~The cottage's eaves a row over its walls~~ | done, step 117: `cottage roof: ..., eaves above the walls` |
-| The slit windows across a floor or with the stair just inside (the rest at the Python's rows on each face, done, Greymantle 74: `front at rows 5, 11, 17 and 25, ...`) | windows that follow the stairs |
-| The stair's slab landings (`LANDING_HALF`; Mason's are full blocks) | `stairs: ..., slab landings` |
-| The lamp, pedestal and chain, the finial wall (Mason's cap ends in a block; its rings 5, 3 and 1 a row each since step 119: `lantern roof: spire, deepslate tiles, flush, 1 row a ring`) | a finial word; decor |
-| The rooms' furniture, the path, the headland, cliff and sea | a `room:` word (#172); a path in the yard; terrain |
 
 ## Toward greymantle: the windmill
 

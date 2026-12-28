@@ -965,30 +965,22 @@ constants in `dock.py`).
 
 ### Lighthouse (`scenes/greymantle/lighthouse/`)
 
-Not part of the castle. A proposal on a sea-cliff headland (the cliff dock's 7-high
-cliff), greymantle style (castlekit roles, Canvas and parts). Every size is an
-ESTIMATE (see `scenes/greymantle/lighthouse/README.md` and the tagged constants in
-`lighthouse_kit.py`).
+Not part of the castle. A standalone build on a sea-cliff headland (the cliff dock's
+7-high cliff), greymantle style (written in Mason, `lighthouse_round.mason.yaml`: the
+`headland:` ground, the `lighthouse:` and `keeper's cottage:` kinds). Every size is an
+ESTIMATE (see `scenes/greymantle/lighthouse/README.md` and the notes in
+`lighthouse_round.mason.yaml`).
 
 | Item | Value |
 |---|---|
-| Site | water surface y=63 (parameter, 2 deep), clifftop y=70; headland x -8..12 out to z -13 from the main face (z 0) |
-| Tower | tall and skinny, round (Minecraft circles): stage 1 7 wide y 70..84 (cobblestone plinth and 9-wide skirt, deepslate-brick band y 79, diorite band y 84), ledge y 85, stage 2 5 wide y 85..98 (diorite band y 92), deepslate-brick sill y 99 (no gallery: the shaft runs straight into the lantern), glass lantern 5 wide y 100..103 (bare glass: no walkway, railing or fences), slim stepped deepslate-tile cap y 104..106, finial y 107 (top 38 above the clifftop) |
-| Floors | store y 70, keeper's room y 75, watch room y 80 (on the 12 cells round the stair well), lantern room y 100 (no outside walkway) |
-| Climb | newel stair, 3 x 3 well round a solid newel, 4 treads + 4 corner landings per turn (landings are top-half polished-andesite slabs, so 3.5 clear rows under each), 3 clear rows over every tread, 30 treads (7.5 turns) from the door level all the way up through a stairwell opening in the lantern floor to a top slab landing at walking y 100 (no ladder; 2 cells to stand on beside the lamp); lamp (2 sea lanterns) on a diorite pedestal on the newel, which rises through the opening |
-| Cottage | 7 x 5 against the tower's east flat, stone walls, deepslate-tile gable (ridge y 76), chimney over a smoker hearth, door to the land and into the tower |
-| Files | renders `out/lighthouse_*.png`, `lighthouse.litematic`, `lighthouse.nbt`, `lighthouse_viewer.html`, 10800 blocks incl. headland and sea context |
-
-**Round-outline variant** (`lighthouse_round.py`, `build('round')`): the same
-inside, stair, rooms, lamp, cottage and site; only the exterior changes.
-
-| Item | Value |
-|---|---|
-| Outline | true Minecraft circles, a 3-block flat on each cardinal face: stage 1 9 wide (rows 3-7-7-9-9-9-7-7-3), stage 2 7 wide (rows 3-5-7-7-7-5-3), skirt 11 wide (rows 3-7-9-9-11-11-11-9-9-7-3) |
-| Walls | filled solid from the circle to the base design's interior: 2 thick on every face, no cells meeting only at a corner; doors, windows and slits pass through both cells (glass or door in the outer cell, a deep reveal inside) |
-| Lantern and cap | lantern 7 wide (rows 3-5-7-7-7-5-3), flush with the 7-wide shaft, an edge-joined ring of glass panes (no mullions); its floor gains a cell on each flat (6 cells to stand on); stepped round cap 7, 5, 3 wide y 104..106, finial y 107 (top y 108, as the base) |
-| Cottage | moved 1 east (x 4..10) to meet the 9-wide base's east flat; door x 7 |
-| Files | renders `out/lighthouse_round_*.png` (with a base-vs-round comparison sheet), `out/lighthouse_round/lighthouse_round.litematic`, `.nbt`, `_viewer.html`, 11460 blocks |
+| Site | water surface y=63 (2 deep over gravel), clifftop y=70; headland x -8..12 out to z -13 from the main face (z 0), front corners cut back 3; rock stone, andesite and cobblestone by a seeded hash; boulders, five oak trees |
+| Outline | true Minecraft circles, a 3-block flat on each cardinal face: stage 1 9 wide (rows 3-7-7-9-9-9-7-7-3) y 70..84, stage 2 7 wide (rows 3-5-7-7-7-5-3) y 85..98, skirt 11 wide (rows 3-7-9-9-11-11-11-9-9-7-3) |
+| Walls | solid from the circle to the rooms: 2 thick on every face; cobblestone plinth, deepslate-brick band y 79, diorite bands y 84 and 92, stone-brick ledge y 85, deepslate-brick sill y 99; doors, windows and slits through both cells |
+| Lantern and cap | lantern 7 wide, flush with the shaft, an edge-joined ring of glass panes y 100..103 (bare glass: no walkway, railing or fences); stepped round cap 7, 5, 3 wide y 104..106, finial y 107 (top y 108, 38 above the clifftop) |
+| Floors | store y 70, keeper's room y 75, watch room y 80 (on the 12 cells round the stair well), lantern room y 100 |
+| Climb | newel stair, 3 x 3 well round a solid newel, 4 treads + 4 corner landings per turn (top-half polished-andesite slabs, 3.5 clear rows under each), 3 clear rows over every tread, 30 treads from the door all the way up into the lantern room (no ladder); lamp (2 sea lanterns) on a diorite pedestal on the newel |
+| Cottage | 7 x 5 (x 4..10) against the tower's east flat, stone walls, deepslate-tile gable (ridge y 76), chimney over a smoker hearth, door to the land (x 7) and into the tower |
+| Files | renders `out/lighthouse_round_*.png`, `out/lighthouse_round/lighthouse_round.litematic`, `.nbt`, `_viewer.html`, 11460 blocks incl. headland and sea |
 
 ### Nether portal hall (`scenes/greymantle/nether-portal/`)
 

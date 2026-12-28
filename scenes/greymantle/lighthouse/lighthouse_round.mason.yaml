@@ -1,0 +1,99 @@
+# The round lighthouse: a tall round stone lighthouse on a sea-cliff
+# headland. True Minecraft circles with a 3-block flat on every face, 9
+# wide (rows 3-7-7-9-9-9-7-7-3) stepping in to 7 (rows 3-5-7-7-7-5-3),
+# walls 2 thick; a newel stair with slab landings from the door all the
+# way up into a 7-wide round glass lantern flush with the shaft, winding
+# round the newel that carries the sea-lantern lamp; a 7-5-3 round cap,
+# and the keeper's cottage against the tower's east flat. The frame: x
+# and z from the site's front-left corner (the sea in front, the land at
+# the back), y 0 the clifftop's walking level (world Y 70). Sources:
+# every size an estimate.
+theme: greymantle
+site: 3x3 chunks                     # the headland takes its front-left 39 x 35
+headland:
+  wide: 39
+  deep: 35
+  cliff: 7                           # the sea's surface at y -7 (Y 63)
+  land: 14                           # the clifftop all along the back
+  point: {wide: 21, out: 13, left: 8, chamfers: 3}   # the headland the tower stands on
+  sea: {deep: 2, bed: gravel}
+  rock: {blocks: [stone, andesite, cobblestone], at: [66, 86]}
+  faces recessed: 12
+  seed: {seed: 11, at: -16 70 -21}   # the rock's pattern fixed to the world
+  boulders:
+    - {left: 6, front: 12, high: 2}
+    - {left: 9, front: 7, high: 1}
+    - {left: 19, front: 6, high: 2}
+    - {left: 26, front: 7, high: 1}
+    - {left: 30, front: 14, high: 2}
+    - {left: 30, front: 18, high: 1}
+  trees:
+    - {wood: oak, left: 5, front: 27}
+    - {wood: oak, left: 11, front: 31}
+    - {wood: oak, left: 31, front: 28}
+    - {wood: oak, left: 35, front: 23}
+    - {wood: oak, left: 2, front: 22}
+
+buildings:
+  - name: house
+    at: {left: 12, front: 10}        # the base's square x 12..20, z 10..18, the tower's middle at x 16, z 14
+    lighthouse:
+      base: 3 7 7 9 9 9 7 7 3
+      rooms: 3 5 5 5 3               # round the 3 x 3 well, the walls 2 thick
+      skirt: 3 7 9 9 11 11 11 9 9 7 3
+      shaft: 3 5 7 7 7 5 3
+      lantern: 3 5 7 7 7 5 3         # flush with the shaft
+      cap: [3 5 7 7 7 5 3, 3 5 5 5 3, 3 3 3]
+      storeys: {count: 3, rows: 5}   # the store, the keeper's room and the watch room (Y 70, 75, 80)
+      shaft tall: 14                 # Y 85..98, the sill Y 99
+      plinth tall: 2
+      lantern tall: 4                # Y 100..103, the cap from Y 104
+      bands:
+        - {block: deepslate bricks, row: 9}   # at the watch room's floor
+        - {block: polished diorite, rows: [14, 22]}
+      door: back                     # to the land
+      watch windows: {wide: 1, tall: 2, storey: 3}
+      slits: 2
+      landings: polished andesite
+      treads: polished andesite
+      newel: deepslate bricks
+      stair from: front left
+      lamps: {count: 2, block: sea lantern, on: polished diorite}
+      sill: deepslate bricks
+      finial: deepslate brick wall
+      path: 2                        # to the back edge
+    keeper's cottage:
+      long: 7
+      deep: 5
+      flat: right
+      stone rows: 3
+      door: 3                        # in its land-side wall
+      windows: [2, 5]
+      chimney in the far gable: yes  # over the smoker hearth
+    # counted from the inside of the tower's rooms' front-left corner (x 14, z 12): the store,
+    # the keeper's room (storey 2), the watch room (storey 3), then the cottage beyond the right wall
+    furniture:
+      - barrel, 0 from left, 1 from front, 3 deep, 2 high, facing up
+      - {thing: chest, left: 1, front: 0, long: 2, facing: back}
+      - barrel, 3 from left, 0 from front, facing up
+      - barrel, 4 from left, 1 from front, facing up
+      - barrel, 4 from left, 3 from front, facing up
+      - barrel, 1 from left, 4 from front, facing up
+      - {thing: lantern, left: 3, front: 4}   # hung under the keeper's floor
+      - {thing: red bed, left: 0, front: 2, facing: front, storey: 2}
+      - {thing: chest, left: 0, front: 1, facing: right, storey: 2}
+      - {thing: spruce table, left: 1, front: 4, topped with: [lantern], storey: 2}
+      - {thing: spruce stairs, left: 2, front: 4, facing: back, storey: 2}
+      - {thing: bookshelf, left: 3, front: 4, storey: 2}
+      - {thing: bookshelf, left: 4, front: 3, storey: 2}
+      - barrel, 1 from left, 0 from front, facing up, on storey 2
+      - {thing: lectern, left: 2, front: 0, facing: back, storey: 3}
+      - {thing: cartography table, left: 0, front: 2, storey: 3}
+      - {thing: chest, left: 0, front: 3, facing: right, storey: 3}
+      - {thing: spruce stairs, left: 1, front: 4, facing: back, storey: 3}
+      - {thing: smoker, left: 11, front: 2, facing: left}
+      - {thing: crafting table, left: 7, front: 1}
+      - barrel, 8 from left, 1 from front, facing up
+      - {thing: chest, left: 9, front: 1, long: 2, facing: back}
+      - {thing: spruce table, left: 7, front: 3, topped with: [lantern]}
+      - {thing: spruce stairs, left: 8, front: 3, facing: right}

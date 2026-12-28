@@ -125,24 +125,6 @@ exports = [
 ]
 
 [[render]]
-id = "lighthouse-mason"
-title = "Lighthouse in Mason (the form of the greymantle lighthouse in the Mason language)"
-scene = "lighthouse/lighthouse.mason"
-outputs = [
-  { glob = "out/lighthouse_mason_compare.png", caption = "The Python lighthouse (left, cut to the same clifftop) and the same form written in Mason, lighthouse.mason (right): a round tower 7 wide of three 5-row storeys, set back a block to a shaft 14 rows tall, a winding stair round a newel up through the deck, a round glass lantern on the roof under a flush cap of deepslate tiles, and the keeper's cottage against its east flat; no skirt, ledge, bands, lamp, rooms, path or headland" },
-  { glob = "out/lighthouse_mason_iso.png", caption = "The Mason lighthouse; each label a caption from its line of lighthouse.mason" },
-  { glob = "out/lighthouse_mason_rear.png", caption = "From behind: the keeper's cottage against the tower" },
-  { glob = "out/lighthouse_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/lighthouse_mason_section.png", caption = "Cut through the middle, seen from the front: the stair round its newel up to the lantern" },
-]
-exports = [
-  { glob = "out/lighthouse_mason_3d/lighthouse_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/lighthouse_mason_3d/lighthouse_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/lighthouse_mason_3d/lighthouse_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/lighthouse_mason_3d/lighthouse_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "mini-gate-mason"
 title = "Mini gate in Mason (a stretch of curtain with its seam tower opened as a passage)"
 scene = "mini-gate/mini_gate.mason"
@@ -797,19 +779,13 @@ exports = [
 readme = "cliff-dock/ship-options.md"
 
 # The lighthouse: a standalone build in the greymantle style on a sea-cliff headland
-# (the cliff dock's 7-high cliff), with the round outline (lighthouse_kit.build('round')).
-# lighthouse_round.py --no-compare renders every view; export_lighthouse.py --outline round
-# writes the 3D files. Every size is an estimate. (lighthouse.py and the plain export still
-# build the earlier outline, which the lighthouse-mason render compares against; neither is
-# listed here.)
+# (the cliff dock's 7-high cliff). lighthouse_round.mason.yaml describes it, the headland
+# under it included; its sidecar names every view and the 3D files. Every size is an estimate.
 [[module]]
 id = "lighthouse"
 title = "Lighthouse"
 summary = "A tall round stone lighthouse on a sea-cliff headland, 38 tall: true Minecraft circles with a 3-block flat on every face, 9 wide (rows 3-7-7-9-9-9-7-7-3) stepping in to 7 (rows 3-5-7-7-7-5-3), walls 2 thick; a newel (spiral) stair with slab landings from the door all the way up into a 7-wide round glass lantern flush with the shaft, winding round the newel that carries the sea-lantern lamp, no gallery and bare glass (no walkway, no railing), a 7-5-3 round cap, and a small keeper's cottage at its foot."
-scene = [
-  { path = "lighthouse/lighthouse_round.py", args = ["--no-compare"] },
-  { path = "lighthouse/export_lighthouse.py", args = ["--outline", "round"] },
-]
+scene = "lighthouse/lighthouse_round.mason.yaml"
 outputs = [
   { glob = "out/lighthouse_round_iso_sea.png", caption = "From the sea (front-left): headland, the round shaft, setback and lantern, the cottage" },
   { glob = "out/lighthouse_round_iso_land.png", caption = "From the land (back-right): door through the 2-thick wall, cottage, path" },
