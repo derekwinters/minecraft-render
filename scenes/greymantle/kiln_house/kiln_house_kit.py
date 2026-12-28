@@ -10,7 +10,8 @@ WALL_CLEARANCE open blocks from all of them leaves 10 x 8 (ward x 34..43, z 50..
 and chimney included.
 
   * KILN ROOM (walking Y 93, one tall storey): 2 furnaces against the back wall (USER: two
-    is fine), fed and emptied by hand, in a brick chimney breast under a smoke hood and the
+    is fine), each with a hopper above (the items to smelt) and one on its outer side (the
+    fuel), loaded and emptied by hand, in a brick chimney breast under a smoke hood and the
     chimney stack in the back wall. Barrel stacks 3 high for the glazed terracotta, the last
     2 terracotta and the raw stock; a crafting table; 4 deposit barrels; the vault stair
     comes up beside the door.
@@ -80,18 +81,24 @@ VAULT_ORDER = [f'{nice(c)} stained glass' for c in COLOURS] + [f'{nice(c)} terra
 # ---------------------------------------------------------------- kiln room (ESTIMATE)
 DOOR_X = (2, 3)             # ESTIMATE: 2-wide door in the front (north) wall, beside the vault stair
 FURNACES = ((4, 6), (5, 6))  # USER (two is fine): 2 furnaces against the back wall under the chimney,
-#                             facing north, fed and emptied by hand; furnaces, not blast furnaces (a
+#                             facing north, loaded through hoppers and emptied by hand; furnaces, not blast furnaces (a
 #                             blast furnace smelts only ores and metal: sand, clay and cactus need a furnace)
-BREAST = GROUND + 1, GROUND + 3   # ESTIMATE: a brick chimney breast over the furnaces up to the hood
+# USER: a hopper above each furnace (pointing down: the items to smelt) and one on its side (pointing
+# into it: the fuel); the side hoppers on the outer sides; no output hopper. Both loaded by hand.
+TOP_HOPPERS = [((x, GROUND + 1, z), '-y') for x, z in FURNACES]
+SIDE_HOPPERS = [((3, GROUND, 6), '+x'), ((6, GROUND, 6), '-x')]
+BREAST = GROUND + 2, GROUND + 3   # ESTIMATE: a brick chimney breast over the top hoppers up to the hood
 RAILS = ((4, 1), (5, 2), (6, 2))   # ESTIMATE: stone-brick wall rail round the stair opening (5..6, 1)
-STACK_H = 3                 # ESTIMATE (USER: lower stacks are fine): every barrel stack 3 high (Y 93..95)
-# Barrel stacks, front to back then along the back wall (ESTIMATE): the 16 glazed terracotta, then
-# the 2 terracotta the vault could not take, then the raw stock. (1, 5) and (1, 6) stay clear: the
-# item frames of the west-wall and back-wall deposit barrels.
-STACKS = ((1, 1), (1, 2), (1, 3), (1, 4), (2, 6), (3, 6))   # 18 = 16 glazed + magenta, pink terracotta
-STOCK = ((7, 6), (8, 6))    # ESTIMATE: raw stock beside the furnaces, 3 high
+GLAZED = ((1, 1), (1, 2), (1, 3), (1, 4))   # ESTIMATE: the 16 glazed terracotta on the west wall,
+GLAZED_H = 4                #   4 high (Y 93..96), white..pink front to back ((1, 5) and (1, 6) stay
+#                             clear: the item frames of the west-wall and back-wall deposit barrels)
+LEFT = (2, 6)               # ESTIMATE: the 2 terracotta the vault cannot take, a 2-high stack on the
+#                             back wall beside the fuel hopper
+STOCK = ((8, 5), (8, 6))    # ESTIMATE: raw stock on the east wall, 3 high ((7, 6) stays open to reach
+STOCK_H = 3                 #   the corner stack)
 RAW = ('Sand', 'Red sand', 'Clay', 'Glass (clear)', 'Terracotta (plain)', 'Fuel: coal / charcoal')
-CRAFT = (6, 6)              # ESTIMATE: crafting table beside the furnaces
+CRAFT = (8, 4)              # ESTIMATE: crafting table on the east wall (the side hoppers take x 3 and 6;
+#                             (8, 2..3) stay clear: the way to the vault stair at (7..8, 1))
 WINDOWS = ((0, 6), (9, 3), (5, 0), (7, 0))   # ESTIMATE: 2-high windows
 LAMPS = ((3, 3), (6, 3))
 # Deposit barrels and hopper lines {(plot, slot): (barrel (x, z), waypoints (x, level, z))}, as
@@ -187,6 +194,9 @@ def kiln_room(w, R, info):
     for x, z in FURNACES:                                         # fed and emptied by hand
         w.put(x, G, z, 'furnace', facing='-z')
     info['furnaces'] = [(x, G, z) for x, z in FURNACES]
+    for p, f in TOP_HOPPERS + SIDE_HOPPERS:                       # loaded by hand, no output hopper
+        w.put(*p, 'hopper', facing=f)
+    info['furnace_hoppers'] = TOP_HOPPERS + SIDE_HOPPERS
     # a brick chimney breast over the furnaces, a smoke hood (upside-down stone-brick stairs) in
     # front of it and the chimney in the back wall
     (cx0, cx1), (cz0, cz1), cy0, cy1 = CHIMNEY
@@ -210,17 +220,20 @@ def kiln_room(w, R, info):
     store = []
     glazed = [f'{nice(c)} glazed terracotta' for c in COLOURS]
     left = VAULT_ORDER[len(info['chests']):]                      # what the vault could not take
-    labels = iter(glazed + left + ['Spare'] * len(STACKS) * STACK_H)
-    for x, z in STACKS:
-        for h in range(STACK_H):                                  # bottom to top
+    for k, (x, z) in enumerate(GLAZED):
+        for h in range(GLAZED_H):                                 # bottom to top
             p = (x, G + h, z)
-            w.put(*p, 'barrel', facing='+x' if x == 1 else '-z')
-            store.append(dict(where='room', cell=p, label=next(labels)))
+            w.put(*p, 'barrel', facing='+x')
+            store.append(dict(where='room', cell=p, label=glazed[k * GLAZED_H + h]))
+    for h, label in enumerate(left):
+        p = (LEFT[0], G + h, LEFT[1])
+        w.put(*p, 'barrel', facing='-z')
+        store.append(dict(where='room', cell=p, label=label))
     raw = iter(RAW)
     for x, z in STOCK:
-        for h in range(STACK_H):
+        for h in range(STOCK_H):
             p = (x, G + h, z)
-            w.put(*p, 'barrel', facing='-z')
+            w.put(*p, 'barrel', facing='-x')
             store.append(dict(where='room', cell=p, label=next(raw)))
     info['room_store'] = store
     w.put(CRAFT[0], G, CRAFT[1], 'crafting_table')

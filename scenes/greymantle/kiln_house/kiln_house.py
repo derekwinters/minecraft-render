@@ -5,7 +5,7 @@
     out/kiln_house_iso_front.png       iso from the front-west: door, chimney stack
     out/kiln_house_iso_rear.png        iso from the back-east: the corner side (curtain and tower beyond)
     out/kiln_house_front.png           front elevation with rulers (in-game Y), the vault below grade
-    out/kiln_house_plan_ground.png     kiln room plan: the 2 furnaces, the barrel stacks, the vault stair
+    out/kiln_house_plan_ground.png     kiln room plan: the 2 furnaces and their hoppers, the barrel stacks, the vault stair
     out/kiln_house_plan_cellar.png     vault plan: the standard chunk vault, stained glass and terracotta
     out/kiln_house_plan_hoppers.png    the hopper lines from the deposit barrels to the copper chests
     out/kiln_house_cutaway_kiln.png    the kiln room in 3D, roof, front and east walls taken off
@@ -147,24 +147,32 @@ def main():
                L(f'Vault walk y={C}', (6.5, C + 0.5, OZ + 1), 'right'),
                L(f'Ring under the east curtain (x {K.CURTAIN})', (K.CURTAIN + 0.5, C + 2, OZ + 1), 'right'),
            ])
-    render(w, ortho('top'), f'{OUT}/kiln_house_plan_ground.png', scale=SC_PLAN, ruler=True, grid=True,
-           style=style, clip={'y': (G - 1, G), 'x': (-1, K.W), 'z': (-1, K.D)}, ruler_vfmt=zfmt,
-           title=f'Kiln room plan (cut at y={G + 1}): 2 furnaces, the barrel stacks, the vault stair',
-           note=(f'2 furnaces against the back wall, fed and emptied by hand. Barrel stacks, all 3 high: the '
-                 f'{S["room_glazed"]} glazed terracotta and the last {S["room_terracotta"]} terracotta (west wall, then the '
-                 f'back wall), {S["raw"]} raw stock beside the furnaces.\nFront at the bottom. ' + foot),
+    tops = {p for p, _ in K.TOP_HOPPERS}
+    room = World()
+    for p, b in w.blocks.items():                 # the floor level and the hoppers over the furnaces
+        if G - 1 <= p[1] <= G or p in tops:
+            room.blocks[p] = b
+    render(room, ortho('top'), f'{OUT}/kiln_house_plan_ground.png', scale=SC_PLAN, ruler=True, grid=True,
+           style=style, clip={'x': (-1, K.W), 'z': (-1, K.D)}, ruler_vfmt=zfmt,
+           title=f'Kiln room plan (cut at y={G + 1}, the hoppers over the furnaces kept): 2 furnaces and their hoppers, the barrel stacks, the vault stair',
+           note=(f'2 furnaces against the back wall, each with a hopper above (the items to smelt) and one on its outer '
+                 f'side (the fuel), both loaded by hand; no output hopper, the furnaces emptied by hand.\n'
+                 f'Barrel stacks: the {S["room_glazed"]} glazed terracotta 4 high on the west wall, the last '
+                 f'{S["room_terracotta"]} terracotta 2 high, {S["raw"]} raw stock 3 high on the east wall. '
+                 f'Front at the bottom.\n' + foot),
            labels=[
-               L('Glazed terracotta, 3 high: white .. light blue from the front', (1.5, G + 1, 2.5), 'left'),
+               L('Glazed terracotta, 4 high: white .. pink, front to back', (1.5, G + 1, 2.5), 'left'),
                L('Deposit barrel in the west wall (slot 5)', (0.5, G + 1, 5.5), 'left'),
                L('Deposit barrel in the back wall (slot 1)', (1.5, G + 1, 7.5), 'left'),
-               L('Glazed blue .. pink, then magenta and pink terracotta', (2.5, G + 1, 6.5), 'left'),
+               L('Magenta and pink terracotta, 2 high', (2.5, G + 1, 6.5), 'left'),
                L('Front door', (K.DOOR_X[0] + 1, G, 0.5), 'left'),
                L('Vault stair opening + rail', (5.5, G, 1.5), 'right'),
                L('Deposit barrel at the stair top (slot 13)', (7.5, G + 1, 2.5), 'right'),
                L('Deposit barrel in the east wall (slot 3)', (9.5, G + 1, 1.5), 'right'),
-               L('2 furnaces under the chimney, by hand', (5, G + 1, FZ + 0.2), 'right'),
+               L('2 furnaces, a hopper above each (items to smelt)', (5, G + 2, FZ + 0.8), 'right'),
+               L('Fuel hoppers on the outer sides, pointing in', (6.5, G + 1, FZ + 0.5), 'right'),
+               L('Raw stock, 3 high: sand, red sand, clay / glass, terracotta, fuel', (8.5, G + 1, 6), 'right'),
                L('Crafting table', (K.CRAFT[0] + 0.5, G + 1, K.CRAFT[1] + 0.5), 'right'),
-               L('Raw stock: sand, red sand, clay / glass, terracotta, fuel', (8, G + 1, FZ + 0.8), 'right'),
            ])
     labs = [
         L('Stair from the kiln room, iron door', (M['door'][0] + 0.5, C + 1, M['door'][1] + 0.5), 'left'),
@@ -203,12 +211,14 @@ def main():
            f'{OUT}/kiln_house_cutaway_kiln.png', scale=SC_CUT * 1.3, style=style,
            title='The kiln room: roof, front and east walls taken off', note=sub,
            labels=[
-               L('Glazed terracotta barrels, 3 high', (1.5, G + 2.5, 1.5), 'left'),
-               L('Glazed and the last 2 terracotta on the back wall', (2.5, G + 2.5, FZ), 'left'),
+               L('Glazed terracotta barrels, 4 high', (1.5, G + 3.5, 1.5), 'left'),
+               L('Magenta and pink terracotta', (2.5, G + 1.5, FZ), 'left'),
                L('Brick chimney breast and smoke hood', (4.5, G + 3.5, FZ - 0.5), 'left'),
-               L('2 furnaces, fed and emptied by hand', (4.5, G + 0.5, FZ), 'left'),
+               L('Hopper above each furnace: the items to smelt', (4.5, G + 1.5, FZ), 'left'),
+               L('Fuel hoppers on the outer sides', (3.5, G + 0.5, FZ), 'left'),
+               L('2 furnaces, emptied by hand', (5.5, G + 0.5, FZ), 'right'),
+               L('Raw stock barrels, 3 high', (8.5, G + 2.5, 5.5), 'right'),
                L('Crafting table', (K.CRAFT[0] + 0.5, G + 1, K.CRAFT[1] + 0.5), 'right'),
-               L('Raw stock barrels', (7.5, G + 2.5, FZ), 'right'),
                L('Vault stair opening', (5.5, G - 0.5, 1.5), 'right'),
            ])
     render(vault_cut(G - 3), iso('front-left', yaw=35, pitch=50), f'{OUT}/kiln_house_cutaway_cellar.png',
@@ -230,11 +240,13 @@ def main():
            note=sub,
            labels=[
                L(f'Chimney to y={cy1 + 1}', (cx0 + 0.5, cy1, zs), 'left'),
-               L('Glazed and terracotta barrels, 3 high', (2.5, G + 1.5, zs), 'left'),
+               L('Magenta and pink terracotta, 2 high', (2.5, G + 1.5, zs), 'left'),
                L('Brick chimney breast', (4.5, G + 2.5, zs), 'left'),
+               L('Hopper above each furnace (items to smelt)', (4.5, G + 1.5, zs), 'left'),
+               L('Fuel hoppers, pointing into the furnaces', (3.5, G + 0.5, zs), 'left'),
                L(f'Vault, walking y={C}', (3.5, C + 0.5, zs), 'left'),
-               L('2 furnaces, by hand', (5.5, G + 0.5, zs), 'right'),
-               L('Crafting table, raw stock barrels', (7.5, G + 1.5, zs), 'right'),
+               L('2 furnaces, no output hopper', (5.5, G + 0.5, zs), 'right'),
+               L('Raw stock barrels (east wall)', (8.5, G + 1.5, zs), 'right'),
                L('Terracotta column (B bay)', (11.5, C + 1.5, zs), 'right'),
                L(f'Sealed hall row under the curtain (x {K.SEAL})', (K.SEAL + 0.5, C + 1.5, zs), 'right'),
            ])

@@ -1267,16 +1267,16 @@ readme = "dyehouse/README.md"
 [[module]]
 id = "kiln-house"
 title = "Kiln house (Färgargården)"
-summary = "The dye ward's kiln on its back-east corner plot, 10 x 8 so it keeps 2 open blocks to both curtains and the corner tower: 2 furnaces worked by hand (sand to glass, cactus to green dye, clay to terracotta, terracotta to glazed) under a chimney inside the footprint, over the standard chunk vault: 30 double chests (16 stained glass, 14 terracotta), 4 copper chests and golems fed from deposit barrels in the room; the last 2 terracotta, the 16 glazed terracotta and the raw stock stand in 3-high barrel stacks in the kiln room. Proposal."
+summary = "The dye ward's kiln on its back-east corner plot, 10 x 8 so it keeps 2 open blocks to both curtains and the corner tower: 2 furnaces (sand to glass, cactus to green dye, clay to terracotta, terracotta to glazed), each with a hopper above for the items and one on its outer side for the fuel, both loaded by hand, under a chimney inside the footprint, over the standard chunk vault: 30 double chests (16 stained glass, 14 terracotta), 4 copper chests and golems fed from deposit barrels in the room; the last 2 terracotta, the 16 glazed terracotta and the raw stock stand in barrel stacks in the kiln room. Proposal."
 scene = ["kiln_house/kiln_house.py", "kiln_house/export_kiln_house.py"]
 outputs = [
   { glob = "out/kiln_house_iso_front.png", caption = "From the front-west: the door, the gable vents and the chimney stack" },
   { glob = "out/kiln_house_iso_rear.png", caption = "From the back-east: the corner side, 2 open blocks to both curtains and the corner tower" },
   { glob = "out/kiln_house_front.png", caption = "Front elevation in in-game Y, the vault ring below grade" },
-  { glob = "out/kiln_house_plan_ground.png", caption = "Kiln room plan: 2 furnaces, the 3-high barrel stacks, the crafting table, 4 deposit barrels, the vault stair" },
+  { glob = "out/kiln_house_plan_ground.png", caption = "Kiln room plan: 2 furnaces with a hopper above and one beside each, the barrel stacks, the crafting table, 4 deposit barrels, the vault stair" },
   { glob = "out/kiln_house_plan_cellar.png", caption = "Vault plan: the standard chunk vault, 16 stained glass then 14 terracotta, one copper chest and golem per bay" },
   { glob = "out/kiln_house_plan_hoppers.png", caption = "Hopper lines from the 4 deposit barrels in the kiln room to their copper chests" },
-  { glob = "out/kiln_house_cutaway_kiln.png", caption = "The kiln room in 3D: 2 furnaces in a brick chimney breast, the smoke hood, the barrel stacks" },
+  { glob = "out/kiln_house_cutaway_kiln.png", caption = "The kiln room in 3D: 2 furnaces and their 4 hoppers in a brick chimney breast, the smoke hood, the barrel stacks" },
   { glob = "out/kiln_house_cutaway_cellar.png", caption = "The vault in 3D, the outer hall rows sealed under the curtains and the tower" },
   { glob = "out/kiln_house_section.png", caption = "Section at z 6 through the furnaces, the chimney and the vault, in-game Y" },
 ]

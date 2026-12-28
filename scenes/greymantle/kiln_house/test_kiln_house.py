@@ -5,8 +5,8 @@ turned so its stair comes up inside the kiln room, the outer hall rows under the
 sealed and the g-1 row under the curtains and the tower left to their foundations; the
 storage (16 stained glass and 14 terracotta in the vault, 2 short; 16 glazed terracotta, the
 last 2 terracotta and 6 raw stock in barrels in the room); every copper chest fed by an
-unbroken hopper line from a deposit barrel in the room; 2 furnaces (not blast furnaces) fed
-and emptied by hand, with no hopper above ground but the vault's feeds; subtle glow; every block exports to a vanilla block.
+unbroken hopper line from a deposit barrel in the room; 2 furnaces (not blast furnaces), each with
+a hopper above and one on its outer side, loaded by hand, no output hopper; subtle glow; every block exports to a vanilla block.
 
     python -m unittest scenes/greymantle/kiln_house/test_kiln_house.py
 """
@@ -119,16 +119,30 @@ class TestKilnHouse(unittest.TestCase):
     def test_no_plain_chest_above_ground(self):
         self.assertFalse([p for p in W.blocks if W.blocks[p].name == 'chest' and p[1] >= G - 1])
 
-    def test_two_furnaces_by_hand(self):
-        self.assertEqual(len(cells('furnace')), 2)
+    def test_two_furnaces_and_their_hoppers(self):
+        furn = sorted(cells('furnace'))
+        self.assertEqual(furn, sorted(INFO['furnaces']))
+        self.assertEqual(len(furn), 2)
         self.assertFalse(cells('blast_furnace'))
-        for x, y, z in INFO['furnaces']:                   # nothing feeds or empties them
-            for q in ((x, y + 1, z), (x, y - 1, z), (x - 1, y, z), (x + 1, y, z), (x, y, z + 1)):
-                self.assertNotEqual(W.blocks.get(q) and W.blocks[q].name, 'hopper', q)
-        above = [p for p in cells('hopper') if p[1] >= G - 1]
+        (ax, ay, az), (bx, by, bz) = furn                      # side by side along x
+        want = {(ax, ay + 1, az): ('-y', (ax, ay, az)), (bx, by + 1, bz): ('-y', (bx, by, bz)),
+                (ax - 1, ay, az): ('+x', (ax, ay, az)), (bx + 1, by, bz): ('-x', (bx, by, bz))}
+        step = {'-y': (0, -1, 0), '+x': (1, 0, 0), '-x': (-1, 0, 0)}
+        for p, (f, target) in want.items():                    # the items above, the fuel from the outer side
+            b = W.blocks.get(p)
+            self.assertEqual(b and b.name, 'hopper', p)
+            self.assertEqual(b.props.get('facing'), f, p)
+            d = step[f]
+            self.assertEqual((p[0] + d[0], p[1] + d[1], p[2] + d[2]), target)
+        m = Mapper(W)
+        self.assertEqual({m.state(p)[1]['facing'] for p in want}, {'down', 'east', 'west'})
+        for x, y, z in furn:                                   # no output hopper under a furnace
+            self.assertNotEqual(W.blocks.get((x, y - 1, z)) and W.blocks[(x, y - 1, z)].name, 'hopper')
         feed = {c for f in INFO['feeds'].values() for c in f['chain']}
-        self.assertTrue(set(above) <= feed, set(above) - feed)   # only the vault's golem feeds
-        self.assertTrue(W.blocks.get((K.CRAFT[0], G, K.CRAFT[1])).name == 'crafting_table')
+        above = {p for p in cells('hopper') if p[1] >= G - 1}
+        self.assertEqual(above - feed, set(want))              # 4 furnace hoppers; the rest are vault feeds
+        self.assertEqual(len(feed), 40)                        # the vault's feeds, unchanged
+        self.assertEqual(W.blocks.get((K.CRAFT[0], G, K.CRAFT[1])).name, 'crafting_table')
 
     def test_everything_within_reach(self):
         seen = walkable((K.DOOR_X[0], 1), (1, K.W - 2, 1, K.D - 2))
@@ -137,6 +151,8 @@ class TestKilnHouse(unittest.TestCase):
             self.assertTrue(touches((f['barrel'][0], f['barrel'][2]), seen), name)
         for x, _, z in INFO['furnaces']:                                 # every furnace from the front
             self.assertIn((x, z - 1), seen)
+        for (x, y, z), _ in INFO['furnace_hoppers']:                     # every furnace hopper, by hand
+            self.assertTrue(touches((x, z), seen), (x, y, z))
         self.assertTrue(touches(K.CRAFT, seen))
         for c in INFO['room_store']:
             self.assertTrue(touches((c['cell'][0], c['cell'][2]), seen), c)
