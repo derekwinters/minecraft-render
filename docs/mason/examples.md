@@ -40,9 +40,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Watch tower**
 
-    ![Watch tower in Mason](../styles/greymantle/watch-tower-mason/watch_tower_mason_iso.png){ loading=lazy }
+    ![Watch tower in Mason](../styles/greymantle/watch-tower/watch_tower_iso.png){ loading=lazy }
 
-    A 7 x 7 stone tower 31 tall, a corbelled lookout with its roof on posts, and a walled yard.
+    A 7 x 7 stone tower 31 tall with three furnished storeys and a ladder, a corbelled lookout with a bell and a brazier under its roof on posts, and a walled yard with a well and a shed. The module itself, written in Mason.
 
     `scenes/greymantle/watch-tower/watch_tower.mason.yaml`
 
@@ -136,9 +136,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Apiary**
 
-    ![Apiary in Mason](../styles/greymantle/apiary-mason/apiary_mason_iso.png){ loading=lazy }
+    ![Apiary in Mason](../styles/greymantle/apiary/apiary_iso.png){ loading=lazy }
 
-    An open shelter on dark oak posts in a fenced yard, with the beekeeper's stone lean-to.
+    Twelve hives on campfires under an open shelter on dark oak posts, flower beds, a fenced yard and the beekeeper's stone lean-to. The module itself, written in Mason.
 
     `scenes/greymantle/apiary/apiary.mason.yaml`
 
@@ -240,9 +240,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Timber covered bridge**
 
-    ![Timber covered bridge in Mason](../styles/greymantle/timber-bridge-mason/timber_bridge_mason_iso.png){ loading=lazy }
+    ![Timber covered bridge in Mason](../styles/greymantle/timber-bridge/timber_bridge_long_iso.png){ loading=lazy }
 
-    A bridge on piers with a covered building on its deck.
+    A bridge on piers with cutwaters and a braced, covered building on its deck; its short span and the short span over dry land are files beside it. The module itself, written in Mason.
 
     `scenes/greymantle/bridges/timber/timber_bridge.mason.yaml`
 

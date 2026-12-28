@@ -1,5 +1,15 @@
-# The watch_tower.mason pictures (python -m blockrender.mason build scenes/greymantle/watch-tower/watch_tower.mason).
-[compare]                      # optional extra: the Python building beside the Mason one
-python = "../mason_compare.py:watch_tower"
-label = "Python: watch_tower.py (corbelled lookout, bell, well)"
-gap = 6                       # ESTIMATE (view only): blocks between the two plots
+# The watch_tower.mason pictures (python -m blockrender.mason build scenes/greymantle/watch-tower/watch_tower.mason.yaml).
+name = "watch_tower"
+title = "Watch tower"
+# the pictures the module page shows, under the names they have always had
+views = ["iso", "rear", "front", "plans", "section", "cutaway"]
+files = {rear = "watch_tower_iso_rear", plan_storey2 = "watch_tower_plan_bunk", plan_storey3 = "watch_tower_plan_armoury", plan_roof = "watch_tower_plan_lookout"}
+
+# the walking level at world Y 93 in the plot's frame (the old watch_tower_export.py's PLOT_CORNER and WALK_Y)
+[placement]
+offset = [0, 93, 0]
+note = """
+PLOT FRAME, NOT A WORLD SITE: no site is chosen for the outpost yet. X and Z
+below count from the 16 x 16 plot's north-west corner; the gate faces north (-Z).
+Y is world Y (walking level Y 93, pad Y 92). In the world:
+  paste corner = plot corner X, Y 89, plot corner Z."""

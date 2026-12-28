@@ -1,6 +1,31 @@
-# The apiary.mason pictures (python -m blockrender.mason build scenes/greymantle/apiary/apiary.mason).
+# The apiary.mason pictures (python -m blockrender.mason build scenes/greymantle/apiary/apiary.mason.yaml).
+name = "apiary"
+title = "Apiary"
 scale = 44                     # ESTIMATE (view only): px per block in the isometric views
-[compare]                      # optional extra: the Python building beside the Mason one
-python = "../mason_compare.py:apiary"
-label = "Python: apiary.py (hives on campfires, flowers, the lean-to's fittings)"
-gap = 6                       # ESTIMATE (view only): blocks between the two plots
+# the pictures the module page shows, under the names they have always had
+views = ["iso", "rear", "front", "plan_ground", "section", "cutaway"]
+files = {rear = "apiary_iso_rear", plan_ground = "apiary_plan"}
+exports = ["litematic", "nbt", "html", "obj"]   # the .obj comes with its .mtl
+
+# PLOT_CORNER (0, 0), WALK_Y 93: the ward's walking level (the old apiary_export.py)
+[placement]
+offset = [0, 93, 0]
+note = """
+PLOT FRAME, NOT A WORLD SITE: no site is chosen for the apiary yet. X and Z
+below count from the 16 x 16 plot's north-west corner; the entrance faces north (-Z,
+the plot's lane side). The module fits any 16 x 16 ward plot.
+Y is world Y (walking level Y 93, ground Y 92). Once a site is chosen:
+  paste corner = the plot's north-west corner X, Y 92, the same corner's Z
+  (rotation none), and set the placement offset in apiary.mason.toml to re-export there."""
+
+# SECTION_X 7: through a middle hive column of both rows, seen from the left, over ROOF_Z 4..9
+[cuts.section]
+camera = "ortho left"
+clip = {x = [7, ""], z = [3, 10], y = [-1, ""]}
+title = "cut through a hive column (x 7): campfire, carpet, hive, seen from the left"
+
+# the lean-to (LEANTO x 2..6, z 11..13) with its roof cut off at LEANTO_BACK_H - 1 and its west wall cut away
+[cuts.cutaway]
+camera = "iso front-left"
+clip = {x = [3, 8], z = [10, 14], y = [-1, 1]}
+title = "the lean-to, its roof and its left wall cut away"

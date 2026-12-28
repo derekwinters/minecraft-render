@@ -1,5 +1,5 @@
-"""The bridges and yards written in Mason (the stone arch bridge, the timber
-bridge, the food farm and the animal pens): each keeps to the Python build
+"""The bridges and yards written in Mason (the stone arch bridge, the food
+farm and the animal pens): each keeps to the Python build
 it mirrors (mason_compare.py builds it, unchanged), and their pictures.
 
     python -m pytest -q tests/test_mason_grounds_bridges.py
@@ -22,14 +22,13 @@ from blockrender.render import _ruler_step              # noqa: E402
 
 FILES = {                                               # compare function: (file, least share of Mason in the Python)
     'stone_arch_bridge': ('bridges/stone-arch/stone_arch_bridge.mason', 0.95),
-    'timber_bridge': ('bridges/timber/timber_bridge.mason', 0.95),
     'food_farm': ('food_farm.mason', 0.6),              # crops of other heights; no berry bed or service bay
     'animal_pens': ('animal_pens.mason', 0.95),
 }
 
 
 TERRAIN = {'grass_block', 'dirt', 'stone', 'water', 'gravel', 'sand', 'dirt_path'}
-RIVER = ('stone_arch_bridge', 'timber_bridge')          # on a river: the built cells, the banks left out
+RIVER = ('stone_arch_bridge',)          # on a river: the built cells, the banks left out
 
 
 def filled(w, built=False):
@@ -69,6 +68,16 @@ class MasonGroundsAndBridges(unittest.TestCase):
         b, s = self.got['animal_pens'][0], settings(path)
         w, _ = compare_view(b, s, s.title).make()
         self.assertGreaterEqual(max(x for (x, _, _), _ in w.items()), b.site.width)
+
+
+    def test_a_mason_compare_puts_the_other_file_beside_it(self):
+        path = os.path.join(KIT, 'bridges', 'timber', 'timber_bridge.mason')
+        b, s = compile_file(path), settings(path)
+        other = compile_file(os.path.join(KIT, 'bridges', 'timber', 'timber_bridge_short.mason'))
+        w, labs = compare_view(b, s, s.title).make()
+        self.assertEqual({p for p, _ in other.world.items() if p[1] >= -4} - {p for p, _ in w.items()}, set())
+        self.assertEqual(labs[-1].text, s.compare['mine'])            # its own label, from the sidecar
+        self.assertTrue(labs[0].text.startswith('Short span'))
 
 
 class RulerStep(unittest.TestCase):

@@ -2,10 +2,13 @@
 
 A beekeeper's yard in the greymantle style (light colourway: weathered
 stone bricks on a cobblestone row, dark oak beams, spruce posts and lean-to
-roof, deepslate tile roof), on one 16 x 16 plot. Materials come from
-`scenes/greymantle/styles/greymantle.json` through castlekit's `Style`,
-`Roles` and `Canvas`, as the watch tower does; nothing in the castle folder
-changes.
+roof, deepslate tile roof), on one 16 x 16 plot. It is written in Mason:
+`apiary.mason.yaml` is the source (each line's note names the size it
+follows), `apiary.mason` its twin, rewritten with
+`python -m blockrender.mason to-mason apiary/apiary.mason.yaml -o apiary/apiary.mason`,
+and `apiary.mason.toml` names its pictures and cuts. It replaced the
+Python `apiary.py`, `apiary_export.py` and `test_apiary.py`; the
+constants below are theirs.
 
 A beekeeper's area: hives over campfires and carpet, with flowers round
 them. Each hive stands on a stack (a campfire, a carpet laid on it, the hive
@@ -111,8 +114,8 @@ so the usable area is x, z 2..13 (12 x 12). y = 0 is the walking level
 No site is chosen yet (USER, Dec 2026: module only). The module fits any
 16 x 16 ward plot: ground Y 92, walking level Y 93, the entrance on the plot's
 north (lane) side. The 3D files are in the plot frame, with the plot's
-north-west corner at local (0, 0, 0); once a site is picked, set
-`PLOT_CORNER` in `apiary_export.py` to that corner's world X, Z and paste at
+north-west corner at local (0, 0, 0); once a site is picked, set the
+placement offset in `apiary.mason.toml` to that corner's world X, Z and paste at
 plot corner X, Y 92, plot corner Z (rotation none). The ward JSON is
 unchanged.
 
@@ -154,13 +157,11 @@ unchanged.
   watch tower's shed).
 - **Two azaleas** flank the gate path rather than one, to keep the entrance
   symmetric.
-- **Plan view**: flowers stand edge-on from above and vanish, so the plan
-  draws every flower flat as its icon, and the tall ones by the icon of a
-  flower of their colour (lilac as allium, peony as pink tulip, rose bush as
-  poppy). View only.
-- **Bees**: a few bees appear in the 3D renders. They are mobs, so the 3D
-  files leave them out: move bees in from a nest (a hive broken with Silk
-  Touch keeps its bees).
+- **Plan view**: flowers stand edge-on from above, so the plan shows the
+  beds as grass with a label; the iso views show them.
+- **Bees**: none are drawn; they are mobs, so the 3D files leave them out
+  too: move bees in from a nest (a hive broken with Silk Touch keeps its
+  bees).
 - **Lanterns**: four under the shelter ridge (two per row) for the longer
   rows; eight lights in all with the gate, corner and lean-to lanterns.
 - **New blocks**: lilac, peony, rose bush (2-tall flowers, both halves
@@ -168,7 +169,7 @@ unchanged.
   procedurally drawn. (A honeycomb block was also added to the library;
   the apiary does not use it.)
 
-## Constants (all in `apiary.py`)
+## Constants (from the retired `apiary.py`, named in the file's notes)
 
 | Constant | Value | Source |
 |---|---|---|
@@ -196,51 +197,35 @@ unchanged.
 | YARD, BACK_BED | x 3..12, z 3..10 (inside the fence); x 7..13, z 12..13 | COUNT |
 | TALL_FLOWERS, AZALEAS | (3, 3), (12, 3), (12, 10), (13, 13); (6, 3), (8, 3) | ESTIMATE |
 | FLOWERS, CLUMP | twelve kinds; 2 cells a kind | ESTIMATE |
-| WALK_Y, PLOT_CORNER (`apiary_export.py`) | 93 (ward walking level), (0, 0) = plot frame | USER (ward levels; no site chosen yet, Dec 2026) |
+| WALK_Y, PLOT_CORNER (the sidecar's placement offset) | 93 (ward walking level), (0, 0) = plot frame | USER (ward levels; no site chosen yet, Dec 2026) |
 
 Open questions: the site (not chosen yet); the carpet
 colour.
 
 ## Renders
 
-`python -m blockrender scenes/greymantle/apiary/apiary.py` writes, in `out/`:
+`python -m blockrender.mason build scenes/greymantle/apiary/apiary.mason.yaml` writes, in `out/`:
 
 - `apiary_iso.png`: the apiary from the front-left (the gate side);
 - `apiary_iso_rear.png`: from the back-right: the back hive row and the
   lean-to;
 - `apiary_front.png`: front elevation with a height ruler;
-- `apiary_plan.png`: plan cut at y 2 (the shed's back roof row, y 2, shows): hives, the walk round them (a blue
-  dashed ring), the fence and gate meeting the lean-to, flower beds (drawn
-  flat), paths, lean-to;
-- `apiary_section.png`: section through a middle hive column (x 7) of both rows,
-  with the campfire-to-hive rise measured;
+- `apiary_plan.png`: plan cut at y 2: hives, the walk round them, the
+  fence and gate meeting the lean-to, flower beds, paths, lean-to;
+- `apiary_section.png`: section through a middle hive column (x 7) of both
+  rows, seen from the left;
 - `apiary_cutaway.png`: the beekeeper's lean-to with its roof and west wall
   cut away (the flipped roof shows in the isos).
 
 ## 3D files
 
-`python scenes/greymantle/apiary/apiary_export.py [OUT_DIR]` writes, in
-`out/apiary_3d/`: `apiary.litematic`, `apiary.nbt`, `apiary.obj` and
+The same build writes, in `out/apiary_3d/`: `apiary.litematic`, `apiary.nbt`, `apiary.obj` and
 `apiary.mtl`, `apiary_viewer.html` (a self-contained browser viewer with a
 layer slider) and `apiary_placement.txt` (the paste corner and how to place
-it). 526 blocks, box 16 x 9 x 16, in the plot frame: paste corner = the plot's
+it). 529 blocks, box 16 x 9 x 16, in the plot frame: paste corner = the plot's
 north-west corner X, Y 92, Z once a site is chosen (see Site).
 
-`python -m unittest scenes/greymantle/apiary/test_apiary.py` checks the hive
-stacks, the two rows of six (all calmed, back to back, facing outward), the
-hive directions and the walk in front of them, the symmetric double-sided
-gable over every hive, the smaller shelter (48 roof cells, fewer than the
-72 and 60 before; the freed end columns are flower beds; no overhang past the end posts; no post on the walk), the
-flowers (all twelve kinds inside the fence), the tall flowers' halves, the
-lean-to (its spot, fittings, open front and roof higher at the front than
-the back), the walk round the hives (a path search: from the front walk the
-back walk is reached by the west end alone and by the east end alone; every
-ring cell has headroom; the ring lies inside the fence and is reached from
-the gate; the lean-to's front is reached from the back walk), the fence and
-gate (the fence line exactly as designed, the gate on the front between
-the lantern posts), the fence meeting the lean-to (it touches the west and
-east walls, never runs behind or beside it, and the lean-to opens on the
-yard), the walk round the outside (with the gate shut the fence and lean-to
-close the yard; the lane reaches every fence cell and the lean-to's outer
-walls; with it open the gate path reaches the front walk), the lane, the
-glow and the vanilla export states.
+`tests/test_mason_apiary.py` checks the shelter on its posts, the twelve
+hive stacks (lit campfire, carpet, hive, facing outward), the lean-to and
+its fittings, the fence, gate and lanterns, every flower kind and the tall
+flowers' halves, and that the two twins build the same blocks.

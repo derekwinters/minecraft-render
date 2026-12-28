@@ -125,22 +125,6 @@ exports = [
 ]
 
 [[render]]
-id = "apiary-mason"
-title = "Apiary in Mason (the tenth greymantle module in the Mason language)"
-scene = "apiary/apiary.mason"
-outputs = [
-  { glob = "out/apiary_mason_iso.png", caption = "The Mason apiary; each label quotes its line of apiary.mason, the lean-to's lines on the left" },
-  { glob = "out/apiary_mason_front.png", caption = "Front elevation with rulers: the beam ring at y 4, the gable to y 7, the lean-to's roof high at its front" },
-  { glob = "out/apiary_mason_compare.png", caption = "The Python apiary (left) and the same form written in Mason, apiary.mason (right): the honeycomb building open on four dark oak posts under a low slate gable, the beekeeper's stone lean-to roofed high over its open front, the spruce fence running into its front corners; no hives, campfires, flowers or fittings" },
-]
-exports = [
-  { glob = "out/apiary_mason_3d/apiary_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/apiary_mason_3d/apiary_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/apiary_mason_3d/apiary_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/apiary_mason_3d/apiary_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "stonemason-mason"
 title = "Stonemason in Mason (the eleventh greymantle module in the Mason language)"
 scene = "stonemason/stonemason.mason"
@@ -331,23 +315,6 @@ exports = [
 ]
 
 [[render]]
-id = "watch-tower-mason"
-title = "Watch tower in Mason (the seventh greymantle module in the Mason language)"
-scene = "watch-tower/watch_tower.mason"
-outputs = [
-  { glob = "out/watch_tower_mason_iso.png", caption = "The Mason watch tower; each label quotes its line of watch_tower.mason" },
-  { glob = "out/watch_tower_mason_front.png", caption = "Front elevation with rulers: the yard wall, the gate and the slits" },
-  { glob = "out/watch_tower_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/watch_tower_mason_compare.png", caption = "The Python watch tower (left) and the same form written in Mason, watch_tower.mason (right): the 7 x 7 tower of three storeys, arrow slits, a crenellated deck on top, the walled yard with its gate and the path to the door, the supply shed open on posts in the back corner; no corbelled lookout, roof on posts, battered foot or well yet" },
-]
-exports = [
-  { glob = "out/watch_tower_mason_3d/watch_tower_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/watch_tower_mason_3d/watch_tower_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/watch_tower_mason_3d/watch_tower_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/watch_tower_mason_3d/watch_tower_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "curtain-mason"
 title = "Curtain wall in Mason (a wall run round the ward, with its corner and seam towers)"
 scene = "curtain.mason"
@@ -411,22 +378,6 @@ exports = [
   { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason.litematic", caption = "Litematica schematic" },
   { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason*.nbt", caption = "Structure-block file" },
   { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "timber-bridge-mason"
-title = "Timber covered bridge in Mason (a bridge on piers with a covered building on its deck)"
-scene = "bridges/timber/timber_bridge.mason"
-outputs = [
-  { glob = "out/timber_bridge_mason_compare.png", caption = "The Python timber covered bridge's long span over its river and banks (front), and the same form written in Mason, timber_bridge.mason (behind): a spruce deck 45 long and 5 wide on two stone brick piers 3 thick and solid ends, a spruce fence on both edges, and on the deck a cover open on stripped spruce log posts every 4 under a dark oak log plate and a dark oak gable, over a river 39 wide and 3 deep between sheer banks 3 high that run on to the site's edges; no abutment wings, cutwaters, braces, tie beams, portal gables, steps or lanterns" },
-  { glob = "out/timber_bridge_mason_iso.png", caption = "The Mason timber covered bridge; each label quotes its line of timber_bridge.mason" },
-  { glob = "out/timber_bridge_mason_front.png", caption = "Front elevation with rulers: the piers, the deck at y 3 and the cover on it" },
-]
-exports = [
-  { glob = "out/timber_bridge_mason_3d/timber_bridge_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/timber_bridge_mason_3d/timber_bridge_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/timber_bridge_mason_3d/timber_bridge_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/timber_bridge_mason_3d/timber_bridge_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
@@ -1124,14 +1075,15 @@ outputs = [
 ]
 hero = "ward_keep75_iso.png"
 
-# The watch tower: a frontier sentry outpost on one 16 x 16 plot. watch_tower.py
-# renders every view; watch_tower_export.py writes the 3D files. Design proposal:
-# every size but the plot and the roof posts' height (USER) is an estimate.
+# The watch tower: a frontier sentry outpost on one 16 x 16 plot, written in Mason
+# (watch_tower.mason.yaml, its .mason twin built): every view and the 3D files come
+# from it. Design proposal: every size but the plot and the roof posts' height (USER)
+# is an estimate.
 [[module]]
 id = "watch-tower"
 title = "Watch tower"
 summary = "A frontier sentry outpost on one 16 x 16 plot: a 7 x 7 stone tower 31 tall with a guard room, a bunk room and an armoury on one ladder, a corbelled lookout platform with a bell, a signal brazier and a deepslate-tile roof, in a walled yard with a gate, a well and a lean-to shed."
-scene = ["watch-tower/watch_tower.py", "watch-tower/watch_tower_export.py"]
+scene = "watch-tower/watch_tower.mason"
 outputs = [
   { glob = "out/watch_tower_iso.png", caption = "The outpost from the front-left: the tower, the yard wall and gate, the shed and the well" },
   { glob = "out/watch_tower_iso_rear.png", caption = "From the back-right: the back of the tower and the yard" },
@@ -1493,21 +1445,21 @@ exports = [
 readme = "bank/README.md"
 
 # The apiary: a beekeeper's yard on one 16 x 16 plot (no site chosen yet; the 3D
-# files are in the plot frame). apiary.py renders every view; apiary_export.py writes the
-# 3D files. The hive stack (campfire, carpet, hive), the flowers, the 2 x 6 hives under a double-sided tile gable (kept small, just over the hives and their walk), the fence meeting
+# files are in the plot frame), written in Mason (apiary.mason.yaml, its .mason twin
+# built): every view and the 3D files come from it. The hive stack (campfire, carpet, hive), the flowers, the 2 x 6 hives under a double-sided tile gable (kept small, just over the hives and their walk), the fence meeting
 # the lean-to and the lean-to's roof tall at the front are USER; every other
 # size is an estimate.
 [[module]]
 id = "apiary"
 title = "Apiary"
 summary = "A beekeeper's yard on one 16 x 16 plot: twelve beehives in two back-to-back rows of six, each on a yellow carpet laid on a lit campfire, under a small open timber honeycomb building with a low double-sided deepslate-tile gable and a dirt-path walk all round the hives; a spruce fence and gate that run into the apiary shed's front corners, the gravel lane walking round the outside; flower beds, tall flowers and flowering azaleas; and the apiary shed, a small stone-brick lean-to, its spruce roof tall at the open front, with a cauldron, barrels, a chest, a honey block and a bench."
-scene = ["apiary/apiary.py", "apiary/apiary_export.py"]
+scene = "apiary/apiary.mason"
 outputs = [
   { glob = "out/apiary_iso.png", caption = "From the front-left (the gate side): the honeycomb building (two rows of six hives under a double-sided gable), the walk round the hives, the fence and gate with lantern posts, the flower beds, the apiary shed behind with its roof tall at the front" },
   { glob = "out/apiary_iso_rear.png", caption = "From the back-right: the back hive row, the walk's east end, the back fence running into the apiary shed's east wall, the shed's roof falling to its back wall, the back bed" },
   { glob = "out/apiary_front.png", caption = "Front elevation with heights above the ground" },
-  { glob = "out/apiary_plan.png", caption = "Plan cut at y 2: the hive rows, the walk round them (dashed), the fence and gate meeting the apiary shed, the flower beds (drawn flat), the paths and the shed" },
-  { glob = "out/apiary_section.png", caption = "Section through a middle hive column: campfire y 0, carpet y 1, hive y 2, measured against the campfire's reach" },
+  { glob = "out/apiary_plan.png", caption = "Plan cut at y 2: the hive rows, the walk round them, the fence and gate meeting the apiary shed, the flower beds, the paths and the shed; each label names a thing its file places" },
+  { glob = "out/apiary_section.png", caption = "Section through a middle hive column, seen from the left: campfire y 0, carpet y 1, hive y 2 under the gable" },
   { glob = "out/apiary_cutaway.png", caption = "Cutaway of the apiary shed (the beekeeper's lean-to): cauldron, chest, barrels, honey block and bench" },
 ]
 hero = "apiary_iso.png"
@@ -1691,12 +1643,13 @@ readme = "bridges/stone-arch/README.md"
 
 # Timber covered bridge (CONCEPT): spruce and dark oak in the palette of greymantle's
 # timber buildings (the farmhouse cottage and the logging hut) on cobblestone and
-# stone-brick abutments. No measurements were given.
+# stone-brick abutments. No measurements were given. Written in Mason: the long span
+# (timber_bridge.mason.yaml), the short span and the short span over land beside it.
 [[module]]
 id = "timber-bridge"
 title = "Timber covered bridge"
 summary = "A concept covered bridge in spruce and dark oak on stone abutments: a short shore-only span (11 clear) and a long span on two river piers (39 clear, three 11-block bays)."
-scene = "bridges/timber/timber_bridge.py"
+scene = ["bridges/timber/timber_bridge.mason", "bridges/timber/timber_bridge_short.mason", "bridges/timber/timber_bridge_short_land.mason"]
 outputs = [
   { glob = "out/timber_bridge_compare.png", caption = "The short and the long span side by side, same camera and scale" },
   { glob = "out/timber_bridge_short_iso.png", caption = "Short span over a river (front cut open at the abutment face)" },

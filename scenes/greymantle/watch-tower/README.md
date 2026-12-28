@@ -3,10 +3,12 @@
 A frontier sentry outpost in the greymantle style (light colourway: stone
 bricks weathered with cracked and mossy ones, cobblestone base, polished
 diorite accent, deepslate-brick second accent, chiseled stone-brick heads,
-deepslate tile roof, spruce and dark oak timber). Materials come from
-`scenes/greymantle/styles/greymantle.json` through castlekit's `Style`,
-`Roles`, `Canvas` and `parts`, as the ward keep does; nothing in the castle
-folder changes.
+deepslate tile roof, spruce and dark oak timber). It is written in Mason:
+`watch_tower.mason.yaml` is the source (each line's note names the size it
+follows), `watch_tower.mason` its twin, rewritten with
+`python -m blockrender.mason to-mason watch-tower/watch_tower.mason.yaml -o watch-tower/watch_tower.mason`,
+and `watch_tower.mason.toml` names its pictures. It replaced the Python
+`watch_tower.py` and `watch_tower_export.py`; the constants below are theirs.
 
 This is a **design proposal**: the brief was a watch tower or sentry outpost
 with no sizes, so every number except the plot and the roof posts' height
@@ -24,8 +26,7 @@ ground.
 
 - **Plot**: one 16 x 16 plot. A low stone wall stands on the plot edge, and the
   tower stands in the back-right of the yard (x, z 7..13), so the front and
-  left of the plot are the yard. The renders show a gravel strip outside the
-  plot for context only.
+  left of the plot are the yard.
 - **Tower**: 7 x 7, a 1-thick stone-brick shell (5 x 5 inside each storey),
   31 tall to the top of the roof finial. Three cobblestone rows at the foot and
   a battered foot one block out all round (a full cobblestone ring, then a
@@ -86,20 +87,17 @@ ground.
 - **Roof over the walk only**: the roof covers the 7 x 7 walk inside the
   parapet, so the brazier's smoke and the parapet are under open sky and the
   lookout can still see out over the merlons.
-- **Openings and shadows**: in the front elevation the front and back slits
-  line up, so that view (only) puts a dark `polished_blackstone` stand-in in
-  each back-face slit. It is not part of the design or the 3D files.
 - **3D files frame**: no site is chosen, so the files are in the plot frame:
   X and Z count from the plot's north-west corner, the gate faces north (-Z),
   and the walking level is the ward's Y 93 (pad Y 92), like the ward's plot
   modules. The well shaft reaches Y 89, so the paste corner is plot corner X,
-  Y 89, plot corner Z. `WALK_Y` and `PLOT_CORNER` in `watch_tower_export.py`
-  move it once a site is chosen.
-- **What the 3D files hold**: the outpost and its grass pad with the path, not
-  the gravel context strip or the slit stand-ins. The two armour stands are
-  entities and are not exported (the placement note lists them).
+  Y 89, plot corner Z. The placement offset in `watch_tower.mason.toml`
+  moves it once a site is chosen.
+- **What the 3D files hold**: the outpost and its grass pad with the path.
+  The two armour stands are entities and are not exported (the placement
+  note lists them).
 
-## Constants (all in `watch_tower.py`)
+## Constants (from the retired `watch_tower.py`, named in the file's notes)
 
 | Constant | Value | Source |
 |---|---|---|
@@ -122,7 +120,7 @@ ground.
 | SECTION_Z | 10, the tower's centre line (view only) | COUNT |
 | PLAN_CUT, GROUND_CUT, LOOKOUT_CUT | 3 above each storey floor; y 2; y 25 (view only) | ESTIMATE, COUNT |
 | ROSE | gate faces north (view only, matches the export) | ESTIMATE |
-| WALK_Y, PLOT_CORNER (`watch_tower_export.py`) | 93 (ward walking level), (0, 0) = plot frame | ESTIMATE (no site chosen) |
+| WALK_Y, PLOT_CORNER (the sidecar's placement offset) | 93 (ward walking level), (0, 0) = plot frame | ESTIMATE (no site chosen) |
 
 Open questions: where the outpost goes (the 3D files are in the plot frame
 until then); whether the tower should be taller or wider (9 x 9 gives 7 x 7
@@ -131,24 +129,23 @@ or a horse in the shed.
 
 ## Renders
 
-`python -m blockrender scenes/greymantle/watch-tower/watch_tower.py` writes, in `out/`:
+`python -m blockrender.mason build scenes/greymantle/watch-tower/watch_tower.mason.yaml` writes, in `out/`:
 
 - `watch_tower_iso.png`: the outpost from the front-left;
 - `watch_tower_iso_rear.png`: from the back-right;
 - `watch_tower_front.png`: front elevation with a height ruler;
 - `watch_tower_plan_ground.png`: the yard and the guard room, cut at y 2;
 - `watch_tower_plan_bunk.png`, `watch_tower_plan_armoury.png`: the bunk room
-  and the armoury, cut 3 above their floors through the slits;
-- `watch_tower_plan_lookout.png`: the lookout platform, cut at y 25 under the
-  roof;
+  and the armoury and 2 blocks round the tower, cut 2 above their floors
+  through the slits;
+- `watch_tower_plan_lookout.png`: the lookout platform, cut under the roof;
 - `watch_tower_section.png`: the back half seen from the front, cut on the
   tower's centre line: the floors, the ladder and the bell;
 - `watch_tower_cutaway.png`: the same back half in 3D from the front-left.
 
 ## 3D files
 
-`python scenes/greymantle/watch-tower/watch_tower_export.py [OUT_DIR]` writes,
-in `out/watch_tower_3d/`: `watch_tower.litematic`, `watch_tower.nbt`,
+The same build writes, in `out/watch_tower_3d/`: `watch_tower.litematic`, `watch_tower.nbt`,
 `watch_tower_viewer.html` (a self-contained browser viewer with a layer
-slider) and `watch_tower_placement.txt` (the paste corner). 1,592 blocks, box
+slider) and `watch_tower_placement.txt` (the paste corner). 1,585 blocks, box
 16 x 35 x 16, paste corner X 0, Y 89, Z 0 in the plot frame (see Decisions).

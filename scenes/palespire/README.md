@@ -66,7 +66,7 @@ rules (numbers from `castle/castle.py`):
   spires. Greymantle's towers are squatter: its 8 x 8 corner tower walls stop
   at walking level + 11 with the deck at + 12 (about 1.5 : 1), the tall tower
   house is 8 x 10 with 24 wall rows (`styles/greymantle.json`), the watch
-  tower is 7 wide with its finial top at y 31 (`watch-tower/watch_tower.py`),
+  tower is 7 wide with its finial top at y 31 (`watch-tower/watch_tower.mason.yaml`),
   and the 11-wide enchanting bell tower stands 45 rows from its walking
   level to its finial (`enchant_tower_j11.py`), 9 less than a Palespire tower
   of the same width. Only the 100-block ward keep is taller, and it is 24
