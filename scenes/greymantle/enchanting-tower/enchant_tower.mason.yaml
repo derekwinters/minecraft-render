@@ -1,0 +1,89 @@
+# The enchanting bell tower: an 11 x 11 octagonal tower of three storeys
+# under a bell spire, 35 rows from the walking level to the finial, on
+# one 16 x 16 plot. Level 1: the entrance and the worker's room; level 2:
+# a workroom for potions and writing; level 3: the enchanting room, its
+# table in a ring of 15 bookshelves behind purple glass between diorite
+# posts. A stair winds round the octagon's wall, 3 treads up each flat
+# face and a flat landing across each chamfer, one lap over the two lower
+# storeys, clear of the enchanting ring. Sources: the three storeys and
+# the winding wall stair (stated by the user); every size an estimate.
+# The plot's frame, y 0 the walking level.
+theme: greymantle
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 2, front: 3}          # the octagon x 2..12, z 3..13
+    enchanting tower:
+      wide: 11
+      chamfers: 3
+      storeys: {count: 3, rows: 6}   # walking levels 0, 6 and 12
+      floors: 2
+      trim: polished diorite
+      checkered floors: {first: polished diorite, second: smooth stone}
+      enchanting room: {tall: 4, ceiling: dark oak planks}
+      quoins: {every: 3, from: 1}
+      windows: {tall: 2, row: 1}     # a pane in each flat face, none over the door
+      sills on storeys: [1, 2]
+      door head: chiseled stone bricks
+      lantern posts: {block: diorite wall, out: 2}
+      between posts: purple stained glass
+      caps: amethyst block
+    bell spire:
+      stages: [2, 3, 3, 3, 3]        # the stages from y 18, each pulled in a block
+      chamfers: [3, 3, 2, 2, 1]
+      eaves: 1
+      bell chamber: 2
+      bell: {up: 3, beam: spruce log}
+      lucarnes: purple stained glass
+      finial: [polished diorite, amethyst block, amethyst cluster]
+    enchanting room:
+      table in the middle: yes
+      ring: 2
+      bookshelves: 15
+      corners: {block: amethyst block, cluster: amethyst cluster}
+      candles on the side and back shelves: yes
+      inlay: amethyst block
+    winding stair:
+      from: {cells: 1, side: right, going: right}   # up the right face to level 2, the left face to level 3
+      rail kept off: 2               # the way in under the front flight
+      treads: polished andesite stairs
+      landings: polished andesite
+      rails: stone brick wall
+      rails upstairs: spruce fence
+    # the rooms, counted from the inside of the octagon's front-left corner (x 3, z 4)
+    furniture:
+      - {thing: blue carpet, left: 2, front: 2, long: 5}      # the rug's border
+      - {thing: blue carpet, left: 2, front: 6, long: 5}
+      - {thing: blue carpet, left: 2, front: 3, deep: 3}
+      - {thing: blue carpet, left: 6, front: 3, deep: 3}
+      - {thing: red carpet, left: 3, front: 3, long: 3, deep: 3}
+      - {thing: bed, block: bed, left: 0, front: 4, facing: left}
+      - {thing: barrel, left: 0, front: 3, topped with: [candle]}
+      - {thing: chest, left: 0, front: 5, facing: right}
+      - {thing: crafting table, left: 4, front: 8}
+      - dark oak slab, 3 from left, 8 from front, upside down, topped with candle   # the desk
+      - {thing: spruce stairs, left: 3, front: 7, facing: front}
+      - {thing: barrel, left: 2, front: 8}
+      - {thing: barrel, left: 1, front: 7}
+      - {thing: lantern, left: 4, front: 4}
+      - dark oak slab, 8 from left, 4 from front, 3 deep, upside down, on storey 2   # the brewing counter
+      - brewing stand, 8 from left, 4 from front, floor +1, on storey 2
+      - brewing stand, 8 from left, 6 from front, floor +1, on storey 2
+      - {thing: water cauldron, left: 7, front: 7, storey: 2}
+      - {thing: soul sand, left: 3, front: 6, long: 3, topped with: [nether wart], storey: 2}
+      - {thing: bookshelf, left: 2, front: 4, deep: 2, high: 2, storey: 2}
+      - {thing: bookshelf, left: 6, front: 4, deep: 2, high: 2, storey: 2}
+      - {thing: lectern, left: 2, front: 3, facing: right, storey: 2}
+      - dark oak slab, 5 from left, 2 from front, upside down, topped with candle, on storey 2
+      - {thing: spruce stairs, left: 5, front: 3, facing: back, storey: 2}
+      - {thing: chest, left: 6, front: 6, long: 2, facing: right, topped with: [potion bottles], storey: 2}
+      - {thing: lantern, left: 4, front: 4, storey: 2}
+      - {thing: lectern, left: 4, front: 0, storey: 3}
+      - {thing: chest, left: 1, front: 8, facing: right, storey: 3}
+      - {thing: chest, left: 1, front: 1, facing: right, storey: 3}
+      - {thing: lantern, left: 1, front: 1, storey: 3}
+      - {thing: lantern, left: 7, front: 1, storey: 3}
+      - {thing: lantern, left: 1, front: 7, storey: 3}
+      - {thing: lantern, left: 7, front: 7, storey: 3}
+      - {thing: lantern, left: 4, front: 4, storey: 3}

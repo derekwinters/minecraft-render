@@ -11,8 +11,9 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 KEEP = os.path.join(ROOT, 'scenes', 'greymantle', 'ward-keep')
+FIXTURE = os.path.join(ROOT, 'tests', 'fixtures', 'mason', 'keep_tiers.mason')
+WARD_KEEP = os.path.join(KEEP, 'keep.mason.yaml')
 sys.path.insert(0, ROOT)
-sys.path.insert(0, KEEP)
 
 from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E402
 from blockrender.mason.walls import setback_floors                     # noqa: E402
@@ -60,17 +61,17 @@ class Step132BandsAtEverySetBack(unittest.TestCase):
 
 
 class KeepBands(unittest.TestCase):
-    def test_as_tier_builds_them(self):
-        import keep_concept as K
-        b = compile_file(os.path.join(KEEP, 'keep.mason'))
-        w = b.world
-        for k in range(K.TIERS):
-            x0, x1, z0, z1, y0, y1 = K.tier_box(k)
-            self.assertEqual(w.get(x0 + 1, y1 - 1, z0).name, 'polished_diorite')     # the string course
-            self.assertEqual(w.get(x0 + 1, y1, z0).name, 'deepslate_bricks')         # the deck edge
-            if k:
-                self.assertEqual(w.get(x0 + 1, y0, z0).name, 'deepslate_bricks')     # the plinth on the walk
-
+    def test_as_the_ward_keep_builds_them(self):
+        # the ward keep's three tiers of 24 rows (keep.mason.yaml), each 2 in from the one below
+        for f in (FIXTURE, WARD_KEEP):
+            w = compile_file(f).world
+            for k in range(3):
+                x0, z0, y0, y1 = 4 + 2 * k, 4 + 2 * k, 24 * k, 24 * k + 23
+                with self.subTest(os.path.basename(f), tier=k):
+                    self.assertEqual(w.get(x0 + 1, y1 - 1, z0).name, 'polished_diorite')     # the string course
+                    self.assertEqual(w.get(x0 + 1, y1, z0).name, 'deepslate_bricks')         # the deck edge
+                    if k:
+                        self.assertEqual(w.get(x0 + 1, y0, z0).name, 'deepslate_bricks')     # the plinth on the walk
 
 if __name__ == '__main__':
     unittest.main()

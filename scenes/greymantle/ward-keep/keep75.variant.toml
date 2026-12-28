@@ -1,0 +1,193 @@
+# The keep at 75 blocks: the same keep (keep.mason.yaml) in two tiers of
+# 24 rows (the base 24 x 24, the upper shaft 20 x 20, four storeys) under
+# a bigger spire: a 16 x 16 drum, a set-back of 2 from the upper deck as
+# the others, 13 rows with paired belfry openings on each face, then a
+# pyramid of six rings of 2 rows (16 down to 6 wide) to the same iron
+# layer and beacons, the top at 75. Sources: 75 blocks in two tiers of 24
+# and a bigger spire for two tiers (stated by the user); the spire's sizes
+# estimates.
+of = "keep.mason.yaml"
+title = "Ward keep, 75 blocks"
+name = "ward_keep75"
+exports = []
+
+views = ["iso", "front", "section"]
+[house]                        # the house's lines, said again
+keep = "24 wide, 2 tiers of 24 rows, set back 2 a tier, storeys of 12 rows on floors 2 thick, spruce planks storey floors, walls 3 thick, pilasters 3 wide with panels recessed 1, polished diorite trim, deepslate bricks edge, chiseled stone bricks heads, quoins every 3 rows, foot 2 high, arrow slits 3 tall at 4 and 8 and 15 and 19 from rows 6 and 12 and 18, gothic windows 2 wide 6 tall 2 up reaching 8, windows at 5 and 13 in tier 2"
+"beacon spire" = "drum 13 tall 4 in, belfry openings 7 tall at 4 and 5 and 10 and 11, 2 rows a ring, iron block top 4 wide, beacons 2 wide"
+
+[cuts.iso]
+labels = false
+camera = "iso front-left"
+scale = 20
+title = "a 75-block keep tower in two tiers on a 2 x 2 plot"
+
+[cuts.front]
+labels = false
+camera = "ortho front"
+scale = 21
+title = "front elevation, heights above the ground"
+
+[cuts.section]
+labels = false
+camera = "ortho front"
+clip = {z = [16, ""]}
+scale = 21
+title = "section through the middle, storeys and windows"
+
+[[labels]]
+text = "Beacon: two by two beacons on a 4 x 4 iron layer, its top at y 75"
+at = [16, 75, 16]
+side = "right"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Spire: deepslate tiles 16 wide in six rings of two rows from y 61 to 72"
+at = [16, 67, 11]
+side = "right"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Spire drum: sixteen square from y 48 to 60, paired belfry openings"
+at = [19.5, 53, 8]
+side = "right"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Setback 2: a walk round the spire at y 48, the drum in 2 a side"
+at = [8.5, 49.5, 6]
+side = "left"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Upper shaft: twenty square from y 24 to 47, two storeys with Gothic windows"
+at = [11.5, 31, 7]
+side = "left"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Setback 1: in 2 a side at y 24, lantern pinnacles"
+at = [4.5, 27, 4.5]
+side = "left"
+views = ["iso", "front"]
+
+[[labels]]
+text = "String course: a diorite band under a deepslate brick edge"
+at = [25.5, 22.5, 4]
+side = "right"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Corner pilasters: diorite quoins"
+at = [4.5, 14, 4]
+side = "left"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Gate towers: either side of the arch"
+at = [11.5, 17, 4]
+side = "right"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Gatehouse: a portcullis in a diorite arch"
+at = [16, 2.5, 5.5]
+side = "right"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Base: twenty four square from y 0 to 23, two storeys with arrow slits"
+at = [4, 13.5, 23.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Free ring: grass 4 wide inside the plot"
+at = [2, 0, 20]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Base: twenty four square from y 0 to 23, two storeys with arrow slits"
+at = [8.5, 19.5, 4]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Free ring: grass 4 wide on the left"
+at = [2, -0.5, 0]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Free ring: grass 4 wide on the right"
+at = [30, -0.5, 0]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Storey 1: its floor at y 0 over a slab under the ground, ten clear rows"
+at = [8.5, -0.5, 16]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Storey 2: its floor at y 12 over a slab at y 10 and 11"
+at = [8.5, 11.5, 16]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Storey 3: its floor at y 24 on the set-back deck"
+at = [10.5, 23.5, 16]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Storey 4: its floor at y 36 over a slab at y 34 and 35"
+at = [10.5, 35.5, 16]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Spire walk: y 48 on the upper shaft's deck, the drum hollow above"
+at = [6.5, 47.5, 16]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Upper storey window: the same window from inside"
+at = [19.5, 41, 24]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Gothic window: glass 2 x 6 from 2 over the floor"
+at = [19.5, 27.5, 24]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Point: diorite stairs with glass behind, a keystone over them"
+at = [19.5, 32.5, 23]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Floor slab: two thick over the window head, bare wall outside"
+at = [21.5, 34.5, 23]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Arrow slits: in the base, both storeys"
+at = [23.5, 13.5, 26]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Shell: three thick, cut at z 16"
+at = [5.5, 16, 16]
+side = "left"
+views = ["section"]
+

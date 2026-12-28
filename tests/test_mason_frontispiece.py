@@ -12,9 +12,9 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 KEEP = os.path.join(ROOT, 'scenes', 'greymantle', 'ward-keep')
+FIXTURE = os.path.join(ROOT, 'tests', 'fixtures', 'mason', 'keep_tiers.mason')
+WARD_KEEP = os.path.join(KEEP, 'keep.mason.yaml')
 sys.path.insert(0, ROOT)
-sys.path.insert(0, KEEP)
-sys.path.insert(0, os.path.dirname(KEEP))
 
 from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E402
 from blockrender.mason.yaml_form import to_yaml                        # noqa: E402
@@ -24,13 +24,6 @@ HOUSE = ('site: 1x1 chunks\nbox: 13 wide, 9 deep, 10 tall\nwalls: stone bricks, 
          'panels recessed 1 between pilasters 2 wide\n')
 LINE = ('frontispiece: 7 wide, 6 tall, flush, deepslate brick band, parapet, crenellated, polished diorite coping, '
         'towers 2 wide by 8 tall, slits 2 tall in the towers at rows 2, passage 3 wide by 4 tall, arched, portcullis\n')
-# The ward keep's gatehouse as a frontispiece line (keep_concept.py's gatehouse(); its constants in brackets):
-# GATEHOUSE_W 12 flush in the panel's recess, GATE_WALL_H 14, GATE_TOWER_W 3 by GATE_TOWER_H 20, SLIT_H 3 at
-# rows 6 and 12, GATE_W 4 by GATE_H + 1, P.arch's ring, PORTCULLIS_IN 1 lowered, DOORS_IN 3.
-KEEP_LINE = ('frontispiece: 12 wide, 14 tall, flush, deepslate brick band, parapet, crenellated, polished diorite '
-             'coping, towers 3 wide by 20 tall, polished diorite tower band, slits 3 tall in the towers at rows 6 '
-             'and 12, passage 4 wide by 5 tall, polished diorite arch ring, chiseled stone brick keystones, '
-             'deepslate brick springers, portcullis lowered, doors 3 in')
 
 
 def name(w, x, y, z):
@@ -154,23 +147,17 @@ class Wording(unittest.TestCase):
 
 
 class KeepGatehouse(unittest.TestCase):
-    """keep.mason's frontispiece is the gatehouse: the Python gatehouse's
-    cells cell for cell but the middle merlons (Mason's counted from both
-    ends, the Python's from the left). An older keep.mason with a door line
-    gets the frontispiece line in its place."""
+    """The general words' frontispiece (tests/fixtures/mason/keep_tiers.mason)
+    is the ward keep's gatehouse (keep.mason.yaml, its keep gate word): its
+    cells cell for cell but the middle merlons (the frontispiece's counted
+    from both ends, the keep gate's from the left)."""
 
-    def test_as_gatehouse_builds_it(self):
-        import keep_concept as K
-        with open(os.path.join(KEEP, 'keep.mason')) as f:
-            text = ''.join(KEEP_LINE + '\n' if line.startswith('door:') else line for line in f)
-        b = compile_text(text, 'keep.mason', KEEP)
-        pw, mw = K.build(context=False)[0], b.world
-        z = K.X0
-        gx0 = (K.PLOT - K.GATEHOUSE_W) // 2
-        ax0 = (K.PLOT - K.GATE_W) // 2
-        cells = [(x, y, z) for x in range(gx0, gx0 + K.GATEHOUSE_W) for y in range(0, K.GATE_TOWER_H + 2)]
-        cells += [(x, y, zz) for x in range(ax0, ax0 + K.GATE_W) for y in range(0, K.GATE_H + 1)
-                  for zz in range(z + 1, z + K.DOORS_IN + 1)]   # the passage, its portcullis and doors
+    def test_as_the_ward_keep_gate_builds_it(self):
+        pw, mw = compile_file(WARD_KEEP).world, compile_file(FIXTURE).world
+        z, gx0, ax0 = 4, 10, 14                    # the face at z 4; the gatehouse 12 wide, the gate 4 wide, centred
+        cells = [(x, y, z) for x in range(gx0, gx0 + 12) for y in range(0, 20 + 2)]   # its towers 20 rows
+        cells += [(x, y, zz) for x in range(ax0, ax0 + 4) for y in range(0, 4 + 1)
+                  for zz in range(z + 1, z + 3 + 1)]   # the passage 4 rows clear, its portcullis and the doors 3 in
         strip = lambda n: n and n.replace('cracked_', '').replace('mossy_', '')   # noqa: E731
         differ = [c for c in cells if strip(name(pw, *c)) != strip(name(mw, *c))]
         self.assertLessEqual(len(differ), 4, differ)

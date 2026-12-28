@@ -13,9 +13,9 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 KEEP = os.path.join(ROOT, 'scenes', 'greymantle', 'ward-keep')
+FIXTURE = os.path.join(ROOT, 'tests', 'fixtures', 'mason', 'keep_tiers.mason')
+WARD_KEEP = os.path.join(KEEP, 'keep.mason.yaml')
 sys.path.insert(0, ROOT)
-sys.path.insert(0, KEEP)
-sys.path.insert(0, os.path.dirname(KEEP))
 
 from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E402
 from blockrender.mason.yaml_form import to_yaml                        # noqa: E402
@@ -24,11 +24,6 @@ STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
 HOUSE = 'site: 1x1 chunks\nbox: 13 wide, 9 deep, 6 tall\nstoreys: 2\nwalls: stone bricks, 2 thick\ndoor: front\n'
 LINE = ('windows: front at 3 and 8, 2 wide, 3 tall, open slits 2 tall in the front at 2, 5, 7 and 10 at rows 2 '
         'and 8, slits on each side at 4 at rows 1\n')
-# The keep's windows line with its base tier's slits (keep_concept.py: SLIT_COLS 4, 8, 15 and 19 along each
-# face, SLIT_YS 6, 12 and 18, SLIT_H 3, cut open through WALL_T); the front's pairs placed at 6 and 17, as the
-# other faces' are spread, so the slit at 19 is beside a pair, not in it.
-KEEP_WINDOWS = ('windows: 2 per wall, front at 6 and 17, 2 wide, 8 tall, arched, glass panes, open slits 3 tall '
-                'all round at 4, 8, 15 and 19 at rows 6, 12 and 18')
 
 
 def name(w, x, y, z):
@@ -111,29 +106,24 @@ class Wording(unittest.TestCase):
 
 
 class KeepBaseSlits(unittest.TestCase):
-    """keep.mason's base-tier slits: every Python slit cell (each face's
-    columns and rows, through the wall) is open in Mason too, but the
-    front's outer row at 8 and 15, which the gatehouse covers in both (the
-    Python's gatehouse, keep.mason's frontispiece). A keep.mason with no
-    slits on its windows line gets KEEP_WINDOWS in its place."""
+    """The general words' base-tier slits (tests/fixtures/mason/keep_tiers.mason):
+    every slit cell of the ward keep (keep.mason.yaml; each face's columns
+    and rows, through the wall) is open in the fixture too, but the front's
+    outer row at 8 and 15, which the gatehouse covers in both (the keep
+    gate, the fixture's frontispiece)."""
 
-    def test_as_the_python_slits(self):
-        import keep_concept as K
-        with open(os.path.join(KEEP, 'keep.mason')) as f:
-            text = ''.join(KEEP_WINDOWS + '\n' if line.startswith('windows:') and 'slits' not in line else line
-                           for line in f)
-        b = compile_text(text, 'keep.mason', KEEP)
-        pw, mw = K.build(context=False)[0], b.world
-        x0, x1, z0, z1, _, _ = K.tier_box(0)
+    def test_as_the_ward_keep_slits(self):
+        pw, mw = compile_file(WARD_KEEP).world, compile_file(FIXTURE).world
+        x0, x1, z0, z1 = 4, 27, 4, 27             # the base tier
         cells = []
-        for c in K.SLIT_COLS:                     # P.face_canvas's columns: each face from its left as seen
-            for d in range(K.WALL_T):
-                for y0 in K.SLIT_YS:
-                    for y in range(y0, y0 + K.SLIT_H):
+        for c in (4, 8, 15, 19):                  # the columns: each face from its left as seen
+            for d in range(3):                    # through the wall 3 thick
+                for y0 in (6, 12, 18):
+                    for y in range(y0, y0 + 3):
                         cells += [(x0 + c, y, z0 + d), (x1 - d, y, z0 + c), (x1 - c, y, z1 - d), (x0 + d, y, z1 - c)]
         self.assertEqual(len(cells), 4 * 4 * 3 * 3 * 3)
-        gx0 = (K.PLOT - K.GATEHOUSE_W) // 2              # the Python's gatehouse stands over the front's
-        hidden = [c for c in cells if c[2] == z0 and gx0 <= c[0] < gx0 + K.GATEHOUSE_W]   # 8 and 15
+        gx0 = 10                                          # the keep gate (12 wide) stands over the front's
+        hidden = [c for c in cells if c[2] == z0 and gx0 <= c[0] < gx0 + 12]   # 8 and 15
         self.assertEqual(len(hidden), 2 * 3 * 3)
         self.assertEqual([c for c in cells if name(pw, *c) is not None], hidden)
         self.assertEqual([c for c in cells if c not in hidden and name(mw, *c) != name(pw, *c)], [])

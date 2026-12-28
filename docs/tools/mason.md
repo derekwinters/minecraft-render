@@ -2598,60 +2598,27 @@ heat vent: {wide: 2, at: {left: 5, row: 9}, up to row: 18, campfire in: pale oak
 
 ## Toward greymantle: the ward keep
 
-The sixth greymantle module written in Mason, in its basic form, is the
-ward keep, `scenes/greymantle/ward-keep/keep.mason`, beside the Python
-keep (`keep_concept.py`, its sizes the constants at its top; unchanged):
+The ward keep module is written in Mason:
+`scenes/greymantle/ward-keep/keep.mason.yaml`, a building of the `keep:`
+kind with its `keep gate:` and `beacon spire:` lines (see
+[Words](#words)): three tiers of two storeys set back 2 a side, the
+pilasters with their quoins and the recessed panels, the string courses,
+deck edges and plinths, the crenellated walks with lantern pinnacles, the
+base tier's arrow slits and the upper tiers' Gothic windows with their
+points and keystones; the gatehouse with its towers, arch, portcullis and
+doors; the hollow belfry drum, the stepped pyramid, the iron layer and
+the beacons. Its pictures are the module page's nine (the sidecar's
+cuts, their labels the sidecar's `[[labels]]`), and its 3D files go in
+`out/ward_keep_3d/`, in the plot frame at the ward's walking level (the
+sidecar's offset `[0, 93, 0]`, `earth = false`). The 75-block keep is its
+variant, `keep75.variant.toml`, which says the `keep:` and
+`beacon spire:` lines again for two tiers under a 16-wide drum.
 
 ```
-theme: greymantle
-site: 2x2 chunks
-at: 4 from left, 4 from front
-box: 24 wide, 24 deep, 10 tall
-storeys: 6, set back 2 every 2 storeys
-corners: stone bricks
-floor: stone bricks, spruce upstairs, 2 thick, stone bricks under the roof
-door: front, 2 wide, arched
-windows: 2 per wall, 2 wide, 8 tall, arched, glass panes
-roof: flat, stone bricks, parapet, crenellated, polished diorite coping, spire, drum 14 tall, solid, in 4 stages of 3 rows
+keep: {wide: 24, tiers: {count: 3, rows: 24}, set back: 2, storeys: {rows: 12, thick: 2}, walls: 3, pilasters: {wide: 3, recessed: 1}, ...}
+keep gate: {wide: 12, towers: {wide: 3, tall: 20}, wall: 14, passage: {wide: 4, tall: 4}, portcullis: {block: iron bars, in: 1}, doors in: 3, ...}
+beacon spire: {drum: {tall: 14, in: 6}, belfry openings: {tall: 8, at: [5, 6]}, rows a ring: 3, top: {block: iron block, wide: 4}, beacons: 2}
 ```
-
-(the file adds a note on each line naming the Python constant it
-follows). Both are in the keep's plot frame, y = 0 the ground walking
-level. `python -m blockrender.mason build scenes/greymantle/ward-keep/keep.mason`
-renders it, with `out/keep_mason_compare.png` beside the Python keep.
-
-What matches: the 32 x 32 plot and the 24 x 24 base at x, z 4..27; three
-tiers of two storeys, each 2 in on every side (24, 20 and 16 wide, from
-y 0, 24 and 48, step 59); the storeys walking at y 0, 12, 24, 36, 48
-and 60, each slab 2 thick (`FLOOR_T`) under 10 clear rows (`CLEAR_H`),
-the top slab at y 70..71 the deck, the walk round it at y 72 (step 84); a spruce deck round each tier set back, with a crenellated
-parapet at the walking level and its merlons a row up, counted from the
-corners as `parapet_ring` counts them; the theme's weathered stone
-bricks on a cobblestone foot; arched windows 2 wide in pairs; the spire
-drum 12 x 12 at x, z 10..21 (`SPIRE_INSET` 6) from the deck, its walls
-to y 85 (`SPIRE_DRUM` 14), the walk round it, and the theme's deepslate
-tile pyramid from y 86 (step 61), solid (step 115), in 4 stages of 3
-rows, 12, 10, 8 and 6 wide, to y 97, cell for cell (step 124), its drum
-2 thick (step 125), its belfry openings with their sills and heads and
-its deepslate brick foot and corners and diorite band (steps 131 and
-131b), the iron layer and beacons on it (step 127), the
-diorite string course and deepslate brick deck edge on each tier's slab
-and the deepslate brick plinth on each walk (`polished diorite then
-deepslate brick band at every set-back, with a plinth`, step 132), the
-panels between the corner pilasters 3 wide recessed 1 on every tier and
-the base course 2 rows of cobblestone (`walls: cobblestone 2 high at the
-foot, 3 thick, panels recessed 1 between pilasters 3 wide`, steps 129
-and 129b).
-
-What differs, or the Python keep has that Mason can't say yet:
-
-| Missing | Suggested Mason |
-|---|---|
-| The drum weathered (its walls 2 thick are written since step 125, its belfry openings, rings and corners since steps 131 and 131b) | `drum ..., weathered` |
-| The gatehouse: a 12-wide frontispiece with flanking towers, a 4-wide gate under a portcullis, doors 3 in (done, steps 133 and 133b: `frontispiece: 12 wide, 14 tall, flush, ..., portcullis lowered, doors 3 in`; Mason counts the middle merlons from both ends) | `frontispiece:` |
-| Arrow slits in the base tier (open holes beside glass windows); the Gothic windows only above, in pairs by column (done: the pairs, Greymantle 74, `each wall at 7 and 15 at rows 26, 38, 50 and 62`, the upper shaft's pairs at 8 and 14 taking the middle's 7 and 15; the slits, step 134, `open slits 3 tall all round at 4, 8, 15 and 19 at rows 6, 12 and 18`, all 288 of the Python's cells) | open slits beside glazed windows |
-| The quoins on the pilasters, every other 3 rows from each tier's panel (the string courses, deck edges and plinth rows are written since step 132, the diorite coping since step 111, the corner pinnacles with lanterns since step 128) | `corners: polished diorite, every other 3 rows` counted from each tier |
-| Stairs: the Python keep has floors only; Mason's ladder climbs each tier on a pier | `stairs:` with set-backs |
 
 ## Toward greymantle: the watch tower
 
@@ -3023,57 +2990,28 @@ What differs, or the Python small bank has that Mason can't say yet:
 
 ## Toward greymantle: the enchanting tower
 
-The sixteenth greymantle module written in Mason, in its form, is the
-enchanting bell tower, `scenes/greymantle/enchant_tower.mason`, beside
-the Python tower (`enchant_tower_spec.py`, castlekit's `enchant`
-building in the v10 ward, its sizes `enchant_tower.py`'s constants at
-width 11; unchanged). Step 88 made its octagon and step 90 its taller
-top storey:
+The enchanting tower module is written in Mason:
+`scenes/greymantle/enchanting-tower/enchant_tower.mason.yaml`, a building
+of the `enchanting tower:` kind with its `bell spire:`,
+`enchanting room:` and `winding stair:` lines (see [Words](#words)): the
+octagon of three storeys with its quoins, checkered floors, sills and
+lantern posts, the purple glass round the enchanting room; the spire in
+stages over its bell chamber, with lucarnes and the amethyst finial; the
+table in its ring of 15 bookshelves; the stair round the octagon's wall
+with its landings and rails. A `furniture:` line sets each thing in the
+three rooms. Its pictures are the module page's four: the view, the
+front, the stair cutaway with the front and left walls taken away (the
+sidecar's `walls_away`) and the sheet of the three levels' plans (the
+sidecar's `[sheets.stair_plans]`). Its 3D files go in `out/enchant_spec_3d/` as
+`enchant_short_spiral.*`, at ward 1's plot (1, 1) (the sidecar's offset
+`[2656, 93, -208]`, without the plot's grass and earth).
 
 ```
-theme: greymantle
-site: 1x1 chunks
-at: 2 from left, 3 from front
-box: 11 wide, 11 deep, 4 tall, 5 tall at the top
-plan: octagon
-storeys: 4
-walls: polished diorite band 1 high at every floor
-floor: polished diorite, 2 thick, dark oak under the roof
-door: front
-windows: 1 per wall, glass panes, 2 tall, 1 per wall upstairs
-roof: spire, deepslate tiles, in stages of 1, 2, 3, 3, 3, 3 and 3 rows, the first 1 out, chamfers 4, 3, 3, 2, 2, 1 and 0
+enchanting tower: {wide: 11, chamfers: 3, storeys: {count: 3, rows: 6}, floors: 2, enchanting room: {tall: 4, ceiling: dark oak planks}, ...}
+bell spire: {stages: [2, 3, 3, 3, 3], chamfers: [3, 3, 2, 2, 1], eaves: 1, bell chamber: 2, finial: [polished diorite, amethyst block, amethyst cluster], ...}
+enchanting room: {ring: 2, bookshelves: 15, ...}
+winding stair: {from: {cells: 1, side: right, going: right}, ...}
 ```
-
-(the file adds a note on each line naming the Python constant it
-follows). Both are in the plot's frame; Mason's y 0 is the Python's
-walking level. `python -m blockrender.mason build
-scenes/greymantle/enchant_tower.mason` renders it, with
-`out/enchant_tower_mason_compare.png` beside the Python tower.
-
-What matches: the octagon 11 wide at x 2..12, z 3..13, its corners cut
-3 (`TOWER`, `CHAMFER`); the weathered stone bricks on a cobblestone
-foot; four storeys walking at 0, 6, 12 and 18 on floors 2 thick
-(`STOREY`, `FLOOR_T`), the enchanting room 5 rows (y 18..22) and the
-bell stage's floor over it at y 23..24; a diorite string course at each
-floor (a row low: the Python's is the slab's top row); the dark oak
-door at x 7, z 3; a glass window 2 tall in each flat face, over the
-door too upstairs; a deepslate tile spire over the octagon in the
-Python's stages (step 124): an eave row 13 wide on the floor's top row
-(y 24), then 11, 9, 7, 5, 3 and 1 wide, each with its own chamfer, to
-the point at y 41. Cells in common with the Python tower's: 0.87 of the
-two together (1620 of 1860 cells above the ground); cells holding the
-same block 604 (0.79 and 457 before step 124).
-
-What differs, or the Python tower has that Mason can't say yet:
-
-| Missing | Suggested Mason |
-|---|---|
-| The spire solid over its bell chamber and the chamber's lucarnes (the stages are written since step 124, the finial since step 127) | a room in a spire |
-| The deck's corbel ring of diorite stairs a block out at y 23 | `roof: ..., corbelled 1 out` round a plan |
-| Diorite quoins at the octagon's vertices, the window sills | `corners:` on a plan's vertices; #168 |
-| The enchanting room's purple glass on every face and slant, 4 rows | windows in the slants, storey by storey |
-| The 2-thick ground floor; the lantern posts by the door | a ground floor 2 thick; #209 |
-| The rooms, the bookshelf ring and table, the ladder at x 9, z 12 (Mason's at x 5) | later: a `room:` word (#172) |
 
 ## Toward greymantle: the apothecary
 

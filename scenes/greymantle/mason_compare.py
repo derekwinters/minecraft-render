@@ -80,30 +80,6 @@ def tall_tower_house():
     return _ward('tall')
 
 
-def keep():
-    _path('ward-keep')
-    import keep_concept as K
-    return K.build(context=False)[0]
-
-
-def enchant_tower():
-    """The Python tower's own blocks on its plot (as enchant_tower_spec.py builds it), on grass."""
-    _path()
-    from castlekit import Ward
-    wd = Ward(WARD)
-    w, own, _, _ = wd.build(ids=['enchant'])
-    ox, oz = wd.module_box('enchant')[0], wd.module_box('enchant')[2]
-    out = World()
-    for x in range(PLOT):
-        for z in range(PLOT):
-            out.put(x, -1, z, 'grass_block')
-    for x, y, z in own['enchant']:
-        blk = w.get(x, y, z)
-        if blk and y - wd.g >= -1:
-            out.put(x - ox, y - wd.g, z - oz, blk.name, **blk.props)
-    return out
-
-
 MINI_GATE_SHIFT = (16, 8)    # COUNT: the kit's local x and z plus these is mini_gate.mason's site
 MINI_GATE_SITE = (32, 32)    # COUNT: mini_gate.mason's site, 2 x 2 chunks
 MINI_GATE_CURTAIN = 'buttressed_wallrail'   # FILE (buildings/curtain.json): the wall mini_gate.mason
