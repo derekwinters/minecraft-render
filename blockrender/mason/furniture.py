@@ -64,7 +64,9 @@ a list). What it stands:
                 beam's); an `item frame` lies on the block under it, or hangs
                 on the wall behind it `facing` the room, `holding axe` (a `flower pot`
                 `holding allium` its plant; or
-                `topped with item frame, holding axe`: on top of the row)
+                `topped with item frame, holding axe`: on top of the row;
+                `holding axe then bow then arrow`: a row's or a patch's frames
+                in turn, along the row, the front row first, one thing for each)
 
 Every thing stands inside the room's walls, on a floor, in no other
 thing, ladder or stair, and not on the block just inside a door or in
@@ -139,6 +141,7 @@ class Thing:
     upside: bool = False          # a stair or a slab in its top half ('upside down': a corbel)
     chain: bool = False           # hanging on a chain from whatever is over it
     holding: str = ''             # what an item frame holds ('axe'); '' empty
+    holdings: tuple = ()          # 'holding a then b then c': a row's (a patch's) frames in turn, its front row first
     over: str = ''                # a block set in the floor under it (blue ice under a hook); '' none
     through: bool = False         # a row's ends carried on into the walls (a beam's ends)
     from_up: int = 2              # a forge hood's lowest row, over the floor
@@ -226,15 +229,18 @@ def read_furniture(src, n, value):
         elif m := re.fullmatch(r'over (.+)', p):
             got['over'] = _block(src, n, m[1])
         elif m := re.fullmatch(r'holding (?:an? )?(.+)', p):
-            item = '_'.join(m[1].split())
+            items = ['_'.join(re.sub(r'^an? ', '', i.strip()).split()) for i in m[1].split(' then ')]
             if 'flower pot' in value and 'item frame' not in value:
-                got['holding'] = item                   # a pot's plant
+                got['holding'] = items[0]               # a pot's plant
                 continue
-            if 'item:' + item not in PALETTE['item_frame'].tex:
-                have = sorted(k[5:] for k in PALETTE['item_frame'].tex if k.startswith('item:'))
-                _err(src, n, f"'{p}': an item frame holds one of {', '.join(h.replace('_', ' ') for h in have)}"
-                             f"{_hint(item, have)}")
-            got['holding'] = item
+            for item in items:
+                if 'item:' + item not in PALETTE['item_frame'].tex:
+                    have = sorted(k[5:] for k in PALETTE['item_frame'].tex if k.startswith('item:'))
+                    _err(src, n, f"'{p}': an item frame holds one of "
+                                 f"{', '.join(h.replace('_', ' ') for h in have)}{_hint(item, have)}")
+            got['holding'] = items[0]
+            if len(items) > 1:
+                got['holdings'] = tuple(items)
         elif p in ('upside down', 'upside-down', 'top half', 'in the top half'):
             got['upside'] = True
         elif p == 'lit':
@@ -345,6 +351,10 @@ def read_furniture(src, n, value):
     if got.get('holding') and block not in ('item_frame', 'flower_pot') and 'item_frame' not in (topped or []):
         _err(src, n, "'holding' is what an item frame (or a flower pot) holds: say 'item frame', or 'topped with "
                      "item frame'")
+    if got.get('holdings') and len(got['holdings']) != got.get('long', 1) * got.get('deep', 1):
+        _err(src, n, f"'holding ... then ...' names {len(got['holdings'])} things for "
+                     f"{got.get('long', 1) * got.get('deep', 1)} frames: one for each, along the row, the front "
+                     "row first")
     if got.get('up') == -1 and (what != 'block' or got.get('high', 1) > 1):
         _err(src, n, "'in the floor' sets one block, or a row, in the floor's row in place of the floor")
     if got.get('long', 1) > 1 and got.get('deep', 1) > 1 and what not in ('forge hood', 'table', 'block'):
@@ -355,6 +365,12 @@ def read_furniture(src, n, value):
     block = block or {'oven': OVEN_BLOCK, 'counter': COUNTER_BLOCK, 'bed': BED_BLOCK, 'lantern': 'lantern',
                       'well': WELL_BLOCK, 'forge hood': ''}.get(what)
     return Thing(what, block, at['left'], at['front'], topped=topped or [], **got)
+
+
+def _held(t, i, j, wide):
+    """What the frame i along and j back in a row (a patch) holds: 'holding a then b' gives
+    them in turn along the row, the front row first; one thing alone, every frame."""
+    return t.holdings[j * wide + i] if t.holdings else t.holding
 
 
 def read_sign(src, n, value):
@@ -566,7 +582,8 @@ def thing_cells(w, t, x, y, z, key, fail):
             out[(px, y, pz)] = (f'{t.block}_slab', {'half': 'top'})
             if k < len(t.topped):                     # the things on it, one a block from its first end
                 top = t.topped[k]
-                out[(px, y + 1, pz)] = (top, {'wall': '-y', **({'item': t.holding} if t.holding else {})}
+                out[(px, y + 1, pz)] = (top, {'wall': '-y', **({'item': _held(t, px - x, pz - z, wide)}
+                                                                if t.holding else {})}
                                         if top == 'item_frame' else {})
             if t.benches:
                 sides = (((0, -1), '-z'), ((0, 1), '+z')) if wide > deep else (((-1, 0), '-x'), ((1, 0), '+x'))
@@ -627,12 +644,15 @@ def thing_cells(w, t, x, y, z, key, fail):
             if t.on:
                 put[(x + i, low - 1, z + j)] = (t.on, {})
             for r in range(t.high):
-                put[(x + i, low + r, z + j)] = (t.block, dict(props, half='lower') if tall else dict(props))
+                put[(x + i, low + r, z + j)] = (t.block, dict(props, half='lower') if tall else
+                                                dict(props, item=_held(t, i, j, wide)) if t.holdings and
+                                                shape == 'item_frame' else dict(props))
                 if tall:
                     put[(x + i, low + r + 1, z + j)] = (t.block, dict(props, half='upper'))
             if t.topped:
                 top = t.topped[k % len(t.topped)]
-                put[(x + i, low + t.high, z + j)] = (top, {'wall': '-y', **({'item': t.holding} if t.holding else {})}
+                put[(x + i, low + t.high, z + j)] = (top, {'wall': '-y', **({'item': _held(t, i, j, wide)}
+                                                                           if t.holding else {})}
                                                      if top == 'item_frame' else {})
                 k += 1
             if t.chain:                               # a chain up from it to whatever is over it

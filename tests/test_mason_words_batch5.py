@@ -5,7 +5,7 @@ quoins over the bands and none on a set-back tier, a band below the
 set-backs, floor lines, solid towers banded at the top with rooms and a
 stair tower, switching-back stairs from a storey, a 2-thick partition with
 a vault door and a floor beyond it, furniture in a patch and in a tower's
-room, and a [house] change in a variant.
+room, frames holding things in turn, and a [house] change in a variant.
 
     python -m pytest -q tests/test_mason_words_batch5.py
 """
@@ -168,6 +168,19 @@ class VaultsAndFurniture(unittest.TestCase):
                              for i in range(3) for j in range(2)), 6)
         x0, _, z0, _ = b.box.tower_rooms[('front right', 1)]
         self.assertEqual(at(b, x0, x.storey_base(1), z0), 'barrel')
+
+    def test_frames_holding_things_in_turn(self):
+        b = compile_text(HOUSE + 'furniture: barrel, 1 from left, 1 from front, 3 long, 2 deep, topped with item frame, '
+                                 'holding arrow then food then paper then wheat then lapis then leather\n')
+        x = b.box
+        got = [b.world.get(x.x0 + 2 + i, 1, x.z0 + 2 + j).props.get('item') for j in range(2) for i in range(3)]
+        self.assertEqual(got, ['arrow', 'food', 'paper', 'wheat', 'lapis', 'leather'])
+
+    def test_frames_in_turn_one_for_each(self):
+        with self.assertRaises(MasonError) as e:
+            compile_text(HOUSE + 'furniture: barrel, 1 from left, 1 from front, 3 long, topped with item frame, '
+                                 'holding arrow then food\n')
+        self.assertIn('one for each', str(e.exception))
 
     def test_a_tower_with_no_room_there(self):
         with self.assertRaises(MasonError):
