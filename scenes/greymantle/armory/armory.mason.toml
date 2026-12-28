@@ -22,7 +22,7 @@ cut = [{x = [2, 3], y = [-1, -1], z = [11, 11]}, {x = [2, 4], y = [-1, -1], z = 
 note = """
 PLOT FRAME: X and Z count from the plot's own corner (16 x 16; the door faces the front,
 -Z, onto its yard; the forge in the back wall). Not placed in ward 1 for now: its last
-proposed spot is plot (3, 0), the corner plot by the NE corner tower (now the stonemason's),
+planned spot is plot (3, 0), the corner plot by the NE corner tower (now the stonemason's),
 turned round so the door faces the ward, into the box X 2688..2701, Z -222..-209.
 Y is world Y (walking level Y 93, ground Y 92). To paste it there: load it with rotation
 CLOCKWISE_180, the box's north-west bottom corner at X 2688, Y 92, Z -222."""
