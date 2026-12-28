@@ -20,358 +20,47 @@ yard:
   lane: {block: gravel, wide: 2}
   fence: {block: oak, along: front}
 
-# x y z from the house's front-left corner (the plot's 4 6); the house's main floor at y 1
+# D1 planting: a bed of tulips and daisies along the front, a bush at each end; a flower or a
+# bush by the side walls
+flowers: {left: 5, front: 3, wide: 6, deep: 1, kinds: [red tulip, oxeye daisy]}
+things:
+  - oak leaves, 4 from left, 3 from front, 2 times, 7 apart
+  - oak leaves, 3 from left, 12 from front, 2 times, 9 apart
+  - azure bluet, 3 from left, 7 from front
+  - cornflower, 3 from left, 10 from front
+  - poppy, 12 from left, 7 from front
+
+# under the whole plot, the stonemason's vault: x z from the plot's front-left corner, its walk 6
+# under the yard (cottage_kit B: the vault under the whole plot)
+vault: 6 deep
+chest walls:
+  - left 4 to 11
+  - back 4 to 11, frames holding potato, beetroot, wheat, carrot, wheat seeds, beetroot seeds
+  - right 5 to 12, frames holding feather, egg, wool white, leather, raw chicken, raw meat
+  - front 3 to 8
+chest spine: 5 from left, 5 to 12 from front
+vault stair: 10 from left, 4 to 10 from front, door on the left
+sorting:
+  - 3 3 facing back
+  - 5 3 facing front, golem on the left
+  - 3 7 facing left, golem on the left
+  - 8 6 facing left
+  - 12 5 facing right, golem on the left
+  - 7 10 facing back, fed from above
+vault lanterns: 3 8, 5 4, 7 7, 9 12, 12 3, 12 9
+
+# one-off blocks no word says, x y z from the house's front-left corner (the plot's 4 6), the main
+# floor at y 1
 blocks:
-# the basement vault: its ring and floors, storage walls of chests and item frames, the copper
-# golems sorting into copper chests, the stair down
-  - deepslate bricks at -4 -9 -6 to 11 -8 -6
-  - deepslate bricks at -4 -9 -5 to -4 -8 9
-  - stone bricks at -3 -9 -5 to 4 -9 -5
-  - deepslate bricks at 11 -9 -5 to 11 -8 9
-  - stone bricks at -3 -9 -4 to 3 -9 -4
-  - stone bricks at -3 -9 -3 to -2 -9 8
-  - stone bricks at 9 -9 -1 to 10 -9 8
-  - stone bricks at -1 -9 7 to 8 -9 8
-  - deepslate bricks at -3 -9 9 to 10 -8 9
-  - polished deepslate at -3 -8 -5 to 4 -8 -5
-  - stone bricks at 5 -8 -5 to 10 -8 -2
-  - polished deepslate at -3 -8 -4 to -3 -8 8
-  - polished diorite at -2 -8 -4 to 3 -8 -4
-  - stone bricks at 4 -8 -4 to 4 -8 6
-  - polished diorite at -2 -8 -3 to -2 -8 7
-  - stone bricks at -1 -8 -3 to 3 -8 6
-  - stone bricks at 5 -8 -1 to 8 -8 6
-  - polished diorite at 9 -8 -1 to 9 -8 7
-  - polished deepslate at 10 -8 -1 to 10 -8 8
-  - polished diorite at -1 -8 7 to 8 -8 7
-  - polished deepslate at -2 -8 8 to 9 -8 8
-  - deepslate tiles at -3 -7 -5 to -2 -3 -5
-  - chest at -1 -7 -5 to 0 -5 -5, facing back
-  - deepslate tiles at 1 -7 -5 to 1 -3 -5
-  - chest at 2 -7 -5 to 3 -5 -5, facing back
-  - deepslate tiles at 4 -7 -5 to 4 -3 -5
-  - polished deepslate at 5 -7 -5 to 10 -7 -2
-  - deepslate tiles at -3 -7 -4 to -3 -3 -3
-  - air at -2 -7 -4 to -1 -7 -4
-  - item frame at 0 -7 -4, wall -z
-  - polished diorite stairs at 1 -7 -4, facing back
-  - air at 2 -7 -4
-  - item frame at 3 -7 -4, wall -z
-  - polished deepslate at 4 -7 -4 to 4 -7 6
-  - air at -2 -7 -3
-  - polished deepslate at -1 -7 -3 to 3 -7 6
-  - chest at -3 -7 -2 to -3 -5 -1, facing right
-  - item frame at -2 -7 -2, wall -x
-  - air at -2 -7 -1 to -2 -7 0
-  - polished deepslate at 5 -7 -1 to 8 -7 6
-  - air at 9 -7 -1
-  - chest at 10 -7 -1 to 10 -5 0, facing left
-  - deepslate tiles at -3 -7 0 to -3 -3 0
-  - item frame at 9 -7 0, wall +x
-  - chest at -3 -7 1 to -3 -5 2, facing right
-  - item frame at -2 -7 1, wall -x
-  - air at 9 -7 1 to 9 -7 2
-  - deepslate tiles at 10 -7 1 to 10 -3 1
-  - air at -2 -7 2
-  - chest at 10 -7 2 to 10 -5 3, facing left
-  - deepslate tiles at -3 -7 3 to -3 -3 3
-  - polished diorite stairs at -2 -7 3, facing right
-  - item frame at 9 -7 3, wall +x
-  - chest at -3 -7 4 to -3 -5 5, facing right
-  - item frame at -2 -7 4, wall -x
-  - polished diorite stairs at 9 -7 4, facing left
-  - deepslate tiles at 10 -7 4 to 10 -3 4
-  - air at -2 -7 5 to -2 -7 7
-  - air at 9 -7 5
-  - chest at 10 -7 5 to 10 -5 6, facing left
-  - deepslate tiles at -3 -7 6 to -3 -3 8
-  - item frame at 9 -7 6, wall +x
-  - air at -1 -7 7
-  - item frame at 0 -7 7, item sugar, wall +z
-  - air at 1 -7 7 to 2 -7 7
-  - item frame at 3 -7 7, item pumpkin_seeds, wall +z
-  - air at 4 -7 7
-  - polished diorite stairs at 5 -7 7, facing front
-  - item frame at 6 -7 7, item paper, wall +z
-  - air at 7 -7 7 to 9 -7 7
-  - deepslate tiles at 10 -7 7 to 10 -3 8
-  - deepslate tiles at -2 -7 8 to -1 -3 8
-  - chest at 0 -7 8 to 1 -5 8, facing front
-  - deepslate tiles at 2 -7 8 to 2 -3 8
-  - chest at 3 -7 8 to 4 -5 8, facing front
-  - deepslate tiles at 5 -7 8 to 5 -3 8
-  - chest at 6 -7 8 to 7 -5 8, facing front
-  - deepslate tiles at 8 -7 8 to 9 -3 8
-  - deepslate tiles at -4 -6 -6 to 11 -6 -6
-  - deepslate tiles at -4 -6 -5 to -4 -6 9
-  - deepslate tiles at 5 -6 -5 to 7 -6 -4
+  # the vault's drop-off in its front-right corner: a chest fed by a hopper either side, with the
+  # barrel and hay bale beside it (a corner of odd stores, not a run)
   - hopper at 8 -6 -5, facing right
   - chest at 9 -6 -5, facing back
   - hopper at 10 -6 -5, facing left
-  - deepslate tiles at 11 -6 -5 to 11 -6 9
-  - copper chest at -1 -6 -3, facing back
-  - copper chest at 1 -6 -3, facing front
-  - copper golem at 2 -6 -3, facing front
-  - iron door at 5 -6 -3, facing right, half lower, hinge left
-  - deepslate tiles at 7 -6 -3 to 7 -6 5
-  - item frame at 9 -6 -3, item shears, wall +x
   - barrel at 10 -6 -3 to 10 -5 -3
-  - copper golem at -1 -6 -2, facing back
-  - deepslate tiles at 5 -6 -2 to 5 -6 5
-  - polished diorite stairs at 6 -6 -2, facing back
   - hay block at 10 -6 -2 to 10 -5 -2, axis y
-  - chest at 0 -6 -1 to 0 -5 0, facing left
-  - deepslate bricks at 1 -6 -1 to 1 -5 6
-  - chest at 2 -6 -1 to 2 -5 0, facing right
-  - deepslate bricks at 6 -6 -1 to 6 -6 4
-  - copper chest at 8 -6 -1, facing right
-  - copper golem at -1 -6 0, facing left
-  - copper golem at 3 -6 0, facing left
-  - copper chest at 4 -6 0, facing left
-  - copper golem at 8 -6 0, facing right
-  - copper chest at -1 -6 1, facing left
-  - deepslate tiles at 0 -6 1 to 0 -4 1
-  - deepslate tiles at 2 -6 1 to 2 -4 1
-  - chest at 0 -6 2 to 0 -5 3, facing left
-  - chest at 2 -6 2 to 2 -5 3, facing right
-  - deepslate tiles at 0 -6 4 to 0 -4 4
-  - deepslate tiles at 2 -6 4 to 2 -4 4
-  - copper chest at 3 -6 4, facing back
-  - chest at 0 -6 5 to 0 -5 6, facing left
-  - chest at 2 -6 5 to 2 -5 6, facing right
-  - copper golem at 3 -6 5, facing back
-  - deepslate tiles at 6 -6 5
-  - deepslate tiles at -3 -6 9 to 10 -6 9
-  - deepslate bricks at 5 -5 -5 to 7 -5 -4
-  - composter at 8 -5 -5, fill compost, level 3
-  - composter at 10 -5 -5, fill compost, level 3
-  - iron door at 5 -5 -3, facing right, half upper, hinge left
-  - deepslate bricks at 7 -5 -3 to 7 -5 5
-  - item frame at 9 -5 -3, item wheat, wall +x
-  - deepslate bricks at 5 -5 -2 to 5 -5 5
-  - polished diorite stairs at 6 -5 -1, facing back
-  - deepslate bricks at 6 -5 0 to 6 -5 5
-  - hopper at 3 -5 4 to 3 0 4, facing -y
-  - polished diorite at -3 -4 -6 to 10 -4 -6
-  - polished diorite at -4 -4 -5 to -4 -4 8
-  - item frame at -1 -4 -5 to 0 -4 -5, wall -z
-  - item frame at 2 -4 -5 to 3 -4 -5, wall -z
-  - polished diorite at 5 -4 -5 to 5 -4 5
-  - deepslate bricks at 6 -4 -5 to 6 -3 -4
-  - polished diorite at 7 -4 -5 to 7 -4 5
-  - hopper at 8 -4 -5, facing down
-  - item frame at 9 -4 -5, item bone_meal, wall -z
-  - hopper at 10 -4 -5, facing down
-  - polished diorite at 11 -4 -5 to 11 -4 8
-  - polished blackstone button at 4 -4 -3, facing right
-  - polished blackstone button at 6 -4 -3, facing front
-  - item frame at 10 -4 -3, item axe, wall +x
-  - item frame at -3 -4 -2 to -3 -4 -1, wall -x
-  - item frame at 10 -4 -2, item pickaxe, wall +x
-  - item frame at 0 -4 -1 to 0 -4 0, wall +x
-  - polished diorite at 1 -4 -1 to 1 -4 6
-  - item frame at 2 -4 -1 to 2 -4 0, wall -x
-  - item frame at 10 -4 -1, item feather, wall +x
-  - polished diorite stairs at 6 -4 0, facing back
-  - item frame at 10 -4 0, item egg, wall +x
-  - item frame at -3 -4 1 to -3 -4 2, wall -x
-  - deepslate bricks at 6 -4 1 to 6 -4 4
-  - item frame at 0 -4 2 to 0 -4 3, wall +x
-  - item frame at 2 -4 2 to 2 -4 3, wall -x
-  - item frame at 10 -4 2, item wool_white, wall +x
-  - item frame at 10 -4 3, item leather, wall +x
-  - item frame at -3 -4 4 to -3 -4 5, wall -x
-  - item frame at 0 -4 5 to 0 -4 6, wall +x
-  - item frame at 2 -4 5 to 2 -4 6, wall -x
-  - polished diorite at 6 -4 5
-  - item frame at 10 -4 5, item raw_chicken, wall +x
-  - item frame at 10 -4 6, item raw_meat, wall +x
-  - item frame at 0 -4 8, item potato, wall +z
-  - item frame at 1 -4 8, item beetroot, wall +z
-  - item frame at 3 -4 8, item wheat, wall +z
-  - item frame at 4 -4 8, item carrot, wall +z
-  - item frame at 6 -4 8, item wheat_seeds, wall +z
-  - item frame at 7 -4 8, item beetroot_seeds, wall +z
-  - polished diorite at -3 -4 9 to 10 -4 9
-  - deepslate tiles at -3 -3 -6 to 10 -3 -6
-  - deepslate tiles at -4 -3 -5 to -4 -3 8
-  - deepslate tiles at 5 -3 -5 to 5 -3 5
-  - deepslate tiles at 7 -3 -5 to 7 -3 5
-  - barrel at 8 -3 -5
-  - barrel at 10 -3 -5
-  - deepslate tiles at 11 -3 -5 to 11 -3 8
-  - lantern at 6 -3 -3, hanging
-  - lantern at 8 -3 -3, hanging
-  - item frame at 10 -3 -3, item shovel, wall +x
-  - lantern at 1 -3 -2, hanging
-  - item frame at 10 -3 -2, item hoe, wall +x
-  - lantern at 3 -3 1, hanging
-  - polished diorite stairs at 6 -3 1, facing back
-  - lantern at -1 -3 2, hanging
-  - deepslate bricks at 6 -3 2 to 6 -3 4
-  - lantern at 8 -3 3, hanging
-  - deepslate tiles at 6 -3 5
-  - lantern at 5 -3 6, hanging
-  - deepslate tiles at -3 -3 9 to 10 -3 9
-# the vault's ceiling under the yard, the yard's ground over it
-  - stone bricks at -3 -2 -5 to 10 -2 -2
-  - stone bricks at -3 -2 -1 to 5 -2 3
-  - stone bricks at 7 -2 -1 to 10 -2 8
-  - polished diorite stairs at 6 -2 2, facing back
-  - deepslate bricks at 6 -2 3 to 6 -2 4
-  - stone bricks at -3 -2 4 to 2 -2 8
-  - stone bricks at 4 -2 4 to 5 -2 8
-  - stone bricks at 3 -2 5 to 3 -2 8
-  - stone bricks at 6 -2 5 to 6 -2 8
-  - air at 6 -1 0
-  - spruce planks at 1 -1 1 to 5 -1 3
-  - polished diorite stairs at 6 -1 3, facing back
-  - spruce planks at 1 -1 4 to 2 -1 4
-  - spruce planks at 4 -1 4 to 6 -1 4
-# the house: rooms, stairs, trim and the dormers' and chimney's details
-  - air at -2 0 -4
-  - air at 9 0 -4
-  - oak leaves at 0 0 -3
-  - red tulip at 1 0 -3
-  - oxeye daisy at 2 0 -3
-  - oak stairs at 3 0 -3 to 4 0 -3, facing back
-  - oxeye daisy at 5 0 -3
-  - red tulip at 6 0 -3
-  - oak leaves at 7 0 -3
-  - azure bluet at -1 0 1
-  - air at 6 0 1 to 6 0 3
-  - poppy at 8 0 1
-  - cornflower at -1 0 4
-  - spruce stairs at 6 0 4, facing back
-  - oak leaves at -1 0 6
-  - air at 4 0 6
-  - oak leaves at 8 0 6
-  - air at 3 1 -2 to 3 3 -2
-  - oak stairs at 1 1 -1, facing back
-  - oak stairs at 6 1 -1, facing back
-  - stripped spruce log at 0 1 0 to 0 4 0, axis y
-  - stripped spruce log at 2 1 0 to 2 4 0, axis y
-  - stripped spruce log at 6 1 0 to 7 1 0, axis y
-  - cauldron at 1 1 1, fill water, level 3
-  - smoker at 2 1 1, facing back, lit
-  - furnace at 3 1 1, facing back, lit
-  - red carpet at 4 1 1 to 4 1 4
-  - oak fence at 5 1 1
-  - oak slab at -1 1 2 to -1 1 3, half top
-  - stripped spruce log at 0 1 2, axis y
-  - dark oak stairs at 1 1 2, facing left
-  - dark oak slab at 2 1 2 to 2 1 3, half top
-  - dark oak stairs at 3 1 2 to 3 1 3, facing right
+  # the hearth opens to the left only: a brick cheek on its front side, up to the ceiling
   - bricks at 5 1 2 to 5 4 2
-  - stripped spruce log at 7 1 2, axis y
-  - oak slab at 8 1 2 to 8 1 3, half top
-  - campfire at 5 1 3, facing left, lit
-  - stripped spruce log at 0 1 4 to 0 4 5, axis y
-  - spruce stairs at 1 1 4, facing right
-  - crafting table at 2 1 4
-  - barrel at 3 1 4
-  - stripped spruce log at 7 1 4 to 7 4 5, axis y
-  - stripped spruce log at 2 1 5 to 2 4 5, axis y
-  - stripped spruce log at 6 1 5, axis y
-  - oak slab at 1 1 6, half top
-  - oak slab at 3 1 6, half top
-  - oak slab at 6 1 6, half top
-  - oak fence at 2 2 -2 to 2 3 -2
-  - oak trapdoor at 0 2 -1 to 0 3 -1, facing back, half bottom, open
-  - oak trapdoor at 2 2 -1 to 2 3 -1, facing back, half bottom, open
-  - oak trapdoor at 5 2 -1 to 5 3 -1, facing back, half bottom, open
-  - oak trapdoor at 7 2 -1 to 7 3 -1, facing back, half bottom, open
-  - stripped spruce log at 7 2 0 to 7 4 0, axis y
-  - candle at 2 2 2, lit
-  - glass pane at 0 2 3 to 0 3 3
-  - cake at 2 2 3
-  - glass pane at 7 2 3 to 7 3 3
-  - air at 1 2 4 to 1 4 4
-  - spruce stairs at 2 2 4, facing right
-  - item frame at 3 2 4, item wheat, wall -y
-  - glass pane at 1 2 5 to 1 3 5
-  - lantern at 1 3 -1, hanging
-  - lantern at 6 3 -1, hanging
-  - stripped spruce log at 4 3 0 to 4 4 0, axis y
-  - spruce stairs at 3 3 4, facing right
-  - stripped spruce log at 4 3 5 to 4 4 5, axis y
-  - dark oak stairs at -1 4 -2, facing back
-  - dark oak stairs at 8 4 -2, facing back
-  - stripped spruce log at 6 4 0, axis y
-  - lantern at 4 4 1, hanging
-  - stripped spruce log at 0 4 2, axis y
-  - lantern at 2 4 2, hanging
-  - stripped spruce log at 7 4 2, axis y
-  - spruce stairs at 4 4 4, facing right
-  - stripped spruce log at 6 4 5, axis y
-  - dark oak stairs at -1 5 -1 to 8 5 -1, facing back
-  - oak planks at 1 5 1 to 6 5 2
-  - oak planks at 1 5 3 to 4 5 3
-  - oak planks at 6 5 3 to 6 5 4
-  - oak planks at 1 5 4
-  - air at 2 5 4 to 4 5 4
-  - spruce stairs at 5 5 4, facing right
-  - spruce planks at 0 6 -1 to 2 6 -1
-  - spruce planks at 5 6 -1 to 7 6 -1
-  - stripped spruce log at 0 6 0 to 0 7 0, axis y
-  - flower pot at 1 6 0, plant red_tulip
-  - stripped spruce log at 2 6 0 to 2 7 0, axis y
-  - stripped spruce log at 4 6 0 to 4 7 0, axis y
-  - flower pot at 6 6 0, plant cornflower
-  - stripped spruce log at 7 6 0 to 7 7 0, axis y
-  - red bed at 1 6 1, facing left, part head
-  - red bed at 2 6 1, facing left, part foot
-  - blue bed at 3 6 1, facing right, part foot
-  - blue bed at 4 6 1, facing right, part head
-  - red bed at 5 6 1, facing right, part foot
-  - red bed at 6 6 1, facing right, part head
-  - glass pane at 0 6 2 to 0 6 3
-  - red carpet at 1 6 2 to 6 6 2
-  - glass pane at 7 6 2 to 7 6 3
-  - dark oak slab at 1 6 3, half top
-  - oak fence at 2 6 3 to 4 6 3
-  - stripped spruce log at 0 6 4 to 0 7 5, axis y
-  - bookshelf at 1 6 4
-  - stripped spruce log at 7 6 4 to 7 7 5, axis y
-  - stripped spruce log at 2 6 5 to 2 7 5, axis y
-  - stripped spruce log at 4 6 5 to 4 7 5, axis y
-  - stripped spruce log at 6 6 5 to 6 7 5, axis y
-  - spruce planks at 0 7 -1 to 0 8 -1
-  - glass pane at 1 7 -1 to 1 8 -1
-  - spruce planks at 2 7 -1 to 2 8 -1
-  - spruce planks at 5 7 -1 to 5 8 -1
-  - glass pane at 6 7 -1 to 6 8 -1
-  - spruce planks at 7 7 -1 to 7 8 -1
-  - air at 1 7 0 to 1 8 0
-  - air at 6 7 0 to 6 8 0
-  - glass pane at 0 7 2
-  - glass pane at 7 7 2
-  - candle at 1 7 3, lit
-  - air at 2 8 2 to 2 9 2
-  - air at 5 8 2 to 5 9 2
-  - spruce planks at 0 8 3
-  - spruce planks at 7 8 3
-  - dark oak stairs at 0 9 -2, facing right
-  - dark oak planks at 1 9 -2
-  - dark oak stairs at 2 9 -2, facing left
-  - dark oak stairs at 5 9 -2, facing right
-  - dark oak planks at 6 9 -2
-  - dark oak stairs at 7 9 -2, facing left
-  - spruce planks at 1 9 -1
-  - spruce planks at 6 9 -1
-  - dark oak planks at 1 9 0
-  - dark oak planks at 6 9 0
-  - air at 1 9 2
-  - lantern at 3 9 2, hanging
-  - air at 6 9 2
-  - lantern at 6 9 3, hanging
-  - dark oak slab at 1 10 -2
-  - dark oak slab at 6 10 -2
-  - dark oak trapdoor at 5 13 2, facing back, half bottom, open
-  - dark oak trapdoor at 4 13 3, facing right, half bottom, open
-  - campfire at 5 13 3, facing front, lit
-  - dark oak trapdoor at 6 13 3, facing left, half bottom, open
-  - dark oak trapdoor at 5 13 4, facing front, half bottom, open
 
 buildings:
   - name: house
@@ -380,8 +69,6 @@ buildings:
     box: {wide: 8, deep: 6, tall: 4, tall upstairs: 2}
     storeys: 2                       # the ground storey and the half storey under the roof
     raised: 1 block on mud bricks    # D1 plinth: mud bricks, main floor one step up
-    # cottage_kit B: 4 clear rows (the vault is under the whole plot)
-    cellar: {tall: 6, under the whole site: yes, block: deepslate bricks}
     # spruce boards, a batten every 2nd column (D1_BATTEN_EVERY), the girt at y 5 (D1_GIRT_Y), no
     # base course
     walls:
@@ -391,7 +78,7 @@ buildings:
       foot: none
       weathered: no
     corners: stripped spruce logs    # D1 trim: corner posts
-    floor: oak                       # cottage_kit: oak floors
+    floor: oak, oak upstairs         # cottage_kit: oak floors
     doors: {wall: front and back, move: 1 right}   # D1_DOOR_X and D1_BACK_DOOR_X: both at x 8
     # D1_PORCH: birch deck, dark oak shed roof (eave y 4), oak fence posts and rails
     porch:
@@ -406,10 +93,44 @@ buildings:
     windows:
       per wall: 2
       tall: 2
-      back: [3, 6]
-      each side upstairs: 1
+      back: [1, 6]
+      left: [3]
+      right: [3]
+      left upstairs: [2]
+      right upstairs: [2]
+      wide upstairs: 2
+      tall upstairs: 2
+      shutters: oak at the front     # D1 trim: open oak shutters beside the front windows
+      sills: oak slab at the sides and back
     # D1_ROOF_BASE: 45 degrees, ridge side to side at y 10
     roof: {style: gable, block: dark oak, steep: no}
-    dormers: 2 at the front          # D1_DORMERS: x 4..6 and 9..11, windows y 7..8
+    dormers: 2 at the front, standing out   # D1_DORMERS: x 4..6 and 9..11, windows y 7..8
     # D1_CHIMNEY: a brick stack at (9, 9) through the back slope; the hearth in its foot
-    chimney: {inside: yes, where: back right, block: bricks, hearth: yes}
+    chimney: {inside: yes, where: back right, block: bricks, hearth: yes, campfire: dark oak}
+    stairs: spruce, over the door    # D1 stairs: up along the back wall, over the back door
+    # the rooms, from the inside of the left and front walls: the kitchen along the front, the
+    # dining table and the hearth's brick hood, the crafting corner under the stairs; upstairs three
+    # beds, a rail round the stair opening, a reading corner
+    furniture:
+      - water cauldron, 0 from left, 0 from front
+      - smoker, 1 from left, 0 from front, facing back, lit
+      - furnace, 2 from left, 0 from front, facing back, lit
+      - red carpet, 3 from left, 0 from front, 4 deep
+      - oak fence, 4 from left, 0 from front
+      - dark oak stairs, 0 from left, 1 from front, facing left
+      - counter, dark oak slab, 1 from left, 1 from front, 2 deep, topped with candle and cake
+      - dark oak stairs, 2 from left, 1 from front, 2 deep, facing right
+      - crafting table, 1 from left, 3 from front
+      - barrel, 2 from left, 3 from front
+      - lantern, 3 from left, 0 from front
+      - lantern, 1 from left, 1 from front
+      - red bed, 0 from left, 0 from front, facing left, upstairs
+      - blue bed, 2 from left, 0 from front, facing right, upstairs
+      - red bed, 4 from left, 0 from front, facing right, upstairs
+      - red carpet, 0 from left, 1 from front, 6 long, upstairs
+      - dark oak slab, 0 from left, 2 from front, upstairs
+      - candle, 0 from left, 2 from front, floor +1, lit, upstairs
+      - oak fence, 1 from left, 2 from front, 3 long, upstairs
+      - bookshelf, 0 from left, 3 from front, upstairs
+      - lantern, 2 from left, 1 from front, upstairs
+      - lantern, 5 from left, 2 from front, upstairs

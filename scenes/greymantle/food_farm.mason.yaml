@@ -8,19 +8,24 @@
 # (plan D), named on each line.
 site: 3x1 chunks                     # FARM_W 48, FARM_D 16: the 1 x 3 chunk strip
 yard:                                # FENCE_Z 1, FENCE_X 1; GATE_X 23..24
-  block: gravel
-  label: "Yard: dirt-path walks, a block in from the edge"
+  block: grass
+  label: "Yard: grass, a gravel lane along the front and left, the fence on it"
+  lane: {block: gravel, wide: 2, along: front and left}
   in from the edge: 1
   fence: {block: oak, along: front and left}
   gate: 2 wide
   left: 23
-# PLOT_W 2, PLOT_L 8, PLOT_Z 4..11; COLS, PLOTS in order (the dye flowers and the cocoa posts set below)
+  gate posts: oak fence
+  gate lanterns: yes
+# PLOT_W 2, PLOT_L 8, PLOT_Z 4..11; COLS, PLOTS in order: the dye flowers a mix in turn, the
+# mushrooms red and brown, a walk before the bamboo's channel
 plots:
   wide: 2
   deep: 8
   left: 3
   front: 4
   path every: 4
+  cane water: yes                    # the sugar cane plot has water on its outer side too
   crops:
     - sugar cane
     - cactus
@@ -32,99 +37,37 @@ plots:
     - pitcher plant
     - pumpkins
     - melons
-    - poppy
+    - red tulip + blue orchid + poppy + dandelion + cornflower + allium + azure bluet + oxeye daisy
     - nether wart
-    - mushrooms
+    - red mushroom + brown mushroom
     - cocoa
+    - path
     - bamboo
-# the walks, the channels and the beds as the farm has them: dirt-path walks, a water channel
-# down the west edge and beside the bamboo, the cocoa on jungle posts, the dye flowers, the
-# berry bed and the service bay on the back wall, lanterns on the fence posts; x y z from the
-# site's front-left corner
+# WALK_Z 2..3: the dirt-path walk along the front, in through the gate, and along the back of the
+# middle plots
+paths:
+  wide: 2
+  routes:
+    - across: 2
+    - start: {left: 24, front: 0}
+      then: [2 to the back]
+    - start: {left: 13, front: 12}
+      then: [22 to the right]
+# LAMP_POSTS: a lantern on an oak post at each end of the walks between the plots
+lantern posts:
+  - {left: [13, 24, 35], front: [4, 11]}
+  - {left: [41], front: [4]}
+  - {left: [42], front: [11]}
+# the back: the service bay (composters, a chest, a barrel, a crafting table) and the berry bed
+things:
+  - composter, 3 from left, 13 from front, 2 long
+  - chest, 6 from left, 13 from front, facing front
+  - barrel, 7 from left, 13 from front
+  - crafting table, 8 from left, 13 from front
+  - sweet berry bush, 36 from left, 12 from front, 8 long, 2 times, 1 apart, going back
+# the ground no word lays, x y z from the site's front-left corner: the service bay's floor of
+# coarse dirt (planks under the composters) and the berry bed's dirt, at the back
 blocks:
-  - dirt path at 23 -1 0 to 24 -1 3
-  - grass block at 46 -1 0 to 47 -1 15
-  - dirt path at 2 -1 2 to 22 -1 3
-  - dirt path at 25 -1 2 to 45 -1 3
-  - water at 2 -1 4 to 2 -1 11
-  - dirt path at 41 -1 4 to 42 -1 11
-  - water at 43 -1 4 to 43 -1 11
-  - dirt at 44 -1 4 to 45 -1 11
-  - dirt path at 2 -1 12 to 2 -1 13
-  - coarse dirt at 3 -1 12 to 12 -1 12
-  - dirt path at 13 -1 12 to 35 -1 13
-  - dirt at 36 -1 12 to 43 -1 13
-  - grass block at 44 -1 12 to 45 -1 15
+  - coarse dirt at 3 -1 12 to 12 -1 13
   - oak planks at 3 -1 13 to 4 -1 13
-  - coarse dirt at 5 -1 13 to 12 -1 13
-  - grass block at 0 -1 14 to 43 -1 15
-  - oak fence gate at 23 0 1 to 24 0 1, axis x, facing front
-  - air at 46 0 1
-  - oak fence at 13 0 4 to 13 1 4
-  - oak fence at 24 0 4 to 24 1 4
-  - red tulip at 30 0 4
-  - blue orchid at 31 0 4
-  - oak fence at 35 0 4 to 35 1 4
-  - brown mushroom at 37 0 4
-  - cocoa at 39 0 4 to 39 2 4, age 2, facing back
-  - air at 40 0 4
-  - oak fence at 41 0 4 to 41 1 4
-  - air at 42 0 4 to 43 7 10
-  - bamboo at 44 0 4 to 45 7 11
-  - dandelion at 31 0 5
-  - brown mushroom at 36 0 5
-  - jungle log at 39 0 5 to 39 2 5
-  - cocoa at 40 0 5 to 40 2 5, age 2, facing back
-  - cornflower at 30 0 6
-  - allium at 31 0 6
-  - brown mushroom at 37 0 6
-  - cocoa at 39 0 6 to 39 2 6, age 2, facing front
-  - jungle log at 40 0 6 to 40 2 6
-  - azure bluet at 30 0 7
-  - oxeye daisy at 31 0 7
-  - brown mushroom at 36 0 7
-  - air at 39 0 7
-  - cocoa at 40 0 7 to 40 2 7, age 2, facing front
-  - red tulip at 30 0 8
-  - blue orchid at 31 0 8
-  - brown mushroom at 37 0 8
-  - cocoa at 39 0 8 to 39 2 8, age 2, facing back
-  - air at 40 0 8
-  - dandelion at 31 0 9
-  - brown mushroom at 36 0 9
-  - jungle log at 39 0 9 to 39 2 9
-  - cocoa at 40 0 9 to 40 2 9, age 2, facing back
-  - cornflower at 30 0 10
-  - allium at 31 0 10
-  - brown mushroom at 37 0 10
-  - cocoa at 39 0 10 to 39 2 10, age 2, facing front
-  - jungle log at 40 0 10 to 40 2 10
-  - oak fence at 13 0 11 to 13 1 11
-  - oak fence at 24 0 11 to 24 1 11
-  - azure bluet at 30 0 11
-  - oxeye daisy at 31 0 11
-  - oak fence at 35 0 11 to 35 1 11
-  - brown mushroom at 36 0 11
-  - air at 39 0 11
-  - cocoa at 40 0 11 to 40 2 11, age 2, facing front
-  - oak fence at 42 0 11 to 42 1 11
-  - air at 43 0 11 to 43 7 11
-  - sweet berry bush at 36 0 12 to 43 0 13
-  - composter at 3 0 13 to 4 0 13
-  - chest at 6 0 13, facing front
-  - barrel at 7 0 13
-  - crafting table at 8 0 13
-  - air at 1 0 14
-  - oak fence at 22 1 1
-  - oak fence at 25 1 1
-  - lantern at 22 2 1
-  - lantern at 25 2 1
-  - lantern at 13 2 4
-  - lantern at 24 2 4
-  - lantern at 35 2 4
-  - lantern at 41 2 4
-  - lantern at 13 2 11
-  - lantern at 24 2 11
-  - lantern at 35 2 11
-  - lantern at 42 2 11
-  - air at 42 3 11 to 42 7 11
+  - dirt at 36 -1 12 to 43 -1 13

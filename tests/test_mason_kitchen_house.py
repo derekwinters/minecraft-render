@@ -110,7 +110,7 @@ class MasonKitchenHouse(unittest.TestCase):
     def test_the_kitchen_and_the_loft(self):
         names = lambda y: {blk.name for (x, yy, z), blk in self.b.world.items()   # noqa: E731
                            if yy == y and X0 < x < X1 and Z0 < z < Z1}
-        self.assertTrue({'smoker', 'hopper', 'chest', 'spruce_stairs', 'cauldron', 'barrel'} <= names(0) | names(1))
+        self.assertTrue({'smoker', 'hopper', 'chest', 'spruce_stairs', 'water_cauldron', 'barrel'} <= names(0) | names(1))
         self.assertTrue({'red_bed', 'dark_oak_door', 'hay_block', 'barrel', 'chest'} <= names(6))   # the worker room and the stores
 
     def test_the_yard(self):

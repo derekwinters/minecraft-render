@@ -57,7 +57,8 @@ class MasonCottage(unittest.TestCase):
         self.assertTrue(b.chimney.back and b.chimney.right and b.chimney.inside and b.chimney.hearth)
         self.assertEqual((b.chimney.x, b.chimney.z), S.D1_CHIMNEY)       # the Python stack, through the back slope
         self.assertEqual(b.world.get(*S.D1_CHIMNEY[:1], S.F, S.D1_CHIMNEY[1]).name, 'campfire')
-        self.assertTrue(b.box.cellar and b.box.cellar_whole)                # the vault under the whole plot
+        self.assertEqual(b.vault.deep, 6)                                   # the vault under the whole plot
+        self.assertEqual(b.world.get(3, -6, 3).name, 'copper_chest')          # a sorting chest on its walk
         self.assertEqual(b.theme, 'greymantle')
         self.assertFalse(b.box.weathered)
         self.assertEqual((b.box.walls, b.door.block, b.windows.block), ('spruce_planks', 'dark_oak_door', 'glass_pane'))

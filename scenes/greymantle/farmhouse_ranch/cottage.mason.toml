@@ -35,6 +35,7 @@ north-west corner; the front door faces north (-Z). Y is world Y: walking level 
 camera = "iso back-right"
 clip = {z = ["", 8]}
 title = "the house cut in half (z 8) over the whole-plot vault"
+labels = false                   # the sidecar's own labels below, not every furniture line
 
 # the cellar stair down the east column, x 10, seen from the right
 [cuts.section_stairs]
@@ -99,6 +100,30 @@ text = "Copper golems: sorting into copper chests"
 at = [7.5, -5, 6.5]
 side = "right"
 views = ["cutaway_cellar"]
+
+[[labels]]
+text = "Storage vault: chest walls and a chest spine"
+at = [1.5, -5, 6.5]
+side = "left"
+views = ["cutaway_vault"]
+
+[[labels]]
+text = "Vault stair: down to the iron door"
+at = [10.5, -3, 7.5]
+side = "right"
+views = ["cutaway_vault"]
+
+[[labels]]
+text = "Kitchen: smoker, furnace, counter"
+at = [6.5, 2, 7.5]
+side = "right"
+views = ["cutaway_vault"]
+
+[[labels]]
+text = "Beds: three, under the roof"
+at = [7.5, 6.5, 7.5]
+side = "left"
+views = ["cutaway_vault"]
 
 # the rooms (site frame), on the storey plans and cutaways
 [[labels]]

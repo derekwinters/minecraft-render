@@ -13,99 +13,33 @@ site: 1x2 chunks                     # the module: plots (0, 0) + (1, 0), 16 x 3
 # stable's own
 yard:
   block: grass
+  worn: coarse dirt                  # trodden patches across the paddock
   in from the edge: 2
   fence: {block: oak, along: front and left}
   gate: 2 wide
   left: 9
+  gate posts: oak fence 1 tall
+  gate lanterns: yes
 trees:
     # the paddock's shade oaks (styles/greymantle.json stable_paddock "trees": (6, 17, 3))
   - {kind: oak, left: 6, front: 17, seed: 3}
     # and (10, 9, 5): castlekit parts.tree, its trunk 4 to 6 by the seed
   - {kind: oak, left: 10, front: 9, seed: 5}
-# the stalls, the tack corner, the loft's hay and the paddock's hay rack, trough and lanterns,
-# x y z from the range's front-left corner (the module's 2 23); the paddock is in front, z < 0
+# the paddock, x z from the module's front-left corner: a hay rack under a slab roof at the front,
+# a trough of water cauldrons on the right, a lantern on the fence's corner post, three horses out
+lantern posts: {left: [2], front: [2]}
+things:
+  - hay rack, spruce, 4 from left, 3 from front, 5 long
+  - water cauldron, 13 from left, 14 from front, 3 deep
+  - horse, 4 from left, 13 from front, facing back
+  - horse, 9 from left, 21 from front, facing left
+  - horse, 11 from left, 15 from front, facing right
+# one-off blocks no word says, x y z from the range's front-left corner (the module's 2 23)
 blocks:
-  # the paddock's trodden patches of coarse dirt, worn in front of the stalls
-  - coarse dirt at 3 -1 -20
-  - coarse dirt at 1 -1 -19
-  - coarse dirt at 10 -1 -18
-  - coarse dirt at 8 -1 -17
-  - coarse dirt at 6 -1 -16
-  - coarse dirt at 4 -1 -15
-  - coarse dirt at 2 -1 -14
-  - coarse dirt at 11 -1 -13
-  - coarse dirt at 9 -1 -12
-  - coarse dirt at 7 -1 -11
-  - coarse dirt at 5 -1 -10
-  - coarse dirt at 3 -1 -9
-  - coarse dirt at 10 -1 -9 to 10 -1 -7
-  - coarse dirt at 1 -1 -8
-  - coarse dirt at 8 -1 -6
-  - coarse dirt at 6 -1 -5
-  - coarse dirt at 4 -1 -4
-  - coarse dirt at 2 -1 -3 to 2 -1 -1
-  - coarse dirt at 1 -1 -2 to 1 -1 -1
-  - coarse dirt at 3 -1 -2 to 11 -1 -1
-  - grass block at 0 -1 0 to 0 -1 4
-  - grass block at 11 -1 0 to 11 -1 4
-  - coarse dirt at 3 -1 1 to 4 -1 3
-  - coarse dirt at 6 -1 1 to 7 -1 3
-  - coarse dirt at 9 -1 1 to 10 -1 3
-  - grass block at 1 -1 4 to 10 -1 4
-  - oak fence gate at 7 0 -21 to 8 0 -21, facing back
-  - spruce fence at 2 0 -20 to 2 1 -20
-  - hay block at 3 0 -20 to 5 0 -20
-  - spruce fence at 6 0 -20 to 6 1 -20
-  - cauldron at 11 0 -9 to 11 0 -7, fill water, level 3
-  - dark oak door at 1 0 0, facing front, half lower, hinge left
-  - spruce fence gate at 3 0 0 to 4 0 0, facing front
-  - spruce fence gate at 6 0 0 to 7 0 0, facing front
-  - spruce fence gate at 9 0 0 to 10 0 0, facing front
-  - ladder at 1 0 1 to 1 3 1, wall -x
-  - spruce planks at 2 0 1 to 2 2 3
-  - spruce fence at 5 0 1 to 5 0 3
-  - spruce fence at 8 0 1 to 8 0 3
-  - chest at 1 0 3, facing front
-  - hay block at 3 0 3
-  - cauldron at 4 0 3, fill water, level 3
-  - hay block at 6 0 3
-  - cauldron at 7 0 3, fill water, level 3
-  - hay block at 9 0 3
-  - cauldron at 10 0 3, fill water, level 3
-  - lantern at 0 1 -21
-  - lantern at 6 1 -21
-  - lantern at 9 1 -21
+  - coarse dirt at 1 -1 -2 to 11 -1 -1          # the apron trodden bare in front of the stalls
+  - dark oak door at 1 0 0, facing front, half lower, hinge left   # the tack room's door, in the open front
   - dark oak door at 1 1 0, facing front, half upper, hinge left
-  - barrel at 1 1 3
-  - spruce slab at 2 2 -20 to 6 2 -20
-  - lantern at 4 2 1, hanging
-  - lantern at 7 2 1, hanging
-  - lantern at 10 2 1, hanging
-  - lantern at 1 2 2, hanging
-  - air at 1 2 3
-  - spruce planks at 1 3 0 to 1 4 0
-  - spruce planks at 3 3 0 to 4 4 0
-  - spruce planks at 6 3 0 to 7 4 0
-  - spruce planks at 9 3 0 to 10 4 0
-  - spruce planks at 1 3 3
-  - spruce fence gate at 0 4 2, facing left
-  - hay block at 3 4 2 to 3 4 3
-  - hay block at 7 4 2 to 7 4 3
-  - hay block at 2 4 3
-  - hay block at 4 4 3 to 6 4 3
-  - hay block at 8 4 3 to 10 4 3
-  - air at 0 5 2
-  - hay block at 4 5 3
-  - hay block at 7 5 3
-  - hay block at 10 5 3
-  - deepslate tiles at 0 7 2 to 11 7 2
-  # the horses, two in their stalls and three out in the paddock, and the armour stand in the tack corner
-  - horse at 3 0 1, facing front
-  - horse at 9 0 1, facing front
-  - armor stand at 1 0 2, facing front
-  - horse at 2 0 -10, facing back
-  - horse at 7 0 -2, facing left
-  - horse at 9 0 -8, facing right
+  - spruce fence gate at 0 4 2, facing left     # the loft's hay door in the left gable
 
 buildings:
   - name: house
@@ -120,9 +54,25 @@ buildings:
       open: at the front
       posts: {block: spruce log, every: 3, where: from the right in the open front}
     corners: stone bricks            # the end walls run round the corners: no posts
-    floor: {block: smooth stone, upstairs: spruce}   # paving; the loft's timber planks
+    floor: {block: smooth stone, upstairs: spruce, inside the walls: yes}   # paving; the loft's timber planks
     # a small window per stall in the back wall over its first block, x 5, 8, 11 (step 120), y 1
     windows: back at 3, 6 and 9
     # a low slate gable, ridge along x at y 7; eave_front: the front eave a block out over the stall
     # gates, the back eave and the verges flush
-    roof: {style: gable, steep: no, flush: at the back and sides}
+    roof: {style: gable, steep: no, flush: at the back and sides, full ridge: yes}
+    ladder: front left               # up to the loft beside the tack room's door
+    # three stalls of 2, spruce fences between, a gate to each in the open front, hay and water at
+    # the back, the floor coarse dirt; the tack room walled off at the left
+    stalls: 3, 2 wide, 2 from left, on coarse dirt
+    partition: 1 from left, spruce planks, no doorway
+    furniture:
+      - chest, 0 from left, 2 from front, facing front
+      - barrel, 0 from left, 2 from front, floor +1
+      - lantern, 0 from left, 1 from front
+      - armor stand, 0 from left, 1 from front, facing front
+      - horse, 2 from left, 0 from front, facing front
+      - horse, 8 from left, 0 from front, facing front
+      - hay block, 1 from left, 2 from front, 9 long, upstairs
+      - hay block, 2 from left, 1 from front, upstairs
+      - hay block, 6 from left, 1 from front, upstairs
+      - hay block, 3 from left, 2 from front, floor +1, 3 times, 3 apart, upstairs

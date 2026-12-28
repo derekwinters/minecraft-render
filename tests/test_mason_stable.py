@@ -51,7 +51,7 @@ class MasonStable(unittest.TestCase):
         for sx in (3, 6, 9):                                   # a gate pair, hay and water in each stall
             self.assertEqual({w.get(x0 + sx + i, 0, z0).name for i in (0, 1)}, {'spruce_fence_gate'})
             self.assertEqual(w.get(x0 + sx, 0, z0 + 3).name, 'hay_block')
-            self.assertEqual(w.get(x0 + sx + 1, 0, z0 + 3).name, 'cauldron')
+            self.assertEqual(w.get(x0 + sx + 1, 0, z0 + 3).name, 'water_cauldron')   # the game's filled cauldron
         self.assertEqual(w.get(x0 + 1, 0, z0 + 3).name, 'chest')   # the tack corner
         self.assertEqual(sum(blk.name == 'horse' for _, blk in w.items()), 5)
 

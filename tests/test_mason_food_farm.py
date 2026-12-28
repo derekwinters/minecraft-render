@@ -31,7 +31,8 @@ class MasonFoodFarm(unittest.TestCase):
     def test_the_strip(self):
         p = self.b.plots
         self.assertEqual((p.wide, p.deep), (PLOT_W, PLOT_L))
-        self.assertEqual(len(p.crops), 15)
+        self.assertEqual(len(p.crops), 16)                         # 15 crops and a walk
+        self.assertEqual(p.crops.count('path'), 1)
         self.assertEqual((self.b.site.width, self.b.site.depth), (48, 16))
         self.assertEqual({z for cs in p.cells.values() for _, z in cs}, set(range(PLOT_Z[0], PLOT_Z[1] + 1)))
 

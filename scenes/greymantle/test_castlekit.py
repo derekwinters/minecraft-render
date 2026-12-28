@@ -248,10 +248,10 @@ class TestLayers(unittest.TestCase):
             counts[name, old] = len(Model(ME.sub(w, mine), ME.GE.placement()).states)
         # the stable: vision's builder on vision's plots (old), and the Mason module
         # (stable/stable.mason.yaml) the ward stamps on the settled plots (0, 0) + (1, 0)
-        # of wards/v10_ward.json, turned (3 more: its blocks lines' own ground). The
+        # of wards/v10_ward.json, turned (its stalls and paddock in words since Greymantle 96). The
         # stonemason on its settled corner plot (3, 0) (Dec 2026): the pad layer stops at
         # the curtain and the NE corner tower, so fewer blocks than on vision's plot (2,241)
-        self.assertEqual(counts, {('stable', True): 871, ('stable', False): 874,
+        self.assertEqual(counts, {('stable', True): 871, ('stable', False): 873,
                                   ('stonemason', False): 2181})
 
     def test_stonemason_in_the_front_east_corner(self):

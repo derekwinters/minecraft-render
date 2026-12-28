@@ -12,72 +12,20 @@
 # frame, its walking level at y 0.
 theme: greymantle
 site: 1x1 chunks                     # one 16 x 16 plot
-# the odd blocks, x y z from the house's front-left corner (the plot's 2 2)
+# the kitchen yard behind the house, x z from the plot's front-left corner: a vegetable patch of
+# carrots and beetroots in an oak hurdle open at the front, the woodpile and the wash
+garden: 4 wide, 2 deep, 3 from left, 12 from front, carrots, beetroots, oak hurdle along the front and sides, gap 2 from left
+things:
+  - chopping block, 10 from left, 11 from front
+  - log pile, 10 from left, 13 from front, 3 long
+  - log pile, 12 from left, 12 from front
+  - barrel, 13 from left, 12 from front, 2 deep
+  - composter, 13 from left, 11 from front
+  - water cauldron, 9 from left, 13 from front
+# one-off blocks no word says, x y z from the house's front-left corner (the plot's 2 2)
 blocks:
-  - grass block at -1 -1 -1 to 12 -1 -1         # the walls stand on the grass, the paving inside them
-  - grass block at 0 -1 0 to 11 -1 0
-  - grass block at 0 -1 7 to 11 -1 7
-  - grass block at 0 -1 1 to 0 -1 6
-  - grass block at 11 -1 1 to 11 -1 6
-  - stone bricks at 10 -1 3 to 11 -1 4          # the hearth's floor
-  - polished diorite at 2 0 0                   # the window sills
-  - polished diorite at 4 0 0
-  - polished diorite at 6 0 0
-  - polished diorite at 0 0 3 to 0 0 4
-  - polished diorite at 1 0 7
-  - spruce slab at 1 0 2 to 1 0 5, half top     # the counters and the serving table
-  - spruce slab at 3 0 4, half top
-  - spruce slab at 5 0 4, half top
-  - spruce slab at 7 0 2 to 7 0 5, half top
-  - cauldron at 1 0 1, level 3, fill water     # the sink
-  - composter at 10 0 1, level 3, fill compost
-  - cake at 7 1 3
-  - candle at 7 1 4, lit
-  - chest at 4 0 3, facing front                # the smoker column: hoppers feed it, chests take
-  - hopper at 4 0 4, facing front
-  - smoker at 4 1 4, facing front, lit
-  - hopper at 4 2 4, facing down
-  - chest at 4 3 4, facing front
-  - stone bricks at 4 0 5
-  - hopper at 4 1 5, facing front
-  - chest at 4 2 5, facing back
-  - stone bricks at 4 6 1 to 4 7 4              # the loft's worker room, walled off in the front-left corner
-  - stone bricks at 4 8 2 to 4 9 4
-  - stone bricks at 4 10 3 to 4 11 4
-  - stone bricks at 1 6 5 to 4 9 5
-  - dark oak door at 2 6 5, facing back, hinge left, half lower
-  - dark oak door at 2 7 5, facing back, hinge left, half upper
-  - red bed at 1 6 2, facing front, part head
-  - red bed at 1 6 3, facing front, part foot
-  - chest at 1 6 4, facing right
-  - lantern at 1 6 1
-  - hay block at 5 6 1 to 8 6 1                 # the loft's stores
-  - hay block at 6 6 2
-  - barrel at 6 6 6 to 10 6 6
-  - barrel at 10 6 5
-  - deepslate bricks at 10 15 3 to 11 15 4      # the chimney's cap, a fire in a ring of trapdoors
-  - air at 10 16 3
-  - campfire at 11 16 3, lit, facing front
-  - dark oak trapdoor at 11 16 2, facing back, half bottom, open
-  - dark oak trapdoor at 10 16 3, facing right, half bottom, open
-  - dark oak trapdoor at 12 16 3, facing left, half bottom, open
-  - dark oak trapdoor at 11 16 4, facing front, half bottom, open
-  - farmland at 1 -1 10 to 4 -1 11              # the yard: a vegetable patch in a hurdle
-  - carrots at 1 0 10 to 1 0 11
-  - beetroots at 2 0 10 to 2 0 11
-  - carrots at 3 0 10 to 3 0 11
-  - beetroots at 4 0 10 to 4 0 11
-  - oak fence at 0 0 9 to 1 0 9
-  - oak fence at 3 0 9 to 5 0 9
-  - oak fence at 0 0 10 to 0 0 11
-  - oak fence at 5 0 10 to 5 0 11
-  - dirt path at 8 -1 8 to 8 -1 9               # the woodpile and the wash
-  - chopping block at 8 0 9
-  - log pile at 8 0 11 to 10 0 11
-  - log pile at 10 0 10
-  - barrel at 11 0 10 to 11 0 11
-  - composter at 11 0 9, level 3, fill compost
-  - cauldron at 7 0 11, level 3, fill water
+  - stone bricks at 10 -1 3 to 11 -1 4          # the hearth's floor, under the breast and its wall
+  - dirt path at 8 -1 8 to 8 -1 9               # the trodden way from the back door to the woodpile
 
 buildings:
   - name: house
@@ -86,12 +34,13 @@ buildings:
     box: {wide: 12, deep: 8, tall: 4}
     # the loft slab, slab_rows(1): y 4..5, the floor role (stone bricks) under the theme's spruce
     # planks
-    floor: {thick: 2, under the roof: yes}
+    floor: {thick: 2, under the roof: yes, inside the walls: yes}   # the walls on the grass
     corners: stone bricks            # no posts: the stone walls run round the corners
     doors: {wall: front and back, move: 3 right, jambs: deepslate bricks, head: deepslate bricks}   # door_ix 7: x 10, the theme's dark oak
     # windows front 1, 3, 5; back 0 (x 3); left 2 and 3 (z 5, 6), placed (step 120); win_h 2
     windows:
       tall: 2
+      sills: polished diorite        # a sill in the wall under each window
       front: 3
       back: [1]
       left: [3, 4]
@@ -107,7 +56,30 @@ buildings:
       wide: 2
       hearth: yes
       capped: deepslate bricks
+      campfire: dark oak
+    # the loft's worker room walled off in the front-left corner, a door into it from the stores
+    partition:
+      - 3 from left, 0 to 3 from front, no doorway, in the loft
+      - 4 from front, 0 to 3 from left, dark oak door 1 from left, in the loft
+    # the kitchen: the sink, counters and a serving table set with a cake and candle, the smoker fed
+    # by hoppers, the compost; in the loft the worker's bed, chest and lantern, then the stores
     furniture:
+      - water cauldron, 0 from left, 0 from front
+      - composter, 9 from left, 0 from front
+      - counter, spruce slab, 0 from left, 1 from front, 4 deep
+      - counter, spruce slab, 2 from left, 3 from front
+      - counter, spruce slab, 4 from left, 3 from front
+      - counter, spruce slab, 6 from left, 1 from front, 4 deep
+      - cake, 6 from left, 2 from front, floor +1
+      - candle, 6 from left, 3 from front, floor +1, lit
+      - fed smoker, 3 from left, 2 from front
+      - red bed, 0 from left, 1 from front, facing front, in the loft
+      - chest, 0 from left, 3 from front, facing right, in the loft
+      - lantern, 0 from left, 0 from front, standing, in the loft
+      - hay block, 4 from left, 0 from front, 4 long, in the loft
+      - hay block, 5 from left, 1 from front, in the loft
+      - barrel, 5 from left, 5 from front, 5 long, in the loft
+      - barrel, 9 from left, 4 from front, in the loft
       - {thing: spruce stairs, left: 7, front: 1, deep: 4, facing: right}   # the bench at the table
       - {thing: barrels, left: 9, front: 4, deep: 2}
       - {thing: hay block, left: 8, front: 5}
