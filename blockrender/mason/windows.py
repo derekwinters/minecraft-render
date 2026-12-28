@@ -379,10 +379,15 @@ def _wall_slits(src, n, p, q, into, up):
         _err(src, n, f"'{p}': a block is said twice")
     sides = (['front', 'back', 'left', 'right'] if 'wall' in wall or 'round' in wall else
              ['left', 'right'] if 'side' in wall else [wall])
-    for side in sides:
-        if any(s.wall == side for s in into.get('wall_slits', [])):
-            _err(src, n, f"'{p}': the {side}'s slits are already given: say each wall's slits once, like "
-                         f"'{SLIT_EXAMPLE}'")
+    high = int(tall) if tall else 2                     # a slit as tall as the windows: 2 rows at least
+
+    def span(rs, h):
+        return {r + k for r in rs for k in range(h)}
+    these = span([int(k) for k in rows.split('+')], high)
+    for side in sides:                                  # a wall's slits again at other rows: another tier's
+        if any(s.wall == side and these & span(s.rows, s.tall or 2) for s in into.get('wall_slits', [])):
+            _err(src, n, f"'{p}': the {side}'s slits at these rows are already given: say each wall's slits at a "
+                         f"row once, like '{SLIT_EXAMPLE}'")
         into.setdefault('wall_slits', []).append(
             Slits(side, nums, [int(k) for k in rows.split('+')], int(tall) if tall else None, opened))
     return True

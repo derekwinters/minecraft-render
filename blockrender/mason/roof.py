@@ -100,7 +100,7 @@ class Roof:
     crow_block: str = ''  # the steps' block, a coping on each; '' : the walls'
     coping: str = ''      # slabs on the parapet, on each merlon and between them: a block, 'yes' the walls', '' none
     parapet_rows: int = 1 # the parapet's rows of wall, under its merlons or coping
-    merlons: int | None = None   # merlons on the site's even (0) or odd (1) blocks; None: counted from each corner
+    merlons: int | None = None   # merlons on the site's even (0) or odd (1) blocks, even (2) or odd (3) squares; None: counted from each corner
     ring_rows: int = 2    # a spire's or cone's rows to each ring over the walls (its eave one row)
     stages: tuple = ()    # a spire in stages, from the bottom up: (rows, inset, chamfer) each, the inset
                           # how far in from the walls on every side (less than 0: out), the chamfer an
@@ -962,7 +962,9 @@ def crenellate(w, box, y, block, keep_out=lambda x, z: False, parity=None):
         for z in range(box.z0, box.z1 + 1):
             if keep_out(x, z) or not (x in (box.x0, box.x1) or z in (box.z0, box.z1)):
                 continue
-            if parity is not None:                      # on the site's even (or odd) blocks along each wall
+            if parity in (2, 3):                        # on the site's even (odd) squares, and every corner
+                d = 0 if x in (box.x0, box.x1) and z in (box.z0, box.z1) else x + z - parity
+            elif parity is not None:                    # on the site's even (or odd) blocks along each wall
                 d = (x if z in (box.z0, box.z1) else z) - parity
             else:
                 d = min(x - box.x0, box.x1 - x) if z in (box.z0, box.z1) else min(z - box.z0, box.z1 - z)

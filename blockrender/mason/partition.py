@@ -45,6 +45,7 @@ chimney or a door's clear block in its way is a mistake that names it.
 import re
 from dataclasses import dataclass, field
 
+from .tiers import thick_of
 from .reading import _block, _err, _phrases
 
 PARTITION = 'partition: 3 from left, door 1 from front, spruce planks'
@@ -174,7 +175,7 @@ LOFT_ROWS = 8          # the rows a loft's partition may rise, up to the roof ov
 
 def room_box(box, storey):
     """(x0, x1, z0, z1, floor y, rows) of a storey's room inside its walls."""
-    sb, t = box.storey_box(storey), box.wall_thick
+    sb, t = box.storey_box(storey), thick_of(box, storey)
     return sb.x0 + t, sb.x1 - t, sb.z0 + t, sb.z1 - t, box.storey_base(storey), box.height_of(storey)
 
 

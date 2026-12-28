@@ -41,6 +41,8 @@ def _storey(w, box, i):
         _plan_storey(w, box, i, b, y0, y1, lid_y if lid else None, cap)
         return
     w.hollow(x0, y0, z0, x1, y1, z1, box.walls_of(i))
+    if i and i in box.tiers and box.tiers[i].block:   # a tier's own walls from its floor up; the floor's rows the one's below
+        w.hollow(x0, y0, z0, x1, box.storey_base(i) - 1, z1, box.walls_of(i - 1))
     room = x1 - x0 > 1 and z1 - z0 > 1              # a box 2 deep (or wide) has no room inside
     if room:
         w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y1, z1 - 1)

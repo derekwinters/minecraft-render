@@ -69,6 +69,8 @@ from .geometry import _fence
 from .ground import RIVER, check_level, level, on_ground, place_river, reshape
 from . import wallrun as RUN
 from .skirt import build_buttresses_at, build_plinth
+from .tiers import build_tier_walls, check_tiers, dress_tiers
+from .flights import build_flight, build_outside_ladder
 from .walls import UPPER_FLOOR_BLOCK, build_ceiling, build_footing, build_slats
 from .yard import Yard, build_fence, build_path, build_yard_ground, far_edges, fence_to, lay_out_walks, lay_out_yard, wear
 
@@ -477,6 +479,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         else:
             got['at'] = beside(house.box, box, at)
     box.storeys, box.setback, box.setback_every, box.setback_sides = got.get('storeys', (1, 0, 1, {}))
+    for k in [k for k in got if k == 'tiers' or k.startswith('tiers ')]:   # a storey's walls of their own
+        box.tiers.update(got[k])
     box.shape = got['plan'].shape if 'plan' in got else ''
     check_half_storey(box, fail)
     dress_box(box, got, theme, fail)                    # walls, floor, corners
@@ -575,9 +579,13 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         build_railing(w, pbox, patio, gap)
     for b in (box, wing.box) if wing else (box,):
         build_shell(w, b, plinth)
+    if box.tiers:                                       # a tier's foot and thicker walls
+        check_tiers(box, box.tiers, fail)
+        build_tier_walls(w, box)
     if box.setback:                                     # the floor carried out round each tier set back
         r = got.get('roof')
-        build_terraces(w, box, r and r.parapet and (box.walls, r.crenellated and crenellate, r.coping and (
+        build_terraces(w, box, r and r.parapet and (box.walls, r.crenellated and (
+            lambda w, lo, y, walls: crenellate(w, lo, y, walls, parity=r.merlons)), r.coping and (
             lambda w, ring, y, walls: cope(w, ring, y, coping_slab(r.coping, walls), r.parapet_rows + 1)),
             r.parapet_rows, r.pinnacles and (lambda w, lo, y, walls: pinnacle(w, lo, y, r, walls))))
     if wing:
@@ -586,7 +594,15 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         build_pilasters(w, box, tower.place if tower and tower.outside else '')
     cellar_ladder = build_cellar(w, box, site, fail) if box.cellar else []
     stairs = got.get('stairs')
-    if 'ladder' in got:                                 # 'ladder: back right': the inside back-right corner
+    flights = [(k, got[k]) for k in got if k == 'flight' or k.startswith('flight ')]
+    outside_ladder = got['ladder'].outside if 'ladder' in got else None
+    if outside_ladder:                                  # up the top storey's face: no ladder inside
+        if box.storeys < 2 or not box.setback or not (got.get('roof') and got['roof'].style == 'flat' and box.lid):
+            fail('ladder', "a ladder outside climbs the top tier of storeys set back to a flat roof's deck: it "
+                           "needs 'storeys:' set back, 'roof: flat' and a floor under the roof")
+    elif 'ladder' in got:                               # 'ladder: back right': the inside back-right corner
+        if flights:
+            fail('ladder', "the flights are the way up in place of the ladder: keep one")
         if stairs and not stairs.outside:
             fail('ladder', "stairs are the way up in place of the ladder: keep one line")
         if box.storeys < 2 and not box.lid:
@@ -611,8 +627,11 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     standing = [(x0, x0 + tower.wide - 1, z0, z0 + tower.wide - 1)   # towers from the ground take the corners
                 for x0, z0 in (tower.corner(box, p) for p in (tower.places or [tower.place]))] \
         if tower and tower.out and not tower.corbelled else []
-    ladder = build_way_up(src, line.get('stairs', 0), w, box, None if stairs and stairs.outside else stairs, inside,
-                          bool(got.get('roof')) and got['roof'].style != 'flat', standing)   # room under the roof
+    if flights and stairs and not stairs.outside:
+        fail('flight', "the flights are the way up in place of the stairs: keep one, or the stairs outside")
+    ladder = [] if flights else build_way_up(src, line.get('stairs', 0), w, box, None if stairs and stairs.outside
+                                             else stairs, inside, bool(got.get('roof')) and got['roof'].style != 'flat',
+                                             standing)   # room under the roof
     balcony = got.get('balcony')
     if balcony:
         build_balcony(src, line['balcony'], w, box, balcony, patio, door.block if door else theme['door'],
@@ -741,18 +760,38 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if box.floor_lines:                                 # diagonal lines across the ground floor
         from .walls import line_floor
         line_floor(w, box, corners_in)
-    if door and (door.jambs or door.head or door.torches or door.threshold):   # round each door, after all else in the walls
+    if door and (door.jambs or door.head or door.torches or door.threshold or door.portal):   # round each door, after all else in the walls
         dress_doors(w, box, door)
     if windows:                                         # nothing built into an open window
         open_holes(w, windows)
+    if box.tiers:                                       # a tier's bands, lid and corner straps, over all else in its walls
+        r = got.get('roof')
+        dress_tiers(w, box, box.top + (r.parapet_rows + bool(r.crenellated) if r and r.parapet else 0))
     if box.mixed:                                       # rubble, before the weathering
         mix_walls(w, box, wing)
     if box.weathered:                                   # the walls' blocks round the house's edge
         weather_walls(w, box, wing, panels)
+    if 'hearth' in got:                                 # against a wall in a room, its flue up through the floor over it
+        from .furniture import room as room_of_storey
+        from .hearth import build_hearth
+        h = got['hearth']
+        if h.storey >= box.storeys:
+            fail('hearth', f"there is no storey {h.storey + 1}")
+        inside += [('hearth', c) for c in build_hearth(w, box, h, room_of_storey(box, h.storey),
+                                                         lambda word, why: fail('hearth', why))]
     parts = [(k, got[k]) for k in got if k == 'partition' or k.startswith('partition ')]
     if parts:                                           # the rooms' inner walls, before what stands in them
         build_partitions(w, box, parts, door.block if door else theme['door'], inside, fail)
         inside += doorway_clear(parts, box.base)
+    for k, f in flights:                                # the flights, through the partitions they climb beside
+        from .furniture import room as room_of_storey
+        above = room_of_storey(box, min(f.storey + 1, box.storeys - 1))
+        for x, y, z, _ in build_flight(w, box, f, room_of_storey(box, f.storey), lambda word, why: fail(k, why),
+                                       above[:4]):
+            inside.append(('flight', (x, z)))
+    if outside_ladder:                                  # up the top tier's face, through the parapet at its head
+        r = got['roof']
+        build_outside_ladder(w, box, outside_ladder, r.parapet_rows + bool(r.crenellated) if r.parapet else 0)
     if box.ceiling:                                     # over the top storey's rooms, at the plate
         build_ceiling(w, box)
     if box.slatted:                                     # the floors between storeys, of slats
