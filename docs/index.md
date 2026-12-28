@@ -1,8 +1,8 @@
 # Minecraft Render
 
-Minecraft builds designed in Python and rendered as clean, labelled pictures:
-textured isometric views, orthographic elevations with block rulers, and
-cutaways. Each design can also be exported as a Litematica schematic, a
+Minecraft builds designed in Python or Mason and rendered as clean,
+labelled pictures: textured isometric views, orthographic elevations with
+block rulers, and cutaways. Each design can also be exported as a Litematica schematic, a
 structure-block file or a browser 3D viewer, so it can be built in game.
 
 Everything here is drawn by the repo's own `blockrender` library from
@@ -27,6 +27,16 @@ procedural textures; no Minecraft assets are used.
     layouts, site plans and proposals.
 
     [:octicons-arrow-right-24: Browse the cities](cities/index.md)
+
+-   :material-wall:{ .lg .middle } **Mason**
+
+    ---
+
+    Describe a building in plain YAML (its size, walls, door, windows and
+    roof) and get the same pictures, 3D viewer and schematics, with no
+    Python.
+
+    [:octicons-arrow-right-24: Start with Mason](mason/index.md)
 
 -   :material-tools:{ .lg .middle } **Tools**
 

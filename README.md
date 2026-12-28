@@ -76,7 +76,8 @@ surface is at y = N has its blocks at y = N-1.
 
 ## Documentation
 
-The docs site (MkDocs Material, sources in `docs/`) has the Styles and the
+The docs site (MkDocs Material, sources in `docs/`) has the Styles, the
+Cities, Mason (the build language, with a getting-started guide) and the
 full tool reference. Build it locally with
 `pip install -r docs/requirements.txt` and `mkdocs serve`
 (`mkdocs build --strict` is the check). The Styles pages are generated
@@ -128,7 +129,7 @@ scenes/examples/   blocks_demo.py and a tiny style.toml (the smallest manifest; 
 scenes/<style>/    one folder per style, with its style.toml
 out/               rendered PNGs (git-ignored)
 site-renders/      render CLI output and index.json (git-ignored)
-docs/              docs site pages (tools/), gen_pages.py (generates styles/),
+docs/              docs site pages (mason/, tools/), gen_pages.py (generates styles/),
                    hooks.py; mkdocs.yml at the root
 site/              built docs site (git-ignored)
 .github/actions/   composite actions: setup-blockrender, render-styles, build-docs
