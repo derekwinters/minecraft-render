@@ -597,3 +597,35 @@ block('rose_bush', {'all': T.rose_bush_lower, 'upper': T.rose_bush_upper}, shape
 block('azalea', {'side': T.azalea_side, 'top': T.azalea_top, 'bottom': T.dirt}, opaque=False)
 block('flowering_azalea', {'side': T.flowering_azalea_side, 'top': T.flowering_azalea_top,
                            'bottom': T.dirt}, opaque=False)
+
+# --------------------------------------------------------------- the 16 dye colours
+# Every colour's wool, carpet, concrete, terracotta, glazed terracotta, stained glass
+# (and pane), bed, banner and a sheep figure (white = 'sheep', black = 'black_sheep').
+# Blocks registered above keep their own textures.
+def _dye_block(name, tex, **kw):
+    if name not in PALETTE:
+        block(name, tex, **kw)
+
+
+for _c in T.DYE_COLOURS:
+    _w = getattr(T, f'{_c}_wool')
+    _g = getattr(T, f'{_c}_glass')
+    _b = getattr(T, f'{_c}_banner')
+    _dye_block(f'{_c}_wool', _w)
+    _dye_block(f'{_c}_carpet', _w, shape='carpet', opaque=False)
+    _dye_block(f'{_c}_concrete', getattr(T, f'{_c}_concrete'))
+    _dye_block(f'{_c}_terracotta', getattr(T, f'{_c}_terracotta'))
+    _dye_block(f'{_c}_glazed_terracotta', getattr(T, f'{_c}_glazed_terracotta'))
+    _dye_block(f'{_c}_stained_glass', _g, translucent=True, opaque=False, outline=False)
+    _dye_block(f'{_c}_stained_glass_pane', _g, shape='pane', translucent=True, opaque=False,
+               outline=False)
+    _dye_block(f'{_c}_bed', {'all': _w, 'frame': T.oak_planks, 'pillow': T.white_wool},
+               shape='bed', opaque=False)
+    _dye_block(f'{_c}_banner', {'upper': upper(_b), 'lower': lower(_b), 'bar': T.log_side},
+               shape='banner', opaque=False)
+    if _c not in ('white', 'black'):
+        _dye_block(f'{_c}_sheep', {'body': getattr(T, f'{_c}_sheep_wool'), 'head': T.sheep_face,
+                                   'leg': T.sheep_face}, shape='animal', opaque=False)
+block('terracotta', T.terracotta)
+block('red_sand', T.red_sand)
+block('clay', T.clay)
