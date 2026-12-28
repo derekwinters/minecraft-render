@@ -50,7 +50,7 @@ from dataclasses import dataclass, field
 from .reading import MasonError, _block
 from .roof import ROOF_SAME_AS, ROOF_STYLES
 from .doors import ARCHED
-from .roof import CRENELLATED, CROW, LOW, SOLID, STEEP
+from .roof import CRENELLATED, CROW, LOW, VALLEY, SOLID, STEEP
 from .stairs import TO_ROOF, TURNING, WINDING
 from .tower import CORBELLED, OUTSIDE, STANDING_OUT
 from .walls import WEATHERED
@@ -270,7 +270,7 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
                 P('shutters', 'shutters {t}'), P('sills', 'sills {t}'), P('pentice', 'pentice of {t}'),
                 P('lintel', 'lintel of {t}'), BLOCK],
     'roof': [P('style', '{style}'), P('full ridge', 'full ridge'), P('gable posts', '{t} gable posts'), P('gable windows', 'gable windows at the {t}'), P('ridge', 'ridge {t}'), P('crenellated parapet', 'crenellated parapet'),
-             PARAPET, CREN, flag(STEEP), flag(LOW), P('flush', 'flush', 'flush {t}'), flag(SOLID),
+             PARAPET, CREN, flag(STEEP), flag(LOW), flag(VALLEY), P('flush', 'flush', 'flush {t}'), flag(SOLID),
              P(CROW[0], CROW[0], CROW[0] + ' {t}'), P('gable walls up', 'gable walls up'), P('corbelled', 'corbelled {t}'), P('corbels', 'on {t} corbels'),
              COPING, P('eaves', 'eaves {t}'), P('overhang', 'no overhang = none', 'overhang {t}'),
              P('high at', 'high at {t}'), P('shed on the wing', 'shed on the wing'), THICK,

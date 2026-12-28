@@ -46,7 +46,7 @@ LOADERS = {'.mason': compile_file,       # ending -> function(path) -> Build
            V.ENDING: V.compile_variant}  # a building file again with its blocks swapped (variant.py)
 YAMLS = ('.mason.yaml', '.mason.yml')
 
-KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'scale', 'front_scale', 'top_scale', 'labels', 'compare',
+KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'iso', 'scale', 'front_scale', 'top_scale', 'labels', 'compare',
         'placement', 'match', 'files', 'cuts'}
 COMPARE_KEYS = {'python', 'mason', 'label', 'mine', 'title', 'camera', 'gap', 'underground'}
 CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale'}
@@ -115,6 +115,7 @@ class Settings:
     exports: object = True      # True, False, or a list of formats (litematic, nbt, html, obj, json)
     focus: str = ''             # 'theme': only the lines a theme gave, and the pair beside its parent
     builds_on: str | None = None   # the file it builds on: only its new lines are labelled
+    iso: str = ''               # 'front-right' or 'front-left': the corner the iso view looks from; '' Mason picks
     scale: float | None = None  # px per block in the isometric views (default: fit the canvas)
     front_scale: float | None = None   # px per block in the front elevation (default: fit the canvas)
     top_scale: float | None = None     # px per block in the plan from above (default: fit the canvas)
@@ -122,7 +123,7 @@ class Settings:
     compare: dict | None = None # {python: 'file.py:function' or mason: 'other.mason', label, mine, title, camera, gap, underground}
     files: dict = field(default_factory=dict)   # {view: output stem}: out/<stem>.png in place of out/<name>_<view>.png
     cuts: dict = field(default_factory=dict)    # {view: {camera, clip, title, labels}}: views of the file's own
-    placement: dict = field(default_factory=dict)   # {offset: [x, y, z], rotate: 0..3, mirror_x, note}
+    placement: dict = field(default_factory=dict)   # {offset: [x, y, z], rotate: 0..3, mirror_x, note, earth}
     sidecars: list = field(default_factory=list)    # the TOML files read, nearest last
     of: str | None = None       # a variant's building file, absolute (variant.py)
 
@@ -235,4 +236,7 @@ def settings(path, overrides=None):
     builds_on = got.pop('builds_on', None)
     if builds_on:
         builds_on = os.path.normpath(os.path.join(folder, builds_on))
+    if got.get('iso', '') not in ('', 'front-left', 'front-right'):
+        raise MasonError(f"{read[-1] if read else path}: iso = 'front-left' or 'front-right', the corner the iso "
+                         f"view looks from, not {got['iso']!r}")
     return Settings(path, name, title, builds_on=builds_on, sidecars=read, of=of, **got)

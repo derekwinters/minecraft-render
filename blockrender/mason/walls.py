@@ -32,6 +32,7 @@ storeys oak planks.
 """
 import dataclasses
 import re
+import zlib
 
 from ..palette import CRACKED_FOR, PALETTE, STAIRS_FOR
 from .plan import cells, inward, rim, ring as plan_ring
@@ -97,8 +98,21 @@ def read_walls(src, n, value):
         if m := re.fullmatch(r'mixed with (.+)', p):
             extra['mixed'] = tuple(_block(src, n, b) for b in m[1].split('+'))
             continue
+        if m := re.fullmatch(r'(?:mixed )?pattern (\d+)', p):
+            extra['mix_seed'] = int(m[1])
+            continue
+        if re.fullmatch(r'(?:the )?(?:top )?band (?:over|round|across) the corners', p):
+            extra['crown_corners'] = True
+            continue
+        if re.fullmatch(r'(?:own(?:ing)? the shared wall|the shared wall (?:its|their) own)', p):
+            extra['own_shared'] = True
+            continue
         rest.append(p)
-    value, rest, mixed = ', '.join(rest), [], extra.pop('mixed', ())
+    value, rest, mixed, seed = ', '.join(rest), [], extra.pop('mixed', ()), extra.pop('mix_seed', None)
+    over_corners, own_shared = extra.pop('crown_corners', False), extra.pop('own_shared', False)
+    if seed is not None and not mixed:
+        _err(src, n, "a pattern picks how the mixed blocks fall: write it like 'walls: cobblestone, mixed with "
+                     "stone and andesite, pattern 93'")
     for p in _phrases(value):                           # an open wall's braces and tie beams
         if m := re.fullmatch(r'braced(?: with (.+))?|(?:with )?(?:(.+?) )?braces', p):
             extra['braces'] = _block(src, n, m[1] or m[2]) if (m[1] or m[2]) else 'yes'
@@ -112,6 +126,11 @@ def read_walls(src, n, value):
                      "dark oak log beam, spruce log posts every 4, braced with spruce, tie beams'")
     if mixed:
         extra['mixed'] = mixed
+        extra['mix_seed'] = seed or 0
+    if over_corners:
+        extra['crown_corners'] = True
+    if own_shared:
+        extra['own_shared'] = True
     if not opened:                                      # 'stripped spruce log plate': a wall plate, the band at the top
         value = ', '.join(re.sub(r'^(?:an? |the )?(?:wall )?(?:(.+?) (?:wall )?plates?|plates? of (.+?))$',
                                  lambda m: f'{m[1] or m[2]} band at the top', p) for p in _phrases(value))
@@ -290,10 +309,13 @@ def read_corners(src, n, value):
     value = re.sub(r'\blong and short\b', 'long-short', value)   # one part, not two
     out, value = _flag(src, n, value, STANDING_OUT)
     _no_stray_not(src, n, value, ['standing out'])
-    parts, got, quoins, rows, above = [], {}, None, None, False
+    parts, got, quoins, rows, above, skip = [], {}, None, None, False, ()
     for p in _phrases(value):
         if re.fullmatch(ABOVE_FOOT, p):
             above = True
+            continue
+        if m := re.fullmatch(r'(?:but )?none (?:at|in) the ((?:front|back) (?:left|right))(?: corner)?', p):
+            skip += (m[1],)
             continue
         if m := re.fullmatch(rf'(?:(.+?) )?(?:{QUOINS})(?: (\d+)(?: blocks?| rows?)? (?:high|tall))?', p):
             if quoins == 'long and short':
@@ -352,7 +374,10 @@ def read_corners(src, n, value):
                      f"{'standing out' if out else 'the pier' if got.get('pier') else 'the block upstairs'}")
     if rows is not None and not rows:
         _err(src, n, "a course of quoins is a row high at least")
-    q = (quoins, (rows or 1) if quoins == 'every other row' else rows or QUOIN_ROWS, above) if quoins else None
+    if skip and not quoins:
+        _err(src, n, "'none at the back right' leaves the quoins out of a corner: write it like 'corners: polished "
+                     "andesite, quoins, none at the back right'")
+    q = (quoins, (rows or 1) if quoins == 'every other row' else rows or QUOIN_ROWS, above, skip) if quoins else None
     return (_block(src, n, ', '.join(parts) or None), _block(src, n, got.get('upstairs')), bool(out),
             _block(src, n, got.get('pier')), q)
 
@@ -485,7 +510,7 @@ def dress_box(box, got, theme, fail):
     if q:                                               # stones in the walls' corners, not posts
         if box.corners in (box.walls, box.upstairs):
             fail('corners', "the quoins are the walls' block: name another, like 'corners: polished diorite, quoins'")
-        box.quoins, (box.quoin_way, box.quoin_rows, above), box.corners = box.corners, q, box.walls
+        box.quoins, (box.quoin_way, box.quoin_rows, above, box.quoin_skip), box.corners = box.corners, q, box.walls
         box.quoin_above = above
     box.upper_corners = box.upper_corners or ''
     box.band, box.band_at, box.band_every, box.band_high = said[4] or ('', '', False, 0)
@@ -493,7 +518,11 @@ def dress_box(box, got, theme, fail):
     box.open, box.beam, box.beam_block = said[6], said[7], said[8] or ''
     extra = said[16] if len(said) > 16 and said[16] else {}
     box.braces, box.ties = extra.get('braces', ''), extra.get('ties', False)
-    box.mixed = extra.get('mixed', ())
+    box.mixed, box.mix_seed = extra.get('mixed', ()), extra.get('mix_seed', 0)
+    box.crown_corners, box.own_shared = extra.get('crown_corners', False), extra.get('own_shared', False)
+    if box.crown_corners and not said[9]:
+        fail('walls', "'band over the corners' carries the band at the top over the corner posts: say the band, "
+                      "like 'walls: ..., deepslate bricks band at the top, band over the corners'")
     if (box.braces or box.ties) and not box.beam:
         fail('walls', "braces and tie beams stand under and on the beam: leave out 'no beam'")
     box.crown, box.crown_high, box.corbels = said[9] or ('', 0, '')
@@ -770,7 +799,7 @@ def build_crown(w, box, wing):
     ring of upside-down stairs of their block a block out of the walls, in
     the row under it (as the greymantle castle's `parts.course`), where
     nothing else stands."""
-    walls = (box.walls, box.foot, box.upstairs, box.posts)
+    walls = (box.walls, box.foot, box.upstairs, box.posts) + ((box.corners,) if box.crown_corners else ())
     for b in [box.storey_box(box.storeys - 1)] + ([wing.box] if wing else []):
         for y in range(b.top - box.crown_high + 1, b.top + 1):
             for x, z, axis in rim(b):
@@ -1002,8 +1031,12 @@ def build_quoins(w, box, towers=(), turrets=()):
     the place of the walls' blocks only (not the foot, a band, a window or
     a door)."""
     walls = {box.walls, box.upstairs} - {''}
+    b0 = box.storey_box(0)
+    skip = {(b0.x0 if 'left' in c else b0.x1, b0.z0 if 'front' in c else b0.z1) for c in box.quoin_skip}
     for x, z, dx, dz, low, high in quoin_columns(box, towers, turrets):
-        for y in range(low, high + 1):
+        if (x, z) in skip:                              # 'none at the back right'
+            continue
+        for y in range(max(low, quoin_start(box)) if box.quoin_above else low, high + 1):
             k = (y - quoin_start(box)) // box.quoin_rows
             if box.quoin_way == 'every other row':
                 cells = [(x, z)] if k % 2 == 0 else []
@@ -1077,15 +1110,16 @@ def mix_walls(w, box, wing):
     """Rubble: each of the walls' blocks round the house's edge (not the
     foot, the corners, a band or the walls upstairs) swapped by a fixed
     pattern for one of the walls' block and the blocks it is mixed with,
-    each as often."""
+    each as often (a block said twice twice as often); `pattern 93` picks
+    another fixed pattern: a block's kind is chosen from the checksum of its
+    x, its y plus 93, and its z."""
     kinds = (box.walls,) + tuple(box.mixed)
     rims = [box.storey_box(i) for i in range(box.storeys)] + ([wing.box] if wing else [])
     edge = {(x, z) for b in rims for x, z, _ in rim(b)}
     for (x, y, z), blk in list(w.items()):
-        if (x, z) in edge and blk.name == box.walls and y >= box.base:
-            n = (x * 73856093 ^ y * 19349663 ^ z * 83492791) & 0xffffffff
-            n = ((n ^ (n >> 15)) * 2246822519) & 0xffffffff
-            w.put(x, y, z, kinds[(n ^ (n >> 13)) % len(kinds)])
+        if (x, z) in edge and blk.name == box.walls and y >= box.base + (box.foot_rows if box.foot else 0):
+            n = zlib.crc32(repr((x, y + box.mix_seed, z)).encode()) % 100
+            w.put(x, y, z, kinds[n % len(kinds)])
 
 
 def weather_walls(w, box, wing, more=()):

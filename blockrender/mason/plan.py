@@ -159,8 +159,9 @@ def check_plan(box, got, fail):
         fail('roof', f"a spire on the deck stands on a square box so far: make the roof the spire, "
                      f"like 'roof: spire, deepslate tiles'")
     stairs = got.get('stairs')
-    if stairs and not getattr(stairs, 'winding', False):
-        fail('stairs', f"straight stairs don't fit a plan {what}: leave out the stairs for the ladder")
+    if stairs and not (getattr(stairs, 'winding', False) or getattr(stairs, 'curved', False)):
+        fail('stairs', f"straight stairs don't fit a plan {what}: make them 'curved' or 'winding', or leave "
+                       f"them out for the ladder")
 
 
 def check_plan_door(box, door, spots, fail):

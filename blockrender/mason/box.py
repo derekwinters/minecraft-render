@@ -50,10 +50,14 @@ class Box:
     cellar_beams: tuple = ()   # (block, columns) of the beams under the ground floor
     cellar_left: bool = False   # the stairs down climb toward the left
     cellar_side: bool = False   # the stairs down along the left wall, from the front left corner
+    cellar_low: bool = False    # the stairs down start a row under the floor ('first step under the floor')
     cellar_rail: str = ''   # a fence along the opening over the stairs down
     cellar_under: str = ''  # the stairs down closed underneath with this block
     weathered: bool = False   # cracked and mossy blocks mixed into the walls
     mixed: tuple = ()     # rubble: the blocks mixed with the walls' block
+    mix_seed: int = 0
+    own_shared: bool = False   # 'the shared wall its own': a second building's walls win where it shares one
+    crown_corners: bool = False   # 'band over the corners': the band at the top over the corner posts too     # 'pattern 93': which fixed pattern the mixed blocks fall in
     ladder_right: bool = False   # the ladder in the inside back-right corner (`ladder: back right`), not back-left
     ladder_front: bool = False   # the ladder in the inside front-left corner, against the left wall
     ladder_up: bool = False      # the ladder on up through the floor under a flat roof (`ladder: ..., to the roof`)
@@ -69,6 +73,7 @@ class Box:
     quoin_way: str = ''   # 'long and short' (the corner and a stone beside it, along each wall in turn) or 'every other row'
     quoin_rows: int = 0   # rows in each course of quoins
     quoin_above: bool = False   # the courses counted from the row over the foot, not the walls' lowest
+    quoin_skip: tuple = ()      # 'none at the back right': corners left without quoins
     pier: str = ''        # the block each corner post stands on, its lowest block; '' none
     beam_block: str = ''  # an open wall's beam; '' : the posts' (or the corners') block
     band: str = ''        # a row of another block round the walls at the upper floor; '' means none

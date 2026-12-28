@@ -7,7 +7,9 @@ side by side, and `1 right of the middle` moves each along its wall
 (`left` and `right` along a front or back wall, `front` and `back` along a
 side wall); `left 1 back` moves that door alone, and `left open` leaves
 its doorway open, no door in it. `dark oak log head` lays that block over
-each door (a log along its wall). `arched` puts a pointed arch over each pair. A place marked
+each door (a log along its wall); `back polished andesite head` over that
+door alone; `front polished andesite stairs beside the head` an upside-down
+stair either side of that door's head, facing in. `arched` puts a pointed arch over each pair. A place marked
 `upstairs` (`doors: front and back upstairs`) is a door in that wall of
 every storey above the ground one, opening onto a ledge: the floor
 between storeys carried a block out under it, as a loading door has. A raised or sunk box gets steps outside every door. A door
@@ -19,7 +21,7 @@ from dataclasses import dataclass, field
 from ..palette import PALETTE
 from .geometry import ARCHED, _arch, _door_spot, _no_round_arch, _pair
 from .raised_and_sunk import _steps
-from .reading import FACING, OUT, _block, _err, _flag, _hint, _move, _parts, _phrases, _place
+from .reading import FACING, OUT, _block, _err, _flag, _hint, _move, _parts, _phrases, _place, _stair_block
 
 DOOR_PLACES = {'front': 'front', 'back': 'back', 'left': 'left', 'right': 'right',
                'wing front': 'wing front', 'wing': 'wing front', 'front of the wing': 'wing front'}
@@ -41,6 +43,8 @@ class Door:
     ledges: list = field(default_factory=list)  # (x, y, z) of each ledge block under a door upstairs, set when built
     jambs: str = ''       # a column of this block either side of each ground-storey door, its height and the head's row
     head: str = ''        # a block over each ground-storey door, in place of the wall
+    heads: dict = field(default_factory=dict)   # {place: block}: that door's own head ('back polished andesite head')
+    shoulders: dict = field(default_factory=dict)   # {place or '': stairs}: upside-down stairs either side of the head
     torches: bool = False # a torch on the wall either side, 2 from the door, in the head's row
     moves: dict = field(default_factory=dict)   # {place: (x, z)}: that door's own move from the middle, over `shift`
     opens: tuple = ()     # the places whose doorway is open, no door hung in it
@@ -61,6 +65,13 @@ def read_door(src, n, value):
     _no_round_arch(src, n, value, 'door: front, 2 wide, arched')
     arched, value = _flag(src, n, value, ARCHED)
     for p in _phrases(value):
+        if m := re.fullmatch(r'(?:the )?(?:(front|back|left|right)(?: door)? )?(?:with )?(.+? stairs) '
+                             r'(?:beside|either side of|by) the head', p):
+            dressed.setdefault('shoulders', {})[m[1] or ''] = _stair_block(src, n, m[2])
+            continue
+        if m := re.fullmatch(r'(?:the )?(front|back|left|right)(?: door)? (?:with )?(?:an? )?(?:(.+?) head|head of (.+))', p):
+            dressed.setdefault('heads', {})[m[1]] = _block(src, n, m[2] or m[3])
+            continue
         upper = re.fullmatch(r'(.+?)\s+upstairs|upstairs\s+(?:(?:at|on|in)\s+)?(.+)', p)
         if upper or p == 'upstairs':
             where = _place((upper[1] or upper[2]) if upper else '', OUT)
@@ -111,7 +122,7 @@ def read_door(src, n, value):
             rest.append(p)
     _, p = _parts(src, n, ', '.join(rest), lambda p: None, 'door: front, oak')
     places, wide = list(dict.fromkeys(places)) or ([] if up else ['front']), wide or 1
-    for k in list(moves) + opens:
+    for k in list(moves) + opens + list(dressed.get('heads', {})) + [k for k in dressed.get('shoulders', {}) if k]:
         if k not in places:
             _err(src, n, f"there is no {k} door to move or leave open: name it first, like 'doors: back and left, "
                          f"left 1 back, left open'")
@@ -124,7 +135,11 @@ def dress_doors(w, box, door):
     side from the floor up through the row over the door; `head`, that
     block over it; `torches`, a torch on the wall's face either side, 2
     from the door, in the head's row. Jambs and head take the place of
-    the walls' blocks (the foot's, a quoin's, a band's), never an opening."""
+    the walls' blocks (the foot's, a quoin's, a band's), never an opening.
+    A head said for one place (`back polished andesite head`) is that
+    door's; `polished andesite stairs beside the head` (or `front ...`, that
+    door's alone) sets a stair upside down either side of the head, facing
+    in toward it."""
     out = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0), 'wing front': (0, -1)}
     for place, (x, y, z) in door.at.items():
         dx, dz = out[place]
@@ -139,11 +154,17 @@ def dress_doors(w, box, door):
                 for yy in range(y, y + 3):
                     if w.get(sx, yy, sz) is not None:
                         w.put(sx, yy, sz, door.jambs)
-        if door.head:
-            log = PALETTE[door.head].shape == 'log' or door.head.endswith(('_log', '_wood'))
+        head = door.heads.get(place, door.head)
+        if head:
+            log = PALETTE[head].shape == 'log' or head.endswith(('_log', '_wood'))
             for cx, cz in cells:
                 if w.get(cx, y + 2, cz) is not None:
-                    w.put(cx, y + 2, cz, door.head, **({'axis': 'x' if ax else 'z'} if log else {}))
+                    w.put(cx, y + 2, cz, head, **({'axis': 'x' if ax else 'z'} if log else {}))
+        shoulder = door.shoulders.get(place, door.shoulders.get(''))
+        if shoulder:                                    # upside down, either side of the head, facing in
+            for (sx, sz), k in zip(sides, (1, -1)):
+                if w.get(sx, y + 2, sz) is not None:
+                    w.put(sx, y + 2, sz, shoulder, facing=FACING[(ax * k, az * k)], half='top')
         if door.torches:
             wall = {(0, -1): '+z', (0, 1): '-z', (-1, 0): '+x', (1, 0): '-x'}[(dx, dz)]
             for sx, sz in ((lo[0] - 2 * ax, lo[1] - 2 * az), (hi[0] + 2 * ax, hi[1] + 2 * az)):

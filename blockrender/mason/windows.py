@@ -594,7 +594,9 @@ def _windows_in(w, box, windows, keep, wing, stairs, up_keep, hidden=(), fail=No
     hidden = hidden if isinstance(hidden, dict) else dict.fromkeys(hidden, 'another part')
 
     def blocked(pane, rows):                            # what a window there would open onto, or None
-        if on_stairs & {(x + dx, yy, z + dz) for x, z in pane for yy in rows for dx, dz in OUT.values()}:
+        low = list(rows)[1:] if stairs and not stairs.winding else []   # a straight flight's stair beside
+        if on_stairs & {(x + dx, yy, z + dz) for x, z in pane for yy in low or rows   # the bottom row may pass it
+                        for dx, dz in OUT.values()}:
             return 'the stairs'
         return next((hidden[c] for c in ((x, yy, z) for x, z in pane for yy in rows) if c in hidden), None)
     for name in names:

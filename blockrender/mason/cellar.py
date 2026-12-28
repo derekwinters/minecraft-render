@@ -32,6 +32,9 @@ from .stairs import LADDER_BLOCK
 WHOLE = r'(?:under |below )?(?:the )?(?:whole |entire )?(?:site|plot)'   # 'under the whole site'
 
 
+HEADROOM = 3              # rows clear over a stair down that starts under the floor
+
+
 @dataclass
 class Cellar:
     """A storey dug under the ground floor."""
@@ -46,6 +49,7 @@ class Cellar:
     rail: str = ''        # a fence along the opening over the stairs down, on the room's side; '' none
     under: str = ''       # the stairs down closed underneath with this block; '' open under them
     side: bool = False    # the stairs down along the left wall, climbing to the front left corner
+    low: bool = False     # 'first step under the floor': the top stair a row under the floor's row, one stair fewer
 
 
 def read_cellar(src, n, value):
@@ -59,6 +63,8 @@ def read_cellar(src, n, value):
         rail, value = _block(src, n, m[1] if 'fence' in m[1] else m[1] + ' fence'), value[:m.start()] + value[m.end():]
     if m := re.search(r',\s*(?:closed|filled) (?:underneath |under them )?with ([^,]+)', value):
         under, value = _block(src, n, m[1]), value[:m.start()] + value[m.end():]
+    low = bool(re.search(r',\s*(?:its )?first (?:step|stair) (?:under|below) the floor\b', value))
+    value = re.sub(r',\s*(?:its )?first (?:step|stair) (?:under|below) the floor\b', '', value)
     side = bool(re.search(r',\s*(?:running )?along the left(?: wall| side)?\b', value))
     value = re.sub(r',\s*(?:running )?along the left(?: wall| side)?\b', '', value)
     if re.search(r',\s*climbing (?:to(?:ward)? )?the left\b', value):
@@ -93,7 +99,7 @@ def read_cellar(src, n, value):
     if not height:
         _err(src, n, f"cellar should be how many blocks tall, like 'cellar: 3 tall' or '{example}', not '{value}'")
     return Cellar(height, bool(whole), _block(src, n, block and block.removeprefix('of '), ''), stairs,
-                  floor, courses, beams, left, rail, under, side)
+                  floor, courses, beams, left, rail, under, side, low)
 
 
 def lay_out_cellar(box, cellar, sunk, line, fail):
@@ -104,7 +110,9 @@ def lay_out_cellar(box, cellar, sunk, line, fail):
         box.cellar_stairs = cellar.stairs
         box.cellar_inner_floor, box.cellar_courses, box.cellar_beams = cellar.floor, cellar.courses, cellar.beams
         box.cellar_left, box.cellar_rail, box.cellar_under = cellar.left, cellar.rail, cellar.under
-        box.cellar_side = cellar.side
+        box.cellar_side, box.cellar_low = cellar.side, cellar.low
+        if cellar.low and not cellar.stairs:
+            fail('cellar', "'first step under the floor' is for stairs down: say 'stairs down'")
         if cellar.side and (cellar.left or not cellar.stairs):
             fail('cellar', "'along the left wall' runs the stairs down by the left wall: say 'stairs down', "
                            "and leave out 'climbing to the left'")
@@ -169,6 +177,8 @@ def stairs_down(w, box, fail):
     top stair in the ground floor's row, then the floor in the back right
     corner to step off onto; the floor open over it. -> the stairs' cells."""
     rise = box.base - (box.cellar_floor + 1)          # rows from the cellar's floor to the ground floor's
+    low = getattr(box, 'cellar_low', False)
+    rise -= low                                       # the top stair a row under the floor: one fewer
     if getattr(box, 'cellar_side', False):
         return _down_the_side(w, box, rise, fail)
     left = getattr(box, 'cellar_left', False)
@@ -184,13 +194,19 @@ def stairs_down(w, box, fail):
     for i in range(rise):
         x, y = (x0 - i if left else x0 + i), box.cellar_floor + 1 + i
         for yy in range(y + 1, box.base):             # open over the stair: the floor's rows above it
-            w.remove(x, yy, z)
+            if not low or yy - y <= HEADROOM:         # under the floor: open only where the head needs it
+                w.remove(x, yy, z)
         w.put(x, y, z, block, facing='-x' if left else '+x')
         cells.append((x, y, z))
         for yy in range(box.cellar_floor + 1, y) if box.cellar_under else ():
             w.put(x, yy, z, box.cellar_under)
         if box.cellar_rail and w.get(x, box.base - 1, z) is None and w.get(x, box.base, z - 1) is None:
             w.put(x, box.base, z - 1, box.cellar_rail)
+    beams = getattr(box, 'cellar_beams', ())
+    for c in beams[1] if beams else ():                # the beams stop short of the stairs' strip
+        got = w.get(box.x0 + 1 + c, box.base - 2, z)
+        if got and got.name == beams[0]:
+            w.remove(box.x0 + 1 + c, box.base - 2, z)
     return cells
 
 
@@ -205,10 +221,12 @@ def _down_the_side(w, box, rise, fail):
     block = box.cellar_stairs if box.cellar_stairs != 'yes' else STAIRS_FOR.get(
         box.cellar_walls, STAIRS_FOR.get(box.cellar_floor_block, 'stone_brick_stairs'))
     cells = []
+    low = getattr(box, 'cellar_low', False)
     for i in range(rise):
-        z, y = zs + 1 + i, box.base - 1 - i
+        z, y = zs + 1 + i, box.base - 1 - low - i
         for yy in range(y + 1, box.base):
-            w.remove(x, yy, z)
+            if not low or yy - y <= HEADROOM:
+                w.remove(x, yy, z)
         w.put(x, y, z, block, facing='-z')
         cells.append((x, y, z))
         for yy in range(box.cellar_floor + 1, y) if box.cellar_under else ():

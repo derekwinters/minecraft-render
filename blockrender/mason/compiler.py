@@ -50,7 +50,7 @@ from .raised_and_sunk import Plinth, build_front_steps, check_front_steps, front
 from .reading import MasonError, _err
 from .roof import Roof, build_deck_roof, build_roof, check_deck_spire, check_spire, cope, coping_slab, crenellate, pinnacle
 from .site import CHUNK, Against, OnLot, Site, against, beside, check_box_fits, check_box_on_site, lay_ground, on_lot, place_house
-from .stairs import Stairs, build_outside, build_way_up, check_stairs, deck_hole
+from .stairs import Stairs, build_outside, build_stair_railing, build_stringers, build_way_up, check_stairs, deck_hole
 from .swap import merge, read_cli, swap_world
 from .theme import EXAMPLE, LACKING, find_theme, load_theme
 from .tower import Tower, build_tower, check_standing_out, lay_out_outside_tower
@@ -723,6 +723,10 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if things:                                          # in the rooms, last: a lantern hangs from what is over it
         build_furniture(w, box, things, inside, fail)
         check_above_ladder(ladder, things, fail)
+    if stairs and stairs.stringers:                     # under the flight, round what stands there
+        build_stringers(w, box, stairs)
+    if stairs and stairs.railing:                       # round the opening over it, on the floor above
+        build_stair_railing(w, box, stairs)
     signs = [(k, got[k]) for k in got if k == 'sign' or k.startswith('sign ')]
     if signs:                                           # on the walls' faces, outside
         build_signs(w, box, signs, fail)

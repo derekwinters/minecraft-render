@@ -149,6 +149,8 @@ class Garden:
     hurdle: str = ''      # the hurdle's fence; '' none
     sides: tuple = ('front', 'back', 'left', 'right')   # the sides it runs along
     gap: int | None = None   # the opening in the front hurdle, blocks from its left end; None: none
+    ground: str = ''      # 'on grass': the block the crops stand on; '' each crop's own (dirt, farmland, soul sand)
+    checker: bool = False # 'in a checkerboard': the crops in turn along each row too, not one a column
     cells: list = field(default_factory=list)   # (x, z) of each block of the garden, set when built
 
 
@@ -391,6 +393,7 @@ def read_garden(src, n, value):
     """'4 wide, 2 deep, 3 from left, 12 from front, carrots, beetroots, oak
     hurdle along the front and sides, gap 1 from left' -> Garden."""
     size, at, crops, hurdle, sides, gap = {}, {}, [], '', ('front', 'back', 'left', 'right'), None
+    ground, checker = '', False
     value = re.sub(r'\balong the ([a-z]+) and (?:the )?([a-z]+)', r'along the \1+\2', value)
     for p in _phrases(value):
         if m := re.fullmatch(r'(\d+)(?: blocks?)? (wide|deep)', p):
@@ -399,6 +402,10 @@ def read_garden(src, n, value):
             continue
         elif m := re.fullmatch(r'(?:an? )?(?:gap|opening|way in) (\d+)(?: blocks?)? from (?:the )?left', p):
             gap = int(m[1])
+        elif re.fullmatch(r'(?:in )?(?:a )?checkerboard|checkered|chequered', p):
+            checker = True
+        elif m := re.fullmatch(r'(?:on|in) (.+)', p):
+            ground = _block(src, n, m[1])
         elif m := re.fullmatch(r'(?:(.+?) hurdle|hurdle of (.+?))(?: along the (.+))?', p):
             hurdle = _block(src, n, (m[1] or m[2]) + ' fence')
             if m[3]:
@@ -414,19 +421,21 @@ def read_garden(src, n, value):
         _err(src, n, f"say the garden's size, where it is and its crops, like '{GARDEN}'")
     if gap is not None and (not hurdle or 'front' not in sides or not 0 <= gap <= size['wide'] + 1):
         _err(src, n, f"the gap is in the front hurdle, 0 to {size['wide'] + 1} from its left end")
-    return Garden(size['wide'], size['deep'], at['left'], at['front'], crops, hurdle, sides, gap)
+    return Garden(size['wide'], size['deep'], at['left'], at['front'], crops, hurdle, sides, gap, ground, checker)
 
 
 def build_garden(w, g, keep_out):
     """The garden's ground and rows, each column front to back one crop, the
     crops in turn left to right; its hurdle a block outside it on its sides,
-    the corners where two sides meet, open at the gap."""
+    the corners where two sides meet, open at the gap. `in a checkerboard`:
+    the crops in turn along each row too; `on grass`: that block under
+    them, not each crop's own ground."""
     for i, x in enumerate(range(g.x, g.x + g.wide)):
-        crop = g.crops[i % len(g.crops)]
-        ground, rows, _ = CROPS.get(crop, ('dirt', 1, False))
-        for z in range(g.z, g.z + g.deep):
+        for j, z in enumerate(range(g.z, g.z + g.deep)):
+            crop = g.crops[(i + j * g.checker) % len(g.crops)]
+            ground, rows, _ = CROPS.get(crop, ('dirt', 1, False))
             keep_out(x, z)
-            w.put(x, -1, z, ground)
+            w.put(x, -1, z, g.ground or ground)
             for y in range(rows):
                 w.put(x, y, z, crop)
             g.cells.append((x, z))

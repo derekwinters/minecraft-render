@@ -51,9 +51,13 @@ a list). What it stands:
                 smoker's mouth) that way, `lit` lights a smoker, a
                 furnace, a campfire or a candle; `hanging on a chain`
                 hangs it (meat on a hook) on a chain up to whatever is over
-                it, its own row `floor +1` or more; `in the floor` sets it
-                in the floor's row in place of the floor (blue ice under a
-                hook; or `over blue ice` on the chained one); `ends in
+                it, its own row `floor +1` or more (`over blue ice` sets
+                that block under the hook); `in the floor` sets it in the
+                floor's row in place of the floor (in the yard, `in the
+                ground` in place of the ground: a path, a trough's base),
+                and `on deepslate bricks` with it sets that block under it,
+                the row below; `upside down` sets a stair or a slab in its
+                top half (a corbel); `ends in
                 the walls` carries a row on into the walls at both ends (a
                 beam's); an `item frame` lies on the block under it, or hangs
                 on the wall behind it `facing` the room, `holding axe` (a `flower pot`
@@ -128,7 +132,8 @@ class Thing:
     apart: int = 0                # from one to the next
     going: str = 'x'              # 'x': left to right; 'z': front to back ('going back')
     lying: str = ''               # a log's (a bell's) axis: 'x' left to right, 'z' front to back, 'y' upright
-    on: str = ''                  # a block under it (a campfire on a hay bale); '' none
+    on: str = ''                  # a block under it (a campfire on a hay bale; in the floor, the row below); '' none
+    upside: bool = False          # a stair or a slab in its top half ('upside down': a corbel)
     chain: bool = False           # hanging on a chain from whatever is over it
     holding: str = ''             # what an item frame holds ('axe'); '' empty
     over: str = ''                # a block set in the floor under it (blue ice under a hook); '' none
@@ -195,7 +200,7 @@ def read_furniture(src, n, value):
             got['standing'] = False
         elif p in ('hanging on a chain', 'hanging on chain', 'hanging on chains', 'on a chain', 'on chains'):
             got['chain'] = True
-        elif p in ('in the floor', 'set in the floor', 'floor -1'):
+        elif p in ('in the floor', 'set in the floor', 'floor -1', 'in the ground', 'set in the ground'):
             got['up'] = -1
         elif p in ('ends in the walls', 'its ends in the walls', 'into the walls', 'through the walls'):
             got['through'] = True
@@ -211,6 +216,8 @@ def read_furniture(src, n, value):
                 _err(src, n, f"'{p}': an item frame holds one of {', '.join(h.replace('_', ' ') for h in have)}"
                              f"{_hint(item, have)}")
             got['holding'] = item
+        elif p in ('upside down', 'upside-down', 'top half', 'in the top half'):
+            got['upside'] = True
         elif p == 'lit':
             got['lit'] = True
         elif m := re.fullmatch(r'water (\d+)(?: blocks?)? deep', p):
@@ -544,6 +551,10 @@ def thing_cells(w, t, x, y, z, key, fail):
         props['facing'] = way
     if t.lying:
         props['axis'] = t.lying
+    if t.upside:
+        if shape not in ('stairs', 'slab'):
+            fail(key, f"'upside down' turns a stair or a slab over, not {t.block.replace('_', ' ')}")
+        props['half'] = 'top'
     if t.holding and shape == 'item_frame':
         props['item'] = t.holding
     if t.holding and t.block == 'flower_pot':        # a potted plant
@@ -553,12 +564,12 @@ def thing_cells(w, t, x, y, z, key, fail):
             fail(key, f"'lit' lights a smoker, a furnace, a campfire or a candle, not {t.block.replace('_', ' ')}")
         props['lit'] = True
     tall = 'upper' in PALETTE[t.block].tex and shape == 'cross'   # a lilac, a peony: two halves
-    low = y + (1 if t.on else 0)
+    low = y + (1 if t.on and t.up >= 0 else 0)        # in the floor, its base under it in the row below
     k = 0
     for i in range(wide):
         for j in range(deep):
             if t.on:
-                put[(x + i, y, z + j)] = (t.on, {})
+                put[(x + i, low - 1, z + j)] = (t.on, {})
             for r in range(t.high):
                 put[(x + i, low + r, z + j)] = (t.block, dict(props, half='lower') if tall else dict(props))
                 if tall:
@@ -734,8 +745,8 @@ def build_things(w, site, things, level, fail):
     for key, t in things:
         if t.storey:
             fail(key, "a thing in the yard stands on the ground: leave out the storey, or say 'floor +1'")
-        if t.up < 0:
-            fail(key, "'in the floor' is a room's: a thing in the yard stands on the ground")
+        if t.up < -1:
+            fail(key, "a thing in the yard stands on the ground, or in it ('in the ground')")
         wide, deep = footprint(t)
         put = {}
         for i in range(t.times):

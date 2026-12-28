@@ -35,6 +35,7 @@ from .walls import SIDES
 
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat', 'spire')
 STEEP = ('steep', 'steeply pitched')   # the mark, and its other name
+VALLEY = ('valley closed', 'closing the valley', 'the valley closed')   # a second building's roof filled in where the house's took its first ring
 LOW = ('low pitched', 'low-pitched', 'half pitch', 'half pitched')   # half as fast: slabs and full blocks in turn
 GABLE_WALLS = ('gable walls up', 'with the gable walls up', 'gable walls through')   # the end walls up to the slope, no steps
 CROW = ('crow-stepped', 'crow stepped', 'with crow steps', 'crow steps', 'corbie-stepped', 'stepped gables',
@@ -60,6 +61,7 @@ class Roof:
     ridge: str = ''       # 'x' (side to side) or 'z' (front to back) when the file says; '' means the longer side
     full_ridge: bool = False   # a gable's ridge of full blocks, not slabs
     low: bool = False     # half pitch: a ring of slabs, then one of full blocks a row up, in turn
+    valley: bool = False  # 'valley closed': on a second building, its roof's blocks a shared wall's roof took, set a block in, full
     wing_shed: bool = False   # the wing gets a lean-to against the box's wall, not the box's style
     crenellated: bool = False   # merlons on the parapet, every other block
     flush: tuple = ()     # the sides with no overhang ('front', 'back', 'left', 'right'): eaves or gable ends in line with the walls
@@ -223,6 +225,7 @@ def read_roof(src, n, value):
     parapet, value = _flag(src, n, value, ('parapet', 'with a parapet'))
     steep, value = _flag(src, n, value, STEEP)
     half, value = _flag(src, n, value, LOW)
+    valley, value = _flag(src, n, value, VALLEY)
     if half and steep:
         _err(src, n, "'low pitched' is a hip or gable roof's half pitch: leave out 'steep', like 'roof: hip, low pitched'")
     crow_block, parts = '', []
@@ -361,7 +364,7 @@ def read_roof(src, n, value):
                      "bricks, parapet, spire of deepslate tiles', or 'roof: spire, deepslate tiles'")
     if half and kind not in ('hip', 'gable'):
         _err(src, n, "'low pitched' is a hip or gable roof's half pitch, like 'roof: hip, low pitched'")
-    return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=False if half else steep, low=bool(half), ridge=ridge,
+    return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=False if half else steep, low=bool(half), valley=bool(valley), ridge=ridge,
                 wing_shed=bool(wing_shed), full_ridge=bool(full_ridge),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
                 crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), gable_walls=bool(gable_walls), crow_block=crow_block, coping=coping,
@@ -1096,11 +1099,31 @@ def _stages_on(w, b, roof, y):
     the next stage's ring, so each stage stands on the one under it (the
     last stage all over), its edge in its top row stairs facing in, but on
     a stage of 5 cells or fewer, full blocks. No point is added: the last
-    stage is the top."""
+    stage is the top. Under a cowl (an oast's cone) it is a shell instead:
+    each row its stage's cells, less those inside the ring of the row
+    above, full blocks where the row above stands and stairs facing in
+    where it steps in; the last row all full blocks, a ring under the
+    cowl."""
     full = {s: k for k, s in STAIRS_FOR.items()}.get(roof.block, roof.block)
     roof.ridge_along = 'x'
     y0, cols = y, set()
     shapes = [stage_cells(b, st) for st in roof.stages] + [set()]
+    if roof.cowl and not roof.solid:                    # an oast's cone under its cowl: a shell, row by row
+        rows = [(i, here) for i, ((n, _, _), here) in enumerate(zip(roof.stages, shapes)) for _ in range(n)]
+        for r, (i, here) in enumerate(rows):
+            above = rows[r + 1][1] if r + 1 < len(rows) else here   # the last row: under the cowl, as wide
+            k = roof.stages[i][1]
+            sb = dataclasses.replace(b, x0=b.x0 + k, z0=b.z0 + k, width=b.width - 2 * k, depth=b.depth - 2 * k)
+            for x, z in sorted(here - (above - plan_ring(above))):
+                if (x, z) in above:
+                    w.put(x, y, z, full)
+                else:                                   # facing in; the sides first where both are as far
+                    dx, dz = x + 0.5 - (sb.x0 + sb.width / 2), z + 0.5 - (sb.z0 + sb.depth / 2)
+                    way = ('+x' if dx < 0 else '-x') if abs(dx) * sb.depth >= abs(dz) * sb.width else inward(sb, x, z)
+                    w.put(x, y, z, roof.block, facing=way)
+            roof.ridge_y = y
+            y += 1
+        return
     for i, (rows, k, _) in enumerate(roof.stages):
         here, nxt = shapes[i], shapes[i + 1]
         edge, hole = plan_ring(here), nxt - plan_ring(nxt)   # left hollow: inside the next stage's ring

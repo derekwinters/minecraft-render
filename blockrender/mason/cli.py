@@ -64,6 +64,7 @@ import sys
 import time
 
 from ..export import Placement, export
+from .site import EARTH
 from .labels import parent_of, theme_file, REPO
 from .load import load, settings, sources
 from .pictures import draw, plan, select
@@ -188,7 +189,12 @@ def run_job(args):
         p = s.placement
         place = Placement(offset=tuple(p.get('offset', (0, 0, 0))), rotate=p.get('rotate', 0),
                           mirror_x=p.get('mirror_x', False))
-        export(b.world, os.path.join(out, f'{s.name}_3d', s.name), formats=formats(s), placement=place,
+        world = b.world
+        if p.get('earth', True) is False:             # the 3D files leave out the site's earth under its ground row
+            from ..world import World
+            world = World()
+            world.blocks = {k: v for k, v in b.world.blocks.items() if not (k[1] < -1 and v.name == EARTH)}
+        export(world, os.path.join(out, f'{s.name}_3d', s.name), formats=formats(s), placement=place,
                name=s.name, title=s.title, note=f'Built from {os.path.basename(path)} by blockrender.mason',
                quiet=True)
         if p.get('note'):                             # the sidecar's words on where it goes, at the note's top

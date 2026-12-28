@@ -267,18 +267,27 @@ def build_mantel(w, box, ch):
 def build_deep_stack(w, box, ch):
     """Above the walls, the stack reaches `deep` blocks into the house over
     its whole width, the flue open over the fire up through the wall from
-    the hearth to the top; inside, the stack's middle a column on the wall
-    from over the mantel up to the walls' top, round the flue."""
+    the hearth to the top (beside its middle, inside the walls, from over
+    the roof there); inside, a row of it over the mantel, and the stack's
+    middle a column on the wall from there up to the walls' top, round the
+    flue."""
     fx, fy, fz = ch.fire
     ix, iz = fx - ch.x, fz - ch.z
     for x, z in ch.cells:
         for d in range(1, ch.deep):
-            for y in range(box.top + 1, ch.top + 1):
-                w.put(x + ix * d, y, z + iz * d, ch.block)
+            cx, cz = x + ix * d, z + iz * d
+            low = box.top + 1
+            if d > 1 and (x, z) != (ch.x, ch.z):       # inside the walls, beside the middle: over the roof there
+                low = max([low] + [y + 1 for y in range(box.top + 1, ch.top + 1) if w.get(cx, y, cz)])
+            for y in range(low, ch.top + 1):
+                w.put(cx, y, cz, ch.block)
     for y in range(fy + 1, ch.top + 1):             # the flue, in the wall over the fire
         w.remove(fx, y, fz)
     for y in range(fy + 3, box.top + 1):            # the flue's inner side, over the mantel
         w.put(fx + ix, y, fz + iz, ch.block)
+    ax, az = (0, 1) if ix else (1, 0)
+    for s in (-1, 1):                               # the breast's lintel over the mantel, its whole width
+        w.put(fx + ix + s * ax, fy + 3, fz + iz + s * az, ch.block)
 
 
 def clearance(ch):

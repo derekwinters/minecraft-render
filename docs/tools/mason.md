@@ -417,7 +417,7 @@ Python traceback; `--debug` shows it.
 | `piers` | `piers: 2, 3 thick` | On a bridge. This many piers this thick along the bridge (3 if not said), from the ground to under the deck, as wide as it, the bays between open, a solid end at each end as long as a pier is thick, the bays equal; `11 apart` says the bays, the ends taking what is left (`piers: 2, 3 thick, 11 apart`). `1 wider` makes each pier a block wider than the deck on both sides; `cutwaters` sets a nose on each face at its middle (an odd thickness), the foot's block from the riverbed up to the water and a stair of the walls on it, pointing out; `dark oak log caps` lays a row of that block across its top, a row free over it under the deck (`piers: 2, 3 thick, 1 wider, cutwaters, dark oak log caps`). `piers: 0` is a bridge on its two solid ends alone, as long as `3 thick` says, open between. On a river, `set into the bed` sets the ends and piers a row into the bed, as footings are, the ends' bottom row the foot's block right through and the piers' bottom row over the water the walls'. |
 | `plan` | `plan: round` | Optional. The box's shape seen from above, filling its square: `round` (a Minecraft circle: the cells whose middles lie within half the width of the middle, 7 wide rows 3, 5, 7, 7, 7, 5, 3; `circle`, `circular` the same) or `octagon` (its corners cut at 45 degrees as far in as a regular octagon's, width / (2 + 1.41) to the nearest block: 7 wide 2 in, 9 and 11 wide 3; `octagonal` the same). The walls, floors, foot, band, band at the top, weathering, plinth, storeys set back and a flat roof's slabs, parapet and merlons follow it; a spire over it is a cone of rings of the same shape; the door and windows go in its four flat faces (see [How a round plan is built](#how-a-round-plan-is-built)). The box is as wide as it is deep, at least 5. Left out, or `square`, the box's square. `shape:` is `plan:`. |
 | `storeys` | `storeys: 2`; YAML `storeys: {count: 6, set back: 2 every 2 storeys}` | Optional. How many storeys are stacked, each as tall as `box:` says, with a floor between them. Left out, one. `set back 2 every 2 storeys` steps them in, tier by tier: every 2 storeys the walls stand 2 blocks further in on every side, the floor round them a terrace (`storeys: 6, set back 2 every 2 storeys`; `every storey` or left out, each storey; `stepping in` and `stepped in` are the same). Each side may have its own: `set back 4 at the sides, 1 at the front` steps in 4 at the left and right and 1 at the front, a side not named not at all (here the back, sheer from the ground to the top); `4 then 3` is 4 for the first tier and 3 more for the next, the last number again for any after (`storeys: 3, set back 4 then 3 at the sides, 1 at the front`; `at the left`, `at the right`, `at the back`; `none at the back` says it). |
-| `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Add `winding` for stairs that go round and round just inside the walls, through every floor, from the block beside the front door, a stair up where the way runs straight and a flat landing where it turns (`stairs: winding, stone bricks`; on a round plan its slants are landings; `round the walls` the same; see [How winding stairs are built](#how-winding-stairs-are-built)); `winding round a newel` winds them round a column of their block in the middle of the room instead, the 8 blocks round it, 4 up a lap (`spiral` and `with a newel` the same; the room needs a middle block, an odd width). Add `to the roof` to winding stairs to take them on up through the floor under the roof onto a flat roof's deck (`stairs: winding round a newel, stone, to the roof`; needs `roof: flat` and a floor under the roof; a building `on the roof` keeps the hole). Winding stairs go with storeys set back, round each smaller tier. `outside at the sides` puts the stairs outside instead, with storeys set back: on each terrace that has a terrace over it, a straight flight against each side of the tier standing on it, climbing from the back toward the front, solid under, to a landing level with the terrace above, the parapet open beside the landing and a door out of the tier under it; the ladder stays the way up inside (`stairs: stone bricks, outside at the sides`; `outside on the left`, `outside`; see [How storeys set back are built](#how-storeys-set-back-are-built)). Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. `over the door` lets a straight flight pass over the block just inside a door or in front of a hearth once a stair is 3 rows up (`stairs: spruce, over the door`). Also `climbing to the left`, `over the stairs down`: see [How shops, taverns and kilns are said](#how-shops-taverns-and-kilns-are-said). |
+| `stairs` | `stairs: oak` | Optional. `stairs: yes` takes the theme's block. A straight flight of stairs up to each floor above, in place of the ladder. The block is made into stairs for you, as for a roof. Add `turning` for a flight that turns round an inside corner on a one-block landing (`stairs: spruce, turning`; `L-shaped` is the same), so a tall storey fits on short walls and keeps clear of doors. Add `winding` for stairs that go round and round just inside the walls, through every floor, from the block beside the front door, a stair up where the way runs straight and a flat landing where it turns (`stairs: winding, stone bricks`; on a round plan its slants are landings; `round the walls` the same; see [How winding stairs are built](#how-winding-stairs-are-built)); `winding round a newel` winds them round a column of their block in the middle of the room instead, the 8 blocks round it, 4 up a lap (`spiral` and `with a newel` the same; the room needs a middle block, an odd width). Add `to the roof` to winding stairs to take them on up through the floor under the roof onto a flat roof's deck (`stairs: winding round a newel, stone, to the roof`; needs `roof: flat` and a floor under the roof; a building `on the roof` keeps the hole). Winding stairs go with storeys set back, round each smaller tier. `outside at the sides` puts the stairs outside instead, with storeys set back: on each terrace that has a terrace over it, a straight flight against each side of the tier standing on it, climbing from the back toward the front, solid under, to a landing level with the terrace above, the parapet open beside the landing and a door out of the tier under it; the ladder stays the way up inside (`stairs: stone bricks, outside at the sides`; `outside on the left`, `outside`; see [How storeys set back are built](#how-storeys-set-back-are-built)). Needs `storeys:` of 2 or more. `staircase:` is `stairs:`. `over the door` lets a straight flight pass over the block just inside a door or in front of a hearth once a stair is 3 rows up (`stairs: spruce, over the door`). Also `climbing to the left`, `over the stairs down`, `top step in the floor`, `on stringers of spruce planks`, `curved`, `with barrels under it, 2 high`, `railed with spruce fence`: see [How shops, taverns and kilns are said](#how-shops-taverns-and-kilns-are-said). |
 | `at` | `at: 2 from left, 3 from front`; YAML `at: {left: 2, front: 3}` | Optional. Where the house's front-left corner sits on the site: the box's, or with a wing (or a tower outside) on the left, the corner of the box and wing (or tower) together. Left out (or `at: middle`), the house is in the middle of the site. A corner of the plot stands it there, inside the lane, with room for its eaves (`at: back right`; `front left`, `front right`, `back left`; `the back right corner of the site` is the same), and an edge stands it in that edge's middle (`at: back`; `front`, `left`, `right`). A second building needs one, and may say `against the house, back right`: against the house's back wall, sharing it, at its right end, its right side in line with the house's: the wall first, then which end of it (`against the house, right back` is the right wall at its back end), or the wall alone for its middle (`against the house, back`); any other building may be named in place of the house (`against the shed, right`). `against: house, back right` is the same line, written short. `right of the house` (or `left of`, `behind`) is against that wall at its front (behind: its left) end, and `on the roof` on the house's flat roof, in the middle of its deck, or on a bridge's deck (`on the bridge`, its floor the deck, its walls on the deck's edges when as big; see [How a second building is built](#how-a-second-building-is-built)). `over the house, back right` stands it over the house and every building that opens into it, a storey on them, its back right corner on their plan's: the roofs below stop round it and a ladder climbs to it (see [How a storey over part of the plan is built](#how-a-storey-over-part-of-the-plan-is-built)). |
 | `raised` | `raised: 1 block on cobblestone` | Optional. Lifts the box onto a solid plinth this many blocks above the ground, with a step up at the front. Left out, the plinth is the theme's block (plain: cobblestone; `raised: 1 block`). |
 | `sunk` | `sunk: 1 block` | Optional. Sets the box this many blocks into the ground: the floor is that far below the grass. A box is raised or sunk, not both. |
@@ -2105,10 +2105,24 @@ butcher, the apothecary), each said on the line it belongs to:
   opening on the room's side; `closed with cobblestone` fills under the
   flight. `smooth stone floor` is the cellar's own floor, `cobblestone at
   the foot and top` a course at both ends of its walls, and `dark oak beams
-  at 2 and 5 from left` beams under the floor above, front to back.
+  at 2 and 5 from left` beams under the floor above, front to back. `first
+  step under the floor` starts the flight a row lower, its top tread under
+  the floor row, so the flight is one tread shorter (the floor is opened
+  only over treads with fewer than 4 rows clear).
 - **Stairs**: `climbing to the left` turns the flight; `over the stairs
   down` stands it in the strip over the cellar flight, a scissor stair in
-  one strip along the back wall.
+  one strip along the back wall. `top step in the floor` adds one tread,
+  the top one in the floor's own row (the floor above is opened only where
+  a tread has fewer than 4 rows clear); `on stringers of spruce planks`
+  fills under each tread of the ground storey's flight with that block,
+  down to a solid floor. `curved` (`curving`) runs one flight a storey
+  round the inside of the wall from the block beside the front door, a
+  stair on every cell, each facing the next and one row up, no landings; a
+  round plan's stairs may be curved (or winding). `with barrels under it,
+  2 high` fills under each tread with that block, at most that many rows
+  (`2 high` left out: up to the tread); `railed with spruce fence` sets a
+  fence on each block of the floor above beside the opening over the
+  flight, but not where the top tread steps off.
 - **Partition**: `spruce doors at 1, 4 and 6 from left` puts a door at each
   place; `posts at its ends` stands a post of the walls' post block where
   the partition meets the outer wall.
@@ -2119,7 +2133,15 @@ butcher, the apothecary), each said on the line it belongs to:
   footing of that block under the walls' rim.
 - **Walls**: `mixed with stone, andesite, mossy stone bricks and stone
   bricks` swaps the walls' blocks round the house for those, each as often
-  (a block said twice comes twice as often), the same pattern every build.
+  (a block said twice comes twice as often), the same pattern every build;
+  never in the foot's rows. `pattern 93` picks another of those patterns
+  (any whole number; a building whose block-by-block mix should match
+  another file's says the same number). A band `over the corners` (`deepslate
+  bricks band 1 high at the top, band over the corners`) runs the band over
+  the corner blocks too. `the shared wall its own` lets a second building's
+  walls win the strip it shares with the first, above the ground.
+- **Corners**: `none at the back right` (any corner) leaves that corner's
+  quoins out; `above the foot` starts them over the foot's rows.
 - **Jetty**: `on dark oak corbels` sets upside-down stairs under the jetty
   at every post.
 - **Windows**: `0 up upstairs` puts the upper windows on the upper floor's
@@ -2132,28 +2154,41 @@ butcher, the apothecary), each said on the line it belongs to:
   jambs, a head and corners of that block.
 - **Door**: `left 1 back` moves the door in that wall on its own; `left
   open` leaves that door out, a doorway; `dark oak log head` lays a log head
-  along the wall, carried through a shared wall.
+  along the wall, carried through a shared wall. `back polished andesite
+  head` gives that door alone its own head; `front polished andesite stairs
+  beside the head` (or without the place, every ground-storey door) sets an
+  upside-down stair either side of the head, facing in toward it.
 - **Roof**: `gable posts: dark oak log` stands a post up each gable's
   middle; `gable windows: right` sets a small window in that gable. `low
   pitched` rises half a block a ring (slabs on the level rings, full blocks
   where the next ring climbs), on a hip or gable; `calcite cowl with a vane`
-  tops a spire with a cowl of that block and a fence vane.
+  tops a spire with a cowl of that block and a fence vane. A spire in
+  stages under a cowl is a shell, an oast's cone: each row its stage's ring,
+  full blocks where the row above stands on it and stairs facing in where
+  it steps in, the last row a ring of full blocks under the cowl. `valley
+  closed` (YAML `valley closed: yes`) on a second building's roof fills the
+  gap where its roof meets the first's, a block in from the shared wall.
 - **Chimney**: `hearth of deepslate bricks` lines the fire's jambs, lintel
   and hearthstone; `mantel` (`hood`) sets upside-down stairs over the fire;
   `foot: cobblestone` is the stack's bottom row; `campfire between the
   slabs` lights the cap; `3 deep above the roof` widens the stack inward
   over the walls, the flue open in the wall over the fire; `deepslate brick
   band at the top` bands its top row; `fire on hay` sets the campfire on a
-  hay bale (a signal fire's smoke).
+  hay bale (a signal fire's smoke). A stack `3 deep above the roof` steps
+  in over the roof where the roof is higher than the wall line, and lays a
+  row of the stack's block over the mantel either side, the breast.
 - **Furniture and things**: `dark oak table, 2 deep, benches` is a table of
   the wood's slabs with a bench of its stairs along each long side; `barrel
   rack, 4 long` barrels 2 high under a shelf of spruce slabs; `in the
   cellar` places a thing on the cellar's floor; `hanging on a chain` hangs it
   on a chain up to whatever is over it; `over blue ice` sets that block in
   the floor under it; `in the floor` sets the thing in place of the floor
-  block (a sunk campfire); `holding raw meat` gives an item frame its item or
+  block (a sunk campfire), and `on deepslate bricks` with it sets that block
+  under it, in the row below; `holding raw meat` gives an item frame its item or
   a flower pot its plant; `ends in the walls` carries a row's ends into the
-  walls (a beam across a room).
+  walls (a beam across a room); `upside down` sets a stair or a slab in its
+  top half (a corbel, an arch's springer). In the yard, `in the ground`
+  sets a thing in place of the ground block (a path, a trough's base).
 - **Sign**: `2 out` hangs a hanging sign's board two blocks out on a longer
   bracket. A hanging sign under a pentice hangs from it with no bracket.
 - **Yard**: `walled with cobblestone along the back and sides, from 10 from
@@ -2161,6 +2196,14 @@ butcher, the apothecary), each said on the line it belongs to:
   starts behind the buildings); it stops at anything standing on the ground
   and at a side not said. `spruce gate 2 wide at the back, 6 from left` sets
   the gate in the back wall.
+- **Garden**: `in a checkerboard` sets the crops in turn along each row as
+  well as across (`red mushroom, brown mushroom, in a checkerboard`); `on
+  grass block` lays that block under the crops in place of each crop's own
+  ground.
+- **Sidecar**: `iso = "front-right"` (or `"front-left"`) picks the corner
+  the iso view looks from; `[placement] earth = false` leaves the site's
+  earth (the dirt under the ground) out of the 3D files, so they hold the
+  building, its yard and the lane.
 
 ## Themes
 
@@ -10885,6 +10928,31 @@ no `blocks:` line, the butcher one, the apothecary five.
 | chimney `hearth of`, `mantel` (`hood`), `foot`, `campfire between the slabs`, `3 deep above the roof`, `band at the top`, `fire on hay` | The tavern's hearth and cap, the smokehouse's deep stack. |
 | sign `2 out`; a hanging sign under a pentice | The tavern's and the butcher's signs. |
 | yard `walled ... along the back and sides, from N from front`, `gate ... at the back` | The butcher's and the apothecary's back yards. |
+
+`tests/test_mason_words_batch4.py` covers each. Blocks that changed in
+other files: none.
+
+### Greymantle 98: the batch 4 buildings block for block
+
+The tavern, the butcher and the apothecary have every part of their
+designs said: the stairs at their own rows, the rubble block for block,
+the kiln's curved stair, arch, grate, herbs and cone; their 3D files hold
+the building, its yard and the lane (1,358, 972 and 814 blocks). The
+apothecary has six `blocks:` lines.
+
+| Added | Why |
+|---|---|
+| cellar `first step under the floor`; stairs `top step in the floor`, `on stringers of ...` | The tavern's and the butcher's flights at their own rows, on stringers. |
+| stairs `curved`, `with ... under it, 2 high`, `railed with ...` | The apothecary's curved kiln stair, the barrels under it and its railing. |
+| walls `pattern N`, `band over the corners`, `the shared wall its own`; corners `none at the back right`, quoins above the foot; no mix in the foot | The rubble walls block for block, the smokehouse's crown and the kiln's wall where it meets the range. |
+| roof `valley closed`; a spire under a cowl as a shell | The smokehouse's valley and the oast's cone. |
+| chimney: the stack over the roof, the breast over the mantel | The smokehouse's stack. |
+| door heads for one place, `stairs beside the head` | The apothecary's door arch and back door head. |
+| furniture `upside down`, `on ...` under a thing in the floor, `in the ground` in the yard | The cleric's arch, the corbels, the fire pit's base, the paths and the trough's base. |
+| garden `in a checkerboard`, `on grass block` | The mushrooms and the berries. |
+| sidecar `iso`, `[placement] earth = false` | The apothecary's iso from the front right; 3D files without the ground under the plot. |
+| a window may stand beside a straight flight's stair in its sill row | The tavern's back window. |
+| a label on a thing said twice with a gap points at one of them | The section's labels. |
 
 `tests/test_mason_words_batch4.py` covers each. Blocks that changed in
 other files: none.
