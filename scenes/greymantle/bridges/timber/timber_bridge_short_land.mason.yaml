@@ -1,0 +1,52 @@
+# The timber covered bridge's short span over dry land in Mason
+# (the old timber_bridge.py's short span
+# with over='land'): timber_bridge_short's
+# bridge over a dry gully, a grass floor where the river was. Sources:
+# bridge_kit.py's constants, named on each line.
+site: 2x1 chunks
+# SHORT_CLEAR 11 between the abutments; over="land": a dry gully, grass on its floor; WATER_DEPTH 3; BANK_TOP 3
+ground: {river: 11, deep: 3, banks: 3, dry: yes}
+# _lamp_post: a LAMP_POST (oak fence, 2 high) and a lantern either side of each end, a block off the
+# step (x0 - 1 and x1 + 1) and the deck's edges (z -1 and DECK_W)
+lantern posts: {left: [4, 22], front: [4, 10]}
+# the dirt path on each bank to the step, APPROACH 5 (x0 - 4 .. x0 - 2), the deck's inner 3 wide
+paths:
+  wide: 3
+  block: dirt path
+  routes:
+    - start: {left: 0, front: 7}
+      then: [3 to the right]
+    - start: {left: 23, front: 7}
+      then: [3 to the right]
+
+buildings:
+  - name: house
+    at: {left: 5, front: 5}          # x0 0, deck z 0..DECK_W-1
+    # L = SHORT_CLEAR 11 + 2 x ABUT_LEN 3; DECK_W 5; DECK_Y 3, walking at 4
+    bridge: {long: 17, wide: 5, high: 4}
+    # ABUTMENT stone bricks on a FOOTING of cobblestone
+    walls: {block: stone bricks, foot: cobblestone}
+    floor: spruce                    # DECK spruce planks
+    # no piers (shore abutments only); the ends ABUT_LEN 3 long, ABUT_WING 1 wider than the deck,
+    # their FOOTING from the bed row (y -4) up
+    piers: {count: 0, thick: 3, wider: 1, set into the bed: yes}
+    # the abutments ABUT_WING 1 wider, ABUT_CAP stone brick slabs on the wings in the deck's row, a STEP
+    # of stone brick stairs up off each end
+    ends: {wider: 1, caps: stone brick slab, steps: yes}
+    # SILL stripped spruce logs along under both edges end to end, the STRINGER under the middle over
+    # the open span, at y 2
+    stringers: stripped spruce log
+    walk: railed with spruce fence   # RAIL: spruce fence on the deck's edge planks
+
+  - name: cover
+    # the truss sides: WALL_H 4 from the walking level, the plate included
+    box: {wide: 17, deep: 5, tall: 4}
+    at: on the bridge                # on the deck, walking level y 4
+    # POST every POST_EVERY 4; PLATE dark oak log; BRACE spruce stairs, upside down beside each post
+    # under the plate (the portals' corners too); the tie beams over each inner pair of posts
+    walls: open, dark oak log beam, stripped spruce log posts every 4, braced with spruce, tie beams
+    corners: stripped spruce logs    # the end posts
+    # ROOF dark oak stairs, EAVE_OUT and GABLE_OUT 1; RIDGE dark oak planks under the RIDGE_CAP slabs
+    roof: {style: gable, block: dark oak, ridge beam: dark oak planks}
+    furniture:                       # LAMP: hanging lanterns under every other tie, x0 + 4, 12, ...
+      - lantern, 3 from left, 1 from front, 2 times, 8 apart

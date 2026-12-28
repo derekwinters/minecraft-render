@@ -1,21 +1,71 @@
-# The apiary in Mason: the form of the Python apiary (apiary.py; its
-# sizes are the constants at its top) without its hives, campfires,
-# flowers or the lean-to's fittings. The honeycomb building, an open
-# shelter on four dark oak posts under a low slate gable, in a fenced
-# yard; the beekeeper's stone lean-to in the back-left corner, open at
-# its front and roofed high over it, the yard's spruce fence running into
-# its front corners. Sources: each number is the Python's (the names are
-# its constants); its plot frame, y 0 the walking level.
+# The apiary: a beekeeper's yard on one 16 x 16 plot. Twelve beehives in
+# two back-to-back rows of six, each on a yellow carpet laid on a lit
+# campfire, under the honeycomb building, an open shelter on four dark
+# oak posts under a low deepslate tile gable, with a dirt-path walk all
+# round the hives; a spruce fence and gate running into the front corners
+# of the beekeeper's stone lean-to (a cauldron, a chest, barrels, a honey
+# block and a bench under a spruce roof high at its open front); flower
+# beds, tall flowers and flowering azaleas. Sources: the names are the
+# constants of the Python script this file replaced (apiary.py: the hive
+# stack, the flowers, the 2 x 6 hives under the gable, the fence meeting
+# the lean-to and its roof tall at the front are USER, every other size an
+# estimate); its plot frame, y 0 the walking level.
+# Written from apiary.mason.yaml by `python -m blockrender.mason to-mason`.
 theme: greymantle
 site: 1x1 chunks                     # PLOT 16
-at: 5 from left, 4 from front        # POST_X 5 and 12, POST_Z 4 and 9: the shelter's posts at its corners
+# LANE 2; GATE_X 7, the path in through it (PATH_FRONT); FENCE_X 2 and 13, FENCE_Z 2 and LEANTO_Z0
+# 11: the fence meets the lean-to's front corners; the theme's spruce fence and gate
+yard: grass, dirt path to the door, gravel lane 2 wide, fence to the lean-to, gate 7 from left
+# the keeper's walks (dirt path, a block wide): WALK_Z 5 and 8 over x 5..12 joined at the gable
+# ends (LOOP_END_X 5 and 12), the ring round the hives; x 7 from the ring to the back (PATH_BACK_Z
+# 10) and along z 10 to the lean-to (x 4)
+paths: 1 wide, dirt path, starting at 5 from left and 5 from front, then 7 to the right, then 3 to the back, then 7 to the left, then 2 to the front, starting at 7 from left and 4 from front, then 1 to the back, starting at 7 from left and 9 from front, then 1 to the back, then 3 to the left
+# GATE_LANTERNS x 6 and 8 on the front fence, CORNER_LANTERN (13, 11): lantern posts of the fence,
+# LANTERN_POST_H 2
+lantern posts: at 6 and 8 from left, at 2 from front, spruce fence
+lantern posts: at 13 from left, at 11 from front, spruce fence
+things: campfire, lit, facing front, 6 from left, 6 from front, 6 long
+things: yellow carpet, 6 from left, 6 from front, 6 long, floor +1
+things: beehive, facing front, 6 from left, 6 from front, 6 long, floor +2
+things: campfire, lit, facing back, 6 from left, 7 from front, 6 long
+things: yellow carpet, 6 from left, 7 from front, 6 long, floor +1
+things: beehive, facing back, 6 from left, 7 from front, 6 long, floor +2
+things: lantern, 6 from left, 6 from front, 2 times, 5 apart
+things: lantern, 6 from left, 7 from front, 2 times, 5 apart
+things: water cauldron, 3 from left, 12 from front   # fill bottles, wash up
+things: chest, 4 from left, 12 from front, facing front   # glass bottles, shears
+things: barrel, 5 from left, 12 from front, 2 high   # honeycomb, honey bottles
+things: honey block, 3 from left, 11 from front   # on display
+things: spruce stairs, 5 from left, 11 from front, facing back   # the bench
+things: lantern, 4 from left, 12 from front   # hung from the roof
+things: lilac, 3 from left, 3 from front
+things: peony, 12 from left, 3 from front
+things: rose bush, 12 from left, 10 from front
+things: peony, 13 from left, 13 from front
+things: flowering azalea, 6 from left, 3 from front, 2 times, 2 apart
+# then every free grass block a flower, CLUMP 2 of each FLOWERS kind in turn: YARD x 3..12, z 3..10
+# inside the fence first, then BACK_BED x 7..13, z 12..13 outside it
+flowers: 3 from left, 3 from front, 10 wide, 8 deep, 2 each, dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, red tulip, orange tulip, white tulip, pink tulip, lily of the valley, torchflower
+flowers: 7 from left, 12 from front, 7 wide, 2 deep, 2 each, dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, red tulip, orange tulip, white tulip, pink tulip, lily of the valley, torchflower
+
+# POST_X 5 and 12, POST_Z 4 and 9: the shelter's posts at its corners
+at: 5 from left, 4 from front
 box: 8 wide, 6 deep, 5 tall          # POST_H 4: posts y 0..3, the beam ring at BEAM_Y 4 on top
-walls: open, dark oak log beam       # open on every side; the beam ring the beam role (dark oak), over posts of another wood
-corners: spruce logs on stone bricks # POST spruce logs y 1..3 on a stone brick pier (PIER_H 1) at y 0
-roof: gable, flush, not steep        # ROOF 'gable', ROOF_PITCH 1, no overhang: eaves at EAVE_Y 5 on the beams, ridge rows z 6 and 7 at RIDGE_Y 7
-yard: grass, dirt path to the door, gravel lane 2 wide, fence to the lean-to, gate 7 from left   # LANE 2; GATE_X 7, the path in through it (PATH_FRONT); FENCE_X 2 and 13, FENCE_Z 2 and LEANTO_Z0 11: the fence meets the lean-to's front corners; the theme's spruce fence and gate
-lean-to box: 5 wide, 3 deep, 2 tall  # LEANTO x 2..6, z 11..13; LEANTO_BACK_H 2: the back wall y 0..1
+# open on every side; the beam ring the beam role (dark oak), over posts of another wood
+walls: open, dark oak log beam
+# POST spruce logs y 1..3 on a stone brick pier (PIER_H 1) at y 0
+corners: spruce logs on stone bricks
+# ROOF 'gable', ROOF_PITCH 1, no overhang: eaves at EAVE_Y 5 on the beams, ridge rows z 6 and 7
+# at RIDGE_Y 7
+roof: gable, flush, not steep
+
+# LEANTO x 2..6, z 11..13; LEANTO_BACK_H 2: the back wall y 0..1
+lean-to box: 5 wide, 3 deep, 2 tall
 lean-to at: 2 from left, 11 from front
-lean-to walls: open at the front     # stone-brick back and side walls on a cobblestone row (the theme's, weathered), the front open
+# stone-brick back and side walls on a cobblestone row (the theme's, weathered), the front open
+lean-to walls: open at the front
 lean-to corners: stone bricks        # the walls run round the corners: no posts
-lean-to roof: shed, spruce, flush, high at the front   # LEANTO_ROOF timber stairs, LEANTO_SLOPE '-z': y 4 at the open front (z 11) to y 2 over the back wall, a row a block (the theme's steep)
+lean-to floor: dirt path             # the lean-to's floor is the path's
+# LEANTO_ROOF timber stairs, LEANTO_SLOPE '-z': y 4 at the open front (z 11) to y 2 over the
+# back wall, a row a block (the theme's steep)
+lean-to roof: shed, spruce, flush, high at the front

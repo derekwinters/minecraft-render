@@ -20,10 +20,19 @@ class MasonCap(unittest.TestCase):
         return b, {v.name: v for v in plan(b, settings(path))}
 
     def test_a_busy_building_keeps_each_view_under_the_cap(self):
-        for name, folder in (('tavern', 'tavern'), ('butcher', 'butcher'), ('watch_tower', 'watch-tower')):
+        for name, folder in (('tavern', 'tavern'), ('butcher', 'butcher')):
             b, views = self.views(name, folder)
             for n in ('iso', 'front'):
                 self.assertLessEqual(len(views[n].labels), 2 * tidy.CAP_SIDE, (name, n))
+
+    def test_a_building_too_busy_for_the_cap_keeps_every_part(self):
+        # the watch tower's yard, door and lookout lines, each split over rows, fill both
+        # views past the cap: no part is left out to meet it, so a view runs a few rows over
+        b, views = self.views('watch_tower', 'watch-tower')
+        for n in ('iso', 'front'):
+            self.assertLessEqual(len(views[n].labels), 2 * tidy.CAP_SIDE + 4, n)
+        self.assertTrue({'site', 'box', 'door', 'yard', 'lookout roof'} <=
+                        {tidy.part(b, lb) for lb in views['iso'].labels})
 
     def test_no_part_is_lost_and_the_iso_keeps_its_key_parts(self):
         from unittest import mock
