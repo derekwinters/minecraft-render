@@ -15,7 +15,7 @@ There are three forms:
 
 | Form | What it is | Passage | Blocks |
 |---|---|---|---|
-| **A: seam-tower conversion** | The east seam tower (as built) becomes the gate | 2 wide x 4 high | 15 taken out, 15 placed into air, 32 replaced (of 257) |
+| **A: seam-tower conversion** | The east seam tower (as built) becomes the gate | 2 wide x 4 high | 15 taken out, 15 placed into air, 32 replaced (of 346, the railed seam tower) |
 | **B: gate tower** | A new 8 x 4 two-storey gate block in the curtain band, on a seam with no tower | 4 wide x 4 high | 340 above the ground; on the wall as built: take out 97, place 241 |
 | **B2: wall gate** | A plain arched passage through the curtain, nothing built up | 4 wide x 4 high | take out 60, place 50 |
 
@@ -86,7 +86,7 @@ passage:
    inside.
 
 Nothing above the floor slab changes: not the walk doors, the upper storey, the
-deck, the merlons or the banner. `mini_gate_a_changes.txt` lists every block
+deck, the railed head or the banner. `mini_gate_a_changes.txt` lists every block
 with world X, Y, Z: take out 15 (the door pair, its head, the ladder's 3
 ground-storey blocks, the 6 face blocks), place 47 (15 into air: the bars,
 gates and torches and 7 floor blocks over the passage under the raised slab;

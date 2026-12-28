@@ -94,7 +94,7 @@ class TestMiniGate(unittest.TestCase):
         for q in removed | added | changed:
             self.assertIn((q[0], q[2]), cols)
             self.assertLess(q[1], top + 1)
-        self.assertEqual(len(own[K.TOWER_ID]), 257)              # the tower as built
+        self.assertEqual(len(own[K.TOWER_ID]), 346)              # the tower as built (railed)
 
     def test_a_ladder_out(self):
         _, after, info, _ = A

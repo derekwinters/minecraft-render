@@ -132,7 +132,12 @@ Ward 1's corner towers use `buildings/corner_tower.json` variant `railed`
 corners, a diorite band at row 6, 1 x 2 slits over diorite sills, a diorite
 corbel ring, a stone parapet and `parts.rail_head`: the deepslate rail with a
 lantern post on a deepslate foot at each corner; its accents pinned to
-diorite in either colourway). Its gatehouse uses `buildings/gatehouse.json`
+diorite in either colourway). Its seam towers use `buildings/seam_tower.json` variant `railed` (form
+`railed_seam`: the seam tower's body to g + 12, level with the corner towers,
+the same corbel ring, parapet and railed head, accents pinned to diorite; a
+curtain lantern post right under the head ring loses its lantern and its rail
+runs up into the corbel, at world X 2637 and X 2706, Z -190; no corner lantern
+post is left out). Its gatehouse uses `buildings/gatehouse.json`
 variant `railed` (the twin-tower form's `top` `railed`: no roof, the body's
 top slab a flat deck, the same railed head on the body and both towers).
 

@@ -569,7 +569,7 @@ outputs = ["out/gatehouse_spec_barbican_iso.png", "out/gatehouse_spec_barbican_i
 [[module]]
 id = "curtain"
 title = "Curtain wall and towers"
-summary = "Ward 1's curtain, the main design (Dec 2026): 4 thick on the plot seams, the walk at g + 7 (counted) behind a stone parapet on two tiers of polished diorite corbels, a deepslate brick wall rail with a deepslate block post every 5 and a deepslate lantern post every 10, a deepslate buttress under each lantern post (a long diorite quoin at row 2, diorite where it meets the corbels), a diorite base course over the cobblestone plinth and a 1 x 3 slit with a chiseled stone head in every bay. The corner towers and the gatehouse match: plain stone corners, diorite band and corbel ring, a stone parapet and the deepslate rail with tall lantern posts at the corners; the gatehouse has a flat stone-brick deck in place of its roof."
+summary = "Ward 1's curtain, the main design (Dec 2026): 4 thick on the plot seams, the walk at g + 7 (counted) behind a stone parapet on two tiers of polished diorite corbels, a deepslate brick wall rail with a deepslate block post every 5 and a deepslate lantern post every 10, a deepslate buttress under each lantern post (a long diorite quoin at row 2, diorite where it meets the corbels), a diorite base course over the cobblestone plinth and a 1 x 3 slit with a chiseled stone head in every bay. The corner towers, the seam towers and the gatehouse match: plain stone corners, diorite band and corbel ring, a stone parapet and the deepslate rail with tall lantern posts at the corners; the gatehouse has a flat stone-brick deck in place of its roof."
 scene = ["ward_scene.py", "curtain_scene.py"]
 outputs = [
   { glob = "out/curtain_iso_field.png", kind = "view", caption = "The front run X 2645..2672 from the field side (north-west), ground to lanterns, with the north-west corner tower and the gatehouse: deepslate buttresses under the lantern posts on X 2650, 2660, 2670, block posts on X 2645, 2655, 2665, a slit in every bay" },
@@ -579,7 +579,7 @@ outputs = [
   { glob = "out/curtain_cut_lantern.png", kind = "section", caption = "Cross-section at X 2660: deepslate buttress with its diorite quoin and diorite corbel join, the deepslate post body, two deepslate walls and the lantern" },
   { glob = "out/curtain_cut_block.png", kind = "section", caption = "Cross-section at X 2655: one deepslate brick block post in the rail line, the stone parapet on diorite corbels, the slit 2 deep under its chiseled head and the diorite base course" },
   { glob = "out/curtain_plan.png", kind = "plan", caption = "Plan cut just above the walk: walk 3 wide, inner railing, posts, buttresses below and the ladder shaft in the corner tower" },
-  { glob = "out/ward_ring_iso.png", caption = "The whole ring in ward 1: curtain, the four railed corner towers, the seam towers and the gatehouse" },
+  { glob = "out/ward_ring_iso.png", caption = "The whole ring in ward 1: curtain, the four corner towers, the three seam towers and the gatehouse, all railed" },
 ]
 exports = [
   { glob = "out/curtain_3d/curtain_viewer.html", caption = "Layer-by-layer 3D viewer of the front run with the corner tower and the gatehouse" },
@@ -1506,7 +1506,7 @@ readme = "windmill/README.md"
 [[module]]
 id = "mini-gate"
 title = "Mini gate between wards"
-summary = "Keep ward 1's east curtain as an inner wall when ward 2 is built, with a small gate on a plot seam so the 4-wide lane runs through: form A converts the east seam tower as built (2-wide x 4-high passage through its ground storey, 15 blocks out, 8 in, 31 replaced; walk, upper storey and deck untouched)."
+summary = "Keep ward 1's east curtain as an inner wall when ward 2 is built, with a small gate on a plot seam so the 4-wide lane runs through: form A converts the east seam tower as built (2-wide x 4-high passage through its ground storey, 15 blocks out, 15 in, 32 replaced; walk, upper storey and railed deck untouched)."
 scene = ["mini-gate/mini_gate.py", "mini-gate/mini_gate_export.py"]
 outputs = [
   { glob = "out/mini_gate_context_iso.png", caption = "Ward 1 and a staked ward 2 (2 x 4 plots, east) joined by gate A, from the north-east" },

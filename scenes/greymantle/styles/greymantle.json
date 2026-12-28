@@ -210,6 +210,16 @@
     "wall_tower": {
       "default": "seam_tower",
       "options": {
+        "railed_seam": {
+          "width": {"value": 4, "source": "ESTIMATE", "note": "as seam_tower"},
+          "proj": {"value": 2, "source": "ESTIMATE", "note": "as seam_tower"},
+          "storeys": {"value": 2, "source": "ESTIMATE", "note": "the floors and ladder of seam_tower"},
+          "body_rows": {"value": 13, "source": "ESTIMATE", "note": "level with the railed corner towers (COUNT 13 there): walls and deck to g + 12"},
+          "rail": {"value": "rail_dark", "source": "USER", "note": "the railed corner towers' deepslate rail"},
+          "post": {"value": "post_dark", "source": "USER", "note": "deepslate corner posts, their feet too"},
+          "post_rows": {"value": 2, "source": "USER", "note": "tall lantern posts at the corners, as the corner towers'"},
+          "skip_lamps": {"value": [], "source": "CODE", "note": "side-frame (u, d) head corners kept as plain posts; a corner over a curtain lantern post is left out by the form anyway"}
+        },
         "seam_tower": {
           "width": {"value": 4, "source": "ESTIMATE", "note": "4 wide = the lane it closes (2 + 2 borders)"},
           "proj": {"value": 2, "source": "ESTIMATE", "note": "projects 2 past the field face, like the corner towers"},

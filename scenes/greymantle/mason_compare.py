@@ -212,9 +212,9 @@ def windmill(sails=True):
 CURTAIN_VARIANT = 'buttressed'   # FILE (buildings/curtain.json): the field face Mason writes (ward 1 now builds
                                  # 'railed', its rail, posts, slits and walk at g + 7 not Mason words yet)
 CORNER_IDS = ('corner_fl', 'corner_fr', 'corner_br', 'corner_bl')
-PLAIN = {i: None for i in CORNER_IDS + ('gatehouse',)}   # FILE: the corner towers and the gatehouse as
+PLAIN = {i: None for i in CORNER_IDS + ('seam_left', 'seam_right', 'seam_back', 'gatehouse')}   # FILE: the corner towers and the gatehouse as
                                  # their specs are written (merlons, roof), the ones the Mason files write;
-                                 # ward 1 places their railed variants
+                                 # ward 1 places their railed variants (seam towers too)
 CURTAIN_LEFT_OUT = ('gatehouse',)   # a module of its own (gatehouse.mason)
 CURTAIN_SITE = (96, 96)      # COUNT: curtain.mason's site, 6 x 6 chunks
 
@@ -266,6 +266,10 @@ def mini_gate():
     wd = K.ward()
     wd.data = copy.deepcopy(wd.data)
     wd.data['curtain']['variant'] = MINI_GATE_CURTAIN
+    for pl in wd.data['buildings']:                 # the seam tower as mini_gate.mason writes it
+        if pl['id'] == K.TOWER_ID:
+            pl.pop('variant', None)
+    wd.placements = {pl['id']: pl for pl in wd.data['buildings']}
     w, _, _ = K.stretch(wd, K.TOWER_SEAM)
     K.convert_seam_tower(w, wd)
     out, (sx, sz) = World(), MINI_GATE_SHIFT
