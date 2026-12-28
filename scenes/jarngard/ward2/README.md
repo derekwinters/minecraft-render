@@ -54,10 +54,11 @@ Column 0 is the west column and column 2 is beside ward 1. Row 0 is the front
 | 3 (south) | pale oak | giant spruce (2 x 2) | jungle (giant 2 x 2) |
 
 - **Ring.** The new curtain runs along the front, back and west sides. It is
-  ward 1's curtain spec and variant (`buttressed_wallrail`, FILE): the stone
-  wall rail with block posts every 5 and lantern posts every 10 over stepped
-  buttresses, 4 thick, centred on the plot seam, with the walk at g + 6. The new NW and SW corner towers and
-  a seam tower mid-way along the west side (seam 2) copy ward 1's. Ward 1's
+  ward 1's curtain spec and variant (`railed`, FILE): the deepslate wall rail
+  with block posts every 5 and lantern posts every 10 over deepslate
+  buttresses, diorite detailing and a slit in every bay, 4 thick, centred on the
+  plot seam, with the walk at g + 7. The new NW and SW corner towers (railed, as
+  ward 1's) and a seam tower mid-way along the west side (seam 2) copy ward 1's. Ward 1's
   west curtain and its NW and SW corner towers form ward 2's east side; none
   of them is rebuilt. Built by the ward kit (`castlekit/ward.py`), as
   `mini_gate_kit.ward2` builds the staked east ward, mirrored.
@@ -226,7 +227,7 @@ light 6 or more, so no mob spawns on it.
 | `MOB_MIN`, `LIGHT` | 1; Minecraft block light levels | Minecraft rules |
 | `GATE_SEAM` | 1 (first seam of ward 1's west side) | PLAN |
 | `GATE_APRON` | 4 (dirt path, no fence, in front of the passage) | ESTIMATE |
-| `PLINTH` | 1 (ward 1's west plinth, 1 out) | FILE (curtain variant buttressed_wallrail) |
+| `PLINTH` | 1 (ward 1's west plinth, 1 out) | FILE (curtain variant railed) |
 | `HUT_TURN` | 2 (door to the north) | ESTIMATE |
 | `HUT_GROUND` | gravel -> dirt path | USER |
 
