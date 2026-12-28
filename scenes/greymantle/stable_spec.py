@@ -96,7 +96,7 @@ def main():
                    L('Low slate gable', acc['Low slate gable'], 'right')],
            title=f'{title}: from the gate court side (south-east)', note=note, scale=ISO_SCALE,
            style=st, compass=rose)
-    # ---- plan, roof and loft off; in the user's orientation (as ward_plan_top.py): north at
+    # ---- plan, roof and loft off; in the plan orientation used for these plans (as ward_plan_top.py): north at
     #      the bottom, east on the left (the world-true top view)
     render(H.world(alone), ortho('top'), f'{OUT}/stable_plan.png',
            clip={'y': (None, g + loft - 1)},

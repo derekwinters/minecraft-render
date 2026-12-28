@@ -108,12 +108,12 @@ table, lectern, ladder, bell, chest.
 
 ## Stair options for the short tower (Dec 2026, PROPOSAL)
 
-**Current pick (USER, Dec 2026, tentative): the winding wall stair.** The user:
-"Probably circular". The switchback stays documented, rendered and in the
-building spec as the alternative, in case they change their mind.
+**Current pick (Dec 2026, tentative): the winding wall stair.** The
+switchback stays documented, rendered and in the building spec as the
+alternative, in case the choice changes.
 
-The user built the short variant in survival and disliked its ladder (and their
-own in-game stairs). Two stair options replace the ladder, as building-spec
+The short variant was built in survival; its ladder, and the stairs tried in
+game, did not work well. Two stair options replace the ladder, as building-spec
 variants that extend `short` (`short_switchback`, `short_spiral`; the
 form's `stair` measurement, `parts.landing_stair`), scene
 `enchant_tower_stairs.py`:

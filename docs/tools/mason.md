@@ -4701,7 +4701,7 @@ of them change.
 |---|---|
 | `timber` in the library, `greymantle` in its style's folder | Timber belongs to no style; greymantle's blocks are its style's roles. Both are found by name, so a file doesn't say where a theme is. |
 | the same file with one line changed | Proves the shape: a theme changes every block and nothing else (a test checks the places match). |
-| a side-by-side render | The comparison the owner asked for, in one picture. |
+| a side-by-side render | The comparison, in one picture. |
 
 No change to the language was needed for a second theme. Every earlier
 file still compiles to exactly the same blocks.
@@ -4802,7 +4802,7 @@ Python cottage beside it).
 
 | Choice | Why |
 |---|---|
-| the form, not the blocks | Footprint, height, roof, porch, doors, windows and chimney match; dormers, battens and the yard are left for later steps, as the owner asked (less decor). |
+| the form, not the blocks | Footprint, height, roof, porch, doors, windows and chimney match; dormers, battens and the yard are left for later steps (less decor). |
 | `3 tall per storey`, `storeys: 2` | Mason has no half storey: two 3-row storeys put the walls' top at y = 7, as the Python cottage's (4 rows below and a 2-row knee wall). The first item on the missing list. |
 | greymantle with the cottage's own blocks | Shows a module in the style's theme that differs from it: the file names spruce, mud bricks and dark oak, and `not weathered`, `not steep`; the door and window blocks come from the theme. |
 | the file in the module's folder, beside the Python cottage | A module's Mason file lives with the module; the theme is found in the style's folder. |
@@ -5038,7 +5038,7 @@ and the cellar's ladder (in the back right corner) stay clear.
 
 | Choice | Why |
 |---|---|
-| turning stairs, though two windows close | The landing stands inside the left wall's back window and the back wall's left one; Mason keeps a window off a stair. Stairs were the owner's rule for the cottage; the windows are on the missing list. |
+| turning stairs, though two windows close | The landing stands inside the left wall's back window and the back wall's left one; Mason keeps a window off a stair. Stairs are a rule for the cottage; the windows are on the missing list. |
 
 Blocks that changed on purpose: only the cottage's.
 
@@ -8151,7 +8151,7 @@ two together (2307 of 2633), every cell of Mason's among them; the same
 block 1204, 1974 leaving weathering aside. Not yet: the river and its
 banks, the piers' feet and cutwaters, the buttresses on the 20s, the
 lantern and block posts, the cornice, the kerbs and the exact steps of
-the chosen arch (slabs where Mason has stairs). No other file's blocks
+the drawn arch (slabs where Mason has stairs). No other file's blocks
 changed.
 
 ### Greymantle 50: the timber bridge
@@ -8793,7 +8793,7 @@ opening close up from the front.
 |---|---|---|
 | `smooth` on the arches line | yes | One word for the whole profile: its runs and stairs follow from the width and the height. |
 | smooth the default | no | Every earlier bridge would change; whole steps stay the default. |
-| `runs: 8-10 slab, 6-7 block, ...` (the chosen arch text) | no | The column-by-column list the arch study needs; the rule gives the same arch from two numbers already said. |
+| `runs: 8-10 slab, 6-7 block, ...` (the drawn arch text) | no | The column-by-column list the arch study needs; the rule gives the same arch from two numbers already said. |
 | `pointed`, `segmental` | not yet | The greymantle bridges' arches are this one shape. |
 
 | Choice | Why |
@@ -8809,11 +8809,11 @@ under)` gives each column's underside pair; `build_smooth` lays one
 opening. The Build is unchanged. A file with no `smooth` builds as
 before: every earlier file still compiles to exactly the same blocks.
 
-### Greymantle 59: the chosen arch on the stone bridge
+### Greymantle 59: the drawn arch on the stone bridge
 
 Step 106 gave the **stone arch bridge** its smooth arches: `arches: 3, 17
 wide, on piers 3 thick, polished diorite, smooth`. Each opening is now
-the chosen arch (`arches/arch_17_final.arch`): top slabs over the middle
+the drawn arch (`DRAWN_RUNS` in `arch_kit.py`): top slabs over the middle
 three columns, whole blocks either side half a block lower, top slabs
 half a block lower again, a stair at columns 3 and 2, the jamb stair on
 the springing line; polished diorite on the faces, stone brick slabs and

@@ -1,6 +1,6 @@
 """Animal pens, top-down plan: the 1x3 west plot of the ward (chunks 165,-11..-13).
 
-Flat top view in the user's orientation, as the food farm plans: NORTH (gate) at the BOTTOM,
+Flat top view in the plan orientation used for these plans, as the food farm plans: NORTH (gate) at the BOTTOM,
 EAST on the LEFT. A block at local (lx, lz) goes on library x = X_MAX - lx, z = lz - Z_MIN.
 Local frame: lx 0 = world X 2640 (grows east), lz 0 = world Z -208 (grows south).
 Source tags: USER = stated by the user, MAP = ward map, MC = Minecraft rule,

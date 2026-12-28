@@ -14,12 +14,12 @@ the floor), `floor` is k (0 = ground, the last = the garret).
 kind: 'block' (role at every cell x row), 'bed' (a cell is the foot, the head one step
 toward props['facing']). access: the cells a player stands on to use or reach the piece
 (each next to one of its cells); work marks pieces that must be reachable (containers,
-beds, work blocks). src: USER (the user's approved plan / ROOMS.md) or ESTIMATE (a cell
+beds, work blocks). src: USER (the approved plan / ROOMS.md) or ESTIMATE (a cell
 chosen here to fit the shell).
 
 TALL_SWITCHBACK: the ward's tall tower house (buildings/tall_tower_house.json) round its
 2 x 5 switchback (stair cells ix 1..5, iz 6..7; rails (3..5, 5) below the garret, (3, 6),
-(4, 5), (5, 5) in it). The user (Dec 2026) approved the plan: store, hall, their bedroom,
+(4, 5), (5, 5) in it). The plan was approved (USER, Dec 2026): store, hall, the main bedroom,
 personal storage, garret bunks (INTERIORS.md, ROOMS.md). The ward shell has no chimney
 breast inside, so each fireplace is a furniture piece: a campfire against the +x wall
 under a stone-brick hood; the turrets have no closets (their insides are the tower's
@@ -69,7 +69,7 @@ TALL_SWITCHBACK = [
     Piece(1, 'hood', 'trim_stairs', [(5, 3), (5, 4)], (2,), HOOD, src='ESTIMATE'),
     Piece(1, 'lanterns', 'lantern', [(2, 2), (4, 2)], (3,), dict(hanging=True), (),
           'Lanterns', src='ESTIMATE'),
-    # ---- storey 2 (+12): the owner's bedroom (ROOMS.md)
+    # ---- storey 2 (+12): the main bedroom (ROOMS.md)
     Piece(2, 'bed', 'bed', [(1, 3)], (0,), dict(facing='-x'), [(1, 2), (1, 4), (2, 3)],
           'Red bed (sleeping sets the respawn point)', True, 'bed'),
     Piece(2, 'night_stands', 'cask', [(0, 2), (0, 4)], (0,), None, [(1, 2), (1, 4)],

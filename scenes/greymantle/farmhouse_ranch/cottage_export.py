@@ -69,11 +69,11 @@ def readme(key, wd, info, model, stem):
     V = CK.VAULT
     return f'''# {D["name"]} (3D files)
 
-An APPROVED kit design (Dec 2026: "Original and white are awesome I like both ... I
-approve both designs for the kit"). Its twin, **{other}**, has the same plan in other
+A kit design (Dec 2026: both designs, original and white, are in the kit).
+Its twin, **{other}**, has the same plan in other
 materials. The current farmhouse design stays as it is; these are the kit's cottages.
 
-Exterior exactly as approved: {cap[0].lower()}; {cap[1].lower()}; {cap[2].lower()}.
+Exterior: {cap[0].lower()}; {cap[1].lower()}; {cap[2].lower()}.
 Interior (PROPOSAL): {I["summary"]}.
 
 ## Footprint and where it goes
@@ -130,8 +130,8 @@ Interior (PROPOSAL): {I["summary"]}.
 
 ## Basement: all the storage, one room under the whole plot
 
-Built like the stonemason vault (Dec 2026: "I want the big stonemason basement
-everywhere"), by the same builder as the castle's other storage cellars (the golem house's
+Built like the stonemason vault (as requested, Dec 2026: the big stonemason basement
+everywhere), by the same builder as the castle's other storage cellars (the golem house's
 "one room" cellar, golem_house.u1_room, as castlekit's workshop vault builds it), in the
 castle's own stone, the same in both designs. Underground the castle stone is fine; the
 house above keeps its wood and brick. The cellar now runs under the whole 16 x 16 plot
@@ -165,7 +165,7 @@ house above keeps its wood and brick. The cellar now runs under the whole 16 x 1
 - **Drop** (the stonemason's deposit barrel): a barrel on the main floor (X {Xw(dx_)},
   Z {Zw(dz_)}, under the main stair's third step, beside the crafting table) with a wheat
   frame on its lid; a hopper column through the floor feeds the crops' copper chest below.
-  The other copper chests sit under the porch, the walls, the furniture or the approved yard,
+  The other copper chests sit under the porch, the walls, the furniture or the yard,
   so for them you carry it down and drop it in.
 - **Compost bay** in the front-east corner: two composters fed by surplus barrels, both
   emptying through hoppers into one bone meal chest.
@@ -200,7 +200,7 @@ def export_design(key, out, chunk=None, quiet=True):
     stem = stem_of(key)
     d = os.path.join(out, CK.DESIGNS[key]['slug'])
     os.makedirs(d, exist_ok=True)
-    note = (f'{info["design"]["name"]} (approved kit design; interior PROPOSAL), farmhouse plot '
+    note = (f'{info["design"]["name"]} (kit design; interior PROPOSAL), farmhouse plot '
             f'at chunk {wk["chunk"][0]}, {wk["chunk"][1]}, ground Y {wk["walk_y"]}, main floor '
             f'Y {wk["walk_y"] + CK.F}, basement Y {wk["walk_y"] + CK.B}, door facing {wk["facing"]}.')
     res = export(X.sub(w, mine), os.path.join(d, stem), FORMATS, placement=wd.placement(),

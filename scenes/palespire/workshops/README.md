@@ -1,7 +1,6 @@
 # Palespire workshops
 
-Three work buildings to grow the Palespire town round the castle towers, the
-user's picks: a **glassmaker**, a **brewery** and a **stonemason**. They are
+Three work buildings to grow the Palespire town round the castle towers: a **glassmaker**, a **brewery** and a **stonemason**. They are
 built in Python with blockrender (Mason can't say arches, spires or round
 towers yet), as one family with three distinct outlines, and shown together
 as a little street by a castle tower for scale.
@@ -17,8 +16,8 @@ open arch and a free block beside it to stand on:
 
 The rest of each interior stays plain (a spruce floor and ceiling, the walls
 and openings, and the work items that read from outside: kilns, casks and
-cauldrons, the stone yard), so it can change if the user picks their own
-crafting and storage instead: the job blocks are single constants
+cauldrons, the stone yard), so it can change to other crafting and
+storage: the job blocks are single constants
 (`LECTERN`, `BREWING_STAND`, `CUTTERS`) and easy to move or swap.
 
 ```
@@ -37,10 +36,10 @@ python -m blockrender scenes/palespire/workshops/workshops_export.py
 
 What the three share, so they read as Palespire and as one set:
 
-- **A compact stone hall**, 11 x 9 (USER: the tower hall's smaller box),
+- **A compact stone hall**, 11 x 9 (USER: as small as the tower hall),
   plain stone walls on a one-course stone brick foot.
-- **Walls 5 rows over the floor, the ceiling on row 5** (USER, from the tower
-  hall, where 4 rows were too low): floor blocks on y 0, walls y 1-5, a spruce ceiling on y 5
+- **Walls 5 rows over the floor, the ceiling on row 5** (USER, as on the tower
+  hall: 4 rows of air under a ceiling on row 5): floor blocks on y 0, walls y 1-5, a spruce ceiling on y 5
   (the loft floor), eaves on y 6. Every opening tops out at y 4.
 - **A 2 x 2 stone brick pilaster on every corner**, standing 1 proud of both
   faces, from the ground to the eaves (the castle's corner pilasters, scaled).

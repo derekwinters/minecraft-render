@@ -3,8 +3,8 @@
 This is the spec the other threads (interiors and so on) build against. Every
 number here comes from the constants in `kit.py`, `vision.py` and
 `castle_site.py`. If a number changes there, change it here as well.
-Sources: **USER** means the user stated it. **AGREED** means the threads agreed
-it. Everything else is a proposal (ESTIMATE).
+Sources: **USER** means the value was stated for the build. **AGREED** means
+the design threads settled it. Everything else is a proposal (ESTIMATE).
 
 ## Grid and coordinates
 
@@ -77,11 +77,10 @@ torches, red banners and the dark-oak well roof.
 
 ## Layout: 64 x 64 ward with open plots (v9, USER)
 
-the user (USER): "Let's make the starting build 64x64 but leave a few plots
-open.", "Let's replace the short tower with a kitchen", "Make the stable a
-little smaller, maybe 3 or 4 stalls, so there is more open space for the
-horses too." and "No garden and well on workshop. Let's make a separate
-fountain plot instead of the well." The v8 rules below (plot border, curtain
+The starting build is 64 x 64 with a few plots left open; a kitchen replaces
+the short tower; the stable is smaller, 3 or 4 stalls, with more open space
+for the horses; the workshop has no garden and well, and a separate fountain
+plot takes the well's place. The v8 rules below (plot border, curtain
 on the seams, buildings inside one plot or two whole plots) are unchanged.
 Scene: `vision.py`; v9 modules: `vision_modules.py`, `enchant_tower_j11.py`;
 notes: `vision_notes.md`. Placement and every size not quoted are ESTIMATE.
@@ -131,11 +130,10 @@ blocks; wall ring 12,862.
 
 ## Layout: the wall on the plot borders (v8, USER)
 
-the user (USER): "You already decided the walls would be on the border so the
-build expands without becoming deformed. That's part of why the plots of a
-2 block border so a 4 block wall connects between them." and "The
-buildings should always be inside a plot. If a building straddles a plot it
-needs to take up two plots instead." This replaces the v7 proposal (the
+The walls sit on the plot borders so the build can expand without
+deforming, which is why each plot has a 2-block border and a 4-block wall
+fits between two plots; and every building stays inside a plot, or takes
+two whole plots if it would straddle one. This replaces the v7 proposal (the
 wall in a band outside the plots), which is withdrawn, and the curtain
 position of v5 (next section). Scene: `vision.py`; notes:
 `vision_notes.md`.
@@ -149,13 +147,13 @@ position of v5 (next section). Scene: `vision.py`; notes:
   and walk row 1 in the next plots' borders. Same profile as v5: parapet
   with merlons and coping, 2-wide walk at g+6, inner railing (the spec as
   written; ward 1 builds the curtain variant `buttressed_wallrail`, a stone
-  wall rail with posts in place of the merlons and coping: USER, Dec 2026,
-  the user approved the stone wall rail design for ward 1; `styles/README.md`).
+  wall rail with posts in place of the merlons and coping, the ward 1
+  design; `styles/README.md`).
 - **Growth**: push a side out by whole plots; the old curtain stands on the
   seam between the old and new plots, and taking it down frees both
   borders, so nothing deforms. Towers are never torn down.
-- **Growth, alternative (Dec 2026, a proposal, not decided)**: the user asked
-  whether to tear down the wall and corner towers when another ward comes, or
+- **Growth, alternative (Dec 2026, a proposal, not decided)**: the question
+  is whether to tear down the wall and corner towers when another ward comes, or
   to build small gate buildings between the wards. `mini-gate/` draws the
   second answer: the old curtain **stays as an inner wall** between ward 1
   and a new ward 2 (staked as 2 x 4 plots east of ward 1, sharing ward 1's
@@ -195,7 +193,7 @@ position of v5 (next section). Scene: `vision.py`; notes:
   all round).
 
 **Spec discrepancy.** The connections spec (v5, section 2) puts the
-curtain in the wall cell's outer rows, local 0..3. the user's v8 statement
+curtain in the wall cell's outer rows, local 0..3. The v8 statement (USER)
 overrides it: centred on the seam. The spec's 2 gap to the curtain and its
 wall-side building zone (from local 6) are replaced by the plot border.
 
@@ -230,9 +228,8 @@ plot seam, not in the cell's outer rows, and buildings keep to the plots'
 usable areas instead of the gap rules below. The rest (wall height, walk,
 towers, growth by pushing out) still holds.*
 
-the user (USER): an outer wall with towers; the buildings inside stand free with
-space between them; few or no inner walls; don't keep tearing down wall
-towers. **No walls connect buildings**: the old yard walls (barmkin) between
+An outer wall with towers; the buildings inside stand free with space
+between them; few or no inner walls; wall towers are never torn down. **No walls connect buildings**: the old yard walls (barmkin) between
 plots and the wall bay used between buildings are retired. `kit.barmkin`
 stays only as the farm plots' low enclosure wall.
 
@@ -270,8 +267,8 @@ All ESTIMATE unless marked.
   stand against the curtain if their roof stays under the walk (g+6) and they
   don't block a tower door. **Exception: wall-attached buildings** (next
   section) stand in or against the curtain on purpose.
-  - **Exception: wall stable roof rises to walk+3** (USER-approved
-    chose the function-rooms thread's option A). The wall-attached stable's
+  - **Exception: wall stable roof rises to walk+3** (USER; the
+    function-rooms thread's option A). The wall-attached stable's
     mono-pitch roof springs 3 above the walk (top g+9) over the loft's walk
     edge and falls to its ward wall, so along the stable the walk has a roof
     edge 3 above it on the ward side instead of open sky. It applies to the
@@ -279,7 +276,7 @@ All ESTIMATE unless marked.
     lean-to keeps its roof under the walk. The walk itself stays 2 wide,
     open, with 3 clear rows, and the loft floor is flush with it; the inner
     railing is left out along the open loft (see Wall-attached buildings).
-- **Growth** (USER chose: push a side out, keep every tower): push one side
+- **Growth** (USER: push a side out, keep every tower): push one side
   of the wall out by whole cells (usually 2 = 32). Build the two lengthened
   sides and the new far side first (new corner towers on it), then **remove
   only the old side's curtain**. Towers are never torn down: the old side's
@@ -309,11 +306,11 @@ Every wall depth in `kit.py` derives from `WALL_THICK` (4), `RAIL_ROW`
 
 ### Wall-attached buildings (`kit.wall_attached`)
 
-the user (USER): "The short tower house connected to the outer wall. That could
-be a cool idea for how the stable works as well." A wall-attached building
+The short tower house is connected to the outer wall, and the stable works
+the same way. A wall-attached building
 has its back on the curtain instead of standing free; it is the one
 exception to the 2-gap rule to the curtain. Everything below is ESTIMATE
-(proposal) except the quote.
+(proposal) except that rule.
 
 - **Two modes.** `'into'` (default, used for the short tower house): the
   building is built INTO the curtain, its back wall on the curtain's field
@@ -441,7 +438,7 @@ to g.
 | Banners | front, x 7..8, hung at y 20 |
 | Stair (ward module only) | 2 x 5 switchback along the back wall (INTERIORS.md), x 6..10, z 10..11, one lap per storey: floor landing (7, 11) (6, 11) (6, 10); treads up +x at (7, 10) (8, 10) (9, 10) to +3; flat half-landing (10, 10) (10, 11) at +3 (polished andesite blocks); treads back -x at (9, 11) +4, (8, 11) +5 and (7, 11) +6, that top tread set in the next floor's top slab row, flush with it. 3 treads each way per storey; turns only on flat landings. A 5-cell opening in every floor (x 9..10 z 10, x 8..10 z 11); guard rails at x 8..10 z 9 (garret: (8, 10), (9..10, 9)). `kit.tower_house` itself has none |
 | Ground floor slab (ward module only) | 2 thick over the interior x 5..10, z 4..11: stone at y -2, smooth stone at y -1, top at the walking level (INTERIORS.md Floors; the `ground_floor` measurement). `kit.tower_house` itself has none (it walks on the plot pad) |
-| Furniture (ward module only) | store, hall, the owner's bedroom, personal storage, garret bunks round the switchback (the `fit_out` measurement, `castlekit/fitouts.py` TALL_SWITCHBACK; INTERIORS.md, ROOMS.md): 108 blocks, furniture only. `kit.tower_house` itself has none |
+| Furniture (ward module only) | store, hall, the main bedroom, personal storage, garret bunks round the switchback (the `fit_out` measurement, `castlekit/fitouts.py` TALL_SWITCHBACK; INTERIORS.md, ROOMS.md): 108 blocks, furniture only. `kit.tower_house` itself has none |
 
 ### Short tower house (`kit.SHORT`, `kit.tower_house`)
 
@@ -488,8 +485,7 @@ z 0). Local x and z from that cell.
 
 ### Great hall (`kit.great_hall`)
 
-Not in the first ward (v6, USER: "Skip the great hall in the first ward");
-the vision's front-left slot holds `vision.FRONT_LEFT` instead.
+Not in the first ward (v6, USER); the vision's front-left slot holds `vision.FRONT_LEFT` instead.
 
 | Item | Value |
 |---|---|
@@ -554,8 +550,7 @@ than 48, never on a side planned to be pushed out.
 
 ### Chapel with octagonal bell tower (`kit.chapel`)
 
-Not in the first ward (v6, USER: "Let's do enchantment tower instead of
-chapel"): the enchanting tower, option J of the enchant-tower thread
+Not in the first ward (v6, USER): the enchanting tower, option J of the enchant-tower thread
 (`enchant_tower_j.py`, notes `enchant_tower_notes.md` and
 `enchant_tower_options.md`), stands in its place.
 
@@ -579,9 +574,8 @@ chapel"): the enchanting tower, option J of the enchant-tower thread
 
 ### Stable, wall-attached lean-to (`rooms.stable_wall_a`, placed by `kit.wall_attached`)
 
-Function-rooms thread, option A, chosen by the user (USER) ("The short tower
-house connected to the outer wall. That could be a cool idea for how the
-stable works as well."). Builder: `rooms.stable_wall_a` (`rooms.py`, merged
+Function-rooms thread, option A (USER): the stable against the outer wall,
+as the short tower house is. Builder: `rooms.stable_wall_a` (`rooms.py`, merged
 from the function-rooms branch); vision wrapper `vision.stable_canonical`;
 programme and checks in the function-rooms `ROOMS.md` ("Wall-attached
 stable"). Sizes are ESTIMATE.
@@ -596,9 +590,9 @@ stable"). Sizes are ESTIMATE.
 | Tack room | 4 x 3 at one end (plank walls, door): 2 chests, golden-carrot barrel, lectern, item frames; ladder up to the loft (closed loft: on the partition to stall 1, ix 3, iz 5, off the walk-side row) |
 | Wagon doors | 2 in the ward wall, 3 fence gates wide, 3 high, feature-block lintel |
 | Loft | 2-block slab at g+4..5, floor at g+6 **flush with the walk**; hay bales under the low eaves; 3 stripped-spruce posts on the walk edge |
-| Loft, walk side (v6, USER: "I don't like the back of the stable being open") | `closed=True` (vision default): a stone-brick wall on the loft's walk-side row (canonical z D-1), 3 high (g+6..g+8) up to the roof's high edge, the 3 posts kept in it; **2 dark oak doors, 1 wide** (rooms ix 4 and 26 at 34 long; v8 refit ix 4 and 18: tack-room end and by the groom's room) from the walk into the loft. Before v6 the loft was open to the walk along its whole length (`closed=False`) |
+| Loft, walk side (v6, USER: closed) | `closed=True` (vision default): a stone-brick wall on the loft's walk-side row (canonical z D-1), 3 high (g+6..g+8) up to the roof's high edge, the 3 posts kept in it; **2 dark oak doors, 1 wide** (rooms ix 4 and 26 at 34 long; v8 refit ix 4 and 18: tack-room end and by the groom's room) from the walk into the loft. Before v6 the loft was open to the walk along its whole length (`closed=False`) |
 | Groom's room | 4 x 3 in the loft at the other end (oak-plank walls, door): bed, chest, lantern |
-| Roof | mono-pitch slate, 1 in 2, **top at g+9 = walk + 3** over the loft's walk edge, falling to the ward wall (eave row at g+5). **Exception** to the lean-to rule (USER-approved; see Layout) |
+| Roof | mono-pitch slate, 1 in 2, **top at g+9 = walk + 3** over the loft's walk edge, falling to the ward wall (eave row at g+5). **Exception** to the lean-to rule (USER; see Layout) |
 | Walk | unchanged: 2 wide, field parapet with merlons, 3 clear rows under the roof's high edge; it runs past the loft from corner tower to corner tower |
 | Railing | the curtain's inner railing (d 3) stands along the whole stable except in front of the 2 loft doors (`rail_gap` = the 2 doors); open loft (`closed=False`): left out between the gable ends (`rail_gap=(1, W-2)`) |
 | Ends | the stone gables stop 2 short of each corner tower's proud row: the towers' walk doors and ground-door lanes are not touched; the roof never meets a tower or the parapet |
@@ -634,15 +628,14 @@ Replaces the short tower house in the ward (USER). ESTIMATE sizes.
 
 ### Stable range, 3 stalls + open paddock, 2 plots (v10, `vision_modules.stable_paddock`)
 
-the user (USER): "Make the stable a little smaller, maybe 3 or 4 stalls, so
-there is more open space for the horses too." and "for the stable I want
-more open space. the stables can be relatively small."
+A smaller stable, 3 or 4 stalls, with more open space for the horses; the
+stable is relatively small.
 
 | Item | Value |
 |---|---|
 | Plots | one 2-plot module (usable 12 x 28, module-local x 2..13, z 2..29, no seam inside): a compact range along the back edge, the rest one open paddock |
 | Stable range | **12 x 5** (local x 2..13, z 25..29), single storey + hay loft (floor at g+3, 3 clear in the stalls); low slate gable along x (ridge g+7, top g+8), front eave 1 out over the stall gates, back eave flush (nothing over the lane); stone-brick end and back walls on a cobblestone base course, stone-brick gable triangles; open timber front (spruce log posts + lintel, plank loft front) |
-| Stalls | **3** (USER: "3 or 4", "relatively small"), each **2 x 3 clear** (the Minecraft horse stall; a horse is 1.4 wide), in one row along the back wall; spruce fence dividers; each opens straight onto the paddock through **2 fence gates** (half-doors, 2 wide so a horse fits through); hay bale + water cauldron at the back, a small window, a hanging lantern. 2 horses stalled |
+| Stalls | **3** (USER: 3 or 4, relatively small), each **2 x 3 clear** (the Minecraft horse stall; a horse is 1.4 wide), in one row along the back wall; spruce fence dividers; each opens straight onto the paddock through **2 fence gates** (half-doors, 2 wide so a horse fits through); hay bale + water cauldron at the back, a small window, a hanging lantern. 2 horses stalled |
 | Tack | tack bay 1 x 3 at the west end behind a plank partition: dark oak door onto the paddock, ladder up to the loft just inside, armour stand, chest + barrel |
 | Loft | spruce plank floor over the stalls and tack bay, hay stacked along the back; hay door (fence gate, chiseled head) in the west gable onto the lane |
 | Paddock | one open paddock **11 x 20 inside the fence** (x 3..13, z 5..24; 220 cells, 210 free at ground level), fenced on the front (z 4) and west (x 2); the right curtain closes the east side; runs right up to the stall gates. 2-wide gate in the west fence onto the lane (z 9..10, lanterns either side); water trough (3 cauldrons against the curtain side, x 13, z 14..16); covered hay rack on the front fence (3 hay, spruce posts, slab roof); 2 shade oaks (x 6, z 17 and x 10, z 9); worn coarse dirt in front of the stalls; 3 horses out. The v9 field shelter is gone (the range's eave and the trees give shade) |
@@ -968,7 +961,7 @@ constants in `dock.py`).
 | Dock | spruce deck y=63 on piles; walkway 3 wide x 46 long along the cliff foot; **4 slips**, 3 wide x 9 long, between 5 finger piers 2 wide; mooring posts and lanterns; block-hull boats in slips 1 and 3 |
 | Boathouse | 9 x 7 on the clifftop at the stair head: cobble + stone-brick base (3 rows), 2 timber rows, deepslate-tile gable roof (ridge y=79), door facing the stair head, 3-wide loading bay, hoist arm and chain over the cliff edge |
 | Files | renders `out/cliff_dock_*.png`, `cliff_dock.litematic`, `.nbt` tiles, `cliff_dock_viewer.html`, 12810 blocks incl. cliff and water context |
-| Ship options | design study, four original ships at the crane berth under the hoist (west walkway, x 0..22): A cutter 13 x 5, B cog 17 x 9, C longship 23 x 5, D three-masted carrack 27 x 9, and between C and D (the user's ask) E castled war galley 25 x 7 and F two-masted caravel 26 x 7, and the user's pick (F body, E sail) as G1 (one square sail) and G2 (two square sails); renders `out/ship_options_*.png`, one `ship_<k>.litematic` and viewer each (`ships.py`, `ship_options.py`, `export_ships.py`) |
+| Ship options | design study, eight original ships at the crane berth under the hoist (west walkway, x 0..22): A cutter 13 x 5, B cog 17 x 9, C longship 23 x 5, D three-masted carrack 27 x 9, and between C and D E castled war galley 25 x 7 and F two-masted caravel 26 x 7, and F's body with E's sail as G1 (one square sail, the chosen ship, decorated) and G2 (two square sails); renders `out/ship_options_*.png`, one `ship_<k>.litematic` and viewer each (`ships.py`, `ship_options.py`, `export_ships.py`) |
 
 ### Lighthouse (`scenes/greymantle/lighthouse/`)
 
@@ -1003,7 +996,7 @@ Not part of the castle ward; a module on one 16 x 16 plot (everything above grou
 on the usable 12 x 12 inside the 2-block gravel lane, v4), separate from the lava
 house's portal room variant. greymantle style (castlekit roles, Canvas and parts; the
 vault is `parts.cellar`). Every size but the plot and the vault's extent (the
-whole plot, stated by the user) is an ESTIMATE (see
+whole plot, USER) is an ESTIMATE (see
 `scenes/greymantle/nether-portal/README.md` and the tagged constants in
 `nether_portal_kit.py`).
 
@@ -1098,10 +1091,10 @@ the tagged constants in `butcher_kit.py`).
 ### Bank (`scenes/greymantle/bank/`)
 
 Not part of the castle. A proposal for a bank in two sizes, greymantle style
-(castlekit roles, Canvas and parts, the light colourway): "high value items in
-some type of secure vault maybe higher up. Lesser valuables and storage below
-it" and, for the bigger bank, "a big imposing structure. Strong looking ...
-more tall, rectangular style. Pillars and towers" (USER). The small bank fits
+(castlekit roles, Canvas and parts, the light colourway): high-value items in
+a secure vault, higher up, with lesser valuables and storage below it, and,
+for the bigger bank, a big, imposing, strong-looking structure in a tall,
+rectangular style with pillars and towers (USER). The small bank fits
 one plot; the large bank two whole plots side by side (the two-plot module
 rule above; chosen over 2 x 2 for the Realm's 4-chunk simulation distance and
 the 28-block frontage, at the cost of a 12-block depth). Sizes are ESTIMATES
@@ -1126,22 +1119,12 @@ The comparison at the same scale is `out/bank_small_vs_large.png`.
 ### Apiary (`scenes/greymantle/apiary/`)
 
 A proposal for a beekeeper's yard on one plot, greymantle style (castlekit roles
-and Canvas). The hive stack (campfire, carpet on it, hive on the carpet) and the
-flowers round the hives are the user's, and so (review, Dec 2026) are the 2 x 8
-hives under a double-sided tile gable and the lean-to's roof flipped tall to
-the front. A later review ("Apiary is too big. The log posts and fence mean
-we can't walk around it now.") removed the fence and opened a walk loop; the
-next ("I liked the fence. I want the building smaller. Have the fence hit the
-shed, not surround it. The honeycomb building itself could be connected to
-the fence.") brought the fence and gate back, running into the lean-to's
-front corners, and shrank the hive shelter to the hives and the walk round
-them; the latest ("Keep the building. Just reduce the hive count by a few.")
-kept that building and cut the hives to 2 x 6, narrowing it to match; the
-next ("Move x4z4 to x5z4 ... I wanted to see the whole behive moved one block
-over") moved the whole building one block east; the next ("Shrink the small
-back shed 1 block shorter", "4 high instead of 5 at the front") lowered the
-apiary shed one block; every
-other size is an ESTIMATE (see
+and Canvas). These are set (USER): the hive stack (campfire, carpet on it,
+hive on the carpet) and the flowers round the hives; 12 hives in two
+back-to-back rows of six under a small double-sided tile gable, one block
+east of centre; a spruce fence that runs into the apiary shed and does not
+surround it; a walk all the way round the hives; and the shed's roof tall
+at the front, 4 high. Every other size is an ESTIMATE (see
 `scenes/greymantle/apiary/README.md` and the tagged constants in `apiary.py`).
 
 | Item | Value |
@@ -1153,7 +1136,7 @@ other size is an ESTIMATE (see
 | Fence and gate | spruce fence on the front (z 2) and sides (x 2, 13), back line z 11 from x 13 to x 7; the west side and the back line stop against the lean-to's west and east walls (it is not fenced round); spruce gate x 7, z 2 between lantern posts x 6, 8; a third lantern post on the back-right corner (13, 11); fenced yard 12 x 10 |
 | Walk round the outside | the gravel lane, all round the plot, past the fence and the lean-to's outer walls |
 | Planting | tall flowers: lilac (3, 3), peony (12, 3), rose bush (12, 10), peony in the back bed (13, 13); flowering azaleas at x 6 and 8 inside the gate; every other free grass cell a flower, two of a kind: all twelve kinds inside the fence (dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, four tulips, lily of the valley, torchflower), and a back bed outside it beside the lean-to (x 7..13, z 12..13); 45 short flowers |
-| Apiary shed (lean-to) | x 2..6, z 11..13 in the back-left corner: stone-brick back and side walls on a cobblestone row, open front facing the yard, spruce stair roof tall at the front: y 4 over the open front (z 11, 4 clear; USER: "Shrink the small back shed 1 block shorter", "4 high instead of 5 at the front") falling to y 2 over the back wall (z 13, 2 high); water cauldron, chest, two barrels, honey block, spruce-stair bench, hanging lantern |
+| Apiary shed (lean-to) | x 2..6, z 11..13 in the back-left corner: stone-brick back and side walls on a cobblestone row, open front facing the yard, spruce stair roof tall at the front: y 4 over the open front (z 11, 4 clear; USER) falling to y 2 over the back wall (z 13, 2 high); water cauldron, chest, two barrels, honey block, spruce-stair bench, hanging lantern |
 | Site | not chosen yet (USER, Dec 2026); fits any 16 x 16 ward plot (ground Y 92, walking level Y 93, entrance on the plot's north/lane side); the 3D files are in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z once a site is picked |
 | Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 526 blocks incl. the ground |
 
@@ -1163,9 +1146,8 @@ Not part of the castle ward. A proposal for the garrison's quarters on **two
 whole 16 x 16 plots side by side** (everything above grade on the usable
 28 x 12 inside the 2-block lane), greymantle style (castlekit roles and
 Canvas, the light colourway). It re-purposes the stepped-terrace massing of
-the terrace bank concept, which the user rejected as a bank ("Those are cool
-but don't look like banks. The strongbox could be an armory or something
-though."); the armory and smithy already make and store the weapons, so the
+the terrace bank concept, which did not read as a bank; its strongbox suits
+an armory, and the armory and smithy already make and store the weapons, so the
 summit block is the garrison's own kit room. Sizes are carried from that
 concept or are ESTIMATES, except the plot rules (see
 `scenes/greymantle/barracks/README.md` and the tagged constants in

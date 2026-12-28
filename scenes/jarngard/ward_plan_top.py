@@ -5,7 +5,7 @@ layout, plus any default branch overlays), so this map matches
 ward-layout/ward_map.md. Tower and gatehouse footprints come from the building forms
 through ward_map.Geo (castlekit).
 
-View: flat top-down plan in the user's orientation, as the farm plans: NORTH (the gate /
+View: flat top-down plan in the plan orientation used for these plans, as the farm plans: NORTH (the gate /
 street side) at the BOTTOM, EAST on the LEFT (a true top view turned 180 degrees, not
 mirrored). A block at world (X, Z) goes on library x = X_HI - X, z = Z - Z_LO.
 
@@ -177,7 +177,7 @@ def main():
             jj = {q[1] for q in qs}
             if len(ii) > 1 and len(jj) > 1:
                 shape = f' {len(ii)}x{len(jj)}'
-            else:                         # a row or a column: the user writes both as 1xN
+            else:                         # a row or a column: written as 1xN either way
                 shape = f' 1x{max(len(ii), len(jj))}'
         extra = ' (plan D crops)' if spec == 'food_farm' else ''
         if spec == 'gate_court' and b.get('variant') == 'fountain':

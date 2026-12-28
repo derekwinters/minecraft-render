@@ -1,7 +1,6 @@
 """Enchanting bell tower, option J = option I with the lower-body diorite dialed back.
 
-The user on I (USER): "I like I but let's see a dialed back version. Not too much
-though." In I the lower body reads mostly light with dark infill, so J keeps
+USER, on I: a dialed-back version of I, but not too much. In I the lower body reads mostly light with dark infill, so J keeps
 the stone brick as the main surface and thins the diorite to a moderate amount:
   * quoins: ONLY the vertex stone (1 wide x 2 tall), every other 2-row step
     (I: long + short stones on every step),
@@ -103,8 +102,7 @@ def md_section(w, ci, ii):
     return f"""{MD_MARKER}
 ## Option J: I with the lower-body diorite dialed back
 
-The user on I (USER): "I like I but let's see a dialed back version. Not too much
-though." In I the lower body reads mostly light with dark infill.
+USER, on I: a dialed-back version of I, but not too much. In I the lower body reads mostly light with dark infill.
 Scene: `enchant_tower_j.py`. Renders: `enchant_tower_optJ_iso.png`,
 `enchant_tower_optJ_cutaway.png`, `enchant_tower_I_vs_J.png`.
 

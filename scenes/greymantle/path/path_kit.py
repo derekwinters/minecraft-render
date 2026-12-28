@@ -2,8 +2,8 @@
 centreline waypoints. 5 wide = a 3-wide walk with a 1-block outer edge row each side,
 every row FLUSH (no curb, no kerb step, no fences). The light posts stand ON the edge
 rows. Built in one of three stages on the SAME cells, so an upgrade is a block swap
-(STAGES; the user: "Stage 1 dirt path only, torches on the ground. Stage two cobblestone
-only, torches on the ground. Stage 3 full build, torches on posts on 10 coordinates"):
+(STAGES; USER: dirt path only and cobblestone only, each with torches on the ground,
+then the full build with the lanterns on posts on the 10 coordinates):
 
     1 dirt path + torches       every cell (walk and edge rows) dirt path, a torch
                                 standing on the ground on every cell a lantern post
@@ -14,13 +14,12 @@ only, torches on the ground. Stage 3 full build, torches on posts on 10 coordina
                                 inlays on the 5s, the randomised chevron walk, and the
                                 bridge's lantern posts on the 0-lines
 
-The finished path is the user's pick of the ten proposals (proposals.py), proposal 10, the
-chevron walk, made more random as they asked: "The closest to my vision is the chevron
-one. I don't want straight lines of blocks like the others. I'll probably be more random
-with the interior texturing than Chevron though." Across it from one side to the other:
+The finished path is the chosen one of the ten proposals (proposals.py), proposal 10, the
+chevron walk, made more random as requested (USER: no straight lines of one block, a more
+random interior texture than the proposal). Across it from one side to the other:
 
     edge row   stone bricks (weathered)    the final bridge deck's face row (PR 114:
-               chiseled on the 5s           the user's 20-block-bay bridge, flush, 5 wide),
+               chiseled on the 5s           the 20-block-bay bridge, flush, 5 wide),
                                            the row its rail and posts stand on; a flush
                                            chiseled stone-brick inlay where the path
                                            crosses an in-game line ending in 5
@@ -125,7 +124,7 @@ WALK = 'chevron'     # STAGES marker: the walk's blocks come from walk_blocks()
 CHEVRON_BAND = 2     # ESTIMATE (proposal 10 had bands 1 long, which on a 3-wide walk read
                      # as a checkerboard): each chevron band is 2 blocks along the
                      # centreline, so a V is 2 dark, 2 light
-WALK_MIX = {         # USER (The user: chevron, "more random with the interior texturing"):
+WALK_MIX = {         # USER (: chevron, "more random with the interior texturing"):
                      # weights per chevron band; the blocks are the final bridge's walk and
                      # masonry blocks (PR 114: paving stone bricks, kerb polished andesite,
                      # its weathering mix cracked / mossy, its footing cobblestone) plus
@@ -144,7 +143,7 @@ LOOKS = {            # what reads as "the same block" from a few blocks off: the
     'stone_bricks': 'brick', 'cracked_stone_bricks': 'brick', 'mossy_stone_bricks': 'brick',
     'polished_andesite': 'smooth', 'andesite': 'smooth', 'cobblestone': 'cobble',
 }
-WALK_MAX_RUN = 2     # USER (The user: "I don't want straight lines of blocks"): at most 2 of
+WALK_MAX_RUN = 2     # USER (: "I don't want straight lines of blocks"): at most 2 of
                      # one block in a row along x or z anywhere on the walk
 WALK_MAX_LOOK_RUN = 3   # ESTIMATE (from the same): at most 3 of one look (LOOKS: brick,
                      # smooth andesite, cobble) in a row; stricter (2) runs out of looks on
@@ -248,12 +247,12 @@ def walk_blocks(cells, bands, fixed=None, salt=WALK_SALT):
 
 
 # ------------------------------------------------------------------ stages
-# The user: "Stage 1 dirt path only, torches on the ground. Stage two cobblestone only,
-# torches on the ground. Stage 3 full build, torches on posts on 10 coordinates" (then
-# "Sorry dirt path only not dirt": the dirt path block only). Every stage lays the same
+# USER: stage 1 the dirt path block only (not dirt), torches on the ground; stage 2
+# cobblestone only, torches on the ground; stage 3 the full build, lanterns on posts on
+# the 10 coordinates. Every stage lays the same
 # cells, and the torches of stages 1 and 2 stand where stage 3's lantern posts will
 # (post_cells()), so an upgrade is a block swap.
-TORCH = 'torch'      # USER: "torches on the ground": a torch straight on the path's edge-row
+TORCH = 'torch'      # USER (torches on the ground): a torch straight on the path's edge-row
                      # cell at walking level, on every cell a lantern post will take
 
 # One table per stage. edge: the edge rows' block; stone_edge: the edge rows take the
@@ -282,7 +281,7 @@ STAGES = {
         weather=False),
     'finished': dict(
         title='3 Full build, lantern posts on the 10s', short='full build',
-        # USER (The user picked proposal 10, the chevron walk, "more random"; "Stage 3 full
+        # USER ( picked proposal 10, the chevron walk, "more random"; "Stage 3 full
         # build, torches on posts on 10 coordinates"): the edge rows are the final bridge
         # deck's weathered stone-brick face rows (PR 114, arch_kit PALETTE 'wall') with
         # chiseled stone-brick inlays ('feature') on the 5-lines; the walk is the

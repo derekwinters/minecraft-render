@@ -277,8 +277,8 @@ COLUMN_CHEST_COST = 3         # USER: a chest column used as the copper column c
 # wall slot needs no line (hidden). Slot 13 is fed from the floor beside the stair top.
 FULL_FEEDS = {1: (13, 0, 6), 3: (9, 0, 13), 5: (9, 0, 2), 13: (4, 0, 9)}   # ESTIMATE
 
-# The user's open-room feed (USER): "the ceilings are all 2 blocks high, so we could have the
-# upper floor in tact while the hopper chain is visible from underneath." First hopper at
+# The open-room feed (USER): the ceilings are all 2 blocks high, so the upper floor can stay
+# intact with the hopper chain visible from underneath. First hopper at
 # g-1 under the barrel, the line sideways at g-2 (a strip in the vault ceiling), then down
 # the pillar into the slot. Example: a barrel in the middle of the room feeding slot 1.
 OPEN_FEED = dict(barrel=(6, 0, 6), slot=1)    # ESTIMATE (example position)
@@ -474,7 +474,7 @@ def place_chain(w, cells):
 
 
 def open_feed_line(barrel, n):
-    """The user's open-room feed: hopper at g-1 under the barrel, then a line at g-2 (x first,
+    """The open-room feed (USER): hopper at g-1 under the barrel, then a line at g-2 (x first,
     then z) to the top of slot n's pillar. The column down to the chest is added by
     fit_copper."""
     bx, _, bz = barrel
@@ -491,7 +491,7 @@ def open_feed_line(barrel, n):
 
 
 def feed_build(ceiling=True):
-    """The corner vault with the hidden wall feed (slot 3) and the user's open-room feed
+    """The corner vault with the hidden wall feed (slot 3) and the open-room feed
     (slot 1), for the feed view."""
     w, info = build('corner', ceiling=ceiling, slots=[])
     n = HIDDEN_FEED['slot']

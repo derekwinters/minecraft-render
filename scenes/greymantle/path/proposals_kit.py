@@ -1,7 +1,7 @@
 """Greymantle path proposals kit: the shared test piece and the block helpers the ten
 path proposals (proposals.py) are laid with.
 
-Every proposal keeps the user's standing path spec: 5 blocks wide (a 3-wide walk between
+Every proposal keeps the standing path spec (USER): 5 blocks wide (a 3-wide walk between
 two 1-block outer edge rows), every row flush at one level (no curb, no raised kerb),
 no fence or wall railing, light posts standing on the edge rows. What they vary is the
 blocks of the edge rows and the walk, where the posts and markers go, and how the side

@@ -58,8 +58,10 @@ class Camera:
     down: np.ndarray
     far: np.ndarray
     iso: bool = False
-    side_shade: float = 0.92   # ortho: brightness of the faces facing the camera
-    tones: tuple = (1.0, 0.80, 0.62, 0.5)   # top, screen-right side, screen-left side, bottom
+    side_shade: float = 0.96   # ortho: brightness of the faces facing the camera
+    # top, screen-right side, screen-left side, bottom. The lit side sits close to an ortho
+    # front so a wall reads as light in 3D as in its elevation; the shadow side stays distinct.
+    tones: tuple = (1.0, 0.94, 0.76, 0.56)
 
     def project(self, p):
         p = np.asarray(p, float)
@@ -142,7 +144,7 @@ def ortho(view='front'):
         'top': ((1, 0, 0), (0, 0, -1), (0, -1, 0)),
     }[view]
     return Camera('ortho-' + view, *(np.array(a, float) for a in v),
-                  side_shade=1.0 if view == 'top' else 0.92)
+                  side_shade=1.0 if view == 'top' else 0.96)
 
 
 # ======================================================================
@@ -220,7 +222,7 @@ def leader_crossings(leaders):
 @dataclass
 class Style:
     background: tuple = BG
-    outline: float = 0.70          # darkening of face boundaries
+    outline: float = 0.70          # darkening of creases: where faces of different planes meet
     silhouette: float = 0.42       # darkening of depth discontinuities
     glow: float = 0.55             # overall glow strength (0 = off)
     glow_radius: float = 0.55      # in blocks
@@ -241,13 +243,30 @@ class Raster:
         self.w, self.h = w, h
         self.color = np.empty((h, w, 3), np.float32); self.color[:] = bg
         self.depth = np.full((h, w), np.inf, np.float32)
-        self.fid = np.full((h, w), -1, np.int32)
+        self.plane = np.full((h, w), -1, np.int32)   # surface plane id per pixel (see _plane_ids)
         self.outl = np.zeros((h, w), bool)
         self.glow = np.zeros((h, w, 3), np.float32)
 
 
+def _plane_ids(quads):
+    """One id per surface plane: quads that face the same way and lie in the
+    same plane (e.g. the fronts of two stone brick blocks side by side, or the
+    two parts of a stair's front) share an id, so no outline is drawn between
+    them; in the game such blocks blend into one surface. Sprites and
+    diagonal quads get an id of their own."""
+    keys, out = {}, []
+    for i, q in enumerate(quads):
+        key = ('q', i)
+        if q.normal is not None:
+            n = np.asarray(DIRS[q.normal], float)
+            if abs(np.dot(q.e1, n)) < 1e-6 and abs(np.dot(q.e2, n)) < 1e-6:
+                key = (q.normal, round(float(np.dot(q.p0, n)), 4))
+        out.append(keys.setdefault(key, len(keys)))
+    return out
+
+
 def _raster_quad(R: Raster, q, qid, cam, scale, ox, oy, translucent_pass=False,
-                 ao=0.0, ao_width=0.45, light=1.0):
+                 ao=0.0, ao_width=0.45, light=1.0, plane=-1):
     pts = np.array([q.p0, q.p0 + q.e1, q.p0 + q.e2])
     sx, sy, dz = cam.project(pts)
     sx = sx * scale + ox
@@ -309,7 +328,7 @@ def _raster_quad(R: Raster, q, qid, cam, scale, ox, oy, translucent_pass=False,
         return
     R.color[sub][m] = rgb[m]
     R.depth[sub][m] = depth[m]
-    R.fid[sub][m] = qid
+    R.plane[sub][m] = plane
     R.outl[sub][m] = q.outline
     gw = q.glow if q.glow is not None else (q.emissive if q.emissive > 0 else 0)
     g = R.glow[sub]
@@ -416,19 +435,25 @@ def rasterize(world, cam, scale, style: Style, light_world=None):
         light = [_quad_light(q, levels, org, style) for q in quads]
     else:
         light = [1.0] * len(quads)
+    planes = _plane_ids(quads)
     for i, q in enumerate(quads):
-        _raster_quad(R, q, i, cam, S, ox, oy, ao=style.ao, ao_width=style.ao_width, light=light[i])
+        _raster_quad(R, q, i, cam, S, ox, oy, ao=style.ao, ao_width=style.ao_width, light=light[i],
+                     plane=planes[i])
 
-    # outlines: id changes between neighbours (both sides marked -> 1 px final)
+    # outlines where the surface plane changes between neighbours (both sides
+    # marked -> 1 px final): creases (a wall's corner, a step's nose) and, with
+    # a depth jump, silhouettes. Seams between coplanar faces are not drawn,
+    # even across a change of block: in the game a wall of stone bricks reads
+    # as one surface. Real block borders are baked into the textures.
     col = R.color
-    fid, dep = R.fid, R.depth
-    edge = np.zeros(fid.shape, bool)
-    sil = np.zeros(fid.shape, bool)
+    pid, dep = R.plane, R.depth
+    edge = np.zeros(pid.shape, bool)
+    sil = np.zeros(pid.shape, bool)
     for axis in (0, 1):
         a = [slice(None)] * 2; b = [slice(None)] * 2
         a[axis] = slice(0, -1); b[axis] = slice(1, None)
         a, b = tuple(a), tuple(b)
-        diff = (fid[a] != fid[b]) & ((fid[a] >= 0) | (fid[b] >= 0))
+        diff = (pid[a] != pid[b]) & ((pid[a] >= 0) | (pid[b] >= 0))
         ok = R.outl[a] | R.outl[b]
         d = diff & ok
         da, db = dep[a], dep[b]
@@ -436,7 +461,7 @@ def rasterize(world, cam, scale, style: Style, light_world=None):
             jump = d & ((~np.isfinite(da)) | (~np.isfinite(db)) | (np.abs(da - db) > 0.35 * ss / ss))
         for m, tgt in ((d, edge), (jump, sil)):
             tgt[a] |= m; tgt[b] |= m
-    geo = fid >= 0
+    geo = pid >= 0
     col[edge & geo & ~sil] *= style.outline
     col[sil & geo] *= style.silhouette
 

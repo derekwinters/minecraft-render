@@ -225,9 +225,9 @@ so set it only when the name misleads:
 
 ```toml
 outputs = [
-  "out/arch_bridge_short_pointed_iso.png",               # view (inferred)
-  { glob = "out/arch_bridge_short_stepped_walk.png",     # a cutaway the name hides
-    caption = "Cutaway: the slab steps on the walk", kind = "section" },
+  "out/arch_bridge_long_iso.png",                        # view (inferred)
+  { glob = "out/arch_bridge_deck_walk.png",              # a cutaway the name hides
+    caption = "Cutaway: the walk between the kerbs", kind = "section" },
 ]
 ```
 

@@ -1,8 +1,8 @@
 # Path, 5 wide
 
-A path in the greymantle style that matches the final stone arch bridge
+A path in the greymantle style that matches the stone arch bridge
 (`bridges/stone-arch/`, PR 114: the castle-wall body on 20-block bays with
-the chosen arch, 5 wide throughout, on the world grid with the castle wall's
+the drawn arch, 5 wide throughout, on the world grid with the castle wall's
 parapet), so the wall, the bridge and the path read as one design. It has the
 bridge deck's five rows laid on the ground with the railing left off: a
 3-wide walk between two 1-block edge rows, all five rows at one level. It has
@@ -10,13 +10,14 @@ no curb, no raised kerb and no railing. The light posts are the bridge's (and
 the wall's) lantern posts, standing in pairs on the edge rows on every
 in-game x or z ending in 0.
 
-The brief (Dec 2026): a greymantle path system in the style of the greymantle
-bridge, its sides flat with no curb, an outer edge making it 5 blocks wide with
-light posts on that edge, the inner walk still 3 wide. Also: no fences.
+The brief (Dec 2026): a greymantle path system in the style of the bridge,
+with flat sides and no curb, an outer edge row each side so it is 5 blocks
+wide, light posts on those edge rows, a 3-wide walkable middle, and no
+fences.
 
-**The chosen surface.** Of the ten proposals below, the user picked proposal 10,
-the chevron walk, the closest to the intended look, with no straight lines of
-blocks, and its inner texture to be more random than the chevron. The finished stage is now that
+**The chosen surface.** Of the ten proposals below, proposal 10, the
+chevron walk, was chosen, with no straight lines of one block and a more
+random interior texture than the proposal. The finished stage is now that
 chevron, made more random: the walk is a per-block random mix of the
 bridge's stones with only a faint chevron showing through, and no straight
 line of one block anywhere on it. The edge rows keep the chevron proposal's
@@ -103,13 +104,13 @@ abutments carry the deck 4 further to the bank-end lantern posts on the
 the deck, and stops at the bank-end column: each edge row runs up to one of
 the bridge's four bank-end lantern posts. The bridge is placed with its grid
 mode (`build(..., grid=True, west_x=50, body='wall', bay=20,
-parapet_out='flush', arch20='chosen')`), so the showcase's x is the bridge's
+parapet_out='flush', arch20='drawn')`), so the showcase's x is the bridge's
 world x: its bank ends on x 50 and 90 (odd 10-lines), its buttresses on 60
 and 80 (the 20s), its lantern posts (both faces) on 60, 70 and 80, its block
 posts on the 5s. The path's lantern pairs are on 40 before it and 100 after
 it, and its inlays on 45 and 95, so the posts stand on every 0-line along
 the path and over the bridge alike. Line posts keep 2 clear of the bank-end
-posts. The long span (three arches, ends 90 and 170 in the user's example)
+posts. The long span (three arches, ends 90 and 170 in the bridge's example)
 meets the path the same way at either bank end; it is too long for the
 showcase.
 
@@ -119,9 +120,9 @@ showcase.
 |---|---|---|
 | Path width | 5 | USER |
 | Walk width | 3 | USER |
-| Edge rows | 1 each side, flush | USER (flush: no curb) |
+| Edge rows | 1 each side, flush | USER (flush, no curb) |
 | Edge row block | stone bricks, weathered | matched to bridge PR 114 (its deck face row) |
-| Edge row inlays | chiseled stone bricks on lines ending in 5 | USER (proposal 10, picked, has them) |
+| Edge row inlays | chiseled stone bricks on lines ending in 5 | USER ( picked proposal 10, which has them) |
 | Walk | randomised chevron: a hashed per-block mix, bands 2 long, no 3 of one block or 4 of one look in a row | USER (chevron, more random, no straight lines); band length, weights and the look rule ESTIMATE |
 | Light posts | where the path crosses an in-game x or z ending in 0 | USER (from PR 108); the bridge's lantern posts are on the same 0-lines |
 | Post | 1 stone brick, 2 stone-brick walls, lantern (lantern at walking level + 3; the bridge's bank-end posts are now this same post) | matched to bridge PR 114 (its grid lantern post, `LANTERN_POST_BODY` 1, `LANTERN_POST_TOP_N` 2 of `LANTERN_POST_TOP`), laid by its `_lantern_post` |
@@ -132,16 +133,16 @@ showcase.
 | Hill height (stairs) | 6 | ESTIMATE (only drawn) |
 | Landing pad | 7 x 5 (the path's 5 columns plus an edge row each side) | ESTIMATE |
 | Steepest slope | 1 up per 2 along | ESTIMATE (rule) |
-| Bridge | the final bridge's short span (castle-wall body, 20-block bays, the chosen arch, 5 wide flush), as built by its kit in grid mode, west bank-end post on x 50 | USER (PR 114); x 50 ESTIMATE (any odd 10-line) |
+| Bridge | The stone arch bridge's short span (castle-wall body, 20-block bays, the drawn arch, 5 wide flush), as built by its kit in grid mode, west bank-end post on x 50 | USER (PR 114); x 50 ESTIMATE (any odd 10-line) |
 
 The constants are at the top of `path_kit.py` (rules, materials) and
 `path.py` (layout).
 
 ## The stages
 
-USER: stage 1 dirt path only, torches on the ground; stage 2 cobblestone
-only, torches on the ground; stage 3 the full build, torches on posts on the
-10 coordinates (and the dirt path block, not dirt).
+Three stages: 1, the dirt path block only (not dirt) with
+torches on the ground; 2, cobblestone only with torches on the ground; 3, the
+full build with lanterns on posts on the 10 coordinates.
 
 Every stage is laid on the **same cells**, so an upgrade only swaps blocks.
 The torches of stages 1 and 2 stand on the ground on exactly the cells the
@@ -203,7 +204,7 @@ columns and one more. Posts stand on the pad's two front corners.
 At most 1 block up per 2 blocks along, on straight runs only. A half step is
 a row of bottom slabs right across all five rows, the edge rows included, so
 the edge rows stay flush with the walk on a climb, as on the bridge's stepped
-deck. Slabs, not stairs (USER, for the bridge: all slopes are slabs).
+deck. Slabs, not stairs (USER: on the bridge, every slope is slabs).
 
 ## Light posts
 
@@ -235,23 +236,23 @@ cross the same line).
 ## Edge options
 
 The edge-options sheet (the edge row in stone bricks, polished diorite or
-deepslate bricks) is no longer rendered: the user's pick, the chevron walk, has
+deepslate bricks) is no longer rendered: the chosen chevron walk has
 weathered stone-brick edge rows with chiseled inlays, which are the
 finished stage's edge. The option stays in the kit for later:
 `build(..., edge='stone' | 'diorite' | 'deepslate')` (`path_kit.EDGES`).
 
 ## Ten proposals
 
-USER (Dec 2026): taking the 5-wide bridge in progress as final, ten path
-design proposals in its style. `proposals.py` (shared code in `proposals_kit.py`) lays ten
+Ten path proposals in the bridge's style (Dec 2026), designed against the
+5-wide bridge then in progress. `proposals.py` (shared code in `proposals_kit.py`) lays ten
 designs on one test piece, so they compare cell for cell. The piece is a
 straight run over world x -3..25 (0-lines x 0, 10, 20 and 5-lines x 5, 15,
 25), a 90° bend round (28, 0) and a short run south over z 5 and 10, on
 grass that falls 2 blocks away in front of the run so its side shows. No
 bridge is drawn: its width was still being settled then (PR 114).
 
-**The user picked 10, the chevron walk**, and asked for more random interior
-texturing; the finished stage is now the randomised chevron described
+**Proposal 10, the chevron walk, was chosen**, with a more random interior
+texture; the finished stage is now the randomised chevron described
 above. The ten stay here and on the docs site as the record of the choice.
 
 All ten keep the standing spec: 5 wide (a 3-wide walk and a 1-block edge row
