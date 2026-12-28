@@ -79,6 +79,33 @@ def machicolation(c, x0, x1, z0, z1, y, corbel='accent_a_stairs', parapet='wall'
     crenellate(c, x0 - 1, x1 + 1, z0 - 1, z1 + 1, y + 2, parapet)
 
 
+def rail_head(c, x0, x1, z0, z1, y, rail='rail_dark', post='post_dark', light='lantern',
+              post_rows=2, foot=True, lamps=None, skip=()):
+    """A railed wall head on the rim of x0..x1, z0..z1 at y (the wall-rail
+    top of the curtain on a tower or gate body, in place of merlons): a
+    continuous `rail` on every free rim cell, a `post` block at each corner
+    and, at the corners in `lamps` (default all four), a lantern post on it:
+    `post_rows` more `rail` blocks and a `light` on top, the post's `foot`
+    (the parapet block under it, at y - 1) turned to `post` too, so the post
+    reads as one column down to the corbels. Rim cells in `skip` (x, z), or
+    taken at y, are left. Returns the lantern-post corners."""
+    corners = [(x0, z0), (x1, z0), (x0, z1), (x1, z1)]
+    lamps = corners if lamps is None else [q for q in corners if q in lamps]
+    for x, z in perimeter(x0, x1, z0, z1):
+        if (x, z) in skip or c.get(x, y, z) is not None:
+            continue
+        c.put(x, y, z, post if (x, z) in corners else rail)
+    for x, z in lamps:
+        if (x, z) in skip:
+            continue
+        if foot and c.get(x, y - 1, z) is not None:
+            c.put(x, y - 1, z, post)
+        for k in range(1, post_rows + 1):
+            c.put(x, y + k, z, rail)
+        c.put(x, y + post_rows + 1, z, light)
+    return lamps
+
+
 # ---------------------------------------------------------------- roofs
 def hip_roof(c, x0, x1, z0, z1, y, stairs='roof_stairs', cap='roof', overhang=0):
     """Hipped / pyramid roof of stair rings over x0..x1, z0..z1 from y up.
@@ -1078,13 +1105,15 @@ def buttress(c, x, heights, y0=0, role='wall', cap='trim_stairs', base='base', t
 
 def plinth(c, xs, rows=1, y0=0, z=-1, role='base', cap='base_stairs', skip_taken=True):
     """Battered foot: `rows` rows of `role` one block out of the face from y0
-    with a `cap` stair on top facing the wall (rows = 0: the cap only)."""
+    with a `cap` stair on top facing the wall (rows = 0: the cap only; cap
+    None: no stair)."""
     for x in xs:
         if skip_taken and c.get(x, y0, z) is not None:
             continue
         for i in range(rows):
             c.put(x, y0 + i, z, role)
-        _put_free(c, x, y0 + rows, z, cap, skip_taken, facing='+z')
+        if cap:                                  # cap None: no stair on top
+            _put_free(c, x, y0 + rows, z, cap, skip_taken, facing='+z')
 
 
 def string_course(c, xs, y, mode='projecting', role='trim_stairs', band_role=None,

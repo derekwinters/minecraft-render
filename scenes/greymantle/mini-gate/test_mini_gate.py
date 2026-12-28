@@ -87,7 +87,7 @@ class TestMiniGate(unittest.TestCase):
         tower's box (or the torches in front of its two faces), none above the floor slab."""
         before, after, info, own = A
         removed, added, changed = K.diff(before, after)
-        self.assertEqual((len(removed), len(added), len(changed)), (15, 8, 31))
+        self.assertEqual((len(removed), len(added), len(changed)), (15, 15, 32))   # with the walk at g + 7: the passage ceiling (7) under the raised slab
         u0, u1, d0, d1 = info['box']
         cols = {K.ward_xz(WD, u, d) for u in range(u0, u1 + 1) for d in range(d0 - 1, d1 + 2)}
         top = WD.g + WD.style.p.slab_rows(1)[-1] + 1             # under the upper storey
@@ -100,7 +100,7 @@ class TestMiniGate(unittest.TestCase):
         _, after, info, _ = A
         u, d = info['ladder']
         x, z = K.ward_xz(WD, u, d)
-        g, walk = WD.g, WD.style.p.wall_walk
+        g, walk = WD.g, WD.ring_p().wall_walk
         for y in range(0, walk):
             b = after.get(x, g + y, z)
             self.assertTrue(b is None or b.name != 'ladder')

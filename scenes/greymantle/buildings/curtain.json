@@ -1,18 +1,18 @@
 {
   "_about": [
-    "The v10 ward's curtain: one run per ring side (kit.curtain), 4 thick with the",
-    "walk at g + 6, merlons with accent coping and the inner railing. Sizes are",
-    "the style's wall standard.",
+    "The v10 ward's curtain: one run per ring side (kit.curtain), 4 thick, the walk",
+    "behind a field-side parapet with the inner railing. Sizes are the style's wall standard.",
     "As written (no variant) this is the plain field face, the wall as first built.",
-    "Named variants add field-face texture (castlekit/forms/curtain_walk.py,",
-    "FEATURES). Pick one with the ward's curtain \"variant\", or",
-    "Ward.build(..., variants={'curtain': name}) ({'curtain': None}: the plain wall);",
-    "curtain_variants.py exports them all. Ward 1 (wards/v10_ward.json) builds",
-    "\"buttressed_wallrail\" (USER, Dec 2026: the stone wall rail design);",
-    "it built \"buttressed\" before.",
-    "Every variant keeps the inner face, the walk height and the towers and gate;",
-    "features only add blocks on the field side (1 to 2 blocks out); wall_rail",
-    "(buttressed_wallrail) swaps the parapet's merlons and diorite coping for a wall rail and posts."
+    "Named variants add field-face texture (castlekit/forms/curtain_walk.py, FEATURES).",
+    "Pick one with the ward's curtain \"variant\", or Ward.build(..., variants={'curtain': name})",
+    "({'curtain': None}: the plain wall). Ward 1 (wards/v10_ward.json) builds \"railed\"",
+    "(USER, Dec 2026: the wall rounds 1 to 7, approved as the main design), with its walk at",
+    "g + 7 (counted, the wall_walk measurement; the ward builds its ring towers and gatehouse",
+    "to that walk). The chain it extends stays for the pieces that still use it:",
+    "corbelled -> buttressed (the Mason curtain, mason_compare.py) -> buttressed_wallrail",
+    "(the dye ward's ring, the ring that proposal was laid out against) -> railed.",
+    "Features only add blocks on the field side (1 to 2 blocks out); wall_rail swaps the",
+    "parapet's merlons and diorite coping for a wall rail and posts."
   ],
   "type": "curtain",
   "title": "Curtain wall (the ring)",
@@ -20,14 +20,14 @@
   "roles": {},
   "variants": {
     "corbelled": {
-      "_about": "PROPOSAL: the parapet carried 1 out on upside-down stone-brick stairs, a second corbel under each merlon; the walk widens to 3",
+      "_about": "The base the buttressed chain extends: the parapet carried 1 out on upside-down stone-brick stairs, a second corbel under each merlon; the walk widens to 3",
       "title": "Corbelled parapet",
       "measurements": {"features": {
         "corbelled_parapet": {"on": true, "every": 1, "tiers": 2, "backing": "walk"}
       }}
     },
     "buttressed": {
-      "_about": "Ward 1 built this until the wall rail replaced it (Dec 2026); kept as a variant, and buttressed_wallrail extends it: corbelled parapet + stepped buttresses every 8 + a battered cobblestone plinth",
+      "_about": "Ward 1 built this until the wall rail replaced it (Dec 2026); kept as the Mason curtain's field face (mason_compare.py) and as the base buttressed_wallrail extends: corbelled parapet + stepped buttresses every 8 + a battered cobblestone plinth",
       "title": "Corbelled parapet, buttresses, battered plinth",
       "extends": "corbelled",
       "measurements": {"features": {
@@ -36,7 +36,7 @@
       }}
     },
     "buttressed_wallrail": {
-      "_about": "Ward 1's wall (USER, Dec 2026; wards/v10_ward.json curtain variant): the buttressed wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row (USER: stone walls in place of the diorite slabs, few blocks on the parapet and more fences). On every world X (Z on the sides) ending in 5, a block post: one stone brick at walk + 1 in the rail line, level with the rail, no cap (the form's BLOCK_POST_CAP None). On every one ending in 0, a lantern post (as the stone arch bridge's grid posts): stone bricks to walk + 1, two stone-brick walls and the lantern at walk + 4, as high as the block posts with their fences. The buttresses stand on the lantern-post columns (world coordinate ending in 0, not on a run's end column against a tower) instead of every 8 ('grid': 5 would put one under every post), and the corbel over each buttress is a full stone-brick block (post_join), so buttress, corbel and lantern post are one continuous column",
+      "_about": "Ward 1's wall from the wall rail design (USER, Dec 2026) until the railed wall replaced it (Dec 2026); kept as the dye ward's ring and as the base railed extends: the buttressed wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row (USER: stone walls in place of the diorite slabs, few blocks on the parapet and more fences). On every world X (Z on the sides) ending in 5, a block post: one stone brick at walk + 1 in the rail line, level with the rail, no cap (the form's BLOCK_POST_CAP None). On every one ending in 0, a lantern post (as the stone arch bridge's grid posts): stone bricks to walk + 1, two stone-brick walls and the lantern at walk + 4, as high as the block posts with their fences. The buttresses stand on the lantern-post columns (world coordinate ending in 0, not on a run's end column against a tower) instead of every 8 ('grid': 5 would put one under every post), and the corbel over each buttress is a full stone-brick block (post_join), so buttress, corbel and lantern post are one continuous column",
       "title": "Buttressed, stone wall rail, posts every 5, buttresses under the lanterns",
       "extends": "buttressed",
       "measurements": {"features": {
@@ -44,24 +44,24 @@
         "wall_rail": {"on": true, "block_grid": 5, "grid": 10}
       }}
     },
-    "banded": {
-      "_about": "PROPOSAL: corbelled parapet + a projecting string course + arrow slits",
-      "title": "Corbelled parapet, string course, arrow slits",
-      "extends": "corbelled",
-      "measurements": {"features": {
-        "string_course": {"on": true, "y": 3, "mode": "projecting", "band_role": "band"},
-        "arrow_slits": {"on": true, "y": 1, "h": 2}
-      }}
-    },
-    "full": {
-      "_about": "PROPOSAL: everything that works together: corbels, buttresses, plinth, string course, slits between the buttresses, banners on every other buttress",
-      "title": "Full texture",
-      "extends": "buttressed",
-      "measurements": {"features": {
-        "string_course": {"on": true, "y": 3, "mode": "projecting", "band_role": "band"},
-        "arrow_slits": {"on": true, "y": 1, "h": 2},
-        "banners": {"on": true, "y": 3}
-      }}
+    "railed": {
+      "_about": "Ward 1's wall, the main design (USER, Dec 2026: wall rounds 1 to 7, D8 with the pillar swap; wards/v10_ward.json curtain variant). buttressed_wallrail with: the walk at g + 7 (COUNT, the as-built wall: the corbels at row 6); polished diorite corbels in both tiers; no stair cap on the cobblestone plinth (COUNT); a flush diorite string course at row 1; one 1 x 3 slit in every bay, end bays too, 2 deep, a chiseled stone head over it; deepslate brick buttresses (cobblestone foot row) with a long diorite quoin at row 2 (the front block and the face block on either side) and a diorite block where the buttress meets the corbel line (row 6: the pillar swap, the B1 short quoin at row 4 went deepslate); a deepslate brick wall rail, deepslate block posts every 5 at walk + 1 (the parapet row stays stone) and deepslate lantern posts every 10 over the buttresses. The inner railing stays stone",
+      "title": "Railed: diorite detailing, deepslate rail, posts and buttresses",
+      "extends": "buttressed_wallrail",
+      "measurements": {
+        "wall_walk": {"value": 7, "source": "COUNT", "note": "10 brick courses from the top of the cobblestone row to the underside of the parapet corbels: corbels at row 6, walk at g + 7 (the style's storey walk is g + 6)"},
+        "features": {
+          "corbelled_parapet": {"on": true, "every": 1, "tiers": 2, "backing": "walk", "corbel": "accent_a_stairs"},
+          "plinth": {"on": true, "rows": 1, "cap": null},
+          "buttresses": {"on": true, "align": "world_grid", "grid": 10, "post_join": true,
+                         "role": "post_dark", "cap": "post_dark_stairs", "join_role": "accent_a"},
+          "buttress_quoins": {"on": true, "long": [2], "short": [], "role": "accent_a"},
+          "string_course": {"on": true, "y": 1, "mode": "flush", "band_role": "accent_a"},
+          "arrow_slits": {"on": true, "y": 2, "h": 3, "depth": 2, "head": "feature", "ends": true},
+          "wall_rail": {"on": true, "block_grid": 5, "grid": 10, "rail": "rail_dark",
+                        "post": "post_dark", "post_top": "rail_dark", "block_from": 1}
+        }
+      }
     }
   }
 }

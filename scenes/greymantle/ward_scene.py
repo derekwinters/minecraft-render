@@ -101,8 +101,8 @@ def main():
         L('Seam tower on the west curtain', centre(_box(rown['seam_left']), top(rown, 'seam_left')), 'right'),
         L('Seam tower on the south (back) curtain', centre(_box(rown['seam_back']), top(rown, 'seam_back')), 'right'),
         L('Seam tower on the east curtain', centre(_box(rown['seam_right']), top(rown, 'seam_right')), 'left'),
-        L('Curtain: 4 thick, walk at g + 6, centred on the plot seams',
-          (rx0 + 1.0, top(rown, 'curtain'), (rz0 + rz1) / 2 - 12), 'right'),
+        L(f'Curtain: 4 thick, walk at g + {wd.ring_p().wall_walk}, centred on the plot seams',
+          (rx0 + 1.5, wd.g + wd.ring_p().wall_walk, (rz0 + rz1) / 2 - 12), 'right'),
     ]
     cv = wd.curtain_spec()
     if cv.variant:                                  # the field-face texture (ward file "variant")

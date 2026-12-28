@@ -17,6 +17,11 @@
     "trim_stairs": "stone_brick_stairs",
     "trim_slab": "stone_brick_slab",
     "rail": "stone_brick_wall",
+    "rail_dark": "deepslate_brick_wall",
+    "post_dark": "deepslate_bricks",
+    "post_dark_stairs": "deepslate_brick_stairs",
+    "skirt": "smooth_stone",
+    "skirt_slab": "smooth_stone_slab",
     "feature": "chiseled_stone_bricks",
     "roof": "deepslate_tiles",
     "roof_stairs": "deepslate_tile_stairs",
@@ -84,7 +89,7 @@
     "candle": "candle",
     "hearth_fire": "campfire"
   },
-  "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle; vault_*: the 'deep vault' stone option B of the golem vaults (vault_palettes.py OPTIONS['B'], SHEET); vault_button: stone, the stone vault's button (workshop_vault_kit VARIANTS['stone']); iron_door: the golem vault door; stair_newel / stair_tread: the tower house stair's post (a newel stair) or flat landing blocks (a landing stair) and its treads, polished andesite so the stair reads apart from the stone-brick walls in plans (interiors.py MAT, ESTIMATE); ground_floor / ground_floor_base: the walking finish and the lower layer of a building's own ground floor (the tower house's ground_floor measurement), smooth stone over stone (INTERIORS.md Floors, ESTIMATE); cask .. hearth_fire: furniture of a fit-out (castlekit.fitouts, the tower house's fit_out measurement): barrels, chests, the lord's red bed and blue bunks, red carpet rugs and runner, spruce-slab table, dark oak seats and desk, a spruce wardrobe with trapdoor doors, lectern, crafting table, ender chest, purple shulker boxes, item frames, candles and a campfire hearth (interiors.py / rooms.py blocks, ESTIMATE)",
+  "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle; vault_*: the 'deep vault' stone option B of the golem vaults (vault_palettes.py OPTIONS['B'], SHEET); vault_button: stone, the stone vault's button (workshop_vault_kit VARIANTS['stone']); iron_door: the golem vault door; stair_newel / stair_tread: the tower house stair's post (a newel stair) or flat landing blocks (a landing stair) and its treads, polished andesite so the stair reads apart from the stone-brick walls in plans (interiors.py MAT, ESTIMATE); ground_floor / ground_floor_base: the walking finish and the lower layer of a building's own ground floor (the tower house's ground_floor measurement), smooth stone over stone (INTERIORS.md Floors, ESTIMATE); cask .. hearth_fire: furniture of a fit-out (castlekit.fitouts, the tower house's fit_out measurement): barrels, chests, the lord's red bed and blue bunks, red carpet rugs and runner, spruce-slab table, dark oak seats and desk, a spruce wardrobe with trapdoor doors, lectern, crafting table, ender chest, purple shulker boxes, item frames, candles and a campfire hearth (interiors.py / rooms.py blocks, ESTIMATE); rail_dark / post_dark / post_dark_stairs: the deepslate wall rail, posts and buttresses of the ward 1 railed wall, corner towers and gatehouse top (USER, Dec 2026, wall round 7 / D8); skirt / skirt_slab: a tower's light base course 1 out, a smooth stone block under a bottom slab (COUNT, Järngård screenshots)",
 
   "accent_families": {
     "diorite": {"full": "polished_diorite", "stairs": "polished_diorite_stairs",
@@ -180,6 +185,20 @@
     "corner_tower": {
       "default": "square_corner",
       "options": {
+        "railed_corner": {
+          "inn": {"value": 5, "source": "CODE", "note": "as square_corner"},
+          "proj": {"value": 2, "source": "CODE", "note": "as square_corner"},
+          "storeys": {"value": 2, "source": "CODE", "note": "the floors and ladder of square_corner (floors at g + 5 and g + 11)"},
+          "ground_door": {"value": true, "source": "CODE", "note": "as square_corner"},
+          "body_rows": {"value": 13, "source": "COUNT", "note": "Järngård screenshots: 24 brick courses above the base course, walls and deck to g + 12"},
+          "band_row": {"value": 6, "source": "USER", "note": "wall round 6/7: a diorite band level with the curtain's corbel line"},
+          "slit_rows": {"value": [2, 8], "source": "USER", "note": "wall round 6/7: 1 x 2 slits at rows 2-3 and 8-9, a sill under each"},
+          "skirt": {"value": "skirt", "source": "COUNT", "note": "a light base course 1 out: smooth stone"},
+          "skirt_slab": {"value": "skirt_slab", "source": "COUNT", "note": "a smooth stone slab on it"},
+          "rail": {"value": "rail_dark", "source": "USER", "note": "wall round 7: the deepslate rail of the wall"},
+          "post": {"value": "post_dark", "source": "USER", "note": "wall round 7: deepslate corner posts, their feet too"},
+          "post_rows": {"value": 2, "source": "USER", "note": "wall round 7: tall lantern posts at the corners, as the wall's"}
+        },
         "square_corner": {
           "inn": {"value": 5, "source": "CODE", "note": "vision.py CORNER_INN = 8 // 2 + 2 - 1: inner face 1 proud of the curtain's inner face"},
           "proj": {"value": 2, "source": "CODE", "note": "vision.py CORNER_PROJ = 8 // 2 - 2: projects 2 past both field faces"},

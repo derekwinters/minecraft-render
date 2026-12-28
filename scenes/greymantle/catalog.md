@@ -146,9 +146,9 @@ position of v5 (next section). Scene: `vision.py`; notes:
   and the railing (row 3) in the edge plots' borders, the parapet (row 0)
   and walk row 1 in the next plots' borders. Same profile as v5: parapet
   with merlons and coping, 2-wide walk at g+6, inner railing (the spec as
-  written; ward 1 builds the curtain variant `buttressed_wallrail`, a stone
-  wall rail with posts in place of the merlons and coping, the ward 1
-  design; `styles/README.md`).
+  written; ward 1 builds the curtain variant `railed`: the walk at g+7, a
+  deepslate wall rail with posts in place of the merlons and coping, diorite
+  detailing and deepslate buttresses; `styles/README.md`).
 - **Growth**: push a side out by whole plots; the old curtain stands on the
   seam between the old and new plots, and taking it down frees both
   borders, so nothing deforms. Towers are never torn down.
@@ -935,7 +935,7 @@ mangrove, pale oak and poplar species to `farm_kit.SPECIES` / `grow`.
 | Item | Value |
 |---|---|
 | Grid | 3 x 4 plots, design x -24..23, z 24..87 = world X 2592..2639, Z -224..-161, Y 93 (PLAN) |
-| Ring | new curtain (ward 1's buttressed spec) on the front, back and west sides; new NW / SW corner towers; seam tower on west seam 2; ward 1's west curtain and its NW / SW towers are the east side |
+| Ring | new curtain (ward 1's curtain spec and variant, `railed`) on the front, back and west sides; new NW / SW corner towers; seam tower on west seam 2; ward 1's west curtain and its NW / SW towers are the east side |
 | Plots | row 0: oak, birch, cherry; row 1: acacia, logging hut, poplar; row 2: mangrove, empty (USER: for a future species), dark oak; row 3: pale oak, giant spruce, jungle |
 | Plot fence | every plot (USER): one spruce fence ring at local 1 / 14 just inside the path, the middle 4 of each side (local 6..9) open with no gate; left out under curtains, towers, ward 1's plinth / buttresses and the 4-block apron in front of the mini gate |
 | Groves | planting inside local 2..13; a 1-wide dirt-path cross walk joining the four openings; flush shroomlights in a fixed pattern per grid (5 pinwheel on the 4 grid, 2 on the 5 grid and mangrove, 4 beside the 2 x 2 squares), planned for light 11 |
