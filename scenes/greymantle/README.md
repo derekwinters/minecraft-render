@@ -119,12 +119,12 @@ files (where it has them) in its own frame:
   round it): a stone ground storey with the taproom, hearth and bar over a
   barrel cellar, and a timber-and-plaster upper storey jettied over the front
   with three guest rooms, under a steep gable roof with a stone chimney
-  (`tavern/`, a proposal; sizes estimates except the plot rules).
+  (`tavern/`, a proposal written in Mason; sizes estimates except the plot rules).
 - **Apothecary**: an oast house for brewing on **one 16 x 16 plot**
   (everything above grade on the usable 12 x 12, grass left round it): a
-  round stone drying kiln 7 wide under a steep conical roof and a calcite cowl
+  round stone drying kiln 7 wide under a conical roof and a calcite cowl
   (stillroom with cauldrons round a fire pit and a copper still, a drying
-  floor of hanging herbs up a curved stair) joined to a low hipped
+  floor of hanging herbs up a ladder) joined to a low hipped
   rubble-stone shop range (7 x 5) with the cleric's bed beside the brewing
   stand, and a walled herb bed (`apothecary/`, a proposal, the dark
   colourway; sizes estimates except the plot rules).

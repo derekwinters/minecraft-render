@@ -1,42 +1,87 @@
-# The apothecary in Mason: the form of the Python apothecary
-# (apothecary_kit.py; its sizes are the constants at its top) without
-# its door hood, sign, still, herb garden, stair or rooms. A low shop
-# range of the greymantle theme's weathered stone on a cobblestone foot,
-# polished andesite quoins, under a hipped deepslate tile roof, and a
-# round kiln drum of two storeys against its back, under a cone springing
-# from its wall. Sources: each number is the Python apothecary's (the
-# names are its constants); its plot frame, y 0 its walking level Y 93.
-# Written from apothecary.mason by `python -m blockrender.mason to-yaml`.
+# The apothecary: an oast house for brewing on one 16 x 16 plot. A low rubble
+# shop range under a low hipped roof (the potion shop and the cleric's
+# corner), a round two-storey drying kiln under a cone and a calcite cowl
+# (the stillroom below, the slatted drying floor above), and a walled herb
+# garden between them.
+# Sources: the plot (16, the 2-block lane, walking level Y 93) and the one bed
+# beside the one brewing stand are USER; every other size is an estimate.
+# Plot frame, y 0 the walking level.
 theme: greymantle
-site: 1x1 chunks                     # PLOT 16: one plot
-yard:                                # BORDER 2 of gravel lane, the lawn on the usable 12 x 12
-  block: grass
-  lane: {block: gravel, wide: 2}
-
+site: 1x1 chunks  # PLOT 16: one plot (USER)
+yard: grass, dirt path to the door, gravel lane 2 wide, walled with cobblestone along the left and back, from 7 from front, 1 tall, stone brick wall coping
+garden:
+  - 2 wide, 2 deep, 3 from left, 8 from front, red mushroom, brown mushroom
+  - 2 wide, 1 deep, 3 from left, 10 from front, sweet berries
+  - 2 wide, 2 deep, 3 from left, 11 from front, nether wart
+things:
+  - glass, 3 from left, 8 from front, 2 long, floor +1, 2 times, 1 apart, going back
+  - composter, 5 from left, 12 from front
+  - cauldron, 6 from left, 12 from front
+  - cauldron, 13 from left, 11 from front
+  - flower pot, holding red mushroom, 5 from left, 2 from front
+  - flower pot, holding allium, 7 from left, 2 from front
+  - soul lantern, 8 from left, 2 from front
+  - spruce fence, 12 from left, 3 from front, 2 high
+  - soul lantern, 12 from left, 3 from front, standing, floor +2
+  - lily of the valley, 13 from left, 5 from front
+  - allium, 11 from left, 7 from front
+  - azure bluet, 12 from left, 8 from front
+  - cornflower, 12 from left, 12 from front
+  - oxeye daisy, 11 from left, 13 from front
 buildings:
   - name: house
-    at: {left: 3, front: 3}          # X0, Z0: the range x 3..9, z 3..7
-    box: {wide: 7, deep: 5, tall: 5}   # X0..X1, Z0..Z1; RANGE_ROWS 5: y 93..97
-    corners: polished andesite       # the range's quoins
-    door: front                      # DOOR_X 6, the theme's dark oak
-    # WIN_FRONT x 4 and 8, WIN_WEST z 5, WIN_ROWS y 94..95: 2 tall (step 120)
-    windows:
-      tall: 2
-      front: [1, 5]
-      left: [2]
-    # solid under its slopes (step 115); HIP_OVERHANG 1, HIP_RINGS 3: the ridge at y 100
-    roof: {style: hip, block: deepslate tiles, steep: no, solid: yes}
+    at: {left: 3, front: 3}
+    # the shop range 7 x 5, one storey (estimate)
+    box: {wide: 7, deep: 5, tall: 5}
+    walls: cobblestone, cobblestone at the foot, mixed with cobblestone, stone, stone, andesite, mossy stone bricks and stone bricks
+    corners: polished andesite, quoins
+    floor: spruce, cobblestone under the walls, ceiling over the walls
+    doors: front and back, chiseled stone bricks head
+    windows: 2 tall, front at 1 and 5, left at 2, pentice of deepslate tiles at the front over the door on polished andesite brackets
+    trim: polished andesite round the windows
+    roof: hip, deepslate tiles, low pitched, full ridge
+    furniture:
+      - white bed, 0 from left, 1 from front, facing back
+      - brewing stand, 1 from left, 2 from front
+      - item frame, holding spider eye, 3 from left, 2 from front, facing front
+      - item frame, holding potion, 3 from left, 2 from front, floor +1, facing front
+      - item frame, holding ghast tear, 4 from left, 2 from front, floor +1, facing left
+      - spruce table, 4 from left, 0 from front, holding potion, topped with item frame
+      - polished andesite, 4 from left, 1 from front, topped with candle
+      - chiseled stone bricks, 0 from left, 0 from front, 2 long, floor +3
+      - lantern, 2 from left, 1 from front
+      - hanging roots, 3 from left, 0 from front, floor +4, 2 times, 2 apart, going back
+    sign: hanging, spruce, front, 3 from left, at row 3, facing front
+    blocks:
+      - bookshelf at 6 0 2 to 6 1 3    # potion shelves set into the right wall
+      - bookshelf at 4 0 4 to 4 1 4    # and into the back wall
+      - weathered cut copper at 8 2 8 to 10 2 8    # the kiln still's pipe out through the drum wall
+      - purple stained glass pane at 9 7 6 to 9 7 8, axis z    # the kiln's oculus, a cross of purple glass
+      - purple stained glass pane at 9 6 7 to 9 8 7, axis z
 
   - name: kiln
-    # DRUM_ROWS 7 wide; STILL_ROWS 4 (y 93..96), DRY_ROWS 5 (y 98..102)
+    # the drum 7 wide, two storeys (estimate)
     box: {wide: 7, deep: 7, tall: 4, tall at the top: 5}
-    plan: round                      # DRUM_ROWS 3, 5, 7, 7, 7, 5, 3
-    # KX, KZ 9, 10: the drum x 6..12, z 7..13, its front the range's back wall
+    plan: round
     at: {left: 6, front: 7}
-    # the stillroom, and the drying floor at F_DRY 98 on its slats (y 97)
     storeys: 2
-    walls: deepslate brick band at the top   # the deepslate brick ring at DRUM_TOP, y 102
-    floor: spruce                    # the drying floor's slats
-    door: {wall: front, move: 1 left}   # KILN_DOOR (8, 7): the doorway from the range
-    # CONE: from the drum's wall (no eave), y 103 up
-    roof: {style: spire, block: deepslate tiles, flush: yes}
+    walls: stone bricks, cobblestone at the foot, deepslate bricks band at the upper floor, deepslate bricks band at the top
+    floor: smooth stone, spruce upstairs, slatted, cobblestone under the walls
+    door: front, 1 left, front open, polished andesite head
+    windows: 2 tall, left at 3, back at 3, right at 3, left at 3 upstairs, back at 3 upstairs
+    ladder: back right
+    roof: spire, deepslate tiles, in stages of 1, 2 and 1 rows, calcite cowl with a vane
+    furniture:
+      - campfire, 2 from left, 2 from front, in the floor
+      - cauldron, 2 from left, 1 from front
+      - cauldron, 1 from left, 2 from front
+      - cauldron, 3 from left, 2 from front
+      - cauldron, 2 from left, 3 from front
+      - copper block, 4 from left, 3 from front
+      - waxed cut copper stairs, 4 from left, 3 from front, floor +1, facing right
+      - barrels, 0 from left, 1 from front, 3 deep, upstairs
+      - chest, 1 from left, 4 from front, upstairs, facing right
+      - spruce log, 1 from left, 0 from front, 3 long, lying left to right, ends in the walls, upstairs, floor +4
+      - spruce log, 0 from left, 2 from front, 5 long, lying left to right, ends in the walls, upstairs, floor +4
+      - spruce log, 1 from left, 4 from front, 3 long, lying left to right, ends in the walls, upstairs, floor +4
+      - soul lantern, 3 from left, 0 from front, upstairs

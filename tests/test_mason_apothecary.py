@@ -1,12 +1,7 @@
-"""The apothecary written in Mason (scenes/greymantle/apothecary/apothecary.mason):
-it keeps the form of the Python apothecary (apothecary_kit.py, its sizes
-the constants at its top), which is not changed. Both are in the plot's
-frame; Mason's y 0 is the Python's walking level Y 93.
-
-Shared blocks from the walking level up: 402 of 623 cells (0.65) hold a
-block in both, 135 the same block (132 before Greymantle 74 put its
-windows at the Python's blocks, 2 tall; 384 cells, 129 the same, before step
-115's solid hip roof).
+"""The apothecary (scenes/greymantle/apothecary/apothecary.mason.yaml): a
+7 x 5 rubble shop range under a low hipped roof, a round kiln 7 wide with a
+stillroom and a slatted drying floor under a cone and a calcite cowl, and a
+walled herb garden, on one 16 x 16 plot; y 0 the walking level (Y 93).
 
     python -m pytest -q tests/test_mason_apothecary.py
 """
@@ -16,45 +11,53 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-APO = os.path.join(ROOT, 'scenes', 'greymantle', 'apothecary')
+STYLE = os.path.join(ROOT, 'scenes', 'greymantle')
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, 'scenes', 'greymantle'))
-sys.path.insert(0, APO)
 
-import apothecary_kit as K                              # noqa: E402
 from blockrender.mason import compile_file              # noqa: E402
 
-G = K.GROUND                                            # Y 93: Mason's y 0
+RANGE = (3, 9, 3, 7)          # ESTIMATE: the range x 3..9, z 3..7
+KILN = (6, 12, 7, 13)         # ESTIMATE: the drum, 7 wide, x 6..12, z 7..13
 
 
 class MasonApothecary(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.b = compile_file(os.path.join(APO, 'apothecary.mason'))
+        cls.b = compile_file(os.path.join(STYLE, 'apothecary', 'apothecary.mason.yaml'))
+        cls.names = [blk.name for _, blk in cls.b.world.items()]
 
-    def test_the_range(self):
-        x = self.b.box
-        self.assertEqual((x.x0, x.x1, x.z0, x.z1), (K.X0, K.X1, K.Z0, K.Z1))
-        self.assertEqual(x.top + G, K.CEIL_Y - 1)                          # RANGE_ROWS: walls to y 97
-        self.assertEqual(self.b.roof.ridge_y + G, int(K.RIDGE_TOP))          # the ridge at y 100
-        self.assertEqual(self.b.door.cells[0][0], K.DOOR_X)
+    def test_the_range_and_the_kiln(self):
+        x, k = self.b.box, self.b.others['kiln']
+        self.assertEqual((x.x0, x.x1, x.z0, x.z1), RANGE)
+        self.assertEqual((k.box.x0, k.box.x1, k.box.z0, k.box.z1), KILN)
+        self.assertEqual(k.box.shape, 'round')
+        self.assertTrue(self.b.roof.low)
+        self.assertEqual((k.roof.cowl, k.roof.vane), ('calcite', True))
 
-    def test_the_kiln_drum_where_the_pythons_stands(self):
-        k = self.b.others['kiln'].box
-        self.assertEqual(k.shape, 'round')
-        kw = self.b.others['kiln'].world
-        cells = {(x, z) for (x, y, z), blk in kw.items() if y == 2 and blk.name != 'ladder'}
-        self.assertEqual(cells, set(K.ring(K.DRUM)))                       # the drum's wall ring, the Python's
-        self.assertEqual(k.top + G, K.DRUM_TOP)
-        self.assertEqual(k.storey_base(1) + G, K.F_DRY)
+    def test_the_bed_beside_the_one_brewing_stand(self):
         w = self.b.world
-        self.assertEqual(w.get(8, 0, 7).name, 'dark_oak_door')               # KILN_DOOR, through the shared wall
+        self.assertEqual(self.names.count('brewing_stand'), 1)
+        self.assertEqual(w.get(5, 0, 6).name, 'brewing_stand')
+        self.assertEqual(w.get(4, 0, 6).name, 'white_bed')
 
-    def test_cells_in_common(self):
-        import mason_compare as M                     # scenes/greymantle: the comparison's Python world
-        a = {k for k in M.apothecary().blocks if k[1] >= 0}
-        b = {k for k in self.b.world.blocks if k[1] >= 0}
-        self.assertGreater(len(a & b) / len(a | b), 0.6)
+    def test_the_stillroom(self):
+        w = self.b.world
+        self.assertEqual(w.get(9, -1, 10).name, 'campfire')                # sunk in the floor
+        self.assertEqual(self.names.count('cauldron'), 6)                  # four round the fire, two outside
+        self.assertEqual(self.names.count('weathered_cut_copper'), 3)      # the still's pipe
+
+    def test_the_drying_floor(self):
+        self.assertTrue(self.b.others['kiln'].box.slatted)
+        self.assertEqual(self.names.count('spruce_trapdoor'), self.names.count('spruce_slab'))
+        self.assertGreater(self.names.count('ladder'), 0)
+
+    def test_calcite_only_in_the_cowl(self):
+        self.assertEqual({p[1] for p, blk in self.b.world.items() if blk.name == 'calcite'} - {14, 15}, set())
+
+    def test_the_garden(self):
+        for crop in ('nether_wart', 'sweet_berry_bush', 'red_mushroom', 'brown_mushroom'):
+            self.assertIn(crop, self.names)
+        self.assertEqual(len(self.b.set_blocks), 5)
 
 
 if __name__ == '__main__':

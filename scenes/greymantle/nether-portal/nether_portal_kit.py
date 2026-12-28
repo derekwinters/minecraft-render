@@ -92,7 +92,7 @@ from castlekit import Style, Canvas, parts as P      # noqa: E402
 
 # ---------------------------------------------------------------- plot
 PLOT = 16               # USER (the style's plot module): one 16 x 16 plot, x, z 0..15
-BORDER = 2              # USER (v4, walkway convention from scenes/jarngard/README.md and butcher/butcher_kit.py):
+BORDER = 2              # USER (v4, walkway convention from scenes/jarngard/README.md and the butcher):
                         # the 2-block border round every plot, kept clear of building (4 blocks between two plots,
                         # USER v5: "we reserve 4 blocks for larger paths if desired")
 USABLE = (BORDER, PLOT - 1 - BORDER)    # COUNT: usable x, z 2..13 (12 x 12): everything above grade stays inside

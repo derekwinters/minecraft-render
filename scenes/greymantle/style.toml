@@ -20,23 +20,6 @@ hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
 
 [[render]]
-id = "tavern-mason"
-title = "Tavern in Mason (the second greymantle module in the Mason language)"
-scene = "tavern/tavern.mason"
-outputs = [
-  { glob = "out/tavern_mason_iso.png", caption = "The Mason tavern; each label a caption from its line of tavern.mason" },
-  { glob = "out/tavern_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/tavern_mason_section.png", caption = "Cut through the hearth, seen from the front" },
-  { glob = "out/tavern_mason_compare.png", caption = "The Python tavern (left) and the same form written in Mason, tavern.mason (right): footprint, stone storey, jettied calcite storey with dark oak posts, beam and plate, 45 degree slate gable, chimney with a hearth, cellar, door and front windows, and the lane, lawn and path; no timber frame, sign or lantern posts yet" },
-]
-exports = [
-  { glob = "out/tavern_mason_3d/tavern_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/tavern_mason_3d/tavern_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/tavern_mason_3d/tavern_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/tavern_mason_3d/tavern_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "armory-mason"
 title = "Armory in Mason (the third greymantle module in the Mason language)"
 scene = "armory/armory.mason"
@@ -69,24 +52,6 @@ exports = [
   { glob = "out/lava_house_mason_3d/lava_house_mason.litematic", caption = "Litematica schematic" },
   { glob = "out/lava_house_mason_3d/lava_house_mason*.nbt", caption = "Structure-block file" },
   { glob = "out/lava_house_mason_3d/lava_house_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "butcher-mason"
-title = "Butcher in Mason (the eighth greymantle module in the Mason language)"
-scene = "butcher/butcher.mason"
-outputs = [
-  { glob = "out/butcher_mason_iso.png", caption = "The Mason butcher; each label a caption from its line of butcher.mason, the smokehouse's on the right" },
-  { glob = "out/butcher_mason_rear.png", caption = "From behind" },
-  { glob = "out/butcher_mason_front.png", caption = "Front elevation with rulers: the shop's gable and the smokehouse's hip" },
-  { glob = "out/butcher_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/butcher_mason_compare.png", caption = "The Python butcher (left) and the same form written in Mason, butcher.mason (right): the front-gabled shop with its loft and cold store, the taller hipped smokehouse against its east wall as a second building, the chimney breast with its hearth; no shop window, pentice, hoist or back yard yet" },
-]
-exports = [
-  { glob = "out/butcher_mason_3d/butcher_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/butcher_mason_3d/butcher_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/butcher_mason_3d/butcher_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/butcher_mason_3d/butcher_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
@@ -227,22 +192,6 @@ exports = [
   { glob = "out/lighthouse_mason_3d/lighthouse_mason.litematic", caption = "Litematica schematic" },
   { glob = "out/lighthouse_mason_3d/lighthouse_mason*.nbt", caption = "Structure-block file" },
   { glob = "out/lighthouse_mason_3d/lighthouse_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "apothecary-mason"
-title = "Apothecary in Mason (the form of the greymantle apothecary in the Mason language)"
-scene = "apothecary/apothecary.mason"
-outputs = [
-  { glob = "out/apothecary_mason_iso.png", caption = "The Mason apothecary; each label a caption from its line of apothecary.mason" },
-  { glob = "out/apothecary_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/apothecary_mason_compare.png", caption = "The Python apothecary (left) and the same form written in Mason, apothecary.mason (right): the 7 x 5 shop range of weathered stone with polished andesite quoins under its hipped deepslate tile roof, and the round kiln drum 7 wide of two storeys against its back, a second building with a round plan, its deepslate brick ring at the top and a cone springing from its wall, the doorway between them; no door hood, sign, still, cowl, vane, herb garden, stair or rooms yet" },
-]
-exports = [
-  { glob = "out/apothecary_mason_3d/apothecary_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/apothecary_mason_3d/apothecary_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/apothecary_mason_3d/apothecary_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/apothecary_mason_3d/apothecary_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
@@ -1224,14 +1173,14 @@ exports = [
 readme = "nether-portal/README.md"
 
 # The tavern: a standalone drinking and lodging house in the greymantle style on ONE 16 x 16 plot
-# (usable 12 x 12 inside the 2-block gravel lane; USER: one plot, a small amount of lawn). tavern.py
-# renders every view; export_tavern.py writes the 3D files in the plot frame. Sizes are estimates
+# (usable 12 x 12 inside the 2-block gravel lane; USER: one plot, a small amount of lawn). tavern.mason.yaml
+# describes it; its sidecar names every view and the 3D files in the plot frame. Sizes are estimates
 # except the plot rules.
 [[module]]
 id = "tavern"
 title = "Tavern"
 summary = "A drinking and lodging house on one 16 x 16 plot: everything above grade on the usable 12 x 12 inside the gravel lane, with a small front lawn (the path and two lantern posts) and grass strips round the house left open. A grey stone ground storey (10 x 8) with the taproom, a hearth in the west wall and a bar with a back bar of barrels, a brewing stand, a cauldron and a smoker, a barrel cellar below, and a timber-and-plaster upper storey jettied over the front with three guest rooms off a corridor, under a steep deepslate-tile gable roof with a stone chimney; a hanging sign and a lantern at the door. One straight stair goes up and one down, sharing a strip along the back wall."
-scene = ["tavern/tavern.py", "tavern/export_tavern.py"]
+scene = "tavern/tavern.mason.yaml"
 outputs = [
   { glob = "out/tavern_iso_front.png", caption = "From the front (front-left) on its plot: the front lawn with the path and lantern posts, the gravel lane, stone storey, jetty, timber-and-plaster upper storey, roof, chimney, the door with its lantern and hanging sign" },
   { glob = "out/tavern_iso_rear.png", caption = "From the back (back-right): the flush back wall under the eaves, the corridor and room windows, chimney above the ridge, the grass strips and the lane" },
@@ -1246,57 +1195,57 @@ outputs = [
 ]
 hero = "tavern_iso_front.png"
 exports = [
-  "out/tavern/tavern.litematic",
-  "out/tavern/tavern.nbt",
-  "out/tavern/tavern_viewer.html",
-  "out/tavern/tavern_placement.txt",
+  "out/tavern_3d/tavern.litematic",
+  "out/tavern_3d/tavern.nbt",
+  "out/tavern_3d/tavern_viewer.html",
+  "out/tavern_3d/tavern_placement.txt",
 ]
 readme = "tavern/README.md"
 
 # The apothecary: a standalone oast house in the greymantle style on ONE 16 x 16 plot (usable
 # 12 x 12 inside the 2-block lane): a round drying kiln with a steep cone and cowl joined to a
-# low hipped stone shop range, a walled herb garden, grass round them. apothecary.py renders
-# every view (and the comparison with the tavern); export_apothecary.py writes the 3D files in
+# low hipped stone shop range, a walled herb garden, grass round them. apothecary.mason.yaml
+# describes it; its sidecar names every view (and the comparison with the tavern) and the 3D files in
 # the plot frame. Sizes are estimates except the plot rules.
 [[module]]
 id = "apothecary"
 title = "Apothecary"
-summary = "An oast house for brewing on one 16 x 16 plot, everything above grade on the usable 12 x 12 with grass left round it: a round stone drying kiln (7 wide, two storeys) under a steep cone of deepslate tiles and a white calcite cowl, with a low vaulted stillroom (four cauldrons round a sunken fire pit, a copper still piped out through the wall) and a slatted drying floor hung with herbs up a curved stair round the drum wall; joined to a low single-storey rubble-stone shop range (7 x 5) under a hipped deepslate-tile roof, with polished-andesite quoins, a stone door hood with a hanging sign, the potion shop, and the cleric's corner under a stone arch where the one bed stands beside the one brewing stand. A walled herb bed holds nether wart on soul sand, mushrooms under a glass cold frame, berries, a rain cauldron and a composter."
-scene = ["apothecary/apothecary.py", "apothecary/export_apothecary.py"]
+summary = "An oast house for brewing on one 16 x 16 plot, everything above grade on the usable 12 x 12 with grass left round it: a round stone drying kiln (7 wide, two storeys) under a steep cone of deepslate tiles and a white calcite cowl, with a low vaulted stillroom (four cauldrons round a sunken fire pit, a copper still piped out through the wall) and a slatted drying floor hung with herbs, up a ladder; joined to a low single-storey rubble-stone shop range (7 x 5) under a hipped deepslate-tile roof, with polished-andesite quoins, a stone door hood with a hanging sign, the potion shop, and the cleric's corner under a stone arch where the one bed stands beside the one brewing stand. A walled herb bed holds nether wart on soul sand, mushrooms under a glass cold frame, berries, a rain cauldron and a composter."
+scene = "apothecary/apothecary.mason.yaml"
 outputs = [
   { glob = "out/apothecary_iso_front.png", caption = "On its one 16 x 16 plot from the front (front-right): the round kiln with its steep cone and calcite cowl beside the low hipped shop range and its door hood; the lawn, the gravel lane border and the plot's edge" },
   { glob = "out/apothecary_iso_rear.png", caption = "From the back (back-left): the walled herb garden (cold frame, berries, nether wart, rain cauldron, composter) and the grass behind the kiln" },
   { glob = "out/apothecary_vs_tavern.png", caption = "The tavern (left) and the apothecary (right), each on its own plot, side by side at the same scale: gable and jetty against cone, drum and hip" },
   { glob = "out/apothecary_front.png", caption = "Front elevation across the whole plot, in-game Y" },
-  { glob = "out/apothecary_plan_ground.png", caption = "Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: shop, counter, the cleric's corner (bed beside the brewing stand), the kiln stillroom with its fire pit, still and stair, the garden and the lawns" },
-  { glob = "out/apothecary_plan_drying.png", caption = "Kiln drying floor plan: slats, the copper grate over the fire, barrels, the stair head and its railing" },
+  { glob = "out/apothecary_plan_ground.png", caption = "Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: shop, counter, the cleric's corner (bed beside the brewing stand), the kiln stillroom with its fire pit, still and ladder, the garden and the lawns" },
+  { glob = "out/apothecary_plan_drying.png", caption = "Kiln drying floor plan: the slats, barrels, the chest, the herb beams and the ladder" },
   { glob = "out/apothecary_plan_garden.png", caption = "Garden plan: cold frame with mushrooms, berries, nether wart on soul sand, rain cauldron, composter, path, and the grass round the kiln (plants drawn as flat colours)" },
   { glob = "out/apothecary_cutaway_shop.png", caption = "The shop range in 3D, roof, front and west walls taken away: display ledge, counter, shelves in the walls, the cleric's corner, the doorway into the kiln" },
   { glob = "out/apothecary_cutaway_cleric.png", caption = "Close view of the cleric's corner from the back: the bed, the brewing stand touching its head, the stone arch, the candle" },
-  { glob = "out/apothecary_cutaway_stillroom.png", caption = "The kiln stillroom in 3D: the sunken campfire ringed by four cauldrons, the copper still, corbels, the curved stair over barrels" },
-  { glob = "out/apothecary_cutaway_drying.png", caption = "The kiln drying floor in 3D: slatted floor, copper grate, herb bundles, cobwebs, barrels, the stair head" },
-  { glob = "out/apothecary_section.png", caption = "Section at z 10 through the kiln: fire pit, cauldrons, the grate, the drying floor, herb beams, the hollow cone and the cowl, the still pipe" },
+  { glob = "out/apothecary_cutaway_stillroom.png", caption = "The kiln stillroom in 3D: the sunken campfire ringed by four cauldrons, the copper still and the ladder up" },
+  { glob = "out/apothecary_cutaway_drying.png", caption = "The kiln drying floor in 3D, cut under the herb beams: the slatted floor, the barrels and the chest" },
+  { glob = "out/apothecary_section.png", caption = "Section at z 10 through the kiln: fire pit, cauldrons, the drying floor, herb beams, the hollow cone and the cowl, the still pipe" },
 ]
 hero = "apothecary_iso_front.png"
 exports = [
-  "out/apothecary/apothecary.litematic",
-  "out/apothecary/apothecary.nbt",
-  "out/apothecary/apothecary_viewer.html",
-  "out/apothecary/apothecary_placement.txt",
+  "out/apothecary_3d/apothecary.litematic",
+  "out/apothecary_3d/apothecary.nbt",
+  "out/apothecary_3d/apothecary_viewer.html",
+  "out/apothecary_3d/apothecary_placement.txt",
 ]
 readme = "apothecary/README.md"
 
 # The butcher: the butcher villager's job site in the greymantle style on ONE 16 x 16 plot
 # (usable 12 x 12 inside the 2-block lane): a front-gabled stone shop with a loft over a cold
 # store, a hipped rubble smokehouse with the smoker on its hopper feed and a hearth under a
-# tall stack, a walled back yard. butcher.py renders every view (and the comparison with the
-# apothecary); export_butcher.py writes the 3D files in the plot frame. Not placed in the
+# tall stack, a walled back yard. butcher.mason.yaml describes it; its sidecar names every view (and the
+# comparison with the apothecary) and the 3D files in the plot frame. Not placed in the
 # ward; sizes are estimates except the plot rules.
 [[module]]
 id = "butcher"
 title = "Butcher"
 summary = "The butcher villager's job site on one 16 x 16 plot, everything above grade on the usable 12 x 12: a front-gabled stone-brick shop (7 x 7) with an open window over a dark-oak stall board under a tiled pentice, sides of meat on chains, a hanging sign and a hoist beam out of the gable with a carcass on its chain; inside, a cutting bench with meat hung over it, chopping blocks with cleavers, cleavers and a knife on the wall. The butcher's bed in the loft above; a cold store in the cellar below (a wall of packed ice, blue ice under meat on chains, barrels and chests). A taller hipped rubble-stone smokehouse beside it holds the smoker, the job block and the only one, raised on a working hopper feed (input chest on a hopper into its top, fuel chest on a hopper into its side, a hopper under it into the output chest), a campfire on hay under a stone hood with its flue in a chimney breast to a stack above both roofs, and two dark-oak curing racks of meat. Behind, a walled yard with a double gate onto the back lane, a woodpile, a chopping block, hay and a water trough."
-scene = ["butcher/butcher.py", "butcher/export_butcher.py"]
+scene = "butcher/butcher.mason.yaml"
 outputs = [
   { glob = "out/butcher_iso_front.png", caption = "On its one 16 x 16 plot from the front (front-right): the front gable with the hoist beam, the pentice and stall board with meat on chains, the hipped smokehouse and its chimney stack, the gravel lane border and the plot's edge" },
   { glob = "out/butcher_iso_rear.png", caption = "From the back (back-left): the walled yard with its double gate, the woodpile, the chopping block, hay and the water trough, the smokehouse back door and the stack" },
@@ -1305,7 +1254,7 @@ outputs = [
   { glob = "out/butcher_plan_ground.png", caption = "Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: the shop (bench, chopping blocks, both stairs), the smokehouse (the smoker on its hopper feed, the hearth under its hood) and the yard" },
   { glob = "out/butcher_plan_loft.png", caption = "Loft plan: the butcher's bed (the only one), chests, a barrel, the stair opening and its railing, the gable windows" },
   { glob = "out/butcher_plan_cellar.png", caption = "Cold store plan: the cellar stair, the wall of packed ice, meat on chains over blue ice, barrels and chests" },
-  { glob = "out/butcher_cutaway_shop.png", caption = "The shop in 3D, loft, roof, front and west walls and the meat over the bench taken away: the bench, chopping blocks, cleavers on the wall, both stairs, the doorway into the smokehouse" },
+  { glob = "out/butcher_cutaway_shop.png", caption = "The ground storey in 3D, cut at y 1: the shop's bench, chopping block and barrels, the stall and its meat out front, the smokehouse's smoker and hearth, and the walled back yard" },
   { glob = "out/butcher_cutaway_smokehouse.png", caption = "The smokehouse in 3D, roof, rack beams, front and east walls and the front rack's meat taken away: the smoker on its hopper feed, the hood, the back rack's meat" },
   { glob = "out/butcher_cutaway_loft.png", caption = "The loft in 3D, roof, front and east walls taken away: the butcher's bed, the stair head and its railing, chests, the back gable window" },
   { glob = "out/butcher_cutaway_cellar.png", caption = "The cold store in 3D, shop floor, front and west walls taken away: the packed-ice wall, meat on chains over blue ice, barrels, chests, the soul lantern" },
@@ -1314,10 +1263,10 @@ outputs = [
 ]
 hero = "butcher_iso_front.png"
 exports = [
-  "out/butcher/butcher.litematic",
-  "out/butcher/butcher.nbt",
-  "out/butcher/butcher_viewer.html",
-  "out/butcher/butcher_placement.txt",
+  "out/butcher_3d/butcher.litematic",
+  "out/butcher_3d/butcher.nbt",
+  "out/butcher_3d/butcher_viewer.html",
+  "out/butcher_3d/butcher_placement.txt",
 ]
 readme = "butcher/README.md"
 
