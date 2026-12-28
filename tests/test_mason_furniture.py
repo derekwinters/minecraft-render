@@ -57,7 +57,8 @@ class Reading(unittest.TestCase):
                            ('oven, 0 from left, 0 from front, 3 long', 'its own size'),
                            ('bed, white wool, 0 from left, 0 from front', 'not a bed'),
                            ('barrels, 0 from left, 0 from front, 2 long, 2 deep', 'a row runs one way'),
-                           ('chest, 0 from left, 0 from front, on stone', 'stands an oven on a base')):
+                           ('chest, 0 from left, 0 from front, 2 times', 'how far apart'),
+                           ('chest, 0 from left, 0 from front, 2 apart', 'say how many times')):
             with self.subTest(line), self.assertRaises(MasonError) as e:
                 read_furniture('t', 1, line)
             self.assertIn(says, str(e.exception))
@@ -196,8 +197,8 @@ class RoomViews(unittest.TestCase):
         self.assertEqual(views['rooms'].options['clip'], {'y': (None, 3), 'z': (1, 6), 'x': (1, 8)})
         self.assertEqual(views['rooms_plan'].options['clip']['y'], (None, 1))
         self.assertEqual(views['rooms_upstairs'].options['clip']['y'], (4, 8))   # its floor, then its 4 rows
-        self.assertTrue(any(lb.text.startswith('furniture: oven') for lb in views['rooms'].labels))
-        self.assertFalse(any('bed' in lb.text for lb in views['rooms'].labels))   # upstairs: its own view
+        self.assertTrue(any(lb.text.startswith('Oven') for lb in views['rooms'].labels))
+        self.assertFalse(any('bed' in lb.text.lower() for lb in views['rooms'].labels))   # upstairs: its own view
 
     def test_no_furniture_no_room_views(self):
         self.assertFalse([n for n in views_of() if n.startswith('rooms')])
@@ -207,9 +208,9 @@ class RoomViews(unittest.TestCase):
         s = settings(b.path)
         views = {v.name: v for v in select(plan(b, s), s.views)}
         texts = {n: {lb.text for lb in views[n].labels} for n in views}
-        self.assertTrue(any(t.startswith('bakehouse furniture: oven') for t in texts['rooms_bakehouse']))
-        self.assertTrue(any(t.startswith('furniture: red bed') for t in texts['rooms_upstairs']))
-        self.assertTrue(any(t.startswith('sign: hanging') for t in texts['iso'] | texts['front']))
+        self.assertTrue(any(t.startswith('Oven') for t in texts['rooms_bakehouse']))   # each thing by name
+        self.assertTrue(any(t.startswith('Red bed') for t in texts['rooms_upstairs']))
+        self.assertTrue(any(t.startswith('Sign: hanging') for t in texts['iso'] | texts['front']))
         fires = [p for p, blk in b.world.items() if blk.name == 'campfire']
         self.assertEqual(fires, [(10, 0, 8)])         # in the oven's mouth, the chimney's foot behind
 

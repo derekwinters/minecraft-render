@@ -108,16 +108,28 @@ def input_key(b, s):
     its sidecars, its theme, the file it builds on, and the library."""
     h = hashlib.sha256(library_key().encode())
     parent = s.builds_on or parent_of(s.path)
-    files = [s.path, *s.sidecars, os.path.join(REPO, theme_file(b))] + ([parent] if parent else [])
+    files = [s.path, *s.sidecars, os.path.join(REPO, theme_file(b))] + ([parent] if parent else []) + \
+        ([s.of] if s.of else [])
     _hash_files(h, [f for f in files if os.path.isfile(f)])
     h.update(repr(sorted((k, repr(v)) for k, v in vars(s).items() if k != 'sidecars')).encode())
     return h.hexdigest()
 
 
+def picture_name(s, view):
+    """A view's picture's name, without '.png': the sidecar's `files` name
+    for it, else <name>_<view>."""
+    return s.files.get(view, f'{s.name}_{view}')
+
+
 def compare_key(s):
-    """A hash of the comparison's Python: every .py file in its folder's tree."""
+    """A hash of what the comparison builds: the other Mason file and its
+    theme, or every .py file in its folder's tree."""
     h = hashlib.sha256()
     folder = s.compare['folder']
+    if s.compare.get('mason'):
+        other = os.path.normpath(os.path.join(folder, s.compare['mason']))
+        _hash_files(h, [other] + sorted(glob.glob(os.path.join(os.path.dirname(other), '*.theme'))))
+        return h.hexdigest()
     for d, dirs, files in sorted(os.walk(folder)):
         dirs[:] = sorted(x for x in dirs if x != '__pycache__')
         _hash_files(h, [os.path.join(d, f) for f in sorted(files) if f.endswith('.py')])
@@ -144,7 +156,7 @@ def outputs(path, overrides, out, views=None):
     jobs = []
     for v in select(vs, views or s.views):
         key = base + v.name + (compare_key(s) if v.name == 'compare' else '')
-        jobs.append(((path, v.name), [os.path.join(out, f'{s.name}_{v.name}.png')],
+        jobs.append(((path, v.name), [os.path.join(out, picture_name(s, v.name) + '.png')],
                      hashlib.sha256(key.encode()).hexdigest()))
     fm = formats(s)
     if fm:
@@ -177,9 +189,16 @@ def run_job(args):
         export(b.world, os.path.join(out, f'{s.name}_3d', s.name), formats=formats(s), placement=place,
                name=s.name, title=s.title, note=f'Built from {os.path.basename(path)} by blockrender.mason',
                quiet=True)
+        if p.get('note'):                             # the sidecar's words on where it goes, at the note's top
+            txt = os.path.join(out, f'{s.name}_3d', f'{s.name}_placement.txt')
+            with open(txt, encoding='utf-8') as f:
+                lines = f.read().split('\n')
+            lines[1:1] = [''] + p['note'].strip().split('\n')
+            with open(txt, 'w', encoding='utf-8') as f:
+                f.write('\n'.join(lines))
     else:
         v = next(v for v in vs if v.name == what)
-        draw(b, v, os.path.join(out, f'{s.name}_{what}.png'))
+        draw(b, v, os.path.join(out, picture_name(s, what) + '.png'))
     return (path, what), time.perf_counter() - t
 
 

@@ -57,7 +57,7 @@ It writes, under `out/`:
 
 | File | What |
 |---|---|
-| `house_iso.png` | the labelled isometric view; each label quotes its line of the file |
+| `house_iso.png` | the labelled isometric view; each label a caption of a part, made from its line |
 | `house_front.png` | the front elevation with block rulers |
 | `house_rear.png`, `house_section.png` | from behind, and a cut through the middle, when there is something to see there |
 | `house_3d/house_viewer.html` | the layer-by-layer 3D viewer, to open in a browser |

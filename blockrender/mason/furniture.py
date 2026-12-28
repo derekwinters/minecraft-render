@@ -56,7 +56,9 @@ from .reading import _block, _err, _hint, _phrases
 
 FURNITURE = 'furniture: oven, bricks, 0 from left, 2 from front'
 SIGN = 'sign: hanging, spruce, front, 6 from left'
-SPECIAL = ('oven', 'counter', 'bed', 'lantern')   # things built of more than a block
+SPECIAL = ('oven', 'counter', 'bed', 'lantern', 'well')   # things built of more than a block
+THINGS = 'things: water cauldron, 1 from left, 9 from front, 2 deep'
+WELL_BLOCK, WELL_WOOD, WELL_WATER = 'cobblestone', 'spruce', 3
 WAYS = {'front': '-z', 'back': '+z', 'left': '-x', 'right': '+x'}
 STEP = {'-z': (0, -1), '+z': (0, 1), '-x': (-1, 0), '+x': (1, 0)}
 OVEN_BLOCK = 'bricks'
@@ -84,6 +86,13 @@ class Thing:
     lit: bool = False
     base: str = ''                # an oven's bottom row's block, beside its mouth; '' for its own
     topped: list = field(default_factory=list)
+    times: int = 1                # the thing again and again along a row ('5 times, 8 apart')
+    apart: int = 0                # from one to the next
+    going: str = 'x'              # 'x': left to right; 'z': front to back ('going back')
+    lying: str = ''               # a log's (a bell's) axis: 'x' left to right, 'z' front to back, 'y' upright
+    on: str = ''                  # a block under it (a campfire on a hay bale); '' none
+    water: int = WELL_WATER       # a well's water, rows deep
+    wood: str = WELL_WOOD         # a well's posts and roof
     cells: list = field(default_factory=list)   # (x, y, z) of each block it put
     mouth: list = field(default_factory=list)   # an oven's fire, in its mouth
 
@@ -137,6 +146,18 @@ def read_furniture(src, n, value):
             got['standing'] = False
         elif p == 'lit':
             got['lit'] = True
+        elif m := re.fullmatch(r'water (\d+)(?: blocks?)? deep', p):
+            got['water'] = int(m[1])
+        elif m := re.fullmatch(r'roofed with (.+)', p):
+            got['wood'] = _block(src, n, m[1]).removesuffix('_planks')
+        elif m := re.fullmatch(r'(\d+) times', p):
+            got['times'] = int(m[1])
+        elif m := re.fullmatch(r'(\d+)(?: blocks?)? apart', p):
+            got['apart'] = int(m[1])
+        elif p in ('going back', 'front to back', 'going left to right'):
+            got['going'] = 'z' if p != 'going left to right' else 'x'
+        elif m := re.fullmatch(r'lying (front to back|left to right)|(upright|on end)', p):
+            got['lying'] = {'front to back': 'z', 'left to right': 'x'}.get(m[1], 'y')
         elif m := re.fullmatch(r'on (?:a base of )?(.+)', p):
             got['base'] = _block(src, n, m[1])
         elif m := re.fullmatch(r'topped with (.+)', p):
@@ -165,7 +186,19 @@ def read_furniture(src, n, value):
         _err(src, n, f"say where it stands in the room, from the left wall and from the front wall, like "
                      f"'{FURNITURE}'")
     if got.get('base') and what != 'oven':
-        _err(src, n, "'on ...' stands an oven on a base of that block: say 'floor +1' to set a thing higher")
+        if what != 'block' or got.get('long', 1) * got.get('deep', 1) * got.get('high', 1) > 1:
+            _err(src, n, "'on ...' stands an oven, or one block, on a base of that block: say 'floor +1' to set a "
+                         "thing higher")
+        got['on'] = got.pop('base')
+    if got.get('times', 1) > 1 and got.get('apart', 0) < 1:
+        _err(src, n, "say how far apart the things in a row are, like 'lantern, 3 from left, 1 from front, "
+                     "5 times, 8 apart'")
+    if got.get('apart') and got.get('times', 1) < 2:
+        _err(src, n, "'apart' spaces a thing said more than once: say how many times, like '5 times, 8 apart'")
+    if ('water' in got or 'wood' in got) and what != 'well':
+        _err(src, n, "'water 3 deep' and 'roofed with ...' are a well's: say 'well' first")
+    if what == 'well' and ({'long', 'deep', 'high', 'times'} & set(got)):
+        _err(src, n, "a well is its own size, 3 x 3: say each on a line of its own")
     if what in ('oven', 'bed') and ({'long', 'deep', 'high'} & set(got)):
         _err(src, n, f"an {what} is its own size" if what == 'oven' else "a bed is its own size, 2 long")
     if topped is not None and what != 'counter' and what != 'block':
@@ -176,7 +209,8 @@ def read_furniture(src, n, value):
         _err(src, n, "a row runs one way: say '3 long' (left to right) or '3 deep' (front to back)")
     if what == 'bed' and block and PALETTE[block].shape != 'bed':
         _err(src, n, f"'{block.replace('_', ' ')}' is not a bed: say 'red bed', 'white bed' or 'green bed'")
-    block = block or {'oven': OVEN_BLOCK, 'counter': COUNTER_BLOCK, 'bed': BED_BLOCK, 'lantern': 'lantern'}.get(what)
+    block = block or {'oven': OVEN_BLOCK, 'counter': COUNTER_BLOCK, 'bed': BED_BLOCK, 'lantern': 'lantern',
+                      'well': WELL_BLOCK}.get(what)
     return Thing(what, block, at['left'], at['front'], topped=topped or [], **got)
 
 
@@ -265,13 +299,102 @@ def _oven_cells(x0, z0, way, block, base=''):
     return out
 
 
+def _well_cells(x0, y, z0, t):
+    """A well 3 x 3 from (x0, z0): a head of its block from under the water
+    up to the ground's row, the water in its middle `t.water` deep under an
+    open mouth, a post of fence either side, a small gable roof of stairs,
+    planks and a slab over them, a chain hanging from it."""
+    wood = t.wood
+    out, cx, cz = {}, x0 + 1, z0 + 1
+    for x in range(x0, x0 + 3):
+        for z in range(z0, z0 + 3):
+            for yy in range(y - t.water - 1, y + 1):
+                out[(x, yy, z)] = (t.block, {})
+    out[(cx, y, cz)] = None
+    for yy in range(y - t.water, y):
+        out[(cx, yy, cz)] = ('water', {})
+    for x in (x0, x0 + 2):
+        out[(x, y + 1, cz)] = out[(x, y + 2, cz)] = (wood + '_fence', {})
+    for x in range(x0, x0 + 3):
+        out[(x, y + 3, z0)] = (wood + '_stairs', {'facing': '+z'})
+        out[(x, y + 3, cz)] = (wood + '_planks', {})
+        out[(x, y + 3, z0 + 2)] = (wood + '_stairs', {'facing': '-z'})
+        out[(x, y + 4, cz)] = (wood + '_slab', {'half': 'bottom'})
+    out[(cx, y + 2, cz)] = ('chain', {})
+    return out
+
+
 def footprint(t):
     """(wide along x, deep along z) of a thing on the floor."""
+    if t.what == 'well':
+        return 3, 3
     if t.what == 'oven':
         return (OVEN_DEEP, OVEN_WIDE) if t.facing in ('left', 'right') else (OVEN_WIDE, OVEN_DEEP)
     if t.what == 'bed':
         return (2, 1) if t.facing in ('left', 'right') else (1, 2)
     return t.long, t.deep
+
+
+
+TORCHES = ('torch', 'soul_torch', 'redstone_torch')   # on a wall: 'facing front' hangs it on the wall behind
+
+
+def thing_cells(w, t, x, y, z, key, fail):
+    """{(x, y, z): (name, props) or None} of one Thing `t`, its front-left
+    cell at (x, z), standing at row y of the World `w`."""
+    wide, deep = footprint(t)
+    put = {}
+    way = WAYS.get(t.facing)
+    if t.what == 'oven':
+        put = _oven_cells(x, z, way or '-z', t.block, t.base)
+        return {(px, y + py, pz): v for (px, py, pz), v in put.items()}
+    if t.what == 'bed':
+        way = way or '+z'
+        dx, dz = STEP[way]
+        fx, fz = (x + wide - 1, z + deep - 1) if dx < 0 or dz < 0 else (x, z)   # the foot, behind the head
+        if dx > 0 or dz > 0:
+            fx, fz = x, z
+        return {(fx, y, fz): (t.block, {'facing': way, 'part': 'foot'}),
+                (fx + dx, y, fz + dz): (t.block, {'facing': way, 'part': 'head'})}
+    if t.what == 'well':
+        return _well_cells(x, y, z, t)
+    if t.what == 'lantern':
+        hang = not t.standing and t.up == 0
+        ly = y
+        if hang:                                      # under whatever is over it (over a stack there: a hive's)
+            free = next((yy for yy in range(y, y + 64) if w.get(x, yy, z) is None), y)
+            over = next((yy for yy in range(free, free + 64) if w.get(x, yy, z) is not None), None)
+            if over is None or over - 1 < free:
+                fail(key, "there is nothing over it to hang from: say 'standing'")
+            ly = over - 1
+        return {(x, ly, z): ('lantern', {'hanging': True} if hang else {})}
+    props = {}
+    shape = PALETTE[t.block].shape
+    if way and shape == 'torch':                      # on the wall behind it, facing out
+        props['wall'] = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}[way]
+    elif way:
+        props['facing'] = way
+    if t.lying:
+        props['axis'] = t.lying
+    if t.lit:
+        if t.block not in LIT:
+            fail(key, f"'lit' lights a smoker, a furnace or a campfire, not {t.block.replace('_', ' ')}")
+        props['lit'] = True
+    tall = 'upper' in PALETTE[t.block].tex and shape == 'cross'   # a lilac, a peony: two halves
+    low = y + (1 if t.on else 0)
+    k = 0
+    for i in range(wide):
+        for j in range(deep):
+            if t.on:
+                put[(x + i, y, z + j)] = (t.on, {})
+            for r in range(t.high):
+                put[(x + i, low + r, z + j)] = (t.block, dict(props, half='lower') if tall else dict(props))
+                if tall:
+                    put[(x + i, low + r + 1, z + j)] = (t.block, dict(props, half='upper'))
+            if t.topped:
+                put[(x + i, low + t.high, z + j)] = (t.topped[k % len(t.topped)], {})
+                k += 1
+    return put
 
 
 def build_furniture(w, box, things, keep_clear, fail):
@@ -281,6 +404,8 @@ def build_furniture(w, box, things, keep_clear, fail):
     stops with a message."""
     clear = {xz: what for what, xz in keep_clear}
     for key, t in things:
+        if t.what == 'well':
+            fail(key, "a well stands in the yard: say it on a 'things:' line")
         if t.storey >= box.storeys:
             fail(key, f"the building has {box.storeys} storey{'s' if box.storeys > 1 else ''}: "
                       f"{'leave out upstairs' if t.storey == 1 else 'say a lower storey'}")
@@ -292,47 +417,16 @@ def build_furniture(w, box, things, keep_clear, fail):
             fail(key, f"it doesn't fit in the room ({inside[0]} wide, {inside[1]} deep inside its walls"
                       f"{', upstairs' if t.storey else ''}): it is {wide} x {deep}, {t.left} from left and "
                       f"{t.front} from front")
-        high = OVEN_HIGH if t.what == 'oven' else t.high + bool(t.topped)
+        high = OVEN_HIGH if t.what == 'oven' else t.high + bool(t.topped) + bool(t.on)
         if t.up + high > rows:
             fail(key, f"it is too tall for the room: {rows} rows under the ceiling")
         put = {}
-        way = WAYS.get(t.facing)
-        if t.what == 'oven':
-            put = _oven_cells(x, z, way or '-z', t.block, t.base)
-            put = {(px, y + py, pz): v for (px, py, pz), v in put.items()}
-        elif t.what == 'bed':
-            way = way or '+z'
-            dx, dz = STEP[way]
-            fx, fz = (x + wide - 1, z + deep - 1) if dx < 0 or dz < 0 else (x, z)   # the foot, behind the head
-            if dx > 0 or dz > 0:
-                fx, fz = x, z
-            put = {(fx, y, fz): (t.block, {'facing': way, 'part': 'foot'}),
-                   (fx + dx, y, fz + dz): (t.block, {'facing': way, 'part': 'head'})}
-        elif t.what == 'lantern':
-            hang = not t.standing and t.up == 0
-            ly = y
-            if hang:                                  # under whatever is over it
-                over = next((yy for yy in range(y, y + 64) if w.get(x, yy, z) is not None), None)
-                if over is None or over - 1 < y:
-                    fail(key, "there is nothing over it to hang from: say 'standing'")
-                ly = over - 1
-            put = {(x, ly, z): ('lantern', {'hanging': True} if hang else {})}
-        else:
-            props = {}
-            if way:
-                props['facing'] = way
-            if t.lit:
-                if t.block not in LIT:
-                    fail(key, f"'lit' lights a smoker, a furnace or a campfire, not {t.block.replace('_', ' ')}")
-                props['lit'] = True
-            k = 0
-            for i in range(wide):
-                for j in range(deep):
-                    for r in range(t.high):
-                        put[(x + i, y + r, z + j)] = (t.block, dict(props))
-                    if t.topped:
-                        put[(x + i, y + t.high, z + j)] = (t.topped[k % len(t.topped)], {})
-                        k += 1
+        for i in range(t.times):                      # '5 times, 8 apart': the thing again along its row
+            dx, dz = (i * t.apart, 0) if t.going == 'x' else (0, i * t.apart)
+            if x + dx + wide - 1 > x1 or z + dz + deep - 1 > z1:
+                fail(key, f"number {i + 1} of the {t.times} doesn't fit in the room ({inside[0]} wide, {inside[1]} deep "
+                          f"inside its walls): say fewer times, or closer apart")
+            put.update(thing_cells(w, t, x + dx, y, z + dz, key, fail))
         for (px, py, pz), v in sorted(put.items()):
             have = w.get(px, py, pz)
             if have is not None:
@@ -407,3 +501,35 @@ def build_signs(w, box, signs, fail):
             w.put(x, y - 1, z, s.block, facing=face)
             s.cells = [(x, y, z), (x, y - 1, z)]
     return signs
+
+
+def build_things(w, site, things, level, fail):
+    """Stand each Thing ((key, Thing) pairs) of a 'things:' line in the
+    yard, at the site's own x (from its left edge) and z (from its front),
+    on the ground where it is (`level(site, x, z)`, its walking row): in
+    no building, fence or other thing, on the site. A well digs its head
+    into the ground under it."""
+    for key, t in things:
+        if t.storey:
+            fail(key, "a thing in the yard stands on the ground: leave out the storey, or say 'floor +1'")
+        wide, deep = footprint(t)
+        put = {}
+        for i in range(t.times):
+            dx, dz = (i * t.apart, 0) if t.going == 'x' else (0, i * t.apart)
+            x, z = t.left + dx, t.front + dz
+            if x < 0 or z < 0 or x + wide > site.width or z + deep > site.depth:
+                fail(key, f"it runs off the site ({site.width} x {site.depth}) at x = {x}, z = {z}: move it")
+            put.update(thing_cells(w, t, x, level(site, x, z) + t.up, z, key, fail))
+        for (px, py, pz), v in sorted(put.items()):
+            have = w.get(px, py, pz)
+            if have is not None and py >= level(site, px, pz):
+                fail(key, f"there is already {have.name.replace('_', ' ')} at x = {px}, y = {py}, z = {pz}: "
+                          f"move it")
+        t.mouth = []
+        for (px, py, pz), v in sorted(put.items()):
+            if v is None:
+                w.remove(px, py, pz)
+            else:
+                w.put(px, py, pz, v[0], **v[1])
+            t.cells.append((px, py, pz))
+    return things

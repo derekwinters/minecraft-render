@@ -11,6 +11,7 @@ The style's weathering is hashed on design positions, so moving or turning
 the ward in the world never reshuffles it.
 """
 import copy
+import os
 
 from blockrender import World
 from blockrender.export import Placement
@@ -34,6 +35,7 @@ def changed(w, before):
 
 
 FROM_WARD = object()   # variant argument: take the ward file's "variant" (the default)
+STYLE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # scenes/greymantle: "mason" paths are from here
 
 
 def _pick(variant, placed):
@@ -85,6 +87,46 @@ class Building:
 
     def sources(self):
         return specs.sources(self.raw)
+
+
+class MasonModule:
+    """A plot building built from a Mason file (placement key "mason": the
+    file, from the style folder; "swap": {old: new} more swaps), stamped
+    onto its plots by blockrender.mason.stamp. As a Building to the ward:
+    kind 'mason', no form, roles or measurements of the kit's."""
+
+    kind = 'mason'
+    roles = None
+    form = None
+    variant = None
+
+    def __init__(self, placement):
+        self.path = os.path.normpath(os.path.join(STYLE_DIR, placement['mason']))
+        if not os.path.isfile(self.path):
+            raise FileNotFoundError(f'{placement["id"]}: "mason": no such file {placement["mason"]!r}')
+        self.name = os.path.basename(self.path)
+        self.swaps = tuple(f'{a}={b}' for a, b in placement.get('swap', {}).items())
+        self.m = {}
+        self.data = {'title': self.name}
+        self._size = None
+
+    def size(self):
+        """(wide, deep) of the Mason file's site, in its own frame."""
+        if self._size is None:
+            from blockrender.mason.stamp import stamped
+            _, b = stamped(self.path, self.swaps)
+            self._size = (b.site.width, b.site.depth)
+        return self._size
+
+    def footprint(self):
+        w, d = self.size()
+        return 0, w - 1, 0, d - 1
+
+    def variants(self):
+        return []
+
+    def sources(self):
+        return {}
 
 
 class Ward:
@@ -204,6 +246,10 @@ class Ward:
         """Building `bid`; variant (default: the placement's "variant" in the
         ward file) picks a named variant of its spec, None the spec as written."""
         pl = self.placements[bid]
+        if 'mason' in pl:                              # a Mason file stamped on its plots
+            if 'plots' not in pl:
+                raise ValueError(f'{bid}: a "mason" building stands on "plots"')
+            return MasonModule(pl)
         b = Building(pl['spec'], self.style, form or pl.get('form'), pl.get('colourway'),
                      _pick(variant, pl.get('variant')))
         if self.kind_of(bid) == 'plot':                # local cells under ring towers
@@ -482,6 +528,8 @@ class Ward:
         leaves empty at the pad level get the pad block, as the old
         workshop module fills them). Otherwise drawn in place."""
         pl = self.placements[bid]
+        if 'mason' in pl:
+            return self._mason_building(w, bid, b)
         t = self.module_transform(bid)
         if not pl.get('standalone'):
             if t is not None:
@@ -529,6 +577,44 @@ class Ward:
                     if c.get(x, -1, z) is None:
                         c.put(x, -1, z, pl['ground_top'])
         return dict(info, trimmed=trimmed)
+
+    def _mason_building(self, w, bid, b):
+        """Stamp a Mason building (MasonModule b) onto its plots: its site
+        without its own grass, centred in the module's own frame, turned /
+        mirrored as placed ("turn", "mirror"), and its blocks low in the outer
+        borders (the pad's row up to `overhead` rows over the walking level)
+        left out, as the borders are lanes (as a standalone building's are).
+        Its walking level (Mason's y 0) is the ward's. The style's weathering
+        then runs over it with the rest of the ward."""
+        from blockrender.mason.stamp import stamp
+        pl = self.placements[bid]
+        wf, df = self.module_frame(bid)
+        sw, sd = b.size()
+        if sw > wf or sd > df:
+            raise ValueError(f'{bid}: {b.name} is on a site {sw} x {sd}, bigger than its plots ({wf} x {df})')
+        k = pl.get('turn', 0) % 4
+        mx0, mx1, mz0, mz1 = self.module_box(bid)
+        tw, td = (sd, sw) if k % 2 else (sw, sd)       # the site turned, centred in the module box
+        dx, dz = (mx1 - mx0 + 1 - tw) // 2, (mz1 - mz0 + 1 - td) // 2
+        ux0, ux1, uz0, uz1 = [v - o for v, o in zip(self.usable_box(bid), (mx0, mx0, mz0, mz0))]
+        trimmed = []
+
+        def keep(x, y, z):                             # not low in a lane
+            x, z = x + dx, z + dz
+            ok = ux0 <= x <= ux1 and uz0 <= z <= uz1 or not -1 <= y < self.overhead
+            if not ok:
+                trimmed.append((x, y, z))
+            return ok
+        st = stamp(w, b.path, (mx0 + dx, self.g, mz0 + dz), turn=k, mirror=bool(pl.get('mirror')),
+                   swaps=b.swaps, keep=keep)
+        top = max((y for _, y, _ in st.world.blocks), default=self.g) - self.g
+        return {'footprint': self.module_cell_box(bid), 'at': (wf / 2, top + 1, df / 2), 'accents': [],
+                'trimmed': len(set(trimmed)), 'mason': b.path}
+
+    def module_cell_box(self, bid):
+        """The module's own-frame footprint (x0, x1, z0, z1)."""
+        wf, df = self.module_frame(bid)
+        return 0, wf - 1, 0, df - 1
 
     def _stubs(self, w, ids, boxes, n):
         p = getattr(self, '_rp', self.style.p)

@@ -607,7 +607,7 @@ class Structured(unittest.TestCase):
         unsplit = []
         for path in EVERY:
             for name, mine in parse(open(path, encoding='utf-8').read(), path).items():
-                for key, (_, _, value, _) in mine.items():
+                for key, (_, _, value, *_) in mine.items():
                     word = key.rsplit(' ', 1)[0] if key.split(' ')[-1].isdigit() else key
                     if word not in PARTS or ', ' not in value:
                         continue

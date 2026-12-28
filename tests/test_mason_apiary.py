@@ -1,5 +1,5 @@
-"""The apiary written in Mason (scenes/greymantle/apiary/apiary.mason): it
-keeps the form of the Python apiary (apiary.py), which is not changed.
+"""The apiary, written in Mason (scenes/greymantle/apiary/apiary.mason.yaml, its .mason
+twin built). The numbers here are the constants the file's comments name.
 
     python -m pytest -q tests/test_mason_apiary.py
 """
@@ -11,56 +11,80 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 KIT = os.path.join(ROOT, 'scenes', 'greymantle', 'apiary')
 sys.path.insert(0, ROOT)
-sys.path.insert(0, KIT)
 
-import apiary as K                                       # noqa: E402
 from blockrender.mason import compile_file              # noqa: E402
+
+POST_X, POST_Z = (5, 12), (4, 9)     # the honeycomb building's posts (LOOP_END_X, the eave lines)
+PIER_H, BEAM_Y = 1, 4
+EAVE_Y, RIDGE_Y = 5, 7
+MID = 7                              # the gate and path line
+HIVE_XS = range(6, 12)               # HIVES_PER_ROW 6 from HIVE_X0 6 (USER: two rows of six)
+HIVE_ROWS = (('-z', 6), ('+z', 7))   # back to back: z 6 faces north (USER: campfire y 0, carpet 1, hive 2)
+LEANTO = (2, 6, 11, 13)              # x0, x1, z0, z1
+FENCE_Z = (2, 11)
+LANE = 2
+FLOWERS = ('dandelion', 'poppy', 'cornflower', 'allium', 'azure_bluet', 'oxeye_daisy', 'red_tulip',
+           'orange_tulip', 'white_tulip', 'pink_tulip', 'lily_of_the_valley', 'torchflower')
 
 
 class MasonApiary(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.b = compile_file(os.path.join(KIT, 'apiary.mason'))
+        cls.y = compile_file(os.path.join(KIT, 'apiary.mason.yaml'))
+
+    def get(self, x, y, z):
+        return self.b.world.get(x, y, z)
+
+    def test_the_twins_build_the_same(self):
+        a = {p: (k.name, k.props) for p, k in self.b.world.items()}
+        self.assertEqual(a, {p: (k.name, k.props) for p, k in self.y.world.items()})
 
     def test_the_shelter_on_posts(self):
-        x, w = self.b.box, self.b.world
-        self.assertEqual((x.x0, x.x1, x.z0, x.z1), (*K.POST_X, *K.POST_Z))
-        self.assertEqual(x.open, ('front', 'back', 'left', 'right'))
-        for px in K.POST_X:
-            for pz in K.POST_Z:
-                self.assertEqual(w.get(px, 0, pz).name, K.ROLES['pier'])             # the pier, PIER_H 1
-                self.assertEqual({w.get(px, y, pz).name for y in range(K.PIER_H, K.BEAM_Y)}, {K.ROLES['post']})
-        ring = [(px, pz) for px in range(K.POST_X[0], K.POST_X[1] + 1) for pz in range(K.POST_Z[0], K.POST_Z[1] + 1)
-                if px in K.POST_X or pz in K.POST_Z]
-        self.assertEqual({w.get(px, K.BEAM_Y, pz).name for px, pz in ring}, {'dark_oak_log'})   # the beam ring, over the posts
-        self.assertIsNone(w.get(K.MID, 1, K.POST_Z[0]))                      # open
+        x = self.b.box
+        self.assertEqual((x.x0, x.x1, x.z0, x.z1), (*POST_X, *POST_Z))
+        for px in POST_X:
+            for pz in POST_Z:
+                self.assertEqual(self.get(px, 0, pz).name, 'stone_bricks')
+                self.assertEqual({self.get(px, y, pz).name for y in range(PIER_H, BEAM_Y)}, {'spruce_log'})
+                self.assertEqual(self.get(px, BEAM_Y, pz).name, 'dark_oak_log')
+        self.assertEqual(self.b.roof.ridge_y, RIDGE_Y)
+        self.assertEqual(self.get(MID, EAVE_Y, POST_Z[0]).name, 'deepslate_tile_stairs')
 
-    def test_the_low_gable(self):
-        w, r = self.b.world, self.b.roof
-        self.assertEqual(r.ridge_y, K.RIDGE_Y)
-        self.assertEqual(w.get(K.MID, K.EAVE_Y, K.ROOF_Z[0]).name, 'deepslate_tile_stairs')   # on the beams
-        self.assertIsNone(w.get(K.MID, K.EAVE_Y, K.ROOF_Z[0] - 1))                           # no overhang
-        self.assertIsNone(w.get(K.ROOF_X[0] - 1, K.EAVE_Y, K.ROOF_Z[0]))
+    def test_the_hive_stacks(self):
+        for facing, z in HIVE_ROWS:
+            for x in HIVE_XS:
+                fire, carpet, hive = (self.get(x, y, z) for y in (0, 1, 2))
+                self.assertEqual((fire.name, fire.props.get('lit')), ('campfire', True))
+                self.assertEqual(carpet.name, 'yellow_carpet')
+                self.assertEqual((hive.name, hive.props.get('facing')), ('beehive', facing))
+        self.assertEqual(sum(k.name == 'beehive' for _, k in self.b.world.items()), 12)
 
-    def test_the_lean_to(self):
-        o, w = self.b.others['lean-to'], self.b.world
-        x0, x1, z0, z1 = K.LEANTO
-        s = o.box
-        self.assertEqual((s.x0, s.x1, s.z0, s.z1, s.open), (x0, x1, z0, z1, ('front',)))
-        for z in range(z0, z1 + 1):                                          # its roof rows, high at the front
-            self.assertEqual(w.get(x0 + 2, K.leanto_roof_y(z), z).name.removesuffix('_slab').removesuffix('_stairs'),
-                             'spruce')
-        self.assertEqual(w.get(x0 + 2, 0, z1).name.removeprefix('mossy_'), 'cobblestone')   # the back wall's foot
-        self.assertIsNone(w.get(x0 + 2, 1, z0))                              # the open front
+    def test_the_lean_to_and_its_fittings(self):
+        o = self.b.others['lean-to']
+        x0, x1, z0, z1 = LEANTO
+        self.assertEqual((o.box.x0, o.box.x1, o.box.z0, o.box.z1, o.box.open), (x0, x1, z0, z1, ('front',)))
+        names = {k.name for (x, y, z), k in self.b.world.items() if x0 < x < x1 and z0 <= z < z1 and y >= 0}
+        self.assertTrue({'water_cauldron', 'chest', 'barrel', 'honey_block', 'spruce_stairs', 'lantern'} <= names)
+        self.assertEqual(self.get(x0 + 2, 4, z0).name, 'spruce_stairs')        # the roof, high at the front
+        self.assertEqual(self.get(x0 + 2, 2, z1).name, 'spruce_stairs')
 
-    def test_the_fence_meets_the_lean_to(self):
+    def test_the_fence_gate_and_lanterns(self):
         y = self.b.yard
-        mine = set(y.ring) | set(y.gap)
-        self.assertEqual(mine, set(K.fence_cells()))
-        self.assertEqual(y.gap, [(K.GATE_X, K.FENCE_Z[0])])                  # x 7, off the shelter's middle
-        self.assertEqual({x for x, _ in y.paths}, {K.GATE_X})                # the path in through it
-        self.assertEqual(y.fence_block, 'spruce_fence')
-        self.assertEqual(y.lane, K.LANE)
+        self.assertEqual(y.gap, [(MID, FENCE_Z[0])])
+        self.assertEqual((y.fence_block, y.lane), ('spruce_fence', LANE))
+        for x in (MID - 1, MID + 1):                                          # a lantern post either side
+            self.assertEqual(self.get(x, 2, FENCE_Z[0]).name, 'lantern')
+
+    def test_the_flowers(self):
+        w = self.b.world
+        planted = {k.name for (x, y, z), k in w.items() if y == 0}
+        self.assertTrue(set(FLOWERS) <= planted)                              # every kind in the beds
+        for tall in ('lilac', 'peony', 'rose_bush'):                          # tall flowers: two halves
+            cells = sorted(p for p, k in w.items() if k.name == tall)
+            self.assertEqual(w.get(*cells[0]).props.get('half'), 'lower')
+            self.assertEqual(w.get(*cells[1]).props.get('half'), 'upper')
+        self.assertEqual(sorted(p for p, k in w.items() if k.name == 'flowering_azalea'), [(6, 0, 3), (8, 0, 3)])
 
 
 if __name__ == '__main__':

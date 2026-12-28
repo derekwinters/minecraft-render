@@ -1,0 +1,33 @@
+# Step 135: rooms and a stair down to the cellar (partition: a list, each
+# {left: 4, door: 3 from front}; cellar: {stairs down: yes}): a house of
+# two storeys 13 x 9 over a cellar, its ground storey split in two by a
+# partition of oak planks with a door in it, the storey above split front
+# to back by another with an open doorway, and a flight of stairs down to
+# the cellar along the back wall in place of the ladder. The first
+# partition says what a line 'partition: 4 from left, door 3 from front,
+# oak planks' says. Its sidecar asks for every plan and cutaway:
+# plan_ground, plan_storey2, plan_cellar, cutaway, and cutaway_ground,
+# cutaway_storey2 and cutaway_cellar, each with everything over it taken
+# off.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 13, deep: 9, tall: 4}
+    storeys: 2
+    cellar: {tall: 3, stairs down: yes}
+    walls: {block: stone bricks, foot: cobblestone}
+    floor: spruce planks
+    door: {wall: front, move: 2 right}
+    windows: 2 per wall
+    roof: {style: gable, block: spruce}
+    partition:
+      - {left: 4, door: 3 from front, block: oak planks}
+      - {front: 3, doorway: 7 from left, storey: 2, block: oak planks}
+    furniture:
+      - {thing: crafting table, left: 0, front: 0}
+      - {thing: chest, left: 2, front: 6}
+      - {thing: barrels, left: 9, front: 0, long: 2}
+      - {thing: red bed, left: 1, front: 0, upstairs: yes}
+      - {thing: white bed, left: 8, front: 0, upstairs: yes}
+      - {thing: chest, left: 4, front: 6, upstairs: yes}

@@ -64,6 +64,7 @@ class Ground:
     banks: int = 0
     sloping: bool = False
     bed: str = BED
+    dry: bool = False     # a river's channel dry: a gully, grass on earth where the water would be
 
     @property
     def right(self):
@@ -101,9 +102,11 @@ def read_ground(src, n, value):
     """'cliff 7 high, 16 back from the front, water 3 deep in front' or
     'river 33 wide, 3 deep, banks 7 high, sloping' -> a Ground."""
     cliff = back = river = left = None
-    water, block, banks, sloping, bed = 0, 'stone', None, False, BED
+    water, block, banks, sloping, bed, dry = 0, 'stone', None, False, BED, False
     for p in _phrases(value.replace(';', ',')):
-        if m := re.fullmatch(r'(?:a )?river,? (\d+)(?: blocks?)? wide', p):
+        if p in ('dry', 'dry bed', 'a dry gully', 'gully', 'dry gully', 'no water'):
+            dry = True
+        elif m := re.fullmatch(r'(?:a )?river,? (\d+)(?: blocks?)? wide', p):
             river = int(m[1])
         elif m := re.fullmatch(r'(?:its |the )?(?:(sloping|sheer) )?(?:(.+?) )?banks,? (\d+)(?: blocks?)? (?:high|tall)'
                                r'(?:,? (sloping|sheer))?', p):
@@ -129,7 +132,10 @@ def read_ground(src, n, value):
             _err(src, n, f"the ground is a cliff or a river, not both: keep one, like '{GROUND}' or '{RIVER}'")
         if not river or not water or not banks:
             _err(src, n, f"say how wide the river is, how deep its water and how high its banks, like '{RIVER}'")
-        return Ground(water=water, block=block, river=river, left=left, banks=banks, sloping=sloping, bed=bed)
+        return Ground(water=water, block=block, river=river, left=left, banks=banks, sloping=sloping, bed=bed,
+                      dry=dry)
+    if dry:
+        _err(src, n, f"'dry' is a river's channel with no water, a gully: write it like '{RIVER}, dry'")
     if left is not None or sloping or banks:
         _err(src, n, f"'from left', 'banks' and 'sloping' are a river's: write it like '{RIVER}'")
     if not cliff or back is None:
@@ -186,7 +192,10 @@ def lay_land(w, site):
     for x in range(site.width):
         for z in range(site.depth):
             top = g.height(x, z) - g.datum - 1          # the grass's row
-            if g.wet(x, z):
+            if g.wet(x, z) and g.dry:                   # a gully: grass on earth, at the water's bottom row
+                w.put(x, bottom, z, EARTH)
+                w.put(x, bottom + 1, z, 'grass_block')
+            elif g.wet(x, z):
                 w.put(x, bottom, z, g.bed)
                 w.fill(x, bottom + 1, z, x, top, z, 'water')
             elif top > bottom:

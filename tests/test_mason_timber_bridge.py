@@ -1,19 +1,11 @@
-"""The timber covered bridge written in Mason
-(scenes/greymantle/bridges/timber/timber_bridge.mason): the long span of
-the Python timber bridge (bridge_kit.build, timber_bridge.py's LONG_CLEAR
-and LONG_PIERS), which is not changed.
-
-Shared blocks, from the water's top row up, the river and its banks left
-out: 956 of 1301 cells (0.73) hold a block in both; 836 the same block.
-With the river (step 105) the piers and ends stand on the riverbed: every
-built cell, under the water too, 1136 of 1653 (0.69, before 956, 0.58),
-1016 the same block. The river and banks, in the Python's terrain box:
-3810 of 4286 cells (0.89, before 792, 0.19), 3786 the same block.
+"""The timber covered bridge, written in Mason (scenes/greymantle/bridges/timber/:
+timber_bridge.mason.yaml the long span, timber_bridge_short.mason.yaml the short span,
+timber_bridge_short_land.mason.yaml the short span over a dry gully; each with its
+.mason twin built). The numbers here are the constants the files' comments name.
 
     python -m pytest -q tests/test_mason_timber_bridge.py
 """
 import os
-import re
 import sys
 import unittest
 
@@ -21,89 +13,82 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 KIT = os.path.join(ROOT, 'scenes', 'greymantle', 'bridges', 'timber')
 sys.path.insert(0, ROOT)
-sys.path.insert(0, KIT)
 
-import bridge_kit as K                                   # noqa: E402
-from blockrender import World                            # noqa: E402
 from blockrender.mason import compile_file              # noqa: E402
 
-SHIFT = (5, 0, 5)         # the Python's frame -> the Mason file's
-TERRAIN = {'grass_block', 'dirt', 'stone', 'water', 'gravel', 'dirt_path'}
+X0, Z0 = 5, 5             # the deck's corner on the site
+DECK_W, DECK_Y = 5, 3     # walking at y 4
+ABUT_LEN, PIER_W = 3, 3
+LONG_CLEAR, SHORT_CLEAR = 39, 11
+POST_EVERY = 4
+WALL_H = 4                # the truss sides, the plate included
+WATER_DEPTH = 3
 
 
-def span():
-    """timber_bridge.py's long span (LONG_CLEAR, LONG_PIERS), read from the file: importing it renders."""
-    with open(os.path.join(KIT, 'timber_bridge.py')) as f:
-        text = f.read()
-    return tuple(int(re.search(rf'^{k} = (\d+)', text, re.M)[1]) for k in ('LONG_CLEAR', 'LONG_PIERS'))
-
-
-def python_bridge():
-    w = World()
-    clear, piers = span()
-    return w, K.build(w, 0, clear, piers=piers)
-
-
-def cells(w, shift=(0, 0, 0)):
-    dx, dy, dz = shift
-    return {(x + dx, y + dy, z + dz): b.name for (x, y, z), b in w.items()
-            if b.name not in TERRAIN and y + dy >= 0}
-
-
-def terrain(w, shift=(0, 0, 0)):
-    dx, dy, dz = shift
-    return {(x + dx, y + dy, z + dz): b.name for (x, y, z), b in w.items() if b.name in TERRAIN}
+def build(name):
+    return compile_file(os.path.join(KIT, name))
 
 
 class MasonTimberBridge(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.b = compile_file(os.path.join(KIT, 'timber_bridge.mason'))
-        cls.py, cls.info = python_bridge()
+        cls.long = build('timber_bridge.mason')
+        cls.short = build('timber_bridge_short.mason')
+        cls.land = build('timber_bridge_short_land.mason')
 
-    def test_the_deck(self):
-        x, i, (dx, _, dz) = self.b.box, self.info, SHIFT
-        self.assertEqual((x.x0 - dx, x.x1 - dx, x.z0 - dz, x.z1 - dz), (i['x0'], i['x1'], 0, K.DECK_W - 1))
-        self.assertEqual(x.height, i['walk'])                             # walking at y 4
-        self.assertEqual(self.b.world.get(x.x0 + 1, K.DECK_Y, x.z0 + 2).name, K.DECK)
+    def test_the_twins_build_the_same(self):
+        for b, name in ((self.long, 'timber_bridge'), (self.short, 'timber_bridge_short'),
+                        (self.land, 'timber_bridge_short_land')):
+            y = build(name + '.mason.yaml')
+            self.assertEqual({p: (k.name, k.props) for p, k in b.world.items()},
+                             {p: (k.name, k.props) for p, k in y.world.items()}, name)
 
-    def test_the_piers(self):
-        p, dx = self.b.piers, SHIFT[0]
-        self.assertEqual([s0 - dx for s0, _ in p.spans], self.info['piers'])   # x 14 and 28
-        self.assertEqual(p.thick, K.PIER_W)
-        self.assertEqual(p.ends[0][1] - p.ends[0][0] + 1, K.ABUT_LEN)
+    def test_the_spans(self):
+        x1 = X0 + LONG_CLEAR + 2 * ABUT_LEN - 1
+        self.assertEqual((self.long.box.x0, self.long.box.x1), (X0, x1))
+        self.assertEqual(self.long.piers.ends, [(X0, X0 + ABUT_LEN - 1), (x1 - ABUT_LEN + 1, x1)])
+        self.assertEqual(self.long.piers.spans, [(19, 21), (33, 35)])          # three 11-block bays
+        self.assertEqual(self.short.piers.spans, [])                            # shore abutments only
+        self.assertEqual(self.short.box.x1, X0 + SHORT_CLEAR + 2 * ABUT_LEN - 1)
+
+    def test_the_abutments_and_piers(self):
+        w = self.long.world
+        self.assertEqual(w.get(X0, DECK_Y, Z0 - 1).name, 'stone_brick_slab')     # the wing's cap, a block wider
+        self.assertEqual(w.get(X0 - 1, DECK_Y, Z0 + 2).name, 'stone_brick_stairs')   # the step up off the bank
+        self.assertEqual(w.get(20, 1, Z0 - 1).name, 'dark_oak_log')              # the pier's cap, a block wider
+        nose = w.get(20, 0, Z0 - 2)                                              # the cutwater's nose
+        self.assertEqual(nose.name, 'stone_brick_stairs')
+        self.assertEqual(w.get(20, -WATER_DEPTH, Z0 - 2).name.removeprefix('mossy_'), 'cobblestone')   # on the bed
+
+    def test_the_sills_and_stringer(self):
+        w = self.long.world
+        for z in (Z0, Z0 + DECK_W - 1):                                          # end to end on both edges
+            self.assertEqual({w.get(x, DECK_Y - 1, z).name for x in range(X0, X0 + 45)}, {'stripped_spruce_log'})
+        self.assertEqual(w.get(10, DECK_Y - 1, Z0 + 2).name, 'stripped_spruce_log')   # the middle, over the bays
 
     def test_the_cover(self):
-        w, x, py = self.b.world, self.b.box, self.py
-        for k in range(0, x.width, K.POST_EVERY):                         # a post every 4 on each side
-            for y in range(K.DECK_Y + 1, K.DECK_Y + K.WALL_H):
-                self.assertEqual(w.get(x.x0 + k, y, x.z0).name, py.get(k, y, 0).name)
-        plate = K.DECK_Y + K.WALL_H
-        self.assertEqual(w.get(x.x0 + 2, plate, x.z0).name, K.PLATE)
-        self.assertEqual(w.get(x.x0 + 2, K.DECK_Y + 1, x.z0).name, K.RAIL)
+        w, yp = self.long.world, DECK_Y + WALL_H
+        for x in range(X0, X0 + 45, POST_EVERY):                                 # posts every 4
+            self.assertEqual(w.get(x, DECK_Y + 2, Z0).name, 'stripped_spruce_log')
+        self.assertEqual(w.get(X0 + 1, yp - 1, Z0).name, 'spruce_stairs')        # a brace under the plate
+        self.assertEqual(w.get(X0 + 1, yp - 1, Z0).props.get('half'), 'top')
+        self.assertEqual(w.get(X0 + POST_EVERY, yp + 1, Z0 + 2).name, 'dark_oak_log')   # a tie beam across
+        self.assertEqual(w.get(X0 + POST_EVERY, yp, Z0 + 2).name, 'lantern')    # hanging under it
+        self.assertEqual(w.get(X0 + 2, 9, Z0 + 2).name, 'dark_oak_planks')      # the ridge beam
 
-    def test_most_of_the_python_bridge(self):
-        a, b = cells(self.py, SHIFT), cells(self.b.world)
-        self.assertGreater(len(a.keys() & b.keys()) / len(a.keys() | b.keys()), 0.7)
+    def test_the_lantern_posts_and_paths(self):
+        w = self.long.world
+        for x in (X0 - 1, X0 + 45):
+            for z in (Z0 - 1, Z0 + DECK_W):
+                self.assertEqual([w.get(x, y, z).name for y in (3, 4, 5)], ['oak_fence', 'oak_fence', 'lantern'])
+        self.assertEqual(w.get(X0 - 3, 2, Z0 + 2).name, 'dirt_path')
 
-
-    def test_the_river_and_its_banks(self):
-        g, i, dx = self.b.site.ground, self.info, SHIFT[0]
-        self.assertEqual((g.left - dx, g.right - dx), (i['wa'], i['wb']))   # between the abutments
-        self.assertEqual((g.water, g.banks, g.sloping), (K.WATER_DEPTH, K.BANK_TOP, False))
-        py, mine = terrain(self.py, SHIFT), terrain(self.b.world)
-        xs, zs = [k[0] for k in py], [k[2] for k in py]
-        mine = {k: v for k, v in mine.items() if min(xs) <= k[0] <= max(xs) and min(zs) <= k[2] <= max(zs)}
-        both = py.keys() & mine.keys()
-        self.assertGreater(len(both) / len(py.keys() | mine.keys()), 0.87)
-        self.assertGreater(sum(py[k] == mine[k] for k in both) / len(both), 0.99)
-
-    def test_the_piers_stand_on_the_riverbed(self):
-        w, p, x = self.b.world, self.b.piers, self.b.box
-        for y in range(-K.WATER_DEPTH, 0):                               # the footing, as the Python's
-            self.assertEqual(w.get(p.spans[0][0], y, x.z0 + 2).name, K.FOOTING)
-            self.assertEqual(w.get(p.spans[0][0], y, x.z0 + 2).name, self.py.get(p.spans[0][0] - SHIFT[0], y, 2).name)
-        self.assertEqual(w.get(p.spans[0][0], -K.WATER_DEPTH - 1, x.z0 + 2).name, K.BED)
+    def test_over_land(self):
+        bottom = -WATER_DEPTH - 1
+        mid = X0 + ABUT_LEN + SHORT_CLEAR // 2
+        self.assertEqual(self.land.world.get(mid, bottom + 1, 0).name, 'grass_block')   # a dry gully
+        self.assertFalse(any(k.name == 'water' for _, k in self.land.world.items()))
+        self.assertEqual(self.short.world.get(mid, -1, 0).name, 'water')
 
 
 if __name__ == '__main__':

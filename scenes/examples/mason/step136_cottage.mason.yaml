@@ -1,0 +1,19 @@
+# Step 136: a cottage and its variants. This file is the cottage itself:
+# oak plank walls on a cobblestone foot, oak log corners, a spruce roof.
+# Its material variant, step136b_cottage_dark.variant.toml, builds this
+# same file again with its blocks swapped (oak planks for dark oak planks,
+# cobblestone for mossy cobblestone, oak logs for spruce logs): edit this
+# file and both change. Its shape variant, step136c_cottage_two_storeys,
+# is a building file of its own, as a change of shape always is.
+site: 1x1 chunks
+yard: grass, dirt path to the door
+
+buildings:
+  - name: house
+    box: {wide: 9, deep: 7, tall: 4}
+    walls: {block: oak planks, foot: cobblestone}
+    corners: oak logs
+    floor: spruce planks
+    door: {wall: front, block: spruce}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: spruce}
