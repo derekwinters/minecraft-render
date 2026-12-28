@@ -90,12 +90,14 @@ def read_walls(src, n, value):
             extra['braces'] = _block(src, n, m[1] or m[2]) if (m[1] or m[2]) else 'yes'
         elif re.fullmatch(r'(?:with )?tie ?beams?(?: over the posts)?', p):
             extra['ties'] = True
+        elif m := re.fullmatch(r'boarded (?:above|upstairs)(?: with (.+))?', p):   # the upper storeys' open walls boarded
+            extra['boarded'] = _block(src, n, m[1]) if m[1] else 'yes'
         else:
             rest.append(p)
     value = ', '.join(rest)
     if extra and not opened:
-        _err(src, n, "braces and tie beams go with open walls, on their posts: write it like 'walls: open, "
-                     "dark oak log beam, spruce log posts every 4, braced with spruce, tie beams'")
+        _err(src, n, "braces, tie beams and boards above go with open walls, on their posts: write it like "
+                     "'walls: open, dark oak log beam, spruce log posts every 4, braced with spruce, tie beams'")
     if not opened:                                      # 'stripped spruce log plate': a wall plate, the band at the top
         value = ', '.join(re.sub(r'^(?:an? |the )?(?:wall )?(?:(.+?) (?:wall )?plates?|plates? of (.+?))$',
                                  lambda m: f'{m[1] or m[2]} band at the top', p) for p in _phrases(value))
@@ -413,6 +415,7 @@ def dress_box(box, got, theme, fail):
     box.open, box.beam, box.beam_block = said[6], said[7], said[8] or ''
     extra = said[16] if len(said) > 16 and said[16] else {}
     box.braces, box.ties = extra.get('braces', ''), extra.get('ties', False)
+    box.boarded = extra.get('boarded', '')
     if (box.braces or box.ties) and not box.beam:
         fail('walls', "braces and tie beams stand under and on the beam: leave out 'no beam'")
     box.crown, box.crown_high, box.corbels = said[9] or ('', 0, '')
@@ -557,6 +560,30 @@ def open_walls(w, box):
                         w.put(x, y, z, box.posts)
     if box.braces or box.ties:
         brace_and_tie(w, box)
+    if box.boarded:
+        board_above(w, box)
+
+
+def board_above(w, box):
+    """`boarded above with spruce planks`: over the ground storey's beam,
+    each upper storey's open walls boarded from its floor to its top, the
+    block named ('yes': the posts' wood as planks) in every cell between the
+    corners but the posts'."""
+    wood = box.boarded
+    if wood == 'yes':
+        base = re.sub(r'^stripped_', '', box.posts or box.corners_of(0)).removesuffix('_log').removesuffix('_wood')
+        wood = base + '_planks'
+    for i in range(1, box.storeys):
+        b = box.storey_box(i)
+        posts = post_cells(box, b) if box.posts else {}
+        y0 = box.storey_base(i - 1) + box.height_of(i - 1)   # over the beam below: its floor's row too
+        top = box.storey_base(i) + box.height_of(i) - 1
+        runs = {'front': [(x, b.z0) for x in range(b.x0 + 1, b.x1)], 'back': [(x, b.z1) for x in range(b.x0 + 1, b.x1)],
+                'left': [(b.x0, z) for z in range(b.z0 + 1, b.z1)], 'right': [(b.x1, z) for z in range(b.z0 + 1, b.z1)]}
+        for side in box.open:
+            for x, z in runs[side]:
+                if (x, z) not in set(posts.get(side, ())):
+                    w.fill(x, y0, z, x, top, z, wood)
 
 
 def brace_and_tie(w, box):

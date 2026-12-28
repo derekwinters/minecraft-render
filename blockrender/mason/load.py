@@ -122,7 +122,7 @@ class Settings:
     compare: dict | None = None # {python: 'file.py:function' or mason: 'other.mason', label, mine, title, camera, gap, underground}
     files: dict = field(default_factory=dict)   # {view: output stem}: out/<stem>.png in place of out/<name>_<view>.png
     cuts: dict = field(default_factory=dict)    # {view: {camera, clip, title, labels}}: views of the file's own
-    placement: dict = field(default_factory=dict)   # {offset: [x, y, z], rotate: 0..3, mirror_x, note}
+    placement: dict = field(default_factory=dict)   # {offset: [x, y, z], rotate: 0..3, mirror_x, note, ground, box, cut}
     sidecars: list = field(default_factory=list)    # the TOML files read, nearest last
     of: str | None = None       # a variant's building file, absolute (variant.py)
 

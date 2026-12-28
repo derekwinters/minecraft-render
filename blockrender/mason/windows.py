@@ -3,7 +3,8 @@
 `windows: 2 per wall, glass panes` spreads 2 windows evenly along every
 outside wall of the box and its wing, on every storey, one above the
 other; a wall too short for that many gets as many as fit. `2 tall` and
-`2 wide` make each window taller or a pair of panes; `open` in place of
+`2 wide` make each window taller or a pair of panes (`2 wide on each
+side`: those walls' alone, on the ground storey); `open` in place of
 the block leaves each an empty hole, no glass; `arched` steps a pair's
 top row in to a point. A number or size
 marked `upstairs` is for the storeys above the ground one. Windows start
@@ -66,9 +67,13 @@ class Windows:
     heights: dict = field(default_factory=dict)   # (x, y, z) of each window's lowest block -> how tall, set when built
     shutters: tuple = ()  # (wood, walls): open trapdoors either side of each ground-storey window in those walls
     sills: tuple = ()     # (wood, walls): a slab under each ground-storey window in those walls, outside
+    wide_at: dict = field(default_factory=dict)   # {'left': 2}: a wall's own width on the ground storey
 
-    def of(self, storey, what):
-        """Storey `storey`'s 'per_wall', 'tall' or 'wide'."""
+    def of(self, storey, what, wall=None):
+        """Storey `storey`'s 'per_wall', 'tall' or 'wide' (a wall's own width
+        on the ground storey, `2 wide on each side`, when `wall` is given)."""
+        if what == 'wide' and wall and not storey and wall in self.wide_at:
+            return self.wide_at[wall]
         return self.upstairs.get(what, getattr(self, what)) if storey else getattr(self, what)
 
     def count(self, storey, wall, placed=True):
@@ -138,17 +143,24 @@ def read_windows(src, n, value):
             into['walls'][wall] = int(each[1])
         if each:
             continue
+        if (w_ := re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+wide\s+(?:at|on|in)\s+(?:the\s+)?(front|back|left|right|each '
+                               r'side|both sides|sides)', q)) and not up:   # '2 wide on each side': those walls' own
+            for wall in (['left', 'right'] if 'side' in w_[2] else [w_[2]]):
+                into.setdefault('wide_at', {})[wall] = int(w_[1])
+            if int(w_[1]) not in (1, 2):
+                _err(src, n, f"a window is 1 or 2 wide (a pair), not {w_[1]}: write it like '{example}'")
+            continue
         m = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(tall|high|wide|across|up)', q)
         what, got = (('wide' if m[2] in ('wide', 'across') else m[2] if m[2] == 'up' else 'tall'), int(m[1])) if m else \
             ('per_wall', count(q)) if up else (None, None)
-        if up and not got:
+        if up and not got and not (what == 'up' and got == 0):
             _err(src, n, "upstairs, the windows can change how many, how tall and how wide: write it "
                          "like 'windows: 2 per wall, glass panes, 1 per wall upstairs'")
         if what in into:
             _err(src, n, f"'{p}' is extra: say it once, like '{example}'")
         if what == 'wide' and got not in (1, 2):
             _err(src, n, f"a window is 1 or 2 wide (a pair), not {got}: write it like '{example}'")
-        if m and not got or q in ('tall', 'high'):
+        if m and not got and not (what == 'up' and up) or q in ('tall', 'high'):
             _err(src, n, f"how tall, in blocks? Write it like '{example}'")
         if re.fullmatch(r'(double|paired|in pairs|pairs?)( (of )?windows?)?', p):
             _err(src, n, f"for paired windows, say how wide, like '{example}'")
@@ -173,14 +185,15 @@ def read_windows(src, n, value):
         if wall in upstairs.get('at', {}) or wall in upstairs.get('walls', {}):
             _err(src, n, f"the {wall}'s windows are at rows, not storey by storey: leave out what the "
                          f"{wall} has upstairs")
-    if ground.get('up', 1) < 1 or upstairs.get('up', 1) < 1:
-        _err(src, n, "a window starts 1 row up from the floor or more: write it like 'windows: 2 per wall, 2 up'")
+    if ground.get('up', 1) < 1 or upstairs.get('up', 1) < 0:   # upstairs, in a knee wall, it may start on the floor
+        _err(src, n, "a window starts 1 row up from the floor or more (upstairs, 0 or more): write it like "
+                     "'windows: 2 per wall, 2 up'")
     return Windows(per_wall, window_block(src, n, block), ground.get('tall', 1), upstairs,
                    ground.get('wide', 1), walls=ground.get('walls', {}), arched=arched,
                    at=ground.get('at', {}), rows=ground.get('rows', {}), up=ground.get('up', 1),
                    columns=ground.get('columns', False), slits=ground.get('slits', False),
                    wall_slits=ground.get('wall_slits', []), shutters=dress.get('shutters', ()),
-                   sills=dress.get('sills', ()))
+                   sills=dress.get('sills', ()), wide_at=ground.get('wide_at', {}))
 
 
 DRESS = {'front': ('front',), 'back': ('back',), 'left': ('left',), 'right': ('right',),
@@ -577,7 +590,7 @@ def _spots(box, windows, s, name, keep, wing, fail, at=None):
     front and back, z along the sides; a pair's lower block) -> [[(x, z)]].
     One on a door or hearth is left out; one off the wall is a mistake."""
     at = windows.at_of(s, name) if at is None else at
-    wide, face = windows.of(s, 'wide'), set(_face(box, s, name, wing))
+    wide, face = windows.of(s, 'wide', name), set(_face(box, s, name, wing))
     along, side = name in ('front', 'back'), box.storey_box(s)
     fixed = {'front': side.z0, 'back': side.z1, 'left': side.x0, 'right': side.x1}[name]   # its storey's wall line
     panes = []

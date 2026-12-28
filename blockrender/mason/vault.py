@@ -32,7 +32,8 @@ the posts up to the cornice. A run ending 3 blocks or fewer from a corner
 fills the rest of the row to that corner with posts. In front of the
 chests the walk is sunk a row, of the band's block, from the first chest
 to the last (on to the corner past corner posts), an item frame in it
-under the left chest of each pair, a step of the band's stairs up out of it
+under the left chest of each pair (`strip frames holding sugar, paper`: an
+item in each in turn), a step of the band's stairs up out of it
 by the last post.
 
 `chest spine: 5 from left, 5 to 12 from front` stands a spine of chests
@@ -103,6 +104,7 @@ class ChestRun:
     b: int
     high: int = 3
     holding: tuple = ()           # the items in the frames over the columns, in turn
+    strip_holding: tuple = ()     # the items in the sunk strip's frames, in turn
 
 
 @dataclass
@@ -158,15 +160,17 @@ def read_vault(src, n, value):
 
 
 def read_chest_run(src, n, value):
-    """'left 4 to 11' (', 2 high', ', frames holding potato, wheat') -> ChestRun."""
-    head, _, items = str(value).partition('frames holding')
+    """'left 4 to 11' (', 2 high', ', frames holding potato, wheat', ', strip
+    frames holding sugar, paper') -> ChestRun."""
+    value, _, low = str(value).partition('strip frames holding')
+    head, _, items = value.partition('frames holding')
     m = re.fullmatch(r'(front|back|left|right)(?: wall)?,? (?:from )?(\d+) to (\d+)(?:,? (\d+) high)?,?',
                      head.strip())
     if not m:
         _err(src, n, f"say the wall and where the run goes along it, like '{RUN}'")
     a, b = sorted((int(m[2]), int(m[3])))
     holding = tuple('_'.join(i.split()) for i in _phr(items))
-    return ChestRun(m[1], a, b, int(m[4] or 3), holding)
+    return ChestRun(m[1], a, b, int(m[4] or 3), holding, tuple('_'.join(i.split()) for i in _phr(low)))
 
 
 def read_spine(src, n, value):
@@ -253,10 +257,11 @@ def lay_out(w, d, runs):
         for q in mine:
             strip[q] = face
         left = LEFT[BACK[face]]          # seen from the room, facing the wall: its left
+        low = iter(run.strip_holding)
         for q, k in zip(cells, kinds):  # a frame in the strip under each pair's left chest
             nxt = (q[0] + STEP[left][0], q[1] + STEP[left][1])
             if k == 'c' and chests.get(nxt, (None,))[0] != face:
-                frames[(q[0] + sx, q[1] + sz)] = BACK[face]
+                frames[(q[0] + sx, q[1] + sz)] = (BACK[face], next(low, None))
         lit = [q for q, k in zip(cells, kinds) if k == 'p' and (q[0] + sx, q[1] + sz) in mine]
         if lit:
             q = lit[-1]
@@ -315,8 +320,8 @@ def build_vault(world, w, d, v, runs=(), spines=(), stair=None, sortings=(), lan
     for x, z in posts:
         for y in range(B - 1, B + 4):
             put(x, y, z, v.trim)
-    for (x, z), wall in frames.items():
-        put(x, B - 1, z, 'item_frame', wall=wall)
+    for (x, z), (wall, item) in frames.items():
+        put(x, B - 1, z, 'item_frame', wall=wall, **({'item': item} if item else {}))
     for (x, z), face in steps.items():
         put(x, B - 1, z, STAIRS_FOR.get(v.band, v.band), facing=face)
     for sp in spines:

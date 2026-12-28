@@ -48,8 +48,10 @@ class Box:
     ladder_right: bool = False   # the ladder in the inside back-right corner (`ladder: back right`), not back-left
     ladder_front: bool = False   # the ladder in the inside front-left corner, against the left wall
     ladder_up: bool = False      # the ladder on up through the floor under a flat roof (`ladder: ..., to the roof`)
+    ladder_side: bool = False    # the ladder in its back corner hung on the side wall (`ladder: on the side wall`)
     braces: str = ''      # open walls: upside-down stairs of this wood beside each post under the beam ("yes": the posts')
     ties: bool = False    # open walls: a beam across over each pair of posts, a row over the beam
+    boarded: str = ''     # open walls: the upper storeys' runs boarded with this block between the posts ("yes": the posts' planks)
     upper: int = 0        # the walls' height upstairs, a half storey under the roof; 0 means `height`
     corners_out: bool = False   # corner posts standing out of the walls, 2 x 2 pilasters
     wall_thick: int = 1   # the walls' thickness in blocks, inward from the face (`walls: ..., 3 thick`)

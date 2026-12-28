@@ -23,7 +23,8 @@ block in from both walls at that corner (the corner itself stays free
 for a ladder or stairs), from the floor up through every floor and the
 roof. `chimney: inside, right` stands it in the room against the middle
 of the right wall (a chimney breast; it may be wide and moved, as outside),
-the wall behind it carried up with it through the roof. `with a hearth`
+the wall behind it carried up with it through the roof (`down through the
+foot`: of its block in the walls' foot's rows too). `with a hearth`
 puts a fire in its foot, open above it.
 """
 import re
@@ -56,6 +57,7 @@ class Chimney:
     cap: str | None = None   # the cap's block, as written; None: the chimney's own
     campfire: str = ''    # a lit campfire on top, in a ring of open trapdoors of this block; '' none
     above: int = 2        # rows its top stands above the roof's top
+    foot: bool = False    # inside: the wall behind it of its block in the walls' foot's rows too
 
     wall = property(lambda self: self.place if self.place in OUT else '')
     against = property(lambda self: [(x - self.out * OUT[self.wall][0], z - self.out * OUT[self.wall][1])
@@ -71,7 +73,11 @@ def read_chimney(src, n, value):
     order; the block may be left out) -> a Chimney."""
     hearth, value = _flag(src, n, value, ('with a hearth', 'hearth', 'with a fireplace', 'fireplace'))
     inside, value = _flag(src, n, value, ('inside', 'indoors', 'in the house', 'inside the house'))
-    _no_stray_not(src, n, value, ['with a hearth', 'inside'])
+    foot, value = _flag(src, n, value, ('down through the foot', 'through the foot'))
+    _no_stray_not(src, n, value, ['with a hearth', 'inside', 'down through the foot'])
+    if foot and not inside:
+        _err(src, n, "'down through the foot' is for a chimney breast, inside: write it like "
+                     "'chimney: inside, right, stone bricks, down through the foot'")
     wide, rest, shift, cap, above, fire = 1, [], None, None, None, ''
     for p in _phrases(value):
         if f := re.fullmatch(r'(?:with )?(?:a )?(?:lit )?campfire on (?:the )?top(?: (?:in|ringed with|with) (?:a ring of )?'
@@ -122,7 +128,8 @@ def read_chimney(src, n, value):
         _err(src, n, "a chimney at a corner stands at it: only a chimney in the middle of a wall moves along it, "
                      "like 'chimney: left, 1 back of the middle'")
     return Chimney(where, _block(src, n, block), bool(hearth), bool(inside), wide=wide, shift=shift or (0, 0),
-                   capped=cap is not None, cap=cap or None, above=2 if above is None else above, campfire=fire)
+                   capped=cap is not None, cap=cap or None, above=2 if above is None else above, campfire=fire,
+                   foot=bool(foot))
 
 
 def check_cap(src, n, ch):
@@ -200,6 +207,9 @@ def build_chimney(w, box, ch, roof, cap=None):
         w.fill(x, box.base if ch.inside else 0, z, x, ch.top, z, ch.block)
     for x, z in ch.against if ch.inside else ():     # a breast inside: the wall behind it carried up too
         w.fill(x, box.top + 1, z, x, ch.top, z, ch.block)
+        for y in range(box.base, box.base + box.foot_rows) if box.foot and ch.foot else ():   # its block in the foot's rows
+            if w.get(x, y, z) is not None:
+                w.put(x, y, z, ch.block)
     for x, z in (ch.cells + (ch.against if ch.inside else [])) if cap else ():
         w.put(x, ch.top + 1, z, cap)
         full = cap.replace('_slab', 's')

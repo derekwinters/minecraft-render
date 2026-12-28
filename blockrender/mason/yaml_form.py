@@ -98,7 +98,7 @@ def _door(src, n, said):
 
 SIDES = {'front': 'at the front', 'back': 'at the back', 'left': 'on the left', 'right': 'on the right',
          'each side': 'on each side'}
-WINDOW_KEYS = ('per wall', 'tall', 'wide', 'up', 'block', 'arched', *SIDES, *(f'{k} rows' for k in SIDES),
+WINDOW_KEYS = ('per wall', 'tall', 'wide', 'up', *(f'wide {w}' for w in SIDES.values()), 'block', 'arched', *SIDES, *(f'{k} rows' for k in SIDES),
                'between the columns', 'towers', 'slits', 'shutters', 'sills')
 LISTS = (*SIDES, *(f'{k} rows' for k in SIDES), 'towers')   # the keys that may take a [ ] of numbers
 DRUM_PARTS = ('belfry sills', 'belfry heads', 'drum corners', 'drum foot', 'drum band')   # the roof's: 'X belfry sills'
@@ -118,6 +118,8 @@ def _windows(src, n, said):
         mark = up
         out += [f"{said.pop('per wall' + up)[0]} per wall{mark}"] if 'per wall' + up in said else []
         out += [f'{said.pop(k + up)[0]} {k}{mark}' for k in ('tall', 'wide', 'up') if k + up in said]
+        out += [f"{said.pop(f'wide {words}')[0]} wide {words}" for words in SIDES.values()
+                if not up and f'wide {words}' in said]   # {wide on each side: 2}: those walls' own
         for k, words in SIDES.items():
             spots = said.pop(k + up)[0] if k + up in said else None
             rows = said.pop(f'{k} rows' + up)[0] if f'{k} rows' + up in said else None
