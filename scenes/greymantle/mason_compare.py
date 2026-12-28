@@ -132,21 +132,6 @@ def lighthouse():
     return out
 
 
-def windmill(sails=True):
-    """The Python windmill on its plot, its walking level (GROUND) y 0; without
-    `sails`, its sails, hub and windshaft left out (the body Mason writes)."""
-    _path('windmill')
-    import windmill_kit as K
-    out = World()
-    for (x, y, z), blk in K.build()[0].items():
-        if y - K.GROUND < -1:
-            continue
-        if not sails and z < K.CAP[2] and y >= K.COURSE:   # the sail plane, in front of the cap
-            continue
-        out.put(x, y - K.GROUND, z, blk.name, **blk.props)
-    return out
-
-
 MINI_GATE_SHIFT = (16, 8)    # COUNT: the kit's local x and z plus these is mini_gate.mason's site
 MINI_GATE_SITE = (32, 32)    # COUNT: mini_gate.mason's site, 2 x 2 chunks
 MINI_GATE_CURTAIN = 'buttressed_wallrail'   # FILE (buildings/curtain.json): the wall mini_gate.mason

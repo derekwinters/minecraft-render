@@ -125,23 +125,6 @@ exports = [
 ]
 
 [[render]]
-id = "windmill-mason"
-title = "Windmill body in Mason (the form of the greymantle windmill's body in the Mason language)"
-scene = "windmill/windmill.mason"
-outputs = [
-  { glob = "out/windmill_mason_compare.png", caption = "The Python windmill (left) and its body written in Mason, windmill.mason (right): a round cobblestone base 9 wide a step up off the grass, the stone brick tower set back out of it twice, 7 wide then 5, on floors 2 thick, and the dark oak cap on the deck under a gable of deepslate tiles; no sails, machinery, sloped skirt, course, band, curb, lane or rooms" },
-  { glob = "out/windmill_mason_iso.png", caption = "The Mason windmill body; each label a caption from its line of windmill.mason" },
-  { glob = "out/windmill_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/windmill_mason_section.png", caption = "Cut through the middle, seen from the front: the three tiers on floors 2 thick" },
-]
-exports = [
-  { glob = "out/windmill_mason_3d/windmill_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/windmill_mason_3d/windmill_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/windmill_mason_3d/windmill_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/windmill_mason_3d/windmill_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "keep-mason"
 title = "Ward keep in Mason (its tiers in the Mason language)"
 scene = "ward-keep/keep.mason"
@@ -1116,13 +1099,13 @@ readme = "barracks/README.md"
 # the front and farm doors) under a deepslate-tile roof ring, and rising out of it an octagonal
 # tower 7 across stepping in to 5, a dark-oak cap under a deepslate-tile roof, and four
 # lattice-and-cloth sails on a windshaft out toward the lane. Centred, with open grass all round.
-# windmill.py renders every view; export_windmill.py writes the 3D files in the plot frame.
+# windmill.mason.yaml describes it; its sidecar names every view and the 3D files in the plot frame.
 # Sizes are estimates except the plot rules.
 [[module]]
 id = "windmill"
 title = "Windmill"
 summary = "A slender tower mill on a low storage base, on one 16 x 16 plot, to stand beside the food farm, centred with open grass all round (73 of the 144 usable cells). The base is one storey, an octagon 9 across: cobblestone walls under a short sloped ring of deepslate-tile stairs (Y 97..98), holding hay bales and grain barrels 2 high, meal sacks, store barrels and four chests, the foot of the sack hoist, the front door north to the lane and the farm door east, each with a step. Out of its roof rises an octagonal stone-brick tower 7 across for the milling storey, stepping in at a sloped course to 5 across for the bin storey, the polished-andesite band and the dark-oak curb, 25 tall to the ridge; a dark-oak cap 5 x 6 under a deepslate-tile gable roof; four sails (spruce-log stocks 6 long, white-wool cloth behind a spruce-fence lattice) on a windshaft out of the cap toward the lane, sweeping x 1..13 and clearing the ground by 15. Inside the tower: one pair of millstones under a hopper chute with the upright shaft and a grindstone (Y 100), the grain bin (Y 106) and the brake wheel, wallower and hoist head in the cap (Y 112), ladders between floors."
-scene = ["windmill/windmill.py", "windmill/export_windmill.py"]
+scene = "windmill/windmill.mason.yaml"
 outputs = [
   { glob = "out/windmill_iso_front.png", caption = "From the front-right: the four sails on the hub, the slender tower stepping in from 7 to 5 across, the cap, the low cobblestone base with its roof ring, front door and farm door, open grass round it" },
   { glob = "out/windmill_iso_rear.png", caption = "From the back: the dark-oak cap and its roof overhang, the sloped course where the tower steps in, the tower rising out of the base roof, the farm door, the open grass behind" },

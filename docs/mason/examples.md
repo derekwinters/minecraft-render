@@ -190,11 +190,11 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
     `scenes/greymantle/lighthouse/lighthouse.mason.yaml`
 
--   **Windmill body**
+-   **Windmill**
 
-    ![Windmill body in Mason](../styles/greymantle/windmill-mason/windmill_mason_iso.png){ loading=lazy }
+    ![Windmill in Mason](../styles/greymantle/windmill/windmill_iso_front.png){ loading=lazy }
 
-    The round body of the windmill, without its sails.
+    A slender tower mill on a low octagonal store: the tower stepping in, the dark oak cap, four sails, the millstones, shafts and sack hoist inside. The module itself, written in Mason.
 
     `scenes/greymantle/windmill/windmill.mason.yaml`
 

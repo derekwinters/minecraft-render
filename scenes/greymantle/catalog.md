@@ -1167,11 +1167,11 @@ concept or are ESTIMATES, except the plot rules (see
 
 Not part of the castle ward. A proposal for a slender tower mill on a low
 storage base on **one whole 16 x 16 plot**, to stand beside the food farm,
-greymantle style (castlekit roles and Canvas, the light colourway). The
+greymantle style (written in Mason, `windmill.mason.yaml`). The
 mill stands in the middle of the usable 12 x 12 with open grass all round;
 only the sails sweep over the lane, at Y 108 and above. Every size is an
 ESTIMATE except the plot rules (see `scenes/greymantle/windmill/README.md`
-and the tagged constants in `windmill_kit.py`). The tower is the grange's
+and the notes in `windmill.mason.yaml`). The tower is the grange's
 tower windmill's width (an octagon 7 x 7) but twice as tall, with its own
 interior; redesigned after review from an 11-across drum that held the
 grain store, then (second review) the side granary folded into a low base
