@@ -1,0 +1,5 @@
+# The logging_hut.mason pictures (python -m blockrender.mason build scenes/greymantle/logging-hut/logging_hut.mason).
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:logging_hut"
+label = "Python: logging_hut, turned round (storage cellar, sawmill, log stacks, cart)"
+gap = 4                       # ESTIMATE (view only): blocks between the two plots

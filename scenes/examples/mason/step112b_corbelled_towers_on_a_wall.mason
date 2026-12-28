@@ -1,0 +1,14 @@
+# Refinement after step 112: the step 93 wall with its towers' tops on
+# corbels ('tower: both ends, 5 wide, 2 storeys, standing out, crenellated
+# on deepslate brick corbels') and the walk's parapet said the same way
+# ('walk: crenellated, parapet on deepslate brick corbels, railed', the
+# same as 'corbelled 1 out, on deepslate brick corbels'): each tower's
+# parapet a block out on a course of deepslate brick stairs in its top row,
+# the merlons on it.
+site: 2x1 chunks
+wall run: 24 long, 4 thick, 6 tall
+walls: stone bricks, cobblestone at the foot, buttresses every 6
+floor: spruce, 2 thick
+walk: crenellated, parapet on deepslate brick corbels, railed
+tower: both ends, 5 wide, 2 storeys, standing out, crenellated on deepslate brick corbels
+passage: 4 wide, 4 tall, arched, portcullis

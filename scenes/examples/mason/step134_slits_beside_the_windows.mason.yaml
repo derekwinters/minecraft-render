@@ -1,0 +1,37 @@
+# Step 134: slits beside the windows (windows: {..., slits: {all round:
+# [4, 9, 11, 16], rows: [3, 15], tall: 3, open: yes}}): the step 129 house
+# made 21 x 21 with storeys 12 floor to floor, a pair of glass windows 6
+# tall at 6 and 13 along every wall, and open slits a block wide and 3
+# tall either side of each pair at rows 3 and 15, cut through the walls
+# with no glass, as the greymantle ward keep's base tier has its arrow
+# slits. It says what the line 'windows: front at 6 and 13, back at 6 and
+# 13, each side at 6 and 13, 2 wide, 6 tall, 2 up, arched, open slits 3
+# tall all round at 4, 9, 11 and 16 at rows 3 and 15' says.
+site: 2x2 chunks
+buildings:
+  - name: house
+    box: {wide: 21, deep: 21, tall: 10}
+    at: {left: 5, front: 5}
+    storeys: 2
+    walls:
+      block: stone bricks
+      foot: cobblestone
+      thick: 3
+      pilasters: 3
+      recessed: 1
+    floor: stone bricks, spruce upstairs, 2 thick, stone bricks under the roof
+    door: front
+    windows:
+      front: [6, 13]
+      back: [6, 13]
+      each side: [6, 13]
+      wide: 2
+      tall: 6
+      up: 2
+      arched: yes
+      slits:
+        all round: [4, 9, 11, 16]
+        rows: [3, 15]
+        tall: 3
+        open: yes
+    roof: flat, stone bricks, parapet, crenellated

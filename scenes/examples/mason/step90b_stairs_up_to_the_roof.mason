@@ -1,0 +1,16 @@
+# Refinement after step 90: winding stairs up to the roof ('stairs:
+# winding round a newel, stone bricks, to the roof'): the step 89b house
+# with its top storey set back a block (every 2 storeys), the stairs going on round the
+# smaller room and up through the floor under the roof, out onto a flat
+# roof's deck behind its parapet, as a lighthouse's up to its lantern.
+site: 1x1 chunks
+box: 9 wide, 9 deep, 4 tall
+plan: round
+storeys: 3, set back 1 every 2 storeys
+raised: 1 block on cobblestone
+walls: stone bricks, cobblestone at the foot
+floor: spruce, stone bricks under the roof
+door: front, oak
+stairs: winding round a newel, stone bricks, to the roof
+windows: 1 per wall, glass panes, 2 tall
+roof: flat, stone brick slabs, parapet

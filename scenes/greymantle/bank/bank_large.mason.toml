@@ -1,0 +1,7 @@
+# The bank_large.mason pictures (python -m blockrender.mason build scenes/greymantle/bank/bank_large.mason).
+title = "Large bank in Mason (bank_large.mason)"
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:bank_large"
+label = "Python: bank_large_kit.py (column bases and capitals, quoins, slits, buttresses)"
+gap = 4                        # ESTIMATE (view only): blocks between the two plots
+title = "Large bank: the Python large bank and the same massing in Mason"

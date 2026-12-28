@@ -1,0 +1,13 @@
+# Refinement after step 101: yard stores and lantern posts. The step 101
+# yard with two patches of stores, barrels and hay bales in turn
+# ('stores: 3 wide, 2 deep, 2 from left, 11 from front, barrels and hay';
+# the second stacked 2 high), and four lantern posts at every pair of the
+# places said ('lantern posts: at 3 and 12 from left, at 5 and 12 from
+# front').
+site: 1x1 chunks
+yard: stone bricks, gravel lane 1 wide
+paths: 3 wide, polished andesite, across 2 from front
+fountain: 5 wide, 5 deep, 6 from left, 6 from front, stone bricks, polished diorite coping
+stores: 3 wide, 2 deep, 2 from left, 11 from front, barrels and hay
+stores: 2 wide, 2 deep, 12 from left, 7 from front, barrels and hay, stacked 2 high
+lantern posts: at 3 and 12 from left, at 5 and 13 from front

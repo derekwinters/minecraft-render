@@ -1,0 +1,19 @@
+# Step 62: the step 60 house moved to the back right of its yard, with a
+# second building on the same site: a spruce shed in the front left,
+# its own box, door and roof. Each of its lines starts with its name;
+# the site and the yard are shared.
+site: 1x1 chunks
+at: 6 from left, 6 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+shed box: 3 wide, 2 deep, 3 tall
+shed at: 3 from left, 3 from front
+shed walls: spruce
+shed door: front, spruce
+shed roof: shed, spruce

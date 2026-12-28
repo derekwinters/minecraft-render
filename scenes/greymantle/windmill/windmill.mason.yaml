@@ -1,0 +1,44 @@
+# The windmill in Mason: the body of the Python windmill (windmill_kit.py;
+# its sizes are the constants at its top) without its sails, machinery,
+# sloped skirt and course, band, curb or rooms. A round cobblestone base
+# 9 wide a step up off the grass, the stone brick tower set back out of
+# it twice, 7 wide then 5, on floors 2 thick, and the dark oak cap on its
+# deck under a gable of deepslate tiles, ridge front to back. Sources:
+# each number is the Python windmill's (the names are its constants);
+# its plot frame, y 0 its walking level GROUND (y 93).
+# Written from windmill.mason by `python -m blockrender.mason to-yaml`.
+theme: greymantle
+site: 1x1 chunks                     # PLOT 16: one plot
+
+buildings:
+  - name: house
+    at: {left: 3, front: 3}          # the base x 3..11, z 3..11 round XC, ZC
+    # R_BASE 4; CLEAR 4 rows on each SLAB 2 floor (6 floor to floor)
+    box: {wide: 9, deep: 9, tall: 4}
+    # BASE_CHAMFER 2: rows 5, 7, 9, 9, 9, 7, 5 (R_LOW, R_HIGH, CHAMFER 1: 7 and 5 round)
+    plan: round
+    # F0, F1, F2 (Y 94, 100, 106): the base, the milling storey 7 wide, the bin storey 5 wide
+    storeys: {count: 3, set back: 1 every storey}
+    raised: 1 block                  # PODIUM 1: the base's floor a step up off the grass
+    # the base's cobblestone, the tower's stone bricks (weathered, the theme's)
+    walls: {block: cobblestone, upstairs: stone bricks, foot: none}
+    # SLAB 2; the cap floor over the curb (Y 110..111)
+    floor: {block: spruce, thick: 2, under the roof: dark oak}
+    door: front                      # FRONT_DOOR (7, 3), on the lane side
+    # BASE_WINDOWS and the tower's panes on the four faces, 2 high
+    windows: {per wall: 1, block: glass panes, tall: 2}
+    roof: {style: flat, block: dark oak}   # the cap's deck on the curb
+
+  - name: cap
+    # CAP x 5..9 (the Python's 6 deep: Mason's stands within the deck); CAP_WALL_TOP: Y 112..114
+    box: {wide: 5, deep: 5, tall: 3}
+    at: on the roof                  # on the curb, turning in the real thing
+    walls: {block: dark oak planks, foot: none, weathered: no}   # cap_wall
+    corners: dark oak logs           # cap_post
+    floor: spruce                    # cap_floor: the spruce deck on the curb
+    windows: {left: 1, right: 1}     # CAP_WINDOWS: a pane in each side
+    roof:                            # RIDGE Y 117, eaves Y 114
+      style: gable
+      block: deepslate tiles
+      steep: no
+      ridge: front to back

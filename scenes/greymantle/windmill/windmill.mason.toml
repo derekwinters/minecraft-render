@@ -1,0 +1,7 @@
+# The windmill.mason pictures (python -m blockrender.mason build scenes/greymantle/windmill/windmill.mason).
+title = "Windmill body in Mason (windmill.mason)"
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:windmill"
+label = "Python: windmill_kit.py (sails, skirt, band, curb, machinery)"
+gap = 4                        # ESTIMATE (view only): blocks between the two plots
+title = "Windmill: the Python windmill and its body in Mason"

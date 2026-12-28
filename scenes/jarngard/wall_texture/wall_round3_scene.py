@@ -152,7 +152,7 @@ def own_tower(s, c):
 def start(s, prongs=False):
     w = R1.copy(s.wall)
     c = Canvas(w, roles=s.roles)
-    R2.derek_tower(s, c, prongs=prongs)
+    R2.as_built_tower(s, c, prongs=prongs)
     R2.weather(s, w)
     R2.diorite_corbels(s, c)
     return w, c

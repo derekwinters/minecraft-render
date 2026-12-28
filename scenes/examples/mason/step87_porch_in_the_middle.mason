@@ -1,0 +1,15 @@
+# Step 87: the step 18 house with a porch in the middle of its front wall
+# ('patio: front, 2 deep, 3 wide, oak, roofed'): a deck 3 wide at the
+# front door, not the whole front, its own lean-to on a post at each
+# outer corner, the steps down from its edge.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall per storey
+storeys: 2
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+patio: front, 2 deep, 3 wide, oak, roofed
+windows: 2 per wall, glass panes
+roof: gable, oak
+chimney: back right, bricks

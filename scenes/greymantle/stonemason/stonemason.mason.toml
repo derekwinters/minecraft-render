@@ -1,0 +1,6 @@
+# The stonemason.mason pictures (python -m blockrender.mason build scenes/greymantle/stonemason/stonemason.mason).
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:stonemason"
+label = "Python: vault_workshop (golem vault, furnace bank, door surround, fit-out)"
+gap = 4                       # ESTIMATE (view only): blocks between the two plots
+underground = true

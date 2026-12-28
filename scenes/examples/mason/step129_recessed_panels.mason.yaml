@@ -1,0 +1,22 @@
+# Step 129: recessed panels (walls: {..., thick: 3, pilasters: 3,
+# recessed: 1}): a house 15 x 15 with walls 3 thick, two storeys set back
+# 2, each face's wall between a pilaster 3 wide at each corner set back a
+# block, from the tier's second row to under the floor over it, its
+# windows set back with it, as the greymantle ward keep's tiers. It says
+# what the line 'walls: stone bricks, cobblestone at the foot, 3 thick,
+# panels recessed 1 between pilasters 3 wide' says.
+site: 1x1 chunks
+buildings:
+  - name: house
+    box: {wide: 15, deep: 15, tall: 6}
+    storeys: {count: 2, set back: 2 every storey}
+    walls:
+      block: stone bricks
+      foot: cobblestone
+      thick: 3
+      pilasters: 3
+      recessed: 1
+    floor: stone bricks, spruce upstairs, 2 thick, stone bricks under the roof
+    door: {wall: front, wide: 2, arched: yes}
+    windows: {front: [4, 9], back: [4, 9], each side: [4, 9], wide: 2, tall: 3, arched: yes}
+    roof: flat, stone bricks, parapet, crenellated

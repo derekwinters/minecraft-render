@@ -1,0 +1,62 @@
+# The butcher in Mason: the form of the Python butcher (butcher_kit.py;
+# its sizes are the constants at its top) without its shop window and
+# stall, pentice, hoist, curing racks, smoker feed or back yard. The shop,
+# a front-gabled stone house with a loft over a cold store, and the
+# taller rubble smokehouse against its east wall under a hipped roof,
+# its chimney breast outside, on one plot inside the gravel lane. Sources:
+# each number is the Python's (the names are its constants); the plot
+# frame, y 0 the walking level (Y 93).
+# Written from butcher.mason by `python -m blockrender.mason to-yaml`.
+theme: greymantle
+site: 1x1 chunks                     # PLOT 16: one plot
+# BORDER 2 of gravel, the pad's grass, the path to the door (x 3)
+yard:
+  block: grass
+  path: dirt path to the door
+  lane: {block: gravel, wide: 2}
+
+buildings:
+  - name: house
+    at: {left: 2, front: 3}          # X0, Z0: the shop x 2..8, z 3..9
+    # SHOP_ROWS 4 under the loft floor, LOFT_ROWS 2 of knee wall
+    box: {wide: 7, deep: 7, tall: 4, tall upstairs: 2}
+    storeys: 2                       # the shop and its loft (F_LOFT 98)
+    cellar: 3 tall                   # the cold store: CELLAR_ROWS 3, its walking level F_CELLAR 89
+    walls: polished diorite band at the upper floor   # accent_a at the loft floor (y 97)
+    corners: stone bricks            # no posts: the walls' stone to the corners
+    floor: {block: smooth stone, upstairs: dark oak}   # shop_floor, loft_floor
+    door: {wall: front, move: 2 left}   # DOOR_X 3, the theme's dark oak
+    # WEST_WIN_Z 6, placed (step 120), WIN_ROWS; the loft's gable windows at RIDGE_X 5
+    windows:
+      tall: 2
+      front: none
+      back: none
+      left: [3]
+      right: none
+      front upstairs: 1
+      back upstairs: 1
+    # 45 degrees, the ridge along z over x 5 (RIDGE_Y 103); no eaves at the sides, the verges a
+    # block past the gables (z 2 and 10)
+    roof: {style: gable, ridge: front to back, steep: no, flush: at the sides}
+
+  - name: smokehouse
+    # HX0..HX1 8..12 (the shop's x 8 shared), Z0..Z1; walls y 93..99 (SMOKE_TOP), one room to the
+    # roof
+    box: {wide: 5, deep: 7, tall: 7}
+    at: right of the house           # against the shop's east wall, its front in line
+    walls: cobblestone               # the rubble mix's commonest stone, weathered as the theme's
+    corners: stone bricks            # the smokehouse corners (the shop has no posts either)
+    floor: stone bricks              # smoke_floor
+    # BACK_DOOR x 10; SMOKE_DOOR through the shared wall (Python z 7, Mason the middle, z 6: one
+    # line moves every door)
+    doors: back and left
+    windows: {block: iron bars, tall: 2, front: 1}   # SLIT x 10, the barred louvre
+    # 45 degrees from the eaves (y 100) to the ridge (HIP_TOP 102)
+    roof: {style: hip, flush: yes, steep: no}
+    # STACK z 6..8 on x 13; FIRE (12, 7) in the east wall; CHIM_TOP 104
+    chimney:
+      where: right
+      block: stone bricks
+      wide: 3
+      move: 1 back
+      hearth: yes

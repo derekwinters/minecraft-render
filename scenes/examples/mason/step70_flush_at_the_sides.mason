@@ -1,0 +1,8 @@
+# Step 70: the step 2 house with its gable flush at the back and sides
+# ('flush at the back and sides'): the gable ends in line with the side
+# walls and the back eave with the back wall, only the front eave a
+# block out, as the greymantle stable's roof over its stall front.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+walls: stone bricks
+roof: gable, oak, flush at the back and sides

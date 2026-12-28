@@ -157,10 +157,10 @@ class Theme2EveryPart(unittest.TestCase):
     def test_yes_needs_a_block_somewhere(self):
         with self.assertRaises(MasonError) as cm:
             compile_text(BOX + 'windows: 2 per wall\ntrim: yes\n', 'house.mason')
-        self.assertIn("house.mason:3: with no theme, the trim needs a block", str(cm.exception))
+        self.assertIn("house.mason:3: in the house, 'trim:': with no theme, the trim needs a block", str(cm.exception))
         with self.assertRaises(MasonError) as cm:
             compile_with('walls: calcite\n', 'theme: mine\n' + BOX + 'windows: 2 per wall\ntrim: yes\n')
-        self.assertIn("house.mason:4: the theme mine says no block for the trim", str(cm.exception))
+        self.assertIn("house.mason:4: in the house, 'trim:': the theme mine says no block for the trim", str(cm.exception))
 
     def test_refinement_after_theme_2(self):
         with self.assertRaises(MasonError) as cm:
@@ -188,7 +188,7 @@ class Theme2EveryPart(unittest.TestCase):
         self.assertEqual((b.box.floor, b.box.upper_floor), ('smooth_stone', 'birch_planks'))
         with self.assertRaises(MasonError) as cm:
             compile_text(BOX + 'floor: smooth stone, birch upstairs\n', 'house.mason')
-        self.assertIn("house.mason:2: there is no upstairs", str(cm.exception))
+        self.assertIn("house.mason:2: in the house, 'floor:': there is no upstairs", str(cm.exception))
 
     def test_the_balcony_door_without_a_door_line(self):
         b = compile_text('theme: greymantle\n' + BOX + 'storeys: 2\npatio: front\nbalcony: front\n')
@@ -309,7 +309,7 @@ class Theme4Marks(unittest.TestCase):
         self.assertNotIn('cracked', ' '.join(blk.name for _, blk in b.world.items()))
         with self.assertRaises(MasonError) as cm:
             compile_text(BOX + 'walls: oak, weathered\n', 'house.mason')
-        self.assertIn("house.mason:2: oak planks can't weather", str(cm.exception))
+        self.assertIn("house.mason:2: in the house, 'walls:': oak planks can't weather", str(cm.exception))
 
     def test_the_tower_roof_takes_the_mark(self):
         b = compile_text('theme: greymantle\nbox: 9 wide, 7 deep, 4 tall\nstoreys: 2\nroof: hip\n'
@@ -350,10 +350,10 @@ class RefinementAfterTheme4(unittest.TestCase):
 
     def test_not_before_something_that_is_not_a_mark(self):
         self.check('roof: gable, not stepp\n', "'not stepp': 'not' goes in front of a mark this line can have: "
-                   "steep, parapet, shed on the wing", "Did you mean 'steep'?")
+                   "steep, parapet, crenellated, flush, shed on the wing", "Did you mean 'steep'?")
         self.check('walls: stone bricks, not weatherd\n', "'not weatherd'", 'weathered')
         self.check('walls: not\n', "a mark this line can have: weathered")
-        self.check('corners: not oak\n', "'not oak': 'not' goes only in front of a mark")
+        self.check('floor: not oak\n', "'not oak': 'not' goes only in front of a mark")   # corners have a mark since step 48
 
     def test_a_theme_line_with_a_part_names_the_mark_it_may_carry(self):
         with self.assertRaises(MasonError) as cm:
@@ -362,6 +362,45 @@ class RefinementAfterTheme4(unittest.TestCase):
         with self.assertRaises(MasonError) as cm:
             compile_with('door: oak, weathered\n', 'theme: mine\n' + BOX)
         self.assertIn("a theme line says one block, like 'door: dark oak'", str(cm.exception))
+
+
+class OpenWindowsInATheme(unittest.TestCase):
+    """Step 45: 'open' stands in a window's block, so the file wins over the theme."""
+    def test_a_theme_gives_open_windows(self):
+        b = compile_with('windows: open\n', 'theme: mine\n' + BOX + 'windows: 2 per wall\n')
+        self.assertEqual(b.windows.block, 'open')
+        self.assertEqual(b.themed['windows'], 'open')
+        self.assertFalse([p for p, blk in b.world.items() if 'glass' in blk.name])
+
+    def test_the_file_wins_both_ways(self):
+        b = compile_with('windows: open\n', 'theme: mine\n' + BOX + 'windows: 2 per wall, glass panes\n')
+        self.assertEqual(b.windows.block, 'glass_pane')
+        b = compile_with('windows: glass panes\n', 'theme: mine\n' + BOX + 'windows: 2 per wall, open\n')
+        self.assertEqual(b.windows.block, 'open')
+
+
+class SpireInASteepTheme(unittest.TestCase):
+    """Step 47: a theme's steep leaves a spire as it is."""
+    def test_spire_not_steepened(self):
+        b = compile_with('roof: deepslate tiles, steep\n', 'theme: mine\nbox: 7 wide, 7 deep, 4 tall\nroof: spire\n')
+        self.assertFalse(b.roof.steep)
+        self.assertNotIn('steep', b.themed['roof'])
+
+
+class ThemeBand(unittest.TestCase):
+    def test_a_theme_gives_no_band(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_with('walls: stone bricks, polished diorite band at the upper floor\n',
+                         'theme: mine\n' + BOX + 'storeys: 2\n')
+        self.assertIn("the band goes in the house's own 'walls:' line", str(cm.exception))
+        b = compile_with('walls: andesite\n', 'theme: mine\n' + BOX + 'storeys: 2\n'
+                         'walls: polished diorite band at the upper floor\n')
+        self.assertEqual((b.box.walls, b.box.band), ('andesite', 'polished_diorite'))   # part by part
+
+    def test_a_theme_gives_no_posts(self):
+        with self.assertRaises(MasonError) as cm:
+            compile_with('walls: stone bricks, oak log posts every 3\n', 'theme: mine\n' + BOX)
+        self.assertIn("the posts go in the house's own 'walls:' line", str(cm.exception))
 
 
 if __name__ == '__main__':

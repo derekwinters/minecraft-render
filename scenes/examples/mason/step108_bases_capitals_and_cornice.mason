@@ -1,0 +1,17 @@
+# Step 108: the step 87b house with its columns' bases and capitals and a
+# cornice ('patio: ..., polished diorite columns, chiseled stone brick
+# bases and capitals, cornice'): each column's lowest block and top block
+# chiseled stone bricks, and the portico's flat roof edged at the front
+# with a row of stone brick stairs, their backs to the wall, as the
+# greymantle small bank's portico.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall per storey
+storeys: 3
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+patio: front, 1 deep, 5 wide, oak, on the ground, roofed flat with stone bricks, 2 storeys tall, polished diorite columns, chiseled stone brick bases and capitals, cornice
+windows: 2 per wall, glass panes
+roof: gable, oak
+chimney: back right, bricks

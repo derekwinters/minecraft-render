@@ -1,0 +1,7 @@
+# The curtain.mason pictures (python -m blockrender.mason build scenes/greymantle/curtain.mason).
+title = "Curtain wall in Mason (curtain.mason)"
+[compare]                      # optional extra: the Python ring beside the Mason one
+python = "mason_compare.py:curtain"
+label = "Python: castlekit, ward 1 (buttressed field face; gatehouse left out)"
+gap = 6                        # ESTIMATE (view only): blocks between the two sites
+title = "Curtain wall: the Python ring and the same in Mason"

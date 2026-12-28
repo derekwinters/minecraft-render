@@ -1,0 +1,14 @@
+# Refinement after step 79: the step 79 house with a floor under the roof
+# ('floor: spruce, 2 thick, stone bricks under the roof'): a floor over
+# the top storey too, 2 thick as the others, its top of stone bricks, the
+# walls carried up round it and the roof on it, as the greymantle tower
+# houses' garret floor.
+site: 1x1 chunks
+box: 8 wide, 6 deep, 4 tall
+storeys: 3
+stairs: spruce
+walls: stone bricks
+floor: spruce, 2 thick, stone bricks under the roof
+door: front, oak
+windows: 1 per wall, glass panes, 2 tall
+roof: gable, deepslate tiles

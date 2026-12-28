@@ -1,0 +1,15 @@
+# Step 120: windows at chosen blocks ('windows: front at 3 and 8, back at
+# 5, 2 tall'): the step 35 house made 11 wide and two storeys, each
+# wall's windows where the line puts them, counted along the wall from the
+# box's front left corner, in place of spread evenly: the front's 3 and
+# 8 blocks from the left corner, the back's 5, none in the sides, on
+# both storeys, as a greymantle module's windows are placed.
+site: 1x1 chunks
+box: 11 wide, 6 deep, 4 tall
+storeys: 2
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: front at 3 and 8, back at 5, 2 tall
+roof: gable, oak

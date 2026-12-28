@@ -1,6 +1,10 @@
 """The farmhouse cottage written in Mason (scenes/greymantle/farmhouse_ranch/cottage.mason):
 it keeps the form of the Python cottage (exterior_studies.design1), which is not changed.
 
+Shared blocks from the walking level up: 385 of 492 cells (0.78) hold a
+block in both, 352 the same block (350 before Greymantle 74 put its back
+windows at the Python's blocks).
+
     python -m pytest -q tests/test_mason_cottage.py
 """
 import os
@@ -22,6 +26,14 @@ class MasonCottage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.b = compile_file(os.path.join(KIT, 'cottage.mason'))
+
+    def test_the_yard(self):
+        y = self.b.yard
+        self.assertEqual((y.lane, y.lane_block, y.fence_block, y.sides), (2, 'gravel', S.D1_M['rail'], ('front',)))
+        self.assertEqual(sorted(y.paths), [(x, 2) for x in S.D1_STEPS])             # design1's path at z 2
+        pickets = [x for x, z in y.ring]
+        self.assertEqual({z for _, z in y.ring}, {2})
+        self.assertEqual(sorted(set(pickets) - {2, 13}), [3, 4, 5, 6, 9, 10, 11, 12])   # the Python pickets
 
     def test_the_footprint_and_porch(self):
         x, p = self.b.box, self.b.patio
@@ -58,6 +70,27 @@ class MasonCottage(unittest.TestCase):
         self.assertEqual((x.storey_base(1) - 1, x.top), (S.D1_GIRT_Y, S.D1_WALL_TOP))   # floor at the girt, knee wall to 7
         self.assertEqual((x.height, x.upper), (S.STOREY_TOP - S.F + 1, S.D1_WALL_TOP - S.D1_GIRT_Y))
 
+    def test_the_girt(self):
+        b, w, (x0, x1, z0, z1) = self.b, self.b.world, S.D1_BODY
+        self.assertEqual((b.box.band, b.box.band_at), ('stripped_spruce_log', 'at'))
+        self.assertEqual(b.box.storey_base(1) - 1, S.D1_GIRT_Y)                       # the upper floor line, y 5
+        self.assertEqual(w.get(x0 + 1, S.D1_GIRT_Y, z0).name, 'stripped_spruce_log')
+        self.assertEqual(w.get(x0 + 1, S.D1_GIRT_Y, z0).props.get('axis'), 'x')       # along the front wall
+        self.assertEqual(w.get(x0, S.D1_GIRT_Y, z0 + 2).props.get('axis'), 'z')       # along a side
+
+    def test_the_battens(self):
+        b, w, (x0, x1, z0, z1) = self.b, self.b.world, S.D1_BODY
+        self.assertEqual((b.box.posts, b.box.posts_every, b.box.posts_up), ('stripped_spruce_log', S.D1_BATTEN_EVERY, False))
+        for y in (1, 4, 6):                                       # boards between, a batten on each even column
+            for x in range(x0 + 1, x1):
+                want = 'stripped_spruce_log' if x % S.D1_BATTEN_EVERY == 0 else 'spruce_planks'
+                if w.get(x, y, z0).name not in ('glass_pane', 'dark_oak_door'):
+                    self.assertEqual(w.get(x, y, z0).name, want, (x, y))
+            for z in range(z0 + 1, z1):
+                if w.get(x0, y, z).name != 'glass_pane':
+                    self.assertEqual(w.get(x0, y, z).name,
+                                     'stripped_spruce_log' if z % S.D1_BATTEN_EVERY == 0 else 'spruce_planks', (z, y))
+
     def test_the_dormers(self):
         b, w = self.b, self.b.world
         self.assertEqual([c[0] for c in b.dormers.cells], [d + 1 for d in S.D1_DORMERS])   # windows at x 5 and 10
@@ -70,7 +103,7 @@ class MasonCottage(unittest.TestCase):
         b, (x0, x1, z0, z1) = self.b, S.D1_BODY
         self.assertEqual((b.door.at['front'][0], b.door.at['back'][0]), (S.D1_DOOR_X, S.D1_BACK_DOOR_X))
         self.assertEqual(tuple(sorted(c[0] for c in b.windows.cells if c[2] == z0)), S.D1_WIN_FRONT)
-        self.assertEqual([c[0] for c in b.windows.cells if c[2] == z1], [S.D1_WIN_BACK[-1]])   # x 5: the landing inside
+        self.assertEqual(sorted(c[0] for c in b.windows.cells if c[2] == z1), list(S.D1_WIN_BACK[1:]))   # placed, step 120; x 5: the landing inside
         self.assertEqual(sorted(c[2] for c in b.windows.cells if c[0] == x0), [8, 9])   # z 10: the landing; 1 in the gable
 
 
@@ -95,6 +128,7 @@ class RefinementAfterGreymantle1(unittest.TestCase):
         with self.assertRaises(MasonError) as cm:
             compile_text('box: 7 wide, 5 deep, 4 tall\nwalls: spruce, no foot, oak at the foot\n', 'house.mason')
         self.assertIn("house.mason:2: 'oak at the foot' is extra", str(cm.exception))
+
 
 
 if __name__ == '__main__':

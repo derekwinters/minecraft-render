@@ -1,0 +1,33 @@
+# The stonemason in Mason: the form of the Python stonemason (the form
+# castlekit/forms/workshop_vault.py, its sizes in styles/greymantle.json,
+# forms.workshop.options.vault_workshop) with less decor. A 12 x 12
+# one-storey workshop of the greymantle theme's weathered stone bricks on
+# a cobblestone foot, polished diorite quoins, a 2-wide door and a steep
+# slate gable along x, over a deepslate vault under the whole plot.
+# Sources: each number is the Python stonemason's (the names are its
+# measurements and the style's proportions); the plot's own frame, its
+# walking level at y 0.
+# Written from stonemason.mason by `python -m blockrender.mason to-yaml`.
+theme: greymantle
+site: 1x1 chunks                     # plot 16: one 16 x 16 plot
+yard: gravel lane 2 wide             # the plot's 2-block border, gravel round the workshop
+
+buildings:
+  - name: house
+    at: {left: 2, front: 2}          # building_x and building_z 2..13
+    box: {wide: 12, deep: 12, tall: 4}   # 12 x 12; walls to y 3 (p.clear - 1)
+    # vault_ring 0..15 of vault_wall; storey_clear 4 clear rows
+    cellar: {tall: 4, under the whole site: yes, block: deepslate bricks}
+    corners: polished diorite        # accent A corner quoins (light colourway)
+    floor: spruce                    # timber planks over the vault's ceiling
+    door: {wall: front, wide: 2}     # door_x 7..8, the theme's dark oak
+    # window_x 4, 11; the back also at door_x 7, 8; window_side_z 5, 10; window_left_z 4, 6 (step
+    # 120)
+    windows:
+      tall: 2
+      front: [2, 9]
+      back: [2, 5, 6, 9]
+      left: [2, 4]
+      right: [3, 8]
+    # steep slate gable along x (the theme's), roof_eaves 1 over the front and back only
+    roof: {style: gable, ridge: side to side, flush: at the sides}

@@ -1,0 +1,55 @@
+# The wayside chapel: a new greymantle module, written in Mason's YAML
+# form first (its .mason twin written from it by to-mason; no Python). A
+# small stone nave on a cobblestone plinth, its steep deepslate gable
+# running front to back, a lower chancel at the back (a cross wing, so the
+# plan is a T), a bell tower beside the front-right corner rising to a
+# spire, a light in each of its outer faces for the bell, tall arched
+# windows down each side, an arched double door under a small roofed
+# porch, diorite trim, and a walled garden in front with a fountain, an
+# oak, a birch and lantern posts by the path.
+# Sources: every number is a design choice; the plot frame, y 0 the ground.
+# Build: python -m blockrender.mason build scenes/greymantle/chapel/chapel.mason.yaml
+theme: greymantle
+site: 1x2 chunks                       # design choice: 16 wide, 32 deep, the garden in front
+yard:
+  block: grass
+  path: 2 wide dirt path to the door   # design choice: as wide as the double door
+  walled: yes
+  tall: 2                              # design choice: a low garden wall
+  coping: polished diorite             # design choice: the theme's trim block
+  gate: 2 wide                         # design choice: the path comes in through it
+fountain: {wide: 3, deep: 3, left: 11, front: 4, coping: polished diorite}  # design choice: in front of the tower
+trees:
+  - {kind: oak, left: 2, front: 5, seed: 2}     # design choice: left of the path
+  - {kind: birch, left: 13, front: 10, seed: 5} # design choice: behind the fountain
+lantern posts: {left: [3, 6], front: [9], block: spruce fence}    # design choice: either side of the path
+
+buildings:
+  - name: house
+    at: {left: 1, front: 14}           # design choice: nave x 1..8, tower x 9..13
+    box: {wide: 8, deep: 11, tall: 6}  # design choice: the nave, one tall storey; even, so the double door is centred
+    raised: 1 block on cobblestone     # design choice
+    walls:
+      block: stone bricks
+      foot: cobblestone
+    corners: polished andesite         # design choice
+    door: {wall: front, wide: 2, arched: yes}   # design choice: the theme's dark oak
+    windows:
+      block: glass panes
+      tall: 3                          # design choice: the nave's tall lights
+      wide: 2
+      arched: yes
+      left: [2, 7]                     # design choice: two bays a side
+      right: [7]                       # the tower outside stands against the right wall's front bay
+      back: none                       # design choice: the chancel stands against it
+      towers: [11]                     # design choice: the belfry, a light in each outer face, rows 11..13
+    trim: polished diorite
+    patio: {wall: front, deep: 2, wide: 4, roofed: yes}   # design choice: a porch at the door
+    roof: {style: gable, block: deepslate tiles, ridge: front to back}
+    wing: {wall: back, wide: 4, deep: 3}   # design choice: the chancel, centred on the nave
+    tower:
+      where: front right
+      wide: 5                          # design choice
+      tall: 16                         # design choice: rows from its foot
+      outside: yes
+      spire: yes

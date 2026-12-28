@@ -1,0 +1,10 @@
+# Refinement after step 93: buttresses along a box's walls ('walls: stone
+# bricks, buttresses every 3'): a hall 10 wide and 7 deep, a buttress every
+# 3 blocks from each corner wherever the wall has no door or window, up to
+# the row under the eaves.
+site: 1x1 chunks
+box: 10 wide, 7 deep, 5 tall
+walls: stone bricks, cobblestone at the foot, buttresses every 3
+door: front, oak, 2 wide
+windows: 2 per wall, glass panes, 2 tall
+roof: gable, deepslate tiles

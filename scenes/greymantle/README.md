@@ -174,6 +174,15 @@ files (where it has them) in its own frame:
   ground by 15. One pair of millstones under a hopper chute, the grain bin
   above, brake wheel and sack-hoist head in the cap, ladders between
   floors (`windmill/`, a proposal; sizes estimates except the plot rules).
+- **Bakery**: a baker's shop on **one 16 x 16 plot**, written, like the
+  wayside chapel, in Mason's YAML form first, with no Python form: a 7 x 6
+  stone shop with polished diorite quoins, a loft under a steep slate gable
+  lit by a dormer, a door hood on posts and a shop window, and against its
+  east wall a lower brick bakehouse under a hipped roof, its chimney stack
+  at the back over a domed brick oven; inside, written in the YAML too, a
+  counter, a window of cakes and the baker's loft, a hanging sign and a
+  banner outside; barrels and hay before it (`bakery/bakery.mason.yaml` and its `.mason` twin, a proposal; sizes
+  estimates except the plot rules).
 - **Mini gate between wards**: ward 1's east curtain kept as the wall between
   ward 1 and a new ward 2, pierced by a small gate on a plot seam, so the
   4-wide lane runs straight through (`mini-gate/`, a proposal). Form A
@@ -225,8 +234,12 @@ its ward plot (3, 2).
 - Mason, the plain-text build language (`docs/tools/mason.md`), is growing
   into the style's design language: `greymantle.theme` gives a Mason house
   the style's blocks, weathered walls and steep roofs, and the farmhouse
-  cottage is written in Mason too (`farmhouse_ranch/cottage.mason`, rendered
-  by `farmhouse_ranch/cottage_mason.py` beside the Python cottage).
+  cottage and the tavern are written in Mason too
+  (`farmhouse_ranch/cottage.mason` and `tavern/tavern.mason`, each rendered
+  beside its Python module by `python -m blockrender.mason build`, from the
+  `.mason` file and its `<stem>.mason.toml` sidecar; the Python side of each
+  comparison comes from `mason_compare.py`). Which
+  modules Mason can write next is in `docs/tools/mason-greymantle-inventory.md`.
 - `ward_scene.py` renders the ward 1 modules on their plots (the whole-ward
   views are Järngård's, `scenes/jarngard/ward1_scene.py`); each module page
   lists the scene that renders it and offers its Litematica, structure-block

@@ -124,6 +124,7 @@ nav:
       - Module page layout: tools/module-page.md
       - Exports: tools/exports.md
       - Mason build language: tools/mason.md
+      - Mason greymantle inventory: tools/mason-greymantle-inventory.md
       - GitHub Actions: tools/github-actions.md
 
 extra:

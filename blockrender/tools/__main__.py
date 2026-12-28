@@ -5,6 +5,9 @@ Commands:
     site     write the generated Styles pages (docs/tools/site-pages.md)
     site-coverage
              fail when a render is missing from the docs site (docs/tools/render-cli.md)
+    label-report
+             measure the labels of Mason pictures: count, crossings, pixels over
+             the picture (docs/tools/mason.md)
 """
 import sys
 
@@ -12,6 +15,7 @@ COMMANDS = {
     'render': 'blockrender.tools.render',
     'site': 'blockrender.tools.site',
     'site-coverage': 'blockrender.tools.site_coverage',
+    'label-report': 'blockrender.tools.label_report',
 }
 
 

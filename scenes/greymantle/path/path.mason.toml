@@ -1,0 +1,7 @@
+# The path.mason pictures (python -m blockrender.mason build scenes/greymantle/path/path.mason).
+title = "Path in Mason (path.mason)"
+[compare]                      # optional extra: the Python showcase beside the Mason paths
+python = "../mason_compare.py:path"
+label = "Python: path.py, finished (chevron walk, landing pad, gate stub, bridge)"
+gap = 4                        # ESTIMATE (view only): blocks between the two sites
+title = "Path: the Python path showcase and the same paths in Mason"

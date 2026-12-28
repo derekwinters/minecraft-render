@@ -187,7 +187,12 @@ within a style, because each becomes the output folder
   where `args` (list of strings) are command-line arguments and `env` (table of
   strings) are extra environment variables.
 
-Rules: the path ends in `.py`, exists, and is inside the style folder. A
+Rules: the path is a `.py` scene, a Mason file (`.mason`, `.mason.yaml` or
+`.mason.yml`) or a folder of them, exists, and is inside the style folder. A
+Mason file or folder is
+built by `python -m blockrender.mason build <path> [args...]` (its pictures,
+3D viewer and schematics, no script of its own; see
+[Mason: Seeing a file](mason.md#seeing-a-file)). A
 scene runs with the root as working directory. The same scene (same path,
 args and env) used by several groups runs once: one scene may render the full
 render and several modules, each group then picking its files with its own

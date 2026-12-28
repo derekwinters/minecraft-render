@@ -1,0 +1,13 @@
+# Step 115: solid towers ('tower: every corner, 3 wide, 4 storeys,
+# standing out, crenellated, solid'): the step 81 house with each corner
+# tower filled with its walls' block from its foot to its top, no rooms
+# or windows inside, as the greymantle banks' corner towers are.
+site: 1x1 chunks
+box: 11 wide, 11 deep, 4 tall
+storeys: 2
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 1 per wall, glass panes
+roof: flat, oak, parapet, crenellated
+tower: every corner, 3 wide, 4 storeys, standing out, crenellated, solid

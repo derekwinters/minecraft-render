@@ -1,0 +1,5 @@
+# The lighthouse.mason pictures (python -m blockrender.mason build scenes/greymantle/lighthouse/lighthouse.mason).
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:lighthouse"
+label = "Python: lighthouse_kit.py, cut to the same clifftop (skirt, bands, lamp, rooms)"
+gap = 4                        # ESTIMATE (view only): blocks between the two clifftops

@@ -1,0 +1,15 @@
+# Refinement after step 108: the step 99b block banded at every floor,
+# its columns on bases under capitals and a cornice along the colonnade's
+# roof ('walls: stone bricks, deepslate brick band 1 high at every floor',
+# 'patio: ..., chiseled stone brick bases and capitals, cornice'): the
+# walls' band carried along the entablature, level with it, as the
+# greymantle large bank's.
+site: 2x1 chunks
+box: 26 wide, 9 deep, 4 tall
+storeys: 3, set back 8 at the sides every 2 storeys
+walls: stone bricks, deepslate brick band 1 high at every floor
+floor: spruce, 2 thick, stone bricks under the roof
+door: front, 2 wide
+patio: front, 2 deep, 18 wide, on the ground, roofed flat with stone bricks, 2 storeys tall, 6 polished diorite columns, chiseled stone brick bases and capitals, cornice
+roof: flat, stone bricks, parapet
+tower: every corner, 5 wide, 4 storeys, standing 1 out, 2 out at the front, crenellated

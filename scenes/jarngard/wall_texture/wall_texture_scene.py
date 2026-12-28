@@ -204,7 +204,7 @@ def plain(w):
             w.put(*p, 'stone_bricks', **b.props)
 
 
-def derek_tower(s, w):
+def as_built_tower(s, w):
     """The as-built corner tower (ESTIMATE from the screenshot): a plain stone-brick block on the
     design footprint, a light base course, a 2 x 2 pillar on each corner above the deck."""
     x0, x1, z0, z1 = TOWER_BOX
@@ -228,7 +228,7 @@ def prongs(s, w):
             w.fill(cx, top, cz, cx + 1, top + TOWER_PRONG - 1, cz + 1, 'stone_bricks')
 
 
-def derek_experiments(s, w):
+def user_experiments(s, w):
     """The as-built texture experiment: 1 x 1 recesses at RECESS_ROW in every bay on the columns
     between the corbel teeth, 1 x 1 holes at HOLE_ROW under the teeth in the bay nearest the
     gatehouse."""
@@ -243,9 +243,9 @@ def derek_experiments(s, w):
 
 def as_built(s):
     w = copy(s.base)
-    derek_tower(s, w)
+    as_built_tower(s, w)
     prongs(s, w)
-    derek_experiments(s, w)
+    user_experiments(s, w)
     return w
 
 
@@ -406,7 +406,7 @@ def texture_only(s):
 
 def fortress(s):
     w = copy(s.base)
-    derek_tower(s, w)
+    as_built_tower(s, w)
     fill_experiments(s, w)
     string_course(s, w)
     for a, b in s.bays:
@@ -425,7 +425,7 @@ def fortress(s):
 
 def gothic(s):
     w = copy(s.base)
-    derek_tower(s, w)
+    as_built_tower(s, w)
     fill_experiments(s, w)
     string_course(s, w)
     d = s.rz0 - 1

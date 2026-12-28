@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from ..palette import STAIRS_FOR
+from .geometry import _glaze
 from .reading import FACING, OUT, _err, _phrases
 
 DORMER_WIDE = 3           # a cheek, the window, a cheek
@@ -131,5 +132,5 @@ def _dormer(w, box, cols, out, along, room, roof, glass, footprint):
                 put(x, ytop + 1, z, roof.block, facing=FACING[along if i == 0 else (-along[0], -along[1])])
     x, z = at(1, 0)                                     # the window, from the knee wall up
     for y in range(box.storey_base(s) + 1, ytop + 1):
-        w.put(x, y, z, glass, axis='x' if out[1] else 'z')
+        _glaze(w, x, y, z, glass, 'x' if out[1] else 'z')
     return True

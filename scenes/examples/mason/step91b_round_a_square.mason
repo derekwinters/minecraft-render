@@ -1,0 +1,12 @@
+# Refinement after step 91: the step 91 wall round a square ('wall run:
+# 32 wide, 24 deep, 4 thick, 6 tall'), a ring with a yard inside, its
+# outside the field face all round; a tower in each corner standing 2 out,
+# and a second tower line: narrower towers in the middle of the left and
+# right sides, from 2 out of the field face to the inner face.
+site: 3x2 chunks
+wall run: 32 wide, 24 deep, 4 thick, 6 tall
+walls: stone bricks, cobblestone at the foot
+floor: spruce, 2 thick
+walk: crenellated, railed
+tower: every corner, 6 wide, 2 storeys, standing 2 out, crenellated
+tower: left and right, 4 wide, 2 storeys, standing 2 out, crenellated

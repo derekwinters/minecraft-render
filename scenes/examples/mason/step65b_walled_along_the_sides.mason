@@ -1,0 +1,14 @@
+# Step 65b: the step 65 house with its paddock walled, not fenced: a
+# stone wall 2 tall along the yard's front and left sides only ('walled
+# along the front and left'), ending at the house, a gate where the path
+# comes in.
+site: 1x1 chunks
+at: 2 from left, 9 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, gravel lane 2 wide, walled along the front and left, gate

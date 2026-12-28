@@ -2,7 +2,8 @@
 
 A scene is a plain Python file that builds a World and calls render(...).
 It runs with its working directory set to the repo root, so relative output
-paths like 'out/foo.png' land in <repo>/out/.
+paths like 'out/foo.png' land in <repo>/out/. A .mason file (or a folder of
+them) is built as `python -m blockrender.mason build` builds it.
 """
 import os
 import runpy
@@ -20,6 +21,11 @@ def main(argv=None):
     os.makedirs('out', exist_ok=True)
     for p in paths:
         print(f'== {os.path.relpath(p, root)}')
+        if os.path.isdir(p) or p.endswith('.mason'):   # a building file: python -m blockrender.mason build
+            from blockrender.mason.cli import main as mason
+            if mason(['build', p]):
+                return 1
+            continue
         runpy.run_path(p, run_name='__main__')
     return 0
 

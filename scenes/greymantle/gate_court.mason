@@ -1,0 +1,16 @@
+# The gate court in Mason: the court behind the gatehouse, its fountain
+# variant (castlekit/forms/court_gate.py with buildings/gate_court.json's
+# "fountain" measurements, on ward plot (2, 0)), without its hitching
+# rail. A yard on its own: the main route from the gate passage back to
+# the lane, a lantern post either side of it front and back, a basin
+# beside it and the yard stores. Sources: each number is the Python's
+# measurement (named after its key); the plot's own frame, y 0 the
+# walking level.
+theme: greymantle
+site: 1x1 chunks                     # one plot, 16 x 16
+yard: grass, gravel lane 2 wide      # the ward pad's grass inside its 2-block lane
+paths: 4 wide, dirt path, back 6 from left   # route [6, 4, 4, 12]: x 6..9 from the gate back to the lane
+lantern posts: at 3 and 12 from left, at 5 and 12 from front   # posts (3, 5), (12, 5), (3, 12), (12, 12)
+fountain: 4 wide, 4 deep, 10 from left, 6 from front, stone bricks, polished diorite coping   # fountain [10, 13, 6, 9]: the wall role's rim, accent_a slab coping
+stores: 2 wide, 3 deep, 2 from left, 8 from front, barrels and hay   # stores (2, 8, ['Bh', 'hb', 'B.'])
+stores: 2 wide, 2 deep, 12 from left, 10 from front, barrels and hay   # stores (12, 10, ['bB', 'hH'])

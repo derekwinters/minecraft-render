@@ -1,0 +1,6 @@
+# The tall_tower_house.mason pictures (python -m blockrender.mason build scenes/greymantle/tall-tower-house/tall_tower_house.mason).
+[compare]                      # optional extra: the Python building beside the Mason one
+python = "../mason_compare.py:tall_tower_house"
+label = "Python: crow_stepped (long and short quoins, banners, stair, rooms)"
+gap = 4                       # ESTIMATE (view only): blocks between the two plots
+underground = true

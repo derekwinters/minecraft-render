@@ -120,7 +120,8 @@ blockrender/       world.py  textures.py  palette.py  shapes.py  render.py  __ma
                    style.py       (style.toml loader: list / check)
 blockrender/tools/ render.py (render CLI: python -m blockrender.tools render),
                    site.py (Styles pages for the docs site), run_scene.py,
-                   site_coverage.py (fails when a render is missing from the site)
+                   site_coverage.py (fails when a render is missing from the site),
+                   label_report.py (label-report: label counts, crossings, leader over Mason pictures)
 tests/             unit tests (exporters, manifest loader, render CLI, site pages, site coverage); fixtures/ holds a
                    tiny test style
 scenes/examples/   blocks_demo.py and a tiny style.toml (the smallest manifest; generic examples)

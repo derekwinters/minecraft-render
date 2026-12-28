@@ -1,0 +1,5 @@
+# The gatehouse.mason pictures (python -m blockrender.mason build scenes/greymantle/gatehouse.mason).
+[compare]                      # optional extra: the Python gatehouse beside the Mason one
+python = "mason_compare.py:gatehouse"
+label = "Python: castlekit, gatehouse_spec.py (with its curtain stubs)"
+gap = 4                        # ESTIMATE (view only): blocks between the two sites

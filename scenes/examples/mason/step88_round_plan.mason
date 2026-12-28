@@ -1,0 +1,15 @@
+# Step 88: a round plan ('plan: round'): the box's 9 x 9 square made a
+# round tower, rows 5, 7, 9, 9, 9, 9, 9, 7, 5 as a Minecraft circle is
+# built. Its walls, floors, band and foot follow the circle, the door and
+# windows go in its four flat faces, and its spire is a cone of rings of
+# the same shape.
+site: 1x1 chunks
+box: 9 wide, 9 deep, 4 tall
+plan: round
+storeys: 2
+raised: 1 block on cobblestone
+walls: stone bricks, cobblestone at the foot, polished diorite band at the upper floor
+floor: spruce
+door: front, oak
+windows: 1 per wall, glass panes, 2 tall
+roof: spire, deepslate tiles

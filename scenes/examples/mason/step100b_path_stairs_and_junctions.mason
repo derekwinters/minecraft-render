@@ -1,0 +1,7 @@
+# Refinement after step 100: stairs where a path climbs steeply, and
+# paths that meet. A path climbing 6 over 6 blocks is a flight of stairs,
+# its top blocks stairs of the walk and the edge; a path starting on
+# another makes a crossing (four ways) or a tee (three), each with lantern
+# posts on the inner corners of its edge rows.
+site: 3x2 chunks
+paths: 5 wide, polished andesite, stone brick edges, stone brick wall lantern posts every 10, starting at 4 from left and 14 from front, then 36 to the right, starting at 20 from left and 14 from front, then 9 to the front, starting at 20 from left and 14 from front, then 6 to the back, then 6 to the back, rising 6, starting at 36 from left and 14 from front, then 8 to the back, then 6 to the back right

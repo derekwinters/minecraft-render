@@ -1,0 +1,23 @@
+# The tavern in Mason: the form of the Python tavern (tavern_kit.py) with
+# less decor. A grey stone storey (the greymantle theme's weathered stone
+# bricks on a cobblestone foot) under a calcite storey jettied over the
+# front, its dark oak posts on a dark oak beam; a 45 degree slate gable,
+# a stone chimney with a hearth on the left (west) gable, and a cellar.
+# Sources: each number is the Python tavern's (tavern_kit constants); the
+# Python tavern's plot frame is used, with its walking level Y 93 at y 0.
+theme: greymantle
+site: 1x1 chunks                     # PLOT: one 16 x 16 plot
+at: 3 from left, 5 from front        # X0, Z0: stone storey x 3..12, z 5..12
+box: 10 wide, 8 deep, 5 tall         # 10 x 8; STONE_ROWS 5, and the upper storey's 4 rows and plate (UPPER_ROWS + 1)
+storeys: 2                           # the stone storey and the timber storey
+cellar: 4 tall                       # CELLAR_ROWS: 4 clear rows, under the stone storey only
+walls: calcite upstairs, dark oak log posts every 3 upstairs, polished diorite band under the upper floor, dark oak log plate   # plaster infill upstairs; the plate: the frame's top row (Y 103) all dark oak; POSTS_X 6, 9 (Python's side posts are at z 9 only, Mason's every 3 at z 7, 10); BAND_Y: the top stone row; the theme's stone bricks, foot and weathering below
+corners: stone bricks, dark oak logs upstairs   # stone corners below; dark oak posts (POSTS_X, POSTS_Z ends) and sill beam above
+floor: spruce                        # spruce floors, both storeys
+jetty: 1 block at the front          # JETTY: the upper storey out to z 4
+door: front                          # DOOR_X: x 7, the theme's dark oak
+windows: 2 tall, 2 wide, 2 at the front, 1 at the back, 1 on each side, 3 at the front upstairs   # WIN_H 2; WIN_FRONT and UP_WIN_FRONT pairs
+stairs: yes                          # one straight spruce flight along the back wall (STAIR_Z)
+roof: gable, not steep               # 45 degrees, ridge along x at RIDGE_Y (Y 108), eaves one out (ROOF_OVERHANG, VERGE)
+chimney: left, stone bricks, 3 wide, 1 back of the middle, with a hearth, 1 above the ridge, capped   # CHIMNEY_TOP = RIDGE_Y + 1, slabs on Y 110; CHIMNEY_X 2, CHIMNEY_Z 8..10: a stone stack on the west gable; HEARTH_Z 9, a fire in the wall
+yard: grass, 3 wide dirt path to the door, gravel lane 2 wide   # BORDER 2: the gravel lane; the lawn on the usable 12 x 12; PATH_X 6..8 across the front lawn, z 2..4
