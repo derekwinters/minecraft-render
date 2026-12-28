@@ -46,10 +46,10 @@ LOADERS = {'.mason': compile_file,       # ending -> function(path) -> Build
            V.ENDING: V.compile_variant}  # a building file again with its blocks swapped (variant.py)
 YAMLS = ('.mason.yaml', '.mason.yml')
 
-KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'scale', 'front_scale', 'labels', 'compare',
+KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'scale', 'front_scale', 'top_scale', 'labels', 'compare',
         'placement', 'match', 'files', 'cuts'}
 COMPARE_KEYS = {'python', 'mason', 'label', 'mine', 'title', 'camera', 'gap', 'underground'}
-CUT_KEYS = {'camera', 'clip', 'title', 'labels'}
+CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale'}
 CAMERAS = ('iso front-left', 'iso front-right', 'iso back-left', 'iso back-right', 'ortho front', 'ortho back',
            'ortho left', 'ortho right', 'ortho top')
 LABEL_KEYS = {'text', 'at', 'side', 'views'}
@@ -117,6 +117,7 @@ class Settings:
     builds_on: str | None = None   # the file it builds on: only its new lines are labelled
     scale: float | None = None  # px per block in the isometric views (default: fit the canvas)
     front_scale: float | None = None   # px per block in the front elevation (default: fit the canvas)
+    top_scale: float | None = None     # px per block in the plan from above (default: fit the canvas)
     labels: list = field(default_factory=list)   # extra labels: {text, at, side, views}
     compare: dict | None = None # {python: 'file.py:function' or mason: 'other.mason', label, mine, title, camera, gap, underground}
     files: dict = field(default_factory=dict)   # {view: output stem}: out/<stem>.png in place of out/<name>_<view>.png

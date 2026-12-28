@@ -7,6 +7,7 @@ on another word's line ('hearth:' goes on the chimney line). `parse`
 reads a file line by line, hands each line to its word's reader, and
 stops with a message on anything it doesn't know.
 """
+import itertools
 import re
 
 from .balcony import read_balcony
@@ -22,6 +23,7 @@ from .jetty import read_jetty
 from .frontispiece import read_frontispiece
 from .furniture import read_furniture, read_sign
 from .partition import read_partition
+from .blocks import read_blocks
 from .passage import read_passage
 from .patio import read_patio
 from .plan import read_plan
@@ -77,6 +79,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'ladder': read_ladder,
     'furniture': read_furniture,
     'partition': read_partition,
+    'blocks': read_blocks,
     'sign': read_sign,
     'yard': read_yard,
     'plots': read_plots,
@@ -171,7 +174,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
 }.items() for word in words}
 
 
-REPEATS = ('tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign', 'partition')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
+REPEATS = ('tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign', 'partition', 'blocks')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
 
 
 LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'
@@ -183,7 +186,8 @@ SHARED = {'theme': "the theme is the whole file's look", 'swap': 'a swap is for 
           'yard': 'the yard is the ground round every building', 'plots': 'the plots are in the yard',
           'pens': 'the pens are in the yard', 'paths': 'the paths are in the yard',
           'fountain': 'a fountain is in the yard', 'stores': 'the stores are in the yard',
-          'lantern posts': 'the lantern posts are in the yard', 'trees': 'the trees are in the yard', 'things': 'the things are in the yard', 'flowers': 'a flower bed is in the yard', 'dock': 'the dock is on the water at the cliff'}   # words said once, for the whole site
+          'lantern posts': 'the lantern posts are in the yard', 'trees': 'the trees are in the yard', 'things': 'the things are in the yard', 'flowers': 'a flower bed is in the yard', 'dock': 'the dock is on the water at the cliff',
+          'blocks': "blocks are set from the house's corner"}   # words said once, for the whole site
 
 
 def _known(word):
@@ -289,7 +293,7 @@ def add(facts, src, n, word, value, written, name):
     value, label = take_label(value)
     key = LINE_OF.get(word, word)
     if key in mine and key in REPEATS:                  # a second set of towers: 'tower 2'
-        key = next(f'{key} {k}' for k in range(2, 99) if f'{key} {k}' not in mine)
+        key = next(f'{key} {k}' for k in itertools.count(2) if f'{key} {k}' not in mine)
     if key in mine:
         _err(src, n, f"'{written if name else word}' is already set on line {mine[key][0]}")
     said = '' if value == 'yes' and word in LOOKS else value   # 'trim: yes': every part left out

@@ -163,6 +163,8 @@ def outputs(path, overrides, out, views=None):
         prefix = os.path.join(out, f'{s.name}_3d', s.name)
         files = [prefix + {'litematic': '.litematic', 'nbt': '.nbt', 'html': '_viewer.html', 'obj': '.obj',
                            'json': '_blocks.json'}[f] for f in fm] + [prefix + '_placement.txt']
+        if 'obj' in fm:                                   # the .obj's materials, written with it
+            files.insert(files.index(prefix + '.obj') + 1, prefix + '.mtl')
         if 'nbt' in fm and not os.path.exists(files[list(fm).index('nbt')]):   # a big build: in tiles,
             files[list(fm).index('nbt'):list(fm).index('nbt') + 1] = sorted(   # kept current with the rest
                 glob.glob(glob.escape(prefix) + '_tile_*.nbt'))

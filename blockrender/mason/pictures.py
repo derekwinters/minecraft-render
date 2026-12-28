@@ -199,7 +199,8 @@ def plan(b, s):
         pair = pair_view(b, s, parent_path, parent, title)
         return renamed(b, arrange(b, out + ([pair] if pair else []), {lb['text'] for lb in s.labels}))
     out.append(View('top', ('ortho', 'top'), f'{title}: plan from above', lab['top'],
-                    {'guides': chunk_guides(b.site)}, standard=False))
+                    {'guides': chunk_guides(b.site), **({'scale': s.top_scale} if s.top_scale else {})},
+                    standard=False))
     cuts = b.paths.cuts if b.paths else ()
     if cuts:                                          # a path cut into the ground: close up, and cut along it
         xr, zr = T.cut_reach(b)
@@ -508,8 +509,11 @@ def cut_views(b, s, title, only):
         kind, corner = cut['camera'].split()
         clip = {axis: tuple(None if v == '' else v for v in span) for axis, span in cut.get('clip', {}).items()}
         labs = within(furniture_labels(b) + site_labels(b), clip) if cut.get('labels', True) else []
+        opts = {'clip': clip} if clip else {}
+        if cut.get('scale'):                          # px per block (default: fit the canvas)
+            opts['scale'] = cut['scale']
         out.append(View(name, (kind, corner), f"{title}: {cut.get('title', name.replace('_', ' '))}",
-                        ordered(only(labs, name, own=True), (kind, corner)), {'clip': clip} if clip else {},
+                        ordered(only(labs, name, own=True), (kind, corner)), opts,
                         standard=False, by_name=True))
     return out
 

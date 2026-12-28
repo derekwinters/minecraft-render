@@ -268,7 +268,7 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
                     f'{k} {{tall=n}} tall {{where=t}} at {{at=ns}}') for k in ('open slits', 'slits')], BLOCK],
     'roof': [P('style', '{style}'), P('ridge', 'ridge {t}'), P('crenellated parapet', 'crenellated parapet'),
              PARAPET, CREN, flag(STEEP), P('flush', 'flush', 'flush {t}'), flag(SOLID),
-             P(CROW[0], CROW[0], CROW[0] + ' {t}'), P('corbelled', 'corbelled {t}'), P('corbels', 'on {t} corbels'),
+             P(CROW[0], CROW[0], CROW[0] + ' {t}'), P('gable walls up', 'gable walls up'), P('corbelled', 'corbelled {t}'), P('corbels', 'on {t} corbels'),
              COPING, P('eaves', 'eaves {t}'), P('overhang', 'no overhang = none', 'overhang {t}'),
              P('high at', 'high at {t}'), P('shed on the wing', 'shed on the wing'), THICK,
              P('spire', 'spire', 'spire of {t}'), P('hip', 'hip of {t}'), P('drum', 'drum {n} tall'),

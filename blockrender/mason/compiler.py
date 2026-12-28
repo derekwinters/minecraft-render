@@ -40,6 +40,7 @@ from .jetty import check_jetty_fits, lay_out_jetty
 from .frontispiece import build_frontispiece, check_frontispiece, wall_up
 from .furniture import build_furniture, build_signs, build_things, check_above_ladder
 from .partition import build_partitions, doorway_clear
+from .blocks import set_blocks
 from .passage import build_passage, check_passage, columns
 from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_patio_storeys, check_side_patio,
                     lay_out_front_patio, side_gap)
@@ -145,6 +146,10 @@ def compile_text(text, src='<text>', folder=None, swaps=()):
     then stood on the site beside the house."""
     more = read_cli(swaps)
     b = _compile(text, src, folder, more)
+    if b.__dict__.get('set_blocks'):                    # 'blocks:' lines, after the rest, before the swaps
+        box = None if b.__dict__.get('site_only') else getattr(b, 'box', None)   # the house's corner, else the site's
+        b.blocks_at = (box.x0, 0, box.z0) if box else (0, 0, 0)
+        set_blocks(b.world, b.set_blocks, b.blocks_at)
     worlds = {id(w): w for w in [b.world] + [o.world for o in b.others.values()]}
     aged = {k: v for w in worlds.values() for k, v in w.__dict__.get('aged', {}).items()}
     for w in worlds.values():                           # the house's swaps and the command line's, on every block
@@ -212,6 +217,7 @@ def _swaps(b, facts, looks):
     """Keep the file's `swap:` line on its Build, and the blocks its theme's
     swaps couldn't make, for compile_text to swap with."""
     b.swaps = facts['swap'][1] if 'swap' in facts else ()
+    b.set_blocks = [facts[k][1] for k in facts if k == 'blocks' or k.startswith('blocks ')]
     b.lacking = looks.get(LACKING, ({},))[0]
     return b
 
@@ -328,7 +334,8 @@ def _grounds(src, facts, looks, name):
     got = {word: fact[1] for word, fact in facts.items()}
     line = {word: fact[0] for word, fact in facts.items()}
     for word in got:
-        if _one(word) not in ('theme', 'site', 'ground') + YARD_WORDS:
+        if _one(word) not in ('theme', 'site', 'ground', 'blocks') and not word.startswith('blocks ') \
+                and _one(word) not in YARD_WORDS:
             _err(src, line[word], f"a {word} belongs to a building: add a 'box:' line, or leave the {word} out")
     theme = {word: look for word, (look, _) in looks.items()}
     site = got.get('site') or Site(CHUNK, CHUNK)
@@ -360,6 +367,7 @@ def _grounds(src, facts, looks, name):
               words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
               themed=given_by_theme({}, theme, looks, name, None), yard=yard if 'yard' in line else None)
     _yard_parts(src, facts, b, looks)
+    b.site_only = True                                  # no house: 'blocks:' count from the site's corner
     return b
 
 
