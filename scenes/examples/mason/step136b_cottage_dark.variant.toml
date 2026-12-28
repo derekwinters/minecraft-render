@@ -1,0 +1,7 @@
+# A material variant of the step 136 cottage: the same file built with its
+# blocks swapped, the stairs, slabs and doors of each following it. Keys:
+# docs/tools/mason.md, "Variants". Its pictures take the cottage's sidecar
+# (none here) and the folder's name pattern: out/mason_step136b_cottage_dark_*.png.
+of = "step136_cottage.mason.yaml"
+swap = { "oak planks" = "dark oak planks", "cobblestone" = "mossy cobblestone", "oak logs" = "spruce logs" }
+title = "Mason step 136b: the cottage in dark oak, a material variant"

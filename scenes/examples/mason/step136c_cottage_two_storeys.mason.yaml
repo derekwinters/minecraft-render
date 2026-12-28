@@ -1,0 +1,16 @@
+# Step 136c: the step 136 cottage with a second storey, a shape variant: a
+# building file of its own (a variant file swaps blocks only), its sidecar
+# saying it builds on the cottage so its pictures label what it changes.
+site: 1x1 chunks
+yard: grass, dirt path to the door
+
+buildings:
+  - name: house
+    box: {wide: 9, deep: 7, tall: 4}
+    storeys: 2
+    walls: {block: oak planks, foot: cobblestone}
+    corners: oak logs
+    floor: spruce planks
+    door: {wall: front, block: spruce}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: spruce}

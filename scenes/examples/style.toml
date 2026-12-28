@@ -3228,3 +3228,69 @@ outputs = [
   { glob = "out/mason_step134_slits_beside_the_windows_arch.png", caption = "The front wall on its own" },
   { glob = "out/mason_step134_slits_beside_the_windows_walls.png", caption = "Plan of the ground storey's walls" },
 ]
+
+[[render]]
+id = "mason-step135-rooms-and-cellar-stairs"
+title = "Mason step 135: rooms and a stair down to the cellar"
+scene = "mason/step135_rooms_and_cellar_stairs.mason.yaml"
+outputs = [
+  { glob = "out/mason_step135_rooms_and_cellar_stairs_iso.png", caption = "Isometric view: a house of two storeys over a cellar" },
+  { glob = "out/mason_step135_rooms_and_cellar_stairs_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step135_rooms_and_cellar_stairs_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step135_rooms_and_cellar_stairs_section.png", kind = "section", caption = "Cut through the middle, seen from the front: both partitions, the floor between the storeys, and the stairs down along the back wall of the cellar" },
+  { glob = "out/mason_step135_rooms_and_cellar_stairs_rooms.png", kind = "section", caption = "The rooms, cut away" },
+  { glob = "out/mason_step135_rooms_and_cellar_stairs_rooms_plan.png", kind = "section", caption = "Plan of the rooms" },
+  { glob = "out/mason_step135_rooms_and_cellar_stairs_rooms_upstairs.png", kind = "section", caption = "The rooms upstairs, cut away" },
+  { glob = "out/mason_step135_rooms_and_cellar_stairs_plan_ground.png", kind = "section", caption = "Plan of the ground storey: the partition of oak planks and the door in it, the furniture either side, and the top of the stairs down" },
+  { glob = "out/mason_step135_rooms_and_cellar_stairs_plan_storey2.png", kind = "section", caption = "Plan of storey 2: the partition front to back with its open doorway, the beds and the chest" },
+  { glob = "out/mason_step135_rooms_and_cellar_stairs_plan_cellar.png", kind = "section", caption = "Plan of the cellar" },
+  { glob = "out/mason_step135_rooms_and_cellar_stairs_cutaway.png", kind = "section", caption = "Cut away in front of the middle: every storey's rooms from inside" },
+  { glob = "out/mason_step135_rooms_and_cellar_stairs_cutaway_ground.png", kind = "section", caption = "The ground storey cut 2 rows over its floor, seen in 3D: both rooms and the door between them" },
+  { glob = "out/mason_step135_rooms_and_cellar_stairs_cutaway_storey2.png", kind = "section", caption = "Storey 2 cut 2 rows over its floor, seen in 3D: the partition and its doorway, the beds" },
+  { glob = "out/mason_step135_rooms_and_cellar_stairs_cutaway_cellar.png", kind = "section", caption = "The cellar with the ground floor taken off: the flight of stairs down along its back wall" },
+]
+
+# A module with a material variant and a shape variant, the convention for a
+# style's buildings: the module's scene list holds the building file and every
+# variant file; a material variant is a .variant.toml (the same file, its blocks
+# swapped), a shape variant a building file of its own.
+[[module]]
+id = "mason-step136-cottage"
+title = "Mason step 136: a cottage and its variants"
+summary = "One building file, a material variant that swaps its blocks, and a shape variant of its own."
+scene = ["mason/step136_cottage.mason.yaml", "mason/step136b_cottage_dark.variant.toml", "mason/step136c_cottage_two_storeys.mason.yaml"]
+outputs = [
+  { glob = "out/mason_step136_cottage_iso.png", caption = "Isometric view: oak plank walls on a cobblestone foot, oak log corners, a spruce roof" },
+  { glob = "out/mason_step136_cottage_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step136_cottage_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[module.variants]]
+id = "dark"
+title = "Dark oak (material variant)"
+summary = "step136b_cottage_dark.variant.toml: the cottage's file built again, oak planks swapped for dark oak planks, cobblestone for mossy cobblestone, oak logs for spruce logs."
+outputs = [
+  { glob = "out/mason_step136b_cottage_dark_iso.png", caption = "Isometric view: the same cottage, its blocks swapped" },
+  { glob = "out/mason_step136b_cottage_dark_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step136b_cottage_dark_top.png", caption = "Plan from above, chunk edges dashed" },
+]
+
+[[module.variants]]
+id = "two-storeys"
+title = "Two storeys (shape variant)"
+summary = "step136c_cottage_two_storeys.mason.yaml: a building file of its own, the cottage with a second storey."
+outputs = [
+  { glob = "out/mason_step136c_cottage_two_storeys_iso.png", caption = "Isometric view: the cottage with a second storey" },
+  { glob = "out/mason_step136c_cottage_two_storeys_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/mason_step136c_cottage_two_storeys_top.png", caption = "Plan from above, chunk edges dashed" },
+  { glob = "out/mason_step136c_cottage_two_storeys_section.png", kind = "section", caption = "Cut through the middle, seen from the front" },
+]
+
+[[render]]
+id = "mason-stamp-plots"
+title = "Mason buildings stamped onto plots"
+scene = "mason_stamp_plots.py"
+outputs = [
+  { glob = "out/mason_stamp_plots_iso.png", caption = "Four plots with lanes between them, a Mason building stamped onto each, turned or mirrored as a ward places it" },
+  { glob = "out/mason_stamp_plots_top.png", caption = "Plan from above with rulers" },
+]
