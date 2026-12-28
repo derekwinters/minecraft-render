@@ -1014,10 +1014,9 @@ whole plot, USER) is an ESTIMATE (see
 
 Not part of the castle. A proposal for a drinking and lodging house on **one
 16 x 16 plot** (everything above grade on the usable 12 x 12 inside the 2-block
-gravel lane, a small lawn left; USER), greymantle style (castlekit roles,
-Canvas and parts). Every size apart from the plot rules is an ESTIMATE (see
-`scenes/greymantle/tavern/README.md` and the tagged constants in
-`tavern_kit.py`).
+gravel lane, a small lawn left; USER), greymantle style, written in Mason
+(`tavern.mason.yaml`). Every size apart from the plot rules is an ESTIMATE (see
+`scenes/greymantle/tavern/README.md` and the notes in the YAML file).
 
 | Item | Value |
 |---|---|
@@ -1029,19 +1028,19 @@ Canvas and parts). Every size apart from the plot rules is an ESTIMATE (see
 | Roof and chimney | 45-degree deepslate-tile gable, ridge along x y 108, eaves at the plate y 103 (z 3 and 13), verges x 2 and 13; stone chimney outside the west wall (x 2) to y 109, campfire on top y 110 |
 | Stairs | one 1-wide strip z 11: 6 spruce treads up (x 10..5) to the landing x 4 at y 99; 4 stone-brick treads down from the same landing cell (x 5..8) to the cellar under the up flight; 3 clear rows over every tread |
 | Entrance | lantern hung under the jetty over the door, spruce hanging sign on a fence arm (x 8) over the path, lantern posts at the lane edge |
-| Files | renders `out/tavern_*.png`, `tavern.litematic`, `tavern.nbt`, `tavern_viewer.html`; plot frame, box 16 x 24 x 16, 1358 blocks incl. the pad and lane; paste corner = plot corner X, Y 87, plot corner Z |
+| Files | renders `out/tavern_*.png`, `out/tavern_3d/tavern.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 24 x 16, 1358 blocks incl. the pad and lane; paste corner = plot corner X, Y 87, plot corner Z |
 
 ### Apothecary (`scenes/greymantle/apothecary/`)
 
 Not part of the castle. A proposal for an oast house for brewing on **one
 16 x 16 plot** (everything above grade on the usable 12 x 12 inside the 2-block
 lane border, grass left round it; USER: a Realm at 4-chunk simulation
-distance), greymantle style (castlekit roles, Canvas and parts, the dark
-colourway), designed to read apart from the tavern: a round kiln with a cone
-and a low hipped range instead of a jettied, gabled block. Sizes are ESTIMATES
-except the plot rules (see `scenes/greymantle/apothecary/README.md` and the
-tagged constants in `apothecary_kit.py`); the one bed beside the brewing stand
-is from the issue.
+distance), greymantle style (the dark colourway), written in Mason
+(`apothecary.mason.yaml`), designed to read apart from the tavern: a round kiln
+with a cone and a low hipped range instead of a jettied, gabled block. Sizes
+are ESTIMATES except the plot rules (see `scenes/greymantle/apothecary/README.md`
+and the notes in the YAML file); the one bed beside the brewing stand is from
+the issue.
 
 | Item | Value |
 |---|---|
@@ -1058,18 +1057,18 @@ is from the issue.
 | Cone and cowl | y 103..106, flush with the drum: circles 7 (one row), 5 (two rows), 3 (one row), hollow, deepslate tiles and tile stairs; calcite cowl y 107..108, vent to the east; spruce vane y 109..110 |
 | Garden | back-west, x 2..6, z 7..13, wall 2 high on x 2 and z 13: glass cold frame on the range (mushrooms on podzol), sweet berries, nether wart on soul sand x 3..4 z 11..12, path, composter, rain cauldron |
 | Grass | front strip z 2, west strip x 2, east lawn x 10..13 with a soul lantern post, round the kiln's foot with five flowers |
-| Files | renders `out/apothecary_*.png` (incl. `apothecary_vs_tavern.png`), `apothecary.litematic`, `apothecary.nbt`, `apothecary_viewer.html`; plot frame, box 16 x 20 x 16, 814 blocks incl. the pad and lane (plus 4 item frames); paste corner = plot corner X, Y 91, plot corner Z |
+| Files | renders `out/apothecary_*.png`, `out/apothecary_3d/apothecary.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 20 x 16, 814 blocks incl. the pad and lane (plus 4 item frames); paste corner = plot corner X, Y 91, plot corner Z |
 
 ### Butcher (`scenes/greymantle/butcher/`)
 
 Not part of the castle ward. A proposal for the butcher villager's job site
 (the smoker is the workstation) on **one 16 x 16 plot** (everything above
 grade on the usable 12 x 12 inside the 2-block lane border), greymantle style
-(castlekit roles and Canvas, the light colourway), in the plot frame like the
-apothecary. No plot is planned for it on the ward map; the free plot (2, 1),
+(the light colourway), written in Mason (`butcher.mason.yaml`), in the plot
+frame like the apothecary. No plot is planned for it on the ward map; the free plot (2, 1),
 chunk 167,-13, is the candidate if it goes in ward 1. Sizes are CHOSEN or
 ESTIMATES except the plot rules (see `scenes/greymantle/butcher/README.md` and
-the tagged constants in `butcher_kit.py`).
+the notes in the YAML file).
 
 | Item | Value |
 |---|---|
@@ -1086,7 +1085,7 @@ the tagged constants in `butcher_kit.py`).
 | Hearth and chimney | campfire on a hay bale (signal fire) in a firebox in the east wall (12, 93, 7) under a hood of upside-down stairs (x 11, y 95); flue open to the sky in a chimney breast (x 13) and a 3 x 3 stack to y 104 |
 | Curing racks | dark-oak beams y 98 at z 5 and z 8, two sides of meat on chains under each (y 96) |
 | Yard | x 2..13, z 10..13, wall 2 high on x 2, x 13 and z 13; double spruce gate x 6..7 onto the back lane; woodpile, chopping block, hay, a stone water trough, a lantern on the gate wall |
-| Files | renders `out/butcher_*.png` (incl. `butcher_vs_apothecary.png`), `out/butcher/butcher.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 17 x 16, 972 blocks incl. the pad and lane (plus 8 item frames by hand); paste corner = plot corner X, Y 88, plot corner Z |
+| Files | renders `out/butcher_*.png`, `out/butcher_3d/butcher.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 17 x 16, 972 blocks incl. the pad and lane (plus 8 item frames by hand); paste corner = plot corner X, Y 88, plot corner Z |
 
 ### Bank (`scenes/greymantle/bank/`)
 

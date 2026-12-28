@@ -19,6 +19,7 @@ win.
 """
 import re
 
+from ..palette import STAIRS_FOR
 from .reading import _err, _hint, _phrases
 from .site import Against
 from .stairs import deck_hole
@@ -132,12 +133,32 @@ def stand_beside(src, house, others, title, facts, ground):
     for pos, blk in b.world.items():
         if pos not in w or w.blocks[pos] is ground.get(pos):
             w.blocks[pos] = blk
+        elif b.box.own_shared and (pos[0], pos[2]) in theirs and pos[1] >= 0:   # 'the shared wall its own'
+            w.blocks[pos] = blk
     for x, y, z in b.door.cells if b.door else ():       # through a shared wall
-        for k in (0, 1):
+        for k in (0, 1, 2) if b.door.head else (0, 1):  # its head over it too
             if (x, y + k, z) in b.world:
                 w.blocks[(x, y + k, z)] = b.world.blocks[(x, y + k, z)]
             else:
                 w.remove(x, y + k, z)
+    if b.roof and b.roof.valley:                        # where the house's roof took its first ring: a block in
+        full = {st: bl for bl, st in STAIRS_FOR.items()}.get(b.roof.block, b.roof.block)
+        bx = b.box
+        for (x, y, z), blk in b.world.items():
+            if y <= bx.top or (x, z) not in theirs or w.blocks.get((x, y, z)) is blk:
+                continue
+            if blk.name not in (b.roof.block, full):
+                continue
+            dx = 1 if x == bx.x0 else -1 if x == bx.x1 else 0
+            dz = 1 if z == bx.z0 else -1 if z == bx.z1 else 0
+            if dx and not dz and (x + dx, y, z) not in w:
+                w.put(x + dx, y, z, full)
+            elif dz and not dx and (x, y, z + dz) not in w:
+                w.put(x, y, z + dz, full)
+    for _, t in b.furniture:                            # a beam's ends carried into a shared wall
+        for c in t.cells if t.through else ():
+            if c in b.world:
+                w.blocks[c] = b.world.blocks[c]
 
 
 def shut(house, boxes, world):

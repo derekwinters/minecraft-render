@@ -44,6 +44,7 @@ time, the process or the order of a set or dict: the same building and
 settings give the same views and, through the renderer, the same bytes.
 """
 import importlib.util
+import math
 import os
 import re
 from dataclasses import dataclass, field, replace
@@ -170,6 +171,7 @@ def extra_labels(s, view):
 def plan(b, s):
     """Every view of the Build `b` (Settings `s`), in order; `standard` marks the default set."""
     title, x, w = s.title, b.box, b.world
+    b.iso_from = s.iso                                # the sidecar's corner for the iso, if it names one
     parent_path = s.builds_on or T.parent_of(s.path)
     parent = load(parent_path) if parent_path else None
     theme = s.focus == 'theme'
@@ -525,7 +527,8 @@ def furnished(b):
 
 def thing_point(t):
     """A label's point on a Thing: the middle of its top (a hanging
-    lantern's body), so the leader meets it."""
+    lantern's body), so the leader meets it; a thing said more than once,
+    with a gap between, at the one nearest that middle."""
     cells = [c for c in t.cells]
     if t.what == 'oven':                              # its arch, over the fire in its mouth
         fire = t.mouth[0]
@@ -534,6 +537,9 @@ def thing_point(t):
     row = [c for c in cells if c[1] == top]
     x = sum(c[0] for c in row) / len(row) + 0.5
     z = sum(c[2] for c in row) / len(row) + 0.5
+    if (math.floor(x), math.floor(z)) not in {(c[0], c[2]) for c in row}:   # a thing said 2 times: the middle is
+        c = min(row, key=lambda c: ((c[0] + 0.5 - x) ** 2 + (c[2] + 0.5 - z) ** 2, c))   # between them: the nearest
+        x, z = c[0] + 0.5, c[2] + 0.5
     lift = 0.6 if t.what == 'lantern' else 1
     return (x, top + lift, z)
 

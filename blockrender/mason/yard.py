@@ -14,7 +14,10 @@ front and left`: those sides), open where the path comes in, running
 from there round each way until it meets a building (`fence to the
 lean-to`: its back edge along that building's front); `gate` hangs a fence gate there
 (`gate 2 wide, 9 from left`: that wide, its left block 9 from the site's
-left edge, the path coming in through it). Each part is a noun with its block in front (`spruce fence`) or
+left edge, the path coming in through it; `gate at the back` hangs it in
+the yard's back edge instead, the wall running from it round each way
+until it meets a building or anything standing in its way: a walled back
+yard). Each part is a noun with its block in front (`spruce fence`) or
 after `of` (`fence of spruce`), and a size (`3 wide path`, `lane 2 wide`).
 `walled` in place of a fence is a wall of the house's walls, its foot the
 bottom row, 2 tall unless the line says (`walled with stone bricks, 3
@@ -42,7 +45,7 @@ TAILS = {'path': r'(?:up )?to the (?:front )?door|to the front( steps)?|to the s
          'lane': rf'round (?:it|the edge|the site|the yard|the plot)|all round|at the edge|along the edges?|{ALONG}',
          'fence': rf'round (?:it|the yard|the house)|all round|{ALONG}',
          'wall': rf'round (?:it|the yard|the house)|all round|{ALONG}',
-         'gate': r'at the (?:front|path)|where the path comes in|in the (?:fence|wall)'}
+         'gate': r'at the (?:front|path|back)|where the path comes in|in the (?:fence|wall)'}
 TALL = {'fence': 1, 'wall': 2}    # rows when the line gives none
 TO = (r'(?:(.*\b(?:fence|fenced|wall|walled|fencing|pickets)\b.*?) )?'
       r'(?:running |that runs |runs )?(?:up to|as far as|into|meeting|to) the (.+)')   # a fence to a building
@@ -70,6 +73,8 @@ class Yard:
     tall: int = 0         # rows of fence or wall
     sides: tuple = ()     # the yard's sides the fence or wall stands on ('front', 'left', ...); () all four
     gate: bool = False    # a fence gate where the path comes in
+    gate_back: bool = False   # the gate in the yard's back edge, the fence or wall running from it
+    wall_from: int = -1   # a fence or wall not along the front: from this z back; -1 behind every building
     gate_block: str = ''  # '' : of the fence's wood
     gate_wide: int = 0    # blocks wide; 0: as wide as the path (or the front door)
     gate_at: tuple = ()   # ('left' or 'right', blocks from that edge of the site) of its outer block; (): the door's line
@@ -151,6 +156,9 @@ def read_yard(src, n, value):
             yard.to, p = m[2].removeprefix('the '), m[1] or ''
             if not p:
                 continue
+        if m := re.fullmatch(r'(?:running )?from (\d+)(?: blocks?)? from (?:the )?front(?: back)?', p):
+            yard.wall_from = int(m[1])                  # a back yard's wall: from there back
+            continue
         if m := re.fullmatch(rf'(\d+)(?: blocks?)? clear (?:at|along|of|on) the ({SIDE})', p):   # '2 clear at the right'
             for part in m[2].split('+'):
                 for side in SIDES[part.removesuffix(' side')]:
@@ -183,6 +191,8 @@ def read_yard(src, n, value):
             ground = p
             continue
         noun, words, size, unit, tail = got
+        if noun == 'gate' and tail == 'at the back':
+            yard.gate_back = True
         if noun in said:
             _err(src, n, f"the {noun} is said twice on this line")
         if tail and not re.fullmatch(TAILS[noun], tail):
@@ -226,7 +236,9 @@ def read_yard(src, n, value):
     if yard.pinnacles and not (yard.crenellated and 'wall' in said):
         _err(src, n, "corner pinnacles stand on a crenellated wall's corners: write it like 'yard: grass, walled, "
                      "crenellated, corner pinnacles of polished diorite with lanterns'")
-    if 'gate' in said and yard.sides and 'front' not in yard.sides:
+    if yard.gate_back and yard.sides and 'back' not in yard.sides:
+        _err(src, n, "a gate at the back hangs in the back edge: put the wall 'along the back' too")
+    if 'gate' in said and yard.sides and 'front' not in yard.sides and not yard.gate_back:
         _err(src, n, "the gate hangs where the path comes in, at the front: put the fence 'along the front' too")
     if ground:
         yard.ground = GROUNDS.get(ground) or _block(src, n, ground)
@@ -298,19 +310,26 @@ def lay_out_yard(src, n, site, yard, xs, end, patio_block):
     lo, (x1, z1) = yard.lane, far_edges(site, yard)
     wide = yard.gate_wide or yard.path_wide or len(xs)  # the opening
     x0 = min(xs) - (wide - len(xs) + 1) // 2           # can't be centred: the extra block on the left
-    if yard.gate_at:                                    # 'gate 9 from left': its outer block there
+    if yard.gate_at and yard.gate_back:                 # a gate at the back: the path still to the front door
+        edge, k = yard.gate_at
+        g0 = k if edge == 'left' else site.width - 1 - k - (wide - 1)
+        yard.gap = [(x, z1) for x in range(g0, g0 + wide)]
+        wide = yard.path_wide or len(xs)
+        x0 = min(xs) - (wide - len(xs) + 1) // 2
+    elif yard.gate_at:                                  # 'gate 9 from left': its outer block there
         edge, k = yard.gate_at
         x0 = k if edge == 'left' else site.width - 1 - k - (wide - 1)
         if x0 <= lo or x0 + wide - 1 >= x1:
             _err(src, n, f"the gate hangs in the yard's front edge, between its corners: from left, "
                          f"{lo + 1} to {x1 - wide}")
-    yard.gap = [(x, lo) for x in range(x0, x0 + wide)]
+    if not (yard.gate_at and yard.gate_back):
+        yard.gap = [(x, z1 if yard.gate_back else lo) for x in range(x0, x0 + wide)]
     if yard.path:
         if end < lo:
             _err(src, n, "there is no room for the path: the front steps reach the yard's edge; "
                          "move the house back with at:, or make the lane narrower")
         pw = yard.path_wide or (len(xs) if yard.gate_wide else wide)   # through the gate, from its left
-        px = x0 + (wide - pw) // 2 if yard.gate_at or yard.gate_wide else x0
+        px = x0 + (wide - pw) // 2 if (yard.gate_at or yard.gate_wide) and not yard.gate_back else x0
         yard.paths = [(x, z) for x in range(px, px + pw) for z in range(lo, end + 1)]
     if yard.fence:
         lay_out_walks(site, yard, z1)
@@ -339,7 +358,15 @@ def lay_out_walks(site, yard, z1):
     `fence to the lean-to`) to the opening's other side: one leftwards,
     one rightwards, each block with its side."""
     lo, x1 = yard.lane, far_edges(site, yard)[0]
-    g0, g1 = yard.gap[0][0], yard.gap[-1][0]
+    g0, g1 = (yard.gap[0][0], yard.gap[-1][0]) if yard.gate or not (yard.sides and 'front' not in yard.sides) \
+        else (lo + 1, lo)                               # a wall at the back with no gate: no opening
+    if yard.gate_back or yard.sides and 'front' not in yard.sides:   # from the back edge, round each way
+        loop = [(x, z1, 'back') for x in range(g0 - 1, lo - 1, -1)] + [(lo, z, 'left') for z in range(z1 - 1, lo - 1, -1)] + \
+               [(x, lo, 'front') for x in range(lo + 1, x1)] + [(x1, z, 'right') for z in range(lo, z1)] + \
+               [(x, z1, 'back') for x in range(x1, g1, -1)]
+        loop = [c for c in loop if lo <= c[0] <= x1]
+        yard.walks = [loop, loop[::-1]]
+        return
     loop = [(x, lo, 'front') for x in range(g0 - 1, lo - 1, -1)] + [(lo, z, 'left') for z in range(lo + 1, z1 + 1)] + \
            [(x, z1, 'back') for x in range(lo + 1, x1)] + [(x1, z, 'right') for z in range(z1, lo, -1)] + \
            [(x, lo, 'front') for x in range(x1, g1, -1)]
@@ -401,9 +428,14 @@ def build_fence(src, n, w, site, box, yard, boxes=()):
                          f"or bring the yard nearer the site's edge")
     inside = lambda x, z: any(x0 <= x <= x1 and z0 <= z <= z1 for x0, x1, z0, z1 in boxes)   # noqa: E731
     yard.ring, on = [], yard.sides or ('front', 'back', 'left', 'right')
+    back = yard.gate_back or 'front' not in on
     for walk in yard.walks:                             # each run ends where it meets a building
-        run = next((walk[:k] for k, (x, z, _) in enumerate(walk) if inside(x, z)), walk)
-        yard.ring += [(x, z) for x, z, side in run if side in on and (x, z) not in yard.ring]
+        stop = (lambda x, z, side: w.get(x, 0, z) or side not in on) if back else \
+            (lambda x, z, side: inside(x, z))           # a back wall: at what stands in its way, or past its sides
+        run = next((walk[:k] for k, (x, z, side) in enumerate(walk) if stop(x, z, side)), walk)
+        behind = (yard.wall_from - 1 if yard.wall_from >= 0 else max((b[3] for b in boxes), default=-1)) \
+            if back else -1                             # behind every building, or from where it says
+        yard.ring += [(x, z) for x, z, side in run if side in on and (x, z) not in yard.ring and z > behind]
     rows = range(0, yard.tall)
     for x, z in yard.ring + (yard.gap if yard.gate else []):
         if any(w.get(x, y, z) for y in rows):

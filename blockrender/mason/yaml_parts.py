@@ -50,7 +50,7 @@ from dataclasses import dataclass, field
 from .reading import MasonError, _block
 from .roof import ROOF_SAME_AS, ROOF_STYLES
 from .doors import ARCHED
-from .roof import CRENELLATED, CROW, SOLID, STEEP
+from .roof import CRENELLATED, CROW, LOW, VALLEY, SOLID, STEEP
 from .stairs import TO_ROOF, TURNING, WINDING
 from .tower import CORBELLED, OUTSIDE, STANDING_OUT
 from .walls import WEATHERED
@@ -250,7 +250,7 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
               P('beam', '{t} beam', 'no beam = none'), P('battered', 'battered', 'battered {t}'), THICK,
               P('braced', 'braced with {t}'), P('tie beams', 'tie beams'), P('boarded above', 'boarded above with {t}'),
               flag(WEATHERED), P('corbels', 'on {t} corbels'), P('panels', 'panels recessed {t}'),
-              P('plate', '{t} plate'), P('plinth', 'with a plinth = yes'), BLOCK],
+              P('plate', '{t} plate'), P('plinth', 'with a plinth = yes'), P('mixed with', 'mixed with {t}'), BLOCK],
     'corners': [P('upstairs', '{t} upstairs'), flag(STANDING_OUT), P('every other row', 'every other row'),
                 P('every other', 'every other {n} rows'), P('from the foot', 'from the foot'),
                 P('quoins', 'quoins', 'quoins {t}'), P('block', '{b}', '{~[a-z ]+ on [a-z ]+}')],
@@ -269,9 +269,10 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
                 *[P(k, f'{k} {{tall=n}} tall {{where=t}} at {{at=ns}} at rows {{rows=ns}}',
                     f'{k} {{where=t}} at {{at=ns}} at rows {{rows=ns}}', f'{k} {{where=t}} at {{at=ns}}',
                     f'{k} {{tall=n}} tall {{where=t}} at {{at=ns}}') for k in ('open slits', 'slits')],
-                P('shutters', 'shutters {t}'), P('sills', 'sills {t}'), BLOCK],
-    'roof': [P('style', '{style}'), P('full ridge', 'full ridge'), P('ridge', 'ridge {t}'), P('crenellated parapet', 'crenellated parapet'),
-             PARAPET, CREN, flag(STEEP), P('flush', 'flush', 'flush {t}'), flag(SOLID),
+                P('shutters', 'shutters {t}'), P('sills', 'sills {t}'), P('pentice', 'pentice of {t}'),
+                P('lintel', 'lintel of {t}'), BLOCK],
+    'roof': [P('style', '{style}'), P('full ridge', 'full ridge'), P('gable posts', '{t} gable posts'), P('gable windows', 'gable windows at the {t}'), P('ridge', 'ridge {t}'), P('crenellated parapet', 'crenellated parapet'),
+             PARAPET, CREN, flag(STEEP), flag(LOW), flag(VALLEY), P('flush', 'flush', 'flush {t}'), flag(SOLID),
              P(CROW[0], CROW[0], CROW[0] + ' {t}'), P('gable walls up', 'gable walls up'), P('corbelled', 'corbelled {t}'), P('corbels', 'on {t} corbels'),
              COPING, P('eaves', 'eaves {t}'), P('overhang', 'no overhang = none', 'overhang {t}'),
              P('high at', 'high at {t}'), P('shed on the wing', 'shed on the wing'), THICK,
@@ -295,7 +296,9 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
               P('roofed', 'roofed', 'roofed {t}'), P('bases and capitals', '{t} bases and capitals'),
               P('columns', '{t} columns'), P('cornice', 'cornice'), P('posts', '{n} posts'),
               P('railed', 'railed', 'railed with {t}'), flag(STEEP), P('wall', '{p}'), BLOCK],
-    'chimney': [WIDE, P('campfire', 'campfire on top in {t} trapdoors'), P('hearth', 'with a hearth = yes'), P('inside', 'inside'),
+    'chimney': [WIDE, P('campfire', 'campfire on top in {t} trapdoors'), P('campfire between the slabs', 'campfire between the slabs'),
+                P('hearth of', 'hearth of {b}'), P('mantel', 'with a mantel'), P('foot', '{t} at the foot'),
+                P('hearth', 'with a hearth = yes'), P('inside', 'inside'),
                 P('through the foot', 'down through the foot = yes'), P('above the ridge', '{n} above the ridge'),
                 P('capped', 'capped', 'capped with {t}'), MOVE, P('where', '{p}'), BLOCK],
     'ground': [P('cliff', 'cliff {n} high'), P('back from the front', '{n} back from the front'),
@@ -309,7 +312,7 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
                   P('upstairs', 'upstairs'), P('storey', 'on storey {n}'), P('every storey', 'on every storey'),
                   P('loft', 'in the loft'), P('span', '{t} from front', '{t} from left'), BLOCK],
     'stairs': [P(WINDING[0], WINDING[0], WINDING[0] + ' {t}'), flag(TURNING), P(TO_ROOF[1], TO_ROOF[1]),
-               P('over the door', 'over the door'), P('outside', 'outside {t}'), BLOCK],
+               P('over the door', 'over the door'), P('climbing', 'climbing to the {t}'), P('over the stairs down', 'over the stairs down'), P('outside', 'outside {t}'), BLOCK],
     'yard': [P('gate posts', '{t} gate posts'), P('gate lintel', 'gate lintel of {t}'),
              P('gate lanterns', 'gate lanterns'), P('corner pinnacles', 'corner pinnacles of {t}'),
              P('lane', '{block=t} lane {wide=n} wide', '{block=t} lane {wide=n} wide along the {along=t}'), P('path', '{~[^,]*path(?: to the door)?}'), P('gate', 'gate', 'gate {t}'),

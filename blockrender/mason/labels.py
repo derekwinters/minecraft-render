@@ -1176,7 +1176,10 @@ def weathering(b):
 
 
 def iso_side(b):
-    """The side the iso view looks from: the one with the wing or the side door."""
+    """The side the iso view looks from: the sidecar's `iso` when it names
+    one, else the one with the wing or the side door."""
+    if getattr(b, 'iso_from', ''):
+        return b.iso_from.removeprefix('front-')
     right = b.wing.right if b.wing else bool(b.door) and 'right' in b.door.at and 'left' not in b.door.at
     right = right or (any(o.box.x0 >= b.box.x1 for o in b.others.values())   # a building on the right only
                       and not any(o.box.x1 <= b.box.x0 for o in b.others.values()))

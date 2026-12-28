@@ -1,62 +1,85 @@
-# The butcher in Mason: the form of the Python butcher (butcher_kit.py;
-# its sizes are the constants at its top) without its shop window and
-# stall, pentice, hoist, curing racks, smoker feed or back yard. The shop,
-# a front-gabled stone house with a loft over a cold store, and the
-# taller rubble smokehouse against its east wall under a hipped roof,
-# its chimney breast outside, on one plot inside the gravel lane. Sources:
-# each number is the Python's (the names are its constants); the plot
-# frame, y 0 the walking level (Y 93).
-# Written from butcher.mason by `python -m blockrender.mason to-yaml`.
+# The butcher: a butcher villager's job site on one 16 x 16 plot. A front-gabled
+# stone shop with a loft over it and a cold store under it, a taller rubble
+# smokehouse beside it with the fed smoker, a hearth and a deep chimney, and a
+# walled back yard with a gate to the back lane.
+# Sources: the plot (16, the 2-block lane, walking level Y 93) is USER;
+# every other size is an estimate. Plot frame, y 0 the walking level.
 theme: greymantle
-site: 1x1 chunks                     # PLOT 16: one plot
-# BORDER 2 of gravel, the pad's grass, the path to the door (x 3)
-yard:
-  block: grass
-  path: dirt path to the door
-  lane: {block: gravel, wide: 2}
-
+site: 1x1 chunks  # PLOT 16: one plot (USER)
+yard: grass, dirt path to the door, gravel lane 2 wide, walled with cobblestone along the back and sides, from 10 from front, 1 tall, stone brick wall coping, spruce gate 2 wide at the back, 6 from left
+things:
+  - dark oak table, 5 from left, 2 from front, 3 long
+  - nether wart block, hanging on a chain, 5 from left, 2 from front, floor +1, 2 times, 2 apart
+  - item frame, holding raw meat, 6 from left, 2 from front, floor +1
+  - nether wart block, hanging on a chain, 5 from left, 2 from front, floor +7
+  - spruce log, 3 from left, 10 from front, 3 deep, 2 high, lying front to back
+  - stripped oak log, 5 from left, 10 from front, upright, holding axe, topped with item frame
+  - hay block, 11 from left, 10 from front, 2 long
+  - hay block, 12 from left, 10 from front, floor +1
+  - stone brick slab, 11 from left, 11 from front, 2 long
+  - stone brick slab, 10 from left, 12 from front
+  - water, 11 from left, 12 from front, 2 long
+  - stone bricks, 11 from left, 12 from front, 2 long, in the ground
+  - dirt path, 6 from left, 12 from front, 2 long, in the ground
+  - dirt path, 7 from left, 11 from front, 4 long, in the ground
+  - dirt path, 10 from left, 10 from front, in the ground
+  - lantern, 8 from left, 13 from front, standing, floor +2
 buildings:
   - name: house
-    at: {left: 2, front: 3}          # X0, Z0: the shop x 2..8, z 3..9
-    # SHOP_ROWS 4 under the loft floor, LOFT_ROWS 2 of knee wall
+    at: {left: 2, front: 3}
+    # the shop 7 x 7, a 4-row shop under a 2-row loft (estimate)
     box: {wide: 7, deep: 7, tall: 4, tall upstairs: 2}
-    storeys: 2                       # the shop and its loft (F_LOFT 98)
-    cellar: 3 tall                   # the cold store: CELLAR_ROWS 3, its walking level F_CELLAR 89
-    walls: polished diorite band at the upper floor   # accent_a at the loft floor (y 97)
-    corners: stone bricks            # no posts: the walls' stone to the corners
-    floor: {block: smooth stone, upstairs: dark oak}   # shop_floor, loft_floor
-    door: {wall: front, move: 2 left}   # DOOR_X 3, the theme's dark oak
-    # WEST_WIN_Z 6, placed (step 120), WIN_ROWS; the loft's gable windows at RIDGE_X 5
-    windows:
-      tall: 2
-      front: none
-      back: none
-      left: [3]
-      right: none
-      front upstairs: 1
-      back upstairs: 1
-    # 45 degrees, the ridge along z over x 5 (RIDGE_Y 103); no eaves at the sides, the verges a
-    # block past the gables (z 2 and 10)
-    roof: {style: gable, ridge: front to back, steep: no, flush: at the sides}
+    storeys: 2
+    cellar: 3 tall, cobblestone, stone brick floor, stone brick stairs down, along the left wall, first step under the floor, railed with spruce fence, closed with cobblestone
+    walls: stone bricks, cobblestone at the foot, polished diorite band at the upper floor
+    corners: stone bricks
+    floor: smooth stone, dark oak upstairs, cobblestone under the walls
+    door: {wall: front, move: 2 left}
+    windows: 2 tall, 0 up upstairs, left at 3, front at 3 upstairs, back at 3 upstairs, open slits 2 tall in the front at 3, 4 and 5 at rows 1, lintel of dark oak log across the front, pentice of deepslate tiles at the front on stone brick brackets
+    stairs: dark oak, climbing to the left, over the stairs down, top step in the floor, on stringers of dark oak planks
+    roof: {style: gable, ridge: front to back, steep: no, flush: at the sides, full ridge: yes}
+    furniture:
+      - dark oak table, 2 from left, 1 from front, 2 long
+      - item frame, holding raw chicken, 3 from left, 1 from front, floor +1
+      - nether wart block, hanging on a chain, 2 from left, 1 from front, 2 long, floor +2
+      - stripped oak log, 2 from left, 3 from front, 2 long, upright, holding axe, topped with item frame
+      - item frame, holding axe, 4 from left, 0 from front, 2 deep, floor +2, facing left
+      - item frame, holding sword, 4 from left, 2 from front, floor +2, facing left
+      - barrels, 0 from left, 4 from front, 2 long, 2 high
+      - barrels, 2 from left, 4 from front, 2 long
+      - barrel, 2 from left, 4 from front, floor +1
+      - lantern, 3 from left, 2 from front
+      - chest, 0 from left, 0 from front, upstairs, facing back
+      - barrel, 1 from left, 0 from front, upstairs
+      - red bed, 4 from left, 0 from front, upstairs, facing front
+      - chest, 4 from left, 4 from front, upstairs, facing left
+      - spruce fence, 1 from left, 3 from front, 3 long, upstairs
+      - lantern, 2 from left, 2 from front, upstairs
+      - chest, 0 from left, 0 from front, in the cellar, facing right
+      - packed ice, 4 from left, 0 from front, 4 deep, 3 high, in the cellar
+      - barrels, 2 from left, 4 from front, 2 long, in the cellar
+      - barrel, 2 from left, 4 from front, floor +1, in the cellar
+      - chest, 4 from left, 4 from front, in the cellar, facing left
+      - nether wart block, hanging on a chain, 2 from left, 1 from front, floor +1, over blue ice, in the cellar
+      - nether wart block, hanging on a chain, 3 from left, 2 from front, floor +1, over blue ice, in the cellar
+      - soul lantern, 1 from left, 2 from front, in the cellar
+    sign: hanging, spruce, front, 2 from left, at row 3, facing front
+    blocks:
+      - dark oak log at 3 9 -1 to 3 9 0, axis z    # the hoist's beam out of the front gable
 
   - name: smokehouse
-    # HX0..HX1 8..12 (the shop's x 8 shared), Z0..Z1; walls y 93..99 (SMOKE_TOP), one room to the
-    # roof
+    # the smokehouse 5 x 7, 7 rows to the eaves (estimate)
     box: {wide: 5, deep: 7, tall: 7}
-    at: right of the house           # against the shop's east wall, its front in line
-    walls: cobblestone               # the rubble mix's commonest stone, weathered as the theme's
-    corners: stone bricks            # the smokehouse corners (the shop has no posts either)
-    floor: stone bricks              # smoke_floor
-    # BACK_DOOR x 10; SMOKE_DOOR through the shared wall (Python z 7, Mason the middle, z 6: one
-    # line moves every door)
-    doors: back and left
-    windows: {block: iron bars, tall: 2, front: 1}   # SLIT x 10, the barred louvre
-    # 45 degrees from the eaves (y 100) to the ridge (HIP_TOP 102)
-    roof: {style: hip, flush: yes, steep: no}
-    # STACK z 6..8 on x 13; FIRE (12, 7) in the east wall; CHIM_TOP 104
-    chimney:
-      where: right
-      block: stone bricks
-      wide: 3
-      move: 1 back
-      hearth: yes
+    at: right of the house
+    walls: cobblestone, cobblestone at the foot, mixed with cobblestone, stone, andesite, mossy stone bricks and stone bricks, pattern 93, deepslate bricks band 1 high at the top, band over the corners
+    corners: stone bricks
+    floor: stone bricks, cobblestone under the walls
+    doors: back and left, left 1 back, left open, dark oak log head
+    windows: {block: iron bars, tall: 2, up: 2, front: [2]}
+    roof: {style: hip, flush: yes, steep: no, full ridge: yes, valley closed: yes}
+    chimney: right, stone bricks, 3 wide, 1 back, cobblestone at the foot, with a hearth, with a hood, 3 deep above the roof, deepslate brick band at the top, fire on hay
+    furniture:
+      - fed smoker, 0 from left, 0 from front, facing front
+      - dark oak log, 0 from left, 1 from front, 3 long, lying left to right, ends in the walls, floor +5, 2 times, 3 apart, going back
+      - nether wart block, hanging on a chain, 1 from left, 1 from front, 2 long, floor +3
+      - nether wart block, hanging on a chain, 0 from left, 4 from front, 2 long, floor +3

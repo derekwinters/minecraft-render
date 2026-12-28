@@ -3,9 +3,9 @@
 Each greymantle module written in Mason has a sidecar (<stem>.mason.toml)
 whose `[compare]` table names one of these functions:
 
-    python -m blockrender.mason build scenes/greymantle/butcher/butcher.mason
+    python -m blockrender.mason build scenes/greymantle/bank/bank_small.mason
 
-then draws out/butcher_mason_compare.png: the World the function returns
+then draws out/bank_small_mason_compare.png: the World the function returns
 (the Python building on its own plot, its walking level at y 0, like the
 Mason site) on the left, the Mason building on the right, same camera.
 The comparison is an optional extra: the Mason pictures need no Python.
@@ -79,21 +79,6 @@ def bank_small():
     return _moved(K.build()[0], -K.GROUND)
 
 
-def butcher():
-    """With its shop front, hoist and walled back yard; above the pad."""
-    _path('butcher')
-    import butcher_kit as K
-    return _moved(K.build()[0], -K.GROUND, K.GROUND - 1)
-
-
-
-
-
-
-
-
-
-
 def lava_house():
     """In its own frame (turn 0, the door at the front)."""
     return _grassed(_ward('lava_house', turn=0))
@@ -117,8 +102,6 @@ def nether_portal():
     return K.build(context=False)[0]
 
 
-
-
 def stonemason():
     return _ward('stonemason')
 
@@ -127,22 +110,10 @@ def tall_tower_house():
     return _ward('tall')
 
 
-def tavern():
-    _path('tavern')
-    import tavern_kit as K
-    return _moved(K.build()[0], -K.GROUND)
-
-
 def keep():
     _path('ward-keep')
     import keep_concept as K
     return K.build(context=False)[0]
-
-
-def apothecary():
-    _path('apothecary')
-    import apothecary_kit as K
-    return _moved(K.build()[0], -K.GROUND)
 
 
 def enchant_tower():
@@ -292,9 +263,6 @@ def stone_arch_bridge():
                    west_x=K.WALL_BODY_WEST_X_20, body='wall', parapet_out=K.PARAPET_OUT_FLUSH,
                    bay=K.WALL_BODY_BAY_20)
     return _grassed(_cut(w, STONE_ARCH_SHIFT, STONE_ARCH_SITE, low=RIVERBED), *STONE_ARCH_SITE)
-
-
-
 
 
 ANIMAL_PENS_SITE = (16, 48)        # COUNT: animal_pens.mason's site, 1 x 3 chunks

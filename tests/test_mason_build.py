@@ -91,15 +91,17 @@ class Labels(unittest.TestCase):
         self.assertEqual((int(x), y, z), (b.door.at['front'][0], b.box.base + 0.5, b.box.z0 + 0.1))
 
     def test_the_greymantle_butcher(self):
-        b = load(os.path.join(GREY, 'butcher', 'butcher.mason'))
+        b = load(os.path.join(GREY, 'butcher', 'butcher.mason.yaml'))
         s = settings(b.path)
         views = {v.name: v for v in select(plan(b, s), s.views)}
-        self.assertEqual(list(views), ['iso', 'rear', 'front', 'section', 'compare'])
+        self.assertEqual(list(views)[:3], ['iso', 'rear', 'front'])
+        self.assertIn('section_smoker', views)                          # a cut of the sidecar's own
+        self.assertNotIn('compare', views)                              # no side-by-side on the module page
         iso = {lb.text for lb in views['iso'].labels}
         self.assertIn('Door: dark oak, 2 left of the middle', iso)      # one caption a part (captions.py)
         self.assertTrue(any(t.startswith('Smokehouse chimney:') for t in iso))
         rear = {lb.text for lb in views['rear'].labels}
-        self.assertIn('Smokehouse doors: back and left', rear)
+        self.assertIn('Smokehouse doors: back and left, left 1 back', rear)
         self.assertEqual(len(iso), len([lb.text for lb in views['iso'].labels]))   # no label twice
 
     def test_the_greymantle_bakery_from_its_yaml(self):
@@ -164,7 +166,7 @@ class YamlFiles(unittest.TestCase):
 
     def test_twins_build_the_same_blocks(self):
         for base in (os.path.join(STEPS, 'step83_open_to_the_house'),
-                     os.path.join(GREY, 'tavern', 'tavern')):
+                     os.path.join(GREY, 'armory', 'armory')):
             with self.subTest(base):
                 a, b = load(base + '.mason'), load(base + '.mason.yaml')
                 self.assertEqual(sorted((k, v.name) for k, v in a.world.items()),

@@ -28,7 +28,7 @@ x runs left to right across the front, y is up, z runs into the build; the plot
 is x, z 0..15 and z = 0 is its front edge. y = 0 is the main floor's walking
 level (floor blocks at y = -1), as the watch tower; the vault is below, at
 negative y. As on every greymantle plot (the plot rules: `BORDER` and
-`USABLE` in `butcher/butcher_kit.py`, "every plot has a 2-block border" in
+the usable 12 x 12 of the butcher, "every plot has a 2-block border" in
 `scenes/jarngard/README.md`), the plot's 2-block border is the walkway and
 everything above ground stands on the usable 12 x 12 (x, z 2..13). Since v5
 the border's outer block (x or z 0, 15) is dirt path, the plot's half of the
@@ -293,7 +293,7 @@ v3 changes only the vault:
 | Constant | Value | Source |
 |---|---|---|
 | PLOT | 16 (one plot) | USER (the style's plot module) |
-| BORDER, USABLE | 2; usable x, z 2..13 (12 x 12) | USER (the plot rules; convention from `butcher/butcher_kit.py` and `scenes/jarngard/README.md`) |
+| BORDER, USABLE | 2; usable x, z 2..13 (12 x 12) | USER (the plot rules; convention from the butcher and `scenes/jarngard/README.md`) |
 | PATH_RING, PATH_ROLE | 1 (the outer block, x or z 0, 15); `path` (dirt path) | USER (v5: paths 2 wide, 1 per plot; dirt as in `scenes/jarngard/ward2/ward2_kit.py`) |
 | BORDER_ROLE | `pad` (grass) on the rest of the border | USER (v5: grass except the outer block) |
 | DOOR_LINK | True: the andesite door path crosses the grass ring (z 1) | ESTIMATE (as the butcher's door path) |

@@ -30,7 +30,7 @@ class MasonCap(unittest.TestCase):
 
     def test_the_iso_keeps_its_key_parts(self):
         from unittest import mock
-        path = os.path.join(GREY, 'tavern', 'tavern.mason')
+        path = os.path.join(GREY, 'tavern', 'tavern.mason.yaml')
         with mock.patch('blockrender.mason.pictures.arrange', lambda b, views, given=(): views):
             b = load(path)
             raw = {v.name: v for v in plan(b, settings(path))}

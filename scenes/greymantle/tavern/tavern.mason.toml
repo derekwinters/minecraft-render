@@ -1,5 +1,35 @@
-# The tavern.mason pictures (python -m blockrender.mason build scenes/greymantle/tavern/tavern.mason).
-[compare]                      # optional extra: the Python building beside the Mason one
-python = "../mason_compare.py:tavern"
-label = "Python: tavern_kit.py (timber frame, sign, lantern posts)"
-gap = 4                       # ESTIMATE (view only): blocks between the two plots
+# The tavern's pictures and 3D files (python -m blockrender.mason build scenes/greymantle/tavern/tavern.mason.yaml).
+name = "tavern"
+title = "Tavern"
+# the pictures the module page shows
+views = ["iso", "rear", "front", "plan_cellar", "plan_ground", "plan_storey2", "cutaway_cellar", "cutaway_ground",
+         "cutaway_storey2", "section"]
+exports = ["litematic", "nbt", "html"]
+
+[files]                        # the pictures' file names on the module page
+iso = "tavern_iso_front"
+rear = "tavern_iso_rear"
+front = "tavern_front"
+plan_cellar = "tavern_plan_cellar"
+plan_ground = "tavern_plan_ground"
+plan_storey2 = "tavern_plan_upper"
+cutaway_cellar = "tavern_cutaway_cellar"
+cutaway_ground = "tavern_cutaway_ground"
+cutaway_storey2 = "tavern_cutaway_upper"
+section = "tavern_section"
+
+# no world site yet: the plot frame, walking level Y 93
+[placement]
+offset = [0, 93, 0]
+earth = false                  # the 3D files hold the building and its yard, not the ground under them
+note = """
+PLOT FRAME, NOT A WORLD SITE: the tavern stands on one 16 x 16 plot, not placed in a
+ward. X and Z count from the plot's north-west corner; the door faces north (-Z).
+Y is world Y (walking level Y 93, the lawn Y 92). In the world:
+  paste corner = plot corner X, Y 87 (under the cellar floor), plot corner Z."""
+
+# the stair strip along the back wall (z 11): the up flight over the cellar flight, seen from the front
+[cuts.section]
+camera = "ortho front"
+clip = {z = [11, 11]}
+title = "section through the stair strip (z 11): the up flight over the cellar flight"

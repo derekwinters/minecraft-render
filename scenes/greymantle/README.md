@@ -131,7 +131,7 @@ files (where it has them) in its own frame:
   round it): a stone ground storey with the taproom, hearth and bar over a
   barrel cellar, and a timber-and-plaster upper storey jettied over the front
   with three guest rooms, under a steep gable roof with a stone chimney
-  (`tavern/`; sizes estimates except the plot rules).
+  (`tavern/`, written in Mason; sizes estimates except the plot rules).
 - **Apothecary**: an oast house for brewing on **one 16 x 16 plot**
   (everything above grade on the usable 12 x 12, grass left round it): a
   round stone drying kiln 7 wide under a steep conical roof and a calcite cowl

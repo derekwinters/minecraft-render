@@ -88,9 +88,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Tavern**
 
-    ![Tavern in Mason](../styles/greymantle/tavern-mason/tavern_mason_iso.png){ loading=lazy }
+    ![Tavern in Mason](../styles/greymantle/tavern/tavern_iso_front.png){ loading=lazy }
 
-    A stone storey with a plaster storey jettied over the front, a chimney and a cellar.
+    A stone storey with a plaster storey of guest rooms jettied over the front, a hearth and chimney, a bar and a barrel cellar. The module itself, written in Mason.
 
     `scenes/greymantle/tavern/tavern.mason.yaml`
 
@@ -120,9 +120,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Butcher**
 
-    ![Butcher in Mason](../styles/greymantle/butcher-mason/butcher_mason_iso.png){ loading=lazy }
+    ![Butcher in Mason](../styles/greymantle/butcher/butcher_iso_front.png){ loading=lazy }
 
-    A front-gabled shop with a loft and cellar, and a taller hipped smokehouse beside it.
+    A front-gabled shop with a loft and a cold store, a taller hipped smokehouse with a deep chimney beside it, and a walled back yard. The module itself, written in Mason.
 
     `scenes/greymantle/butcher/butcher.mason.yaml`
 
@@ -176,9 +176,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Apothecary**
 
-    ![Apothecary in Mason](../styles/greymantle/apothecary-mason/apothecary_mason_iso.png){ loading=lazy }
+    ![Apothecary in Mason](../styles/greymantle/apothecary/apothecary_iso_front.png){ loading=lazy }
 
-    A low shop under a hipped roof, with a round kiln drum against its back.
+    A low rubble shop under a low hipped roof, a round kiln under a cone with a slatted drying floor, and a walled herb garden. The module itself, written in Mason.
 
     `scenes/greymantle/apothecary/apothecary.mason.yaml`
 
