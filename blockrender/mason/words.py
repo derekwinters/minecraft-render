@@ -47,6 +47,7 @@ from .wallrun import read_walk, read_wall_run
 from .rampart import read_field_face, read_gap
 from .gatehouse import read_gatehouse
 from .mill import read_machinery, read_sails, read_windmill
+from .portal_hall import read_apron, read_display, read_portal, read_portal_bay, read_portal_hall, read_storage_vault
 from .windows import read_windows
 from .wing import read_wing
 from .yard import read_yard
@@ -123,6 +124,12 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'windmill': read_windmill,
     'sails': read_sails,
     'machinery': read_machinery,
+    'portal hall': read_portal_hall,
+    'portal bay': read_portal_bay,
+    'portal': read_portal,
+    'storage vault': read_storage_vault,
+    'apron': read_apron,
+    'display': read_display,
     'arches': read_arches,
     'piers': read_piers,
     'ends': read_ends,

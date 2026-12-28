@@ -1,7 +1,10 @@
 """The words of switch-over batch 8: the `windmill:` kind (an octagonal
 base under a sloped skirt, a tower stepping in on a course, its band and
 curb, floors, windows, doors and the cap), its `sails:` and `machinery:`
-lines and its rooms' furniture; and a sidecar's exports folder.
+lines and its rooms' furniture; the `portal hall:` kind (a hall with a
+taller portal bay, a Nether portal on a dais, a storage vault under the
+whole site, its apron and display) and furniture `in the cellar`; and a
+sidecar's exports folder.
 
     python -m pytest -q tests/test_mason_words_batch8.py
 """
@@ -99,6 +102,67 @@ class Checks(unittest.TestCase):
 
     def test_a_windmill_has_its_cap(self):
         self.check('its cap', body=MILL.replace(', cap 5 wide 6 deep 3 tall', ''))
+
+
+HALL = ('theme: greymantle\nsite: 1x1 chunks\nat: 3 from left, 3 from front\n'
+        'portal hall: 9 wide, 6 deep, walls 7 tall, plinth 2 rows, front windows at 1 and 7, '
+        'dark oak beams at 2 and 6 with lanterns 3 in\n'
+        'portal bay: 7 wide, 5 deep, walls 10 tall, arch 5 tall on deepslate brick springers, '
+        'back buttresses 6 tall at 1 and 5\n'
+        'portal: 3 wide, 4 tall, crying obsidian corners, soul lanterns on the dais corners\n'
+        'storage vault: 6 deep, stair at 3 9 climbing to the front, wall beside the stair 3 thick, pillars at 6 2\n'
+        'apron: cobblestone, stone bricks ends, polished andesite path 3 wide on to the lane\n')
+
+
+class PortalHall(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.b = compile_text(HALL + 'display: at 7 5, row of netherrack then glowstone, row of nether wart on soul sand\n'
+                             'furniture: chest, 13 from left, 1 from front, 3 deep, facing left, in the cellar\n')
+
+    def test_the_hall_and_bay(self):
+        self.assertEqual(at(self.b, 7, 0, 3), 'dark_oak_door')
+        self.assertEqual(at(self.b, 4, 2, 3), 'glass_pane')
+        self.assertEqual(at(self.b, 5, 6, 5), 'dark_oak_log')                  # a tie beam on the top row
+        self.assertEqual(at(self.b, 5, 9, 12).removeprefix('cracked_'), 'polished_blackstone_bricks')
+        self.assertEqual(at(self.b, 5, 5, 13), 'polished_blackstone_brick_stairs')   # a back buttress's cap
+
+    def test_the_portal(self):
+        self.assertEqual(at(self.b, 7, 1, 11), 'nether_portal')
+        self.assertEqual(at(self.b, 5, 0, 11), 'crying_obsidian')
+        self.assertEqual(at(self.b, 5, 2, 9), 'soul_lantern')
+
+    def test_the_vault_and_stair(self):
+        self.assertEqual(at(self.b, 4, -6, 10), 'polished_diorite_stairs')
+        self.assertEqual(at(self.b, 4, -1, 5), 'polished_diorite_stairs')
+        self.assertEqual(at(self.b, 0, -4, 0), 'deepslate_bricks')
+        self.assertEqual(at(self.b, 2, -4, 6), 'deepslate_bricks')             # the wall beside the stair
+        self.assertEqual(at(self.b, 7, -3, 3), 'polished_diorite')             # a pillar's cap
+
+    def test_the_apron_display_and_furniture(self):
+        self.assertEqual(at(self.b, 7, -1, 1), 'polished_andesite')            # the path on to the lane
+        self.assertEqual(at(self.b, 2, -1, 2), 'stone_bricks')
+        self.assertEqual(at(self.b, 9, -6, 6), 'glowstone')
+        self.assertEqual(at(self.b, 8, -7, 7), 'soul_sand')
+        self.assertEqual(at(self.b, 14, -6, 4), 'chest')
+
+
+class PortalHallChecks(unittest.TestCase):
+    def test_a_portal_hall_has_its_bay(self):
+        with self.assertRaisesRegex(MasonError, "has its portal bay"):
+            compile_text(''.join(ln for ln in HALL.splitlines(True) if not ln.startswith('portal bay:')))
+
+    def test_an_odd_width(self):
+        with self.assertRaisesRegex(MasonError, 'odd number wide'):
+            compile_text(HALL.replace('9 wide, 6 deep', '8 wide, 6 deep'))
+
+    def test_a_working_portal_size(self):
+        with self.assertRaisesRegex(MasonError, '2 wide and 3 tall'):
+            compile_text(HALL.replace('portal: 3 wide, 4 tall', 'portal: 1 wide, 4 tall'))
+
+    def test_unknown_part(self):
+        with self.assertRaisesRegex(MasonError, 'not part of a portal bay'):
+            compile_text(HALL.replace('walls 10 tall', 'walls 10 tall, spiral stair'))
 
 
 if __name__ == '__main__':
