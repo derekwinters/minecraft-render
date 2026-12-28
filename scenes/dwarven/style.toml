@@ -9,10 +9,10 @@ summary = "The dwarven castle's deepslate style: deepslate bricks and tiles, tuf
 order = 20
 hero = "dwarven-bridge/dwarven_bridge_long_iso.png"
 
-# ------------------------------------------------------------------ bridge (concept, renders only)
+# ------------------------------------------------------------------ bridge (renders only)
 # One parametric builder (bridge/bridge.py) makes every span; the short and the long
 # span share the module page, and deck, parapet and terrain options are variants.
-# All sizes are ESTIMATE proposals.
+# All sizes are ESTIMATE.
 [[module]]
 id = "dwarven-bridge"
 title = "Dwarven bridge"

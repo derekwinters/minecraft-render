@@ -2,7 +2,7 @@
 name = "apothecary"
 title = "Apothecary"
 # the pictures the module page shows
-views = ["iso", "rear", "compare", "front", "plan_ground", "plan_kiln_storey2", "plan_garden", "cutaway_shop",
+views = ["iso", "rear", "front", "plan_ground", "plan_kiln_storey2", "plan_garden", "cutaway_shop",
          "cutaway_cleric", "cutaway_stillroom", "cutaway_drying", "section"]
 exports = ["litematic", "nbt", "html"]
 iso = "front-right"            # the iso from the front right, the kiln to the fore
@@ -10,7 +10,6 @@ iso = "front-right"            # the iso from the front right, the kiln to the f
 [files]                        # the pictures' file names on the module page
 iso = "apothecary_iso_front"
 rear = "apothecary_iso_rear"
-compare = "apothecary_vs_tavern"
 front = "apothecary_front"
 plan_ground = "apothecary_plan_ground"
 plan_kiln_storey2 = "apothecary_plan_drying"
@@ -20,14 +19,6 @@ cutaway_cleric = "apothecary_cutaway_cleric"
 cutaway_stillroom = "apothecary_cutaway_stillroom"
 cutaway_drying = "apothecary_cutaway_drying"
 section = "apothecary_section"
-
-# the tavern beside it, each on its own plot, same scale
-[compare]
-mason = "../tavern/tavern.mason.yaml"
-label = "Tavern"
-mine = "Apothecary"
-title = "Apothecary: beside the tavern, each on its own plot"
-gap = 4                        # ESTIMATE (view only): blocks between the two plots
 
 # no world site yet: the plot frame, walking level Y 93
 [placement]

@@ -6,5 +6,14 @@
   "type": "wall_tower",
   "title": "Seam tower",
   "measurements": {},
-  "roles": {}
+  "roles": {},
+  "variants": {
+    "railed": {
+      "_about": "Ward 1's seam towers (USER, Dec 2026: railed like the corner towers): form railed_seam. The seam tower's body to g + 12 (level with the railed corner towers), no merlons or deck string course: a diorite corbel ring, a stone parapet and the deepslate rail with tall deepslate lantern posts on deepslate feet at the corners. Its accents are diorite whatever the placement's colourway, as the railed corner towers'",
+      "title": "Railed seam tower",
+      "form": "railed_seam",
+      "roles": {"accent_a": "polished_diorite", "accent_a_stairs": "polished_diorite_stairs",
+                "accent_a_slab": "polished_diorite_slab"}
+    }
+  }
 }

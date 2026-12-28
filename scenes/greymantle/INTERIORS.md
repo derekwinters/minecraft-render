@@ -126,6 +126,8 @@ chests (or more storage), anvil, smithing table, loom and crafting table and the
 the stair clear, which the scene asserts; all blocks are easy survival blocks. Renders:
 `out/tower_workshop_<option>_plan.png`, `_cutaway_right.png`, `_cutaway_left.png` and
 `out/tower_workshop_compare.png`; materials lists in `tower_workshop_options.md` (generated).
+D is the room as designed: with `--current` the scene draws only D's plan and two cutaways,
+which are the ones on the docs site (the tall tower house module).
 
 ## The ward's tall tower house rooms (furniture)
 

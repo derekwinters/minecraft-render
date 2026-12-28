@@ -45,7 +45,7 @@ USER: `CLIFF_HEIGHT = 7`. Everything else is an ESTIMATE or COUNT (derived):
 | CLIFF_HEIGHT | 7 | USER |
 | WATER_SURFACE | 63 | ESTIMATE (parameter; the water's top face is y=63) |
 | TOP (clifftop), RISE, SEABED, DECK_TOP, FOOT_X, SLIPS_X0, WALK_X1 | 70, 6, 59, 64, 21, 24, 45 | COUNT (derived) |
-| SLIP_COUNT | 4 | ESTIMATE (proposal) |
+| SLIP_COUNT | 4 | ESTIMATE |
 | SLIP_WIDTH, FINGER_WIDTH, SLIP_LENGTH | 3, 2, 9 | ESTIMATE |
 | WALK_W, WALK_X0 | 3, 0 | ESTIMATE |
 | STAIR_WIDTH, HEAD_X, RUN_STAIRS, RUNS, LANDING_LEN | 2, 11, 2, 3, 2 | ESTIMATE |
@@ -67,7 +67,7 @@ stairway at z=1), cutaway_boathouse.
 ## Variant: Järngård lettering
 
 `python -m blockrender scenes/greymantle/cliff-dock/cliff_dock_lettering.py` writes
-`out/cliff_dock_lettering_*.png`: front, iso, closeup. A proposal: the word JÄRNGÅRD
+`out/cliff_dock_lettering_*.png`: front, iso, closeup. The word JÄRNGÅRD
 (USER) set in block capitals on the cliff face. The scene calls `dock.build()` and
 then letters the wall; the font is `lettering.py` (3- and 4-wide glyphs, 1-block gaps).
 

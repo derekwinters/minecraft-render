@@ -1,6 +1,6 @@
 # Butcher
 
-A design proposal in the `greymantle` style: a standalone build, not part of
+A design in the `greymantle` style: a standalone build, not part of
 the castle ward, on **one 16 x 16 plot** (one chunk), the job site of a butcher
 villager, whose workstation is the **smoker**:
 
@@ -43,8 +43,6 @@ plot frame until a site is chosen.
 The build writes, in `out/`:
 
 - `butcher_iso_front` and `butcher_iso_rear`;
-- `butcher_vs_apothecary`: the butcher's plot beside the apothecary's at the
-  same scale;
 - `butcher_front`, the elevation;
 - the plans: `butcher_plan_ground`, `butcher_plan_loft` and
   `butcher_plan_cellar`;

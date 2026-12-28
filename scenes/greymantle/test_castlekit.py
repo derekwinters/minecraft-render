@@ -273,7 +273,7 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(infos['corner_fl']['footprint'], (20, 27, 20, 27))
         self.assertEqual(infos['seam_left']['footprint'], (20, 25, 54, 57))
         for i in ('corner_fl', 'seam_left'):
-            self.assertEqual(infos[i]['walk_y'], 15)
+            self.assertEqual(infos[i]['walk_y'], 16)     # the railed curtain's walk, g + 7 (COUNT)
 
     def test_kitchen_house_identical_to_vision(self):
         self._identical('kitchen_house', 789, 19072)
@@ -307,7 +307,7 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(info['passage_depth'], m['project'] + p.wall_thick)
         self.assertEqual(info['passage'], (62, 65, wd.ring[2] - m['project'],
                                            wd.ring[2] + p.wall_thick - 1))
-        self.assertEqual(info['walk_y'], wd.g + p.wall_walk)
+        self.assertEqual(info['walk_y'], wd.g + wd.ring_p().wall_walk)
         x0 = info['footprint'][0]
         for x in (x0, x0 + 11):                      # the walk is open on both side walls
             for dx in (1, 2) if x == x0 else (-1, -2):
@@ -335,16 +335,20 @@ class TestLayers(unittest.TestCase):
         # the ward side of the field face, every tower and the gate stay as
         # built, nothing reaches more than 2 past a field face, and the ring's
         # outer extents (the paste corner) do not move; against the spec as
-        # written (the plain wall), not the ward file's own variant
+        # written (the plain wall), not the ward file's own variant. Variants
+        # that move the walk (railed: wall_walk) move the towers' walk doors
+        # and the gate's walk entries with it and are tested on their own
         from check_identity import RING_IDS
         wd = Ward('v10_ward')
         rx0, rx1, rz0, rz1 = wd.ring
         w0, o0, _, _ = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': None})
         ext = lambda w: [f(p[i] for p in w.blocks) for i in range(3) for f in (min, max)]  # noqa
         names = wd.curtain_spec().variants()
-        self.assertEqual(names, ['banded', 'buttressed', 'buttressed_wallrail', 'corbelled', 'full'])
+        self.assertEqual(names, ['buttressed', 'buttressed_wallrail', 'corbelled', 'railed'])
         inner = lambda p: rx0 < p[0] < rx1 and rz0 < p[2] < rz1   # noqa: E731
         for v in names:
+            if 'wall_walk' in wd.curtain_spec(v).m:
+                continue
             w1, o1, infos, _ = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': v})
             self.assertEqual(ext(w1), ext(w0), v)
             for k in o0:
@@ -458,18 +462,83 @@ class TestLayers(unittest.TestCase):
             if w0.blocks.get(q) != w1.blocks.get(q) and q[1] < top:
                 self.assertTrue(near(pl.pos(*q)), (q, pl.pos(*q)))
 
+    def test_curtain_railed(self):
+        # ward 1's wall (USER, Dec 2026, wall round 7): walk at g + 7 (COUNT) for the curtain,
+        # the ring towers and the gatehouse; deepslate rail, block posts at walk + 1 on the 5s
+        # (the parapet row stone), lantern posts on the 0s over deepslate buttresses with a
+        # diorite join at the corbel row (the pillar swap) and a long diorite quoin at row 2;
+        # diorite corbels and base course; a 1 x 3 slit in each bay under a chiseled head
+        from check_identity import RING_IDS
+        wd = Ward('v10_ward')
+        p = wd.ring_p()
+        self.assertEqual((p.wall_walk, wd.style.p.wall_walk), (7, 6))
+        w, own, infos, _ = wd.build(ids=RING_IDS, curtain=True)
+        g, rz0 = wd.g, wd.ring[2]
+        walk = g + 7
+        X = lambda x: wd.xz(x, rz0)[0]                      # noqa: E731
+        name = lambda x, y, z: (w.get(x, y, z).name if w.get(x, y, z) else None)   # noqa: E731
+        d = rz0 - 1
+        us = [u + wd.ring[0] for u in infos['curtain']['front']['us']]
+        run = [x for x in us if 29 <= x <= 56]               # corner tower to gatehouse
+        lit = [x for x in run if X(x) % 10 == 0]
+        blk = [x for x in run if X(x) % 5 == 0 and x not in lit]
+        self.assertEqual([X(x) for x in lit], [2650, 2660, 2670])
+        for x in lit:
+            self.assertEqual([name(x, y, d) for y in range(g + 1, walk + 5)],
+                             ['deepslate_bricks', 'polished_diorite', 'deepslate_bricks',
+                              'deepslate_bricks', 'deepslate_bricks', 'polished_diorite',
+                              'deepslate_bricks', 'deepslate_bricks', 'deepslate_brick_wall',
+                              'deepslate_brick_wall', 'lantern'], x)
+            self.assertEqual(name(x - 1, g + 2, rz0), 'polished_diorite')   # the long quoin
+            self.assertEqual(name(x, g + 1, d - 1), 'deepslate_brick_stairs')
+            self.assertEqual(name(x, g, d), 'cobblestone')
+        for x in blk:
+            self.assertTrue(name(x, walk, d).endswith('stone_bricks'), x)
+            self.assertEqual(name(x, walk + 1, d), 'deepslate_bricks')
+            self.assertIsNone(name(x, walk + 2, d))
+        for x in run:
+            if x not in lit and x not in blk:
+                self.assertEqual(name(x, walk + 1, d), 'deepslate_brick_wall', x)
+                self.assertEqual(name(x, walk - 1, d), 'polished_diorite_stairs', x)
+            self.assertEqual(name(x, g + 1, rz0) or 'slit', 'polished_diorite', x)
+        for a, b in zip(lit, lit[1:]):                       # a slit in every bay
+            m = (a + b) // 2
+            self.assertEqual([name(m, y, rz0) for y in range(g + 2, g + 6)],
+                             [None, None, None, 'chiseled_stone_bricks'])
+            self.assertIsNone(name(m, g + 3, rz0 + 1))
+        self.assertIsNone(name(29, g + 1, d))                # no stair on the plinth (COUNT)
+        self.assertNotIn('cobblestone_stairs', {name(x, g + 1, d) for x in run})
+        # the corner tower: body to g + 12, corbels, stone parapet, deepslate rail, lanterns
+        x0, x1, z0, z1 = infos['corner_fl']['footprint']
+        self.assertEqual(infos['corner_fl']['top'], 12)
+        self.assertEqual(name(x0 - 1, g + 12, z0 + 3), 'polished_diorite_stairs')
+        self.assertTrue(name(x0 - 1, g + 13, z0 + 3).endswith('stone_bricks'))
+        self.assertEqual(name(x0 - 1, g + 14, z0 + 3), 'deepslate_brick_wall')
+        self.assertEqual([name(x0 - 1, y, z0 - 1) for y in range(g + 13, g + 18)],
+                         ['deepslate_bricks', 'deepslate_bricks', 'deepslate_brick_wall',
+                          'deepslate_brick_wall', 'lantern'])
+        self.assertEqual(name(x0, g, z0 - 1), 'smooth_stone')
+        self.assertEqual(name(x0 + 2, g + 6, z0), 'polished_diorite')
+        fr = infos['corner_fr']['footprint']                 # a dark-colourway tower: diorite too
+        self.assertEqual(name(fr[0] + 2, g + 6, fr[2]), 'polished_diorite')
+        # the gatehouse: no roof, a flat deck, the railed top, walk entries at g + 7
+        gate = own['gatehouse']
+        self.assertFalse({w.blocks[q].name for q in gate} & {'deepslate_tiles', 'deepslate_tile_stairs'})
+        self.assertEqual(infos['gatehouse']['walk_y'], walk)
+        self.assertEqual(infos['corner_fl']['walk_y'], walk)
+
     def test_curtain_default_and_bad_variant(self):
-        # the ward file picks the stone wall rail curtain (USER, Dec 2026: the stone wall rail
-        # design was approved for ward 1; it was the buttressed field face before);
+        # the ward file picks the railed curtain (USER, Dec 2026: wall rounds 1 to 7, approved
+        # as the main design; before it the stone wall rail, before that the buttressed face);
         # a build without variants takes it, {'curtain': None} builds the spec as written,
         # and a ward without a curtain "variant" (v10_vision) builds the plain wall
         from check_identity import RING_IDS
         wd = Ward('v10_ward')
-        self.assertEqual(wd.data['curtain']['variant'], 'buttressed_wallrail')
-        self.assertEqual(wd.curtain_spec().variant, 'buttressed_wallrail')
+        self.assertEqual(wd.data['curtain']['variant'], 'railed')
+        self.assertEqual(wd.curtain_spec().variant, 'railed')
         self.assertIsNone(wd.curtain_spec(None).variant)
         w0 = wd.build(ids=RING_IDS, curtain=True)[0]
-        w1 = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': 'buttressed_wallrail'})[0]
+        w1 = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': 'railed'})[0]
         w2 = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': None})[0]
         self.assertEqual(w0.blocks, w1.blocks)
         self.assertNotEqual(w0.blocks, w2.blocks)

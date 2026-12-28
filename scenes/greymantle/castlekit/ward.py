@@ -10,6 +10,7 @@ and the front (field side, design -z) is turned to face a compass direction.
 The style's weathering is hashed on design positions, so moving or turning
 the ward in the world never reshuffles it.
 """
+import copy
 import os
 
 from blockrender import World
@@ -325,6 +326,7 @@ class Ward:
         if stubs:
             for pos in self._stubs(w, ids, boxes, stubs):
                 of[pos] = 'curtain'
+        self._rp = self.ring_p(variants.get('curtain', FROM_WARD))
         if curtain:
             infos['curtain'] = track('curtain', self._curtain, w,
                                      variants.get('curtain', FROM_WARD))
@@ -352,26 +354,46 @@ class Ward:
         curtain, the buildings in file order, lanes, weathering."""
         return self.build(ids, forms, pads=True, curtain=True)
 
+    def ring_p(self, variant=FROM_WARD):
+        """The Proportions the ring (curtain, ring towers, wall buildings) is
+        built with: the style's, with the wall walk at the curtain spec's
+        "wall_walk" when it gives one (a curtain whose walk is not one storey
+        up, e.g. a counted as-built height), so the towers' walk doors and the
+        gatehouse's walk entries meet the walk."""
+        if 'curtain' not in self.data:
+            return self.style.p
+        walk = self.curtain_spec(variant).m.get('wall_walk')
+        if walk is None or walk == self.style.p.wall_walk:
+            return self.style.p
+        p = copy.copy(self.style.p)
+        p.wall_walk = walk
+        return p
+
     def _wall_building(self, b, c):
-        P.foundation(c, P.cells(*b.footprint()), batter_every=self.style.p.batter_every)
+        p = getattr(self, '_rp', self.style.p)
+        P.foundation(c, P.cells(*b.footprint()), batter_every=p.batter_every)
         m = dict(b.m, merlon_phase=c.origin[0])
-        return F.check_contract(b.kind, b.form.build(c, m, self.style.p))
+        return F.check_contract(b.kind, b.form.build(c, m, p))
 
     def _ring_tower(self, w, bid, b, c):
         before = dict(w.blocks)
-        info = F.check_contract(b.kind, b.form.build(c, b.m, self.style.p))
+        p = getattr(self, '_rp', self.style.p)
+        info = F.check_contract(b.kind, b.form.build(c, b.m, p))
         if b.kind == 'corner_tower':
-            self._trim_to_usable(w, changed(w, before), c.box(*info['footprint']))
+            self._trim_to_usable(w, changed(w, before), c.box(*info['footprint']),
+                                 head=self.g + info['top'])
         return info
 
-    def _trim_to_usable(self, w, mine, box):
+    def _trim_to_usable(self, w, mine, box, head=None):
         """A corner tower's base batter stops at the usable areas: its blocks
         outside its own box, from the walking level up, on a usable area are
-        removed (vision.build_ring)."""
+        removed (vision.build_ring). Blocks from `head` up (the tower's deck
+        row: a corbelled head 1 out, high over the plot) stay."""
         usable = self.usable_boxes()
         x0, x1, z0, z1 = box
         for (x, y, z) in mine:
-            if (x0 <= x <= x1 and z0 <= z <= z1) or y < self.g:
+            if (x0 <= x <= x1 and z0 <= z <= z1) or y < self.g or \
+                    (head is not None and y >= head):
                 continue
             if any(a <= x <= b_ and cc <= z <= d for a, b_, cc, d in usable):
                 w.remove(x, y, z)
@@ -407,7 +429,7 @@ class Ward:
                         _pick(variant, cd.get('variant')))
 
     def _curtain(self, w, variant=FROM_WARD):
-        p = self.style.p
+        p = self.ring_p(variant)
         b = self.curtain_spec(variant)
         skip = self.ring_boxes()
         infos = {}
@@ -603,7 +625,7 @@ class Ward:
         return 0, wf - 1, 0, df - 1
 
     def _stubs(self, w, ids, boxes, n):
-        p = self.style.p
+        p = getattr(self, '_rp', self.style.p)
         rx0, rx1, rz0, rz1 = self.ring
         c = Canvas(w, (0, self.g, rz0), 0, self.style.roles(self.data['curtain'].get('colourway')))
         made = set()

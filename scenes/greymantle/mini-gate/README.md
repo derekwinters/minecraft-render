@@ -15,23 +15,25 @@ There are three forms:
 
 | Form | What it is | Passage | Blocks |
 |---|---|---|---|
-| **A: seam-tower conversion** | The east seam tower (as built) becomes the gate | 2 wide x 4 high | 15 taken out, 8 placed into air, 31 replaced (of 257) |
-| **B: gate tower** | A new 8 x 4 two-storey gate block in the curtain band, on a seam with no tower | 4 wide x 4 high | 329 above the ground; on the wall as built: take out 106, place 258 |
-| **B2: wall gate** | A plain arched passage through the curtain, nothing built up | 4 wide x 4 high | take out 62, place 53 |
+| **A: seam-tower conversion** | The east seam tower (as built) becomes the gate | 2 wide x 4 high | 15 taken out, 15 placed into air, 32 replaced (of 346, the railed seam tower) |
+| **B: gate tower** | A new 8 x 4 two-storey gate block in the curtain band, on a seam with no tower | 4 wide x 4 high | 340 above the ground; on the wall as built: take out 97, place 241 |
+| **B2: wall gate** | A plain arched passage through the curtain, nothing built up | 4 wide x 4 high | take out 60, place 50 |
 
 All three have a 4-high passage. The arch's springers fill the outer blocks of
 the top row, so a rider on a horse has 3 clear rows, as in the gatehouse. All
-three keep the wall walk continuous at g + 6. None of them leaves a passage cell
+three keep the wall walk continuous at g + 7. None of them leaves a passage cell
 dark enough for mobs to spawn: the lowest block light in a passage is 9 (A) or
 8 (B, B2), and mobs need 0.
 
-The wall as built is ward 1's curtain, now the **stone wall rail** design
-(curtain variant `buttressed_wallrail`, since Dec 2026): a corbelled parapet with a stone-brick
-wall rail, block posts every 5 and lantern posts every 10, stepped buttresses
-under the lantern posts (world coordinates ending in 0), and a battered
-cobblestone plinth, 1 to 2 blocks out on the ward-2 side. It replaced the
-**buttressed** field face of #104 (merlons with diorite coping, buttresses
-every 8 on the plot seams); the forms' block counts came out the same on both.
+The wall as built is ward 1's curtain, now the **railed** design (curtain
+variant `railed`, Dec 2026): the walk at g + 7, a stone parapet on diorite corbels
+with a deepslate wall rail, block posts every 5 and lantern posts every 10, deepslate
+buttresses under the lantern posts (world coordinates ending in 0), a diorite base
+course over a cobblestone plinth and a slit in every bay, 1 to 2 blocks out on the
+ward-2 side. With the walk one row higher, the seam towers' and gate tower's first
+floor slab is a row higher too (it meets the walk), so each passage gets a row of
+floor blocks over it to keep its 4-high headroom (`ceiling`). The counts here are
+on that wall.
 Every form is drawn on that wall, and its block counts include the texture it
 takes out.
 
@@ -84,11 +86,11 @@ passage:
    inside.
 
 Nothing above the floor slab changes: not the walk doors, the upper storey, the
-deck, the merlons or the banner. `mini_gate_a_changes.txt` lists every block
+deck, the railed head or the banner. `mini_gate_a_changes.txt` lists every block
 with world X, Y, Z: take out 15 (the door pair, its head, the ladder's 3
-ground-storey blocks, the 6 face blocks), place 39 (8 into air: the bars,
-gates and torches; 31 replacing: the arch ring, keys, springers and tip, and
-the 2-block floor patch).
+ground-storey blocks, the 6 face blocks), place 47 (15 into air: the bars,
+gates and torches and 7 floor blocks over the passage under the raised slab;
+32 replacing: the arch ring, keys, springers and tip, and the floor patch).
 
 **Why 2 wide.** The tower is exactly the lane's width with 1-thick walls, so
 its inside is 2 wide. Widening the passage would mean taking out the side
@@ -141,7 +143,7 @@ lane's gravel).
   wider than the lane that projects from the band would take 2 x 2 notches out
   of four plots' usable corners.
 - **Walk continuity.** The walk stays continuous: A and B carry it through
-  their upper storey at g + 6, and B2 carries it on the curtain over the
+  their upper storey at g + 7, and B2 carries it on the curtain over the
   passage (checked by `test_mini_gate.py`).
 - **Light.** Torches beside each arch and one inside A's longer passage. The
   checked minimum block light in a passage is 8.

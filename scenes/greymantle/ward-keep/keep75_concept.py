@@ -8,7 +8,8 @@ same-scale comparison with the 100.
     out/ward_keep75_section.png  section through the middle: storeys and windows
     out/ward_keep_100_vs_75.png  the 100 and the 75 side by side at one scale
                                  (front elevations and an iso row; tiles in
-                                 out/_ward_keep_100_vs_75/)
+                                 out/_ward_keep_100_vs_75/; left out with
+                                 --no-compare, as the docs site renders it)
 
 Same keep as keep_concept.py (plot, 24 x 24 base, ward stone palette and
 detailing, 12-tall storeys, 2-per-side setback, Gothic windows, arrow slits,
@@ -258,4 +259,5 @@ def comparison():
 
 if __name__ == '__main__':
     views()
-    comparison()
+    if '--no-compare' not in sys.argv[1:]:
+        comparison()

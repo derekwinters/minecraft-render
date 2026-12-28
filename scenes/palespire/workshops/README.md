@@ -138,7 +138,7 @@ door.
 
 ## Decisions and open points
 
-- All sizes, colours and placements are proposals (ESTIMATE); the only user
+- All sizes, colours and placements are ESTIMATE; the only user
   numbers are the wall height (5 rows with the ceiling on row 5) and the
   2-storey tower, both from the tower hall.
 - The campfire smoke in the renders is drawn, not exported. The campfires
