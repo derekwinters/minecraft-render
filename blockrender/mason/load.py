@@ -49,7 +49,7 @@ YAMLS = ('.mason.yaml', '.mason.yml')
 KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'iso', 'scale', 'front_scale', 'top_scale', 'labels', 'compare',
         'placement', 'match', 'files', 'cuts'}
 COMPARE_KEYS = {'python', 'mason', 'label', 'mine', 'title', 'camera', 'gap', 'underground'}
-CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale'}
+CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale', 'away'}
 CAMERAS = ('iso front-left', 'iso front-right', 'iso back-left', 'iso back-right', 'ortho front', 'ortho back',
            'ortho left', 'ortho right', 'ortho top')
 LABEL_KEYS = {'text', 'at', 'side', 'views'}
@@ -122,7 +122,7 @@ class Settings:
     labels: list = field(default_factory=list)   # extra labels: {text, at, side, views}
     compare: dict | None = None # {python: 'file.py:function' or mason: 'other.mason', label, mine, title, camera, gap, underground}
     files: dict = field(default_factory=dict)   # {view: output stem}: out/<stem>.png in place of out/<name>_<view>.png
-    cuts: dict = field(default_factory=dict)    # {view: {camera, clip, title, labels}}: views of the file's own
+    cuts: dict = field(default_factory=dict)    # {view: {camera, clip, away, title, labels}}: views of the file's own
     placement: dict = field(default_factory=dict)   # {offset: [x, y, z], rotate: 0..3, mirror_x, note, earth, ground, box, cut}
     sidecars: list = field(default_factory=list)    # the TOML files read, nearest last
     of: str | None = None       # a variant's building file, absolute (variant.py)
@@ -169,10 +169,11 @@ def _read(path):
             raise MasonError(f"{path}: a cut is [cuts.<name>] with camera = one of {', '.join(CAMERAS)}, "
                              f"clip = {{x = [lo, hi], ...}}, title and labels"
                              + (f'; unknown key {bad[0]!r}' if bad else ''))
-        for axis, span in cut.get('clip', {}).items():
-            if axis not in ('x', 'y', 'z') or len(span) != 2:
-                raise MasonError(f"{path}: a cut's clip is {{x = [lo, hi], y = [lo, hi], z = [lo, hi]}}, each "
-                                 f"end a number or '' for none")
+        for key in ('clip', 'away'):
+            for axis, span in cut.get(key, {}).items():
+                if axis not in ('x', 'y', 'z') or len(span) != 2:
+                    raise MasonError(f"{path}: a cut's {key} is {{x = [lo, hi], y = [lo, hi], z = [lo, hi]}}, "
+                                     f"each end a number or '' for none")
     for lb in data.get('labels', []):
         if set(lb) - LABEL_KEYS or 'text' not in lb or len(lb.get('at', ())) != 3:
             raise MasonError(f"{path}: a label is {{text = '...', at = [x, y, z], side = 'left', views = ['iso']}}")

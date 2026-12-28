@@ -192,18 +192,19 @@ def _compile(text, src, folder, more=(), change=()):
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
-    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _swaps(_grounds(src, facts, looks, name), facts, looks)
     if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts \
-            and 'windmill' not in facts and 'portal hall' not in facts:
+            and 'windmill' not in facts and 'portal hall' not in facts and 'lighthouse' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
     site = facts['site'][1] if 'site' in facts else Site(CHUNK, CHUNK)
     site.ground = facts['ground'][1] if 'ground' in facts else None
+    site.headland = facts['headland'][1] if 'headland' in facts else None
     house, ground = _house(src, facts, looks, name, site)
-    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall') if w_ in line)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse') if w_ in line)
     if site.ground and site.ground.river:               # under a bridge's middle, or the site's
         place_river(src, line['ground'], site, house.box if house.bridge else None)
     if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
@@ -442,6 +443,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         return _wall_run(src, facts, got, line, theme, themed, name, site, title, house, others, fail)
     if 'windmill' in got:                               # a tower mill (mill.py)
         return _windmill(src, facts, got, line, theme, themed, name, site, title, fail)
+    if 'lighthouse' in got:                             # a round lighthouse and its cottage (lighthouse.py)
+        return _lighthouse(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'portal hall' in got:                            # a hall with a portal bay over an undercroft (portal_hall.py)
         return _portal_hall(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'gatehouse' in got:                              # a twin-tower gatehouse (gatehouse.py)
@@ -1078,6 +1081,54 @@ def _windmill(src, facts, got, line, theme, themed, name, site, title, fail):
               words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
               themed=themed, title=title, at=got.get('at'), furniture=things)
     b.mill = m
+    return b, ground
+
+
+def _lighthouse(src, facts, got, line, theme, themed, name, site, title, fail):
+    """Build a round lighthouse (lighthouse.py): its box is the base's
+    square, placed as a box is -> (its Build, the site's ground blocks)."""
+    from . import lighthouse as LH
+    t = got['lighthouse']
+    for word in got:
+        if word not in LH.LIGHTHOUSE_WORDS and not word.startswith('furniture '):
+            fail(word, f"a lighthouse has no {word} so far: it has {', '.join(LH.LIGHTHOUSE_WORDS[4:])}")
+    if "keeper's cottage" not in got:
+        fail('lighthouse', "a lighthouse has its keeper's cottage: add a \"keeper's cottage:\" line")
+    box = Box(len(t.base), len(t.base), t.rise * t.storeys)
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
+    box.walls, box.foot, _ = (t_ or '' if s_ is None else s_ for s_, t_ in zip(said, theme['walls']))
+    box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
+    at = got.get('at')
+    if isinstance(at, (str, Against, OnLot)):
+        fail('at', "a lighthouse stands on its own: say where, like 'at: 12 from left, 10 from front'")
+    check_box_fits(site, box, lambda _, msg: fail('lighthouse', msg.replace('the box', 'the lighthouse')))
+    place_house(site, box, None, at)
+    check_box_on_site(src, line.get('at', line['lighthouse']), site, box)
+    w = World()
+    if not title:
+        lay_ground(w, site, box, 0)
+    ground = dict(w.items())
+    glass = theme.get('windows') or 'glass_pane'
+    glass = glass[0] if isinstance(glass, tuple) else glass
+    roof = theme.get('roof') or 'deepslate_tiles'
+    roof = roof[0] if isinstance(roof, tuple) else roof
+    roof = roof.removesuffix('_stairs') + 's' if roof.endswith('_stairs') else roof
+    door = theme.get('door') or 'dark_oak_door'
+    door = door if door.endswith('_door') else door + '_door'
+    k = got["keeper's cottage"]
+    LH.build_lighthouse(w, box, t, k, box.walls, box.foot or box.walls, roof, door, glass)
+    things = [(key, got[key]) for key in got if key == 'furniture' or key.startswith('furniture ')]
+    LH.furnish(w, t, things, fail)
+    LH.lay_path(w, t, k, site.headland.deep if site.headland else site.depth)
+    if box.weathered:
+        from .walls import weather
+        for (x, y, z), blk in list(w.items()):
+            if y >= 0 and blk.name in (box.walls, box.foot):
+                weather(w, x, y, z, blk.name)
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
+              themed=themed, title=title, at=at, furniture=things)
+    b.lighthouse = t.cells
     return b, ground
 
 

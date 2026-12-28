@@ -44,6 +44,7 @@ class Site:
     width: int            # in blocks: chunks across x 16
     depth: int
     ground: object = None # ground that isn't flat (`ground:`, ground.Ground); None: one flat layer at y = -1
+    headland: object = None   # a rocky sea cliff in place of the flat grass (`headland:`, headland.Headland)
 
 
 # ------------------------------------------------------------------ reading
@@ -210,7 +211,12 @@ def check_box_on_site(src, n, site, box):
 # ------------------------------------------------------------------ building
 def lay_ground(w, site, box, sunk):
     """Grass over the whole site; with a sunk box or a cellar, earth under
-    the grass down to the lowest floor."""
+    the grass down to the lowest floor. A site with a `headland:` lays the
+    headland instead."""
+    if site.headland:
+        from .headland import build_headland
+        build_headland(w, site.headland)
+        return
     w.fill(0, -1, 0, site.width - 1, -1, site.depth - 1, GROUND)
     if sunk or box.cellar:
         low = box.cellar_floor if box.cellar else box.base - 1

@@ -512,6 +512,12 @@ def cut_views(b, s, title, only):
         clip = {axis: tuple(None if v == '' else v for v in span) for axis, span in cut.get('clip', {}).items()}
         labs = within(furniture_labels(b) + site_labels(b), clip) if cut.get('labels', True) else []
         opts = {'clip': clip} if clip else {}
+        if cut.get('away'):                           # a box taken away, like a quarter of a tower
+            span = {axis: tuple(None if v == '' else v for v in cut['away'].get(axis, ('', '')))
+                    for axis in 'xyz'}
+            inside = lambda v, lo_hi: (lo_hi[0] is None or v >= lo_hi[0]) and (lo_hi[1] is None or v <= lo_hi[1])   # noqa: E731
+            opts['drop'] = {p for p in b.world.blocks if all(inside(v, span[a]) for v, a in zip(p, 'xyz'))}
+            labs = [lb for lb in labs if not all(inside(v, span[a]) for v, a in zip(lb.at, 'xyz'))]
         if cut.get('scale'):                          # px per block (default: fit the canvas)
             opts['scale'] = cut['scale']
         out.append(View(name, (kind, corner), f"{title}: {cut.get('title', name.replace('_', ' '))}",
