@@ -1,0 +1,2 @@
+# The shape variant builds on the cottage: only its new line is labelled.
+builds_on = "step136_cottage.mason.yaml"

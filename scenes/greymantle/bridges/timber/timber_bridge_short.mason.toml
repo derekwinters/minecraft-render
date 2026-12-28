@@ -1,0 +1,8 @@
+# The timber_bridge_short.mason pictures: the short span, shore abutments only.
+name = "timber_bridge_short"
+title = "Timber covered bridge: short span (shore abutments only)"
+scale = 40                     # ESTIMATE (view only): px per block, as SC_SHORT
+front_scale = 40              # ESTIMATE (view only): px per block in the side elevation, as SC_SHORT
+views = ["iso", "front"]
+files = {front = "timber_bridge_short_side"}
+exports = false

@@ -146,9 +146,9 @@ position of v5 (next section). Scene: `vision.py`; notes:
   and the railing (row 3) in the edge plots' borders, the parapet (row 0)
   and walk row 1 in the next plots' borders. Same profile as v5: parapet
   with merlons and coping, 2-wide walk at g+6, inner railing (the spec as
-  written; ward 1 builds the curtain variant `buttressed_wallrail`, a stone
-  wall rail with posts in place of the merlons and coping, the ward 1
-  design; `styles/README.md`).
+  written; ward 1 builds the curtain variant `railed`: the walk at g+7, a
+  deepslate wall rail with posts in place of the merlons and coping, diorite
+  detailing and deepslate buttresses; `styles/README.md`).
 - **Growth**: push a side out by whole plots; the old curtain stands on the
   seam between the old and new plots, and taking it down frees both
   borders, so nothing deforms. Towers are never torn down.
@@ -935,7 +935,7 @@ mangrove, pale oak and poplar species to `farm_kit.SPECIES` / `grow`.
 | Item | Value |
 |---|---|
 | Grid | 3 x 4 plots, design x -24..23, z 24..87 = world X 2592..2639, Z -224..-161, Y 93 (PLAN) |
-| Ring | new curtain (ward 1's buttressed spec) on the front, back and west sides; new NW / SW corner towers; seam tower on west seam 2; ward 1's west curtain and its NW / SW towers are the east side |
+| Ring | new curtain (ward 1's curtain spec and variant, `railed`) on the front, back and west sides; new NW / SW corner towers; seam tower on west seam 2; ward 1's west curtain and its NW / SW towers are the east side |
 | Plots | row 0: oak, birch, cherry; row 1: acacia, logging hut, poplar; row 2: mangrove, empty (USER: for a future species), dark oak; row 3: pale oak, giant spruce, jungle |
 | Plot fence | every plot (USER): one spruce fence ring at local 1 / 14 just inside the path, the middle 4 of each side (local 6..9) open with no gate; left out under curtains, towers, ward 1's plinth / buttresses and the 4-block apron in front of the mini gate |
 | Groves | planting inside local 2..13; a 1-wide dirt-path cross walk joining the four openings; flush shroomlights in a fixed pattern per grid (5 pinwheel on the 4 grid, 2 on the 5 grid and mangrove, 4 beside the 2 x 2 squares), planned for light 11 |
@@ -1118,14 +1118,14 @@ The comparison at the same scale is `out/bank_small_vs_large.png`.
 
 ### Apiary (`scenes/greymantle/apiary/`)
 
-A proposal for a beekeeper's yard on one plot, greymantle style (castlekit roles
-and Canvas). These are set (USER): the hive stack (campfire, carpet on it,
+A proposal for a beekeeper's yard on one plot, greymantle style, written in Mason
+(`apiary.mason.yaml`). These are set (USER): the hive stack (campfire, carpet on it,
 hive on the carpet) and the flowers round the hives; 12 hives in two
 back-to-back rows of six under a small double-sided tile gable, one block
 east of centre; a spruce fence that runs into the apiary shed and does not
 surround it; a walk all the way round the hives; and the shed's roof tall
 at the front, 4 high. Every other size is an ESTIMATE (see
-`scenes/greymantle/apiary/README.md` and the tagged constants in `apiary.py`).
+`scenes/greymantle/apiary/README.md` and the notes on each line of `apiary.mason.yaml`).
 
 | Item | Value |
 |---|---|
@@ -1138,7 +1138,7 @@ at the front, 4 high. Every other size is an ESTIMATE (see
 | Planting | tall flowers: lilac (3, 3), peony (12, 3), rose bush (12, 10), peony in the back bed (13, 13); flowering azaleas at x 6 and 8 inside the gate; every other free grass cell a flower, two of a kind: all twelve kinds inside the fence (dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, four tulips, lily of the valley, torchflower), and a back bed outside it beside the lean-to (x 7..13, z 12..13); 45 short flowers |
 | Apiary shed (lean-to) | x 2..6, z 11..13 in the back-left corner: stone-brick back and side walls on a cobblestone row, open front facing the yard, spruce stair roof tall at the front: y 4 over the open front (z 11, 4 clear; USER) falling to y 2 over the back wall (z 13, 2 high); water cauldron, chest, two barrels, honey block, spruce-stair bench, hanging lantern |
 | Site | not chosen yet (USER, Dec 2026); fits any 16 x 16 ward plot (ground Y 92, walking level Y 93, entrance on the plot's north/lane side); the 3D files are in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z once a site is picked |
-| Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 526 blocks incl. the ground |
+| Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 529 blocks incl. the ground |
 
 ### Barracks (`scenes/greymantle/barracks/`)
 

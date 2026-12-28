@@ -37,7 +37,10 @@ EXAMPLE = 'bridge: 45 long, 5 wide, 4 high'
 ARCHES = 'arches: 3, 17 wide'
 PIERS = 'piers: 2, 3 thick'
 PIER_THICK = 3            # a pier's thickness along the bridge when its line gives none
-BRIDGE_WORDS = ('theme', 'site', 'ground', 'at', 'bridge', 'walls', 'floor', 'arches', 'piers', 'walk')   # what a bridge may have
+ENDS = 'ends: 1 wider, stone brick slab caps, steps'
+STRINGERS = 'stringers: stripped spruce log'
+BRIDGE_WORDS = ('theme', 'site', 'ground', 'at', 'bridge', 'walls', 'floor', 'arches', 'piers', 'ends', 'stringers',
+                'walk')   # what a bridge may have
 
 
 @dataclass
@@ -65,8 +68,20 @@ class Piers:
     count: int
     thick: int = PIER_THICK
     apart: int = 0
+    wider: int = 0        # blocks wider than the deck on each side
+    cutwaters: bool = False   # a pointed nose on each face, up to the water, a stair on it
+    cap: str = ''         # a row of this block on top, a row under the deck's (room for stringers); '' none
+    into_bed: bool = False    # on a river: set a row into the bed, the ends' bottom row all foot, the piers' none
     spans: list = None    # (x0, x1) of each pier, set when laid out
     ends: list = None     # (x0, x1) of each solid end, set when laid out
+
+
+@dataclass
+class Ends:
+    """A bridge's solid ends on piers (its abutments): how they differ from the deck."""
+    wider: int = 0        # blocks wider than the deck on each side
+    caps: str = ''        # slabs of this block on the wider part, in the deck's row
+    steps: bool = False   # a step up of the walls' stairs off each end, across the deck
 
 
 # ------------------------------------------------------------------ reading
@@ -98,8 +113,9 @@ def _count(src, n, value, example):
             if count is not None:
                 _err(src, n, f"'{p}': say how many once, like '{example}'")
             count = int(p)
-    if not count:
-        _err(src, n, f"say how many, at least 1, like '{example}'")
+    if count is None or (not count and example != PIERS):
+        _err(src, n, f"say how many, at least 1, like '{example}'" + (" (or 0 piers: one span between the "
+                                                                      "solid ends)" if example == PIERS else ''))
     return count, [p for p in parts if not re.fullmatch(r'\d+', p)]
 
 
@@ -131,7 +147,7 @@ def read_arches(src, n, value):
 
 
 def read_piers(src, n, value):
-    """'2, 3 thick, 11 apart' (any order) -> Piers."""
+    """'2, 3 thick, 11 apart, 1 wider, cutwaters, dark oak log caps' (any order) -> Piers."""
     count, rest = _count(src, n, value, PIERS)
     pr = Piers(count)
     for p in rest:
@@ -139,11 +155,43 @@ def read_piers(src, n, value):
             pr.thick = int(m[1])
         elif m := re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+apart', p):
             pr.apart = int(m[1])
+        elif m := re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+wider(?: than the deck)?', p):
+            pr.wider = int(m[1])
+        elif p in ('cutwaters', 'with cutwaters', 'cutwater noses', 'pointed'):
+            pr.cutwaters = True
+        elif p in ('set into the bed', 'into the bed', 'set into the riverbed', 'footed in the bed'):
+            pr.into_bed = True
+        elif m := re.fullmatch(r'(?:with )?(?:(.+?) caps?|capped with (.+))', p):
+            pr.cap = _block(src, n, m[1] or m[2])
         else:
             _err(src, n, f"'{p}' is not part of the piers: write it like '{PIERS}', or 'piers: 2, 3 thick, 11 apart'")
     if pr.thick < 1:
         _err(src, n, "a pier is at least 1 thick")
+    if pr.cutwaters and pr.thick % 2 == 0:
+        _err(src, n, "a cutwater points from a pier's middle: make the piers an odd number thick")
     return pr
+
+
+def read_ends(src, n, value):
+    """'1 wider, stone brick slab caps, steps' (any order) -> Ends."""
+    e = Ends()
+    for p in _phrases(value):
+        if m := re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+wider(?: than the deck)?', p):
+            e.wider = int(m[1])
+        elif re.fullmatch(r'(?:with )?(?:a )?steps?(?: up)?(?: (?:at|off) each end)?', p):
+            e.steps = True
+        elif m := re.fullmatch(r'(?:with )?(?:(.+?) caps?|capped with (.+))', p):
+            e.caps = _block(src, n, m[1] or m[2])
+        else:
+            _err(src, n, f"'{p}' is not part of the ends: write it like '{ENDS}'")
+    if e.caps and not e.wider:
+        _err(src, n, "the caps lie on the ends' part wider than the deck: say how much wider, like '1 wider'")
+    return e
+
+
+def read_stringers(src, n, value):
+    """'stripped spruce log' -> its block."""
+    return _block(src, n, value)
 
 
 # ------------------------------------------------------------------ laying out
@@ -172,7 +220,8 @@ def lay_out(box, arches, piers, fail):
                           f"piers fewer or closer")
         x = box.x0 + (box.width - need) // 2 + bays
         p.spans = [(x + i * (p.thick + bays), x + i * (p.thick + bays) + p.thick - 1) for i in range(p.count)]
-        p.ends = [(box.x0, x - bays - 1), (p.spans[-1][1] + bays + 1, box.x1)]
+        p.ends = [(box.x0, x - bays - 1), (p.spans[-1][1] + bays + 1, box.x1)] if p.spans else \
+            [(box.x0, box.x0 + p.thick - 1), (box.x1 - p.thick + 1, box.x1)]   # 'piers: 0': one span, end to end
 
 
 def arch_top(wide, crown, i):
@@ -246,11 +295,15 @@ def build_smooth(w, x0, wide, under, bottom, zs, faces, walls, ring):
 
 
 # ------------------------------------------------------------------ building
-def build_bridge(w, box, bridge, arches, piers, walk, deck_block, rail_block, bottom=0):
+def build_bridge(w, box, bridge, arches, piers, walk, deck_block, rail_block, bottom=0, ends=None, stringers=''):
     """The body (or its ends and piers), the deck on it, the walk on its
-    edges. `bottom`: the body's lowest row, under 0 on a riverbed."""
+    edges. `bottom`: the body's lowest row, under 0 on a riverbed. On
+    piers, `ends` (Ends) widens the solid ends, caps their wider part and
+    steps up off them; `stringers` lays logs of that block along under the
+    deck's edges, end to end, and under its middle across the bays."""
     top = box.height - 1                                # the deck's row
     zs = range(box.z0, box.z1 + 1)
+    ends = ends or Ends()
     if arches:                                          # solid, then each opening cut through it
         w.fill(box.x0, bottom, box.z0, box.x1, top - 1, box.z1, box.walls)
         stairs = STAIRS_FOR.get(box.walls, box.walls + '_stairs')
@@ -277,15 +330,56 @@ def build_bridge(w, box, bridge, arches, piers, walk, deck_block, rail_block, bo
                                 w.put(x, y, z, arches.ring)
                             elif w.get(x, y, z) is not None and ring_stairs in PALETTE:
                                 w.put(x, y, z, ring_stairs, **w.get(x, y, z).props)
-    if piers:                                           # the ends and the piers, open between
-        for x0, x1 in piers.ends + piers.spans:
+    faces = {box.z0, box.z1}
+    if piers:                                           # the ends and the piers, open between (set a row
+        bottom = bottom - 1 if bottom < 0 and piers.into_bed else bottom   # into a riverbed, as footings are)
+        for x0, x1 in piers.ends:
             if x0 <= x1 and top > 0:
-                w.fill(x0, bottom, box.z0, x1, top - 1, box.z1, box.walls)
-    if box.foot:                                        # the bottom row of the outside faces, all under the water
-        for (x, y, z), b in list(w.items()):
-            if b.name == box.walls and (y < 0 or y == 0 and (z in (box.z0, box.z1) or x in (box.x0, box.x1))):
+                w.fill(x0, bottom, box.z0 - ends.wider, x1, top - 1, box.z1 + ends.wider, box.walls)
+        faces |= {box.z0 - ends.wider, box.z1 + ends.wider}
+        up = top - (2 if piers.cap else 0)              # a cap's row, a row free over it under the deck
+        z0, z1 = box.z0 - piers.wider, box.z1 + piers.wider
+        faces |= {z0, z1}
+        for x0, x1 in piers.spans:
+            if x0 <= x1 and top > 0:
+                w.fill(x0, bottom, z0, x1, up - 1, z1, box.walls)
+                if piers.cap:
+                    w.fill(x0, up, z0, x1, up, z1, piers.cap)
+    if box.foot:                                        # all under the water, and the bottom row: the outside faces,
+        sunk = bool(piers) and piers.into_bed and bottom < 0
+        in_end = lambda x: sunk and any(x0 <= x <= x1 for x0, x1 in piers.ends)      # noqa: E731
+        in_pier = lambda x: sunk and any(x0 <= x <= x1 for x0, x1 in piers.spans)    # noqa: E731
+        for (x, y, z), b in list(w.items()):            # on a riverbed the ends right through, the piers' none
+            if b.name == box.walls and (y < 0 or y == 0 and (in_end(x) or not in_pier(x) and
+                                                             (z in faces or x in (box.x0, box.x1)))):
                 w.put(x, y, z, box.foot)
+    if piers and piers.cutwaters:                       # a nose on each face at the pier's middle, up to the water
+        stairs = STAIRS_FOR.get(box.walls, box.walls + '_stairs')
+        for x0, x1 in piers.spans:
+            mid = (x0 + x1) // 2
+            for nz, facing in ((box.z1 + piers.wider + 1, '-z'), (box.z0 - piers.wider - 1, '+z')):
+                w.fill(mid, bottom, nz, mid, -1, nz, box.foot or box.walls)
+                w.put(mid, 0, nz, stairs if stairs in PALETTE else box.walls, facing=facing)
     w.fill(box.x0, top, box.z0, box.x1, top, box.z1, deck_block)
+    if piers and ends.caps:                             # slabs on the ends' wider part, in the deck's row
+        slab = coping_slab(ends.caps, ends.caps)
+        for x0, x1 in piers.ends:
+            for z in list(range(box.z0 - ends.wider, box.z0)) + list(range(box.z1 + 1, box.z1 + ends.wider + 1)):
+                w.fill(x0, top, z, x1, top, z, slab, half='bottom')
+    if stringers:                                       # along under the deck: its edges end to end, its middle over the bays
+        for z in (box.z0, box.z1):
+            w.fill(box.x0, top - 1, z, box.x1, top - 1, z, stringers, axis='x')
+        lo, hi = (piers.ends[0][1] + 1, piers.ends[1][0] - 1) if piers else (box.x0, box.x1)
+        zm = (box.z0 + box.z1) // 2
+        for x in range(lo, hi + 1):
+            if w.get(x, top - 1, zm) is None:
+                w.put(x, top - 1, zm, stringers, axis='x')
+    if piers and ends.steps:                            # a step up off each end, across the deck
+        stairs = STAIRS_FOR.get(box.walls, box.walls + '_stairs')
+        for x, facing in ((box.x0 - 1, '+x'), (box.x1 + 1, '-x')):
+            for z in zs:
+                if w.get(x, top, z) is None:
+                    w.put(x, top, z, stairs if stairs in PALETTE else box.walls, facing=facing)
     if walk and (walk.parapet or walk.rail):            # on both edges of the deck
         block = box.walls if walk.parapet else rail_block
         for z in (box.z0, box.z1):

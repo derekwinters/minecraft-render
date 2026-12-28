@@ -87,8 +87,8 @@ def build(rel):
 class MasonPoints(unittest.TestCase):
     def test_window_row_labels_aim_at_the_window_middle(self):
         b, _, vs = build('scenes/greymantle/ward-keep/keep.mason')
-        front = next(v for v in vs if v.name == 'front')
-        rows = [lb for lb in front.labels if lb.text.startswith('Front window at row')]
+        from blockrender.mason import labels as T                  # the labels as said, before their captions
+        rows = [lb for lb in T.labels(b, 'front') if lb.text.startswith('Front window at row')]
         self.assertTrue(rows)
         for lb in rows:
             y = int(lb.text.split('(y = ')[1].rstrip(')'))
@@ -97,8 +97,8 @@ class MasonPoints(unittest.TestCase):
     def test_storeys_point_on_a_block_of_a_round_tower(self):
         import math
         b, _, vs = build('scenes/greymantle/lighthouse/lighthouse.mason')
-        iso = next(v for v in vs if v.name == 'iso')
-        lb = next(lb for lb in iso.labels if lb.text.startswith('storeys'))
+        from blockrender.mason import labels as T
+        lb = next(lb for lb in T.labels(b, 'iso') if lb.text.startswith('storeys'))
         x, y, z = lb.at
         self.assertIn((math.floor(x), math.floor(y), math.floor(z)), b.world)
 

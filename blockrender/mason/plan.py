@@ -175,13 +175,16 @@ def check_plan_door(box, door, spots, fail):
                          f"move it less, or make the box wider")
 
 
-def ladder_spot(b, avoid=()):
+def ladder_spot(b, avoid=(), right=False):
     """Where the ladder climbs in box b: against the back wall, at the
-    left end of its flat face (a square: the inside back-left corner) ->
-    (x, z) of the wall behind it; the ladder is a block in front. `avoid`:
-    (x0, x1, z0, z1) of towers standing in the room's corners, the ladder
-    the first block along clear of them."""
+    left end of its flat face (a square: the inside back-left corner), or
+    with `right` its right end ('ladder: back right') -> (x, z) of the wall
+    behind it; the ladder is a block in front. `avoid`: (x0, x1, z0, z1) of
+    towers standing in the room's corners, the ladder the first block along
+    clear of them."""
     back = faces(b)['back']
+    if right:
+        back = back[::-1]
     for x, z in back:
         if not any(x0 <= x <= x1 and z0 <= z - 1 <= z1 for x0, x1, z0, z1 in avoid):
             return x, z

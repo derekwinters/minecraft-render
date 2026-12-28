@@ -60,12 +60,6 @@ def _ward(bid, **m):
     return w
 
 
-def apiary():
-    _path('apiary')
-    import apiary as K
-    return K.build(with_bees=False)[0]
-
-
 def armory():
     """The plain variant, turned round so its door is at the front."""
     _path('armory')
@@ -159,12 +153,6 @@ def keep():
     return K.build(context=False)[0]
 
 
-def watch_tower():
-    _path('watch-tower')
-    import watch_tower as K
-    return K.build(context=False)[0]
-
-
 def apothecary():
     _path('apothecary')
     import apothecary_kit as K
@@ -222,7 +210,11 @@ def windmill(sails=True):
 
 
 CURTAIN_VARIANT = 'buttressed'   # FILE (buildings/curtain.json): the field face Mason writes (ward 1 now builds
-                                 # 'buttressed_wallrail', its rail and lantern posts not Mason words yet)
+                                 # 'railed', its rail, posts, slits and walk at g + 7 not Mason words yet)
+CORNER_IDS = ('corner_fl', 'corner_fr', 'corner_br', 'corner_bl')
+PLAIN = {i: None for i in CORNER_IDS + ('seam_left', 'seam_right', 'seam_back', 'gatehouse')}   # FILE: the corner towers and the gatehouse as
+                                 # their specs are written (merlons, roof), the ones the Mason files write;
+                                 # ward 1 places their railed variants (seam towers too)
 CURTAIN_LEFT_OUT = ('gatehouse',)   # a module of its own (gatehouse.mason)
 CURTAIN_SITE = (96, 96)      # COUNT: curtain.mason's site, 6 x 6 chunks
 
@@ -235,7 +227,7 @@ def curtain():
     from check_identity import RING_IDS
     wd = Ward(WARD)
     w, _, _, _ = wd.build(ids=[i for i in RING_IDS if i not in CURTAIN_LEFT_OUT], curtain=True,
-                          variants={'curtain': CURTAIN_VARIANT})
+                          variants=dict(PLAIN, curtain=CURTAIN_VARIANT))
     return _grassed(_moved(w, -wd.g, wd.g - 1), *CURTAIN_SITE)
 
 
@@ -250,7 +242,8 @@ def gatehouse():
     _path()
     from castlekit import Ward
     wd = Ward(WARD)
-    w, _, _, _ = wd.build(ids=['gatehouse'], stubs=GATEHOUSE_STUB)
+    w, _, _, _ = wd.build(ids=['gatehouse'], stubs=GATEHOUSE_STUB,
+                          variants={'gatehouse': None, 'curtain': CURTAIN_VARIANT})
     out, (sx, sz) = World(), GATEHOUSE_SHIFT
     for (x, y, z), blk in w.items():
         if y - wd.g >= -1:
@@ -260,14 +253,23 @@ def gatehouse():
 
 MINI_GATE_SHIFT = (16, 8)    # COUNT: the kit's local x and z plus these is mini_gate.mason's site
 MINI_GATE_SITE = (32, 32)    # COUNT: mini_gate.mason's site, 2 x 2 chunks
+MINI_GATE_CURTAIN = 'buttressed_wallrail'   # FILE (buildings/curtain.json): the wall mini_gate.mason
+                             # writes (the stone wall rail, walk at g + 6); ward 1 now builds 'railed'
 
 
 def mini_gate():
     """Form A (the stretch of ward 1's east curtain with its seam tower converted),
     in the kit's local frame moved onto mini_gate.mason's site; the walls, not the wards' ground."""
     _path('mini-gate')
+    import copy
     import mini_gate_kit as K
     wd = K.ward()
+    wd.data = copy.deepcopy(wd.data)
+    wd.data['curtain']['variant'] = MINI_GATE_CURTAIN
+    for pl in wd.data['buildings']:                 # the seam tower as mini_gate.mason writes it
+        if pl['id'] == K.TOWER_ID:
+            pl.pop('variant', None)
+    wd.placements = {pl['id']: pl for pl in wd.data['buildings']}
     w, _, _ = K.stretch(wd, K.TOWER_SEAM)
     K.convert_seam_tower(w, wd)
     out, (sx, sz) = World(), MINI_GATE_SHIFT
@@ -291,7 +293,7 @@ def _cut(pw, shift, site, low=-1):
 
 STONE_ARCH_SHIFT = (-80, -63, 5)   # FILE (stone_arch_bridge.mason): world x 90 -> 10, waterline y 63 -> 0, z 0 -> 5
 STONE_ARCH_SITE = (112, 16)        # COUNT: stone_arch_bridge.mason's site, 7 x 1 chunks
-RIVERBED = -4                      # FILE (both bridges' .mason): a river 3 deep, its bed at y -4
+RIVERBED = -4                      # FILE (stone_arch_bridge.mason): a river 3 deep, its bed at y -4
 
 
 def stone_arch_bridge():
@@ -304,22 +306,6 @@ def stone_arch_bridge():
                    west_x=K.WALL_BODY_WEST_X_20, body='wall', parapet_out=K.PARAPET_OUT_FLUSH,
                    bay=K.WALL_BODY_BAY_20)
     return _grassed(_cut(w, STONE_ARCH_SHIFT, STONE_ARCH_SITE, low=RIVERBED), *STONE_ARCH_SITE)
-
-
-TIMBER_SHIFT = (5, 0, 5)           # FILE (timber_bridge.mason): deck x 0 -> 5, z 0 -> 5; y as the Python's
-TIMBER_SITE = (64, 16)             # COUNT: timber_bridge.mason's site, 4 x 1 chunks
-TIMBER_CLEAR = 39                  # FILE (timber_bridge.py LONG_CLEAR; importing it renders): the long span
-TIMBER_PIERS = 2                   # FILE (timber_bridge.py LONG_PIERS)
-
-
-def timber_bridge():
-    """The timber covered bridge's long span (timber_bridge.py: LONG_CLEAR, LONG_PIERS)
-    with its banks and its river down to the bed, moved onto timber_bridge.mason's site."""
-    _path('bridges', 'timber')
-    import bridge_kit as K
-    w = World()
-    K.build(w, 0, TIMBER_CLEAR, piers=TIMBER_PIERS)
-    return _grassed(_cut(w, TIMBER_SHIFT, TIMBER_SITE, low=RIVERBED), *TIMBER_SITE)
 
 
 FOOD_FARM_SITE = (48, 16)          # COUNT: food_farm.mason's site, 3 x 1 chunks

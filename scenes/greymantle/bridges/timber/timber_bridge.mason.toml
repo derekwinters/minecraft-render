@@ -1,8 +1,18 @@
-# The timber_bridge.mason pictures (python -m blockrender.mason build scenes/greymantle/bridges/timber/timber_bridge.mason).
-title = "Timber covered bridge in Mason (timber_bridge.mason)"
-[compare]                      # optional extra: the Python bridge beside the Mason one
-python = "../../mason_compare.py:timber_bridge"
-label = "Python: bridge_kit.py, the long span (two piers)"
-underground = true             # the river down to its bed, the piers standing on it
-gap = 4                        # ESTIMATE (view only): blocks between the two sites
-title = "Timber covered bridge: the Python bridge and the same form in Mason"
+# The timber_bridge.mason pictures (python -m blockrender.mason build scenes/greymantle/bridges/timber/timber_bridge.mason.yaml):
+# the long span; the short span and the short span over land are timber_bridge_short and
+# timber_bridge_short_land beside it.
+name = "timber_bridge"
+title = "Timber covered bridge: long span (two piers in the water)"
+scale = 28                     # ESTIMATE (view only): px per block, as SC_LONG
+front_scale = 28              # ESTIMATE (view only): px per block in the side elevation, as SC_LONG
+views = ["iso", "front", "compare"]
+files = {iso = "timber_bridge_long_iso", front = "timber_bridge_long_side"}
+exports = false
+
+[compare]                      # the short span beside the long one, same camera and scale
+mason = "timber_bridge_short.mason"
+label = "Short span: shore abutments only (timber_bridge_short.mason)"
+mine = "Long span: two piers in the water (timber_bridge.mason)"
+underground = true             # the rivers down to their beds, the piers standing on them
+gap = 6                        # ESTIMATE (view only): COMPARE_GAP, bank between the two spans
+title = "Timber covered bridge: the short and the long span side by side"

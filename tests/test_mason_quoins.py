@@ -85,12 +85,17 @@ class QuoinWording(unittest.TestCase):
                      'polished andesite, quoins every other row'):
             self.assertEqual(self.corners(line).quoin_way, 'every other row', line)
 
+    def test_every_other_few_rows_from_the_foot(self):
+        c = self.corners('polished diorite, every other 2 rows, from the foot')
+        self.assertEqual((c.quoin_way, c.quoin_rows, c.quoin_above), ('every other row', 2, True))
+
     def test_no_quoins_builds_as_before(self):
         self.assertEqual(self.corners('oak logs').quoins, '')
 
     def test_mistakes(self):
         for line, says in (('polished diorite, 3 high', 'course of quoins'),
-                           ('polished diorite, every other row, 3 high', 'one row a course'),
+                           ('polished diorite, every other 2 rows, 3 high', 'say once how high'),
+                           ('polished diorite, from the foot', "'from the foot' counts the quoins"),
                            ('polished diorite, quoins, standing out', "leave out standing out"),
                            ('stone bricks, quoins', "the walls' block"),
                            ('polished diorite, quoins 0 high', 'a row high')):

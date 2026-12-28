@@ -17,16 +17,30 @@ here, with the ward file they are placed by (`wards/v10_ward.json`).
 The curtain, its towers and the gatehouse, and the buildings on ward 1's plots. The ward
 is a 4 x 4 grid of plots inside a 4-thick curtain centred on the plot seams, with corner,
 seam and gate towers (the layout and its history are in Järngård's README).
-The curtain has the **stone wall
-rail** design (since Dec 2026): a parapet corbelled
-1 out on upside-down stairs carrying a continuous stone-brick wall rail in
-place of the merlons and diorite slab coping, single-block posts every 5,
-lantern posts on two walls every 10, stepped buttresses under the lantern
-posts (Dec 2026) and joined to them, and a battered
-cobblestone plinth (`buildings/curtain.json` variant `buttressed_wallrail`,
-with a full wall section in `curtain_wallrail_section.py`; it replaced the
-**buttressed** field face, the first choice, with merlons and buttresses
-every 8; the other texture variants are in `styles/README.md`). Every plot has a 2-block border, so
+The curtain has the **railed** design (Dec 2026, `buildings/curtain.json`
+variant `railed`; renders, a 3D viewer and a Litematica file from
+`curtain_scene.py`): the walk at g + 7 (counted in game) behind a stone parapet
+on two tiers of polished diorite corbels, a deepslate brick wall rail with a
+deepslate block post every 5 and a deepslate lantern post every 10, a deepslate
+buttress under each lantern post (a long diorite quoin at row 2 and a diorite
+block where it meets the corbels), a flush diorite base course over the
+cobblestone plinth and a 1 x 3 slit with a chiseled stone head in every bay.
+The corner towers (`buildings/corner_tower.json` variant `railed`, form
+`railed_corner`) and the gatehouse (`buildings/gatehouse.json` variant `railed`)
+match it: plain stone corners, a diorite band and corbel ring, a stone parapet
+and the deepslate rail with tall lantern posts at the corners; the gatehouse's
+roof is replaced by a flat stone-brick deck. The seam towers (`buildings/seam_tower.json`
+variant `railed`, form `railed_seam`) get the same railed top, their decks level with the
+corner towers'.
+
+The wall is drawn by the castlekit curtain form, not in Mason. Writing it in
+Mason (`curtain.mason` writes the earlier `buttressed` face) would need words
+for: a wall rail with posts on a world grid (block posts every 5, lantern posts
+every 10), buttresses aligned to that grid and joined to the post above,
+quoins and a corbel-row join block on a buttress front, a slit with a head
+block in each bay between buttresses, a walk height set apart from the storey
+height, and a railed head (rail, corner lantern posts with their feet) for a
+tower or gate body in place of merlons. Every plot has a 2-block border, so
 two neighbouring plots leave a 4-wide gravel lane between them and every
 building stands on its plot's 12 x 12 usable area (or on whole plots).
 
