@@ -1,9 +1,5 @@
 """The apiary, written in Mason (scenes/greymantle/apiary/apiary.mason.yaml, its .mason
-twin built). It replaced the Python apiary.py; the numbers here are that script's
-constants, which the file's comments name.
-
-When it was switched, every one of the Python's blocks from the ground layer up was in
-place in the Mason build (jaccard 0.994), 97.9% of them the same block family.
+twin built). The numbers here are the constants the file's comments name.
 
     python -m pytest -q tests/test_mason_apiary.py
 """

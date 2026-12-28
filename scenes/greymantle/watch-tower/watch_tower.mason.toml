@@ -5,7 +5,7 @@ title = "Watch tower"
 views = ["iso", "rear", "front", "plans", "section", "cutaway"]
 files = {rear = "watch_tower_iso_rear", plan_storey2 = "watch_tower_plan_bunk", plan_storey3 = "watch_tower_plan_armoury", plan_roof = "watch_tower_plan_lookout"}
 
-# the walking level at world Y 93 in the plot's frame (the old watch_tower_export.py's PLOT_CORNER and WALK_Y)
+# the walking level at world Y 93 in the plot's frame (PLOT_CORNER and WALK_Y)
 [placement]
 offset = [0, 93, 0]
 note = """

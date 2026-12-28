@@ -1,9 +1,5 @@
 """The watch tower, written in Mason (scenes/greymantle/watch-tower/watch_tower.mason.yaml,
-its .mason twin built). It replaced the Python watch_tower.py; the numbers here are
-that script's constants, which the file's comments name.
-
-When it was switched, 99.6% of the Python's blocks from the ground row up were in
-place in the Mason build (jaccard 0.996), 96.0% of them the same block family.
+its .mason twin built). The numbers here are the constants the file's comments name.
 
     python -m pytest -q tests/test_mason_watch_tower.py
 """

@@ -1,12 +1,7 @@
 """The timber covered bridge, written in Mason (scenes/greymantle/bridges/timber/:
 timber_bridge.mason.yaml the long span, timber_bridge_short.mason.yaml the short span,
 timber_bridge_short_land.mason.yaml the short span over a dry gully; each with its
-.mason twin built). They replaced the Python timber_bridge.py and bridge_kit.py; the
-numbers here are those scripts' constants, which the files' comments name.
-
-When they were switched, 99.9% of the long span's Python blocks were in place in the
-Mason build (99.7% of the short span's, over water and over land); the rest of the
-difference is Mason's banks running on to its site's edges.
+.mason twin built). The numbers here are the constants the files' comments name.
 
     python -m pytest -q tests/test_mason_timber_bridge.py
 """
@@ -21,7 +16,7 @@ sys.path.insert(0, ROOT)
 
 from blockrender.mason import compile_file              # noqa: E402
 
-X0, Z0 = 5, 5             # the deck's corner: the Python's frame moved 5 along x and 5 across
+X0, Z0 = 5, 5             # the deck's corner on the site
 DECK_W, DECK_Y = 5, 3     # walking at y 4
 ABUT_LEN, PIER_W = 3, 3
 LONG_CLEAR, SHORT_CLEAR = 39, 11

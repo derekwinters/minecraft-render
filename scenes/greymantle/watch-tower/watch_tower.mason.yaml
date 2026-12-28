@@ -5,10 +5,10 @@
 # up through every floor to a corbelled, crenellated lookout deck with a
 # bell, a signal brazier and a pyramid roof on four posts; a walled yard
 # with a gate, a well, a trough and a woodpile, and the supply shed open on
-# posts in its back corner. Sources: the names are the constants of the
-# Python script this file replaced (watch_tower.py, a design proposal:
-# every size but the plot and the roof posts' height, USER, is an
-# estimate); its plot frame, y 0 the ground walking level.
+# posts in its back corner. Sources: the names are the design's
+# constants (a design proposal: every size but the plot and the roof
+# posts' height, USER, is an estimate); its plot frame, y 0 the ground
+# walking level.
 theme: greymantle
 site: 1x1 chunks                     # PLOT 16: one plot
 # YARD_WALL_H 3 on the plot edge (a cobblestone row, stone above), merlons on it and the diorite
@@ -26,6 +26,7 @@ yard:
   gate lintel: dark oak log
   gate lanterns: yes
   corner pinnacles: polished diorite with lanterns   # each corner: wall, diorite, a lantern
+  label: "Yard: walled, crenellated, diorite coping"
 # the yard's fittings (yard_props, well, shed): each at its place on the plot, x from the left
 # edge, z from the front
 lantern posts: {left: [7, 13], front: [4], block: spruce fence}   # LAMP_POSTS (7, 4), (13, 4)
@@ -45,13 +46,13 @@ buildings:
     at: {left: 7, front: 7}          # TOWER_X0, TOWER_Z0: the shaft x, z 7..13
     # TOWER_W 7; STOREY_CLEAR 5 rows of wall, then the 2-thick slab (FLOOR_T): STOREY_H 7 floor to
     # floor
-    box: {wide: 7, deep: 7, tall: 5}
+    box: {wide: 7, deep: 7, tall: 5, label: "Tower: 7 x 7, three storeys"}
     storeys: 3                       # STOREYS: guard room, bunk room, armoury
     # BATTER 1, BATTER_ROWS 2: a cobblestone ring, then cobblestone stairs
     # BASE_ROWS 3: cobblestone rows y 0..2; the accent_b (deepslate brick) band at each upper floor
-    walls: battered, cobblestone 3 high at the foot, deepslate brick band 1 high at the top of every floor between storeys
+    walls: battered, cobblestone 3 high at the foot, deepslate brick band 1 high at the top of every floor between storeys, label "Weathered stone brick walls, battered foot"
     # QUOIN_ROWS 2: diorite corner stones from y 3, 2 rows on and 2 off
-    corners: polished diorite, every other 2 rows, from the foot
+    corners: polished diorite, every other 2 rows, from the foot, label "Diorite quoins"
     # storey_floor: spruce planks on the stone slabs, FLOOR_T 2; the deck the slab under the roof (y
     # 19..20), walked on at DECK_Y 21
     floor:
@@ -62,7 +63,7 @@ buildings:
     ladder: back right, to the roof  # LADDER (12, 12), y 0..20: the back-right corner, up through the deck
     # DOOR_COL 3: x 10, the theme's dark oak; diorite (accent_a) jambs y 0..2, a chiseled (feature)
     # head, torches either side at x 8 and 12
-    door: {wall: front, jambs: polished diorite, head: chiseled stone bricks, torches: yes}
+    door: {wall: front, jambs: polished diorite, head: chiseled stone bricks, torches: yes, label: "Guard room door: dark oak, diorite jambs"}
     # SLIT_H 3, SLIT_UP 1; SLIT_COLS: one a face in the guard room (none over the door), two (x 9
     # and 11) above
     windows:
@@ -71,6 +72,7 @@ buildings:
       per wall: 1
       front: none
       per wall upstairs: 2
+      label: "Arrow slits, 3 tall"
     # furnish(): the interior x, z 8..12, each thing from its inside left (x 8) and front (z 8) walls
     furniture:
       # the guard room: a bench (spruce stairs), a crafting table and furnace, a chest and barrel
@@ -112,12 +114,13 @@ buildings:
       brazier: front left
       corbelled: 1 out
       corbels: deepslate brick
+      label: "Lookout deck: crenellated, corbelled out"
 
   - name: shed
     # SHED x 1..4, z 12..14; SHED_FRONT_H 3: posts y 0..2 at the front
-    box: {wide: 4, deep: 3, tall: 3}
+    box: {wide: 4, deep: 3, tall: 3, label: "Supply shed: open on posts"}
     at: {left: 1, front: 12}         # SHED: against the yard wall's left and back
-    # four dark oak posts (the theme's corners, the Python's beam role), nothing between
+    # four dark oak posts (the theme's corners and beam block), nothing between
     walls: {open: yes, beam: no}
     # timber_stairs, falling to the front a row a block (the theme's steep): y 3 at z 12 to y 5 at z
     # 14; x 1..5, a block past the right side; flush elsewhere, clear of the yard wall
@@ -129,9 +132,9 @@ buildings:
     box: {wide: 7, deep: 7, tall: 5}
     at: on the roof                  # on the deck at DECK_Y 21, the posts at the shaft's corners
     # four posts (the theme's dark oak corners, the beam role) and nothing between: the roof on them
-    walls: {open: yes, beam: no}
+    walls: {open: yes, beam: no, label: "Roof posts: dark oak"}
     # solid (step 115): the pyramid of deepslate tiles: rings 7, 5, 3, 1 wide, a row each, from
     # ROOF_Y 26 to 29
-    roof: {style: hip, flush: yes, steep: no, solid: yes, topped with: [spruce fence]}   # TOP_Y 30: the finial
+    roof: {style: hip, flush: yes, steep: no, solid: yes, topped with: [spruce fence], label: "Lookout roof: hip, deepslate tiles, spruce finial"}   # TOP_Y 30: the finial
     furniture:
       - bell, 2 from left, 2 from front, floor +4, lying left to right   # at MID, y 25, under the roof

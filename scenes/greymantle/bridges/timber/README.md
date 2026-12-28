@@ -6,8 +6,7 @@ were given, so **every size is an estimate** (a design proposal). It is written 
 three files here, each with its `.mason` twin rewritten by `to-mason` and a sidecar
 naming its pictures: `timber_bridge.mason.yaml` (the long span),
 `timber_bridge_short.mason.yaml` (the short span) and `timber_bridge_short_land.mason.yaml`
-(the short span over a dry gully). They replaced the Python `bridge_kit.py` and
-`timber_bridge.py`; each line's note names the constant of theirs it follows.
+(the short span over a dry gully). Each line's note names the size it follows.
 
     python -m blockrender.mason build scenes/greymantle/bridges/timber
 
@@ -26,7 +25,7 @@ number of piers (`piers: 2` or `piers: 0`) change.
 ## Frame and levels
 
 x runs along the bridge, y is up, z runs across the deck. The deck's front-left corner is
-at x 5, z 5 of the site (the old scripts' frame moved 5 along x and 5 across). The river or
+at x 5, z 5 of the site. The river or
 gully runs along z, across the whole site; the banks run on to the site's edges.
 
 - Water surface at y = 0 (3 deep, gravel bed); bank grass top at y = 3.
@@ -40,8 +39,7 @@ gully runs along z, across the whole site; the banks run on to the site's edges.
   middle stringer log (y = 2) over the open span, between the two truss sides.
 - **One long sill log** on each truss side: a horizontal stripped-spruce log at y = 2
   runs continuously along the bottom of the whole bridge (resting on the abutments and
-  pier caps); the posts stand on the deck's edge row (the old Python dropped them one row
-  to the sill).
+  pier caps); the posts stand on the deck's edge row.
 - **Deck edge under the fences**: between the posts the y = 3 row at each edge is the
   same spruce planks as the deck floor, so the floor runs out to the side.
 - **Truss sides**: seen from outside, the side reads bottom to top as the sill log, the
@@ -56,7 +54,7 @@ gully runs along z, across the whole site; the banks run on to the site's edges.
 - **Roof**: dark-oak stair gable, ridge along the bridge, dark-oak plank ridge with a slab
   cap; 1-block eaves on both sides and a 1-block hood past each portal.
 - **Portals**: a 3 x 3 opening with braced upper corners under a dark-oak lintel, the
-  gable over it open (the old Python filled it with spruce planks).
+  gable over it open.
 
 ## Stone
 
@@ -96,7 +94,7 @@ ends; the long span's piers stand on the ground.
 - `timber_bridge_short_iso.png`, `timber_bridge_short_side.png`, `timber_bridge_short_land.png`
 - `timber_bridge_long_iso.png`, `timber_bridge_long_side.png`
 
-Each label quotes the line of the file it shows.
+Each label is the caption a line gives with `label "..."`, or one Mason makes from the line.
 
 ## Open (not done in this concept)
 

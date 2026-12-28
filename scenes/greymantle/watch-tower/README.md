@@ -7,8 +7,8 @@ deepslate tile roof, spruce and dark oak timber). It is written in Mason:
 `watch_tower.mason.yaml` is the source (each line's note names the size it
 follows), `watch_tower.mason` its twin, rewritten with
 `python -m blockrender.mason to-mason watch-tower/watch_tower.mason.yaml -o watch-tower/watch_tower.mason`,
-and `watch_tower.mason.toml` names its pictures. It replaced the Python
-`watch_tower.py` and `watch_tower_export.py`; the constants below are theirs.
+and `watch_tower.mason.toml` names its pictures. The constants below are
+the names its notes use.
 
 This is a **design proposal**: the brief was a watch tower or sentry outpost
 with no sizes, so every number except the plot and the roof posts' height

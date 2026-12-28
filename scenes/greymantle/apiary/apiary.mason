@@ -6,8 +6,7 @@
 # of the beekeeper's stone lean-to (a cauldron, a chest, barrels, a honey
 # block and a bench under a spruce roof high at its open front); flower
 # beds, tall flowers and flowering azaleas. Sources: the names are the
-# constants of the Python script this file replaced (apiary.py: the hive
-# stack, the flowers, the 2 x 6 hives under the gable, the fence meeting
+# design's constants (the hive stack, the flowers, the 2 x 6 hives under the gable, the fence meeting
 # the lean-to and its roof tall at the front are USER, every other size an
 # estimate); its plot frame, y 0 the walking level.
 # Written from apiary.mason.yaml by `python -m blockrender.mason to-mason`.
@@ -19,7 +18,7 @@ yard: grass, dirt path to the door, gravel lane 2 wide, fence to the lean-to, ga
 # the keeper's walks (dirt path, a block wide): WALK_Z 5 and 8 over x 5..12 joined at the gable
 # ends (LOOP_END_X 5 and 12), the ring round the hives; x 7 from the ring to the back (PATH_BACK_Z
 # 10) and along z 10 to the lean-to (x 4)
-paths: 1 wide, dirt path, starting at 5 from left and 5 from front, then 7 to the right, then 3 to the back, then 7 to the left, then 2 to the front, starting at 7 from left and 4 from front, then 1 to the back, starting at 7 from left and 9 from front, then 1 to the back, then 3 to the left
+paths: 1 wide, dirt path, starting at 5 from left and 5 from front, then 7 to the right, then 3 to the back, then 7 to the left, then 2 to the front, starting at 7 from left and 4 from front, then 1 to the back, starting at 7 from left and 9 from front, then 1 to the back, then 3 to the left, label "Keeper's walk round the hives: dirt path"
 # GATE_LANTERNS x 6 and 8 on the front fence, CORNER_LANTERN (13, 11): lantern posts of the fence,
 # LANTERN_POST_H 2
 lantern posts: at 6 and 8 from left, at 2 from front, spruce fence
@@ -50,22 +49,22 @@ flowers: 7 from left, 12 from front, 7 wide, 2 deep, 2 each, dandelion, poppy, c
 
 # POST_X 5 and 12, POST_Z 4 and 9: the shelter's posts at its corners
 at: 5 from left, 4 from front
-box: 8 wide, 6 deep, 5 tall          # POST_H 4: posts y 0..3, the beam ring at BEAM_Y 4 on top
+box: 8 wide, 6 deep, 5 tall, label "Honeycomb building: 8 x 6, open on posts"   # POST_H 4: posts y 0..3, the beam ring at BEAM_Y 4 on top
 # open on every side; the beam ring the beam role (dark oak), over posts of another wood
-walls: open, dark oak log beam
+walls: open, dark oak log beam, label "Walls: open on every side"
 # POST spruce logs y 1..3 on a stone brick pier (PIER_H 1) at y 0
-corners: spruce logs on stone bricks
+corners: spruce logs on stone bricks, label "Spruce log posts on stone brick piers"
 # ROOF 'gable', ROOF_PITCH 1, no overhang: eaves at EAVE_Y 5 on the beams, ridge rows z 6 and 7
 # at RIDGE_Y 7
-roof: gable, flush, not steep
+roof: gable, flush, not steep, label "Roof: double-sided gable, deepslate tiles"
 
 # LEANTO x 2..6, z 11..13; LEANTO_BACK_H 2: the back wall y 0..1
-lean-to box: 5 wide, 3 deep, 2 tall
+lean-to box: 5 wide, 3 deep, 2 tall, label "Apiary shed: open at the front"
 lean-to at: 2 from left, 11 from front
 # stone-brick back and side walls on a cobblestone row (the theme's, weathered), the front open
-lean-to walls: open at the front
+lean-to walls: open at the front, label "Apiary shed, open at the front"
 lean-to corners: stone bricks        # the walls run round the corners: no posts
 lean-to floor: dirt path             # the lean-to's floor is the path's
 # LEANTO_ROOF timber stairs, LEANTO_SLOPE '-z': y 4 at the open front (z 11) to y 2 over the
 # back wall, a row a block (the theme's steep)
-lean-to roof: shed, spruce, flush, high at the front
+lean-to roof: shed, spruce, flush, high at the front, label "Shed roof: spruce, high at the front"

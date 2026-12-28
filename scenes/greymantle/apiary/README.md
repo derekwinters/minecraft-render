@@ -6,9 +6,8 @@ roof, deepslate tile roof), on one 16 x 16 plot. It is written in Mason:
 `apiary.mason.yaml` is the source (each line's note names the size it
 follows), `apiary.mason` its twin, rewritten with
 `python -m blockrender.mason to-mason apiary/apiary.mason.yaml -o apiary/apiary.mason`,
-and `apiary.mason.toml` names its pictures and cuts. It replaced the
-Python `apiary.py`, `apiary_export.py` and `test_apiary.py`; the
-constants below are theirs.
+and `apiary.mason.toml` names its pictures, cuts and the labels of its
+hives and flower beds. The constants below are the names its notes use.
 
 A beekeeper's area: hives over campfires and carpet, with flowers round
 them. Each hive stands on a stack (a campfire, a carpet laid on it, the hive
