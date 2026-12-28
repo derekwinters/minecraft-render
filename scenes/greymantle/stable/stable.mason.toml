@@ -14,6 +14,8 @@ plan_ground = "stable_plan"
 # the module's own frame (16 x 32: the range on the back edge, the paddock toward the front); walking level Y 93
 [placement]
 offset = [0, 93, 0]
+box = {x = [0, 13], z = [0, 29]}   # the 3D files hold the module's own 14 x 30, not its neighbours' strips
+cut = [{x = [11, 13], y = [-1, -1], z = [27, 29]}]   # nor the ground under the corner tower's footprint
 note = """
 MODULE FRAME: X and Z count from the module's own corner (16 wide, 32 deep: the range on its
 back edge, the paddock in front of it). Ward 1 sets it on plots (0, 0) + (1, 0), mirrored in its

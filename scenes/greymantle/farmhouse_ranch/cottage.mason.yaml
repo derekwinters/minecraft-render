@@ -35,7 +35,7 @@ things:
 vault: 6 deep
 chest walls:
   - left 4 to 11
-  - back 4 to 11, frames holding potato, beetroot, wheat, carrot, wheat seeds, beetroot seeds
+  - back 4 to 11, frames holding potato, beetroot, wheat, carrot, wheat seeds, beetroot seeds, strip frames holding sugar, pumpkin seeds, paper
   - right 5 to 12, frames holding feather, egg, wool white, leather, raw chicken, raw meat
   - front 3 to 8
 chest spine: 5 from left, 5 to 12 from front
@@ -61,6 +61,55 @@ blocks:
   - hay block at 10 -6 -2 to 10 -5 -2, axis y
   # the hearth opens to the left only: a brick cheek on its front side, up to the ceiling
   - bricks at 5 1 2 to 5 4 2
+  # over the drop-off's hoppers a composter, a hopper and a barrel stacked, and the tools hung on
+  # frames round the corner
+  - composter at 8 -5 -5, fill compost, level 3
+  - composter at 10 -5 -5, fill compost, level 3
+  - hopper at 8 -4 -5, facing down
+  - hopper at 10 -4 -5, facing down
+  - barrel at 8 -3 -5
+  - barrel at 10 -3 -5
+  - item frame at 9 -6 -3, wall +x, item shears
+  - item frame at 9 -5 -3, wall +x, item wheat
+  - item frame at 9 -4 -5, wall -z, item bone_meal
+  - item frame at 10 -4 -3, wall +x, item axe
+  - item frame at 10 -4 -2, wall +x, item pickaxe
+  - item frame at 10 -3 -3, wall +x, item shovel
+  - item frame at 10 -3 -2, wall +x, item hoe
+  # the front pickets stop a block short of the lane's corners
+  - air at -2 0 -4
+  - air at 9 0 -4
+  # the porch: oak steps 2 wide down to the path, its railing and posts either side of them, a
+  # bench and a hanging lantern at each end, its roof a block out past the walls each side
+  - oak stairs at 3 0 -3 to 4 0 -3, facing back
+  - air at 3 1 -2 to 3 3 -2
+  - oak fence at 2 1 -2 to 2 3 -2
+  - oak stairs at 1 1 -1, facing back
+  - oak stairs at 6 1 -1, facing back
+  - lantern at 1 3 -1, hanging
+  - lantern at 6 3 -1, hanging
+  - dark oak stairs at -1 4 -2, facing back
+  - dark oak stairs at 8 4 -2, facing back
+  - dark oak stairs at -1 5 -1, facing back
+  - dark oak stairs at 8 5 -1, facing back
+  # no step at the back door: it opens onto the yard
+  - air at 4 0 6
+  # the back window over the stair's foot, its sill, and a frame of wheat on the barrel
+  - glass pane at 3 2 5 to 3 3 5
+  - oak slab at 3 1 6, half top
+  - item frame at 3 2 4, wall -y, item wheat
+  # the stair's top step in the upper floor
+  - spruce stairs at 5 5 4, facing right
+  # a pot of flowers under each dormer's window, and each dormer's little gable carried back to
+  # the main roof
+  - flower pot at 1 6 0, plant red_tulip
+  - flower pot at 6 6 0, plant cornflower
+  - dark oak stairs at 0 9 1, facing right
+  - dark oak planks at 1 9 1
+  - dark oak stairs at 2 9 1, facing left
+  - dark oak stairs at 5 9 1, facing right
+  - dark oak planks at 6 9 1
+  - dark oak stairs at 7 9 1, facing left
 
 buildings:
   - name: house
@@ -86,20 +135,24 @@ buildings:
       deep: 2
       block: birch
       roofed: with dark oak
+      steep: yes
       posts: 4
       railed: oak
-    # D1_WIN_*: 2 rows; the back's at x 7 and 10 (step 120); the stairs' landing closes the left's
-    # back one and the back's at x 5
+    # D1_WIN_*: 2 rows; the back's at x 5 and 10 (the one at x 7, over the stairs, a block line);
+    # the sides' a pair at z 8..9, the stairs' landing closing the left's back one; upstairs the
+    # gables' pair on the floor of the knee wall
     windows:
       per wall: 2
       tall: 2
       back: [1, 6]
-      left: [3]
-      right: [3]
+      left: [2]
+      right: [2]
+      wide on each side: 2
       left upstairs: [2]
       right upstairs: [2]
       wide upstairs: 2
       tall upstairs: 2
+      up upstairs: 0
       shutters: oak at the front     # D1 trim: open oak shutters beside the front windows
       sills: oak slab at the sides and back
     # D1_ROOF_BASE: 45 degrees, ridge side to side at y 10
@@ -128,8 +181,7 @@ buildings:
       - blue bed, 2 from left, 0 from front, facing right, upstairs
       - red bed, 4 from left, 0 from front, facing right, upstairs
       - red carpet, 0 from left, 1 from front, 6 long, upstairs
-      - dark oak slab, 0 from left, 2 from front, upstairs
-      - candle, 0 from left, 2 from front, floor +1, lit, upstairs
+      - counter, dark oak slab, 0 from left, 2 from front, topped with candle, upstairs
       - oak fence, 1 from left, 2 from front, 3 long, upstairs
       - bookshelf, 0 from left, 3 from front, upstairs
       - lantern, 2 from left, 1 from front, upstairs

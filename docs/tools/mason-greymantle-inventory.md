@@ -139,7 +139,7 @@ too: its fence runs to the lean-to (`fence to the lean-to`, step 66),
 whose roof rises to its open front (`high at the front`, step 66b).
 
 Steps 68 to 72 closed five gaps found in those modules: a yard set in
-from the site's edge with no lane (the stable has no lane of its own), a
+from the site's edge with no lane (the stable's paddock fence), a
 gate at a place and width of its own (#207: the stable's pair, the
 apiary's off the middle), a roof flush at some sides only (#208: the
 stable, the butcher's shop, the watch tower's shed), posts on piers under

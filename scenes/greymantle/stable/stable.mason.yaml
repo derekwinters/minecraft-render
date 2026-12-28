@@ -9,12 +9,13 @@
 theme: greymantle
 site: 1x2 chunks                     # the module: plots (0, 0) + (1, 0), 16 x 32
 # the paddock: the fence role (oak) on the usable edge, z 2 and x 2, into the range's corner; the
-# gate pair at x 9..10 (gate_x); no lane: the border round the module is the ward's, grass on the
-# stable's own
+# gate pair at x 9..10 (gate_x); the ward's gravel lane along the front and left, outside the fence
 yard:
   block: grass
   worn: coarse dirt                  # trodden patches across the paddock
+  lane: {block: gravel, wide: 2, along: front and left}
   in from the edge: 2
+  clear: {wide: 2, along: right and back}   # the strips the ward's neighbours stand on
   fence: {block: oak, along: front and left}
   gate: 2 wide
   left: 9
@@ -27,7 +28,7 @@ trees:
   - {kind: oak, left: 10, front: 9, seed: 5}
 # the paddock, x z from the module's front-left corner: a hay rack under a slab roof at the front,
 # a trough of water cauldrons on the right, a lantern on the fence's corner post, three horses out
-lantern posts: {left: [2], front: [2]}
+lantern posts: {left: [2], front: [2], high: 1}   # the fence's corner post, a lantern on it
 things:
   - hay rack, spruce, 4 from left, 3 from front, 5 long
   - water cauldron, 13 from left, 14 from front, 3 deep
@@ -37,9 +38,11 @@ things:
 # one-off blocks no word says, x y z from the range's front-left corner (the module's 2 23)
 blocks:
   - coarse dirt at 1 -1 -2 to 11 -1 -1          # the apron trodden bare in front of the stalls
+  - coarse dirt at 10 -1 -9 to 10 -1 -8         # trodden beside the trough
   - dark oak door at 1 0 0, facing front, half lower, hinge left   # the tack room's door, in the open front
   - dark oak door at 1 1 0, facing front, half upper, hinge left
   - spruce fence gate at 0 4 2, facing left     # the loft's hay door in the left gable
+  - air at 0 5 2                                # the hay door open above the gate
 
 buildings:
   - name: house
@@ -48,11 +51,12 @@ buildings:
     # above it
     box: {wide: 12, deep: 5, tall: 3, tall upstairs: 1}
     storeys: 2                       # the stalls and the hay loft
-    # the open timber front: timber posts at x 4, 7, 10 (the partition and the stall dividers) and
-    # the timber lintel at y 2
+    # the open timber front: timber posts at x 4, 7, 10 (the partition and the stall dividers),
+    # the timber lintel at y 2 and the loft's front boarded over it
     walls:
       open: at the front
       posts: {block: spruce log, every: 3, where: from the right in the open front}
+      boarded above: spruce planks
     corners: stone bricks            # the end walls run round the corners: no posts
     floor: {block: smooth stone, upstairs: spruce, inside the walls: yes}   # paving; the loft's timber planks
     # a small window per stall in the back wall over its first block, x 5, 8, 11 (step 120), y 1

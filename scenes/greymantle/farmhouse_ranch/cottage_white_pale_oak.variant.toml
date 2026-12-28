@@ -7,6 +7,19 @@ swap = { "stripped spruce log" = "stripped pale oak log", "spruce planks" = "pal
 title = "Farmhouse cottage, white pale oak"
 name = "farmhouse_cottage_white_pale_oak"
 
+# the boxes with swaps of their own, x y z in the plot's frame
+[[within]]                     # the vault's ceiling boards under the kitchen stay spruce
+box = { x = [5, 10], y = [-1, -1], z = [7, 10] }
+swap = {}
+
+[[within]]                     # the kitchen's counter and stools: pale oak, not the roof's dark oak
+box = { x = [5, 7], y = [1, 1], z = [8, 9] }
+swap = { "dark oak planks" = "pale oak planks" }
+
+[[within]]                     # the reading corner's table upstairs
+box = { x = [5, 5], y = [6, 6], z = [9, 9] }
+swap = { "dark oak planks" = "pale oak planks" }
+
 [files]                        # the pictures' file names on the module page
 iso = "cottage_kit_a_iso_front"
 rear = "cottage_kit_a_iso_rear"
