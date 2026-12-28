@@ -1118,14 +1118,14 @@ The comparison at the same scale is `out/bank_small_vs_large.png`.
 
 ### Apiary (`scenes/greymantle/apiary/`)
 
-A proposal for a beekeeper's yard on one plot, greymantle style (castlekit roles
-and Canvas). These are set (USER): the hive stack (campfire, carpet on it,
+A proposal for a beekeeper's yard on one plot, greymantle style, written in Mason
+(`apiary.mason.yaml`). These are set (USER): the hive stack (campfire, carpet on it,
 hive on the carpet) and the flowers round the hives; 12 hives in two
 back-to-back rows of six under a small double-sided tile gable, one block
 east of centre; a spruce fence that runs into the apiary shed and does not
 surround it; a walk all the way round the hives; and the shed's roof tall
 at the front, 4 high. Every other size is an ESTIMATE (see
-`scenes/greymantle/apiary/README.md` and the tagged constants in `apiary.py`).
+`scenes/greymantle/apiary/README.md` and the notes on each line of `apiary.mason.yaml`).
 
 | Item | Value |
 |---|---|
@@ -1138,7 +1138,7 @@ at the front, 4 high. Every other size is an ESTIMATE (see
 | Planting | tall flowers: lilac (3, 3), peony (12, 3), rose bush (12, 10), peony in the back bed (13, 13); flowering azaleas at x 6 and 8 inside the gate; every other free grass cell a flower, two of a kind: all twelve kinds inside the fence (dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, four tulips, lily of the valley, torchflower), and a back bed outside it beside the lean-to (x 7..13, z 12..13); 45 short flowers |
 | Apiary shed (lean-to) | x 2..6, z 11..13 in the back-left corner: stone-brick back and side walls on a cobblestone row, open front facing the yard, spruce stair roof tall at the front: y 4 over the open front (z 11, 4 clear; USER) falling to y 2 over the back wall (z 13, 2 high); water cauldron, chest, two barrels, honey block, spruce-stair bench, hanging lantern |
 | Site | not chosen yet (USER, Dec 2026); fits any 16 x 16 ward plot (ground Y 92, walking level Y 93, entrance on the plot's north/lane side); the 3D files are in the plot frame, paste corner = the plot's north-west corner X, Y 92, Z once a site is picked |
-| Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 526 blocks incl. the ground |
+| Files | renders `out/apiary_*.png`, `out/apiary_3d/apiary.litematic`, `.nbt`, `.obj`/`.mtl`, `_viewer.html`, placement note; 529 blocks incl. the ground |
 
 ### Barracks (`scenes/greymantle/barracks/`)
 

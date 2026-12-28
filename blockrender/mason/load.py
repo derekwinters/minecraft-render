@@ -39,9 +39,12 @@ LOADERS = {'.mason': compile_file,       # ending -> function(path) -> Build
            '.mason.yaml': compile_file,  # Mason's YAML form (yaml_form.py)
            '.mason.yml': compile_file}
 
-KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'scale', 'labels', 'compare',
-        'placement', 'match'}
-COMPARE_KEYS = {'python', 'label', 'title', 'camera', 'gap', 'underground'}
+KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'scale', 'front_scale', 'labels', 'compare',
+        'placement', 'match', 'files', 'cuts'}
+COMPARE_KEYS = {'python', 'mason', 'label', 'mine', 'title', 'camera', 'gap', 'underground'}
+CUT_KEYS = {'camera', 'clip', 'title', 'labels'}
+CAMERAS = ('iso front-left', 'iso front-right', 'iso back-left', 'iso back-right', 'ortho front', 'ortho back',
+           'ortho left', 'ortho right', 'ortho top')
 LABEL_KEYS = {'text', 'at', 'side', 'views'}
 NUMBERED = re.compile(r'^([a-z]+?)(\d+)(b?)_(.+)$')   # 'step11b_shed_roof': kind, number, b, what
 
@@ -105,9 +108,12 @@ class Settings:
     focus: str = ''             # 'theme': only the lines a theme gave, and the pair beside its parent
     builds_on: str | None = None   # the file it builds on: only its new lines are labelled
     scale: float | None = None  # px per block in the isometric views (default: fit the canvas)
+    front_scale: float | None = None   # px per block in the front elevation (default: fit the canvas)
     labels: list = field(default_factory=list)   # extra labels: {text, at, side, views}
-    compare: dict | None = None # {python: 'file.py:function', label, title, camera, gap, underground}
-    placement: dict = field(default_factory=dict)   # {offset: [x, y, z], rotate: 0..3, mirror_x}
+    compare: dict | None = None # {python: 'file.py:function' or mason: 'other.mason', label, mine, title, camera, gap, underground}
+    files: dict = field(default_factory=dict)   # {view: output stem}: out/<stem>.png in place of out/<name>_<view>.png
+    cuts: dict = field(default_factory=dict)    # {view: {camera, clip, title, labels}}: views of the file's own
+    placement: dict = field(default_factory=dict)   # {offset: [x, y, z], rotate: 0..3, mirror_x, note}
     sidecars: list = field(default_factory=list)    # the TOML files read, nearest last
 
 
@@ -135,10 +141,24 @@ def _read(path):
         raise MasonError(f'{path}: unknown key {bad[0]!r} (known: {", ".join(sorted(KEYS))})')
     if 'compare' in data:
         bad = sorted(set(data['compare']) - COMPARE_KEYS)
-        if bad or 'python' not in data['compare']:
-            raise MasonError(f"{path}: compare needs python = 'file.py:function'"
+        if bad or ('python' in data['compare']) == ('mason' in data['compare']):
+            raise MasonError(f"{path}: compare needs python = 'file.py:function' or mason = 'other.mason'"
                              + (f'; unknown key {bad[0]!r}' if bad else ''))
         data['compare'] = dict(data['compare'], folder=os.path.dirname(os.path.abspath(path)))
+    for view, stem_ in data.get('files', {}).items():
+        if not isinstance(stem_, str) or not re.fullmatch(r'[A-Za-z0-9_.-]+', stem_):
+            raise MasonError(f"{path}: files maps a view to the name of its picture, like files = "
+                             f"{{rear = 'house_iso_rear'}} (out/house_iso_rear.png): {view!r} = {stem_!r}")
+    for view, cut in data.get('cuts', {}).items():
+        bad = sorted(set(cut) - CUT_KEYS)
+        if bad or cut.get('camera') not in CAMERAS or not re.fullmatch(r'[a-z0-9_]+', view):
+            raise MasonError(f"{path}: a cut is [cuts.<name>] with camera = one of {', '.join(CAMERAS)}, "
+                             f"clip = {{x = [lo, hi], ...}}, title and labels"
+                             + (f'; unknown key {bad[0]!r}' if bad else ''))
+        for axis, span in cut.get('clip', {}).items():
+            if axis not in ('x', 'y', 'z') or len(span) != 2:
+                raise MasonError(f"{path}: a cut's clip is {{x = [lo, hi], y = [lo, hi], z = [lo, hi]}}, each "
+                                 f"end a number or '' for none")
     for lb in data.get('labels', []):
         if set(lb) - LABEL_KEYS or 'text' not in lb or len(lb.get('at', ())) != 3:
             raise MasonError(f"{path}: a label is {{text = '...', at = [x, y, z], side = 'left', views = ['iso']}}")

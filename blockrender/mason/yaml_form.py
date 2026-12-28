@@ -48,7 +48,7 @@ import textwrap
 
 from .reading import MasonError, _err, _hint
 from .theme import LOOKS
-from .words import LINE_OF, PART_OF, REPEATS, SHARED, WORDS, _known, add, parse
+from .words import LINE_OF, PART_OF, REPEATS, SHARED, WORDS, _known, add, lower_outside_quotes, parse
 from .yaml_parts import PARTS, alias, example, keys as parts_of, split as split_parts
 from .yaml_subset import Mapping, Scalar, Sequence, YamlError, load
 
@@ -354,7 +354,20 @@ def _key_text(key):
 def mapping_text(src, word, node, written):
     """A mapping -> the text of its Mason line: its parts (yaml_parts.PARTS)
     in the order the mapping says them, or for a mapping of the short
-    forms' keys (FORMS), what that form makes of them."""
+    forms' keys (FORMS), what that form makes of them. A `label:` key, which
+    any mapping may have, is the line's `label "..."`: the picture's caption."""
+    label = [(k, v) for k, v in node.items if _key_text(k) == 'label']
+    if label:
+        k, v = label[0]
+        if not isinstance(v, Scalar) or not v.text.strip() or '"' in v.text:
+            _err(src, k.line, "'label:' is the caption the pictures give the part, like 'label: Guard room door'")
+        rest = Mapping(node.line, [(a, b) for a, b in node.items if _key_text(a) != 'label'])
+        text = _mapping_text(src, word, rest, written) if rest.items else ''
+        return f'{text}, label "{v.text.strip()}"' if text else f'label "{v.text.strip()}"'
+    return _mapping_text(src, word, node, written)
+
+
+def _mapping_text(src, word, node, written):
     new, old = parts_of(word), FORMS[word][1] if word in FORMS else ()
     for k, _ in node.items:                           # 'width:' is 'wide:', a door's 'side:' its 'wall:'
         if (meant := alias(word, _key_text(k), [*new, *old])):
@@ -506,7 +519,7 @@ def _value(src, word, node, written):
     if isinstance(node, Sequence):
         _err(src, node.line, f"'{written}:' takes one value: a list is for a word said more than once, "
                              f"like a second set of towers ({', '.join(REPEATS)})")
-    return node.line, node.text.strip().lower()
+    return node.line, lower_outside_quotes(node.text.strip())
 
 
 def _building(src, facts, node, name, top=False):
@@ -658,12 +671,24 @@ def _folded(key, said, indent):
     return [f'{key}: >'] + ['  ' + l for l in lines]
 
 
-def _value_rows(key, word, said, indent):
+def _value_rows(key, word, said, indent, label=''):
     """A word's value -> its YAML lines, the first starting '{key}:': its
     parts as a mapping (yaml_parts), on one line when that fits and
     nothing in it is a mapping or a list of them, else a part a line; a
     value of one part (or one that doesn't split) as it is, folded under
-    the key when too long for its line."""
+    the key when too long for its line. A line's `label` is the mapping's
+    `label:` key, after its parts (or, for a line of no parts, in its text)."""
+    if label:
+        pairs = split_parts(word, said)
+        if not pairs:
+            return _value_rows(key, word, f'{said}, label "{label}"', indent)
+        rows = _value_rows(key, word, said, indent)
+        if len(rows) == 1 and rows[0].endswith('}') and indent + len(rows[0]) + len(label) + 11 <= FLOW:
+            return [rows[0][:-1] + ', label: "' + label + '"}']
+        if len(rows) == 1:                             # one row: its parts a line, then the label
+            rows = [f'{key}:'] + ['  ' + r for k, v in pairs for r in
+                                  _part_rows(k, v, indent + 2, k in {p.key for p in PARTS[word] if p.group})]
+        return rows + [f'  label: {_yaml_scalar(label)}']
     if word == 'swap' and _swap_map(said):
         return [f'{key}: {_swap_map(said)}']
     pairs = split_parts(word, said)
@@ -744,26 +769,26 @@ def to_yaml(text, src='<text>'):
     top, entries = [], []
     for name, mine in facts.items():
         keys = {}                                     # the word as written -> its (line, value)s, in order
-        for key, (n, _, said, written) in sorted(mine.items(), key=lambda kv: kv[1][0]):
+        for key, (n, _, said, written, *label) in sorted(mine.items(), key=lambda kv: kv[1][0]):
             bare = written[len(name) + 1:] if name else written
-            keys.setdefault(bare, []).append((n, said))
+            keys.setdefault(bare, []).append((n, said, label[0] if label else ''))
         rows = []
         for bare, values in keys.items():
             into = top if not name and _known(bare) in SHARED else rows
-            n, said = values[0]
+            n, said, label = values[0]
             at = 0 if into is top else 4                 # the key's column
-            for v_n, _ in values:
+            for v_n, _, _ in values:
                 into += [([c], '') for c in _wrapped(over.get(v_n, []), at)]
             word = LINE_OF.get(_known(bare), _known(bare))
             if len(values) > 1:                          # a word said again: a list, an item each
                 into.append(([f'{bare}:'], ''))
-                for v_n, v in values:
-                    item = _value_rows('', word, v, at + 4)
+                for v_n, v, v_label in values:
+                    item = _value_rows('', word, v, at + 4, v_label)
                     item = [item[0].removeprefix(': ')] + item[1:] if item[0].startswith(': ') else \
                         [r[2:] for r in item[1:]]       # ':' and its parts under it: the parts, a level up
                     into.append((item, note(v_n), '  - ', '    '))
             else:
-                into.append((_value_rows(bare, word, said, at), note(n)))
+                into.append((_value_rows(bare, word, said, at, label), note(n)))
         if rows or name:
             entries.append([([f'name: {_yaml_scalar(name or "house")}'], '')] + rows)
     out = notes + [x for row in top for x in _row(row, '')]

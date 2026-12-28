@@ -19,25 +19,38 @@ class MasonCap(unittest.TestCase):
         b = load(path)
         return b, {v.name: v for v in plan(b, settings(path))}
 
-    def test_a_busy_building_keeps_each_view_under_the_cap(self):
-        for name, folder in (('tavern', 'tavern'), ('butcher', 'butcher'), ('watch_tower', 'watch-tower')):
+    def test_every_view_keeps_under_the_cap(self):
+        # one caption a part: even the watch tower, the busiest, stays in 2 x CAP_SIDE rows
+        for name, folder in (('tavern', 'tavern'), ('butcher', 'butcher'), ('watch_tower', 'watch-tower'),
+                             ('apiary', 'apiary')):
             b, views = self.views(name, folder)
-            for n in ('iso', 'front'):
-                self.assertLessEqual(len(views[n].labels), 2 * tidy.CAP_SIDE, (name, n))
+            for n, v in views.items():
+                if not v.make:
+                    self.assertLessEqual(len(v.labels), 2 * tidy.CAP_SIDE, (name, n))
 
-    def test_no_part_is_lost_and_the_iso_keeps_its_key_parts(self):
+    def test_the_iso_keeps_its_key_parts(self):
         from unittest import mock
         path = os.path.join(GREY, 'tavern', 'tavern.mason')
-        with mock.patch('blockrender.mason.pictures.arrange', lambda b, views: views):
+        with mock.patch('blockrender.mason.pictures.arrange', lambda b, views, given=(): views):
             b = load(path)
             raw = {v.name: v for v in plan(b, settings(path))}
         b, views = self.views('tavern', 'tavern')
-        parts = lambda vs: {tidy.part(b, lb) for n in ('iso', 'front') for lb in vs[n].labels}
-        self.assertEqual(parts(raw), parts(views))               # each part still in one view or both
-        iso_parts = {tidy.part(b, lb) for lb in views['iso'].labels}
-        self.assertTrue({'site', 'box', 'door'} <= iso_parts)
-        self.assertNotIn('windows', iso_parts)                   # handed to the front, which shows it face on
-        self.assertIn('windows', {tidy.part(b, lb) for lb in views['front'].labels})
+        part = {lb.text: w for n in ('iso', 'front') for w, g in tidy.groups(b, raw[n].labels) for lb in g}
+        parts = lambda labs: {part.get(lb.text.split('; ')[0]) for lb in labs}   # noqa: E731
+        drawn = parts(views['iso'].labels) | parts(views['front'].labels)
+        self.assertLessEqual(drawn, set(part.values()))                # a caption of a part the views had
+        self.assertTrue({'site', 'box', 'door'} <= parts(views['iso'].labels))
+
+    def test_a_crowd_of_points_keeps_three_leaders(self):
+        # the watch tower's gate: the door, the yard, the gate, the batter and the lantern posts all
+        # point within a few blocks of each other; the site, the box and the door always stay
+        cam = iso('front-left')
+        pairs = [('door', L('Door', (10.5, 0.5, 7))), ('yard', L('Yard', (10.5, 0, 6))),
+                 ('yard', L('Gate', (10.5, 0.5, 6.5))), ('walls', L('Battered', (10, 1, 6.5))),
+                 ('lantern posts', L('Lantern posts', (10.5, 1.5, 6)))]
+        rank = {'Door': 0, 'Yard': 1, 'Gate': 2, 'Battered': 2, 'Lantern posts': 1}
+        kept = [lb.text for _, lb in tidy.uncrowd(pairs, cam, rank)]
+        self.assertEqual(kept, ['Door', 'Yard', 'Lantern posts'])   # the labels worked out go first
 
     def test_cap_hands_parts_across_in_order(self):
         def g(word, n=1):

@@ -83,6 +83,18 @@ def read_walls(src, n, value):
     the upper floor) or None; the posts: (their block, every how many,
     upstairs only) or None)."""
     opened, value = _open(src, n, value)
+    extra, rest = {}, []
+    for p in _phrases(value):                           # an open wall's braces and tie beams
+        if m := re.fullmatch(r'braced(?: with (.+))?|(?:with )?(?:(.+?) )?braces', p):
+            extra['braces'] = _block(src, n, m[1] or m[2]) if (m[1] or m[2]) else 'yes'
+        elif re.fullmatch(r'(?:with )?tie ?beams?(?: over the posts)?', p):
+            extra['ties'] = True
+        else:
+            rest.append(p)
+    value = ', '.join(rest)
+    if extra and not opened:
+        _err(src, n, "braces and tie beams go with open walls, on their posts: write it like 'walls: open, "
+                     "dark oak log beam, spruce log posts every 4, braced with spruce, tie beams'")
     if not opened:                                      # 'stripped spruce log plate': a wall plate, the band at the top
         value = ', '.join(re.sub(r'^(?:an? |the )?(?:wall )?(?:(.+?) (?:wall )?plates?|plates? of (.+?))$',
                                  lambda m: f'{m[1] or m[2]} band at the top', p) for p in _phrases(value))
@@ -107,8 +119,8 @@ def read_walls(src, n, value):
     post = r'(?:posts?|battens?|studs?)'
     marks = {'posts': rf'(?:an? )?(?:(.+?) {post}|{post} of (.+?))( upstairs)? every (\d+)(?: blocks?)?( upstairs)?'
                       rf'(?: (?:in|at|on|along) (?:the )?(?:open )?([a-z+]+?)(?: walls?| sides?)?)?',
-             'band': r'(?:an? )?(?:(.+?) band|band of (.+?))(?: (\d+)(?: blocks?| rows?)? (?:high|tall))? (at|under|below) '
-                     r'(?:the (?:upper|upstairs|first) floor|(every|each) floor)',
+             'band': r'(?:an? )?(?:(.+?) band|band of (.+?))(?: (\d+)(?: blocks?| rows?)? (?:high|tall))? (at the top of|at|under|below) '
+                     r'(?:the (?:upper|upstairs|first) floor|(every|each) floor( between (?:the )?storeys)?)',
              'setback band': r'(?:an? )?(.+?) bands? (?:at|on|round) (?:every|each) set-?backs?(,? (?:with|on) (?:an? |its )?plinth)?',
              'crown': r'(?:an? )?(?:(.+?) band|band of (.+?))(?: (\d+)(?: blocks?| rows?)? (?:high|tall))? at the '
                       r'(?:top|head|eaves)(?: of the walls)?(?:,? on (?:an? )?(?:(.+?) )?(corbels?)(?: course)?)?',
@@ -188,7 +200,8 @@ def read_walls(src, n, value):
                 _err(src, n, f"'{p}' is extra: a house has one band so far")
             if m[3] and not int(m[3]):
                 _err(src, n, f"'{p}': a band is at least 1 high, like 'deepslate brick band 1 high at every floor'")
-            got['band'] = (_block(src, n, m[1] or m[2]), 'at' if m[4] == 'at' else 'under', bool(m[5]), int(m[3] or 0))
+            got['band'] = (_block(src, n, m[1] or m[2]), {'at': 'at', 'at the top of': 'top'}.get(m[4], 'under'),
+                           'between' if m[6] else bool(m[5]), int(m[3] or 0))
             continue
         if kind == 'panels':                            # 'panels recessed 1 between pilasters 3 wide'
             if 'panels' in got:
@@ -233,7 +246,7 @@ def read_walls(src, n, value):
     return (_block(src, n, got.get('walls')), foot, _block(src, n, got.get('upstairs')), weathered, got.get('band'),
             got.get('posts'), opened, not beamless, beam, crown, got.get('buttresses'), got.get('batter'),
             got.get('thick'), got.get('panels'), got.get('foot rows'),
-            got.get('band more') and (got['band more'][0], got['band more'][1] or bool(got.get('plinth'))))
+            got.get('band more') and (got['band more'][0], got['band more'][1] or bool(got.get('plinth'))), extra)
 
 
 def battered_rows(src, n, p, m):
@@ -245,7 +258,8 @@ def battered_rows(src, n, p, m):
 
 
 QUOINS = r'(?:long-short|long-and-short)(?: quoins?)?|quoins?|quoined'   # stones at the corners, long and short
-ALTERNATE = r'(?:(?:quoins? )?(?:on )?every other (?:row|course)|(?:in )?alternate (?:rows|courses))'   # the corner block a row in two
+ALTERNATE = r'(?:(?:quoins? )?(?:on )?every other (?:(\d+) )?(?:rows?|courses?)|(?:in )?alternate (?:rows|courses))'
+ABOVE_FOOT = r'(?:counted |courses )?(?:from|above) the (?:foot|base course)'   # quoins counted from the row over the foot   # the corner block a row in two
 QUOIN_ROWS = 2            # rows in a course of long and short quoins when the line gives none
 
 
@@ -259,8 +273,11 @@ def read_corners(src, n, value):
     value = re.sub(r'\blong and short\b', 'long-short', value)   # one part, not two
     out, value = _flag(src, n, value, STANDING_OUT)
     _no_stray_not(src, n, value, ['standing out'])
-    parts, got, quoins, rows = [], {}, None, None
+    parts, got, quoins, rows, above = [], {}, None, None, False
     for p in _phrases(value):
+        if re.fullmatch(ABOVE_FOOT, p):
+            above = True
+            continue
         if m := re.fullmatch(rf'(?:(.+?) )?(?:{QUOINS})(?: (\d+)(?: blocks?| rows?)? (?:high|tall))?', p):
             if quoins == 'long and short':
                 _err(src, n, f"'{p}': say the quoins once, like 'corners: polished diorite, quoins 3 high'")
@@ -274,6 +291,7 @@ def read_corners(src, n, value):
             if quoins == 'every other row':
                 _err(src, n, f"'{p}' is said twice")
             quoins = 'every other row'
+            rows = int(m[2]) if m[2] else rows                # 'every other 2 rows': 2 on, 2 off
             block = re.sub(r'(^| )quoins?$', '', m[1] or '')   # 'quoins every other row'
             if block:
                 parts.append(block)
@@ -307,15 +325,17 @@ def read_corners(src, n, value):
             parts.append(p)
     if got.get('pier') and out:
         _err(src, n, "corners standing out are pilasters from the ground: leave out the pier or 'standing out'")
-    if rows is not None and quoins != 'long and short':
-        _err(src, n, "a height is for a course of quoins: write it like 'corners: polished diorite, quoins 3 high'"
-             if quoins is None else "every other row is one row a course: leave out the height")
+    if rows is not None and quoins is None:
+        _err(src, n, "a height is for a course of quoins: write it like 'corners: polished diorite, quoins 3 high'")
+    if above and not quoins:
+        _err(src, n, "'from the foot' counts the quoins' courses: write it like 'corners: polished diorite, "
+                     "quoins 3 high, from the foot'")
     if quoins and (out or got.get('pier') or got.get('upstairs')):
         _err(src, n, "quoins are stones set in the walls' corners: leave out "
                      f"{'standing out' if out else 'the pier' if got.get('pier') else 'the block upstairs'}")
     if rows is not None and not rows:
         _err(src, n, "a course of quoins is a row high at least")
-    q = (quoins, 1 if quoins == 'every other row' else rows or QUOIN_ROWS) if quoins else None
+    q = (quoins, (rows or 1) if quoins == 'every other row' else rows or QUOIN_ROWS, above) if quoins else None
     return (_block(src, n, ', '.join(parts) or None), _block(src, n, got.get('upstairs')), bool(out),
             _block(src, n, got.get('pier')), q)
 
@@ -380,11 +400,16 @@ def dress_box(box, got, theme, fail):
     if q:                                               # stones in the walls' corners, not posts
         if box.corners in (box.walls, box.upstairs):
             fail('corners', "the quoins are the walls' block: name another, like 'corners: polished diorite, quoins'")
-        box.quoins, (box.quoin_way, box.quoin_rows), box.corners = box.corners, q, box.walls
+        box.quoins, (box.quoin_way, box.quoin_rows, above), box.corners = box.corners, q, box.walls
+        box.quoin_above = above
     box.upper_corners = box.upper_corners or ''
     box.band, box.band_at, box.band_every, box.band_high = said[4] or ('', '', False, 0)
     box.posts, box.posts_every, box.posts_up, box.posts_at, box.posts_from = said[5] or ('', 0, False, (), '')
     box.open, box.beam, box.beam_block = said[6], said[7], said[8] or ''
+    extra = said[16] if len(said) > 16 and said[16] else {}
+    box.braces, box.ties = extra.get('braces', ''), extra.get('ties', False)
+    if (box.braces or box.ties) and not box.beam:
+        fail('walls', "braces and tie beams stand under and on the beam: leave out 'no beam'")
     box.crown, box.crown_high, box.corbels = said[9] or ('', 0, '')
     box.corbels = box.walls if box.corbels is True else box.corbels or ''
     box.buttresses, box.buttress_every = said[10] or ('', 0)
@@ -414,7 +439,7 @@ def dress_box(box, got, theme, fail):
                  "there is no upper floor for the band: add 'storeys: 2'")
     if box.band_every and box.storeys < 2 and not box.lid:
         fail('walls', "there is no floor for the band: add 'storeys: 2', or a floor under the roof")
-    if box.band_at == 'at' and box.upstairs:
+    if box.band_at in ('at', 'top') and box.upstairs:
         fail('walls', "at the upper floor the walls are the beam under the walls upstairs: put the band "
                       "'under the upper floor'")
     blocks = (box.walls, box.foot, box.upstairs)
@@ -525,6 +550,48 @@ def open_walls(w, box):
                 for y in range(box.base, box.top):
                     if y not in beams:
                         w.put(x, y, z, box.posts)
+    if box.braces or box.ties:
+        brace_and_tie(w, box)
+
+
+def brace_and_tie(w, box):
+    """On the top storey's open walls: `braces`, an upside-down stair of that
+    wood (the posts' for 'yes') either side of each post and inside each
+    corner, in the row under the beam, its back to the post; `ties`, a beam
+    of the beam's block across the building over each pair of posts facing
+    each other along its long sides, a row over the beam."""
+    i = box.storeys - 1
+    b, top = box.storey_box(i), box.storey_base(i) + box.height_of(i) - 1
+    timber = box.posts or box.corners_of(i)
+    posts = post_cells(box, b) if box.posts else {}
+    if box.braces:
+        wood = (box.posts if box.braces == 'yes' else box.braces)
+        wood = re.sub(r'^stripped_', '', wood).removesuffix('_log').removesuffix('_planks').removesuffix('_wood')
+        stairs = STAIRS_FOR.get(wood + '_planks', wood + '_stairs')
+        along = {'front': ((1, 0), b.z0), 'back': ((1, 0), b.z1), 'left': ((0, 1), b.x0), 'right': ((0, 1), b.x1)}
+        for side in box.open:
+            (dx, dz), _ = along[side]
+            line = [(x, b.z0 if side == 'front' else b.z1) for x in range(b.x0, b.x1 + 1)] if dx else \
+                   [(b.x0 if side == 'left' else b.x1, z) for z in range(b.z0, b.z1 + 1)]
+            stand = {c for c in line if c in set(posts.get(side, ())) or c in
+                     {(b.x0, b.z0), (b.x1, b.z0), (b.x0, b.z1), (b.x1, b.z1)}}
+            for x, z in stand:
+                for k, facing in ((-1, ('+x' if dx else '+z')), (1, ('-x' if dx else '-z'))):
+                    cx, cz = x + k * dx, z + k * dz
+                    if (cx, cz) in set(line) and (cx, cz) not in stand and w.get(cx, top - 1, cz) is None:
+                        w.put(cx, top - 1, cz, stairs, facing=facing, half='top')
+    if box.ties:                                        # across the short way, over each inner pair of posts
+        beam = box.beam_block or timber
+        if b.width >= b.depth:
+            fronts = {x for x, _ in posts.get('front', ())} & {x for x, _ in posts.get('back', ())}
+            for x in sorted(fronts):
+                if b.x0 < x < b.x1:
+                    w.fill(x, top + 1, b.z0 + 1, x, top + 1, b.z1 - 1, beam, axis='z')
+        else:
+            sides = {z for _, z in posts.get('left', ())} & {z for _, z in posts.get('right', ())}
+            for z in sorted(sides):
+                if b.z0 < z < b.z1:
+                    w.fill(b.x0 + 1, top + 1, z, b.x1 - 1, top + 1, z, beam, axis='x')
 
 
 def open_gables(w, box, roof):
@@ -569,7 +636,7 @@ def build_band(w, box, wing, rings=None):
     only: windows, doors, trim, corner posts of another block stay.
     `rings`: other boxes it runs round at the same rows (towers from the
     ground), each up to its top."""
-    at = box.band_at == 'at'
+    at = box.band_at in ('at', 'top')
     floors = band_floors(box)
     if rings is None:
         rings = [(box.storey_box(i if at else i - 1), band_rows(box, i)) for i in floors]
@@ -644,7 +711,7 @@ def band_floors(box):
     every floor all of them."""
     if not box.band_every:
         return [1]
-    return list(range(1, box.storeys)) + ([box.storeys] if box.lid else [])
+    return list(range(1, box.storeys)) + ([box.storeys] if box.lid and box.band_every != 'between' else [])
 
 
 def band_rows(box, i=None):
@@ -655,6 +722,8 @@ def band_rows(box, i=None):
     i = band_floors(box)[-1] if i is None else i
     floor = box.storey_base(i) - box.thick
     high = box.band_high or (box.thick if box.band_at == 'at' else 1)
+    if box.band_at == 'top':                          # the floor's top rows, under the storey's own
+        return range(box.storey_base(i) - min(high, box.thick), box.storey_base(i))
     return range(floor, floor + high) if box.band_at == 'at' else range(floor - high, floor)
 
 
@@ -832,6 +901,12 @@ def quoin_columns(box, towers=(), turrets=()):
     return out
 
 
+def quoin_start(box):
+    """The row the quoins' courses are counted from: the walls' lowest, or
+    with 'from the foot' the row over the foot."""
+    return box.base + (box.foot_rows if box.quoin_above and box.foot else 0)
+
+
 def build_quoins(w, box, towers=(), turrets=()):
     """Quoins in the walls' corners, of the corners' block, in courses of
     so many rows counted from the walls' lowest row (level all round):
@@ -843,7 +918,7 @@ def build_quoins(w, box, towers=(), turrets=()):
     walls = {box.walls, box.upstairs} - {''}
     for x, z, dx, dz, low, high in quoin_columns(box, towers, turrets):
         for y in range(low, high + 1):
-            k = (y - box.base) // box.quoin_rows
+            k = (y - quoin_start(box)) // box.quoin_rows
             if box.quoin_way == 'every other row':
                 cells = [(x, z)] if k % 2 == 0 else []
             else:

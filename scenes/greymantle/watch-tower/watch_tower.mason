@@ -1,29 +1,94 @@
-# The watch tower in Mason: the form of the Python watch tower
-# (watch_tower.py; its sizes are the constants at its top) without its
-# corbelling or the yard's well and merlons. A 7 x 7
-# stone tower of three storeys in the greymantle theme's weathered stone
-# bricks on a battered cobblestone foot, arrow slits, a crenellated deck on top
-# with the lookout's pyramid roof on four posts over it, in a walled yard
-# with a gate and a path to the door, and the supply shed open on posts
-# in its back corner. Sources: each number is the Python's (the names are
-# its constants); its plot frame, y 0 the ground walking level.
+# The watch tower: a frontier sentry outpost on one 16 x 16 plot. A 7 x 7
+# stone tower of three storeys (a guard room, a bunk room, an armoury) in
+# the greymantle theme's weathered stone bricks on a battered cobblestone
+# foot, diorite quoins, deepslate brick bands, arrow slits and one ladder
+# up through every floor to a corbelled, crenellated lookout deck with a
+# bell, a signal brazier and a pyramid roof on four posts; a walled yard
+# with a gate, a well, a trough and a woodpile, and the supply shed open on
+# posts in its back corner. Sources: the names are the design's
+# constants (a design proposal: every size but the plot and the roof
+# posts' height, USER, is an estimate); its plot frame, y 0 the ground
+# walking level.
+# Written from watch_tower.mason.yaml by `python -m blockrender.mason to-mason`.
 theme: greymantle
 site: 1x1 chunks                     # PLOT 16: one plot
+# YARD_WALL_H 3 on the plot edge (a cobblestone row, stone above), merlons on it and the diorite
+# slab coping (step 118); GATE_X 9..11; the dirt path to the door
+yard: 3 wide dirt path to the door, walled, 3 tall, crenellated, polished diorite coping, gate, deepslate bricks 4 tall gate posts, gate lintel of dark oak log, gate lanterns, corner pinnacles of polished diorite with lanterns, label "Yard: walled, crenellated, diorite coping"   # GATE_POST_H 4: deepslate-brick (accent_b) posts y 0..3 either side, the dark oak lintel at y 4,; a lantern over each post; each corner: wall, diorite, a lantern
+# the yard's fittings (yard_props, well, shed): each at its place on the plot, x from the left
+# edge, z from the front
+lantern posts: at 7 and 13 from left, at 4 from front, spruce fence   # LAMP_POSTS (7, 4), (13, 4)
+things: well, 2 from left, 2 from front, water 3 deep   # WELL (2, 2), WELL_DEPTH 3: a cobblestone head
+things: water cauldron, 1 from left, 9 from front, 2 deep   # TROUGH (1, 9), (1, 10)
+things: spruce log, 14 from left, 1 from front, 4 deep, 2 high, lying front to back   # WOODPILE x 14, z 1..4
+things: hay block, 1 from left, 13 from front
+things: spruce log, 2 from left, 13 from front, 2 deep, 2 high, lying front to back
+things: chest, 3 from left, 14 from front, facing front
+things: barrel, 4 from left, 13 from front
+things: lantern, 3 from left, 13 from front   # hanging from the shed's roof
+
 at: 7 from left, 7 from front        # TOWER_X0, TOWER_Z0: the shaft x, z 7..13
-box: 7 wide, 7 deep, 5 tall          # TOWER_W 7; STOREY_CLEAR 5 rows of wall, then the 2-thick slab (FLOOR_T): STOREY_H 7 floor to floor
+# TOWER_W 7; STOREY_CLEAR 5 rows of wall, then the 2-thick slab (FLOOR_T): STOREY_H 7 floor to
+# floor
+box: 7 wide, 7 deep, 5 tall, label "Tower: 7 x 7, three storeys"
 storeys: 3                           # STOREYS: guard room, bunk room, armoury
-walls: battered                      # BATTER 1, BATTER_ROWS 2: a cobblestone ring, then cobblestone stairs
-corners: stone bricks                # no posts: the Python's corners are stone with diorite quoins
-floor: stone bricks, spruce upstairs, 2 thick, under the roof   # storey_floor: spruce planks on the stone slabs, FLOOR_T 2; the deck the slab under the roof (y 19..20), walked on at DECK_Y 21
-door: front                          # DOOR_COL 3: x 10, the theme's dark oak
-windows: 3 tall, open, 1 per wall, none at the front, 2 per wall upstairs   # SLIT_H 3, SLIT_UP 1; SLIT_COLS: one a face in the guard room (none over the door), two (x 9 and 11) above
-roof: flat, stone bricks, parapet, crenellated, polished diorite coping, corbelled 1 out, on deepslate brick corbels   # the lookout deck at DECK_Y 21 with its merlons and their diorite slab coping; OVERHANG 1: a 9 x 9 platform on the accent_b (deepslate brick) corbel course and edge ring
-yard: 3 wide dirt path to the door, walled, 3 tall, crenellated, polished diorite coping, gate   # YARD_WALL_H 3 on the plot edge (a cobblestone row, stone above), merlons on it and the diorite slab coping (step 118); GATE_X 9..11; the dirt path to the door
-shed box: 4 wide, 3 deep, 3 tall     # SHED x 1..4, z 12..14; SHED_FRONT_H 3: posts y 0..2 at the front
+# BATTER 1, BATTER_ROWS 2: a cobblestone ring, then cobblestone stairs
+# BASE_ROWS 3: cobblestone rows y 0..2; the accent_b (deepslate brick) band at each upper floor
+walls: battered, cobblestone 3 high at the foot, deepslate brick band 1 high at the top of every floor between storeys, label "Weathered stone brick walls, battered foot"
+# QUOIN_ROWS 2: diorite corner stones from y 3, 2 rows on and 2 off
+corners: polished diorite, every other 2 rows, from the foot, label "Diorite quoins"
+# storey_floor: spruce planks on the stone slabs, FLOOR_T 2; the deck the slab under the roof (y
+# 19..20), walked on at DECK_Y 21
+floor: stone bricks, spruce upstairs, 2 thick, stone bricks under the roof   # the deck slab y 19..20, stone with no planks
+ladder: back right, to the roof      # LADDER (12, 12), y 0..20: the back-right corner, up through the deck
+# DOOR_COL 3: x 10, the theme's dark oak; diorite (accent_a) jambs y 0..2, a chiseled (feature)
+# head, torches either side at x 8 and 12
+door: front, polished diorite jambs, chiseled stone bricks head, torches either side, label "Guard room door: dark oak, diorite jambs"
+# SLIT_H 3, SLIT_UP 1; SLIT_COLS: one a face in the guard room (none over the door), two (x 9
+# and 11) above
+windows: 3 tall, open, 1 per wall, none at the front, 2 per wall upstairs, label "Arrow slits, 3 tall"
+# furnish(): the interior x, z 8..12, each thing from its inside left (x 8) and front (z 8) walls
+furniture: spruce stairs, 0 from left, 1 from front, 2 deep, facing left
+furniture: crafting table, 4 from left, 0 from front
+furniture: furnace, 4 from left, 1 from front, facing left
+furniture: chest, 0 from left, 4 from front, facing front
+furniture: barrel, 1 from left, 4 from front
+furniture: lantern, 2 from left, 2 from front   # hanging at MID from the floor above
+furniture: red bed, 0 from left, 3 from front, upstairs, facing back
+furniture: red bed, 1 from left, 3 from front, upstairs, facing back
+furniture: chest, 0 from left, 2 from front, upstairs, facing front, 2 long
+furniture: red bed, 4 from left, 0 from front, upstairs, facing front
+furniture: chest, 4 from left, 2 from front, upstairs, facing front
+furniture: lantern, 2 from left, 2 from front, upstairs
+furniture: armor stand, 0 from left, 1 from front, on storey 3, facing right
+furniture: armor stand, 0 from left, 3 from front, on storey 3, facing right
+furniture: anvil, 4 from left, 0 from front, on storey 3, lying front to back
+furniture: grindstone, 4 from left, 1 from front, on storey 3, lying front to back
+furniture: fletching table, 1 from left, 4 from front, on storey 3
+furniture: chest, 2 from left, 4 from front, on storey 3, facing front
+furniture: barrel, 3 from left, 4 from front, on storey 3
+furniture: chest, 1 from left, 0 from front, on storey 3, facing back
+furniture: lantern, 2 from left, 2 from front, on storey 3
+# the lookout deck at DECK_Y 21 with its merlons and their diorite slab coping; OVERHANG 1: a 9
+# x 9 platform on the accent_b (deepslate brick) corbel course and edge ring
+roof: flat, stone bricks, parapet, crenellated, polished diorite coping, corner pinnacles of polished diorite with lanterns, low pinnacles, a brazier at the front left, corbelled 1 out, on deepslate brick corbels, label "Lookout deck: crenellated, corbelled out"   # the parapet corners: diorite in the coping's row and a lantern on it, the signal brazier (a; campfire on a hay bale) at the front left (PX0, PX0)
+
+# SHED x 1..4, z 12..14; SHED_FRONT_H 3: posts y 0..2 at the front
+shed box: 4 wide, 3 deep, 3 tall, label "Supply shed: open on posts"
 shed at: 1 from left, 12 from front  # SHED: against the yard wall's left and back
-shed walls: open                     # four dark oak posts (the theme's corners, the Python's beam role), nothing between
-shed roof: shed, spruce, overhang at the right   # timber_stairs, falling to the front a row a block (the theme's steep): y 3 at z 12 to y 5 at z 14; x 1..5, a block past the right side; flush elsewhere, clear of the yard wall
-lookout box: 7 wide, 7 deep, 5 tall  # ROOF_W 7: the roof covers the walk (the shaft's 7 x 7); ROOF_CLEAR 5: posts y 21..25 on the deck
+# four dark oak posts (the theme's corners and beam block), nothing between
+shed walls: open, no beam
+# timber_stairs, falling to the front a row a block (the theme's steep): y 3 at z 12 to y 5 at z
+# 14; x 1..5, a block past the right side; flush elsewhere, clear of the yard wall
+shed roof: shed, spruce, overhang at the right
+
+# ROOF_W 7: the roof covers the walk (the shaft's 7 x 7); ROOF_CLEAR 5: posts y 21..25 on the
+# deck
+lookout box: 7 wide, 7 deep, 5 tall
 lookout at: on the roof              # on the deck at DECK_Y 21, the posts at the shaft's corners
-lookout walls: open, no beam         # four posts (the theme's dark oak corners, the beam role) and nothing between: the roof on them
-lookout roof: hip, flush, not steep, solid  # solid (step 115): the pyramid of deepslate tiles: rings 7, 5, 3, 1 wide, a row each, from ROOF_Y 26 to 29
+# four posts (the theme's dark oak corners, the beam role) and nothing between: the roof on them
+lookout walls: open, no beam, label "Roof posts: dark oak"
+# solid (step 115): the pyramid of deepslate tiles: rings 7, 5, 3, 1 wide, a row each, from
+# ROOF_Y 26 to 29
+lookout roof: hip, flush, not steep, solid, topped with spruce fence, label "Lookout roof: hip, deepslate tiles, spruce finial"   # TOP_Y 30: the finial
+lookout furniture: bell, 2 from left, 2 from front, floor +4, lying left to right   # at MID, y 25, under the roof

@@ -768,3 +768,68 @@ def _route_posts(w, paths, edge, level):
                                 post(q)
                             break
             a = b
+
+
+# ------------------------------------------------------------------ flower beds
+FLOWERS = 'flowers: 3 from left, 3 from front, 10 wide, 8 deep, dandelion, poppy, cornflower, 2 each'
+
+
+@dataclass
+class Flowers:
+    """A `flowers:` line: a bed of flowers on every free grass block of a rectangle."""
+    x: int
+    z: int
+    wide: int
+    deep: int
+    kinds: tuple          # the flowers, in turn
+    each: int = 1         # blocks of each kind before the next
+    cells: list = field(default_factory=list)   # (x, z) of each flower, set when planted
+
+
+def read_flowers(src, n, value):
+    """'3 from left, 3 from front, 10 wide, 8 deep, dandelion, poppy, 2 each' -> Flowers."""
+    at, size, kinds, each = {}, {}, [], 1
+    for p in _phrases(value):
+        if m := re.fullmatch(r'(?:at )?' + FROM, p):
+            at[m[2]] = int(m[1])
+        elif m := re.fullmatch(r'(\d+)(?: blocks?)? (wide|deep)', p):
+            size[m[2]] = int(m[1])
+        elif m := re.fullmatch(r'(\d+)(?: blocks?)? (?:each|of each|a kind|of a kind)', p):
+            each = int(m[1])
+        else:
+            for word in re.split(r'\s+and\s+', p):
+                name = _block(src, n, word)
+                if PALETTE[name].shape != 'cross':
+                    _err(src, n, f"'{word}' is not a flower: a bed is of flowers, like '{FLOWERS}'")
+                kinds.append(name)
+    if set(at) != {'left', 'front'} or set(size) != {'wide', 'deep'}:
+        _err(src, n, f"say where the bed is, from the left and the front, and how wide and deep, like '{FLOWERS}'")
+    if not kinds:
+        _err(src, n, f"say which flowers, in turn, like '{FLOWERS}'")
+    if each < 1:
+        _err(src, n, "each kind fills a block at least")
+    return Flowers(at['left'], at['front'], size['wide'], size['deep'], tuple(kinds), each)
+
+
+def plant_flowers(w, site, beds, ground, level, fail):
+    """Each bed (Flowers): a flower on every block of its rectangle, row by
+    row from the front and left to right, whose ground is grass (`ground`:
+    the yard's; `level(site, x, z)` the walking row) and with nothing
+    standing on it, the kinds in turn, `each`
+    blocks of a kind; a later bed carries the turn on where the last
+    left off (one mix across the beds)."""
+    n = 0
+    for key, bed in beds:
+        if bed.x < 0 or bed.z < 0 or bed.x + bed.wide > site.width or bed.z + bed.deep > site.depth:
+            fail(key, f"the bed runs off the site ({site.width} x {site.depth}): move it, or make it smaller")
+        for z in range(bed.z, bed.z + bed.deep):
+            for x in range(bed.x, bed.x + bed.wide):
+                y = level(site, x, z)
+                under = w.get(x, y - 1, z)
+                if w.get(x, y, z) is not None or under is None or under.name != ground:
+                    continue
+                w.put(x, y, z, bed.kinds[(n // bed.each) % len(bed.kinds)])
+                bed.cells.append((x, z))
+                n += 1
+        if not bed.cells:
+            fail(key, "there is no free grass in the bed: move it")

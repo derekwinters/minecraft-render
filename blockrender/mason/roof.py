@@ -69,6 +69,9 @@ class Roof:
     pinnacles: str = ''   # a parapet's corners carried up a row over the merlons, capped with this block ('yes' the
                           # walls'), the terraces' too; '' none
     pinnacle_lanterns: bool = False   # a lantern on each pinnacle
+    pinnacles_low: bool = False   # the pinnacles' block in the coping's row, not a row over the merlons
+    ridge_beam: str = ''          # a block under an odd gable's ridge slabs, the length of the roof; '' none
+    brazier: str = ''             # the parapet corner ('front left', ...) with a lit campfire on a hay bale
     topped: tuple = ()    # a spire's finial: blocks laid on its top, bottom up, each layer a block in
     finial_top: int = 0   # y of the finial's last layer, set when built
     spire_top: int = 0    # y of the spire's point, set when built
@@ -122,8 +125,17 @@ def read_roof(src, n, value):
         ring_rows, rest = (int(m[1]), rest) if m else (ring_rows, rest + [p])
     value = ', '.join(rest)
     stages, value = read_stages(src, n, value)
-    pinnacles, pinnacle_lanterns, rest = '', False, []
+    pinnacles, pinnacle_lanterns, low, brazier, rest = '', False, False, '', []
+    beam_m = [re.fullmatch(r'(?:a |with a )?(?:ridge beam of (.+)|(.+?) ridge beam)', p) for p in _phrases(value)]
+    ridge_beam = next((_block(src, n, m[1] or m[2]) for m in beam_m if m), '')
+    value = ', '.join(p for p, m in zip(_phrases(value), beam_m) if not m)
     for p in _phrases(value):                           # 'corner pinnacles of polished diorite with lanterns'
+        if p in ('low pinnacles', 'pinnacles low', 'low'):
+            low = True
+            continue
+        if b := re.fullmatch(r'(?:a |with a )?(?:signal )?brazier (?:at|on) the (front|back) (left|right)(?: corner)?', p):
+            brazier = f'{b[1]} {b[2]}'
+            continue
         m = re.fullmatch(r'(?:with )?(?:corner )?pinnacles?(?: at the corners)?(?: of (.+?))?( with (?:a )?lanterns?)?', p)
         if m and pinnacles:
             _err(src, n, f"'{p}': say the pinnacles once")
@@ -282,11 +294,15 @@ def read_roof(src, n, value):
     if stages and flush:
         _err(src, n, "a spire in stages has no eave of its own: its first stage stands on the walls, or say how "
                      "far out, like 'the first 1 out'")
+    if (low or brazier) and not pinnacles:
+        _err(src, n, "'low' and a brazier are the corner pinnacles': write it like 'roof: flat, stone bricks, "
+                     "parapet, crenellated, corner pinnacles of polished diorite with lanterns, low, "
+                     "a brazier at the front left'")
     if pinnacles and not crenellated:
         _err(src, n, "pinnacles stand on a crenellated parapet's corners: write it like 'roof: flat, stone bricks, "
                      "parapet, crenellated, corner pinnacles of polished diorite with lanterns'")
-    if topped and kind != 'spire' and not deck:
-        _err(src, n, "a finial tops a spire: write it like 'roof: spire, deepslate tiles, topped with "
+    if topped and kind not in ('spire', 'hip') and not deck:
+        _err(src, n, "a finial tops a spire or a hip roof's point: write it like 'roof: spire, deepslate tiles, topped with "
                      "polished diorite then amethyst block'")
     if ring_rows and kind != 'spire' and not deck:
         _err(src, n, "only a spire climbs in rings: write it like 'roof: spire, deepslate tiles, 3 rows a ring'")
@@ -303,7 +319,7 @@ def read_roof(src, n, value):
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
                 crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), crow_block=crow_block, coping=coping,
                 parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons, eaves_up=bool(eaves_up), ring_rows=ring_rows or 2, stages=stages, topped=topped, pinnacles=pinnacles,
-                pinnacle_lanterns=pinnacle_lanterns,
+                pinnacle_lanterns=pinnacle_lanterns, pinnacles_low=low, brazier=brazier, ridge_beam=ridge_beam,
                 corbel_block=corbel_block and _block(src, n, corbel_block), **(deck or {}), **on_deck)
 
 
@@ -582,6 +598,20 @@ def build_roof(w, box, roof, keep_out=lambda x, z: False):
         _roof_on(w, deck, roof, keep_out)
     if roof.style == 'spire':
         top_with(w, roof, spire_top_cells(w, deck.x0, deck.x1, deck.z0, deck.z1, roof.ridge_y), roof.ridge_y)
+    elif roof.style == 'gable' and roof.ridge_beam:    # under the ridge's slabs, where nothing is
+        y = roof.ridge_y
+        for (x, yy, z), blk in list(w.items()):
+            if yy == y and blk.name.endswith('_slab') and w.get(x, y - 1, z) is None and \
+                    deck.x0 - 2 <= x <= deck.x1 + 2 and deck.z0 - 2 <= z <= deck.z1 + 2:
+                w.put(x, y - 1, z, roof.ridge_beam)
+    elif roof.style == 'hip' and roof.topped:          # a pyramid's point: its top a full block, the finial on it
+        y = max(yy for (x, yy, z), _ in w.items() if deck.x0 - 1 <= x <= deck.x1 + 1 and deck.z0 - 1 <= z <= deck.z1 + 1)
+        cells = spire_top_cells(w, deck.x0, deck.x1, deck.z0, deck.z1, y)
+        full = roof.block.replace('_stairs', '').replace('_slab', '')
+        full = full + 's' if full + 's' in PALETTE and full not in PALETTE else full
+        for x, z in cells:
+            w.put(x, y, z, full if full in PALETTE else roof.block)
+        top_with(w, roof, cells, y)
     ring = [c for c in rim(deck) if not keep_out(*c)]
     if roof.parapet:
         raise_parapet(w, ring, deck.top + 1, roof.parapet_rows, box.walls_of(box.storeys - 1))
@@ -822,12 +852,21 @@ def pinnacle(w, box, y, roof, walls, keep_out=lambda x, z: False):
     """A pinnacle on each corner of a parapet's ring round box, its first
     row y: the corner's wall carried up a row over the merlon, a block of
     roof.pinnacles on it (the walls' for 'yes'), and a lantern on that when
-    roof.pinnacle_lanterns, as the greymantle keep's `parapet_ring`."""
-    top = y + roof.parapet_rows + 1                     # the row over the merlons
-    for x, z in ((box.x0, box.z0), (box.x1, box.z0), (box.x0, box.z1), (box.x1, box.z1)):
+    roof.pinnacle_lanterns, as the greymantle keep's `parapet_ring`;
+    `low` (roof.pinnacles_low) sets that block in the coping's row, the
+    wall the merlon's height; the brazier's corner (roof.brazier) a hay
+    bale there and a lit campfire on it, a signal fire."""
+    top = y + roof.parapet_rows + (0 if roof.pinnacles_low else 1)   # the corner's last row of wall
+    corners = {'front left': (box.x0, box.z0), 'front right': (box.x1, box.z0), 'back left': (box.x0, box.z1),
+               'back right': (box.x1, box.z1)}
+    for place, (x, z) in corners.items():
         if keep_out(x, z):
             continue
         w.fill(x, y, z, x, top, z, walls)
+        if place == roof.brazier:
+            w.put(x, top + 1, z, 'hay_block')
+            w.put(x, top + 2, z, 'campfire', lit=True, facing='-z')
+            continue
         w.put(x, top + 1, z, walls if roof.pinnacles == 'yes' else roof.pinnacles)
         if roof.pinnacle_lanterns:
             w.put(x, top + 2, z, 'lantern')

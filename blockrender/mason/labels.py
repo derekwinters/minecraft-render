@@ -5,7 +5,9 @@ quotes its line of the .mason file word for word ('roof: gable, not
 steep'), adds in brackets what Mason worked out ('ridge at y = 12'), and
 points at a 3D point of the part it names (the door's lower half, the
 roof's front slope, the chimney's top), so it never needs a pixel
-position. A part the building does not have gets no label.
+position. A part the building does not have gets no label. The words
+here are how tidy.py knows each label's part; captions.py turns each into
+the short caption the picture shows.
 
 `labels(b, view)` gives the labels of the outside views ('iso', 'front',
 'top'); `rear_labels`, `section_labels` and the others give those of the
@@ -32,7 +34,7 @@ from .over import Over
 from .site import Against, OnLot
 from .theme import find_theme
 from .swap import swapped_text
-from .walls import band_floors, band_rows, setback_floors
+from .walls import band_floors, band_rows, quoin_start, setback_floors
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -56,7 +58,8 @@ def ground_labels(b, view):
     if not g:
         return []
     if g.river:                                         # at the left bank's face, or the water's middle from above
-        fact = f"water's top row y = {-g.datum - 1}, banks y = {g.banks - g.datum}" + (', sloping' if g.sloping else '')
+        floor = f"a dry gully, its grass at y = {-g.water - g.datum}" if g.dry else f"water's top row y = {-g.datum - 1}"
+        fact = f"{floor}, banks y = {g.banks - g.datum}" + (', sloping' if g.sloping else '')
         if view == 'top':
             return [L(line(b, 'ground', fact), (g.left + g.river / 2, -g.datum, 1.5), side='right')]
         x = g.left - 1 - (g.banks // 2 if g.sloping else 0)
@@ -608,14 +611,19 @@ def bridge_labels(b, view):
             f'its crown open to y = {deck - 3}'
         out.append(L(line(b, 'arches', f'the first x = {x0} to {x1}, {crown}'),
                      ((x0 + x1 + 1) / 2, deck - (1.5 if a.smooth else 2.5), x.z0), side='left'))
-    if p and not top:
+    if p and p.spans and not top:
         x0, x1 = p.spans[0]
         out.append(L(line(b, 'piers', f'the first x = {x0} to {x1}, solid ends {p.ends[0][1] - p.ends[0][0] + 1} long'),
                      ((x0 + x1 + 1) / 2, max(0.5, deck - 1.5), x.z0), side='left'))
+    elif p and not top:                                 # piers: 0, the ends alone
+        e0, e1 = p.ends[0]
+        out.append(L(line(b, 'piers', f'none: solid ends x = {e0} to {e1} and their mirror, open between'),
+                     ((e0 + e1 + 1) / 2, max(0.5, deck - 1.5), x.z0), side='left'))
     river = s.ground and s.ground.river
     if 'walls' in b.said and not top and river:         # the ends are in the banks: at the first pier, over the water
-        px = p.spans[0][0] if p else a.spans[0][1] + 1
-        out.append(L(line(b, 'walls', 'the piers and the solid ends, from the riverbed'),
+        px = (p.spans[0][0] if p.spans else p.ends[0][1]) if p else a.spans[0][1] + 1
+        out.append(L(line(b, 'walls', 'the piers and the solid ends, from the riverbed' if not p or p.spans
+                          else 'the solid ends, from the riverbed'),
                      (px + 0.5, 0.5, x.z0), side='left'))
     elif 'walls' in b.said and not top:
         ex = p.ends[0] if p else (x.x0, (a.spans[0][0] - 1) if a else x.x1)
@@ -802,9 +810,11 @@ def _labels(b, view):
                                         f'{nice(x.corners)} below'),
                      (ub.x0 + 0.5, up + 1.5, ub.z0), side='left'))
     elif x.quoins and not top:                        # quoins: a front-left corner, in its second course
-        ty = x.base + x.quoin_rows + (x.quoin_rows if x.quoin_way == 'every other row' else 0) + 0.5
-        fact = (f'courses of {x.quoin_rows} from y = {x.base}' if x.quoin_way == 'long and short'
-                else f'at y = {x.base}, {x.base + 2}, {x.base + 4}, ...')
+        y0, k = quoin_start(x), x.quoin_rows
+        ty = y0 + k + (k if x.quoin_way == 'every other row' else 0) + 0.5
+        fact = (f'courses of {k} from y = {y0}' if x.quoin_way == 'long and short'
+                else f'at y = {y0}, {y0 + 2}, {y0 + 4}, ...' if k == 1 else
+                f'at y = {y0} to {y0 + k - 1}, {y0 + 2 * k} to {y0 + 3 * k - 1}, ...')
         tw = b.tower if b.tower and not b.tower.corbelled else None
         at = (x.x0, ty, x.z0)
         if tw:                                        # the box's corners are in the towers: a tower's
@@ -959,7 +969,7 @@ def _labels(b, view):
     elif x.band and not top:                          # a row round the walls at the upper floor
         fl = band_floors(x)                           # at every floor: the lowest, the rows of each said
         rows = band_rows(x, fl[0])
-        by, bb = rows[-1], x.storey_box(fl[0] if x.band_at == 'at' else fl[0] - 1)
+        by, bb = rows[-1], x.storey_box(fl[0] if x.band_at in ('at', 'top') else fl[0] - 1)
         at = f'band at y = {by}' if len(fl) == 1 else \
             'bands at y = ' + ', '.join(f'{r[0]}' + (f' to {r[-1]}' if len(r) > 1 else '') for r in map(lambda i: band_rows(x, i), fl))
         out.append(L(line(b, 'walls', at), (bb.x1 - 1.5, by + 0.5, bb.z0), side='right'))
@@ -1239,7 +1249,9 @@ def rear_labels(b):
                           'its back wall in line with the box\'s'),
                      ((wb.x0 + wb.x1 + 1) / 2, wb.base + 1.5, wb.z1 + 1), side='right'))
     if x.weathered:                                   # the back wall: the most stone in one view
-        out.append(L(line(b, 'walls', weathering(b)), (x.x1 - 0.5, x.base + 1.5, x.z1 + 1), side='left'))
+        open_back = 'back' in (x.open or ())             # no back wall: the back corner post
+        out.append(L(line(b, 'walls', weathering(b)), (x.x1 + (0.5 if open_back else -0.5), x.base + 1.5, x.z1 + 1),
+                     side='left'))
     if roof is not None and roof.style == 'shed':
         mid = (x.x0 + x.x1) // 2
         wall_top = max(y for (xx, y, z), blk in b.world.items() if (xx, z) == (mid, x.z1)
@@ -1365,7 +1377,8 @@ def section_labels(b, zcut=None):
                      (lx + 0.5, ly + 0.5, lz + 0.9), side='right'))
     if b.ladder:
         lx, ly, lz = b.ladder[len(b.ladder) // 2]
-        where = ('at the back wall, by its left end)' if x.shape else 'inside the back left corner)'
+        end = 'right' if getattr(x, 'ladder_right', False) else 'left'
+        where = (f'at the back wall, by its {end} end)' if x.shape else f'inside the back {end} corner)'
                  if not (b.tower and b.tower.out and not b.tower.corbelled and b.ladder[0][0] != x.x0 + 1)
                  else 'against the back wall, clear of the tower)')
         out.append(L(f'Ladder up, {len(b.ladder)} high (' + where,
