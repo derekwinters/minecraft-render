@@ -32,9 +32,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Small bank**
 
-    ![Small bank in Mason](../styles/greymantle/bank-small-mason/bank_small_mason_iso.png){ loading=lazy }
+    ![Small bank in Mason](../styles/greymantle/bank-small/bank_small_iso_front.png){ loading=lazy }
 
-    Three storeys on a podium with a parapet, a tower at every corner and a two-storey portico.
+    Three storeys on a podium with a parapet, a tower at every corner and a two-storey portico; a banking hall with villager tellers, storage and a counting room, and a vault behind a redstone-locked door. The module itself, written in Mason.
 
     `scenes/greymantle/bank/bank_small.mason.yaml`
 
@@ -72,9 +72,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Large bank**
 
-    ![Large bank in Mason](../styles/greymantle/bank-large-mason/bank_large_mason_iso.png){ loading=lazy }
+    ![Large bank in Mason](../styles/greymantle/bank-large/bank_large_iso_front.png){ loading=lazy }
 
-    Four storeys with an attic, corner towers and a colonnade.
+    Four storeys on two plots with corner towers, a colonnade, buttresses on the back and an attic strongroom over the vault; six villager tellers and a stair tower. The module itself, written in Mason.
 
     `scenes/greymantle/bank/bank_large.mason.yaml`
 
@@ -96,9 +96,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Armory**
 
-    ![Armory in Mason](../styles/greymantle/armory-mason/armory_mason_iso.png){ loading=lazy }
+    ![Armory in Mason](../styles/greymantle/armory/armory_plain_iso_ward.png){ loading=lazy }
 
-    A one-storey stone hall with a double door and a forge chimney.
+    A one-storey stone hall with a double door, a forge hood with lava pots and a forge chimney, with a textured variant. The module itself, written in Mason.
 
     `scenes/greymantle/armory/armory.mason.yaml`
 

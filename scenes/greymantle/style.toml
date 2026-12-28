@@ -20,23 +20,6 @@ hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
 
 [[render]]
-id = "armory-mason"
-title = "Armory in Mason (the third greymantle module in the Mason language)"
-scene = "armory/armory.mason"
-outputs = [
-  { glob = "out/armory_mason_iso.png", caption = "The Mason armory; each label a caption from its line of armory.mason" },
-  { glob = "out/armory_mason_rear.png", caption = "From behind" },
-  { glob = "out/armory_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/armory_mason_compare.png", caption = "The Python armory, turned round so its door faces the camera (left), and the same form written in Mason, armory.mason (right): footprint, weathered stone walls on a cobblestone foot, 45 degree slate gable, double door, windows, the forge chimney with a fire; no forge hood, lava pots, tie beams or yard yet" },
-]
-exports = [
-  { glob = "out/armory_mason_3d/armory_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/armory_mason_3d/armory_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/armory_mason_3d/armory_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/armory_mason_3d/armory_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "lava-house-mason"
 title = "Lava house in Mason (the fifth greymantle module in the Mason language)"
 scene = "lava_house/lava_house.mason"
@@ -195,23 +178,6 @@ exports = [
 ]
 
 [[render]]
-id = "bank-small-mason"
-title = "Small bank in Mason (the massing of the greymantle small bank in the Mason language)"
-scene = "bank/bank_small.mason"
-outputs = [
-  { glob = "out/bank_small_mason_iso.png", caption = "The Mason small bank; each label a caption from its line of bank_small.mason" },
-  { glob = "out/bank_small_mason_front.png", caption = "Front elevation with rulers: the corner towers to y 23 (23 tall) and their merlons at y 24, the walls to y 18, the deck the roof slab's top row at y 18, the parapet on the walls at y 19" },
-  { glob = "out/bank_small_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/bank_small_mason_compare.png", caption = "The Python small bank (left) and the same massing written in Mason, bank_small.mason (right): the 10 x 10 three-storey stone block on its deepslate podium, floors 2 thick, a deepslate brick band at every floor round the walls and towers, the parapet round the flat roof, a 3 x 3 tower at every corner standing a block out of both walls to a crenellated top, polished andesite quoins in every other row of its corners, the double door under a portico of two diorite columns two storeys tall on chiseled stone brick bases and capitals under a cornice, and barred windows; no vault or rooms yet" },
-]
-exports = [
-  { glob = "out/bank_small_mason_3d/bank_small_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/bank_small_mason_3d/bank_small_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/bank_small_mason_3d/bank_small_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/bank_small_mason_3d/bank_small_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "curtain-mason"
 title = "Curtain wall in Mason (a wall run round the ward, with its corner and seam towers)"
 scene = "curtain.mason"
@@ -308,23 +274,6 @@ exports = [
   { glob = "out/barracks_mason_3d/barracks_mason.litematic", caption = "Litematica schematic" },
   { glob = "out/barracks_mason_3d/barracks_mason*.nbt", caption = "Structure-block file" },
   { glob = "out/barracks_mason_3d/barracks_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "bank-large-mason"
-title = "Large bank in Mason (four storeys with an attic, corner towers and a colonnade)"
-scene = "bank/bank_large.mason"
-outputs = [
-  { glob = "out/bank_large_mason_compare.png", caption = "The Python large bank (left) and the same massing written in Mason, bank_large.mason (right): a long block on a deepslate podium banded at every floor, an attic over the middle, a 5 x 5 crenellated tower at each corner standing 2 out at the front and 1 at the sides, polished andesite quoins in every other row of its corners, six polished diorite columns two storeys tall on chiseled stone brick bases and capitals under a flat porch roof with a cornice; no slits, barred windows or back buttresses" },
-  { glob = "out/bank_large_mason_iso.png", caption = "The Mason large bank; each label a caption from its line of bank_large.mason" },
-  { glob = "out/bank_large_mason_front.png", caption = "Front elevation with rulers: the towers, the attic and the colonnade" },
-  { glob = "out/bank_large_mason_section.png", caption = "Cut through the middle: the floors 2 thick, the bands and the ladder up to the attic" },
-]
-exports = [
-  { glob = "out/bank_large_mason_3d/bank_large_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/bank_large_mason_3d/bank_large_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/bank_large_mason_3d/bank_large_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/bank_large_mason_3d/bank_large_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
@@ -538,7 +487,7 @@ exports = [
 id = "armory"
 title = "Armory and smithy"
 summary = "A one-storey armourer's and blacksmith's hall with a forge hood and lava pots; not placed in ward 1 for now (shown on its last proposed spot, the corner plot (3, 0), now the stonemason's)."
-scene = ["armory_spec.py", { path = "armory_export.py", args = ["--all"] }]
+scene = ["armory/armory.mason.yaml", "armory/armory_textured.variant.toml", "ward_scene.py"]
 outputs = [
   "out/armory_plain_iso_ward.png",
   "out/armory_plain_iso_field.png",
@@ -550,11 +499,10 @@ outputs = [
 ]
 hero = "armory_plain_iso_ward.png"
 exports = [
-  "out/armory_3d/plain/armory.litematic",
-  "out/armory_3d/plain/armory.nbt",
-  "out/armory_3d/plain/armory_viewer.html",
-  "out/armory_3d/plain/armory_placement.txt",
-  "out/armory_3d/plain/armory_with_curtain.litematic",
+  "out/armory_3d/armory.litematic",
+  "out/armory_3d/armory.nbt",
+  "out/armory_3d/armory_viewer.html",
+  "out/armory_3d/armory_placement.txt",
 ]
 
 [[module.variants]]
@@ -572,10 +520,10 @@ outputs = [
 ]
 hero = "armory_textured_iso_ward.png"
 exports = [
-  "out/armory_3d/textured/armory.litematic",
-  "out/armory_3d/textured/armory.nbt",
-  "out/armory_3d/textured/armory_viewer.html",
-  "out/armory_3d/textured/armory_placement.txt",
+  "out/armory_textured_3d/armory_textured.litematic",
+  "out/armory_textured_3d/armory_textured.nbt",
+  "out/armory_textured_3d/armory_textured_viewer.html",
+  "out/armory_textured_3d/armory_textured_placement.txt",
 ]
 
 [[module]]
@@ -1273,15 +1221,15 @@ readme = "butcher/README.md"
 # The bank, in two sizes: high-value items in a redstone-locked vault on the top floor,
 # lesser valuables and the counting room below it, villager tellers at a trading desk in
 # the banking hall. The small bank stands on ONE 16 x 16 plot (usable 12 x 12); the large
-# bank on TWO whole plots side by side (32 x 16, usable 28 x 12, no seam inside). bank.py
-# renders every view of both (the side-by-side comparison is listed with the large
-# bank); export_bank.py writes the 3D files of both in the plot frame. Sizes are
-# estimates except the plot rules.
+# bank on TWO whole plots side by side (32 x 16, usable 28 x 12, no seam inside). Each is
+# one Mason file (bank/bank_small.mason.yaml, bank/bank_large.mason.yaml): every view and
+# the 3D files in the plot frame come from it (the side-by-side picture is listed with the
+# large bank). Sizes are estimates except the plot rules.
 [[module]]
 id = "bank-small"
 title = "Bank (small, one plot)"
 summary = "A compact strong-looking bank on one 16 x 16 plot, everything above grade on the usable 12 x 12: a tall square stone block with four 3 x 3 corner towers rising past the roof, a two-column polished-diorite portico over the steps, barred windows and deepslate bands. Banking hall with a trading desk (two villager tellers behind a stone screen, each beside its job block, held in by a lintel rail) and display cases; storage and the counting room on the first floor; the vault on the top floor behind a redstone-locked door (two iron doors either side of an iron-block pier, a lever on the pier opens both): gold, diamond, emerald, netherite and ancient debris, shulker boxes, an ender chest, a beacon, and elytra, totems, stars and books in item frames."
-scene = ["bank/bank.py", "bank/export_bank.py"]
+scene = "bank/bank_small.mason.yaml"
 outputs = [
   { glob = "out/bank_small_iso_front.png", caption = "On its one 16 x 16 plot from the front (front-right): the portico on its podium, the four corner towers past the roof, the gravel lane border" },
   { glob = "out/bank_small_iso_rear.png", caption = "From the back (back-left): the plain back wall, the stair windows, the towers" },
@@ -1296,10 +1244,10 @@ outputs = [
 ]
 hero = "bank_small_iso_front.png"
 exports = [
-  "out/bank/bank_small/bank_small.litematic",
-  "out/bank/bank_small/bank_small.nbt",
-  "out/bank/bank_small/bank_small_viewer.html",
-  "out/bank/bank_small/bank_small_placement.txt",
+  "out/bank_small_3d/bank_small.litematic",
+  "out/bank_small_3d/bank_small.nbt",
+  "out/bank_small_3d/bank_small_viewer.html",
+  "out/bank_small_3d/bank_small_placement.txt",
 ]
 readme = "bank/README.md"
 
@@ -1307,7 +1255,7 @@ readme = "bank/README.md"
 id = "bank-large"
 title = "Bank (large, two plots)"
 summary = "The big imposing bank on two whole 16 x 16 plots side by side (32 x 16, everything above grade on the usable 28 x 12): a long tall stone block with four 5 x 5 corner towers to y 126, a six-column colonnade, buttresses and a raised attic strongroom. Banking hall with a six-teller trading desk (librarian, armourer, toolsmith, weaponsmith, cleric, cartographer, each beside its job block) and display cases; a spiral stair in a corner tower; the counting room and storage on the first floor with shulker and barrel stores in the towers; the vault floor behind a 2-thick deepslate vault wall and a redstone-locked iron door: bullion, a display-case island, netherite and debris, shulker boxes, a guard room; and above it the attic strongroom with the beacon on its base and elytra, totems, nether stars and books in frames."
-scene = ["bank/bank.py", "bank/export_bank.py"]
+scene = "bank/bank_large.mason.yaml"
 outputs = [
   { glob = "out/bank_large_iso_front.png", caption = "On its two plots from the front (front-right): the colonnade, the four corner towers, the attic strongroom" },
   { glob = "out/bank_large_iso_rear.png", caption = "From the back (back-left): the buttresses, the stair tower, the attic" },
@@ -1325,10 +1273,10 @@ outputs = [
 ]
 hero = "bank_large_iso_front.png"
 exports = [
-  "out/bank/bank_large/bank_large.litematic",
-  "out/bank/bank_large/bank_large.nbt",
-  "out/bank/bank_large/bank_large_viewer.html",
-  "out/bank/bank_large/bank_large_placement.txt",
+  "out/bank_large_3d/bank_large.litematic",
+  "out/bank_large_3d/bank_large.nbt",
+  "out/bank_large_3d/bank_large_viewer.html",
+  "out/bank_large_3d/bank_large_placement.txt",
 ]
 readme = "bank/README.md"
 

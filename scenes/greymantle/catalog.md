@@ -1097,8 +1097,8 @@ rectangular style with pillars and towers (USER). The small bank fits
 one plot; the large bank two whole plots side by side (the two-plot module
 rule above; chosen over 2 x 2 for the Realm's 4-chunk simulation distance and
 the 28-block frontage, at the cost of a 12-block depth). Sizes are ESTIMATES
-except the plot rules (see `scenes/greymantle/bank/README.md` and the tagged
-constants in `bank_small_kit.py` and `bank_large_kit.py`).
+except the plot rules (see `scenes/greymantle/bank/README.md` and the notes in
+`bank/bank_small.mason.yaml` and `bank/bank_large.mason.yaml`).
 
 | Item | Small bank (one plot) | Large bank (two plots) |
 |---|---|---|
@@ -1110,7 +1110,7 @@ constants in `bank_small_kit.py` and `bank_large_kit.py`).
 | Vault | Y 106: antechamber; vault wall along z 8, door pier x 8; bullion two high, netherite and debris, shulker boxes, ender chest, beacon; frames | Y 108: 2-thick vault wall x 9..10, door pier z 8 in a recess; bullion along z 5, display island, chests; netherite and shulker tower rooms; guard room |
 | Strongroom | none | attic Y 114, up a 6-tread stair inside the vault: beacon on a 3 x 3 mixed base, frames, armour stand, chests |
 | Vault door | two iron doors either side of an iron-block pier; lever on the pier's outside face (the lock), stone button inside | the same |
-| Files | renders `out/bank_small_*.png`, `out/bank/bank_small/` (`.litematic`, `.nbt`, viewer, placement); box 16 x 27 x 16, 2247 blocks incl. the pad and lane (plus 2 villagers, 21 item frames) | renders `out/bank_large_*.png`, `out/bank/bank_large/`; box 32 x 35 x 16, 6337 blocks (plus 6 villagers, 77 item frames, 2 armour stands) |
+| Files | renders `out/bank_small_*.png`, `out/bank_small_3d/` (`.litematic`, `.nbt`, viewer, placement); box 16 x 27 x 16, 2247 blocks incl. the pad and lane (plus 2 villagers, 21 item frames) | renders `out/bank_large_*.png`, `out/bank_large_3d/`; box 32 x 35 x 16, 6337 blocks (plus 6 villagers, 77 item frames, 2 armour stands) |
 | Paste corner | plot corner X, Y 92, plot corner Z | west plot corner X, Y 92, plot corner Z |
 
 The comparison at the same scale is `out/bank_small_vs_large.png`.

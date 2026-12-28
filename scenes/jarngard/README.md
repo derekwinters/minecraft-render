@@ -85,7 +85,7 @@ house, the spot planned for the armory):
   face of the front curtain; see the open points below.
 - The armory no longer has the corner plot and is not placed in ward 1 for now. Its spec,
   renders and 3D files stay; they show it on its last proposed spot, (3, 0), for reference
-  (`DESIGN_SPOT` in `armory_export.py`).
+  (`ARMORY_SPOT` in `scenes/greymantle/ward_scene.py`).
 - (2, 1), chunk 167, -13, the stonemason's old plot, is a free plot (`open_cr1` in the ward
   file); the armory could go there later by swapping that one entry.
 

@@ -1,7 +1,45 @@
-# The bank_large.mason pictures (python -m blockrender.mason build scenes/greymantle/bank/bank_large.mason).
-title = "Large bank in Mason (bank_large.mason)"
-[compare]                      # optional extra: the Python building beside the Mason one
-python = "../mason_compare.py:bank_large"
-label = "Python: bank_large_kit.py (column bases and capitals, quoins, slits, buttresses)"
-gap = 4                        # ESTIMATE (view only): blocks between the two plots
-title = "Large bank: the Python large bank and the same massing in Mason"
+# The large bank's pictures and 3D files (python -m blockrender.mason build scenes/greymantle/bank/bank_large.mason.yaml).
+name = "bank_large"
+title = "Large bank"
+scale = 30                     # ESTIMATE (view only): px per block in the isometric views
+# the pictures the module page shows
+views = ["iso", "rear", "compare", "front", "plan_ground", "plan_storey2", "plan_storey3", "plan_storey4", "cutaway_ground",
+         "cutaway_storey2", "cutaway_storey3", "cutaway_storey4", "section"]
+exports = ["litematic", "nbt", "html"]
+
+[files]                        # the pictures' file names on the module page
+iso = "bank_large_iso_front"
+rear = "bank_large_iso_rear"
+compare = "bank_small_vs_large"
+front = "bank_large_front"
+plan_ground = "bank_large_plan_ground"
+plan_storey2 = "bank_large_plan_first"
+plan_storey3 = "bank_large_plan_vault"
+plan_storey4 = "bank_large_plan_strongroom"
+cutaway_ground = "bank_large_cutaway_ground"
+cutaway_storey2 = "bank_large_cutaway_first"
+cutaway_storey3 = "bank_large_cutaway_vault"
+cutaway_storey4 = "bank_large_cutaway_strongroom"
+section = "bank_large_section"
+
+# the two banks at the same scale: the small one on its plot, this one on its two
+[compare]
+mason = "bank_small.mason.yaml"
+label = "Small bank (one plot)"
+mine = "Large bank (two plots)"
+title = "The small bank and the large bank side by side at the same scale"
+
+# not placed in a ward: the plot frame, walking level Y 93
+[placement]
+offset = [0, 93, 0]
+note = """
+PLOT FRAME, NOT A WORLD SITE: the large bank stands on two whole 16 x 16 plots side by side
+(32 x 16), not placed in a ward. X and Z count from the west plot's north-west corner; the
+door faces north (-Z). Y is world Y (walking level Y 93 on the pad, the ground floor Y 94
+on its podium). In the world: paste corner = plot corner X, Y 92, plot corner Z."""
+
+# through the vault door's pier (z 8), seen from the front: the hall, the storage, the vault, the strongroom
+[cuts.section]
+camera = "ortho front"
+clip = {z = [8, 8]}
+title = "section at z 8 through the vault door: the hall, the storage floor, the vault, the strongroom"

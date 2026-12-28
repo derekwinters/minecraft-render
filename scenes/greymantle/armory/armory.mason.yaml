@@ -1,40 +1,105 @@
-# The armory and smithy in Mason: the form of the Python armory (the form
-# castlekit/forms/armory_smithy.py, its sizes in styles/greymantle.json,
-# forms.armory.options.armory_smithy) with less decor. A one-storey hall of
-# the greymantle theme's weathered stone bricks on a cobblestone foot, a
-# double door onto the ward, a 45 degree slate gable along its length and
-# the forge's stone chimney in the back wall, with a fire at its foot.
-# Sources: each number is the Python armory's (the names are its
-# measurements). The Python armory draws its door on the +z side, so this
-# file turns it round (x 15 - x, z 15 - z on its 16 x 16 plot): the door is
-# at the front here, the forge at the back; its walking level is y 0.
-# Written from armory.mason by `python -m blockrender.mason to-yaml`.
+# The armory and smithy: a one-storey hall of the greymantle theme's
+# weathered stone bricks on a cobblestone foot, a double door onto its
+# yard, a 45 degree deepslate tile gable along its length and the forge's
+# stone stack in the back wall. Inside: the forge hood over the whole
+# hearth row, blast furnaces and two lava pots in it and two campfires
+# under its flue; anvils, a quench cauldron, furnaces, smithing tables, a
+# grindstone, chests and barrels, armour stands and weapon racks of item
+# frames, under spruce tie beams. Its yard: a trough, an armour rack, an
+# anvil, logs and a chopping stump between two lantern posts. Sources:
+# each number is the design's (styles/greymantle.json,
+# forms.armory.options.armory_smithy), the plot's frame with the door at
+# the front and the forge at the back, the walking level at y 0.
 theme: greymantle
 site: 1x1 chunks                     # one 16 x 16 plot
+# the ward's gravel lane along the plot's front and right edges; the apron of smooth stone in
+# front of the door (yard 2 deep)
+yard:
+  block: grass
+  lane: {block: gravel, wide: 2, along: front and right}
+  in from the edge: 2
+paths:                               # the apron in front of the door, smooth stone (paving)
+  wide: 2
+  block: smooth stone
+  routes:
+    - across: 2
+lantern posts: {left: [2, 13], front: [3], block: oak fence}   # yard_lamps
+things:
+  - hay rack, spruce, 4 from left, 2 from front, 3 long, of armor stand, facing back   # the covered armour rack
+  - water cauldron, 9 from left, 2 from front, 2 long                                   # the trough
+  - spruce log, 12 from left, 2 from front, 2 deep, lying front to back                 # the log pile
+  - anvil, 4 from left, 3 from front, lying left to right
+  - stripped oak log, 11 from left, 3 from front                                        # the chopping stump
 
 buildings:
   - name: house
-    at: {left: 3, front: 4}          # body_x 3..12; body_z 3..11, turned round: z 4..12
+    at: {left: 3, front: 4}          # body_x 3..12, body_z 3..11 (turned round: z 4..12)
     # body_x, body_z; wall_top 5: the base course y 0 and the walls y 1..5
     box: {wide: 10, deep: 9, tall: 6}
     corners: stone bricks            # no posts: the stone walls run round the corners
-    door: {wall: front, wide: 2}     # door_x 7: a double door, x 7..8, the theme's dark oak
-    # front_windows 5 and 10; side_windows 8; y 2..3 (steps 120, 121); none in the forge wall
+    floor: smooth stone, grass under the walls   # the paving role; the walls stand on the ground
+    door: {wall: front, wide: 2, head: chiseled stone bricks, torches: beside it}   # door_x 7: x 7..8
+    # front_windows 5 and 10; side_windows 8; y 2..3; none in the forge wall
     windows:
       tall: 2
       up: 2
       front: [2, 7]
       each side: [4]
-    # 45 degrees, the ridge along x on the centre row at y 10; no eaves (gable_profile over body_x,
-    # body_z)
-    roof: {style: gable, steep: no, flush: yes}
-    # the forge's stack inside against the forge wall (its hood, z 10..11; Greymantle 73), x 6..9
-    # (flue_x 7..8 and a block either side), over a fire; stack_over 1, then the slab cap (y 12)
+    # 45 degrees, the ridge along x on the centre row at y 10; no eaves
+    roof: {style: gable, steep: no, flush: yes, full ridge: yes}
+    # the forge's stack over the hood, x 6..9 (flue_x 7..8 and a block either side), 3 deep;
+    # stack_over 1, then the slab cap, open over the flue
     chimney:
       inside: yes
       where: back
       block: stone bricks
       wide: 4
-      hearth: yes
+      deep: 3
+      from the eaves: yes
+      hollow: yes
       above the ridge: 1
       capped: yes
+    furniture:
+      # the forge hood over the hearth row (hood_depth 2, hood_root_y 2), the flue at flue_x, the
+      # lava pots at x 5 and 10; under it the barrels, blast furnaces and the campfires
+      - forge hood, 0 from left, 5 from front, 8 long, 2 deep, from 2 up, flue at 3 and 4, lava pots at 1 and 6
+      - barrel, 0 from left, 6 from front
+      - blast furnace, 2 from left, 6 from front, facing front
+      - campfire, 3 from left, 6 from front, 2 long, lit, over polished blackstone
+      - blast furnace, 5 from left, 6 from front, facing front
+      - barrel, 7 from left, 6 from front
+      # the left wall: an armour stand, a chest under a barrel, a blast furnace, two furnaces
+      - armor stand, 0 from left, 0 from front, facing right
+      - chest, 0 from left, 1 from front, facing right
+      - barrel, 0 from left, 1 from front, floor +1
+      - blast furnace, 0 from left, 2 from front, facing right
+      - furnace, 0 from left, 3 from front, 2 deep, facing right
+      - armor stand, 0 from left, 5 from front, facing right
+      # the right wall: two barrels, a chest, a grindstone, two smithing tables, an armour stand
+      - barrel, 7 from left, 0 from front, 2 high
+      - chest, 7 from left, 1 from front, facing left
+      - grindstone, 7 from left, 2 from front, lying front to back
+      - smithing table, 7 from left, 3 from front, 2 deep
+      - armor stand, 7 from left, 5 from front, facing left
+      # the work floor: two anvils, the quench cauldron
+      - anvil, 2 from left, 3 from front, lying left to right
+      - anvil, 5 from left, 3 from front, lying left to right
+      - water cauldron, 1 from left, 4 from front
+      # the weapon racks: item frames on the side walls and the front wall
+      - item frame, 0 from left, 1 from front, floor +2, facing right, holding trident
+      - item frame, 0 from left, 2 from front, floor +2, facing right, holding crossbow
+      - item frame, 0 from left, 3 from front, floor +2, facing right, holding bow
+      - item frame, 0 from left, 4 from front, floor +2, facing right, holding sword
+      - item frame, 7 from left, 1 from front, floor +2, facing left, holding shears
+      - item frame, 7 from left, 2 from front, floor +2, facing left, holding chestplate
+      - item frame, 7 from left, 3 from front, floor +2, facing left, holding arrow
+      - item frame, 7 from left, 4 from front, floor +2, facing left, holding sword
+      - item frame, 0 from left, 0 from front, floor +3, facing back, holding sword
+      - item frame, 2 from left, 0 from front, floor +3, facing back, holding chestplate
+      - item frame, 5 from left, 0 from front, floor +3, facing back, holding chestplate
+      - item frame, 7 from left, 0 from front, floor +3, facing back, holding sword
+      # the tie beams (beams 6 and 9) from the hood to the front wall, a lantern under each
+      - spruce log, 2 from left, 0 from front, 5 deep, floor +5, lying front to back
+      - spruce log, 5 from left, 0 from front, 5 deep, floor +5, lying front to back
+      - lantern, 2 from left, 2 from front
+      - lantern, 5 from left, 2 from front

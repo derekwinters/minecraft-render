@@ -1,47 +1,54 @@
-# The large bank in Mason: the form of the Python large bank
-# (bank_large_kit.py; its sizes are the constants at its top) without its
-# buttresses or rooms (its quoins every other row on the towers'
-# corners). A long three-storey block on a deepslate
-# brick podium, floors 2 thick, banded at each floor, with an attic over
-# the middle (the top storey set back 8 at each side), a 5 x 5 tower at
-# every corner standing 2 out of the front and 1 out of the sides and back
-# to a crenellated top, and across the front between the towers a
-# colonnade of six polished diorite columns two storeys tall. Sources:
-# each number is the Python's (the names are its constants); its plot
-# frame, y 0 the walking level Y 93.
-# Written from bank_large.mason by `python -m blockrender.mason to-yaml`.
+# The large bank: a long three-storey block of the greymantle theme's
+# weathered stone bricks on a deepslate brick podium across two whole plots,
+# floors 2 thick and banded at each floor, an attic strongroom over the
+# middle, a 5 x 5 crenellated tower at every corner (the back left one the
+# spiral stair, the other three with rooms on the upper floors), buttresses
+# against the back, and across the front a colonnade of six polished diorite
+# columns two storeys tall. Inside: the banking hall with its six-teller
+# trading desk and display cases; the counting room and the storage; the
+# vault behind a 2-thick deepslate wall and its redstone-locked iron door;
+# the strongroom with the beacon. Sources: the two plots, their 2-block lane,
+# the walking level Y 93 and floors 2 thick (stated by the user); every other
+# size an estimate. Plot frame: the door faces the front, y 0 the walking
+# level.
 theme: greymantle
-site: 2x1 chunks                     # PLOTS_X, PLOTS_Z: two plots side by side, 32 x 16
-# the pad's grass on the usable 28 x 12, BORDER 2 of gravel lane
+site: 2x1 chunks                     # two plots side by side, 32 x 16
+# grass on the usable 28 x 12, the 2-block gravel lane round it
 yard:
   block: grass
   lane: {block: gravel, wide: 2}
 
 buildings:
   - name: house
-    at: {left: 3, front: 4}          # X0, Z0: the body's walls x 3..28, z 4..12
-    # HALL_ROWS 6; STOREY 6: 4 clear rows under each SLAB; the attic's the same
+    at: {left: 3, front: 4}          # the body's walls x 3..28, z 4..12
+    # the hall 6 clear rows; each storey over it 4 clear rows on a 2-thick floor; the attic the same
     box:
       wide: 26
       deep: 9
       tall: [6, 4, 4, 4]
-    # F0, F1, F2 and F3 (Y 94, 102, 108, 114); ATTIC_X 11..20, z 4..12
+    # the floors at Y 94, 102, 108 and 114; the attic x 11..20, z 4..12
     storeys: {count: 4, set back: 8 at the sides every 3 storeys}
-    raised: 1 block on deepslate bricks   # PODIUM 1: the plinth role at Y 93
-    # accent_b at each slab's lower row (Y 100, 106, 112), round the towers too
+    raised: 1 block on deepslate bricks, set into the ground
+    # deepslate bricks in each floor's lower row (Y 100, 106, 112), round the towers too; at the
+    # attic's floor round the walls below it
     walls:
       foot: none
       band: {block: deepslate brick, high: 1, at: every floor}
-    # the quoin role on each tower's corners, a row in two ((y - F0) % 2 == 0), the bands over them
-    corners: {block: polished andesite, every other row: yes}
-    floor:                           # hall_floor; the slabs; the attic roof slab Y 118..119
+      band below the set-backs: yes
+    # buttresses at x 9, 13, 18 and 22 against the back wall, deepslate bricks up to the podium's
+    # top, then the walls up to the attic floor's band, a stair on top
+    buttresses: 19 high, from the ground, deepslate bricks 3 high at the foot, at 6, 10, 15 and 19 from the left, at the back
+    # quoins on each tower's corners, a row in two, the bands over them; none on the attic
+    corners: {block: polished andesite, every other row: yes, none on the set-back tiers: yes}
+    floor:                           # the hall's andesite with diorite lines; stone brick floors
       block: polished andesite
+      lines: polished diorite every 5 the other way
       upstairs: stone bricks
       thick: 2
       under the roof: yes
-    door: {wall: front, wide: 2}     # DOOR_X 15, 16, the theme's dark oak
-    # COL_Z 2 and the porch z 3, x 7..24; COLUMNS x 8, 11, .., 23 to CAPITAL_Y; the entablature Y
-    # 106..107 and its cornice Y 108
+    door: {wall: front, wide: 2, head: chiseled stone brick}   # x 15, 16, the theme's dark oak
+    # the columns on z 2 at x 8, 11, .., 23 to Y 105, the porch z 3, x 7..24; the entablature
+    # Y 106..107 and its cornice Y 108; steps all along the front
     patio:
       wall: front
       deep: 2
@@ -53,9 +60,9 @@ buildings:
       columns: 6 polished diorite
       bases and capitals: chiseled stone brick
       cornice: yes
-    # FRONT_WINDOWS pairs between the COLUMNS (x 9, 12, 18, 21), bars Y 95..97 and 103..104, the
-    # back's at Y 103..104 only (steps 122, 123); each tower's slits in its outer faces' middles, Y
-    # 109, 115 and 120, 2 tall (step 123b)
+      steps: stone brick
+    # barred pairs between the columns (x 9, 12, 18, 21), Y 95..97 and 103..104, the back's at
+    # Y 103..104 only; each tower's slits in its outer faces' middles, Y 109, 115 and 120, 2 tall
     windows:
       block: iron bars
       tall: 3
@@ -64,15 +71,12 @@ buildings:
       between the columns: {rows: [1, 9]}
       back: {at: [6, 9, 15, 18], row: 9}
       tower slits: [15, 21, 26]
-    # the quoin blocks over and under each barred window (Y 94 and 98, 102 and 105), and over the
-    # door
-    trim: polished andesite
-    # the wing roofs' parapet (ROOF, Y 114) and the attic's (ATTIC_ROOF, Y 120), the coping slabs on
-    # each
+    # polished andesite over and under each barred window, and over the door's chiseled head
+    trim: {block: polished andesite, over the door head: yes}
+    # the wing roofs' parapet (Y 114) and the attic's (Y 120), slabs coping each
     roof: {style: flat, block: stone bricks, parapet: yes, coping: stone brick}
-    # solid masonry (step 115; the back-left stair tower is hollow in the Python, but one tower
-    # line, and hollow it shares fewer cells); TOWER 5 at TOWERS (x 2..6 / 25..29, z 2..6 / 9..13);
-    # masonry Y 94..124 (TOWER_TOP), merlons Y 125, their coping Y 126
+    # x 2..6 / 25..29, z 2..6 / 9..13, solid to Y 124, merlons Y 125 coped; rooms on the first
+    # and vault floors (the back left one's the spiral stair up to the vault floor)
     tower:
       where: every corner
       wide: 5
@@ -82,3 +86,210 @@ buildings:
       crenellated: yes
       coping: stone brick
       solid: yes
+      band at the top: yes
+      rooms on storeys: 2 and 3
+      stair tower: {which: back left, to: 3}
+    # the strongroom's flight: x 13..18 along the back wall from the vault floor, its top step in
+    # the attic's floor
+    stairs: {block: stone bricks, switching back: yes, from storey: 3, from the left: 9, top step in the floor: yes}
+    # the counting room's wall x 13, its door z 8; the vault's west wall x 9..10, 2 thick, its
+    # door's pier z 8 in x 10, a recess in x 9, the vault's floor polished deepslate
+    partition:
+      - 9 from left, on storey 2, dark oak door 3 from front
+      - 5 from left, 2 thick, on storey 3, vault door 3 from front, entered from the left, deepslate bricks, floored beyond with polished deepslate
+    furniture:
+      # the hall: the trading desk, a stone screen x 9..22, z 9..11, 2 high, with six teller
+      # windows; each teller a villager in a pocket beside its job block, a counter in front
+      - stone bricks, 5 from left, 4 from front, 3 deep, 2 high, 3 times, 2 apart
+      - stone bricks, 11 from left, 4 from front, 2 long, 3 deep, 2 high
+      - stone bricks, 14 from left, 4 from front, 3 deep, 2 high, 3 times, 2 apart
+      - stone bricks, 6 from left, 6 from front, floor +1, 3 times, 2 apart
+      - stone bricks, 13 from left, 6 from front, floor +1, 3 times, 2 apart
+      - lectern, 6 from left, 6 from front, facing front
+      - blast furnace, 8 from left, 6 from front, facing front
+      - smithing table, 10 from left, 6 from front, facing front
+      - grindstone, 13 from left, 6 from front, facing front
+      - brewing stand, 15 from left, 6 from front, facing front
+      - cartography table, 17 from left, 6 from front, facing front
+      - villager, 6 from left, 5 from front, facing front, 3 times, 2 apart
+      - villager, 13 from left, 5 from front, facing front, 3 times, 2 apart
+      - polished andesite, 6 from left, 4 from front, 3 times, 2 apart              # the counters
+      - polished andesite, 13 from left, 4 from front, 3 times, 2 apart
+      - polished andesite slab, 5 from left, 4 from front, 14 long, floor +2, upside down   # the rail
+      # what each teller sells, framed on the counter's front; emeralds on the screen's middle
+      - item frame, 6 from left, 3 from front, facing front, holding enchanted book
+      - item frame, 8 from left, 3 from front, facing front, holding chestplate
+      - item frame, 10 from left, 3 from front, facing front, holding pickaxe
+      - item frame, 13 from left, 3 from front, facing front, holding sword
+      - item frame, 15 from left, 3 from front, facing front, holding potion
+      - item frame, 17 from left, 3 from front, facing front, holding compass
+      - item frame, 11 from left, 3 from front, floor +1, facing front, holding emerald
+      - item frame, 12 from left, 3 from front, floor +1, facing front, holding emerald
+      # the display cases under the front windows, an item on each
+      - polished andesite, 4 from left, 0 from front, 3 long
+      - polished andesite, 8 from left, 0 from front, 2 long
+      - polished andesite, 14 from left, 0 from front, 2 long
+      - polished andesite, 17 from left, 0 from front, 3 long
+      - item frame, 4 from left, 0 from front, floor +1, holding diamond
+      - item frame, 5 from left, 0 from front, floor +1, holding emerald
+      - item frame, 6 from left, 0 from front, floor +1, holding gold ingot
+      - item frame, 8 from left, 0 from front, floor +1, holding enchanted book
+      - item frame, 9 from left, 0 from front, floor +1, holding iron ingot
+      - item frame, 14 from left, 0 from front, floor +1, holding netherite ingot
+      - item frame, 15 from left, 0 from front, floor +1, holding totem
+      - item frame, 17 from left, 0 from front, floor +1, holding elytra
+      - item frame, 18 from left, 0 from front, floor +1, holding lapis
+      - item frame, 19 from left, 0 from front, floor +1, holding diamond
+      - lantern, 6 from left, 2 from front
+      - lantern, 11 from left, 2 from front
+      - lantern, 17 from left, 2 from front
+      # the counting room: a spruce table with chairs either side and coins on it, the ledger,
+      # shelves along the front wall, two chests
+      - spruce table, 4 from left, 2 from front, 4 long, 2 deep, upstairs
+      - spruce stairs, 4 from left, 1 from front, 4 long, facing front, upstairs
+      - spruce stairs, 4 from left, 4 from front, 4 long, facing back, upstairs
+      - item frame, 4 from left, 2 from front, floor +1, holding gold ingot, upstairs
+      - item frame, 5 from left, 3 from front, floor +1, holding emerald, upstairs
+      - item frame, 6 from left, 2 from front, floor +1, holding paper, upstairs
+      - item frame, 7 from left, 3 from front, floor +1, holding diamond, upstairs
+      - lectern, 3 from left, 0 from front, facing right, upstairs
+      - bookshelf, 4 from left, 0 from front, 5 long, 2 high, upstairs
+      - chest, 7 from left, 6 from front, 2 long, facing front, upstairs
+      # the storage: chests along the front and back walls, a barrel over each but under the
+      # windows, labelled; an island of two rows back to back
+      - chest, 10 from left, 0 from front, 11 long, facing back, upstairs
+      - chest, 10 from left, 6 from front, 11 long, facing front, upstairs
+      - barrel, 10 from left, 0 from front, 4 long, floor +1, upstairs
+      - barrel, 16 from left, 0 from front, floor +1, upstairs
+      - barrel, 19 from left, 0 from front, 2 long, floor +1, upstairs
+      - barrel, 10 from left, 6 from front, 4 long, floor +1, upstairs
+      - barrel, 16 from left, 6 from front, floor +1, upstairs
+      - barrel, 19 from left, 6 from front, 2 long, floor +1, upstairs
+      - item frame, 10 from left, 0 from front, floor +2, facing back, holding iron ingot, upstairs
+      - item frame, 11 from left, 0 from front, floor +2, facing back, holding gold ingot, upstairs
+      - item frame, 12 from left, 0 from front, floor +2, facing back, holding redstone, upstairs
+      - item frame, 13 from left, 0 from front, floor +2, facing back, holding lapis, upstairs
+      - item frame, 16 from left, 0 from front, floor +2, facing back, holding arrow, upstairs
+      - item frame, 19 from left, 0 from front, floor +2, facing back, holding food, upstairs
+      - item frame, 20 from left, 0 from front, floor +2, facing back, holding paper, upstairs
+      - item frame, 10 from left, 6 from front, floor +2, facing front, holding iron ingot, upstairs
+      - item frame, 11 from left, 6 from front, floor +2, facing front, holding gold ingot, upstairs
+      - item frame, 12 from left, 6 from front, floor +2, facing front, holding redstone, upstairs
+      - item frame, 13 from left, 6 from front, floor +2, facing front, holding lapis, upstairs
+      - item frame, 16 from left, 6 from front, floor +2, facing front, holding arrow, upstairs
+      - item frame, 19 from left, 6 from front, floor +2, facing front, holding food, upstairs
+      - item frame, 20 from left, 6 from front, floor +2, facing front, holding paper, upstairs
+      - chest, 12 from left, 3 from front, 7 long, facing front, upstairs
+      - chest, 12 from left, 4 from front, 7 long, facing back, upstairs
+      - barrel, 12 from left, 3 from front, 7 long, 2 deep, floor +1, topped with item frame, holding paper, upstairs
+      # the three tower rooms: shulker boxes and barrels two high, the middle and the doorway clear
+      - purple shulker box, 0 from left, 0 from front, 3 long, in the front left tower, upstairs
+      - barrel, 0 from left, 0 from front, 3 long, floor +1, in the front left tower, upstairs
+      - barrel, 0 from left, 1 from front, 2 deep, 2 high, in the front left tower, upstairs
+      - barrel, 1 from left, 2 from front, 2 high, in the front left tower, upstairs
+      - barrel, 2 from left, 1 from front, 2 high, in the front left tower, upstairs
+      - purple shulker box, 0 from left, 0 from front, 3 long, in the front right tower, upstairs
+      - barrel, 0 from left, 0 from front, 3 long, floor +1, in the front right tower, upstairs
+      - barrel, 0 from left, 1 from front, 2 high, in the front right tower, upstairs
+      - barrel, 1 from left, 2 from front, 2 high, in the front right tower, upstairs
+      - barrel, 2 from left, 1 from front, 2 deep, 2 high, in the front right tower, upstairs
+      - purple shulker box, 1 from left, 0 from front, 2 long, in the back right tower, upstairs
+      - barrel, 1 from left, 0 from front, 2 long, floor +1, in the back right tower, upstairs
+      - barrel, 0 from left, 1 from front, 2 deep, 2 high, in the back right tower, upstairs
+      - barrel, 1 from left, 2 from front, 2 high, in the back right tower, upstairs
+      - barrel, 2 from left, 1 from front, 2 deep, 2 high, in the back right tower, upstairs
+      - lantern, 6 from left, 1 from front, upstairs
+      - lantern, 14 from left, 1 from front, upstairs
+      - lantern, 14 from left, 5 from front, upstairs
+      # the vault: bullion along the front wall, framed treasures over it, an island of cases,
+      # chests two high at its east end and by the flight's foot
+      - gold block, 8 from left, 0 from front, 2 long, 2 high, on storey 3
+      - diamond block, 10 from left, 0 from front, 2 high, on storey 3
+      - diamond block, 11 from left, 0 from front, on storey 3
+      - emerald block, 12 from left, 0 from front, 2 long, 2 high, on storey 3
+      - iron block, 14 from left, 0 from front, 2 high, on storey 3
+      - gold block, 15 from left, 0 from front, on storey 3
+      - diamond block, 16 from left, 0 from front, 2 high, on storey 3
+      - emerald block, 17 from left, 0 from front, on storey 3
+      - gold block, 18 from left, 0 from front, 2 high, on storey 3
+      - iron block, 19 from left, 0 from front, on storey 3
+      - item frame, 8 from left, 0 from front, floor +2, facing back, holding diamond, on storey 3
+      - item frame, 10 from left, 0 from front, floor +2, facing back, holding emerald, on storey 3
+      - item frame, 12 from left, 0 from front, floor +2, facing back, holding gold ingot, on storey 3
+      - item frame, 14 from left, 0 from front, floor +2, facing back, holding enchanted book, on storey 3
+      - item frame, 16 from left, 0 from front, floor +2, facing back, holding diamond, on storey 3
+      - item frame, 18 from left, 0 from front, floor +2, facing back, holding emerald, on storey 3
+      - polished andesite, 10 from left, 3 from front, 8 long, on storey 3
+      - item frame, 10 from left, 3 from front, floor +1, holding diamond, on storey 3
+      - item frame, 11 from left, 3 from front, floor +1, holding emerald, on storey 3
+      - item frame, 12 from left, 3 from front, floor +1, holding enchanted book, on storey 3
+      - item frame, 13 from left, 3 from front, floor +1, holding gold ingot, on storey 3
+      - item frame, 14 from left, 3 from front, floor +1, holding netherite ingot, on storey 3
+      - item frame, 15 from left, 3 from front, floor +1, holding totem, on storey 3
+      - item frame, 16 from left, 3 from front, floor +1, holding nether star, on storey 3
+      - item frame, 17 from left, 3 from front, floor +1, holding elytra, on storey 3
+      - chest, 20 from left, 0 from front, 2 deep, 2 high, facing left, on storey 3
+      - chest, 20 from left, 4 from front, 3 deep, 2 high, facing left, on storey 3
+      - chest, 7 from left, 5 from front, 2 deep, facing right, on storey 3
+      - ender chest, 23 from left, 2 from front, facing left, on storey 3
+      - barrel, 23 from left, 3 from front, on storey 3
+      # the east tower rooms: shulker boxes two high round an aisle; netherite and ancient debris
+      - purple shulker box, 0 from left, 0 from front, 3 long, 2 high, in the front right tower, on storey 3
+      - purple shulker box, 0 from left, 1 from front, 2 high, in the front right tower, on storey 3
+      - purple shulker box, 2 from left, 1 from front, 2 deep, 2 high, in the front right tower, on storey 3
+      - purple shulker box, 1 from left, 2 from front, 2 high, in the front right tower, on storey 3
+      - netherite block, 1 from left, 0 from front, in the back right tower, on storey 3
+      - netherite block, 0 from left, 1 from front, in the back right tower, on storey 3
+      - netherite block, 2 from left, 1 from front, in the back right tower, on storey 3
+      - netherite block, 1 from left, 2 from front, in the back right tower, on storey 3
+      - ancient debris, 2 from left, 0 from front, in the back right tower, on storey 3
+      - ancient debris, 0 from left, 2 from front, in the back right tower, on storey 3
+      - ancient debris, 2 from left, 2 from front, in the back right tower, on storey 3
+      # the guard room in the front left tower, at the stair head
+      - armor stand, 0 from left, 0 from front, facing back, in the front left tower, on storey 3
+      - barrel, 0 from left, 1 from front, in the front left tower, on storey 3
+      - chest, 1 from left, 0 from front, facing back, in the front left tower, on storey 3
+      - lantern, 3 from left, 3 from front, on storey 3
+      - lantern, 13 from left, 1 from front, on storey 3
+      - lantern, 18 from left, 4 from front, on storey 3
+      # the strongroom: a polished deepslate floor round the flight's head; the beacon on a base
+      # of its blocks; treasures framed round the walls, chests, an armor stand, a rail
+      - polished deepslate, 0 from left, 0 from front, 8 long, 6 deep, in the floor, on storey 4
+      - polished deepslate, 0 from left, 6 from front, 3 long, in the floor, on storey 4
+      - polished deepslate, 7 from left, 6 from front, in the floor, on storey 4
+      - iron block, 2 from left, 1 from front, on storey 4
+      - gold block, 3 from left, 1 from front, on storey 4
+      - diamond block, 4 from left, 1 from front, on storey 4
+      - diamond block, 2 from left, 2 from front, on storey 4
+      - emerald block, 3 from left, 2 from front, on storey 4
+      - netherite block, 4 from left, 2 from front, on storey 4
+      - netherite block, 2 from left, 3 from front, on storey 4
+      - iron block, 3 from left, 3 from front, on storey 4
+      - gold block, 4 from left, 3 from front, on storey 4
+      - beacon, 3 from left, 2 from front, floor +1, on storey 4
+      - item frame, 0 from left, 0 from front, floor +1, facing back, holding elytra, on storey 4
+      - item frame, 1 from left, 0 from front, floor +1, facing back, holding totem, on storey 4
+      - item frame, 2 from left, 0 from front, floor +1, facing back, holding nether star, on storey 4
+      - item frame, 3 from left, 0 from front, floor +1, facing back, holding enchanted book, on storey 4
+      - item frame, 4 from left, 0 from front, floor +1, facing back, holding elytra, on storey 4
+      - item frame, 5 from left, 0 from front, floor +1, facing back, holding totem, on storey 4
+      - item frame, 6 from left, 0 from front, floor +1, facing back, holding netherite ingot, on storey 4
+      - item frame, 7 from left, 0 from front, floor +1, facing back, holding enchanted book, on storey 4
+      - item frame, 7 from left, 1 from front, floor +1, facing left, holding totem, on storey 4
+      - item frame, 7 from left, 2 from front, floor +1, facing left, holding elytra, on storey 4
+      - item frame, 7 from left, 3 from front, floor +1, facing left, holding nether star, on storey 4
+      - item frame, 7 from left, 4 from front, floor +1, facing left, holding enchanted book, on storey 4
+      - item frame, 7 from left, 5 from front, floor +1, facing left, holding totem, on storey 4
+      - chest, 7 from left, 1 from front, 2 deep, facing left, on storey 4
+      - ender chest, 7 from left, 4 from front, facing left, on storey 4
+      - armor stand, 0 from left, 4 from front, facing right, on storey 4
+      - chest, 0 from left, 5 from front, facing right, on storey 4
+      - stone brick wall, 3 from left, 5 from front, 4 long, on storey 4   # the rail by the flight
+      - lantern, 1 from left, 3 from front, on storey 4
+      - lantern, 6 from left, 2 from front, on storey 4
+    # the porch's lanterns either side of the door, under the entablature; the strongroom's
+    # chiseled panel on the attic's front
+    blocks:
+      - lantern at 11 12 -1, hanging
+      - lantern at 14 12 -1, hanging
+      - chiseled stone bricks at 11 22 0 to 14 23 0

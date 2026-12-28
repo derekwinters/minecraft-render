@@ -13,17 +13,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 from castlekit import Style, Ward, forms, specs         # noqa: E402
 
 
-def armory_ward():
-    """The armory is not placed in ward 1 (Dec 2026: the stonemason took plot (3, 0)): its
-    tests run on armory_export.design_ward(), the ward with the armory on that last spot."""
-    import armory_export as AE
-    return AE.design_ward()
-
-
-def blds_m(wd):
-    return wd.building('armory').m
-
-
 TALL_FURNITURE = ('barrel', 'chest', 'red_bed', 'blue_bed', 'red_carpet', 'lectern',
                   'ender_chest', 'purple_shulker_box', 'item_frame', 'candle', 'spruce_trapdoor')
 
@@ -494,67 +483,6 @@ class TestLayers(unittest.TestCase):
             curtain_walk.features({'features': {'no_such_feature': {'on': True}}})
         self.assertEqual(curtain_walk.features({}), {})
 
-    def test_armory_contract_and_forge(self):
-        # NEW DESIGN (no old builder): it fits the plot's usable area, the lava pots are the
-        # lava house's source module (cauldron, one dripstone, root, source) sealed on all
-        # sides, the flue is open to the sky, and the texture features stay inside the plot
-        wd = armory_ward()
-        w, own, infos, blds = wd.build(ids=['armory'])
-        info = infos['armory']
-        ux0, ux1, uz0, uz1 = wd.usable_box('armory')
-        x0, x1, z0, z1 = info['footprint']
-        self.assertTrue(ux0 <= x0 and x1 <= ux1 and uz0 <= z0 and z1 <= uz1, info['footprint'])
-        self.assertTrue(all(ux0 <= x <= ux1 and uz0 <= z <= uz1 for x, _, z in own['armory']))
-        self.assertEqual(info['trimmed'], 0)
-        g = wd.g
-        for x, z in info['lava_pots']:
-            wx, wz = wd.module_box('armory')[0] + x, wd.module_box('armory')[2] + z
-            names = [w.blocks[(wx, g + k, wz)].name for k in range(4)]
-            self.assertEqual(names, ['lava_cauldron', 'pointed_dripstone', 'dripstone_block', 'lava'])
-            for dx, dy, dz in ((1, 3, 0), (-1, 3, 0), (0, 3, 1), (0, 3, -1), (0, 4, 0)):
-                self.assertNotIn(w.blocks[(wx + dx, g + dy, wz + dz)].name, ('air', 'lava'))
-        for x, z in info['flue']:                      # open from the fire to above the stack
-            wx, wz = wd.module_box('armory')[0] + x, wd.module_box('armory')[2] + z
-            self.assertTrue(all((wx, y, wz) not in w.blocks for y in range(g + 1, g + info['stack_top'] + 3)))
-        self.assertEqual(blds['armory'].kind, 'armory')
-
-    def test_armory_mirrored_for_the_east_curtain(self):
-        # plot (3, 0) has the curtain on its north and east: the ward mirrors the form
-        # east-west, so the furnace wall backs onto the east curtain, the forge and chimney
-        # stay on the north (curtain) wall and the double door still faces the +z lane
-        wd = armory_ward()
-        self.assertTrue(wd.placements['armory'].get('mirror'))
-        w, own, infos, _ = wd.build(ids=['armory'])
-        f, g = infos['armory']['local'], wd.g
-        x0, x1, z0, z1 = wd.module_box('armory')
-        ix0, ix1, iz0, iz1 = f['interior']
-        east = max(x for x, _, _ in own['armory'])
-        self.assertEqual(wd.module_pos('armory', 0, 0, 0)[0], x1)          # own x 0 -> east edge
-        furn = [p for p in own['armory'] if w.blocks[p].name == 'furnace']
-        self.assertTrue(furn)
-        self.assertTrue(all(p[0] == wd.module_pos('armory', ix0, 0, 0)[0] for p in furn))
-        self.assertTrue(all(p[0] > (x0 + x1) / 2 for p in furn))          # east half
-        self.assertTrue(all(w.blocks[p].props['facing'] == '-x' for p in furn))   # facing into the hall
-        smith = [p for p in own['armory'] if w.blocks[p].name == 'smithing_table']
-        self.assertTrue(smith and all(p[0] < (x0 + x1) / 2 for p in smith))
-        stack = [p for p in own['armory'] if p[1] > g + f['ridge']]           # the chimney stack top
-        self.assertTrue(stack)
-        self.assertTrue(all(p[2] < (z0 + z1) / 2 for p in stack))         # on the north (curtain) wall
-        sx = sorted({p[0] for p in stack})
-        self.assertGreater(min(sx), x0 + 2)                                # inside the body, not
-        self.assertLess(max(sx), east)                                     # on the plot edge
-        door = [p for p in own['armory'] if 'door' in w.blocks[p].name]
-        self.assertTrue(door and all(p[2] == z0 + f['box'][3] for p in door))      # +z wall
-        self.assertTrue(all(w.blocks[p].props['facing'] == '+z' for p in door))
-        # mirroring is generic: the same form unmirrored is its exact mirror image
-        import json
-        data = json.loads(json.dumps(wd.data))
-        wd2 = armory_ward()
-        wd2.placements['armory'] = dict(wd2.placements['armory'], mirror=False)
-        w2, own2, _, _ = wd2.build(ids=['armory'])
-        self.assertEqual({(x0 + x1 - x, y, z) for x, y, z in own2['armory']}, set(own['armory']))
-        self.assertEqual(data, wd.data)
-
     def test_stable_in_the_north_west_corner(self):
         # the stable (stable/stable.mason.yaml, a 16 x 32 module) is mirrored and stamped a
         # quarter turn clockwise in the 1 x 2 row (0, 0) + (1, 0): everything inside those plots,
@@ -592,33 +520,6 @@ class TestLayers(unittest.TestCase):
                 self.assertEqual(wd.module_cell(bid, X, Z), (x, z))
                 px, _, pz = wd.module_point(bid, x + 0.5, 0, z + 0.5)
                 self.assertEqual((px, pz), (X + 0.5, Z + 0.5))
-
-    def test_armory_features_switch(self):
-        from castlekit.forms import armory_smithy
-        wd = armory_ward()
-        base = len(wd.build(ids=['armory'])[1]['armory'])
-        counts = {v: len(wd.build(ids=['armory'], variants={'armory': v})[1]['armory'])
-                  for v in ('plain', 'textured')}
-        self.assertEqual(counts['plain'], base)
-        self.assertGreater(counts['textured'], base)
-        with self.assertRaises(KeyError):
-            armory_smithy.features({'features': {'no_such_feature': {'on': True}}})
-        with self.assertRaises(ValueError):            # a body wider than the usable area
-            armory_smithy.footprint(dict(blds_m(wd), body_x=[1, 14]), wd.style.p)
-
-    def test_armory_export_set(self):
-        import contextlib
-        import io
-        import tempfile
-        import armory_export as AE
-        wd = armory_ward()
-        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
-            res, res2, info, b = AE.export_variant(wd, 'plain', d)
-            names = set(os.listdir(d))
-            self.assertTrue({'armory.litematic', 'armory.nbt', 'armory_viewer.html', 'armory.obj',
-                             'armory_placement.txt', 'README.md'} <= names)
-            self.assertEqual(res['model'].min, (2688, 92, -222))   # armory on its last proposed spot, plot (3, 0), chunk 168,-14, mirrored: the curtain is on its east side
-            self.assertEqual(res['model'].unmapped.get('log_pile (no vanilla block)'), None)
 
     def test_lava_house_contract_and_columns(self):
         # the lava supply (lava_house.md rev. 4 in the ward tooling): fits the plot's usable

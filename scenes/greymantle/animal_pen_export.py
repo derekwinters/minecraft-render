@@ -1,6 +1,6 @@
 """The animal pens (buildings/animal_farm.json, form animal_farm_pens, ward id animal_farm, plots
 (0, 1) + (0, 2) + (0, 3)) as 3D files in the ward's world coordinates: Litematica, structure .nbt,
-HTML viewer, OBJ, a placement note and a README, like armory_export.py / farmhouse_export.py.
+HTML viewer, OBJ, a placement note and a README, like farmhouse_export.py.
 
     python scenes/greymantle/animal_pen_export.py [OUT_DIR] [--copy-to DIR]
 

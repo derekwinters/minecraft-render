@@ -10,8 +10,7 @@ lane, no seam inside). Built with the style's roles and Canvas from
 
 The barracks re-purposes the **stepped-terrace massing** of the terrace bank
 concept (bank concept D), which did not read as a bank; its strongbox suits
-an armory. The ward already has an armory and smithy (`armory_spec.py`,
-`buildings/armory.json`) that make and store the weapons, so the summit block
+an armory. The ward already has an armory and smithy (`armory/armory.mason.yaml`) that make and store the weapons, so the summit block
 became the garrison's own kit room, and the building the barracks the issue
 asks for (quarters, bunks, the soldiers' own kit, a mess hall), complementing
 the armory rather than duplicating it.
@@ -26,8 +25,8 @@ kit block and inside and stand on the terraces, and the block's lid is a
 crenellated **watch platform** reached by a ladder. The trading counter,
 villagers, display cases, bullion and beacon are gone.
 
-The code is self-contained: `barracks_common.py` is a trimmed copy of the
-terrace concept's `bank_common.py`, so nothing here imports from the bank.
+The code is self-contained: `barracks_common.py` holds the plot rules and
+the vault-door builder it needs, so nothing here imports from the bank.
 
 ## Files
 

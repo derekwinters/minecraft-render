@@ -10,10 +10,13 @@ style): scenes/jarngard/ward1_scene.py, which reuses the label helpers here.
     out/ward_farmhouse_iso.png the farmhouse cottage on its ward plot
     out/stable_context.png     the stable in its row along the front curtain, with the curtain,
                                the NW corner tower and the gatehouse
+    out/armory_plain_context.png, out/armory_textured_context.png
+                               the armory on its last proposed plot (3, 0) beside the east
+                               curtain (not placed in ward 1: the stonemason holds that plot)
     out/ward_ring_iso.png      the curtain (with the ward file's field-face variant), the corner
                                and seam towers and the gatehouse
 
-The kitchen house, the farmhouse cottage, the stable and the food farm are Mason files the
+The kitchen house, the farmhouse cottage, the stable, the food farm and the armory are Mason files the
 ward stamps on their plots (placement key "mason"). Every number comes from the data files;
 the constants here only say what to show.
 """
@@ -36,6 +39,12 @@ CLOSE_SCALE = 30            # ESTIMATE (view only): px per block, single-plot cl
 RING_SCALE = 16             # ESTIMATE (view only): px per block, ring view
 CONTEXT_SCALE = 24          # ESTIMATE (view only): px per block, the stable's context view
 CONTEXT_YAW = 35            # ESTIMATE (view only): turn toward the front face
+ARMORY_SCALE = 30           # ESTIMATE (view only): px per block, the armory's context views
+# The armory is not placed in ward 1 (USER, Dec 2026: the stonemason took the front-east corner
+# plot (3, 0) it was proposed for); its context views show it there, turned to face the court,
+# in a copy of the ward with the stonemason left out: a design frame, not a placement.
+ARMORY_SPOT = {"id": "armory", "plots": [[3, 0]], "standalone": True, "turn": 2}
+ARMORY_FILES = (('plain', 'armory/armory.mason.yaml'), ('textured', 'armory/armory_textured.variant.toml'))
 CLOSE_UPS = (               # (placement id, file stem, title): plot buildings with no scene of their own
     ('kitchen', 'ward_kitchen', 'Kitchen house'),
     ('tall', 'ward_tall', 'Tall tower house'),
@@ -122,6 +131,28 @@ def main():
     render(H.world(cw), iso('back-left', yaw=CONTEXT_YAW), f'{OUT}/stable_context.png', labels=ctx,
            title='Stable range (3 stalls) + open paddock: in its row along the front curtain (from the south-east)',
            note=f'{wd.summary()}; plots {plots(wd, "stable")}', scale=CONTEXT_SCALE, style=st, compass=rose)
+
+    # -------------------------------------------------- the armory on its last proposed spot
+    spot = {tuple(q) for q in ARMORY_SPOT['plots']}
+    for variant, path in ARMORY_FILES:
+        aw = Ward(WARD)
+        keep = [b for b in aw.data['buildings'] if not ({tuple(q) for q in b.get('plots', ())} & spot)]
+        aw.data = dict(aw.data, buildings=keep + [dict(ARMORY_SPOT, mason=path)])
+        aw.placements = {b['id']: b for b in aw.data['buildings']}
+        cw, cown, _, _ = aw.build(ids=ring_ids + ['armory'], pads=True, curtain=True)
+        ax0, ax1, az0, az1 = aw.module_box('armory')
+        reach = 6                                   # ESTIMATE (view only): ring blocks this far round the plot
+        cw.blocks = {p: b for p, b in cw.blocks.items()
+                     if ax0 - reach <= p[0] <= ax1 + reach and az0 - reach <= p[2] <= az1 + reach}
+        g = aw.g
+        ctx = [L('Armory and smithy (plot (3, 0), last proposed spot: not placed)',
+                 centre(_box(cown['armory']), top(cown, 'armory')), 'right'),
+               L('Curtain wall, east run', (aw.ring[1] - 1.5, g + 3.5, az0 + 10.5), 'left'),
+               L('NE corner tower', (aw.ring[1] - 3.5, g + 9.5, aw.ring[2] + 3.5), 'left')]
+        render(H.world(cw), iso('back-right', yaw=CONTEXT_YAW), f'{OUT}/armory_{variant}_context.png', labels=ctx,
+               title=f'Armory and smithy, {variant} walls: beside the curtain wall',
+               note=f'{aw.summary()}; plot (3, 0), last proposed spot (not placed in ward 1 for now)',
+               scale=ARMORY_SCALE, style=st, compass=rose)
 
 
 def _box(pts):
