@@ -11015,3 +11015,30 @@ they took:
 | `windmill:` a kind of its own | yes | Everything stands round the mill's axis, on octagons, not in a box's walls. |
 | `portal hall:` a kind of its own | yes | Its bay, portal and vault are placed from the hall and from each other, not from a box. |
 | `storage vault:`, not `cellar:` or `vault:` | yes | `cellar:` digs under a box and `vault:` is the storage vault of chest walls; this one is the site's cellar with a stair up into the hall. |
+
+### Greymantle 104: switch-over batch 9, the round lighthouse and the lava house
+
+The round lighthouse and the lava house are Mason YAML files,
+`lighthouse/lighthouse_round.mason.yaml` and
+`lava_house/lava_house.mason.yaml`, every block the module's own, every
+picture under its name. The words they took:
+
+- The `headland:` site word: a rocky sea cliff under any building, its
+  land along the back and a point standing out of it, the sea round it on
+  gravel, the rock by a seeded hash fixed to the world, boulders and trees.
+- The `lighthouse:` kind: a round tower on round plans by their rows, its
+  base, skirt, shaft, lantern and cap, its newel stair, slits, bands and
+  lamp; its `keeper's cottage:` line.
+- The `lava house:` kind: a stone hall 2 storeys high on slabs 2 thick, its
+  double door, windows of bars, stair along the back and hipped roof; its
+  `lava strips:` (cauldrons under dripstone under lava, curbs, railed
+  viewing holes), `smelting hall:`, `heat vent:` and `dripstone:` lines.
+  Ward 1 stamps it on its plot (`"mason"` with `"turn"`).
+- A sidecar cut's `away`: a box taken out of the view, for a cutaway.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `headland:` a site word, not part of the lighthouse | yes | The cliff is ground, as `ground:` and `river:` are; any building can stand on it. |
+| `seed 11 placed at -16 70 -21` | yes | The rock's hash is fixed to the world, so the same file gives the same blocks wherever its pictures are cut. |
+| `lava house:` a kind of its own | yes | Its columns, holes, rails and stair are placed from the hall's corner and from each other, not from a box's walls. |
+| `cauldrons half full` | yes | Which cauldrons hold lava is a spread by place, not a list. |
