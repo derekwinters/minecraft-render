@@ -96,7 +96,7 @@ class Labels(unittest.TestCase):
         views = {v.name: v for v in select(plan(b, s), s.views)}
         self.assertEqual(list(views)[:3], ['iso', 'rear', 'front'])
         self.assertIn('section_smoker', views)                          # a cut of the sidecar's own
-        self.assertEqual(list(views)[-1], 'compare')
+        self.assertNotIn('compare', views)                              # no side-by-side on the module page
         iso = {lb.text for lb in views['iso'].labels}
         self.assertIn('Door: dark oak, 2 left of the middle', iso)      # one caption a part (captions.py)
         self.assertTrue(any(t.startswith('Smokehouse chimney:') for t in iso))

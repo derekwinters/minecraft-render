@@ -11,6 +11,14 @@ Geometry (all measurements from the building spec / style defaults):
               high (None = the style's clear storey height), through the body
     walk      the curtain's wall walk enters the upper floor through both
               side walls, in the curtain's walk rows
+    top       'roof' (default): merlons on the machicolations and a hipped
+              slate roof in the body parapet; 'railed' (ward 1, USER, Dec
+              2026: wall round 7): no roof, the body's top slab a flat
+              stone-brick deck (a second standing area), and on the body
+              and both towers a plain parapet row on the corbels with the
+              railed wall's top (parts.rail_head: `rail`, corner `post`s,
+              lantern posts with deepslate feet; the body's two front
+              corners, against the towers, a plain post)
 Accents: primary (accent_a) on the arch voussoirs and the machicolation
 corbels, secondary (accent_b) on the arch springers.
 """
@@ -89,10 +97,27 @@ def build(c, m, p):
         P.banner(c, x, yw + p.win_h, bz1 + 1, '-z')
 
     # machicolations on the body and both towers, hipped roof in the body parapet
-    for (cx0, cx1, cz0, cz1, yy) in [(x0, x1, bz0, bz1, T)] + \
-            [(tx0, tx1, tz0, bz0, TT) for tx0, tx1 in towers]:
-        P.machicolation(c, cx0, cx1, cz0, cz1, yy, corbel='accent_a_stairs', parapet='wall')
-    P.hip_roof(c, x0, x1, bz0 + 1, bz1, T + 1, 'roof_stairs', 'roof')
+    heads = [(x0, x1, bz0, bz1, T)] + [(tx0, tx1, tz0, bz0, TT) for tx0, tx1 in towers]
+    railed = m.get('top', 'roof') == 'railed'
+    if railed:
+        in_tower = {(x, z) for tx0, tx1 in towers for x in range(tx0, tx1 + 1)
+                    for z in range(tz0, bz0 + 1)}
+        for i, (cx0, cx1, cz0, cz1, yy) in enumerate(heads):
+            P.course(c, cx0, cx1, cz0, cz1, yy, 'accent_a_stairs')
+            ring = P.perimeter(cx0 - 1, cx1 + 1, cz0 - 1, cz1 + 1)
+            skip = in_tower if i == 0 else set()
+            for x, z in ring:
+                if (x, z) not in skip and c.get(x, yy + 1, z) is None:
+                    c.put(x, yy + 1, z, 'wall')
+            front = {(cx0 - 1, cz0 - 1), (cx1 + 1, cz0 - 1)} if i == 0 else set()
+            lamps = [q for q in ((cx0 - 1, cz0 - 1), (cx1 + 1, cz0 - 1), (cx0 - 1, cz1 + 1),
+                                 (cx1 + 1, cz1 + 1)) if q not in front]
+            P.rail_head(c, cx0 - 1, cx1 + 1, cz0 - 1, cz1 + 1, yy + 2, rail=m.get('rail', 'rail_dark'),
+                        post=m.get('post', 'post_dark'), post_rows=m.get('post_rows', 2), lamps=lamps, skip=skip)
+    else:
+        for (cx0, cx1, cz0, cz1, yy) in heads:
+            P.machicolation(c, cx0, cx1, cz0, cz1, yy, corbel='accent_a_stairs', parapet='wall')
+        P.hip_roof(c, x0, x1, bz0 + 1, bz1, T + 1, 'roof_stairs', 'roof')
 
     return dict(
         footprint=(x0, x1, tz0, bz1), passage=(ax0, ax1, bz0, bz1), opening=(aw, ah),
@@ -106,4 +131,6 @@ def build(c, m, p):
                  ('Machicolation corbels ({A})', (xc, T + 0.7, bz0 - 1), 'right'),
                  ('Tower machicolations ({A})', (x0 + 1.5, TT + 0.7, tz0 - 1), 'left'),
                  ('Wall walk enters the upper floor', (x0, walk + 1.5, p.walk_rows[1]), 'left'),
-                 ('Hipped slate roof', (xc + 3, T + 3.5, bz0 + D / 2), 'left')])
+                 (('Deepslate rail round a flat stone-brick deck', (xc + 2, T + 2.5, bz0 - 1.5), 'left')
+                  if railed else
+                  ('Hipped slate roof', (xc + 3, T + 3.5, bz0 + D / 2), 'left'))])

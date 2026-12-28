@@ -1,6 +1,6 @@
 # Tavern
 
-A design proposal in the `greymantle` style: a standalone module, not part of
+A design in the `greymantle` style: a standalone module, not part of
 the castle ward, on **one 16 x 16 plot**. A drinking and lodging house: a grey
 stone ground storey with the taproom, the hearth and the bar, a barrel cellar
 under it, and a timber-and-plaster upper storey of guest rooms off a corridor,

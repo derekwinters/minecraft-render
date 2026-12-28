@@ -65,7 +65,12 @@ class Proportions:
         self.batter_every = d['batter_every']
 
     def floor_level(self, k):
-        """Walking level of storey k, relative to the ground floor (0)."""
+        """Walking level of storey k, relative to the ground floor (0). The
+        walk storey's floor is at the wall walk, so where a ring is built
+        with its walk off the storey grid (Ward.ring_p: a curtain's
+        "wall_walk") the towers' and gate's floors there meet the walk."""
+        if k == self.walk_storeys and self.wall_walk != self.walk_storeys * self.storey:
+            return self.wall_walk
         return self.storey * k
 
     def slab_rows(self, k):

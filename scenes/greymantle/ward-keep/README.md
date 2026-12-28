@@ -1,6 +1,6 @@
 # Ward keep
 
-A quick concept of a tall keep tower in the modular castle's ward stone style
+A tall keep tower in the modular castle's ward stone style
 (the `greymantle` style, light colourway: stone bricks weathered with cracked
 and mossy ones, cobblestone base course, polished diorite accent, deepslate
 brick second accent, chiseled stone-brick heads, deepslate tile roof), the same
@@ -14,8 +14,8 @@ outside (front-left and back-right isos, front elevation), a plan per tier and
 a roof plan, a section and a cutaway, and the 3D files (Litematica, structure
 block, browser viewer and a placement note). The interior is the storey floors
 only: no furnishings or stairs between storeys yet. A 75-block variant (two
-24-tall tiers under a bigger spire, below) is concept renders only: three
-views and a same-scale comparison sheet with the 100, no plans or 3D files.
+24-tall tiers under a bigger spire, below) has renders only: three
+views, no plans or 3D files.
 
 ## Frame
 
@@ -56,7 +56,7 @@ is x, z 0..31 and z = 0 is its front edge. y = 0 is the ground walking level
   face and a diorite band, then a steep deepslate tile pyramid (rings 12, 10, 8 and 6
   wide, 3 rows each, y 86..97), ending on a 4 x 4 iron block layer (y 98) that
   carries the beacons (y 99, top face at 100). No battlement crown.
-- **Gatehouse (ASSUMPTION)**: a plain door or a gatehouse is still open. The concept shows a fortified gatehouse on the front face, kept
+- **Gatehouse (ASSUMPTION)**: a plain door or a gatehouse is still open. The design shows a fortified gatehouse on the front face, kept
   inside the 24 x 24 footprint so the ring stays free: a 12-wide frontispiece
   flush with the corner pilasters (so it stands proud of the recessed panel),
   two 3-wide flanking towers with slits and merlons, a crenellated gate wall
@@ -135,8 +135,8 @@ tiers, belfry columns); `build(kp=...)` takes one and defaults to `KEEP`, the
 100, so the 100's renders and 3D files do not change. The pyramid's rows per
 ring are derived from the rows left for it. The code asserts the top is 75,
 every tier holds whole storeys, the spire rows divide into whole rings, the
-belfry clears the drum corners and the drum fits the top deck. The 75 is
-concept renders only: no plans, cutaway or 3D files.
+belfry clears the drum corners and the drum fits the top deck. The 75 has
+renders only: no plans, cutaway or 3D files.
 
 | Part | 100 keep | 75 keep |
 |---|---|---|
@@ -215,9 +215,9 @@ which plot the keep goes on (the 3D files are in the plot frame until then).
 
 `python -m blockrender scenes/greymantle/ward-keep/keep75_concept.py` writes the
 same three views of the 75-block variant (`out/ward_keep75_iso.png`,
-`out/ward_keep75_front.png`, `out/ward_keep75_section.png`) and
-`out/ward_keep_100_vs_75.png` (the 100 and the 75 side by side at one scale:
-front elevations above, front-left views below).
+`out/ward_keep75_front.png`, `out/ward_keep75_section.png`); with
+`--no-compare` left off it also writes `out/ward_keep_100_vs_75.png` (the 100
+and the 75 side by side at one scale), which is not on the docs site.
 
 On the docs site the keep is the "Ward keep" module of the greymantle style;
 the 75 is its variant tab "75 blocks".

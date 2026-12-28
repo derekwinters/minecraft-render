@@ -31,7 +31,10 @@ the game rule and the 5 x 5 ring, 2 rows high (the shelves, the air gap
 between them and the table, the table), is block for block the built
 tower's, so nothing of the stair sits in the gap.
 
-    python -m blockrender scenes/greymantle/enchant_tower_stairs.py
+    python -m blockrender scenes/greymantle/enchant_tower_stairs.py [--current]
+
+With --current (as the docs site renders it) only the winding wall stair,
+the tower's design, is drawn (its cutaway and plans), with no comparison.
 
     out/enchant_stairs_<option>_cut.png     cutaway, the north and west walls and the
                                             roof off: every level and the whole stair
@@ -546,7 +549,12 @@ SUMMARY = {
 
 
 # ------------------------------------------------------------------ main
-def main():
+CURRENT = 'spiral'          # USER (Dec 2026): the winding wall stair is the tower's stair
+
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    current = '--current' in args
     os.makedirs(OUT, exist_ok=True)
     wd = Ward(WARD)
     st = Style(label_size=LABEL_SIZE, label_gap=12)
@@ -558,19 +566,23 @@ def main():
         checks[key] = check(built, t, name)
         opts.append((key, t, name))
     for key, t, name in opts:
+        if current and key != CURRENT:
+            continue
         d = diff(built, t)
         moved = {k: [(n, ((q[0] - t.ox), (q[2] - t.oz))) for n, _, q in d[k][2]]
                  for k in range(3)}
         render(cut_world(t), iso('front-left', yaw=CUT_YAW, pitch=CUT_PITCH),
                f'{OUT}/enchant_stairs_{key}_cut.png', labels=cut_labels(t, key),
                scale=CUT_SCALE, style=st, compass=wd.rose(),
-               title=f'Enchanting bell tower (short): {name.lower()} in place of the ladder',
+               title=(f'Enchanting bell tower: the {name.lower()}' if current else
+                      f'Enchanting bell tower (short): {name.lower()} in place of the ladder'),
                note='Cutaway: north and west walls and the roof off (view only). 6 treads '
                     'per storey, flat landings at every turn, 2+ rows of headroom (checked)')
         plans(t, key, name, st, wd, moved)
         if key == 'switchback':
             section(t, st)
-    compare(built, opts, st, wd)
+    if not current:
+        compare(built, opts, st, wd)
     md = retrofit_md(built, opts, checks)
     with open(f'{OUT}/enchant_stairs_retrofit.md', 'w') as f:
         f.write(md)

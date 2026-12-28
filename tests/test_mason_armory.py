@@ -23,7 +23,7 @@ from blockrender.mason.variant import compile_variant  # noqa: E402
 BOX = (3, 12, 4, 12)          # ESTIMATE: the hall's walls x 3..12, z 4..12
 BLOCKS = 769                  # COUNT: every block the file builds, the plot's ground too
 TEXTURED = 873                # COUNT: the textured variant's
-WITH_CURTAIN = {'plain': 2369, 'textured': 2469}   # COUNT: the with-curtain files' blocks
+WITH_CURTAIN = {'plain': 2614, 'textured': 2714}   # COUNT: the with-curtain files' blocks
 
 
 class MasonArmory(unittest.TestCase):
@@ -62,7 +62,7 @@ class MasonArmory(unittest.TestCase):
 
 
 class ArmoryWithCurtain(unittest.TestCase):
-    """The armory stamped on its last proposed ward plot, with the curtain alongside."""
+    """The armory stamped on its last planned ward plot, with the curtain alongside."""
 
     def test_the_files(self):
         import tempfile

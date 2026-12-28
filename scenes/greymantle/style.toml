@@ -369,7 +369,7 @@ exports = [
 [[module]]
 id = "gatehouse"
 title = "Gatehouse"
-summary = "Twin-tower gatehouse in the front curtain, centred on the gate plot (2, 0)."
+summary = "Twin-tower gatehouse in the front curtain, centred on the gate plot (2, 0), with ward 1's railed top (Dec 2026): no roof, the body's top a flat stone-brick deck, a stone parapet on diorite corbels and the deepslate rail with tall lantern posts at the corners, on the body and both towers; the walk enters at g + 7."
 scene = ["gatehouse_spec.py", { path = "spec_export.py", args = ["gatehouse"] }]
 outputs = [
   { glob = "out/gatehouse_spec_iso.png", caption = "Field side" },
@@ -390,78 +390,27 @@ title = "Plain arch"
 summary = "The plain-arch gate form on the same opening."
 outputs = ["out/gatehouse_spec_plain_arch_iso.png"]
 
-[[module.variants]]
-id = "barbican"
-title = "Barbican"
-summary = "A barbican gate form (proposal): an outer gate block with a killing ground."
-outputs = ["out/gatehouse_spec_barbican_iso.png", "out/gatehouse_spec_barbican_iso_ward.png"]
-
 [[module]]
 id = "curtain"
 title = "Curtain wall and towers"
-summary = "The 4-thick curtain on the plot seams with corner towers, seam towers and the field-face texture variants; ward 1 builds the stone wall rail one, buttressed-wallrail (since Dec 2026)."
-scene = ["ward_scene.py", "curtain_variants.py", "curtain_wallrail_section.py"]
+summary = "Ward 1's curtain, the main design (Dec 2026): 4 thick on the plot seams, the walk at g + 7 (counted) behind a stone parapet on two tiers of polished diorite corbels, a deepslate brick wall rail with a deepslate block post every 5 and a deepslate lantern post every 10, a deepslate buttress under each lantern post (a long diorite quoin at row 2, diorite where it meets the corbels), a diorite base course over the cobblestone plinth and a 1 x 3 slit with a chiseled stone head in every bay. The corner towers, the seam towers and the gatehouse match: plain stone corners, diorite band and corbel ring, a stone parapet and the deepslate rail with tall lantern posts at the corners; the gatehouse has a flat stone-brick deck in place of its roof."
+scene = ["ward_scene.py", "curtain_scene.py"]
 outputs = [
-  { glob = "out/ward_ring_iso.png", caption = "The ring in ward 1: stone wall rail curtain (buttresses under the lantern posts), corner and seam towers, gatehouse" },
-  { glob = "out/curtain_variants_baseline_closeup.png", caption = "Plain front wall (no variant, the wall as first built), close up" },
-  { glob = "out/curtain_variants_baseline_profile.png", caption = "Plain wall section (no variant)" },
-  { glob = "out/curtain_variants_compare.png", caption = "Every texture variant side by side" },
-  { glob = "out/curtain_variants_profiles.png", caption = "Every variant's wall section" },
+  { glob = "out/curtain_iso_field.png", kind = "view", caption = "The front run X 2645..2672 from the field side (north-west), ground to lanterns, with the north-west corner tower and the gatehouse: deepslate buttresses under the lantern posts on X 2650, 2660, 2670, block posts on X 2645, 2655, 2665, a slit in every bay" },
+  { glob = "out/curtain_iso_ward.png", kind = "view", caption = "The same from the ward side (south-east): the 3-wide walk on Y 100, the inner railing, the gatehouse deck and the ladder up to the walk inside the corner tower (its south-east part cut away)" },
+  { glob = "out/curtain_front.png", kind = "view", caption = "Front (field) elevation with world X and Y rulers: lanterns at Y 104, rail at Y 101, walk at Y 100, ground at Y 93; tower and gatehouse decks" },
+  { glob = "out/curtain_cuts.png", kind = "section", caption = "Cross-sections side by side: through a lantern post and its buttress (X 2660) and through a block post over a slit (X 2655)" },
+  { glob = "out/curtain_cut_lantern.png", kind = "section", caption = "Cross-section at X 2660: deepslate buttress with its diorite quoin and diorite corbel join, the deepslate post body, two deepslate walls and the lantern" },
+  { glob = "out/curtain_cut_block.png", kind = "section", caption = "Cross-section at X 2655: one deepslate brick block post in the rail line, the stone parapet on diorite corbels, the slit 2 deep under its chiseled head and the diorite base course" },
+  { glob = "out/curtain_plan.png", kind = "plan", caption = "Plan cut just above the walk: walk 3 wide, inner railing, posts, buttresses below and the ladder shaft in the corner tower" },
+  { glob = "out/ward_ring_iso.png", caption = "The whole ring in ward 1: curtain, the four corner towers, the three seam towers and the gatehouse, all railed" },
 ]
 exports = [
-  "out/curtain_variants/baseline/ring_baseline.litematic",
-  "out/curtain_variants/baseline/ring_baseline_viewer.html",
-  "out/curtain_variants/baseline/ring_baseline_placement.txt",
+  { glob = "out/curtain_3d/curtain_viewer.html", caption = "Layer-by-layer 3D viewer of the front run with the corner tower and the gatehouse" },
+  { glob = "out/curtain_3d/curtain.litematic", caption = "Litematica schematic, world coordinates" },
+  { glob = "out/curtain_3d/curtain*.nbt", caption = "Structure-block file" },
+  { glob = "out/curtain_3d/curtain_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
-
-[[module.variants]]
-id = "corbelled"
-title = "Corbelled parapet"
-outputs = ["out/curtain_variants_corbelled_*.png"]
-exports = ["out/curtain_variants/corbelled/ring_corbelled.litematic", "out/curtain_variants/corbelled/ring_corbelled_viewer.html"]
-
-[[module.variants]]
-id = "buttressed"
-title = "Buttressed"
-summary = "Ward 1's wall until the stone wall rail replaced it (the earlier design, before the wall rail, Dec 2026): corbelled parapet, stepped buttresses every 8, battered cobblestone plinth."
-outputs = ["out/curtain_variants_buttressed_closeup.png", "out/curtain_variants_buttressed_profile.png"]
-exports = ["out/curtain_variants/buttressed/ring_buttressed.litematic", "out/curtain_variants/buttressed/ring_buttressed_viewer.html"]
-
-[[module.variants]]
-id = "buttressed-wallrail"
-title = "Buttressed, stone wall rail, posts every 5, buttresses under the lanterns (ward 1)"
-summary = "The ward 1 wall (the stone wall rail design, used for ward 1 since Dec 2026): the buttressed wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a block post (one stone brick in the rail line, no cap) on every world X (Z on the sides) ending in 5 and a lantern post (the block post's stone-brick body, two stone-brick walls, a lantern) on every one ending in 0, with the buttresses moved under the lantern posts (instead of every 8; that alignment chosen, Dec 2026) and each joined to its post by a full block where the corbel stair was."
-outputs = [
-  { glob = "out/curtain_variants_buttressed_wallrail_closeup.png", caption = "Front wall close up: stone wall rail, block posts (one stone block each) on X 2645, 2655, 2665, lantern posts (two wall blocks on a block post) on X 2650, 2660, 2670, each joined to the buttress under it" },
-  { glob = "out/curtain_variants_buttressed_wallrail_profile.png", caption = "Wall section at world X 2660, through a lantern post and the buttress under it: one continuous column, the corbel a full block" },
-  { glob = "out/curtain_variants_wallrail_vs_current.png", caption = "Parapet top: ward 1 before (buttressed: merlons, diorite slab coping) above, ward 1 now, the stone wall rail with single-block posts every 5 and lantern posts on two walls every 10, joined to the buttresses under them, below" },
-  { glob = "out/curtain_wallrail_section_iso_field.png", kind = "view", caption = "Full wall section from the field side (north-west), ground to lanterns: the front run X 2645..2672 between the corner tower and the gatehouse, battered plinth, buttresses joined to the lantern posts on X 2650, 2660, 2670, wall rail and block posts on X 2645, 2655, 2665" },
-  { glob = "out/curtain_wallrail_section_iso_ward.png", kind = "view", caption = "The same section from the ward side (south-east): the 3-wide walk on Y 99, the inner railing, the posts from behind, and the ladder up to the walk inside the corner tower (its south-east part cut away)" },
-  { glob = "out/curtain_wallrail_section_front.png", kind = "view", caption = "Front (field) elevation of the section with world X and Y rulers: lanterns at Y 103, rail at Y 100, walk at Y 99, ground at Y 93" },
-  { glob = "out/curtain_wallrail_section_cuts.png", kind = "section", caption = "Cross-sections side by side: through the lantern post and its buttress (X 2660) and through a block post (X 2655)" },
-  { glob = "out/curtain_wallrail_section_cut_lantern.png", kind = "section", caption = "Cross-section at X 2660: buttress, full-block corbel, two-brick post body, two walls and the lantern, one column" },
-  { glob = "out/curtain_wallrail_section_cut_block.png", kind = "section", caption = "Cross-section at X 2655: one stone brick block post in the rail line, stair corbel, plain field face and plinth" },
-  { glob = "out/curtain_wallrail_section_plan.png", kind = "plan", caption = "Plan of the section cut just above the walk: walk 3 wide, inner railing, posts, buttresses below and the ladder shaft in the corner tower" },
-]
-exports = [
-  "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail.litematic",
-  "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail_viewer.html",
-  "out/curtain_wallrail_section_3d/curtain_wallrail_section.litematic",
-  "out/curtain_wallrail_section_3d/curtain_wallrail_section_viewer.html",
-  "out/curtain_wallrail_section_3d/curtain_wallrail_section_placement.txt",
-]
-
-[[module.variants]]
-id = "banded"
-title = "Banded"
-outputs = ["out/curtain_variants_banded_*.png"]
-exports = ["out/curtain_variants/banded/ring_banded.litematic", "out/curtain_variants/banded/ring_banded_viewer.html"]
-
-[[module.variants]]
-id = "full"
-title = "Full texture"
-outputs = ["out/curtain_variants_full_*.png"]
-exports = ["out/curtain_variants/full/ring_full.litematic", "out/curtain_variants/full/ring_full_viewer.html"]
 
 [[module]]
 id = "stable"
@@ -486,7 +435,7 @@ exports = [
 [[module]]
 id = "armory"
 title = "Armory and smithy"
-summary = "A one-storey armourer's and blacksmith's hall with a forge hood and lava pots; not placed in ward 1 for now (shown on its last proposed spot, the corner plot (3, 0), now the stonemason's)."
+summary = "A one-storey armourer's and blacksmith's hall with a forge hood and lava pots; not placed in ward 1 for now (shown on its last planned spot, the corner plot (3, 0), now the stonemason's)."
 scene = ["armory/armory.mason.yaml", "armory/armory_textured.variant.toml", "ward_scene.py"]
 outputs = [
   "out/armory_plain_iso_ward.png",
@@ -560,57 +509,23 @@ exports = [
   "out/stonemason_3d/stonemason_with_curtain.litematic",
 ]
 
+# The enchanting bell tower as designed (Dec 2026): the short tower (3 storeys, building spec
+# variant short_spiral in buildings/enchant_tower.json) with the winding wall stair in place of
+# the ladder. enchant_tower_short.py --current draws its outside (identical to the short tower's),
+# enchant_tower_stairs.py --current its stair. No 3D files yet: spec_export.py builds only the
+# spec's default form (the taller J tower), so it is not listed here.
 [[module]]
 id = "enchanting-tower"
 title = "Enchanting bell tower"
-summary = "An 11 x 11 octagonal tower: potion room, scriptorium, enchanting room and a bell spire, plot (1, 1)."
-scene = ["enchant_tower_spec.py", { path = "spec_export.py", args = ["enchant"] }, "enchant_tower_short.py", "enchant_tower_stairs.py"]
-outputs = [
-  { glob = "out/enchant_tower_spec_iso.png", caption = "From the front-left" },
-  { glob = "out/enchant_tower_spec_cut.png", caption = "Cutaway: the four levels, ladder and bell chamber" },
-]
-exports = [
-  "out/enchant_spec_3d/enchant.litematic",
-  "out/enchant_spec_3d/enchant.nbt",
-  "out/enchant_spec_3d/enchant_viewer.html",
-  "out/enchant_spec_3d/enchant_placement.txt",
-]
-
-[[module.variants]]
-id = "short"
-title = "Short (3 storeys)"
-summary = "One storey less: 35 rows to the finial (J: 45), potion room and scriptorium merged into one workroom."
+summary = "An 11 x 11 octagonal tower of three storeys under a bell spire, 35 rows from the walking level to the finial, plot (1, 1): the entrance and worker's room, a workroom for potions and writing, and the enchanting room with its table and 15 bookshelves. A stair winds round the octagon's wall, 3 treads up each flat face and a flat landing across each chamfer, one lap over the two storeys, clear of the enchanting ring."
+scene = [{ path = "enchant_tower_short.py", args = ["--current"] }, { path = "enchant_tower_stairs.py", args = ["--current"] }]
 outputs = [
   { glob = "out/enchant_tower_short_iso.png", caption = "From the front-left" },
   { glob = "out/enchant_tower_short_front.png", caption = "Front elevation, rows above the walking level" },
-  { glob = "out/enchant_tower_short_cut.png", caption = "Cutaway: the three levels, ladder and bell chamber" },
-  { glob = "out/enchant_tower_J_vs_short.png", caption = "J (left) and the short variant at the same scale" },
+  { glob = "out/enchant_stairs_spiral_cut.png", kind = "section", caption = "Cutaway, north and west walls and roof off: the stair up the east and north walls, then the west and south walls" },
+  { glob = "out/enchant_stairs_spiral_plans.png", kind = "plan", caption = "Plans of the three levels: stair footprint, floor openings, guard rails, furniture, the ring's air gap kept clear" },
 ]
 hero = "enchant_tower_short_iso.png"
-
-# Stairs for the short tower: the winding (circular) wall stair is the tentative pick
-# (Dec 2026); the switchback stays as the alternative.
-[[module.variants]]
-id = "short-spiral"
-title = "Short: winding wall stair (current pick)"
-summary = "Current pick, tentative (Dec 2026): the short tower's ladder replaced by a stair winding round the octagon's wall, 3 treads per flat face and a flat landing across each chamfer, one lap over the two storeys; the enchanting ring untouched."
-outputs = [
-  { glob = "out/enchant_stairs_spiral_cut.png", kind = "section", caption = "Cutaway, north and west walls and roof off: the stair up the east and north walls, then the west and south walls" },
-  { glob = "out/enchant_stairs_spiral_plans.png", kind = "plan", caption = "Plans of the three levels: stair footprint, floor openings, guard rails, moved furniture, the ring's air gap kept clear" },
-]
-hero = "enchant_stairs_spiral_cut.png"
-
-[[module.variants]]
-id = "short-switchback"
-title = "Short: switchback stair (alternative)"
-summary = "Alternative to the winding wall stair, kept as an option: the short tower's ladder replaced by a 2 x 5 switchback against the south wall (3 treads up, flat half-landing, 3 back, top tread set in the floor), one lap per storey; the enchanting ring untouched."
-outputs = [
-  { glob = "out/enchant_stairs_switchback_cut.png", kind = "section", caption = "Cutaway, north and west walls and roof off: both flights and their half-landings" },
-  { glob = "out/enchant_stairs_switchback_section.png", kind = "section", caption = "Section through the stair's two lanes, looking south: 3 treads up, half-landing, 3 back, per storey" },
-  { glob = "out/enchant_stairs_switchback_plans.png", kind = "plan", caption = "Plans of the three levels: stair footprint, floor openings, guard rails, the ring's air gap kept clear" },
-  { glob = "out/enchant_stairs_compare.png", kind = "view", caption = "Ladder (as built), switchback and winding wall stair at the same scale" },
-]
-hero = "enchant_stairs_switchback_cut.png"
 
 [[module]]
 id = "kitchen"
@@ -638,7 +553,7 @@ exports = [
 id = "tall-tower-house"
 title = "Tall tower house"
 summary = "A four-storey crow-stepped tower house with corner turrets and a switchback stair (straight flights, turning only on flat landings) from the ground floor to the garret, furnished: store, hall, the main bedroom, personal storage and garret bunks, plot (2, 2)."
-scene = ["ward_scene.py", "tall_tower_house_stair.py", "tall_tower_house_rooms.py", "tower_workshop_options.py", { path = "spec_export.py", args = ["tall"] }]
+scene = ["ward_scene.py", "tall_tower_house_stair.py", "tall_tower_house_rooms.py", { path = "tower_workshop_options.py", args = ["--current"] }, { path = "spec_export.py", args = ["tall"] }]
 outputs = [
   { glob = "out/ward_tall_iso.png", caption = "On its plot in the ward" },
   { glob = "out/tall_tower_house_cutaway.png", caption = "Cutaway from the north-west: the switchback stair along the south wall on every floor, a flat half-landing at each turn", kind = "section" },
@@ -663,22 +578,9 @@ outputs = [
   { glob = "out/tall_tower_house_rooms_plan_2_storey2.png", caption = "Storey 2 plan, furnished: the main bedroom", kind = "plan" },
   { glob = "out/tall_tower_house_rooms_plan_3_storey3.png", caption = "Storey 3 plan, furnished: personal storage (cut at the floor)", kind = "plan" },
   { glob = "out/tall_tower_house_rooms_plan_4_garret.png", caption = "Garret plan, furnished: bunks", kind = "plan" },
-  { glob = "out/tower_workshop_compare.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal): the as-built room and decorating options A smithy, B weaver, C storage wall and D storage wall + rug side by side, cutaway over plan" },
-  { glob = "out/tower_workshop_current_plan.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal): as built today, one row of stations on the far wall (reference)", kind = "plan" },
-  { glob = "out/tower_workshop_current_cutaway_right.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal): as built today, cutaway onto the far and right walls", kind = "section" },
-  { glob = "out/tower_workshop_current_cutaway_left.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal): as built today, cutaway onto the far and left walls", kind = "section" },
-  { glob = "out/tower_workshop_smithy_plan.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option A smithy: plan", kind = "plan" },
-  { glob = "out/tower_workshop_smithy_cutaway_right.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option A smithy: forge under a stone-brick hood, anvil on a hearth, quench cauldron, armour stand", kind = "section" },
-  { glob = "out/tower_workshop_smithy_cutaway_left.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option A smithy: double chest with tool frames, crafting table and loom on the left wall", kind = "section" },
-  { glob = "out/tower_workshop_weaver_plan.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option B weaver: plan", kind = "plan" },
-  { glob = "out/tower_workshop_weaver_cutaway_right.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option B weaver: loom and crafting table under two banners, smithing table, anvil and chest on the right wall, rug", kind = "section" },
-  { glob = "out/tower_workshop_weaver_cutaway_left.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option B weaver: bookshelf wall with candles, wool and dye barrels, potted flowers", kind = "section" },
-  { glob = "out/tower_workshop_storage_plan.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option C storage wall: plan", kind = "plan" },
-  { glob = "out/tower_workshop_storage_cutaway_right.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option C storage wall: two double chests under the windows, station bench on the right wall", kind = "section" },
-  { glob = "out/tower_workshop_storage_cutaway_left.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option C storage wall: 12-barrel cask wall in a spruce frame with item-frame labels", kind = "section" },
-  { glob = "out/tower_workshop_storage_cozy_plan.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: plan", kind = "plan" },
-  { glob = "out/tower_workshop_storage_cozy_cutaway_right.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: double chests with flowers and candles, corner bookshelves, station bench, blue and white rug with a runner to the stair", kind = "section" },
-  { glob = "out/tower_workshop_storage_cozy_cutaway_left.png", caption = "The real tower, floor 2 workshop (6 x 6, proposal), option D storage wall + rug: the C cask wall, red and blue banners, two hanging lanterns", kind = "section" },
+  { glob = "out/tower_workshop_storage_cozy_plan.png", caption = "The real tower's floor 2 workshop (6 x 6) as designed: plan, the storage wall and the rug", kind = "plan" },
+  { glob = "out/tower_workshop_storage_cozy_cutaway_right.png", caption = "The floor 2 workshop, far and right walls: double chests with flowers and candles, corner bookshelves, the station bench, a blue and white rug with a runner to the stair", kind = "section" },
+  { glob = "out/tower_workshop_storage_cozy_cutaway_left.png", caption = "The floor 2 workshop, far and left walls: the 12-barrel cask wall in a spruce frame with item-frame labels, red and blue banners, two hanging lanterns", kind = "section" },
 ]
 exports = [
   "out/tall_spec_3d/tall.litematic",
@@ -691,7 +593,7 @@ exports = [
 id = "lava-house"
 title = "Lava house"
 summary = "The castle's infinite lava supply: 20 cauldrons under dripstone, a smelting hall and a heat-vent stack, plot (3, 1)."
-scene = ["lava_house_spec.py", "lava_house_export.py", "portal_room.py", "portal_room_export.py"]
+scene = ["lava_house_spec.py", "lava_house_export.py"]
 outputs = [
   { glob = "out/lava_house_iso_ward.png", caption = "From the ward side (west)" },
   { glob = "out/lava_house_iso_field.png", caption = "From the field side (east): the heat-vent stack" },
@@ -713,28 +615,6 @@ exports = [
   "out/lava_house_3d/lava_house_viewer.html",
   "out/lava_house_3d/lava_house_placement.txt",
   "out/lava_house_3d/lava_house_with_curtain.litematic",
-]
-
-[[module.variants]]
-id = "portal-room"
-title = "With the Nether portal room"
-summary = "A 4 x 5 portal, drop-off barrel and smithing wall in the upper storey's back room."
-outputs = [
-  "out/portal_room_iso_ward.png",
-  "out/portal_room_cutaway.png",
-  "out/portal_room_plan_upper.png",
-  "out/portal_room_plan_ground.png",
-  "out/portal_room_section_ew.png",
-  "out/portal_room_section_ns.png",
-  "out/portal_room_wall.png",
-]
-hero = "portal_room_cutaway.png"
-exports = [
-  "out/portal_room_3d/lava_house_portal_room.litematic",
-  "out/portal_room_3d/lava_house_portal_room.nbt",
-  "out/portal_room_3d/lava_house_portal_room_viewer.html",
-  "out/portal_room_3d/lava_house_portal_room_placement.txt",
-  "out/portal_room_3d/portal_room_changes.txt",
 ]
 
 [[module]]
@@ -873,14 +753,13 @@ readme = "LOGGING_HUT.md"
 # The ward keep: a 100-block keep tower on a 2 x 2 plot
 # (32 x 32). keep_concept.py renders every view; keep_export.py writes the 3D files.
 # Interior: floors only, no furnishings or stairs yet. The 75-block keep is a
-# variant (concept renders only, no plans or 3D files): keep75_concept.py, two
-# 24-tall tiers under a 16-wide spire, with a same-scale 100-vs-75 sheet (tiles
-# in out/_ward_keep_100_vs_75/).
+# variant (renders only, no plans or 3D files): keep75_concept.py --no-compare, two
+# 24-tall tiers under a 16-wide spire.
 [[module]]
 id = "ward-keep"
 title = "Ward keep"
 summary = "A 100-block keep tower in the greymantle (ward stone) style: a 24 x 24 base on a 2 x 2 plot, three 24-tall tiers of two 12-tall storeys with Gothic windows, a spire with a beacon at the tip."
-scene = ["ward-keep/keep_concept.py", "ward-keep/keep_export.py", "ward-keep/keep75_concept.py"]
+scene = ["ward-keep/keep_concept.py", "ward-keep/keep_export.py", { path = "ward-keep/keep75_concept.py", args = ["--no-compare"] }]
 outputs = [
   { glob = "out/ward_keep_iso.png", caption = "The keep on its 32 x 32 plot, from the front-left" },
   { glob = "out/ward_keep_iso_rear.png", caption = "From the back-right: the plain back face and the right face" },
@@ -909,13 +788,12 @@ outputs = [
   { glob = "out/ward_keep75_iso.png", caption = "The 75-block keep on its 32 x 32 plot, from the front-left: two 24-tall tiers under a 16 x 16 spire drum, in 2 per side from the upper deck" },
   { glob = "out/ward_keep75_front.png", caption = "75-block keep: front elevation with heights above the ground" },
   { glob = "out/ward_keep75_section.png", caption = "75-block keep: section through the middle, four storeys and the Gothic windows from inside" },
-  { glob = "out/ward_keep_100_vs_75.png", caption = "The 100 (tiers 24 / 24 / 24, 12-wide spire) and the 75 (tiers 24 / 24, 16-wide spire) side by side at one scale: front elevations and from the front-left" },
 ]
 hero = "ward_keep75_iso.png"
 
 # The watch tower: a frontier sentry outpost on one 16 x 16 plot, written in Mason
 # (watch_tower.mason.yaml): every view and the 3D files come
-# from it. Design proposal: every size but the plot and the roof posts' height (USER)
+# from it. Every size but the plot and the roof posts' height (USER)
 # is an estimate.
 [[module]]
 id = "watch-tower"
@@ -970,7 +848,7 @@ readme = "cliff-dock/README.md"
 [[module.variants]]
 id = "lettering"
 title = "Järngård lettering"
-summary = "JÄRNGÅRD in 4-high polished blackstone capitals inlaid flush in a flat stone panel on the cliff face east of the foot tunnel (proposal; the cliff runs 7 further east than the base render so the word fits)."
+summary = "JÄRNGÅRD in 4-high polished blackstone capitals inlaid flush in a flat stone panel on the cliff face east of the foot tunnel (the cliff runs 7 further east than the base render so the word fits)."
 outputs = [
   { glob = "out/cliff_dock_lettering_iso.png", kind = "view", caption = "From the water side, with JÄRNGÅRD on the cliff face" },
   { glob = "out/cliff_dock_lettering_front.png", kind = "view", caption = "Front elevation from the water, in-game Y" },
@@ -978,34 +856,21 @@ outputs = [
 ]
 hero = "cliff_dock_lettering_iso.png"
 
-# Ship options for the cliff dock's crane berth: a design study. G1 (dark oak,
-# pirate-flag sail) is the chosen ship, so it is the hero and its exports come
-# first (the page embeds the first viewer). ship_options.py renders every view;
-# export_ships.py writes one set of 3D files per ship.
+# The ship at the cliff dock's crane berth: G1 (dark oak, pirate-flag sail), decorated
+# inside and on deck. ship_options.py --current renders it; export_ships.py --current
+# writes its 3D files. The id stays ship-options so links keep working.
 [[module]]
 id = "ship-options"
-title = "Ship options at the crane berth"
-summary = "Eight original ship designs moored at the cliff dock's crane berth, under the boathouse hoist. The chosen ship is G1: the caravel body in dark oak with one mast and a skull-and-crossbones sail, decorated inside (captain's cabin, navigation room) and on deck. The rest are the options it was picked from: A a small cutter, B a broad cog with castles, C an oared longship, D a three-masted carrack, E a castled war galley, F a two-masted caravel and G2 (G1 with two sails). Every ship size is a proposal."
-scene = ["cliff-dock/ship_options.py", "cliff-dock/export_ships.py"]
+title = "Ship at the crane berth"
+summary = "A caravel moored at the cliff dock's crane berth, under the boathouse hoist: 26 x 7 in dark oak with a two-tier aftcastle, a forecastle and a bowsprit, one mast with a 9 x 15 skull-and-crossbones sail and a black banner at the masthead, decorated inside (the captain's cabin and the navigation room) and on deck."
+scene = [{ path = "cliff-dock/ship_options.py", args = ["--current"] }, { path = "cliff-dock/export_ships.py", args = ["--current"] }]
 outputs = [
-  { glob = "out/ship_options_compare.png", kind = "view", caption = "All four options at the crane berth, side by side" },
-  { glob = "out/ship_options_a_berth.png", kind = "view", caption = "Option A, Greywater cutter: 13 x 5, one mast, gaff mainsail and jib" },
-  { glob = "out/ship_options_b_berth.png", kind = "view", caption = "Option B, Harbour cog: 17 x 9, one square sail, stern castle and forecastle" },
-  { glob = "out/ship_options_c_berth.png", kind = "view", caption = "Option C, Oared longship: 23 x 5, striped square sail, shields, curled stem and stern posts" },
-  { glob = "out/ship_options_d_berth.png", kind = "view", caption = "Option D, Three-masted carrack: 27 x 9, two-tier stern castle, forecastle, bowsprit" },
-  { glob = "out/ship_options_compare_cefd.png", kind = "view", caption = "Between the longship and the carrack: C, E, F and D side by side" },
-  { glob = "out/ship_options_e_berth.png", kind = "view", caption = "Option E, Castled war galley: 25 x 7, dark oak hull with a red strake and a pale oak deck (no spruce, to stand out from the dock), one big square sail, shields and oar ports, two-tier stern castle and a forecastle" },
-  { glob = "out/ship_options_f_berth.png", kind = "view", caption = "Option F, Two-masted caravel: 26 x 7, mangrove hull with a pale oak strake and an oak deck (no spruce, to stand out from the dock), lateen main and square fore sail, two-tier aftcastle, forecastle, hold ports" },
-  { glob = "out/ship_options_compare_g.png", kind = "view", caption = "F's body with E's sail: G1 and G2 side by side, with F and E for reference" },
-  { glob = "out/ship_options_g1_berth.png", kind = "view", caption = "Option G1, Caravel with a single square sail: F's body (26 x 7) in dark oak with one mast and a 9 x 15 pirate-flag sail, black banner at the masthead, decorated inside and on deck (the chosen ship)" },
-  { glob = "out/ship_options_g1_sail.png", kind = "view", caption = "G1's pirate-flag sail face-on from the bow: skull and crossbones, 9 x 15 wool (84 black, 51 white)" },
-  { glob = "out/ship_options_g1_lower_room.png", kind = "section", caption = "G1's lower room, the captain's cabin (4 deep x 5 wide plus a 1 x 3 stern alcove), roof and near walls cut away: bunk, chart table, chairs, lectern, bookshelves, chests and barrels" },
-  { glob = "out/ship_options_g1_upper_room.png", kind = "section", caption = "G1's upper room, the navigation room (2 deep x 3 wide), roof and near walls cut away: cartography table, lectern, chest and barrels; the helm on the quarterdeck" },
-  { glob = "out/ship_options_g1_plan_lower.png", kind = "plan", caption = "G1 decorated, plan at the lower room and main deck (walk y=65): cabin, cargo, deck guns, lanterns, forecastle store" },
-  { glob = "out/ship_options_g1_plan_upper.png", kind = "plan", caption = "G1 decorated, plan at the upper room, quarterdeck and forecastle roof (walk y=68): navigation room, helm, ship's bell" },
-  { glob = "out/ship_options_g2_berth.png", kind = "view", caption = "Option G2, Caravel with two square sails: F's body and two masts, both with red and white square sails (7 wide)" },
-  { glob = "out/ship_options_lineup.png", kind = "view", caption = "Side elevation of every option at one scale, sterns lined up" },
-  { glob = "out/ship_options_lineup_plan.png", kind = "plan", caption = "Deck plans of every option at one scale" },
+  { glob = "out/ship_options_g1_berth.png", kind = "view", caption = "The ship at the crane berth: 26 x 7 in dark oak, one mast with a 9 x 15 pirate-flag sail, a black banner at the masthead, decorated inside and on deck" },
+  { glob = "out/ship_options_g1_sail.png", kind = "view", caption = "The pirate-flag sail face-on from the bow: skull and crossbones, 9 x 15 wool (84 black, 51 white)" },
+  { glob = "out/ship_options_g1_lower_room.png", kind = "section", caption = "The lower room, the captain's cabin (4 deep x 5 wide plus a 1 x 3 stern alcove), roof and near walls cut away: bunk, chart table, chairs, lectern, bookshelves, chests and barrels" },
+  { glob = "out/ship_options_g1_upper_room.png", kind = "section", caption = "The upper room, the navigation room (2 deep x 3 wide), roof and near walls cut away: cartography table, lectern, chest and barrels; the helm on the quarterdeck" },
+  { glob = "out/ship_options_g1_plan_lower.png", kind = "plan", caption = "Decorated plan at the lower room and main deck (walk y=65): cabin, cargo, deck guns, lanterns, forecastle store" },
+  { glob = "out/ship_options_g1_plan_upper.png", kind = "plan", caption = "Decorated plan at the upper room, quarterdeck and forecastle roof (walk y=68): navigation room, helm, ship's bell" },
 ]
 hero = "ship_options_g1_berth.png"
 exports = [
@@ -1013,77 +878,32 @@ exports = [
   "out/ship_options/g1/ship_g1_viewer.html",
   "out/ship_options/g1/ship_g1_placement.txt",
   "out/ship_options/g1/ship_g1_decor_materials.txt",
-  "out/ship_options/a/ship_a.litematic",
-  "out/ship_options/a/ship_a_viewer.html",
-  "out/ship_options/a/ship_a_placement.txt",
-  "out/ship_options/b/ship_b.litematic",
-  "out/ship_options/b/ship_b_viewer.html",
-  "out/ship_options/b/ship_b_placement.txt",
-  "out/ship_options/c/ship_c.litematic",
-  "out/ship_options/c/ship_c_viewer.html",
-  "out/ship_options/c/ship_c_placement.txt",
-  "out/ship_options/d/ship_d.litematic",
-  "out/ship_options/d/ship_d_viewer.html",
-  "out/ship_options/d/ship_d_placement.txt",
-  "out/ship_options/e/ship_e.litematic",
-  "out/ship_options/e/ship_e_viewer.html",
-  "out/ship_options/e/ship_e_placement.txt",
-  "out/ship_options/f/ship_f.litematic",
-  "out/ship_options/f/ship_f_viewer.html",
-  "out/ship_options/f/ship_f_placement.txt",
-  "out/ship_options/g2/ship_g2.litematic",
-  "out/ship_options/g2/ship_g2_viewer.html",
-  "out/ship_options/g2/ship_g2_placement.txt",
 ]
 readme = "cliff-dock/ship-options.md"
 
 # The lighthouse: a standalone build in the greymantle style on a sea-cliff headland
-# (the cliff dock's 7-high cliff). lighthouse.py renders every view;
-# export_lighthouse.py writes the 3D files. Every size is an estimate.
+# (the cliff dock's 7-high cliff), with the round outline (lighthouse_kit.build('round')).
+# lighthouse_round.py --no-compare renders every view; export_lighthouse.py --outline round
+# writes the 3D files. Every size is an estimate. (lighthouse.py and the plain export still
+# build the earlier outline, which the lighthouse-mason render compares against; neither is
+# listed here.)
 [[module]]
 id = "lighthouse"
 title = "Lighthouse"
-summary = "A tall, skinny round stone lighthouse (7 wide, 5 above the setback, 38 tall) on a sea-cliff headland: a newel (spiral) stair with slab landings from the door all the way up into a small glass lantern, winding round the newel that carries the sea-lantern lamp, the shaft running straight into it with no gallery and bare glass (no walkway, no railing), and a small keeper's cottage at its foot."
+summary = "A tall round stone lighthouse on a sea-cliff headland, 38 tall: true Minecraft circles with a 3-block flat on every face, 9 wide (rows 3-7-7-9-9-9-7-7-3) stepping in to 7 (rows 3-5-7-7-7-5-3), walls 2 thick; a newel (spiral) stair with slab landings from the door all the way up into a 7-wide round glass lantern flush with the shaft, winding round the newel that carries the sea-lantern lamp, no gallery and bare glass (no walkway, no railing), a 7-5-3 round cap, and a small keeper's cottage at its foot."
 scene = [
-  "lighthouse/lighthouse.py", "lighthouse/export_lighthouse.py",
-  "lighthouse/lighthouse_round.py", { path = "lighthouse/export_lighthouse.py", args = ["--outline", "round"] },
+  { path = "lighthouse/lighthouse_round.py", args = ["--no-compare"] },
+  { path = "lighthouse/export_lighthouse.py", args = ["--outline", "round"] },
 ]
 outputs = [
-  { glob = "out/lighthouse_iso_sea.png", caption = "From the sea (front-left): headland, tower and cottage" },
-  { glob = "out/lighthouse_iso_land.png", caption = "From the land (back-right): path, tower door, cottage door, the bare lantern glass on its sill" },
-  { glob = "out/lighthouse_front.png", caption = "Front elevation from the sea, in-game Y" },
-  { glob = "out/lighthouse_plan_entry.png", caption = "Entry level plan: store room, start of the stair, cottage and path" },
-  { glob = "out/lighthouse_plan_keeper.png", caption = "Keeper's room plan: bed, chest, table round the open stair well" },
-  { glob = "out/lighthouse_plan_lantern.png", caption = "Lantern room plan: lamp on the newel, the stairwell opening where the stair arrives, the glass ring" },
-  { glob = "out/lighthouse_section.png", caption = "Section through the front row of the stair well: rooms, treads, slab landings, newel, the last turn rising into the lantern room" },
-  { glob = "out/lighthouse_cutaway_tower.png", caption = "The tower with its front-left quarter cut away: the newel stair through every room up into the lantern" },
-  { glob = "out/lighthouse_cutaway_lantern.png", caption = "Top of the shaft and the lantern room cut open: the last turn of the stair, top slab landing, lamp on the newel, glass, sill" },
-]
-hero = "lighthouse_iso_sea.png"
-exports = [
-  "out/lighthouse/lighthouse.litematic",
-  "out/lighthouse/lighthouse.nbt",
-  "out/lighthouse/lighthouse_viewer.html",
-  "out/lighthouse/lighthouse_placement.txt",
-]
-readme = "lighthouse/README.md"
-
-# The round-outline variant: the same lighthouse (inside, stair, rooms, cottage, site) with a
-# rounder exterior. lighthouse_round.py renders it; export_lighthouse.py --outline round exports it.
-[[module.variants]]
-id = "round"
-title = "Round outline"
-summary = "The same lighthouse with a rounder exterior: true Minecraft circles with a 3-block flat on every face (9 wide, rows 3-7-7-9-9-9-7-7-3, to 7 wide, rows 3-5-7-7-7-5-3), walls filled solid 2 thick to the unchanged interior, a 7-wide round glass lantern flush with the shaft and a 7-5-3 round cap; top still y 108."
-outputs = [
-  { glob = "out/lighthouse_round_iso_sea.png", caption = "From the sea (front-left): the round shaft, setback and lantern" },
+  { glob = "out/lighthouse_round_iso_sea.png", caption = "From the sea (front-left): headland, the round shaft, setback and lantern, the cottage" },
   { glob = "out/lighthouse_round_iso_land.png", caption = "From the land (back-right): door through the 2-thick wall, cottage, path" },
   { glob = "out/lighthouse_round_front.png", caption = "Front elevation from the sea, in-game Y" },
-  { glob = "out/lighthouse_round_plan_entry.png", caption = "Entry level plan: the 9-wide round base with its 3-block flats, 11-wide skirt, cottage" },
-  { glob = "out/lighthouse_round_plan_keeper.png", caption = "Keeper's room plan: the same room inside a 2-thick round wall" },
+  { glob = "out/lighthouse_round_plan_entry.png", caption = "Entry level plan: the 9-wide round base with its 3-block flats, 11-wide skirt, store room, start of the stair, cottage" },
+  { glob = "out/lighthouse_round_plan_keeper.png", caption = "Keeper's room plan: bed, chest, table round the open stair well, inside a 2-thick round wall" },
   { glob = "out/lighthouse_round_plan_shaft.png", caption = "Plan in the upper shaft: the 7-wide shaft, the 9-wide ledge and the 11-wide skirt nested" },
-  { glob = "out/lighthouse_round_plan_lantern.png", caption = "Lantern room plan: the 7-wide round glass ring, lamp, stairwell opening, the extra floor cells" },
-  { glob = "out/lighthouse_round_cutaway_tower.png", caption = "Front-left quarter cut away: the same stair and rooms inside 2-thick walls" },
-  { glob = "out/lighthouse_round_compare.png", caption = "Base design and round outline side by side, same scale: from the sea and the entry plan" },
+  { glob = "out/lighthouse_round_plan_lantern.png", caption = "Lantern room plan: the 7-wide round glass ring, lamp on the newel, the stairwell opening, the floor cells round it" },
+  { glob = "out/lighthouse_round_cutaway_tower.png", caption = "Front-left quarter cut away: the newel stair through every room up into the lantern, inside 2-thick walls" },
 ]
 hero = "lighthouse_round_iso_sea.png"
 exports = [
@@ -1092,9 +912,10 @@ exports = [
   "out/lighthouse_round/lighthouse_round_viewer.html",
   "out/lighthouse_round/lighthouse_round_placement.txt",
 ]
+readme = "lighthouse/README.md"
 
 # The Nether portal hall: a standalone module on one 16 x 16 plot (usable 12 x 12 inside the
-# 2-block border: dirt path on its outer block, grass inside), separate from the lava house's "With the Nether portal room" variant.
+# 2-block border: dirt path on its outer block, grass inside).
 # nether_portal.py renders every view; export_nether_portal.py writes the 3D files. Every size
 # is an estimate except the plot rules and the vault's extent (USER: the whole chunk).
 [[module]]
@@ -1155,7 +976,7 @@ readme = "tavern/README.md"
 # The apothecary: a standalone oast house in the greymantle style on ONE 16 x 16 plot (usable
 # 12 x 12 inside the 2-block lane): a round drying kiln with a steep cone and cowl joined to a
 # low hipped stone shop range, a walled herb garden, grass round them. apothecary.mason.yaml
-# describes it; its sidecar names every view (and the comparison with the tavern) and the 3D files in
+# describes it; its sidecar names every view and the 3D files in
 # the plot frame. Sizes are estimates except the plot rules.
 [[module]]
 id = "apothecary"
@@ -1165,7 +986,6 @@ scene = "apothecary/apothecary.mason.yaml"
 outputs = [
   { glob = "out/apothecary_iso_front.png", caption = "On its one 16 x 16 plot from the front (front-right): the round kiln with its steep cone and calcite cowl beside the low hipped shop range and its door hood; the lawn, the gravel lane border and the plot's edge" },
   { glob = "out/apothecary_iso_rear.png", caption = "From the back (back-left): the walled herb garden (cold frame, berries, nether wart, rain cauldron, composter) and the grass behind the kiln" },
-  { glob = "out/apothecary_vs_tavern.png", caption = "The tavern (left) and the apothecary (right), each on its own plot, side by side at the same scale: gable and jetty against cone, drum and hip" },
   { glob = "out/apothecary_front.png", caption = "Front elevation across the whole plot, in-game Y" },
   { glob = "out/apothecary_plan_ground.png", caption = "Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: shop, counter, the cleric's corner (bed beside the brewing stand), the kiln stillroom with its fire pit, still and stair, the garden and the lawns" },
   { glob = "out/apothecary_plan_drying.png", caption = "Kiln drying floor plan: slats, the copper grate over the fire, barrels, the stair head and its railing" },
@@ -1188,8 +1008,8 @@ readme = "apothecary/README.md"
 # The butcher: the butcher villager's job site in the greymantle style on ONE 16 x 16 plot
 # (usable 12 x 12 inside the 2-block lane): a front-gabled stone shop with a loft over a cold
 # store, a hipped rubble smokehouse with the smoker on its hopper feed and a hearth under a
-# tall stack, a walled back yard. butcher.mason.yaml describes it; its sidecar names every view (and the
-# comparison with the apothecary) and the 3D files in the plot frame. Not placed in the
+# tall stack, a walled back yard. butcher.mason.yaml describes it; its sidecar names every view
+# and the 3D files in the plot frame. Not placed in the
 # ward; sizes are estimates except the plot rules.
 [[module]]
 id = "butcher"
@@ -1199,7 +1019,6 @@ scene = "butcher/butcher.mason.yaml"
 outputs = [
   { glob = "out/butcher_iso_front.png", caption = "On its one 16 x 16 plot from the front (front-right): the front gable with the hoist beam, the pentice and stall board with meat on chains, the hipped smokehouse and its chimney stack, the gravel lane border and the plot's edge" },
   { glob = "out/butcher_iso_rear.png", caption = "From the back (back-left): the walled yard with its double gate, the woodpile, the chopping block, hay and the water trough, the smokehouse back door and the stack" },
-  { glob = "out/butcher_vs_apothecary.png", caption = "The apothecary (left) and the butcher (right) side by side at the same scale, each on one plot" },
   { glob = "out/butcher_front.png", caption = "Front elevation across the whole plot, in-game Y" },
   { glob = "out/butcher_plan_ground.png", caption = "Ground plan of the whole plot, plot edge and usable 12 x 12 dashed: the shop (bench, chopping blocks, both stairs), the smokehouse (the smoker on its hopper feed, the hearth under its hood) and the yard" },
   { glob = "out/butcher_plan_loft.png", caption = "Loft plan: the butcher's bed (the only one), chests, a barrel, the stair opening and its railing, the gable windows" },
@@ -1225,8 +1044,7 @@ readme = "butcher/README.md"
 # the banking hall. The small bank stands on ONE 16 x 16 plot (usable 12 x 12); the large
 # bank on TWO whole plots side by side (32 x 16, usable 28 x 12, no seam inside). Each is
 # one Mason file (bank/bank_small.mason.yaml, bank/bank_large.mason.yaml): every view and
-# the 3D files in the plot frame come from it (the side-by-side picture is listed with the
-# large bank). Sizes are estimates except the plot rules.
+# the 3D files in the plot frame come from it. Sizes are estimates except the plot rules.
 [[module]]
 id = "bank-small"
 title = "Bank (small, one plot)"
@@ -1261,7 +1079,6 @@ scene = "bank/bank_large.mason.yaml"
 outputs = [
   { glob = "out/bank_large_iso_front.png", caption = "On its two plots from the front (front-right): the colonnade, the four corner towers, the attic strongroom" },
   { glob = "out/bank_large_iso_rear.png", caption = "From the back (back-left): the buttresses, the stair tower, the attic" },
-  { glob = "out/bank_small_vs_large.png", caption = "The small bank (left, one plot) and the large bank (right, two plots) side by side at the same scale" },
   { glob = "out/bank_large_front.png", caption = "Front elevation across both plots, in-game Y" },
   { glob = "out/bank_large_plan_ground.png", caption = "Ground plan of both plots: the colonnade and steps, the banking hall, the six-teller trading desk, the display cases, the spiral stair tower" },
   { glob = "out/bank_large_plan_first.png", caption = "First-floor plan: the counting room, the storage rows and chest island, the tower stores" },
@@ -1312,7 +1129,7 @@ exports = [
 readme = "apiary/README.md"
 
 # The barracks: the garrison's quarters on TWO 16 x 16 plots side by side (usable 28 x 12),
-# re-purposing the stepped-terrace massing of the terrace bank concept with a military
+# a stepped-terrace massing with a military
 # treatment (crenellations, arrow slits, banners); the summit block is the garrison's own
 # kit room (the armory and smithy make and store the weapons). barracks.py renders every
 # view; export_barracks.py writes the 3D files in the plot frame. Sizes are estimates
@@ -1320,7 +1137,7 @@ readme = "apiary/README.md"
 [[module]]
 id = "barracks"
 title = "Barracks"
-summary = "The garrison's quarters on two whole 16 x 16 plots side by side (32 x 16, everything above grade on the usable 28 x 12): a stepped, crenellated stone block in three tiers on a battered deepslate base, with arrow slits, red garrison banners, terraces at each end reached by external stairs, and an iron-banded deepslate kit-room block on top whose lid is a crenellated watch platform reached by a ladder. The mess hall (Y 94) has an entry guard post with a weapon rack, two long tables with benches, a hearth of two campfires with a chimney and a cook's corner; the bunk tier (Y 102) the sergeant's room and a bunk room of ten beds in two rows, a footlocker chest at the foot of each; the summit (Y 108) the garrison's kit room behind a lever-locked iron door: armour stands, a weapon rack of item frames, a fletching table, grindstone and anvil. Built from the stepped-terrace massing of the terrace bank concept."
+summary = "The garrison's quarters on two whole 16 x 16 plots side by side (32 x 16, everything above grade on the usable 28 x 12): a stepped, crenellated stone block in three tiers on a battered deepslate base, with arrow slits, red garrison banners, terraces at each end reached by external stairs, and an iron-banded deepslate kit-room block on top whose lid is a crenellated watch platform reached by a ladder. The mess hall (Y 94) has an entry guard post with a weapon rack, two long tables with benches, a hearth of two campfires with a chimney and a cook's corner; the bunk tier (Y 102) the sergeant's room and a bunk room of ten beds in two rows, a footlocker chest at the foot of each; the summit (Y 108) the garrison's kit room behind a lever-locked iron door: armour stands, a weapon rack of item frames, a fletching table, grindstone and anvil."
 scene = ["barracks/barracks.py", "barracks/export_barracks.py"]
 outputs = [
   { glob = "out/barracks_iso_front.png", caption = "On its two plots from the front (front-right): the battered base, the crenellated tiers and terraces, arrow slits, the garrison banners, the kit-room block and the watch platform" },
@@ -1389,19 +1206,14 @@ readme = "windmill/README.md"
 [[module]]
 id = "mini-gate"
 title = "Mini gate between wards"
-summary = "Keep ward 1's east curtain as an inner wall when ward 2 is built, with a small gate on a plot seam so the 4-wide lane runs through: form A converts the east seam tower as built (2-wide x 4-high passage through its ground storey, 15 blocks out, 8 in, 31 replaced; walk, upper storey and deck untouched)."
-scene = ["mini-gate/mini_gate.py", "mini-gate/mini_gate_export.py"]
+summary = "Keep ward 1's east curtain as an inner wall when ward 2 is built, with a small gate on a plot seam so the 4-wide lane runs through: form A converts the east seam tower as built (2-wide x 4-high passage through its ground storey, 15 blocks out, 15 in, 32 replaced; walk, upper storey and railed deck untouched)."
+scene = [{ path = "mini-gate/mini_gate.py", args = ["--current"] }, "mini-gate/mini_gate_export.py"]
 outputs = [
   { glob = "out/mini_gate_context_iso.png", caption = "Ward 1 and a staked ward 2 (2 x 4 plots, east) joined by gate A, from the north-east" },
   { glob = "out/mini_gate_context_plan.png", caption = "The same from above (north / gate at the bottom, east on the left): ward 1's lane runs through the gate into ward 2's" },
-  { glob = "out/mini_gate_forms.png", caption = "The three forms at one scale: A seam tower converted, B gate tower, B2 wall gate" },
   { glob = "out/mini_gate_a_iso_ward2.png", caption = "A from ward 2 (east): the old field face opened with the gatehouse's arch" },
   { glob = "out/mini_gate_a_iso_ward1.png", caption = "A from inside ward 1: the old ground door widened to the same arch, on the lane" },
   { glob = "out/mini_gate_a_front.png", caption = "A: elevation from ward 2, world Z and Y" },
-  { glob = "out/mini_gate_a_compare.png", caption = "The seam tower before and after, with a change map (lime placed, red removed), from both sides and cut along the lane" },
-  { glob = "out/mini_gate_a_before.png", caption = "Before: the east seam tower as built" },
-  { glob = "out/mini_gate_a_changes.png", caption = "Change map from ward 2: lime placed, red removed" },
-  { glob = "out/mini_gate_a_changes_ward1.png", caption = "Change map from ward 1" },
   { glob = "out/mini_gate_a_plan.png", caption = "A: plan cut through the passage (ward 2 at the bottom, north on the right)" },
   { glob = "out/mini_gate_a_section.png", caption = "A: section through the passage, a one-block slice, world X and Y" },
   { glob = "out/mini_gate_a_cutaway.png", caption = "A: the tower cut open along the passage" },
@@ -1460,7 +1272,7 @@ exports = [
   "out/mini_gate_3d/mini_gate_b2_changes.txt",
 ]
 
-# ------------------------------------------------------------------ bridges (concepts, renders only)
+# ------------------------------------------------------------------ bridges (renders only)
 # One module per bridge design. Every size is an ESTIMATE unless its kit tags it
 # otherwise, recorded in each bridge's kit.
 
@@ -1479,14 +1291,14 @@ outputs = [
 hero = "arch_bridge_long_iso.png"
 readme = "bridges/stone-arch/README.md"
 
-# Timber covered bridge (CONCEPT): spruce and dark oak in the palette of greymantle's
+# Timber covered bridge: spruce and dark oak in the palette of greymantle's
 # timber buildings (the farmhouse cottage and the logging hut) on cobblestone and
 # stone-brick abutments. No measurements were given. Written in Mason: the long span
 # (timber_bridge.mason.yaml), the short span and the short span over land beside it.
 [[module]]
 id = "timber-bridge"
 title = "Timber covered bridge"
-summary = "A concept covered bridge in spruce and dark oak on stone abutments: a short shore-only span (11 clear) and a long span on two river piers (39 clear, three 11-block bays)."
+summary = "A covered bridge in spruce and dark oak on stone abutments: a short shore-only span (11 clear) and a long span on two river piers (39 clear, three 11-block bays)."
 scene = ["bridges/timber/timber_bridge.mason.yaml", "bridges/timber/timber_bridge_short.mason.yaml", "bridges/timber/timber_bridge_short_land.mason.yaml"]
 outputs = [
   { glob = "out/timber_bridge_compare.png", caption = "The short and the long span side by side, same camera and scale" },
@@ -1502,8 +1314,8 @@ readme = "bridges/timber/README.md"
 # The path, 5 wide (USER): a 3-wide walk (USER) between two flush 1-block edge rows, no
 # curb and no railing, in the stone of the stone arch bridge (PR 114: 20-block
 # bays, the drawn arch, 5 wide throughout): the edge rows its stone-brick face rows with
-# chiseled inlays on the 5s, the walk the chosen one of the ten proposals, the chevron walk,
-# made more random (a hashed per-block mix with a faint chevron, no straight lines), the
+# chiseled inlays on the 5s, the walk a randomised chevron (a hashed per-block mix with a
+# faint chevron, no straight lines), the
 # bridge's lantern posts in pairs on the edge rows where the path crosses an in-game x or z
 # ending in 0 (USER). Laid from centreline waypoints; three stages on the same cells (USER:
 # dirt path + torches, cobblestone + torches, the full build with the lantern posts).
@@ -1511,12 +1323,11 @@ readme = "bridges/timber/README.md"
 # castle's 4-wide gate stairs (USER), a crossing, curves, a climb, a T junction and the
 # final bridge's short span, built by its own unchanged builder in grid mode. path.py renders
 # every view; sheet tiles go to out/_path/. Sizes other than the widths are estimates.
-# proposals.py renders the ten design proposals on one test piece (tiles in out/_path_proposals/).
 [[module]]
 id = "path"
 title = "Path"
-summary = "A 5-wide path in the stone of the stone arch bridge (20-block bays, the drawn arch, 5 wide throughout): a 3-wide walk between two flush stone-brick edge rows (the deck's face rows), no curb and no railing. The walk is the chosen one of ten proposals, the chevron walk, made more random: each block picked at random from the bridge's stones (stone bricks, polished andesite, a little cracked and mossy brick, andesite and cobblestone) with a faint chevron showing through, and never three of one block in a row. Chiseled inlays mark the edge rows on the 5s; the bridge's lantern posts (one stone brick, two stone-brick walls, a lantern at walking level + 3) stand in pairs on the edge rows wherever the path crosses an in-game x or z ending in 0, as on the bridge. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the bridge's 5-wide deck row for row, level with it. Three stages on the same cells: 1 dirt path only, 2 cobblestone only, each with a torch standing on the ground on every future post spot, 3 the full build with the lantern posts."
-scene = ["path/path.py", "path/proposals.py"]
+summary = "A 5-wide path in the stone of the stone arch bridge (20-block bays, the drawn arch, 5 wide throughout): a 3-wide walk between two flush stone-brick edge rows (the deck's face rows), no curb and no railing. The walk is a randomised chevron: each block picked at random from the bridge's stones (stone bricks, polished andesite, a little cracked and mossy brick, andesite and cobblestone) with a faint chevron showing through, and never three of one block in a row. Chiseled inlays mark the edge rows on the 5s; the bridge's lantern posts (one stone brick, two stone-brick walls, a lantern at walking level + 3) stand in pairs on the edge rows wherever the path crosses an in-game x or z ending in 0, as on the bridge. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the bridge's 5-wide deck row for row, level with it. Three stages on the same cells: 1 dirt path only, 2 cobblestone only, each with a torch standing on the ground on every future post spot, 3 the full build with the lantern posts."
+scene = ["path/path.py"]
 outputs = [
   { glob = "out/path_finished_iso.png", caption = "The showcase, finished: gate stairs and landing, crossing, 45 and 90 degree curves, the climb over a mound, T junction, the final stone arch bridge" },
   { glob = "out/path_finished_closeup.png", caption = "A straight stretch close up: the randomised chevron walk, chiseled inlays on the 5s, a lantern pair on the 0s" },
@@ -1529,18 +1340,6 @@ outputs = [
   { glob = "out/path_slope_stages.png", caption = "The climb cut along the centre line in each stage: whole steps on the dirt path, cobblestone-slab half steps, then each block's own slab", kind = "section" },
   { glob = "out/path_curve_layout.png", caption = "How a curve is laid: centreline (yellow), walk (white), edge rows (red)", kind = "plan" },
   { glob = "out/path_compare.png", caption = "The three stages on the same cells, stacked: 1 dirt path + torches, 2 cobblestone + torches (the torches on the ground on the future post spots), 3 the full build, lantern posts on the 10s" },
-  { glob = "out/path_proposals_sheet.png", caption = "Ten path proposals in the bridge's style on one test piece, 2 x 5 for a phone (10, the chevron walk, chosen): all 5 wide with a 3-wide walk, flush, posts on the edge rows" },
-  { glob = "out/path_proposals_plan_sheet.png", caption = "The ten proposals from above", kind = "plan" },
-  { glob = "out/path_proposal_01_bridge_rhythm.png", caption = "Proposal 1, Bridge rhythm: the bridge deck on the ground with its whole post rhythm, lantern pairs on the 0s and one-brick posts on the 5s" },
-  { glob = "out/path_proposal_02_dark_border.png", caption = "Proposal 2, Dark border: deepslate-brick edge rows, a deepslate course showing where the ground falls" },
-  { glob = "out/path_proposal_03_plinth_edge.png", caption = "Proposal 3, Plinth edge: cobblestone edge rows like the bridge plinth, a cobblestone stair footing step below grade" },
-  { glob = "out/path_proposal_04_bay_bands.png", caption = "Proposal 4, Bay bands: chiseled stone bands across on the 0s, deepslate bands on the 5s" },
-  { glob = "out/path_proposal_05_diorite_trim.png", caption = "Proposal 5, Diorite trim: polished diorite edge rows, a chiseled keystone mid-bay in the walk" },
-  { glob = "out/path_proposal_06_corbel_cornice.png", caption = "Proposal 6, Corbel cornice: the edge row on a course of upside-down stone-brick stairs where the ground falls, a full brick under each post" },
-  { glob = "out/path_proposal_07_staggered_lights.png", caption = "Proposal 7, Staggered lights: one lantern per 0-line alternating sides, block posts on the 5s, an all-andesite walk" },
-  { glob = "out/path_proposal_08_buttress_posts.png", caption = "Proposal 8, Buttress posts: deepslate-brick post bases on cobblestone pads, cobble footing steps on the low side" },
-  { glob = "out/path_proposal_09_mossy_lane.png", caption = "Proposal 9, Mossy lane: mossy stone-brick edge rows and a heavily weathered walk" },
-  { glob = "out/path_proposal_10_chevron_walk.png", caption = "Proposal 10, Chevron walk (chosen, built more random as the finished stage): andesite and stone-brick chevrons, chiseled inlays in the edge rows on the 5s" },
 ]
 exports = [
   "out/path_3d/path_finished.litematic",
@@ -1574,7 +1373,7 @@ outputs = [
 hero = "standard_vault_sheet.png"
 readme = "vault/README.md"
 
-# The Dyehouse (PROPOSAL, Dec 2026): Färgargården's workshop, 10 x 12 on one plot of the dye ward's
+# The Dyehouse (Dec 2026): Färgargården's workshop, 10 x 12 on one plot of the dye ward's
 # east column, kept 2 blocks clear of the curtain (USER rule). Its cellar is the full chunks of
 # plots (2, 1) and (2, 2) (USER rule), a standard vault in each, joined by their hall: one column
 # per colour, dye / wool / concrete, 8 copper chests fed from deposit barrels in the building;
@@ -1582,7 +1381,7 @@ readme = "vault/README.md"
 [[module]]
 id = "dyehouse"
 title = "Dyehouse (Färgargården)"
-summary = "The dye ward's workshop, 10 x 12 on one plot and kept 2 blocks clear of the curtain: a dye room (cauldrons for leather, a crafting table, dye barrels) and a textile room (looms) with 8 deposit barrels, over two standard chunk vaults, one under the building and one under the free yard behind, joined by their hall: 60 double chests, one column per colour (dye, wool, concrete), the 10 dye inputs and 2 spare, 8 copper chests and golems fed by hidden hopper lines; a loft of 48 single chests (carpet, bed, banner per colour); the 16 banners hang on the west wall and the north gable. Proposal."
+summary = "The dye ward's workshop, 10 x 12 on one plot and kept 2 blocks clear of the curtain: a dye room (cauldrons for leather, a crafting table, dye barrels) and a textile room (looms) with 8 deposit barrels, over two standard chunk vaults, one under the building and one under the free yard behind, joined by their hall: 60 double chests, one column per colour (dye, wool, concrete), the 10 dye inputs and 2 spare, 8 copper chests and golems fed by hidden hopper lines; a loft of 48 single chests (carpet, bed, banner per colour); the 16 banners hang on the west wall and the north gable."
 scene = ["dyehouse/dyehouse.py", "dyehouse/export_dyehouse.py"]
 outputs = [
   { glob = "out/dyehouse_iso_front.png", caption = "From the front-west: the north gable door, the banners on the west wall and the gable, the flush deepslate-tile roof, the yard behind with the second vault's hatch" },
@@ -1606,13 +1405,13 @@ exports = [
 ]
 readme = "dyehouse/README.md"
 
-# The Kiln house (PROPOSAL, Dec 2026): Färgargården's back-east corner plot, 10 x 8, kept 2 blocks
+# The Kiln house (Dec 2026): Färgargården's back-east corner plot, 10 x 8, kept 2 blocks
 # clear of both curtains and the corner tower (USER rule): 2 furnaces for glass, terracotta,
 # glazed terracotta and green dye over the standard vault in the plot's chunk. Code in kiln_house/.
 [[module]]
 id = "kiln-house"
 title = "Kiln house (Färgargården)"
-summary = "The dye ward's kiln on its back-east corner plot, 10 x 8 so it keeps 2 open blocks to both curtains and the corner tower: 2 furnaces (sand to glass, cactus to green dye, clay to terracotta, terracotta to glazed), each with a hopper above for the items and one on its outer side for the fuel, both loaded by hand, under a chimney inside the footprint, over the standard chunk vault: 30 double chests (16 stained glass, 14 terracotta), 4 copper chests and golems fed from deposit barrels in the room; the last 2 terracotta, the 16 glazed terracotta and the raw stock stand in barrel stacks in the kiln room. Proposal."
+summary = "The dye ward's kiln on its back-east corner plot, 10 x 8 so it keeps 2 open blocks to both curtains and the corner tower: 2 furnaces (sand to glass, cactus to green dye, clay to terracotta, terracotta to glazed), each with a hopper above for the items and one on its outer side for the fuel, both loaded by hand, under a chimney inside the footprint, over the standard chunk vault: 30 double chests (16 stained glass, 14 terracotta), 4 copper chests and golems fed from deposit barrels in the room; the last 2 terracotta, the 16 glazed terracotta and the raw stock stand in barrel stacks in the kiln room."
 scene = ["kiln_house/kiln_house.py", "kiln_house/export_kiln_house.py"]
 outputs = [
   { glob = "out/kiln_house_iso_front.png", caption = "From the front-west: the door, the gable vents and the chimney stack" },

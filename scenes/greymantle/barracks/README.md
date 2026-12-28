@@ -1,6 +1,6 @@
 # Barracks
 
-A NEW MODULE (proposal) in the `greymantle` style: the garrison's quarters, a
+A module in the `greymantle` style: the garrison's quarters, a
 standalone build on **two whole 16 x 16 plots side by side** (32 x 16, two
 chunks; everything above grade on the usable 28 x 12 inside the 2-block gravel
 lane, no seam inside). Built with the style's roles and Canvas from
@@ -9,13 +9,13 @@ lane, no seam inside). Built with the style's roles and Canvas from
 ## Where it comes from
 
 The barracks re-purposes the **stepped-terrace massing** of the terrace bank
-concept (bank concept D), which did not read as a bank; its strongbox suits
+design (bank design D), which did not read as a bank; its strongbox suits
 an armory. The ward already has an armory and smithy (`armory/armory.mason.yaml`) that make and store the weapons, so the summit block
 became the garrison's own kit room, and the building the barracks the issue
 asks for (quarters, bunks, the soldiers' own kit, a mess hall), complementing
 the armory rather than duplicating it.
 
-Kept from the terrace concept: the three tiers and their sizes, the battered
+Kept from the terrace design: the three tiers and their sizes, the battered
 base, the two terraces at each end and their external stairs, the two inner
 flights, the deepslate block on top with its iron bands and corner straps, and
 the lever-locked iron door. Changed for a military read: every parapet is
@@ -105,7 +105,7 @@ room: 12, under the cap of 16 (the glow stays subtle).
   two plots side by side), the 2-thick slabs and the 4-row upper tier (style),
   the brief (issue: bunks with personal chests, armour stands and weapon racks,
   a mess hall with long tables, benches and a hearth, lived-in details).
-- Carried from the terrace concept (ESTIMATE there): every tier, terrace,
+- Carried from the terrace design (ESTIMATE there): every tier, terrace,
   stair and wall size, the hall's 6 rows, the kit room's 5 rows, the bands.
 - ESTIMATE: everything inside (table, bed, rack, stand and hearth positions),
   the slit, banner and ladder positions, the merlon pattern.

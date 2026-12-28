@@ -11,7 +11,7 @@ style): scenes/jarngard/ward1_scene.py, which reuses the label helpers here.
     out/stable_context.png     the stable in its row along the front curtain, with the curtain,
                                the NW corner tower and the gatehouse
     out/armory_plain_context.png, out/armory_textured_context.png
-                               the armory on its last proposed plot (3, 0) beside the east
+                               the armory on its last planned plot (3, 0) beside the east
                                curtain (not placed in ward 1: the stonemason holds that plot)
     out/armory_3d/armory_with_curtain.*, out/armory_textured_3d/armory_textured_with_curtain.*
                                the armory with the curtain and towers alongside, as 3D files
@@ -44,7 +44,7 @@ CONTEXT_SCALE = 24          # ESTIMATE (view only): px per block, the stable's c
 CONTEXT_YAW = 35            # ESTIMATE (view only): turn toward the front face
 ARMORY_SCALE = 30           # ESTIMATE (view only): px per block, the armory's context views
 # The armory is not placed in ward 1 (USER, Dec 2026: the stonemason took the front-east corner
-# plot (3, 0) it was proposed for); its context views show it there, turned to face the court,
+# plot (3, 0) it was planned for); its context views show it there, turned to face the court,
 # in a copy of the ward with the stonemason left out: a design frame, not a placement.
 ARMORY_SPOT = {"id": "armory", "plots": [[3, 0]], "standalone": True, "turn": 2}
 ARMORY_REACH = 6            # ESTIMATE (view only): ring blocks this far round the plot, in the views and files
@@ -100,13 +100,13 @@ def main():
     rw, rown, rinfos, rblds = wd.build(ids=ring_ids, curtain=True)
     ring = [
         L('Gatehouse: twin towers, passage 4 wide', rinfos['gatehouse']['at'], 'left'),
-        L('NW corner tower (8 x 8)', centre(_box(rown['corner_fl']), top(rown, 'corner_fl')), 'right'),
-        L('NE corner tower', centre(_box(rown['corner_fr']), top(rown, 'corner_fr')), 'left'),
-        L('Seam tower on the west curtain', centre(_box(rown['seam_left']), top(rown, 'seam_left')), 'right'),
-        L('Seam tower on the south (back) curtain', centre(_box(rown['seam_back']), top(rown, 'seam_back')), 'right'),
-        L('Seam tower on the east curtain', centre(_box(rown['seam_right']), top(rown, 'seam_right')), 'left'),
-        L('Curtain: 4 thick, walk at g + 6, centred on the plot seams',
-          (rx0 + 1.0, top(rown, 'curtain'), (rz0 + rz1) / 2 - 12), 'right'),
+        L('NW corner tower (8 x 8)', centre(_box(rown['corner_fl']), wd.g + rinfos['corner_fl']['top'] + 1), 'right'),
+        L('NE corner tower', centre(_box(rown['corner_fr']), wd.g + rinfos['corner_fr']['top'] + 1), 'left'),
+        L('Seam tower on the west curtain', centre(_box(rown['seam_left']), wd.g + rinfos['seam_left']['top'] + 1), 'right'),
+        L('Seam tower on the south (back) curtain', centre(_box(rown['seam_back']), wd.g + rinfos['seam_back']['top'] + 1), 'right'),
+        L('Seam tower on the east curtain', centre(_box(rown['seam_right']), wd.g + rinfos['seam_right']['top'] + 1), 'left'),
+        L(f'Curtain: 4 thick, walk at g + {wd.ring_p().wall_walk}, centred on the plot seams',
+          (rx0 + 1.5, wd.g + wd.ring_p().wall_walk, (rz0 + rz1) / 2 - 12), 'right'),
     ]
     cv = wd.curtain_spec()
     if cv.variant:                                  # the field-face texture (ward file "variant")
@@ -136,7 +136,7 @@ def main():
            title='Stable range (3 stalls) + open paddock: in its row along the front curtain (from the south-east)',
            note=f'{wd.summary()}; plots {plots(wd, "stable")}', scale=CONTEXT_SCALE, style=st, compass=rose)
 
-    # -------------------------------------------------- the armory on its last proposed spot
+    # -------------------------------------------------- the armory on its last planned spot
     for variant, path in ARMORY_FILES:
         aw, cw, cown = armory_ward(path, ring_ids)
         ax0, ax1, az0, az1 = aw.module_box('armory')
@@ -145,13 +145,13 @@ def main():
         cw.blocks = {p: b for p, b in cw.blocks.items()
                      if ax0 - reach <= p[0] <= ax1 + reach and az0 - reach <= p[2] <= az1 + reach}
         g = aw.g
-        ctx = [L('Armory and smithy (plot (3, 0), last proposed spot: not placed)',
+        ctx = [L('Armory and smithy (plot (3, 0), last planned spot: not placed)',
                  centre(_box(cown['armory']), top(cown, 'armory')), 'right'),
                L('Curtain wall, east run', (aw.ring[1] - 1.5, g + 3.5, az0 + 10.5), 'left'),
                L('NE corner tower', (aw.ring[1] - 3.5, g + 9.5, aw.ring[2] + 3.5), 'left')]
         render(H.world(cw), iso('back-right', yaw=CONTEXT_YAW), f'{OUT}/armory_{variant}_context.png', labels=ctx,
                title=f'Armory and smithy, {variant} walls: beside the curtain wall',
-               note=f'{aw.summary()}; plot (3, 0), last proposed spot (not placed in ward 1 for now)',
+               note=f'{aw.summary()}; plot (3, 0), last planned spot (not placed in ward 1 for now)',
                scale=ARMORY_SCALE, style=st, compass=rose)
 
 
@@ -193,7 +193,7 @@ def export_with_curtain(wd, w, own, ring_ids, variant, path, out_dir=OUT):
     os.makedirs(out, exist_ok=True)
     return export(part, os.path.join(out, f'{stem}_with_curtain'), ('litematic', 'nbt', 'html'),
            placement=wd.placement(), name=f'{stem}_with_curtain', title=title,
-           note=f'{title}: {path} on plot (3, 0), its last proposed spot (not placed in ward 1), '
+           note=f'{title}: {path} on plot (3, 0), its last planned spot (not placed in ward 1), '
                 f'{wd.summary()}; the curtain and towers within {r} blocks alongside for context.',
            quiet=True)
 

@@ -3,14 +3,13 @@ name = "bank_large"
 title = "Large bank"
 scale = 30                     # ESTIMATE (view only): px per block in the isometric views
 # the pictures the module page shows
-views = ["iso", "rear", "compare", "front", "plan_ground", "plan_storey2", "plan_storey3", "plan_storey4", "cutaway_ground",
+views = ["iso", "rear", "front", "plan_ground", "plan_storey2", "plan_storey3", "plan_storey4", "cutaway_ground",
          "cutaway_storey2", "cutaway_storey3", "cutaway_storey4", "section"]
 exports = ["litematic", "nbt", "html"]
 
 [files]                        # the pictures' file names on the module page
 iso = "bank_large_iso_front"
 rear = "bank_large_iso_rear"
-compare = "bank_small_vs_large"
 front = "bank_large_front"
 plan_ground = "bank_large_plan_ground"
 plan_storey2 = "bank_large_plan_first"
@@ -22,12 +21,6 @@ cutaway_storey3 = "bank_large_cutaway_vault"
 cutaway_storey4 = "bank_large_cutaway_strongroom"
 section = "bank_large_section"
 
-# the two banks at the same scale: the small one on its plot, this one on its two
-[compare]
-mason = "bank_small.mason.yaml"
-label = "Small bank (one plot)"
-mine = "Large bank (two plots)"
-title = "The small bank and the large bank side by side at the same scale"
 
 # not placed in a ward: the plot frame, walking level Y 93
 [placement]

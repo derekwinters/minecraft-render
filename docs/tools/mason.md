@@ -2702,10 +2702,9 @@ The butcher module is written in Mason:
 smokehouse a second building beside it, sharing its wall. Its notes give
 each size and its source. Its pictures keep the module's names through the
 sidecar's `files`: the views, the elevation, a plan of each level, the
-cutaways of the shop, the smokehouse, the loft and the cold store, the
-sections at z 7 and x 9 (`cuts`), and `butcher_vs_apothecary` (`compare`
-with `mason = "../apothecary/apothecary.mason.yaml"`); the 3D files are in
-the plot frame.
+cutaways of the shop, the smokehouse, the loft and the cold store,
+and the sections at z 7 and x 9 (`cuts`); the 3D files are in the plot
+frame.
 
 ```
 yard: grass, dirt path to the door, gravel lane 2 wide, walled with cobblestone along the back and sides, from 10 from front, 1 tall, stone brick wall coping, spruce gate 2 wide at the back, 6 from left
@@ -3120,9 +3119,8 @@ house and the kiln a round second building against its back. Its notes give
 each size and its source. Its pictures keep the module's names through the
 sidecar's `files`: the views, the elevation, the plans of the ground, the
 drying floor and the garden, the cutaways of the shop, the cleric's corner,
-the stillroom and the drying floor, the section at z 10 (`cuts`), and
-`apothecary_vs_tavern` (`compare` with the tavern's file); the 3D files are
-in the plot frame.
+the stillroom and the drying floor, and the section at z 10 (`cuts`); the
+3D files are in the plot frame.
 
 ```
 walls: cobblestone, cobblestone at the foot, mixed with cobblestone, stone, stone, andesite, mossy stone bricks and stone bricks
