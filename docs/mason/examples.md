@@ -160,9 +160,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Nether portal hall**
 
-    ![Nether portal hall in Mason](../styles/greymantle/nether-portal-mason/nether_portal_mason_iso.png){ loading=lazy }
+    ![Nether portal hall in Mason](../styles/greymantle/nether-portal/nether_portal_iso.png){ loading=lazy }
 
-    A stone hall crossed by a taller portal bay.
+    A stone hall crossed by a taller portal bay, a working Nether portal on its dais, a storage vault under the plot.
 
     `scenes/greymantle/nether-portal/nether_portal.mason.yaml`
 

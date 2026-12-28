@@ -993,16 +993,16 @@ inside, stair, rooms, lamp, cottage and site; only the exterior changes.
 ### Nether portal hall (`scenes/greymantle/nether-portal/`)
 
 Not part of the castle ward; a module on one 16 x 16 plot (everything above ground
-on the usable 12 x 12 inside the 2-block gravel lane, v4), separate from the lava
-house's portal room variant. greymantle style (castlekit roles, Canvas and parts; the
-vault is `parts.cellar`). Every size but the plot and the vault's extent (the
-whole plot, USER) is an ESTIMATE (see
-`scenes/greymantle/nether-portal/README.md` and the tagged constants in
-`nether_portal_kit.py`).
+on the usable 12 x 12 inside the 2-block border), separate from the lava
+house's portal room variant. greymantle style (written in Mason,
+`nether_portal.mason.yaml`, the `portal hall:` kind). Every size but the plot and
+the vault's extent (the whole plot, USER) is an ESTIMATE (see
+`scenes/greymantle/nether-portal/README.md` and the notes in
+`nether_portal.mason.yaml`).
 
 | Item | Value |
 |---|---|
-| Frame | plot x, z 0..15, front z 0; main floor walking level y 0 (floor blocks y -1); 2-block border (the walkway) round the usable x, z 2..13 (USER: the plot rules): dirt path on its outer block (x or z 0, 15; USER v5: paths 2 wide, 1 per plot), grass on the rest, crossed by the andesite door path |
+| Frame | plot x, z 0..15, front z 0; main floor walking level y 0 (floor blocks y -1); 2-block border (the walkway) round the usable x, z 2..13 (USER: the plot rules): dirt path on its outer block (x or z 0, 15; USER: paths 2 wide, 1 per plot), grass on the rest, crossed by the andesite door path |
 | Hall | outer walls x 3..11, z 3..8 (9 x 6), walls y 0..6: cobblestone plinth y 0..1, diorite quoins, diorite band y 6; 45-degree deepslate-tile gable with the ridge along x, eaves y 7, ridge y 10, overhang 1; dark-oak door x 7 in diorite jambs under a gabled deepslate hood (z 2) on diorite corbels; windows y 2..3; cobbled apron x 2..12, z 2, lantern posts at its ends |
 | Portal bay | outer walls x 4..10, z 8..12 (7 x 5), walls y 0..9 with a polished-blackstone-brick band y 9; 45-degree gable with the ridge along z, ridge y 14 (crosses the hall roof); purple-glass round window in each gable; lancets y 2..5; two-step buttresses on the sides (z 11, out to x 2 and 12), one-step either side of the portal (x 5, 9, z 13); diorite arch x 5..9 (head y 5) from the hall |
 | Portal | obsidian frame 5 x 6 (14 obsidian, crying-obsidian corners decorative), portal 3 x 4, plane along x at z 11 against the bay's back wall, frame x 5..9, y 0..5 (bottom row in the dais); polished blackstone brick dais x 5..9, z 9..11 (one step, stairs at z 8); pointed polished-blackstone-brick arch (jambs x 4, 10 in the bay's side walls; gilded-blackstone key y 8); soul lanterns on the dais, a lantern on a chain |

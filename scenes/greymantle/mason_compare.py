@@ -77,12 +77,6 @@ def logging_hut():
     return out
 
 
-def nether_portal():
-    _path('nether-portal')
-    import nether_portal_kit as K
-    return K.build(context=False)[0]
-
-
 def stonemason():
     return _ward('stonemason')
 
