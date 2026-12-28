@@ -95,7 +95,13 @@ views = ["iso"]
 text = "Door hood: deepslate tiles over diorite corbels"
 at = [7.5, 4.6, 2.5]
 side = "right"
-views = ["iso", "front"]
+views = ["iso"]
+
+[[labels]]
+text = "Door hood: deepslate tiles over diorite corbels"
+at = [7.5, 3.5, 1.9]
+side = "right"
+views = ["front"]
 
 [[labels]]
 text = "Apron: cobblestone, the andesite path to the door, lantern posts"
