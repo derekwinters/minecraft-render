@@ -7,8 +7,8 @@ every opening, 5 wide throughout with the rail and posts on the deck edges. It i
 parapet_out='flush', arch20='drawn')` on the world grid, rendered by
 `arch_bridge.py`.
 
-Concept renders only: no 3D exports yet. Where the source of a value is not
-`USER` (stated for the build) it is an ESTIMATE (a design proposal) or COUNT (it
+Renders only: no 3D exports yet. Where the source of a value is not
+`USER` (stated for the build) it is an ESTIMATE or COUNT (it
 follows from other values), recorded with its tag in `arch_kit.py`. Every block
 is in `blockrender/palette.py`.
 

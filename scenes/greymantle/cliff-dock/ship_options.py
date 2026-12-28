@@ -1,6 +1,9 @@
 """Ship options moored at the cliff dock's crane berth: renders.
 
-    python -m blockrender scenes/greymantle/cliff-dock/ship_options.py
+    python -m blockrender scenes/greymantle/cliff-dock/ship_options.py [--current]
+
+With --current (as the docs site renders it) only the chosen ship G1 is drawn:
+its berth view, sail, rooms and plans. Without it the whole study is drawn:
 
     out/ship_options_<a..f, g1, g2>_berth.png   each option at the crane berth, from the water
     out/ship_options_compare.png                   A to D berth views side by side
@@ -48,6 +51,7 @@ ROOM_CLIP_V = -2         # ESTIMATE (view only): and v -2 up (the water-side wal
 ROOM_PITCH = 62          # ESTIMATE (view only): steep, to look down into the rooms
 ROOM_YAW = 40            # ESTIMATE (view only)
 PLAN_SCALE = 48          # ESTIMATE (view only): px per block in G1's decorated plans
+SHIP_NAME = 'The ship, a caravel with a pirate-flag sail'   # G1, the chosen ship, in its titles
 TILES = os.path.join(OUT, '_ship_options')   # unlabelled tiles of the comparison sheet
 style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30)
 WS = S.WS
@@ -148,7 +152,7 @@ def berth(k):
     cam = iso('front-left', yaw=BERTH_YAW, pitch=BERTH_PITCH)
     clip = {'x': BERTH_CLIP_X, 'y': BERTH_CLIP_Y, 'z': BERTH_CLIP_Z}
     render(w, cam, path, style=style, scale=BERTH_SCALE, clip=clip,
-           title=f"{i['name']} at the crane berth",
+           title=f"{SHIP_NAME if k == 'g1' else i['name']} at the crane berth",
            note=summary(i) + f'; water deepened to {S.SHIP_WATER_DEPTH} in this view (dock renders: 3)',
            labels=ship_labels(k, i) + dock_labels(k))
     tile = f'{TILES}/{k}.png'
@@ -164,7 +168,7 @@ def g1_sail_face():
     render(w, ortho('left'), f'{OUT}/ship_options_g1_sail.png', scale=SAIL_FACE_SCALE,
            clip={'x': (sail_x, None)}, style=style, ruler=True, grid=True,
            ruler_vfmt=lambda y: f'y{y}', ruler_vtitle='in-game Y',
-           title=f"{i['name']}: the sail face from the bow (looking east)",
+           title=f"{SHIP_NAME}: the sail face from the bow (looking east)",
            note=(f'cut at x {sail_x}: the sail, then the ship aft of it; {2 * S.G1_SAIL_HW + 1} x {n} wool, '
                  f"{''.join(S.G1_SAIL_PATTERN).count('.')} black and {''.join(S.G1_SAIL_PATTERN).count('#')} white; "
                  'black banner at the masthead'),
@@ -203,7 +207,7 @@ def g1_rooms():
     ]
     render(w, cam, f'{OUT}/ship_options_g1_lower_room.png', style=style, scale=ROOM_SCALE,
            clip={'x': xclip, 'y': (None, WS + lo + 1), 'z': zclip},
-           title="Option G1: lower room (captain's cabin), roof, stern and water-side walls cut away",
+           title="The ship's lower room (captain's cabin), roof, stern and water-side walls cut away",
            note=(f'room u 2..5 (4 deep) x 5 wide plus the stern alcove (1 deep x 3 wide); '
                  f'floor walk y={WS + lo}, 2 high; decoration only, walls and doors unchanged'),
            labels=lower_labels)
@@ -220,14 +224,14 @@ def g1_rooms():
     ]
     render(w, cam, f'{OUT}/ship_options_g1_upper_room.png', style=style, scale=ROOM_SCALE,
            clip={'x': xclip, 'y': (None, WS + up + 1), 'z': zclip},
-           title='Option G1: upper room (navigation room), roof, stern and water-side walls cut away',
+           title='The ship\'s upper room (navigation room), roof, stern and water-side walls cut away',
            note=(f'room u 1..2 (2 deep) x 3 wide, plus one cell each side in the forward row; '
                  f'floor walk y={WS + up}, 2 high; decoration only'),
            labels=upper_labels)
     ruler = dict(ruler=True, grid=True, ruler_vfmt=lambda z: f'z{z}')
     render(w, ortho('top'), f'{OUT}/ship_options_g1_plan_lower.png', style=style, scale=PLAN_SCALE,
            clip={'y': (None, WS + lo + 1)}, **ruler,
-           title='Option G1: plan at the lower room and main deck (walk y=%d), decorated' % (WS + lo),
+           title='The ship: plan at the lower room and main deck (walk y=%d), decorated' % (WS + lo),
            note='bow to the left; cut above the lower room (castle floors, masts and sails left off)',
            labels=[L("Lower room: captain's cabin", p(3, lo, 1), 'right'),
                    L('Stern alcove: bunk and treasure chest', p(1, lo, -1), 'right'),
@@ -240,7 +244,7 @@ def g1_rooms():
                    L('Powder and shot: barrel and chest', p(19, lo, 2), 'right')])
     render(w, ortho('top'), f'{OUT}/ship_options_g1_plan_upper.png', style=style, scale=PLAN_SCALE,
            clip={'y': (None, WS + up + 1)}, **ruler,
-           title='Option G1: plan at the upper room, quarterdeck and forecastle roof (walk y=%d)' % (WS + up),
+           title='The ship: plan at the upper room, quarterdeck and forecastle roof (walk y=%d)' % (WS + up),
            note='bow to the left; cut above the upper room; the main deck below shows through',
            labels=[L('Upper room: navigation room', p(1, up, 0), 'right'),
                    L('Helm on the quarterdeck', p(5, up, 0), 'right'),
@@ -318,7 +322,14 @@ def lineup():
            labels=labels)
 
 
-def main():
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    if '--current' in args:          # the chosen ship only (the docs site)
+        os.makedirs(TILES, exist_ok=True)
+        berth('g1')
+        g1_sail_face()
+        g1_rooms()
+        return
     os.makedirs(TILES, exist_ok=True)
     tiles = {k: berth(k)[0] for k in S.OPTIONS}
     g1_sail_face()

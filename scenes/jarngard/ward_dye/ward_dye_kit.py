@@ -9,7 +9,8 @@ on the back-east corner plot. Its place in Järngård is not chosen (USER), and 
 Frame: x 0..47 across the front (+x = east), y up (walking level g = 9 = world Y 93, as
 ward 1), z 0..63 into the ward (+z = south, the gate faces north). The curtain, its corner
 towers and the gatehouse come from ward 1's ward file and kits (castlekit.Ward, the
-greymantle curtain spec, variant buttressed_wallrail): the curtain is 4 thick centred on
+greymantle curtain spec, pinned to variant buttressed_wallrail with the plain corner towers and
+the roofed gatehouse, the ring this proposal was laid out against: CURTAIN_VARIANT): the curtain is 4 thick centred on
 the outer plot seams (x -2..1 and 46..49, z -2..1 and 62..65), the 8 x 8 corner towers
 are centred on the corner seam points (x -4..3 / 44..51, z -4..3 / 60..67) and the
 gatehouse stands on the front wall, centred on plot (1, 0) (x 24). The geometry tests
@@ -48,6 +49,12 @@ WARD = 'v10_ward'           # FILE: ward 1's ward file: plot size, curtain spec 
 PLOT = 16                   # USER: 16 x 16 plots
 BORDER = 2                  # USER: 2-block plot border (4-wide lanes)
 PLOTS = (3, 4)              # USER: 3 x 4 plots
+CURTAIN_VARIANT = 'buttressed_wallrail'   # FILE: the ward 1 ring this proposal was laid out against
+                            # (stone wall rail, walk at g + 6, square_corner towers, roofed gatehouse).
+                            # Ward 1 now builds the railed wall, towers and gatehouse; their corbelled
+                            # tower heads stand 1 out at the deck and would take the Kiln house's
+                            # 2-block clearance to 1, so the dye ward keeps the earlier ring
+TOWER_COLOURWAYS = {'corner_fr': 'dark', 'corner_bl': 'dark'}   # FILE: that ring's corner colourways
 GATE_PLOT = (1, 0)          # PLAN: the gatehouse centred on the front wall (x 24)
 WALL_CLEARANCE = DK.WALL_CLEARANCE   # ESTIMATE (USER rule): open blocks between a building and
 #                             the curtain's inner face or a tower
@@ -179,8 +186,13 @@ def ward():
     w2.data['grid']['plots'] = [ni, nj]
     w2.data['grid']['origin'] = [0, 0]
     keep = ('gatehouse', 'corner_fl', 'corner_fr', 'corner_br', 'corner_bl')
-    w2.data['buildings'] = [dict(b, plot=list(GATE_PLOT)) if b['id'] == 'gatehouse' else dict(b)
+    w2.data['curtain']['variant'] = CURTAIN_VARIANT
+    w2.data['buildings'] = [{k: v for k, v in (dict(b, plot=list(GATE_PLOT)) if b['id'] == 'gatehouse'
+                                               else b).items() if k != 'variant'}
                             for b in wd.data['buildings'] if b['id'] in keep]
+    for b in w2.data['buildings']:                       # the earlier ring's alternating colourways
+        if b['id'] in TOWER_COLOURWAYS:
+            b['colourway'] = TOWER_COLOURWAYS[b['id']]
     w2.placements = {p['id']: p for p in w2.data['buildings']}
     w2.__dict__.pop('_tower_boxes', None)
     return w2

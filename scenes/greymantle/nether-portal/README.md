@@ -17,7 +17,7 @@ Nether trim, through castlekit's `Style`, `Roles`, `Canvas` and
 polished deepslate floor, polished diorite stairs). The Nether blocks and the
 furniture are literal block ids; nothing in castlekit changes.
 
-This is a **design proposal**: a portal on the main floor,
+The brief was a portal on the main floor,
 a Nether storage vault below it and a stair between them, with no sizes, so
 every number except the plot, its 2-block border with the path on its outer
 block and the vault's extent (the whole plot, USER) is an estimate, ready to be corrected.

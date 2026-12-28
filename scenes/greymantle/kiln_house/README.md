@@ -1,6 +1,6 @@
 # Kiln house (Färgargården)
 
-A NEW DESIGN (proposal, Dec 2026) in the `greymantle` style: the kiln of
+A design (Dec 2026) in the `greymantle` style: the kiln of
 **Färgargården**, the dye ward of Järngård (`scenes/jarngard/ward_dye/`), on
 the ward's **back-east corner plot (2, 3)**, in front of the Dyehouse. It
 fires everything the dye ward smelts:
