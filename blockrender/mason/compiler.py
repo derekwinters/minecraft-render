@@ -192,11 +192,11 @@ def _compile(text, src, folder, more=(), change=()):
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
-    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _swaps(_grounds(src, facts, looks, name), facts, looks)
     if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts \
-            and 'windmill' not in facts and 'portal hall' not in facts and 'lighthouse' not in facts:
+            and 'windmill' not in facts and 'portal hall' not in facts and 'lighthouse' not in facts and 'lava house' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
@@ -204,7 +204,7 @@ def _compile(text, src, folder, more=(), change=()):
     site.ground = facts['ground'][1] if 'ground' in facts else None
     site.headland = facts['headland'][1] if 'headland' in facts else None
     house, ground = _house(src, facts, looks, name, site)
-    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse') if w_ in line)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house') if w_ in line)
     if site.ground and site.ground.river:               # under a bridge's middle, or the site's
         place_river(src, line['ground'], site, house.box if house.bridge else None)
     if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
@@ -443,6 +443,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         return _wall_run(src, facts, got, line, theme, themed, name, site, title, house, others, fail)
     if 'windmill' in got:                               # a tower mill (mill.py)
         return _windmill(src, facts, got, line, theme, themed, name, site, title, fail)
+    if 'lava house' in got:                             # a hall over an infinite lava supply (lava_house.py)
+        return _lava_house(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'lighthouse' in got:                             # a round lighthouse and its cottage (lighthouse.py)
         return _lighthouse(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'portal hall' in got:                            # a hall with a portal bay over an undercroft (portal_hall.py)
@@ -1081,6 +1083,52 @@ def _windmill(src, facts, got, line, theme, themed, name, site, title, fail):
               words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
               themed=themed, title=title, at=got.get('at'), furniture=things)
     b.mill = m
+    return b, ground
+
+
+def _lava_house(src, facts, got, line, theme, themed, name, site, title, fail):
+    """Build a lava house (lava_house.py): its box is the hall's, placed as
+    a box is -> (its Build, the site's ground blocks)."""
+    from . import lava_house as LV
+    h = got['lava house']
+    for word in got:
+        if word not in LV.LAVA_WORDS and not word.startswith('furniture '):
+            fail(word, f"a lava house has no {word} so far: it has {', '.join(LV.LAVA_WORDS[4:])}")
+    if 'lava strips' not in got:
+        fail('lava house', "a lava house has its lava strips: add a 'lava strips:' line")
+    box = Box(h.wide, h.deep, h.rows * h.storeys)
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
+    box.walls, box.foot, _ = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
+    box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
+    floor, look = got.get('floor', (None, None, 1, None)), theme.get('floor', (None, None))
+    box.floor = floor[0] or look[0] or box.walls
+    at = got.get('at')
+    if isinstance(at, (str, Against, OnLot)):
+        fail('at', "a lava house stands on its own: say where, like 'at: 2 from left, 2 from front'")
+    check_box_fits(site, box, lambda _, msg: fail('lava house', msg.replace('the box', 'the hall')))
+    place_house(site, box, None, at)
+    check_box_on_site(src, line.get('at', line['lava house']), site, box)
+    w = World()
+    if not title:
+        lay_ground(w, site, box, 0)
+        if got.get('yard'):
+            build_yard_ground(w, site, got['yard'])
+    ground = dict(w.items())
+    roof = theme.get('roof') or 'deepslate_tiles'
+    roof = roof[0] if isinstance(roof, tuple) else roof
+    roof = roof.removesuffix('_stairs') + 's' if roof.endswith('_stairs') else roof
+    cells = LV.build_lava_house(w, box, h, got['lava strips'], got.get('smelting hall'), got.get('heat vent'),
+                                got.get('dripstone'), box.walls, box.foot or box.walls, box.floor, roof)
+    things = [(k, got[k]) for k in got if k == 'furniture' or k.startswith('furniture ')]
+    if box.weathered:
+        from .walls import weather
+        for (x, y, z), blk in list(w.items()):
+            if y >= 0 and blk.name in (box.walls, box.foot):
+                weather(w, x, y, z, blk.name)
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
+              themed=themed, title=title, at=got.get('at'), furniture=things)
+    b.lava_house = cells
     return b, ground
 
 
