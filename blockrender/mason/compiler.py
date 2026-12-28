@@ -36,7 +36,7 @@ from .chimney import Chimney, build_chimney, check_cap, clearance, place_chimney
 from .dock import build_dock
 from .doors import Door, build_doors, build_upper_doors, check_wing_door, dress_doors, lay_out_doors, lay_out_upper_doors
 from .dormers import Dormers, build_dormers
-from .jetty import check_jetty_fits, lay_out_jetty
+from .jetty import build_corbels, check_jetty_fits, lay_out_jetty
 from .frontispiece import build_frontispiece, check_frontispiece, wall_up
 from .furniture import build_furniture, build_signs, build_things, check_above_ladder
 from .partition import build_partitions, doorway_clear
@@ -56,7 +56,7 @@ from .theme import EXAMPLE, LACKING, find_theme, load_theme
 from .tower import Tower, build_tower, check_standing_out, lay_out_outside_tower
 from .trim import build_trim, lay_out_arches
 from .walls import (build_buttresses, build_band, build_quoins, check_panels, check_thick, recess_panels, thicken, build_setback_bands, build_crown, build_pilasters, build_posts, check_corners_out, check_open, dress_box, open_gables, open_walls,
-                    weather_walls)
+                    mix_walls, weather_walls)
 from .windows import Windows, build_windows, open_holes
 from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_wing
 from .plan import check_plan, check_plan_door
@@ -68,7 +68,7 @@ from ..palette import PALETTE
 from .geometry import _fence
 from .ground import RIVER, check_level, level, on_ground, place_river, reshape
 from . import wallrun as RUN
-from .walls import UPPER_FLOOR_BLOCK
+from .walls import UPPER_FLOOR_BLOCK, build_ceiling, build_footing, build_slats
 from .yard import Yard, build_fence, build_path, build_yard_ground, fence_to, lay_out_walks, lay_out_yard, wear
 
 
@@ -610,6 +610,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     trimmed = build_trim(w, box, trim, lintels, fire, windows, fail) if trim else []
     if box.posts:                                       # up the walls, after the openings in them
         build_posts(w, box, wing)
+    if box.jetty and box.jetty_corbels:                 # under the jetty, at its posts
+        build_corbels(w, box)
     if box.band and box.band_at == 'setback':           # at every set-back: after the thickening, below
         for word, why in (('wing', wing), ('patio', patio), ('tower', tower)):
             if why:
@@ -700,12 +702,20 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         dress_doors(w, box, door)
     if windows:                                         # nothing built into an open window
         open_holes(w, windows)
+    if box.mixed:                                       # rubble, before the weathering
+        mix_walls(w, box, wing)
     if box.weathered:                                   # the walls' blocks round the house's edge
         weather_walls(w, box, wing, panels)
     parts = [(k, got[k]) for k in got if k == 'partition' or k.startswith('partition ')]
     if parts:                                           # the rooms' inner walls, before what stands in them
         build_partitions(w, box, parts, door.block if door else theme['door'], inside, fail)
         inside += doorway_clear(parts)
+    if box.ceiling:                                     # over the top storey's rooms, at the plate
+        build_ceiling(w, box)
+    if box.slatted:                                     # the floors between storeys, of slats
+        build_slats(w, box)
+    if box.footing:                                     # under the walls
+        build_footing(w, box)
     if 'stalls' in got:                                 # the stalls along the open front, before the furniture
         build_stalls(w, box, got['stalls'], fail)
         inside += [('stall', (x, z)) for x, y, z in got['stalls'].cells if y == box.base]

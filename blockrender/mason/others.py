@@ -133,7 +133,7 @@ def stand_beside(src, house, others, title, facts, ground):
         if pos not in w or w.blocks[pos] is ground.get(pos):
             w.blocks[pos] = blk
     for x, y, z in b.door.cells if b.door else ():       # through a shared wall
-        for k in (0, 1):
+        for k in (0, 1, 2) if b.door.head else (0, 1):  # its head over it too
             if (x, y + k, z) in b.world:
                 w.blocks[(x, y + k, z)] = b.world.blocks[(x, y + k, z)]
             else:

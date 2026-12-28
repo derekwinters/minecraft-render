@@ -9,6 +9,12 @@ top row in to a point. A number or size
 marked `upstairs` is for the storeys above the ground one. Windows start
 one block above the floor, keep a block of wall beside every corner, door
 and hearth, and never open onto a stair or hide behind a lower wing's roof.
+`lintel of dark oak log across the front` lays one beam over all the
+front's ground-storey openings, a row over the highest; `pentice of
+deepslate tiles at the front on stone brick brackets` runs a row of its
+slabs a block out along the whole wall at that row, a shop's roof over
+its window, an upside-down stair under each end (`over the door`: a door
+hood, over the door and a block either side, its brackets turned out).
 `shutters oak at the front` hangs open trapdoors of that wood either side
 of each ground-storey window on those walls; `sills oak slab at the sides
 and back` sets a sill under each (a slab outside, a full block in the wall).
@@ -17,10 +23,10 @@ import dataclasses
 import re
 from dataclasses import dataclass, field
 
-from ..palette import PALETTE
+from ..palette import PALETTE, STAIRS_FOR
 from ..world import World
 from .geometry import ARCHED, OPEN, _glaze, _no_round_arch, _panes, _spread, _walls
-from .reading import OUT, _block, _err, _flag, _number, _parts, _phrases
+from .reading import OUT, MasonError, _block, _err, _flag, _number, _parts, _phrases
 
 OPEN_SAME_AS = ('open', 'open holes', 'no glass', 'empty', 'air')   # an open hole: in place of the block
 from .patio import patio_post_xs
@@ -66,6 +72,8 @@ class Windows:
     heights: dict = field(default_factory=dict)   # (x, y, z) of each window's lowest block -> how tall, set when built
     shutters: tuple = ()  # (wood, walls): open trapdoors either side of each ground-storey window in those walls
     sills: tuple = ()     # (wood, walls): a slab under each ground-storey window in those walls, outside
+    pentice: tuple = ()   # (block, wall, brackets): a slab roof along that wall over its ground-storey openings
+    lintel: tuple = ()    # (block, wall): one beam over all that wall's ground-storey openings
 
     def of(self, storey, what):
         """Storey `storey`'s 'per_wall', 'tall' or 'wide'."""
@@ -110,6 +118,14 @@ def read_windows(src, n, value):
     count = _number(r'(\d+)\s+(?:windows?\s+)?(?:per|in each|each)\s+wall')
     ground, upstairs, rest, dress = {}, {}, [], {}
     for p in _phrases(value):
+        if m := re.fullmatch(r'(?:an? )?(?:pentice(?: of)? (.+?)|(.+?) pentice) (?:at|along|on) the (front|back|left|right)'
+                             r'(?: wall)?( over the door)?(?: on (.+?) brackets)?', p):
+            dress['pentice'] = (_block(src, n, m[1] or m[2]), m[3], m[5] and _block(src, n, m[5]), bool(m[4]))
+            continue
+        if m := re.fullmatch(r'(?:an? )?(?:lintel(?: of)? (.+?)|(.+?) lintel) (?:across|along|at|on|over) the '
+                             r'(front|back|left|right)(?: wall)?', p):
+            dress['lintel'] = (_block(src, n, m[1] or m[2]), m[3])
+            continue
         if m := re.fullmatch(r'(shutters|sills)(?: of)? (.+?)(?: (?:at|on|in) (?:the )?(.+))?', p):
             dress[m[1]] = _dress(src, n, m[1], m[2], m[3] or 'all round')
             last = m[1]
@@ -141,14 +157,14 @@ def read_windows(src, n, value):
         m = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(tall|high|wide|across|up)', q)
         what, got = (('wide' if m[2] in ('wide', 'across') else m[2] if m[2] == 'up' else 'tall'), int(m[1])) if m else \
             ('per_wall', count(q)) if up else (None, None)
-        if up and not got:
+        if up and (got is None or not got and what != "up"):
             _err(src, n, "upstairs, the windows can change how many, how tall and how wide: write it "
                          "like 'windows: 2 per wall, glass panes, 1 per wall upstairs'")
         if what in into:
             _err(src, n, f"'{p}' is extra: say it once, like '{example}'")
         if what == 'wide' and got not in (1, 2):
             _err(src, n, f"a window is 1 or 2 wide (a pair), not {got}: write it like '{example}'")
-        if m and not got or q in ('tall', 'high'):
+        if m and not got and not (up and what == "up") or q in ('tall', 'high'):
             _err(src, n, f"how tall, in blocks? Write it like '{example}'")
         if re.fullmatch(r'(double|paired|in pairs|pairs?)( (of )?windows?)?', p):
             _err(src, n, f"for paired windows, say how wide, like '{example}'")
@@ -173,14 +189,15 @@ def read_windows(src, n, value):
         if wall in upstairs.get('at', {}) or wall in upstairs.get('walls', {}):
             _err(src, n, f"the {wall}'s windows are at rows, not storey by storey: leave out what the "
                          f"{wall} has upstairs")
-    if ground.get('up', 1) < 1 or upstairs.get('up', 1) < 1:
-        _err(src, n, "a window starts 1 row up from the floor or more: write it like 'windows: 2 per wall, 2 up'")
+    if ground.get('up', 1) < 1 or upstairs.get('up', 1) < 0:
+        _err(src, n, "a window starts 1 row up from the floor or more (upstairs, a loft's, 0 up: level with "
+                     "its floor): write it like 'windows: 2 per wall, 2 up'")
     return Windows(per_wall, window_block(src, n, block), ground.get('tall', 1), upstairs,
                    ground.get('wide', 1), walls=ground.get('walls', {}), arched=arched,
                    at=ground.get('at', {}), rows=ground.get('rows', {}), up=ground.get('up', 1),
                    columns=ground.get('columns', False), slits=ground.get('slits', False),
                    wall_slits=ground.get('wall_slits', []), shutters=dress.get('shutters', ()),
-                   sills=dress.get('sills', ()))
+                   sills=dress.get('sills', ()), pentice=dress.get('pentice', ()), lintel=dress.get('lintel', ()))
 
 
 DRESS = {'front': ('front',), 'back': ('back',), 'left': ('left',), 'right': ('right',),
@@ -207,6 +224,66 @@ def _dress(src, n, kind, words, where):
                          f"'{kind} of oak at the sides and back'")
         walls += [k for k in DRESS[part] if k not in walls]
     return piece, tuple(walls)
+
+
+def _openings(w, box, wall, below):
+    """(x, y, z) of each opening in a wall's run between its corners under
+    row `below`: a hole, a door, a window's glass or bars."""
+    z_or_x = {'front': box.z0, 'back': box.z1, 'left': box.x0, 'right': box.x1}[wall]
+    run = [(a, z_or_x) for a in range(box.x0 + 1, box.x1)] if wall in ('front', 'back') else \
+        [(z_or_x, a) for a in range(box.z0 + 1, box.z1)]
+    out = []
+    for x, z in run:
+        for y in range(box.base, below):
+            b = w.get(x, y, z)
+            if b is None or b.name.endswith(('_door', '_pane', 'glass')) or b.name == 'iron_bars':
+                out.append((x, y, z))
+    return out
+
+
+def dress_front(w, box, windows):
+    """A wall's lintel and pentice over its ground-storey openings: the
+    lintel a beam of its block from the first opening to the last, a row over
+    the highest; the pentice a row of slabs a block out along the whole wall
+    at that row, an upside-down stair of the brackets' block under each end."""
+    upper = box.storey_base(1) if box.storeys > 1 else box.top + 1
+    out = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0)}
+    toward = {'front': '+z', 'back': '-z', 'left': '+x', 'right': '-x'}
+    for kind in ('lintel', 'pentice'):
+        got = getattr(windows, kind)
+        if not got:
+            continue
+        holes = _openings(w, box, got[1], upper)
+        if not holes:
+            raise MasonError(f"windows: the {kind} goes over the {got[1]} wall's openings: it has none")
+        y = max(h[1] for h in holes) + 1
+        along = 'x' if got[1] in ('front', 'back') else 'z'
+        if kind == 'lintel':
+            a0, a1 = (min(h[0 if along == 'x' else 2] for h in holes), max(h[0 if along == 'x' else 2] for h in holes))
+            for a in range(a0, a1 + 1):
+                x, z = (a, holes[0][2]) if along == 'x' else (holes[0][0], a)
+                w.put(x, y, z, got[0], axis=along)
+            continue
+        ox, oz = out[got[1]]
+        slab = STAIRS_FOR.get(got[0], '').replace('_stairs', '_slab')
+        slab = slab if slab in PALETTE else got[0]
+        a0, a1 = (box.x0, box.x1) if along == 'x' else (box.z0, box.z1)
+        door = [h for h in holes if w.get(*h) and w.get(*h).name.endswith('_door')]
+        if got[3] and not door:
+            raise MasonError(f"windows: the pentice over the door: there is no door in the {got[1]} wall")
+        if got[3]:                                      # a door hood: the door and a block either side
+            k = 0 if along == 'x' else 2
+            a0, a1 = min(h[k] for h in door) - 1, max(h[k] for h in door) + 1
+        for a in range(a0, a1 + 1):
+            x, z = (a, {'front': box.z0, 'back': box.z1}[got[1]]) if along == 'x' else \
+                ({'left': box.x0, 'right': box.x1}[got[1]], a)
+            if w.get(x + ox, y, z + oz) is None:
+                w.put(x + ox, y, z + oz, slab, **({'half': 'bottom'} if slab.endswith('_slab') else {}))
+            if got[2] and a in (a0, a1):
+                st = STAIRS_FOR.get(got[2], got[2])
+                way = toward[got[1]] if not got[3] else \
+                    {('x', a0): '-x', ('x', a1): '+x', ('z', a0): '-z', ('z', a1): '+z'}[(along, a)]   # a hood's: out
+                w.put(x + ox, y - 1, z + oz, st, facing=way, half='top')
 
 
 def dress_windows(w, box, windows):
@@ -395,6 +472,7 @@ def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs
     if windows.wall_slits:                          # beside the windows, after them
         slits_in(w, box, windows, wing, fail)
     dress_windows(w, box, windows)
+    dress_front(w, box, windows)
 
 
 def slits_in(w, box, windows, wing, fail):

@@ -6,14 +6,19 @@ are `gable` (two slopes and a ridge), `hip` (all four sides slope), `shed`
 tall point on a square box, stepping in a block every two rows). The
 first four follow one rule: rings, or rows from front to back, of stairs climbing
 one block per block inward from a one-block overhang, the walls filled up
-to meet them. On the same line: `steep` climbs twice as fast, `parapet`
+to meet them. On the same line: `steep` climbs twice as fast, `low pitched` half
+as fast (a hip or gable: a ring of slabs a row over the walls, then one of
+full blocks beside it, and so on up), `parapet`
 puts a low wall round a flat roof (`crenellated`: with merlons on it,
 every other block; over a floor under the roof, the deck is that floor
 and the parapet stands on the walls round it), `flush` leaves out the overhang (the
 eaves and the gable ends in line with the walls), `ridge front to back`
-turns a gable to face the front, `full ridge` caps a gable's ridge with full
+turns a gable to face the front, `dark oak log gable posts` stands a post
+up the middle of each gable end, `gable windows at the right` opens a small
+window 2 tall either side of it, under the slope, `full ridge` caps a gable's ridge with full
 blocks in place of slabs, `shed on the wing` gives a lower
-wing a lean-to, and `crow-stepped` carries a gable's end walls up through
+wing a lean-to, `calcite cowl with a vane` tops a spire with an oast's
+cowl, open on the right, and a vane on it, and `crow-stepped` carries a gable's end walls up through
 the roof, a block above its slope, stepped (`gable walls up`: up to the
 slope and no further, no steps, the roof's courses stopping inside them).
 """
@@ -30,6 +35,7 @@ from .walls import SIDES
 
 ROOF_STYLES = ('gable', 'hip', 'shed', 'flat', 'spire')
 STEEP = ('steep', 'steeply pitched')   # the mark, and its other name
+LOW = ('low pitched', 'low-pitched', 'half pitch', 'half pitched')   # half as fast: slabs and full blocks in turn
 GABLE_WALLS = ('gable walls up', 'with the gable walls up', 'gable walls through')   # the end walls up to the slope, no steps
 CROW = ('crow-stepped', 'crow stepped', 'with crow steps', 'crow steps', 'corbie-stepped', 'stepped gables',
         'with stepped gables')
@@ -53,6 +59,7 @@ class Roof:
     steep: bool | None = None   # climbs twice as fast, full blocks under the stairs; None: as the theme says
     ridge: str = ''       # 'x' (side to side) or 'z' (front to back) when the file says; '' means the longer side
     full_ridge: bool = False   # a gable's ridge of full blocks, not slabs
+    low: bool = False     # half pitch: a ring of slabs, then one of full blocks a row up, in turn
     wing_shed: bool = False   # the wing gets a lean-to against the box's wall, not the box's style
     crenellated: bool = False   # merlons on the parapet, every other block
     flush: tuple = ()     # the sides with no overhang ('front', 'back', 'left', 'right'): eaves or gable ends in line with the walls
@@ -77,6 +84,8 @@ class Roof:
     ridge_beam: str = ''          # a block under an odd gable's ridge slabs, the length of the roof; '' none
     brazier: str = ''             # the parapet corner ('front left', ...) with a lit campfire on a hay bale
     topped: tuple = ()    # a spire's finial: blocks laid on its top, bottom up, each layer a block in
+    cowl: str = ''        # an oast's cowl on a spire's top: a ring of this block open on the right, capped; '' none
+    vane: bool = False    # a vane on the cowl: a fence post 2 high, a trapdoor blade at its top
     finial_top: int = 0   # y of the finial's last layer, set when built
     spire_top: int = 0    # y of the spire's point, set when built
     high: str = 'back'    # a shed's high side: 'back' or 'front'
@@ -84,6 +93,8 @@ class Roof:
     corbel_block: str = ''   # the corbels' and the deck edge's block; '' : the walls'
     crow: bool = False    # a gable's ends crow-stepped: the gable wall up through the roof, a block above it
     gable_walls: bool = False   # a gable's end walls up through the roof to its slope, no steps, no verge
+    gable_post: str = ''  # a post of this block up the middle of each gable end, under the ridge; '' none
+    gable_windows: tuple = ()   # the gable ends ('left', 'right'; 'front', 'back') with a small window either side of the middle
     crow_block: str = ''  # the steps' block, a coping on each; '' : the walls'
     coping: str = ''      # slabs on the parapet, on each merlon and between them: a block, 'yes' the walls', '' none
     parapet_rows: int = 1 # the parapet's rows of wall, under its merlons or coping
@@ -150,7 +161,13 @@ def read_roof(src, n, value):
         else:
             rest.append(p)
     value = ', '.join(rest)
-    topped, rest = (), []
+    topped, rest, cowl, vane = (), [], '', False
+    for p in _phrases(value):                           # 'calcite cowl with a vane': an oast's
+        if m := re.fullmatch(r'(?:an? )?(?:(.+?) cowl|cowl of (.+?))( with a (?:wind )?vane)?', p):
+            cowl, vane = _block(src, n, m[1] or m[2]), bool(m[3])
+            continue
+        rest.append(p)
+    value, rest = ', '.join(rest), []
     for p in _phrases(value):                           # 'topped with iron blocks then beacons'
         m = re.fullmatch(r'(?:with an? finial of|finial of|topped with|capped with|tipped with) (.+)', p)
         if m and topped:
@@ -205,12 +222,27 @@ def read_roof(src, n, value):
     crenellated, value = _flag(src, n, value, CRENELLATED)
     parapet, value = _flag(src, n, value, ('parapet', 'with a parapet'))
     steep, value = _flag(src, n, value, STEEP)
+    half, value = _flag(src, n, value, LOW)
+    if half and steep:
+        _err(src, n, "'low pitched' is a hip or gable roof's half pitch: leave out 'steep', like 'roof: hip, low pitched'")
     crow_block, parts = '', []
     for p in _phrases(value):       # 'crow-stepped with polished diorite': the steps of that block
         m = re.fullmatch(rf"({'|'.join(CROW)}) (?:with|of|in|capped with) (.+)", p)
         crow_block, parts = (_block(src, n, m[2]), parts + [m[1]]) if m else (crow_block, parts + [p])
     crow, value = _flag(src, n, ', '.join(parts), CROW)
     gable_walls, value = _flag(src, n, value, GABLE_WALLS)
+    gable_post, gable_windows, keep = '', (), []
+    for p in _phrases(re.sub(r'\b(at|in) the (left|right|front|back) and (?:the )?(left|right|front|back)( gables?| ends?)?',
+                             r'\1 the \2+\3\4', value)):
+        if m := re.fullmatch(r'(?:with )?(?:an? )?(?:(.+?) gable posts?|gable posts? of (.+))', p):
+            gable_post = _block(src, n, m[1] or m[2])
+        elif m := re.fullmatch(r'(?:small )?gable windows? (?:at|in) (?:the )?([a-z+]+)(?: gables?| ends?)?', p):
+            gable_windows = tuple(m[1].split('+'))
+            if not set(gable_windows) <= {'left', 'right', 'front', 'back'}:
+                _err(src, n, f"'{p}': say which gable ends, like 'gable windows at the right'")
+        else:
+            keep.append(p)
+    value = ', '.join(keep)
     flush, value = _flag(src, n, value, FLUSH)
     if flush and sided is not None:
         _err(src, n, "'flush' is every side; for some, say which, like 'roof: gable, flush at the sides'")
@@ -311,6 +343,9 @@ def read_roof(src, n, value):
     if pinnacles and not crenellated:
         _err(src, n, "pinnacles stand on a crenellated parapet's corners: write it like 'roof: flat, stone bricks, "
                      "parapet, crenellated, corner pinnacles of polished diorite with lanterns'")
+    if cowl and (kind != 'spire' or topped):
+        _err(src, n, "a cowl tops a spire, in place of a finial: write it like 'roof: spire, deepslate tiles, calcite "
+                     "cowl with a vane'")
     if topped and kind not in ('spire', 'hip') and not deck:
         _err(src, n, "a finial tops a spire or a hip roof's point: write it like 'roof: spire, deepslate tiles, topped with "
                      "polished diorite then amethyst block'")
@@ -324,13 +359,16 @@ def read_roof(src, n, value):
     if deck and kind != 'flat':
         _err(src, n, "a spire stands on a flat roof's deck, or is the whole roof: write 'roof: flat, stone "
                      "bricks, parapet, spire of deepslate tiles', or 'roof: spire, deepslate tiles'")
-    return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=steep, ridge=ridge,
+    if half and kind not in ('hip', 'gable'):
+        _err(src, n, "'low pitched' is a hip or gable roof's half pitch, like 'roof: hip, low pitched'")
+    return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=False if half else steep, low=bool(half), ridge=ridge,
                 wing_shed=bool(wing_shed), full_ridge=bool(full_ridge),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
                 crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), gable_walls=bool(gable_walls), crow_block=crow_block, coping=coping,
-                parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons, eaves_up=bool(eaves_up), ring_rows=ring_rows or 2, stages=stages, topped=topped, pinnacles=pinnacles,
+                parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons, eaves_up=bool(eaves_up), ring_rows=ring_rows or 2, stages=stages, topped=topped, cowl=cowl, vane=vane, pinnacles=pinnacles,
                 pinnacle_lanterns=pinnacle_lanterns, pinnacles_low=low, brazier=brazier, ridge_beam=ridge_beam,
-                corbel_block=corbel_block and _block(src, n, corbel_block), **(deck or {}), **on_deck)
+                corbel_block=corbel_block and _block(src, n, corbel_block), gable_post=gable_post,
+                gable_windows=gable_windows, **(deck or {}), **on_deck)
 
 
 def parapet_on_corbels(src, n, value, part):
@@ -550,6 +588,8 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
     full = {s: b for b, s in STAIRS_FOR.items()}.get(roof.block, roof.block)   # under a steep roof's stairs
 
     def rise(k):                                        # row k's height: a shed climbs half as fast,
+        if roof.low:                                    # a low roof: half as fast, from a row over the walls
+            return k // 2 + 1
         return (k * (1 + roof.steep) + shed) // (1 + shed)   # a steep roof twice as fast
 
     while vlo <= vhi and ulo <= uhi:
@@ -563,8 +603,16 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
             row += [(u, vhi, down) for u in range(ulo, uhi + 1)]
         if hip and vlo < vhi:                           # the sloping ends
             row += [(u, v, f) for u, f in ((ulo, right), (uhi, left)) for v in range(vlo + 1, vhi)]
+        if roof.low:                                    # slabs on a level ring, full blocks where the next climbs
+            row = [(u, v, None if rise(k) == rise(k + 1) or vlo == vhi and not roof.full_ridge else 'full')
+                   for u, v, _ in row]
         for u, v, facing in row:
-            put(u, y, v, cap) if facing is None else put(u, y, v, roof.block, facing=facing)
+            if facing == 'full':
+                put(u, y, v, full)
+                continue
+            put(u, y, v, cap if not roof.low or vlo == vhi else roof.block.replace('_stairs', '_slab'),
+                **({'half': 'bottom'} if roof.low else {})) if facing is None else \
+                put(u, y, v, roof.block, facing=facing)
             for yy in under:
                 put(u, yy, v, full)
         roof.ridge_y = box.top if lidded else y         # with a floor under the roof, its top row is the deck
@@ -574,6 +622,32 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
         w.put(*at(u, y + 1, v), roof.crow_block or box.walls_of(box.storeys - 1))
     if roof.solid and not flat:
         fill_solid(w, tops, box.top + 1, full)
+
+
+def dress_gables(w, box, roof, wall):
+    """A gable end's post up its middle under the ridge (`dark oak log gable
+    posts`), and a small window either side of it, 2 tall, under the slope
+    (`gable windows at the right`)."""
+    along_x = roof.ridge_along == 'x'
+    v0, v1 = (box.z0, box.z1) if along_x else (box.x0, box.x1)
+    mid = (v0 + v1) // 2
+    ends = {'left': box.x0, 'right': box.x1} if along_x else {'front': box.z0, 'back': box.z1}
+
+    def at(u, y, v):
+        return (u, y, v) if along_x else (v, y, u)
+    for side, u in ends.items():
+        if roof.gable_post:
+            for y in range(box.top + 1, roof.ridge_y):
+                have = w.get(*at(u, y, mid))
+                if have is not None and have.name == wall:
+                    w.put(*at(u, y, mid), roof.gable_post, axis='y')
+        if side in roof.gable_windows:
+            top = roof.ridge_y - 1                      # the roof over the cells beside the middle
+            for v in (mid - 1, mid + 1):
+                for y in (top - 2, top - 1):
+                    have = w.get(*at(u, y, v))
+                    if have is not None and have.name == wall:
+                        w.put(*at(u, y, v), 'glass_pane', axis='z' if along_x else 'x')
 
 
 def fill_solid(w, tops, y0, block):
@@ -608,6 +682,8 @@ def build_roof(w, box, roof, keep_out=lambda x, z: False):
         _spire_on(w, deck, roof)
     else:
         _roof_on(w, deck, roof, keep_out)
+    if roof.style == 'gable' and (roof.gable_post or roof.gable_windows):
+        dress_gables(w, deck, roof, box.walls_of(box.storeys - 1))
     if roof.style == 'spire':
         top_with(w, roof, spire_top_cells(w, deck.x0, deck.x1, deck.z0, deck.z1, roof.ridge_y), roof.ridge_y)
     elif roof.style == 'gable' and roof.ridge_beam:    # under the ridge's slabs, where nothing is
@@ -909,6 +985,8 @@ def _roof_on_plan(w, box, b, roof):
     if roof.style == 'spire':                          # in stages over a floor under the roof, from its top row
         _stages_on(w, b, roof, b.top + (0 if box.lid else 1)) if roof.stages else _cone_on(w, b, roof)
         top_with(w, roof, spire_top_cells(w, b.x0, b.x1, b.z0, b.z1, roof.ridge_y), roof.ridge_y)
+        if roof.cowl:
+            build_cowl(w, roof, spire_top_cells(w, b.x0, b.x1, b.z0, b.z1, roof.ridge_y), roof.ridge_y)
         return
     y, walls = b.top + 1, box.walls_of(box.storeys - 1)
     ring = {(x, z) for x, z, _ in plan_rim(b)}
@@ -1055,6 +1133,28 @@ def top_with(w, roof, cells, y):
         y += 1
         w.fill(x0, y, z0, x1, y, z1, block)
     roof.finial_top = y
+
+
+def build_cowl(w, roof, cells, y):
+    """An oast's cowl over a spire's top cells (row y): a ring of its block
+    a row up round their middle, open in the middle and on the right (the
+    vent), a cap of it over all; with a vane, a spruce fence post 2 high on
+    the middle of the cap and an open spruce trapdoor at its top on the
+    right, the blade."""
+    xs, zs = [c[0] for c in cells], [c[1] for c in cells]
+    x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
+    mx, mz = (x0 + x1) // 2, (z0 + z1) // 2
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if (x, z) not in ((mx, mz), (x1, mz)):
+                w.put(x, y + 1, z, roof.cowl)
+            w.put(x, y + 2, z, roof.cowl)
+    roof.finial_top = y + 2
+    if roof.vane:
+        for k in (3, 4):
+            w.put(mx, y + k, mz, 'spruce_fence')
+        w.put(mx + 1, y + 4, mz, 'spruce_trapdoor', open=True, facing='-x')
+        roof.finial_top = y + 4
 
 
 def spire_top_cells(w, x0, x1, z0, z1, y):

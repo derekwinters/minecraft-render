@@ -5,7 +5,9 @@
 `left`, `right` and, with a wing, `wing front`. `2 wide` makes each a pair
 side by side, and `1 right of the middle` moves each along its wall
 (`left` and `right` along a front or back wall, `front` and `back` along a
-side wall). `arched` puts a pointed arch over each pair. A place marked
+side wall); `left 1 back` moves that door alone, and `left open` leaves
+its doorway open, no door in it. `dark oak log head` lays that block over
+each door (a log along its wall). `arched` puts a pointed arch over each pair. A place marked
 `upstairs` (`doors: front and back upstairs`) is a door in that wall of
 every storey above the ground one, opening onto a ledge: the floor
 between storeys carried a block out under it, as a loading door has. A raised or sunk box gets steps outside every door. A door
@@ -40,6 +42,8 @@ class Door:
     jambs: str = ''       # a column of this block either side of each ground-storey door, its height and the head's row
     head: str = ''        # a block over each ground-storey door, in place of the wall
     torches: bool = False # a torch on the wall either side, 2 from the door, in the head's row
+    moves: dict = field(default_factory=dict)   # {place: (x, z)}: that door's own move from the middle, over `shift`
+    opens: tuple = ()     # the places whose doorway is open, no door hung in it
 
     @property
     def cells(self):
@@ -53,6 +57,7 @@ def read_door(src, n, value):
     """'front and back, oak, 2 wide' (any order; places, block and width
     may be left out) -> a Door."""
     places, up, rest, wide, shift, dressed = [], [], [], 0, (0, 0), {}
+    moves, opens = {}, []
     _no_round_arch(src, n, value, 'door: front, 2 wide, arched')
     arched, value = _flag(src, n, value, ARCHED)
     for p in _phrases(value):
@@ -63,6 +68,13 @@ def read_door(src, n, value):
                 _err(src, n, "'upstairs' goes on the place it marks, like 'door: back upstairs' (a door in "
                              "the front, back, left or right wall), or 'doors: front and back upstairs'")
             up.append(where)
+            continue
+        if (m := re.fullmatch(r'(?:the )?(front|back|left|right)(?: door)? (.+)', p)) and _move(m[2]):
+            moves[m[1]] = _move(m[2])                   # 'left 1 back': that door's own move
+            continue
+        if m := re.fullmatch(r'(?:the )?(front|back|left|right)(?: door(?:way)?)? open|open (?:at|on|in) the '
+                             r'(front|back|left|right)', p):
+            opens.append(m[1] or m[2])                  # 'left open': a doorway, no door in it
             continue
         p, m = _place(p, DOOR_PLACES), re.fullmatch(r'(\d+)(\s+blocks?)?\s+wide', p)
         if p in DOOR_PLACES:
@@ -99,8 +111,12 @@ def read_door(src, n, value):
             rest.append(p)
     _, p = _parts(src, n, ', '.join(rest), lambda p: None, 'door: front, oak')
     places, wide = list(dict.fromkeys(places)) or ([] if up else ['front']), wide or 1
+    for k in list(moves) + opens:
+        if k not in places:
+            _err(src, n, f"there is no {k} door to move or leave open: name it first, like 'doors: back and left, "
+                         f"left 1 back, left open'")
     return Door(p and door_block(src, n, p), places, wide, shift, arched=arched, up=list(dict.fromkeys(up)),
-                **dressed)
+                moves=moves, opens=tuple(opens), **dressed)
 
 
 def dress_doors(w, box, door):
@@ -124,9 +140,10 @@ def dress_doors(w, box, door):
                     if w.get(sx, yy, sz) is not None:
                         w.put(sx, yy, sz, door.jambs)
         if door.head:
+            log = PALETTE[door.head].shape == 'log' or door.head.endswith(('_log', '_wood'))
             for cx, cz in cells:
                 if w.get(cx, y + 2, cz) is not None:
-                    w.put(cx, y + 2, cz, door.head)
+                    w.put(cx, y + 2, cz, door.head, **({'axis': 'x' if ax else 'z'} if log else {}))
         if door.torches:
             wall = {(0, -1): '+z', (0, 1): '-z', (-1, 0): '+x', (1, 0): '-x'}[(dx, dz)]
             for sx, sz in ((lo[0] - 2 * ax, lo[1] - 2 * az), (hi[0] + 2 * ax, hi[1] + 2 * az)):
@@ -166,14 +183,14 @@ def lay_out_doors(site, box, wing, door, places, rise, fail):
             fail('door', "a wing at the back has the box's back wall for its front: put the door in another wall")
         b = wing.box if place == 'wing front' else box
         x, z, (dx, dz) = _door_spot(b, place, door.wide)
-        sx, sz = door.shift
+        sx, sz = door.moves.get(place, door.shift)
         if (sx and dx) or (sz and dz):                  # across its wall, not along it
             fail('door', f"the {place} wall runs {'front to back' if dx else 'left to right'}: move its door "
                          f"{'to the front or back' if dx else 'left or right'} of the middle")
         spots[place] = (b, x + sx, z + sz, (dx, dz))
         x, z = x + sx, z + sz
         if any(not (b.x0 < cx < b.x1 or b.z0 < cz < b.z1) for cx, cz in _pair(place, x, z, door.wide)):
-            fail('door', f'the {place} door is moved past its wall\'s corner' if door.shift != (0, 0) else
+            fail('door', f'the {place} door is moved past its wall\'s corner' if (sx, sz) != (0, 0) else
                  f'the {place} wall is too short for a door {door.wide} wide between its corners')
         if place != 'front' and not (0 <= x + dx * rise < site.width and 0 <= z + dz * rise < site.depth):
             fail('door', f'there is no room on the site for the {place} step: move the box with at:')
@@ -249,6 +266,9 @@ def build_doors(w, box, door, spots, steps, rise, plinth):
     for place, (b, x, z, out) in spots.items():
         door.at[place] = (x, box.base, z)
         for x, z in _hang(w, place, x, box.base, z, out, door):
+            if place in door.opens:                     # a doorway: the door taken out
+                w.remove(x, box.base, z)
+                w.remove(x, box.base + 1, z)
             if place != 'front':                        # its own step, when raised or sunk
                 steps[:0] = _steps(w, b, x, z, out, rise, plinth)
             if b is box:

@@ -5,7 +5,9 @@ out). On the same line, a block marked `at the foot` is the bottom row of
 the ground storey's walls (a base course; `no foot` keeps a theme's off), a block marked `upstairs` is
 the walls of every storey above the ground one, and `weathered` mixes
 cracked and mossy blocks into the walls round the house's edge
-(`not weathered` keeps a theme's weathering off). A block marked `band at
+(`not weathered` keeps a theme's weathering off); `mixed with stone,
+andesite and stone bricks` lays the walls as rubble, each block by a fixed
+pattern one of the walls' block and those, each as often. A block marked `band at
 the upper floor` is one row of it round the walls, level with the floor
 between the ground storey and the one above (`band under the upper floor`:
 the ground storey's top row, just under it; `band at every floor`: at each
@@ -18,7 +20,11 @@ corner, or `from the back` along the sides), a timber frame or board-and-batten
 (`battens` is the same); in an open wall the beam is then the posts'. `corners: oak logs` is a post of that block at each corner;
 a block marked `upstairs` is the posts of every storey above the ground
 one; `standing out` makes each post a 2 x 2 pilaster, a block proud of
-both walls. `floor: oak planks` is the block of every floor; `inside the walls` lays
+both walls. `floor: oak planks` is the block of every floor; `slatted` lays the floors
+between storeys of the wood's trapdoors and slabs, row by row (a drying floor);
+`cobblestone under the walls` lays the floor's row under the walls of it; `ceiling
+over the walls` lays one of the floors' block between storeys inside the walls
+in the row over their top, under the roof; `inside the walls` lays
 the ground floor between the walls only, the walls standing on the ground. Left out, each comes from the theme
 (theme.py); a theme that leaves out the corners or the floor makes the
 corners and the ground floor the walls' block and the floors between
@@ -85,6 +91,14 @@ def read_walls(src, n, value):
     upstairs only) or None)."""
     opened, value = _open(src, n, value)
     extra, rest = {}, []
+    value = re.sub(r'\bmixed with ((?:[a-z ]+?(?:, | and ))*[a-z ]+?)(?=,|$)',
+                   lambda m: 'mixed with ' + '+'.join(re.split(r', | and ', m[1])), value)
+    for p in _phrases(value):                           # rubble: the walls' block mixed with others
+        if m := re.fullmatch(r'mixed with (.+)', p):
+            extra['mixed'] = tuple(_block(src, n, b) for b in m[1].split('+'))
+            continue
+        rest.append(p)
+    value, rest, mixed = ', '.join(rest), [], extra.pop('mixed', ())
     for p in _phrases(value):                           # an open wall's braces and tie beams
         if m := re.fullmatch(r'braced(?: with (.+))?|(?:with )?(?:(.+?) )?braces', p):
             extra['braces'] = _block(src, n, m[1] or m[2]) if (m[1] or m[2]) else 'yes'
@@ -96,6 +110,8 @@ def read_walls(src, n, value):
     if extra and not opened:
         _err(src, n, "braces and tie beams go with open walls, on their posts: write it like 'walls: open, "
                      "dark oak log beam, spruce log posts every 4, braced with spruce, tie beams'")
+    if mixed:
+        extra['mixed'] = mixed
     if not opened:                                      # 'stripped spruce log plate': a wall plate, the band at the top
         value = ', '.join(re.sub(r'^(?:an? |the )?(?:wall )?(?:(.+?) (?:wall )?plates?|plates? of (.+?))$',
                                  lambda m: f'{m[1] or m[2]} band at the top', p) for p in _phrases(value))
@@ -344,6 +360,48 @@ def read_corners(src, n, value):
 UNDER_ROOF = r'(?:(.+?) )?(?:under|below|beneath) the roof'   # a floor over the top storey
 
 
+CEILING = ('ceiling at the plate', 'a ceiling at the plate', 'ceiled at the plate', 'with a ceiling')
+
+
+def build_footing(w, box):
+    """`cobblestone under the walls`: the ground floor's row under the walls
+    of that block, where it is the floor (or open); what stands there, as a
+    fire's hay bale, stays."""
+    for x, z, _ in rim(box.storey_box(0)):
+        got = w.get(x, box.base - 1, z)
+        if got is None or got.name == box.floor:
+            w.put(x, box.base - 1, z, box.footing)
+
+
+def build_slats(w, box):
+    """Slatted floors between storeys: inside the walls, the rows front to
+    back in turn a wood's trapdoors and its slabs, both in their top half,
+    the first row trapdoors; holes (a stair's) stay open."""
+    trap, slab = box.upper_floor.replace('_planks', '_trapdoor'), box.upper_floor.replace('_planks', '_slab')
+    for s in range(1, box.storeys):
+        y, b = box.storey_base(s) - 1, box.storey_box(s - 1)
+        for x in range(b.x0 + 1, b.x1):
+            for z in range(b.z0 + 1, b.z1):
+                got = w.get(x, y, z)
+                if got is not None and got.name == box.upper_floor:
+                    w.put(x, y, z, trap if (z - b.z0 - 1) % 2 == 0 else slab, half='top')
+
+
+def build_ceiling(w, box):
+    """`ceiling at the plate`: the top storey's top row inside its walls of the
+    floors' block between storeys, under the roof, over any partition;
+    `ceiling over the walls`: the row over the walls' top, under the roof."""
+    s = box.storeys - 1
+    b = box.storey_box(s)
+    y = box.storey_base(s) + box.height_of(s) - (0 if box.ceiling == 'over' else 1)
+    t = box.wall_thick
+    for x in range(b.x0 + t, b.x1 - t + 1):
+        for z in range(b.z0 + t, b.z1 - t + 1):
+            if box.ceiling != 'over' or w.get(x, y, z) is None:
+                w.put(x, y, z, box.upper_floor)
+    return y
+
+
 def read_floor(src, n, value):
     """'smooth stone, spruce upstairs, 2 thick, stone bricks under the roof'
     (each may be left out) -> (the floors' block, the block of the floors
@@ -354,10 +412,23 @@ def read_floor(src, n, value):
     if re.fullmatch(r'\d+', value):
         _err(src, n, f"'floor:' is what the floors are made of; for how many storeys, "
                      f"write 'storeys: {value}'")
-    got, thick, lid, inside = {}, None, None, False
+    got, thick, lid, inside, ceiling = {}, None, None, False, False
+    slatted = False
     for p in _phrases(value):
+        if p in ('slatted', 'slatted upstairs', 'of slats', 'in slats'):
+            slatted = True
+            continue
         if p in ('inside the walls', 'the walls on the ground', 'between the walls'):
             inside = True
+            continue
+        if p in CEILING:
+            ceiling = True
+            continue
+        if m := re.fullmatch(r'(.+?) under the walls', p):
+            got['footing'] = m[1]
+            continue
+        if p in ('ceiling over the walls', 'ceiling on the walls', 'ceiling under the roof'):
+            ceiling = 'over'
             continue
         if m := re.fullmatch(r'(\d+)(?: blocks?| rows?)? thick', p):
             if thick or not int(m[1]):
@@ -375,7 +446,7 @@ def read_floor(src, n, value):
             _err(src, n, f"'{p}' is extra: write it like 'floor: smooth stone, spruce upstairs'")
         got[kind] = (m[1] or m[2]) if m else p
     return (_block(src, n, got.get('floor')), _block(src, n, got.get('upstairs')), thick or 1,
-            lid and _block(src, n, lid), inside)
+            lid and _block(src, n, lid), inside, ceiling, slatted, _block(src, n, got.get('footing')) or '')
 
 
 # ------------------------------------------------------------------ laying out
@@ -392,6 +463,15 @@ def dress_box(box, got, theme, fail):
     box.upper_floor = floor[1] or themed[1] or floor[0] or themed[0] or UPPER_FLOOR_BLOCK
     box.thick, box.lid = floor[2], floor[3] if floor[3] is None else floor[3] or box.upper_floor
     box.floor_inside = len(floor) > 4 and floor[4]
+    box.ceiling = len(floor) > 5 and floor[5]
+    box.slatted = len(floor) > 6 and floor[6]
+    box.footing = floor[7] if len(floor) > 7 else ''
+    if box.slatted and (box.storeys < 2 or not (box.upper_floor.endswith('_planks') and
+                                               box.upper_floor.replace('_planks', '_trapdoor') in PALETTE)):
+        fail('floor', "slatted floors are the floors between storeys, of a wood's trapdoors and slabs: write it "
+                      "like 'floor: smooth stone, spruce upstairs, slatted' with 'storeys: 2'")
+    if box.ceiling and box.lid:
+        fail('floor', "the floor under the roof is the top storey's ceiling already: keep one")
     box.lid = box.lid or ''
     if box.thick > 1 and box.storeys < 2 and not box.lid:
         fail('floor', f"there is no floor above the ground one to make {box.thick} thick: add 'storeys: 2', "
@@ -413,6 +493,7 @@ def dress_box(box, got, theme, fail):
     box.open, box.beam, box.beam_block = said[6], said[7], said[8] or ''
     extra = said[16] if len(said) > 16 and said[16] else {}
     box.braces, box.ties = extra.get('braces', ''), extra.get('ties', False)
+    box.mixed = extra.get('mixed', ())
     if (box.braces or box.ties) and not box.beam:
         fail('walls', "braces and tie beams stand under and on the beam: leave out 'no beam'")
     box.crown, box.crown_high, box.corbels = said[9] or ('', 0, '')
@@ -990,6 +1071,21 @@ def weather(w, x, y, z, block):
     w.put(x, y, z, _weather(block, x, y, z))
     put = w.blocks[(x, y, z)]
     w.__dict__.setdefault('aged', {})[id(put)] = (put, block, (x, y, z))
+
+
+def mix_walls(w, box, wing):
+    """Rubble: each of the walls' blocks round the house's edge (not the
+    foot, the corners, a band or the walls upstairs) swapped by a fixed
+    pattern for one of the walls' block and the blocks it is mixed with,
+    each as often."""
+    kinds = (box.walls,) + tuple(box.mixed)
+    rims = [box.storey_box(i) for i in range(box.storeys)] + ([wing.box] if wing else [])
+    edge = {(x, z) for b in rims for x, z, _ in rim(b)}
+    for (x, y, z), blk in list(w.items()):
+        if (x, z) in edge and blk.name == box.walls and y >= box.base:
+            n = (x * 73856093 ^ y * 19349663 ^ z * 83492791) & 0xffffffff
+            n = ((n ^ (n >> 15)) * 2246822519) & 0xffffffff
+            w.put(x, y, z, kinds[(n ^ (n >> 13)) % len(kinds)])
 
 
 def weather_walls(w, box, wing, more=()):

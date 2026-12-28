@@ -15,6 +15,11 @@ right instead, on the third row from the inside of the front wall.
 - `in the loft` stands it on the floor under the roof, up to the roof.
 - `0 to 3 from front` (`from left`, for one from the front) stands a short
   wall, along those blocks only, as round a room in a corner.
+- `posts at its ends` sets a post of the walls' posts (`dark oak log posts
+  at its ends` names one) in the outside wall where it meets the wall, as
+  a timber frame's posts stand at its inner walls.
+- `spruce doors at 1, 4 and 6 from left` opens a doorway at each, a door
+  of that wood hung in each (`doorways at ...` leaves them open).
 - A block on the line is the wall's; else the storey's walls' block.
 
 A partition is said once a line, as many lines as it takes
@@ -41,6 +46,8 @@ class Partition:
     storeys: tuple = (0,)  # the storeys it stands on; () every storey
     block: str = ''        # '' the storey's walls' block
     span: tuple = ()       # (a, b): from a to b along it (from the front, or the left), inclusive; () the whole room
+    posts: str = ''        # 'posts at its ends': the outside wall's column where it meets one, of this block ('post': the walls' posts')
+    more: tuple = ()       # more doorways along it, as `doorway` counts ('doors at 1, 4 and 6 from left')
     cells: list = field(default_factory=list)   # (x, y, z) of each block, once built
     opening: list = field(default_factory=list)  # (x, y, z) of the doorway's two cells, once built
 
@@ -48,8 +55,16 @@ class Partition:
 def read_partition(src, n, value):
     """'3 from left, door 1 from front, spruce planks' -> Partition."""
     across = at = doorway = None
-    door, whole, storeys, block, span = '', False, (0,), [], None
+    door, whole, storeys, block, span, more, posts = '', False, (0,), [], None, (), ''
+    value = re.sub(r'\b(doors?|doorways?) at ((?:\d+(?:, | and ))*\d+)',
+                   lambda m: m[1] + ' at ' + '+'.join(re.findall(r'[0-9]+', m[2])), value)
     for p in _phrases(value):
+        if m := re.fullmatch(r'(?:(.+?) )?(doors|doorways|door|doorway) at ([\d+]+)(?: blocks?)? from (?:the )?(left|front)', p):
+            got = [int(v) for v in m[3].split('+')]
+            doorway, more = (got[0], m[4]), tuple(got[1:])
+            if m[2].startswith('door') and not m[2].startswith('doorway'):
+                door = _block(src, n, m[1] + ' door') if m[1] else 'door'
+            continue
         if m := re.fullmatch(r'(\d+)(?: blocks?)? from (?:the )?(left|front)(?: wall)?', p):
             if across:
                 _err(src, n, f"'{p}': a partition is at one place, from the left or from the front, like '{PARTITION}'")
@@ -63,6 +78,8 @@ def read_partition(src, n, value):
             door = _block(src, n, m[1])
             if m[2] is not None:
                 doorway = (int(m[2]), m[3])
+        elif m := re.fullmatch(r'(?:with )?(?:(.+?) )?posts? at (?:its|both|the) ends', p):
+            posts = _block(src, n, m[1]) if m[1] else 'post'
         elif p in ('no doorway', 'no door', 'whole', 'solid'):
             whole = True
         elif p == 'upstairs':
@@ -91,7 +108,7 @@ def read_partition(src, n, value):
                      f"{'front' if across == 'x' else 'left'}: say how far along it that way, like "
                      f"'0 to 3 from {'front' if across == 'x' else 'left'}'")
     return Partition(across, at, doorway[0] if doorway else None, door, whole, storeys,
-                     _block(src, n, block[0]) if block else '', span[:2] if span else ())
+                     _block(src, n, block[0]) if block else '', span[:2] if span else (), posts, more)
 
 
 LOFT_ROWS = 8          # the rows a loft's partition may rise, up to the roof over it
@@ -133,13 +150,14 @@ def build_partitions(w, box, parts, door_block, keep_clear, fail):
                           f"inside its walls, so a partition is 1 to {(x1 - x0 if p.across == 'x' else z1 - z0) - 1} "
                           f"from the {'left' if p.across == 'x' else 'front'}")
             gap = None if p.whole else run[0] + (p.doorway if p.doorway is not None else (run[1] - run[0]) // 2)
-            if gap is not None and not run[0] <= gap <= run[1]:
+            gaps = [] if gap is None else [gap] + [run[0] + d for d in p.more]
+            if any(not run[0] <= g <= run[1] for g in gaps):
                 fail(key, f"the doorway is past the end of the wall: it is {run[1] - run[0] + 1} long")
             block = p.block or box.walls_of(s)
             for u in range(run[0], run[1] + 1):
                 x, z = (fixed, u) if p.across == 'x' else (u, fixed)
                 for y in range(y0, y0 + rows):
-                    if u == gap and y < y0 + 2:
+                    if u in gaps and y < y0 + 2:
                         p.opening.append((x, y, z))
                         continue
                     have = w.get(x, y, z)
@@ -152,15 +170,27 @@ def build_partitions(w, box, parts, door_block, keep_clear, fail):
                         fail(key, f"it stands on the block {clear[(x, z)]} keeps clear (x = {x}, z = {z}): move it")
                     w.put(x, y, z, block)
                     p.cells.append((x, y, z))
-            if gap is not None:
-                for x, y, z in p.opening[-2:]:
+            if p.posts:                                 # a post in the outside wall at each end it meets
+                post = box.posts or box.corners if p.posts == 'post' else p.posts
+                wall = box.walls_of(s)
+                for u in (run[0] - 1, run[1] + 1):
+                    x, z = (fixed, u) if p.across == 'x' else (u, fixed)
+                    if not (x in (x0 - 1, x1 + 1) or z in (z0 - 1, z1 + 1)):   # an inner wall's end: no post
+                        continue
+                    for y in range(y0, y0 + rows):
+                        have = w.get(x, y, z)
+                        if have is not None and have.name == wall:
+                            w.put(x, y, z, post, axis='y')
+            if gaps:
+                mine = p.opening[-2 * len(gaps):]
+                for x, y, z in mine:
                     if w.get(x, y, z) is not None:
                         fail(key, f"the doorway is blocked by {w.get(x, y, z).name.replace('_', ' ')} at "
                                   f"x = {x}, y = {y}, z = {z}: move it")
                 if p.door:
-                    x, y, z = p.opening[-2]
-                    w.door(x, y, z, door_block if p.door == 'door' else p.door,
-                           facing='+x' if p.across == 'x' else '+z')
+                    for x, y, z in mine[::2]:
+                        w.door(x, y, z, door_block if p.door == 'door' else p.door,
+                               facing='+x' if p.across == 'x' else '+z')
     return [(key, p) for key, p in parts]
 
 

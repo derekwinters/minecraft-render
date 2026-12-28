@@ -2,13 +2,15 @@
 
 `trim: deepslate bricks` puts a block of deepslate bricks over every door,
 window and hearth (a lintel) and under every window (a sill), on every
-storey and every wall, the wing's too. It only replaces wall: the walls'
+storey and every wall, the wing's too; `round the windows` makes it a
+surround, the jambs either side and the corners too. It only replaces wall: the walls'
 block, the foot or the walls upstairs, never a corner post, a beam or the
 roof. It needs a door, windows or a hearth to trim.
 
 An arched door or window's arch is trim too: stairs of the trim's block,
 or with no trim, of the walls' block (lay_out_arches).
 """
+import re
 from dataclasses import dataclass
 
 from ..palette import STAIRS_FOR
@@ -18,11 +20,19 @@ from .reading import _block
 @dataclass
 class Trim:
     block: str | None     # None until the theme gives it
+    round: bool = False   # a surround all round each window: jambs and corners too
+
+
+ROUND = r',?\s*(?:all )?(?:round|around) (?:the |each )?windows?|,?\s*surrounds?'
 
 
 def read_trim(src, n, value):
-    """'deepslate bricks' -> Trim('deepslate_bricks'); nothing: the theme's."""
-    return Trim(_block(src, n, value))
+    """'deepslate bricks' -> Trim('deepslate_bricks'); nothing: the theme's;
+    'polished andesite round the windows': a surround round each."""
+    m = re.search(ROUND, value)
+    if m:
+        value = (value[:m.start()] + value[m.end():]).strip(' ,')
+    return Trim(_block(src, n, value), bool(m))
 
 
 def build_trim(w, box, trim, doors, fire, windows, fail):
@@ -35,6 +45,12 @@ def build_trim(w, box, trim, doors, fire, windows, fail):
               [(x, y - 1, z) for x, y, z in holes]
     if not trimmed:
         fail('trim', "there is nothing to trim: add a 'door:' or 'windows:' line")
+    if trim.round:                                  # each window's surround: jambs and corners too
+        for x, y, z in holes:
+            along = (1, 0) if z in (box.z0, box.z1) else (0, 1)
+            for d in (-1, 0, 1):
+                for yy in range(y - 1, y + windows.heights[(x, y, z)] + 1):
+                    trimmed.append((x + d * along[0], yy, z + d * along[1]))
     trimmed = [p for p in trimmed if w.get(*p) and w.get(*p).name in (box.walls, box.foot, box.upstairs)]
     for p in trimmed:
         w.put(*p, trim.block)
