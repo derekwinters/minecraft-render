@@ -246,6 +246,25 @@ module's `scene`); it declares only its own files.
 | `exports` | no | list of outputs | The variant's 3D files. |
 | `hero` | no | file name | As for modules, matched against the variant's outputs. |
 
+A module built in Mason keeps one building file, its `.mason.yaml`. A
+material variant is a `<name>.variant.toml` beside it (`of` the
+building, `swap` the blocks; docs/tools/mason.md, "Variants"), a shape
+variant a building file of its own; the module's `scene` lists the
+building and each variant file, and each variant's sidecar keys
+(`files`) keep its pictures' old names:
+
+```toml
+[[module]]
+id = "cottage"
+scene = ["cottage/cottage.mason.yaml", "cottage/cottage_dark.variant.toml"]
+outputs = ["out/cottage_iso.png"]
+
+[[module.variants]]
+id = "dark"
+title = "Dark oak"
+outputs = ["out/cottage_dark_iso.png"]
+```
+
 ## Cities
 
 A city is one specific build made in a style: Järngård is a walled-ward city

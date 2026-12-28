@@ -400,5 +400,14 @@ def _shown(path):
 def check_file(path):
     """Every mistake in a building file and its sidecars -> [Problem]."""
     src = _shown(path)
+    if path.endswith('.variant.toml'):                # a variant: its building checked, then built with its swaps
+        from .variant import compile_variant, read
+        try:
+            problems = check_file(read(path)['of'])
+            if not problems:
+                compile_variant(path)
+        except MasonError as e:
+            return [Problem(src, 1, None, None, '', _strip(e)[1])]
+        return problems + check_settings(path)
     problems = check_text(_read(path), src)
     return problems + check_settings(path)

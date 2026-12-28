@@ -21,6 +21,10 @@ come from TOML sidecars, nearest last:
 - `<stem>.mason.toml` beside the file: that file alone (for `x.mason`
   and `x.mason.yaml` alike, `x.mason.toml`).
 
+A variant (`x_spruce.variant.toml`, variant.py) takes the folder's
+`mason.toml`s, then its building's own sidecar but for that sidecar's
+name, title and files, then its own keys.
+
 Every key is optional; with no sidecar a file gets every default. The
 keys are listed in KEYS, and docs/tools/mason.md ("Pictures from the
 command line") describes them.
@@ -32,12 +36,15 @@ import re
 import tomllib
 from dataclasses import dataclass, field
 
+from . import variant as V
 from .compiler import compile_file
 from .reading import MasonError
 
 LOADERS = {'.mason': compile_file,       # ending -> function(path) -> Build
            '.mason.yaml': compile_file,  # Mason's YAML form (yaml_form.py)
-           '.mason.yml': compile_file}
+           '.mason.yml': compile_file,
+           V.ENDING: V.compile_variant}  # a building file again with its blocks swapped (variant.py)
+YAMLS = ('.mason.yaml', '.mason.yml')
 
 KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'scale', 'front_scale', 'labels', 'compare',
         'placement', 'match', 'files', 'cuts'}
@@ -46,7 +53,7 @@ CUT_KEYS = {'camera', 'clip', 'title', 'labels'}
 CAMERAS = ('iso front-left', 'iso front-right', 'iso back-left', 'iso back-right', 'ortho front', 'ortho back',
            'ortho left', 'ortho right', 'ortho top')
 LABEL_KEYS = {'text', 'at', 'side', 'views'}
-NUMBERED = re.compile(r'^([a-z]+?)(\d+)(b?)_(.+)$')   # 'step11b_shed_roof': kind, number, b, what
+NUMBERED = re.compile(r'^([a-z]+?)(\d+)([a-z]?)_(.+)$')   # 'step11b_shed_roof': kind, number, b, what
 
 
 def ending(path):
@@ -74,7 +81,7 @@ def load(path):
         raise MasonError(f'{path}: no reader for {other or "a file with no extension"} files (known: {known})')
     b = LOADERS[ext](path)
     b.path = os.path.abspath(path)
-    b.folder = os.path.dirname(b.path)
+    b.folder = os.path.dirname(V.read(path)['of'] if ext == V.ENDING else b.path)   # a variant: its building's
     return b
 
 
@@ -86,12 +93,13 @@ def sources(target):
     `to-mason` wrote from its YAML is the twin, and the YAML is built."""
     if os.path.isdir(target):
         from .to_mason import written_by_to_mason
-        found = sorted({p for p in glob.glob(os.path.join(target, '*.mason*')) if ending(p)},
-                       key=lambda p: os.path.basename(p))
-        yamls = {stem(p) for p in found if ending(p) != '.mason'}
+        found = sorted({p for pat in ('*.mason*', '*' + V.ENDING) for p in glob.glob(os.path.join(target, pat))
+                        if ending(p)}, key=lambda p: os.path.basename(p))
+        yamls = {stem(p) for p in found if ending(p) in YAMLS}
         twins = {p for p in found if ending(p) == '.mason' and stem(p) in yamls and written_by_to_mason(p)}
         lines = {stem(p) for p in found if ending(p) == '.mason' and p not in twins}
-        return [p for p in found if p not in twins and (ending(p) == '.mason' or stem(p) not in lines)]
+        return [p for p in found if p not in twins and (ending(p) != YAMLS[0] and ending(p) != YAMLS[1]
+                                                    or stem(p) not in lines)]
     if not os.path.isfile(target):
         raise MasonError(f'{target}: no such file or folder')
     return [target]
@@ -115,6 +123,7 @@ class Settings:
     cuts: dict = field(default_factory=dict)    # {view: {camera, clip, title, labels}}: views of the file's own
     placement: dict = field(default_factory=dict)   # {offset: [x, y, z], rotate: 0..3, mirror_x, note}
     sidecars: list = field(default_factory=list)    # the TOML files read, nearest last
+    of: str | None = None       # a variant's building file, absolute (variant.py)
 
 
 def style_root(folder):
@@ -131,11 +140,14 @@ def style_root(folder):
 
 
 def _read(path):
-    with open(path, 'rb') as f:
-        try:
-            data = tomllib.load(f)
-        except tomllib.TOMLDecodeError as e:
-            raise MasonError(f'{path}: {e}') from None
+    if path.endswith(V.ENDING):                       # a variant: its sidecar keys
+        data = V.sidecar_keys(path)
+    else:
+        with open(path, 'rb') as f:
+            try:
+                data = tomllib.load(f)
+            except tomllib.TOMLDecodeError as e:
+                raise MasonError(f'{path}: {e}') from None
     bad = sorted(set(data) - KEYS)
     if bad:
         raise MasonError(f'{path}: unknown key {bad[0]!r} (known: {", ".join(sorted(KEYS))})')
@@ -198,7 +210,18 @@ def settings(path, overrides=None):
                 if fnmatch.fnmatch(base, pattern):
                     data.update(more)
             got.update(data)
-    own = os.path.join(folder, stem(path) + '.mason.toml')
+    of = None
+    if path.endswith(V.ENDING):                       # a variant: its building's sidecar, then its own keys
+        of = V.read(path)['of']
+        theirs = os.path.join(os.path.dirname(of), stem(of) + '.mason.toml')
+        if os.path.isfile(theirs):
+            data = _read(theirs)
+            data.pop('match', None)
+            got.update({k: v for k, v in data.items() if k not in V.NOT_INHERITED})
+            read.append(theirs)
+        own = path
+    else:
+        own = os.path.join(folder, stem(path) + '.mason.toml')
     if os.path.isfile(own):
         data = _read(own)
         data.pop('match', None)
@@ -211,4 +234,4 @@ def settings(path, overrides=None):
     builds_on = got.pop('builds_on', None)
     if builds_on:
         builds_on = os.path.normpath(os.path.join(folder, builds_on))
-    return Settings(path, name, title, builds_on=builds_on, sidecars=read, **got)
+    return Settings(path, name, title, builds_on=builds_on, sidecars=read, of=of, **got)

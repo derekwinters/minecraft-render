@@ -1372,9 +1372,14 @@ def section_labels(b, zcut=None):
         out.append(L(line(b, 'cellar', f'floor at y = {cf}, {x.cellar} clear'),
                      (x.x0 + 2.5, cf + 1, 0), side='left'))   # whole ys: in order, top to bottom
         out.append(L(f'Cellar wall: {nice(x.cellar_walls)}, below the ground', (x.x0 + 0.5, cf + 2, 0), side='left'))
-        lx, ly, lz = b.cellar_ladder[1]
-        out.append(L(f'Ladder down, {len(b.cellar_ladder)} high (back right corner)',
-                     (lx + 0.5, ly + 0.5, lz + 0.9), side='right'))
+        if getattr(x, 'cellar_stairs', ''):           # a flight down along the back wall
+            lx, ly, lz = b.cellar_ladder[len(b.cellar_ladder) // 2]
+            out.append(L(f'Stairs down: {nice(b.world.get(lx, ly, lz).name)}, {len(b.cellar_ladder)} up '
+                         f'along the back wall', (lx + 0.5, ly + 0.5, lz + 0.5), side='right'))
+        else:
+            lx, ly, lz = b.cellar_ladder[1]
+            out.append(L(f'Ladder down, {len(b.cellar_ladder)} high (back right corner)',
+                         (lx + 0.5, ly + 0.5, lz + 0.9), side='right'))
     if b.ladder:
         lx, ly, lz = b.ladder[len(b.ladder) // 2]
         end = 'right' if getattr(x, 'ladder_right', False) else 'left'
@@ -1595,7 +1600,7 @@ COMPUTED = (('Front window at', 'windows'), ('Set-back bands:', 'walls'), ('Pane
             ('Foot of the walls', 'walls'), ('Door onto the balcony', 'balcony'), ('Parapet', 'roof'),
             ('Back wall, filled', 'roof'), ('Ground', 'site'), ('Floor:', 'box'), ('Wall, cut', 'box'),
             ('Wall upstairs', 'walls'), ('Wall post', 'walls'), ('Below the ground', 'sunk'), ('Floor between', 'storeys'), ('Floor under the roof', 'floor'), ('Corbel course', 'walls'),
-            ('Cellar wall', 'cellar'), ('Ladder down', 'cellar'), ('Ladder up', 'storeys'),
+            ('Cellar wall', 'cellar'), ('Ladder down', 'cellar'), ('Stairs down', 'cellar'), ('Ladder up', 'storeys'),
             ('Plinth', 'raised'), ('Top stair', 'stairs'), ('Open over', 'stairs'),
             ('Over the lowest', 'stairs'), ('Top stair in view', 'stairs'), ('Step off', 'stairs'), ('Landing', 'stairs'), ('Hearth', 'chimney'),
             ('Lintel over the fire', 'chimney'), ('Up through the roof', 'chimney'), ('Through the floor', 'chimney'), ('Wall over the fire', 'chimney'),

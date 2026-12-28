@@ -39,6 +39,7 @@ from .dormers import Dormers, build_dormers
 from .jetty import check_jetty_fits, lay_out_jetty
 from .frontispiece import build_frontispiece, check_frontispiece, wall_up
 from .furniture import build_furniture, build_signs, build_things, check_above_ladder
+from .partition import build_partitions, doorway_clear
 from .passage import build_passage, check_passage, columns
 from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_patio_storeys, check_side_patio,
                     lay_out_front_patio, side_gap)
@@ -101,6 +102,7 @@ class Build:
     others: dict = field(default_factory=dict)   # {name: Build} of each other building on the site
     on_roof: bool = False # a second building standing on the house's flat roof ('lookout at: on the roof')
     furniture: list = field(default_factory=list)   # (key, Thing) of each 'furniture:' line (furniture.py)
+    partitions: list = field(default_factory=list)  # (key, Partition) of each 'partition:' line (partition.py)
     signs: list = field(default_factory=list)       # (key, Sign) of each 'sign:' line
     openings: list = field(default_factory=list)   # (name, the other's name, (x, z) of the wall, [(low, high) rows]) of each wall taken out ('room open to: house')
     at: object = None     # its `at:` line as read: (x, z), OnLot('back right'), Against(...), 'right', ...
@@ -147,6 +149,8 @@ def compile_text(text, src='<text>', folder=None, swaps=()):
     aged = {k: v for w in worlds.values() for k, v in w.__dict__.get('aged', {}).items()}
     for w in worlds.values():                           # the house's swaps and the command line's, on every block
         swap_world(w, merge(b.swaps, more), b.lacking, aged)
+    for o in (b, *b.others.values()):                   # for labels: a line's blocks as these swaps left them
+        o.more_swaps = more
     return b
 
 
@@ -532,7 +536,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         open_into_wing(w, box, wing)
     if box.corners_out:                                 # under the roof's eaves, which run over them
         build_pilasters(w, box, tower.place if tower and tower.outside else '')
-    cellar_ladder = build_cellar(w, box, site) if box.cellar else []
+    cellar_ladder = build_cellar(w, box, site, fail) if box.cellar else []
     stairs = got.get('stairs')
     if 'ladder' in got:                                 # 'ladder: back right': the inside back-right corner
         if stairs and not stairs.outside:
@@ -551,7 +555,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if tower and tower.outside:                         # nor in the doorway into the tower
         bx, _, z = tower.doorway
         inside.append(('tower doorway', (bx + (1 if bx == box.x0 else -1), z)))
-    if box.cellar:                                      # nor over the cellar's ladder
+    if box.cellar and box.cellar_stairs:                # nor over the stairs down, nor where they step off
+        inside += [('stairs down', (x, z)) for x, _, z in cellar_ladder] + [('stairs down', (box.x1 - 1, box.z1 - 1))]
+    elif box.cellar:                                    # nor over the cellar's ladder
         inside.append(('cellar ladder', (box.x1 - 1, box.z1 - 1)))
     standing = [(x0, x0 + tower.wide - 1, z0, z0 + tower.wide - 1)   # towers from the ground take the corners
                 for x0, z0 in (tower.corner(box, p) for p in (tower.places or [tower.place]))] \
@@ -670,6 +676,10 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         open_holes(w, windows)
     if box.weathered:                                   # the walls' blocks round the house's edge
         weather_walls(w, box, wing, panels)
+    parts = [(k, got[k]) for k in got if k == 'partition' or k.startswith('partition ')]
+    if parts:                                           # the rooms' inner walls, before what stands in them
+        build_partitions(w, box, parts, door.block if door else theme['door'], inside, fail)
+        inside += doorway_clear(parts)
     things = [(k, got[k]) for k in got if k == 'furniture' or k.startswith('furniture ')]
     if things:                                          # in the rooms, last: a lantern hangs from what is over it
         build_furniture(w, box, things, inside, fail)
@@ -683,7 +693,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
                  themed=themed, yard=yard, title=title, on_roof=on_roof, at=at, passage=passage,
                  frontispiece=front, warnings=warnings,
-                 furniture=things, signs=signs), ground
+                 furniture=things, signs=signs, partitions=parts), ground
 
 
 def check_batter(box, wing, tower, sunk, fail):
