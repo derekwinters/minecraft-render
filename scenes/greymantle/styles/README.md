@@ -196,7 +196,7 @@ blocks). The ward uses the plain spec, matching the curtain as built. Generic pa
 
     python -m blockrender.mason build scenes/greymantle/armory/armory.mason.yaml              # renders, out/armory_3d/
     python -m blockrender.mason build scenes/greymantle/armory/armory_textured.variant.toml   # renders, out/armory_textured_3d/
-    python -m blockrender scenes/greymantle/ward_scene.py                                     # out/armory_*_context.png
+    python -m blockrender scenes/greymantle/ward_scene.py                                     # out/armory_*_context.png, the *_with_curtain files
 
 `check_identity.py` (on `wards/v10_vision.json`, vision.py's layout) leaves the armory and the open
 plot it replaces there out of the comparison (`NEW_DESIGNS`): the ward then totals 25,029 blocks.

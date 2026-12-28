@@ -171,17 +171,17 @@ buildings:
       - item frame, 13 from left, 0 from front, floor +2, facing back, holding lapis, upstairs
       - item frame, 16 from left, 0 from front, floor +2, facing back, holding arrow, upstairs
       - item frame, 19 from left, 0 from front, floor +2, facing back, holding food, upstairs
-      - item frame, 20 from left, 0 from front, floor +2, facing back, holding paper, upstairs
-      - item frame, 10 from left, 6 from front, floor +2, facing front, holding iron ingot, upstairs
-      - item frame, 11 from left, 6 from front, floor +2, facing front, holding gold ingot, upstairs
-      - item frame, 12 from left, 6 from front, floor +2, facing front, holding redstone, upstairs
-      - item frame, 13 from left, 6 from front, floor +2, facing front, holding lapis, upstairs
-      - item frame, 16 from left, 6 from front, floor +2, facing front, holding arrow, upstairs
-      - item frame, 19 from left, 6 from front, floor +2, facing front, holding food, upstairs
-      - item frame, 20 from left, 6 from front, floor +2, facing front, holding paper, upstairs
+      - item frame, 20 from left, 0 from front, floor +2, facing back, holding leather, upstairs
+      - item frame, 10 from left, 6 from front, floor +2, facing front, holding paper, upstairs
+      - item frame, 11 from left, 6 from front, floor +2, facing front, holding wheat, upstairs
+      - item frame, 12 from left, 6 from front, floor +2, facing front, holding gunpowder, upstairs
+      - item frame, 13 from left, 6 from front, floor +2, facing front, holding bone meal, upstairs
+      - item frame, 16 from left, 6 from front, floor +2, facing front, holding iron ingot, upstairs
+      - item frame, 19 from left, 6 from front, floor +2, facing front, holding gold ingot, upstairs
+      - item frame, 20 from left, 6 from front, floor +2, facing front, holding redstone, upstairs
       - chest, 12 from left, 3 from front, 7 long, facing front, upstairs
       - chest, 12 from left, 4 from front, 7 long, facing back, upstairs
-      - barrel, 12 from left, 3 from front, 7 long, 2 deep, floor +1, topped with item frame, holding paper, upstairs
+      - barrel, 12 from left, 3 from front, 7 long, 2 deep, floor +1, topped with item frame, holding lapis then food then paper then gunpowder then iron ingot then redstone then arrow then arrow then leather then wheat then bone meal then gold ingot then lapis then food, upstairs
       # the three tower rooms: shulker boxes and barrels two high, the middle and the doorway clear
       - purple shulker box, 0 from left, 0 from front, 3 long, in the front left tower, upstairs
       - barrel, 0 from left, 0 from front, 3 long, floor +1, in the front left tower, upstairs

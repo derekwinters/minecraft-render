@@ -23,6 +23,7 @@ from blockrender.mason.variant import compile_variant  # noqa: E402
 BOX = (3, 12, 4, 12)          # ESTIMATE: the hall's walls x 3..12, z 4..12
 BLOCKS = 769                  # COUNT: every block the file builds, the plot's ground too
 TEXTURED = 873                # COUNT: the textured variant's
+WITH_CURTAIN = {'plain': 2369, 'textured': 2469}   # COUNT: the with-curtain files' blocks
 
 
 class MasonArmory(unittest.TestCase):
@@ -58,6 +59,24 @@ class MasonArmory(unittest.TestCase):
         self.assertEqual(self.tnames['cobblestone_stairs'], 24)           # the plinth's stairs and the buttresses' caps
         self.assertGreater(self.tnames['stone_brick_stairs'], self.names['stone_brick_stairs'])   # the corbels
         self.assertEqual(self.tnames['lava_cauldron'], 2)                  # the same hall inside
+
+
+class ArmoryWithCurtain(unittest.TestCase):
+    """The armory stamped on its last proposed ward plot, with the curtain alongside."""
+
+    def test_the_files(self):
+        import tempfile
+        sys.path.insert(0, STYLE)
+        import ward_scene as ws
+        with tempfile.TemporaryDirectory() as out:
+            for variant, path in ws.ARMORY_FILES:
+                with self.subTest(variant):
+                    aw, w, own = ws.armory_ward(path)
+                    ring = [p['id'] for p in aw.data['buildings'] if aw.kind_of(p['id']) != 'plot']
+                    res = ws.export_with_curtain(aw, w, own, ring, variant, path, out)
+                    self.assertEqual(len(res['model'].states), WITH_CURTAIN[variant])
+                    stem = 'armory' if variant == 'plain' else 'armory_textured'
+                    self.assertTrue(os.path.exists(os.path.join(out, f'{stem}_3d', f'{stem}_with_curtain.litematic')))
 
 
 if __name__ == '__main__':

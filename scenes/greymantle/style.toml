@@ -503,6 +503,7 @@ exports = [
   "out/armory_3d/armory.nbt",
   "out/armory_3d/armory_viewer.html",
   "out/armory_3d/armory_placement.txt",
+  { glob = "out/armory_3d/armory_with_curtain.litematic", caption = "Litematica schematic with the curtain wall and towers alongside" },
 ]
 
 [[module.variants]]
@@ -524,6 +525,7 @@ exports = [
   "out/armory_textured_3d/armory_textured.nbt",
   "out/armory_textured_3d/armory_textured_viewer.html",
   "out/armory_textured_3d/armory_textured_placement.txt",
+  { glob = "out/armory_textured_3d/armory_textured_with_curtain.litematic", caption = "Litematica schematic with the curtain wall and towers alongside" },
 ]
 
 [[module]]
