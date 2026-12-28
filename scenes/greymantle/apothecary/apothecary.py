@@ -14,6 +14,7 @@
     out/apothecary_cutaway_drying.png     the kiln drying floor in 3D: slats, herb beams, cobwebs
     out/apothecary_section.png            section through the kiln at z 10, looking into the build
     out/apothecary_vs_tavern.png          the tavern and the apothecary side by side, same scale
+                                          (left out with --no-compare, as the docs site renders it)
 
 All dimensions are the named constants in apothecary_kit.py (ESTIMATE / COUNT / USER tags there).
 """
@@ -304,6 +305,8 @@ def main():
                L('Still pipe out through the east wall', (KX + K.STILL[0] + 1.5, K.PIPE_Y + 0.5, KZ + K.STILL[1]), 'right'),
            ])
     # --- the tavern beside the apothecary --------------------------------------------
+    if '--no-compare' in sys.argv[1:]:
+        return
     cw, T, dx, dy = comparison()
     render(cw, iso('front-right', yaw=35, pitch=26), f'{OUT}/apothecary_vs_tavern.png', scale=SC_CMP,
            style=style, clip={'y': (T.GROUND - 1, None), 'z': (min(T.SITE_Z0, K.SITE_Z0), max(T.SITE_Z1, K.SITE_Z1))},

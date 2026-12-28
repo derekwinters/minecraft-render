@@ -1,4 +1,9 @@
-"""Järngård wards 1 to 4 (greymantle style): a site plan PROPOSAL (flat top-down, plus a low-detail iso).
+"""Järngård wards 1 to 4 (greymantle style): the site plan (flat top-down, plus a low-detail iso).
+
+    python -m blockrender scenes/jarngard/wards_site_plan.py [--current]
+
+With --current (as the docs site renders it) only the approved plan, 'stagger'
+(core and offshoots, out/wards_site_plan_stagger.png), is drawn.
 
 Ward 1 is the settled ward (wards/v10_ward.json, read through ward_map.py); wards 2, 3
 and 4 are planned around it on the same 16 x 16 plot grid. This is a plan only: the ward
@@ -131,7 +136,7 @@ FOOTNOTES = [
     'Yellow outline = ward 1 plot whose use changes: a building moves in, or the plot is freed. '
     'The animal pens move from ward 1 to ward 4 and the food farm leaves ward 1; the tavern takes the bank\'s plot.',
     'Lanes are dirt paths; grey = walls and towers; copper = gate passages ({wall} wall gates; '
-    '{tower} through seam towers). PROPOSAL: the ward file is not changed.',
+    '{tower} through seam towers). The ward file is not changed yet.',
     'North (main gate) at the bottom, east on the left: the view walking in through the gate, '
     'as in ward_plan_top.',
 ]
@@ -212,7 +217,7 @@ VARIANTS = {
     # corner / junction towers come from the ward chunk sets (ward_walls / ward_towers).
     'stagger': dict(
         out='out/wards_site_plan_stagger.png',
-        title='Järngård wards 1 to 4: core and offshoots (proposal)',
+        title='Järngård wards 1 to 4: core and offshoots',
         wards=[
             WARD1,
             # core ward, 4 x 4 like ward 1, directly behind it: chunks 165..168, -10..-7
@@ -493,7 +498,12 @@ def site_plan(v, rows, geo):
     add_legend(out, v, mods, marks)
 
 
-def main():
+CURRENT = 'stagger'          # USER (Dec 2026): the approved plan, core and offshoots
+
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    current = '--current' in args
     files, branches = [WM.BASE], WM.DEFAULT_BRANCHES
     d = WM.load(files, branches)
     geo = WM.Geo(d, files[0])
@@ -503,8 +513,12 @@ def main():
     check_ward1(plot_rows)
 
     world = WPT.world_line(geo.w)     # seed and gate position, from the ward file's world block
-    for v in VARIANTS.values():
+    for k, v in VARIANTS.items():
+        if current and k != CURRENT:
+            continue
         site_plan(dict(v, notes=[world] + v['notes']), rows, geo)
+    if current:
+        return
 
     # low-detail iso of the clean-rectangle plan's pads and walls, from outside the gate (north-west)
     wi, (X_LO, X_HI, Z_LO, Z_HI), mods, towers, gates = build(VARIANTS['rect'], ISO_CURTAIN_H, ISO_TOWER_H,

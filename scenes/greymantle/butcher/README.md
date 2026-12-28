@@ -1,6 +1,6 @@
 # Butcher
 
-A NEW DESIGN (proposal) in the `greymantle` style: a standalone build, NOT part of
+A design in the `greymantle` style: a standalone build, NOT part of
 the castle ward, on **one 16 x 16 plot** (one chunk), the job site of a butcher
 villager, whose workstation is the **smoker**:
 
@@ -29,8 +29,7 @@ Nether portal hall (USER): everything above grade sits on the plot's
 **usable 12 x 12** inside the 2-block gravel lane border, walking level Y 93,
 pad Y 92, door to the north (-z). Apart from the plot rules, **every size is
 CHOSEN or an ESTIMATE** (the tagged constants in `butcher_kit.py`); no butcher
-measurement is stated. `butcher_vs_apothecary.png` shows the
-butcher's plot beside the apothecary's at the same scale. Built with the
+measurement is stated. Built with the
 style's roles (the **light** colourway: polished-diorite band, with the sooty
 deepslate-brick accent on the smokehouse and chimney tops), Canvas and parts
 from `scenes/greymantle/castlekit`; nothing in that folder changed.
@@ -59,7 +58,6 @@ Renders, all `out/*.png`; every one notes the footprint:
 
 - `butcher_iso_front` (front-right, the hero view, with the pad, the lane and
   the plot's edge) and `butcher_iso_rear` (back-left, over the yard);
-- `butcher_vs_apothecary`, the comparison;
 - `butcher_front`, the elevation across the whole plot (x 0..15);
 - the plans: `butcher_plan_ground` (the whole plot, the plot edge and the
   usable 12 x 12 dashed), `butcher_plan_loft` and `butcher_plan_cellar`;

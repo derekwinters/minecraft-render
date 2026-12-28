@@ -60,7 +60,8 @@ proposal values) puts an outer gate block `project` rows out in the field,
 joined to the curtain by two side walls whose tops carry the walk, with an
 open killing ground between them and the inner arch in the curtain. Try it
 with `spec_export.py gatehouse --form barbican`; `gatehouse_spec.py` renders
-every gate form.
+the forms in its `SWAP_FORMS` (the plain arch; the barbican is not on the
+docs site).
 
 ## Add a new building spec
 

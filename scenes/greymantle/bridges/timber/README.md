@@ -1,8 +1,8 @@
-# Timber covered bridge (concept)
+# Timber covered bridge
 
-A first, simple concept for a warm timber covered bridge in the palette of the modular
+A simple, warm timber covered bridge in the palette of the modular
 castle's farmhouse, spruce cottage and logging hut. It is not tied to a site. No measurements
-were given, so **every size is an estimate** (a design proposal), recorded as a named
+were given, so **every size is an estimate**, recorded as a named
 constant: the cross-section, levels and blocks in `bridge_kit.py`, the two spans in
 `timber_bridge.py`.
 
@@ -70,7 +70,7 @@ The design does not change: `build(..., over='land')` swaps the water for a gras
 floor (`timber_bridge_short_land.png`). Over dry land the abutments are simply retaining
 ends; the long span's piers stand on the ground.
 
-## Palette sources (PROPOSAL)
+## Palette sources (ESTIMATE)
 
 | Role | Block | From |
 |---|---|---|
@@ -92,7 +92,7 @@ ends; the long span's piers stand on the ground.
 The iso views cut the bank and the river open at the front of the abutment wings
 (`ISO_CUT_Z`) so the abutments and piers show.
 
-## Open (not done in this concept)
+## Open (not done yet)
 
 - No 3D exports, interiors or cutaways yet; no site.
 - All sizes need real measurements, in particular the real span and bank heights.

@@ -1,6 +1,6 @@
 # Dyehouse (Färgargården)
 
-A NEW DESIGN (proposal, Dec 2026) in the `greymantle` style: the workshop of
+A design (Dec 2026) in the `greymantle` style: the workshop of
 **Färgargården**, the dye ward of Järngård (`scenes/jarngard/ward_dye/`). Above
 ground it stands on **one plot**, (2, 1), the east column's second row, and
 keeps everything made with dye in one building:

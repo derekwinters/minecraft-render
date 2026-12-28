@@ -15,7 +15,13 @@ short variant is the building spec's "short" variant
 Storey height (6), octagon, diorite accents and materials are unchanged, so
 the roof and spire keep J's proportions. Every size is a PROPOSAL (ESTIMATE).
 
-    python -m blockrender scenes/greymantle/enchant_tower_short.py
+    python -m blockrender scenes/greymantle/enchant_tower_short.py [--current]
+
+With --current (as the docs site renders it) it draws the tower as designed,
+the short tower with the winding wall stair (variant short_spiral, whose
+outside is the short tower's): only the iso and the front elevation, with no
+comparison with J and no ladder cutaway (enchant_tower_stairs.py draws the
+inside).
 
     out/enchant_tower_short_iso.png       from the front-left, labelled
     out/enchant_tower_short_cut.png       cutaway: the three levels, ladder, bell chamber
@@ -36,6 +42,7 @@ OUT = 'out'
 WARD = 'v10_ward'           # project file (wards/v10_ward.json)
 BUILDING = 'enchant'        # placement id in the ward file
 VARIANT = 'short'           # buildings/enchant_tower.json "variants"
+CURRENT = 'short_spiral'    # USER (Dec 2026): the design, the short tower with the winding stair
 HEIGHT = 35                 # ESTIMATE (target, USER "shorter"): rows from the walking level to
                             # the finial tip = the tall tower house's 35 (J: 45); checked below
 TALL_HOUSE_ID = 'tall'      # the tall tower house in the ward, for the height check
@@ -59,11 +66,14 @@ def height(wd, own):
     return max(p[1] for p in own) - wd.g + 1
 
 
-def main():
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    current = '--current' in args
+    variant = CURRENT if current else VARIANT
     os.makedirs(OUT, exist_ok=True)
     wd = Ward(WARD)
     st = Style(label_size=LABEL_SIZE, label_gap=14)
-    w, own, info, b = tower(wd, VARIANT)
+    w, own, info, b = tower(wd, variant)
     wj, ownj, infoj, _ = tower(wd)
     own_tall = wd.build(ids=[TALL_HOUSE_ID])[1][TALL_HOUSE_ID]
     h, hj, ht = height(wd, own), height(wd, ownj), height(wd, own_tall)
@@ -76,20 +86,28 @@ def main():
     local = info['local']
     X0, X1, Z0, Z1 = local['octagon']
     tx, ty, tz = local['table']
-    lx, lz = local['ladder']
+    lx, lz = local['ladder'] or (None, None)    # no ladder in the winding-stair tower
     lv = local['levels']
     XM = (X0 + X1) // 2
-    title = b.variant_data(VARIANT).get('title', b.data.get('title', BUILDING))
+    title = b.variant_data(variant).get('title', b.data.get('title', BUILDING))
     sub = f'{h} rows from the walking level to the finial (J: {hj}, tall tower house: {ht}); ' \
           f'{len(own)} blocks (J: {len(ownj)})'
+    if current:
+        title = 'Enchanting bell tower'
+        sub = f'{h} rows from the walking level to the finial; 3 storeys; {len(own)} blocks'
 
     # ---- iso, labelled
     iso_labels = [L(b.roles.text(t), pt, side) for t, pt, side in info['accents']]
-    iso_labels.append(L('Level 2: potion room + scriptorium in one workroom',
+    iso_labels.append(L('Level 2: workroom (potions and scriptorium)' if current else
+                        'Level 2: potion room + scriptorium in one workroom',
                         P(X0 + 0.5, lv[1] + 2, Z0 + 4), 'left'))
     render(w, iso('front-left'), f'{OUT}/enchant_tower_short_iso.png', labels=iso_labels,
-           title=f'{title}: one storey less than J', note=sub,
-           scale=ISO_SCALE, style=st, compass=wd.rose())
+           title=f'{title}: from the front-left' if current else f'{title}: one storey less than J',
+           note=sub, scale=ISO_SCALE, style=st, compass=wd.rose())
+
+    if current:                 # the ladder cutaway is the built tower's, not the design's
+        front_views(w, h, title, sub, st, P, XM, Z0, ty, lv, local, ox, X0, X1, g, current)
+        return
 
     # ---- cutaway
     cut = [
@@ -111,10 +129,16 @@ def main():
                  'y': (g - 3, g + local['spire_base'] + 8)},
            title=f'{title}: cutaway', note=sub)
 
-    # ---- front elevation, rulers from the walking level
+    front_views(w, h, title, sub, st, P, XM, Z0, ty, lv, local, ox, X0, X1, g, current)
+    pair_view(wj, w, wd, ox, oz, g, X0, X1, Z0, Z1, XM, hj, h, infoj, lv, st)
+
+
+def front_views(w, h, title, sub, st, P, XM, Z0, ty, lv, local, ox, X0, X1, g, current):
+    """Front elevation, rulers from the walking level."""
     front = [
         L(f'Finial tip, {h} rows above the walking level', P(XM + 0.5, h - 0.5, Z0), 'right'),
-        L('Spire: J\'s stages, the 1 x 1 needle left off', P(XM + 0.5, local['spire_base'] + 6, Z0 + 3), 'right'),
+        L('Spire: five stages under the finial' if current else
+          'Spire: J\'s stages, the 1 x 1 needle left off', P(XM + 0.5, local['spire_base'] + 6, Z0 + 3), 'right'),
         L('Level 3: enchanting room, purple glass between diorite posts',
           P(XM + 2.5, ty + 2, Z0), 'right'),
         L('Level 2: workroom', P(XM + 0.5, lv[1] + 1.5, Z0), 'left'),
@@ -125,7 +149,9 @@ def main():
            ruler=True, ruler_vmap=lambda y: y - g, ruler_vtitle='rows above the walking level',
            clip={'x': (ox + X0 - 2, ox + X1 + 2)})
 
-    # ---- J and the short variant in one world, same camera and scale
+
+def pair_view(wj, w, wd, ox, oz, g, X0, X1, Z0, Z1, XM, hj, h, infoj, lv, st):
+    """J and the short variant in one world, same camera and scale."""
     pair = World()
     dx = (X1 - X0 + 1) + PAIR_GAP
     for (x, y, z), blk in wj.blocks.items():

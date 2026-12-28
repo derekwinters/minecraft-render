@@ -1,7 +1,7 @@
 # Bank
 
-A NEW DESIGN (proposal) in the `greymantle` style: a standalone build, NOT part of
-the castle ward, in **two sizes** to choose between:
+A design in the `greymantle` style: a standalone build, NOT part of
+the castle ward, in **two sizes**:
 
 - the **small bank** on **one 16 x 16 plot** (one chunk), everything above
   grade on the usable 12 x 12 inside the 2-block gravel lane border;
@@ -18,8 +18,7 @@ on the floor above that, behind a **redstone-locked vault door**. The large
 bank adds an attic **strongroom** over the vault for the most precious things
 (the beacon, elytra, totems, nether stars).
 
-`bank_small_vs_large.png` shows the two side by side at the same scale. Apart
-from the plot rules and the brief, **every size is an ESTIMATE** (the tagged
+Apart from the plot rules and the brief, **every size is an ESTIMATE** (the tagged
 constants at the top of each kit). Built with the style's roles (the **light**
 colourway: polished-diorite columns and vault frame, deepslate-brick plinth and
 bands), Canvas and parts from `scenes/greymantle/castlekit`; nothing in that
@@ -52,8 +51,7 @@ Renders, all `out/*.png`; every one notes the footprint:
   `bank_large_plan_ground`, `_plan_first`, `_plan_vault`, `_plan_strongroom`,
   `bank_large_cutaway_ground`, `_cutaway_first`, `_cutaway_vault`,
   `_cutaway_strongroom`, `bank_large_section` (at z 8 through the vault
-  stack);
-- `bank_small_vs_large`, the comparison.
+  stack).
 
 ## Layout (the plot frame)
 

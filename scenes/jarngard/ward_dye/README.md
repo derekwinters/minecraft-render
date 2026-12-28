@@ -1,6 +1,6 @@
-# Färgargården: the dye ward (proposal)
+# Färgargården: the dye ward
 
-A PROPOSAL (Dec 2026) for a Järngård ward that holds everything made with dye
+A Järngård ward (Dec 2026) that holds everything made with dye
 (USER: wool, banners, carpets, beds, stained glass, terracotta). Its place in
 Järngård is **not chosen** (USER), and it has no
 ward number yet, so it is drawn in its own design frame. Its buildings are

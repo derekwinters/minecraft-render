@@ -15,6 +15,7 @@
     out/butcher_section.png               section at z 7 through the cellar, shop, loft, smokehouse and the hearth's flue
     out/butcher_section_smoker.png        side section at x 9 through the smoker's hopper feed
     out/butcher_vs_apothecary.png         the apothecary and the butcher side by side, same scale
+                                          (left out with --no-compare, as the docs site renders it)
 
 All dimensions are the named constants in butcher_kit.py (ESTIMATE / CHOSEN / COUNT / USER tags there).
 """
@@ -304,6 +305,8 @@ def main():
                L('Meat on the second rack', (SX + 0.5, K.RACK_Y - 1.5, 8.5), 'right'),
            ])
     # --- the apothecary beside the butcher -------------------------------------------
+    if '--no-compare' in sys.argv[1:]:
+        return
     cw, A, dx = comparison()
     render(cw, iso('front-right', yaw=35, pitch=26), f'{OUT}/butcher_vs_apothecary.png', scale=SC_CMP,
            style=style, clip={'y': (G - 1, None)},
