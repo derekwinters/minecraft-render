@@ -44,6 +44,10 @@ class Box:
     cellar_walls: str = ''   # the cellar's walls' block, set with the cellar
     cellar_floor_block: str = ''   # the cellar's floor's block, set with the cellar
     weathered: bool = False   # cracked and mossy blocks mixed into the walls
+    ladder_right: bool = False   # the ladder in the inside back-right corner (`ladder: back right`), not back-left
+    ladder_up: bool = False      # the ladder on up through the floor under a flat roof (`ladder: ..., to the roof`)
+    braces: str = ''      # open walls: upside-down stairs of this wood beside each post under the beam ("yes": the posts')
+    ties: bool = False    # open walls: a beam across over each pair of posts, a row over the beam
     upper: int = 0        # the walls' height upstairs, a half storey under the roof; 0 means `height`
     corners_out: bool = False   # corner posts standing out of the walls, 2 x 2 pilasters
     wall_thick: int = 1   # the walls' thickness in blocks, inward from the face (`walls: ..., 3 thick`)
@@ -53,6 +57,7 @@ class Box:
     quoins: str = ''      # quoins of this block set in the walls' corners in place of posts; '' none
     quoin_way: str = ''   # 'long and short' (the corner and a stone beside it, along each wall in turn) or 'every other row'
     quoin_rows: int = 0   # rows in each course of quoins
+    quoin_above: bool = False   # the courses counted from the row over the foot, not the walls' lowest
     pier: str = ''        # the block each corner post stands on, its lowest block; '' none
     beam_block: str = ''  # an open wall's beam; '' : the posts' (or the corners') block
     band: str = ''        # a row of another block round the walls at the upper floor; '' means none

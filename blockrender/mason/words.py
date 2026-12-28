@@ -9,7 +9,7 @@ stops with a message on anything it doesn't know.
 """
 from .balcony import read_balcony
 from .box import read_box, read_storeys
-from .bridge import read_arches, read_bridge, read_piers
+from .bridge import read_arches, read_bridge, read_ends, read_piers, read_stringers
 from .cellar import read_cellar
 from .chimney import read_chimney
 from .dock import read_dock
@@ -22,13 +22,13 @@ from .furniture import read_furniture, read_sign
 from .passage import read_passage
 from .patio import read_patio
 from .plan import read_plan
-from .plots import read_fountain, read_lanterns, read_paths, read_pens, read_plots, read_stores, read_trees
+from .plots import read_flowers, read_fountain, read_lanterns, read_paths, read_pens, read_plots, read_stores, read_trees
 from .raised_and_sunk import read_raised, read_sunk
 from .reading import _err, _hint
 from .roof import read_roof
 from .others import read_open_to
 from .site import read_at, read_site
-from .stairs import read_stairs
+from .stairs import read_ladder, read_stairs
 from .swap import read_swap
 from .theme import LOOKS, read_theme
 from .tower import read_tower
@@ -71,6 +71,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'dormers': read_dormers,
     'tower': read_tower,
     'chimney': read_chimney,
+    'ladder': read_ladder,
     'furniture': read_furniture,
     'sign': read_sign,
     'yard': read_yard,
@@ -81,11 +82,15 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'stores': read_stores,
     'lantern posts': read_lanterns,
     'trees': read_trees,
+    'things': read_furniture,
+    'flowers': read_flowers,
     'dock': read_dock,
     'open to': read_open_to,
     'walk': read_walk,
     'arches': read_arches,
     'piers': read_piers,
+    'ends': read_ends,
+    'stringers': read_stringers,
 }
 SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio', 'porch': 'patio', 'veranda': 'patio',
            'overhang': 'jetty', 'basement': 'cellar', 'vault': 'cellar', 'undercroft': 'cellar', 'turret': 'tower',
@@ -95,7 +100,7 @@ SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories':
            'yard stores': 'stores', 'terrain': 'ground', 'land': 'ground', 'quay': 'dock', 'wharf': 'dock', 'gate passage': 'passage', 'gateway': 'passage', 'archway': 'passage',
            'gate front': 'frontispiece', 'forebuilding': 'frontispiece', 'frontis': 'frontispiece',
            'furnishings': 'furniture', 'fittings': 'furniture', 'fit-out': 'furniture', 'fit out': 'furniture',
-           'fitout': 'furniture', 'shop sign': 'sign', 'hanging sign': 'sign', 'banner': 'sign', 'wall banner': 'sign'}
+           'fitout': 'furniture', 'yard things': 'things', 'abutments': 'ends', 'stringer': 'stringers', 'sills': 'stringers', 'flower bed': 'flowers', 'flower beds': 'flowers', 'bed of flowers': 'flowers', 'props': 'things', 'shop sign': 'sign', 'hanging sign': 'sign', 'banner': 'sign', 'wall banner': 'sign'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "
@@ -162,7 +167,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
 }.items() for word in words}
 
 
-REPEATS = ('tower', 'stores', 'fountain', 'lantern posts', 'trees', 'furniture', 'sign')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
+REPEATS = ('tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
 
 
 LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'
@@ -174,7 +179,7 @@ SHARED = {'theme': "the theme is the whole file's look", 'swap': 'a swap is for 
           'yard': 'the yard is the ground round every building', 'plots': 'the plots are in the yard',
           'pens': 'the pens are in the yard', 'paths': 'the paths are in the yard',
           'fountain': 'a fountain is in the yard', 'stores': 'the stores are in the yard',
-          'lantern posts': 'the lantern posts are in the yard', 'trees': 'the trees are in the yard', 'dock': 'the dock is on the water at the cliff'}   # words said once, for the whole site
+          'lantern posts': 'the lantern posts are in the yard', 'trees': 'the trees are in the yard', 'things': 'the things are in the yard', 'flowers': 'a flower bed is in the yard', 'dock': 'the dock is on the water at the cliff'}   # words said once, for the whole site
 
 
 def _known(word):

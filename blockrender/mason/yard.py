@@ -72,6 +72,12 @@ class Yard:
     gap: list = field(default_factory=list)      # (x, z) where the path comes in, set when built
     to: str = ''          # the building whose front the fence's back edge runs along ('lean-to'); '' none
     crenellated: bool = False   # a wall's merlons on its top row, every other block from each corner
+    gate_posts: str = ''  # a post of this block either side of the gate, `gate_tall` rows from the ground
+    gate_tall: int = 0    # 0: a row over the wall
+    gate_lintel: str = '' # a beam of this block over the gate and its posts
+    gate_lanterns: bool = False   # a lantern over each gate post
+    pinnacles: str = ''   # a crenellated wall's corners: the wall up the merlon's row, this block on it
+    pinnacle_lanterns: bool = False   # a lantern on each corner's block
     coping: str = ''      # a wall's slabs on every column, merlon or not: a block, 'yes' the wall's, '' none
 
 
@@ -112,6 +118,20 @@ def read_yard(src, n, value):
     crenellated, value = _flag(src, n, value, CRENELLATED)
     yard.crenellated = bool(crenellated)
     for p in _phrases(value):
+        if m := re.fullmatch(r'(?:with )?(.+?)(?: (\d+)(?: blocks?)? (?:tall|high))? gate ?posts?'
+                             r'(?: (\d+)(?: blocks?)? (?:tall|high))?( with lanterns?)?', p):
+            yard.gate_posts, yard.gate_tall = _block(src, n, m[1]), int(m[2] or m[3] or 0)
+            yard.gate_lanterns = yard.gate_lanterns or bool(m[4])
+            continue
+        if m := re.fullmatch(r'(?:an? )?(?:(.+?) lintel over the gate|gate lintel of (.+))', p):
+            yard.gate_lintel = _block(src, n, m[1] or m[2])
+            continue
+        if p in ('lanterns on the gate', 'lanterns over the gate', 'gate lanterns'):
+            yard.gate_lanterns = True
+            continue
+        if m := re.fullmatch(r'(?:with )?corner pinnacles?(?: of (.+?))?( with lanterns?)?', p):
+            yard.pinnacles, yard.pinnacle_lanterns = (_block(src, n, m[1]) if m[1] else 'yes'), bool(m[2])
+            continue
         m = re.fullmatch(TO, p)
         if m and m[2] not in DOOR:                      # 'spruce fence to the lean-to': its back edge
             if yard.to:
@@ -179,6 +199,13 @@ def read_yard(src, n, value):
     if (yard.crenellated or yard.coping) and 'wall' not in said:
         _err(src, n, f"only a wall has {'merlons' if yard.crenellated else 'a coping'}: write it like 'yard: grass, "
                      f"walled, 3 tall, crenellated, polished diorite coping'")
+    if (yard.gate_posts or yard.gate_lintel or yard.gate_lanterns) and 'gate' not in said:
+        _err(src, n, "gate posts, a lintel and lanterns stand at the gate: add 'gate'")
+    if (yard.gate_lintel or yard.gate_lanterns) and not yard.gate_posts:
+        _err(src, n, "the lintel and lanterns stand on the gate posts: say them, like 'deepslate brick gate posts'")
+    if yard.pinnacles and not (yard.crenellated and 'wall' in said):
+        _err(src, n, "corner pinnacles stand on a crenellated wall's corners: write it like 'yard: grass, walled, "
+                     "crenellated, corner pinnacles of polished diorite with lanterns'")
     if 'gate' in said and yard.sides and 'front' not in yard.sides:
         _err(src, n, "the gate hangs where the path comes in, at the front: put the fence 'along the front' too")
     if ground:
@@ -339,7 +366,30 @@ def build_fence(src, n, w, site, box, yard, boxes=()):
         top_of_wall(w, box, yard)
     for x, z in yard.gap if yard.gate else []:
         w.put(x, 0, z, yard.gate_block, axis='x')
+    if yard.gate and yard.gate_posts:
+        dress_gate(w, yard)
     return walled
+
+
+def dress_gate(w, yard):
+    """A post of yard.gate_posts either side of the gate, from the ground up
+    `gate_tall` rows (a row over the wall when not said), the wall's blocks
+    and anything over them there taken out; a lintel across the posts and
+    the gate on them; a lantern over each post (on the lintel)."""
+    xs, z = sorted(x for x, _ in yard.gap), yard.gap[0][1]
+    tall = yard.gate_tall or yard.tall + 1
+    posts = (xs[0] - 1, xs[-1] + 1)
+    for x in posts:
+        for y in range(0, tall + 3):
+            w.remove(x, y, z)
+        w.fill(x, 0, z, x, tall - 1, z, yard.gate_posts)
+    top = tall
+    if yard.gate_lintel:
+        w.fill(posts[0], tall, z, posts[1], tall, z, yard.gate_lintel, axis='x')
+        top = tall + 1
+    if yard.gate_lanterns:
+        for x in posts:
+            w.put(x, top, z, 'lantern')
 
 
 def top_of_wall(w, box, yard):
@@ -358,3 +408,11 @@ def top_of_wall(w, box, yard):
         crenellate(w, edge, yard.tall, block, lambda x, z: (x, z) not in ring)
     if yard.coping:
         cope(w, yard.ring, yard.tall - 1, coping_slab(yard.coping, block))
+    if yard.pinnacles:                                  # each corner: the wall up the merlon's row, the block on it
+        for x, z in ((edge.x0, edge.z0), (edge.x1, edge.z0), (edge.x0, edge.z1), (edge.x1, edge.z1)):
+            if (x, z) not in ring:
+                continue
+            w.put(x, yard.tall, z, block)
+            w.put(x, yard.tall + 1, z, block if yard.pinnacles == 'yes' else yard.pinnacles)
+            if yard.pinnacle_lanterns:
+                w.put(x, yard.tall + 2, z, 'lantern')

@@ -34,11 +34,11 @@ from .box import Box, build_shell, build_terraces, check_half_storey, check_set_
 from .cellar import build_cellar, lay_out_cellar
 from .chimney import Chimney, build_chimney, check_cap, clearance, place_chimney
 from .dock import build_dock
-from .doors import Door, build_doors, build_upper_doors, check_wing_door, lay_out_doors, lay_out_upper_doors
+from .doors import Door, build_doors, build_upper_doors, check_wing_door, dress_doors, lay_out_doors, lay_out_upper_doors
 from .dormers import Dormers, build_dormers
 from .jetty import check_jetty_fits, lay_out_jetty
 from .frontispiece import build_frontispiece, check_frontispiece, wall_up
-from .furniture import build_furniture, build_signs, check_above_ladder
+from .furniture import build_furniture, build_signs, build_things, check_above_ladder
 from .passage import build_passage, check_passage, columns
 from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_patio_storeys, check_side_patio,
                     lay_out_front_patio, side_gap)
@@ -111,10 +111,14 @@ class Build:
     bridge: object = None    # a bridge (`bridge:`, bridge.Bridge) in place of a box; `box` is then its deck's bounds
     arches: object = None    # the arches under a bridge (bridge.Arches)
     piers: object = None     # the piers under a bridge (bridge.Piers)
+    ends: object = None      # a bridge's solid ends on piers (bridge.Ends)
+    stringers: str = ''      # the logs along under a bridge's deck
     plots: object = None     # crop plots in the yard (plots.Plots)
     pens: object = None      # fenced pens in the yard (plots.Pens)
     paths: object = None     # straight paths across the yard (plots.Paths)
     yard_things: list = field(default_factory=list)   # fountains, stores, lantern posts and trees in the yard (plots.py)
+    things: list = field(default_factory=list)   # (key, Thing) of each 'things:' line, in the yard (furniture.py)
+    flowers: list = field(default_factory=list)  # (key, Flowers) of each 'flowers:' line (plots.py)
     dock: object = None      # a walkway and slips on the water at a cliff's foot (dock.Dock)
     swaps: tuple = ()        # the file's `swap:` line, read: ((line, old block, new block), ...) (swap.py)
     lacking: dict = field(default_factory=dict)   # {block: message}: what the theme's swaps couldn't make
@@ -206,7 +210,8 @@ OVER_NOT = ('raised', 'sunk', 'cellar', 'wing', 'door', 'passage', 'frontispiece
             'open to')   # what a building over others can't have so far (over.py)
 
 
-YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'trees', 'dock')   # what stands in a yard (a dock: on its water)
+YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'trees', 'things', 'flowers',
+              'dock')   # what stands in a yard (a dock: on its water)
 
 
 def _one(key):
@@ -229,12 +234,15 @@ def _yard_parts(src, facts, b, looks):
     got = {word: facts[word][1] for word in ('plots', 'pens', 'paths') if word in facts}
     things = [(k, facts[k][1]) for k in facts if _one(k) in ('fountain', 'stores', 'lantern posts', 'trees')]
     if not got and not things and 'dock' not in facts:
-        return
+        return _things(src, facts, b)
     w, site, yard = b.world, b.site, b.yard
     taken = {(x, z) for (x, y, z) in w.blocks if 0 <= y - level(site, x, z) <= 2}   # on the ground there
 
     def keep_out(word, more=()):
         ring = set(yard.ring) if word == 'pens' and yard else set()   # a pen's fence may be the yard's
+        if _one(word) == 'lantern posts' and yard and yard.fence == 'fence' and yard.ring and \
+                facts[word][1].block == fence_block(w, site, yard):
+            ring = set(yard.ring)                       # a lantern post of the fence's own block: a fence post raised
         what = _one(word)
 
         def check(x, z):
@@ -277,9 +285,31 @@ def _yard_parts(src, facts, b, looks):
             on_ground(w, site, lambda w: PL.build_lanterns(w, thing, keep_out(key, walked)))
         walked |= {(x, z) for (x, y, z) in w.blocks if 0 <= y - level(site, x, z) <= 2}
     b.yard_things = [thing for _, thing in things]
+    _things(src, facts, b)
     if 'dock' in facts:                                 # on the water at the cliff's foot (dock.py)
         b.dock = facts['dock'][1]
         build_dock(src, facts['dock'][0], w, site, b.dock, b.dock.block or (looks['patio'][0] if 'patio' in looks else '') or 'oak_planks', level)
+
+
+def fence_block(w, site, yard):
+    """The block the yard's fence is built of, as it stands."""
+    x, z = yard.ring[0]
+    got = w.get(x, level(site, x, z), z)
+    return got.name if got else ''
+
+
+def _things(src, facts, b):
+    """Each 'things:' line's thing, in the yard on the ground, last: a
+    lantern hangs from what is over it (furniture.py)."""
+    def fail(key, msg):
+        _err(src, facts[key][0], msg)
+    keys = [k for k in facts if _one(k) == 'things']
+    if keys:
+        b.things = build_things(b.world, b.site, [(k, facts[k][1]) for k in keys], level, fail)
+    beds = [(k, facts[k][1]) for k in facts if _one(k) == 'flowers']
+    if beds:                                            # last: on the grass nothing else took
+        PL.plant_flowers(b.world, b.site, beds, b.yard.ground if b.yard else 'grass_block', level, fail)
+        b.flowers = beds
 
 
 def _grounds(src, facts, looks, name):
@@ -498,6 +528,15 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         build_pilasters(w, box, tower.place if tower and tower.outside else '')
     cellar_ladder = build_cellar(w, box, site) if box.cellar else []
     stairs = got.get('stairs')
+    if 'ladder' in got:                                 # 'ladder: back right': the inside back-right corner
+        if stairs and not stairs.outside:
+            fail('ladder', "stairs are the way up in place of the ladder: keep one line")
+        if box.storeys < 2 and not box.lid:
+            fail('ladder', "the ladder climbs to a storey above: it needs 'storeys:' of 2 or more")
+        if got['ladder'].to_roof and not (got.get('roof') and got['roof'].style == 'flat' and box.lid):
+            fail('ladder', "a ladder to the roof comes out on a flat roof's deck, through the floor under it: give "
+                           "the house 'roof: flat' and 'floor: <block>, <block> under the roof'")
+        box.ladder_right, box.ladder_up = got['ladder'].right, got['ladder'].to_roof
     check_stairs(box, stairs, fail, got.get('roof'))
     inside = build_doors(w, box, door, spots, steps, rise, plinth)   # the block just inside each door
     inside += build_upper_doors(w, box, door, up_spots) if door else []
@@ -619,6 +658,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
             fail('corners', f"quoins go in a box's corners so far: leave out the {'wing' if wing else 'open walls'}")
         tbs = (tower.boxes or [tower.box]) if tower else []
         build_quoins(w, box, [] if tower and tower.corbelled else tbs, tbs if tower and tower.corbelled else [])
+    if door and (door.jambs or door.head or door.torches):   # round each door, after all else in the walls
+        dress_doors(w, box, door)
     if windows:                                         # nothing built into an open window
         open_holes(w, windows)
     if box.weathered:                                   # the walls' blocks round the house's edge
@@ -732,7 +773,7 @@ def _bridge(src, facts, got, line, theme, themed, name, site, title, house, othe
     under it from the ground, placed as a box is -> (its Build, the site's ground blocks)."""
     br = got['bridge']
     for word in got:
-        if word not in BR.BRIDGE_WORDS:
+        if word not in BR.BRIDGE_WORDS and _one(word) not in YARD_WORDS[1:]:   # what stands round it: its own words
             fail(word, f"a bridge has no {word} so far: it has {', '.join(BR.BRIDGE_WORDS[4:])}; a covered "
                        f"bridge's sides and roof are a building on its deck ('cover at: on the bridge')")
     if title:
@@ -768,7 +809,10 @@ def _bridge(src, facts, got, line, theme, themed, name, site, title, house, othe
         fail('walk', "a bridge's walk stands on its edges: leave out the corbels")
     rail = RUN.rail_block(box.walls) if walk and walk.rail == 'wall' else walk.rail if walk else ''
     bottom = -site.ground.water if site.ground and site.ground.river else 0   # on the riverbed
-    BR.build_bridge(w, box, br, arches, piers, walk, deck, rail, bottom)
+    for word in ('ends', 'stringers'):
+        if word in got and not piers:
+            fail(word, f"the {word} go with a bridge on piers so far: add '{BR.PIERS}'")
+    BR.build_bridge(w, box, br, arches, piers, walk, deck, rail, bottom, got.get('ends'), got.get('stringers', ''))
     if box.weathered:
         from .walls import weather
         for (x, y, z), blk in list(w.items()):
@@ -776,7 +820,8 @@ def _bridge(src, facts, got, line, theme, themed, name, site, title, house, othe
                 weather(w, x, y, z, blk.name)
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
               words={word: fact[3] for word, fact in facts.items()}, theme=name, themed=themed, title=title,
-              at=got.get('at'), walk=walk, bridge=br, arches=arches, piers=piers)
+              at=got.get('at'), walk=walk, bridge=br, arches=arches, piers=piers, ends=got.get('ends'),
+              stringers=got.get('stringers', ''))
     return b, ground
 
 

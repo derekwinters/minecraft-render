@@ -54,6 +54,36 @@ class Stairs:
     along = property(lambda self: self.way.split()[2] if self.way.startswith('along') else '')   # 'back', 'left'
 
 
+LADDER = 'ladder: back right'
+
+
+@dataclass
+class Ladder:
+    """A `ladder:` line: where the ladder climbs, and how far."""
+    right: bool = False           # the inside back-right corner, not back-left
+    to_roof: bool = False         # on up through the floor under a flat roof, onto its deck
+
+
+def read_ladder(src, n, value):
+    """'back right, to the roof' -> Ladder: in the inside back-right corner
+    ('back left', where it climbs when not said), and on up onto a flat
+    roof's deck."""
+    got = Ladder()
+    for p in _phrases(value):
+        v = re.sub(r'^(?:in )?(?:the )?(?:inside )?', '', p).removesuffix(' corner')
+        if v in ('back right', 'right back', 'right'):
+            got.right = True
+        elif v in ('back left', 'left back', 'left'):
+            got.right = False
+        elif v in ('to the roof', 'up to the roof', 'onto the roof', 'to the deck', 'onto the deck'):
+            got.to_roof = True
+        else:
+            _err(src, n, f"'{p}': the ladder climbs against the back wall, in its 'back left' corner (when not "
+                         f"said) or its 'back right'; 'to the roof' takes it on up onto a flat roof's deck, like "
+                         f"'{LADDER}, to the roof'")
+    return got
+
+
 def read_stairs(src, n, value):
     """'oak' (or 'oak stairs', 'stone bricks'; nothing: the theme's), and
     'turning' -> Stairs."""
@@ -128,7 +158,7 @@ def build_way_up(src, n, w, box, stairs, inside, roof_room=False, avoid=()):
         if not stairs:                              # set back: in the upper tier's corner, on a pier below it
             b = box.storey_box(i) if box.setback else box
             b = inner(b, box.wall_thick - 1)            # on the walls' inside face
-            lx, lz = ladder_spot(b, avoid)              # the wall it hangs on
+            lx, lz = ladder_spot(b, avoid, box.ladder_right)   # the wall it hangs on
             for yy in range(below, y + 1):
                 if not w.get(lx, yy, lz):
                     w.put(lx, yy, lz, box.walls_of(i - 1))
@@ -144,9 +174,9 @@ def build_way_up(src, n, w, box, stairs, inside, roof_room=False, avoid=()):
             for yy in range(y - box.thick + 1, y + 1):   # the floor open over it, a storey's height up
                 if 0 < yy - (below + k) < box.height:
                     w.remove(x, yy, z)
-    if box.lid and not stairs and roof_room:        # up through the floor under the roof, too
+    if box.lid and not stairs and (roof_room or box.ladder_up):   # up through the floor under the roof, too
         b, y = inner(box.storey_box(box.storeys - 1), box.wall_thick - 1), box.top
-        lx, lz = ladder_spot(b, avoid)
+        lx, lz = ladder_spot(b, avoid, box.ladder_right)
         for yy in range(box.storey_base(box.storeys - 1), y + 1):
             w.put(lx, yy, lz - 1, LADDER_BLOCK, wall='+z')
             cells.append((lx, yy, lz - 1))

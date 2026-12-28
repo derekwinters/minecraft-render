@@ -57,7 +57,8 @@ class Reading(unittest.TestCase):
                            ('oven, 0 from left, 0 from front, 3 long', 'its own size'),
                            ('bed, white wool, 0 from left, 0 from front', 'not a bed'),
                            ('barrels, 0 from left, 0 from front, 2 long, 2 deep', 'a row runs one way'),
-                           ('chest, 0 from left, 0 from front, on stone', 'stands an oven on a base')):
+                           ('chest, 0 from left, 0 from front, 2 times', 'how far apart'),
+                           ('chest, 0 from left, 0 from front, 2 apart', 'say how many times')):
             with self.subTest(line), self.assertRaises(MasonError) as e:
                 read_furniture('t', 1, line)
             self.assertIn(says, str(e.exception))
