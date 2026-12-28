@@ -48,12 +48,5 @@ class Step126HipOnTheDeck(unittest.TestCase):
                 compile_text(HOUSE + line + '\n')
 
 
-class Gatehouse(unittest.TestCase):
-    def test_the_gatehouses_hip(self):
-        b = compile_file(os.path.join(ROOT, 'scenes', 'greymantle', 'gatehouse.mason'))
-        self.assertEqual(len(row(b.world, 12, 'deepslate_tile')), 32)
-        self.assertEqual(b.roof.deck_roof_top, 14)
-
-
 if __name__ == '__main__':
     unittest.main()

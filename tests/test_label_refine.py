@@ -118,7 +118,7 @@ class MasonPoints(unittest.TestCase):
         self.assertEqual(walls_cut(b)[1], 'door and windows')
 
     def test_standard_views_are_free_to_move(self):
-        _, _, vs = build('scenes/greymantle/gatehouse.mason')
+        _, _, vs = build('scenes/examples/mason/step126_hip_roof_on_the_deck.mason.yaml')
         iso = next(v for v in vs if v.name == 'iso')
         self.assertTrue(all(lb.free for lb in iso.labels))
         top = next(v for v in vs if v.name == 'top')

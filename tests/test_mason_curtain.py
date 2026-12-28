@@ -1,14 +1,8 @@
-"""The curtain wall written in Mason (scenes/greymantle/curtain.mason): it
-keeps the ring of the Python curtain (castlekit, ward 1, the "buttressed"
-field face), which is not changed.
-
-Shared blocks from the walking level up: 8794 of 9521 cells (0.92) hold a
-block in both, 5122 the same block (8741 of 9574 cells, 4986 the same,
-before step 116 stood the walk's merlons on the site's even blocks; 4652 before its towers' floors and
-decks were said in stone bricks, step 110, as the Python's; 8544 of 9487
-cells and 4842 the same before step 111's copings: polished diorite on the
-walk, polished diorite or deepslate brick on the corner towers' merlons,
-stone brick on the seam towers').
+"""Ward 1's curtain wall in Mason (scenes/greymantle/curtain.mason.yaml):
+the ring with its corner and seam towers, stamped by ward 1 in place of the
+castlekit curtain and towers. It builds the castlekit railed ring block for
+block (the forms stay: ward 2 and the dye ward build their curtains with
+them), and every piece keeps its blocks (the ward's owners).
 
     python -m pytest -q tests/test_mason_curtain.py
 """
@@ -22,37 +16,87 @@ KIT = os.path.join(ROOT, 'scenes', 'greymantle')
 sys.path.insert(0, ROOT)
 sys.path.insert(0, KIT)
 
-import mason_compare as C                               # noqa: E402
 from blockrender.mason import compile_file              # noqa: E402
+from castlekit import Ward                              # noqa: E402
+from check_identity import RING_IDS                     # noqa: E402
+
+TOWERS = ('corner_fl', 'corner_fr', 'corner_br', 'corner_bl', 'seam_left', 'seam_right', 'seam_back')
 
 
-def filled(w):
-    return {k for k, v in w.items() if k[1] >= 0}
+def castlekit_ward():
+    """Ward 1 with its ring and gatehouse built from the castlekit forms."""
+    wd = Ward('v10_ward')
+    wd.data['curtain'].pop('mason')
+    for k in ('mason', 'mason_at', 'mason_forms'):
+        wd.placements['gatehouse'].pop(k)
+    return wd
 
 
-class MasonCurtain(unittest.TestCase):
+def blocks(w, ps=None):
+    return {p: (b.name, tuple(sorted(b.props.items()))) for p, b in w.blocks.items() if ps is None or p in ps}
+
+
+class MasonRing(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.b = compile_file(os.path.join(KIT, 'curtain.mason'))
-        cls.py = C.curtain()
+        cls.wd = Ward('v10_ward')
+        cls.w, cls.own, cls.infos, _ = cls.wd.build(ids=RING_IDS, curtain=True)
+        cls.kw, cls.kown, cls.kinfos, _ = castlekit_ward().build(ids=RING_IDS, curtain=True)
+        cls.b = compile_file(os.path.join(KIT, 'curtain.mason.yaml'))
 
-    def test_the_ring(self):
-        x, r = self.b.box, self.b.run
-        self.assertEqual((x.x0, x.x1, x.z0, x.z1), (22, 89, 22, 89))      # the ward's ring
-        self.assertTrue(r.ring)
-        self.assertEqual((r.thick, r.height), (4, 6))
+    def test_stamped_from_mason(self):
+        self.assertTrue(self.wd.ring_mason().endswith('curtain.mason.yaml'))
+        self.assertTrue(self.infos['curtain']['mason'].endswith('curtain.mason.yaml'))
+        for t in TOWERS:
+            self.assertTrue(self.infos[t]['mason'].endswith('curtain.mason.yaml'), t)
 
-    def test_the_walk_and_towers(self):
+    def test_block_for_block_the_castlekit_ring(self):
+        self.assertEqual(len(self.w.blocks), 13039)
+        self.assertEqual(blocks(self.w), blocks(self.kw))
+
+    def test_each_piece_keeps_its_blocks(self):
+        for key in ('curtain',) + TOWERS + ('gatehouse',):
+            self.assertEqual(self.own[key], self.kown[key], key)
+
+    def test_the_whole_ward_on_its_pads(self):
+        w, own, _, _ = Ward('v10_ward').build(pads=True, curtain=True)
+        kw, kown, _, _ = castlekit_ward().build(pads=True, curtain=True)
+        self.assertEqual(blocks(w), blocks(kw))                     # the pads keep their row under the wall
+        self.assertEqual(own, kown)
+
+    def test_a_ward_changed_builds_in_castlekit(self):
+        wd = Ward('v10_ward')
+        wd.data['curtain'] = dict(wd.data['curtain'], variant='buttressed_wallrail')
+        self.assertIsNone(wd.ring_mason())
+        wd = Ward('v10_ward')
+        wd.placements['gatehouse'] = dict(wd.placements['gatehouse'], wall='right', plot=[3, 1])
+        self.assertIsNone(wd.wall_mason('gatehouse'))
+
+    def test_the_towers_where_the_castlekit_put_them(self):
+        for t in TOWERS:
+            self.assertEqual(self.infos[t]['footprint'], self.kinfos[t]['footprint'], t)
+            self.assertEqual(self.infos[t]['top'], self.kinfos[t]['top'], t)
+
+    def test_the_wall(self):
         b = self.b
-        self.assertTrue(b.walk.crenellated and b.walk.corbel and b.walk.rail)
-        self.assertEqual(len(b.towers), 7)                                 # four corners, three seams
-        corners = sorted((t.x0, t.z0) for t, _ in b.towers if t.width == 8)
-        self.assertEqual(corners, [(20, 20), (20, 84), (84, 20), (84, 84)])
+        self.assertEqual((b.box.x0, b.box.x1, b.box.z0, b.box.z1, b.box.height), (22, 89, 22, 89, 7))
+        names = [v.name for v in b.world.blocks.values()]
+        self.assertEqual(names.count('deepslate_brick_stairs'), 16)   # a buttress under each lantern post
+        self.assertEqual(names.count('lantern'), 18 + 7 * 4)          # the curtain's and the towers' corners
+        self.assertEqual(len(b.tower_cells), 7)
+        self.assertEqual(sorted({x for x, _ in b.gap.cells}), list(range(58, 70)))
 
-    def test_the_gate_passage_where_the_gatehouse_goes(self):
-        p = self.b.passage
-        self.assertEqual(sorted({c[0] for c in p.cells}), [62, 63, 64, 65])
+    def test_a_section_through_a_lantern_post(self):
+        w = self.b.world                                 # design x 44 (world X 2660), the front
+        col = {y: w.get(44, y, 21).name for y in range(0, 12) if w.get(44, y, 21)}
+        self.assertEqual(col[0], 'cobblestone')
+        self.assertEqual([col[y] for y in (2, 6)], ['polished_diorite', 'polished_diorite'])   # quoin, join
+        self.assertEqual([col[y] for y in (7, 8, 9, 10, 11)],
+                         ['deepslate_bricks', 'deepslate_bricks', 'deepslate_brick_wall', 'deepslate_brick_wall',
+                          'lantern'])
+        self.assertEqual(w.get(44, 1, 20).name, 'deepslate_brick_stairs')
+        self.assertEqual(w.get(44, 1, 22).name, 'polished_diorite')   # the band over the foot
 
-    def test_most_of_the_python_ring(self):
-        a, b = filled(self.py), filled(self.b.world)
-        self.assertGreater(len(a & b) / len(a | b), 0.8)
+
+if __name__ == '__main__':
+    unittest.main()
