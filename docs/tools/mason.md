@@ -11063,3 +11063,28 @@ same, every piece keeping its own. The gatehouse's plain-arch form is
 | `gatehouse:` a kind of its own | yes | Its towers stand out of the front and flush at the sides, and the walk comes in through its side walls: a box's towers don't. |
 | posts counted from a place on the run | yes | The posts line up with the world's grid, not the wall's ends; a person names where the first one stands. |
 
+
+### Greymantle 103: switch-over batch 8, the windmill and the Nether portal hall
+
+The windmill and the Nether portal hall are Mason YAML files,
+`windmill/windmill.mason.yaml` and `nether-portal/nether_portal.mason.yaml`,
+every block the module's own, every picture under its name. The words
+they took:
+
+- The `windmill:` kind: an octagonal base under a sloped skirt, a tower
+  stepping in on a course to its band and curb, its floors, windows, doors
+  and the cap; its `sails:` and `machinery:` lines; furniture in each
+  floor's ring.
+- The `portal hall:` kind: a stone hall with quoins, bands, a gabled door
+  hood and tie beams; its `portal bay:` (a taller cross gable, the arch
+  into it, lancets, roses, stepped buttresses), `portal:` (a Nether portal
+  on a dais under a pointed arch), `storage vault:` (a vault under the
+  whole site with its stair), `apron:` and `display:` lines; furniture in
+  the hall or `in the cellar`.
+- A sidecar's `[placement] folder` for the 3D files.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `windmill:` a kind of its own | yes | Everything stands round the mill's axis, on octagons, not in a box's walls. |
+| `portal hall:` a kind of its own | yes | Its bay, portal and vault are placed from the hall and from each other, not from a box. |
+| `storage vault:`, not `cellar:` or `vault:` | yes | `cellar:` digs under a box and `vault:` is the storage vault of chest walls; this one is the site's cellar with a stair up into the hall. |
