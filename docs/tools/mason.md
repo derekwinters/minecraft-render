@@ -10988,3 +10988,35 @@ picture under its name. The words they took:
 | `seed 11 placed at -16 70 -21` | yes | The rock's hash is fixed to the world, so the same file gives the same blocks wherever its pictures are cut. |
 | `lava house:` a kind of its own | yes | Its columns, holes, rails and stair are placed from the hall's corner and from each other, not from a box's walls. |
 | `cauldrons half full` | yes | Which cauldrons hold lava is a spread by place, not a list. |
+
+### Greymantle 105: switch-over batch 10, the ward keep and the enchanting tower
+
+The ward keep, its 75-block variant and the enchanting tower are Mason
+YAML files, `ward-keep/keep.mason.yaml`, `ward-keep/keep75.variant.toml`
+and `enchanting-tower/enchant_tower.mason.yaml`, every block the module's
+own, every picture under its name, the keep's and the tower's 3D files
+under their names. The words they took:
+
+- The `keep:` kind: a square keep tower in tiers set back, its storeys on
+  slabs 2 thick, pilasters with quoins and recessed panels, string courses,
+  crenellated walks with lantern pinnacles, arrow slits and Gothic windows;
+  its `keep gate:` (a gatehouse with towers, arch, portcullis and doors)
+  and `beacon spire:` (a belfry drum, a stepped pyramid, an iron top and
+  beacons) lines.
+- The `enchanting tower:` kind: an octagon of storeys on checkered floors,
+  quoins on its vertices, purple glass between posts round the enchanting
+  room, a corbel ring; its `bell spire:` (stages with chamfers, a bell
+  chamber, lucarnes, a finial), `enchanting room:` (the table in its ring
+  of bookshelves) and `winding stair:` (treads up each flat face, landings
+  across each chamfer, rails) lines.
+- A sidecar cut's `walls_away`: the named walls taken out of the view, for
+  a cutaway down into the rooms.
+- A sidecar's `[sheets.<name>]`: several views side by side in one picture,
+  each under its caption.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `keep:` a kind of its own | yes | Its tiers, walks, pilasters and windows are placed from the keep's corner and from each other, not from a box's walls. |
+| `windows: [{at: [5, 13], tier: 2}, ...]` | yes | The Gothic windows' columns change from tier to tier. |
+| `bell spire:`, not `spire:` | yes | `spire:` is part of a roof; this one holds a bell chamber and stands on the tower's deck. |
+| `winding stair:` its own line | yes | It runs in the lane along an octagon's wall, not in a box's corner. |
