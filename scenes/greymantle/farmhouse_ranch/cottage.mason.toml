@@ -1,7 +1,162 @@
-# The cottage.mason pictures (python -m blockrender.mason build scenes/greymantle/farmhouse_ranch/cottage.mason).
-title = "Farmhouse cottage in Mason (cottage.mason)"
-[compare]                      # optional extra: the Python building beside the Mason one
-python = "../mason_compare.py:cottage"
-label = "Python: cottage_kit.py (approved exterior, spruce)"
-gap = 4                       # ESTIMATE (view only): blocks between the two plots
-title = "Farmhouse cottage: the Python cottage and the same form in Mason"
+# The farmhouse cottage's pictures (python -m blockrender.mason build scenes/greymantle/farmhouse_ranch/cottage.mason.yaml);
+# the white pale oak finish (cottage_white_pale_oak.variant.toml) takes them too, under its own names.
+name = "farmhouse_cottage_spruce"
+title = "Farmhouse cottage, spruce"
+# the pictures the module page shows
+views = ["iso", "rear", "front", "plan_cellar", "plan_ground", "plan_storey2", "cutaway_cellar", "cutaway_ground",
+         "cutaway_storey2", "cutaway_vault", "section_stairs", "section_upstairs"]
+exports = ["litematic", "nbt", "html", "obj"]   # the .obj comes with its .mtl
+
+
+[files]                        # the pictures' file names on the module page
+iso = "cottage_kit_base_iso_front"
+rear = "cottage_kit_base_iso_rear"
+front = "cottage_kit_base_elevation_front"
+plan_cellar = "cottage_kit_base_plan_basement"
+plan_ground = "cottage_kit_base_plan_main"
+plan_storey2 = "cottage_kit_base_plan_upper"
+cutaway_cellar = "cottage_kit_base_cutaway_basement"
+cutaway_ground = "cottage_kit_base_cutaway_main"
+cutaway_storey2 = "cottage_kit_base_cutaway_upper"
+cutaway_vault = "cottage_kit_base_cutaway_vault"
+section_stairs = "cottage_kit_base_section_stairs"
+section_upstairs = "cottage_kit_base_section_upstairs"
+
+# PLOT (3, 2) of ward 1, chunk 168, -12; walking level Y 93 (the ward's), the door facing north
+[placement]
+offset = [2688, 93, -192]
+note = """
+The farmhouse plot of ward 1, plot (3, 2), chunk 168, -12. X and Z count from the plot's
+north-west corner; the front door faces north (-Z). Y is world Y: walking level Y 93.
+  paste corner = the plot's north-west corner X 2688, Y 84 (the vault floor), Z -192 (rotation none)."""
+
+# VAULT_CUT_Z 8: the plot cut in half, the house and the whole-plot vault seen from the back-right
+[cuts.cutaway_vault]
+camera = "iso back-right"
+clip = {z = ["", 8]}
+title = "the house cut in half (z 8) over the whole-plot vault"
+
+# the cellar stair down the east column, x 10, seen from the right
+[cuts.section_stairs]
+camera = "ortho right"
+clip = {x = [10, 10]}
+title = "section down the cellar stair (x 10)"
+
+# the main stair along the back row, z 10, seen from the front
+[cuts.section_upstairs]
+camera = "ortho front"
+clip = {z = [10, 10]}
+title = "section along the main stair (z 10)"
+
+# the vault's plan: the whole plot (the vault is under all of it), cut at y -4; site frame (the house's corner x 4, z 6)
+[cuts.plan_cellar]
+camera = "ortho top"
+clip = {y = ["", -4]}
+title = "plan of the vault under the whole plot (cut at y = -4)"
+labels = false
+scale = 48                       # ESTIMATE (view only): px per block
+
+[[labels]]
+text = "Storage walls: double chests 3 high, item frames"
+at = [4.5, -3, 8.5]
+side = "left"
+views = ["plan_cellar"]
+
+[[labels]]
+text = "Copper golems: sorting into copper chests"
+at = [7.5, -5, 6.5]
+side = "right"
+views = ["plan_cellar"]
+
+[[labels]]
+text = "Iron door: the one way in, at the foot of the stair"
+at = [9.5, -3, 3.5]
+side = "right"
+views = ["plan_cellar"]
+
+[[labels]]
+text = "Cellar stair: down from the house"
+at = [10.5, -3, 8.5]
+side = "right"
+views = ["plan_cellar"]
+
+# the cellar cutaway: the house and the ground lifted off, the vault's rows from the front-left
+[cuts.cutaway_cellar]
+camera = "iso front-left"
+clip = {y = ["", -3]}
+title = "the vault under the whole plot, cut at y = -3"
+labels = false
+scale = 44                       # ESTIMATE (view only): px per block
+
+[[labels]]
+text = "Storage walls: double chests 3 high, item frames"
+at = [4.5, -3, 8.5]
+side = "left"
+views = ["cutaway_cellar"]
+
+[[labels]]
+text = "Copper golems: sorting into copper chests"
+at = [7.5, -5, 6.5]
+side = "right"
+views = ["cutaway_cellar"]
+
+# the rooms (site frame), on the storey plans and cutaways
+[[labels]]
+text = "Kitchen: a sink, a furnace, a counter"
+at = [4.5, 2, 7.5]
+side = "left"
+views = ["plan_ground", "cutaway_ground"]
+
+[[labels]]
+text = "Dining table: a cake on it"
+at = [6.5, 2, 9.5]
+side = "left"
+views = ["plan_ground", "cutaway_ground"]
+
+[[labels]]
+text = "Main stair: carpeted, up along the back"
+at = [8.5, 2, 9.5]
+side = "right"
+views = ["plan_ground", "cutaway_ground"]
+
+[[labels]]
+text = "Hearth: bricks, the chimney's"
+at = [9.5, 2, 8.5]
+side = "right"
+views = ["plan_ground", "cutaway_ground"]
+
+[[labels]]
+text = "Cellar stair: down the east column"
+at = [10.5, 2, 7.5]
+side = "right"
+views = ["plan_ground", "cutaway_ground"]
+
+[[labels]]
+text = "Porch: birch, 4 posts, two lanterns"
+at = [7.0, 2, 4.5]
+side = "left"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Beds: three, under the roof"
+at = [7.5, 6.5, 7.5]
+side = "left"
+views = ["plan_storey2", "cutaway_storey2"]
+
+[[labels]]
+text = "Landing: carpet along the stair's head"
+at = [6.5, 6, 8.5]
+side = "right"
+views = ["plan_storey2", "cutaway_storey2"]
+
+[[labels]]
+text = "Cellar stair: from the hall down to the vault's iron door"
+at = [10.5, -2.5, 8.0]
+side = "right"
+views = ["section_stairs"]
+
+[[labels]]
+text = "Main stair: up along the back wall to storey 2"
+at = [8.0, 3.5, 10.5]
+side = "right"
+views = ["section_upstairs"]

@@ -15,7 +15,7 @@ GREY = os.path.join(REPO, 'scenes', 'greymantle')
 
 class MasonCap(unittest.TestCase):
     def views(self, name, folder):
-        path = os.path.join(GREY, folder, name + '.mason')
+        path = os.path.join(GREY, folder, name + '.mason.yaml')
         b = load(path)
         return b, {v.name: v for v in plan(b, settings(path))}
 

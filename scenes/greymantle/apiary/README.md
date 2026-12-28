@@ -4,9 +4,7 @@ A beekeeper's yard in the greymantle style (light colourway: weathered
 stone bricks on a cobblestone row, dark oak beams, spruce posts and lean-to
 roof, deepslate tile roof), on one 16 x 16 plot. It is written in Mason:
 `apiary.mason.yaml` is the source (each line's note names the size it
-follows), `apiary.mason` its twin, rewritten with
-`python -m blockrender.mason to-mason apiary/apiary.mason.yaml -o apiary/apiary.mason`,
-and `apiary.mason.toml` names its pictures, cuts and the labels of its
+follows), and `apiary.mason.toml` names its pictures, cuts and the labels of its
 hives and flower beds. The constants below are the names its notes use.
 
 A beekeeper's area: hives over campfires and carpet, with flowers round
@@ -227,4 +225,4 @@ north-west corner X, Y 92, Z once a site is chosen (see Site).
 `tests/test_mason_apiary.py` checks the shelter on its posts, the twelve
 hive stacks (lit campfire, carpet, hive, facing outward), the lean-to and
 its fittings, the fence, gate and lanterns, every flower kind and the tall
-flowers' halves, and that the two twins build the same blocks.
+flowers' halves.

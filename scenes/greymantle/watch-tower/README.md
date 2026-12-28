@@ -5,9 +5,8 @@ bricks weathered with cracked and mossy ones, cobblestone base, polished
 diorite accent, deepslate-brick second accent, chiseled stone-brick heads,
 deepslate tile roof, spruce and dark oak timber). It is written in Mason:
 `watch_tower.mason.yaml` is the source (each line's note names the size it
-follows), `watch_tower.mason` its twin, rewritten with
-`python -m blockrender.mason to-mason watch-tower/watch_tower.mason.yaml -o watch-tower/watch_tower.mason`,
-and `watch_tower.mason.toml` names its pictures. The constants below are
+follows), and `watch_tower.mason.toml` names its pictures (Mason lines:
+`python -m blockrender.mason to-mason watch-tower/watch_tower.mason.yaml`). The constants below are
 the names its notes use.
 
 This is a **design proposal**: the brief was a watch tower or sentry outpost

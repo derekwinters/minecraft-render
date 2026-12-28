@@ -3,8 +3,7 @@
 A first, simple concept for a warm timber covered bridge in the palette of the modular
 castle's farmhouse, spruce cottage and logging hut. It is not tied to a site. No measurements
 were given, so **every size is an estimate** (a design proposal). It is written in Mason,
-three files here, each with its `.mason` twin rewritten by `to-mason` and a sidecar
-naming its pictures: `timber_bridge.mason.yaml` (the long span),
+three files here, each with a sidecar naming its pictures: `timber_bridge.mason.yaml` (the long span),
 `timber_bridge_short.mason.yaml` (the short span) and `timber_bridge_short_land.mason.yaml`
 (the short span over a dry gully). Each line's note names the size it follows.
 

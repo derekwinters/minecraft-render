@@ -86,20 +86,12 @@ def butcher():
     return _moved(K.build()[0], -K.GROUND, K.GROUND - 1)
 
 
-def cottage():
-    """The approved exterior: design 1 in the spruce finish, on grass."""
-    _path('farmhouse_ranch')
-    import cottage_palettes as CP
-    w = World()
-    for x in range(PLOT):
-        for z in range(PLOT):
-            w.put(x, -1, z, 'grass_block')
-    CP.builder('base')(w)
-    return w
 
 
-def kitchen_house():
-    return _grassed(_ward('kitchen'))
+
+
+
+
 
 
 def lava_house():
@@ -125,12 +117,6 @@ def nether_portal():
     return K.build(context=False)[0]
 
 
-def stable():
-    """The corner variant on its 16 x 32 module, without its horses and armour stands."""
-    w = _grassed(_ward('stable'), 16, 32)
-    for (x, y, z) in [p for p, blk in w.items() if blk.name in ('horse', 'armor_stand')]:
-        w.remove(x, y, z)                             # entities: not in a comparison of blocks
-    return w
 
 
 def stonemason():
@@ -294,16 +280,7 @@ def stone_arch_bridge():
     return _grassed(_cut(w, STONE_ARCH_SHIFT, STONE_ARCH_SITE, low=RIVERBED), *STONE_ARCH_SITE)
 
 
-FOOD_FARM_SITE = (48, 16)          # COUNT: food_farm.mason's site, 3 x 1 chunks
 
-
-def food_farm():
-    """The food farm (food_farm.py, plan D) without its context (curtain and towers),
-    its ground layer y -1 like the Mason site's."""
-    _path()
-    import food_farm as F
-    w, info = F.build()
-    return _grassed(_cut(F.farm_only(w, info['ctx']), (0, -1, 0), FOOD_FARM_SITE), *FOOD_FARM_SITE)
 
 
 ANIMAL_PENS_SITE = (16, 48)        # COUNT: animal_pens.mason's site, 1 x 3 chunks

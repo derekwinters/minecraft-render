@@ -1,13 +1,11 @@
-# The stable in Mason: the form of the Python stable (the form
-# castlekit/forms/stable_paddock.py, its sizes in styles/greymantle.json,
-# forms.stable.options.stable_paddock, and buildings/stable.json's
-# "corner" variant, as the ward places it) without its stalls, tack, loft
-# hay or paddock decor. A 12 x 5 stone range, open at the front on spruce
-# posts between the stalls, a hay loft under a low slate gable, and its
-# paddock fenced on the front and the west side, running into the range.
-# Sources: each number is the Python's (the names are its measurements);
-# the module's own frame (two plots, 16 x 32), its walking level at y 0.
-# Written from stable.mason by `python -m blockrender.mason to-yaml`.
+# The stable: a 12 x 5 stone range of three stalls, open at the front on
+# spruce posts with a gate to each stall, a tack corner with a chest and an
+# armour stand, a hay loft under a low slate gable, and its paddock fenced
+# on the front and the west side, running into the range, with a hay rack,
+# a trough, lanterns on the gate posts, two shade oaks and horses. Sources:
+# each number is the design's (styles/greymantle.json, the stable's
+# proportions); the module's own frame (two plots, 16 x 32), its walking
+# level at y 0.
 theme: greymantle
 site: 1x2 chunks                     # the module: plots (0, 0) + (1, 0), 16 x 32
 # the paddock: the fence role (oak) on the usable edge, z 2 and x 2, into the range's corner; the
@@ -24,6 +22,90 @@ trees:
   - {kind: oak, left: 6, front: 17, seed: 3}
     # and (10, 9, 5): castlekit parts.tree, its trunk 4 to 6 by the seed
   - {kind: oak, left: 10, front: 9, seed: 5}
+# the stalls, the tack corner, the loft's hay and the paddock's hay rack, trough and lanterns,
+# x y z from the range's front-left corner (the module's 2 23); the paddock is in front, z < 0
+blocks:
+  # the paddock's trodden patches of coarse dirt, worn in front of the stalls
+  - coarse dirt at 3 -1 -20
+  - coarse dirt at 1 -1 -19
+  - coarse dirt at 10 -1 -18
+  - coarse dirt at 8 -1 -17
+  - coarse dirt at 6 -1 -16
+  - coarse dirt at 4 -1 -15
+  - coarse dirt at 2 -1 -14
+  - coarse dirt at 11 -1 -13
+  - coarse dirt at 9 -1 -12
+  - coarse dirt at 7 -1 -11
+  - coarse dirt at 5 -1 -10
+  - coarse dirt at 3 -1 -9
+  - coarse dirt at 10 -1 -9 to 10 -1 -7
+  - coarse dirt at 1 -1 -8
+  - coarse dirt at 8 -1 -6
+  - coarse dirt at 6 -1 -5
+  - coarse dirt at 4 -1 -4
+  - coarse dirt at 2 -1 -3 to 2 -1 -1
+  - coarse dirt at 1 -1 -2 to 1 -1 -1
+  - coarse dirt at 3 -1 -2 to 11 -1 -1
+  - grass block at 0 -1 0 to 0 -1 4
+  - grass block at 11 -1 0 to 11 -1 4
+  - coarse dirt at 3 -1 1 to 4 -1 3
+  - coarse dirt at 6 -1 1 to 7 -1 3
+  - coarse dirt at 9 -1 1 to 10 -1 3
+  - grass block at 1 -1 4 to 10 -1 4
+  - oak fence gate at 7 0 -21 to 8 0 -21, facing back
+  - spruce fence at 2 0 -20 to 2 1 -20
+  - hay block at 3 0 -20 to 5 0 -20
+  - spruce fence at 6 0 -20 to 6 1 -20
+  - cauldron at 11 0 -9 to 11 0 -7, fill water, level 3
+  - dark oak door at 1 0 0, facing front, half lower, hinge left
+  - spruce fence gate at 3 0 0 to 4 0 0, facing front
+  - spruce fence gate at 6 0 0 to 7 0 0, facing front
+  - spruce fence gate at 9 0 0 to 10 0 0, facing front
+  - ladder at 1 0 1 to 1 3 1, wall -x
+  - spruce planks at 2 0 1 to 2 2 3
+  - spruce fence at 5 0 1 to 5 0 3
+  - spruce fence at 8 0 1 to 8 0 3
+  - chest at 1 0 3, facing front
+  - hay block at 3 0 3
+  - cauldron at 4 0 3, fill water, level 3
+  - hay block at 6 0 3
+  - cauldron at 7 0 3, fill water, level 3
+  - hay block at 9 0 3
+  - cauldron at 10 0 3, fill water, level 3
+  - lantern at 0 1 -21
+  - lantern at 6 1 -21
+  - lantern at 9 1 -21
+  - dark oak door at 1 1 0, facing front, half upper, hinge left
+  - barrel at 1 1 3
+  - spruce slab at 2 2 -20 to 6 2 -20
+  - lantern at 4 2 1, hanging
+  - lantern at 7 2 1, hanging
+  - lantern at 10 2 1, hanging
+  - lantern at 1 2 2, hanging
+  - air at 1 2 3
+  - spruce planks at 1 3 0 to 1 4 0
+  - spruce planks at 3 3 0 to 4 4 0
+  - spruce planks at 6 3 0 to 7 4 0
+  - spruce planks at 9 3 0 to 10 4 0
+  - spruce planks at 1 3 3
+  - spruce fence gate at 0 4 2, facing left
+  - hay block at 3 4 2 to 3 4 3
+  - hay block at 7 4 2 to 7 4 3
+  - hay block at 2 4 3
+  - hay block at 4 4 3 to 6 4 3
+  - hay block at 8 4 3 to 10 4 3
+  - air at 0 5 2
+  - hay block at 4 5 3
+  - hay block at 7 5 3
+  - hay block at 10 5 3
+  - deepslate tiles at 0 7 2 to 11 7 2
+  # the horses, two in their stalls and three out in the paddock, and the armour stand in the tack corner
+  - horse at 3 0 1, facing front
+  - horse at 9 0 1, facing front
+  - armor stand at 1 0 2, facing front
+  - horse at 2 0 -10, facing back
+  - horse at 7 0 -2, facing left
+  - horse at 9 0 -8, facing right
 
 buildings:
   - name: house

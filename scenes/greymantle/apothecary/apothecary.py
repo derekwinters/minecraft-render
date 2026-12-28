@@ -52,7 +52,7 @@ sub = (f'{foot}. Range {X1 - X0 + 1} x {Z1 - Z0 + 1}, low hipped roof (top y={K.
        f'stillroom y={G}, drying floor y={FD}, cone to y={K.CONE_TOP}, cowl to y={K.COWL_CAP}; plot frame, '
        'design y = in-game Y; sizes ESTIMATE except the plot rules')
 # plan views only: plant sprites vanish seen from straight above, so the plans draw
-# each plant as a flat carpet of its colour (as food_farm.py's plan_world does)
+# each plant as a flat carpet of its colour (a flat plan)
 STAND_IN = {'nether_wart': 'red_carpet', 'sweet_berry_bush': 'green_carpet', 'red_mushroom': 'red_carpet',
             'brown_mushroom': 'yellow_carpet', 'allium': 'purple_carpet', 'azure_bluet': 'white_carpet',
             'cornflower': 'blue_carpet', 'lily_of_the_valley': 'white_carpet', 'oxeye_daisy': 'white_carpet'}

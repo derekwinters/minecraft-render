@@ -1,5 +1,5 @@
-"""The bridges and yards written in Mason (the stone arch bridge, the food
-farm and the animal pens): each keeps to the Python build
+"""The bridge and yard written in Mason (the stone arch bridge and the
+animal pens): each keeps to the Python build
 it mirrors (mason_compare.py builds it, unchanged), and their pictures.
 
     python -m pytest -q tests/test_mason_grounds_bridges.py
@@ -22,7 +22,6 @@ from blockrender.render import _ruler_step              # noqa: E402
 
 FILES = {                                               # compare function: (file, least share of Mason in the Python)
     'stone_arch_bridge': ('bridges/stone-arch/stone_arch_bridge.mason', 0.95),
-    'food_farm': ('food_farm.mason', 0.6),              # crops of other heights; no berry bed or service bay
     'animal_pens': ('animal_pens.mason', 0.95),
 }
 
@@ -55,11 +54,11 @@ class MasonGroundsAndBridges(unittest.TestCase):
                 self.assertGreater(len(a & m) / len(m), least)
 
     def test_a_long_site_compares_front_to_back(self):
-        path = os.path.join(KIT, FILES['food_farm'][0])
-        b, s = self.got['food_farm'][0], settings(path)
+        path = os.path.join(KIT, FILES['stone_arch_bridge'][0])
+        b, s = self.got['stone_arch_bridge'][0], settings(path)
         w, labs = compare_view(b, s, s.title).make()
         zs = [z for (_, _, z), _ in w.items()]
-        self.assertGreaterEqual(max(zs), 2 * b.site.depth)            # the Mason farm behind the Python one
+        self.assertGreaterEqual(max(zs), 2 * b.site.depth)            # the Mason bridge behind the Python one
         self.assertLess(max(x for (x, _, _), _ in w.items()), b.site.width)
         self.assertLess(labs[0].at[0], b.site.width / 4)              # the Python label at its left end
 
@@ -71,9 +70,9 @@ class MasonGroundsAndBridges(unittest.TestCase):
 
 
     def test_a_mason_compare_puts_the_other_file_beside_it(self):
-        path = os.path.join(KIT, 'bridges', 'timber', 'timber_bridge.mason')
+        path = os.path.join(KIT, 'bridges', 'timber', 'timber_bridge.mason.yaml')
         b, s = compile_file(path), settings(path)
-        other = compile_file(os.path.join(KIT, 'bridges', 'timber', 'timber_bridge_short.mason'))
+        other = compile_file(os.path.join(KIT, 'bridges', 'timber', 'timber_bridge_short.mason.yaml'))
         w, labs = compare_view(b, s, s.title).make()
         self.assertEqual({p for p, _ in other.world.items() if p[1] >= -4} - {p for p, _ in w.items()}, set())
         self.assertEqual(labs[-1].text, s.compare['mine'])            # its own label, from the sidecar

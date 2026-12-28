@@ -192,9 +192,9 @@ def build_ward1(wd, food_farm=True):
             w, own, infos, _ = wd.build(pads=True, curtain=True)
         finally:
             del wd.ring_boxes
-        if food_farm:
-            import ward_scene as WS
-            WS.set_food_farm(wd, w, own)
+        if not food_farm:                               # the ward stamps it (food_farm.mason.yaml): left out
+            for p in own.pop('food_farm', ()):
+                w.blocks.pop(p, None)
         before = set(w.blocks)
         gi = MG.gate_tower(w, wd, GATE_SEAM)
         wd.style.weather(w)

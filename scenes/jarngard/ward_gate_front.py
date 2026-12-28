@@ -47,9 +47,8 @@ def main():
     rose = H.rose(wd.rose())        # both views are drawn world-true: see castlekit/handed.py
     g = wd.g
     zcut = wd.origin[1] + ROWS * wd.plot - 1                # last row shown (design z)
-    acc = {(b, t): pt for b in ('stable', 'stonemason') for t, pt, _ in infos[b]['accents']}
-    S, M = infos['stable']['local'], infos['stonemason']['local']
-    sp = lambda x, y, z: wd.module_point('stable', x, y, z)     # noqa: E731  own frame -> ward
+    M = infos['stonemason']['local']
+    sp = infos['stable']['point']           # the stable's Mason file (blocks: frame, from the range's corner) -> ward
     mp = lambda x, y, z: wd.module_point('stonemason', x, y, z)  # noqa: E731
     plots = lambda b: ' + '.join(str(tuple(q)) for q in wd.placements[b]['plots'])   # noqa: E731
     fb = infos['court']['fountain']                             # court frame
@@ -62,13 +61,12 @@ def main():
             f'{wd.placements["stable"].get("turn", 0)}{" + mirror" if wd.placements["stable"].get("mirror") else ""}), stonemason on {plots("stonemason")} (as drawn, not turned), '
             f'fountain in the gate court, lava house on {plots("lava_house")}; the other plots are shown '
             f'as bare pads.')
-    sx0 = S['box'][0]
     labels_iso = [
         L(f'Stable range in the NW corner (plots {plots("stable")}), stall fronts facing east',
-          acc['stable', 'Open timber front, a gate pair per stall'], 'left'),
-        L('Hay door in the south gable', acc['stable', 'Hay door in the gable'], 'left'),
-        L('Paddock gate onto the lane to the gate court', acc['stable', 'Paddock gate onto the lane'], 'left'),
-        L('Paddock trough against the front curtain', sp(13.5, 0.8, 15.5), 'right'),
+          sp(6.5, 1.0, 0.0), 'left'),                       # the stall gates, x 3..10 on z 0
+        L('Hay door in the south gable', sp(0.0, 4.5, 2.5), 'left'),
+        L('Paddock gate onto the lane to the gate court', sp(8.0, 0.5, -20.5), 'left'),
+        L('Paddock trough against the front curtain', sp(11.5, 0.8, -8.0), 'right'),
         L('Gatehouse', (wd.module_box('court')[0] + 8.0, g + 12.0, wd.ring[2] + 2.0), 'right'),
         L(f'Gate court (plot {plots("court")})', ((gx0 + gx1) / 2 + 0.5, g, gz1 - 3.5), 'right'),
         L(f'Stonemason over the golem vault (plot {plots("stonemason")})',
@@ -83,10 +81,10 @@ def main():
     # plan in the plan orientation used for these plans (as ward_plan_top.py): north (gate) at the bottom, east on
     # the left: the world-true top view with the front (-z) at the bottom.
     labels_plan = [
-        L('Stable range: tack bay + 3 stalls, loft over', sp(sx0 + 10.0, 4.0, S['box'][2] + 2.5), 'right'),
-        L('Paddock (grazed ground, trough, hay rack, oaks)', sp(5.0, 0.0, 12.0), 'right'),
-        L('Paddock gate onto the lane to the gate court', acc['stable', 'Paddock gate onto the lane'], 'right'),
-        L('Strip kept clear by the NW corner tower', sp(9.0, 0.0, S['box'][3] + 2.0), 'right'),
+        L('Stable range: tack bay + 3 stalls, loft over', sp(8.0, 4.0, 2.5), 'right'),
+        L('Paddock (grazed ground, trough, hay rack, oaks)', sp(5.0, 0.0, -12.0), 'right'),
+        L('Paddock gate onto the lane to the gate court', sp(8.0, 0.5, -20.5), 'right'),
+        L('Strip kept clear by the NW corner tower', sp(6.0, 0.0, 7.0), 'right'),
         L(f'Stonemason (plot {plots("stonemason")}), golem vault under the whole plot',
           mp((mb[0] + mb[1] + 1) / 2, M['ridge'], (mb[2] + mb[3] + 1) / 2), 'left'),
         L('Stonemason door (north wall) faces the front curtain', infos['stonemason']['at'], 'left'),

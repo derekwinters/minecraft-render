@@ -30,7 +30,7 @@ CLEAR_SCALE = 30
 PENS_SCALE = 40
 GUIDE = (210, 60, 40)       # view only: clearance guide colour
 # plan views only: plant sprites vanish seen from straight above, so the plans draw each
-# dye plant as a flat carpet of its dye's colour (as food_farm.py's and the apothecary's plans)
+# dye plant as a flat carpet of its dye's colour (as the apothecary's plans)
 STAND_IN = {'rose_bush': 'red_carpet', 'beetroots': 'red_carpet', 'sunflower': 'yellow_carpet',
             'peony': 'pink_carpet', 'lilac': 'magenta_carpet', 'cocoa': 'brown_carpet'}
 

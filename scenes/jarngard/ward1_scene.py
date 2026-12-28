@@ -8,10 +8,8 @@ the layered tooling, with every greymantle plot module in place.
     out/ward_plan.png          top view, north (gate) at the bottom, east on the left
 
 The modules on their plots (kitchen, tall tower house, gate court, farmhouse close-ups and
-the ring) are the greymantle style's: scenes/greymantle/ward_scene.py, whose
-set_food_farm() and label helpers this scene reuses. The food farm placement in the ward
-file is still a staked placeholder, so set_food_farm() drops it and sets food_farm.py's own
-build on its three plots. Every number comes from the data files; the constants here only
+the ring) are the greymantle style's: scenes/greymantle/ward_scene.py, whose label
+helpers this scene reuses. Every number comes from the data files; the constants here only
 say what to show.
 """
 import os
@@ -26,7 +24,7 @@ from blockrender import render, iso, ortho, Style      # noqa: E402
 from castlekit import Ward                             # noqa: E402
 from castlekit import handed as H                      # noqa: E402
 from castlekit.handed import L                         # noqa: E402  label points mirrored
-from ward_scene import set_food_farm, centre, top, plots, _box   # noqa: E402  greymantle helpers
+from ward_scene import centre, top, plots, _box   # noqa: E402  greymantle helpers
 
 OUT = 'out'
 WARD = 'v10_ward'
@@ -39,7 +37,6 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     wd = Ward(WARD)
     w, own, infos, blds = wd.build(pads=True, curtain=True)
-    set_food_farm(wd, w, own)
     st = Style(label_size=LABEL_SIZE, label_gap=12)
     rose = H.rose(wd.rose())        # every view is drawn world-true: see castlekit/handed.py
     tw = H.world(w)
@@ -48,7 +45,7 @@ def main():
     free = tuple(p['id'] for p in wd.data['buildings'] if p['spec'] == 'open_plot')   # free plots
 
     def title(bid):
-        if bid == 'food_farm':                           # the spec's title still says placeholder
+        if bid == 'food_farm':
             return 'Food farm (16 crops)'
         if bid == 'court':
             return 'Gate court + fountain'
@@ -69,9 +66,8 @@ def main():
     fountain_pt = wd.module_point('court', (fx0 + fx1 + 1) / 2, 1.0, (fz0 + fz1 + 1) / 2)
     kx0, kx1, kz0, kz1 = _box(own['kitchen'])
     kitchen_roof = (kx0 + 1.5, (g + top(own, 'kitchen')) / 2, (kz0 + kz1 + 1) / 2)  # its door side hides behind the tower
-    sb, sl = infos['stable']['local']['box'], infos['stable']['local']
-    stable_roof = wd.module_point('stable', (sb[0] + sb[1] + 1) / 2, sl['ridge'] - 0.5,
-                                  (sb[2] + sb[3] + 1) / 2)          # its ridge: the walls hide the rest
+    ridge = [p for p in own['stable'] if p[1] == top(own, 'stable') - 1]   # the range's ridge course
+    stable_roof = centre(_box(ridge), top(own, 'stable') - 0.5)     # its ridge: the walls hide the rest
     gate = [
         L(f'Stable range in the NW corner + paddock, plots {plots(wd, "stable")}', stable_roof, 'right'),
         L(f'Animal pens, plots {plots(wd, "animal_farm")}', centre(wd.plot_box(0, 1), g + 1), 'right'),

@@ -21,7 +21,7 @@ and the proposals for growing it.
 Ward 1's ward file stays with the style's data, `scenes/greymantle/wards/v10_ward.json`:
 the greymantle module scenes place their buildings on its plots, and a style never reads
 from a city. The scenes here put `scenes/greymantle/` on `sys.path` to use its kits
-(`castlekit`, `food_farm.py`, `ward_scene.py`'s helpers).
+(`castlekit`, `ward_scene.py`'s helpers).
 
 ## Where it is
 
@@ -219,7 +219,7 @@ chunk is dug out and fitted with the vault before its building goes up.
 ## How it is built
 
 - `ward1_scene.py` builds the whole ward from the ward file through greymantle's layered
-  tooling (`castlekit/`), with food_farm.py's farm on its three plots; the greymantle module
+  tooling (`castlekit/`), stamping the Mason modules (the food farm on its three plots); the greymantle module
   pages show each building on its plot (`scenes/greymantle/ward_scene.py`).
 - `ward_plan_top.py` and `wards_site_plan.py` read the ward the way `ward_map.py` does.
 - Background and history of the layout: `scenes/greymantle/catalog.md` (grid, storey
