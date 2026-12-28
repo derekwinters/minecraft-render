@@ -32,8 +32,8 @@ from dataclasses import dataclass, field
 
 from .box import Box, build_shell
 from .geometry import _door_spot, _glaze, _spread, _storey, _walls
-from .walls import BATTER, battered_rows, build_band
-from .reading import OUT, _block, _coping, _err, _merlons, _flag, _no_stray_not, _phrases, _sizes, _spot
+from .walls import BATTER, band_floors, band_rows, battered_rows, build_band
+from .reading import FACING, OUT, _block, _coping, _err, _merlons, _flag, _no_stray_not, _phrases, _sizes, _spot
 from ..palette import PALETTE, STAIRS_FOR
 from .roof import (CRENELLATED, SOLID, Roof, _roof_on, _spire_on, check_spire, cope, coping_slab, corbel_course, crenellate,
                    parapet_on_corbels, rim)
@@ -50,6 +50,9 @@ SIDES = ('front', 'back', 'left', 'right')          # a side alone: its middle, 
 PLACES = CORNERS + SIDES + ('middle', 'left end', 'right end')   # in the order they are said back
 STANDING_OUT = ('standing out', 'sticking out', 'standing proud', 'proud of the walls', 'standing out of the walls')
 
+TOP_BAND = ('band at the top', 'banded at the top', 'a band at the top')   # its top row of the band's block
+BANDED_THROUGH = ('banded through', 'the bands through it', 'bands through it')   # a solid tower's band through its middle
+FLOORS_IN = ('floors into the inside corner', 'floors through the inside corner', 'floors into its inside corner')
 
 @dataclass
 class Tower:
@@ -79,6 +82,11 @@ class Tower:
     top_corbels: str = '' # a crenellated top standing a block out on corbels: their block, 'yes' the walls', '' none
     merlons: int | None = None   # merlons on the site's even (0) or odd (1) blocks; None: counted from each corner
     solid: bool = False   # filled with its walls' block from its foot to its top, no rooms or windows; its spire too
+    top_band: bool = False   # its top row (under the merlons) all of the walls' band's block
+    rooms: tuple = ()        # solid: storeys (from 1) hollowed into a room each, a doorway from the house
+    stair: tuple | None = None   # (corner, storey): that one a stair tower, a stair round a newel up to that storey
+    through: bool = False    # solid: the walls' band through it too, not just round it, and its top band
+    floors_in: bool = False  # standing out: the house's floors through its inside corner, the cell in the room's corner
 
     def out_of(self, side):
         """How far a box's tower standing out stands out of the `side` wall ('front', 'back', 'left', 'right')."""
@@ -111,11 +119,24 @@ class Tower:
 def read_tower(src, n, value):
     """'front left, 3 wide, 3 storeys' (any order) -> a Tower."""
     example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', [], 0, []
+    value = re.sub(r'\bstoreys (\d+) and (\d+)', r'storeys \1+\2', value)
     coping, value = _coping(src, n, value)
     top_corbels, value = parapet_on_corbels(src, n, value, 'crenellated')
     solid, value = _flag(src, n, value, SOLID)
     if solid is False:
         _err(src, n, "a tower is hollow already: leave out 'not solid'")
+    top_band, value = _flag(src, n, value, TOP_BAND)
+    through, value = _flag(src, n, value, BANDED_THROUGH)
+    floors_in, value = _flag(src, n, value, FLOORS_IN)
+    rooms, stair, kept = (), None, []
+    for p in _phrases(value):
+        if m := re.fullmatch(r'(?:with )?rooms on storeys? ([\d+]+)', p):
+            rooms = tuple(int(k) for k in m[1].split('+'))
+        elif m := re.fullmatch(r'(?:the )?((?:front|back) (?:left|right)) (?:one )?a stair tower to storey (\d+)', p):
+            stair = (m[1], int(m[2]))
+        else:
+            kept.append(p)
+    value = ', '.join(kept)
     merlons, value = _merlons(src, n, value)
     spire, value = _flag(src, n, value, ('spire', 'with a spire', 'a spire', 'spire roof', 'cone', 'spired'))
     outside, value = _flag(src, n, value, OUTSIDE)
@@ -219,7 +240,8 @@ def read_tower(src, n, value):
     return Tower(where[0], _sizes(src, n, ', '.join(rest), example, ('wide',))[0]['wide'], storeys, spire=bool(spire),
                  outside=bool(outside), places=tuple(where) if len(where) > 1 else (), corbelled=bool(corbelled),
                  tall=tall, corbel_block=corbel_block, out=bool(out), crenellated=bool(crenellated), out_by=out_by,
-                 batter=batter, out_at=out_at, coping=coping, top_corbels=top_corbels, solid=bool(solid), merlons=merlons)
+                 batter=batter, out_at=out_at, coping=coping, top_corbels=top_corbels, solid=bool(solid), merlons=merlons,
+                 top_band=bool(top_band), floors_in=bool(floors_in), through=bool(through), rooms=rooms, stair=stair)
 
 
 def rows_of(tower):
@@ -358,8 +380,25 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
             _storey(w, tb, i)
     if tower.solid:                                     # filled inside, from its foot to its top
         fill_tower(w, box, tb, tower)
+        if tower.out and plinth:                        # no floor inside it: the plinth's block under it
+            w.fill(tb.x0 + 1, box.base - 1, tb.z0 + 1, tb.x1 - 1, box.base - 1, tb.z1 - 1, plinth.block)
+        if tower.stair and tower.stair[0] == tower.place:   # the way up, round a newel inside it
+            stair_tower(src, n, w, box, tb, tower.stair[1])
+        elif tower.rooms:
+            tower_rooms(src, n, w, box, tb, tower, tower.place)
     if box.band and (tower.out or tower.outside):       # the walls' band round it too, at the same rows
         build_band(w, box, None, [tb])
+    if tower.top_band:                                  # its top row of the band's block, under the merlons
+        if not box.band:
+            _err(src, n, "'band at the top' is of the walls' band's block: add a band, like 'walls: stone bricks, "
+                         "deepslate brick band at every floor'")
+        for x in range(tb.x0, tb.x1 + 1):
+            for z in range(tb.z0, tb.z1 + 1):
+                if tower.through or x in (tb.x0, tb.x1) or z in (tb.z0, tb.z1):   # round it, or through it
+                    w.put(x, tb.top, z, box.band)
+    if tower.floors_in and not tower.out:               # built with the quoins (compiler), after them
+        _err(src, n, "'floors into the inside corner' is for a tower standing out of its corner: add "
+                     "'standing out'")
     if roof and tb.top < roof.ridge_y:
         _err(src, n, f"the tower's top (y = {tb.top}) is under the roof's ridge (y = {roof.ridge_y}): "
                      f"give it more storeys")
@@ -386,17 +425,131 @@ def build_tower(src, n, w, box, tower, roof, windows, wing, ch, plinth=None):
         tower.roof_y = r.ridge_y
 
 
+def _toward_house(box, tb, x, z):
+    """The tower's wall cell beside (x, z), inside it, with the house's room
+    on its other side, or None."""
+    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        wx, wz, ox, oz = x + dx, z + dz, x + 2 * dx, z + 2 * dz
+        if (wx in (tb.x0, tb.x1) or wz in (tb.z0, tb.z1)) and box.x0 < ox < box.x1 and box.z0 < oz < box.z1 and \
+                not (tb.x0 <= ox <= tb.x1 and tb.z0 <= oz <= tb.z1):
+            return wx, wz
+    return None
+
+
+def _doorway(w, box, x, y, z, lintel=True):
+    """A doorway 2 high through a tower's wall at (x, z) from floor row y,
+    the floor's block under it, a quoin over it (`lintel`)."""
+    w.remove(x, y, z)
+    w.remove(x, y + 1, z)
+    w.put(x, y - 1, z, box.floor)
+    box.unlined.add((x, z))
+    if lintel and box.quoins:
+        w.put(x, y + 2, z, box.quoins)
+
+
+def tower_rooms(src, n, w, box, tb, tower, place):
+    """`rooms on storeys 2 and 3`: a solid tower hollowed into a room on each
+    of those storeys (its floors the house's), a doorway into each from the
+    house in its wall facing the next tower along the side, beside its inner
+    corner."""
+    left, front = tb.x0 < (box.x0 + box.x1) / 2, tb.z0 < (box.z0 + box.z1) / 2
+    x, z = (tb.x1 - 1 if left else tb.x0 + 1), (tb.z1 if front else tb.z0)
+    for s in tower.rooms:
+        if not 2 <= s <= box.storeys:
+            _err(src, n, f"rooms on storey {s}: the house has storeys 1 to {box.storeys}, and the first is the "
+                         f"tower's solid foot")
+        y = box.storey_base(s - 1)
+        w.clear(tb.x0 + 1, y, tb.z0 + 1, tb.x1 - 1, y + box.height_of(s - 1) - 1, tb.z1 - 1)
+        box.tower_rooms[(place, s - 1)] = (tb.x0 + 1, tb.x1 - 1, tb.z0 + 1, tb.z1 - 1)
+        w.remove(x, y, z)
+        w.remove(x, y + 1, z)
+        w.put(x, y - 1, z, box.floor)
+        box.unlined.add((x, z))
+
+
+NEWEL_EVERY = 4           # a chiseled block in a stair tower's newel every this many rows from the floor
+
+
+def stair_tower(src, n, w, box, tb, top):
+    """`the back left one a stair tower to storey 3`: the tower 5 wide
+    hollow from the ground up through that storey, a stair on every cell
+    round a newel in its middle (the walls' block, a chiseled one every 4
+    rows), climbing from the middle of its side toward the house (its
+    floor there the floor's block) front to back, right to left, a stair a
+    row; at each storey's floor a doorway onto it from the cell the stair
+    stops on, a quoin over it."""
+    if tb.width != 5 or tb.depth != 5:
+        _err(src, n, "a stair tower is 5 wide so far: a stair on each of the 8 cells round its newel")
+    if not 2 <= top <= box.storeys:
+        _err(src, n, f"a stair tower climbs to storey 2 to {box.storeys}: the house's storeys")
+    x0, z0 = tb.x0 + 1, tb.z0 + 1
+    cycle = [(x0, z0), (x0 + 1, z0), (x0 + 2, z0), (x0 + 2, z0 + 1), (x0 + 2, z0 + 2), (x0 + 1, z0 + 2),
+             (x0, z0 + 2), (x0, z0 + 1)]
+    k = 3 if tb.x0 < (box.x0 + box.x1) / 2 else 7       # the middle of the side toward the house
+    shaft_top = box.storey_base(top) - box.thick - 1 if top < box.storeys or box.lid else tb.top
+    w.clear(x0, box.base, z0, x0 + 2, shaft_top, z0 + 2)
+    newel, chiseled = (x0 + 1, z0 + 1), 'chiseled_' + box.walls
+    for y in range(box.base, shaft_top + 1):
+        w.put(newel[0], y, newel[1], chiseled if (y - box.base) % NEWEL_EVERY == 0 and chiseled in PALETTE
+              else box.walls)
+    w.put(cycle[k][0], box.base - 1, cycle[k][1], box.floor)
+    treads, level = [], box.base
+    stands = {level: cycle[k]}
+    for s in range(1, top):
+        target = box.storey_base(s)
+        while level < target:
+            k += 1
+            treads.append((k, level))
+            level += 1
+        stands[level] = cycle[k % 8]
+    for k_, y in treads:
+        x, z = cycle[k_ % 8]
+        nx, nz = cycle[(k_ + 1) % 8]
+        w.put(x, y, z, STAIRS_FOR.get(box.walls, box.walls + '_stairs'), facing=FACING[(nx - x, nz - z)], half='bottom')
+    for k_, y in treads:                                # head room: 3 rows over each
+        x, z = cycle[k_ % 8]
+        for yy in range(y + 1, y + 4):
+            if (x, z) != newel and (x, yy, z) not in {(cycle[a % 8][0], b, cycle[a % 8][1]) for a, b in treads}:
+                w.remove(x, yy, z)
+    for y, (x, z) in stands.items():                    # a doorway onto each floor
+        door = _toward_house(box, tb, x, z)
+        if door is None:
+            _err(src, n, "the stair tower's stair stops where no wall faces the house: make the house deeper")
+        _doorway(w, box, door[0], y, door[1])
+
+
+def floors_into_corner(w, box, tb):
+    """The tower's cell in the room's corner (inside the box's walls):
+    in each floor's rows (the ground floor's, each floor between storeys
+    and the one under the roof) the block the floor has beside it, along
+    the wall."""
+    cells = [(x, z) for x in range(tb.x0, tb.x1 + 1) for z in range(tb.z0, tb.z1 + 1)
+             if box.x0 < x < box.x1 and box.z0 < z < box.z1]
+    rows = [box.base - 1] + [y for i in range(1, box.storeys + bool(box.lid))
+                             for y in range(box.storey_base(i) - box.thick, box.storey_base(i))]
+    for x, z in cells:
+        nx = x + (1 if x < (box.x0 + box.x1) / 2 else -1)   # the floor's next cells along the two walls
+        nz = z + (1 if z < (box.z0 + box.z1) / 2 else -1)
+        for y in rows:
+            beside = [b for b in (w.get(nx, y, z), w.get(x, y, nz)) if b is not None]
+            floor = next((b for b in beside if not b.name.endswith('_stairs')), None)   # not a stair in it
+            if floor is not None:
+                w.put(x, y, z, floor.name, **floor.props)
+    return cells
+
+
 def fill_tower(w, box, tb, tower):
     """A solid tower: inside its walls, every row from its foot (over the
     box's, in the box's corner) to its top filled with that storey's walls'
     block, its floors and the house's ladder too, as the greymantle large
     bank's corner towers are."""
     foot = box.base if tower.out else box.top + 1
+    banded = {y for i in band_floors(box) for y in band_rows(box, i)} if box.band and tower.through else set()
     for y in range(foot, tb.top + 1):
         i = max([k for k in range(tower.storeys) if tb.storey_base(k) - (k > 0) * tb.thick <= y] or [0])
         for x in range(tb.x0 + 1, tb.x1):
             for z in range(tb.z0 + 1, tb.z1):
-                w.put(x, y, z, tb.walls_of(i))
+                w.put(x, y, z, box.band if y in banded else tb.walls_of(i))   # the band through it, at its rows
 
 
 def crenellate_top(w, tb, tower, walls):

@@ -76,6 +76,11 @@ class Box:
     quoin_rows: int = 0   # rows in each course of quoins
     quoin_above: bool = False   # the courses counted from the row over the foot, not the walls' lowest
     quoin_skip: tuple = ()      # 'none at the back right': corners left without quoins
+    floor_lines: tuple = ()     # (block, every): diagonal lines across the ground floor
+    quoin_over_bands: bool = False   # the quoins in the bands' rows too ('over the bands')
+    band_below: bool = False    # at a set-back floor, the band round the tier below ('band below the set-backs')
+    unlined: set = field(default_factory=set)   # (x, z) of floor under a tower's doorways: the plain floor
+    tower_rooms: dict = field(default_factory=dict)   # {(place, storey from 0): (x0, x1, z0, z1)} inside a tower's room
     pier: str = ''        # the block each corner post stands on, its lowest block; '' none
     beam_block: str = ''  # an open wall's beam; '' : the posts' (or the corners') block
     band: str = ''        # a row of another block round the walls at the upper floor; '' means none
@@ -278,7 +283,7 @@ def check_set_back(box, got, fail):
         fail('storeys', f'the top tier would be {top.width} x {top.depth}: set back less, or make the box bigger')
     for word, what in (('jetty', 'a jetty'), ('wing', 'a wing'), ('tower', 'a tower in a corner'), ('balcony', 'a balcony'),
                        ('chimney', 'a chimney'), ('stairs', 'stairs (the ladder climbs each tier)')):
-        if word in got and not (word == 'stairs' and (got[word].winding or got[word].outside)) \
+        if word in got and not (word == 'stairs' and (got[word].winding or got[word].outside or got[word].switchback)) \
                 and not (word == 'tower' and got[word].out):   # winding stairs go round each tier; towers standing out rise from the ground
             fail('storeys', f"storeys set back can't have {what} so far: leave out one or the other")
     if box.corners_out:
@@ -336,11 +341,11 @@ def build_shell(w, box, plinth):
     if box.shape:                                       # round or an octagon: the plan's cells
         for x, z in cells(box):
             if plinth:
-                w.fill(x, 0, z, x, box.base - 1, z, plinth.block)
+                w.fill(x, -plinth.into, z, x, box.base - 1, z, plinth.block)
             if box.floor and (not plinth or (x, z) in inside(box)):
                 w.put(x, box.base - 1, z, box.floor)
     elif plinth:                                        # solid under the footprint
-        w.fill(box.x0, 0, box.z0, box.x1, box.base - 1, box.z1, plinth.block)
+        w.fill(box.x0, -plinth.into, box.z0, box.x1, box.base - 1, box.z1, plinth.block)
     p = bool(plinth)                                    # the plinth's block under the walls
     if box.floor and not box.shape:                     # none: open all round, on the ground
         if box.floor_inside and not p:                  # 'inside the walls': the walls on the ground, the

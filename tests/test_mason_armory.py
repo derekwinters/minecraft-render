@@ -1,20 +1,16 @@
-"""The armory written in Mason (scenes/greymantle/armory/armory.mason): it keeps
-the form of the Python armory (castlekit's armory_smithy form, its sizes in
-styles/greymantle.json), which is not changed. The Mason file turns the
-Python armory round on its 16 x 16 plot (x 15 - x, z 15 - z) so its door is
-at the front; y 0 is the walking level in both.
-
-Shared blocks from the walking level up: 372 of 538 cells (0.69) hold a
-block in both, 255 the same block (248 before Greymantle 74 put its
-windows at the Python's blocks, 2 up; 324 of 567, 0.57, and 211 the same with
-the forge stack outside the back wall, before Greymantle 73).
+"""The armory and smithy (scenes/greymantle/armory/armory.mason.yaml) and its
+textured variant (armory_textured.variant.toml): a one-storey stone hall on
+one 16 x 16 plot, a flush gable, the forge hood over its lava pots with the
+chimney rising from the eaves inside the back wall; the variant adds stone
+brick corbels under the eaves, a cobblestone plinth and buttresses on the end
+walls. y 0 the walking level (Y 93), the plot frame.
 
     python -m pytest -q tests/test_mason_armory.py
 """
-import json
 import os
 import sys
 import unittest
+from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -22,70 +18,65 @@ STYLE = os.path.join(ROOT, 'scenes', 'greymantle')
 sys.path.insert(0, ROOT)
 
 from blockrender.mason import compile_file              # noqa: E402
+from blockrender.mason.variant import compile_variant  # noqa: E402
 
-with open(os.path.join(STYLE, 'styles', 'greymantle.json')) as f:
-    M = {k: v['value'] for k, v in json.load(f)['forms']['armory']['options']['armory_smithy'].items()
-         if isinstance(v, dict) and 'value' in v}
-TURN = 15                    # the plot's last block: x -> 15 - x, z -> 15 - z
+BOX = (3, 12, 4, 12)          # ESTIMATE: the hall's walls x 3..12, z 4..12
+BLOCKS = 769                  # COUNT: every block the file builds, the plot's ground too
+TEXTURED = 873                # COUNT: the textured variant's
+WITH_CURTAIN = {'plain': 2614, 'textured': 2714}   # COUNT: the with-curtain files' blocks
 
 
 class MasonArmory(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.b = compile_file(os.path.join(STYLE, 'armory', 'armory.mason'))
+        cls.b = compile_file(os.path.join(STYLE, 'armory', 'armory.mason.yaml'))
+        cls.t = compile_variant(os.path.join(STYLE, 'armory', 'armory_textured.variant.toml'))
+        cls.names = Counter(blk.name for _, blk in cls.b.world.items())
+        cls.tnames = Counter(blk.name for _, blk in cls.t.world.items())
 
-    def test_the_footprint(self):
+    def test_the_plot_and_the_hall(self):
         x = self.b.box
-        self.assertEqual((x.x0, x.x1), tuple(M['body_x']))                       # symmetric: unchanged by the turn
-        self.assertEqual((x.z0, x.z1), (TURN - M['body_z'][1], TURN - M['body_z'][0]))
+        self.assertEqual((self.b.site.width, self.b.site.depth), (16, 16))
+        self.assertEqual((x.x0, x.x1, x.z0, x.z1), BOX)
+        self.assertEqual(x.storeys, 1)
+        self.assertEqual(len(list(self.b.world.items())), BLOCKS)
 
-    def test_the_walls(self):
-        b, x = self.b, self.b.box
-        self.assertEqual((x.base, x.top), (0, M['wall_top']))                    # the base course y 0, walls to y 5
-        self.assertEqual((x.walls, x.foot, x.corners), ('stone_bricks', 'cobblestone', 'stone_bricks'))
-        self.assertTrue(x.weathered)
-        self.assertEqual(x.floor, 'smooth_stone')                                # the paving role
+    def test_no_odd_blocks(self):
+        self.assertFalse(self.b.set_blocks)
 
-    def test_the_roof(self):
-        r, x = self.b.roof, self.b.box
-        self.assertEqual((r.style, r.ridge_along, r.steep), ('gable', 'x', False))
-        z0, z1 = M['body_z']
-        self.assertEqual(r.ridge_y, M['wall_top'] + 1 + ((z0 + z1) // 2 - z0))   # the Python ridge row, y 10
+    def test_the_forge(self):
+        self.assertEqual(self.names['lava_cauldron'], 2)                  # the lava pots under the hood
+        self.assertEqual(self.names['furnace'], 2)
+        self.assertEqual(self.names['smithing_table'], 2)
+        self.assertEqual(self.names['campfire'], 2)                       # the forge's fires
 
-    def test_the_roof_has_no_eaves(self):
-        x, w = self.b.box, self.b.world                   # gable_profile over body_x and body_z only
-        tiles = [p for p, blk in w.items() if blk.name.startswith('deepslate_tile')]
-        self.assertTrue(self.b.roof.flush)
-        self.assertEqual((min(p[0] for p in tiles), max(p[0] for p in tiles)), tuple(M['body_x']))
-        self.assertEqual((min(p[2] for p in tiles), max(p[2] for p in tiles)), (x.z0, x.z1))
-        self.assertEqual(min(p[1] for p in tiles), M['wall_top'] + 1)   # the lowest row on the wall, y 6
+    def test_the_kit(self):
+        self.assertEqual(self.names['armor_stand'], 4)
+        self.assertEqual(self.names['chest'], 2)
 
-    def test_the_door(self):
-        d = self.b.door
-        self.assertEqual((d.at['front'][0], d.wide), (M['door_x'], 2))   # x 7..8: the turn maps the pair onto itself
-        self.assertEqual(d.block, 'dark_oak_door')
+    def test_the_textured_variant(self):
+        self.assertEqual(len(list(self.t.world.items())), TEXTURED)
+        self.assertEqual(self.tnames['cobblestone_stairs'], 24)           # the plinth's stairs and the buttresses' caps
+        self.assertGreater(self.tnames['stone_brick_stairs'], self.names['stone_brick_stairs'])   # the corbels
+        self.assertEqual(self.tnames['lava_cauldron'], 2)                  # the same hall inside
 
-    def test_the_windows(self):
-        b, x = self.b, self.b.box
-        self.assertEqual(b.windows.of(0, 'tall'), 2)
-        sides = sorted({z for wx, _, z in b.windows.cells if wx in (x.x0, x.x1)})
-        self.assertEqual(sides, sorted(TURN - z for z in M['side_windows']))
-        front = sorted(wx for wx, _, z in b.windows.cells if z == x.z0)
-        self.assertEqual(front[0], min(TURN - v for v in M['front_windows']))   # x 5; Mason's other is at 11, not 10
-        self.assertFalse([c for c in b.windows.cells if c[2] == x.z1])          # none in the forge wall
 
-    def test_the_chimney(self):
-        c, x = self.b.chimney, self.b.box
-        self.assertEqual(c.wall, 'back')
-        fa, fb = M['flue_x']
-        self.assertEqual([x for x, _ in c.cells], list(range(fa - 1, fb + 2)))  # the Python stack, x 6..9
-        self.assertIn(c.x, M['flue_x'])                                         # the fire under the flue
-        self.assertTrue(c.inside)                                               # against the forge wall, in the room
-        self.assertEqual(c.fire, (c.x, 0, x.z1 - 1))                            # the fire in its foot
-        z0, z1 = M['body_z']
-        stack = M['wall_top'] + 1 + ((z0 + z1) // 2 - z0) + M['stack_over']
-        self.assertEqual(c.top, stack)                                          # the Python stack's top, y 11
-        self.assertEqual({self.b.world.get(cx, c.top + 1, cz).name for cx, cz in c.cells}, {'stone_brick_slab'})   # its cap row, y 12
+class ArmoryWithCurtain(unittest.TestCase):
+    """The armory stamped on its last planned ward plot, with the curtain alongside."""
+
+    def test_the_files(self):
+        import tempfile
+        sys.path.insert(0, STYLE)
+        import ward_scene as ws
+        with tempfile.TemporaryDirectory() as out:
+            for variant, path in ws.ARMORY_FILES:
+                with self.subTest(variant):
+                    aw, w, own = ws.armory_ward(path)
+                    ring = [p['id'] for p in aw.data['buildings'] if aw.kind_of(p['id']) != 'plot']
+                    res = ws.export_with_curtain(aw, w, own, ring, variant, path, out)
+                    self.assertEqual(len(res['model'].states), WITH_CURTAIN[variant])
+                    stem = 'armory' if variant == 'plain' else 'armory_textured'
+                    self.assertTrue(os.path.exists(os.path.join(out, f'{stem}_3d', f'{stem}_with_curtain.litematic')))
 
 
 if __name__ == '__main__':

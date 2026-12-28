@@ -24,10 +24,15 @@ variant's pictures are out/<name>_<view>.png from the folder's
 `mason.toml` name pattern with the variant's stem ('cottage_spruce'),
 unless it says `name`.
 
-A variant that changes the shape (a taller tower, a round lighthouse
-for a square one) is its own building file, not a variant: a
-`.mason.yaml` of its own, which may say `builds_on` in its sidecar so its
-pictures label only what it changes.
+A `[house]` table says some of the house's lines again, in Mason's
+words, each in place of the building's own line (or added, when it has
+none): `roof = "gable, not steep, flush at the sides, eaves on stone brick
+corbels"`, `plinth = "cobblestone, at the back and sides"`. It is for a
+variant that dresses the same building (a plinth, buttresses, corbelled
+eaves), every other line still the building's. A variant that changes the
+shape (a taller tower, a round lighthouse for a square one) is its own
+building file, not a variant: a `.mason.yaml` of its own, which may say
+`builds_on` in its sidecar so its pictures label only what it changes.
 
 `build` reads a variant as it reads a building file (load.LOADERS), and a
 folder's variants are built with its buildings (load.sources).
@@ -38,9 +43,10 @@ import tomllib
 from .reading import MasonError
 
 ENDING = '.variant.toml'
-OWN = {'of', 'swap', 'within'}                  # the variant's own keys; the rest are sidecar keys
+OWN = {'of', 'swap', 'within', 'house'}                  # the variant's own keys; the rest are sidecar keys
 NOT_INHERITED = {'name', 'title', 'files'}   # the building's own pictures' names, never a variant's
 EXAMPLE = 'of = "cottage.mason.yaml"\nswap = { "oak planks" = "spruce planks" }'
+HOUSE = '[house]\nplinth = "cobblestone, at the back and sides"'
 WITHIN = '[[within]]\nbox = { x = [5, 10], y = [-1, -1], z = [7, 10] }\nswap = {}'
 
 
@@ -72,7 +78,15 @@ def read(path):
                 not all(isinstance(v, list) and len(v) == 2 and all(isinstance(i, int) for i in v) for v in bx.values()):
             raise MasonError(f"{path}: within #{k}: a box and its own swaps, like\n{WITHIN}")
         within.append(({a: tuple(v) for a, v in bx.items()}, tuple(f'{old}={new}' for old, new in sw.items())))
-    return dict(data, of=of, swap=tuple(f'{old}={new}' for old, new in swap.items()), within=tuple(within))
+    house = data.get('house', {})
+    from .words import WORDS
+    if not isinstance(house, dict) or not all(isinstance(v, str) for v in house.values()):
+        raise MasonError(f"{path}: [house] says the house's lines again, each a word and its words, like\n{HOUSE}")
+    for word in house:
+        if word not in WORDS:
+            raise MasonError(f"{path}: [house] {word}: Mason has no word '{word}'")
+    return dict(data, of=of, swap=tuple(f'{old}={new}' for old, new in swap.items()), within=tuple(within),
+                house=tuple(house.items()))
 
 
 def sidecar_keys(path):
@@ -85,6 +99,6 @@ def compile_variant(path):
     from .compiler import compile_file
     v = read(path)
     try:
-        return compile_file(v['of'], v['swap'], v['within'])
+        return compile_file(v['of'], v['swap'], v['within'], v['house'])
     except MasonError as e:
         raise MasonError(f'{path} (a variant of {os.path.basename(v["of"])}): {e}') from None

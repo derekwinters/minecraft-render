@@ -16,7 +16,12 @@ a porch that wide in the middle of the wall, at the front door;
 `roofed flat` a flat roof level with the floor over it (`2 storeys
 tall`: over the second storey), and `polished diorite columns` posts of
 that block; `on the ground` lays the deck at the ground's level, the
-front step up to the door on it: together, a portico.
+front step up to the door on it: together, a portico; `stone brick steps
+all along the front` sets a step on every cell of its front row but the
+columns', the rows behind them a porch level with the floor, of the
+floor's block (`columns 1 in from the ends` stands its two columns in
+from its ends; `lanterns at the ends` hangs one under the roof at each
+end of its front).
 """
 import dataclasses
 import re
@@ -61,6 +66,9 @@ class Patio:
     base_block: str = ''  # each column's lowest block of this, its base; '' : the column's own
     capital_block: str = ''   # each column's top block of this, its capital; '' : the column's own
     cornice: str = ''     # a flat roof's front edge in stairs of this block, a cornice; '' none
+    inset: int = 0        # its two posts this far in from its ends ('columns 1 in from the ends'); 0 at the ends
+    steps: str = ''       # on the ground: a step of this block's stairs on every cell of its front row but the posts'
+    end_lanterns: bool = False   # a lantern hanging under its roof at each end of its front edge
 
     fence = property(lambda self: self.fence_block or _fence(self.block))
     post = property(lambda self: self.post_block or self.fence)   # what each post of its roof is
@@ -73,7 +81,17 @@ def read_patio(src, n, value):
     example, said, parts = 'patio: front, 2 deep, birch, roofed with dark oak, 4 posts, railed', {}, []
     wide, tall, flat, post_block = 0, 0, False, ''
     caps, cornice = {}, None                            # 'chiseled stone brick bases and capitals', 'cornice'
+    inset, steps, end_lanterns, rest = 0, '', False, []
     for p in _phrases(value):
+        if m := re.fullmatch(r'(?:posts|columns|pillars) (\d+) in from (?:the |its )?ends', p):
+            inset = int(m[1])
+        elif m := re.fullmatch(r'(?:(.+?) )?steps all along(?: the front)?|steps all along(?: the front)? of (.+)', p):
+            steps = _block(src, n, m[1] or m[2]) if m[1] or m[2] else 'yes'
+        elif re.fullmatch(r'(?:with )?(?:hanging )?lanterns (?:under it )?at (?:the |its )?ends', p):
+            end_lanterns = True
+        else:
+            rest.append(p)
+    for p in rest:
         cap = re.fullmatch(r'(?:on |with )?(?:(.+?) )?(bases?|capitals?)(?: of (.+))?', p)
         if cap and not re.search(r'\b(posts?|columns?|pillars?)\b', p):
             kind = 'base' if cap[2].startswith('base') else 'capital'
@@ -157,6 +175,12 @@ def read_patio(src, n, value):
         _err(src, n, "which block are the bases and capitals? Name it, like 'chiseled stone brick bases and capitals'")
     if cornice is not None and not flat:
         _err(src, n, "a cornice runs along a flat roof's front edge: write 'roofed flat with stone bricks, cornice'")
+    if (inset or end_lanterns) and not roofed:
+        _err(src, n, "where the posts stand and the lanterns under the roof are the patio's roof's: add 'roofed'")
+    if inset and said.get('posts', 2) != 2:
+        _err(src, n, "'columns 1 in from the ends' stands the two posts in from the corners: leave out the count")
+    if steps and not ground:
+        _err(src, n, "steps all along the front go on a patio on the ground: add 'on the ground'")
     one = next((b for b in caps.values() if b), '')     # 'X bases and capitals': both of X
     caps = {k: _block(src, n, b or one) for k, b in caps.items()}
     fence = said.get('fence') and _block(src, n, said['fence'])
@@ -166,7 +190,8 @@ def read_patio(src, n, value):
                  side=sides[0] if sides else 'front', steep=bool(steep), wide=wide, flat=flat, tall=tall,
                  post_block=post_block, ground=bool(ground), base_block=caps.get('base', ''),
                  capital_block=caps.get('capital', ''),
-                 cornice='' if cornice is None else (cornice and _block(src, n, cornice)) or 'yes')
+                 cornice='' if cornice is None else (cornice and _block(src, n, cornice)) or 'yes',
+                 inset=inset, steps=steps, end_lanterns=end_lanterns)
 
 
 # ------------------------------------------------------------------ laying out
@@ -316,7 +341,7 @@ def patio_post_xs(patio, gap):
     return sorted({x0, x1} | ({min(gap) - 1, max(gap) + 1} if patio.post_count == 4 else set()))
 
 
-def build_patio_roof(src, n, w, box, patio, gap):
+def build_patio_roof(src, n, w, box, patio, gap, floor=''):
     """The patio's roof and posts (see roof_and_posts), then each column's
     base and capital: its lowest and top blocks of their own blocks."""
     low = roof_and_posts(src, n, w, box, patio, gap)
@@ -325,6 +350,19 @@ def build_patio_roof(src, n, w, box, patio, gap):
             w.put(x, deck_top(box, patio), z, patio.base_block)
         if patio.capital_block:
             w.put(x, low - 1, z, patio.capital_block)
+    if patio.end_lanterns and patio.side == 'front':   # hanging under the roof at each end of the front edge
+        for x in (box.x0, box.x1):
+            if w.get(x, low - 1, patio.z0) is None:
+                w.put(x, low - 1, patio.z0, 'lantern', hanging=True)
+    if patio.steps and patio.side == 'front':          # a step on every cell of the front row but the posts'
+        block = patio.steps if patio.steps != 'yes' else patio.block
+        stairs = STAIRS_FOR.get(block, block + '_stairs')
+        posts = set(patio.posts)
+        for x in range(box.x0, box.x1 + 1):
+            if (x, patio.z0) not in posts:
+                w.put(x, deck_top(box, patio), patio.z0, stairs, facing='+z', half='bottom')
+            for z in range(patio.z0 + 1, box.z0):        # behind them a porch, level with the floor, of its block
+                w.put(x, deck_top(box, patio), z, floor)
 
 
 def roof_and_posts(src, n, w, box, patio, gap):
@@ -370,6 +408,11 @@ def roof_and_posts(src, n, w, box, patio, gap):
                          f"use fewer, or make it wider")
         x0 = box.x0 + (box.width - (n_ - 1) * step - 1) // 2
         patio.posts = [(x0 + k * step, patio.z0) for k in range(n_)]
+        for x, z in patio.posts:
+            w.fill(x, foot, z, x, low - 1, z, patio.post)
+        return low
+    if patio.inset:                                     # two posts, in from the ends
+        patio.posts = [(box.x0 + patio.inset, patio.z0), (box.x1 - patio.inset, patio.z0)]
         for x, z in patio.posts:
             w.fill(x, foot, z, x, low - 1, z, patio.post)
         return low

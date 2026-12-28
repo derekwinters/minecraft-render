@@ -1,74 +1,71 @@
-"""The large bank written in Mason (scenes/greymantle/bank/bank_large.mason):
-the form of the Python large bank (bank/bank_large_kit.py), which is not
-changed.
-
-Shared blocks in the plot frame from the walking level up (Mason's y 0 is
-the Python's GROUND, Y 93): 5378 of 6228 cells (0.86) hold a block in
-both, 3549 the same block (3397 the same before Greymantle 74 put its
-barred windows between the columns, its slits in the towers and their
-trim where the Python's are; 5378 of 6218, 3399 the same, before the ladder
-moved out of the back-left tower into the hall; 4838 of 5966 cells, 3118
-the same, before step 115's solid towers; 2795 before step 107's quoins, 2966 before step
-108's column ends, cornice and entablature band; 4752 cells and 3032 the
-same before step 111's stone brick copings on the parapets and merlons). Its body,
-attic, four towers (2 out at the front, 1 at the sides and back), six
-columns with their entablature and the towers' quoins every other row land
-cell for cell; not written: the column bases, capitals and cornice, the
-slits and barred windows, the buttresses on the back and the rooms.
-The Python's back-left tower is hollow from the ground floor to the vault
-floor round its spiral stair (solid above), the other three solid but
-for their rooms; all four stay solid here: a box has one tower line, and
-the back-left one hollow (to its top, a floor at each storey, as Mason
-builds it) shares fewer, 5282 of 6126 cells (0.86), 3343 the same.
+"""The large bank (scenes/greymantle/bank/bank_large.mason.yaml): a long
+stone block on a deepslate brick podium across two plots, an attic
+strongroom over the middle, a 5 x 5 tower at every corner (the back left
+one the spiral stair, the others with rooms upstairs), buttresses at the
+back, a six-column colonnade; the six-teller hall, the counting room and
+storage, the vault behind a 2-thick wall, the strongroom with the beacon.
+y 0 the walking level (Y 93), the plot frame.
 
     python -m pytest -q tests/test_mason_bank_large.py
 """
 import os
 import sys
 import unittest
+from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-KIT = os.path.join(ROOT, 'scenes', 'greymantle', 'bank')
+STYLE = os.path.join(ROOT, 'scenes', 'greymantle')
 sys.path.insert(0, ROOT)
-sys.path.insert(0, KIT)
 
-import bank_large_kit as K                               # noqa: E402
 from blockrender.mason import compile_file              # noqa: E402
 
-G = K.GROUND
+BOX = (3, 28, 4, 12)          # ESTIMATE: the body's walls x 3..28, z 4..12
+BLOCKS = 6422                 # COUNT: every block the file builds, the plots' ground too
+BUTTRESS_X = (9, 13, 18, 22)  # ESTIMATE: against the back wall (z 13)
+VAULT_PIER = (10, 15, 8)      # ESTIMATE: the vault door's pier in the wall's far leaf
 
 
 class MasonBankLarge(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.b = compile_file(os.path.join(KIT, 'bank_large.mason'))
-        cls.py, _ = K.build()
+        cls.b = compile_file(os.path.join(STYLE, 'bank', 'bank_large.mason.yaml'))
+        cls.names = Counter(blk.name for _, blk in cls.b.world.items())
 
-    def test_the_body_and_attic(self):
+    def test_the_plots_and_the_storeys(self):
         x = self.b.box
-        self.assertEqual((x.x0, x.x1, x.z0, x.z1), (K.X0, K.X1, K.Z0, K.Z1))
-        attic = x.storey_box(3)
-        self.assertEqual((attic.x0, attic.x1, attic.z0, attic.z1), (*K.ATTIC_X, K.Z0, K.Z1))
-        self.assertEqual([x.storey_base(i) + G for i in range(1, 4)], [K.F1, K.F2, K.F3])
-        self.assertEqual(x.top + G, K.ATTIC_ROOF - 1)
+        self.assertEqual((self.b.site.width, self.b.site.depth), (32, 16))
+        self.assertEqual((x.x0, x.x1, x.z0, x.z1), BOX)
+        self.assertEqual(x.storeys, 4)
+        self.assertEqual(len(list(self.b.world.items())), BLOCKS)
 
-    def test_the_towers(self):
-        mine = sorted((t.x0, t.x1, t.z0, t.z1) for t in self.b.tower.boxes)
-        self.assertEqual(mine, sorted(K.tower_box(k) for k in K.TOWERS))
-        self.assertEqual(self.b.tower.boxes[0].top + G, K.TOWER_TOP)
+    def test_three_block_lines(self):
+        self.assertEqual(len(self.b.set_blocks), 3)                       # the porch lanterns, the attic panel
 
-    def test_the_colonnade(self):
-        self.assertEqual([x for x, _ in self.b.patio.posts], list(K.COLUMNS))
-        self.assertEqual({z for _, z in self.b.patio.posts}, {K.COL_Z})
-        self.assertEqual(self.b.patio.roof_y[0] + G, K.ENTABLATURE_Y)
-        for x in K.COLUMNS:
-            self.assertEqual(self.b.world.get(x, 5, K.COL_Z).name, self.py.get(x, G + 5, K.COL_Z).name)
+    def test_the_buttresses(self):
+        w = self.b.world
+        for x in BUTTRESS_X:
+            self.assertEqual(w.get(x, 0, 13).name, 'deepslate_bricks')    # the foot
+            self.assertEqual(w.get(x, 19, 13).name, 'stone_brick_stairs')  # the cap
 
-    def test_shared_cells(self):
-        a = {(x, y - G, z) for (x, y, z), v in self.py.items() if y >= G}
-        m = {k for k, v in self.b.world.items() if k[1] >= 0}
-        self.assertGreater(len(a & m) / len(a | m), 0.75)
+    def test_the_door_head_and_its_lintel(self):
+        w = self.b.world
+        self.assertEqual(w.get(15, 3, 4).name, 'chiseled_stone_bricks')
+        self.assertEqual(w.get(15, 4, 4).name, 'polished_andesite')
+
+    def test_the_tellers_and_the_vault(self):
+        self.assertEqual(self.names['villager'], 6)
+        self.assertEqual(self.b.world.get(*VAULT_PIER).name, 'iron_block')
+        self.assertEqual(self.names['iron_door'], 4)
+        self.assertEqual(self.names['beacon'], 1)
+        self.assertEqual(self.names['armor_stand'], 2)                    # the guard room's and the strongroom's
+
+    def test_the_stair_tower(self):
+        w = self.b.world
+        treads = [p for p, blk in w.items() if blk.name == 'stone_brick_stairs' and 2 <= p[0] <= 6 and 9 <= p[2] <= 13
+                  and 1 <= p[1] <= 14]
+        self.assertEqual(len(treads), 14)                                 # up to the vault floor
+        self.assertEqual(w.get(6, 0, 11).name, 'polished_andesite')       # its doorway's sill, the plain floor
 
 
 if __name__ == '__main__':

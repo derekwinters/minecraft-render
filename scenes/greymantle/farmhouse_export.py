@@ -1,6 +1,6 @@
 """The farmhouse (buildings/farmhouse.json, form farmhouse_keeper) as 3D files in the
 world's coordinates: Litematica, structure .nbt, HTML viewer, OBJ and a placement
-note, like the other plot buildings (armory_export.py, module_export.py), plus a README.
+note, like the other plot buildings (module_export.py), plus a README.
 
     python scenes/greymantle/farmhouse_export.py [OUT_DIR] [--chunk CX CZ]
 

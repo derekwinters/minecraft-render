@@ -3,9 +3,9 @@
 Each greymantle module written in Mason has a sidecar (<stem>.mason.toml)
 whose `[compare]` table names one of these functions:
 
-    python -m blockrender.mason build scenes/greymantle/bank/bank_small.mason
+    python -m blockrender.mason build scenes/greymantle/barracks/barracks.mason
 
-then draws out/bank_small_mason_compare.png: the World the function returns
+then draws out/barracks_mason_compare.png: the World the function returns
 (the Python building on its own plot, its walking level at y 0, like the
 Mason site) on the left, the Mason building on the right, same camera.
 The comparison is an optional extra: the Mason pictures need no Python.
@@ -58,25 +58,6 @@ def _ward(bid, **m):
     b.form.build(Canvas(w, (0, 0, 0), 0, b.roles), dict(b.m, **m), wd.style.p)
     wd.style.weather(w)
     return w
-
-
-def armory():
-    """The plain variant, turned round so its door is at the front."""
-    _path('armory')
-    import armory_export as A
-    from castlekit.canvas import Canvas
-    wd = A.design_ward()
-    b = wd.building(A.BID, variant='plain')
-    w = World()
-    b.form.build(Canvas(w, (PLOT - 1, 0, PLOT - 1), 0, b.roles, axes=(-1, 0, 0, -1)), b.m, wd.style.p)
-    wd.style.weather(w)
-    return _grassed(w)
-
-
-def bank_small():
-    _path('bank')
-    import bank_small_kit as K
-    return _moved(K.build()[0], -K.GROUND)
 
 
 def lava_house():
@@ -284,13 +265,6 @@ def barracks():
     """The barracks (barracks_kit.py) on its two plots, the lane's walking level at y 0."""
     _path('barracks')
     import barracks_kit as K
-    return _moved(K.build()[0], -K.GROUND, K.GROUND - 1)
-
-
-def bank_large():
-    """The large bank (bank_large_kit.py) on its two plots, the walking level at y 0."""
-    _path('bank')
-    import bank_large_kit as K
     return _moved(K.build()[0], -K.GROUND, K.GROUND - 1)
 
 

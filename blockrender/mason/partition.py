@@ -20,6 +20,22 @@ right instead, on the third row from the inside of the front wall.
   a timber frame's posts stand at its inner walls.
 - `spruce doors at 1, 4 and 6 from left` opens a doorway at each, a door
   of that wood hung in each (`doorways at ...` leaves them open).
+- `vault door 4 from left, entered from the back` (a wall from the front;
+  `from front` for one from the left) sets a strongroom's door in it
+  instead of a doorway: two iron doors either side of a pier of iron
+  blocks 2 high, an iron lintel over the three, polished diorite jambs a
+  block out either side (`deepslate jambs` names another) and over them;
+  the lock a lever on the pier's face on the side it is entered from (the
+  pier powers both doors), a stone button on its face inside to let you
+  out. In a wall `2 thick` the door is in its far leaf, the one on the
+  side it is not entered from, and the near leaf has a recess 3 wide and
+  2 high in front of it.
+- `2 thick` makes the wall that many blocks thick, the next ones to the
+  right (or back).
+- `floored beyond with polished deepslate` lays that block in the floor's
+  row on the far side of the wall (from where a vault door is entered;
+  else to the right or back): under the room there, the tower rooms
+  there, and the recess; not under a tower's doorway.
 - A block on the line is the wall's; else the storey's walls' block.
 
 A partition is said once a line, as many lines as it takes
@@ -48,6 +64,11 @@ class Partition:
     span: tuple = ()       # (a, b): from a to b along it (from the front, or the left), inclusive; () the whole room
     posts: str = ''        # 'posts at its ends': the outside wall's column where it meets one, of this block ('post': the walls' posts')
     more: tuple = ()       # more doorways along it, as `doorway` counts ('doors at 1, 4 and 6 from left')
+    vault: int | None = None   # a strongroom's door, its pier this far along it (as `doorway` counts); None none
+    vault_from: str = 'back'   # the side it is entered from: 'back' or 'front' (a wall from the front), 'left' or 'right'
+    vault_jambs: str = 'polished_diorite'
+    thick: int = 1         # blocks thick, the next ones to the right (or back)
+    beyond: str = ''       # the floor's block on the far side; '' as built
     cells: list = field(default_factory=list)   # (x, y, z) of each block, once built
     opening: list = field(default_factory=list)  # (x, y, z) of the doorway's two cells, once built
 
@@ -58,7 +79,25 @@ def read_partition(src, n, value):
     door, whole, storeys, block, span, more, posts = '', False, (0,), [], None, (), ''
     value = re.sub(r'\b(doors?|doorways?) at ((?:\d+(?:, | and ))*\d+)',
                    lambda m: m[1] + ' at ' + '+'.join(re.findall(r'[0-9]+', m[2])), value)
+    vault, vault_from, jambs, thick, beyond = None, '', '', 1, ''
     for p in _phrases(value):
+        if m := re.fullmatch(r'(\d+)(?: blocks?)? thick', p):
+            thick = int(m[1])
+            continue
+        if m := re.fullmatch(r'floored (?:beyond|behind|past) (?:it )?(?:with|in|of) (.+)', p):
+            beyond = _block(src, n, m[1])
+            continue
+        if m := re.fullmatch(r'(?:an? )?vault door(?: (\d+)(?: blocks?)? from (?:the )?(left|front))?', p):
+            if not m[1]:
+                _err(src, n, "say where along the wall the vault door's pier stands, like 'vault door 4 from left'")
+            vault = (int(m[1]), m[2])
+            continue
+        if m := re.fullmatch(r'entered from the (back|front|left|right)', p):
+            vault_from = m[1]
+            continue
+        if m := re.fullmatch(r'(?:with )?(.+?) jambs', p):
+            jambs = _block(src, n, m[1])
+            continue
         if m := re.fullmatch(r'(?:(.+?) )?(doors|doorways|door|doorway) at ([\d+]+)(?: blocks?)? from (?:the )?(left|front)', p):
             got = [int(v) for v in m[3].split('+')]
             doorway, more = (got[0], m[4]), tuple(got[1:])
@@ -107,8 +146,27 @@ def read_partition(src, n, value):
         _err(src, n, f"a partition {at} from {'left' if across == 'x' else 'front'} runs from the "
                      f"{'front' if across == 'x' else 'left'}: say how far along it that way, like "
                      f"'0 to 3 from {'front' if across == 'x' else 'left'}'")
-    return Partition(across, at, doorway[0] if doorway else None, door, whole, storeys,
-                     _block(src, n, block[0]) if block else '', span[:2] if span else (), posts, more)
+    if (vault_from or jambs) and not vault:
+        _err(src, n, "where a door is entered from and its jambs go with a vault door, like 'partition: 4 from "
+                     "front, vault door 4 from left, entered from the back'")
+    if vault and (doorway or door or more):
+        _err(src, n, "a vault door is the way through the wall: leave out the doorway")
+    if vault and vault[1] == ('left' if across == 'x' else 'front'):
+        _err(src, n, f"the vault door is along the wall: a partition {at} from {'left' if across == 'x' else 'front'} "
+                     f"takes it from the {'front' if across == 'x' else 'left'}")
+    sides = ('front', 'back') if across == 'z' else ('left', 'right')
+    if vault and vault_from and vault_from not in sides:
+        _err(src, n, f"a partition {at} from {'left' if across == 'x' else 'front'} is entered from the "
+                     f"{sides[0]} or the {sides[1]}")
+    out = Partition(across, at, doorway[0] if doorway else None, door, whole or bool(vault), storeys,
+                    _block(src, n, block[0]) if block else '', span[:2] if span else (), posts, more)
+    if thick < 1 or thick > 3:
+        _err(src, n, f"'{thick} thick': a partition is 1 to 3 blocks thick")
+    out.thick, out.beyond = thick, beyond
+    if vault:
+        out.vault, out.vault_from = vault[0], vault_from or sides[1]
+        out.vault_jambs = jambs or out.vault_jambs
+    return out
 
 
 LOFT_ROWS = 8          # the rows a loft's partition may rise, up to the roof over it
@@ -154,9 +212,11 @@ def build_partitions(w, box, parts, door_block, keep_clear, fail):
             if any(not run[0] <= g <= run[1] for g in gaps):
                 fail(key, f"the doorway is past the end of the wall: it is {run[1] - run[0] + 1} long")
             block = p.block or box.walls_of(s)
-            for u in range(run[0], run[1] + 1):
-                x, z = (fixed, u) if p.across == 'x' else (u, fixed)
+            for u, leaf in ((u, leaf) for leaf in range(p.thick) for u in range(run[0], run[1] + 1)):
+                x, z = (fixed + leaf, u) if p.across == 'x' else (u, fixed + leaf)
                 for y in range(y0, y0 + rows):
+                    if leaf and u in gaps and y < y0 + 2:
+                        continue
                     if u in gaps and y < y0 + 2:
                         p.opening.append((x, y, z))
                         continue
@@ -170,6 +230,22 @@ def build_partitions(w, box, parts, door_block, keep_clear, fail):
                         fail(key, f"it stands on the block {clear[(x, z)]} keeps clear (x = {x}, z = {z}): move it")
                     w.put(x, y, z, block)
                     p.cells.append((x, y, z))
+            near = p.vault_from in ('back', 'right') if p.vault is not None else False   # the leaf entered from
+            far = fixed + (0 if near else p.thick - 1)   # the far leaf: the vault door's
+            if p.vault is not None:                     # the strongroom's door, its lock and its way out
+                pier = run[0] + p.vault
+                for leaf in range(p.thick):             # a recess in front of it through the near leaves
+                    if fixed + leaf == far:
+                        continue
+                    for du in (-1, 0, 1):
+                        for dy in (0, 1):
+                            c = (fixed + leaf, y0 + dy, pier + du) if p.across == 'x' else (pier + du, y0 + dy, fixed + leaf)
+                            w.remove(*c)
+                            if dy == 0 and p.beyond:
+                                w.put(c[0], y0 - 1, c[2], p.beyond)
+                vault_door(w, p, pier, far, y0, fail, key)
+            if p.beyond:                                # the far side's floor
+                floor_beyond(w, box, p, s, far, near, y0, (x0, x1, z0, z1))
             if p.posts:                                 # a post in the outside wall at each end it meets
                 post = box.posts or box.corners if p.posts == 'post' else p.posts
                 wall = box.walls_of(s)
@@ -194,12 +270,58 @@ def build_partitions(w, box, parts, door_block, keep_clear, fail):
     return [(key, p) for key, p in parts]
 
 
-def doorway_clear(parts):
-    """[(what, (x, z))]: the block either side of each ground-storey doorway,
-    which furniture keeps clear of."""
+def floor_beyond(w, box, p, s, far, near, y, room):
+    """Partition p's `floored beyond`: the floor's row (y - 1) past its far
+    leaf (`near`: entered from the right or back, so the far side is the
+    left or front), under the room's open
+    cells (air or a stair over them) and the storey's tower rooms."""
+    x0, x1, z0, z1 = room
+    past = (lambda a: a < far) if near else (lambda a: a > far)
+    cells = {(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)}
+    for (_, storey), (a0, a1, b0, b1) in box.tower_rooms.items():
+        if storey == s:
+            cells |= {(x, z) for x in range(a0, a1 + 1) for z in range(b0, b1 + 1)}
+    for x, z in sorted(cells):
+        if not past(x if p.across == 'x' else z) or (x, z) in box.unlined or w.get(x, y - 1, z) is None:
+            continue
+        over = w.get(x, y, z)
+        if over is None or over.name.endswith('_stairs'):
+            w.put(x, y - 1, z, p.beyond)
+
+
+def vault_door(w, p, pier, fixed, y, fail, key):
+    """The vault door in partition p at `pier` along it (its wall at
+    `fixed`), its floor y."""
+    along_x = p.across == 'z'
+    k = 1 if p.vault_from in ('back', 'right') else -1     # the way out to the side it is entered from
+
+    def at(u, dy, d=0):
+        return (u, y + dy, fixed + d) if along_x else (fixed + d, y + dy, u)
+    if not all(w.get(*at(pier + du, dy)) is not None for du in (-2, 2) for dy in (0, 1, 2)):
+        fail(key, "the vault door is 5 wide with its jambs: move it in from the ends of the wall")
+    outside = ('+' if k > 0 else '-') + ('z' if along_x else 'x')
+    inside = ('-' if k > 0 else '+') + ('z' if along_x else 'x')
+    for du, hinge in ((-1, 'left'), (1, 'right')):
+        w.remove(*at(pier + du, 1))
+        w.door(*at(pier + du, 0), 'iron_door', facing=outside, hinge=hinge)
+    for dy in (0, 1):
+        w.put(*at(pier, dy), 'iron_block')
+        w.put(*at(pier - 2, dy), p.vault_jambs)
+        w.put(*at(pier + 2, dy), p.vault_jambs)
+    for du in (-2, -1, 0, 1, 2):
+        w.put(*at(pier + du, 2), p.vault_jambs if abs(du) == 2 else 'iron_block')
+    w.put(*at(pier, 1, k), 'lever', wall=inside)        # the lock, on the pier's face outside
+    w.put(*at(pier, 1, -k), 'stone_button', facing=outside)   # inside: the way out
+
+
+def doorway_clear(parts, base=None):
+    """[(what, (x, z))]: the block either side of each ground-storey doorway
+    (its floor at `base`), which furniture keeps clear of."""
     out = []
     for _, p in parts:
         for x, y, z in p.opening[::2]:
+            if base is not None and y != base:
+                continue
             dx, dz = (1, 0) if p.across == 'x' else (0, 1)
             out += [('beside a doorway', (x - dx, z - dz)), ('beside a doorway', (x + dx, z + dz))]
     return out

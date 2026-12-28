@@ -1,8 +1,7 @@
-"""The barracks, the large bank, the path and the gate court written in
-Mason, beside their Python originals (mason_compare.py builds each,
-unchanged), and what their pictures needed: the ladder clear of a tower
-standing out, a parapet's label on the top tier, the outside stairs
-counted a flight a side, and a label for each path.
+"""The barracks, the path and the gate court written in Mason, beside
+their Python originals (mason_compare.py builds each, unchanged), and what
+their pictures needed: a parapet's label on the top tier, the outside
+stairs counted a flight a side, and a label for each path.
 
     python -m pytest -q tests/test_mason_town_compare.py
 """
@@ -22,7 +21,6 @@ from blockrender.mason.labels import labels, label_word   # noqa: E402
 
 FILES = {                                               # compare function: (file, least share of Mason in the Python)
     'barracks': ('barracks/barracks.mason', 0.95),
-    'bank_large': ('bank/bank_large.mason', 0.94),   # 0.944 since step 115's solid towers: the Python's back-left tower is hollow
     'path': ('path/path.mason', 0.95),
     'gate_court': ('gate_court.mason', 0.95),
 }
@@ -54,12 +52,6 @@ class MasonTownCompare(unittest.TestCase):
         _, py, _ = self.got['gate_court']
         names = {blk.name for (x, y, z), blk in py.items() if y == -1}
         self.assertTrue({'gravel', 'dirt_path', 'grass_block'} <= names)
-
-    def test_the_ladder_clear_of_the_towers(self):
-        b = self.got['bank_large'][0]
-        self.assertTrue(all(b.world.get(*c).name == 'ladder' for c in b.ladder))
-        for t in b.tower.boxes:
-            self.assertFalse(any(t.x0 <= x <= t.x1 and t.z0 <= z <= t.z1 for x, _, z in b.ladder))
 
     def test_the_parapet_label_on_the_top_tier(self):
         b = self.got['barracks'][0]

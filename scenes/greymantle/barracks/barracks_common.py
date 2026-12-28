@@ -2,7 +2,7 @@
 helpers, the walk check and the stair checks).
 
 Style-specific code for the barracks module only; nothing in castlekit
-changes. Copied and trimmed from the terrace bank concept's bank_common.py
+changes. Trimmed from the terrace bank concept's shared constants
 (the stepped-terrace massing this module re-purposes), so the barracks does
 not depend on the bank folder.
 

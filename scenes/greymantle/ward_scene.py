@@ -10,10 +10,15 @@ style): scenes/jarngard/ward1_scene.py, which reuses the label helpers here.
     out/ward_farmhouse_iso.png the farmhouse cottage on its ward plot
     out/stable_context.png     the stable in its row along the front curtain, with the curtain,
                                the NW corner tower and the gatehouse
+    out/armory_plain_context.png, out/armory_textured_context.png
+                               the armory on its last planned plot (3, 0) beside the east
+                               curtain (not placed in ward 1: the stonemason holds that plot)
+    out/armory_3d/armory_with_curtain.*, out/armory_textured_3d/armory_textured_with_curtain.*
+                               the armory with the curtain and towers alongside, as 3D files
     out/ward_ring_iso.png      the curtain (with the ward file's field-face variant), the corner
                                and seam towers and the gatehouse
 
-The kitchen house, the farmhouse cottage, the stable and the food farm are Mason files the
+The kitchen house, the farmhouse cottage, the stable, the food farm and the armory are Mason files the
 ward stamps on their plots (placement key "mason"). Every number comes from the data files;
 the constants here only say what to show.
 """
@@ -24,7 +29,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
-from blockrender import render, iso, Style             # noqa: E402
+from blockrender import World, render, iso, Style      # noqa: E402
+from blockrender.export import export                  # noqa: E402
 from castlekit import Ward                             # noqa: E402
 from castlekit import handed as H                      # noqa: E402
 from castlekit.handed import L                         # noqa: E402  label points mirrored
@@ -36,6 +42,13 @@ CLOSE_SCALE = 30            # ESTIMATE (view only): px per block, single-plot cl
 RING_SCALE = 16             # ESTIMATE (view only): px per block, ring view
 CONTEXT_SCALE = 24          # ESTIMATE (view only): px per block, the stable's context view
 CONTEXT_YAW = 35            # ESTIMATE (view only): turn toward the front face
+ARMORY_SCALE = 30           # ESTIMATE (view only): px per block, the armory's context views
+# The armory is not placed in ward 1 (USER, Dec 2026: the stonemason took the front-east corner
+# plot (3, 0) it was planned for); its context views show it there, turned to face the court,
+# in a copy of the ward with the stonemason left out: a design frame, not a placement.
+ARMORY_SPOT = {"id": "armory", "plots": [[3, 0]], "standalone": True, "turn": 2}
+ARMORY_REACH = 6            # ESTIMATE (view only): ring blocks this far round the plot, in the views and files
+ARMORY_FILES = (('plain', 'armory/armory.mason.yaml'), ('textured', 'armory/armory_textured.variant.toml'))
 CLOSE_UPS = (               # (placement id, file stem, title): plot buildings with no scene of their own
     ('kitchen', 'ward_kitchen', 'Kitchen house'),
     ('tall', 'ward_tall', 'Tall tower house'),
@@ -122,6 +135,67 @@ def main():
     render(H.world(cw), iso('back-left', yaw=CONTEXT_YAW), f'{OUT}/stable_context.png', labels=ctx,
            title='Stable range (3 stalls) + open paddock: in its row along the front curtain (from the south-east)',
            note=f'{wd.summary()}; plots {plots(wd, "stable")}', scale=CONTEXT_SCALE, style=st, compass=rose)
+
+    # -------------------------------------------------- the armory on its last planned spot
+    for variant, path in ARMORY_FILES:
+        aw, cw, cown = armory_ward(path, ring_ids)
+        ax0, ax1, az0, az1 = aw.module_box('armory')
+        reach = ARMORY_REACH
+        export_with_curtain(aw, cw, cown, ring_ids, variant, path, OUT)
+        cw.blocks = {p: b for p, b in cw.blocks.items()
+                     if ax0 - reach <= p[0] <= ax1 + reach and az0 - reach <= p[2] <= az1 + reach}
+        g = aw.g
+        ctx = [L('Armory and smithy (plot (3, 0), last planned spot: not placed)',
+                 centre(_box(cown['armory']), top(cown, 'armory')), 'right'),
+               L('Curtain wall, east run', (aw.ring[1] - 1.5, g + 3.5, az0 + 10.5), 'left'),
+               L('NE corner tower', (aw.ring[1] - 3.5, g + 9.5, aw.ring[2] + 3.5), 'left')]
+        render(H.world(cw), iso('back-right', yaw=CONTEXT_YAW), f'{OUT}/armory_{variant}_context.png', labels=ctx,
+               title=f'Armory and smithy, {variant} walls: beside the curtain wall',
+               note=f'{aw.summary()}; plot (3, 0), last planned spot (not placed in ward 1 for now)',
+               scale=ARMORY_SCALE, style=st, compass=rose)
+
+
+def armory_ward(path, ring_ids=None):
+    """(ward, world, own): a copy of the ward with the Mason armory at `path` (relative to
+    this folder) stamped on ARMORY_SPOT, whatever holds that plot left out, built with the
+    ring, the pads and the curtain."""
+    aw = Ward(WARD)
+    spot = {tuple(q) for q in ARMORY_SPOT['plots']}
+    keep = [b for b in aw.data['buildings'] if not ({tuple(q) for q in b.get('plots', ())} & spot)]
+    aw.data = dict(aw.data, buildings=keep + [dict(ARMORY_SPOT, mason=path)])
+    aw.placements = {b['id']: b for b in aw.data['buildings']}
+    if ring_ids is None:
+        ring_ids = [p['id'] for p in aw.data['buildings'] if aw.kind_of(p['id']) != 'plot']
+    w, own, _, _ = aw.build(ids=ring_ids + ['armory'], pads=True, curtain=True)
+    return aw, w, own
+
+
+def export_with_curtain(wd, w, own, ring_ids, variant, path, out_dir=OUT):
+    """out/<stem>_3d/<stem>_with_curtain.*: the armory and its plot's pad layer (less any
+    column the curtain stands in) plus the curtain and towers within ARMORY_REACH, in the
+    ward's world coordinates, for pasting with the wall alongside."""
+    stem = 'armory' if variant == 'plain' else f'armory_{variant}'
+    x0, x1, z0, z1 = wd.module_box('armory')
+    ring = set(own.get('curtain', ()))
+    for k in ring_ids:
+        ring |= own.get(k, set())
+    cols = {(x, z) for x, _, z in ring}
+    g = wd.g
+    mine = set(own['armory']) | {p for p in own.get('pads', ()) if p[1] == g - 1 and x0 <= p[0] <= x1
+                                 and z0 <= p[2] <= z1 and (p[0], p[2]) not in cols}
+    r = ARMORY_REACH
+    ctx = {p for p in ring if x0 - r <= p[0] <= x1 + r and z0 - r <= p[2] <= z1 + r
+           and p not in own.get('gatehouse', ())}
+    part = World()
+    part.blocks = {p: w.blocks[p] for p in mine | ctx if p in w.blocks}
+    title = f'Armory and smithy ({variant} walls) with the curtain'
+    out = os.path.join(out_dir, f'{stem}_3d')
+    os.makedirs(out, exist_ok=True)
+    return export(part, os.path.join(out, f'{stem}_with_curtain'), ('litematic', 'nbt', 'html'),
+           placement=wd.placement(), name=f'{stem}_with_curtain', title=title,
+           note=f'{title}: {path} on plot (3, 0), its last planned spot (not placed in ward 1), '
+                f'{wd.summary()}; the curtain and towers within {r} blocks alongside for context.',
+           quiet=True)
 
 
 def _box(pts):

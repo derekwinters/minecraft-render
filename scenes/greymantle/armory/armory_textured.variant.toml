@@ -1,0 +1,23 @@
+# The armory with textured walls: the same building (armory.mason.yaml)
+# dressed outside, every other line its own. Corbelled eaves: the roof
+# overhangs the front and back walls on a course of stone brick corbels;
+# a cobblestone plinth along the back and the two end walls; two buttresses
+# on each end wall, on the plinth. Sources: the design's (styles/
+# greymantle.json, forms.armory.options.armory_smithy, the features
+# corbelled_eaves, plinth and buttresses).
+of = "armory.mason.yaml"
+title = "Armory and smithy, textured walls"
+name = "armory_textured"
+
+[house]                        # the house's lines, said again
+roof = "gable, not steep, flush at the sides, full ridge, eaves on stone brick corbels"
+plinth = "cobblestone, at the back and sides"
+buttresses = "2 high, at 2 and 6 from the front, on the sides"
+
+[files]                        # the pictures' file names on the module page
+iso = "armory_textured_iso_ward"
+rear = "armory_textured_iso_field"
+front = "armory_textured_elevation"
+plan_ground = "armory_textured_plan"
+cutaway_ground = "armory_textured_cutaway"
+section = "armory_textured_section"

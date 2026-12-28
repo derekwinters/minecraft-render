@@ -73,15 +73,15 @@ readme = "LOGGING_HUT.md"
 id = "armory"
 title = "Armory and smithy"
 summary = "..."
-scene = ["armory_spec.py", { path = "armory_export.py", args = ["--all"] }]
+scene = ["armory/armory.mason.yaml", "armory/armory_textured.variant.toml", "ward_scene.py"]
 outputs = ["out/armory_*.png"]
-exports = [{ glob = "out/armory_3d/plain/armory.litematic", caption = "Litematica schematic" }]
+exports = [{ glob = "out/armory_3d/armory.litematic", caption = "Litematica schematic" }]
 
 [[module.variants]]                 # belongs to the armory above
 id = "textured"
 title = "Textured walls"
 outputs = ["out/armory_textured_*.png"]
-exports = ["out/armory_3d/textured/armory.litematic"]
+exports = ["out/armory_textured_3d/armory_textured.litematic"]
 ```
 
 A city in that style:
@@ -183,7 +183,7 @@ within a style, because each becomes the output folder
 `scene` is one entry or a list of entries. An entry is either:
 
 - a path string, `"logging_hut_scene.py"`, or
-- a table `{ path = "armory_export.py", args = ["--all"], env = { OUT = "out" } }`,
+- a table `{ path = "export.py", args = ["--all"], env = { OUT = "out" } }`,
   where `args` (list of strings) are command-line arguments and `env` (table of
   strings) are extra environment variables.
 
