@@ -20,24 +20,6 @@ hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
 
 [[render]]
-id = "lava-house-mason"
-title = "Lava house in Mason (the fifth greymantle module in the Mason language)"
-scene = "lava_house/lava_house.mason"
-outputs = [
-  { glob = "out/lava_house_mason_iso.png", caption = "The Mason lava house; each label a caption from its line of lava_house.mason" },
-  { glob = "out/lava_house_mason_rear.png", caption = "From behind" },
-  { glob = "out/lava_house_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/lava_house_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/lava_house_mason_compare.png", caption = "The Python lava house in its own frame, door at the front (left), and the same form written in Mason, lava_house.mason (right): footprint, weathered stone walls on a cobblestone foot, the upper slab and roof deck 2 thick, the diorite band on the slab and the deepslate eaves course, iron double door, iron-bar windows, the flush hipped slate roof, the heat-vent stack at the back; no cauldrons, lava, viewing holes, smelting hall or vent cap yet" },
-]
-exports = [
-  { glob = "out/lava_house_mason_3d/lava_house_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/lava_house_mason_3d/lava_house_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/lava_house_mason_3d/lava_house_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/lava_house_mason_3d/lava_house_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "stonemason-mason"
 title = "Stonemason in Mason (the eleventh greymantle module in the Mason language)"
 scene = "stonemason/stonemason.mason"
@@ -490,11 +472,11 @@ exports = [
 id = "lava-house"
 title = "Lava house"
 summary = "The castle's infinite lava supply: 20 cauldrons under dripstone, a smelting hall and a heat-vent stack, plot (3, 1)."
-scene = ["lava_house_spec.py", "lava_house_export.py"]
+scene = ["lava_house/lava_house.mason.yaml", "ward_scene.py"]
 outputs = [
   { glob = "out/lava_house_iso_ward.png", caption = "From the ward side (west)" },
   { glob = "out/lava_house_iso_field.png", caption = "From the field side (east): the heat-vent stack" },
-  { glob = "out/lava_house_elevation.png", caption = "West elevation with world rulers" },
+  { glob = "out/lava_house_elevation.png", caption = "West elevation, the door side" },
   { glob = "out/lava_house_plan_ground.png", caption = "Ground floor plan" },
   { glob = "out/lava_house_plan_upper.png", caption = "Upper storey plan" },
   { glob = "out/lava_house_cutaway.png", caption = "Interior cutaway" },

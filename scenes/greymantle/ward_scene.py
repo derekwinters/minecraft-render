@@ -15,10 +15,13 @@ style): scenes/jarngard/ward1_scene.py, which reuses the label helpers here.
                                curtain (not placed in ward 1: the stonemason holds that plot)
     out/armory_3d/armory_with_curtain.*, out/armory_textured_3d/armory_textured_with_curtain.*
                                the armory with the curtain and towers alongside, as 3D files
+    out/lava_house_context.png the lava house on its plot beside the stonemason and the curtain
+    out/lava_house_3d/lava_house_with_curtain.*
+                               the lava house with the curtain and towers alongside, as 3D files
     out/ward_ring_iso.png      the curtain (with the ward file's field-face variant), the corner
                                and seam towers and the gatehouse
 
-The kitchen house, the farmhouse cottage, the stable, the food farm and the armory are Mason files the
+The kitchen house, the farmhouse cottage, the stable, the food farm, the lava house and the armory are Mason files the
 ward stamps on their plots (placement key "mason"). Every number comes from the data files;
 the constants here only say what to show.
 """
@@ -30,6 +33,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
 from blockrender import World, render, iso, Style      # noqa: E402
+from blockrender import L as WL                        # noqa: E402  labels on a view drawn as built (not mirrored)
 from blockrender.export import export                  # noqa: E402
 from castlekit import Ward                             # noqa: E402
 from castlekit import handed as H                      # noqa: E402
@@ -49,6 +53,10 @@ ARMORY_SCALE = 30           # ESTIMATE (view only): px per block, the armory's c
 ARMORY_SPOT = {"id": "armory", "plots": [[3, 0]], "standalone": True, "turn": 2}
 ARMORY_REACH = 6            # ESTIMATE (view only): ring blocks this far round the plot, in the views and files
 ARMORY_FILES = (('plain', 'armory/armory.mason.yaml'), ('textured', 'armory/armory_textured.variant.toml'))
+LAVA_REACH = 6              # ESTIMATE (view only): ring blocks this far round the lava house's plot, in its 3D files
+LAVA_SCALE = 30             # ESTIMATE (view only): px per block, the lava house's context view
+LAVA_YAW = 70               # ESTIMATE (view only): the context view from the west, the stonemason in front
+LAVA_NEIGHBOUR = 'stonemason'   # ward file: the plot across the lane in front of the lava house, (3, 0)
 CLOSE_UPS = (               # (placement id, file stem, title): plot buildings with no scene of their own
     ('kitchen', 'ward_kitchen', 'Kitchen house'),
     ('tall', 'ward_tall', 'Tall tower house'),
@@ -135,6 +143,9 @@ def main():
            title='Stable range (3 stalls) + open paddock: in its row along the front curtain (from the south-east)',
            note=f'{wd.summary()}; plots {plots(wd, "stable")}', scale=CONTEXT_SCALE, style=st, compass=rose)
 
+    # -------------------------------------------------- the lava house beside the stonemason and the curtain
+    lava_house(wd, ring_ids, st, OUT)
+
     # -------------------------------------------------- the armory on its last planned spot
     for variant, path in ARMORY_FILES:
         aw, cw, cown = armory_ward(path, ring_ids)
@@ -152,6 +163,63 @@ def main():
                title=f'Armory and smithy, {variant} walls: beside the curtain wall',
                note=f'{aw.summary()}; plot (3, 0), last planned spot (not placed in ward 1 for now)',
                scale=ARMORY_SCALE, style=st, compass=rose)
+
+
+def plot_text(wd, bid):
+    """'plot 3, 1 = chunk 168, -13' from the ward file."""
+    i, j = wd.placements[bid]['plots'][0]
+    x0, _, z0, _ = wd.module_box(bid)
+    X, Z = wd.xz(x0, z0)
+    return f'plot {i}, {j} = chunk {X // 16}, {Z // 16}'
+
+
+def lava_house(wd, ring_ids, st, out_dir=OUT):
+    """The lava house (a Mason file the ward stamps on plot (3, 1)): out/lava_house_context.png,
+    beside the stonemason across the lane and the curtain, drawn as built; and
+    out/lava_house_3d/lava_house_with_curtain.*: the house and its plot's pad layer (less any
+    column the curtain stands in) plus the curtain and towers within LAVA_REACH, in the ward's
+    world coordinates."""
+    bid, nb = 'lava_house', LAVA_NEIGHBOUR
+    w, own, _, _ = wd.build(ids=ring_ids + [nb, bid], pads=True, curtain=True)
+    g = wd.g
+    x0, x1, z0, z1 = wd.module_box(bid)
+    ring = set(own.get('curtain', ()))
+    for k in ring_ids:
+        ring |= own.get(k, set())
+    cols = {(x, z) for x, _, z in ring}
+    pads = own.get('pads', ())
+    mine = set(own[bid]) | {p for p in pads if p[1] == g - 1 and x0 <= p[0] <= x1 and z0 <= p[2] <= z1
+                            and (p[0], p[2]) not in cols}
+    r = LAVA_REACH
+    near = {p for p in ring if x0 - r <= p[0] <= x1 + r and z0 - r <= p[2] <= z1 + r
+            and p not in own.get('gatehouse', ())}
+    part = World()
+    part.blocks = {p: w.blocks[p] for p in mine | near if p in w.blocks}
+    title = 'Lava house (castle lava supply) with the curtain'
+    out = os.path.join(out_dir, 'lava_house_3d')
+    os.makedirs(out, exist_ok=True)
+    export(part, os.path.join(out, 'lava_house_with_curtain'), ('litematic', 'nbt', 'html'),
+           placement=wd.placement(), name='lava_house_with_curtain', title=title,
+           note=f'{title}: lava_house/lava_house.mason.yaml on {plot_text(wd, bid)}, {wd.summary()}; '
+                f'the curtain and towers within {r} blocks alongside for context.', quiet=True)
+    # the context view: both plots, their lanes, the curtain near them
+    tx0, tx1, tz0, tz1 = wd.module_box(nb)
+    cx0, cz0 = min(tx0, x0), min(tz0, z0)
+    lanes = {p for p in pads if p[1] == g - 1 and cx0 <= p[0] <= x0 + 15 and cz0 - 1 <= p[2] <= z0 + 15}
+    wall = {p for p in ring if cx0 - 2 <= p[0] <= x0 + 21 and cz0 - 8 <= p[2] <= z0 + 22}
+    view = World()
+    view.blocks = {p: w.blocks[p] for p in {p for p in own[nb] if p[1] >= g - 1} | set(own[bid]) | lanes | wall
+                   if p in w.blocks}
+    ntop = max(p[1] for p in own[nb] if tx0 + 2 <= p[0] <= tx1 - 2 and tz0 + 2 <= p[2] <= tz1 - 2)
+    ridge = max(p[1] for p in own[bid] if x0 + 6 <= p[0] <= x0 + 9 and z0 + 6 <= p[2] <= z0 + 9) + 1
+    labs = [WL(f'Lava house ({plot_text(wd, bid)})', (x0 + 7.5, ridge, z0 + 7.5), 'left'),
+            WL(f'Stonemason ({plot_text(wd, nb)})', (tx0 + 8, ntop - 1.0, tz0 + 8), 'right'),
+            WL('Curtain wall, right-hand run', (x0 + 16.5, g + 7.0, z0 - 1.0), 'left'),
+            WL('Lane between the stonemason and the lava house', (x0 - 0.5, g, z0 - 0.5), 'right')]
+    render(view, iso('back-left', yaw=LAVA_YAW), f'{out_dir}/lava_house_context.png', labels=labs,
+           title='Lava house: beside the stonemason and the curtain wall',
+           note=f'{wd.summary()}; {plot_text(wd, bid)}, {len(mine)} blocks with the pad layer',
+           scale=LAVA_SCALE, style=st, compass=wd.rose())
 
 
 def armory_ward(path, ring_ids=None):

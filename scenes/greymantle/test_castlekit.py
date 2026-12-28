@@ -594,8 +594,9 @@ class TestLayers(unittest.TestCase):
         # the lava supply (lava_house.md rev. 4 in the ward tooling): fits the plot's usable
         # area (nothing trimmed), 20 columns of cauldron / one pointed dripstone / root / lava
         # sealed on five sides, the form's own access and fire-safety checks pass, and the
-        # chimney is the ward's trapdoor ring round a campfire
-        wd = Ward('v10_ward')
+        # chimney is the ward's trapdoor ring round a campfire. The castlekit form, as the
+        # reference layout v10_vision places it (ward 1, v10_ward, stamps the Mason file)
+        wd = Ward('v10_vision')
         w, own, infos, blds = wd.build(ids=['lava_house'])
         info = infos['lava_house']
         ux0, ux1, uz0, uz1 = wd.usable_box('lava_house')
@@ -638,7 +639,7 @@ class TestLayers(unittest.TestCase):
 
     def test_lava_house_turns(self):
         # the same house turned any way keeps its 20 columns inside the plot
-        wd = Ward('v10_ward')
+        wd = Ward('v10_vision')
         for turn in range(4):
             b = wd.building('lava_house')
             b.m = dict(b.m, turn=turn)
@@ -656,7 +657,7 @@ class TestLayers(unittest.TestCase):
         # the portal room is an option: the default house is unchanged, the variant only adds
         # or replaces blocks at y >= 5 (upper slab top row and above), nothing of the lava
         # supply, the smelting hall or the stair is touched, and its own checks pass
-        wd = Ward('v10_ward')
+        wd = Ward('v10_vision')
         w0, _, i0, _ = wd.build(ids=['lava_house'])
         w1, _, i1, _ = wd.build(ids=['lava_house'], variants={'lava_house': 'portal_room'})
         self.assertIsNone(i0['lava_house']['portal'])
@@ -676,20 +677,6 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(names.count('nether_portal'), 6)
         self.assertEqual(names.count('lava'), 20)
         self.assertEqual(sum(1 for n in names if n in ('furnace', 'blast_furnace')), 4)
-
-    def test_lava_house_export_set(self):
-        import contextlib
-        import io
-        import tempfile
-        import lava_house_export as LE
-        wd = Ward('v10_ward')
-        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
-            res, res2, info, b = LE.export_all(wd, d)
-            names = set(os.listdir(d))
-            self.assertTrue({'lava_house.litematic', 'lava_house.nbt', 'lava_house_viewer.html',
-                             'lava_house.obj', 'lava_house_placement.txt', 'README.md'} <= names)
-            self.assertEqual(res['model'].min, (2688, 92, -208))   # plot (3, 1), chunk 168,-13 (Dec 2026)
-            self.assertFalse(res['model'].unmapped)
 
     def test_rearranged_plots(self):
         # USER (Dec 2026): fountain into the gate court, lava house to (3, 1), farmhouse to (3, 2)
@@ -943,8 +930,8 @@ class TestChimneyFire(unittest.TestCase):
 
     def test_whole_ward(self):
         on, off = self._pair(lambda: Ward('v10_ward').assemble()[0])
-        self._check(on, off, 2)                       # the tall tower house's stack and the lava house's vent (the
-                                                      # kitchen's fire is its Mason file's own)
+        self._check(on, off, 1)                       # the tall tower house's stack (the kitchen's fire and the
+                                                      # lava house's vent are their Mason files' own)
 
     def test_short_tower_house_and_hall(self):
         from check_identity import spec_alone

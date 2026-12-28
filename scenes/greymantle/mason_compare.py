@@ -60,11 +60,6 @@ def _ward(bid, **m):
     return w
 
 
-def lava_house():
-    """In its own frame (turn 0, the door at the front)."""
-    return _grassed(_ward('lava_house', turn=0))
-
-
 def logging_hut():
     """With its decor and weathering, turned round so its door is at the front."""
     _path('logging-hut')

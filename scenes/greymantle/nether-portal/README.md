@@ -3,9 +3,7 @@
 A standalone greymantle module on one 16 x 16 plot: a cross-gabled stone
 hall whose taller portal bay houses a working Nether portal on its main
 floor, and below it, under the whole plot, a storage vault for Nether
-materials, reached by a stair from the portal floor. It is separate from
-the lava house's "With the Nether portal room" variant (`portal_room.md`),
-which puts a 4 x 5 portal in the lava house's upper storey.
+materials, reached by a stair from the portal floor.
 
 `nether_portal.mason.yaml` describes it in Mason (the `portal hall:` kind
 with its `portal bay:`, `portal:`, `storage vault:`, `apron:` and

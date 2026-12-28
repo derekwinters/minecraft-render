@@ -2569,62 +2569,25 @@ hearth's floor and the trodden way to the woodpile.
 
 ## Toward greymantle: the lava house
 
-The fifth greymantle module written in Mason is the lava house,
-`scenes/greymantle/lava_house/lava_house.mason`, beside the Python lava
-house (castlekit's `cauldron_hall` form, its sizes in
-`styles/greymantle.json`; unchanged):
+The lava house module is written in Mason:
+`scenes/greymantle/lava_house/lava_house.mason.yaml`, a building of the
+`lava house:` kind with its `lava strips:`, `smelting hall:`, `heat vent:`
+and `dripstone:` lines (see [Words](#words)), in its own frame (the door at
+the front, y 0 the walking level). Ward 1 stamps it on plot (3, 1)
+(`"mason": "lava_house/lava_house.mason.yaml"` with `"turn": 3` in
+`wards/v10_ward.json`: the door faces west onto the lane, the vent stack
+stands on the curtain side). Its pictures are the module page's twelve,
+the sidecar's cuts in the ward's frame (`[placement] rotate = 3`), and its
+3D files go in `out/lava_house_3d/` at world Y (the sidecar's offset
+`[2688, 93, -192]`); `ward_scene.py` adds the with-curtain files and the
+plot-in-the-ward picture, as it does for the armory.
 
 ```
-theme: greymantle
-site: 1x1 chunks
-at: 2 from left, 2 from front
-box: 12 wide, 12 deep, 4 tall
-storeys: 2
-walls: polished diorite band at the upper floor, deepslate brick band at the top
-corners: stone bricks
-floor: stone bricks, dripstone block upstairs, 2 thick, stone bricks under the roof
-door: front, iron, 2 wide
-windows: iron bars, 2 tall, 2 on each side, 2 wide upstairs, 1 at the front upstairs, 1 at the back upstairs
-roof: hip, flush, not steep
-chimney: inside, back, stone bricks, 2 wide, capped, 1 above the ridge
+lava house: {wide: 12, deep: 12, storeys: {count: 2, rows: 6}, slabs: 2, door: {block: iron, tall: 3, at: 5}}
+lava strips: {rows: {wide: 2, at: [2, 8]}, long: 5, from: 1, cauldrons half full: yes}
+smelting hall: {furnaces: {kinds: [blast furnace, furnace, blast furnace, furnace], from: 2, row: 8}, chain at row: 9}
+heat vent: {wide: 2, at: {left: 5, row: 9}, up to row: 18, campfire in: pale oak}
 ```
-
-(the file adds a note on each line naming the Python measurement it
-follows). The Python draws the house in its own frame, its door at the
-low-z wall, then turns it on its plot (`turn` 3, the door to the west
-lane); the file is in that own frame, and the compare draws the Python
-house unturned. y = 0 is the walking level in both.
-`python -m blockrender.mason build scenes/greymantle/lava_house/lava_house.mason`
-renders it, with `out/lava_house_mason_compare.png` beside the Python
-lava house.
-
-What matches: the 12 x 12 hall at x 2..13, z 2..13; the theme's
-weathered stone bricks on a cobblestone foot, no corner posts, walls to
-y 11; the stone brick ground floor, the upper slab 2 thick (y 4..5, stone
-bricks under the dripstone gallery floor), the gallery walking at y 6,
-and the roof deck 2 thick (y 10..11) under the roof (step 79 and its
-refinement); a polished diorite band on both rows of the slab and the
-deepslate brick eaves course at y 11 (step 80, `deepslate brick band at
-the top`); the iron double
-door at x 7..8; iron-bar windows 2 tall in both side walls at z 5 and
-10 on the ground storey and in pairs upstairs (y 7..8), with one pair
-over the door; a flush 45 degree hipped slate roof, one ring a row from
-y 12, ridge y 17 (step 56); the 2-wide stone vent stack at x 7..8 at the
-back, through the roof, to y 18 (a row over the ridge) with its cap on
-y 19 (step 57); the way up at x 3, z 12, the Python stair's foot.
-
-What differs, or the Python lava house has that Mason can't say yet:
-
-| Missing | Suggested Mason |
-|---|---|
-| The roof deck closed but for the vent's grate; Mason's ladder climbs through it into the roof | `floor: ..., under the roof, closed` if wanted |
-| The vent stack a block in from the back wall (z 11) and only from the roof deck up, over an iron-bar grate; Mason's breast stands against the wall (z 12) from the floor | `chimney: inside, back, 2 wide, 1 in from the wall, from the roof` |
-| The vent's cap a campfire in a ring of trapdoors on y 19 (Mason's is slabs on y 19) | `chimney: ..., capped, smoking` |
-| The back wall's upper pair (x 7..8), which Mason leaves out because it would open onto the breast | follows from the stack a block in |
-| ~~Upper side windows 3 wide by the viewing holes (z 4..6)~~ | done, step 120: single panes side by side, `each side at 2, 3, 4, 8 and 9 upstairs` |
-| Accent B door jambs; accent A window jambs; chiseled lintels | `trim:` words |
-| A stair along the back wall; Mason keeps the ladder (a `stairs:` line puts the flight on the left wall, over the left window) | `stairs: ..., along the back` |
-| The cauldrons, dripstone and lava, the curbs, the railed viewing holes in the gallery floor, the smelting hall, lanterns | later: a `room:` word (#172), `floor: ..., holes ...` |
 
 ## Toward greymantle: the ward keep
 
