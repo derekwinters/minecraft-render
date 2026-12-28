@@ -53,7 +53,9 @@ the Greymantle curtain module): the walk at g + 7 as built in game, a stone para
 diorite corbels with a deepslate wall rail, block posts every 5 and lantern posts every 10,
 deepslate buttresses under the lantern posts, a diorite base course and a slit in every
 bay; the corner towers and the gatehouse are railed to match, and the gatehouse has a flat
-stone-brick deck in place of its roof. The seam towers keep their merlons.
+stone-brick deck in place of its roof. The seam towers are railed the same way; where a
+curtain lantern post stands right under a seam tower's corbelled head (world X 2637 and
+X 2706, Z -190) its lantern gives way to the rail running up into the corbel.
 Every plot has a 2-block border, so two neighbouring plots leave a 4-wide gravel lane between
 them and every building stands on its plot's 12 x 12 usable area (or on whole plots).
 

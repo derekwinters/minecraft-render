@@ -58,7 +58,7 @@ Column 0 is the west column and column 2 is beside ward 1. Row 0 is the front
   with block posts every 5 and lantern posts every 10 over deepslate
   buttresses, diorite detailing and a slit in every bay, 4 thick, centred on the
   plot seam, with the walk at g + 7. The new NW and SW corner towers (railed, as
-  ward 1's) and a seam tower mid-way along the west side (seam 2) copy ward 1's. Ward 1's
+  ward 1's) and a railed seam tower mid-way along the west side (seam 2) copy ward 1's. Ward 1's
   west curtain and its NW and SW corner towers form ward 2's east side; none
   of them is rebuilt. Built by the ward kit (`castlekit/ward.py`), as
   `mini_gate_kit.ward2` builds the staked east ward, mirrored.

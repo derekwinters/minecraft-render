@@ -167,9 +167,10 @@ class Ward2(unittest.TestCase):
         gx0, gx1, gz0, gz1 = w2.grid_box
         ring = K.ring_cells(r)
         wall = K.wall_blocks(r)
-        heads = set()                    # ring towers' own blocks: a railed corner tower's corbelled
+        heads = set()                    # ring towers' own blocks: a railed tower's corbelled
         for own in (r.get('own1') or {}, r['own2']):   # head and lantern posts stand 1 out
-            for bid in ('corner_fl', 'corner_bl', 'corner_fr', 'corner_br'):
+            for bid in ('corner_fl', 'corner_bl', 'corner_fr', 'corner_br',
+                        'seam_left', 'seam_right', 'seam_back'):
                 heads |= set(own.get(bid, ()))
         for (x, y, z), b in w.blocks.items():
             if not (gx0 <= x <= gx1 and gz0 <= z <= gz1) or (x, z) in ring or (x, z) in hut \
