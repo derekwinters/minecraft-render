@@ -2,8 +2,8 @@
 walk check with ladders, the light count).
 
 Style-specific code for the windmill module only; nothing in castlekit
-changes. The walk check follows the barracks module's (barracks_common.py)
-with one addition: a player can climb a ladder column and step off its top
+changes. The walk check walks every floor from the door, with one
+addition: a player can climb a ladder column and step off its top
 onto the floor beside it.
 
 The windmill is in the greymantle style's LIGHT colourway: a low cobblestone

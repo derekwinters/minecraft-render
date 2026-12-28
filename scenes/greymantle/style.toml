@@ -260,23 +260,6 @@ exports = [
 ]
 
 [[render]]
-id = "barracks-mason"
-title = "Barracks in Mason (three tiers set back on a battered base, outside stairs)"
-scene = "barracks/barracks.mason"
-outputs = [
-  { glob = "out/barracks_mason_compare.png", caption = "The Python barracks (left) and the same tiers written in Mason, barracks.mason (right): the mess hall on a battered deepslate base, the bunk tier set back 4 at each end and 1 at the front, the kit-room block 3 more at each end, a crenellated parapet round each terrace and the watch platform, an outside stair up each end; Mason's corners are dark oak logs (the theme's) where the Python's are stone, its kit block has windows where the Python's has iron bands and straps, and there are no lintels, banners, portal or rooms" },
-  { glob = "out/barracks_mason_iso.png", caption = "The Mason barracks; each label a caption from its line of barracks.mason" },
-  { glob = "out/barracks_mason_front.png", caption = "Front elevation with rulers: the three tiers, the door at x 15 and 16" },
-  { glob = "out/barracks_mason_section.png", caption = "Cut through the middle: the floors 2 thick, the ladder, the outside stairs" },
-]
-exports = [
-  { glob = "out/barracks_mason_3d/barracks_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/barracks_mason_3d/barracks_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/barracks_mason_3d/barracks_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/barracks_mason_3d/barracks_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "path-mason"
 title = "Path in Mason (paths laid leg by leg, bending, climbing, with stairs and junctions)"
 scene = "path/path.mason"
@@ -1312,16 +1295,16 @@ exports = [
 readme = "apiary/README.md"
 
 # The barracks: the garrison's quarters on TWO 16 x 16 plots side by side (usable 28 x 12),
-# re-purposing the stepped-terrace massing of the terrace bank concept with a military
-# treatment (crenellations, arrow slits, banners); the summit block is the garrison's own
-# kit room (the armory and smithy make and store the weapons). barracks.py renders every
-# view; export_barracks.py writes the 3D files in the plot frame. Sizes are estimates
-# except the plot rules.
+# the stepped-terrace massing of the terrace bank with a military treatment (crenellations,
+# arrow slits, banners); the summit block is the garrison's own kit room (the armory and
+# smithy make and store the weapons). barracks.mason.yaml says the building; its sidecar
+# names the pictures and the 3D files in the plot frame. Sizes are estimates except the
+# plot rules.
 [[module]]
 id = "barracks"
 title = "Barracks"
 summary = "The garrison's quarters on two whole 16 x 16 plots side by side (32 x 16, everything above grade on the usable 28 x 12): a stepped, crenellated stone block in three tiers on a battered deepslate base, with arrow slits, red garrison banners, terraces at each end reached by external stairs, and an iron-banded deepslate kit-room block on top whose lid is a crenellated watch platform reached by a ladder. The mess hall (Y 94) has an entry guard post with a weapon rack, two long tables with benches, a hearth of two campfires with a chimney and a cook's corner; the bunk tier (Y 102) the sergeant's room and a bunk room of ten beds in two rows, a footlocker chest at the foot of each; the summit (Y 108) the garrison's kit room behind a lever-locked iron door: armour stands, a weapon rack of item frames, a fletching table, grindstone and anvil. Built from the stepped-terrace massing of the terrace bank concept."
-scene = ["barracks/barracks.py", "barracks/export_barracks.py"]
+scene = "barracks/barracks.mason.yaml"
 outputs = [
   { glob = "out/barracks_iso_front.png", caption = "On its two plots from the front (front-right): the battered base, the crenellated tiers and terraces, arrow slits, the garrison banners, the kit-room block and the watch platform" },
   { glob = "out/barracks_iso_rear.png", caption = "From the back (back-right): the sheer back with its slits, the hearth chimney, the east stair, the ladder up to the watch platform" },
@@ -1332,15 +1315,15 @@ outputs = [
   { glob = "out/barracks_plan_watch.png", caption = "The watch platform (Y 115) on the kit-room lid over terrace 2: merlons, banners, the ladder head" },
   { glob = "out/barracks_cutaway_ground.png", caption = "The mess hall in 3D: the guard post, the long tables and benches, the hearth, the cook's corner" },
   { glob = "out/barracks_cutaway_bunks.png", caption = "The bunk tier in 3D: two rows of beds with footlockers and keepsakes, the sergeant's room, the drill ground" },
-  { glob = "out/barracks_cutaway_kit.png", caption = "The kit room in 3D from the back: the weapon rack, armour stands, grindstone and anvil, the iron kit door and its pier" },
+  { glob = "out/barracks_cutaway_kit.png", caption = "The kit room in 3D: the weapon rack, armour stands, grindstone and anvil, the iron kit door and its pier" },
   { glob = "out/barracks_section.png", caption = "Section at x 16 through a long table, two bunks and the kit room, looking west" },
 ]
 hero = "barracks_iso_front.png"
 exports = [
-  "out/barracks/barracks.litematic",
-  "out/barracks/barracks.nbt",
-  "out/barracks/barracks_viewer.html",
-  "out/barracks/barracks_placement.txt",
+  "out/barracks_3d/barracks.litematic",
+  "out/barracks_3d/barracks.nbt",
+  "out/barracks_3d/barracks_viewer.html",
+  "out/barracks_3d/barracks_placement.txt",
 ]
 readme = "barracks/README.md"
 

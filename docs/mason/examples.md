@@ -200,9 +200,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Barracks**
 
-    ![Barracks in Mason](../styles/greymantle/barracks-mason/barracks_mason_iso.png){ loading=lazy }
+    ![Barracks in Mason](../styles/greymantle/barracks/barracks_iso_front.png){ loading=lazy }
 
-    Three tiers set back on a battered base, with outside stairs.
+    Three crenellated tiers set back on a battered base on two plots: the mess hall with its hearth and long tables, the bunk room, and the iron-banded kit room whose lid is the watch platform, a ladder up its outside. The module itself, written in Mason.
 
     `scenes/greymantle/barracks/barracks.mason.yaml`
 
