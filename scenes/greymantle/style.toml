@@ -562,13 +562,14 @@ exports = [
 # The enchanting bell tower as designed (Dec 2026): the short tower (3 storeys, building spec
 # variant short_spiral in buildings/enchant_tower.json) with the winding wall stair in place of
 # the ladder. enchant_tower_short.py --current draws its outside (identical to the short tower's),
-# enchant_tower_stairs.py --current its stair. No 3D files yet: spec_export.py builds only the
-# spec's default form (the taller J tower), so it is not listed here.
+# enchant_tower_stairs.py --current its stair, and spec_export.py enchant --variant
+# short_spiral --stub 0 writes its 3D files (the same build, block for block:
+# tests/test_enchant_export.py).
 [[module]]
 id = "enchanting-tower"
 title = "Enchanting bell tower"
 summary = "An 11 x 11 octagonal tower of three storeys under a bell spire, 35 rows from the walking level to the finial, plot (1, 1): the entrance and worker's room, a workroom for potions and writing, and the enchanting room with its table and 15 bookshelves. A stair winds round the octagon's wall, 3 treads up each flat face and a flat landing across each chamfer, one lap over the two storeys, clear of the enchanting ring."
-scene = [{ path = "enchant_tower_short.py", args = ["--current"] }, { path = "enchant_tower_stairs.py", args = ["--current"] }]
+scene = [{ path = "enchant_tower_short.py", args = ["--current"] }, { path = "enchant_tower_stairs.py", args = ["--current"] }, { path = "spec_export.py", args = ["enchant", "--variant", "short_spiral", "--stub", "0", "--title", "Enchanting bell tower"] }]
 outputs = [
   { glob = "out/enchant_tower_short_iso.png", caption = "From the front-left" },
   { glob = "out/enchant_tower_short_front.png", caption = "Front elevation, rows above the walking level" },
@@ -576,6 +577,12 @@ outputs = [
   { glob = "out/enchant_stairs_spiral_plans.png", kind = "plan", caption = "Plans of the three levels: stair footprint, floor openings, guard rails, furniture, the ring's air gap kept clear" },
 ]
 hero = "enchant_tower_short_iso.png"
+exports = [
+  "out/enchant_spec_3d/enchant_short_spiral_viewer.html",
+  "out/enchant_spec_3d/enchant_short_spiral.litematic",
+  "out/enchant_spec_3d/enchant_short_spiral.nbt",
+  "out/enchant_spec_3d/enchant_short_spiral_placement.txt",
+]
 
 [[module]]
 id = "kitchen"
