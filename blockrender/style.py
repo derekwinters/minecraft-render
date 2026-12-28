@@ -71,7 +71,7 @@ import tomllib
 from dataclasses import dataclass, field, asdict
 
 MANIFEST = 'style.toml'
-MASON_ENDINGS = ('.mason', '.mason.yaml', '.mason.yml')   # building files python -m blockrender.mason build reads
+MASON_ENDINGS = ('.mason', '.mason.yaml', '.mason.yml', '.variant.toml')   # building files python -m blockrender.mason build reads
 SCHEMA = 1
 DEFAULT_ORDER = 100
 OUT_PREFIX = 'out/'

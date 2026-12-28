@@ -21,6 +21,7 @@ from .dormers import read_dormers
 from .jetty import read_jetty
 from .frontispiece import read_frontispiece
 from .furniture import read_furniture, read_sign
+from .partition import read_partition
 from .passage import read_passage
 from .patio import read_patio
 from .plan import read_plan
@@ -75,6 +76,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'chimney': read_chimney,
     'ladder': read_ladder,
     'furniture': read_furniture,
+    'partition': read_partition,
     'sign': read_sign,
     'yard': read_yard,
     'plots': read_plots,
@@ -169,7 +171,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
 }.items() for word in words}
 
 
-REPEATS = ('tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
+REPEATS = ('tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign', 'partition')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
 
 
 LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'

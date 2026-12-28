@@ -108,7 +108,8 @@ def input_key(b, s):
     its sidecars, its theme, the file it builds on, and the library."""
     h = hashlib.sha256(library_key().encode())
     parent = s.builds_on or parent_of(s.path)
-    files = [s.path, *s.sidecars, os.path.join(REPO, theme_file(b))] + ([parent] if parent else [])
+    files = [s.path, *s.sidecars, os.path.join(REPO, theme_file(b))] + ([parent] if parent else []) + \
+        ([s.of] if s.of else [])
     _hash_files(h, [f for f in files if os.path.isfile(f)])
     h.update(repr(sorted((k, repr(v)) for k, v in vars(s).items() if k != 'sidecars')).encode())
     return h.hexdigest()

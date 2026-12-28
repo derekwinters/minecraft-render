@@ -43,6 +43,7 @@ class Box:
     cellar_whole: bool = False   # the cellar under the whole site, not the box alone
     cellar_walls: str = ''   # the cellar's walls' block, set with the cellar
     cellar_floor_block: str = ''   # the cellar's floor's block, set with the cellar
+    cellar_stairs: str = ''   # the stairs block of a flight down into the cellar ('yes': its walls'); '' a ladder
     weathered: bool = False   # cracked and mossy blocks mixed into the walls
     ladder_right: bool = False   # the ladder in the inside back-right corner (`ladder: back right`), not back-left
     ladder_up: bool = False      # the ladder on up through the floor under a flat roof (`ladder: ..., to the roof`)

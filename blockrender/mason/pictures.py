@@ -48,10 +48,11 @@ import os
 import re
 from dataclasses import dataclass, field, replace
 
-from ..render import L, Style, iso, ortho, render
+from ..render import L, Style, iso, ortho, point_hidden, render
 from ..world import World
 from . import labels as T
-from .tidy import arrange
+from .swap import table as swap_table
+from .tidy import HIDDEN_SKIP, arrange
 from .load import load
 
 CHUNK_LINE = (70, 90, 150)       # colour of the dashed chunk-edge guides
@@ -196,7 +197,7 @@ def plan(b, s):
                     {'scale': s.front_scale} if s.front_scale else {}))
     if theme:                                         # a theme is about the look: two views say it
         pair = pair_view(b, s, parent_path, parent, title)
-        return arrange(b, out + ([pair] if pair else []), {lb['text'] for lb in s.labels})
+        return renamed(b, arrange(b, out + ([pair] if pair else []), {lb['text'] for lb in s.labels}))
     out.append(View('top', ('ortho', 'top'), f'{title}: plan from above', lab['top'],
                     {'guides': chunk_guides(b.site)}, standard=False))
     cuts = b.paths.cuts if b.paths else ()
@@ -212,7 +213,8 @@ def plan(b, s):
         where = 'through the hearth' if z != (x.z0 + x.z1) // 2 else 'through the middle'
         strays = cut_strays(b, z)
         out.append(View('section', ('ortho', 'front'), f'{title}: cut {where}, seen from the front',
-                        only(T.section_labels(b, z) + T.shared_door_labels(b), 'section', own=True),
+                        only(T.section_labels(b, z) + T.shared_door_labels(b) +
+                             [lb for lb in partition_labels(b) if lb.at[2] >= z], 'section', own=True),
                         {'clip': {'z': (z, None)}, **({'drop': strays} if strays else {})}))
     out += room_views(b, s, title, only)
     if b.dock:                                        # cut along the walkway's outer row: the piles
@@ -237,15 +239,42 @@ def plan(b, s):
                         unique(cut + extra_labels(s, 'walls')), {'clip': {'y': (cy, cy)}}))
     out += close_ups(b, s, title, only)
     out += plan_views(b, s, title, only)
-    if x.storeys > 1 or x.cellar or b.things or furnished(b):   # cut across behind the middle, in 3D
+    house = not (b.run or b.bridge) and 'box' in b.said
+    if house or x.storeys > 1 or x.cellar or b.things or furnished(b):   # cut across behind the middle, in 3D
         out.append(cutaway_view(b, s, title, only))
+    if house:
+        out += storey_cutaways(b, s, title, only)
     out = [v for v in out if v.name not in s.cuts] + cut_views(b, s, title, only)   # a cut of the sidecar's wins
     if s.compare:
         out.append(compare_view(b, s, title))
-    return arrange(b, out, {lb['text'] for lb in s.labels})
+    return renamed(b, arrange(b, out, {lb['text'] for lb in s.labels}))
+
+
+def renamed(b, views):
+    """The views, each label naming a block that swaps after the file
+    (a variant's, the command line's) by the block it became: 'Corners:
+    oak logs' -> 'Corners: spruce logs'. In one pass, so 'oak planks' made
+    'dark oak planks' is not renamed again."""
+    more = getattr(b, 'more_swaps', ())
+    if not more:
+        return views
+    to, _ = swap_table(more)
+    names = {T.nice(old): T.nice(new[0]) for old, new in to.items()}
+    if not names:
+        return views
+    pattern = re.compile(r'\b(' + '|'.join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + r')(s?)\b',
+                         re.IGNORECASE)
+
+    def one(m):
+        new = names[m[1].lower()]
+        return (new[:1].upper() + new[1:] if m[1][:1].isupper() else new) + m[2]
+    for v in views:
+        v.labels = [replace(lb, text=pattern.sub(one, lb.text)) for lb in v.labels]
+    return views
 
 
 PLAN_CUT = 2                     # rows over each floor a storey's plan is cut at
+CUTAWAY_CUT = 1                  # rows over each floor a storey's cutaway is cut at: a door's 2 rows
 PLAN_MARGIN = 2                  # blocks round the building an upper storey's plan shows
 
 
@@ -346,16 +375,29 @@ def plan_views(b, s, title, only):
 
     def add(name, what, cut, labs, clip):
         labs = within(labs, dict(clip, y=(None, cut)))       # only what the cut leaves to see
+        over = lintels(b, cut)
         out.append(View(name, ('ortho', 'top'), f'{title}: {what} (cut at y = {cut})',
-                        ordered(only(labs, name, own=True), ('ortho', 'top')), {'clip': dict(clip, y=(None, cut))},
+                        ordered(only(labs, name, own=True), ('ortho', 'top')),
+                        {'clip': dict(clip, y=(None, cut)), **({'drop': over} if over else {})},
                         standard=False, by_name=True))
 
     cut = x.base + PLAN_CUT
-    add('plan_ground', 'plan of the ground storey and the yard', cut, furniture_labels(b, {0}, ground=True) + site_labels(b),
-        {})
+    add('plan_ground', 'plan of the ground storey and the yard', cut,
+        furniture_labels(b, {0}, ground=True) + partition_labels(b, {0}) + stairs_down_labels(b) + site_labels(b), {})
     for k in range(1, x.storeys):
         cut = x.storey_base(k) + PLAN_CUT
-        add(f'plan_storey{k + 1}', f'plan of storey {k + 1}', cut, within(furniture_labels(b, {k}), near), near)
+        add(f'plan_storey{k + 1}', f'plan of storey {k + 1}', cut,
+            within(furniture_labels(b, {k}) + partition_labels(b, {k}), near), near)
+    for name, o in b.others.items():                  # another building's upper storeys: plan_<name>_storey2, ...
+        if o.run or o.bridge or o.on_roof:
+            continue
+        ox = o.box
+        around = {'x': (ox.x0 - PLAN_MARGIN, ox.x1 + PLAN_MARGIN), 'z': (ox.z0 - PLAN_MARGIN, ox.z1 + PLAN_MARGIN)}
+        for k in range(1, ox.storeys):
+            cut = ox.storey_base(k) + PLAN_CUT
+            mine = [lb for lb in furniture_labels(b, {k}) + partition_labels(b, {k}) if lb.text in
+                    {T.line(o, key) for key, _ in o.furniture + list(o.partitions)}]
+            add(f'plan_{slug(name)}_storey{k + 1}', f'plan of {name}, storey {k + 1}', cut, within(mine, around), around)
     if b.roof and b.roof.style == 'flat' and x.lid:
         on = [o for o in b.others.values() if o.on_roof]
         cut = on[0].box.top if on else x.top + PLAN_CUT
@@ -373,10 +415,88 @@ def cutaway_view(b, s, title, only):
     storey's rooms from inside. Not in the standard set (ask for `cutaway`)."""
     z = section_z(b)
     clip = {'z': (z, None)}
-    labs = within(furniture_labels(b) + site_labels(b), clip)
+    labs = within(furniture_labels(b) + partition_labels(b) + site_labels(b), clip)
     return View('cutaway', ('iso', 'front-left'), f'{title}: cut away in front of z = {z}, the rooms from inside',
                 ordered(only(labs, 'cutaway', own=True), ('iso', 'front-left')), {'clip': clip},
                 standard=False, by_name=True)
+
+
+def storey_cutaways(b, s, title, only):
+    """A cutaway of each storey, not in the standard set (ask for
+    `cutaways`, or each by name): cutaway_ground, cutaway_storey2, ...
+    the site cut CUTAWAY_CUT rows over the storey's floor (its doors
+    whole), everything over taken off, seen in 3D from the front left: a
+    plan in 3D, its rooms seen from above, with that storey's furniture and
+    partitions labelled where the cut leaves them in sight; and
+    cutaway_cellar, the cellar with the ground floor over it taken off."""
+    x, out = b.box, []
+
+    def add(name, what, top, labs):
+        clip = {'y': (None, top)}
+        cam = iso('front-left')
+        left = b.world.clipped(**clip)
+        if b.others:
+            for o in b.others.values():
+                if o.world is not b.world:
+                    left.blocks.update(o.world.clipped(**clip).blocks)
+        labs = [lb for lb in within(labs, clip) if not point_hidden(left, cam, lb.at, HIDDEN_SKIP)]
+        out.append(View(name, ('iso', 'front-left'), f'{title}: {what}, cut at y = {top}',
+                        ordered(only(labs, name, own=True), ('iso', 'front-left')), {'clip': clip},
+                        standard=False, by_name=True))
+
+    for k in range(x.storeys):
+        top = x.storey_base(k) + CUTAWAY_CUT
+        name, what = ('cutaway_ground', 'the ground storey') if k == 0 else (f'cutaway_storey{k + 1}', f'storey {k + 1}')
+        add(name, what, top, furniture_labels(b, {k}, ground=k == 0) + partition_labels(b, {k}) +
+            (site_labels(b) if k == 0 else []))
+    if x.cellar:
+        add('cutaway_cellar', 'the cellar', x.base - 2, stairs_down_labels(b, foot=True))
+    return out
+
+
+def stairs_down_labels(b, foot=False):
+    """A label at the stairs down to the cellar (`cellar: ..., stairs
+    down`): at their top step, or with `foot` their lowest."""
+    x = b.box
+    if not (x.cellar and x.cellar_stairs and b.cellar_ladder):
+        return []
+    c = min(b.cellar_ladder, key=lambda c: c[1]) if foot else max(b.cellar_ladder, key=lambda c: c[1])
+    return [L(f'Stairs down: {len(b.cellar_ladder)} up along the back wall', (c[0] + 0.5, c[1] + 1, c[2] + 0.5),
+              side='right')]
+
+
+def lintels(b, cut):
+    """The blocks of each partition over its doorway, up to the plan's cut
+    at y = `cut`: a plan leaves them out, so it shows the doorway."""
+    out = []
+    for o in (b, *b.others.values()):
+        for _, p in getattr(o, 'partitions', ()):
+            for x, y, z in p.opening[1::2]:           # the doorway's top cell: the wall over it
+                out += [(x, yy, z) for yy in range(y + 1, cut + 1) if (x, yy, z) in set(p.cells)]
+    return out
+
+
+def partition_labels(b, storeys=None):
+    """A label quoting each 'partition:' line, at its wall on each of the
+    storeys `storeys` it stands on (all when None): on the wall's top, a
+    block off its doorway, or its middle when it has none."""
+    out = []
+    for o in (b, *b.others.values()):
+        for key, p in getattr(o, 'partitions', ()):
+            rows = {}
+            for c in p.cells:
+                rows.setdefault(next(k for k in range(o.box.storeys)
+                                     if o.box.storey_base(k) <= c[1] < o.box.storey_base(k) + o.box.height_of(k)),
+                                []).append(c)
+            for k, cells in sorted(rows.items()):
+                if storeys is not None and k not in storeys:
+                    continue
+                low = min(c[1] for c in cells)
+                floor = [c for c in cells if c[1] == low]
+                cx, _, cz = floor[len(floor) // 2]
+                mid = (o.box.x0 + o.box.x1 + 1) / 2
+                out.append(L(T.line(o, key), (cx + 0.5, low + 1, cz + 0.5), side='left' if cx + 0.5 < mid else 'right'))
+    return out
 
 
 def cut_views(b, s, title, only):
@@ -712,9 +832,14 @@ def select(views, wanted):
     names = [wanted] if isinstance(wanted, str) else list(wanted)
     every = 'all' in names
     std = 'standard' in names
-    plans = 'plans' in names
+    plans, cutaways = 'plans' in names, 'cutaways' in names
     return [v for v in views if every and not v.by_name or (std and v.standard) or v.name in names or
-            (plans and v.name.startswith('plan_'))]
+            (plans and v.name.startswith('plan_')) or (cutaways and v.name.startswith('cutaway_'))]
+
+
+def slug(name):
+    """An other building's name as a view's: 'the barn' -> 'the_barn'."""
+    return re.sub(r'[^a-z0-9]+', '_', name.lower()).strip('_')
 
 
 def draw(b, v, path, layout=None):

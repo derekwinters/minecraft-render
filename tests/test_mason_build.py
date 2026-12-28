@@ -147,7 +147,7 @@ class Settings(unittest.TestCase):
                 settings(p)
             with self.assertRaises(MasonError):
                 load(os.path.join(d, 'a.yaml'))
-        self.assertEqual(sorted(LOADERS), ['.mason', '.mason.yaml', '.mason.yml'])
+        self.assertEqual(sorted(LOADERS), ['.mason', '.mason.yaml', '.mason.yml', '.variant.toml'])
 
 
 class YamlFiles(unittest.TestCase):
