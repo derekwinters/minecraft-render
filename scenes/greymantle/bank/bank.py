@@ -25,6 +25,7 @@
     out/bank_large_cutaway_strongroom.png the strongroom in 3D
     out/bank_large_section.png          section at z 8 through the vault stack (looking into the build)
     out/bank_small_vs_large.png         both banks side by side, same scale
+                                        (left out with --no-compare, as the docs site renders it)
 
 All dimensions are the named constants in bank_small_kit.py, bank_large_kit.py
 and bank_common.py (ESTIMATE / COUNT / USER tags there).
@@ -472,7 +473,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     small()
     large()
-    comparison()
+    if '--no-compare' not in sys.argv[1:]:
+        comparison()
 
 
 if __name__ == "__main__":

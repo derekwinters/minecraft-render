@@ -1,4 +1,4 @@
-# Dwarven bridge (concept)
+# Dwarven bridge
 
 A heavy deepslate arch bridge in the style of the dwarven castle: the castle's
 palette B (deepslate bricks with 12% cracked, cobbled deepslate base, polished
@@ -6,7 +6,7 @@ tuff frame, tuff brick arches with chiseled tuff accents, deepslate tile
 walkways, gold caps) and the copper accent study. The palette is copied into
 `bridge.py`; nothing is imported from the castle's branch.
 
-**Concept only.** Every dimension is an ESTIMATE proposal, not yet reviewed.
+Every dimension is an ESTIMATE, not yet reviewed.
 
 ```
 python -m blockrender scenes/dwarven/bridge/bridge_renders.py

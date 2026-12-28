@@ -16,6 +16,7 @@ interior. Built by lighthouse_kit.build('round').
     out/lighthouse_round_plan_lantern.png    plan at the lantern room: round glass ring, lamp, extra floor cells
     out/lighthouse_round_cutaway_tower.png   the tower with a quarter cut away: stair, rooms, thick walls
     out/lighthouse_round_compare.png         base design and round variant side by side
+                                             (left out with --no-compare, as the docs site renders it)
 
 Tiles for the comparison sheet go to out/_lighthouse_round/.
 All dimensions are the named constants in lighthouse_kit.py (ROUND_* for the outline).
@@ -51,7 +52,7 @@ HEIGHT = K.FINIAL_Y + 1 - TOP
 prof = lambda cells: '-'.join(map(str, K.profile(cells)))   # noqa: E731
 sub = (f'{info["count"]} blocks; round outline: stage 1 {O.base_w} wide (rows {prof(O.base)}), '
        f'stage 2 {O.shaft_w} wide (rows {prof(O.shaft)}), lantern {O.lantern_w} wide, walls 2 thick; '
-       f'top y={K.FINIAL_Y + 1} ({HEIGHT} above the clifftop); inside as the base design; all sizes ESTIMATE')
+       f'top y={K.FINIAL_Y + 1} ({HEIGHT} above the clifftop); all sizes ESTIMATE')
 DOOR = K.face_cell(K.DOOR_SIDE, TOP, o=O)
 CZ = (K.COT_Z0 + K.COT_Z1) // 2
 CX0, CX1 = O.cot_x0, O.cot_x1
@@ -76,7 +77,7 @@ def views():
     os.makedirs(OUT, exist_ok=True)
     clip_ctx = {'x': (-13, 19), 'z': (-18, 13)}
     render(w, iso('front-left', yaw=35), f'{OUT}/lighthouse_round_iso_sea.png', scale=SC_ISO, style=style,
-           clip=clip_ctx, title='Lighthouse, round outline: from the sea', note=sub,
+           clip=clip_ctx, title='Lighthouse: from the sea', note=sub,
            labels=[
                L(f'Stepped round cap {"-".join(str(len(r)) for r in K.ROUND_ROOF_ROWS)} wide, finial (top y={K.FINIAL_Y + 1})',
                  (TX - 1, K.ROOF_Y + 1.5, TZ - 1), 'left'),
@@ -95,7 +96,7 @@ def views():
                L(f'Sea, water surface y={WS}', (15, WS, -14), 'right'),
            ])
     render(w, iso('back-right', yaw=35), f'{OUT}/lighthouse_round_iso_land.png', scale=SC_ISO, style=style,
-           clip=clip_ctx, title='Lighthouse, round outline: from the land', note=sub,
+           clip=clip_ctx, title='Lighthouse: from the land', note=sub,
            labels=[
                L('Finial', (TX + 1, K.FINIAL_Y + 0.5, TZ + 1), 'right'),
                L('Lantern: round ring of glass panes, no door',
@@ -112,7 +113,7 @@ def views():
            ])
     render(w, ortho('front'), f'{OUT}/lighthouse_round_front.png', scale=SC_FRONT, ruler=True, grid=True,
            ruler_vfmt=yfmt, ruler_vtitle='in-game Y', style=style, clip={'x': (-13, 19)},
-           title='Lighthouse, round outline: front elevation from the sea', note=sub,
+           title='Lighthouse: front elevation from the sea', note=sub,
            labels=[
                L(f'Finial y={K.FINIAL_Y}', (TX + 0.5, K.FINIAL_Y + 0.5, TZ - 1), 'left'),
                L(f'Roof y {K.ROOF_Y}..{K.FINIAL_Y - 1}', (TX - 2, K.ROOF_Y + 0.5, TZ - 3), 'left'),
@@ -133,7 +134,7 @@ def views():
     fr = K.face_cell('-z', TOP, o=O)
     render(w, ortho('top'), f'{OUT}/lighthouse_round_plan_entry.png', scale=SC_PLAN, ruler=True, grid=True,
            style=style, clip=dict(clip_plan, y=(None, TOP + 1)), ruler_vfmt=zfmt,
-           title=f'Round outline, entry level plan (cut at y={TOP + 2}): rows {prof(O.base)}, skirt rows {prof(O.base | O.skirt)}',
+           title=f'Lighthouse, entry level plan (cut at y={TOP + 2}): rows {prof(O.base)}, skirt rows {prof(O.base | O.skirt)}',
            note=sub,
            labels=[
                L('3-block flat on each face (here the sea face)', (fr[0] + 0.5, TOP + 2, fr[1] + 0.5), 'left'),
@@ -154,7 +155,7 @@ def views():
     clip_room = {'x': (TX - RB - 1, TX + RB + 1), 'z': (TZ - RB - 1, TZ + RB + 1)}
     render(w, ortho('top'), f'{OUT}/lighthouse_round_plan_keeper.png', scale=SC_ROOM, ruler=True, grid=True,
            style=style, clip=dict(clip_room, y=(None, FK + 1)), ruler_vfmt=zfmt,
-           title=f"Round outline, keeper's room plan (cut at y={FK + 2})", note=sub,
+           title=f"Lighthouse, keeper's room plan (cut at y={FK + 2})", note=sub,
            labels=[
                L('Bed', (TX - 2 + 0.5, FK + 1, TZ + 1.5), 'left'),
                L('Chest', (TX - 2 + 0.5, FK + 1, TZ - 0.5), 'left'),
@@ -172,7 +173,7 @@ def views():
     render(w, ortho('top'), f'{OUT}/lighthouse_round_plan_shaft.png', scale=SC_ROOM, ruler=True, grid=True,
            style=style, clip={'x': (TX - RB - 2, TX + RB + 2), 'z': (TZ - RB - 2, TZ + RB + 2), 'y': (None, ys)},
            ruler_vfmt=zfmt,
-           title=f'Round outline, plan in the upper shaft (cut at y={ys + 1}): the three nested circles', note=sub,
+           title=f'Lighthouse, plan in the upper shaft (cut at y={ys + 1}): the three nested circles', note=sub,
            labels=[
                L(f'Upper shaft {O.shaft_w} wide, rows {prof(O.shaft)}, wall 2 thick', (TX - RS + 0.5, ys + 1, TZ - 0.5), 'left'),
                L('3 x 3 stair well: treads, slab landings, newel', (TX - 0.5, ys, TZ + 1.5), 'left'),
@@ -185,7 +186,7 @@ def views():
     render(w, ortho('top'), f'{OUT}/lighthouse_round_plan_lantern.png', scale=SC_ROOM, ruler=True, grid=True,
            style=style, clip={'x': (TX - RS - 1, TX + RS + 1), 'z': (TZ - RS - 1, TZ + RS + 1), 'y': (None, FL + 1)},
            ruler_vfmt=zfmt,
-           title=f'Round outline, lantern room plan (cut at y={FL + 2})', note=sub,
+           title=f'Lighthouse, lantern room plan (cut at y={FL + 2})', note=sub,
            labels=[
                L('Lamp on the newel top', (TX + 0.5, FL + 2, TZ + 0.5), 'left'),
                L('Stairwell opening: the last turn below', (TX - 0.5, K.SILL_Y - 1, TZ - 0.5), 'left'),
@@ -198,7 +199,7 @@ def views():
     wq = quadrant_cut(w, TOP)
     render(wq, iso('front-left', yaw=40, pitch=26), f'{OUT}/lighthouse_round_cutaway_tower.png', scale=SC_CUT,
            style=style, clip={'z': (TZ - RB - 1, TZ + RB + 1), 'x': (TX - RB - 1, TX + RB + 1), 'y': (TOP - 2, None)},
-           title='Round outline, front-left quarter cut away: the same stair and rooms inside 2-thick walls', note=sub,
+           title='Lighthouse, front-left quarter cut away: the newel stair and rooms inside 2-thick walls', note=sub,
            labels=[
                L('Lamp on top of the newel', (TX + 0.5, FL + 2, TZ), 'right'),
                L(f'Last turn of the stair, up into the lantern room (walking y={FL})',
@@ -254,4 +255,5 @@ def compare():
 
 if __name__ == '__main__':
     views()
-    compare()
+    if '--no-compare' not in sys.argv[1:]:
+        compare()

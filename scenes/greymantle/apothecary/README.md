@@ -1,6 +1,6 @@
 # Apothecary
 
-A NEW DESIGN (proposal) in the `greymantle` style: a standalone build, NOT part of
+A design in the `greymantle` style: a standalone build, NOT part of
 the castle ward, on **one 16 x 16 plot** (one chunk). An **oast house** for
 brewing:
 
@@ -28,8 +28,7 @@ version fits **everything above grade
 on the plot's usable 12 x 12** inside the 2-block gravel lane border, the same
 plot rules as the logging hut, the farmhouse cottage and the Nether portal hall
 (USER). The apothecary has a little grass too (USER): about 40 of the
-144 usable cells stay open grass. `apothecary_vs_tavern.png` shows the
-apothecary on its plot beside the tavern at the same scale. Apart from the plot
+144 usable cells stay open grass. Apart from the plot
 rules and the one bed beside the one brewing stand, **every size is an
 ESTIMATE** (the tagged constants in `apothecary_kit.py`). Built with the
 style's roles (the **dark** colourway: deepslate-brick bands), Canvas and parts
@@ -56,7 +55,6 @@ usable 12 x 12, grass cells left):
 - `apothecary_iso_front` (front-right, the hero view, with the pad, the lane
   and the plot's edge) and `apothecary_iso_rear` (back-left, over the herb
   garden);
-- `apothecary_vs_tavern`, the comparison;
 - `apothecary_front`, the elevation across the whole plot (x 0..15);
 - the plans: `apothecary_plan_ground` (the whole plot, with the plot edge and
   the usable 12 x 12 dashed), `apothecary_plan_drying` (the kiln's drying

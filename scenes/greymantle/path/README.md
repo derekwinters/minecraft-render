@@ -15,19 +15,13 @@ with flat sides and no curb, an outer edge row each side so it is 5 blocks
 wide, light posts on those edge rows, a 3-wide walkable middle, and no
 fences.
 
-**The chosen surface.** Of the ten proposals below, proposal 10, the
-chevron walk, was chosen, with no straight lines of one block and a more
-random interior texture than the proposal. The finished stage is now that
-chevron, made more random: the walk is a per-block random mix of the
-bridge's stones with only a faint chevron showing through, and no straight
-line of one block anywhere on it. The edge rows keep the chevron proposal's
-flush chiseled inlays on the 5s.
+**The surface.** The walk is a randomised chevron: a per-block random mix
+of the bridge's stones with only a faint chevron showing through, and no
+straight line of one block anywhere on it. The edge rows carry flush
+chiseled inlays on the 5s.
 
-This replaces the 3-wide evolving path of PR 108. Its laying rule,
-junctions, landing, slope rule, stages and post rule are carried over and
-reworked for 5 wide; the stages are now dirt path + torches, cobblestone +
-torches, and the full build with the lantern posts (below). Its curbs and
-edging options are dropped.
+The path is laid in three stages on the same cells: dirt path + torches,
+cobblestone + torches, and the full build with the lantern posts (below).
 
 The renders show one **showcase layout**: a demonstration of every part,
 not a site. It has the gate stairs and the landing, a straight run, a 4-way
@@ -122,7 +116,7 @@ showcase.
 | Walk width | 3 | USER |
 | Edge rows | 1 each side, flush | USER (flush, no curb) |
 | Edge row block | stone bricks, weathered | matched to bridge PR 114 (its deck face row) |
-| Edge row inlays | chiseled stone bricks on lines ending in 5 | USER ( picked proposal 10, which has them) |
+| Edge row inlays | chiseled stone bricks on lines ending in 5 | USER |
 | Walk | randomised chevron: a hashed per-block mix, bands 2 long, no 3 of one block or 4 of one look in a row | USER (chevron, more random, no straight lines); band length, weights and the look rule ESTIMATE |
 | Light posts | where the path crosses an in-game x or z ending in 0 | USER (from PR 108); the bridge's lantern posts are on the same 0-lines |
 | Post | 1 stone brick, 2 stone-brick walls, lantern (lantern at walking level + 3; the bridge's bank-end posts are now this same post) | matched to bridge PR 114 (its grid lantern post, `LANTERN_POST_BODY` 1, `LANTERN_POST_TOP_N` 2 of `LANTERN_POST_TOP`), laid by its `_lantern_post` |
@@ -228,63 +222,17 @@ edge row, odd tens on the +z or +x one.
 
 The bridge's block posts (one stone brick on x ending in 5) and its
 stone-brick wall rail are its railing, so the path has neither. It marks
-the 5s with flush chiseled inlays in the edge rows instead, from the chevron
-proposal. An inlay is skipped within 4 of a junction centre, on the landing
+the 5s with flush chiseled inlays in the edge rows instead. An inlay is skipped within 4 of a junction centre, on the landing
 pad, under a post and within 2 of another inlay (where a bend's two runs
 cross the same line).
 
 ## Edge options
 
 The edge-options sheet (the edge row in stone bricks, polished diorite or
-deepslate bricks) is no longer rendered: the chosen chevron walk has
+deepslate bricks) is not rendered: the path has
 weathered stone-brick edge rows with chiseled inlays, which are the
 finished stage's edge. The option stays in the kit for later:
 `build(..., edge='stone' | 'diorite' | 'deepslate')` (`path_kit.EDGES`).
-
-## Ten proposals
-
-Ten path proposals in the bridge's style (Dec 2026), designed against the
-5-wide bridge then in progress. `proposals.py` (shared code in `proposals_kit.py`) lays ten
-designs on one test piece, so they compare cell for cell. The piece is a
-straight run over world x -3..25 (0-lines x 0, 10, 20 and 5-lines x 5, 15,
-25), a 90° bend round (28, 0) and a short run south over z 5 and 10, on
-grass that falls 2 blocks away in front of the run so its side shows. No
-bridge is drawn: its width was still being settled then (PR 114).
-
-**Proposal 10, the chevron walk, was chosen**, with a more random interior
-texture; the finished stage is now the randomised chevron described
-above. The ten stay here and on the docs site as the record of the choice.
-
-All ten keep the standing spec: 5 wide (a 3-wide walk and a 1-block edge row
-each side), every row flush, no curb, no fence or wall railing, and light
-posts on the edge rows. The light post is the bridge's lantern post (stone
-brick, two stone-brick walls, lantern at walking level + 3), plus one on the
-bend's outer corner. Every block is one the bridge already uses. They are
-proposals: every choice below is an estimate.
-
-| # | Name | Idea | Blocks |
-|---|------|------|--------|
-| 1 | Bridge rhythm | The bridge deck on the ground, with the bridge's whole post rhythm: lantern pairs on the 0s, one-brick posts on the 5s. | Edge: weathered stone bricks. Walk: polished andesite kerbs, stone-brick centre. Posts: lantern pairs on every 0, block posts on every 5, both edge rows. |
-| 2 | Dark border | Deepslate-brick edge rows frame the light walk, as the bridge's deepslate caps frame its stone. | Edge: deepslate bricks, a deepslate course under it where the ground falls away. Walk: andesite kerbs, stone-brick centre. Posts: lantern pairs on every 0. |
-| 3 | Plinth edge | Cobblestone edge rows like the bridge's plinth; where the ground falls they step out below grade like its footings. | Edge: cobblestone. Walk: andesite kerbs, stone-brick centre. Side: cobble course + cobblestone stair footing step, below walking level. Posts: lantern pairs on every 0. |
-| 4 | Bay bands | Cross bands mark the bridge's post lines on the ground (its bays were 10 blocks then, 20 now): chiseled stone at every 0, deepslate at every 5, all five rows wide. | Edge: weathered stone bricks. Walk: andesite kerbs, stone-brick centre. Bands: chiseled stone bricks on the 0s (under the lantern pair), deepslate bricks on the 5s. |
-| 5 | Diorite trim | Polished diorite edge rows like the voussoir rings, with a chiseled keystone set in the walk between each lantern pair. | Edge: polished diorite. Walk: andesite kerbs, stone-brick centre, a chiseled stone brick in the centre on every 5. Posts: lantern pairs on every 0. |
-| 6 | Corbel cornice | Where the ground falls away, the edge row sits on the bridge's corbel course of upside-down stairs, a full brick under each post. | Edge: weathered stone bricks. Walk: andesite kerbs, stone-brick centre. Side: upside-down stone-brick stairs under the edge row, full stone brick under posts. Posts: lantern pairs on every 0. |
-| 7 | Staggered lights | One lantern per 0-line, alternating sides, with one-brick posts on both edge rows at the 5s; an all-andesite walk. | Edge: weathered stone bricks. Walk: polished andesite, all three rows. Posts: one lantern on every 0 (front on even tens, back on odd), block posts on every 5, both edge rows. |
-| 8 | Buttress posts | Each lantern post is a little buttress: a deepslate-brick base on a cobblestone pad in the edge row, with a cobble footing step on the low side. | Edge: weathered stone bricks, cobblestone under and either side of each post. Walk: andesite kerbs, stone-brick centre. Posts: lantern pairs on every 0 with a deepslate-brick bottom block; cobble course + cobblestone stair footing below grade. |
-| 9 | Mossy lane | An old, mossy path: mossy stone-brick edge rows and a heavily weathered walk, like the bridge's oldest masonry. | Edge: mossy stone bricks, a mossy course under it where the ground falls. Walk: andesite kerbs, stone-brick centre in a heavy moss-and-crack mix. Posts: lantern pairs on every 0, mossy block posts on every 5. |
-| 10 | Chevron walk | A chevron of andesite and stone brick runs down the walk, with chiseled stone inlays flush in the edge rows on the 5s. | Edge: weathered stone bricks, chiseled stone bricks on every 5. Walk: polished andesite and stone bricks in a chevron, chiseled at the bend. Posts: lantern pairs on every 0. |
-
-Proposals 3, 6 and 8 add blocks below walking level on the low side (a
-cobble course, a cobblestone stair footing step, an upside-down stair
-course). The footing steps stand one block out from the edge row, on the
-fallen ground below the walk, so the path is still 5 wide where you walk.
-
-`python -m blockrender scenes/greymantle/path/proposals.py` writes
-`path_proposal_NN_<name>.png` (one labelled view each),
-`path_proposals_sheet.png` (all ten, 2 columns x 5 rows, sized for a phone)
-and `path_proposals_plan_sheet.png` (the same from above).
-`python -m unittest scenes/greymantle/path/test_proposals.py` checks them.
 
 ## Renders
 
@@ -300,9 +248,6 @@ and `path_proposals_plan_sheet.png` (the same from above).
 - `path_curve_layout.png`: the laying rule in marker colours.
 - `path_compare.png`: the three stages on the same stretch (the crossing
   and the 45° bend), stacked for a phone.
-- `path_proposal_01_bridge_rhythm.png` ... `path_proposal_10_chevron_walk.png`,
-  `path_proposals_sheet.png`, `path_proposals_plan_sheet.png`: the ten
-  proposals (from `proposals.py`, see above).
 - `path_3d/path_finished.litematic`, `path_finished_viewer.html` and the
   placement note: the finished showcase, with ground level at Y 64 and x and
   z as drawn, so the posts sit on in-game lines ending in 0.

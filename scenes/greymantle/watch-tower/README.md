@@ -10,9 +10,9 @@ follows), `watch_tower.mason` its twin, rewritten with
 and `watch_tower.mason.toml` names its pictures. The constants below are
 the names its notes use.
 
-This is a **design proposal**: the brief was a watch tower or sentry outpost
+The brief was a watch tower or sentry outpost
 with no sizes, so every number except the plot and the roof posts' height
-(USER: one log higher than first proposed) is an estimate, ready
+(USER) is an estimate, ready
 to be corrected.
 
 ## Frame
@@ -109,7 +109,7 @@ ground.
 | DOOR_COL | 3 (x 10) | ESTIMATE |
 | SLIT_UP, SLIT_H, SLIT_COLS | 1, 3; one per face (guard room), two per face above | ESTIMATE |
 | OVERHANG, PARAPET | 1 (9 x 9 platform), 2 | ESTIMATE |
-| ROOF_CLEAR, ROOF_W, ROOF_Y, ROOF_RINGS | 5 (posts y 21..25), 7, 26, 4 | USER (one log higher than the first proposal's 4), ESTIMATE, COUNT |
+| ROOF_CLEAR, ROOF_W, ROOF_Y, ROOF_RINGS | 5 (posts y 21..25), 7, 26, 4 | USER, ESTIMATE, COUNT |
 | FINIAL, TOP_Y | 1, 30 (top face at 31) | ESTIMATE, COUNT |
 | LADDER | (12, 12), on the back wall | ESTIMATE |
 | YARD_WALL_H | 3 rows plus merlons and coping | ESTIMATE |

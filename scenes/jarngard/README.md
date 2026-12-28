@@ -6,13 +6,13 @@ corner and seam towers. Every building in it is a greymantle module (gatehouse, 
 stable, stonemason, lava house, tall tower house, logging hut, mini gate and the rest; their
 kits, building specs and pages stay with the style in `scenes/greymantle/`). This folder
 holds what belongs to Järngård itself: the layout of its wards, the scenes that draw them
-and the proposals for growing it.
+and the plans for growing it.
 
 - `ward1_scene.py`: ward 1 as a whole (from outside the gate, from the back, top view).
 - `ward_plan_top.py`: ward 1's flat plot map; `ward_gate_front.py`: its front row.
-- `wards_site_plan.py`: the wards 1 to 4 site plan (proposal).
+- `wards_site_plan.py`: the wards 1 to 4 site plan.
 - `ward2/`: the logging ward 2 (proposal).
-- `ward_dye/`: Färgargården, the dye ward (proposal).
+- `ward_dye/`: Färgargården, the dye ward.
 - `ward_map.py`: a plain-text map of a ward file with chunk addresses and paste corners.
 - `concepts/`: the early castle layout concepts 1 to 5 (`compare.py` puts them on one sheet with concept 6, which stays in greymantle because its tower-house studies build on it) and
   the v10 ward on a hill (`vision_hill.py`, `hill_notes.md`); not rendered for the site.
@@ -90,7 +90,7 @@ house, the spot planned for the armory):
   in game, and that waits for the details. Set as drawn, its door faces north, onto the inner
   face of the front curtain; see the open points below.
 - The armory no longer has the corner plot and is not placed in ward 1 for now. Its spec,
-  renders and 3D files stay; they show it on its last proposed spot, (3, 0), for reference
+  renders and 3D files stay; they show it on its last planned spot, (3, 0), for reference
   (`DESIGN_SPOT` in `armory_export.py`).
 - (2, 1), chunk 167, -13, the stonemason's old plot, is a free plot (`open_cr1` in the ward
   file); the armory could go there later by swapping that one entry.
@@ -108,34 +108,29 @@ The views draw the ward the right way round: looking south from outside the gate
 on the left, as in game (see `castlekit/handed.py`).
 
 
-## Wards 1 to 4 site plan (proposal)
+## Wards 1 to 4 site plan
 
-(Dec 2026) `wards_site_plan.py` draws the
-whole compound from above (`out/wards_site_plan.png`, plus a low-detail iso) on ward 1's
-plot grid: ward 2 for logging (3 x 4 plots, west, behind ward 1's west curtain: one tree
-grove per plot and the logging hut in the centre), ward 3 (7 x 2 plots behind wards 2 and
-1: the ward keep, apothecary, watch tower and free plots) and ward 4 for farms
-(2 x 6 plots east of wards 1 and 3: the animal pens and food farm moved out of ward 1, an
-expansion pen, the apiary, the windmill and a second field). Ward 1 is drawn with the uses
-it would get once ward 4 exists (Nether portal hall in the back-west corner plot 165,-11, the tavern on the plot planned for the
-small bank, which is no longer placed (the tavern replaces the bank),
-armory, barracks, two freed plots), outlined in yellow; the ward file is not changed. Gates between wards carry
-a lane through the wall (west, east and back seam towers, and a wall gate on seam X 2624). The top view is
-made to read on a phone: no leader lines, just each plot's chunk id drawn on it (chunk x
-over chunk z), ward names and gate codes (MG, G1 to G4) on the plan, and a legend below
-it that lists every building by chunk id, ward by ward, front row first and each row west
-to east.
-A second version, core and offshoots (`out/wards_site_plan_stagger.png`; each
-expansion a little offset or uniquely shaped or placed, ward 3 a 4 x 4 ward like 1, wards 2
-and 4 offshoots): ward 3 is a 4 x 4 core ward directly behind ward 1
-(165..168, -10..-7, with a seam tower mid back wall as ward 1 has; its keep on
-166..167, -10..-9, so G2 is a plain wall gate at the 165 | 166 seam), ward 2 (logging) is set
-back two chunks on the west (162..164, -12..-9) and ward 4 (farms) skips row -14 on the east
-(169..170, -13..-11 plus 169..171, -10..-9), with open grass outside the walls elsewhere.
-In that version the 3 x 2 block 169..171, -10..-9 is one farm field in place of the food
-farm module (the whole plot used as one field, for a crop layout of its own). Both
-plans come from one table per variant (`VARIANTS` in the scene); walls and new towers are
-derived from each variant's ward chunk sets.
+(Dec 2026) `wards_site_plan.py --current` draws the approved plan, core and
+offshoots (`out/wards_site_plan_stagger.png`), on ward 1's plot grid, each expansion
+a little offset or uniquely shaped or placed: ward 3 is a 4 x 4 core ward directly
+behind ward 1 (165..168, -10..-7, with a seam tower mid back wall as ward 1 has; the
+ward keep on 166..167, -10..-9, the apothecary and the watch tower, so G2 is a plain
+wall gate at the 165 | 166 seam); ward 2 (logging) is an offshoot set back two chunks
+on the west (162..164, -12..-9: one tree grove per plot and the logging hut in the
+centre); and ward 4 (farms) is an offshoot on the east that skips row -14 (169..170,
+-13..-11 plus 169..171, -10..-9: the animal pens moved out of ward 1, an expansion pen,
+the apiary, the windmill, and the 3 x 2 block 169..171, -10..-9 as one farm field in
+place of the food farm module, for a crop layout of its own), with open grass outside
+the walls elsewhere. Ward 1 is drawn with the uses it gets once ward 4 exists (Nether
+portal hall in the back-west corner plot 165,-11, the tavern on the plot planned for
+the small bank, which is no longer placed, armory, barracks, two freed plots), outlined
+in yellow; the ward file is not changed yet. Gates between wards (G1 to G5) carry a
+lane through the wall. The top view is made to read on a phone: no leader lines, just
+each plot's chunk id drawn on it (chunk x over chunk z), ward names and gate codes on
+the plan, and a legend below it that lists every building by chunk id, ward by ward,
+front row first and each row west to east. Walls and new towers are derived from the
+ward chunk sets (`VARIANTS` in the scene; it still holds the earlier clean-rectangle
+plan, drawn without `--current`).
 
 
 ## Ward 2: the logging ward (proposal)
@@ -155,9 +150,9 @@ world Z -210..-207) and carries ward 1's lane between the stable and the animal 
 ward 2. Ward 1's ward file is unchanged. Details, sources and the open points are in
 `ward2/README.md`.
 
-## Färgargården: the dye ward (proposal)
+## Färgargården: the dye ward
 
-`ward_dye/` (Dec 2026, a proposal) plans a 3 x 4 plot ward for everything made with dye.
+`ward_dye/` (Dec 2026) plans a 3 x 4 plot ward for everything made with dye.
 Its place in Järngård and its ward number are not chosen yet (USER), so it is drawn in its own frame. The front row is a dye garden of 2 x 8 strips;
 the west two columns behind it hold 16 sheep pens, one per colour, either side of a
 4-wide walkway; the east column holds the greymantle **Dyehouse** (one plot, 10 x 12: dye room,

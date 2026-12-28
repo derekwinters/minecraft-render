@@ -21,14 +21,18 @@ USER: things can move too, so the stations move. Every option keeps the
 clear path from the stair and only easy survival blocks. The furnishing is a
 PROPOSAL. Room sizes: see the constants (USER / COUNT / ESTIMATE).
 
-    python -m blockrender scenes/greymantle/tower_workshop_options.py
+    python -m blockrender scenes/greymantle/tower_workshop_options.py [--current]
 
 Writes out/tower_workshop_<option>_plan.png, _cutaway_right.png and _cutaway_left.png
 for each option,
 out/tower_workshop_compare.png (tiles in out/_tower_workshop/) and
 scenes/greymantle/tower_workshop_options.md (materials lists).
+With --current (as the docs site renders it) only the room as designed,
+storage_cozy (D), is drawn: its plan and two cutaways, titled as the
+workshop rather than as an option; the materials lists are still written.
 """
 import os
+import sys
 from collections import Counter
 
 from PIL import Image, ImageDraw
@@ -73,7 +77,7 @@ RUG_BORDER = 'blue_carpet'    # proposal: picks up the blue banner and cornflowe
 RUG_CENTRE = 'white_carpet'   # proposal: light centre reads clearly on the stone floor
 STATIONS = ('chest', 'anvil', 'smithing_table', 'loom', 'crafting_table')
 NOTE = ('Room 6 x 6 (USER); 4 rows clear and window spots counted from the screenshot '
-        '(estimate). Furnishing is a proposal; every block is survival-easy.')
+        '(estimate). Every block is survival-easy.')
 
 
 # ------------------------------------------------------------------ shell
@@ -595,7 +599,13 @@ def sheet(rows):
     print(f'wrote {path}  {Wpx}x{Hpx}')
 
 
-def main():
+CURRENT = 'storage_cozy'       # USER: the design chosen for the room (option D)
+CURRENT_TITLE = 'storage wall and rug'
+
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    current = '--current' in args
     os.makedirs(TILES, exist_ok=True)
     base = shell()
     results, rows = {}, []
@@ -608,6 +618,12 @@ def main():
               + ', '.join(f'{nice(k)} {v}' for k, v in sorted(mats.items())))
         if key != 'current':
             results[key] = (title, desc, mats)
+        if current:
+            if key == CURRENT:
+                plan(key, w, labels, CURRENT_TITLE)
+                for view in CUT_VIEWS:
+                    cutaway(key, w, labels, CURRENT_TITLE, view)
+            continue
         plan(key, w, labels, title)
         for view in CUT_VIEWS:
             cutaway(key, w, labels, title, view)
@@ -616,7 +632,8 @@ def main():
         render(w, ortho('top'), tile_plan, clip={'y': (None, PLAN_CUT)}, overlay=plan_overlay,
                min_long_side=1000, style=STYLE)
         rows.append((title, desc, tile_cut, tile_plan))
-    sheet(rows)
+    if not current:
+        sheet(rows)
     write_md(results)
 
 

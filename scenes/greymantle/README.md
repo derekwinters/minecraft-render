@@ -107,63 +107,61 @@ files (where it has them) in its own frame:
 
 - **Logging hut**: a plot module (`logging_hut_*.py`, `LOGGING_HUT.md`).
 - **Ward keep**: a 100-block keep tower on a 2 x 2 plot, with a 75-block
-  variant (two 24-tall tiers under a 16-wide spire) as concept renders
+  variant (two 24-tall tiers under a 16-wide spire), renders only
   (`ward-keep/`).
 - **Watch tower**: a frontier sentry outpost on one plot: a 31-tall stone
-  watch tower in a walled yard (`watch-tower/`, a design proposal).
+  watch tower in a walled yard (`watch-tower/`).
 - **Cliff dock**: a dock, cliff stairway and boathouse on a small cliff in
-  front of the castle (`cliff-dock/`), with eight ship options to moor at its
-  crane berth (a design study).
-- **Lighthouse**: a tall, skinny round stone lighthouse with a newel (spiral)
-  stair all the way up into a small bare glass lantern (no gallery,
-  no railing), and a keeper's cottage, on a sea-cliff headland (`lighthouse/`, a
-  proposal; every size an estimate). Its **round-outline** variant keeps the
-  inside and makes the exterior rounder: circles with a 3-block flat on every
-  face, 9 wide to 7, walls 2 thick, a 7-wide round lantern.
+  front of the castle (`cliff-dock/`), with its ship, a dark oak caravel
+  with a pirate-flag sail, moored at the crane berth (`cliff-dock/ship-options.md`).
+- **Lighthouse**: a tall round stone lighthouse, true circles with a 3-block
+  flat on every face, 9 wide stepping in to 7, walls 2 thick, with a newel
+  (spiral) stair all the way up into a 7-wide bare glass lantern (no gallery,
+  no railing), and a keeper's cottage, on a sea-cliff headland (`lighthouse/`;
+  every size an estimate).
 - **Nether portal hall**: a cross-gabled stone hall on one plot (everything
   above ground on the usable 12 x 12 inside the gravel lane) whose taller
   portal bay houses a working Nether portal (3 x 4 inside a 5 x 6 obsidian
   frame) on a one-step blackstone dais under a pointed blackstone arch, with
   a storage vault for Nether materials under the whole plot below it,
-  reached by a 6-tread stair (`nether-portal/`, a proposal; every size but
-  the vault's extent an estimate). Separate from the
-  lava house's portal room variant.
+  reached by a 6-tread stair (`nether-portal/`; every size but
+  the vault's extent an estimate).
 - **Tavern**: a drinking and lodging house on **one 16 x 16 plot** (everything
   above grade on the usable 12 x 12, a small front lawn and grass strips left
   round it): a stone ground storey with the taproom, hearth and bar over a
   barrel cellar, and a timber-and-plaster upper storey jettied over the front
   with three guest rooms, under a steep gable roof with a stone chimney
-  (`tavern/`, a proposal; sizes estimates except the plot rules).
+  (`tavern/`; sizes estimates except the plot rules).
 - **Apothecary**: an oast house for brewing on **one 16 x 16 plot**
   (everything above grade on the usable 12 x 12, grass left round it): a
   round stone drying kiln 7 wide under a steep conical roof and a calcite cowl
   (stillroom with cauldrons round a fire pit and a copper still, a drying
   floor of hanging herbs up a curved stair) joined to a low hipped
   rubble-stone shop range (7 x 5) with the cleric's bed beside the brewing
-  stand, and a walled herb bed (`apothecary/`, a proposal, the dark
+  stand, and a walled herb bed (`apothecary/`, the dark
   colourway; sizes estimates except the plot rules).
-- **Dyehouse**: the workshop of Färgargården, Järngård's proposed dye ward,
+- **Dyehouse**: the workshop of Färgargården, Järngård's dye ward,
   on **one plot** kept 2 blocks clear of the curtain (10 x 12): a dye room and
   a textile room over two standard chunk vaults, one under the building and one
   under the free yard behind, joined by their hall (8 copper chests fed by hidden
   hopper lines from deposit barrels in the building, one column per colour of dye,
   wool and concrete, plus the 10 dye inputs), a loft of single chests for
-  carpets, beds and banners, and the 16 banners on the west wall and the gable (`dyehouse/`, a proposal; sizes estimates except the plot rules).
+  carpets, beds and banners, and the 16 banners on the west wall and the gable (`dyehouse/`; sizes estimates except the plot rules).
 - **Kiln house**: Färgargården's kiln on the ward's back-east corner plot,
   10 x 8 so it keeps 2 blocks to both curtains and the corner tower: 2
   furnaces with a hopper above and beside each, a chimney, and the standard chunk vault below (16
   stained glass and 14 terracotta; the last 2 terracotta, the glazed
-  terracotta and the raw stock in barrels in the kiln room) (`kiln_house/`, a proposal; sizes estimates except the plot rules).
+  terracotta and the raw stock in barrels in the kiln room) (`kiln_house/`; sizes estimates except the plot rules).
 - **Butcher**: the butcher villager's job site on **one 16 x 16 plot**
   (usable 12 x 12): a front-gabled stone shop with an open window over a
   stall board, meat on chains and a hoist beam, the butcher's bed in the loft
   and a cold store of packed and blue ice in the cellar; beside it a hipped
   rubble smokehouse with the smoker (the only job block) on a working hopper
   feed, a hearth under a hood with a tall stack, and curing racks; a walled
-  back yard with a gate (`butcher/`, a proposal, the light colourway; not
+  back yard with a gate (`butcher/`, the light colourway; not
   placed in the ward, plot (2, 1) the candidate; sizes estimates except the
   plot rules).
-- **Bank**, in two sizes (`bank/`, a proposal, the light colourway; sizes
+- **Bank**, in two sizes (`bank/`, the light colourway; sizes
   estimates except the plot rules): high-value items in a vault on the top
   floor behind a redstone-locked iron door, storage and the counting room
   below it, villager tellers at a trading desk in the banking hall. The
@@ -178,16 +176,16 @@ files (where it has them) in its own frame:
   flower beds, a spruce fence and gate that run into the apiary shed's front
   corners, and the apiary shed, a small stone-brick lean-to whose roof is
   tall at the front
-  (`apiary/`, a proposal; no site chosen yet).
+  (`apiary/`; no site chosen yet).
 - **Barracks**: the garrison's quarters on **two 16 x 16 plots side by side**
-  (usable 28 x 12): the stepped-terrace massing of the terrace bank concept
+  (usable 28 x 12): a stepped-terrace massing
   made military, with crenellated parapets, arrow slits and red garrison
   banners. A mess hall with an entry guard post, two long tables with
   benches, a hearth and a cook's corner; a bunk tier with the sergeant's room
   and ten beds, each with a footlocker chest; on top, the garrison's own kit
   room (armour stands, a weapon rack, grindstone and anvil) behind a
   lever-locked iron door, its lid a crenellated watch platform; terraces with
-  external stairs as the drill ground (`barracks/`, a proposal; sizes
+  external stairs as the drill ground (`barracks/`; sizes
   estimates except the plot rules).
 - **Windmill**: a slender tower mill on **one 16 x 16 plot**, to stand
   beside the food farm, centred with open grass all round: a low
@@ -199,7 +197,7 @@ files (where it has them) in its own frame:
   lattice-and-wool sails on a windshaft out toward the lane, clearing the
   ground by 15. One pair of millstones under a hopper chute, the grain bin
   above, brake wheel and sack-hoist head in the cap, ladders between
-  floors (`windmill/`, a proposal; sizes estimates except the plot rules).
+  floors (`windmill/`; sizes estimates except the plot rules).
 - **Bakery**: a baker's shop on **one 16 x 16 plot**, written, like the
   wayside chapel, in Mason's YAML form first, with no Python form: a 7 x 6
   stone shop with polished diorite quoins, a loft under a steep slate gable
@@ -207,7 +205,7 @@ files (where it has them) in its own frame:
   east wall a lower brick bakehouse under a hipped roof, its chimney stack
   at the back over a domed brick oven; inside, written in the YAML too, a
   counter, a window of cakes and the baker's loft, a hanging sign and a
-  banner outside; barrels and hay before it (`bakery/bakery.mason.yaml` and its `.mason` twin, a proposal; sizes
+  banner outside; barrels and hay before it (`bakery/bakery.mason.yaml` and its `.mason` twin; sizes
   estimates except the plot rules).
 - **Mini gate between wards**: ward 1's east curtain kept as the wall between
   ward 1 and a new ward 2, pierced by a small gate on a plot seam, so the
@@ -218,16 +216,15 @@ files (where it has them) in its own frame:
   plain arched passage through the curtain, both 4 wide (the gatehouse's
   width). An alternative to the recorded push-out growth (`catalog.md`), with
   a context render of ward 1 and a staked 2 x 4-plot ward 2.
-- **Bridges** (`bridges/`, concepts): the stone arch bridge (`stone-arch/`,
+- **Bridges** (`bridges/`, renders only): the stone arch bridge (`stone-arch/`,
   the castle's stone palette with its own role table: one design, the castle
   wall's body on 20-block bays with the drawn arch, 5 wide throughout) and the
   timber covered bridge (`timber/`, spruce and dark oak from the farmhouse
   cottage and logging hut, on stone abutments, a short and a long span).
-- **Path** (`path/`, a proposal): a 5-wide path in the stone of the
+- **Path** (`path/`): a 5-wide path in the stone of the
   stone arch bridge (20-block bays, the drawn arch, 5 wide throughout):
   a 3-wide walk between two flush stone-brick edge rows (the deck's face
-  rows), no curb, no railing. The walk is the chosen one of ten proposals,
-  the chevron walk, made more random: a per-block random mix of the bridge's
+  rows), no curb, no railing. The walk is a randomised chevron: a per-block random mix of the bridge's
   stones with a faint chevron and no straight lines of one block. Chiseled
   inlays mark the edge rows on the 5s, and the bridge's lantern posts stand
   in pairs on the edge rows where the path crosses an in-game x or z ending
@@ -235,9 +232,7 @@ files (where it has them) in its own frame:
   (dirt path + torches, cobblestone +
   torches, the full build with the lantern posts); with curves, a crossing, a T junction,
   slopes, a landing at the foot of the castle's 4-wide gate stairs, and a
-  bridge head where the path meets the bridge's 5-wide deck row for row. The
-  ten proposals stay as the record, with a phone-sized comparison sheet
-  (`path/proposals.py`).
+  bridge head where the path meets the bridge's 5-wide deck row for row.
 - **Standard chunk vault** (`vault/`, the standard since Dec 2026): the vault
   a city digs under every chunk before its building goes up. Each chunk's
   outer row is hall, so neighbours join into 2-wide halls on every chunk
