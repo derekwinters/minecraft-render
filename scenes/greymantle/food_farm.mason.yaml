@@ -12,6 +12,7 @@ yard:                                # FENCE_Z 1, FENCE_X 1; GATE_X 23..24
   label: "Yard: grass, a gravel lane along the front and left, the fence on it"
   lane: {block: gravel, wide: 2, along: front and left}
   in from the edge: 1
+  clear: {wide: 2, along: right and back}   # the strip along the curtain and the east tower kept clear
   fence: {block: oak, along: front and left}
   gate: 2 wide
   left: 23
@@ -66,8 +67,9 @@ things:
   - crafting table, 8 from left, 13 from front
   - sweet berry bush, 36 from left, 12 from front, 8 long, 2 times, 1 apart, going back
 # the ground no word lays, x y z from the site's front-left corner: the service bay's floor of
-# coarse dirt (planks under the composters) and the berry bed's dirt, at the back
+# coarse dirt (planks under the composters), the walk's end beside it and the berry bed's dirt, at the back
 blocks:
   - coarse dirt at 3 -1 12 to 12 -1 13
+  - dirt path at 2 -1 12 to 2 -1 13    # the walk's end beside the service bay
   - oak planks at 3 -1 13 to 4 -1 13
   - dirt at 36 -1 12 to 43 -1 13

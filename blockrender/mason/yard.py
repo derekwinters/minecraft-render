@@ -78,6 +78,8 @@ class Yard:
     gate_block: str = ''  # '' : of the fence's wood
     gate_wide: int = 0    # blocks wide; 0: as wide as the path (or the front door)
     gate_at: tuple = ()   # ('left' or 'right', blocks from that edge of the site) of its outer block; (): the door's line
+    behind: list = field(default_factory=list)   # the buildings' footprints, for wear
+    clear: dict = field(default_factory=dict)   # {'right': 2, 'back': 2}: the yard stops that far short of those edges
     paths: list = field(default_factory=list)    # (x, z) of each block of path, set when built
     ring: list = field(default_factory=list)     # (x, z) of each block of fence or wall, set when built
     walks: list = field(default_factory=list)    # the fence's two runs from the gap, each [(x, z)], laid out
@@ -156,6 +158,11 @@ def read_yard(src, n, value):
                 continue
         if m := re.fullmatch(r'(?:running )?from (\d+)(?: blocks?)? from (?:the )?front(?: back)?', p):
             yard.wall_from = int(m[1])                  # a back yard's wall: from there back
+            continue
+        if m := re.fullmatch(rf'(\d+)(?: blocks?)? clear (?:at|along|of|on) the ({SIDE})', p):   # '2 clear at the right'
+            for part in m[2].split('+'):
+                for side in SIDES[part.removesuffix(' side')]:
+                    yard.clear[side] = int(m[1])
             continue
         if m := re.fullmatch(IN_FROM, p):              # '2 in from the edge': the fence's line, no lane
             margin = int(m[1])
@@ -287,13 +294,20 @@ def gate_of(src, n, words):
 
 
 # ------------------------------------------------------------------ laying out
+def far_edges(site, yard):
+    """(x, z) of the yard's right and back edges: the site's, in by the lane
+    (or the inset), or by `2 clear at the right and back` on those sides."""
+    return (site.width - 1 - max(yard.lane, yard.clear.get('right', 0)),
+            site.depth - 1 - max(yard.lane, yard.clear.get('back', 0)))
+
+
 def lay_out_yard(src, n, site, yard, xs, end, patio_block):
     """The path's blocks, from the yard's front edge to `end` (the z of the
     block in front of the lowest front step), centred on `xs` (the front
     steps' x); where it comes into the yard (the opening in a fence), and
     the fence's blocks round the yard's edge; and the blocks a fence or
     gate is made of, when the line gives none."""
-    lo, x1, z1 = yard.lane, site.width - 1 - yard.lane, site.depth - 1 - yard.lane
+    lo, (x1, z1) = yard.lane, far_edges(site, yard)
     wide = yard.gate_wide or yard.path_wide or len(xs)  # the opening
     x0 = min(xs) - (wide - len(xs) + 1) // 2           # can't be centred: the extra block on the left
     if yard.gate_at and yard.gate_back:                 # a gate at the back: the path still to the front door
@@ -343,7 +357,7 @@ def lay_out_walks(site, yard, z1):
     yard's edge (its back edge at z1: the yard's, or a building's front for
     `fence to the lean-to`) to the opening's other side: one leftwards,
     one rightwards, each block with its side."""
-    lo, x1 = yard.lane, site.width - 1 - yard.lane
+    lo, x1 = yard.lane, far_edges(site, yard)[0]
     g0, g1 = (yard.gap[0][0], yard.gap[-1][0]) if yard.gate or not (yard.sides and 'front' not in yard.sides) \
         else (lo + 1, lo)                               # a wall at the back with no gate: no opening
     if yard.gate_back or yard.sides and 'front' not in yard.sides:   # from the back edge, round each way
@@ -363,12 +377,14 @@ def lay_out_walks(site, yard, z1):
 # ------------------------------------------------------------------ building
 def build_yard_ground(w, site, yard):
     """The lane round the site's edge and the yard's ground inside it, in the ground's layer."""
+    xr, zb = site.width - 1 - yard.clear.get('right', 0), site.depth - 1 - yard.clear.get('back', 0)   # the lane's
     for x in range(site.width):
         for z in range(site.depth):
-            lane = min(x, z, site.width - 1 - x, site.depth - 1 - z) < yard.lane
+            within = x <= xr and z <= zb                # not in the strip kept clear
+            lane = min(x, z, xr - x, zb - z) < yard.lane and within
             w.put(x, -1, z, yard.lane_block if lane and yard.lane_block else yard.ground)
-            if yard.paved:                              # a lane along some sides only
-                off = {'front': z, 'back': site.depth - 1 - z, 'left': x, 'right': site.width - 1 - x}
+            if yard.paved and within:                   # a lane along some sides only
+                off = {'front': z, 'back': zb - z, 'left': x, 'right': xr - x}
                 if min(off[k] for k in yard.lane_sides) < yard.paved[1]:
                     w.put(x, -1, z, yard.paved[0])
 
@@ -377,14 +393,17 @@ def wear(w, site, yard, level):
     """Trodden patches of yard.worn in the yard's free ground inside its
     edge: one a row, front to back, the first 2 in from the left, each the
     next 2 to the left, wrapping round the yard's width; only on the yard's
-    own ground with nothing standing on it."""
+    own ground with nothing standing on it, and none behind a building
+    (yard.behind: each one's (x0, x1, z0, z1))."""
     lo = yard.lane + 1 if yard.fence else yard.lane
-    x0, x1, z0, z1 = lo, site.width - 1 - yard.lane, lo, site.depth - 1 - yard.lane
+    (x1, z1), x0, z0 = far_edges(site, yard), lo, lo
     wide = x1 - x0 + 1
     for k, z in enumerate(range(z0, z1 + 1)):
         x = x0 + (2 - 2 * k) % wide
         y = level(site, x, z)
         got = w.get(x, y - 1, z)
+        if any(bx0 <= x <= bx1 and z > bz1 for bx0, bx1, _, bz1 in yard.behind):
+            continue
         if got and got.name == yard.ground and not any(w.get(x, y + d, z) for d in range(3)):
             w.put(x, y - 1, z, yard.worn)
 

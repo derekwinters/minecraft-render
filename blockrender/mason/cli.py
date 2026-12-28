@@ -64,7 +64,7 @@ import sys
 import time
 
 from ..export import Placement, export
-from .site import EARTH
+from .site import EARTH, GROUND
 from .labels import parent_of, theme_file, REPO
 from .load import load, settings, sources
 from .pictures import draw, plan, select
@@ -180,6 +180,27 @@ def warnings_of(b):
     return list(dict.fromkeys(b.warnings + [x for o in b.others.values() for x in getattr(o, 'warnings', [])]))
 
 
+def exported(world, p):
+    """The blocks a file's 3D files hold: all of them, or with the sidecar's
+    `[placement] ground = false` without the site's plain ground (the grass
+    at y -1), and with `box = {x = [0, 13], z = [0, 29]}` only those inside
+    it (inclusive, in the file's own frame), and with `cut = [{x = [11, 13], y = [-1, -1],
+    z = [27, 29]}]` none inside those."""
+    box, cuts = p.get('box') or {}, p.get('cut') or []
+    inside = lambda b, c: all(b[a][0] <= v <= b[a][1] for a, v in zip('xyz', c) if a in b)
+    if p.get('ground', True) is not False and not box and not cuts:
+        return world
+    from ..world import World
+    keep = World()
+    for (x, y, z), blk in world.blocks.items():
+        if p.get('ground', True) is False and y == -1 and blk.name == GROUND:
+            continue
+        if box and not inside(box, (x, y, z)) or any(inside(c, (x, y, z)) for c in cuts):
+            continue
+        keep.blocks[(x, y, z)] = blk
+    return keep
+
+
 def run_job(args):
     """Draw one picture, or write one file's exports -> (job, seconds)."""
     (path, what), overrides, out = args
@@ -189,11 +210,12 @@ def run_job(args):
         p = s.placement
         place = Placement(offset=tuple(p.get('offset', (0, 0, 0))), rotate=p.get('rotate', 0),
                           mirror_x=p.get('mirror_x', False))
-        world = b.world
+        world = exported(b.world, p)
         if p.get('earth', True) is False:             # the 3D files leave out the site's earth under its ground row
             from ..world import World
-            world = World()
-            world.blocks = {k: v for k, v in b.world.blocks.items() if not (k[1] < -1 and v.name == EARTH)}
+            earthless = World()
+            earthless.blocks = {k: v for k, v in world.blocks.items() if not (k[1] < -1 and v.name == EARTH)}
+            world = earthless
         export(world, os.path.join(out, f'{s.name}_3d', s.name), formats=formats(s), placement=place,
                name=s.name, title=s.title, note=f'Built from {os.path.basename(path)} by blockrender.mason',
                quiet=True)

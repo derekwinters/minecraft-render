@@ -123,7 +123,7 @@ def _spread(w, windows, s, wall, cells, axis, y, blocked, k=None):
     equal stretches, a window (its panes nearest the middle) in each; as
     many as fit with wall either side of each (`k` of them, or the wall's
     number). A window where blocked(panes, rows) is left as wall."""
-    wide = windows.of(s, 'wide')
+    wide = windows.of(s, 'wide', wall)
     ends = [0] + [i for i in range(1, len(cells)) if not _beside(cells[i - 1], cells[i])] + [len(cells)]
     fit = sum((b - a + 1) // (wide + 1) for a, b in zip(ends, ends[1:]))
     k = min(windows.count(s, wall) if k is None else k, fit)

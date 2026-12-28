@@ -251,7 +251,7 @@ class TestLayers(unittest.TestCase):
         # of wards/v10_ward.json, turned (its stalls and paddock in words since Greymantle 96). The
         # stonemason on its settled corner plot (3, 0) (Dec 2026): the pad layer stops at
         # the curtain and the NE corner tower, so fewer blocks than on vision's plot (2,241)
-        self.assertEqual(counts, {('stable', True): 871, ('stable', False): 873,
+        self.assertEqual(counts, {('stable', True): 871, ('stable', False): 871,
                                   ('stonemason', False): 2181})
 
     def test_stonemason_in_the_front_east_corner(self):

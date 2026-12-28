@@ -20,9 +20,9 @@ a list). What it stands:
                 stairs on top; of bricks, or the block named; `on
                 polished andesite` makes its bottom row of that block
     counter     a row of planks (or the block named) `3 long` (along the
-                front, left to right) or `3 deep` (front to back);
-                `topped with cake and candle` sets those on it in turn,
-                a display
+                front, left to right) or `3 deep` (front to back); of
+                slabs, their top half; `topped with cake and candle` sets
+                those on it in turn, a display
     bed         a bed 2 long, its head the way it faces (`facing back`,
                 the default: the head against the back wall); `red bed`,
                 `white bed`, or the block named
@@ -559,6 +559,8 @@ def thing_cells(w, t, x, y, z, key, fail):
         props['item'] = t.holding
     if t.holding and t.block == 'flower_pot':        # a potted plant
         props['plant'] = t.holding
+    if t.what == 'counter' and shape == 'slab':       # a counter of slabs: its top half, at counter height
+        props['half'] = 'top'
     if t.lit:
         if t.block not in LIT and not t.block.endswith('candle'):
             fail(key, f"'lit' lights a smoker, a furnace, a campfire or a candle, not {t.block.replace('_', ' ')}")

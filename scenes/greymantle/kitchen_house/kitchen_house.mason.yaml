@@ -36,6 +36,7 @@ buildings:
     # planks
     floor: {thick: 2, under the roof: yes, inside the walls: yes}   # the walls on the grass
     corners: stone bricks            # no posts: the stone walls run round the corners
+    ladder: on the side wall         # up to the loft in the back-left corner, on the left wall
     doors: {wall: front and back, move: 3 right, jambs: deepslate bricks, head: deepslate bricks}   # door_ix 7: x 10, the theme's dark oak
     # windows front 1, 3, 5; back 0 (x 3); left 2 and 3 (z 5, 6), placed (step 120); win_h 2
     windows:
@@ -55,6 +56,7 @@ buildings:
       block: stone bricks
       wide: 2
       hearth: yes
+      through the foot: yes          # the breast's wall of stone bricks down to the ground
       capped: deepslate bricks
       campfire: dark oak
     # the loft's worker room walled off in the front-left corner, a door into it from the stores

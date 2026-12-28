@@ -87,6 +87,7 @@ class Ladder:
     right: bool = False           # the inside back-right corner, not back-left
     front: bool = False           # the inside front-left corner, against the left wall
     to_roof: bool = False         # on up through the floor under a flat roof, onto its deck
+    side: bool = False            # in its back corner, hung on the side wall there, not the back wall
 
 
 def read_ladder(src, n, value):
@@ -104,9 +105,12 @@ def read_ladder(src, n, value):
             got.right = False
         elif v in ('to the roof', 'up to the roof', 'onto the roof', 'to the deck', 'onto the deck'):
             got.to_roof = True
+        elif v in ('on the side wall', 'against the side wall', 'on the left wall', 'against the left wall',
+                   'on the right wall', 'against the right wall'):
+            got.side = True
         else:
             _err(src, n, f"'{p}': the ladder climbs against the back wall, in its 'back left' corner (when not "
-                         f"said) or its 'back right', or against the left wall in the 'front left'; 'to the roof' takes it on up onto a flat roof's deck, like "
+                         f"said) or its 'back right', or against the left wall in the 'front left'; 'on the side wall' hangs it in its back corner on the side wall; 'to the roof' takes it on up onto a flat roof's deck, like "
                          f"'{LADDER}, to the roof'")
     return got
 
@@ -249,10 +253,14 @@ def build_way_up(src, n, w, box, stairs, inside, roof_room=False, avoid=()):
 def _ladder_at(b, avoid, box):
     """((x, z) of the wall the ladder hangs on, (x, z) of the ladder, the
     side its wall is on): against the back wall (ladder_spot), or in the
-    inside front-left corner against the left wall (`ladder: front left`)."""
+    inside front-left corner against the left wall (`ladder: front left`);
+    `on the side wall`: in its back corner, on the side wall there."""
     if box.ladder_front:
         return (b.x0, b.z0 + 1), (b.x0 + 1, b.z0 + 1), '-x'
     lx, lz = ladder_spot(b, avoid, box.ladder_right)
+    if box.ladder_side and lx in (b.x0 + 1, b.x1 - 1):  # in the corner: on the side wall beside it
+        k = 1 if box.ladder_right else -1
+        return (lx + k, lz - 1), (lx, lz - 1), '+x' if k > 0 else '-x'
     return (lx, lz), (lx, lz - 1), '+z'
 
 

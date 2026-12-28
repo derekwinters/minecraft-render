@@ -46,7 +46,7 @@ stacks yard stores on that patch, the two named in turn like a
 chequerboard (`stacked 2 high` for two rows); a site may say `stores:`
 more than once. `lantern posts: at 3 and 12 from left, at 5 and 12 from
 front` stands a lantern post at every pair of those places, as the
-paths' posts are.
+paths' posts are (`1 high` for a shorter post).
 """
 import re
 from dataclasses import dataclass, field
@@ -161,6 +161,7 @@ class Lanterns:
     zs: list
     block: str = POST_BLOCK
     cells: list = field(default_factory=list)   # (x, z) of each, set when built
+    high: int = 0         # the posts' height; 0: POST_ROWS
 
 
 @dataclass
@@ -427,9 +428,10 @@ def read_garden(src, n, value):
 def build_garden(w, g, keep_out):
     """The garden's ground and rows, each column front to back one crop, the
     crops in turn left to right; its hurdle a block outside it on its sides,
-    the corners where two sides meet, open at the gap. `in a checkerboard`:
-    the crops in turn along each row too; `on grass`: that block under
-    them, not each crop's own ground."""
+    the corners where two sides meet (a side alone stops at the garden's
+    end), open at the gap. `in a checkerboard`: the crops in turn along
+    each row too; `on grass`: that block under them, not each crop's own
+    ground."""
     for i, x in enumerate(range(g.x, g.x + g.wide)):
         for j, z in enumerate(range(g.z, g.z + g.deep)):
             crop = g.crops[(i + j * g.checker) % len(g.crops)]
@@ -448,7 +450,8 @@ def build_garden(w, g, keep_out):
             ring.add((x, z0))
         if 'back' in g.sides:
             ring.add((x, z1))
-    for z in range(z0, z1 + 1):
+    lo, hi = (z0 if 'front' in g.sides else z0 + 1), (z1 if 'back' in g.sides else z1 - 1)
+    for z in range(lo, hi + 1):                         # a side's end corner only where another side meets it
         if 'left' in g.sides:
             ring.add((x0, z))
         if 'right' in g.sides:
@@ -463,9 +466,11 @@ def build_garden(w, g, keep_out):
 
 def read_lanterns(src, n, value):
     """'at 3 and 12 from left, at 5 and 12 from front, oak fence' -> Lanterns."""
-    got, waiting, block = {'left': [], 'front': []}, [], POST_BLOCK
+    got, waiting, block, high = {'left': [], 'front': []}, [], POST_BLOCK, 0
     for p in _phrases(value):
-        if m := re.fullmatch(r'(?:at )?(\d+)', p):
+        if m := re.fullmatch(r'(\d+) (?:high|tall)', p):   # '1 high': the posts' height, the lantern on top
+            high = int(m[1])
+        elif m := re.fullmatch(r'(?:at )?(\d+)', p):
             waiting.append(int(m[1]))
         elif m := re.fullmatch(r'(?:at )?' + FROM, p):
             got[m[2]] += waiting + [int(m[1])]
@@ -474,7 +479,7 @@ def read_lanterns(src, n, value):
             block = _block(src, n, p)
     if waiting or not got['left'] or not got['front']:
         _err(src, n, f"say where the posts stand, from the left and from the front, like '{LANTERNS}'")
-    return Lanterns(got['left'], got['front'], block)
+    return Lanterns(got['left'], got['front'], block, high=high)
 
 
 def read_trees(src, n, value):
@@ -562,12 +567,13 @@ def build_stores(w, st, keep_out):
 
 
 def build_lanterns(w, la, keep_out):
-    """A post of its block POST_ROWS high and a lantern on top at each pair of places."""
+    """A post of its block POST_ROWS high (or la.high) and a lantern on top at each pair of places."""
+    rows = la.high or POST_ROWS
     for x in la.xs:
         for z in la.zs:
             keep_out(x, z)
-            w.fill(x, 0, z, x, POST_ROWS - 1, z, la.block)
-            w.put(x, POST_ROWS, z, 'lantern')
+            w.fill(x, 0, z, x, rows - 1, z, la.block)
+            w.put(x, rows, z, 'lantern')
             la.cells.append((x, z))
 
 

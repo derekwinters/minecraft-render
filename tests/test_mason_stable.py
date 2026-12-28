@@ -67,7 +67,8 @@ class MasonStable(unittest.TestCase):
         self.assertEqual(y.fence_block, 'oak_fence')
         self.assertEqual(max(z for px, z in set(y.ring) | set(y.gap) if px == 2), RANGE[2] - 1)   # the west side, to the range
         self.assertEqual(w.get(RANGE[0] + 3, 0, RANGE[2] - 20).name, 'hay_block')        # the hay rack
-        self.assertEqual(w.get(0, -1, 0).name, 'grass_block')                             # no lane
+        self.assertEqual(w.get(0, -1, 0).name, 'gravel')                                  # the ward's lane, front and left
+        self.assertEqual(w.get(15, -1, 31).name, 'grass_block')                           # not at the right and back
 
 
 if __name__ == '__main__':
