@@ -87,10 +87,10 @@ class Labels(unittest.TestCase):
         views = {v.name: v for v in select(plan(b, s), s.views)}
         self.assertEqual(list(views), ['iso', 'rear', 'front', 'section', 'compare'])
         iso = {lb.text for lb in views['iso'].labels}
-        self.assertIn('door: front, 2 left of the middle', iso)
-        self.assertTrue(any(t.startswith('smokehouse chimney:') for t in iso))
+        self.assertIn('Door: dark oak, 2 left of the middle', iso)      # one caption a part (captions.py)
+        self.assertTrue(any(t.startswith('Smokehouse chimney:') for t in iso))
         rear = {lb.text for lb in views['rear'].labels}
-        self.assertIn('smokehouse doors: back and left  (the back one)', rear)
+        self.assertIn('Smokehouse doors: back and left', rear)
         self.assertEqual(len(iso), len([lb.text for lb in views['iso'].labels]))   # no label twice
 
     def test_the_greymantle_bakery_from_its_yaml(self):
@@ -106,13 +106,13 @@ class Labels(unittest.TestCase):
         self.assertEqual(list(views), ['iso', 'rear', 'front', 'section', 'rooms', 'rooms_bakehouse', 'rooms_plan',
                                        'rooms_upstairs'])   # furnished: its rooms too (furniture.py)
         rear = {lb.text for lb in views['rear'].labels}
-        self.assertTrue(any(t.startswith('bakehouse chimney: back') for t in rear))
+        self.assertTrue(any(t.startswith('Bakehouse chimney:') for t in rear))
 
     def test_a_step_labels_its_new_lines(self):
         path = os.path.join(STEPS, 'step23_cellar.mason')
         b = load(path)
         iso = select(plan(b, settings(path)), ['iso'])[0]
-        self.assertEqual({T.label_word(b, lb) for lb in iso.labels} - {''}, {'site', 'box', 'cellar'})
+        self.assertEqual({lb.text.split(':')[0] for lb in iso.labels}, {'Site', 'Building', 'Cellar'})
 
 
 class Settings(unittest.TestCase):

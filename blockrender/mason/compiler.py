@@ -88,6 +88,7 @@ class Build:
     wing: Wing | None = None
     said: dict = field(default_factory=dict)   # {word: what its line says, as written}
     words: dict = field(default_factory=dict)  # {word: the word as written ('doors')}
+    captions: dict = field(default_factory=dict)   # {word: the label its line gives (`label "..."`)}
     balcony: Balcony | None = None
     cellar_ladder: list = field(default_factory=list)   # (x, y, z) of each block of the ladder down
     trim: list = field(default_factory=list)   # (x, y, z) of each lintel and sill
@@ -123,6 +124,11 @@ class Build:
     swaps: tuple = ()        # the file's `swap:` line, read: ((line, old block, new block), ...) (swap.py)
     lacking: dict = field(default_factory=dict)   # {block: message}: what the theme's swaps couldn't make
     warnings: list = field(default_factory=list)  # 'file:line: ...' of each thing asked for that can't be built
+
+
+def captions_of(facts):
+    """{word: the caption its line gives} of each line with a `label "..."`."""
+    return {word: fact[4] for word, fact in facts.items() if len(fact) > 4 and fact[4]}
 
 
 def compile_text(text, src='<text>', folder=None, swaps=()):
@@ -347,7 +353,7 @@ def _grounds(src, facts, looks, name):
     if site.ground:
         reshape(w, site, flat, flat)
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
-              words={word: fact[3] for word, fact in facts.items()}, theme=name,
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
               themed=given_by_theme({}, theme, looks, name, None), yard=yard if 'yard' in line else None)
     _yard_parts(src, facts, b, looks)
     return b
@@ -673,7 +679,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         build_signs(w, box, signs, fail)
     return Build(src, site, box, w, roof, plinth, sunk, door, windows, ch, ladder, patio, steps,
                  stairs, wing, said={word: fact[2] for word, fact in facts.items()},
-                 words={word: fact[3] for word, fact in facts.items()}, balcony=balcony,
+                 words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), balcony=balcony,
                  cellar_ladder=cellar_ladder, trim=trimmed, tower=tower, dormers=dormers, theme=name,
                  themed=themed, yard=yard, title=title, on_roof=on_roof, at=at, passage=passage,
                  frontispiece=front, warnings=warnings,
@@ -763,7 +769,7 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
         batter_run(w, box, run, tboxes, passage)
     batter_towers(w, tboxes, box.foot or box.walls, openings((), passage, 0))
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
-              words={word: fact[3] for word, fact in facts.items()}, theme=name, themed=themed, title=title,
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name, themed=themed, title=title,
               at=got.get('at'), run=run, walk=got.get('walk'), towers=tboxes, passage=passage)
     return b, ground
 
@@ -819,7 +825,7 @@ def _bridge(src, facts, got, line, theme, themed, name, site, title, house, othe
             if y >= bottom and blk.name in (box.walls, box.foot):
                 weather(w, x, y, z, blk.name)
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
-              words={word: fact[3] for word, fact in facts.items()}, theme=name, themed=themed, title=title,
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name, themed=themed, title=title,
               at=got.get('at'), walk=walk, bridge=br, arches=arches, piers=piers, ends=got.get('ends'),
               stringers=got.get('stringers', ''))
     return b, ground

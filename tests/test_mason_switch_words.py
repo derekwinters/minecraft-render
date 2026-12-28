@@ -181,7 +181,7 @@ class Pictures(unittest.TestCase):
         views = {v.name: v for v in plan(load(path), settings(path))}
         self.assertEqual(views['front'].options.get('scale'), 30)
         self.assertEqual(views['back_cut'].camera, ('ortho', 'back'))
-        self.assertEqual(views['plan_ground'].labels[0].text, 'furniture: chest')   # brief: the thing alone
+        self.assertEqual(views['plan_ground'].labels[0].text, 'Chest')   # brief: the thing alone
         s, jobs = outputs(path, {}, 'out', views='all')                     # by name only, not with 'all'
         got = {os.path.basename(f) for _, files, _ in jobs for f in files}
         self.assertFalse({'house_plan_ground.png', 'house_cutaway.png', 'house_back_cut.png'} & got)

@@ -196,7 +196,7 @@ def plan(b, s):
                     {'scale': s.front_scale} if s.front_scale else {}))
     if theme:                                         # a theme is about the look: two views say it
         pair = pair_view(b, s, parent_path, parent, title)
-        return arrange(b, out + ([pair] if pair else []))
+        return arrange(b, out + ([pair] if pair else []), {lb['text'] for lb in s.labels})
     out.append(View('top', ('ortho', 'top'), f'{title}: plan from above', lab['top'],
                     {'guides': chunk_guides(b.site)}, standard=False))
     cuts = b.paths.cuts if b.paths else ()
@@ -242,7 +242,7 @@ def plan(b, s):
     out = [v for v in out if v.name not in s.cuts] + cut_views(b, s, title, only)   # a cut of the sidecar's wins
     if s.compare:
         out.append(compare_view(b, s, title))
-    return arrange(b, out)
+    return arrange(b, out, {lb['text'] for lb in s.labels})
 
 
 PLAN_CUT = 2                     # rows over each floor a storey's plan is cut at

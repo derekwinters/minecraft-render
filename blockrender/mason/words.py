@@ -7,6 +7,8 @@ on another word's line ('hearth:' goes on the chimney line). `parse`
 reads a file line by line, hands each line to its word's reader, and
 stops with a message on anything it doesn't know.
 """
+import re
+
 from .balcony import read_balcony
 from .box import read_box, read_storeys
 from .bridge import read_arches, read_bridge, read_ends, read_piers, read_stringers
@@ -214,7 +216,7 @@ def lines(text, src):
     what it says, the word as written, the building's name: '' for the
     house, 'shed' for 'shed roof:'); stops on a word Mason doesn't know."""
     for n, line in enumerate(text.splitlines(), 1):
-        line = line.split('#', 1)[0].strip().lower()
+        line = lower_outside_quotes(line.split('#', 1)[0].strip())
         if not line:
             continue
         written, colon, value = line.partition(':')
@@ -235,6 +237,26 @@ def lines(text, src):
         yield n, word, value, written, name
 
 
+QUOTED = re.compile(r'("[^"]*")')
+LABEL = re.compile(r'(?:^|,\s*)label\s+"([^"]*)"\s*(?=,|$)')
+
+
+def lower_outside_quotes(text):
+    """A line in lower case but for its quoted text (a `label "..."` keeps its capitals)."""
+    return ''.join(p if i % 2 else p.lower() for i, p in enumerate(QUOTED.split(text)))
+
+
+def take_label(value):
+    """'front, label "Guard room door"' -> ('front', 'Guard room door'): the
+    picture's caption for the line, which any line may give, taken out of
+    what the line says ('' when it gives none)."""
+    m = LABEL.search(value)
+    if not m:
+        return value, ''
+    rest = (value[:m.start()] + value[m.end():]).strip().strip(',').strip()
+    return re.sub(r',\s*,', ',', rest), m[1].strip()
+
+
 def read_any(text, src='<text>'):
     """`parse` for Mason lines, or for a file named '*.mason.yaml' (or
     '.mason.yml'), its YAML list of buildings (yaml_form.py): both give the
@@ -250,7 +272,7 @@ YAML_ENDINGS = ('.mason.yaml', '.mason.yml')
 
 def parse(text, src='<text>'):
     """Read Mason text into {building's name: {word: (line number, value,
-    value as written, word as written)}}: '' is the house, and each other
+    value as written, word as written, its label or '')}}: '' is the house, and each other
     name a second building on the same site ('shed box: ...')."""
     facts = {'': {}}
     for n, word, value, written, name in lines(text, src):
@@ -262,10 +284,11 @@ def add(facts, src, n, word, value, written, name):
     """One line into `facts` (see `parse`), read by its word's reader. The
     YAML form (yaml_form.py) adds its keys through this too."""
     mine = facts.setdefault(name, {})
+    value, label = take_label(value)
     key = LINE_OF.get(word, word)
     if key in mine and key in REPEATS:                  # a second set of towers: 'tower 2'
         key = next(f'{key} {k}' for k in range(2, 99) if f'{key} {k}' not in mine)
     if key in mine:
         _err(src, n, f"'{written if name else word}' is already set on line {mine[key][0]}")
     said = '' if value == 'yes' and word in LOOKS else value   # 'trim: yes': every part left out
-    mine[key] = (n, WORDS[word](src, n, said), value, written)
+    mine[key] = (n, WORDS[word](src, n, said), value, written, label)

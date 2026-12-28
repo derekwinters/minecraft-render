@@ -405,6 +405,7 @@ Python traceback; `--debug` shows it.
 
 | Word | Example | Means |
 |---|---|---|
+| `label` (on any line) | `door: front, label "Guard room door: dark oak, diorite jambs"`; YAML `door: {wall: front, label: "Guard room door: dark oak, diorite jambs"}` | Optional, at the end of any line: the caption the pictures give that part, in place of the one Mason makes from the line (see [Seeing a file](#seeing-a-file)). Its capitals are kept; it builds nothing. In a line written as plain text it holds no colon. |
 | `theme` | `theme: greymantle` | Optional. The look: what each part is made of when the file doesn't say, read from the theme's file (see [Themes](#themes)). A block written in the file wins. Left out, the theme is `plain`, Mason's own blocks. |
 | `swap` | `swap: white concrete with pale oak, oak with spruce`; YAML `swap: {white concrete: pale oak, oak: spruce}` | Optional, once for the whole site. One block for another, everywhere the build uses it: the blocks the theme gave and the file's own, and what is made of it with it (its stairs, slabs, walls, fences, fence gates, doors, trapdoors and panes); weathered walls weather the new block. Several swaps go on one line with commas; each maps from the block as it was, so they don't chain. A theme file may swap too, for the theme's blocks only; a later swap of the same block wins (see [Swapping a material](#swapping-a-material)). |
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
@@ -2484,16 +2485,14 @@ What differs, or the Python keep has that Mason can't say yet:
 
 The watch tower module is written in Mason:
 `scenes/greymantle/watch-tower/watch_tower.mason.yaml`, its `.mason`
-twin built from it. It replaced the Python `watch_tower.py` and
-`watch_tower_export.py` (switch-over batch 1); each line's note names the
-constant of the old script it follows. When it was switched, 99.6% of
-the Python's blocks from the ground row up were in place (jaccard 0.996),
-96.0% of them the same block family. The module's pictures keep their
-names through the sidecar's `files`: `watch_tower_iso`, `_iso_rear`,
-`_front`, `_plan_ground`, `_plan_bunk` (storey 2), `_plan_armoury`
-(storey 3), `_plan_lookout` (the lookout's roof), `_section`,
-`_cutaway`, and the 3D files at the plot's frame, walking level Y 93,
-the placement note saying so.
+twin built from it; each line's note names the source of its size. The
+module's pictures are named by the sidecar's `files`: `watch_tower_iso`,
+`_iso_rear`, `_front`, `_plan_ground`, `_plan_bunk` (storey 2),
+`_plan_armoury` (storey 3), `_plan_lookout` (the lookout's roof),
+`_section`, `_cutaway`, and the 3D files at the plot's frame, walking
+level Y 93, the placement note saying so. Its main lines give the
+pictures their captions with `label` ("Guard room door: dark oak, diorite
+jambs").
 
 ```
 yard: 3 wide dirt path to the door, walled, 3 tall, crenellated, polished diorite coping, gate,
@@ -2511,19 +2510,13 @@ lookout furniture: bell, 2 from left, 2 from front, floor +4, lying left to righ
 ```
 
 (some of its lines; the file's are each on one line). Every storey is
-furnished from the old script's `furnish()`: the guard room's bench,
-crafting table, furnace, chest, barrel and lantern; the bunk room's three
-beds and chests; the armoury's armour stands, anvil, grindstone,
-fletching table, chests and barrel.
+furnished: the guard room's bench, crafting table, furnace, chest, barrel
+and lantern; the bunk room's three beds and chests; the armoury's armour
+stands, anvil, grindstone, fletching table, chests and barrel.
 
-What still differs:
-
-| Missing | Suggested Mason |
-|---|---|
-| The eave slab over the shed's front (5 blocks) | `roof: ..., a slab eave at the front` |
-| The quoins in the deck slab's rows (8 blocks) and the shed's back plate (2) | later |
-| Hay and barrels the Python stacked over the shed's back posts (4) | later |
-| The guard room's floor: the Python's is spruce planks on the yard's grass; Mason lays the floor's block under the walls too | `floor: ..., spruce on the ground` |
+Not yet in Mason: an eave slab over the shed's front (`roof: ..., a slab
+eave at the front` would say it), the quoins in the deck slab's rows, and
+hay and barrels stacked over the shed's back posts.
 
 ## Toward greymantle: the butcher
 
@@ -2650,16 +2643,12 @@ What differs, or the Python stable has that Mason can't say yet:
 
 The apiary module is written in Mason:
 `scenes/greymantle/apiary/apiary.mason.yaml`, its `.mason` twin built
-from it. It replaced the Python `apiary.py`, `apiary_export.py` and
-`test_apiary.py` (switch-over batch 1); each line's note names the
-constant of the old script it follows. When it was switched, every one
-of the Python's blocks from the ground layer up was in place (jaccard
-0.994), 97.9% of them the same block family. The pictures keep their
-names (`apiary_iso`, `_iso_rear`, `_front`, `_plan`, `_section`,
-`_cutaway`) through the sidecar's `files` and `cuts`, the section through
-the hive column at x 7 and the cutaway of the lean-to as the Python drew
-them; the 3D files (with the `.obj` and its `.mtl`) are at the plot's
-frame, walking level Y 93.
+from it; each line's note names the source of its size. The pictures
+(`apiary_iso`, `_iso_rear`, `_front`, `_plan`, `_section`, `_cutaway`)
+are named by the sidecar's `files` and `cuts`, the section through the
+hive column at x 7 and the cutaway of the lean-to; the sidecar's own
+`labels` name the hives and the flower beds. The 3D files (with the
+`.obj` and its `.mtl`) are at the plot's frame, walking level Y 93.
 
 ```
 things: campfire, lit, facing front, 6 from left, 6 from front, 6 long
@@ -2673,11 +2662,6 @@ lean-to floor: dirt path
 (some of its lines: the back row the same facing back, the lanterns
 under the gable, the lean-to's cauldron, chest, barrels, honey block and
 bench, the tall flowers and azaleas).
-
-What still differs: three blocks of the lean-to's front wall over its
-open front (y 3, x 3..5), which Mason carries up under the high edge of
-its roof; nine path cells (Mason's dirt path on the Python's grass by
-the lean-to) and two where the lane's gravel meets the path.
 
 ## Toward greymantle: the stonemason
 
@@ -3388,29 +3372,39 @@ each floor above; `_plan_roof.png`, a building on the house's roof cut
 at its top; `_plan_cellar.png`; and `_cutaway.png`, the iso view from the
 front left with the front half cut away at the section's row. A sidecar
 `[cuts.<name>]` adds views of its own, a camera and a clip. On these
-views each label names the thing it points at (`things: campfire`), one
-for things one behind another, rather than quoting the whole line;
-each label goes in the column on its point's side, top to bottom as the
-points are.
+views each label names the thing it points at (`Campfire`), one for
+things one behind another; each label goes in the column on its point's
+side, top to bottom as the points are.
 
 The labels are chosen from what the file builds
 (`blockrender/mason/labels.py`): a part the building has gets one, a
-part it lacks gets none. Each label starts with the line of the file it
-shows, word for word, and adds what Mason worked out in brackets, for
-example `roof: gable, oak  (ridge at y = 7)`, and what the theme gave
-the line (`door: front  (2 high; theme: dark oak)`). Each points at a
-3D point of the part it names (the door's lower half, the roof's front
-slope, the chimney's top), never at a pixel. A long label is broken at
-its commas into a few under one another at the same point, so a picture
-stays near 1800 to 2900 px wide; a line said twice is labelled once.
-A wall run's labels point along its field face, each at a column in
-sight, clear of the towers and the passage: the run itself mid-face
-between buttresses, its `at:` at the field face's left end (when no
-tower hides it), the `walls` line at a buttress's upper step, the walk
-at its parapet, and each tower line (`tower`, `tower 2`, ...) at the
-frontmost of its towers, with how many there are. A wall run standing
-as another building (a gatehouse's curtain stub) gets the same labels,
-each quoting its own lines.
+part it lacks gets none. Each points at a 3D point of the part it names
+(the door's lower half, the roof's front slope, the chimney's top), never
+at a pixel. A wall run's labels point along its field face, each at a
+column in sight, clear of the towers and the passage: the run itself
+mid-face between buttresses, its `at:` at the field face's left end (when
+no tower hides it), the `walls` line at a buttress's upper step, the walk
+at its parapet, and each tower line at the frontmost of its towers.
+Before a picture is drawn, each label becomes one short
+caption (`blockrender/mason/captions.py`), the way a drawn plate names a
+part, never broken over two boxes:
+
+- a line's own caption wins: any line may end `label "..."`, in the YAML
+  form a `label:` key in its mapping (`door: {wall: front, jambs: polished
+  diorite, label: "Guard room door: dark oak, diorite jambs"}`); in a
+  line written as plain text the label is part of the text
+  (`corners: polished diorite, label "Diorite quoins"`), and then holds no
+  colon, as YAML reads `: ` as a key;
+- else the caption is made from the line: the part's name (`Lookout
+  roof`, `Building` for the box, the thing of a `things:` line), then what
+  it is made of and how, the block the theme gave it first (`Door: dark
+  oak, polished diorite jambs`). Placings and sizes the picture shows
+  anyway (`7 from left`, `facing front`, `z = 0 to 6`, `at y = 4`) are
+  left out, and the caption stops at a phrase before 52 letters;
+- a label Mason worked out keeps its words, cleaned the same way
+  (`Open all round: posts, the roof on them`); one that says no more than
+  a name and a number (`Path 1`) is left out;
+- a sidecar's own `labels` keep their words.
 
 The standard pictures keep their labels readable
 (`blockrender/mason/tidy.py`). The iso view and the front elevation
@@ -3423,9 +3417,14 @@ the two shows it better:
 - a view with more than 10 rows of labels a side (20 in all) hands parts
   to the other view: the iso hands on the parts seen face on (windows,
   corners, walls, storeys, ...), the front the parts seen in depth (the
-  yard, the cellar, the chimney, the theme, the roof, ...). A part is
-  never left out of both, and the site, the box and the door stay in the
-  iso, so a busy building may keep a few rows over the cap;
+  yard, the cellar, the chimney, the theme, the roof, ...);
+- in every view, two labels whose points stand within a third of a block
+  on screen become one caption (`Door: dark oak; lantern`), and no more
+  than 3 points stand within 2.5 blocks of each other: in such a crowd a
+  label Mason worked out is left out before a file line, a later line
+  before an earlier, so leaders don't fan into one spot. The site, the
+  box, the door and the sidecar's own labels always stay;
+- a view keeps at most 20 labels, the last ones said left out first;
 - each label goes in the column on the side of the picture its point is
   on (the sides part about the building's blocks from the ground up, not
   the middle of its site), the two columns kept about as long, so a
@@ -3471,7 +3470,7 @@ it. A theme example (`focus = "theme"`) draws only `_iso.png` and
 (theme): ...`), and, when it is built on another file in another theme,
 turns the theme's marks off with `not`, or swaps its blocks with
 `swap:`, `_pair.png`: both houses side by side. A theme label then says
-what a swap made of the theme's block (`theme: dark oak for spruce`).
+the block the swap made of the theme's.
 
 ### Sidecars
 
@@ -10675,11 +10674,8 @@ two piers (`timber_bridge.mason.yaml`), the short span on its ends alone
 (`timber_bridge_short.mason.yaml`, `piers: 0`) and the short span over a
 dry gully (`timber_bridge_short_land.mason.yaml`, `ground: ..., dry`).
 The long span's `_compare.png` puts the short span beside it (a Mason
-compare). When they were switched, 99.9% of the long span's Python blocks
-were in place, 99.7% of each short span's, 99.6% of them the same block
-family; the rest of the difference is Mason's banks running on to the
-site's edges. Still missing: the posts dropping through the deck's edge
-row to the sills (24 blocks) and the portal gables' plank infill (8).
+compare). Not yet in Mason: the posts dropping through the deck's edge
+row to the sills and the portal gables' plank infill.
 
 New words and phrases, each generic (see [Words](#words)):
 
@@ -10700,6 +10696,19 @@ New words and phrases, each generic (see [Words](#words)):
 | `plans` (`plan_ground`, `plan_storeyN`, `plan_roof`, `plan_cellar`) and `cutaway` views | Per-storey plans and a cutaway for any module; later batches use them too. |
 
 `tests/test_mason_switch_words.py` covers each; the three module tests
-check the builds against the old scripts' constants. The watch tower's
-iso and front run four rows over the label cap (the cap leaves no part
-out to meet it). Blocks that changed in other files: none.
+check the builds' sizes and parts. Blocks that changed in other files:
+none.
+
+### Greymantle 93: captions, not quoted lines
+
+The pictures' labels read as captions: one short caption a part, never a
+line split over two boxes, no coordinates (see [Seeing a
+file](#seeing-a-file)). Any line may give its own with `label "..."` (a
+`label:` key in the YAML form), which `to-yaml` and `to-mason` carry
+across; else `blockrender/mason/captions.py` makes one from the line.
+Labels whose points coincide merge, a crowd of points keeps three, and
+every view keeps at most 20 labels, the watch tower included. The watch
+tower, the apiary and the timber bridge name their main parts with
+`label`; the apiary's sidecar labels its hives and flower beds.
+`tests/test_mason_captions.py` covers the captions and the `label`
+phrase.

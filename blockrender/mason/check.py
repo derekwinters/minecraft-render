@@ -158,6 +158,8 @@ def _yaml_key(f, facts, k, v, building, top):
             if (meant := yaml_parts.alias(mapped, part, parts)):   # 'width:' is 'wide:'
                 part = pk.text = meant
             group = yaml_parts.part(mapped, part)
+            if part == 'label':                        # any line's caption (yaml_form.mapping_text)
+                continue
             if part not in parts:
                 f.add(pk.line, whose, written, f"'{part}' is not a part of the {mapped} mapping."
                       f"{_near(part, parts)} Its parts: {', '.join(new or parts)}", token=pk.text)
@@ -303,7 +305,7 @@ def _links(f, facts):
         whose = t or 'house'
         at = mine.get('at')
         if at:
-            n, got, said, written = at
+            n, got, said, written = at[:4]
             who = got.who if isinstance(got, (Against, Over)) else None
             how = 'stand against' if isinstance(got, Against) else 'stand over'
             if who and who not in names:
@@ -314,7 +316,7 @@ def _links(f, facts):
                                       "'bridge:' key: give the house a bridge, or say where it stands on the "
                                       "site, like 'at: back left'", token='bridge')
         if 'open to' in mine:
-            n, got, said, written = mine['open to']
+            n, got, said, written = mine["open to"][:4]
             for who in got:
                 if who not in names:
                     f.add(n, whose, 'open to', f"there is no building called '{who}' to open into."

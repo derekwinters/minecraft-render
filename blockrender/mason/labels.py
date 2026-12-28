@@ -5,7 +5,9 @@ quotes its line of the .mason file word for word ('roof: gable, not
 steep'), adds in brackets what Mason worked out ('ridge at y = 12'), and
 points at a 3D point of the part it names (the door's lower half, the
 roof's front slope, the chimney's top), so it never needs a pixel
-position. A part the building does not have gets no label.
+position. A part the building does not have gets no label. The words
+here are how tidy.py knows each label's part; captions.py turns each into
+the short caption the picture shows.
 
 `labels(b, view)` gives the labels of the outside views ('iso', 'front',
 'top'); `rear_labels`, `section_labels` and the others give those of the

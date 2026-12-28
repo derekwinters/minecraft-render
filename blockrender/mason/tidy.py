@@ -27,10 +27,13 @@ the same labels.
 """
 import numpy as np
 
-from ..render import L, Label, choose_sides, iso, label_groups, ortho, point_hidden
+from ..render import L, Label, choose_sides, iso, ortho, point_hidden
 from . import labels as T
+from .captions import captioned, near
 
 CAP_SIDE = 10                    # rows a label column holds before parts move to the other view
+CROWD = 2.5                      # blocks on screen round a label's point it counts others in
+CROWD_MOST = 3                   # labels whose points may stand that close; the later ones are left out
 HIDDEN_SKIP = 1.5                # blocks from a label's point a block must be to hide it
 FACE_ON = ('windows', 'corners', 'walls', 'storeys', 'jetty', 'trim', 'plan', 'raised', 'base')
 DEPTH = ('yard', 'cellar', 'chimney', 'theme', 'roof', 'dormers', 'wing', 'tower', 'at')
@@ -56,9 +59,17 @@ def base(word):
     return word.rsplit(' ', 1)[-1]
 
 
-def groups(b, labs):
-    """[(part, [labels])]: each run of pieces of one label, with its part."""
-    return [(part(b, labs[g[0]]), [labs[i] for i in g]) for g in label_groups(labs)]
+def groups(b, labs, given=()):
+    """[(part, [label])]: each run of pieces of one label as its caption
+    (captions.py), with its part."""
+    return [(w, [lb]) for w, lb, _ in captioned(b, labs, part, given)]
+
+
+def ranks(b, labs, given=()):
+    """{caption: 0 for the site, the box, the door and a sidecar's own label
+    (`given`, their texts), 1 for a file line, 2 for a label worked out}."""
+    return {lb.text: 0 if w in STAY or lb.text in given else 1 if line else 2
+            for w, lb, line in captioned(b, labs, part, given)}
 
 
 def rows(gs):
@@ -103,6 +114,37 @@ def cap(views):
     return out
 
 
+def limit(gs, most=2 * CAP_SIDE):
+    """At most `most` labels: the last ones said left out first, never the site, the box or the door."""
+    gs = list(gs)
+    while rows(gs) > most:
+        i = next((i for i in range(len(gs) - 1, -1, -1) if gs[i][0] not in STAY), None)
+        if i is None:
+            break
+        del gs[i]
+    return gs
+
+
+def uncrowd(pairs, cam, rank):
+    """[(part, Label)] with at most CROWD_MOST points in any CROWD blocks on
+    screen, so leaders don't fan into one spot: in a crowd, a label Mason
+    worked out goes before a file line, a later line before an earlier,
+    and the site, the box and the door stay (`rank`: tidy.ranks)."""
+    def rank_of(lb):
+        return rank.get(lb.text, rank.get(lb.text.split('; ')[0], 2))
+    order = sorted(range(len(pairs)), key=lambda i: (rank_of(pairs[i][1]), i))
+    kept, spots = set(), []
+    for i in order:
+        word, lb = pairs[i]
+        x, y, _ = cam.project(lb.at)
+        close = sum(abs(sx - x) <= CROWD and abs(sy - y) <= CROWD for sx, sy in spots)
+        if close >= CROWD_MOST and rank_of(lb):
+            continue
+        kept.add(i)
+        spots.append((x, y))
+    return [p for i, p in enumerate(pairs) if i in kept]
+
+
 def built_bounds(world):
     """The bounds of the blocks from the ground up (y >= 0), not the site's
     grass: the columns part about the building, not the middle of its plot."""
@@ -126,13 +168,22 @@ def sided(v, world):
     return T.on_edges(out) if v.name == 'front' else out
 
 
-def arrange(b, views):
-    """Tidy the labels of the standard views in `views` (pictures.View), in place."""
+def arrange(b, views, given=()):
+    """Caption every view's labels and tidy the standard views' (pictures.View), in place
+    (`given`: the texts of the sidecar's own labels, which rank with the file's lines)."""
     std = {v.name: v for v in views if v.standard and not v.make}
-    shared = {n: groups(b, std[n].labels) for n in ('iso', 'front') if n in std}
-    shared = cap(drop_hidden(b, shared, {n: camera(std[n]) for n in shared}))
-    for n, gs in shared.items():
-        std[n].labels = [lb for _, g in gs for lb in g]
+    rank = {}
+    for v in views:
+        if not v.make:
+            rank.update(ranks(b, v.labels, given))
+    every = {v.name: groups(b, v.labels, given) for v in views if not v.make}
+    shared = {n: every[n] for n in ('iso', 'front') if n in std}
+    every.update(cap(drop_hidden(b, shared, {n: camera(std[n]) for n in shared})))
+    for v in views:
+        if v.make:
+            continue
+        kept = uncrowd(near([(w, lb) for w, g in every[v.name] for lb in g], camera(v)), camera(v), rank)
+        v.labels = [lb for _, g in limit([(w, [lb]) for w, lb in kept]) for lb in g]
     for v in std.values():
         v.labels = sided(v, b.world)
     return views

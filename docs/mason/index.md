@@ -31,7 +31,8 @@ One command builds it:
 python -m blockrender.mason build house.mason.yaml
 ```
 
-Each label in a picture quotes the line of the file it shows. Here is
+Each label in a picture is a short caption of the part it points at,
+made from its line (or the line's own `label`). Here is
 step 113 of the language ladder, a house, a shed, a back room and a
 workshop on one plot, written in YAML:
 
