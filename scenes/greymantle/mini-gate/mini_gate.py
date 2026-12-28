@@ -363,9 +363,7 @@ def forms_sheet(wd, wa, wb, wb2):
 
 # ================================================================= context
 def context(wd):
-    import ward_scene as WS                                # food farm placement, as the ward render
     w, own, infos, _ = wd.build(pads=True, curtain=True)
-    WS.set_food_farm(wd, w, own)
     info = K.convert_seam_tower(w, wd)
     wd.style.weather(w)
     w2 = K.ward2(wd)

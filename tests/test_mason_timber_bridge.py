@@ -1,7 +1,6 @@
 """The timber covered bridge, written in Mason (scenes/greymantle/bridges/timber/:
 timber_bridge.mason.yaml the long span, timber_bridge_short.mason.yaml the short span,
-timber_bridge_short_land.mason.yaml the short span over a dry gully; each with its
-.mason twin built). The numbers here are the constants the files' comments name.
+timber_bridge_short_land.mason.yaml the short span over a dry gully). The numbers here are the constants the files' comments name.
 
     python -m pytest -q tests/test_mason_timber_bridge.py
 """
@@ -32,16 +31,9 @@ def build(name):
 class MasonTimberBridge(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.long = build('timber_bridge.mason')
-        cls.short = build('timber_bridge_short.mason')
-        cls.land = build('timber_bridge_short_land.mason')
-
-    def test_the_twins_build_the_same(self):
-        for b, name in ((self.long, 'timber_bridge'), (self.short, 'timber_bridge_short'),
-                        (self.land, 'timber_bridge_short_land')):
-            y = build(name + '.mason.yaml')
-            self.assertEqual({p: (k.name, k.props) for p, k in b.world.items()},
-                             {p: (k.name, k.props) for p, k in y.world.items()}, name)
+        cls.long = build('timber_bridge.mason.yaml')
+        cls.short = build('timber_bridge_short.mason.yaml')
+        cls.land = build('timber_bridge_short_land.mason.yaml')
 
     def test_the_spans(self):
         x1 = X0 + LONG_CLEAR + 2 * ABUT_LEN - 1

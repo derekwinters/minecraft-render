@@ -4,26 +4,19 @@ stairs, three beds upstairs, kitchen and hearth on the main level, storage only 
 basement (one room behind one iron door under the whole plot, double chests 3 high in columns
 along the walls and the inner chest spine), built like the stonemason vault (USER: the
 big stonemason basement everywhere; castlekit parts.storage_cellar, in its castle stone),
-no slate, deepslate or cobble in the house above, the approved exterior block for block (and the original's oak porch posts), and the
-export. Mirrors test_ranch.py.
+no slate, deepslate or cobble in the house above, the approved exterior block for block (and the original's oak porch posts). Mirrors test_ranch.py.
 
     python -m unittest scenes/greymantle/farmhouse_ranch/test_cottage.py
 """
-import contextlib
 import hashlib
-import io
-import json
 import os
-import re
 import sys
-import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import cottage_kit as CK                         # noqa: E402
-import cottage_export as CE                      # noqa: E402
 import cottage_palettes as CP                    # noqa: E402
 import exterior_kit as X                         # noqa: E402
 import exterior_studies as S                     # noqa: E402
@@ -437,28 +430,6 @@ class _Cottage:
         self.assertEqual(diff, [])
         ext = {p: b for p, b in sw.blocks.items() if self.local(p) not in zone}
         self.assertEqual(digest(ext), self.EXTERIOR_DIGEST)
-
-    def test_export(self):
-        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
-            res, info, wd, mine, out = CE.export_design(self.KEY, d)
-            stem = CE.stem_of(self.KEY)
-            self.assertEqual({f'{stem}.litematic', f'{stem}.nbt', f'{stem}_viewer.html',
-                              f'{stem}.obj', f'{stem}.mtl', f'{stem}_placement.txt',
-                              'README.md'}, set(os.listdir(out)))
-            m = res['model']
-            self.assertEqual(m.min, (168 * 16, 93 + CK.LOW - 2, -12 * 16))   # ward 1 plot (3, 2)
-            self.assertEqual((m.max[0] - m.min[0], m.max[2] - m.min[2]), (15, 15))
-            self.assertEqual(len(m.states) + sum(m.unmapped.values()), len(mine))
-            self.assertEqual({k.split(' ')[0] for k in m.unmapped}, {'copper_golem', 'item_frame'})
-            with open(os.path.join(out, f'{stem}_viewer.html')) as fh:
-                h = fh.read()
-            data = json.loads(re.search(r'const D = (\{.*?\});\n', h, re.S).group(1))
-            self.assertEqual(data['total'], len(m.states))
-            with open(os.path.join(out, 'README.md')) as fh:
-                r = fh.read()
-            self.assertIn('copper_golem', r)
-            self.assertIn('item_frame', r)
-            self.assertNotIn('http', r)
 
     def test_deterministic(self):
         w2 = CK.assemble(self.KEY)[0]

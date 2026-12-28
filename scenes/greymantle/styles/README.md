@@ -309,13 +309,11 @@ lava house's plot. In `wards/v10_ward.json`:
 * The farmhouse cottage (`buildings/farmhouse_cottage.json`, form farmhouse / `cottage`,
   `castlekit/forms/farmhouse_cottage.py`) is on plot (3, 2) (chunk 168, -12). The form draws the
   kit cottage (`farmhouse_ranch/cottage_kit.py`) unchanged, through an identity role
-  resolver; the spec's variants `spruce` and `white-pale-oak` pick the finish (the ward uses
-  `white-pale-oak`). It is `standalone` with `clear_below`, as the stonemason, so the storage cellar
-  under the whole plot is dug out first. `clear_below` keeps the pad level under any column where
+  resolver; the spec's variants `spruce` and `white-pale-oak` pick the finish. Ward 1 itself
+  stamps the Mason module (`farmhouse_ranch/cottage_white_pale_oak.variant.toml`, the `"mason"`
+  key): the stamp digs the storage cellar under the whole plot, keeping any column where
   something already stands (here the right-hand curtain over the plot's east border), so the
-  cellar's east ring runs under the curtain without cutting its footing. The cottage's own scenes
-  and 3D files (`farmhouse_ranch/cottage_views.py`, `cottage_export.py`) place its plot
-  (`wards/farmhouse_plot.json`) at the same chunk through `cottage_kit.ward()`.
+  cellar's east ring runs under the curtain without cutting its footing.
 
 ## Add a new ward or project
 
@@ -385,16 +383,16 @@ gate court. The armory stands with `"mirror": true`.
 The ward's design frame is the world's (x east, z south), which is right-handed,
 while the library draws +x to the right looking along +z. A render straight
 from the design frame is therefore a mirror image of the world. The ward views
-(`ward_scene.py`, Järngård's `ward_gate_front.py`, `stable_spec.py`, the curtain
-views in `curtain_scene.py`) draw world-true through `castlekit/handed.py`: the
+(`ward_scene.py`, Järngård's `ward_gate_front.py`, the curtain views in
+`curtain_scene.py`) draw world-true through `castlekit/handed.py`: the
 world, label points, clip ranges and compass are mirrored in x for the view
 only. After that mirror, `iso('front-right')` looks from the north-west and
 `iso('back-left')` from the south-east. The exports and their 3D viewer use
 world coordinates and were already world-true.
 
-    python -m blockrender scenes/greymantle/stable_spec.py       # the stable in its row
+    python -m blockrender scenes/greymantle/ward_scene.py        # the modules on their plots, the stable in its row
     python -m blockrender scenes/jarngard/ward_gate_front.py     # the front row: stable, gate court with the fountain, stonemason, lava house
-    python scenes/greymantle/module_export.py stable             # out/stable_3d/ (files + README)
+    python -m blockrender.mason build scenes/greymantle/stable/stable.mason.yaml   # the stable's pictures and out/stable_3d/
 
 `check_identity.py --building ward` assembles everything above from the
 ward file (`Ward.assemble()`) and compares it, piece by piece and whole

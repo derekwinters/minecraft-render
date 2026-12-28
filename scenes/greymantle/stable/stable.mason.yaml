@@ -1,29 +1,48 @@
-# The stable in Mason: the form of the Python stable (the form
-# castlekit/forms/stable_paddock.py, its sizes in styles/greymantle.json,
-# forms.stable.options.stable_paddock, and buildings/stable.json's
-# "corner" variant, as the ward places it) without its stalls, tack, loft
-# hay or paddock decor. A 12 x 5 stone range, open at the front on spruce
-# posts between the stalls, a hay loft under a low slate gable, and its
-# paddock fenced on the front and the west side, running into the range.
-# Sources: each number is the Python's (the names are its measurements);
-# the module's own frame (two plots, 16 x 32), its walking level at y 0.
-# Written from stable.mason by `python -m blockrender.mason to-yaml`.
+# The stable: a 12 x 5 stone range of three stalls, open at the front on
+# spruce posts with a gate to each stall, a tack corner with a chest and an
+# armour stand, a hay loft under a low slate gable, and its paddock fenced
+# on the front and the west side, running into the range, with a hay rack,
+# a trough, lanterns on the gate posts, two shade oaks and horses. Sources:
+# each number is the design's (styles/greymantle.json, the stable's
+# proportions); the module's own frame (two plots, 16 x 32), its walking
+# level at y 0.
 theme: greymantle
 site: 1x2 chunks                     # the module: plots (0, 0) + (1, 0), 16 x 32
 # the paddock: the fence role (oak) on the usable edge, z 2 and x 2, into the range's corner; the
-# gate pair at x 9..10 (gate_x); no lane: the border round the module is the ward's, grass on the
-# stable's own
+# gate pair at x 9..10 (gate_x); the ward's gravel lane along the front and left, outside the fence
 yard:
   block: grass
+  worn: coarse dirt                  # trodden patches across the paddock
+  lane: {block: gravel, wide: 2, along: front and left}
   in from the edge: 2
+  clear: {wide: 2, along: right and back}   # the strips the ward's neighbours stand on
   fence: {block: oak, along: front and left}
   gate: 2 wide
   left: 9
+  gate posts: oak fence 1 tall
+  gate lanterns: yes
 trees:
     # the paddock's shade oaks (styles/greymantle.json stable_paddock "trees": (6, 17, 3))
   - {kind: oak, left: 6, front: 17, seed: 3}
     # and (10, 9, 5): castlekit parts.tree, its trunk 4 to 6 by the seed
   - {kind: oak, left: 10, front: 9, seed: 5}
+# the paddock, x z from the module's front-left corner: a hay rack under a slab roof at the front,
+# a trough of water cauldrons on the right, a lantern on the fence's corner post, three horses out
+lantern posts: {left: [2], front: [2], high: 1}   # the fence's corner post, a lantern on it
+things:
+  - hay rack, spruce, 4 from left, 3 from front, 5 long
+  - water cauldron, 13 from left, 14 from front, 3 deep
+  - horse, 4 from left, 13 from front, facing back
+  - horse, 9 from left, 21 from front, facing left
+  - horse, 11 from left, 15 from front, facing right
+# one-off blocks no word says, x y z from the range's front-left corner (the module's 2 23)
+blocks:
+  - coarse dirt at 1 -1 -2 to 11 -1 -1          # the apron trodden bare in front of the stalls
+  - coarse dirt at 10 -1 -9 to 10 -1 -8         # trodden beside the trough
+  - dark oak door at 1 0 0, facing front, half lower, hinge left   # the tack room's door, in the open front
+  - dark oak door at 1 1 0, facing front, half upper, hinge left
+  - spruce fence gate at 0 4 2, facing left     # the loft's hay door in the left gable
+  - air at 0 5 2                                # the hay door open above the gate
 
 buildings:
   - name: house
@@ -32,15 +51,32 @@ buildings:
     # above it
     box: {wide: 12, deep: 5, tall: 3, tall upstairs: 1}
     storeys: 2                       # the stalls and the hay loft
-    # the open timber front: timber posts at x 4, 7, 10 (the partition and the stall dividers) and
-    # the timber lintel at y 2
+    # the open timber front: timber posts at x 4, 7, 10 (the partition and the stall dividers),
+    # the timber lintel at y 2 and the loft's front boarded over it
     walls:
       open: at the front
       posts: {block: spruce log, every: 3, where: from the right in the open front}
+      boarded above: spruce planks
     corners: stone bricks            # the end walls run round the corners: no posts
-    floor: {block: smooth stone, upstairs: spruce}   # paving; the loft's timber planks
+    floor: {block: smooth stone, upstairs: spruce, inside the walls: yes}   # paving; the loft's timber planks
     # a small window per stall in the back wall over its first block, x 5, 8, 11 (step 120), y 1
     windows: back at 3, 6 and 9
     # a low slate gable, ridge along x at y 7; eave_front: the front eave a block out over the stall
     # gates, the back eave and the verges flush
-    roof: {style: gable, steep: no, flush: at the back and sides}
+    roof: {style: gable, steep: no, flush: at the back and sides, full ridge: yes}
+    ladder: front left               # up to the loft beside the tack room's door
+    # three stalls of 2, spruce fences between, a gate to each in the open front, hay and water at
+    # the back, the floor coarse dirt; the tack room walled off at the left
+    stalls: 3, 2 wide, 2 from left, on coarse dirt
+    partition: 1 from left, spruce planks, no doorway
+    furniture:
+      - chest, 0 from left, 2 from front, facing front
+      - barrel, 0 from left, 2 from front, floor +1
+      - lantern, 0 from left, 1 from front
+      - armor stand, 0 from left, 1 from front, facing front
+      - horse, 2 from left, 0 from front, facing front
+      - horse, 8 from left, 0 from front, facing front
+      - hay block, 1 from left, 2 from front, 9 long, upstairs
+      - hay block, 2 from left, 1 from front, upstairs
+      - hay block, 6 from left, 1 from front, upstairs
+      - hay block, 3 from left, 2 from front, floor +1, 3 times, 3 apart, upstairs

@@ -18,7 +18,8 @@ corner, or `from the back` along the sides), a timber frame or board-and-batten
 (`battens` is the same); in an open wall the beam is then the posts'. `corners: oak logs` is a post of that block at each corner;
 a block marked `upstairs` is the posts of every storey above the ground
 one; `standing out` makes each post a 2 x 2 pilaster, a block proud of
-both walls. `floor: oak planks` is the block of every floor. Left out, each comes from the theme
+both walls. `floor: oak planks` is the block of every floor; `inside the walls` lays
+the ground floor between the walls only, the walls standing on the ground. Left out, each comes from the theme
 (theme.py); a theme that leaves out the corners or the floor makes the
 corners and the ground floor the walls' block and the floors between
 storeys oak planks.
@@ -89,12 +90,14 @@ def read_walls(src, n, value):
             extra['braces'] = _block(src, n, m[1] or m[2]) if (m[1] or m[2]) else 'yes'
         elif re.fullmatch(r'(?:with )?tie ?beams?(?: over the posts)?', p):
             extra['ties'] = True
+        elif m := re.fullmatch(r'boarded (?:above|upstairs)(?: with (.+))?', p):   # the upper storeys' open walls boarded
+            extra['boarded'] = _block(src, n, m[1]) if m[1] else 'yes'
         else:
             rest.append(p)
     value = ', '.join(rest)
     if extra and not opened:
-        _err(src, n, "braces and tie beams go with open walls, on their posts: write it like 'walls: open, "
-                     "dark oak log beam, spruce log posts every 4, braced with spruce, tie beams'")
+        _err(src, n, "braces, tie beams and boards above go with open walls, on their posts: write it like "
+                     "'walls: open, dark oak log beam, spruce log posts every 4, braced with spruce, tie beams'")
     if not opened:                                      # 'stripped spruce log plate': a wall plate, the band at the top
         value = ', '.join(re.sub(r'^(?:an? |the )?(?:wall )?(?:(.+?) (?:wall )?plates?|plates? of (.+?))$',
                                  lambda m: f'{m[1] or m[2]} band at the top', p) for p in _phrases(value))
@@ -353,8 +356,11 @@ def read_floor(src, n, value):
     if re.fullmatch(r'\d+', value):
         _err(src, n, f"'floor:' is what the floors are made of; for how many storeys, "
                      f"write 'storeys: {value}'")
-    got, thick, lid = {}, None, None
+    got, thick, lid, inside = {}, None, None, False
     for p in _phrases(value):
+        if p in ('inside the walls', 'the walls on the ground', 'between the walls'):
+            inside = True
+            continue
         if m := re.fullmatch(r'(\d+)(?: blocks?| rows?)? thick', p):
             if thick or not int(m[1]):
                 _err(src, n, f"'{p}': say once how thick the floors are, like 'floor: stone bricks, 2 thick'")
@@ -371,7 +377,7 @@ def read_floor(src, n, value):
             _err(src, n, f"'{p}' is extra: write it like 'floor: smooth stone, spruce upstairs'")
         got[kind] = (m[1] or m[2]) if m else p
     return (_block(src, n, got.get('floor')), _block(src, n, got.get('upstairs')), thick or 1,
-            lid and _block(src, n, lid))
+            lid and _block(src, n, lid), inside)
 
 
 # ------------------------------------------------------------------ laying out
@@ -387,6 +393,7 @@ def dress_box(box, got, theme, fail):
     box.floor = floor[0] or themed[0] or box.walls      # part by part, as the walls
     box.upper_floor = floor[1] or themed[1] or floor[0] or themed[0] or UPPER_FLOOR_BLOCK
     box.thick, box.lid = floor[2], floor[3] if floor[3] is None else floor[3] or box.upper_floor
+    box.floor_inside = len(floor) > 4 and floor[4]
     box.lid = box.lid or ''
     if box.thick > 1 and box.storeys < 2 and not box.lid:
         fail('floor', f"there is no floor above the ground one to make {box.thick} thick: add 'storeys: 2', "
@@ -408,6 +415,7 @@ def dress_box(box, got, theme, fail):
     box.open, box.beam, box.beam_block = said[6], said[7], said[8] or ''
     extra = said[16] if len(said) > 16 and said[16] else {}
     box.braces, box.ties = extra.get('braces', ''), extra.get('ties', False)
+    box.boarded = extra.get('boarded', '')
     if (box.braces or box.ties) and not box.beam:
         fail('walls', "braces and tie beams stand under and on the beam: leave out 'no beam'")
     box.crown, box.crown_high, box.corbels = said[9] or ('', 0, '')
@@ -552,6 +560,30 @@ def open_walls(w, box):
                         w.put(x, y, z, box.posts)
     if box.braces or box.ties:
         brace_and_tie(w, box)
+    if box.boarded:
+        board_above(w, box)
+
+
+def board_above(w, box):
+    """`boarded above with spruce planks`: over the ground storey's beam,
+    each upper storey's open walls boarded from its floor to its top, the
+    block named ('yes': the posts' wood as planks) in every cell between the
+    corners but the posts'."""
+    wood = box.boarded
+    if wood == 'yes':
+        base = re.sub(r'^stripped_', '', box.posts or box.corners_of(0)).removesuffix('_log').removesuffix('_wood')
+        wood = base + '_planks'
+    for i in range(1, box.storeys):
+        b = box.storey_box(i)
+        posts = post_cells(box, b) if box.posts else {}
+        y0 = box.storey_base(i - 1) + box.height_of(i - 1)   # over the beam below: its floor's row too
+        top = box.storey_base(i) + box.height_of(i) - 1
+        runs = {'front': [(x, b.z0) for x in range(b.x0 + 1, b.x1)], 'back': [(x, b.z1) for x in range(b.x0 + 1, b.x1)],
+                'left': [(b.x0, z) for z in range(b.z0 + 1, b.z1)], 'right': [(b.x1, z) for z in range(b.z0 + 1, b.z1)]}
+        for side in box.open:
+            for x, z in runs[side]:
+                if (x, z) not in set(posts.get(side, ())):
+                    w.fill(x, y0, z, x, top, z, wood)
 
 
 def brace_and_tie(w, box):

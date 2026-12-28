@@ -11,7 +11,11 @@ A variant is a small TOML file beside the building it varies,
 `of` names the building file (the source every variant shares, edited
 once); `swap` maps each block to what it becomes, after the file's own
 `swap:` line, as `--swap` does on the command line (swap.py): the stairs,
-slabs, walls, doors and the rest made of a block follow it. Every other
+slabs, walls, doors and the rest made of a block follow it. A `[[within]]`
+table gives a box (`box = { x = [5, 10], y = [-1, -1], z = [7, 10] }`,
+inclusive, in the site's frame) its own swaps in place of the variant's:
+`swap = {}` keeps the blocks there as the building has them, `swap = {
+"dark oak" = "pale oak" }` turns them to that instead. Every other
 key is a sidecar key (load.KEYS): the variant's pictures take the
 building's own sidecar (`cottage.mason.toml`: its views, labels, cuts,
 placement), then the variant's keys over it, but never the building's
@@ -34,9 +38,10 @@ import tomllib
 from .reading import MasonError
 
 ENDING = '.variant.toml'
-OWN = {'of', 'swap'}                  # the variant's own keys; the rest are sidecar keys
+OWN = {'of', 'swap', 'within'}                  # the variant's own keys; the rest are sidecar keys
 NOT_INHERITED = {'name', 'title', 'files'}   # the building's own pictures' names, never a variant's
 EXAMPLE = 'of = "cottage.mason.yaml"\nswap = { "oak planks" = "spruce planks" }'
+WITHIN = '[[within]]\nbox = { x = [5, 10], y = [-1, -1], z = [7, 10] }\nswap = {}'
 
 
 def read(path):
@@ -60,7 +65,14 @@ def read(path):
     if not isinstance(swap, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in swap.items()):
         raise MasonError(f"{path}: swap maps each block to what it becomes, like swap = "
                          f"{{ \"oak planks\" = \"spruce planks\" }}")
-    return dict(data, of=of, swap=tuple(f'{old}={new}' for old, new in swap.items()))
+    within = []
+    for k, part in enumerate(data.get('within', []), 1):   # [[within]]: a box with swaps of its own
+        bx, sw = part.get('box') if isinstance(part, dict) else None, part.get('swap', {}) if isinstance(part, dict) else None
+        if not isinstance(bx, dict) or not bx or not set(bx) <= set('xyz') or not isinstance(sw, dict) or \
+                not all(isinstance(v, list) and len(v) == 2 and all(isinstance(i, int) for i in v) for v in bx.values()):
+            raise MasonError(f"{path}: within #{k}: a box and its own swaps, like\n{WITHIN}")
+        within.append(({a: tuple(v) for a, v in bx.items()}, tuple(f'{old}={new}' for old, new in sw.items())))
+    return dict(data, of=of, swap=tuple(f'{old}={new}' for old, new in swap.items()), within=tuple(within))
 
 
 def sidecar_keys(path):
@@ -73,6 +85,6 @@ def compile_variant(path):
     from .compiler import compile_file
     v = read(path)
     try:
-        return compile_file(v['of'], v['swap'])
+        return compile_file(v['of'], v['swap'], v['within'])
     except MasonError as e:
         raise MasonError(f'{path} (a variant of {os.path.basename(v["of"])}): {e}') from None

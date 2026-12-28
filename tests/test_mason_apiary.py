@@ -1,5 +1,4 @@
-"""The apiary, written in Mason (scenes/greymantle/apiary/apiary.mason.yaml, its .mason
-twin built). The numbers here are the constants the file's comments name.
+"""The apiary, written in Mason (scenes/greymantle/apiary/apiary.mason.yaml). The numbers here are the constants the file's comments name.
 
     python -m pytest -q tests/test_mason_apiary.py
 """
@@ -30,15 +29,10 @@ FLOWERS = ('dandelion', 'poppy', 'cornflower', 'allium', 'azure_bluet', 'oxeye_d
 class MasonApiary(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.b = compile_file(os.path.join(KIT, 'apiary.mason'))
-        cls.y = compile_file(os.path.join(KIT, 'apiary.mason.yaml'))
+        cls.b = compile_file(os.path.join(KIT, 'apiary.mason.yaml'))
 
     def get(self, x, y, z):
         return self.b.world.get(x, y, z)
-
-    def test_the_twins_build_the_same(self):
-        a = {p: (k.name, k.props) for p, k in self.b.world.items()}
-        self.assertEqual(a, {p: (k.name, k.props) for p, k in self.y.world.items()})
 
     def test_the_shelter_on_posts(self):
         x = self.b.box

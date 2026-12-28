@@ -246,8 +246,9 @@ class TestLayers(unittest.TestCase):
             w, own, _, spec = ME.build(name, old=old)
             mine = ME.select(w, own, spec['key'], spec['box'])[0]
             counts[name, old] = len(Model(ME.sub(w, mine), ME.GE.placement()).states)
-        # the stable: vision's builder on vision's plots (old), and turned on the settled
-        # plots (0, 0) + (1, 0) of wards/v10_ward.json: the same blocks, turned. The
+        # the stable: vision's builder on vision's plots (old), and the Mason module
+        # (stable/stable.mason.yaml) the ward stamps on the settled plots (0, 0) + (1, 0)
+        # of wards/v10_ward.json, turned (its stalls and paddock in words since Greymantle 96). The
         # stonemason on its settled corner plot (3, 0) (Dec 2026): the pad layer stops at
         # the curtain and the NE corner tower, so fewer blocks than on vision's plot (2,241)
         self.assertEqual(counts, {('stable', True): 871, ('stable', False): 871,
@@ -624,52 +625,32 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(data, wd.data)
 
     def test_stable_in_the_north_west_corner(self):
-        # the stable (a 1 x 2 column module, variant "corner") is mirrored and set a quarter
-        # turn clockwise in the 1 x 2 row (0, 0) + (1, 0): everything inside those plots,
+        # the stable (stable/stable.mason.yaml, a 16 x 32 module) is mirrored and stamped a
+        # quarter turn clockwise in the 1 x 2 row (0, 0) + (1, 0): everything inside those plots,
         # the range at the west end by the NW corner tower (clear of its footprint), stall
         # fronts facing east, the paddock gate in the east fence onto the gate court's lane
         wd = Ward('v10_ward')
         pl = wd.placements['stable']
         self.assertEqual([tuple(q) for q in pl['plots']], [(0, 0), (1, 0)])
-        self.assertEqual((pl.get('turn'), pl.get('mirror'), pl.get('variant')), (1, True, 'corner'))
+        self.assertEqual((pl.get('turn'), pl.get('mirror'), pl['mason']), (1, True, 'stable/stable.mason.yaml'))
         self.assertEqual(wd.module_frame('stable'), (16, 32))
         w, own, infos, _ = wd.build(ids=['stable', 'corner_fl'])
-        info = infos['stable']
-        self.assertEqual(info['trimmed'], 0)
         ux0, ux1, uz0, uz1 = wd.usable_box('stable')
-        self.assertTrue(all(ux0 <= x <= ux1 and uz0 <= z <= uz1 for x, _, z in own['stable']))
+        low = [p for p in own['stable'] if p[1] >= wd.g - 1]
+        self.assertTrue(all(ux0 <= x <= ux1 and uz0 <= z <= uz1 for x, y, z in low if y < wd.g + 2))
         cx0, cx1, cz0, cz1 = infos['corner_fl']['footprint']
         self.assertFalse(any(cx0 <= x <= cx1 and cz0 <= z <= cz1 for x, _, z in own['stable']))
-        bx0, bx1, bz0, bz1 = wd.module_canvas(None, 'stable').box(*info['local']['box'])
+        roof = [p for p in own['stable'] if w.blocks[p].name.startswith('deepslate_tile')]
+        bx0, bx1 = min(p[0] for p in roof), max(p[0] for p in roof)
         self.assertEqual(bx0, cx1 + 1)                                    # west end, by the tower
-        self.assertEqual((bz0, bz1), (uz0, uz1))                          # spanning the row's depth
-        stall = [p for p in own['stable'] if w.blocks[p].name.endswith('fence_gate')
-                 and p[1] == wd.g and p[0] <= bx1]
+        stall = [p for p in own['stable'] if w.blocks[p].name == 'spruce_fence_gate' and p[1] == wd.g]
         self.assertTrue(stall and all(w.blocks[p].props['facing'] == '+x' for p in stall))  # face east
-        gates = [p for p in own['stable'] if w.blocks[p].name.endswith('fence_gate')
-                 and p[1] == wd.g and p[0] > bx1]                         # paddock gates (not the stalls')
+        gates = [p for p in own['stable'] if w.blocks[p].name == 'oak_fence_gate' and p[1] == wd.g]
         self.assertEqual(len(gates), 2)
         self.assertTrue(all(p[0] == ux1 for p in gates))                   # in the east fence
-        self.assertTrue(all(w.blocks[p].props['facing'] in ('+x', '-x') for p in gates))
-        gx, _, _ = info['accents'][-1][1]
-        self.assertEqual(info['accents'][-1][0], 'Paddock gate onto the lane')
-        self.assertEqual(gx, ux1 + 1)                                     # label point on the lane face
-        # the paddock's +x side (the curtain side) is the north one: no fence along the south lane
         south = [p for p in own['stable'] if p[2] == uz1 and p[1] == wd.g and p[0] > bx1
-                 and w.blocks[p].name.endswith('fence')]
-        self.assertGreater(len(south), 15)
-        north = [p for p in own['stable'] if p[2] == uz0 and p[1] == wd.g and p[0] > bx1
-                 and w.blocks[p].name.endswith('fence')]
-        self.assertEqual(north, [(ux1, wd.g, uz0)])                       # only the front fence's end post
-        # the same as the corner variant drawn unturned, turned
-        wd2 = Ward('v10_ward')
-        wd2.placements['stable'] = dict(pl, turn=0, mirror=False, plots=[[3, 0], [3, 1]])
-        w2, own2, _, _ = wd2.build(ids=['stable'])
-        self.assertEqual(len(own2['stable']), len(own['stable']))
-        keep = ('fence_gate', 'hay', 'cauldron', 'ladder', 'door', 'lantern', 'glass')  # not weathered
-        names = lambda ww, ps: sorted(ww.blocks[p].name for p in ps          # noqa: E731
-                                      if any(k in ww.blocks[p].name for k in keep))
-        self.assertEqual(names(w2, own2['stable']), names(w, own['stable']))
+                 and w.blocks[p].name == 'oak_fence']
+        self.assertGreater(len(south), 15)                                # the paddock's fence along the south lane
 
     def test_module_transform_inverse(self):
         wd = Ward('v10_ward')
@@ -841,26 +822,17 @@ class TestLayers(unittest.TestCase):
         self.assertNotIn('fountain', base)
 
     def test_farmhouse_in_ward(self):
-        # the cottage on plot (3, 2): house, porch and yard in the usable area (nothing trimmed),
-        # the same blocks as the cottage kit's own plot (lanes and the style's stone-brick
-        # weathering aside), and the curtain keeps its pad row over the cellar
-        from castlekit.forms import farmhouse_cottage
-        CK = farmhouse_cottage._ck()
+        # the cottage on plot (3, 2): its Mason file (the white pale oak finish) stamped there,
+        # its vault under the whole plot reaching Y 84, and the curtain keeps its pad row over it
         wd = Ward('v10_ward')
+        self.assertEqual(wd.placements['farmhouse']['mason'], 'farmhouse_ranch/cottage_white_pale_oak.variant.toml')
         ring = [p['id'] for p in wd.data['buildings'] if wd.kind_of(p['id']) != 'plot']
         w, own, infos, _ = wd.build(ids=ring + ['farmhouse'], pads=True, curtain=True)
-        self.assertEqual(infos['farmhouse']['trimmed'], 0)
         mx0, mx1, mz0, mz1 = wd.module_box('farmhouse')
         X, Z = wd.xz(mx0, mz0)
         self.assertEqual((X // 16, Z // 16), (168, -12))
-        sw, swd, _, _, mine = CK.assemble('a')
-        self.assertEqual(swd.xz(0, 0), (X, Z))                          # its own files: same place
-        sx, _, sz, _ = swd.module_box('farmhouse')
-        plain = lambda b: 'stone_bricks' if b.name.endswith('stone_bricks') else b.name   # noqa: E731
-        kit = {(p[0] - sx, p[1] - swd.g, p[2] - sz): plain(sw.blocks[p]) for p in mine
-               if sw.blocks[p].name != 'gravel'}
-        ward = {(p[0] - mx0, p[1] - wd.g, p[2] - mz0): plain(w.blocks[p]) for p in own['farmhouse']}
-        self.assertEqual(kit, ward)
+        names = {w.blocks[p].name for p in own['farmhouse']}
+        self.assertTrue({'pale_oak_planks', 'copper_golem', 'iron_door', 'white_bed'} <= names)
         self.assertEqual(min(p[1] for p in own['farmhouse']) - wd.g + wd.world()['walk_y'], 84)
         curtain = own['curtain']
         under = [(x, z) for x in range(mx0, mx1 + 1) for z in range(mz0, mz1 + 1)
@@ -1070,7 +1042,8 @@ class TestChimneyFire(unittest.TestCase):
 
     def test_whole_ward(self):
         on, off = self._pair(lambda: Ward('v10_ward').assemble()[0])
-        self._check(on, off, 3)                       # the tall tower house's stack, the kitchen's and the lava house's vent
+        self._check(on, off, 2)                       # the tall tower house's stack and the lava house's vent (the
+                                                      # kitchen's fire is its Mason file's own)
 
     def test_short_tower_house_and_hall(self):
         from check_identity import spec_alone

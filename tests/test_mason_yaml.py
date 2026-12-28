@@ -27,9 +27,9 @@ from blockrender.mason.load import sources                                      
 from blockrender.mason.yaml_subset import Mapping, Scalar, Sequence, YamlError, load   # noqa: E402
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
-COTTAGE = os.path.join(ROOT, 'scenes', 'greymantle', 'farmhouse_ranch', 'cottage')
+TAVERN = os.path.join(ROOT, 'scenes', 'greymantle', 'tavern', 'tavern')
 GREYMANTLE_TWINS = [os.path.join(ROOT, 'scenes', 'greymantle', *p) for p in
-                    (('tall-tower-house', 'tall_tower_house'), ('bank', 'bank_small'), ('watch-tower', 'watch_tower'))]
+                    (('tall-tower-house', 'tall_tower_house'), ('bank', 'bank_small'), ('butcher', 'butcher'))]
 EVERY = sorted(f for f in glob.glob(os.path.join(ROOT, 'scenes', '**', '*.mason'), recursive=True)
                if os.sep + 'themes' + os.sep not in f)
 
@@ -221,7 +221,7 @@ class EveryMasonFile(unittest.TestCase):
 
 class Twins(unittest.TestCase):
     def test_hand_written_twins_build_the_same(self):
-        for base in (os.path.join(STEPS, 'step83_open_to_the_house'), COTTAGE):
+        for base in (os.path.join(STEPS, 'step83_open_to_the_house'), TAVERN):
             with self.subTest(base):
                 a, b = compile_file(base + '.mason'), compile_file(base + '.mason.yaml')
                 self.assertEqual(blocks(a), blocks(b))
@@ -247,8 +247,8 @@ class EveryTwin(unittest.TestCase):
 
     def test_there_are_twins(self):
         names = {os.path.basename(f) for f in TWINS}
-        self.assertGreaterEqual(len([f for f in TWINS if f'{os.sep}greymantle{os.sep}' in f]), 31)
-        self.assertTrue({'watch_tower.mason', 'keep.mason', 'path.mason', 'step83_open_to_the_house.mason'} <= names)
+        self.assertGreaterEqual(len([f for f in TWINS if f'{os.sep}greymantle{os.sep}' in f]), 20)
+        self.assertTrue({'butcher.mason', 'keep.mason', 'path.mason', 'step83_open_to_the_house.mason'} <= names)
 
     def test_twins_build_the_same_blocks(self):
         for path in TWINS:
@@ -270,6 +270,33 @@ class EveryTwin(unittest.TestCase):
                 self.assertEqual(to_yaml(text, os.path.basename(path)), open(path + '.yaml', encoding='utf-8').read(),
                                  f'stale: python -m blockrender.mason to-yaml {os.path.relpath(path, ROOT)} '
                                  f'-o {os.path.relpath(path, ROOT)}.yaml')
+
+
+SWITCHED = [os.path.join(ROOT, 'scenes', 'greymantle', p) for p in (
+    'watch-tower/watch_tower', 'apiary/apiary', 'bridges/timber/timber_bridge', 'bridges/timber/timber_bridge_short',
+    'bridges/timber/timber_bridge_short_land', 'kitchen_house/kitchen_house', 'stable/stable', 'food_farm',
+    'farmhouse_ranch/cottage')]
+
+
+class SwitchedModules(unittest.TestCase):
+    """A greymantle module switched to Mason is its YAML alone: no .mason
+    twin beside it (to-mason prints its lines on demand), and both checks
+    pass over a folder with YAML files and no twins."""
+
+    def test_the_yaml_alone(self):
+        for base in SWITCHED:
+            with self.subTest(os.path.relpath(base, ROOT)):
+                self.assertTrue(os.path.isfile(base + '.mason.yaml'))
+                self.assertFalse(os.path.exists(base + '.mason'))
+                self.assertNotIn('Written from', open(base + '.mason.yaml', encoding='utf-8').read())
+                self.assertIn(WRITTEN_MASON, to_mason(open(base + '.mason.yaml', encoding='utf-8').read(),
+                                                      os.path.basename(base) + '.mason.yaml'))
+
+    def test_the_checks_pass_with_no_twins(self):
+        folders = sorted({os.path.dirname(b) for b in SWITCHED})
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(mason_main(['to-mason', '--check', *folders]), 0)
+            self.assertEqual(mason_main(['to-yaml', '--check', *folders]), 0)
 
 
 YAML_FIRST = sorted(f for f in TWINS if WRITTEN_MASON in open(f, encoding='utf-8').read())

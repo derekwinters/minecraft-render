@@ -46,9 +46,12 @@ class Box:
     cellar_stairs: str = ''   # the stairs block of a flight down into the cellar ('yes': its walls'); '' a ladder
     weathered: bool = False   # cracked and mossy blocks mixed into the walls
     ladder_right: bool = False   # the ladder in the inside back-right corner (`ladder: back right`), not back-left
+    ladder_front: bool = False   # the ladder in the inside front-left corner, against the left wall
     ladder_up: bool = False      # the ladder on up through the floor under a flat roof (`ladder: ..., to the roof`)
+    ladder_side: bool = False    # the ladder in its back corner hung on the side wall (`ladder: on the side wall`)
     braces: str = ''      # open walls: upside-down stairs of this wood beside each post under the beam ("yes": the posts')
     ties: bool = False    # open walls: a beam across over each pair of posts, a row over the beam
+    boarded: str = ''     # open walls: the upper storeys' runs boarded with this block between the posts ("yes": the posts' planks)
     upper: int = 0        # the walls' height upstairs, a half storey under the roof; 0 means `height`
     corners_out: bool = False   # corner posts standing out of the walls, 2 x 2 pilasters
     wall_thick: int = 1   # the walls' thickness in blocks, inward from the face (`walls: ..., 3 thick`)
@@ -81,6 +84,7 @@ class Box:
     corbels: str = ''     # a course of corbels of this block under it, a block out; '' means none
     thick: int = 1        # rows in each floor between storeys (and under the roof)
     lid: str = ''         # a floor over the top storey, the roof on it, of this block; '' means none
+    floor_inside: bool = False   # the ground floor inside the walls only, the walls on the ground
     rows: int = 0         # the walls' rows from the base, the top storey cut off there (a tower's `23 tall`); 0: by storeys
     last: int = 0         # the top storey's wall height when it has its own (`6 tall at the top`); 0 means `height`
     buttresses: str = ''  # a stepped buttress of this block every `buttress_every` blocks along each wall; '' none
@@ -322,6 +326,11 @@ def build_shell(w, box, plinth):
         w.fill(box.x0, 0, box.z0, box.x1, box.base - 1, box.z1, plinth.block)
     p = bool(plinth)                                    # the plinth's block under the walls
     if box.floor and not box.shape:                     # none: open all round, on the ground
-        w.fill(box.x0 + p, box.base - 1, box.z0 + p, box.x1 - p, box.base - 1, box.z1 - p, box.floor)
+        if box.floor_inside and not p:                  # 'inside the walls': the walls on the ground, the
+            o = {k: 0 if k in box.open else 1 for k in ('front', 'back', 'left', 'right')}   # floor out under an open wall
+            w.fill(box.x0 + o['left'], box.base - 1, box.z0 + o['front'], box.x1 - o['right'], box.base - 1,
+                   box.z1 - o['back'], box.floor)
+        else:
+            w.fill(box.x0 + p, box.base - 1, box.z0 + p, box.x1 - p, box.base - 1, box.z1 - p, box.floor)
     for i in range(box.storeys):
         _storey(w, box, i)

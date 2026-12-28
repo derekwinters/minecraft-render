@@ -98,8 +98,8 @@ def _door(src, n, said):
 
 SIDES = {'front': 'at the front', 'back': 'at the back', 'left': 'on the left', 'right': 'on the right',
          'each side': 'on each side'}
-WINDOW_KEYS = ('per wall', 'tall', 'wide', 'up', 'block', 'arched', *SIDES, *(f'{k} rows' for k in SIDES),
-               'between the columns', 'towers', 'slits')
+WINDOW_KEYS = ('per wall', 'tall', 'wide', 'up', *(f'wide {w}' for w in SIDES.values()), 'block', 'arched', *SIDES, *(f'{k} rows' for k in SIDES),
+               'between the columns', 'towers', 'slits', 'shutters', 'sills')
 LISTS = (*SIDES, *(f'{k} rows' for k in SIDES), 'towers')   # the keys that may take a [ ] of numbers
 DRUM_PARTS = ('belfry sills', 'belfry heads', 'drum corners', 'drum foot', 'drum band')   # the roof's: 'X belfry sills'
 ROOF_LISTS = ('stages', 'stepping in', 'chamfers', 'topped with')           # the roof's
@@ -118,6 +118,8 @@ def _windows(src, n, said):
         mark = up
         out += [f"{said.pop('per wall' + up)[0]} per wall{mark}"] if 'per wall' + up in said else []
         out += [f'{said.pop(k + up)[0]} {k}{mark}' for k in ('tall', 'wide', 'up') if k + up in said]
+        out += [f"{said.pop(f'wide {words}')[0]} wide {words}" for words in SIDES.values()
+                if not up and f'wide {words}' in said]   # {wide on each side: 2}: those walls' own
         for k, words in SIDES.items():
             spots = said.pop(k + up)[0] if k + up in said else None
             rows = said.pop(f'{k} rows' + up)[0] if f'{k} rows' + up in said else None
@@ -147,6 +149,7 @@ def _windows(src, n, said):
         out.append(f"{'slits ' if slits else ''}in the towers at rows {_and(rows if isinstance(rows, list) else [rows])}")
     out += said.pop('slits at')[0] if 'slits at' in said else []
     out += [said.pop('block')[0]] if 'block' in said else []
+    out += [f"{k} {said.pop(k)[0]}" for k in ('shutters', 'sills') if k in said]
     return out + _flags(src, n, said, ('arched',))
 
 
@@ -329,7 +332,8 @@ FORMS = {   # the words that take a short mapping, its keys, and an example
     'at': (_at, ('left', 'front', 'corner', 'against', 'over', 'wall'), '{left: 2, front: 3}'),
     'door': (_door, ('wall', 'block', 'wide', 'move', 'arched'), '{wall: front, block: oak}'),
     'windows': (_windows, (*WINDOW_KEYS, *(f'{k} upstairs' for k in WINDOW_KEYS if k not in
-                           ('block', 'arched', 'towers', 'slits', 'between the columns'))),
+                           ('block', 'arched', 'towers', 'slits', 'between the columns', 'shutters',
+                            'sills'))),
                 '{per wall: 2, tall: 2}'),
     'roof': (_roof, ('style', 'block', 'ridge', 'parapet', 'crenellated', 'steep', 'flush', 'solid', 'stages', 'first',
                      'stepping in', 'chamfers', 'topped with', 'spire', 'drum', 'drum thick', 'belfry', *DRUM_PARTS),

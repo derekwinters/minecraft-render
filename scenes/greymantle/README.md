@@ -251,15 +251,15 @@ its ward plot (3, 2).
 
 - Styles, building specs and ward files drive the layered tooling in
   `castlekit/` (see `styles/README.md`); a few modules have their own builder
-  scripts (`food_farm.py`, `farmhouse_ranch/cottage_kit.py`).
+  scripts.
 - Mason, the plain-text build language (`docs/tools/mason.md`), is growing
   into the style's design language: `greymantle.theme` gives a Mason house
-  the style's blocks, weathered walls and steep roofs, and the farmhouse
-  cottage and the tavern are written in Mason too
-  (`farmhouse_ranch/cottage.mason` and `tavern/tavern.mason`, each rendered
-  beside its Python module by `python -m blockrender.mason build`, from the
-  `.mason` file and its `<stem>.mason.toml` sidecar; the Python side of each
-  comparison comes from `mason_compare.py`). Which
+  the style's blocks, weathered walls and steep roofs. Modules switched to
+  Mason (the farmhouse cottage, the kitchen house, the stable, the food
+  farm, the watch tower, the apiary, the timber bridge) are each one
+  `.mason.yaml` file and its `<stem>.mason.toml` sidecar, rendered and
+  exported by `python -m blockrender.mason build`, and ward 1 stamps them
+  on their plots (the `"mason"` placement key). Which
   modules Mason can write next is in `docs/tools/mason-greymantle-inventory.md`.
 - `ward_scene.py` renders the ward 1 modules on their plots (the whole-ward
   views are Järngård's, `scenes/jarngard/ward1_scene.py`); each module page

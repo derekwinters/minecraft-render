@@ -3320,7 +3320,7 @@ class RefinementAfterStep60(unittest.TestCase):
         self.assertEqual({b.world.get(x, y, z).name for x, z in b.yard.ring for y in (0, 1)}, {'mossy_cobblestone'})
 
     def test_a_yard_part_line_points_to_the_yard_line(self):
-        for line in ('path: gravel', 'fence: oak', 'lane: 2 wide', 'garden: grass', 'gate: spruce'):
+        for line in ('path: gravel', 'fence: oak', 'lane: 2 wide', 'lawn: grass', 'gate: spruce'):
             with self.subTest(line), self.assertRaises(MasonError) as cm:
                 compile_text(BOX + line + '\n')
             self.assertIn('goes on the yard line', str(cm.exception))
@@ -4081,9 +4081,9 @@ class RefinementAfterStep73(unittest.TestCase):
         self.assertEqual(under.world.get(under.box.x0, -2, under.box.z0 + 1).name, 'deepslate_bricks')
         self.assertEqual(compile_text(BOX + 'cellar: 3 tall\n').box.cellar_walls, 'stone_bricks')
 
-    def test_vault_and_undercroft_are_cellar(self):
+    def test_undercroft_is_cellar(self):             # since Greymantle 96 `vault:` is the storage vault
         want = list(compile_text(BOX + 'cellar: 3 tall\n').world.items())
-        for word in ('vault', 'undercroft', 'vaults'):
+        for word in ('undercroft', 'basement'):
             self.assertEqual(list(compile_text(BOX + f'{word}: 3 tall\n').world.items()), want, word)
 
 

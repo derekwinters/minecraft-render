@@ -20,24 +20,6 @@ hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
 
 [[render]]
-id = "cottage-mason"
-title = "Farmhouse cottage in Mason (first greymantle module in the Mason language)"
-scene = "farmhouse_ranch/cottage.mason"
-outputs = [
-  { glob = "out/cottage_mason_iso.png", caption = "The Mason cottage; each label a caption from its line of cottage.mason" },
-  { glob = "out/cottage_mason_rear.png", caption = "From behind" },
-  { glob = "out/cottage_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/cottage_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/cottage_mason_compare.png", caption = "The Python cottage's approved exterior (left) and the same form written in Mason, cottage.mason (right): footprint, half storey, roof, dormers, porch with posts and railing, doors, windows, inside chimney, turning stairs, the lane, path and pickets; no decor yet" },
-]
-exports = [
-  { glob = "out/cottage_mason_3d/cottage_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/cottage_mason_3d/cottage_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/cottage_mason_3d/cottage_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/cottage_mason_3d/cottage_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "tavern-mason"
 title = "Tavern in Mason (the second greymantle module in the Mason language)"
 scene = "tavern/tavern.mason"
@@ -69,23 +51,6 @@ exports = [
   { glob = "out/armory_mason_3d/armory_mason.litematic", caption = "Litematica schematic" },
   { glob = "out/armory_mason_3d/armory_mason*.nbt", caption = "Structure-block file" },
   { glob = "out/armory_mason_3d/armory_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "kitchen-house-mason"
-title = "Kitchen house in Mason (the fourth greymantle module in the Mason language)"
-scene = "kitchen_house/kitchen_house.mason"
-outputs = [
-  { glob = "out/kitchen_house_mason_iso.png", caption = "The Mason kitchen house; each label a caption from its line of kitchen_house.mason" },
-  { glob = "out/kitchen_house_mason_rear.png", caption = "From behind" },
-  { glob = "out/kitchen_house_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/kitchen_house_mason_compare.png", caption = "The Python kitchen house (left) and the same form written in Mason, kitchen_house.mason (right): footprint, weathered stone walls on a cobblestone foot, the loft slab 2 thick on the walls' top rows, steep slate gable, front and back doors, windows, the chimney breast against the east gable with a fire in its foot; no door surrounds, sills, chimney cap, rooms or yard yet" },
-]
-exports = [
-  { glob = "out/kitchen_house_mason_3d/kitchen_house_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/kitchen_house_mason_3d/kitchen_house_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/kitchen_house_mason_3d/kitchen_house_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/kitchen_house_mason_3d/kitchen_house_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
@@ -298,23 +263,6 @@ exports = [
 ]
 
 [[render]]
-id = "stable-mason"
-title = "Stable in Mason (the ninth greymantle module in the Mason language)"
-scene = "stable/stable.mason"
-outputs = [
-  { glob = "out/stable_mason_iso.png", caption = "The Mason stable; each label a caption from its line of stable.mason" },
-  { glob = "out/stable_mason_front.png", caption = "Front elevation with rulers: the spruce posts every 3 from the right, the beam at y 2, the loft floor's edge and the top beam" },
-  { glob = "out/stable_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/stable_mason_compare.png", caption = "The Python stable (left) and the same form written in Mason, stable.mason (right): the 12 x 5 stone range open at the front on spruce posts, the hay loft under a low slate gable, the paddock fenced on the front and the west side into the range; no stalls, tack, hay, trough, rack or trees" },
-]
-exports = [
-  { glob = "out/stable_mason_3d/stable_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/stable_mason_3d/stable_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/stable_mason_3d/stable_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/stable_mason_3d/stable_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "curtain-mason"
 title = "Curtain wall in Mason (a wall run round the ward, with its corner and seam towers)"
 scene = "curtain.mason"
@@ -378,22 +326,6 @@ exports = [
   { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason.litematic", caption = "Litematica schematic" },
   { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason*.nbt", caption = "Structure-block file" },
   { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "food-farm-mason"
-title = "Food farm in Mason (a yard on its own with crop plots)"
-scene = "food_farm.mason"
-outputs = [
-  { glob = "out/food_farm_mason_compare.png", caption = "The Python food farm, plan D, without the curtain and towers (front), and the same yard written in Mason, food_farm.mason (behind): gravel, an oak fence along the front and left with a gate 2 wide, fifteen crop plots 2 wide and 8 deep in pairs either side of a water channel, a path every four; no berry bed, service bay, lantern posts or cocoa posts, and the dye flowers are all poppies" },
-  { glob = "out/food_farm_mason_iso.png", caption = "The Mason food farm; each label a caption from its line of food_farm.mason" },
-  { glob = "out/food_farm_mason_front.png", caption = "Front elevation with rulers: the fence and the gate" },
-]
-exports = [
-  { glob = "out/food_farm_mason_3d/food_farm_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/food_farm_mason_3d/food_farm_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/food_farm_mason_3d/food_farm_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/food_farm_mason_3d/food_farm_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
@@ -586,11 +518,13 @@ exports = [
 id = "stable"
 title = "Stable and paddock"
 summary = "A 3-stall stable range with a hay loft in the north-west corner and an open paddock, its gate on the gate court side, on plots (0, 0) + (1, 0)."
-scene = ["stable_spec.py", { path = "module_export.py", args = ["stable"] }]
+scene = ["stable/stable.mason.yaml", "ward_scene.py"]
 outputs = [
-  { glob = "out/stable_iso_lane.png", caption = "From the south lane (south-west): hay-door gable and back wall" },
-  { glob = "out/stable_iso_court.png", caption = "From the gate court side (south-east): paddock gate and stall fronts" },
-  { glob = "out/stable_plan.png", caption = "Plan, roof and loft off" },
+  { glob = "out/stable_iso_court.png", caption = "From the paddock side: the open stall fronts on spruce posts, the paddock gate, the hay rack and trough" },
+  { glob = "out/stable_iso_lane.png", caption = "From behind: the back wall and the hay-door gable" },
+  { glob = "out/stable_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/stable_plan.png", caption = "Plan: the tack corner, three stalls with their hay and water, the paddock" },
+  { glob = "out/stable_cutaway_ground.png", caption = "Cutaway over the stalls: the gates, the hay, the cauldrons, the lanterns" },
   { glob = "out/stable_context.png", caption = "The row in the ward, from the south-east" },
 ]
 exports = [
@@ -598,7 +532,6 @@ exports = [
   "out/stable_3d/stable.nbt",
   "out/stable_3d/stable_viewer.html",
   "out/stable_3d/stable_placement.txt",
-  "out/stable_3d/stable_with_curtain.litematic",
 ]
 
 [[module]]
@@ -698,14 +631,23 @@ hero = "enchant_tower_short_iso.png"
 [[module]]
 id = "kitchen"
 title = "Kitchen house"
-summary = "A kitchen house with a big gable chimney and a kitchen yard behind, plot (1, 2)."
-scene = ["ward_scene.py", { path = "spec_export.py", args = ["kitchen"] }]
-outputs = ["out/ward_kitchen_iso.png"]
+summary = "A kitchen house with a big gable chimney, a loft with a worker room, and a kitchen yard behind, plot (1, 2)."
+scene = ["kitchen_house/kitchen_house.mason.yaml", "ward_scene.py"]
+outputs = [
+  { glob = "out/kitchen_iso.png", caption = "From the front-left: the deepslate door surround, the diorite sills, the chimney breast on the east gable with its campfire cap" },
+  { glob = "out/kitchen_rear.png", caption = "From behind: the back door and the kitchen yard" },
+  { glob = "out/kitchen_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/kitchen_plan_ground.png", caption = "Plan of the kitchen: counters, the serving table and bench, the smoker column, the sink, the hearth" },
+  { glob = "out/kitchen_cutaway_ground.png", caption = "Cutaway over the kitchen" },
+  { glob = "out/kitchen_plan_loft.png", caption = "The loft: the worker room in the front-left corner, the hay and the barrels" },
+  { glob = "out/kitchen_section.png", caption = "Section through the smoker column" },
+  { glob = "out/ward_kitchen_iso.png", caption = "On its ward plot (1, 2)" },
+]
 exports = [
-  "out/kitchen_spec_3d/kitchen.litematic",
-  "out/kitchen_spec_3d/kitchen.nbt",
-  "out/kitchen_spec_3d/kitchen_viewer.html",
-  "out/kitchen_spec_3d/kitchen_placement.txt",
+  "out/kitchen_3d/kitchen.litematic",
+  "out/kitchen_3d/kitchen.nbt",
+  "out/kitchen_3d/kitchen_viewer.html",
+  "out/kitchen_3d/kitchen_placement.txt",
 ]
 
 [[module]]
@@ -800,16 +742,16 @@ exports = [
 id = "food-farm"
 title = "Food farm"
 summary = "Sixteen crop plots, one crop each, in a 48 x 16 strip along the back curtain, plots (1, 3) to (3, 3)."
-scene = ["food_farm.py", "food_farm_export.py"]
+scene = ["food_farm.mason.yaml"]
 outputs = [
   { glob = "out/food_farm_iso_front.png", caption = "The whole farm from the front-left" },
   { glob = "out/food_farm_iso_west.png", caption = "West half" },
   { glob = "out/food_farm_iso_east.png", caption = "East half" },
   { glob = "out/food_farm_iso_gate.png", caption = "Gate and plot rows" },
-  { glob = "out/food_farm_iso_back.png", caption = "From the back, curtain and towers left out" },
-  { glob = "out/food_farm_plan_top.png", caption = "Plan with the crops as stand-in colours" },
+  { glob = "out/food_farm_iso_back.png", caption = "From the back: the berry bed and the service bay" },
+  { glob = "out/food_farm_plan_top.png", caption = "Plan" },
   { glob = "out/food_farm_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/food_farm_section.png", caption = "Section" },
+  { glob = "out/food_farm_section.png", caption = "Section through the plots" },
 ]
 exports = [
   "out/food_farm_3d/food_farm.litematic",
@@ -817,13 +759,12 @@ exports = [
   "out/food_farm_3d/food_farm_viewer.html",
   "out/food_farm_3d/food_farm_placement.txt",
 ]
-readme = "food_farm.md"
 
 [[module]]
 id = "cottage"
 title = "Farmhouse cottage"
 summary = "A two-storey dormer cottage with a golem storage vault under the plot, in two finishes, plot (3, 2). Each finish's tab has a 3D viewer to build it layer by layer, from the vault up."
-scene = [{ path = "farmhouse_ranch/cottage_views.py", args = ["--no-compare"] }, "farmhouse_ranch/cottage_export.py", "ward_scene.py"]
+scene = ["farmhouse_ranch/cottage.mason.yaml", "farmhouse_ranch/cottage_white_pale_oak.variant.toml", "ward_scene.py"]
 outputs = [
   { glob = "out/ward_farmhouse_iso.png", caption = "On its ward plot (3, 2), white pale-oak finish, with the storage cellar" },
 ]
@@ -831,7 +772,7 @@ outputs = [
 [[module.variants]]
 id = "spruce"
 title = "Spruce"
-summary = "The original cottage in spruce. Build it layer by layer in the 3D viewer below the downloads: the slider starts at the storage vault's floor slab and climbs through the basement, main floor and upper floor to the ridge."
+summary = "The cottage in spruce. Build it layer by layer in the 3D viewer below the downloads: the slider starts at the storage vault's floor slab and climbs through the basement, main floor and upper floor to the ridge."
 outputs = [
   "out/cottage_kit_base_iso_front.png",
   "out/cottage_kit_base_iso_rear.png",
@@ -848,10 +789,10 @@ outputs = [
 ]
 hero = "cottage_kit_base_iso_front.png"
 exports = [
-  "out/cottage_kit_3d/spruce/farmhouse_cottage_spruce.litematic",
-  "out/cottage_kit_3d/spruce/farmhouse_cottage_spruce.nbt",
-  "out/cottage_kit_3d/spruce/farmhouse_cottage_spruce_viewer.html",
-  "out/cottage_kit_3d/spruce/farmhouse_cottage_spruce_placement.txt",
+  "out/farmhouse_cottage_spruce_3d/farmhouse_cottage_spruce.litematic",
+  "out/farmhouse_cottage_spruce_3d/farmhouse_cottage_spruce.nbt",
+  "out/farmhouse_cottage_spruce_3d/farmhouse_cottage_spruce_viewer.html",
+  "out/farmhouse_cottage_spruce_3d/farmhouse_cottage_spruce_placement.txt",
 ]
 
 [[module.variants]]
@@ -874,10 +815,10 @@ outputs = [
 ]
 hero = "cottage_kit_a_iso_front.png"
 exports = [
-  "out/cottage_kit_3d/white-pale-oak/farmhouse_cottage_white_pale_oak.litematic",
-  "out/cottage_kit_3d/white-pale-oak/farmhouse_cottage_white_pale_oak.nbt",
-  "out/cottage_kit_3d/white-pale-oak/farmhouse_cottage_white_pale_oak_viewer.html",
-  "out/cottage_kit_3d/white-pale-oak/farmhouse_cottage_white_pale_oak_placement.txt",
+  "out/farmhouse_cottage_white_pale_oak_3d/farmhouse_cottage_white_pale_oak.litematic",
+  "out/farmhouse_cottage_white_pale_oak_3d/farmhouse_cottage_white_pale_oak.nbt",
+  "out/farmhouse_cottage_white_pale_oak_3d/farmhouse_cottage_white_pale_oak_viewer.html",
+  "out/farmhouse_cottage_white_pale_oak_3d/farmhouse_cottage_white_pale_oak_placement.txt",
 ]
 
 # ------------------------------------------------------------------ standalone buildings and structures (not in ward 1)
@@ -952,14 +893,14 @@ outputs = [
 hero = "ward_keep75_iso.png"
 
 # The watch tower: a frontier sentry outpost on one 16 x 16 plot, written in Mason
-# (watch_tower.mason.yaml, its .mason twin built): every view and the 3D files come
+# (watch_tower.mason.yaml): every view and the 3D files come
 # from it. Every size but the plot and the roof posts' height (USER)
 # is an estimate.
 [[module]]
 id = "watch-tower"
 title = "Watch tower"
 summary = "A frontier sentry outpost on one 16 x 16 plot: a 7 x 7 stone tower 31 tall with a guard room, a bunk room and an armoury on one ladder, a corbelled lookout platform with a bell, a signal brazier and a deepslate-tile roof, in a walled yard with a gate, a well and a lean-to shed."
-scene = "watch-tower/watch_tower.mason"
+scene = "watch-tower/watch_tower.mason.yaml"
 outputs = [
   { glob = "out/watch_tower_iso.png", caption = "The outpost from the front-left: the tower, the yard wall and gate, the shed and the well" },
   { glob = "out/watch_tower_iso_rear.png", caption = "From the back-right: the back of the tower and the yard" },
@@ -1259,15 +1200,15 @@ exports = [
 readme = "bank/README.md"
 
 # The apiary: a beekeeper's yard on one 16 x 16 plot (no site chosen yet; the 3D
-# files are in the plot frame), written in Mason (apiary.mason.yaml, its .mason twin
-# built): every view and the 3D files come from it. The hive stack (campfire, carpet, hive), the flowers, the 2 x 6 hives under a double-sided tile gable (kept small, just over the hives and their walk), the fence meeting
+# files are in the plot frame), written in Mason (apiary.mason.yaml): every
+# view and the 3D files come from it. The hive stack (campfire, carpet, hive), the flowers, the 2 x 6 hives under a double-sided tile gable (kept small, just over the hives and their walk), the fence meeting
 # the lean-to and the lean-to's roof tall at the front are USER; every other
 # size is an estimate.
 [[module]]
 id = "apiary"
 title = "Apiary"
 summary = "A beekeeper's yard on one 16 x 16 plot: twelve beehives in two back-to-back rows of six, each on a yellow carpet laid on a lit campfire, under a small open timber honeycomb building with a low double-sided deepslate-tile gable and a dirt-path walk all round the hives; a spruce fence and gate that run into the apiary shed's front corners, the gravel lane walking round the outside; flower beds, tall flowers and flowering azaleas; and the apiary shed, a small stone-brick lean-to, its spruce roof tall at the open front, with a cauldron, barrels, a chest, a honey block and a bench."
-scene = "apiary/apiary.mason"
+scene = "apiary/apiary.mason.yaml"
 outputs = [
   { glob = "out/apiary_iso.png", caption = "From the front-left (the gate side): the honeycomb building (two rows of six hives under a double-sided gable), the walk round the hives, the fence and gate with lantern posts, the flower beds, the apiary shed behind with its roof tall at the front" },
   { glob = "out/apiary_iso_rear.png", caption = "From the back-right: the back hive row, the walk's east end, the back fence running into the apiary shed's east wall, the shed's roof falling to its back wall, the back bed" },
@@ -1458,7 +1399,7 @@ readme = "bridges/stone-arch/README.md"
 id = "timber-bridge"
 title = "Timber covered bridge"
 summary = "A covered bridge in spruce and dark oak on stone abutments: a short shore-only span (11 clear) and a long span on two river piers (39 clear, three 11-block bays)."
-scene = ["bridges/timber/timber_bridge.mason", "bridges/timber/timber_bridge_short.mason", "bridges/timber/timber_bridge_short_land.mason"]
+scene = ["bridges/timber/timber_bridge.mason.yaml", "bridges/timber/timber_bridge_short.mason.yaml", "bridges/timber/timber_bridge_short_land.mason.yaml"]
 outputs = [
   { glob = "out/timber_bridge_compare.png", caption = "The short and the long span side by side, same camera and scale" },
   { glob = "out/timber_bridge_short_iso.png", caption = "Short span over a river (front cut open at the abutment face)" },

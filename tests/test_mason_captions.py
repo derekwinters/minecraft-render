@@ -23,7 +23,8 @@ door: front, polished diorite jambs, label "Guard room door: dark oak, diorite j
 roof: hip
 things: well, 1 from left, 1 from front, label "Well"
 '''
-SWITCHED = (('watch_tower', 'watch-tower'), ('apiary', 'apiary'), ('timber_bridge', 'bridges/timber'))
+SWITCHED = (('watch_tower', 'watch-tower'), ('apiary', 'apiary'), ('timber_bridge', 'bridges/timber'),
+            ('kitchen_house', 'kitchen_house'), ('stable', 'stable'), ('food_farm', '.'), ('cottage', 'farmhouse_ranch'))
 
 
 class Label(unittest.TestCase):
@@ -84,7 +85,7 @@ class Caption(unittest.TestCase):
 class Switched(unittest.TestCase):
     def test_the_switched_buildings_read_as_captions(self):
         for name, folder in SWITCHED:
-            path = os.path.join(GREY, folder, name + '.mason')
+            path = os.path.join(GREY, folder, name + '.mason.yaml')
             b = load(path)
             for v in plan(b, settings(path)):
                 if v.make:
@@ -96,7 +97,7 @@ class Switched(unittest.TestCase):
                 self.assertEqual(len(spots), len(set(spots)), (name, v.name))   # never a label in pieces
 
     def test_the_watch_tower_names_its_parts(self):
-        path = os.path.join(GREY, 'watch-tower', 'watch_tower.mason')
+        path = os.path.join(GREY, 'watch-tower', 'watch_tower.mason.yaml')
         views = {v.name: v for v in plan(load(path), settings(path))}
         iso_texts = {lb.text for lb in views['iso'].labels}
         for want in ('Tower: 7 x 7, three storeys', 'Guard room door: dark oak, diorite jambs',

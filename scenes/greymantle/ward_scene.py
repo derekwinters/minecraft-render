@@ -1,7 +1,6 @@
 """Greymantle modules on their ward 1 plots: the settled layout (wards/v10_ward.json)
 built by the layered tooling. The whole-ward views are Järngård's (the city built in this
-style): scenes/jarngard/ward1_scene.py, which reuses set_food_farm() and the label helpers
-here, as do the mini gate and Järngård's ward 2.
+style): scenes/jarngard/ward1_scene.py, which reuses the label helpers here.
 
     python -m blockrender scenes/greymantle/ward_scene.py
 
@@ -9,13 +8,14 @@ here, as do the mini gate and Järngård's ward 2.
     out/ward_tall_iso.png      the tall tower house on its plot (no scene of its own)
     out/ward_court_iso.png     the gate court with the fountain (no scene of its own)
     out/ward_farmhouse_iso.png the farmhouse cottage on its ward plot
+    out/stable_context.png     the stable in its row along the front curtain, with the curtain,
+                               the NW corner tower and the gatehouse
     out/ward_ring_iso.png      the curtain (with the ward file's field-face variant), the corner
                                and seam towers and the gatehouse
 
-The food farm placement in the ward file is still a staked placeholder (its spec is not
-built), so set_food_farm() (for the whole-ward views) drops the placeholder and sets
-food_farm.py's own build on its three plots (food farm frame x, y, z -> ward x + 40, y + 8, z + 72, from both frames' world
-mappings). Every number comes from the data files; the constants here only say what to show.
+The kitchen house, the farmhouse cottage, the stable and the food farm are Mason files the
+ward stamps on their plots (placement key "mason"). Every number comes from the data files;
+the constants here only say what to show.
 """
 import os
 import sys
@@ -28,35 +28,20 @@ from blockrender import render, iso, Style             # noqa: E402
 from castlekit import Ward                             # noqa: E402
 from castlekit import handed as H                      # noqa: E402
 from castlekit.handed import L                         # noqa: E402  label points mirrored
-import food_farm as F                                  # noqa: E402  (set_food_farm)
 
 OUT = 'out'
 WARD = 'v10_ward'
 LABEL_SIZE = 26             # ESTIMATE (view only): label font px
 CLOSE_SCALE = 30            # ESTIMATE (view only): px per block, single-plot close-ups
 RING_SCALE = 16             # ESTIMATE (view only): px per block, ring view
+CONTEXT_SCALE = 24          # ESTIMATE (view only): px per block, the stable's context view
+CONTEXT_YAW = 35            # ESTIMATE (view only): turn toward the front face
 CLOSE_UPS = (               # (placement id, file stem, title): plot buildings with no scene of their own
     ('kitchen', 'ward_kitchen', 'Kitchen house'),
     ('tall', 'ward_tall', 'Tall tower house'),
     ('court', 'ward_court', 'Gate court with the fountain'),
     ('farmhouse', 'ward_farmhouse', 'Farmhouse cottage'),
 )
-
-
-def set_food_farm(wd, w, own):
-    """Replace the food farm placeholder with food_farm.py's build (farm blocks only)."""
-    for p in own.get('food_farm', ()):
-        w.blocks.pop(p, None)
-    fw, info = F.build()
-    pl = wd.placement()                                  # ward design -> world
-    X0, Y0, Z0 = pl.pos(0, 0, 0)
-    dx, dy, dz = F.PASTE[0] - X0, F.PASTE[1] - Y0, F.PASTE[2] - Z0   # farm frame -> ward design
-    placed = set()
-    for (x, y, z), b in F.farm_only(fw, info['ctx']).blocks.items():
-        q = (x + dx, y + dy, z + dz)
-        w.blocks[q] = b
-        placed.add(q)
-    own['food_farm'] = placed
 
 
 def centre(box, y):
@@ -85,10 +70,16 @@ def main():
         x0, x1, z0, z1 = wd.module_box(bid)
         b = cblds[bid]
         swap = {'left': 'right', 'right': 'left'}       # the view is the mirror of the form's
-        labs = [L(b.roles.text(t), pt, swap.get(side, side)) for t, pt, side in cinfos[bid]['accents']]
+        if b.kind == 'mason':                           # a Mason file: its pictures label its parts
+            mid = centre(_box(cown[bid]), wd.g + 0.6 * (top(cown, bid) - wd.g))   # up the middle of the building
+            labs = [L(b.data['title'], mid, 'right')]
+            what = f'Mason {os.path.basename(b.path)}'
+        else:
+            labs = [L(b.roles.text(t), pt, swap.get(side, side)) for t, pt, side in cinfos[bid]['accents']]
+            what = f'form {b.form_name}'
         render(H.world(cw), iso('front-right'), f'{OUT}/{stem}_iso.png', labels=labs,
                clip=H.clip({'x': (x0, x1), 'z': (z0, z1)}),
-               title=f'{name}: plot {plots(wd, bid)}, form {b.form_name}',
+               title=f'{name}: plot {plots(wd, bid)}, {what}',
                note=f'{wd.summary()}; {len(cown[bid])} blocks', scale=CLOSE_SCALE, style=st, compass=rose)
 
     # -------------------------------------------------- the ring
@@ -115,6 +106,22 @@ def main():
     render(H.world(rw), iso('front-right'), f'{OUT}/ward_ring_iso.png', labels=ring,
            title='Ward 1: the curtain, corner and seam towers and the gatehouse',
            note=f'{wd.summary()}; {len(rw.blocks)} blocks', scale=RING_SCALE, style=st, compass=rose)
+
+    # -------------------------------------------------- the stable in its row along the front curtain
+    cw, cown, cinfos, _ = wd.build(ids=ring_ids + ['stable'], pads=True, curtain=True)
+    sx0, sx1, sz0, sz1 = wd.module_box('stable')
+    reach = 6                                       # ESTIMATE (view only): ring blocks this far round the row
+    near = {p: b for p, b in cw.blocks.items()
+            if sx0 - reach <= p[0] <= sx1 + reach and sz0 - reach <= p[2] <= sz1 + reach}
+    cw.blocks = near
+    ridge = [p for p in cown['stable'] if p[1] >= top(cown, 'stable') - 2]   # the range's roof, not the trees
+    ridge = [p for p in ridge if cw.blocks.get(p) and 'leaves' not in cw.blocks[p].name] or list(cown['stable'])
+    ctx = [L('Stable range in the NW corner (plots (0, 0) + (1, 0))', centre(_box(ridge), top(cown, 'stable') - 2), 'left'),
+           L('NW corner tower', centre(_box(cown['corner_fl']), top(cown, 'corner_fl')), 'left'),
+           L('Front (north) curtain', ((sx0 + sx1) / 2, top(cown, 'curtain') - 2, sz0 - 2), 'right')]
+    render(H.world(cw), iso('back-left', yaw=CONTEXT_YAW), f'{OUT}/stable_context.png', labels=ctx,
+           title='Stable range (3 stalls) + open paddock: in its row along the front curtain (from the south-east)',
+           note=f'{wd.summary()}; plots {plots(wd, "stable")}', scale=CONTEXT_SCALE, style=st, compass=rose)
 
 
 def _box(pts):

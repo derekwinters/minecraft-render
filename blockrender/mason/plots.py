@@ -15,6 +15,10 @@ it needs (sand under sugar cane and cactus, soul sand under nether wart,
 podzol under mushrooms, farmland under the rest, dirt where it isn't
 tilled), as tall as it grows (sugar cane 3, bamboo 8), and cactus,
 pumpkins and melons only on every other block.
+A crop may be a mix, `poppy + dandelion`, planted in turn row by row;
+`path` leaves a plot a walk; `cocoa` grows pods on jungle log posts.
+`water both sides of the cane` gives a sugar cane plot a channel on its
+outer side too, when that column is free.
 
 `pens: 9 wide, 7, 11 and 19 deep, 3 from left, 5 from front, gates on the
 left` stands fenced pens one behind the other, each 9 wide inside, the
@@ -42,7 +46,7 @@ stacks yard stores on that patch, the two named in turn like a
 chequerboard (`stacked 2 high` for two rows); a site may say `stores:`
 more than once. `lantern posts: at 3 and 12 from left, at 5 and 12 from
 front` stands a lantern post at every pair of those places, as the
-paths' posts are.
+paths' posts are (`1 high` for a shorter post).
 """
 import re
 from dataclasses import dataclass, field
@@ -62,7 +66,9 @@ CROPS = {                 # a crop: (the ground it grows on, its rows, only on e
     'melon_stem': ('farmland', 1, True), 'sugar_cane': ('sand', 3, False), 'cactus': ('sand', 1, True),
     'nether_wart': ('soul_sand', 1, False), 'red_mushroom': ('podzol', 1, False),
     'brown_mushroom': ('podzol', 1, False), 'bamboo': ('dirt', 8, False), 'sweet_berry_bush': ('dirt', 1, False),
+    'cocoa': ('dirt', 3, False),
 }
+COCOA_POST = 'jungle_log'   # what cocoa grows on
 CROP_NAMES = {'pumpkin': 'pumpkin_stem', 'pumpkins': 'pumpkin_stem', 'melon': 'melon_stem', 'melons': 'melon_stem',
               'beetroot': 'beetroots', 'carrot': 'carrots', 'potato': 'potatoes', 'mushrooms': 'red_mushroom',
               'sweet berries': 'sweet_berry_bush', 'berries': 'sweet_berry_bush', 'cane': 'sugar_cane',
@@ -89,6 +95,7 @@ class Plots:
     z: int
     crops: list           # each plot's crop, left to right
     path_every: int = 0   # a path a block wide after every so many plots; 0 none
+    cane_water: bool = False   # a sugar cane plot gets a channel on its outer side too, when free
     cells: dict = field(default_factory=dict)   # {crop index: [(x, z)]}, set when built
     water: list = field(default_factory=list)   # (x, z) of each water block, set when built
     paths: list = field(default_factory=list)   # (x, z) of each path block, set when built
@@ -132,12 +139,27 @@ class Stores:
 
 
 @dataclass
+class Garden:
+    """A kitchen garden: rows of crops front to back, a hurdle round it."""
+    wide: int
+    deep: int
+    x: int
+    z: int
+    crops: list           # the rows' crops, left to right in turn
+    hurdle: str = ''      # the hurdle's fence; '' none
+    sides: tuple = ('front', 'back', 'left', 'right')   # the sides it runs along
+    gap: int | None = None   # the opening in the front hurdle, blocks from its left end; None: none
+    cells: list = field(default_factory=list)   # (x, z) of each block of the garden, set when built
+
+
+@dataclass
 class Lanterns:
     """Lantern posts at every pair of the places said."""
     xs: list
     zs: list
     block: str = POST_BLOCK
     cells: list = field(default_factory=list)   # (x, z) of each, set when built
+    high: int = 0         # the posts' height; 0: POST_ROWS
 
 
 @dataclass
@@ -190,18 +212,27 @@ WAYS = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0), 'fro
 
 # ------------------------------------------------------------------ reading
 def _crop(src, n, words):
+    if '+' in words:                                    # a mix, planted in turn: 'poppy + dandelion'
+        return tuple(_crop(src, n, w.strip()) for w in words.split('+') if w.strip())
+    if words in ('path', 'a path', 'walk'):             # a plot left a walk
+        return 'path'
     name = CROP_NAMES.get(words, words)
     if name in CROPS:
         return name
     return _block(src, n, name)
 
 
+CANE_WATER = ('water both sides of the cane', 'water both sides of sugar cane', 'cane between water')
+
+
 def read_plots(src, n, value):
     """'2 wide, 8 deep, 3 from left, 4 from front, a path every 4 plots, wheat, carrots' -> Plots."""
-    size, at, crops, every = {}, {}, [], 0
+    size, at, crops, every, cane = {}, {}, [], 0, False
     for p in _phrases(value):
         if m := re.fullmatch(r'(\d+)(?: blocks?)? (wide|deep|long)', p):
             size[{'long': 'deep'}.get(m[2], m[2])] = int(m[1])
+        elif p in CANE_WATER:
+            cane = True
         elif m := re.fullmatch(FROM, p):
             at[m[2]] = int(m[1])
         elif m := re.fullmatch(r'(?:with )?an? (?:\w+ )?path (?:after |every )(\d+)(?: plots)?', p):
@@ -217,7 +248,7 @@ def read_plots(src, n, value):
     if every and every % 2:
         _err(src, n, "plots go in pairs round their water: put a path after an even number of plots, like 'a path "
                      "every 4 plots'")
-    return Plots(size['wide'], size['deep'], at.get('left', 0), at.get('front', 0), crops, every)
+    return Plots(size['wide'], size['deep'], at.get('left', 0), at.get('front', 0), crops, every, cane)
 
 
 def read_pens(src, n, value):
@@ -354,11 +385,83 @@ def read_stores(src, n, value):
     return Stores(size['wide'], size['deep'], at['left'], at['front'], blocks, high)
 
 
+GARDEN = 'garden: 4 wide, 2 deep, 3 from left, 12 from front, carrots, beetroots, oak hurdle, gap 1 from left'
+
+
+def read_garden(src, n, value):
+    """'4 wide, 2 deep, 3 from left, 12 from front, carrots, beetroots, oak
+    hurdle along the front and sides, gap 1 from left' -> Garden."""
+    size, at, crops, hurdle, sides, gap = {}, {}, [], '', ('front', 'back', 'left', 'right'), None
+    value = re.sub(r'\balong the ([a-z]+) and (?:the )?([a-z]+)', r'along the \1+\2', value)
+    for p in _phrases(value):
+        if m := re.fullmatch(r'(\d+)(?: blocks?)? (wide|deep)', p):
+            size[m[2]] = int(m[1])
+        elif _at(src, n, p, at, GARDEN):
+            continue
+        elif m := re.fullmatch(r'(?:an? )?(?:gap|opening|way in) (\d+)(?: blocks?)? from (?:the )?left', p):
+            gap = int(m[1])
+        elif m := re.fullmatch(r'(?:(.+?) hurdle|hurdle of (.+?))(?: along the (.+))?', p):
+            hurdle = _block(src, n, (m[1] or m[2]) + ' fence')
+            if m[3]:
+                got = set()
+                for part in m[3].split('+'):
+                    got |= {'sides': {'left', 'right'}}.get(part, {part})
+                if not got <= {'front', 'back', 'left', 'right'}:
+                    _err(src, n, f"'{p}': a hurdle runs along the front, back, left, right or sides")
+                sides = tuple(k for k in ('front', 'back', 'left', 'right') if k in got)
+        else:
+            crops.append(_crop(src, n, p))
+    if 'wide' not in size or 'deep' not in size or len(at) < 2 or not crops:
+        _err(src, n, f"say the garden's size, where it is and its crops, like '{GARDEN}'")
+    if gap is not None and (not hurdle or 'front' not in sides or not 0 <= gap <= size['wide'] + 1):
+        _err(src, n, f"the gap is in the front hurdle, 0 to {size['wide'] + 1} from its left end")
+    return Garden(size['wide'], size['deep'], at['left'], at['front'], crops, hurdle, sides, gap)
+
+
+def build_garden(w, g, keep_out):
+    """The garden's ground and rows, each column front to back one crop, the
+    crops in turn left to right; its hurdle a block outside it on its sides,
+    the corners where two sides meet (a side alone stops at the garden's
+    end), open at the gap."""
+    for i, x in enumerate(range(g.x, g.x + g.wide)):
+        crop = g.crops[i % len(g.crops)]
+        ground, rows, _ = CROPS.get(crop, ('dirt', 1, False))
+        for z in range(g.z, g.z + g.deep):
+            keep_out(x, z)
+            w.put(x, -1, z, ground)
+            for y in range(rows):
+                w.put(x, y, z, crop)
+            g.cells.append((x, z))
+    if not g.hurdle:
+        return
+    x0, x1, z0, z1 = g.x - 1, g.x + g.wide, g.z - 1, g.z + g.deep
+    ring = set()
+    for x in range(x0, x1 + 1):
+        if 'front' in g.sides:
+            ring.add((x, z0))
+        if 'back' in g.sides:
+            ring.add((x, z1))
+    lo, hi = (z0 if 'front' in g.sides else z0 + 1), (z1 if 'back' in g.sides else z1 - 1)
+    for z in range(lo, hi + 1):                         # a side's end corner only where another side meets it
+        if 'left' in g.sides:
+            ring.add((x0, z))
+        if 'right' in g.sides:
+            ring.add((x1, z))
+    if g.gap is not None:
+        ring.discard((x0 + g.gap, z0))
+    for x, z in sorted(ring):
+        keep_out(x, z)
+        w.put(x, 0, z, g.hurdle)
+        g.cells.append((x, z))
+
+
 def read_lanterns(src, n, value):
     """'at 3 and 12 from left, at 5 and 12 from front, oak fence' -> Lanterns."""
-    got, waiting, block = {'left': [], 'front': []}, [], POST_BLOCK
+    got, waiting, block, high = {'left': [], 'front': []}, [], POST_BLOCK, 0
     for p in _phrases(value):
-        if m := re.fullmatch(r'(?:at )?(\d+)', p):
+        if m := re.fullmatch(r'(\d+) (?:high|tall)', p):   # '1 high': the posts' height, the lantern on top
+            high = int(m[1])
+        elif m := re.fullmatch(r'(?:at )?(\d+)', p):
             waiting.append(int(m[1]))
         elif m := re.fullmatch(r'(?:at )?' + FROM, p):
             got[m[2]] += waiting + [int(m[1])]
@@ -367,7 +470,7 @@ def read_lanterns(src, n, value):
             block = _block(src, n, p)
     if waiting or not got['left'] or not got['front']:
         _err(src, n, f"say where the posts stand, from the left and from the front, like '{LANTERNS}'")
-    return Lanterns(got['left'], got['front'], block)
+    return Lanterns(got['left'], got['front'], block, high=high)
 
 
 def read_trees(src, n, value):
@@ -455,12 +558,13 @@ def build_stores(w, st, keep_out):
 
 
 def build_lanterns(w, la, keep_out):
-    """A post of its block POST_ROWS high and a lantern on top at each pair of places."""
+    """A post of its block POST_ROWS high (or la.high) and a lantern on top at each pair of places."""
+    rows = la.high or POST_ROWS
     for x in la.xs:
         for z in la.zs:
             keep_out(x, z)
-            w.fill(x, 0, z, x, POST_ROWS - 1, z, la.block)
-            w.put(x, POST_ROWS, z, 'lantern')
+            w.fill(x, 0, z, x, rows - 1, z, la.block)
+            w.put(x, rows, z, 'lantern')
             la.cells.append((x, z))
 
 
@@ -469,21 +573,40 @@ def build_plots(w, plots, path_block, keep_out):
     x, k, crops = plots.x, 0, plots.crops
     zs = range(plots.z, plots.z + plots.deep)
 
-    def plot(i, x0):
+    def plot(i, x0, outer=None):
         name = crops[i]
-        ground, rows, sparse = CROPS.get(name, ('dirt', 1, False))
+        kinds = name if isinstance(name, tuple) else (name,)
+        ground, rows, sparse = CROPS.get(kinds[0], ('dirt', 1, False))
         plots.cells[i] = [(px, pz) for px in range(x0, x0 + plots.wide) for pz in zs]
+        used.update(range(x0, x0 + plots.wide))
+        if name == 'path':                              # a walk, nothing growing
+            for px, pz in plots.cells[i]:
+                keep_out(px, pz)
+                w.put(px, -1, pz, path_block)
+                plots.paths.append((px, pz))
+            return
+        if name == 'sugar_cane' and plots.cane_water and outer is not None and outer not in used:   # cane grows only beside water:
+            column('water', outer)                      # a channel on its other side too
+        stagger = len(kinds) > 1 and plots.wide % len(kinds) == 0
         for px, pz in plots.cells[i]:
             keep_out(px, pz)
             w.put(px, -1, pz, ground)
-            if sparse and (px - x0 + pz - plots.z) % 2:
+            col, row = px - x0, pz - plots.z
+            if sparse and (col + row) % 2:
                 if ground == 'farmland':
                     w.put(px, -1, pz, 'dirt')       # free dirt for the fruit to grow on
                 continue
-            for y in range(rows):
-                w.put(px, y, pz, name, **({'half': 'upper'} if y and name == 'pitcher_plant' else {}))
+            if name == 'cocoa':
+                _cocoa(w, px, pz, col, row, rows)
+                continue
+            kind = kinds[(row * plots.wide + col + (row if stagger else 0)) % len(kinds)]
+            for y in range(CROPS.get(kind, ('dirt', 1, False))[1]):
+                w.put(px, y, pz, kind, **({'half': 'upper'} if y and kind == 'pitcher_plant' else {}))
+
+    used = set()                                        # the columns laid so far
 
     def column(kind, x0):
+        used.add(x0)
         for pz in zs:
             keep_out(x0, pz)
             w.put(x0, -1, pz, 'water' if kind == 'water' else path_block)
@@ -494,15 +617,27 @@ def build_plots(w, plots, path_block, keep_out):
             column('path', x)
             x += 1
         if k + 1 < len(crops):                          # a pair round its water
-            plot(k, x)
+            plot(k, x, x - 1)
             column('water', x + plots.wide)
             plot(k + 1, x + plots.wide + 1)
             x, k = x + 2 * plots.wide + 1, k + 2
         else:                                           # a lone plot, its water on its left
             column('water', x)
-            plot(k, x + 1)
+            plot(k, x + 1, x + plots.wide + 1)
             x, k = x + plots.wide + 1, k + 1
     return x - 1
+
+
+def _cocoa(w, x, z, col, row, rows):
+    """Cocoa on jungle log posts `rows` high, a post every 4 rows down each
+    column, the next column's 2 rows on (staggered), a pod on its front and
+    back the whole height, facing the post."""
+    at = (row - 1 - col % 2) % 4                        # 0: a post; 3 or 1: the pod in front of or behind one
+    for y in range(rows):
+        if at == 0:
+            w.put(x, y, z, COCOA_POST)
+        elif at in (1, 3):
+            w.put(x, y, z, 'cocoa', age=2, facing='-z' if at == 1 else '+z')
 
 
 def build_pens(w, pens, fence, gate, keep_out):

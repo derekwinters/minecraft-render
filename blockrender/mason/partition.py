@@ -12,6 +12,9 @@ right instead, on the third row from the inside of the front wall.
   leaves the wall whole.
 - `upstairs` or `on storey 3` stands it on that storey; `on every storey`
   on each.
+- `in the loft` stands it on the floor under the roof, up to the roof.
+- `0 to 3 from front` (`from left`, for one from the front) stands a short
+  wall, along those blocks only, as round a room in a corner.
 - A block on the line is the wall's; else the storey's walls' block.
 
 A partition is said once a line, as many lines as it takes
@@ -24,6 +27,7 @@ from dataclasses import dataclass, field
 from .reading import _block, _err, _phrases
 
 PARTITION = 'partition: 3 from left, door 1 from front, spruce planks'
+LOFT = 'loft'          # the storeys word for the loft, on the floor under the roof
 
 
 @dataclass
@@ -36,6 +40,7 @@ class Partition:
     whole: bool = False    # no doorway
     storeys: tuple = (0,)  # the storeys it stands on; () every storey
     block: str = ''        # '' the storey's walls' block
+    span: tuple = ()       # (a, b): from a to b along it (from the front, or the left), inclusive; () the whole room
     cells: list = field(default_factory=list)   # (x, y, z) of each block, once built
     opening: list = field(default_factory=list)  # (x, y, z) of the doorway's two cells, once built
 
@@ -43,7 +48,7 @@ class Partition:
 def read_partition(src, n, value):
     """'3 from left, door 1 from front, spruce planks' -> Partition."""
     across = at = doorway = None
-    door, whole, storeys, block = '', False, (0,), []
+    door, whole, storeys, block, span = '', False, (0,), [], None
     for p in _phrases(value):
         if m := re.fullmatch(r'(\d+)(?: blocks?)? from (?:the )?(left|front)(?: wall)?', p):
             if across:
@@ -68,6 +73,10 @@ def read_partition(src, n, value):
             storeys = (int(m[1]) - 1,)
         elif p in ('on every storey', 'every storey', 'on each storey'):
             storeys = ()
+        elif p in ('in the loft', 'loft', 'under the roof'):
+            storeys = (LOFT,)
+        elif m := re.fullmatch(r'(?:from )?(\d+) to (\d+)(?: blocks?)? from (?:the )?(left|front)', p):
+            span = (min(int(m[1]), int(m[2])), max(int(m[1]), int(m[2])), m[3])
         else:
             block.append(p)
     if across is None:
@@ -77,8 +86,15 @@ def read_partition(src, n, value):
                      f"takes a doorway from the {'front' if across == 'x' else 'left'}")
     if len(block) > 1:
         _err(src, n, f"'{', '.join(block)}': a partition is one block, like '{PARTITION}'")
+    if span and span[2] == ('left' if across == 'x' else 'front'):
+        _err(src, n, f"a partition {at} from {'left' if across == 'x' else 'front'} runs from the "
+                     f"{'front' if across == 'x' else 'left'}: say how far along it that way, like "
+                     f"'0 to 3 from {'front' if across == 'x' else 'left'}'")
     return Partition(across, at, doorway[0] if doorway else None, door, whole, storeys,
-                     _block(src, n, block[0]) if block else '')
+                     _block(src, n, block[0]) if block else '', span[:2] if span else ())
+
+
+LOFT_ROWS = 8          # the rows a loft's partition may rise, up to the roof over it
 
 
 def room_box(box, storey):
@@ -96,10 +112,21 @@ def build_partitions(w, box, parts, door_block, keep_clear, fail):
     for key, p in parts:
         storeys = p.storeys or tuple(range(box.storeys))
         for s in storeys:
-            if s >= box.storeys:
+            loft = s == LOFT
+            if loft and not box.lid:
+                fail(key, "there is no loft: add a floor under the roof, like 'floor: 2 thick, under the roof'")
+            if not loft and s >= box.storeys:
                 fail(key, f"the building has {box.storeys} storey{'s' if box.storeys > 1 else ''}: say a lower storey")
-            x0, x1, z0, z1, y0, rows = room_box(box, s)
+            x0, x1, z0, z1, y0, rows = room_box(box, box.storeys - 1 if loft else s)
+            if loft:                                    # on the floor under the roof, up to the roof
+                y0, rows, s = box.storey_base(box.storeys), LOFT_ROWS, box.storeys - 1
             run = (z0, z1) if p.across == 'x' else (x0, x1)
+            if p.span:                                  # a short wall: from a to b along it
+                lo = run[0]
+                run = (lo + p.span[0], lo + p.span[1])
+                if run[1] > (z1 if p.across == 'x' else x1):
+                    fail(key, f"it runs past the room's far wall: the room is {x1 - x0 + 1} wide and {z1 - z0 + 1} "
+                              f"deep inside its walls")
             fixed = (x0 if p.across == 'x' else z0) + p.at
             if not (x0 < fixed < x1 if p.across == 'x' else z0 < fixed < z1):
                 fail(key, f"it stands against an outside wall: the room is {x1 - x0 + 1} wide and {z1 - z0 + 1} deep "
@@ -116,10 +143,12 @@ def build_partitions(w, box, parts, door_block, keep_clear, fail):
                         p.opening.append((x, y, z))
                         continue
                     have = w.get(x, y, z)
+                    if have is not None and loft:   # in the loft: up to the roof
+                        break
                     if have is not None:
                         fail(key, f"there is already {have.name.replace('_', ' ')} at x = {x}, y = {y}, z = {z}: "
                                   f"move the partition")
-                    if s == 0 and y == y0 and (x, z) in clear:
+                    if s == 0 and not loft and y == y0 and (x, z) in clear:
                         fail(key, f"it stands on the block {clear[(x, z)]} keeps clear (x = {x}, z = {z}): move it")
                     w.put(x, y, z, block)
                     p.cells.append((x, y, z))

@@ -63,6 +63,15 @@ class Determinism(unittest.TestCase):
                     build([BOX], out, views=['front'], jobs=1, force=True, quiet=True)
                 self.assertTrue(run.called)
 
+    def test_an_obj_lists_its_mtl(self):
+        """An unchanged .obj's .mtl counts as written too, so the render tool sees it current."""
+        apiary = os.path.join(GREY, 'apiary', 'apiary.mason.yaml')
+        with tempfile.TemporaryDirectory() as out:
+            files = build([apiary], out, listing=True)[os.path.abspath(apiary)]
+        names = [os.path.basename(f) for f in files]
+        self.assertIn('apiary.obj', names)
+        self.assertEqual(names[names.index('apiary.obj') + 1], 'apiary.mtl')
+
 
 class Labels(unittest.TestCase):
     """Labels are chosen from what the building contains."""
@@ -155,7 +164,7 @@ class YamlFiles(unittest.TestCase):
 
     def test_twins_build_the_same_blocks(self):
         for base in (os.path.join(STEPS, 'step83_open_to_the_house'),
-                     os.path.join(GREY, 'farmhouse_ranch', 'cottage')):
+                     os.path.join(GREY, 'tavern', 'tavern')):
             with self.subTest(base):
                 a, b = load(base + '.mason'), load(base + '.mason.yaml')
                 self.assertEqual(sorted((k, v.name) for k, v in a.world.items()),

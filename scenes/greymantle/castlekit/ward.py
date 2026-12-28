@@ -107,7 +107,8 @@ class MasonModule:
         self.name = os.path.basename(self.path)
         self.swaps = tuple(f'{a}={b}' for a, b in placement.get('swap', {}).items())
         self.m = {}
-        self.data = {'title': self.name}
+        from blockrender.mason.load import settings
+        self.data = {'title': settings(self.path).title or self.name}   # its sidecar's title
         self._size = None
 
     def size(self):
@@ -583,9 +584,13 @@ class Ward:
         without its own grass, centred in the module's own frame, turned /
         mirrored as placed ("turn", "mirror"), and its blocks low in the outer
         borders (the pad's row up to `overhead` rows over the walking level)
-        left out, as the borders are lanes (as a standalone building's are).
-        Its walking level (Mason's y 0) is the ward's. The style's weathering
-        then runs over it with the rest of the ward."""
+        left out, as the borders are lanes (as a standalone building's are),
+        unless the placement says "trim": false (a yard fenced on the lanes'
+        inner edge, as the food farm). Its walking level (Mason's y 0) is the ward's; under it each column the
+        building reaches down into (a vault under the plot) is dug out first
+        (stamp). The style's weathering then runs over it with
+        the rest of the ward. Its info's 'point' takes a point in the file's
+        `blocks:` frame to the ward's (a label on it)."""
         from blockrender.mason.stamp import stamp
         pl = self.placements[bid]
         wf, df = self.module_frame(bid)
@@ -599,7 +604,9 @@ class Ward:
         ux0, ux1, uz0, uz1 = [v - o for v, o in zip(self.usable_box(bid), (mx0, mx0, mz0, mz0))]
         trimmed = []
 
-        def keep(x, y, z):                             # not low in a lane
+        def keep(x, y, z):                             # not low in a lane (all of it with "trim": false)
+            if pl.get('trim') is False:
+                return True
             x, z = x + dx, z + dz
             ok = ux0 <= x <= ux1 and uz0 <= z <= uz1 or not -1 <= y < self.overhead
             if not ok:
@@ -609,7 +616,8 @@ class Ward:
                    swaps=b.swaps, keep=keep)
         top = max((y for _, y, _ in st.world.blocks), default=self.g) - self.g
         return {'footprint': self.module_cell_box(bid), 'at': (wf / 2, top + 1, df / 2), 'accents': [],
-                'trimmed': len(set(trimmed)), 'mason': b.path}
+                'trimmed': len(set(trimmed)), 'mason': b.path,
+                'point': st.point}                     # the file's blocks: frame -> ward (labels)
 
     def module_cell_box(self, bid):
         """The module's own-frame footprint (x0, x1, z0, z1)."""

@@ -1,5 +1,4 @@
-"""The watch tower, written in Mason (scenes/greymantle/watch-tower/watch_tower.mason.yaml,
-its .mason twin built). The numbers here are the constants the file's comments name.
+"""The watch tower, written in Mason (scenes/greymantle/watch-tower/watch_tower.mason.yaml). The numbers here are the constants the file's comments name.
 
     python -m pytest -q tests/test_mason_watch_tower.py
 """
@@ -34,16 +33,11 @@ TROUGH = ((1, 9), (1, 10))
 class MasonWatchTower(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.b = compile_file(os.path.join(KIT, 'watch_tower.mason'))
-        cls.y = compile_file(os.path.join(KIT, 'watch_tower.mason.yaml'))
+        cls.b = compile_file(os.path.join(KIT, 'watch_tower.mason.yaml'))
 
     def name(self, x, y, z):
         blk = self.b.world.get(x, y, z)
         return blk and blk.name
-
-    def test_the_twins_build_the_same(self):
-        a = {p: (k.name, k.props) for p, k in self.b.world.items()}
-        self.assertEqual(a, {p: (k.name, k.props) for p, k in self.y.world.items()})
 
     def test_the_shaft(self):
         x = self.b.box

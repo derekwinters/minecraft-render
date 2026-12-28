@@ -40,6 +40,9 @@ from .jetty import check_jetty_fits, lay_out_jetty
 from .frontispiece import build_frontispiece, check_frontispiece, wall_up
 from .furniture import build_furniture, build_signs, build_things, check_above_ladder
 from .partition import build_partitions, doorway_clear
+from .blocks import set_blocks
+from .stalls import build_stalls
+from . import vault as VA
 from .passage import build_passage, check_passage, columns
 from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_patio_storeys, check_side_patio,
                     lay_out_front_patio, side_gap)
@@ -66,7 +69,7 @@ from .geometry import _fence
 from .ground import RIVER, check_level, level, on_ground, place_river, reshape
 from . import wallrun as RUN
 from .walls import UPPER_FLOOR_BLOCK
-from .yard import Yard, build_fence, build_path, build_yard_ground, fence_to, lay_out_walks, lay_out_yard
+from .yard import Yard, build_fence, build_path, build_yard_ground, far_edges, fence_to, lay_out_walks, lay_out_yard, wear
 
 
 @dataclass
@@ -133,22 +136,39 @@ def captions_of(facts):
     return {word: fact[4] for word, fact in facts.items() if len(fact) > 4 and fact[4]}
 
 
-def compile_text(text, src='<text>', folder=None, swaps=()):
+def compile_text(text, src='<text>', folder=None, swaps=(), within=()):
     """Compile Mason text into a Build (the parts and a World of blocks).
     `folder` is where the file is, the first place a theme is looked for.
     `swaps` are more swaps, after the file's own, each 'white
     concrete=quartz' (the command line's `--swap`, swap.py).
     A `src` ending '.mason.yaml' (or '.mason.yml') is read as the YAML
-    form, a list of buildings (yaml_form.py).
+    form, a list of buildings (yaml_form.py). `within` is [(box, swaps)]:
+    in each box ({x: [lo, hi], y: ..., z: ...}, inclusive, in the site's
+    frame) those swaps in place of `swaps` (a variant's `[[within]]`).
     Lines starting with a building's name ('shed box: ...') are a second
     building on the same site (others.py): each is built as a house is,
     then stood on the site beside the house."""
     more = read_cli(swaps)
     b = _compile(text, src, folder, more)
+    VA.build(b, b.__dict__.get('vault_words', {}))      # the vault under the site, before the 'blocks:' lines
+    if b.__dict__.get('set_blocks'):                    # 'blocks:' lines, after the rest, before the swaps
+        box = None if b.__dict__.get('site_only') else getattr(b, 'box', None)   # the house's corner, else the site's
+        b.blocks_at = (box.x0, 0, box.z0) if box else (0, 0, 0)
+        set_blocks(b.world, b.set_blocks, b.blocks_at)
     worlds = {id(w): w for w in [b.world] + [o.world for o in b.others.values()]}
     aged = {k: v for w in worlds.values() for k, v in w.__dict__.get('aged', {}).items()}
+    regions = [(bx, read_cli(sw)) for bx, sw in within]
     for w in worlds.values():                           # the house's swaps and the command line's, on every block
+        held = {}
+        for bx, own in regions:                         # a box with swaps of its own: those, not the command line's
+            for pos in [p for p in w.blocks if all(bx[a][0] <= v <= bx[a][1] for a, v in zip('xyz', p) if a in bx)]:
+                held.setdefault(pos, (w.blocks[pos], own))
         swap_world(w, merge(b.swaps, more), b.lacking, aged)
+        for pos, (blk, own) in held.items():
+            one = World()
+            one.blocks[pos] = blk
+            swap_world(one, merge(b.swaps, own), b.lacking, aged)
+            w.blocks[pos] = one.blocks[pos]
     for o in (b, *b.others.values()):                   # for labels: a line's blocks as these swaps left them
         o.more_swaps = more
     return b
@@ -197,6 +217,7 @@ def _compile(text, src, folder, more=()):
     before = dict(w.blocks) if site.ground else None    # the buildings, before the yard's fence
     if yard:                                            # round every building
         boxes = footprint(house) + [k for o in others.values() for k in footprint(o)]
+        yard.behind = boxes                             # no trodden patch behind a building
         if yard.to:                                     # the fence's back edge along that building's front
             lay_out_walks(site, yard, fence_to(src, line['yard'], yard, house, others))
         walled = build_fence(src, line['yard'], w, site, box, yard, boxes)
@@ -212,6 +233,14 @@ def _swaps(b, facts, looks):
     """Keep the file's `swap:` line on its Build, and the blocks its theme's
     swaps couldn't make, for compile_text to swap with."""
     b.swaps = facts['swap'][1] if 'swap' in facts else ()
+    b.set_blocks = [facts[k][1] for k in facts if k == 'blocks' or k.startswith('blocks ')]
+    b.vault_words = {}
+    for k in facts:                                     # the vault's words: one each, or a list of the repeated
+        if _one(k) in VA.WORDS:
+            if _one(k) in VA.REPEATED:
+                b.vault_words.setdefault(_one(k), []).append(facts[k][1])
+            else:
+                b.vault_words[_one(k)] = facts[k][1]
     b.lacking = looks.get(LACKING, ({},))[0]
     return b
 
@@ -220,13 +249,14 @@ OVER_NOT = ('raised', 'sunk', 'cellar', 'wing', 'door', 'passage', 'frontispiece
             'open to')   # what a building over others can't have so far (over.py)
 
 
-YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'trees', 'things', 'flowers',
+YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'trees', 'things', 'flowers', 'garden',
               'dock')   # what stands in a yard (a dock: on its water)
 
 
 def _one(key):
     """'stores 2' -> 'stores': a repeated word's key, the word itself."""
-    return next((w_ for w_ in YARD_WORDS + ('tower',) if key == w_ or key.startswith(w_ + ' ')), key)
+    return next((w_ for w_ in sorted(YARD_WORDS + VA.WORDS + ('tower',), key=len, reverse=True)
+                 if key == w_ or (key.startswith(w_ + ' ') and key[len(w_) + 1:].isdigit())), key)
 
 
 def _standing(w, site, x, z, path=()):
@@ -242,7 +272,9 @@ def _yard_parts(src, facts, b, looks):
     """The plots, pens and paths in the yard (plots.py), on ground no
     building or fence stands on."""
     got = {word: facts[word][1] for word in ('plots', 'pens', 'paths') if word in facts}
-    things = [(k, facts[k][1]) for k in facts if _one(k) in ('fountain', 'stores', 'lantern posts', 'trees')]
+    things = [(k, facts[k][1]) for k in facts if _one(k) in ('fountain', 'stores', 'lantern posts', 'trees', 'garden')]
+    if getattr(b, 'yard', None) and b.yard.worn:                        # its trodden patches, round what stands
+        wear(b.world, b.site, b.yard, level)
     if not got and not things and 'dock' not in facts:
         return _things(src, facts, b)
     w, site, yard = b.world, b.site, b.yard
@@ -250,6 +282,8 @@ def _yard_parts(src, facts, b, looks):
 
     def keep_out(word, more=()):
         ring = set(yard.ring) if word == 'pens' and yard else set()   # a pen's fence may be the yard's
+        if word == 'paths' and yard and yard.gate:      # a path may go in through the yard's gate
+            ring |= set(yard.gap)
         if _one(word) == 'lantern posts' and yard and yard.fence == 'fence' and yard.ring and \
                 facts[word][1].block == fence_block(w, site, yard):
             ring = set(yard.ring)                       # a lantern post of the fence's own block: a fence post raised
@@ -266,8 +300,11 @@ def _yard_parts(src, facts, b, looks):
     path_block = yard.path_block if yard else 'dirt_path'
     if 'paths' in got:
         lo = yard.lane if yard else 0
+        xe, ze = far_edges(site, yard) if yard else (site.width - 1, site.depth - 1)
+        if yard and yard.paved and "left" in yard.lane_sides:   # a path starts inside the lane, not on it
+            lo = max(lo, yard.paved[1])
         on_ground(w, site, lambda w: PL.build_paths(w, site, got['paths'], got['paths'].block or path_block,
-                                                    (lo, site.width - 1 - lo, site.depth - 1 - lo)))
+                                                    (lo, xe, ze)))
         if got['paths'].routes:                         # paths that bend and climb, from the ground at their start
             PL.build_routes(w, got['paths'], got['paths'].block or path_block, keep_out('paths'),
                             lambda x, z: level(site, x, z))
@@ -291,6 +328,8 @@ def _yard_parts(src, facts, b, looks):
             on_ground(w, site, lambda w: PL.build_stores(w, thing, keep_out(key, walked)))
         elif word == 'trees':
             on_ground(w, site, lambda w: PL.build_tree(w, thing, keep_out(key, walked)))
+        elif word == 'garden':
+            on_ground(w, site, lambda w: PL.build_garden(w, thing, keep_out(key, walked)))
         else:
             on_ground(w, site, lambda w: PL.build_lanterns(w, thing, keep_out(key, walked)))
         walked |= {(x, z) for (x, y, z) in w.blocks if 0 <= y - level(site, x, z) <= 2}
@@ -328,7 +367,8 @@ def _grounds(src, facts, looks, name):
     got = {word: fact[1] for word, fact in facts.items()}
     line = {word: fact[0] for word, fact in facts.items()}
     for word in got:
-        if _one(word) not in ('theme', 'site', 'ground') + YARD_WORDS:
+        if _one(word) not in ('theme', 'site', 'ground', 'blocks') and not word.startswith('blocks ') \
+                and _one(word) not in YARD_WORDS and _one(word) not in VA.WORDS:
             _err(src, line[word], f"a {word} belongs to a building: add a 'box:' line, or leave the {word} out")
     theme = {word: look for word, (look, _) in looks.items()}
     site = got.get('site') or Site(CHUNK, CHUNK)
@@ -360,6 +400,7 @@ def _grounds(src, facts, looks, name):
               words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
               themed=given_by_theme({}, theme, looks, name, None), yard=yard if 'yard' in line else None)
     _yard_parts(src, facts, b, looks)
+    b.site_only = True                                  # no house: 'blocks:' count from the site's corner
     return b
 
 
@@ -547,6 +588,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
             fail('ladder', "a ladder to the roof comes out on a flat roof's deck, through the floor under it: give "
                            "the house 'roof: flat' and 'floor: <block>, <block> under the roof'")
         box.ladder_right, box.ladder_up = got['ladder'].right, got['ladder'].to_roof
+        box.ladder_front, box.ladder_side = got['ladder'].front, got['ladder'].side
     check_stairs(box, stairs, fail, got.get('roof'))
     inside = build_doors(w, box, door, spots, steps, rise, plinth)   # the block just inside each door
     inside += build_upper_doors(w, box, door, up_spots) if door else []
@@ -680,6 +722,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if parts:                                           # the rooms' inner walls, before what stands in them
         build_partitions(w, box, parts, door.block if door else theme['door'], inside, fail)
         inside += doorway_clear(parts)
+    if 'stalls' in got:                                 # the stalls along the open front, before the furniture
+        build_stalls(w, box, got['stalls'], fail)
+        inside += [('stall', (x, z)) for x, y, z in got['stalls'].cells if y == box.base]
     things = [(k, got[k]) for k in got if k == 'furniture' or k.startswith('furniture ')]
     if things:                                          # in the rooms, last: a lantern hangs from what is over it
         build_furniture(w, box, things, inside, fail)
@@ -877,8 +922,8 @@ def given_by_theme(got, theme, looks, name, fail):
     return themed
 
 
-def compile_file(path, swaps=()):
+def compile_file(path, swaps=(), within=()):
     """Compile a .mason file, or a .mason.yaml one (its YAML form); errors
-    name the file and line. `swaps` as for compile_text."""
+    name the file and line. `swaps` and `within` as for compile_text."""
     with open(path, encoding='utf-8') as f:
-        return compile_text(f.read(), os.path.basename(path), os.path.dirname(os.path.abspath(path)), swaps)
+        return compile_text(f.read(), os.path.basename(path), os.path.dirname(os.path.abspath(path)), swaps, within)

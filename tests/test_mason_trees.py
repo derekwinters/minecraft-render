@@ -70,8 +70,8 @@ class TheCastleKitsTree(unittest.TestCase):
 
 class GreymantleTrees(unittest.TestCase):
     def test_the_stables_shade_oaks(self):
-        b = compile_file(os.path.join(STYLE, 'stable', 'stable.mason'))
-        self.assertEqual(sorted((t.x, t.z, t.seed) for t in b.yard_things), [(6, 17, 3), (10, 9, 5)])
+        b = compile_file(os.path.join(STYLE, 'stable', 'stable.mason.yaml'))
+        self.assertEqual(sorted((t.x, t.z, t.seed) for t in b.yard_things if isinstance(t, Tree)), [(6, 17, 3), (10, 9, 5)])
 
     def test_the_docks_clifftop_trees(self):
         b = compile_file(os.path.join(STYLE, 'cliff-dock', 'cliff_dock.mason'))

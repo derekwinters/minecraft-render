@@ -1,7 +1,9 @@
 """The word `stairs:` (or `staircase:`), and the ladder it replaces.
 
 With more than one storey, a ladder against the back wall, in the inside
-back-left corner, climbs through a hole in each floor above. `stairs: oak`
+back-left corner, climbs through a hole in each floor above (`ladder:
+back right` in the other back corner; `ladder: front left` against the left
+wall in the inside front-left corner). `stairs: oak`
 puts a straight flight of oak stairs there instead: one stair per block of
 storey height, then one block of floor to step off onto, along the inside
 of the back wall when it is long enough, else along the left wall.
@@ -10,7 +12,9 @@ landing in the corner, so a tall storey fits on short walls. `winding`
 goes round and round just inside the walls through every floor, a stair
 where the way runs straight and a landing where it turns; `winding round
 a newel` round a column in the middle of the room. A flight is
-never in front of a door, a hearth or the cellar's ladder. The floor above
+never in front of a door, a hearth or the cellar's ladder; `over the
+door` lets a straight flight pass over the block just inside a door or in
+front of a hearth once a stair is 3 rows or more over the floor. The floor above
 is open over it. `outside at the sides` puts the stairs outside instead:
 on each terrace of storeys set back, against the sides of the tier
 standing on it, climbing to the terrace above toward the front, solid
@@ -30,6 +34,7 @@ LADDER_BLOCK = 'ladder'       # the way up between storeys, when there are no st
 TURNING = ('turning', 'l-shaped', 'with a landing')   # the mark, and its other names
 WINDING = ('winding', 'wound', 'winding round the walls', 'round the walls')   # the mark, and its other names
 TO_ROOF = ('up to the roof', 'to the roof', 'onto the roof', 'up onto the roof')   # winding on up through the deck
+OVER_DOOR = ('over the door', 'over the doors', 'over a door')   # a straight flight passing over a door once high enough
 NEWEL = ('round a newel', 'around a newel', 'with a newel', 'on a newel', 'spiral', 'newel')   # winding round a column
 CORNERS = ('back left', 'back right', 'front left', 'front right')   # the order a turning flight tries them
 OUTSIDE = (r'(?:up )?(?:the )?outside(?: stairs?)?(?:,? (?:at|on|against|up) (?:the |each |both )?'
@@ -47,6 +52,7 @@ class Stairs:
     to_roof: bool = False # winding on up through the floor under the roof, onto a flat roof's deck
     newel_at: tuple = ()  # (x, z) of the newel, set when built
     outside: tuple = ()   # the tiers' sides a flight climbs outside, against ('left', 'right'); () inside
+    over_door: bool = False   # may pass over a door's or hearth's clear block 3 rows up
     way: str = ''         # where it runs, set when built: 'along the back wall', 'turning in the back left corner'
     cells: list = field(default_factory=list)   # (x, y, z) of each stair (and landing), set when built
     opened: list = field(default_factory=list)  # (x, y, z) of each floor block taken out over them, set when built
@@ -61,7 +67,9 @@ LADDER = 'ladder: back right'
 class Ladder:
     """A `ladder:` line: where the ladder climbs, and how far."""
     right: bool = False           # the inside back-right corner, not back-left
+    front: bool = False           # the inside front-left corner, against the left wall
     to_roof: bool = False         # on up through the floor under a flat roof, onto its deck
+    side: bool = False            # in its back corner, hung on the side wall there, not the back wall
 
 
 def read_ladder(src, n, value):
@@ -71,15 +79,20 @@ def read_ladder(src, n, value):
     got = Ladder()
     for p in _phrases(value):
         v = re.sub(r'^(?:in )?(?:the )?(?:inside )?', '', p).removesuffix(' corner')
-        if v in ('back right', 'right back', 'right'):
+        if v in ('front left', 'left front'):
+            got.front = True
+        elif v in ('back right', 'right back', 'right'):
             got.right = True
         elif v in ('back left', 'left back', 'left'):
             got.right = False
         elif v in ('to the roof', 'up to the roof', 'onto the roof', 'to the deck', 'onto the deck'):
             got.to_roof = True
+        elif v in ('on the side wall', 'against the side wall', 'on the left wall', 'against the left wall',
+                   'on the right wall', 'against the right wall'):
+            got.side = True
         else:
             _err(src, n, f"'{p}': the ladder climbs against the back wall, in its 'back left' corner (when not "
-                         f"said) or its 'back right'; 'to the roof' takes it on up onto a flat roof's deck, like "
+                         f"said) or its 'back right', or against the left wall in the 'front left'; 'on the side wall' hangs it in its back corner on the side wall; 'to the roof' takes it on up onto a flat roof's deck, like "
                          f"'{LADDER}, to the roof'")
     return got
 
@@ -91,6 +104,7 @@ def read_stairs(src, n, value):
     winding, value = _flag(src, n, value, WINDING)
     newel, value = _flag(src, n, value, NEWEL)
     to_roof, value = _flag(src, n, value, TO_ROOF)
+    over_door, value = _flag(src, n, value, OVER_DOOR)
     outside, rest = (), []
     for p in _phrases(value):                           # 'outside at the sides', 'outside on the left'
         m = re.fullmatch(OUTSIDE, p)
@@ -106,7 +120,9 @@ def read_stairs(src, n, value):
     value = ', '.join(rest)
     if outside and (turning or winding or to_roof):
         _err(src, n, "outside stairs climb straight up a tier's side: leave out 'turning', 'winding' and 'to the roof'")
-    _no_stray_not(src, n, value, ['turning', 'winding', 'round a newel', 'to the roof'])
+    _no_stray_not(src, n, value, ['turning', 'winding', 'round a newel', 'to the roof', 'over the door'])
+    if over_door and (turning or winding or outside):
+        _err(src, n, "'over the door' is for a straight flight inside, like 'stairs: spruce, over the door'")
     winding = winding or newel                          # 'spiral' alone: winding round a newel
     if to_roof and not winding:
         _err(src, n, "only winding stairs go on up to the roof so far, like 'stairs: winding, oak, to the roof'")
@@ -118,7 +134,7 @@ def read_stairs(src, n, value):
         if re.fullmatch(r'(curved|round|circular|helical)( stairs| staircase)?', p):
             _err(src, n, f"stairs that go round and round are 'winding', like 'stairs: winding, stone bricks'")
     return Stairs(value and _stair_block(src, n, value) or None, bool(turning), bool(winding), bool(newel),
-                  bool(to_roof), outside=outside)
+                  bool(to_roof), outside=outside, over_door=bool(over_door))
 
 
 def check_stairs(box, stairs, fail, roof=None):
@@ -158,12 +174,12 @@ def build_way_up(src, n, w, box, stairs, inside, roof_room=False, avoid=()):
         if not stairs:                              # set back: in the upper tier's corner, on a pier below it
             b = box.storey_box(i) if box.setback else box
             b = inner(b, box.wall_thick - 1)            # on the walls' inside face
-            lx, lz = ladder_spot(b, avoid, box.ladder_right)   # the wall it hangs on
+            (lx, lz), (cx, cz), side = _ladder_at(b, avoid, box)   # the wall it hangs on, the ladder
             for yy in range(below, y + 1):
                 if not w.get(lx, yy, lz):
                     w.put(lx, yy, lz, box.walls_of(i - 1))
-                w.put(lx, yy, lz - 1, LADDER_BLOCK, wall='+z')
-                cells.append((lx, yy, lz - 1))
+                w.put(cx, yy, cz, LADDER_BLOCK, wall=side)
+                cells.append((cx, yy, cz))
             continue
         for k, (x, z, way) in enumerate(run[:_rise(box)]):   # the last cell is the floor above
             if way:
@@ -176,11 +192,25 @@ def build_way_up(src, n, w, box, stairs, inside, roof_room=False, avoid=()):
                     w.remove(x, yy, z)
     if box.lid and not stairs and (roof_room or box.ladder_up):   # up through the floor under the roof, too
         b, y = inner(box.storey_box(box.storeys - 1), box.wall_thick - 1), box.top
-        lx, lz = ladder_spot(b, avoid, box.ladder_right)
+        _, (cx, cz), side = _ladder_at(b, avoid, box)
         for yy in range(box.storey_base(box.storeys - 1), y + 1):
-            w.put(lx, yy, lz - 1, LADDER_BLOCK, wall='+z')
-            cells.append((lx, yy, lz - 1))
+            w.put(cx, yy, cz, LADDER_BLOCK, wall=side)
+            cells.append((cx, yy, cz))
     return cells
+
+
+def _ladder_at(b, avoid, box):
+    """((x, z) of the wall the ladder hangs on, (x, z) of the ladder, the
+    side its wall is on): against the back wall (ladder_spot), or in the
+    inside front-left corner against the left wall (`ladder: front left`);
+    `on the side wall`: in its back corner, on the side wall there."""
+    if box.ladder_front:
+        return (b.x0, b.z0 + 1), (b.x0 + 1, b.z0 + 1), '-x'
+    lx, lz = ladder_spot(b, avoid, box.ladder_right)
+    if box.ladder_side and lx in (b.x0 + 1, b.x1 - 1):  # in the corner: on the side wall beside it
+        k = 1 if box.ladder_right else -1
+        return (lx + k, lz - 1), (lx, lz - 1), '+x' if k > 0 else '-x'
+    return (lx, lz), (lx, lz - 1), '+z'
 
 
 def _rise(box):
@@ -225,6 +255,8 @@ def _flight(src, n, box, stairs, inside):
     runs = [(where, cells) for where, cells in _runs(box, stairs) if cells]
 
     def blocks(cells, what, cell):                  # the top cell is the floor above: clear of the cellar
+        if stairs.over_door and ('door' in what or what == 'hearth'):   # 3 rows up it passes over the clear block
+            cells = cells[:HEADROOM]
         return cell in [(x, z) for x, z, _ in (cells[:-1] if what == 'cellar ladder' else cells)]
     for where, cells in runs:
         if not any(blocks(cells, what, cell) for what, cell in inside):

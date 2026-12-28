@@ -48,9 +48,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Farmhouse cottage**
 
-    ![Farmhouse cottage in Mason](../styles/greymantle/cottage-mason/cottage_mason_iso.png){ loading=lazy }
+    ![Farmhouse cottage in Mason](../styles/greymantle/cottage/spruce/cottage_kit_base_iso_front.png){ loading=lazy }
 
-    A spruce cottage with a half storey, dormers, a porch on posts and an inside chimney.
+    A spruce cottage with a half storey, dormers, a porch on posts, an inside chimney and a golem storage vault under the whole plot, with a white pale oak variant. The module itself, written in Mason.
 
     `scenes/greymantle/farmhouse_ranch/cottage.mason.yaml`
 
@@ -104,9 +104,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Kitchen house**
 
-    ![Kitchen house in Mason](../styles/greymantle/kitchen-house-mason/kitchen_house_mason_iso.png){ loading=lazy }
+    ![Kitchen house in Mason](../styles/greymantle/kitchen/kitchen_iso.png){ loading=lazy }
 
-    A storey and a loft under a steep gable, with a chimney breast in the gable.
+    A storey and a loft under a steep gable, with a chimney breast in the gable, a smoker column, a worker's room in the loft and a kitchen yard. The module itself, written in Mason.
 
     `scenes/greymantle/kitchen_house/kitchen_house.mason.yaml`
 
@@ -128,9 +128,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Stable**
 
-    ![Stable in Mason](../styles/greymantle/stable-mason/stable_mason_iso.png){ loading=lazy }
+    ![Stable in Mason](../styles/greymantle/stable/stable_iso_court.png){ loading=lazy }
 
-    A long range with an open timber front and a loft, and a fenced paddock.
+    A long range with an open timber front, three stalls, a tack corner and a loft, and a fenced paddock. The module itself, written in Mason.
 
     `scenes/greymantle/stable/stable.mason.yaml`
 
@@ -256,9 +256,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Food farm**
 
-    ![Food farm in Mason](../styles/greymantle/food-farm-mason/food_farm_mason_iso.png){ loading=lazy }
+    ![Food farm in Mason](../styles/greymantle/food-farm/food_farm_iso_front.png){ loading=lazy }
 
-    A yard on its own with crop plots.
+    A yard on its own: fifteen crop plots in pairs round water, the berry bed and the service bay. The module itself, written in Mason.
 
     `scenes/greymantle/food_farm.mason.yaml`
 

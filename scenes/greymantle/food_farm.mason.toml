@@ -1,7 +1,98 @@
-# The food_farm.mason pictures (python -m blockrender.mason build scenes/greymantle/food_farm.mason).
-title = "Food farm in Mason (food_farm.mason)"
-[compare]                      # optional extra: the Python farm beside the Mason one
-python = "mason_compare.py:food_farm"
-label = "Python: food_farm.py, plan D (curtain and towers left out)"
-gap = 4                        # ESTIMATE (view only): blocks between the two sites
-title = "Food farm: the Python farm and the same yard in Mason"
+# The food farm's pictures (python -m blockrender.mason build scenes/greymantle/food_farm.mason.yaml).
+name = "food_farm"
+title = "Food farm"
+scale = 36                     # ESTIMATE (view only): px per block in the isometric views and the cuts
+front_scale = 36               # ESTIMATE (view only): px per block in the front elevation
+top_scale = 40                 # ESTIMATE (view only): px per block in the plan, the long strip read large
+# the pictures the module page shows
+views = ["iso", "iso_back", "front", "top", "iso_west", "iso_east", "iso_gate", "section"]
+exports = ["litematic", "nbt", "html", "obj"]   # the .obj comes with its .mtl
+
+[files]                        # the pictures' file names on the module page
+iso = "food_farm_iso_front"
+top = "food_farm_plan_top"
+
+# PLOTS (1, 3) + (2, 3) + (3, 3) of ward 1, chunks 166..168, -11; walking level Y 93 (the ward's)
+[placement]
+offset = [2656, 93, -176]
+ground = false                 # the 3D files hold the farm, its lane and walks, not the plain grass
+note = """
+The food farm's three plots along the south curtain of ward 1, chunks 166..168, -11. X and Z
+count from the strip's north-west corner; the gate faces north (-Z). Y is world Y: walking
+level Y 93.
+  paste corner = the strip's north-west corner X 2656, Y 92 (the ground), Z -176 (rotation none)."""
+
+# the west half (x 0..26) from the front-left
+[cuts.iso_west]
+camera = "iso front-left"
+scale = 36
+clip = {x = [0, 26]}
+title = "the west half: sugar cane to the pitcher plants"
+
+# the east half (x 26..47) from the front-left
+[cuts.iso_east]
+camera = "iso front-left"
+scale = 36
+clip = {x = [26, 47]}
+title = "the east half: pumpkins to the bamboo, the berry bed"
+
+# from the back-right, over the berry bed and the service bay
+[cuts.iso_back]
+camera = "iso back-right"
+scale = 36
+title = "from the back-right: the berry bed and the service bay on the back"
+
+# the gate side from the front-right
+[cuts.iso_gate]
+camera = "iso front-right"
+scale = 36
+title = "from the front-right: the gate and the walk in"
+
+# PLOT_Z 4 + 3: through the plots, seen from the front
+[cuts.section]
+camera = "ortho front"
+clip = {z = [7, ""]}
+title = "section through the plots (z 7): the crops on their beds, the channels"
+
+# the close views' labels (x y z from the site's corner, as the file's blocks: lines)
+[[labels]]
+text = "Berry bed: sweet berry bushes along the back"
+at = [39.5, 1.0, 12.5]
+side = "right"
+views = ["iso_back", "iso_east"]
+
+[[labels]]
+text = "Service bay: composters, a chest, a barrel, a crafting table"
+at = [5.0, 1.0, 13.5]
+side = "left"
+views = ["iso_back", "iso_west"]
+
+[[labels]]
+text = "Bamboo: the east plot, beside a water channel"
+at = [44.5, 8.0, 7.5]
+side = "right"
+views = ["iso_back", "iso_east"]
+
+[[labels]]
+text = "Cocoa: on jungle log posts"
+at = [40.0, 3.0, 8.0]
+side = "left"
+views = ["iso_east"]
+
+[[labels]]
+text = "Sugar cane: on sand beside water"
+at = [3.5, 3.0, 7.5]
+side = "left"
+views = ["iso_west"]
+
+[[labels]]
+text = "Gate: oak fence gate, 2 wide, onto the walk in"
+at = [24.0, 1.0, 1.5]
+side = "right"
+views = ["iso_west", "iso_gate"]
+
+[[labels]]
+text = "Lanterns: on the fence and walk posts"
+at = [13.5, 2.5, 11.5]
+side = "left"
+views = ["iso_gate"]
