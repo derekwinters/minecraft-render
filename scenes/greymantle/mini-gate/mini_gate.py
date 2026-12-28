@@ -24,6 +24,10 @@ Both:
     out/mini_gate_context_iso.png     ward 1 and a staked ward 2 joined by gate A
     out/mini_gate_context_plan.png    the same from above (gate north at the bottom)
 
+With --current (as the docs site renders it) the before / after pictures of A
+(a_before, a_changes, a_changes_ward1, a_compare) and the forms sheet are left
+out; every form's own views and the context views are still drawn.
+
 Sheet tiles go to out/_mini_gate/ (scratch). The 3D files come from mini_gate_export.py.
 
 Frames: the module views use a game-true local frame (mini_gate_kit.local_placement): x
@@ -44,6 +48,8 @@ from PIL import Image, ImageDraw                         # noqa: E402
 from blockrender import render, iso, ortho, L, Style     # noqa: E402
 from blockrender.render import font                      # noqa: E402
 from castlekit import handed as H                        # noqa: E402
+
+CURRENT = '--current' in sys.argv[1:]   # the docs site: no before / after pictures, no forms sheet
 
 OUT = 'out'
 TILES = 'out/_mini_gate'    # sheet tiles (scratch, not renders)
@@ -195,6 +201,8 @@ def form_a(wd):
         ('Raised portcullis', p['bars'], 'left'),
     ]
     lw = views('a', title, w, wd, K.TOWER_SEAM, info, out, inn, plan, sec, note)
+    if CURRENT:
+        return w, info, stats
     # ---- before / after
     pl = K.local_placement(wd, K.TOWER_SEAM)
     q = K.local_pt(wd, K.TOWER_SEAM)
@@ -415,7 +423,8 @@ def main():
     wa, ia, sa = form_a(wd)
     wb, ib, sb = form_b(wd)
     wb2, ib2, sb2 = form_b2(wd)
-    forms_sheet(wd, wa, wb, wb2)
+    if not CURRENT:
+        forms_sheet(wd, wa, wb, wb2)
     context(wd)
     for n, s in (('A', sa), ('B', sb), ('B2', sb2)):
         print(n, s)

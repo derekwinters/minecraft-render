@@ -1459,18 +1459,13 @@ readme = "windmill/README.md"
 id = "mini-gate"
 title = "Mini gate between wards"
 summary = "Keep ward 1's east curtain as an inner wall when ward 2 is built, with a small gate on a plot seam so the 4-wide lane runs through: form A converts the east seam tower as built (2-wide x 4-high passage through its ground storey, 15 blocks out, 8 in, 31 replaced; walk, upper storey and deck untouched)."
-scene = ["mini-gate/mini_gate.py", "mini-gate/mini_gate_export.py"]
+scene = [{ path = "mini-gate/mini_gate.py", args = ["--current"] }, "mini-gate/mini_gate_export.py"]
 outputs = [
   { glob = "out/mini_gate_context_iso.png", caption = "Ward 1 and a staked ward 2 (2 x 4 plots, east) joined by gate A, from the north-east" },
   { glob = "out/mini_gate_context_plan.png", caption = "The same from above (north / gate at the bottom, east on the left): ward 1's lane runs through the gate into ward 2's" },
-  { glob = "out/mini_gate_forms.png", caption = "The three forms at one scale: A seam tower converted, B gate tower, B2 wall gate" },
   { glob = "out/mini_gate_a_iso_ward2.png", caption = "A from ward 2 (east): the old field face opened with the gatehouse's arch" },
   { glob = "out/mini_gate_a_iso_ward1.png", caption = "A from inside ward 1: the old ground door widened to the same arch, on the lane" },
   { glob = "out/mini_gate_a_front.png", caption = "A: elevation from ward 2, world Z and Y" },
-  { glob = "out/mini_gate_a_compare.png", caption = "The seam tower before and after, with a change map (lime placed, red removed), from both sides and cut along the lane" },
-  { glob = "out/mini_gate_a_before.png", caption = "Before: the east seam tower as built" },
-  { glob = "out/mini_gate_a_changes.png", caption = "Change map from ward 2: lime placed, red removed" },
-  { glob = "out/mini_gate_a_changes_ward1.png", caption = "Change map from ward 1" },
   { glob = "out/mini_gate_a_plan.png", caption = "A: plan cut through the passage (ward 2 at the bottom, north on the right)" },
   { glob = "out/mini_gate_a_section.png", caption = "A: section through the passage, a one-block slice, world X and Y" },
   { glob = "out/mini_gate_a_cutaway.png", caption = "A: the tower cut open along the passage" },
