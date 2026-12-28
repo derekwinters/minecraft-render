@@ -1,12 +1,10 @@
 """Modular castle: the vision. One walled ward on the shared hill.
 
-v9: **a 4 x 4 ward (64 x 64) with plots left open** (USER). The user: "Let's
-replace the short tower with a kitchen", "Make the stable a little smaller,
-maybe 3 or 4 stalls, so there is more open space for the horses too.", "No
-garden and well on workshop. Let's make a separate fountain plot instead of
-the well." and "Let's make the starting build 64x64 but leave a few plots
-open." v10 (stable only): "for the stable I want more open space. the
-stables can be relatively small." -> a compact 3-stall range along the back
+v9: **a 4 x 4 ward (64 x 64) with plots left open** (USER): the short
+tower replaced by a kitchen; a smaller stable, 3 or 4 stalls, with more open
+space for the horses; no garden and well on the workshop, a separate fountain
+plot instead of the well; the starting build 64 x 64 with a few plots left
+open. v10 (stable only, USER): more open space, a relatively small stable -> a compact 3-stall range along the back
 edge of the stable module, one open paddock in front. The v8 rules stay (USER):
 
 - Every 16 x 16 plot has a **2-block border** on each side (local 0..1 and

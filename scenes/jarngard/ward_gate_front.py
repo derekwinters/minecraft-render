@@ -80,7 +80,7 @@ def main():
            clip={'z': (None, zcut)}, labels=labels_iso,
            title='Ward 1, front row: stable, gate court with the fountain, stonemason (from inside the ward)',
            note=note.replace('the other plots', 'the lava house (in front of the stonemason from here) and the other plots'), scale=ISO_SCALE, style=st, compass=rose)
-    # plan in the user's orientation (as ward_plan_top.py): north (gate) at the bottom, east on
+    # plan in the plan orientation used for these plans (as ward_plan_top.py): north (gate) at the bottom, east on
     # the left: the world-true top view with the front (-z) at the bottom.
     labels_plan = [
         L('Stable range: tack bay + 3 stalls, loft over', sp(sx0 + 10.0, 4.0, S['box'][2] + 2.5), 'right'),

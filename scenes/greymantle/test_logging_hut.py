@@ -1,7 +1,7 @@
 """Logging hut and lumber store: the storage is in the basement, the main
 level is living and work space, and stairs (no ladders) lead down. The
 basement is the ward's storage cellar built like the stonemason vault, under the
-whole plot (USER: "I want the big stonemason basement everywhere"; the
+whole plot (USER: the big stonemason basement everywhere; the
 shared builder parts.storage_cellar): the stair in a vestibule behind ONE iron
 door with a button each side, double chests 3 high over a sunken strip, the inner
 chest spine, a frame per chest, a copper chest and golem per group of at most 9

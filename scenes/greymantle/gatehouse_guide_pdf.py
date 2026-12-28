@@ -151,7 +151,7 @@ def build(d):
     story = []
     # ------------------------------------------------------------ cover
     story += [P(TITLE, 'h1'),
-              P(f'The gatehouse of the user\'s modular castle as currently approved for the v10 '
+              P(f'The gatehouse of the modular castle as currently approved for the v10 '
                 f'64 x 64 starting ward, placed in the Minecraft world: the gate court plot is '
                 f'<b>chunk ({gc[0]}, {gc[1]})</b> (blocks {wr("gate_plot")}). Built exactly as '
                 f'the kit\'s <b>kit.gatehouse</b> builds it, placed as <b>vision.py</b> places it. '
@@ -201,7 +201,7 @@ def build(d):
     # ------------------------------------------------------------ mapping tables
     mrows = [['Setting', 'Value', 'Source'],
              ['Gate chunk', f'({gc[0]}, {gc[1]}) = X {gc[0] * 16}..{gc[0] * 16 + 15}, '
-                            f'Z {gc[1] * 16}..{gc[1] * 16 + 15}', 'the user'],
+                            f'Z {gc[1] * 16}..{gc[1] * 16 + 15}', 'user'],
              ['Gate faces', f'{wd["facing"]} ({FIELD}): outside the gate is {FIELD}, the ward '
                             f'lies {WARD} of the gatehouse', 'assumption, to confirm'],
              ['Walking level', f'Y {wd["walk_y"]} (floor blocks / foundation top Y '
@@ -508,10 +508,10 @@ def build(d):
     # ------------------------------------------------------------ open questions
     lx = lambda v: fx(d['cell'][0] + v)          # noqa: E731  catalog local x -> world
     oq = [
-        f'<b>Y level and gate direction are assumptions pending the user\'s confirmation.</b> This '
+        f'<b>Y level and gate direction are assumptions pending confirmation.</b> This '
         f'guide assumes the gate faces <b>{wd["facing"]}</b> and the walking level (passage '
         f'floor surface) is <b>Y {wd["walk_y"]}</b> (foundation top Y {wd["walk_y"] - 1}). The gate '
-        f'chunk ({gc[0]}, {gc[1]}) is the user\'s. If either assumption changes, the whole guide is '
+        f'chunk ({gc[0]}, {gc[1]}) is as stated by the user. If either assumption changes, the whole guide is '
         f'regenerated with one command; every coordinate here changes with it.',
         f'<b>Interior fit-out not chosen.</b> The kit shell is two empty rooms: the ground floor '
         f'is one open space with the passage running through it (no partitions, no doors), the '

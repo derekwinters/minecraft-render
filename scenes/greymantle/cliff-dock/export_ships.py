@@ -5,7 +5,8 @@ the cliff dock export (export_dock.py).
     python scenes/greymantle/cliff-dock/export_ships.py [OUT_DIR] [X,Y,Z]
 
 Writes OUT_DIR/<a..f, g1, g2>/ship_<k>.litematic, ship_<k>_viewer.html,
-ship_<k>.nbt (or tiles) and ship_<k>_placement.txt (paste corner). With the
+ship_<k>.nbt (or tiles) and ship_<k>_placement.txt (paste corner), plus
+OUT_DIR/g1/ship_g1_decor_materials.txt (G1's decoration: what to bring). With the
 default offset (0, 0, 0) a ship pastes into the cliff dock export at the
 crane berth.
 """
@@ -29,3 +30,8 @@ for k in S.OPTIONS:
            placement=Placement(offset=off), name=f'ship_{k}', author='modular-castle',
            title=info['name'], note=note)
     print(k, len(w.blocks), 'blocks')
+
+mats = os.path.join(out, 'g1', 'ship_g1_decor_materials.txt')
+with open(mats, 'w') as fh:
+    fh.write(S.g1_decor_materials_text())
+print('wrote', mats)

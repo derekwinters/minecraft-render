@@ -5,11 +5,11 @@ stone bricks, polished diorite accent, deepslate-brick second accent, chiseled
 keystones, cobblestone foot, polished andesite kerbs) with different details:
 the arch shape and the parapet are switches, and there are no merlons.
 
-    ARCH_STYLE  'pointed'    (default, the user's choice) gothic two-centred arches on a taller deck
+    ARCH_STYLE  'pointed'    (default, chosen) gothic two-centred arches on a taller deck
                 'round'      semicircular arches; narrower arches spring higher
                 'segmental'  wide, flat arches with a deepslate-brick hood course
                 'lintel'     flat smooth-stone lintels (the clapper bridge)
-    PARAPET     'fence'      (default, the user's choice) a stone-brick wall railing between stone-brick posts
+    PARAPET     'fence'      (default, chosen) a stone-brick wall railing between stone-brick posts
                 'posts'      low capped stone-brick posts with gaps between
                 'solid'      a plain low wall with diorite slab coping
     stepped     (option) the deck climbs one block at a time from each bank to
@@ -38,25 +38,25 @@ the arch shape and the parapet are switches, and there are no merlons.
                 the projecting keystones; the upstream cutwaters rise to the
                 corbel course, a battered cobblestone plinth runs on the
                 abutments in line with the piers' footings; see BODY below.
-                opening=5 (option, the user): the same 10-block bays with 5-clear
+                opening=5 (option, USER): the same 10-block bays with 5-clear
                 arches between 5-thick piers, see WALL_BODY_OPENINGS
-                parapet_out=0 (option, the user: 5 across instead of 7): the
+                parapet_out=0 (option, USER: 5 across instead of 7): the
                 parapet on the deck faces, the corbel course one row under it,
                 see PARAPET_OUT_NARROW
-                parapet_out='flush' (option, the user: the whole bridge 5 wide):
+                parapet_out='flush' (option, USER: the whole bridge 5 wide):
                 the parapet on the deck faces and nothing outside z 0..4 from
                 the arch crown row up (no corbel course), see PARAPET_OUT_FLUSH
-                end_post='2x2' (option, the user, 7 across only): a 2x2 gate pier
+                end_post='2x2' (option, USER, 7 across only): a 2x2 gate pier
                 on each corner of each bank end, see END_POST_2X2
-                bay=20 (option, the user: arches 20 long): piers and buttresses
+                bay=20 (option, USER: arches 20 long): piers and buttresses
                 on the world x that are multiples of 20, 17-clear four-centred
                 (Tudor) arches centred on the odd 10-lines, lantern posts still
                 on every 0-line (on the 20s over the buttresses, on the odd
                 10s over the crown keystones), see WALL_BODY_BAY_20
-                arch20='chosen' (option, bay=20, the user: "arch is good"): each
-                17-wide opening built from the study arch's column profile
-                (CHOSEN_*, shared with arch_runs.py), springing at the waterline
-                with the keystone where the Tudor one is; see ARCH_20S
+                arch20='drawn' (option, bay=20; the rendered design): each
+                17-wide opening built from the drawn arch's column profile
+                (DRAWN_*), springing at the waterline with the keystone where
+                the Tudor one is; see ARCH_20S
 
     short span  one opening on shore abutments, no piers
     long span   several openings on piers in the water, upstream cutwaters
@@ -115,10 +115,10 @@ LIGHT_GRID = 10         # USER: lanterns only on posts whose coordinate ends in 
 BLOCK_POST_BODY = 1     # USER: posts on the 5s one block, level with the rail
 BLOCK_POST_CAP = None   # USER: posts on the 5s one block, level with the rail (no slab cap,
                         # nothing above; the wall's block post is one stone brick in its rail line)
-LANTERN_POST_BODY = 1   # USER via the wall (PR 129, the user: "have the post be the same height as the
-                        # intermediate post"): stone bricks at rail level, the block post's body (no slab) ...
-LANTERN_POST_TOP = 'rail'      # USER via the wall (PR 129, the user: "use 2 fences instead of a block and
-LANTERN_POST_TOP_N = 2  # fence to raise it"): ... two stone-brick walls over the body, the lantern
+LANTERN_POST_BODY = 1   # USER via the wall (PR 129: the post as high as the
+                        # intermediate post): stone bricks at rail level, the block post's body (no slab) ...
+LANTERN_POST_TOP = 'rail'      # USER via the wall (PR 129: two fences, not a block
+LANTERN_POST_TOP_N = 2  # and a fence, to raise it): ... two stone-brick walls over the body, the lantern
                         # standing on the top one (lantern at rail level + 3, level with the bank-end
                         # posts' lanterns)
 LANTERN_CORBEL = False  # ESTIMATE (the wall's buttresses under its lantern posts): an upside-down
@@ -128,7 +128,7 @@ GRID_END_POST = 'lantern'   # USER: no diorite-capped posts at the bank ends; sa
                         # (grid mode: each bank-end post is the lantern-post stack; grid off keeps the
                         # approved cobblestone / wall / diorite / lantern post)
 GRID_WEST_X = 100       # ESTIMATE: example in-game x of the west bank-end post
-GRID_END_EXTEND = 0     # pending the user: columns to extend the deck onto each bank (only 0 is built)
+GRID_END_EXTEND = 0     # pending a decision: columns to extend the deck onto each bank (only 0 is built)
 
 # ---------------------------------------------------------------- castle-wall body (opt-in: build(..., body='wall'))
 # The bridge's masonry in the castle wall's family (the buttressed curtain with the
@@ -158,8 +158,7 @@ FLUSH_BUTTRESS_CAP = None   # ESTIMATE: the buttress column's top brick at walk 
                         # (no weathering stair), so it reads as rising into the face under its post
 PARAPET_OUTS = (PARAPET_OUT, PARAPET_OUT_NARROW, PARAPET_OUT_FLUSH)   # COUNT: 1 (7 across, default),
                         # 0 (5 across at the parapet, corbel course kept) or 'flush' (5 wide throughout)
-# The user: "try a different version with the 7 wide top still, but a 2x2 post on the ground
-# connection sides": build(..., body='wall', end_post='2x2') (7 across only).
+# USER: a version with the 7-wide top and a 2x2 post at each bank end: build(..., body='wall', end_post='2x2') (7 across only).
 END_POST = 'lantern'    # USER: default bank-end post: the lantern-post stack (GRID_END_POST)
 END_POST_2X2 = '2x2'    # USER: 2x2 posts at the bank ends
 END_POSTS = (END_POST, END_POST_2X2)
@@ -182,7 +181,7 @@ BUTTRESS_MIN_ROWS = 2   # ESTIMATE: no buttress where fewer rows than this show 
                         # and the corbel course
 PIER_BUTTRESS = True    # ESTIMATE (the bridge's natural buttresses): a buttress on each pier's middle
                         # column downstream; upstream the cutwater's middle rises to the corbel course
-ABUT_BUTTRESS = True    # USER (The user: "the bridge columns should align with the buttress"): a buttress
+ABUT_BUTTRESS = True    # USER (: "the bridge columns should align with the buttress"): a buttress
                         # under every lantern post over an abutment (both faces), joined to it; none
                         # under the block posts
 KEYSTONE_CORBEL = True  # ESTIMATE: the crown keystones project 1 into the corbel course (chiseled), so
@@ -214,7 +213,7 @@ ARCH_STYLES = {
 PARAPETS = ('fence', 'posts', 'solid')
 
 # ---------------------------------------------------------------- wall-body bay layout (body='wall' only)
-# The user: "The bridge columns should align with the buttress on the bridge." As on the
+# USER: the bridge columns align with the buttresses. As on the
 # castle wall (a buttress under every lantern post, every 10), the wall-body bridge
 # has its own openings: a pier centred on every world x ending in 0 over the water,
 # so each lantern post stands on its pier's buttress and each block post (on the 5s)
@@ -232,7 +231,7 @@ WALL_BODY_ABUT = WALL_BODY_BAY + 2         # COUNT: abutment length from the ban
                         # to the first opening: 12, so the opening starts 2 past the next 0-line (112)
                         # and that line's lantern post (110) stands on the abutment with its buttress;
                         # the deck runs 4 onto level bank beyond the 1:1 slope (approved: 8, the slope)
-# The user: "I'd like to see a version that is 5 blocks wide instead of 7": the arches 5 clear,
+# USER: a version 5 blocks wide instead of 7: the arches 5 clear,
 # as an option beside the 7-wide (the default). The 10-block bay is kept, so the lantern
 # posts still stand on the buttresses: the piers thicken to 5, still centred on the 0-lines,
 # and the arches stay centred on the 5-lines (block posts on the keystones).
@@ -255,8 +254,7 @@ WALL_BODY_LAYOUTS = {   # COUNT: per clear opening: pier thickness, abutment len
                               long=WALL_BODY_LONG_5),
 }
 
-# The user: "What if the arches of the bridge were 20 long instead of 10? Keep the buttress on each
-# 20, keep the posts on each 10." build(..., body='wall', bay=20): a pier (with its buttress)
+# USER: arches 20 long instead of 10, a buttress on each 20, the posts on each 10. build(..., body='wall', bay=20): a pier (with its buttress)
 # centred on every world x that is a multiple of 20, one arch between each pair centred on the
 # odd 10-line between them; the posts stay where they are (lantern posts on every 0-line, block
 # posts on the 5s), so a lantern post stands on every buttress and the ones on the odd 10s sit
@@ -296,69 +294,68 @@ WALL_BODY_LAYOUTS_20 = {   # COUNT: as WALL_BODY_LAYOUTS, for the 20-block bay
                                long=WALL_BODY_LONG_20, west_x=WALL_BODY_WEST_X_20,
                                profile=ARCH_PROFILE_20),
 }
-# the chosen arch: the 17-wide study arch (arch_runs.py; the user: "arch is good"), as a column
-# profile relative to its springing line S. arch_runs.py builds the study from these, and
-# build(..., body='wall', bay=20, arch20='chosen') builds every 17-wide opening from them, so
-# the two cannot drift. Columns 1..17 across the opening, 9 under the keystone.
-ARCH_20_CHOSEN = 'chosen'    # USER (The user: "arch is good"): build(..., bay=20, arch20='chosen')
-ARCH_20S = (ARCH_PROFILE_20, ARCH_20_CHOSEN)   # COUNT: the 20-block bay's arches: four-centred (default,
-                        # unchanged) or the chosen arch
-CHOSEN_WIDTH = WALL_BODY_OPENING_20   # COUNT: 17 clear, the 20-block bay's opening (the study's width)
-CHOSEN_RUNS = (          # USER: their runs, crown outward: (first, last column), piece
+# The drawn arch: the 17-wide arch as a column profile relative to its springing line S.
+# build(..., body='wall', bay=20, arch20='drawn') builds every 17-wide opening from it.
+# Columns 1..17 across the opening, 9 under the keystone.
+ARCH_20_DRAWN = 'drawn'    # USER: the drawn arch in every opening: build(..., bay=20, arch20='drawn')
+ARCH_20S = (ARCH_PROFILE_20, ARCH_20_DRAWN)   # COUNT: the 20-block bay's arches: four-centred (default,
+                        # unchanged) or the drawn arch
+DRAWN_WIDTH = WALL_BODY_OPENING_20   # COUNT: 17 clear, the 20-block bay's opening
+DRAWN_RUNS = (          # USER: the runs, crown outward: (first, last column), piece
     ((8, 10), 'slab'),  # USER: 8-10 slab
     ((6, 7), 'block'),  # USER: 6-7 / 11-12 block
     ((4, 5), 'slab'),   # USER: 4-5 / 13-14 slab
 )
-CHOSEN_HALF_STEP = 0.5   # USER (The user: slab, block, slab): drop per run of their
-CHOSEN_CROWN = 5.5       # COUNT (the study): the middle slabs' underside, S + 5.5 (68.5 on S = 63)
-CHOSEN_KEYSTONE = 6      # COUNT (the study): the keystone row (chiseled above column 9), S + 6
+DRAWN_HALF_STEP = 0.5   # USER (slab, block, slab): drop per run
+DRAWN_CROWN = 5.5       # COUNT: the middle slabs' underside, S + 5.5 (68.5 on S = 63)
+DRAWN_KEYSTONE = 6      # COUNT: the keystone row (chiseled above column 9), S + 6
 # The ends, columns 3, 2, 1 on the left (15, 16, 17 mirrored): the soffit underside (outer half,
 # inner half) over S, and the label. Each an upside-down stair, its low half outward (facing down
 # the slope); column 1 the deepslate-brick jamb stair.
-CHOSEN_ENDS = (
+DRAWN_ENDS = (
     ((4, 4.5), 'stair, inner half level with 4'),      # USER: 2, 3, 15, 16 stairs; level ESTIMATE
-    ((3, 3.5), 'stair, a block lower'),                # USER: 2 and 16 up one block (from 2/2.5)
+    ((3, 3.5), 'stair, a block lower'),                # USER: 2 and 16 a block lower than 3 and 15
     ((0, 0.5), 'jamb stair, on the springing line'),   # ESTIMATE: the jamb stair, unchanged
 )
 _BAY_DEFAULT = object()    # opening not given: the bay's own (7 on the 10-block bay, 17 on the 20)
 
 
-def chosen_mirror(col, n=CHOSEN_WIDTH):
+def drawn_mirror(col, n=DRAWN_WIDTH):
     """The column (1..n) mirrored about the centre: 8 -> 10, 1 -> 17."""
     return n + 1 - col
 
 
-def chosen_side_widths(n=CHOSEN_WIDTH):
+def drawn_side_widths(n=DRAWN_WIDTH):
     """Columns per run on the left side, centre outward, the centre column counted in
     the middle run, then one per end column: (2, 2, 2, 1, 1, 1) = 9; checked
-    against CHOSEN_RUNS and CHOSEN_ENDS."""
+    against DRAWN_RUNS and DRAWN_ENDS."""
     c = n // 2 + 1
     widths, nxt = [], c
-    for (a, b), _ in CHOSEN_RUNS:
+    for (a, b), _ in DRAWN_RUNS:
         if a <= c <= b:                   # the middle run, mirrored about the centre
-            assert chosen_mirror(a, n) == b, (a, b)
+            assert drawn_mirror(a, n) == b, (a, b)
             a, b = a, c
         assert b == nxt, (a, b, nxt)
         widths.append(b - a + 1)
         nxt = a - 1
-    assert len(CHOSEN_ENDS) == nxt, nxt
+    assert len(DRAWN_ENDS) == nxt, nxt
     widths += [1] * nxt
     assert sum(widths) == n // 2 + 1, widths
     return tuple(widths)
 
 
-def chosen_soffits(spring, n=CHOSEN_WIDTH):
-    """Per column (left to right) of the chosen arch springing on y = spring: the underside
+def drawn_soffits(spring, n=DRAWN_WIDTH):
+    """Per column (left to right) of the drawn arch springing on y = spring: the underside
     (left half, right half) of the soffit, and the run index (0 the middle run; each end
-    column its own run). Their runs go outward from the crown, each half a block lower than
-    the one before; columns 1-3 follow from CHOSEN_ENDS."""
+    column its own run). His runs go outward from the crown, each half a block lower than
+    the one before; columns 1-3 follow from DRAWN_ENDS."""
     left = []                             # centre (index 0) outward to the jamb: ((outer, inner), k)
-    widths = chosen_side_widths(n)
-    for k in range(len(CHOSEN_RUNS)):
-        lev = spring + CHOSEN_CROWN - k * CHOSEN_HALF_STEP
+    widths = drawn_side_widths(n)
+    for k in range(len(DRAWN_RUNS)):
+        lev = spring + DRAWN_CROWN - k * DRAWN_HALF_STEP
         left += [((lev, lev), k)] * widths[k]
-    for j, (bot, _) in enumerate(CHOSEN_ENDS):
-        left.append(((spring + bot[0], spring + bot[1]), len(CHOSEN_RUNS) + j))
+    for j, (bot, _) in enumerate(DRAWN_ENDS):
+        left.append(((spring + bot[0], spring + bot[1]), len(DRAWN_RUNS) + j))
     half = n // 2
     out = [None] * n
     for d, ((o, i), k) in enumerate(left):
@@ -367,7 +364,7 @@ def chosen_soffits(spring, n=CHOSEN_WIDTH):
     return out
 
 
-def chosen_piece(bot):
+def drawn_piece(bot):
     """The piece that gives this soffit pair: (kind, first solid row, cell, facing).
     kind 'block' (cell None), 'slab' (top slab in cell) or 'stair' (upside-down)."""
     a, b = bot
@@ -380,18 +377,18 @@ def chosen_piece(bot):
     return 'stair', int(lo) + 1, int(lo), '-x' if a < b else '+x'
 
 
-def chosen_faces(w, b0, spring, z_faces, zs, p=None):
-    """the chosen arch's face and soffit pieces for the opening starting at x = b0 springing on
-    y = spring, as the study builds them (the masonry above each column's first solid row is
+def drawn_faces(w, b0, spring, z_faces, zs, p=None):
+    """The drawn arch's face and soffit pieces for the opening starting at x = b0 springing on
+    y = spring, column by column (the masonry above each column's first solid row is
     the caller's): on the face rows (z_faces) the diorite ring on each column's first solid
     row (the chiseled keystone above the middle column) and down each riser, polished diorite
     slabs and stairs (deepslate-brick stairs at the jambs), the jamb ring up each support
     from the springing line; between the faces stone-brick slabs and stairs. Returns the
     per-column (pieces, first solid row by x, ring cells (x, y))."""
     p = p or PALETTE
-    n = CHOSEN_WIDTH
-    cols = chosen_soffits(spring, n)
-    pieces = [chosen_piece(bot) for bot, _ in cols]
+    n = DRAWN_WIDTH
+    cols = drawn_soffits(spring, n)
+    pieces = [drawn_piece(bot) for bot, _ in cols]
     top = {b0 + i: pc[1] for i, pc in enumerate(pieces)}
     b1 = b0 + n - 1
     mid = b0 + n // 2
@@ -717,8 +714,8 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
     bay (body 'wall'): WALL_BODY_BAYS, 10 (default) or 20 (piers and buttresses
     on the multiples of 20, 17-clear four-centred arches on the odd 10-lines,
     WALL_BODY_BAY_20; opening then defaults to, and must be, 17); arch20
-    (bay 20): ARCH_20S, 'four-centred' (default, the Tudor arches) or 'chosen'
-    (the chosen arch, the study's column profile CHOSEN_*, springing so its
+    (bay 20): ARCH_20S, 'four-centred' (default, the Tudor arches) or 'drawn'
+    (the drawn arch, the column profile DRAWN_*, springing so its
     keystone row sits where the Tudor keystone does, under the deck face row).
     Returns an info dict for labels and notes."""
     if arch not in ARCH_STYLES:
@@ -757,11 +754,11 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                          f"(use short(body='wall', bay={bay}) / long(...))")
     if arch20 not in ARCH_20S:
         raise ValueError(f'arch20 must be one of {ARCH_20S}, not {arch20!r}')
-    chosen = arch20 == ARCH_20_CHOSEN
-    if chosen and not (wall_body and bay == WALL_BODY_BAY_20):
+    drawn = arch20 == ARCH_20_DRAWN
+    if drawn and not (wall_body and bay == WALL_BODY_BAY_20):
         raise ValueError("arch20 chooses the 20-block bay's arches; it needs body='wall', bay=20")
     if GRID_END_EXTEND:
-        raise NotImplementedError('GRID_END_EXTEND: extending the deck onto the banks is pending the user')
+        raise NotImplementedError('GRID_END_EXTEND: extending the deck onto the banks is pending a decision')
     S = ARCH_STYLES[arch]
     walk0 = WATER_SURFACE + S['deck_h']          # flat walking level
     app = S['deck_h']                            # 1:1 bank run
@@ -781,11 +778,11 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
     for (b0, b1) in bays:
         n = b1 - b0 + 1
         crown_top = walk[b0] - 2 - S['crown']    # top open row at the crown
-        if chosen:                                # the chosen arch: keystone row on the crown course
-            spring = crown_top + 1 - CHOSEN_KEYSTONE
-            assert spring >= WATER_SURFACE, f"the chosen arch would spring below the water ({spring})"
-            cols = chosen_soffits(spring, n)
-            prof = [chosen_piece(bot)[1] - spring for bot, _ in cols]   # first solid row over the spring
+        if drawn:                                # the drawn arch: keystone row on the crown course
+            spring = crown_top + 1 - DRAWN_KEYSTONE
+            assert spring >= WATER_SURFACE, f"The drawn arch would spring below the water ({spring})"
+            cols = drawn_soffits(spring, n)
+            prof = [drawn_piece(bot)[1] - spring for bot, _ in cols]   # first solid row over the spring
             springs.append(spring)
             rises.append(max(prof))
             profiles.append(prof)
@@ -886,8 +883,8 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
         n = b1 - b0 + 1
         if arch == 'lintel':
             continue
-        if chosen:                                # the study's pieces, faces diorite, soffit stone brick
-            ring_cells |= chosen_faces(w, b0, spring, (0, W - 1), range(W), p)[3]
+        if drawn:                                # the drawn arch's pieces, faces diorite, soffit stone brick
+            ring_cells |= drawn_faces(w, b0, spring, (0, W - 1), range(W), p)[3]
             continue
         mid = sorted({b0 + (n - 1) // 2, b0 + n // 2})
         for z in range(W):
@@ -1008,14 +1005,14 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
         for x in (xa, xb):                       # bank-end lantern posts
             y = walk[x]
             if grid and GRID_END_POST == 'lantern':
-                _lantern_post(w, x, y, z, p)     # The user: the lantern posts' stack, no diorite
+                _lantern_post(w, x, y, z, p)     # USER: the lantern posts' stack, no diorite
                 continue
             w.put(x, y, z, p['base'])
             for yy in range(y + 1, y + END_POST_H - 1):
                 w.put(x, yy, z, p['rail'])
             w.put(x, y + END_POST_H - 1, z, p['accent_a'])
             w.put(x, y + END_POST_H, z, p['light'])
-    for corner, cells in end_piers.items():      # The user: 2x2 posts at the bank ends
+    for corner, cells in end_piers.items():      # USER: 2x2 posts at the bank ends
         _end_pier(w, corner, cells, walk, p)
 
     corbels = set()                              # the wall's buttresses, as corbels (LANTERN_CORBEL)
@@ -1026,7 +1023,7 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                     w.put(x, walk[x] - 2, zc, p['trim_stairs'], facing=f, half='top')
                     corbels.add((x, walk[x] - 2, zc))
 
-    if wall_body:                                # The user: the columns align with the buttresses
+    if wall_body:                                # USER: the columns align with the buttresses
         bx = sorted(x for x, _ in buttresses)    # (20-block bay: the lantern posts on the 20s)
         want = sorted(x for x in lit_x if (x + ox) % bay_w == 0)
         centred = all((b0 + b1) % 2 == 0 and ((b0 + b1) // 2 + ox) % bay_w == bay_w // 2
@@ -1053,7 +1050,7 @@ def build_bridge(w, openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED,
                 parapet_out=parapet_out if wall_body else None,
                 course_dy=course_dy if wall_body else None,
                 end_post=end_post, end_piers=end_piers, bay=bay if wall_body else None,
-                arch_profile=(ARCH_20_CHOSEN if chosen else wb.get('profile', arch)) if wall_body else arch,
+                arch_profile=(ARCH_20_DRAWN if drawn else wb.get('profile', arch)) if wall_body else arch,
                 soffits=soffits)
 
 
@@ -1075,7 +1072,7 @@ def build(openings, arch=ARCH_STYLE, parapet=PARAPET, stepped=STEPPED, dry=DRY, 
     'flush' (5 wide from the crown row up); end_post (body 'wall', 7 across):
     'lantern' (default) or '2x2' (a 2x2 gate pier on each corner of each end);
     bay (body 'wall'): 10 (default) or 20 (WALL_BODY_BAY_20; pass short/long(...,
-    bay=20)); arch20 (bay 20): 'four-centred' (default) or 'chosen' (the chosen arch).
+    bay=20)); arch20 (bay 20): 'four-centred' (default) or 'drawn' (the drawn arch).
     west_x defaults to GRID_WEST_X (100), or WALL_BODY_WEST_X_20 (90) on
     the 20-block bay, whose bank ends land on the odd 10-lines."""
     if not grid:

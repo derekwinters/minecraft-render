@@ -82,8 +82,8 @@ as written, without a variant, is unchanged. Pick a variant:
   written even where the ward file names a variant;
 * in a ward file: `"variant": "<variant>"` on a building's placement, or in
   the ward's `"curtain"` block. Ward 1 (`wards/v10_ward.json`) sets
-  `"variant": "buttressed_wallrail"` on its curtain (approved: the
-  stone wall rail design for ward 1, Dec 2026; it was `buttressed` before).
+  `"variant": "buttressed_wallrail"` on its curtain (the stone wall rail design,
+  used for ward 1 since Dec 2026; it was `buttressed` before).
 
 ## Curtain field-face texture
 
@@ -103,13 +103,13 @@ generic parts in `castlekit/parts.py` (`corbel_row`, `parapet`, `buttress`,
 | feature | what it adds | main options (default) |
 |---|---|---|
 | `corbelled_parapet` | parapet, merlons and coping moved 1 out past the field face onto upside-down stairs, facing the wall, in the row under the walk | `every` (1: a corbel on every column; 2: a top slab every other column), `tiers` (1; 2 adds a second corbel under each merlon), `backing` (`walk`: the old parapet row is cleared and the walk becomes 3 wide; `solid`: the old row stays), `moulding` (none; a role puts a flush course behind the corbels) |
-| `buttresses` | stepped buttresses spaced evenly along each run between towers and gate, with stair caps; or, with `align` `world_grid`, on every column whose world coordinate along the run (`world_u`, as `wall_rail`'s posts) is a multiple of `grid`, not within `end_gap` of a run end (a tower's base skirt) | `spacing` 8, `margin` 2, `width` 1, `heights` [5, 2] (rows 1 out, 2 out), `align` `run`, `grid` 10, `end_gap` 1, `post_join` off, `role` `wall`. Under a corbelled parapet the first step is solid up to the corbel; with `post_join` (USER: the stair under the posts above the buttress a block) the corbel over each buttress is a full `role` block too, so buttress, corbel and the post above are one column on the field face (the lower steps keep their stair caps) |
+| `buttresses` | stepped buttresses spaced evenly along each run between towers and gate, with stair caps; or, with `align` `world_grid`, on every column whose world coordinate along the run (`world_u`, as `wall_rail`'s posts) is a multiple of `grid`, not within `end_gap` of a run end (a tower's base skirt) | `spacing` 8, `margin` 2, `width` 1, `heights` [5, 2] (rows 1 out, 2 out), `align` `run`, `grid` 10, `end_gap` 1, `post_join` off, `role` `wall`. Under a corbelled parapet the first step is solid up to the corbel; with `post_join` (USER: a full block, not a stair, under the posts above the buttress) the corbel over each buttress is a full `role` block too, so buttress, corbel and the post above are one column on the field face (the lower steps keep their stair caps) |
 | `plinth` | battered foot: base rows 1 out, capped with base stairs | `rows` 1, `end_gap` 1 (stops 1 short of each run end, where a corner tower wraps its own base skirt) |
 | `string_course` | band at row `y` | `y` 3, `mode` `projecting` (upside-down stairs 1 out), `ledge` (stairs the right way up) or `flush`; `band_role` (none; a role replaces the face row) |
 | `recessed_panels` | face row cleared 1 deep between buttresses | `y0` 1, `y1` 2, `inset` 1 (needs buttresses) |
 | `arrow_slits` | 1 x `h` openings in the face row, midway between buttresses (without buttresses, at the buttress rhythm) | `y` 1, `h` 2 |
 | `banners` | a banner on the front of every other buttress | `y` 3, `role` `banner` |
-| `wall_rail` | a lighter parapet: the merlons and the polished diorite slab coping go and a continuous stone-brick wall rail stands on the parapet row (rail top at walk + 2). On every column whose world coordinate along the run (X on the front and back, Z on the sides; the ward passes `world_u`) is a multiple of `block_grid`, a block post: stone bricks to walk + `block_up` (one stone block in the rail line, level with it), with an optional `cap` above (none, USER: the posts on 5 one block, not two). On multiples of `grid` (a subset), a lantern post instead: stone bricks to walk + `body_up`, `top_n` stone-brick walls above and a lantern on them. The inner railing is left as it is | `rail` `rail`, `block_grid` 5, `block_up` 1, `cap` none (a role, e.g. `trim_slab`, caps it at walk + 2), `grid` 10, `post` `wall`, `post_top` `rail`, `top_n` 2, `light` `lantern`, `body_up` 1 (USER: the post the same height as the intermediate post, on 2 fences; stone bricks at walk and walk + 1, walls at walk + 2 and + 3, the lantern at walk + 4; `body_up` 2 would put it at walk + 5) |
+| `wall_rail` | a lighter parapet: the merlons and the polished diorite slab coping go and a continuous stone-brick wall rail stands on the parapet row (rail top at walk + 2). On every column whose world coordinate along the run (X on the front and back, Z on the sides; the ward passes `world_u`) is a multiple of `block_grid`, a block post: stone bricks to walk + `block_up` (one stone block in the rail line, level with it), with an optional `cap` above (none: USER, the posts on the 5s one block, not two). On multiples of `grid` (a subset), a lantern post instead: stone bricks to walk + `body_up`, `top_n` stone-brick walls above and a lantern on them. The inner railing is left as it is | `rail` `rail`, `block_grid` 5, `block_up` 1, `cap` none (a role, e.g. `trim_slab`, caps it at walk + 2), `grid` 10, `post` `wall`, `post_top` `rail`, `top_n` 2, `light` `lantern`, `body_up` 1 (USER: the post as high as the intermediate post, with two fences; stone bricks at walk and walk + 1, walls at walk + 2 and + 3, the lantern at walk + 4; `body_up` 2 would put it at walk + 5) |
 
 What stays fixed: the inner face, the walk height, the inner rail, and every
 tower and gate block. Features are added only on the field side, at most 2
@@ -118,21 +118,16 @@ and paste corner stay the same (`test_curtain_variants_contract`). The
 outermost face row changes only where a slit, recess or the walk backing
 cuts it.
 
-`buildings/curtain.json` defines five variants. The user chose `buttressed`
-for ward 1 (Dec 2026), then approved `buttressed_wallrail` for ward 1 (USER,
-Dec 2026: the user approved the stone wall rail design for ward 1), so
+`buildings/curtain.json` defines five variants. Ward 1 first used
+`buttressed` (Dec 2026) and now uses `buttressed_wallrail` (USER, Dec
+2026), so
 `wards/v10_ward.json` and every ward render and export built from it show
 the wall rail; `buttressed` stays as a variant (the wall rail extends it)
-and the other three stay PROPOSALS (`buttressed_wallrail` is the user's idea from Dec 2026: stone walls in place
-of diorite slabs with posts every 10, then fewer blocks on the castle wall
-parapet and more fences, blocks kept for the main posts, maybe blocks every 5,
-then only the light posts one block higher; its buttresses stand under the
-lantern posts, every 10 (USER: chosen when asked whether they should line up
-with the posts); then the stair under the posts above the buttress a block,
-and the post the same height as the intermediate post on 2 fences, so each
-buttress runs up into its lantern post and the lantern stands on two walls on
-a block post's body; then the posts on 5 one block, not two, so a block post is one stone block in the rail line with
-no cap), drawn beside ward 1's previous `buttressed` wall for
+and the other three stay PROPOSALS (`buttressed_wallrail` (USER, Dec 2026): a stone wall rail
+in place of the diorite slabs, with few blocks on the parapet and more fences; block posts on
+the 5s, each one stone block in the rail line with no cap; the lantern posts every 10, with a
+buttress under each that runs up into it on a full block, not a stair, so the lantern stands on
+two walls on a block post's body, as high as the intermediate posts with their two fences), drawn beside ward 1's previous `buttressed` wall for
 comparison in `out/curtain_variants_wallrail_vs_current.png`):
 
 | variant | features | ring blocks (curtain, gate, towers; no pads) | extra blocks to gather vs the plain wall |
@@ -152,8 +147,7 @@ a close-up of the front wall, a wall section for each variant, two
 side-by-side sheets and the parapet-top comparison of ward 1's previous
 wall (`buttressed`) with `buttressed_wallrail`, all in `out/`.
 
-A full wall section of `buttressed_wallrail` (asked for as a full
-render of a wall section), ground to lanterns, comes from its own scene:
+A full wall section of `buttressed_wallrail`, ground to lanterns, comes from its own scene:
 
     python scenes/greymantle/curtain_wallrail_section.py
 
@@ -177,8 +171,8 @@ block, viewer and placement note in world coordinates
 `buildings/armory.json` (type `armory`, form `armory_smithy`, `castlekit/forms/armory_smithy.py`) is a
 NEW DESIGN, not a port: a one-storey armourer's and blacksmith's hall. It is NOT placed in ward 1 for now:
 it was proposed for ward plot (3, 0), chunk 168,-14 (moved there in Dec 2026 from plot (0, 0) when the stable
-was built in-game on the old armory and fountain plots), but the user built the stonemason on that corner plot
-in Dec 2026, as the stonemason was needed next and that was the best spot. Its renders and files still show it on
+was built in-game on the old armory and fountain plots), but the stonemason was built in game on that corner
+plot in Dec 2026. Its renders and files still show it on
 (3, 0), its last proposed spot (`DESIGN_SPOT` and `design_ward()` in `armory_export.py`: a copy of the ward
 with the stonemason left out); the free plot (2, 1) is where it could go next. The form is drawn with the curtain on its north (back) and
 west sides; on plot (3, 0) the curtain is on its north and east sides, so the ward places it with
@@ -218,7 +212,7 @@ it, with `"measurements": {"chimney": {"fire": false}}` (or
 | option | greymantle | meaning |
 |---|---|---|
 | `fire` | `true` (USER) | a lit campfire (role `chimney_fire`) on the stack's first cell |
-| `housing` | `trapdoor` (USER: just one trapdoor row) | `trapdoor`, `wide` or `none`, below |
+| `housing` | `trapdoor` (USER: one trapdoor row) | `trapdoor`, `wide` or `none`, below |
 | `trapdoors` | stone_bricks / polished_diorite: `pale_oak_trapdoor`, deepslate_bricks: `dark_oak_trapdoor` (ESTIMATE) | `trapdoor` housing: the trapdoor for the stack block under the campfire; any other block takes role `chimney_trapdoor` (greymantle `pale_oak_trapdoor`) |
 | `signal_hay` | `true` (ESTIMATE) | a hay bale (role `chimney_fire_base`) under the campfire: Minecraft's signal fire, a much taller smoke column. `trapdoor`: only where the stack's own blocks hide it on all 4 sides |
 | `fire_depth` | `2` (ESTIMATE) | `wide` / `none`: the campfire is this many rows under the stack's top (cap) row |
@@ -299,7 +293,7 @@ by `turn` quarter turns so the iron door faces the lane (west) and the vent stac
 heat-vent stack carries the ward's chimney: a campfire on the cap row inside one ring of open trapdoors
 (`parts.chimney_fire`, housing `trapdoor`). The form checks itself at build (column stacks, lava closed
 on five sides, access, railings, fire safety, and the smelting hall's furnace placement, hopper feed paths and
-chest access) and raises if one fails. **Smelting hall** (USER request, layout ESTIMATE, in the ground back
+chest access) and raises if one fails. **Smelting hall** (USER, layout ESTIMATE, in the ground back
 room): 2 blast furnaces + 2 furnaces facing the aisle, each with an ore-in chest over a down hopper, a fuel chest
 over a side hopper (lava buckets or coal) and an output hopper in the floor layer feeding a chain to one
 ingot-out chest. Vanilla cannot pipe lava into a furnace: the lava is carried as buckets, which are fuel. Every number in
@@ -313,8 +307,8 @@ ingot-out chest. Vanilla cannot pipe lava into a furnace: the lava is carried as
 
 ## Gate court fountain and the farmhouse in the ward (Dec 2026)
 
-USER: drop the fountain or move it to the gate courtyard, move the lava house down, and
-put the farmhouse where the lava house was. In `wards/v10_ward.json`:
+The fountain moved into the gate courtyard, the lava house moved down, and the farmhouse took the
+lava house's plot. In `wards/v10_ward.json`:
 
 * The fountain plot is gone. The gate court takes the variant `fountain` of `buildings/gate_court.json`:
   a 4 x 4 basin (2 x 2 water, wall rim with an accent-slab coping) in the 4-wide strip east of the
@@ -324,7 +318,7 @@ put the farmhouse where the lava house was. In `wards/v10_ward.json`:
 * The lava house moved from plot (3, 2) to (3, 1), the old fountain plot (chunk 168, -13).
 * The farmhouse cottage (`buildings/farmhouse_cottage.json`, form farmhouse / `cottage`,
   `castlekit/forms/farmhouse_cottage.py`) is on plot (3, 2) (chunk 168, -12). The form draws the
-  approved kit cottage (`farmhouse_ranch/cottage_kit.py`) unchanged, through an identity role
+  kit cottage (`farmhouse_ranch/cottage_kit.py`) unchanged, through an identity role
   resolver; the spec's variants `spruce` and `white-pale-oak` pick the finish (the ward uses
   `white-pale-oak`). It is `standalone` with `clear_below`, as the stonemason, so the storage cellar
   under the whole plot is dug out first. `clear_below` keeps the pad level under any column where

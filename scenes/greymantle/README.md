@@ -18,20 +18,20 @@ The curtain, its towers and the gatehouse, and the buildings on ward 1's plots. 
 is a 4 x 4 grid of plots inside a 4-thick curtain centred on the plot seams, with corner,
 seam and gate towers (the layout and its history are in Järngård's README).
 The curtain has the **stone wall
-rail** design (approved for ward 1, Dec 2026): a parapet corbelled
+rail** design (since Dec 2026): a parapet corbelled
 1 out on upside-down stairs carrying a continuous stone-brick wall rail in
 place of the merlons and diorite slab coping, single-block posts every 5,
 lantern posts on two walls every 10, stepped buttresses under the lantern
-posts (the user's pick, Dec 2026) and joined to them, and a battered
+posts (Dec 2026) and joined to them, and a battered
 cobblestone plinth (`buildings/curtain.json` variant `buttressed_wallrail`,
 with a full wall section in `curtain_wallrail_section.py`; it replaced the
-**buttressed** field face, the user's first choice, with merlons and buttresses
+**buttressed** field face, the first choice, with merlons and buttresses
 every 8; the other texture variants are in `styles/README.md`). Every plot has a 2-block border, so
 two neighbouring plots leave a 4-wide gravel lane between them and every
 building stands on its plot's 12 x 12 usable area (or on whole plots).
 
-The stable (Dec 2026: moved to the corner of the castle, its pen's gate on the side toward
-the castle gate): the
+The stable (Dec 2026: in the corner of the castle, with the fenced pen's gate on the
+castle gate's side): the
 range stands at the west end of its row, in the north-west corner by the corner tower,
 with its stall fronts facing east into the paddock. The paddock runs east to the lane
 beside the gate court, and its gate is in that east fence. The hay door is in the south
@@ -39,15 +39,15 @@ gable and the trough is against the front curtain. Before, the range stood at th
 by the gate court and the paddock gate opened onto the south lane.
 
 
-The tall tower house (Dec 2026: stairs asked for, to fit the tower as designed): the shell had
-2-block floors on every storey but no way between them. It first got the 3 x 3 newel stair of
-`interiors.py`; then the stairs were not to turn at a connection: wherever the stair changes
-direction there is to be a flat landing. It now has a 2 x 5
+The tall tower house (Dec 2026: stairs added that fit within the tall tower house as
+designed): the shell had 2-block floors on every storey
+but no way between them. It has no turning treads: wherever the stair changes direction there is a
+flat block landing, so in place of the 3 x 3 newel stair of `interiors.py` it has a 2 x 5
 switchback along the south (back) wall instead: from a 3-cell floor landing at the west end, 3
 polished andesite treads up east, a flat 2-cell half-landing of polished andesite blocks across
 the east end at floor +3, 3 treads back west, the top one set in the next floor flush with it,
-where the floor landing turns flat into the next flight (3 stairs up one way, 3 up the
-other, as asked). Every tread is in a straight run; every change of direction is on a
+where the floor landing turns flat into the next flight (3 stairs up one way, 3 up
+the other). Every tread is in a straight run; every change of direction is on a
 flat landing (checked). A 5-cell opening in each floor and guard rails. Walls, windows, door,
 turrets, roof, floor heights and footprint are unchanged, and every window stays clear. It is
 the `stair` measurement of `buildings/tall_tower_house.json` (`parts.landing_stair`);
@@ -57,7 +57,7 @@ X 2678..2679 (Y 93), the half-landings are X 2682, Z -182..-181 at Y 96, 102, 10
 last tread up into the garret is at X 2679, Z -181 (stair block at Y 116, walked at Y 117),
 onto the garret landing at X 2678.
 
-Then the bottom level was to get a floor. The ground storey had walked on the plot's grass
+Then the bottom level got a floor. The ground storey had walked on the plot's grass
 pad inside the walls; it now has its own 2-block floor like every other storey, smooth stone
 on stone (INTERIORS.md "Floors"), over the whole 6 x 8 interior, its top at the existing
 walking level, so the door, the stair's foot and every height stay where they were. It is the
@@ -65,9 +65,9 @@ walking level, so the door, the stair's foot and every height stay where they we
 and `ground_floor_base`; off by default, so the short tower house is unchanged). In world
 coordinates it fills X 2677..2682, Z -188..-181, smooth stone at Y 92 and stone at Y 91.
 
-Then the rooms (the plan approved, Dec 2026): ground floor store (cask rack, upright
+Then the rooms (plan settled, Dec 2026): ground floor store (cask rack, upright
 barrels, a double chest, hay), storey 1 hall (long table with benches, lord's seat, red
-runner, sideboard, a fireplace, lanterns, candles), storey 2 the owner's bedroom (ROOMS.md, the
+runner, sideboard, a fireplace, lanterns, candles), storey 2 the main bedroom (ROOMS.md, the
 wardrobe moved to the east wall clear of the stair landing), storey 3 personal storage
 (ROOMS.md, the back-left double chest moved to the north wall), garret (3 bunks, hay, chests,
 a lantern under the ridge). Furniture only: walls, windows, door, floors, stair and rails are
@@ -193,14 +193,14 @@ files (where it has them) in its own frame:
   width). An alternative to the recorded push-out growth (`catalog.md`), with
   a context render of ward 1 and a staked 2 x 4-plot ward 2.
 - **Bridges** (`bridges/`, concepts): the stone arch bridge (`stone-arch/`,
-  the castle's stone palette with its own role table) and the timber covered
-  bridge (`timber/`, spruce and dark oak from the farmhouse cottage and
-  logging hut, on stone abutments). Each is one module with a short and a
-  long span; deck, parapet and terrain options are its variants.
-- **Path** (`path/`, a proposal): a 5-wide path in the stone of the user's
-  final stone arch bridge (20-block bays, the chosen arch, 5 wide throughout):
+  the castle's stone palette with its own role table: one design, the castle
+  wall's body on 20-block bays with the drawn arch, 5 wide throughout) and the
+  timber covered bridge (`timber/`, spruce and dark oak from the farmhouse
+  cottage and logging hut, on stone abutments, a short and a long span).
+- **Path** (`path/`, a proposal): a 5-wide path in the stone of the
+  stone arch bridge (20-block bays, the drawn arch, 5 wide throughout):
   a 3-wide walk between two flush stone-brick edge rows (the deck's face
-  rows), no curb, no railing. The walk is the user's pick of ten proposals,
+  rows), no curb, no railing. The walk is the chosen one of ten proposals,
   the chevron walk, made more random: a per-block random mix of the bridge's
   stones with a faint chevron and no straight lines of one block. Chiseled
   inlays mark the edge rows on the 5s, and the bridge's lantern posts stand
@@ -212,7 +212,7 @@ files (where it has them) in its own frame:
   bridge head where the path meets the bridge's 5-wide deck row for row. The
   ten proposals stay as the record, with a phone-sized comparison sheet
   (`path/proposals.py`).
-- **Standard chunk vault** (`vault/`, approved by the user, Dec 2026): the vault
+- **Standard chunk vault** (`vault/`, the standard since Dec 2026): the vault
   a city digs under every chunk before its building goes up. Each chunk's
   outer row is hall, so neighbours join into 2-wide halls on every chunk
   line; a 1-thick ring seals a 12 x 12 golem vault on the Model one room

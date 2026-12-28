@@ -1,6 +1,6 @@
 """One flat layer plan of the gatehouse in Minecraft WORLD coordinates, drawn
-the way the user sees it standing OUTSIDE the ward looking SOUTH at the gate:
-north (their side) at the bottom, south (into the ward) at the top, EAST on
+the way the player sees it standing OUTSIDE the ward looking SOUTH at the gate:
+north (the player's side) at the bottom, south (into the ward) at the top, EAST on
 the LEFT, WEST on the RIGHT (world X decreases left -> right).
 
 The blocks come from gatehouse_guide.build() (kit.foundation + kit.gatehouse
@@ -137,7 +137,7 @@ def main():
         ctxt = f'X {XC2 // 2}'
     for yy in range(TOP - 40, TOP + GHGT + 40, 30):
         d.line([cx, yy, cx, yy + 18], fill=(200, 30, 30), width=5)
-    sx = LM + colX.index(STAND[0]) * CELL + CELL / 2      # where the user stands (block centre)
+    sx = LM + colX.index(STAND[0]) * CELL + CELL / 2      # where the player stands (block centre)
     # X labels top and bottom (rotated), Z labels both sides
     for i, x in enumerate(cols):
         X = GW.xz(x, z0)[0]

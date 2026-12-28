@@ -1,27 +1,24 @@
 # Modular castle: the vision (v9, a 64 x 64 ward with open plots)
 
-the user (USER), v9: "Let's replace the short tower with a kitchen", "Make the
-stable a little smaller, maybe 3 or 4 stalls, so there is more open space
-for the horses too.", "No garden and well on workshop. Let's make a
-separate fountain plot instead of the well." and "Let's make the starting
-build 64x64 but leave a few plots open."
+v9: a kitchen replaces the short tower; a smaller stable, 3 or 4 stalls,
+with more open space for the horses; no garden and well on the workshop, a
+separate fountain plot instead of the well; the starting build 64 x 64 with
+a few plots left open.
 
-v10 (the stable only), the user (USER): "for the stable I want more open
-space. the stables can be relatively small." The 4-stall 12 x 12 stable
+v10 (the stable only, USER): more open space, a relatively small stable. The 4-stall 12 x 12 stable
 and the separate field shelter are replaced by a compact 3-stall range
 (12 x 5) along the back edge of the module, with one open paddock in front
 that the stalls open straight onto. Everything else is v9.
 
-Standing rules (USER, from v8): "You already decided the walls would be on
-the border so the build expands without becoming deformed. That's part of
-why the plots of a 2 block border so a 4 block wall connects between them."
-and "The buildings should always be inside a plot. If a building straddles
-a plot it needs to take up two plots instead."
+Standing rules (USER, from v8): the walls stand on the plot borders so the
+build expands without deforming, which is why each plot has a 2-block
+border and a 4-block wall fits between two plots; and every building stays
+inside a plot, or takes two whole plots if it would straddle one.
 
 v8 (3 x 3) is withdrawn; it stays in the git history. Scene: `vision.py`;
 v9 modules: `vision_modules.py` (kitchen house, 12 x 12 workshop, stable +
 paddock, fountain plot, open-plot stakes) and `enchant_tower_j11.py` (J at
-11 x 11); kit: `kit.py`; block counts: `vision_materials.md`. USER: the
+11 x 11); kit: `kit.py`; block counts: `vision_materials.md`. Set (USER): the
 16 x 16 plot, the 2-block border, the 4-thick curtain on the borders,
 buildings inside a plot or on two whole plots, the 64 x 64 (4 x 4) ward
 with open plots, the kitchen in place of the short tower house, 3 or 4
@@ -106,7 +103,7 @@ back / right plots stay open. Swap entries in `PLOT_MAP` to rearrange.
   for a **kitchen yard** behind it (z 66..69: herb beds behind a low
   hurdle, woodpile, chopping block, barrels, composter, rain cauldron).
 - **Stable range, 3 stalls + open paddock** (one 2-plot module; v10,
-  USER: "the stables can be relatively small"): a compact range **12 x 5**
+  USER: a relatively small stable): a compact range **12 x 5**
   along the back edge of the module's 12 x 28 (local z 25..29), single
   storey + hay loft (floor g+3, 3 clear below), low slate gable along x
   with the front eave over the stall gates and the back eave flush (nothing

@@ -58,3 +58,68 @@ outputs = [
 ]
 hero = "ward2_iso_front.png"
 readme = "ward2/README.md"
+
+# Ward 1 front wall mockups (PROPOSAL, Dec 2026): the front curtain as built in game reads as
+# plain. Round 1 (wall_texture_scene.py, generic castle ideas, turned down) and round 2
+# (wall_round2_scene.py, the greymantle buildings' own detailing beside the gatehouse and
+# enchanting tower); round 3 (wall_round3_scene.py) draws four variations of round 2's B;
+# round 4 (wall_round4_scene.py) puts deepslate on the top of round 3's B1 (3D views only);
+# round 5 (wall_round5_scene.py) draws full renders of D1, D8 and D9; round 6
+# (wall_round6_scene.py) carries D8 onto the corner tower and the gatehouse; round 7
+# (wall_round7_scene.py) rails the tower tops like the wall.
+# Code, constants and sources in wall_texture/.
+[[render]]
+id = "wall-texture"
+title = "Ward 1 front wall: texture and detailing mockups (proposal)"
+summary = "The ward 1 front curtain as built in game beside ways to give it more life. Round 1, turned down: a block mix, a fortress look and a gothic look. Round 2, from the greymantle buildings: diorite corbels and quoins, diorite pilasters with a sill course and tall slits, and the corner tower crowned like the enchanting tower, each shown beside the gatehouse and the enchanting tower. Round 3: four variations of B. Round 4: deepslate on the top of B1 (rail, lantern posts, parapet course, buttresses). Round 5: full renders of D1 and of the buttresses with the rail (D8) or the whole top (D9). Round 6: D8 with the corner tower and the gatehouse to match, the gatehouse roof replaced by a flat deck. Round 7: the tower tops railed like the wall."
+scene = ["wall_texture/wall_texture_scene.py", "wall_texture/wall_round2_scene.py", "wall_texture/wall_round3_scene.py", "wall_texture/wall_round4_scene.py", "wall_texture/wall_round5_scene.py", "wall_texture/wall_round6_scene.py", "wall_texture/wall_round7_scene.py"]
+outputs = [
+  { glob = "out/wall_texture_compare.png", caption = "As built, texture only, fortress and gothic side by side, same camera and scale" },
+  { glob = "out/wall_texture_a_as_built.png", kind = "view", caption = "(a) As built, approximating the screenshot: plain stone bricks, the recesses and holes, the tall corner tower (an estimate)" },
+  { glob = "out/wall_texture_b_texture.png", kind = "view", caption = "(b) Texture only: cobblestone, andesite, stone, mossy and cracked bricks at the foot fading to clean brick high up" },
+  { glob = "out/wall_texture_c_fortress.png", kind = "view", caption = "(c) Fortress: deepslate arches built 1 out between the buttresses, deepslate string course, a tall slit per bay, block mix; tower corbelled and crenellated" },
+  { glob = "out/wall_texture_d_gothic.png", kind = "view", caption = "(d) Gothic: twin pointed deepslate lancets per bay set 2 deep, a red banner per bay, block mix; tower corbelled with a deepslate spire and purple glass" },
+  { glob = "out/wall_texture_c_bay.png", kind = "view", caption = "(c) One bay close up, labelled block by block" },
+  { glob = "out/wall_texture_d_bay.png", kind = "view", caption = "(d) One bay close up, labelled block by block" },
+  { glob = "out/wall_round2_compare.png", caption = "Round 2 (greymantle detailing): as built, A, B and C side by side, each beside the gatehouse and the enchanting tower at one scale" },
+  { glob = "out/wall_round2_as_built.png", kind = "view", caption = "Round 2: the wall as built, heights counted from the screenshot (walk at g + 7, tower body 13 rows with 3-row corner pillars)" },
+  { glob = "out/wall_round2_a_corbels.png", kind = "view", caption = "Round 2 (A): the parapet corbels in polished diorite as on the gatehouse, long and short diorite quoins and a band on the tower; the stone rail unchanged" },
+  { glob = "out/wall_round2_b_pilasters.png", kind = "view", caption = "Round 2 (B): A plus diorite-faced buttresses, a diorite sill course and two tall slits per bay; tower with quoins, slits and a machicolated head" },
+  { glob = "out/wall_round2_c_belltower.png", kind = "view", caption = "Round 2 (C): the wall of B with the corner tower crowned as the enchanting tower: diorite cornice, slate eave, octagonal deepslate-tile spire, purple lucarnes" },
+  { glob = "out/wall_round2_a_bay.png", kind = "view", caption = "Round 2 (A): one bay close up, labelled" },
+  { glob = "out/wall_round2_b_bay.png", kind = "view", caption = "Round 2 (B and C): one bay close up, labelled" },
+  { glob = "out/wall_round2_c_tower.png", kind = "view", caption = "Round 2 (C): the corner tower close up, labelled" },
+  { glob = "out/wall_round3_compare.png", caption = "Round 3: four variations of option B side by side, one scale" },
+  { glob = "out/wall_round3_bays.png", kind = "view", caption = "Round 3: one bay of B and of each variation, front elevation at one scale" },
+  { glob = "out/wall_round3_b1_lighter.png", kind = "view", caption = "Round 3 (B1, lighter): long-and-short diorite quoins on the buttresses instead of diorite faces, one centred slit per bay, the sill course kept" },
+  { glob = "out/wall_round3_b2_framed.png", kind = "view", caption = "Round 3 (B2, framed slits): two slits per bay, each in a diorite surround; no sill course; stone buttresses with a diorite cap at the corbel row" },
+  { glob = "out/wall_round3_b3_courses.png", kind = "view", caption = "Round 3 (B3, two courses): B plus a second diorite course under the corbels (the second tier of teeth off), so each bay reads as a framed panel" },
+  { glob = "out/wall_round3_b4_tower.png", kind = "view", caption = "Round 3 (B4): B's wall with the corner tower keeping its own corner pillars, with diorite caps, quoins, a band and slits" },
+  { glob = "out/wall_round4_compare.png", caption = "Round 4: B1 and seven deepslate variants side by side, one scale" },
+  { glob = "out/wall_round4_bays.png", kind = "view", caption = "Round 4: one bay of B1 and of each deepslate variant, close 3D view at one scale" },
+  { glob = "out/wall_round4_d1_rail.png", kind = "view", caption = "Round 4 (D1): B1 with the wall rail in deepslate brick wall" },
+  { glob = "out/wall_round4_d2_posts.png", kind = "view", caption = "Round 4 (D2): B1 with the lantern posts over the buttresses in deepslate; the rail between stays stone" },
+  { glob = "out/wall_round4_d3_above.png", kind = "view", caption = "Round 4 (D3): B1 with everything above the diorite corbels in deepslate: parapet course, rail and posts" },
+  { glob = "out/wall_round4_d4_rail_posts.png", kind = "view", caption = "Round 4 (D4): B1 with the rail and lantern posts in deepslate; the parapet course stays stone" },
+  { glob = "out/wall_round4_d5_parapet.png", kind = "view", caption = "Round 4 (D5): B1 with only the parapet course on the corbels in deepslate bricks" },
+  { glob = "out/wall_round4_d6_tower.png", kind = "view", caption = "Round 4 (D6): D3 plus the corner tower's parapet and merlons in deepslate" },
+  { glob = "out/wall_round4_d7_buttresses.png", kind = "view", caption = "Round 4 (D7): B1 with each buttress and the lantern post above it in deepslate, one dark vertical; the diorite quoins kept; rail and parapet between the posts stone" },
+  { glob = "out/wall_round5_compare.png", caption = "Round 5: D1, D8 and D9 side by side, one scale" },
+  { glob = "out/wall_round5_d1_full.png", kind = "view", caption = "Round 5 (D1), full render: B1 with the wall rail in deepslate brick wall" },
+  { glob = "out/wall_round5_d8_full.png", kind = "view", caption = "Round 5 (D8), full render: B1 with each buttress, its lantern post and the rail in deepslate; the parapet course stone" },
+  { glob = "out/wall_round5_d9_full.png", kind = "view", caption = "Round 5 (D9), full render: B1 with each buttress and everything above the diorite corbels in deepslate" },
+  { glob = "out/wall_round5_d1_close.png", kind = "view", caption = "Round 5 (D1): the corner tower and two bays, closer" },
+  { glob = "out/wall_round5_d8_close.png", kind = "view", caption = "Round 5 (D8): the corner tower and two bays, closer" },
+  { glob = "out/wall_round5_d9_close.png", kind = "view", caption = "Round 5 (D9): the corner tower and two bays, closer" },
+  { glob = "out/wall_round6_full.png", kind = "view", caption = "Round 6, full render: D8's wall with the corner tower and the gatehouse to match (deepslate merlons over stone parapets on diorite corbels, plain stone corners), the gatehouse roof replaced by a flat deck" },
+  { glob = "out/wall_round6_vs_d8.png", caption = "Round 6 beside round 5's D8, one scale" },
+  { glob = "out/wall_round6_tower_close.png", kind = "view", caption = "Round 6: the corner tower and two bays, closer" },
+  { glob = "out/wall_round6_gate_close.png", kind = "view", caption = "Round 6: the gatehouse and the bay beside it, closer" },
+  { glob = "out/wall_round6_gate_deck.png", kind = "view", caption = "Round 6: the gatehouse from behind and above, its flat stone brick deck in place of the roof" },
+  { glob = "out/wall_round7_full.png", kind = "view", caption = "Round 7, full render: round 6 with the tower tops railed like the wall (deepslate brick wall rail on a stone parapet course over diorite corbels, lantern posts at the corners as on the wall)" },
+  { glob = "out/wall_round7_vs_round6.png", caption = "Round 7 beside round 6, one scale: rails in place of merlons on the tower tops" },
+  { glob = "out/wall_round7_tower_close.png", kind = "view", caption = "Round 7: the corner tower and two bays, closer" },
+  { glob = "out/wall_round7_gate_close.png", kind = "view", caption = "Round 7: the gatehouse and the bay beside it, closer" },
+  { glob = "out/wall_round7_gate_deck.png", kind = "view", caption = "Round 7: the gatehouse from behind and above, the deck railed like the wall walk" },
+]
+readme = "wall_texture/README.md"

@@ -1,7 +1,7 @@
 # The stone arch bridge in Mason: the chosen design of the Python stone
-# arch bridge (arch_kit.py, built as arch_bridge_wallbody20_chosen.py
+# arch bridge (arch_kit.py, built as arch_bridge.py
 # builds it: the castle-wall body on 20-block bays, 5 wide throughout,
-# the chosen arch in each opening) over its river and banks, without the
+# the drawn arch in each opening) over its river and banks, without the
 # piers' feet and cutwaters under the water, the buttresses on the 20s, the
 # lantern and block posts, the cornice and the kerbs. A deck 81 long and 5
 # wide on a solid body of weathered stone bricks with three arches 17 wide
@@ -19,5 +19,5 @@ at: 10 from left, 5 from front          # xa = -12 local, world x 90 (WALL_BODY_
 bridge: 81 long, 5 wide, 8 high         # length 81 (ends 90..170); 5 wide (PARAPET_OUT_FLUSH); walk0 71 = 63 + 8
 walls: stone bricks, weathered          # the castle stone, cracked and mossy (PALETTE)
 floor: stone bricks                     # the deck's paving row y 70
-arches: 3, 17 wide, on piers 3 thick, polished diorite, smooth   # openings 17 (bays at local 0, 20, 40); pier_t 3; diorite faces; the chosen arch (arch_17_final.arch)
+arches: 3, 17 wide, on piers 3 thick, polished diorite, smooth   # openings 17 (bays at local 0, 20, 40); pier_t 3; diorite faces; the drawn arch (arch_kit.py DRAWN_RUNS)
 walk: railed                            # stone brick wall rail on the deck edges (parapet 'fence', flush)

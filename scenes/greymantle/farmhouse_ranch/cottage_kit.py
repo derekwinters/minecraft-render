@@ -1,6 +1,5 @@
 """The dormer cottage as the farmhouse KIT design: the two approved exteriors (USER:
-"Original and white are awesome I like both ... I approve both designs for the kit we're
-building") with the settled interior program inside them.
+both designs, original and white, approved for the kit) with the settled interior program inside them.
 
     base  "Farmhouse cottage, spruce": the original spruce board-and-batten cottage
           (cottage_palettes.OPTIONS['base'], oak fence porch posts)

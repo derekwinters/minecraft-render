@@ -45,10 +45,10 @@ class Step106SmoothArches(unittest.TestCase):
         self.assertEqual((jamb.name, jamb.props['facing']), ('polished_diorite_stairs', '+x'))
         self.assertEqual({w.get(x0 - 1, y, z0).name for y in (0, 1)}, {'polished_diorite'})   # up the side
 
-    def test_the_chosen_arch_exactly(self):
+    def test_the_drawn_arch_exactly(self):
         sys.path.insert(0, CHOSEN)
         import arch_kit as K
-        self.assertEqual(smooth_soffits(17, 5.5), [bot for bot, _ in K.chosen_soffits(0)])
+        self.assertEqual(smooth_soffits(17, 5.5), [bot for bot, _ in K.drawn_soffits(0)])
 
     def test_unsaid_arches_unchanged(self):
         plain = compile_text('site: 3x1 chunks\nbridge: 41 long, 5 wide, 7 high\narches: 3, 9 wide\n')

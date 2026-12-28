@@ -70,8 +70,8 @@ class TestLayers(unittest.TestCase):
         treads up +x, a flat half-landing and 3 treads up -x (the top one set in the next
         floor, flush with it), and the stair changes direction only on flat landings, never
         on a tread (interiors.check_stair with flat_turns); and nothing outside the stair,
-        its opening and rails differs from the shell without it. The ground floor (The user: "The
-        bottom level needs a floor.") is 2 solid in every interior cell, stone under smooth
+        its opening and rails differs from the shell without it. The ground floor (USER: the
+        bottom level needs a floor) is 2 solid in every interior cell, stone under smooth
         stone, with no opening, and replaces the plot's pad inside the walls. The short tower
         house has neither."""
         import interiors as I
@@ -161,7 +161,7 @@ class TestLayers(unittest.TestCase):
         the door free, no window or slit covered, every working piece reachable on foot from
         its floor's landing) and the stair check still passes with it; furniture only (the
         shell, stair and rails are those of the build without it, the fit-out only adds
-        blocks inside the walls); the moved pieces stand where the user's plan puts them; a
+        blocks inside the walls); the moved pieces stand where the USER plan puts them; a
         piece on the stair or in front of a window fails the check; the short tower house
         stays bare."""
         import interiors as I
@@ -469,8 +469,8 @@ class TestLayers(unittest.TestCase):
                 self.assertTrue(near(pl.pos(*q)), (q, pl.pos(*q)))
 
     def test_curtain_default_and_bad_variant(self):
-        # the ward file picks the stone wall rail curtain (USER, Dec 2026: the user approved
-        # the stone wall rail design for ward 1; it was the buttressed field face before);
+        # the ward file picks the stone wall rail curtain (USER, Dec 2026: the stone wall rail
+        # design was approved for ward 1; it was the buttressed field face before);
         # a build without variants takes it, {'curtain': None} builds the spec as written,
         # and a ward without a curtain "variant" (v10_vision) builds the plain wall
         from check_identity import RING_IDS

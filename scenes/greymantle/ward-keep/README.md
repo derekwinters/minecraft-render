@@ -9,7 +9,7 @@ materials as the castle's curtain walls and ward buildings. Materials come from
 `Roles`, `Canvas` and `parts`; nothing in the
 castle folder changes.
 
-The design is approved (100-block keep). The full render set covers the
+The design is settled (100-block keep). The full render set covers the
 outside (front-left and back-right isos, front elevation), a plan per tier and
 a roof plan, a section and a cutaway, and the 3D files (Litematica, structure
 block, browser viewer and a placement note). The interior is the storey floors
@@ -56,8 +56,7 @@ is x, z 0..31 and z = 0 is its front edge. y = 0 is the ground walking level
   face and a diorite band, then a steep deepslate tile pyramid (rings 12, 10, 8 and 6
   wide, 3 rows each, y 86..97), ending on a 4 x 4 iron block layer (y 98) that
   carries the beacons (y 99, top face at 100). No battlement crown.
-- **Gatehouse (ASSUMPTION)**: the user has not chosen between a plain door and a
-  gatehouse. The concept shows a fortified gatehouse on the front face, kept
+- **Gatehouse (ASSUMPTION)**: a plain door or a gatehouse is still open. The concept shows a fortified gatehouse on the front face, kept
   inside the 24 x 24 footprint so the ring stays free: a 12-wide frontispiece
   flush with the corner pilasters (so it stands proud of the recessed panel),
   two 3-wide flanking towers with slits and merlons, a crenellated gate wall
@@ -109,8 +108,8 @@ is x, z 0..31 and z = 0 is its front edge. y = 0 is the ground walking level
 ## 75-block variant
 
 `keep75_concept.py` renders the keep at 75 blocks from the ground to the top of
-the beacon (USER), answering the question of a 75-block keep in two stacks
-instead of 3, keeping the 24 height (USER): two 24-tall tiers, base
+the beacon (USER), in two stacks instead of 3 that keep the 24 height
+(USER): two 24-tall tiers, base
 24 x 24 and upper shaft 20 x 20, two 12-tall storeys in each (floor levels 0,
 12, 24, 36), with the 100's plot, palette, detailing, slits, gatehouse and
 parapets. Gothic windows are in the upper shaft only; the base keeps its
@@ -155,14 +154,14 @@ concept renders only: no plans, cutaway or 3D files.
 
 In `keep75_concept.py`: TOTAL_HEIGHT 75 and TIER_HEIGHTS (24, 24) (USER),
 SPIRE_INSET 4, PYR_RINGS 6, PYR_ROWS 12, SPIRE_DRUM 13 and DRUM_STEP 2
-(COUNT), SPIRE_W 16 (ESTIMATE for a bigger steeple, USER), PYR_STEEP 2,
+(COUNT), SPIRE_W 16 (ESTIMATE for the bigger steeple), PYR_STEEP 2,
 BELFRY_H 7, BELFRY_COLS (4, 5, 10, 11) and WIN_TIERS (upper shaft) (ESTIMATE),
 and the comparison's view-only scales. The comparison sheet renders one front
 tile and one front-left tile per keep, both tiles in a row at the same scale,
 bottom-aligned on the ground (tiles in `out/_ward_keep_100_vs_75/`).
 
 A three-tier 75 (tiers 24 / 12 / 12 under the 100's 12-wide spire) was also
-tried; the user chose the two-tier design.
+tried; the two-tier design is the one kept.
 
 ## Constants (all in `keep_concept.py`)
 
@@ -173,7 +172,7 @@ tried; the user chose the two-tier design.
 | RING | 4 | COUNT (USER: 4-block free ring) |
 | TOTAL_HEIGHT | 100 (spire included) | USER |
 | SETBACK_EVERY, TIER_HEIGHTS | 24, (24, 24, 24) | USER, COUNT |
-| SETBACK_STEP | 2 per side | USER (approved) |
+| SETBACK_STEP | 2 per side | USER |
 | STOREY_H, FLOOR_T, CLEAR_H | 12, 2, 10 | USER |
 | STOREYS_PER_TIER | 2 | COUNT |
 | TIERS, SPIRE_INSET | 3, 6 (a `Keep` takes `spire_inset`, default TIERS x SETBACK_STEP) | COUNT |

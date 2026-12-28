@@ -9,8 +9,8 @@ lane, no seam inside). Built with the style's roles and Canvas from
 ## Where it comes from
 
 The barracks re-purposes the **stepped-terrace massing** of the terrace bank
-concept (bank concept D). It was rejected as a bank, as it did not look like
-one, with the suggestion that its strongbox could be an armory. The ward already has an armory and smithy (`armory_spec.py`,
+concept (bank concept D), which did not read as a bank; its strongbox suits
+an armory. The ward already has an armory and smithy (`armory_spec.py`,
 `buildings/armory.json`) that make and store the weapons, so the summit block
 became the garrison's own kit room, and the building the barracks the issue
 asks for (quarters, bunks, the soldiers' own kit, a mess hall), complementing

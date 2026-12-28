@@ -8,8 +8,8 @@ jettied over the front, under a steep deepslate-tile gable roof with a stone
 chimney. Built with the style's roles, Canvas and parts from
 `scenes/greymantle/castlekit` (nothing in that folder changed).
 
-The tavern is reworked to fit within a single plot, still with a small amount
-of lawn (USER, issue 124). So everything
+The tavern fits within a single plot and keeps a small amount of lawn (USER,
+issue 124). So everything
 above grade, the eaves, verges, chimney, sign and lantern posts included, stands
 on the plot's **usable 12 x 12** inside the 2-block gravel lane border, the same
 plot rules as the windmill, the apothecary and the logging hut, and **50 of the

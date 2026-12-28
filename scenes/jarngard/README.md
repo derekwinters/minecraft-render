@@ -12,6 +12,7 @@ and the proposals for growing it.
 - `ward_plan_top.py`: ward 1's flat plot map; `ward_gate_front.py`: its front row.
 - `wards_site_plan.py`: the wards 1 to 4 site plan (proposal).
 - `ward2/`: the logging ward 2 (proposal).
+- `wall_texture/`: mockups to liven up ward 1's front wall as built in game (proposal).
 - `ward_map.py`: a plain-text map of a ward file with chunk addresses and paste corners.
 - `concepts/`: the early castle layout concepts 1 to 5 (`compare.py` puts them on one sheet with concept 6, which stays in greymantle because its tower-house studies build on it) and
   the v10 ward on a hill (`vision_hill.py`, `hill_notes.md`); not rendered for the site.
@@ -23,14 +24,14 @@ from a city. The scenes here put `scenes/greymantle/` on `sys.path` to use its k
 
 ## Where it is
 
-Järngård stands in the user's Minecraft world. The values live in the `world` block of
+Järngård stands in a real Minecraft world. The values live in the `world` block of
 `scenes/greymantle/wards/v10_ward.json`; the boxes come from
 `python scenes/jarngard/ward_map.py scenes/greymantle/wards/v10_ward.json`.
 
 | Item | Value | Source |
 |---|---|---|
 | World seed | `-4821082468418235260` (kept as a string in the ward file, since it is a 64-bit integer) | USER |
-| Gate position | X 2679, Y 93, Z -225: the user standing inside the gate (Dec 2026), in the gatehouse passage, chunk 167, -15 | USER |
+| Gate position | X 2679, Y 93, Z -225: standing inside the gate (Dec 2026), in the gatehouse passage, chunk 167, -15 | USER |
 | Gate faces | north (confirmed by that position: the gatehouse is the north wall's) | USER |
 | Gate plot | chunk 167, -14: world X 2672..2687, Z -224..-209 (the gate court with the fountain) | USER |
 | Gatehouse | X 2674..2685, Z -229..-221 (chunks 167, -15..-14) | CODE |
@@ -62,8 +63,8 @@ Plot (i, j) is chunk (165 + i, -14 + j).
 | **j 1** | Animal pens | Enchanting bell tower | Free plot | Lava house |
 | **Front (j 0)** | Stable and paddock | Stable and paddock | Gate court + gatehouse + fountain | Stonemason |
 
-Rearranged in Dec 2026 (USER: drop the fountain or move it to the gate courtyard, move the
-lava house down and put the farmhouse where the lava house was):
+Rearranged in Dec 2026 (the fountain moved into the gate courtyard, the lava house moved
+down, and the farmhouse put where the lava house was):
 
 - The fountain plot is gone; the fountain is a 4 x 4 basin in the gate court, east of the
   main route (the old plot's 6 x 6 basin, benches and flower beds do not fit beside it).
@@ -73,13 +74,13 @@ lava house down and put the farmhouse where the lava house was):
   runs under the whole plot, so on the east side it reaches under the inner half of the curtain.
   Paste corner X 2688, Y 84, Z -192 (the cellar's floor slab is the lowest row).
 
-Rearranged again in Dec 2026 (USER: the stonemason built in game on the corner by the lava
-house, the plot meant for the armory, as it was needed next):
+Rearranged again in Dec 2026 (the stonemason was built in game on the corner by the lava
+house, the spot planned for the armory):
 
 - The stonemason moved from (2, 1) to the front-east corner plot (3, 0), chunk 168, -14, in
   front of the lava house (paste corner X 2688, Y 84, Z -224; the vault floor is the lowest row).
-  Its design, orientation and vault are unchanged here: the user also changed the vault layout
-  in-game, and that waits for their details. Set as drawn, its door faces north, onto the inner
+  Its design, orientation and vault are unchanged here: the vault layout was also changed
+  in game, and that waits for the details. Set as drawn, its door faces north, onto the inner
   face of the front curtain; see the open points below.
 - The armory no longer has the corner plot and is not placed in ward 1 for now. Its spec,
   renders and 3D files stay; they show it on its last proposed spot, (3, 0), for reference
@@ -87,7 +88,7 @@ house, the plot meant for the armory, as it was needed next):
 - (2, 1), chunk 167, -13, the stonemason's old plot, is a free plot (`open_cr1` in the ward
   file); the armory could go there later by swapping that one entry.
 
-Open points from the move (not changed until the user decides): the workshop's double door
+Open points from the move (not changed until decided): the workshop's double door
 (X 2695..2696, Y 93..94, Z -222) opens straight onto the front curtain's inner face (Z -223), with
 no lane in between; the workshop's north-east corner (X 2700..2701, Z -222..-221, Y 92..100)
 stands inside the NE corner tower's footprint and covers the tower's ground door (X 2700,
@@ -110,23 +111,22 @@ grove per plot and the logging hut in the centre), ward 3 (7 x 2 plots behind wa
 (2 x 6 plots east of wards 1 and 3: the animal pens and food farm moved out of ward 1, an
 expansion pen, the apiary, the windmill and a second field). Ward 1 is drawn with the uses
 it would get once ward 4 exists (Nether portal hall in the back-west corner plot 165,-11, the tavern on the plot planned for the
-small bank, which is no longer placed (USER: the tavern replaces the bank),
+small bank, which is no longer placed (the tavern replaces the bank),
 armory, barracks, two freed plots), outlined in yellow; the ward file is not changed. Gates between wards carry
 a lane through the wall (west, east and back seam towers, and a wall gate on seam X 2624). The top view is
 made to read on a phone: no leader lines, just each plot's chunk id drawn on it (chunk x
 over chunk z), ward names and gate codes (MG, G1 to G4) on the plan, and a legend below
 it that lists every building by chunk id, ward by ward, front row first and each row west
 to east.
-A second version, core and offshoots (`out/wards_site_plan_stagger.png`; USER: each expansion a
-little offset or uniquely shaped or placed, then ward 3 a 4 x 4 ward like ward 1, with wards 2
-and 4 as offshoots): ward 3 is a 4 x 4 core ward directly behind ward 1
+A second version, core and offshoots (`out/wards_site_plan_stagger.png`; each
+expansion a little offset or uniquely shaped or placed, ward 3 a 4 x 4 ward like 1, wards 2
+and 4 offshoots): ward 3 is a 4 x 4 core ward directly behind ward 1
 (165..168, -10..-7, with a seam tower mid back wall as ward 1 has; its keep on
 166..167, -10..-9, so G2 is a plain wall gate at the 165 | 166 seam), ward 2 (logging) is set
 back two chunks on the west (162..164, -12..-9) and ward 4 (farms) skips row -14 on the east
 (169..170, -13..-11 plus 169..171, -10..-9), with open grass outside the walls elsewhere.
 In that version the 3 x 2 block 169..171, -10..-9 is one farm field in place of the food
-farm module (USER: the whole farm plot used at once, for a different crop
-layout to try). Both
+farm module (the whole plot used as one field, for a crop layout of its own). Both
 plans come from one table per variant (`VARIANTS` in the scene); walls and new towers are
 derived from each variant's ward chunk sets.
 
@@ -148,10 +148,38 @@ world Z -210..-207) and carries ward 1's lane between the stable and the animal 
 ward 2. Ward 1's ward file is unchanged. Details, sources and the open points are in
 `ward2/README.md`.
 
+## Ward 1 front wall: texture mockups (proposal)
+
+`wall_texture/` (Dec 2026, a proposal). Ward 1's front curtain was built in game, close to
+the stone wall rail design but with a different tall corner tower. It reads as plain:
+without the renders' block outlines, the stone bricks blend smoothly. Two rounds of
+mockups draw the wall as built and ways to give it more life:
+
+- **Round 1** (`wall_texture_scene.py`) tried generic castle ideas: a block mix,
+  deepslate arches and slits, gothic lancets and banners. The user turned them down as not
+  fitting the building style.
+- **Round 2** (`wall_round2_scene.py`) uses only the greymantle buildings' own detailing:
+  diorite corbels, pilasters, string courses and quoins, tall slits, and the enchanting
+  tower's spire. It shows every option beside the gatehouse and the enchanting tower.
+- **Round 3** (`wall_round3_scene.py`) draws four variations of round 2's option B (diorite
+  pilasters, a sill course and tall slits), the one the user leans toward.
+- **Round 4** (`wall_round4_scene.py`) puts deepslate on the top of round 3's B1, the one
+  the user picked: the rail, the lantern posts, the parapet course, the buttresses and mixes of those (3D
+  views only).
+- **Round 5** (`wall_round5_scene.py`) draws full renders of D1 and of D7's deepslate
+  buttresses with the rail (D8) or the whole top (D9).
+- **Round 6** (`wall_round6_scene.py`) carries D8, the user's pick, onto the corner tower
+  and the gatehouse, and replaces the gatehouse roof with a flat deck.
+- **Round 7** (`wall_round7_scene.py`) is round 6 with the tower tops railed like the wall
+  instead of crenellated.
+
+Ward 1's ward file and the greymantle curtain are unchanged. Details and sources are in
+`wall_texture/README.md`.
+
 ## Standard chunk vault
 
 Järngård builds every chunk on the greymantle
-[standard chunk vault](../greymantle/vault/README.md) (approved by the user, Dec 2026): each
+[standard chunk vault](../greymantle/vault/README.md) (the standard since Dec 2026): each
 chunk is dug out and fitted with the vault before its building goes up.
 
 - **World levels.** g = world Y 93; vault walk g-6 = Y 87; dig each chunk Y 84..92
