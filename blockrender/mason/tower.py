@@ -87,6 +87,20 @@ class Tower:
     stair: tuple | None = None   # (corner, storey): that one a stair tower, a stair round a newel up to that storey
     through: bool = False    # solid: the walls' band through it too, not just round it, and its top band
     floors_in: bool = False  # standing out: the house's floors through its inside corner, the cell in the room's corner
+    railed: str = ''         # on a wall run: a railed top on corbels of this block (rampart.railed_tower); '' none
+    skirt: str = ''          # railed: a block of this and its slab on it round its foot, a block out
+    band: str = ''           # railed: its walls' row level with the walk's corbels this block
+    slit_rows: tuple = ()    # railed: a slit in the middle of each outer face at each of these rows
+    slit_tall: int = 2
+    sills: str = ''          # railed: a block of this under each slit
+    floors_at: tuple = ()    # railed: the floors' tops, the floor line's thickness under each
+    ladder: tuple = ()       # railed: (corner, wall) of the ladder inside, up to the deck
+    door: tuple = ()         # railed: ('corner', facing) in the corner nearest the yard, or ('double', '') toward the yard
+    lintel: str = ''         # railed: a block over each door
+    frame: str = ''          # railed: a jamb and head of this round each walk doorway
+    banner: tuple = ()       # railed: (colour, row) on its outer face
+    foot_band: str = ''      # railed: its walls' bottom row this block
+    capped: bool = False     # railed: a curtain lantern right under its corbels gives way to the rail
 
     def out_of(self, side):
         """How far a box's tower standing out stands out of the `side` wall ('front', 'back', 'left', 'right')."""
@@ -116,9 +130,59 @@ class Tower:
                 box.z1 - t + 1 + self.out_of('back') if 'back' in place else box.z0 - self.out_of('front'))
 
 
+RAILED_EXAMPLE = 'tower: every corner, 8 wide, 13 tall, standing 2 out, railed on polished diorite corbels'
+ROWS = r'(\d+(?:(?:, | and )\d+)*)'                    # '2 and 8', '2, 8 and 14'
+
+
+def _railed_parts(src, n, value):
+    """Take a railed tower's parts out of a line -> ({field: value}, the rest)."""
+    got = {}
+    for key, pattern in (('slit_rows', rf'slits (\d+) (?:tall|high) at rows? {ROWS}'), ('floors_at', rf'floors at {ROWS}')):
+        m = re.search(rf'(?:^|, ){pattern}(?=, (?!\d)|$)', value)
+        if m:
+            nums = tuple(int(k) for k in re.findall(r'\d+', m.group(m.lastindex)))
+            got[key] = nums
+            if key == 'slit_rows':
+                got['slit_tall'] = int(m[1])
+            value = (value[:m.start()] + value[m.end():]).strip(', ')
+    rest = []
+    for p in [q.strip() for q in value.split(',') if q.strip()]:   # split on commas only: 'storeys 2 and 3' stays whole
+        if m := re.fullmatch(r'railed(?: top)? on (?:an? )?(.+?) corbels?', p):
+            got['railed'] = _block(src, n, m[1])
+        elif m := re.fullmatch(r'(?:a )?skirt of (.+)', p):
+            got['skirt'] = _block(src, n, m[1])
+        elif m := re.fullmatch(r'(?:an? )?(.+?) band level with the corbels', p):
+            got['band'] = _block(src, n, m[1])
+        elif m := re.fullmatch(r'(.+?) sills', p):
+            got['sills'] = _block(src, n, m[1])
+        elif m := re.fullmatch(r'(?:a )?ladder in the ((?:front|back) (?:left|right)) corner on the (front|back|left|right) wall', p):
+            got['ladder'] = (m[1], m[2])
+        elif m := re.fullmatch(r'(?:a )?door in the inner corner facing (front|back|left|right)', p):
+            got['door'] = ('corner', m[1])
+        elif re.fullmatch(r'(?:a )?door double on the ward side|(?:a )?double door on the ward side', p):
+            got['door'] = ('double', '')
+        elif m := re.fullmatch(r'(?:an? )?(.+?) lintels?', p):
+            got['lintel'] = _block(src, n, m[1])
+        elif m := re.fullmatch(r'walk doors framed (?:in|with) (.+)', p):
+            got['frame'] = _block(src, n, m[1])
+        elif m := re.fullmatch(r'(?:an? )?(\w+) banner on the field face at row (\d+)', p):
+            got['banner'] = (m[1], int(m[2]))
+        elif m := re.fullmatch(r'(.+?) at the foot', p):
+            got['foot_band'] = _block(src, n, m[1])
+        elif p == 'lanterns under its corbels capped':
+            got['capped'] = True
+        else:
+            rest.append(p)
+    if got and 'railed' not in got:
+        _err(src, n, f"'{next(iter(got))}' is a railed tower's: add 'railed on polished diorite corbels', like "
+                     f"'{RAILED_EXAMPLE}'")
+    return got, ', '.join(rest)
+
+
 def read_tower(src, n, value):
     """'front left, 3 wide, 3 storeys' (any order) -> a Tower."""
     example, where, storeys, rest = 'tower: front left, 3 wide, 3 storeys', [], 0, []
+    railed, value = _railed_parts(src, n, value)
     value = re.sub(r'\bstoreys (\d+) and (\d+)', r'storeys \1+\2', value)
     coping, value = _coping(src, n, value)
     top_corbels, value = parapet_on_corbels(src, n, value, 'crenellated')
@@ -241,7 +305,8 @@ def read_tower(src, n, value):
                  outside=bool(outside), places=tuple(where) if len(where) > 1 else (), corbelled=bool(corbelled),
                  tall=tall, corbel_block=corbel_block, out=bool(out), crenellated=bool(crenellated), out_by=out_by,
                  batter=batter, out_at=out_at, coping=coping, top_corbels=top_corbels, solid=bool(solid), merlons=merlons,
-                 top_band=bool(top_band), floors_in=bool(floors_in), through=bool(through), rooms=rooms, stair=stair)
+                 top_band=bool(top_band), floors_in=bool(floors_in), through=bool(through), rooms=rooms, stair=stair,
+                 **railed)
 
 
 def rows_of(tower):

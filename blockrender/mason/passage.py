@@ -14,7 +14,7 @@ import re
 from dataclasses import dataclass
 
 from ..palette import PALETTE, STAIRS_FOR
-from .reading import _err, _flag, _move, _no_stray_not, _phrases, _place
+from .reading import _block, _err, _flag, _move, _no_stray_not, _phrases, _place
 
 EXAMPLE = 'passage: 4 wide, 4 tall, arched, portcullis'
 PORTCULLIS = 'iron_bars'  # a raised portcullis's block
@@ -30,6 +30,11 @@ class Passage:
     arched: bool = False  # its top corners stepped in on both faces
     portcullis: bool = False   # iron bars across its top row, a block in from the front
     cells: list = None    # (x, z) of each column it opens, set when built
+    voussoirs: str = ''   # an arch of this block round it on both faces (gatehouse.build_arch); '' none
+    keystones: str = ''   # in the arch's top, its middle
+    springers: str = ''   # stairs of this block in the opening's top corners
+    teeth: str = ''       # between the springers
+    torches: str = ''     # 'both': a torch either side on both faces, 'front': on the front only
 
 
 def read_passage(src, n, value):
@@ -37,10 +42,16 @@ def read_passage(src, n, value):
     arched, value = _flag(src, n, value, ARCHED)
     portcullis, value = _flag(src, n, value, ('portcullis', 'with a portcullis', 'a portcullis'))
     _no_stray_not(src, n, value, ['arched', 'portcullis'])
-    size, side, shift = {}, 'front', (0, 0)
+    size, side, shift, arch = {}, 'front', (0, 0), {}
     for p in _phrases(value):
         m = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(wide|tall|high)', p)
-        if m:
+        a = re.fullmatch(r'(.+?) (voussoirs|keystones?|springers|teeth)', p)
+        t = re.fullmatch(r'torches either side(?: (in front|on both faces))?', p)
+        if a:
+            arch[{'keystone': 'keystones'}.get(a[2], a[2])] = _block(src, n, a[1])
+        elif t:
+            arch['torches'] = 'front' if t[1] == 'in front' else 'both'
+        elif m:
             word = 'tall' if m[2] == 'high' else m[2]
             if word in size or not int(m[1]):
                 _err(src, n, f"'{p}': say the passage's width and height once, like '{EXAMPLE}'")
@@ -57,7 +68,9 @@ def read_passage(src, n, value):
         _err(src, n, f"say how wide and how tall the passage is, like '{EXAMPLE}'")
     if arched and (size['wide'] < 2 or size['tall'] < 2):
         _err(src, n, "an arched passage is at least 2 wide and 2 tall")
-    return Passage(size['wide'], size['tall'], side, shift, bool(arched), bool(portcullis))
+    if arch and arched:
+        _err(src, n, "an arch of voussoirs frames the passage in place of 'arched': keep one")
+    return Passage(size['wide'], size['tall'], side, shift, bool(arched), bool(portcullis), **arch)
 
 
 def columns(box, passage, near, far):
@@ -111,6 +124,9 @@ def build_passage(w, box, passage, walls, near, far, ways):
             facing = ('+x' if inward > 0 else '-x') if p.side in ('front', 'back') else ('+z' if inward > 0 else '-z')
             w.put(x, y, z, stairs if stairs in PALETTE else walls,
                   **({'facing': facing, 'half': 'top'} if stairs in PALETTE else {}))
+    if p.voussoirs or p.keystones or p.springers or p.teeth or p.torches:   # an arch on both faces
+        from .gatehouse import arch_faces
+        arch_faces(w, p, along[0], along[-1], ((near, -sign), (far, sign)))
     if p.portcullis:
         lo, hi = (along[1], along[-2]) if p.arched else (along[0], along[-1])
         for a in range(lo, hi + 1):

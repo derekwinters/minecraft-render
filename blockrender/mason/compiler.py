@@ -68,6 +68,7 @@ from ..palette import PALETTE
 from .geometry import _fence
 from .ground import RIVER, check_level, level, on_ground, place_river, reshape
 from . import wallrun as RUN
+from . import rampart as RAMPART
 from .skirt import build_buttresses_at, build_plinth
 from .tiers import build_tier_walls, check_tiers, dress_tiers
 from .flights import build_flight, build_outside_ladder
@@ -191,17 +192,17 @@ def _compile(text, src, folder, more=(), change=()):
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
-    if not {'box', 'wall run', 'bridge'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+    if not {'box', 'wall run', 'bridge', 'gatehouse'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _swaps(_grounds(src, facts, looks, name), facts, looks)
-    if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts:
+    if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
     site = facts['site'][1] if 'site' in facts else Site(CHUNK, CHUNK)
     site.ground = facts['ground'][1] if 'ground' in facts else None
     house, ground = _house(src, facts, looks, name, site)
-    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge') if w_ in line)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse') if w_ in line)
     if site.ground and site.ground.river:               # under a bridge's middle, or the site's
         place_river(src, line['ground'], site, house.box if house.bridge else None)
     if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
@@ -438,6 +439,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     themed = given_by_theme(got, theme, looks, name, fail)
     if 'wall run' in got:                               # a wall, not a box (wallrun.py)
         return _wall_run(src, facts, got, line, theme, themed, name, site, title, house, others, fail)
+    if 'gatehouse' in got:                              # a twin-tower gatehouse (gatehouse.py)
+        return _gatehouse(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'bridge' in got:                                 # a deck on arches or piers (bridge.py)
         return _bridge(src, facts, got, line, theme, themed, name, site, title, house, others, fail)
     for word in ('arches', 'piers'):
@@ -886,11 +889,15 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
     check_box_on_site(src, line.get('at', line['wall run']), site, box)
     towers = [(got[w], line[w]) for w in got if w == 'tower' or w.startswith('tower ')]
     tboxes = RUN.lay_out_towers(site, box, run, towers, lambda n, msg: _err(src, n, msg))
+    gap = got.get('gap')
+    if gap:
+        RAMPART.lay_out_gap(box, run, gap, fail)
     w = World()
     if not title:
         lay_ground(w, site, box, 0)
     ground = dict(w.items())
-    RUN.build_run(w, box, run, got.get('walk'), tboxes, theme.get('roof'))
+    built = RUN.build_run(w, box, run, got.get('walk'), tboxes, theme.get('roof'), got.get('field face'), gap,
+                          theme['door'])
     passage = got.get('passage')
     if passage:                                         # through the wall, and a tower standing over it
         check_passage(box, passage, fail, run)
@@ -906,6 +913,8 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
               words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name, themed=themed, title=title,
               at=got.get('at'), run=run, walk=got.get('walk'), towers=tboxes, passage=passage)
+    b.tower_cells = built                               # [(a railed tower's Box, the blocks it placed)]
+    b.gap = gap
     return b, ground
 
 
@@ -963,6 +972,54 @@ def _bridge(src, facts, got, line, theme, themed, name, site, title, house, othe
               words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name, themed=themed, title=title,
               at=got.get('at'), walk=walk, bridge=br, arches=arches, piers=piers, ends=got.get('ends'),
               stringers=got.get('stringers', ''))
+    return b, ground
+
+
+def _gatehouse(src, facts, got, line, theme, themed, name, site, title, fail):
+    """Build a gatehouse (gatehouse.py): its box is the body, placed as a
+    box is -> (its Build, the site's ground blocks)."""
+    from . import gatehouse as GH
+    g = got['gatehouse']
+    for word in got:
+        if word not in GH.GATE_WORDS:
+            fail(word, f"a gatehouse has no {word} so far: it has {', '.join(GH.GATE_WORDS[4:])}")
+    if 'passage' not in got:
+        fail('gatehouse', "a gatehouse has its passage: add 'passage: 4 wide, 4 tall'")
+    box = Box(g.wide, g.deep, g.tall)
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
+    box.walls, box.foot, _ = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
+    if said[2] or said[4] or said[5] or said[6] or said[9] or said[10] or said[11] or len(said) > 12 and said[12]:
+        fail('walls', "a gatehouse's walls line says its block, its foot and whether it is weathered so far")
+    box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
+    floor, look = got.get('floor', (None, None, 1, None)), theme.get('floor', (None, None))
+    box.floor = floor[0] or look[0] or box.walls
+    box.thick = floor[2]
+    at = got.get('at')
+    if isinstance(at, (str, Against, OnLot)):
+        fail('at', "a gatehouse stands on its own: say where, like 'at: 4 from left, 5 from front'")
+    check_box_fits(site, box, lambda _, msg: fail('gatehouse', msg.replace('the box', 'the gatehouse')))
+    place_house(site, box, None, at)
+    check_box_on_site(src, line.get('at', line['gatehouse']), site, box)
+    if box.z0 - g.tower_out < 0:
+        fail('gatehouse', f"its towers stand {g.tower_out} in front of it: move it back with at:")
+    passage = got['passage']
+    check_passage(box, passage, fail)
+    w = World()
+    if not title:
+        lay_ground(w, site, box, 0)
+    ground = dict(w.items())
+    glass = theme.get('windows') or 'glass_pane'
+    glass = glass[0] if isinstance(glass, tuple) else glass
+    GH.build_gatehouse(w, box, g, passage, box.walls, box.foot, box.floor, glass)
+    if box.weathered:
+        from .walls import weather
+        for (x, y, z), blk in list(w.items()):
+            if y >= 0 and blk.name in (box.walls, box.foot):
+                weather(w, x, y, z, blk.name)
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
+              themed=themed, title=title, at=got.get('at'), passage=passage)
+    b.gatehouse = g
     return b, ground
 
 
