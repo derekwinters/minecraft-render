@@ -46,8 +46,9 @@ class MasonTavern(unittest.TestCase):
                                                      for y in range(0, 6))]
         down = [x for x in range(BOX[0], BOX[1]) if any(w.get(x, y, STAIR_Z) and w.get(x, y, STAIR_Z).name == 'stone_brick_stairs'
                                                        for y in range(-6, 0))]
-        self.assertEqual(len(down), 5)
-        self.assertTrue(set(up) <= set(down))                              # the up flight over the cellar flight
+        self.assertEqual(len(down), 4)                                     # the first under the floor
+        self.assertEqual(len(up), 6)                                       # the top one in the upper floor
+        self.assertTrue(set(down) <= set(up))                              # the cellar flight under the up flight
 
     def test_the_rooms(self):
         for bed in BEDS:

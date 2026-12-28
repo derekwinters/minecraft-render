@@ -1028,7 +1028,7 @@ gravel lane, a small lawn left; USER), greymantle style, written in Mason
 | Roof and chimney | 45-degree deepslate-tile gable, ridge along x y 108, eaves at the plate y 103 (z 3 and 13), verges x 2 and 13; stone chimney outside the west wall (x 2) to y 109, campfire on top y 110 |
 | Stairs | one 1-wide strip z 11: 6 spruce treads up (x 10..5) to the landing x 4 at y 99; 4 stone-brick treads down from the same landing cell (x 5..8) to the cellar under the up flight; 3 clear rows over every tread |
 | Entrance | lantern hung under the jetty over the door, spruce hanging sign on a fence arm (x 8) over the path, lantern posts at the lane edge |
-| Files | renders `out/tavern_*.png`, `out/tavern_3d/tavern.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 24 x 16, 2238 blocks incl. the pad, the lane and the ground round the cellar; paste corner = plot corner X, Y 87, plot corner Z |
+| Files | renders `out/tavern_*.png`, `out/tavern_3d/tavern.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 24 x 16, 1358 blocks incl. the pad and lane; paste corner = plot corner X, Y 87, plot corner Z |
 
 ### Apothecary (`scenes/greymantle/apothecary/`)
 
@@ -1046,18 +1046,18 @@ the issue.
 |---|---|
 | Plot | plot frame x, z 0..15; gravel lane x or z 0..1 and 14..15; usable x, z 2..13 (grass pad Y 92, walking level Y 93); 40 of the 144 usable cells left as grass |
 | Shop range | 7 x 5 (x 3..9, z 3..7), one storey y 93..97: cobblestone plinth, rubble mix (cobblestone, stone, andesite, mossy stone bricks, stone bricks), polished-andesite quoins and window surrounds; spruce floor y 92 and ceiling y 98; its back wall at x 8..9 is the drum's front wall |
-| Range roof | hipped, low pitched: deepslate-tile slabs and tiles, half a block up per ring from the eaves (x 2..10, z 2..8, y 98) to the ridge; no gable |
+| Range roof | hipped, deepslate-tile slabs and tiles, half a block up per ring from the eaves (x 2..10, z 2..8, y 98) to the ridge (top y 100); no gable |
 | Door hood | x 5..7, z 2: tile slabs y 96 on polished-andesite brackets, hanging sign under it, pots either side; soul lantern under the eaves |
 | Shop | display ledge with a potion frame in the front window (x 8), polished-andesite counter x 8, z 5, potion shelves set into the east wall (x 9, z 5..6) and the back wall (x 7, z 7); lantern and herbs from the ceiling |
-| Cleric's corner | x 4..5, z 5..6 under a header of chiseled stone bricks; bed x 4, z 5..6; brewing stand x 5, z 6 touching the bed's head (the only one) |
+| Cleric's corner | x 4..5, z 5..6 under an arch of upside-down stairs across its front (x 4..5, z 4, y 95); bed x 4, z 5..6; brewing stand x 5, z 6 touching the bed's head (the only one); candle on a stone bracket y 96 |
 | Kiln drum | 7-wide circle (3-5-7-7-7-5-3) centred x 9, z 10 (x 6..12, z 7..13), y 93..102: stone bricks on a cobblestone plinth, deepslate-brick bands y 97 and 102; doorway from the range at x 8, z 7; purple-glass oculus on the east face y 99..101 |
-| Stillroom | y 93..96, smooth-stone floor: campfire sunk in the floor at the centre ringed by four cauldrons, copper still (copper block, cut-copper cap) against the east wall, piped out through it to a drip cauldron at x 13, z 11 |
-| Drying floor | slats y 97 (spruce trapdoors and slabs in alternate rows); three spruce beams near the cone with their ends in the drum wall; barrels, chest, soul lantern |
-| Ladder | against the back wall at the back-right of the drum, from the stillroom up through the drying floor |
-| Cone and cowl | flush with the drum: circles 7 (one row), 5 (two rows), 3 (one row), hollow, deepslate tiles and tile stairs; a calcite cowl and a vane on top |
-| Garden | back-west, x 2..6, z 7..13, walled along x 2 and z 13: glass cold frame (red and brown mushrooms), sweet berries, nether wart x 3..4 z 11..12, composter, rain cauldron |
+| Stillroom | y 93..96, smooth-stone floor: sunken campfire at the centre ringed by four cauldrons, copper still (copper block, cut-copper cap) under the stair head, piped out through the east wall to a drip cauldron at x 13, z 11; stone corbels round the wall |
+| Drying floor | slats y 97 (spruce trapdoors and slabs in alternate rows), copper grate over the fire; three spruce beams y 102 hung with herb bundles; barrels, chest, cobwebs, soul lantern |
+| Stair | curved, 5 spruce treads round the front-east of the drum wall, y 93..97, barrels under the higher treads; 3 clear rows over every tread |
+| Cone and cowl | y 103..106, flush with the drum: circles 7 (one row), 5 (two rows), 3 (one row), hollow, deepslate tiles and tile stairs; calcite cowl y 107..108, vent to the east; spruce vane y 109..110 |
+| Garden | back-west, x 2..6, z 7..13, wall 2 high on x 2 and z 13: glass cold frame on the range (mushrooms on podzol), sweet berries, nether wart on soul sand x 3..4 z 11..12, path, composter, rain cauldron |
 | Grass | front strip z 2, west strip x 2, east lawn x 10..13 with a soul lantern post, round the kiln's foot with five flowers |
-| Files | renders `out/apothecary_*.png` (incl. `apothecary_vs_tavern.png`), `out/apothecary_3d/apothecary.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 19 x 16, 788 blocks incl. the pad and lane; paste corner = plot corner X, Y 92, plot corner Z |
+| Files | renders `out/apothecary_*.png` (incl. `apothecary_vs_tavern.png`), `out/apothecary_3d/apothecary.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 20 x 16, 814 blocks incl. the pad and lane (plus 4 item frames); paste corner = plot corner X, Y 91, plot corner Z |
 
 ### Butcher (`scenes/greymantle/butcher/`)
 
@@ -1077,7 +1077,7 @@ the notes in the YAML file).
 | Shop roof | front gable, 45 degrees, deepslate-tile stairs from the eaves (y 100) to a ridge over x 5 (y 103), one block past both gables (z 2..10); hoist beam (dark-oak log) through the front gable at y 102 with a carcass on a chain over the loft window |
 | Shop front | door x 3; open window x 5..7, y 94..95 over a dark-oak stall board (z 2); pentice of tile slabs y 96 over x 2..8 on two brackets; meat on chains over the board's ends; hanging sign x 4; raw meat in a frame on the board |
 | Shop inside | cutting bench x 5..6, z 5 with two sides of meat on chains over it; two chopping blocks (stripped oak, x 5..6, z 7) with cleavers; two cleavers and a knife in frames on the east wall; doorway to the smokehouse x 8, z 7 |
-| Stairs | loft stair: dark-oak treads along z 8 climbing west to the loft, barrels under; cellar stair: 4 stone-brick treads down by the west wall, a spruce railing beside them |
+| Stairs | loft stair: 5 dark-oak treads along z 8, x 7 (y 93) to x 3 (y 97), barrels under; cellar stair: 3 stone-brick treads along x 3, z 5..7 (y 91..89), a railing on x 4; 3 clear rows over every tread |
 | Loft | walking y 98, knee walls y 98..99: the butcher's bed (the only one) x 7, z 4..5; chests, a barrel; railing round the opening; gable windows; lantern from the ridge |
 | Cold store | cellar under the shop, x 3..7, z 4..8, walking y 89 (3 rows): a wall of packed ice x 7, z 4..7; meat on chains over blue ice (x 5 z 5, x 6 z 6); barrels and chests; a soul lantern |
 | Smokehouse | 5 x 7 (x 8..12, z 3..9), walls y 93..99 rubble mix with a deepslate-brick top band; hipped tile roof, ridge y 102; the valley to the shop roof closed at x 9, y 100 |
@@ -1085,7 +1085,7 @@ the notes in the YAML file).
 | Hearth and chimney | campfire on a hay bale (signal fire) in a firebox in the east wall (12, 93, 7) under a hood of upside-down stairs (x 11, y 95); flue open to the sky in a chimney breast (x 13) and a 3 x 3 stack to y 104 |
 | Curing racks | dark-oak beams y 98 at z 5 and z 8, two sides of meat on chains under each (y 96) |
 | Yard | x 2..13, z 10..13, wall 2 high on x 2, x 13 and z 13; double spruce gate x 6..7 onto the back lane; woodpile, chopping block, hay, a stone water trough, a lantern on the gate wall |
-| Files | renders `out/butcher_*.png` (incl. `butcher_vs_apothecary.png`), `out/butcher_3d/butcher.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 17 x 16, 1791 blocks incl. the pad, the lane and the ground round the cold store (item frames by hand); paste corner = plot corner X, Y 88, plot corner Z |
+| Files | renders `out/butcher_*.png` (incl. `butcher_vs_apothecary.png`), `out/butcher/butcher.litematic`, `.nbt`, `_viewer.html`, placement note; plot frame, box 16 x 17 x 16, 972 blocks incl. the pad and lane (plus 8 item frames by hand); paste corner = plot corner X, Y 88, plot corner Z |
 
 ### Bank (`scenes/greymantle/bank/`)
 

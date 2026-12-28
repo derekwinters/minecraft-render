@@ -61,7 +61,8 @@ python -m blockrender.mason build scenes/greymantle/tavern/tavern.mason.yaml
 ## The stairs
 
 One 1-wide strip along the back wall (z 11) carries both flights: the spruce
-flight climbs west to the upper landing, and the stone-brick cellar flight
+flight climbs west on spruce-plank stringers, its top tread set in the upper
+floor, and the stone-brick cellar flight starts under the taproom floor and
 runs down under its high end, railed with spruce fence on the taproom side.
 
 ## Renders
@@ -75,7 +76,8 @@ The build writes, in `out/`: `tavern_iso_front`, `tavern_iso_rear`,
 
 The same build writes, in `out/tavern_3d/`: `tavern.litematic`, `tavern.nbt`,
 `tavern_viewer.html` (layer slider) and `tavern_placement.txt`, in the **plot
-frame**: X and Z count from the plot's north-west corner, Y is world Y. No site
+frame**: X and Z count from the plot's north-west corner, Y is world Y. They
+hold 1,358 blocks, the building, its lawn and the lane. No site
 is chosen yet; the placement note gives the paste corner (under the cellar
 floor). Every block exports to a vanilla block.
 

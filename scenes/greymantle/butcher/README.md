@@ -12,15 +12,16 @@ villager, whose workstation is the **smoker**:
   hung over it, chopping blocks with a cleaver in each, and tools on the wall;
 - the **loft** over the shop: the butcher's bed (the only bed), chests and a
   barrel;
-- the **cold store**, a cellar under the shop reached by a stair along the west
-  wall: a wall of packed ice, blue ice under two sides of meat on chains,
+- the **cold store**, a cellar under the shop reached by a stair of 3 treads
+  along the west wall, railed, with two barrels against its back wall: a wall of packed ice, blue ice under two sides of meat on chains,
   barrels and chests, a soul lantern;
 - the **smokehouse** at the front-east: a taller rubble-stone room 5 x 7 under
   a hipped tile roof, with the fed smoker, a campfire on hay in a hearth under
   a hood in the east wall, its flue rising in a deep chimney breast with a
   deepslate-brick band at the top, and dark-oak curing racks hung with meat;
 - the walled **back yard** with a spruce gate onto the back lane: a woodpile,
-  a chopping block, hay, a stone water trough and a lantern.
+  a chopping block, hay, a stone water trough on a stone-brick base, a dirt
+  path from the gate and a lantern.
 
 It is written in Mason: `butcher.mason.yaml` is the source (its notes give each
 size and where it comes from) and `butcher.mason.toml` names its pictures, the
@@ -58,7 +59,8 @@ The build writes, in `out/`:
 The same build writes, in `out/butcher_3d/`: `butcher.litematic`,
 `butcher.nbt`, `butcher_viewer.html` (layer slider) and
 `butcher_placement.txt`, in the **plot frame**: X and Z count from the plot's
-north-west corner and Y is world Y. The cold store's floor is the lowest
+north-west corner and Y is world Y. They hold 972 blocks, the building, its
+yard and the lane. The cold store's floor is the lowest
 block, so the paste corner is plot corner X, Y 88, plot corner Z. The item
 frames are entities: the placement note lists them to hang by hand.
 

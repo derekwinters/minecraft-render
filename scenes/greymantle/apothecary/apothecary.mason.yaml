@@ -10,11 +10,13 @@ theme: greymantle
 site: 1x1 chunks  # PLOT 16: one plot (USER)
 yard: grass, dirt path to the door, gravel lane 2 wide, walled with cobblestone along the left and back, from 7 from front, 1 tall, stone brick wall coping
 garden:
-  - 2 wide, 2 deep, 3 from left, 8 from front, red mushroom, brown mushroom
-  - 2 wide, 1 deep, 3 from left, 10 from front, sweet berries
+  - 2 wide, 2 deep, 3 from left, 8 from front, red mushroom, brown mushroom, in a checkerboard
+  - 2 wide, 1 deep, 3 from left, 10 from front, sweet berries, on grass block
   - 2 wide, 2 deep, 3 from left, 11 from front, nether wart
 things:
   - glass, 3 from left, 8 from front, 2 long, floor +1, 2 times, 1 apart, going back
+  - dirt path, 5 from left, 8 from front, 4 deep, in the ground    # the garden path from the back door
+  - dirt path, 6 from left, 8 from front, in the ground
   - composter, 5 from left, 12 from front
   - cauldron, 6 from left, 12 from front
   - cauldron, 13 from left, 11 from front
@@ -33,10 +35,10 @@ buildings:
     at: {left: 3, front: 3}
     # the shop range 7 x 5, one storey (estimate)
     box: {wide: 7, deep: 5, tall: 5}
-    walls: cobblestone, cobblestone at the foot, mixed with cobblestone, stone, stone, andesite, mossy stone bricks and stone bricks
-    corners: polished andesite, quoins
+    walls: cobblestone, cobblestone at the foot, mixed with cobblestone, stone, stone, andesite, mossy stone bricks and stone bricks, pattern 93
+    corners: polished andesite, quoins 1 high, above the foot, none at the back right
     floor: spruce, cobblestone under the walls, ceiling over the walls
-    doors: front and back, chiseled stone bricks head
+    doors: front and back, chiseled stone bricks head, back polished andesite head, front polished andesite stairs beside the head
     windows: 2 tall, front at 1 and 5, left at 2, pentice of deepslate tiles at the front over the door on polished andesite brackets
     trim: polished andesite round the windows
     roof: hip, deepslate tiles, low pitched, full ridge
@@ -48,7 +50,11 @@ buildings:
       - item frame, holding ghast tear, 4 from left, 2 from front, floor +1, facing left
       - spruce table, 4 from left, 0 from front, holding potion, topped with item frame
       - polished andesite, 4 from left, 1 from front, topped with candle
+      - stone brick stairs, 0 from left, 0 from front, floor +2, facing left, upside down    # the cleric's arch
+      - stone brick stairs, 1 from left, 0 from front, floor +2, facing right, upside down
       - chiseled stone bricks, 0 from left, 0 from front, 2 long, floor +3
+      - stone bricks, 0 from left, 0 from front, 2 long, floor +4
+      - stone brick slab, 0 from left, 1 from front, floor +2, upside down, topped with candle
       - lantern, 2 from left, 1 from front
       - hanging roots, 3 from left, 0 from front, floor +4, 2 times, 2 apart, going back
     sign: hanging, spruce, front, 3 from left, at row 3, facing front
@@ -58,6 +64,7 @@ buildings:
       - weathered cut copper at 8 2 8 to 10 2 8    # the kiln still's pipe out through the drum wall
       - purple stained glass pane at 9 7 6 to 9 7 8, axis z    # the kiln's oculus, a cross of purple glass
       - purple stained glass pane at 9 6 7 to 9 8 7, axis z
+      - deepslate tile slab at 3 5 5    # where the range's roof meets the drum
 
   - name: kiln
     # the drum 7 wide, two storeys (estimate)
@@ -65,23 +72,35 @@ buildings:
     plan: round
     at: {left: 6, front: 7}
     storeys: 2
-    walls: stone bricks, cobblestone at the foot, deepslate bricks band at the upper floor, deepslate bricks band at the top
+    walls: stone bricks, cobblestone at the foot, deepslate bricks band at the upper floor, deepslate bricks band at the top, the shared wall its own
     floor: smooth stone, spruce upstairs, slatted, cobblestone under the walls
     door: front, 1 left, front open, polished andesite head
     windows: 2 tall, left at 3, back at 3, right at 3, left at 3 upstairs, back at 3 upstairs
-    ladder: back right
+    stairs: spruce, curved, top step in the floor, with barrels under it, 2 high, railed with spruce fence
     roof: spire, deepslate tiles, in stages of 1, 2 and 1 rows, calcite cowl with a vane
     furniture:
-      - campfire, 2 from left, 2 from front, in the floor
+      - campfire, 2 from left, 2 from front, in the floor, on deepslate bricks
+      - copper grate, 2 from left, 2 from front, upstairs, in the floor    # over the fire, in the slats
       - cauldron, 2 from left, 1 from front
       - cauldron, 1 from left, 2 from front
       - cauldron, 3 from left, 2 from front
       - cauldron, 2 from left, 3 from front
       - copper block, 4 from left, 3 from front
       - waxed cut copper stairs, 4 from left, 3 from front, floor +1, facing right
+      - stone brick stairs, 0 from left, 1 from front, floor +3, facing left, upside down, 2 times, 2 apart, going back    # corbels under the slats
+      - stone brick stairs, 4 from left, 2 from front, floor +3, facing right, upside down
+      - stone brick stairs, 2 from left, 4 from front, 2 long, floor +3, facing back, upside down
+      - hanging roots, 0 from left, 2 from front, floor +3
+      - hanging roots, 1 from left, 4 from front, floor +3
       - barrels, 0 from left, 1 from front, 3 deep, upstairs
+      - barrel, 0 from left, 2 from front, upstairs, floor +1
       - chest, 1 from left, 4 from front, upstairs, facing right
       - spruce log, 1 from left, 0 from front, 3 long, lying left to right, ends in the walls, upstairs, floor +4
       - spruce log, 0 from left, 2 from front, 5 long, lying left to right, ends in the walls, upstairs, floor +4
       - spruce log, 1 from left, 4 from front, 3 long, lying left to right, ends in the walls, upstairs, floor +4
       - soul lantern, 3 from left, 0 from front, upstairs
+      - hanging roots, 1 from left, 0 from front, 2 long, upstairs, floor +3    # herbs hung from the beams
+      - hanging roots, 0 from left, 2 from front, 5 long, upstairs, floor +3
+      - hanging roots, 2 from left, 4 from front, 2 long, upstairs, floor +3
+      - cobweb, 0 from left, 1 from front, upstairs, floor +3, 2 times, 2 apart, going back
+      - cobweb, 1 from left, 4 from front, upstairs, floor +3

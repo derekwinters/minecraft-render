@@ -19,7 +19,7 @@ buildings:
     # stone storey x 3..12, z 5..12; 5 rows to the upper floor (estimate)
     box: {wide: 10, deep: 8, tall: 5}
     storeys: 2
-    cellar: 4 tall, stone brick stairs down, climbing to the left, railed with spruce fence, closed with cobblestone, smooth stone floor, cobblestone at the foot and top, dark oak beams at 2 and 5 from left
+    cellar: 4 tall, stone brick stairs down, climbing to the left, first step under the floor, railed with spruce fence, closed with cobblestone, smooth stone floor, cobblestone at the foot and top, dark oak beams at 2 and 5 from left
     walls:
       upstairs: calcite
       posts: {block: dark oak log, every: 3, where: upstairs at the front and back}
@@ -40,7 +40,7 @@ buildings:
       back upstairs: [7, 8]
       left upstairs: [1, 2]
       right upstairs: [1, 2, 5]
-    stairs: spruce, climbing to the left, over the stairs down
+    stairs: spruce, climbing to the left, over the stairs down, top step in the floor, on stringers of spruce planks
     roof: {style: gable, steep: no, full ridge: yes, gable posts: dark oak log, gable windows: right}
     chimney:
       where: left
@@ -67,7 +67,7 @@ buildings:
       - chest, 6 from left, 0 from front, facing back
       - barrel, 7 from left, 0 from front, 2 high
       - brewing stand, 7 from left, 1 from front
-      - water cauldron, 7 from left, 2 from front
+      - cauldron, 7 from left, 2 from front
       - smoker, 7 from left, 3 from front, facing left
       - lantern, 1 from left, 1 from front
       - lantern, 3 from left, 2 from front

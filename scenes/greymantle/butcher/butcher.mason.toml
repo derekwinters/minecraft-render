@@ -32,6 +32,7 @@ gap = 4                        # ESTIMATE (view only): blocks between the two pl
 # no world site yet: the plot frame, walking level Y 93
 [placement]
 offset = [0, 93, 0]
+earth = false                  # the 3D files hold the building and its yard, not the ground under them
 note = """
 PLOT FRAME, NOT A WORLD SITE: the butcher stands on one 16 x 16 plot, not placed in a
 ward. X and Z count from the plot's north-west corner; the shop door faces north (-Z).

@@ -48,7 +48,7 @@ class MasonButcher(unittest.TestCase):
         self.assertEqual(self.names.count('blue_ice'), 2)
         steps = sorted(p for p, blk in w.items() if blk.name == 'stone_brick_stairs' and p[1] < 0)
         self.assertEqual({p[0] for p in steps}, {3})                       # along the west wall
-        self.assertEqual(len(steps), 4)
+        self.assertEqual(len(steps), 3)
 
     def test_meat_on_chains(self):
         self.assertEqual(self.names.count('nether_wart_block'), self.names.count('chain'))

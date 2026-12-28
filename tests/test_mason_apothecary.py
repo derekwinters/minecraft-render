@@ -48,8 +48,32 @@ class MasonApothecary(unittest.TestCase):
 
     def test_the_drying_floor(self):
         self.assertTrue(self.b.others['kiln'].box.slatted)
-        self.assertEqual(self.names.count('spruce_trapdoor'), self.names.count('spruce_slab'))
-        self.assertGreater(self.names.count('ladder'), 0)
+        self.assertEqual(self.names.count('ladder'), 0)                    # a curved stair, not a ladder
+        w = self.b.world
+        treads = [(9, 0, 8), (10, 1, 8), (10, 2, 9), (11, 3, 9), (11, 4, 10)]
+        self.assertEqual([w.get(*c).name for c in treads], ['spruce_stairs'] * 5)
+        self.assertEqual([w.get(*c).props['facing'] for c in treads], ['+x', '+z', '+x', '+z', '+z'])
+        self.assertEqual(sorted(p for p, blk in w.items() if blk.name == 'spruce_fence' and p[1] == 5),
+                         [(9, 5, 8), (9, 5, 9), (10, 5, 10)])              # the railing round the opening
+        self.assertEqual(w.get(9, 4, 10).name, 'copper_grate')            # over the fire
+        self.assertEqual(w.get(9, -2, 10).name, 'deepslate_bricks')       # under it
+        self.assertEqual(self.names.count('hanging_roots'), 13)
+        self.assertEqual(self.names.count('cobweb'), 3)
+
+    def test_the_cleric_arch_and_the_doors(self):
+        w = self.b.world
+        self.assertEqual((w.get(4, 2, 4).props['facing'], w.get(4, 2, 4).props['half']), ('-x', 'top'))
+        self.assertEqual((w.get(5, 2, 4).props['facing'], w.get(5, 2, 4).props['half']), ('+x', 'top'))
+        self.assertEqual(w.get(4, 3, 5).name, 'candle')
+        self.assertEqual(w.get(6, 2, 3).name, 'chiseled_stone_bricks')   # the front door's head
+        self.assertEqual({w.get(5, 2, 3).name, w.get(7, 2, 3).name}, {'polished_andesite_stairs'})
+        self.assertEqual(w.get(6, 2, 7).name, 'polished_andesite')       # the back door's
+
+    def test_the_cone_is_a_shell(self):
+        w = self.b.world
+        self.assertIsNone(w.get(9, 13, 10))
+        self.assertEqual({w.get(x, 13, z).name for x in (8, 9, 10) for z in (9, 10, 11) if (x, z) != (9, 10)},
+                         {'deepslate_tiles'})
 
     def test_calcite_only_in_the_cowl(self):
         self.assertEqual({p[1] for p, blk in self.b.world.items() if blk.name == 'calcite'} - {14, 15}, set())
@@ -57,7 +81,12 @@ class MasonApothecary(unittest.TestCase):
     def test_the_garden(self):
         for crop in ('nether_wart', 'sweet_berry_bush', 'red_mushroom', 'brown_mushroom'):
             self.assertIn(crop, self.names)
-        self.assertEqual(len(self.b.set_blocks), 5)
+        w = self.b.world
+        self.assertEqual([w.get(x, 0, z).name for x, z in ((3, 8), (4, 8), (3, 9), (4, 9))],
+                         ['red_mushroom', 'brown_mushroom', 'brown_mushroom', 'red_mushroom'])   # a checkerboard
+        self.assertEqual(w.get(3, -1, 10).name, 'grass_block')            # the berries' ground
+        self.assertEqual(w.get(5, -1, 9).name, 'dirt_path')               # the path from the back door
+        self.assertEqual(len(self.b.set_blocks), 6)
 
 
 if __name__ == '__main__':
