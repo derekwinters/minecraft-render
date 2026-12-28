@@ -33,6 +33,8 @@ WARD = 'v10_ward'
 LABEL_SIZE = 26             # ESTIMATE (view only): label font px
 ISO_SCALE = 14              # ESTIMATE (view only): px per block, whole-ward iso views
 PLAN_SCALE = 18             # ESTIMATE (view only): px per block, plan
+STABLE_RIDGE_AT = 0.05      # ESTIMATE (view only): the stable label's point this far along its ridge,
+                            # clear of the north-west corner tower's railed head in the gate view
 
 
 def main():
@@ -70,8 +72,8 @@ def main():
     kx0, kx1, kz0, kz1 = _box(own['kitchen'])
     kitchen_roof = (kx0 + 1.5, (g + top(own, 'kitchen')) / 2, (kz0 + kz1 + 1) / 2)  # its door side hides behind the tower
     sb, sl = infos['stable']['local']['box'], infos['stable']['local']
-    stable_roof = wd.module_point('stable', (sb[0] + sb[1] + 1) / 2, sl['ridge'] - 0.5,
-                                  (sb[2] + sb[3] + 1) / 2)          # its ridge: the walls hide the rest
+    stable_roof = wd.module_point('stable', sb[0] + STABLE_RIDGE_AT * (sb[1] - sb[0] + 1),
+                                  sl['ridge'] - 0.5, (sb[2] + sb[3] + 1) / 2)   # its ridge: the walls hide the rest
     gate = [
         L(f'Stable range in the NW corner + paddock, plots {plots(wd, "stable")}', stable_roof, 'right'),
         L(f'Animal pens, plots {plots(wd, "animal_farm")}', centre(wd.plot_box(0, 1), g + 1), 'right'),

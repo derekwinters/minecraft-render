@@ -539,7 +539,7 @@ exports = [
 [[module]]
 id = "gatehouse"
 title = "Gatehouse"
-summary = "Twin-tower gatehouse in the front curtain, centred on the gate plot (2, 0)."
+summary = "Twin-tower gatehouse in the front curtain, centred on the gate plot (2, 0), with ward 1's railed top (Dec 2026): no roof, the body's top a flat stone-brick deck, a stone parapet on diorite corbels and the deepslate rail with tall lantern posts at the corners, on the body and both towers; the walk enters at g + 7."
 scene = ["gatehouse_spec.py", { path = "spec_export.py", args = ["gatehouse"] }]
 outputs = [
   { glob = "out/gatehouse_spec_iso.png", caption = "Field side" },
@@ -569,69 +569,24 @@ outputs = ["out/gatehouse_spec_barbican_iso.png", "out/gatehouse_spec_barbican_i
 [[module]]
 id = "curtain"
 title = "Curtain wall and towers"
-summary = "The 4-thick curtain on the plot seams with corner towers, seam towers and the field-face texture variants; ward 1 builds the stone wall rail one, buttressed-wallrail (since Dec 2026)."
-scene = ["ward_scene.py", "curtain_variants.py", "curtain_wallrail_section.py"]
+summary = "Ward 1's curtain, the main design (Dec 2026): 4 thick on the plot seams, the walk at g + 7 (counted) behind a stone parapet on two tiers of polished diorite corbels, a deepslate brick wall rail with a deepslate block post every 5 and a deepslate lantern post every 10, a deepslate buttress under each lantern post (a long diorite quoin at row 2, diorite where it meets the corbels), a diorite base course over the cobblestone plinth and a 1 x 3 slit with a chiseled stone head in every bay. The corner towers, the seam towers and the gatehouse match: plain stone corners, diorite band and corbel ring, a stone parapet and the deepslate rail with tall lantern posts at the corners; the gatehouse has a flat stone-brick deck in place of its roof."
+scene = ["ward_scene.py", "curtain_scene.py"]
 outputs = [
-  { glob = "out/ward_ring_iso.png", caption = "The ring in ward 1: stone wall rail curtain (buttresses under the lantern posts), corner and seam towers, gatehouse" },
-  { glob = "out/curtain_variants_baseline_closeup.png", caption = "Plain front wall (no variant, the wall as first built), close up" },
-  { glob = "out/curtain_variants_baseline_profile.png", caption = "Plain wall section (no variant)" },
-  { glob = "out/curtain_variants_compare.png", caption = "Every texture variant side by side" },
-  { glob = "out/curtain_variants_profiles.png", caption = "Every variant's wall section" },
+  { glob = "out/curtain_iso_field.png", kind = "view", caption = "The front run X 2645..2672 from the field side (north-west), ground to lanterns, with the north-west corner tower and the gatehouse: deepslate buttresses under the lantern posts on X 2650, 2660, 2670, block posts on X 2645, 2655, 2665, a slit in every bay" },
+  { glob = "out/curtain_iso_ward.png", kind = "view", caption = "The same from the ward side (south-east): the 3-wide walk on Y 100, the inner railing, the gatehouse deck and the ladder up to the walk inside the corner tower (its south-east part cut away)" },
+  { glob = "out/curtain_front.png", kind = "view", caption = "Front (field) elevation with world X and Y rulers: lanterns at Y 104, rail at Y 101, walk at Y 100, ground at Y 93; tower and gatehouse decks" },
+  { glob = "out/curtain_cuts.png", kind = "section", caption = "Cross-sections side by side: through a lantern post and its buttress (X 2660) and through a block post over a slit (X 2655)" },
+  { glob = "out/curtain_cut_lantern.png", kind = "section", caption = "Cross-section at X 2660: deepslate buttress with its diorite quoin and diorite corbel join, the deepslate post body, two deepslate walls and the lantern" },
+  { glob = "out/curtain_cut_block.png", kind = "section", caption = "Cross-section at X 2655: one deepslate brick block post in the rail line, the stone parapet on diorite corbels, the slit 2 deep under its chiseled head and the diorite base course" },
+  { glob = "out/curtain_plan.png", kind = "plan", caption = "Plan cut just above the walk: walk 3 wide, inner railing, posts, buttresses below and the ladder shaft in the corner tower" },
+  { glob = "out/ward_ring_iso.png", caption = "The whole ring in ward 1: curtain, the four corner towers, the three seam towers and the gatehouse, all railed" },
 ]
 exports = [
-  "out/curtain_variants/baseline/ring_baseline.litematic",
-  "out/curtain_variants/baseline/ring_baseline_viewer.html",
-  "out/curtain_variants/baseline/ring_baseline_placement.txt",
+  { glob = "out/curtain_3d/curtain_viewer.html", caption = "Layer-by-layer 3D viewer of the front run with the corner tower and the gatehouse" },
+  { glob = "out/curtain_3d/curtain.litematic", caption = "Litematica schematic, world coordinates" },
+  { glob = "out/curtain_3d/curtain*.nbt", caption = "Structure-block file" },
+  { glob = "out/curtain_3d/curtain_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
-
-[[module.variants]]
-id = "corbelled"
-title = "Corbelled parapet"
-outputs = ["out/curtain_variants_corbelled_*.png"]
-exports = ["out/curtain_variants/corbelled/ring_corbelled.litematic", "out/curtain_variants/corbelled/ring_corbelled_viewer.html"]
-
-[[module.variants]]
-id = "buttressed"
-title = "Buttressed"
-summary = "Ward 1's wall until the stone wall rail replaced it (the earlier design, before the wall rail, Dec 2026): corbelled parapet, stepped buttresses every 8, battered cobblestone plinth."
-outputs = ["out/curtain_variants_buttressed_closeup.png", "out/curtain_variants_buttressed_profile.png"]
-exports = ["out/curtain_variants/buttressed/ring_buttressed.litematic", "out/curtain_variants/buttressed/ring_buttressed_viewer.html"]
-
-[[module.variants]]
-id = "buttressed-wallrail"
-title = "Buttressed, stone wall rail, posts every 5, buttresses under the lanterns (ward 1)"
-summary = "The ward 1 wall (the stone wall rail design, used for ward 1 since Dec 2026): the buttressed wall with the merlons and the polished diorite slab coping replaced by a continuous stone-brick wall rail on the parapet row, a block post (one stone brick in the rail line, no cap) on every world X (Z on the sides) ending in 5 and a lantern post (the block post's stone-brick body, two stone-brick walls, a lantern) on every one ending in 0, with the buttresses moved under the lantern posts (instead of every 8; that alignment chosen, Dec 2026) and each joined to its post by a full block where the corbel stair was."
-outputs = [
-  { glob = "out/curtain_variants_buttressed_wallrail_closeup.png", caption = "Front wall close up: stone wall rail, block posts (one stone block each) on X 2645, 2655, 2665, lantern posts (two wall blocks on a block post) on X 2650, 2660, 2670, each joined to the buttress under it" },
-  { glob = "out/curtain_variants_buttressed_wallrail_profile.png", caption = "Wall section at world X 2660, through a lantern post and the buttress under it: one continuous column, the corbel a full block" },
-  { glob = "out/curtain_variants_wallrail_vs_current.png", caption = "Parapet top: ward 1 before (buttressed: merlons, diorite slab coping) above, ward 1 now, the stone wall rail with single-block posts every 5 and lantern posts on two walls every 10, joined to the buttresses under them, below" },
-  { glob = "out/curtain_wallrail_section_iso_field.png", kind = "view", caption = "Full wall section from the field side (north-west), ground to lanterns: the front run X 2645..2672 between the corner tower and the gatehouse, battered plinth, buttresses joined to the lantern posts on X 2650, 2660, 2670, wall rail and block posts on X 2645, 2655, 2665" },
-  { glob = "out/curtain_wallrail_section_iso_ward.png", kind = "view", caption = "The same section from the ward side (south-east): the 3-wide walk on Y 99, the inner railing, the posts from behind, and the ladder up to the walk inside the corner tower (its south-east part cut away)" },
-  { glob = "out/curtain_wallrail_section_front.png", kind = "view", caption = "Front (field) elevation of the section with world X and Y rulers: lanterns at Y 103, rail at Y 100, walk at Y 99, ground at Y 93" },
-  { glob = "out/curtain_wallrail_section_cuts.png", kind = "section", caption = "Cross-sections side by side: through the lantern post and its buttress (X 2660) and through a block post (X 2655)" },
-  { glob = "out/curtain_wallrail_section_cut_lantern.png", kind = "section", caption = "Cross-section at X 2660: buttress, full-block corbel, two-brick post body, two walls and the lantern, one column" },
-  { glob = "out/curtain_wallrail_section_cut_block.png", kind = "section", caption = "Cross-section at X 2655: one stone brick block post in the rail line, stair corbel, plain field face and plinth" },
-  { glob = "out/curtain_wallrail_section_plan.png", kind = "plan", caption = "Plan of the section cut just above the walk: walk 3 wide, inner railing, posts, buttresses below and the ladder shaft in the corner tower" },
-]
-exports = [
-  "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail.litematic",
-  "out/curtain_variants/buttressed_wallrail/ring_buttressed_wallrail_viewer.html",
-  "out/curtain_wallrail_section_3d/curtain_wallrail_section.litematic",
-  "out/curtain_wallrail_section_3d/curtain_wallrail_section_viewer.html",
-  "out/curtain_wallrail_section_3d/curtain_wallrail_section_placement.txt",
-]
-
-[[module.variants]]
-id = "banded"
-title = "Banded"
-outputs = ["out/curtain_variants_banded_*.png"]
-exports = ["out/curtain_variants/banded/ring_banded.litematic", "out/curtain_variants/banded/ring_banded_viewer.html"]
-
-[[module.variants]]
-id = "full"
-title = "Full texture"
-outputs = ["out/curtain_variants_full_*.png"]
-exports = ["out/curtain_variants/full/ring_full.litematic", "out/curtain_variants/full/ring_full_viewer.html"]
 
 [[module]]
 id = "stable"
@@ -1551,7 +1506,7 @@ readme = "windmill/README.md"
 [[module]]
 id = "mini-gate"
 title = "Mini gate between wards"
-summary = "Keep ward 1's east curtain as an inner wall when ward 2 is built, with a small gate on a plot seam so the 4-wide lane runs through: form A converts the east seam tower as built (2-wide x 4-high passage through its ground storey, 15 blocks out, 8 in, 31 replaced; walk, upper storey and deck untouched)."
+summary = "Keep ward 1's east curtain as an inner wall when ward 2 is built, with a small gate on a plot seam so the 4-wide lane runs through: form A converts the east seam tower as built (2-wide x 4-high passage through its ground storey, 15 blocks out, 15 in, 32 replaced; walk, upper storey and railed deck untouched)."
 scene = ["mini-gate/mini_gate.py", "mini-gate/mini_gate_export.py"]
 outputs = [
   { glob = "out/mini_gate_context_iso.png", caption = "Ward 1 and a staked ward 2 (2 x 4 plots, east) joined by gate A, from the north-east" },

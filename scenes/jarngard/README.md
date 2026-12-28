@@ -13,7 +13,6 @@ and the proposals for growing it.
 - `wards_site_plan.py`: the wards 1 to 4 site plan (proposal).
 - `ward2/`: the logging ward 2 (proposal).
 - `ward_dye/`: Färgargården, the dye ward (proposal).
-- `wall_texture/`: mockups to liven up ward 1's front wall as built in game (proposal).
 - `ward_map.py`: a plain-text map of a ward file with chunk addresses and paste corners.
 - `concepts/`: the early castle layout concepts 1 to 5 (`compare.py` puts them on one sheet with concept 6, which stays in greymantle because its tower-house studies build on it) and
   the v10 ward on a hill (`vision_hill.py`, `hill_notes.md`); not rendered for the site.
@@ -48,8 +47,15 @@ faces north, so design +z, into the ward, is south).
 
 The first ward is a **4 x 4 grid of plots (64 x 64)** inside a 4-thick curtain that stands
 centred on the plot seams, with an 8 x 8 corner tower at each corner, a seam tower in the
-middle of the left, right and back sides and a twin-tower gatehouse on the gate plot (the
-curtain design is the greymantle stone wall rail one; see the Greymantle curtain module).
+middle of the left, right and back sides and a twin-tower gatehouse on the gate plot.
+The curtain, corner towers and gatehouse have the greymantle **railed** design (Dec 2026;
+the Greymantle curtain module): the walk at g + 7 as built in game, a stone parapet on
+diorite corbels with a deepslate wall rail, block posts every 5 and lantern posts every 10,
+deepslate buttresses under the lantern posts, a diorite base course and a slit in every
+bay; the corner towers and the gatehouse are railed to match, and the gatehouse has a flat
+stone-brick deck in place of its roof. The seam towers are railed the same way; where a
+curtain lantern post stands right under a seam tower's corbelled head (world X 2637 and
+X 2706, Z -190) its lantern gives way to the rail running up into the corbel.
 Every plot has a 2-block border, so two neighbouring plots leave a 4-wide gravel lane between
 them and every building stands on its plot's 12 x 12 usable area (or on whole plots).
 
@@ -165,34 +171,6 @@ are sealed. Every building and the pens keep 2 open blocks to the curtain and th
 corner towers above ground (USER rule), and the pens' fences 2 off the curtain, clear of the towers; the pens are 9 x 4 inside, entered through an airlock
 (outer gate, vestibule, inner gate) shared by each two neighbouring pens. Details, sources and
 the open points are in `ward_dye/README.md`.
-
-## Ward 1 front wall: texture mockups (proposal)
-
-`wall_texture/` (Dec 2026, a proposal). Ward 1's front curtain was built in game, close to
-the stone wall rail design but with a different tall corner tower. It reads as plain:
-without the renders' block outlines, the stone bricks blend smoothly. Two rounds of
-mockups draw the wall as built and ways to give it more life:
-
-- **Round 1** (`wall_texture_scene.py`) tried generic castle ideas: a block mix,
-  deepslate arches and slits, gothic lancets and banners. The user turned them down as not
-  fitting the building style.
-- **Round 2** (`wall_round2_scene.py`) uses only the greymantle buildings' own detailing:
-  diorite corbels, pilasters, string courses and quoins, tall slits, and the enchanting
-  tower's spire. It shows every option beside the gatehouse and the enchanting tower.
-- **Round 3** (`wall_round3_scene.py`) draws four variations of round 2's option B (diorite
-  pilasters, a sill course and tall slits), the one the user leans toward.
-- **Round 4** (`wall_round4_scene.py`) puts deepslate on the top of round 3's B1, the one
-  the user picked: the rail, the lantern posts, the parapet course, the buttresses and mixes of those (3D
-  views only).
-- **Round 5** (`wall_round5_scene.py`) draws full renders of D1 and of D7's deepslate
-  buttresses with the rail (D8) or the whole top (D9).
-- **Round 6** (`wall_round6_scene.py`) carries D8, the user's pick, onto the corner tower
-  and the gatehouse, and replaces the gatehouse roof with a flat deck.
-- **Round 7** (`wall_round7_scene.py`) is round 6 with the tower tops railed like the wall
-  instead of crenellated.
-
-Ward 1's ward file and the greymantle curtain are unchanged. Details and sources are in
-`wall_texture/README.md`.
 
 ## Standard chunk vault
 

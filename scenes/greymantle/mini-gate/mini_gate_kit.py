@@ -25,9 +25,10 @@ Three ways to make the gate (all PROPOSALS):
        curtain's field face (plinth, the buttress in front of it) cleared in front of it.
 
 The wall is ward 1's curtain as built: Ward.build takes the ward file's curtain variant,
-"buttressed_wallrail" (USER, Dec 2026: the stone wall rail design was approved for
-ward 1; "buttressed" from #104 before), so the stretches and every before / after count
-include it (the counts are the same on both).
+"railed" (USER, Dec 2026: the wall rounds 1 to 7, approved as the main design; the stone
+wall rail "buttressed_wallrail" and "buttressed" from #104 before), so the stretches and
+every before / after count include it; its walk is at g + 7 (Ward.ring_p, used here for
+every proportion).
 
 Everything is drawn in the ward's design frame (wards/v10_ward.json) with the
 castle kit's side frame of the east curtain: u along the side (ward z - 22),
@@ -63,9 +64,9 @@ PLOT = 16               # USER: plots are 16 x 16
 BORDER = 2              # USER: 2-block border on every side of a plot
 LANE_W = 2 * BORDER     # COUNT: 4-wide lane between two plots (2 + 2 borders)
 # The curtain (style greymantle.json, USER v5): 4 thick, d 0 parapet, d 1..2 walk,
-# d 3 railing, walk at g + 6, so the wall is solid y 0..5 under the walk.
+# d 3 railing, walk at g + 6 (ward 1's railed curtain: g + 7, Ward.ring_p), solid under the walk.
 FACE_OUT = 2            # FILE (buildings/curtain.json): ward 1 builds the curtain's
-                        # "buttressed_wallrail" field face (USER, Dec 2026): a battered cobblestone
+                        # "railed" field face (USER, Dec 2026): a battered cobblestone
                         # plinth 1 out and stepped buttresses every 10 (world coordinates ending
                         # in 0, one in front of each seam passage), 2 out at their foot; the
                         # field-face texture adds blocks at most this far out (d -2..-1)
@@ -160,7 +161,7 @@ def tower_box(wd):
     """Side-frame box (u0, u1, d0, d1) of the east seam tower."""
     b = wd.building(TOWER_ID)
     u, h = b.m['u'], b.m['width'] // 2
-    return u - h, u + h - 1, -b.m['proj'], wd.style.p.wall_thick - 1
+    return u - h, u + h - 1, -b.m['proj'], wd.ring_p().wall_thick - 1
 
 
 def stretch(wd, seam, half=14, out=8, inn=8, pads=True, ids=(TOWER_ID,), skip=None):
@@ -178,7 +179,7 @@ def stretch(wd, seam, half=14, out=8, inn=8, pads=True, ids=(TOWER_ID,), skip=No
         del wd.ring_boxes
     us = seam_u(wd, seam)
     u0, u1 = us - half, us + half - 1
-    keep = {ward_xz(wd, u, d) for u in range(u0, u1 + 1) for d in range(-out, wd.style.p.wall_thick + inn)}
+    keep = {ward_xz(wd, u, d) for u in range(u0, u1 + 1) for d in range(-out, wd.ring_p().wall_thick + inn)}
     for pos in list(w.blocks):
         if (pos[0], pos[2]) not in keep:
             del w.blocks[pos]
@@ -228,7 +229,7 @@ def convert_seam_tower(w, wd):
     """Turn the east seam tower (already in w) into a mini gate: see the module doc.
     Returns info (passage box, label points) in the side frame."""
     b = wd.building(TOWER_ID)
-    p = wd.style.p
+    p = wd.ring_p()
     c = canvas(w, wd, b.roles)
     u0, u1, d0, d1 = tower_box(wd)
     pu0, pu1 = u0 + 1, u1 - 1                    # the 2-wide inside = the passage
@@ -253,6 +254,7 @@ def convert_seam_tower(w, wd):
         c.clear(pu0, 0, df, pu1, PASS_H - 1, df)
         P.arch(c, pu0, pu1, 0, PASS_H, df, ring='accent_a', key='feature',
                springer='accent_b_stairs', teeth='bars')
+    ceiling(c, p, pu0, pu1, d0 + 1, d1 - 1)
     # 3. raised portcullis 1 in from the ward-2 face; fence gates on the old field face
     if PORTCULLIS:
         for u in range(pu0, pu1 + 1):
@@ -279,7 +281,7 @@ def convert_seam_tower(w, wd):
 
 
 def b_top(wd):
-    p = wd.style.p
+    p = wd.ring_p()
     return wd.building(TOWER_ID).m['storeys'] * p.storey - 1
 
 
@@ -311,13 +313,13 @@ def change_map(before, after, mark_removed='red_concrete', mark_new='lime_concre
 # ================================================================= B: gate tower / B2: wall gate
 def gate_box(wd, seam, form='tower'):
     us = seam_u(wd, seam)
-    return (us - B_LEN // 2, us + B_LEN // 2 - 1, 0, wd.style.p.wall_thick - 1)
+    return (us - B_LEN // 2, us + B_LEN // 2 - 1, 0, wd.ring_p().wall_thick - 1)
 
 
 def gate_tower(w, wd, seam, roles=None):
     """B: an 8 x 4 two-storey gate tower in the curtain band on `seam` (the curtain must
     leave its columns free: stretch(..., skip=[gate_box(...)]))."""
-    p = wd.style.p
+    p = wd.ring_p()
     roles = roles or wd.style.roles(B_COLOURWAY)
     c = canvas(w, wd, roles)
     u0, u1, d0, d1 = gate_box(wd, seam)
@@ -331,6 +333,7 @@ def gate_tower(w, wd, seam, roles=None):
         P.floor_slabs(c, u0, u1, d0, d1, p.slab_rows(k), 'floor')
     c.fill(u0, 0, d0, pu0 - 1, p.slab_rows(1)[0] - 1, d1, 'wall')     # solid piers
     c.fill(pu1 + 1, 0, d0, u1, p.slab_rows(1)[0] - 1, d1, 'wall')
+    ceiling(c, p, pu0, pu1, d0 + 1, d1 - 1)
     P.band(c, u0, u1, d0, d1, 0, 'base')
     P.band(c, u0, u1, d0, d1, top, 'accent_b')
     P.crenellate_alt(c, u0, u1, d0, d1, top + 1, 'wall')
@@ -384,7 +387,7 @@ def wall_gate(w, wd, seam, roles=None):
     it (solid rows PASS_H..5) carries the walk unchanged. The curtain's field-face texture
     (the plinth, and the buttress in front of the passage) is taken out in front of the
     passage below the corbelled parapet, and the lane's gravel laid where it stood."""
-    p = wd.style.p
+    p = wd.ring_p()
     roles = roles or wd.style.roles(B_COLOURWAY)
     c = canvas(w, wd, roles)
     us = seam_u(wd, seam)
@@ -403,11 +406,22 @@ def wall_gate(w, wd, seam, roles=None):
                          floor=pt(pu0 + 2, 0, (d0 + d1 + 1) / 2)))
 
 
+def ceiling(c, p, pu0, pu1, d0, d1):
+    """Floor blocks from PASS_H up to the first floor slab over the passage, where empty:
+    with the ring's walk at g + 7 (curtain variant railed) the walk storey's slab sits a
+    row higher than the storey grid's, so the passage keeps its PASS_H headroom."""
+    for u in range(pu0, pu1 + 1):
+        for d in range(d0, d1 + 1):
+            for y in range(PASS_H, p.slab_rows(1)[0]):
+                if c.get(u, y, d) is None:
+                    c.put(u, y, d, 'floor')
+
+
 def _clear_face(c, wd, pu0, pu1, d0):
     """Take the curtain's field-face texture (FACE_OUT deep) out in front of a passage
     pu0..pu1, from the lane up to under the parapet's corbels (row wall_walk - 1, kept), and
     put the lane back under it."""
-    top = wd.style.p.wall_walk - 2
+    top = wd.ring_p().wall_walk - 2
     c.clear(pu0, 0, d0 - FACE_OUT, pu1, top, d0 - 1)
     for u in range(pu0, pu1 + 1):
         for d in range(d0 - FACE_OUT, d0):
@@ -517,8 +531,8 @@ def lane_through(w, wd, info, reach=6):
 
 
 def walk_continuous(w, wd, u0, u1):
-    """True if the curtain walk (d 1..2) is open and floored at g + 6 for every u in u0..u1."""
-    p = wd.style.p
+    """True if the curtain walk (d 1..2) is open and floored at the walk (g + 7) for every u in u0..u1."""
+    p = wd.ring_p()
     for u in range(u0, u1 + 1):
         for d in p.walk_rows:
             x, z = ward_xz(wd, u, d)

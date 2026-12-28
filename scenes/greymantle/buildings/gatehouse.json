@@ -17,5 +17,17 @@
       "depth": {"value": 7, "source": "ESTIMATE"}
     }
   },
-  "roles": {}
+  "roles": {},
+  "variants": {
+    "railed": {
+      "_about": "Ward 1's gatehouse (USER, Dec 2026: wall round 6/7, to match the railed curtain and corner towers): the hipped roof gone and the body's top a flat stone-brick deck, a second standing area; on the body and both towers a stone parapet row on the diorite corbels and the deepslate rail, with tall deepslate lantern posts at the corners (feet deepslate). The body's two front corners stand against the towers and keep a plain post. Banners, passage and portcullis as the default",
+      "title": "Railed top, flat deck",
+      "measurements": {
+        "top": {"value": "railed", "source": "USER", "note": "no black roof behind the gate: flat stone bricks, a second standing area"},
+        "rail": {"value": "rail_dark", "source": "USER", "note": "the wall's deepslate rail"},
+        "post": {"value": "post_dark", "source": "USER", "note": "deepslate corner posts and feet"},
+        "post_rows": {"value": 2, "source": "USER", "note": "tall lantern posts at the corners, as the wall's"}
+      }
+    }
+  }
 }
