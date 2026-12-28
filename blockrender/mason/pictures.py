@@ -486,9 +486,9 @@ def partition_labels(b, storeys=None):
         for key, p in getattr(o, 'partitions', ()):
             rows = {}
             for c in p.cells:
-                rows.setdefault(next(k for k in range(o.box.storeys)
-                                     if o.box.storey_base(k) <= c[1] < o.box.storey_base(k) + o.box.height_of(k)),
-                                []).append(c)
+                rows.setdefault(next((k for k in range(o.box.storeys)
+                                      if o.box.storey_base(k) <= c[1] < o.box.storey_base(k) + o.box.height_of(k)),
+                                     o.box.storeys - 1), []).append(c)   # a loft's: the top storey's
             for k, cells in sorted(rows.items()):
                 if storeys is not None and k not in storeys:
                     continue

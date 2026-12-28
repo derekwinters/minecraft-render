@@ -27,7 +27,7 @@ from .blocks import read_blocks
 from .passage import read_passage
 from .patio import read_patio
 from .plan import read_plan
-from .plots import read_flowers, read_fountain, read_lanterns, read_paths, read_pens, read_plots, read_stores, read_trees
+from .plots import read_flowers, read_fountain, read_garden, read_lanterns, read_paths, read_pens, read_plots, read_stores, read_trees
 from .raised_and_sunk import read_raised, read_sunk
 from .reading import _err, _hint
 from .roof import read_roof
@@ -43,6 +43,9 @@ from .wallrun import read_walk, read_wall_run
 from .windows import read_windows
 from .wing import read_wing
 from .yard import read_yard
+from .stalls import read_stalls
+from .vault import (read_chest_run, read_sorting, read_spine, read_vault, read_vault_lanterns,
+                    read_vault_stair)
 
 WORDS = {                 # in the order a file is read: the look, then ground up
     'theme': read_theme,
@@ -78,6 +81,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'chimney': read_chimney,
     'ladder': read_ladder,
     'furniture': read_furniture,
+    'stalls': read_stalls,
     'partition': read_partition,
     'blocks': read_blocks,
     'sign': read_sign,
@@ -91,6 +95,13 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'trees': read_trees,
     'things': read_furniture,
     'flowers': read_flowers,
+    'garden': read_garden,
+    'vault': read_vault,
+    'chest wall': read_chest_run,
+    'chest spine': read_spine,
+    'vault stair': read_vault_stair,
+    'sorting': read_sorting,
+    'vault lanterns': read_vault_lanterns,
     'dock': read_dock,
     'open to': read_open_to,
     'walk': read_walk,
@@ -100,14 +111,14 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'stringers': read_stringers,
 }
 SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories': 'storeys', 'staircase': 'stairs', 'deck': 'patio', 'porch': 'patio', 'veranda': 'patio',
-           'overhang': 'jetty', 'basement': 'cellar', 'vault': 'cellar', 'undercroft': 'cellar', 'turret': 'tower',
+           'overhang': 'jetty', 'basement': 'cellar', 'undercroft': 'cellar', 'turret': 'tower',
            'joined to': 'open to', 'opening into': 'open to', 'open into': 'open to', 'opens into': 'open to',
            'opens to': 'open to', 'run of wall': 'wall run', 'wall walk': 'walk', 'walkway': 'walk',
            'allure': 'walk', 'lanterns': 'lantern posts', 'lamp posts': 'lantern posts', 'basin': 'fountain',
            'yard stores': 'stores', 'terrain': 'ground', 'land': 'ground', 'quay': 'dock', 'wharf': 'dock', 'gate passage': 'passage', 'gateway': 'passage', 'archway': 'passage',
            'gate front': 'frontispiece', 'forebuilding': 'frontispiece', 'frontis': 'frontispiece',
            'furnishings': 'furniture', 'fittings': 'furniture', 'fit-out': 'furniture', 'fit out': 'furniture',
-           'fitout': 'furniture', 'yard things': 'things', 'abutments': 'ends', 'stringer': 'stringers', 'sills': 'stringers', 'flower bed': 'flowers', 'flower beds': 'flowers', 'bed of flowers': 'flowers', 'props': 'things', 'shop sign': 'sign', 'hanging sign': 'sign', 'banner': 'sign', 'wall banner': 'sign'}
+           'fitout': 'furniture', 'yard things': 'things', 'kitchen garden': 'garden', 'vegetable patch': 'garden', 'abutments': 'ends', 'stringer': 'stringers', 'sills': 'stringers', 'flower bed': 'flowers', 'flower beds': 'flowers', 'bed of flowers': 'flowers', 'props': 'things', 'shop sign': 'sign', 'hanging sign': 'sign', 'banner': 'sign', 'wall banner': 'sign'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "
@@ -166,7 +177,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('paddock', 'enclosure'): "a paddock is the yard, fenced: write it on the yard line, like "
         "'yard: grass, oak fence along the front and left, gate', or pens inside it, 'pens: 9 wide, 7 deep, "
         "3 from left, 5 from front'",
-    ('path', 'lane', 'fence', 'gate', 'garden', 'lawn', 'paving', 'grounds', 'courtyard'):
+    ('path', 'lane', 'fence', 'gate', 'lawn', 'paving', 'grounds', 'courtyard'):
         "the ground round the house goes on the yard line, like "
         "'yard: grass, dirt path to the door, gravel lane 2 wide, spruce fence, gate'",
     ('arch',): "an arch goes on its opening's line: 'windows: 2 per wall, 3 tall, 2 wide, arched' "
@@ -174,7 +185,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
 }.items() for word in words}
 
 
-REPEATS = ('tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign', 'partition', 'blocks')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
+REPEATS = ('tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign', 'partition', 'blocks', 'chest wall', 'chest spine', 'sorting', 'garden')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
 
 
 LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'
@@ -187,13 +198,16 @@ SHARED = {'theme': "the theme is the whole file's look", 'swap': 'a swap is for 
           'pens': 'the pens are in the yard', 'paths': 'the paths are in the yard',
           'fountain': 'a fountain is in the yard', 'stores': 'the stores are in the yard',
           'lantern posts': 'the lantern posts are in the yard', 'trees': 'the trees are in the yard', 'things': 'the things are in the yard', 'flowers': 'a flower bed is in the yard', 'dock': 'the dock is on the water at the cliff',
-          'blocks': "blocks are set from the house's corner"}   # words said once, for the whole site
+          'blocks': "blocks are set from the house's corner",
+          'garden': 'a garden is in the yard', 'vault': 'the vault is under the whole site', 'chest wall': 'the chest walls are in the vault',
+          'chest spine': 'the chest spines are in the vault', 'vault stair': 'the vault stair is in the vault',
+          'sorting': 'the copper chests are in the vault', 'vault lanterns': 'the lanterns are in the vault'}   # words said once, for the whole site
 
 
 def _known(word):
     """'window' -> 'windows', 'stories' -> 'storeys': the word Mason knows by
     this name (or one that belongs on another line), else the word as it is."""
-    word = SAME_AS.get(word, SAME_AS.get(word.removesuffix('s'), word))   # 'stories:' is 'storeys:', 'vaults:' 'cellar:'
+    word = SAME_AS.get(word, SAME_AS.get(word.removesuffix('s'), word))   # 'stories:' is 'storeys:', 'basements:' 'cellar:'
     for other in (word + 's', word.removesuffix('s')):  # 'window:' is 'windows:', 'sills:' 'sill:'
         if word not in WORDS and word not in PART_OF and (other in WORDS or other in PART_OF):
             word = other

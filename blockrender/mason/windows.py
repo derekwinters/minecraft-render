@@ -9,11 +9,15 @@ top row in to a point. A number or size
 marked `upstairs` is for the storeys above the ground one. Windows start
 one block above the floor, keep a block of wall beside every corner, door
 and hearth, and never open onto a stair or hide behind a lower wing's roof.
+`shutters oak at the front` hangs open trapdoors of that wood either side
+of each ground-storey window on those walls; `sills oak slab at the sides
+and back` sets a sill under each (a slab outside, a full block in the wall).
 """
 import dataclasses
 import re
 from dataclasses import dataclass, field
 
+from ..palette import PALETTE
 from ..world import World
 from .geometry import ARCHED, OPEN, _glaze, _no_round_arch, _panes, _spread, _walls
 from .reading import OUT, _block, _err, _flag, _number, _parts, _phrases
@@ -60,6 +64,8 @@ class Windows:
     slits: bool = False   # the towers' windows at rows are slits, one block wide
     wall_slits: list = field(default_factory=list)   # [Slits]: slits of their own in the box's walls
     heights: dict = field(default_factory=dict)   # (x, y, z) of each window's lowest block -> how tall, set when built
+    shutters: tuple = ()  # (wood, walls): open trapdoors either side of each ground-storey window in those walls
+    sills: tuple = ()     # (wood, walls): a slab under each ground-storey window in those walls, outside
 
     def of(self, storey, what):
         """Storey `storey`'s 'per_wall', 'tall' or 'wide'."""
@@ -102,8 +108,17 @@ def read_windows(src, n, value):
     value = _join_lists(value)
     arched, value = _flag(src, n, value, ARCHED)
     count = _number(r'(\d+)\s+(?:windows?\s+)?(?:per|in each|each)\s+wall')
-    ground, upstairs, rest = {}, {}, []
+    ground, upstairs, rest, dress = {}, {}, [], {}
     for p in _phrases(value):
+        if m := re.fullmatch(r'(shutters|sills)(?: of)? (.+?)(?: (?:at|on|in) (?:the )?(.+))?', p):
+            dress[m[1]] = _dress(src, n, m[1], m[2], m[3] or 'all round')
+            last = m[1]
+            continue
+        if dress and re.sub(r'^(?:at |on |in )?(?:the )?', '', p) in DRESS:   # 'sills of oak at the sides and back'
+            wood, walls = dress[last]
+            more = DRESS[re.sub(r'^(?:at |on |in )?(?:the )?', '', p)]
+            dress[last] = (wood, walls + tuple(k for k in more if k not in walls))
+            continue
         if re.search(r'\b(downstairs|ground (floor|storey))\b', p):
             _err(src, n, "what isn't marked 'upstairs' is for the ground storey: write it like "
                          "'windows: 2 per wall, 1 per wall upstairs'")
@@ -164,7 +179,71 @@ def read_windows(src, n, value):
                    ground.get('wide', 1), walls=ground.get('walls', {}), arched=arched,
                    at=ground.get('at', {}), rows=ground.get('rows', {}), up=ground.get('up', 1),
                    columns=ground.get('columns', False), slits=ground.get('slits', False),
-                   wall_slits=ground.get('wall_slits', []))
+                   wall_slits=ground.get('wall_slits', []), shutters=dress.get('shutters', ()),
+                   sills=dress.get('sills', ()))
+
+
+DRESS = {'front': ('front',), 'back': ('back',), 'left': ('left',), 'right': ('right',),
+         'sides': ('left', 'right'), 'each side': ('left', 'right'), 'both sides': ('left', 'right'),
+         'all round': ('front', 'back', 'left', 'right'), 'every wall': ('front', 'back', 'left', 'right')}
+
+
+def _dress(src, n, kind, words, where):
+    """'shutters oak at the front', 'sills of oak slab at the sides and back',
+    'sills of polished diorite at the front' -> (the block, the walls): the
+    shutters' trapdoor; a sill's slab, or the block set in the wall."""
+    if kind == 'shutters':
+        piece = _block(src, n, words).removesuffix('_planks').removesuffix('_trapdoor') + '_trapdoor'
+        if piece not in PALETTE:
+            _err(src, n, f"there is no {piece.replace('_', ' ')} for the shutters: name a wood, like "
+                         f"'shutters of oak at the front'")
+    else:
+        piece = _block(src, n, words)
+    walls = []
+    for part in re.split(r'\s*(?:\band\b|&)\s*', where):
+        part = re.sub(r'^(?:the )', '', part.strip()).removesuffix(' walls').removesuffix(' wall')
+        if part not in DRESS:
+            _err(src, n, f"'{part}': {kind} go at the front, back, left, right, sides or all round, like "
+                         f"'{kind} of oak at the sides and back'")
+        walls += [k for k in DRESS[part] if k not in walls]
+    return piece, tuple(walls)
+
+
+def dress_windows(w, box, windows):
+    """The shutters and sills of the ground storey's windows in the walls
+    they are asked for: an open trapdoor against the wall either side of
+    each window (of a pair, either side of both), its full height; under it a
+    sill, a slab outside the wall in the top half of the row under the window
+    (only where nothing is), or a full block in the wall there."""
+    out = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0)}
+    toward = {'front': '+z', 'back': '-z', 'left': '+x', 'right': '-x'}
+    upper = box.storey_base(1) if box.storeys > 1 else box.top + 1
+    cells = {c for c in windows.cells if c[1] < upper}
+    for kind in ('shutters', 'sills'):
+        if not getattr(windows, kind):
+            continue
+        piece, walls = getattr(windows, kind)
+        for x, y, z in sorted(cells):
+            wall = 'front' if z == box.z0 else 'back' if z == box.z1 else 'left' if x == box.x0 else \
+                'right' if x == box.x1 else None
+            if wall not in walls:
+                continue
+            ox, oz = out[wall]
+            ax, az = (1, 0) if wall in ('front', 'back') else (0, 1)
+            if kind == 'sills' and PALETTE[piece].shape == 'slab':
+                if w.get(x + ox, y - 1, z + oz) is None:
+                    w.put(x + ox, y - 1, z + oz, piece, half='top')
+                continue
+            if kind == 'sills':                         # a block in the wall under the window
+                w.put(x, y - 1, z, piece)
+                continue
+            for side in (-1, 1):
+                nx, nz = x + ax * side, z + az * side
+                if (nx, y, nz) in cells:                # the other pane of a pair
+                    continue
+                for yy in range(y, y + windows.heights.get((x, y, z), windows.of(0, 'tall'))):
+                    if w.get(nx + ox, yy, nz + oz) is None:
+                        w.put(nx + ox, yy, nz + oz, piece, facing=toward[wall], half='bottom', open=True)
 
 
 LIST = r'\d+(?:\s*(?:,\s*and|,|\band\b)\s*\d+)*'
@@ -315,6 +394,7 @@ def build_windows(src, roof_line, w, box, windows, doors, fire, ch, wing, stairs
     _windows_in(w, box, windows, keep, wing, stairs, up_keep if windows.upstairs else keep, hidden, fail, on, warn)
     if windows.wall_slits:                          # beside the windows, after them
         slits_in(w, box, windows, wing, fail)
+    dress_windows(w, box, windows)
 
 
 def slits_in(w, box, windows, wing, fail):

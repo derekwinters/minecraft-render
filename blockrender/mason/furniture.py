@@ -6,7 +6,8 @@ room, placed in the room's own coordinates, as ROOMS.md and INTERIORS.md
 place a room's fit-out: `0 from left` from the inside face of the left
 wall, `2 from front` from the inside face of the front wall, standing on
 the ground storey's floor; `upstairs` (or `on storey 2`) on the floor of
-the storey above (each storey counted from 1, the ground storey's 1), and
+the storey above (each storey counted from 1, the ground storey's 1),
+`in the loft` on the floor under the roof, and
 `floor +1` that many rows over the floor (a thing on a counter). A building
 says `furniture:` once for each thing, as a site says `stores:` (in YAML,
 a list). What it stands:
@@ -27,15 +28,24 @@ a list). What it stands:
     lantern     a lantern hanging from whatever is over it (the floor
                 above, the roof); `standing` stands it on the floor (or
                 `floor +1`, on a counter)
+    fed smoker  a smoker fed by hoppers, 1 wide and 3 deep from the front
+                (`facing front`, the default): a chest in front the food
+                drops into through a hopper under the smoker; a hopper
+                into its top from a chest over it; behind, a hopper into
+                its back from a chest on it, on a stand of stone bricks
+                (`on cobblestone`); `fed furnace` the same round a furnace
+    hay rack    a row `5 long` (or `deep`) of hay between two fence posts
+                2 high, a slab roof over it all on the posts; of spruce,
+                or the wood named (`oak hay rack`)
     any block   a block by name, `barrels`, `chest`, `smoker`, `crafting
                 table`: one, or a row `3 long` / `3 deep`, a stack `2
                 high`; `facing front` turns its face (a chest's latch, a
                 smoker's mouth) that way, `lit` lights a smoker, a
-                furnace or a campfire
+                furnace, a campfire or a candle
 
 Every thing stands inside the room's walls, on a floor, in no other
 thing, ladder or stair, and not on the block just inside a door or in
-front of a hearth.
+front of a hearth (a carpet, walked over, may lie there).
 
 `sign: hanging, spruce, front, 6 from left` hangs a sign outside, on that
 wall's face, the number counted from the wall's left corner (from the
@@ -56,7 +66,8 @@ from .reading import _block, _err, _hint, _phrases
 
 FURNITURE = 'furniture: oven, bricks, 0 from left, 2 from front'
 SIGN = 'sign: hanging, spruce, front, 6 from left'
-SPECIAL = ('oven', 'counter', 'bed', 'lantern', 'well')   # things built of more than a block
+SPECIAL = ('oven', 'counter', 'bed', 'lantern', 'well', 'fed smoker', 'fed furnace', 'fed blast furnace', 'hay rack')
+RACK_WOOD = 'spruce'      # a hay rack's posts and roof, when the line names none   # things built of more than a block
 THINGS = 'things: water cauldron, 1 from left, 9 from front, 2 deep'
 WELL_BLOCK, WELL_WOOD, WELL_WATER = 'cobblestone', 'spruce', 3
 WAYS = {'front': '-z', 'back': '+z', 'left': '-x', 'right': '+x'}
@@ -66,6 +77,7 @@ COUNTER_BLOCK = 'spruce_planks'
 BED_BLOCK = 'red_bed'
 BRACKET = 'spruce_fence'          # the arm a hanging sign hangs from
 LIT = ('smoker', 'furnace', 'blast_furnace', 'campfire')
+LOFT_ROWS = 3             # the rows a thing in the loft may stand, under the roof's slope
 OVEN_WIDE, OVEN_DEEP, OVEN_HIGH = 3, 2, 3
 
 
@@ -77,6 +89,7 @@ class Thing:
     left: int
     front: int
     storey: int = 0               # 0: the ground storey
+    loft: bool = False            # in the loft, on the floor under the roof
     up: int = 0                   # rows over the floor
     facing: str = ''              # 'front', 'back', 'left', 'right'; '' for the thing's own
     long: int = 1
@@ -130,6 +143,8 @@ def read_furniture(src, n, value):
             at[m[2]] = int(m[1])
         elif p == 'upstairs':
             got['storey'] = 1
+        elif p in ('in the loft', 'loft', 'under the roof'):
+            got['loft'] = True
         elif m := re.fullmatch(r'on (?:the )?storey (\d+)', p):
             if int(m[1]) < 1:
                 _err(src, n, f"'{p}': storeys are counted from 1, the ground storey")
@@ -166,6 +181,8 @@ def read_furniture(src, n, value):
             topped.append(_thing_block(src, n, p) or _block(src, n, p))
         elif not what and p in SPECIAL:
             what = p
+        elif not what and (m := re.fullmatch(r'(.+) hay rack', p)):
+            what, block = 'hay rack', _block(src, n, m[1]).removesuffix('_planks')
         elif not what and (m := re.fullmatch(r'(.+) (oven|counter|bed)', p)) and _thing_block(src, n, m[1]):
             what, block = m[2], _thing_block(src, n, m[1] + (' bed' if m[2] == 'bed' else ''))   # 'red bed', 'brick oven'
         elif not what and _thing_block(src, n, p):
@@ -185,7 +202,20 @@ def read_furniture(src, n, value):
     if len(at) < 2:
         _err(src, n, f"say where it stands in the room, from the left wall and from the front wall, like "
                      f"'{FURNITURE}'")
-    if got.get('base') and what != 'oven':
+    if what == 'hay rack':                              # its wood: 'hay rack, oak' or 'oak hay rack'
+        block = (block or RACK_WOOD).removesuffix('_planks')
+        if f'{block}_fence' not in PALETTE or f'{block}_slab' not in PALETTE:
+            _err(src, n, f"a hay rack is of a wood, its fence posts and slab roof: like 'hay rack, spruce, "
+                         f"2 from left, 3 from front, 5 long'")
+        if got.get('long', 1) < 3 and got.get('deep', 1) < 3:
+            _err(src, n, "a hay rack is 3 long or more, a post at each end: say how long, like '5 long'")
+    if what.startswith('fed '):                         # 'fed smoker': its block the cooker
+        what, block = 'fed', '_'.join(what.split()[1:])
+        if got.get('base'):
+            got['on'] = got.pop('base')
+        if {'long', 'deep', 'high', 'times'} & set(got):
+            _err(src, n, "a fed smoker is its own size, 1 wide and 3 deep: say each on a line of its own")
+    if got.get('base') and what not in ('oven', 'fed'):
         if what != 'block' or got.get('long', 1) * got.get('deep', 1) * got.get('high', 1) > 1:
             _err(src, n, "'on ...' stands an oven, or one block, on a base of that block: say 'floor +1' to set a "
                          "thing higher")
@@ -332,8 +362,29 @@ def footprint(t):
         return (OVEN_DEEP, OVEN_WIDE) if t.facing in ('left', 'right') else (OVEN_WIDE, OVEN_DEEP)
     if t.what == 'bed':
         return (2, 1) if t.facing in ('left', 'right') else (1, 2)
+    if t.what == 'fed':
+        return (FED_DEEP, 1) if t.facing in ('left', 'right') else (1, FED_DEEP)
     return t.long, t.deep
 
+
+
+FED_DEEP, FED_HIGH, FED_STAND = 3, 4, 'stone_bricks'
+
+
+def _fed_cells(x, y, z, t, way):
+    """A smoker (or furnace) fed by hoppers, 3 deep from the front: in front
+    a chest the cooked food drops into through a hopper under the cooker; over
+    the cooker a hopper from a chest on top (the food in); behind it a hopper
+    into its back from a chest over that (the fuel), on a stand of stone
+    bricks (or the block it is `on`)."""
+    back = {'-z': '+z', '+z': '-z', '-x': '+x', '+x': '-x'}[way]
+    bx, bz = STEP[back]
+    fx, fz = {'-z': (x, z), '+z': (x, z + FED_DEEP - 1), '-x': (x, z), '+x': (x + FED_DEEP - 1, z)}[way]
+    mx, mz, rx, rz = fx + bx, fz + bz, fx + 2 * bx, fz + 2 * bz
+    return {(fx, y, fz): ('chest', {'facing': way}), (mx, y, mz): ('hopper', {'facing': way}),
+            (mx, y + 1, mz): (t.block, {'facing': way, 'lit': True}), (mx, y + 2, mz): ('hopper', {'facing': 'down'}),
+            (mx, y + 3, mz): ('chest', {'facing': way}), (rx, y, rz): (t.on or FED_STAND, {}),
+            (rx, y + 1, rz): ('hopper', {'facing': way}), (rx, y + 2, rz): ('chest', {'facing': back})}
 
 
 TORCHES = ('torch', 'soul_torch', 'redstone_torch')   # on a wall: 'facing front' hangs it on the wall behind
@@ -358,6 +409,18 @@ def thing_cells(w, t, x, y, z, key, fail):
                 (fx + dx, y, fz + dz): (t.block, {'facing': way, 'part': 'head'})}
     if t.what == 'well':
         return _well_cells(x, y, z, t)
+    if t.what == 'fed':
+        return _fed_cells(x, y, z, t, way or '-z')
+    if t.what == 'hay rack':                          # a post at each end, hay between, a slab roof over
+        cells = [(x + i, z) for i in range(wide)] if wide > 1 else [(x, z + j) for j in range(deep)]
+        out = {}
+        for k, (px, pz) in enumerate(cells):
+            end = k in (0, len(cells) - 1)
+            out[(px, y, pz)] = (f'{t.block}_fence', {}) if end else ('hay_block', {})
+            if end:
+                out[(px, y + 1, pz)] = (f'{t.block}_fence', {})
+            out[(px, y + 2, pz)] = (f'{t.block}_slab', {})
+        return out
     if t.what == 'lantern':
         hang = not t.standing and t.up == 0
         ly = y
@@ -377,8 +440,8 @@ def thing_cells(w, t, x, y, z, key, fail):
     if t.lying:
         props['axis'] = t.lying
     if t.lit:
-        if t.block not in LIT:
-            fail(key, f"'lit' lights a smoker, a furnace or a campfire, not {t.block.replace('_', ' ')}")
+        if t.block not in LIT and not t.block.endswith('candle'):
+            fail(key, f"'lit' lights a smoker, a furnace, a campfire or a candle, not {t.block.replace('_', ' ')}")
         props['lit'] = True
     tall = 'upper' in PALETTE[t.block].tex and shape == 'cross'   # a lilac, a peony: two halves
     low = y + (1 if t.on else 0)
@@ -406,10 +469,17 @@ def build_furniture(w, box, things, keep_clear, fail):
     for key, t in things:
         if t.what == 'well':
             fail(key, "a well stands in the yard: say it on a 'things:' line")
-        if t.storey >= box.storeys:
+        if t.loft and not box.lid:
+            fail(key, "there is no loft: add a floor under the roof, like 'floor: 2 thick, under the roof'")
+        if t.storey >= box.storeys and not t.loft:
             fail(key, f"the building has {box.storeys} storey{'s' if box.storeys > 1 else ''}: "
                       f"{'leave out upstairs' if t.storey == 1 else 'say a lower storey'}")
         x0, x1, z0, z1, y0, rows = room(box, t.storey)
+        if t.loft:                                    # on the floor under the roof, up into the roof
+            x0, x1, z0, z1, _, _ = room(box, box.storeys - 1)
+            y0, rows = box.storey_base(box.storeys), LOFT_ROWS
+        elif t.storey == box.storeys - 1 and not box.lid:   # the top storey: up into the roof over it
+            rows += LOFT_ROWS
         wide, deep = footprint(t)
         x, z, y = x0 + t.left, z0 + t.front, y0 + t.up
         inside = (x1 - x0 + 1, z1 - z0 + 1)
@@ -417,7 +487,8 @@ def build_furniture(w, box, things, keep_clear, fail):
             fail(key, f"it doesn't fit in the room ({inside[0]} wide, {inside[1]} deep inside its walls"
                       f"{', upstairs' if t.storey else ''}): it is {wide} x {deep}, {t.left} from left and "
                       f"{t.front} from front")
-        high = OVEN_HIGH if t.what == 'oven' else t.high + bool(t.topped) + bool(t.on)
+        high = OVEN_HIGH if t.what == 'oven' else FED_HIGH if t.what == 'fed' else 3 if t.what == 'hay rack' else \
+            t.high + bool(t.topped) + bool(t.on)
         if t.up + high > rows:
             fail(key, f"it is too tall for the room: {rows} rows under the ceiling")
         put = {}
@@ -432,7 +503,7 @@ def build_furniture(w, box, things, keep_clear, fail):
             if have is not None:
                 fail(key, f"there is already {have.name.replace('_', ' ')} at x = {px}, y = {py}, z = {pz}: "
                           f"move it")
-            if t.storey == 0 and py == y0 and (px, pz) in clear:
+            if t.storey == 0 and not t.loft and py == y0 and (px, pz) in clear and not (v and v[0].endswith('_carpet')):
                 fail(key, f"it stands on the block {_what(clear[(px, pz)])} (x = {px}, z = {pz}), which stays "
                           f"clear: move it")
             if t.what != 'lantern' and py == y0 and w.get(px, py - 1, pz) is None and t.up == 0:

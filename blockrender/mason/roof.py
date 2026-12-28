@@ -11,7 +11,8 @@ puts a low wall round a flat roof (`crenellated`: with merlons on it,
 every other block; over a floor under the roof, the deck is that floor
 and the parapet stands on the walls round it), `flush` leaves out the overhang (the
 eaves and the gable ends in line with the walls), `ridge front to back`
-turns a gable to face the front, `shed on the wing` gives a lower
+turns a gable to face the front, `full ridge` caps a gable's ridge with full
+blocks in place of slabs, `shed on the wing` gives a lower
 wing a lean-to, and `crow-stepped` carries a gable's end walls up through
 the roof, a block above its slope, stepped (`gable walls up`: up to the
 slope and no further, no steps, the roof's courses stopping inside them).
@@ -51,6 +52,7 @@ class Roof:
     parapet: bool = False # a flat roof's edge: a ring of wall in place of the overhang
     steep: bool | None = None   # climbs twice as fast, full blocks under the stairs; None: as the theme says
     ridge: str = ''       # 'x' (side to side) or 'z' (front to back) when the file says; '' means the longer side
+    full_ridge: bool = False   # a gable's ridge of full blocks, not slabs
     wing_shed: bool = False   # the wing gets a lean-to against the box's wall, not the box's style
     crenellated: bool = False   # merlons on the parapet, every other block
     flush: tuple = ()     # the sides with no overhang ('front', 'back', 'left', 'right'): eaves or gable ends in line with the walls
@@ -118,6 +120,7 @@ def read_roof(src, n, value):
         _err(src, n, "a roof is hollow already: leave out 'not solid'")
     merlons, value = _merlons(src, n, value)
     eaves_up, value = _flag(src, n, value, EAVES_UP)
+    full_ridge, value = _flag(src, n, value, ('full ridge', 'ridge of full blocks', 'solid ridge'))
     ring_rows, rest = 0, []
     for p in _phrases(value):                           # '3 rows a ring': a spire's or cone's steps
         m = re.fullmatch(r'(\d+) rows? (?:a|each|per|to each|to a) (?:ring|step|stage)', p)
@@ -322,7 +325,7 @@ def read_roof(src, n, value):
         _err(src, n, "a spire stands on a flat roof's deck, or is the whole roof: write 'roof: flat, stone "
                      "bricks, parapet, spire of deepslate tiles', or 'roof: spire, deepslate tiles'")
     return Roof(kind, block and roof_block(src, n, block), parapet=bool(parapet), steep=steep, ridge=ridge,
-                wing_shed=bool(wing_shed),
+                wing_shed=bool(wing_shed), full_ridge=bool(full_ridge),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
                 crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), gable_walls=bool(gable_walls), crow_block=crow_block, coping=coping,
                 parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons, eaves_up=bool(eaves_up), ring_rows=ring_rows or 2, stages=stages, topped=topped, pinnacles=pinnacles,
@@ -507,6 +510,8 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
         up, down = down, up
     one_way = shed or flat                              # rows from front to back, no ridge
     cap = roof.block.replace('_stairs', '_slab')        # on the ridge, a flat roof, a shed's half rows
+    if roof.full_ridge and not one_way:                 # 'full ridge': its ridge of full blocks
+        cap = {v: k for k, v in STAIRS_FOR.items()}.get(roof.block, cap)
 
     def past(x, z):                                     # outside a flush side's wall
         f = roof.flush

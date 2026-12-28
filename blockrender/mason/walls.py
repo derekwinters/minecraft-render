@@ -18,7 +18,8 @@ corner, or `from the back` along the sides), a timber frame or board-and-batten
 (`battens` is the same); in an open wall the beam is then the posts'. `corners: oak logs` is a post of that block at each corner;
 a block marked `upstairs` is the posts of every storey above the ground
 one; `standing out` makes each post a 2 x 2 pilaster, a block proud of
-both walls. `floor: oak planks` is the block of every floor. Left out, each comes from the theme
+both walls. `floor: oak planks` is the block of every floor; `inside the walls` lays
+the ground floor between the walls only, the walls standing on the ground. Left out, each comes from the theme
 (theme.py); a theme that leaves out the corners or the floor makes the
 corners and the ground floor the walls' block and the floors between
 storeys oak planks.
@@ -353,8 +354,11 @@ def read_floor(src, n, value):
     if re.fullmatch(r'\d+', value):
         _err(src, n, f"'floor:' is what the floors are made of; for how many storeys, "
                      f"write 'storeys: {value}'")
-    got, thick, lid = {}, None, None
+    got, thick, lid, inside = {}, None, None, False
     for p in _phrases(value):
+        if p in ('inside the walls', 'the walls on the ground', 'between the walls'):
+            inside = True
+            continue
         if m := re.fullmatch(r'(\d+)(?: blocks?| rows?)? thick', p):
             if thick or not int(m[1]):
                 _err(src, n, f"'{p}': say once how thick the floors are, like 'floor: stone bricks, 2 thick'")
@@ -371,7 +375,7 @@ def read_floor(src, n, value):
             _err(src, n, f"'{p}' is extra: write it like 'floor: smooth stone, spruce upstairs'")
         got[kind] = (m[1] or m[2]) if m else p
     return (_block(src, n, got.get('floor')), _block(src, n, got.get('upstairs')), thick or 1,
-            lid and _block(src, n, lid))
+            lid and _block(src, n, lid), inside)
 
 
 # ------------------------------------------------------------------ laying out
@@ -387,6 +391,7 @@ def dress_box(box, got, theme, fail):
     box.floor = floor[0] or themed[0] or box.walls      # part by part, as the walls
     box.upper_floor = floor[1] or themed[1] or floor[0] or themed[0] or UPPER_FLOOR_BLOCK
     box.thick, box.lid = floor[2], floor[3] if floor[3] is None else floor[3] or box.upper_floor
+    box.floor_inside = len(floor) > 4 and floor[4]
     box.lid = box.lid or ''
     if box.thick > 1 and box.storeys < 2 and not box.lid:
         fail('floor', f"there is no floor above the ground one to make {box.thick} thick: add 'storeys: 2', "

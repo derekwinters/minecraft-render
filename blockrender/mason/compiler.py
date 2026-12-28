@@ -41,6 +41,8 @@ from .frontispiece import build_frontispiece, check_frontispiece, wall_up
 from .furniture import build_furniture, build_signs, build_things, check_above_ladder
 from .partition import build_partitions, doorway_clear
 from .blocks import set_blocks
+from .stalls import build_stalls
+from . import vault as VA
 from .passage import build_passage, check_passage, columns
 from .patio import (Patio, build_deck, build_patio_roof, build_railing, check_patio_storeys, check_side_patio,
                     lay_out_front_patio, side_gap)
@@ -67,7 +69,7 @@ from .geometry import _fence
 from .ground import RIVER, check_level, level, on_ground, place_river, reshape
 from . import wallrun as RUN
 from .walls import UPPER_FLOOR_BLOCK
-from .yard import Yard, build_fence, build_path, build_yard_ground, fence_to, lay_out_walks, lay_out_yard
+from .yard import Yard, build_fence, build_path, build_yard_ground, fence_to, lay_out_walks, lay_out_yard, wear
 
 
 @dataclass
@@ -146,6 +148,7 @@ def compile_text(text, src='<text>', folder=None, swaps=()):
     then stood on the site beside the house."""
     more = read_cli(swaps)
     b = _compile(text, src, folder, more)
+    VA.build(b, b.__dict__.get('vault_words', {}))      # the vault under the site, before the 'blocks:' lines
     if b.__dict__.get('set_blocks'):                    # 'blocks:' lines, after the rest, before the swaps
         box = None if b.__dict__.get('site_only') else getattr(b, 'box', None)   # the house's corner, else the site's
         b.blocks_at = (box.x0, 0, box.z0) if box else (0, 0, 0)
@@ -218,6 +221,13 @@ def _swaps(b, facts, looks):
     swaps couldn't make, for compile_text to swap with."""
     b.swaps = facts['swap'][1] if 'swap' in facts else ()
     b.set_blocks = [facts[k][1] for k in facts if k == 'blocks' or k.startswith('blocks ')]
+    b.vault_words = {}
+    for k in facts:                                     # the vault's words: one each, or a list of the repeated
+        if _one(k) in VA.WORDS:
+            if _one(k) in VA.REPEATED:
+                b.vault_words.setdefault(_one(k), []).append(facts[k][1])
+            else:
+                b.vault_words[_one(k)] = facts[k][1]
     b.lacking = looks.get(LACKING, ({},))[0]
     return b
 
@@ -226,13 +236,14 @@ OVER_NOT = ('raised', 'sunk', 'cellar', 'wing', 'door', 'passage', 'frontispiece
             'open to')   # what a building over others can't have so far (over.py)
 
 
-YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'trees', 'things', 'flowers',
+YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'trees', 'things', 'flowers', 'garden',
               'dock')   # what stands in a yard (a dock: on its water)
 
 
 def _one(key):
     """'stores 2' -> 'stores': a repeated word's key, the word itself."""
-    return next((w_ for w_ in YARD_WORDS + ('tower',) if key == w_ or key.startswith(w_ + ' ')), key)
+    return next((w_ for w_ in sorted(YARD_WORDS + VA.WORDS + ('tower',), key=len, reverse=True)
+                 if key == w_ or (key.startswith(w_ + ' ') and key[len(w_) + 1:].isdigit())), key)
 
 
 def _standing(w, site, x, z, path=()):
@@ -248,7 +259,9 @@ def _yard_parts(src, facts, b, looks):
     """The plots, pens and paths in the yard (plots.py), on ground no
     building or fence stands on."""
     got = {word: facts[word][1] for word in ('plots', 'pens', 'paths') if word in facts}
-    things = [(k, facts[k][1]) for k in facts if _one(k) in ('fountain', 'stores', 'lantern posts', 'trees')]
+    things = [(k, facts[k][1]) for k in facts if _one(k) in ('fountain', 'stores', 'lantern posts', 'trees', 'garden')]
+    if getattr(b, 'yard', None) and b.yard.worn:                        # its trodden patches, round what stands
+        wear(b.world, b.site, b.yard, level)
     if not got and not things and 'dock' not in facts:
         return _things(src, facts, b)
     w, site, yard = b.world, b.site, b.yard
@@ -256,6 +269,8 @@ def _yard_parts(src, facts, b, looks):
 
     def keep_out(word, more=()):
         ring = set(yard.ring) if word == 'pens' and yard else set()   # a pen's fence may be the yard's
+        if word == 'paths' and yard and yard.gate:      # a path may go in through the yard's gate
+            ring |= set(yard.gap)
         if _one(word) == 'lantern posts' and yard and yard.fence == 'fence' and yard.ring and \
                 facts[word][1].block == fence_block(w, site, yard):
             ring = set(yard.ring)                       # a lantern post of the fence's own block: a fence post raised
@@ -297,6 +312,8 @@ def _yard_parts(src, facts, b, looks):
             on_ground(w, site, lambda w: PL.build_stores(w, thing, keep_out(key, walked)))
         elif word == 'trees':
             on_ground(w, site, lambda w: PL.build_tree(w, thing, keep_out(key, walked)))
+        elif word == 'garden':
+            on_ground(w, site, lambda w: PL.build_garden(w, thing, keep_out(key, walked)))
         else:
             on_ground(w, site, lambda w: PL.build_lanterns(w, thing, keep_out(key, walked)))
         walked |= {(x, z) for (x, y, z) in w.blocks if 0 <= y - level(site, x, z) <= 2}
@@ -335,7 +352,7 @@ def _grounds(src, facts, looks, name):
     line = {word: fact[0] for word, fact in facts.items()}
     for word in got:
         if _one(word) not in ('theme', 'site', 'ground', 'blocks') and not word.startswith('blocks ') \
-                and _one(word) not in YARD_WORDS:
+                and _one(word) not in YARD_WORDS and _one(word) not in VA.WORDS:
             _err(src, line[word], f"a {word} belongs to a building: add a 'box:' line, or leave the {word} out")
     theme = {word: look for word, (look, _) in looks.items()}
     site = got.get('site') or Site(CHUNK, CHUNK)
@@ -555,6 +572,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
             fail('ladder', "a ladder to the roof comes out on a flat roof's deck, through the floor under it: give "
                            "the house 'roof: flat' and 'floor: <block>, <block> under the roof'")
         box.ladder_right, box.ladder_up = got['ladder'].right, got['ladder'].to_roof
+        box.ladder_front = got['ladder'].front
     check_stairs(box, stairs, fail, got.get('roof'))
     inside = build_doors(w, box, door, spots, steps, rise, plinth)   # the block just inside each door
     inside += build_upper_doors(w, box, door, up_spots) if door else []
@@ -688,6 +706,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if parts:                                           # the rooms' inner walls, before what stands in them
         build_partitions(w, box, parts, door.block if door else theme['door'], inside, fail)
         inside += doorway_clear(parts)
+    if 'stalls' in got:                                 # the stalls along the open front, before the furniture
+        build_stalls(w, box, got['stalls'], fail)
+        inside += [('stall', (x, z)) for x, y, z in got['stalls'].cells if y == box.base]
     things = [(k, got[k]) for k in got if k == 'furniture' or k.startswith('furniture ')]
     if things:                                          # in the rooms, last: a lantern hangs from what is over it
         build_furniture(w, box, things, inside, fail)
