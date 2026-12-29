@@ -449,8 +449,9 @@ def helix_stair(w, cx, cz, y0, y1, r, block, turn=24):
 # ------------------------------------------------------------------ clouds
 def clouds(w, y, seed, n, size, keep=lambda x, z: True, block='white_wool'):
     """Sparse flat cloud puffs at height y over a size x size area: each a few
-    overlapping flattened ellipsoids, 2 to 4 blocks thick. keep(x, z) rejects
-    puff centres (to leave the mountain in view)."""
+    overlapping flattened ellipsoids, 2 to 4 blocks thick, around (never over)
+    blocks already there. keep(x, z) rejects puff centres (to leave the
+    mountain in view)."""
     placed = 0
     tries = 0
     while placed < n and tries < n * 40:
@@ -473,7 +474,8 @@ def clouds(w, y, seed, n, size, keep=lambda x, z: True, block='white_wool'):
                         continue
                     hgt = ry * math.sqrt(1 - q)
                     for yy in range(int(round(y - hgt * 0.4)), int(round(y + hgt)) + 1):
-                        w.put(x, yy, z, block)
+                        if (x, yy, z) not in w.blocks:      # never over a needle or a tower
+                            w.put(x, yy, z, block)
 
 
 def copy(world):

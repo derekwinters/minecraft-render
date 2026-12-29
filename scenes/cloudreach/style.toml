@@ -5,11 +5,13 @@
 # (USER: "Make 4 cloud city concepts"), each a module with its own scene, sharing citykit.py, and
 # a comparison sheet; then three variations each of the two concepts picked, Driftholm and
 # Needlecrown (USER: "Driftholm and Needlecrown are cool try a few variations of those"), with a
-# family sheet each. y is world Y; clouds are at y 192 (USER: cloud height); the cities' lowest
+# family sheet each; then the Needlecrown variations with a tower on each of the mountain's lesser
+# peaks (USER: "try the needlecrown variations with towers on each mountain peak"), with a sheet.
+# y is world Y; clouds are at y 192 (USER: cloud height); the cities' lowest
 # floors sit at y 232 to 252, well above the summit (y 164); every other size is an ESTIMATE
 # (README.md). Spec: docs/tools/style-manifest.md.
 title = "Cloudreach"
-summary = "A concept for a city at cloud height, way higher than a mountain (working name): a procedural massif 208 x 208 blocks (foot y 40, snowy summit y 164) and four city concepts on it, their lowest floors at y 232 to 252 and spires up to y 309: floating isles, a deck on legs, a chained citadel and a needle grown from the summit. Then three variations each of Driftholm (Skystair, Atollmere, Rootholm) and Needlecrown (Spiralspire, Forkcrown, Halo), all with lowest floors at y 232 to 236 and tops at most y 316."
+summary = "A concept for a city at cloud height, way higher than a mountain (working name): a procedural massif 208 x 208 blocks (foot y 40, snowy summit y 164) and four city concepts on it, their lowest floors at y 232 to 252 and spires up to y 309: floating isles, a deck on legs, a chained citadel and a needle grown from the summit. Then three variations each of Driftholm (Skystair, Atollmere, Rootholm) and Needlecrown (Spiralspire, Forkcrown, Halo), all with lowest floors at y 232 to 236 and tops at most y 316; and those three Needlecrown variations again with a tower on each of the mountain's lesser peaks, bridged to the city."
 order = 40
 hero = "concepts/cloudreach_concepts_compare.png"
 
@@ -41,6 +43,16 @@ summary = "The original Needlecrown concept beside Spiralspire, Forkcrown and Ha
 scene = "needlecrown_variations.py"
 outputs = [
   { glob = "out/cloudreach_needlecrown_variations.png", caption = "Needlecrown, Spiralspire, Forkcrown and Halo side by side: same camera and scale, the cloud layer at y 192 as white puffs" },
+]
+
+# USER: "try the needlecrown variations with towers on each mountain peak."
+[[render]]
+id = "needlecrown-peaks"
+title = "Needlecrown variations with peak towers compared"
+summary = "The original Needlecrown for reference beside Spiralspire, Forkcrown and Halo each with a tower on the west shoulder, the east subpeak and the north shoulder, from the same camera at one scale."
+scene = "needlecrown_peaks.py"
+outputs = [
+  { glob = "out/cloudreach_needlecrown_peaks.png", caption = "Needlecrown for reference, then Spiralspire, Forkcrown and Halo with peak towers: same camera and scale, the cloud layer at y 192 as white puffs" },
 ]
 
 # ------------------------------------------------------------------ the mountain
@@ -186,3 +198,43 @@ outputs = [
   { glob = "out/cloudreach_halo_close.png", caption = "The halos close up (cut at y 202)" },
 ]
 hero = "cloudreach_halo_iso.png"
+
+# ------------------------------------------------------------------ Needlecrown variations with peak towers
+# USER: "try the needlecrown variations with towers on each mountain peak." Each reuses its
+# variation's city unchanged (its build_city) and adds a tower on each lesser peak (peaktowers.py);
+# every size an ESTIMATE.
+[[module]]
+id = "spiralspire-peaks"
+title = "Spiralspire with peak towers"
+summary = "Spiralspire on the summit plus a slimmer twisted tower on each lesser peak: a foot of the peak's rock, a two-lobed shaft (rock up to y 200, stone bricks above) wound by its own spiral road, and a crown with a turret and amethyst cap. Each crown is level with the needle balcony facing it and joined to it by an arched bridge braced from the tower: west shoulder crown y 269 (top y 283), north shoulder y 257 (top y 271), east subpeak y 252 (top y 266)."
+scene = "spiralspire_peaks/spiralspire_peaks.py"
+outputs = [
+  { glob = "out/cloudreach_spiralspire_peaks_iso.png", caption = "From the front-left, labelled, each peak tower with its peak, crown and top" },
+  { glob = "out/cloudreach_spiralspire_peaks_front.png", caption = "Front elevation, world Y on the ruler: the west and east towers on their peaks, bridged to the needle (the north tower is behind it)" },
+  { glob = "out/cloudreach_spiralspire_peaks_close.png", caption = "The needle and the tower crowns close up (cut at y 196)" },
+]
+hero = "cloudreach_spiralspire_peaks_iso.png"
+
+[[module]]
+id = "forkcrown-peaks"
+title = "Forkcrown with peak towers"
+summary = "Forkcrown on the summit plus a tower on each lesser peak echoing the fork's prongs: a foot of the peak's rock, a rock prong leaning toward the nearest fork crown, a corbel into a small crown with an amethyst-roofed turret, and a level bridge, arched and braced from the prong, to that crown. Crowns level with the fork crowns they join: west shoulder y 232 (top y 249), east subpeak y 246 (top y 263), north shoulder y 260 (top y 277)."
+scene = "forkcrown_peaks/forkcrown_peaks.py"
+outputs = [
+  { glob = "out/cloudreach_forkcrown_peaks_iso.png", caption = "From the front-left, labelled, each peak tower with its peak, crown and top" },
+  { glob = "out/cloudreach_forkcrown_peaks_front.png", caption = "Front elevation, world Y on the ruler: the leaning towers on the west and east peaks bridged to the fork crowns" },
+  { glob = "out/cloudreach_forkcrown_peaks_close.png", caption = "The fork crowns and tower crowns close up (cut at y 190)" },
+]
+hero = "cloudreach_forkcrown_peaks_iso.png"
+
+[[module]]
+id = "halo-peaks"
+title = "Halo with peak towers"
+summary = "Halo on the summit plus a slim tower on each lesser peak: a foot of the peak's rock, a stone brick shaft with gold bands and purple glass, a small halo ring at the main halo's height (y 236) joined to it by a spoke bridge on a strut from the shaft, and a shrine with a gold spire. Tops: west shoulder y 279, east subpeak y 269, north shoulder y 261."
+scene = "halo_peaks/halo_peaks.py"
+outputs = [
+  { glob = "out/cloudreach_halo_peaks_iso.png", caption = "From the front-left, labelled, each peak tower with its peak, halo and top" },
+  { glob = "out/cloudreach_halo_peaks_front.png", caption = "Front elevation, world Y on the ruler: the tower halos level with the main halo at y 236" },
+  { glob = "out/cloudreach_halo_peaks_close.png", caption = "The halos and tower tops close up (cut at y 200)" },
+]
+hero = "cloudreach_halo_peaks_iso.png"

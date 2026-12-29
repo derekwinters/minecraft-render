@@ -10,6 +10,8 @@ same, unchanged mountain, each answering a different question: how does the
 city relate to the peak? Driftholm and Needlecrown were picked ("Driftholm
 and Needlecrown are cool try a few variations of those"), so each has three
 variations that change its layout and silhouette, not just its palette.
+Then the three Needlecrown variations were tried again "with towers on each
+mountain peak": the same cities with a tower on each lesser peak.
 Everything is plain Python with `blockrender`, not
 Mason, because Mason has no terrain words of that detail yet.
 
@@ -27,6 +29,9 @@ On `main` the style holds:
 - **Two family sheets** (`driftholm_variations.py`,
   `needlecrown_variations.py`): each original beside its three variations,
   same camera and scale.
+- **Peak-tower versions** of the Needlecrown variations, one module each:
+  `spiralspire_peaks/`, `forkcrown_peaks/`, `halo_peaks/`, on the shared
+  tower foot in `peaktowers.py`, and their sheet `needlecrown_peaks.py`.
 
 ## The four concepts
 
@@ -71,6 +76,30 @@ variation" or "Needlecrown variation". The family sheets are
 `out/_cloudreach_driftholm_variations/` and
 `out/_cloudreach_needlecrown_variations/`). Every module has a `city(M, t)`
 function returning its city World and lowest floor, which the sheets use.
+
+## Peak towers
+
+The towered versions reuse each Needlecrown variation's city unchanged (its
+`build_city`) and add a tower on each of the mountain's lesser peaks: the
+west shoulder (peak y 127), the east subpeak (y 116) and the north shoulder
+(y 101). `peaktowers.py` finds the peaks (`peaks`) and grows each tower's
+foot from the peak's own banded rock (`rock_foot`): a skirt that sheathes the
+peak's narrow tip down to the slope, so the tower lands on the peak rather
+than jutting out over it, then the variation's masonry above.
+
+| Version | Towers | Crown or halo floors (west, east, north) | Tops (west, east, north) | Link to the city |
+|---|---|---|---|---|
+| **Spiralspire with peak towers** | slimmer twisted two-lobed shafts, each with its own spiral road, a crown with a turret and amethyst cap | y 269, 252, 257 | y 283, 266, 271 | a level arched bridge to the needle balcony facing each tower, braced from the tower |
+| **Forkcrown with peak towers** | rock prongs leaning toward the nearest fork crown, a corbel into a small crown with a turret | y 232, 246, 260 | y 249, 263, 277 | a level arched bridge to the nearest fork crown, braced from the prong |
+| **Halo with peak towers** | slim stone brick shafts with gold bands, a small halo, a shrine with a gold spire | y 236 (all, level with the main halo) | y 279, 269, 261 | a level spoke bridge to the main halo, on a strut from the shaft |
+
+Each writes `out/cloudreach_<variation>_peaks_{iso,front,close}.png`; the
+close-ups are cut just below the clouds' headroom, so the towers stand on
+peaks out of frame. The sheet is `out/cloudreach_needlecrown_peaks.png`
+(tiles in `out/_cloudreach_needlecrown_peaks/`), with the original
+Needlecrown as a reference tile. In the front elevations the north shoulder
+tower stands behind the needle. Cloud puffs never overwrite a tower or a
+needle (`clouds` fills around blocks already there).
 
 ### Shared builders (`citykit.py`)
 
@@ -142,6 +171,8 @@ python -m blockrender scenes/cloudreach/compare.py
 python -m blockrender scenes/cloudreach/halo/halo.py              # and the other variations
 python -m blockrender scenes/cloudreach/driftholm_variations.py
 python -m blockrender scenes/cloudreach/needlecrown_variations.py
+python -m blockrender scenes/cloudreach/halo_peaks/halo_peaks.py  # and spiralspire_peaks, forkcrown_peaks
+python -m blockrender scenes/cloudreach/needlecrown_peaks.py
 ```
 
 or the whole style with `python -m blockrender.tools render --style cloudreach`.
