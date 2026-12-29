@@ -128,44 +128,51 @@ def _stairs(block):
     return s if s in PALETTE else block
 
 
-def build_arch(w, x0, x1, h, z, ring, key, springer, teeth):
+def build_arch(w, x0, x1, h, z, ring, key, springer, teeth, side=False):
     """The arch round an opening x0..x1, rows 0..h-1, on the face z
     (castlekit parts.arch): the voussoirs up both jambs and across the top,
     a point of one block (a pair for an even width) over its middle, the
     keystones in the top's middle, springers in its top corners and teeth
-    between them -> the middle columns."""
+    between them -> the middle columns. `side`: a passage through a side
+    wall, the opening along z (x0..x1 its z) on the face x = `z`."""
+    def put(a, y, d, block, **props):
+        w.put(*((d, y, a) if side else (a, y, d)), block, **props)
+    along = 'z' if side else 'x'
     xm = (x0 + x1) // 2
     mid = sorted({xm, x0 + x1 - xm})
     if ring:
         pts = [(x0 - 1, y) for y in range(1, h + 1)] + [(x1 + 1, y) for y in range(1, h + 1)] + \
               [(x, h) for x in range(x0, x1 + 1)] + [(x, h + 1) for x in mid]
         for x, y in pts:
-            w.put(x, y, z, ring)
+            put(x, y, z, ring)
     if key:
         for x in mid:
-            w.put(x, h, z, key)
+            put(x, h, z, key)
     if springer:
         s = _stairs(springer)
         props = (lambda f: {'facing': f, 'half': 'top'}) if s != springer else (lambda f: {})
-        w.put(x0, h - 1, z, s, **props('-x'))
-        w.put(x1, h - 1, z, s, **props('+x'))
+        put(x0, h - 1, z, s, **props('-' + along))
+        put(x1, h - 1, z, s, **props('+' + along))
     if teeth:
         for x in range(x0 + 1, x1):
-            w.put(x, h - 1, z, teeth)
+            put(x, h - 1, z, teeth)
     return mid
 
 
 def arch_faces(w, passage, x0, x1, faces):
     """The passage's arch (its voussoirs, keystones, springers and teeth)
     on each face z in `faces` (z, outward dz), and a torch either side
-    on both faces (`torches either side`) or the front's (`in front`)."""
+    on both faces (`torches either side`) or the front's (`in front`); a
+    passage through a side wall: along z, each face an x."""
     p = passage
+    side = p.side in ('left', 'right')
+    across = 'x' if side else 'z'
     for z, dz in faces:
-        build_arch(w, x0, x1, p.tall, z, p.voussoirs, p.keystones, p.springers, p.teeth)
+        build_arch(w, x0, x1, p.tall, z, p.voussoirs, p.keystones, p.springers, p.teeth, side)
         if p.torches == 'both' or p.torches == 'front' and dz < 0:
-            wall = '+z' if dz < 0 else '-z'
+            wall = ('+' if dz < 0 else '-') + across
             for x in (x0 - 1, x1 + 1):
-                w.put(x, 2, z + dz, 'torch', wall=wall)
+                w.put(*((z + dz, 2, x) if side else (x, 2, z + dz)), 'torch', wall=wall)
 
 
 def build_gatehouse(w, box, g, passage, walls, foot, floor, glass):

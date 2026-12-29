@@ -1,6 +1,1217 @@
-# The tall_tower_house.mason pictures (python -m blockrender.mason build scenes/greymantle/tall-tower-house/tall_tower_house.mason).
-[compare]                      # optional extra: the Python building beside the Mason one
-python = "../mason_compare.py:tall_tower_house"
-label = "Python: crow_stepped (long and short quoins, banners, stair, rooms)"
-gap = 4                       # ESTIMATE (view only): blocks between the two plots
-underground = true
+# The tall tower house's pictures and 3D files
+# (python -m blockrender.mason build scenes/greymantle/tall-tower-house/tall_tower_house.mason.yaml).
+name = "tall"                  # the 3D files' names (out/tall_spec_3d/tall.*)
+title = "Tall tower house"
+# the pictures the module page shows: the switchback stair, then the furnished rooms
+views = ["cutaway", "cutaway_stair", "section_front", "section_side", "stair_plans", "plan_0_groundfloor", "plan_1_storey1", "plan_2_storey2", "plan_3_storey3", "plan_4_garret", "rooms_cutaway", "room_0_groundfloor", "room_1_storey1", "room_2_storey2", "room_3_storey3", "room_4_garret", "rooms_plans", "rooms_plan_0_groundfloor", "rooms_plan_1_storey1", "rooms_plan_2_storey2", "rooms_plan_3_storey3", "rooms_plan_4_garret"]
+exports = ["litematic", "nbt", "html"]
+
+# the file's frame to world X, Y, Z: ward 1's plot (2, 2), its corner X 2672, Z -192, the walking level Y 93
+[placement]
+offset = [2672, 93, -192]
+folder = "tall_spec_3d"
+ground = false                 # the tower and its ground floor only, not the plot's grass
+earth = false
+note = """
+Ward 1, plot (2, 2) (chunk 167, -12): the plot's corner X 2672, Z -192; walking level Y 93, the ground floor Y 91..92."""
+
+[files]                        # the pictures' file names on the module page
+cutaway = "tall_tower_house_cutaway"
+cutaway_stair = "tall_tower_house_cutaway_stair"
+section_front = "tall_tower_house_section_front"
+section_side = "tall_tower_house_section_side"
+stair_plans = "tall_tower_house_plans"
+plan_0_groundfloor = "tall_tower_house_plan_0_groundfloor"
+plan_1_storey1 = "tall_tower_house_plan_1_storey1"
+plan_2_storey2 = "tall_tower_house_plan_2_storey2"
+plan_3_storey3 = "tall_tower_house_plan_3_storey3"
+plan_4_garret = "tall_tower_house_plan_4_garret"
+rooms_cutaway = "tall_tower_house_rooms_cutaway"
+room_0_groundfloor = "tall_tower_house_room_0_groundfloor"
+room_1_storey1 = "tall_tower_house_room_1_storey1"
+room_2_storey2 = "tall_tower_house_room_2_storey2"
+room_3_storey3 = "tall_tower_house_room_3_storey3"
+room_4_garret = "tall_tower_house_room_4_garret"
+rooms_plans = "tall_tower_house_rooms_plans"
+rooms_plan_0_groundfloor = "tall_tower_house_rooms_plan_0_groundfloor"
+rooms_plan_1_storey1 = "tall_tower_house_rooms_plan_1_storey1"
+rooms_plan_2_storey2 = "tall_tower_house_rooms_plan_2_storey2"
+rooms_plan_3_storey3 = "tall_tower_house_rooms_plan_3_storey3"
+rooms_plan_4_garret = "tall_tower_house_rooms_plan_4_garret"
+
+[cuts.cutaway]
+labels = false                 # only the labels below
+camera = "iso front-left"
+clip = {x = [5, ""], z = [9, ""]}
+away = [{x = [6, 7], y = [24, ""], z = [3, 12]}, {x = [4, 5], y = [24, ""], z = [5, 10]}]   # the roof's left slope off, the turrets and the stack kept
+pitch = 22                     # ESTIMATE (view only): low enough to see each landing
+scale = 34                     # ESTIMATE (view only): px per block
+title = "the switchback stair along the back wall, cutaway from the front-left: the left wall, the left roof slope and all but the back 3 rows off"
+
+[cuts.cutaway_stair]
+labels = false                 # only the labels below
+camera = "iso back-right"
+clip = {x = ["", 10], z = ["", 11]}
+pitch = 22                     # ESTIMATE (view only): low enough to see each landing
+scale = 34                     # ESTIMATE (view only): px per block
+title = "the switchback in profile, cutaway from the back-right: the right and back walls off"
+
+[cuts.section_front]
+labels = false                 # only the labels below
+camera = "ortho back"
+clip = {z = [11, 11]}
+scale = 44                     # ESTIMATE (view only): px per block
+title = "section through the back wall lane of the stair, seen from the back (3 treads up off the half-landing, the top one in the floor)"
+
+[cuts.section_side]
+labels = false                 # only the labels below
+camera = "ortho left"
+clip = {x = [9, 10]}
+scale = 44                     # ESTIMATE (view only): px per block
+title = "section through the stair's right end, seen from the left"
+
+[cuts.plan_0_groundfloor]
+labels = false                 # only the labels below
+camera = "ortho top"
+clip = {x = [4, 11], y = [-2, 2], z = [3, 12]}
+scale = 100                     # ESTIMATE (view only): px per block
+title = "plan, ground floor, floor +0 (cut at floor +2), the front at the bottom"
+
+[cuts.plan_1_storey1]
+labels = false                 # only the labels below
+camera = "ortho top"
+clip = {x = [4, 11], y = [4, 8], z = [3, 12]}
+scale = 100                     # ESTIMATE (view only): px per block
+title = "plan, storey 1, floor +6 (cut at floor +2), the front at the bottom"
+
+[cuts.plan_2_storey2]
+labels = false                 # only the labels below
+camera = "ortho top"
+clip = {x = [4, 11], y = [10, 14], z = [3, 12]}
+scale = 100                     # ESTIMATE (view only): px per block
+title = "plan, storey 2, floor +12 (cut at floor +2), the front at the bottom"
+
+[cuts.plan_3_storey3]
+labels = false                 # only the labels below
+camera = "ortho top"
+clip = {x = [3, 12], y = [16, 20], z = [2, 13]}
+scale = 100                     # ESTIMATE (view only): px per block
+title = "plan, storey 3, floor +18 (cut at floor +2), the front at the bottom"
+
+[cuts.plan_4_garret]
+labels = false                 # only the labels below
+camera = "ortho top"
+clip = {x = [3, 12], y = [22, 25], z = [2, 13]}
+scale = 100                     # ESTIMATE (view only): px per block
+title = "plan, garret, floor +24 (cut at floor +1), the front at the bottom"
+
+[cuts.rooms_cutaway]
+labels = false                 # only the labels below
+camera = "iso front-left"
+clip = {x = [5, ""], z = [4, ""]}
+away = [{x = [6, 7], y = [24, ""], z = [3, 12]}, {x = [4, 5], y = [24, ""], z = [5, 10]}]   # the roof's left slope off, the turrets and the stack kept
+pitch = 30                     # ESTIMATE (view only)
+scale = 34                     # ESTIMATE (view only): px per block
+title = "furnished, every floor, cutaway from the front-left: the left and front walls and the left roof slope off"
+
+[cuts.room_0_groundfloor]
+labels = false                 # only the labels below
+camera = "iso front-left"
+clip = {x = [5, 12], y = [-2, 3], z = [4, 13]}
+pitch = 38                     # ESTIMATE (view only)
+scale = 70                     # ESTIMATE (view only): px per block
+title = "ground floor (+0): store, from the front-left: the left and front walls off, cut at floor +3"
+
+[cuts.room_1_storey1]
+labels = false                 # only the labels below
+camera = "iso front-left"
+clip = {x = [5, 12], y = [4, 9], z = [4, 13]}
+pitch = 38                     # ESTIMATE (view only)
+scale = 70                     # ESTIMATE (view only): px per block
+title = "storey 1 (+6): hall, from the front-left: the left and front walls off, cut at floor +3"
+
+[cuts.room_2_storey2]
+labels = false                 # only the labels below
+camera = "iso front-left"
+clip = {x = [5, 12], y = [10, 15], z = [4, 13]}
+pitch = 38                     # ESTIMATE (view only)
+scale = 70                     # ESTIMATE (view only): px per block
+title = "storey 2 (+12): the main bedroom, from the front-left: the left and front walls off, cut at floor +3"
+
+[cuts.room_3_storey3]
+labels = false                 # only the labels below
+camera = "iso front-left"
+clip = {x = [5, 12], y = [16, 19], z = [4, 13]}
+pitch = 38                     # ESTIMATE (view only)
+scale = 70                     # ESTIMATE (view only): px per block
+title = "storey 3 (+18): personal storage, from the front-left: the left and front walls off, cut at floor +1"
+
+[cuts.room_4_garret]
+labels = false                 # only the labels below
+camera = "iso front-left"
+clip = {x = [5, 12], y = [22, 29], z = [4, 13]}
+away = [{x = [6, 7], y = [24, ""], z = [3, 12]}, {x = [4, 5], y = [24, ""], z = [5, 10]}]   # the roof's left slope off, the turrets and the stack kept
+pitch = 38                     # ESTIMATE (view only)
+scale = 70                     # ESTIMATE (view only): px per block
+title = "garret (+24): bunks, from the front-left: the left and front walls off, cut at floor +5"
+
+[cuts.rooms_plan_0_groundfloor]
+labels = false                 # only the labels below
+camera = "ortho top"
+clip = {x = [4, 11], y = [-2, 1], z = [3, 12]}
+scale = 100                     # ESTIMATE (view only): px per block
+title = "plan, ground floor (+0): store (cut at floor +1), the front at the bottom"
+
+[cuts.rooms_plan_1_storey1]
+labels = false                 # only the labels below
+camera = "ortho top"
+clip = {x = [4, 11], y = [4, 7], z = [3, 12]}
+scale = 100                     # ESTIMATE (view only): px per block
+title = "plan, storey 1 (+6): hall (cut at floor +1), the front at the bottom"
+
+[cuts.rooms_plan_2_storey2]
+labels = false                 # only the labels below
+camera = "ortho top"
+clip = {x = [4, 11], y = [10, 13], z = [3, 12]}
+scale = 100                     # ESTIMATE (view only): px per block
+title = "plan, storey 2 (+12): the main bedroom (cut at floor +1), the front at the bottom"
+
+[cuts.rooms_plan_3_storey3]
+labels = false                 # only the labels below
+camera = "ortho top"
+clip = {x = [3, 12], y = [16, 18], z = [2, 13]}
+scale = 100                     # ESTIMATE (view only): px per block
+title = "plan, storey 3 (+18): personal storage (cut at floor +0), the front at the bottom"
+
+[cuts.rooms_plan_4_garret]
+labels = false                 # only the labels below
+camera = "ortho top"
+clip = {x = [3, 12], y = [22, 25], z = [2, 13]}
+scale = 100                     # ESTIMATE (view only): px per block
+title = "plan, garret (+24): bunks (cut at floor +1), the front at the bottom"
+
+[sheets.stair_plans]
+views = ["plan_0_groundfloor", "plan_1_storey1", "plan_2_storey2", "plan_3_storey3", "plan_4_garret"]
+title = "the switchback stair on every floor (the front at the bottom)"
+captions = ["Ground floor, floor +0", "Storey 1, floor +6", "Storey 2, floor +12", "Storey 3, floor +18", "Garret, floor +24"]
+
+[sheets.rooms_plans]
+views = ["rooms_plan_0_groundfloor", "rooms_plan_1_storey1", "rooms_plan_2_storey2", "rooms_plan_3_storey3", "rooms_plan_4_garret"]
+title = "the furnished rooms on every floor (the front at the bottom)"
+captions = ["Ground floor (+0): Store", "Storey 1 (+6): Hall", "Storey 2 (+12): Main bedroom", "Storey 3 (+18): Personal storage / wardrobe", "Garret (+24): Bunks"]
+
+# labels, in the file's frame (the plot's: x from its left edge, z from its front, y from the walking level)
+
+[[labels]]
+text = "Ground floor, floor +0"
+at = [5.5, 0, 9.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Storey 1, floor +6"
+at = [5.5, 6, 9.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Storey 2, floor +12"
+at = [5.5, 12, 9.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Storey 3, floor +18"
+at = [5.5, 18, 9.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Garret, floor +24"
+at = [5.5, 24, 9.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Half-landing, floor +3 (flat turn)"
+at = [10.5, 2.5, 10.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Half-landing, floor +9 (flat turn)"
+at = [10.5, 8.5, 10.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Half-landing, floor +15 (flat turn)"
+at = [10.5, 14.5, 10.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Half-landing, floor +21 (flat turn)"
+at = [10.5, 20.5, 10.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "3 treads up to the right (inner lane)"
+at = [8.5, 13.5, 10.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "3 treads back to the left (back wall lane)"
+at = [8.5, 4.5, 11.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Floor landing: turns into the next flight"
+at = [6.5, 6, 10.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Top tread, flush with the garret floor"
+at = [7.5, 23.5, 11.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Ground floor: smooth stone on stone, 2 thick"
+at = [8.5, -1, 9]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Ground floor, floor +0"
+at = [9.5, 0, 5.5]
+side = "left"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "Storey 1, floor +6"
+at = [9.5, 6, 5.5]
+side = "left"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "Storey 2, floor +12"
+at = [9.5, 12, 5.5]
+side = "left"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "Storey 3, floor +18"
+at = [9.5, 18, 5.5]
+side = "left"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "Garret, floor +24"
+at = [6.5, 24, 10.5]
+side = "left"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "Half-landing, floor +3"
+at = [10.5, 2.5, 11.5]
+side = "right"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "Half-landing, floor +9"
+at = [10.5, 8.5, 11.5]
+side = "right"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "Half-landing, floor +15"
+at = [10.5, 14.5, 11.5]
+side = "right"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "Half-landing, floor +21"
+at = [10.5, 20.5, 11.5]
+side = "right"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "3 treads up to the left, the top one set in the floor"
+at = [7.5, 11.5, 11.5]
+side = "right"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "Top landing in the garret"
+at = [6.5, 24, 11.5]
+side = "right"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "Ground floor: smooth stone on stone, 2 thick"
+at = [7.5, -1, 12]
+side = "right"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "Opening in each floor (5 cells)"
+at = [9.5, 11, 10.5]
+side = "left"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "Guard rail (spruce fence)"
+at = [9.5, 6.7, 9.5]
+side = "left"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "Guard rail (stone brick wall)"
+at = [9.5, 0.7, 9.5]
+side = "left"
+views = ["cutaway_stair"]
+
+[[labels]]
+text = "Ground floor, floor +0"
+at = [5.5, 0, 11.5]
+side = "right"
+views = ["section_front"]
+
+[[labels]]
+text = "Storey 1, floor +6"
+at = [5.5, 5.5, 11.5]
+side = "right"
+views = ["section_front"]
+
+[[labels]]
+text = "Storey 2, floor +12"
+at = [5.5, 11.5, 11.5]
+side = "right"
+views = ["section_front"]
+
+[[labels]]
+text = "Storey 3, floor +18"
+at = [5.5, 17.5, 11.5]
+side = "right"
+views = ["section_front"]
+
+[[labels]]
+text = "Garret, floor +24"
+at = [5.5, 23.5, 11.5]
+side = "right"
+views = ["section_front"]
+
+[[labels]]
+text = "2-block floor (rows +4, +5)"
+at = [5.5, 5, 11.5]
+side = "right"
+views = ["section_front"]
+
+[[labels]]
+text = "Tread up to the left (2nd of 3)"
+at = [8.5, 10.5, 11.5]
+side = "left"
+views = ["section_front"]
+
+[[labels]]
+text = "Top tread (3rd of 3), set in the floor flush with it"
+at = [7.5, 17.5, 11.5]
+side = "left"
+views = ["section_front"]
+
+[[labels]]
+text = "First tread back to the left, off the half-landing"
+at = [9.5, 9.5, 11.5]
+side = "left"
+views = ["section_front"]
+
+[[labels]]
+text = "Half-landing block (flat turn)"
+at = [10.5, 14.5, 11.5]
+side = "left"
+views = ["section_front"]
+
+[[labels]]
+text = "Floor landing (flat turn)"
+at = [6.5, 5.5, 11.5]
+side = "left"
+views = ["section_front"]
+
+[[labels]]
+text = "Opening in the floor"
+at = [10.5, 17, 11.5]
+side = "left"
+views = ["section_front"]
+
+[[labels]]
+text = "Garret floor = top 2 wall rows"
+at = [5.5, 23, 11.5]
+side = "right"
+views = ["section_front"]
+
+[[labels]]
+text = "Ground floor: smooth stone on stone, 2 thick (rows -2, -1)"
+at = [8.5, -1, 11.5]
+side = "left"
+views = ["section_front"]
+
+[[labels]]
+text = "Ground floor, floor +0"
+at = [9, 0, 5.5]
+side = "right"
+views = ["section_side"]
+
+[[labels]]
+text = "Storey 1, floor +6"
+at = [9, 5.5, 5.5]
+side = "right"
+views = ["section_side"]
+
+[[labels]]
+text = "Storey 2, floor +12"
+at = [9, 11.5, 5.5]
+side = "right"
+views = ["section_side"]
+
+[[labels]]
+text = "Storey 3, floor +18"
+at = [9, 17.5, 5.5]
+side = "right"
+views = ["section_side"]
+
+[[labels]]
+text = "Garret, floor +24"
+at = [9, 23.5, 5.5]
+side = "right"
+views = ["section_side"]
+
+[[labels]]
+text = "Last tread up to the right (inner lane)"
+at = [9, 8.5, 10.5]
+side = "left"
+views = ["section_side"]
+
+[[labels]]
+text = "First tread back to the left (back wall lane)"
+at = [9, 15.5, 11.5]
+side = "left"
+views = ["section_side"]
+
+[[labels]]
+text = "Half-landing beyond (flat turn, level with the last tread up)"
+at = [10.5, 2.5, 11.5]
+side = "left"
+views = ["section_side"]
+
+[[labels]]
+text = "Guard rail"
+at = [9.5, 12.7, 9.5]
+side = "right"
+views = ["section_side"]
+
+[[labels]]
+text = "Stair up to the right (3 treads)"
+at = [7.5, 1, 10.5]
+side = "left"
+views = ["plan_0_groundfloor"]
+
+[[labels]]
+text = "Half-landing at +3 (flat turn)"
+at = [10.5, 3, 10.5]
+side = "right"
+views = ["plan_0_groundfloor"]
+
+[[labels]]
+text = "Floor landing (3 cells, the turn is flat)"
+at = [7.5, 0, 11.5]
+side = "left"
+views = ["plan_0_groundfloor"]
+
+[[labels]]
+text = "Guard rail (stone brick wall)"
+at = [10.5, 1, 9.5]
+side = "right"
+views = ["plan_0_groundfloor"]
+
+[[labels]]
+text = "Front door"
+at = [7.5, 1, 3.5]
+side = "left"
+views = ["plan_0_groundfloor"]
+
+[[labels]]
+text = "Ground floor: smooth stone on stone, 2 thick"
+at = [7.5, 0, 7.5]
+side = "left"
+views = ["plan_0_groundfloor"]
+
+[[labels]]
+text = "Stair up to the right (3 treads)"
+at = [7.5, 7, 10.5]
+side = "left"
+views = ["plan_1_storey1"]
+
+[[labels]]
+text = "Half-landing at +9 (flat turn)"
+at = [10.5, 9, 10.5]
+side = "right"
+views = ["plan_1_storey1"]
+
+[[labels]]
+text = "Opening in the floor, stair down"
+at = [9.5, 4, 11.5]
+side = "right"
+views = ["plan_1_storey1"]
+
+[[labels]]
+text = "Top tread of the flight up, flush with the floor"
+at = [7.5, 6, 11.5]
+side = "right"
+views = ["plan_1_storey1"]
+
+[[labels]]
+text = "Floor landing (2 cells, the turn is flat)"
+at = [6.5, 6, 11.5]
+side = "left"
+views = ["plan_1_storey1"]
+
+[[labels]]
+text = "Guard rail (spruce fence)"
+at = [10.5, 7, 9.5]
+side = "right"
+views = ["plan_1_storey1"]
+
+[[labels]]
+text = "Stair up to the right (3 treads)"
+at = [7.5, 13, 10.5]
+side = "left"
+views = ["plan_2_storey2"]
+
+[[labels]]
+text = "Half-landing at +15 (flat turn)"
+at = [10.5, 15, 10.5]
+side = "right"
+views = ["plan_2_storey2"]
+
+[[labels]]
+text = "Opening in the floor, stair down"
+at = [9.5, 10, 11.5]
+side = "right"
+views = ["plan_2_storey2"]
+
+[[labels]]
+text = "Top tread of the flight up, flush with the floor"
+at = [7.5, 12, 11.5]
+side = "right"
+views = ["plan_2_storey2"]
+
+[[labels]]
+text = "Floor landing (2 cells, the turn is flat)"
+at = [6.5, 12, 11.5]
+side = "left"
+views = ["plan_2_storey2"]
+
+[[labels]]
+text = "Guard rail (spruce fence)"
+at = [10.5, 13, 9.5]
+side = "right"
+views = ["plan_2_storey2"]
+
+[[labels]]
+text = "Stair up to the right (3 treads)"
+at = [7.5, 19, 10.5]
+side = "left"
+views = ["plan_3_storey3"]
+
+[[labels]]
+text = "Half-landing at +21 (flat turn)"
+at = [10.5, 21, 10.5]
+side = "right"
+views = ["plan_3_storey3"]
+
+[[labels]]
+text = "Opening in the floor, stair down"
+at = [9.5, 16, 11.5]
+side = "right"
+views = ["plan_3_storey3"]
+
+[[labels]]
+text = "Top tread of the flight up, flush with the floor"
+at = [7.5, 18, 11.5]
+side = "right"
+views = ["plan_3_storey3"]
+
+[[labels]]
+text = "Floor landing (2 cells, the turn is flat)"
+at = [6.5, 18, 11.5]
+side = "left"
+views = ["plan_3_storey3"]
+
+[[labels]]
+text = "Guard rail (spruce fence)"
+at = [10.5, 19, 9.5]
+side = "right"
+views = ["plan_3_storey3"]
+
+[[labels]]
+text = "Opening in the floor, stair down"
+at = [9.5, 22, 10.5]
+side = "right"
+views = ["plan_4_garret"]
+
+[[labels]]
+text = "Top tread of the flight up, flush with the floor"
+at = [7.5, 24, 11.5]
+side = "right"
+views = ["plan_4_garret"]
+
+[[labels]]
+text = "Garret landing (1 cell)"
+at = [6.5, 24, 11.5]
+side = "left"
+views = ["plan_4_garret"]
+
+[[labels]]
+text = "Guard rail (spruce fence)"
+at = [10.5, 25, 9.5]
+side = "right"
+views = ["plan_4_garret"]
+
+[[labels]]
+text = "Chimney stack"
+at = [10.5, 25, 7.5]
+side = "right"
+views = ["plan_4_garret"]
+
+[[labels]]
+text = "Ground floor (+0): Store"
+at = [5, 0, 4]
+side = "right"
+views = ["rooms_cutaway"]
+
+[[labels]]
+text = "Storey 1 (+6): Hall"
+at = [5, 6, 4]
+side = "right"
+views = ["rooms_cutaway"]
+
+[[labels]]
+text = "Storey 2 (+12): Main bedroom"
+at = [5, 12, 4]
+side = "right"
+views = ["rooms_cutaway"]
+
+[[labels]]
+text = "Storey 3 (+18): Personal storage / wardrobe"
+at = [5, 18, 4]
+side = "right"
+views = ["rooms_cutaway"]
+
+[[labels]]
+text = "Garret (+24): Bunks"
+at = [5, 24, 4]
+side = "right"
+views = ["rooms_cutaway"]
+
+[[labels]]
+text = "Cask rack: barrels on their side, 2 high"
+at = [10.5, 1.5, 5]
+side = "left"
+views = ["rooms_cutaway"]
+
+[[labels]]
+text = "Fireplace: 2 campfires under a stone-brick hood"
+at = [10.5, 6.5, 8]
+side = "left"
+views = ["rooms_cutaway"]
+
+[[labels]]
+text = "Red bed (sleeping sets the respawn point)"
+at = [6, 12.5, 7.5]
+side = "left"
+views = ["rooms_cutaway"]
+
+[[labels]]
+text = "Double chest, 2 high (moved to the front wall), labels"
+at = [8, 19.5, 4.5]
+side = "left"
+views = ["rooms_cutaway"]
+
+[[labels]]
+text = "Bunks, heads to the left eave (3 beds)"
+at = [6, 24.5, 6.5]
+side = "left"
+views = ["rooms_cutaway"]
+
+[[labels]]
+text = "Cask rack: barrels on their side, 2 high"
+at = [10.5, 1.5, 5]
+side = "auto"
+views = ["room_0_groundfloor"]
+
+[[labels]]
+text = "Upright barrels"
+at = [5.5, 0.5, 5]
+side = "auto"
+views = ["room_0_groundfloor"]
+
+[[labels]]
+text = "Double chest"
+at = [5.5, 0.5, 8]
+side = "auto"
+views = ["room_0_groundfloor"]
+
+[[labels]]
+text = "Hay bales"
+at = [10.5, 0.5, 8]
+side = "auto"
+views = ["room_0_groundfloor"]
+
+[[labels]]
+text = "Stair foot (landing)"
+at = [6.5, 0, 10.5]
+side = "auto"
+views = ["room_0_groundfloor"]
+
+[[labels]]
+text = "Long table (spruce slabs)"
+at = [7.5, 6.5, 6.5]
+side = "auto"
+views = ["room_1_storey1"]
+
+[[labels]]
+text = "Benches either side"
+at = [6.5, 6.5, 6.5]
+side = "auto"
+views = ["room_1_storey1"]
+
+[[labels]]
+text = "Lord's seat at the head of the table"
+at = [7.5, 6.5, 4.5]
+side = "auto"
+views = ["room_1_storey1"]
+
+[[labels]]
+text = "Candles on the table"
+at = [7.5, 7.5, 5.5]
+side = "auto"
+views = ["room_1_storey1"]
+
+[[labels]]
+text = "Red runner"
+at = [9.5, 6.5, 6.5]
+side = "auto"
+views = ["room_1_storey1"]
+
+[[labels]]
+text = "Sideboard: chest + barrel, candle"
+at = [10.5, 6.5, 5.5]
+side = "auto"
+views = ["room_1_storey1"]
+
+[[labels]]
+text = "Fireplace: 2 campfires under a stone-brick hood"
+at = [10.5, 6.5, 8]
+side = "auto"
+views = ["room_1_storey1"]
+
+[[labels]]
+text = "Lanterns"
+at = [7.5, 9.5, 6.5]
+side = "auto"
+views = ["room_1_storey1"]
+
+[[labels]]
+text = "Stair landing, up and down"
+at = [6.5, 6, 10.5]
+side = "auto"
+views = ["room_1_storey1"]
+
+[[labels]]
+text = "Red bed (sleeping sets the respawn point)"
+at = [6, 12.5, 7.5]
+side = "auto"
+views = ["room_2_storey2"]
+
+[[labels]]
+text = "Night stands (barrels) + candles"
+at = [5.5, 12.5, 6.5]
+side = "auto"
+views = ["room_2_storey2"]
+
+[[labels]]
+text = "Red banner over the bed"
+at = [5.5, 15.5, 7.5]
+side = "auto"
+views = ["room_2_storey2"]
+
+[[labels]]
+text = "Clothes chest"
+at = [5.5, 12.5, 9.5]
+side = "auto"
+views = ["room_2_storey2"]
+
+[[labels]]
+text = "Rug (red carpet)"
+at = [8, 12.5, 7.5]
+side = "right"
+views = ["room_2_storey2"]
+
+[[labels]]
+text = "Writing desk + candle"
+at = [8, 12.5, 4.5]
+side = "auto"
+views = ["room_2_storey2"]
+
+[[labels]]
+text = "Chair"
+at = [8.5, 12.5, 5.5]
+side = "right"
+views = ["room_2_storey2"]
+
+[[labels]]
+text = "Lectern (journal)"
+at = [9.5, 12.5, 4.5]
+side = "auto"
+views = ["room_2_storey2"]
+
+[[labels]]
+text = "Blanket barrel"
+at = [10.5, 12.5, 5.5]
+side = "auto"
+views = ["room_2_storey2"]
+
+[[labels]]
+text = "Fireplace: campfire under a stone-brick hood"
+at = [10.5, 12.5, 4.5]
+side = "auto"
+views = ["room_2_storey2"]
+
+[[labels]]
+text = "Wardrobe, moved to the right wall: planks + open trapdoors"
+at = [10.5, 13.5, 8]
+side = "auto"
+views = ["room_2_storey2"]
+
+[[labels]]
+text = "Stair landing, up and down"
+at = [6.5, 12, 10.5]
+side = "auto"
+views = ["room_2_storey2"]
+
+[[labels]]
+text = "Double chest, 2 high, item-frame labels"
+at = [5.5, 19.5, 8]
+side = "auto"
+views = ["room_3_storey3"]
+
+[[labels]]
+text = "Double chest, 2 high (moved to the front wall), labels"
+at = [8, 19.5, 4.5]
+side = "right"
+views = ["room_3_storey3"]
+
+[[labels]]
+text = "Barrels under the windows"
+at = [5.5, 18.5, 6.5]
+side = "auto"
+views = ["room_3_storey3"]
+
+[[labels]]
+text = "Crafting table"
+at = [6.5, 18.5, 4.5]
+side = "auto"
+views = ["room_3_storey3"]
+
+[[labels]]
+text = "Shulker-box shelf (air above for the lids)"
+at = [10.5, 18.5, 6]
+side = "auto"
+views = ["room_3_storey3"]
+
+[[labels]]
+text = "Barrel row, 2 high (moved to the right wall), labels"
+at = [10.5, 19.5, 8]
+side = "auto"
+views = ["room_3_storey3"]
+
+[[labels]]
+text = "Ender chest"
+at = [7.5, 18.5, 8.5]
+side = "auto"
+views = ["room_3_storey3"]
+
+[[labels]]
+text = "Corner nooks under the turret corbels: a barrel each"
+at = [5.5, 18.5, 4.5]
+side = "auto"
+views = ["room_3_storey3"]
+
+[[labels]]
+text = "Stair landing, up and down"
+at = [6.5, 18, 10.5]
+side = "auto"
+views = ["room_3_storey3"]
+
+[[labels]]
+text = "Bunks, heads to the left eave (3 beds)"
+at = [6, 24.5, 6.5]
+side = "auto"
+views = ["room_4_garret"]
+
+[[labels]]
+text = "Hay bales"
+at = [10.5, 24.5, 6]
+side = "auto"
+views = ["room_4_garret"]
+
+[[labels]]
+text = "Chests"
+at = [6.5, 24.5, 4.5]
+side = "auto"
+views = ["room_4_garret"]
+
+[[labels]]
+text = "Lantern under the ridge"
+at = [7.5, 29.5, 7.5]
+side = "auto"
+views = ["room_4_garret"]
+
+[[labels]]
+text = "Stair landing (garret)"
+at = [6.5, 24, 11.5]
+side = "auto"
+views = ["room_4_garret"]
+
+[[labels]]
+text = "Cask rack: barrels on their side, 2 high"
+at = [10.5, 1.5, 5]
+side = "auto"
+views = ["rooms_plan_0_groundfloor"]
+
+[[labels]]
+text = "Upright barrels"
+at = [5.5, 0.5, 5]
+side = "auto"
+views = ["rooms_plan_0_groundfloor"]
+
+[[labels]]
+text = "Double chest"
+at = [5.5, 0.5, 8]
+side = "auto"
+views = ["rooms_plan_0_groundfloor"]
+
+[[labels]]
+text = "Hay bales"
+at = [10.5, 0.5, 8]
+side = "auto"
+views = ["rooms_plan_0_groundfloor"]
+
+[[labels]]
+text = "Stair foot (landing)"
+at = [6.5, 0, 10.5]
+side = "auto"
+views = ["rooms_plan_0_groundfloor"]
+
+[[labels]]
+text = "Front door"
+at = [8, 1, 3.5]
+side = "auto"
+views = ["rooms_plan_0_groundfloor"]
+
+[[labels]]
+text = "Long table (spruce slabs)"
+at = [7.5, 6.5, 6.5]
+side = "auto"
+views = ["rooms_plan_1_storey1"]
+
+[[labels]]
+text = "Benches either side"
+at = [6.5, 6.5, 6.5]
+side = "auto"
+views = ["rooms_plan_1_storey1"]
+
+[[labels]]
+text = "Lord's seat at the head of the table"
+at = [7.5, 6.5, 4.5]
+side = "auto"
+views = ["rooms_plan_1_storey1"]
+
+[[labels]]
+text = "Candles on the table"
+at = [7.5, 7.5, 5.5]
+side = "auto"
+views = ["rooms_plan_1_storey1"]
+
+[[labels]]
+text = "Red runner"
+at = [9.5, 6.5, 6.5]
+side = "auto"
+views = ["rooms_plan_1_storey1"]
+
+[[labels]]
+text = "Sideboard: chest + barrel, candle"
+at = [10.5, 6.5, 5.5]
+side = "auto"
+views = ["rooms_plan_1_storey1"]
+
+[[labels]]
+text = "Fireplace: 2 campfires under a stone-brick hood"
+at = [10.5, 6.5, 8]
+side = "auto"
+views = ["rooms_plan_1_storey1"]
+
+[[labels]]
+text = "Stair landing, up and down"
+at = [6.5, 6, 10.5]
+side = "auto"
+views = ["rooms_plan_1_storey1"]
+
+[[labels]]
+text = "Red bed (sleeping sets the respawn point)"
+at = [6, 12.5, 7.5]
+side = "auto"
+views = ["rooms_plan_2_storey2"]
+
+[[labels]]
+text = "Night stands (barrels) + candles"
+at = [5.5, 12.5, 6.5]
+side = "auto"
+views = ["rooms_plan_2_storey2"]
+
+[[labels]]
+text = "Clothes chest"
+at = [5.5, 12.5, 9.5]
+side = "auto"
+views = ["rooms_plan_2_storey2"]
+
+[[labels]]
+text = "Rug (red carpet)"
+at = [8, 12.5, 7.5]
+side = "right"
+views = ["rooms_plan_2_storey2"]
+
+[[labels]]
+text = "Writing desk + candle"
+at = [8, 12.5, 4.5]
+side = "auto"
+views = ["rooms_plan_2_storey2"]
+
+[[labels]]
+text = "Chair"
+at = [8.5, 12.5, 5.5]
+side = "right"
+views = ["rooms_plan_2_storey2"]
+
+[[labels]]
+text = "Lectern (journal)"
+at = [9.5, 12.5, 4.5]
+side = "auto"
+views = ["rooms_plan_2_storey2"]
+
+[[labels]]
+text = "Blanket barrel"
+at = [10.5, 12.5, 5.5]
+side = "auto"
+views = ["rooms_plan_2_storey2"]
+
+[[labels]]
+text = "Fireplace: campfire under a stone-brick hood"
+at = [10.5, 12.5, 4.5]
+side = "auto"
+views = ["rooms_plan_2_storey2"]
+
+[[labels]]
+text = "Wardrobe, moved to the right wall: planks + open trapdoors"
+at = [10.5, 13.5, 8]
+side = "auto"
+views = ["rooms_plan_2_storey2"]
+
+[[labels]]
+text = "Stair landing, up and down"
+at = [6.5, 12, 10.5]
+side = "auto"
+views = ["rooms_plan_2_storey2"]
+
+[[labels]]
+text = "Double chest, 2 high, item-frame labels"
+at = [5.5, 19.5, 8]
+side = "auto"
+views = ["rooms_plan_3_storey3"]
+
+[[labels]]
+text = "Double chest, 2 high (moved to the front wall), labels"
+at = [8, 19.5, 4.5]
+side = "right"
+views = ["rooms_plan_3_storey3"]
+
+[[labels]]
+text = "Barrels under the windows"
+at = [5.5, 18.5, 6.5]
+side = "auto"
+views = ["rooms_plan_3_storey3"]
+
+[[labels]]
+text = "Crafting table"
+at = [6.5, 18.5, 4.5]
+side = "auto"
+views = ["rooms_plan_3_storey3"]
+
+[[labels]]
+text = "Shulker-box shelf (air above for the lids)"
+at = [10.5, 18.5, 6]
+side = "auto"
+views = ["rooms_plan_3_storey3"]
+
+[[labels]]
+text = "Barrel row, 2 high (moved to the right wall), labels"
+at = [10.5, 19.5, 8]
+side = "auto"
+views = ["rooms_plan_3_storey3"]
+
+[[labels]]
+text = "Ender chest"
+at = [7.5, 18.5, 8.5]
+side = "auto"
+views = ["rooms_plan_3_storey3"]
+
+[[labels]]
+text = "Corner nooks under the turret corbels: a barrel each"
+at = [5.5, 18.5, 4.5]
+side = "auto"
+views = ["rooms_plan_3_storey3"]
+
+[[labels]]
+text = "Stair landing, up and down"
+at = [6.5, 18, 10.5]
+side = "auto"
+views = ["rooms_plan_3_storey3"]
+
+[[labels]]
+text = "Bunks, heads to the left eave (3 beds)"
+at = [6, 24.5, 6.5]
+side = "auto"
+views = ["rooms_plan_4_garret"]
+
+[[labels]]
+text = "Hay bales"
+at = [10.5, 24.5, 6]
+side = "auto"
+views = ["rooms_plan_4_garret"]
+
+[[labels]]
+text = "Chests"
+at = [6.5, 24.5, 4.5]
+side = "auto"
+views = ["rooms_plan_4_garret"]
+
+[[labels]]
+text = "Stair landing (garret)"
+at = [6.5, 24, 11.5]
+side = "auto"
+views = ["rooms_plan_4_garret"]

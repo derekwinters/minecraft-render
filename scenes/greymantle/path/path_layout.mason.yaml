@@ -1,0 +1,22 @@
+# How the path's curves are laid, in marker blocks on flat grass: yellow
+# the centreline (a block at a time, a 45-degree run a staircase), white
+# the rest of the 3-wide walk, red the edge rows (the outermost block
+# either side across the step, and the outer ring of the 5 x 5 square
+# round a corner waypoint); walk wins where they overlap. The path's main
+# route and the crossing's two branches (cut short at the site's edge), as in
+# path.mason.yaml. Drawn only in the path's curve_layout sheet. Places
+# are in game; the site's corner is in-game x -5, z -7.
+theme: greymantle
+site: 28x34 blocks                   # in-game x -5..22, z -7..26
+
+buildings:
+  - name: house
+    path network:
+      wide: 5
+      walk: 3
+      stage: markers
+      corner: {x: -5, z: -7}
+    route:
+      - through: [2 24, 2 4, 8 -2, 22 -2]
+      - through: [2 16, -5 16]
+      - through: [2 16, 12 16, 18 22]

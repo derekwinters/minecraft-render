@@ -76,7 +76,7 @@ between two corner towers, keeping their door lanes clear.
 ## Room programmes
 
 ### Tower layouts (from interiors.py)
-- **Tall**: newel stair in the back-right corner (`ix` 3..5, `iz` 5..7, newel (4, 6)) in these fit-outs; the ward's tall tower house module has a 2 x 5 switchback along the back wall instead (`ix` 1..5, `iz` 6..7, turning only on flat landings: `buildings/tall_tower_house.json` `stair`, INTERIORS.md), so the ward module carries its own versions of the bedroom and the storage room (below, "In the ward module"); chimney breast (5, 3..4) on the +x wall, hearth cells (4, 3..4); guard rails (2, 6..7); windows at `iz` 2 and 5 on the side walls and `ix` 1 and 4 front and back (floor +1..+2). Turret closets (fl, fr, bl) on the +18 storey, reached by steps at (0, 0), (5, 0), (0, 7).
+- **Tall**: newel stair in the back-right corner (`ix` 3..5, `iz` 5..7, newel (4, 6)) in these fit-outs; the ward's tall tower house module has a 2 x 5 switchback along the back wall instead (`ix` 1..5, `iz` 6..7, turning only on flat landings: `tall-tower-house/tall_tower_house.mason.yaml`, its README), so the ward module carries its own versions of the bedroom and the storage room (below, "In the ward module"); chimney breast (5, 3..4) on the +x wall, hearth cells (4, 3..4); guard rails (2, 6..7); windows at `iz` 2 and 5 on the side walls and `ix` 1 and 4 front and back (floor +1..+2). Turret closets (fl, fr, bl) on the +18 storey, reached by steps at (0, 0), (5, 0), (0, 7).
 - **Short**: newel stair in the front-left corner (`ix` 0..2, `iz` 0..2, newel (1, 1)), clear of the breast; chimney breast (5, 2..3), hearth cells (4, 2..3); windows at 1 and 4 on every wall. +6: landing (2, 2), exits (3, 2) and (2, 3); rails (0..1, 3) and (3, 0). +12: landing (0, 2), exit (0, 3); rails (3, 0..2) and (2, 3). Turret closets (fr, bl only) on the +12 storey, steps at (5, 0) and (0, 5).
 
 ### Main bedroom (tall tower, +12)
@@ -91,8 +91,8 @@ The stair lands on (4..5, 5).
 - Writing desk: dark oak top slabs at (2..3, 0) with a candle; chair (dark oak stairs) at (3, 1).
 - Lectern (journal) at (4, 0). Lantern hung over (2, 3).
 
-In the ward module (`buildings/tall_tower_house.json` `fit_out`, `castlekit/fitouts.py`
-TALL_SWITCHBACK; INTERIORS.md "The ward's tall tower house rooms"): the switchback lands
+In the ward module (the furniture lines of `tall-tower-house/tall_tower_house.mason.yaml`;
+its README's "Rooms"): the switchback lands
 on (1, 7) (1, 6) and the way off is (1, 5), (0, 6), (0, 7), so the wardrobe moves to the
 east (+x) wall: spruce planks 2 high at (5, 3..4) with open trapdoors in (4, 3..4). The
 shell has no chimney breast inside: the fire is a campfire in the north-east corner (5, 0)

@@ -132,9 +132,9 @@ class Settings(unittest.TestCase):
         self.assertEqual((s.name, s.title, s.views), ('mason_step11b_shed_roof', 'Mason step 11b: shed roof', 'all'))
         t = settings(os.path.join(STEPS, 'theme01_greymantle.mason'))
         self.assertEqual(t.focus, 'theme')
-        g = settings(os.path.join(GREY, 'path', 'path.mason'))
-        self.assertEqual((g.name, g.title), ('path_mason', 'Path in Mason (path.mason)'))
-        self.assertTrue(g.compare['python'].endswith('mason_compare.py:path'))
+        g = settings(os.path.join(GREY, 'path', 'path.mason.yaml'))
+        self.assertEqual((g.name, g.title, g.rulers), ('path_finished', 'Greymantle path, 5 wide', 'in game'))
+        self.assertEqual(g.sheets['stages']['views'][0], 'path_dirt.variant.toml:stage_tile')
 
     def test_defaults_with_no_sidecar(self):
         with tempfile.TemporaryDirectory() as d:
@@ -166,7 +166,7 @@ class YamlFiles(unittest.TestCase):
 
     def test_twins_build_the_same_blocks(self):
         for base in (os.path.join(STEPS, 'step83_open_to_the_house'),
-                     os.path.join(GREY, 'tall-tower-house', 'tall_tower_house')):
+                     os.path.join(GREY, 'bakery', 'bakery')):
             with self.subTest(base):
                 a, b = load(base + '.mason'), load(base + '.mason.yaml')
                 self.assertEqual(sorted((k, v.name) for k, v in a.world.items()),

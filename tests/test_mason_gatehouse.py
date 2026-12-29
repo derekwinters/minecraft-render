@@ -42,6 +42,15 @@ class MasonGatehouse(unittest.TestCase):
         self.assertEqual(plain(blocks(w)), plain(blocks(kw)))
         self.assertTrue(info['gatehouse']['mason'].endswith('gatehouse_plain_arch.mason.yaml'))
 
+    def test_the_curtain_stubs_are_the_mason_stub(self):
+        # gatehouse_curtain_stub.mason.yaml either side (its walk at g + 6); beside the
+        # plain arch, a wall 7 tall, its variant with the walk at g + 7
+        wd = Ward('v10_ward')
+        for form, n, top in ((None, 378, 17), ('plain_arch', 426, 18)):
+            w, own, _, _ = wd.build(ids=['gatehouse'], forms={'gatehouse': form} if form else None, stubs=6)
+            self.assertEqual(len(own['curtain']), n, form)
+            self.assertEqual(max(y for _, y, _ in own['curtain']), top, form)
+
     def test_the_file(self):
         b = compile_file(os.path.join(KIT, 'gatehouse.mason.yaml'))
         g = b.gatehouse

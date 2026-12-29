@@ -26,6 +26,7 @@ from blockrender.mason import compile_file             # noqa: E402
 from castlekit import Ward                             # noqa: E402
 from castlekit import handed as H                      # noqa: E402
 from castlekit.handed import L                         # noqa: E402  label points mirrored
+import ward_plan_top as WP                             # noqa: E402  the court's basin
 
 OUT = 'out'
 WARD = 'v10_ward'
@@ -53,7 +54,7 @@ def main():
     sp = infos['stable']['point']           # the stable's Mason file (blocks: frame, from the range's corner) -> ward
     mp = lambda x, y, z: wd.module_point('stonemason', x, y, z)  # noqa: E731
     plots = lambda b: ' + '.join(str(tuple(q)) for q in wd.placements[b]['plots'])   # noqa: E731
-    fb = infos['court']['fountain']                             # court frame
+    fb = WP.court_fountain()                                    # court frame (gate_court.mason.yaml)
     fpt = wd.module_point('court', (fb[0] + fb[1] + 1) / 2, 1.0, (fb[2] + fb[3] + 1) / 2)
     lh = infos['lava_house']['at']
     gx0, gx1, gz0, gz1 = wd.module_box('court')

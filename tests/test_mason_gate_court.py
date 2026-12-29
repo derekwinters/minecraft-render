@@ -1,13 +1,9 @@
-"""The gate court written in Mason (scenes/greymantle/gate_court.mason): its
-fountain variant (castlekit/forms/court_gate.py with
-buildings/gate_court.json), which is not changed.
-
-Shared blocks in the plot's frame, the ground left out but the basin's
-floor: of the Python court's 60 blocks, 53 are where Mason has one too
-(Mason 54 in all; 0.87 of the two together), 45 the same block. Its
-lantern posts, basin and store patches land cell for cell; not written:
-the hitching rail (3 fences), the stores' stacks 2 high in the Python's
-own pattern (Mason's go in turn), the basin's stone floor and weathering.
+"""The gate court in Mason (scenes/greymantle/gate_court.mason.yaml): a
+yard on its own, the court behind the gatehouse with its courtyard
+fountain, stamped by ward 1 on plot (2, 0). Every block of the module,
+the ward's pad under it included, comes from the file: 100 blocks over the
+pad, the route, lantern posts, basin, stores laid cell by cell (`rows`)
+and the hitching rail.
 
     python -m pytest -q tests/test_mason_gate_court.py
 """
@@ -18,49 +14,58 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 KIT = os.path.join(ROOT, 'scenes', 'greymantle')
+FILE = os.path.join(KIT, 'gate_court.mason.yaml')
 sys.path.insert(0, ROOT)
-sys.path.insert(0, KIT)
 
-from castlekit import Ward                               # noqa: E402
-from blockrender.mason import compile_file              # noqa: E402
+from blockrender.mason import compile_file, compile_text, MasonError   # noqa: E402
 
 
 class MasonGateCourt(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.b = compile_file(os.path.join(KIT, 'gate_court.mason'))
-        wd = Ward('v10_ward')
-        w, own, _, blds = wd.build(ids=['court'])
-        cls.m = blds['court'].m
-        xs, ys, zs = zip(*own['court'])
-        fx0, _, fz0, _ = cls.m['fountain']                 # the plot frame from the basin's corner
-        ox, oz = min(x for x, y, z in own['court'] if w.blocks[(x, y, z)].name == 'water') - fx0 - 1, \
-            min(z for x, y, z in own['court'] if w.blocks[(x, y, z)].name == 'water') - fz0 - 1
-        oy = min(ys) + 1
-        cls.py = {(x - ox, y - oy, z - oz): w.blocks[(x, y, z)].name for x, y, z in own['court']}
+        cls.b = compile_file(FILE)
+        cls.w = cls.b.world
+
+    def name(self, x, y, z):
+        b = self.w.get(x, y, z)
+        return b.name if b else None
 
     def test_the_posts(self):
-        posts = next(t for t in self.b.yard_things if hasattr(t, 'xs'))
-        self.assertEqual(sorted(posts.cells), sorted(tuple(p) for p in self.m['posts']))
-        for x, z in posts.cells:
-            self.assertEqual(self.py[(x, 2, z)], 'lantern')
+        for x in (3, 12):
+            for z in (5, 12):
+                self.assertEqual(self.name(x, 2, z), 'lantern')
+
+    def test_the_route(self):
+        for x in range(6, 10):
+            self.assertEqual(self.name(x, -1, 3), 'grass_block')          # from behind the gatehouse
+            for z in range(4, 14):
+                self.assertEqual(self.name(x, -1, z), 'dirt_path')
+                self.assertIsNone(self.name(x, 0, z))
 
     def test_the_fountain(self):
-        f = next(t for t in self.b.yard_things if hasattr(t, 'water'))
-        self.assertEqual((f.x, f.x + f.wide - 1, f.z, f.z + f.deep - 1), tuple(self.m['fountain']))
-        self.assertEqual({(x, z) for (x, y, z), n in self.py.items() if n == 'water'}, set(f.water))
-        self.assertEqual(self.b.world.get(f.x, 1, f.z).name, 'polished_diorite_slab')
+        self.assertEqual(self.name(10, 1, 6), 'polished_diorite_slab')
+        for x, z in ((11, 7), (12, 8)):
+            self.assertEqual(self.name(x, 0, z), 'water')
+            self.assertEqual(self.name(x, -1, z), 'stone')                # its floor
 
-    def test_the_stores(self):
-        stores = [t for t in self.b.yard_things if hasattr(t, 'blocks')]
-        self.assertEqual([(s.x, s.z) for s in stores], [tuple(s[:2]) for s in self.m['stores']])
-        python = {(x, z) for (x, y, z), n in self.py.items() if n in ('barrel', 'hay_block') and y == 0}
-        mine = {c for s in stores for c in s.cells}
-        self.assertTrue(python <= mine)
+    def test_the_stores_cell_by_cell(self):
+        got = {(x, y, z): self.name(x, y, z) for x in range(2, 4) for y in (0, 1) for z in range(8, 11)}
+        self.assertEqual(got[(2, 0, 8)], 'barrel')
+        self.assertEqual(got[(2, 1, 8)], 'barrel')                         # b2: two high
+        self.assertEqual(got[(3, 0, 8)], 'hay_block')
+        self.assertIsNone(got[(3, 0, 10)])                                 # -: nothing
+        self.assertEqual((self.name(13, 1, 11), self.name(12, 1, 11)), ('hay_block', None))
 
-    def test_shared_cells(self):
-        m = {k for k, v in self.b.world.items() if k[1] >= 0 or (k[1] == -1 and k in self.py)}
-        self.assertGreater(len(m & set(self.py)) / len(m | set(self.py)), 0.8)
+    def test_the_hitching_rail(self):
+        self.assertEqual({self.name(x, 0, 13) for x in (3, 4, 5)}, {'oak_fence'})
+
+    def test_stores_words(self):
+        head = 'site: 1x1 chunks\nyard: grass\n'
+        b = compile_text(head + 'stores: 2 from left, 8 from front, rows b2 h, h -\n')
+        self.assertEqual(b.world.get(2, 1, 8).name, 'barrel')
+        self.assertIsNone(b.world.get(3, 0, 9))
+        with self.assertRaises(MasonError):
+            compile_text(head + 'stores: 2 from left, 8 from front, rows b2 x\n')
 
 
 if __name__ == '__main__':

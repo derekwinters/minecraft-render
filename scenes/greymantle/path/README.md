@@ -26,10 +26,19 @@ cobblestone + torches, and the full build with the lantern posts (below).
 The renders show one **showcase layout**: a demonstration of every part,
 not a site. It has the gate stairs and the landing, a straight run, a 4-way
 crossing, a 45° bend, a smooth 90° curve, a climb over a mound and back
-down, a T junction, and the final bridge's short span (one 17-clear arch
-between buttresses on the 20s, 41 long). The bridge is built by its own
-builder (`arch_kit.build`, in grid mode with its west bank-end post on x 50),
-unchanged, then moved into place, and the path carries on past the far bank.
+down, a T junction, and the bridge's short span (one 17-clear arch
+between buttresses on the 20s, 41 long). The bridge is the stone arch
+bridge's own Mason words (`path_bridge.mason.yaml`, its bank ends on x 50 and
+90), stamped in place, and the path carries on past the far bank.
+
+The path is written in Mason: `path.mason.yaml`, a `path network:` building
+(see "Toward greymantle: the path" in `docs/tools/mason.md`), whose lines
+are the numbers below: its routes, junctions, landing, walk mix, posts,
+mound and hill, river, gate stub and the stamped bridge.
+`path_dirt.variant.toml` and `path_cobblestone.variant.toml` are stages 1
+and 2 (the same file, its `path network:` line saying `rough dirt path` or
+`rough cobblestone`), and `path_layout.mason.yaml` the curve plan in marker
+blocks.
 The layout's coordinates are world coordinates for the post rule: posts
 stand where the in-game x or z ends in 0.
 
@@ -119,18 +128,17 @@ showcase.
 | Edge row inlays | chiseled stone bricks on lines ending in 5 | USER |
 | Walk | randomised chevron: a hashed per-block mix, bands 2 long, no 3 of one block or 4 of one look in a row | USER (chevron, more random, no straight lines); band length, weights and the look rule ESTIMATE |
 | Light posts | where the path crosses an in-game x or z ending in 0 | USER (from PR 108); the bridge's lantern posts are on the same 0-lines |
-| Post | 1 stone brick, 2 stone-brick walls, lantern (lantern at walking level + 3; the bridge's bank-end posts are now this same post) | matched to bridge PR 114 (its grid lantern post, `LANTERN_POST_BODY` 1, `LANTERN_POST_TOP_N` 2 of `LANTERN_POST_TOP`), laid by its `_lantern_post` |
-| Posts per line | a pair, one on each edge row | matched to bridge PR 114 (lantern posts on both faces); `POST_PAIRS = False` alternates sides by the tens digit |
+| Post | 1 stone brick, 2 stone-brick walls, lantern (lantern at walking level + 3; the bridge's bank-end posts are now this same post) | matched to bridge PR 114 (its grid lantern post); `path posts: stone bricks body, stone brick wall shaft 2 high` |
+| Posts per line | a pair, one on each edge row | matched to bridge PR 114 (lantern posts on both faces); without `in pairs` the sides alternate by the tens digit |
 | No line post near another post or a bridge end post | within 2 blocks | ESTIMATE |
 | No line post near a junction | within 4 of its centre | ESTIMATE |
 | Castle gate and gate stairs | 4 wide | USER |
 | Hill height (stairs) | 6 | ESTIMATE (only drawn) |
 | Landing pad | 7 x 5 (the path's 5 columns plus an edge row each side) | ESTIMATE |
 | Steepest slope | 1 up per 2 along | ESTIMATE (rule) |
-| Bridge | The stone arch bridge's short span (castle-wall body, 20-block bays, the drawn arch, 5 wide flush), as built by its kit in grid mode, west bank-end post on x 50 | USER (PR 114); x 50 ESTIMATE (any odd 10-line) |
+| Bridge | The stone arch bridge's short span (castle-wall body, 20-block bays, the drawn arch, 5 wide flush), `path_bridge.mason.yaml`, west bank-end post on x 50 | USER (PR 114); x 50 ESTIMATE (any odd 10-line) |
 
-The constants are at the top of `path_kit.py` (rules, materials) and
-`path.py` (layout).
+Each number is on a line of `path.mason.yaml`, with its source in a note.
 
 ## The stages
 
@@ -206,8 +214,7 @@ The stone arch bridge's grid lantern post, which is the castle wall's
 lantern post (PR 114, PR 129), standing on an edge row as the bridge's stands
 on its deck face row: one stone brick (weathered), two stone-brick wall
 blocks, then the lantern on top, at walking level + 3 (level with the
-bridge's bank-end lanterns). The path lays it with the bridge's own
-`arch_kit._lantern_post`, so the two cannot drift apart. The two wall blocks
+bridge's bank-end lanterns); the `path posts:` line says it. The two wall blocks
 are a lone post shaft: posts never stand next to each other, so they never
 join into a railing. Junction and landing posts are the same post.
 
@@ -216,7 +223,7 @@ runs, z for north-south runs), walk across from the centreline along that
 line to each edge row and put a post there: a pair, as the bridge has a
 lantern post on both faces at every x ending in 0. Junction and landing
 posts come first; a line post is skipped within 4 of a junction centre and
-within 2 of another post or a bridge bank-end post. `POST_PAIRS = False`
+within 2 of another post or a bridge bank-end post. Leaving out `in pairs`
 puts one post per line instead: even tens on the -z (north) or -x (west)
 edge row, odd tens on the +z or +x one.
 
@@ -228,15 +235,14 @@ cross the same line).
 
 ## Edge options
 
-The edge-options sheet (the edge row in stone bricks, polished diorite or
-deepslate bricks) is not rendered: the path has
-weathered stone-brick edge rows with chiseled inlays, which are the
-finished stage's edge. The option stays in the kit for later:
-`build(..., edge='stone' | 'diorite' | 'deepslate')` (`path_kit.EDGES`).
+The edge rows are weathered stone bricks with chiseled inlays. Another
+edge block (polished diorite, deepslate bricks) is the `edges:` part of the
+`path network:` line.
 
 ## Renders
 
-`python -m blockrender scenes/greymantle/path/path.py` writes to `out/`:
+`python -m blockrender.mason build scenes/greymantle/path/path.mason.yaml` writes to `out/`
+(the sheets' tiles under `out/_path_<sheet>/`):
 
 - `path_finished_iso.png`, `path_finished_plan.png`: the showcase, finished.
 - `path_finished_closeup.png`: a straight stretch close up, so the walk's
@@ -252,10 +258,9 @@ finished stage's edge. The option stays in the kit for later:
   placement note: the finished showcase, with ground level at Y 64 and x and
   z as drawn, so the posts sit on in-game lines ending in 0.
 
-`python -m unittest scenes/greymantle/path/test_path.py` checks the widths,
-the flush rows, the posts, the stages, the walk (no straight lines, the
-chevron bias, the inlays), the junctions, the landing, the bridge head and
-the exports.
+`python -m pytest -q tests/test_mason_path.py` checks the counts, the
+widths, the posts and inlays, the walk (no straight lines), the stages on
+the same cells, the half steps, the stamped bridge and the curve plan.
 
 ## Open questions
 
@@ -270,5 +275,5 @@ the exports.
 - Torches on dirt path: check in game that a torch can be placed on top of a
   dirt path block (it is a little lower than a full block). If it cannot,
   stage 1 needs another block under each torch.
-- This design follows PR 114 and PR 129: if their posts change, the path's
-  posts follow (it uses the bridge's own builder).
+- This design follows PR 114 and PR 129: if their posts change, the
+  `path posts:` line and `path_bridge.mason.yaml` change with them.

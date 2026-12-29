@@ -3,8 +3,8 @@
 # holds the city's own layouts: ward 1 (the settled layout, the greymantle ward file
 # scenes/greymantle/wards/v10_ward.json), the proposed logging ward 2, the dye ward and the
 # wards 1 to 4 site plan. The scenes import the greymantle kits by putting scenes/greymantle/ on
-# sys.path; nothing in greymantle imports from here. The early castle concepts and the
-# ward on a hill (concepts/) stay in the folder but are not rendered for the site.
+# sys.path; nothing in greymantle imports from here. The early castle concepts
+# (concepts/) stay in the folder but are not rendered for the site.
 # Spec: docs/tools/style-manifest.md ("Cities").
 kind = "city"
 style = "greymantle"

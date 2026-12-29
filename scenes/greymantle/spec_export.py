@@ -7,7 +7,6 @@ structure .nbt, HTML viewer, OBJ and a JSON block snapshot.
 
     python scenes/greymantle/spec_export.py                  # the gatehouse
     python scenes/greymantle/spec_export.py gatehouse --form plain_arch
-    python scenes/greymantle/spec_export.py enchant --variant short_spiral --stub 0
     python scenes/greymantle/spec_export.py --list
 
 BUILDING is a placement id in the ward file (default: gatehouse). Writes

@@ -1,0 +1,10 @@
+# The curtain stub (gatehouse_curtain_stub.mason.yaml) a row taller, its
+# walk at g + 7: the stub the ward stamps beside a gate form that is the
+# wall itself (the plain arch, gatehouse_plain_arch.mason.yaml, 7 tall),
+# so the stubs carry its walk on level. View-only context.
+of = "gatehouse_curtain_stub.mason.yaml"
+title = "Curtain stub, walk at g + 7"
+exports = false
+
+[house]
+"wall run" = "6 long, 4 thick, 7 tall"

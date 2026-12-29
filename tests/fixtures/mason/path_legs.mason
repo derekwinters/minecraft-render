@@ -1,0 +1,9 @@
+# Paths laid leg by leg (the yard's 'paths:' word): six paths 5 wide in
+# polished andesite between stone brick edges, a 45-degree bend, a climb
+# over a mound in half steps (rising 3, falling 3), a flight of stairs
+# (rising 6 over 6), a crossing and a tee, lantern posts every 10. Once
+# the path module's first Mason form; the module is now
+# scenes/greymantle/path/path.mason.yaml (a path network).
+theme: greymantle
+site: 8x4 chunks                     # EXTENT_X -15..106, EXTENT_Z -12..40, moved 20 and 20
+paths: 5 wide, polished andesite, stone brick edges, stone brick wall lantern posts every 10, starting at 22 from left and 44 from front, then 20 to the front, then 6 to the front right, then 5 to the right, then 6 to the right, rising 3, then 6 to the right, falling 3, then 24 to the right, starting at 22 from left and 47 from front, then 6 to the back, rising 6, starting at 22 from left and 36 from front, then 14 to the left, starting at 22 from left and 36 from front, then 10 to the right, then 6 to the back right, starting at 52 from left and 18 from front, then 11 to the back, starting at 111 from left and 18 from front, then 11 to the right

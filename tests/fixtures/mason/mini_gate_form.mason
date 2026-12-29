@@ -1,0 +1,19 @@
+# The mini gate's form A written with the general wall run words (a wall
+# run, a tower standing out of it, a passage through the tower), kept for
+# those words' tests (tests/test_mason_mini_gate.py). The module itself is
+# scenes/greymantle/mini-gate/mini_gate.mason.yaml. A stretch of curtain 28
+# long, 4 thick, its walk at 6 behind a corbelled parapet with a rail and a
+# stone wall rail on it (a block post every 5, a lantern post every 10),
+# buttresses every 10, the seam tower 4 wide standing 2 out, crenellated on
+# a stone deck with stone brick coping, its ground storey opened as a
+# 2-wide arched passage with a portcullis. The site is 2 x 2 chunks, the
+# stretch from x 2, its field face at z 8; y 0 the walking level.
+theme: greymantle
+site: 2x2 chunks
+at: 2 from left, 8 from front              # the stretch's left end, local x -14, on the field face
+wall run: 28 long, 4 thick, 6 tall         # local x -14..13 (the kit's stretch, x 2..29 here); wall_thick 4, walk at 6
+walls: buttresses every 10, battered       # ward 1's buttresses, every 10 (the Python's on the world's 0s), its battered plinth
+floor: stone bricks, stone bricks upstairs, 2 thick   # floor_slab 2, the floor role's stone: the tower's floor meets the walk
+walk: parapet, corbelled 1 out, railed, rail on the parapet, posts every 5, lantern posts every 10, starting 1 from the left   # corbelled_parapet; rail_row 3; ward 1's stone wall rail: BLOCK_GRID 5 and LANTERN_GRID 10 on the world's X (local x 3, 8, ...), the lantern at walk + 4
+tower: middle, 4 wide, 2 storeys, standing 2 out, crenellated, stone brick coping   # the seam tower, its merlons on its deck, a stone brick slab (trim_slab) on each, local x -2..1, z -2..3
+passage: 2 wide, 4 tall, arched, portcullis   # A_PASS_W 2, PASS_H 4: the tower's inside, x -2..-1

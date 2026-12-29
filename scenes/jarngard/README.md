@@ -14,8 +14,7 @@ and the plans for growing it.
 - `ward2/`: the logging ward 2 (proposal).
 - `ward_dye/`: Färgargården, the dye ward.
 - `ward_map.py`: a plain-text map of a ward file with chunk addresses and paste corners.
-- `concepts/`: the early castle layout concepts 1 to 5 (`compare.py` puts them on one sheet with concept 6, which stays in greymantle because its tower-house studies build on it) and
-  the v10 ward on a hill (`vision_hill.py`, `hill_notes.md`); not rendered for the site.
+- `concepts/`: the early castle layout concepts 1 to 5 (`compare.py` puts them on one sheet with concept 6, which stays in greymantle because its tower-house studies build on it); not rendered for the site.
 
 Ward 1's ward file stays with the style's data, `scenes/greymantle/wards/v10_ward.json`:
 the greymantle module scenes place their buildings on its plots, and a style never reads
@@ -139,7 +138,7 @@ plan, drawn without `--current`).
 sharing ward 1's west curtain, the animal farm wall (USER). It has a grove for each tree
 species: oak, birch, cherry, acacia, poplar (new in Minecraft 26.3), mangrove, dark oak,
 pale oak, giant spruce and giant jungle. The logging hut module stands on the centre plot,
-turned so that its door faces the gate lane, and one plot is **kept empty for a future
+with its door facing the gate lane, and one plot is **kept empty for a future
 species** (USER). The paths between the plots are 2 wide and all dirt path, and every plot has one
 fence with the middle 4 of each side left open (USER). The light sits on the fence posts
 (no scattered posts, USER), with a few shroomlights set flush into the grove floors, so
@@ -147,7 +146,8 @@ every sapling gets light 9 or more and the ground of every plot stays at block l
 more: no mob spawns there (checked by `ward2/test_ward2.py`).
 Mini gate **form B** (USER) goes through ward 1's west curtain at its first seam (passage
 world Z -210..-207) and carries ward 1's lane between the stable and the animal pens into
-ward 2. Ward 1's ward file is unchanged. Details, sources and the open points are in
+ward 2, stamped from Mason with ward 1's ring (`ward2/ward1_curtain_gate.variant.toml`).
+Ward 1's ward file is unchanged. Details, sources and the open points are in
 `ward2/README.md`.
 
 ## Färgargården: the dye ward

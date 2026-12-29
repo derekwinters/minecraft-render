@@ -25,9 +25,9 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
 -   **[Tall tower house](../styles/greymantle/tall-tower-house/index.md)**
 
-    [![Tall tower house](../styles/greymantle/tall-tower-house/ward_tall_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/tall-tower-house/index.md)
+    [![Tall tower house](../styles/greymantle/tall-tower-house/tall_tower_house_rooms_cutaway.png){ loading=lazy .no-lightbox }](../styles/greymantle/tall-tower-house/index.md)
 
-    Four storeys with crow-stepped gables and corbelled corner turrets. A Mason form of the module so far: the module itself is still built in Python.
+    Four storeys with crow-stepped gables and corbelled corner turrets, a switchback stair and furnished rooms. The module itself, written in Mason; the floor 2 workshop is `tower_workshop.mason.yaml`.
 
     `scenes/greymantle/tall-tower-house/tall_tower_house.mason.yaml`
 
@@ -155,7 +155,7 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
     [![Logging hut](../styles/greymantle/logging-hut/logging_hut_iso_front_left.png){ loading=lazy .no-lightbox }](../styles/greymantle/logging-hut/index.md)
 
-    A timber-framed hut with a basement and a covered log yard at the side. A Mason form of the module so far: the module itself is still built in Python.
+    A timber-framed hut with a hearth and a sawmill, a covered log yard at the side, and a golem-sorted storage cellar under the whole plot. The module itself; ward 2 stamps it on its centre plot.
 
     `scenes/greymantle/logging-hut/logging_hut.mason.yaml`
 
@@ -225,9 +225,9 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
 -   **[Mini gate](../styles/greymantle/mini-gate/index.md)**
 
-    [![Mini gate](../styles/greymantle/mini-gate/mini_gate_context_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/mini-gate/index.md)
+    [![Mini gate](../styles/greymantle/mini-gate/mini_gate_a_iso_ward2.png){ loading=lazy .no-lightbox }](../styles/greymantle/mini-gate/index.md)
 
-    A stretch of curtain with its seam tower opened as a passage. A Mason form of the module so far: the module itself is still built in Python.
+    A stretch of ward 1's curtain with its seam tower opened as a gate (form A). The module itself, written in Mason; its gate tower and wall gate forms are `mini_gate_b.mason.yaml` and `mini_gate_b2.mason.yaml`.
 
     `scenes/greymantle/mini-gate/mini_gate.mason.yaml`
 
@@ -235,7 +235,7 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
     [![Stone arch bridge](../styles/greymantle/stone-arch-bridge/arch_bridge_long_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/stone-arch-bridge/index.md)
 
-    A bridge on three arches. A Mason form of the module so far: the module itself is still built in Python.
+    A bridge on three drawn arches with buttresses on the 20s and lantern posts on the 0s, over its river. The module itself, written in Mason.
 
     `scenes/greymantle/bridges/stone-arch/stone_arch_bridge.mason.yaml`
 
@@ -251,9 +251,33 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
     [![Cliff dock](../styles/greymantle/cliff-dock/cliff_dock_iso_water.png){ loading=lazy .no-lightbox }](../styles/greymantle/cliff-dock/index.md)
 
-    A boathouse on a cliff, a stair cut down its face and a dock with slips at its foot. A Mason form of the module so far: the module itself is still built in Python.
+    A boathouse with a hoist on a cliff, a stair cut down its face and a dock with slips and boats at its foot; its lettering variant is a file beside it. The module itself, written in Mason.
 
     `scenes/greymantle/cliff-dock/cliff_dock.mason.yaml`
+
+-   **[Ship at the crane berth](../styles/greymantle/ship-options/index.md)**
+
+    [![Ship at the crane berth](../styles/greymantle/ship-options/ship_options_g1_berth.png){ loading=lazy .no-lightbox }](../styles/greymantle/ship-options/index.md)
+
+    A caravel in dark oak with a pirate-flag sail, decorated inside and on deck, moored at the cliff dock's crane berth; the berth view is a file beside it, stamping the dock round the ship. The module itself, written in Mason.
+
+    `scenes/greymantle/cliff-dock/ship_g1.mason.yaml`
+
+-   **[Dyehouse](../styles/greymantle/dyehouse/index.md)**
+
+    [![Dyehouse](../styles/greymantle/dyehouse/dyehouse_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/dyehouse/index.md)
+
+    The dye ward's workshop: a dye room, a textile room and a loft of single chests under a flush gable hung with the 16 banners, over two standard chunk vaults joined by their hall, eight deposit barrels feeding them. The module itself, written in Mason.
+
+    `scenes/greymantle/dyehouse/dyehouse.mason.yaml`
+
+-   **[Kiln house](../styles/greymantle/kiln-house/index.md)**
+
+    [![Kiln house](../styles/greymantle/kiln-house/kiln_house_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/kiln-house/index.md)
+
+    The dye ward's kiln on its corner plot: two furnaces under a brick chimney, barrel stacks and four deposit barrels feeding the standard chunk vault under the whole plot. The module itself, written in Mason.
+
+    `scenes/greymantle/kiln_house/kiln_house.mason.yaml`
 
 -   **[Food farm](../styles/greymantle/food-farm/index.md)**
 
@@ -273,9 +297,9 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
 -   **[Gate court](../styles/greymantle/gate-court/index.md)**
 
-    [![Gate court](../styles/greymantle/gate-court/ward_court_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/gate-court/index.md)
+    [![Gate court](../styles/greymantle/gate-court/gate_court_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/gate-court/index.md)
 
-    A yard on its own with a route, a fountain, stores and lantern posts. A Mason form of the module so far: the module itself is still built in Python.
+    A yard on its own with a route, a fountain, stores, a hitching rail and lantern posts. The module itself, written in Mason; ward 1 stamps it.
 
     `scenes/greymantle/gate_court.mason.yaml`
 
@@ -283,7 +307,7 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
     [![Path](../styles/greymantle/path/path_finished_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/path/index.md)
 
-    Paths laid leg by leg, bending, climbing, with stairs and junctions. A Mason form of the module so far: the module itself is still built in Python.
+    A path network: a randomised chevron walk between edge rows, posts on the 0s, a landing, a crossing, curves, a climb, a tee and a stamped bridge. The module itself, written in Mason.
 
     `scenes/greymantle/path/path.mason.yaml`
 

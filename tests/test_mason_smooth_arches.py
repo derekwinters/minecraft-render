@@ -15,7 +15,6 @@ from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E
 from blockrender.mason.bridge import smooth_soffits                     # noqa: E402
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
-CHOSEN = os.path.join(ROOT, 'scenes', 'greymantle', 'bridges', 'stone-arch')
 
 
 class Step106SmoothArches(unittest.TestCase):
@@ -46,9 +45,8 @@ class Step106SmoothArches(unittest.TestCase):
         self.assertEqual({w.get(x0 - 1, y, z0).name for y in (0, 1)}, {'polished_diorite'})   # up the side
 
     def test_the_drawn_arch_exactly(self):
-        sys.path.insert(0, CHOSEN)
-        import arch_kit as K
-        self.assertEqual(smooth_soffits(17, 5.5), [bot for bot, _ in K.drawn_soffits(0)])
+        from blockrender.mason.arch_bridge import drawn_soffits   # the stone arch bridge's word
+        self.assertEqual(smooth_soffits(17, 5.5), drawn_soffits(0))
 
     def test_unsaid_arches_unchanged(self):
         plain = compile_text('site: 3x1 chunks\nbridge: 41 long, 5 wide, 7 high\narches: 3, 9 wide\n')

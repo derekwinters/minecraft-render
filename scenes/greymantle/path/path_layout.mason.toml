@@ -1,0 +1,22 @@
+# The path's curve plan: drawn only in path.mason.toml's curve_layout sheet.
+title = "Greymantle path: laying a curve"
+views = []
+exports = false
+rulers = "in game"
+
+[placement]
+offset = [-5, 64, -7]
+
+[cuts.curve90]
+labels = false
+camera = "ortho top"
+clip = {x = [2, 19], z = [0, 17]}
+scale = 40
+title = "smooth 90-degree curve"
+
+[cuts.bend45]
+labels = false
+camera = "ortho top"
+clip = {x = [0, 27], z = [17, 33]}
+scale = 40
+title = "45-degree bend and the crossing"
