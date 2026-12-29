@@ -440,6 +440,9 @@ Python traceback; `--debug` shows it.
 | `furnace bank` | `furnace bank: 4 furnaces at 4 from 8, fuel at 3, hand-over at 3 13, deposit barrel at 3 12` | With `vault workshop:`. Furnaces along a row (`at 4`, z `from 8` on), each fed by a hopper from a barrel over it and fuelled from the back (`fuel at 3`); their output a line of hoppers in the floor slab to the first copper chest's column (`hand-over`), and that bay's deposit barrel in the room. |
 | `golem vault` | `golem vault: chests 3 high, with spacers, band 2 up, cornice 3 up, left run 3 to 10, front run 3 to 12, strip 2 to 13, spine across 7 from front 5 to 10 2 high, vestibule wall 13 from front 1 to 6, vestibule stair 14 from front 2 to 6 turning at 7, iron door at 1` | With `vault workshop:`. The vault under the whole plot: a deepslate ring on the plot's edge with a diorite `band` and a `cornice` up from its walk; chest columns `3 high` in a run along each wall named (the row just inside it, from and to), a post between columns (`with spacers`), posts at the corners and run ends, a sunk `strip` with steps up out of it; a `spine` of double chests on both sides of a core; the `vestibule` with the stair from the workshop climbing beside its wall and turning up under the back wall, one `iron door` with a button either side; lanterns hung from the cornice. |
 | `copper chest` | `copper chest: at 2 13, facing front, golem at 3 12` | With `golem vault:`, one line for each chest run, in the runs' order: a copper chest, its copper golem, a hopper column from the workshop's floor down into it and a deposit barrel over that (the first fed by the furnace bank). |
+| `animal pens` | `animal pens: inside 2 to 13 from left and 2 to 45 from front, corner kept clear 2 to 3 from left and 44 to 45 from front, fence along the front at 2, fence along the right at 13, gate 2 wide at 7 between piers 3 high, entry lane 3 to 4, airlock gate at 6, keeper spur at 2, gravel lanes on the front and right` | In place of a house: a dirt path over the ground `inside` its square (a `corner kept clear` for a tower), a single oak fence along the front and the right, the main `gate` of oak fence gates between stone brick `piers` with a lantern on each, the `entry lane` under it closed by an `airlock gate` (the x of its column), the `keeper spur` the pens' gates open onto, and gravel on the site's border on the sides named. Its `animal pen:` and `service spot:` lines are its own. |
+| `animal pen` | `animal pen: sheep, 9 wide, 11 deep, at 4 14, shade` | With `animal pens:`, one line for each pen, front to back: a pen of grass inside its fence ring, its corner `at`; its gate in the left fence at its front row into a double-gate airlock, a trough of two water cauldrons in its front right corner, lanterns on the ring's right-hand corners; `shade` a pergola of oak log posts under an oak slab roof in its back left corner with hay beside it, `coop` a raised spruce hen house on stilts with a ramp, nest hoppers over an egg chest, perches, a seed feeder and a dust bath; its animals (`12 animals`, or as many as its floor allows) spread over the free floor, entities left out of the 3D files. |
+| `service spot` | `service spot: 3 wide, 2 deep, at 10 3, water cauldrons at 12 3 and 12 4, barrel at 11 3, chest at 11 4 facing left` | With `animal pens:`. Gravel on its square and the things named on it, each at its place. |
 | `enchanting tower` | `enchanting tower: 11 wide, chamfers of 3, 3 storeys of 6 rows, floors 2 thick, polished diorite trim, polished diorite and smooth stone checkered floors, enchanting room 4 tall under a dark oak planks ceiling, quoins every 3 rows from row 1, windows 2 tall from row 1, sills on storeys 1 and 2, chiseled stone bricks door head, diorite wall lantern posts 2 either side of the door, purple stained glass between posts, amethyst block caps` | In place of `box:`: an octagonal tower from its `at:` corner, its corners cut by the `chamfers`, `storeys` walked on floors `2 thick` with `checkered floors` inside, a diorite string course at each floor; the top storey is the `enchanting room`, its own height under its `ceiling`, diorite posts at the octagon's corners with the glass `between posts` and `caps` on them, a corbel ring of the trim's stairs round the deck. `quoins` of the trim at the octagon's vertices; a pane in each flat face, none over the door, `sills` on the storeys named; the theme's door under its `door head`, `lantern posts` either side of it. Its `bell spire:` and `enchanting room:` lines are needed; `winding stair:` is its own. |
 | `bell spire` | `bell spire: stages of 2 then 3 then 3 then 3 then 3 rows, chamfers 3 then 3 then 2 then 2 then 1, eaves 1 out, bell chamber in the lowest 2 stages, bell 3 up on a spruce log beam, purple stained glass lucarnes, polished diorite then amethyst block then amethyst cluster finial` | With `enchanting tower:`. A spire of the theme's roof over the deck in octagonal `stages`, each a block in with its own chamfer, an eave row `out` under them; the `bell chamber` hollow in its lowest stages, the `bell` hung from a `beam` across it, `lucarnes` of glass in its four flat faces; the `finial` blocks on the point, one over another. |
 | `enchanting room` | `enchanting room: table in the middle, bookshelves in a ring of 2, 15 bookshelves, amethyst block corners with amethyst cluster, candles on the side and back shelves, amethyst block inlay round the table` | With `enchanting tower:`. The enchanting table in the middle of the top storey, its `bookshelves` 2 high in a ring a block of air out from it, the front gap left open; `corners` of the ring a block with a cluster on top, `candles` on the shelves' tops, an `inlay` in the floor round the table. |
@@ -2759,6 +2762,27 @@ vault workshop: {wide: 12, deep: 12, walls: 4, storey: 6, door: {wide: 2, at: 7}
 furnace bank: {furnaces: {count: 4, at: 4, from: 8}, fuel: 3, hand-over: 3 13, deposit barrel: 3 12}
 golem vault: {chests: 3, with spacers: yes, band: 2, cornice: 3, left run: {from: 3, to: 10}, ...}
 copper chest: {at: 2 13, facing: front, golem at: 3 12}
+```
+
+## Toward greymantle: the animal pens
+
+The animal pens module is written in Mason:
+`scenes/greymantle/animal-pens/animal_pens.mason.yaml`, a yard of the
+`animal pens:` kind with its `animal pen:` and `service spot:` lines (see
+[Words](#words)): the gated front fence between stone brick piers, the
+entry lane's second gate, the keeper's spur, and the chicken, sheep and
+cow pens one behind the other, each with its double-gate airlock, trough
+and lanterns, the sheep and cows with a pergola and hay, the chickens
+with their coop on stilts. Its pictures are the module page's (the
+sidecar's cuts, their labels the sidecar's `[[labels]]`; `ward_scene.py`
+draws the top plan with the curtain beside it), and its 3D files go in
+`out/animal_pen_3d/`, at ward 1's west column of plots, which the ward
+stamps the same file on.
+
+```
+animal pens: {inside: {from left: 2 to 13, from front: 2 to 45}, front fence: 2, gate: {wide: 2, at: 7, piers: 3}, ...}
+animal pen: {animals: chickens, wide: 9, deep: 7, at: 4 6, count: 12, coop: yes}
+service spot: {wide: 3, deep: 2, at: 10 3, water cauldrons: [12 3, 12 4], things: [barrel at 11 3, ...]}
 ```
 
 ## Toward greymantle: the logging hut
