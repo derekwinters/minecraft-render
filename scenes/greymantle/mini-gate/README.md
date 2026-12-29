@@ -73,6 +73,8 @@ as ward 1's lane, so the passage runs straight from one lane into the other.
   Ward 1's NE and SE corner towers become the points where three walls meet,
   ward 2 gets new corner towers on its east corners, and it gets a seam tower in
   the middle of its 68-long east side (68 is more than the spec's 48 between towers).
+  Its curtain and towers are stamped from `mini_gate_ward2_curtain.mason.yaml`,
+  ward 1's railed ring round its 2 x 4 plots; ward 1's side is left out.
 
 ## A: the seam tower converted
 

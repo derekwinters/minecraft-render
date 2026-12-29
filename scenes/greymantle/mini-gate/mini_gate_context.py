@@ -8,7 +8,8 @@
 Ward 1 is built as its ward file has it (wards/v10_ward.json, its ring stamped from
 curtain.mason.yaml); gate A is stamped over its east seam tower from mini_gate.mason.yaml
 (the tower and the columns round it, mini_gate_kit.A_BOX in the file's frame); ward 2 is
-the kit's staked proposal east of it (mini_gate_kit.ward2). The ward frame is drawn
+the kit's staked proposal east of it (mini_gate_kit.ward2), its curtain and towers stamped
+from mini_gate_ward2_curtain.mason.yaml, its pads and lanes the ward's. The ward frame is drawn
 world-true with castlekit.handed (east on the left from the gate). The gates' own
 pictures and 3D files come from their Mason files' sidecars.
 """

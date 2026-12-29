@@ -53,12 +53,15 @@ LANE_W = 2 * BORDER     # COUNT: 4-wide lane between two plots (2 + 2 borders)
 B_PASS_W = 4            # USER (gatehouse v2: "gate opening 4 wide"): = the lane width
 B_PIER = 2              # ESTIMATE: 2-thick piers either side of gate B's passage
 B_LEN = B_PASS_W + 2 * B_PIER   # COUNT: gate B is 8 along the wall (the band is 4 deep: d 0..3)
+TOWER_OUT = 2           # FILE (curtain.mason.yaml: the towers stand 2 out): how far a ring tower stands out of the field face
 FILE_SHIFT = (14, 0, 8)  # COUNT: a form's Mason file frame = the local frame (local_placement) + this
 
 # ---------------------------------------------------------------- ward 2 (staked, context)
 WARD2_PLOTS = (2, 4)    # ESTIMATE: ward 2 = 2 x 4 plots (32 x 64) east of ward 1, the same new
                         # land as the recorded push-out "usually 2 = 32"
 WARD2_COLOURWAY = 'light'   # ESTIMATE: ward 2's new towers (ward 1's NE / SE are dark / light)
+WARD2_RING = os.path.join(HERE, 'mini_gate_ward2_curtain.mason.yaml')   # ward 2's curtain and towers (Mason)
+WARD2_RING_AT = (80, 16)    # FILE: that file's site corner in ward 1's design frame
 
 
 # ================================================================= frames
@@ -161,12 +164,16 @@ def ward2(wd):
     w2.data['buildings'] = [dict(b, colourway=WARD2_COLOURWAY) for b in wd.data['buildings']
                             if b['id'] in keep]
     w2.placements = {p['id']: p for p in w2.data['buildings']}
-    for k in ('_tower_boxes',):
+    for k in ('_tower_boxes', '_ring_stamp'):   # ward 1's, if it was built
         w2.__dict__.pop(k, None)
     old = [wd.canvas(World(), i, wd.building(i)).box(*wd.building(i).footprint())
            for i in ('corner_fr', 'corner_br', TOWER_ID)]
     own_rb = Ward.ring_boxes.__get__(w2)
     w2.ring_boxes = lambda: own_rb() + old
+    w2.ring_mason = lambda variant=None: WARD2_RING     # its ring and towers stamped from Mason
+    w2.ring_at = WARD2_RING_AT
+    rx0, rx1, rz0, rz1 = wd.ring
+    w2.ring_shared = [(rx0 - TOWER_OUT, rx1 + TOWER_OUT, rz0 - TOWER_OUT, rz1 + TOWER_OUT)]   # ward 1's: not rebuilt
     return w2
 
 
