@@ -2436,21 +2436,19 @@ chimney: deepslate bricks
   `scenes/<style>/` (the greymantle theme is
   `scenes/greymantle/greymantle.theme`, beside the style's other files);
   the library's `blockrender/mason/themes/` (generic themes: `plain`;
-  `timber`, plaster between oak posts on a stone foot; and eighteen
+  `timber`, plaster between oak posts on a stone foot; and twelve
   material palettes, each with a steep roof: `sandstone` (sandstone,
   polished granite), `brick` (red brick, dark oak, spruce roof), `cherry`
   (calcite, cherry), `copper` (weathered deepslate bricks, oxidised
   copper roof), `blackstone` (weathered polished blackstone bricks, gold
-  corners), `prismarine` (prismarine bricks, pale oak), `mud` (mud
-  bricks, mangrove), `nether` (nether bricks, crimson roof), `terracotta`
-  (white and orange terracotta, acacia), `endstone` (end stone bricks,
-  warped), `purpur` (purpur, end stone bricks), `birch` (birch planks,
-  spruce), `bamboo`, `moss` (mossy cobblestone, dark oak trim), `seaside`
-  (light blue terracotta, white concrete corners, quartz trim, spruce
-  roof), `resin` (resin bricks, pale oak), `quartz` (quartz bricks, dark
-  oak) and `lapis` (lapis, quartz). The style candidates,
-  `scenes/style-candidates/`, build on several of them; their own themes
-  live in that folder and are on the site page Style candidates).
+  corners), `mud` (mud bricks, mangrove), `nether` (nether bricks, crimson
+  roof), `endstone` (end stone bricks, warped), `purpur` (purpur, end
+  stone bricks), `birch` (birch planks, spruce), `seaside` (light blue
+  terracotta, white concrete corners, quartz trim, spruce roof) and
+  `lapis` (lapis, quartz). Each is the starting point of one of the
+  colour theme ideas in `scenes/colour-themes/`, twelve palettes kept for
+  future styles, whose own themes live in that folder and are on the site
+  page Colour theme ideas).
 - A theme file follows the house file's rules: `#` notes, any order,
   singular or plural, and each word once. A mistake names the theme file
   and line, for example `greymantle.theme:3: there are no slabs of

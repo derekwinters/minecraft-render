@@ -1,8 +1,0 @@
-# saltmere: the harbour look of the Saltmere style candidate, for Mason
-# houses (docs/tools/mason.md, "Themes"). It starts from the library's
-# seaside theme (light blue terracotta, white concrete corners, quartz
-# trim, spruce roof) and stands the houses on stone quays with birch
-# railings; the roofs stay steep, their gables to the water.
-theme: seaside
-raised: on stone bricks
-roof: spruce, steep

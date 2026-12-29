@@ -1,0 +1,17 @@
+# Hearthholm tower: a square timber watch tower, each storey jettied out
+# over the one below on all sides, under a steep hipped dark oak roof.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: hearthholm
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 4}
+    box: {wide: 5, deep: 5, tall: 4}
+    storeys: 4
+    walls: spruce, cobblestone 2 high at the foot
+    door: front
+    windows: {per wall: 1}
+    jetty: front and sides
+    roof: {style: hip}

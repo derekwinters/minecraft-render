@@ -1,7 +1,0 @@
-# azurhold: the royal blue palace look of the Azurhold style candidate,
-# for Mason houses (docs/tools/mason.md, "Themes"). It starts from the
-# library's lapis theme (lapis walls on quartz bricks, quartz pillar
-# corners and quartz trim) and lowers the roofs to classical pitches of
-# quartz, for pediments, porticoes and domes.
-theme: lapis
-roof: quartz, not steep

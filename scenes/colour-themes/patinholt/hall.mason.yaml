@@ -1,0 +1,19 @@
+# Patinholt hall: a guild hall under one steep copper roof, copper
+# pilasters standing out at the corners and a slim corner
+# tower with its own copper spire.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: patinholt
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 5}
+    box: {wide: 15, deep: 9, tall: 5}
+    storeys: 2
+    door: {wall: front, wide: 2}
+    windows: {per wall: 3, tall: 3}
+    trim: yes
+    corners: weathered cut copper, standing out
+    roof: {style: gable}
+    tower: front left, 3 wide, 5 storeys, spire

@@ -1,0 +1,15 @@
+# Sunreach gate: a battered sandstone town wall with a crenellated walk,
+# a square tower at each end and an arched gate passage.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: sunreach
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 5}
+    wall run: 23 long, 3 thick, 7 tall
+    walls: {block: sandstone, foot: cut sandstone, battered: yes}
+    walk: crenellated
+    tower: both ends, 5 wide, 2 storeys, standing 1 out, crenellated
+    passage: 3 wide, 5 tall, arched
