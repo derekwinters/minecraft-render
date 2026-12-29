@@ -198,14 +198,14 @@ def _compile(text, src, folder, more=(), change=()):
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
-    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge', 'cliff dock', 'path network'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge', 'cliff dock', 'path network', 'ship'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _swaps(_grounds(src, facts, looks, name), facts, looks)
     if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts \
             and 'windmill' not in facts and 'portal hall' not in facts and 'lighthouse' not in facts and 'lava house' not in facts \
             and 'enchanting tower' not in facts and 'keep' not in facts and 'vault workshop' not in facts \
             and 'animal pens' not in facts and 'hut' not in facts and 'tower house' not in facts \
-            and 'arch bridge' not in facts and 'cliff dock' not in facts and 'path network' not in facts:
+            and 'arch bridge' not in facts and 'cliff dock' not in facts and 'path network' not in facts and 'ship' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
@@ -213,9 +213,9 @@ def _compile(text, src, folder, more=(), change=()):
     site.ground = facts['ground'][1] if 'ground' in facts else None
     site.headland = facts['headland'][1] if 'headland' in facts else None
     house, ground = _house(src, facts, looks, name, site)
-    if getattr(house, 'cliff_dock', None) is not None or getattr(house, 'path_network', None) is not None:   # its own ground and yard
+    if any(getattr(house, k, None) is not None for k in ('cliff_dock', 'path_network', 'ship')):   # its own ground and yard
         return _swaps(house, facts, looks)
-    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge', 'cliff dock', 'path network') if w_ in line)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge', 'cliff dock', 'path network', 'ship') if w_ in line)
     if site.ground and site.ground.river:               # under a bridge's middle, or the site's
         place_river(src, line['ground'], site, house.box if house.bridge else None)
     if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
@@ -460,6 +460,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         return _pen_yard(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'cliff dock' in got:                             # a dock at a cliff's foot, its stair and boathouse (cliff_dock.py)
         return _cliff_dock(src, facts, got, line, theme, themed, name, site, title, fail)
+    if 'ship' in got:                                   # a block ship afloat, at its berth (ship.py)
+        return _ship(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'path network' in got:                           # paths laid from centrelines over shaped ground (path_network.py)
         return _path_network(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'arch bridge' in got:                            # a stone bridge on drawn arches over its river (arch_bridge.py)
@@ -1430,6 +1432,44 @@ def _path_network(src, facts, got, line, theme, themed, name, site, title, fail)
               words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
               themed=themed, title=title, at=None)
     b.path_network = cells
+    return b, {}
+
+
+def _ship(src, facts, got, line, theme, themed, name, site, title, fail):
+    """Build a block ship and its berth (ship.py): its box is the site's
+    -> (its Build, no ground of the site's)."""
+    from . import ship as SH
+    t = got['ship']
+    for word in got:
+        if re.sub(r' \d+$', '', word) not in SH.WORDS:
+            fail(word, f"a ship has no {word} so far: it has {', '.join(SH.WORDS[3:])}")
+    if title:
+        fail('ship', 'a ship is the site\'s one building so far')
+    if 'at' in got:
+        fail('at', "a ship lies where its 'ship:' line puts its stern: leave out 'at:'")
+    every = lambda word: [k for k in got if re.sub(r' \d+$', '', k) == word]   # noqa: E731
+    things = [(facts[k][4] if len(facts[k]) > 4 else '', got[k]) for k in every('ship things')]
+    inner = World()
+    try:
+        cells = SH.build(inner, t, [got[k] for k in every('ship castle')], got.get('ship doors'), got.get('hold ports'),
+                         got.get('bowsprit'), got.get('stern lanterns'), got.get('rudder'), got.get('gangway'),
+                         got.get('mast'), got.get('pattern sail'), got.get('pennant'),
+                         [e for _, entries in things for e in entries], got.get('berth'), _FOLDER[0])
+    except (ValueError, OSError) as e:
+        fail('ship', str(e))
+    cx, cy, cz = t.corner
+    w = World()
+    for (x, y, z), blk in inner.items():               # in game -> the site's frame
+        w.put(x - cx, y - cy, z - cz, blk.name, **blk.props)
+    box = Box(site.width, site.depth, 1)
+    box.walls = t.hull
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
+              themed=themed, title=title, at=None)
+    cells['corner'] = t.corner
+    b.ship = cells
+    if things:                                          # what to bring for its things: a list beside its 3D files
+        b.materials = [(lb or f'Things {i + 1}', e) for i, (lb, e) in enumerate(things)]
     return b, {}
 
 

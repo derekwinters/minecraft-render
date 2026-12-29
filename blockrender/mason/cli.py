@@ -269,6 +269,10 @@ def run_job(args):
             lines[1:1] = [''] + p['note'].strip().split('\n')
             with open(txt, 'w', encoding='utf-8') as f:
                 f.write('\n'.join(lines))
+        if getattr(b, 'materials', None):              # a ship's things: what to bring, as a list
+            from .ship import materials_text
+            with open(os.path.join(out, export_folder(s), f'{s.name}_decor_materials.txt'), 'w', encoding='utf-8') as f:
+                f.write(materials_text(s.title, b.materials))
         if p.get('changes'):                          # the work from the build as it stands
             write_changes(b, s, place, os.path.join(out, export_folder(s), f'{s.name}_changes.txt'))
     else:
