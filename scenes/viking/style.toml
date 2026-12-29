@@ -1,0 +1,107 @@
+# The viking style: a Norse timber look (spruce and dark oak, stripped-log posts,
+# packed-mud daub on a mossy cobble sill, steep spruce-shingle roofs that sweep down
+# almost to the yard and up toward the gables, crossed bargeboards with dragon-head
+# finials, red and gold accents used sparingly) and every build made in it. A first
+# design concept (Dec 2026): every size is an ESTIMATE, no build exists yet. The role
+# palette and the shared builders (hall, palisade, gate, watchtower, jetty, longship)
+# are in viking_kit.py; each module's scene places its building with a place()
+# function that the village concept reuses. Spec: docs/tools/style-manifest.md.
+title = "Viking"
+summary = "A Norse village concept in spruce and dark oak: the bow-sided longhouse with its upturned ridge and dragon-head finials, small dwellings, an open-gabled smithy, a log palisade with gate and watchtower, and a jetty with a longship. All sizes are estimates."
+order = 40
+hero = "village/viking_village_iso.png"
+readme = "README.md"
+
+# ------------------------------------------------------------------ whole-style render
+[[render]]
+id = "village"
+title = "Village concept"
+summary = "The longhouse at the centre of an 81-across ring palisade, four dwellings and the smithy round it, the gate toward the water and the jetty with the longship below it."
+scene = ["village/village.py"]
+outputs = [
+  { glob = "out/viking_village_iso.png", caption = "The whole village from the water side (front-left)" },
+  { glob = "out/viking_village_iso_back.png", caption = "From the landward side (back-right): the hall's back slope, the dwellings behind it, the woods" },
+  { glob = "out/viking_village_plan.png", caption = "Site plan from above, water at the bottom, every building labelled" },
+]
+exports = [
+  { glob = "out/viking_village_3d/viking_village_viewer.html", caption = "Layer-by-layer 3D viewer of the whole village" },
+  { glob = "out/viking_village_3d/viking_village.litematic", caption = "Litematica schematic (placeholder paste corner)" },
+  { glob = "out/viking_village_3d/viking_village*.nbt", caption = "Structure-block tiles" },
+  { glob = "out/viking_village_3d/viking_village_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+readme = "village/README.md"
+
+# ------------------------------------------------------------------ modules
+[[module]]
+id = "longhouse"
+title = "Longhouse"
+summary = "The chieftain's hall, 29 x 11: bow-sided walls on a mossy cobble sill, a spruce-shingle roof down to 2 above the yard whose ridge and eaves sweep up toward both gables, crossed bargeboards with dragon heads, a long fire under a smoke hole, wall benches, roof posts and a high seat inside."
+scene = ["longhouse/longhouse.py"]
+outputs = [
+  { glob = "out/viking_longhouse_iso_front.png", caption = "From the front-left: the long side, the side door under its hood, the sweep of the roof" },
+  { glob = "out/viking_longhouse_iso_rear.png", caption = "From the back-right: the far gable door and the back slope" },
+  { glob = "out/viking_longhouse_front.png", caption = "Front elevation with rulers: the ridge and eave lines rising toward the gables" },
+  { glob = "out/viking_longhouse_gable.png", caption = "Gable end elevation: the crossed bargeboards and dragon-head finials, door and vent" },
+  { glob = "out/viking_longhouse_cutaway.png", caption = "Cutaway, roof taken off: long fire, benches, roof posts, high seat, sleeping and store ends" },
+  { glob = "out/viking_longhouse_plan.png", caption = "Plan cut at row 2" },
+]
+hero = "viking_longhouse_iso_front.png"
+exports = [
+  { glob = "out/viking_longhouse_3d/viking_longhouse_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/viking_longhouse_3d/viking_longhouse.litematic", caption = "Litematica schematic (placeholder paste corner)" },
+  { glob = "out/viking_longhouse_3d/viking_longhouse.nbt", caption = "Structure-block file" },
+  { glob = "out/viking_longhouse_3d/viking_longhouse_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+readme = "longhouse/README.md"
+
+[[module]]
+id = "dwelling"
+title = "Dwelling"
+summary = "The standard family house, 11 x 7, built with the longhouse's hall builder: straight walls, roof down to one block above the yard, one gable door, a hearth, beds and stores inside, a woodpile and a fenced kitchen garden outside."
+scene = ["dwelling/dwelling.py"]
+outputs = [
+  { glob = "out/viking_dwelling_iso_front.png", caption = "From the front-left: the door gable, garden and woodpile side" },
+  { glob = "out/viking_dwelling_iso_rear.png", caption = "From the back-right: the closed gable and the woodpile under the back eave" },
+  { glob = "out/viking_dwelling_cutaway.png", caption = "Cutaway, roof taken off: hearth, beds, stores" },
+  { glob = "out/viking_dwelling_plan.png", caption = "Plan cut at row 2" },
+]
+readme = "dwelling/README.md"
+
+[[module]]
+id = "smithy"
+title = "Smithy"
+summary = "A 9 x 7 forge shed with its left gable open under a stripped-log lintel: a cobble forge with a lava pot and a stone chimney, anvil, quench pot, smithing table and grindstone, a log and charcoal stack outside."
+scene = ["smithy/smithy.py"]
+outputs = [
+  { glob = "out/viking_smithy_iso_front.png", caption = "From the front-left: the open gable, the chimney, the gravel apron" },
+  { glob = "out/viking_smithy_cutaway.png", caption = "Cutaway, roof and front wall taken off: forge, anvil, quench pot, tools" },
+  { glob = "out/viking_smithy_iso_rear.png", caption = "From the back-right: the log and charcoal stack" },
+  { glob = "out/viking_smithy_plan.png", caption = "Plan cut at row 2" },
+]
+readme = "smithy/README.md"
+
+[[module]]
+id = "palisade"
+title = "Palisade, gate and watchtower"
+summary = "One straight run of the village defence: spruce logs on a cobble footing, every other one taller with a sharpened tip, a fighting walk behind on fence posts, a 4 x 4 gate under a gabled hood with banners, and a timber watchtower with a deck at y=9."
+scene = ["palisade/palisade.py"]
+outputs = [
+  { glob = "out/viking_palisade_iso_field.png", caption = "From the field side: the logs, the gate hood and banners, the watchtower" },
+  { glob = "out/viking_palisade_iso_inside.png", caption = "From inside: the fighting walk, ladders, the gate leaves swung open" },
+  { glob = "out/viking_palisade_front.png", caption = "Field-side elevation with rulers" },
+  { glob = "out/viking_palisade_plan.png", caption = "Plan from above, field side at the bottom" },
+]
+readme = "palisade/README.md"
+
+[[module]]
+id = "jetty"
+title = "Jetty and longship"
+summary = "A 3-wide plank jetty on log piles out to an 11 x 3 head, and a 23-long longship moored along it: dark oak hull with a rising sheer, shields on the gunwales, a dragon-head prow, a striped sail."
+scene = ["jetty/jetty.py"]
+outputs = [
+  { glob = "out/viking_jetty_iso.png", caption = "From the shore: the jetty and the longship at its head" },
+  { glob = "out/viking_jetty_iso_sea.png", caption = "From the water: prow, shields, sail" },
+  { glob = "out/viking_jetty_ship_side.png", caption = "The longship's side elevation with rulers" },
+  { glob = "out/viking_jetty_plan.png", caption = "Plan from above, water at the bottom" },
+]
+readme = "jetty/README.md"
