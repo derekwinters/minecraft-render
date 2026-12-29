@@ -192,12 +192,13 @@ def _compile(text, src, folder, more=(), change=()):
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
-    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _swaps(_grounds(src, facts, looks, name), facts, looks)
     if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts \
             and 'windmill' not in facts and 'portal hall' not in facts and 'lighthouse' not in facts and 'lava house' not in facts \
-            and 'enchanting tower' not in facts and 'keep' not in facts:
+            and 'enchanting tower' not in facts and 'keep' not in facts and 'vault workshop' not in facts \
+            and 'animal pens' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
@@ -205,7 +206,7 @@ def _compile(text, src, folder, more=(), change=()):
     site.ground = facts['ground'][1] if 'ground' in facts else None
     site.headland = facts['headland'][1] if 'headland' in facts else None
     house, ground = _house(src, facts, looks, name, site)
-    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep') if w_ in line)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens') if w_ in line)
     if site.ground and site.ground.river:               # under a bridge's middle, or the site's
         place_river(src, line['ground'], site, house.box if house.bridge else None)
     if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
@@ -446,6 +447,10 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         return _windmill(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'lava house' in got:                             # a hall over an infinite lava supply (lava_house.py)
         return _lava_house(src, facts, got, line, theme, themed, name, site, title, fail)
+    if 'animal pens' in got:                               # animal pens behind a gated fence (animal_pens.py)
+        return _pen_yard(src, facts, got, line, theme, themed, name, site, title, fail)
+    if 'vault workshop' in got:                         # a workshop over a golem vault (vault_workshop.py)
+        return _vault_workshop(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'keep' in got:                                   # a keep in set-back tiers (keep.py)
         return _keep(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'enchanting tower' in got:                       # an octagonal tower under a spire (enchanting_tower.py)
@@ -1182,6 +1187,88 @@ def _keep(src, facts, got, line, theme, themed, name, site, title, fail):
               themed=themed, title=title, at=at, furniture=[])
     b.keep = cells
     return b, ground
+
+def _pen_yard(src, facts, got, line, theme, themed, name, site, title, fail):
+    """Lay animal pens behind a gated fence (animal_pens.py); its box is the
+    yard's square inside the fence -> (its Build, the site's ground blocks)."""
+    from . import animal_pens as AP
+    for word in got:
+        if word not in AP.WORDS and not word.startswith('animal pen '):
+            fail(word, f"animal pens has no {word} so far: it has {', '.join(AP.WORDS[1:])}")
+    yard = got['animal pens']
+    pens = [got[kk] for kk in got if kk == 'animal pen' or kk.startswith('animal pen ')]
+    ux0, ux1, uz0, uz1 = yard.inside
+    if ux1 >= site.width or uz1 >= site.depth:
+        fail('animal pens', f'its square runs off the site ({site.width} x {site.depth})')
+    box = Box(ux1 - ux0 + 1, uz1 - uz0 + 1, 1)
+    box.x0, box.z0 = ux0, uz0
+    w = World()
+    try:
+        info = AP.build(w, yard, pens, got.get('service spot'), site.width, site.depth)
+    except (ZeroDivisionError, IndexError, KeyError):
+        fail('animal pens', 'a pen has no free floor left for its animals')
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
+              themed=themed, title=title)
+    b.pen_yard = info
+    return b, {}
+
+
+def _vault_workshop(src, facts, got, line, theme, themed, name, site, title, fail):
+    """Build a workshop over a golem vault (vault_workshop.py): its box is the
+    workshop's, placed as a box is -> (its Build, the site's ground blocks)."""
+    from . import vault_workshop as VW
+    from .enchanting_tower import furnish
+    k = got['vault workshop']
+    for word in got:
+        if word not in VW.WORDS and not word.startswith(('furniture ', 'copper chest ')):
+            fail(word, f"a vault workshop has no {word} so far: it has {', '.join(VW.WORDS[4:])}")
+    for word in ('furnace bank', 'golem vault', 'copper chest'):
+        if word not in got:
+            fail('vault workshop', f"a vault workshop has its {word}: add a '{word}:' line")
+    coppers = [got[kk] for kk in got if kk == 'copper chest' or kk.startswith('copper chest ')]
+    if len(coppers) != len(got['golem vault'].runs):
+        fail('copper chest', f"a copper chest for each chest run: {len(got['golem vault'].runs)}")
+    box = Box(k.wide, k.deep, k.tall)
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
+    box.walls, box.foot, _ = (t_ or '' if s_ is None else s_ for s_, t_ in zip(said, theme['walls']))
+    box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
+    at = got.get('at')
+    if isinstance(at, (str, Against, OnLot)):
+        fail('at', "a vault workshop stands on its own: say where, like 'at: 2 from left, 2 from front'")
+    check_box_fits(site, box, lambda _, msg: fail('vault workshop', msg.replace('the box', 'the workshop')))
+    place_house(site, box, None, at)
+    check_box_on_site(src, line.get('at', line['vault workshop']), site, box)
+    w = World()
+    ground = {}
+    glass = theme.get('windows') or 'glass_pane'
+    glass = glass[0] if isinstance(glass, tuple) else glass
+    roof = theme.get('roof') or 'deepslate_tiles'
+    roof = roof[0] if isinstance(roof, tuple) else roof
+    roof = roof.removesuffix('_stairs') + 's' if roof.endswith('_stairs') else roof
+    door = theme.get('door') or 'dark_oak_door'
+    door = door if door.endswith('_door') else door + '_door'
+    v = got['golem vault']
+    roles = dict(wall=box.walls, base=box.foot or box.walls, lane='gravel', glass=glass, door=door,
+                 roof=roof, roof_stairs=roof.removesuffix('s') + '_stairs' if roof.endswith('_tiles') else roof + '_stairs',
+                 torch='torch', lantern='lantern', trim_stairs=box.walls.removesuffix('s') + '_stairs',
+                 vault_wall=v.walls, vault_wall_base=v.base, vault_slab=v.slab, vault_floor=v.floor,
+                 vault_floor_line=v.line, vault_frame=v.frame, vault_trim=v.trim, vault_stairs=v.stairs,
+                 vault_button=v.button)
+    cells = VW.build(w, box, k, got['furnace bank'], v, coppers, roles, site.width, site.depth)
+    things = [(kk, got[kk]) for kk in got if kk == 'furniture' or kk.startswith('furniture ')]
+    furnish(w, things, [0], (box.x0 + 1, box.z0 + 1), fail)
+    if box.weathered:
+        from .walls import weather
+        for (x, y, z), blk in list(w.items()):
+            if blk.name in (box.walls, box.foot):
+                weather(w, x, y, z, blk.name)
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
+              themed=themed, title=title, at=at, furniture=things)
+    b.vault_workshop = cells
+    return b, ground
+
 
 def _enchanting_tower(src, facts, got, line, theme, themed, name, site, title, fail):
     """Build an enchanting tower (enchanting_tower.py): its box is the

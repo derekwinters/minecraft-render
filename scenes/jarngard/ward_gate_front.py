@@ -22,6 +22,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
 from blockrender import render, iso, ortho, Style      # noqa: E402
+from blockrender.mason import compile_file             # noqa: E402
 from castlekit import Ward                             # noqa: E402
 from castlekit import handed as H                      # noqa: E402
 from castlekit.handed import L                         # noqa: E402  label points mirrored
@@ -47,7 +48,8 @@ def main():
     rose = H.rose(wd.rose())        # both views are drawn world-true: see castlekit/handed.py
     g = wd.g
     zcut = wd.origin[1] + ROWS * wd.plot - 1                # last row shown (design z)
-    M = infos['stonemason']['local']
+    sm = compile_file(os.path.join(GREY, wd.placements['stonemason']['mason']))   # the stonemason's Mason file
+    M = dict(box=(sm.box.x0, sm.box.x1, sm.box.z0, sm.box.z1), ridge=max(y for _, y, _ in sm.world.blocks) + 1)
     sp = infos['stable']['point']           # the stable's Mason file (blocks: frame, from the range's corner) -> ward
     mp = lambda x, y, z: wd.module_point('stonemason', x, y, z)  # noqa: E731
     plots = lambda b: ' + '.join(str(tuple(q)) for q in wd.placements[b]['plots'])   # noqa: E731
@@ -87,7 +89,7 @@ def main():
         L('Strip kept clear by the NW corner tower', sp(6.0, 0.0, 7.0), 'right'),
         L(f'Stonemason (plot {plots("stonemason")}), golem vault under the whole plot',
           mp((mb[0] + mb[1] + 1) / 2, M['ridge'], (mb[2] + mb[3] + 1) / 2), 'left'),
-        L('Stonemason door (north wall) faces the front curtain', infos['stonemason']['at'], 'left'),
+        L('Stonemason door (north wall) faces the front curtain', mp((mb[0] + mb[1] + 1) / 2, 1.0, mb[2]), 'left'),
         L('Workshop corner meets the NE corner tower', (tower[0] + 1.0, g + 8.0, tower[3] + 0.5), 'left'),
         L('Fountain basin (gate court)', fpt, 'left'),
         L('Lava house', lh, 'left'),

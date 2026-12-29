@@ -1,12 +1,11 @@
-# The stonemason in Mason: the form of the Python stonemason (the form
-# castlekit/forms/workshop_vault.py, its sizes in styles/greymantle.json,
-# forms.workshop.options.vault_workshop) with less decor. A 12 x 12
-# one-storey workshop of the greymantle theme's weathered stone bricks on
-# a cobblestone foot, polished diorite quoins, a 2-wide door and a steep
-# slate gable along x, over a deepslate vault under the whole plot.
-# Sources: each number is the Python stonemason's (the names are its
-# measurements and the style's proportions); the plot's own frame, its
-# walking level at y 0.
+# A workshop over a vault written with the general words (a box, a cellar
+# under the whole site, corners, a door, windows and a steep gable): a
+# regression file for those words' tests. The stonemason itself is written
+# with the vault workshop word (scenes/greymantle/stonemason/
+# stonemason.mason.yaml); this file builds its outer form without the golem
+# vault's chests, the furnace bank or the fit-out, its sizes the ward
+# workshop's (styles/greymantle.json, forms.workshop.options.vault_workshop),
+# in its plot frame, y 0 the walking level.
 theme: greymantle
 site: 1x1 chunks                     # plot 16: one 16 x 16 plot
 at: 2 from left, 2 from front        # building_x and building_z 2..13

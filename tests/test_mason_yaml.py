@@ -246,7 +246,7 @@ class EveryTwin(unittest.TestCase):
 
     def test_there_are_twins(self):
         names = {os.path.basename(f) for f in TWINS}
-        self.assertGreaterEqual(len([f for f in TWINS if f'{os.sep}greymantle{os.sep}' in f]), 11)
+        self.assertTrue([f for f in TWINS if f'{os.sep}greymantle{os.sep}' in f])   # fewer as modules move to YAML alone
         self.assertTrue({'bakery.mason', 'path.mason', 'step83_open_to_the_house.mason'} <= names)
 
     def test_twins_build_the_same_blocks(self):

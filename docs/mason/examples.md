@@ -147,7 +147,7 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
     [![Stonemason](../styles/greymantle/stonemason/stonemason_spec_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/stonemason/index.md)
 
-    A 12 x 12 workshop with a steep gable over a vault under the whole plot. A Mason form of the module so far: the module itself is still built in Python.
+    A 12 x 12 stone workshop with a steep gable and a furnace bank, over a golem storage vault under the whole plot. The module itself.
 
     `scenes/greymantle/stonemason/stonemason.mason.yaml`
 
@@ -267,9 +267,9 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
     [![Animal pens](../styles/greymantle/animal-pens/animal_pen_iso_gate.png){ loading=lazy .no-lightbox }](../styles/greymantle/animal-pens/index.md)
 
-    A yard on its own with three pens and paths. A Mason form of the module so far: the module itself is still built in Python.
+    Chicken, sheep and cow pens behind a gated fence, each with a double-gate airlock off the keeper's spur, a raised coop, pergolas and troughs. The module itself.
 
-    `scenes/greymantle/animal_pens.mason.yaml`
+    `scenes/greymantle/animal-pens/animal_pens.mason.yaml`
 
 -   **[Gate court](../styles/greymantle/gate-court/index.md)**
 
