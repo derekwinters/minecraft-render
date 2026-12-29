@@ -1,0 +1,27 @@
+# The cloudreach style: a concept for a city at cloud height, "maybe on a mountain but still
+# way higher than the mountain" (USER). "cloudreach" is a working name. The first step, asked for
+# by the user, is the mountain alone, before any building: mountain/mountain.py, plain Python
+# (Mason has no terrain words of that detail yet, USER), on the style's terrain generator
+# terrain.py. y is world Y; clouds are at y 192 (USER: cloud height); every other size is an
+# ESTIMATE (README.md). Spec: docs/tools/style-manifest.md.
+title = "Cloudreach"
+summary = "A concept for a city at cloud height, high above a mountain (working name). So far only the mountain under it: a procedural massif 208 x 208 blocks, foot at y 40 and snowy summit at y 164, ridges, three lower tops, scree, a spruce forest and a tarn, leaving 28 blocks of open air below the cloud layer at y 192 where the city will sit."
+order = 40
+hero = "mountain/cloudreach_mountain_iso.png"
+
+# ------------------------------------------------------------------ the mountain
+# Terrain only: no buildings yet (USER: "First, build a mountain, before we start buildings").
+[[module]]
+id = "mountain"
+title = "Mountain"
+summary = "The mountain the cloud city will float above: one dominant peak (summit y 164) with five ridges, a west shoulder (y 127), an east subpeak (y 116) and a north shoulder (y 101), layered rock faces, scree, snow above about y 120, spruce forest below y 88 and a tarn at y 42. Only visible blocks are placed."
+scene = "mountain/mountain.py"
+outputs = [
+  { glob = "out/cloudreach_mountain_iso.png", caption = "From the front-left, labelled" },
+  { glob = "out/cloudreach_mountain_iso_back.png", caption = "From the back-right" },
+  { glob = "out/cloudreach_mountain_front.png", caption = "Front elevation, world Y on the ruler up to the cloud layer at y 192" },
+  { glob = "out/cloudreach_mountain_plan.png", caption = "Plan with 10-block contours, trees left out" },
+  { glob = "out/cloudreach_mountain_headroom.png", caption = "Headroom: a glass frame where the city will sit, from the clouds (y 192) to about y 260, over the summit (y 164)" },
+]
+hero = "cloudreach_mountain_iso.png"
+readme = "mountain/README.md"

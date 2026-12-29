@@ -26,7 +26,8 @@ greymantle building and structure as a module, standalone ones in subfolders suc
 `bridges/stone-arch/`), `scenes/dwarven/` (the dwarven bridge in
 `bridge/`) and `scenes/palespire/` (the stone gothic twin-tower castle and its
 tower in `castle/`, the tower hall in `tower_hall/` and the glassmaker, brewery
-and stonemason workshops in `workshops/`), plus the tiny `scenes/examples/` (generic examples rather than a
+and stonemason workshops in `workshops/`), `scenes/cloudreach/` (the cloud-height city
+concept, so far only the mountain under it, in `mountain/`), plus the tiny `scenes/examples/` (generic examples rather than a
 build style; the one CI renders on every pull request). The repo's one city is
 `scenes/jarngard/` (Järngård, the walled-ward city built in the greymantle
 style: ward 1, the proposed logging ward 2 and the wards 1 to 4 site plan).
