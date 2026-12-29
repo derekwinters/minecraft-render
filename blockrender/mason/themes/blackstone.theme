@@ -1,0 +1,17 @@
+# blackstone: a material palette for Mason houses (docs/tools/mason.md,
+# "Themes"): weathered polished blackstone brick walls on a blackstone
+# foot, gold block corners (costly), polished blackstone trim, a
+# blackstone roof. Each line says what a part is made of when a house's
+# own file doesn't; a block in the house's file wins. The roof is steep.
+stairs: dark oak
+raised: on blackstone
+walls: polished blackstone bricks, blackstone at the foot, weathered
+corners: gold block
+floor: dark oak
+door: dark oak
+patio: dark oak
+balcony: dark oak
+windows: glass panes
+trim: polished blackstone
+roof: blackstone, steep
+chimney: polished blackstone bricks

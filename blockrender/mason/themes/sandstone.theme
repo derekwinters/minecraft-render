@@ -1,0 +1,17 @@
+# sandstone: a material palette for Mason houses (docs/tools/mason.md,
+# "Themes"): desert, layered sandstone walls on a cut sandstone foot,
+# polished granite corners, trim and roof. Each line says what a part is
+# made of when a house's own file doesn't; a block in the house's file
+# wins. The roof is steep.
+stairs: acacia
+raised: on cut sandstone
+walls: sandstone, cut sandstone at the foot
+corners: polished granite
+floor: acacia
+door: oak
+patio: acacia
+balcony: acacia
+windows: glass panes
+trim: polished granite
+roof: polished granite, steep
+chimney: sandstone

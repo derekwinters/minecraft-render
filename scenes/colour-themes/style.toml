@@ -1,0 +1,128 @@
+# Colour theme ideas: twelve colour palettes kept as ideas for future styles. Each is a
+# Mason theme, <slug>/<slug>.theme, most starting from a library theme in
+# blockrender/mason/themes/. boards.py shows each on the same four buildings (house, tower,
+# hall, gate; <slug>/*.mason.yaml) and all twelve on one overview. The buildings only show
+# the colours: their shapes are placeholders, not settled building styles. The boards are
+# [[render]] groups so everything reads on one page. Names are working names; every size
+# is an ESTIMATE. Spec: docs/tools/style-manifest.md.
+title = "Colour theme ideas"
+summary = "Twelve colour palettes kept as ideas for future styles, each a Mason theme: Sunreach, Saltmere, Hearthholm, Blossomvale, Embergate, Mirehollow, Kettleford, Voidcrest, Patinholt, Sablecourt, Azurhold and Capwold. The boards show each palette on a house, tower, hall and gate; their shapes are placeholders, not settled building styles."
+order = 40
+hero = "overview/colour_themes_overview.png"
+
+[[render]]
+id = "overview"
+title = "All twelve colour themes"
+summary = "Every palette on one sheet, a tile each."
+scene = "boards.py"
+outputs = [
+  { glob = "out/colour_themes_overview.png", caption = "Overview: the twelve colour theme ideas" },
+]
+
+[[render]]
+id = "sunreach"
+title = "Sunreach"
+summary = "Warm sand: sandstone, smooth sandstone and orange terracotta. Theme: `scenes/colour-themes/sunreach/sunreach.theme`, starting from the library theme `sandstone`. Materials: Walls: sandstone; Corners: orange terracotta; Roofs: smooth sandstone; Foot and trim: cut sandstone; Coping: orange terracotta. Shown on placeholder buildings, `sunreach/*.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/colour_themes_sunreach.png", caption = "Sunreach: its materials on a house, tower, hall and gate" },
+]
+
+[[render]]
+id = "saltmere"
+title = "Saltmere"
+summary = "Harbour blue and white: light blue terracotta, white concrete, spruce. Theme: `scenes/colour-themes/saltmere/saltmere.theme`, starting from the library theme `seaside`. Materials: Walls: light blue terracotta; White concrete corners and upper storeys; Roofs: spruce; Railings and posts: birch; Foot: smooth stone. Shown on placeholder buildings, `saltmere/*.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/colour_themes_saltmere.png", caption = "Saltmere: its materials on a house, tower, hall and gate" },
+]
+
+[[render]]
+id = "hearthholm"
+title = "Hearthholm"
+summary = "Dark timber and turf: spruce, dark oak, cobblestone, mossy green roofs. Theme: `scenes/colour-themes/hearthholm/hearthholm.theme`, starting from the library theme `birch`. Materials: Walls: spruce planks; Posts: dark oak logs; Roofs: mossy cobblestone (turf); Foot and chimneys: cobblestone; Palisade: spruce logs. Shown on placeholder buildings, `hearthholm/*.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/colour_themes_hearthholm.png", caption = "Hearthholm: its materials on a house, tower, hall and gate" },
+]
+
+[[render]]
+id = "blossomvale"
+title = "Blossomvale"
+summary = "Blossom white and pink: calcite, quartz and cherry. Theme: `scenes/colour-themes/blossomvale/blossomvale.theme`, starting from the library theme `cherry`. Materials: Walls: calcite; Posts and corners: cherry logs; Roofs: cherry; Podium and foot: quartz; Railings: cherry fence. Shown on placeholder buildings, `blossomvale/*.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/colour_themes_blossomvale.png", caption = "Blossomvale: its materials on a house, tower, hall and gate" },
+]
+
+[[render]]
+id = "embergate"
+title = "Embergate"
+summary = "Ember red and black: nether bricks, red nether bricks, blackstone. Theme: `scenes/colour-themes/embergate/embergate.theme`, starting from the library theme `nether`. Materials: Walls: nether bricks; Accents: red nether bricks; Foot: blackstone; Roof decks: polished blackstone bricks; Lanterns (glow kept subtle). Shown on placeholder buildings, `embergate/*.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/colour_themes_embergate.png", caption = "Embergate: its materials on a house, tower, hall and gate" },
+]
+
+[[render]]
+id = "mirehollow"
+title = "Mirehollow"
+summary = "Marsh brown and red: mud bricks, packed mud, mangrove. Theme: `scenes/colour-themes/mirehollow/mirehollow.theme`, starting from the library theme `mud`. Materials: Walls: mud bricks; Roofs: mangrove; Plinths: mangrove roots; Bands and trim: mangrove planks; Posts: mangrove logs. Shown on placeholder buildings, `mirehollow/*.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/colour_themes_mirehollow.png", caption = "Mirehollow: its materials on a house, tower, hall and gate" },
+]
+
+[[render]]
+id = "kettleford"
+title = "Kettleford"
+summary = "Red brick and green copper: bricks, stone bricks, quartz, oxidised copper. Theme: `scenes/colour-themes/kettleford/kettleford.theme`, starting from the library theme `brick`. Materials: Walls: bricks; Roofs: oxidised cut copper; Trim: quartz; Bands and foot: stone bricks; Corners: polished andesite. Shown on placeholder buildings, `kettleford/*.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/colour_themes_kettleford.png", caption = "Kettleford: its materials on a house, tower, hall and gate" },
+]
+
+[[render]]
+id = "voidcrest"
+title = "Voidcrest"
+summary = "Pale yellow and lilac: end stone bricks and purpur. Theme: `scenes/colour-themes/voidcrest/voidcrest.theme`, starting from the library theme `purpur`. Materials: Walls: end stone bricks; Roofs: purpur; Corners: purpur pillars; Foot and bands: purpur blocks; Finial: amethyst. Shown on placeholder buildings, `voidcrest/*.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/colour_themes_voidcrest.png", caption = "Voidcrest: its materials on a house, tower, hall and gate" },
+]
+
+[[render]]
+id = "patinholt"
+title = "Patinholt"
+summary = "Dark slate and verdigris: deepslate bricks and oxidised copper. Theme: `scenes/colour-themes/patinholt/patinholt.theme`, starting from the library theme `copper`. Materials: Walls: deepslate bricks; Roofs: oxidised cut copper; Corners and trim: weathered cut copper; Foot: polished deepslate; Bands: oxidised cut copper. Shown on placeholder buildings, `patinholt/*.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/colour_themes_patinholt.png", caption = "Patinholt: its materials on a house, tower, hall and gate" },
+]
+
+[[render]]
+id = "sablecourt"
+title = "Sablecourt"
+summary = "Black and gold: polished blackstone bricks and gold blocks. Theme: `scenes/colour-themes/sablecourt/sablecourt.theme`, starting from the library theme `blackstone`. Materials: Walls: polished blackstone bricks; Quoins and bands: gold blocks; Foot: blackstone; Columns and trim: polished blackstone; Lanterns (glow kept subtle). Shown on placeholder buildings, `sablecourt/*.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/colour_themes_sablecourt.png", caption = "Sablecourt: its materials on a house, tower, hall and gate" },
+]
+
+[[render]]
+id = "azurhold"
+title = "Azurhold"
+summary = "Royal blue and white: lapis, quartz and a touch of gold. Theme: `scenes/colour-themes/azurhold/azurhold.theme`, starting from the library theme `lapis`. Materials: Walls: lapis; Corners and columns: quartz pillars; Roofs: quartz; Foot: quartz bricks; Finial: gold. Shown on placeholder buildings, `azurhold/*.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/colour_themes_azurhold.png", caption = "Azurhold: its materials on a house, tower, hall and gate" },
+]
+
+[[render]]
+id = "capwold"
+title = "Capwold"
+summary = "Teal on cream: end stone bricks and warped wood. Theme: `scenes/colour-themes/capwold/capwold.theme`, starting from the library theme `endstone`. Materials: Walls: end stone bricks; Roofs: warped; Plinths, posts and bands: warped planks; Railings: warped fence; Foot: end stone. Shown on placeholder buildings, `capwold/*.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/colour_themes_capwold.png", caption = "Capwold: its materials on a house, tower, hall and gate" },
+]

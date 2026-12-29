@@ -1,0 +1,17 @@
+# mud: a material palette for Mason houses (docs/tools/mason.md,
+# "Themes"): earthy mud brick walls on a packed mud foot, mangrove log
+# corners, mangrove trim and roof. Each line says what a part is made of
+# when a house's own file doesn't; a block in the house's file wins. The
+# roof is steep.
+stairs: mangrove
+raised: on packed mud
+walls: mud bricks, packed mud at the foot
+corners: mangrove log
+floor: mangrove
+door: spruce
+patio: mangrove
+balcony: mangrove
+windows: glass panes
+trim: mangrove planks
+roof: mangrove, steep
+chimney: mud bricks

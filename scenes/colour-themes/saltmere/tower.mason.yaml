@@ -1,0 +1,18 @@
+# Saltmere tower: a round harbour light, white concrete banded in light
+# blue terracotta at every floor, under a spruce cone.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: saltmere
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 4}
+    box: {wide: 9, deep: 9, tall: 4}
+    plan: round
+    storeys: 5
+    raised: 1 block
+    walls: white concrete, smooth stone at the foot, light blue terracotta band at every floor
+    door: front
+    windows: {per wall: 1, tall: 2}
+    roof: {style: spire, block: spruce, rows a ring: 2}

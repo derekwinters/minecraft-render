@@ -1,0 +1,10 @@
+# voidcrest: the Voidcrest colour theme idea, for Mason
+# houses (docs/tools/mason.md, "Themes"). It starts from the library's
+# purpur theme (purpur walls on end stone bricks, end stone brick corners
+# and trim) and makes the roofs purpur needles; trim and corners are purpur
+# pillars.
+theme: purpur
+walls: end stone bricks, purpur block at the foot
+corners: purpur pillar
+trim: purpur block
+roof: purpur, not steep

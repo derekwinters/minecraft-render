@@ -1,0 +1,17 @@
+# copper: a material palette for Mason houses (docs/tools/mason.md,
+# "Themes"): weathered deepslate brick walls on a cobbled deepslate foot,
+# polished deepslate corners, weathered copper trim, an oxidised copper
+# roof. Each line says what a part is made of when a house's own file
+# doesn't; a block in the house's file wins. The roof is steep.
+stairs: spruce
+raised: on cobbled deepslate
+walls: deepslate bricks, cobbled deepslate at the foot, weathered
+corners: polished deepslate
+floor: spruce
+door: iron
+patio: spruce
+balcony: spruce
+windows: glass panes
+trim: weathered cut copper
+roof: oxidized cut copper, steep
+chimney: deepslate bricks

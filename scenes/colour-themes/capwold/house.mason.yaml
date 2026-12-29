@@ -1,0 +1,16 @@
+# Capwold house: a round end stone house raised on a warped plinth, under
+# a broad, flat-stepped warped cap standing two blocks out past its walls.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: capwold
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 3, front: 3}
+    box: {wide: 9, deep: 9, tall: 4}
+    plan: round
+    raised: 1 block on warped planks
+    door: front
+    windows: {per wall: 1, tall: 2}
+    roof: {style: spire, stages: [1, 1, 1], first: 2 out}

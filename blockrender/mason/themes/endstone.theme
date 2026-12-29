@@ -1,0 +1,17 @@
+# endstone: a material palette for Mason houses (docs/tools/mason.md,
+# "Themes"): teal on cream, end stone brick walls on an end stone foot,
+# warped corners, trim and roof. Each line says what a part is made of
+# when a house's own file doesn't; a block in the house's file wins. The
+# roof is steep.
+stairs: warped
+raised: on end stone
+walls: end stone bricks, end stone at the foot
+corners: warped planks
+floor: warped
+door: dark oak
+patio: warped
+balcony: warped
+windows: glass panes
+trim: warped planks
+roof: warped, steep
+chimney: end stone bricks
