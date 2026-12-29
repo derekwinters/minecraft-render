@@ -181,9 +181,13 @@ def compile_text(text, src='<text>', folder=None, swaps=(), within=(), change=()
     return b
 
 
+_FOLDER = [None]                                        # the file's folder while it compiles: a path network's bridge file
+
+
 def _compile(text, src, folder, more=(), change=()):
     """compile_text, but for the swaps: `more` are the command line's, for
     the theme to know which of its swaps a later one wins over."""
+    _FOLDER[0] = folder
     groups = read_any(text, src)
     for word, value in change:                          # a variant's lines, in place of the house's
         groups[''].pop(LINE_OF.get(word, word), None)
@@ -194,14 +198,14 @@ def _compile(text, src, folder, more=(), change=()):
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
-    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge', 'cliff dock'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge', 'cliff dock', 'path network'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _swaps(_grounds(src, facts, looks, name), facts, looks)
     if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts \
             and 'windmill' not in facts and 'portal hall' not in facts and 'lighthouse' not in facts and 'lava house' not in facts \
             and 'enchanting tower' not in facts and 'keep' not in facts and 'vault workshop' not in facts \
             and 'animal pens' not in facts and 'hut' not in facts and 'tower house' not in facts \
-            and 'arch bridge' not in facts and 'cliff dock' not in facts:
+            and 'arch bridge' not in facts and 'cliff dock' not in facts and 'path network' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
@@ -209,9 +213,9 @@ def _compile(text, src, folder, more=(), change=()):
     site.ground = facts['ground'][1] if 'ground' in facts else None
     site.headland = facts['headland'][1] if 'headland' in facts else None
     house, ground = _house(src, facts, looks, name, site)
-    if getattr(house, 'cliff_dock', None) is not None:   # its trees its own, on the clifftop
+    if getattr(house, 'cliff_dock', None) is not None or getattr(house, 'path_network', None) is not None:   # its own ground and yard
         return _swaps(house, facts, looks)
-    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge', 'cliff dock') if w_ in line)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge', 'cliff dock', 'path network') if w_ in line)
     if site.ground and site.ground.river:               # under a bridge's middle, or the site's
         place_river(src, line['ground'], site, house.box if house.bridge else None)
     if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
@@ -456,6 +460,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         return _pen_yard(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'cliff dock' in got:                             # a dock at a cliff's foot, its stair and boathouse (cliff_dock.py)
         return _cliff_dock(src, facts, got, line, theme, themed, name, site, title, fail)
+    if 'path network' in got:                           # paths laid from centrelines over shaped ground (path_network.py)
+        return _path_network(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'arch bridge' in got:                            # a stone bridge on drawn arches over its river (arch_bridge.py)
         return _arch_bridge(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'tower house' in got:                            # a tower house under a crow-stepped roof (tower_house.py)
@@ -1390,6 +1396,40 @@ def _arch_bridge(src, facts, got, line, theme, themed, name, site, title, fail):
               words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
               themed=themed, title=title, at=None)
     b.arch_bridge = cells
+    return b, {}
+
+
+def _path_network(src, facts, got, line, theme, themed, name, site, title, fail):
+    """Build a path network over its ground (path_network.py): its box is
+    the site's -> (its Build, no ground of the site's)."""
+    from . import path_network as PN
+    t = got['path network']
+    for word in got:
+        if re.sub(r' \d+$', '', word) not in PN.WORDS:
+            fail(word, f"a path network has no {word} so far: it has {', '.join(PN.WORDS[3:])}")
+    if title:
+        fail('path network', 'a path network is the site\'s one building so far')
+    if 'at' in got:
+        fail('at', "a path network fills its site: leave out 'at:'")
+    every = lambda word: [v for k, v in got.items() if re.sub(r' \d+$', '', k) == word]   # noqa: E731
+    routes = every('route')
+    if not routes:
+        fail('path network', "a path network needs a 'route:' line, like 'route: through 2 24 then 2 4'")
+    mix = got.get('walk mix')
+    if t.stage == 'finished' and not mix:
+        fail('path network', "a finished path network needs its 'walk mix:' line")
+    w = World()
+    try:
+        cells = PN.build(w, site, t, mix, got.get('path posts'), routes, every('junction'), got.get('landing'),
+                         every('mound'), got.get('river'), got.get('gate stub'), got.get('path bridge'), _FOLDER[0])
+    except (ValueError, OSError) as e:
+        fail('path network', str(e))
+    box = Box(site.width, site.depth, 1)
+    box.walls = t.edges
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
+              themed=themed, title=title, at=None)
+    b.path_network = cells
     return b, {}
 
 

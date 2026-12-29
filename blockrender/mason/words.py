@@ -42,6 +42,8 @@ from .cliff_dock import (read_boathouse, read_cliff_dock, read_cliff_stair, read
                          read_dock_walk, read_hoist, read_lettering)
 from .arch_bridge import (read_arch_bridge, read_bridge_posts, read_cutwaters, read_drawn_arches,
                           read_river_banks, read_wall_buttresses)
+from .path_network import (read_bridge_stamp, read_gate_stub, read_junction, read_landing, read_mound,
+                           read_path_network, read_path_posts, read_river, read_route, read_walk_mix)
 from .tower_house import read_chimney_stack, read_switchback, read_tower_house, read_turrets
 from .hut import read_hand_cart, read_hut, read_log_yard, read_log_stacks, read_sawbuck
 from .storage_cellar import read_cellar as read_storage_cellar, read_chest_run as read_cellar_run
@@ -164,6 +166,16 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'wall buttresses': read_wall_buttresses,
     'bridge posts': read_bridge_posts,
     'river banks': read_river_banks,
+    'path network': read_path_network,
+    'walk mix': read_walk_mix,
+    'path posts': read_path_posts,
+    'route': read_route,
+    'junction': read_junction,
+    'landing': read_landing,
+    'mound': read_mound,
+    'river': read_river,
+    'gate stub': read_gate_stub,
+    'path bridge': read_bridge_stamp,
     'corner turrets': read_turrets,
     'chimney stack': read_chimney_stack,
     'switchback stair': read_switchback,
@@ -270,7 +282,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
 }.items() for word in words}
 
 
-REPEATS = ('tiers', 'flight', 'tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign', 'partition', 'blocks', 'chest wall', 'chest spine', 'sorting', 'garden', 'copper chest', 'animal pen', 'chest run')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
+REPEATS = ('tiers', 'flight', 'tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign', 'partition', 'blocks', 'chest wall', 'chest spine', 'sorting', 'garden', 'copper chest', 'animal pen', 'chest run', 'route', 'junction', 'mound')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
 
 
 LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'

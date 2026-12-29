@@ -252,6 +252,11 @@ def plan(b, s):
     if s.compare:
         out.append(compare_view(b, s, title))
     out = renamed(b, arrange(b, out, {lb['text'] for lb in s.labels}))
+    if s.rulers == 'in game':                         # the rulers in in-game numbers: the placement's offset added
+        off = tuple(s.placement.get('offset', (0, 0, 0)))
+        for v in out:
+            if v.camera[0] == 'ortho':
+                v.options['in_game'] = off
     return out + sheet_views(s, out, title)
 
 
@@ -560,19 +565,45 @@ def walls_on(b, sides):
 
 def sheet_views(s, views, title):
     """The sidecar's sheets ([sheets.<name>]): views drawn side by side in
-    one picture, each under its caption."""
+    one picture (or one under another, `down = true`), each under its
+    caption. A view named 'other.mason.yaml:cut' is that file's (a variant
+    or another building file in the same folder), drawn from its own
+    world with its own sidecar's cut and labels."""
     out = []
     named = {v.name: v for v in views}
     for name, sh in sorted(s.sheets.items()):
-        missing = [v for v in sh['views'] if v not in named]
-        if missing:
-            raise MasonError(f"{s.path}: the sheet {name!r} names no view {missing[0]!r}: make it a cut "
-                             f"([cuts.{missing[0]}])")
-        parts = [named[v] for v in sh['views']]
+        parts = []
+        for ref in sh['views']:
+            if ':' in ref:
+                parts.append(other_view(s, name, *ref.split(':', 1)))
+                continue
+            if ref not in named:
+                raise MasonError(f"{s.path}: the sheet {name!r} names no view {ref!r}: make it a cut "
+                                 f"([cuts.{ref}])")
+            parts.append(named[ref])
         out.append(View(name, ('sheet', ''), f"{title}: {sh.get('title', name.replace('_', ' '))}",
-                        options={'parts': parts, 'captions': sh.get('captions', [v.title for v in parts])},
+                        options={'parts': parts, 'captions': sh.get('captions', [v.title for v in parts]),
+                                 'down': bool(sh.get('down'))},
                         standard=False, by_name=True))
     return out
+
+
+def other_view(s, sheet, file, view):
+    """The view `view` of the building file `file` (beside s.path), for a
+    sheet: a View that draws that file's world."""
+    from .load import settings
+    path = os.path.join(os.path.dirname(s.path), file)
+    if not os.path.isfile(path):
+        raise MasonError(f"{s.path}: the sheet {sheet!r} names {file!r}, which isn't beside it")
+    ob, os_ = load(path), settings(path)
+    os_.sheets = {}                                   # its own sheets aren't drawn here
+    got = {v.name: v for v in plan(ob, os_)}
+    if view not in got:
+        raise MasonError(f"{s.path}: the sheet {sheet!r} names no view {view!r} of {file}: make it a cut "
+                         f"([cuts.{view}]) in its sidecar")
+    v = got[view]
+    world, labs = v.make() if v.make else (ob.world, v.labels)
+    return replace(v, make=lambda: (world, labs))
 
 
 SHEET_PANEL = 1300               # px: each view's height on a sheet
@@ -588,23 +619,33 @@ def draw_sheet(b, v, path):
     tiles = os.path.join(os.path.dirname(path), '_' + os.path.splitext(os.path.basename(path))[0])
     os.makedirs(tiles, exist_ok=True)
     ims = []
-    for part in v.options['parts']:
-        p = os.path.join(tiles, part.name + '.png')
+    for i, part in enumerate(v.options['parts'], 1):
+        p = os.path.join(tiles, f'{i}_{part.name}.png')
         draw(b, part, p)
         ims.append(Image.open(p).convert('RGB'))
-    k = SHEET_PANEL / max(im.height for im in ims)    # one factor: the views keep one scale
-    ims = [im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS) for im in ims]
-    width = sum(im.width for im in ims) + SHEET_GAP * (len(ims) + 1)
-    height = SHEET_PANEL + SHEET_CAPTION + 2 * SHEET_GAP + SHEET_HEAD
+    if v.options.get('down'):                         # one under another, each as wide as the widest
+        k = SHEET_PANEL * 2 / max(im.width for im in ims)
+        ims = [im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS) for im in ims]
+        width = max(im.width for im in ims) + 2 * SHEET_GAP
+        height = SHEET_HEAD + sum(im.height + SHEET_CAPTION + SHEET_GAP for im in ims) + 2 * SHEET_GAP
+    else:
+        k = SHEET_PANEL / max(im.height for im in ims)    # one factor: the views keep one scale
+        ims = [im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS) for im in ims]
+        width = sum(im.width for im in ims) + SHEET_GAP * (len(ims) + 1)
+        height = SHEET_PANEL + SHEET_CAPTION + 2 * SHEET_GAP + SHEET_HEAD
+    probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))  # wide enough for its title
+    width = max(width, int(probe.textlength(v.title, font=font(40))) + 2 * SHEET_GAP)
     img = Image.new('RGB', (width, height), BG)
     d = ImageDraw.Draw(img)
     d.text((SHEET_GAP, SHEET_GAP), v.title, font=font(40), fill=INK)
-    x = SHEET_GAP
+    x, y = SHEET_GAP, SHEET_GAP + SHEET_HEAD
     for im, caption in zip(ims, v.options['captions']):
-        y = SHEET_GAP + SHEET_HEAD
         d.text((x + 10, y + 10), caption, font=font(34), fill=INK)
         img.paste(im, (x, y + SHEET_CAPTION))
-        x += im.width + SHEET_GAP
+        if v.options.get('down'):
+            y += im.height + SHEET_CAPTION + SHEET_GAP
+        else:
+            x += im.width + SHEET_GAP
     img.save(path)
 
 
@@ -960,6 +1001,12 @@ def draw(b, v, path, layout=None):
         cam, opts['style'] = iso(corner, **turn), Style(ao=0.3)
     else:
         cam, opts['ruler'], opts['grid'] = ortho(corner), True, True
+        off = opts.pop('in_game', None)
+        if off:                                       # each ruler's axis, its number the in-game one
+            from ..render import _axis
+            ha, va = _axis(cam.right)[0], _axis(-cam.down)[0]
+            opts['ruler_hmap'], opts['ruler_vmap'] = (lambda n: n + off[ha]), (lambda n: n + off[va])
+    opts.pop('in_game', None)
     render(world, cam, path, title=v.title, labels=labs, min_long_side=long_side(world, v, labs), layout=layout,
            refine=True if tidied else 'crossings', **opts)
 
