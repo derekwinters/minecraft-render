@@ -127,7 +127,15 @@ the stair clear, which the scene asserts; all blocks are easy survival blocks. R
 `out/tower_workshop_<option>_plan.png`, `_cutaway_right.png`, `_cutaway_left.png` and
 `out/tower_workshop_compare.png`; materials lists in `tower_workshop_options.md` (generated).
 D is the room as designed: with `--current` the scene draws only D's plan and two cutaways,
-which are the ones on the docs site (the tall tower house module).
+which are the ones on the docs site (the tall tower house module). D is drawn with the
+stair opening at the far LEFT of the stair-side wall (USER: "the stairs open all the way
+left, not in the middle"; seen from inside, facing the windows), as in the ward model,
+whose switchback lands at the west end of its south-wall lane: the runner leads to that
+opening, the cask wall's spruce post stands one block in from the stair wall (beside the
+way in) and its four 3-barrel columns run into the far-left corner, so the left double
+chest's top carries the last item frame and the tulip moves one chest along (one candle
+fewer, 8 spruce logs instead of 12). The first studies (as built, A, B, C) keep the
+centred opening they were drawn with.
 
 ## The ward's tall tower house rooms (furniture)
 
