@@ -24,8 +24,9 @@ field side):
     out/curtain_3d/curtain.litematic / .nbt / _viewer.html / _blocks.json /
         _placement.txt          the section in world coordinates
 
-The blocks come from the ward file (wards/v10_ward.json), buildings/curtain.json,
-corner_tower.json and gatehouse.json unchanged; this scene only crops and draws.
+The blocks come from ward 1 (wards/v10_ward.json), which builds the ring from
+curtain.mason.yaml and the gatehouse from gatehouse.mason.yaml; this scene only
+crops and draws.
 """
 import os
 import sys

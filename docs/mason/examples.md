@@ -208,17 +208,17 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Curtain wall**
 
-    ![Curtain wall in Mason](../styles/greymantle/curtain-mason/curtain_mason_iso.png){ loading=lazy }
+    ![Curtain wall in Mason](../styles/greymantle/curtain/curtain_iso_field.png){ loading=lazy }
 
-    A wall run round the ward, with its corner and seam towers.
+    Ward 1's ring: a railed wall with a buttress under each lantern post and a slit in every bay, its corner and seam towers railed to match. The module itself, written in Mason.
 
     `scenes/greymantle/curtain.mason.yaml`
 
 -   **Gatehouse**
 
-    ![Gatehouse in Mason](../styles/greymantle/gatehouse-mason/gatehouse_mason_iso.png){ loading=lazy }
+    ![Gatehouse in Mason](../styles/greymantle/gatehouse/gatehouse_spec_iso.png){ loading=lazy }
 
-    A box with a gate passage, towers at its front corners and curtain stubs.
+    Twin towers either side of a passage framed by a diorite arch, a portcullis behind it, the railed top over the body and both towers. The module itself, written in Mason; its plain-arch form is `gatehouse_plain_arch.mason.yaml`.
 
     `scenes/greymantle/gatehouse.mason.yaml`
 

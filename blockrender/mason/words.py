@@ -44,6 +44,8 @@ from .tower import read_tower
 from .trim import read_trim
 from .walls import read_corners, read_floor, read_walls
 from .wallrun import read_walk, read_wall_run
+from .rampart import read_field_face, read_gap
+from .gatehouse import read_gatehouse
 from .windows import read_windows
 from .wing import read_wing
 from .yard import read_yard
@@ -114,6 +116,9 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'dock': read_dock,
     'open to': read_open_to,
     'walk': read_walk,
+    'field face': read_field_face,
+    'gap': read_gap,
+    'gatehouse': read_gatehouse,
     'arches': read_arches,
     'piers': read_piers,
     'ends': read_ends,

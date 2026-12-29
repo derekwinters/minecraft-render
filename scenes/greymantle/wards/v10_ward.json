@@ -34,7 +34,9 @@
     "variant": "railed",
     "_variant": "USER, Dec 2026 (wall rounds 1 to 7, approved as the main design; then the seam towers railed too): buildings/curtain.json variant railed: diorite corbels, base course, slit heads and quoins, deepslate buttresses, rail and posts, the walk at g + 7 (counted); the corner towers and the gatehouse are placed in their matching railed variants. Before that, USER, Dec 2026: the stone wall rail design for ward 1 (buildings/curtain.json variant buttressed_wallrail: the buttressed wall with a stone-brick wall rail, block posts every 5, lantern posts every 10 with the buttresses under them). Before that, USER, Dec 2026: the buttressed field face was chosen (buildings/curtain.json variant buttressed: corbelled parapet, stepped buttresses every 8, battered cobblestone plinth). Build with variants={'curtain': None} for the plain wall as first built (check_identity.py does)",
     "sides": ["front", "back", "left", "right"],
-    "_sides": "build order (vision.build_ring)"
+    "_sides": "build order (vision.build_ring)",
+    "mason": "curtain.mason.yaml",
+    "_mason": "the ring is stamped from Mason: the curtain with its corner and seam towers (railed, as variant railed and the towers' railed variants), the gatehouse's gap in the front; another curtain variant asked for builds the castlekit curtain"
   },
   "pads": {
     "_about": "every plot's pad (castle_site.plinth, top and rim in the pad role) and gravel lanes in the borders (vision.plot_pads / paint_lanes)",
@@ -52,7 +54,10 @@
 
   "buildings": [
     {"id": "gatehouse", "spec": "gatehouse", "plot": [2, 0], "wall": "front", "variant": "railed",
-     "along": null, "_along": "null = centred on the plot ((16 - 12) / 2 = 2)"},
+     "along": null, "_along": "null = centred on the plot ((16 - 12) / 2 = 2)",
+     "mason": "gatehouse.mason.yaml", "mason_at": [56, 16],
+     "mason_forms": {"plain_arch": "gatehouse_plain_arch.mason.yaml"},
+     "_mason": "stamped from Mason, its site's corner at design x 56, z 16 (the gate plot's columns); the plain-arch form from its own Mason file; other forms build from castlekit"},
     {"id": "seam_left", "spec": "seam_tower", "side": "left", "seam": 2, "colourway": "light", "variant": "railed",
      "_seam": "on the plot seam before plot 2 along the side (vision.py SEAM_AT); colourways vision.py SEAM_SIDES"},
     {"id": "seam_right", "spec": "seam_tower", "side": "right", "seam": 2, "colourway": "dark", "variant": "railed"},

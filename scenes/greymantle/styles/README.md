@@ -124,9 +124,9 @@ at most 2 out (`test_curtain_variants_contract`).
 | variant | what it is | used by |
 |---|---|---|
 | `corbelled` | the corbelled parapet, 2 tiers, walk 3 wide | the base of the chain |
-| `buttressed` | + buttresses every 8 and a battered cobblestone plinth | ward 1 until the wall rail (Dec 2026); the Mason curtain (`mason_compare.py`, `curtain.mason`) |
+| `buttressed` | + buttresses every 8 and a battered cobblestone plinth | ward 1 until the wall rail (Dec 2026) |
 | `buttressed_wallrail` | + the stone-brick wall rail, block posts every 5, lantern posts every 10 with the buttresses moved under them | ward 1 until the railed wall (Dec 2026); the dye ward's ring (`scenes/jarngard/ward_dye/`, laid out against it) |
-| `railed` (**ward 1**) | the walk at g + 7 (COUNT); diorite corbels in both tiers; no plinth stair (COUNT); a flush diorite base course at row 1; deepslate brick buttresses (`post_dark`) with a long diorite quoin at row 2 and a diorite join at the corbel row; one 1 x 3 slit, 2 deep, with a chiseled stone head in every bay, end bays too; a deepslate brick wall rail (`rail_dark`), deepslate block posts at walk + 1 on the 5s and deepslate lantern posts on the 0s | ward 1, ward 2 (which builds ward 1's curtain spec and variant) |
+| `railed` (**ward 1**) | the walk at g + 7 (COUNT); diorite corbels in both tiers; no plinth stair (COUNT); a flush diorite base course at row 1; deepslate brick buttresses (`post_dark`) with a long diorite quoin at row 2 and a diorite join at the corbel row; one 1 x 3 slit, 2 deep, with a chiseled stone head in every bay, end bays too; a deepslate brick wall rail (`rail_dark`), deepslate block posts at walk + 1 on the 5s and deepslate lantern posts on the 0s | ward 1 (built from `curtain.mason.yaml`, the same blocks), ward 2 (which builds ward 1's curtain spec and variant) |
 
 Ward 1's corner towers use `buildings/corner_tower.json` variant `railed`
 (form `railed_corner`: the body to g + 12 on a smooth stone skirt, plain

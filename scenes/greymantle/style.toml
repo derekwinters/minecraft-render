@@ -178,39 +178,6 @@ exports = [
 ]
 
 [[render]]
-id = "curtain-mason"
-title = "Curtain wall in Mason (a wall run round the ward, with its corner and seam towers)"
-scene = "curtain.mason"
-outputs = [
-  { glob = "out/curtain_mason_compare.png", caption = "The Python curtain round ward 1, its buttressed field face, without the gatehouse (left), and the same ring written in Mason, curtain.mason (right): a wall run 68 x 68, 4 thick, its walk behind a corbelled, crenellated parapet with a rail on the inner face, a stepped buttress every 8, corner towers 8 x 8 and seam towers 4 wide, each 2 out, and the gate passage where the gatehouse goes; no plinth, wall rail, lantern posts or the towers' corbelled tops" },
-  { glob = "out/curtain_mason_iso.png", caption = "The Mason curtain; each label a caption from its line of curtain.mason" },
-  { glob = "out/curtain_mason_front.png", caption = "Front elevation with rulers" },
-]
-exports = [
-  { glob = "out/curtain_mason_3d/curtain_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/curtain_mason_3d/curtain_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/curtain_mason_3d/curtain_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/curtain_mason_3d/curtain_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "gatehouse-mason"
-title = "Gatehouse in Mason (a box with a gate passage, towers at its front corners and curtain stubs)"
-scene = "gatehouse.mason"
-outputs = [
-  { glob = "out/gatehouse_mason_compare.png", caption = "The Python twin-tower gatehouse with its curtain stubs (left) and the same form written in Mason, gatehouse.mason (right): a body 12 x 7 of two storeys on floors 2 thick, the 4-wide arched passage with a portcullis, a crenellated tower at each front corner a storey taller, the crenellated deck, and a wall run of 6 each side; the towers stand 2 out at the front and flush at the sides as the Python's; no corbelled tops, surround, banners or torches" },
-  { glob = "out/gatehouse_mason_iso.png", caption = "The Mason gatehouse; each label a caption from its line of gatehouse.mason" },
-  { glob = "out/gatehouse_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/gatehouse_mason_section.png", caption = "Cut through the middle, seen from the front: the passage under the floors" },
-]
-exports = [
-  { glob = "out/gatehouse_mason_3d/gatehouse_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/gatehouse_mason_3d/gatehouse_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/gatehouse_mason_3d/gatehouse_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/gatehouse_mason_3d/gatehouse_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "mini-gate-mason"
 title = "Mini gate in Mason (a stretch of curtain with its seam tower opened as a passage)"
 scene = "mini-gate/mini_gate.mason"
@@ -352,7 +319,7 @@ exports = [
 [[module]]
 id = "gatehouse"
 title = "Gatehouse"
-summary = "Twin-tower gatehouse in the front curtain, centred on the gate plot (2, 0), with ward 1's railed top (Dec 2026): no roof, the body's top a flat stone-brick deck, a stone parapet on diorite corbels and the deepslate rail with tall lantern posts at the corners, on the body and both towers; the walk enters at g + 7."
+summary = "Twin-tower gatehouse in the front curtain, centred on the gate plot (2, 0), with ward 1's railed top (Dec 2026): no roof, the body's top a flat stone-brick deck, a stone parapet on diorite corbels and the deepslate rail with tall lantern posts at the corners, on the body and both towers; the walk enters at g + 7. Written in Mason (gatehouse.mason.yaml), which ward 1 builds on its gate plot."
 scene = ["gatehouse_spec.py", { path = "spec_export.py", args = ["gatehouse"] }]
 outputs = [
   { glob = "out/gatehouse_spec_iso.png", caption = "Field side" },
@@ -370,13 +337,13 @@ exports = [
 [[module.variants]]
 id = "plain-arch"
 title = "Plain arch"
-summary = "The plain-arch gate form on the same opening."
+summary = "The plain-arch gate form on the same opening, written in Mason (gatehouse_plain_arch.mason.yaml)."
 outputs = ["out/gatehouse_spec_plain_arch_iso.png"]
 
 [[module]]
 id = "curtain"
 title = "Curtain wall and towers"
-summary = "Ward 1's curtain, the main design (Dec 2026): 4 thick on the plot seams, the walk at g + 7 (counted) behind a stone parapet on two tiers of polished diorite corbels, a deepslate brick wall rail with a deepslate block post every 5 and a deepslate lantern post every 10, a deepslate buttress under each lantern post (a long diorite quoin at row 2, diorite where it meets the corbels), a diorite base course over the cobblestone plinth and a 1 x 3 slit with a chiseled stone head in every bay. The corner towers, the seam towers and the gatehouse match: plain stone corners, diorite band and corbel ring, a stone parapet and the deepslate rail with tall lantern posts at the corners; the gatehouse has a flat stone-brick deck in place of its roof."
+summary = "Ward 1's curtain, the main design (Dec 2026): 4 thick on the plot seams, the walk at g + 7 (counted) behind a stone parapet on two tiers of polished diorite corbels, a deepslate brick wall rail with a deepslate block post every 5 and a deepslate lantern post every 10, a deepslate buttress under each lantern post (a long diorite quoin at row 2, diorite where it meets the corbels), a diorite base course over the cobblestone plinth and a 1 x 3 slit with a chiseled stone head in every bay. The corner towers, the seam towers and the gatehouse match: plain stone corners, diorite band and corbel ring, a stone parapet and the deepslate rail with tall lantern posts at the corners; the gatehouse has a flat stone-brick deck in place of its roof. Written in Mason (curtain.mason.yaml): ward 1 builds the ring and its towers from it."
 scene = ["ward_scene.py", "curtain_scene.py"]
 outputs = [
   { glob = "out/curtain_iso_field.png", kind = "view", caption = "The front run X 2645..2672 from the field side (north-west), ground to lanterns, with the north-west corner tower and the gatehouse: deepslate buttresses under the lantern posts on X 2650, 2660, 2670, block posts on X 2645, 2655, 2665, a slit in every bay" },

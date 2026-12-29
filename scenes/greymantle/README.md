@@ -33,14 +33,13 @@ roof is replaced by a flat stone-brick deck. The seam towers (`buildings/seam_to
 variant `railed`, form `railed_seam`) get the same railed top, their decks level with the
 corner towers'.
 
-The wall is drawn by the castlekit curtain form, not in Mason. Writing it in
-Mason (`curtain.mason` writes the earlier `buttressed` face) would need words
-for: a wall rail with posts on a world grid (block posts every 5, lantern posts
-every 10), buttresses aligned to that grid and joined to the post above,
-quoins and a corbel-row join block on a buttress front, a slit with a head
-block in each bay between buttresses, a walk height set apart from the storey
-height, and a railed head (rail, corner lantern posts with their feet) for a
-tower or gate body in place of merlons. Every plot has a 2-block border, so
+Ward 1 builds the ring from Mason: `curtain.mason.yaml` (the wall run with its
+field face, the railed walk, the gap for the gatehouse and the four corner and
+three seam towers, railed) and `gatehouse.mason.yaml` (the twin-tower gatehouse
+on the gate plot), named by `"mason"` on the curtain and the gatehouse in
+`wards/v10_ward.json`; the plain-arch gate form is
+`gatehouse_plain_arch.mason.yaml`. The castlekit forms stay for ward 2 and
+Järngård's dye ward, which build their rings with them. Every plot has a 2-block border, so
 two neighbouring plots leave a 4-wide gravel lane between them and every
 building stands on its plot's 12 x 12 usable area (or on whole plots).
 

@@ -108,14 +108,13 @@ def main():
         L(f'Curtain: 4 thick, walk at g + {wd.ring_p().wall_walk}, centred on the plot seams',
           (rx0 + 1.5, wd.g + wd.ring_p().wall_walk, (rz0 + rz1) / 2 - 12), 'right'),
     ]
-    cv = wd.curtain_spec()
-    if cv.variant:                                  # the field-face texture (ward file "variant")
-        front = dict((t, pt) for t, pt, _ in rinfos['curtain']['front']['accents'])
-        ring += [L(f'Field face: {cv.data["variants"][cv.variant].get("title", cv.variant)}'
-                   f' (variant {cv.variant})', front[t], 'left')
-                 for t in front if t.startswith('Buttress')]
-        ring += [L(cv.roles.text(t), front[t], 'left') for t in front
-                 if t.startswith(('Battered plinth', 'Parapet corbelled'))]
+    feet = sorted(p for p in rown['curtain'] if p[2] == rz0 - 2 and rw.blocks[p].name.endswith('_stairs'))
+    if feet:                                        # the field face: a buttress under a lantern post
+        bx, by, bz = feet[len(feet) // 2]
+        ring += [L('Field face: deepslate buttresses under the lantern posts, diorite band, a slit in every bay',
+                   (bx + 0.5, by + 1.5, bz + 1), 'left'),
+                 L('Parapet on two tiers of polished diorite corbels, deepslate rail and lantern posts',
+                   (bx + 3.5, wd.g + wd.ring_p().wall_walk - 0.5, rz0 - 1), 'left')]
     render(H.world(rw), iso('front-right'), f'{OUT}/ward_ring_iso.png', labels=ring,
            title='Ward 1: the curtain, corner and seam towers and the gatehouse',
            note=f'{wd.summary()}; {len(rw.blocks)} blocks', scale=RING_SCALE, style=st, compass=rose)

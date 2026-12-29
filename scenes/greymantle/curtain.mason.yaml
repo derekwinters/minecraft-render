@@ -1,62 +1,145 @@
-# The curtain wall in Mason: the ring of the Python curtain (castlekit,
-# ward 1's frame, wards/v10_ward.json, its "buttressed" field face,
-# buildings/curtain.json) with its corner and seam towers, without the
-# gatehouse (a module of its own) or ward 1's stone wall rail and lantern
-# posts. Its battered plinth runs along the field face, its corner towers
-# ringed by a stair. A wall 4 thick round the ward, 68 x 68 outside, the walk on its
-# top row y 5 behind a corbelled, crenellated parapet, its rail on the
-# inner face; a stepped buttress every 8; corner towers 8 x 8 and seam
-# towers 4 wide, each 2 out of the field face. Sources: the style's wall
-# standard (styles/greymantle.json, proportions: wall_thick 4, walk_rows
-# 1..2, rail_row 3, walk_storeys 1, storey_clear 4, floor_slab 2); the
-# ward's ring and towers (vision.py); y 0 the ward's ground g (y 9).
-# Written from curtain.mason by `python -m blockrender.mason to-yaml`.
+# Ward 1's curtain wall in Mason: the ring round the ward with its four
+# corner towers and three seam towers, all railed (the Dec 2026 design),
+# and the gap in the front where the gatehouse (gatehouse.mason.yaml)
+# stands. Ward 1 stamps it (wards/v10_ward.json, "mason" on the curtain).
+# A wall 4 thick round the ward, 68 x 68 outside, its walk on top at
+# g + 7 behind a stone parapet on two tiers of polished diorite corbels,
+# the walk 3 wide, the inner railing on its ward edge; on the parapet a
+# deepslate brick wall rail, a deepslate post every 5 and a lantern post
+# every 10 on the world's grid (world X ending in 0 on the front and
+# back, world Z ending in 0 on the sides); a deepslate buttress under each
+# lantern post, a diorite band over the cobblestone foot and plinth, a
+# slit in every bay. Sources: the wall standard (styles/greymantle.json:
+# wall_thick 4, walk_rows 1..2, rail_row 3, floor_slab 2); the walk at
+# g + 7 (counted); the ring and towers (wards/v10_ward.json: ring x and z
+# 22..89, towers 2 out); the field face, buildings/curtain.json variant
+# "railed"; the towers, buildings/corner_tower.json and seam_tower.json
+# variant "railed". The site is ward 1's design frame; y 0 the ward's
+# ground g (Y 93). The ward weathers the walls with the rest of the ward.
 theme: greymantle
-site: 6x6 chunks                     # ward 1's frame: the ring x and z 22..89, towers to 20 and 91
+site: 6x6 chunks                     # ward 1's design frame: the ring x and z 22..89, towers to 19 and 92
 
 buildings:
   - name: house
     at: {left: 22, front: 22}        # the ring's field face, design x 22, z 22
-    # wall_thick 4; walk at g + 6 (walk_storeys 1 x storey 6)
-    wall run: {wide: 68, deep: 68, thick: 4, tall: 6}
-    # the "buttressed" variant's buttresses (spacing 8, heights 5 and 2) and its plinth (rows 1: a
-    # row and its stair)
-    walls: {buttresses: every 8, battered: yes}
-    # floor_slab 2, the floor role's stone: the towers' floors meet the walk, their decks under the
-    # merlons
-    floor: {block: stone bricks, upstairs: stone bricks, thick: 2}
-    # corbelled_parapet; the merlons on the world's even columns (step 116); rail_row 3; the coping
-    # (accent_a_slab) on merlons and crenels
+    wall run: {wide: 68, deep: 68, thick: 4, tall: 7}   # walk floor at g + 6, its top g + 7 (counted)
+    walls: {foot: cobblestone, weathered: no}           # the ward weathers it
+    floor: {block: stone bricks, upstairs: stone bricks, thick: 2}   # the towers' floors and decks
+    field face:
+      foundation: cobblestone
+      plinth: 1                      # the plinth row, no stair cap (rows 1, cap none)
+      band: polished diorite         # the flush diorite course at row 1
+      buttresses: deepslate bricks   # under each lantern post (world grid 10), a block from the run's ends
+      quoins: polished diorite       # the long quoin at row 2
+      join: polished diorite         # the corbel over each buttress a diorite block
+      slits: 3                       # 1 x 3 from row 2 in every bay and in the end bays
+      slits deep: 2
+      slit heads: chiseled stone bricks
     walk:
-      crenellated: yes
-      merlons: even
-      corbelled: 1 out
-      railed: yes
-      coping: polished diorite
+      parapet: yes
+      corbelled: on polished diorite
+      tiers: 2                       # the second tier on the even blocks
+      railed: yes                    # the inner railing, stone brick wall, on rail_row 3
+      rail on the parapet: deepslate brick wall
+      posts every: 5
+      lantern posts every: 10
+      posts: deepslate bricks
+      starting: 2 from the left and 6 from the front   # world X 2640 is design x 24, world Z -220 design z 28
+    gap: {wide: 12, move: 8 right}   # the gatehouse's body, design x 58..69
     tower:
-        # the corner towers, design -2..5 on each side; their base batter, a stair ring; the merlon
-        # caps (accent_a_slab, polished diorite on these two)
-      - where: front left and back right
+        # the corner towers: 8 x 8 at -2..5 on both sides, body_rows 13, floors 2 thick under g + 7
+        # and g + 12, the deck on top; slit_rows 2 and 8; the smooth stone skirt; the ground door
+        # in the inner corner, facing along the first wall's lane
+      - where: front left
         wide: 8
-        storeys: 2
+        tall: 13
         standing out: 2
-        crenellated: yes
-        coping: polished diorite
-        battered: 1 high
-        # the seam towers on the middle seams, their merlon caps (trim_slab)
-      - where: left, back and right
+        railed: polished diorite
+        skirt: smooth stone
+        band: polished diorite
+        slits: {tall: 2, rows: [2, 8]}
+        sills: polished diorite
+        floors at: [7, 12]
+        ladder: {corner: front right, wall: front}
+        door: in the inner corner facing right
+        lintel: chiseled stone bricks
+      - where: front right
+        wide: 8
+        tall: 13
+        standing out: 2
+        railed: polished diorite
+        skirt: smooth stone
+        band: polished diorite
+        slits: {tall: 2, rows: [2, 8]}
+        sills: polished diorite
+        floors at: [7, 12]
+        ladder: {corner: front right, wall: front}
+        door: in the inner corner facing left
+        lintel: chiseled stone bricks
+      - where: back right
+        wide: 8
+        tall: 13
+        standing out: 2
+        railed: polished diorite
+        skirt: smooth stone
+        band: polished diorite
+        slits: {tall: 2, rows: [2, 8]}
+        sills: polished diorite
+        floors at: [7, 12]
+        ladder: {corner: back right, wall: right}
+        door: in the inner corner facing front
+        lintel: chiseled stone bricks
+      - where: back left
+        wide: 8
+        tall: 13
+        standing out: 2
+        railed: polished diorite
+        skirt: smooth stone
+        band: polished diorite
+        slits: {tall: 2, rows: [2, 8]}
+        sills: polished diorite
+        floors at: [7, 12]
+        ladder: {corner: back left, wall: back}
+        door: in the inner corner facing right
+        lintel: chiseled stone bricks
+        # the seam towers on the plot seams of the sides and the back: 4 wide, 2 out, level with the
+        # corner towers; the walk doors' diorite surrounds, the double door on the ward side, the banner
+      - where: left
         wide: 4
-        storeys: 2
+        tall: 13
         standing out: 2
-        crenellated: yes
-        coping: stone brick
-        # the other two corner towers, their merlon caps deepslate brick (the ward's accent_a there)
-      - where: front right and back left
-        wide: 8
-        storeys: 2
+        railed: polished diorite
+        foot: cobblestone
+        floors at: [7, 12]
+        ladder: {corner: front left, wall: left}
+        door: double on the ward side
+        lintel: polished diorite
+        walk doors framed: polished diorite
+        banner: {colour: red, row: 9}
+        capped: yes
+      - where: back
+        wide: 4
+        tall: 13
         standing out: 2
-        crenellated: yes
-        coping: deepslate brick
-        battered: 1 high
-    # where the gatehouse's passage goes (x 62..65)
-    passage: {wide: 4, tall: 4, arched: yes, move: 8 right}
+        railed: polished diorite
+        foot: cobblestone
+        floors at: [7, 12]
+        ladder: {corner: back left, wall: back}
+        door: double on the ward side
+        lintel: polished diorite
+        walk doors framed: polished diorite
+        banner: {colour: red, row: 9}
+        capped: yes
+      - where: right
+        wide: 4
+        tall: 13
+        standing out: 2
+        railed: polished diorite
+        foot: cobblestone
+        floors at: [7, 12]
+        ladder: {corner: back right, wall: right}
+        door: double on the ward side
+        lintel: polished diorite
+        walk doors framed: polished diorite
+        banner: {colour: red, row: 9}
+        capped: yes
