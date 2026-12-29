@@ -1,0 +1,13 @@
+# An open plot: a 16 x 16 plot left for later, staked out. The ward's pad
+# is left as it is; on the usable 12 x 12 inside the 2-block border
+# (x and z 2..13) a dirt path mark on every other block of its edge and
+# an oak fence stake 2 high at each corner. Sources: the plot rules (16 x
+# 16, a 2-block border; stated by the user); the marks and stakes as the
+# castle kit's open plot laid them (an estimate). Ward 1 stamps it on its
+# free plot (2, 1). The plot's frame, y 0 the walking level.
+theme: greymantle
+site: 1x1 chunks
+stakes:
+  square: {from: 2, to: 13}
+  posts: {block: oak fence, high: 2}
+  marks: dirt path
