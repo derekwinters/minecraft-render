@@ -60,8 +60,13 @@ Column 0 is the west column and column 2 is beside ward 1. Row 0 is the front
   plot seam, with the walk at g + 7. The new NW and SW corner towers (railed, as
   ward 1's) and a railed seam tower mid-way along the west side (seam 2) copy ward 1's. Ward 1's
   west curtain and its NW and SW corner towers form ward 2's east side; none
-  of them is rebuilt. Built by the ward kit (`castlekit/ward.py`), as
-  `mini_gate_kit.ward2` builds the staked east ward, mirrored.
+  of them is rebuilt. Stamped from Mason, `ward2_curtain.mason.yaml`: the
+  file draws the ring whole (ward 1's side and towers too, so the runs end
+  where they meet them) and the ward leaves out everything on ward 1's
+  footprint (`castlekit/ward.py`: `ring_at`, `ring_shared`), as
+  `mini_gate_kit.ward2` does for the staked east ward, mirrored. The plot
+  ground, fences and groves are laid by `ward2_kit.py` (planting, not
+  buildings); the logging hut and mini gate B are Mason files.
 - **Paths (USER).** The path between two neighbouring plots is 2 wide: each
   plot gives local 0 and 15 of its 16 x 16 (the chunk grid stays). Every path
   is dirt path. Along the curtains the curtain covers the plot edge (local 0

@@ -452,6 +452,7 @@ DIFF 0. Deliberate differences and quirks:
   order (`edge_frame`). Both are measurements and can be corrected.
 * Not exported as blocks: 2 potion_bottles (no vanilla block); the bell is
   exported hanging from the ceiling.
-* Renders: `python -m blockrender scenes/greymantle/enchant_tower_spec.py`.
-  Export: `python scenes/greymantle/module_export.py enchant OUT_DIR`
-  (built from the ward file).
+* Ward 1 now stamps the Mason enchanting tower
+  (`enchanting-tower/enchant_tower.mason.yaml`, the short tower with the
+  winding stair) on its plot; this form stays as the reference ward's
+  (`wards/v10_vision.json`) for the identity checks.

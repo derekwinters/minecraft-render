@@ -554,6 +554,7 @@ Python traceback; `--debug` shows it.
 | `stores` | `stores: 2 wide, 3 deep, 2 from left, 8 from front, barrels and hay` | Optional, in the yard. Yard stores on a patch that big, from that corner: the blocks named in turn like a chequerboard (`hay` and `hay bales` are hay blocks, `crates` barrels), each a block high or `stacked 2 high`; or laid cell by cell, `rows b2 h, h b, b2 -` (YAML `rows: [b2 h, h b, b2 -]`): rows front to back, each cell left to right, `b` a barrel, `h` a hay bale, a number after it its stack's height, `-` nothing, the patch as big as the rows. A site may say `stores:` more than once, a patch each; not on a path or anything else standing there. |
 | `trees` | YAML `trees: [{kind: oak, left: 6, front: 17, seed: 3}]` (a list, an entry a tree); `trees: oak, 6 from left, 17 from front, seed 3` | Optional, in the yard; a line a tree. A broadleaf tree with its trunk at that place on the ground (counted from the site's edges, as `at:` is): a trunk 4 to 6 tall by its seed (a birch a row taller), leaves in its top four rows, 5 x 5 for the lower two and 3 x 3 for the top two, the 3 x 3s' corners left out and the 5 x 5s' in a ragged pattern by the seed and the place, as the greymantle castle kit's trees, cell for cell; leaves only where nothing stands. `oak` or `birch` (oak if left out); `seed` 1 if left out. Its trunk on ground nothing else stands on. `tree:` is the same. See [How trees are built](#how-trees-are-built). |
 | `lantern posts` | `lantern posts: at 3 and 12 from left, at 5 and 12 from front` | Optional, in the yard. A lantern post at every pair of the places said, each 2 rows of oak fence (or the block named) with a lantern on top, as the paths' posts. `lanterns:` and `lamp posts:` are the same. |
+| `stakes` | `stakes: 2 to 13, oak fence posts 2 high, dirt path marks`; YAML `stakes: {square: {from: 2, to: 13}, posts: {block: oak fence, high: 2}, marks: dirt path}` | Optional, in the yard. A plot staked out for later on the square from 2 to 13 (from the site's left and front, both ways): a post of the block named, that many rows, at each corner, and a mark of the other block in the ground's row on every other block of the square's edge (where x + z is even), the corners too. |
 | `things` | `things: well, 2 from left, 2 from front, water 3 deep`; YAML `things: [well, 2 from left, 2 from front, water 3 deep]` | Optional, any number. The yard's furniture: the same words as `furniture:`, counted from the site's left and front edges, standing on the ground there (`floor +1` higher); a block already there from the yard or a building is an error. `well` builds a 3 x 3 head of cobblestone (or the line's block) with an open mouth, water `3 deep` down its shaft, fence posts at its corners, a spruce roof (`roofed with oak`) and a chain hanging in the mouth. Several are a list in YAML. `yard things:` and `props:` are `things:`. |
 | `flowers` | `flowers: 3 from left, 3 from front, 10 wide, 8 deep, dandelion, poppy, cornflower, 2 each` | Optional, any number. A flower bed: the kinds in turn, `2 each` blocks of each before the next, planted row by row on every free grass block of that rectangle; the count runs on from one bed into the next. `flower beds:` is `flowers:`. |
 | `ladder` | `ladder: back right, to the roof` | Optional. Where the ladder up through the floors climbs: the back wall's left end (the plain place) or `back right`; `to the roof` carries it on up through the floor under the roof onto a flat roof's deck (needs `roof: flat` and that floor). Needs 2 storeys or more, and not with `stairs:`. `front left` sets it against the left wall in the inside front-left corner; `on the side wall` sets it on the left wall at its back end (`on the right wall` for the right). `outside, right, 4 from the front` climbs the top tier of storeys set back from its terrace to the flat roof's deck, up that face that far from its front, and opens the parapet at its head. |
@@ -11548,3 +11549,77 @@ Python kit, scene, exporter and tests are gone. The words it took:
 | the furnaces, chimney and rail as `house things:`, not words of their own | yes | They are blocks at places, each said once; a word for each would serve one module. |
 | the grass round the house and the path to the door in the 3D files and the ward | yes | The Python left them out of its 3D files and the ward; they are 4 rows of the plot's ground, the blocks the renders always showed. |
 | the labels re-sided by Mason's tidy, the rulers in game | yes | The pictures show the same blocks; their layout follows Mason's pictures. |
+
+### Greymantle 117: switch-over batch 18, ward 1's enchanting tower and open plot
+
+Ward 1's last two plots built by the castle kit are stamped from Mason
+(the placements' "mason" in `wards/v10_ward.json`). The enchanting tower
+plot stamps the module's own file, `enchanting-tower/enchant_tower.mason.yaml`:
+the short tower of three storeys with the winding wall stair, 35 rows to
+the finial, 1,642 blocks in the ward, in place of the kit's four-storey
+tower with its ladder (45 rows, 1,995 blocks), which the module had
+already left behind. The free plot (2, 1) stamps
+`open-plot/open_plot.mason.yaml`: 30 blocks, the kit's staked open plot
+block for block, states too. Every other block of the ward is the same.
+The ward-only scene of the old tower (`enchant_tower_spec.py`, not on the
+site) is gone; the kit's tower form stays for the reference ward
+(`wards/v10_vision.json`) the identity checks rebuild. The word it took:
+
+- `stakes:` (a yard's): a post at each corner of a square and a mark in the
+  ground's row on every other block of its edge.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| the module's tower in the ward, not the kit's taller one | yes | The ward stamps the module as it is designed; the four-storey tower was only the kit's. |
+| `stakes:`, not 22 `blocks:` lines | yes | The marks follow one rule round the edge; a line each would hide it. |
+
+### Greymantle 118: switch-over batch 18, the gatehouse's curtain stubs
+
+The view-only curtain stubs either side of a building on the front wall
+(the gatehouse pictures and `gatehouse_with_curtain.*`) are stamped from
+`gatehouse_curtain_stub.mason.yaml`, the plain wall as the kit first laid
+it, its walk at g + 6, and beside the plain arch, a wall 7 tall, from
+`gatehouse_curtain_stub_walk7.variant.toml`, its walk at g + 7: 378 and
+426 blocks, the kit's by family, the 12 coping slabs saying `half: bottom`,
+the game's default (the 3D files are byte for byte the same). Every block
+of the gatehouse pictures is now a Mason file's.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| a variant for the stub beside the plain arch | yes | The kit's stubs took the walk of the build before them; the plain arch's picture drew them 7 tall, level with the arch's wall, the others 6. |
+| `half: bottom` on the coping slabs | yes | Mason says a slab's half; it is the game's default, the same block in game. |
+
+### Greymantle 119: switch-over batch 18, the rings built against ward 1
+
+Järngård's logging ward 2 and the mini gate's staked ward 2 share a side
+with ward 1, so their rings are three-sided: their curtains and towers are
+now stamped from `jarngard/ward2/ward2_curtain.mason.yaml` and
+`mini-gate/mini_gate_ward2_curtain.mason.yaml`, ward 1's railed ring round
+their plots. Each file draws the ring whole, ward 1's side and corner
+towers too, so its runs end where they meet them; the ward leaves out
+everything on ward 1's footprint when it stamps it. 7,025 and 5,777 blocks,
+the kit's block for block, states and owners too, and the whole ward 2 and
+mini gate context worlds are unchanged. The castle kit's ward took two
+keys for it: `ring_at` (the file's site corner in the design frame) and
+`ring_shared` (another ward's boxes, left out).
+
+| Wording | Kept? | Why |
+|---|---|---|
+| the shared side drawn and left out, not a ring open on one side | yes | Where a run meets the other ward's tower is the tower's box; drawing it places the run's ends, posts and buttresses as the kit did. |
+
+What stays Python after this batch:
+
+- The **standard chunk vault** (`vault/standard_vault.py`, `vault_kit.py`,
+  `vault_fit.py`): its pictures are composed sheets of seven core options,
+  eight turns, thirteen copper slots and a worked farmhouse example, and
+  its kit (`vault_fit.py`) fits the vaults under the Dyehouse and the Kiln
+  house, which are switched on their own; it stays until one vault word
+  serves all three.
+- The **dye ward's ring**: the earlier ring (the `buttressed_wallrail`
+  face, plain corner towers in two colourways and the roofed gatehouse)
+  has no Mason file yet.
+- The **plot pads and lanes** of every ward, and ward 2's ground, plot
+  fences and groves (the trees grown by `farm_kit.py`): ground and
+  planting, not buildings.
+- `vision.py` keeps only its builder, the reference the castle kit's
+  identity checks rebuild; its pictures and the ward on a hill are gone.

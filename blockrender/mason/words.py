@@ -27,7 +27,7 @@ from .blocks import read_blocks
 from .passage import read_passage
 from .patio import read_patio
 from .plan import read_plan
-from .plots import read_flowers, read_fountain, read_garden, read_lanterns, read_paths, read_pens, read_plots, read_stores, read_trees
+from .plots import read_flowers, read_fountain, read_garden, read_lanterns, read_paths, read_pens, read_plots, read_stakes, read_stores, read_trees
 from .raised_and_sunk import read_raised, read_sunk
 from .reading import _err, _hint
 from .roof import read_roof
@@ -128,6 +128,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'fountain': read_fountain,
     'stores': read_stores,
     'lantern posts': read_lanterns,
+    'stakes': read_stakes,
     'trees': read_trees,
     'things': read_furniture,
     'flowers': read_flowers,
@@ -323,7 +324,7 @@ SHARED = {'theme': "the theme is the whole file's look", 'swap': 'a swap is for 
           'yard': 'the yard is the ground round every building', 'plots': 'the plots are in the yard',
           'pens': 'the pens are in the yard', 'paths': 'the paths are in the yard',
           'fountain': 'a fountain is in the yard', 'stores': 'the stores are in the yard',
-          'lantern posts': 'the lantern posts are in the yard', 'trees': 'the trees are in the yard', 'things': 'the things are in the yard', 'flowers': 'a flower bed is in the yard', 'dock': 'the dock is on the water at the cliff',
+          'lantern posts': 'the lantern posts are in the yard', 'stakes': 'the stakes are in the yard', 'trees': 'the trees are in the yard', 'things': 'the things are in the yard', 'flowers': 'a flower bed is in the yard', 'dock': 'the dock is on the water at the cliff',
           'blocks': "blocks are set from the house's corner",
           'garden': 'a garden is in the yard', 'vault': 'the vault is under the whole site', 'chest wall': 'the chest walls are in the vault',
           'chest spine': 'the chest spines are in the vault', 'vault stair': 'the vault stair is in the vault',

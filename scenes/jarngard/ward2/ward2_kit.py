@@ -117,6 +117,10 @@ HUT_GROUND = {'gravel': PATH, 'grass_block': EDGE}   # USER: no gravel in ward 2
                             # grass apron coarse dirt
 
 
+RING2 = os.path.join(HERE, 'ward2_curtain.mason.yaml')   # ward 2's curtain and towers (Mason)
+RING2_AT = (-32, 16)        # FILE: that file's site corner in ward 1's design frame
+
+
 # ================================================================= frames
 def ward1():
     return Ward(WARD)
@@ -146,10 +150,16 @@ def ward2(wd):
                             if b['id'] in keep]
     w2.placements = {p['id']: p for p in w2.data['buildings']}
     w2.__dict__.pop('_tower_boxes', None)
+    w2.__dict__.pop('_ring_stamp', None)         # ward 1's ring, if it was built
     old = [wd.canvas(World(), i, wd.building(i)).box(*wd.building(i).footprint())
            for i in ('corner_fl', 'corner_bl', 'seam_left')]
     own_rb = Ward.ring_boxes.__get__(w2)
     w2.ring_boxes = lambda: own_rb() + old
+    w2.ring_mason = lambda variant=None: RING2          # its ring and towers stamped from Mason
+    w2.ring_at = RING2_AT
+    rx0, rx1, rz0, rz1 = wd.ring
+    out = MG.TOWER_OUT
+    w2.ring_shared = [(rx0 - out, rx1 + out, rz0 - out, rz1 + out)]   # ward 1's ring and towers: not rebuilt
     return w2
 
 
