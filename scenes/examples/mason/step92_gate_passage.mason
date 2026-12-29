@@ -1,0 +1,11 @@
+# Step 92: a gate passage ('passage: 4 wide, 4 tall, arched, portcullis'):
+# the step 91 wall with a way through it in the middle, 4 wide and 4 high,
+# its top corners stepped in on both faces, a raised portcullis of iron
+# bars a block in from the field face, the walk carried over it.
+site: 2x1 chunks
+wall run: 24 long, 4 thick, 6 tall
+walls: stone bricks, cobblestone at the foot
+floor: spruce, 2 thick
+walk: crenellated, railed
+tower: both ends, 5 wide, 2 storeys, standing out, crenellated
+passage: 4 wide, 4 tall, arched, portcullis

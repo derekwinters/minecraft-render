@@ -1,0 +1,12 @@
+# Step 46: the step 45 house a block taller, with pointed arches: each
+# open window 3 tall, its top row stepping in to a point, and a pair of
+# front doors under an arch of its own, framed in polished andesite.
+site: 1x1 chunks
+box: 9 wide, 6 deep, 5 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak, 2 wide, arched
+windows: 2 per wall, open, 2 wide, 3 tall, arched
+trim: polished andesite
+roof: gable, oak

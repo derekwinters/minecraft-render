@@ -1,0 +1,574 @@
+# The round lighthouse's pictures and 3D files
+# (python -m blockrender.mason build scenes/greymantle/lighthouse/lighthouse_round.mason.yaml).
+name = "lighthouse_round"
+title = "Lighthouse"
+# the pictures the module page shows
+views = ["iso_sea", "iso_land", "front", "plan_entry", "plan_keeper", "plan_shaft", "plan_lantern", "cutaway_tower"]
+exports = ["litematic", "nbt", "html"]
+
+# the file's frame to world X, Y, Z: the clifftop's walking level at Y 70, the sea's surface at Y 63
+[placement]
+offset = [-16, 70, -21]
+folder = "lighthouse_round"
+note = """
+A tall round lighthouse on a sea-cliff headland (standalone, greymantle style). Cliff 7 high, water
+surface Y 63, clifftop Y 70; floors Y 70, 75 and 80; the lantern floor Y 100, the top Y 108. X runs
+east, Z south (into the land; the sea is to the north). Change the offset to put the sea's surface
+on your world's: the paste corner (minimum X, Y, Z) is printed below. All sizes are estimates."""
+
+[cuts.iso_sea]
+labels = false                 # only the labels below
+camera = "iso front-left"
+clip = {x = [3, 35], z = [3, 34]}
+scale = 32                     # ESTIMATE (view only): px per block
+title = "from the sea"
+
+[cuts.iso_land]
+labels = false
+camera = "iso back-right"
+clip = {x = [3, 35], z = [3, 34]}
+scale = 32
+title = "from the land"
+
+[cuts.front]
+labels = false
+camera = "ortho front"
+clip = {x = [3, 35]}
+scale = 30
+title = "front elevation from the sea"
+
+[cuts.plan_entry]
+labels = false
+camera = "ortho top"
+clip = {x = [7, 29], z = [7, 23], y = ["", 1]}
+scale = 50
+title = "entry level plan, cut at Y 72: the 9-wide round base, the skirt, the store and the cottage"
+
+[cuts.plan_keeper]
+labels = false
+camera = "ortho top"
+clip = {x = [11, 21], z = [9, 19], y = ["", 6]}
+scale = 90
+title = "keeper's room plan, cut at Y 77"
+
+[cuts.plan_shaft]
+labels = false
+camera = "ortho top"
+clip = {x = [10, 22], z = [8, 20], y = ["", 20]}
+scale = 90
+title = "plan in the upper shaft, cut at Y 91: the three nested circles"
+
+[cuts.plan_lantern]
+labels = false
+camera = "ortho top"
+clip = {x = [12, 20], z = [10, 18], y = ["", 31]}
+scale = 90
+title = "lantern room plan, cut at Y 102"
+
+[cuts.cutaway_tower]
+labels = false
+camera = "iso front-left"
+clip = {x = [11, 21], z = [9, 19], y = [-2, ""]}
+away = {x = ["", 15], z = ["", 13], y = [0, ""]}   # the tower's front-left quarter
+scale = 42
+title = "the front-left quarter cut away: the newel stair and the rooms inside walls two thick"
+
+# labels (the file's frame: x and z from the site's front-left corner, y from the clifftop)
+[[labels]]
+text = "Cap: stepped round rings 7 then 5 then 3 wide under a finial"
+at = [15, 35.5, 13]
+side = "left"
+views = ["iso_sea"]
+
+[[labels]]
+text = "Lantern: a round ring of glass panes flush with the shaft"
+at = [14, 32, 12]
+side = "left"
+views = ["iso_sea"]
+
+[[labels]]
+text = "Sill: deepslate bricks under the glass"
+at = [13, 29.5, 14.5]
+side = "left"
+views = ["iso_sea"]
+
+[[labels]]
+text = "Upper shaft: round and 7 wide with a 3-block flat on each face"
+at = [13, 19, 14.5]
+side = "left"
+views = ["iso_sea"]
+
+[[labels]]
+text = "Band: polished diorite"
+at = [13, 22.5, 14.5]
+side = "left"
+views = ["iso_sea"]
+
+[[labels]]
+text = "Setback: from 9 to 7 wide with a ledge of stone brick stairs"
+at = [12.5, 15.5, 12]
+side = "left"
+views = ["iso_sea"]
+
+[[labels]]
+text = "Watch-room window: a deep reveal"
+at = [16.5, 12, 9.95]
+side = "left"
+views = ["iso_sea"]
+
+[[labels]]
+text = "Band: deepslate bricks at the watch-room floor"
+at = [12, 9.5, 14.5]
+side = "left"
+views = ["iso_sea"]
+
+[[labels]]
+text = "Slits: through the two-thick wall"
+at = [16.5, 6, 9.95]
+side = "left"
+views = ["iso_sea"]
+
+[[labels]]
+text = "Lower shaft: round and 9 wide over a plinth and an 11-wide skirt"
+at = [12, 1, 13]
+side = "left"
+views = ["iso_sea"]
+
+[[labels]]
+text = "Keeper's cottage: deepslate tile roof, chimney"
+at = [26, 6, 14]
+side = "right"
+views = ["iso_sea"]
+
+[[labels]]
+text = "Headland: a rock cliff 7 high"
+at = [24, -3, 7.95]
+side = "right"
+views = ["iso_sea"]
+
+[[labels]]
+text = "Sea: water two deep over gravel with its surface at Y 63"
+at = [31, -7, 7]
+side = "right"
+views = ["iso_sea"]
+
+[[labels]]
+text = "Finial: deepslate brick wall"
+at = [17, 37.5, 15]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Lantern: a round ring of glass panes, no door"
+at = [17.5, 32.5, 16.5]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Sill: under the glass"
+at = [16.5, 29.5, 18.05]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Slits: on every face"
+at = [16.5, 20, 18.05]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Watch room: windows on all four flats"
+at = [16.5, 12, 19.05]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Keeper's room: on the second floor"
+at = [18.5, 7, 17.05]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Tower door: through the two-thick wall"
+at = [16.5, 1, 19.05]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Cottage door: to the land"
+at = [23.5, 1, 17.05]
+side = "left"
+views = ["iso_land"]
+
+[[labels]]
+text = "Chimney: over the smoker hearth"
+at = [26.5, 8, 14.5]
+side = "left"
+views = ["iso_land"]
+
+[[labels]]
+text = "Path: dirt path from the land"
+at = [17, 0, 29]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Lantern post: by the door"
+at = [15.5, 2, 19.5]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Finial: Y 107"
+at = [16.5, 37.5, 12.95]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Cap: Y 104 to 106"
+at = [14, 34.5, 10.95]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Lantern: Y 100 to 103 of glass panes round the lamp"
+at = [14.5, 32, 10.95]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Sill: Y 99, the lantern floor's level inside"
+at = [13, 29.5, 13.95]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Band: Y 92"
+at = [13, 22.5, 13.95]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Setback ledge: Y 85"
+at = [12, 15.5, 13.95]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Watch room: floor Y 80, band Y 79"
+at = [12, 9.5, 13.95]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Keeper's room: floor Y 75"
+at = [12, 5.5, 13.95]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Store room: floor Y 70, the clifftop"
+at = [11, 0.5, 13.95]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Upper shaft: round and 7 wide from Y 85 to 98"
+at = [20, 22, 13.95]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Lower shaft: round and 9 wide from Y 70 to 84"
+at = [21, 8, 13.95]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Keeper's cottage: ridge Y 76"
+at = [25, 5.5, 10.95]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Cliff: from the water at Y 63 to the clifftop at Y 70"
+at = [31, -3, 20.95]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Flat: three blocks on each face, here the sea face"
+at = [16.5, 2, 10.5]
+side = "left"
+views = ["plan_entry"]
+
+[[labels]]
+text = "Wall: two thick and solid to the rooms"
+at = [12.5, 2, 15.5]
+side = "left"
+views = ["plan_entry"]
+
+[[labels]]
+text = "Diagonals: steps of 2-1-1-2 with no corner-only joins"
+at = [13.5, 2, 11.5]
+side = "left"
+views = ["plan_entry"]
+
+[[labels]]
+text = "Tower door: a passage through the wall"
+at = [16.5, 0, 18.5]
+side = "left"
+views = ["plan_entry"]
+
+[[labels]]
+text = "Stair: the first tread"
+at = [16.5, 1, 13.5]
+side = "right"
+views = ["plan_entry"]
+
+[[labels]]
+text = "Skirt: cobblestone stairs in a ring 11 wide"
+at = [11.5, 1, 14.5]
+side = "left"
+views = ["plan_entry"]
+
+[[labels]]
+text = "Store: barrels and chests"
+at = [14.5, 2, 13.5]
+side = "left"
+views = ["plan_entry"]
+
+[[labels]]
+text = "Inner door: from the cottage, through the wall"
+at = [20.5, 0, 14.2]
+side = "right"
+views = ["plan_entry"]
+
+[[labels]]
+text = "Smoker: the hearth under the chimney"
+at = [25.5, 1, 14.5]
+side = "right"
+views = ["plan_entry"]
+
+[[labels]]
+text = "Cottage: chests, barrel, crafting table"
+at = [23.5, 1, 13.5]
+side = "right"
+views = ["plan_entry"]
+
+[[labels]]
+text = "Table: with a lantern, and a chair"
+at = [21.5, 1, 15.5]
+side = "right"
+views = ["plan_entry"]
+
+[[labels]]
+text = "Cottage door: to the land"
+at = [23.5, 0, 16.5]
+side = "right"
+views = ["plan_entry"]
+
+[[labels]]
+text = "Path: to the land"
+at = [17.5, 0, 22]
+side = "right"
+views = ["plan_entry"]
+
+[[labels]]
+text = "Bed: red"
+at = [14.5, 6, 15.5]
+side = "left"
+views = ["plan_keeper"]
+
+[[labels]]
+text = "Chest: by the bed"
+at = [14.5, 6, 13.5]
+side = "left"
+views = ["plan_keeper"]
+
+[[labels]]
+text = "Barrel: on its end"
+at = [15.5, 6, 12.5]
+side = "left"
+views = ["plan_keeper"]
+
+[[labels]]
+text = "Wall: two thick round the rooms with a 3-block flat on each face"
+at = [13.5, 7, 11.5]
+side = "left"
+views = ["plan_keeper"]
+
+[[labels]]
+text = "Stair well: open"
+at = [15.5, 5, 14.5]
+side = "left"
+views = ["plan_keeper"]
+
+[[labels]]
+text = "Stair: step off here at the keeper's floor"
+at = [16.5, 5, 13.5]
+side = "right"
+views = ["plan_keeper"]
+
+[[labels]]
+text = "Newel: deepslate bricks"
+at = [16.5, 6, 14.5]
+side = "right"
+views = ["plan_keeper"]
+
+[[labels]]
+text = "Table: a lantern on it, a chair"
+at = [15.5, 6.5, 16.5]
+side = "left"
+views = ["plan_keeper"]
+
+[[labels]]
+text = "Bookshelves: two"
+at = [18.5, 6, 15.5]
+side = "right"
+views = ["plan_keeper"]
+
+[[labels]]
+text = "Floor: spruce planks"
+at = [17.5, 5, 12.5]
+side = "right"
+views = ["plan_keeper"]
+
+[[labels]]
+text = "Cottage roof: deepslate tiles"
+at = [20.5, 5, 17.5]
+side = "right"
+views = ["plan_keeper"]
+
+[[labels]]
+text = "Upper shaft: rows 3-5-7-7-7-5-3 in a wall two thick"
+at = [13.5, 21, 13.5]
+side = "left"
+views = ["plan_shaft"]
+
+[[labels]]
+text = "Stair well: three by three with treads and slab landings round the newel"
+at = [15.5, 20, 15.5]
+side = "left"
+views = ["plan_shaft"]
+
+[[labels]]
+text = "Setback ledge: stone brick stairs on rows 3-7-7-9-9-9-7-7-3"
+at = [12.5, 16, 15.5]
+side = "left"
+views = ["plan_shaft"]
+
+[[labels]]
+text = "Skirt: rows 3-7-9-9-11-11-11-9-9-7-3"
+at = [17.5, 1, 19.5]
+side = "right"
+views = ["plan_shaft"]
+
+[[labels]]
+text = "Flat: three blocks"
+at = [19.5, 21, 14.5]
+side = "right"
+views = ["plan_shaft"]
+
+[[labels]]
+text = "Cottage roof: deepslate tiles"
+at = [21.5, 6, 13.5]
+side = "right"
+views = ["plan_shaft"]
+
+[[labels]]
+text = "Lamp: two sea lanterns on the newel top"
+at = [16.5, 32, 14.5]
+side = "left"
+views = ["plan_lantern"]
+
+[[labels]]
+text = "Stair well: the last turn below"
+at = [15.5, 28, 13.5]
+side = "left"
+views = ["plan_lantern"]
+
+[[labels]]
+text = "Glass panes: stepping round the diagonals"
+at = [13.5, 32, 15.5]
+side = "left"
+views = ["plan_lantern"]
+
+[[labels]]
+text = "Landing: the top slab, the lantern floor's level"
+at = [17.5, 30, 15.5]
+side = "right"
+views = ["plan_lantern"]
+
+[[labels]]
+text = "Stair: the last tread"
+at = [17.5, 30, 14.5]
+side = "right"
+views = ["plan_lantern"]
+
+[[labels]]
+text = "Lantern floor: polished deepslate, a cell out on each flat"
+at = [16.5, 30, 16.5]
+side = "right"
+views = ["plan_lantern"]
+
+[[labels]]
+text = "Lamp: on top of the newel"
+at = [16.5, 32, 14]
+side = "right"
+views = ["cutaway_tower"]
+
+[[labels]]
+text = "Stair: the last turn, up into the lantern room"
+at = [15.5, 28, 14.5]
+side = "right"
+views = ["cutaway_tower"]
+
+[[labels]]
+text = "Upper shaft: a two-thick round wall round the stair"
+at = [13, 20, 14.5]
+side = "left"
+views = ["cutaway_tower"]
+
+[[labels]]
+text = "Watch room: lectern, map table, chest"
+at = [14, 11, 15]
+side = "left"
+views = ["cutaway_tower"]
+
+[[labels]]
+text = "Keeper's room: bed, chest, bookshelves"
+at = [14, 6, 14.5]
+side = "left"
+views = ["cutaway_tower"]
+
+[[labels]]
+text = "Store room: barrels and chests"
+at = [14, 1.5, 15]
+side = "left"
+views = ["cutaway_tower"]
+
+[[labels]]
+text = "Lower wall: two thick and cut away"
+at = [12, 7, 14]
+side = "left"
+views = ["cutaway_tower"]
+
+[[labels]]
+text = "Newel stair: slab landings on the corners"
+at = [17, 7, 14]
+side = "right"
+views = ["cutaway_tower"]
+
+[[labels]]
+text = "Stair: the first tread"
+at = [16.5, 0.5, 13.5]
+side = "right"
+views = ["cutaway_tower"]
+
+[[labels]]
+text = "Lantern glass: on the sill"
+at = [17.5, 31, 11]
+side = "right"
+views = ["cutaway_tower"]
+

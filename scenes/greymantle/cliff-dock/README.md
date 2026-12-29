@@ -45,7 +45,7 @@ USER: `CLIFF_HEIGHT = 7`. Everything else is an ESTIMATE or COUNT (derived):
 | CLIFF_HEIGHT | 7 | USER |
 | WATER_SURFACE | 63 | ESTIMATE (parameter; the water's top face is y=63) |
 | TOP (clifftop), RISE, SEABED, DECK_TOP, FOOT_X, SLIPS_X0, WALK_X1 | 70, 6, 59, 64, 21, 24, 45 | COUNT (derived) |
-| SLIP_COUNT | 4 | ESTIMATE (proposal) |
+| SLIP_COUNT | 4 | ESTIMATE |
 | SLIP_WIDTH, FINGER_WIDTH, SLIP_LENGTH | 3, 2, 9 | ESTIMATE |
 | WALK_W, WALK_X0 | 3, 0 | ESTIMATE |
 | STAIR_WIDTH, HEAD_X, RUN_STAIRS, RUNS, LANDING_LEN | 2, 11, 2, 3, 2 | ESTIMATE |
@@ -54,7 +54,7 @@ USER: `CLIFF_HEIGHT = 7`. Everything else is an ESTIMATE or COUNT (derived):
 | STONE_ROWS, TIMBER_ROWS, DOOR_Z, BAY_X, HOIST_X, HOOK_Z | 3, 2, 5, 3..5, 7, -3 | ESTIMATE |
 | BOAT_SLIPS, BOAT_LEN, PILE_EVERY, WATER_DEPTH, WATER_REACH, CLIFF_DEPTH, CLIFF_X0/X1, FACE_RECESS | (0, 2), 5, 3, 3, 16, 13, -6/51, 0.12 | ESTIMATE |
 
-Open questions for the user: the real water level, which way the stair should
+Open questions: the real water level, which way the stair should
 run (it descends toward +x here), slip count and size, and where on the real
 cliff the boathouse goes.
 
@@ -63,6 +63,32 @@ cliff the boathouse goes.
 `python -m blockrender scenes/greymantle/cliff-dock/cliff_dock.py` writes `out/cliff_dock_*.png`:
 front, iso_water, iso_land, plan_dock, plan_top, section_stair (cut along the
 stairway at z=1), cutaway_boathouse.
+
+## Variant: Järngård lettering
+
+`python -m blockrender scenes/greymantle/cliff-dock/cliff_dock_lettering.py` writes
+`out/cliff_dock_lettering_*.png`: front, iso, closeup. The word JÄRNGÅRD
+(USER) set in block capitals on the cliff face. The scene calls `dock.build()` and
+then letters the wall; the font is `lettering.py` (3- and 4-wide glyphs, 1-block gaps).
+
+- **Where**: the clear face east of the foot tunnel, x 23..58, y 64..69 (36 x 6: the
+  rows above the deck blocks up to the old grass row). Only 29 columns were clear up to
+  the old cliff end at x=51 and the word is 32 wide, so the variant runs the cliff
+  context to `CLIFF_X1 = 58` (ESTIMATE; the user calls the real wall "really large").
+  The word sits at x 25..56, 2 blocks clear each side.
+- **Letters**: 4 high (y 64..67), polished blackstone, **inlaid flush** (they replace the
+  face blocks at z = 0). Proud letters at z = -1 would stand on the walkway deck.
+  Behind them the face is made a flat stone panel: recesses filled, no andesite or
+  cobblestone mottling, and the dirt and grass rows at z = 0 dressed in stone, so the
+  dark letters and diacritics read on light grey.
+- **Diacritics**: two rows above the capitals. Ä: two dots in the top row (y=69) over an
+  empty row. Å: a 3 x 3 diamond ring whose bottom block is the A's apex (y 67..69), so
+  it shows a hole and is not mistaken for a dot.
+- **Trade-offs**: a 7-high cliff leaves 6 face rows above the deck, and capitals plus
+  diacritics need all 6, so there is no margin above or below: the caps stand on the
+  deck walking level and the marks fill the top row. From the water the finger-pier
+  mooring posts and lanterns stand in front of the lower letters; the close-up leaves
+  the fingers out.
 
 ## 3D export
 
@@ -81,6 +107,16 @@ deepslate tile stairs 88, spruce fence 57, stone bricks 33 (+ 10 cracked, 3 moss
 lanterns 19, smooth stone 13, stone-brick stairs 12, deepslate tiles 11, stone-brick
 wall 10, barrels 9, chain 7, oak slab 6, glass pane 6, oak stairs 4, oak fence 4,
 dark oak door 2, chests 2, polished diorite 2, chiseled stone bricks 1, spruce stairs 1.
+
+## In Mason
+
+`cliff_dock.mason` writes the same form in Mason (theme greymantle): the
+cliff and water (`ground:`), the boathouse, the stair cut down the face
+with its tunnel (`paths:`), the dock and its slips (`dock:`) and the
+lantern posts; its tests are in `tests/test_mason_cliff_dock.py`. It has
+no renders of its own yet. Not written: the hoist, the loading bay, the
+trees, boats and crates, and the lanterns in the tunnel and on the
+landings.
 
 ## Ship options
 

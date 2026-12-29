@@ -54,6 +54,63 @@ def _flag(src, n, value, words):
     return found, ', '.join(rest)
 
 
+MERLONS = r'(?:with )?(?:the )?merlons? on (?:the )?(even|odd)(?: numbered)? (blocks?|columns?|rows?|squares?)(?: of the site)?'
+
+
+def _merlons(src, n, value):
+    """Take 'merlons on even blocks' out of a line -> (0 for the site's even
+    blocks, 1 for its odd ones, 2 for its even squares (x + z even, a
+    checkerboard, a merlon on every corner too), 3 for its odd squares, None
+    when the line doesn't say; the rest)."""
+    got, rest = None, []
+    for p in _phrases(value):
+        m = re.fullmatch(MERLONS, p)
+        if m and got is not None:
+            _err(src, n, f"'{p}': say once which blocks the merlons stand on")
+        if m:
+            got = 2 if m[2].startswith('square') and m[1] == 'even' else 3 if m[2].startswith('square') \
+                else 0 if m[1] == 'even' else 1
+        else:
+            rest.append(p)
+    return got, ', '.join(rest)
+
+
+COPING = r'(?:with |under )?(?:an? )?(?:(.+?) )?coping(?: (?:of|in) (.+))?|coped(?: (?:with|in) (.+))?'
+
+
+def _coping(src, n, value):
+    """Take a coping out of a line: 'polished diorite coping', 'coping',
+    'coped with polished diorite' -> (its block, 'yes' for the walls' own,
+    '' when the line doesn't say; the rest of the line)."""
+    got, rest = '', []
+    for p in _phrases(value):
+        m = re.fullmatch(COPING, p)
+        if not m:
+            rest.append(p)
+            continue
+        if got:
+            _err(src, n, f"'{p}': say the coping once")
+        words = m[1] or m[2] or m[3]
+        got = _block(src, n, words) if words else 'yes'
+    return got, ', '.join(rest) if got else value
+
+
+def _parapet_rows(src, n, value):
+    """A parapet's height: 'parapet 2 tall', 'a 2 high parapet' -> (its
+    rows, 1 when not said; the line with 'parapet' alone in its place)."""
+    rows, out, said = 1, [], False
+    for p in _phrases(value):
+        m = re.fullmatch(r'(?:an? |with an? )?(?:parapet (\d+)(?: blocks?| rows?)? (?:tall|high)|'
+                         r'(\d+)(?: blocks?| rows?)?[- ](?:tall|high) parapet)', p)
+        if m:
+            rows = int(m[1] or m[2])
+            if not 1 <= rows <= 4:
+                _err(src, n, f"'{p}': a parapet is 1 to 4 rows tall")
+            p, said = 'parapet', True
+        out.append(p)
+    return rows, ', '.join(out) if said else value
+
+
 def _no_stray_not(src, n, value, marks):
     """Stop on a 'not' left over once a line's marks are taken out: it is in
     front of something that is not one of `marks` ('not stepp')."""
@@ -67,6 +124,13 @@ def _place(p, places):
     """'the left wall', 'left side' -> 'left' when that is one of `places`."""
     bare = re.sub(r'^the |\s(wall|side)$', '', p)
     return bare if bare in places else p
+
+
+def _move(p):
+    """'1 right of the middle', '2 back' -> (dx, dz) blocks along a wall; anything else -> None."""
+    m = re.fullmatch(r'(\d+)(?:\s+blocks?)?\s+(?:to the\s+)?(left|right|front|back)'
+                     r'(?:\s+of(?:\s+the)?\s+(?:middle|centre|center))?', p)
+    return m and (OUT[m[2]][0] * int(m[1]), OUT[m[2]][1] * int(m[1]))
 
 
 def _spot(p):
@@ -114,7 +178,8 @@ def _front(src, n, value, example, read=lambda p: None):
 
 def _block(src, n, words, default=None):
     """A block written in plain words ('stone bricks', 'oak logs', 'stone
-    brick') -> its palette name. A wood alone ('oak') means its planks.
+    brick') -> its palette name. A wood alone ('oak') means its planks,
+    and 'quartz' its block.
     No words: `default`."""
     if not words:
         return default
@@ -122,7 +187,7 @@ def _block(src, n, words, default=None):
         _err(src, n, f"'{words}': 'not' goes only in front of a mark, like 'walls: not weathered' "
                      f"or 'roof: gable, not steep'")
     name = '_'.join(words.split())
-    for guess in (name, name.removesuffix('s'), name + 's', name + '_planks'):
+    for guess in (name, name.removesuffix('s'), name + 's', name + '_planks', name + '_block'):
         if guess in PALETTE:
             return guess
     _err(src, n, f"there is no block called '{words}'.{_hint(name, PALETTE).replace('_', ' ')}")

@@ -1,0 +1,35 @@
+# The small bank's pictures and 3D files (python -m blockrender.mason build scenes/greymantle/bank/bank_small.mason.yaml).
+name = "bank_small"
+title = "Small bank"
+scale = 40                     # ESTIMATE (view only): px per block in the isometric views
+# the pictures the module page shows
+views = ["iso", "rear", "front", "plan_ground", "plan_storey2", "plan_storey3", "cutaway_ground",
+         "cutaway_storey2", "cutaway_storey3", "section"]
+exports = ["litematic", "nbt", "html"]
+
+[files]                        # the pictures' file names on the module page
+iso = "bank_small_iso_front"
+rear = "bank_small_iso_rear"
+front = "bank_small_front"
+plan_ground = "bank_small_plan_ground"
+plan_storey2 = "bank_small_plan_first"
+plan_storey3 = "bank_small_plan_vault"
+cutaway_ground = "bank_small_cutaway_ground"
+cutaway_storey2 = "bank_small_cutaway_first"
+cutaway_storey3 = "bank_small_cutaway_vault"
+section = "bank_small_section"
+
+# not placed in a ward: the plot frame, walking level Y 93
+[placement]
+offset = [0, 93, 0]
+note = """
+PLOT FRAME, NOT A WORLD SITE: the small bank stands on one 16 x 16 plot, not placed in a
+ward. X and Z count from the plot's north-west corner; the door faces north (-Z).
+Y is world Y (walking level Y 93 on the pad, the ground floor Y 94 on its podium).
+In the world: paste corner = plot corner X, Y 92, plot corner Z."""
+
+# through the vault door's pier (x 8), seen from the right: the hall, the storage, the vault and its door
+[cuts.section]
+camera = "ortho right"
+clip = {x = [8, 8]}
+title = "section at x 8 through the vault door: the hall, the storage floor, the vault"

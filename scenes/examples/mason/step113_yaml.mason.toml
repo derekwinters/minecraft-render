@@ -1,0 +1,3 @@
+# Picture settings for step113_yaml.mason.yaml (a YAML file finds its sidecar
+# by its stem, like a .mason file).
+title = "Mason step 113: the YAML form, a list of buildings"

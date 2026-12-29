@@ -1,0 +1,54 @@
+# The kitchen house's pictures (python -m blockrender.mason build scenes/greymantle/kitchen_house/kitchen_house.mason.yaml).
+name = "kitchen"
+title = "Kitchen house"
+# the pictures the module page shows (ward_scene.py draws it on its ward plot too: ward_kitchen_iso.png)
+views = ["iso", "rear", "front", "plan_ground", "cutaway_ground", "plan_loft", "section"]
+exports = ["litematic", "nbt", "html", "obj"]   # the .obj comes with its .mtl
+
+# PLOT (1, 2) of ward 1, chunk 166, -12; walking level Y 93 (the ward's), the front door facing north
+[placement]
+offset = [2656, 93, -192]
+ground = false                 # the 3D files hold the house and its yard, not the plot's lawn
+note = """
+The kitchen house's plot of ward 1, plot (1, 2), chunk 166, -12. X and Z count from the plot's
+north-west corner; the front door faces north (-Z), the kitchen yard is behind. Y is world Y:
+walking level Y 93.
+  paste corner = the plot's north-west corner X 2656, Y 92 (the ground), Z -192 (rotation none)."""
+
+# the loft at y 6 (the loft slab y 4..5), the roof off over it: the worker room, the hay and barrels
+[cuts.plan_loft]
+camera = "ortho top"
+clip = {y = ["", 6]}
+title = "the loft (y 6): the worker room walled off in the front-left corner, the hay and the barrels"
+labels = false                   # the ground storey's furniture is under the loft: these say the loft's
+
+# the loft's own things (site frame: the house's corner at x 2, z 2); a cut's label is 'what: ...'
+[[labels]]
+text = "Worker room: a bed, a chest, a lantern"
+at = [3.5, 7, 4.5]
+side = "left"
+views = ["plan_loft"]
+
+[[labels]]
+text = "Worker room wall: stone bricks, a door"
+at = [6.5, 7, 5.5]
+side = "left"
+views = ["plan_loft"]
+
+[[labels]]
+text = "Loft stores: hay"
+at = [8.5, 7, 3.5]
+side = "right"
+views = ["plan_loft"]
+
+[[labels]]
+text = "Loft stores: barrels"
+at = [10.5, 7, 8.5]
+side = "right"
+views = ["plan_loft"]
+
+# through the smoker column and the serving table, x 6, seen from the left
+[cuts.section]
+camera = "ortho left"
+clip = {x = [6, ""]}
+title = "cut through the smoker column (x 6), seen from the left: hoppers feeding it, the loft over it"

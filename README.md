@@ -76,7 +76,8 @@ surface is at y = N has its blocks at y = N-1.
 
 ## Documentation
 
-The docs site (MkDocs Material, sources in `docs/`) has the Styles and the
+The docs site (MkDocs Material, sources in `docs/`) has the Styles, the
+Cities, Mason (the build language, with a getting-started guide) and the
 full tool reference. Build it locally with
 `pip install -r docs/requirements.txt` and `mkdocs serve`
 (`mkdocs build --strict` is the check). The Styles pages are generated
@@ -120,14 +121,15 @@ blockrender/       world.py  textures.py  palette.py  shapes.py  render.py  __ma
                    style.py       (style.toml loader: list / check)
 blockrender/tools/ render.py (render CLI: python -m blockrender.tools render),
                    site.py (Styles pages for the docs site), run_scene.py,
-                   site_coverage.py (fails when a render is missing from the site)
+                   site_coverage.py (fails when a render is missing from the site),
+                   label_report.py (label-report: label counts, crossings, leader over Mason pictures)
 tests/             unit tests (exporters, manifest loader, render CLI, site pages, site coverage); fixtures/ holds a
                    tiny test style
 scenes/examples/   blocks_demo.py and a tiny style.toml (the smallest manifest; generic examples)
 scenes/<style>/    one folder per style, with its style.toml
 out/               rendered PNGs (git-ignored)
 site-renders/      render CLI output and index.json (git-ignored)
-docs/              docs site pages (tools/), gen_pages.py (generates styles/),
+docs/              docs site pages (mason/, tools/), gen_pages.py (generates styles/),
                    hooks.py; mkdocs.yml at the root
 site/              built docs site (git-ignored)
 .github/actions/   composite actions: setup-blockrender, render-styles, build-docs

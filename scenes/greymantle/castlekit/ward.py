@@ -10,6 +10,9 @@ and the front (field side, design -z) is turned to face a compass direction.
 The style's weathering is hashed on design positions, so moving or turning
 the ward in the world never reshuffles it.
 """
+import copy
+import os
+
 from blockrender import World
 from blockrender.export import Placement
 
@@ -32,6 +35,7 @@ def changed(w, before):
 
 
 FROM_WARD = object()   # variant argument: take the ward file's "variant" (the default)
+STYLE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # scenes/greymantle: "mason" paths are from here
 
 
 def _pick(variant, placed):
@@ -85,6 +89,47 @@ class Building:
         return specs.sources(self.raw)
 
 
+class MasonModule:
+    """A plot building built from a Mason file (placement key "mason": the
+    file, from the style folder; "swap": {old: new} more swaps), stamped
+    onto its plots by blockrender.mason.stamp. As a Building to the ward:
+    kind 'mason', no form, roles or measurements of the kit's."""
+
+    kind = 'mason'
+    roles = None
+    form = None
+    variant = None
+
+    def __init__(self, placement):
+        self.path = os.path.normpath(os.path.join(STYLE_DIR, placement['mason']))
+        if not os.path.isfile(self.path):
+            raise FileNotFoundError(f'{placement["id"]}: "mason": no such file {placement["mason"]!r}')
+        self.name = os.path.basename(self.path)
+        self.swaps = tuple(f'{a}={b}' for a, b in placement.get('swap', {}).items())
+        self.m = {}
+        from blockrender.mason.load import settings
+        self.data = {'title': settings(self.path).title or self.name}   # its sidecar's title
+        self._size = None
+
+    def size(self):
+        """(wide, deep) of the Mason file's site, in its own frame."""
+        if self._size is None:
+            from blockrender.mason.stamp import stamped
+            _, b = stamped(self.path, self.swaps)
+            self._size = (b.site.width, b.site.depth)
+        return self._size
+
+    def footprint(self):
+        w, d = self.size()
+        return 0, w - 1, 0, d - 1
+
+    def variants(self):
+        return []
+
+    def sources(self):
+        return {}
+
+
 class Ward:
     def __init__(self, name, style=None):
         self.data, self.raw, self.path = specs.load(specs.WARD_DIR, name)
@@ -103,6 +148,10 @@ class Ward:
         self.border = g.get('border', 2)
         self.overhead = g.get('overhead', 4)
         self.placements = {p['id']: p for p in self.data['buildings']}
+        # the ward as its file has it: the Mason ring and gatehouse were written for this
+        # (a ward changed after loading, or another built from it, builds them in castlekit)
+        self._written = copy.deepcopy({'curtain': self.data.get('curtain'), 'ring': self.ring,
+                                       'placements': self.placements})
 
     # ------------------------------------------------------------ layout
     def plot_box(self, i, j):
@@ -202,6 +251,8 @@ class Ward:
         """Building `bid`; variant (default: the placement's "variant" in the
         ward file) picks a named variant of its spec, None the spec as written."""
         pl = self.placements[bid]
+        if 'mason' in pl and self.kind_of(bid) == 'plot':   # a Mason file stamped on its plots
+            return MasonModule(pl)
         b = Building(pl['spec'], self.style, form or pl.get('form'), pl.get('colourway'),
                      _pick(variant, pl.get('variant')))
         if self.kind_of(bid) == 'plot':                # local cells under ring towers
@@ -277,16 +328,28 @@ class Ward:
         if stubs:
             for pos in self._stubs(w, ids, boxes, stubs):
                 of[pos] = 'curtain'
+        self._rp = self.ring_p(variants.get('curtain', FROM_WARD))
+        ring = self.ring_mason(variants.get('curtain', FROM_WARD))
         if curtain:
-            infos['curtain'] = track('curtain', self._curtain, w,
-                                     variants.get('curtain', FROM_WARD))
+            if ring:                                   # the Mason ring less its towers
+                infos['curtain'] = track('curtain', self._mason_curtain, w)
+            else:
+                infos['curtain'] = track('curtain', self._curtain, w,
+                                         variants.get('curtain', FROM_WARD))
         for i in ids:
             b, c = blds[i], cans[i]
             kind = self.kind_of(i)
+            mason = self.wall_mason(i, forms.get(i))
             if kind == 'plot':
                 info = track(i, self._plot_building, w, i, b, c)
+            elif kind == 'ring' and ring:              # a tower of the Mason ring
+                infos[i] = track(i, self._mason_tower, w, i)
+                continue
             elif kind == 'ring':
                 info = track(i, self._ring_tower, w, i, b, c)
+            elif mason:                                # a wall building from a Mason file
+                infos[i] = track(i, self._mason_wall_building, w, i, mason)
+                continue
             else:
                 info = track(i, self._wall_building, b, c)
             infos[i] = self._to_ward(c, info)
@@ -304,26 +367,168 @@ class Ward:
         curtain, the buildings in file order, lanes, weathering."""
         return self.build(ids, forms, pads=True, curtain=True)
 
+    def ring_p(self, variant=FROM_WARD):
+        """The Proportions the ring (curtain, ring towers, wall buildings) is
+        built with: the style's, with the wall walk at the curtain spec's
+        "wall_walk" when it gives one (a curtain whose walk is not one storey
+        up, e.g. a counted as-built height), so the towers' walk doors and the
+        gatehouse's walk entries meet the walk."""
+        if 'curtain' not in self.data:
+            return self.style.p
+        walk = self.curtain_spec(variant).m.get('wall_walk')
+        if walk is None or walk == self.style.p.wall_walk:
+            return self.style.p
+        p = copy.copy(self.style.p)
+        p.wall_walk = walk
+        return p
+
+    # ------------------------------------------------------------ the ring in Mason
+    def ring_mason(self, variant=FROM_WARD):
+        """The curtain's Mason file (the ring with its towers), when the
+        ward file's curtain names one ("mason") and the curtain is built as
+        the ward file says (another variant is the castlekit curtain's)."""
+        cd = self.data.get('curtain') or {}
+        if 'mason' not in cd or variant is not FROM_WARD or not self._as_written('curtain'):
+            return None
+        return os.path.normpath(os.path.join(STYLE_DIR, cd['mason']))
+
+    def wall_mason(self, bid, form=None):
+        """The Mason file a wall building (the gatehouse) is stamped from:
+        its placement's "mason", or for a swapped form its "mason_forms"
+        entry; None for a castlekit build."""
+        pl = self.placements[bid]
+        if self.kind_of(bid) != 'wall' or 'mason' not in pl or not self._as_written(bid):
+            return None                                # moved from where its Mason file stands: castlekit
+        name = pl['mason'] if form is None else (pl.get('mason_forms') or {}).get(form)
+        return name and os.path.normpath(os.path.join(STYLE_DIR, name))
+
+    def _as_written(self, what):
+        """True while `what` ('curtain': the curtain and the ring towers; else a
+        building id) and the ring stand as the ward file has them."""
+        wr = getattr(self, '_written', None)
+        if wr is None or wr['ring'] != self.ring or 'ring_boxes' in vars(self):   # moved, or a gap cut for a new gate
+            return False
+        if what == 'curtain':
+            return wr['curtain'] == self.data.get('curtain') and all(
+                wr['placements'].get(i) == pl for i, pl in self.placements.items() if self.kind_of(i) == 'ring')
+        return wr['placements'].get(what) == self.placements.get(what)
+
+    def ring_stamp(self):
+        """The Mason ring stamped on its own (its site is the ward's design
+        frame, its y 0 the walking level) -> (World, {tower id: its blocks},
+        {tower id: its Mason (Box, Tower)}, Build), once."""
+        if getattr(self, '_ring_stamp', None) is None:
+            from blockrender.mason.stamp import stamp
+            scratch = World()
+            st = stamp(scratch, self.ring_mason(), (0, self.g, 0))
+            b = st.build
+            boxes = {}
+            for pl in self.data['buildings']:
+                if self.kind_of(pl['id']) == 'ring':
+                    kb = self.building(pl['id'])
+                    boxes[self.canvas(World(), pl['id'], kb).box(*kb.footprint())] = pl['id']
+            pieces, towers = {}, {}
+            for tb, cells in b.tower_cells:
+                tid = boxes.get((tb.x0, tb.x1, tb.z0, tb.z1))
+                if tid is None:
+                    raise ValueError(f'{b.path}: a tower at x {tb.x0}..{tb.x1}, z {tb.z0}..{tb.z1} is not a ring '
+                                     f'tower of {self.name}')
+                pieces[tid] = {(x, y + self.g, z) for x, y, z in cells if (x, y + self.g, z) in scratch.blocks}
+                towers[tid] = next((t, tw) for t, tw in b.towers if t is tb)
+            self._ring_stamp = (scratch, pieces, towers, b)
+        return self._ring_stamp
+
+    def _on_pad(self, w, pos):
+        """True under the walking level where a block that is not terrain
+        (a plot's pad) already lies: the foundation leaves it alone, as the
+        castlekit foundation does (parts.foundation)."""
+        if pos[1] >= self.g:
+            return False
+        b = w.blocks.get(pos)
+        return b is not None and b.name not in self.style.terrain
+
+    def _mason_curtain(self, w):
+        """The Mason ring's blocks but its towers' (each its own piece)."""
+        scratch, pieces, _, b = self.ring_stamp()
+        theirs = set().union(*pieces.values()) if pieces else set()
+        for pos, blk in scratch.items():
+            if pos not in theirs and not self._on_pad(w, pos):
+                w.put(*pos, blk.name, **blk.props)
+        from blockrender.mason import rampart
+        rx0, rx1, rz0, rz1 = self.ring
+        info = {'footprint': self.ring, 'at': ((rx0 + rx1) / 2, self.g + b.box.height, rz0), 'accents': [],
+                'walk_y': self.g + b.box.height, 'mason': b.path}
+        for side, seg, _ in rampart.segments(b.box, b.run, b.towers, b.gap):   # each side's free runs, as the castlekit's
+            us = info.setdefault(side, {'us': []})['us']
+            us += [x - rx0 if side in ('front', 'back') else z - rz0 for x, z in seg]
+            us.sort()
+        return info
+
+    def _mason_tower(self, w, bid):
+        """A ring tower: its piece of the Mason ring."""
+        scratch, pieces, towers, b = self.ring_stamp()
+        for pos in pieces.get(bid, ()):
+            blk = scratch.blocks[pos]
+            if not self._on_pad(w, pos):
+                w.put(*pos, blk.name, **blk.props)
+        tb, tower = towers[bid]
+        top = tower.tall - 1
+        return {'footprint': (tb.x0, tb.x1, tb.z0, tb.z1), 'top': top, 'walk_y': self.g + b.box.height,
+                'at': ((tb.x0 + tb.x1 + 1) / 2, self.g + top - 3, (tb.z0 + tb.z1 + 1) / 2), 'accents': [],
+                'mason': b.path}
+
+    def _mason_wall_building(self, w, bid, path):
+        """A wall building stamped from its Mason file, its site's corner
+        at the placement's "mason_at" (design x, z)."""
+        from blockrender.mason.stamp import stamp
+        ax, az = self.placements[bid]['mason_at']
+        below = {p: b for p, b in w.blocks.items() if self._on_pad(w, p)}
+        st = stamp(w, path, (ax, self.g, az))
+        w.blocks.update(below)                        # the pads keep their row
+        b = st.build
+        info = {'footprint': (b.box.x0 + ax, b.box.x1 + ax, b.box.z0 + az, b.box.z1 + az), 'accents': [],
+                'mason': b.path, 'point': st.point}
+        g = getattr(b, 'gatehouse', None)
+        if g is not None:                             # a gatehouse: its passage, decks and towers
+            ax0, ax1 = g.cells['passage']
+            x0, x1, z0, z1 = b.box.x0 + ax, b.box.x1 + ax, b.box.z0 + az, b.box.z1 + az
+            info.update(footprint=(x0, x1, z0 - g.tower_out, z1), passage=(ax0 + ax, ax1 + ax, z0, z1),
+                        opening=(b.passage.wide, b.passage.tall), passage_depth=z1 - z0 + 1, T=g.tall - 1,
+                        TT=g.tower_tall - 1, walk=g.walk_row, walk_y=self.g + g.walk_row,
+                        at=((x0 + x1 + 1) / 2, self.g + g.tall - 1, z0 - 1))
+        elif b.passage is not None and b.passage.cells:   # a wall with a passage (the plain arch)
+            xs = sorted({x for x, _ in b.passage.cells})
+            info.update(passage=(xs[0] + ax, xs[-1] + ax, b.box.z0 + az, b.box.z1 + az),
+                        opening=(b.passage.wide, b.passage.tall), passage_depth=b.box.depth, walk=b.box.height,
+                        walk_y=self.g + b.box.height,
+                        at=((xs[0] + xs[-1] + 1) / 2 + ax, self.g + b.passage.tall + 1, b.box.z0 + az))
+        return info
+
     def _wall_building(self, b, c):
-        P.foundation(c, P.cells(*b.footprint()), batter_every=self.style.p.batter_every)
+        p = getattr(self, '_rp', self.style.p)
+        P.foundation(c, P.cells(*b.footprint()), batter_every=p.batter_every)
         m = dict(b.m, merlon_phase=c.origin[0])
-        return F.check_contract(b.kind, b.form.build(c, m, self.style.p))
+        return F.check_contract(b.kind, b.form.build(c, m, p))
 
     def _ring_tower(self, w, bid, b, c):
         before = dict(w.blocks)
-        info = F.check_contract(b.kind, b.form.build(c, b.m, self.style.p))
+        p = getattr(self, '_rp', self.style.p)
+        info = F.check_contract(b.kind, b.form.build(c, b.m, p))
         if b.kind == 'corner_tower':
-            self._trim_to_usable(w, changed(w, before), c.box(*info['footprint']))
+            self._trim_to_usable(w, changed(w, before), c.box(*info['footprint']),
+                                 head=self.g + info['top'])
         return info
 
-    def _trim_to_usable(self, w, mine, box):
+    def _trim_to_usable(self, w, mine, box, head=None):
         """A corner tower's base batter stops at the usable areas: its blocks
         outside its own box, from the walking level up, on a usable area are
-        removed (vision.build_ring)."""
+        removed (vision.build_ring). Blocks from `head` up (the tower's deck
+        row: a corbelled head 1 out, high over the plot) stay."""
         usable = self.usable_boxes()
         x0, x1, z0, z1 = box
         for (x, y, z) in mine:
-            if (x0 <= x <= x1 and z0 <= z <= z1) or y < self.g:
+            if (x0 <= x <= x1 and z0 <= z <= z1) or y < self.g or \
+                    (head is not None and y >= head):
                 continue
             if any(a <= x <= b_ and cc <= z <= d for a, b_, cc, d in usable):
                 w.remove(x, y, z)
@@ -359,7 +564,7 @@ class Ward:
                         _pick(variant, cd.get('variant')))
 
     def _curtain(self, w, variant=FROM_WARD):
-        p = self.style.p
+        p = self.ring_p(variant)
         b = self.curtain_spec(variant)
         skip = self.ring_boxes()
         infos = {}
@@ -459,6 +664,8 @@ class Ward:
         leaves empty at the pad level get the pad block, as the old
         workshop module fills them). Otherwise drawn in place."""
         pl = self.placements[bid]
+        if 'mason' in pl and 'plots' in pl:
+            return self._mason_building(w, bid, b)
         t = self.module_transform(bid)
         if not pl.get('standalone'):
             if t is not None:
@@ -507,8 +714,53 @@ class Ward:
                         c.put(x, -1, z, pl['ground_top'])
         return dict(info, trimmed=trimmed)
 
+    def _mason_building(self, w, bid, b):
+        """Stamp a Mason building (MasonModule b) onto its plots: its site
+        without its own grass, centred in the module's own frame, turned /
+        mirrored as placed ("turn", "mirror"), and its blocks low in the outer
+        borders (the pad's row up to `overhead` rows over the walking level)
+        left out, as the borders are lanes (as a standalone building's are),
+        unless the placement says "trim": false (a yard fenced on the lanes'
+        inner edge, as the food farm). Its walking level (Mason's y 0) is the ward's; under it each column the
+        building reaches down into (a vault under the plot) is dug out first
+        (stamp). The style's weathering then runs over it with
+        the rest of the ward. Its info's 'point' takes a point in the file's
+        `blocks:` frame to the ward's (a label on it)."""
+        from blockrender.mason.stamp import stamp
+        pl = self.placements[bid]
+        wf, df = self.module_frame(bid)
+        sw, sd = b.size()
+        if sw > wf or sd > df:
+            raise ValueError(f'{bid}: {b.name} is on a site {sw} x {sd}, bigger than its plots ({wf} x {df})')
+        k = pl.get('turn', 0) % 4
+        mx0, mx1, mz0, mz1 = self.module_box(bid)
+        tw, td = (sd, sw) if k % 2 else (sw, sd)       # the site turned, centred in the module box
+        dx, dz = (mx1 - mx0 + 1 - tw) // 2, (mz1 - mz0 + 1 - td) // 2
+        ux0, ux1, uz0, uz1 = [v - o for v, o in zip(self.usable_box(bid), (mx0, mx0, mz0, mz0))]
+        trimmed = []
+
+        def keep(x, y, z):                             # not low in a lane (all of it with "trim": false)
+            if pl.get('trim') is False:
+                return True
+            x, z = x + dx, z + dz
+            ok = ux0 <= x <= ux1 and uz0 <= z <= uz1 or not -1 <= y < self.overhead
+            if not ok:
+                trimmed.append((x, y, z))
+            return ok
+        st = stamp(w, b.path, (mx0 + dx, self.g, mz0 + dz), turn=k, mirror=bool(pl.get('mirror')),
+                   swaps=b.swaps, keep=keep)
+        top = max((y for _, y, _ in st.world.blocks), default=self.g) - self.g
+        return {'footprint': self.module_cell_box(bid), 'at': (wf / 2, top + 1, df / 2), 'accents': [],
+                'trimmed': len(set(trimmed)), 'mason': b.path,
+                'point': st.point}                     # the file's blocks: frame -> ward (labels)
+
+    def module_cell_box(self, bid):
+        """The module's own-frame footprint (x0, x1, z0, z1)."""
+        wf, df = self.module_frame(bid)
+        return 0, wf - 1, 0, df - 1
+
     def _stubs(self, w, ids, boxes, n):
-        p = self.style.p
+        p = getattr(self, '_rp', self.style.p)
         rx0, rx1, rz0, rz1 = self.ring
         c = Canvas(w, (0, self.g, rz0), 0, self.style.roles(self.data['curtain'].get('colourway')))
         made = set()

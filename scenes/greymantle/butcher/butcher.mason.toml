@@ -1,0 +1,49 @@
+# The butcher's pictures and 3D files (python -m blockrender.mason build scenes/greymantle/butcher/butcher.mason.yaml).
+name = "butcher"
+title = "Butcher"
+# the pictures the module page shows
+views = ["iso", "rear", "front", "plan_ground", "plan_storey2", "plan_cellar", "cutaway_ground",
+         "cutaway_smokehouse", "cutaway_storey2", "cutaway_cellar", "section", "section_smoker"]
+exports = ["litematic", "nbt", "html"]
+
+[files]                        # the pictures' file names on the module page
+iso = "butcher_iso_front"
+rear = "butcher_iso_rear"
+front = "butcher_front"
+plan_ground = "butcher_plan_ground"
+plan_storey2 = "butcher_plan_loft"
+plan_cellar = "butcher_plan_cellar"
+cutaway_ground = "butcher_cutaway_shop"
+cutaway_smokehouse = "butcher_cutaway_smokehouse"
+cutaway_storey2 = "butcher_cutaway_loft"
+cutaway_cellar = "butcher_cutaway_cellar"
+section = "butcher_section"
+section_smoker = "butcher_section_smoker"
+
+# no world site yet: the plot frame, walking level Y 93
+[placement]
+offset = [0, 93, 0]
+earth = false                  # the 3D files hold the building and its yard, not the ground under them
+note = """
+PLOT FRAME, NOT A WORLD SITE: the butcher stands on one 16 x 16 plot, not placed in a
+ward. X and Z count from the plot's north-west corner; the shop door faces north (-Z).
+Y is world Y (walking level Y 93, the lawn Y 92). In the world:
+  paste corner = plot corner X, Y 88 (the cold store's floor), plot corner Z."""
+
+# the smokehouse (x 8 to 12) cut at the racks' underside, from the front right
+[cuts.cutaway_smokehouse]
+camera = "iso front-right"
+clip = {x = [8, ""], y = ["", 4]}
+title = "the smokehouse, cut under its curing racks: the smoker on its hopper feed and the hood"
+
+# across the plot at z 7: the cold store, the cellar stair, the shop and loft, the hearth and its flue
+[cuts.section]
+camera = "ortho front"
+clip = {z = [7, 7]}
+title = "section at z 7: the cold store, the cellar stair, the shop, the loft and the smokehouse's hearth"
+
+# down the smoker's hopper feed at x 9, seen from the right
+[cuts.section_smoker]
+camera = "ortho right"
+clip = {x = [9, 9]}
+title = "side section at x 9 through the smoker's hopper feed"

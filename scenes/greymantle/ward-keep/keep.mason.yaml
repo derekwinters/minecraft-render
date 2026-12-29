@@ -1,0 +1,56 @@
+# The ward keep: a 100-block keep tower on a 2 x 2 plot (32 x 32), its
+# 24 x 24 base centred with a 4-block ring of grass round it. Three tiers
+# of two 12-row storeys, each tier set back 2 a side from the one below
+# (24, 20, 16), a crenellated walk with lantern pinnacles on each
+# set-back, pilasters and recessed panels, arrow slits in the base, pairs
+# of Gothic windows in the upper tiers; a gatehouse with a portcullis on
+# the front; a hollow belfry drum under a stepped deepslate-tile pyramid
+# up to a 4 x 4 iron layer and its 2 x 2 beacons, the top at 100.
+# Sources: the plot, the 24 x 24 base, the ring of 4, the height of 100,
+# tiers of 24 set back 2, storeys of 12 on slabs 2 thick, the Gothic
+# windows 2 wide and 6 tall from 2 up reaching about 8, and the beacon at
+# the tip (stated by the user); every other size an estimate. The plot's
+# frame, y 0 the ground walking level.
+theme: greymantle
+site: 2x2 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 4}          # the base x, z 4..27
+    keep:
+      wide: 24
+      tiers: {count: 3, rows: 24}    # y 0..23, 24..47 and 48..71
+      set back: 2
+      storeys: {rows: 12, thick: 2}  # 10 clear rows under each slab; the top slab of a tier its walk
+      storey floors: spruce planks
+      walls: 3
+      pilasters: {wide: 3, recessed: 1}
+      trim: polished diorite
+      edge: deepslate bricks
+      heads: chiseled stone bricks
+      quoins: 3
+      foot: 2
+      arrow slits: {tall: 3, at: [4, 8, 15, 19], rows: [6, 12, 18]}   # in the base tier
+      gothic windows: {wide: 2, tall: 6, up: 2, reaching: 8}
+      windows:
+        - {at: [5, 13], tier: 2}
+        - {at: [4, 10], tier: 3}
+    keep gate:
+      wide: 12                       # x 10..21, flush with the pilasters
+      towers: {wide: 3, tall: 20}
+      wall: 14
+      tower slits at rows: [6, 12]
+      passage: {wide: 4, tall: 4}
+      keystones: chiseled stone bricks
+      springers: deepslate brick stairs
+      portcullis: {block: iron bars, in: 1}
+      doors in: 3
+      torches either side: yes
+      paving: smooth stone
+      path: {block: dirt path, wide: 4}
+    beacon spire:
+      drum: {tall: 14, in: 6}        # 12 x 12, y 72..85
+      belfry openings: {tall: 8, at: [5, 6]}
+      rows a ring: 3                 # rings 12, 10, 8 and 6 wide, y 86..97
+      top: {block: iron block, wide: 4}   # y 98
+      beacons: 2                     # y 99, the top face at 100

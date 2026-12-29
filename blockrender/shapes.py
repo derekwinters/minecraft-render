@@ -365,6 +365,12 @@ def _connects(world, pos, d, kinds):
     if n is None:
         return False
     m = material(n.name)
+    if m.shape == 'fence_gate' and 'fence_gate' in kinds:
+        # as in the game, a gate joins only the neighbours in its own line: a closed gate
+        # running along x (facing +z / -z) links to its -x / +x sides, and vice versa
+        f = n.get('facing')
+        ax = n.get('axis', 'z' if f in ('+x', '-x') else 'x')
+        return (ax == 'x') == (d in ('+x', '-x'))
     return m.shape in kinds or (m.shape == 'full' and m.opaque)
 
 
@@ -728,6 +734,9 @@ ANIMALS['villager'] = [('body', (.25, 0, .35), (.75, 1.35, .65)),
                        ('head', (.28, 1.35, .3), (.72, 1.9, .7)),
                        ('face', (.44, 1.42, .7), (.56, 1.62, .8))]
 ANIMALS['black_sheep'] = ANIMALS['sheep']     # same figure, black wool coat
+for _c in ('light_gray', 'gray', 'brown', 'red', 'orange', 'yellow', 'lime', 'green', 'cyan',
+           'light_blue', 'blue', 'purple', 'magenta', 'pink'):
+    ANIMALS[f'{_c}_sheep'] = ANIMALS['sheep']  # the dyed sheep: same figure, own coat
 
 
 def s_animal(world, pos, b, mat, cam):

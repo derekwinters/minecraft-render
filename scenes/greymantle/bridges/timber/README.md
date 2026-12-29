@@ -1,17 +1,19 @@
-# Timber covered bridge (concept)
+# Timber covered bridge
 
-A first, simple concept for a warm timber covered bridge in the palette of the modular
-castle's farmhouse, spruce cottage and logging hut. It is not tied to a site. The user gave
-no measurements, so **every size is an estimate** (a design proposal), recorded as a named
-constant: the cross-section, levels and blocks in `bridge_kit.py`, the two spans in
-`timber_bridge.py`.
+A simple, warm timber covered bridge in the palette of the modular
+castle's farmhouse, spruce cottage and logging hut. It is not tied to a site. No measurements
+were given, so **every size is an estimate**. It is written in Mason,
+three files here, each with a sidecar naming its pictures: `timber_bridge.mason.yaml` (the long span),
+`timber_bridge_short.mason.yaml` (the short span) and `timber_bridge_short_land.mason.yaml`
+(the short span over a dry gully). Each line's note names the size it follows.
 
-    python -m blockrender scenes/greymantle/bridges/timber/timber_bridge.py
+    python -m blockrender.mason build scenes/greymantle/bridges/timber
 
 ## One family, two spans
 
-Both spans are built by the same code (`bridge_kit.build`): the deck, truss sides, portals
-and roof are the same, and only the clear span and the number of piers change.
+Both spans are written with the same lines: the deck, truss sides, portals and roof are
+the same, and only the clear span (the river's width and the bridge's length) and the
+number of piers (`piers: 2` or `piers: 0`) change.
 
 | | Short span | Long span |
 |---|---|---|
@@ -21,8 +23,9 @@ and roof are the same, and only the clear span and the number of piers change.
 
 ## Frame and levels
 
-x runs along the bridge, y is up, z runs across the deck (z = 0 is the front truss). The
-river or gully runs along z.
+x runs along the bridge, y is up, z runs across the deck. The deck's front-left corner is
+at x 5, z 5 of the site. The river or
+gully runs along z, across the whole site; the banks run on to the site's edges.
 
 - Water surface at y = 0 (3 deep, gravel bed); bank grass top at y = 3.
 - Deck row at y = 3 (spruce planks across the full width, post feet at the two edges),
@@ -35,7 +38,7 @@ river or gully runs along z.
   middle stringer log (y = 2) over the open span, between the two truss sides.
 - **One long sill log** on each truss side: a horizontal stripped-spruce log at y = 2
   runs continuously along the bottom of the whole bridge (resting on the abutments and
-  pier caps), and the **posts drop one row** to y = 3 to stand directly on it.
+  pier caps); the posts stand on the deck's edge row.
 - **Deck edge under the fences**: between the posts the y = 3 row at each edge is the
   same spruce planks as the deck floor, so the floor runs out to the side.
 - **Truss sides**: seen from outside, the side reads bottom to top as the sill log, the
@@ -49,8 +52,8 @@ river or gully runs along z.
   other one (inside, not visible in these renders).
 - **Roof**: dark-oak stair gable, ridge along the bridge, dark-oak plank ridge with a slab
   cap; 1-block eaves on both sides and a 1-block hood past each portal.
-- **Portals**: a 3 x 3 opening with braced upper corners under a dark-oak lintel, spruce
-  gable infill above.
+- **Portals**: a 3 x 3 opening with braced upper corners under a dark-oak lintel, the
+  gable over it open.
 
 ## Stone
 
@@ -66,11 +69,11 @@ river or gully runs along z.
 
 ## Over water or over land
 
-The design does not change: `build(..., over='land')` swaps the water for a grass gully
-floor (`timber_bridge_short_land.png`). Over dry land the abutments are simply retaining
+The design does not change: `ground: ..., dry` swaps the water for a grass gully
+floor (`timber_bridge_short_land.mason.yaml`, `timber_bridge_short_land.png`). Over dry land the abutments are simply retaining
 ends; the long span's piers stand on the ground.
 
-## Palette sources (PROPOSAL)
+## Palette sources (ESTIMATE)
 
 | Role | Block | From |
 |---|---|---|
@@ -85,14 +88,14 @@ ends; the long span's piers stand on the ground.
 
 ## Renders (out/)
 
-- `timber_bridge_compare.png`: both spans side by side
+- `timber_bridge_compare.png`: both spans side by side (the long span's sidecar puts the
+  short span's file beside it)
 - `timber_bridge_short_iso.png`, `timber_bridge_short_side.png`, `timber_bridge_short_land.png`
 - `timber_bridge_long_iso.png`, `timber_bridge_long_side.png`
 
-The iso views cut the bank and the river open at the front of the abutment wings
-(`ISO_CUT_Z`) so the abutments and piers show.
+Each label is the caption a line gives with `label "..."`, or one Mason makes from the line.
 
-## Open (not done in this concept)
+## Open (not done yet)
 
 - No 3D exports, interiors or cutaways yet; no site.
-- All sizes need the user's numbers, in particular the real span and bank heights.
+- All sizes need real measurements, in particular the real span and bank heights.

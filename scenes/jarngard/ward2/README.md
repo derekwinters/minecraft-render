@@ -23,22 +23,19 @@ python scenes/jarngard/ward2/test_ward2.py
 
 ## Decisions and sources
 
-USER = stated by Derek (Dec 2026). PLAN = the agreed plan, an estimate unless
+USER = stated for the build (Dec 2026). PLAN = the agreed plan, an estimate unless
 noted. FILE / CODE = read from the ward and style data. ESTIMATE = a proposal
 made here.
 
-- USER: a logging-focused ward 2 with a plot for each species of tree and a
+- USER: a logging-focused ward 2, with a plot for each species of tree and a
   plot for a logging hut. All paths in the ward are dirt paths. Lights keep
   mobs away.
-- USER (review of the first renders): "I don't like the fences and posts
-  scattered around. I think I'll have fences around each plot but keep the
-  middle 4 of each side open. I'll also only use 2 block wide paths between
-  each plot." So: one fence ring per plot with 4-wide openings on all four
+- USER: no fences and posts scattered around: one fence ring per plot with 4-wide openings on all four
   sides, 2-wide paths, and no free-standing light posts, marker posts or low
   lanterns among the trees.
 - USER: ward 2 goes on the animal farm wall of ward 1, which is its **west**
   curtain (the animal pens are ward 1's column 0).
-- USER: the one spare plot is "kept empty for a future species".
+- USER: the one spare plot is kept empty for a future species.
 - USER: mini gate **form B** (the 8 x 4 gate tower, `../mini-gate/`).
 - PLAN (accepted): 3 columns x 4 rows. The plot grid is world X 2592..2639
   (chunks 162..164) by Z -224..-161 (chunks -14..-11), walking level Y 93,
@@ -57,10 +54,11 @@ Column 0 is the west column and column 2 is beside ward 1. Row 0 is the front
 | 3 (south) | pale oak | giant spruce (2 x 2) | jungle (giant 2 x 2) |
 
 - **Ring.** The new curtain runs along the front, back and west sides. It is
-  ward 1's curtain spec and variant (`buttressed_wallrail`, FILE): the stone
-  wall rail with block posts every 5 and lantern posts every 10 over stepped
-  buttresses, 4 thick, centred on the plot seam, with the walk at g + 6. The new NW and SW corner towers and
-  a seam tower mid-way along the west side (seam 2) copy ward 1's. Ward 1's
+  ward 1's curtain spec and variant (`railed`, FILE): the deepslate wall rail
+  with block posts every 5 and lantern posts every 10 over deepslate
+  buttresses, diorite detailing and a slit in every bay, 4 thick, centred on the
+  plot seam, with the walk at g + 7. The new NW and SW corner towers (railed, as
+  ward 1's) and a railed seam tower mid-way along the west side (seam 2) copy ward 1's. Ward 1's
   west curtain and its NW and SW corner towers form ward 2's east side; none
   of them is rebuilt. Built by the ward kit (`castlekit/ward.py`), as
   `mini_gate_kit.ward2` builds the staked east ward, mirrored.
@@ -229,7 +227,7 @@ light 6 or more, so no mob spawns on it.
 | `MOB_MIN`, `LIGHT` | 1; Minecraft block light levels | Minecraft rules |
 | `GATE_SEAM` | 1 (first seam of ward 1's west side) | PLAN |
 | `GATE_APRON` | 4 (dirt path, no fence, in front of the passage) | ESTIMATE |
-| `PLINTH` | 1 (ward 1's west plinth, 1 out) | FILE (curtain variant buttressed_wallrail) |
+| `PLINTH` | 1 (ward 1's west plinth, 1 out) | FILE (curtain variant railed) |
 | `HUT_TURN` | 2 (door to the north) | ESTIMATE |
 | `HUT_GROUND` | gravel -> dirt path | USER |
 
@@ -248,7 +246,7 @@ light 6 or more, so no mob spawns on it.
   post where the fence stops.
 - **Flush lights.** The fence lanterns alone cannot reach the inner tree
   spots (8 steps from the fence), so the groves have 2 to 5 shroomlights set
-  flush in the ground in a fixed pattern (USER asked for no posts among the
+  flush in the ground in a fixed pattern (USER: no posts among the
   trees; a flush block is not a post).
 - **Ward 1's west curtain plinth and buttresses** stand 1 to 2 blocks out on
   the ward 2 side, on column 2's last usable columns (a buttress under each

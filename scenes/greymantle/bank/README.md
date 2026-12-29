@@ -1,46 +1,45 @@
 # Bank
 
-A NEW DESIGN (proposal) in the `greymantle` style: a standalone build, NOT part of
-the castle ward, in **two sizes** to choose between:
+A design in the `greymantle` style: a standalone build, not part of
+the castle ward, in **two sizes**:
 
 - the **small bank** on **one 16 x 16 plot** (one chunk), everything above
   grade on the usable 12 x 12 inside the 2-block gravel lane border;
 - the **large bank** on **two whole plots side by side** (32 x 16, two chunks),
-  everything above grade on the usable 28 x 12, no seam inside: "a big
-  imposing structure. Strong looking. Greymantle style but with extra strength
-  and more tall, rectangular style. Pillars and towers" (USER).
+  everything above grade on the usable 28 x 12, no seam inside: a big,
+  imposing, strong-looking structure, Greymantle style with extra strength,
+  tall and rectangular, with pillars and towers (USER).
 
-Both follow the brief "high value items in some type of secure vault maybe
-higher up. Lesser valuables and storage below it" (USER): the **banking hall**
+Both follow the brief (USER): high-value items in a secure vault, higher up,
+with lesser valuables and storage below it. Each has the **banking hall**
 with a villager **trading desk** and display cases on the ground floor, the
 **storage** and the **counting room** on the first floor, and the **vault**
 on the floor above that, behind a **redstone-locked vault door**. The large
 bank adds an attic **strongroom** over the vault for the most precious things
 (the beacon, elytra, totems, nether stars).
 
-`bank_small_vs_large.png` shows the two side by side at the same scale. Apart
-from the plot rules and the brief, **every size is an ESTIMATE** (the tagged
-constants at the top of each kit). Built with the style's roles (the **light**
-colourway: polished-diorite columns and vault frame, deepslate-brick plinth and
-bands), Canvas and parts from `scenes/greymantle/castlekit`; nothing in that
-folder changed.
+Apart from the plot rules and the brief, **every size is an ESTIMATE**. Built with
+the style's **light** colourway: polished-diorite columns and vault frame,
+deepslate-brick plinth and bands.
 
-## Files
+Both are written in Mason. Each size has its source and its sidecar:
 
 | File | What it is |
 |---|---|
-| `bank_common.py` | the constants both sizes share (plot rules, podium, headroom, light cap), the bank's role palette, the vault-door builder, item frames, the walk and stair checks |
-| `bank_small_kit.py` | the small bank: its constants and `build()` |
-| `bank_large_kit.py` | the large bank: its constants and `build()` |
-| `bank.py` | the 23 renders (below) |
-| `export_bank.py` | `.litematic`, `.nbt`, the layer-by-layer HTML viewer and the placement note for each size, in `out/bank/bank_small/` and `out/bank/bank_large/` |
-| `test_bank.py` | for both sizes: everything above grade on the usable area, the lane clear, the walk routes, the stair treads and headroom, the vault door and its lock, the vault on the top floor above the storage, the villager tellers beside their job blocks and held in, the glow, the export; both unchanged block for block |
+| `bank_small.mason.yaml` | the small bank, in words: its notes give each size and where it comes from |
+| `bank_small.mason.toml` | the small bank's pictures, its plan and cutaway storeys, the section cut and the 3D files' frame |
+| `bank_large.mason.yaml` | the large bank, in words |
+| `bank_large.mason.toml` | the large bank's pictures, the section cut, the side-by-side comparison with the small bank and the 3D files' frame |
 
 ```
-python -m blockrender scenes/greymantle/bank/bank.py
-python scenes/greymantle/bank/export_bank.py [OUT_DIR]
-python -m unittest scenes/greymantle/bank/test_bank.py
+python -m blockrender.mason build scenes/greymantle/bank/bank_small.mason.yaml
+python -m blockrender.mason build scenes/greymantle/bank/bank_large.mason.yaml
 ```
+
+Each build writes its pictures to `out/` and the `.litematic`, `.nbt`, the
+layer-by-layer HTML viewer and the placement note to `out/bank_small_3d/` and
+`out/bank_large_3d/`. `tests/test_mason_bank_small.py` and
+`tests/test_mason_bank_large.py` check the block counts and the downloads.
 
 Renders, all `out/*.png`; every one notes the footprint:
 
@@ -52,8 +51,7 @@ Renders, all `out/*.png`; every one notes the footprint:
   `bank_large_plan_ground`, `_plan_first`, `_plan_vault`, `_plan_strongroom`,
   `bank_large_cutaway_ground`, `_cutaway_first`, `_cutaway_vault`,
   `_cutaway_strongroom`, `bank_large_section` (at z 8 through the vault
-  stack);
-- `bank_small_vs_large`, the comparison.
+  stack).
 
 ## Layout (the plot frame)
 
@@ -154,6 +152,6 @@ but 8 blocks lower.
 - every size (storey heights, tower sizes and heights, the column spacing, the
   room layouts, how many chests) is an ESTIMATE;
 - which villager trades matter most decides the job blocks at the desk: swap
-  them in `TELLERS` in either kit;
+  them in the furniture lines of either YAML file;
 - item frames, armour stands and villagers are placed by hand after pasting;
   the chests and barrels are empty.

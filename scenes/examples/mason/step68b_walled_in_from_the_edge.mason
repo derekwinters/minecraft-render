@@ -1,0 +1,14 @@
+# Step 68b: the step 68 house with its paddock walled, not fenced, the
+# wall standing 2 in from the site's edge ('walled along the front and
+# left, 2 in from the edge'), the grass all round it; the yard's edge
+# is one part for the fence, the wall and the path alike.
+site: 1x1 chunks
+at: 2 from left, 9 from front
+box: 7 wide, 5 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, glass panes
+roof: gable, oak
+yard: grass, dirt path to the door, walled along the front and left, 2 in from the edge, gate

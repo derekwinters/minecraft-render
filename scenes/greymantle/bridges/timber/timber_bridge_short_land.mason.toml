@@ -1,0 +1,7 @@
+# The timber_bridge_short_land.mason.yaml picture: the short span over a dry gully.
+name = "timber_bridge_short_land"
+title = "Short span over dry land (a gully or a sunken road)"
+scale = 40                     # ESTIMATE (view only): px per block, as SC_SHORT
+views = ["iso"]
+files = {iso = "timber_bridge_short_land"}
+exports = false

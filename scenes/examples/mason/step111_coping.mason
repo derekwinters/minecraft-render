@@ -1,0 +1,14 @@
+# Step 111: the step 81b house with copings ('roof: flat, oak, parapet,
+# crenellated, polished diorite coping'; 'tower: ..., crenellated, stone
+# brick coping'): a slab on every column of the parapet, on each merlon
+# and on the parapet between them, as the greymantle keep's and curtain's;
+# on each tower's merlons alone, as the banks' and the curtain towers'.
+site: 1x1 chunks
+box: 11 wide, 11 deep, 4 tall
+storeys: 2
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 1 per wall, glass panes
+roof: flat, oak, parapet, crenellated, polished diorite coping
+tower: every corner, 3 wide, 3 storeys, standing out, crenellated, stone brick coping

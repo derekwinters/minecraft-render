@@ -58,8 +58,10 @@ class Camera:
     down: np.ndarray
     far: np.ndarray
     iso: bool = False
-    side_shade: float = 0.92   # ortho: brightness of the faces facing the camera
-    tones: tuple = (1.0, 0.80, 0.62, 0.5)   # top, screen-right side, screen-left side, bottom
+    side_shade: float = 0.96   # ortho: brightness of the faces facing the camera
+    # top, screen-right side, screen-left side, bottom. The lit side sits close to an ortho
+    # front so a wall reads as light in 3D as in its elevation; the shadow side stays distinct.
+    tones: tuple = (1.0, 0.94, 0.76, 0.56)
 
     def project(self, p):
         p = np.asarray(p, float)
@@ -142,7 +144,7 @@ def ortho(view='front'):
         'top': ((1, 0, 0), (0, 0, -1), (0, -1, 0)),
     }[view]
     return Camera('ortho-' + view, *(np.array(a, float) for a in v),
-                  side_shade=1.0 if view == 'top' else 0.92)
+                  side_shade=1.0 if view == 'top' else 0.96)
 
 
 # ======================================================================
@@ -153,10 +155,65 @@ class Label:
     text: str
     at: tuple                  # world point the leader line points to
     side: str = 'auto'         # 'left', 'right' or 'auto'
+    free: bool = False         # with render(refine=True): may move to the other column (refine_sides)
 
 
 def L(text, at, side='auto'):
     return Label(text, tuple(at), side)
+
+
+@dataclass
+class Leader:
+    """One drawn label: its box (x0, y0, x1, y1) on the canvas, the column
+    it stands in, and its leader line from `start` (the box's inner edge)
+    to `end` (the world point, in canvas pixels)."""
+    text: str
+    side: str
+    box: tuple
+    start: tuple
+    end: tuple
+    over: int = 0              # pixels of the leader drawn over the picture
+
+
+def point_hidden(world, camera, p, skip=0.6, step=0.25):
+    """Whether a block stands between the world point `p` and the viewer of
+    `camera`: a ray from `p` toward the viewer meets a block more than
+    `skip` blocks from `p` (the block the point marks does not count)."""
+    if not len(world):
+        return False
+    d = -np.asarray(camera.far, float)
+    d /= np.linalg.norm(d)
+    lo, hi = (np.asarray(v, float) for v in world.bounds())
+    p = np.asarray(p, float)
+    t = skip
+    while True:
+        q = p + t * d
+        if (q < lo).any() or (q > hi + 1).any():
+            return False
+        if tuple(int(v) for v in np.floor(q)) in world:
+            return True
+        t += step
+
+
+def _cross(p, q, r, s):
+    """Whether the segments p-q and r-s cross at a point inside both (a
+    shared end, or touching at an end, does not count)."""
+    def orient(a, b, c):
+        v = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        return 0 if abs(v) < 1e-9 else (1 if v > 0 else -1)
+    return (orient(p, q, r) * orient(p, q, s) < 0) and (orient(r, s, p) * orient(r, s, q) < 0)
+
+
+def leader_crossings(leaders):
+    """How many pairs of leader lines cross each other: the measure of a
+    tidy label layout (0 is best). Leaders to one point (a label split in
+    pieces) meet there and do not count."""
+    n = 0
+    for i, a in enumerate(leaders):
+        for b in leaders[i + 1:]:
+            if a.end != b.end and _cross(a.start, a.end, b.start, b.end):
+                n += 1
+    return n
 
 
 # ======================================================================
@@ -165,7 +222,7 @@ def L(text, at, side='auto'):
 @dataclass
 class Style:
     background: tuple = BG
-    outline: float = 0.70          # darkening of face boundaries
+    outline: float = 0.70          # darkening of creases: where faces of different planes meet
     silhouette: float = 0.42       # darkening of depth discontinuities
     glow: float = 0.55             # overall glow strength (0 = off)
     glow_radius: float = 0.55      # in blocks
@@ -186,13 +243,30 @@ class Raster:
         self.w, self.h = w, h
         self.color = np.empty((h, w, 3), np.float32); self.color[:] = bg
         self.depth = np.full((h, w), np.inf, np.float32)
-        self.fid = np.full((h, w), -1, np.int32)
+        self.plane = np.full((h, w), -1, np.int32)   # surface plane id per pixel (see _plane_ids)
         self.outl = np.zeros((h, w), bool)
         self.glow = np.zeros((h, w, 3), np.float32)
 
 
+def _plane_ids(quads):
+    """One id per surface plane: quads that face the same way and lie in the
+    same plane (e.g. the fronts of two stone brick blocks side by side, or the
+    two parts of a stair's front) share an id, so no outline is drawn between
+    them; in the game such blocks blend into one surface. Sprites and
+    diagonal quads get an id of their own."""
+    keys, out = {}, []
+    for i, q in enumerate(quads):
+        key = ('q', i)
+        if q.normal is not None:
+            n = np.asarray(DIRS[q.normal], float)
+            if abs(np.dot(q.e1, n)) < 1e-6 and abs(np.dot(q.e2, n)) < 1e-6:
+                key = (q.normal, round(float(np.dot(q.p0, n)), 4))
+        out.append(keys.setdefault(key, len(keys)))
+    return out
+
+
 def _raster_quad(R: Raster, q, qid, cam, scale, ox, oy, translucent_pass=False,
-                 ao=0.0, ao_width=0.45, light=1.0):
+                 ao=0.0, ao_width=0.45, light=1.0, plane=-1):
     pts = np.array([q.p0, q.p0 + q.e1, q.p0 + q.e2])
     sx, sy, dz = cam.project(pts)
     sx = sx * scale + ox
@@ -254,7 +328,7 @@ def _raster_quad(R: Raster, q, qid, cam, scale, ox, oy, translucent_pass=False,
         return
     R.color[sub][m] = rgb[m]
     R.depth[sub][m] = depth[m]
-    R.fid[sub][m] = qid
+    R.plane[sub][m] = plane
     R.outl[sub][m] = q.outline
     gw = q.glow if q.glow is not None else (q.emissive if q.emissive > 0 else 0)
     g = R.glow[sub]
@@ -361,19 +435,25 @@ def rasterize(world, cam, scale, style: Style, light_world=None):
         light = [_quad_light(q, levels, org, style) for q in quads]
     else:
         light = [1.0] * len(quads)
+    planes = _plane_ids(quads)
     for i, q in enumerate(quads):
-        _raster_quad(R, q, i, cam, S, ox, oy, ao=style.ao, ao_width=style.ao_width, light=light[i])
+        _raster_quad(R, q, i, cam, S, ox, oy, ao=style.ao, ao_width=style.ao_width, light=light[i],
+                     plane=planes[i])
 
-    # outlines: id changes between neighbours (both sides marked -> 1 px final)
+    # outlines where the surface plane changes between neighbours (both sides
+    # marked -> 1 px final): creases (a wall's corner, a step's nose) and, with
+    # a depth jump, silhouettes. Seams between coplanar faces are not drawn,
+    # even across a change of block: in the game a wall of stone bricks reads
+    # as one surface. Real block borders are baked into the textures.
     col = R.color
-    fid, dep = R.fid, R.depth
-    edge = np.zeros(fid.shape, bool)
-    sil = np.zeros(fid.shape, bool)
+    pid, dep = R.plane, R.depth
+    edge = np.zeros(pid.shape, bool)
+    sil = np.zeros(pid.shape, bool)
     for axis in (0, 1):
         a = [slice(None)] * 2; b = [slice(None)] * 2
         a[axis] = slice(0, -1); b[axis] = slice(1, None)
         a, b = tuple(a), tuple(b)
-        diff = (fid[a] != fid[b]) & ((fid[a] >= 0) | (fid[b] >= 0))
+        diff = (pid[a] != pid[b]) & ((pid[a] >= 0) | (pid[b] >= 0))
         ok = R.outl[a] | R.outl[b]
         d = diff & ok
         da, db = dep[a], dep[b]
@@ -381,7 +461,7 @@ def rasterize(world, cam, scale, style: Style, light_world=None):
             jump = d & ((~np.isfinite(da)) | (~np.isfinite(db)) | (np.abs(da - db) > 0.35 * ss / ss))
         for m, tgt in ((d, edge), (jump, sil)):
             tgt[a] |= m; tgt[b] |= m
-    geo = fid >= 0
+    geo = pid >= 0
     col[edge & geo & ~sil] *= style.outline
     col[sil & geo] *= style.silhouette
 
@@ -417,6 +497,15 @@ def rasterize(world, cam, scale, style: Style, light_world=None):
 def _axis(vec):
     i = int(np.argmax(np.abs(vec)))
     return i, float(np.sign(vec[i]))
+
+
+def _ruler_step(every, px, need):
+    """How often a ruler prints its numbers: `every`, or the first of 2, 5,
+    10, 20, 50, ... times it whose numbers `need` px apart fit blocks `px` wide."""
+    k = 1
+    while every * k * px < need and k < 10 ** 6:
+        k = next(m for m in (2, 5, 10, 20, 50, 100, 200, 500, 1000, 10 ** 6) if m > k)
+    return every * k
 
 
 def draw_ruler(canvas, cam, to_screen, world, scale, grid=True, img_off=(0, 0), fnt=None,
@@ -478,12 +567,14 @@ def draw_ruler(canvas, cam, to_screen, world, scale, grid=True, img_off=(0, 0), 
         x = pt(h, 0)[0]
         major = hmap(h) % major_n == 0
         draw.line([(x, by), (x, by + (12 if major else 6))], fill=line, width=2 if major else 1)
+    wide = max([draw.textlength(str(hmap(h)), font=fb) for h in hvals] or [0])
+    h_every = _ruler_step(every, abs(pt(1, 0)[0] - pt(0, 0)[0]), wide + 6)
     for h in hvals:
         xa, xb = pt(h, 0)[0], pt(h + 1, 0)[0]
         if hfmt:
             s = hfmt(h)
         else:
-            s = str(hmap(h)) if hmap(h) % every == 0 else ''
+            s = str(hmap(h)) if hmap(h) % h_every == 0 else ''
         if not s:
             continue
         f = fb if hmap(h) % major_n == 0 else fnt
@@ -500,12 +591,13 @@ def draw_ruler(canvas, cam, to_screen, world, scale, grid=True, img_off=(0, 0), 
         y = pt(0, v)[1]
         major = vmap(v) % major_n == 0
         draw.line([(lx - (12 if major else 6), y), (lx, y)], fill=line, width=2 if major else 1)
+    v_every = _ruler_step(every, abs(pt(0, 1)[1] - pt(0, 0)[1]), fb.size * 1.1)
     for v in vvals:
         ya, yb = pt(0, v)[1], pt(0, v + 1)[1]
         if vfmt:
             s = vfmt(v)
         else:
-            s = str(vmap(v)) if vmap(v) % every == 0 else ''
+            s = str(vmap(v)) if vmap(v) % v_every == 0 else ''
         if not s:
             continue
         f = fb if vmap(v) % major_n == 0 else fnt
@@ -569,38 +661,225 @@ def _draw_compass(canvas, cam, compass, c, r, fnt):
 # ======================================================================
 # Label layout
 # ======================================================================
-def _layout_column(items, top, bottom, h, gap, tie=None):
-    """items: list of target y. Returns box top y for each, non-overlapping,
-    as close to the targets as possible (classic sweep both ways). `tie`
-    orders targets at (nearly) the same y: smaller first (higher up), so
-    leader lines to points on one row do not cross."""
+def _stack(order, items, top, bottom, h, gap, sizes=None):
+    """Box top y of each item stacked in `order` (top first), each as near
+    its target y (`items`, the middle of its rows) as the others allow."""
     n = len(items)
-    tie = tie or [0.0] * n
-    order = sorted(range(n), key=lambda i: (round(items[i] / 4), tie[i]))
-    ys = [items[i] - h / 2 for i in order]
-    for k in range(n):
-        lo = top if k == 0 else ys[k - 1] + h + gap
+    sizes = sizes or [1] * n
+    tall = [sizes[i] * (h + gap) - gap for i in range(n)]
+    ys = [items[i] - tall[i] / 2 for i in order]
+    for k in range(len(order)):
+        lo = top if k == 0 else ys[k - 1] + tall[order[k - 1]] + gap
         ys[k] = max(ys[k], lo)
-    over = ys[-1] + h - bottom if n else 0
+    over = ys[-1] + tall[order[-1]] - bottom if order else 0
     if over > 0:
         ys[-1] -= over
-        for k in range(n - 2, -1, -1):
-            ys[k] = min(ys[k], ys[k + 1] - h - gap)
+        for k in range(len(order) - 2, -1, -1):
+            ys[k] = min(ys[k], ys[k + 1] - tall[order[k]] - gap)
     out = [0.0] * n
     for k, i in enumerate(order):
         out[i] = ys[k]
     return out
 
 
+def label_groups(labels, sides=None):
+    """The labels as groups of indices: a run of labels at one point on one
+    side (a long label split in pieces) stays together, in its order."""
+    sides = sides or [lb.side for lb in labels]
+    groups = []
+    for i, lb in enumerate(labels):
+        if groups and labels[groups[-1][-1]].at == lb.at and sides[groups[-1][-1]] == sides[i]:
+            groups[-1].append(i)
+        else:
+            groups.append([i])
+    return groups
+
+
+def choose_sides(labels, camera, cx, gw, slack=2):
+    """The column ('left' or 'right') of each label: a label's own side if
+    it says one, else by where its point falls on the screen (left of the
+    middle `cx` of a picture `gw` wide -> left). Then, while one column has
+    more than `slack` rows over the other, the 'auto' group nearest the
+    middle on the longer side moves across, so neither column runs long."""
+    sides = [lb.side for lb in labels]
+    groups = label_groups(labels, sides)
+    free = []
+    for g in groups:
+        if sides[g[0]] in ('left', 'right'):
+            continue
+        x = float(camera.project(np.asarray(labels[g[0]].at, float))[0])
+        side = 'left' if x < cx - gw * 0.08 else 'right'
+        for i in g:
+            sides[i] = side
+        free.append((g, x))
+    while True:
+        rows = {s: sides.count(s) for s in ('left', 'right')}
+        long_, short = ('left', 'right') if rows['left'] > rows['right'] else ('right', 'left')
+        diff = rows[long_] - rows[short]
+        if diff <= slack:
+            return sides
+        movable = [(g, x) for g, x in free if sides[g[0]] == long_ and abs(diff - 2 * len(g)) < diff]
+        if not movable:
+            return sides
+        g, _ = (max if long_ == 'left' else min)(movable, key=lambda gx: gx[1])
+        for i in g:
+            sides[i] = short
+
+
+def _column_order(groups, targets, col_x, tie, top, bottom, h, gap):
+    """The order (top first) and box top y of each group of one column:
+    first by the height of its point, then one group at a time moves to
+    another place in the column while that leaves fewer leader lines
+    crossing (each move must lower the count, so it ends); if any still
+    cross, the whole column is tried a quarter row to a row up or down, and
+    the place with the fewest crossings kept. `col_x[i]` is where the
+    leader of label i leaves its box."""
+    n = len(groups)
+    want = [targets[g[0]][1] for g in groups]
+    sizes = [len(g) for g in groups]
+    pitch = h + gap
+
+    def place(order, shift=0.0):
+        ys = _stack(order, [w + shift for w in want], top, bottom, h, gap, sizes)
+        return ys, [Leader('', '', None, (col_x[i], ys[k] + j * pitch + h / 2), targets[i])
+                    for k, g in enumerate(groups) for j, i in enumerate(g)]
+
+    order = sorted(range(n), key=lambda k: (round(want[k] / 4), tie[groups[k][0]]))
+    ys, leaders = place(order)
+    best = leader_crossings(leaders)
+    for _ in range(2 * n):
+        if not best:
+            break
+        better = False
+        for k in range(n):                          # each group, tried at every other place
+            rest = order[:k] + order[k + 1:]
+            for j in range(n):
+                if j == k:
+                    continue
+                o = rest[:j] + [order[k]] + rest[j:]
+                ys2, lead2 = place(o)
+                c = leader_crossings(lead2)
+                if c < best:
+                    order, ys, best, better = o, ys2, c, True
+                    break
+            if better:
+                break
+        if not better:
+            break
+    if best:                                        # still crossing: the whole column a little up or down
+        for f in (0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1.0, -1.0):
+            ys2, lead2 = place(order, f * pitch)
+            c = leader_crossings(lead2)
+            if c < best:
+                ys, best = ys2, c
+                if not c:
+                    break
+    return ys
+
+
+CROSS_COST = 600                 # px of leader over the picture one crossing is worth (refine_sides)
+
+
+def refine_sides(labels, sides, targets, mask, col_x, top, bottom, h, gap, rows_max, edge=None,
+                 fewer=False):
+    """Move the free labels (Label.free) between the columns while that lowers
+    the layout's cost: CROSS_COST for each pair of crossing leaders, plus each
+    pixel of leader over the picture (`mask` true). A side the first pass
+    chose by where its point falls is kept unless the other is cheaper: a
+    leader that would cross the building to reach its column goes to the
+    other. Neither column grows past `rows_max` rows. `targets[i]`: label
+    i's point on the canvas; `col_x`: {side: x where its leaders leave the
+    column}; `edge(i, side)`: label i's point when it stands on `side`
+    (default its target); with `fewer`, a move must also leave fewer
+    crossings (for sides a scene chose on purpose: they change only to
+    untangle leaders). Moves one group at a time, the best move first;
+    while leaders cross and no move alone helps, a group from each column
+    may swap places, if that leaves fewer crossings. Groups and sides go in order,
+    so the result is the same every time -> sides."""
+    sides = list(sides)
+    groups = [g for g in label_groups(labels, sides) if all(labels[i].free for i in g)]
+    if not groups:
+        return sides
+    edge = edge or (lambda i, side: targets[i])
+    tie = lambda sd: [-targets[i][0] if sd[i] == 'right' else targets[i][0] for i in range(len(labels))]   # noqa: E731
+
+    def cost(sd):
+        """(the layout's cost, its crossings)."""
+        leaders, over = [], 0
+        tgt = [edge(i, sd[i]) for i in range(len(labels))]
+        tb = tie(sd)
+        for side in ('left', 'right'):
+            gs = [g for g in label_groups(labels, sd) if sd[g[0]] == side]
+            if not gs:
+                continue
+            cx = [col_x[side]] * len(labels)
+            ys = _column_order(gs, tgt, cx, tb, top, bottom, h, gap)
+            for g, y0 in zip(gs, ys):
+                for j, i in enumerate(g):
+                    a = (col_x[side], y0 + j * (h + gap) + h / 2)
+                    leaders.append(Leader('', side, None, a, tgt[i]))
+                    over += _over(mask, a, tgt[i])
+        n = leader_crossings(leaders)
+        return CROSS_COST * n + over, n
+
+    best, crossed = cost(sides)
+    if fewer and not crossed:
+        return sides
+    for _ in range(2 * len(groups)):
+        pick = None
+        for g in groups:
+            to = 'left' if sides[g[0]] == 'right' else 'right'
+            if sides.count(to) + len(g) > rows_max:
+                continue
+            sd = list(sides)
+            for i in g:
+                sd[i] = to
+            c, n = cost(sd)
+            if c < best - 1e-9 and (not fewer or n < crossed) and (pick is None or c < pick[0]):
+                pick = (c, n, sd)
+        if pick is None and crossed:                 # no move alone helps: a group from each side, swapped
+            for a in groups:
+                for g in groups:
+                    if sides[a[0]] != 'left' or sides[g[0]] != 'right':
+                        continue
+                    if (sides.count('left') - len(a) + len(g) > rows_max
+                            or sides.count('right') - len(g) + len(a) > rows_max):
+                        continue
+                    sd = list(sides)
+                    for i in a:
+                        sd[i] = 'right'
+                    for i in g:
+                        sd[i] = 'left'
+                    c, n = cost(sd)
+                    if n < crossed and c < best - 1e-9 and (pick is None or c < pick[0]):
+                        pick = (c, n, sd)
+        if pick is None:
+            break
+        best, crossed, sides = pick
+    return sides
+
+
+def _over(mask, a, b):
+    """How many pixels of the line a-b lie on the picture (`mask` true)."""
+    n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1]))) + 1
+    xs = np.linspace(a[0], b[0], n).round().astype(int)
+    ys = np.linspace(a[1], b[1], n).round().astype(int)
+    ok = (xs >= 0) & (ys >= 0) & (xs < mask.shape[1]) & (ys < mask.shape[0])
+    return int(mask[ys[ok], xs[ok]].sum())
+
+
 # ======================================================================
 # Public entry point
 # ======================================================================
+MIN_FILL = 0.9     # a picture with an automatic scale is at least this share of min_long_side long
+
+
 def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
            scale=None, min_long_side=1800, ruler=False, grid=False, clip=None,
            ruler_vfmt=None, ruler_vtitle=None, ruler_hfmt=None, ruler_htitle=None,
            ruler_hmap=None, ruler_vmap=None, ruler_every=1, ruler_major=5, ruler_size=None,
            compass=None, guides=(), style: Style | None = None, light_world=None,
-           overlay=None):
+           overlay=None, layout=None, refine=False):
     """Render `world` with `camera` to the PNG at `path`.
 
     labels: list of Label / L(text, (x, y, z)) anchored to world points.
@@ -623,10 +902,19 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
             rulers, guides and compass are drawn and before the labels;
             to_canvas((x, y, z)) maps a world point to canvas pixels, so a
             scene can draw its own marks at world points (e.g. text on a plan).
+    layout: optional list; each drawn label is appended to it as a Leader
+            (see leader_crossings), to measure how tidy the labels are.
+    refine: move free labels (Label.free) to the other column when that
+            leaves fewer crossing leaders and less leader over the picture
+            (refine_sides); 'crossings': only when that leaves fewer
+            crossings. The canvas grows no taller for it. With a ruler,
+            a label moved to the left points at a whole y (a block edge), so
+            its leader passes between the ruler's numbers.
     """
     style = style or Style()
     if clip:
         world = world.clipped(**clip)
+    auto_scale = scale is None
     fl = font(style.label_size)
     ft = font(int(style.label_size * 1.25))
     fn = font(int(style.label_size * 0.85), bold=False)
@@ -640,13 +928,7 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
     minx, miny, maxx, maxy = _bounds(quads, camera)
     gw, gh = maxx - minx, maxy - miny
     cx = (minx + maxx) / 2
-    sides = []
-    for lb in labels:
-        if lb.side in ('left', 'right'):
-            sides.append(lb.side)
-        else:
-            x, _, _ = camera.project(np.asarray(lb.at, float))
-            sides.append('left' if x < cx - gw * 0.08 else 'right')
+    sides = choose_sides(labels, camera, cx, gw)
     colw = {s: max([tmp.textlength(lb.text, font=fl) for lb, sd in zip(labels, sides) if sd == s],
                    default=0) for s in ('left', 'right')}
     col_gap = 70
@@ -676,19 +958,67 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
         title_h = max(title_h, rose + 16)
     note_lines = note.split('\n') if note else []
     note_h = int(fn.size * (0.6 + 1.4 * len(note_lines))) if note else 0
-    r_left = 70 if ruler else 0
-    if ruler and (ruler_vfmt or ruler_vtitle or ruler_vmap):
-        rf = font(ruler_size or max(11, int(scale * 0.42)), bold=True)
-        (lo, hi) = world.bounds()
-        vi = _axis(-camera.down)[0]
-        texts = [ruler_vfmt(v) if ruler_vfmt else str((ruler_vmap or (lambda q: q))(v))
-                 for v in range(lo[vi], hi[vi] + 1)]
-        texts.append(ruler_vtitle or '')
-        r_left = int(max(tmp.textlength(t, font=rf) for t in texts) + 40)
-    r_bot = max(100, int((ruler_size or max(11, int(scale * 0.42))) * 3.4) + 24) if ruler else 0
+
+    def ruler_room(scale):
+        """The ruler's room at the left and bottom, at this scale."""
+        r_left = 70 if ruler else 0
+        if ruler and (ruler_vfmt or ruler_vtitle or ruler_vmap):
+            rf = font(ruler_size or max(11, int(scale * 0.42)), bold=True)
+            (lo, hi) = world.bounds()
+            vi = _axis(-camera.down)[0]
+            texts = [ruler_vfmt(v) if ruler_vfmt else str((ruler_vmap or (lambda q: q))(v))
+                     for v in range(lo[vi], hi[vi] + 1)]
+            texts.append(ruler_vtitle or '')
+            r_left = int(max(tmp.textlength(t, font=rf) for t in texts) + 40)
+        r_bot = max(100, int((ruler_size or max(11, int(scale * 0.42))) * 3.4) + 24) if ruler else 0
+        return r_left, r_bot
+    r_left, r_bot = ruler_room(scale)
+    pitch = lab_h + style.label_gap
+    if refine and any(lb.free for lb in labels):
+        vert = ruler and abs(abs(float(camera.down[1])) - 1) < 1e-9   # an elevation: y runs up the ruler
+
+        def at(i, side):
+            lb = labels[i]
+            if vert and lb.free and side == 'left' and lb.side != 'left':
+                return (lb.at[0], round(lb.at[1]), lb.at[2])
+            return lb.at
+        mask = np.abs(np.asarray(geo, np.int16) - np.asarray(style.background, np.int16)).max(axis=2) > 6
+        rows0 = max(sides.count('left'), sides.count('right'))
+        stack0 = rows0 * pitch
+        top0 = -max(0, (stack0 - GH - r_bot) // 2)
+        bot0 = top0 + max(GH + r_bot, stack0)
+        rows_max = max(rows0, int((GH + r_bot) // pitch))
+        col0 = {'left': -(col_gap + r_left), 'right': GW + col_gap}
+        scr = {}
+
+        def edge(i, side):
+            p = at(i, side)
+            if p not in scr:
+                scr[p] = tuple(to_screen(p))
+            return scr[p]
+        tg = [edge(i, sides[i]) for i in range(len(labels))]
+        sides = refine_sides(labels, sides, tg, mask, col0, top0, bot0, lab_h, style.label_gap, rows_max, edge,
+                             fewer=refine == 'crossings')
+        labels = [Label(lb.text, at(i, sides[i]), sides[i], lb.free) for i, lb in enumerate(labels)]
+        colw = {s: max([tmp.textlength(lb.text, font=fl) for lb, sd in zip(labels, sides) if sd == s],
+                       default=0) for s in ('left', 'right')}
+        left_w = (colw['left'] + 2 * box_pad + col_gap) if colw['left'] else 0
+        right_w = (colw['right'] + 2 * box_pad + col_gap) if colw['right'] else 0
     n_left = sum(1 for s in sides if s == 'left')
     n_right = len(sides) - n_left
     stack_h = max(n_left, n_right) * (lab_h + style.label_gap)
+    # the scale was chosen for label columns on both sides; when the labels
+    # ended up in one column (refine, or every label on one side) the picture
+    # came out short of its long side: draw the build bigger to fill it
+    if auto_scale and scale < 120:
+        sides_w = m + left_w + r_left + right_w + m
+        long0 = max(sides_w + GW, GH + r_bot + title_h + 2 * m, stack_h + title_h + 2 * m)
+        want = MIN_FILL * min_long_side
+        if long0 < want and sides_w + GW >= GH + r_bot + title_h + 2 * m:
+            scale = min(120.0, scale * (want - sides_w) / GW)
+            geo, to_screen, _ = rasterize(world, camera, scale, style, light_world)
+            GW, GH = geo.size
+            r_left, r_bot = ruler_room(scale)
     body_h = max(GH + r_bot, stack_h)
     W = int(m + left_w + r_left + GW + right_w + m)
     text_w = max([(tmp.textlength(title, font=ft) if title else 0) + (rose + 40 if rose else 0)] +
@@ -729,28 +1059,37 @@ def render(world: World, camera: Camera, path, labels=(), title=None, note=None,
     top_lim = m + title_h
     bot_lim = H - m - note_h
     boxes = []                       # drawn after every leader, so no line crosses a box
+    widths = [d.textlength(lb.text, font=fl) for lb in labels]
+    right_x0 = W - m - colw['right'] - 2 * box_pad
+    left_x1 = m + colw['left'] + 2 * box_pad       # the left column is right-aligned: every
+    col_x = [right_x0 if sides[i] == 'right' else left_x1 for i in range(len(labels))]   # leader starts on one line
+    # on one row, the point nearest the label column gets the top label
+    tie = [-targets[i][0] if sides[i] == 'right' else targets[i][0] for i in range(len(labels))]
+    mask = None
+    if layout is not None:           # the picture's pixels, to measure leaders over it
+        mask = np.zeros((H, W), bool)
+        bgd = np.abs(np.asarray(geo, np.int16) - np.asarray(style.background, np.int16)).max(axis=2) > 6
+        mask[int(gy):int(gy) + GH, int(gx):int(gx) + GW] = bgd[:H - int(gy), :W - int(gx)]
     for side in ('left', 'right'):
-        idx = [i for i, s in enumerate(sides) if s == side]
-        if not idx:
+        groups = [g for g in label_groups(labels, sides) if sides[g[0]] == side]
+        if not groups:
             continue
-        # on one row, the point nearest the label column gets the top label
-        tie = [-targets[i][0] if side == 'right' else targets[i][0] for i in idx]
-        ys = _layout_column([targets[i][1] for i in idx], top_lim, bot_lim, lab_h,
-                            style.label_gap, tie)
-        for i, y in zip(idx, ys):
-            lb = labels[i]
-            tw = d.textlength(lb.text, font=fl)
-            if side == 'right':
-                bx0 = W - m - colw['right'] - 2 * box_pad
-            else:
-                bx0 = m
-            bx1 = bx0 + tw + 2 * box_pad
-            tx, ty = targets[i]
-            anchor = (bx0, y + lab_h / 2) if side == 'right' else (bx1, y + lab_h / 2)
-            d.line([anchor, (tx, ty)], fill=(255, 255, 255, 255), width=5)
-            d.line([anchor, (tx, ty)], fill=INK, width=2)
-            d.ellipse([tx - 6, ty - 6, tx + 6, ty + 6], fill=INK, outline=(255, 255, 255), width=2)
-            boxes.append((bx0, y, bx1, lb.text))
+        ys = _column_order(groups, targets, col_x, tie, top_lim, bot_lim, lab_h, style.label_gap)
+        for g, y0 in zip(groups, ys):
+            for j, i in enumerate(g):
+                lb = labels[i]
+                y = y0 + j * (lab_h + style.label_gap)
+                bx0 = right_x0 if side == 'right' else left_x1 - widths[i] - 2 * box_pad
+                bx1 = bx0 + widths[i] + 2 * box_pad
+                tx, ty = targets[i]
+                anchor = (bx0, y + lab_h / 2) if side == 'right' else (bx1, y + lab_h / 2)
+                d.line([anchor, (tx, ty)], fill=(255, 255, 255, 255), width=5)
+                d.line([anchor, (tx, ty)], fill=INK, width=2)
+                d.ellipse([tx - 6, ty - 6, tx + 6, ty + 6], fill=INK, outline=(255, 255, 255), width=2)
+                boxes.append((bx0, y, bx1, lb.text))
+                if layout is not None:
+                    layout.append(Leader(lb.text, side, (bx0, y, bx1, y + lab_h), anchor, (tx, ty),
+                                         _over(mask, anchor, (tx, ty))))
     for bx0, y, bx1, text in boxes:
         d.rounded_rectangle([bx0, y, bx1, y + lab_h], 9, fill=(255, 255, 255),
                             outline=(196, 192, 184), width=2)

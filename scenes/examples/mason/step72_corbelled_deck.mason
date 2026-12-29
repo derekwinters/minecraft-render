@@ -1,0 +1,10 @@
+# Step 72: the step 58 house with its deck corbelled a block out all
+# round ('corbelled 1 out'): a ring of stone bricks outside the walls'
+# top row on a course of upside-down stone brick stairs, the crenellated
+# parapet on the ring, a deck 9 x 7 over a box 7 x 5, as the greymantle
+# watch tower's lookout platform.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+walls: stone bricks
+corners: oak logs
+roof: flat, oak, parapet, crenellated, corbelled 1 out

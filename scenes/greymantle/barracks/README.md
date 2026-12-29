@@ -1,23 +1,20 @@
 # Barracks
 
-A NEW MODULE (proposal) in the `greymantle` style: the garrison's quarters, a
+A module in the `greymantle` style: the garrison's quarters, a
 standalone build on **two whole 16 x 16 plots side by side** (32 x 16, two
 chunks; everything above grade on the usable 28 x 12 inside the 2-block gravel
-lane, no seam inside). Built with the style's roles and Canvas from
-`scenes/greymantle/castlekit` (nothing in that folder changed).
+lane, no seam inside). Written in Mason with the greymantle theme.
 
 ## Where it comes from
 
 The barracks re-purposes the **stepped-terrace massing** of the terrace bank
-concept (bank concept D). The user rejected that concept as a bank: "Those are
-cool but don't look like banks. The strongbox could be an armory or something
-though." The ward already has an armory and smithy (`armory_spec.py`,
-`buildings/armory.json`) that make and store the weapons, so the summit block
+design (bank design D), which did not read as a bank; its strongbox suits
+an armory. The ward already has an armory and smithy (`armory/armory.mason.yaml`) that make and store the weapons, so the summit block
 became the garrison's own kit room, and the building the barracks the issue
 asks for (quarters, bunks, the soldiers' own kit, a mess hall), complementing
 the armory rather than duplicating it.
 
-Kept from the terrace concept: the three tiers and their sizes, the battered
+Kept from the terrace design: the three tiers and their sizes, the battered
 base, the two terraces at each end and their external stairs, the two inner
 flights, the deepslate block on top with its iron bands and corner straps, and
 the lever-locked iron door. Changed for a military read: every parapet is
@@ -27,30 +24,24 @@ kit block and inside and stand on the terraces, and the block's lid is a
 crenellated **watch platform** reached by a ladder. The trading counter,
 villagers, display cases, bullion and beacon are gone.
 
-The code is self-contained: `barracks_common.py` is a trimmed copy of the
-terrace concept's `bank_common.py`, so nothing here imports from the bank.
-
 ## Files
 
 | File | What it is |
 |---|---|
-| `barracks_common.py` | plot rules, the role palette, the kit-room door, box helpers, the walk and stair checks |
-| `barracks_kit.py` | the constants (source-tagged) and `build()`; the walk routes |
-| `barracks.py` | the eleven renders (below) |
-| `export_barracks.py` | `.litematic`, `.nbt`, the layer-by-layer HTML viewer and the placement note in `out/barracks/` |
-| `test_barracks.py` | plot fit, walk routes, stairs, ladder, crenellations, bunks and footlockers, kit room, mess hall and hearth, glow, export checks |
+| `barracks.mason.yaml` | the building in Mason words: the tiers, the slits, the hearth, the flights, the ladder, the rooms and everything in them |
+| `barracks.mason.toml` | the pictures' names, the section's cut and the placement note |
 
 ```
-python -m blockrender scenes/greymantle/barracks/barracks.py
-python -m blockrender scenes/greymantle/barracks/export_barracks.py
-python -m unittest scenes/greymantle/barracks/test_barracks.py
+python -m blockrender.mason build scenes/greymantle/barracks/barracks.mason.yaml
+python -m pytest -q tests/test_mason_barracks.py
 ```
 
 Renders (`out/*.png`): `barracks_iso_front`, `barracks_iso_rear`,
 `barracks_front` (elevation), `barracks_plan_ground`, `barracks_plan_bunks`,
 `barracks_plan_kit`, `barracks_plan_watch`, `barracks_cutaway_ground`,
 `barracks_cutaway_bunks`, `barracks_cutaway_kit` and `barracks_section`
-(at x 16, looking west).
+(at x 16, looking west). The 3D files (`.litematic`, `.nbt`, the
+layer-by-layer viewer and the placement note) go in `out/barracks_3d/`.
 
 ## Layout (plot frame: x east, y world Y, z south; the door faces north)
 
@@ -107,7 +98,7 @@ room: 12, under the cap of 16 (the glow stays subtle).
   two plots side by side), the 2-thick slabs and the 4-row upper tier (style),
   the brief (issue: bunks with personal chests, armour stands and weapon racks,
   a mess hall with long tables, benches and a hearth, lived-in details).
-- Carried from the terrace concept (ESTIMATE there): every tier, terrace,
+- Carried from the terrace design (ESTIMATE there): every tier, terrace,
   stair and wall size, the hall's 6 rows, the kit room's 5 rows, the bands.
 - ESTIMATE: everything inside (table, bed, rack, stand and hearth positions),
   the slit, banner and ladder positions, the merlon pattern.

@@ -1,0 +1,18 @@
+# A tiered keep written with the general words (box, storeys set back,
+# panels and pilasters, a frontispiece with towers, windows with open
+# slits, a belfried drum under a stepped spire): a regression file for
+# those words' tests. The ward keep itself is written with the keep word
+# (scenes/greymantle/ward-keep/keep.mason.yaml); this file builds the
+# same keep without its Gothic tracery or the pilasters' quoins, in its
+# plot frame, y 0 the ground walking level.
+theme: greymantle
+site: 2x2 chunks                     # PLOT 32: a 2 x 2 plot
+at: 4 from left, 4 from front        # RING 4: the base x, z 4..27
+box: 24 wide, 24 deep, 10 tall       # BASE 24; STOREY_H 12 floor to floor: CLEAR_H 10 rows under each FLOOR_T 2 slab
+storeys: 6, set back 2 every 2 storeys   # TIERS 3 of STOREYS_PER_TIER 2; SETBACK_STEP 2 every SETBACK_EVERY 24
+walls: cobblestone 2 high at the foot, 3 thick, panels recessed 1 between pilasters 3 wide, polished diorite then deepslate brick band at every set-back, with a plinth   # the string course (accent_a, y1 - 1) and deck edge (accent_b, y1) on each tier's slab and the plinth row (accent_b) on the walk above; BASE_COURSE 2 rows of cobblestone; WALL_T 3: the shell, inward from each face; PILASTER_W 3 at each corner, the panels between recessed 1, from the tier's second row (rec_lo) to under its top slab
+corners: stone bricks                # no posts: the Python's corners are stone pilasters
+floor: stone bricks, spruce upstairs, 2 thick, stone bricks under the roof   # the slabs (FLOOR_T 2), stone under their spruce finish inside; the top slab (y 70..71) the deck
+frontispiece: 12 wide, 14 tall, flush, deepslate brick band, parapet, crenellated, polished diorite coping, towers 3 wide by 20 tall, polished diorite tower band, slits 3 tall in the towers at rows 6 and 12, passage 4 wide by 5 tall, polished diorite arch ring, chiseled stone brick keystones, deepslate brick springers, portcullis lowered, doors 3 in   # the Python gatehouse (steps 133 and 133b): GATE_W 4 x GATE_H 5 passage under a lowered portcullis, doors 3 in, its flanking towers 3 wide and 20 tall with slits at rows 6 and 12, the diorite arch ring, keystones and springers; the line as given by the user
+windows: 2 wide, 8 tall, arched, glass panes, each wall at 7 and 15 at rows 26, 38, 50 and 62, open slits 3 tall all round at 4, 8, 15 and 19 at rows 6, 12 and 18   # WIN_W 2; WIN_H 6 and the pointed head to WIN_REACH 8 from WIN_SILL 2; WIN_COLS pairs at 5 and 13 on the middle shaft's faces (x and z 11, 19); the base tier's arrow slits (step 134): SLIT_COLS 4, 8, 15, 19, SLIT_YS 6, 12, 18, SLIT_H 3, open through the walls
+roof: flat, stone bricks, parapet, crenellated, polished diorite coping, corner pinnacles of polished diorite with lanterns, spire, drum 14 tall, 2 thick, belfry openings 2 wide by 8 tall, polished diorite belfry sills, chiseled stone brick belfry heads, deepslate brick drum corners, deepslate brick drum foot, polished diorite drum band, solid, in 4 stages of 3 rows, topped with iron blocks then beacons   # the beacon on the pyramid (step 127): the SPIRE_TIP 4 x 4 iron layer at IRON_Y 98, BEACON 2 x 2 beacons at TOP_Y 99; the drum 2 thick, its rows the cells less than 2 in from its face (step 125); the spire filled solid (step 115) and in stages (step 124): PYR_RINGS 4 rings 12, 10, 8 and 6 wide of PYR_STEEP 3 rows from PYR_Y 86, no eave, its top row y 97 under the IRON_Y 98 layer; the walk round the top deck (y 72), merlons every other block from each corner, the diorite slab coping (accent_a_slab) on merlons and crenels; the spire drum SPIRE_W 12 (SPIRE_INSET 6) from SPIRE_Y 72, SPIRE_DRUM 14 rows, the theme's deepslate tiles

@@ -1,7 +1,7 @@
 # Palespire
 
 The *palespire* style is a stone gothic castle look, built from one reference
-picture the user supplied: two tall square towers joined by a lower,
+picture: two tall square towers joined by a lower,
 crenellated curtain wall. Each tower shaft has a 2-block pilaster on every
 corner, running from the ground to the belfry; between them the panel is set
 back and closed by a stepped pointed arch, with a quatrefoil, two tall
@@ -25,15 +25,15 @@ On `main` the style holds these modules:
   cobblestone and dirt, and copper), it can serve as a workshop, guild hall
   and so on. See `tower_hall/README.md` for what Mason can't say yet.
 - **Glassmaker**, **Brewery** and **Stonemason** (`workshops/`): work
-  buildings to grow the town round the castle towers, built in Python with
-  blockrender. One family of compact stone halls (walls 5 rows to the eaves,
+  buildings to grow the town round the castle towers, written in Mason
+  (`workshops/<name>.mason.yaml`). One family of compact stone halls (walls 5 rows to the eaves,
   the ceiling on row 5, corner pilasters, corbel tables, pointed openings,
   deepslate brick roofs) with three outlines: the glassmaker's stained glass
   gable and smoking kilns (the one Palespire building with glass), the
   brewery's round tower and smoking spire, the stonemason's open work bay,
   stone yard and crane. Each is a villager workplace (glassmaker: librarian,
   brewery: cleric, stonemason: mason); the rest of the interior is plain and
-  can change if the user picks their own crafting instead. See
+  can change to other crafting. See
   `workshops/README.md`.
 - **Workshop street**: the three side by side along a path, a castle tower at
   one end for scale.
@@ -49,8 +49,8 @@ Render and export with
 python -m blockrender scenes/palespire/castle/castle_renders.py
 python -m blockrender scenes/palespire/castle/castle_export.py
 python -m blockrender scenes/palespire/tower_hall/tower_hall_mason.py
-python -m blockrender scenes/palespire/workshops/workshops_renders.py
-python -m blockrender scenes/palespire/workshops/workshops_export.py
+python -m blockrender.mason build scenes/palespire/workshops/
+python -m blockrender scenes/palespire/workshops/workshop_street.py
 ```
 
 ## What makes it Palespire
@@ -66,11 +66,11 @@ rules (numbers from `castle/castle.py`):
   spires. Greymantle's towers are squatter: its 8 x 8 corner tower walls stop
   at walking level + 11 with the deck at + 12 (about 1.5 : 1), the tall tower
   house is 8 x 10 with 24 wall rows (`styles/greymantle.json`), the watch
-  tower is 7 wide with its finial top at y 31 (`watch-tower/watch_tower.py`),
+  tower is 7 wide with its finial top at y 31 (`watch-tower/watch_tower.mason.yaml`),
   and the 11-wide enchanting bell tower stands 45 rows from its walking
   level to its finial (`enchant_tower_j11.py`), 9 less than a Palespire tower
   of the same width. Only the 100-block ward keep is taller, and it is 24
-  wide and steps in by tiers (`ward-keep/keep_concept.py`, about 4 : 1).
+  wide and steps in by tiers (`greymantle/ward-keep/keep.mason.yaml`, about 4 : 1).
 - **Square towers with corner pilasters.** A 2 x 2 pilaster on every corner
   from the ground to the turrets; between them the panel is set back 1 and
   closed by a stepped pointed arch, over a plinth flush with the pilasters.
@@ -95,8 +95,8 @@ rules (numbers from `castle/castle.py`):
 ## Palette roles
 
 Scenes ask for a role, never a block (`roles.py`). There is one palette,
-`stone`. The user: the picture is "mostly pure stone and deep slate brick for
-the roofs" (USER), and the curtain wall's parapet is deepslate brick over a
+`stone`. The picture is mostly plain stone with deepslate brick roofs
+(USER), and the curtain wall's parapet is deepslate brick over a
 stone brick band (USER). Where the rest of the stone brick trim goes follows
 the picture.
 
@@ -118,15 +118,11 @@ the picture.
 | `window_lit` | yellow stained glass | belfry and turret slits (light them from inside in game) |
 | `floor`, `ladder` | spruce planks, ladder | interiors |
 | `growth`, `ground` | oak leaves, grass | leafy growth at the foot, the plot |
-| `door`, `ceiling` | spruce door, spruce planks | the workshops' doors and their ceiling on row 5 (USER: the ceiling on row 5) |
-| `glass_red` ... `glass_magenta` | red, blue, yellow, green, purple, orange, light blue and magenta stained glass | the glassmaker's windows, the only glass in the workshops |
-| `kiln`, `kiln_stairs`, `kiln_fire` | stone bricks, stone brick stairs, blast furnace (lit) | the glassmaker's kilns and stacks |
-| `hearth` | campfire (lit) | the fires under the open kiln flues and the brewery's flue, walled in out of reach |
-| `furnace`, `barrel`, `cauldron` | furnace, barrel, water cauldron | the trades' work blocks |
-| `lectern`, `brewing`, `cutter` | lectern, brewing stand, stonecutter | the villager job sites: librarian (glassmaker), cleric (brewery), mason (stonemason) |
-| `timber`, `timber_stairs`, `hoist` | spruce log, spruce stairs, chain | the stonemason's gantry crane |
-| `yard`, `yard_wall`, `path` | gravel, stone brick wall, dirt path | the stone yard and the street |
-| `stock_*` | stone, stone bricks, cobblestone, cobbled deepslate, smooth stone, stone brick slab, stone stairs, polished deepslate slab | the stone yard's stacks and partly cut blocks |
+
+The workshops, written in Mason, take their walls, foot, trim, roof, floor
+and door from `palespire.theme` and name their other blocks (stained glass,
+kilns, casks, the stone yard's stock) on their own lines
+(`workshops/*.mason.yaml`).
 
 Weathering (seeded), low down only, as in the picture: mossy stone bricks
 replace 6 % of the stone up to y 5, and 25 % mossy and 10 % cracked stone
@@ -175,37 +171,37 @@ is now 54 tall with a 28-row shaft.
 | `PLINTH_H` | 4 (y 0-3), flush with the pilasters | ESTIMATE | plinth top at 688 px: 48 px = 4.4 rows; its lit top band shows it stands in front of the panel |
 | `PLINTH_HOLE_U`, `PLINTH_HOLE_Y` | x 2, 4, 6, 8; y 0-2; open through the 3-thick wall (x 4 and 6 into the room under the first floor, x 2 and 8 end against the side walls) | COUNT / ESTIMATE | 4 openings 10 px wide at 167, 190, 211, 232 px (2-block pitch); 700-732 px tall = 3 rows |
 | `ARCH_SPRING`, apex | jambs to y 23, pointed head y 24-26 | ESTIMATE | the stepped arch line turns at 472 px (24.4) and peaks at 440 px (27.4); it steps 1 across per 1 up (3 blocks over 32 px) |
-| `INNER_U`, `INNER_SPRING` | x 2-8 (7 wide, the panel's full width), jambs to y 22, head y 23 (x 3-7), 24 (x 4-6), apex y 25 (x 5) | ESTIMATE / USER | symmetric, a slit column on each side of the lancets (USER: "Stair-windows here too. so not just the outer walls. all walls have the stair-windows." and "It looks like there are the stair-windows on this side too, which likely means the tower should be symmetrical on all the outer walls. Stair-windows on both sides of the tall pillar-style windows."); on both sides it meets the pilaster's 2-deep reveal, as the picture shows on the right; the outer panel's frame rings the head 1 block wide; modelled as a second recess 1 deeper |
+| `INNER_U`, `INNER_SPRING` | x 2-8 (7 wide, the panel's full width), jambs to y 22, head y 23 (x 3-7), 24 (x 4-6), apex y 25 (x 5) | ESTIMATE / USER | symmetric, a slit column on each side of the lancets (USER: every outer wall is symmetric, with slit windows on both sides of the lancets); on both sides it meets the pilaster's 2-deep reveal, as the picture shows on the right; the outer panel's frame rings the head 1 block wide; modelled as a second recess 1 deeper |
 | `LANCET_U`, `LANCET_Y` | x 4 and 6, y 8-17 (10 tall) | COUNT / ESTIMATE | two 11 px wide lancets with a mullion; 535-645 px = 8.4-18.6 (the top includes the pointed tips) |
 | `QUATREFOIL_Y`, `QUATREFOIL_ROWS` | y 20-23, rows 1-3-3-1 | COUNT / ESTIMATE | 33 px wide, arms 11 px; 469-512 px = 20.7-24.7 |
 | `QUATREFOIL_STAIRS` | the four cells beside the 1-wide arms are stone stairs, open quarter toward the opening | USER | the outline steps in half blocks: 3, 2 and 1 wide (33, 22 and 11 px) |
-| `PUTLOG_U`, `PUTLOG_H`, `PUTLOG_Y` | x 2 and x 8 (the inset wall's edge cells, by the pilasters' reveals), on every face; each a 1 x 2 cell; y 6-7, 9-10, 12-13, 15-16, 18-19, 21-22 | USER / COUNT / ESTIMATE | USER: "Make the full block be on the inside column and the stair windows on the inside column." (pinned on the right tower's slit beside the quatrefoil): x 3 and x 7, beside the lancets, are plain full blocks and the slits move out to x 2 and x 8, where the picture's column sits (stone 10 px from the lancet's edge at 210 px, slit 221-224 px, stone 4 px to the reveal at 229 px). At depth 2 a face's x 8 is the next face's x 2, so each tower corner holds one column, which opens toward the front or back face (`PUTLOG_OPEN_FACES`). 6 small windows a column (COUNT), 13-14 px tall with 14-16 px between them (28-29 px pitch), from 650 up to 494 px (y 8.0-22.4); 2 tall (USER) with a 1-row gap is the tightest fit that keeps them apart. Was x 3 and x 7 |
-| `PUTLOG_STAIRS`, `PUTLOG_OPEN_FACES` | each corner cell an upright stone stair under an upside-down one, both inner-corner stairs, in the inset wall's plane (2 back), the tall back into the wall and the front quarter at the pilaster's reveal: solid but for the front quarter half a block in from the reveal, so the slit is half a block wide at x 2.5-3.0 and 8.0-8.5, with half a block of stair between it and the corner, half a block deep, from the bottom cell's middle to the top cell's; it opens toward the front and back faces, and the side faces meet a solid stair side | USER / ESTIMATE | the slits are 3-4 px wide (USER: stair pairs); USER: "Flip the stairs so there is a half block between the opening and the outside." and "Switch the orientation of the stair block in the same spot it's in." (was the quarter at the cell's outer corner, x 2.0-2.5 / 8.5-9.0, against the reveal); no stair shape leaves that margin toward both faces that share the cell, so the opening faces the front and back (ESTIMATE: where the slits showed best) and the side faces show none; outer-corner stairs were tried and read as 1-wide holes |
+| `PUTLOG_U`, `PUTLOG_H`, `PUTLOG_Y` | x 2 and x 8 (the inset wall's edge cells, by the pilasters' reveals), on every face; each a 1 x 2 cell; y 6-7, 9-10, 12-13, 15-16, 18-19, 21-22 | USER / COUNT / ESTIMATE | USER: x 3 and x 7, beside the lancets, are plain full blocks and the slits move out to x 2 and x 8, where the picture's column sits (stone 10 px from the lancet's edge at 210 px, slit 221-224 px, stone 4 px to the reveal at 229 px). At depth 2 a face's x 8 is the next face's x 2, so each tower corner holds one column, which opens toward the front or back face (`PUTLOG_OPEN_FACES`). 6 small windows a column (COUNT), 13-14 px tall with 14-16 px between them (28-29 px pitch), from 650 up to 494 px (y 8.0-22.4); 2 tall (USER) with a 1-row gap is the tightest fit that keeps them apart. Was x 3 and x 7 |
+| `PUTLOG_STAIRS`, `PUTLOG_OPEN_FACES` | each corner cell an upright stone stair under an upside-down one, both inner-corner stairs, in the inset wall's plane (2 back), the tall back into the wall and the front quarter at the pilaster's reveal: solid but for the front quarter half a block in from the reveal, so the slit is half a block wide at x 2.5-3.0 and 8.0-8.5, with half a block of stair between it and the corner, half a block deep, from the bottom cell's middle to the top cell's; it opens toward the front and back faces, and the side faces meet a solid stair side | USER / ESTIMATE | the slits are 3-4 px wide (USER: stair pairs); USER: half a block of stair between the opening and the outside (was the quarter at the cell's outer corner, x 2.0-2.5 / 8.5-9.0, against the reveal); no stair shape leaves that margin toward both faces that share the cell, so the opening faces the front and back (ESTIMATE: where the slits showed best) and the side faces show none; outer-corner stairs were tried and read as 1-wide holes |
 | `BELFRY_Y0` | 28 (shaft y 0-27) | ESTIMATE | the corner turrets' undersides at 425 px = 28.8 |
 | `TURRET_W` | 3 | COUNT | turret faces 35 px (145-180) and 32 px (250-282) |
 | `TURRET_OUT` | 1 on both axes (turrets span 13) | ESTIMATE | belfry front 137 px = 12.7 blocks; the right turret's side shows 8.5 px in front of the belfry wall, 1 block on a receding face |
 | `CORBEL_ROWS` | 3 (y 25-27) | ESTIMATE | the stepped corbel under each turret hangs from 425 to 455-460 px (3 rows at 10.5 px) |
 | `BELFRY_H` | walls y 28-32, flush with the pilasters | ESTIMATE | no step shows between the shaft and the belfry wall between the turrets |
-| `BELFRY_WIN_U`, `BELFRY_WIN_Y` | x 3, 5, 7; y 29-31, y 32 plain stone under the eave band | COUNT / USER | three slits per face at 180, 201, 222 px (COUNT); 3 tall with a 1-block gap to the eaves (USER: "There should be a one-block gap here. The windows here are 3 blocks, and the corner pillar windows are 4 blocks."): 3 panes, 379-422 px (14.7 px a pane), eave band's underside at 371 px, bottoms level with the turret slits' (416 px) |
+| `BELFRY_WIN_U`, `BELFRY_WIN_Y` | x 3, 5, 7; y 29-31, y 32 plain stone under the eave band | COUNT / USER | three slits per face at 180, 201, 222 px (COUNT); 3 tall with a 1-block gap to the eaves (USER; the turret slits are 4): 3 panes, 379-422 px (14.7 px a pane), eave band's underside at 371 px, bottoms level with the turret slits' (416 px) |
 | `TURRET_WIN_Y` | y 29-32, one slit per turret face; y 33 the turret's solid top row | USER / COUNT | 4 tall (USER, above): 4 panes, 356-416 px (15 px a pane); bottoms level with the belfry slits', tops 1 row higher |
 | `TURRET_TOP`, `EAVE_Y` | turrets to y 33; eave band and roof deck y 33 | ESTIMATE | the dark eave band at 360-377 px = 33.2-34.8 |
 | `CORNER_SPIRE` | one round cone, row radii 2.3, 1.5, 1.5, 1.0, 0, 0 (y 34-39), 2 wall rows and the finial: tip y 42 | USER shape / ESTIMATE rows | the outer spire tips at 274 px |
 | `CENTRAL_W`, `CENTRAL_H` | 7 x 7, walls y 34-38, merlons y 39 | ESTIMATE | its corner spires 56 px either side of the tower axis (156 px): turret centres 3 out; stone walls 300-350 px |
-| `CENTRAL_WIN_U`, `CENTRAL_WIN_Y`, `CENTRAL_WIN_H` | two windows a face at x 4 and 6, each 1 wide and 2 tall, y 36-37 | COUNT / USER | two dark windows a face (COUNT); 2 tall (USER: "These should be two blocks high"), under the storey's top row (y 38) and its merlons (y 39) |
+| `CENTRAL_WIN_U`, `CENTRAL_WIN_Y`, `CENTRAL_WIN_H` | two windows a face at x 4 and 6, each 1 wide and 2 tall, y 36-37 | COUNT / USER | two dark windows a face (COUNT); 2 tall (USER), under the storey's top row (y 38) and its merlons (y 39) |
 | `CENTRAL_TURRET_*`, `CENTRAL_SPIRE` | 3 x 3, walls y 34-41; one round cone, row radii 2.3, 1.5, 1.0, 0 (y 42-45), to tip y 48 | ESTIMATE / USER shape | turret tops at 285 px, spire tips at 205 px |
 | `MID_BASE`, `MID_BODY`, `MID_SPIRE` | plain dark 3 x 3 foot y 39-40, stone body y 41-45, one round cone with row radii 2.3, 1.5, 1.5, 1.0, 0 (y 46-50), tip y 53 | ESTIMATE / USER shape | stone body 232-267 px, finial top 153 px |
 | `WALL_LEN` | 17 | COUNT / ESTIMATE | 180 px between the towers at 10.5-10.6 px per block |
 | `WALL_SETBACK` | 2 | ESTIMATE | 17 px of the right tower's side face shows in front of the wall: its 2-block pilaster |
 | `WALL_T` | 3 | ESTIMATE | not visible; a 2-wide walk behind the parapet |
 | `WALL_CORBEL_Y` | corbels y 15 | ESTIMATE | corbels 551-565 px |
-| `BAND_Y` | one row of stone bricks, y 16 | USER | "one block stone brick, and the supporting stairs" |
-| `PARAPET_Y`, `MERLON_H`, `MERLON_Y` | deepslate brick base y 17 (continuous), merlons y 18 on every other block | USER / COUNT | "deepslate bricks, 2 block pilars and one block bottom"; read as 2 blocks counting the base row: the picture shows the merlons about 1.3 blocks over the deepslate row (13-14 px) and the stack over the corbels 3.2-3.4 rows (551 to 515 px); "one block too big" (stairs + 4 rows before, stairs + 3 now) |
+| `BAND_Y` | one row of stone bricks, y 16 | USER | a stone brick row over the corbel stairs |
+| `PARAPET_Y`, `MERLON_H`, `MERLON_Y` | deepslate brick base y 17 (continuous), merlons y 18 on every other block | USER / COUNT | deepslate brick, merlons 2 high counting the 1-row base: the picture shows the merlons about 1.3 blocks over the deepslate row (13-14 px) and the stack over the corbels 3.2-3.4 rows (551 to 515 px); stairs + 3 rows (was stairs + 4) |
 | `WALL_TOP` | walk floor y 16, surface y 17 | ESTIMATE | the parapet base's foot: a 1-high breastwork in front of the walk, merlons 2 above it |
 | merlons | every other block | COUNT | about 10 merlons at a 20 px pitch |
 | `BAY`, `BAY_W`, `BAY_X0` | 4 inset bays at a 4-block pitch, each 3 wide with a 1-wide pier between: x 13-15, 17-19, 21-23, 25-27; piers x 12, 16, 20, 24 | COUNT / ESTIMATE | 4 slits (count); the bays' right reveals (their dark strips' right edges) at 318, 362 and 402 px and the last running into the right tower's side face at 435-440 px, 40-45 px apart: the last bay ends at the tower; slit centres 294, 339, 382, 422 px sit 15 px (1.5 blocks) left of the reveals once the 1-deep shift (about 8.5 px) is taken off, so the slit is centred in a 3-wide bay |
 | `END_INSET_Y` | x 11, y 6-12: a 1-wide inset at the left end, flat top | ESTIMATE | 17 = 1 + 4 x 4 leaves one block; the picture shows a dark full-height strip there (262-271 px, top 586 px = y 13), the same rhythm's next reveal; kept at y 12 when the bay heads rose, so its flat top lines up with the bays' full-width rows (both top y 13) under their stair heads |
 | `BAY_DEPTH` | 1 | USER (inset) / ESTIMATE (depth) | the reveals show 9-10 px wide, as the right tower's 2-deep side face shows 17-22 px |
-| `BAY_Y`, `BAY_HEAD` | full width y 6-12; a one-row head at y 13: an upside-down stone stair each side (half a block in) and the middle cell open, top y 14, one solid row (y 14) under the corbels | USER / ESTIMATE | USER: "Move the arch upside down stairs up one. The top of the arch should be one block not two blocks high." (was full width to y 11, stairs at y 12 and an apex cell at y 13); bay backs reach down to 658-662 px (y 6, ESTIMATE) |
+| `BAY_Y`, `BAY_HEAD` | full width y 6-12; a one-row head at y 13: an upside-down stone stair each side (half a block in) and the middle cell open, top y 14, one solid row (y 14) under the corbels | USER / ESTIMATE | the head is one row, its upside-down stairs at y 13 (USER; was full width to y 11, stairs at y 12 and an apex cell at y 13); bay backs reach down to 658-662 px (y 6, ESTIMATE) |
 | `SLIT_Y` | y 8-11, centred in each bay, 1 deep into the bay's back (closed by the wall's back layer) | ESTIMATE | 597-636 px |
 | `BAY_SILL`, `PIER_FOOT` | stone bricks capped by a stone brick stair rising to the wall: in each bay (and the end inset) at y 5 in the recess, y 3 one out, y 1 two out; at each pier one further out (y 5, 3, 1 at 1, 2, 3 out) | ESTIMATE | each stair group starts at a reveal's foot (about y 6) and steps down and out (tread tops at 664, 672, 680, 695, 707 px: y 5.8 to 1.7); the dark faces between the groups are their left sides |
 | `FLOORS` | walking surfaces y 4 and 17 | ESTIMATE | assumed: the plinth top and the curtain walk (it follows `WALL_TOP`) |
@@ -231,18 +227,12 @@ for one; the totals did not change.)
 - One palette, stone walls and deepslate brick roofs (USER). The earlier quartz
   brick default and grey stone brick variant are gone.
 - The 11-block width is read as the outer width, pilaster face to pilaster
-  face: the user measured the base edge to edge, and the pilasters are the
+  face: the base is measured edge to edge, and the pilasters are the
   outermost part of the shaft.
 - The panel between the pilasters is set back 1 and the inner recess 1 more,
   so the walls are 3 thick at the pilasters and 1 thick behind the windows.
-- Inset wall (USER: "The half width, stair-windows, should be inset with the
-  other, tall windows. as part if the inset wall.", pinned on the slit
-  column; then "Stair-windows here too. so not just the outer walls. all
-  walls have the stair-windows." and "It looks like there are the
-  stair-windows on this side too, which likely means the tower should be
-  symmetrical on all the outer walls. Stair-windows on both sides of the
-  tall pillar-style windows.", pinned on the right tower's face toward the
-  curtain wall and the left tower's left face): the inner recess runs the
+- Inset wall (USER): the slit windows are part of the inset wall, on every
+  outer wall, on both sides of the lancets. The inner recess runs the
   panel's full width, x 2 to x 8, so the lancets, the quatrefoil and both
   slit columns are on one wall plane, 2 back from the pilaster face, and the
   face is symmetric. On both sides the inset wall meets the pilaster's
@@ -253,10 +243,7 @@ for one; the totals did not change.)
   arch's rows (y 24-26).
 - The belfry walls between the turrets are flush with the pilasters; only the
   turrets overhang (1 on both axes).
-- Belfry and turret slit heights (USER: "There should be a one-block gap
-  here. The windows here are 3 blocks, and the corner pillar windows are 4
-  blocks.", pinned on the left tower's belfry just above the middle slits):
-  the three slits on each belfry wall are 3 tall (y 29-31) with one row of
+- Belfry and turret slit heights (USER): the three slits on each belfry wall are 3 tall (y 29-31) with one row of
   plain stone (y 32) between them and the deepslate eave band (y 33); the
   slit in each turret face is 4 tall (y 29-32), under the turret's solid top
   row (y 33). In the picture both sets start at about the same row (422 and
@@ -267,36 +254,29 @@ for one; the totals did not change.)
   the recesses are filled where the wall covers them, and a 1 x 2 doorway
   leads from each tower onto the walk.
 - The picture shows the column of small holes only on the right side of the
-  front face's arch; the user reads more of them on the other faces and asked
-  for them on both sides of the lancets on every face (above), so every face
+  front face's arch; they are built on both sides of the lancets on every
+  face (above), so every face
   has two columns, mirrored, one at each corner of its inset wall. Since the
   corner cells are shared and each now opens toward one face only (below),
   the front and back faces show both columns and the side faces none.
-- Small windows (USER: "The small windows on the front fender are 2 blocks
-  high not a single block"): the six holes in each column are 1 wide and 2
+- Small windows (USER): the six holes in each column are 1 wide and 2
   tall. The picture spaces them about 2.65 rows apart, which 2-tall windows
   cannot keep, so they sit 3 rows apart with a 1-row gap (y 6-22): the top
   one level with the quatrefoil's middle, the bottom one 1 row under the
   lancets' foot, a row of panel left above and below the column.
-- Slit windows (USER: "These are actually stairs. One on the bottom and an
-  upside down one on the top, to make a skinny half-block window", pinned on
-  the column of small windows): each 1 x 2 cell is a stone stair under an
+- Slit windows (USER): each 1 x 2 cell is a stone stair under an
   upside-down stone stair, in the inset wall's plane. The bottom stair's
   lower step and the top stair's upper step leave a slit half a block wide
   and one block tall (from the middle of the bottom cell to the middle of the
   top cell).
-- Where the slit columns go (USER: "Make the full block be on the inside
-  column and the stair windows on the inside column.", pinned on the right
-  tower's slit beside the quatrefoil): the column next to the lancets
+- Where the slit columns go (USER): the column next to the lancets
   (x 3 / x 7) is plain full blocks and the slits sit in the inset wall's
   edge cells (x 2 / x 8), by the pilasters' reveals, where the picture's
   column is (stone 10 px, slit 221-224 px, stone 4 px). At depth 2 a face's
   x 8 is the same cell as the next face's x 2 (the corner where the two
   inset walls meet, beside the corner pilaster), so each tower corner holds
   one slit column, opening toward the front or back face.
-- Corner slits (USER: "Flip the stairs so there is a half block between the
-  opening and the outside." and "Switch the orientation of the stair block in
-  the same spot it's in."): each cell is an inner-corner stone stair under an
+- Corner slits (USER): each cell is an inner-corner stone stair under an
   upside-down inner-corner stair, the tall back half into the wall and the
   front quarter at the pilaster's reveal, so only the front quarter half a
   block in from the reveal is open. Seen from the face it opens to, that
@@ -327,15 +307,13 @@ for one; the totals did not change.)
   0-2) and then turns one step toward the face's middle into the room
   beside its corner column, so the corner column stays whole. The turn runs over the top of the
   lancet behind the curtain wall, so the passage gets a solid floor there.
-- Central storey windows (USER: "These should be two blocks high", pinned on
-  the tower front elevation): the two windows on each face of the 7 x 7
+- Central storey windows (USER): the two windows on each face of the 7 x 7
   storey are 1 wide and 2 tall, y 36-37, in the same columns (x 4 and 6).
   Nothing above them moves: the storey's top row (y 38) stays a solid lintel
   under the merlons (y 39), and the tallest spire's foot sits inside on the
   storey roof.
-- Open windows (USER: "The whole tower shouldn't have deepslate blocks in
-  the windows. It looked dark just from shadows not deepslate." and
-  "Deepslate roof is fine."): every tinted glass block is gone. The lancets,
+- Open windows (USER): the windows read dark from shadow, not from a dark
+  block, so every tinted glass block is gone. The lancets,
   the quatrefoil, the plinth openings, the central storey's windows, the
   central turrets' slits and the openings in the tallest spire's body are
   open (air). The roofs, eaves and spires stay deepslate brick, and the
@@ -352,17 +330,13 @@ for one; the totals did not change.)
   central storey has the same pier. The outer plinth openings (x 2 and 8),
   the central turrets' slits (2 deep) and the spire-body openings (1 deep)
   end against solid stone.
-- Curtain wall (USER: "These are inset arches in the original, not
-  buttresses", pinned on the curtain wall's bays in the comparison sheet):
-  the five projecting stepped buttresses are gone. The wall's front is a flat
+- Curtain wall (USER): inset arches, not buttresses. The five projecting stepped buttresses are gone. The wall's front is a flat
   face with four inset arched bays, recessed 1, 3 wide at a 4-block pitch;
   the piers between them are the unrecessed face. The dark vertical strips in
   the picture are read as each bay's shadowed right reveal (sun from the
   right; the camera, left of the wall, sees the right reveals), and their
   tops step sideways twice under the corbels, so each bay closes in a stepped
-  pointed head: 3 wide to y 12, then a one-row head at y 13 (USER: "Move the
-  arch upside down stairs up one. The top of the arch should be one block
-  not two blocks high."): an upside-down stone stair on each side (the
+  pointed head: 3 wide to y 12, then a one-row head at y 13 (USER): an upside-down stone stair on each side (the
   opening narrows half a block) and the middle cell open, a solid row at
   y 14 under the corbels.
 - Bay rhythm: 17 does not divide into 4-block bays. The picture puts the
@@ -381,15 +355,12 @@ for one; the totals did not change.)
   each) and a stepped plinth at each pier's foot standing one further out
   (y 5, 3, 1 at 1, 2 and 3 out). Nothing climbs above y 6, so nothing reads
   as a buttress; mossy and cracked bricks and leaves round them.
-- Curtain wall top (USER: "This top looks like deepslate bricks, 2 block
-  pilars and one block bottom, in deepslate. Then one block stone brick, and
-  the supporting stairs. Your render has stairs, 3 stone blocks, then an
-  additional stone block for the pilar. So it's one block too big, and
-  should be split materials."): bottom up, the machicolation corbels (stone
+- Curtain wall top (USER): split materials, one row lower than before.
+  Bottom up, the machicolation corbels (stone
   brick stairs, y 15, unchanged), one row of stone bricks (y 16), then the
   deepslate brick parapet: a continuous base row (y 17) with merlons on
-  every other block (y 18). "2 block pilars" is read as two blocks counting
-  the base row: that is what makes the old top one block too big, and the
+  every other block (y 18). The merlons are read as 2 high counting
+  the base row, which makes the top one row lower than before, and the
   picture shows the merlons only about 1.3 blocks over the deepslate row.
   The top is one row lower (merlons y 18, were y 19). The walk floor sits
   one lower too (surface y 17), so the base is a 1-high breastwork and the
@@ -410,14 +381,11 @@ for one; the totals did not change.)
   belfry floor, a ladder up the pier in the left bay and a second ladder from
   the belfry to the roof deck. The doorway onto the curtain walk goes through
   the wall and turns beside the room's corner column into the front bay.
-- Quatrefoil (USER: "The quatrefoil has stairs in the corners not blocks"):
-  the four stone cells beside its 1-wide arms are stone stairs in the wall
+- Quatrefoil (USER): the four stone cells beside its 1-wide arms are stone stairs in the wall
   plane, tall back away from the opening (upside-down at the top, upright
   at the bottom), so the opening steps 3, 2, 1 wide in half blocks. The open
   quarter looks into the room, like the opening.
-- Spires (USER: "The spire roofs don't have the double peaks it's just a
-  single peak" and "The spire roofs have more rounding. Not a square of
-  stairs but more circular"): every spire is one cone. Each row is a disc
+- Spires (USER): a single, rounded peak. Every spire is one cone. Each row is a disc
   (the cells within a radius of the spire's axis, so the square's corners
   drop out); its edge cells are deepslate brick stairs facing inward, with
   outer-corner stairs where the edge turns, and an edge cell the next row

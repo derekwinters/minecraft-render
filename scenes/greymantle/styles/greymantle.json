@@ -17,6 +17,11 @@
     "trim_stairs": "stone_brick_stairs",
     "trim_slab": "stone_brick_slab",
     "rail": "stone_brick_wall",
+    "rail_dark": "deepslate_brick_wall",
+    "post_dark": "deepslate_bricks",
+    "post_dark_stairs": "deepslate_brick_stairs",
+    "skirt": "smooth_stone",
+    "skirt_slab": "smooth_stone_slab",
     "feature": "chiseled_stone_bricks",
     "roof": "deepslate_tiles",
     "roof_stairs": "deepslate_tile_stairs",
@@ -84,7 +89,7 @@
     "candle": "candle",
     "hearth_fire": "campfire"
   },
-  "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle; vault_*: the 'deep vault' stone option B of the golem vaults (vault_palettes.py OPTIONS['B'], SHEET); vault_button: stone, the stone vault's button (workshop_vault_kit VARIANTS['stone']); iron_door: the golem vault door; stair_newel / stair_tread: the tower house stair's post (a newel stair) or flat landing blocks (a landing stair) and its treads, polished andesite so the stair reads apart from the stone-brick walls in plans (interiors.py MAT, ESTIMATE); ground_floor / ground_floor_base: the walking finish and the lower layer of a building's own ground floor (the tower house's ground_floor measurement), smooth stone over stone (INTERIORS.md Floors, ESTIMATE); cask .. hearth_fire: furniture of a fit-out (castlekit.fitouts, the tower house's fit_out measurement): barrels, chests, the lord's red bed and blue bunks, red carpet rugs and runner, spruce-slab table, dark oak seats and desk, a spruce wardrobe with trapdoor doors, lectern, crafting table, ender chest, purple shulker boxes, item frames, candles and a campfire hearth (interiors.py / rooms.py blocks, ESTIMATE)",
+  "_roles": "floor = wall block (kit.py FLOOR_MAT, ESTIMATE); banner: one heraldic colour for the whole castle; vault_*: the 'deep vault' stone option B of the golem vaults (vault_palettes.py OPTIONS['B'], SHEET); vault_button: stone, the stone vault's button (workshop_vault_kit VARIANTS['stone']); iron_door: the golem vault door; stair_newel / stair_tread: the tower house stair's post (a newel stair) or flat landing blocks (a landing stair) and its treads, polished andesite so the stair reads apart from the stone-brick walls in plans (interiors.py MAT, ESTIMATE); ground_floor / ground_floor_base: the walking finish and the lower layer of a building's own ground floor (the tower house's ground_floor measurement), smooth stone over stone (INTERIORS.md Floors, ESTIMATE); cask .. hearth_fire: furniture of a fit-out (castlekit.fitouts, the tower house's fit_out measurement): barrels, chests, the lord's red bed and blue bunks, red carpet rugs and runner, spruce-slab table, dark oak seats and desk, a spruce wardrobe with trapdoor doors, lectern, crafting table, ender chest, purple shulker boxes, item frames, candles and a campfire hearth (interiors.py / rooms.py blocks, ESTIMATE); rail_dark / post_dark / post_dark_stairs: the deepslate wall rail, posts and buttresses of the ward 1 railed wall, corner towers and gatehouse top (USER, Dec 2026, wall round 7 / D8); skirt / skirt_slab: a tower's light base course 1 out, a smooth stone block under a bottom slab (COUNT, Järngård screenshots)",
 
   "accent_families": {
     "diorite": {"full": "polished_diorite", "stairs": "polished_diorite_stairs",
@@ -136,7 +141,7 @@
     "signal_hay": {"value": true, "source": "ESTIMATE", "note": "a hay bale (role chimney_fire_base) under the campfire: the smoke column rises much higher. Housing 'wide' and 'none' always; 'trapdoor' only where the stack's own blocks hide the hay on all 4 sides, which no greymantle stack has (all are 1 thick), so the trapdoor chimneys have no hay: plain campfire smoke, still several blocks tall"},
     "fire_depth": {"value": 2, "source": "ESTIMATE", "note": "housing 'wide' / 'none' only: campfire 2 rows under the stack's top (cap) row, so the wide rim stands 1.5 blocks over it and its flames do not show even from 35 degrees up; 'trapdoor' always puts the campfire on the cap row"},
     "facing": {"value": "-z", "source": "ESTIMATE", "note": "campfire logs face the front; looks only"},
-    "housing": {"value": "trapdoor", "source": "USER (\"I like the trapdoor look better ... just one trap door row\")", "note": "hide the campfire, show only the smoke: 'trapdoor' = the campfire takes the cap's place on the stack's top masonry, one ring of open trapdoors round it on the same row (panels against it, a full block tall), open sky above; 'wide' = the stack's top widens to 3 x 3 masonry round the hay and campfire, cap slabs round the open flue, corbelled out on upside-down stairs; 'none' = campfire and hay show at the sides"},
+    "housing": {"value": "trapdoor", "source": "USER (one trapdoor row)", "note": "hide the campfire, show only the smoke: 'trapdoor' = the campfire takes the cap's place on the stack's top masonry, one ring of open trapdoors round it on the same row (panels against it, a full block tall), open sky above; 'wide' = the stack's top widens to 3 x 3 masonry round the hay and campfire, cap slabs round the open flue, corbelled out on upside-down stairs; 'none' = campfire and hay show at the sides"},
     "trapdoors": {"value": {"stone_bricks": "pale_oak_trapdoor", "polished_diorite": "pale_oak_trapdoor", "deepslate_bricks": "dark_oak_trapdoor"}, "source": "ESTIMATE (compare render)", "note": "trapdoor per stack block (the block under the campfire); any other block takes role chimney_trapdoor"},
     "_trapdoors": "Vanilla has no stone trapdoor; iron_trapdoor is out (it only stays open while powered by redstone). Hand-openable candidates compared on stone-brick, deepslate-brick and diorite stacks: pale_oak_trapdoor (near-white grey, Minecraft 1.21.4+) reads closest to grey stone and to diorite; waxed weathered / oxidized copper trapdoors (1.21+, waxed so they keep their colour) read clearly green and their slots show the fire; spruce and dark oak are brown. Deepslate bricks take dark_oak_trapdoor, the nearest in tone (alternatives: spruce_trapdoor, waxed_oxidized_copper_trapdoor). On a game older than 1.21.4 use spruce_trapdoor instead of pale oak."
   },
@@ -180,6 +185,20 @@
     "corner_tower": {
       "default": "square_corner",
       "options": {
+        "railed_corner": {
+          "inn": {"value": 5, "source": "CODE", "note": "as square_corner"},
+          "proj": {"value": 2, "source": "CODE", "note": "as square_corner"},
+          "storeys": {"value": 2, "source": "CODE", "note": "the floors and ladder of square_corner (floors at g + 5 and g + 11)"},
+          "ground_door": {"value": true, "source": "CODE", "note": "as square_corner"},
+          "body_rows": {"value": 13, "source": "COUNT", "note": "Järngård screenshots: 24 brick courses above the base course, walls and deck to g + 12"},
+          "band_row": {"value": 6, "source": "USER", "note": "wall round 6/7: a diorite band level with the curtain's corbel line"},
+          "slit_rows": {"value": [2, 8], "source": "USER", "note": "wall round 6/7: 1 x 2 slits at rows 2-3 and 8-9, a sill under each"},
+          "skirt": {"value": "skirt", "source": "COUNT", "note": "a light base course 1 out: smooth stone"},
+          "skirt_slab": {"value": "skirt_slab", "source": "COUNT", "note": "a smooth stone slab on it"},
+          "rail": {"value": "rail_dark", "source": "USER", "note": "wall round 7: the deepslate rail of the wall"},
+          "post": {"value": "post_dark", "source": "USER", "note": "wall round 7: deepslate corner posts, their feet too"},
+          "post_rows": {"value": 2, "source": "USER", "note": "wall round 7: tall lantern posts at the corners, as the wall's"}
+        },
         "square_corner": {
           "inn": {"value": 5, "source": "CODE", "note": "vision.py CORNER_INN = 8 // 2 + 2 - 1: inner face 1 proud of the curtain's inner face"},
           "proj": {"value": 2, "source": "CODE", "note": "vision.py CORNER_PROJ = 8 // 2 - 2: projects 2 past both field faces"},
@@ -191,6 +210,16 @@
     "wall_tower": {
       "default": "seam_tower",
       "options": {
+        "railed_seam": {
+          "width": {"value": 4, "source": "ESTIMATE", "note": "as seam_tower"},
+          "proj": {"value": 2, "source": "ESTIMATE", "note": "as seam_tower"},
+          "storeys": {"value": 2, "source": "ESTIMATE", "note": "the floors and ladder of seam_tower"},
+          "body_rows": {"value": 13, "source": "ESTIMATE", "note": "level with the railed corner towers (COUNT 13 there): walls and deck to g + 12"},
+          "rail": {"value": "rail_dark", "source": "USER", "note": "the railed corner towers' deepslate rail"},
+          "post": {"value": "post_dark", "source": "USER", "note": "deepslate corner posts, their feet too"},
+          "post_rows": {"value": 2, "source": "USER", "note": "tall lantern posts at the corners, as the corner towers'"},
+          "skip_lamps": {"value": [], "source": "CODE", "note": "side-frame (u, d) head corners kept as plain posts; a corner over a curtain lantern post is left out by the form anyway"}
+        },
         "seam_tower": {
           "width": {"value": 4, "source": "ESTIMATE", "note": "4 wide = the lane it closes (2 + 2 borders)"},
           "proj": {"value": 2, "source": "ESTIMATE", "note": "projects 2 past the field face, like the corner towers"},
@@ -426,9 +455,9 @@
       "default": "farmhouse_keeper",
       "options": {
         "cottage": {
-          "_note": "The approved kit cottage (farmhouse_ranch/cottage_kit.py: dormer cottage, interior and the stonemason-style storage cellar under the whole plot) as a ward plot building; the kit's named constants hold every dimension. Frame = the plot's own.",
+          "_note": "The kit cottage (farmhouse_ranch/cottage_kit.py: dormer cottage, interior and the stonemason-style storage cellar under the whole plot) as a ward plot building; the kit's named constants hold every dimension. Frame = the plot's own.",
           "usable": {"value": [2, 13], "source": "USER", "note": "the plot's usable area (16 x 16 plot, 2-block lane border): the house, porch and yard stay inside it"},
-          "design": {"value": "a", "source": "PROPOSAL", "note": "cottage_kit.DESIGNS key: 'a' = white pale oak, 'base' = spruce (both approved, USER Dec 2026)"}
+          "design": {"value": "a", "source": "PROPOSAL", "note": "cottage_kit.DESIGNS key: 'a' = white pale oak, 'base' = spruce (both USER, Dec 2026)"}
         },
         "farmhouse_keeper": {
           "_note": "NEW DESIGN (proposal): the keeper's house and farm store. Frame = the plot's own, inside cells ix 0..9 (left to right) and iz 0..9 (front to back); inside cell (ix, iz) is design cell (offset x + 1 + ix, offset z + 1 + iz). USER (Dec 2026): all storage in the basement (like the other ward buildings' vaults), stairs not ladders, main level decorative and functional.",
@@ -626,7 +655,7 @@
           "bench_upper": {"value": [[3, 10], [3, 11], [12, 10], [12, 11]], "source": "ESTIMATE"},
           "stalag_ground": {"value": [[12, 12, 2]], "source": "ESTIMATE", "note": "(x, z, height) stalagmite in the back-east corner; the 1-high one at (12, 11) gave way to the ingot-out chest"},
           "stalag_upper": {"value": [[3, 12, 2], [12, 12, 2]], "source": "ESTIMATE", "note": "stalagmites in the free back corners upstairs"},
-          "smelt_kinds": {"value": ["blast_furnace", "furnace", "blast_furnace", "furnace"], "source": "ESTIMATE", "note": "SMELTING HALL (USER request, Derek): 2 blast furnaces + 2 furnaces in one row, each unit 2 cells wide (furnace + its fuel hopper), at y 0, facing the aisle (own -z)"},
+          "smelt_kinds": {"value": ["blast_furnace", "furnace", "blast_furnace", "furnace"], "source": "ESTIMATE", "note": "SMELTING HALL (USER): 2 blast furnaces + 2 furnaces in one row, each unit 2 cells wide (furnace + its fuel hopper), at y 0, facing the aisle (own -z)"},
           "smelt_x0": {"value": 4, "source": "ESTIMATE", "note": "first furnace x; the row runs x 4..11 (4 units x 2). x 3 and x 12 stay free as the side aisles to the stair foot and the ingot-out chest"},
           "smelt_row_z": {"value": 10, "source": "ESTIMATE", "note": "z of the furnace row; the working aisle is z 9 in front of it, 1 clear row (curb at z 8, y 3 only)"},
           "smelt_chain_z": {"value": 11, "source": "ESTIMATE", "note": "z of the output hopper chain (y 0), behind the furnaces; the stair stays at z 12"},
@@ -661,16 +690,16 @@
           "side_windows": {"value": [7], "source": "PROPOSAL", "note": "glass panes y 2..3 in the west wall"},
           "beams": {"value": [4, 6, 8], "source": "PROPOSAL", "note": "spruce tie beams at y 5 with a lantern hanging from the ridge-row of each"},
           "basement": {
-            "_about": "USER (Derek, Dec 2026: 'I want the big stonemason basement everywhere'): the cellar runs under the WHOLE 16 x 16 plot and is built like the stonemason vault (castlekit/forms/workshop_vault, the golem house 'one room' cellar golem_house.u1_room), by the shared builder parts.storage_cellar: the stair in a vestibule behind ONE iron door with a polished-blackstone button each side and a lantern over the foot; double chests 3 high in columns along the walls over a 1-row sunken strip, a full-block spacer between columns, solid corner pillars; a frame per chest (band frames for the two upper chests, the bottom chest's on its front in the strip); polished-diorite frame band (floor + 2), deepslate-tile cornice and pillars (floor + 3); the stonemason's inner chest spine (a wall with the band on top, chests 2 high on both sides); a copper input chest and a copper golem per group of at most 9 double chests, each fed by the reference's drop (a deposit barrel on the floor above and a hopper column into the copper chest); plain stone (no weathering). Layout PROPOSAL; the stair, hut and yards above are unchanged (deposit barrels added on free floor cells). Cells are (x, z) in the module frame; boxes are [x0, x1, z0, z1], inclusive.",
+            "_about": "USER (Dec 2026: 'I want the big stonemason basement everywhere'): the cellar runs under the WHOLE 16 x 16 plot and is built like the stonemason vault (castlekit/forms/workshop_vault, the golem house 'one room' cellar golem_house.u1_room), by the shared builder parts.storage_cellar: the stair in a vestibule behind ONE iron door with a polished-blackstone button each side and a lantern over the foot; double chests 3 high in columns along the walls over a 1-row sunken strip, a full-block spacer between columns, solid corner pillars; a frame per chest (band frames for the two upper chests, the bottom chest's on its front in the strip); polished-diorite frame band (floor + 2), deepslate-tile cornice and pillars (floor + 3); the stonemason's inner chest spine (a wall with the band on top, chests 2 high on both sides); a copper input chest and a copper golem per group of at most 9 double chests, each fed by the reference's drop (a deposit barrel on the floor above and a hopper column into the copper chest); plain stone (no weathering). Layout PROPOSAL; the stair, hut and yards above are unchanged (deposit barrels added on free floor cells). Cells are (x, z) in the module frame; boxes are [x0, x1, z0, z1], inclusive.",
             "depth": {"value": 6, "source": "PROPOSAL", "note": "one storey down (4 clear rows over a 2-thick slab), as the cottage and golem cellars: walking level y -6 (world Y 87)"},
-            "ring": {"value": [0, 15], "source": "USER", "note": "Derek (Dec 2026): 'the big stonemason basement everywhere': the 1-thick perimeter ring on the plot edge (x and z 0..15), 14 x 14 inside, under the hut, both yards and the gravel lane (as the stonemason vault and the golem house); the lane's own ground (y -1) stays"},
+            "ring": {"value": [0, 15], "source": "USER", "note": "USER (Dec 2026): the big stonemason basement everywhere: the 1-thick perimeter ring on the plot edge (x and z 0..15), 14 x 14 inside, under the hut, both yards and the gravel lane (as the stonemason vault and the golem house); the lane's own ground (y -1) stays"},
             "foot": {"value": [3, 2], "source": "PROPOSAL", "note": "the stair's foot: you step straight off the bottom tread (3, 3) onto it (the stair is unchanged)"},
             "vestibule": {"value": [[1, 2, 1, 9], [3, 4, 1, 1], [4, 4, 2, 10], [3, 3, 9, 9]], "source": "PROPOSAL", "note": "solid deepslate bricks round the flight (x 3, z 3..8) and its foot: the vestibule wall x 4 (z 1..10, the iron door in it), the west side x 1..2 (z 1..9; x 1 is only a 1-wide pocket between the flight and the ring), the end beyond the foot (z 1) and behind the flight's top (3, 9)"},
             "door": {"value": [4, 2], "source": "HOUSE STYLE", "note": "ONE iron door in the vestibule wall beside the foot; you step through east onto the door landing (5, 2)"},
             "foot_button": {"value": "-z", "source": "HOUSE STYLE", "note": "the vestibule's button hangs over the foot on the wall straight past it (3, 1); the room's button over the door (golem_house BUTTON: polished blackstone, copper golems press copper buttons only)"},
             "band_up": {"value": 2, "source": "HOUSE STYLE", "note": "polished-diorite frame band at floor + 2 (golem_house BAND_UP)"},
             "cornice_up": {"value": 3, "source": "HOUSE STYLE", "note": "deepslate-tile cornice at floor + 3 (golem_house CORNICE_UP)"},
-            "chest_high": {"value": 3, "source": "HOUSE STYLE", "note": "double chests 3 high, the bottom one a row down over the sunken strip (golem_house U1_HIGH, USER '3 high if I have a stair drop')"},
+            "chest_high": {"value": 3, "source": "HOUSE STYLE", "note": "double chests 3 high, the bottom one a row down over the sunken strip (golem_house U1_HIGH, USER: 3 high with a stair drop)"},
             "spacer": {"value": true, "source": "HOUSE STYLE", "note": "a full block between columns (golem_house U1_SPACER)"},
             "pillars": {"value": [[5, 1], [14, 1], [14, 2], [14, 3], [14, 12], [14, 13], [14, 14], [13, 14], [1, 10]], "source": "HOUSE STYLE", "note": "solid corner and end pillars, deepslate tiles (the stonemason's L-pillars); spacers between columns come from the runs"},
             "runs": {"value": [
@@ -734,28 +763,6 @@
           },
           "water": {"value": [2, 11], "source": "PROPOSAL", "note": "fire-safety water cauldron"},
           "lamps": {"value": [[2, 13], [7, 13]], "source": "PROPOSAL", "note": "lantern posts (x, z)"}
-        }
-      }
-    },
-    "animal_farm": {
-      "default": "animal_farm_pens",
-      "options": {
-        "animal_farm_pens": {
-          "_note": "NEW DESIGN (proposal): option A of the animal pen plans (animal_pen_plan_a.py + animal_pen_common.py) in 3D on the 1 x 3 west plot. Geometry (pens, fences, gates, airlocks, trough and feed cells, lanterns, service spot) comes from the plan's Layout so the plan and the 3D agree; the numbers here are only the vertical design. Module frame: x 0..15, z 0..47 from the module's -x / -z corner, y 0 = walking level, ground at y -1. Animals are entities and are not exported.",
-          "fence_h": {"value": 1, "source": "USER", "note": "one standard oak fence block at pad level, no sill: its 1.5 collision height already stops animals jumping, so no double height; gates stay single oak gates"},
-          "pergola": {
-            "post_h": {"value": 3, "source": "USER", "note": "oak log posts 3 high at the corners of the 3 x 3 shade cells"},
-            "roof_y": {"value": 3, "source": "USER", "note": "oak slab roof on top of the posts (not trees)"}
-          },
-          "coop": {
-            "floor_y": {"value": 1, "source": "PROPOSAL", "note": "spruce plank floor at y 1 on four oak log stilts at y 0 (clear gap under the house); a slab ramp climbs to the pop hole slab at 1.5"},
-            "wall_top": {"value": 3, "source": "PROPOSAL", "note": "spruce plank walls y 1..3 on the 3 x 3 house footprint, pop hole at y 2 on the east side"},
-            "roof_y": {"value": 4, "source": "USER", "note": "spruce stair gable (ridge slab at y 5), not deepslate"},
-            "ramp": {"value": 2, "source": "PROPOSAL", "note": "ramp 2 cells deep: a top slab then a bottom slab, two blocks wide"}
-          },
-          "gate_pier_h": {"value": 3, "source": "ESTIMATE", "note": "stone brick piers either side of the 2-wide main gate, like the farm modules, a lantern on top; inside the usable area"},
-          "lantern_y": {"value": 2, "source": "USER", "note": "lanterns on fence posts, on top of sill + fence"},
-          "animals": {"value": true, "source": "PROPOSAL", "note": "draw the stand-in animal entities (cow, sheep, chicken) for renders; the exporter leaves them out"}
         }
       }
     }

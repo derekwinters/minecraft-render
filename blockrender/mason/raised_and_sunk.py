@@ -1,22 +1,23 @@
 """The words `raised:` and `sunk:`: how high the floor sits, and the steps.
 
 `raised: 1 block on cobblestone` lifts the box onto a solid plinth one
-block above the grass; `sunk: 1 block` sets its floor one block below the
+block above the grass (`set into the ground`: the ground's row under it
+of the plinth's block too, a podium); `sunk: 1 block` sets its floor one block below the
 grass, dug out. A box is one or the other, not both. Either way the walls
 keep their height above the floor, so the whole house moves up or down.
 
 Steps join the floor to the grass, one per block raised or sunk: at the
 front (under the front door, or the middle of the patio's edge), and at
 every other door. A raised box's steps go down, in the plinth's block,
-solid underneath; a sunk box's go up, in the walls' block, cut into the
-ground.
+solid underneath (`stone brick steps`: of that block's stairs); a sunk box's
+go up, in the walls' block, cut into the ground.
 """
 import re
 from dataclasses import dataclass
 
 from ..palette import STAIRS_FOR
 from .geometry import _pair
-from .reading import FACING, _block, _count, _err, _number, _parts
+from .reading import FACING, _block, _count, _err, _flag, _number, _parts
 
 
 @dataclass
@@ -24,16 +25,25 @@ class Plinth:
     """What a raised box stands on: a solid block under its footprint."""
     height: int           # blocks above the ground
     block: str | None     # None until the theme gives it
+    into: bool = False    # set a row into the ground too: the ground's row under the footprint of its block
+    steps: str = ''       # the steps' block ('stone brick steps'); '' the plinth's
+
+
+INTO = ('set into the ground', 'into the ground', 'down into the ground')   # the ground's row under it too
 
 
 # ------------------------------------------------------------------ reading
 def read_raised(src, n, value):
     """'1 block on cobblestone' (or '1, cobblestone'; the block may be left out) -> a Plinth."""
+    into, value = _flag(src, n, value, INTO)
+    steps = ''
+    if m := re.search(r',?\s*(?:with )?(?:steps (?:of|in) ([a-z ]+?)|([a-z ]+?) steps)\s*(?=,|$)', value):
+        steps, value = _block(src, n, m[1] or m[2]), (value[:m.start()] + value[m.end():]).strip(' ,')
     height, block = _parts(src, n, re.sub(r'\bon\b', ',', value), _number(r'(\d+)(\s+blocks?)?'),
                            'raised: 1 block on cobblestone')
     if not height:
         _err(src, n, "how high? Write it like 'raised: 1 block on cobblestone'")
-    return Plinth(height, _block(src, n, block))
+    return Plinth(height, _block(src, n, block), bool(into), steps)
 
 
 read_sunk = _count('sunk', 'block', 1)    # '1 block' -> 1
@@ -61,7 +71,7 @@ def _steps(w, box, x, z, out, count, plinth):
     starting next to (x, z) (a door, or the middle of the patio's edge) and
     going `out` (dx, dz) from the wall. Returns where they are."""
     block = plinth.block if plinth else box.walls
-    step = STAIRS_FOR.get(block, block)
+    step = STAIRS_FOR.get(plinth.steps, plinth.steps) if plinth and plinth.steps else STAIRS_FOR.get(block, block)
     up = (-out[0], -out[1]) if plinth else out          # the way you walk up them
     props = {'facing': FACING[up]} if step != block else {}
     cells = []

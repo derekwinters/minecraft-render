@@ -48,11 +48,13 @@ run with the root as working directory and write to `out/...`):
     scene = ["logging_hut_scene.py", {path = "logging_hut_export.py", args = ["--all"]}]
     outputs = ["out/logging_hut_*.png"]
     readme = "LOGGING_HUT.md"          # optional prose for the module page
+    mason = "logging_hut.mason.yaml"   # optional: the Mason file(s) a .py scene builds from
 
     [[module.variants]]                # optional, belongs to the [[module]] above it
     id = "pale-oak"
     title = "White pale oak"
     outputs = ["out/cottage_pale_*.png"]
+    mason = "cottage_pale.variant.toml"  # optional: the variant's own Mason file
 
 Every unknown key is an error, so a typo never passes silently. Errors name the
 manifest file and the field, for example
@@ -71,6 +73,7 @@ import tomllib
 from dataclasses import dataclass, field, asdict
 
 MANIFEST = 'style.toml'
+MASON_ENDINGS = ('.mason', '.mason.yaml', '.mason.yml', '.variant.toml')   # building files python -m blockrender.mason build reads
 SCHEMA = 1
 DEFAULT_ORDER = 100
 OUT_PREFIX = 'out/'
@@ -85,8 +88,8 @@ TOP_KEYS = {'schema', 'kind', 'style', 'slug', 'title', 'summary', 'order', 'her
 KINDS = ('style', 'city')
 DEFAULT_KIND = 'style'
 GROUP_KEYS = {'id', 'title', 'summary', 'scene', 'outputs', 'hero', 'exports', 'readme'}
-MODULE_KEYS = GROUP_KEYS | {'variants'}
-VARIANT_KEYS = {'id', 'title', 'summary', 'outputs', 'hero', 'exports'}
+MODULE_KEYS = GROUP_KEYS | {'variants', 'mason'}
+VARIANT_KEYS = {'id', 'title', 'summary', 'outputs', 'hero', 'exports', 'mason'}
 SCENE_KEYS = {'path', 'args', 'env'}
 OUTPUT_KEYS = {'glob', 'caption', 'kind'}
 EXPORT_KEYS = {'glob', 'caption'}
@@ -132,6 +135,7 @@ class Variant:
     outputs: list = field(default_factory=list)      # [Output]
     exports: list = field(default_factory=list)      # [Output]
     hero: str | None = None
+    mason: list = field(default_factory=list)        # Mason building files, paths relative to the root
 
 
 @dataclass
@@ -147,6 +151,15 @@ class Group:
     hero: str | None = None
     readme: str | None = None                        # path relative to the root
     variants: list = field(default_factory=list)     # [Variant], modules only
+    mason: list = field(default_factory=list)        # Mason building files named by `mason`, modules only
+
+    @property
+    def mason_files(self):
+        """The Mason building files the module is built from (paths relative to the
+        root): its `mason` key, else every Mason file among its scenes."""
+        if self.mason:
+            return list(self.mason)
+        return [s.path for s in self.scenes if s.path.endswith(MASON_ENDINGS)]
 
 
 @dataclass
@@ -310,8 +323,13 @@ def _scenes(c, raw, where, bdir, root):
         full = os.path.normpath(os.path.join(bdir, p))
         if os.path.isabs(p) or not _inside(full, bdir):
             c.err(f, f'{p!r} must be a path inside the style folder')
+        elif os.path.isdir(full) or p.endswith(MASON_ENDINGS):   # built by python -m blockrender.mason build
+            if not os.path.exists(full):
+                c.err(f, f'{p!r} does not exist (looked for {_rel(full, root)})')
+            else:
+                out.append(Scene(_rel(full, root), args, env))
         elif not p.endswith('.py'):
-            c.err(f, f'{p!r} must be a .py scene file')
+            c.err(f, f'{p!r} must be a .py scene file, a .mason (or .mason.yaml) file or a folder of them')
         elif not os.path.isfile(full):
             c.err(f, f'{p!r} does not exist (looked for {_rel(full, root)})')
         else:
@@ -390,6 +408,31 @@ def _readme(c, table, where, bdir, root):
     return None
 
 
+def _mason(c, table, where, bdir, root):
+    """`mason`: a Mason building file (or a list of them) inside the style folder."""
+    fld = f'{where}mason'
+    if 'mason' not in table:
+        return []
+    raw = table['mason']
+    items = raw if isinstance(raw, list) else [raw]
+    out = []
+    for i, p in enumerate(items):
+        f = f'{fld}[{i}]' if isinstance(raw, list) else fld
+        if not isinstance(p, str) or not p.strip():
+            c.err(f, 'must be a path string (or a list of them)')
+            continue
+        full = os.path.normpath(os.path.join(bdir, p))
+        if os.path.isabs(p) or not _inside(full, bdir):
+            c.err(f, f'{p!r} must be a path inside the style folder')
+        elif not p.endswith(MASON_ENDINGS):
+            c.err(f, f'{p!r} must be a Mason building file ({", ".join(MASON_ENDINGS)})')
+        elif not os.path.isfile(full):
+            c.err(f, f'{p!r} does not exist (looked for {_rel(full, root)})')
+        else:
+            out.append(_rel(full, root))
+    return out
+
+
 def _group(c, t, kind, idx, bdir, root):
     where = f'{kind}[{idx}].'
     if not isinstance(t, dict):
@@ -427,8 +470,10 @@ def _group(c, t, kind, idx, bdir, root):
         vo = _outputs(c, v, 'outputs', vw, required=True)
         ve = _outputs(c, v, 'exports', vw, required=False)
         vh = _hero(c, v, vw, vo)
-        variants.append(Variant(vid, vt, vs, vo, ve, vh))
-    return Group(kind, gid, title, summary, scenes, outputs, exports, hero, readme, variants)
+        variants.append(Variant(vid, vt, vs, vo, ve, vh, _mason(c, v, vw, bdir, root)))
+    mason = _mason(c, t, where, bdir, root) if kind == 'module' else []
+    return Group(kind, gid, title, summary, scenes, outputs, exports, hero, readme, variants,
+                 mason)
 
 
 def load(path, root=None):

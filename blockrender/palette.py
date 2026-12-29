@@ -158,7 +158,6 @@ block('magma_block', T.magma_block, emissive=0.35, glow=LAVA)
 # --------------------------------------------------------------- extra stair variants
 block('polished_blackstone_brick_stairs', T.polished_blackstone_bricks, shape='stairs')
 block('polished_blackstone_stairs', T.polished_blackstone, shape='stairs')
-block('polished_blackstone_slab', T.polished_blackstone, shape='slab')
 block('polished_blackstone_brick_wall', T.polished_blackstone_bricks, shape='wall')
 block('polished_tuff_stairs', T.polished_tuff, shape='stairs')
 block('cobbled_deepslate_stairs', T.cobbled_deepslate, shape='stairs')
@@ -272,7 +271,7 @@ block('mud_brick_slab', T.mud_bricks, shape='slab')
 block('packed_mud', T.packed_mud)
 block('chiseled_stone_bricks', T.chiseled_stone_bricks)
 block('smooth_stone', T.smooth_stone)
-block('smooth_stone_slab', T.smooth_stone, shape='slab')
+block('smooth_stone_slab', {'all': T.smooth_stone, 'side': T.smooth_stone_slab_side}, shape='slab')
 block('polished_diorite_slab', T.polished_diorite, shape='slab')
 block('polished_deepslate_wall', T.polished_deepslate, shape='wall')
 STAIRS_FOR.update({'bricks': 'brick_stairs', 'mud_bricks': 'mud_brick_stairs'})
@@ -599,6 +598,38 @@ block('azalea', {'side': T.azalea_side, 'top': T.azalea_top, 'bottom': T.dirt}, 
 block('flowering_azalea', {'side': T.flowering_azalea_side, 'top': T.flowering_azalea_top,
                            'bottom': T.dirt}, opaque=False)
 
+# --------------------------------------------------------------- the 16 dye colours
+# Every colour's wool, carpet, concrete, terracotta, glazed terracotta, stained glass
+# (and pane), bed, banner and a sheep figure (white = 'sheep', black = 'black_sheep').
+# Blocks registered above keep their own textures.
+def _dye_block(name, tex, **kw):
+    if name not in PALETTE:
+        block(name, tex, **kw)
+
+
+for _c in T.DYE_COLOURS:
+    _w = getattr(T, f'{_c}_wool')
+    _g = getattr(T, f'{_c}_glass')
+    _b = getattr(T, f'{_c}_banner')
+    _dye_block(f'{_c}_wool', _w)
+    _dye_block(f'{_c}_carpet', _w, shape='carpet', opaque=False)
+    _dye_block(f'{_c}_concrete', getattr(T, f'{_c}_concrete'))
+    _dye_block(f'{_c}_terracotta', getattr(T, f'{_c}_terracotta'))
+    _dye_block(f'{_c}_glazed_terracotta', getattr(T, f'{_c}_glazed_terracotta'))
+    _dye_block(f'{_c}_stained_glass', _g, translucent=True, opaque=False, outline=False)
+    _dye_block(f'{_c}_stained_glass_pane', _g, shape='pane', translucent=True, opaque=False,
+               outline=False)
+    _dye_block(f'{_c}_bed', {'all': _w, 'frame': T.oak_planks, 'pillow': T.white_wool},
+               shape='bed', opaque=False)
+    _dye_block(f'{_c}_banner', {'upper': upper(_b), 'lower': lower(_b), 'bar': T.log_side},
+               shape='banner', opaque=False)
+    if _c not in ('white', 'black'):
+        _dye_block(f'{_c}_sheep', {'body': getattr(T, f'{_c}_sheep_wool'), 'head': T.sheep_face,
+                                   'leg': T.sheep_face}, shape='animal', opaque=False)
+block('terracotta', T.terracotta)
+block('red_sand', T.red_sand)
+block('clay', T.clay)
+
 # --------------------------------------------------------------- sandstone, prismarine, copper, nether, extra woods
 block('sandstone', {'side': T.sandstone_side, 'top': T.sandstone_top})
 block('cut_sandstone', {'side': T.cut_sandstone, 'top': T.sandstone_top})
@@ -629,11 +660,9 @@ block('crimson_planks', T.crimson_planks)
 block('crimson_stairs', T.crimson_planks, shape='stairs')
 block('crimson_slab', T.crimson_planks, shape='slab')
 block('crimson_fence', T.crimson_planks, shape='fence', opaque=False)
-block('cherry_planks', T.cherry_planks)
 block('cherry_slab', T.cherry_planks, shape='slab')
 block('cherry_fence', T.cherry_planks, shape='fence', opaque=False)
 block('birch_stairs', T.birch_planks, shape='stairs')
-block('birch_slab', T.birch_planks, shape='slab')
 block('mangrove_fence', T.mangrove_planks, shape='fence', opaque=False)
 block('dark_oak_fence', T.dark_oak_planks, shape='fence', opaque=False)
 block('blackstone_slab', {'side': T.blackstone, 'top': T.blackstone_top}, shape='slab')
@@ -646,10 +675,7 @@ STAIRS_FOR.update({'sandstone': 'sandstone_stairs', 'smooth_sandstone': 'smooth_
                    'crimson_planks': 'crimson_stairs', 'cherry_planks': 'cherry_stairs',
                    'birch_planks': 'birch_stairs', 'quartz_block': 'quartz_stairs'})
 
-# --------------------------------------------------------------- terracotta, end, purpur, bamboo, moss, resin, lapis, quartz
-block('terracotta', T.terracotta)
-block('white_terracotta', T.white_terracotta)
-block('orange_terracotta', T.orange_terracotta)
+# --------------------------------------------------------------- end, purpur, bamboo, moss, resin, lapis, quartz
 block('end_stone', T.end_stone)
 block('end_stone_bricks', T.end_stone_bricks)
 block('end_stone_brick_stairs', T.end_stone_bricks, shape='stairs')
@@ -674,7 +700,6 @@ block('moss_block', T.moss_block)
 block('mossy_cobblestone_stairs', T.mossy_cobblestone, shape='stairs')
 block('mossy_cobblestone_slab', T.mossy_cobblestone, shape='slab')
 block('mossy_stone_brick_stairs', T.mossy_stone_bricks, shape='stairs')
-block('mossy_stone_brick_slab', T.mossy_stone_bricks, shape='slab')
 block('resin_bricks', T.resin_bricks)
 block('resin_brick_stairs', T.resin_bricks, shape='stairs')
 block('resin_brick_slab', T.resin_bricks, shape='slab')
@@ -683,10 +708,6 @@ block('resin_block', T.resin_block)
 block('lapis_block', T.lapis_block)
 block('quartz_bricks', T.quartz_bricks)
 block('quartz_pillar', {'side': T.quartz_pillar_side, 'top': T.quartz_block_top})
-for _c in ('orange', 'cyan', 'purple', 'yellow', 'green', 'white', 'black'):
-    _f = getattr(T, f'{_c}_banner')
-    block(f'{_c}_banner', {'upper': upper(_f), 'lower': lower(_f), 'bar': T.log_side},
-          shape='banner', opaque=False)
 STAIRS_FOR.update({'end_stone_bricks': 'end_stone_brick_stairs', 'warped_planks': 'warped_stairs',
                    'purpur_block': 'purpur_stairs', 'bamboo_planks': 'bamboo_stairs',
                    'bamboo_mosaic': 'bamboo_mosaic_stairs',

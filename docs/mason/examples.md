@@ -1,0 +1,323 @@
+# Examples
+
+Every greymantle building below is written in Mason's YAML form, so any
+of them is a file to copy from. Each sits in `scenes/greymantle/`, and
+most were written from a Python module of the same style; the note at the
+top of each file says which, and the notes on its lines say where each
+size comes from. Most also have a `.mason` twin in the line form beside
+them, which builds the same blocks.
+
+Build any of them with
+
+```
+python -m blockrender.mason build scenes/greymantle/chapel/chapel.mason.yaml
+```
+
+Each card links to its module's page in the
+[Greymantle](../styles/greymantle/index.md) style: its full render set,
+its 3D viewer and downloads and, for a module written in Mason, the file
+itself under *Mason source*. The steps of the language ladder, one
+feature each, are on the [Examples style](../styles/examples/index.md)
+page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
+`step113_yaml.mason.yaml`.
+
+<div class="grid cards" markdown>
+
+-   **[Tall tower house](../styles/greymantle/tall-tower-house/index.md)**
+
+    [![Tall tower house](../styles/greymantle/tall-tower-house/ward_tall_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/tall-tower-house/index.md)
+
+    Four storeys with crow-stepped gables and corbelled corner turrets. A Mason form of the module so far: the module itself is still built in Python.
+
+    `scenes/greymantle/tall-tower-house/tall_tower_house.mason.yaml`
+
+-   **[Small bank](../styles/greymantle/bank-small/index.md)**
+
+    [![Small bank](../styles/greymantle/bank-small/bank_small_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/bank-small/index.md)
+
+    Three storeys on a podium with a parapet, a tower at every corner and a two-storey portico; a banking hall with villager tellers, storage and a counting room, and a vault behind a redstone-locked door. The module itself, written in Mason.
+
+    `scenes/greymantle/bank/bank_small.mason.yaml`
+
+-   **[Watch tower](../styles/greymantle/watch-tower/index.md)**
+
+    [![Watch tower](../styles/greymantle/watch-tower/watch_tower_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/watch-tower/index.md)
+
+    A 7 x 7 stone tower 31 tall with three furnished storeys and a ladder, a corbelled lookout with a bell and a brazier under its roof on posts, and a walled yard with a well and a shed. The module itself, written in Mason.
+
+    `scenes/greymantle/watch-tower/watch_tower.mason.yaml`
+
+-   **[Farmhouse cottage](../styles/greymantle/cottage/index.md)**
+
+    [![Farmhouse cottage](../styles/greymantle/cottage/spruce/cottage_kit_base_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/cottage/index.md)
+
+    A spruce cottage with a half storey, dormers, a porch on posts, an inside chimney and a golem storage vault under the whole plot, with a white pale oak variant. The module itself, written in Mason.
+
+    `scenes/greymantle/farmhouse_ranch/cottage.mason.yaml`
+
+-   **[Wayside chapel](../styles/greymantle/chapel/index.md)**
+
+    [![Wayside chapel](../styles/greymantle/chapel/chapel_mason_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/chapel/index.md)
+
+    A stone nave and chancel, a bell tower with a spire, and a walled garden; written in YAML first.
+
+    `scenes/greymantle/chapel/chapel.mason.yaml`
+
+-   **[Bakery](../styles/greymantle/bakery/index.md)**
+
+    [![Bakery](../styles/greymantle/bakery/bakery_mason_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/bakery/index.md)
+
+    A baker's shop with dormers and a bakehouse against it, furnished inside; written in YAML first.
+
+    `scenes/greymantle/bakery/bakery.mason.yaml`
+
+-   **[Large bank](../styles/greymantle/bank-large/index.md)**
+
+    [![Large bank](../styles/greymantle/bank-large/bank_large_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/bank-large/index.md)
+
+    Four storeys on two plots with corner towers, a colonnade, buttresses on the back and an attic strongroom over the vault; six villager tellers and a stair tower. The module itself, written in Mason.
+
+    `scenes/greymantle/bank/bank_large.mason.yaml`
+
+-   **[Ward keep](../styles/greymantle/ward-keep/index.md)**
+
+    [![Ward keep](../styles/greymantle/ward-keep/ward_keep_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/ward-keep/index.md)
+
+    A 100-block keep: three tiers of two storeys set back, Gothic windows, a gatehouse, and a belfry drum under a stepped spire with beacons on top. The module itself, with its 75-block variant.
+
+    `scenes/greymantle/ward-keep/keep.mason.yaml`
+
+-   **[Tavern](../styles/greymantle/tavern/index.md)**
+
+    [![Tavern](../styles/greymantle/tavern/tavern_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/tavern/index.md)
+
+    A stone storey with a plaster storey of guest rooms jettied over the front, a hearth and chimney, a bar and a barrel cellar. The module itself, written in Mason.
+
+    `scenes/greymantle/tavern/tavern.mason.yaml`
+
+-   **[Armory](../styles/greymantle/armory/index.md)**
+
+    [![Armory](../styles/greymantle/armory/armory_plain_iso_ward.png){ loading=lazy .no-lightbox }](../styles/greymantle/armory/index.md)
+
+    A one-storey stone hall with a double door, a forge hood with lava pots and a forge chimney, with a textured variant. The module itself, written in Mason.
+
+    `scenes/greymantle/armory/armory.mason.yaml`
+
+-   **[Kitchen house](../styles/greymantle/kitchen/index.md)**
+
+    [![Kitchen house](../styles/greymantle/kitchen/kitchen_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/kitchen/index.md)
+
+    A storey and a loft under a steep gable, with a chimney breast in the gable, a smoker column, a worker's room in the loft and a kitchen yard. The module itself, written in Mason.
+
+    `scenes/greymantle/kitchen_house/kitchen_house.mason.yaml`
+
+-   **[Lava house](../styles/greymantle/lava-house/index.md)**
+
+    [![Lava house](../styles/greymantle/lava-house/lava_house_iso_ward.png){ loading=lazy .no-lightbox }](../styles/greymantle/lava-house/index.md)
+
+    A two-storey hall over 20 lava cauldrons under dripstone, a smelting hall and a heat-vent stack under a hipped roof. The module itself, which ward 1 stamps on its plot.
+
+    `scenes/greymantle/lava_house/lava_house.mason.yaml`
+
+-   **[Butcher](../styles/greymantle/butcher/index.md)**
+
+    [![Butcher](../styles/greymantle/butcher/butcher_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/butcher/index.md)
+
+    A front-gabled shop with a loft and a cold store, a taller hipped smokehouse with a deep chimney beside it, and a walled back yard. The module itself, written in Mason.
+
+    `scenes/greymantle/butcher/butcher.mason.yaml`
+
+-   **[Stable](../styles/greymantle/stable/index.md)**
+
+    [![Stable](../styles/greymantle/stable/stable_iso_court.png){ loading=lazy .no-lightbox }](../styles/greymantle/stable/index.md)
+
+    A long range with an open timber front, three stalls, a tack corner and a loft, and a fenced paddock. The module itself, written in Mason.
+
+    `scenes/greymantle/stable/stable.mason.yaml`
+
+-   **[Apiary](../styles/greymantle/apiary/index.md)**
+
+    [![Apiary](../styles/greymantle/apiary/apiary_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/apiary/index.md)
+
+    Twelve hives on campfires under an open shelter on dark oak posts, flower beds, a fenced yard and the beekeeper's stone lean-to. The module itself, written in Mason.
+
+    `scenes/greymantle/apiary/apiary.mason.yaml`
+
+-   **[Stonemason](../styles/greymantle/stonemason/index.md)**
+
+    [![Stonemason](../styles/greymantle/stonemason/stonemason_spec_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/stonemason/index.md)
+
+    A 12 x 12 stone workshop with a steep gable and a furnace bank, over a golem storage vault under the whole plot. The module itself.
+
+    `scenes/greymantle/stonemason/stonemason.mason.yaml`
+
+-   **[Logging hut](../styles/greymantle/logging-hut/index.md)**
+
+    [![Logging hut](../styles/greymantle/logging-hut/logging_hut_iso_front_left.png){ loading=lazy .no-lightbox }](../styles/greymantle/logging-hut/index.md)
+
+    A timber-framed hut with a basement and a covered log yard at the side. A Mason form of the module so far: the module itself is still built in Python.
+
+    `scenes/greymantle/logging-hut/logging_hut.mason.yaml`
+
+-   **[Nether portal hall](../styles/greymantle/nether-portal/index.md)**
+
+    [![Nether portal hall](../styles/greymantle/nether-portal/nether_portal_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/nether-portal/index.md)
+
+    A stone hall crossed by a taller portal bay, a working Nether portal on its dais, a storage vault under the plot.
+
+    `scenes/greymantle/nether-portal/nether_portal.mason.yaml`
+
+-   **[Enchanting tower](../styles/greymantle/enchanting-tower/index.md)**
+
+    [![Enchanting tower](../styles/greymantle/enchanting-tower/enchant_tower_short_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/enchanting-tower/index.md)
+
+    An octagon of three storeys under a bell spire, the enchanting room in its ring of bookshelves, and a stair winding round the wall. The module itself.
+
+    `scenes/greymantle/enchanting-tower/enchant_tower.mason.yaml`
+
+-   **[Apothecary](../styles/greymantle/apothecary/index.md)**
+
+    [![Apothecary](../styles/greymantle/apothecary/apothecary_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/apothecary/index.md)
+
+    A low rubble shop under a low hipped roof, a round kiln under a cone with a slatted drying floor, and a walled herb garden. The module itself, written in Mason.
+
+    `scenes/greymantle/apothecary/apothecary.mason.yaml`
+
+-   **[Lighthouse](../styles/greymantle/lighthouse/index.md)**
+
+    [![Lighthouse](../styles/greymantle/lighthouse/lighthouse_round_iso_sea.png){ loading=lazy .no-lightbox }](../styles/greymantle/lighthouse/index.md)
+
+    A round tower on a sea-cliff headland, its newel stair up into a glass lantern, and the keeper's cottage. The module itself, the headland under it included.
+
+    `scenes/greymantle/lighthouse/lighthouse_round.mason.yaml`
+
+-   **[Windmill](../styles/greymantle/windmill/index.md)**
+
+    [![Windmill](../styles/greymantle/windmill/windmill_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/windmill/index.md)
+
+    A slender tower mill on a low octagonal store: the tower stepping in, the dark oak cap, four sails, the millstones, shafts and sack hoist inside. The module itself, written in Mason.
+
+    `scenes/greymantle/windmill/windmill.mason.yaml`
+
+-   **[Barracks](../styles/greymantle/barracks/index.md)**
+
+    [![Barracks](../styles/greymantle/barracks/barracks_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/barracks/index.md)
+
+    Three crenellated tiers set back on a battered base on two plots: the mess hall with its hearth and long tables, the bunk room, and the iron-banded kit room whose lid is the watch platform, a ladder up its outside. The module itself, written in Mason.
+
+    `scenes/greymantle/barracks/barracks.mason.yaml`
+
+-   **[Curtain wall](../styles/greymantle/curtain/index.md)**
+
+    [![Curtain wall](../styles/greymantle/curtain/curtain_iso_field.png){ loading=lazy .no-lightbox }](../styles/greymantle/curtain/index.md)
+
+    Ward 1's ring: a railed wall with a buttress under each lantern post and a slit in every bay, its corner and seam towers railed to match. The module itself, written in Mason.
+
+    `scenes/greymantle/curtain.mason.yaml`
+
+-   **[Gatehouse](../styles/greymantle/gatehouse/index.md)**
+
+    [![Gatehouse](../styles/greymantle/gatehouse/gatehouse_spec_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/gatehouse/index.md)
+
+    Twin towers either side of a passage framed by a diorite arch, a portcullis behind it, the railed top over the body and both towers. The module itself, written in Mason; its plain-arch form is `gatehouse_plain_arch.mason.yaml`.
+
+    `scenes/greymantle/gatehouse.mason.yaml`
+
+-   **[Mini gate](../styles/greymantle/mini-gate/index.md)**
+
+    [![Mini gate](../styles/greymantle/mini-gate/mini_gate_context_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/mini-gate/index.md)
+
+    A stretch of curtain with its seam tower opened as a passage. A Mason form of the module so far: the module itself is still built in Python.
+
+    `scenes/greymantle/mini-gate/mini_gate.mason.yaml`
+
+-   **[Stone arch bridge](../styles/greymantle/stone-arch-bridge/index.md)**
+
+    [![Stone arch bridge](../styles/greymantle/stone-arch-bridge/arch_bridge_long_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/stone-arch-bridge/index.md)
+
+    A bridge on three arches. A Mason form of the module so far: the module itself is still built in Python.
+
+    `scenes/greymantle/bridges/stone-arch/stone_arch_bridge.mason.yaml`
+
+-   **[Timber covered bridge](../styles/greymantle/timber-bridge/index.md)**
+
+    [![Timber covered bridge](../styles/greymantle/timber-bridge/timber_bridge_long_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/timber-bridge/index.md)
+
+    A bridge on piers with cutwaters and a braced, covered building on its deck; its short span and the short span over dry land are files beside it. The module itself, written in Mason.
+
+    `scenes/greymantle/bridges/timber/timber_bridge.mason.yaml`
+
+-   **[Cliff dock](../styles/greymantle/cliff-dock/index.md)**
+
+    [![Cliff dock](../styles/greymantle/cliff-dock/cliff_dock_iso_water.png){ loading=lazy .no-lightbox }](../styles/greymantle/cliff-dock/index.md)
+
+    A boathouse on a cliff, a stair cut down its face and a dock with slips at its foot. A Mason form of the module so far: the module itself is still built in Python.
+
+    `scenes/greymantle/cliff-dock/cliff_dock.mason.yaml`
+
+-   **[Food farm](../styles/greymantle/food-farm/index.md)**
+
+    [![Food farm](../styles/greymantle/food-farm/food_farm_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/food-farm/index.md)
+
+    A yard on its own: fifteen crop plots in pairs round water, the berry bed and the service bay. The module itself, written in Mason.
+
+    `scenes/greymantle/food_farm.mason.yaml`
+
+-   **[Animal pens](../styles/greymantle/animal-pens/index.md)**
+
+    [![Animal pens](../styles/greymantle/animal-pens/animal_pen_iso_gate.png){ loading=lazy .no-lightbox }](../styles/greymantle/animal-pens/index.md)
+
+    Chicken, sheep and cow pens behind a gated fence, each with a double-gate airlock off the keeper's spur, a raised coop, pergolas and troughs. The module itself.
+
+    `scenes/greymantle/animal-pens/animal_pens.mason.yaml`
+
+-   **[Gate court](../styles/greymantle/gate-court/index.md)**
+
+    [![Gate court](../styles/greymantle/gate-court/ward_court_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/gate-court/index.md)
+
+    A yard on its own with a route, a fountain, stores and lantern posts. A Mason form of the module so far: the module itself is still built in Python.
+
+    `scenes/greymantle/gate_court.mason.yaml`
+
+-   **[Path](../styles/greymantle/path/index.md)**
+
+    [![Path](../styles/greymantle/path/path_finished_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/path/index.md)
+
+    Paths laid leg by leg, bending, climbing, with stairs and junctions. A Mason form of the module so far: the module itself is still built in Python.
+
+    `scenes/greymantle/path/path.mason.yaml`
+
+</div>
+
+The Palespire workshops are written in Mason too, with the workshop hall
+words (`workshop hall:`, `hall opening:`, `wall kilns:`, `round tower:`,
+`stone yard:`, `gantry crane:`; [the reference](../tools/mason.md#how-a-workshop-hall-is-built)),
+each in `scenes/palespire/workshops/`:
+
+<div class="grid cards" markdown>
+
+-   **[Glassmaker](../styles/palespire/glassmaker/index.md)**
+
+    [![Glassmaker](../styles/palespire/glassmaker/palespire_glassmaker_iso.png){ loading=lazy .no-lightbox }](../styles/palespire/glassmaker/index.md)
+
+    A stone hall with its gable to the street, a stained glass portal, lancets and quatrefoil, and two kilns smoking up their stacks. The module itself.
+
+    `scenes/palespire/workshops/glassmaker.mason.yaml`
+
+-   **[Brewery](../styles/palespire/brewery/index.md)**
+
+    [![Brewery](../styles/palespire/brewery/palespire_brewery_iso.png){ loading=lazy .no-lightbox }](../styles/palespire/brewery/index.md)
+
+    A brewhouse hall with a round two-storey tower on its corner under a cone spire, a campfire smoking up its flue. The module itself.
+
+    `scenes/palespire/workshops/brewery.mason.yaml`
+
+-   **[Stonemason](../styles/palespire/stonemason/index.md)**
+
+    [![Stonemason](../styles/palespire/stonemason/palespire_stonemason_iso.png){ loading=lazy .no-lightbox }](../styles/palespire/stonemason/index.md)
+
+    An open work bay of two pointed arches under a half-pitch roof, beside a stone yard with stacks and a gantry crane. The module itself.
+
+    `scenes/palespire/workshops/stonemason.mason.yaml`
+
+</div>

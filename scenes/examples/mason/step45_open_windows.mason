@@ -1,0 +1,11 @@
+# Step 45: the step 35 house with open windows: each pair of windows an
+# empty hole in the wall, 2 tall, no glass, as the palespire style builds
+# them.
+site: 1x1 chunks
+box: 9 wide, 6 deep, 4 tall
+raised: 1 block on cobblestone
+walls: stone bricks
+corners: oak logs
+door: front, oak
+windows: 2 per wall, open, 2 wide, 2 tall
+roof: gable, oak

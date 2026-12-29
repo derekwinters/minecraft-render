@@ -18,7 +18,7 @@ g = world Y 93, see scenes/jarngard/README.md). Inclusive ranges. "Walk g-6" = f
 at g-7. Renders mirror x
 for the view only (castlekit/handed.py), so they read as the world.
 
-Sources: USER = stated or approved by Derek; MODEL = golem house "Model one room"
+Sources: USER = stated or approved by the user; MODEL = golem house "Model one room"
 (GOLEM_VARIANTS.md, golem_house.u1_room); RESEARCH = copper golem behaviour (minecraft.wiki
 "Copper Golem", read Dec 2026); CODE = read from another kit (cottage kit); ESTIMATE =
 chosen here.
@@ -202,7 +202,7 @@ def run_d(x, z0=4, z1=8):
 # ---------------------------------------------------------------- core options (USER approved)
 # Every option is drawn with its stair on the front (north) wall at the west end, or deep;
 # the hall ring is the same on all 4 sides, so each one works in any of the 8 rotations and
-# mirrors. Layouts ESTIMATE on MODEL rules (scratch v2 / v3, approved by Derek).
+# mirrors. Layouts ESTIMATE on MODEL rules (scratch v2 / v3, approved by the user).
 CORES = {
     'corner': dict(
         title='Corner (standard)', short='Corner', core=wall_core(3),
@@ -277,8 +277,8 @@ COLUMN_CHEST_COST = 3         # USER: a chest column used as the copper column c
 # wall slot needs no line (hidden). Slot 13 is fed from the floor beside the stair top.
 FULL_FEEDS = {1: (13, 0, 6), 3: (9, 0, 13), 5: (9, 0, 2), 13: (4, 0, 9)}   # ESTIMATE
 
-# Derek's open-room feed (USER): "the ceilings are all 2 blocks high, so we could have the
-# upper floor in tact while the hopper chain is visible from underneath." First hopper at
+# The open-room feed (USER): the ceilings are all 2 blocks high, so the upper floor can stay
+# intact with the hopper chain visible from underneath. First hopper at
 # g-1 under the barrel, the line sideways at g-2 (a strip in the vault ceiling), then down
 # the pillar into the slot. Example: a barrel in the middle of the room feeding slot 1.
 OPEN_FEED = dict(barrel=(6, 0, 6), slot=1)    # ESTIMATE (example position)
@@ -474,7 +474,7 @@ def place_chain(w, cells):
 
 
 def open_feed_line(barrel, n):
-    """Derek's open-room feed: hopper at g-1 under the barrel, then a line at g-2 (x first,
+    """The open-room feed (USER): hopper at g-1 under the barrel, then a line at g-2 (x first,
     then z) to the top of slot n's pillar. The column down to the chest is added by
     fit_copper."""
     bx, _, bz = barrel
@@ -491,7 +491,7 @@ def open_feed_line(barrel, n):
 
 
 def feed_build(ceiling=True):
-    """The corner vault with the hidden wall feed (slot 3) and Derek's open-room feed
+    """The corner vault with the hidden wall feed (slot 3) and the open-room feed
     (slot 1), for the feed view."""
     w, info = build('corner', ceiling=ceiling, slots=[])
     n = HIDDEN_FEED['slot']

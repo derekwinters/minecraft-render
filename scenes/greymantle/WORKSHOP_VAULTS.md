@@ -9,10 +9,10 @@ that kind of goods (see `STORAGE_QUARTER.md`), so each workshop module replaces 
 | `stone` | Stonemason (stonecutters) | 2, Stone & Deepslate | U: bay 2.1 Stone (H1); S: copper chest A | light |
 | `ore` | Blacksmith (anvil, smithing, grindstone) | 1, Ores, Copper & Redstone | U: bay 1.1 Metals & Gems (H1); S: copper chest A | dark |
 
-Each workshop comes in two layouts (USER: "Try both"):
+Each workshop comes in two layouts:
 
 - **U, underground (one plot).** The vault is the castle's **golem cellar model**, chosen in the
-  storage-vault thread (USER, Derek: "agree, 3 high with spacers"): **one room, chests 3 high with
+  storage-vault thread (USER: 3 high with spacers): **one room, chests 3 high with
   spacers**. The workshop stands on top and is that model's **drop room**.
 - **S, same level (two plots, 32 x 16).** The workshop is the front (left) part and one golem room
   is the back (right) part. S keeps its own room (see "S: why the cellar model does not fit").
@@ -218,7 +218,7 @@ Also: `workshop_vault_ore_U_plan_vault_outer_only.png` (the cellar without the i
 
   S keeps its earlier checks. All 6 designs and the spine-less variant pass.
 
-Sources: **USER** = stated by Derek. **CATALOG** = `catalog.md` or `connections_and_foundations.md`.
+Sources: **USER** = stated for the build. **CATALOG** = `catalog.md` or `connections_and_foundations.md`.
 **SHEET** = the storage quarter / old vault sheet (`vault_plan.py`, `storage_quarter.py`).
 **RESEARCH** = player reports on copper golem and hopper behaviour (check in game).
 **ESTIMATE** = a proposal of this module.
@@ -246,7 +246,7 @@ Sources: **USER** = stated by Derek. **CATALOG** = `catalog.md` or `connections_
 ### U access: stair only, no exterior door (decided)
 
 - The vault is reached only by the stair inside the workshop: no exterior door and no openings
-  in the perimeter wall. This matches the user's "cleanly isolated" rule and connections 9.
+  in the perimeter wall. This matches the cleanly-isolated rule (USER) and connections 9.
 - Because the vault is fully buried, U needs a **cut-pad or crest plot**, with ground above its
   whole ceiling.
 

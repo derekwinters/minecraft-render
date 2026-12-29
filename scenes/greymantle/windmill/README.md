@@ -1,6 +1,6 @@
 # Windmill
 
-A NEW MODULE (proposal) in the `greymantle` style: a **slender tower mill
+A module in the `greymantle` style: a **slender tower mill
 on a low storage base** on **one whole 16 x 16 plot**, to stand beside the
 food farm (the farm grows the grain, the mill grinds it). The mill stands
 in the middle of the usable 12 x 12 inside the 2-block gravel lane with
@@ -10,12 +10,12 @@ open grass all round it; only the sails sweep out over the lane, at least
 
 Review history:
 
-1. "Make the building thinner. It can have a side building but the big
-   chunky tower isn't what I want." The tower went from 11 / 9 / 7 across
+1. A thinner building, perhaps with a side building, not the big chunky
+   tower. The tower went from 11 / 9 / 7 across
    in a squat drum to **7 across tapering to 5**, four floors tall, with
    the grain storage in a separate granary beside it.
-2. "Integrate the second building into the base of the windmill though.
-   So we have a little more green space." The granary is gone: its store
+2. The second building folded into the windmill's base, for a little more
+   green space. The granary is gone: its store
    is now a **low one-storey octagonal base, 9 across**, round the tower's
    foot, under a short sloped roof ring the tower rises out of. The mill
    moved to the middle of the plot; it covers 71 of the 144 usable cells
@@ -28,16 +28,12 @@ dressing; the barrels, chests and hay are working storage.
 
 | File | What it is |
 |---|---|
-| `windmill_common.py` | plot rules, the role palette, octagon helpers, the walk check (with ladder climbing), the light count |
-| `windmill_kit.py` | the constants (source-tagged) and `build()`; the walk routes |
-| `windmill.py` | the fourteen renders (below) |
-| `export_windmill.py` | `.litematic`, `.nbt`, the layer-by-layer HTML viewer and the placement note in `out/windmill/` |
-| `test_windmill.py` | plot fit, lane clearance, the open grass, walk routes (round the store, out of the farm door, up all three ladders), ladders, a low base holding the storage with a closed roof ring, a slender tower, sails, shafts, millstones and chute, hoist, glow, export checks |
+| `windmill.mason.yaml` | the windmill in Mason: the base, tower, cap, sails and works in words, a `furniture:` line for each thing in its rooms; each line's note names its measurement |
+| `windmill.mason.toml` | its pictures (the fourteen below, the sidecar's cuts and labels) and its 3D files in `out/windmill/` |
 
 ```
-python -m blockrender scenes/greymantle/windmill/windmill.py
-python -m blockrender scenes/greymantle/windmill/export_windmill.py
-python -m unittest scenes/greymantle/windmill/test_windmill.py
+python -m blockrender.mason build scenes/greymantle/windmill/windmill.mason.yaml
+python -m pytest -q tests/test_mason_windmill.py
 ```
 
 Renders (`out/*.png`): `windmill_iso_front`, `windmill_iso_rear`,
@@ -121,7 +117,7 @@ four lanterns. No entities.
 - **Centred.** The mill stands on the plot's middle (axis x 7, z 7), the
   open grass a ring round it, 2 wide on the farm side and behind. A
   corner position would give one wider yard but the same area; it is a
-  cheap change of `XC`, `ZC` if the user prefers it.
+  cheap change of `XC`, `ZC`.
 - **No cellar.** The base holds 8 hay bales, 13 barrels and 4 chests
   (the granary and the old ground floor held 8 hay, 12 barrels, 4 chests), so a
   cellar was not needed.
@@ -149,16 +145,14 @@ four lanterns. No entities.
 ## Sources
 
 The plot rules (16 x 16 plot, 2-block lane), the walking level Y 93 and the
-2-thick floors are the user's (USER); the brief (a tower mill with sails, a
+2-thick floors are USER; so are the brief (a tower mill with sails, a
 milling floor with millstones and a hopper, grain storage, a sack/hoist floor
-in the cap, a door to the farm side, ladders) is the user's issue (USER); a
-thinner tower (review 1) and the storage folded into the base of the
-windmill for more green space (review 2) are the user's (USER). **Every
+in the cap, a door to the farm side, ladders), a thin tower and the storage
+folded into the base of the windmill for more green space (USER). **Every
 size is an ESTIMATE**: the mill's position, the base's size, chamfer and
 height, the tower radii and chamfer, the number of storeys, the cap, the
 sail length and cloth width, the positions of the doors, ladders, hoist,
-stones and storage. The constants in `windmill_kit.py` and
-`windmill_common.py` carry the tags.
+stones and storage. The notes in `windmill.mason.yaml` carry the sources.
 
 ## 3D files and placement
 

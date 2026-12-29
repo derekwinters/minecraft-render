@@ -1,4 +1,4 @@
-"""One v10 ward module as 3D files in Derek's world coordinates: Litematica
+"""One v10 ward module as 3D files in the user's world coordinates: Litematica
 schematic, vanilla structure .nbt, interactive HTML viewer and OBJ.
 
     python scenes/greymantle/module_export.py MODULE [OUT_DIR]
@@ -62,14 +62,12 @@ MODULES = {
     'stonemason': dict(
         key='workshop', build=lambda w, g: V.workshop_module(w, g, key='stone'),
         title='Stonemason over the stone vault',
-        what="the layered tooling's workshop / vault_workshop form (vision.py workshop_module "
-             "with workshop_vault_kit variant 'stone', vision_modules.workshop12('stone'), "
-             "block for block)",
+        what='stonemason/stonemason.mason.yaml, the Mason file the ward stamps on its plot',
         old_what="vision.py workshop_module with workshop_vault_kit variant 'stone' "
                  "(vision_modules.workshop12('stone')), vision.py's plot (1, 1)",
         context=True,        # the front-east corner plot (3, 0): curtain on two sides, NE corner tower
-        ward_id='stonemason', ward='v10_ward'),   # built from the layered tooling (buildings/
-                                 # stonemason.json + wards/v10_ward.json); --old draws it with vision.py
+        ward_id='stonemason', ward='v10_ward'),   # stamped from its Mason file by the ward
+                                 # (wards/v10_ward.json); --old draws it with vision.py
     'enchant': dict(
         key='enchant', build=V.enchant_module, ward_id='enchant',
         title='Enchanting bell tower (J, 11 x 11)',
@@ -142,7 +140,7 @@ def select(w, own, key, box=None):
     builder placed + the plot pad's top layer (g-1: grass, gravel lanes) in
     the module's plots where no ring piece stands. The pad's plinth layer
     under it (S.plinth puts one cobblestone row at g-2 even on level ground)
-    is left out: on Derek's level ground it would only swap dirt for cobble.
+    is left out: on the level ground of the site it would only swap dirt for cobble.
     Context = ring pieces (not the gatehouse) within CONTEXT_REACH.
     box: the module box (build()'s spec['box']); default vision.py's."""
     x0, x1, z0, z1 = box or V.module_box(key)

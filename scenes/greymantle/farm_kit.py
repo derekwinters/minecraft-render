@@ -1062,7 +1062,7 @@ def livestock_yard(w, x0, z0, g, p):
 
 
 # ================================================================ tree farms
-# Tree farms (Derek's request: a 32 x 32 tree farm or rows of 16 x 32 plots
+# Tree farms (USER request: a 32 x 32 tree farm or rows of 16 x 32 plots
 # with a central logging hut; or species groves outside the castle). Growth
 # rules are Minecraft Bedrock: saplings need light 9+ (sky light by day,
 # lanterns at night), clear headroom above, and the 2 x 2 species (dark oak,

@@ -1,0 +1,89 @@
+# The kitchen house: a one-storey kitchen of weathered stone bricks on a
+# cobblestone foot, 12 x 8, with a loft under a steep slate gable whose end
+# walls rise to the slope, front and back doors in deepslate surrounds,
+# polished diorite sills, and a big stone chimney breast against the right
+# (east) gable, a cooking fire in its foot and a campfire in a ring of
+# trapdoors on its cap. Inside: counters, a serving table with a bench, a
+# smoker fed by hoppers, a sink, barrels and hay; in the loft a worker room
+# walled off in the front-left corner and the stores. Behind it a kitchen
+# yard: a vegetable patch in a hurdle, the woodpile and a wash. Sources:
+# each number is the design's (styles/greymantle.json, the kitchen house's
+# proportions: storey 6, 4 clear rows under the loft); the plot's own
+# frame, its walking level at y 0.
+theme: greymantle
+site: 1x1 chunks                     # one 16 x 16 plot
+# the kitchen yard behind the house, x z from the plot's front-left corner: a vegetable patch of
+# carrots and beetroots in an oak hurdle open at the front, the woodpile and the wash
+garden: 4 wide, 2 deep, 3 from left, 12 from front, carrots, beetroots, oak hurdle along the front and sides, gap 2 from left
+things:
+  - chopping block, 10 from left, 11 from front
+  - log pile, 10 from left, 13 from front, 3 long
+  - log pile, 12 from left, 12 from front
+  - barrel, 13 from left, 12 from front, 2 deep
+  - composter, 13 from left, 11 from front
+  - water cauldron, 9 from left, 13 from front
+# one-off blocks no word says, x y z from the house's front-left corner (the plot's 2 2)
+blocks:
+  - stone bricks at 10 -1 3 to 11 -1 4          # the hearth's floor, under the breast and its wall
+  - dirt path at 8 -1 8 to 8 -1 9               # the trodden way from the back door to the woodpile
+
+buildings:
+  - name: house
+    at: {left: 2, front: 2}          # offset (2, 2): the house x 2..13, z 2..9
+    # width 12, depth 8; storey 6: 4 clear rows under the loft slab
+    box: {wide: 12, deep: 8, tall: 4}
+    # the loft slab, slab_rows(1): y 4..5, the floor role (stone bricks) under the theme's spruce
+    # planks
+    floor: {thick: 2, under the roof: yes, inside the walls: yes}   # the walls on the grass
+    corners: stone bricks            # no posts: the stone walls run round the corners
+    ladder: on the side wall         # up to the loft in the back-left corner, on the left wall
+    doors: {wall: front and back, move: 3 right, jambs: deepslate bricks, head: deepslate bricks}   # door_ix 7: x 10, the theme's dark oak
+    # windows front 1, 3, 5; back 0 (x 3); left 2 and 3 (z 5, 6), placed (step 120); win_h 2
+    windows:
+      tall: 2
+      sills: polished diorite        # a sill in the wall under each window
+      front: 3
+      back: [1]
+      left: [3, 4]
+    # the theme's steep deepslate tiles, the ridge along x at y 13; steep_gable with no eaves or
+    # verge
+    roof: {style: gable, flush: yes, gable walls up: yes}
+    # the accent cap slab at ridge + 2 (y 16); chimney_iz 2..3: z 5..6 against the east gable;
+    # hearth_iz 2, the one campfire
+    chimney:
+      inside: yes
+      where: right
+      block: stone bricks
+      wide: 2
+      hearth: yes
+      through the foot: yes          # the breast's wall of stone bricks down to the ground
+      capped: deepslate bricks
+      campfire: dark oak
+    # the loft's worker room walled off in the front-left corner, a door into it from the stores
+    partition:
+      - 3 from left, 0 to 3 from front, no doorway, in the loft
+      - 4 from front, 0 to 3 from left, dark oak door 1 from left, in the loft
+    # the kitchen: the sink, counters and a serving table set with a cake and candle, the smoker fed
+    # by hoppers, the compost; in the loft the worker's bed, chest and lantern, then the stores
+    furniture:
+      - water cauldron, 0 from left, 0 from front
+      - composter, 9 from left, 0 from front
+      - counter, spruce slab, 0 from left, 1 from front, 4 deep
+      - counter, spruce slab, 2 from left, 3 from front
+      - counter, spruce slab, 4 from left, 3 from front
+      - counter, spruce slab, 6 from left, 1 from front, 4 deep
+      - cake, 6 from left, 2 from front, floor +1
+      - candle, 6 from left, 3 from front, floor +1, lit
+      - fed smoker, 3 from left, 2 from front
+      - red bed, 0 from left, 1 from front, facing front, in the loft
+      - chest, 0 from left, 3 from front, facing right, in the loft
+      - lantern, 0 from left, 0 from front, standing, in the loft
+      - hay block, 4 from left, 0 from front, 4 long, in the loft
+      - hay block, 5 from left, 1 from front, in the loft
+      - barrel, 5 from left, 5 from front, 5 long, in the loft
+      - barrel, 9 from left, 4 from front, in the loft
+      - {thing: spruce stairs, left: 7, front: 1, deep: 4, facing: right}   # the bench at the table
+      - {thing: barrels, left: 9, front: 4, deep: 2}
+      - {thing: hay block, left: 8, front: 5}
+      - {thing: lantern, left: 3, front: 1}
+      - {thing: lantern, left: 8, front: 2}

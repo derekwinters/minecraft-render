@@ -1,0 +1,12 @@
+# Step 74: a patio at a side ('patio: left, 3 deep, roofed'): the deck
+# along the whole left wall, 3 out, its lean-to roof falling away from
+# the wall, a post at each outer corner, and a door onto it. As the
+# greymantle logging hut's covered log yard beside the hut.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+walls: stone bricks
+corners: oak logs
+doors: front and left, oak
+patio: left, 3 deep, spruce, roofed
+windows: 2 per wall, glass panes
+roof: gable, oak

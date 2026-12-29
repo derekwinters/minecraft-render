@@ -1,0 +1,13 @@
+# Refinement after step 105: sloping banks ('banks 7 high, sloping'): the
+# step 95 bridge on arches over a river 33 wide, water 3 deep on a sand
+# bed, its banks climbing a block for every block back from the water's
+# edge to 7 over it, level with the deck's walking level. The body stands
+# on the riverbed, its ends in the slopes, the openings open down to the
+# water.
+site: 4x1 chunks
+ground: river 33 wide, 3 deep, banks 7 high, sloping, sand bed
+bridge: 41 long, 5 wide, 7 high
+walls: stone bricks
+floor: smooth stone
+arches: 3, 9 wide, polished diorite
+walk: railed

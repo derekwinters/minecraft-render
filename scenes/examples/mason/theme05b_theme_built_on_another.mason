@@ -1,0 +1,16 @@
+# Theme 5b: the theme 3 house in a theme of this folder's own,
+# harbour.theme, which starts from timber ('theme: timber' in it), sets
+# its own walls and swaps timber's woods. The house file is the theme 3
+# file but for its theme line.
+theme: harbour
+box: 7 wide, 5 deep, 4 tall per storey
+storeys: 2
+stairs: yes
+raised: 1 block
+door: front
+patio: front, 3 deep
+balcony: front
+windows: 2 per wall
+trim: yes
+roof: gable
+chimney: back right

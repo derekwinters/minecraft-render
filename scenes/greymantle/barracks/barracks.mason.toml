@@ -1,0 +1,36 @@
+# The barracks' pictures and 3D files (python -m blockrender.mason build scenes/greymantle/barracks/barracks.mason.yaml).
+name = "barracks"
+title = "Barracks"
+scale = 30                     # ESTIMATE (view only): px per block in the isometric views
+# the pictures the module page shows
+views = ["iso", "rear", "front", "plan_ground", "plan_storey2", "plan_storey3", "plan_roof", "cutaway_ground",
+         "cutaway_storey2", "cutaway_storey3", "section"]
+exports = ["litematic", "nbt", "html"]
+
+[files]                        # the pictures' file names on the module page
+iso = "barracks_iso_front"
+rear = "barracks_iso_rear"
+front = "barracks_front"
+plan_ground = "barracks_plan_ground"
+plan_storey2 = "barracks_plan_bunks"
+plan_storey3 = "barracks_plan_kit"
+plan_roof = "barracks_plan_watch"
+cutaway_ground = "barracks_cutaway_ground"
+cutaway_storey2 = "barracks_cutaway_bunks"
+cutaway_storey3 = "barracks_cutaway_kit"
+section = "barracks_section"
+
+# not placed in a ward: the plot frame, walking level Y 93
+[placement]
+offset = [0, 93, 0]
+note = """
+PLOT FRAME, NOT A WORLD SITE: the barracks stand on two whole 16 x 16 plots side by side
+(32 x 16), not placed in a ward. X and Z count from the west plot's north-west corner; the
+door faces north (-Z). Y is world Y (walking level Y 93 on the pad, the mess hall Y 94 a
+step up). In the world: paste corner = plot corner X, Y 92, plot corner Z."""
+
+# through a long table, two bunks and the kit room, looking west
+[cuts.section]
+camera = "ortho right"
+clip = {x = ["", 16]}
+title = "section at x 16 through a long table, two bunks and the kit room, looking west"

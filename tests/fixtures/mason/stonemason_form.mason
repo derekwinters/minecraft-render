@@ -1,0 +1,19 @@
+# A workshop over a vault written with the general words (a box, a cellar
+# under the whole site, corners, a door, windows and a steep gable): a
+# regression file for those words' tests. The stonemason itself is written
+# with the vault workshop word (scenes/greymantle/stonemason/
+# stonemason.mason.yaml); this file builds its outer form without the golem
+# vault's chests, the furnace bank or the fit-out, its sizes the ward
+# workshop's (styles/greymantle.json, forms.workshop.options.vault_workshop),
+# in its plot frame, y 0 the walking level.
+theme: greymantle
+site: 1x1 chunks                     # plot 16: one 16 x 16 plot
+at: 2 from left, 2 from front        # building_x and building_z 2..13
+box: 12 wide, 12 deep, 4 tall        # 12 x 12; walls to y 3 (p.clear - 1)
+cellar: 4 tall, under the whole site, deepslate bricks   # vault_ring 0..15 of vault_wall; storey_clear 4 clear rows
+corners: polished diorite            # accent A corner quoins (light colourway)
+floor: spruce                        # timber planks over the vault's ceiling
+door: front, 2 wide                  # door_x 7..8, the theme's dark oak
+windows: 2 tall, front at 2 and 9, back at 2, 5, 6 and 9, left at 2 and 4, right at 3 and 8   # window_x 4, 11; the back also at door_x 7, 8; window_side_z 5, 10; window_left_z 4, 6 (step 120)
+roof: gable, ridge side to side, flush at the sides   # steep slate gable along x (the theme's), roof_eaves 1 over the front and back only
+yard: gravel lane 2 wide             # the plot's 2-block border, gravel round the workshop

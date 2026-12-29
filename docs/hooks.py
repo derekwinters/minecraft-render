@@ -4,6 +4,12 @@
   literate-nav navigation sources; exclude_docs cannot reach them because
   mkdocs-gen-files adds them after exclusion, so mark them excluded here
   (they are still read for the nav).
+- Hand-written pages may show a render the Styles pages copy into the site
+  (`![alt](../styles/<style>/<path>.png)`, a path the generated pages use).
+  A build with no renders (pull request CI) has no such file, so an image
+  whose file is not in the build is replaced by a one-line note instead of
+  failing `mkdocs build --strict` (docs/tools/site-pages.md, "Hand-written
+  pages").
 - After the build, write a redirect stub at every old page address in
   blockrender.tools.site.REDIRECTS (docs/tools/site-pages.md, S12). An old
   address that is a real page again fails the build, and so does a redirect
@@ -13,6 +19,8 @@
 """
 import logging
 import os
+import posixpath
+import re
 import sys
 
 from mkdocs.exceptions import PluginError
@@ -26,6 +34,10 @@ from blockrender.tools import site  # noqa: E402
 
 NAV_FILES = ('styles/SUMMARY.md', 'cities/SUMMARY.md')
 log = logging.getLogger('mkdocs.hooks.redirects')
+RENDER_IMAGE = re.compile(r'!\[([^\]]*)\]\(((?:\.\./)+styles/[^)\s]+)\)(\{[^}]*\})?')
+# A link (not an image) to a generated style page: a build from fixture renders
+# has only the fixture styles, so a link to another style's page is kept as text.
+STYLE_LINK = re.compile(r'(?<!!)\[([^\]]+)\]\(((?:\.\./)+styles/[^)\s#]+\.md)(#[^)\s]*)?\)')
 
 
 def on_files(files, config):
@@ -34,6 +46,26 @@ def on_files(files, config):
         if f is not None:
             f.inclusion = InclusionLevel.EXCLUDED
     return files
+
+
+def on_page_markdown(markdown, page, config, files):
+    """Replace each render image whose file this build does not have with a note,
+    and keep as plain text each link to a style page this build does not have."""
+    page_dir = posixpath.dirname(page.file.src_uri)
+
+    def keep_or_note(m):
+        target = posixpath.normpath(posixpath.join(page_dir, m.group(2)))
+        if files.get_file_from_path(target) is not None:
+            return m.group(0)
+        return f'*Not rendered in this build: {m.group(1) or posixpath.basename(target)}.*'
+
+    def keep_or_text(m):
+        target = posixpath.normpath(posixpath.join(page_dir, m.group(2)))
+        if files.get_file_from_path(target) is not None:
+            return m.group(0)
+        return m.group(1)
+
+    return STYLE_LINK.sub(keep_or_text, RENDER_IMAGE.sub(keep_or_note, markdown))
 
 
 def on_post_build(config):

@@ -1,0 +1,107 @@
+# The windmill's pictures and 3D files (python -m blockrender.mason build scenes/greymantle/windmill/windmill.mason.yaml).
+name = "windmill"
+title = "Windmill"
+scale = 32                     # ESTIMATE (view only): px per block in the isometric views
+# the pictures the module page shows
+views = ["iso", "rear", "front", "side", "plan_site", "plan_ground", "plan_milling", "plan_bin", "plan_cap",
+         "cutaway_ground", "cutaway_milling", "cutaway_cap", "section", "section_farm"]
+exports = ["litematic", "nbt", "html"]
+
+[files]                        # the pictures' file names on the module page
+iso = "windmill_iso_front"
+rear = "windmill_iso_rear"
+
+# not placed in a ward: the plot frame, walking level Y 93
+[placement]
+offset = [0, 93, 0]
+folder = "windmill"
+note = """
+PLOT FRAME, NOT A WORLD SITE: the windmill stands on one whole 16 x 16 plot, not placed in a
+ward. X and Z count from the plot's north-west corner; the front door and the sails face north
+(-Z), the farm door east. Y is world Y (walking level Y 93, grass and gravel Y 92). In the world:
+paste corner = plot corner X, Y 92, plot corner Z (mirror it for a farm to the west)."""
+
+[cuts.side]
+camera = "ortho right"
+title = "side elevation from the east: the farm door, the sails clear in front"
+
+[cuts.plan_site]
+camera = "ortho top"
+clip = {y = [-1, 5]}
+title = "the whole plot from above: the mill in the middle, open grass all round"
+
+[cuts.plan_ground]
+camera = "ortho top"
+clip = {y = [-1, 2]}
+title = "plan of the base: hay, grain barrels, chests, the hoist's foot, both doors"
+
+[cuts.plan_milling]
+camera = "ortho top"
+clip = {y = [6, 9]}
+title = "plan of the milling floor: the millstones and chute, the upright shaft, the ladders"
+
+[cuts.plan_bin]
+camera = "ortho top"
+clip = {y = [11, 15]}
+title = "plan of the bin floor: the grain bin, the ladders, the hoist chain"
+
+[cuts.plan_cap]
+camera = "ortho top"
+clip = {y = [18, 21]}
+title = "plan of the cap floor: the windshaft, brake wheel, wallower and hoist head"
+
+[cuts.cutaway_ground]
+camera = "iso front-right"
+clip = {y = [-1, 2], z = [4, ""]}
+title = "the base in 3D, its roof taken away: the store"
+
+[cuts.cutaway_milling]
+camera = "iso front-right"
+clip = {y = [5, 9], z = [5, ""], x = [3, 10]}
+title = "the milling floor in 3D"
+
+[cuts.cutaway_cap]
+camera = "iso front-left"
+clip = {y = [11, 22], x = [6, ""], z = [6, ""]}
+title = "the bin floor and the cap with the windshaft in 3D"
+
+[cuts.section]
+camera = "ortho right"
+clip = {x = ["", 7], y = [-2, ""]}
+title = "section at x 7 through the shafts, the stones, the hoist and the front door, looking west"
+
+[cuts.section_farm]
+camera = "ortho front"
+clip = {z = [7, ""], y = [-2, ""]}
+title = "section at z 7 through the base, the tower and the farm door, looking south"
+
+# the iso views' labels (plot frame, y from the walking level)
+[[labels]]
+text = "Sails: four on the windshaft, white wool on each stock's trailing side; hub at Y 114"
+at = [10.5, 21.5, 3.5]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Cap: dark oak on the curb, a deepslate tile gable"
+at = [9.9, 20.5, 8.5]
+side = "right"
+views = ["iso", "rear"]
+
+[[labels]]
+text = "Tower: 7 across, stepping in to 5 across at Y 104"
+at = [10.0, 9.5, 7.5]
+side = "right"
+views = ["iso", "rear"]
+
+[[labels]]
+text = "Base: 9 across, the store, under a sloped ring of tiles"
+at = [12.0, 2.5, 6.0]
+side = "right"
+views = ["iso", "rear"]
+
+[[labels]]
+text = "Front door from the lane, a step outside"
+at = [7.5, 1.5, 3.0]
+side = "left"
+views = ["iso"]

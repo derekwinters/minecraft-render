@@ -1,0 +1,11 @@
+# Picture settings for the Mason ladder: python -m blockrender.mason build
+# scenes/examples/mason. Each step shows every close-up of its features
+# (views = "all"), labelling only the lines it adds to the step it builds on
+# (its first note names it: 'the step 31 house'). Keys: docs/tools/mason.md,
+# "Pictures from the command line".
+name = "mason_{stem}"                         # out/mason_step01_box_iso.png, ...
+title = "Mason {kind} {number}: {what}"       # 'Mason step 11b: shed roof'
+views = "all"
+
+[match."theme*"]       # a theme example: the lines the theme gave, beside the file it builds on
+focus = "theme"

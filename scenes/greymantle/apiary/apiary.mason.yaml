@@ -1,0 +1,106 @@
+# The apiary: a beekeeper's yard on one 16 x 16 plot. Twelve beehives in
+# two back-to-back rows of six, each on a yellow carpet laid on a lit
+# campfire, under the honeycomb building, an open shelter on four dark
+# oak posts under a low deepslate tile gable, with a dirt-path walk all
+# round the hives; a spruce fence and gate running into the front corners
+# of the beekeeper's stone lean-to (a cauldron, a chest, barrels, a honey
+# block and a bench under a spruce roof high at its open front); flower
+# beds, tall flowers and flowering azaleas. Sources: the names are the
+# design's constants (the hive stack, the flowers, the 2 x 6 hives under the gable, the fence meeting
+# the lean-to and its roof tall at the front are USER, every other size an
+# estimate); its plot frame, y 0 the walking level.
+theme: greymantle
+site: 1x1 chunks                     # PLOT 16
+# LANE 2; GATE_X 7, the path in through it (PATH_FRONT); FENCE_X 2 and 13, FENCE_Z 2 and LEANTO_Z0
+# 11: the fence meets the lean-to's front corners; the theme's spruce fence and gate
+yard:
+  block: grass
+  path: dirt path to the door
+  lane: {block: gravel, wide: 2}
+  fence: {to: lean-to}
+  gate: 7 from left
+# the keeper's walks (dirt path, a block wide): WALK_Z 5 and 8 over x 5..12 joined at the gable
+# ends (LOOP_END_X 5 and 12), the ring round the hives; x 7 from the ring to the back (PATH_BACK_Z
+# 10) and along z 10 to the lean-to (x 4)
+paths:
+  wide: 1
+  block: dirt path
+  label: "Keeper's walk round the hives: dirt path"
+  routes:
+    - start: {left: 5, front: 5}
+      then: [7 to the right, 3 to the back, 7 to the left, 2 to the front]
+    - start: {left: 7, front: 4}
+      then: [1 to the back]
+    - start: {left: 7, front: 9}
+      then: [1 to the back, 3 to the left]
+# GATE_LANTERNS x 6 and 8 on the front fence, CORNER_LANTERN (13, 11): lantern posts of the fence,
+# LANTERN_POST_H 2
+lantern posts:
+  - {left: [6, 8], front: [2], block: spruce fence}
+  - {left: [13], front: [11], block: spruce fence}
+things:
+  # hives(): each column a lit campfire, a yellow carpet on it, the beehive on that (USER), HIVE_XS
+  # x 6..11; the front row (z 6) faces the front, the back row (z 7) the back
+  - campfire, lit, facing front, 6 from left, 6 from front, 6 long
+  - yellow carpet, 6 from left, 6 from front, 6 long, floor +1
+  - beehive, facing front, 6 from left, 6 from front, 6 long, floor +2
+  - campfire, lit, facing back, 6 from left, 7 from front, 6 long
+  - yellow carpet, 6 from left, 7 from front, 6 long, floor +1
+  - beehive, facing back, 6 from left, 7 from front, 6 long, floor +2
+  # lanterns hung under the ridge over the end hives (x 6 and 11, z 6 and 7)
+  - lantern, 6 from left, 6 from front, 2 times, 5 apart
+  - lantern, 6 from left, 7 from front, 2 times, 5 apart
+  # leanto(): the beekeeper's fittings
+  - water cauldron, 3 from left, 12 from front     # fill bottles, wash up
+  - chest, 4 from left, 12 from front, facing front   # glass bottles, shears
+  - barrel, 5 from left, 12 from front, 2 high      # honeycomb, honey bottles
+  - honey block, 3 from left, 11 from front         # on display
+  - spruce stairs, 5 from left, 11 from front, facing back   # the bench
+  - lantern, 4 from left, 12 from front             # hung from the roof
+  # planting(): TALL_FLOWERS in the yard's free corners and the back bed's far corner, AZALEAS either
+  # side of the path inside the gate
+  - lilac, 3 from left, 3 from front
+  - peony, 12 from left, 3 from front
+  - rose bush, 12 from left, 10 from front
+  - peony, 13 from left, 13 from front
+  - flowering azalea, 6 from left, 3 from front, 2 times, 2 apart
+# then every free grass block a flower, CLUMP 2 of each FLOWERS kind in turn: YARD x 3..12, z 3..10
+# inside the fence first, then BACK_BED x 7..13, z 12..13 outside it
+flowers:
+  - left: 3
+    front: 3
+    wide: 10
+    deep: 8
+    each: 2
+    kinds: [dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, red tulip, orange tulip, white tulip, pink tulip, lily of the valley, torchflower]
+  - left: 7
+    front: 12
+    wide: 7
+    deep: 2
+    each: 2
+    kinds: [dandelion, poppy, cornflower, allium, azure bluet, oxeye daisy, red tulip, orange tulip, white tulip, pink tulip, lily of the valley, torchflower]
+
+buildings:
+  - name: house
+    # POST_X 5 and 12, POST_Z 4 and 9: the shelter's posts at its corners
+    at: {left: 5, front: 4}
+    box: {wide: 8, deep: 6, tall: 5, label: "Honeycomb building: 8 x 6, open on posts"}   # POST_H 4: posts y 0..3, the beam ring at BEAM_Y 4 on top
+    # open on every side; the beam ring the beam role (dark oak), over posts of another wood
+    walls: {open: yes, beam: dark oak log, label: "Walls: open on every side"}
+    # POST spruce logs y 1..3 on a stone brick pier (PIER_H 1) at y 0
+    corners: spruce logs on stone bricks, label "Spruce log posts on stone brick piers"
+    # ROOF 'gable', ROOF_PITCH 1, no overhang: eaves at EAVE_Y 5 on the beams, ridge rows z 6 and 7
+    # at RIDGE_Y 7
+    roof: {style: gable, flush: yes, steep: no, label: "Roof: double-sided gable, deepslate tiles"}
+
+  - name: lean-to
+    # LEANTO x 2..6, z 11..13; LEANTO_BACK_H 2: the back wall y 0..1
+    box: {wide: 5, deep: 3, tall: 2, label: "Apiary shed: open at the front"}
+    at: {left: 2, front: 11}
+    # stone-brick back and side walls on a cobblestone row (the theme's, weathered), the front open
+    walls: open at the front, label "Apiary shed, open at the front"
+    corners: stone bricks            # the walls run round the corners: no posts
+    floor: dirt path                 # the lean-to's floor is the path's
+    # LEANTO_ROOF timber stairs, LEANTO_SLOPE '-z': y 4 at the open front (z 11) to y 2 over the
+    # back wall, a row a block (the theme's steep)
+    roof: {style: shed, block: spruce, flush: yes, high at: the front, label: "Shed roof: spruce, high at the front"}

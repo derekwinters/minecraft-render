@@ -1,4 +1,9 @@
-"""Järngård wards 1 to 4 (greymantle style): a site plan PROPOSAL (flat top-down, plus a low-detail iso).
+"""Järngård wards 1 to 4 (greymantle style): the site plan (flat top-down, plus a low-detail iso).
+
+    python -m blockrender scenes/jarngard/wards_site_plan.py [--current]
+
+With --current (as the docs site renders it) only the approved plan, 'stagger'
+(core and offshoots, out/wards_site_plan_stagger.png), is drawn.
 
 Ward 1 is the settled ward (wards/v10_ward.json, read through ward_map.py); wards 2, 3
 and 4 are planned around it on the same 16 x 16 plot grid. This is a plan only: the ward
@@ -20,13 +25,13 @@ file and every building stay as they are.
 
 Two variants come from one description each (VARIANTS: wards -> plot grid and uses, gates,
 text): 'rect', the clean-rectangle plan above (out/wards_site_plan.png, plus the iso), and
-'stagger' (out/wards_site_plan_stagger.png, top view only), core and offshoots, at Derek's
-requests "make each expansion a little offset or uniquely shaped or placed" and "Make Ward 3
-a 4x4 Ward like 1. Basically Ward 2 and 4 are offshoots": ward 3 is a 4 x 4 core ward behind
-ward 1 (165..168, -10..-7; its keep on 166..167, -10..-9, at Derek's "Move tall tower to
-166,167 instead of 165,166", so G2 is a plain wall gate at the 165 | 166 seam), ward 2 is set back two chunks on the west (162..164, -12..-9) and
+'stagger' (out/wards_site_plan_stagger.png, top view only), core and offshoots, as
+requested (each expansion a little offset or uniquely shaped or placed; ward 3 a 4 x 4 ward
+like 1, wards 2 and 4 offshoots): ward 3 is a 4 x 4 core ward behind
+ward 1 (165..168, -10..-7; its keep on 166..167, -10..-9, as requested (the tall tower
+moved to 166, 167 instead of 165, 166), so G2 is a plain wall gate at the 165 | 166 seam), ward 2 is set back two chunks on the west (162..164, -12..-9) and
 ward 4 skips row -14 on the east (169..170, -13..-11 plus 169..171, -10..-9, that last
-3 x 2 block one farm field, Derek's own crop layout, in place of ward 1's food farm); the other
+3 x 2 block one farm field, the user's own crop layout, in place of ward 1's food farm); the other
 chunks of the bounding box are open grass outside the walls. Ward 3's outer back wall gets a
 seam tower at its midpoint shaped as ward 1's (`seam_towers`).
 Walls and new towers are derived from each variant's ward chunk sets (ward_walls,
@@ -34,7 +39,7 @@ ward_towers): a wall on every chunk edge between two wards or a ward and the out
 corner tower on every outline corner and a junction tower where three regions meet,
 except where ward 1 already has a tower or its gatehouse.
 
-Top view text: at Derek's request (he reads on a phone) the top view has no leader-line
+Top view text: as requested (the plan is read on a phone) the top view has no leader-line
 labels. Every plot shows its chunk id, drawn at the plot's projected world centre through
 render's overlay hook; ward names and gate codes sit on the plan; and a legend below the
 plan lists each building by chunk id, ward by ward. The iso keeps ordinary L() labels.
@@ -93,7 +98,7 @@ LANE_BLOCK = 'dirt_path'  # every lane is a dirt path (USER for ward 2; drawn th
 GATE_BLOCK = 'copper_block'  # marks a gate passage on the ground, so it reads at plan scale (chosen)
 
 # ---------------------------------------------------------------- top view text (layout only, chosen)
-# Derek reads the plan on a phone: no leader lines; a chunk id on every plot, ward names
+# The plan is read on a phone: no leader lines; a chunk id on every plot, ward names
 # and gate codes on the plan, and a legend below it (portrait suits a phone).
 TITLE_PX = 64             # title and compass font (render's label size)
 RULER_PX = 34             # ruler font; numbers only on chunk lines
@@ -131,7 +136,7 @@ FOOTNOTES = [
     'Yellow outline = ward 1 plot whose use changes: a building moves in, or the plot is freed. '
     'The animal pens move from ward 1 to ward 4 and the food farm leaves ward 1; the tavern takes the bank\'s plot.',
     'Lanes are dirt paths; grey = walls and towers; copper = gate passages ({wall} wall gates; '
-    '{tower} through seam towers). PROPOSAL: the ward file is not changed.',
+    '{tower} through seam towers). The ward file is not changed yet.',
     'North (main gate) at the bottom, east on the left: the view walking in through the gate, '
     'as in ward_plan_top.',
 ]
@@ -207,13 +212,12 @@ VARIANTS = {
               ('WARD 3', (2616, -144)), ('WARD 4', (2728, -176))],
         notes=[],
     ),
-    # core and offshoots: Derek, "make each expansion a little offset or uniquely shaped or
-    # placed", then "Don't use -14 in Ward 4. Make Ward 3 a 4x4 Ward like 1. Basically Ward 2
-    # and 4 are offshoots" (USER); the exact chunks below are ESTIMATE (this plan). Walls and
+    # core and offshoots (USER): each expansion a little offset or uniquely shaped or placed,
+    # no row -14 in ward 4, ward 3 a 4 x 4 ward like 1, wards 2 and 4 offshoots; the exact chunks below are ESTIMATE (this plan). Walls and
     # corner / junction towers come from the ward chunk sets (ward_walls / ward_towers).
     'stagger': dict(
         out='out/wards_site_plan_stagger.png',
-        title='Järngård wards 1 to 4: core and offshoots (proposal)',
+        title='Järngård wards 1 to 4: core and offshoots',
         wards=[
             WARD1,
             # core ward, 4 x 4 like ward 1, directly behind it: chunks 165..168, -10..-7
@@ -265,7 +269,7 @@ VARIANTS = {
                'offshoots on the west and east; ward 4 skips row -14. Other chunks are open grass '
                'outside the walls.',
                'The food farm module from ward 1 is not moved: it is replaced by one 3 x 2 farm '
-               'field on 169..171, -10..-9, laid out with Derek\'s own crop layout.'],
+               'field on 169..171, -10..-9, laid out with a custom crop layout.'],
     ),
 }
 
@@ -494,7 +498,12 @@ def site_plan(v, rows, geo):
     add_legend(out, v, mods, marks)
 
 
-def main():
+CURRENT = 'stagger'          # USER (Dec 2026): the approved plan, core and offshoots
+
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    current = '--current' in args
     files, branches = [WM.BASE], WM.DEFAULT_BRANCHES
     d = WM.load(files, branches)
     geo = WM.Geo(d, files[0])
@@ -504,8 +513,12 @@ def main():
     check_ward1(plot_rows)
 
     world = WPT.world_line(geo.w)     # seed and gate position, from the ward file's world block
-    for v in VARIANTS.values():
+    for k, v in VARIANTS.items():
+        if current and k != CURRENT:
+            continue
         site_plan(dict(v, notes=[world] + v['notes']), rows, geo)
+    if current:
+        return
 
     # low-detail iso of the clean-rectangle plan's pads and walls, from outside the gate (north-west)
     wi, (X_LO, X_HI, Z_LO, Z_HI), mods, towers, gates = build(VARIANTS['rect'], ISO_CURTAIN_H, ISO_TOWER_H,
@@ -533,7 +546,7 @@ def iso_labels(towers):
 
 
 def chunk_id(wb):
-    """World box -> its chunk id as Derek writes it, e.g. '167,-13' or '170,-9..-11'."""
+    """World box -> its chunk id as the user writes it, e.g. '167,-13' or '170,-9..-11'."""
     return WPT.chunk_text(wb).split(' ', 1)[1]
 
 

@@ -7,12 +7,16 @@ to one row above the knee wall, a cheek either side, and a little gable
 roof of the roof's block running back into the main roof. They are
 spread along the wall as windows are, each in the middle of its share.
 They need a half storey and a gable roof that slopes down to that wall.
+`standing out` sets each a block in front of the wall instead, out over
+the eave: its face closed under the window down to the floor's row, the
+wall behind the window opened into the room.
 """
 import re
 from dataclasses import dataclass, field
 from fractions import Fraction
 
 from ..palette import STAIRS_FOR
+from .geometry import _glaze
 from .reading import FACING, OUT, _err, _phrases
 
 DORMER_WIDE = 3           # a cheek, the window, a cheek
@@ -22,14 +26,18 @@ DORMER_WIDE = 3           # a cheek, the window, a cheek
 class Dormers:
     """How many dormers stand on each slope: {wall: count}."""
     count: dict
+    out: int = 0          # blocks the face stands in front of the wall below
     cells: list = field(default_factory=list)   # (x, y, z) of each dormer window's lowest pane, set when built
     footprint: set = field(default_factory=set) # (x, z) of every column a dormer stands in, set when built
 
 
 def read_dormers(src, n, value):
     """'2 at the front, 1 at the back' (a place left out is the front) -> Dormers."""
-    example, count = 'dormers: 2 at the front', {}
+    example, count, out = 'dormers: 2 at the front', {}, 0
     for p in _phrases(value):
+        if p in ('standing out', 'out over the eave', 'standing out 1'):
+            out = 1
+            continue
         m = re.fullmatch(r'(\d+)(?:\s+dormers?)?(?:\s+(?:at|on|in)(?:\s+the)?\s+(front|back|left|right)'
                          r'(?:\s+(?:slope|side|wall))?)?', p)
         bare = re.sub(r'^(at |on |in )?(the )?|( slope| side| wall)$', '', p)
@@ -48,7 +56,7 @@ def read_dormers(src, n, value):
         if not int(m[1]):
             _err(src, n, f"how many? Write it like '{example}'")
         count[place] = int(m[1])
-    return Dormers(count)
+    return Dormers(count, out)
 
 
 def _starts(length, k):
@@ -88,19 +96,20 @@ def build_dormers(src, n, w, box, dormers, roof, glass, ch):
             _err(src, n, f"the {place} slope has room for {fit} dormer{'s' * (fit != 1)} with wall between them")
         for a in starts:
             cols = [(x0 + along[0] * (a + i), z0 + along[1] * (a + i)) for i in range(DORMER_WIDE)]
-            if not _dormer(w, box, cols, out, along, room, roof, glass, dormers.footprint):
+            if not _dormer(w, box, cols, out, along, room, roof, glass, dormers.footprint, dormers.out):
                 _err(src, n, f"the roof is too low for a dormer: it must climb above y = {box.top + 3}")
-            dormers.cells.append((cols[1][0], box.storey_base(box.storeys - 1) + 1, cols[1][1]))
+            dormers.cells.append((cols[1][0] + out[0] * dormers.out, box.storey_base(box.storeys - 1) + 1,
+                                  cols[1][1] + out[1] * dormers.out))
 
 
-def _dormer(w, box, cols, out, along, room, roof, glass, footprint):
+def _dormer(w, box, cols, out, along, room, roof, glass, footprint, o=0):
     """One dormer on the wall facing `out`, its three columns `cols` (a
     cheek, the window, a cheek) along the wall: from one block in front of
     the wall back until the main roof over its middle is as high as its
     ridge, the main roof cleared and the dormer built in its place; at that
     last row, only where the main roof leaves room. False when the roof
     never gets that high before its middle (`room`: the box's depth across
-    the ridge)."""
+    the ridge). `o`: the face stands that many blocks in front of the wall."""
     s, ytop = box.storeys - 1, box.top + 1              # its walls: one row above the knee wall
     full = {st: blk for blk, st in STAIRS_FOR.items()}.get(roof.block, roof.block)
     walls, slab = box.walls_of(s), roof.block.replace('_stairs', '_slab')
@@ -113,23 +122,30 @@ def _dormer(w, box, cols, out, along, room, roof, glass, footprint):
     last = next((d for d in range(room // 2 + 1) if high(*at(1, d)) >= ytop + 2), None)
     if last is None:
         return False
-    for d in range(-1, last + 1):
+    base = box.storey_base(s)
+    for d in range(-1 - o, last + 1 - o):
         def put(x, y, z, name, **props):
-            if d < last or not w.get(x, y, z):
+            if d < last - o or not w.get(x, y, z):
                 w.put(x, y, z, name, **props)
         for i in range(DORMER_WIDE):
             x, z = at(i, d)
             footprint.add((x, z))
-            if d < last:                                # the main roof cleared (in front, its eave)
-                w.clear(x, box.top + (d >= 0), z, x, high(x, z), z)
-            for y in range(box.top + 1, ytop + 1) if d >= 0 and i != 1 else ():   # a cheek
+            if d < last - o:                            # the main roof cleared (in front, its eave)
+                w.clear(x, box.top + (d >= -o), z, x, high(x, z), z)
+            for y in range(box.top + 1, ytop + 1) if d >= -o and i != 1 else ():   # a cheek
                 put(x, y, z, walls)
+            if o and d == -o:                           # standing out: the face closed down to the floor's row
+                for y in range(base, box.top + 1):
+                    put(x, y, z, walls)
             if i == 1:                                  # the gable over the window, the ridge behind
-                put(x, ytop + 1, z, walls if d == 0 else full)
+                put(x, ytop + 1, z, walls if d == -o else full)
                 put(x, ytop + 2, z, slab)
             else:
                 put(x, ytop + 1, z, roof.block, facing=FACING[along if i == 0 else (-along[0], -along[1])])
-    x, z = at(1, 0)                                     # the window, from the knee wall up
-    for y in range(box.storey_base(s) + 1, ytop + 1):
-        w.put(x, y, z, glass, axis='x' if out[1] else 'z')
+    x, z = at(1, -o)                                    # the window, from the knee wall up
+    for y in range(base + 1, ytop + 1):
+        _glaze(w, x, y, z, glass, 'x' if out[1] else 'z')
+        for d in range(1 - o, 1):                       # the wall behind it opened into the room
+            bx, bz = at(1, d)
+            w.remove(bx, y, bz)
     return True

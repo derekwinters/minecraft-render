@@ -1,0 +1,140 @@
+# The watch tower: a frontier sentry outpost on one 16 x 16 plot. A 7 x 7
+# stone tower of three storeys (a guard room, a bunk room, an armoury) in
+# the greymantle theme's weathered stone bricks on a battered cobblestone
+# foot, diorite quoins, deepslate brick bands, arrow slits and one ladder
+# up through every floor to a corbelled, crenellated lookout deck with a
+# bell, a signal brazier and a pyramid roof on four posts; a walled yard
+# with a gate, a well, a trough and a woodpile, and the supply shed open on
+# posts in its back corner. Sources: the names are the design's
+# constants (a design proposal: every size but the plot and the roof
+# posts' height, USER, is an estimate); its plot frame, y 0 the ground
+# walking level.
+theme: greymantle
+site: 1x1 chunks                     # PLOT 16: one plot
+# YARD_WALL_H 3 on the plot edge (a cobblestone row, stone above), merlons on it and the diorite
+# slab coping (step 118); GATE_X 9..11; the dirt path to the door
+yard:
+  path: 3 wide dirt path to the door
+  walled: yes
+  tall: 3
+  crenellated: yes
+  coping: polished diorite
+  gate: yes
+  # GATE_POST_H 4: deepslate-brick (accent_b) posts y 0..3 either side, the dark oak lintel at y 4,
+  # a lantern over each post
+  gate posts: deepslate bricks 4 tall
+  gate lintel: dark oak log
+  gate lanterns: yes
+  corner pinnacles: polished diorite with lanterns   # each corner: wall, diorite, a lantern
+  label: "Yard: walled, crenellated, diorite coping"
+# the yard's fittings (yard_props, well, shed): each at its place on the plot, x from the left
+# edge, z from the front
+lantern posts: {left: [7, 13], front: [4], block: spruce fence}   # LAMP_POSTS (7, 4), (13, 4)
+things:
+  - well, 2 from left, 2 from front, water 3 deep    # WELL (2, 2), WELL_DEPTH 3: a cobblestone head
+  - water cauldron, 1 from left, 9 from front, 2 deep   # TROUGH (1, 9), (1, 10)
+  - spruce log, 14 from left, 1 from front, 4 deep, 2 high, lying front to back   # WOODPILE x 14, z 1..4
+  # the shed's stores: hay, a woodpile (log ends to the front), a chest and a barrel; a lantern
+  - hay block, 1 from left, 13 from front
+  - spruce log, 2 from left, 13 from front, 2 deep, 2 high, lying front to back
+  - chest, 3 from left, 14 from front, facing front
+  - barrel, 4 from left, 13 from front
+  - lantern, 3 from left, 13 from front              # hanging from the shed's roof
+
+buildings:
+  - name: house
+    at: {left: 7, front: 7}          # TOWER_X0, TOWER_Z0: the shaft x, z 7..13
+    # TOWER_W 7; STOREY_CLEAR 5 rows of wall, then the 2-thick slab (FLOOR_T): STOREY_H 7 floor to
+    # floor
+    box: {wide: 7, deep: 7, tall: 5, label: "Tower: 7 x 7, three storeys"}
+    storeys: 3                       # STOREYS: guard room, bunk room, armoury
+    # BATTER 1, BATTER_ROWS 2: a cobblestone ring, then cobblestone stairs
+    # BASE_ROWS 3: cobblestone rows y 0..2; the accent_b (deepslate brick) band at each upper floor
+    walls: battered, cobblestone 3 high at the foot, deepslate brick band 1 high at the top of every floor between storeys, label "Weathered stone brick walls, battered foot"
+    # QUOIN_ROWS 2: diorite corner stones from y 3, 2 rows on and 2 off
+    corners: polished diorite, every other 2 rows, from the foot, label "Diorite quoins"
+    # storey_floor: spruce planks on the stone slabs, FLOOR_T 2; the deck the slab under the roof (y
+    # 19..20), walked on at DECK_Y 21
+    floor:
+      block: stone bricks
+      upstairs: spruce
+      thick: 2
+      under the roof: stone bricks   # the deck slab y 19..20, stone with no planks
+    ladder: back right, to the roof  # LADDER (12, 12), y 0..20: the back-right corner, up through the deck
+    # DOOR_COL 3: x 10, the theme's dark oak; diorite (accent_a) jambs y 0..2, a chiseled (feature)
+    # head, torches either side at x 8 and 12
+    door: {wall: front, jambs: polished diorite, head: chiseled stone bricks, torches: yes, label: "Guard room door: dark oak, diorite jambs"}
+    # SLIT_H 3, SLIT_UP 1; SLIT_COLS: one a face in the guard room (none over the door), two (x 9
+    # and 11) above
+    windows:
+      tall: 3
+      open: yes
+      per wall: 1
+      front: none
+      per wall upstairs: 2
+      label: "Arrow slits, 3 tall"
+    # furnish(): the interior x, z 8..12, each thing from its inside left (x 8) and front (z 8) walls
+    furniture:
+      # the guard room: a bench (spruce stairs), a crafting table and furnace, a chest and barrel
+      - spruce stairs, 0 from left, 1 from front, 2 deep, facing left
+      - crafting table, 4 from left, 0 from front
+      - furnace, 4 from left, 1 from front, facing left
+      - chest, 0 from left, 4 from front, facing front
+      - barrel, 1 from left, 4 from front
+      - lantern, 2 from left, 2 from front              # hanging at MID from the floor above
+      # the bunk room: three beds, a chest at each foot
+      - red bed, 0 from left, 3 from front, upstairs, facing back
+      - red bed, 1 from left, 3 from front, upstairs, facing back
+      - chest, 0 from left, 2 from front, upstairs, facing front, 2 long
+      - red bed, 4 from left, 0 from front, upstairs, facing front
+      - chest, 4 from left, 2 from front, upstairs, facing front
+      - lantern, 2 from left, 2 from front, upstairs
+      # the armoury: armour stands, anvil and grindstone, fletching table, chests and a barrel
+      - armor stand, 0 from left, 1 from front, on storey 3, facing right
+      - armor stand, 0 from left, 3 from front, on storey 3, facing right
+      - anvil, 4 from left, 0 from front, on storey 3, lying front to back
+      - grindstone, 4 from left, 1 from front, on storey 3, lying front to back
+      - fletching table, 1 from left, 4 from front, on storey 3
+      - chest, 2 from left, 4 from front, on storey 3, facing front
+      - barrel, 3 from left, 4 from front, on storey 3
+      - chest, 1 from left, 0 from front, on storey 3, facing back
+      - lantern, 2 from left, 2 from front, on storey 3
+    # the lookout deck at DECK_Y 21 with its merlons and their diorite slab coping; OVERHANG 1: a 9
+    # x 9 platform on the accent_b (deepslate brick) corbel course and edge ring
+    roof:
+      style: flat
+      block: stone bricks
+      parapet: yes
+      crenellated: yes
+      coping: polished diorite
+      # the parapet corners: diorite in the coping's row and a lantern on it, the signal brazier (a
+      # campfire on a hay bale) at the front left (PX0, PX0)
+      corner pinnacles: polished diorite with lanterns
+      low pinnacles: yes
+      brazier: front left
+      corbelled: 1 out
+      corbels: deepslate brick
+      label: "Lookout deck: crenellated, corbelled out"
+
+  - name: shed
+    # SHED x 1..4, z 12..14; SHED_FRONT_H 3: posts y 0..2 at the front
+    box: {wide: 4, deep: 3, tall: 3, label: "Supply shed: open on posts"}
+    at: {left: 1, front: 12}         # SHED: against the yard wall's left and back
+    # four dark oak posts (the theme's corners and beam block), nothing between
+    walls: {open: yes, beam: no}
+    # timber_stairs, falling to the front a row a block (the theme's steep): y 3 at z 12 to y 5 at z
+    # 14; x 1..5, a block past the right side; flush elsewhere, clear of the yard wall
+    roof: {style: shed, block: spruce, overhang: at the right}
+
+  - name: lookout
+    # ROOF_W 7: the roof covers the walk (the shaft's 7 x 7); ROOF_CLEAR 5: posts y 21..25 on the
+    # deck
+    box: {wide: 7, deep: 7, tall: 5}
+    at: on the roof                  # on the deck at DECK_Y 21, the posts at the shaft's corners
+    # four posts (the theme's dark oak corners, the beam role) and nothing between: the roof on them
+    walls: {open: yes, beam: no, label: "Roof posts: dark oak"}
+    # solid (step 115): the pyramid of deepslate tiles: rings 7, 5, 3, 1 wide, a row each, from
+    # ROOF_Y 26 to 29
+    roof: {style: hip, flush: yes, steep: no, solid: yes, topped with: [spruce fence], label: "Lookout roof: hip, deepslate tiles, spruce finial"}   # TOP_Y 30: the finial
+    furniture:
+      - bell, 2 from left, 2 from front, floor +4, lying left to right   # at MID, y 25, under the roof

@@ -1,0 +1,144 @@
+# The barracks: the garrison's quarters on two whole plots side by side, a
+# stepped, crenellated stone block in three tiers on a battered deepslate
+# base. The mess hall on the ground storey (the guard post and weapon rack,
+# two long tables with benches, the hearth, the cook's corner); the bunk
+# tier set back over it (the sergeant's room, ten beds in two rows with a
+# footlocker at each foot); on top the iron-banded deepslate kit room behind
+# its lever-locked iron door, whose lid is the crenellated watch platform,
+# reached by a ladder up the outside. Terraces at each end, up outside
+# stairs. Sources: the two plots, their 2-block lane and the walking level
+# Y 93 (stated by the user); every other size an estimate. Plot frame: the
+# door faces the front, y 0 the walking level.
+theme: greymantle
+site: 2x1 chunks
+yard:
+  block: grass
+  lane: {block: gravel, wide: 2}
+
+buildings:
+  - name: house
+    at: {left: 3, front: 3}          # the mess hall's walls x 3..28, z 3..12
+    box:
+      wide: 26
+      deep: 10
+      tall: [6, 4, 5]
+    # the mess hall at Y 94, the bunks at Y 102, the kit room at Y 108; the watch platform Y 115
+    storeys: {count: 3, set back: 4 then 3 at the sides, front: 1}
+    raised: 1 block on deepslate bricks, stone brick steps
+    walls: stone bricks, deepslate bricks at the foot, battered 3 high, deepslate brick band 1 high at every floor, band below the set-backs
+    corners: stone bricks
+    floor:
+      block: polished andesite
+      lines: polished diorite every 5
+      terraces: smooth stone
+      upstairs: stone bricks
+      thick: 2
+      under the roof: polished deepslate
+    # the bunk tier on its deepslate foot; the kit room x 10..21, z 5..12, its walls 2 thick
+    tiers:
+      - storey 2, deepslate bricks at the foot
+      - storey 3, deepslate bricks, 2 thick, iron block bands at rows 1 and 4, iron block corners up to the merlons, polished deepslate lid over the walls
+    door: front, 2 wide, dark oak, chiseled stone brick head, polished andesite threshold, polished diorite portal 5 high
+    # arrow slits: the mess hall's at row 1, the bunk tier's at row 9 (counted from the ground storey's floor)
+    windows: >-
+      open slits 3 tall in the front at 2, 5, 20 and 23 at row 1,
+      open slits 2 tall in the front at 6, 10, 14 and 18 at row 9,
+      open slits 3 tall in the back at 12, 16 and 20 at row 1,
+      open slits 2 tall in the back at 12, 16 and 20 at row 9,
+      open slits 3 tall on the left at 4 at row 1
+    trim: polished andesite, lintels only
+    roof: flat, stone bricks, parapet, crenellated, merlons on the even squares
+    # two campfires under a hood in the right wall, the flue up the bunk tier's wall
+    hearth: right, 4 from front, 2 wide, deepslate bricks, polished deepslate hearthstone, hood, flue 3 above the floor over it, capped
+    stairs: {block: stone bricks, outside: at the sides}
+    # flight A up the mess hall's back wall; flight B from the bunk room round into the antechamber
+    flight:
+      - stone bricks, 0 from left, 7 from front, 8 to the right, railed with stone brick wall
+      - stone bricks, 4 from left, 6 from front, upstairs, 5 to the front, 1 to the right, off to the back, solid under
+    # up the kit room's right face to the watch platform
+    ladder: outside, right, 4 from the front
+    # the sergeant's room; the kit room's iron door off the antechamber
+    partition:
+      - 4 from left, upstairs, dark oak door 1 from front
+      - 2 from left, on storey 3, vault door 1 from front, entered from the left, deepslate bricks, floored beyond with polished deepslate
+    # the mess hall: the guard post, the weapon rack, the tables, the cook's corner, the stores
+    furniture:
+      - armor stand, 9 from left, 0 from front, facing back
+      - lectern, 9 from left, 1 from front, facing right
+      - barrel, 8 from left, 0 from front, facing up, topped with item frame, holding arrow
+      - stone brick wall, 8 from left, 2 from front, 3 long
+      - item frame, 9 from left, 0 from front, floor +2, facing back, 2 long, holding sword then shield
+      - item frame, 13 from left, 0 from front, floor +1, facing back, 2 long, holding sword then crossbow
+      - item frame, 13 from left, 0 from front, floor +2, facing back, 2 long, holding bow then arrow
+      - table, spruce, 11 from left, 2 from front, 10 long, dark oak benches
+      - table, spruce, 11 from left, 5 from front, 10 long, dark oak benches
+      - candle, 14 from left, 2 from front, floor +1
+      - candle, 17 from left, 5 from front, floor +1
+      - item frame, 12 from left, 2 from front, floor +1, holding food
+      - item frame, 16 from left, 2 from front, floor +1, holding food
+      - item frame, 19 from left, 5 from front, floor +1, holding bottle
+      - item frame, 13 from left, 5 from front, floor +1, holding paper
+      - crafting table, 0 from left, 0 from front, facing right
+      - smoker, 0 from left, 1 from front, 2 deep, facing right
+      - cauldron, 0 from left, 3 from front, facing right
+      - barrel, 0 from left, 4 from front, 2 deep, facing right
+      - barrel, 0 from left, 4 from front, floor +1, facing up
+      - item frame, 0 from left, 5 from front, floor +1, holding food
+      - barrel, 22 from left, 7 from front, facing up
+      - barrel, 23 from left, 7 from front, 2 high, facing up
+      - chest, 22 from left, 0 from front, facing front
+      - barrel, 23 from left, 0 from front, 2 deep, facing up
+      - lantern, 4 from left, 3 from front
+      - lantern, 13 from left, 3 from front
+      - lantern, 18 from left, 4 from front
+      - red banner, 12 from left, 7 from front, floor +3, facing front, 3 times, 4 apart
+      # the bunk tier: the sergeant's room, then two rows of five bunks, a footlocker and keepsakes at each
+      - blue bed, 0 from left, 3 from front, upstairs
+      - chest, 0 from left, 2 from front, facing back, upstairs
+      - spruce slab, 2 from left, 2 from front, 2 deep, upside down, upstairs
+      - spruce stairs, 3 from left, 2 from front, facing right, upstairs
+      - item frame, 2 from left, 2 from front, floor +1, 2 deep, holding map then paper, upstairs
+      - lectern, 1 from left, 0 from front, facing back, upstairs
+      - bookshelf, 2 from left, 0 from front, 2 long, 2 high, upstairs
+      - blue banner, 0 from left, 4 from front, floor +2, facing right, upstairs
+      - lantern, 1 from left, 2 from front, upstairs
+      - red bed, 6 from left, 5 from front, 5 times, 2 apart, upstairs
+      - red bed, 6 from left, 0 from front, 5 times, 2 apart, its head to the front, upstairs
+      - chest, 6 from left, 4 from front, 5 times, 2 apart, facing front, upstairs
+      - chest, 6 from left, 2 from front, 5 times, 2 apart, facing back, upstairs
+      - item frame, 6 from left, 6 from front, floor +2, facing front, 5 times, 2 apart, holding sword then compass then map then bow then feather, upstairs
+      - item frame, 6 from left, 0 from front, floor +2, facing back, 5 times, 2 apart, holding shield then paper then arrow then leather then crossbow, upstairs
+      - barrel, 7 from left, 6 from front, 2 times, 4 apart, facing up, upstairs
+      - armor stand, 13 from left, 6 from front, facing front, upstairs
+      - red banner, 9 from left, 6 from front, floor +2, facing front, upstairs
+      - barrel, 15 from left, 6 from front, 2 high, facing up, upstairs
+      - chest, 15 from left, 5 from front, facing left, upstairs
+      - lantern, 9 from left, 3 from front, upstairs
+      - lantern, 13 from left, 3 from front, upstairs
+      # the kit room: the register, the armour stands, the weapon rack, the grindstone and anvil
+      - lectern, 1 from left, 3 from front, facing front, on storey 3
+      - lantern, 0 from left, 3 from front, on storey 3
+      - armor stand, 4 from left, 3 from front, 3 times, 1 apart, facing front, on storey 3
+      - item frame, 4 from left, 3 from front, floor +3, facing front, 3 long, holding shield, on storey 3
+      - item frame, 4 from left, 0 from front, floor +1, facing back, 3 long, holding sword then axe then sword, on storey 3
+      - item frame, 4 from left, 0 from front, floor +2, facing back, 3 long, holding bow then crossbow then trident, on storey 3
+      - chest, 4 from left, 0 from front, facing back, 2 times, 2 apart, on storey 3
+      - barrel, 5 from left, 0 from front, facing up, on storey 3
+      - fletching table, 7 from left, 0 from front, on storey 3
+      - grindstone, 7 from left, 1 from front, lying front to back, on storey 3
+      - anvil, 7 from left, 2 from front, lying front to back, on storey 3
+      - armor stand, 7 from left, 3 from front, facing left, on storey 3
+      - item frame, 7 from left, 1 from front, floor +2, facing left, 2 deep, holding chestplate then sword, on storey 3
+      - lantern, 5 from left, 1 from front, on storey 3
+      # the drill ground on the terraces, and the banners on the watch platform
+      - hay bale, 0 from left, 5 from front, 2 deep, on the terrace over storey 1
+      - item frame, 0 from left, 5 from front, floor +1, holding arrow, on the terrace over storey 1
+      - red banner, 0 from left, 0 from front, 2 times, 23 apart, on the terrace over storey 1
+      - red banner, 0 from left, 6 from front, 2 times, 15 apart, on the terrace over storey 2
+      - red banner, 0 from left, 0 from front, 2 times, 9 apart, on the roof deck
+    # the garrison banners on the front
+    sign:
+      - banner, red, front, 9 from left, at row 4
+      - banner, red, front, 16 from left, at row 4
+      - banner, red, front, 3 from left, at row 3, on storey 3
+      - banner, red, front, 8 from left, at row 3, on storey 3

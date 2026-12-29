@@ -1,0 +1,13 @@
+# Step 84: the step 79b house with a flat roof and a parapet ('roof:
+# flat, stone bricks, parapet, crenellated'): the floor under the roof is
+# the deck, its top row walked on, and the parapet stands on the walls
+# round it, as the greymantle ward keep's top deck and the small bank's.
+site: 1x1 chunks
+box: 8 wide, 6 deep, 4 tall
+storeys: 3
+stairs: spruce
+walls: stone bricks
+floor: spruce, 2 thick, stone bricks under the roof
+door: front, oak
+windows: 1 per wall, glass panes, 2 tall
+roof: flat, stone bricks, parapet, crenellated

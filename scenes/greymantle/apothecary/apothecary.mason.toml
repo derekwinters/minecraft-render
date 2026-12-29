@@ -1,0 +1,67 @@
+# The apothecary's pictures and 3D files (python -m blockrender.mason build scenes/greymantle/apothecary/apothecary.mason.yaml).
+name = "apothecary"
+title = "Apothecary"
+# the pictures the module page shows
+views = ["iso", "rear", "front", "plan_ground", "plan_kiln_storey2", "plan_garden", "cutaway_shop",
+         "cutaway_cleric", "cutaway_stillroom", "cutaway_drying", "section"]
+exports = ["litematic", "nbt", "html"]
+iso = "front-right"            # the iso from the front right, the kiln to the fore
+
+[files]                        # the pictures' file names on the module page
+iso = "apothecary_iso_front"
+rear = "apothecary_iso_rear"
+front = "apothecary_front"
+plan_ground = "apothecary_plan_ground"
+plan_kiln_storey2 = "apothecary_plan_drying"
+plan_garden = "apothecary_plan_garden"
+cutaway_shop = "apothecary_cutaway_shop"
+cutaway_cleric = "apothecary_cutaway_cleric"
+cutaway_stillroom = "apothecary_cutaway_stillroom"
+cutaway_drying = "apothecary_cutaway_drying"
+section = "apothecary_section"
+
+# no world site yet: the plot frame, walking level Y 93
+[placement]
+offset = [0, 93, 0]
+earth = false                  # the 3D files hold the building and its yard, not the ground under them
+note = """
+PLOT FRAME, NOT A WORLD SITE: the apothecary stands on one 16 x 16 plot, not placed in
+a ward. X and Z count from the plot's north-west corner; the shop door faces north (-Z).
+Y is world Y (walking level Y 93, the lawn Y 92). In the world:
+  paste corner = plot corner X, Y 91 (under the sunken fire pit), plot corner Z."""
+
+# the herb garden behind the range, west of the kiln (x 2 to 7, z 7 to 13), from above
+[cuts.plan_garden]
+camera = "ortho top"
+clip = {x = ["", 7], z = [7, ""], y = ["", 2]}
+title = "plan of the herb garden: cold frame, berries, nether wart, composter and cauldron"
+
+# the shop range (x 3 to 9, z 3 to 7) under its ceiling, from the front left
+[cuts.cutaway_shop]
+camera = "iso front-left"
+clip = {x = ["", 9], z = [4, 7], y = ["", 4]}
+title = "the shop range, roof and front wall taken away: counter, shelves, the cleric's corner"
+
+# the cleric's corner (x 4 to 5, z 4 to 6), from the back
+[cuts.cutaway_cleric]
+camera = "iso back-right"
+clip = {x = [3, 6], z = [3, 6], y = ["", 4]}
+title = "the cleric's corner from the back: the bed beside the brewing stand, under the stone arch"
+
+# the kiln's stillroom, cut under its drying floor
+[cuts.cutaway_stillroom]
+camera = "iso front-left"
+clip = {x = [6, 11], z = [8, 12], y = ["", 0]}
+title = "the kiln stillroom: four cauldrons round the sunken campfire, the copper still, and the curved stair over its barrels"
+
+# the kiln's drying floor, cut under the herb beams
+[cuts.cutaway_drying]
+camera = "iso front-right"
+clip = {x = [6, 9], z = [8, 12], y = [4, 8]}
+title = "the kiln drying floor, cut under the herb beams: the slats, the copper grate over the fire, the railing round the stair, barrels, chest and hanging herbs"
+
+# across the kiln at z 10, seen from the front
+[cuts.section]
+camera = "ortho front"
+clip = {z = [10, 10]}
+title = "section at z 10 through the kiln: fire pit, cauldrons, drying floor, the cone and the cowl"

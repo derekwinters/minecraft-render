@@ -1,15 +1,15 @@
 # Järngård: the walled-ward city built in the greymantle style (kind = "city"). Every
 # building in it is a greymantle module (scenes/greymantle/style.toml); this manifest
 # holds the city's own layouts: ward 1 (the settled layout, the greymantle ward file
-# scenes/greymantle/wards/v10_ward.json), the proposed logging ward 2 and the wards 1 to 4
-# site plan. The scenes import the greymantle kits by putting scenes/greymantle/ on
+# scenes/greymantle/wards/v10_ward.json), the proposed logging ward 2, the dye ward and the
+# wards 1 to 4 site plan. The scenes import the greymantle kits by putting scenes/greymantle/ on
 # sys.path; nothing in greymantle imports from here. The early castle concepts and the
 # ward on a hill (concepts/) stay in the folder but are not rendered for the site.
 # Spec: docs/tools/style-manifest.md ("Cities").
 kind = "city"
 style = "greymantle"
 title = "Järngård"
-summary = "The walled-ward city built in the Greymantle style: ward 1's settled layout of greymantle buildings on 16 x 16 plots inside its curtain, the proposed logging ward 2 and the site plan for wards 1 to 4. World seed -4821082468418235260; the gate faces north at X 2679, Y 93, Z -225 (gate plot chunk 167, -14; ward 1 plots X 2640..2703, Z -224..-161)."
+summary = "The walled-ward city built in the Greymantle style: ward 1's settled layout of greymantle buildings on 16 x 16 plots inside its curtain, the proposed logging ward 2, the dye ward Färgargården and the site plan for wards 1 to 4. World seed -4821082468418235260; the gate faces north at X 2679, Y 93, Z -225 (gate plot chunk 167, -14; ward 1 plots X 2640..2703, Z -224..-161)."
 order = 10
 hero = "ward/ward_iso_gate.png"
 readme = "README.md"
@@ -30,12 +30,10 @@ outputs = [
 
 [[render]]
 id = "wards-site-plan"
-title = "Wards 1 to 4 site plan (proposal)"
-scene = ["wards_site_plan.py"]
+title = "Wards 1 to 4 site plan"
+scene = [{ path = "wards_site_plan.py", args = ["--current"] }]
 outputs = [
-  { glob = "out/wards_site_plan.png", caption = "Proposal: site plan of wards 1 to 4 from above, north (gate) at the bottom, east on the left. Every plot shows its chunk id (chunk x over chunk z); the legend below lists each building by chunk id, ward by ward, front row first and west to east. Yellow outline = ward 1 use changes; G1 to G4 = gates between wards, MG = main gate" },
-  { glob = "out/wards_site_plan_iso.png", caption = "Proposal: the same pads and walls in low detail, from outside ward 1's gate (north-west)" },
-  { glob = "out/wards_site_plan_stagger.png", caption = "Proposal, core and offshoots: ward 3 a 4 x 4 core ward directly behind ward 1 (165-168, -10..-7, seam tower mid back wall); ward 2 (logging) an offshoot set back on the west (162-164, -12..-9); ward 4 (farms) an offshoot on the east that skips row -14 (169-170, -13..-11 plus 169-171, -10..-9); other chunks are open grass outside the walls. Walls and towers derived from the ward outlines; same chunk ids and legend style as the site plan, gates G1 to G5" },
+  { glob = "out/wards_site_plan_stagger.png", caption = "Core and offshoots, from above, north (gate) at the bottom, east on the left: ward 3 a 4 x 4 core ward directly behind ward 1 (165-168, -10..-7, seam tower mid back wall); ward 2 (logging) an offshoot set back on the west (162-164, -12..-9); ward 4 (farms) an offshoot on the east that skips row -14 (169-170, -13..-11 plus 169-171, -10..-9); other chunks are open grass outside the walls. Every plot shows its chunk id (chunk x over chunk z); the legend below lists each building by chunk id, ward by ward. Walls and towers derived from the ward outlines; MG = main gate, G1 to G5 = gates between wards" },
 ]
 
 # Logging ward 2 (PROPOSAL, Dec 2026): a 3 x 4 plot ward west of ward 1 on the animal
@@ -58,3 +56,22 @@ outputs = [
 ]
 hero = "ward2_iso_front.png"
 readme = "ward2/README.md"
+
+# Färgargården, the dye ward (Dec 2026): 3 x 4 plots, no site or ward number yet (USER):
+# dye garden on the front row, 16 sheep pens on the west two columns, the greymantle Dyehouse
+# and Kiln house on the east column, every building 2 clear of the curtain and towers (USER
+# rule). Code, constants and sources in ward_dye/.
+[[render]]
+id = "ward-dye"
+title = "Färgargården: the dye ward"
+summary = "A 3 x 4 plot ward for everything made with dye: a dye garden of 2 x 8 strips across the front row, 16 sheep pens 9 x 4 inside (one per colour, an airlock vestibule per two pens) on the west two columns, the Dyehouse on one plot (two standard chunk vaults, the second under the free yard behind) and the Kiln house on the back-east corner plot over its own vault, every building kept 2 open blocks from the curtain and the corner towers above ground (the vaults run under the curtain, their outer hall rows sealed) and the pen fences 2 from the curtain."
+scene = ["ward_dye/ward_dye_scene.py"]
+outputs = [
+  { glob = "out/ward_dye_plan.png", caption = "Top view, north (gate) at the bottom, east on the left: garden, pens, Dyehouse, Kiln house, lanes" },
+  { glob = "out/ward_dye_iso_front.png", caption = "From outside the gate (north-west)" },
+  { glob = "out/ward_dye_iso_back.png", caption = "From the back (south-east): the Kiln house in its corner" },
+  { glob = "out/ward_dye_clearance.png", caption = "The east column from above: the 2-block gaps to the curtain and the back-east corner tower" },
+  { glob = "out/ward_dye_pens.png", caption = "The sheep pens' front end: the walkway and the airlock gates (outer gate, vestibule, an inner gate into each of two pens)" },
+]
+hero = "ward_dye_plan.png"
+readme = "ward_dye/README.md"

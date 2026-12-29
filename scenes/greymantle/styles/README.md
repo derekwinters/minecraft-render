@@ -60,7 +60,8 @@ proposal values) puts an outer gate block `project` rows out in the field,
 joined to the curtain by two side walls whose tops carry the walk, with an
 open killing ground between them and the inner arch in the curtain. Try it
 with `spec_export.py gatehouse --form barbican`; `gatehouse_spec.py` renders
-every gate form.
+the forms in its `SWAP_FORMS` (the plain arch; the barbican is not on the
+docs site).
 
 ## Add a new building spec
 
@@ -82,8 +83,9 @@ as written, without a variant, is unchanged. Pick a variant:
   written even where the ward file names a variant;
 * in a ward file: `"variant": "<variant>"` on a building's placement, or in
   the ward's `"curtain"` block. Ward 1 (`wards/v10_ward.json`) sets
-  `"variant": "buttressed_wallrail"` on its curtain (Derek approved the
-  stone wall rail design for ward 1, Dec 2026; it was `buttressed` before).
+  `"variant": "railed"` on its curtain, its four corner towers and its
+  gatehouse (USER, Dec 2026: the wall rounds 1 to 7, approved as the main
+  design).
 
 ## Curtain field-face texture
 
@@ -91,97 +93,77 @@ The curtain form (`castlekit/forms/curtain_walk.py`) has field-face
 features that can each be switched on separately. All of them are off by
 default, so the spec as written is the plain wall the old builders drew, and
 every identity check (on `wards/v10_vision.json`, which names no variant)
-is unchanged. Ward 1 builds the `buttressed_wallrail` variant. A
-feature is switched on in a spec or variant as
+is unchanged. A feature is switched on in a spec or variant as
 `"features": {"<feature>": {"on": true, ...}}`, and any option left out
 takes its default from `FEATURES` in the form. The features are drawn with
 generic parts in `castlekit/parts.py` (`corbel_row`, `parapet`, `buttress`,
 `plinth`, `string_course`, `recess`; arrow slits use `slit`, banners use
-`banner`). The parts use the roles `trim_stairs`, `trim_slab`, `base`,
-`base_stairs`, `band` and `banner`.
+`banner`).
 
 | feature | what it adds | main options (default) |
 |---|---|---|
-| `corbelled_parapet` | parapet, merlons and coping moved 1 out past the field face onto upside-down stairs, facing the wall, in the row under the walk | `every` (1: a corbel on every column; 2: a top slab every other column), `tiers` (1; 2 adds a second corbel under each merlon), `backing` (`walk`: the old parapet row is cleared and the walk becomes 3 wide; `solid`: the old row stays), `moulding` (none; a role puts a flush course behind the corbels) |
-| `buttresses` | stepped buttresses spaced evenly along each run between towers and gate, with stair caps; or, with `align` `world_grid`, on every column whose world coordinate along the run (`world_u`, as `wall_rail`'s posts) is a multiple of `grid`, not within `end_gap` of a run end (a tower's base skirt) | `spacing` 8, `margin` 2, `width` 1, `heights` [5, 2] (rows 1 out, 2 out), `align` `run`, `grid` 10, `end_gap` 1, `post_join` off, `role` `wall`. Under a corbelled parapet the first step is solid up to the corbel; with `post_join` (Derek: "the stair under the posts above the buttress should be a block") the corbel over each buttress is a full `role` block too, so buttress, corbel and the post above are one column on the field face (the lower steps keep their stair caps) |
-| `plinth` | battered foot: base rows 1 out, capped with base stairs | `rows` 1, `end_gap` 1 (stops 1 short of each run end, where a corner tower wraps its own base skirt) |
-| `string_course` | band at row `y` | `y` 3, `mode` `projecting` (upside-down stairs 1 out), `ledge` (stairs the right way up) or `flush`; `band_role` (none; a role replaces the face row) |
-| `recessed_panels` | face row cleared 1 deep between buttresses | `y0` 1, `y1` 2, `inset` 1 (needs buttresses) |
-| `arrow_slits` | 1 x `h` openings in the face row, midway between buttresses (without buttresses, at the buttress rhythm) | `y` 1, `h` 2 |
-| `banners` | a banner on the front of every other buttress | `y` 3, `role` `banner` |
-| `wall_rail` | a lighter parapet: the merlons and the polished diorite slab coping go and a continuous stone-brick wall rail stands on the parapet row (rail top at walk + 2). On every column whose world coordinate along the run (X on the front and back, Z on the sides; the ward passes `world_u`) is a multiple of `block_grid`, a block post: stone bricks to walk + `block_up` (one stone block in the rail line, level with it), with an optional `cap` above (none: Derek, "the posts on 5 should only be one block not two"). On multiples of `grid` (a subset), a lantern post instead: stone bricks to walk + `body_up`, `top_n` stone-brick walls above and a lantern on them. The inner railing is left as it is | `rail` `rail`, `block_grid` 5, `block_up` 1, `cap` none (a role, e.g. `trim_slab`, caps it at walk + 2), `grid` 10, `post` `wall`, `post_top` `rail`, `top_n` 2, `light` `lantern`, `body_up` 1 (Derek: "the post the same height as the intermediate post and use 2 fences"; stone bricks at walk and walk + 1, walls at walk + 2 and + 3, the lantern at walk + 4; `body_up` 2 would put it at walk + 5) |
+| `corbelled_parapet` | parapet moved 1 out past the field face onto upside-down stairs in the row under the walk | `every` (1, or 2: a top slab every other column), `tiers` (1; 2 adds a second corbel on every other column), `backing` (`walk`: the walk becomes 3 wide; `solid`), `corbel` (`trim_stairs`), `moulding` (none) |
+| `buttresses` | stepped buttresses along each run, or with `align` `world_grid` on every column whose world coordinate along the run is a multiple of `grid` | `spacing` 8, `margin` 2, `width` 1, `heights` [5, 2], `align` `run`, `grid` 10, `end_gap` 1, `post_join` off (the corbel over each buttress a full block, joining it to the post above), `join_role` (that block's role, default `role`), `role` `wall`, `cap` `trim_stairs` |
+| `buttress_quoins` | accent stones on each buttress front: on the `long` rows the front block and the face block either side, on the `short` rows the front block only | `long` [2], `short` [], `role` `accent_a` |
+| `plinth` | battered foot: base rows 1 out, with a base-stair cap (`cap` null: none) | `rows` 1, `cap` `base_stairs`, `end_gap` 1 |
+| `string_course` | band at row `y` | `y` 3, `mode` `projecting`, `ledge` or `flush`; `band_role` |
+| `recessed_panels` | face row cleared 1 deep between buttresses | `y0` 1, `y1` 2, `inset` 1 |
+| `arrow_slits` | 1 x `h` openings midway between buttresses, `depth` deep, a `head` block over each; `ends` adds one in each run's end bays | `y` 1, `h` 2, `depth` 1, `head` none, `ends` off |
+| `banners` | a banner on every other buttress | `y` 3, `role` `banner` |
+| `wall_rail` | the merlons and coping give way to a continuous `rail` on the parapet row; block posts on world coordinates that are multiples of `block_grid`, lantern posts (`post` body, `top_n` `post_top` blocks, a lantern) on multiples of `grid` | `rail` `rail`, `block_grid` 5, `block_up` 1, `block_from` 0 (1: the parapet row stays, only the rail-line block is `post`), `cap` none, `grid` 10, `post` `wall`, `post_top` `rail`, `top_n` 2, `body_up` 1 |
 
-What stays fixed: the inner face, the walk height, the inner rail, and every
-tower and gate block. Features are added only on the field side, at most 2
-blocks out, which is less than the towers project, so the ring's outer box
-and paste corner stay the same (`test_curtain_variants_contract`). The
-outermost face row changes only where a slit, recess or the walk backing
-cuts it.
+A curtain spec or variant may also set the measurement `wall_walk`: the
+walk's height when it is not one storey up. The ward then builds its ring
+towers, wall buildings and curtain stubs to that walk (`Ward.ring_p`).
+Without it every variant keeps the inner face, the walk height, the inner
+rail and every tower and gate block, and adds blocks only on the field side,
+at most 2 out (`test_curtain_variants_contract`).
 
-`buildings/curtain.json` defines five variants. Derek chose `buttressed`
-for ward 1 (Dec 2026), then approved `buttressed_wallrail` for ward 1 (USER,
-Dec 2026: Derek approved the stone wall rail design for ward 1), so
-`wards/v10_ward.json` and every ward render and export built from it show
-the wall rail; `buttressed` stays as a variant (the wall rail extends it)
-and the other three stay PROPOSALS (`buttressed_wallrail` is Derek's idea from Dec 2026, "stone walls instead
-of diorite slabs ... posts every 10", then "fewer blocks on the castle wall
-parapet. More fences instead. Keep blocks for main posts. Maybe do blocks
-every 5", then "only the light posts should be one block higher"; its
-buttresses stand under the lantern posts, every 10 (USER: Derek chose
-that when asked whether they should line up with the posts); then "the
-stair under the posts above the buttress should be a block ... have the
-post be the same height as the intermediate post and use 2 fences", so
-each buttress runs up into its lantern post and the lantern stands on two
-walls on a block post's body; then "the posts on 5 should only be one
-block not two", so a block post is one stone block in the rail line with
-no cap), drawn beside ward 1's previous `buttressed` wall for
-comparison in `out/curtain_variants_wallrail_vs_current.png`):
+`buildings/curtain.json` defines four variants, each extending the one before:
 
-| variant | features | ring blocks (curtain, gate, towers; no pads) | extra blocks to gather vs the plain wall |
-|---|---|---|---|
-| (none, baseline) | plain wall, as first built | 10,719 | - |
-| `corbelled` | corbelled parapet (every column, 2 tiers, walk 3 wide) | 11,019 | +300 stone brick stairs |
-| `buttressed` (ward 1 before the wall rail) | corbelled + buttresses every 8 + plinth | 11,691 | +300 stone brick stairs, +416 cobblestone, +160 cobblestone stairs, +about 96 stone bricks |
-| `buttressed_wallrail` (**ward 1**) | buttressed, buttresses on the lantern-post columns, + wall rail (merlons and the 200 diorite coping slabs give way to a continuous stone-brick wall rail; 22 block posts (one stone brick at walk + 1 in the rail line, no cap) on world coordinates ending in 5 and 20 lantern posts (the block post's two stone bricks, two stone-brick walls, a lantern at walk + 4) on those ending in 0: X 2650, 2660, 2670, 2690 on the front, X 2650, 2660, 2680, 2690 on the back and Z -220, -210, ..., -170 on each side; towers and gate take the other columns; 16 buttresses instead of 24, one under every lantern post but the 4 on a side's run end against a tower (Z -220 and -190): X 2650, 2660, 2670, 2690 on the front, X 2650, 2660, 2680, 2690 on the back, Z -210, -200, -180, -170 on each side; the corbel over each buttress a full stone-brick block, joining it to the post) | 11,611 | as buttressed, then -200 polished diorite slabs, +198 stone brick walls, +20 lanterns, -16 cobblestone, +8 cobblestone stairs, -16 stone brick stairs, about 74 fewer stone bricks |
-| `banded` | corbelled + projecting string course with a polished andesite face band at g+3 + arrow slits | 11,171 | +500 stone brick stairs, +200 polished andesite (about 250 fewer stone bricks) |
-| `full` | buttressed + string course + slits + banners | 11,850 | +476 stone brick stairs, +416 cobblestone, +160 cobblestone stairs, +200 polished andesite, +15 red banners (about 136 fewer stone bricks) |
+| variant | what it is | used by |
+|---|---|---|
+| `corbelled` | the corbelled parapet, 2 tiers, walk 3 wide | the base of the chain |
+| `buttressed` | + buttresses every 8 and a battered cobblestone plinth | ward 1 until the wall rail (Dec 2026) |
+| `buttressed_wallrail` | + the stone-brick wall rail, block posts every 5, lantern posts every 10 with the buttresses moved under them | ward 1 until the railed wall (Dec 2026); the dye ward's ring (`scenes/jarngard/ward_dye/`, laid out against it) |
+| `railed` (**ward 1**) | the walk at g + 7 (COUNT); diorite corbels in both tiers; no plinth stair (COUNT); a flush diorite base course at row 1; deepslate brick buttresses (`post_dark`) with a long diorite quoin at row 2 and a diorite join at the corbel row; one 1 x 3 slit, 2 deep, with a chiseled stone head in every bay, end bays too; a deepslate brick wall rail (`rail_dark`), deepslate block posts at walk + 1 on the 5s and deepslate lantern posts on the 0s | ward 1 (built from `curtain.mason.yaml`, the same blocks), ward 2 (which builds ward 1's curtain spec and variant) |
 
-    python scenes/greymantle/curtain_variants.py     # export every variant + render
+Ward 1's corner towers use `buildings/corner_tower.json` variant `railed`
+(form `railed_corner`: the body to g + 12 on a smooth stone skirt, plain
+corners, a diorite band at row 6, 1 x 2 slits over diorite sills, a diorite
+corbel ring, a stone parapet and `parts.rail_head`: the deepslate rail with a
+lantern post on a deepslate foot at each corner; its accents pinned to
+diorite in either colourway). Its seam towers use `buildings/seam_tower.json` variant `railed` (form
+`railed_seam`: the seam tower's body to g + 12, level with the corner towers,
+the same corbel ring, parapet and railed head, accents pinned to diorite; a
+curtain lantern post right under the head ring loses its lantern and its rail
+runs up into the corbel, at world X 2637 and X 2706, Z -190; no corner lantern
+post is left out). Its gatehouse uses `buildings/gatehouse.json`
+variant `railed` (the twin-tower form's `top` `railed`: no roof, the body's
+top slab a flat deck, the same railed head on the body and both towers).
 
-This writes `out/curtain_variants/<variant>/ring_<variant>.*` (litematic,
-nbt, viewer html, json and the placement note, in world coordinates), plus
-a close-up of the front wall, a wall section for each variant, two
-side-by-side sheets and the parapet-top comparison of ward 1's previous
-wall (`buttressed`) with `buttressed_wallrail`, all in `out/`.
+    python scenes/greymantle/curtain_scene.py
 
-A full wall section of `buttressed_wallrail` (Derek: "get a full render of
-a wall section now"), ground to lanterns, comes from its own scene:
-
-    python scenes/greymantle/curtain_wallrail_section.py
-
-It draws the front run between the north-west corner tower and the
-gatehouse (design x 29..56, world X 2645..2672: lantern posts and
-buttresses on X 2650, 2660, 2670, block posts on X 2645, 2655, 2665, two
-full 10-block bays), with the corner tower (where the ladder reaches the
-walk) and the gatehouse's west wall for context: a field-side and a
-ward-side view (`out/curtain_wallrail_section_iso_field.png`,
-`_iso_ward.png`, the corner tower partly cut away to show the ladder), the
-front elevation with world rulers (`_front.png`), cross-sections through
-the lantern post at X 2660 and the block post at X 2655 (`_cut_lantern.png`,
-`_cut_block.png`, side by side in `_cuts.png`) and a plan cut just above
-the walk (`_plan.png`), plus the section as a Litematica file, structure
-block, viewer and placement note in world coordinates
-(`out/curtain_wallrail_section_3d/`, paste corner X 2635 Y 92 Z -229,
-1,907 blocks). The grass is drawn for context only and is not exported.
+draws the front run between the north-west corner tower and the gatehouse
+(design x 29..56, world X 2645..2672), with the whole corner tower and the
+whole gatehouse: a field-side and a ward-side view (`out/curtain_iso_field.png`,
+`out/curtain_iso_ward.png`), the front elevation with world rulers
+(`out/curtain_front.png`), cross-sections through the lantern post at X 2660
+and the block post over a slit at X 2655 (`out/curtain_cut_lantern.png`,
+`out/curtain_cut_block.png`, side by side in `out/curtain_cuts.png`), a plan
+cut just above the walk (`out/curtain_plan.png`) and the section as a
+Litematica file, structure block, viewer and placement note in world
+coordinates (`out/curtain_3d/`, paste corner X 2635 Y 92 Z -230). The grass
+is drawn for context only and is not exported.
 
 ## Armory and smithy (a new design)
 
 `buildings/armory.json` (type `armory`, form `armory_smithy`, `castlekit/forms/armory_smithy.py`) is a
 NEW DESIGN, not a port: a one-storey armourer's and blacksmith's hall. It is NOT placed in ward 1 for now:
 it was proposed for ward plot (3, 0), chunk 168,-14 (moved there in Dec 2026 from plot (0, 0) when the stable
-was built in-game on the old armory and fountain plots), but Derek built the stonemason on that corner plot
-in Dec 2026 ("I needed stonemason next and that was the best spot"). Its renders and files still show it on
-(3, 0), its last proposed spot (`DESIGN_SPOT` and `design_ward()` in `armory_export.py`: a copy of the ward
+was built in-game on the old armory and fountain plots), but the stonemason was built in game on that corner
+plot in Dec 2026. Its renders and files still show it on
+(3, 0), its last proposed spot (`ARMORY_SPOT` in `ward_scene.py`: a copy of the ward
 with the stonemason left out); the free plot (2, 1) is where it could go next. The form is drawn with the curtain on its north (back) and
 west sides; on plot (3, 0) the curtain is on its north and east sides, so the ward places it with
 `"mirror": true` (east-west): the forge and chimney stay centred on the north wall against the curtain,
@@ -202,8 +184,9 @@ curtain's wall-face parts): `corbelled_eaves`, `plinth`, `buttresses`, `string_c
 blocks). The ward uses the plain spec, matching the curtain as built. Generic parts added:
 `face_canvas`, `face_length`, `chimney`.
 
-    python scenes/greymantle/armory_export.py --all          # out/armory_3d/<variant>/ (files + README)
-    python -m blockrender scenes/greymantle/armory_spec.py   # renders
+    python -m blockrender.mason build scenes/greymantle/armory/armory.mason.yaml              # renders, out/armory_3d/
+    python -m blockrender.mason build scenes/greymantle/armory/armory_textured.variant.toml   # renders, out/armory_textured_3d/
+    python -m blockrender scenes/greymantle/ward_scene.py                                     # out/armory_*_context.png, the *_with_curtain files
 
 `check_identity.py` (on `wards/v10_vision.json`, vision.py's layout) leaves the armory and the open
 plot it replaces there out of the comparison (`NEW_DESIGNS`): the ward then totals 25,029 blocks.
@@ -220,7 +203,7 @@ it, with `"measurements": {"chimney": {"fire": false}}` (or
 | option | greymantle | meaning |
 |---|---|---|
 | `fire` | `true` (USER) | a lit campfire (role `chimney_fire`) on the stack's first cell |
-| `housing` | `trapdoor` (USER: "just one trap door row") | `trapdoor`, `wide` or `none`, below |
+| `housing` | `trapdoor` (USER: one trapdoor row) | `trapdoor`, `wide` or `none`, below |
 | `trapdoors` | stone_bricks / polished_diorite: `pale_oak_trapdoor`, deepslate_bricks: `dark_oak_trapdoor` (ESTIMATE) | `trapdoor` housing: the trapdoor for the stack block under the campfire; any other block takes role `chimney_trapdoor` (greymantle `pale_oak_trapdoor`) |
 | `signal_hay` | `true` (ESTIMATE) | a hay bale (role `chimney_fire_base`) under the campfire: Minecraft's signal fire, a much taller smoke column. `trapdoor`: only where the stack's own blocks hide it on all 4 sides |
 | `fire_depth` | `2` (ESTIMATE) | `wide` / `none`: the campfire is this many rows under the stack's top (cap) row |
@@ -301,22 +284,28 @@ by `turn` quarter turns so the iron door faces the lane (west) and the vent stac
 heat-vent stack carries the ward's chimney: a campfire on the cap row inside one ring of open trapdoors
 (`parts.chimney_fire`, housing `trapdoor`). The form checks itself at build (column stacks, lava closed
 on five sides, access, railings, fire safety, and the smelting hall's furnace placement, hopper feed paths and
-chest access) and raises if one fails. **Smelting hall** (USER request, layout ESTIMATE, in the ground back
+chest access) and raises if one fails. **Smelting hall** (USER, layout ESTIMATE, in the ground back
 room): 2 blast furnaces + 2 furnaces facing the aisle, each with an ore-in chest over a down hopper, a fuel chest
 over a side hopper (lava buckets or coal) and an output hopper in the floor layer feeding a chain to one
 ingot-out chest. Vanilla cannot pipe lava into a furnace: the lava is carried as buckets, which are fuel. Every number in
 `styles/greymantle.json` (`forms.lava_house`) carries its source (USER / AGREED / ESTIMATE).
 
-    python scenes/greymantle/lava_house_export.py            # out/lava_house_3d/ (files + README)
-    python -m blockrender scenes/greymantle/lava_house_spec.py   # renders
+The module's pictures and 3D files come from Mason,
+`lava_house/lava_house.mason.yaml` (the `lava house:` kind), which ward 1
+stamps on the plot (`"mason"` with `"turn": 3` in `wards/v10_ward.json`);
+`ward_scene.py` writes the with-curtain files and the plot-in-the-ward
+picture. The form above stays for `wards/v10_vision.json`.
+
+    python -m blockrender scenes/greymantle/lava_house/lava_house.mason.yaml   # renders + out/lava_house_3d/
+    python scenes/greymantle/ward_scene.py                                     # with-curtain files, context
 
 `check_identity.py` leaves the lava house and the open plot it replaces out of the comparison
 (`NEW_DESIGNS`).
 
 ## Gate court fountain and the farmhouse in the ward (Dec 2026)
 
-USER: "let's get rid of the fountain or move it to the gate courtyard. Move the lava house down, and
-put the farmhouse where the lava house was." In `wards/v10_ward.json`:
+The fountain moved into the gate courtyard, the lava house moved down, and the farmhouse took the
+lava house's plot. In `wards/v10_ward.json`:
 
 * The fountain plot is gone. The gate court takes the variant `fountain` of `buildings/gate_court.json`:
   a 4 x 4 basin (2 x 2 water, wall rim with an accent-slab coping) in the 4-wide strip east of the
@@ -326,14 +315,12 @@ put the farmhouse where the lava house was." In `wards/v10_ward.json`:
 * The lava house moved from plot (3, 2) to (3, 1), the old fountain plot (chunk 168, -13).
 * The farmhouse cottage (`buildings/farmhouse_cottage.json`, form farmhouse / `cottage`,
   `castlekit/forms/farmhouse_cottage.py`) is on plot (3, 2) (chunk 168, -12). The form draws the
-  approved kit cottage (`farmhouse_ranch/cottage_kit.py`) unchanged, through an identity role
-  resolver; the spec's variants `spruce` and `white-pale-oak` pick the finish (the ward uses
-  `white-pale-oak`). It is `standalone` with `clear_below`, as the stonemason, so the storage cellar
-  under the whole plot is dug out first. `clear_below` keeps the pad level under any column where
+  kit cottage (`farmhouse_ranch/cottage_kit.py`) unchanged, through an identity role
+  resolver; the spec's variants `spruce` and `white-pale-oak` pick the finish. Ward 1 itself
+  stamps the Mason module (`farmhouse_ranch/cottage_white_pale_oak.variant.toml`, the `"mason"`
+  key): the stamp digs the storage cellar under the whole plot, keeping any column where
   something already stands (here the right-hand curtain over the plot's east border), so the
-  cellar's east ring runs under the curtain without cutting its footing. The cottage's own scenes
-  and 3D files (`farmhouse_ranch/cottage_views.py`, `cottage_export.py`) place its plot
-  (`wards/farmhouse_plot.json`) at the same chunk through `cottage_kit.ward()`.
+  cellar's east ring runs under the curtain without cutting its footing.
 
 ## Add a new ward or project
 
@@ -359,7 +346,7 @@ from the ward, so nothing else changes.
 | gatehouse | `buildings/gatehouse.json` | gate / `twin_tower_gatehouse` | 1,136 blocks alone, 1,514 with curtain stubs, against `kit.gatehouse` via `gatehouse_export.py`; `.nbt` and `.obj` byte-identical |
 | stonemason | `buildings/stonemason.json` | workshop / `vault_workshop` | 2,290 blocks alone (2,241 exported), against `vision.workshop_module(key='stone')` (`vision_modules.workshop12` on `workshop_vault_kit` and `golem_house.u1_cellar`); `.nbt` and `.obj` byte-identical, and equal to the files written earlier by `module_export.py` (`compare_export.py`) |
 | stable | `buildings/stable.json` | stable / `stable_paddock` | 548 blocks against `vision.stable_module` (`vision_modules.stable_paddock`), alone and in the ward (18,821 blocks with pads, ring and lanes, against `module_export.build('stable')`'s path); files byte-identical |
-| curtain | `buildings/curtain.json` | curtain / `walk_parapet` | `--building ring`: 5,900 blocks in the ward against `kit.curtain` via `vision.build_ring` (on `wards/v10_vision.json`: no variant, the plain wall; the texture variants, including ward 1's `buttressed_wallrail`, are new designs) |
+| curtain | `buildings/curtain.json` | curtain / `walk_parapet` | `--building ring`: 5,900 blocks in the ward against `kit.curtain` via `vision.build_ring` (on `wards/v10_vision.json`: no variant, the plain wall; the texture variants, including ward 1's `railed`, are new designs) |
 | corner towers (4) | `buildings/corner_tower.json` | corner_tower / `square_corner` | 610 blocks each against `kit.corner_tower` |
 | seam towers (3) | `buildings/seam_tower.json` | wall_tower / `seam_tower` | 257 blocks each against `vision.seam_tower` |
 | kitchen house | `buildings/kitchen_house.json` | kitchen / `kitchen_house_yard` | 789 blocks against `vision_modules.kitchen_house` as `vision.kitchen_module` sets it on plot (1, 2), alone and in the ward (19,072 with pads, ring and lanes); files byte-identical. No deliberate differences. The house's own garden (`rooms.kitchen`, behind the house) is not drawn, as in the old builder |
@@ -403,16 +390,16 @@ gate court. The armory stands with `"mirror": true`.
 The ward's design frame is the world's (x east, z south), which is right-handed,
 while the library draws +x to the right looking along +z. A render straight
 from the design frame is therefore a mirror image of the world. The ward views
-(`ward_scene.py`, Järngård's `ward_gate_front.py`, `stable_spec.py`, the curtain close-ups
-in `curtain_variants.py`) draw world-true through `castlekit/handed.py`: the
+(`ward_scene.py`, Järngård's `ward_gate_front.py`, the curtain views in
+`curtain_scene.py`) draw world-true through `castlekit/handed.py`: the
 world, label points, clip ranges and compass are mirrored in x for the view
 only. After that mirror, `iso('front-right')` looks from the north-west and
 `iso('back-left')` from the south-east. The exports and their 3D viewer use
 world coordinates and were already world-true.
 
-    python -m blockrender scenes/greymantle/stable_spec.py       # the stable in its row
+    python -m blockrender scenes/greymantle/ward_scene.py        # the modules on their plots, the stable in its row
     python -m blockrender scenes/jarngard/ward_gate_front.py     # the front row: stable, gate court with the fountain, stonemason, lava house
-    python scenes/greymantle/module_export.py stable             # out/stable_3d/ (files + README)
+    python -m blockrender.mason build scenes/greymantle/stable/stable.mason.yaml   # the stable's pictures and out/stable_3d/
 
 `check_identity.py --building ward` assembles everything above from the
 ward file (`Ward.assemble()`) and compares it, piece by piece and whole

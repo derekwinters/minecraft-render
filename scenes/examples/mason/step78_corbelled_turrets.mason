@@ -1,0 +1,14 @@
+# Step 78: turrets corbelled out of the corners ('tower: front left and
+# front right, 3 wide, 6 tall, corbelled, spire'): the step 77 house with
+# a 3 x 3 turret hung off each front corner, a block out of both walls,
+# its walls from 3 under the eaves to 3 over, on a ring of corbels, under
+# a spire, as the greymantle tower houses' turrets.
+site: 1x1 chunks
+box: 7 wide, 9 deep, 4 tall
+storeys: 2
+walls: stone bricks
+corners: stone bricks
+door: front, oak
+windows: 1 per wall, glass panes
+roof: gable, deepslate tiles, steep, crow-stepped
+tower: the front corners, 3 wide, 6 tall, corbelled, spire

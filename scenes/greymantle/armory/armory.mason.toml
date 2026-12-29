@@ -1,0 +1,34 @@
+# The armory's pictures and 3D files (python -m blockrender.mason build scenes/greymantle/armory/armory.mason.yaml).
+name = "armory"
+title = "Armory and smithy"
+scale = 46                     # ESTIMATE (view only): px per block in the isometric views
+# the pictures the module page shows
+views = ["iso", "rear", "front", "plan_ground", "cutaway_ground", "section"]
+exports = ["litematic", "nbt", "html"]
+
+[files]                        # the pictures' file names on the module page
+iso = "armory_plain_iso_ward"
+rear = "armory_plain_iso_field"
+front = "armory_plain_elevation"
+plan_ground = "armory_plain_plan"
+cutaway_ground = "armory_plain_cutaway"
+section = "armory_plain_section"
+
+# the plot's frame (16 x 16: the door at the front, the forge at the back); walking level Y 93
+[placement]
+offset = [0, 93, 0]
+box = {x = [2, 15], z = [0, 13]}   # the 3D files hold the armory, its yard and the lanes on its plot
+cut = [{x = [2, 3], y = [-1, -1], z = [11, 11]}, {x = [2, 4], y = [-1, -1], z = [12, 13]}]   # the plot's corner left to the ward
+note = """
+PLOT FRAME: X and Z count from the plot's own corner (16 x 16; the door faces the front,
+-Z, onto its yard; the forge in the back wall). Not placed in ward 1 for now: its last
+planned spot is plot (3, 0), the corner plot by the NE corner tower (now the stonemason's),
+turned round so the door faces the ward, into the box X 2688..2701, Z -222..-209.
+Y is world Y (walking level Y 93, ground Y 92). To paste it there: load it with rotation
+CLOCKWISE_180, the box's north-west bottom corner at X 2688, Y 92, Z -222."""
+
+# through the first lava pot (x 5), seen from the left: the cauldron, the dripstone, its block and the lava over it
+[cuts.section]
+camera = "ortho left"
+clip = {x = [5, 5]}
+title = "section through the lava pot (x 5): cauldron, pointed dripstone, dripstone block, lava"

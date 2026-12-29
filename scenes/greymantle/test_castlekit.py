@@ -13,17 +13,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 from castlekit import Style, Ward, forms, specs         # noqa: E402
 
 
-def armory_ward():
-    """The armory is not placed in ward 1 (Dec 2026: the stonemason took plot (3, 0)): its
-    tests run on armory_export.design_ward(), the ward with the armory on that last spot."""
-    import armory_export as AE
-    return AE.design_ward()
-
-
-def blds_m(wd):
-    return wd.building('armory').m
-
-
 TALL_FURNITURE = ('barrel', 'chest', 'red_bed', 'blue_bed', 'red_carpet', 'lectern',
                   'ender_chest', 'purple_shulker_box', 'item_frame', 'candle', 'spruce_trapdoor')
 
@@ -70,8 +59,8 @@ class TestLayers(unittest.TestCase):
         treads up +x, a flat half-landing and 3 treads up -x (the top one set in the next
         floor, flush with it), and the stair changes direction only on flat landings, never
         on a tread (interiors.check_stair with flat_turns); and nothing outside the stair,
-        its opening and rails differs from the shell without it. The ground floor (Derek: "The
-        bottom level needs a floor.") is 2 solid in every interior cell, stone under smooth
+        its opening and rails differs from the shell without it. The ground floor (USER: the
+        bottom level needs a floor) is 2 solid in every interior cell, stone under smooth
         stone, with no opening, and replaces the plot's pad inside the walls. The short tower
         house has neither."""
         import interiors as I
@@ -161,7 +150,7 @@ class TestLayers(unittest.TestCase):
         the door free, no window or slit covered, every working piece reachable on foot from
         its floor's landing) and the stair check still passes with it; furniture only (the
         shell, stair and rails are those of the build without it, the fit-out only adds
-        blocks inside the walls); the moved pieces stand where Derek's plan puts them; a
+        blocks inside the walls); the moved pieces stand where the USER plan puts them; a
         piece on the stair or in front of a window fails the check; the short tower house
         stays bare."""
         import interiors as I
@@ -246,12 +235,14 @@ class TestLayers(unittest.TestCase):
             w, own, _, spec = ME.build(name, old=old)
             mine = ME.select(w, own, spec['key'], spec['box'])[0]
             counts[name, old] = len(Model(ME.sub(w, mine), ME.GE.placement()).states)
-        # the stable: vision's builder on vision's plots (old), and turned on the settled
-        # plots (0, 0) + (1, 0) of wards/v10_ward.json: the same blocks, turned. The
-        # stonemason on its settled corner plot (3, 0) (Dec 2026): the pad layer stops at
-        # the curtain and the NE corner tower, so fewer blocks than on vision's plot (2,241)
+        # the stable: vision's builder on vision's plots (old), and the Mason module
+        # (stable/stable.mason.yaml) the ward stamps on the settled plots (0, 0) + (1, 0)
+        # of wards/v10_ward.json, turned (its stalls and paddock in words since Greymantle 96). The
+        # stonemason (stonemason/stonemason.mason.yaml) on its corner plot (3, 0): the pad
+        # layer stops at the curtain and the NE corner tower, and the stair opening down to
+        # the vault stays open
         self.assertEqual(counts, {('stable', True): 871, ('stable', False): 871,
-                                  ('stonemason', False): 2181})
+                                  ('stonemason', False): 2179})
 
     def test_stonemason_in_the_front_east_corner(self):
         # USER (Dec 2026): the stonemason moved to the front-east corner plot (3, 0), the
@@ -283,7 +274,7 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(infos['corner_fl']['footprint'], (20, 27, 20, 27))
         self.assertEqual(infos['seam_left']['footprint'], (20, 25, 54, 57))
         for i in ('corner_fl', 'seam_left'):
-            self.assertEqual(infos[i]['walk_y'], 15)
+            self.assertEqual(infos[i]['walk_y'], 16)     # the railed curtain's walk, g + 7 (COUNT)
 
     def test_kitchen_house_identical_to_vision(self):
         self._identical('kitchen_house', 789, 19072)
@@ -317,7 +308,7 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(info['passage_depth'], m['project'] + p.wall_thick)
         self.assertEqual(info['passage'], (62, 65, wd.ring[2] - m['project'],
                                            wd.ring[2] + p.wall_thick - 1))
-        self.assertEqual(info['walk_y'], wd.g + p.wall_walk)
+        self.assertEqual(info['walk_y'], wd.g + wd.ring_p().wall_walk)
         x0 = info['footprint'][0]
         for x in (x0, x0 + 11):                      # the walk is open on both side walls
             for dx in (1, 2) if x == x0 else (-1, -2):
@@ -345,16 +336,20 @@ class TestLayers(unittest.TestCase):
         # the ward side of the field face, every tower and the gate stay as
         # built, nothing reaches more than 2 past a field face, and the ring's
         # outer extents (the paste corner) do not move; against the spec as
-        # written (the plain wall), not the ward file's own variant
+        # written (the plain wall), not the ward file's own variant. Variants
+        # that move the walk (railed: wall_walk) move the towers' walk doors
+        # and the gate's walk entries with it and are tested on their own
         from check_identity import RING_IDS
         wd = Ward('v10_ward')
         rx0, rx1, rz0, rz1 = wd.ring
         w0, o0, _, _ = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': None})
         ext = lambda w: [f(p[i] for p in w.blocks) for i in range(3) for f in (min, max)]  # noqa
         names = wd.curtain_spec().variants()
-        self.assertEqual(names, ['banded', 'buttressed', 'buttressed_wallrail', 'corbelled', 'full'])
+        self.assertEqual(names, ['buttressed', 'buttressed_wallrail', 'corbelled', 'railed'])
         inner = lambda p: rx0 < p[0] < rx1 and rz0 < p[2] < rz1   # noqa: E731
         for v in names:
+            if 'wall_walk' in wd.curtain_spec(v).m:
+                continue
             w1, o1, infos, _ = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': v})
             self.assertEqual(ext(w1), ext(w0), v)
             for k in o0:
@@ -468,18 +463,83 @@ class TestLayers(unittest.TestCase):
             if w0.blocks.get(q) != w1.blocks.get(q) and q[1] < top:
                 self.assertTrue(near(pl.pos(*q)), (q, pl.pos(*q)))
 
+    def test_curtain_railed(self):
+        # ward 1's wall (USER, Dec 2026, wall round 7): walk at g + 7 (COUNT) for the curtain,
+        # the ring towers and the gatehouse; deepslate rail, block posts at walk + 1 on the 5s
+        # (the parapet row stone), lantern posts on the 0s over deepslate buttresses with a
+        # diorite join at the corbel row (the pillar swap) and a long diorite quoin at row 2;
+        # diorite corbels and base course; a 1 x 3 slit in each bay under a chiseled head
+        from check_identity import RING_IDS
+        wd = Ward('v10_ward')
+        p = wd.ring_p()
+        self.assertEqual((p.wall_walk, wd.style.p.wall_walk), (7, 6))
+        w, own, infos, _ = wd.build(ids=RING_IDS, curtain=True)
+        g, rz0 = wd.g, wd.ring[2]
+        walk = g + 7
+        X = lambda x: wd.xz(x, rz0)[0]                      # noqa: E731
+        name = lambda x, y, z: (w.get(x, y, z).name if w.get(x, y, z) else None)   # noqa: E731
+        d = rz0 - 1
+        us = [u + wd.ring[0] for u in infos['curtain']['front']['us']]
+        run = [x for x in us if 29 <= x <= 56]               # corner tower to gatehouse
+        lit = [x for x in run if X(x) % 10 == 0]
+        blk = [x for x in run if X(x) % 5 == 0 and x not in lit]
+        self.assertEqual([X(x) for x in lit], [2650, 2660, 2670])
+        for x in lit:
+            self.assertEqual([name(x, y, d) for y in range(g + 1, walk + 5)],
+                             ['deepslate_bricks', 'polished_diorite', 'deepslate_bricks',
+                              'deepslate_bricks', 'deepslate_bricks', 'polished_diorite',
+                              'deepslate_bricks', 'deepslate_bricks', 'deepslate_brick_wall',
+                              'deepslate_brick_wall', 'lantern'], x)
+            self.assertEqual(name(x - 1, g + 2, rz0), 'polished_diorite')   # the long quoin
+            self.assertEqual(name(x, g + 1, d - 1), 'deepslate_brick_stairs')
+            self.assertEqual(name(x, g, d), 'cobblestone')
+        for x in blk:
+            self.assertTrue(name(x, walk, d).endswith('stone_bricks'), x)
+            self.assertEqual(name(x, walk + 1, d), 'deepslate_bricks')
+            self.assertIsNone(name(x, walk + 2, d))
+        for x in run:
+            if x not in lit and x not in blk:
+                self.assertEqual(name(x, walk + 1, d), 'deepslate_brick_wall', x)
+                self.assertEqual(name(x, walk - 1, d), 'polished_diorite_stairs', x)
+            self.assertEqual(name(x, g + 1, rz0) or 'slit', 'polished_diorite', x)
+        for a, b in zip(lit, lit[1:]):                       # a slit in every bay
+            m = (a + b) // 2
+            self.assertEqual([name(m, y, rz0) for y in range(g + 2, g + 6)],
+                             [None, None, None, 'chiseled_stone_bricks'])
+            self.assertIsNone(name(m, g + 3, rz0 + 1))
+        self.assertIsNone(name(29, g + 1, d))                # no stair on the plinth (COUNT)
+        self.assertNotIn('cobblestone_stairs', {name(x, g + 1, d) for x in run})
+        # the corner tower: body to g + 12, corbels, stone parapet, deepslate rail, lanterns
+        x0, x1, z0, z1 = infos['corner_fl']['footprint']
+        self.assertEqual(infos['corner_fl']['top'], 12)
+        self.assertEqual(name(x0 - 1, g + 12, z0 + 3), 'polished_diorite_stairs')
+        self.assertTrue(name(x0 - 1, g + 13, z0 + 3).endswith('stone_bricks'))
+        self.assertEqual(name(x0 - 1, g + 14, z0 + 3), 'deepslate_brick_wall')
+        self.assertEqual([name(x0 - 1, y, z0 - 1) for y in range(g + 13, g + 18)],
+                         ['deepslate_bricks', 'deepslate_bricks', 'deepslate_brick_wall',
+                          'deepslate_brick_wall', 'lantern'])
+        self.assertEqual(name(x0, g, z0 - 1), 'smooth_stone')
+        self.assertEqual(name(x0 + 2, g + 6, z0), 'polished_diorite')
+        fr = infos['corner_fr']['footprint']                 # a dark-colourway tower: diorite too
+        self.assertEqual(name(fr[0] + 2, g + 6, fr[2]), 'polished_diorite')
+        # the gatehouse: no roof, a flat deck, the railed top, walk entries at g + 7
+        gate = own['gatehouse']
+        self.assertFalse({w.blocks[q].name for q in gate} & {'deepslate_tiles', 'deepslate_tile_stairs'})
+        self.assertEqual(infos['gatehouse']['walk_y'], walk)
+        self.assertEqual(infos['corner_fl']['walk_y'], walk)
+
     def test_curtain_default_and_bad_variant(self):
-        # the ward file picks the stone wall rail curtain (USER, Dec 2026: Derek approved
-        # the stone wall rail design for ward 1; it was the buttressed field face before);
+        # the ward file picks the railed curtain (USER, Dec 2026: wall rounds 1 to 7, approved
+        # as the main design; before it the stone wall rail, before that the buttressed face);
         # a build without variants takes it, {'curtain': None} builds the spec as written,
         # and a ward without a curtain "variant" (v10_vision) builds the plain wall
         from check_identity import RING_IDS
         wd = Ward('v10_ward')
-        self.assertEqual(wd.data['curtain']['variant'], 'buttressed_wallrail')
-        self.assertEqual(wd.curtain_spec().variant, 'buttressed_wallrail')
+        self.assertEqual(wd.data['curtain']['variant'], 'railed')
+        self.assertEqual(wd.curtain_spec().variant, 'railed')
         self.assertIsNone(wd.curtain_spec(None).variant)
         w0 = wd.build(ids=RING_IDS, curtain=True)[0]
-        w1 = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': 'buttressed_wallrail'})[0]
+        w1 = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': 'railed'})[0]
         w2 = wd.build(ids=RING_IDS, curtain=True, variants={'curtain': None})[0]
         self.assertEqual(w0.blocks, w1.blocks)
         self.assertNotEqual(w0.blocks, w2.blocks)
@@ -493,114 +553,33 @@ class TestLayers(unittest.TestCase):
             curtain_walk.features({'features': {'no_such_feature': {'on': True}}})
         self.assertEqual(curtain_walk.features({}), {})
 
-    def test_armory_contract_and_forge(self):
-        # NEW DESIGN (no old builder): it fits the plot's usable area, the lava pots are the
-        # lava house's source module (cauldron, one dripstone, root, source) sealed on all
-        # sides, the flue is open to the sky, and the texture features stay inside the plot
-        wd = armory_ward()
-        w, own, infos, blds = wd.build(ids=['armory'])
-        info = infos['armory']
-        ux0, ux1, uz0, uz1 = wd.usable_box('armory')
-        x0, x1, z0, z1 = info['footprint']
-        self.assertTrue(ux0 <= x0 and x1 <= ux1 and uz0 <= z0 and z1 <= uz1, info['footprint'])
-        self.assertTrue(all(ux0 <= x <= ux1 and uz0 <= z <= uz1 for x, _, z in own['armory']))
-        self.assertEqual(info['trimmed'], 0)
-        g = wd.g
-        for x, z in info['lava_pots']:
-            wx, wz = wd.module_box('armory')[0] + x, wd.module_box('armory')[2] + z
-            names = [w.blocks[(wx, g + k, wz)].name for k in range(4)]
-            self.assertEqual(names, ['lava_cauldron', 'pointed_dripstone', 'dripstone_block', 'lava'])
-            for dx, dy, dz in ((1, 3, 0), (-1, 3, 0), (0, 3, 1), (0, 3, -1), (0, 4, 0)):
-                self.assertNotIn(w.blocks[(wx + dx, g + dy, wz + dz)].name, ('air', 'lava'))
-        for x, z in info['flue']:                      # open from the fire to above the stack
-            wx, wz = wd.module_box('armory')[0] + x, wd.module_box('armory')[2] + z
-            self.assertTrue(all((wx, y, wz) not in w.blocks for y in range(g + 1, g + info['stack_top'] + 3)))
-        self.assertEqual(blds['armory'].kind, 'armory')
-
-    def test_armory_mirrored_for_the_east_curtain(self):
-        # plot (3, 0) has the curtain on its north and east: the ward mirrors the form
-        # east-west, so the furnace wall backs onto the east curtain, the forge and chimney
-        # stay on the north (curtain) wall and the double door still faces the +z lane
-        wd = armory_ward()
-        self.assertTrue(wd.placements['armory'].get('mirror'))
-        w, own, infos, _ = wd.build(ids=['armory'])
-        f, g = infos['armory']['local'], wd.g
-        x0, x1, z0, z1 = wd.module_box('armory')
-        ix0, ix1, iz0, iz1 = f['interior']
-        east = max(x for x, _, _ in own['armory'])
-        self.assertEqual(wd.module_pos('armory', 0, 0, 0)[0], x1)          # own x 0 -> east edge
-        furn = [p for p in own['armory'] if w.blocks[p].name == 'furnace']
-        self.assertTrue(furn)
-        self.assertTrue(all(p[0] == wd.module_pos('armory', ix0, 0, 0)[0] for p in furn))
-        self.assertTrue(all(p[0] > (x0 + x1) / 2 for p in furn))          # east half
-        self.assertTrue(all(w.blocks[p].props['facing'] == '-x' for p in furn))   # facing into the hall
-        smith = [p for p in own['armory'] if w.blocks[p].name == 'smithing_table']
-        self.assertTrue(smith and all(p[0] < (x0 + x1) / 2 for p in smith))
-        stack = [p for p in own['armory'] if p[1] > g + f['ridge']]           # the chimney stack top
-        self.assertTrue(stack)
-        self.assertTrue(all(p[2] < (z0 + z1) / 2 for p in stack))         # on the north (curtain) wall
-        sx = sorted({p[0] for p in stack})
-        self.assertGreater(min(sx), x0 + 2)                                # inside the body, not
-        self.assertLess(max(sx), east)                                     # on the plot edge
-        door = [p for p in own['armory'] if 'door' in w.blocks[p].name]
-        self.assertTrue(door and all(p[2] == z0 + f['box'][3] for p in door))      # +z wall
-        self.assertTrue(all(w.blocks[p].props['facing'] == '+z' for p in door))
-        # mirroring is generic: the same form unmirrored is its exact mirror image
-        import json
-        data = json.loads(json.dumps(wd.data))
-        wd2 = armory_ward()
-        wd2.placements['armory'] = dict(wd2.placements['armory'], mirror=False)
-        w2, own2, _, _ = wd2.build(ids=['armory'])
-        self.assertEqual({(x0 + x1 - x, y, z) for x, y, z in own2['armory']}, set(own['armory']))
-        self.assertEqual(data, wd.data)
-
     def test_stable_in_the_north_west_corner(self):
-        # the stable (a 1 x 2 column module, variant "corner") is mirrored and set a quarter
-        # turn clockwise in the 1 x 2 row (0, 0) + (1, 0): everything inside those plots,
+        # the stable (stable/stable.mason.yaml, a 16 x 32 module) is mirrored and stamped a
+        # quarter turn clockwise in the 1 x 2 row (0, 0) + (1, 0): everything inside those plots,
         # the range at the west end by the NW corner tower (clear of its footprint), stall
         # fronts facing east, the paddock gate in the east fence onto the gate court's lane
         wd = Ward('v10_ward')
         pl = wd.placements['stable']
         self.assertEqual([tuple(q) for q in pl['plots']], [(0, 0), (1, 0)])
-        self.assertEqual((pl.get('turn'), pl.get('mirror'), pl.get('variant')), (1, True, 'corner'))
+        self.assertEqual((pl.get('turn'), pl.get('mirror'), pl['mason']), (1, True, 'stable/stable.mason.yaml'))
         self.assertEqual(wd.module_frame('stable'), (16, 32))
         w, own, infos, _ = wd.build(ids=['stable', 'corner_fl'])
-        info = infos['stable']
-        self.assertEqual(info['trimmed'], 0)
         ux0, ux1, uz0, uz1 = wd.usable_box('stable')
-        self.assertTrue(all(ux0 <= x <= ux1 and uz0 <= z <= uz1 for x, _, z in own['stable']))
+        low = [p for p in own['stable'] if p[1] >= wd.g - 1]
+        self.assertTrue(all(ux0 <= x <= ux1 and uz0 <= z <= uz1 for x, y, z in low if y < wd.g + 2))
         cx0, cx1, cz0, cz1 = infos['corner_fl']['footprint']
         self.assertFalse(any(cx0 <= x <= cx1 and cz0 <= z <= cz1 for x, _, z in own['stable']))
-        bx0, bx1, bz0, bz1 = wd.module_canvas(None, 'stable').box(*info['local']['box'])
+        roof = [p for p in own['stable'] if w.blocks[p].name.startswith('deepslate_tile')]
+        bx0, bx1 = min(p[0] for p in roof), max(p[0] for p in roof)
         self.assertEqual(bx0, cx1 + 1)                                    # west end, by the tower
-        self.assertEqual((bz0, bz1), (uz0, uz1))                          # spanning the row's depth
-        stall = [p for p in own['stable'] if w.blocks[p].name.endswith('fence_gate')
-                 and p[1] == wd.g and p[0] <= bx1]
+        stall = [p for p in own['stable'] if w.blocks[p].name == 'spruce_fence_gate' and p[1] == wd.g]
         self.assertTrue(stall and all(w.blocks[p].props['facing'] == '+x' for p in stall))  # face east
-        gates = [p for p in own['stable'] if w.blocks[p].name.endswith('fence_gate')
-                 and p[1] == wd.g and p[0] > bx1]                         # paddock gates (not the stalls')
+        gates = [p for p in own['stable'] if w.blocks[p].name == 'oak_fence_gate' and p[1] == wd.g]
         self.assertEqual(len(gates), 2)
         self.assertTrue(all(p[0] == ux1 for p in gates))                   # in the east fence
-        self.assertTrue(all(w.blocks[p].props['facing'] in ('+x', '-x') for p in gates))
-        gx, _, _ = info['accents'][-1][1]
-        self.assertEqual(info['accents'][-1][0], 'Paddock gate onto the lane')
-        self.assertEqual(gx, ux1 + 1)                                     # label point on the lane face
-        # the paddock's +x side (the curtain side) is the north one: no fence along the south lane
         south = [p for p in own['stable'] if p[2] == uz1 and p[1] == wd.g and p[0] > bx1
-                 and w.blocks[p].name.endswith('fence')]
-        self.assertGreater(len(south), 15)
-        north = [p for p in own['stable'] if p[2] == uz0 and p[1] == wd.g and p[0] > bx1
-                 and w.blocks[p].name.endswith('fence')]
-        self.assertEqual(north, [(ux1, wd.g, uz0)])                       # only the front fence's end post
-        # the same as the corner variant drawn unturned, turned
-        wd2 = Ward('v10_ward')
-        wd2.placements['stable'] = dict(pl, turn=0, mirror=False, plots=[[3, 0], [3, 1]])
-        w2, own2, _, _ = wd2.build(ids=['stable'])
-        self.assertEqual(len(own2['stable']), len(own['stable']))
-        keep = ('fence_gate', 'hay', 'cauldron', 'ladder', 'door', 'lantern', 'glass')  # not weathered
-        names = lambda ww, ps: sorted(ww.blocks[p].name for p in ps          # noqa: E731
-                                      if any(k in ww.blocks[p].name for k in keep))
-        self.assertEqual(names(w2, own2['stable']), names(w, own['stable']))
+                 and w.blocks[p].name == 'oak_fence']
+        self.assertGreater(len(south), 15)                                # the paddock's fence along the south lane
 
     def test_module_transform_inverse(self):
         wd = Ward('v10_ward')
@@ -612,39 +591,13 @@ class TestLayers(unittest.TestCase):
                 px, _, pz = wd.module_point(bid, x + 0.5, 0, z + 0.5)
                 self.assertEqual((px, pz), (X + 0.5, Z + 0.5))
 
-    def test_armory_features_switch(self):
-        from castlekit.forms import armory_smithy
-        wd = armory_ward()
-        base = len(wd.build(ids=['armory'])[1]['armory'])
-        counts = {v: len(wd.build(ids=['armory'], variants={'armory': v})[1]['armory'])
-                  for v in ('plain', 'textured')}
-        self.assertEqual(counts['plain'], base)
-        self.assertGreater(counts['textured'], base)
-        with self.assertRaises(KeyError):
-            armory_smithy.features({'features': {'no_such_feature': {'on': True}}})
-        with self.assertRaises(ValueError):            # a body wider than the usable area
-            armory_smithy.footprint(dict(blds_m(wd), body_x=[1, 14]), wd.style.p)
-
-    def test_armory_export_set(self):
-        import contextlib
-        import io
-        import tempfile
-        import armory_export as AE
-        wd = armory_ward()
-        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
-            res, res2, info, b = AE.export_variant(wd, 'plain', d)
-            names = set(os.listdir(d))
-            self.assertTrue({'armory.litematic', 'armory.nbt', 'armory_viewer.html', 'armory.obj',
-                             'armory_placement.txt', 'README.md'} <= names)
-            self.assertEqual(res['model'].min, (2688, 92, -222))   # armory on its last proposed spot, plot (3, 0), chunk 168,-14, mirrored: the curtain is on its east side
-            self.assertEqual(res['model'].unmapped.get('log_pile (no vanilla block)'), None)
-
     def test_lava_house_contract_and_columns(self):
         # the lava supply (lava_house.md rev. 4 in the ward tooling): fits the plot's usable
         # area (nothing trimmed), 20 columns of cauldron / one pointed dripstone / root / lava
         # sealed on five sides, the form's own access and fire-safety checks pass, and the
-        # chimney is the ward's trapdoor ring round a campfire
-        wd = Ward('v10_ward')
+        # chimney is the ward's trapdoor ring round a campfire. The castlekit form, as the
+        # reference layout v10_vision places it (ward 1, v10_ward, stamps the Mason file)
+        wd = Ward('v10_vision')
         w, own, infos, blds = wd.build(ids=['lava_house'])
         info = infos['lava_house']
         ux0, ux1, uz0, uz1 = wd.usable_box('lava_house')
@@ -687,7 +640,7 @@ class TestLayers(unittest.TestCase):
 
     def test_lava_house_turns(self):
         # the same house turned any way keeps its 20 columns inside the plot
-        wd = Ward('v10_ward')
+        wd = Ward('v10_vision')
         for turn in range(4):
             b = wd.building('lava_house')
             b.m = dict(b.m, turn=turn)
@@ -705,7 +658,7 @@ class TestLayers(unittest.TestCase):
         # the portal room is an option: the default house is unchanged, the variant only adds
         # or replaces blocks at y >= 5 (upper slab top row and above), nothing of the lava
         # supply, the smelting hall or the stair is touched, and its own checks pass
-        wd = Ward('v10_ward')
+        wd = Ward('v10_vision')
         w0, _, i0, _ = wd.build(ids=['lava_house'])
         w1, _, i1, _ = wd.build(ids=['lava_house'], variants={'lava_house': 'portal_room'})
         self.assertIsNone(i0['lava_house']['portal'])
@@ -725,20 +678,6 @@ class TestLayers(unittest.TestCase):
         self.assertEqual(names.count('nether_portal'), 6)
         self.assertEqual(names.count('lava'), 20)
         self.assertEqual(sum(1 for n in names if n in ('furnace', 'blast_furnace')), 4)
-
-    def test_lava_house_export_set(self):
-        import contextlib
-        import io
-        import tempfile
-        import lava_house_export as LE
-        wd = Ward('v10_ward')
-        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
-            res, res2, info, b = LE.export_all(wd, d)
-            names = set(os.listdir(d))
-            self.assertTrue({'lava_house.litematic', 'lava_house.nbt', 'lava_house_viewer.html',
-                             'lava_house.obj', 'lava_house_placement.txt', 'README.md'} <= names)
-            self.assertEqual(res['model'].min, (2688, 92, -208))   # plot (3, 1), chunk 168,-13 (Dec 2026)
-            self.assertFalse(res['model'].unmapped)
 
     def test_rearranged_plots(self):
         # USER (Dec 2026): fountain into the gate court, lava house to (3, 1), farmhouse to (3, 2)
@@ -772,26 +711,17 @@ class TestLayers(unittest.TestCase):
         self.assertNotIn('fountain', base)
 
     def test_farmhouse_in_ward(self):
-        # the cottage on plot (3, 2): house, porch and yard in the usable area (nothing trimmed),
-        # the same blocks as the cottage kit's own plot (lanes and the style's stone-brick
-        # weathering aside), and the curtain keeps its pad row over the cellar
-        from castlekit.forms import farmhouse_cottage
-        CK = farmhouse_cottage._ck()
+        # the cottage on plot (3, 2): its Mason file (the white pale oak finish) stamped there,
+        # its vault under the whole plot reaching Y 84, and the curtain keeps its pad row over it
         wd = Ward('v10_ward')
+        self.assertEqual(wd.placements['farmhouse']['mason'], 'farmhouse_ranch/cottage_white_pale_oak.variant.toml')
         ring = [p['id'] for p in wd.data['buildings'] if wd.kind_of(p['id']) != 'plot']
         w, own, infos, _ = wd.build(ids=ring + ['farmhouse'], pads=True, curtain=True)
-        self.assertEqual(infos['farmhouse']['trimmed'], 0)
         mx0, mx1, mz0, mz1 = wd.module_box('farmhouse')
         X, Z = wd.xz(mx0, mz0)
         self.assertEqual((X // 16, Z // 16), (168, -12))
-        sw, swd, _, _, mine = CK.assemble('a')
-        self.assertEqual(swd.xz(0, 0), (X, Z))                          # its own files: same place
-        sx, _, sz, _ = swd.module_box('farmhouse')
-        plain = lambda b: 'stone_bricks' if b.name.endswith('stone_bricks') else b.name   # noqa: E731
-        kit = {(p[0] - sx, p[1] - swd.g, p[2] - sz): plain(sw.blocks[p]) for p in mine
-               if sw.blocks[p].name != 'gravel'}
-        ward = {(p[0] - mx0, p[1] - wd.g, p[2] - mz0): plain(w.blocks[p]) for p in own['farmhouse']}
-        self.assertEqual(kit, ward)
+        names = {w.blocks[p].name for p in own['farmhouse']}
+        self.assertTrue({'pale_oak_planks', 'copper_golem', 'iron_door', 'white_bed'} <= names)
         self.assertEqual(min(p[1] for p in own['farmhouse']) - wd.g + wd.world()['walk_y'], 84)
         curtain = own['curtain']
         under = [(x, z) for x in range(mx0, mx1 + 1) for z in range(mz0, mz1 + 1)
@@ -1001,7 +931,8 @@ class TestChimneyFire(unittest.TestCase):
 
     def test_whole_ward(self):
         on, off = self._pair(lambda: Ward('v10_ward').assemble()[0])
-        self._check(on, off, 3)                       # the tall tower house's stack, the kitchen's and the lava house's vent
+        self._check(on, off, 1)                       # the tall tower house's stack (the kitchen's fire and the
+                                                      # lava house's vent are their Mason files' own)
 
     def test_short_tower_house_and_hall(self):
         from check_identity import spec_alone
@@ -1061,223 +992,6 @@ class TestChimneyFire(unittest.TestCase):
                 'waterlogged': 'false'}))
         doors = [p for p, b in w.blocks.items() if b.name.endswith('_trapdoor')]
         self.assertEqual(sorted(doors), sorted((x + dx, y, z + dz) for dx, dz in mc))
-
-class TestAnimalPens(unittest.TestCase):
-    """Option A animal pens (form animal_farm_pens) on the 1 x 3 west plot, checked in module-local cells."""
-
-    @classmethod
-    def setUpClass(cls):
-        import animal_pen_common as C
-        cls.C = C
-        cls.wd = Ward('v10_ward')
-        cls.w, cls.own, cls.infos, cls.blds = cls.wd.build(ids=['animal_farm'], pads=True)
-        cls.info = cls.infos['animal_farm']
-        cls.x0, _, cls.z0, _ = cls.wd.module_box('animal_farm')
-        cls.g = cls.wd.g
-
-    def at(self, x, y, z):
-        b = self.w.blocks.get((self.x0 + x, self.g + y, self.z0 + z))
-        return b.name if b else None
-
-    def mine(self):
-        return [(x - self.x0, y - self.g, z - self.z0) for x, y, z in self.own['animal_farm']]
-
-    def pen(self, key):
-        return [p for p in self.info['pens'] if p['key'] == key][0]
-
-    def test_inside_plot_and_usable_box(self):
-        ux0, ux1, uz0, uz1 = self.C.USABLE
-        for x, y, z in self.mine():
-            self.assertTrue(0 <= x <= 15 and 0 <= z <= 47, (x, y, z))
-            self.assertTrue(ux0 <= x <= ux1 and uz0 <= z <= uz1, (x, y, z))
-            self.assertTrue(-1 <= y <= 8, (x, y, z))
-
-    def test_border_clear_and_notch_empty(self):
-        for x in range(16):
-            for z in range(48):
-                if x in (0, 1, 14, 15) or z in (0, 1, 46, 47):
-                    for y in range(0, 9):
-                        self.assertIsNone(self.at(x, y, z), (x, y, z))
-        for x in range(self.C.NOTCH[0], self.C.NOTCH[1] + 1):
-            for z in range(self.C.NOTCH[2], self.C.NOTCH[3] + 1):
-                for y in range(-1, 9):
-                    self.assertNotIn((x, y, z), set(self.mine()))
-        self.assertEqual(self.infos['animal_farm']['notch'], self.C.NOTCH)
-
-    def test_airlocks(self):
-        gates = {g['cell']: g['axis'] for g in self.info['gates']}
-        self.assertEqual(len(self.info['vest']), 3)
-        for v in self.info['vest']:
-            (ox, oz), (ix, iz) = v['outer'], v['inner']
-            self.assertIn((ox, oz), gates)
-            self.assertIn((ix, iz), gates)
-            self.assertTrue(ox != ix and oz != iz, 'outer and inner gate are in line')
-            self.assertEqual(ox - 1, self.info['spur_x'])          # the outer gate opens onto the spur
-            self.assertEqual(len(v['cells']), 2)
-            self.assertIn((ox + 1, oz), [tuple(c) for c in v['cells']])
-        # no pen opens straight onto the keeper spur: every gate on the spur's side is an airlock's outer gate
-        outer = {tuple(v['outer']) for v in self.info['vest']}
-        for (x, z) in gates:
-            if x == self.info['spur_x'] + 1:
-                self.assertIn((x, z), outer)
-        for z in range(5, 44):                                   # and no pen floor touches the spur
-            self.assertIn(self.at(self.info['spur_x'] + 1, 0, z), ('oak_fence', 'oak_fence_gate'))
-        # the main gate has a second 2-wide gate behind it
-        for z in self.C.ENTRY_Z:
-            self.assertEqual(self.at(self.C.AIRLOCK_X, 0, z), 'oak_fence_gate')
-        for x in self.C.GATE_X:
-            self.assertEqual(self.at(x, 0, self.C.FENCE_N_Z), 'oak_fence_gate')
-
-    def test_cow_pen_one_trough_no_inner_fence(self):
-        x0, x1, z0, z1 = self.pen('cow')['box']
-        self.assertEqual((x1 - x0 + 1, z1 - z0 + 1), (9, 19))
-        cells = [(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)]
-        troughs = [c for c in cells if self.at(c[0], 0, c[1]) == 'water_cauldron']
-        self.assertEqual(len(troughs), 2)
-        self.assertEqual(abs(troughs[0][0] - troughs[1][0]) + abs(troughs[0][1] - troughs[1][1]), 1)
-        for x, z in cells:
-            if x0 <= x <= x0 + 2 and z0 <= z <= z0 + 1:        # the airlock vestibule in the corner
-                continue
-            for y in (0, 1):
-                self.assertNotIn(self.at(x, y, z), ('oak_fence', 'oak_fence_gate'), (x, y, z))
-        self.assertEqual([t for t in self.info['troughs'] if t[0] == 'cow'].__len__(), 2)
-        self.assertEqual(len({p['box'] for p in self.info['pens'] if p['key'] == 'cow'}), 1)
-
-    def test_floor_vs_animal_minimums(self):
-        counts = {'chicken': 12, 'sheep': 29, 'cow': 32}
-        for p in self.info['pens']:
-            x0, x1, z0, z1 = p['box']
-            floor = sum(1 for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)
-                        if self.at(x, -1, z) in ('grass_block', 'gravel', 'coarse_dirt')
-                        and self.at(x, 0, z) not in ('oak_fence', 'oak_fence_gate'))
-            self.assertEqual(p['n'], counts[p['key']])
-            self.assertGreaterEqual(floor / p['n'], self.C.SPECIES[p['key']]['min'], p['key'])
-            self.assertEqual(len(p['picks']), p['n'])
-            placed = [c for c in p['picks'] if self.at(c[0], 0, c[1]) == p['key']]
-            self.assertEqual(len(placed), p['n'])
-
-    def test_fences_single_oak(self):
-        gates = {g['cell'] for g in self.info['gates']}
-        self.assertTrue(self.info['fences'])
-        for x, z in set(self.info['fences']) - set(self.info['piers']):
-            self.assertEqual(self.at(x, 0, z), 'oak_fence', (x, z))
-            self.assertNotEqual(self.at(x, 1, z), 'oak_fence', (x, z))
-            self.assertNotEqual(self.at(x, 0, z), 'cobblestone_wall', (x, z))
-            self.assertNotEqual(self.at(x, -1, z), 'cobblestone_wall', (x, z))
-        for x, z in gates:
-            self.assertEqual(self.at(x, 0, z), 'oak_fence_gate')
-        self.assertEqual(self.infos['animal_farm']['footprint'], self.wd.usable_box('animal_farm'))
-
-    def test_coop_and_shade(self):
-        coop = self.info['coop']
-        x0, x1, z0, z1 = coop['box']
-        self.assertEqual({self.at(x, 0, z) for x, z in coop['stilts']}, {'oak_log'})
-        self.assertEqual([self.at(x, 0, z) for x, z in coop['nest']], ['hopper', 'chest', 'hopper'])
-        self.assertEqual(self.at(x0, coop['roof_y'], z0), 'spruce_stairs')
-        self.assertNotIn('deepslate', ''.join(b.name for b in self.w.blocks.values() if b.name.startswith('deepslate_tile')))
-        self.assertEqual(len(self.info['pergolas']), 2)
-        for pg in self.info['pergolas']:
-            px0, px1, pz0, pz1 = pg['box']
-            self.assertEqual([self.at(px0, y, pz0) for y in range(3)], ['oak_log'] * 3)
-            self.assertEqual(self.at(px0 + 1, pg['roof_y'], pz0 + 1), 'oak_slab')
-
-    def test_site_and_export_set(self):
-        import contextlib
-        import io
-        import tempfile
-        import animal_pen_export as AE
-        AE.check_site(self.wd)
-        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
-            res, res2, info, b, w = AE.export_all(self.wd, d)
-            names = set(os.listdir(d))
-            self.assertTrue({'animal_pen.litematic', 'animal_pen.nbt', 'animal_pen_viewer.html', 'animal_pen.obj',
-                             'animal_pen_placement.txt', 'README.md'} <= names)
-            m = res['model']
-            self.assertEqual(m.min, (2642, 92, -208))
-            self.assertEqual(dict(m.unmapped), {})
-            self.assertTrue(2640 <= m.min[0] and m.max[0] <= 2655 and -208 <= m.min[2] and m.max[2] <= -161)
-
-
-class TestEnchantStairs(unittest.TestCase):
-    """The short enchanting tower's stair options (variants short_switchback and
-    short_spiral, enchant_tower_stairs.py): walkable (rise <= 1, 2 rows of
-    headroom, turns on flat landings), the ladder gone, the enchanting ring
-    (15 shelves, the air gap) block for block as built, and the ladder
-    builds unchanged."""
-
-    @classmethod
-    def setUpClass(cls):
-        import enchant_tower_stairs as ES
-        cls.ES = ES
-        cls.wd = Ward('v10_ward')
-        cls.built = ES.Tower(cls.wd, 'short')
-
-    def test_options_walkable_and_ring_intact(self):
-        import contextlib
-        import io
-        for key, variant, name in self.ES.OPTIONS:
-            with self.subTest(key):
-                t = self.ES.Tower(self.wd, variant)
-                with contextlib.redirect_stdout(io.StringIO()):
-                    lines = self.ES.check(self.built, t, name)
-                self.assertIn('RESULT: PASS', lines)
-                self.assertFalse([p for p, b in t.w.blocks.items() if b.name == 'ladder'])
-                self.assertEqual(len(t.steps(0)) + len(t.steps(1)), 12)
-
-    def test_built_tower_keeps_its_ladder(self):
-        self.assertIsNotNone(self.built.loc['ladder'])
-        self.assertIsNone(self.built.stair)
-
-
-
-class TestThemes(unittest.TestCase):
-    """castlekit.themes: Mason themes read into castlekit roles, and material swaps."""
-
-    def test_seaside_theme_gives_the_roles(self):
-        from castlekit import themes
-        o = themes.look('seaside', {'feature': 'white_concrete'})
-        r = o['roles']
-        self.assertEqual((r['wall'], r['base'], r['roof'], r['roof_stairs'], r['floor'], r['door']),
-                         ('light_blue_terracotta', 'smooth_stone', 'spruce_planks', 'spruce_stairs',
-                          'birch_planks', 'pale_oak_door'))
-        a, b = o['accent_families']['style_a'], o['accent_families']['style_b']
-        self.assertEqual((a['full'], a['stairs'], a['slab']), ('white_concrete', 'quartz_stairs', 'quartz_slab'))
-        self.assertEqual((b['full'], b['stairs']), ('quartz_block', 'quartz_stairs'))
-        self.assertEqual(o['weathering'], {'mix': [['light_blue_terracotta', 1.0]]})
-
-    def test_swap_maps_stairs_slabs_and_wood_family(self):
-        from castlekit import themes
-        m = themes.swap_map({'spruce_planks': 'pale_oak_planks'})
-        for k, v in (('spruce_planks', 'pale_oak_planks'), ('spruce_stairs', 'pale_oak_stairs'),
-                     ('spruce_slab', 'pale_oak_slab'), ('spruce_fence', 'pale_oak_fence'),
-                     ('spruce_door', 'pale_oak_door'), ('spruce_trapdoor', 'pale_oak_trapdoor')):
-            self.assertEqual(m[k], v)
-        self.assertEqual(themes.swap_map({'white_concrete': 'quartz_block'}),
-                         {'white_concrete': 'quartz_block'})   # concrete has no stairs or slabs
-
-    def test_swap_reaches_roof_quoins_and_extras(self):
-        from castlekit import themes
-        o = themes.look('seaside', {'feature': 'white_concrete'},
-                        swaps={'white_concrete': 'pale_oak_planks', 'spruce_planks': 'dark_oak_planks'})
-        a = o['accent_families']['style_a']
-        self.assertEqual((a['full'], a['stairs'], a['slab']),
-                         ('pale_oak_planks', 'pale_oak_stairs', 'pale_oak_slab'))
-        self.assertEqual(o['roles']['feature'], 'pale_oak_planks')
-        self.assertEqual((o['roles']['roof'], o['roles']['roof_stairs']), ('dark_oak_planks', 'dark_oak_stairs'))
-
-    def test_swap_needs_real_blocks(self):
-        from castlekit import themes
-        with self.assertRaises(KeyError):
-            themes.swap_map({'white_concrete': 'pale_oak'})
-
-    def test_tower_looks_read_from_themes(self):
-        import tall_tower_house_styles as S
-        for s in S.STYLES:
-            with self.subTest(s['key']):
-                o = S.style_overrides(s)
-                self.assertIn('wall', o['roles'])
-                self.assertTrue(o['accent_families']['style_a']['stairs'])
-                self.assertTrue(o['accent_families']['style_b']['slab'])
 
 
 if __name__ == '__main__':

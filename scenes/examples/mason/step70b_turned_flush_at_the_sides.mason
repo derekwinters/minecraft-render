@@ -1,0 +1,10 @@
+# Step 70b: the step 70 house with its ridge turned front to back and
+# flush at the sides ('ridge front to back, flush at the sides'): now
+# the eaves are on the side walls, in line with them, and the gables
+# over the front and back stand a block out, as the greymantle
+# butcher's shop roof. The sides are the box's, whichever way the ridge
+# runs.
+site: 1x1 chunks
+box: 7 wide, 5 deep, 4 tall
+walls: stone bricks
+roof: gable, oak, ridge front to back, flush at the sides

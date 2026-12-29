@@ -1,0 +1,28 @@
+# Step 132: bands at every set-back (walls: {..., set-back bands:
+# [polished diorite, deepslate bricks], plinth: yes}): the step 129 house
+# in three tiers, each set-back floor's two rows round the tier under it a
+# row of polished diorite under a row of deepslate bricks, and a row of
+# deepslate bricks round the tier above in its lowest row, the plinth on
+# the walk; the floor under the roof banded too, as the greymantle ward
+# keep's string courses and deck edges. It says what the line 'walls:
+# stone bricks, cobblestone at the foot, 3 thick, panels recessed 1
+# between pilasters 3 wide, polished diorite then deepslate brick band at
+# every set-back, with a plinth' says.
+site: 2x2 chunks
+buildings:
+  - name: house
+    box: {wide: 19, deep: 19, tall: 5}
+    at: {left: 6, front: 6}
+    storeys: {count: 3, set back: 2 every storey}
+    walls:
+      block: stone bricks
+      foot: cobblestone
+      thick: 3
+      pilasters: 3
+      recessed: 1
+      set-back bands: [polished diorite, deepslate bricks]
+      plinth: yes
+    floor: stone bricks, spruce upstairs, 2 thick, stone bricks under the roof
+    door: {wall: front, wide: 2, arched: yes}
+    windows: {front: [5, 12], back: [5, 12], each side: [5, 12], wide: 2, tall: 3, arched: yes}
+    roof: flat, stone bricks, parapet, crenellated

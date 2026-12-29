@@ -1,0 +1,50 @@
+# Ward 1's gatehouse in Mason: the twin-tower gatehouse in the front
+# curtain on the gate plot (2, 0), with the railed top of the Dec 2026
+# wall design. Ward 1 stamps it in the curtain's gap (wards/v10_ward.json,
+# "mason" on the gatehouse). A body 12 wide and 7 deep, 2 storeys (12
+# rows, floors 2 thick under g + 7 and g + 12, its top a flat stone-brick
+# deck), its front a block out of the wall's field face; a tower 3 wide
+# at each front corner, 2 out in front of it, a storey taller; the 4 x 4
+# passage through the middle, an arch of polished diorite on both faces,
+# a raised portcullis behind its front; windows over the jambs and
+# banners over the arch upstairs; the walk coming in through both side
+# walls at g + 7; on the body and both towers a stone parapet on polished
+# diorite corbels and the deepslate rail with tall lantern posts at the
+# corners. Sources: the form's measurements (buildings/gatehouse.json:
+# width 12, depth 7, front -1, storeys 2, tower_width 3, tower_project 3,
+# tower_up_storeys 1, opening_width 4, opening_height storey_clear 4,
+# top "railed"); the style's storey (6 rows: floor_slab 2, storey_clear
+# 4), windows (window_up 1, window_h 2) and walk (walk_rows 1..2, at
+# g + 7). The site is the gate plot's columns, design x 56..71, from
+# design z 16; y 0 the ward's ground g (Y 93). The ward weathers it.
+theme: greymantle
+site: 1x1 chunks                     # design x 56..71, z 16..31
+
+buildings:
+  - name: house
+    at: {left: 2, front: 5}          # the body, design x 58..69, z 21..27
+    gatehouse:
+      wide: 12
+      deep: 7
+      tall: 12                       # 2 storeys of 6; the deck on its top row
+      floors at: [7, 12]             # the slab rows 5..6 and 10..11
+      towers: {wide: 3, out: 2, tall: 18}   # tower_project 3 from the field face, the body 1 out; a storey taller
+      tower slits: {tall: 2, rows: [1, 8, 13]}   # a storey each: floor levels 0, 7, 12, window_up 1
+      walk doors: {wide: 2, row: 7, from the front: 2}   # walk_rows 1..2 behind the field face
+      windows: {tall: 2, row: 8}     # storey 2's windows over the jambs
+      banners: {colour: red, row: 10}
+      railed: polished diorite
+      rail: deepslate brick wall
+      posts: deepslate bricks
+      foundation: cobblestone
+    walls: {foot: cobblestone, weathered: no}   # the ward weathers it
+    floor: {block: stone bricks, thick: 2}
+    passage:
+      wide: 4
+      tall: 4
+      voussoirs: polished diorite
+      keystones: chiseled stone bricks
+      springers: deepslate bricks
+      teeth: iron bars
+      portcullis: yes
+      torches: both

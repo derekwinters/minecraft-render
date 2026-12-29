@@ -1,0 +1,2 @@
+# Every standard view, every close-up, and every storey's plan and cutaway.
+views = ["all", "plans", "cutaway", "cutaways"]
