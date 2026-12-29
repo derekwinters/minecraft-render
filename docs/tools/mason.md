@@ -11480,3 +11480,77 @@ gone. The words it took:
 | `ship things:` labelled groups | yes | The labels name the rooms in the materials list. |
 | the ship alone in the main file, the dock in a variant | yes | The 3D files are the ship alone, to paste into the dock's; only the berth picture needs the dock. |
 | the materials list's first line titled with the file's title | yes | The Python's said "Option G1"; the options are gone. |
+
+### Greymantle 117: switch-over batch 17, ward 1's enchanting tower and open plot
+
+Ward 1's last two plots built by the castle kit are stamped from Mason
+(the placements' "mason" in `wards/v10_ward.json`). The enchanting tower
+plot stamps the module's own file, `enchanting-tower/enchant_tower.mason.yaml`:
+the short tower of three storeys with the winding wall stair, 35 rows to
+the finial, 1,642 blocks in the ward, in place of the kit's four-storey
+tower with its ladder (45 rows, 1,995 blocks), which the module had
+already left behind. The free plot (2, 1) stamps
+`open-plot/open_plot.mason.yaml`: 30 blocks, the kit's staked open plot
+block for block, states too. Every other block of the ward is the same.
+The ward-only scene of the old tower (`enchant_tower_spec.py`, not on the
+site) is gone; the kit's tower form stays for the reference ward
+(`wards/v10_vision.json`) the identity checks rebuild. The word it took:
+
+- `stakes:` (a yard's): a post at each corner of a square and a mark in the
+  ground's row on every other block of its edge.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| the module's tower in the ward, not the kit's taller one | yes | The ward stamps the module as it is designed; the four-storey tower was only the kit's. |
+| `stakes:`, not 22 `blocks:` lines | yes | The marks follow one rule round the edge; a line each would hide it. |
+
+### Greymantle 118: switch-over batch 17, the gatehouse's curtain stubs
+
+The view-only curtain stubs either side of a building on the front wall
+(the gatehouse pictures and `gatehouse_with_curtain.*`) are stamped from
+`gatehouse_curtain_stub.mason.yaml`, the plain wall as the kit first laid
+it, its walk at g + 6, and beside the plain arch, a wall 7 tall, from
+`gatehouse_curtain_stub_walk7.variant.toml`, its walk at g + 7: 378 and
+426 blocks, the kit's by family, the 12 coping slabs saying `half: bottom`,
+the game's default (the 3D files are byte for byte the same). Every block
+of the gatehouse pictures is now a Mason file's.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| a variant for the stub beside the plain arch | yes | The kit's stubs took the walk of the build before them; the plain arch's picture drew them 7 tall, level with the arch's wall, the others 6. |
+| `half: bottom` on the coping slabs | yes | Mason says a slab's half; it is the game's default, the same block in game. |
+
+### Greymantle 119: switch-over batch 17, the rings built against ward 1
+
+Järngård's logging ward 2 and the mini gate's staked ward 2 share a side
+with ward 1, so their rings are three-sided: their curtains and towers are
+now stamped from `jarngard/ward2/ward2_curtain.mason.yaml` and
+`mini-gate/mini_gate_ward2_curtain.mason.yaml`, ward 1's railed ring round
+their plots. Each file draws the ring whole, ward 1's side and corner
+towers too, so its runs end where they meet them; the ward leaves out
+everything on ward 1's footprint when it stamps it. 7,025 and 5,777 blocks,
+the kit's block for block, states and owners too, and the whole ward 2 and
+mini gate context worlds are unchanged. The castle kit's ward took two
+keys for it: `ring_at` (the file's site corner in the design frame) and
+`ring_shared` (another ward's boxes, left out).
+
+| Wording | Kept? | Why |
+|---|---|---|
+| the shared side drawn and left out, not a ring open on one side | yes | Where a run meets the other ward's tower is the tower's box; drawing it places the run's ends, posts and buttresses as the kit did. |
+
+What stays Python after this batch:
+
+- The **standard chunk vault** (`vault/standard_vault.py`, `vault_kit.py`,
+  `vault_fit.py`): its pictures are composed sheets of seven core options,
+  eight turns, thirteen copper slots and a worked farmhouse example, and
+  its kit (`vault_fit.py`) fits the vaults under the Dyehouse and the Kiln
+  house, which are switched on their own; it stays until one vault word
+  serves all three.
+- The **dye ward's ring**: the earlier ring (the `buttressed_wallrail`
+  face, plain corner towers in two colourways and the roofed gatehouse)
+  has no Mason file yet.
+- The **plot pads and lanes** of every ward, and ward 2's ground, plot
+  fences and groves (the trees grown by `farm_kit.py`): ground and
+  planting, not buildings.
+- `vision.py` keeps only its builder, the reference the castle kit's
+  identity checks rebuild; its pictures and the ward on a hill are gone.
