@@ -86,8 +86,11 @@ file into YAML. These pages lead with YAML.
 ## Where Mason buildings appear on this site
 
 A Mason building is listed in its style's `style.toml` like any scene,
-so its renders and downloads appear on the style's page. The greymantle
-Mason buildings are on the [Greymantle](../styles/greymantle/index.md)
-page, each beside the Python building it was written from, and the
+so its renders and downloads appear on the style's page. A module built
+from a Mason file also shows the file itself on its module page, under
+*Mason source*, read from the repository each time the site is built (see
+[Module page layout](../tools/module-page.md)). The greymantle Mason
+buildings are on the [Greymantle](../styles/greymantle/index.md) page,
+and the [examples](examples.md) link to each one's module page; the
 language ladder, one step a feature, is on the
 [Examples](../styles/examples/index.md) page.
