@@ -38,6 +38,7 @@ from .tiers import read_tiers
 from .flights import read_flight
 from .hearth import read_hearth
 from .animal_pens import read_animal_pen, read_animal_pens, read_service_spot
+from .tower_house import read_chimney_stack, read_switchback, read_tower_house, read_turrets
 from .hut import read_hand_cart, read_hut, read_log_yard, read_log_stacks, read_sawbuck
 from .storage_cellar import read_cellar as read_storage_cellar, read_chest_run as read_cellar_run
 from .vault_workshop import read_bank, read_copper, read_vault as read_golem_vault, read_workshop
@@ -145,6 +146,10 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'furnace bank': read_bank,
     'golem vault': read_golem_vault,
     'copper chest': read_copper,
+    'tower house': read_tower_house,
+    'corner turrets': read_turrets,
+    'chimney stack': read_chimney_stack,
+    'switchback stair': read_switchback,
     'hut': read_hut,
     'log yard': read_log_yard,
     'log stacks': read_log_stacks,

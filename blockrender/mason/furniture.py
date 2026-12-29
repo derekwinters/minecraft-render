@@ -140,6 +140,7 @@ class Thing:
     high: int = 1
     standing: bool = False        # a lantern on the floor, not hanging
     lit: bool = False
+    open: bool = False            # a trapdoor (a door, a fence gate) standing open
     base: str = ''                # an oven's bottom row's block, beside its mouth; '' for its own
     topped: list = field(default_factory=list)
     times: int = 1                # the thing again and again along a row ('5 times, 8 apart')
@@ -265,6 +266,8 @@ def read_furniture(src, n, value):
             got['upside'] = True
         elif p == 'lit':
             got['lit'] = True
+        elif p == 'open':
+            got['open'] = True
         elif p in ('full of water', 'filled with water'):
             got['full'] = True
         elif m := re.fullmatch(r'water (\d+)(?: blocks?)? deep', p):
@@ -664,6 +667,10 @@ def thing_cells(w, t, x, y, z, key, fail):
         if t.block != 'cauldron':
             fail(key, f"'full of water' fills a cauldron, not {t.block.replace('_', ' ')}")
         props.update(level=3, fill='water')
+    if t.open:
+        if not t.block.endswith(('_trapdoor', '_door', '_fence_gate')):
+            fail(key, f"'open' opens a trapdoor, a door or a fence gate, not {t.block.replace('_', ' ')}")
+        props['open'] = True
     if t.lit:
         if t.block not in LIT and not t.block.endswith('candle'):
             fail(key, f"'lit' lights a smoker, a furnace, a campfire or a candle, not {t.block.replace('_', ' ')}")

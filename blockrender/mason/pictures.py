@@ -301,12 +301,18 @@ def site_labels(b):
 BRIEF = re.compile(r', (?:\d|facing |lying |on |going |lit\b)')
 
 
-def brief(labs):
+def brief(labs, keep=()):
     """The labels cut to what each thing is ('things: campfire' for the
     whole line), one per thing, so a plan or cut names what it shows
-    without a column of placings; the full lines are on the standard views."""
+    without a column of placings; the full lines are on the standard views.
+    A text in `keep` (a sidecar's own label) stays as it is written."""
     out, seen = [], set()
     for lb in labs:
+        if lb.text in keep:
+            if lb.text not in seen:
+                seen.add(lb.text)
+                out.append(lb)
+            continue
         if not re.match(r'[\w ]+: ', lb.text):        # the rest of a long label split_long broke
             continue
         text = BRIEF.split(lb.text, 1)[0].rstrip(',')
@@ -319,10 +325,11 @@ def brief(labs):
     return out
 
 
-def ordered(labs, camera):
-    """The labels, cut short (brief), top to bottom as the camera sees their
-    points, each on its side of the picture, so leaders don't cross."""
-    labs = brief(labs)
+def ordered(labs, camera, keep=()):
+    """The labels, cut short (brief; but the texts in `keep`), top to bottom
+    as the camera sees their points, each on its side of the picture, so
+    leaders don't cross."""
+    labs = brief(labs, keep)
     kind, corner = camera
     flat = {'top': (0, 2), 'front': (0, 1), 'back': (0, 1), 'left': (1, 2), 'right': (1, 2)}
     if kind == 'ortho':                               # things one behind another, as one label
@@ -514,11 +521,12 @@ def cut_views(b, s, title, only):
         clip = {axis: tuple(None if v == '' else v for v in span) for axis, span in cut.get('clip', {}).items()}
         labs = within(furniture_labels(b) + site_labels(b), clip) if cut.get('labels', True) else []
         opts = {'clip': clip} if clip else {}
-        if cut.get('away'):                           # a box taken away, like a quarter of a tower
-            span = {axis: tuple(None if v == '' else v for v in cut['away'].get(axis, ('', '')))
-                    for axis in 'xyz'}
+        away = cut.get('away') or []                  # a box taken away, like a quarter of a tower (or a list of boxes)
+        for box in ([away] if isinstance(away, dict) else away):
+            span = {axis: tuple(None if v == '' else v for v in box.get(axis, ('', ''))) for axis in 'xyz'}
             inside = lambda v, lo_hi: (lo_hi[0] is None or v >= lo_hi[0]) and (lo_hi[1] is None or v <= lo_hi[1])   # noqa: E731
-            opts['drop'] = {p for p in b.world.blocks if all(inside(v, span[a]) for v, a in zip(p, 'xyz'))}
+            opts['drop'] = opts.get('drop', set()) | {p for p in b.world.blocks
+                                                      if all(inside(v, span[a]) for v, a in zip(p, 'xyz'))}
             labs = [lb for lb in labs if not all(inside(v, span[a]) for v, a in zip(lb.at, 'xyz'))]
         if cut.get('walls_away'):                     # the walls on those sides of the middle taken away
             gone = walls_on(b, cut['walls_away'])
@@ -528,8 +536,11 @@ def cut_views(b, s, title, only):
             opts['scale'] = cut['scale']
         if cut.get('yaw') and kind == 'iso':          # an iso turned off the corner's 45 degrees
             opts['yaw'] = cut['yaw']
+        if cut.get('pitch') and kind == 'iso':        # an iso looking down more (or less) steeply
+            opts['pitch'] = cut['pitch']
         out.append(View(name, (kind, corner), f"{title}: {cut.get('title', name.replace('_', ' '))}",
-                        ordered(only(labs, name, own=True), (kind, corner)), opts,
+                        ordered(only(labs, name, own=True), (kind, corner),
+                                {lb['text'] for lb in s.labels if name in lb.get('views', ['iso'])}), opts,
                         standard=False, by_name=True))
     return out
 
@@ -943,9 +954,10 @@ def draw(b, v, path, layout=None):
     if opts.get('drop'):                              # blocks a cut would leave floating (cut_strays)
         world = without(world, opts.pop('drop'))
     opts.pop('drop', None)
-    yaw = opts.pop('yaw', None)
+    yaw, pitch = opts.pop('yaw', None), opts.pop('pitch', None)
     if kind == 'iso':
-        cam, opts['style'] = (iso(corner, yaw=yaw) if yaw else iso(corner)), Style(ao=0.3)
+        turn = dict(({'yaw': yaw} if yaw else {}), **({'pitch': pitch} if pitch else {}))
+        cam, opts['style'] = iso(corner, **turn), Style(ao=0.3)
     else:
         cam, opts['ruler'], opts['grid'] = ortho(corner), True, True
     render(world, cam, path, title=v.title, labels=labs, min_long_side=long_side(world, v, labs), layout=layout,

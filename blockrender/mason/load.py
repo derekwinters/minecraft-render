@@ -49,7 +49,7 @@ YAMLS = ('.mason.yaml', '.mason.yml')
 KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'iso', 'scale', 'front_scale', 'top_scale', 'labels', 'compare',
         'placement', 'match', 'files', 'cuts', 'sheets'}
 COMPARE_KEYS = {'python', 'mason', 'label', 'mine', 'title', 'camera', 'gap', 'underground'}
-CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale', 'away', 'walls_away', 'yaw'}
+CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale', 'away', 'walls_away', 'yaw', 'pitch'}
 SHEET_KEYS = {'views', 'title', 'captions'}
 SIDES = ('front', 'back', 'left', 'right')
 CAMERAS = ('iso front-left', 'iso front-right', 'iso back-left', 'iso back-right', 'ortho front', 'ortho back',
@@ -124,7 +124,7 @@ class Settings:
     labels: list = field(default_factory=list)   # extra labels: {text, at, side, views}
     compare: dict | None = None # {python: 'file.py:function' or mason: 'other.mason', label, mine, title, camera, gap, underground}
     files: dict = field(default_factory=dict)   # {view: output stem}: out/<stem>.png in place of out/<name>_<view>.png
-    cuts: dict = field(default_factory=dict)    # {view: {camera, clip, away, walls_away, title, labels, yaw}}: views of the file's own
+    cuts: dict = field(default_factory=dict)    # {view: {camera, clip, away, walls_away, title, labels, yaw, pitch}}: views of the file's own
     sheets: dict = field(default_factory=dict)  # {view: {views, title, captions}}: views side by side in one picture
     placement: dict = field(default_factory=dict)   # {offset: [x, y, z], rotate: 0..3, mirror_x, note, earth, ground, box, cut}
     sidecars: list = field(default_factory=list)    # the TOML files read, nearest last
@@ -173,7 +173,11 @@ def _read(path):
                              f"clip = {{x = [lo, hi], ...}}, title and labels"
                              + (f'; unknown key {bad[0]!r}' if bad else ''))
         for key in ('clip', 'away'):
-            for axis, span in cut.get(key, {}).items():
+            boxes = cut.get(key, {})
+            if key == 'away' and isinstance(boxes, list):   # several boxes taken away
+                boxes = {f'{a}{i}': span for i, bx in enumerate(boxes) for a, span in bx.items()}
+            for axis, span in boxes.items():
+                axis = axis[0] if key == 'away' and isinstance(cut.get(key), list) else axis
                 if axis not in ('x', 'y', 'z') or len(span) != 2:
                     raise MasonError(f"{path}: a cut's {key} is {{x = [lo, hi], y = [lo, hi], z = [lo, hi]}}, "
                                      f"each end a number or '' for none")
