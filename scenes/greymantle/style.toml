@@ -26,7 +26,7 @@ id = "gatehouse"
 title = "Gatehouse"
 summary = "Twin-tower gatehouse in the front curtain, centred on the gate plot (2, 0), with ward 1's railed top (Dec 2026): no roof, the body's top a flat stone-brick deck, a stone parapet on diorite corbels and the deepslate rail with tall lantern posts at the corners, on the body and both towers; the walk enters at g + 7. Written in Mason (gatehouse.mason.yaml), which ward 1 builds on its gate plot."
 scene = ["gatehouse_spec.py", { path = "spec_export.py", args = ["gatehouse"] }]
-mason = ["gatehouse.mason.yaml", "gatehouse_curtain_stub.mason.yaml", "gatehouse_curtain_stub_walk7.variant.toml"]   # the module page shows them; gatehouse_spec.py builds from them (the curtain stubs beside it in the views)
+mason = ["gatehouse.mason.yaml", "gatehouse_curtain_stub.mason.yaml", "gatehouse_curtain_stub_walk7.variant.toml", "gatehouse_roofed.mason.yaml"]   # the module page shows them; gatehouse_spec.py builds from them (the curtain stubs beside it in the views); the roofed gatehouse is the dye ward's (Järngård)
 outputs = [
   { glob = "out/gatehouse_spec_iso.png", caption = "Field side" },
   { glob = "out/gatehouse_spec_iso_ward.png", caption = "Ward side" },

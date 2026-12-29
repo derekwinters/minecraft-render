@@ -59,7 +59,7 @@ def main():
     dye, kiln = cl['Dyehouse'], cl['Kiln house']
     under = {'y': (g - 2, None)}
     note = (f'PROPOSAL, not placed in the world yet. 3 x 4 plots of 16 x 16 (x 0..47, z 0..63), walking level Y 93; '
-            f'curtain, corner towers and gatehouse from ward 1\'s kits.\n'
+            f'curtain, corner towers and gatehouse: ward 1\'s earlier ring, from Mason files.\n'
             f'Rule (USER): buildings keep {K.WALL_CLEARANCE}+ open blocks to the curtain and towers. '
             f'Dyehouse x {dye["box"][0] + 1}..{dye["box"][1]}, z {dye["box"][2] + 1}..{dye["box"][3]} (gap {dye["gap"]}; banners overhang 1); '
             f'Kiln house x {kiln["box"][0]}..{kiln["box"][1]}, z {kiln["box"][2]}..{kiln["box"][3]} (gap {kiln["gap"]}); '
