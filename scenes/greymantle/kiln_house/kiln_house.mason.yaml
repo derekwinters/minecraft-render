@@ -1,0 +1,83 @@
+# The Kiln house of Färgargården, the dye ward of Järngård: a 10 x 8 stone
+# kiln room on the back-east corner plot (2, 3), 2 open blocks clear of
+# both curtains and the corner tower, over the standard chunk vault of its
+# plot (turned so its stair comes up in the kiln room). Two furnaces
+# against the back wall under a brick chimney breast and stack, each with
+# a hopper above (the items to smelt) and one on its outer side (the
+# fuel), loaded and emptied by hand; barrel stacks for the glazed
+# terracotta, the two terracotta the vault cannot take and the raw stock;
+# 4 deposit barrels feeding the vault's copper chests.
+# The site is the plot's chunk (ward x 32..47, z 48..63); every place
+# below is the house's own: x from its west wall (ward x 34), z from its
+# north wall (ward z 50), y the row over the walking level (Y 93).
+# Sources: two furnaces with a hopper above and one beside each, the
+# cellar as the plot's full chunk, the 2-block clearance rule and walking
+# level Y 93 (stated by the user); the vault is the standard chunk vault;
+# every other number an estimate (a proposal).
+theme: greymantle
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    vault house:
+      wide: 10                       # usable 12 less the 2 clear to the east curtain
+      deep: 8                        # 2 clear of the corner tower's north face
+      tall: 7                        # one tall storey, Y 93..99
+      ridge: left to right
+      band row: 6
+      corner: {x: 2, z: 2}
+      level: 93
+      walls: stone bricks
+      base: cobblestone
+      band: polished andesite
+      quoins: chiseled stone bricks
+      roof: deepslate tiles          # flush with the walls: no eave into the gap
+      floor: smooth stone
+      weathered: [70 stone bricks, 18 cracked stone bricks, 12 mossy stone bricks]
+      salt: kit
+    chunk vault:
+      - corner: {x: -2, z: -2}         # x and z swapped: its stair climbs east along the front ring
+        turned: swap
+    vault ground:
+      yard: {block: grass block, from: 0 0, to: 13 13}
+      lanes: gravel
+      under the wall: [x 12, z 12, 9 9]   # the east and back curtains and the corner tower stand on the vault
+      sealed: [x 13, z 13]           # the outer hall rows under the curtains, 1-thick walls
+      seal: stone bricks
+    house doors:
+      block: dark oak door
+      front: {wide: 2, at: 2}
+    house windows:
+      block: glass pane
+      rows: {tall: 2, row: 1}
+      front: [5, 7]
+      left: [6]
+      right: [3]
+    gable windows: {block: iron bars, at: [3, 4]}   # vents in both gables
+    house things:
+      - label: "Furnaces: two, a hopper above and beside each"
+        things: [furnace facing -z at 4 0 6 to 5 0 6, hopper facing -y at 4 1 6 to 5 1 6, hopper facing +x at 3 0 6, hopper facing -x at 6 0 6]
+      - label: "Chimney: brick breast, smoke hood, stack"
+        things: [bricks at 4 2 6 to 5 3 6, stone brick stairs facing +z top at 4 4 5 to 5 4 5, stone bricks at 4 4 6 to 5 6 7, bricks at 4 7 6 to 5 13 7, stone brick slab at 4 14 6 to 5 14 7]
+      - label: "Kiln room: stair rail, crafting table, lanterns"
+        things: [stone brick wall at 4 0 1 then 5 0 2 then 6 0 2, crafting table at 8 0 4, lantern hanging at 3 6 3 then 6 6 3]
+      - label: "Grass round the house, path to the door"
+        things: [grass block at -1 -1 -1 to 11 -1 -1, grass block at -1 -1 0 to -1 -1 8, grass block at 10 -1 0 to 11 -1 8, grass block at 0 -1 8 to 9 -1 8, dirt path at 2 -1 -1 to 3 -1 -1]
+    storage stacks:
+      # the 16 glazed terracotta 4 high on the west wall, white .. pink front to back
+      - block: barrel
+        high: {high: 4, row: 0}
+        columns: [+x at 1 1 then 1 2 then 1 3 then 1 4]
+      # magenta and pink terracotta, the 2 the vault cannot take, beside the fuel hopper
+      - block: barrel
+        high: {high: 2, row: 0}
+        columns: [-z at 2 6]
+      # raw stock on the east wall: sand, red sand, clay; clear glass, plain terracotta, fuel
+      - block: barrel
+        high: {high: 3, row: 0}
+        columns: [-x at 8 5 then 8 6]
+    deposit feed:
+      - {vault: 1, slot: 13, barrel: 7 2}              # at the stair top, straight down
+      - {vault: 1, slot: 5, barrel: 0 5, line: [0 -1 5, 0 -1 7, 0 -2 7]}             # under the west wall
+      - {vault: 1, slot: 3, barrel: 9 1, line: [9 -1 1, 9 -1 7, 9 -2 7, 11 -2 7]}    # under the east wall, into the ring
+      - {vault: 1, slot: 1, barrel: 1 7, line: [1 -1 7, 1 -2 7, 1 -2 11, 4 -2 11]}   # back wall, across the ceiling

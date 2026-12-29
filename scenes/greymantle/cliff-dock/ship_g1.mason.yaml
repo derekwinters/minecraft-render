@@ -1,0 +1,85 @@
+# The ship at the cliff dock's crane berth: a caravel, 26 x 7 in dark oak,
+# with a two-tier aftcastle, a forecastle and a bowsprit, one mast with a
+# 9 x 15 skull-and-crossbones sail and a black banner at the masthead,
+# decorated inside (the captain's cabin and the navigation room) and on
+# deck. This file is the ship alone, as its 3D files paste it into the
+# cliff dock's (in the dock's coordinates, so it lands at the crane berth);
+# ship_g1_berth.variant.toml moors it at the dock. Places along the ship:
+# u from the stern, h up from the water, v across (+ the dock side). In
+# game the stern is on x 21, the centreline on z -8, one block of water
+# off the walkway; the water's surface is Y 63. Sources: the pirate-flag
+# sail, the black banner and the dark oak hull and posts (stated by the
+# user); every other number an estimate (a proposal).
+theme: greymantle
+site: 66x29 blocks                   # in-game x -14..51, z -16..12: the cliff dock and its water run on west
+
+buildings:
+  - name: house
+    ship:
+      long: 26
+      beam: 7
+      draught: 3
+      deck: 1
+      gunwale: 2
+      bow: 8                         # the bow tapers over 8 rows, bluff
+      bow power: 0.6
+      stern: 3                       # to a 5-wide transom over 3 rows
+      transom: 5
+      stern power: 1
+      stern rake: 0
+      bilge: [0, 1, 2]
+      hull: dark oak planks          # USER: dark oak, not mangrove
+      deck planks: oak planks
+      wale: {block: pale oak planks, row: 0}
+      stern at: {x: 21, z: -8}
+      bow to: west
+      corner: {x: -14, y: 63, z: -16}
+    ship castle:
+      - from: {from: 0, to: 6}         # the aftcastle: the captain's cabin under the quarterdeck
+        row: 2
+        rows: 3
+        walls: pale oak planks
+        floor: oak planks
+        rail: oak fence
+        posts: dark oak log          # USER: dark oak posts
+        windows: [0 2 -1, 0 2 1, 3 2 -3, 3 2 3, 5 2 -3, 5 2 3]
+      - from: {from: 0, to: 3}         # its second tier: the navigation room under the poop deck
+        row: 5
+        rows: 3
+        walls: pale oak planks
+        floor: oak planks
+        rail: oak fence
+        posts: dark oak log
+        windows: [0 5 -1, 0 5 1, 2 5 -3, 2 5 3]
+      - from: {from: 22, to: 25}       # the forecastle
+        row: 2
+        rows: 3
+        walls: pale oak planks
+        floor: oak planks
+        rail: oak fence
+        posts: dark oak log
+    ship doors: {block: oak door, at: [6 2 -u, 3 5 -u, 22 2 +u]}
+    hold ports: {block: polished blackstone, at: [9, 12, 16, 19], row: 0}
+    bowsprit: {long: 2, row: 4, block: stripped oak log}
+    stern lanterns: {row: 9, across: 2}
+    rudder:
+      rows: {from: -2, to: 2}
+      block: dark oak planks
+    gangway: {at: 14, wood: oak}           # in the rail gap under the hoist (x 7)
+    mast:                            # x 9, beside the hoist arm
+      at: 12
+      rows: {from: 2, to: 20}
+      block: stripped oak log
+    pattern sail:                    # USER: an original skull and crossbones, w white, b black, top row first
+      bottom: 4
+      yard: stripped oak log
+      inks: [white wool w, black wool b]
+      pattern: [bbbbbbbbb, bbwwwwwbb, bwwwwwwwb, bwbbwbbwb, bwbbwbbwb, bwwwbwwwb, bbwwwwwbb, bbwbwbwbb, bbbbbbbbb, wwbbbbbww, bwwbbbwwb, bbbwwwbbb, bwwbbbwwb, wwbbbbbww, bbbbbbbbb]
+    pennant: {block: black banner, row: 20, side: water}   # USER: a black banner at the masthead
+    ship things:
+      - label: Lower room (captain's cabin)
+        things: [red bed facing +v at 1 2 0, chest facing +u at 1 2 -1, bookshelf at 2 2 -2, lantern at 2 3 -2, bookshelf at 2 2 2, dark oak slab top at 3 2 -1, dark oak slab top at 4 2 -1, candle x2 at 3 3 -1, lantern hanging at 4 3 -1, oak stairs facing -v at 3 2 -2, oak stairs facing -v at 4 2 -2, lectern facing +v at 5 2 -2, barrel at 3 2 2, chest facing -v at 4 2 2, barrel at 5 2 2, blue carpet at 2 2 0, blue carpet at 3 2 0, blue carpet at 4 2 0, blue carpet at 5 2 0]
+      - label: Upper room (navigation room)
+        things: [cartography table at 1 5 0, candle x1 at 1 6 0, chest facing +u at 1 5 -1, barrel at 1 5 1, lectern facing +v at 2 5 -1, blue carpet at 2 5 1, blue carpet at 2 5 0, barrel at 2 5 2, lantern at 2 6 2, barrel at 2 5 -2]
+      - label: Decks (main deck, quarterdeck, forecastle)
+        things: [oak fence at 5 5 0, dark oak trapdoor facing +u open at 5 6 0, barrel at 8 2 -2, barrel at 8 3 -2, chest facing +v at 9 2 -2, barrel at 8 2 2, barrel at 9 2 2, chest facing +v at 11 2 -2, anvil along v at 16 2 -2, anvil along v at 16 2 2, barrel at 19 2 -2, chest facing -v at 19 2 2, lantern at 10 3 -3, lantern at 10 3 3, lantern at 18 3 -3, lantern at 18 3 3, barrel at 24 2 0, barrel at 24 3 0, bell along v at 24 5 0]

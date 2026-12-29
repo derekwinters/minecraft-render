@@ -4,8 +4,10 @@ A Järngård ward (Dec 2026) that holds everything made with dye
 (USER: wool, banners, carpets, beds, stained glass, terracotta). Its place in
 Järngård is **not chosen** (USER), and it has no
 ward number yet, so it is drawn in its own design frame. Its buildings are
-greymantle modules: the **Dyehouse** (`scenes/greymantle/dyehouse/`) and the
-**Kiln house** (`scenes/greymantle/kiln_house/`).
+greymantle modules written in Mason: the **Dyehouse**
+(`scenes/greymantle/dyehouse/dyehouse.mason.yaml`) and the **Kiln house**
+(`scenes/greymantle/kiln_house/kiln_house.mason.yaml`); `ward_dye_kit.py` stamps
+each file on its plot (in its module frame, with the grass and the paths to its doors).
 
 - **Size**: 3 x 4 plots of 16 x 16, 48 x 64 (USER),
   inside a greymantle curtain (4 thick on the outer plot seams) with

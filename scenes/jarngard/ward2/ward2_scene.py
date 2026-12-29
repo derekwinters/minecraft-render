@@ -240,7 +240,7 @@ def main():
                         'y': (g - 2, None)}),
            title='Logging ward 2: mini gate B through ward 1\'s west curtain, seen from ward 2 (a slice along the path, trees left out)',
            note=f'PROPOSAL; passage world X {gxa + 2616}..{gxb + 2616}, Z {gza - 248}..{gzb - 248}, '
-                f'mini_gate_kit form B mirrored onto the west curtain, seam {K.GATE_SEAM}',
+                f'mini gate B (mini_gate_b.mason.yaml) in the west curtain, seam {K.GATE_SEAM}',
            scale=GATE_SCALE, style=st, compass=rose)
 
     # -------------------------------------------------- (g) context with ward 1

@@ -33,6 +33,19 @@ WARD = 'farmhouse_plot'
 BID = 'farmhouse'
 FORMATS = ('litematic', 'nbt', 'html', 'obj')
 AUTHOR = 'modular-castle'
+WALK_Y = 93                 # USER: "y93 is my current ground level" (pad at Y 92)
+
+
+def frame_note(path, y):
+    """Say at the top of the placement note that X and Z are the module frame."""
+    with open(path) as f:
+        lines = f.read().split('\n')
+    lines[1:1] = ['', 'MODULE FRAME, NOT A WORLD SITE: this building is a standalone 16 x 16 plot',
+                  'module; it is not in ward 1 and has no world site set. X and Z below count from',
+                  'the plot\'s north-west corner; Y is world Y (ground Y 93, pad Y 92). In the world:',
+                  f'  paste corner = plot corner X, pad Y - {WALK_Y - 1 - y} (Y {y}), plot corner Z.']
+    with open(path, 'w') as f:
+        f.write('\n'.join(lines))
 
 
 def sub(w, pos):
@@ -305,7 +318,6 @@ def export_all(out, chunk=None, quiet=True):
     res = export(sub(w, mine), os.path.join(out, stem), FORMATS, placement=pl, name=stem,
                  author=AUTHOR, title=title, note=note, quiet=quiet)
     if chunk == (0, 0):
-        from logging_hut_export import frame_note
         frame_note(os.path.join(out, f'{stem}_placement.txt'), res['model'].min[1])
     with open(os.path.join(out, 'README.md'), 'w') as f:
         f.write(readme(wd, b, res['model'], info, stem, chunk))

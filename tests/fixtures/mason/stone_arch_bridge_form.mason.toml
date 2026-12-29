@@ -1,0 +1,8 @@
+# The stone_arch_bridge_form.mason pictures: the general words' stone arch bridge beside
+# itself, a long site's compare (front to back).
+title = "Stone arch bridge in the general words"
+[compare]
+mason = "stone_arch_bridge_form.mason"
+label = "The same bridge"
+underground = true             # the river down to its bed, the piers standing on it
+gap = 4                        # ESTIMATE (view only): blocks between the two sites

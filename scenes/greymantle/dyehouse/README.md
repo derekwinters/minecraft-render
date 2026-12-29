@@ -28,8 +28,8 @@ open blocks short of the east curtain's inner face (ESTIMATE for the number),
 and the two vaults fill both chunks, running under the curtain (see *Ward
 edge*). The building is **10 x 12** (ward x 34..43, z 18..29); the cellar is
 **16 x 32** (ward x 32..47, z 16..47). Apart from the plot rules, walking level
-Y 93 and the vault's rules, **every size is an ESTIMATE** (the tagged constants
-in `dyehouse_kit.py`).
+Y 93 and the vault's rules, **every size is an ESTIMATE** (the numbers in
+`dyehouse.mason.yaml`, each line's source in its comments).
 
 Colour order everywhere (USER): white, light gray, gray, black, brown, red,
 orange, yellow, lime, green, cyan, light blue, blue, purple, magenta, pink.
@@ -38,20 +38,15 @@ orange, yellow, lime, green, cyan, light blue, blue, purple, magenta, pink.
 
 | File | What it is |
 |---|---|
-| `dyehouse_kit.py` | the constants, the role palette, `build()`, `footprint()`, `storage_counts()`, the vault chest map and the hopper waypoints |
-| `dyehouse.py` | the eleven renders (below) |
-| `export_dyehouse.py` | `.litematic`, `.nbt`, the layer-by-layer HTML viewer and the placement note in `out/dyehouse/` |
-| `test_dyehouse.py` | footprint and clearance, the cellar is the full chunks, both vaults pass the vault kit's check and join, the ward edge (nothing at g-1 under the curtain, the sealed row), storage counts, the colour order, every deposit barrel inside the building feeding its copper chest through an unbroken line, golem reach, loft singles never joined, stair and ladder headroom, everything within reach, subtle glow, vanilla export |
+| `dyehouse.mason.yaml` | the module in Mason: a `vault house:` (two storeys, the loft floor, a flush gable along z, quoins, weathering) over two `chunk vault:` lines (the standard vault under plot (2, 1), and under plot (2, 2) with its hatch in the yard), the `vault ground:` (the grass yard, the lanes, the curtain's row left out, the sealed hall row), doors, windows, gable windows, the loft's `storage stacks:`, `house things:` (the dye room and textile room, the ridge beams, the 16 banners, the paths to the doors) and the 8 `deposit feed:` lines |
+| `dyehouse.mason.toml` | its pictures (the eleven views below, their cuts and labels) and its 3D files (the module frame, the placement note) |
 
-The vaults are placed with `scenes/greymantle/vault/vault_fit.py`, a style
-helper over the vault kit: it turns a chunk vault, places it under a plot,
-fills the g-1 row, seals hall rows and lays the hopper lines from a list of
-waypoints.
+The Mason build is block for block the Python builder's it replaced (switch-over batch 17);
+`tests/test_mason_vault_house.py` pins it and checks the feeds, the ward edge, the hatch and
+the loft's single chests.
 
 ```
-python -m blockrender scenes/greymantle/dyehouse/dyehouse.py
-python scenes/greymantle/dyehouse/export_dyehouse.py [OUT_DIR]
-python -m unittest scenes/greymantle/dyehouse/test_dyehouse.py
+python -m blockrender.mason build scenes/greymantle/dyehouse/dyehouse.mason.yaml
 ```
 
 Renders, all `out/*.png`:
@@ -66,6 +61,9 @@ Renders, all `out/*.png`:
   `dyehouse_cutaway_loft`;
 - `dyehouse_section`, a long section at x 4 through the building, the yard
   and both vaults with their hall.
+
+The pictures are drawn in the file's frame, the rulers numbered in game (x and z from the
+building's north-west corner, Y world Y).
 
 ## Layout (the module frame)
 
@@ -159,41 +157,38 @@ z -2..29. In the ward's design frame the module sits at x + 34, z + 18.
 60 double chests in the two vaults (58 used, 2 spare), 48 single chests in the
 loft, 8 copper chests, 8 golems, 8 deposit barrels, 103 hoppers.
 
-## Constants (all in `dyehouse_kit.py`, each tagged)
+## Sizes (in `dyehouse.mason.yaml`, each with its source)
 
-| Constant | Value | Source |
-|---|---|---|
-| WALL_CLEARANCE | 2 | ESTIMATE (the rule is USER) |
-| WARD_X0, WARD_Z0 | 34, 18 | PLAN (plot (2, 1)) |
-| W, DB | 10, 12 | COUNT (usable 12 less the clearance), USER (one plot, smaller) |
-| CHUNKS | (2, 1) and (2, 2), origin (-2, -2) and (-2, 14) | PLAN, USER (the cellar is the full chunks) |
-| GROUND | 93 (pad Y 92) | USER (Järngård) |
-| SLAB, CLEAR, STOREY | 2, 4, 6 | MODEL |
-| CELLAR, LOFT, WALL_TOP, ROOF_Y0 | 87, 99, 102, 103 | MODEL (the vault, g-6), COUNT |
-| EAVES, RIDGE_ROWS | 0, 5 | ESTIMATE, COUNT |
-| CURTAIN_X, SEAL_X | 12, 13 | PLAN, USER (the ward-edge rule) |
-| DOOR_X, SIDE_DOOR | (4, 5), (0, 9) | ESTIMATE |
-| PARTITION_Z, ARCH_X | 4, (4, 5) | ESTIMATE |
-| CAULDRONS, CRAFT, DYE_BARRELS, LOOMS, RAILS, LADDER | see the kit | ESTIMATE |
-| WIN_Z, FRONT_WIN_X, GABLE_WIN | (4, 8), (2, 7), (4, 5) | ESTIMATE |
-| BANNER_Y, BANNERS_WEST_Z, BANNERS_GABLE_X | 101, (2, 9), (1, 8) | ESTIMATE |
-| HATCH | spruce trapdoor | ESTIMATE |
-| FEEDS | see the table above | ESTIMATE |
-| LOFT_COLUMNS, LOFT_PILLARS, LOFT_ROWS | see the kit; banner, bed, carpet | ESTIMATE |
-| LIGHTS_MAX | 16 | ESTIMATE |
+| Size | Value | Line | Source |
+|---|---|---|---|
+| Clearance to the curtain | 2 | the house's size and corner | ESTIMATE (the rule is USER) |
+| The house's corner in the ward | x 34, z 18 | `corner` (the site is the two chunks) | PLAN (plot (2, 1)) |
+| Width, depth | 10, 12 | `wide`, `deep` | COUNT (usable 12 less the clearance), USER (one plot, smaller) |
+| The vaults | (2, 1) and (2, 2), chunk corners (-2, -2) and (-2, 14) | `chunk vault` | PLAN, USER (the cellar is the full chunks) |
+| Walking level | Y 93 (pad Y 92) | `level` | USER (Järngård) |
+| Storeys | 6 rows, 2-thick floors: vault Y 87, ground Y 93, loft Y 99 | `tall`, `band row`, `loft row` | MODEL, COUNT |
+| Walls, roof | Y 93..102, roof Y 103..107 flush (no eave), cap Y 108 | `tall`, `ridge` | ESTIMATE, COUNT |
+| Curtain, sealed row | x 12, x 13 | `vault ground` | PLAN, USER (the ward-edge rule) |
+| Doors | front x 4..5, side door z 9 | `house doors` | ESTIMATE |
+| Partition, doorway, furniture, rail, ladder | z 4, x 4..5; see the file | `house things` | ESTIMATE |
+| Windows | long walls z 4 and 8, front x 2 and 7, gable heads x 4 and 5 | `house windows`, `gable windows` | ESTIMATE |
+| Banners | Y 101, west wall z 2..9, gable x 1..8 | `house things` | ESTIMATE |
+| Hatch | spruce trapdoor | `chunk vault` | ESTIMATE |
+| Feeds | see the table above | `deposit feed` | ESTIMATE |
+| Loft columns and posts | see the file; banner, bed, carpet | `storage stacks` | ESTIMATE |
 
-The vault's own sizes (slab, ring, hall, slots, the feed rule) are the vault
-kit's constants (`scenes/greymantle/vault/vault_kit.py`).
+The vault's own sizes (slab, ring, hall, slots) are the standard's
+(`scenes/greymantle/vault/README.md`, built by `chunk vault:`).
 
 ## 3D files
 
-`python scenes/greymantle/dyehouse/export_dyehouse.py` writes
+The Mason build writes
 `out/dyehouse/dyehouse.litematic`, `dyehouse.nbt`, `dyehouse_viewer.html` and
 `dyehouse_placement.txt`. The ward has no world site yet (its placement is
 open, USER), so the files are in the **module frame**: X and Z count
 from the building's north-west corner, Y is world Y. The box starts at the
 chunk corner: the paste corner is **X -2, Y 84, Z -2** (the vault floor slab is
-Y 84); box 16 x 25 x 32; 4108 blocks. Not exported (entities, place by hand):
+Y 84); box 16 x 25 x 32; 4108 blocks (the paths to the doors now included). Not exported (entities, place by hand):
 8 copper golems and 116 item frames.
 
 ## Decisions (open estimates to confirm)

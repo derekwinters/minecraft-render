@@ -1,0 +1,92 @@
+# The Dyehouse of Färgargården, the dye ward of Järngård: a 10 x 12 stone
+# workshop on plot (2, 1), 2 open blocks short of the east curtain, over
+# two standard chunk vaults (plots (2, 1) and (2, 2), joined by their hall;
+# plot (2, 2) stays a grass yard above ground). The dye room at the front
+# (cauldrons, a crafting table, dye barrels), the textile room behind it
+# (looms, a crafting table, the vault stair, the ladder), the loft of
+# single chests (carpet, bed, banner per colour), the 16 banners outside,
+# and 8 deposit barrels in the building, each feeding a copper chest in a
+# vault through its hopper line.
+# The site is the two chunks (ward x 32..47, z 16..47); every place below
+# is the house's own: x from its west wall (ward x 34), z from its north
+# gable (ward z 18), y the row over the walking level (Y 93).
+# Colour order everywhere (stated by the user): white, light gray, gray,
+# black, brown, red, orange, yellow, lime, green, cyan, light blue, blue,
+# purple, magenta, pink.
+# Sources: the one plot, the cellar as the plot's full chunks, the 2-block
+# clearance rule, walking level Y 93 and the colour order (stated by the
+# user); the vaults are the standard chunk vault; every other number an
+# estimate (a proposal).
+theme: greymantle
+site: 1x2 chunks
+
+buildings:
+  - name: house
+    vault house:
+      wide: 10                       # usable 12 less the 2 clear to the curtain
+      deep: 12                       # one plot (stated by the user: the building smaller)
+      tall: 10                       # Y 93..102: two 6-row storeys, 2-thick floors
+      ridge: front to back
+      band row: 5                    # under the loft floor (Y 98)
+      loft row: 6                    # loft walk Y 99
+      corner: {x: 2, z: 2}
+      level: 93
+      walls: stone bricks
+      base: cobblestone
+      band: polished andesite
+      quoins: chiseled stone bricks
+      roof: deepslate tiles          # flush with the walls: no eave into the gap to the curtain
+      floor: smooth stone
+      loft floor: spruce planks
+      loft slab: stone bricks
+      weathered: [70 stone bricks, 18 cracked stone bricks, 12 mossy stone bricks]
+      salt: kit
+    chunk vault:
+      - corner: {x: -2, z: -2}         # plot (2, 1): its core and stair come up in the textile room
+      - corner: {x: -2, z: 14}         # plot (2, 2), under the yard: its own stair under a flush hatch
+        hatch: spruce trapdoor
+    vault ground:
+      yard: {block: grass block, from: 0 0, to: 11 27}
+      lanes: gravel
+      under the wall: [x 12]         # the east curtain's foundation (ward x 46..49) stands on the vaults
+      sealed: [x 13]                 # the outer hall row under the curtain, a 1-thick wall
+      seal: stone bricks
+    house doors:
+      block: dark oak door
+      front: {wide: 2, at: 4}
+      left: 9                        # the side door from the west lane into the textile room
+    house windows:
+      block: glass pane
+      rows: {tall: 2, row: 1}
+      front: [2, 7]
+      left: [4, 8]
+      right: [4, 8]
+    gable windows: {block: glass pane, at: [4, 5]}
+    house things:
+      - label: "Ground floor: dye room, textile room"
+        things: [stone brick wall at 2 0 5 then 2 0 6, stone bricks at 1 0 4 to 8 3 4, air at 4 0 4 to 5 2 4, water cauldron at 1 0 1 to 1 0 3, crafting table at 8 0 1 then 6 0 7, barrel along x at 8 0 2 to 8 1 3, loom facing +x at 3 0 10, loom facing -z at 4 0 7 to 5 0 7, ladder facing -x on +x at 8 0 10 to 8 6 10, lantern hanging at 4 3 2 then 6 3 9]
+      - label: "Loft: ridge beams, lanterns"
+        things: [dark oak log along z at 4 10 1 to 5 10 10, lantern hanging at 4 9 1 then 5 9 10]
+      - label: "Banners: the 16 colours outside"
+        # white .. yellow on the west wall (front to back), lime .. pink across the north gable
+        things: [white banner on +x at -1 8 2, light gray banner on +x at -1 8 3, gray banner on +x at -1 8 4, black banner on +x at -1 8 5, brown banner on +x at -1 8 6, red banner on +x at -1 8 7, orange banner on +x at -1 8 8, yellow banner on +x at -1 8 9, lime banner on +z at 1 8 -1, green banner on +z at 2 8 -1, cyan banner on +z at 3 8 -1, light blue banner on +z at 4 8 -1, blue banner on +z at 5 8 -1, purple banner on +z at 6 8 -1, magenta banner on +z at 7 8 -1, pink banner on +z at 8 8 -1]
+      - label: "Paths to the doors"
+        things: [dirt path at 4 -1 -1 to 5 -1 -2, dirt path at -1 -1 9 to -2 -1 9]
+    storage stacks:
+      # the loft: one column per colour, carpet (top), bed, banner, single chests; white .. brown
+      # down the west wall, red .. yellow on the island's west face, lime .. light blue down the
+      # east wall, blue .. pink on the island's east face; spruce posts so no two singles join
+      block: chest
+      high: {high: 3, row: 6}
+      framed: yes
+      columns: [+x at 1 1 then 1 3 then 1 5 then 1 7 then 1 9, -x at 4 3 then 4 5 then 4 7, -x at 8 1 then 8 3 then 8 5 then 8 7, +x at 5 3 then 5 5 then 5 7 then 5 9]
+      posts: {block: spruce log, at: [1 2, 1 4, 1 6, 1 8, 1 10, 8 2, 8 4, 8 6, 8 8, 4 4, 4 6, 4 8, 4 9, 5 4, 5 6, 5 8]}
+    deposit feed:
+      - {vault: 1, slot: 13, barrel: 2 7}              # beside the stair top, straight down
+      - {vault: 1, slot: 3, barrel: 7 11}              # in the back wall
+      - {vault: 1, slot: 5, barrel: 7 0}               # in the front wall
+      - {vault: 1, slot: 1, barrel: 9 5, line: [9 -1 5, 9 -1 4, 9 -2 4, 11 -2 4]}   # under the east wall, into the ring
+      - {vault: 2, slot: 5, barrel: 5 11, line: [5 -1 11, 5 -2 11, 5 -2 15, 7 -2 15, 7 -2 16]}   # across the joined hall
+      - {vault: 2, slot: 13, barrel: 1 11, line: [1 -1 11, 1 -2 11, 1 -2 15, 2 -2 15, 2 -2 23]}  # over the core wall
+      - {vault: 2, slot: 1, barrel: 9 9, line: [9 -1 9, 9 -1 11, 9 -2 11, 9 -2 12, 11 -2 12, 11 -2 15, 12 -2 15, 12 -2 20, 11 -2 20]}   # in the ring under the curtain
+      - {vault: 2, slot: 3, barrel: 4 11, line: [4 -1 11, 4 -2 11, 4 -2 26, 7 -2 26, 7 -2 27]}   # across the (2, 2) vault ceiling

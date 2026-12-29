@@ -36,7 +36,7 @@ made here.
 - USER: ward 2 goes on the animal farm wall of ward 1, which is its **west**
   curtain (the animal pens are ward 1's column 0).
 - USER: the one spare plot is kept empty for a future species.
-- USER: mini gate **form B** (the 8 x 4 gate tower, `../mini-gate/`).
+- USER: mini gate **form B** (the 8 x 4 gate tower, `../../greymantle/mini-gate/`).
 - PLAN (accepted): 3 columns x 4 rows. The plot grid is world X 2592..2639
   (chunks 162..164) by Z -224..-161 (chunks -14..-11), walking level Y 93,
   front facing north, as ward 1.
@@ -60,8 +60,13 @@ Column 0 is the west column and column 2 is beside ward 1. Row 0 is the front
   plot seam, with the walk at g + 7. The new NW and SW corner towers (railed, as
   ward 1's) and a railed seam tower mid-way along the west side (seam 2) copy ward 1's. Ward 1's
   west curtain and its NW and SW corner towers form ward 2's east side; none
-  of them is rebuilt. Built by the ward kit (`castlekit/ward.py`), as
-  `mini_gate_kit.ward2` builds the staked east ward, mirrored.
+  of them is rebuilt. Stamped from Mason, `ward2_curtain.mason.yaml`: the
+  file draws the ring whole (ward 1's side and towers too, so the runs end
+  where they meet them) and the ward leaves out everything on ward 1's
+  footprint (`castlekit/ward.py`: `ring_at`, `ring_shared`), as
+  `mini_gate_kit.ward2` does for the staked east ward, mirrored. The plot
+  ground, fences and groves are laid by `ward2_kit.py` (planting, not
+  buildings); the logging hut and mini gate B are Mason files.
 - **Paths (USER).** The path between two neighbouring plots is 2 wide: each
   plot gives local 0 and 15 of its 16 x 16 (the chunk grid stays). Every path
   is dirt path. Along the curtains the curtain covers the plot edge (local 0
@@ -77,11 +82,11 @@ Column 0 is the west column and column 2 is beside ward 1. Row 0 is the front
   wall, a tower or the gate apron cuts the fence. They light the plots' edges,
   the 2-wide paths and the crossings. There are no other posts in the plots
   (the curtains' lantern posts stand on the wall top).
-- **Logging hut (1, 1).** The standalone logging hut module
-  (`logging_hut_site.build`, unchanged, basement and all) is turned 180
-  degrees so its front door faces north onto the mini gate's path. At render
-  time only, its gravel lane becomes dirt path, its paved front apron becomes
-  coarse dirt, and a dirt-path strip runs from the door (local x 9) through
+- **Logging hut (1, 1).** The style's Mason logging hut
+  (`scenes/greymantle/logging-hut/logging_hut.mason.yaml`, unchanged, basement
+  and all) is stamped onto the plot, its site's corner on the plot's corner.
+  Its front door faces north onto the mini gate's path. At render time only,
+  its gravel lane becomes dirt path, its grass front apron becomes coarse dirt, and a dirt-path strip runs from the door (local x 9) through
   the fence's north opening to the path. Blocks low over the outer borders are
   trimmed, as the ward kit trims them. The hut module's own lights stay.
 - **Mini gate B.** It stands on ward 1's west curtain at its first seam, with
@@ -89,9 +94,12 @@ Column 0 is the west column and column 2 is beside ward 1. Row 0 is the front
   lane between the stable (plots (0, 0) + (1, 0)) and the animal pens (column
   0) into ward 2's path between rows 0 and 1, in front of the hut door. The
   passage is 4 wide and the path 2, so the plot fences stay off a 4-block
-  apron of dirt path in front of the passage. It is
-  `mini_gate_kit.gate_tower` drawn on the west side frame, with the curtain
-  leaving the gate's columns free.
+  apron of dirt path in front of the passage. It is stamped from Mason with
+  ward 1's ring: `ward1_curtain_gate.variant.toml` is ward 1's
+  `curtain.mason.yaml` with one more tower, gate B's (the gate tower of
+  `../../greymantle/mini-gate/mini_gate_b.mason.yaml`, turned onto the west
+  side), and its passage; `ward2_kit.build_ward1` stamps the ward's ring from
+  it in place of the ward file's.
 
 ## Groves
 
@@ -154,8 +162,7 @@ ids are known.
 - **Lanterns on the fence posts only**: corners and the ends of every fence
   run (see Layout). **Flush shroomlights** in the grove floors (see Groves).
   No free-standing light posts, marker posts or low lanterns.
-- **Check.** Block light uses the Minecraft rule, the one
-  `mini_gate_kit.light_levels` uses: a source's level drops 1 per step
+- **Check.** Block light uses the Minecraft rule: a source's level drops 1 per step
   through every cell that is not a full opaque block (leaves pass light).
   Lanterns, shroomlights and campfires are 15 and torches 14. The light comes
   from one flood over the whole build, ward 1's lights included. A spawn cell
@@ -228,8 +235,8 @@ light 6 or more, so no mob spawns on it.
 | `GATE_SEAM` | 1 (first seam of ward 1's west side) | PLAN |
 | `GATE_APRON` | 4 (dirt path, no fence, in front of the passage) | ESTIMATE |
 | `PLINTH` | 1 (ward 1's west plinth, 1 out) | FILE (curtain variant railed) |
-| `HUT_TURN` | 2 (door to the north) | ESTIMATE |
-| `HUT_GROUND` | gravel -> dirt path | USER |
+| `HUT` | the style's Mason logging hut, door to the north | FILE |
+| `HUT_GROUND` | gravel -> dirt path, grass -> coarse dirt | USER, PLAN |
 
 ## Deviations and open points
 

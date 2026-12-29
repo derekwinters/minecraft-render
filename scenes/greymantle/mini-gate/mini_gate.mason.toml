@@ -1,7 +1,201 @@
-# The mini_gate.mason pictures (python -m blockrender.mason build scenes/greymantle/mini-gate/mini_gate.mason).
-title = "Mini gate (form A) in Mason (mini_gate.mason)"
-[compare]                      # optional extra: the Python gate beside the Mason one
-python = "../mason_compare.py:mini_gate"
-label = "Python: mini_gate_kit.py, form A (the seam tower converted)"
-gap = 4                        # ESTIMATE (view only): blocks between the two sites
-title = "Mini gate (form A): the Python gate and the same form in Mason"
+# Mini gate A's pictures and 3D files
+# (python -m blockrender.mason build scenes/greymantle/mini-gate/mini_gate.mason.yaml).
+name = "mini_gate_a"
+title = "Mini gate A: the east seam tower converted"
+# the pictures the module page shows (mini_gate_a_<view>.png)
+views = ["iso_ward2", "iso_ward1", "front", "plan", "section", "cutaway"]
+exports = ["litematic", "nbt", "html", "obj"]
+
+# World coordinates (ward 1's mapping, wards/v10_ward.json): the file's frame is the
+# wall seen from ward 2 with north on the right, so the files mirror it and turn it a
+# quarter onto the world; only the gate and a block round it, from the pad row up.
+[placement]
+offset = [2714, 93, -178]
+rotate = 1
+mirror_x = true
+folder = "mini_gate_3d"
+box = {x = [11, 16], z = [5, 12]}   # COUNT: the gate and a block round it
+cut = [{y = [-9, -2]}]           # the ground under the pad row left out
+changes = "mini_gate_as_built.mason.yaml"   # mini_gate_a_changes.txt: the work on the wall as built
+note = """
+WORLD COORDINATES (ward 1's mapping, wards/v10_ward.json: plot (2, 0) on chunk 167, -14,
+walking level Y 93): gate A, the whole converted seam tower on ward 1's east curtain, seam 2. Paste at the corner
+named below, rotation none. mini_gate_a_changes.txt lists the work on the wall as built,
+block by block.
+"""
+
+# the views (the file's frame: x along the wall, z 8 the field face, y 0 the walking level)
+
+[cuts.iso_ward2]
+labels = false
+camera = "iso front-left"
+yaw = 30                       # ESTIMATE (view only): turned toward the gate face
+scale = 30                     # ESTIMATE (view only): px per block
+title = "from ward 2 (east, the old field side)"
+
+[cuts.iso_ward1]
+labels = false
+camera = "iso back-right"
+yaw = 30                       # ESTIMATE (view only): turned toward the gate face
+scale = 30                     # ESTIMATE (view only): px per block
+title = "from inside ward 1 (west)"
+
+[cuts.front]
+labels = false
+camera = "ortho front"
+scale = 40                     # ESTIMATE (view only): px per block
+title = "elevation from ward 2 (looking west)"
+
+[cuts.plan]
+labels = false
+camera = "ortho top"
+clip = {y = ["", 2], x = [4, 23]}
+scale = 48                     # ESTIMATE (view only): px per block
+title = "plan cut at the walking level + 2 (ward 2 at the bottom, north on the right)"
+
+[cuts.section]
+labels = false
+camera = "ortho right"
+clip = {x = [13, 13]}
+scale = 40                     # ESTIMATE (view only): px per block
+title = "section through the passage, looking south (a one-block slice; ward 2 on the left)"
+
+[cuts.cutaway]
+labels = false
+camera = "iso front-right"
+clip = {x = [4, 13]}
+yaw = 65                       # ESTIMATE (view only): turned toward the gate face
+scale = 30                     # ESTIMATE (view only): px per block
+title = "cut open along the passage (north half off)"
+
+[[labels]]
+text = "Deck: the merlons and banner as built"
+at = [14, 13.5, 6]
+side = "right"
+views = ["iso_ward2", "front"]
+
+[[labels]]
+text = "Arch: the old field face opened two wide and four high, polished diorite voussoirs and chiseled keys"
+at = [14, 4.5, 6]
+side = "right"
+views = ["iso_ward2", "front"]
+
+[[labels]]
+text = "Portcullis: raised iron bars, for looks"
+at = [14, 3.5, 7]
+side = "right"
+views = ["iso_ward2", "front"]
+
+[[labels]]
+text = "Walk: still through the upper storey at g + 7"
+at = [12, 8.5, 9.5]
+side = "left"
+views = ["iso_ward2"]
+
+[[labels]]
+text = "Curtain: ward 1's, as built"
+at = [22, 5, 8]
+side = "left"
+views = ["iso_ward2", "front"]
+
+[[labels]]
+text = "Torches: beside both arches, no dark spot to spawn in"
+at = [15.5, 2.5, 5.5]
+side = "left"
+views = ["iso_ward2", "front"]
+
+[[labels]]
+text = "Lane: ward 2's gravel lane, four wide on the plot seam"
+at = [14, 0, 2]
+side = "right"
+views = ["iso_ward2"]
+
+[[labels]]
+text = "Walk door: as built"
+at = [16, 8.5, 9.5]
+side = "left"
+views = ["iso_ward1"]
+
+[[labels]]
+text = "Arch: the old ground door widened to the same arch"
+at = [14, 4.5, 12]
+side = "left"
+views = ["iso_ward1"]
+
+[[labels]]
+text = "Lane: ward 1's lane between the lava house and farmhouse plots"
+at = [14, 0, 16]
+side = "left"
+views = ["iso_ward1"]
+
+[[labels]]
+text = "Walk: the railing and walk run on"
+at = [22, 7.5, 11.5]
+side = "right"
+views = ["iso_ward1"]
+
+[[labels]]
+text = "Torches: beside the arch"
+at = [12.5, 2.5, 12.5]
+side = "right"
+views = ["iso_ward1"]
+
+[[labels]]
+text = "Passage: two wide and six long, the tower's old ground storey"
+at = [14, 0.5, 9.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Fence gates: spruce, on the old field face line"
+at = [14, 0.5, 8.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Lane: ward 2's"
+at = [14, 0, 2]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Lane: ward 1's"
+at = [14, 0, 16]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Torch: one inside on the south wall"
+at = [13.5, 2.5, 9.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Passage: three clear under the springers and bars, four under the keys"
+at = [13, 1.5, 10]
+side = "left"
+views = ["section", "cutaway"]
+
+[[labels]]
+text = "Ladder: from the first floor up, its floor hole closed"
+at = [13, 8.5, 7.5]
+side = "left"
+views = ["section", "cutaway"]
+
+[[labels]]
+text = "Upper storey: the walk untouched"
+at = [13, 8, 10]
+side = "right"
+views = ["section", "cutaway"]
+
+[[labels]]
+text = "Fence gates: spruce"
+at = [13, 0.5, 8.5]
+side = "right"
+views = ["section", "cutaway"]
+
+[[labels]]
+text = "Portcullis: raised"
+at = [13, 3.5, 7.5]
+side = "left"
+views = ["section", "cutaway"]

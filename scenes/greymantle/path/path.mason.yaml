@@ -1,42 +1,59 @@
-# The path in Mason: the showcase layout of the Python path (path.py and
-# path_kit.py; its sizes are the constants at their tops), finished
-# stage, without its randomised chevron walk (one block here), chiseled
-# inlays, landing pad, gate stub, river and bridge, or the mound round the
-# climb (Mason lays earth under the path alone). Every place is the
-# Python's moved 20 along and 20 back, so its lines ending in 0 stay on
-# lines ending in 0: the site's x 20 is the showcase's x 0.
-# Written from path.mason by `python -m blockrender.mason to-yaml`.
+# The Greymantle path, 5 wide: a 3-wide walk between two flush edge rows,
+# in the stone of the stone arch bridge, the bridge's lantern posts on the
+# edge rows on every in-game line ending in 0 and chiseled inlays on the
+# 5s, shown on one showcase layout (a demonstration, not a site): the
+# castle gate and its 4-wide stairs down the hill, the landing at their
+# foot, a crossing, a 45-degree bend, a smooth 90-degree curve, a climb
+# over a mound, a T junction and the stone arch bridge's short span with
+# the path carried on past its far bank. This is the finished stage;
+# path_dirt.variant.toml and path_cobblestone.variant.toml are the rough
+# stages on the same cells, path_layout.mason.yaml the plan of how a
+# curve is laid. Every place is in game (x and z); the site's corner is
+# in-game x -15, z -12. Sources: the 5 wide, the 3-wide walk, the posts
+# on the 0s, the chevron walk "more random" and the three stages (stated
+# by the user); the bridge's stone and posts (the stone arch bridge); the
+# layout, the mix's weights and the hill and mound (an estimate).
 theme: greymantle
-site: 8x4 chunks                     # EXTENT_X -15..106, EXTENT_Z -12..40, moved 20 and 20
-paths:
-  wide: 5
-  block: polished andesite
-  edges: stone brick
-  lantern posts: {block: stone brick wall, every: 10}
-  routes:
-    - start: {left: 22, front: 44}
-      then:
-        - 20 to the front
-        - 6 to the front right
-        - 5 to the right
-        - 6 to the right
-        - rising 3
-        - 6 to the right
-        - falling 3
-        - 24 to the right
-    - start: {left: 22, front: 47}
-      then: [6 to the back, rising 6]
-    - start: {left: 22, front: 36}
-      then: [14 to the left]
-    - start: {left: 22, front: 36}
-      then: [10 to the right, 6 to the back right]
-    - start: {left: 52, front: 18}
-      then: [11 to the back]
-    - start: {left: 111, front: 18}
-      then: [11 to the right]
-# main: (2, 24) to CURVE_IN (2, 4), the 45 to CURVE_OUT (8, -2), over the mound (MOUND_X 14..25,
-# MOUND_H 3, 1 up every SLOPE_RUN 2) to PATH_END_X 49;
-# the gate stairs (STAIR_Z0 28, STAIR_RISE 6, x 0..3: here 5 wide); west: CROSS (2, 16) to WEST_END
-# -12; east: CROSS to BEND (12, 16) to BEND_END (18, 22);
-# tee: TEE (32, -2) to TEE_END 9; far: past the bridge, x 91 for FAR_RUN 12. WIDTH 5: WALK_W 3
-# between EDGE_W 1 rows; POST_EVERY 10, in pairs
+site: 122x53 blocks                  # in-game x -15..106, z -12..40
+
+buildings:
+  - name: house
+    path network:
+      wide: 5                        # USER: an outer edge row each side of the walk
+      walk: 3                        # USER: the inner walkable area 3 wide
+      stage: finished
+      corner: {x: -15, z: -12}
+      edges: stone bricks            # the bridge deck's face rows
+      weathered: yes
+      inlays: chiseled stone bricks  # on the in-game lines ending in 5
+      centres: chiseled stone bricks # at the crossing's, the tee's and the landing's middles
+    walk mix:                        # USER: the chevron walk, no straight lines; weights an estimate
+      chevron: 2
+      dark: [polished andesite 50, andesite 20, stone bricks 14, cracked stone bricks 6, mossy stone bricks 3, cobblestone 7]
+      light: [stone bricks 46, cracked stone bricks 15, mossy stone bricks 10, polished andesite 13, andesite 8, cobblestone 8]
+      plain: [stone bricks 32, polished andesite 30, andesite 12, cracked stone bricks 11, mossy stone bricks 7, cobblestone 8]
+      max run: 2
+      max look run: 3
+      salt: greymantle-path-walk
+    path posts:                      # the bridge's lantern post: a stone brick, two walls, a lantern
+      every: 10
+      in pairs: yes
+      apart: 2
+      body: stone bricks
+      shaft: {block: stone brick wall, high: 2}
+    route:
+      - through: [2 24, 2 4, 8 -2, 49 -2]   # main: the landing, the curve, the mound, to the bridge
+      - through: [2 16, -12 16]             # the crossing's west branch
+      - through: [2 16, 12 16, 18 22]       # the crossing's east branch and its 45-degree bend
+      - through: [32 -2, 32 9]              # the tee's branch
+      - through: [91 -2, 102 -2]            # past the far bank
+    junction:
+      - cross: 2 16
+      - {tee: 32 -2, branch: back}
+    landing: {from: -1 23, to: 5 27, posts: [-1 23, 5 23]}   # 7 x 5 at the stairs' foot
+    mound:
+      - {right: 16, front: 28, high: 6, run: 1}             # the castle hill, up a block a block
+      - {left: 14, right: 25, front: -10, back: 6, high: 3, run: 2}   # the mound the main path climbs
+    river: {left: 62, wide: 17, deep: 3, surface: -8, bed: gravel}
+    gate stub: {wide: 4, left: 0, front: 28, rise: 6, gate: 5}   # USER: the gate and its stairs 4 wide
+    path bridge: {file: path_bridge.mason.yaml, at: 47 -8 -10}  # bank ends on x 50 and 90

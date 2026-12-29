@@ -6,7 +6,8 @@ module on the centre plot, one plot kept empty for a future species (USER), 2-wi
 dirt paths between the plots (USER: all paths dirt, 2 wide), one fence round every plot
 with the middle 4 of each side left open (USER), lanterns on the fence posts only (USER:
 no posts scattered about; light keeps mobs away) and mini gate form B (USER) through
-ward 1's west curtain on its first seam.
+ward 1's west curtain on its first seam, stamped from Mason with ward 1's ring
+(ward1_curtain_gate.variant.toml).
 
 Frame: ward 1's design frame (wards/v10_ward.json; vision.py's): x across the front
 (+x = east), y up (walking level g = 9 = world Y 93), z into the ward (+z = south).
@@ -29,11 +30,10 @@ sys.path.insert(0, os.path.join(CASTLE, 'mini-gate'))
 sys.path.insert(0, os.path.dirname(os.path.dirname(CASTLE)))
 
 from blockrender import World                           # noqa: E402
-from blockrender.export import Placement                # noqa: E402
+from blockrender.mason.stamp import stamped             # noqa: E402
 from blockrender.palette import PALETTE                 # noqa: E402
 from castlekit import Ward                              # noqa: E402
 import farm_kit as FK                                   # noqa: E402
-import logging_hut_site as HS                           # noqa: E402
 import mini_gate_kit as MG                              # noqa: E402
 
 # ---------------------------------------------------------------- grid (ward 1's)
@@ -110,9 +110,15 @@ GATE_APRON = 4              # ESTIMATE: dirt path this far out in front of the g
 PLINTH = 1                  # FILE (curtain variant railed): ward 1's west curtain
                             # plinth stands 1 out, on column 2's last usable column (buttresses 2 out
                             # under the lantern posts, world Z ending in 0)
-HUT_TURN = 2                # ESTIMATE: the hut turned 180 degrees so its door faces north, onto
-                            # the mini gate's path (its own frame has the door on +z)
-HUT_GROUND = {'gravel': PATH, 'grass_block': 'grass_block'}   # USER: no gravel in ward 2
+HUT = os.path.join(CASTLE, 'logging-hut', 'logging_hut.mason.yaml')   # FILE: the style's logging hut;
+                            # its Mason frame has the door on its front (z 5), facing north onto the
+                            # mini gate's path, so it goes onto the plot unturned
+HUT_GROUND = {'gravel': PATH, 'grass_block': EDGE}   # USER: no gravel in ward 2; PLAN: the
+                            # grass apron coarse dirt
+
+
+RING2 = os.path.join(HERE, 'ward2_curtain.mason.yaml')   # ward 2's curtain and towers (Mason)
+RING2_AT = (-32, 16)        # FILE: that file's site corner in ward 1's design frame
 
 
 # ================================================================= frames
@@ -144,10 +150,16 @@ def ward2(wd):
                             if b['id'] in keep]
     w2.placements = {p['id']: p for p in w2.data['buildings']}
     w2.__dict__.pop('_tower_boxes', None)
+    w2.__dict__.pop('_ring_stamp', None)         # ward 1's ring, if it was built
     old = [wd.canvas(World(), i, wd.building(i)).box(*wd.building(i).footprint())
            for i in ('corner_fl', 'corner_bl', 'seam_left')]
     own_rb = Ward.ring_boxes.__get__(w2)
     w2.ring_boxes = lambda: own_rb() + old
+    w2.ring_mason = lambda variant=None: RING2          # its ring and towers stamped from Mason
+    w2.ring_at = RING2_AT
+    rx0, rx1, rz0, rz1 = wd.ring
+    out = MG.TOWER_OUT
+    w2.ring_shared = [(rx0 - out, rx1 + out, rz0 - out, rz1 + out)]   # ward 1's ring and towers: not rebuilt
     return w2
 
 
@@ -164,7 +176,7 @@ def plot_of(w2, x, z):
 
 # ================================================================= mini gate B
 class _Left:
-    """Point mini_gate_kit at ward 1's WEST curtain (its builders use the module's SIDE)."""
+    """Point mini_gate_kit at ward 1's WEST curtain (its frames use the module's SIDE)."""
 
     def __enter__(self):
         self.old = MG.SIDE
@@ -179,26 +191,45 @@ def gate_box(wd):
         return MG.gate_box(wd, GATE_SEAM)
 
 
+RING_GATE = os.path.join(HERE, 'ward1_curtain_gate.variant.toml')   # ward 1's ring with gate B in its west curtain
+GATE_TOP = 11               # FILE (mini_gate_b.mason.yaml: 12 tall): gate B's top row, the deck walked at g + 12
+GATE_ARCH = 4               # FILE (mini_gate_b.mason.yaml: the passage 4 tall): its arch's top row
+
+
+def gate_info(wd):
+    """Gate B's tower and passage in mini_gate_kit's side frame (u along the
+    west curtain, d in from its field face): {'box', 'passage'}."""
+    with _Left():
+        u0, u1, d0, d1 = MG.gate_box(wd, GATE_SEAM)
+        us = MG.seam_u(wd, GATE_SEAM)
+        pt = MG.side_pt(wd)
+    pu0, walk = us - MG.B_PASS_W // 2, wd.ring_p().wall_walk
+    pts = dict(deck=pt(u0 + 2, GATE_TOP + 1.5, d0 + 1), arch_out=pt(pu0 + 1, GATE_ARCH + 0.5, d0),
+               mach=pt(pu0 + 2, GATE_TOP, d0 - 1), walk_door=pt(u0, walk + 1.5, 1.5))
+    return dict(box=(u0, u1, d0, d1), passage=(pu0, us + MG.B_PASS_W // 2 - 1, d0, d1), pts=pts)
+
+
 def build_ward1(wd, food_farm=True):
     """Ward 1 as built (ward file untouched) with mini gate B in its west curtain:
-    the curtain leaves the gate's columns free, the gate tower is built mirrored onto
-    the west side (side frame d 0 = the west field face, ward 2 at d < 0).
+    the ring stamped from ward1_curtain_gate.variant.toml (ward 1's curtain.mason.yaml
+    with the gate tower of mini_gate_b.mason.yaml on the west side's first seam).
     Returns (world, own, infos, gate info in the side frame)."""
+    gi = gate_info(wd)
     with _Left():
-        skip = [MG._ward_box(wd, MG.gate_box(wd, GATE_SEAM))]
-        rb = wd.ring_boxes
-        wd.ring_boxes = lambda: rb() + skip
-        try:
-            w, own, infos, _ = wd.build(pads=True, curtain=True)
-        finally:
-            del wd.ring_boxes
-        if not food_farm:                               # the ward stamps it (food_farm.mason.yaml): left out
-            for p in own.pop('food_farm', ()):
-                w.blocks.pop(p, None)
-        before = set(w.blocks)
-        gi = MG.gate_tower(w, wd, GATE_SEAM)
-        wd.style.weather(w)
-        own['mini_gate'] = set(w.blocks) - before | _box_blocks(w, wd, gi)
+        gate = MG._ward_box(wd, gi['box'])
+    wd.__dict__.pop('_ring_stamp', None)                # a ring stamped before is the ward file's
+    wd.ring_mason = lambda variant=None: RING_GATE      # the gate's ring in place of the ward file's
+    wd.ring_extra = {gate}                              # its tower: part of the curtain, not a ring tower
+    try:
+        w, own, infos, _ = wd.build(pads=True, curtain=True)
+    finally:
+        del wd.ring_mason, wd.ring_extra
+        wd.__dict__.pop('_ring_stamp', None)
+    if not food_farm:                                   # the ward stamps it (food_farm.mason.yaml): left out
+        for p in own.pop('food_farm', ()):
+            w.blocks.pop(p, None)
+    wd.style.weather(w)
+    own['mini_gate'] = _box_blocks(w, wd, gi)
     return w, own, infos, gi
 
 
@@ -424,43 +455,36 @@ def empty_plot(w, w2, i, j, blocked):
 
 # ================================================================= logging hut
 def hut(w, w2, i, j):
-    """The standalone logging hut module (logging_hut_site.build, unchanged) turned
-    HUT_TURN quarter turns onto plot (i, j). Render-time ground override (USER: dirt paths,
-    no gravel): its gravel lane becomes dirt path, its paved front apron coarse dirt with a
-    dirt-path strip from the front door to its fence opening; the blocks low over the
-    path and the fence line are trimmed as the ward kit does (Ward._plot_building)."""
-    hw, info, b, own = HS.build()
-    t = Placement(offset=(PLOT, 0, PLOT), rotate=HUT_TURN)
-    hw2 = t.apply(hw)
+    """The style's Mason logging hut (scenes/greymantle/logging-hut) on plot (i, j),
+    its site's corner on the plot's corner. Render-time ground override (USER: dirt
+    paths, no gravel): its gravel lane becomes dirt path, its grass front apron coarse
+    dirt with a dirt-path strip from the front door to its fence opening; the blocks
+    low over the path and the fence line are trimmed as the ward kit does
+    (Ward._plot_building)."""
+    hw, b = stamped(HUT, ground=True)                 # its own ground too: overridden below
+    cells = b.hut
     x0, _, z0, _ = w2.plot_box(i, j)
     g = w2.g
     lo, hi = USABLE
-    paving = b.roles('paving')
-    fx = info['front_door']
-    door_t = t.pos(fx, 0, info['box'][3])            # the front door cell in the turned frame
-    for (x, y, z), blk in hw2.items():
+    for (x, y, z), blk in hw.items():
         inside = lo <= x <= hi and lo <= z <= hi
         if not inside and -1 <= y < OVERHEAD:
             continue
         name = blk.name
         if y == -1:
             name = HUT_GROUND.get(name, name)
-            if name == paving:
-                name = EDGE
         w.put(x0 + x, g + y, z0 + z, name, **blk.props)
-    dx, _, dz = door_t
-    step = -1 if HUT_TURN == 2 else 1                 # from the door toward the path
-    z = dz + step
+    dx, _, dz = cells['door']
+    z = dz - 1                                        # from the front door toward the path
     while lo <= z <= hi:
         if w.get(x0 + dx, g, z0 + z) is None:
             w.put(x0 + dx, g - 1, z0 + z, PATH)
-        z += step
-    ridge = info['ridge']
-    bx0, bx1, bz0, bz1 = info['box']
-    c = lambda x, y, z: (x0 + PLOT - x, g + y, z0 + PLOT - z)                    # noqa: E731
-    return dict(info=info, door=c(fx + .5, 1.5, bz1 + 1), roof=c((bx0 + bx1 + 1) / 2, ridge - 1, (bz0 + bz1 + 1) / 2),
-                yard=c(6, .5, 12.5), logyard=c(12.5, 2, 6), box=(x0 + PLOT - 1 - bx1, x0 + PLOT - 1 - bx0,
-                                                                     z0 + PLOT - 1 - bz1, z0 + PLOT - 1 - bz0))
+        z -= 1
+    bx0, bx1, bz0, bz1 = cells['box']
+    return dict(info=cells, door=(x0 + dx + .5, g + 1.5, z0 + bz0),
+                roof=(x0 + (bx0 + bx1 + 1) / 2, g + cells['ridge'] - 1, z0 + (bz0 + bz1 + 1) / 2),
+                yard=(x0 + 10, g + .5, z0 + 3.5), logyard=(x0 + 3.5, g + 2, z0 + 10),
+                box=(x0 + bx0, x0 + bx1, z0 + bz0, z0 + bz1))
 
 
 def hut_plot(w, w2, i, j, blocked):

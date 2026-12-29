@@ -1,0 +1,290 @@
+# The ship's pictures and 3D files
+# (python -m blockrender.mason build scenes/greymantle/cliff-dock/ship_g1.mason.yaml).
+# Places are the site's: in-game x + 14, Y - 63, z + 16.
+name = "ship_g1"                # the 3D files' names (out/ship_options/g1/ship_g1.*)
+title = "The ship, a caravel with a pirate-flag sail"
+views = ["sail", "lower_room", "upper_room", "plan_lower", "plan_upper"]
+exports = ["litematic", "nbt", "html"]
+rulers = "in game"              # the elevations' and plans' rulers in in-game numbers
+
+# the file's frame to world X, Y, Z: x 0 is X -14, y 0 Y 63 (the water's surface), z 0 is Z -16
+[placement]
+offset = [-14, 63, -16]
+folder = "ship_options/g1"
+ground = false
+earth = false
+note = """
+The ship alone, in the cliff dock's coordinates: pasted with the cliff dock's 3D files it lies at the crane berth, bow west, the water's surface at Y 63. ship_g1_decor_materials.txt lists what to bring for its decoration."""
+
+[files]                         # the pictures' file names on the module page
+sail = "ship_options_g1_sail"
+lower_room = "ship_options_g1_lower_room"
+upper_room = "ship_options_g1_upper_room"
+plan_lower = "ship_options_g1_plan_lower"
+plan_upper = "ship_options_g1_plan_upper"
+
+[cuts.berth]
+labels = false
+camera = "iso front-left"
+yaw = 35
+pitch = 28
+clip = {x = [2, 38], y = [-1, ""], z = ["", 25]}
+scale = 30
+title = "at the crane berth (the water deepened to 6 in this view)"
+
+[cuts.sail]
+labels = false
+camera = "ortho left"
+clip = {x = [22, ""]}
+scale = 44
+title = "the sail face from the bow, looking east (9 x 15 wool, 84 black, 51 white)"
+
+[cuts.lower_room]
+labels = false
+camera = "iso front-right"
+yaw = 40
+pitch = 62
+clip = {x = [28, 34], y = ["", 3], z = [6, ""]}
+scale = 64
+title = "the lower room (captain's cabin), roof, stern and water-side walls cut away"
+
+[cuts.upper_room]
+labels = false
+camera = "iso front-right"
+yaw = 40
+pitch = 62
+clip = {x = [28, 34], y = ["", 6], z = [6, ""]}
+scale = 64
+title = "the upper room (navigation room), roof, stern and water-side walls cut away"
+
+[cuts.plan_lower]
+labels = false
+camera = "ortho top"
+clip = {y = ["", 3]}
+scale = 48
+title = "plan at the lower room and main deck (walk Y 65), decorated; bow to the left"
+
+[cuts.plan_upper]
+labels = false
+camera = "ortho top"
+clip = {y = ["", 6]}
+scale = 48
+title = "plan at the upper room, quarterdeck and forecastle roof (walk Y 68); bow to the left"
+
+# labels, in the site's frame
+
+[[labels]]
+text = "Skull"
+at = [22.5, 14.5, 8.5]
+side = "right"
+views = ["sail"]
+
+[[labels]]
+text = "Crossbones"
+at = [22.5, 7.5, 10.5]
+side = "right"
+views = ["sail"]
+
+[[labels]]
+text = "Black banner at the masthead (seen edge-on)"
+at = [23.5, 20.5, 7.93]
+side = "right"
+views = ["sail"]
+
+[[labels]]
+text = "Dark oak hull, deck walk y=65"
+at = [22.5, 1.5, 4.5]
+side = "right"
+views = ["sail"]
+
+[[labels]]
+text = "Bunk (red bed) across the stern alcove, 1 deep x 3 wide"
+at = [34.5, 2.5, 9]
+side = "right"
+views = ["lower_room"]
+
+[[labels]]
+text = "Treasure chest"
+at = [34.5, 2.5, 7.5]
+side = "right"
+views = ["lower_room"]
+
+[[labels]]
+text = "Bookshelves, a lantern on the water-side one"
+at = [33.5, 3.5, 6.5]
+side = "left"
+views = ["lower_room"]
+
+[[labels]]
+text = "Chart table (dark oak slabs) with candles"
+at = [32.5, 2.5, 7.5]
+side = "left"
+views = ["lower_room"]
+
+[[labels]]
+text = "Lantern hanging over the table"
+at = [31.5, 3.5, 7.5]
+side = "left"
+views = ["lower_room"]
+
+[[labels]]
+text = "Two chairs (oak stairs)"
+at = [31.5, 2.5, 6.5]
+side = "left"
+views = ["lower_room"]
+
+[[labels]]
+text = "Lectern: the captain's log"
+at = [30.5, 2.5, 6.5]
+side = "left"
+views = ["lower_room"]
+
+[[labels]]
+text = "Barrels and a sea chest on the dock side"
+at = [31.5, 2.5, 10.5]
+side = "right"
+views = ["lower_room"]
+
+[[labels]]
+text = "Blue carpet runner from the door"
+at = [31.5, 2.1, 8.5]
+side = "right"
+views = ["lower_room"]
+
+[[labels]]
+text = "Door to the main deck (kept clear)"
+at = [29.5, 2.5, 8.5]
+side = "right"
+views = ["lower_room"]
+
+[[labels]]
+text = "Cartography table with a candle, under the stern windows"
+at = [34.5, 5.5, 8.5]
+side = "right"
+views = ["upper_room"]
+
+[[labels]]
+text = "Chest (charts)"
+at = [34.5, 5.5, 7.5]
+side = "left"
+views = ["upper_room"]
+
+[[labels]]
+text = "Barrel (rope and canvas)"
+at = [34.5, 5.5, 9.5]
+side = "right"
+views = ["upper_room"]
+
+[[labels]]
+text = "Lectern"
+at = [33.5, 5.5, 7.5]
+side = "left"
+views = ["upper_room"]
+
+[[labels]]
+text = "Barrels in the side cells, a lantern on one"
+at = [33.5, 5.5, 10.5]
+side = "right"
+views = ["upper_room"]
+
+[[labels]]
+text = "Barrel"
+at = [33.5, 5.5, 6.5]
+side = "left"
+views = ["upper_room"]
+
+[[labels]]
+text = "Door to the quarterdeck (kept clear)"
+at = [32.5, 5.5, 8.5]
+side = "right"
+views = ["upper_room"]
+
+[[labels]]
+text = "Helm: fence post with an open trapdoor wheel"
+at = [30.5, 6.5, 8.5]
+side = "right"
+views = ["upper_room"]
+
+[[labels]]
+text = "Lower room below"
+at = [31.5, 2.5, 6.5]
+side = "left"
+views = ["upper_room"]
+
+[[labels]]
+text = "Lower room: captain's cabin"
+at = [32.5, 2.5, 9.5]
+side = "right"
+views = ["plan_lower"]
+
+[[labels]]
+text = "Stern alcove: bunk and treasure chest"
+at = [34.5, 2.5, 7.5]
+side = "right"
+views = ["plan_lower"]
+
+[[labels]]
+text = "Cargo: barrels and chests"
+at = [27.5, 2.5, 6.5]
+side = "left"
+views = ["plan_lower"]
+
+[[labels]]
+text = "Deck guns (anvils)"
+at = [19.5, 2.5, 6.5]
+side = "left"
+views = ["plan_lower"]
+
+[[labels]]
+text = "Lanterns on the bulwark"
+at = [17.5, 3.5, 5.5]
+side = "left"
+views = ["plan_lower"]
+
+[[labels]]
+text = "Gangway (kept clear)"
+at = [21.5, 2.5, 11.5]
+side = "right"
+views = ["plan_lower"]
+
+[[labels]]
+text = "Mast"
+at = [23.5, 2.5, 8.5]
+side = "left"
+views = ["plan_lower"]
+
+[[labels]]
+text = "Forecastle store: two barrels"
+at = [11.5, 2.5, 8.5]
+side = "left"
+views = ["plan_lower"]
+
+[[labels]]
+text = "Powder and shot: barrel and chest"
+at = [16.5, 2.5, 10.5]
+side = "right"
+views = ["plan_lower"]
+
+[[labels]]
+text = "Upper room: navigation room"
+at = [34.5, 5.5, 8.5]
+side = "right"
+views = ["plan_upper"]
+
+[[labels]]
+text = "Helm on the quarterdeck"
+at = [30.5, 5.5, 8.5]
+side = "right"
+views = ["plan_upper"]
+
+[[labels]]
+text = "Ship's bell on the forecastle roof"
+at = [11.5, 5.5, 8.5]
+side = "left"
+views = ["plan_upper"]
+
+[[labels]]
+text = "Main deck below"
+at = [25.5, 2.5, 8.5]
+side = "left"
+views = ["plan_upper"]

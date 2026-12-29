@@ -1,8 +1,296 @@
-# The stone_arch_bridge.mason pictures (python -m blockrender.mason build scenes/greymantle/bridges/stone-arch/stone_arch_bridge.mason).
-title = "Stone arch bridge in Mason (stone_arch_bridge.mason)"
-[compare]                      # optional extra: the Python bridge beside the Mason one
-python = "../../mason_compare.py:stone_arch_bridge"
-label = "Python: arch_kit.py, the chosen design (castle-wall body, 20-block bays, the drawn arch)"
-underground = true             # the river down to its bed, the piers standing on it
-gap = 4                        # ESTIMATE (view only): blocks between the two sites
-title = "Stone arch bridge: the Python bridge and the same form in Mason"
+# The stone arch bridge's pictures and 3D files
+# (python -m blockrender.mason build scenes/greymantle/bridges/stone-arch/stone_arch_bridge.mason.yaml).
+name = "arch_bridge"           # the 3D files' names (out/arch_bridge_3d/arch_bridge.*)
+title = "Stone arch bridge"
+views = ["long_iso", "front", "closeup"]
+exports = ["litematic", "nbt", "html"]
+
+# the file's frame to world X, Y, Z: x 0 is X 87, y 0 the water's surface Y 63, z 0 is Z -6
+[placement]
+offset = [87, 63, -6]
+folder = "arch_bridge_3d"
+ground = false
+earth = false
+note = """
+The bank ends on X 90 and 170, the deck Z 0..4, the walk Y 71."""
+
+[files]                        # the pictures' file names on the module page
+long_iso = "arch_bridge_long_iso"
+front = "arch_bridge_front"
+closeup = "arch_bridge_closeup"
+
+[cuts.long_iso]
+labels = false                 # only the labels below
+camera = "iso front-left"
+yaw = 24                       # ESTIMATE (view only): turned toward the front face
+pitch = 28                     # ESTIMATE (view only): a little flatter, to see under the deck
+scale = 28                     # ESTIMATE (view only): px per block
+title = "long span on 20-block bays, 5 wide throughout"
+
+[cuts.front]
+labels = false                 # only the labels below
+camera = "ortho front"
+clip = {z = [4, ""]}
+scale = 28                     # ESTIMATE (view only): px per block
+title = "long span front elevation (the labels name in-game X and Y)"
+
+[cuts.closeup]
+labels = false                 # only the labels below
+camera = "ortho front"
+clip = {x = [10, 36], y = [-4, ""], z = [4, ""]}
+scale = 56                     # ESTIMATE (view only): px per block
+title = "the west arch close up"
+
+# labels, in the file's frame
+
+[[labels]]
+text = "Lantern post 110 over the crown"
+at = [23.5, 11.4, 6]
+side = "left"
+views = ["long_iso", "front"]
+
+[[labels]]
+text = "Lantern post 100 over its abutment buttress"
+at = [13.5, 11.4, 6]
+side = "left"
+views = ["long_iso", "closeup"]
+
+[[labels]]
+text = "Bank-end lantern post 90"
+at = [3.5, 11.4, 6]
+side = "left"
+views = ["long_iso", "front"]
+
+[[labels]]
+text = "Columns 2 and 3: stairs"
+at = [17.25, 4.25, 6]
+side = "left"
+views = ["long_iso"]
+
+[[labels]]
+text = "Pier buttress 120 (piers every 20)"
+at = [33.5, 0.5, 5]
+side = "left"
+views = ["long_iso"]
+
+[[labels]]
+text = "Abutment buttress 100"
+at = [13.5, 2.5, 5]
+side = "left"
+views = ["long_iso", "closeup"]
+
+[[labels]]
+text = "Column 1: deepslate jamb stair"
+at = [15.25, 0.25, 6]
+side = "left"
+views = ["long_iso"]
+
+[[labels]]
+text = "Arch runs: 8–10 slab, 6–7 / 11–12 block, 4–5 / 13–14 slab"
+at = [46.5, 5.25, 6]
+side = "right"
+views = ["long_iso"]
+
+[[labels]]
+text = "Chiseled keystone 130 under its lantern post"
+at = [43.5, 6.5, 6]
+side = "right"
+views = ["long_iso"]
+
+[[labels]]
+text = "Block post 145"
+at = [58.5, 8.5, 6]
+side = "right"
+views = ["long_iso"]
+
+[[labels]]
+text = "Lantern post 140 over its pier buttress"
+at = [53.5, 11.4, 6]
+side = "right"
+views = ["long_iso"]
+
+[[labels]]
+text = "Pier buttress 140"
+at = [53.5, 0.5, 5]
+side = "right"
+views = ["long_iso"]
+
+[[labels]]
+text = "Lantern post 160 over its abutment buttress"
+at = [73.5, 11.4, 6]
+side = "right"
+views = ["long_iso"]
+
+[[labels]]
+text = "Bank-end lantern post 170"
+at = [83.5, 11.4, 6]
+side = "right"
+views = ["long_iso", "front"]
+
+[[labels]]
+text = "Columns 2 and 3: stairs"
+at = [16.25, 3.25, 6]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Abutment buttress 100 under its lantern post"
+at = [13.5, 3.5, 5]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Column 1: deepslate jamb stair on the springing line"
+at = [15.25, 0.25, 6]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Pier 119..121, buttress 120 under its lantern post"
+at = [33.5, 0.3, 5]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Water surface y=63"
+at = [39.5, 0, 4]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Block post 135"
+at = [48.5, 8.5, 6]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Chiseled keystone 130, y=69"
+at = [43.5, 6.5, 6]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Lantern post 150 over the crown"
+at = [63.5, 11.4, 6]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Arch runs: 8–10 slab, 6–7 / 11–12 block, 4–5 / 13–14 slab"
+at = [66.5, 5.25, 6]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Abutment buttress 160 under its lantern post"
+at = [73.5, 4.0, 5]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Springing y=63 (the waterline)"
+at = [71.5, 0.25, 6]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Pier buttress 140"
+at = [53.5, 0.1, 5]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Block post 105"
+at = [18.5, 8.5, 6]
+side = "left"
+views = ["closeup"]
+
+[[labels]]
+text = "Column 3: stair"
+at = [17.25, 4.25, 6]
+side = "left"
+views = ["closeup"]
+
+[[labels]]
+text = "Column 2: stair"
+at = [16.25, 3.25, 6]
+side = "left"
+views = ["closeup"]
+
+[[labels]]
+text = "4–5: top slabs"
+at = [18.5, 4.75, 6]
+side = "left"
+views = ["closeup"]
+
+[[labels]]
+text = "Column 1: deepslate jamb stair, on the springing line y=63"
+at = [15.25, 0.25, 6]
+side = "left"
+views = ["closeup"]
+
+[[labels]]
+text = "Water surface y=63"
+at = [18.5, 0, 4]
+side = "left"
+views = ["closeup"]
+
+[[labels]]
+text = "Lantern post 110 over the crown"
+at = [23.5, 11.4, 6]
+side = "right"
+views = ["closeup"]
+
+[[labels]]
+text = "Chiseled keystone, y=69, above column 9"
+at = [23.5, 6.5, 6]
+side = "right"
+views = ["closeup"]
+
+[[labels]]
+text = "8–10: top slabs"
+at = [24.5, 5.75, 6]
+side = "right"
+views = ["closeup"]
+
+[[labels]]
+text = "11–12: blocks"
+at = [26.5, 5.25, 6]
+side = "right"
+views = ["closeup"]
+
+[[labels]]
+text = "13–14: top slabs"
+at = [28.5, 4.75, 6]
+side = "right"
+views = ["closeup"]
+
+[[labels]]
+text = "Columns 15 and 16: stairs"
+at = [30.75, 3.25, 6]
+side = "right"
+views = ["closeup"]
+
+[[labels]]
+text = "Column 17: jamb stair"
+at = [31.75, 0.25, 6]
+side = "right"
+views = ["closeup"]
+
+[[labels]]
+text = "Block post 115"
+at = [28.5, 8.5, 6]
+side = "right"
+views = ["closeup"]
+
+[[labels]]
+text = "Lantern post 120 over its pier buttress"
+at = [33.5, 11.4, 6]
+side = "right"
+views = ["closeup"]
+
+[[labels]]
+text = "Pier 119..121, buttress 120"
+at = [33.5, 1.5, 5]
+side = "right"
+views = ["closeup"]

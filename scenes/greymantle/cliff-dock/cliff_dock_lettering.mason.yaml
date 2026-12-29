@@ -1,0 +1,52 @@
+# The cliff dock with JÄRNGÅRD on its cliff face (the module's lettering
+# variant): cliff_dock.mason.yaml with the cliff run 7 further right, so
+# the word fits on the clear face right of the stair's foot, the face
+# there made a flat stone panel and the word inlaid flush in it in 4-high
+# polished blackstone capitals, the umlaut's dots and the ring over the
+# caps. USER: "make it say Järngård"; the rest are estimates. The frame is
+# cliff_dock.mason.yaml's.
+theme: greymantle
+site: 65x29 blocks                   # the cliff 65 long, 7 longer than the module's, so the word fits
+
+buildings:
+  - name: house
+    cliff dock:
+      long: 65
+      cliff: 7                       # USER: 7 blocks high off the water
+      deep: 13
+      water: 3
+      reach: 16
+      rough face: 12                 # of every hundred face blocks, set a block back
+      seed: 7
+    cliff stair:
+      wide: 2
+      head: 17
+      flights: {count: 3, treads: 2}
+      landings: 2
+      foot: 2
+      clear: 3
+    dock walk:
+      wide: 3
+      from: 6
+      deck: spruce planks
+      piles: {block: spruce log, every: 3}
+      rail: {block: spruce fence, from: 7, to: 28}
+      gap: {from: 12, to: 14}        # under the hoist's hook
+      lantern posts: [6, 18, 28]
+    dock slips: {count: 4, wide: 3, fingers: 2, long: 9, boats in: [1, 3], boats: 5}
+    boathouse:
+      wide: 9
+      deep: 7
+      at: {x: 6, z: 18}              # its front wall 2 back from the cliff's edge
+      stone rows: 3
+      timber rows: 2
+      door: 3                        # in the right gable wall, facing the stair head
+      loading bay: {from: 3, to: 5}
+    hoist: {at: 7, hook: 3}
+    lettering: {text: JÄRNGÅRD, letters: polished blackstone, panel: stone}   # USER: make it say Järngård
+    trees:                               # the clifftop's oaks
+      - {kind: oak, left: 30, front: 24, seed: 1}
+      - {kind: oak, left: 36, front: 26, seed: 2}
+      - {kind: oak, left: 46, front: 23, seed: 3}
+      - {kind: oak, left: 52, front: 26, seed: 4}
+      - {kind: oak, left: 2, front: 26, seed: 5}

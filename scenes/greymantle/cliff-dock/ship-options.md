@@ -7,9 +7,30 @@ the walkway (the slips, 3 wide, are too narrow for a ship). It lies along the
 walkway, bow west (-x), its dock-side hull one block of water off the walkway
 edge (z -5), with a gangway in the rail gap under the hoist at x=7, and stays
 at x <= 22, one block clear of the first finger pier. The user gave no ship
-sizes: every ship number is an ESTIMATE unless tagged otherwise in `ships.py`.
+sizes: every ship number is an ESTIMATE unless the file tags it USER.
+
+## Files
+
+Written in Mason, every block:
+
+- `ship_g1.mason.yaml`: the ship alone, in the cliff dock's coordinates
+  (in-game x -14..51, Y from 63, z -16..12), as the `ship:` kind with its
+  `ship castle:` tiers, `ship doors:`, `hold ports:`, `bowsprit:`, `stern
+  lanterns:`, `rudder:`, `gangway:`, `mast:`, `pattern sail:`, `pennant:`
+  and its decoration as three labelled `ship things:` groups. Places along
+  the ship: *u* from the stern, *h* up from the water, *v* across (+ the
+  dock side).
+- `ship_g1.mason.toml`: its pictures (the sail, the two rooms, the two
+  plans), their file names (`ship_options_g1_*`) and its 3D files.
+- `ship_g1_berth.variant.toml`: the ship moored at the dock, with
+  `berth:` stamping `cliff_dock.mason.yaml` around it; only the berth
+  picture.
+
+The other ship options of the first study (A to G2) are not on the site
+and went with the switch to Mason.
 
 ## The ship
+
 
 | Part | Value |
 |---|---|
@@ -19,17 +40,13 @@ sizes: every ship number is an ESTIMATE unless tagged otherwise in `ships.py`.
 | Mast | one mast at u 12 (x 9), 19 above the deck (top y 83), a black banner at the masthead |
 | Sail | a 9 x 15 pirate-flag square sail (skull and crossbones, 84 black and 51 white wool) from 2 rows above the deck (y 67..81), at x 8 beside the hoist arm (x 7), not under it |
 
-The body (hull, decks, castles, bowsprit) is `caravel_body()` in `ships.py`,
-given the dark oak by `G1_HULL = 'dark_oak_planks'` and `G1_POST =
-'dark_oak_log'`. The sail picture is `G1_SAIL_PATTERN`: 15 strings of 9
-characters (`#` white wool, `.` black wool, `G1_SAIL_INKS`), drawn by
-`pattern_sail()` in `ship_kit.py`. The design is original and left-right
-symmetric, so both faces of the one-block sail read the same.
-`G1_SAIL_BOTTOM = 2` (ESTIMATE, rows of headroom under the sail), `G1_MAST_H`
-(COUNT, 19: the sail, the yard and the banner), `G1_PENNANT = 'black_banner'`.
-Pale oak blocks need Minecraft Java 1.21.4 or later.
+The sail picture is the `pattern sail:` rows: 15 strings of 9 letters
+(`w` white wool, `b` black wool), top row first. The design is original
+and left-right symmetric, so both faces of the one-block sail read the
+same. Pale oak blocks need Minecraft Java 1.21.4 or later.
 
 ## Decoration
+
 
 The ship is decorated inside and on deck. The decoration adds
 blocks to air cells only: no hull, wall, floor, roof, door or window changes, so
@@ -64,13 +81,6 @@ the deck centreline (v -1..1). Blue carpet is the one exception: you can walk on
 it. The model has no stair or ladder up to the quarterdeck or the forecastle
 roof, so the helm and the bell need whatever way up the real ship has.
 
-The constants are `G1_DECOR` (on or off), `G1_LOWER_DECOR`, `G1_UPPER_DECOR`,
-`G1_DECK_DECOR` (one `(u, h, v, block, props)` entry per block) and
-`G1_KEEP_CLEAR`, plus the room sizes `G1_LOWER_ROOM`, `G1_LOWER_ALCOVE`,
-`G1_UPPER_ROOM` and `G1_UPPER_SIDE`. The tests check the room sizes against
-the model. They also check that decoration only fills air inside the hull,
-keeps the doors, gangway and centreline clear, and matches the materials list.
-
 Decoration materials (49 items; also in `ship_g1_decor_materials.txt` next to
 the ship's 3D files):
 
@@ -87,45 +97,39 @@ the ship's 3D files):
 
 ## Berth
 
-| Constant | Value | Source |
+| Value | | Source |
 |---|---|---|
-| BERTH_GAP | 1 (hull side at z -5) | ESTIMATE |
-| SHIP_WATER_DEPTH, SHIP_SEABED | 6, 56 | ESTIMATE, COUNT |
-| WEST_X | -14 | ESTIMATE |
-| BERTH_X1 | 22 | COUNT (first finger pier x 24, minus 2) |
-| GANGWAY_X | 7 | COUNT (= HOIST_X) |
-| Stern x | 21 | ESTIMATE (the rudder at the berth end) |
+| Hull side at z -5, one block of water off the walkway | `stern at: {x: 21, z: -8}` | ESTIMATE |
+| Water 6 deep (seabed Y 56) in the berth view | `berth: ..., water 6 deep` | ESTIMATE |
+| Cliff and water run on west to x -14 | `west to -14` | ESTIMATE |
+| Stern x 21 (the rudder at x 22, the first finger pier at x 24) | | COUNT |
+| Gangway at x 7 (the hoist) | `gangway: {at: 14}` | COUNT |
 
-The ship scenes change only their own copy of the dock: they deepen the
-water from 3 to 6 blocks and carry the cliff, water and bed on west to x -14
-so the bowsprit has water under it. `dock.py` and the dock renders are
-unchanged; for the real build the berth needs at least draught + 1 blocks of
-water. The hull is blocks (the library has no boat entity); the square sail
-is a wool sheet across the beam.
-
-Code: `ship_kit.py` (hull, mast, sail and castle helpers in ship-local
-coordinates, no dimensions), `ships.py` (constants and the builders),
-`ship_options.py` (renders), `export_ships.py` (3D files), `test_ships.py`
-(the ship fits the berth, floats clear of the bed and touches no dock block;
-its rooms match their stated sizes and its decoration only adds blocks).
+The berth view changes only its own copy of the dock: it deepens the
+water from 3 to 6 blocks, carries the dock's piles down, and runs the
+cliff, water and bed on west to x -14 so the bowsprit has water under it.
+The dock's own file and renders are unchanged; for the real build the
+berth needs at least draught + 1 blocks of water. The hull is blocks (the
+library has no boat entity); the square sail is a wool sheet across the
+beam.
 
 ## Renders
 
-`python -m blockrender scenes/greymantle/cliff-dock/ship_options.py --current`
-writes `out/ship_options_g1_berth.png` (the ship at the crane berth,
-labelled), `out/ship_options_g1_sail.png` (the pirate-flag sail face-on),
+`python -m blockrender.mason build scenes/greymantle/cliff-dock/ship_g1.mason.yaml`
+writes `out/ship_options_g1_sail.png` (the pirate-flag sail face-on),
 `out/ship_options_g1_lower_room.png` and `out/ship_options_g1_upper_room.png`
 (the decorated rooms with the roof and near walls cut away) and
 `out/ship_options_g1_plan_lower.png` and `out/ship_options_g1_plan_upper.png`
-(decorated plans at the two walking levels).
+(decorated plans at the two walking levels); building
+`ship_g1_berth.variant.toml` writes `out/ship_options_g1_berth.png` (the
+ship at the crane berth, labelled).
 
 ## 3D export
 
-`python scenes/greymantle/cliff-dock/export_ships.py --current [OUT_DIR] [X,Y,Z]`
-writes `out/ship_options/g1/ship_g1.litematic`, `.nbt`, `_viewer.html` and
-`_placement.txt`: the ship alone at its berth position (846 blocks with its
-decoration), in the same coordinates as the dock export, so with the default
-offset it pastes into the dock at the crane berth, and
-`out/ship_options/g1/ship_g1_decor_materials.txt` (the decoration materials by
-room). The schematic holds no air, so clear the water inside the hull after
-pasting.
+The ship's build writes `out/ship_options/g1/ship_g1.litematic`, `.nbt`,
+`_viewer.html` and `_placement.txt`: the ship alone at its berth position
+(846 blocks with its decoration), in the same coordinates as the dock
+export, so with the default offset it pastes into the dock at the crane
+berth, and `out/ship_options/g1/ship_g1_decor_materials.txt` (the
+decoration materials by room). The schematic holds no air, so clear the
+water inside the hull after pasting.

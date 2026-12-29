@@ -29,7 +29,10 @@ words, each in place of the building's own line (or added, when it has
 none): `roof = "gable, not steep, flush at the sides, eaves on stone brick
 corbels"`, `plinth = "cobblestone, at the back and sides"`. It is for a
 variant that dresses the same building (a plinth, buttresses, corbelled
-eaves), every other line still the building's. A variant that changes the
+eaves), every other line still the building's. A word said again and
+again takes its number: `"tower 3"` says the third tower again, `"tower 8"`
+on a ring of seven adds one (a city's copy of a ward's ring with a gate
+tower in it, which the city stamps; scenes/jarngard/ward2/). A variant that changes the
 shape (a taller tower, a round lighthouse for a square one) is its own
 building file, not a variant: a `.mason.yaml` of its own, which may say
 `builds_on` in its sidecar so its pictures label only what it changes.
@@ -79,11 +82,12 @@ def read(path):
             raise MasonError(f"{path}: within #{k}: a box and its own swaps, like\n{WITHIN}")
         within.append(({a: tuple(v) for a, v in bx.items()}, tuple(f'{old}={new}' for old, new in sw.items())))
     house = data.get('house', {})
-    from .words import WORDS
+    from .words import REPEATS, WORDS
     if not isinstance(house, dict) or not all(isinstance(v, str) for v in house.values()):
         raise MasonError(f"{path}: [house] says the house's lines again, each a word and its words, like\n{HOUSE}")
     for word in house:
-        if word not in WORDS:
+        base, _, k = word.rpartition(' ')
+        if word not in WORDS and not (k.isdigit() and base in REPEATS):   # 'tower 8': a wall run's eighth tower
             raise MasonError(f"{path}: [house] {word}: Mason has no word '{word}'")
     return dict(data, of=of, swap=tuple(f'{old}={new}' for old, new in swap.items()), within=tuple(within),
                 house=tuple(house.items()))

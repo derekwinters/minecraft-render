@@ -74,7 +74,7 @@ class GreymantleTrees(unittest.TestCase):
         self.assertEqual(sorted((t.x, t.z, t.seed) for t in b.yard_things if isinstance(t, Tree)), [(6, 17, 3), (10, 9, 5)])
 
     def test_the_docks_clifftop_trees(self):
-        b = compile_file(os.path.join(STYLE, 'cliff-dock', 'cliff_dock.mason'))
+        b = compile_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'mason', 'cliff_dock_form.mason'))
         trees = [t for t in b.yard_things if isinstance(t, Tree)]
         self.assertEqual(len(trees), 5)
         self.assertEqual(b.world.get(30, 0, 24).name, 'oak_log')          # dock.py's (24, 8) on the clifftop
