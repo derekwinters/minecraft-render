@@ -18,12 +18,13 @@ style): scenes/jarngard/ward1_scene.py, which reuses the label helpers here.
     out/lava_house_context.png the lava house on its plot beside the stonemason and the curtain
     out/lava_house_3d/lava_house_with_curtain.*
                                the lava house with the curtain and towers alongside, as 3D files
+    out/animal_pen_top.png     the animal pens' top plan, with the curtain and the corner tower beside them
     out/stonemason_3d/stonemason_with_curtain.*
                                the stonemason with the curtain and the NE corner tower alongside
     out/ward_ring_iso.png      the curtain (with the ward file's field-face variant), the corner
                                and seam towers and the gatehouse
 
-The kitchen house, the farmhouse cottage, the stable, the food farm, the lava house, the stonemason and the armory are Mason files the
+The kitchen house, the farmhouse cottage, the stable, the food farm, the lava house, the stonemason, the animal pens and the armory are Mason files the
 ward stamps on their plots (placement key "mason"). Every number comes from the data files;
 the constants here only say what to show.
 """
@@ -34,7 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
-from blockrender import World, render, iso, Style      # noqa: E402
+from blockrender import World, render, iso, ortho, Style   # noqa: E402
 from blockrender import L as WL                        # noqa: E402  labels on a view drawn as built (not mirrored)
 from blockrender.export import export                  # noqa: E402
 from castlekit import Ward                             # noqa: E402
@@ -57,6 +58,8 @@ ARMORY_REACH = 6            # ESTIMATE (view only): ring blocks this far round t
 ARMORY_FILES = (('plain', 'armory/armory.mason.yaml'), ('textured', 'armory/armory_textured.variant.toml'))
 LAVA_REACH = 6              # ESTIMATE (view only): ring blocks this far round the lava house's plot, in its 3D files
 LAVA_SCALE = 30             # ESTIMATE (view only): px per block, the lava house's context view
+PENS_REACH = 6              # ESTIMATE (view only): ring blocks this far round the animal pens, in their top plan
+PENS_SCALE = 40             # ESTIMATE (view only): px per block, the animal pens' top plan
 STONEMASON_REACH = 6        # ESTIMATE (view only): ring blocks this far round the stonemason's plot, in its 3D files
 LAVA_YAW = 70               # ESTIMATE (view only): the context view from the west, the stonemason in front
 LAVA_NEIGHBOUR = 'stonemason'   # ward file: the plot across the lane in front of the lava house, (3, 0)
@@ -149,6 +152,9 @@ def main():
     # -------------------------------------------------- the lava house beside the stonemason and the curtain
     lava_house(wd, ring_ids, st, OUT)
 
+    # -------------------------------------------------- the animal pens' top plan, with the curtain
+    animal_pens_top(wd, ring_ids, OUT)
+
     # -------------------------------------------------- the stonemason with the curtain, as 3D files
     stonemason_with_curtain(wd, ring_ids, OUT)
 
@@ -226,6 +232,44 @@ def lava_house(wd, ring_ids, st, out_dir=OUT):
            title='Lava house: beside the stonemason and the curtain wall',
            note=f'{wd.summary()}; {plot_text(wd, bid)}, {len(mine)} blocks with the pad layer',
            scale=LAVA_SCALE, style=st, compass=wd.rose())
+
+
+def animal_pens_top(wd, ring_ids, out_dir=OUT):
+    """out/animal_pen_top.png: the animal pens (a Mason file the ward stamps on plots (0, 1) to
+    (0, 3)) from above with the plots' pad layer and the curtain and towers within PENS_REACH,
+    world X and Z on the rulers."""
+    bid = 'animal_farm'
+    w, own, _, _ = wd.build(ids=ring_ids + [bid], pads=True, curtain=True)
+    g = wd.g
+    x0, x1, z0, z1 = wd.module_box(bid)
+    ring = set(own.get('curtain', ()))
+    for k in ring_ids:
+        ring |= own.get(k, set())
+    cols = {(x, z) for x, _, z in ring}
+    mine = set(own[bid]) | {p for p in own.get('pads', ()) if p[1] == g - 1 and x0 <= p[0] <= x1
+                            and z0 <= p[2] <= z1 and (p[0], p[2]) not in cols}
+    r = PENS_REACH
+    near = {p for p in ring if x0 - r <= p[0] <= x1 + r and z0 - r <= p[2] <= z1 + r
+            and p not in own.get('gatehouse', ())}
+    view = World()
+    view.blocks = {p: w.blocks[p] for p in mine | near if p in w.blocks}
+    P = lambda lx, y, lz: (x0 + lx, g + y, z0 + lz)                            # noqa: E731
+    labs = [WL('Chicken pen: 9 x 7, the coop, 12 chickens', P(8, 1, 9), 'left'),
+            WL('Sheep pen: 9 x 11, 29 sheep', P(8, 1, 19), 'left'),
+            WL('Cow pen: 9 x 19, one trough, 32 cows', P(8, 1, 35), 'left'),
+            WL('Airlock vestibules: 2 x 1, one per pen', P(5, 1, 14), 'right'),
+            WL('Keeper spur: 1 wide', P(2.5, 0, 30), 'right'),
+            WL('Entry lane: 2 wide, beside the service spot', P(9, 1, 3.5), 'right'),
+            WL('Border: gravel, kept clear', P(14.5, 0, 10), 'left'),
+            WL("Corner tower: its notch left empty", P(3, 0, 45), 'right')]
+    st = Style(label_size=LABEL_SIZE, label_gap=14, glow=0.25)
+    X0, Z0 = wd.xz(x0, z0)
+    render(view, ortho('top'), f'{out_dir}/animal_pen_top.png', labels=labs,
+           title='Animal pens (chickens, sheep, cows): top plan, with the curtain and the corner tower',
+           note=f'{wd.summary()}; plots (0, 1) to (0, 3), chunks {X0 // 16}, {Z0 // 16}..{Z0 // 16 + 2}; '
+                f'the animals are stand-ins, not in the 3D files',
+           scale=PENS_SCALE, ruler=True, ruler_hmap=lambda v: wd.xz(v, z0)[0], ruler_vmap=lambda v: wd.xz(x0, v)[1],
+           ruler_htitle='world X', ruler_vtitle='world Z', ruler_every=2, style=st, compass=wd.rose())
 
 
 def stonemason_with_curtain(wd, ring_ids, out_dir=OUT):

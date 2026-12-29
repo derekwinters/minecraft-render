@@ -133,21 +133,6 @@ def stone_arch_bridge():
     return _grassed(_cut(w, STONE_ARCH_SHIFT, STONE_ARCH_SITE, low=RIVERBED), *STONE_ARCH_SITE)
 
 
-ANIMAL_PENS_SITE = (16, 48)        # COUNT: animal_pens.mason's site, 1 x 3 chunks
-
-
-def animal_pens():
-    """Option A of the animal pens (as animal_pen_scene.py builds it from the ward),
-    its own blocks without the animals, in the module's local frame, walking level y 0."""
-    _path()
-    from castlekit import Ward
-    import animal_pen_export as AE
-    wd = Ward(AE.WARD)
-    w, mine, _, _, _ = AE.build(wd)
-    x0, _, z0, _ = wd.module_box(AE.BID)
-    return _grassed(_cut(AE.sub(w, mine), (-x0, -wd.g, -z0), ANIMAL_PENS_SITE), *ANIMAL_PENS_SITE)
-
-
 PATH_SHIFT = (20, 0, 20)           # FILE (path.mason): the showcase moved 20 along and 20 back
 PATH_SITE = (128, 64)              # COUNT: path.mason's site, 8 x 4 chunks
 

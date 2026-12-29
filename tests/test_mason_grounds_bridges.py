@@ -22,7 +22,6 @@ from blockrender.render import _ruler_step              # noqa: E402
 
 FILES = {                                               # compare function: (file, least share of Mason in the Python)
     'stone_arch_bridge': ('bridges/stone-arch/stone_arch_bridge.mason', 0.95),
-    'animal_pens': ('animal_pens.mason', 0.95),
 }
 
 
@@ -63,8 +62,8 @@ class MasonGroundsAndBridges(unittest.TestCase):
         self.assertLess(labs[0].at[0], b.site.width / 4)              # the Python label at its left end
 
     def test_a_deep_site_compares_side_by_side(self):
-        path = os.path.join(KIT, FILES['animal_pens'][0])
-        b, s = self.got['animal_pens'][0], settings(path)
+        path = os.path.join(HERE, 'fixtures', 'mason', 'pens_yard.mason')
+        b, s = compile_file(path), settings(path)
         w, _ = compare_view(b, s, s.title).make()
         self.assertGreaterEqual(max(x for (x, _, _), _ in w.items()), b.site.width)
 

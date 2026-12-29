@@ -1,0 +1,6 @@
+# The pens_yard.mason pictures: the yard beside itself, a deep site's compare.
+title = "A yard of pens"
+[compare]
+mason = "pens_yard.mason"
+label = "The same yard"
+gap = 4                        # ESTIMATE (view only): blocks between the two sites

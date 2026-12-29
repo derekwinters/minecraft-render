@@ -1,0 +1,37 @@
+# The animal pens: a chicken pen with a raised coop, a sheep pen and one
+# continuous cow pen, one behind the other on ward 1's 1 x 3 west plot
+# (plots (0, 1) to (0, 3)), behind an oak fence with a 2-wide main gate
+# between stone brick piers. Each pen has a double-gate airlock off the
+# 1-wide keeper spur along the left, a trough of two water cauldrons and
+# lanterns on its corner posts; the sheep and the cows a pergola and hay,
+# the chickens a spruce hen house on stilts with nest hoppers, perches, a
+# seed feeder and a dust bath. A second 2-wide gate closes the entry lane
+# under the main gate, beside the keeper's service spot. Sources: the
+# plot, the 2-block border kept clear, the single oak fence, the start
+# animals and one continuous cow pen (stated by the user); the pens' sizes
+# and places (the chosen plan, option A). The plot's frame, x from its west
+# edge and z from its north (gate) edge, y 0 the walking level.
+site: 1x3 chunks
+
+buildings:
+  - name: house
+    animal pens:
+      inside: {from left: 2 to 13, from front: 2 to 45}
+      corner kept clear: {from left: 2 to 3, from front: 44 to 45}   # the corner tower's notch
+      front fence: 2
+      right fence: 13
+      gate: {wide: 2, at: 7, piers: 3}
+      entry lane: 3 to 4
+      airlock gate: 6
+      keeper spur: 2                 # the path the pens' gates open onto
+      gravel lanes: front and right
+    service spot:
+      wide: 3
+      deep: 2
+      at: 10 3
+      water cauldrons: [12 3, 12 4]
+      things: [barrel at 11 3, chest at 11 4 facing left, composter at 10 3, hay block at 10 4]
+    animal pen:
+      - {animals: chickens, wide: 9, deep: 7, at: 4 6, count: 12, coop: yes}
+      - {animals: sheep, wide: 9, deep: 11, at: 4 14, shade: yes}
+      - {animals: cows, wide: 9, deep: 19, at: 4 26, shade: yes}

@@ -88,22 +88,6 @@ exports = [
 ]
 
 [[render]]
-id = "animal-pens-mason"
-title = "Animal pens in Mason (a yard on its own with three pens and paths)"
-scene = "animal_pens.mason"
-outputs = [
-  { glob = "out/animal_pens_mason_compare.png", caption = "The Python animal pens, option A, without the animals (left), and the same yard written in Mason, animal_pens.mason (right): grass inside a gravel lane, an oak fence along the front and right with a gate 2 wide, a dirt path across the front and down the left, the chicken, sheep and cow pens 9 wide one behind the other, each gate in its left fence; no coop, pergolas, airlock gates, service spot, troughs or lantern posts" },
-  { glob = "out/animal_pens_mason_iso.png", caption = "The Mason animal pens; each label a caption from its line of animal_pens.mason" },
-  { glob = "out/animal_pens_mason_front.png", caption = "Front elevation with rulers: the front fence and its gate" },
-]
-exports = [
-  { glob = "out/animal_pens_mason_3d/animal_pens_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/animal_pens_mason_3d/animal_pens_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/animal_pens_mason_3d/animal_pens_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/animal_pens_mason_3d/animal_pens_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "path-mason"
 title = "Path in Mason (paths laid leg by leg, bending, climbing, with stairs and junctions)"
 scene = "path/path.mason"
@@ -451,8 +435,8 @@ exports = [
 [[module]]
 id = "animal-pens"
 title = "Animal pens"
-summary = "Chicken, sheep and cow pens with airlock gates and a raised coop on the west column, plots (0, 1) to (0, 3)."
-scene = ["animal_pen_scene.py", { path = "animal_pen_export.py", args = ["--copy-to", ""] }]
+summary = "Chicken, sheep and cow pens with airlock gates and a raised coop on the west column, plots (0, 1) to (0, 3), written in Mason (animal-pens/animal_pens.mason.yaml)."
+scene = ["animal-pens/animal_pens.mason.yaml", "ward_scene.py"]
 outputs = [
   { glob = "out/animal_pen_iso_gate.png", caption = "From the gate (north) side" },
   { glob = "out/animal_pen_iso_back.png", caption = "From the back (south) side" },

@@ -264,11 +264,11 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Animal pens**
 
-    ![Animal pens in Mason](../styles/greymantle/animal-pens-mason/animal_pens_mason_iso.png){ loading=lazy }
+    ![Animal pens in Mason](../styles/greymantle/animal-pens/animal_pen_iso_gate.png){ loading=lazy }
 
-    A yard on its own with three pens and paths.
+    Chicken, sheep and cow pens behind a gated fence, each with a double-gate airlock off the keeper's spur, a raised coop, pergolas and troughs. The module itself.
 
-    `scenes/greymantle/animal_pens.mason.yaml`
+    `scenes/greymantle/animal-pens/animal_pens.mason.yaml`
 
 -   **Gate court**
 
