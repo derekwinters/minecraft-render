@@ -124,9 +124,9 @@ at most 2 out (`test_curtain_variants_contract`).
 | variant | what it is | used by |
 |---|---|---|
 | `corbelled` | the corbelled parapet, 2 tiers, walk 3 wide | the base of the chain |
-| `buttressed` | + buttresses every 8 and a battered cobblestone plinth | ward 1 until the wall rail (Dec 2026); the Mason curtain (`mason_compare.py`, `curtain.mason`) |
+| `buttressed` | + buttresses every 8 and a battered cobblestone plinth | ward 1 until the wall rail (Dec 2026) |
 | `buttressed_wallrail` | + the stone-brick wall rail, block posts every 5, lantern posts every 10 with the buttresses moved under them | ward 1 until the railed wall (Dec 2026); the dye ward's ring (`scenes/jarngard/ward_dye/`, laid out against it) |
-| `railed` (**ward 1**) | the walk at g + 7 (COUNT); diorite corbels in both tiers; no plinth stair (COUNT); a flush diorite base course at row 1; deepslate brick buttresses (`post_dark`) with a long diorite quoin at row 2 and a diorite join at the corbel row; one 1 x 3 slit, 2 deep, with a chiseled stone head in every bay, end bays too; a deepslate brick wall rail (`rail_dark`), deepslate block posts at walk + 1 on the 5s and deepslate lantern posts on the 0s | ward 1, ward 2 (which builds ward 1's curtain spec and variant) |
+| `railed` (**ward 1**) | the walk at g + 7 (COUNT); diorite corbels in both tiers; no plinth stair (COUNT); a flush diorite base course at row 1; deepslate brick buttresses (`post_dark`) with a long diorite quoin at row 2 and a diorite join at the corbel row; one 1 x 3 slit, 2 deep, with a chiseled stone head in every bay, end bays too; a deepslate brick wall rail (`rail_dark`), deepslate block posts at walk + 1 on the 5s and deepslate lantern posts on the 0s | ward 1 (built from `curtain.mason.yaml`, the same blocks), ward 2 (which builds ward 1's curtain spec and variant) |
 
 Ward 1's corner towers use `buildings/corner_tower.json` variant `railed`
 (form `railed_corner`: the body to g + 12 on a smooth stone skirt, plain
@@ -163,7 +163,7 @@ NEW DESIGN, not a port: a one-storey armourer's and blacksmith's hall. It is NOT
 it was proposed for ward plot (3, 0), chunk 168,-14 (moved there in Dec 2026 from plot (0, 0) when the stable
 was built in-game on the old armory and fountain plots), but the stonemason was built in game on that corner
 plot in Dec 2026. Its renders and files still show it on
-(3, 0), its last proposed spot (`DESIGN_SPOT` and `design_ward()` in `armory_export.py`: a copy of the ward
+(3, 0), its last proposed spot (`ARMORY_SPOT` in `ward_scene.py`: a copy of the ward
 with the stonemason left out); the free plot (2, 1) is where it could go next. The form is drawn with the curtain on its north (back) and
 west sides; on plot (3, 0) the curtain is on its north and east sides, so the ward places it with
 `"mirror": true` (east-west): the forge and chimney stay centred on the north wall against the curtain,
@@ -184,8 +184,9 @@ curtain's wall-face parts): `corbelled_eaves`, `plinth`, `buttresses`, `string_c
 blocks). The ward uses the plain spec, matching the curtain as built. Generic parts added:
 `face_canvas`, `face_length`, `chimney`.
 
-    python scenes/greymantle/armory_export.py --all          # out/armory_3d/<variant>/ (files + README)
-    python -m blockrender scenes/greymantle/armory_spec.py   # renders
+    python -m blockrender.mason build scenes/greymantle/armory/armory.mason.yaml              # renders, out/armory_3d/
+    python -m blockrender.mason build scenes/greymantle/armory/armory_textured.variant.toml   # renders, out/armory_textured_3d/
+    python -m blockrender scenes/greymantle/ward_scene.py                                     # out/armory_*_context.png, the *_with_curtain files
 
 `check_identity.py` (on `wards/v10_vision.json`, vision.py's layout) leaves the armory and the open
 plot it replaces there out of the comparison (`NEW_DESIGNS`): the ward then totals 25,029 blocks.

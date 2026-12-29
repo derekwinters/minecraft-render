@@ -100,13 +100,14 @@ class Roof:
     crow_block: str = ''  # the steps' block, a coping on each; '' : the walls'
     coping: str = ''      # slabs on the parapet, on each merlon and between them: a block, 'yes' the walls', '' none
     parapet_rows: int = 1 # the parapet's rows of wall, under its merlons or coping
-    merlons: int | None = None   # merlons on the site's even (0) or odd (1) blocks; None: counted from each corner
+    merlons: int | None = None   # merlons on the site's even (0) or odd (1) blocks, even (2) or odd (3) squares; None: counted from each corner
     ring_rows: int = 2    # a spire's or cone's rows to each ring over the walls (its eave one row)
     stages: tuple = ()    # a spire in stages, from the bottom up: (rows, inset, chamfer) each, the inset
                           # how far in from the walls on every side (less than 0: out), the chamfer an
                           # octagon's corner cut (None: as its width says); () a spire of rings
     eaves_up: bool = False   # a sloping roof's eaves a row over the walls' top row, not level with it
     solid: bool = False   # a sloping roof or a spire filled with its block under its slopes, not hollow
+    eave_corbels: str = ''   # a corbel of this block (its stairs, upside down) under each eave over a wall; '' none
     parapet_corbels: str = ''   # the parapet itself a block out on corbels in the walls' top row: their block,
                                 # 'yes' the walls', '' none (`corbel` is the deck stepping out instead)
 
@@ -133,6 +134,11 @@ def read_roof(src, n, value):
         _err(src, n, "a roof is hollow already: leave out 'not solid'")
     merlons, value = _merlons(src, n, value)
     eaves_up, value = _flag(src, n, value, EAVES_UP)
+    eave_corbels, rest = '', []
+    for p in _phrases(value):       # 'eaves on stone brick corbels': a corbel under each eave over a wall
+        m = re.fullmatch(r'(?:the )?eaves on (?:an? )?(?:course of )?(.+?) corbels?(?: course)?', p)
+        eave_corbels, rest = (_block(src, n, m[1]), rest) if m else (eave_corbels, rest + [p])
+    value = ', '.join(rest)
     full_ridge, value = _flag(src, n, value, ('full ridge', 'ridge of full blocks', 'solid ridge'))
     ring_rows, rest = 0, []
     for p in _phrases(value):                           # '3 rows a ring': a spire's or cone's steps
@@ -368,7 +374,7 @@ def read_roof(src, n, value):
                 wing_shed=bool(wing_shed), full_ridge=bool(full_ridge),
                 flush=('front', 'back', 'left', 'right') if flush is True else flush or (), high=high or 'back',
                 crenellated=bool(crenellated), corbel=corbel, crow=bool(crow), gable_walls=bool(gable_walls), crow_block=crow_block, coping=coping,
-                parapet_rows=rows, parapet_corbels=parapet_corbels, solid=bool(solid), merlons=merlons, eaves_up=bool(eaves_up), ring_rows=ring_rows or 2, stages=stages, topped=topped, cowl=cowl, vane=vane, pinnacles=pinnacles,
+                parapet_rows=rows, parapet_corbels=parapet_corbels, eave_corbels=eave_corbels, solid=bool(solid), merlons=merlons, eaves_up=bool(eaves_up), ring_rows=ring_rows or 2, stages=stages, topped=topped, cowl=cowl, vane=vane, pinnacles=pinnacles,
                 pinnacle_lanterns=pinnacle_lanterns, pinnacles_low=low, brazier=brazier, ridge_beam=ridge_beam,
                 corbel_block=corbel_block and _block(src, n, corbel_block), gable_post=gable_post,
                 gable_windows=gable_windows, **(deck or {}), **on_deck)
@@ -627,6 +633,29 @@ def _roof_on(w, box, roof, keep_out=lambda x, z: False, along_x=None):
         fill_solid(w, tops, box.top + 1, full)
 
 
+def corbel_eaves(w, box, roof):
+    """`eaves on stone brick corbels`: under each eave stair standing just
+    outside a wall along the ridge (or every wall, a hip), an upside-down
+    stair of the corbels' block stepping up to the wall."""
+    stairs = STAIRS_FOR.get(roof.eave_corbels, roof.eave_corbels + '_stairs')
+    sides = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0)}
+    eaves = ('front', 'back') if roof.ridge_along == 'x' else ('left', 'right')
+    for side, (dx, dz) in sides.items():
+        if side in roof.flush or roof.style == 'gable' and side not in eaves:
+            continue
+        cells = [(x, box.z0 if dz < 0 else box.z1) for x in range(box.x0, box.x1 + 1)] if dz else \
+                [(box.x0 if dx < 0 else box.x1, z) for z in range(box.z0, box.z1 + 1)]
+        facing = {(0, -1): '+z', (0, 1): '-z', (-1, 0): '+x', (1, 0): '-x'}[(dx, dz)]
+        for x, z in cells:
+            ox, oz = x + dx, z + dz
+            for y in (box.top, box.top + 1):
+                got = w.get(ox, y, oz)
+                if got is not None and got.name == roof.block and w.get(ox, y - 1, oz) is None:
+                    w.put(ox, y - 1, oz, stairs if stairs in PALETTE else roof.eave_corbels,
+                          **({'facing': facing, 'half': 'top'} if stairs in PALETTE else {}))
+                    break
+
+
 def dress_gables(w, box, roof, wall):
     """A gable end's post up its middle under the ridge (`dark oak log gable
     posts`), and a small window either side of it, 2 tall, under the slope
@@ -687,6 +716,8 @@ def build_roof(w, box, roof, keep_out=lambda x, z: False):
         _roof_on(w, deck, roof, keep_out)
     if roof.style == 'gable' and (roof.gable_post or roof.gable_windows):
         dress_gables(w, deck, roof, box.walls_of(box.storeys - 1))
+    if roof.eave_corbels:                              # under the eaves, along the walls under them
+        corbel_eaves(w, deck, roof)
     if roof.style == 'spire':
         top_with(w, roof, spire_top_cells(w, deck.x0, deck.x1, deck.z0, deck.z1, roof.ridge_y), roof.ridge_y)
     elif roof.style == 'gable' and roof.ridge_beam:    # under the ridge's slabs, where nothing is
@@ -931,7 +962,9 @@ def crenellate(w, box, y, block, keep_out=lambda x, z: False, parity=None):
         for z in range(box.z0, box.z1 + 1):
             if keep_out(x, z) or not (x in (box.x0, box.x1) or z in (box.z0, box.z1)):
                 continue
-            if parity is not None:                      # on the site's even (or odd) blocks along each wall
+            if parity in (2, 3):                        # on the site's even (odd) squares, and every corner
+                d = 0 if x in (box.x0, box.x1) and z in (box.z0, box.z1) else x + z - parity
+            elif parity is not None:                    # on the site's even (or odd) blocks along each wall
                 d = (x if z in (box.z0, box.z1) else z) - parity
             else:
                 d = min(x - box.x0, box.x1 - x) if z in (box.z0, box.z1) else min(z - box.z0, box.z1 - z)

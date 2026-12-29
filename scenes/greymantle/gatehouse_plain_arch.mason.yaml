@@ -1,0 +1,34 @@
+# The gatehouse's plain-arch form in Mason: no gate building, an arched
+# opening through the curtain on the same plot and the same opening as
+# the twin-tower gatehouse (gatehouse.mason.yaml). The wall runs straight
+# across at its full thickness, its walk over the top behind a
+# crenellated parapet with polished diorite coping, the inner railing on
+# its ward edge; the 4 x 4 passage as deep as the wall, an arch of
+# polished diorite on both faces, a torch either side in front. Sources:
+# the plain_arch gate form (castlekit/forms/gate_plain_arch.py) with the
+# gatehouse's opening (opening_width 4, opening_height storey_clear 4);
+# the wall standard (wall_thick 4, the walk at g + 7, rail_row 3); the
+# merlons on the ward's even columns. The site is the gate plot's columns,
+# design x 56..71, from design z 16; y 0 the ward's ground g (Y 93).
+theme: greymantle
+site: 1x1 chunks                     # design x 56..71, z 16..31
+
+buildings:
+  - name: house
+    at: {left: 4, front: 6}          # the wall stretch, design x 60..67, z 22..25
+    wall run: {long: 8, thick: 4, tall: 7}
+    walls: {foot: cobblestone, weathered: no}
+    field face: {foundation: cobblestone}
+    walk:
+      crenellated: yes
+      merlons: even
+      coping: polished diorite
+      railed: yes
+    passage:
+      wide: 4
+      tall: 4
+      voussoirs: polished diorite
+      keystones: chiseled stone bricks
+      springers: deepslate bricks
+      teeth: iron bars
+      torches: front

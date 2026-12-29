@@ -33,6 +33,10 @@ from .reading import _err, _hint
 from .roof import read_roof
 from .others import read_open_to
 from .site import read_at, read_site
+from .skirt import read_buttresses, read_plinth
+from .tiers import read_tiers
+from .flights import read_flight
+from .hearth import read_hearth
 from .stairs import read_ladder, read_stairs
 from .swap import read_swap
 from .theme import LOOKS, read_theme
@@ -40,6 +44,8 @@ from .tower import read_tower
 from .trim import read_trim
 from .walls import read_corners, read_floor, read_walls
 from .wallrun import read_walk, read_wall_run
+from .rampart import read_field_face, read_gap
+from .gatehouse import read_gatehouse
 from .windows import read_windows
 from .wing import read_wing
 from .yard import read_yard
@@ -73,13 +79,18 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'jetty': read_jetty,
     'patio': read_patio,
     'balcony': read_balcony,
+    'tiers': read_tiers,
     'windows': read_windows,
     'trim': read_trim,
+    'plinth': read_plinth,
+    'buttresses': read_buttresses,
     'roof': read_roof,
     'dormers': read_dormers,
     'tower': read_tower,
     'chimney': read_chimney,
     'ladder': read_ladder,
+    'flight': read_flight,
+    'hearth': read_hearth,
     'furniture': read_furniture,
     'stalls': read_stalls,
     'partition': read_partition,
@@ -105,6 +116,9 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'dock': read_dock,
     'open to': read_open_to,
     'walk': read_walk,
+    'field face': read_field_face,
+    'gap': read_gap,
+    'gatehouse': read_gatehouse,
     'arches': read_arches,
     'piers': read_piers,
     'ends': read_ends,
@@ -118,7 +132,7 @@ SAME_AS = {'shape': 'plan', 'floor plan': 'plan', 'story': 'storeys', 'stories':
            'yard stores': 'stores', 'terrain': 'ground', 'land': 'ground', 'quay': 'dock', 'wharf': 'dock', 'gate passage': 'passage', 'gateway': 'passage', 'archway': 'passage',
            'gate front': 'frontispiece', 'forebuilding': 'frontispiece', 'frontis': 'frontispiece',
            'furnishings': 'furniture', 'fittings': 'furniture', 'fit-out': 'furniture', 'fit out': 'furniture',
-           'fitout': 'furniture', 'yard things': 'things', 'kitchen garden': 'garden', 'vegetable patch': 'garden', 'abutments': 'ends', 'stringer': 'stringers', 'sills': 'stringers', 'flower bed': 'flowers', 'flower beds': 'flowers', 'bed of flowers': 'flowers', 'props': 'things', 'shop sign': 'sign', 'hanging sign': 'sign', 'banner': 'sign', 'wall banner': 'sign'}
+           'fitout': 'furniture', 'yard things': 'things', 'kitchen garden': 'garden', 'vegetable patch': 'garden', 'abutments': 'ends', 'stringer': 'stringers', 'sills': 'stringers', 'flower bed': 'flowers', 'flower beds': 'flowers', 'bed of flowers': 'flowers', 'props': 'things', 'shop sign': 'sign', 'hanging sign': 'sign', 'banner': 'sign', 'wall banner': 'sign', 'tier': 'tiers', 'flights': 'flight'}
 PART_OF = {word: say for words, say in {   # words that are a part of another word's line
     ('upstairs',): "the walls upstairs go on the walls line, like 'walls: stone bricks, spruce upstairs'",
     ('beam',): "the beam is the corners' block: set it with 'corners: oak logs', "
@@ -130,7 +144,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
         "the foot of the walls goes on the walls line, like 'walls: stone bricks, cobblestone at the foot'",
     ('cap', 'chimney cap', 'chimney pot', 'pot'): "the cap goes on the chimney line, like "
         "'chimney: left, stone bricks, capped', or of another block, 'capped with deepslate bricks'",
-    ('hearth', 'fireplace'): "the hearth goes on the chimney line, like 'chimney: left, stone bricks, with a hearth'",
+    ('fireplace',): "a fireplace in a wall goes on the chimney line, like 'chimney: left, stone bricks, with a hearth', or an open hearth inside on the hearth line, like 'hearth: right, 4 from front, deepslate bricks'",
     ('chimney breast', 'breast', 'hood', 'forge hood', 'forge', 'stack', 'flue'):
         "the chimney's stack goes on the chimney line, as wide as it is, like "
         "'chimney: left, stone bricks, 3 wide, with a hearth', or for a breast in the room, "
@@ -153,7 +167,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
     ('band', 'girt', 'string course', 'belt course', 'stripe'):
         "the band goes on the walls line, like 'walls: stone bricks, polished diorite band at the upper floor'",
     ('weathering',): "weathering goes on the walls line, like 'walls: stone bricks, weathered'",
-    ('tier', 'tiers', 'setback', 'setbacks', 'set back', 'terrace', 'terraces', 'step back'):
+    ('setback', 'setbacks', 'set back', 'terrace', 'terraces', 'step back'):
         "a set-back goes on the storeys line, like 'storeys: 6, set back 2 every 2 storeys'",
     ('knee wall', 'half storey', 'half story'):
         "a half storey's height goes on the box line, like 'box: 8 wide, 6 deep, 4 tall, 2 tall upstairs'",
@@ -185,7 +199,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
 }.items() for word in words}
 
 
-REPEATS = ('tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign', 'partition', 'blocks', 'chest wall', 'chest spine', 'sorting', 'garden')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
+REPEATS = ('tiers', 'flight', 'tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign', 'partition', 'blocks', 'chest wall', 'chest spine', 'sorting', 'garden')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
 
 
 LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'

@@ -9,7 +9,10 @@ side wall); `left 1 back` moves that door alone, and `left open` leaves
 its doorway open, no door in it. `dark oak log head` lays that block over
 each door (a log along its wall); `back polished andesite head` over that
 door alone; `front polished andesite stairs beside the head` an upside-down
-stair either side of that door's head, facing in. `arched` puts a pointed arch over each pair. A place marked
+stair either side of that door's head, facing in. `polished diorite portal 5
+high` stands a column of that block a block out in front of the wall either
+side of the front door, from the ground 5 rows up, a lintel of it across
+them and a slab of it on that. `arched` puts a pointed arch over each pair. A place marked
 `upstairs` (`doors: front and back upstairs`) is a door in that wall of
 every storey above the ground one, opening onto a ledge: the floor
 between storeys carried a block out under it, as a loading door has. A raised or sunk box gets steps outside every door. A door
@@ -45,9 +48,12 @@ class Door:
     head: str = ''        # a block over each ground-storey door, in place of the wall
     heads: dict = field(default_factory=dict)   # {place: block}: that door's own head ('back polished andesite head')
     shoulders: dict = field(default_factory=dict)   # {place or '': stairs}: upside-down stairs either side of the head
-    torches: bool = False # a torch on the wall either side, 2 from the door, in the head's row
+    threshold: str = ''   # the floor's row under each ground-storey door of this block; '' as built
+    torches: int = 0      # a torch on the wall either side, this far from the door (2, or 1 beside it), in the head's row
     moves: dict = field(default_factory=dict)   # {place: (x, z)}: that door's own move from the middle, over `shift`
     opens: tuple = ()     # the places whose doorway is open, no door hung in it
+    portal: tuple = ()    # (block, rows): jambs a block out from the wall either side of the front door, from the
+                          # ground, a lintel across them and a slab of it on that
 
     @property
     def cells(self):
@@ -109,12 +115,18 @@ def read_door(src, n, value):
                          "'doors: front and back upstairs'")
         elif re.fullmatch(r'\d+(\s+blocks?)?\s+(tall|high)', p):
             _err(src, n, "a door is always 2 high: leave out the height, like 'door: front, oak, 2 wide'")
+        elif m := re.fullmatch(r'(?:with )?(?:an? )?(?:(.+?) threshold|threshold of (.+))', p):
+            dressed['threshold'] = _block(src, n, m[1] or m[2])
+        elif m := re.fullmatch(r'(?:with )?(?:an? )?(.+?) portal(?: (\d+)(?: blocks?)? (?:high|tall))?', p):
+            dressed['portal'] = (_block(src, n, m[1]), int(m[2] or 5))
         elif m := re.fullmatch(r'(?:with )?(?:(.+?) jambs|jambs of (.+))', p):
             dressed['jambs'] = _block(src, n, m[1] or m[2])
         elif m := re.fullmatch(r'(?:with )?(?:an? )?(?:(.+?) head|head of (.+))', p):
             dressed['head'] = _block(src, n, m[1] or m[2])
         elif re.fullmatch(r'(?:with )?(?:a )?torch(?:es)? (?:either|each|on each|on either) side', p):
-            dressed['torches'] = True
+            dressed['torches'] = 2
+        elif re.fullmatch(r'(?:with )?(?:a )?torch(?:es)? (?:beside|next to) (?:it|the door)', p):
+            dressed['torches'] = 1
         elif p.startswith('wing '):
             _err(src, n, "a door can go in the front, back, left or right wall, or the wing front, "
                          "so far: write 'doors: front and left' or 'doors: front and wing front'")
@@ -133,8 +145,10 @@ def read_door(src, n, value):
 def dress_doors(w, box, door):
     """Round each ground-storey door: `jambs`, a column of that block either
     side from the floor up through the row over the door; `head`, that
-    block over it; `torches`, a torch on the wall's face either side, 2
-    from the door, in the head's row. Jambs and head take the place of
+    block over it; `threshold`, that block under it in the floor's row;
+    `torches`, a torch on the wall's face either side, 2
+    from the door (`torches beside it`: right next to it), in the head's
+    row. Jambs and head take the place of
     the walls' blocks (the foot's, a quoin's, a band's), never an opening.
     A head said for one place (`back polished andesite head`) is that
     door's; `polished andesite stairs beside the head` (or `front ...`, that
@@ -149,6 +163,9 @@ def dress_doors(w, box, door):
         lo = min(first, last, key=lambda c: c[0] * ax + c[1] * az)
         hi = max(first, last, key=lambda c: c[0] * ax + c[1] * az)
         sides = [(lo[0] - ax, lo[1] - az), (hi[0] + ax, hi[1] + az)]
+        if door.threshold:                              # under the door, in the floor's row
+            for cx, cz in cells:
+                w.put(cx, y - 1, cz, door.threshold)
         if door.jambs:
             for sx, sz in sides:
                 for yy in range(y, y + 3):
@@ -165,9 +182,25 @@ def dress_doors(w, box, door):
             for (sx, sz), k in zip(sides, (1, -1)):
                 if w.get(sx, y + 2, sz) is not None:
                     w.put(sx, y + 2, sz, shoulder, facing=FACING[(ax * k, az * k)], half='top')
+        if door.portal and place == 'front':            # standing out in front of the wall, from the ground
+            block, rows = door.portal
+            px = [lo[0] - ax, hi[0] + ax] if ax else [lo[0]]
+            pz = [lo[1] - az, hi[1] + az] if az else [lo[1]]
+            jambs = [(sx + dx, sz + dz) for sx, sz in sides]
+            for jx, jz in jambs:
+                for yy in range(0, rows):
+                    w.put(jx, yy, jz, block)
+            slab = block.removesuffix('s') + '_slab' if block.removesuffix('s') + '_slab' in PALETTE else block + '_slab'
+            (ax0, az0), (ax1, az1) = jambs
+            for cx in range(min(ax0, ax1), max(ax0, ax1) + 1):
+                for cz in range(min(az0, az1), max(az0, az1) + 1):
+                    w.put(cx, rows, cz, block)
+                    if slab in PALETTE:
+                        w.put(cx, rows + 1, cz, slab, half='bottom')
         if door.torches:
             wall = {(0, -1): '+z', (0, 1): '-z', (-1, 0): '+x', (1, 0): '-x'}[(dx, dz)]
-            for sx, sz in ((lo[0] - 2 * ax, lo[1] - 2 * az), (hi[0] + 2 * ax, hi[1] + 2 * az)):
+            t = door.torches
+            for sx, sz in ((lo[0] - t * ax, lo[1] - t * az), (hi[0] + t * ax, hi[1] + t * az)):
                 tx, tz = sx + dx, sz + dz
                 if w.get(tx, y + 2, tz) is None and w.get(sx, y + 2, sz) is not None:
                     w.put(tx, y + 2, tz, 'torch', wall=wall)

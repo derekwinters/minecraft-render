@@ -32,9 +32,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Small bank**
 
-    ![Small bank in Mason](../styles/greymantle/bank-small-mason/bank_small_mason_iso.png){ loading=lazy }
+    ![Small bank in Mason](../styles/greymantle/bank-small/bank_small_iso_front.png){ loading=lazy }
 
-    Three storeys on a podium with a parapet, a tower at every corner and a two-storey portico.
+    Three storeys on a podium with a parapet, a tower at every corner and a two-storey portico; a banking hall with villager tellers, storage and a counting room, and a vault behind a redstone-locked door. The module itself, written in Mason.
 
     `scenes/greymantle/bank/bank_small.mason.yaml`
 
@@ -72,9 +72,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Large bank**
 
-    ![Large bank in Mason](../styles/greymantle/bank-large-mason/bank_large_mason_iso.png){ loading=lazy }
+    ![Large bank in Mason](../styles/greymantle/bank-large/bank_large_iso_front.png){ loading=lazy }
 
-    Four storeys with an attic, corner towers and a colonnade.
+    Four storeys on two plots with corner towers, a colonnade, buttresses on the back and an attic strongroom over the vault; six villager tellers and a stair tower. The module itself, written in Mason.
 
     `scenes/greymantle/bank/bank_large.mason.yaml`
 
@@ -96,9 +96,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Armory**
 
-    ![Armory in Mason](../styles/greymantle/armory-mason/armory_mason_iso.png){ loading=lazy }
+    ![Armory in Mason](../styles/greymantle/armory/armory_plain_iso_ward.png){ loading=lazy }
 
-    A one-storey stone hall with a double door and a forge chimney.
+    A one-storey stone hall with a double door, a forge hood with lava pots and a forge chimney, with a textured variant. The module itself, written in Mason.
 
     `scenes/greymantle/armory/armory.mason.yaml`
 
@@ -200,25 +200,25 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Barracks**
 
-    ![Barracks in Mason](../styles/greymantle/barracks-mason/barracks_mason_iso.png){ loading=lazy }
+    ![Barracks in Mason](../styles/greymantle/barracks/barracks_iso_front.png){ loading=lazy }
 
-    Three tiers set back on a battered base, with outside stairs.
+    Three crenellated tiers set back on a battered base on two plots: the mess hall with its hearth and long tables, the bunk room, and the iron-banded kit room whose lid is the watch platform, a ladder up its outside. The module itself, written in Mason.
 
     `scenes/greymantle/barracks/barracks.mason.yaml`
 
 -   **Curtain wall**
 
-    ![Curtain wall in Mason](../styles/greymantle/curtain-mason/curtain_mason_iso.png){ loading=lazy }
+    ![Curtain wall in Mason](../styles/greymantle/curtain/curtain_iso_field.png){ loading=lazy }
 
-    A wall run round the ward, with its corner and seam towers.
+    Ward 1's ring: a railed wall with a buttress under each lantern post and a slit in every bay, its corner and seam towers railed to match. The module itself, written in Mason.
 
     `scenes/greymantle/curtain.mason.yaml`
 
 -   **Gatehouse**
 
-    ![Gatehouse in Mason](../styles/greymantle/gatehouse-mason/gatehouse_mason_iso.png){ loading=lazy }
+    ![Gatehouse in Mason](../styles/greymantle/gatehouse/gatehouse_spec_iso.png){ loading=lazy }
 
-    A box with a gate passage, towers at its front corners and curtain stubs.
+    Twin towers either side of a passage framed by a diorite arch, a portcullis behind it, the railed top over the body and both towers. The module itself, written in Mason; its plain-arch form is `gatehouse_plain_arch.mason.yaml`.
 
     `scenes/greymantle/gatehouse.mason.yaml`
 

@@ -62,12 +62,16 @@ from .wing import Wing, build_wing_roof, check_wing_size, join_wing, open_into_w
 from .plan import check_plan, check_plan_door
 from .over import Over, joined, lay_out as lay_out_over
 from .others import check_on_roof, check_other, footprint, in_order, open_between, stand_beside
-from .words import read_any
+from .words import LINE_OF, add as add_fact, read_any
 from . import plots as PL
 from ..palette import PALETTE
 from .geometry import _fence
 from .ground import RIVER, check_level, level, on_ground, place_river, reshape
 from . import wallrun as RUN
+from . import rampart as RAMPART
+from .skirt import build_buttresses_at, build_plinth
+from .tiers import build_tier_walls, check_tiers, dress_tiers
+from .flights import build_flight, build_outside_ladder
 from .walls import UPPER_FLOOR_BLOCK, build_ceiling, build_footing, build_slats
 from .yard import Yard, build_fence, build_path, build_yard_ground, far_edges, fence_to, lay_out_walks, lay_out_yard, wear
 
@@ -136,7 +140,7 @@ def captions_of(facts):
     return {word: fact[4] for word, fact in facts.items() if len(fact) > 4 and fact[4]}
 
 
-def compile_text(text, src='<text>', folder=None, swaps=(), within=()):
+def compile_text(text, src='<text>', folder=None, swaps=(), within=(), change=()):
     """Compile Mason text into a Build (the parts and a World of blocks).
     `folder` is where the file is, the first place a theme is looked for.
     `swaps` are more swaps, after the file's own, each 'white
@@ -145,11 +149,13 @@ def compile_text(text, src='<text>', folder=None, swaps=(), within=()):
     form, a list of buildings (yaml_form.py). `within` is [(box, swaps)]:
     in each box ({x: [lo, hi], y: ..., z: ...}, inclusive, in the site's
     frame) those swaps in place of `swaps` (a variant's `[[within]]`).
+    `change` is [(word, value)]: the house's lines a variant says
+    again, each in place of the file's (or added, when it has none).
     Lines starting with a building's name ('shed box: ...') are a second
     building on the same site (others.py): each is built as a house is,
     then stood on the site beside the house."""
     more = read_cli(swaps)
-    b = _compile(text, src, folder, more)
+    b = _compile(text, src, folder, more, change)
     VA.build(b, b.__dict__.get('vault_words', {}))      # the vault under the site, before the 'blocks:' lines
     if b.__dict__.get('set_blocks'):                    # 'blocks:' lines, after the rest, before the swaps
         box = None if b.__dict__.get('site_only') else getattr(b, 'box', None)   # the house's corner, else the site's
@@ -174,26 +180,29 @@ def compile_text(text, src='<text>', folder=None, swaps=(), within=()):
     return b
 
 
-def _compile(text, src, folder, more=()):
+def _compile(text, src, folder, more=(), change=()):
     """compile_text, but for the swaps: `more` are the command line's, for
     the theme to know which of its swaps a later one wins over."""
     groups = read_any(text, src)
+    for word, value in change:                          # a variant's lines, in place of the house's
+        groups[''].pop(LINE_OF.get(word, word), None)
+        add_fact(groups, src, 0, word, value, word, '')
     facts = groups.pop('')
     line = {word: fact[0] for word, fact in facts.items()}
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
-    if not {'box', 'wall run', 'bridge'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+    if not {'box', 'wall run', 'bridge', 'gatehouse'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _swaps(_grounds(src, facts, looks, name), facts, looks)
-    if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts:
+    if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
     site = facts['site'][1] if 'site' in facts else Site(CHUNK, CHUNK)
     site.ground = facts['ground'][1] if 'ground' in facts else None
     house, ground = _house(src, facts, looks, name, site)
-    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge') if w_ in line)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse') if w_ in line)
     if site.ground and site.ground.river:               # under a bridge's middle, or the site's
         place_river(src, line['ground'], site, house.box if house.bridge else None)
     if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
@@ -330,8 +339,9 @@ def _yard_parts(src, facts, b, looks):
             on_ground(w, site, lambda w: PL.build_tree(w, thing, keep_out(key, walked)))
         elif word == 'garden':
             on_ground(w, site, lambda w: PL.build_garden(w, thing, keep_out(key, walked)))
-        else:
-            on_ground(w, site, lambda w: PL.build_lanterns(w, thing, keep_out(key, walked)))
+        else:                                           # a lantern post may stand on a path's paving
+            on_ground(w, site, lambda w: PL.build_lanterns(w, thing, keep_out(key, walked - set(b.paths.cells)
+                                                                              if b.paths else walked)))
         walked |= {(x, z) for (x, y, z) in w.blocks if 0 <= y - level(site, x, z) <= 2}
     b.yard_things = [thing for _, thing in things]
     _things(src, facts, b)
@@ -429,6 +439,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     themed = given_by_theme(got, theme, looks, name, fail)
     if 'wall run' in got:                               # a wall, not a box (wallrun.py)
         return _wall_run(src, facts, got, line, theme, themed, name, site, title, house, others, fail)
+    if 'gatehouse' in got:                              # a twin-tower gatehouse (gatehouse.py)
+        return _gatehouse(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'bridge' in got:                                 # a deck on arches or piers (bridge.py)
         return _bridge(src, facts, got, line, theme, themed, name, site, title, house, others, fail)
     for word in ('arches', 'piers'):
@@ -470,6 +482,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         else:
             got['at'] = beside(house.box, box, at)
     box.storeys, box.setback, box.setback_every, box.setback_sides = got.get('storeys', (1, 0, 1, {}))
+    for k in [k for k in got if k == 'tiers' or k.startswith('tiers ')]:   # a storey's walls of their own
+        box.tiers.update(got[k])
     box.shape = got['plan'].shape if 'plan' in got else ''
     check_half_storey(box, fail)
     dress_box(box, got, theme, fail)                    # walls, floor, corners
@@ -568,9 +582,13 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         build_railing(w, pbox, patio, gap)
     for b in (box, wing.box) if wing else (box,):
         build_shell(w, b, plinth)
+    if box.tiers:                                       # a tier's foot and thicker walls
+        check_tiers(box, box.tiers, fail)
+        build_tier_walls(w, box)
     if box.setback:                                     # the floor carried out round each tier set back
         r = got.get('roof')
-        build_terraces(w, box, r and r.parapet and (box.walls, r.crenellated and crenellate, r.coping and (
+        build_terraces(w, box, r and r.parapet and (box.walls, r.crenellated and (
+            lambda w, lo, y, walls: crenellate(w, lo, y, walls, parity=r.merlons)), r.coping and (
             lambda w, ring, y, walls: cope(w, ring, y, coping_slab(r.coping, walls), r.parapet_rows + 1)),
             r.parapet_rows, r.pinnacles and (lambda w, lo, y, walls: pinnacle(w, lo, y, r, walls))))
     if wing:
@@ -579,7 +597,15 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         build_pilasters(w, box, tower.place if tower and tower.outside else '')
     cellar_ladder = build_cellar(w, box, site, fail) if box.cellar else []
     stairs = got.get('stairs')
-    if 'ladder' in got:                                 # 'ladder: back right': the inside back-right corner
+    flights = [(k, got[k]) for k in got if k == 'flight' or k.startswith('flight ')]
+    outside_ladder = got['ladder'].outside if 'ladder' in got else None
+    if outside_ladder:                                  # up the top storey's face: no ladder inside
+        if box.storeys < 2 or not box.setback or not (got.get('roof') and got['roof'].style == 'flat' and box.lid):
+            fail('ladder', "a ladder outside climbs the top tier of storeys set back to a flat roof's deck: it "
+                           "needs 'storeys:' set back, 'roof: flat' and a floor under the roof")
+    elif 'ladder' in got:                               # 'ladder: back right': the inside back-right corner
+        if flights:
+            fail('ladder', "the flights are the way up in place of the ladder: keep one")
         if stairs and not stairs.outside:
             fail('ladder', "stairs are the way up in place of the ladder: keep one line")
         if box.storeys < 2 and not box.lid:
@@ -604,8 +630,11 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     standing = [(x0, x0 + tower.wide - 1, z0, z0 + tower.wide - 1)   # towers from the ground take the corners
                 for x0, z0 in (tower.corner(box, p) for p in (tower.places or [tower.place]))] \
         if tower and tower.out and not tower.corbelled else []
-    ladder = build_way_up(src, line.get('stairs', 0), w, box, None if stairs and stairs.outside else stairs, inside,
-                          bool(got.get('roof')) and got['roof'].style != 'flat', standing)   # room under the roof
+    if flights and stairs and not stairs.outside:
+        fail('flight', "the flights are the way up in place of the stairs: keep one, or the stairs outside")
+    ladder = [] if flights else build_way_up(src, line.get('stairs', 0), w, box, None if stairs and stairs.outside
+                                             else stairs, inside, bool(got.get('roof')) and got['roof'].style != 'flat',
+                                             standing)   # room under the roof
     balcony = got.get('balcony')
     if balcony:
         build_balcony(src, line['balcony'], w, box, balcony, patio, door.block if door else theme['door'],
@@ -622,7 +651,10 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
                       dormers.count if dormers else (), tower.beside(box) if tower else (), (patio, gap), warn)
     trim = got.get('trim')
     arched = door.cells if door and door.arched else []   # their lintel: over the arch
-    lintels = [(x, y + ((x, y, z) in arched), z) for x, y, z in doors]
+    headed = bool(trim and trim.over_head and door and (door.head or door.heads))   # its lintel over the head
+    if trim and trim.over_head and not headed:
+        fail('trim', "'over the door head' needs a door with a head, like 'door: front, chiseled stone brick head'")
+    lintels = [(x, y + ((x, y, z) in arched) + headed, z) for x, y, z in doors]
     trimmed = build_trim(w, box, trim, lintels, fire, windows, fail) if trim else []
     if box.posts:                                       # up the walls, after the openings in them
         build_posts(w, box, wing)
@@ -641,6 +673,15 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
             fail('walls', f"buttresses stand along a square box's walls so far: leave out the "
                           f"{'plan' if box.shape else 'wing' if wing else 'open walls'}")
         build_buttresses(w, box)
+    if 'plinth' in got:                                 # against the walls' foot, outside
+        build_plinth(w, box, got['plinth'])
+    if 'buttresses' in got:                             # at their places, on the plinth
+        from .walls import weather
+        try:
+            build_buttresses_at(w, box, got['buttresses'], got.get('plinth'),
+                                weather if box.weathered else lambda w, x, y, z, b: w.put(x, y, z, b))
+        except ValueError as e:
+            fail('buttresses', str(e))
     passage = got.get('passage')
     if passage:                                         # through the front and back walls, after what is in them
         check_passage(box, passage, fail)
@@ -680,7 +721,7 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     if roof and roof.deck_roof:                         # on the deck, clear of the towers' tops
         build_deck_roof(w, box.storey_box(box.storeys - 1), roof, fail)
     if patio and patio.roofed:
-        build_patio_roof(src, line['patio'], w, pbox, patio, gap)
+        build_patio_roof(src, line['patio'], w, pbox, patio, gap, box.floor)
     if ch:
         if ch.inside and dormers and set(ch.cells + ch.against) & dormers.footprint:
             fail('chimney', 'the chimney would come up through a dormer: put it in another corner, or '
@@ -714,18 +755,46 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
             fail('corners', f"quoins go in a box's corners so far: leave out the {'wing' if wing else 'open walls'}")
         tbs = (tower.boxes or [tower.box]) if tower else []
         build_quoins(w, box, [] if tower and tower.corbelled else tbs, tbs if tower and tower.corbelled else [])
-    if door and (door.jambs or door.head or door.torches):   # round each door, after all else in the walls
+    corners_in = []
+    if tower and tower.floors_in:                       # the floors through each tower's inside corner, after the quoins
+        from .tower import floors_into_corner
+        for tb in tower.boxes or [tower.box]:
+            corners_in += floors_into_corner(w, box, tb)
+    if box.floor_lines:                                 # diagonal lines across the ground floor
+        from .walls import line_floor
+        line_floor(w, box, corners_in)
+    if door and (door.jambs or door.head or door.torches or door.threshold or door.portal):   # round each door, after all else in the walls
         dress_doors(w, box, door)
     if windows:                                         # nothing built into an open window
         open_holes(w, windows)
+    if box.tiers:                                       # a tier's bands, lid and corner straps, over all else in its walls
+        r = got.get('roof')
+        dress_tiers(w, box, box.top + (r.parapet_rows + bool(r.crenellated) if r and r.parapet else 0))
     if box.mixed:                                       # rubble, before the weathering
         mix_walls(w, box, wing)
     if box.weathered:                                   # the walls' blocks round the house's edge
         weather_walls(w, box, wing, panels)
+    if 'hearth' in got:                                 # against a wall in a room, its flue up through the floor over it
+        from .furniture import room as room_of_storey
+        from .hearth import build_hearth
+        h = got['hearth']
+        if h.storey >= box.storeys:
+            fail('hearth', f"there is no storey {h.storey + 1}")
+        inside += [('hearth', c) for c in build_hearth(w, box, h, room_of_storey(box, h.storey),
+                                                         lambda word, why: fail('hearth', why))]
     parts = [(k, got[k]) for k in got if k == 'partition' or k.startswith('partition ')]
     if parts:                                           # the rooms' inner walls, before what stands in them
         build_partitions(w, box, parts, door.block if door else theme['door'], inside, fail)
-        inside += doorway_clear(parts)
+        inside += doorway_clear(parts, box.base)
+    for k, f in flights:                                # the flights, through the partitions they climb beside
+        from .furniture import room as room_of_storey
+        above = room_of_storey(box, min(f.storey + 1, box.storeys - 1))
+        for x, y, z, _ in build_flight(w, box, f, room_of_storey(box, f.storey), lambda word, why: fail(k, why),
+                                       above[:4]):
+            inside.append(('flight', (x, z)))
+    if outside_ladder:                                  # up the top tier's face, through the parapet at its head
+        r = got['roof']
+        build_outside_ladder(w, box, outside_ladder, r.parapet_rows + bool(r.crenellated) if r.parapet else 0)
     if box.ceiling:                                     # over the top storey's rooms, at the plate
         build_ceiling(w, box)
     if box.slatted:                                     # the floors between storeys, of slats
@@ -820,11 +889,15 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
     check_box_on_site(src, line.get('at', line['wall run']), site, box)
     towers = [(got[w], line[w]) for w in got if w == 'tower' or w.startswith('tower ')]
     tboxes = RUN.lay_out_towers(site, box, run, towers, lambda n, msg: _err(src, n, msg))
+    gap = got.get('gap')
+    if gap:
+        RAMPART.lay_out_gap(box, run, gap, fail)
     w = World()
     if not title:
         lay_ground(w, site, box, 0)
     ground = dict(w.items())
-    RUN.build_run(w, box, run, got.get('walk'), tboxes, theme.get('roof'))
+    built = RUN.build_run(w, box, run, got.get('walk'), tboxes, theme.get('roof'), got.get('field face'), gap,
+                          theme['door'])
     passage = got.get('passage')
     if passage:                                         # through the wall, and a tower standing over it
         check_passage(box, passage, fail, run)
@@ -840,6 +913,8 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
               words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name, themed=themed, title=title,
               at=got.get('at'), run=run, walk=got.get('walk'), towers=tboxes, passage=passage)
+    b.tower_cells = built                               # [(a railed tower's Box, the blocks it placed)]
+    b.gap = gap
     return b, ground
 
 
@@ -900,6 +975,54 @@ def _bridge(src, facts, got, line, theme, themed, name, site, title, house, othe
     return b, ground
 
 
+def _gatehouse(src, facts, got, line, theme, themed, name, site, title, fail):
+    """Build a gatehouse (gatehouse.py): its box is the body, placed as a
+    box is -> (its Build, the site's ground blocks)."""
+    from . import gatehouse as GH
+    g = got['gatehouse']
+    for word in got:
+        if word not in GH.GATE_WORDS:
+            fail(word, f"a gatehouse has no {word} so far: it has {', '.join(GH.GATE_WORDS[4:])}")
+    if 'passage' not in got:
+        fail('gatehouse', "a gatehouse has its passage: add 'passage: 4 wide, 4 tall'")
+    box = Box(g.wide, g.deep, g.tall)
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
+    box.walls, box.foot, _ = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
+    if said[2] or said[4] or said[5] or said[6] or said[9] or said[10] or said[11] or len(said) > 12 and said[12]:
+        fail('walls', "a gatehouse's walls line says its block, its foot and whether it is weathered so far")
+    box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
+    floor, look = got.get('floor', (None, None, 1, None)), theme.get('floor', (None, None))
+    box.floor = floor[0] or look[0] or box.walls
+    box.thick = floor[2]
+    at = got.get('at')
+    if isinstance(at, (str, Against, OnLot)):
+        fail('at', "a gatehouse stands on its own: say where, like 'at: 4 from left, 5 from front'")
+    check_box_fits(site, box, lambda _, msg: fail('gatehouse', msg.replace('the box', 'the gatehouse')))
+    place_house(site, box, None, at)
+    check_box_on_site(src, line.get('at', line['gatehouse']), site, box)
+    if box.z0 - g.tower_out < 0:
+        fail('gatehouse', f"its towers stand {g.tower_out} in front of it: move it back with at:")
+    passage = got['passage']
+    check_passage(box, passage, fail)
+    w = World()
+    if not title:
+        lay_ground(w, site, box, 0)
+    ground = dict(w.items())
+    glass = theme.get('windows') or 'glass_pane'
+    glass = glass[0] if isinstance(glass, tuple) else glass
+    GH.build_gatehouse(w, box, g, passage, box.walls, box.foot, box.floor, glass)
+    if box.weathered:
+        from .walls import weather
+        for (x, y, z), blk in list(w.items()):
+            if y >= 0 and blk.name in (box.walls, box.foot):
+                weather(w, x, y, z, blk.name)
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
+              themed=themed, title=title, at=got.get('at'), passage=passage)
+    b.gatehouse = g
+    return b, ground
+
+
 def given_by_theme(got, theme, looks, name, fail):
     """Give each part the file names no block for the theme's, and the
     theme's marks (weathered, steep) where the file doesn't say, and say
@@ -936,8 +1059,10 @@ def given_by_theme(got, theme, looks, name, fail):
     return themed
 
 
-def compile_file(path, swaps=(), within=()):
+def compile_file(path, swaps=(), within=(), change=()):
     """Compile a .mason file, or a .mason.yaml one (its YAML form); errors
-    name the file and line. `swaps` and `within` as for compile_text."""
+    name the file and line. `swaps`, `within` and `change` as for
+    compile_text."""
     with open(path, encoding='utf-8') as f:
-        return compile_text(f.read(), os.path.basename(path), os.path.dirname(os.path.abspath(path)), swaps, within)
+        return compile_text(f.read(), os.path.basename(path), os.path.dirname(os.path.abspath(path)), swaps, within,
+                            change)

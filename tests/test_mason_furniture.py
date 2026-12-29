@@ -56,7 +56,7 @@ class Reading(unittest.TestCase):
                            ('oven, 0 from left', 'from the left wall and from the front wall'),
                            ('oven, 0 from left, 0 from front, 3 long', 'its own size'),
                            ('bed, white wool, 0 from left, 0 from front', 'not a bed'),
-                           ('barrels, 0 from left, 0 from front, 2 long, 2 deep', 'a row runs one way'),
+                           ('barrel rack, 0 from left, 0 from front, 2 long, 2 deep', 'a row runs one way'),
                            ('chest, 0 from left, 0 from front, 2 times', 'how far apart'),
                            ('chest, 0 from left, 0 from front, 2 apart', 'say how many times')):
             with self.subTest(line), self.assertRaises(MasonError) as e:

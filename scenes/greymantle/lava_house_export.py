@@ -1,6 +1,6 @@
 """The lava house (buildings/lava_house.json, form cauldron_hall) as 3D files in
 the ward's world coordinates: Litematica, structure .nbt, responsive HTML viewer,
-OBJ and a placement note, like the armory's set (armory_export.py), plus a README.
+OBJ and a placement note, like the other plot buildings' sets (module_export.py), plus a README.
 
     python scenes/greymantle/lava_house_export.py [OUT_DIR]
 

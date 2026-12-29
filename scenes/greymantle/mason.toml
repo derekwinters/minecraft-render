@@ -2,4 +2,4 @@
 # under this folder): python -m blockrender.mason build <file-or-folder>.
 # Each file may add its own in <stem>.mason.toml beside it. Keys:
 # docs/tools/mason.md, "Pictures from the command line".
-name = "{stem}_mason"          # out/bank_small_mason_iso.png, ..., out/bank_small_mason_3d/
+name = "{stem}_mason"          # out/path_mason_iso.png, ..., out/path_mason_3d/
