@@ -30,7 +30,9 @@ The fence is the yard's (`oak fence` names it), the gates of its wood.
 `paths: 5 wide, across 8 from front, back 20 from left` lays straight
 paths across the yard (left to right, inside its edge, their front row 8
 from the site's front) and back (front to back, their left column 20 from
-the site's left), each 5 wide, of the yard's path block or the one named
+the site's left), each 5 wide (`2 wide across 10 from front` one of its
+own width; `back 12 from left from 0 to 5` only that far, from the
+front's 0 to 5), of the yard's path block or the one named
 (`polished andesite`); `stone brick edges` makes their outer rows of that
 block, and `lantern posts every 10` stands a pair of posts with a lantern
 on top on the edges, one each side, every 10 blocks along, counted from
@@ -192,6 +194,8 @@ class Paths:
     steps: dict = field(default_factory=dict)   # {(x, z): 'slab' or 'stair'} of each half step or stair, set when built
     cuts: list = field(default_factory=list)    # (x, z) of each path cell cut into the ground, set when built
     rails: list = field(default_factory=list)   # (x, z) of each parapet (or tunnel mouth) on a cliff's face, set when built
+    spans: dict = field(default_factory=dict)   # {('across' or 'back', its index): (lo, hi)}: a path only that far along
+    wides: dict = field(default_factory=dict)   # {('across' or 'back', its index): wide}: a path of its own width
 
 
 @dataclass
@@ -274,6 +278,14 @@ def read_pens(src, n, value):
     return Pens(wide, deeps, at.get('left', 0), at.get('front', 0), gates, fence)
 
 
+def _span(pa, key, wide, lo, hi):
+    """A straight path's own width and how far along it runs, when said."""
+    if wide:
+        pa.wides[key] = int(wide)
+    if lo is not None:
+        pa.spans[key] = (min(int(lo), int(hi)), max(int(lo), int(hi)))
+
+
 def read_paths(src, n, value):
     """'5 wide, polished andesite, stone brick edges, lantern posts every 10, across 8 from front, back 20 from left'."""
     pa = Paths(0, [], [])
@@ -309,10 +321,14 @@ def read_paths(src, n, value):
             continue
         if m := re.fullmatch(r'(\d+)(?: blocks?)? wide', p):
             pa.wide = int(m[1])
-        elif m := re.fullmatch(r'(?:one )?across(?: the yard)?,? (\d+)(?: blocks?)? from (?:the )?front', p):
-            pa.across.append(int(m[1]))
-        elif m := re.fullmatch(r'(?:one )?(?:back|front to back),? (\d+)(?: blocks?)? from (?:the )?left', p):
-            pa.back.append(int(m[1]))
+        elif m := re.fullmatch(r'(?:one )?(?:(\d+) wide )?across(?: the yard)?,? (\d+)(?: blocks?)? from (?:the )?front'
+                               r'(?: from (\d+) to (\d+)(?: from (?:the )?left)?)?', p):
+            pa.across.append(int(m[2]))
+            _span(pa, ('across', len(pa.across) - 1), m[1], m[3], m[4])
+        elif m := re.fullmatch(r'(?:one )?(?:(\d+) wide )?(?:back|front to back),? (\d+)(?: blocks?)? from (?:the )?left'
+                               r'(?: from (\d+) to (\d+)(?: from (?:the )?front)?)?', p):
+            pa.back.append(int(m[2]))
+            _span(pa, ('back', len(pa.back) - 1), m[1], m[3], m[4])
         elif m := re.fullmatch(r'(?:(.+?) )?lantern posts? every (\d+)', p):
             pa.posts, pa.post_block = int(m[2]), _block(src, n, m[1]) if m[1] else POST_BLOCK
         elif m := re.fullmatch(r'(?:(.+?) edges?|edges? of (.+))', p):
@@ -320,7 +336,10 @@ def read_paths(src, n, value):
         else:
             name = '_'.join(p.split())
             pa.block = name + '_path' if name + '_path' in PALETTE else _block(src, n, p)
-    if pa.wide < 1 or not (pa.across or pa.back or pa.routes):
+    if pa.wide < 1 and (any(('across', i) not in pa.wides for i in range(len(pa.across))) or
+                        any(('back', i) not in pa.wides for i in range(len(pa.back)))):
+        _err(src, n, f"say how wide the paths are and where each runs, like '{PATHS}'")
+    if pa.wide < 1 and not (pa.across or pa.back) or not (pa.across or pa.back or pa.routes):
         _err(src, n, f"say how wide the paths are and where each runs, like '{PATHS}'")
     for r in pa.routes:
         if r.z < 0:
@@ -671,8 +690,11 @@ def build_paths(w, site, paths, block, inside):
     """Each path across or back through the yard (`inside` (lo, x1, z1):
     the yard's inner edges), its edge rows, then the posts on them."""
     lo, xe, ze = inside
-    runs = [(range(lo, xe + 1), range(z, z + paths.wide), 'x') for z in paths.across] + \
-           [(range(x, x + paths.wide), range(lo, ze + 1), 'z') for x in paths.back]
+    def run(key, a, end):                               # its own span and width, else the yard's inside and the paths'
+        s, wd = paths.spans.get(key, (lo, end)), paths.wides.get(key, paths.wide)
+        return range(s[0], s[1] + 1), range(a, a + wd)
+    runs = [(xs, zs, 'x') for i, z in enumerate(paths.across) for xs, zs in [run(('across', i), z, xe)]] + \
+           [(xs, zs, 'z') for i, x in enumerate(paths.back) for zs, xs in [run(('back', i), x, ze)]]
     cells, edges = set(), set()
     for xs, zs, along in runs:
         for x in xs:

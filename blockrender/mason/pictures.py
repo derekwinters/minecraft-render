@@ -526,6 +526,8 @@ def cut_views(b, s, title, only):
             labs = [lb for lb in labs if (int(lb.at[0] // 1), int(lb.at[2] // 1)) not in gone]
         if cut.get('scale'):                          # px per block (default: fit the canvas)
             opts['scale'] = cut['scale']
+        if cut.get('yaw') and kind == 'iso':          # an iso turned off the corner's 45 degrees
+            opts['yaw'] = cut['yaw']
         out.append(View(name, (kind, corner), f"{title}: {cut.get('title', name.replace('_', ' '))}",
                         ordered(only(labs, name, own=True), (kind, corner)), opts,
                         standard=False, by_name=True))
@@ -941,8 +943,9 @@ def draw(b, v, path, layout=None):
     if opts.get('drop'):                              # blocks a cut would leave floating (cut_strays)
         world = without(world, opts.pop('drop'))
     opts.pop('drop', None)
+    yaw = opts.pop('yaw', None)
     if kind == 'iso':
-        cam, opts['style'] = iso(corner), Style(ao=0.3)
+        cam, opts['style'] = (iso(corner, yaw=yaw) if yaw else iso(corner)), Style(ao=0.3)
     else:
         cam, opts['ruler'], opts['grid'] = ortho(corner), True, True
     render(world, cam, path, title=v.title, labels=labs, min_long_side=long_side(world, v, labs), layout=layout,

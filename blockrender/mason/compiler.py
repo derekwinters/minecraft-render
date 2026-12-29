@@ -24,6 +24,7 @@ site's ground is the block layer y = -1, so a box's floor is level with the
 ground and its walls start at y = 0, unless it is raised or sunk.
 """
 import os
+import re
 from dataclasses import dataclass, field
 
 from ..world import World
@@ -186,7 +187,8 @@ def _compile(text, src, folder, more=(), change=()):
     groups = read_any(text, src)
     for word, value in change:                          # a variant's lines, in place of the house's
         groups[''].pop(LINE_OF.get(word, word), None)
-        add_fact(groups, src, 0, word, value, word, '')
+        base = re.sub(r' \d+$', '', word)               # 'tower 8': one more of a word said again and again
+        add_fact(groups, src, 0, base, value, base, '')
     facts = groups.pop('')
     line = {word: fact[0] for word, fact in facts.items()}
     name = facts['theme'][1] if 'theme' in facts else 'plain'
@@ -876,7 +878,7 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
     if 'box' in got:
         fail('box', "a building is a box or a wall run, not both: keep one")
     for word in got:
-        if word not in RUN.RUN_WORDS and not word.startswith('tower '):
+        if word not in RUN.RUN_WORDS and not word.startswith('tower ') and _one(word) not in YARD_WORDS and word.split()[0] != 'blocks':  # its yard, odd blocks
             fail(word, f"a wall run has no {word} so far: it has {', '.join(RUN.RUN_WORDS[3:])}")
     for word in [w_ for w_ in got if w_ == 'tower' or w_.startswith('tower ')]:
         if got[word].out_at:

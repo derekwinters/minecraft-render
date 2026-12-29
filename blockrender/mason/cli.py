@@ -110,7 +110,7 @@ def input_key(b, s):
     h = hashlib.sha256(library_key().encode())
     parent = s.builds_on or parent_of(s.path)
     files = [s.path, *s.sidecars, os.path.join(REPO, theme_file(b))] + ([parent] if parent else []) + \
-        ([s.of] if s.of else [])
+        ([s.of] if s.of else []) + ([changes_from(s)] if s.placement.get('changes') else [])
     _hash_files(h, [f for f in files if os.path.isfile(f)])
     h.update(repr(sorted((k, repr(v)) for k, v in vars(s).items() if k != 'sidecars')).encode())
     return h.hexdigest()
@@ -164,6 +164,8 @@ def outputs(path, overrides, out, views=None):
         prefix = os.path.join(out, export_folder(s), s.name)
         files = [prefix + {'litematic': '.litematic', 'nbt': '.nbt', 'html': '_viewer.html', 'obj': '.obj',
                            'json': '_blocks.json'}[f] for f in fm] + [prefix + '_placement.txt']
+        if s.placement.get('changes'):                    # the work from the build as it stands
+            files.append(prefix + '_changes.txt')
         if 'obj' in fm:                                   # the .obj's materials, written with it
             files.insert(files.index(prefix + '.obj') + 1, prefix + '.mtl')
         if 'nbt' in fm and not os.path.exists(files[list(fm).index('nbt')]):   # a big build: in tiles,
@@ -177,6 +179,41 @@ def export_folder(s):
     """The folder under <out> a file's 3D files go in: <name>_3d, or the
     sidecar's `[placement] folder = "windmill"`."""
     return s.placement.get('folder') or f'{s.name}_3d'
+
+
+def changes_from(s):
+    """The file the sidecar's `[placement] changes` names, absolute."""
+    return os.path.normpath(os.path.join(os.path.dirname(s.path), s.placement['changes']))
+
+
+def _state(blk):
+    p = ','.join(f'{k}={v}' for k, v in sorted(blk.props.items()) if v not in (None, False))
+    return blk.name + (f'[{p}]' if p else '')
+
+
+def write_changes(b, s, place, path):
+    """`<name>_changes.txt`: the work from the build the sidecar's
+    `[placement] changes = "as_built.mason.yaml"` makes (the same site and
+    frame) to this one, block by block in world coordinates: every block to
+    take out, and every block to place (into air, or replacing the one shown
+    after "was") -> (taken out, placed)."""
+    other = changes_from(s)
+    before, after = place.apply(load(other).world).blocks, place.apply(b.world).blocks
+    removed = sorted((q, _state(before[q])) for q in before if q not in after)
+    placed = sorted((q, _state(after[q]), _state(before[q]) if q in before else '') for q in after
+                    if q not in before or before[q] != after[q])
+    new = sum(1 for _, _, was in placed if not was)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(f'{s.title}: the work on the build as it stands, in world coordinates\n')
+        f.write(f'(from {os.path.basename(other)} to {os.path.basename(s.path)})\n\n')
+        f.write(f'TAKE OUT ({len(removed)} blocks; they are air afterwards)\n')
+        for (x, y, z), st in removed:
+            f.write(f'  {x:6d} {y:4d} {z:6d}  {st}\n')
+        f.write(f'\nPLACE ({len(placed)} blocks: {new} into air, {len(placed) - new} replacing '
+                'the block shown after "was")\n')
+        for (x, y, z), st, was in placed:
+            f.write(f'  {x:6d} {y:4d} {z:6d}  {st}' + (f'   (was {was})' if was else '') + '\n')
+    return len(removed), len(placed)
 
 
 def warnings_of(b):
@@ -232,6 +269,8 @@ def run_job(args):
             lines[1:1] = [''] + p['note'].strip().split('\n')
             with open(txt, 'w', encoding='utf-8') as f:
                 f.write('\n'.join(lines))
+        if p.get('changes'):                          # the work from the build as it stands
+            write_changes(b, s, place, os.path.join(out, export_folder(s), f'{s.name}_changes.txt'))
     else:
         v = next(v for v in vs if v.name == what)
         draw(b, v, os.path.join(out, picture_name(s, what) + '.png'))

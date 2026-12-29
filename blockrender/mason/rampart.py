@@ -15,7 +15,10 @@ between its towers (and a gap):
 - `cobblestone foundation`: a row of that block under the ground (y -1)
   under the wall and everything on its face that stands on the ground;
 - `plinth 1 high`: the foot's block a block out of the face, that many
-  rows, no stair on it, stopping a block short of each run's ends;
+  rows, no stair on it, stopping a block short of each run's ends
+  and of each tower (`plinth 1 high to the ends`: on to the run's own
+  ends, for a stretch cut from a longer wall; `to the left end`, `to the
+  right end` one of them);
 - `polished diorite band over the foot`: the face's row over the foot
   that block, flush;
 - `deepslate brick buttresses under the lantern posts`: a buttress under
@@ -30,7 +33,9 @@ between its towers (and a gap):
 - `slits 3 tall in every bay over the band`: a slit a block wide, that
   many rows from the row over the band, midway between each two
   buttresses of a run and in the middle of each end bay at least 3
-  wide (from the run's end to its first buttress); `slits 2 deep` cuts
+  wide (from the run's end to its first buttress), or `slits 3 tall at 7
+  and 26 over the band` at those columns, counted from the run's left
+  end; `slits 2 deep` cuts
   it that far into the wall, `chiseled stone brick slit heads` a block
   of that over each.
 
@@ -57,14 +62,17 @@ rail. And, each when said:
 - `slits 2 tall at rows 2 and 8` in the middle of each face outside the
   wall, through, `polished diorite sills` a block of that under each;
 - `ladder in the front right corner on the front wall`: inside, up
-  through every floor to the deck;
+  through every floor to the deck (`... from the first floor`: from the
+  first floor's top up, the floor under it solid);
 - `door in the inner corner facing right`: a door in the corner nearest
   the yard, opening that way, the wall behind it opened into the tower;
   `door double on the ward side`: a pair in the middle of the face toward
   the yard; `chiseled stone brick lintel` a block over each;
 - `walk doors framed in polished diorite`: a jamb on the field side of
   each walk doorway and a head over it and the doorway;
-- `red banner on the field face at row 9`: in the middle of its outer face;
+- `red banner on the field face at row 9`: in the middle of its outer face
+  (`left of the middle` on an even face: the left one of its two middle
+  blocks);
 - `cobblestone at the foot`: its walls' bottom row that block.
 """
 import re
@@ -95,6 +103,8 @@ class FieldFace:
     slits: int = 0            # rows of a slit in every bay; 0 none
     slit_deep: int = 1        # into the wall
     slit_head: str = ''       # a block over each slit
+    plinth_ends: tuple = ()   # the run's ends the plinth runs on to ('left', 'right'): a stretch cut from a longer wall
+    slit_at: tuple = ()       # slits at these columns, counted from the run's left end, in place of every bay
 
 
 @dataclass
@@ -109,11 +119,14 @@ class Gap:
 def read_field_face(src, n, value):
     """'cobblestone foundation, plinth 1 high, polished diorite band over the foot, ...' -> a FieldFace."""
     f = FieldFace()
+    value = re.sub(r'(slits \d+ (?:tall|high) at )(\d+(?:(?:, | and )\d+)*)( over the band)',
+                   lambda m: m[1] + '+'.join(re.split(r', | and ', m[2])) + m[3], value)   # one part, its places
     for p in _phrases(value):
         if m := re.fullmatch(r'(?:on )?(?:an? )?(.+?) foundation', p):
             f.foundation = _block(src, n, m[1])
-        elif m := re.fullmatch(r'(?:a )?plinth (\d+)(?: rows?)? (?:high|tall)', p):
+        elif m := re.fullmatch(r'(?:a )?plinth (\d+)(?: rows?)? (?:high|tall)(?: to the (ends|left end|right end))?', p):
             f.plinth = int(m[1])
+            f.plinth_ends = ('left', 'right') if m[2] == 'ends' else (m[2].split()[0],) if m[2] else ()
         elif m := re.fullmatch(r'(?:an? )?(.+?) band over the foot', p):
             f.band = _block(src, n, m[1])
         elif m := re.fullmatch(r'(.+?) buttress(?:es)? under the lantern posts', p):
@@ -124,6 +137,8 @@ def read_field_face(src, n, value):
             f.join = _block(src, n, m[1])
         elif m := re.fullmatch(r'slits (\d+) (?:tall|high) in every bay over the band', p):
             f.slits = int(m[1])
+        elif m := re.fullmatch(r'slits (\d+) (?:tall|high) at (\d+(?:\+\d+)*) over the band', p):
+            f.slits, f.slit_at = int(m[1]), tuple(int(v) for v in m[2].split('+'))
         elif m := re.fullmatch(r'slits (\d+) deep', p):
             f.slit_deep = int(m[1])
         elif m := re.fullmatch(r'(.+?) slit heads', p):
@@ -200,7 +215,10 @@ def segments(box, run, towers, gap):
 
 
 def along(box, side, x, z, walk):
-    """How far along its side a column is, from where the walk's posts are counted."""
+    """How far along its side a column is, from where the walk's posts are
+    counted (with no walk, from the side's start)."""
+    if walk is None:
+        return x - box.x0 if side in ('front', 'back') else z - box.z0
     if side in ('front', 'back'):
         return x - box.x0 - walk.start
     return z - box.z0 - (walk.start_side if walk.start_side is not None else walk.start)
@@ -264,7 +282,10 @@ def build_face(w, box, run, face, segs, walk):
                     if w.get(sx, q, sz) is not None:
                         w.put(sx, q, sz, face.quoins)
         if face.plinth:
-            for x, z in seg[1:-1]:
+            ends = {seg[0], seg[-1]}                    # a block short of each end, or of a tower's (to the ends)
+            edge = {'left': 0, 'right': box.width - 1}
+            ends -= {c for c in ends if along(box, side, *c, None) in [edge[e] for e in face.plinth_ends]}
+            for x, z in (c for c in seg if c not in ends):
                 if w.get(x + ox, 0, z + oz) is not None:
                     continue
                 if face.foundation:
@@ -272,7 +293,9 @@ def build_face(w, box, run, face, segs, walk):
                 for y in range(face.plinth):
                     w.put(x + ox, y, z + oz, foot)
         y0 = 2 if face.band else 1
-        for x, z in slit_columns(seg, cols) if face.slits else ():
+        slit_cols = [c for c in seg if along(box, side, *c, None) in face.slit_at] if face.slit_at else \
+            slit_columns(seg, cols)
+        for x, z in slit_cols if face.slits else ():
             for d in range(face.slit_deep):
                 w.clear(x + ix * d, y0, z + iz * d, x + ix * d, y0 + face.slits - 1, z + iz * d)
             if face.slit_head:
@@ -378,12 +401,15 @@ def railed_tower(w, box, run, tb, tower, walk, walls, floor, deck, foundation, r
     w.clear(x0 + 1, 0, z0 + 1, x1 - 1, T, z1 - 1)
     for top in tower.floors_at:
         w.fill(x0 + 1, top - box.thick, z0 + 1, x1 - 1, top - 1, z1 - 1, floor)
+    if tower.solid_below and tower.floors_at:            # solid up to the first floor
+        w.fill(x0 + 1, 0, z0 + 1, x1 - 1, tower.floors_at[0] - box.thick - 1, z1 - 1, walls)
     w.fill(x0 + 1, T, z0 + 1, x1 - 1, T, z1 - 1, deck)
     if tower.ladder:
-        corner, wall = tower.ladder
+        corner, wall = tower.ladder[:2]
         lx = x1 - 1 if 'right' in corner else x0 + 1
         lz = z1 - 1 if 'back' in corner else z0 + 1
-        w.fill(lx, 0, lz, lx, T, lz, 'ladder', wall=WAYS[wall])
+        y0 = tower.floors_at[0] if len(tower.ladder) > 2 and tower.floors_at else 0
+        w.fill(lx, y0, lz, lx, T, lz, 'ladder', wall=WAYS[wall])
     if tower.foot_band:
         for x, z in rim(x0, x1, z0, z1):
             if w.get(x, 0, z) is not None and w.get(x, 0, z).name == walls:
@@ -426,12 +452,27 @@ def railed_tower(w, box, run, tb, tower, walk, walls, floor, deck, foundation, r
     if tower.door:
         _ground_door(w, box, run, tb, tower, door_block)
     if tower.banner:
-        colour, row = tower.banner
+        colour, row, *lean = tower.banner
+        less = 1 if lean == ['left'] and tb.width % 2 == 0 else 0     # left of the middle of an even face
         for s, (dx, dz) in outs[:1]:
-            fx, fz = {'front': (x0 + tb.width // 2, z0), 'back': (x0 + tb.width // 2, z1),
+            fx, fz = {'front': (x0 + tb.width // 2 - less, z0), 'back': (x0 + tb.width // 2 - less, z1),
                       'left': (x0, z0 + tb.depth // 2), 'right': (x1, z0 + tb.depth // 2)}[s]
             wall = {(0, -1): '+z', (0, 1): '-z', (-1, 0): '+x', (1, 0): '-x'}[(dx, dz)]
             w.put(fx + dx, row, fz + dz, colour + '_banner', wall=wall)
+    if tower.top_course:
+        for x, z in rim(x0, x1, z0, z1):
+            if w.get(x, T, z) is not None and w.get(x, T, z).name == walls:
+                w.put(x, T, z, tower.top_course)
+    if tower.torch:
+        corner, wall, row = tower.torch
+        tx = x1 - 1 if 'right' in corner else x0 + 1
+        tz = z1 - 1 if 'back' in corner else z0 + 1
+        w.put(tx, row, tz, 'torch', wall=WAYS[wall])
+    if not tower.railed:                                # a storeyed tower: its own top
+        from .tower import crenellate_top
+        if tower.crenellated:
+            crenellate_top(w, tb, tower, walls)
+        return
     for x, z in rim(x0 - 1, x1 + 1, z0 - 1, z1 + 1) if tower.capped else ():   # a lantern under the corbels: the rail
         b = w.get(x, T - 1, z)
         if b is not None and b.name == 'lantern':

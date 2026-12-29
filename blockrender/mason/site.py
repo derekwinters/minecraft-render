@@ -1,7 +1,9 @@
 """The words `site:` and `at:`: the plot, and where the house stands on it.
 
 `site: 2x1 chunks` is a plot of grass 2 chunks across and 1 back (a chunk
-is 16 x 16 blocks); left out, it is one chunk. `at: 2 from left, 3 from
+is 16 x 16 blocks); left out, it is one chunk. `site: 28x20 blocks` is a
+plot that many blocks across and back, for a piece cut from something
+bigger (a stretch of a ward's wall). `at: 2 from left, 3 from
 front` puts the house's front-left corner there; left out (or `at:
 middle`), the house stands in the middle of the plot. `at: back right`
 stands it in that corner of the plot (`at: back`: the middle of its back
@@ -49,13 +51,15 @@ class Site:
 
 # ------------------------------------------------------------------ reading
 def read_site(src, n, value):
-    """'1x1 chunks' -> a Site."""
+    """'1x1 chunks' (or '28x20 blocks') -> a Site."""
+    if b := re.fullmatch(r'(\d+)\s*x\s*(\d+)\s+blocks?', value):
+        return Site(int(b[1]), int(b[2]))
     m = re.fullmatch(r'(\d+)\s*x\s*(\d+)\s+chunks?', value)
     if not m and re.search(r'\bin from the (?:site.s |plot.s )?edges?\b', value):
         _err(src, n, "how far in the yard stands goes on the yard line: write it like "
                      "'yard: grass, 2 in from the edge, oak fence'")
     if not m:
-        _err(src, n, f"site should look like '1x1 chunks', not '{value}'")
+        _err(src, n, f"site should look like '1x1 chunks' or '28x20 blocks', not '{value}'")
     return Site(int(m[1]) * CHUNK, int(m[2]) * CHUNK)
 
 
