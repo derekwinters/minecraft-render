@@ -416,31 +416,48 @@ class Ward:
         return wr['placements'].get(what) == self.placements.get(what)
 
     def ring_stamp(self):
-        """The Mason ring stamped on its own (its site is the ward's design
-        frame, its y 0 the walking level) -> (World, {tower id: its blocks},
-        {tower id: its Mason (Box, Tower)}, Build), once. A tower whose box is in
-        `ring_extra` (a city's gate tower, ward 2's gate B) is not a ward tower:
-        it stays with the curtain's blocks."""
+        """The Mason ring stamped on its own (its site's corner at design x, z
+        `ring_at`, default 0, 0: the ward's design frame; its y 0 the walking
+        level) -> (World, {tower id: its blocks}, {tower id: its Mason (Box,
+        Tower)}, Build), once. A tower whose box is in `ring_extra` (a city's
+        gate tower, ward 2's gate B) is not a ward tower: it stays with the
+        curtain's blocks. `ring_shared` (boxes x0, x1, z0, z1) is another
+        ward's: a tower standing in one and every block in one are left out (a
+        ward built against another's wall, which the file draws whole)."""
         if getattr(self, '_ring_stamp', None) is None:
+            import dataclasses
             from blockrender.mason.stamp import stamp
+            ax, az = getattr(self, 'ring_at', (0, 0))
+            shared = getattr(self, 'ring_shared', ())
+
+            def theirs(x, z):
+                return any(a <= x <= b_ and c <= z <= d for a, b_, c, d in shared)
             scratch = World()
-            st = stamp(scratch, self.ring_mason(), (0, self.g, 0))
+            st = stamp(scratch, self.ring_mason(), (ax, self.g, az))
             b = st.build
             boxes = {}
             for pl in self.data['buildings']:
                 if self.kind_of(pl['id']) == 'ring':
                     kb = self.building(pl['id'])
                     boxes[self.canvas(World(), pl['id'], kb).box(*kb.footprint())] = pl['id']
-            pieces, towers = {}, {}
+            pieces, towers, gone = {}, {}, set()
             for tb, cells in b.tower_cells:
+                tb = dataclasses.replace(tb, x0=tb.x0 + ax, z0=tb.z0 + az)
+                cells = {(x + ax, y + self.g, z + az) for x, y, z in cells if (x + ax, y + self.g, z + az) in scratch.blocks}
                 tid = boxes.get((tb.x0, tb.x1, tb.z0, tb.z1))
+                if tid is None and theirs(tb.x0, tb.z0) and theirs(tb.x1, tb.z1):
+                    gone |= cells                      # another ward's tower: left out
+                    continue
                 if tid is None and getattr(self, 'ring_extra', None) and (tb.x0, tb.x1, tb.z0, tb.z1) in self.ring_extra:
                     continue                           # a tower the ward file doesn't have (a gate): the curtain's
                 if tid is None:
                     raise ValueError(f'{b.path}: a tower at x {tb.x0}..{tb.x1}, z {tb.z0}..{tb.z1} is not a ring '
                                      f'tower of {self.name}')
-                pieces[tid] = {(x, y + self.g, z) for x, y, z in cells if (x, y + self.g, z) in scratch.blocks}
-                towers[tid] = next((t, tw) for t, tw in b.towers if t is tb)
+                pieces[tid] = cells
+                towers[tid] = (tb, next(tw for t, tw in b.towers if t.x0 + ax == tb.x0 and t.z0 + az == tb.z0))
+            for pos in list(scratch.blocks):
+                if pos in gone or theirs(pos[0], pos[2]):
+                    del scratch.blocks[pos]
             self._ring_stamp = (scratch, pieces, towers, b)
         return self._ring_stamp
 
@@ -462,9 +479,15 @@ class Ward:
                 w.put(*pos, blk.name, **blk.props)
         from blockrender.mason import rampart
         rx0, rx1, rz0, rz1 = self.ring
+        ax, az = getattr(self, 'ring_at', (0, 0))
         info = {'footprint': self.ring, 'at': ((rx0 + rx1) / 2, self.g + b.box.height, rz0), 'accents': [],
                 'walk_y': self.g + b.box.height, 'mason': b.path}
         for side, seg, _ in rampart.segments(b.box, b.run, b.towers, b.gap):   # each side's free runs, as the castlekit's
+            shared = getattr(self, 'ring_shared', ())
+            seg = [(x + ax, z + az) for x, z in seg
+                   if not any(a <= x + ax <= b_ and c <= z + az <= d for a, b_, c, d in shared)]
+            if not seg:
+                continue                               # another ward's side (ring_shared)
             us = info.setdefault(side, {'us': []})['us']
             us += [x - rx0 if side in ('front', 'back') else z - rz0 for x, z in seg]
             us.sort()
