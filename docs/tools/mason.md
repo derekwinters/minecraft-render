@@ -11489,6 +11489,34 @@ gone. The words it took:
 | the ship alone in the main file, the dock in a variant | yes | The 3D files are the ship alone, to paste into the dock's; only the berth picture needs the dock. |
 | the materials list's first line titled with the file's title | yes | The Python's said "Option G1"; the options are gone. |
 
+### Greymantle 115: switch-over batch 17, the dyehouse
+
+The Dyehouse of Färgargården is one Mason YAML file,
+`dyehouse/dyehouse.mason.yaml`, a building of the `vault house:` kind that
+builds every block of the module itself: the 10 x 12 workshop's two
+storeys with the polished andesite band at the loft floor, the flush gable
+along z with its gable-head windows, two standard chunk vaults joined by
+their hall (the second under the grass yard, its stair under a flush
+hatch), the curtain's row left out over them and the outer hall row
+sealed, the dye room and textile room (cauldrons, looms, the partition,
+the rail, the ladder), the loft's 48 single chests in colour columns with
+spruce posts between, the 16 banners outside and the 8 deposit barrels
+with their 103 hoppers. 4,232 blocks, the Python's own block for block,
+states too. The pictures and 3D files keep their names (`dyehouse_*`,
+`out/dyehouse/`); the dye ward stamps the same file on plot (2, 1), and
+no longer imports a kit for either building. The Python kit, scene,
+exporter and tests are gone, and with them `vault/vault_fit.py`, which
+only these two buildings used (the standard vault's own kit and renders
+stay). The words are those of Greymantle 116; the Dyehouse is the first
+file with two `chunk vault:` lines and a `hatch`.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| the loft's chests as `storage stacks:` columns, not 48 things | yes | Each column is a chest 3 high facing the room with a frame on each, the posts between; the line says it once. |
+| the banners as 16 `house things:` | yes | Each is one block at its place in the colour order; the list reads as the order. |
+| the second vault's stair under a `hatch` on its own line | yes | A vault whose stair comes up in the yard is the vault's business, not the house's. |
+| the paths to the doors in the 3D files and the ward | yes | The Python left them out of its 3D files and the ward; they are 4 blocks of the lane, the blocks the renders always showed. |
+
 ### Greymantle 116: switch-over batch 17, the kiln house
 
 The Kiln house of Färgargården is one Mason YAML file,

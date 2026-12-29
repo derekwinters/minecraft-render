@@ -35,14 +35,12 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 CASTLE = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'greymantle')   # the style
 sys.path.insert(0, CASTLE)
-sys.path.insert(0, os.path.join(CASTLE, 'dyehouse'))
 sys.path.insert(0, os.path.dirname(os.path.dirname(CASTLE)))
 
 from blockrender import World                         # noqa: E402
 from blockrender.mason import compile_file           # noqa: E402
 from castlekit import Ward                            # noqa: E402
-import dyehouse_kit as DK                             # noqa: E402
-
+DYEHOUSE_FILE = os.path.join(CASTLE, 'dyehouse', 'dyehouse.mason.yaml')   # FILE: the Dyehouse (Mason)
 KILN_FILE = os.path.join(CASTLE, 'kiln_house', 'kiln_house.mason.yaml')   # FILE: the Kiln house (Mason)
 
 # ---------------------------------------------------------------- grid
@@ -57,10 +55,12 @@ CURTAIN_VARIANT = 'buttressed_wallrail'   # FILE: the ward 1 ring this proposal 
                             # 2-block clearance to 1, so the dye ward keeps the earlier ring
 TOWER_COLOURWAYS = {'corner_fr': 'dark', 'corner_bl': 'dark'}   # FILE: that ring's corner colourways
 GATE_PLOT = (1, 0)          # PLAN: the gatehouse centred on the front wall (x 24)
-WALL_CLEARANCE = DK.WALL_CLEARANCE   # ESTIMATE (USER rule): open blocks between a building and
+WALL_CLEARANCE = 2          # ESTIMATE (USER rule): open blocks between a building and
 #                             the curtain's inner face or a tower
 DY = None                   # set in build(): world Y 93 -> design g (9)
-COLOURS = DK.COLOURS
+COLOURS = ('white', 'light_gray', 'gray', 'black', 'brown', 'red', 'orange', 'yellow',
+           'lime', 'green', 'cyan', 'light_blue', 'blue', 'purple', 'magenta', 'pink')   # USER: one order everywhere
+GROUND = 93                 # USER (Järngård): the modules' walking level, world Y 93
 
 # ---------------------------------------------------------------- front row j 0: the dye garden (PLAN)
 GARDEN = (2, 45, 2, 13)     # PLAN: plots (0..2, 0) merged, usable x 2..45, z 2..13
@@ -107,7 +107,7 @@ PEN_LAMPS_EVERY = 2         # ESTIMATE: a lantern on the walkway fence post of e
 #                             (the dividers without a vestibule)
 
 # ---------------------------------------------------------------- buildings on the east column (PLAN, cleared)
-DYEHOUSE_AT = (DK.WARD_X0, DK.WARD_Z0)   # PLAN: x 34, z 18 (plot (2, 1); its vaults fill (2, 1) + (2, 2))
+DYEHOUSE_AT = (34, 18)                   # PLAN: x 34, z 18 (plot (2, 1); its vaults fill (2, 1) + (2, 2))
 KILN_AT = (34, 50)                       # PLAN: x 34, z 50 (plot (2, 3))
 
 
@@ -320,7 +320,7 @@ def build(modules=True):
     wd = ward()
     w, own, infos, blds = wd.build(pads=True, curtain=True)
     g = wd.g
-    dy = g - DK.GROUND
+    dy = g - GROUND
     info = {}
     keep = own_cells(own)
     ground(w, g, keep)
@@ -328,7 +328,7 @@ def build(modules=True):
     pens(w, g, info)
     res = dict(world=w, wd=wd, own=own, infos=infos, g=g, dy=dy, info=info)
     if modules:
-        dw, dinfo = DK.build(context=False)
+        dw, dinfo = mason_module(DYEHOUSE_FILE)
         kw, kinfo = mason_module(KILN_FILE)
         place(w, dw, DYEHOUSE_AT, dy, keep)
         place(w, kw, KILN_AT, dy, keep)
@@ -406,8 +406,8 @@ def clearances(res):
     out = {}
     for name, key, at in (('Dyehouse', 'dye', DYEHOUSE_AT), ('Kiln house', 'kiln', KILN_AT)):
         src, minfo = res[key]
-        above = module_cells(src, at, y_min=DK.GROUND)
-        below = module_cells(src, at, y_max=DK.GROUND - 2)
+        above = module_cells(src, at, y_min=GROUND)
+        below = module_cells(src, at, y_max=GROUND - 2)
         east = {c for c in above if c[0] >= 30}                    # the side facing the curtain
         xs, zs = [c[0] for c in above], [c[1] for c in above]
         bx = (min(c[0] for c in below), max(c[0] for c in below), min(c[1] for c in below), max(c[1] for c in below))

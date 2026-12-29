@@ -1092,12 +1092,13 @@ readme = "vault/README.md"
 # east column, kept 2 blocks clear of the curtain (USER rule). Its cellar is the full chunks of
 # plots (2, 1) and (2, 2) (USER rule), a standard vault in each, joined by their hall: one column
 # per colour, dye / wool / concrete, 8 copper chests fed from deposit barrels in the building;
-# a loft of single chests for carpets, beds and banners. Code, constants and sources in dyehouse/.
+# a loft of single chests for carpets, beds and banners. Written in Mason:
+# dyehouse/dyehouse.mason.yaml (the vault house kind, two chunk vaults) and its sidecar.
 [[module]]
 id = "dyehouse"
 title = "Dyehouse (Färgargården)"
-summary = "The dye ward's workshop, 10 x 12 on one plot and kept 2 blocks clear of the curtain: a dye room (cauldrons for leather, a crafting table, dye barrels) and a textile room (looms) with 8 deposit barrels, over two standard chunk vaults, one under the building and one under the free yard behind, joined by their hall: 60 double chests, one column per colour (dye, wool, concrete), the 10 dye inputs and 2 spare, 8 copper chests and golems fed by hidden hopper lines; a loft of 48 single chests (carpet, bed, banner per colour); the 16 banners hang on the west wall and the north gable."
-scene = ["dyehouse/dyehouse.py", "dyehouse/export_dyehouse.py"]
+summary = "The dye ward's workshop, 10 x 12 on one plot and kept 2 blocks clear of the curtain: a dye room (cauldrons for leather, a crafting table, dye barrels) and a textile room (looms) with 8 deposit barrels, over two standard chunk vaults, one under the building and one under the free yard behind, joined by their hall: 60 double chests, one column per colour (dye, wool, concrete), the 10 dye inputs and 2 spare, 8 copper chests and golems fed by hidden hopper lines; a loft of 48 single chests (carpet, bed, banner per colour); the 16 banners hang on the west wall and the north gable. Written in Mason (dyehouse/dyehouse.mason.yaml)."
+scene = "dyehouse/dyehouse.mason.yaml"
 outputs = [
   { glob = "out/dyehouse_iso_front.png", caption = "From the front-west: the north gable door, the banners on the west wall and the gable, the flush deepslate-tile roof, the yard behind with the second vault's hatch" },
   { glob = "out/dyehouse_iso_rear.png", caption = "From the back-east: the east wall, which keeps 2 open blocks to the curtain, and the yard over the second vault" },

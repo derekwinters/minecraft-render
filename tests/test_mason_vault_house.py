@@ -1,6 +1,7 @@
 """The Greymantle buildings over standard chunk vaults in Mason (the
-`vault house:` kind): the Kiln house
-(scenes/greymantle/kiln_house/kiln_house.mason.yaml).
+`vault house:` kind): the Dyehouse
+(scenes/greymantle/dyehouse/dyehouse.mason.yaml, two vaults) and the
+Kiln house (scenes/greymantle/kiln_house/kiln_house.mason.yaml).
 
 The counts and fingerprints are those of the Python builders they
 replaced, which they matched block for block, states too (switch-over
@@ -68,6 +69,43 @@ class Common:
         w = module(self.b)
         xs = [x for (x, y, z), blk in w.items() if y >= 93]
         self.assertEqual(max(xs), 9)                   # ward x 43: the curtain's inner face is x 46
+
+
+class TheDyehouse(Common, unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.b = compile_file(os.path.join(GREY, 'dyehouse', 'dyehouse.mason.yaml'))
+
+    def test_the_counts(self):
+        w = self.b.world
+        self.assertEqual(len(w), 4232)
+        self.assertEqual(fingerprint(module(self.b)), 'c7b0f1203d4958997f6f6aba80e2d95865f18237')
+        c = Counter(blk.name for blk in w.blocks.values())
+        self.assertEqual((c['hopper'], c['chest'], c['copper_chest'], c['copper_golem'], c['barrel'], c['item_frame']),
+                         (103, 168, 8, 8, 12, 116))
+
+    def test_the_feeds(self):
+        fd = self.b.vault_house['feeds']
+        self.assertEqual(sum(len(f['chain']) for f in fd.values()), 103)
+        self.assertEqual(sum(len(f['seen']) for f in fd.values()), 26)
+        self.assertEqual(max(len(f['chain']) for f in fd.values()), 25)
+        self.assertEqual([m['double'] for m in self.b.vault_house['vaults']], [30, 30])
+
+    def test_the_yard_vault_has_its_hatch(self):
+        w = module(self.b)
+        hatch = self.b.vault_house['vaults'][1]['hatch']
+        self.assertEqual(len(hatch), 2)
+        for x, y, z in hatch:
+            self.assertEqual(w[(x, y + 93, z)].name, 'spruce_trapdoor')
+
+    def test_loft_singles_never_join(self):
+        w = module(self.b)
+        chests = {p: blk for p, blk in w.items() if blk.name == 'chest' and p[1] >= 99}
+        self.assertEqual(len(chests), 48)
+        for (x, y, z), blk in chests.items():
+            for d in ((0, 0, 1), (0, 0, -1)):
+                n = chests.get((x + d[0], y, z + d[2]))
+                self.assertFalse(n is not None and n.props['facing'] == blk.props['facing'], (x, y, z))
 
 
 class TheKilnHouse(Common, unittest.TestCase):
