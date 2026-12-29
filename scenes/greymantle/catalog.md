@@ -82,7 +82,7 @@ the short tower; the stable is smaller, 3 or 4 stalls, with more open space
 for the horses; the workshop has no garden and well, and a separate fountain
 plot takes the well's place. The v8 rules below (plot border, curtain
 on the seams, buildings inside one plot or two whole plots) are unchanged.
-Scene: `vision.py`; v9 modules: `vision_modules.py`, `enchant_tower_j11.py`;
+Builder: `vision.py` (no pictures; the identity checks' reference); v9 modules: `vision_modules.py`, `enchant_tower_j11.py`;
 notes: `vision_notes.md`. Placement and every size not quoted are ESTIMATE.
 
 - **Ward 4 x 4 plots = 64 x 64**, x/z 24..87 (castle_site cells 1..4);
@@ -135,7 +135,7 @@ deforming, which is why each plot has a 2-block border and a 4-block wall
 fits between two plots; and every building stays inside a plot, or takes
 two whole plots if it would straddle one. This replaces the v7 proposal (the
 wall in a band outside the plots), which is withdrawn, and the curtain
-position of v5 (next section). Scene: `vision.py`; notes:
+position of v5 (next section). Builder: `vision.py`; notes:
 `vision_notes.md`.
 
 - **Plot = 16 x 16 with a 2-block border** on every side (local 0..1 and

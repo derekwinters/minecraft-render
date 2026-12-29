@@ -14,8 +14,7 @@ and the plans for growing it.
 - `ward2/`: the logging ward 2 (proposal).
 - `ward_dye/`: Färgargården, the dye ward.
 - `ward_map.py`: a plain-text map of a ward file with chunk addresses and paste corners.
-- `concepts/`: the early castle layout concepts 1 to 5 (`compare.py` puts them on one sheet with concept 6, which stays in greymantle because its tower-house studies build on it) and
-  the v10 ward on a hill (`vision_hill.py`, `hill_notes.md`); not rendered for the site.
+- `concepts/`: the early castle layout concepts 1 to 5 (`compare.py` puts them on one sheet with concept 6, which stays in greymantle because its tower-house studies build on it); not rendered for the site.
 
 Ward 1's ward file stays with the style's data, `scenes/greymantle/wards/v10_ward.json`:
 the greymantle module scenes place their buildings on its plots, and a style never reads

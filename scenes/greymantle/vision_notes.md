@@ -172,16 +172,9 @@ the gatehouse's inner rows on the gate plot. Reported, not hidden:
 
 ## Renders
 
-- `vision_plots_exploded.png`: the 16 plots pulled apart 8 blocks (no wall
-  or towers), open plots staked and labelled with suggestions.
-- `vision_plots_map.png`: top-down plan, open plots hatched.
-- `vision_iso.png` (front left) and `vision_rear.png` (back right).
-- `vision_gatehouse.png`, `vision_towers.png` (FL corner tower from outside
-  and from the ward; the right seam tower), `vision_kitchen.png` (new),
-  `vision_fountain.png` (new), `vision_stable.png`, `vision_enchant.png`,
-  `vision_front.png` (workshop: outside, section with the vault, cellar
-  stair), `vision_styles.png` (adds kitchen, fountain, seam tower).
-- `vision_wallhouse.png` is dropped (the short tower house is gone).
+None any more: `vision.py` keeps only the v10 ward's builder, the reference the
+castle kit's identity checks rebuild (`check_identity.py`, `module_export.py`).
+Ward 1 is drawn from its ward file (`scenes/jarngard/ward1_scene.py`).
 
 ## Totals (whole castle, terrain and gravel lanes excluded)
 
