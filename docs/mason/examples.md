@@ -211,7 +211,7 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
     [![Curtain wall](../styles/greymantle/curtain/curtain_iso_field.png){ loading=lazy .no-lightbox }](../styles/greymantle/curtain/index.md)
 
-    Ward 1's ring: a railed wall with a buttress under each lantern post and a slit in every bay, its corner and seam towers railed to match. The module itself, written in Mason. The dye ward's earlier stone-rail ring, its plain corner towers in two colourways, is `scenes/jarngard/ward_dye/ward_dye_curtain.mason.yaml`.
+    Ward 1's ring: a railed wall with a buttress under each lantern post and a slit in every bay, its corner and seam towers railed to match. The module itself, written in Mason. The dye ward's earlier stone-rail ring, its plain corner towers in two colourways, is Järngård's `ward_dye/ward_dye_curtain.mason.yaml`.
 
     `scenes/greymantle/curtain.mason.yaml`
 
