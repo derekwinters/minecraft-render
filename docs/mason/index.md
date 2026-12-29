@@ -36,7 +36,7 @@ made from its line (or the line's own `label`). Here is
 step 113 of the language ladder, a house, a shed, a back room and a
 workshop on one plot, written in YAML:
 
-![Step 113: four buildings on one plot, written as a YAML list of buildings](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.png){ loading=lazy }
+[![Step 113: four buildings on one plot, written as a YAML list of buildings](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.png){ loading=lazy .no-lightbox }](../styles/examples/mason-step113-yaml/index.md)
 
 Mason has a second form, Mason lines (`*.mason`): one word a line, such
 as `box: 7 wide, 5 deep, 4 tall`. It reads the same and builds exactly
