@@ -961,7 +961,8 @@ def _wall_run(src, facts, got, line, theme, themed, name, site, title, house, ot
         fail('walls', "a wall run's thickness is on its own line, like 'wall run: 24 long, 4 thick, 6 tall'")
     if box.batter:                                      # along the field face, a block clear of each tower
         batter_run(w, box, run, tboxes, passage)
-    batter_towers(w, tboxes, box.foot or box.walls, openings((), passage, 0))
+    batter_towers(w, [(tb, t) for tb, t in tboxes if not (t.floors_at and not t.railed)], box.foot or box.walls,
+                  openings((), passage, 0))           # a storeyed tower's batter is its own (rampart.batter_ring)
     b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
               words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name, themed=themed, title=title,
               at=got.get('at'), run=run, walk=got.get('walk'), towers=tboxes, passage=passage)
