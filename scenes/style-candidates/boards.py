@@ -1,5 +1,5 @@
-"""Style candidates: eight new whole-style looks, each a board of the same four
-building types written in Mason, and one overview sheet of all eight.
+"""Style candidates: twelve new whole-style looks, each a board of the same four
+building types written in Mason, and one overview sheet of all twelve.
 
     python -m blockrender scenes/style-candidates/boards.py
 
@@ -45,11 +45,11 @@ ISO_PITCH = 26           # ESTIMATE
 BOARD_SCALE = 20         # ESTIMATE: px per block on a board
 MIN_LONG = 2000          # px on a board's long side
 LABEL_SIZE = 22          # ESTIMATE: label font px
-TILE_W = 1080            # ESTIMATE: overview tile width, px
-SHEET_COLS = 2           # ESTIMATE: overview columns (8 tiles, 2 x 4)
+TILE_W = 980             # ESTIMATE: overview tile width, px
+SHEET_COLS = 3           # ESTIMATE: overview columns (12 tiles, 3 x 4)
 SHEET_GAP = 28           # ESTIMATE: px
 SHEET_MARGIN = 44        # ESTIMATE: px
-TILE_HEAD = 104          # ESTIMATE: px for a tile's name and one-line look
+TILE_HEAD = 136          # ESTIMATE: px for a tile's name and its look (up to two lines)
 STYLE = Style(label_size=LABEL_SIZE, label_gap=12, ao=0.30)
 
 # ---------------------------------------------------------------- the candidates
@@ -157,6 +157,55 @@ CANDIDATES = {
             ('gate', 'Gate: purpur-coped parapet walk', ('purpur_slab',), 'top', 'right'),
             ('gate', 'Towers with purpur spires', ('purpur_stairs',), 'top', 'right'),
         ]),
+    'patinholt': (
+        'Patinholt', 'Copper spires: clean deepslate brick, very steep green copper roofs, tall narrow forms.',
+        'copper', 'grass_block', [
+            ('house', 'House: tall and narrow, gable to the street', ('oxidized_cut_copper_stairs',), 'top', 'left'),
+            ('house', 'Dormers in a very steep copper roof', ('oxidized_cut_copper_stairs',), 'mid', 'left'),
+            ('house', 'Weathered copper corner strips', ('weathered_cut_copper',), 'mid', 'left'),
+            ('tower', 'Tower: slender, copper needle spire', ('oxidized_cut_copper_stairs', 'oxidized_cut_copper_slab'), 'top', 'left'),
+            ('tower', 'Copper band at every floor', ('oxidized_cut_copper',), 'mid', 'left'),
+            ('hall', 'Hall: copper pilasters standing out', ('weathered_cut_copper',), 'low', 'right'),
+            ('hall', 'Slim corner tower with its own spire', ('weathered_cut_copper',), 'top', 'right'),
+            ('gate', 'Gate: deepslate wall, square passage', ('deepslate_bricks',), 'low', 'right'),
+            ('gate', 'Towers with copper spires', ('oxidized_cut_copper_stairs',), 'top', 'right'),
+        ]),
+    'sablecourt': (
+        'Sablecourt', 'Ceremonial black and gold: polished blackstone, gold quoins and bands, colonnades, tiers.',
+        'blackstone', 'smooth_stone', [
+            ('house', 'House: symmetrical, gold quoins', ('gold_block',), 'mid', 'left'),
+            ('house', 'Gold band at the upper floor', ('gold_block',), 'low', 'left'),
+            ('tower', 'Tower: ziggurat, set back every storey', ('polished_blackstone_bricks',), 'top', 'left'),
+            ('tower', 'Gold corner pinnacles with lanterns', ('lantern',), 'top', 'left'),
+            ('hall', 'Hall: giant colonnade, two storeys tall', ('polished_blackstone',), 'low', 'right'),
+            ('hall', 'Gold quoins at the corners', ('gold_block',), 'mid', 'right'),
+            ('gate', 'Gate: smooth blackstone wall, coped walk', ('polished_blackstone_brick_slab',), 'top', 'right'),
+            ('gate', 'Gold keystone over the gate', ('gold_block',), 'mid', 'right'),
+        ]),
+    'azurhold': (
+        'Azurhold', 'Royal palace: lapis blue and quartz white, porticoes, pediments, tiered domed towers.',
+        'lapis', 'grass_block', [
+            ('house', 'House: villa with a quartz portico', ('quartz_pillar',), 'low', 'left'),
+            ('house', 'Low quartz hip roof', ('quartz_stairs',), 'top', 'left'),
+            ('tower', 'Tower: tiered, set back every 2 storeys', ('lapis_block',), 'mid', 'left'),
+            ('tower', 'Quartz cone dome, gold finial', ('gold_block',), 'top', 'left'),
+            ('hall', 'Hall: temple front, quartz pediment', ('quartz_stairs',), 'top', 'right'),
+            ('hall', 'Two-storey portico of quartz pillars', ('quartz_pillar',), 'low', 'right'),
+            ('gate', 'Gate: lapis wall, quartz-ringed arch', ('quartz_block', 'quartz_stairs'), 'low', 'right'),
+            ('gate', 'Towers with quartz caps', ('quartz_stairs',), 'top', 'right'),
+        ]),
+    'capwold': (
+        'Capwold', 'Fungal style: cream end stone stalks under wide flat teal warped caps.',
+        'endstone', 'end_stone', [
+            ('house', 'House: round, under a wide warped cap', ('warped_stairs', 'warped_slab', 'warped_planks'), 'top', 'left'),
+            ('house', 'Raised on a warped plinth', ('warped_planks',), 'low', 'left'),
+            ('tower', 'Tower: thin round stalk, mushroom cap', ('warped_stairs', 'warped_slab', 'warped_planks'), 'top', 'left'),
+            ('tower', 'End stone bricks, warped bands', ('end_stone_bricks',), 'mid', 'left'),
+            ('hall', 'Hall: low warped hip on corbels', ('warped_slab', 'warped_planks'), 'top', 'right'),
+            ('hall', 'Warped posts every 3', ('warped_planks',), 'mid', 'right'),
+            ('gate', 'Gate: end stone wall, warped-railed walk', ('warped_fence',), 'top', 'right'),
+            ('gate', 'Towers with warped caps', ('warped_stairs',), 'top', 'right'),
+        ]),
 }
 
 
@@ -242,7 +291,7 @@ def overview(tiles):
     H = 2 * SHEET_MARGIN + head + rows * tile_h + (rows - 1) * SHEET_GAP
     sh = Image.new('RGB', (W, H), BG)
     d = ImageDraw.Draw(sh)
-    d.text((SHEET_MARGIN, SHEET_MARGIN), 'Style candidates: eight new whole-style looks', font=font(54), fill=INK)
+    d.text((SHEET_MARGIN, SHEET_MARGIN), 'Style candidates: twelve new whole-style looks', font=font(54), fill=INK)
     d.text((SHEET_MARGIN, SHEET_MARGIN + 70),
            'Each tile: house, tower, hall and gate, written in Mason in that style. '
            'Working names; one board per candidate follows.',
@@ -254,7 +303,16 @@ def overview(tiles):
         d.rounded_rectangle((x - 6, y - 6, x + TILE_W + 6, y + tile_h + 6), 14,
                             fill=BG, outline=(200, 196, 188), width=2)
         d.text((x + 14, y + 8), title, font=font(40), fill=INK)
-        d.text((x + 14, y + 62), line, font=font(24, bold=False), fill=(70, 68, 64))
+        sub = font(24, bold=False)
+        words, rows = line.split(' '), ['']
+        for word in words:                       # wrap the look to the tile's width
+            test = (rows[-1] + ' ' + word).strip()
+            if d.textlength(test, font=sub) > TILE_W - 28 and rows[-1]:
+                rows.append(word)
+            else:
+                rows[-1] = test
+        for k, row in enumerate(rows[:2]):
+            d.text((x + 14, y + 62 + 32 * k), row, font=sub, fill=(70, 68, 64))
         sh.paste(im, (x, y + tile_h - im.height))
     out = f'{OUT}/{NAME}_overview.png'
     sh.save(out)

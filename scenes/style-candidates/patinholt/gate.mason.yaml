@@ -1,0 +1,13 @@
+# Patinholt gate: a deepslate brick wall with an oxidised copper-coped parapet walk, tall
+# towers with copper spires and a plain square gate passage.
+theme: patinholt
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 5}
+    wall run: 23 long, 3 thick, 7 tall
+    walls: {block: deepslate bricks, foot: polished deepslate}
+    walk: parapet, oxidized cut copper coping
+    tower: both ends, 5 wide, 3 storeys, standing 1 out, spire
+    passage: 3 wide, 5 tall

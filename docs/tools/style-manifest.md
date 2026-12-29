@@ -26,7 +26,7 @@ greymantle building and structure as a module, standalone ones in subfolders suc
 `bridges/stone-arch/`), `scenes/dwarven/` (the dwarven bridge in
 `bridge/`) and `scenes/palespire/` (the stone gothic twin-tower castle and its
 tower in `castle/`, the tower hall in `tower_hall/` and the glassmaker, brewery
-and stonemason workshops in `workshops/`) and `scenes/style-candidates/` (eight
+and stonemason workshops in `workshops/`) and `scenes/style-candidates/` (twelve
 candidate looks for new styles, each a Mason theme and the same four buildings
 in Mason, shown as boards on one page), plus the tiny `scenes/examples/` (generic examples rather than a
 build style; the one CI renders on every pull request). The repo's one city is

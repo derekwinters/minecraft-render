@@ -1,0 +1,14 @@
+# Patinholt tower: a slender square tower of seven storeys, an oxidised copper
+# band at every floor and a tall needle of oxidised copper.
+theme: patinholt
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 5, front: 5}
+    box: {wide: 5, deep: 5, tall: 4}
+    storeys: 7
+    walls: deepslate bricks, polished deepslate at the foot, oxidized cut copper band at every floor
+    door: front
+    windows: {per wall: 1, tall: 2}
+    roof: {style: spire, rows a ring: 4}

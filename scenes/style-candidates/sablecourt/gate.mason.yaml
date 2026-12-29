@@ -1,0 +1,13 @@
+# Sablecourt gate: a smooth polished blackstone wall with a coped parapet
+# walk and towers either side of a tall gate with a gold keystone.
+theme: sablecourt
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 5}
+    wall run: 23 long, 3 thick, 7 tall
+    walls: {block: polished blackstone bricks, foot: blackstone}
+    walk: parapet, polished blackstone brick coping
+    tower: both ends, 5 wide, 3 storeys, standing 1 out, crenellated
+    passage: 3 wide, 5 tall, polished blackstone voussoirs, gold block keystones

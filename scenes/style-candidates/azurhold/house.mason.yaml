@@ -1,0 +1,15 @@
+# Azurhold house: a lapis villa with quartz pillar corners, a small quartz
+# portico at the door, tall arched windows and a low quartz hip roof.
+theme: azurhold
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 3, front: 4}
+    box: {wide: 9, deep: 7, tall: 5}
+    storeys: 2
+    door: {wall: front, wide: 2}
+    windows: {per wall: 2, tall: 3, wide: 2, arched: yes}
+    trim: yes
+    patio: front, 2 deep, 4 wide, on the ground, roofed flat with quartz block, 2 storeys tall, 2 quartz pillar columns
+    roof: {style: hip, low pitched: yes}

@@ -2449,7 +2449,7 @@ chimney: deepslate bricks
   (light blue terracotta, white concrete corners, quartz trim, spruce
   roof), `resin` (resin bricks, pale oak), `quartz` (quartz bricks, dark
   oak) and `lapis` (lapis, quartz). The style candidates,
-  `scenes/style_candidates/`, build on several of them; their own themes
+  `scenes/style-candidates/`, build on several of them; their own themes
   live in that folder and are on the site page Style candidates).
 - A theme file follows the house file's rules: `#` notes, any order,
   singular or plural, and each word once. A mistake names the theme file

@@ -1,23 +1,23 @@
-# Style candidates: eight new whole-style looks, each a peer of greymantle, palespire and
+# Style candidates: twelve new whole-style looks, each a peer of greymantle, palespire and
 # dwarven, proposed for choosing new styles. Each candidate is a folder <slug>/ with its
 # Mason theme <slug>.theme (most start from a library theme in blockrender/mason/themes/)
 # and the same four buildings in the YAML form: house, tower, hall and gate (a wall run).
-# boards.py stamps them into one board per candidate and an overview of all eight. The
+# boards.py stamps them into one board per candidate and an overview of all twelve. The
 # boards are [[render]] groups so the whole set reads on one page: the overview first,
 # then each board with its name, look, theme and forms. Names are working names.
 # Every size is an ESTIMATE. Spec: docs/tools/style-manifest.md.
 title = "Style candidates"
-summary = "Eight candidate looks for new whole styles, each distinct from greymantle, palespire and dwarven: Sunreach, Saltmere, Hearthholm, Blossomvale, Embergate, Mirehollow, Kettleford and Voidcrest. Each is a Mason theme plus the same four buildings (a house, a tower, a hall and a gate) written in Mason in that style, so the boards compare."
+summary = "Twelve candidate looks for new whole styles, each distinct from greymantle, palespire and dwarven: Sunreach, Saltmere, Hearthholm, Blossomvale, Embergate, Mirehollow, Kettleford, Voidcrest, Patinholt, Sablecourt, Azurhold and Capwold. Each is a Mason theme plus the same four buildings (a house, a tower, a hall and a gate) written in Mason in that style, so the boards compare."
 order = 40
 hero = "overview/style_candidates_overview.png"
 
 [[render]]
 id = "overview"
-title = "All eight candidates"
+title = "All twelve candidates"
 summary = "Every candidate on one sheet, a tile each: house, tower, hall and gate, left to right."
 scene = "boards.py"
 outputs = [
-  { glob = "out/style_candidates_overview.png", caption = "Overview: the eight style candidates" },
+  { glob = "out/style_candidates_overview.png", caption = "Overview: the twelve style candidates" },
 ]
 
 [[render]]
@@ -90,4 +90,40 @@ summary = "Arcane style: pale end stone, purpur pillars, octagons, needle spires
 scene = "boards.py"
 outputs = [
   { glob = "out/style_candidates_voidcrest.png", caption = "Voidcrest: house, tower, hall and gate, labelled" },
+]
+
+[[render]]
+id = "patinholt"
+title = "Patinholt"
+summary = "Copper spires: clean deepslate brick, very steep green copper roofs, tall narrow forms. Theme: `scenes/style-candidates/patinholt/patinholt.theme`, starting from the library theme `copper`. Forms: Tall, narrow buildings; very steep oxidised copper roofs, gables to the street with dormers; weathered copper corner strips and pilasters standing out; a slender seven-storey tower with a copper band at every floor and a needle spire; a hall with a slim corner tower and its own spire; plain square gate passage, no arches and no tuff (unlike dwarven). Buildings: `patinholt/house.mason.yaml`, `tower.mason.yaml`, `hall.mason.yaml` and `gate.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/style_candidates_patinholt.png", caption = "Patinholt: house, tower, hall and gate, labelled" },
+]
+
+[[render]]
+id = "sablecourt"
+title = "Sablecourt"
+summary = "Ceremonial black and gold: polished blackstone, gold quoins and bands, colonnades, tiers. Theme: `scenes/style-candidates/sablecourt/sablecourt.theme`, starting from the library theme `blackstone`. Forms: Symmetrical facades of smooth, unweathered polished blackstone; gold quoins and gold bands; a pillared porch and a two-storey giant colonnade; a stepped ziggurat tower set back every storey, with gold corner pinnacles and lanterns; flat roofs behind parapets; a gate with a gold keystone. Ceremonial rather than a fortress (unlike Embergate). Buildings: `sablecourt/house.mason.yaml`, `tower.mason.yaml`, `hall.mason.yaml` and `gate.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/style_candidates_sablecourt.png", caption = "Sablecourt: house, tower, hall and gate, labelled" },
+]
+
+[[render]]
+id = "azurhold"
+title = "Azurhold"
+summary = "Royal palace: lapis blue and quartz white, porticoes, pediments, tiered domed towers. Theme: `scenes/style-candidates/azurhold/azurhold.theme`, starting from the library theme `lapis`. Forms: Lapis walls with quartz pillar corners; porticoes of quartz pillars; a temple front with its quartz pediment gable to the front; tall arched windows; low quartz hip roofs; a tiered tower set back every two storeys under a quartz cone dome with a gold finial; a gate arch ringed in quartz. Buildings: `azurhold/house.mason.yaml`, `tower.mason.yaml`, `hall.mason.yaml` and `gate.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/style_candidates_azurhold.png", caption = "Azurhold: house, tower, hall and gate, labelled" },
+]
+
+[[render]]
+id = "capwold"
+title = "Capwold"
+summary = "Fungal style: cream end stone stalks under wide flat teal warped caps. Theme: `scenes/style-candidates/capwold/capwold.theme`, starting from the library theme `endstone`. Forms: Round plans like stalks; wide, flat-stepped warped caps standing two blocks out past the walls (a mushroom cap); a thin round tower banded in warped; raised warped plinths; a long hall framed by warped posts under a low hip on corbels; teal on cream (unlike Voidcrest, no purpur, no needles or domes). Buildings: `capwold/house.mason.yaml`, `tower.mason.yaml`, `hall.mason.yaml` and `gate.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/style_candidates_capwold.png", caption = "Capwold: house, tower, hall and gate, labelled" },
 ]

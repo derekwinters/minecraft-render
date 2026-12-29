@@ -1,6 +1,6 @@
 # Style candidates
 
-Eight proposed looks for new whole styles, each meant as a peer of the three
+Twelve proposed looks for new whole styles, each meant as a peer of the three
 styles on main (greymantle, palespire and dwarven), not a re-skin of one
 building. Each candidate is told apart by its forms as much as its materials:
 roof shape and pitch, plans, towers, openings and wall treatment.
@@ -15,13 +15,18 @@ roof shape and pitch, plans, towers, openings and wall treatment.
 | Mirehollow | Mud brick and mangrove | `mirehollow.theme` (`mud`) | Round plans, steep cones, mangrove root plinths, stilt hall |
 | Kettleford | Red brick and oxidised copper | `kettleford.theme` (`brick`) | Tall narrow storeys, stone bands, copper hips and spires, clock tower |
 | Voidcrest | End stone and purpur | `voidcrest.theme` (`purpur`) | Octagons, purpur pillar pilasters, needle spires, domed temple |
+| Patinholt | Clean deepslate brick and oxidised copper | `patinholt.theme` (`copper`) | Tall narrow forms, very steep copper roofs and needle spires, copper pilasters, no arches |
+| Sablecourt | Polished blackstone and gold | `sablecourt.theme` (`blackstone`) | Symmetrical facades, gold quoins and bands, giant colonnade, ziggurat tower, flat roofs |
+| Azurhold | Lapis and quartz | `azurhold.theme` (`lapis`) | Porticoes of quartz pillars, temple front with a pediment, tiered tower under a cone dome |
+| Capwold | End stone and warped | `capwold.theme` (`endstone`) | Round stalk plans under wide warped caps, mushroom tower, warped plinths |
 
 How it differs from the existing styles: greymantle is weathered grey stone brick
 with crow-stepped steep slate gables, corner turrets and diorite accents;
 palespire is pale stone gothic with corner pilasters, recessed pointed panels
 and clusters of spires; dwarven is heavy deepslate brick and tile with tuff
-frames and copper. No candidate uses those materials as its main blocks, and
-none repeats their signature forms.
+frames and copper. No candidate repeats their signature forms; Patinholt shares
+deepslate and copper with dwarven but is tall, light and arch-free, under
+steep copper roofs and spires.
 
 ## Files
 
