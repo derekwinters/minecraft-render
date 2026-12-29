@@ -4,17 +4,24 @@ A Järngård ward (Dec 2026) that holds everything made with dye
 (USER: wool, banners, carpets, beds, stained glass, terracotta). Its place in
 Järngård is **not chosen** (USER), and it has no
 ward number yet, so it is drawn in its own design frame. Its buildings are
-greymantle modules: the **Dyehouse** (`scenes/greymantle/dyehouse/`) and the
-**Kiln house** (`scenes/greymantle/kiln_house/`).
+greymantle modules written in Mason: the **Dyehouse**
+(`scenes/greymantle/dyehouse/dyehouse.mason.yaml`) and the **Kiln house**
+(`scenes/greymantle/kiln_house/kiln_house.mason.yaml`); `ward_dye_kit.py` stamps
+each file on its plot (in its module frame, with the grass and the paths to its doors).
 
 - **Size**: 3 x 4 plots of 16 x 16, 48 x 64 (USER),
   inside a greymantle curtain (4 thick on the outer plot seams) with
   its four 8 x 8 corner towers and the gatehouse on the front wall, centred on
-  plot (1, 0). The ring is ward 1's earlier one (curtain variant
-  `buttressed_wallrail`, plain corner towers, the roofed gatehouse:
-  `CURTAIN_VARIANT` in the kit), the ring this proposal was laid out against;
-  ward 1 now builds the railed design, whose corbelled tower heads would take
-  the Kiln house's 2-block clearance to 1. No seam towers are drawn (ESTIMATE: none were asked for, and
+  plot (1, 0). The ring is ward 1's earlier one (the stone-rail wall of
+  curtain variant `buttressed_wallrail`, plain crenellated corner towers in
+  two colourways, the roofed gatehouse), the ring this proposal was laid out
+  against; ward 1 now builds the railed design, whose corbelled tower heads
+  would take the Kiln house's 2-block clearance to 1. It is written in
+  Mason: `ward_dye_curtain.mason.yaml` (the curtain and its four towers, the
+  front right and back left towers dark with deepslate bricks, the other two
+  light with polished diorite) and the style's
+  `scenes/greymantle/gatehouse_roofed.mason.yaml`; `ward()` in the kit has
+  the castle kit's Ward stamp them (`RING_FILE`, `GATE_FILE`). No seam towers are drawn (ESTIMATE: none were asked for, and
   without them the west pens and the east buildings have a straight wall to
   clear).
 - **Front row (plots (0..2, 0)) — the dye garden** (USER): 2 x 8 strips (USER) either side of a 4-wide path from
@@ -126,7 +133,8 @@ is left.
 
 | File | What it is |
 |---|---|
-| `ward_dye_kit.py` | the constants, `ward()` (the curtain, towers and gatehouse from ward 1's ward file), `build()` (garden, pens, both modules) and the clearance measure `clearances()` |
+| `ward_dye_kit.py` | the constants, `ward()` (the curtain, towers and gatehouse stamped from their Mason files on ward 1's ward file), `build()` (garden, pens, both modules) and the clearance measure `clearances()` |
+| `ward_dye_curtain.mason.yaml` | the curtain and its four corner towers in Mason |
 | `ward_dye_scene.py` | the five renders (below) |
 | `test_ward_dye.py` | the ring geometry, the clearance rule, the pens (16, the colour order, sizes, grass), the airlocks (every pen through an outer gate, a closed vestibule and its own inner gate; no two walkway gates side by side), the lock fences joining up and the garden strips |
 

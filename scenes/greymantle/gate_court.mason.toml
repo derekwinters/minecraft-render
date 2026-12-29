@@ -1,7 +1,21 @@
-# The gate_court.mason pictures (python -m blockrender.mason build scenes/greymantle/gate_court.mason).
-title = "Gate court in Mason (gate_court.mason)"
-[compare]                      # optional extra: the Python court beside the Mason one
-python = "mason_compare.py:gate_court"
-label = "Python: court_gate.py, fountain variant (hitching rail)"
-gap = 4                        # ESTIMATE (view only): blocks between the two plots
-title = "Gate court: the Python court and the same yard in Mason"
+# The gate court's pictures and 3D files
+# (python -m blockrender.mason build scenes/greymantle/gate_court.mason.yaml).
+# The ward stamps this file on plot (2, 0); ward_scene.py draws it in the ward.
+name = "court_gate_court"      # the 3D files' names (out/court_spec_3d/court_gate_court.*)
+title = "Gate court and fountain"
+views = ["iso", "front"]
+exports = ["litematic", "nbt", "html"]
+
+# PLOT (2, 0) of ward 1, chunk 167, -14: the file's frame as drawn (the gate passage at the
+# front), walking level Y 93
+[placement]
+offset = [2672, 93, -224]
+folder = "court_spec_3d"
+note = """
+The gate court on its plot of ward 1, plot (2, 0), chunk 167, -14 (X 2672..2687, Z -224..-209),
+with its plot's grass and gravel lane. The gatehouse's passage opens onto the route at the front.
+Y is world Y: walking level Y 93, the pad Y 92. Paste at the corner below, rotation none."""
+
+[files]                        # the pictures' file names on the module page
+iso = "gate_court_iso"
+front = "gate_court_front"

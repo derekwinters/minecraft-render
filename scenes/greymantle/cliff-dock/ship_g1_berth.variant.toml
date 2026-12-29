@@ -1,0 +1,87 @@
+# The ship moored at the cliff dock's crane berth: the cliff dock's own file
+# stamped in place, its cliff and water run on west to x -14 (so the
+# bowsprit has water under it) and its water deepened to 6 in this view
+# (the dock's own file: 3), the dock's piles carried down. Only the berth
+# picture; the 3D files are the ship's alone (ship_g1.mason.yaml).
+of = "ship_g1.mason.yaml"
+title = "The ship, a caravel with a pirate-flag sail"
+views = ["berth"]
+exports = false
+
+[files]
+berth = "ship_options_g1_berth"
+
+[house]
+berth = "cliff_dock.mason.yaml, at -6 70 -16, west to -14, water 6 deep"
+
+[[labels]]
+text = "Gangway from the walkway (y=64), in the rail gap under the hoist"
+at = [21.5, 1.5, 12.5]
+side = "right"
+views = ["berth"]
+
+[[labels]]
+text = "One mast at x=9: pirate-flag square sail, 9 x 15 wool"
+at = [22.5, 7.5, 4.5]
+side = "left"
+views = ["berth"]
+
+[[labels]]
+text = "Dark oak hull and castle posts"
+at = [18.5, 1.5, 5.5]
+side = "left"
+views = ["berth"]
+
+[[labels]]
+text = "Deck: cargo barrels and chests, deck guns (anvils), lanterns"
+at = [19.5, 2.5, 6.5]
+side = "left"
+views = ["berth"]
+
+[[labels]]
+text = "Poop deck, tier 2 (walk y=71), lanterns"
+at = [34.5, 8.5, 6.5]
+side = "right"
+views = ["berth"]
+
+[[labels]]
+text = "Aft cabin, tier 1 (walk y=68), windows"
+at = [32.5, 2.5, 5.5]
+side = "right"
+views = ["berth"]
+
+[[labels]]
+text = "Forecastle (walk y=68)"
+at = [12.5, 5.5, 6.5]
+side = "left"
+views = ["berth"]
+
+[[labels]]
+text = "Main deck (walk y=65)"
+at = [25.5, 2.5, 8.5]
+side = "left"
+views = ["berth"]
+
+[[labels]]
+text = "Hold ports above the waterline"
+at = [23.5, 0.5, 5.5]
+side = "left"
+views = ["berth"]
+
+[[labels]]
+text = "Bowsprit, 2 beyond the stem"
+at = [8.5, 4.5, 8.5]
+side = "left"
+views = ["berth"]
+
+[[labels]]
+text = "Hoist arm at x=7 over the walkway"
+at = [21.5, 11.5, 13.5]
+side = "right"
+views = ["berth"]
+
+[[labels]]
+text = "Boathouse"
+at = [16, 11, 18]
+side = "right"
+views = ["berth"]

@@ -1,0 +1,115 @@
+# Ward 2's curtain wall in Mason: the logging ward's ring west of ward 1
+# (a proposal), built as ward 1's ring (scenes/greymantle/curtain.mason.yaml,
+# the railed Dec 2026 design) round its 3 x 4 plots: the wall 4 thick,
+# 52 x 68 outside, its walk at g + 7 behind a stone parapet on two tiers
+# of polished diorite corbels, the deepslate rail with a post every 5 and
+# a lantern post every 10, a buttress under each lantern post, a slit in
+# every bay; railed corner towers on its two west corners and a seam tower
+# mid-way along its west side. Its east side is ward 1's west curtain with
+# ward 1's north-west and south-west corner towers, drawn here only so the
+# runs end where they meet them: ward 2 leaves out everything on ward 1's
+# footprint when it stamps this file (ward2_kit.ward2, the ward's
+# ring_shared). Sources: as curtain.mason.yaml; the ward's size and side
+# (stated by the user: 3 x 4 plots west of ward 1 on the animal farm
+# wall); the seam tower's place (an estimate, as ward 1's). The site is
+# ward 1's design frame from design x -32, z 16; y 0 the ward's ground g
+# (Y 93). The ward weathers the walls with the rest of the ward.
+theme: greymantle
+site: 4x5 chunks                     # design x -32..31, z 16..95: the ring x -26..25, z 22..89, towers to -28 and 91
+
+buildings:
+  - name: house
+    at: {left: 6, front: 6}          # the ring's field face, design x -26, z 22
+    wall run: {wide: 52, deep: 68, thick: 4, tall: 7}   # walk floor at g + 6, its top g + 7 (counted)
+    walls: {foot: cobblestone, weathered: no}           # the ward weathers it
+    floor: {block: stone bricks, upstairs: stone bricks, thick: 2}   # the towers' floors and decks
+    field face:
+      foundation: cobblestone
+      plinth: 1                      # the plinth row, no stair cap (rows 1, cap none)
+      band: polished diorite         # the flush diorite course at row 1
+      buttresses: deepslate bricks   # under each lantern post (world grid 10), a block from the run's ends
+      quoins: polished diorite       # the long quoin at row 2
+      join: polished diorite         # the corbel over each buttress a diorite block
+      slits: 3                       # 1 x 3 from row 2 in every bay and in the end bays
+      slits deep: 2
+      slit heads: chiseled stone bricks
+    walk:
+      parapet: yes
+      corbelled: on polished diorite
+      tiers: 2                       # the second tier on the even blocks
+      railed: yes                    # the inner railing, stone brick wall, on rail_row 3
+      rail on the parapet: deepslate brick wall
+      posts every: 5
+      lantern posts every: 10
+      posts: deepslate bricks
+      starting: 2 from the left and 6 from the front   # the first posts at design x -24 and z 28
+    tower:
+        # the corner towers: 8 x 8 at -2..5 on both sides, body_rows 13, floors 2 thick under g + 7
+        # and g + 12, the deck on top; slit_rows 2 and 8; the smooth stone skirt; the ground door
+        # in the inner corner, facing along the first wall's lane
+      - where: front left
+        wide: 8
+        tall: 13
+        standing out: 2
+        railed: polished diorite
+        skirt: smooth stone
+        band: polished diorite
+        slits: {tall: 2, rows: [2, 8]}
+        sills: polished diorite
+        floors at: [7, 12]
+        ladder: {corner: front right, wall: front}
+        door: in the inner corner facing right
+        lintel: chiseled stone bricks
+      # ward 1's corner towers on the east side, left out when stamped
+      - where: front right
+        wide: 8
+        tall: 13
+        standing out: 2
+        railed: polished diorite
+        band: polished diorite
+        slits: {tall: 2, rows: [2, 8]}
+        sills: polished diorite
+        floors at: [7, 12]
+        ladder: {corner: front right, wall: front}
+        door: in the inner corner facing left
+        lintel: chiseled stone bricks
+      - where: back right
+        wide: 8
+        tall: 13
+        standing out: 2
+        railed: polished diorite
+        band: polished diorite
+        slits: {tall: 2, rows: [2, 8]}
+        sills: polished diorite
+        floors at: [7, 12]
+        ladder: {corner: back right, wall: right}
+        door: in the inner corner facing front
+        lintel: chiseled stone bricks
+      - where: back left
+        wide: 8
+        tall: 13
+        standing out: 2
+        railed: polished diorite
+        skirt: smooth stone
+        band: polished diorite
+        slits: {tall: 2, rows: [2, 8]}
+        sills: polished diorite
+        floors at: [7, 12]
+        ladder: {corner: back left, wall: back}
+        door: in the inner corner facing right
+        lintel: chiseled stone bricks
+        # the seam towers on the plot seams of the sides and the back: 4 wide, 2 out, level with the
+        # corner towers; the walk doors' diorite surrounds, the double door on the ward side, the banner
+      - where: left
+        wide: 4
+        tall: 13
+        standing out: 2
+        railed: polished diorite
+        foot: cobblestone
+        floors at: [7, 12]
+        ladder: {corner: front left, wall: left}
+        door: double on the ward side
+        lintel: polished diorite
+        walk doors framed: polished diorite
+        banner: {colour: red, row: 9}
+        capped: yes

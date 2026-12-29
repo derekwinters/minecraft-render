@@ -82,7 +82,7 @@ the short tower; the stable is smaller, 3 or 4 stalls, with more open space
 for the horses; the workshop has no garden and well, and a separate fountain
 plot takes the well's place. The v8 rules below (plot border, curtain
 on the seams, buildings inside one plot or two whole plots) are unchanged.
-Scene: `vision.py`; v9 modules: `vision_modules.py`, `enchant_tower_j11.py`;
+Builder: `vision.py` (no pictures; the identity checks' reference); v9 modules: `vision_modules.py`, `enchant_tower_j11.py`;
 notes: `vision_notes.md`. Placement and every size not quoted are ESTIMATE.
 
 - **Ward 4 x 4 plots = 64 x 64**, x/z 24..87 (castle_site cells 1..4);
@@ -135,7 +135,7 @@ deforming, which is why each plot has a 2-block border and a 4-block wall
 fits between two plots; and every building stays inside a plot, or takes
 two whole plots if it would straddle one. This replaces the v7 proposal (the
 wall in a band outside the plots), which is withdrawn, and the curtain
-position of v5 (next section). Scene: `vision.py`; notes:
+position of v5 (next section). Builder: `vision.py`; notes:
 `vision_notes.md`.
 
 - **Plot = 16 x 16 with a 2-block border** on every side (local 0..1 and
@@ -158,11 +158,12 @@ position of v5 (next section). Scene: `vision.py`; notes:
   second answer: the old curtain **stays as an inner wall** between ward 1
   and a new ward 2 (staked as 2 x 4 plots east of ward 1, sharing ward 1's
   east curtain), pierced by a mini gate **on a plot seam**, so the passage
-  is the 4-wide lane carried through the wall. Forms: A converts the east
-  seam tower as built (2 x 4 passage through its ground storey: 15 blocks
-  out, 8 in, 31 replaced; walk and upper storey untouched); B a new 8 x 4
-  gate tower in the curtain band, 4 x 4 passage; B2 a plain 4 x 4 arched
-  passage through the curtain. Only the east seam tower ends a lane (the
+  is the 4-wide lane carried through the wall. Forms, each a Mason file:
+  A converts the east seam tower as built (2 x 4 passage through its ground
+  storey: 15 blocks out, 15 in, 32 replaced; walk and upper storey
+  untouched); B a new 8 x 4 gate tower in the curtain band, 4 x 4 passage
+  (ward 2 of Järngård builds it into ward 1's west curtain); B2 a plain
+  4 x 4 arched passage through the curtain. Only the east seam tower ends a lane (the
   west and back ones back onto the 3-plot animal pens and food farm). This
   sits beside the push-out above and the recorded "No inner walls" (v5
   below); it does not replace them.
@@ -395,7 +396,7 @@ corner towers x/z 20..27 and 68..75. Details, renders and checks:
 | Corner towers FL / FR / BR / BL (8 x 8, local -2..5, 2 storeys, deck 21, ground door 1 wide in the inner corner) | x 20..27 / 68..75, z 20..27 / 68..75 | 9 | light / dark / light / dark | own plinth |
 | Gatehouse | x 41..53, z 19..27 (inner 2 rows z 26..27 on the gate plot), passage x 46..48 | 9 | light | plinth |
 | Workshop module (front-left + middle-left): workshop over material vault U (`FRONT_LEFT = 'workshop'`, `WORKSHOP_KEY = 'ore'`), turned so its door (x 39, z 34..35) faces +x onto the lane by the gate court; garden and well | workshop x 26..39, z 28..41 (x 38..39 in its border); vault x 26..41, z 27..42 to g-9; garden x 26..33, z 44..53; well x 35..37, z 45..47 | 9 | dark | pad, vault cut in |
-| Gate court (front-middle): path from the passage to the lane, stores, lanterns, hitching rail | usable x 42..53, z 26..37 | 9 | - | pad |
+| Gate court (front-middle, `gate_court.mason.yaml`, written in Mason): path from the passage to the lane, fountain basin, stores, lanterns, hitching rail | usable x 42..53, z 26..37 | 9 | - | pad |
 | Tall tower house (centre, door -z) | x 44..51, z 43..52 | 9 | light | pad (crown cut to 9) |
 | Stable module (front-right + middle-right): stable `'abut'` the right curtain + horse run | stable x 62..69, z 28..53 (eave x 61); run x 59..61, fence x 58, gates z 32..33 and 47..48 | 9 | - | own `kit.foundation` |
 | Enchanting module (back-left + back-middle): option J turned to face +x + forecourt | octagon x 30..42, z 57..69 (z 57 in its border); lantern posts x 43; forecourt x 44..53 | 9 | own accents | pad |
@@ -436,9 +437,9 @@ to g.
 | Chimney | breast inside the +x wall (x = 11) at z 7..8. The stack at x 10, z 7..8 rises through the roof from y 24 to 33, with a stone-brick slab cap at 34 |
 | Roof | steep crow-stepped slate gable, ridge along z (gables front and back), from y 24, ridge row y 31 |
 | Banners | front, x 7..8, hung at y 20 |
-| Stair (ward module only) | 2 x 5 switchback along the back wall (INTERIORS.md), x 6..10, z 10..11, one lap per storey: floor landing (7, 11) (6, 11) (6, 10); treads up +x at (7, 10) (8, 10) (9, 10) to +3; flat half-landing (10, 10) (10, 11) at +3 (polished andesite blocks); treads back -x at (9, 11) +4, (8, 11) +5 and (7, 11) +6, that top tread set in the next floor's top slab row, flush with it. 3 treads each way per storey; turns only on flat landings. A 5-cell opening in every floor (x 9..10 z 10, x 8..10 z 11); guard rails at x 8..10 z 9 (garret: (8, 10), (9..10, 9)). `kit.tower_house` itself has none |
-| Ground floor slab (ward module only) | 2 thick over the interior x 5..10, z 4..11: stone at y -2, smooth stone at y -1, top at the walking level (INTERIORS.md Floors; the `ground_floor` measurement). `kit.tower_house` itself has none (it walks on the plot pad) |
-| Furniture (ward module only) | store, hall, the main bedroom, personal storage, garret bunks round the switchback (the `fit_out` measurement, `castlekit/fitouts.py` TALL_SWITCHBACK; INTERIORS.md, ROOMS.md): 108 blocks, furniture only. `kit.tower_house` itself has none |
+| Stair (ward module only) | 2 x 5 switchback along the back wall (`switchback stair:` in the Mason file), x 6..10, z 10..11, one lap per storey: floor landing (7, 11) (6, 11) (6, 10); treads up +x at (7, 10) (8, 10) (9, 10) to +3; flat half-landing (10, 10) (10, 11) at +3 (polished andesite blocks); treads back -x at (9, 11) +4, (8, 11) +5 and (7, 11) +6, that top tread set in the next floor's top slab row, flush with it. 3 treads each way per storey; turns only on flat landings. A 5-cell opening in every floor (x 9..10 z 10, x 8..10 z 11); guard rails at x 8..10 z 9 (garret: (8, 10), (9..10, 9)). `kit.tower_house` itself has none |
+| Ground floor slab (ward module only) | 2 thick over the interior x 5..10, z 4..11: stone at y -2, smooth stone at y -1, top at the walking level (INTERIORS.md Floors; `ground floor:` in the Mason file). `kit.tower_house` itself has none (it walks on the plot pad) |
+| Furniture (ward module only) | store, hall, the main bedroom, personal storage, garret bunks round the switchback (the furniture lines of `tall-tower-house/tall_tower_house.mason.yaml`; its README, ROOMS.md): 108 blocks, furniture only. `kit.tower_house` itself has none |
 
 ### Short tower house (`kit.SHORT`, `kit.tower_house`)
 
@@ -902,7 +903,7 @@ on a multi-plot side) and y is relative to g.
 ### Logging hut plot, 16 x 16 (`hut`, `farm_kit.hut_plot`)
 
 The tree-farm hut concept. The lumber store is the standalone logging hut
-(`LOGGING_HUT.md`, form `logging_hut`), with its storage in a basement reached
+(`logging-hut/`, written in Mason), with its storage in a basement reached
 by stairs (USER, Dec 2026). It is a standalone 16 x 16 plot module, not in
 ward 1, with no world site set. The basement is the stonemason-style storage vault
 under the whole plot (USER, Dec 2026): 54 double chests and 7 copper golems,
@@ -947,12 +948,12 @@ mangrove, pale oak and poplar species to `farm_kit.SPECIES` / `grow`.
 
 ## Standalone builds (outside the ward)
 
-### Cliffside dock and boathouse (`scenes/greymantle/cliff-dock/`, branch `build/cliff-dock`)
+### Cliffside dock and boathouse (`scenes/greymantle/cliff-dock/`)
 
 Not part of the castle. On a small cliff in front of the castle, a little away.
-greymantle style (castlekit roles, Canvas and parts). Cliff 7 high (USER); every
-other size is an ESTIMATE (see `scenes/greymantle/cliff-dock/README.md` and the tagged
-constants in `dock.py`).
+greymantle style, written in Mason (`cliff_dock.mason.yaml`). Cliff 7 high (USER);
+every other size is an ESTIMATE (see `scenes/greymantle/cliff-dock/README.md` and the
+notes in the file).
 
 | Item | Value |
 |---|---|
@@ -961,7 +962,7 @@ constants in `dock.py`).
 | Dock | spruce deck y=63 on piles; walkway 3 wide x 46 long along the cliff foot; **4 slips**, 3 wide x 9 long, between 5 finger piers 2 wide; mooring posts and lanterns; block-hull boats in slips 1 and 3 |
 | Boathouse | 9 x 7 on the clifftop at the stair head: cobble + stone-brick base (3 rows), 2 timber rows, deepslate-tile gable roof (ridge y=79), door facing the stair head, 3-wide loading bay, hoist arm and chain over the cliff edge |
 | Files | renders `out/cliff_dock_*.png`, `cliff_dock.litematic`, `.nbt` tiles, `cliff_dock_viewer.html`, 12810 blocks incl. cliff and water context |
-| Ship options | design study, eight original ships at the crane berth under the hoist (west walkway, x 0..22): A cutter 13 x 5, B cog 17 x 9, C longship 23 x 5, D three-masted carrack 27 x 9, and between C and D E castled war galley 25 x 7 and F two-masted caravel 26 x 7, and F's body with E's sail as G1 (one square sail, the chosen ship, decorated) and G2 (two square sails); renders `out/ship_options_*.png`, one `ship_<k>.litematic` and viewer each (`ships.py`, `ship_options.py`, `export_ships.py`) |
+| Ship at the crane berth | its own module (`ship-options.md`): the chosen ship of the ship study, a caravel 26 x 7 in dark oak with a pirate-flag sail, decorated, moored at the crane berth under the hoist; written in Mason (`ship_g1.mason.yaml`, the berth view `ship_g1_berth.variant.toml`); renders `out/ship_options_g1_*.png`, `ship_g1.litematic`, viewer and decoration materials list |
 
 ### Lighthouse (`scenes/greymantle/lighthouse/`)
 

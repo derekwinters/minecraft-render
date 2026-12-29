@@ -1,0 +1,65 @@
+# The stepped section (standard_vault_section.mason.yaml): cut through the landing (x 2 of the
+# middle chunk as drawn), the stair (x 3) and the back wall's chests (x 4).
+name = "standard_vault_3x3"
+title = "Standard chunk vault"
+views = ["section"]
+exports = false
+
+[files]
+section = "standard_vault_section"
+
+[cuts.section]  # ESTIMATE (view only): px per block 52
+camera = "ortho right"
+clip = {x = [14, 29], y = [-11, ""], z = [14, 33]}
+away = [
+  {x = [29, 29], z = [20, 33]},
+  {x = [28, 28], z = [25, 33]},
+]
+without = ["lantern"]
+tint = true
+labels = false
+scale = 52
+title = "stepped section looking east (north / front on the left)"
+
+[cuts.sheet_section]
+camera = "ortho right"
+clip = {x = [14, 29], y = [-11, ""], z = [14, 33]}
+away = [
+  {x = [29, 29], z = [20, 33]},
+  {x = [28, 28], z = [25, 33]},
+]
+without = ["lantern"]
+tint = true
+labels = false
+scale = 30
+title = ""
+
+[[labels]]
+text = "Hall: 2 wide on the chunk line"
+at = [29.5, -6, 15.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Arch: 2 high"
+at = [29.5, -5.5, 17.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Iron door: between the landing and the vault"
+at = [27.5, -4.5, 19.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Stair: 2 clear rows over every tread"
+at = [28.5, -3, 22.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Chest column: 3 high, a sunken strip in front"
+at = [27.5, -4.5, 29.5]
+side = "right"
+views = ["section"]

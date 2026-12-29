@@ -47,10 +47,13 @@ LOADERS = {'.mason': compile_file,       # ending -> function(path) -> Build
 YAMLS = ('.mason.yaml', '.mason.yml')
 
 KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'iso', 'scale', 'front_scale', 'top_scale', 'labels', 'compare',
-        'placement', 'match', 'files', 'cuts', 'sheets'}
+        'placement', 'match', 'files', 'cuts', 'sheets', 'rulers'}
 COMPARE_KEYS = {'python', 'mason', 'label', 'mine', 'title', 'camera', 'gap', 'underground'}
-CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale', 'away', 'walls_away'}
-SHEET_KEYS = {'views', 'title', 'captions'}
+CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale', 'away', 'walls_away', 'yaw', 'pitch', 'only',
+            'keep', 'without', 'marks', 'tint',
+            'note', 'guides', 'style', 'as_written'}   # note under the title; guides dashed lines; style
+#                                                         render.Style's; as_written the sidecar's labels only
+SHEET_KEYS = {'views', 'title', 'captions', 'down', 'columns', 'notes', 'subtitle', 'footer'}
 SIDES = ('front', 'back', 'left', 'right')
 CAMERAS = ('iso front-left', 'iso front-right', 'iso back-left', 'iso back-right', 'ortho front', 'ortho back',
            'ortho left', 'ortho right', 'ortho top')
@@ -124,8 +127,9 @@ class Settings:
     labels: list = field(default_factory=list)   # extra labels: {text, at, side, views}
     compare: dict | None = None # {python: 'file.py:function' or mason: 'other.mason', label, mine, title, camera, gap, underground}
     files: dict = field(default_factory=dict)   # {view: output stem}: out/<stem>.png in place of out/<name>_<view>.png
-    cuts: dict = field(default_factory=dict)    # {view: {camera, clip, away, walls_away, title, labels}}: views of the file's own
-    sheets: dict = field(default_factory=dict)  # {view: {views, title, captions}}: views side by side in one picture
+    cuts: dict = field(default_factory=dict)    # {view: {camera, clip, away, only, walls_away, keep, without, tint, marks, title, labels, yaw, pitch, note, guides, style, as_written}}: views of the file's own
+    sheets: dict = field(default_factory=dict)  # {view: {views, title, captions, down}}: views side by side (or one under another) in one picture
+    rulers: str = ''            # 'in game': the ortho views' rulers in in-game numbers (the placement's offset added)
     placement: dict = field(default_factory=dict)   # {offset: [x, y, z], rotate: 0..3, mirror_x, note, earth, ground, box, cut}
     sidecars: list = field(default_factory=list)    # the TOML files read, nearest last
     of: str | None = None       # a variant's building file, absolute (variant.py)
@@ -173,10 +177,33 @@ def _read(path):
                              f"clip = {{x = [lo, hi], ...}}, title and labels"
                              + (f'; unknown key {bad[0]!r}' if bad else ''))
         for key in ('clip', 'away'):
-            for axis, span in cut.get(key, {}).items():
+            boxes = cut.get(key, {})
+            if key == 'away' and isinstance(boxes, list):   # several boxes taken away
+                boxes = {f'{a}{i}': span for i, bx in enumerate(boxes) for a, span in bx.items()}
+            for axis, span in boxes.items():
+                axis = axis[0] if key == 'away' and isinstance(cut.get(key), list) else axis
                 if axis not in ('x', 'y', 'z') or len(span) != 2:
                     raise MasonError(f"{path}: a cut's {key} is {{x = [lo, hi], y = [lo, hi], z = [lo, hi]}}, "
                                      f"each end a number or '' for none")
+        for k, part in enumerate(cut.get('keep', [])):
+            if not isinstance(part, dict) or not set(part) <= {'x', 'y', 'z', 'blocks'} or not part:
+                raise MasonError(f"{path}: [cuts.{view}] keep is a list of boxes and blocks kept whatever the cut "
+                                 f"takes away, like keep = [{{blocks = ['polished diorite stairs']}}, "
+                                 f"{{y = ['', -3], blocks = ['hopper']}}]")
+        for k, g in enumerate(cut.get('guides', [])):
+            if isinstance(g, list) and len(g) == 3 and all(isinstance(p, list) and len(p) == 3 for p in g):
+                continue                                   # a line as [[x, y, z], [x, y, z], [r, g, b]]
+            if not isinstance(g, dict) or len({'box', 'from', 'points'} & set(g)) != 1 or \
+                    ('box' in g and 'y' not in g):
+                raise MasonError(f"{path}: [cuts.{view}] a guide is a dashed box on a level, {{box = {{x = [3, 3], "
+                                 f"z = [9, 9]}}, y = -4.8, colour = [200, 60, 40]}}, a line {{from = [x, y, z], to = "
+                                 f"[x, y, z]}}, a closed outline {{points = [[x, y, z], ...]}}, or a line as "
+                                 f"[[x, y, z], [x, y, z], [r, g, b]]")
+        for k, mk in enumerate(cut.get('marks', [])):
+            if not isinstance(mk, dict) or not set(mk) <= {'text', 'at', 'colour', 'ringed'} or \
+                    'text' not in mk or len(mk.get('at', ())) != 3:
+                raise MasonError(f"{path}: [cuts.{view}] a mark is a numbered disc, {{text = '3', at = [x, y, z], "
+                                 f"colour = [40, 110, 200], ringed = true}}")
         if 'walls_away' in cut and not re.fullmatch(r'(?:front|back)?(?: and )?(?:left|right)?', cut['walls_away']) \
                 or cut.get('walls_away') == '':
             raise MasonError(f"{path}: a cut's walls_away names the sides whose walls are taken away, like "
@@ -185,9 +212,10 @@ def _read(path):
         bad = sorted(set(sheet) - SHEET_KEYS)
         views = sheet.get('views')
         if bad or not isinstance(views, list) or not views or not re.fullmatch(r'[a-z0-9_]+', view) or \
-                len(sheet.get('captions', views)) != len(views):
+                len(sheet.get('captions', views)) != len(views) or len(sheet.get('notes', views)) != len(views):
             raise MasonError(f"{path}: a sheet is [sheets.<name>] with views = ['plan_1', 'plan_2'] (the views "
-                             f"side by side, left to right), a title and captions (one a view)"
+                             f"side by side, left to right, or one under another with down = true; another file's "
+                             f"view as 'other.mason.yaml:cut'), a title and captions (one a view)"
                              + (f'; unknown key {bad[0]!r}' if bad else ''))
     for lb in data.get('labels', []):
         if set(lb) - LABEL_KEYS or 'text' not in lb or len(lb.get('at', ())) != 3:
@@ -255,4 +283,7 @@ def settings(path, overrides=None):
     if got.get('iso', '') not in ('', 'front-left', 'front-right'):
         raise MasonError(f"{read[-1] if read else path}: iso = 'front-left' or 'front-right', the corner the iso "
                          f"view looks from, not {got['iso']!r}")
+    if got.get('rulers', '') not in ('', 'in game'):
+        raise MasonError(f"{read[-1] if read else path}: rulers = 'in game' (the placement's offset added to the "
+                         f"rulers' numbers), not {got['rulers']!r}")
     return Settings(path, name, title, builds_on=builds_on, sidecars=read, of=of, **got)

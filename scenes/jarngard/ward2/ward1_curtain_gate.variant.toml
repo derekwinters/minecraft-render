@@ -1,0 +1,15 @@
+# Ward 1's curtain as ward 2 of Jarngard has it: the ring
+# (scenes/greymantle/curtain.mason.yaml) with mini gate B, the gate tower
+# of scenes/greymantle/mini-gate/mini_gate_b.mason.yaml, built into its
+# west curtain on the first seam (design x 22..25, z 36..43; the passage
+# z 38..41, world Z -210..-207), turned onto that side: the field face on
+# the left, the ward inside. ward2_kit.build_ward1 stamps ward 1's ring from
+# this file. Sources as mini_gate_b.mason.yaml; the seam (PLAN: ward2_kit
+# GATE_SEAM).
+of = "../../greymantle/curtain.mason.yaml"
+title = "Ward 1's curtain with mini gate B in its west wall"
+exports = false
+
+[house]
+"tower 8" = "left, 16 front of the middle, 8 wide, 12 tall, floors at 7 and 12, solid below the first floor, cobblestone at the foot, deepslate bricks band at the top, crenellated, merlons on even squares, stone brick coping, walk doors framed in polished diorite, ladder in the back left corner on the left wall from the first floor, torch in the front right corner on the right wall at row 9"
+passage = "4 wide, 4 tall, left, 16 front of the middle, portcullis, polished diorite voussoirs, chiseled stone bricks keystones, deepslate bricks springers, iron bars teeth, torches either side, spruce fence gates 2 in, slits 2 tall over the jambs at row 8, red banners over the passage at row 8, machicolations on polished diorite corbels at row 10"

@@ -473,28 +473,6 @@ def stair_rails(c, path, floors, interior, solid, storey, ground='rail', upper='
                 c.put(x, F, z, ground if k == 0 else upper)
 
 
-def newel_stair(c, cycle, newel, start, landings, floors, newel_y, interior, solid=(),
-                storey=6, tread='stair_tread', post='stair_newel', post_cap='rail',
-                rail_ground='rail', rail='timber_fence'):
-    """A newel stair: the `post` column at cell `newel` from newel_y[0] to
-    newel_y[1] (capped with `post_cap` one row up), treads on `cycle` from
-    index `start` (storey - 1 treads per storey, landings[k] landing cells on
-    floor k, floors = walking levels ground first, the last one the top
-    landing), the slab opening and guard rails (stair_rails). interior: the
-    room's (x, z) cells; solid: cells that rails must keep off. Returns the
-    path (stair_path)."""
-    cycle = [tuple(cell) for cell in cycle]
-    path = stair_path(cycle, start, landings, floors, storey - 1)
-    nx, nz = newel
-    c.fill(nx, newel_y[0], nz, nx, newel_y[1], nz, post)
-    if post_cap:
-        c.put(nx, newel_y[1] + 1, nz, post_cap)
-    cut_stair(c, path, floors, tread)
-    stair_rails(c, path, floors, list(interior), set(solid) | {(nx, nz)}, storey,
-                rail_ground, rail)
-    return path
-
-
 # ---------------------------------------------------------------- landing stair
 # A stair that only climbs on straight runs and changes direction only on
 # flat landings: one lap of a closed loop of cells per storey. A cell of the
@@ -559,37 +537,6 @@ def landing_stair(c, cycle, start, floors, interior, solid=(), storey=6, tread='
     cut_stair(c, path, floors, tread, landing)
     stair_rails(c, path, floors, list(interior), set(solid), storey, rail_ground, rail)
     return path
-
-
-# ---------------------------------------------------------------- fit-outs (furniture)
-BED_STEP = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
-
-
-def fit_out(c, pieces, cell, floors):
-    """Furniture into a finished shell: every piece of a fit-out table
-    (castlekit.fitouts.Piece) on its floor. cell(ix, iz) -> local (x, z) of
-    an interior cell; floors: the walking levels, ground first. A 'block'
-    piece puts its role at every cell x row (row 0 = on the floor); a 'bed'
-    piece's cell is the foot, the head one step toward props['facing'].
-    Places only; never removes. Returns [(piece, [(x, y, z)] placed)]."""
-    out = []
-    for pc in pieces:
-        F = floors[pc.floor]
-        props = dict(pc.props or {})
-        placed = []
-        for q in pc.cells:
-            x, z = cell(q)
-            for r in pc.rows:
-                if pc.kind == 'bed':
-                    dx, dz = BED_STEP[props['facing']]
-                    c.put(x, F + r, z, pc.role, part='foot', **props)
-                    c.put(x + dx, F + r, z + dz, pc.role, part='head', **props)
-                    placed += [(x, F + r, z), (x + dx, F + r, z + dz)]
-                else:
-                    c.put(x, F + r, z, pc.role, **props)
-                    placed.append((x, F + r, z))
-        out.append((pc, placed))
-    return out
 
 
 # ---------------------------------------------------------------- roofs (profiles)
@@ -1358,7 +1305,7 @@ def worker_room(c, ox, oz, y, walls, door, door_facing, bed_at, bed_facing, ches
 # The ward's storage cellar: the golem store house 'one room' cellar
 # (golem_house.u1_room) as the stonemason vault builds it
 # (forms/workshop_vault), one builder for every building that has one (the
-# stonemason vault, the logging hut, the farmhouse cottages). Each building
+# stonemason vault, the farmhouse cottages; the logging hut's is in Mason). Each building
 # gives its own box, vestibule, stair, runs, spines and copper chests (a spec
 # dict, below); the rules and the order of the steps are the vault's.
 VAULT_ROLES = ('vault_wall', 'vault_wall_base', 'vault_slab', 'vault_floor', 'vault_floor_line',

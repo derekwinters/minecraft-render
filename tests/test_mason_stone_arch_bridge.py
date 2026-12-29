@@ -1,129 +1,94 @@
-"""The stone arch bridge written in Mason
-(scenes/greymantle/bridges/stone-arch/stone_arch_bridge.mason): the
-chosen Python design (arch_kit.build as arch_bridge.py
-calls it), which is not changed.
-
-Shared blocks, measured from the ground (the Python's waterline, y 63) up,
-the river and its banks left out: 2307 of 2633 cells (0.88) hold a block
-in both, every cell of Mason's among them; 1204 the same block, 1974 the
-same leaving weathering aside. With the river (step 105) the body stands
-on the riverbed: every built cell, under the water too, 2757 of 3267
-(0.84, before 2307, 0.71), 1439 the same block, 2424 leaving weathering
-aside. The river and banks, in the Python's terrain box: 7002 of 7722
-cells (0.91, before 1178, 0.15), 6984 the same block. With smooth arches
-(step 106), the drawn arch: from the waterline up 2427 of 2633 cells (0.92,
-before 0.88), 1402 the same block (before 1204), 2193 leaving weathering
-aside (before 1974); every built cell 2877 of 3267 (0.88), 1637 the same.
-Each opening matches the Python's block for block, facing and half too,
-but the jamb stairs (deepslate brick in the Python, the ring's diorite in
-Mason) and the chiseled keystone.
+"""The stone arch bridge in Mason
+(scenes/greymantle/bridges/stone-arch/stone_arch_bridge.mason.yaml): the
+`arch bridge:` kind and its words (drawn arches, cutwaters, wall
+buttresses, bridge posts, river banks) build every block of the module,
+10785 of them: the castle-wall body on 20-block bays, 5 wide throughout,
+three drawn arches 17 wide on piers 3 thick, over its river and banks.
+The file's x is in-game x - 87, so its lines ending in 3 are in-game lines
+ending in 0.
 
     python -m pytest -q tests/test_mason_stone_arch_bridge.py
 """
 import os
 import sys
 import unittest
+from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-KIT = os.path.join(ROOT, 'scenes', 'greymantle', 'bridges', 'stone-arch')
+FILE = os.path.join(ROOT, 'scenes', 'greymantle', 'bridges', 'stone-arch', 'stone_arch_bridge.mason.yaml')
 sys.path.insert(0, ROOT)
-sys.path.insert(0, KIT)
 
-import arch_kit as K                                     # noqa: E402
-from blockrender.mason import compile_file              # noqa: E402
+from blockrender.mason import compile_file, compile_text, MasonError   # noqa: E402
+from blockrender.mason.arch_bridge import drawn_soffits                 # noqa: E402
+from blockrender.mason.to_mason import to_mason                         # noqa: E402
 
-SHIFT = (-80, -63, 5)     # the Python's world frame -> the Mason file's: x - 80, y - 63, z + 5
-TERRAIN = {'grass_block', 'dirt', 'stone', 'water', 'gravel', 'dirt_path'}
-
-
-def python_bridge():
-    """The chosen design, as arch_bridge.py builds it."""
-    w, info = K.build(K.long(body='wall', bay=K.WALL_BODY_BAY_20), arch20=K.ARCH_20_DRAWN, grid=True,
-                      west_x=K.WALL_BODY_WEST_X_20, body='wall', parapet_out=K.PARAPET_OUT_FLUSH,
-                      bay=K.WALL_BODY_BAY_20)
-    return w, info
+BASE = {'cracked_stone_bricks': 'stone_bricks', 'mossy_stone_bricks': 'stone_bricks'}
 
 
-def cells(w, shift=(0, 0, 0)):
-    dx, dy, dz = shift
-    return {(x + dx, y + dy, z + dz): b.name for (x, y, z), b in w.items()
-            if b.name not in TERRAIN and y + dy >= 0}
-
-
-def terrain(w, shift=(0, 0, 0)):
-    dx, dy, dz = shift
-    return {(x + dx, y + dy, z + dz): b.name for (x, y, z), b in w.items() if b.name in TERRAIN}
+def fam(b):
+    return None if b is None else BASE.get(b.name, b.name)
 
 
 class MasonStoneArchBridge(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.b = compile_file(os.path.join(KIT, 'stone_arch_bridge.mason'))
-        cls.py, cls.info = python_bridge()
+        cls.b = compile_file(FILE)
+        cls.w = cls.b.world
+        cls.c = cls.b.arch_bridge
+
+    def test_every_block(self):
+        self.assertEqual(len(list(self.w.items())), 10785)
+        self.assertEqual((self.b.site.width, self.b.site.depth), (87, 17))
+        names = Counter(fam(b) for _, b in self.w.items())
+        self.assertGreater(names['stone_bricks'], 2000)
+        self.assertEqual(names['lantern'], 18)
 
     def test_the_deck(self):
-        x, i, (dx, dy, dz) = self.b.box, self.info, SHIFT
-        self.assertEqual((x.x0 - dx, x.x1 - dx), (i['xa'] + i['ox'], i['xb'] + i['ox']))   # 90..170
-        self.assertEqual((x.z0 - dz, x.z1 - dz), i['faces'])
-        self.assertEqual(x.height - dy, i['walk0'])                       # walking at y 71
-        self.assertEqual(self.b.world.get(x.x0 + 2, x.height, x.z0).name, 'stone_brick_wall')
+        self.assertEqual((self.c['xa'], self.c['xb'], self.c['walk']), (3, 83, 8))
+        self.assertEqual(fam(self.w.get(43, 7, 8)), 'stone_bricks')        # the paving, walking at 8
+        self.assertIsNone(self.w.get(43, 8, 8))                            # the walk open above
+        self.assertEqual(self.w.get(41, 8, 6).name, 'stone_brick_wall')     # the wall rail on the edge rows
 
-    def test_the_arches(self):
-        a, i, dx = self.b.arches, self.info, SHIFT[0]
-        self.assertEqual([(s0 - dx, s1 - dx) for s0, s1 in a.spans],
-                         [(b0 + i['ox'], b1 + i['ox']) for b0, b1 in i['bays']])   # 102..118, 122..138, 142..158
-        self.assertEqual((a.wide, a.thick), (i['opening'], i['pier_t']))
-        w, x = self.b.world, self.b.box
-        mid = (a.spans[0][0] + a.spans[0][1]) // 2
-        self.assertIsNone(w.get(mid, x.height - 4, x.z0 + 2))             # open to its crown
-        self.assertIsNotNone(w.get(mid, x.height - 2, x.z0 + 2))          # the keystone's row
+    def test_lantern_posts_on_the_0s(self):
+        xs = sorted({x for (x, _, _), b in self.w.items() if b.name == 'lantern'})
+        self.assertEqual(xs, list(range(3, 84, 10)))                        # in-game 90 .. 170
+        zs = sorted({z for (_, _, z), b in self.w.items() if b.name == 'lantern'})
+        self.assertEqual(zs, [6, 10])                                       # both edge rows
 
-    def test_most_of_the_python_bridge(self):
-        a, b = cells(self.py, SHIFT), cells(self.b.world)
-        self.assertGreater(len(a.keys() & b.keys()) / len(a.keys() | b.keys()), 0.9)
-        self.assertLessEqual(len(b.keys() - a.keys()), 0.01 * len(b))     # nothing Mason has that the Python hasn't
+    def test_block_posts_on_the_5s(self):
+        for x in range(8, 84, 10):
+            self.assertEqual(fam(self.w.get(x, 8, 6)), 'stone_bricks')      # a stone brick in the rail
+            self.assertIsNone(self.w.get(x, 9, 6))
 
-    def test_the_drawn_arch_block_for_block(self):
-        a, w, x, (dx, dy, dz) = self.b.arches, self.b.world, self.b.box, SHIFT
-        base = {'cracked_stone_bricks': 'stone_bricks', 'mossy_stone_bricks': 'stone_bricks'}
+    def test_buttresses_on_the_20s(self):
+        out = sorted({x for (x, y, z), b in self.w.items() if z == 5 and y == 2})
+        self.assertTrue({13, 33, 53, 73} <= set(out))                       # in-game 100, 120, 140, 160
+        self.assertEqual([x for x in out if 14 <= x <= 72], [33, 53])      # the piers' between the arches
 
-        def look(b):
-            return None if b is None else (base.get(b.name, b.name), b.props.get('facing'), b.props.get('half'))
-        for x0, x1 in a.spans:
-            odd = []
-            for z in range(x.z0, x.z1 + 1):
-                for cx in range(x0, x1 + 1):
-                    for y in range(0, x.height - 1):
-                        theirs, mine = look(self.py.get(cx - dx, y - dy, z - dz)), look(w.get(cx, y, z))
-                        if theirs != mine:
-                            odd.append((cx - x0, y, z - x.z0, theirs[0] if theirs else None))
-            self.assertEqual(sorted(odd), sorted([(0, 0, 0, 'deepslate_brick_stairs'), (16, 0, 0, 'deepslate_brick_stairs'),
-                                                  (0, 0, 4, 'deepslate_brick_stairs'), (16, 0, 4, 'deepslate_brick_stairs'),
-                                                  (8, 6, 0, 'chiseled_stone_bricks'), (8, 6, 4, 'chiseled_stone_bricks')]))
+    def test_the_drawn_arch(self):
+        soff = drawn_soffits(0)
+        self.assertEqual(len(soff), 17)
+        self.assertEqual(soff[8], (5.5, 5.5))                               # the crown, half a block up
+        self.assertEqual(self.w.get(23, 5, 8).name, 'stone_brick_slab')     # in the first opening
+        self.assertIsNone(self.w.get(23, 4, 8))
+        self.assertEqual(self.w.get(23, -1, 8).name, 'water')               # the river under it
+        self.assertEqual(self.w.get(23, -4, 8).name, 'gravel')
 
-    def test_the_river_and_its_sloping_banks(self):
-        g, a = self.b.site.ground, self.b.arches
-        self.assertEqual((g.left, g.right), (a.spans[0][0], a.spans[-1][1]))   # under the openings, 102..158
-        self.assertEqual(g.banks, self.b.box.height)                      # up to the walking level
-        py, mine = terrain(self.py, SHIFT), terrain(self.b.world)
-        xs, zs = [k[0] for k in py], [k[2] for k in py]
-        mine = {k: v for k, v in mine.items() if min(xs) <= k[0] <= max(xs) and min(zs) <= k[2] <= max(zs)}
-        both = py.keys() & mine.keys()
-        self.assertGreater(len(both) / len(py.keys() | mine.keys()), 0.88)
-        self.assertGreater(sum(py[k] == mine[k] for k in both) / len(both), 0.99)
+    def test_solid_abutments(self):
+        self.assertEqual({fam(self.w.get(11, y, 8)) for y in range(-3, 8)}, {'stone_bricks'})
 
-    def test_the_body_stands_on_the_riverbed(self):
-        a, w, x = self.b.arches, self.b.world, self.b.box
-        pier = a.spans[0][1] + 1
-        self.assertEqual(w.get(pier, -4, x.z0 + 2).name, 'gravel')
-        self.assertIn(w.get(pier, -3, x.z0 + 2).name, ('stone_bricks', 'cracked_stone_bricks', 'mossy_stone_bricks'))
-        dx, dy, dz = SHIFT
-        low = {(px + dx, py_ + dy, pz + dz) for (px, py_, pz), blk in self.py.items()
-               if py_ + dy < 0 and blk.name not in TERRAIN}
-        mine = {k for k, blk in w.items() if k[1] < 0 and blk.name not in TERRAIN}
-        self.assertGreater(len(mine), 400)
-        self.assertFalse(mine - low)                                      # under the water, nothing the Python hasn't
+    def test_words_errors(self):
+        text = to_mason(open(FILE).read())
+        with self.assertRaises(MasonError) as e:                           # the site must fit it exactly
+            compile_text(text.replace('87x17 blocks', '88x17 blocks'))
+        self.assertIn('87', str(e.exception))
+        with self.assertRaises(MasonError) as e:                           # its banks place it
+            compile_text(text.replace('\narch bridge:', '\nat: 3 from left, 6 from front\narch bridge:', 1))
+        self.assertIn("leave out 'at:'", str(e.exception))
+        with self.assertRaises(MasonError) as e:                           # only its own words
+            compile_text(text + '\nchimney: left\n')
+        self.assertIn('an arch bridge has no chimney', str(e.exception))
 
 
 if __name__ == '__main__':

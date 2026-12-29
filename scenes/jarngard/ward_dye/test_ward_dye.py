@@ -1,5 +1,7 @@
-"""Färgargården (dye ward) checks, read from the built World: the curtain's inner faces and
-the corner towers where the kits put them; the clearance rule (every building and the
+"""Färgargården (dye ward) checks, read from the built World: the ring stamped from its Mason
+files (ward_dye_curtain.mason.yaml, gatehouse_roofed.mason.yaml) with the counts of the
+castle kit's ring they replaced, block for block; the curtain's inner faces and
+the corner towers where the ring file puts them; the clearance rule (every building and the
 sheep pens keep WALL_CLEARANCE open blocks to the curtain and every tower above ground); the
 ward edge below ground (the buildings' full-chunk vaults reach under the curtain and the
 back-east tower, whose foundations stop at g-1: no block of a vault lands on a curtain or
@@ -24,7 +26,22 @@ RES = K.build()
 CL = K.clearances(RES)
 
 
+RING_COUNTS = {'curtain': 6137, 'corner_fl': 610, 'corner_fr': 610, 'corner_br': 610, 'corner_bl': 610,
+               'gatehouse': 1112}   # COUNT: the castle kit's ring (buttressed_wallrail, square_corner, roofed)
+
+
 class TestWardDye(unittest.TestCase):
+    def test_ring_from_mason(self):
+        for k, n in RING_COUNTS.items():
+            self.assertEqual(len(RES['own'][k]), n, k)
+            self.assertTrue(RES['infos'][k]['mason'].endswith(
+                'gatehouse_roofed.mason.yaml' if k == 'gatehouse' else 'ward_dye_curtain.mason.yaml'), k)
+        w = RES['world'].blocks
+        accents = {k: {w[p].name for p in RES['own'][k] if w[p].name.endswith('_slab')}
+                   for k in ('corner_fl', 'corner_fr', 'corner_br', 'corner_bl')}
+        self.assertEqual(accents, {'corner_fl': {'polished_diorite_slab'}, 'corner_fr': {'deepslate_brick_slab'},
+                                   'corner_br': {'polished_diorite_slab'}, 'corner_bl': {'deepslate_brick_slab'}})
+
     def test_ring_geometry(self):
         wall = K.ring_cells(RES)
         self.assertIn((46, 30), wall)

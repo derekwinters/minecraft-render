@@ -5,13 +5,21 @@ it with the same vault **before** its building goes up. Every vault then joins t
 away, and the building above only has to cover a few fixed cells: the stair opening and one
 deposit barrel per copper chest. It has been the standard since Dec 2026.
 
-The builder, every constant with its source and the rule checks are in `vault_kit.py`. The
-renders come from `standard_vault.py` (`python -m blockrender scenes/greymantle/vault/standard_vault.py`).
-`vault_fit.py` fits the kit's vault under a building: it turns a chunk vault (mirror, rotate,
-swap), places it under a plot, fills the g-1 row round the building, seals hall rows under a
-curtain or tower, and lays hopper lines from a deposit barrel to a copper chest along given
-waypoints, checking the kit's rules before the turn (used by the Dyehouse and the Kiln house).
-The tests are in `test_vault.py`.
+The vault is written in Mason. `standard_vault.mason.yaml` builds one chunk (the corner core,
+the recommended copper slots) on a `vault plot:` and its sidecar draws the plan, the
+cutaway, the sheet and the core options; the 7 `standard_vault_core_*.variant.toml` files
+swap its `chunk vault:` line for each core option, and `standard_vault_orientations.mason.yaml`
+lays out the 8 turns. `standard_vault_slots.variant.toml` (every copper slot),
+`standard_vault_feed.variant.toml` (the two feeds), `standard_vault_section.mason.yaml`
+(3 x 3 chunks), `standard_vault_network.mason.yaml` (3 x 2 chunks) and
+`standard_vault_farmhouse.mason.yaml` with `standard_vault_farmhouse_lifted.variant.toml`
+(the worked example, the cottage's Mason file stamped over its vault) draw the rest. Build them
+with `python -m blockrender.mason build scenes/greymantle/vault`. The words, every constant
+and the core layouts are in `blockrender/mason/chunk_vault.py` (`vault_house.py` reads the
+lines). The buildings that stand on the standard (the Dyehouse and the Kiln house) use the
+same `chunk vault:` line under a `vault house:`, with `vault ground:` and `deposit feed:`
+fitting it under the building.
+The rule checks and the approved counts are tested in `test_vault.py`.
 
 **Frame.** Plot-local x 0..15 runs west to east and z 0..15 runs from the front (north,
 z 0) to the back. y is relative to the ground walking level g; every level here is given against g, so the
@@ -134,7 +142,7 @@ subfloor (32 hoppers); the 2 W line hoppers under the yard need a path block ove
 With the 4 slots the copper chests reach 31 of 36 chests; an optional 5th on the front end
 pillar, fed from the porch, reaches 35.
 
-This is drawn as an example only: the cottage kit's own whole-plot cellar is unchanged.
+This is drawn as an example only: the cottage module's own whole-plot cellar is unchanged.
 
 ## Open points
 

@@ -36,6 +36,8 @@ def changed(w, before):
 
 FROM_WARD = object()   # variant argument: take the ward file's "variant" (the default)
 STYLE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # scenes/greymantle: "mason" paths are from here
+STUB_FILE = os.path.join(STYLE_DIR, 'gatehouse_curtain_stub.mason.yaml')   # Ward.build(stubs=6): the view-only curtain stub
+STUB_TALL = {7: os.path.join(STYLE_DIR, 'gatehouse_curtain_stub_walk7.variant.toml')}   # the stub beside a gate wall that tall
 
 
 def _pick(variant, placed):
@@ -326,7 +328,7 @@ class Ward:
         if pads:
             track('pads', self._pads, w)
         if stubs:
-            for pos in self._stubs(w, ids, boxes, stubs):
+            for pos in self._stubs(w, ids, boxes, stubs, forms):
                 of[pos] = 'curtain'
         self._rp = self.ring_p(variants.get('curtain', FROM_WARD))
         ring = self.ring_mason(variants.get('curtain', FROM_WARD))
@@ -414,27 +416,48 @@ class Ward:
         return wr['placements'].get(what) == self.placements.get(what)
 
     def ring_stamp(self):
-        """The Mason ring stamped on its own (its site is the ward's design
-        frame, its y 0 the walking level) -> (World, {tower id: its blocks},
-        {tower id: its Mason (Box, Tower)}, Build), once."""
+        """The Mason ring stamped on its own (its site's corner at design x, z
+        `ring_at`, default 0, 0: the ward's design frame; its y 0 the walking
+        level) -> (World, {tower id: its blocks}, {tower id: its Mason (Box,
+        Tower)}, Build), once. A tower whose box is in `ring_extra` (a city's
+        gate tower, ward 2's gate B) is not a ward tower: it stays with the
+        curtain's blocks. `ring_shared` (boxes x0, x1, z0, z1) is another
+        ward's: a tower standing in one and every block in one are left out (a
+        ward built against another's wall, which the file draws whole)."""
         if getattr(self, '_ring_stamp', None) is None:
+            import dataclasses
             from blockrender.mason.stamp import stamp
+            ax, az = getattr(self, 'ring_at', (0, 0))
+            shared = getattr(self, 'ring_shared', ())
+
+            def theirs(x, z):
+                return any(a <= x <= b_ and c <= z <= d for a, b_, c, d in shared)
             scratch = World()
-            st = stamp(scratch, self.ring_mason(), (0, self.g, 0))
+            st = stamp(scratch, self.ring_mason(), (ax, self.g, az))
             b = st.build
             boxes = {}
             for pl in self.data['buildings']:
                 if self.kind_of(pl['id']) == 'ring':
                     kb = self.building(pl['id'])
                     boxes[self.canvas(World(), pl['id'], kb).box(*kb.footprint())] = pl['id']
-            pieces, towers = {}, {}
+            pieces, towers, gone = {}, {}, set()
             for tb, cells in b.tower_cells:
+                tb = dataclasses.replace(tb, x0=tb.x0 + ax, z0=tb.z0 + az)
+                cells = {(x + ax, y + self.g, z + az) for x, y, z in cells if (x + ax, y + self.g, z + az) in scratch.blocks}
                 tid = boxes.get((tb.x0, tb.x1, tb.z0, tb.z1))
+                if tid is None and theirs(tb.x0, tb.z0) and theirs(tb.x1, tb.z1):
+                    gone |= cells                      # another ward's tower: left out
+                    continue
+                if tid is None and getattr(self, 'ring_extra', None) and (tb.x0, tb.x1, tb.z0, tb.z1) in self.ring_extra:
+                    continue                           # a tower the ward file doesn't have (a gate): the curtain's
                 if tid is None:
                     raise ValueError(f'{b.path}: a tower at x {tb.x0}..{tb.x1}, z {tb.z0}..{tb.z1} is not a ring '
                                      f'tower of {self.name}')
-                pieces[tid] = {(x, y + self.g, z) for x, y, z in cells if (x, y + self.g, z) in scratch.blocks}
-                towers[tid] = next((t, tw) for t, tw in b.towers if t is tb)
+                pieces[tid] = cells
+                towers[tid] = (tb, next(tw for t, tw in b.towers if t.x0 + ax == tb.x0 and t.z0 + az == tb.z0))
+            for pos in list(scratch.blocks):
+                if pos in gone or theirs(pos[0], pos[2]):
+                    del scratch.blocks[pos]
             self._ring_stamp = (scratch, pieces, towers, b)
         return self._ring_stamp
 
@@ -456,9 +479,15 @@ class Ward:
                 w.put(*pos, blk.name, **blk.props)
         from blockrender.mason import rampart
         rx0, rx1, rz0, rz1 = self.ring
+        ax, az = getattr(self, 'ring_at', (0, 0))
         info = {'footprint': self.ring, 'at': ((rx0 + rx1) / 2, self.g + b.box.height, rz0), 'accents': [],
                 'walk_y': self.g + b.box.height, 'mason': b.path}
         for side, seg, _ in rampart.segments(b.box, b.run, b.towers, b.gap):   # each side's free runs, as the castlekit's
+            shared = getattr(self, 'ring_shared', ())
+            seg = [(x + ax, z + az) for x, z in seg
+                   if not any(a <= x + ax <= b_ and c <= z + az <= d for a, b_, c, d in shared)]
+            if not seg:
+                continue                               # another ward's side (ring_shared)
             us = info.setdefault(side, {'us': []})['us']
             us += [x - rx0 if side in ('front', 'back') else z - rz0 for x, z in seg]
             us.sort()
@@ -759,24 +788,32 @@ class Ward:
         wf, df = self.module_frame(bid)
         return 0, wf - 1, 0, df - 1
 
-    def _stubs(self, w, ids, boxes, n):
-        p = getattr(self, '_rp', self.style.p)
-        rx0, rx1, rz0, rz1 = self.ring
-        c = Canvas(w, (0, self.g, rz0), 0, self.style.roles(self.data['curtain'].get('colourway')))
+    def _stubs(self, w, ids, boxes, n, forms=None):
+        """View-only curtain stubs either side of each building on the front
+        wall: the Mason stub (STUB_FILE, `n` columns long) stamped on the
+        ring's field face, a column inside another building's box left out.
+        Beside a gate form that is the wall itself (a Mason wall run with a
+        passage, the plain arch) the stub as tall as that wall (STUB_TALL)."""
+        from blockrender.mason.load import load
+        from blockrender.mason.stamp import stamp
+        rz0 = self.ring[2]
         made = set()
         for i in ids:
             if self.placements[i].get('wall') != 'front':
                 continue
+            path, stub = self.wall_mason(i, (forms or {}).get(i)), STUB_FILE
+            if path:
+                mb = load(path)
+                if getattr(mb, 'gatehouse', None) is None and mb.passage is not None:
+                    stub = STUB_TALL.get(mb.box.height, STUB_FILE)
             x0, x1 = boxes[i][0], boxes[i][1]
-            for a, b in ((x0 - n, x0 - 1), (x1 + 1, x1 + n)):
-                xs = [x for x in range(a, b + 1) if not any(
-                    bx[0] <= x <= bx[1] and bx[2] <= rz0 + p.walk_rows[0] <= bx[3]
-                    for bx in boxes.values())]
-                before = set(w.blocks)
-                P.foundation(c, [(x, z) for x in xs for z in range(p.wall_thick)],
-                             batter=(0, -1), batter_every=p.batter_every)
-                P.wall_run(c, xs, p, phase=0)
-                made |= set(w.blocks) - before
+            for a in (x0 - n, x1 + 1):
+                def keep(x, y, z, a=a):
+                    return not any(bx[0] <= a + x <= bx[1] and bx[2] <= rz0 + z <= bx[3] for bx in boxes.values())
+                st = stamp(w, stub, (a, self.g, rz0), keep=keep)
+                if st.size[0] != n:
+                    raise ValueError(f'{stub}: a stub {st.size[0]} long, asked for {n}')
+                made |= set(st.world.blocks)
         return made
 
     @staticmethod

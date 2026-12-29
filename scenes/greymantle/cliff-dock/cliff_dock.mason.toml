@@ -1,8 +1,460 @@
-# The cliff_dock.mason pictures (python -m blockrender.mason build scenes/greymantle/cliff-dock/cliff_dock.mason).
-title = "Cliff dock in Mason (cliff_dock.mason)"
-[compare]                      # optional extra: the Python cliff dock beside the Mason one
-python = "../mason_compare.py:cliff_dock"
-label = "Python: dock.py (boats, hoist, trees)"
-underground = true             # the cliff, the water and the seabed below the clifftop
-gap = 4                        # ESTIMATE (view only): blocks between the two sites
-title = "Cliff dock: the Python dock and the same form in Mason"
+# The cliff dock's pictures and 3D files
+# (python -m blockrender.mason build scenes/greymantle/cliff-dock/cliff_dock.mason.yaml).
+name = "cliff_dock"            # the 3D files' names (out/cliff_dock/cliff_dock.*)
+title = "Cliff dock and boathouse"
+views = ["front", "iso_water", "iso_land", "plan_dock", "plan_top", "section_stair", "cutaway_boathouse"]
+exports = ["litematic", "nbt", "html"]
+
+# the file's frame to world X, Y, Z: x 0 is X -6, y 0 the clifftop Y 70, z 0 is Z -16
+[placement]
+offset = [-6, 70, -16]
+folder = "cliff_dock"
+ground = false
+earth = false
+note = """
+The water's surface at Y 63, the clifftop at Y 70, the cliff face on Z 0."""
+
+[files]                        # the pictures' file names on the module page
+front = "cliff_dock_front"
+iso_water = "cliff_dock_iso_water"
+iso_land = "cliff_dock_iso_land"
+plan_dock = "cliff_dock_plan_dock"
+plan_top = "cliff_dock_plan_top"
+section_stair = "cliff_dock_section_stair"
+cutaway_boathouse = "cliff_dock_cutaway_boathouse"
+
+[cuts.front]
+labels = false                 # only the labels below
+camera = "ortho front"
+scale = 26                     # ESTIMATE (view only): px per block
+title = "front elevation from the water (the labels name in-game Y)"
+
+[cuts.iso_water]
+labels = false                 # only the labels below
+camera = "iso front-left"
+yaw = 35                       # ESTIMATE (view only)
+scale = 24                     # ESTIMATE (view only): px per block
+title = "from the water"
+
+[cuts.iso_land]
+labels = false                 # only the labels below
+camera = "iso back-right"
+yaw = 35                       # ESTIMATE (view only)
+pitch = 50                       # ESTIMATE (view only)
+clip = {x = [0, 37], z = ["", 25]}
+scale = 24                     # ESTIMATE (view only): px per block
+title = "from the clifftop"
+
+[cuts.plan_dock]
+labels = false                 # only the labels below
+camera = "ortho top"
+clip = {y = ["", -4]}
+scale = 26                     # ESTIMATE (view only): px per block
+title = "dock level plan (cut at in-game y=66)"
+
+[cuts.plan_top]
+labels = false                 # only the labels below
+camera = "ortho top"
+clip = {x = [-2, 36], y = ["", 1], z = [10, 30]}
+scale = 40                     # ESTIMATE (view only): px per block
+title = "clifftop plan (cut at in-game y=72): boathouse floor plan, stair head, notch"
+
+[cuts.section_stair]
+labels = false                 # only the labels below
+camera = "ortho front"
+clip = {x = [12, 33], z = [17, ""]}
+title = "section along the stairway, cut through the tread row: a 7-block cliff"
+
+[cuts.cutaway_boathouse]
+labels = false                 # only the labels below
+camera = "iso front-left"
+yaw = 35                       # ESTIMATE (view only)
+clip = {x = [3, 20], y = [-1, ""], z = [21, ""]}
+scale = 60                     # ESTIMATE (view only): px per block
+title = "the boathouse cut open at the ridge line"
+
+# labels, in the file's frame
+
+[[labels]]
+text = "Cliff 7 high (USER): water y=63 to clifftop y=70"
+at = [0, -3, 16]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Boathouse, door on the stair-head side"
+at = [9, 3, 18]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Hoist arm and chain"
+at = [13.5, 2, 14]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Stair head, lantern gateposts"
+at = [16.5, 3.5, 16.5]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Stairway flights and landings"
+at = [20, -1.5, 16]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Foot tunnel"
+at = [28, -5, 16]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "4 slips, 3 wide, 2-wide finger piers"
+at = [43.5, -6, 4]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Boat in slip 1"
+at = [33.5, -6, 8]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Water"
+at = [0, -9, 0]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Cliff face, 7 blocks above the water (USER)"
+at = [0, -2, 16]
+side = "left"
+views = ["iso_water"]
+
+[[labels]]
+text = "Water surface y=63"
+at = [0, -7, 1]
+side = "left"
+views = ["iso_water"]
+
+[[labels]]
+text = "Boathouse: stone base, timber frame, slate roof"
+at = [9, 6, 19]
+side = "left"
+views = ["iso_water"]
+
+[[labels]]
+text = "Hoist arm over the edge, chain and crate"
+at = [13, 4, 14]
+side = "left"
+views = ["iso_water"]
+
+[[labels]]
+text = "Stair head: lantern gateposts, y=70"
+at = [16.5, 3.5, 16.5]
+side = "right"
+views = ["iso_water"]
+
+[[labels]]
+text = "Stairway cut into the face, 3 flights, 2 landings"
+at = [20, -1.5, 16]
+side = "right"
+views = ["iso_water"]
+
+[[labels]]
+text = "Foot tunnel onto the dock deck"
+at = [28, -5, 16]
+side = "right"
+views = ["iso_water"]
+
+[[labels]]
+text = "Deck y=64, main walkway 3 wide"
+at = [20, -6, 14]
+side = "left"
+views = ["iso_water"]
+
+[[labels]]
+text = "Slip 1: boat"
+at = [33, -5, 9]
+side = "right"
+views = ["iso_water"]
+
+[[labels]]
+text = "Slip 2: empty"
+at = [38, -6, 9]
+side = "right"
+views = ["iso_water"]
+
+[[labels]]
+text = "Slip 4: empty"
+at = [48, -6, 9]
+side = "right"
+views = ["iso_water"]
+
+[[labels]]
+text = "Boathouse roof (deepslate tiles)"
+at = [10, 8, 21]
+side = "left"
+views = ["iso_land"]
+
+[[labels]]
+text = "Door faces the stair head"
+at = [14, 1, 21]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Stair head gateposts"
+at = [16.5, 3, 16.5]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Open cut: stair flights and landings"
+at = [20, -2, 17.5]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Hoist arm over the cliff edge"
+at = [13, 5, 15]
+side = "left"
+views = ["iso_land"]
+
+[[labels]]
+text = "Foot tunnel (rock roof)"
+at = [28, -1, 17.5]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Finger piers"
+at = [35, -6, 10]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Boat in slip 1"
+at = [33, -6, 9]
+side = "right"
+views = ["iso_land"]
+
+[[labels]]
+text = "Main walkway, 3 wide"
+at = [8, -7, 13]
+side = "left"
+views = ["plan_dock"]
+
+[[labels]]
+text = "Hoist landing: crates under the hook"
+at = [13, -6, 14]
+side = "left"
+views = ["plan_dock"]
+
+[[labels]]
+text = "Stair foot tunnel"
+at = [28, -7, 17]
+side = "right"
+views = ["plan_dock"]
+
+[[labels]]
+text = "Stairway (cut section)"
+at = [24, -4, 17.5]
+side = "right"
+views = ["plan_dock"]
+
+[[labels]]
+text = "Slip 1 with boat"
+at = [33, -7, 8]
+side = "right"
+views = ["plan_dock"]
+
+[[labels]]
+text = "Slip 2"
+at = [38, -7, 8]
+side = "right"
+views = ["plan_dock"]
+
+[[labels]]
+text = "Slip 3 with boat"
+at = [43, -7, 8]
+side = "right"
+views = ["plan_dock"]
+
+[[labels]]
+text = "Slip 4"
+at = [48, -7, 8]
+side = "right"
+views = ["plan_dock"]
+
+[[labels]]
+text = "Finger pier, 2 wide"
+at = [36, -7, 10]
+side = "left"
+views = ["plan_dock"]
+
+[[labels]]
+text = "Mooring posts and lanterns"
+at = [50, -5, 4]
+side = "right"
+views = ["plan_dock"]
+
+[[labels]]
+text = "Boathouse floor: chests and crates"
+at = [8, 0, 23]
+side = "left"
+views = ["plan_top"]
+
+[[labels]]
+text = "Loading bay, 3 wide"
+at = [10, 0, 18]
+side = "left"
+views = ["plan_top"]
+
+[[labels]]
+text = "Hoist post"
+at = [13, 0, 17]
+side = "left"
+views = ["plan_top"]
+
+[[labels]]
+text = "Hook crate hangs over the walkway"
+at = [13, 0, 13]
+side = "left"
+views = ["plan_top"]
+
+[[labels]]
+text = "Door, east wall"
+at = [14, 0, 21]
+side = "right"
+views = ["plan_top"]
+
+[[labels]]
+text = "Paved forecourt"
+at = [15, -1, 19]
+side = "right"
+views = ["plan_top"]
+
+[[labels]]
+text = "Stair head, 2 wide"
+at = [17, -1, 18]
+side = "right"
+views = ["plan_top"]
+
+[[labels]]
+text = "Flight 1, landing 1, flight 2"
+at = [19, -3, 17.5]
+side = "right"
+views = ["plan_top"]
+
+[[labels]]
+text = "Parapet wall on the cliff edge"
+at = [23, -4, 16.5]
+side = "right"
+views = ["plan_top"]
+
+[[labels]]
+text = "Clifftop y=70"
+at = [13, 0, 17]
+side = "left"
+views = ["section_stair"]
+
+[[labels]]
+text = "Flight 1: stairs at y=69 and 68"
+at = [17.5, -0.2, 17]
+side = "right"
+views = ["section_stair"]
+
+[[labels]]
+text = "Landing 1, top y=68"
+at = [20, -2, 17]
+side = "right"
+views = ["section_stair"]
+
+[[labels]]
+text = "Flight 2"
+at = [22, -2, 17]
+side = "right"
+views = ["section_stair"]
+
+[[labels]]
+text = "Landing 2, top y=66"
+at = [24, -4, 17]
+side = "right"
+views = ["section_stair"]
+
+[[labels]]
+text = "Flight 3"
+at = [26, -4, 17]
+side = "right"
+views = ["section_stair"]
+
+[[labels]]
+text = "Foot tunnel: 3 clear rows, rock roof"
+at = [28, -5, 17]
+side = "right"
+views = ["section_stair"]
+
+[[labels]]
+text = "Deck blocks y=63, walking level y=64"
+at = [28, -6.5, 17]
+side = "right"
+views = ["section_stair"]
+
+[[labels]]
+text = "Boathouse floor"
+at = [13, 0, 18]
+side = "left"
+views = ["section_stair"]
+
+[[labels]]
+text = "Rock, 7 high from the water"
+at = [31, -8, 17]
+side = "right"
+views = ["section_stair"]
+
+[[labels]]
+text = "Slate roof, gable along x"
+at = [10, 8, 21]
+side = "left"
+views = ["cutaway_boathouse"]
+
+[[labels]]
+text = "Timber tie beam and hanging lantern"
+at = [10, 3, 21]
+side = "left"
+views = ["cutaway_boathouse"]
+
+[[labels]]
+text = "Chests along the back wall"
+at = [8, 1, 23]
+side = "left"
+views = ["cutaway_boathouse"]
+
+[[labels]]
+text = "Crates"
+at = [12, 1, 23]
+side = "right"
+views = ["cutaway_boathouse"]
+
+[[labels]]
+text = "Door to the stair head"
+at = [14, 1, 21]
+side = "right"
+views = ["cutaway_boathouse"]
+
+[[labels]]
+text = "Timber-frame row with windows"
+at = [8, 3.5, 24]
+side = "left"
+views = ["cutaway_boathouse"]
+
+[[labels]]
+text = "Stone base: cobblestone course, 2 stone-brick rows"
+at = [12, 1.5, 24]
+side = "right"
+views = ["cutaway_boathouse"]

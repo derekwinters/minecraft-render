@@ -12,15 +12,17 @@ spire on every corner turret, a smaller central storey with turrets and
 spires in its corners and the tallest spire in the middle.
 
 It is a separate style from greymantle: its own palette (`roles.py`), its own
-builder (`castle/castle.py`) and its own pages. "Palespire" is a working name.
+Mason files (`castle/tower.mason.yaml`, `castle/castle.mason.yaml`, built by
+the `gothic tower:` and `twin towers:` words) and its own pages. "Palespire" is a working name.
 
 On `main` the style holds these modules:
 
 - **Twin-tower castle** (`castle/`): the two towers and the curtain wall.
-- **Tower**: one tower on its own, to reuse in other layouts (same builder).
+- **Tower**: one tower on its own, to reuse in other layouts
+  (`castle/tower.mason.yaml`, the file the castle builds its two towers from).
 - **Tower hall** (`tower_hall/`): a one-storey stone hall with a gently
   pitched deepslate brick gable and a slender 2-storey corner tower, written
-  in Mason (`tower_hall/tower_hall.mason`) with only the words Mason has so
+  in Mason's YAML form (`tower_hall/tower_hall.mason.yaml`) with only the words Mason has so
   far. First designed as a store (netherite upgrades, netherrack,
   cobblestone and dirt, and copper), it can serve as a workshop, guild hall
   and so on. See `tower_hall/README.md` for what Mason can't say yet.
@@ -46,9 +48,8 @@ from the roles below.
 Render and export with
 
 ```
-python -m blockrender scenes/palespire/castle/castle_renders.py
-python -m blockrender scenes/palespire/castle/castle_export.py
-python -m blockrender scenes/palespire/tower_hall/tower_hall_mason.py
+python -m blockrender.mason build scenes/palespire/castle/
+python -m blockrender.mason build scenes/palespire/tower_hall/tower_hall.mason.yaml
 python -m blockrender.mason build scenes/palespire/workshops/
 python -m blockrender scenes/palespire/workshops/workshop_street.py
 ```
@@ -58,7 +59,7 @@ python -m blockrender scenes/palespire/workshops/workshop_street.py
 Palespire shares its materials with greymantle: stone, stone bricks, stone
 brick stairs and deepslate bricks are in both. It is told apart by shape,
 design and proportion, not by its blocks. A new Palespire module keeps these
-rules (numbers from `castle/castle.py`):
+rules (numbers from `castle/tower.mason.yaml` and `castle/castle.mason.yaml`):
 
 - **Tall and slender.** An 11-wide tower is 54 tall to its tallest tip
   (y 0-53), about 5 : 1, with the eaves at y 33 and three spire tiers whose
@@ -161,7 +162,7 @@ height about 20 % too low: a 42-tall tower with a 22-row shaft. The square
 details above show that the picture is not stretched vertically, so the tower
 is now 54 tall with a 28-row shaft.
 
-| Constant (castle.py) | Value | Source | Pixels |
+| Constant (the first builder's name; now a part of `gothic tower:` or `curtain wall:`) | Value | Source | Pixels |
 |---|---|---|---|
 | `TOWER_W` | 11 | USER | stated; 119 px across the front face |
 | `TOWER_D` | 11 | ESTIMATE | assumed square; both visible faces carry the same pattern |
@@ -369,12 +370,12 @@ for one; the totals did not change.)
   passage now turns over the top of the lancet beside it, on a solid floor,
   so it has no side opening). The merlons keep the picture's 2-block
   pitch (about 19-20 px), one at each end. If the merlons should stand 2
-  above the base, set `MERLON_H = 2` (the top goes back to y 19).
+  above the base, set `merlons: 2` in `castle.mason.yaml` (the top goes back to y 19).
 - How the openings read: the renders use the renderer's sky light (see
   docs/tools/blockrender.md), Minecraft-style light that loses a level a
   block away from open sky, so the backs of the openings and the rooms
-  behind them are shaded darker (`SKY`, `SKY_FULL`, `SKY_SPAN` in
-  `castle_renders.py`). The windows read dark grey rather than the near-black
+  behind them are shaded darker (each view's `style` in
+  `castle/castle.mason.toml` and `castle/tower.mason.toml`). The windows read dark grey rather than the near-black
   of the evening picture; the sections, cutaway and plans keep the flat
   shading.
 - Interiors are simple: plank floors at the plinth top and the walk, the
@@ -393,15 +394,10 @@ for one; the totals did not change.)
   going up, so the earlier second flares are gone. The tallest spire keeps
   its tip at y 53 and its stone body (y 41-45, as in the picture), with one
   roof on top; the dark foot under the body (y 39-40) has lost its stair
-  flare. The row radii are estimates, tuned against the picture on the
-  close-up sheet.
+  flare. The row radii are estimates, tuned against the reference picture.
 - The lancets' pointed tops are simplified to square cells. The spire
   finials are chains.
 - The grass plot is in the renders only; the 3D exports hold the build alone.
-- Side-by-side sheets against the reference (the whole castle, the tower,
-  and close-ups of the quatrefoil and the roof at one scale) are made by
-  `castle/compare_reference.py`, which is not a site scene because the
-  reference picture is not in the repo.
 
 ## Open estimates
 

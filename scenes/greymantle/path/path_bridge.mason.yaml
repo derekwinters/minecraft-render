@@ -1,0 +1,31 @@
+# The path showcase's bridge: the stone arch bridge's short span (the
+# module's own words, bridges/stone-arch/stone_arch_bridge.mason.yaml),
+# one drawn arch 17 clear between abutments 12 long, 41 long, its bank
+# ends on world x 50 and 90 (the path's frame). The path stamps it
+# (path.mason.yaml, `bridge:`); it has no pictures of its own. The site's
+# frame: x 0 is world x 47, z 0 the deck's front face less 6, y 0 the
+# water's surface.
+theme: greymantle
+site: 47x17 blocks                   # the bridge 41 long and its banks' level run 3 at each end; 5 wide and 6 either side
+
+buildings:
+  - name: house
+    arch bridge:
+      long: 41
+      wide: 5
+      walk: 8
+      abutments: 12
+      paving: stone bricks
+      kerbs: polished andesite
+    walls: {block: stone bricks, weathered: yes}   # the castle stone, cracked and mossy
+    drawn arches:
+      count: 1
+      wide: 17
+      piers: 3
+      faces: polished diorite
+      keystones: chiseled stone bricks
+      jambs: deepslate brick
+    cutwaters: {up: 2, caps: deepslate brick stairs, footings: cobblestone}
+    wall buttresses: {every: 20, from: 10, steps: 2, base: cobblestone, caps: deepslate brick stairs}
+    bridge posts: {lanterns: 10, blocks: 5, rail: stone brick wall}
+    river banks: {deep: 3, reach: 6, banks: 3, bed: gravel}

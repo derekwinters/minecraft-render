@@ -8,13 +8,14 @@ on the back-east corner plot. Its place in Järngård is not chosen (USER), and 
 
 Frame: x 0..47 across the front (+x = east), y up (walking level g = 9 = world Y 93, as
 ward 1), z 0..63 into the ward (+z = south, the gate faces north). The curtain, its corner
-towers and the gatehouse come from ward 1's ward file and kits (castlekit.Ward, the
-greymantle curtain spec, pinned to variant buttressed_wallrail with the plain corner towers and
-the roofed gatehouse, the ring this proposal was laid out against: CURTAIN_VARIANT): the curtain is 4 thick centred on
-the outer plot seams (x -2..1 and 46..49, z -2..1 and 62..65), the 8 x 8 corner towers
-are centred on the corner seam points (x -4..3 / 44..51, z -4..3 / 60..67) and the
-gatehouse stands on the front wall, centred on plot (1, 0) (x 24). The geometry tests
-read these from the built World, not from these notes.
+towers and the gatehouse are the ring this proposal was laid out against (ward 1's earlier
+stone-rail wall, the plain corner towers in two colourways and the roofed gatehouse), written
+in Mason: ward_dye_curtain.mason.yaml (the curtain and its four towers) and the style's
+gatehouse_roofed.mason.yaml, stamped by the castle kit's Ward on ward 1's ward file (RING_FILE,
+GATE_FILE): the curtain is 4 thick centred on the outer plot seams (x -2..1 and 46..49, z -2..1
+and 62..65), the 8 x 8 corner towers are centred on the corner seam points (x -4..3 / 44..51,
+z -4..3 / 60..67) and the gatehouse stands on the front wall, centred on plot (1, 0) (x 24).
+The geometry tests read these from the built World, not from these notes.
 
 The clearance rule (USER): buildings keep open space round them, even in a corner, and
 never touch the curtain or the corner towers. Every building keeps WALL_CLEARANCE open
@@ -35,14 +36,13 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 CASTLE = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'greymantle')   # the style
 sys.path.insert(0, CASTLE)
-sys.path.insert(0, os.path.join(CASTLE, 'dyehouse'))
-sys.path.insert(0, os.path.join(CASTLE, 'kiln_house'))
 sys.path.insert(0, os.path.dirname(os.path.dirname(CASTLE)))
 
 from blockrender import World                         # noqa: E402
+from blockrender.mason import compile_file           # noqa: E402
 from castlekit import Ward                            # noqa: E402
-import dyehouse_kit as DK                             # noqa: E402
-import kiln_house_kit as KK                           # noqa: E402
+DYEHOUSE_FILE = os.path.join(CASTLE, 'dyehouse', 'dyehouse.mason.yaml')   # FILE: the Dyehouse (Mason)
+KILN_FILE = os.path.join(CASTLE, 'kiln_house', 'kiln_house.mason.yaml')   # FILE: the Kiln house (Mason)
 
 # ---------------------------------------------------------------- grid
 WARD = 'v10_ward'           # FILE: ward 1's ward file: plot size, curtain spec and variant, towers
@@ -53,13 +53,20 @@ CURTAIN_VARIANT = 'buttressed_wallrail'   # FILE: the ward 1 ring this proposal 
                             # (stone wall rail, walk at g + 6, square_corner towers, roofed gatehouse).
                             # Ward 1 now builds the railed wall, towers and gatehouse; their corbelled
                             # tower heads stand 1 out at the deck and would take the Kiln house's
-                            # 2-block clearance to 1, so the dye ward keeps the earlier ring
-TOWER_COLOURWAYS = {'corner_fr': 'dark', 'corner_bl': 'dark'}   # FILE: that ring's corner colourways
+                            # 2-block clearance to 1, so the dye ward keeps the earlier ring (its walk
+                            # at g + 6 for the ward's proportions; the blocks are the Mason files')
+RING_FILE = os.path.join(HERE, 'ward_dye_curtain.mason.yaml')   # FILE: that ring's curtain and corner
+                            # towers in Mason (the front right and back left towers dark, the others light)
+RING_AT = (-16, -16)        # FILE: that file's site corner in the ward's design frame
+GATE_FILE = os.path.join(CASTLE, 'gatehouse_roofed.mason.yaml')   # FILE: the roofed gatehouse in Mason
+GATE_AT = (16, -8)          # FILE: its site's corner (the gate plot's columns) in the design frame
 GATE_PLOT = (1, 0)          # PLAN: the gatehouse centred on the front wall (x 24)
-WALL_CLEARANCE = DK.WALL_CLEARANCE   # ESTIMATE (USER rule): open blocks between a building and
+WALL_CLEARANCE = 2          # ESTIMATE (USER rule): open blocks between a building and
 #                             the curtain's inner face or a tower
 DY = None                   # set in build(): world Y 93 -> design g (9)
-COLOURS = DK.COLOURS
+COLOURS = ('white', 'light_gray', 'gray', 'black', 'brown', 'red', 'orange', 'yellow',
+           'lime', 'green', 'cyan', 'light_blue', 'blue', 'purple', 'magenta', 'pink')   # USER: one order everywhere
+GROUND = 93                 # USER (Järngård): the modules' walking level, world Y 93
 
 # ---------------------------------------------------------------- front row j 0: the dye garden (PLAN)
 GARDEN = (2, 45, 2, 13)     # PLAN: plots (0..2, 0) merged, usable x 2..45, z 2..13
@@ -106,8 +113,8 @@ PEN_LAMPS_EVERY = 2         # ESTIMATE: a lantern on the walkway fence post of e
 #                             (the dividers without a vestibule)
 
 # ---------------------------------------------------------------- buildings on the east column (PLAN, cleared)
-DYEHOUSE_AT = (DK.WARD_X0, DK.WARD_Z0)   # PLAN: x 34, z 18 (plot (2, 1); its vaults fill (2, 1) + (2, 2))
-KILN_AT = (KK.WARD_X0, KK.WARD_Z0)       # PLAN: x 34, z 50 (plot (2, 3))
+DYEHOUSE_AT = (34, 18)                   # PLAN: x 34, z 18 (plot (2, 1); its vaults fill (2, 1) + (2, 2))
+KILN_AT = (34, 50)                       # PLAN: x 34, z 50 (plot (2, 3))
 
 
 def pen_geometry():
@@ -170,7 +177,8 @@ def pen_geometry():
 # ================================================================= the ward
 def ward():
     """The dye ward as a castlekit Ward on ward 1's data: 3 x 4 plots from (0, 0), the curtain
-    on all four sides, the four corner towers and the gatehouse on plot (1, 0). No seam towers:
+    on all four sides, the four corner towers and the gatehouse on plot (1, 0), all stamped from
+    their Mason files (RING_FILE at RING_AT, GATE_FILE at GATE_AT). No seam towers:
     with 3 plots across, the front and back walls have no middle seam, and a seam tower in
     the middle of the east side would stand at the Dyehouse (ESTIMATE, see README)."""
     wd = Ward(WARD)
@@ -190,11 +198,13 @@ def ward():
     w2.data['buildings'] = [{k: v for k, v in (dict(b, plot=list(GATE_PLOT)) if b['id'] == 'gatehouse'
                                                else b).items() if k != 'variant'}
                             for b in wd.data['buildings'] if b['id'] in keep]
-    for b in w2.data['buildings']:                       # the earlier ring's alternating colourways
-        if b['id'] in TOWER_COLOURWAYS:
-            b['colourway'] = TOWER_COLOURWAYS[b['id']]
     w2.placements = {p['id']: p for p in w2.data['buildings']}
     w2.__dict__.pop('_tower_boxes', None)
+    w2.__dict__.pop('_ring_stamp', None)
+    w2.ring_mason = lambda variant=None: RING_FILE      # the ring and its towers stamped from Mason
+    w2.ring_at = RING_AT
+    w2.placements['gatehouse']['mason_at'] = list(GATE_AT)
+    w2.wall_mason = lambda bid, form=None: GATE_FILE if bid == 'gatehouse' else None   # the gatehouse too
     return w2
 
 
@@ -319,7 +329,7 @@ def build(modules=True):
     wd = ward()
     w, own, infos, blds = wd.build(pads=True, curtain=True)
     g = wd.g
-    dy = g - DK.GROUND
+    dy = g - GROUND
     info = {}
     keep = own_cells(own)
     ground(w, g, keep)
@@ -327,12 +337,24 @@ def build(modules=True):
     pens(w, g, info)
     res = dict(world=w, wd=wd, own=own, infos=infos, g=g, dy=dy, info=info)
     if modules:
-        dw, dinfo = DK.build(context=False)
-        kw, kinfo = KK.build(context=False)
+        dw, dinfo = mason_module(DYEHOUSE_FILE)
+        kw, kinfo = mason_module(KILN_FILE)
         place(w, dw, DYEHOUSE_AT, dy, keep)
         place(w, kw, KILN_AT, dy, keep)
         res.update(dye=(dw, dinfo), kiln=(kw, kinfo))
     return res
+
+
+def mason_module(path):
+    """A vault house's Mason file -> (World in its module frame: x and z from the house's
+    front-left corner, y world Y; dict(sealed=the sealed hall cells, module (x, z)))."""
+    b = compile_file(path)
+    vh = b.vault_house
+    cx, cz = vh['corner']
+    w = World()
+    for (x, y, z), blk in b.world.blocks.items():
+        w.blocks[(x - cx, y + vh['level'], z - cz)] = blk
+    return w, dict(sealed=vh['sealed'])
 
 
 # ================================================================= clearance
@@ -393,8 +415,8 @@ def clearances(res):
     out = {}
     for name, key, at in (('Dyehouse', 'dye', DYEHOUSE_AT), ('Kiln house', 'kiln', KILN_AT)):
         src, minfo = res[key]
-        above = module_cells(src, at, y_min=DK.GROUND)
-        below = module_cells(src, at, y_max=DK.GROUND - 2)
+        above = module_cells(src, at, y_min=GROUND)
+        below = module_cells(src, at, y_max=GROUND - 2)
         east = {c for c in above if c[0] >= 30}                    # the side facing the curtain
         xs, zs = [c[0] for c in above], [c[1] for c in above]
         bx = (min(c[0] for c in below), max(c[0] for c in below), min(c[1] for c in below), max(c[1] for c in below))

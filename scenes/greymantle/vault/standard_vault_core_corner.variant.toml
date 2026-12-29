@@ -1,0 +1,25 @@
+# The standard chunk vault with the corner core (the standard), no copper
+# chests: a panel of the core options sheet (standard_vault.mason.toml's
+# core_options); no pictures or 3D files of its own.
+of = "standard_vault.mason.yaml"
+title = "Corner"
+views = []
+sheets = {}
+
+[house]
+"chunk vault" = "corner at 0 0, turned mirror x, core corner, no slots"
+
+[cuts.panel]  # ESTIMATE (view only): every panel at one scale
+camera = "ortho top"
+clip = {y = [-9, -5]}
+keep = [{blocks = ["polished diorite stairs"]}]
+without = ["hopper", "lantern"]
+labels = false
+scale = 34
+title = "30 double chests, 4 golems"
+guides = [
+  {box = {x = [12, 12], z = [7, 7]}, y = -4.6, colour = [200, 60, 40]},
+  {box = {x = [12, 12], z = [8, 8]}, y = -4.6, colour = [200, 60, 40]},
+  {box = {x = [12, 12], z = [9, 9]}, y = -4.6, colour = [200, 60, 40]},
+  {box = {x = [12, 12], z = [10, 10]}, y = -4.6, colour = [200, 60, 40]},
+]

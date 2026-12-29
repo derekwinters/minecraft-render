@@ -76,10 +76,12 @@ def load_plan_d():
 
 
 def court_fountain():
-    """The fountain basin (x0, x1, z0, z1) in the gate court's frame, from the court's
-    "fountain" variant (buildings/gate_court.json)."""
-    with open(os.path.join(GREY, 'buildings', 'gate_court.json')) as f:
-        return WM.clean(json.load(f))['variants']['fountain']['measurements']['fountain']
+    """The fountain basin (x0, x1, z0, z1) in the gate court's frame, from its
+    Mason file (gate_court.mason.yaml)."""
+    from blockrender.mason import compile_file
+    b = compile_file(os.path.join(GREY, 'gate_court.mason.yaml'))
+    f = next(t for t in b.yard_things if hasattr(t, 'water'))
+    return f.x, f.x + f.wide - 1, f.z, f.z + f.deep - 1
 
 
 def chunk_text(wb):
@@ -141,7 +143,7 @@ def main():
             cx, cz = (u[0] + u[1]) // 2, (u[2] + u[3]) // 2
             h = FOUNTAIN_POOL // 2
             fill((cx - h + 1, cx + h, cz - h + 1, cz + h), 0, 0, 'water')
-        if b['spec'] == 'gate_court' and b.get('variant') == 'fountain':
+        if b['spec'] == 'gate_court':
             fb = court_fountain()                    # court frame (x, z from the plot's -x / -z corner)
             px0, _, pz0, _ = geo.plot_box(*b['plots'][0])
             rim = geo.wbox((px0 + fb[0], px0 + fb[1], pz0 + fb[2], pz0 + fb[3]))

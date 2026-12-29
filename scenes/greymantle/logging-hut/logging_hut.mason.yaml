@@ -1,65 +1,124 @@
-# The logging hut in Mason: the form of the Python logging hut (the form
-# castlekit/forms/logging_hut.py, its sizes in styles/greymantle.json,
-# forms.lumber_store.options.logging_hut, its blocks the roles of
-# buildings/logging_hut.json) with less decor. A 9 x 9 timber-framed
-# cabin of birch planks on a cobblestone foot, stripped spruce corner
-# posts, a 45 degree dark oak gable, a hearth and its stack against the
-# back wall, the covered log yard a steep dark oak lean-to along its
-# side, over the deepslate storage cellar under the whole plot. The
-# Python hut's door faces +z: this file is turned round so it faces the
-# front, the Python's east log yard on the left. Sources: each number is
-# the Python hut's (the names are its measurements); the plot's own
-# frame, turned round (x is 15 - x, z is 15 - z), its walking level at y 0.
-# Written from logging_hut.mason by `python -m blockrender.mason to-yaml`.
+# The logging hut and lumber store on one 16 x 16 plot: a 9 x 9 timber
+# cabin of birch planks in a stripped spruce frame on a cobblestone foot,
+# under a flush 45-degree dark oak gable, a hearth and its stack in the
+# back wall; inside, the sawmill (two stonecutters, the crafting and
+# fletching tables, a grindstone), the axe rack, the lumberjack's armour
+# stand, a tally lectern and a planing bench. Along its left side the
+# covered log yard, a steep dark oak lean-to over coarse dirt with a log
+# stack per wood and a hand cart; in front the chopping blocks, the
+# sawbuck, a water cauldron and lantern posts. Under the whole plot the
+# storage cellar: a stair from the front door down a vestibule to one iron
+# door, a column of three double chests per wood round the walls (logs,
+# planks, stripped logs, a labelled frame each), a spine of chests, seven
+# copper golems sorting into copper chests fed from deposit barrels
+# above, a tool chest. Sources: storage in a cellar reached by stairs, the
+# cellar under the whole plot, the plot and its 2-block border, the grass
+# yard with its dirt path (stated by the user); every other size an
+# estimate (the design's proposal). The plot's own frame: the door at the
+# front (z 5), y 0 the walking level, places counted from the plot's
+# front-left corner.
 theme: greymantle
-site: 1x1 chunks                     # one 16 x 16 plot module
-# paving grass, front_path dirt path, the module's gravel border
+site: 1x1 chunks                     # one 16 x 16 plot (usable 2..13 inside the 2-block border)
 yard:
   block: grass
-  path: dirt path to the door
-  lane: {block: gravel, wide: 2}
+  lane: {block: gravel, wide: 2}     # the ward's lanes in the plot's border
+
+# the front yard: chopping blocks, stripped offcuts, a water cauldron, lantern posts
+things:
+  - chopping block, 10 from left, 3 from front, 2 times, 2 apart
+  - stripped oak log, 11 from left, 2 from front, lying front to back
+  - stripped oak log, 13 from left, 3 from front, lying front to back
+  - cauldron, 13 from left, 4 from front, full of water
+lantern posts: at 8 and 13 from left, at 2 from front
 
 buildings:
   - name: house
-    at: {left: 5, front: 5}          # body_x 2..10, body_z 2..10, turned round: x 5..13, z 5..13
-    box: {wide: 9, deep: 9, tall: 6}   # 9 x 9; base course y 0, walls y 1..5 (wall_top 5)
-    # basement ring on the plot edge, 4 clear rows (castle stone)
-    cellar: {tall: 4, under the whole site: yes, block: deepslate bricks}
-    # role wall: birch planks; frame_plate: the wall plate round the top row (y 5); the theme's
-    # cobblestone foot (role base); the style's weathering skips it
-    walls: {block: birch, plate: stripped spruce log, weathered: no}
-    corners: stripped spruce logs    # role frame_post: the timber frame's corner posts
-    floor: spruce                    # role timber_planks
-    # front_door x 6 (turned: 9); loading_door on the east (turned: left) wall at z 5..6; the
-    # theme's dark oak
-    doors: front and left
-    # the east lean-to log yard 3 wide (yard.depth_x), its coarse dirt (worn_ground), roof stairs at
-    # y 5, 4, 3
-    patio:
-      wall: left
-      deep: 3
-      block: coarse dirt
-      roofed: with dark oak
-      steep: yes
-    # front_windows x 7, 11; side_windows z 8 in the west (turned: right) wall; y 2..3 over the base
-    # course (steps 120, 121)
-    windows:
-      tall: 2
-      up: 2
-      front: [2, 6]
-      right: [3]
-    roof:                            # gable along x, ridge on the centre row at y 10, no eaves
-      style: gable
-      block: dark oak
-      ridge: side to side
-      flush: yes
-      steep: no
-    # hearth x 6: the campfire nook in the back wall, its stack up through the roof to the ridge
-    # (yr), the accent cap on it
-    chimney:
-      inside: yes
-      where: back
-      block: birch
-      hearth: yes
-      capped: polished diorite
-      above the ridge: 1
+    at: {left: 5, front: 5}          # the hut x 5..13, z 5..13
+    walls: {block: birch, weathered: no}   # birch plank infill on the theme's cobblestone foot
+    hut:
+      wide: 9
+      deep: 9
+      walls: 5                       # rows 1..5 on the foot course (row 0)
+      door: 9                        # single, in the middle of the front
+      double door: {wall: left, at: 9}   # the loading pair onto the log yard, z 9..10
+      windows: {tall: 2, row: 2}
+      front windows: [7, 11]
+      right windows: [8]             # over the cellar stair
+      tie beams: [7, 9, 11]
+      lanterns: 9                    # hung under each tie beam over the ridge row
+      hearth: 9                      # in the back wall, its stack up through the ridge
+      stack capped with: polished diorite
+      chimney fire: {block: pale oak, facing: back}
+      roof: dark oak
+      beams: dark oak log
+      floor: spruce
+      lintels: stripped spruce log
+      frame: stripped spruce log     # corner posts and the wall plate
+      shutters: spruce trapdoor
+      flower pots by the door: red tulip
+      torches by the doors: yes
+      path to the lane: dirt path
+    # the covered log yard along the left wall, out to the plot's front edge
+    log yard:
+      side: left
+      wide: 3
+      from: 2 to 13
+      roof: dark oak
+      posts: {block: dark oak log, tall: 3, at: [2, 12]}
+      ground: coarse dirt
+    # a stack per wood, front to back, 2 long against the plot's left edge
+    log stacks:
+      at: 2 5
+      long: 2
+      high: [3, 2, 3, 2, 3, 3, 3]
+      woods: [cherry, dark oak, acacia, jungle, birch, spruce, oak]
+    hand cart: {at: 2 2, long: 3}    # in the cart bay at the lean-to's front end
+    sawbuck: {at: 5 2, long: 3, in front: stripped spruce log, behind: oak log}
+    # the cellar under the whole plot, its walk 6 down (4 clear rows over a 2-thick slab)
+    storage cellar:
+      deep: 6
+      chests: 3
+      with spacers: yes
+      band: 2
+      cornice: 3
+      stair: {at: 12, from: 12, to: 7}   # up along the right wall to the front door
+      railed at: [12 11, 11 10, 11 9, 11 8]
+      vestibule: [13 to 14 by 6 to 14, 11 to 12 by 14, 11 by 5 to 13, 12 by 6]
+      iron door: 11 13
+      posts: [10 14, 1 14, 1 13, 1 12, 1 3, 1 2, 1 1, 2 1, 14 5]
+      strip: [2 to 9 by 13, 2 by 2 to 12, 3 to 13 by 2, 9 by 5 to 12, 13 by 3 to 4]
+      steps: [9 10 facing left, 4 13 facing front, 2 6 facing right, 5 2 facing back]
+      spine: {at: 5, from: 4, to: 11, high: 2, sorted by: 2 and 6}
+      lanterns: [8 9, 8 5, 3 8, 3 5, 5 12, 5 3, 12 3]
+      tool chest: {at: 13 5, facing: front, holding: [axe, saw]}
+      lantern over the foot: yes
+    # a column of 3 double chests a wood (spare: empty), each run sorted by its copper chest
+    chest run:
+      - {from: 9 14 to 2 14, facing: front, holding: [oak, spruce, birch], sorted by copper chest: 1}
+      - {from: 10 12 to 10 5, facing: left, holding: [jungle, acacia, dark oak], sorted by copper chest: 3}
+      - {from: 1 11 to 1 4, facing: right, holding: [cherry, spare, spare], sorted by copper chest: 7}
+      - {from: 10 1 to 3 1, facing: back, sorted by copper chest: 4}
+      - {from: 14 1 to 11 1, facing: back, sorted by copper chest: 5}
+      - {from: 14 4 to 14 2, facing: left, sorted by copper chest: 5}
+    copper chest:
+      - {at: 7 12, facing: back, golem at: 8 12}
+      - {at: 7 11, facing: left, golem at: 8 11}
+      - {at: 7 7, facing: right, golem at: 8 7}
+      - {at: 8 3, facing: front, golem at: 7 3}
+      - {at: 12 4, facing: right, golem at: 11 3}
+      - {at: 4 3, facing: back, golem at: 3 3}
+      - {at: 3 12, facing: left, golem at: 3 11}
+    # the fit-out, counted from the inside of the hut's front-left corner (x 6, z 6)
+    furniture:
+      - stonecutter, 0 from left, 5 from front, 2 deep, lying front to back   # the saws
+      - item frame, 0 from left, 5 from front, 2 deep, floor +2, facing right, holding saw
+      - fletching table, 0 from left, 1 from front
+      - crafting table, 0 from left, 2 from front
+      - grindstone, 6 from left, 6 from front, lying front to back
+      - item frame, 4 from left, 0 from front, 3 long, 2 high, floor +2, facing back, holding axe   # the axe rack
+      - armor stand, 1 from left, 0 from front, facing back
+      - lectern, 2 from left, 0 from front, facing back
+      - stripped spruce log, 1 from left, 2 from front, 3 long, lying left to right   # the planing bench
+      - red carpet, 2 from left, 5 from front, 3 long   # the rug at the hearth
+      - spruce stairs, 2 from left, 4 from front, facing front   # a chair either side of the rug
+      - spruce stairs, 4 from left, 4 from front, facing front

@@ -52,48 +52,12 @@ gable and the trough is against the front curtain. Before, the range stood at th
 by the gate court and the paddock gate opened onto the south lane.
 
 
-The tall tower house (Dec 2026: stairs added that fit within the tall tower house as
-designed): the shell had 2-block floors on every storey
-but no way between them. It has no turning treads: wherever the stair changes direction there is a
-flat block landing, so in place of the 3 x 3 newel stair of `interiors.py` it has a 2 x 5
-switchback along the south (back) wall instead: from a 3-cell floor landing at the west end, 3
-polished andesite treads up east, a flat 2-cell half-landing of polished andesite blocks across
-the east end at floor +3, 3 treads back west, the top one set in the next floor flush with it,
-where the floor landing turns flat into the next flight (3 stairs up one way, 3 up
-the other). Every tread is in a straight run; every change of direction is on a
-flat landing (checked). A 5-cell opening in each floor and guard rails. Walls, windows, door,
-turrets, roof, floor heights and footprint are unchanged, and every window stays clear. It is
-the `stair` measurement of `buildings/tall_tower_house.json` (`parts.landing_stair`);
-`tall_tower_house_stair.py` draws it (cutaways, sections, a plan of every floor) and checks it.
-In world coordinates the stair occupies X 2678..2682, Z -182..-181; the ground-floor landing is
-X 2678..2679 (Y 93), the half-landings are X 2682, Z -182..-181 at Y 96, 102, 108, 114, and the
-last tread up into the garret is at X 2679, Z -181 (stair block at Y 116, walked at Y 117),
-onto the garret landing at X 2678.
-
-Then the bottom level got a floor. The ground storey had walked on the plot's grass
-pad inside the walls; it now has its own 2-block floor like every other storey, smooth stone
-on stone (INTERIORS.md "Floors"), over the whole 6 x 8 interior, its top at the existing
-walking level, so the door, the stair's foot and every height stay where they were. It is the
-`ground_floor` measurement of `buildings/tall_tower_house.json` (style roles `ground_floor`
-and `ground_floor_base`; off by default, so the short tower house is unchanged). In world
-coordinates it fills X 2677..2682, Z -188..-181, smooth stone at Y 92 and stone at Y 91.
-
-Then the rooms (plan settled, Dec 2026): ground floor store (cask rack, upright
-barrels, a double chest, hay), storey 1 hall (long table with benches, lord's seat, red
-runner, sideboard, a fireplace, lanterns, candles), storey 2 the main bedroom (ROOMS.md, the
-wardrobe moved to the east wall clear of the stair landing), storey 3 personal storage
-(ROOMS.md, the back-left double chest moved to the north wall), garret (3 bunks, hay, chests,
-a lantern under the ridge). Furniture only: walls, windows, door, floors, stair and rails are
-untouched, nothing stands on a stair, landing or opening cell, on the way off a landing or in
-front of a window, and every chest, barrel, bed and work block is reachable on foot from the
-landing (`castlekit.fitouts.check_fit_out`). The shell has no chimney breast inside, so each
-fireplace is a campfire against the east wall under an upside-down stone-brick stair hood; the
-turrets have no closets (their insides are the tower's solid corners), so the storey 3 corner
-nooks under the turret corbels take a barrel each. It is the `fit_out` measurement of
-`buildings/tall_tower_house.json` (table `castlekit/fitouts.py` TALL_SWITCHBACK, every cell
-with its source; off by default, so the short tower house is unchanged);
-`tall_tower_house_rooms.py` draws every room (a cutaway, a view and a plan of each floor) and
-runs the checks. The 6 item frames are entities: the 3D files list them to place by hand.
+The tall tower house on plot (2, 2) is written in Mason
+(`tall-tower-house/tall_tower_house.mason.yaml`, the ward's key `mason`): the
+crow-stepped shell with its corner turrets, a switchback stair along the back that turns
+only on flat landings, its own ground floor and the furnished rooms (store, hall, the main
+bedroom, personal storage, garret bunks). Its README (`tall-tower-house/README.md`) has the
+stair, the room plan and the floor 2 workshop.
 
 The views draw the ward the right way round: looking south from outside the gate, east is
 on the left, as in game (see `castlekit/handed.py`).
@@ -104,14 +68,16 @@ on the left, as in game (see `castlekit/handed.py`).
 Greymantle builds that are not placed in ward 1, each with its renders and 3D
 files (where it has them) in its own frame:
 
-- **Logging hut**: a plot module (`logging_hut_*.py`, `LOGGING_HUT.md`).
+- **Logging hut**: a plot module with a storage cellar under the whole plot,
+  written in Mason; ward 2 stamps it on its centre plot (`logging-hut/`).
 - **Ward keep**: a 100-block keep tower on a 2 x 2 plot, written in Mason,
   with a 75-block variant (two 24-tall tiers under a 16-wide spire, renders
   only) (`ward-keep/`).
 - **Watch tower**: a frontier sentry outpost on one plot: a 31-tall stone
   watch tower in a walled yard (`watch-tower/`).
 - **Cliff dock**: a dock, cliff stairway and boathouse on a small cliff in
-  front of the castle (`cliff-dock/`), with its ship, a dark oak caravel
+  front of the castle (`cliff-dock/`, written in Mason, `cliff_dock.mason.yaml`,
+  and its JÄRNGÅRD lettering variant), with its ship (in Mason too), a dark oak caravel
   with a pirate-flag sail, moored at the crane berth (`cliff-dock/ship-options.md`).
 - **Lighthouse**: a tall round stone lighthouse, true circles with a 3-block
   flat on every face, 9 wide stepping in to 7, walls 2 thick, with a newel
@@ -145,12 +111,12 @@ files (where it has them) in its own frame:
   under the free yard behind, joined by their hall (8 copper chests fed by hidden
   hopper lines from deposit barrels in the building, one column per colour of dye,
   wool and concrete, plus the 10 dye inputs), a loft of single chests for
-  carpets, beds and banners, and the 16 banners on the west wall and the gable (`dyehouse/`; sizes estimates except the plot rules).
+  carpets, beds and banners, and the 16 banners on the west wall and the gable, written in Mason (`dyehouse/dyehouse.mason.yaml`; sizes estimates except the plot rules).
 - **Kiln house**: Färgargården's kiln on the ward's back-east corner plot,
   10 x 8 so it keeps 2 blocks to both curtains and the corner tower: 2
   furnaces with a hopper above and beside each, a chimney, and the standard chunk vault below (16
   stained glass and 14 terracotta; the last 2 terracotta, the glazed
-  terracotta and the raw stock in barrels in the kiln room) (`kiln_house/`; sizes estimates except the plot rules).
+  terracotta and the raw stock in barrels in the kiln room), written in Mason (`kiln_house/kiln_house.mason.yaml`; sizes estimates except the plot rules).
 - **Butcher**: the butcher villager's job site on **one 16 x 16 plot**
   (usable 12 x 12): a front-gabled stone shop with an open window over a
   stall board, meat on chains and a hoist beam, the butcher's bed in the loft
@@ -215,9 +181,9 @@ files (where it has them) in its own frame:
   plain arched passage through the curtain, both 4 wide (the gatehouse's
   width). An alternative to the recorded push-out growth (`catalog.md`), with
   a context render of ward 1 and a staked 2 x 4-plot ward 2.
-- **Bridges** (`bridges/`, renders only): the stone arch bridge (`stone-arch/`,
-  the castle's stone palette with its own role table: one design, the castle
-  wall's body on 20-block bays with the drawn arch, 5 wide throughout) and the
+- **Bridges** (`bridges/`): the stone arch bridge (`stone-arch/`, written in
+  Mason, `stone_arch_bridge.mason.yaml`: one design, the castle wall's body on
+  20-block bays with the drawn arch, 5 wide throughout, over its river) and the
   timber covered bridge (`timber/`, spruce and dark oak from the farmhouse
   cottage and logging hut, on stone abutments, a short and a long span).
 - **Path** (`path/`): a 5-wide path in the stone of the
@@ -232,6 +198,8 @@ files (where it has them) in its own frame:
   torches, the full build with the lantern posts); with curves, a crossing, a T junction,
   slopes, a landing at the foot of the castle's 4-wide gate stairs, and a
   bridge head where the path meets the bridge's 5-wide deck row for row.
+  Written in Mason (`path/path.mason.yaml`, a path network; its rough
+  stages are variants).
 - **Standard chunk vault** (`vault/`, the standard since Dec 2026): the vault
   a city digs under every chunk before its building goes up. Each chunk's
   outer row is hall, so neighbours join into 2-wide halls on every chunk
@@ -240,7 +208,9 @@ files (where it has them) in its own frame:
   or go deep. Copper chests sit in wall slots; a deposit barrel can stand
   anywhere on the building floor. Levels are relative to g (Järngård:
   g = Y 93, see `../jarngard/README.md`); the farmhouse cottage is the
-  worked example.
+  worked example. Written in Mason (`vault/standard_vault.mason.yaml`, a
+  vault plot; core options, slots, feed, section, network and the farmhouse
+  are its variants and sibling files).
 
 Each of these folders keeps its own builder ("kit") code and README, which is
 the module page's notes. The farmhouse cottage's own renders and 3D files use

@@ -1,0 +1,40 @@
+# Ward 1's east curtain at seam 1 as built, before the mini gate's work:
+# the stretch mini_gate_b.mason.yaml and mini_gate_b2.mason.yaml stand on
+# (the same site and frame), a plain run of curtain. Their sidecars write
+# the work from this one to each, block by block (mini_gate_b_changes.txt,
+# mini_gate_b2_changes.txt). Sources as mini_gate_b2.mason.yaml.
+theme: greymantle
+site: 28x20 blocks                   # 14 either side of the seam, 8 out and 12 in
+yard: grass
+paths: gravel, back 12 from left from 0 to 5, 3 wide back 12 from left from 6 to 6, back 12 from left from 12 to 19, 4 wide, 2 wide across 10 from front   # the lane on the seam both sides up to the field face's plinth, and ward 1's lane
+blocks:
+  - dirt at 0 -2 -8 to 27 -2 -1      # one-off: ward 2's staked ground, a row of dirt under the grass
+  - cobblestone at 0 -2 0 to 27 -2 11   # one-off: ward 1's base row under the curtain and its border
+  - air at 26 -1 0 to 27 -1 1        # one-off: the corner tower's footing past the stretch's end, left out
+buildings:
+  - name: house
+    at: {left: 0, front: 8}          # the field face, x 0..25 (the corner tower beyond is not drawn)
+    wall run: {long: 26, thick: 4, tall: 7}
+    walls: {foot: cobblestone, weathered: yes}
+    floor: {block: stone bricks, upstairs: stone bricks, thick: 2}
+    field face:
+      foundation: cobblestone
+      plinth: 1
+      band: polished diorite
+      buttresses: deepslate bricks
+      quoins: polished diorite
+      join: polished diorite
+      slits at: {tall: 3, at: [2, 10, 21]}   # the curtain's slits in its bays (as built)
+      slits deep: 2
+      slit heads: chiseled stone bricks
+    walk:
+      parapet: yes
+      corbelled: on polished diorite
+      tiers: 2
+      second tier on: odd
+      railed: yes
+      rail on the parapet: deepslate brick wall
+      posts every: 5
+      lantern posts every: 10
+      posts: deepslate bricks
+      starting: 5 from the left      # world Z ending in 0 at x 5, 15, 25

@@ -27,7 +27,7 @@ from .blocks import read_blocks
 from .passage import read_passage
 from .patio import read_patio
 from .plan import read_plan
-from .plots import read_flowers, read_fountain, read_garden, read_lanterns, read_paths, read_pens, read_plots, read_stores, read_trees
+from .plots import read_flowers, read_fountain, read_garden, read_lanterns, read_paths, read_pens, read_plots, read_stakes, read_stores, read_trees
 from .raised_and_sunk import read_raised, read_sunk
 from .reading import _err, _hint
 from .roof import read_roof
@@ -38,6 +38,21 @@ from .tiers import read_tiers
 from .flights import read_flight
 from .hearth import read_hearth
 from .animal_pens import read_animal_pen, read_animal_pens, read_service_spot
+from .cliff_dock import (read_boathouse, read_cliff_dock, read_cliff_stair, read_dock_slips,
+                         read_dock_walk, read_hoist, read_lettering)
+from .arch_bridge import (read_arch_bridge, read_bridge_posts, read_cutwaters, read_drawn_arches,
+                          read_river_banks, read_wall_buttresses)
+from .path_network import (read_bridge_stamp, read_gate_stub, read_junction, read_landing, read_mound,
+                           read_path_network, read_path_posts, read_river, read_route, read_walk_mix)
+from .ship import (read_berth, read_bowsprit, read_gangway, read_hold_ports, read_mast, read_pattern_sail,
+                   read_pennant, read_rudder, read_ship, read_ship_castle, read_ship_doors, read_ship_things,
+                   read_stern_lanterns)
+from .vault_house import (read_chunk_vault, read_deposit_feed, read_gable_windows, read_house_doors,
+                          read_house_things, read_house_windows, read_stamp, read_storage_stacks,
+                          read_vault_ground, read_vault_house, read_vault_plot)
+from .tower_house import read_chimney_stack, read_switchback, read_tower_house, read_turrets
+from .hut import read_hand_cart, read_hut, read_log_yard, read_log_stacks, read_sawbuck
+from .storage_cellar import read_cellar as read_storage_cellar, read_chest_run as read_cellar_run
 from .vault_workshop import read_bank, read_copper, read_vault as read_golem_vault, read_workshop
 from .workshop_hall import WORD_READERS as WORKSHOP_HALL_WORDS
 from .stairs import read_ladder, read_stairs
@@ -52,6 +67,7 @@ from .gatehouse import read_gatehouse
 from .mill import read_machinery, read_sails, read_windmill
 from .headland import read_headland
 from .lighthouse import read_cottage, read_lighthouse
+from .gothic_tower import read_curtain_wall, read_gothic_tower, read_growth, read_twin_towers, read_weathering
 from .enchanting_tower import read_enchanting_room, read_enchanting_tower, read_spire, read_winding_stair
 from .keep import read_beacon_spire, read_keep, read_keep_gate
 from .lava_house import read_dripstone, read_heat_vent, read_lava_house, read_lava_strips, read_smelting_hall
@@ -114,6 +130,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'fountain': read_fountain,
     'stores': read_stores,
     'lantern posts': read_lanterns,
+    'stakes': read_stakes,
     'trees': read_trees,
     'things': read_furniture,
     'flowers': read_flowers,
@@ -134,6 +151,11 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'sails': read_sails,
     'machinery': read_machinery,
     'lighthouse': read_lighthouse,
+    'gothic tower': read_gothic_tower,
+    'twin towers': read_twin_towers,
+    'curtain wall': read_curtain_wall,
+    'low weathering': read_weathering,
+    'growth': read_growth,
     'lava house': read_lava_house,
     'enchanting tower': read_enchanting_tower,
     'keep': read_keep,
@@ -144,6 +166,64 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'furnace bank': read_bank,
     'golem vault': read_golem_vault,
     'copper chest': read_copper,
+    'tower house': read_tower_house,
+    'arch bridge': read_arch_bridge,
+    'cliff dock': read_cliff_dock,
+    'cliff stair': read_cliff_stair,
+    'dock walk': read_dock_walk,
+    'dock slips': read_dock_slips,
+    'boathouse': read_boathouse,
+    'hoist': read_hoist,
+    'lettering': read_lettering,
+    'drawn arches': read_drawn_arches,
+    'cutwaters': read_cutwaters,
+    'wall buttresses': read_wall_buttresses,
+    'bridge posts': read_bridge_posts,
+    'river banks': read_river_banks,
+    'path network': read_path_network,
+    'walk mix': read_walk_mix,
+    'path posts': read_path_posts,
+    'route': read_route,
+    'junction': read_junction,
+    'landing': read_landing,
+    'mound': read_mound,
+    'river': read_river,
+    'gate stub': read_gate_stub,
+    'path bridge': read_bridge_stamp,
+    'ship': read_ship,
+    'ship castle': read_ship_castle,
+    'ship doors': read_ship_doors,
+    'hold ports': read_hold_ports,
+    'bowsprit': read_bowsprit,
+    'stern lanterns': read_stern_lanterns,
+    'rudder': read_rudder,
+    'gangway': read_gangway,
+    'mast': read_mast,
+    'pattern sail': read_pattern_sail,
+    'pennant': read_pennant,
+    'ship things': read_ship_things,
+    'berth': read_berth,
+    'vault house': read_vault_house,
+    'chunk vault': read_chunk_vault,
+    'vault ground': read_vault_ground,
+    'house doors': read_house_doors,
+    'house windows': read_house_windows,
+    'gable windows': read_gable_windows,
+    'storage stacks': read_storage_stacks,
+    'house things': read_house_things,
+    'deposit feed': read_deposit_feed,
+    'vault plot': read_vault_plot,
+    'stamp': read_stamp,
+    'corner turrets': read_turrets,
+    'chimney stack': read_chimney_stack,
+    'switchback stair': read_switchback,
+    'hut': read_hut,
+    'log yard': read_log_yard,
+    'log stacks': read_log_stacks,
+    'hand cart': read_hand_cart,
+    'sawbuck': read_sawbuck,
+    'storage cellar': read_storage_cellar,
+    'chest run': read_cellar_run,
     **WORKSHOP_HALL_WORDS,
     'keep gate': read_keep_gate,
     'beacon spire': read_beacon_spire,
@@ -241,7 +321,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
 }.items() for word in words}
 
 
-REPEATS = ('tiers', 'flight', 'tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign', 'partition', 'blocks', 'chest wall', 'chest spine', 'sorting', 'garden', 'copper chest', 'animal pen', 'hall opening', 'hall blocks')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
+REPEATS = ('tiers', 'flight', 'tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign', 'partition', 'blocks', 'chest wall', 'chest spine', 'sorting', 'garden', 'copper chest', 'animal pen', 'chest run', 'route', 'junction', 'mound', 'ship castle', 'ship things', 'chunk vault', 'storage stacks', 'house things', 'deposit feed', 'stamp', 'hall opening', 'hall blocks')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
 
 
 LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'
@@ -254,7 +334,7 @@ SHARED = {'theme': "the theme is the whole file's look", 'swap': 'a swap is for 
           'yard': 'the yard is the ground round every building', 'plots': 'the plots are in the yard',
           'pens': 'the pens are in the yard', 'paths': 'the paths are in the yard',
           'fountain': 'a fountain is in the yard', 'stores': 'the stores are in the yard',
-          'lantern posts': 'the lantern posts are in the yard', 'trees': 'the trees are in the yard', 'things': 'the things are in the yard', 'flowers': 'a flower bed is in the yard', 'dock': 'the dock is on the water at the cliff',
+          'lantern posts': 'the lantern posts are in the yard', 'stakes': 'the stakes are in the yard', 'trees': 'the trees are in the yard', 'things': 'the things are in the yard', 'flowers': 'a flower bed is in the yard', 'dock': 'the dock is on the water at the cliff',
           'blocks': "blocks are set from the house's corner",
           'garden': 'a garden is in the yard', 'vault': 'the vault is under the whole site', 'chest wall': 'the chest walls are in the vault',
           'chest spine': 'the chest spines are in the vault', 'vault stair': 'the vault stair is in the vault',

@@ -133,8 +133,8 @@ are reached waits on what the rooms are for.
 
 ## The street (`workshop_street.py`)
 
-A castle tower (`castle.build_single_tower`, 11 x 11, 54 tall) at the left
-end, then the glassmaker, the brewery and the stonemason, each stamped from
+A castle tower (`../castle/tower.mason.yaml`, 11 x 11, 54 tall) at the left
+end, then the glassmaker, the brewery and the stonemason, each (the tower too) stamped from
 its Mason file without its site's grass, fronts on z 0,
 `STREET_GAP` = 4 blocks of grass between neighbours (ESTIMATE), along a
 3-wide dirt path (`PATH_Z` z -8..-6, ESTIMATE) with a spur to each front

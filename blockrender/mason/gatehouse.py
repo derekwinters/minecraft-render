@@ -36,12 +36,20 @@ in the top row, a parapet of the walls on it, the rail (`deepslate brick
 wall rail`) with a post (`deepslate brick posts`) at each corner and a
 lantern post on each but the body's front two (against the towers); the
 body's parapet and rail stop at the towers.
+
+`machicolated on polished diorite corbels` tops them crenellated in place
+of railed (the earlier gatehouse, castlekit's roofed top): the corbel
+course a block out in each top row, a parapet of the walls on it and
+merlons on that, each corner and every other block from the nearer
+corner; `hip of deepslate tiles` lays a low hipped roof of that block on
+the body's deck behind its front row (the towers' back row), a ring of
+stairs a row stepping in, the last rows full blocks.
 """
 import re
 from dataclasses import dataclass, field
 
 from ..palette import PALETTE, STAIRS_FOR
-from .rampart import railed_head, rim
+from .rampart import corbel_course, railed_head, rim
 from .reading import _block, _err, _phrases
 
 EXAMPLE = 'gatehouse: 12 wide, 7 deep, 12 tall, towers 3 wide 2 out 18 tall'
@@ -71,6 +79,8 @@ class Gatehouse:
     rail: str = ''
     post: str = ''
     foundation: str = ''      # a row of this under the ground under it all
+    machicolated: str = ''    # the corbels' block of a crenellated top on corbels (in place of railed)
+    hip: str = ''             # a low hipped roof of this on the body's deck behind the towers
     cells: dict = field(default_factory=dict)   # set when built: 'towers' [(x0, x1, z0, z1)], 'passage' (x0, x1)
 
 
@@ -99,6 +109,10 @@ def read_gatehouse(src, n, value):
             g.banner = (m[1], int(m[2]))
         elif m := re.fullmatch(r'railed(?: top)? on (?:an? )?(.+?) corbels?', p):
             g.railed = _block(src, n, m[1])
+        elif m := re.fullmatch(r'machicolated(?: top)? on (?:an? )?(.+?) corbels?', p):
+            g.machicolated = _block(src, n, m[1])
+        elif m := re.fullmatch(r'(?:an? )?(?:low )?hip(?:ped roof)? of (.+)', p):
+            g.hip = _block(src, n, m[1])
         elif m := re.fullmatch(r'(?:on )?(?:an? )?(.+?) foundation', p):
             g.foundation = _block(src, n, m[1])
         elif m := re.fullmatch(r'(.+?) rail', p):
@@ -118,6 +132,12 @@ def read_gatehouse(src, n, value):
         _err(src, n, f"the towers rise over the body: make them more than {g.tall} tall")
     if 2 * g.tower_wide + 2 > g.wide:
         _err(src, n, f"two towers {g.tower_wide} wide and a passage need the body at least {2 * g.tower_wide + 2} wide")
+    if g.railed and g.machicolated:
+        _err(src, n, "a gatehouse's top is railed or machicolated: keep one")
+    if g.hip and not g.machicolated:
+        _err(src, n, "the hipped roof stands in the machicolated parapet: add 'machicolated on polished diorite corbels'")
+    if g.hip and _stairs(g.hip) == g.hip:
+        _err(src, n, f"a hipped roof is made of stairs: there are no stairs of '{g.hip.replace('_', ' ')}'")
     if (g.rail or g.post) and not g.railed:
         _err(src, n, "the rail and its posts go with a railed top: add 'railed on polished diorite corbels'")
     return g
@@ -128,44 +148,85 @@ def _stairs(block):
     return s if s in PALETTE else block
 
 
-def build_arch(w, x0, x1, h, z, ring, key, springer, teeth):
+def build_arch(w, x0, x1, h, z, ring, key, springer, teeth, side=False):
     """The arch round an opening x0..x1, rows 0..h-1, on the face z
     (castlekit parts.arch): the voussoirs up both jambs and across the top,
     a point of one block (a pair for an even width) over its middle, the
     keystones in the top's middle, springers in its top corners and teeth
-    between them -> the middle columns."""
+    between them -> the middle columns. `side`: a passage through a side
+    wall, the opening along z (x0..x1 its z) on the face x = `z`."""
+    def put(a, y, d, block, **props):
+        w.put(*((d, y, a) if side else (a, y, d)), block, **props)
+    along = 'z' if side else 'x'
     xm = (x0 + x1) // 2
     mid = sorted({xm, x0 + x1 - xm})
     if ring:
         pts = [(x0 - 1, y) for y in range(1, h + 1)] + [(x1 + 1, y) for y in range(1, h + 1)] + \
               [(x, h) for x in range(x0, x1 + 1)] + [(x, h + 1) for x in mid]
         for x, y in pts:
-            w.put(x, y, z, ring)
+            put(x, y, z, ring)
     if key:
         for x in mid:
-            w.put(x, h, z, key)
+            put(x, h, z, key)
     if springer:
         s = _stairs(springer)
         props = (lambda f: {'facing': f, 'half': 'top'}) if s != springer else (lambda f: {})
-        w.put(x0, h - 1, z, s, **props('-x'))
-        w.put(x1, h - 1, z, s, **props('+x'))
+        put(x0, h - 1, z, s, **props('-' + along))
+        put(x1, h - 1, z, s, **props('+' + along))
     if teeth:
         for x in range(x0 + 1, x1):
-            w.put(x, h - 1, z, teeth)
+            put(x, h - 1, z, teeth)
     return mid
 
 
 def arch_faces(w, passage, x0, x1, faces):
     """The passage's arch (its voussoirs, keystones, springers and teeth)
     on each face z in `faces` (z, outward dz), and a torch either side
-    on both faces (`torches either side`) or the front's (`in front`)."""
+    on both faces (`torches either side`) or the front's (`in front`); a
+    passage through a side wall: along z, each face an x."""
     p = passage
+    side = p.side in ('left', 'right')
+    across = 'x' if side else 'z'
     for z, dz in faces:
-        build_arch(w, x0, x1, p.tall, z, p.voussoirs, p.keystones, p.springers, p.teeth)
+        build_arch(w, x0, x1, p.tall, z, p.voussoirs, p.keystones, p.springers, p.teeth, side)
         if p.torches == 'both' or p.torches == 'front' and dz < 0:
-            wall = '+z' if dz < 0 else '-z'
+            wall = ('+' if dz < 0 else '-') + across
             for x in (x0 - 1, x1 + 1):
-                w.put(x, 2, z + dz, 'torch', wall=wall)
+                w.put(*((z + dz, 2, x) if side else (x, 2, z + dz)), 'torch', wall=wall)
+
+
+def machicolate(w, x0, x1, z0, z1, top, corbel, walls):
+    """A crenellated top on corbels over a body whose top row is `top`
+    (castlekit parts.machicolation): the corbel course there a block out,
+    a parapet of the walls on it, and merlons on that counted from the
+    nearer corner of each side (each corner, then every other block)."""
+    corbel_course(w, x0, x1, z0, z1, top, corbel)
+    a, b, c, d = x0 - 1, x1 + 1, z0 - 1, z1 + 1
+    for x, z in rim(a, b, c, d):
+        if w.get(x, top + 1, z) is None:
+            w.put(x, top + 1, z, walls)
+    for x, z in rim(a, b, c, d):
+        k = min(x - a, b - x) if z in (c, d) else min(z - c, d - z)
+        if k % 2 == 0:
+            w.put(x, top + 2, z, walls)
+
+
+def hip_roof(w, x0, x1, z0, z1, y, block):
+    """A low hipped roof over x0..x1, z0..z1 from row y: a ring of the
+    block's stairs a row, each facing in, stepping in a block a row, the
+    last one or two rows full blocks (castlekit parts.hip_roof)."""
+    stairs = _stairs(block)
+    while x0 <= x1 and z0 <= z1:
+        if x1 - x0 <= 1 or z1 - z0 <= 1:
+            w.fill(x0, y, z0, x1, y, z1, block)
+            return
+        for x in range(x0, x1 + 1):
+            w.put(x, y, z0, stairs, facing='+z')
+            w.put(x, y, z1, stairs, facing='-z')
+        for z in range(z0 + 1, z1):
+            w.put(x0, y, z, stairs, facing='+x')
+            w.put(x1, y, z, stairs, facing='-x')
+        x0, x1, z0, z1, y = x0 + 1, x1 - 1, z0 + 1, z1 - 1, y + 1
 
 
 def build_gatehouse(w, box, g, passage, walls, foot, floor, glass):
@@ -229,6 +290,11 @@ def build_gatehouse(w, box, g, passage, walls, foot, floor, glass):
         for x in mid:
             w.put(x, row, z0 - 1, colour + '_banner', wall='+z')
             w.put(x, row, z1 + 1, colour + '_banner', wall='-z')
+    if g.machicolated:                                  # the body's top, then each tower's, then the roof
+        for a, b, c, d, top in [(x0, x1, z0, z1, T)] + [(a, b, tz0, z0, TT) for a, b in towers]:
+            machicolate(w, a, b, c, d, top, g.machicolated, walls)
+        if g.hip:
+            hip_roof(w, x0, x1, z0 + 1, z1, T + 1, g.hip)
     if g.railed:                                        # the body's top, then each tower's
         rail, post = g.rail, g.post or walls
         in_tower = {(x, z) for a, b in towers for x in range(a, b + 1) for z in range(tz0, z0 + 1)}

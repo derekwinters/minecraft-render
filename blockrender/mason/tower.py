@@ -94,13 +94,18 @@ class Tower:
     slit_tall: int = 2
     sills: str = ''          # railed: a block of this under each slit
     floors_at: tuple = ()    # railed: the floors' tops, the floor line's thickness under each
-    ladder: tuple = ()       # railed: (corner, wall) of the ladder inside, up to the deck
+    ladder: tuple = ()       # railed: (corner, wall[, 'first floor']) of the ladder inside, up to the deck
     door: tuple = ()         # railed: ('corner', facing) in the corner nearest the yard, or ('double', '') toward the yard
     lintel: str = ''         # railed: a block over each door
     frame: str = ''          # railed: a jamb and head of this round each walk doorway
     banner: tuple = ()       # railed: (colour, row) on its outer face
+    banner_face: str = ''    # railed: the outer face the banner hangs on ('front', ...); '' the first outside
     foot_band: str = ''      # railed: its walls' bottom row this block
     capped: bool = False     # railed: a curtain lantern right under its corbels gives way to the rail
+    shift: int = 0           # on a wall run: blocks along its wall from the middle, right or back (+), left or front (-)
+    solid_below: bool = False   # storeyed: solid from the ground to its first floor (a passage cuts through)
+    top_course: str = ''     # storeyed: its walls' top row this block
+    torch: tuple = ()        # storeyed: (corner, wall, row) of a torch inside
 
     def out_of(self, side):
         """How far a box's tower standing out stands out of the `side` wall ('front', 'back', 'left', 'right')."""
@@ -155,8 +160,8 @@ def _railed_parts(src, n, value):
             got['band'] = _block(src, n, m[1])
         elif m := re.fullmatch(r'(.+?) sills', p):
             got['sills'] = _block(src, n, m[1])
-        elif m := re.fullmatch(r'(?:a )?ladder in the ((?:front|back) (?:left|right)) corner on the (front|back|left|right) wall', p):
-            got['ladder'] = (m[1], m[2])
+        elif m := re.fullmatch(r'(?:a )?ladder in the ((?:front|back) (?:left|right)) corner on the (front|back|left|right) wall( from the first floor)?', p):
+            got['ladder'] = (m[1], m[2]) + (('first floor',) if m[3] else ())
         elif m := re.fullmatch(r'(?:a )?door in the inner corner facing (front|back|left|right)', p):
             got['door'] = ('corner', m[1])
         elif re.fullmatch(r'(?:a )?door double on the ward side|(?:a )?double door on the ward side', p):
@@ -165,17 +170,28 @@ def _railed_parts(src, n, value):
             got['lintel'] = _block(src, n, m[1])
         elif m := re.fullmatch(r'walk doors framed (?:in|with) (.+)', p):
             got['frame'] = _block(src, n, m[1])
-        elif m := re.fullmatch(r'(?:an? )?(\w+) banner on the field face at row (\d+)', p):
-            got['banner'] = (m[1], int(m[2]))
+        elif m := re.fullmatch(r'(?:an? )?(\w+) banner on the (field|front|back|left|right) face at row (\d+)'
+                               r'(?: (left|right) of the middle)?', p):
+            got['banner'] = (m[1], int(m[3])) + ((m[4],) if m[4] else ())
+            if m[2] != 'field':
+                got['banner_face'] = m[2]
         elif m := re.fullmatch(r'(.+?) at the foot', p):
             got['foot_band'] = _block(src, n, m[1])
         elif p == 'lanterns under its corbels capped':
             got['capped'] = True
+        elif m := re.fullmatch(r'(\d+) (left|right|front|back) of the middle', p):
+            got['shift'] = int(m[1]) * (1 if m[2] in ('right', 'back') else -1)
+        elif p == 'solid below the first floor':
+            got['solid_below'] = True
+        elif (m := re.fullmatch(r'(?:an? )?(.+?) band at the top', p)) and m[1] not in ('a', 'the'):
+            got['top_course'] = _block(src, n, m[1])
+        elif m := re.fullmatch(r'(?:a )?torch in the ((?:front|back) (?:left|right)) corner on the (front|back|left|right) wall at row (\d+)', p):
+            got['torch'] = (m[1], m[2], int(m[3]))
         else:
             rest.append(p)
-    if got and 'railed' not in got:
-        _err(src, n, f"'{next(iter(got))}' is a railed tower's: add 'railed on polished diorite corbels', like "
-                     f"'{RAILED_EXAMPLE}'")
+    if got and 'railed' not in got and 'floors_at' not in got and set(got) != {'shift'}:
+        _err(src, n, f"'{next(iter(got))}' is a railed or storeyed tower's (on a wall run): add 'railed on "
+                     f"polished diorite corbels' or 'floors at 7 and 12', like '{RAILED_EXAMPLE}'")
     return got, ', '.join(rest)
 
 

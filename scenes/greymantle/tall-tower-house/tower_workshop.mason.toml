@@ -1,0 +1,148 @@
+# The floor 2 workshop's pictures (python -m blockrender.mason build scenes/greymantle/tall-tower-house/tower_workshop.mason.yaml).
+title = "Tower workshop, floor 2"
+views = ["plan", "cutaway_right", "cutaway_left"]
+exports = []
+
+[files]                        # the pictures' file names on the module page
+plan = "tower_workshop_storage_cozy_plan"
+cutaway_right = "tower_workshop_storage_cozy_cutaway_right"
+cutaway_left = "tower_workshop_storage_cozy_cutaway_left"
+
+[cuts.plan]
+labels = false                 # only the labels below
+camera = "ortho top"
+clip = {y = ["", 1]}          # cut at 2 blocks up
+title = "storage wall and rug (plan, cut at 2 blocks up, the stair strip at the bottom)"
+
+[cuts.cutaway_right]
+labels = false
+camera = "iso front-left"
+clip = {x = [2, ""], y = [-1, 3], z = [4, ""]}   # the left wall, the stair wall and strip off
+away = {x = [2, 2], y = [1, 1], z = [5, 8]}        # the item frames, their barrels cut off
+yaw = 38                       # ESTIMATE (view only): turned a little toward the far wall
+pitch = 24                     # ESTIMATE (view only)
+title = "storage wall and rug: cutaway onto the far and right walls"
+
+[cuts.cutaway_left]
+labels = false
+camera = "iso front-right"
+clip = {x = ["", 5], y = [-1, 3], z = [4, ""]}   # the right wall, the stair wall and strip off
+yaw = 52                       # ESTIMATE (view only): turned a little toward the far wall
+pitch = 24                     # ESTIMATE (view only)
+title = "storage wall and rug: cutaway onto the far and left walls"
+
+# labels, in the file's frame (x from the room's left wall, z from the stair strip's back wall, y from the floor)
+
+[[labels]]
+text = "Cask wall: 12 barrels on their sides"
+at = [1.5, 2.9, 8.5]
+side = "auto"
+views = ["cutaway_left"]
+
+[[labels]]
+text = "Item-frame labels"
+at = [1.95, 1.5, 8]
+side = "auto"
+views = ["plan", "cutaway_left"]
+
+[[labels]]
+text = "Spruce log frame, its post beside the way in"
+at = [1.5, 3.5, 5.5]
+side = "auto"
+views = ["cutaway_left"]
+
+[[labels]]
+text = "Double chest + potted tulip"
+at = [2.5, 0.9, 9.7]
+side = "auto"
+views = ["plan", "cutaway_right", "cutaway_left"]
+
+[[labels]]
+text = "Red + blue wall banners"
+at = [3.5, 3.2, 9.5]
+side = "auto"
+views = ["cutaway_right", "cutaway_left"]
+
+[[labels]]
+text = "Rug: blue border, white centre"
+at = [3.5, 0.1, 6.5]
+side = "auto"
+views = ["plan", "cutaway_right", "cutaway_left"]
+
+[[labels]]
+text = "Carpet runner to the stair (far left)"
+at = [1.4, 0.1, 4.35]
+side = "auto"
+views = ["plan", "cutaway_left"]
+
+[[labels]]
+text = "Double chest + candle, potted cornflower"
+at = [5.5, 0.9, 9.7]
+side = "auto"
+views = ["plan", "cutaway_right", "cutaway_left"]
+
+[[labels]]
+text = "Bookshelves (2) + candle"
+at = [6.5, 1.6, 9.25]
+side = "auto"
+views = ["plan", "cutaway_right"]
+
+[[labels]]
+text = "Loom"
+at = [6.5, 1, 8.5]
+side = "auto"
+views = ["plan", "cutaway_right"]
+
+[[labels]]
+text = "Smithing table"
+at = [6.5, 1, 7.5]
+side = "auto"
+views = ["plan", "cutaway_right"]
+
+[[labels]]
+text = "Crafting table + candle"
+at = [6.5, 1, 6.5]
+side = "auto"
+views = ["plan", "cutaway_right"]
+
+[[labels]]
+text = "Anvil"
+at = [6.5, 0.9, 5.5]
+side = "auto"
+views = ["plan", "cutaway_right"]
+
+[[labels]]
+text = "Two hanging lanterns"
+at = [4.5, 3.5, 7.5]
+side = "auto"
+views = ["cutaway_right", "cutaway_left"]
+
+[[labels]]
+text = "Armour stand, front-right corner"
+at = [6.5, 0.9, 4.5]
+side = "auto"
+views = ["plan", "cutaway_right"]
+
+[[labels]]
+text = "Stair down (to floor 1)"
+at = [5.5, 2, 1.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Stair up (to floor 3)"
+at = [5.5, 2, 2.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Stair landing"
+at = [2, 2, 2]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Way in from the stair, at the far left: keep clear"
+at = [2.5, 0, 3.5]
+side = "left"
+views = ["plan"]

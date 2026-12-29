@@ -1,0 +1,29 @@
+# The path's rough stage: every cell cobblestone, a torch standing on the ground on
+# every cell a lantern post will take; the same cells as the finished path,
+# so an upgrade is a block swap. Drawn only in the path's stage sheets
+# (path.mason.toml's stages and slope_stages); no pictures or 3D files of its own.
+of = "path.mason.yaml"
+title = "Greymantle path, stage 2: cobblestone and torches"
+views = []
+exports = false
+
+[house]
+"path network" = "5 wide, walk 3 wide, rough cobblestone, corner at -15 -12"
+
+[[labels]]
+text = "Walk: cobblestone only"
+at = [10.5, 0, 28.5]
+side = "left"
+views = ["stage_tile"]
+
+[[labels]]
+text = "Edge rows: cobblestone, flush with the walk"
+at = [10.5, 0, 26.5]
+side = "left"
+views = ["stage_tile"]
+
+[[labels]]
+text = "Torch on the ground, on a future post spot"
+at = [25.5, 0.5, 30.5]
+side = "right"
+views = ["stage_tile"]

@@ -1,6 +1,6 @@
-"""The bridge and yard written in Mason (the stone arch bridge and the
-animal pens): each keeps to the Python build
-it mirrors (mason_compare.py builds it, unchanged), and their pictures.
+"""Compare pictures of bridges and yards written in Mason: a long site
+(the stone arch bridge's general-word form, a fixture) front to back, a
+deep one (the pens yard) side by side, another Mason file beside one.
 
     python -m pytest -q tests/test_mason_grounds_bridges.py
 """
@@ -14,52 +14,22 @@ KIT = os.path.join(ROOT, 'scenes', 'greymantle')
 sys.path.insert(0, ROOT)
 sys.path.insert(0, KIT)
 
-import mason_compare as C                               # noqa: E402
 from blockrender.mason import compile_file              # noqa: E402
 from blockrender.mason.load import settings             # noqa: E402
 from blockrender.mason.pictures import compare_view     # noqa: E402
 from blockrender.render import _ruler_step              # noqa: E402
 
-FILES = {                                               # compare function: (file, least share of Mason in the Python)
-    'stone_arch_bridge': ('bridges/stone-arch/stone_arch_bridge.mason', 0.95),
-}
-
-
-TERRAIN = {'grass_block', 'dirt', 'stone', 'water', 'gravel', 'sand', 'dirt_path'}
-RIVER = ('stone_arch_bridge',)          # on a river: the built cells, the banks left out
-
-
-def filled(w, built=False):
-    return {k for k, blk in w.items() if k[1] >= 0 and not (built and blk.name in TERRAIN)}
+FORM = os.path.join(HERE, 'fixtures', 'mason', 'stone_arch_bridge_form.mason')
 
 
 class MasonGroundsAndBridges(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.got = {f: (compile_file(os.path.join(KIT, p)), getattr(C, f)(), least)
-                   for f, (p, least) in FILES.items()}
-
-    def test_the_python_on_the_mason_site(self):
-        for f, (b, py, _) in self.got.items():
-            with self.subTest(f):
-                low = C.RIVERBED if f in RIVER else -1           # a bridge's river down to its bed
-                self.assertTrue(all(0 <= x < b.site.width and 0 <= z < b.site.depth and y >= low
-                                    for (x, y, z), _ in py.items()))
-
-    def test_the_mason_within_the_python(self):
-        for f, (b, py, least) in self.got.items():
-            with self.subTest(f):
-                a, m = filled(py), filled(b.world, built=f in RIVER)
-                self.assertGreater(len(a & m) / len(m), least)
-
     def test_a_long_site_compares_front_to_back(self):
-        path = os.path.join(KIT, FILES['stone_arch_bridge'][0])
-        b, s = self.got['stone_arch_bridge'][0], settings(path)
+        b, s = compile_file(FORM), settings(FORM)
         w, labs = compare_view(b, s, s.title).make()
         zs = [z for (_, _, z), _ in w.items()]
         self.assertGreaterEqual(max(zs), 2 * b.site.depth)            # the Mason bridge behind the Python one
         self.assertLess(max(x for (x, _, _), _ in w.items()), b.site.width)
-        self.assertLess(labs[0].at[0], b.site.width / 4)              # the Python label at its left end
+        self.assertLess(labs[0].at[0], b.site.width / 4)              # the other's label at its left end
 
     def test_a_deep_site_compares_side_by_side(self):
         path = os.path.join(HERE, 'fixtures', 'mason', 'pens_yard.mason')

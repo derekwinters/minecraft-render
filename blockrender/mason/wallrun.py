@@ -72,6 +72,7 @@ class Walk:
     start_side: int | None = None   # on a ring's left and right sides, the first post this many from the front; None: `start`
     post_block: str = ''  # the posts' block (a lantern post's foot in the parapet too); '' : the walls'
     tiers: int = 1        # corbels under the parapet in this many tiers: a second under every other one, on even blocks
+    tier_odd: bool = False   # the second tier on the site's odd blocks
     coping: str = ''      # slabs on the parapet, on each merlon and between them: a block, 'yes' the walls', '' none
     rows: int = 1         # the parapet's rows of wall, under its merlons, rail or coping
     merlons: int | None = None   # merlons on the site's even (0) or odd (1) blocks; None: counted from each corner
@@ -153,6 +154,9 @@ def read_walk(src, n, value):
         if block and not block[1].startswith(('lantern', 'every')):   # 'deepslate brick posts': the posts' block
             walk.post_block = _block(src, n, block[1])
             continue
+        if tier := re.fullmatch(r'(?:the )?second tier on (even|odd) blocks', p):
+            walk.tier_odd = tier[1] == 'odd'            # on the site's odd blocks
+            continue
         tiers = re.fullmatch(r'(?:in )?(\d+) tiers(?: of corbels)?', p)
         if tiers:                                       # 'corbelled on polished diorite, in 2 tiers'
             walk.tiers = int(tiers[1])
@@ -179,6 +183,8 @@ def read_walk(src, n, value):
     if (walk.posts or walk.lanterns) and not walk.top_rail:
         _err(src, n, "the posts stand in the rail on the parapet: add it, like 'walk: parapet, rail on the "
                      "parapet, posts every 5, lantern posts every 10'")
+    if walk.tier_odd and walk.tiers < 2:
+        _err(src, n, "the second tier goes with 2 tiers: write it like 'walk: ..., in 2 tiers, second tier on odd blocks'")
     if walk.tiers > 1 and not walk.corbel:
         _err(src, n, "the tiers are the corbels': write it like 'walk: parapet, corbelled on polished diorite, in 2 tiers'")
     if (walk.post_block or walk.start_side is not None) and not (walk.posts or walk.lanterns):
@@ -264,8 +270,8 @@ def tower_box(box, run, tower, place, fail):
         fail(f"a straight wall run has one side for a tower to stand in: write 'middle', not '{place}'")
     deep = out + t
     if side in ('front', 'back'):
-        return (box.x0 + (box.width - wide) // 2, box.z0 - out if side == 'front' else box.z1 - t + 1, wide, deep)
-    return (box.x0 - out if side == 'left' else box.x1 - t + 1, box.z0 + (box.depth - wide) // 2, deep, wide)
+        return (box.x0 + (box.width - wide) // 2 + tower.shift, box.z0 - out if side == 'front' else box.z1 - t + 1, wide, deep)
+    return (box.x0 - out if side == 'left' else box.x1 - t + 1, box.z0 + (box.depth - wide) // 2 + tower.shift, deep, wide)
 
 
 def lay_out_towers(site, box, run, towers, fail):
@@ -320,8 +326,9 @@ def clear_before(w, box, run, passage, near):
     """Nothing standing out of the field face (a buttress) in front of a passage."""
     from .passage import columns
     a, b = (near + 1, near + 2) if passage.side in ('back', 'right') else (near - 2, near - 1)
+    top = box.height - (2 if passage.below_corbels else 1)   # the corbels' row kept, when said
     for x, z in columns(box, passage, a, b):
-        w.clear(x, 0, z, x, box.height - 1, z)
+        w.clear(x, 0, z, x, top, z)
 
 
 # ------------------------------------------------------------------ building
@@ -355,6 +362,18 @@ def parapet_rail(w, box, ring, y, walk, skip=frozenset()):
             w.put(x, y, z, rail)
 
 
+def _faces_out_any(box, run, tb):
+    """A tower stands out of the wall's outer faces somewhere."""
+    return tb.z0 < box.z0 or (run.ring and (tb.z1 > box.z1 or tb.x0 < box.x0 or tb.x1 > box.x1))
+
+
+def _before(tb, x, z, k):
+    """(x, z) is within k in front of, behind or beside a tower's box (not off its corners)."""
+    along_x = tb.x0 <= x <= tb.x1 and tb.z0 - k <= z <= tb.z1 + k
+    along_z = tb.z0 <= z <= tb.z1 and tb.x0 - k <= x <= tb.x1 + k
+    return along_x or along_z
+
+
 def build_run(w, box, run, walk, towers, roof_block=None, face=None, gap=None, door_block='oak_door'):
     """The wall: solid from the ground to its top row, the foot on the field
     face, its dressing (rampart.py), the walk on top, then each tower: the
@@ -383,6 +402,8 @@ def build_run(w, box, run, walk, towers, roof_block=None, face=None, gap=None, d
         block = walk.corbel_block or box.walls
         stairs = STAIRS_FOR.get(block, block + '_stairs')
         ring, _ = faces(box, run, k)
+        flush = [tb for tb, _ in towers if not _faces_out_any(box, run, tb)]
+        ring = [(x, z) for x, z in ring if not any(_before(tb, x, z, k) for tb in flush)]   # none in front of a flush tower
         for x, z in ring:
             w.fill(x, top + 1, z, x, top + walk.rows, z, box.walls)
             if k and stairs in PALETTE:                 # under it, a corbel facing the wall
@@ -394,7 +415,7 @@ def build_run(w, box, run, walk, towers, roof_block=None, face=None, gap=None, d
         if k and walk.tiers > 1 and stairs in PALETTE:  # a second tier under every other corbel, on even blocks
             for x, z in ring:
                 dx, dz = outward(box, run, x, z)
-                if (x if dz else z) % 2 == 0 and w.get(x, top - 1, z) is None:
+                if (x if dz else z) % 2 == walk.tier_odd and w.get(x, top - 1, z) is None:
                     facing = {(0, -1): '+z', (0, 1): '-z', (-1, 0): '+x', (1, 0): '-x'}[(dx, dz)]
                     w.put(x, top - 1, z, stairs, facing=facing, half='top')
         if face:
@@ -418,7 +439,7 @@ def build_run(w, box, run, walk, towers, roof_block=None, face=None, gap=None, d
     for tb, tower in towers:
         before = dict(w.blocks)
         w.clear(tb.x0, 0, tb.z0, tb.x1, top + 1 + (walk.rows if walk else 1), tb.z1)
-        if tower.railed:
+        if tower.railed or tower.floors_at:
             rail = rail_block(box.walls) if not walk or walk.top_rail in ('', 'wall') else walk.top_rail
             R.railed_tower(w, box, run, tb, tower, walk, box.walls, box.floor, box.upper_floor,
                            face.foundation if face else '', rail, (walk.post_block if walk else '') or box.walls,

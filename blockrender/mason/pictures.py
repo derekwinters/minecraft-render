@@ -252,6 +252,11 @@ def plan(b, s):
     if s.compare:
         out.append(compare_view(b, s, title))
     out = renamed(b, arrange(b, out, {lb['text'] for lb in s.labels}))
+    if s.rulers == 'in game':                         # the rulers in in-game numbers: the placement's offset added
+        off = tuple(s.placement.get('offset', (0, 0, 0)))
+        for v in out:
+            if v.camera[0] == 'ortho':
+                v.options['in_game'] = off
     return out + sheet_views(s, out, title)
 
 
@@ -301,12 +306,18 @@ def site_labels(b):
 BRIEF = re.compile(r', (?:\d|facing |lying |on |going |lit\b)')
 
 
-def brief(labs):
+def brief(labs, keep=()):
     """The labels cut to what each thing is ('things: campfire' for the
     whole line), one per thing, so a plan or cut names what it shows
-    without a column of placings; the full lines are on the standard views."""
+    without a column of placings; the full lines are on the standard views.
+    A text in `keep` (a sidecar's own label) stays as it is written."""
     out, seen = [], set()
     for lb in labs:
+        if lb.text in keep:
+            if lb.text not in seen:
+                seen.add(lb.text)
+                out.append(lb)
+            continue
         if not re.match(r'[\w ]+: ', lb.text):        # the rest of a long label split_long broke
             continue
         text = BRIEF.split(lb.text, 1)[0].rstrip(',')
@@ -319,10 +330,11 @@ def brief(labs):
     return out
 
 
-def ordered(labs, camera):
-    """The labels, cut short (brief), top to bottom as the camera sees their
-    points, each on its side of the picture, so leaders don't cross."""
-    labs = brief(labs)
+def ordered(labs, camera, keep=()):
+    """The labels, cut short (brief; but the texts in `keep`), top to bottom
+    as the camera sees their points, each on its side of the picture, so
+    leaders don't cross."""
+    labs = brief(labs, keep)
     kind, corner = camera
     flat = {'top': (0, 2), 'front': (0, 1), 'back': (0, 1), 'left': (1, 2), 'right': (1, 2)}
     if kind == 'ortho':                               # things one behind another, as one label
@@ -507,29 +519,174 @@ def partition_labels(b, storeys=None):
 def cut_views(b, s, title, only):
     """The sidecar's own cuts ([cuts.<name>]): each its camera and clip,
     the furniture and the yard's things inside the clip labelled, and the
-    sidecar's labels for it. Not in the standard set (ask for each by name)."""
+    sidecar's labels for it. Not in the standard set (ask for each by name).
+    `as_written = true`: only the sidecar's labels for it, word for word and on
+    the sides they name (no captions, no crowd tidying)."""
     out = []
     for name, cut in sorted(s.cuts.items()):
         kind, corner = cut['camera'].split()
         clip = {axis: tuple(None if v == '' else v for v in span) for axis, span in cut.get('clip', {}).items()}
         labs = within(furniture_labels(b) + site_labels(b), clip) if cut.get('labels', True) else []
         opts = {'clip': clip} if clip else {}
-        if cut.get('away'):                           # a box taken away, like a quarter of a tower
-            span = {axis: tuple(None if v == '' else v for v in cut['away'].get(axis, ('', '')))
-                    for axis in 'xyz'}
+        away = cut.get('away') or []                  # a box taken away, like a quarter of a tower (or a list of boxes)
+        for box in ([away] if isinstance(away, dict) else away):
+            span = {axis: tuple(None if v == '' else v for v in box.get(axis, ('', ''))) for axis in 'xyz'}
             inside = lambda v, lo_hi: (lo_hi[0] is None or v >= lo_hi[0]) and (lo_hi[1] is None or v <= lo_hi[1])   # noqa: E731
-            opts['drop'] = {p for p in b.world.blocks if all(inside(v, span[a]) for v, a in zip(p, 'xyz'))}
+            opts['drop'] = opts.get('drop', set()) | {p for p in b.world.blocks
+                                                      if all(inside(v, span[a]) for v, a in zip(p, 'xyz'))}
             labs = [lb for lb in labs if not all(inside(v, span[a]) for v, a in zip(lb.at, 'xyz'))]
+        kept = cut.get('only')                        # inside its box only the blocks named stay (a plan of the hopper lines)
+        if kept:
+            span = {axis: tuple(None if v == '' else v for v in kept.get(axis, ('', ''))) for axis in 'xyz'}
+            keep = {'_'.join(n.split()) for n in kept.get('blocks', [])}
+            opts['drop'] = opts.get('drop', set()) | {
+                p for p, blk in b.world.blocks.items() if blk.name not in keep and all(
+                    (span[a][0] is None or v >= span[a][0]) and (span[a][1] is None or v <= span[a][1])
+                    for v, a in zip(p, 'xyz'))}
         if cut.get('walls_away'):                     # the walls on those sides of the middle taken away
             gone = walls_on(b, cut['walls_away'])
             opts['drop'] = opts.get('drop', set()) | {p for p in b.world.blocks if (p[0], p[2]) in gone}
             labs = [lb for lb in labs if (int(lb.at[0] // 1), int(lb.at[2] // 1)) not in gone]
+        if cut.get('without'):                        # these blocks left out of the view everywhere
+            gone = {'_'.join(n.split()) for n in cut['without']}
+            opts['drop'] = opts.get('drop', set()) | {p for p, blk in b.world.blocks.items() if blk.name in gone}
+        if cut.get('keep') or cut.get('tint'):
+            opts = kept_and_tinted(b.world, cut, clip, opts, (kind, corner))
+        if cut.get('guides'):                         # dashed boxes and lines, in the file's frame (guide_lines)
+            opts['guides'] = guide_lines(cut['guides'])
+        if cut.get('marks') or cut.get('tint'):
+            opts['overlay'] = marks_overlay(cut.get('marks', []), opts.pop('tint_faces', []))
+        if cut.get('note'):                           # a line of words under the title
+            opts['note'] = cut['note'].strip()
         if cut.get('scale'):                          # px per block (default: fit the canvas)
             opts['scale'] = cut['scale']
-        out.append(View(name, (kind, corner), f"{title}: {cut.get('title', name.replace('_', ' '))}",
-                        ordered(only(labs, name, own=True), (kind, corner)), opts,
+        if cut.get('yaw') and kind == 'iso':          # an iso turned off the corner's 45 degrees
+            opts['yaw'] = cut['yaw']
+        if cut.get('pitch') and kind == 'iso':        # an iso looking down more (or less) steeply
+            opts['pitch'] = cut['pitch']
+        if cut.get('style'):                          # the look: {ao = 0.3, sky = 0.7, ...} (render.Style)
+            opts['style'] = Style(**cut['style'])
+        heading = cut.get('title', name.replace('_', ' '))   # '' for none (a view drawn on a sheet)
+        head = f"{title}: {heading}" if heading else ''
+        if cut.get('as_written'):                     # only the sidecar's labels, word for word, on their sides
+            opts['as_written'] = True
+            out.append(View(name, (kind, corner), head, extra_labels(s, name), opts, standard=False, by_name=True))
+            continue
+        out.append(View(name, (kind, corner), head,
+                        ordered(only(labs, name, own=True), (kind, corner),
+                                {lb['text'] for lb in s.labels if name in lb.get('views', ['iso'])}), opts,
                         standard=False, by_name=True))
     return out
+
+
+def _span(box):
+    """A box's {axis: (lo, hi)} with None for an open end."""
+    return {axis: tuple(None if v == '' else v for v in box.get(axis, ('', ''))) for axis in 'xyz'}
+
+
+def _in(p, span):
+    return all((span[a][0] is None or v >= span[a][0]) and (span[a][1] is None or v <= span[a][1])
+               for v, a in zip(p, 'xyz'))
+
+
+TOWARD = {'front': (0, 0, -1), 'back': (0, 0, 1), 'left': (-1, 0, 0), 'right': (1, 0, 0), 'top': (0, 1, 0)}
+TINT = (150, 40, 30, 45)         # the cut faces' tint (a section's)
+
+
+def kept_and_tinted(world, cut, clip, opts, camera):
+    """A cut's `keep` (boxes and blocks never taken away: the clip becomes
+    the blocks it leaves out, less those) and `tint` (an ortho cut's faces
+    where it cuts: each kept block's face toward the camera whose
+    neighbour there the clip or an away box takes away)."""
+    opts = dict(opts)
+    keeps = [(_span(k), {'_'.join(n.split()) for n in k.get('blocks', [])}) for k in cut.get('keep', [])]
+    span = {axis: clip.get(axis, (None, None)) for axis in 'xyz'}
+    aways = [_span(bx) for bx in ([cut['away']] if isinstance(cut.get('away'), dict) else cut.get('away') or [])]
+
+    def kept(p, blk):
+        return any(_in(p, sp) and (not names or blk.name in names) for sp, names in keeps)
+
+    def cut_away(p):
+        return not _in(p, span) or any(_in(p, a) for a in aways)
+    drop = set(opts.get('drop', ()))
+    if keeps:
+        drop |= {p for p in world.blocks if not _in(p, span)}
+        drop = {p for p in drop if not kept(p, world.blocks[p])}
+        opts.pop('clip', None)
+    opts['drop'] = drop
+    if cut.get('tint') and camera[0] == 'ortho':
+        d = TOWARD[camera[1]]
+        faces = []
+        for p, blk in world.blocks.items():
+            n = (p[0] + d[0], p[1] + d[1], p[2] + d[2])
+            if p in drop or not _in(p, span) and not kept(p, blk) or not cut_away(n):
+                continue
+            if n in world.blocks and n not in drop and _in(n, span) and not any(_in(n, a) for a in aways):
+                continue
+            x, y, z = p
+            if d[0]:
+                fx = x + (d[0] > 0)
+                faces.append([(fx, y, z), (fx, y + 1, z), (fx, y + 1, z + 1), (fx, y, z + 1)])
+            elif d[2]:
+                fz = z + (d[2] > 0)
+                faces.append([(x, y, fz), (x + 1, y, fz), (x + 1, y + 1, fz), (x, y + 1, fz)])
+            else:
+                faces.append([(x, y + 1, z), (x + 1, y + 1, z), (x + 1, y + 1, z + 1), (x, y + 1, z + 1)])
+        opts['tint_faces'] = faces
+    return opts
+
+
+def guide_lines(guides):
+    """A cut's guides -> render's dashed lines: a box on a level, a line, a
+    closed outline (tables), or a line as [[x, y, z], [x, y, z], [r, g, b]]."""
+    out = []
+    for g in guides:
+        if not isinstance(g, dict):                   # [from, to, colour]
+            out.append((tuple(g[0]), tuple(g[1]), tuple(g[2])))
+            continue
+        col = tuple(g.get('colour', (200, 60, 40)))
+        if 'box' in g:
+            (x0, x1), (z0, z1), y = g['box']['x'], g['box']['z'], g['y']
+            pts = [(x0, y, z0), (x1 + 1, y, z0), (x1 + 1, y, z1 + 1), (x0, y, z1 + 1)]
+        elif 'points' in g:
+            pts = [tuple(p) for p in g['points']]
+        else:
+            out.append((tuple(g['from']), tuple(g['to']), col))
+            continue
+        out += [(pts[i], pts[(i + 1) % len(pts)], col) for i in range(len(pts))]
+    return out
+
+
+MARK_R = 18                      # px: a mark's disc
+MARK_FONT = 19
+
+
+def marks_overlay(marks, faces):
+    """Draw the tinted cut faces, then each mark: a filled disc with its
+    text, a ring round it if `ringed`."""
+    from PIL import Image, ImageDraw
+    from ..render import font
+
+    def draw(canvas, to_canvas):
+        if faces:
+            lay = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
+            d = ImageDraw.Draw(lay)
+            for quad in faces:
+                d.polygon([to_canvas(p) for p in quad], fill=TINT)
+            canvas.alpha_composite(lay)
+        d = ImageDraw.Draw(canvas)
+        fnt = font(MARK_FONT)
+        for mk in marks:
+            cx, cy = to_canvas(tuple(mk['at']))
+            text = str(mk['text'])
+            rr = MARK_R + (2 if len(text) > 1 else 0)
+            if mk.get('ringed'):
+                d.ellipse((cx - rr - 7, cy - rr - 7, cx + rr + 7, cy + rr + 7), outline=(20, 20, 20), width=4)
+            d.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=tuple(mk.get('colour', (40, 110, 200))),
+                      outline=(255, 255, 255), width=3)
+            tw = d.textlength(text, font=fnt)
+            d.text((cx - tw / 2, cy - 11), text, font=fnt, fill=(255, 255, 255))
+    return draw
 
 
 def walls_on(b, sides):
@@ -547,19 +704,47 @@ def walls_on(b, sides):
 
 def sheet_views(s, views, title):
     """The sidecar's sheets ([sheets.<name>]): views drawn side by side in
-    one picture, each under its caption."""
+    one picture (or one under another, `down = true`), each under its
+    caption. A view named 'other.mason.yaml:cut' is that file's (a variant
+    or another building file in the same folder), drawn from its own
+    world with its own sidecar's cut and labels."""
     out = []
     named = {v.name: v for v in views}
     for name, sh in sorted(s.sheets.items()):
-        missing = [v for v in sh['views'] if v not in named]
-        if missing:
-            raise MasonError(f"{s.path}: the sheet {name!r} names no view {missing[0]!r}: make it a cut "
-                             f"([cuts.{missing[0]}])")
-        parts = [named[v] for v in sh['views']]
+        parts = []
+        for ref in sh['views']:
+            if ':' in ref:
+                parts.append(other_view(s, name, *ref.split(':', 1)))
+                continue
+            if ref not in named:
+                raise MasonError(f"{s.path}: the sheet {name!r} names no view {ref!r}: make it a cut "
+                                 f"([cuts.{ref}])")
+            parts.append(named[ref])
         out.append(View(name, ('sheet', ''), f"{title}: {sh.get('title', name.replace('_', ' '))}",
-                        options={'parts': parts, 'captions': sh.get('captions', [v.title for v in parts])},
+                        options={'parts': parts, 'captions': sh.get('captions', [v.title for v in parts]),
+                                 'down': bool(sh.get('down')), 'columns': sh.get('columns'),
+                                 'notes': sh.get('notes'), 'subtitle': sh.get('subtitle'),
+                                 'footer': sh.get('footer', [])},
                         standard=False, by_name=True))
     return out
+
+
+def other_view(s, sheet, file, view):
+    """The view `view` of the building file `file` (beside s.path), for a
+    sheet: a View that draws that file's world."""
+    from .load import settings
+    path = os.path.join(os.path.dirname(s.path), file)
+    if not os.path.isfile(path):
+        raise MasonError(f"{s.path}: the sheet {sheet!r} names {file!r}, which isn't beside it")
+    ob, os_ = load(path), settings(path)
+    os_.sheets = {}                                   # its own sheets aren't drawn here
+    got = {v.name: v for v in plan(ob, os_)}
+    if view not in got:
+        raise MasonError(f"{s.path}: the sheet {sheet!r} names no view {view!r} of {file}: make it a cut "
+                         f"([cuts.{view}]) in its sidecar")
+    v = got[view]
+    world, labs = v.make() if v.make else (ob.world, v.labels)
+    return replace(v, make=lambda: (world, labs))
 
 
 SHEET_PANEL = 1300               # px: each view's height on a sheet
@@ -575,23 +760,109 @@ def draw_sheet(b, v, path):
     tiles = os.path.join(os.path.dirname(path), '_' + os.path.splitext(os.path.basename(path))[0])
     os.makedirs(tiles, exist_ok=True)
     ims = []
-    for part in v.options['parts']:
-        p = os.path.join(tiles, part.name + '.png')
+    for i, part in enumerate(v.options['parts'], 1):
+        p = os.path.join(tiles, f'{i}_{part.name}.png')
         draw(b, part, p)
         ims.append(Image.open(p).convert('RGB'))
-    k = SHEET_PANEL / max(im.height for im in ims)    # one factor: the views keep one scale
-    ims = [im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS) for im in ims]
-    width = sum(im.width for im in ims) + SHEET_GAP * (len(ims) + 1)
-    height = SHEET_PANEL + SHEET_CAPTION + 2 * SHEET_GAP + SHEET_HEAD
+    if v.options.get('columns'):
+        return grid_sheet(v, ims, path)
+    if v.options.get('down'):                         # one under another, each as wide as the widest
+        k = SHEET_PANEL * 2 / max(im.width for im in ims)
+        ims = [im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS) for im in ims]
+        width = max(im.width for im in ims) + 2 * SHEET_GAP
+        height = SHEET_HEAD + sum(im.height + SHEET_CAPTION + SHEET_GAP for im in ims) + 2 * SHEET_GAP
+    else:
+        k = SHEET_PANEL / max(im.height for im in ims)    # one factor: the views keep one scale
+        ims = [im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS) for im in ims]
+        width = sum(im.width for im in ims) + SHEET_GAP * (len(ims) + 1)
+        height = SHEET_PANEL + SHEET_CAPTION + 2 * SHEET_GAP + SHEET_HEAD
+    probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))  # wide enough for its title
+    width = max(width, int(probe.textlength(v.title, font=font(40))) + 2 * SHEET_GAP)
+    sub = SHEET_NOTE if v.options.get('subtitle') else 0   # a line under the title
+    img = Image.new('RGB', (width, height + sub), BG)
+    d = ImageDraw.Draw(img)
+    d.text((SHEET_GAP, SHEET_GAP), v.title, font=font(40), fill=INK)
+    if sub:
+        d.text((SHEET_GAP, SHEET_GAP + SHEET_HEAD), v.options['subtitle'], font=font(24, bold=False), fill=(70, 70, 70))
+    x, y = SHEET_GAP, SHEET_GAP + SHEET_HEAD + sub
+    for im, caption in zip(ims, v.options['captions']):
+        d.text((x + 10, y + 10), caption, font=font(34), fill=INK)
+        img.paste(im, (x, y + SHEET_CAPTION))
+        if v.options.get('down'):
+            y += im.height + SHEET_CAPTION + SHEET_GAP
+        else:
+            x += im.width + SHEET_GAP
+    img.save(path)
+
+
+SHEET_NOTE, SHEET_LINE = 40, 46   # px: a note's band under a view, a footer line's
+
+
+def trimmed(im, bg, pad=SHEET_GAP):
+    """A view cut to what it draws (its blocks, rulers, labels and title)
+    and `pad` round it: a grid's cells hold no empty canvas."""
+    from PIL import Image, ImageChops
+    box = ImageChops.difference(im, Image.new('RGB', im.size, bg)).getbbox()
+    if not box:
+        return im
+    x0, y0, x1, y1 = box
+    return im.crop((max(0, x0 - pad), max(0, y0 - pad), min(im.width, x1 + pad), min(im.height, y1 + pad)))
+
+
+def grid_sheet(v, ims, path):
+    """A sheet's views in a grid of `columns`, each at its own scale in a
+    cell as big as the biggest view, its caption over it and its note
+    under it; the subtitle under the title and the footer's lines in a box
+    at the bottom (a line starting with spaces in plain type)."""
+    from PIL import Image, ImageDraw
+    from ..render import BG, INK, font
+    o = v.options
+    ncol = o['columns']
+    ims = [trimmed(im, BG) for im in ims]
+    notes = o.get('notes') or [''] * len(ims)
+    cw, ch = max(im.width for im in ims), max(im.height for im in ims)
+    rows = (len(ims) + ncol - 1) // ncol
+    head = SHEET_GAP + SHEET_HEAD + (SHEET_NOTE if o.get('subtitle') else 0)
+    nf = font(22, bold=False)
+    probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+
+    def wrap(text):                                   # a note's lines, each no wider than a cell
+        lines, cur = [], ''
+        for word in text.split():
+            if cur and probe.textlength(cur + ' ' + word, font=nf) > cw - 20:
+                lines.append(cur)
+                cur = word
+            else:
+                cur = (cur + ' ' + word).strip()
+        return lines + ([cur] if cur else [])
+    wrapped = [wrap(n) for n in notes]
+    note_h = 12 + 28 * max(len(w_) for w_ in wrapped) if any(notes) else 0
+    cell_h = SHEET_CAPTION + ch + note_h
+    foot = SHEET_LINE * len(o['footer']) + 40 if o['footer'] else 0
+    width = ncol * cw + (ncol + 1) * SHEET_GAP
+    width = max(width, int(probe.textlength(v.title, font=font(40))) + 2 * SHEET_GAP)
+    height = head + rows * (cell_h + SHEET_GAP) + foot + SHEET_GAP
     img = Image.new('RGB', (width, height), BG)
     d = ImageDraw.Draw(img)
     d.text((SHEET_GAP, SHEET_GAP), v.title, font=font(40), fill=INK)
-    x = SHEET_GAP
-    for im, caption in zip(ims, v.options['captions']):
-        y = SHEET_GAP + SHEET_HEAD
+    if o.get('subtitle'):
+        d.text((SHEET_GAP, SHEET_GAP + SHEET_HEAD), o['subtitle'], font=font(24, bold=False), fill=(70, 70, 70))
+    for i, (im, caption, note) in enumerate(zip(ims, o['captions'], wrapped)):
+        r, c = divmod(i, ncol)
+        x = SHEET_GAP + c * (cw + SHEET_GAP)
+        y = head + r * (cell_h + SHEET_GAP)
         d.text((x + 10, y + 10), caption, font=font(34), fill=INK)
-        img.paste(im, (x, y + SHEET_CAPTION))
-        x += im.width + SHEET_GAP
+        img.paste(im, (x + (cw - im.width) // 2, y + SHEET_CAPTION))
+        for k, line in enumerate(note):
+            tw = d.textlength(line, font=nf)
+            d.text((x + (cw - tw) / 2, y + SHEET_CAPTION + ch + 8 + 28 * k), line, font=nf, fill=(60, 60, 60))
+    if o['footer']:
+        y = head + rows * (cell_h + SHEET_GAP)
+        d.rounded_rectangle((SHEET_GAP, y, width - SHEET_GAP, y + foot - 10), radius=14, fill=(255, 255, 255),
+                            outline=(190, 186, 178), width=2)
+        for i, t in enumerate(o['footer']):
+            d.text((SHEET_GAP + 24, y + 20 + SHEET_LINE * i), t, font=font(26, bold=not t.startswith('   ')),
+                   fill=(40, 40, 40))
     img.save(path)
 
 
@@ -934,19 +1205,30 @@ def draw(b, v, path, layout=None):
         return draw_sheet(b, v, path)
     world, labs = v.make() if v.make else (b.world, v.labels)
     tidied = any(lb.free for lb in labs)              # a standard view tidy.py arranged
-    if not tidied:                                    # the others keep their sides unless leaders cross
+    as_written = v.options.get('as_written')          # a cut's labels kept on the sides written
+    if not tidied and not as_written:                 # the others keep their sides unless leaders cross
         labs = [replace(lb, free=True) for lb in labs]
     kind, corner = v.camera
     opts = dict(v.options)
     if opts.get('drop'):                              # blocks a cut would leave floating (cut_strays)
         world = without(world, opts.pop('drop'))
     opts.pop('drop', None)
+    opts.pop('as_written', None)
+    yaw, pitch = opts.pop('yaw', None), opts.pop('pitch', None)
     if kind == 'iso':
-        cam, opts['style'] = iso(corner), Style(ao=0.3)
+        turn = dict(({'yaw': yaw} if yaw else {}), **({'pitch': pitch} if pitch else {}))
+        cam = iso(corner, **turn)
+        opts.setdefault('style', Style(ao=0.3))   # a cut's own style, if it gives one
     else:
         cam, opts['ruler'], opts['grid'] = ortho(corner), True, True
-    render(world, cam, path, title=v.title, labels=labs, min_long_side=long_side(world, v, labs), layout=layout,
-           refine=True if tidied else 'crossings', **opts)
+        off = opts.pop('in_game', None)
+        if off:                                       # each ruler's axis, its number the in-game one
+            from ..render import _axis
+            ha, va = _axis(cam.right)[0], _axis(-cam.down)[0]
+            opts['ruler_hmap'], opts['ruler_vmap'] = (lambda n: n + off[ha]), (lambda n: n + off[va])
+    opts.pop('in_game', None)
+    render(world, cam, path, title=v.title or None, labels=labs, min_long_side=long_side(world, v, labs), layout=layout,
+           refine=True if tidied else False if as_written else 'crossings', **opts)
 
 
 WIDE = 48                        # blocks across past which a picture grows with the build
