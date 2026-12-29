@@ -162,21 +162,21 @@ reads the hand-written pages, and fails with one line per problem:
 - C3. A `[[render]]` group whose scenes are all Mason building files shows
   one building, so it must be a `[[module]]`.
 - C4. Every Mason building file a manifest uses (in a `scene` or a `mason`
-  key) is shown on a module page under *Mason source*.
+  key) is shown on a module page under *Mason source*. A Mason file no
+  manifest uses is not on the site and is not checked: the partial Mason
+  forms of modules still built in Python stay in the repository for the
+  Mason work, but the site shows each module once, as it is now.
 - C5. A hand-written page shows renders only when it is on the check's list
   (`RENDER_PAGES`: the Mason examples, getting started and the Mason
   overview), and each render it shows is one its group declares, as a link
   to that group's page:
   `[![Step 113](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.png){ loading=lazy .no-lightbox }](../styles/examples/mason-step113-yaml/index.md)`.
 
-Two named exceptions, in `blockrender/tools/site_check.py`:
-
-- `EXCLUDED_STYLES`: the dwarven style may be redone, so the check skips it
-  for now.
-- `COMPARISONS`: the greymantle whole-style render groups that compare a
-  module still built in Python with its partial Mason form (`*-mason`),
-  kept until it is decided whether the site keeps them; remove an entry
-  when its group goes or its module moves to Mason.
+One named exception, `EXCLUDED_STYLES` in `blockrender/tools/site_check.py`:
+the dwarven style may be redone, so the check skips it for now. C3 has no
+exceptions, so a side-by-side "X in Mason" comparison group (a module
+built in Python beside its partial Mason form) can't come back: the site
+shows the current state of each build, not the steps that got it there.
 
 ## Hand-written pages
 

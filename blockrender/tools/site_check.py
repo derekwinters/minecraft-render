@@ -13,10 +13,12 @@ with one line per problem otherwise. Specification: docs/tools/site-pages.md,
 - C2. Every style and city page has only its own sections, in order.
 - C3. A building is a module: a `[[render]]` group whose scenes are all Mason
   building files presents one building, so it must be a `[[module]]` (and get
-  the module page), unless it is listed in COMPARISONS.
+  the module page). No exceptions: the site shows each building once, as it is
+  now, so a side-by-side "X in Mason" comparison group can't come back.
 - C4. Every Mason building file a manifest uses (a `scene` or a `mason` key) is
-  shown on a module page, under *Mason source*, unless it belongs to a group in
-  COMPARISONS.
+  shown on a module page, under *Mason source*. A Mason file no manifest uses
+  (a partial Mason form of a module still built in Python, kept for the Mason
+  work) is not on the site, so it is not checked.
 - C5. A hand-written page shows renders only when it is in RENDER_PAGES, and each
   render it shows is one its group declares, inside a link to that group's page
   (its module page; for a `[[render]]` group, its style or city page).
@@ -37,19 +39,6 @@ EXCLUDED_STYLES = {
     # The dwarven style may be redone (stated by the user): no hand work on it or
     # its pages for now, so the check leaves it alone until it is.
     'dwarven': 'may be redone; left out of the consistency check for now',
-}
-
-# Whole-style render groups allowed to show one Mason building outside a module
-# page: the side-by-side comparisons of a module still built in Python with its
-# partial Mason form so far. Kept until it is decided whether the site keeps
-# them (it shows only current designs); remove an entry when its group goes or
-# its module switches to Mason.
-COMPARISONS = {
-    ('greymantle', g) for g in (
-        'stonemason-mason', 'logging-hut-mason', 'tall-tower-house-mason',
-        'enchanting-tower-mason', 'keep-mason', 'mini-gate-mason',
-        'stone-arch-bridge-mason', 'animal-pens-mason', 'path-mason',
-        'gate-court-mason', 'cliff-dock-mason')
 }
 
 # Hand-written pages (relative to docs/) that may show renders; each render must
@@ -125,14 +114,10 @@ def check(root=None, docs=None):
         for g in b.groups:
             files = [s.path for s in g.scenes if s.path.endswith(B.MASON_ENDINGS)]
             files += list(g.mason) + [p for v in g.variants for p in v.mason]
-            compared = (b.slug, g.id) in COMPARISONS
             where = f'{b.path}: {g.kind} {g.id}'
-            if (g.kind == 'render' and g.scenes and len(files) == len(g.scenes)
-                    and not compared):                                       # C3
+            if g.kind == 'render' and g.scenes and len(files) == len(g.scenes):   # C3
                 problems.append((where, 'shows one Mason building as a whole-style render: '
                                         'make it a [[module]] so it gets the module page'))
-            if compared:
-                continue
             for f in files:                                                  # C4
                 if f not in shown and not (g.kind == 'render' and len(files) == len(g.scenes)):
                     problems.append((where, f'{f} builds it but no module page shows it '
