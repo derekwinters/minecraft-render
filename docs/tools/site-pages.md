@@ -49,6 +49,7 @@ The `site` command takes the same values as `--root` and `--renders`.
     | `styles/<style>/index.md` | Style page |
     | `styles/<style>/<module>/index.md` | Module page |
     | `styles/<path in index.json>` | Every image and export the pages use, copied (never linked) |
+    | `styles/<style>/<module>/source/<file>` | Each Mason building file a module page shows (S6), copied from the repository |
 
     Every page is an `index.md`, so a page's images sit next to it and the
     relative paths work with and without `use_directory_urls`.
@@ -56,18 +57,22 @@ The `site` command takes the same values as `--root` and `--renders`.
 - S4. **Navigation.** Styles > *Style title* > one entry per module, in
   manifest order. The Styles index is the section's index page, and each
   style page is its style section's index page (`navigation.indexes`).
-- S5. **Style page.** Title, summary, the hero render, the style's
-  README prose (`readme`, default `README.md`), a wide gallery per
+- S5. **Style page.** Title, summary, the hero render, a wide gallery per
   whole-style render (`[[render]]`, under *Whole-style render(s)*; the
-  heading is left out when the style has none) with captions, and a card
+  heading is left out when the style has none) with captions, a card
   grid of the modules (hero, title, summary, variant count) linking to the
-  module pages.
+  module pages under *Modules*, then the style's README prose (`readme`,
+  default `README.md`) under *Notes*, its headings moved one level down,
+  as on a module page. A city page is the same with *Layouts* for its
+  renders (S13). These are the only H2 sections of a style or city page,
+  in that order.
 - S6. **Module page.** Every module page has the same sections in the same
   order, specified in [Module page layout](module-page.md): title and
   summary, hero, Views, Plans, Sections and cutaways, Layer-by-layer build
   (the images sorted by their kind), Variants (one tab per variant),
-  Downloads, 3D viewer, Notes (the module's `readme`) and the provenance
-  footer. A section with nothing to show keeps its heading and says
+  Downloads, 3D viewer, Mason source (the module's Mason building file,
+  read from the repository and copied beside the page under `source/`),
+  Notes (the module's `readme`) and the provenance footer. A section with nothing to show keeps its heading and says
   *Not yet available: ...* in one line. The viewer goes where its export
   is: a module-level viewer under the `## 3D viewer` heading, a variant's
   viewer inside that variant's tab under a **3D viewer (layer by layer)**
@@ -132,6 +137,47 @@ The `site` command takes the same values as `--root` and `--renders`.
     generated, so the Cities nav entry in `mkdocs.yml` resolves in a build
     with no cities (the test fixture has one, `fixture-town`).
 
+## Page templates
+
+Every page that shows renders comes from one of two generated templates,
+so the site shows every build the same way:
+
+| Template | Pages | What it is for | Sections |
+|---|---|---|---|
+| Module page | `styles/<style>/<module>/`, `cities/<city>/<module>/` | One building or structure (`[[module]]`): every greymantle and Palespire building, each Mason ladder step, ... | [Module page layout](module-page.md): Views, Plans, Sections and cutaways, Layer-by-layer build, Variants, Downloads, 3D viewer, Mason source, Notes |
+| Style or city page | `styles/<style>/`, `cities/<city>/` | What is not one building: ward layouts and site plans (*Layouts*), whole-style renders such as the blocks demo, and the card grid of the modules | S5: *Layouts* or *Whole-style render(s)*, *Modules*, *Notes* |
+
+A building is always a `[[module]]`: a `[[render]]` group is for a view of
+several buildings or of no building (a layout, a site plan, a demo sheet).
+Hand-written pages show renders only by linking to these pages (below).
+
+## Consistency check
+
+`python -m blockrender.tools site-check` (CI: the *Style manifests* job)
+needs no renders: it reads the manifests, generates the pages in memory and
+reads the hand-written pages, and fails with one line per problem:
+
+- C1. Every module page has the module page's sections, in order.
+- C2. Every style and city page has only the sections of S5, in order.
+- C3. A `[[render]]` group whose scenes are all Mason building files shows
+  one building, so it must be a `[[module]]`.
+- C4. Every Mason building file a manifest uses (in a `scene` or a `mason`
+  key) is shown on a module page under *Mason source*. A Mason file no
+  manifest uses is not on the site and is not checked: the partial Mason
+  forms of modules still built in Python stay in the repository for the
+  Mason work, but the site shows each module once, as it is now.
+- C5. A hand-written page shows renders only when it is on the check's list
+  (`RENDER_PAGES`: the Mason examples, getting started and the Mason
+  overview), and each render it shows is one its group declares, as a link
+  to that group's page:
+  `[![Step 113](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.png){ loading=lazy .no-lightbox }](../styles/examples/mason-step113-yaml/index.md)`.
+
+One named exception, `EXCLUDED_STYLES` in `blockrender/tools/site_check.py`:
+the dwarven style may be redone, so the check skips it for now. C3 has no
+exceptions, so a side-by-side "X in Mason" comparison group (a module
+built in Python beside its partial Mason form) can't come back: the site
+shows the current state of each build, not the steps that got it there.
+
 ## Hand-written pages
 
 The site has five tabs: **Home**, **Styles** and **Cities** (generated, as
@@ -143,9 +189,10 @@ page, are hand-written Markdown listed in the `nav:` of `mkdocs.yml`:
 | Mason | `mason/index.md` (overview), `mason/getting-started.md`, the language reference `tools/mason.md`, `mason/examples.md` and the greymantle inventory `tools/mason-greymantle-inventory.md`. The reference and the inventory keep their `tools/` paths, which code, manifests, themes and tests name, but sit in the Mason tab. |
 | Tools | `tools/index.md` and the other `tools/*.md` pages |
 
-A hand-written page may show a render the generated pages copy into the
-site, by its docs path relative to the page:
-`![Step 113](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.png)`
+A hand-written page on the check's list (C5) may show a render the
+generated pages copy into the site, by its docs path relative to the page,
+as a link to its group's page:
+`[![Step 113](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.png){ .no-lightbox }](../styles/examples/mason-step113-yaml/index.md)`
 (the copies sit at `styles/<style>/<group>/<file>` and
 `cities/<city>/<group>/<file>`, S3 and S13; add `{ loading=lazy }` on a
 page with many). In a build with no renders (pull request CI without

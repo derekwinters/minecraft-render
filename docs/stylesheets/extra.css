@@ -12,6 +12,12 @@
  *
  *   Add "mr-gallery--wide" for fewer, larger columns (full renders).
  *
+ * Mason source (a module page's building file, scrolls when long):
+ *
+ *   ``` { .yaml .mr-source title="scenes/greymantle/tavern/tavern.mason.yaml" }
+ *   ...
+ *   ```
+ *
  * Module cards:
  *
  *   <div class="mr-cards" markdown>
@@ -193,6 +199,15 @@
   width: 100%;
   height: min(70vh, 36rem);
   border: 0;
+}
+
+/* a module's Mason building file, shown whole: a long file scrolls in its block */
+.md-typeset .mr-source {
+  margin: 1em 0 0.5em;
+}
+
+.md-typeset .mr-source pre > code {
+  max-height: min(70vh, 36rem);
 }
 
 .md-typeset .mr-provenance {
