@@ -271,7 +271,7 @@ OVER_NOT = ('raised', 'sunk', 'cellar', 'wing', 'door', 'passage', 'frontispiece
             'open to')   # what a building over others can't have so far (over.py)
 
 
-YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'trees', 'things', 'flowers', 'garden',
+YARD_WORDS = ('yard', 'plots', 'pens', 'paths', 'fountain', 'stores', 'lantern posts', 'stakes', 'trees', 'things', 'flowers', 'garden',
               'dock')   # what stands in a yard (a dock: on its water)
 
 
@@ -294,7 +294,8 @@ def _yard_parts(src, facts, b, looks):
     """The plots, pens and paths in the yard (plots.py), on ground no
     building or fence stands on."""
     got = {word: facts[word][1] for word in ('plots', 'pens', 'paths') if word in facts}
-    things = [(k, facts[k][1]) for k in facts if _one(k) in ('fountain', 'stores', 'lantern posts', 'trees', 'garden')]
+    things = [(k, facts[k][1]) for k in facts if _one(k) in ('fountain', 'stores', 'lantern posts', 'stakes', 'trees',
+                                                             'garden')]
     if getattr(b, 'yard', None) and b.yard.worn:                        # its trodden patches, round what stands
         wear(b.world, b.site, b.yard, level)
     if not got and not things and 'dock' not in facts:
@@ -352,6 +353,8 @@ def _yard_parts(src, facts, b, looks):
             on_ground(w, site, lambda w: PL.build_tree(w, thing, keep_out(key, walked)))
         elif word == 'garden':
             on_ground(w, site, lambda w: PL.build_garden(w, thing, keep_out(key, walked)))
+        elif word == 'stakes':
+            on_ground(w, site, lambda w: PL.build_stakes(w, thing, keep_out(key, walked)))
         else:                                           # a lantern post may stand on a path's paving
             on_ground(w, site, lambda w: PL.build_lanterns(w, thing, keep_out(key, walked - set(b.paths.cells)
                                                                               if b.paths else walked)))

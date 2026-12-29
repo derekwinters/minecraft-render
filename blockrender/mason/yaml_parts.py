@@ -655,6 +655,7 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
     'fountain': [WIDE, DEEP, LEFT, FRONT, COPING, P('floor', '{t} floor'), BLOCK],
     'stores': [WIDE, DEEP, LEFT, FRONT, P('stacked', 'stacked {n} high'), P('rows', 'rows {each}'), P('goods', '{t}', '{each}')],
     'lantern posts': [P('left', 'at {ns} from left'), P('front', 'at {ns} from front'), P('high', '{n} high'), BLOCK],
+    'stakes': [P('square', '{from=n} to {to=n}'), P('posts', '{block=t} posts {high=n} high'), P('marks', '{t} marks')],
     'plots': [WIDE, DEEP, LEFT, FRONT, P('path every', 'a path every {n} plots'),
               P('cane water', 'water both sides of the cane'), P('crops[]', '{t}')],
     'pens': [WIDE, P('deep', '{n} deep', '{ns} deep'), LEFT, FRONT, P('gates', 'gates on the {t}')],

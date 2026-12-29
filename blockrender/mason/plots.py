@@ -49,6 +49,12 @@ chequerboard (`stacked 2 high` for two rows); a site may say `stores:`
 more than once. `lantern posts: at 3 and 12 from left, at 5 and 12 from
 front` stands a lantern post at every pair of those places, as the
 paths' posts are (`1 high` for a shorter post).
+
+`stakes: 2 to 13, oak fence posts 2 high, dirt path marks` stakes out a
+plot left for later on the square from 2 to 13 (from the site's left and
+front, both ways): a post of that block, that many rows, at each of its
+corners, and on its edge a mark of that block in the ground's row on
+every other block (where x + z is even), the corners too.
 """
 import re
 from dataclasses import dataclass, field
@@ -81,6 +87,7 @@ FROM = r'(\d+)(?: blocks?)? from (?:the )?(left|front)(?: edge)?'
 FOUNTAIN = 'fountain: 4 wide, 4 deep, 10 from left, 6 from front'
 STORES = 'stores: 2 wide, 3 deep, 2 from left, 8 from front, barrels and hay'
 LANTERNS = 'lantern posts: at 3 and 12 from left, at 5 and 12 from front'
+STAKES = 'stakes: 2 to 13, oak fence posts 2 high, dirt path marks'
 TREES = 'trees: oak, 6 from left, 17 from front, seed 3'
 TREE_KINDS = {'oak': ('oak_log', 'oak_leaves', 0), 'birch': ('birch_log', 'birch_leaves', 1)}   # log, leaves, taller
 STORE_NAMES = {'hay': 'hay_block', 'hay bales': 'hay_block', 'hay bale': 'hay_block', 'bales': 'hay_block',
@@ -166,6 +173,17 @@ class Lanterns:
     block: str = POST_BLOCK
     cells: list = field(default_factory=list)   # (x, z) of each, set when built
     high: int = 0         # the posts' height; 0: POST_ROWS
+
+
+@dataclass
+class Stakes:
+    """A plot staked out for later: posts at the square's corners, marks on every other block of its edge."""
+    lo: int               # the square from lo to hi, from the site's left and front
+    hi: int
+    post: str             # the posts' block
+    high: int             # the posts' rows
+    mark: str             # the marks' block, in the ground's row
+    cells: list = field(default_factory=list)   # (x, z) of each post, set when built
 
 
 @dataclass
@@ -532,6 +550,23 @@ def read_lanterns(src, n, value):
     return Lanterns(got['left'], got['front'], block, high=high)
 
 
+def read_stakes(src, n, value):
+    """'2 to 13, oak fence posts 2 high, dirt path marks' -> Stakes."""
+    got = {}
+    for p in _phrases(value):
+        if m := re.fullmatch(r'(?:from )?(\d+) to (\d+)', p):
+            got['lo'], got['hi'] = sorted((int(m[1]), int(m[2])))
+        elif m := re.fullmatch(r'(.+?) posts? (\d+) (?:high|tall)', p):
+            got['post'], got['high'] = _block(src, n, m[1]), int(m[2])
+        elif m := re.fullmatch(r'(.+?) marks?', p):
+            got['mark'] = _block(src, n, m[1])
+        else:
+            _err(src, n, f"'{p}': say the square, the posts and the marks, like '{STAKES}'")
+    if len(got) < 5:
+        _err(src, n, f"say the square, the posts and the marks, like '{STAKES}'")
+    return Stakes(**got)
+
+
 def read_trees(src, n, value):
     """'oak, 6 from left, 17 from front, seed 3' -> Tree."""
     at, seed, kind = {}, 1, 'oak'
@@ -635,6 +670,21 @@ def build_lanterns(w, la, keep_out):
             w.fill(x, 0, z, x, rows - 1, z, la.block)
             w.put(x, rows, z, 'lantern')
             la.cells.append((x, z))
+
+
+def build_stakes(w, st, keep_out):
+    """The marks on every other block of the square's edge (x + z even) in
+    the ground's row, then a post at each corner."""
+    lo, hi = st.lo, st.hi
+    for x in range(lo, hi + 1):
+        for z in range(lo, hi + 1):
+            if (x in (lo, hi) or z in (lo, hi)) and (x + z) % 2 == 0:
+                w.put(x, -1, z, st.mark)
+    for x in (lo, hi):
+        for z in (lo, hi):
+            keep_out(x, z)
+            w.fill(x, 0, z, x, st.high - 1, z, st.post)
+            st.cells.append((x, z))
 
 
 def build_plots(w, plots, path_block, keep_out):
