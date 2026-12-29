@@ -1,0 +1,75 @@
+# The Palespire stonemason: a low workshop with its eaves to the street and
+# an open front, two pointed arches on a middle pier opening the work bay
+# with a stonecutter (the villager job block) just inside each; a half-pitch
+# deepslate brick roof, the lowest of the three workshops. To its right a
+# stone yard on gravel behind a low stone brick wall: stacks of stone, stone
+# bricks, cobblestone and cobbled deepslate, partly cut blocks (slabs and
+# stairs) and a spruce gantry crane whose hoist chain holds a block of
+# stone bricks over the yard. A villager workplace (USER: "Maybe
+# villagers"): each stonecutter is a mason's job site; the rest of the
+# interior stays plain (a few blocks being worked) and can change.
+# Places are counted from the hall's front-left corner, y 0 the floor
+# course (the walking surface inside y 1, the grass y -1).
+# Sources: USER = stated by the user, ESTIMATE = proposed here.
+theme: palespire
+site: 2x1 chunks                      # ESTIMATE: the workshop and its yard side by side
+
+buildings:
+  - name: house
+    at: {left: 4, front: 3}           # the workshop's front-left corner on the site, the yard to its right
+    workshop hall:
+      wide: 11                        # ESTIMATE (USER: compact halls, roughly 7 x 9 to 11 x 13)
+      deep: 9                         # ESTIMATE
+      walls: 5                        # USER (tower hall): 4 rows of air and the ceiling on row 5
+      pilasters: {wide: 2, at: every corner}   # ESTIMATE
+      corbels: {every: 2, along: front and back}   # ESTIMATE: under the eaves
+      ridge: along the front          # ESTIMATE: the eaves over the open front
+      roof: half-pitch                # ESTIMATE: a stair lip then slabs (ridge y 8.5), the lowest roof of the three
+      eaves: 1                        # ESTIMATE
+      weathered: {row: 1, seed: 11}   # ESTIMATE: moss and cracks at the foot and the first stone row only
+    hall opening:
+      # two pointed arches, 3 wide, on a middle pier (u 5): the open work bay, full width y 1-3, head y 4 (ESTIMATE)
+      - {wall: front, at: 2 to 4, rows: 1 to 3, frame: ring, step: yes}
+      - {wall: front, at: 6 to 8, rows: 1 to 3, frame: ring, step: yes}
+      - {wall: left, at: [2, 6], rows: 2 to 4}       # ESTIMATE: open slits in each gable wall, 3 tall (no glass)
+      - {wall: right, at: [2, 6], rows: 2 to 4}
+      - {wall: back, at: [2, 8], rows: 2 to 4}       # ESTIMATE: slits either side of the back door
+      - {wall: back, at: [5], rows: 1 to 2, door: yes}   # ESTIMATE: a door in the middle of the back wall
+    hall blocks:
+      - stonecutter at 3 1 2, axis x              # ESTIMATE: a stonecutter just inside each arch
+      - stonecutter at 7 1 2, axis x
+      # ESTIMATE: blocks being worked inside (set before the weathering, which reaches the stone among them)
+      - stone brick slab at 4 1 2, half bottom
+      - stone stairs at 6 1 2, facing back
+      - stone bricks at 1 1 6 to 1 1 7
+      - stone at 2 1 7
+      - cobbled deepslate at 9 1 7
+      - smooth stone at 9 1 6
+    stone yard:
+      across: 12 to 20                # ESTIMATE: 9 wide beside the workshop's right pilaster
+      back: -1 to 8                   # ESTIMATE: from the workshop's front pilaster line to its back
+      floor: gravel
+      wall: {block: stone brick wall, high: 1}   # ESTIMATE: low, on the yard's right and back, open to the street
+    gantry crane:
+      across: 16                      # ESTIMATE: the two posts on the yard's middle line ...
+      posts: 1 and 7                  # ESTIMATE: ... at the front and back of the yard
+      beam: 7                         # ESTIMATE: posts y 0-6, the beam (a spruce log along z) on y 7, over the eaves
+      hoist: {at: 4, load: stone bricks, row: 2}   # ESTIMATE: from the beam's middle, the chain y 3-6
+      wood: spruce
+    # the yard's stock, set after the weathering so it stays clean (ESTIMATE, from the yard's front-left)
+    blocks:
+      - stone at 12 0 0 to 13 1 1                 # raw stone, 2 x 2 x 2
+      - stone bricks at 12 0 3 to 13 0 5          # cut stone bricks, 2 x 3, one high ...
+      - stone bricks at 12 0 3 to 13 1 4          # ... and a second course on part
+      - cobblestone at 18 0 0 to 19 0 1
+      - cobblestone at 19 0 0 to 19 1 0
+      - cobbled deepslate at 18 0 5 to 19 0 7     # 2 x 3
+      - cobbled deepslate at 19 0 6 to 19 1 7
+      - smooth stone at 12 0 7 to 13 0 7          # smooth stone blanks
+      - stone at 15 0 -1 to 15 0 0                # blocks by the street, waiting for the hoist
+      - stone bricks at 17 0 -1 to 18 0 -1
+      - stone brick slab at 14 0 0 to 14 0 1, half bottom   # partly cut blocks
+      - stone stairs at 13 0 6, facing left
+      - polished deepslate slab at 18 0 3, half bottom
+      - stone stairs at 12 0 2, facing back
+      - stone bricks at 16 0 4                    # the block waiting under the hoist

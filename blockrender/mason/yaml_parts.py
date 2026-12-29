@@ -830,3 +830,7 @@ def example(word, key=None, parts=None):
         return '{' + ', '.join(f'{q.key}: {_sample(q.alts[0])}' for q in p.group[:1]) + '}'
     return ' or '.join(f"'{key}: {'yes or no' if a.fixed == 'yes' else _sample(a)}' (on a Mason line, "
                        f"'{a.template}')" for a in p.alts)
+
+
+from .workshop_hall import parts as _workshop_hall_parts   # noqa: E402  (the workshop hall words, workshop_hall.py)
+PARTS.update(_workshop_hall_parts())

@@ -1,0 +1,237 @@
+# The stonemason's pictures and 3D files
+# (python -m blockrender.mason build scenes/palespire/workshops/stonemason.mason.yaml);
+# workshop_street.py stamps the same file into the street.
+name = "palespire_stonemason"
+title = "Palespire stonemason"
+views = ["iso", "iso_back", "front", "cutaway"]
+exports = ["litematic", "nbt", "html"]
+
+# GROUND_Y 64 (ESTIMATE: no site given yet): the hall's own frame, the site's corner at X -4, Z -3
+[placement]
+offset = [-4, 64, -3]
+ground = false
+folder = "palespire_stonemason_3d"
+note = """
+The Palespire stonemason: an 11 x 9 workshop with two open pointed arches, a half-pitch roof
+(ridge y 8.5), two stonecutters (mason), and a stone yard to its right with stacks and a spruce
+gantry crane to y 7. Sizes are proposals (ESTIMATE). No site is given yet: x and z are the
+workshop's own frame (its front-left corner at X 0, Z 0) and its floor course stands on a default
+ground at Y 64; the yard's gravel floor is at Y 63, in place of the ground. The front faces north."""
+
+[cuts.iso]
+labels = false                 # only the labels below
+camera = "iso front-left"
+scale = 44                     # ESTIMATE (view only): px per block
+title = "from the front-left"
+
+[cuts.iso_back]
+labels = false                 # only the labels below
+camera = "iso back-right"
+title = "from the back-right: the yard's low wall closes its right side and back"
+
+[cuts.front]
+labels = false                 # only the labels below
+camera = "ortho front"
+clip = {x = [2, 25]}           # the workshop and its yard, not the rest of the plot's grass
+scale = 60                     # ESTIMATE (view only): px per block
+title = "front elevation (the yard on the right)"
+
+[cuts.cutaway]
+labels = false                 # only the labels below
+camera = "iso front-left"
+clip = {y = ["", 2]}
+title = "cutaway, everything above y 2 taken off: the work bay, its stonecutters and the yard"
+
+# labels (the site's frame: x and z the hall's plus 4 and 3, y from the floor course)
+
+[[labels]]
+text = "Roof: a half pitch of deepslate brick slabs (ridge y 8.5)"
+at = [7.5, 7.6, 5.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Corner pilaster: stone bricks"
+at = [3, 2.5, 2]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Slits: open, in the gable walls"
+at = [4, 3, 9.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Corbel table: stone brick stairs under the eaves"
+at = [5.5, 5.5, 2]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Work bay: two pointed arches on a pier, open"
+at = [7.5, 4, 3]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Stonecutters: the mason's job block, one in each arch"
+at = [11.5, 1.56, 5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Gantry crane: spruce posts, knee braces and beam"
+at = [20.5, 8, 6.5]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Hoist chain: holding a block of stone bricks"
+at = [20.5, 3.5, 7]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Partly cut blocks: slabs and stairs"
+at = [18.5, 0.5, 3]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Stock: raw stone"
+at = [19.5, 1, 2]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Stock: stone bricks"
+at = [21.5, 1, 2]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Stone yard: on gravel"
+at = [21.5, 0, 5.5]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Stock: cobblestone"
+at = [23.5, 2, 3]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Stock: cobbled deepslate"
+at = [23.5, 2, 10]
+side = "left"
+views = ["iso_back"]
+
+[[labels]]
+text = "Yard wall: low, stone brick wall"
+at = [24.5, 1, 6.5]
+side = "left"
+views = ["iso_back"]
+
+[[labels]]
+text = "Stock: smooth stone blanks"
+at = [16.5, 1, 10.5]
+side = "left"
+views = ["iso_back"]
+
+[[labels]]
+text = "Back door: spruce"
+at = [9.5, 1.5, 12]
+side = "right"
+views = ["iso_back"]
+
+[[labels]]
+text = "Right gable: open slits"
+at = [15, 3, 9.5]
+side = "right"
+views = ["iso_back"]
+
+[[labels]]
+text = "Ridge: y 8.5"
+at = [8.5, 8.5, 3]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Eaves: on y 6"
+at = [4.5, 6.5, 2]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Arch: the full width to y 3, its pointed head y 4"
+at = [7.5, 4.5, 3]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Step: up to the floor"
+at = [6.5, 0.5, 2]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Crane beam: on y 7"
+at = [20.5, 7.5, 4]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Front crane post: the hoist hangs behind it"
+at = [20.5, 3.5, 4]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Yard stacks: stone and cobblestone"
+at = [23.5, 1.5, 3]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Middle pier: stone bricks"
+at = [9.5, 2.5, 3]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Stonecutters: the job blocks"
+at = [7.5, 1.6, 5.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Blocks being worked: stone, stone bricks, slabs"
+at = [6.5, 2, 10.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Floor: spruce"
+at = [10.5, 1, 9.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Back door: spruce"
+at = [9.5, 1.5, 11]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Crane posts: spruce logs"
+at = [20.5, 3, 10.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Stacks: in the yard"
+at = [16.5, 2, 7]
+side = "right"
+views = ["cutaway"]
