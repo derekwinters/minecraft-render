@@ -144,9 +144,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Stonemason**
 
-    ![Stonemason in Mason](../styles/greymantle/stonemason-mason/stonemason_mason_iso.png){ loading=lazy }
+    ![Stonemason in Mason](../styles/greymantle/stonemason/stonemason_spec_iso.png){ loading=lazy }
 
-    A 12 x 12 workshop with a steep gable over a vault under the whole plot.
+    A 12 x 12 stone workshop with a steep gable and a furnace bank, over a golem storage vault under the whole plot. The module itself.
 
     `scenes/greymantle/stonemason/stonemason.mason.yaml`
 
@@ -264,11 +264,11 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Animal pens**
 
-    ![Animal pens in Mason](../styles/greymantle/animal-pens-mason/animal_pens_mason_iso.png){ loading=lazy }
+    ![Animal pens in Mason](../styles/greymantle/animal-pens/animal_pen_iso_gate.png){ loading=lazy }
 
-    A yard on its own with three pens and paths.
+    Chicken, sheep and cow pens behind a gated fence, each with a double-gate airlock off the keeper's spur, a raised coop, pergolas and troughs. The module itself.
 
-    `scenes/greymantle/animal_pens.mason.yaml`
+    `scenes/greymantle/animal-pens/animal_pens.mason.yaml`
 
 -   **Gate court**
 

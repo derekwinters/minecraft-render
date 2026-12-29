@@ -20,23 +20,6 @@ hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
 
 [[render]]
-id = "stonemason-mason"
-title = "Stonemason in Mason (the eleventh greymantle module in the Mason language)"
-scene = "stonemason/stonemason.mason"
-outputs = [
-  { glob = "out/stonemason_mason_iso.png", caption = "The Mason stonemason; each label a caption from its line of stonemason.mason" },
-  { glob = "out/stonemason_mason_front.png", caption = "Front elevation with rulers: the workshop over the vault's deepslate ring on the plot's edge" },
-  { glob = "out/stonemason_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/stonemason_mason_compare.png", caption = "The Python stonemason (left) and the same form written in Mason, stonemason.mason (right): the 12 x 12 workshop of weathered stone on a cobblestone foot, polished diorite quoins, the 2-wide door, windows, the steep slate gable along x with eaves at the front and back only, over a deepslate vault under the whole plot; no golem storage, furnace bank, door surround, lintels or stair yet" },
-]
-exports = [
-  { glob = "out/stonemason_mason_3d/stonemason_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/stonemason_mason_3d/stonemason_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/stonemason_mason_3d/stonemason_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/stonemason_mason_3d/stonemason_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "logging-hut-mason"
 title = "Logging hut in Mason (the twelfth greymantle module in the Mason language)"
 scene = "logging-hut/logging_hut.mason"
@@ -102,22 +85,6 @@ exports = [
   { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason.litematic", caption = "Litematica schematic" },
   { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason*.nbt", caption = "Structure-block file" },
   { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "animal-pens-mason"
-title = "Animal pens in Mason (a yard on its own with three pens and paths)"
-scene = "animal_pens.mason"
-outputs = [
-  { glob = "out/animal_pens_mason_compare.png", caption = "The Python animal pens, option A, without the animals (left), and the same yard written in Mason, animal_pens.mason (right): grass inside a gravel lane, an oak fence along the front and right with a gate 2 wide, a dirt path across the front and down the left, the chicken, sheep and cow pens 9 wide one behind the other, each gate in its left fence; no coop, pergolas, airlock gates, service spot, troughs or lantern posts" },
-  { glob = "out/animal_pens_mason_iso.png", caption = "The Mason animal pens; each label a caption from its line of animal_pens.mason" },
-  { glob = "out/animal_pens_mason_front.png", caption = "Front elevation with rulers: the front fence and its gate" },
-]
-exports = [
-  { glob = "out/animal_pens_mason_3d/animal_pens_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/animal_pens_mason_3d/animal_pens_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/animal_pens_mason_3d/animal_pens_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/animal_pens_mason_3d/animal_pens_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
@@ -337,8 +304,8 @@ exports = [
 [[module]]
 id = "stonemason"
 title = "Stonemason"
-summary = "A 12 x 12 stonemason's workshop over a golem storage vault that fills the plot, on the front-east corner plot (3, 0) (moved from (2, 1), Dec 2026)."
-scene = ["stonemason_spec.py", { path = "module_export.py", args = ["stonemason"] }]
+summary = "A 12 x 12 stonemason's workshop over a golem storage vault that fills the plot, on the front-east corner plot (3, 0), written in Mason (stonemason/stonemason.mason.yaml)."
+scene = ["stonemason/stonemason.mason.yaml", "ward_scene.py"]
 outputs = [
   { glob = "out/stonemason_spec_iso.png", caption = "The workshop over its plot, door (north) side" },
   { glob = "out/stonemason_spec_iso_back.png", caption = "From the back (south), the lane to the lava house" },
@@ -468,8 +435,8 @@ exports = [
 [[module]]
 id = "animal-pens"
 title = "Animal pens"
-summary = "Chicken, sheep and cow pens with airlock gates and a raised coop on the west column, plots (0, 1) to (0, 3)."
-scene = ["animal_pen_scene.py", { path = "animal_pen_export.py", args = ["--copy-to", ""] }]
+summary = "Chicken, sheep and cow pens with airlock gates and a raised coop on the west column, plots (0, 1) to (0, 3), written in Mason (animal-pens/animal_pens.mason.yaml)."
+scene = ["animal-pens/animal_pens.mason.yaml", "ward_scene.py"]
 outputs = [
   { glob = "out/animal_pen_iso_gate.png", caption = "From the gate (north) side" },
   { glob = "out/animal_pen_iso_back.png", caption = "From the back (south) side" },

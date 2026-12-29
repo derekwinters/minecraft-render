@@ -1,0 +1,11 @@
+# A yard of pens written with the general words (a yard's fence and gate,
+# paths, pens one behind the other with their gates): a regression file for
+# those words' tests, and a deep site for the side-by-side compare. The
+# animal pens themselves are written with the animal pens words
+# (scenes/greymantle/animal-pens/animal_pens.mason.yaml); this file lays
+# their outer form without the coop, pergolas, airlocks, troughs, service
+# spot or lanterns, in the plot's frame, y 0 the walking level.
+site: 1x3 chunks                       # the 1 x 3 plot, 16 x 48 (plot_box 0..15, 0..47)
+yard: grass, gravel lane 2 wide, oak fence along the front and right, gate 2 wide, 7 from left   # BORDER 2; FENCE_N_Z 2, FENCE_E_X 13; the gate lx 7..8
+paths: 2 wide, dirt path, across 2 from front, back 2 from left   # the entry lane and the west spur (dirt path)
+pens: 9 wide, 7, 11 and 19 deep, 3 from left, 5 from front, gates on the left   # pens lx 4..12: chicken lz 6..12, sheep 14..24, cow 26..44; FIRST_RING 5; gates at lx 3
