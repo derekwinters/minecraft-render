@@ -296,25 +296,25 @@ each in `scenes/palespire/workshops/`:
 
 <div class="grid cards" markdown>
 
--   **Glassmaker**
+-   **[Glassmaker](../styles/palespire/glassmaker/index.md)**
 
-    ![Palespire glassmaker in Mason](../styles/palespire/glassmaker/palespire_glassmaker_iso.png){ loading=lazy }
+    [![Glassmaker](../styles/palespire/glassmaker/palespire_glassmaker_iso.png){ loading=lazy .no-lightbox }](../styles/palespire/glassmaker/index.md)
 
     A stone hall with its gable to the street, a stained glass portal, lancets and quatrefoil, and two kilns smoking up their stacks. The module itself.
 
     `scenes/palespire/workshops/glassmaker.mason.yaml`
 
--   **Brewery**
+-   **[Brewery](../styles/palespire/brewery/index.md)**
 
-    ![Palespire brewery in Mason](../styles/palespire/brewery/palespire_brewery_iso.png){ loading=lazy }
+    [![Brewery](../styles/palespire/brewery/palespire_brewery_iso.png){ loading=lazy .no-lightbox }](../styles/palespire/brewery/index.md)
 
     A brewhouse hall with a round two-storey tower on its corner under a cone spire, a campfire smoking up its flue. The module itself.
 
     `scenes/palespire/workshops/brewery.mason.yaml`
 
--   **Stonemason**
+-   **[Stonemason](../styles/palespire/stonemason/index.md)**
 
-    ![Palespire stonemason in Mason](../styles/palespire/stonemason/palespire_stonemason_iso.png){ loading=lazy }
+    [![Stonemason](../styles/palespire/stonemason/palespire_stonemason_iso.png){ loading=lazy .no-lightbox }](../styles/palespire/stonemason/index.md)
 
     An open work bay of two pointed arches under a half-pitch roof, beside a stone yard with stacks and a gantry crane. The module itself.
 
