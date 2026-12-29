@@ -50,7 +50,7 @@ buildings:
       sides: blue
       middle: yellow
       top: red
-    kilns:
+    wall kilns:
       against: left                   # ESTIMATE: clear of the corner pilasters
       at: [2, 6]                      # ESTIMATE: the kilns' middles, from the front
       wide: 3                         # ESTIMATE: 3 x 3 bodies, standing out 3 from the wall

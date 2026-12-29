@@ -289,7 +289,7 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 </div>
 
 The Palespire workshops are written in Mason too, with the workshop hall
-words (`workshop hall:`, `hall opening:`, `kilns:`, `round tower:`,
+words (`workshop hall:`, `hall opening:`, `wall kilns:`, `round tower:`,
 `stone yard:`, `gantry crane:`; [the reference](../tools/mason.md#how-a-workshop-hall-is-built)),
 each in `scenes/palespire/workshops/`:
 

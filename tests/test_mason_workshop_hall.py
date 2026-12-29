@@ -230,7 +230,7 @@ class Words(unittest.TestCase):
 
     def test_off_the_site_is_refused(self):
         with self.assertRaises(MasonError) as cm:
-            compile_text(HALL + 'kilns: against the left wall, at 3, 9 wide\n', 'h.mason', WORKSHOPS)
+            compile_text(HALL + 'wall kilns: against the left wall, at 3, 9 wide\n', 'h.mason', WORKSHOPS)
         self.assertIn('run off the site', str(cm.exception))
 
     def test_a_word_it_does_not_take(self):

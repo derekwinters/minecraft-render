@@ -9,7 +9,7 @@ smoking spire, a stone yard and its gantry crane.
     hall opening: front, at 4 to 6, rows 1 to 3, ring frame, sidelights blue then red, door
     hall opening: right, at 2 and 4 and 6, rows 1 to 4, stained glass green then yellow then red
     quatrefoil: front, centred at 5 8, orange bottom, blue sides, yellow middle, red top
-    kilns: against the left wall, at 2 and 6, 3 wide, bodies 3 rows tall, mouths at row 1, stacks to row 10
+    wall kilns: against the left wall, at 2 and 6, 3 wide, bodies 3 rows tall, mouths at row 1, stacks to row 10
     round tower: 7 across, centred at 0 0, walls to row 11, upper floor on row 5, ...
     stone yard: across 12 to 20, back -1 to 8, gravel floor, stone brick wall 1 high
     gantry crane: across 16, posts at 1 and 7, beam on row 7, hoist at 4 holding stone bricks on row 2
@@ -50,7 +50,7 @@ outside; `step` sets the step across the whole opening (an open doorway or
 arch). The lines are cut in order, before the roof.
 
 `quatrefoil:` sets stained glass in a gable wall, a plus of 5 cells
-centred at (across, row). `kilns:` stand against a side wall, one centred
+centred at (across, row). `wall kilns:` stand against a side wall, one centred
 at each place along it (from the front): a square body of their block (3
 wide by default) from y 0, `bodies 3 rows tall`, a domed shoulder of its
 stairs over it and a stack of four arms round an open 1 x 1 flue to
@@ -93,14 +93,14 @@ from ..world import World, disc as round_cells, ring as round_ring
 from .blocks import read_blocks, set_blocks
 from .reading import _block, _err
 
-WORDS = ('theme', 'site', 'at', 'workshop hall', 'hall opening', 'quatrefoil', 'kilns', 'round tower',
+WORDS = ('theme', 'site', 'at', 'workshop hall', 'hall opening', 'quatrefoil', 'wall kilns', 'round tower',
          'stone yard', 'gantry crane', 'hall blocks', 'blocks')
 REPEATED = ('hall opening', 'hall blocks')
 HALL = ('workshop hall: 11 wide, 9 deep, walls 5 tall, pilasters 2 wide at every corner, '
         'corbels every 2 along the left and right, ridge front to back, 45-degree roof')
 OPENING = 'hall opening: front, at 4 to 6, rows 1 to 3, ring frame, door'
 QUATREFOIL = 'quatrefoil: front, centred at 5 8, orange bottom, blue sides, yellow middle, red top'
-KILNS = 'kilns: against the left wall, at 2 and 6, 3 wide, bodies 3 rows tall, mouths at row 1, stacks to row 10'
+KILNS = 'wall kilns: against the left wall, at 2 and 6, 3 wide, bodies 3 rows tall, mouths at row 1, stacks to row 10'
 TOWER = 'round tower: 7 across, centred at 0 0, walls to row 11, upper floor on row 5'
 YARD = 'stone yard: across 12 to 20, back -1 to 8, gravel floor, stone brick wall 1 high'
 CRANE = 'gantry crane: across 16, posts at 1 and 7, beam on row 7, hoist at 4 holding stone bricks on row 2'
@@ -380,7 +380,7 @@ def parts():
                          P('head glass', 'head glass {then}'), flag(('door',)), flag(('step',))],
         'quatrefoil': [P('wall', '{~front|back|left|right}'), P('centred at', 'centred at {~\\d+ \\d+}'),
                        P('bottom', '{t} bottom'), P('sides', '{t} sides'), P('middle', '{t} middle'), P('top', '{t} top')],
-        'kilns': [P('against', 'against the {~left|right} wall'), P('at', 'at {each}'), WIDE,
+        'wall kilns': [P('against', 'against the {~left|right} wall'), P('at', 'at {each}'), WIDE,
                   P('bodies', 'bodies {n} rows tall'), P('mouths', 'mouths at row {n}'),
                   P('stacks', 'stacks to row {n}'), P('smoke', 'smoke {n} puffs'), BLOCK],
         'round tower': [P('across', '{n} across'), P('centred at', 'centred at {~-?\\d+ -?\\d+}'),
@@ -399,7 +399,7 @@ def parts():
 
 
 WORD_READERS = {'workshop hall': read_hall, 'hall opening': read_opening, 'quatrefoil': read_quatrefoil,
-                'kilns': read_kilns, 'round tower': read_tower, 'stone yard': read_yard,
+                'wall kilns': read_kilns, 'round tower': read_tower, 'stone yard': read_yard,
                 'gantry crane': read_crane, 'hall blocks': read_blocks}
 
 
@@ -721,7 +721,7 @@ def build(src, n, got, theme):
     floor = floor[0] if isinstance(floor, tuple) else floor
     door = theme.get('door') or 'spruce_door'
     door = door if door.endswith('_door') else door + '_door'
-    kilns = got.get('kilns')
+    kilns = got.get('wall kilns')
     R = dict(wall=walls[0], base=walls[1] or walls[0], frame=theme.get('trim') or walls[1] or walls[0],
              corbel=stairs, foot_stairs=stairs, wall_stairs=form(src, n, walls[0], 'stairs'),
              floor=floor, ceiling=floor, door=door, roof=roof, roof_stairs=roof_stairs,

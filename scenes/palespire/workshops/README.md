@@ -26,7 +26,7 @@ python -m blockrender scenes/palespire/workshops/workshop_street.py
 
 | File | What it holds |
 |---|---|
-| `glassmaker.mason.yaml`, `brewery.mason.yaml`, `stonemason.mason.yaml` | one building each, written with the workshop hall words (`workshop hall:`, `hall opening:`, `quatrefoil:`, `kilns:`, `round tower:`, `stone yard:`, `gantry crane:`, `hall blocks:`; docs/tools/mason.md, "How a workshop hall is built"), every size on its line with its source |
+| `glassmaker.mason.yaml`, `brewery.mason.yaml`, `stonemason.mason.yaml` | one building each, written with the workshop hall words (`workshop hall:`, `hall opening:`, `quatrefoil:`, `wall kilns:`, `round tower:`, `stone yard:`, `gantry crane:`, `hall blocks:`; docs/tools/mason.md, "How a workshop hall is built"), every size on its line with its source |
 | `glassmaker.mason.toml`, `brewery.mason.toml`, `stonemason.mason.toml` | each building's sidecar: its four pictures (cuts and labels) and its 3D files' folder and placement |
 | `workshop_street.py` | the street: the three files stamped beside a castle tower, and its two pictures |
 
@@ -79,9 +79,9 @@ with its yard and crane.
 | `quatrefoil:` | a 5-cell cross of coloured glass in the gable, y 7-9 | ESTIMATE |
 | `hall opening:` right, back, left | three lancets down the right side, two at the back, one on the left between the kilns | ESTIMATE |
 | `hall opening:` back, `at: [5]`, `door` | a spruce door in the middle of the back | ESTIMATE |
-| `kilns:` `at`, `wide`, `bodies` | two 3 x 3 stone brick kilns against the left wall (z 1-3 and 5-7, x -3..-1), body y 0-2, a domed shoulder of stairs on y 3 | ESTIMATE |
-| `kilns:` `mouths` | a lit blast furnace in the middle of each outer face, y 1 (a subtle glow) | ESTIMATE |
-| `kilns:` `stacks` | stack y 4-10: four stone brick arms (a plus in plan) round an open 1 x 1 flue that runs straight up from the campfire in the kiln body to the open top | ESTIMATE |
+| `wall kilns:` `at`, `wide`, `bodies` | two 3 x 3 stone brick kilns against the left wall (z 1-3 and 5-7, x -3..-1), body y 0-2, a domed shoulder of stairs on y 3 | ESTIMATE |
+| `wall kilns:` `mouths` | a lit blast furnace in the middle of each outer face, y 1 (a subtle glow) | ESTIMATE |
+| `wall kilns:` `stacks` | stack y 4-10: four stone brick arms (a plus in plan) round an open 1 x 1 flue that runs straight up from the campfire in the kiln body to the open top | ESTIMATE |
 | `hall blocks:` furnaces | a working furnace inside behind each kiln | ESTIMATE |
 | `hall blocks:` lectern | the librarian's lectern at x 4, z 5, facing the front, the free block in front of it (z 4) reached from the front door | ESTIMATE |
 
