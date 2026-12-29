@@ -116,6 +116,28 @@ class Vault:
     turn: str = 'as drawn'
     slots: tuple = CV.RECOMMENDED
     hatch: str = ''
+    core: str = 'corner'
+    golems: tuple = None         # the slots that get a golem: all when None
+    own: object = None           # CV.Own for a core of its own
+    coppers: list = field(default_factory=list)   # CV.Copper fitted afterwards
+
+    def more(self):
+        """placed()'s keywords beyond the turn, corner and slots."""
+        return dict(core=self.core if self.own is None else 'corner', golems=self.golems,
+                    coppers=tuple(self.coppers), own=self.own)
+
+
+@dataclass
+class Plot:
+    fill: tuple = None           # (from row, to row): natural stone under every vault's chunk, where empty
+
+
+@dataclass
+class Stamp:
+    file: str = ''
+    at: tuple = (0, 0, 0)
+    mirrored: bool = False
+    rows: int = None             # only the file's rows from this one up
 
 
 @dataclass
@@ -235,22 +257,103 @@ def _roof_block(h, kind):
     return h.roof.removesuffix('s') + '_' + kind
 
 
+_RUN = re.compile(rf'([A-Za-z]+) ([+-][xz]) from ({N}) ({N}) to ({N}) ({N})')
+_COPPER = re.compile(rf'(?:(?P<slot>\d+)|(?P<name>[A-Za-z]+) at (?P<at>{N} {N}) facing (?P<face>[+-][xz]) '
+                     rf'golem at (?P<golem>{N} {N}))(?: line (?P<line>{P3}(?: then {P3})*))?'
+                     rf'(?: barrel at (?P<barrel>{P3}))?')
+CORE_NAMES = tuple(CV.CORES) + ('own',)
+
+
 def read_chunk_vault(src, n, value):
     v = Vault()
     put = lambda **kw: v.__dict__.update(kw)           # noqa: E731
     ex = 'chunk vault: corner at -2 -2, turned swap, slots 1 3 5 13'
+    own = CV.Own()
+
+    def run(g):
+        m = _RUN.fullmatch(g[1])
+        if not m:
+            _err(src, n, f"'run {g[1]}': write a chest run like 'run W +x from 2 4 to 2 11' (its bay, the "
+                         "way its chests face, its first and last cell)")
+        own.runs.append((m[1].upper(), m[2], (int(m[3]), int(m[4])), (int(m[5]), int(m[6]))))
+
+    def copper(g):
+        m = _COPPER.fullmatch(g[1])
+        if not m:
+            _err(src, n, f"'copper {g[1]}': write a copper chest like 'copper 3 line 9 -1 13 barrel at 9 0 13' "
+                         "(a standard slot) or 'copper E at 11 8 facing +x golem at 12 8 line 9 -1 10 then "
+                         "11 -1 10 barrel at 9 0 10'")
+        if m['slot'] and int(m['slot']) not in CV.SLOTS:
+            _err(src, n, f"the standard vault has slots 1 to 13, not {m['slot']}")
+        v.coppers.append(CV.Copper(name=(m['name'] or '').upper(), slot=int(m['slot'] or 0),
+                                   at=_ints(m['at']) if m['at'] else None, face=m['face'] or '',
+                                   golem=_ints(m['golem']) if m['golem'] else None,
+                                   line=_then(m['line']) if m['line'] else (),
+                                   barrel=_ints(m['barrel']) if m['barrel'] else None))
+
+    def oput(**kw):
+        own.__dict__.update(kw)
+        put(own=own)
     _read(src, n, value, 'a chunk vault', [
         (rf'corner at ({N}) ({N})', lambda g: put(corner=(int(g[1]), int(g[2])))),
         (r'turned (.+)', lambda g: put(turn=g[1])),
         (r'slots ((?:\d+ ?)+)', lambda g: put(slots=_ints(g[1]))),
+        (r'no slots', lambda g: put(slots=())),
+        (r'golems at ((?:\d+ ?)+)', lambda g: put(golems=_ints(g[1]))),
         (r'hatch (.+)', lambda g: put(hatch=_block(src, n, g[1]))),
+        (r'core (.+)', lambda g: put(core=g[1])),
+        (rf'own stair from ({N} {N}) to ({N} {N})', lambda g: oput(stair=(_ints(g[1]), _ints(g[2])))),
+        (rf'stair top at row ({N})', lambda g: oput(top=int(g[1]))),
+        (r'headroom (\d+)', lambda g: oput(headroom=int(g[1]))),
+        (rf'landing at ({N} {N}(?: then {N} {N})*)', lambda g: oput(landing=_then(g[1]))),
+        (rf'door at ({N} {N}) facing ([+-][xz])', lambda g: oput(door=(_ints(g[1]), g[2]))),
+        (rf'arches at ({N} {N}(?: then {N} {N})*)', lambda g: oput(arches=_then(g[1]))),
+        (rf'approach at ({N} {N})', lambda g: oput(approach=_ints(g[1]))),
+        (rf'solid at ({N} {N}(?: then {N} {N})*)', lambda g: oput(solid=_then(g[1]))),
+        (rf'pillars at ({N} {N}(?: then {N} {N})*)', lambda g: oput(pillars=_then(g[1]))),
+        (rf'building floor from ({N}) ({N}) to ({N}) ({N})',
+         lambda g: oput(floor=(int(g[1]), int(g[3]), int(g[2]), int(g[4])))),
+        (r'run (.+)', run),
+        (r'copper (.+)', copper),
     ], ex)
     if v.turn not in CV.TURNS:
         _err(src, n, f"a chunk vault turns one of {', '.join(CV.TURNS)}, not '{v.turn}'")
-    bad = [s for s in v.slots if s not in CV.SLOTS]
+    if v.core not in CORE_NAMES:
+        _err(src, n, f"a chunk vault's core is one of {', '.join(CORE_NAMES)}, not '{v.core}'")
+    if (v.core == 'own') != (v.own is not None):
+        _err(src, n, "a core of its own ('core own') says its stair, landing, door, arches, runs and pillars "
+                     "('own stair from 10 4 to 10 10, landing at 10 2 then 10 3, door at 9 3 facing -x, ...'), "
+                     "and only it does")
+    if v.own is not None and not (own.stair and own.door and own.runs):
+        _err(src, n, "a core of its own needs its stair ('own stair from 10 4 to 10 10'), its door ('door at "
+                     "9 3 facing -x') and its chest runs ('run W +x from 2 4 to 2 11')")
+    bad = [s for s in v.slots + (v.golems or ()) if s not in CV.SLOTS]
     if bad:
         _err(src, n, f'the standard vault has slots 1 to 13, not {bad[0]}')
     return v
+
+
+def read_vault_plot(src, n, value):
+    p = Plot()
+    _read(src, n, value, 'a vault plot', [
+        (r'bare', lambda g: None),
+        (rf'stone fill from row ({N}) to ({N})', lambda g: p.__dict__.update(fill=(int(g[1]), int(g[2])))),
+    ], 'vault plot: stone fill from row -9 to -11')
+    return p
+
+
+def read_stamp(src, n, value):
+    s = Stamp()
+    ex = 'stamp: cottage.mason.yaml, at 0 0 0, mirrored, rows from -1'
+    _read(src, n, value, 'a stamp', [
+        (r'([A-Za-z0-9_./-]+\.(?:mason(?:\.yaml)?|variant\.toml))', lambda g: s.__dict__.update(file=g[1])),
+        (rf'at ({P3})', lambda g: s.__dict__.update(at=_ints(g[1]))),
+        (r'mirrored', lambda g: s.__dict__.update(mirrored=True)),
+        (rf'rows from ({N})', lambda g: s.__dict__.update(rows=int(g[1]))),
+    ], ex)
+    if not s.file:
+        _err(src, n, f"say the Mason file stamped and where its corner goes, like '{ex}'")
+    return s
 
 
 def read_vault_ground(src, n, value):
@@ -492,7 +595,7 @@ def build(h, vaults, ground, doors, windows, gable, stacks_things, feeds):
     in the order written."""
     w = World()
     under = set()
-    placed = [CV.placed(v.turn, v.corner, v.slots) for v in vaults]
+    placed = [CV.placed(v.turn, v.corner, v.slots, **v.more()) for v in vaults]
     ms = [m for _, m in placed]
     cells = [(x, z) for m in ms for x in range(m['chunk'][0], m['chunk'][1] + 1)
              for z in range(m['chunk'][2], m['chunk'][3] + 1)]
@@ -569,3 +672,78 @@ def build(h, vaults, ground, doors, windows, gable, stacks_things, feeds):
             if b.name == h.walls:
                 w.put(x, y, z, _pick(h.weathered, (x, y + h.level, z), h.salt), **b.props)
     return w, dict(vaults=ms, sealed=list(dict.fromkeys(sealed)), under=sorted(under), feeds=out)
+
+
+# ================================================================= a vault plot
+PLOT_WORDS = ('theme', 'site', 'vault plot', 'chunk vault', 'vault ground', 'stamp', 'house things')
+
+
+def stamped_rows(s, folder):
+    """A `stamp:` line's file built on its own -> its blocks (World) in the
+    plot's frame: mirrored in its own x, its rows from `rows` up, its corner
+    at `at`."""
+    import os
+    from .stamp import stamped
+    path = os.path.normpath(os.path.join(folder or '.', s.file))
+    if not os.path.isfile(path):
+        raise ValueError(f'stamp: no such file beside this one: {s.file}')
+    world, b = stamped(path)
+    wide = b.site.width
+    out = World()
+    ax, ay, az = s.at
+    for (x, y, z), blk in world.blocks.items():
+        if s.rows is not None and y < s.rows:
+            continue
+        props = dict(blk.props)
+        if s.mirrored:
+            x = wide - 1 - x
+            props = CV._props('mirror x', props)
+        out.put(x + ax, y + ay, z + az, blk.name, **props)
+    return out
+
+
+def build_plot(plot, vaults, ground, stamps, things, folder=None):
+    """Standard chunk vaults with no house over them, in the plot's frame
+    -> (World, cells): each vault (its coppers fitted last, over whatever
+    the ground, the stamps and the things put on their cells), the ground's
+    floor row, natural stone filled under every vault's chunk, the files
+    stamped, the things; the ceiling over each stair opened last."""
+    w = World()
+    placed = [CV.placed(v.turn, v.corner, v.slots, **v.more()) for v in vaults]
+    ms = [m for _, m in placed]
+    for vw, _ in placed:
+        w.blocks.update(vw.blocks)
+    copper = {}
+    for vw, m in placed:
+        for c in m['coppers'].values():
+            for p in c['column'] + [c['chest'], (c['golem'][0], c['golem_y'], c['golem'][1])] + \
+                    ([c['barrel']] if c['barrel'] else []):
+                if p in vw.blocks:
+                    copper[p] = vw.blocks[p]
+    cells = [(x, z) for m in ms for x in range(m['chunk'][0], m['chunk'][1] + 1)
+             for z in range(m['chunk'][2], m['chunk'][3] + 1)]
+    if ground:                                        # the floor row, but where a stair's tread comes up into it
+        x0, x1, z0, z1 = ground.box
+        treads = {p for m in ms for p in m['treads']}
+        for x, z in cells:
+            if (x, -1, z) not in treads:
+                w.put(x, -1, z, ground.yard if x0 <= x <= x1 and z0 <= z <= z1 else ground.lanes)
+    if plot.fill:
+        top, low = plot.fill
+        for x, z in cells:
+            for y in range(low, top + 1):
+                if (x, y, z) not in w.blocks:
+                    w.put(x, y, z, CV.NATURAL)
+    for s in stamps:
+        w.blocks.update(stamped_rows(s, folder).blocks)
+    for t in things:
+        _things(w, t)
+    w.blocks.update(copper)
+    for v, m in zip(vaults, ms):
+        if v.hatch:
+            for p in [p for p in m['slab_open'] if p[1] == -1]:
+                w.put(*p, v.hatch, half='top', facing='-z')
+        else:
+            for p in m['slab_open']:
+                w.remove(*p)
+    return w, dict(vaults=ms)

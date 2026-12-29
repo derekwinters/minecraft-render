@@ -1,0 +1,54 @@
+# The farmhouse example's pictures (standard_vault_farmhouse.mason.yaml): its main floor and its
+# vault, one under the other at one scale; standard_vault_farmhouse_lifted.variant.toml draws the
+# house lifted off its vault.
+name = "standard_vault_farmhouse_file"
+title = "Standard chunk vault"
+views = ["farmhouse"]
+exports = false
+
+[files]
+farmhouse = "standard_vault_farmhouse"
+
+[cuts.surface]  # ESTIMATE (view only): both plans at one scale
+camera = "ortho top"
+clip = {y = ["", 1]}
+without = ["lantern"]
+labels = false
+scale = 48
+title = ""
+guides = [
+  {box = {x = [4, 11], z = [6, 11]}, y = 1.3, colour = [40, 90, 200]},
+  {box = {x = [6, 6], z = [10, 10]}, y = 2.2, colour = [140, 50, 170]},
+  {box = {x = [7, 7], z = [10, 10]}, y = 2.2, colour = [140, 50, 170]},
+  {box = {x = [6, 6], z = [7, 7]}, y = 2.2, colour = [140, 50, 170]},
+  {box = {x = [10, 10], z = [9, 9]}, y = 2.2, colour = [140, 50, 170]},
+  {box = {x = [5, 5], z = [7, 7]}, y = 2.4, colour = [200, 60, 40]},
+  {box = {x = [5, 5], z = [8, 8]}, y = 2.4, colour = [200, 60, 40]},
+  {box = {x = [5, 5], z = [9, 9]}, y = 2.4, colour = [200, 60, 40]},
+  {box = {x = [5, 5], z = [10, 10]}, y = 2.4, colour = [200, 60, 40]},
+]
+
+[sheets.farmhouse]
+views = ["surface", "standard_vault_farmhouse_lifted.variant.toml:vault"]
+down = true
+title = "a worked example, the farmhouse cottage (Järngård ward 1, plot 3, 2) over the vault"
+subtitle = "Its own cellar stair is the core. One scale, north at the bottom, east on the left. Blue: house walls. Purple: deposit barrel. Red: stair opening."
+captions = ["Main floor (walk y 1)", "Vault (walk g-6): 36 double chests, 4 golems"]
+
+[[labels]]
+text = "Farmhouse: in place, not moved"
+at = [11.5, 3, 7.5]
+side = "right"
+views = ["surface"]
+
+[[labels]]
+text = "Deposit barrels: 4, their lines hidden in the raised floor"
+at = [10.5, 2, 9.5]
+side = "right"
+views = ["surface"]
+
+[[labels]]
+text = "Stair opening: the cottage's own"
+at = [5.5, 1, 9.5]
+side = "left"
+views = ["surface"]

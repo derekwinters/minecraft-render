@@ -15,7 +15,8 @@ between its towers (and a gap):
 - `cobblestone foundation`: a row of that block under the ground (y -1)
   under the wall and everything on its face that stands on the ground;
 - `plinth 1 high`: the foot's block a block out of the face, that many
-  rows, no stair on it, stopping a block short of each run's ends
+  rows, no stair on it (`stair on the plinth`: a stair of the foot's block
+  on it, facing the wall; `stone brick stair on the plinth` of that block), stopping a block short of each run's ends
   and of each tower (`plinth 1 high to the ends`: on to the run's own
   ends, for a stretch cut from a longer wall; `to the left end`, `to the
   right end` one of them);
@@ -105,6 +106,7 @@ class FieldFace:
     slit_head: str = ''       # a block over each slit
     plinth_ends: tuple = ()   # the run's ends the plinth runs on to ('left', 'right'): a stretch cut from a longer wall
     slit_at: tuple = ()       # slits at these columns, counted from the run's left end, in place of every bay
+    plinth_stair: str = ''    # a stair of this block on the plinth, facing the wall ('foot': the foot's)
 
 
 @dataclass
@@ -127,6 +129,8 @@ def read_field_face(src, n, value):
         elif m := re.fullmatch(r'(?:a )?plinth (\d+)(?: rows?)? (?:high|tall)(?: to the (ends|left end|right end))?', p):
             f.plinth = int(m[1])
             f.plinth_ends = ('left', 'right') if m[2] == 'ends' else (m[2].split()[0],) if m[2] else ()
+        elif m := re.fullmatch(r'(?:an? )?(?:(.+?) )?stairs? on (?:the|its) plinth', p):
+            f.plinth_stair = _block(src, n, m[1]) if m[1] else 'foot'
         elif m := re.fullmatch(r'(?:an? )?(.+?) band over the foot', p):
             f.band = _block(src, n, m[1])
         elif m := re.fullmatch(r'(.+?) buttress(?:es)? under the lantern posts', p):
@@ -151,6 +155,8 @@ def read_field_face(src, n, value):
     if (f.slit_deep > 1 or f.slit_head) and not f.slits:
         _err(src, n, "how deep the slits go and their heads go with the slits: add 'slits 3 tall in every bay over "
                      "the band'")
+    if f.plinth_stair and not f.plinth:
+        _err(src, n, "the stair stands on the plinth: add 'plinth 1 high'")
     if f.slits and not f.band:
         _err(src, n, "the slits start over the band: add 'polished diorite band over the foot'")
     return f
@@ -292,6 +298,10 @@ def build_face(w, box, run, face, segs, walk):
                     w.put(x + ox, -1, z + oz, face.foundation)
                 for y in range(face.plinth):
                     w.put(x + ox, y, z + oz, foot)
+                if face.plinth_stair:
+                    s = _stairs(foot if face.plinth_stair == 'foot' else face.plinth_stair)
+                    if s and w.get(x + ox, face.plinth, z + oz) is None:
+                        w.put(x + ox, face.plinth, z + oz, s, facing=facing)
         y0 = 2 if face.band else 1
         slit_cols = [c for c in seg if along(box, side, *c, None) in face.slit_at] if face.slit_at else \
             slit_columns(seg, cols)
@@ -390,7 +400,7 @@ def railed_tower(w, box, run, tb, tower, walk, walls, floor, deck, foundation, r
     t = run.thick
     walk_y = box.height
     if foundation:
-        g = 1 if tower.skirt else 0
+        g = 1 if tower.skirt or (tower.batter and not tower.railed) else 0
         for x in range(x0 - g, x1 + g + 1):
             for z in range(z0 - g, z1 + g + 1):
                 b = w.get(x, -1, z)
@@ -454,9 +464,10 @@ def railed_tower(w, box, run, tb, tower, walk, walls, floor, deck, foundation, r
     if tower.banner:
         colour, row, *lean = tower.banner
         less = 1 if lean == ['left'] and tb.width % 2 == 0 else 0     # left of the middle of an even face
-        for s, (dx, dz) in outs[:1]:
+        less_z = 1 if lean == ['left'] and tb.depth % 2 == 0 else 0   # on a side face, toward the front
+        for s, (dx, dz) in [o for o in outs if o[0] == tower.banner_face] if tower.banner_face else outs[:1]:
             fx, fz = {'front': (x0 + tb.width // 2 - less, z0), 'back': (x0 + tb.width // 2 - less, z1),
-                      'left': (x0, z0 + tb.depth // 2), 'right': (x1, z0 + tb.depth // 2)}[s]
+                      'left': (x0, z0 + tb.depth // 2 - less_z), 'right': (x1, z0 + tb.depth // 2 - less_z)}[s]
             wall = {(0, -1): '+z', (0, 1): '-z', (-1, 0): '+x', (1, 0): '-x'}[(dx, dz)]
             w.put(fx + dx, row, fz + dz, colour + '_banner', wall=wall)
     if tower.top_course:
@@ -472,12 +483,40 @@ def railed_tower(w, box, run, tb, tower, walk, walls, floor, deck, foundation, r
         from .tower import crenellate_top
         if tower.crenellated:
             crenellate_top(w, tb, tower, walls)
+        if tower.batter:
+            batter_ring(w, box, run, tb, tower)
         return
     for x, z in rim(x0 - 1, x1 + 1, z0 - 1, z1 + 1) if tower.capped else ():   # a lantern under the corbels: the rail
         b = w.get(x, T - 1, z)
         if b is not None and b.name == 'lantern':
             w.put(x, T - 1, z, rail)
     railed_head(w, x0, x1, z0, z1, T, tower.railed, walls, rail, post, rows)
+
+
+def batter_ring(w, box, run, tb, tower):
+    """A storeyed tower's battered foot (`battered 1 high`), the tower's
+    own: a ring of stairs a block out round its foot, of the block at its
+    foot (else the run's foot), their backs to the tower, on its
+    foundation; a cell taken, in front of its ground door or in the wall's
+    yard, left (the greymantle corner tower's base batter)."""
+    from .batter import ring
+    block = tower.foot_band or box.foot or box.walls
+    stairs = _stairs(block) or block
+    door = None
+    if tower.door and tower.door[0] == 'corner':
+        cx, cz = (box.x0 + box.x1) / 2, (box.z0 + box.z1) / 2
+        x = tb.x1 if abs(tb.x1 - cx) < abs(tb.x0 - cx) else tb.x0
+        z = tb.z1 if abs(tb.z1 - cz) < abs(tb.z0 - cz) else tb.z0
+        dx, dz = DIRS[WAYS[tower.door[1]]]
+        door = (x + dx, z + dz)
+    to_wall = {(0, -1): '+z', (0, 1): '-z', (-1, 0): '+x', (1, 0): '-x'}
+    for x, z, out in ring(tb.x0, tb.x1, tb.z0, tb.z1):
+        if (x, z) == door or w.get(x, 0, z) is not None or _in_yard(box, run, x, z):
+            continue
+        rows = tower.batter
+        if rows > 1:
+            w.fill(x, 0, z, x, rows - 2, z, block)
+        w.put(x, rows - 1, z, stairs, **({'facing': to_wall[out]} if stairs != block else {}))
 
 
 def _faces_out(box, run, tb, side):

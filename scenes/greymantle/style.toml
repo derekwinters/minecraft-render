@@ -26,7 +26,7 @@ id = "gatehouse"
 title = "Gatehouse"
 summary = "Twin-tower gatehouse in the front curtain, centred on the gate plot (2, 0), with ward 1's railed top (Dec 2026): no roof, the body's top a flat stone-brick deck, a stone parapet on diorite corbels and the deepslate rail with tall lantern posts at the corners, on the body and both towers; the walk enters at g + 7. Written in Mason (gatehouse.mason.yaml), which ward 1 builds on its gate plot."
 scene = ["gatehouse_spec.py", { path = "spec_export.py", args = ["gatehouse"] }]
-mason = ["gatehouse.mason.yaml", "gatehouse_curtain_stub.mason.yaml", "gatehouse_curtain_stub_walk7.variant.toml"]   # the module page shows them; gatehouse_spec.py builds from them (the curtain stubs beside it in the views)
+mason = ["gatehouse.mason.yaml", "gatehouse_curtain_stub.mason.yaml", "gatehouse_curtain_stub_walk7.variant.toml", "gatehouse_roofed.mason.yaml"]   # the module page shows them; gatehouse_spec.py builds from them (the curtain stubs beside it in the views); the roofed gatehouse is the dye ward's (Järngård)
 outputs = [
   { glob = "out/gatehouse_spec_iso.png", caption = "Field side" },
   { glob = "out/gatehouse_spec_iso_ward.png", caption = "Ward side" },
@@ -1085,18 +1085,34 @@ readme = "path/README.md"
 
 # Standard chunk vault (the standard since Dec 2026): every chunk dug g-9..g-1 (Järngård
 # Y 84..92) before its building; outer row = hall (2-wide halls on every chunk line),
-# 1-thick ring, 12 x 12 vault on the Model one room rules, parametric stair core, copper chests in wall slots. Builder,
-# constants with sources and rule checks in vault/vault_kit.py; rules in vault/README.md.
+# 1-thick ring, 12 x 12 vault on the Model one room rules, parametric stair core, copper chests in wall slots. Mason
+# files in vault/ (the chunk vault words, a variant for each core and the examples); rules in vault/README.md.
 [[module]]
 id = "standard-vault"
 title = "Standard chunk vault"
 summary = "The vault a city digs under every chunk before its building goes up (Järngård builds every chunk on it): each chunk's outer row is hall, so neighbours join into 2-wide halls on every chunk line; a 1-thick ring seals a 12 x 12 golem vault (30 to 36 double chests, 4 copper golems) under a stair core that can sit in any corner, slide along a wall or go deep, with copper chests hidden in wall slots and a deposit barrel anywhere on the building floor."
-scene = ["vault/standard_vault.py"]
+scene = [
+  "vault/standard_vault.mason.yaml",
+  "vault/standard_vault_core_corner.variant.toml",
+  "vault/standard_vault_core_out1.variant.toml",
+  "vault/standard_vault_core_in2.variant.toml",
+  "vault/standard_vault_core_in4.variant.toml",
+  "vault/standard_vault_core_mid.variant.toml",
+  "vault/standard_vault_core_deep_straight.variant.toml",
+  "vault/standard_vault_core_deep_u.variant.toml",
+  "vault/standard_vault_orientations.mason.yaml",
+  "vault/standard_vault_slots.variant.toml",
+  "vault/standard_vault_feed.variant.toml",
+  "vault/standard_vault_section.mason.yaml",
+  "vault/standard_vault_network.mason.yaml",
+  "vault/standard_vault_farmhouse.mason.yaml",
+  "vault/standard_vault_farmhouse_lifted.variant.toml",
+]
 outputs = [
   { glob = "out/standard_vault_sheet.png", caption = "The standard on one sheet: plan, cutaway, section, the 3 x 2 chunk network and the key rules" },
   { glob = "out/standard_vault_plan.png", caption = "One chunk at vault level with the corner core: halls, ring, stair and landing, iron door, 30 double chests and the 4 copper chests in wall slots (north at the bottom, east on the left)" },
   { glob = "out/standard_vault_iso.png", caption = "Cutaway from the north-west, ceiling off: hall, arches, stair, iron door, chest bays and a hopper column flush in the back wall" },
-  { glob = "out/standard_vault_section.png", caption = "Stepped section looking east with the level ruler (g and world Y): 2-wide halls, arch, iron door, stair headroom, chest column and sunken strip" },
+  { glob = "out/standard_vault_section.png", caption = "Stepped section looking east with the level ruler: 2-wide halls, arch, iron door, stair headroom, chest column and sunken strip" },
   { glob = "out/standard_vault_network.png", caption = "3 x 2 chunks: identical vaults whose outer rows join into 2-wide halls on every chunk line, with 2 x 2 crossings at the chunk corners" },
   { glob = "out/standard_vault_core_options.png", caption = "The 7 core positions at one scale (corner, out 1, in 2, in 4, middle, deep straight, deep U-stair) with their chest and golem counts, and the 8 orientations of the corner core" },
   { glob = "out/standard_vault_copper_slots.png", caption = "The 13 standard copper chest slots of the corner vault (spacer, corner-pillar and core-wall slots); the recommended set 1, 3, 5, 13 ringed" },

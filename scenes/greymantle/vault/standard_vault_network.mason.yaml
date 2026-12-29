@@ -1,0 +1,36 @@
+# Standard chunk vaults side by side, 3 x 2 chunks: every chunk the same
+# vault (standard_vault.mason.yaml: the corner core, slots 1, 3, 5, 13),
+# drawn world-true; their outer rows join into 2-wide halls on every chunk
+# line, with 2 x 2 crossings at the chunk corners. Sources: as
+# standard_vault.mason.yaml.
+theme: greymantle
+site: 3x2 chunks
+
+buildings:
+  - name: house
+    vault plot: bare
+    chunk vault:
+      - corner: {x: 0, z: 0}
+        turned: mirror x
+        core: corner
+        slots: 1 3 5 13
+      - corner: {x: 16, z: 0}
+        turned: mirror x
+        core: corner
+        slots: 1 3 5 13
+      - corner: {x: 32, z: 0}
+        turned: mirror x
+        core: corner
+        slots: 1 3 5 13
+      - corner: {x: 0, z: 16}
+        turned: mirror x
+        core: corner
+        slots: 1 3 5 13
+      - corner: {x: 16, z: 16}
+        turned: mirror x
+        core: corner
+        slots: 1 3 5 13
+      - corner: {x: 32, z: 16}
+        turned: mirror x
+        core: corner
+        slots: 1 3 5 13

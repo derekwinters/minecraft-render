@@ -1,0 +1,74 @@
+# The hall network (standard_vault_network.mason.yaml): vault level from above, the chunk lines in blue.
+name = "standard_vault_3x2"
+title = "Standard vaults, 3 x 2 chunks"
+views = ["network"]
+exports = false
+
+[files]
+network = "standard_vault_network"
+
+[cuts.network]  # ESTIMATE (view only): px per block 30
+camera = "ortho top"
+clip = {y = [-9, -5]}
+keep = [{blocks = ["polished diorite stairs", "lantern"]}]
+without = ["hopper"]
+labels = false
+guides = [
+  {from = [48, -5, -1], to = [48, -5, 33], colour = [40, 90, 200]},
+  {from = [32, -5, -1], to = [32, -5, 33], colour = [40, 90, 200]},
+  {from = [16, -5, -1], to = [16, -5, 33], colour = [40, 90, 200]},
+  {from = [0, -5, -1], to = [0, -5, 33], colour = [40, 90, 200]},
+  {from = [49, -5, 0], to = [-1, -5, 0], colour = [40, 90, 200]},
+  {from = [49, -5, 16], to = [-1, -5, 16], colour = [40, 90, 200]},
+  {from = [49, -5, 32], to = [-1, -5, 32], colour = [40, 90, 200]},
+]
+scale = 30
+title = "the halls join on every chunk line (vault level, north at the bottom)"
+
+[cuts.sheet_network]
+camera = "ortho top"
+clip = {y = [-9, -5]}
+keep = [{blocks = ["polished diorite stairs", "lantern"]}]
+without = ["hopper"]
+labels = false
+guides = [
+  {from = [48, -5, -1], to = [48, -5, 33], colour = [40, 90, 200]},
+  {from = [32, -5, -1], to = [32, -5, 33], colour = [40, 90, 200]},
+  {from = [16, -5, -1], to = [16, -5, 33], colour = [40, 90, 200]},
+  {from = [0, -5, -1], to = [0, -5, 33], colour = [40, 90, 200]},
+  {from = [49, -5, 0], to = [-1, -5, 0], colour = [40, 90, 200]},
+  {from = [49, -5, 16], to = [-1, -5, 16], colour = [40, 90, 200]},
+  {from = [49, -5, 32], to = [-1, -5, 32], colour = [40, 90, 200]},
+]
+scale = 15
+title = ""
+
+[[labels]]
+text = "Hall: 2 wide on every chunk line, under the lane"
+at = [32, -6, 8]
+side = "right"
+views = ["network"]
+
+[[labels]]
+text = "Crossing: 2 x 2 at a chunk corner"
+at = [16, -6, 16]
+side = "left"
+views = ["network"]
+
+[[labels]]
+text = "Core: stair, landing, arches, iron door"
+at = [44.5, -5, 3.5]
+side = "right"
+views = ["network"]
+
+[[labels]]
+text = "Every chunk: the same vault, 30 double chests, 4 golems"
+at = [22.5, -5, 24.5]
+side = "right"
+views = ["network"]
+
+[[labels]]
+text = "Chunk lines: in blue"
+at = [0, -5, 24]
+side = "left"
+views = ["network"]

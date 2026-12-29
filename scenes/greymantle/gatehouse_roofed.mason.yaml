@@ -1,0 +1,49 @@
+# The roofed gatehouse in Mason: the twin-tower gatehouse as it stood
+# before ward 1's railed top (Dec 2026), its body and towers crenellated
+# on polished diorite corbels and a low hipped roof of deepslate tiles on
+# the body's deck; the dye ward (Färgargården, a proposal) stamps it in
+# its front curtain's gap, centred on its plot (1, 0). A body 12 wide and
+# 7 deep, 2 storeys (12 rows, floors 2 thick under g + 6 and the deck),
+# its front a block out of the wall's field face; a tower 3 wide at each
+# front corner, 2 out in front of it, a storey taller; the 4 x 4 passage
+# through the middle, an arch of polished diorite on both faces, a raised
+# portcullis behind its front; windows over the jambs and banners over the
+# arch upstairs; the walk coming in through both side walls at g + 6.
+# Sources: the form's measurements (buildings/gatehouse.json,
+# styles/greymantle.json twin_tower_gatehouse: width 12, depth 7, front
+# -1, storeys 2, tower_width 3, tower_project 3, tower_up_storeys 1,
+# opening_width 4, opening_height storey_clear 4, top "roof"); the
+# style's storey (6 rows: floor_slab 2, storey_clear 4), windows
+# (window_up 1, window_h 2) and walk (walk_rows 1..2, at g + 6). The site
+# is the gate plot's columns, design x 16..31, from design z -8; y 0 the
+# ward's ground g (Y 93). The ward weathers it.
+theme: greymantle
+site: 1x1 chunks                     # design x 16..31, z -8..7
+
+buildings:
+  - name: house
+    at: {left: 2, front: 5}          # the body, design x 18..29, z -3..3
+    gatehouse:
+      wide: 12
+      deep: 7
+      tall: 12                       # 2 storeys of 6; the deck on its top row
+      floors at: [6, 12]             # the slab rows 4..5 and 10..11
+      towers: {wide: 3, out: 2, tall: 18}   # tower_project 3 from the field face, the body 1 out; a storey taller
+      tower slits: {tall: 2, rows: [1, 7, 13]}   # a storey each: floor levels 0, 6, 12, window_up 1
+      walk doors: {wide: 2, row: 6, from the front: 2}   # walk_rows 1..2 behind the field face
+      windows: {tall: 2, row: 7}     # storey 2's windows over the jambs
+      banners: {colour: red, row: 9}
+      machicolated: polished diorite   # the machicolation corbels (accent_a_stairs), a parapet and merlons
+      hip: deepslate tiles           # the slate roof in the body's parapet
+      foundation: cobblestone
+    walls: {foot: cobblestone, weathered: no}   # the ward weathers it
+    floor: {block: stone bricks, thick: 2}
+    passage:
+      wide: 4
+      tall: 4
+      voussoirs: polished diorite
+      keystones: chiseled stone bricks
+      springers: deepslate bricks
+      teeth: iron bars
+      portcullis: yes
+      torches: both

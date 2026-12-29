@@ -99,6 +99,7 @@ class Tower:
     lintel: str = ''         # railed: a block over each door
     frame: str = ''          # railed: a jamb and head of this round each walk doorway
     banner: tuple = ()       # railed: (colour, row) on its outer face
+    banner_face: str = ''    # railed: the outer face the banner hangs on ('front', ...); '' the first outside
     foot_band: str = ''      # railed: its walls' bottom row this block
     capped: bool = False     # railed: a curtain lantern right under its corbels gives way to the rail
     shift: int = 0           # on a wall run: blocks along its wall from the middle, right or back (+), left or front (-)
@@ -169,8 +170,11 @@ def _railed_parts(src, n, value):
             got['lintel'] = _block(src, n, m[1])
         elif m := re.fullmatch(r'walk doors framed (?:in|with) (.+)', p):
             got['frame'] = _block(src, n, m[1])
-        elif m := re.fullmatch(r'(?:an? )?(\w+) banner on the field face at row (\d+)(?: (left|right) of the middle)?', p):
-            got['banner'] = (m[1], int(m[2])) + ((m[3],) if m[3] else ())
+        elif m := re.fullmatch(r'(?:an? )?(\w+) banner on the (field|front|back|left|right) face at row (\d+)'
+                               r'(?: (left|right) of the middle)?', p):
+            got['banner'] = (m[1], int(m[3])) + ((m[4],) if m[4] else ())
+            if m[2] != 'field':
+                got['banner_face'] = m[2]
         elif m := re.fullmatch(r'(.+?) at the foot', p):
             got['foot_band'] = _block(src, n, m[1])
         elif p == 'lanterns under its corbels capped':

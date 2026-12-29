@@ -46,6 +46,7 @@ trapdoor over a stair top that comes up outside the house (under a
 yard). The places on these lines are the house's own (vault_house.py).
 """
 import math
+from dataclasses import dataclass, field
 
 from ..world import World
 
@@ -118,23 +119,14 @@ def _in_vault(q):
     return VAULT[0] <= q[0] <= VAULT[1] and VAULT[0] <= q[1] <= VAULT[1]
 
 
-def _core():
-    """The corner core: its landing, arches, treads, walls, door and the
-    ceiling cells opened over the stair."""
-    sx = 3
-    land = [(x, z) for x in (sx - 1, sx) for z in (2, 3) if x >= VAULT[0]]
-    ax = min(x for x, _ in land)
-    arches = [(ax, 1)] + ([(1, 2)] if ax == VAULT[0] else [])
-    extra = [(x, 9) for x in (sx - 1, sx + 1) if x >= VAULT[0]]
-    foot, d = (sx, 3), INTO['+z']
-    treads = [(*_add(foot, d, i), B + i - 1, DIRN[d]) for i in range(1, RISE)]
-    entry = _add(foot, d, RISE)
-    c = dict(landing=land, passage=[], treads=treads, entry=entry, approach=_add(entry, d),
-             door=((sx + 1, 3), '+x'), arches=arches)
-    pub = set(c['landing'])
+def _finish(c, extra_walls=(), headroom=HEADROOM, top_y=CEIL[1]):
+    """A core's walls, ceiling openings and buttons from its cells: every
+    cell beside the landing, passage or treads (inside the vault, not on
+    the ring) is core wall, but the door."""
+    pub = set(c['landing']) | set(c['passage'])
     stair = {(x, z) for x, z, _, _ in c['treads']}
     core = pub | stair | {c['entry']}
-    walls = set(extra)
+    walls = set(extra_walls)
     for q in pub | stair:
         for v in INTO.values():
             n = _add(q, v)
@@ -143,7 +135,7 @@ def _core():
     walls.discard(c['door'][0])
     c.update(walls=walls, public=pub, stair=stair | {c['entry']})
     c['slab_open'] = [(x, yy, z) for x, z, y, _ in c['treads']
-                      for yy in range(y + 1, y + HEADROOM + 1) if CEIL[0] <= yy <= CEIL[1]]
+                      for yy in range(y + 1, y + headroom + 1) if CEIL[0] <= yy <= top_y]
     (dx, dz), f = c['door']
     v = INTO[f]
     pubc, room = (dx - v[0], dz - v[1]), (dx + v[0], dz + v[1])
@@ -153,14 +145,144 @@ def _core():
     return c
 
 
+def _straight(foot, d, door, landing=(), arches=(), extra_walls=()):
+    """A 1-wide straight stair: 5 treads climbing d from the landing cell
+    `foot`, the stair top on the 7th cell."""
+    d = INTO[d]
+    treads = [(*_add(foot, d, i), B + i - 1, DIRN[d]) for i in range(1, RISE)]
+    entry = _add(foot, d, RISE)
+    c = dict(landing=list(landing) or [foot], passage=[], treads=treads, entry=entry,
+             approach=_add(entry, d), door=door, arches=list(arches))
+    return _finish(c, extra_walls)
+
+
+def _u(foot, d, s, door, arches=()):
+    """A turned (U) stair, 2 x 4: 2 treads climbing d, a 2-wide turn
+    landing at walk g-3, 2 treads back; the stair top beside the landing."""
+    nd = (-d[0], -d[1])
+    t = [(*_add(foot, d, 1), B, DIRN[d]), (*_add(foot, d, 2), B + 1, DIRN[d]), (*_add(foot, d, 3), B + 2, None)]
+    l2 = _add(foot, s)
+    t += [(*_add(l2, d, 3), B + 2, None), (*_add(l2, d, 2), B + 3, DIRN[nd]), (*_add(l2, d, 1), B + 4, DIRN[nd])]
+    c = dict(landing=[foot], passage=[], treads=t, entry=l2, approach=_add(l2, nd), door=door,
+             arches=list(arches))
+    return _finish(c)
+
+
+def _wall(sx):
+    """The core on the front wall: a 2 x 2 landing at x sx-1..sx, z 2..3
+    (cells on the ring dropped), the stair at x sx climbing back, the iron
+    door in its right wall, an arch into the front hall and, at the
+    corner, a second into the left hall."""
+    land = [(x, z) for x in (sx - 1, sx) for z in (2, 3) if x >= VAULT[0]]
+    ax = min(x for x, _ in land)
+    arches = [(ax, 1)] + ([(1, 2)] if ax == VAULT[0] else [])
+    walls = [(x, 9) for x in (sx - 1, sx + 1) if x >= VAULT[0]]
+    return _straight((sx, 3), '+z', ((sx + 1, 3), '+x'), landing=land, arches=arches, extra_walls=walls)
+
+
+def _core():
+    """The corner core (the standard's)."""
+    return _wall(3)
+
+
 def _run(bay, cells, face):
     v = INTO[face]
     return (bay, list(cells), face, DIRN[(-v[0], -v[1])])
 
 
-RUNS = [_run('A', [(13, z) for z in range(4, 12)], '-x'), _run('B', [(x, 13) for x in range(11, 3, -1)], '-z'),
-        _run('C', [(x, 2) for x in range(7, 12)], '+z'), _run('D', [(5, z) for z in range(4, 9)], '+x')]
-PILLARS = [(12, 2), (13, 2), (13, 3), (12, 13), (13, 13), (13, 12), (2, 13), (3, 13), (2, 12), (5, 2), (6, 2)]
+RUN_A = _run('A', [(13, z) for z in range(4, 12)], '-x')
+RUN_B = _run('B', [(x, 13) for x in range(11, 3, -1)], '-z')
+RUN_E = _run('E', [(2, z) for z in range(4, 12)], '+x')
+L_FL, L_FR = [(2, 2), (3, 2), (2, 3)], [(12, 2), (13, 2), (13, 3)]
+L_BR, L_BL = [(12, 13), (13, 13), (13, 12)], [(2, 13), (3, 13), (2, 12)]
+
+
+def _run_c(x0, x1):
+    return _run('C', [(x, 2) for x in range(x0, x1 + 1)], '+z')
+
+
+def _run_d(x, z0=4, z1=8):
+    return _run('D', [(x, z) for z in range(z0, z1 + 1)], '+x')
+
+
+# The standard's core options, each drawn with its stair on the front wall
+# at the left end, or deep; the hall ring is the same on all 4 sides, so
+# each works in any of the 8 turns. (core, runs, pillars, solid cells)
+CORES = {
+    'corner': lambda: (_wall(3), [RUN_A, RUN_B, _run_c(7, 11), _run_d(5)],
+                       L_FR + L_BR + L_BL + [(5, 2), (6, 2)], []),
+    'out 1': lambda: (_wall(2), [RUN_A, RUN_B, _run_c(6, 11), _run_d(4)],
+                      L_FR + L_BR + L_BL + [(4, 2), (5, 2)], []),
+    'in 2': lambda: (_wall(5), [RUN_A, RUN_B, _run_c(9, 11), _run_d(7), RUN_E],
+                     L_FR + L_BR + L_BL + [(7, 2), (8, 2)], [(2, 2), (2, 3)]),
+    'in 4': lambda: (_wall(7), [RUN_A, RUN_B, _run_d(9), RUN_E],
+                     L_FR + L_BR + L_BL + L_FL + [(4, 2), (9, 2), (10, 2), (11, 2)], []),
+    'middle': lambda: (_wall(8), [RUN_A, RUN_B, _run_d(10), RUN_E],
+                       L_FR + L_BR + L_BL + L_FL + [(4, 2), (5, 2), (10, 2), (11, 2)], []),
+    'deep straight': lambda: (_straight((2, 12), '+x', ((2, 11), '-z'), arches=[(1, 12)]),
+                              [RUN_A, _run('C', [(x, 2) for x in range(4, 12)], '+z'),
+                               _run('E', [(2, z) for z in range(4, 9)], '+x'),
+                               _run('F', [(x, 10) for x in range(3, 8)], '-z'),
+                               _run('B', [(x, 13) for x in range(8, 12)], '-z')],
+                              L_FL + L_FR + L_BR, []),
+    'deep u': lambda: (_u((8, 13), (-1, 0), (0, -1), ((9, 13), '+x'), arches=[(8, 14)]),
+                       [RUN_A, _run('C', [(x, 2) for x in range(4, 12)], '+z'), RUN_E,
+                        _run('F', [(x, 10) for x in range(4, 9)], '-z')],
+                       L_FL + L_FR + L_BR + L_BL, []),
+}
+RUNS = CORES['corner']()[1]
+PILLARS = CORES['corner']()[2]
+
+
+@dataclass
+class Own:
+    """A core of the vault's own (a building's own stair taken as the
+    core): its straight stair's cells from the landing up, each tread a
+    row higher from the walk, and the rest of the vault's layout."""
+    stair: tuple = ()            # ((x, z), (x, z)): the first and last tread
+    top: int = CEIL[1]           # the highest row opened over the treads
+    headroom: int = HEADROOM
+    landing: tuple = ()
+    door: tuple = ()             # ((x, z), facing into the room)
+    arches: tuple = ()
+    approach: tuple = None
+    solid: tuple = ()
+    runs: list = field(default_factory=list)    # (bay, facing, first cell, last cell)
+    pillars: tuple = ()
+    floor: tuple = None          # (x0, x1, z0, z1): the floor row's yard over the vault
+
+
+@dataclass
+class Copper:
+    """A copper chest fitted after the vault is laid (not kept clear of
+    the strip's steps): in a standard slot (`slot`), or at a cell of its
+    own, with its feed line (corners) and barrel."""
+    name: str = ''
+    slot: int = 0
+    at: tuple = None
+    face: str = ''
+    golem: tuple = None
+    line: tuple = ()
+    barrel: tuple = None
+
+
+def _own_core(o):
+    (x0, z0), (x1, z1) = o.stair
+    d = ((x1 > x0) - (x1 < x0), (z1 > z0) - (z1 < z0))
+    if (d[0] == 0) == (d[1] == 0):
+        raise ValueError('a stair of its own runs straight along x or z')
+    n = max(abs(x1 - x0), abs(z1 - z0)) + 1
+    treads = [(*_add((x0, z0), d, i), B + i, DIRN[d]) for i in range(n)]
+    c = dict(landing=list(o.landing), passage=[], treads=treads, entry=treads[-1][:2],
+             approach=o.approach or _add(treads[-1][:2], d), door=o.door, arches=list(o.arches))
+    c = _finish(c, headroom=o.headroom, top_y=o.top)
+    c['stair'] = {(x, z) for x, z, _, _ in treads}
+    runs = []
+    for bay, face, a, b in o.runs:
+        e = ((b[0] > a[0]) - (b[0] < a[0]), (b[1] > a[1]) - (b[1] < a[1]))
+        k = max(abs(b[0] - a[0]), abs(b[1] - a[1]))
+        runs.append(_run(bay, [_add(a, e, i) for i in range(k + 1)], face))
+    return c, runs, list(o.pillars), list(o.solid)
 
 
 def _columns(cells):
@@ -190,14 +312,20 @@ def _chain(w, cells):
     return list(cells)
 
 
-def vault(slots=RECOMMENDED):
+def vault(slots=RECOMMENDED, core='corner', golems=None, coppers=(), own=None):
     """One standard vault as drawn, in its chunk's own places, y from g ->
-    (World, info)."""
-    c = _core()
+    (World, info). `core` names one of CORES (or `own`, an Own); `slots`
+    the standard slots fitted with copper chests; `golems` the slots that
+    get a golem (all when None); `coppers` Coppers fitted afterwards."""
+    if own is not None:
+        c, runs, pillar0, solid = _own_core(own)
+    else:
+        c, runs, pillar0, solid = CORES[core]()
+    floor_box = own.floor if own is not None else None
     w = World()
-    info = dict(core=c, treads=[], double=0, columns=[], pillars=list(PILLARS), coppers={})
+    info = dict(core=c, treads=[], double=0, columns=[], pillars=list(pillar0), coppers={})
     public, stair = c['public'], c['stair']
-    corew = set(c['walls'])
+    corew = set(c['walls']) | set(solid)
     for x in range(CHUNK):
         for z in range(CHUNK):
             if _is_hall(x, z):
@@ -211,7 +339,9 @@ def vault(slots=RECOMMENDED):
                 w.put(x, FLOOR[1], z, HALL_FLOOR if (x, z) in public else PAL['floor'])
             if not _is_ring(x, z):
                 w.put(x, CEIL[0], z, PAL['slab'])
-            w.put(x, CEIL[1], z, BLDG_FLOOR_BLOCK if _is_usable(x, z) else LANE_TOP)
+            inside = (floor_box[0] <= x <= floor_box[1] and floor_box[2] <= z <= floor_box[3]
+                      if floor_box else _is_usable(x, z))
+            w.put(x, CEIL[1], z, BLDG_FLOOR_BLOCK if inside else LANE_TOP)
     for x, z in corew:
         for y in range(B, CEIL[0] + 1):
             w.put(x, y, z, PAL['wall_base'] if y == B else PAL['wall'])
@@ -221,8 +351,12 @@ def vault(slots=RECOMMENDED):
     for x, z, y, f in c['treads']:
         for yy in range(B, y):
             w.put(x, yy, z, PAL['wall'])
-        w.put(x, y, z, STAIRS, facing=f)
+        w.put(x, y, z, PAL['frame'] if f is None else STAIRS, **({} if f is None else {'facing': f}))
         info['treads'].append((x, y, z))
+    ex, ez = c['entry']
+    if max(y for _, _, y, _ in c['treads']) < CEIL[0]:
+        for yy in range(B, CEIL[0] + 1):
+            w.put(ex, yy, ez, PAL['wall'])
     for p in c['slab_open']:
         w.remove(*p)
     room = ({(x, z) for x in range(VAULT[0], VAULT[1] + 1) for z in range(VAULT[0], VAULT[1] + 1)}
@@ -240,14 +374,14 @@ def vault(slots=RECOMMENDED):
     w.put(*c['btn_landing'][0], BUTTON, facing=c['btn_landing'][1])
     w.put(*c['btn_vault'][0], BUTTON, facing=c['btn_vault'][1])
     rows, plan = set(), []
-    for bay, cells, face, wall in RUNS:
+    for bay, cells, face, wall in runs:
         cols, pil = _columns(cells)
         info['pillars'] += pil
         rows |= set(cells)
         plan.append((bay, cols, face, wall))
     pillars = set(info['pillars'])
     strip = set()
-    for bay, cells, face, wall in RUNS:
+    for bay, cells, face, wall in runs:
         strip |= {_add(q, INTO[face]) for q in cells}
     strip &= room
     strip -= rows | pillars
@@ -274,7 +408,8 @@ def vault(slots=RECOMMENDED):
         up = next((e for e in ups if _add(s, e) in main - reserved), None)
         if up:
             steps.append((s, DIRN[up]))
-    info.update(strip=strip | {s for s, _ in steps}, pillar_set=pillars)
+    info.update(strip=strip | {s for s, _ in steps}, pillar_set=pillars, main=main - {s for s, _ in steps},
+                steps=steps, rows=rows)
     for x, z in info['strip'] | rows | pillars:
         w.remove(x, FLOOR[1], z)
         w.put(x, FLOOR_LOW[1], z, PAL['floor_line'] if (x, z) in info['strip'] else PAL['floor'])
@@ -302,24 +437,42 @@ def vault(slots=RECOMMENDED):
                 info['double'] += 1
             info['columns'].append(dict(bay=bay, cells=cl, face=face))
     for n in use:
-        _, kind, at, face, golem = (n,) + SLOTS[n]
-        x, z = at
-        if at in pillars:
-            cy = LOW
-            for y in range(LOW, CORNICE + 1):
-                w.remove(x, y, z)
+        kind, at, face, golem = SLOTS[n]
+        _fit(w, info, n, at, face, golem, golems is None or n in golems)
+    for cp in coppers:
+        if cp.slot:
+            _, at, face, golem = SLOTS[cp.slot]
         else:
-            cy = B
-        w.put(x, cy, z, 'copper_chest', facing=face)
-        col = _chain(w, [(x, CEIL[1], z)] + [(x, y, z) for y in range(CEIL[1] - 1, cy, -1)])
-        gx, gz = golem
-        gy = LOW if golem in info['strip'] else B
-        w.put(gx, gy, gz, 'copper_golem', facing=DIRN.get((x - gx, z - gz), '+z'))
-        info['coppers'][n] = dict(at=at, y=cy, face=face, golem=golem, golem_y=gy, col=col)
+            at, face, golem = cp.at, cp.face, cp.golem
+        _fit(w, info, cp.name or cp.slot, at, face, golem, True, line=expand(cp.line) if cp.line else None,
+             barrel=cp.barrel)
     for x, z in HALL_LAMPS:
         w.put(x, CORNICE, z, 'lantern', hanging=True)
     info['golems_needed'] = math.ceil(info['double'] / 9)
     return w, info
+
+
+def _fit(w, info, name, at, face, golem, golem_on, line=None, barrel=None):
+    """A copper chest in a wall slot: in a pillar it takes the pillar's
+    foot and its hoppers fill the pillar above, in a core wall it stands
+    on the walk; `line` (cells) feeds the top of its column."""
+    x, z = at
+    if at in info['pillar_set']:
+        cy = LOW
+        for y in range(LOW, CORNICE + 1):
+            w.remove(x, y, z)
+    else:
+        cy = B
+    w.put(x, cy, z, 'copper_chest', facing=face)
+    line = list(line or [(x, CEIL[1], z)])
+    col = _chain(w, line + [(x, y, z) for y in range(line[-1][1] - 1, cy, -1)])
+    gx, gz = golem
+    gy = LOW if golem in info['strip'] else B
+    if golem_on:
+        w.put(gx, gy, gz, 'copper_golem', facing=DIRN.get((x - gx, z - gz), '+z'))
+    if barrel:
+        w.put(*barrel, 'barrel')
+    info['coppers'][name] = dict(at=at, y=cy, face=face, golem=golem, golem_y=gy, col=col, barrel=barrel)
 
 
 # ---------------------------------------------------------------- the turns
@@ -364,12 +517,13 @@ def _props(turn, props):
     return p
 
 
-def placed(turn, corner, slots=RECOMMENDED):
+def placed(turn, corner, slots=RECOMMENDED, **more):
     """One vault turned and set with its chunk's corner at `corner` (x, z
     in the house's frame) -> (World in the house's frame, y from g, its
     cells: coppers {n: chest, face, golem, column}, columns, slab_open,
-    treads, entry, door, chunk (x0, x1, z0, z1))."""
-    w0, info = vault(slots)
+    treads, entry, door, chunk (x0, x1, z0, z1)). `more`: vault()'s core,
+    golems, coppers and own."""
+    w0, info = vault(slots, **more)
     ox, oz = corner
     w = World()
     for (x, y, z), b in w0.blocks.items():
@@ -382,12 +536,12 @@ def placed(turn, corner, slots=RECOMMENDED):
         corner=corner, turn=turn, chunk=(ox, ox + N, oz, oz + N),
         coppers={n: dict(chest=t3((s['at'][0], s['y'], s['at'][1])), face=tdir(turn, s['face']),
                          golem=t2(s['golem']), golem_y=s['golem_y'], column=[t3(p) for p in s['col']],
-                         slot=t2(s['at']))
+                         slot=t2(s['at']), barrel=s['barrel'] and t3(s['barrel']))
                  for n, s in info['coppers'].items()},
         columns=[dict(bay=c['bay'], cells=[t2(q) for q in c['cells']], face=tdir(turn, c['face']))
                  for c in info['columns']],
         slab_open=[t3(p) for p in core['slab_open']], treads=[t3(p) for p in info['treads']],
-        entry=t2(core['entry']), door=t2(core['door'][0]), double=info['double'])
+        entry=t2(core['entry']), door=t2(core['door'][0]), approach=t2(core['approach']), double=info['double'])
     return w, m
 
 

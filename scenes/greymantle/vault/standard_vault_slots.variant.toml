@@ -1,0 +1,62 @@
+# The standard chunk vault with a copper chest in every one of its 13 wall
+# slots, a golem in front of the recommended 4 (1, 3, 5, 13, stated by
+# the user): the slot plan.
+of = "standard_vault.mason.yaml"
+title = "Copper chest slots (corner core)"
+views = ["copper_slots"]
+sheets = {}
+
+[files]
+copper_slots = "standard_vault_copper_slots"
+
+[house]
+"chunk vault" = "corner at 0 0, turned mirror x, core corner, slots 1 2 3 4 5 6 7 8 9 10 11 12 13, golems at 1 3 5 13"
+
+[cuts.copper_slots]
+camera = "ortho top"
+clip = {y = [-9, -5]}
+keep = [{blocks = ["polished diorite stairs"]}]
+without = ["hopper", "lantern"]
+labels = false
+scale = 56
+title = "ringed = recommended set 1, 3, 5, 13"
+marks = [
+  {text = "1", at = [2.5, -4, 6.5], colour = [40, 110, 200], ringed = true},
+  {text = "2", at = [2.5, -4, 9.5], colour = [40, 110, 200], ringed = false},
+  {text = "3", at = [6.5, -4, 13.5], colour = [40, 110, 200], ringed = true},
+  {text = "4", at = [9.5, -4, 13.5], colour = [40, 110, 200], ringed = false},
+  {text = "5", at = [6.5, -4, 2.5], colour = [40, 110, 200], ringed = true},
+  {text = "6", at = [10.5, -4, 6.5], colour = [40, 110, 200], ringed = false},
+  {text = "7", at = [2.5, -4, 3.5], colour = [200, 110, 30], ringed = false},
+  {text = "8", at = [3.5, -4, 2.5], colour = [200, 110, 30], ringed = false},
+  {text = "9", at = [2.5, -4, 12.5], colour = [200, 110, 30], ringed = false},
+  {text = "10", at = [3.5, -4, 13.5], colour = [200, 110, 30], ringed = false},
+  {text = "11", at = [12.5, -4, 13.5], colour = [200, 110, 30], ringed = false},
+  {text = "12", at = [9.5, -4, 2.5], colour = [200, 110, 30], ringed = false},
+  {text = "13", at = [11.5, -4, 9.5], colour = [140, 50, 170], ringed = true},
+]
+note = "Every copper chest and its hoppers sit in a wall line, flush with the chest fronts. Blue: spacer slot (g-7). Orange: corner slot (g-7). Purple: core wall (g-6). About 4 copper chests per 30-36 double chests."
+
+[[labels]]
+text = "Spacer slots 1-6: chest at the foot of a spacer, costs no chest"
+at = [2.0, -4, 9.5]
+side = "left"
+views = ["copper_slots"]
+
+[[labels]]
+text = "Corner slots 7-12: the end of an L-pillar or end pillar"
+at = [2.0, -4, 12.5]
+side = "left"
+views = ["copper_slots"]
+
+[[labels]]
+text = "Core-wall slot 13: in the core wall, on the walk"
+at = [12.0, -4, 9.5]
+side = "right"
+views = ["copper_slots"]
+
+[[labels]]
+text = "Golem: waits on the strip in front of its slot"
+at = [3.5, -6.5, 6.5]
+side = "left"
+views = ["copper_slots"]
