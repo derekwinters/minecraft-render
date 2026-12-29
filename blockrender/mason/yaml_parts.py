@@ -228,7 +228,7 @@ def _window_sides():
 
 DRUM_PARTS = ('belfry sills', 'belfry heads', 'drum corners', 'drum foot', 'drum band')
 STEPS = [P('start', 'starting at {left=n} from left and {front=n} from front'), P('across', 'across {n} from front'),
-         P('back', 'back {n} from left'),
+         P('back', 'back {left=n} from left from {from=n} to {to=n} from front', 'back {n} from left'),
          P('then[]', r'{~(?:rising|falling) \d+|in a tunnel}', r'then {~\d+ to the [a-z ]+}')]
 
 FURNITURE = [LEFT, FRONT, P('upstairs', 'upstairs'), P('storey', 'on storey {n}'), P('floor', 'floor +{n}'),
@@ -611,8 +611,8 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
                      P('passage', 'passage {wide=n} wide by {tall=n} tall'), flag(ARCHED),
                      P('portcullis', 'portcullis', 'portcullis lowered = lowered'), P('arch ring', '{t} arch ring'),
                      P('keystones', '{t} keystones'), P('springers', '{t} springers'), P('doors', 'doors {n} in')],
-    'fountain': [WIDE, DEEP, LEFT, FRONT, COPING, BLOCK],
-    'stores': [WIDE, DEEP, LEFT, FRONT, P('stacked', 'stacked {n} high'), P('goods', '{t}', '{each}')],
+    'fountain': [WIDE, DEEP, LEFT, FRONT, COPING, P('floor', '{t} floor'), BLOCK],
+    'stores': [WIDE, DEEP, LEFT, FRONT, P('stacked', 'stacked {n} high'), P('rows', 'rows {each}'), P('goods', '{t}', '{each}')],
     'lantern posts': [P('left', 'at {ns} from left'), P('front', 'at {ns} from front'), P('high', '{n} high'), BLOCK],
     'plots': [WIDE, DEEP, LEFT, FRONT, P('path every', 'a path every {n} plots'),
               P('cane water', 'water both sides of the cane'), P('crops[]', '{t}')],

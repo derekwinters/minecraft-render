@@ -125,6 +125,7 @@ class Fountain:
     z: int
     rim: str = ''         # '' : the theme's walls' block
     coping: str = ''      # its slabs; '' : the rim's
+    floor: str = ''       # the block under the water; '' : the rim's
     water: list = field(default_factory=list)   # (x, z) of each water block, set when built
 
 
@@ -138,6 +139,7 @@ class Stores:
     blocks: list          # the blocks in turn
     high: int = 1         # rows in each stack
     cells: list = field(default_factory=list)   # (x, z) of each stack, set when built
+    rows: list = field(default_factory=list)    # laid cell by cell: rows front to back of (block, high) or None
 
 
 @dataclass
@@ -370,7 +372,7 @@ def _at(src, n, p, at, example):
 
 def read_fountain(src, n, value):
     """'4 wide, 4 deep, 10 from left, 6 from front, stone bricks, polished diorite coping' -> Fountain."""
-    size, at, rim, coping = {}, {}, '', ''
+    size, at, rim, coping, floor = {}, {}, '', '', ''
     for p in _phrases(value):
         if m := re.fullmatch(r'(\d+)(?: blocks?)? (wide|deep)', p):
             size[m[2]] = int(m[1])
@@ -378,6 +380,8 @@ def read_fountain(src, n, value):
             continue
         elif m := re.fullmatch(r'(?:an? |with an? )?(?:(.+?) coping|coping of (.+))', p):
             coping = _block(src, n, m[1] or m[2])
+        elif m := re.fullmatch(r'(?:on an? )?(.+?) floor', p):
+            floor = _block(src, n, m[1])
         elif re.fullmatch(r'(?:a )?(?:basin|pool|fountain)', p):
             continue
         else:
@@ -386,24 +390,51 @@ def read_fountain(src, n, value):
         _err(src, n, f"say how wide and deep the fountain is and where it stands, like '{FOUNTAIN}'")
     if min(size.values()) < 3:
         _err(src, n, "a fountain is at least 3 wide and 3 deep: its rim round water")
-    return Fountain(size['wide'], size['deep'], at['left'], at['front'], rim, coping)
+    return Fountain(size['wide'], size['deep'], at['left'], at['front'], rim, coping, floor)
 
 
 def read_stores(src, n, value):
     """'2 wide, 3 deep, 2 from left, 8 from front, barrels and hay, stacked 2 high' -> Stores."""
-    size, at, blocks, high = {}, {}, [], 1
+    size, at, blocks, high, rows = {}, {}, [], 1, []
     for p in _phrases(value):
         if m := re.fullmatch(r'(\d+)(?: blocks?)? (wide|deep)', p):
             size[m[2]] = int(m[1])
+        elif m := re.fullmatch(r'rows (.+)', p):
+            rows.append(_store_row(src, n, m[1]))
+        elif rows and re.fullmatch(r'(?:[a-z]\d?|-)(?: (?:[a-z]\d?|-))*', p):
+            rows.append(_store_row(src, n, p))
         elif _at(src, n, p, at, STORES):
             continue
         elif m := re.fullmatch(r'(?:stacked )?(\d+)(?: blocks?)? (?:high|tall)', p):
             high = int(m[1])
         else:
             blocks.append(STORE_NAMES.get(p) or _block(src, n, p))
+    if rows:                                            # laid cell by cell: the patch is the rows'
+        size.setdefault('wide', max(len(r) for r in rows))
+        size.setdefault('deep', len(rows))
+        blocks = blocks or [c[0] for r in rows for c in r if c]
     if 'wide' not in size or 'deep' not in size or len(at) < 2 or not blocks:
         _err(src, n, f"say the stores' patch, where it is and what is stored, like '{STORES}'")
-    return Stores(size['wide'], size['deep'], at['left'], at['front'], blocks, high)
+    return Stores(size['wide'], size['deep'], at['left'], at['front'], blocks, high, rows=rows)
+
+
+STORE_CELLS = {'b': 'barrel', 'h': 'hay_block'}
+
+
+def _store_row(src, n, text):
+    """'b2 h -' -> [('barrel', 2), ('hay_block', 1), None]: a row of the
+    stores, left to right: b a barrel, h a hay bale, a number its stack's
+    height, - nothing."""
+    out = []
+    for cell in text.split():
+        if cell == '-':
+            out.append(None)
+        elif (m := re.fullmatch(r'([a-z])(\d?)', cell)) and m[1] in STORE_CELLS:
+            out.append((STORE_CELLS[m[1]], int(m[2] or 1)))
+        else:
+            _err(src, n, f"'{cell}' is not a stores cell: b a barrel, h a hay bale, b2 two high, - nothing, "
+                         f"like 'rows b2 h, h b, b2 -'")
+    return out
 
 
 GARDEN = 'garden: 4 wide, 2 deep, 3 from left, 12 from front, carrots, beetroots, oak hurdle, gap 1 from left'
@@ -560,7 +591,7 @@ def build_tree(w, t, keep_out):
 
 def build_fountain(w, f, rim, keep_out):
     """The rim a block high round the edge with its coping on it; inside,
-    water on a floor of the rim's block."""
+    water on a floor of the rim's block (or the floor said)."""
     coping = slab_of(f.coping or rim) or f.coping or rim   # a coping of slabs, of the block named
     for x in range(f.x, f.x + f.wide):
         for z in range(f.z, f.z + f.deep):
@@ -569,13 +600,23 @@ def build_fountain(w, f, rim, keep_out):
                 w.put(x, 0, z, rim)
                 w.put(x, 1, z, coping, **({'half': 'bottom'} if coping.endswith('_slab') else {}))
             else:
-                w.put(x, -1, z, rim)
+                w.put(x, -1, z, f.floor or rim)
                 w.put(x, 0, z, 'water')
                 f.water.append((x, z))
 
 
 def build_stores(w, st, keep_out):
-    """The stores' blocks in turn like a chequerboard, each stack as high as said."""
+    """The stores' blocks in turn like a chequerboard, each stack as high as
+    said; or laid cell by cell, rows front to back."""
+    if st.rows:
+        for dz, row in enumerate(st.rows):
+            for dx, cell in enumerate(row):
+                if cell:
+                    keep_out(st.x + dx, st.z + dz)
+                    for y in range(cell[1]):
+                        w.put(st.x + dx, y, st.z + dz, cell[0])
+                    st.cells.append((st.x + dx, st.z + dz))
+        return
     for x in range(st.x, st.x + st.wide):
         for z in range(st.z, st.z + st.deep):
             keep_out(x, z)
