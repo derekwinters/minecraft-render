@@ -161,7 +161,7 @@ def outputs(path, overrides, out, views=None):
                      hashlib.sha256(key.encode()).hexdigest()))
     fm = formats(s)
     if fm:
-        prefix = os.path.join(out, f'{s.name}_3d', s.name)
+        prefix = os.path.join(out, export_folder(s), s.name)
         files = [prefix + {'litematic': '.litematic', 'nbt': '.nbt', 'html': '_viewer.html', 'obj': '.obj',
                            'json': '_blocks.json'}[f] for f in fm] + [prefix + '_placement.txt']
         if 'obj' in fm:                                   # the .obj's materials, written with it
@@ -171,6 +171,12 @@ def outputs(path, overrides, out, views=None):
                 glob.glob(glob.escape(prefix) + '_tile_*.nbt'))
         jobs.append(((path, '3d'), files, hashlib.sha256((base + '3d' + repr(fm)).encode()).hexdigest()))
     return s, jobs
+
+
+def export_folder(s):
+    """The folder under <out> a file's 3D files go in: <name>_3d, or the
+    sidecar's `[placement] folder = "windmill"`."""
+    return s.placement.get('folder') or f'{s.name}_3d'
 
 
 def warnings_of(b):
@@ -216,11 +222,11 @@ def run_job(args):
             earthless = World()
             earthless.blocks = {k: v for k, v in world.blocks.items() if not (k[1] < -1 and v.name == EARTH)}
             world = earthless
-        export(world, os.path.join(out, f'{s.name}_3d', s.name), formats=formats(s), placement=place,
+        export(world, os.path.join(out, export_folder(s), s.name), formats=formats(s), placement=place,
                name=s.name, title=s.title, note=f'Built from {os.path.basename(path)} by blockrender.mason',
                quiet=True)
         if p.get('note'):                             # the sidecar's words on where it goes, at the note's top
-            txt = os.path.join(out, f'{s.name}_3d', f'{s.name}_placement.txt')
+            txt = os.path.join(out, export_folder(s), f'{s.name}_placement.txt')
             with open(txt, encoding='utf-8') as f:
                 lines = f.read().split('\n')
             lines[1:1] = [''] + p['note'].strip().split('\n')

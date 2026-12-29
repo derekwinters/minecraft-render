@@ -73,24 +73,6 @@ exports = [
 ]
 
 [[render]]
-id = "nether-portal-mason"
-title = "Nether portal hall in Mason (the thirteenth greymantle module in the Mason language)"
-scene = "nether-portal/nether_portal.mason"
-outputs = [
-  { glob = "out/nether_portal_mason_iso.png", caption = "The Mason Nether portal hall; each label a caption from its line of nether_portal.mason" },
-  { glob = "out/nether_portal_mason_rear.png", caption = "From behind" },
-  { glob = "out/nether_portal_mason_front.png", caption = "Front elevation with rulers: the bay's front gable rising over the hall's roof to its ridge at y 14" },
-  { glob = "out/nether_portal_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/nether_portal_mason_compare.png", caption = "The Python Nether portal hall (left) and the same form written in Mason, nether_portal.mason (right): the 9 x 6 hall with its gentle slate gable along x and the taller 7 x 5 portal bay behind it, a cross wing whose gable crosses the hall's ridge and rises out of its back slope, diorite quoins, the door, the dirt path ring and andesite path, the deepslate vault under the whole plot; no portal, buttresses, hood, bands, gable windows or vault fit-out yet" },
-]
-exports = [
-  { glob = "out/nether_portal_mason_3d/nether_portal_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/nether_portal_mason_3d/nether_portal_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/nether_portal_mason_3d/nether_portal_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/nether_portal_mason_3d/nether_portal_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "tall-tower-house-mason"
 title = "Tall tower house in Mason (the fourteenth greymantle module in the Mason language)"
 scene = "tall-tower-house/tall_tower_house.mason"
@@ -122,23 +104,6 @@ exports = [
   { glob = "out/enchant_tower_mason_3d/enchant_tower_mason.litematic", caption = "Litematica schematic" },
   { glob = "out/enchant_tower_mason_3d/enchant_tower_mason*.nbt", caption = "Structure-block file" },
   { glob = "out/enchant_tower_mason_3d/enchant_tower_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "windmill-mason"
-title = "Windmill body in Mason (the form of the greymantle windmill's body in the Mason language)"
-scene = "windmill/windmill.mason"
-outputs = [
-  { glob = "out/windmill_mason_compare.png", caption = "The Python windmill (left) and its body written in Mason, windmill.mason (right): a round cobblestone base 9 wide a step up off the grass, the stone brick tower set back out of it twice, 7 wide then 5, on floors 2 thick, and the dark oak cap on the deck under a gable of deepslate tiles; no sails, machinery, sloped skirt, course, band, curb, lane or rooms" },
-  { glob = "out/windmill_mason_iso.png", caption = "The Mason windmill body; each label a caption from its line of windmill.mason" },
-  { glob = "out/windmill_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/windmill_mason_section.png", caption = "Cut through the middle, seen from the front: the three tiers on floors 2 thick" },
-]
-exports = [
-  { glob = "out/windmill_mason_3d/windmill_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/windmill_mason_3d/windmill_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/windmill_mason_3d/windmill_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/windmill_mason_3d/windmill_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
@@ -873,22 +838,22 @@ readme = "lighthouse/README.md"
 
 # The Nether portal hall: a standalone module on one 16 x 16 plot (usable 12 x 12 inside the
 # 2-block border: dirt path on its outer block, grass inside).
-# nether_portal.py renders every view; export_nether_portal.py writes the 3D files. Every size
-# is an estimate except the plot rules and the vault's extent (USER: the whole chunk).
+# nether_portal.mason.yaml describes it; its sidecar names every view and the 3D files in the plot
+# frame. Every size is an estimate except the plot rules and the vault's extent (USER: the whole chunk).
 [[module]]
 id = "nether-portal"
 title = "Nether portal hall"
 summary = "A cross-gabled stone hall on one 16 x 16 plot, everything above ground on the usable 12 x 12 inside the 2-block border (the walkway: dirt path on the outer block, half of the 2-wide path between plots, grass on the rest): a 9 x 6 hall and a taller 7 x 5 portal bay whose roofs cross, with diorite quoins, a polished-blackstone band, blackstone-capped buttresses, purple-glass gable windows and a cobbled apron at the door. In the bay a working Nether portal (3 x 4 inside a 5 x 6 obsidian frame with crying-obsidian corners) stands on a one-step blackstone dais under a pointed blackstone arch; below it, under the whole plot, a 14 x 14 storage vault for Nether materials (eighteen double-chest pairs 2 high, a blast furnace and smithing table for netherite, and a display island of netherrack, blackstone, quartz, glowstone, nether wart on soul sand, ancient debris and netherite) reached by a 6-tread stair from the portal floor."
-scene = ["nether-portal/nether_portal.py", "nether-portal/export_nether_portal.py"]
+scene = "nether-portal/nether_portal.mason.yaml"
 outputs = [
   { glob = "out/nether_portal_iso.png", caption = "From the front-left: the hall, the portal bay's gable rising over its roof, the hooded door, the cobbled apron and the walkway round the plot: dirt path on the outer block, grass inside it" },
   { glob = "out/nether_portal_iso_rear.png", caption = "From the back-right: the portal bay's back gable, blackstone band and buttresses" },
-  { glob = "out/nether_portal_front.png", caption = "Front elevation with heights above the main floor" },
-  { glob = "out/nether_portal_plan_main.png", caption = "Main floor plan: the hall, the portal bay with its dais and arch, the stair opening with its rail, the travel kit; the plot edge and the usable 12 x 12 dashed, the dirt path ring and the grass border round them" },
-  { glob = "out/nether_portal_plan_vault.png", caption = "Vault plan: the vault under the whole plot, 14 x 14 inside: all eighteen chest pairs with their contents, the work row at the stair foot, the display island, the pillars" },
+  { glob = "out/nether_portal_front.png", caption = "Front elevation: the hooded door between its windows, the bay's front gable and round window over the hall roof" },
+  { glob = "out/nether_portal_plan_main.png", caption = "Main floor plan: the hall, the portal bay with its dais and arch, the stair opening with its rail, the travel kit; the cobbled apron, the dirt path ring and the grass border round them" },
+  { glob = "out/nether_portal_plan_vault.png", caption = "Vault plan: the vault under the whole plot, 14 x 14 inside: the eighteen chest pairs on three walls, the overflow barrels, the work row at the stair foot, the display island, the pillars" },
   { glob = "out/nether_portal_section_stair.png", caption = "Section along the stair: the 6 treads from the portal floor down to the vault, which runs from the plot's front edge to its back edge" },
-  { glob = "out/nether_portal_section_portal.png", caption = "Section across the portal bay: the portal face on under its pointed arch, the dais, the plot-wide vault below with the stair foot and the work row" },
-  { glob = "out/nether_portal_cutaway_hall.png", caption = "The portal floor in 3D, roofs and front and left walls off, the arch cut low: over it to the portal on its dais" },
+  { glob = "out/nether_portal_section_portal.png", caption = "Section across the portal bay: the portal face on under its pointed arch, the dais, the plot-wide vault below with its chests and display island" },
+  { glob = "out/nether_portal_cutaway_hall.png", caption = "The portal floor in 3D, cut at y 4 with the front and left walls off: over the arch to the portal on its dais, the travel kit, the stair opening" },
   { glob = "out/nether_portal_cutaway_vault.png", caption = "The vault in 3D, ceiling and front and left walls taken away: the chests on three walls, the display island, the stair slot and the pillars" },
 ]
 hero = "nether_portal_iso.png"
@@ -1123,13 +1088,13 @@ readme = "barracks/README.md"
 # the front and farm doors) under a deepslate-tile roof ring, and rising out of it an octagonal
 # tower 7 across stepping in to 5, a dark-oak cap under a deepslate-tile roof, and four
 # lattice-and-cloth sails on a windshaft out toward the lane. Centred, with open grass all round.
-# windmill.py renders every view; export_windmill.py writes the 3D files in the plot frame.
+# windmill.mason.yaml describes it; its sidecar names every view and the 3D files in the plot frame.
 # Sizes are estimates except the plot rules.
 [[module]]
 id = "windmill"
 title = "Windmill"
 summary = "A slender tower mill on a low storage base, on one 16 x 16 plot, to stand beside the food farm, centred with open grass all round (73 of the 144 usable cells). The base is one storey, an octagon 9 across: cobblestone walls under a short sloped ring of deepslate-tile stairs (Y 97..98), holding hay bales and grain barrels 2 high, meal sacks, store barrels and four chests, the foot of the sack hoist, the front door north to the lane and the farm door east, each with a step. Out of its roof rises an octagonal stone-brick tower 7 across for the milling storey, stepping in at a sloped course to 5 across for the bin storey, the polished-andesite band and the dark-oak curb, 25 tall to the ridge; a dark-oak cap 5 x 6 under a deepslate-tile gable roof; four sails (spruce-log stocks 6 long, white-wool cloth behind a spruce-fence lattice) on a windshaft out of the cap toward the lane, sweeping x 1..13 and clearing the ground by 15. Inside the tower: one pair of millstones under a hopper chute with the upright shaft and a grindstone (Y 100), the grain bin (Y 106) and the brake wheel, wallower and hoist head in the cap (Y 112), ladders between floors."
-scene = ["windmill/windmill.py", "windmill/export_windmill.py"]
+scene = "windmill/windmill.mason.yaml"
 outputs = [
   { glob = "out/windmill_iso_front.png", caption = "From the front-right: the four sails on the hub, the slender tower stepping in from 7 to 5 across, the cap, the low cobblestone base with its roof ring, front door and farm door, open grass round it" },
   { glob = "out/windmill_iso_rear.png", caption = "From the back: the dark-oak cap and its roof overhang, the sloped course where the tower steps in, the tower rising out of the base roof, the farm door, the open grass behind" },

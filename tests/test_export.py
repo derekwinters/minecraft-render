@@ -406,10 +406,9 @@ class TestViewerHandPlaced(unittest.TestCase):
         self.assertEqual(len(hand_boxes(w.get(3, 1, 3))), 3)
 
     def test_nether_portal_hall_armor_stand(self):
+        from blockrender.mason import compile_file
         here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        sys.path.insert(0, os.path.join(here, 'scenes', 'greymantle', 'nether-portal'))
-        import nether_portal_kit as K
-        w, _ = K.build(context=False)
+        w = compile_file(os.path.join(here, 'scenes', 'greymantle', 'nether-portal', 'nether_portal.mason.yaml')).world
         with tempfile.TemporaryDirectory() as d:
             r = export(w, os.path.join(d, 'np'), ('litematic', 'nbt', 'html'), quiet=True)
             m = r['model']

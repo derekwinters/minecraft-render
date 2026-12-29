@@ -160,9 +160,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Nether portal hall**
 
-    ![Nether portal hall in Mason](../styles/greymantle/nether-portal-mason/nether_portal_mason_iso.png){ loading=lazy }
+    ![Nether portal hall in Mason](../styles/greymantle/nether-portal/nether_portal_iso.png){ loading=lazy }
 
-    A stone hall crossed by a taller portal bay.
+    A stone hall crossed by a taller portal bay, a working Nether portal on its dais, a storage vault under the plot.
 
     `scenes/greymantle/nether-portal/nether_portal.mason.yaml`
 
@@ -190,11 +190,11 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
     `scenes/greymantle/lighthouse/lighthouse.mason.yaml`
 
--   **Windmill body**
+-   **Windmill**
 
-    ![Windmill body in Mason](../styles/greymantle/windmill-mason/windmill_mason_iso.png){ loading=lazy }
+    ![Windmill in Mason](../styles/greymantle/windmill/windmill_iso_front.png){ loading=lazy }
 
-    The round body of the windmill, without its sails.
+    A slender tower mill on a low octagonal store: the tower stepping in, the dark oak cap, four sails, the millstones, shafts and sack hoist inside. The module itself, written in Mason.
 
     `scenes/greymantle/windmill/windmill.mason.yaml`
 

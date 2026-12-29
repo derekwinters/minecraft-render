@@ -416,6 +416,15 @@ Python traceback; `--debug` shows it.
 | `gap` | `gap: 12 wide, 8 right of the middle` | Optional, on a wall run. A gap in the front wall for a building of its own (a gatehouse): the wall, its walk and its rail stop either side; `right` or `left of the middle` as seen from the front. |
 | `bridge` | `bridge: 45 long, 5 wide, 4 high` | In place of `box:`: a bridge, its deck `45 long` along the front, `5 wide` across, its walking level `4 high` above the ground (the deck's own row the one under it, of the floor line's block, the walls' if none). An `arches:` or a `piers:` line says what carries it, of the walls line's block; the walls line gives that block, its foot (the bottom row of the outside faces) and weathering; `walk:` a parapet or a rail on both edges of the deck; a second building may stand on its deck, `cover at: on the bridge` (see [How a bridge is built](#how-a-bridge-is-built)). A bridge has no roof, door, windows or storeys of its own. |
 | `gatehouse` | `gatehouse: 12 wide, 7 deep, 12 tall, floors at 7 and 12, towers 3 wide 2 out 18 tall, railed on polished diorite corbels` | In place of `box:`: a gatehouse, its body `12 wide`, `7 deep` and `12 tall` from the ground to its deck, floors 2 thick under the rows named by `floors at`, and a tower at each front corner, `3 wide`, standing `2 out` of the body's front and flush at its sides, `18 tall` (more than the body). `tower slits 2 tall at rows 1, 8 and 13` opens a slit in each tower's outer faces at those rows; `walk doors 2 wide at row 7 2 from the front` opens the side walls where a curtain's walk comes in; `windows 2 tall over the jambs at row 8` and `red banners over the passage at row 10` dress the front and back upstairs. `railed on polished diorite corbels` tops the body and both towers with a parapet on corbels, `deepslate brick wall rail` and `deepslate bricks posts` its rail and its corner lantern posts' block; `cobblestone foundation` a row under it. A `passage:` line goes through the middle of the body. |
+| `windmill` | `windmill: base 9 across with chamfers of 2, 4 tall, raised 1, skirt of deepslate tiles, tower 7 across with chamfers of 1, stepping in to 5 across at row 11 on a course, polished andesite band, dark oak planks curb, floors at rows 1, 7, 13 and 19, cap 5 wide 6 deep 3 tall` | In place of `box:`: a tower mill round the middle of its `at:` square. The base an octagon `9 across` (`chamfers of 2`: \|x\| + \|z\| within its half-width + 2), its walls the foot's block `4 tall`, its floor at row 0 (`raised 1`); `skirt of deepslate tiles` slopes its roof (stairs on the wall's top row, a full tile on the chamfers, a second ring round the tower's foot). The tower (the walls' block) rises out of it, `stepping in to 5 across at row 11 on a course` of the walls' stairs, up to the `band` and the `curb` (the cap floor's two rows). `floors at rows` are walked on (the base's first), each inside the ring round it. `windows 2 tall on the four faces of each storey`, `base windows on the left and back`, `doors front and right` (the theme's door, `chiseled stone bricks lintels`, `cobblestone steps` outside); `cap 5 wide 6 deep 3 tall` on the curb, flush with the tower's front, its `cap walls`, `cap posts`, `cap deck` and `cap roof` (the theme's) and `panes in its sides 3 from the front`. Its rooms take `furniture:` lines, counted from the inside of each floor's ring (`upstairs`, `on storey 3`, the cap's `on storey 4`). |
+| `sails` | `sails: 4, 6 long, cloth 2 wide from 2 out, hub 2 in front of the cap, turning anticlockwise, spruce log stocks, white wool cloth, spruce fence lattice, dark oak log hub` | With `windmill:`. A windshaft out of the cap's front gable at the cap's middle row to a hub `2 in front of the cap`, four stocks `6 long`, the cloth `2 wide` on each stock's trailing side `from 2 out` a block behind them, a lattice on its outer edge, every other bar and the tip. |
+| `machinery` | `machinery: dark oak log upright shaft from row 7, spur wheel at row 10, wallower under the windshaft, spruce trapdoor gears, spruce planks brake wheel 2 behind the axis, millstones 1 in front of the axis under a hopper chute, sack hoist 1 left and 1 in front of the axis, ladder at 2 behind on a post behind` | With `windmill:`. The upright shaft up the axis to the windshaft, the spur wheel and wallower (trapdoors round the shaft), the brake wheel (a ring round the windshaft), the millstones (a smooth stone bed and runner on the first storey) under a chute of hoppers to the next floor and a bin over it, the sack hoist (a sack on the base's floor, its chain up through every floor to under the ridge), and a `ladder at` each floor in turn through the floor over it, `on a post behind` (a post of the `posts` block up to that floor's slabs) or `on the left wall`. |
+| `portal hall` | `portal hall: 9 wide, 6 deep, walls 7 tall, plinth 2 rows, polished diorite quoins every 2 rows, polished diorite band, overhang 1, windows 2 tall from row 2 under chiseled stone bricks heads, front windows at 1 and 7, side windows at 2 and 3, gable windows from row 7, door hood at row 3, polished diorite door surround, torches beside the door, dark oak beams at 2 and 6 with lanterns 3 in, stone brick wall rail` | In place of `box:`: a stone hall (an odd number wide) where `at:` puts it, its walls `7 tall` of the walls line's block on its foot (`plinth 2 rows`), quoins on the corners (two rows on, two off), a band on the top row, under a 45-degree gable of the theme's roof along x (`overhang 1`), the side gables filled. Windows have a head block over them, front ones counted from the hall's left corner, side ones (and the `gable windows` over them) from its front corner; the theme's door in the middle of the front in a `door surround` round a key of the heads' block, a gabled hood on two corbels `at row 3`, `torches beside the door`; tie `beams` front to back on the top row, a lantern under each `3 in` from the front wall; the `rail` round the stair opening. It has its `portal bay:`, `portal:`, `storage vault:` and `apron:` lines, and may have a `display:`; its things stand by `furniture:` lines, counted from the inside of the hall's front-left corner, or `in the cellar` from the inside of the vault's walls. |
+| `portal bay` | `portal bay: 7 wide, 5 deep, walls 10 tall, polished blackstone bricks band, lancets 4 tall from row 2 at 2, purple stained glass pane rose windows at row 12, arch 5 tall on deepslate brick springers, side buttresses 7 and 4 tall at 3, back buttresses 6 tall at 1 and 5` | With `portal hall:`. A taller bay centred behind the hall, its front wall the hall's back wall, under a 45-degree gable along z crossing the hall's ridge, its band on its top row and across its front gable; a lancet in each side wall, a rose (a plus of panes) in each gable, an `arch` opening the hall into it (a ring of the door surround, a key of the heads' block, springers in its top corners), stepped buttresses of the walls' block on the foot's out of its sides and back, capped with the band's stairs. |
+| `portal` | `portal: 3 wide, 4 tall, crying obsidian corners, polished blackstone bricks dais, gilded blackstone key, soul lanterns on the dais corners, lantern on a chain at row 9` | With `portal hall:`. A Nether portal `3 wide, 4 tall` inside its obsidian frame against the bay's back wall, the frame's bottom row sunk in a dais over the bay's floor, a row of the dais's stairs in the arch up onto it; a pointed arch of the dais's block round the frame with the `key` at its point; soul lanterns on posts at the dais's front corners; a lantern on a chain from the bay's ridge. |
+| `storage vault` | `storage vault: 6 deep, deepslate bricks, deepslate tiles foot, polished deepslate floor, stone bricks slab, stair at 3 9 climbing to the front, headroom 3, wall beside the stair 3 thick, pillars at 6 2 and 10 2, polished diorite pillar caps` | With `portal hall:`. A vault under the whole site, its walk `6 deep`: its walls on the site's edge (the `foot` on its walk row), a floor 2 thick (the `floor` on the `slab`, the slab its ceiling too); a straight `stair` of the pillar caps' stairs climbing from that place (counted from the inside of its walls) to the hall's floor, filled under, a wall beside its open side, the hall's floor open over it with the hall's rail round the opening; the `wall beside the stair` under the hall's left wall; `pillars` of its walls up to its ceiling. |
+| `apron` | `apron: cobblestone, stone bricks ends, polished andesite path 3 wide on to the lane, spruce fence lantern posts 2 tall` | With `portal hall:`. A strip of that block along the hall's front, a block out and a block past each corner, its `ends` of another, a `path` to the door across it and on across the grass to the lane, `lantern posts` on its ends. |
+| `display` | `display: at 7 5, row of netherrack then blackstone, row of nether wart on soul sand` | With `portal hall:`. An island of blocks on the vault's walk at that place (counted from the inside of its walls): each `row of` blocks left to right, from the front; `nether wart on soul sand` plants a row in soul sand set in the floor. |
 | `arches` | `arches: 3, 17 wide` | On a bridge. The body solid from the ground to the deck, with this many arched openings this wide through it, front to back, on piers 3 thick between them (`on piers 2 thick`), in the middle of the bridge, the ends left over solid; each opening's top a half ellipse from the ground at its sides to its crown 3 rows under the walking level, each step of it an upside-down stair; a block on the line rings each opening on both faces with it (`arches: 3, 17 wide, polished diorite`). `smooth` steps each opening's top in half blocks instead, its crown's underside 2.5 under the walking level: from the crown outward runs of two columns each half a block lower (top slabs, then whole blocks, ...) while the half ellipse allows, then a stair a column, each a block lower, down to a stair on the springing line; the slabs and stairs of the ring's block on the faces, of the walls' between (`arches: 3, 17 wide, polished diorite, smooth`; at least 5 wide). |
 | `piers` | `piers: 2, 3 thick` | On a bridge. This many piers this thick along the bridge (3 if not said), from the ground to under the deck, as wide as it, the bays between open, a solid end at each end as long as a pier is thick, the bays equal; `11 apart` says the bays, the ends taking what is left (`piers: 2, 3 thick, 11 apart`). `1 wider` makes each pier a block wider than the deck on both sides; `cutwaters` sets a nose on each face at its middle (an odd thickness), the foot's block from the riverbed up to the water and a stair of the walls on it, pointing out; `dark oak log caps` lays a row of that block across its top, a row free over it under the deck (`piers: 2, 3 thick, 1 wider, cutwaters, dark oak log caps`). `piers: 0` is a bridge on its two solid ends alone, as long as `3 thick` says, open between. On a river, `set into the bed` sets the ends and piers a row into the bed, as footings are, the ends' bottom row the foot's block right through and the piers' bottom row over the water the walls'. |
 | `plan` | `plan: round` | Optional. The box's shape seen from above, filling its square: `round` (a Minecraft circle: the cells whose middles lie within half the width of the middle, 7 wide rows 3, 5, 7, 7, 7, 5, 3; `circle`, `circular` the same) or `octagon` (its corners cut at 45 degrees as far in as a regular octagon's, width / (2 + 1.41) to the nearest block: 7 wide 2 in, 9 and 11 wide 3; `octagonal` the same). The walls, floors, foot, band, band at the top, weathering, plinth, storeys set back and a flat roof's slabs, parapet and merlons follow it; a spire over it is a cone of rings of the same shape; the door and windows go in its four flat faces (see [How a round plan is built](#how-a-round-plan-is-built)). The box is as wide as it is deep, at least 5. Left out, or `square`, the box's square. `shape:` is `plan:`. |
@@ -2219,7 +2228,8 @@ butcher, the apothecary), each said on the line it belongs to:
 - **Sidecar**: `iso = "front-right"` (or `"front-left"`) picks the corner
   the iso view looks from; `[placement] earth = false` leaves the site's
   earth (the dirt under the ground) out of the 3D files, so they hold the
-  building, its yard and the lane.
+  building, its yard and the lane; `[placement] folder = "windmill"` writes
+  them in `out/windmill/` in place of `out/<name>_3d/`.
 
 ## Themes
 
@@ -2892,55 +2902,25 @@ What differs, or the Python logging hut has that Mason can't say yet:
 
 ## Toward greymantle: the Nether portal hall
 
-The thirteenth greymantle module written in Mason is the Nether portal
-hall, `scenes/greymantle/nether-portal/nether_portal.mason`, beside the
-Python hall (`nether-portal/nether_portal_kit.py`, unchanged). Step 76
-gave it its portal bay as a cross wing behind the hall, and that step's
-refinement the bay's own, taller walls:
+The Nether portal hall module is written in Mason:
+`scenes/greymantle/nether-portal/nether_portal.mason.yaml`, a building of
+the `portal hall:` kind (see [Words](#words)) with its `portal bay:`,
+`portal:`, `storage vault:`, `apron:` and `display:` lines and a
+`furniture:` line for the travel kit and each piece of the vault's
+fit-out (`cellar: yes` in YAML, `in the cellar` on a Mason line); each
+line's note names the measurement it follows. Its pictures are the module
+page's nine (`nether_portal_iso`, `nether_portal_iso_rear`, the front, two
+plans, two sections and two cutaways, the sidecar's cuts), and its 3D files
+go in `out/nether_portal_3d/`, in the plot frame, the main floor's walking
+level Y 93.
 
 ```
-theme: greymantle
-site: 1x1 chunks
-at: 3 from left, 3 from front
-box: 9 wide, 6 deep, 8 tall
-wing: back, 7 wide, 4 deep, 11 tall
-cellar: 4 tall, under the whole site, deepslate bricks
-corners: polished diorite
-door: front
-windows: 2 tall, 2 at the front, 1 on each side
-roof: gable, not steep
-yard: grass, 3 wide polished andesite path to the door, dirt path lane 1 wide
+portal hall: {wide: 9, deep: 6, walls tall: 7, plinth rows: 2, overhang: 1}
+portal bay: {wide: 7, deep: 5, walls tall: 10, arch: {tall: 5, springers: deepslate brick}}
+portal: {wide: 3, tall: 4, corners: crying obsidian, dais: polished blackstone bricks}
+storage vault: {deep: 6, stair: {left: 3, front: 9, climbing: front}, wall beside the stair: 3}
+apron: {block: cobblestone, path: {block: polished andesite, wide: 3}}
 ```
-
-(the file adds a note on each line naming the Python constant it
-follows). Both are in the plot frame, y 0 the main floor's walking level.
-`python -m blockrender.mason build scenes/greymantle/nether-portal/nether_portal.mason`
-renders it, with `out/nether_portal_mason_compare.png` beside the Python hall.
-
-What matches: the hall at x 3..11, z 3..8 (`HX0..HX1`, `HZ0..HZ1`), its
-walls and the plate under the first roof row to y 7 (`ROOF_Y`); the bay at
-x 4..10, z 8..12 (`BX0..BX1`, `BZ0..BZ1`), its front wall the hall's back
-wall, its walls to y 10 (`BAY_ROOF_Y`); both 45 degree slate gables, one
-block of overhang, row for row the Python's: the hall's along x to y 10
-(`RIDGE_Y`), stopping over the bay, and the bay's along z to y 14
-(`BAY_RIDGE_Y`), from the shared wall to a block past its back, its front
-gable rising out of the hall's back slope; the weathered stone on a
-cobblestone foot, diorite quoins at every corner; the dark oak door at
-x 7 (`MID`); the deepslate vault under the whole plot, 4 clear rows; the
-dirt path ring on the plot's edge, the grass and the andesite path to the
-door.
-
-What differs, or the Python hall has that Mason can't say yet:
-
-| Missing | Suggested Mason |
-|---|---|
-| The ridges are rows of full slate blocks; Mason's are stairs (the hall's even span) and slabs (the bay's odd one) | `roof: gable, full ridge` |
-| A lancet 4 tall in each bay side wall; Mason gives a wing's walls the `per wall` number only | `windows: ..., 1 on the wing's sides, 4 tall on the wing` (#219) |
-| ~~The windows from y 2, over the 2-row plinth; the front's at x 4 and 10; a 2-wide window in each hall side wall~~ | done, steps 120 and 121: `windows: 2 tall, 2 up, front at 1 and 7, each side at 2 and 3` |
-| The plinth 2 rows; the quoins every other 2 rows; the diorite band on the hall's wall top, the blackstone band on the bay's | `walls: ..., cobblestone at the foot 2 high`; `corners: ..., every other 2`; a band at the top (#214) |
-| Two-step buttresses on the bay's sides and back | buttresses (#197) |
-| The vault's ceiling a slab, its floor at y -7; the 6-tread stair down from the portal floor | the cellar's ceiling; `cellar: ..., stairs down` (#216) |
-| The portal on its dais under a pointed arch, the arch into the bay, the purple round gable windows, the hall gable windows, the door hood and surround, tie beams, lantern posts, the cobbled apron, the vault's chests and display | decor |
 
 ## Toward greymantle: the tall tower house
 
@@ -3211,64 +3191,27 @@ What differs, or the Python lighthouse has that Mason can't say yet:
 
 ## Toward greymantle: the windmill
 
-The nineteenth greymantle module written in Mason, in its form, is the
-windmill's body, `scenes/greymantle/windmill/windmill.mason`, beside the
-Python windmill (`windmill_kit.py`, its sizes the constants at its top;
-unchanged). Step 88 made its round tiers:
+The windmill module is written in Mason:
+`scenes/greymantle/windmill/windmill.mason.yaml`, a building of the
+`windmill:` kind (see [Words](#words)) with its `sails:` and
+`machinery:` lines and a `furniture:` line for each thing in its rooms;
+each line's note names the measurement it follows. Its pictures are the
+module page's fourteen (`windmill_iso_front`, `windmill_iso_rear`, the
+elevations, five plans, three cutaways and two sections, the sidecar's
+cuts), and its 3D files go in `out/windmill/` (`[placement] folder`), in
+the plot frame, walking level Y 93.
 
 ```
-theme: greymantle
-site: 1x1 chunks
-at: 3 from left, 3 from front
-box: 9 wide, 9 deep, 4 tall
-plan: round
-storeys: 3, set back 1 every storey
-raised: 1 block
-walls: cobblestone, stone bricks upstairs, no foot
-floor: spruce, 2 thick, dark oak under the roof
-door: front
-windows: 1 per wall, glass panes, 2 tall
-roof: flat, dark oak
-cap box: 5 wide, 5 deep, 3 tall
-cap at: on the roof
-cap walls: dark oak planks, no foot, not weathered
-cap corners: dark oak logs
-cap floor: spruce
-cap windows: 1 on the left, 1 on the right
-cap roof: gable, deepslate tiles, not steep, ridge front to back
+windmill:
+  base: {across: 9, chamfers: 2}
+  base tall: 4
+  tower: {across: 7, chamfers: 1}
+  stepping in: {across: 5, row: 11}
+  floors at rows: [1, 7, 13, 19]
+  cap: {wide: 5, deep: 6, tall: 3}
+sails: {count: 4, long: 6, cloth: {wide: 2, from: 2}, hub in front of the cap: 2}
+machinery: {upright shaft: {block: dark oak log, from: 7}, millstones: 1 in front}
 ```
-
-(the file adds a note on each line naming the Python constant it
-follows). Both are in the plot's frame; Mason's y 0 is the Python's
-walking level `GROUND` (Y 93). `python -m blockrender.mason build
-scenes/greymantle/windmill/windmill.mason` renders it, with
-`out/windmill_mason_compare.png` beside the Python windmill
-(`windmill.mason.toml`, `mason_compare.py`).
-
-What matches: the three tiers round `XC`, `ZC`, the Python's octagons
-cell for cell (the base 9 wide, `R_BASE`, `BASE_CHAMFER`; the milling
-storey 7 and the bin storey 5, `R_LOW`, `R_HIGH`, `CHAMFER`: a round
-plan 9, 7 and 5); the base's floor a step up (`PODIUM`) and walking at
-Y 94, 100 and 106 on floors 2 thick (`F0`..`F2`, `SLAB`, `CLEAR`); the
-cobblestone base, the weathered stone brick tower; the deck on the curb
-at Y 111 (`CURB`); the front door at x 7 (`FRONT_DOOR`); the dark oak
-cap with log corner posts and a pane in each side (`CAP_WINDOWS`), its
-walls Y 112..114 (`CAP_WALL_TOP`) under a deepslate tile gable, ridge
-front to back at Y 117 (`RIDGE`). Cells in common with the Python
-windmill's body (its sails, hub and windshaft left out): 0.71 of the two
-together (558 of 781 cells above the ground; 0.64 with the sails);
-cells holding the same block 254.
-
-What differs, or the Python windmill has that Mason can't say yet:
-
-| Missing | Suggested Mason |
-|---|---|
-| The sails, hub, windshaft and brake wheel | a `sails:` word (later) |
-| The base's sloped skirt of deepslate tile stairs round the tower's foot (Mason's base walls run up to the floor over it, a flat terrace) | `storeys: ..., set back 1 under a sloped skirt` |
-| The tower's sloped stone brick course at Y 104, the polished andesite band and the dark oak curb ring at Y 110..111 (Mason's floor rows are the walls' blocks) | a band at a chosen floor; a set back's course |
-| The cap 6 deep, a block over the back of the tower (Mason's stands within the deck, 5 deep) | a building on the roof that may overhang its deck |
-| The farm door in the east face, the lane round the plot | a second door on another wall; `yard: grass, gravel lane` |
-| The millstones, shafts, hoist, ladders where the Python's are, the barrels and hay (Mason's ladders in each tier's corner) | a `room:` word (#172) |
 
 ## Toward greymantle: the bakery
 
@@ -11120,3 +11063,28 @@ same, every piece keeping its own. The gatehouse's plain-arch form is
 | `gatehouse:` a kind of its own | yes | Its towers stand out of the front and flush at the sides, and the walk comes in through its side walls: a box's towers don't. |
 | posts counted from a place on the run | yes | The posts line up with the world's grid, not the wall's ends; a person names where the first one stands. |
 
+
+### Greymantle 103: switch-over batch 8, the windmill and the Nether portal hall
+
+The windmill and the Nether portal hall are Mason YAML files,
+`windmill/windmill.mason.yaml` and `nether-portal/nether_portal.mason.yaml`,
+every block the module's own, every picture under its name. The words
+they took:
+
+- The `windmill:` kind: an octagonal base under a sloped skirt, a tower
+  stepping in on a course to its band and curb, its floors, windows, doors
+  and the cap; its `sails:` and `machinery:` lines; furniture in each
+  floor's ring.
+- The `portal hall:` kind: a stone hall with quoins, bands, a gabled door
+  hood and tie beams; its `portal bay:` (a taller cross gable, the arch
+  into it, lancets, roses, stepped buttresses), `portal:` (a Nether portal
+  on a dais under a pointed arch), `storage vault:` (a vault under the
+  whole site with its stair), `apron:` and `display:` lines; furniture in
+  the hall or `in the cellar`.
+- A sidecar's `[placement] folder` for the 3D files.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `windmill:` a kind of its own | yes | Everything stands round the mill's axis, on octagons, not in a box's walls. |
+| `portal hall:` a kind of its own | yes | Its bay, portal and vault are placed from the hall and from each other, not from a box. |
+| `storage vault:`, not `cellar:` or `vault:` | yes | `cellar:` digs under a box and `vault:` is the storage vault of chest walls; this one is the site's cellar with a stair up into the hall. |

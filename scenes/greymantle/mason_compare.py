@@ -77,12 +77,6 @@ def logging_hut():
     return out
 
 
-def nether_portal():
-    _path('nether-portal')
-    import nether_portal_kit as K
-    return K.build(context=False)[0]
-
-
 def stonemason():
     return _ward('stonemason')
 
@@ -129,21 +123,6 @@ def lighthouse():
         mx, my, mz = x + sx, y - K.TOP, z + sz
         if 0 <= mx < LIGHTHOUSE_SITE[0] and 0 <= mz < LIGHTHOUSE_SITE[1] and my >= -1:
             out.put(mx, my, mz, blk.name, **blk.props)
-    return out
-
-
-def windmill(sails=True):
-    """The Python windmill on its plot, its walking level (GROUND) y 0; without
-    `sails`, its sails, hub and windshaft left out (the body Mason writes)."""
-    _path('windmill')
-    import windmill_kit as K
-    out = World()
-    for (x, y, z), blk in K.build()[0].items():
-        if y - K.GROUND < -1:
-            continue
-        if not sails and z < K.CAP[2] and y >= K.COURSE:   # the sail plane, in front of the cap
-            continue
-        out.put(x, y - K.GROUND, z, blk.name, **blk.props)
     return out
 
 

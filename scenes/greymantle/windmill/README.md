@@ -28,16 +28,12 @@ dressing; the barrels, chests and hay are working storage.
 
 | File | What it is |
 |---|---|
-| `windmill_common.py` | plot rules, the role palette, octagon helpers, the walk check (with ladder climbing), the light count |
-| `windmill_kit.py` | the constants (source-tagged) and `build()`; the walk routes |
-| `windmill.py` | the fourteen renders (below) |
-| `export_windmill.py` | `.litematic`, `.nbt`, the layer-by-layer HTML viewer and the placement note in `out/windmill/` |
-| `test_windmill.py` | plot fit, lane clearance, the open grass, walk routes (round the store, out of the farm door, up all three ladders), ladders, a low base holding the storage with a closed roof ring, a slender tower, sails, shafts, millstones and chute, hoist, glow, export checks |
+| `windmill.mason.yaml` | the windmill in Mason: the base, tower, cap, sails and works in words, a `furniture:` line for each thing in its rooms; each line's note names its measurement |
+| `windmill.mason.toml` | its pictures (the fourteen below, the sidecar's cuts and labels) and its 3D files in `out/windmill/` |
 
 ```
-python -m blockrender scenes/greymantle/windmill/windmill.py
-python -m blockrender scenes/greymantle/windmill/export_windmill.py
-python -m unittest scenes/greymantle/windmill/test_windmill.py
+python -m blockrender.mason build scenes/greymantle/windmill/windmill.mason.yaml
+python -m pytest -q tests/test_mason_windmill.py
 ```
 
 Renders (`out/*.png`): `windmill_iso_front`, `windmill_iso_rear`,
@@ -156,8 +152,7 @@ folded into the base of the windmill for more green space (USER). **Every
 size is an ESTIMATE**: the mill's position, the base's size, chamfer and
 height, the tower radii and chamfer, the number of storeys, the cap, the
 sail length and cloth width, the positions of the doors, ladders, hoist,
-stones and storage. The constants in `windmill_kit.py` and
-`windmill_common.py` carry the tags.
+stones and storage. The notes in `windmill.mason.yaml` carry the sources.
 
 ## 3D files and placement
 

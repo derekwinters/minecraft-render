@@ -192,17 +192,18 @@ def _compile(text, src, folder, more=(), change=()):
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
-    if not {'box', 'wall run', 'bridge', 'gatehouse'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _swaps(_grounds(src, facts, looks, name), facts, looks)
-    if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts:
+    if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts \
+            and 'windmill' not in facts and 'portal hall' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
     site = facts['site'][1] if 'site' in facts else Site(CHUNK, CHUNK)
     site.ground = facts['ground'][1] if 'ground' in facts else None
     house, ground = _house(src, facts, looks, name, site)
-    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse') if w_ in line)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall') if w_ in line)
     if site.ground and site.ground.river:               # under a bridge's middle, or the site's
         place_river(src, line['ground'], site, house.box if house.bridge else None)
     if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
@@ -439,6 +440,10 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
     themed = given_by_theme(got, theme, looks, name, fail)
     if 'wall run' in got:                               # a wall, not a box (wallrun.py)
         return _wall_run(src, facts, got, line, theme, themed, name, site, title, house, others, fail)
+    if 'windmill' in got:                               # a tower mill (mill.py)
+        return _windmill(src, facts, got, line, theme, themed, name, site, title, fail)
+    if 'portal hall' in got:                            # a hall with a portal bay over an undercroft (portal_hall.py)
+        return _portal_hall(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'gatehouse' in got:                              # a twin-tower gatehouse (gatehouse.py)
         return _gatehouse(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'bridge' in got:                                 # a deck on arches or piers (bridge.py)
@@ -1020,6 +1025,113 @@ def _gatehouse(src, facts, got, line, theme, themed, name, site, title, fail):
               words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
               themed=themed, title=title, at=got.get('at'), passage=passage)
     b.gatehouse = g
+    return b, ground
+
+
+def _windmill(src, facts, got, line, theme, themed, name, site, title, fail):
+    """Build a tower mill (mill.py): its box is the base's square, placed
+    as a box is -> (its Build, the site's ground blocks)."""
+    from . import mill as MILL
+    m = got['windmill']
+    for word in got:
+        if word not in MILL.MILL_WORDS and not word.startswith('furniture '):
+            fail(word, f"a windmill has no {word} so far: it has {', '.join(MILL.MILL_WORDS[4:])}")
+    for word in ('sails', 'machinery'):
+        if word not in got:
+            fail('windmill', f"a windmill has its {word}: add a '{word}:' line")
+    box = Box(m.base, m.base, m.base_tall)
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
+    box.walls, box.foot, _ = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
+    box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
+    floor, look = got.get('floor', (None, None, 1, None)), theme.get('floor', (None, None))
+    box.floor = floor[0] or look[0] or box.walls
+    box.thick = floor[2]
+    at = got.get('at')
+    if isinstance(at, (str, Against, OnLot)):
+        fail('at', "a windmill stands on its own: say where, like 'at: 3 from left, 3 from front'")
+    check_box_fits(site, box, lambda _, msg: fail('windmill', msg.replace('the box', 'the windmill')))
+    place_house(site, box, None, at)
+    check_box_on_site(src, line.get('at', line['windmill']), site, box)
+    w = World()
+    if not title:
+        lay_ground(w, site, box, 0)
+        if got.get('yard'):
+            build_yard_ground(w, site, got['yard'])
+    ground = dict(w.items())
+    glass = theme.get('windows') or 'glass_pane'
+    glass = glass[0] if isinstance(glass, tuple) else glass
+    roof = theme.get('roof') or 'deepslate_tiles'
+    roof = roof[0] if isinstance(roof, tuple) else roof
+    roof = roof.removesuffix('_stairs') + 's' if roof.endswith('_stairs') else roof   # the theme's roof is its stairs
+    door = theme.get('door') or 'dark_oak_door'
+    door = door if door.endswith('_door') else door + '_door'
+    MILL.build_mill(w, box, m, got['sails'], got['machinery'], box.walls, box.foot or box.walls, box.floor, roof,
+                    door, glass)
+    things = [(k, got[k]) for k in got if k == 'furniture' or k.startswith('furniture ')]
+    MILL.build_works(w, m, got['machinery'], things, fail)
+    if box.weathered:
+        from .walls import weather
+        for (x, y, z), blk in list(w.items()):
+            if y >= 0 and blk.name in (box.walls, box.foot):
+                weather(w, x, y, z, blk.name)
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
+              themed=themed, title=title, at=got.get('at'), furniture=things)
+    b.mill = m
+    return b, ground
+
+
+def _portal_hall(src, facts, got, line, theme, themed, name, site, title, fail):
+    """Build a portal hall (portal_hall.py): its box is the hall's, placed
+    as a box is -> (its Build, the site's ground blocks)."""
+    from . import portal_hall as PH
+    h = got['portal hall']
+    for word in got:
+        if word not in PH.PORTAL_WORDS and not word.startswith('furniture '):
+            fail(word, f"a portal hall has no {word} so far: it has {', '.join(PH.PORTAL_WORDS[4:])}")
+    for word in ('portal bay', 'portal', 'storage vault', 'apron'):
+        if word not in got:
+            fail('portal hall', f"a portal hall has its {word}: add a '{word}:' line")
+    box = Box(h.wide, h.deep, h.tall)
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
+    box.walls, box.foot, _ = (t or '' if s is None else s for s, t in zip(said, theme['walls']))
+    box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
+    floor, look = got.get('floor', (None, None, 1, None)), theme.get('floor', (None, None))
+    box.floor = floor[0] or look[0] or box.walls
+    at = got.get('at')
+    if isinstance(at, (str, Against, OnLot)):
+        fail('at', "a portal hall stands on its own: say where, like 'at: 3 from left, 3 from front'")
+    check_box_fits(site, box, lambda _, msg: fail('portal hall', msg.replace('the box', 'the hall')))
+    place_house(site, box, None, at)
+    check_box_on_site(src, line.get('at', line['portal hall']), site, box)
+    w = World()
+    if not title:
+        lay_ground(w, site, box, 0)
+        if got.get('yard'):
+            build_yard_ground(w, site, got['yard'])
+    ground = dict(w.items())
+    glass = theme.get('windows') or 'glass_pane'
+    glass = glass[0] if isinstance(glass, tuple) else glass
+    roof = theme.get('roof') or 'deepslate_tiles'
+    roof = roof[0] if isinstance(roof, tuple) else roof
+    roof = roof.removesuffix('_stairs') + 's' if roof.endswith('_stairs') else roof   # the theme's roof is its stairs
+    door = theme.get('door') or 'dark_oak_door'
+    door = door if door.endswith('_door') else door + '_door'
+    cells = PH.build_portal_hall(w, site, box, h, got['portal bay'], got['portal'], got['storage vault'], got['apron'],
+                                 got.get('display'), box.walls, box.foot or box.walls, box.floor, roof, door, glass)
+    things = [(k, got[k]) for k in got if k == 'furniture' or k.startswith('furniture ')]
+    PH.furnish(w, cells, things, fail)
+    if got.get('display'):
+        PH.build_display(w, cells, got['display'])
+    if box.weathered:
+        from .walls import weather
+        for (x, y, z), blk in list(w.items()):
+            if y >= 0 and blk.name in (box.walls, box.foot):
+                weather(w, x, y, z, blk.name)
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
+              themed=themed, title=title, at=got.get('at'), furniture=things)
+    b.portal_hall = cells
     return b, ground
 
 

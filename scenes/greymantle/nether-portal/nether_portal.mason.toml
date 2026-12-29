@@ -1,8 +1,224 @@
-# The nether_portal.mason pictures (python -m blockrender.mason build scenes/greymantle/nether-portal/nether_portal.mason).
-title = "Nether portal hall in Mason (nether_portal.mason)"
-[compare]                      # optional extra: the Python building beside the Mason one
-python = "../mason_compare.py:nether_portal"
-label = "Python: nether_portal_kit (portal, buttresses, hood, gable windows, vault fit-out)"
-gap = 4                       # ESTIMATE (view only): blocks between the two plots
-title = "Nether portal hall: the Python hall and the same form in Mason"
-underground = true
+# The Nether portal hall's pictures and 3D files
+# (python -m blockrender.mason build scenes/greymantle/nether-portal/nether_portal.mason.yaml).
+name = "nether_portal"
+title = "Nether portal hall"
+scale = 46                     # ESTIMATE (view only): px per block in the isometric views
+# the pictures the module page shows
+views = ["iso", "iso_rear", "front", "plan_main", "plan_vault", "section_stair", "section_portal",
+         "cutaway_hall", "cutaway_vault"]
+exports = ["litematic", "nbt", "html"]
+
+# not placed in a ward: the plot frame, the main floor's walking level Y 93
+[placement]
+offset = [0, 93, 0]
+note = """
+PLOT FRAME, NOT A WORLD SITE: no site is chosen for the portal hall yet. X and Z count from the
+16 x 16 plot's north-west corner; the door faces north (-Z). Y is world Y (main floor walking
+level Y 93, pad Y 92; vault walking level Y 87). The vault is below ground under the whole plot:
+dig the whole 16 x 16 plot out to Y 85 first. In the world: paste corner = plot corner X, Y 85,
+plot corner Z."""
+
+[cuts.iso]
+labels = false                 # only the labels below
+camera = "iso front-left"
+clip = {y = [-1, ""]}
+title = "from the front-left: the hall, the portal bay's gable rising over its roof, the hooded door, the apron and the walkway"
+
+[cuts.iso_rear]
+labels = false                 # only the labels below
+camera = "iso back-right"
+clip = {y = [-1, ""]}
+title = "from the back-right: the portal bay's back gable, blackstone band and buttresses"
+
+[cuts.front]
+labels = false                 # only the labels below
+camera = "ortho front"
+clip = {y = [-1, ""]}
+title = "front elevation"
+
+[cuts.plan_main]
+camera = "ortho top"
+clip = {y = [-1, 3]}
+title = "main floor plan, cut at y 4: the hall, the portal bay with its dais and arch, the stair opening"
+
+[cuts.plan_vault]
+labels = false                 # only the labels below
+camera = "ortho top"
+clip = {y = ["", -3]}
+scale = 80
+title = "vault plan, cut at y -2: Nether storage under the whole plot, 14 x 14 inside"
+
+[cuts.section_stair]
+labels = false                 # only the labels below
+camera = "ortho left"
+clip = {x = [4, ""], y = [-8, ""]}
+title = "section along the stair at x 4, seen from the left: 6 treads from the main floor down to the vault"
+
+[cuts.section_portal]
+labels = false                 # only the labels below
+camera = "ortho front"
+clip = {z = [9, ""], y = [-8, ""]}
+title = "section across the portal bay at z 9, seen from the front: the portal, its dais and arch, the vault below"
+
+[cuts.cutaway_hall]
+camera = "iso front-left"
+clip = {y = [-1, 4], x = [4, ""], z = [4, ""]}
+title = "the portal floor in 3D, cut at y 4, the front and left walls taken away: over the arch to the portal on its dais"
+
+[cuts.cutaway_vault]
+labels = false                 # only the labels below
+camera = "iso front-left"
+clip = {y = [-8, -4], x = [1, ""], z = [1, ""]}
+scale = 70
+title = "the vault in 3D, cut at y -4, its front and left walls taken away: the chests, the display island, the stair slot"
+
+# labels (plot frame, y from the walking level)
+[[labels]]
+text = "Portal bay: its gable crosses the hall roof, ridge at y 14"
+at = [7.5, 15.05, 10.5]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Rose window: purple glass over the portal"
+at = [7.5, 12.5, 7.9]
+side = "left"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Buttress: two steps, blackstone caps"
+at = [1.9, 2.5, 11.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Door hood: deepslate tiles over diorite corbels"
+at = [7.5, 4.6, 2.5]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Door hood: deepslate tiles over diorite corbels"
+at = [7.5, 3.5, 1.9]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Apron: cobblestone, the andesite path to the door, lantern posts"
+at = [4.5, 0.05, 2.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Walkway: dirt path on the outer block, grass inside it"
+at = [1, -0.5, 0.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Band: polished blackstone bricks round the bay"
+at = [5.5, 9.5, 13.1]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Back buttresses: either side of the portal"
+at = [5.5, 6.05, 13.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Lancet: in each side of the bay"
+at = [11.1, 4, 10.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Nether portal: a portal 3 x 4 inside, a step up onto its dais"
+at = [7.5, 3, 11.4]
+side = "right"
+views = ["plan_main", "cutaway_hall"]
+
+[[labels]]
+text = "Stair down: to the vault, a wall rail round the opening"
+at = [4.5, 0, 6.5]
+side = "left"
+views = ["plan_main", "cutaway_hall"]
+
+[[labels]]
+text = "Portal arch: pointed blackstone bricks, a gilded blackstone key"
+at = [7.5, 8.5, 11]
+side = "left"
+views = ["section_portal"]
+
+[[labels]]
+text = "Treads: polished diorite stairs with 3 clear rows over each"
+at = [4, -3.5, 8.5]
+side = "right"
+views = ["section_stair"]
+
+[[labels]]
+text = "Display island: Nether blocks, nether wart on soul sand"
+at = [9.5, -5, 7.5]
+side = "right"
+views = ["plan_vault", "cutaway_vault"]
+
+[[labels]]
+text = "Chests: eighteen double chests two high on three walls"
+at = [14.5, -4.5, 8]
+side = "right"
+views = ["plan_vault", "cutaway_vault"]
+
+[[labels]]
+text = "Work row: drop-off barrel, blast furnace and smithing table"
+at = [1.5, -5, 12.5]
+side = "left"
+views = ["plan_vault", "cutaway_vault"]
+
+[[labels]]
+text = "Overflow barrels: two high in the corners"
+at = [14.5, -4, 1.5]
+side = "right"
+views = ["plan_vault", "cutaway_vault"]
+
+[[labels]]
+text = "Stair: six treads up to the portal floor in a walled slot"
+at = [4.5, -3, 7.5]
+side = "left"
+views = ["plan_vault", "cutaway_vault"]
+
+[[labels]]
+text = "Pillars: under the hall's front wall"
+at = [11.5, -3, 3.5]
+side = "right"
+views = ["plan_vault"]
+
+[[labels]]
+text = "Dais: polished blackstone bricks, the frame's bottom row sunk in it"
+at = [6.5, 0.5, 9]
+side = "left"
+views = ["section_portal"]
+
+[[labels]]
+text = "Vault: deepslate brick walls on the plot's edge, 4 clear rows"
+at = [0.5, -4.5, 9]
+side = "left"
+views = ["section_portal"]
+
+[[labels]]
+text = "Back-wall chests: two high"
+at = [12.5, -5.5, 14]
+side = "right"
+views = ["section_portal"]
+
+[[labels]]
+text = "Main floor: y 0 on a ceiling 2 thick over the vault"
+at = [4, -1.5, 10.5]
+side = "left"
+views = ["section_stair"]
+
+[[labels]]
+text = "Hall back wall: the flight runs on under it"
+at = [4, 1.5, 8.5]
+side = "left"
+views = ["section_stair"]
