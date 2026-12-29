@@ -11201,3 +11201,69 @@ axis. The general-word form is a test fixture
 | `switchback stair:` naming its lanes, not its loop's cells | yes | The loop is 2 lanes side by side; the lanes and their length say every cell and the turns follow. |
 | `hay under the fire` only where it hides | yes | The style's rule: on a 1-thick stack the hay would show, so the file leaves the phrase out. |
 | the pictures in the file's frame | yes | Every Mason picture is drawn in its file's frame; the labels and captions say left and right, not compass points. |
+
+### Greymantle 110: switch-over batch 15, the stone arch bridge
+
+The stone arch bridge is one Mason YAML file,
+`bridges/stone-arch/stone_arch_bridge.mason.yaml`, which builds every
+block of the module itself: the castle wall's body on 20-block bays, the
+three drawn arches, the cutwaters, buttresses and posts, the river and its
+banks, all 10,785 blocks the module's own by family, their states too. Its
+pictures keep their names (`arch_bridge_long_iso`, `_front`, `_closeup`,
+the sidecar's cuts), and the module now has 3D files, in
+`out/arch_bridge_3d/`, placed on its in-game grid. The general-word form
+is a test fixture (`tests/fixtures/mason/stone_arch_bridge_form.mason`).
+The words it took:
+
+- `arch bridge:`, a kind of its own: the deck 5 wide throughout, its walk
+  between kerbs, solid abutments, the site the bridge and its banks.
+- `drawn arches:` (the drawn arch in every opening, its faces, keystones
+  and jamb stairs), `cutwaters:` (upstream noses, footings under a stair
+  ledge), `wall buttresses:` (the castle wall's stepped buttress every 20),
+  `bridge posts:` (lantern posts on the 10s, block posts on the 5s) and
+  `river banks:` (the river, its bed and sloping banks).
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `arch bridge:` a kind of its own, not `bridge:` with `arches:` | yes | The general bridge's arches step whole blocks and stand on plain piers; the drawn arch, the buttresses on the 20s and the posts on the deck's own grid are placed from each other. |
+| `wall buttresses:`, not `buttresses:` | yes | `buttresses` is already the general word on a house's walls. |
+| `every 20, from 10` as two phrases | yes | The YAML form allows one number in a phrase, and each says one thing. |
+| the building named `house` | yes | `bridge` is a word, so it cannot name a building. |
+| no in-game rulers or post guides in the pictures | yes | Mason pictures are drawn in the file's frame; the labels name in-game x and y instead. |
+
+### Greymantle 111: switch-over batch 15, the cliff dock
+
+The cliff dock is one Mason YAML file, `cliff-dock/cliff_dock.mason.yaml`,
+which builds every block of the module itself: the cliff, its water and
+bed, the stair cut down the face and its tunnel, the walkway, slips,
+boats and posts, the boathouse, the hoist and the clifftop's oaks, all
+12,810 blocks the module's own by family, their states too. Its lettering
+variant, `cliff_dock_lettering.mason.yaml`, is the same with the cliff 7
+longer and JÄRNGÅRD inlaid in its face: 14,269 blocks, the same. Their
+pictures keep their names (the sidecars' cuts), the 3D files theirs in
+`out/cliff_dock/`. The general-word form is a test fixture
+(`tests/fixtures/mason/cliff_dock_form.mason`). `dock.py` stays for the
+ship module, which builds the dock round its ship. The words it took:
+
+- `cliff dock:`, a kind of its own: the water, the cliff's rock by a fixed
+  pattern with a rough face, its soil and grass; the site the cliff and its
+  water.
+- `cliff stair:`, `dock walk:`, `dock slips:` (with boats), `boathouse:`,
+  `hoist:`, and `trees:` read as the yard's; `lettering:` (block capitals
+  inlaid in a flat panel).
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `cliff dock:` a kind of its own, not `ground: cliff` with `dock:` and `paths:` | yes | The rock's pattern, the stair's parapet and gateposts, the boathouse's loading bay and hoist and the boats are placed from each other; the general words lay a plainer form (now the fixture). |
+| `dock slips:` and `dock walk:`, not `dock:` | yes | `dock:` is the general word on a site's water. |
+| `trees:` inside the building | yes | The clifftop's oaks stand on the cliff the kind builds, so the kind lays them. |
+| `lettering:` on the cliff dock only | yes | Its letter shapes are the eight the word needs so far. |
+| no in-game rulers in the pictures | yes | Mason pictures are drawn in the file's frame; the labels and titles say in-game y. |
+
+The path is not switched in this batch: its showcase is three stages of
+one layout (dirt, cobblestone, the finished build) with a hashed chevron
+walk, a landing pad, a terraced mound, a gate stub and the stone arch
+bridge's short span over a river through it, and its pictures are composed
+sheets (the stages side by side, a plan of the curves in marker colours).
+It stays Python, its Mason form `nearly`, and `arch_kit.py` stays beside
+the bridge for it.
