@@ -1,3 +1,6 @@
+# The stone arch bridge's form written with the general bridge words (bridge, arches,
+# a river under it), kept for those words' tests (tests/test_mason_grounds_bridges.py).
+# The module itself is scenes/greymantle/bridges/stone-arch/stone_arch_bridge.mason.yaml.
 # The stone arch bridge in Mason: the chosen design of the Python stone
 # arch bridge (arch_kit.py, built as arch_bridge.py
 # builds it: the castle-wall body on 20-block bays, 5 wide throughout,

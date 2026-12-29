@@ -180,9 +180,9 @@ files (where it has them) in its own frame:
   plain arched passage through the curtain, both 4 wide (the gatehouse's
   width). An alternative to the recorded push-out growth (`catalog.md`), with
   a context render of ward 1 and a staked 2 x 4-plot ward 2.
-- **Bridges** (`bridges/`, renders only): the stone arch bridge (`stone-arch/`,
-  the castle's stone palette with its own role table: one design, the castle
-  wall's body on 20-block bays with the drawn arch, 5 wide throughout) and the
+- **Bridges** (`bridges/`): the stone arch bridge (`stone-arch/`, written in
+  Mason, `stone_arch_bridge.mason.yaml`: one design, the castle wall's body on
+  20-block bays with the drawn arch, 5 wide throughout, over its river) and the
   timber covered bridge (`timber/`, spruce and dark oak from the farmhouse
   cottage and logging hut, on stone abutments, a short and a long span).
 - **Path** (`path/`): a 5-wide path in the stone of the

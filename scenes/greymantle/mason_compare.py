@@ -72,23 +72,6 @@ def _cut(pw, shift, site, low=-1):
     return out
 
 
-STONE_ARCH_SHIFT = (-80, -63, 5)   # FILE (stone_arch_bridge.mason): world x 90 -> 10, waterline y 63 -> 0, z 0 -> 5
-STONE_ARCH_SITE = (112, 16)        # COUNT: stone_arch_bridge.mason's site, 7 x 1 chunks
-RIVERBED = -4                      # FILE (stone_arch_bridge.mason): a river 3 deep, its bed at y -4
-
-
-def stone_arch_bridge():
-    """The chosen stone arch bridge (as arch_bridge.py builds it: the
-    long span, castle-wall body on 20-block bays, 5 wide, the drawn arch), with its banks
-    and its river down to the bed, moved onto stone_arch_bridge.mason's site."""
-    _path('bridges', 'stone-arch')
-    import arch_kit as K
-    w, _ = K.build(K.long(body='wall', bay=K.WALL_BODY_BAY_20), arch20=K.ARCH_20_DRAWN, grid=True,
-                   west_x=K.WALL_BODY_WEST_X_20, body='wall', parapet_out=K.PARAPET_OUT_FLUSH,
-                   bay=K.WALL_BODY_BAY_20)
-    return _grassed(_cut(w, STONE_ARCH_SHIFT, STONE_ARCH_SITE, low=RIVERBED), *STONE_ARCH_SITE)
-
-
 PATH_SHIFT = (20, 0, 20)           # FILE (path.mason): the showcase moved 20 along and 20 back
 PATH_SITE = (128, 64)              # COUNT: path.mason's site, 8 x 4 chunks
 

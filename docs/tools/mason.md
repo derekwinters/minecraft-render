@@ -3167,6 +3167,29 @@ under its eave. `build` adds the room pictures: `bakery_mason_rooms`
 What it has not got yet: a flour loft hoist; the bakehouse's chimney is
 the stack Mason makes, not a flue drawn through the oven.
 
+## Toward greymantle: the stone arch bridge
+
+The stone arch bridge module is written in Mason:
+`scenes/greymantle/bridges/stone-arch/stone_arch_bridge.mason.yaml`, a
+building of the `arch bridge:` kind with its `drawn arches:`,
+`cutwaters:`, `wall buttresses:`, `bridge posts:` and `river banks:`
+lines (see [Words](#words)): the castle wall's body on 20-block bays, 5
+wide throughout, three drawn arches 17 wide on piers 3 thick with
+upstream cutwaters, a stepped buttress on every 20, lantern posts on the
+10s and block posts on the 5s, over its river between sloping banks. Each
+line's note names its source. Its pictures keep the module's names
+(`arch_bridge_long_iso`, `_front`, `_closeup`, the sidecar's cuts, their
+labels the sidecar's `[[labels]]` in in-game numbers), and its 3D files go
+in `out/arch_bridge_3d/`, placed so the file's x 3 is in-game x 90 and the
+water surface y 63.
+
+```
+arch bridge: {long: 81, wide: 5, walk: 8, abutments: 12, paving: stone bricks, kerbs: polished andesite}
+drawn arches: {count: 3, wide: 17, piers: 3, faces: polished diorite, keystones: chiseled stone bricks, jambs: deepslate brick}
+wall buttresses: {every: 20, from: 10, steps: 2, base: cobblestone, caps: deepslate brick stairs}
+bridge posts: {lanterns: 10, blocks: 5, rail: stone brick wall}
+```
+
 ## Seeing a file
 
 One command builds everything for a Mason file, or for every Mason file

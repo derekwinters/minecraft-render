@@ -45,7 +45,7 @@ numbers are the open GitHub issues for a gap.
 | Gate court | paved court with a fountain and stores | yes (done: `gate_court.mason`, a yard on its own: its route, lantern posts, basin and stores cell for cell) | the hitching rail, the stores stacked in the Python's pattern, the basin's stone floor |
 | Food farm | sixteen crop plots in a strip | yes (the module itself: `food_farm.mason.yaml`, a yard on its own; its plots (mixes, walks, cocoa), berry rows, service bay and lantern posts in words) | none |
 | Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | nearly (`cliff-dock/cliff_dock.mason`: the cliff and water, the boathouse, the stair cut down the face with its landings, parapet and foot tunnel, the walkway, fingers, slips and piles cell for cell; its eaves above the walls, step 117: 0.97 of all blocks shared, 0.69 of the built ones) | the hoist (post, jib, chain and crate), the loading bay 3 wide and 3 tall, boats, crates and lanterns in the tunnel (its clifftop trees done, step 130: 0.92 of the built blocks shared, 0.69 before) |
-| Stone arch bridge | 5-wide deck on 20-block arched bays | yes (done: `bridges/stone-arch/stone_arch_bridge.mason`, its deck on three arches 17 wide, over its river between sloping banks, step 105, the drawn arch in slabs and stairs, step 106) | the springers and keystones, buttresses on the 20s, lantern and block posts, cornice, kerbs |
+| Stone arch bridge | 5-wide deck on 20-block arched bays | yes (the module itself: `bridges/stone-arch/stone_arch_bridge.mason.yaml`, the `arch bridge:` kind with its `drawn arches:`, `cutwaters:`, `wall buttresses:`, `bridge posts:` and `river banks:`, every block, switch-over batch 15) | none |
 | Timber bridge | covered bridge on stone piers | yes (the module itself: `bridges/timber/timber_bridge.mason.yaml` and its short spans, on two piers or none, sills, stringer, braces, ties, lantern posts) | the posts dropped to the sills, the portal gable infill |
 | Path | 5-wide path network with posts | nearly (`path/path.mason`: the showcase's six paths leg by leg, 45 degree bends, the climb with its half steps, the gate stairs, crossing and tee posts, 598 of 618 cells at the Python's level) | the landing pad, the chevron walk's mix, inlays, the mound beyond the path, the gate stub, river and bridge (ground that isn't flat) |
 
@@ -241,6 +241,10 @@ Both are on the docs site with `mason build` pictures: the iso, the
 front elevation and a comparison with the Python bridge (in front, the
 Mason one behind it), whose differences are the gaps above and the
 stone arches' steps where the Python has the chosen smoothed profile.
+Switch-over batch 15 made the stone arch bridge the module itself: the
+`arch bridge:` kind, with its drawn arches, cutwaters, buttresses on the
+20s, posts on the 10s and 5s and its river banks, builds every block, and
+the Python bridge and its comparison are gone.
 
 Steps 96 to 97 gave Mason what goes inside a yard (#234): crop plots in
 pairs round water (`plots: 2 wide, 8 deep, 3 from left, 4 from front, a

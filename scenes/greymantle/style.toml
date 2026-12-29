@@ -20,23 +20,6 @@ hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
 
 [[render]]
-id = "stone-arch-bridge-mason"
-title = "Stone arch bridge in Mason (a bridge on three arches)"
-scene = "bridges/stone-arch/stone_arch_bridge.mason"
-outputs = [
-  { glob = "out/stone_arch_bridge_mason_compare.png", caption = "The chosen Python stone arch bridge over its river and banks (front), and the same form written in Mason, stone_arch_bridge.mason (behind): a deck 81 long and 5 wide on a solid body of weathered stone bricks, three arches 17 wide on piers 3 thick ringed in polished diorite and stepped in half blocks as the drawn arch, a stone brick wall rail on both edges, over a river 57 wide and 3 deep, the banks sloping a block a block up to the deck and running on to the site's edges where the Python's stop; the arches match the Python's block for block but the springers and keystones, and there are no buttresses, cutwaters, lantern or block posts" },
-  { glob = "out/stone_arch_bridge_mason_iso.png", caption = "The Mason stone arch bridge; each label a caption from its line of stone_arch_bridge.mason" },
-  { glob = "out/stone_arch_bridge_mason_front.png", caption = "Front elevation with rulers: the deck at y 7, walking at y 8, the three openings" },
-  { glob = "out/stone_arch_bridge_mason_arch.png", caption = "The first opening close up, from the front: top slabs at the crown, a run of blocks half a block lower, a stair a column, a stair on the springing line, the polished diorite ring" },
-]
-exports = [
-  { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "path-mason"
 title = "Path in Mason (paths laid leg by leg, bending, climbing, with stairs and junctions)"
 scene = "path/path.mason"
@@ -1044,18 +1027,25 @@ exports = [
 # otherwise, recorded in each bridge's kit.
 
 # The stone arch bridge: the castle's ward stone palette. One design: the castle-wall
-# body on 20-block bays with the drawn arch, 5 wide throughout.
+# body on 20-block bays with the drawn arch, 5 wide throughout. Written in Mason:
+# stone_arch_bridge.mason.yaml builds every block, its river and banks included.
 [[module]]
 id = "stone-arch-bridge"
 title = "Stone arch bridge"
 summary = "A ward-palette stone bridge with the castle wall's body on 20-block bays, 5 wide throughout: three 17-clear openings on 3-thick piers with upstream cutwaters, a stepped buttress on every world x that is a multiple of 20, lantern posts on every 0-line (over the buttresses and over the crown keystones) and block posts on the 5s, bank ends on 90 and 170 (81 long). Each opening is the drawn arch: over the springing line at the waterline (y=63), a deepslate-brick jamb stair, two upside-down stairs, then level runs of slab, block and slab half a block apart up to the chiseled keystone at y=69, polished diorite faces with stone brick between."
-scene = "bridges/stone-arch/arch_bridge.py"
+scene = "bridges/stone-arch/stone_arch_bridge.mason.yaml"
 outputs = [
   { glob = "out/arch_bridge_long_iso.png", caption = "Long span from downstream left: buttresses on 100, 120, 140, 160, lantern posts over the crowns on 110, 130, 150" },
-  { glob = "out/arch_bridge_front.png", caption = "Front elevation with in-game X and Y: the drawn arch in all three openings, springing at the waterline y=63, keystone y=69" },
-  { glob = "out/arch_bridge_closeup.png", caption = "The west arch (102..118) close up, columns 1-17 numbered: jamb stair, stairs 2 and 3, the runs 4-5 / 6-7 / 8-10, keystone above 9" },
+  { glob = "out/arch_bridge_front.png", caption = "Front elevation, the labels in in-game X and Y: the drawn arch in all three openings, springing at the waterline y=63, keystone y=69" },
+  { glob = "out/arch_bridge_closeup.png", caption = "The west arch (102..118) close up, its columns 1-17 labelled: jamb stair, stairs 2 and 3, the runs 4-5 / 6-7 / 8-10, keystone above 9" },
 ]
 hero = "arch_bridge_long_iso.png"
+exports = [
+  "out/arch_bridge_3d/arch_bridge.litematic",
+  { glob = "out/arch_bridge_3d/arch_bridge*.nbt", caption = "Structure-block file" },
+  "out/arch_bridge_3d/arch_bridge_viewer.html",
+  "out/arch_bridge_3d/arch_bridge_placement.txt",
+]
 readme = "bridges/stone-arch/README.md"
 
 # Timber covered bridge: spruce and dark oak in the palette of greymantle's

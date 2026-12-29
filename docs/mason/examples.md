@@ -232,9 +232,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Stone arch bridge**
 
-    ![Stone arch bridge in Mason](../styles/greymantle/stone-arch-bridge-mason/stone_arch_bridge_mason_iso.png){ loading=lazy }
+    ![Stone arch bridge in Mason](../styles/greymantle/stone-arch-bridge/arch_bridge_long_iso.png){ loading=lazy }
 
-    A bridge on three arches.
+    A bridge on three drawn arches with buttresses on the 20s and lantern posts on the 0s, over its river. The module itself, written in Mason.
 
     `scenes/greymantle/bridges/stone-arch/stone_arch_bridge.mason.yaml`
 
