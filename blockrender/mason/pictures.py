@@ -507,7 +507,9 @@ def partition_labels(b, storeys=None):
 def cut_views(b, s, title, only):
     """The sidecar's own cuts ([cuts.<name>]): each its camera and clip,
     the furniture and the yard's things inside the clip labelled, and the
-    sidecar's labels for it. Not in the standard set (ask for each by name)."""
+    sidecar's labels for it. Not in the standard set (ask for each by name).
+    `verbatim = true`: only the sidecar's labels for it, word for word and on
+    the sides they name (no captions, no crowd tidying)."""
     out = []
     for name, cut in sorted(s.cuts.items()):
         kind, corner = cut['camera'].split()
@@ -526,8 +528,13 @@ def cut_views(b, s, title, only):
             labs = [lb for lb in labs if (int(lb.at[0] // 1), int(lb.at[2] // 1)) not in gone]
         if cut.get('scale'):                          # px per block (default: fit the canvas)
             opts['scale'] = cut['scale']
-        out.append(View(name, (kind, corner), f"{title}: {cut.get('title', name.replace('_', ' '))}",
-                        ordered(only(labs, name, own=True), (kind, corner)), opts,
+        head = f"{title}: {cut.get('title', name.replace('_', ' '))}"
+        if cut.get('verbatim'):                       # the sidecar's labels word for word, on their own sides
+            mine = extra_labels(s, name)
+            out.append(View(name, (kind, corner), head, mine, opts, make=lambda mine=mine: (b.world, mine),
+                            standard=False, by_name=True))
+            continue
+        out.append(View(name, (kind, corner), head, ordered(only(labs, name, own=True), (kind, corner)), opts,
                         standard=False, by_name=True))
     return out
 

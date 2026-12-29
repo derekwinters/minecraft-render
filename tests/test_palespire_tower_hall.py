@@ -1,11 +1,13 @@
-"""The Palespire tower hall written in Mason (scenes/palespire/tower_hall/tower_hall.mason) in the
-palespire theme (scenes/palespire/palespire.theme).
+"""The Palespire tower hall written in Mason's YAML form (scenes/palespire/tower_hall/tower_hall.mason.yaml)
+in the palespire theme (scenes/palespire/palespire.theme), and its sidecar (tower_hall.mason.toml).
 
     python -m unittest tests/test_palespire_tower_hall.py
 """
+import hashlib
 import os
 import sys
 import unittest
+from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -13,13 +15,46 @@ STYLE = os.path.join(ROOT, 'scenes', 'palespire')
 sys.path.insert(0, ROOT)
 
 from blockrender.mason import compile_file              # noqa: E402
+from blockrender.mason.load import settings             # noqa: E402
+
+HALL = os.path.join(STYLE, 'tower_hall', 'tower_hall.mason.yaml')
+# The build the old Mason line file (tower_hall.mason) gave, before the YAML became the only source:
+# every block and its state, as a hash, and the count of each block.
+DIGEST = 'ecb58e6920ea6abf130ac5839abbc8b82b09e42dad5f0be4380dddc4a909f195'
+BLOCKS = {'deepslate_brick_slab': 12, 'deepslate_brick_stairs': 100, 'glass_pane': 33, 'grass_block': 193,
+          'spruce_door': 4, 'spruce_planks': 64, 'stone': 90, 'stone_bricks': 76}
+VIEWS = ['iso', 'iso_back', 'front', 'side', 'section']   # out/palespire_tower_hall_<view>.png, as before
 
 
 class PalespireTowerHall(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.b = compile_file(os.path.join(STYLE, 'tower_hall', 'tower_hall.mason'))
+        cls.b = compile_file(HALL)
         cls.blocks = {blk.name for _, blk in cls.b.world.items()}
+
+    def test_block_for_block_as_the_line_file_built(self):
+        got = Counter(blk.name for _, blk in self.b.world.items())
+        self.assertEqual(dict(got), BLOCKS)
+        text = '\n'.join(f"{x} {y} {z} {blk.name} {sorted(blk.props.items())}"
+                         for (x, y, z), blk in sorted(self.b.world.items()))
+        self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), DIGEST)
+
+    def test_the_pictures_and_downloads_keep_their_names(self):
+        s = settings(HALL)
+        self.assertEqual(s.name, 'palespire_tower_hall')
+        self.assertEqual(list(s.views), VIEWS)
+        self.assertEqual(s.placement['offset'], [-4, 64, -3])   # the hall's front-left corner at X 0, Z 0, Y 64
+        self.assertFalse(s.placement['ground'])                 # the plot's grass left out of the 3D files
+
+    def test_each_view_has_the_sidecars_labels_word_for_word(self):
+        from blockrender.mason.pictures import plan            # a cut with `verbatim = true`
+        s = settings(HALL)
+        views = {v.name: v for v in plan(self.b, s)}
+        for name in VIEWS:
+            mine = [lb['text'] for lb in s.labels if name in lb['views']]
+            self.assertEqual([lb.text for lb in views[name].make()[1]], mine)
+        self.assertIn('hall (the one storey; first planned as a store, it can serve other uses)',
+                      [lb.text for lb in views['section'].make()[1]])
 
     def test_the_hall(self):
         x = self.b.box
@@ -50,7 +85,7 @@ class PalespireTowerHall(unittest.TestCase):
         self.assertEqual(t.roof_y, top)                        # the tower roof is the hall's highest point
 
     def test_no_greymantle(self):
-        for path in ('palespire.theme', os.path.join('tower_hall', 'tower_hall.mason')):
+        for path in ('palespire.theme', os.path.join('tower_hall', 'tower_hall.mason.yaml')):
             with open(os.path.join(STYLE, path)) as f:
                 self.assertNotIn('theme: greymantle', f.read())
 
