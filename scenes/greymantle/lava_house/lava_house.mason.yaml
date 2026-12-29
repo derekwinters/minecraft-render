@@ -1,50 +1,69 @@
-# The lava house in Mason: the form of the Python lava house (the form
-# castlekit/forms/lava_house_cauldron.py, its sizes in styles/greymantle.json,
-# forms.lava_house.options.cauldron_hall) without its cauldrons, lava or
-# smelting hall. A two-storey stone hall of the greymantle theme's weathered
-# stone bricks on a cobblestone foot, a diorite band at the upper floor, an
-# iron double door, iron-bar windows, a flush hipped slate roof and the
-# heat-vent stack at the back. Sources: each number is the Python lava
-# house's (the names are its measurements). The Python draws the house in
-# its own frame (door at the low-z wall) and turns it on its plot (turn 3);
-# this file is in that own frame, its walking level at y 0.
-# Written from lava_house.mason by `python -m blockrender.mason to-yaml`.
+# The lava house: the castle's infinite lava supply on one 16 x 16 plot,
+# the 12 x 12 hall on the usable area inside the 2-block border (the
+# ward's gravel lanes). Ground floor: 20 cauldrons in two 2 x 5 rows, each
+# under ONE pointed dripstone hanging from a dripstone block with a lava
+# source on top, the sources in a polished-deepslate curb; the smelting
+# hall in the back room. Upstairs: a gallery round a railed viewing hole
+# over each lava strip. A hipped deepslate-tile roof and a heat-vent stack
+# with a campfire in a ring of trapdoors. Sources: the 20 cauldrons in two
+# 2 x 5 rows, the column (cauldron, one dripstone, its block, lava, rows 0
+# to 3), the slabs 2 thick, the viewing holes and railings, the 4-wide
+# aisle, the plot and its border, and the smelting hall's furnaces, hopper
+# feed and chests (stated by the user); every other size an estimate. Its
+# own frame: the door at the front, y 0 the walking level; the ward turns
+# it on its plot (turn 3: the door faces west onto the lane, the vent
+# stack on the curtain side).
 theme: greymantle
-site: 1x1 chunks                     # one 16 x 16 plot
+site: 1x1 chunks
+yard:
+  block: gravel
+  lane: {block: gravel, wide: 2}     # the ward's lanes in the plot's border
 
 buildings:
   - name: house
-    at: {left: 2, front: 2}          # body_x 2..13, body_z 2..13
-    # body_x, body_z; storey 6: 4 clear rows under each 2-thick slab
-    box: {wide: 12, deep: 12, tall: 4}
-    storeys: 2                       # storeys 2: the cauldron hall and the gallery (walks at y 6)
-    # accent A at the upper slab, both rows (y 4..5); accent B eaves course (y 11)
-    walls: polished diorite band at the upper floor, deepslate brick band at the top
-    corners: stone bricks            # no posts: the stone walls run round the corners
-    # the floor role at y -1; the upper slab (y 4..5) under the gallery's dripstone finish; the roof
-    # deck (y 10..11), 2 thick (USER)
-    floor:
-      block: stone bricks
-      upstairs: dripstone block
-      thick: 2
-      under the roof: stone bricks
-    door: {wall: front, block: iron, wide: 2}   # door_x 7..8: the iron double door
-    # ground_win_z 5 and 10; up_win_side z 4..6 and 10..11, up_win_fb x 7..8, each a pane at its
-    # block (step 120)
-    windows:
-      block: iron bars
-      tall: 2
-      each side: 2
-      each side upstairs: [2, 3, 4, 8, 9]
-      front upstairs: [5, 6]
-      back upstairs: [5, 6]
-    roof: {style: hip, flush: yes, steep: no}   # roof_overhang 0: a flush hipped roof, 45 degrees
-    # vent_x 7..8 at the back (vent_z 11: a block further in); vent_top 18 (a row over the ridge, y
-    # 17), the cap row y 19
-    chimney:
-      inside: yes
-      where: back
-      block: stone bricks
+    at: {left: 2, front: 2}          # the hall x 2..13, z 2..13
+    floor: stone bricks              # on the pad's cobblestone
+    # every place below from the hall's front-left corner
+    lava house:
+      wide: 12
+      deep: 12
+      storeys: {count: 2, rows: 6}   # the cauldron hall and the gallery (walks at y 6)
+      slabs: 2                       # the upper slab (y 4..5) and the roof deck (y 10..11)
+      upper floor: dripstone block
+      band: polished diorite         # on the upper slab's two rows
+      eaves course: deepslate bricks
+      door: {block: iron, tall: 3, at: 5}   # the double door x 7..8
+      transom: iron bars
+      lintel: chiseled stone bricks
+      jambs: deepslate bricks
+      lanterns on brackets: {at: [4, 7], row: 5}   # out over the lane, clear of it below
+      windows: {block: iron bars, tall: 2, row: 1}   # bars only: the lava's glow shows
+      ground windows: [3, 8]
+      upper side windows: 2 to 4 and 8 to 9
+      upper end windows: 5 to 6
+      window jambs: polished diorite
+      heads: chiseled stone bricks
+      lanterns: 5 3 and 5 8          # hung under each ceiling
+      stair: {treads: stone brick, core: dripstone block, from: 2}
+      hipped roof: yes
+    lava strips:
+      rows: {wide: 2, at: [2, 8]}    # the cauldron rows x 4..5 and 10..11
+      long: 5
+      from: 1                        # z 3..7
+      cauldrons half full: yes
+      curb: polished deepslate
+      railed with: stone brick wall
+      posts: {block: dripstone block, tall: 2}
+    smelting hall:
+      furnaces: {kinds: [blast furnace, furnace, blast furnace, furnace], from: 2, row: 8}
+      chain at row: 9                # the hoppers in the floor to the ingot-out chest
+    heat vent:
       wide: 2
-      capped: yes
-      above the ridge: 1
+      at: {left: 5, row: 9}          # over the back room, through the roof
+      up to row: 18
+      campfire in: pale oak
+      campfire facing: right         # its front to the north in the ward, as the ward's other chimneys
+    dripstone:
+      benches upstairs: 1 8 and 1 9 and 10 8 and 10 9
+      stalagmites: {tall: 2, at: 10 10}
+      stalagmites upstairs: {tall: 2, at: 1 10 and 10 10}

@@ -290,8 +290,14 @@ over a side hopper (lava buckets or coal) and an output hopper in the floor laye
 ingot-out chest. Vanilla cannot pipe lava into a furnace: the lava is carried as buckets, which are fuel. Every number in
 `styles/greymantle.json` (`forms.lava_house`) carries its source (USER / AGREED / ESTIMATE).
 
-    python scenes/greymantle/lava_house_export.py            # out/lava_house_3d/ (files + README)
-    python -m blockrender scenes/greymantle/lava_house_spec.py   # renders
+The module's pictures and 3D files come from Mason,
+`lava_house/lava_house.mason.yaml` (the `lava house:` kind), which ward 1
+stamps on the plot (`"mason"` with `"turn": 3` in `wards/v10_ward.json`);
+`ward_scene.py` writes the with-curtain files and the plot-in-the-ward
+picture. The form above stays for `wards/v10_vision.json`.
+
+    python -m blockrender scenes/greymantle/lava_house/lava_house.mason.yaml   # renders + out/lava_house_3d/
+    python scenes/greymantle/ward_scene.py                                     # with-curtain files, context
 
 `check_identity.py` leaves the lava house and the open plot it replaces out of the comparison
 (`NEW_DESIGNS`).

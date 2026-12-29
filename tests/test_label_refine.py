@@ -96,7 +96,7 @@ class MasonPoints(unittest.TestCase):
 
     def test_storeys_point_on_a_block_of_a_round_tower(self):
         import math
-        b, _, vs = build('scenes/greymantle/lighthouse/lighthouse.mason')
+        b, _, vs = build('scenes/examples/mason/step90b_stairs_up_to_the_roof.mason')
         from blockrender.mason import labels as T
         lb = next(lb for lb in T.labels(b, 'iso') if lb.text.startswith('storeys'))
         x, y, z = lb.at

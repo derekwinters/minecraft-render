@@ -60,11 +60,6 @@ def _ward(bid, **m):
     return w
 
 
-def lava_house():
-    """In its own frame (turn 0, the door at the front)."""
-    return _grassed(_ward('lava_house', turn=0))
-
-
 def logging_hut():
     """With its decor and weathering, turned round so its door is at the front."""
     _path('logging-hut')
@@ -106,23 +101,6 @@ def enchant_tower():
         blk = w.get(x, y, z)
         if blk and y - wd.g >= -1:
             out.put(x - ox, y - wd.g, z - oz, blk.name, **blk.props)
-    return out
-
-
-LIGHTHOUSE_SHIFT = (8, 15)   # COUNT: the Python's (x, z) to the Mason site's: TX, TZ to x 8, z 8
-LIGHTHOUSE_SITE = (32, 16)   # COUNT: the site's 2 x 1 chunks, as lighthouse.mason's `site`
-
-
-def lighthouse():
-    """The Python lighthouse's clifftop cut to the Mason site, its walking level (TOP) y 0."""
-    _path('lighthouse')
-    import lighthouse_kit as K
-    sx, sz = LIGHTHOUSE_SHIFT
-    out = World()
-    for (x, y, z), blk in K.build()[0].items():
-        mx, my, mz = x + sx, y - K.TOP, z + sz
-        if 0 <= mx < LIGHTHOUSE_SITE[0] and 0 <= mz < LIGHTHOUSE_SITE[1] and my >= -1:
-            out.put(mx, my, mz, blk.name, **blk.props)
     return out
 
 

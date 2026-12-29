@@ -1,5 +1,593 @@
-# The lava_house.mason pictures (python -m blockrender.mason build scenes/greymantle/lava_house/lava_house.mason).
-[compare]                      # optional extra: the Python building beside the Mason one
-python = "../mason_compare.py:lava_house"
-label = "Python: cauldron_hall (cauldrons, lava, smelting hall, vent cap)"
-gap = 4                       # ESTIMATE (view only): blocks between the two plots
+# The lava house's pictures and 3D files
+# (python -m blockrender.mason build scenes/greymantle/lava_house/lava_house.mason.yaml).
+# ward_scene.py draws it in the ward too (lava_house_context.png) and writes the 3D files with the curtain.
+name = "lava_house"
+title = "Lava house"
+# the pictures the module page shows
+views = ["iso_ward", "iso_field", "elevation", "plan_ground", "plan_upper", "cutaway", "section", "cross",
+         "hall_cutaway", "hall_plan", "hall_elevation", "stack"]
+exports = ["litematic", "nbt", "html"]
+
+# PLOT (3, 1) of ward 1, chunk 168, -13: the file's frame turned as the ward turns it (turn 3: the door
+# faces west onto the lane), walking level Y 93
+[placement]
+offset = [2688, 93, -192]
+rotate = 3
+folder = "lava_house_3d"
+cut = [{x = [0, 15], y = [-1, -1], z = [14, 15]}, {x = [0, 1], y = [-1, -1], z = [13, 13]}]   # the lane under the curtain
+note = """
+The lava house on its plot of ward 1, plot (3, 1), chunk 168, -13 (X 2688..2703, Z -208..-193),
+with its plot's gravel lanes; the curtain's columns on the east are left out. The iron door faces
+west onto the lane, the heat-vent stack stands on the curtain side. Y is world Y: walking level
+Y 93, the pad Y 92. Paste at the corner below, rotation none. Place the 20 lava sources last
+if a paste leaves them out: a bucket each from the gallery, down through the viewing holes onto
+the dripstone blocks."""
+
+[cuts.iso_ward]
+labels = false                 # only the labels below
+camera = "iso front-left"
+scale = 44                     # ESTIMATE (view only): px per block
+title = "the ward side, the door onto the lane"
+
+[cuts.iso_field]
+labels = false
+camera = "iso back-right"
+scale = 44
+title = "the field side (the curtain left out)"
+
+[cuts.elevation]
+labels = false
+camera = "ortho front"
+scale = 62
+title = "the door side's elevation"
+
+[cuts.plan_ground]
+labels = false
+camera = "ortho top"
+clip = {y = ["", 3]}
+scale = 58
+title = "ground floor plan, the upper slab and the roof off"
+
+[cuts.plan_upper]
+labels = false
+camera = "ortho top"
+clip = {y = ["", 7]}
+scale = 58
+title = "upper storey plan, the roof off"
+
+[cuts.cutaway]
+labels = false
+camera = "iso front-left"
+clip = {y = ["", 9], x = [3, ""], z = [3, ""]}
+scale = 58
+title = "inside, the roof and the near walls off"
+
+[cuts.section]
+labels = false
+camera = "ortho right"
+clip = {x = ["", 10]}
+scale = 58
+title = "section along a cauldron row"
+
+[cuts.cross]
+labels = false
+camera = "ortho front"
+clip = {z = [5, ""]}
+scale = 58
+title = "cross-section through both rows"
+
+[cuts.hall_cutaway]
+labels = false
+camera = "iso front-left"
+clip = {y = ["", 3], x = [3, 12], z = [9, ""]}
+scale = 90
+title = "the smelting hall close up, the upper floor, the roof and the near walls off"
+
+[cuts.hall_plan]
+labels = false
+camera = "ortho top"
+clip = {y = ["", 0], x = [3, 12], z = [9, ""]}
+scale = 90
+title = "the smelting hall's plan, cut at the furnace row"
+
+[cuts.hall_elevation]
+labels = false
+camera = "ortho front"
+clip = {y = ["", 3], z = [10, ""]}
+scale = 90
+title = "the smelting hall seen from the aisle"
+
+[cuts.stack]
+labels = false
+camera = "iso back-right"
+clip = {y = [10, ""]}
+scale = 90
+title = "the heat-vent stack with its campfire in a ring of trapdoors"
+
+# labels (the file's frame: x and z from the plot's front-left corner, y from the walking level)
+[[labels]]
+text = "Door: an iron double door under a transom of bars and a chiseled lintel"
+at = [8, 1.2, 2]
+side = "left"
+views = ["iso_ward"]
+
+[[labels]]
+text = "Lanterns: on brackets beside the door, clear of the lane"
+at = [9.5, 4.4, 1]
+side = "left"
+views = ["iso_ward"]
+
+[[labels]]
+text = "Band: polished diorite on the upper slab's two rows"
+at = [5, 5, 2]
+side = "left"
+views = ["iso_ward"]
+
+[[labels]]
+text = "Upper windows: iron bars between diorite jambs"
+at = [8, 7.8, 2]
+side = "left"
+views = ["iso_ward"]
+
+[[labels]]
+text = "Roof: hipped deepslate tiles, flush with the walls"
+at = [5.5, 13, 5.5]
+side = "right"
+views = ["iso_ward"]
+
+[[labels]]
+text = "Heat vent: a stack with a campfire in a ring of trapdoors"
+at = [7.5, 19.4, 11.5]
+side = "right"
+views = ["iso_ward"]
+
+[[labels]]
+text = "Walls: to Y 104 under the ridge at Y 110, the walking level Y 93"
+at = [10.5, 9.5, 2]
+side = "left"
+views = ["iso_ward"]
+
+[[labels]]
+text = "Lane: gravel in the plot's border"
+at = [9.5, 0, 0.5]
+side = "left"
+views = ["iso_ward"]
+
+[[labels]]
+text = "Heat vent: a stack with a campfire in a ring of trapdoors"
+at = [7.5, 19.6, 11.5]
+side = "right"
+views = ["iso_field"]
+
+[[labels]]
+text = "Roof: hipped deepslate tiles"
+at = [5.5, 13, 5.5]
+side = "right"
+views = ["iso_field"]
+
+[[labels]]
+text = "Back wall: against the curtain, which is left out here"
+at = [8, 3.5, 14.05]
+side = "right"
+views = ["iso_field"]
+
+[[labels]]
+text = "Base course: cobblestone"
+at = [10.5, 0.5, 14.05]
+side = "right"
+views = ["iso_field"]
+
+[[labels]]
+text = "Eaves course: deepslate bricks"
+at = [11.5, 11.5, 14.05]
+side = "right"
+views = ["iso_field"]
+
+[[labels]]
+text = "Lane: gravel"
+at = [15, 0, 5]
+side = "left"
+views = ["iso_field"]
+
+[[labels]]
+text = "Door: an iron double door under a transom of bars and a chiseled lintel"
+at = [8, 1.2, 1.95]
+side = "left"
+views = ["elevation"]
+
+[[labels]]
+text = "Lanterns: on brackets beside the door"
+at = [9.5, 4.4, 1]
+side = "right"
+views = ["elevation"]
+
+[[labels]]
+text = "Roof: hipped deepslate tiles"
+at = [5.5, 13, 5.5]
+side = "right"
+views = ["elevation"]
+
+[[labels]]
+text = "Heat vent: the stack behind the ridge"
+at = [7.5, 18.5, 11.5]
+side = "right"
+views = ["elevation"]
+
+[[labels]]
+text = "Band: polished diorite on the upper slab, Y 97 and 98"
+at = [4.5, 4.5, 1.95]
+side = "left"
+views = ["elevation"]
+
+[[labels]]
+text = "Upper windows: Y 100 and 101"
+at = [8, 7.5, 1.95]
+side = "left"
+views = ["elevation"]
+
+[[labels]]
+text = "Door: onto the central aisle, four wide"
+at = [8, 0.5, 2.5]
+side = "left"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Cauldron row: ten cauldrons under ten lava sources"
+at = [11, 3.5, 5.5]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Cauldron row: ten more under the other strip"
+at = [5, 3.5, 5.5]
+side = "left"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Curb: polished deepslate round the strips"
+at = [9.5, 3.5, 3.5]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Stair: along the back wall"
+at = [7.5, 1.5, 12.5]
+side = "left"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Smelting hall: in the back room"
+at = [8, 0, 11]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Viewing hole: over a lava strip, railed"
+at = [11, 6, 5.5]
+side = "right"
+views = ["plan_upper"]
+
+[[labels]]
+text = "Viewing hole: over the other strip, railed"
+at = [5, 6, 5.5]
+side = "left"
+views = ["plan_upper"]
+
+[[labels]]
+text = "Walkway: between the holes"
+at = [8, 6, 5.5]
+side = "left"
+views = ["plan_upper"]
+
+[[labels]]
+text = "Corner posts: dripstone blocks with stalagmites"
+at = [12.5, 7.5, 3.5]
+side = "right"
+views = ["plan_upper"]
+
+[[labels]]
+text = "Stairwell: railed"
+at = [7.5, 6, 12.5]
+side = "left"
+views = ["plan_upper"]
+
+[[labels]]
+text = "Back room: free upstairs"
+at = [8, 6, 11]
+side = "right"
+views = ["plan_upper"]
+
+[[labels]]
+text = "Viewing hole: railed, the slab open over the strip"
+at = [11, 6, 6.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Lava source: in a strip of two by five at row 3"
+at = [5, 3.5, 3.2]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Dripstone block: the root at row 2"
+at = [5, 2.5, 3.2]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Pointed dripstone: one per column at row 1"
+at = [5, 1.5, 3.2]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Cauldron: right under the tip"
+at = [5, 0.5, 3.2]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Curb: polished deepslate"
+at = [3.5, 3.5, 4.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Stair: along the back wall"
+at = [7.5, 2.5, 12.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Stairwell: railed"
+at = [7.5, 6.6, 12.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Furnaces: blast furnaces and furnaces, fronts to the aisle"
+at = [6.5, 0.5, 10.5]
+side = "left"
+views = ["hall_cutaway"]
+
+[[labels]]
+text = "Ore-in chest: over a down hopper"
+at = [8.5, 2.5, 10.5]
+side = "right"
+views = ["hall_cutaway"]
+
+[[labels]]
+text = "Fuel chest: lava buckets over a side hopper"
+at = [7.5, 1.5, 10.5]
+side = "right"
+views = ["hall_cutaway"]
+
+[[labels]]
+text = "Output hoppers: under the furnaces in the floor"
+at = [10.5, -0.5, 10.5]
+side = "left"
+views = ["hall_cutaway"]
+
+[[labels]]
+text = "Output chain: to the ingot-out chest"
+at = [7, -0.5, 11.5]
+side = "right"
+views = ["hall_cutaway"]
+
+[[labels]]
+text = "Ingot-out chest: at the chain's end"
+at = [12.5, -0.5, 11.5]
+side = "right"
+views = ["hall_cutaway"]
+
+[[labels]]
+text = "Aisle: in front of the furnaces"
+at = [12.5, 0, 10.5]
+side = "left"
+views = ["hall_cutaway"]
+
+[[labels]]
+text = "Furnace row: two blast furnaces and two furnaces"
+at = [6.5, 0.5, 10.5]
+side = "left"
+views = ["hall_plan"]
+
+[[labels]]
+text = "Fuel hoppers: beside the furnaces, pointing in"
+at = [9.5, 0.5, 10.5]
+side = "right"
+views = ["hall_plan"]
+
+[[labels]]
+text = "Output chain: hoppers in the floor"
+at = [7, -0.5, 11.5]
+side = "right"
+views = ["hall_plan"]
+
+[[labels]]
+text = "Ingot-out chest: at the chain's end"
+at = [12.5, -0.5, 11.5]
+side = "right"
+views = ["hall_plan"]
+
+[[labels]]
+text = "Standing cell: in front of the ingot-out chest"
+at = [12.5, 0, 10.5]
+side = "left"
+views = ["hall_plan"]
+
+[[labels]]
+text = "Ore-in chest: over each furnace"
+at = [4.5, 2.5, 9.95]
+side = "left"
+views = ["hall_elevation"]
+
+[[labels]]
+text = "Ore hopper: pointing down into the furnace"
+at = [6.5, 1.5, 9.95]
+side = "right"
+views = ["hall_elevation"]
+
+[[labels]]
+text = "Blast furnace: ores and raw metal"
+at = [4.5, 0.5, 9.95]
+side = "left"
+views = ["hall_elevation"]
+
+[[labels]]
+text = "Furnace: anything smeltable"
+at = [6.5, 0.5, 9.95]
+side = "right"
+views = ["hall_elevation"]
+
+[[labels]]
+text = "Fuel chest: lava buckets"
+at = [5.5, 1.5, 9.95]
+side = "right"
+views = ["hall_elevation"]
+
+[[labels]]
+text = "Fuel hopper: pointing into the furnace's side"
+at = [5.5, 0.5, 9.95]
+side = "left"
+views = ["hall_elevation"]
+
+[[labels]]
+text = "Lava source: Y 96, five in the row"
+at = [11.05, 3.6, 4.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Dripstone block: the root at Y 95"
+at = [11.05, 2.5, 5.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Pointed dripstone: Y 94, one per column"
+at = [11.05, 1.5, 6.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Cauldron: Y 93, filled by the drip"
+at = [11.05, 0.5, 7.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Viewing hole: the slab open"
+at = [11.05, 5, 5.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Curb: at the strip's end"
+at = [11.05, 3.5, 9]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Front wall: the door wall closes the strips"
+at = [11.05, 3.5, 2.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Roof deck: two thick"
+at = [11.05, 10.5, 6]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Heat vent: the grate in the deck, the stack over it"
+at = [7.5, 10, 11.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Lava: both strips at Y 96"
+at = [5.5, 3.6, 5.05]
+side = "left"
+views = ["cross"]
+
+[[labels]]
+text = "Columns: dripstone roots, pointed dripstone, cauldrons"
+at = [5.5, 1.5, 5.05]
+side = "left"
+views = ["cross"]
+
+[[labels]]
+text = "Viewing hole: over one strip"
+at = [11, 5, 5.05]
+side = "right"
+views = ["cross"]
+
+[[labels]]
+text = "Railing: round the holes"
+at = [10.5, 6.6, 5.05]
+side = "right"
+views = ["cross"]
+
+[[labels]]
+text = "Walkway: between the holes"
+at = [8, 6, 5.05]
+side = "right"
+views = ["cross"]
+
+[[labels]]
+text = "Viewing hole: over the other strip"
+at = [5, 5, 5.05]
+side = "left"
+views = ["cross"]
+
+[[labels]]
+text = "Curb: polished deepslate with three clear rows under it"
+at = [4, 3.4, 5.05]
+side = "left"
+views = ["cross"]
+
+[[labels]]
+text = "Central aisle: four wide"
+at = [8, 0.2, 5.05]
+side = "right"
+views = ["cross"]
+
+[[labels]]
+text = "Roof deck: two thick"
+at = [5.5, 10.5, 5.05]
+side = "left"
+views = ["cross"]
+
+[[labels]]
+text = "Upper slab: two thick"
+at = [9.5, 4.5, 5.05]
+side = "right"
+views = ["cross"]
+
+[[labels]]
+text = "Campfire: inside the ring, its flame hidden from the sides"
+at = [7.5, 19.4, 11.5]
+side = "right"
+views = ["stack"]
+
+[[labels]]
+text = "Trapdoors: one ring of open pale oak trapdoors"
+at = [7.5, 19.5, 10.9]
+side = "left"
+views = ["stack"]
+
+[[labels]]
+text = "Heat vent: a stone stack two by one"
+at = [7.5, 16.5, 11.5]
+side = "right"
+views = ["stack"]
+
+[[labels]]
+text = "Roof: hipped deepslate tiles"
+at = [10, 14, 9]
+side = "left"
+views = ["stack"]
+

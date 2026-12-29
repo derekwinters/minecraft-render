@@ -3,12 +3,14 @@
 A standalone build in the `greymantle` style, not part of the castle ward: a tall
 round stone lighthouse on a headland that juts out of a 7-high sea cliff (the
 cliff dock's cliff), with a small keeper's cottage against its east side and a
-dirt path from the land. Built with the style's roles, Canvas and parts from
-`scenes/greymantle/castlekit` (nothing in that folder changed). No measurements
-were given, only the brief of a tall, skinny tower: **every size is an
-ESTIMATE** (the tagged constants in `lighthouse_kit.py`).
+dirt path from the land. It is written in Mason:
+`lighthouse_round.mason.yaml` (its `headland:` the cliff, the sea and the
+trees; its `lighthouse:` and `keeper's cottage:` the buildings; `furniture:`
+the rooms), with `lighthouse_round.mason.toml` naming its pictures and 3D
+files. No measurements were given, only the brief of a tall, skinny tower:
+**every size is an ESTIMATE**.
 
-## Layout (x left to right along the cliff seen from the sea, y up, z into the land)
+## Layout (world X, Y, Z: x left to right along the cliff seen from the sea, y up, z into the land)
 
 - z = 0 is the main cliff-face plane, negative z is the sea. In game x runs east and
   z south, so the sea is to the north.
@@ -93,38 +95,9 @@ ESTIMATE** (the tagged constants in `lighthouse_kit.py`).
 - **Path**: dirt path 2 wide from the back of the land to the tower door, with a
   branch to the cottage door; a lantern post at the tower door.
 
-## Constants (all in `lighthouse_kit.py`, each tagged)
-
-`build('round')` builds the lighthouse. Every footprint is in one `Outline`
-object (`ROUND_OUTLINE`, from the `ROUND_*` constants); the interior code
-(stair, floors, rooms, lamp, route check) is shared with the plain outline
-`build()` still makes (`BASE_OUTLINE`, 7 wide to 5 with 1-thick walls, which the
-Mason lighthouse is compared against), and the round outline asserts that its
-interior is that one's, block for block.
-
-| Constant | Value | Source |
-|---|---|---|
-| CLIFF_HEIGHT | 7 | ESTIMATE (as the cliff dock's USER value) |
-| WATER_SURFACE, WATER_DEPTH | 63, 2 | ESTIMATE (parameter; 2 deep keeps the export one 48-high tile) |
-| TOP, SEABED | 70, 60 | COUNT |
-| LAND_X0..X1, LAND_DEPTH, WATER_REACH | -16..22, 14, 21 | ESTIMATE |
-| HEAD_X0..X1, HEAD_Z0, HEAD_CHAMFER | -8..12, -13, 3 | ESTIMATE |
-| TX, TZ | 0, -7 | ESTIMATE |
-| ROUND_BASE_ROWS | 3, 7, 7, 9, 9, 9, 7, 7, 3 | ESTIMATE (round the 5 x 5 rooms) |
-| ROUND_SHAFT_ROWS, ROUND_LANTERN_ROWS | 3, 5, 7, 7, 7, 5, 3 | ESTIMATE (round the 3 x 3 well; the lantern flush with the shaft) |
-| ROUND_SKIRT_ROWS | 3, 7, 9, 9, 11, 11, 11, 9, 9, 7, 3 | ESTIMATE |
-| ROUND_ROOF_ROWS | 7, 5, 3 wide (round rows) | ESTIMATE |
-| ROUND_MULLIONS | False (all glass) | ESTIMATE |
-| ROUND_COT_X0..X1, ROUND_COT_DOOR_X | 4..10, 7 | ESTIMATE, COUNT |
-| STOREY_RISE, SHAFT_ROWS | 5, 14 | ESTIMATE |
-| F_STORE, F_KEEPER, F_WATCH, SETBACK_Y, F_LANTERN | 70, 75, 80, 85, 100 | COUNT |
-| PLINTH_ROWS, LANTERN_ROWS, LAMP_ROWS | 2, 4, 2 | ESTIMATE |
-| BAND_1, BAND_2, BAND_3 | 79, 84, 92 | COUNT, COUNT, ESTIMATE |
-| LEDGE_Y, SILL_Y, ROOF_Y, FINIAL_Y | 85, 99, 104, 107 | COUNT |
-| STAIR_START, STAIR_RISE_PER_TURN, STAIR_TOP, STAIR_TREADS | corner (-1, -1), 4, 100 (= F_LANTERN), 30 | ESTIMATE, COUNT, COUNT, COUNT |
-| SLIT_H, WATCH_WIN, DOOR_SIDE | 2, 1 x 2, land side | ESTIMATE |
-| COT_Z0..Z1, COT_STONE_ROWS, COT_RIDGE | -9..-5, 3, 76 | ESTIMATE / COUNT |
-| PATH_W, PATH_X | 2, 0..1 | ESTIMATE |
+The Mason file's frame is this one moved by (16, -70, 21): x and z count
+from the site's front-left corner (world X -16, Z -21), y 0 is the clifftop's
+walking level (Y 70). The sidecar's placement offset puts it back.
 
 ## Design notes
 
@@ -140,8 +113,8 @@ interior is that one's, block for block.
 - **No gallery, no fence.** The top has no outward ring and no walkway; a
   deepslate-brick sill row marks the line between shaft and lantern, and the
   lantern is bare glass on the sill, flush with the shaft. It has no outside
-  access. Deepslate-brick mullions on the 4 diagonals (`ROUND_MULLIONS`) read as
-  a closed room with windows and are left off.
+  access. Mullions on the diagonals would read as a closed room with windows,
+  so the glass runs all the way round.
 - **Spiral stair all the way up.** A 3 x 3 newel stair is the smallest real stair
   round a centre column. It runs all the way into the lantern room (30 treads,
   7.5 turns, no ladder); the lamp stands on the newel, which rises through the
@@ -163,42 +136,24 @@ interior is that one's, block for block.
 
 ## Renders
 
-`python -m blockrender scenes/greymantle/lighthouse/lighthouse_round.py --no-compare`
-writes `out/lighthouse_round_*.png`: iso_sea, iso_land, front (in-game Y rulers),
-plan_entry (the round base, 3-block flats, skirt), plan_keeper, plan_shaft (the
-three nested circles), plan_lantern (lamp, stairwell opening, the glass ring) and
-cutaway_tower (front-left quarter taken away).
+`python -m blockrender.mason build scenes/greymantle/lighthouse/lighthouse_round.mason.yaml`
+writes `out/lighthouse_round_*.png`: iso_sea, iso_land, front, plan_entry
+(the round base, 3-block flats, skirt), plan_keeper, plan_shaft (the three
+nested circles), plan_lantern (lamp, stairwell opening, the glass ring) and
+cutaway_tower (the front-left quarter taken away).
 
 ## 3D export
 
-`python scenes/greymantle/lighthouse/export_lighthouse.py --outline round [OUT_DIR] [X,Y,Z]`
-writes `lighthouse_round.litematic`, `.nbt`, `_viewer.html` and `_placement.txt`
-into `out/lighthouse_round/`. Design y is in-game y, default offset (0, 0, 0),
-so the paste corner is X -16, Y 60, Z -21 (39 x 48 x 35, one structure tile).
-Set `WATER_SURFACE` to your sea level or pass an offset. 11460 blocks.
+The same build writes `lighthouse_round.litematic`, `.nbt`, `_viewer.html`
+and `_placement.txt` into `out/lighthouse_round/`, placed at world Y (the
+clifftop Y 70): the paste corner is X -16, Y 60, Z -21 (39 x 48 x 35, one
+structure tile), 11460 blocks. Change the sidecar's offset to put the sea's
+surface on your world's.
 
 ## Checks
 
-`python -m unittest scenes/greymantle/lighthouse/test_lighthouse_round.py`: the
-profiles, a 3-block flat on each face, symmetric circles, no corner-only joins,
-edge-connected solid walls 2 thick, the interior block for block the shared
-one, every opening through the whole wall, the walk from the door to the
-lantern room with headroom, every room reached, the closed 7-wide lantern,
-nothing past the shaft above the ledge, the cottage meeting the east flat.
-`test_lighthouse.py` checks the shared interior: the stair treads and headroom,
-every landing a top-half slab, no ladder anywhere, the lamp on the newel and
-clear of every step's headroom and the route.
-
-## Block counts (11460 total)
-
-Terrain: stone 4266, andesite 1259, water 1107, cobblestone 1001 (with the plinth
-and boulders), dirt 807, grass 699, gravel 558, oak leaves 256, oak log 23, dirt
-path 51. Build: stone bricks 550 (+ 127 cracked, 95 mossy), glass pane 136,
-deepslate bricks 94, deepslate tile stairs 82, polished diorite 69, spruce planks
-57, deepslate tiles 37, polished andesite slab 30 (top half, the landings),
-polished andesite stairs 30, smooth stone 24, stone-brick stairs 24, cobblestone
-stairs 21, barrels 12, dark oak door 6 (3 doors), chests 6, lanterns 5, spruce
-fence 4 (the lantern posts), polished deepslate 4, spruce stairs 3, chiseled
-stone bricks 2, sea lanterns 2, spruce slab 2, red bed 2, bookshelves 2, and one
-each of chain, deepslate-brick wall, stone-brick slab, smoker, crafting table,
-lectern, cartography table.
+`tests/test_mason_lighthouse.py`: the headland's rock, sea and trees, the
+round rows of every stage, the stair from the door to the lantern floor with
+three clear rows over every tread and no ladder, every landing a top-half
+slab, the lamp on the newel, the cottage on the east flat, and the export's
+corner and block count.

@@ -410,6 +410,7 @@ Python traceback; `--debug` shows it.
 | `swap` | `swap: white concrete with pale oak, oak with spruce`; YAML `swap: {white concrete: pale oak, oak: spruce}` | Optional, once for the whole site. One block for another, everywhere the build uses it: the blocks the theme gave and the file's own, and what is made of it with it (its stairs, slabs, walls, fences, fence gates, doors, trapdoors and panes); weathered walls weather the new block. Several swaps go on one line with commas; each maps from the block as it was, so they don't chain. A theme file may swap too, for the theme's blocks only; a later swap of the same block wins (see [Swapping a material](#swapping-a-material)). |
 | `site` | `site: 1x1 chunks` | Optional. The plot, in chunks across by chunks back. A chunk is 16 x 16 blocks, so `2x1 chunks` is 32 wide and 16 deep. It is covered in grass. Left out, it is `1x1 chunks`. |
 | `ground` | `ground: cliff 7 high, 16 back from the front, water 3 deep in front` | Optional, once for the whole site. Ground that isn't flat: the ground rises `7 high` at the row `16 back from the front` (the cliff's face), stone (or `andesite cliff 7 high`) under a row of earth and the grass on top; in front of the face the ground is low, and `water 3 deep in front` makes it water on a gravel bed. `ground: river 27 wide, 3 deep, banks 3 high` runs a river across the site, front to back, in place of a cliff: a channel 27 wide along x, water 3 deep in it on a gravel bed (`sand bed`, `bed of sand` for another block), a bank either side 3 high, stone (or `andesite banks 3 high`) under two rows of earth and the grass, its face sheer or `sloping`, a block up for every block back from the water's edge; it lies under a bridge's middle (with no bridge, the site's), or `22 from left` puts its left edge there. On a river y = 0 is the water's surface under a bridge, which stands on the riverbed with its ends on the banks (see [How a bridge is built](#how-a-bridge-is-built)). Every building, yard part and path stands on the ground where it is. y = 0 is the ground the house stands on (with no house, the low ground in front, or the water's surface), so a house on the clifftop or a bank builds exactly as on a flat site and the low ground is 7 below it. A building stands on one level, all on the clifftop or all in front, never in the water, all on one bank; the yard's fence and lane stop at the water. Left out, the site is one flat layer of grass. `dry` leaves a river's channel dry, a gully: grass on earth at the water's bottom row, nothing over it (`ground: river 11 wide, 3 deep, banks 3 high, dry`). |
+| `headland` | `headland: 39 wide, 35 deep, cliff 7 high, land 14 deep at the back, point 21 wide 13 out at 8 from left with chamfers of 3, sea 2 deep on gravel, stone then andesite then cobblestone at 66 and 86 percent, faces recessed 12 percent, seed 11 placed at -16 70 -21, boulder at 6 12 2 high, oak tree at 5 27` | Once, for the whole site, in place of the flat grass: a rocky sea cliff under any building. The land runs the whole width along the back (`14 deep at the back`), its top the site's ground (grass at y -1, a row of dirt under it), its face a cliff `7 high` from the sea's surface; the `point` stands out of it toward the front, its front corners cut back (`chamfers of 3`). In front and round the point lies the sea, `2 deep` on a bed of gravel. The rock under the soil is the first, second or third block by a hash of each cell's place and the `seed` (under 0.66, under 0.86, else); `faces recessed 12 percent` takes that share of the open face cells back a block; `placed at -16 70 -21` fixes the hash to the world (the site's front-left corner at the walking level is that place). Each `boulder at 6 12 2 high` sets a rock with its top at the sea's surface; each `oak tree at 5 27` a broadleaf tree on the clifftop, the trees' seeds 1, 2, 3 ... in order. In YAML `boulders:` and `trees:` are lists (`{left: 6, front: 12, high: 2}`, `{wood: oak, left: 5, front: 27}`). |
 | `box` | `box: 7 wide, 5 deep, 4 tall`; YAML `box: {wide: 7, deep: 5, tall: 4}` | The building's size in blocks. `tall` is the height of the walls of one storey, above its floor; `4 tall per storey` says so and means the same. `2 tall upstairs` makes the storey above a half storey: walls 2 high (a knee wall), its room under the roof (`box: 8 wide, 6 deep, 4 tall, 2 tall upstairs`, with `storeys: 2`). `6 tall at the top` gives the top storey walls of their own height, a bell stage or a lantern's shaft (`box: 11 wide, 11 deep, 4 tall, 5 tall at the top`; `top storey 6 tall` the same); it needs 2 storeys or more, and is not a half storey. `6, 4 and 5 tall` gives each storey its own height in turn, from the ground up, one for each storey (`box: 26 wide, 10 deep, 6, 4 and 5 tall` with `storeys: 3`); not with a half storey or `at the top`. |
 | `wall run` | `wall run: 24 long, 4 thick, 6 tall` | In place of `box:`: a building that is a wall, solid from the ground to its top row, `24 long` along the front, `4 thick` front to back, `6 tall`; its front is the field face, its back the inner face. `wall run: 68 wide, 68 deep, 4 thick, 6 tall` runs it round a square instead, a ring that wide and deep outside, the yard inside open, its outside the field face all round. Its `walls:` line gives the block, the foot (the field face's bottom row) and weathering; `walk:` its top; `tower:` towers along it; `floor:` the towers' floors (see [How a wall run is built](#how-a-wall-run-is-built)). A wall run has no roof, door, windows or storeys so far. `run of wall:` is `wall run:`. |
 | `field face` | `field face: cobblestone foundation, plinth 1 high, polished diorite band over the foot, deepslate bricks buttresses under the lantern posts, slits 3 tall in every bay over the band` | Optional, on a wall run. The wall's outer face: a `foundation` row under it, the foot's block `plinth N high`, a course of a block `band over the foot` (the row over the plinth), a buttress of a block stepped out of the face `under the lantern posts` of the walk's rail (a stair at its foot), `quoins over the band` (a block in each buttress at the band's row + 1) and the block `where the buttresses meet the corbels`; `slits 3 tall in every bay over the band` opens one in the middle of each stretch between buttresses, `slits 2 deep` and `chiseled stone bricks slit heads` a block over each. The quoins and the join go with the buttresses, the slits with the band. |
@@ -425,6 +426,13 @@ Python traceback; `--debug` shows it.
 | `storage vault` | `storage vault: 6 deep, deepslate bricks, deepslate tiles foot, polished deepslate floor, stone bricks slab, stair at 3 9 climbing to the front, headroom 3, wall beside the stair 3 thick, pillars at 6 2 and 10 2, polished diorite pillar caps` | With `portal hall:`. A vault under the whole site, its walk `6 deep`: its walls on the site's edge (the `foot` on its walk row), a floor 2 thick (the `floor` on the `slab`, the slab its ceiling too); a straight `stair` of the pillar caps' stairs climbing from that place (counted from the inside of its walls) to the hall's floor, filled under, a wall beside its open side, the hall's floor open over it with the hall's rail round the opening; the `wall beside the stair` under the hall's left wall; `pillars` of its walls up to its ceiling. |
 | `apron` | `apron: cobblestone, stone bricks ends, polished andesite path 3 wide on to the lane, spruce fence lantern posts 2 tall` | With `portal hall:`. A strip of that block along the hall's front, a block out and a block past each corner, its `ends` of another, a `path` to the door across it and on across the grass to the lane, `lantern posts` on its ends. |
 | `display` | `display: at 7 5, row of netherrack then blackstone, row of nether wart on soul sand` | With `portal hall:`. An island of blocks on the vault's walk at that place (counted from the inside of its walls): each `row of` blocks left to right, from the front; `nether wart on soul sand` plants a row in soul sand set in the floor. |
+| `lighthouse` | `lighthouse: base rows 3 7 7 9 9 9 7 7 3, rooms rows 3 5 5 5 3, skirt rows 3 7 9 9 11 11 11 9 9 7 3, shaft rows 3 5 7 7 7 5 3, lantern rows 3 5 7 7 7 5 3, cap rows 3 5 7 7 7 5 3 then 3 5 5 5 3 then 3 3 3, 3 storeys of 5 rows, shaft 14 tall, plinth 2 tall, lantern 4 tall, deepslate bricks band at row 9, polished diorite bands at rows 14 and 22, door at the back, watch windows 1 wide 2 tall on storey 3, slits 2 tall, polished andesite slab landings, polished andesite treads, deepslate bricks newel, stair from the front left corner, 2 sea lanterns on polished diorite, deepslate bricks sill, deepslate brick wall finial, path 2 wide to the back` | In place of `box:`: a round stone lighthouse round the middle of its `at:` square (the base's). Every footprint is a round plan by its rows, front to back (odd, the same both ways). The base, its walls solid from the outline in to the `rooms` round a 3 x 3 well, `3 storeys of 5 rows` walked on, on its `plinth` of the foot's block, a `skirt` of the foot's stairs round its foot; the `shaft` steps in over it on a ledge of the walls' stairs, `14 tall` to the `sill`; the `lantern`, `4 tall` of the theme's glass round its outline on a floor, the lamp (`2 sea lanterns on polished diorite`) on the newel and a chain to the `cap`, its rows a row each, stairs round each edge, the `finial` on top. Bands are rows of a block round the walls. The newel stair winds anticlockwise from the store floor up into the lantern, `treads` on the well's edges, top-half `slab landings` on its corners, three rows clear over every step; a slit `2 tall` behind each tread where it cuts nothing; the door through the wall, `watch windows` on the four flats of that storey; `path 2 wide to the back` from the door, a branch to the cottage's door and a lantern post. Its `keeper's cottage:` line is needed; its things stand by `furniture:` lines, counted from the inside of the rooms' front-left corner (`on storey 2`, `on storey 3`). |
+| `keeper's cottage` | `keeper's cottage: 7 long, 5 deep, on the right flat, 3 stone rows, door in the back at 3, windows at 2 and 5, chimney in the far gable` | With `lighthouse:`. A cottage against the tower's flat, its walls `3 stone rows` (the foot's block, then the walls') under a gable of the theme's roof along its length, its far end overhung a block; a door to the land counted from its near end, an inner door through the tower's wall, panes in the land-side wall, a chimney in the far gable two rows over the ridge. |
+| `lava house` | `lava house: 12 wide, 12 deep, 2 storeys of 6 rows, slabs 2 thick, dripstone block upper floor, polished diorite band at the upper floor, deepslate bricks eaves course, iron double door 3 tall at 5, iron bars transom, chiseled stone bricks lintel, deepslate bricks jambs, lanterns on brackets at 4 and 7 at row 5, iron bars windows 2 tall from row 1, ground windows at 3 and 8, upper side windows at 2 to 4 and 8 to 9, upper end windows at 5 to 6, polished diorite window jambs, chiseled stone bricks heads, lanterns at 5 3 and 5 8, stone brick stair on a dripstone block core along the back from 2, hipped roof` | In place of `box:`: a stone hall for an infinite lava supply, from its `at:` corner, every place in its lines counted from that corner. Walls 1 thick of the walls' block on a course of the foot's, the floor's block inside; the upper slab and the roof deck `2 thick`, the gallery walking on the `upper floor`; a `band` on the slab's rows, an `eaves course` on the walls' top row. The double door in the front wall under its `transom` and `lintel` between its `jambs`, lanterns hung under stairs `on brackets` over it; panes of bars on the ground storey in both side walls, upstairs in runs in the side and end walls between `window jambs` under `heads`; `lanterns` hung under each ceiling; a stair of `treads` on a `core` along the back wall climbing to the right into the gallery; a flush `hipped roof` of the theme's roof, one ring a row. Its `lava strips:` line is needed; `smelting hall:`, `heat vent:` and `dripstone:` lines are its own. |
+| `lava strips` | `lava strips: rows 2 wide at 2 and 8, 5 long, from 1, cauldrons half full, polished deepslate curb, railed with stone brick wall, dripstone block posts with stalagmites 2 tall` | With `lava house:`. Each row a strip of columns: a cauldron on the floor (`half full`: lava in half of them, spread by place), a pointed dripstone hanging over it from a dripstone block, a lava source on that, closed in a `curb` round the strip and a row behind it; over each strip a viewing hole through the upper slab, `railed` round the gallery's edge and the stair well, a `post` with stalagmites at each corner of the holes. |
+| `smelting hall` | `smelting hall: blast furnace then furnace then blast furnace then furnace from 2 at row 8, chain at row 9` | With `lava house:`. Furnaces 2 apart along a row facing the aisle, each with an ore chest over a down hopper, a fuel chest over a side hopper and an output hopper under it into a chain of hoppers in the floor along the `chain` row to one ingot chest. |
+| `heat vent` | `heat vent: 2 wide, at 5 row 9, up to row 18, campfire in pale oak trapdoors, campfire facing right` | With `lava house:`. A grate of bars in the roof deck and a stone stack 2 wide on it through the roof `up to row` N, a lit campfire on top `in` a ring of open trapdoors, its front to one side. |
+| `dripstone` | `dripstone: benches at 1 8 and 1 9 upstairs, stalagmites 2 tall at 10 10, stalagmites 2 tall at 1 10 upstairs` | With `lava house:`. Dripstone blocks for benches and stalagmites of pointed dripstone on the ground floor or `upstairs`, each at a place `x z` from the hall's corner. |
 | `arches` | `arches: 3, 17 wide` | On a bridge. The body solid from the ground to the deck, with this many arched openings this wide through it, front to back, on piers 3 thick between them (`on piers 2 thick`), in the middle of the bridge, the ends left over solid; each opening's top a half ellipse from the ground at its sides to its crown 3 rows under the walking level, each step of it an upside-down stair; a block on the line rings each opening on both faces with it (`arches: 3, 17 wide, polished diorite`). `smooth` steps each opening's top in half blocks instead, its crown's underside 2.5 under the walking level: from the crown outward runs of two columns each half a block lower (top slabs, then whole blocks, ...) while the half ellipse allows, then a stair a column, each a block lower, down to a stair on the springing line; the slabs and stairs of the ring's block on the faces, of the walls' between (`arches: 3, 17 wide, polished diorite, smooth`; at least 5 wide). |
 | `piers` | `piers: 2, 3 thick` | On a bridge. This many piers this thick along the bridge (3 if not said), from the ground to under the deck, as wide as it, the bays between open, a solid end at each end as long as a pier is thick, the bays equal; `11 apart` says the bays, the ends taking what is left (`piers: 2, 3 thick, 11 apart`). `1 wider` makes each pier a block wider than the deck on both sides; `cutwaters` sets a nose on each face at its middle (an odd thickness), the foot's block from the riverbed up to the water and a stair of the walls on it, pointing out; `dark oak log caps` lays a row of that block across its top, a row free over it under the deck (`piers: 2, 3 thick, 1 wider, cutwaters, dark oak log caps`). `piers: 0` is a bridge on its two solid ends alone, as long as `3 thick` says, open between. On a river, `set into the bed` sets the ends and piers a row into the bed, as footings are, the ends' bottom row the foot's block right through and the piers' bottom row over the water the walls'. |
 | `plan` | `plan: round` | Optional. The box's shape seen from above, filling its square: `round` (a Minecraft circle: the cells whose middles lie within half the width of the middle, 7 wide rows 3, 5, 7, 7, 7, 5, 3; `circle`, `circular` the same) or `octagon` (its corners cut at 45 degrees as far in as a regular octagon's, width / (2 + 1.41) to the nearest block: 7 wide 2 in, 9 and 11 wide 3; `octagonal` the same). The walls, floors, foot, band, band at the top, weathering, plinth, storeys set back and a flat roof's slabs, parapet and merlons follow it; a spire over it is a cone of rings of the same shape; the door and windows go in its four flat faces (see [How a round plan is built](#how-a-round-plan-is-built)). The box is as wide as it is deep, at least 5. Left out, or `square`, the box's square. `shape:` is `plan:`. |
@@ -2561,62 +2569,25 @@ hearth's floor and the trodden way to the woodpile.
 
 ## Toward greymantle: the lava house
 
-The fifth greymantle module written in Mason is the lava house,
-`scenes/greymantle/lava_house/lava_house.mason`, beside the Python lava
-house (castlekit's `cauldron_hall` form, its sizes in
-`styles/greymantle.json`; unchanged):
+The lava house module is written in Mason:
+`scenes/greymantle/lava_house/lava_house.mason.yaml`, a building of the
+`lava house:` kind with its `lava strips:`, `smelting hall:`, `heat vent:`
+and `dripstone:` lines (see [Words](#words)), in its own frame (the door at
+the front, y 0 the walking level). Ward 1 stamps it on plot (3, 1)
+(`"mason": "lava_house/lava_house.mason.yaml"` with `"turn": 3` in
+`wards/v10_ward.json`: the door faces west onto the lane, the vent stack
+stands on the curtain side). Its pictures are the module page's twelve,
+the sidecar's cuts in the ward's frame (`[placement] rotate = 3`), and its
+3D files go in `out/lava_house_3d/` at world Y (the sidecar's offset
+`[2688, 93, -192]`); `ward_scene.py` adds the with-curtain files and the
+plot-in-the-ward picture, as it does for the armory.
 
 ```
-theme: greymantle
-site: 1x1 chunks
-at: 2 from left, 2 from front
-box: 12 wide, 12 deep, 4 tall
-storeys: 2
-walls: polished diorite band at the upper floor, deepslate brick band at the top
-corners: stone bricks
-floor: stone bricks, dripstone block upstairs, 2 thick, stone bricks under the roof
-door: front, iron, 2 wide
-windows: iron bars, 2 tall, 2 on each side, 2 wide upstairs, 1 at the front upstairs, 1 at the back upstairs
-roof: hip, flush, not steep
-chimney: inside, back, stone bricks, 2 wide, capped, 1 above the ridge
+lava house: {wide: 12, deep: 12, storeys: {count: 2, rows: 6}, slabs: 2, door: {block: iron, tall: 3, at: 5}}
+lava strips: {rows: {wide: 2, at: [2, 8]}, long: 5, from: 1, cauldrons half full: yes}
+smelting hall: {furnaces: {kinds: [blast furnace, furnace, blast furnace, furnace], from: 2, row: 8}, chain at row: 9}
+heat vent: {wide: 2, at: {left: 5, row: 9}, up to row: 18, campfire in: pale oak}
 ```
-
-(the file adds a note on each line naming the Python measurement it
-follows). The Python draws the house in its own frame, its door at the
-low-z wall, then turns it on its plot (`turn` 3, the door to the west
-lane); the file is in that own frame, and the compare draws the Python
-house unturned. y = 0 is the walking level in both.
-`python -m blockrender.mason build scenes/greymantle/lava_house/lava_house.mason`
-renders it, with `out/lava_house_mason_compare.png` beside the Python
-lava house.
-
-What matches: the 12 x 12 hall at x 2..13, z 2..13; the theme's
-weathered stone bricks on a cobblestone foot, no corner posts, walls to
-y 11; the stone brick ground floor, the upper slab 2 thick (y 4..5, stone
-bricks under the dripstone gallery floor), the gallery walking at y 6,
-and the roof deck 2 thick (y 10..11) under the roof (step 79 and its
-refinement); a polished diorite band on both rows of the slab and the
-deepslate brick eaves course at y 11 (step 80, `deepslate brick band at
-the top`); the iron double
-door at x 7..8; iron-bar windows 2 tall in both side walls at z 5 and
-10 on the ground storey and in pairs upstairs (y 7..8), with one pair
-over the door; a flush 45 degree hipped slate roof, one ring a row from
-y 12, ridge y 17 (step 56); the 2-wide stone vent stack at x 7..8 at the
-back, through the roof, to y 18 (a row over the ridge) with its cap on
-y 19 (step 57); the way up at x 3, z 12, the Python stair's foot.
-
-What differs, or the Python lava house has that Mason can't say yet:
-
-| Missing | Suggested Mason |
-|---|---|
-| The roof deck closed but for the vent's grate; Mason's ladder climbs through it into the roof | `floor: ..., under the roof, closed` if wanted |
-| The vent stack a block in from the back wall (z 11) and only from the roof deck up, over an iron-bar grate; Mason's breast stands against the wall (z 12) from the floor | `chimney: inside, back, 2 wide, 1 in from the wall, from the roof` |
-| The vent's cap a campfire in a ring of trapdoors on y 19 (Mason's is slabs on y 19) | `chimney: ..., capped, smoking` |
-| The back wall's upper pair (x 7..8), which Mason leaves out because it would open onto the breast | follows from the stack a block in |
-| ~~Upper side windows 3 wide by the viewing holes (z 4..6)~~ | done, step 120: single panes side by side, `each side at 2, 3, 4, 8 and 9 upstairs` |
-| Accent B door jambs; accent A window jambs; chiseled lintels | `trim:` words |
-| A stair along the back wall; Mason keeps the ladder (a `stairs:` line puts the flight on the left wall, over the left window) | `stairs: ..., along the back` |
-| The cauldrons, dripstone and lava, the curbs, the railed viewing holes in the gallery floor, the smelting hall, lanterns | later: a `room:` word (#172), `floor: ..., holes ...` |
 
 ## Toward greymantle: the ward keep
 
@@ -3126,68 +3097,24 @@ still's pipe and the oculus.
 
 ## Toward greymantle: the lighthouse
 
-The eighteenth greymantle module written in Mason, in its form, is the
-lighthouse, `scenes/greymantle/lighthouse/lighthouse.mason`, beside the
-Python lighthouse (`lighthouse_kit.py`, its sizes the constants at its
-top; unchanged). Steps 88 to 90b made its round tiers, its newel stair
-up to the roof and its tall shaft:
+The lighthouse module is written in Mason:
+`scenes/greymantle/lighthouse/lighthouse_round.mason.yaml`, a building of
+the `lighthouse:` kind with its `keeper's cottage:` line (see
+[Words](#words)) on a `headland:` (the cliff, the sea, the boulders and
+the trees, its rock by a seeded hash fixed to the world), and a
+`furniture:` line for each thing in the store, the keeper's room, the
+watch room and the cottage. Its pictures are the module page's eight
+(`lighthouse_round_iso_sea`, `lighthouse_round_iso_land`, the front, four
+plans and the cutaway with the tower's front-left quarter taken away,
+the sidecar's cuts, that one by its `away`), and its 3D files go in
+`out/lighthouse_round/`, at world Y (the clifftop Y 70; the sidecar's
+offset `[-16, 70, -21]`).
 
 ```
-theme: greymantle
-site: 2x1 chunks
-at: 5 from left, 5 from front
-box: 7 wide, 7 deep, 4 tall, 14 tall at the top
-plan: round
-storeys: 4, set back 1 every 3 storeys
-floor: spruce, deepslate bricks under the roof
-door: back
-stairs: winding round a newel, polished andesite, to the roof
-windows: 1 per wall, glass panes, 2 tall
-roof: flat, deepslate bricks
-lantern box: 5 wide, 5 deep, 4 tall
-lantern plan: round
-lantern at: on the roof
-lantern walls: glass panes, no foot
-lantern floor: polished deepslate
-lantern roof: spire, deepslate tiles, flush
-cottage box: 7 wide, 5 deep, 3 tall
-cottage at: 11 from left, 6 from front
-cottage door: back
-cottage roof: gable, deepslate tiles, not steep
+headland: {wide: 39, deep: 35, cliff: 7, land: 14, point: {wide: 21, out: 13, left: 8, chamfers: 3}}
+lighthouse: {base: 3 7 7 9 9 9 7 7 3, rooms: 3 5 5 5 3, shaft: 3 5 7 7 7 5 3, storeys: {count: 3, rows: 5}}
+keeper's cottage: {long: 7, deep: 5, flat: right, stone rows: 3, door: 3, windows: [2, 5]}
 ```
-
-(the file adds a note on each line naming the Python constant it
-follows). The Mason site is the Python's x + 8, z + 15, its y 0 the
-clifftop's walking level `TOP` (y 70). `python -m blockrender.mason build
-scenes/greymantle/lighthouse/lighthouse.mason` renders it, with
-`out/lighthouse_mason_compare.png` beside the Python lighthouse cut to
-the same clifftop (`lighthouse.mason.toml`, `mason_compare.py`).
-
-What matches: the tower round `TX`, `TZ`, 7 wide (`BASE_W`, `BASE_CH`:
-the round 7 is the Python's chamfered octagon cell for cell, as the
-round shaft 5 and lantern 5 are its `SHAFT` and `LANTERN`), three storeys 5 rows floor to floor at
-y 70, 75 and 80 (`STOREY_RISE`), set back a block to a shaft 5 wide from
-y 85 (`SETBACK_Y`, `SHAFT_W`), 14 rows tall to the sill at y 99
-(`SHAFT_ROWS`, `SILL_Y`); weathered stone on a cobblestone foot; the
-door to the land (`DOOR_SIDE`); the stair round a newel all the way up
-to the lantern floor (`STAIR_TOP`); the round glass lantern 5 wide, 4
-rows from y 100 (`LANTERN_W`, `LANTERN_ROWS`), on a polished deepslate
-floor, a deepslate tile cap flush with it; the keeper's cottage, 7 by 5
-against the tower's east flat (`COT_X0`..`COT_Z1`), 3 rows of wall under
-a gable. Cells in common with the Python lighthouse's: 0.66 of the two
-together (623 of 945 cells above the ground); cells holding the same
-block 288.
-
-What differs, or the Python lighthouse has that Mason can't say yet:
-
-| Missing | Suggested Mason |
-|---|---|
-| The skirt of cobblestone stairs round the foot, the setback ledge of stone brick stairs, the diorite bands | a foot `skirt`; a ledge on a set back; bands at chosen rows |
-| ~~The cottage's eaves a row over its walls~~ | done, step 117: `cottage roof: ..., eaves above the walls` |
-| The slit windows across a floor or with the stair just inside (the rest at the Python's rows on each face, done, Greymantle 74: `front at rows 5, 11, 17 and 25, ...`) | windows that follow the stairs |
-| The stair's slab landings (`LANDING_HALF`; Mason's are full blocks) | `stairs: ..., slab landings` |
-| The lamp, pedestal and chain, the finial wall (Mason's cap ends in a block; its rings 5, 3 and 1 a row each since step 119: `lantern roof: spire, deepslate tiles, flush, 1 row a ring`) | a finial word; decor |
-| The rooms' furniture, the path, the headland, cliff and sea | a `room:` word (#172); a path in the yard; terrain |
 
 ## Toward greymantle: the windmill
 
@@ -3523,7 +3450,7 @@ match), then `<stem>.mason.toml` beside the file (`x.mason.toml` for
 | `front_scale` | fitted | px per block in the front elevation |
 | `top_scale` | fitted | px per block in the plan from above (`top`): a long, narrow site's plan reads larger |
 | `files` | none | `{ rear = "watch_tower_iso_rear", plan_storey2 = "watch_tower_plan_bunk" }`: a view's picture under that name, `out/<file>.png`, in place of `out/<name>_<view>.png` (a module switched to Mason keeps its pictures' old names) |
-| `cuts` | none | `[cuts.section]` with `camera = "ortho left"` (`ortho front`, `back`, `right`, `top`; `iso front-left`, ...), `clip = { x = [7, ""], z = [3, 10] }` (`""` for no end, inclusive), `title`, `labels = false` and `scale` (px per block): a view of its own, the things and furniture inside the clip labelled; a cut of a view's name (`section`, `cutaway`) takes that view's place |
+| `cuts` | none | `[cuts.section]` with `camera = "ortho left"` (`ortho front`, `back`, `right`, `top`; `iso front-left`, ...), `clip = { x = [7, ""], z = [3, 10] }` (`""` for no end, inclusive), `title`, `labels = false`, `scale` (px per block) and `away = { x = ["", 15], z = ["", 13], y = [0, ""] }` (a box taken away, a tower's quarter for a cutaway): a view of its own, the things and furniture inside the clip labelled; a cut of a view's name (`section`, `cutaway`) takes that view's place |
 | `focus` | none | `"theme"`: a theme example, as above |
 | `builds_on` | from the first note | the file it builds on, relative to it |
 | `labels` | none | extra labels: `[{ text = "...", at = [x, y, z], side = "left", views = ["iso"] }]` |
@@ -11088,3 +11015,30 @@ they took:
 | `windmill:` a kind of its own | yes | Everything stands round the mill's axis, on octagons, not in a box's walls. |
 | `portal hall:` a kind of its own | yes | Its bay, portal and vault are placed from the hall and from each other, not from a box. |
 | `storage vault:`, not `cellar:` or `vault:` | yes | `cellar:` digs under a box and `vault:` is the storage vault of chest walls; this one is the site's cellar with a stair up into the hall. |
+
+### Greymantle 104: switch-over batch 9, the round lighthouse and the lava house
+
+The round lighthouse and the lava house are Mason YAML files,
+`lighthouse/lighthouse_round.mason.yaml` and
+`lava_house/lava_house.mason.yaml`, every block the module's own, every
+picture under its name. The words they took:
+
+- The `headland:` site word: a rocky sea cliff under any building, its
+  land along the back and a point standing out of it, the sea round it on
+  gravel, the rock by a seeded hash fixed to the world, boulders and trees.
+- The `lighthouse:` kind: a round tower on round plans by their rows, its
+  base, skirt, shaft, lantern and cap, its newel stair, slits, bands and
+  lamp; its `keeper's cottage:` line.
+- The `lava house:` kind: a stone hall 2 storeys high on slabs 2 thick, its
+  double door, windows of bars, stair along the back and hipped roof; its
+  `lava strips:` (cauldrons under dripstone under lava, curbs, railed
+  viewing holes), `smelting hall:`, `heat vent:` and `dripstone:` lines.
+  Ward 1 stamps it on its plot (`"mason"` with `"turn"`).
+- A sidecar cut's `away`: a box taken out of the view, for a cutaway.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `headland:` a site word, not part of the lighthouse | yes | The cliff is ground, as `ground:` and `river:` are; any building can stand on it. |
+| `seed 11 placed at -16 70 -21` | yes | The rock's hash is fixed to the world, so the same file gives the same blocks wherever its pictures are cut. |
+| `lava house:` a kind of its own | yes | Its columns, holes, rails and stair are placed from the hall's corner and from each other, not from a box's walls. |
+| `cauldrons half full` | yes | Which cauldrons hold lava is a spread by place, not a list. |

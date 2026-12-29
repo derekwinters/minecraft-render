@@ -20,24 +20,6 @@ hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
 
 [[render]]
-id = "lava-house-mason"
-title = "Lava house in Mason (the fifth greymantle module in the Mason language)"
-scene = "lava_house/lava_house.mason"
-outputs = [
-  { glob = "out/lava_house_mason_iso.png", caption = "The Mason lava house; each label a caption from its line of lava_house.mason" },
-  { glob = "out/lava_house_mason_rear.png", caption = "From behind" },
-  { glob = "out/lava_house_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/lava_house_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/lava_house_mason_compare.png", caption = "The Python lava house in its own frame, door at the front (left), and the same form written in Mason, lava_house.mason (right): footprint, weathered stone walls on a cobblestone foot, the upper slab and roof deck 2 thick, the diorite band on the slab and the deepslate eaves course, iron double door, iron-bar windows, the flush hipped slate roof, the heat-vent stack at the back; no cauldrons, lava, viewing holes, smelting hall or vent cap yet" },
-]
-exports = [
-  { glob = "out/lava_house_mason_3d/lava_house_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/lava_house_mason_3d/lava_house_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/lava_house_mason_3d/lava_house_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/lava_house_mason_3d/lava_house_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "stonemason-mason"
 title = "Stonemason in Mason (the eleventh greymantle module in the Mason language)"
 scene = "stonemason/stonemason.mason"
@@ -122,24 +104,6 @@ exports = [
   { glob = "out/keep_mason_3d/keep_mason.litematic", caption = "Litematica schematic" },
   { glob = "out/keep_mason_3d/keep_mason*.nbt", caption = "Structure-block file" },
   { glob = "out/keep_mason_3d/keep_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "lighthouse-mason"
-title = "Lighthouse in Mason (the form of the greymantle lighthouse in the Mason language)"
-scene = "lighthouse/lighthouse.mason"
-outputs = [
-  { glob = "out/lighthouse_mason_compare.png", caption = "The Python lighthouse (left, cut to the same clifftop) and the same form written in Mason, lighthouse.mason (right): a round tower 7 wide of three 5-row storeys, set back a block to a shaft 14 rows tall, a winding stair round a newel up through the deck, a round glass lantern on the roof under a flush cap of deepslate tiles, and the keeper's cottage against its east flat; no skirt, ledge, bands, lamp, rooms, path or headland" },
-  { glob = "out/lighthouse_mason_iso.png", caption = "The Mason lighthouse; each label a caption from its line of lighthouse.mason" },
-  { glob = "out/lighthouse_mason_rear.png", caption = "From behind: the keeper's cottage against the tower" },
-  { glob = "out/lighthouse_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/lighthouse_mason_section.png", caption = "Cut through the middle, seen from the front: the stair round its newel up to the lantern" },
-]
-exports = [
-  { glob = "out/lighthouse_mason_3d/lighthouse_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/lighthouse_mason_3d/lighthouse_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/lighthouse_mason_3d/lighthouse_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/lighthouse_mason_3d/lighthouse_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
 [[render]]
@@ -515,11 +479,11 @@ exports = [
 id = "lava-house"
 title = "Lava house"
 summary = "The castle's infinite lava supply: 20 cauldrons under dripstone, a smelting hall and a heat-vent stack, plot (3, 1)."
-scene = ["lava_house_spec.py", "lava_house_export.py"]
+scene = ["lava_house/lava_house.mason.yaml", "ward_scene.py"]
 outputs = [
   { glob = "out/lava_house_iso_ward.png", caption = "From the ward side (west)" },
   { glob = "out/lava_house_iso_field.png", caption = "From the field side (east): the heat-vent stack" },
-  { glob = "out/lava_house_elevation.png", caption = "West elevation with world rulers" },
+  { glob = "out/lava_house_elevation.png", caption = "West elevation, the door side" },
   { glob = "out/lava_house_plan_ground.png", caption = "Ground floor plan" },
   { glob = "out/lava_house_plan_upper.png", caption = "Upper storey plan" },
   { glob = "out/lava_house_cutaway.png", caption = "Interior cutaway" },
@@ -804,19 +768,13 @@ exports = [
 readme = "cliff-dock/ship-options.md"
 
 # The lighthouse: a standalone build in the greymantle style on a sea-cliff headland
-# (the cliff dock's 7-high cliff), with the round outline (lighthouse_kit.build('round')).
-# lighthouse_round.py --no-compare renders every view; export_lighthouse.py --outline round
-# writes the 3D files. Every size is an estimate. (lighthouse.py and the plain export still
-# build the earlier outline, which the lighthouse-mason render compares against; neither is
-# listed here.)
+# (the cliff dock's 7-high cliff). lighthouse_round.mason.yaml describes it, the headland
+# under it included; its sidecar names every view and the 3D files. Every size is an estimate.
 [[module]]
 id = "lighthouse"
 title = "Lighthouse"
 summary = "A tall round stone lighthouse on a sea-cliff headland, 38 tall: true Minecraft circles with a 3-block flat on every face, 9 wide (rows 3-7-7-9-9-9-7-7-3) stepping in to 7 (rows 3-5-7-7-7-5-3), walls 2 thick; a newel (spiral) stair with slab landings from the door all the way up into a 7-wide round glass lantern flush with the shaft, winding round the newel that carries the sea-lantern lamp, no gallery and bare glass (no walkway, no railing), a 7-5-3 round cap, and a small keeper's cottage at its foot."
-scene = [
-  { path = "lighthouse/lighthouse_round.py", args = ["--no-compare"] },
-  { path = "lighthouse/export_lighthouse.py", args = ["--outline", "round"] },
-]
+scene = "lighthouse/lighthouse_round.mason.yaml"
 outputs = [
   { glob = "out/lighthouse_round_iso_sea.png", caption = "From the sea (front-left): headland, the round shaft, setback and lantern, the cottage" },
   { glob = "out/lighthouse_round_iso_land.png", caption = "From the land (back-right): door through the 2-thick wall, cottage, path" },

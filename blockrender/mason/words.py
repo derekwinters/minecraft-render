@@ -47,6 +47,9 @@ from .wallrun import read_walk, read_wall_run
 from .rampart import read_field_face, read_gap
 from .gatehouse import read_gatehouse
 from .mill import read_machinery, read_sails, read_windmill
+from .headland import read_headland
+from .lighthouse import read_cottage, read_lighthouse
+from .lava_house import read_dripstone, read_heat_vent, read_lava_house, read_lava_strips, read_smelting_hall
 from .portal_hall import read_apron, read_display, read_portal, read_portal_bay, read_portal_hall, read_storage_vault
 from .windows import read_windows
 from .wing import read_wing
@@ -59,6 +62,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'theme': read_theme,
     'swap': read_swap,
     'site': read_site,
+    'headland': read_headland,
     'ground': read_ground,
     'box': read_box,
     'wall run': read_wall_run,
@@ -124,6 +128,13 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'windmill': read_windmill,
     'sails': read_sails,
     'machinery': read_machinery,
+    'lighthouse': read_lighthouse,
+    'lava house': read_lava_house,
+    'lava strips': read_lava_strips,
+    'smelting hall': read_smelting_hall,
+    'heat vent': read_heat_vent,
+    'dripstone': read_dripstone,
+    "keeper's cottage": read_cottage,
     'portal hall': read_portal_hall,
     'portal bay': read_portal_bay,
     'portal': read_portal,
@@ -219,6 +230,7 @@ LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: h
 SHARED = {'theme': "the theme is the whole file's look", 'swap': 'a swap is for every block of the file',
           'site': 'the site is shared by every building',
           'ground': 'the ground is under every building',
+          'headland': 'the headland is the ground under every building',
           'yard': 'the yard is the ground round every building', 'plots': 'the plots are in the yard',
           'pens': 'the pens are in the yard', 'paths': 'the paths are in the yard',
           'fountain': 'a fountain is in the yard', 'stores': 'the stores are in the yard',

@@ -112,9 +112,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Lava house**
 
-    ![Lava house in Mason](../styles/greymantle/lava-house-mason/lava_house_mason_iso.png){ loading=lazy }
+    ![Lava house in Mason](../styles/greymantle/lava-house/lava_house_iso_ward.png){ loading=lazy }
 
-    A two-storey hall with a hipped roof and a heat-vent stack.
+    A two-storey hall over 20 lava cauldrons under dripstone, a smelting hall and a heat-vent stack under a hipped roof. The module itself, which ward 1 stamps on its plot.
 
     `scenes/greymantle/lava_house/lava_house.mason.yaml`
 
@@ -184,11 +184,11 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Lighthouse**
 
-    ![Lighthouse in Mason](../styles/greymantle/lighthouse-mason/lighthouse_mason_iso.png){ loading=lazy }
+    ![Lighthouse in Mason](../styles/greymantle/lighthouse/lighthouse_round_iso_sea.png){ loading=lazy }
 
-    A round tower set back to a shaft, a glass lantern on its deck, and the keeper's cottage.
+    A round tower on a sea-cliff headland, its newel stair up into a glass lantern, and the keeper's cottage. The module itself, the headland under it included.
 
-    `scenes/greymantle/lighthouse/lighthouse.mason.yaml`
+    `scenes/greymantle/lighthouse/lighthouse_round.mason.yaml`
 
 -   **Windmill**
 
