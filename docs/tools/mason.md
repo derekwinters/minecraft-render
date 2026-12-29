@@ -436,6 +436,10 @@ Python traceback; `--debug` shows it.
 | `keep` | `keep: 24 wide, 3 tiers of 24 rows, set back 2 a tier, storeys of 12 rows on floors 2 thick, spruce planks storey floors, walls 3 thick, pilasters 3 wide with panels recessed 1, polished diorite trim, deepslate bricks edge, chiseled stone bricks heads, quoins every 3 rows, foot 2 high, arrow slits 3 tall at 4 and 8 and 15 and 19 from rows 6 and 12 and 18, gothic windows 2 wide 6 tall 2 up reaching 8, windows at 5 and 13 in tier 2, windows at 4 and 10 in tier 3` | In place of `box:`: a square keep tower from its `at:` corner, its `tiers` each `set back` a side from the one below, each tier's storeys on slabs `2 thick` (the `storey floors` block over the walls' block inside), its top slab the deck of a crenellated walk with a lantern pinnacle at each corner. Walls `3 thick` of the theme's weathered walls on a `foot` of its foot block; on every face `pilasters` at the corners with `quoins` of the `trim` long and short, the panels between them `recessed`; at each tier's top a string course of the `trim` under an `edge` row, a plinth of the edge on the walk above. `arrow slits` open through the base tier's walls at columns counted along each face from its left; `gothic windows` in the panels of the tiers `windows` names, a sill of the trim, glass, a point of the trim's upside-down stairs and a keystone of the `heads`. Its `keep gate:` and `beacon spire:` lines are its own. |
 | `keep gate` | `keep gate: 12 wide, towers 3 wide 20 tall, wall 14 tall, tower slits at rows 6 and 12, passage 4 wide 4 tall, chiseled stone bricks keystones, deepslate brick stairs springers, iron bars portcullis 1 in, doors 3 in, torches either side, smooth stone paving, dirt path 4 wide to the front` | With `keep:`. A gatehouse in the middle of the front face, flush with the pilasters: two `towers` with slits and merlons, a crenellated `wall` between them, the `passage` through it under an arch of the trim with `keystones` and `springers`, a `portcullis` lowered a block in, the theme's doors `3 in`, `torches` either side, the passage's `paving`, and a `path` across the ground in front. |
 | `beacon spire` | `beacon spire: drum 14 tall 6 in, belfry openings 8 tall at 5 and 6, 3 rows a ring, iron block top 4 wide, beacons 2 wide` | With `keep:`. On the top tier's deck, a hollow `drum` set `in` from the base on each side, a walk round it, its corners and foot of the keep's edge and a band of the trim at its top; `belfry openings` 2 wide on each face at columns from its left, a sill of the trim's slabs under and a head over each; a pyramid of the theme's roof in rings a block in, `rows a ring`, up to a `top` layer and the `beacons` on it in the middle. |
+| `vault workshop` | `vault workshop: 12 wide, 12 deep, walls 4 tall, storey 6, door 2 wide at 7, windows 2 tall from row 1, front windows at 4 and 11, back windows at 4 and 7 and 8 and 11, tie beams at 5 and 10, lanterns at 8 and 12` | In place of `box:`: a one-storey stone workshop from its `at:` corner, its walls `4 tall` of the theme's walls on a course of its foot, quoins of the `trim` (polished diorite) at the corners, a door `2 wide` at a place counted from the site's left, in a surround of the trim under a chiseled head; panes `2 tall from row 1` under a lintel of deepslate bricks in each wall at the places named (x for the front and back, z for the sides); a steep gable of the theme's roof along x on dark oak `tie beams` with `lanterns` hung under them (the z of each); a spruce floor. The vault's walk is a `storey` under the workshop's. Its `furnace bank:`, `golem vault:` and `copper chest:` lines are its own. |
+| `furnace bank` | `furnace bank: 4 furnaces at 4 from 8, fuel at 3, hand-over at 3 13, deposit barrel at 3 12` | With `vault workshop:`. Furnaces along a row (`at 4`, z `from 8` on), each fed by a hopper from a barrel over it and fuelled from the back (`fuel at 3`); their output a line of hoppers in the floor slab to the first copper chest's column (`hand-over`), and that bay's deposit barrel in the room. |
+| `golem vault` | `golem vault: chests 3 high, with spacers, band 2 up, cornice 3 up, left run 3 to 10, front run 3 to 12, strip 2 to 13, spine across 7 from front 5 to 10 2 high, vestibule wall 13 from front 1 to 6, vestibule stair 14 from front 2 to 6 turning at 7, iron door at 1` | With `vault workshop:`. The vault under the whole plot: a deepslate ring on the plot's edge with a diorite `band` and a `cornice` up from its walk; chest columns `3 high` in a run along each wall named (the row just inside it, from and to), a post between columns (`with spacers`), posts at the corners and run ends, a sunk `strip` with steps up out of it; a `spine` of double chests on both sides of a core; the `vestibule` with the stair from the workshop climbing beside its wall and turning up under the back wall, one `iron door` with a button either side; lanterns hung from the cornice. |
+| `copper chest` | `copper chest: at 2 13, facing front, golem at 3 12` | With `golem vault:`, one line for each chest run, in the runs' order: a copper chest, its copper golem, a hopper column from the workshop's floor down into it and a deposit barrel over that (the first fed by the furnace bank). |
 | `enchanting tower` | `enchanting tower: 11 wide, chamfers of 3, 3 storeys of 6 rows, floors 2 thick, polished diorite trim, polished diorite and smooth stone checkered floors, enchanting room 4 tall under a dark oak planks ceiling, quoins every 3 rows from row 1, windows 2 tall from row 1, sills on storeys 1 and 2, chiseled stone bricks door head, diorite wall lantern posts 2 either side of the door, purple stained glass between posts, amethyst block caps` | In place of `box:`: an octagonal tower from its `at:` corner, its corners cut by the `chamfers`, `storeys` walked on floors `2 thick` with `checkered floors` inside, a diorite string course at each floor; the top storey is the `enchanting room`, its own height under its `ceiling`, diorite posts at the octagon's corners with the glass `between posts` and `caps` on them, a corbel ring of the trim's stairs round the deck. `quoins` of the trim at the octagon's vertices; a pane in each flat face, none over the door, `sills` on the storeys named; the theme's door under its `door head`, `lantern posts` either side of it. Its `bell spire:` and `enchanting room:` lines are needed; `winding stair:` is its own. |
 | `bell spire` | `bell spire: stages of 2 then 3 then 3 then 3 then 3 rows, chamfers 3 then 3 then 2 then 2 then 1, eaves 1 out, bell chamber in the lowest 2 stages, bell 3 up on a spruce log beam, purple stained glass lucarnes, polished diorite then amethyst block then amethyst cluster finial` | With `enchanting tower:`. A spire of the theme's roof over the deck in octagonal `stages`, each a block in with its own chamfer, an eave row `out` under them; the `bell chamber` hollow in its lowest stages, the `bell` hung from a `beam` across it, `lucarnes` of glass in its four flat faces; the `finial` blocks on the point, one over another. |
 | `enchanting room` | `enchanting room: table in the middle, bookshelves in a ring of 2, 15 bookshelves, amethyst block corners with amethyst cluster, candles on the side and back shelves, amethyst block inlay round the table` | With `enchanting tower:`. The enchanting table in the middle of the top storey, its `bookshelves` 2 high in a ring a block of air out from it, the front gap left open; `corners` of the ring a block with a cluster on top, `candles` on the shelves' tops, an `inlay` in the floor round the table. |
@@ -2732,57 +2736,30 @@ bench, the tall flowers and azaleas).
 
 ## Toward greymantle: the stonemason
 
-The eleventh greymantle module written in Mason is the stonemason,
-`scenes/greymantle/stonemason/stonemason.mason`, beside the Python
-stonemason (the form `castlekit/forms/workshop_vault.py`, its sizes in
-`styles/greymantle.json`, `forms.workshop.options.vault_workshop`;
-unchanged). Step 73 gave it its vault under the whole plot, and its
-refinement the vault's deepslate:
+The stonemason module is written in Mason:
+`scenes/greymantle/stonemason/stonemason.mason.yaml`, a building of the
+`vault workshop:` kind with its `furnace bank:`, `golem vault:` and
+`copper chest:` lines (see [Words](#words)): the 12 x 12 workshop of
+weathered stone bricks on a cobblestone foot, the diorite quoins, the
+door in its diorite surround under a chiseled head, the panes under
+deepslate lintels, the steep slate gable on dark oak tie beams with
+lanterns; the furnace bank feeding the vault and the stonemason's
+fit-out; and under the whole plot the golem vault: its deepslate ring
+with the diorite band and cornice, the chest columns round the walls on
+their sunken strip, the spine of double chests, a copper chest and its
+golem in each run fed by a hopper column, the stair down under the back
+wall through a vestibule and one iron door. Its pictures are the module
+page's four (the sidecar's cuts, their labels the sidecar's
+`[[labels]]`), and its 3D files go in `out/stonemason_3d/`, at ward 1's
+plot (3, 0); the ward stamps the same file on that plot, and
+`ward_scene.py` writes the 3D files with the curtain alongside.
 
 ```
-theme: greymantle
-site: 1x1 chunks
-at: 2 from left, 2 from front
-box: 12 wide, 12 deep, 4 tall
-cellar: 4 tall, under the whole site, deepslate bricks
-corners: polished diorite
-floor: spruce
-door: front, 2 wide
-windows: 2 tall, 2 at the front, 4 at the back, 2 on each side
-roof: gable, ridge side to side, flush at the sides
-yard: gravel lane 2 wide
+vault workshop: {wide: 12, deep: 12, walls: 4, storey: 6, door: {wide: 2, at: 7}, windows: {tall: 2, row: 1}, ...}
+furnace bank: {furnaces: {count: 4, at: 4, from: 8}, fuel: 3, hand-over: 3 13, deposit barrel: 3 12}
+golem vault: {chests: 3, with spacers: yes, band: 2, cornice: 3, left run: {from: 3, to: 10}, ...}
+copper chest: {at: 2 13, facing: front, golem at: 3 12}
 ```
-
-(the file adds a note on each line naming the Python measurement it
-follows). Both are in the plot frame, y 0 the walking level. `python -m
-blockrender.mason build scenes/greymantle/stonemason/stonemason.mason` renders it,
-with `out/stonemason_mason_compare.png` beside the Python stonemason.
-
-What matches: the workshop at x and z 2..13 (`building_x`,
-`building_z`), walls to y 3, the theme's weathered stone bricks on a
-cobblestone foot, polished diorite quoins from y 1 up on the foot (accent
-A, the light colourway); the dark oak double door at x 7..8
-(`door_x`); the front windows at x 4 and 11 (`window_x`) and the right
-side's at z 5 and 10 (`window_side_z`), 2 tall from y 1; the steep slate
-gable along x, its eaves one out over the front and back only
-(`roof_eaves`), flush at the gable ends, row for row the Python's to its
-top row at y 15; the spruce floor; the vault's deepslate brick ring on
-the plot's edge, rows 0 and 15 (`vault_ring`), 4 clear rows
-(`storey_clear`); the gravel lane round the workshop.
-
-What differs, or the Python stonemason has that Mason can't say yet:
-
-| Missing | Suggested Mason |
-|---|---|
-| The vault's floor a row lower (y -7) under a ceiling slab at y -2: a ceiling 2 thick | `cellar: ..., ceiling 2 thick` |
-| The vault's deepslate tile course, diorite band and cornice, its polished deepslate floor (Mason's is the walls' deepslate bricks) | `cellar: ..., deepslate tile foot, polished diorite band` (the walls line's words, on the cellar) |
-| The stair down under the back wall, through a vestibule and one iron door; Mason's way down is a ladder in the back right corner | `cellar: ..., stairs down` (#216) |
-| The golem storage: chest columns on a sunken strip, the inner spine, copper chests, hopper columns | decor; later a `room:` word |
-| ~~The back's windows at x 4, 7, 8 and 11 (7 and 8 a pair); the left side's at z 4 and 6~~ | done, Greymantle 74: `windows: 2 tall, front at 2 and 9, back at 2, 5, 6 and 9, left at 2 and 4, right at 3 and 8` |
-| The door's polished diorite surround and chiseled lintel, the torches beside it | `door: ..., framed with polished diorite` |
-| A deepslate brick lintel over each window, no sill | `trim: deepslate bricks, lintels only` (#168's other half) |
-| The cobblestone apron in front of the door (Mason's lane is gravel all round) | `yard: ..., cobblestone in front` |
-| The dark oak tie beams and lanterns, the furnace bank, the stonecutters and benches | decor |
 
 ## Toward greymantle: the logging hut
 
