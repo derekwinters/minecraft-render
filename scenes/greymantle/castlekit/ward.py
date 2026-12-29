@@ -416,7 +416,9 @@ class Ward:
     def ring_stamp(self):
         """The Mason ring stamped on its own (its site is the ward's design
         frame, its y 0 the walking level) -> (World, {tower id: its blocks},
-        {tower id: its Mason (Box, Tower)}, Build), once."""
+        {tower id: its Mason (Box, Tower)}, Build), once. A tower whose box is in
+        `ring_extra` (a city's gate tower, ward 2's gate B) is not a ward tower:
+        it stays with the curtain's blocks."""
         if getattr(self, '_ring_stamp', None) is None:
             from blockrender.mason.stamp import stamp
             scratch = World()
@@ -430,6 +432,8 @@ class Ward:
             pieces, towers = {}, {}
             for tb, cells in b.tower_cells:
                 tid = boxes.get((tb.x0, tb.x1, tb.z0, tb.z1))
+                if tid is None and getattr(self, 'ring_extra', None) and (tb.x0, tb.x1, tb.z0, tb.z1) in self.ring_extra:
+                    continue                           # a tower the ward file doesn't have (a gate): the curtain's
                 if tid is None:
                     raise ValueError(f'{b.path}: a tower at x {tb.x0}..{tb.x1}, z {tb.z0}..{tb.z1} is not a ring '
                                      f'tower of {self.name}')

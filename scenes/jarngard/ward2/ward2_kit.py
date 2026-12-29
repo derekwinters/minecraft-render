@@ -6,7 +6,8 @@ module on the centre plot, one plot kept empty for a future species (USER), 2-wi
 dirt paths between the plots (USER: all paths dirt, 2 wide), one fence round every plot
 with the middle 4 of each side left open (USER), lanterns on the fence posts only (USER:
 no posts scattered about; light keeps mobs away) and mini gate form B (USER) through
-ward 1's west curtain on its first seam.
+ward 1's west curtain on its first seam, stamped from Mason with ward 1's ring
+(ward1_curtain_gate.variant.toml).
 
 Frame: ward 1's design frame (wards/v10_ward.json; vision.py's): x across the front
 (+x = east), y up (walking level g = 9 = world Y 93), z into the ward (+z = south).
@@ -165,7 +166,7 @@ def plot_of(w2, x, z):
 
 # ================================================================= mini gate B
 class _Left:
-    """Point mini_gate_kit at ward 1's WEST curtain (its builders use the module's SIDE)."""
+    """Point mini_gate_kit at ward 1's WEST curtain (its frames use the module's SIDE)."""
 
     def __enter__(self):
         self.old = MG.SIDE
@@ -180,26 +181,45 @@ def gate_box(wd):
         return MG.gate_box(wd, GATE_SEAM)
 
 
+RING_GATE = os.path.join(HERE, 'ward1_curtain_gate.variant.toml')   # ward 1's ring with gate B in its west curtain
+GATE_TOP = 11               # FILE (mini_gate_b.mason.yaml: 12 tall): gate B's top row, the deck walked at g + 12
+GATE_ARCH = 4               # FILE (mini_gate_b.mason.yaml: the passage 4 tall): its arch's top row
+
+
+def gate_info(wd):
+    """Gate B's tower and passage in mini_gate_kit's side frame (u along the
+    west curtain, d in from its field face): {'box', 'passage'}."""
+    with _Left():
+        u0, u1, d0, d1 = MG.gate_box(wd, GATE_SEAM)
+        us = MG.seam_u(wd, GATE_SEAM)
+        pt = MG.side_pt(wd)
+    pu0, walk = us - MG.B_PASS_W // 2, wd.ring_p().wall_walk
+    pts = dict(deck=pt(u0 + 2, GATE_TOP + 1.5, d0 + 1), arch_out=pt(pu0 + 1, GATE_ARCH + 0.5, d0),
+               mach=pt(pu0 + 2, GATE_TOP, d0 - 1), walk_door=pt(u0, walk + 1.5, 1.5))
+    return dict(box=(u0, u1, d0, d1), passage=(pu0, us + MG.B_PASS_W // 2 - 1, d0, d1), pts=pts)
+
+
 def build_ward1(wd, food_farm=True):
     """Ward 1 as built (ward file untouched) with mini gate B in its west curtain:
-    the curtain leaves the gate's columns free, the gate tower is built mirrored onto
-    the west side (side frame d 0 = the west field face, ward 2 at d < 0).
+    the ring stamped from ward1_curtain_gate.variant.toml (ward 1's curtain.mason.yaml
+    with the gate tower of mini_gate_b.mason.yaml on the west side's first seam).
     Returns (world, own, infos, gate info in the side frame)."""
+    gi = gate_info(wd)
     with _Left():
-        skip = [MG._ward_box(wd, MG.gate_box(wd, GATE_SEAM))]
-        rb = wd.ring_boxes
-        wd.ring_boxes = lambda: rb() + skip
-        try:
-            w, own, infos, _ = wd.build(pads=True, curtain=True)
-        finally:
-            del wd.ring_boxes
-        if not food_farm:                               # the ward stamps it (food_farm.mason.yaml): left out
-            for p in own.pop('food_farm', ()):
-                w.blocks.pop(p, None)
-        before = set(w.blocks)
-        gi = MG.gate_tower(w, wd, GATE_SEAM)
-        wd.style.weather(w)
-        own['mini_gate'] = set(w.blocks) - before | _box_blocks(w, wd, gi)
+        gate = MG._ward_box(wd, gi['box'])
+    wd.__dict__.pop('_ring_stamp', None)                # a ring stamped before is the ward file's
+    wd.ring_mason = lambda variant=None: RING_GATE      # the gate's ring in place of the ward file's
+    wd.ring_extra = {gate}                              # its tower: part of the curtain, not a ring tower
+    try:
+        w, own, infos, _ = wd.build(pads=True, curtain=True)
+    finally:
+        del wd.ring_mason, wd.ring_extra
+        wd.__dict__.pop('_ring_stamp', None)
+    if not food_farm:                                   # the ward stamps it (food_farm.mason.yaml): left out
+        for p in own.pop('food_farm', ()):
+            w.blocks.pop(p, None)
+    wd.style.weather(w)
+    own['mini_gate'] = _box_blocks(w, wd, gi)
     return w, own, infos, gi
 
 

@@ -147,7 +147,8 @@ every sapling gets light 9 or more and the ground of every plot stays at block l
 more: no mob spawns there (checked by `ward2/test_ward2.py`).
 Mini gate **form B** (USER) goes through ward 1's west curtain at its first seam (passage
 world Z -210..-207) and carries ward 1's lane between the stable and the animal pens into
-ward 2. Ward 1's ward file is unchanged. Details, sources and the open points are in
+ward 2, stamped from Mason with ward 1's ring (`ward2/ward1_curtain_gate.variant.toml`).
+Ward 1's ward file is unchanged. Details, sources and the open points are in
 `ward2/README.md`.
 
 ## Färgargården: the dye ward

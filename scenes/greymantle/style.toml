@@ -37,22 +37,6 @@ exports = [
 ]
 
 [[render]]
-id = "mini-gate-mason"
-title = "Mini gate in Mason (a stretch of curtain with its seam tower opened as a passage)"
-scene = "mini-gate/mini_gate.mason"
-outputs = [
-  { glob = "out/mini_gate_mason_compare.png", caption = "The Python mini gate, form A (left), and the same form written in Mason, mini_gate.mason (right): a wall run 28 long, 4 thick, its walk behind a corbelled parapet with a rail and the stone wall rail on it, a block post every 5 and a lantern post every 10, buttresses every 10, the seam tower 4 wide standing 2 out, crenellated on a stone deck, its ground storey opened as a 2-wide arched passage with a portcullis; no plinth, arch rings, merlon copings or banners" },
-  { glob = "out/mini_gate_mason_iso.png", caption = "The Mason mini gate; each label a caption from its line of mini_gate.mason" },
-  { glob = "out/mini_gate_mason_front.png", caption = "Front elevation with rulers" },
-]
-exports = [
-  { glob = "out/mini_gate_mason_3d/mini_gate_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/mini_gate_mason_3d/mini_gate_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/mini_gate_mason_3d/mini_gate_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/mini_gate_mason_3d/mini_gate_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "stone-arch-bridge-mason"
 title = "Stone arch bridge in Mason (a bridge on three arches)"
 scene = "bridges/stone-arch/stone_arch_bridge.mason"
@@ -992,22 +976,25 @@ readme = "windmill/README.md"
 
 # The mini gate between wards: ward 1's east curtain kept as the wall between ward 1 and a
 # new ward 2, pierced by a small gate on a plot seam (the lane carried through the wall).
-# mini_gate.py renders every view; mini_gate_export.py writes the 3D files and the block
-# change lists. A proposal: every size but the plot grid, the curtain and the 4-wide
-# opening (the gatehouse's) is an estimate. Sheet tiles go to out/_mini_gate/.
+# Written in Mason: form A (mini_gate.mason.yaml), the shape variants B and B2 (their own
+# building files); each file's sidecar draws its views and writes its 3D files and its
+# change list (against mini_gate_as_built / mini_gate_b_as_built.mason.yaml, the wall as
+# built). mini_gate_context.py draws ward 1 and a staked ward 2 joined by gate A. A
+# proposal: every size but the plot grid, the curtain and the 4-wide opening (the
+# gatehouse's) is an estimate.
 [[module]]
 id = "mini-gate"
 title = "Mini gate between wards"
 summary = "Keep ward 1's east curtain as an inner wall when ward 2 is built, with a small gate on a plot seam so the 4-wide lane runs through: form A converts the east seam tower as built (2-wide x 4-high passage through its ground storey, 15 blocks out, 15 in, 32 replaced; walk, upper storey and railed deck untouched)."
-scene = [{ path = "mini-gate/mini_gate.py", args = ["--current"] }, "mini-gate/mini_gate_export.py"]
+scene = ["mini-gate/mini_gate.mason.yaml", "mini-gate/mini_gate_b.mason.yaml", "mini-gate/mini_gate_b2.mason.yaml", "mini-gate/mini_gate_context.py"]
 outputs = [
   { glob = "out/mini_gate_context_iso.png", caption = "Ward 1 and a staked ward 2 (2 x 4 plots, east) joined by gate A, from the north-east" },
   { glob = "out/mini_gate_context_plan.png", caption = "The same from above (north / gate at the bottom, east on the left): ward 1's lane runs through the gate into ward 2's" },
   { glob = "out/mini_gate_a_iso_ward2.png", caption = "A from ward 2 (east): the old field face opened with the gatehouse's arch" },
   { glob = "out/mini_gate_a_iso_ward1.png", caption = "A from inside ward 1: the old ground door widened to the same arch, on the lane" },
-  { glob = "out/mini_gate_a_front.png", caption = "A: elevation from ward 2, world Z and Y" },
+  { glob = "out/mini_gate_a_front.png", caption = "A: elevation from ward 2, rulers in the gate's frame" },
   { glob = "out/mini_gate_a_plan.png", caption = "A: plan cut through the passage (ward 2 at the bottom, north on the right)" },
-  { glob = "out/mini_gate_a_section.png", caption = "A: section through the passage, a one-block slice, world X and Y" },
+  { glob = "out/mini_gate_a_section.png", caption = "A: section through the passage, a one-block slice" },
   { glob = "out/mini_gate_a_cutaway.png", caption = "A: the tower cut open along the passage" },
 ]
 hero = "mini_gate_context_iso.png"
@@ -1028,7 +1015,7 @@ summary = "A new 8 x 4 two-storey gate block in the curtain band on a seam with 
 outputs = [
   { glob = "out/mini_gate_b_iso_ward2.png", caption = "B from ward 2 (east)" },
   { glob = "out/mini_gate_b_iso_ward1.png", caption = "B from inside ward 1" },
-  { glob = "out/mini_gate_b_front.png", caption = "B: elevation from ward 2, world Z and Y" },
+  { glob = "out/mini_gate_b_front.png", caption = "B: elevation from ward 2, rulers in the gate's frame" },
   { glob = "out/mini_gate_b_plan.png", caption = "B: plan cut through the passage" },
   { glob = "out/mini_gate_b_section.png", caption = "B: section through the passage and the gate room" },
   { glob = "out/mini_gate_b_cutaway.png", caption = "B: cut open along the passage" },
@@ -1050,7 +1037,7 @@ summary = "The plainest form: a 4-wide x 4-high arched passage through the 4-thi
 outputs = [
   { glob = "out/mini_gate_b2_iso_ward2.png", caption = "B2 from ward 2 (east)" },
   { glob = "out/mini_gate_b2_iso_ward1.png", caption = "B2 from inside ward 1" },
-  { glob = "out/mini_gate_b2_front.png", caption = "B2: elevation from ward 2, world Z and Y" },
+  { glob = "out/mini_gate_b2_front.png", caption = "B2: elevation from ward 2, rulers in the gate's frame" },
   { glob = "out/mini_gate_b2_plan.png", caption = "B2: plan cut through the passage" },
   { glob = "out/mini_gate_b2_section.png", caption = "B2: section through the passage" },
 ]

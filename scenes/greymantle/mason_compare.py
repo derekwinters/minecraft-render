@@ -64,34 +64,6 @@ def tall_tower_house():
     return _ward('tall')
 
 
-MINI_GATE_SHIFT = (16, 8)    # COUNT: the kit's local x and z plus these is mini_gate.mason's site
-MINI_GATE_SITE = (32, 32)    # COUNT: mini_gate.mason's site, 2 x 2 chunks
-MINI_GATE_CURTAIN = 'buttressed_wallrail'   # FILE (buildings/curtain.json): the wall mini_gate.mason
-                             # writes (the stone wall rail, walk at g + 6); ward 1 now builds 'railed'
-
-
-def mini_gate():
-    """Form A (the stretch of ward 1's east curtain with its seam tower converted),
-    in the kit's local frame moved onto mini_gate.mason's site; the walls, not the wards' ground."""
-    _path('mini-gate')
-    import copy
-    import mini_gate_kit as K
-    wd = K.ward()
-    wd.data = copy.deepcopy(wd.data)
-    wd.data['curtain']['variant'] = MINI_GATE_CURTAIN
-    for pl in wd.data['buildings']:                 # the seam tower as mini_gate.mason writes it
-        if pl['id'] == K.TOWER_ID:
-            pl.pop('variant', None)
-    wd.placements = {pl['id']: pl for pl in wd.data['buildings']}
-    w, _, _ = K.stretch(wd, K.TOWER_SEAM)
-    K.convert_seam_tower(w, wd)
-    out, (sx, sz) = World(), MINI_GATE_SHIFT
-    for (x, y, z), blk in K.local_placement(wd, K.TOWER_SEAM).apply(w).items():
-        if y >= 0:
-            out.put(x + sx, y, z + sz, blk.name, **blk.props)
-    return _grassed(out, *MINI_GATE_SITE)
-
-
 def _cut(pw, shift, site, low=-1):
     """`pw` moved by `shift` (dx, dy, dz) onto a site `site` (width, depth),
     without what falls off the site or below `low`."""

@@ -224,9 +224,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Mini gate**
 
-    ![Mini gate in Mason](../styles/greymantle/mini-gate-mason/mini_gate_mason_iso.png){ loading=lazy }
+    ![Mini gate in Mason](../styles/greymantle/mini-gate/mini_gate_a_iso_ward2.png){ loading=lazy }
 
-    A stretch of curtain with its seam tower opened as a passage.
+    A stretch of ward 1's curtain with its seam tower opened as a gate (form A). The module itself, written in Mason; its gate tower and wall gate forms are `mini_gate_b.mason.yaml` and `mini_gate_b2.mason.yaml`.
 
     `scenes/greymantle/mini-gate/mini_gate.mason.yaml`
 

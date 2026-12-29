@@ -16,14 +16,13 @@ There are three forms:
 | Form | What it is | Passage | Blocks |
 |---|---|---|---|
 | **A: seam-tower conversion** | The east seam tower (as built) becomes the gate | 2 wide x 4 high | 15 taken out, 15 placed into air, 32 replaced (of 346, the railed seam tower) |
-| **B: gate tower** | A new 8 x 4 two-storey gate block in the curtain band, on a seam with no tower | 4 wide x 4 high | 340 above the ground; on the wall as built: take out 97, place 241 |
-| **B2: wall gate** | A plain arched passage through the curtain, nothing built up | 4 wide x 4 high | take out 60, place 50 |
+| **B: gate tower** | A new 8 x 4 two-storey gate block in the curtain band, on a seam with no tower | 4 wide x 4 high | 562 in its 3D files; on the wall as built: take out 97, place 241 |
+| **B2: wall gate** | A plain arched passage through the curtain, nothing built up | 4 wide x 4 high | 263 in its 3D files; take out 60, place 50 |
 
 All three have a 4-high passage. The arch's springers fill the outer blocks of
 the top row, so a rider on a horse has 3 clear rows, as in the gatehouse. All
-three keep the wall walk continuous at g + 7. None of them leaves a passage cell
-dark enough for mobs to spawn: the lowest block light in a passage is 9 (A) or
-8 (B, B2), and mobs need 0.
+three keep the wall walk continuous at g + 7, and torches beside every arch
+keep the passages lit.
 
 The wall as built is ward 1's curtain, now the **railed** design (curtain
 variant `railed`, Dec 2026): the walk at g + 7, a stone parapet on diorite corbels
@@ -32,14 +31,26 @@ buttresses under the lantern posts (world coordinates ending in 0), a diorite ba
 course over a cobblestone plinth and a slit in every bay, 1 to 2 blocks out on the
 ward-2 side. With the walk one row higher, the seam towers' and gate tower's first
 floor slab is a row higher too (it meets the walk), so each passage gets a row of
-floor blocks over it to keep its 4-high headroom (`ceiling`). The counts here are
+floor blocks over it to keep its 4-high headroom (`ceiling up to the floor`). The counts here are
 on that wall.
 Every form is drawn on that wall, and its block counts include the texture it
 takes out.
 
-Scenes: `mini_gate.py` renders every view and `mini_gate_export.py` writes the
-3D files. The builders are in `mini_gate_kit.py` (every size is a named
-constant with its source), and `test_mini_gate.py` runs the checks.
+Each form is a Mason file: `mini_gate.mason.yaml` (A), `mini_gate_b.mason.yaml`
+(B) and `mini_gate_b2.mason.yaml` (B2), each a stretch of the curtain 28 blocks
+along it with ward 2's staked ground in front and ward 1's lane behind, every size
+a line with its source in the file's notes. They are drawn in a game-true frame:
+the wall seen from ward 2, north on the right, z 8 the old field face, y 0 the
+walking level (world Y 93). Each file's sidecar (`<stem>.mason.toml`) draws its
+views and writes its 3D files to `out/mini_gate_3d/`, in world coordinates, with a
+block-by-block work list (`mini_gate_<form>_changes.txt`) against the wall as built,
+`mini_gate_as_built.mason.yaml` (seam 2) or `mini_gate_b_as_built.mason.yaml`
+(seam 1). `mini_gate_context.py` draws ward 1 and the staked ward 2 joined by
+gate A, stamped from its file. `mini_gate_kit.py` keeps the shared geometry (the
+side frame, seams, the local frame, gate B's box, ward 2 staked), which ward 2 of
+Järngård uses too: it builds gate B into ward 1's west curtain, stamped from
+Mason with ward 1's ring (`scenes/jarngard/ward2/ward1_curtain_gate.variant.toml`).
+`tests/test_mason_mini_gate.py` checks the three forms.
 
 ## Where it goes
 
@@ -117,7 +128,7 @@ conversion. A 2-wide passage takes a rider on a horse, in single file. For a 4-w
 - The curtain stops at the tower's ends, so the tower's ward-2 face is plain,
   like the seam towers': the field face (plinth, the buttress in front of
   the passage and the corbelled parapet) is not carried across its 8 columns.
-  That is most of the 106 blocks it takes out of the wall as built.
+  That is most of the 97 blocks it takes out of the wall as built.
 
 ## B2: a wall gate
 
@@ -130,8 +141,8 @@ across the passage, and the buttress in front of it (the buttresses stand
 every 10 on world coordinates ending in 0 and the seams are 20 apart, so
 every 4-wide passage on a seam has one: on seam 1 it is Z -210). The lane's
 gravel is laid where they stood, and the corbels over the arch stay, so the
-lantern post over that buttress stands on its joining block over the arch. 62 blocks
-come out (48 wall blocks and 14 of the field face) and 53 go in (5 of them the
+lantern post over that buttress stands on its joining block over the arch. 60 blocks
+come out (the wall and the field face) and 50 go in (among them the
 lane's gravel).
 
 ## Rules it follows (and where it bends them)
@@ -144,9 +155,8 @@ lane's gravel).
   of four plots' usable corners.
 - **Walk continuity.** The walk stays continuous: A and B carry it through
   their upper storey at g + 7, and B2 carries it on the curtain over the
-  passage (checked by `test_mini_gate.py`).
-- **Light.** Torches beside each arch and one inside A's longer passage. The
-  checked minimum block light in a passage is 8.
+  passage.
+- **Light.** Torches beside each arch and one inside A's longer passage.
 - **Bedrock.** No redstone. Spruce fence gates open by hand, also from
   horseback, and keep animals in. The bars are decoration. To shut the gate
   fully, hang a pair of iron doors with buttons in place of the fence gates.
@@ -160,7 +170,7 @@ lane's gravel).
 
 ## Estimates and open questions
 
-Every size here is a proposal (ESTIMATE in `mini_gate_kit.py`), except the
+Every size here is a proposal (ESTIMATE in the forms' notes), except the
 plot grid and borders (USER), the curtain profile (USER v5) and B's 4-wide
 passage (the gatehouse's, USER v2). Open questions:
 

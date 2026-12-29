@@ -1,0 +1,86 @@
+# The mini gate, form B: a gate tower built into ward 1's east curtain on
+# a seam with no tower (seam 1, between the stonemason and lava house
+# plots; seam 3 takes it the same way). An 8 x 4 two-storey block in the
+# curtain band, solid beside its passage: the gatehouse's 4-wide, 4-high
+# passage through it (the arch on both faces, a raised portcullis, spruce
+# fence gates in the ward 1 half, torches beside both arches), the walk
+# through the gate room above (walk doors in a polished diorite surround,
+# slits over the arch's jambs, a ladder up to the deck, a torch), a
+# deepslate brick band under the deck at g + 12, merlons capped with
+# stone brick slabs, a machicolation over the lane on both faces and a
+# pair of red banners over each arch. Ward 2 of Jarngard builds the same
+# tower into ward 1's west curtain (scenes/jarngard/ward2/).
+#
+# Frame as mini_gate.mason.yaml: the wall seen from ward 2, north on the
+# right, z 8 the field face, ward 2 in front, y 0 the walking level
+# (world Y 93); the seam between x 13 and 14. Sources: ward 1's curtain
+# (curtain.mason.yaml); the passage 4 wide (USER: the gatehouse's "gate
+# opening 4 wide", the lane's width), 4 high (CODE: the style's clear
+# storey); the piers 2 thick, 2 storeys with the deck at g + 12 as the
+# seam tower's, fence gates 2 in, the machicolation 10 up, slits 2 tall
+# (ESTIMATE); the light colourway (ESTIMATE: the seam towers are dark).
+# mini_gate_b_as_built.mason.yaml is this stretch as built, before the work.
+theme: greymantle
+site: 28x20 blocks                   # 14 either side of the seam, 8 out and 12 in
+yard: grass
+paths: gravel, back 12 from left from 0 to 7, back 12 from left from 12 to 19, 4 wide, 2 wide across 10 from front   # the lane on the seam both sides, up to the tower, and ward 1's lane
+blocks:
+  - dirt at 0 -2 -8 to 27 -2 -1      # one-off: ward 2's staked ground, a row of dirt under the grass
+  - cobblestone at 0 -2 0 to 27 -2 11   # one-off: ward 1's base row under the curtain and its border
+  - air at 26 -1 0 to 27 -1 1        # one-off: the corner tower's footing past the stretch's end, left out
+buildings:
+  - name: house
+    at: {left: 0, front: 8}          # the field face, x 0..25 (the corner tower beyond is not drawn)
+    wall run: {long: 26, thick: 4, tall: 7}
+    walls: {foot: cobblestone, weathered: yes}
+    floor: {block: stone bricks, upstairs: stone bricks, thick: 2}   # the tower's floors
+    field face:
+      foundation: cobblestone
+      plinth: 1
+      band: polished diorite
+      buttresses: deepslate bricks
+      quoins: polished diorite
+      join: polished diorite
+      slits at: {tall: 3, at: [2, 8]}   # the bays left either side of the tower
+      slits deep: 2
+      slit heads: chiseled stone bricks
+    walk:
+      parapet: yes
+      corbelled: on polished diorite
+      tiers: 2
+      second tier on: odd
+      railed: yes
+      rail on the parapet: deepslate brick wall
+      posts every: 5
+      lantern posts every: 10
+      posts: deepslate bricks
+      starting: 5 from the left      # world Z ending in 0 at x 5, 15, 25
+    tower:
+      - where: middle                # the gate tower, x 10..17, z 8..11: flush with the field face
+        move: 1 right                # centred on the seam
+        wide: 8
+        tall: 12                     # its top row g + 11 the deck, the walk at g + 12
+        floors at: [7, 12]           # the gate room's floor at the walk, the deck
+        solid below the first floor: yes   # piers either side of the passage
+        foot: cobblestone
+        band at the top of: deepslate bricks
+        crenellated: yes
+        merlons: odd squares
+        coping: stone brick
+        walk doors framed: polished diorite
+        ladder: {corner: front left, wall: front, from: first floor}   # gate room to the deck
+        torch: {corner: back right, wall: back, row: 9}   # the gate room's light
+    passage:                         # x 12..15, the lane's columns
+      wide: 4
+      tall: 4
+      move: 1 right
+      portcullis: yes
+      voussoirs: polished diorite
+      keystones: chiseled stone bricks
+      springers: deepslate bricks    # the light colourway
+      teeth: iron bars
+      torches: both
+      fence gates: {block: spruce, in: 2}   # the ward 1 half
+      slits over the jambs: {tall: 2, row: 8}   # the gate room's slits, both faces
+      banners: {colour: red, row: 8}
+      machicolations: {corbels: polished diorite, row: 10}

@@ -2816,6 +2816,39 @@ storage cellar: {deep: 6, chests: 3, with spacers: yes, band: 2, cornice: 3, sta
 chest run: {from: 9 14 to 2 14, facing: front, holding: [oak, spruce, birch], sorted by copper chest: 1}
 ```
 
+## Toward greymantle: the mini gate
+
+The mini gate between wards is written in Mason, its three forms each a
+building file in `scenes/greymantle/mini-gate/`: a `wall run:` 26 or 28
+long cut from ward 1's east curtain on a `site: 28x20 blocks`, with ward 2's
+staked ground in front and ward 1's lane behind (`yard:`, `paths:` with
+spans and widths, two `blocks:` lines for the ground's rows under it), in the
+mini gate kit's local frame (the wall seen from ward 2, north on the right,
+z 8 the field face). Form A (`mini_gate.mason.yaml`) is the east seam tower
+as built, a railed tower, with a `passage:` 2 wide through its ground
+storey (the gatehouse's arch, a portcullis, fence gates, torches, its
+ceiling closed up to the first floor) and its ladder `from the first floor`;
+form B (`mini_gate_b.mason.yaml`) a storeyed gate tower 8 wide, flush in the
+curtain band, `solid below the first floor`, a band at the top, merlons
+capped with slabs, and a 4-wide passage with slits over its jambs, banners
+and machicolations on both faces; form B2 (`mini_gate_b2.mason.yaml`) a
+4-wide passage through the curtain, its field face cleared below the
+corbels. `mini_gate_as_built.mason.yaml` and `mini_gate_b_as_built.mason.yaml`
+are the wall as built on each seam: each form's sidecar names one as
+`changes`, so its 3D files in `out/mini_gate_3d/` (in world coordinates,
+the gate and a block round it) come with the block-by-block work list.
+Each form's pictures are its sidecar's cuts (`yaw = 30` on the isos), its
+labels the sidecar's `[[labels]]`; `mini_gate_context.py` draws ward 1 and
+a staked ward 2 joined by gate A, stamped from its file. Järngård's ward 2
+builds gate B into ward 1's west curtain from Mason too: it stamps ward 1's
+ring from `scenes/jarngard/ward2/ward1_curtain_gate.variant.toml`, the
+ring with one more tower and a passage on its left side.
+
+```
+tower: {where: middle, move: 1 right, wide: 8, tall: 12, floors at: [7, 12], solid below the first floor: yes, band at the top of: deepslate bricks, crenellated: yes, merlons: odd squares, coping: stone brick, ...}
+passage: {wide: 4, tall: 4, move: 1 right, ..., fence gates: {block: spruce, in: 2}, slits over the jambs: {tall: 2, row: 8}, banners: {colour: red, row: 8}, machicolations: {corbels: polished diorite, row: 10}}
+```
+
 ## Toward greymantle: the Nether portal hall
 
 The Nether portal hall module is written in Mason:

@@ -36,7 +36,7 @@ made here.
 - USER: ward 2 goes on the animal farm wall of ward 1, which is its **west**
   curtain (the animal pens are ward 1's column 0).
 - USER: the one spare plot is kept empty for a future species.
-- USER: mini gate **form B** (the 8 x 4 gate tower, `../mini-gate/`).
+- USER: mini gate **form B** (the 8 x 4 gate tower, `../../greymantle/mini-gate/`).
 - PLAN (accepted): 3 columns x 4 rows. The plot grid is world X 2592..2639
   (chunks 162..164) by Z -224..-161 (chunks -14..-11), walking level Y 93,
   front facing north, as ward 1.
@@ -89,9 +89,12 @@ Column 0 is the west column and column 2 is beside ward 1. Row 0 is the front
   lane between the stable (plots (0, 0) + (1, 0)) and the animal pens (column
   0) into ward 2's path between rows 0 and 1, in front of the hut door. The
   passage is 4 wide and the path 2, so the plot fences stay off a 4-block
-  apron of dirt path in front of the passage. It is
-  `mini_gate_kit.gate_tower` drawn on the west side frame, with the curtain
-  leaving the gate's columns free.
+  apron of dirt path in front of the passage. It is stamped from Mason with
+  ward 1's ring: `ward1_curtain_gate.variant.toml` is ward 1's
+  `curtain.mason.yaml` with one more tower, gate B's (the gate tower of
+  `../../greymantle/mini-gate/mini_gate_b.mason.yaml`, turned onto the west
+  side), and its passage; `ward2_kit.build_ward1` stamps the ward's ring from
+  it in place of the ward file's.
 
 ## Groves
 
@@ -154,8 +157,7 @@ ids are known.
 - **Lanterns on the fence posts only**: corners and the ends of every fence
   run (see Layout). **Flush shroomlights** in the grove floors (see Groves).
   No free-standing light posts, marker posts or low lanterns.
-- **Check.** Block light uses the Minecraft rule, the one
-  `mini_gate_kit.light_levels` uses: a source's level drops 1 per step
+- **Check.** Block light uses the Minecraft rule: a source's level drops 1 per step
   through every cell that is not a full opaque block (leaves pass light).
   Lanterns, shroomlights and campfires are 15 and torches 14. The light comes
   from one flood over the whole build, ward 1's lights included. A spawn cell

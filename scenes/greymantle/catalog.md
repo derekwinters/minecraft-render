@@ -158,11 +158,12 @@ position of v5 (next section). Scene: `vision.py`; notes:
   second answer: the old curtain **stays as an inner wall** between ward 1
   and a new ward 2 (staked as 2 x 4 plots east of ward 1, sharing ward 1's
   east curtain), pierced by a mini gate **on a plot seam**, so the passage
-  is the 4-wide lane carried through the wall. Forms: A converts the east
-  seam tower as built (2 x 4 passage through its ground storey: 15 blocks
-  out, 8 in, 31 replaced; walk and upper storey untouched); B a new 8 x 4
-  gate tower in the curtain band, 4 x 4 passage; B2 a plain 4 x 4 arched
-  passage through the curtain. Only the east seam tower ends a lane (the
+  is the 4-wide lane carried through the wall. Forms, each a Mason file:
+  A converts the east seam tower as built (2 x 4 passage through its ground
+  storey: 15 blocks out, 15 in, 32 replaced; walk and upper storey
+  untouched); B a new 8 x 4 gate tower in the curtain band, 4 x 4 passage
+  (ward 2 of Järngård builds it into ward 1's west curtain); B2 a plain
+  4 x 4 arched passage through the curtain. Only the east seam tower ends a lane (the
   west and back ones back onto the 3-plot animal pens and food farm). This
   sits beside the push-out above and the recorded "No inner walls" (v5
   below); it does not replace them.
