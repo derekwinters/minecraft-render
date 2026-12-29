@@ -3268,6 +3268,7 @@ outputs = [
 [[module.variants]]
 id = "dark"
 title = "Dark oak (material variant)"
+mason = "mason/step136b_cottage_dark.variant.toml"   # its tab shows it
 summary = "step136b_cottage_dark.variant.toml: the cottage's file built again, oak planks swapped for dark oak planks, cobblestone for mossy cobblestone, oak logs for spruce logs."
 outputs = [
   { glob = "out/mason_step136b_cottage_dark_iso.png", caption = "Isometric view: the same cottage, its blocks swapped" },
@@ -3278,6 +3279,7 @@ outputs = [
 [[module.variants]]
 id = "two-storeys"
 title = "Two storeys (shape variant)"
+mason = "mason/step136c_cottage_two_storeys.mason.yaml"
 summary = "step136c_cottage_two_storeys.mason.yaml: a building file of its own, the cottage with a second storey."
 outputs = [
   { glob = "out/mason_step136c_cottage_two_storeys_iso.png", caption = "Isometric view: the cottage with a second storey" },
