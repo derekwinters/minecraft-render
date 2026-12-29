@@ -11094,3 +11094,45 @@ The words it took:
 | `log yard:`, not a roofed `patio:` | yes | Its roof runs on past the hut's front to the plot's edge on log posts, over ground of its own, not a deck the box's depth. |
 | `chest run:` naming its copper chest | yes | Two runs may share one copper chest, so the copper chests are listed once and each run says which sorts into it. |
 | `dirt path to the lane` | yes | Reads as said; `dirt path path to the lane` did not. |
+
+### Greymantle 108: switch-over batch 13, the mini gate
+
+The mini gate is three Mason YAML files in `mini-gate/`, one for each
+form on the site: `mini_gate.mason.yaml` (A, the east seam tower opened
+into a gate), `mini_gate_b.mason.yaml` (B, a gate tower in the curtain)
+and `mini_gate_b2.mason.yaml` (B2, a passage through the curtain), each a
+stretch of ward 1's east curtain with the wards' ground, every block as
+the module's own by family. Their pictures keep their names, their 3D
+files their names in `out/mini_gate_3d/`, the same blocks and paste
+corners in world coordinates, each with its change list against the wall
+as built (`mini_gate_as_built`, `mini_gate_b_as_built.mason.yaml`).
+Järngård's ward 2 now stamps gate B with ward 1's ring
+(`ward2/ward1_curtain_gate.variant.toml`). The words it took:
+
+- `site: 28x20 blocks`, a site in blocks; a wall run's site with a yard,
+  paths and `blocks:` lines; paths with spans (`back 12 from left from 0
+  to 5`) and widths of their own (`2 wide across 10 from front`).
+- On the field face: `slits 3 tall at 7 and 26 over the band`, `plinth 1
+  high to the ends`. On the walk: `second tier on odd blocks`.
+- On a railed tower: `ladder ... from the first floor`, `banner ... left
+  of the middle`. A storeyed tower on a wall run (`floors at` with no
+  rail): `solid below the first floor`, `deepslate bricks band at the
+  top`, `merlons on odd squares` with a coping, a torch in a corner, `1
+  right of the middle`; the walk's parapet stops at a flush tower.
+- On a passage: `spruce fence gates 2 in`, `a torch inside 3 in on the
+  left`, `ceiling up to the floor`, `the field face cleared below the
+  corbels`, `slits 2 tall over the jambs at row 8`, `red banners over the
+  passage at row 8`, `machicolations on polished diorite corbels at row
+  10`; its arch on a ring's side walls; `side: left` in YAML.
+- A variant's `[house]` table takes a numbered word, `"tower 8"`, to add
+  a tower to a ring.
+- In a sidecar: `yaw` on a cut's iso, and `[placement] changes`, the work
+  list from another file's build.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| a gate tower as a storeyed tower on the wall run, not a gatehouse | yes | The gatehouse is a building of its own between two runs; gate B stands in one run, flush, the walk going through it as through a railed tower. |
+| the slits, banners and machicolations on the passage line | yes | Each stands over the passage, on both faces; on a run with no tower (B2) they would mean the same. |
+| `ladder ... from the first floor`, not the passage taking the ladder out | yes | The file says what stands; the as-built file keeps the ladder from the ground. |
+| the as-built wall a file of its own | yes | The change list compares two builds of the same frame; neither form is the other with lines left out (B's slits and paths move with the tower). |
+| ward 2's ring a variant adding `tower 8` | yes | It is ward 1's ring with one more tower and a passage; a copy of the ring's file would drift from it. |
