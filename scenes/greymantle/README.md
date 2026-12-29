@@ -77,7 +77,7 @@ files (where it has them) in its own frame:
   watch tower in a walled yard (`watch-tower/`).
 - **Cliff dock**: a dock, cliff stairway and boathouse on a small cliff in
   front of the castle (`cliff-dock/`, written in Mason, `cliff_dock.mason.yaml`,
-  and its JÄRNGÅRD lettering variant), with its ship (still Python), a dark oak caravel
+  and its JÄRNGÅRD lettering variant), with its ship (in Mason too), a dark oak caravel
   with a pirate-flag sail, moored at the crane berth (`cliff-dock/ship-options.md`).
 - **Lighthouse**: a tall round stone lighthouse, true circles with a 3-block
   flat on every face, 9 wide stepping in to 7, walls 2 thick, with a newel

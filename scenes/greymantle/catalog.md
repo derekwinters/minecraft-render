@@ -962,7 +962,7 @@ notes in the file).
 | Dock | spruce deck y=63 on piles; walkway 3 wide x 46 long along the cliff foot; **4 slips**, 3 wide x 9 long, between 5 finger piers 2 wide; mooring posts and lanterns; block-hull boats in slips 1 and 3 |
 | Boathouse | 9 x 7 on the clifftop at the stair head: cobble + stone-brick base (3 rows), 2 timber rows, deepslate-tile gable roof (ridge y=79), door facing the stair head, 3-wide loading bay, hoist arm and chain over the cliff edge |
 | Files | renders `out/cliff_dock_*.png`, `cliff_dock.litematic`, `.nbt` tiles, `cliff_dock_viewer.html`, 12810 blocks incl. cliff and water context |
-| Ship options | design study, eight original ships at the crane berth under the hoist (west walkway, x 0..22): A cutter 13 x 5, B cog 17 x 9, C longship 23 x 5, D three-masted carrack 27 x 9, and between C and D E castled war galley 25 x 7 and F two-masted caravel 26 x 7, and F's body with E's sail as G1 (one square sail, the chosen ship, decorated) and G2 (two square sails); renders `out/ship_options_*.png`, one `ship_<k>.litematic` and viewer each (`ships.py`, `ship_options.py`, `export_ships.py`) |
+| Ship at the crane berth | its own module (`ship-options.md`): the chosen ship of the ship study, a caravel 26 x 7 in dark oak with a pirate-flag sail, decorated, moored at the crane berth under the hoist; written in Mason (`ship_g1.mason.yaml`, the berth view `ship_g1_berth.variant.toml`); renders `out/ship_options_g1_*.png`, `ship_g1.litematic`, viewer and decoration materials list |
 
 ### Lighthouse (`scenes/greymantle/lighthouse/`)
 

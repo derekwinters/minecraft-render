@@ -254,6 +254,14 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
     `scenes/greymantle/cliff-dock/cliff_dock.mason.yaml`
 
+-   **Ship at the crane berth**
+
+    ![Ship at the crane berth in Mason](../styles/greymantle/ship-options/ship_options_g1_berth.png){ loading=lazy }
+
+    A caravel in dark oak with a pirate-flag sail, decorated inside and on deck, moored at the cliff dock's crane berth; the berth view is a file beside it, stamping the dock round the ship. The module itself, written in Mason.
+
+    `scenes/greymantle/cliff-dock/ship_g1.mason.yaml`
+
 -   **Food farm**
 
     ![Food farm in Mason](../styles/greymantle/food-farm/food_farm_iso_front.png){ loading=lazy }

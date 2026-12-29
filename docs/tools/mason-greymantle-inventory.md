@@ -45,11 +45,12 @@ numbers are the open GitHub issues for a gap.
 | Gate court | paved court with a fountain and stores | yes (the module itself: `gate_court.mason.yaml`, a yard on its own: its route, lantern posts, basin on its stone floor, stores laid cell by cell (`rows`) and the hitching rail, every block; ward 1 stamps it, switch-over batch 16) | none |
 | Food farm | sixteen crop plots in a strip | yes (the module itself: `food_farm.mason.yaml`, a yard on its own; its plots (mixes, walks, cocoa), berry rows, service bay and lantern posts in words) | none |
 | Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | yes (the module itself: `cliff-dock/cliff_dock.mason.yaml`, the `cliff dock:` kind with its `cliff stair:`, `dock walk:`, `dock slips:`, `boathouse:`, `hoist:` and `trees:`, every block; the lettering variant `cliff_dock_lettering.mason.yaml` with `lettering:`, switch-over batch 15) | none |
+| Ship at the crane berth | a caravel 26 x 7 afloat at the cliff dock, one mast with a pattern sail, decorated | yes (the module itself: `cliff-dock/ship_g1.mason.yaml`, the `ship:` kind with its castles, doors, ports, bowsprit, lanterns, rudder, gangway, mast, `pattern sail:`, pennant and `ship things:`, every block; the berth view `ship_g1_berth.variant.toml` with `berth:`, switch-over batch 16) | none |
 | Stone arch bridge | 5-wide deck on 20-block arched bays | yes (the module itself: `bridges/stone-arch/stone_arch_bridge.mason.yaml`, the `arch bridge:` kind with its `drawn arches:`, `cutwaters:`, `wall buttresses:`, `bridge posts:` and `river banks:`, every block, switch-over batch 15) | none |
 | Timber bridge | covered bridge on stone piers | yes (the module itself: `bridges/timber/timber_bridge.mason.yaml` and its short spans, on two piers or none, sills, stringer, braces, ties, lantern posts) | the posts dropped to the sills, the portal gable infill |
 | Path | 5-wide path network with posts | yes (the module itself: `path/path.mason.yaml`, the `path network:` kind with its routes, junctions, landing, walk mix, posts, mound, river, gate stub and stamped bridge, every block; its rough stages as variants, switch-over batch 16) | none |
 
-**32 yes, 0 nearly, 0 no** (32 modules). Written in Mason so far: every module.
+**33 yes, 0 nearly, 0 no** (33 modules). Written in Mason so far: every module.
 
 ## Missing words, most needed first
 

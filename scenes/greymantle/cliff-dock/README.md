@@ -97,14 +97,9 @@ face (3- and 4-wide glyphs, 1-block gaps).
 than 48 wide), `cliff_dock_viewer.html` and `cliff_dock_placement.txt`: the
 paste corner at X -6, Y 59, Z -16, the water's surface at Y 63. 12810 blocks.
 
-## dock.py
-
-`dock.py` is not this module's: it stays only because the ship module beside it
-(below) builds the dock around its ship through it.
-
 ## The ship at the crane berth
 
 The ship moored at the crane berth (under the boathouse hoist), G1 of the ship
 study, is a separate module, *Ship at the crane berth*, with its own page, notes
-(`ship-options.md`) and 3D files (`ships.py`, `ship_kit.py`, `ship_options.py
---current`, `export_ships.py --current`, `test_ships.py`). It is still Python.
+(`ship-options.md`) and 3D files, written in Mason too: `ship_g1.mason.yaml`
+(the ship alone) and `ship_g1_berth.variant.toml` (moored at this dock).

@@ -474,7 +474,7 @@ Python traceback; `--debug` shows it.
 | `river` | `river: from x 62, 17 wide, 3 deep, surface at -8, gravel bed` | With `path network:`. A channel across the site, its water's surface at that level and its bed `3 deep` under it on a gravel row; the banks either side a block up a block from the surface to the ground's level. |
 | `gate stub` | `gate stub: 4 wide, from x 0, stairs from z 28, 6 high, gate 5 high` | With `path network:`. A flight of stone-brick stairs up the hill from that z, `6 high`, on a platform before a gate `5 high` through a stub of wall 3 thick with merlons on every other block, its stone bricks a little cracked; the paths stop at the stairs. |
 | `path bridge` | `path bridge: path_bridge.mason.yaml at 47 -8 -10` | With `path network:`. Another Mason file beside it (a bridge) stamped with its corner at that in-game place, its ground with it; the paths stop at its deck and keep their posts from its bank-end posts. |
-| `ship` | `ship: 26 long, beam 7, draught 3, deck 1, gunwale 2, bow 8 long, bow power 0.6, stern 3 long, transom 5 wide, bilge 0 then 1 then 2, dark oak planks hull, oak planks deck, pale oak planks wale on row 0, stern at 21 -8, bow to the west, corner at -14 63 -16` | In place of a house: a ship afloat, its hull built row by row from the water up (the bow tapering over its `bow` rows by `bow power`, the stern to the `transom`, the `bilge` rows narrowing below the water), the deck `deck` above the water and the bulwark `gunwale` above that, the `wale` block on its row. Places along the ship are *u* from the stern, *h* up from the water and *v* across (+ the dock side); `stern at` puts the stern and centreline in game, and `corner at` says where the site's corner is in game. Its other lines are its own. |
+| `ship` | `ship: 26 long, beam 7, draught 3, deck 1, gunwale 2, bow 8 long, bow power 0.6, stern 3 long, transom 5 wide, bilge 0 then 1 then 2, dark oak planks hull, oak planks deck, pale oak planks wale on row 0, stern at 21 -8, bow to the west, corner at -14 63 -16` | In place of a house: a ship afloat, its hull built row by row from the water up (the bow tapering over its `bow` rows by `bow power`, the stern to the `transom`, the `bilge` rows narrowing below the water), the deck `deck` above the water and the bulwark `gunwale` above that, the `wale` block on its row. Places along the ship are *u* from the stern, *h* up from the water and *v* across (+ the dock side); `stern at` puts the stern and centreline in game, and `corner at` says where the site's corner is in game. Its other lines are its own. See [Toward greymantle: the ship at the crane berth](#toward-greymantle-the-ship-at-the-crane-berth). |
 | `ship castle` | `ship castle: from 0 to 6, on row 2, 3 rows, pale oak planks walls, oak planks floor, oak fence rail, dark oak log posts, windows at 0 2 -1 then 0 2 1` | With `ship:`, one line for each castle, stern tier first: a raised deck from *u* to *u* on its row, walls of its rows round it with posts at the corners, a fence rail on top, glass panes at the windows (*u h v*). |
 | `ship doors` | `ship doors: oak door at 6 2 -u then 22 2 +u` | With `ship:`. Doors in the castles' end walls at *u h*, facing toward the stern (`-u`) or the bow (`+u`). |
 | `hold ports` | `hold ports: polished blackstone at 9 then 12 then 16 then 19, on row 0` | With `ship:`. That block in both hull sides at each *u* on its row. |
@@ -3299,6 +3299,42 @@ junction:
 mound:
   - {left: 14, right: 25, front: -10, back: 6, high: 3, run: 2}
 path bridge: {file: path_bridge.mason.yaml, at: 47 -8 -10}
+```
+
+## Toward greymantle: the ship at the crane berth
+
+The ship at the crane berth module is written in Mason:
+`scenes/greymantle/cliff-dock/ship_g1.mason.yaml`, a building of the
+`ship:` kind with its `ship castle:`, `ship doors:`, `hold ports:`,
+`bowsprit:`, `stern lanterns:`, `rudder:`, `gangway:`, `mast:`, `pattern
+sail:`, `pennant:` and `ship things:` lines (see [Words](#words)): the
+caravel 26 x 7 in dark oak, its two-tier aftcastle and forecastle, one mast
+with the 9 x 15 skull-and-crossbones sail drawn from its rows and a black
+banner at the masthead, and its decoration in three labelled groups (the
+captain's cabin, the navigation room, the decks), listed as what to bring
+in `ship_g1_decor_materials.txt` beside its 3D files. The file is the ship
+alone, in the cliff dock's coordinates, so its 3D files in
+`out/ship_options/g1/` paste into the dock's at the berth;
+`ship_g1_berth.variant.toml` adds `berth:`, the cliff dock's own file
+stamped round it, for the berth picture. The pictures keep the module's
+names (`ship_options_g1_berth`, `_sail`, `_lower_room`, `_upper_room`,
+`_plan_lower`, `_plan_upper`).
+
+```
+ship:
+  long: 26
+  beam: 7
+  draught: 3
+  hull: dark oak planks
+  stern at: {x: 21, z: -8}
+  bow to: west
+  corner: {x: -14, y: 63, z: -16}
+mast:
+  at: 12
+  rows: {from: 2, to: 20}
+  block: stripped oak log
+pattern sail: {bottom: 4, yard: stripped oak log, inks: [white wool w, black wool b], pattern: [bbbbbbbbb, bbwwwwwbb, ...]}
+berth: {file: cliff_dock.mason.yaml, at: -6 70 -16, west: -14, deep: 6}
 ```
 
 ## Seeing a file

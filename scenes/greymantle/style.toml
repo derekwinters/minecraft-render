@@ -565,13 +565,14 @@ outputs = [
 hero = "cliff_dock_lettering_iso.png"
 
 # The ship at the cliff dock's crane berth: G1 (dark oak, pirate-flag sail), decorated
-# inside and on deck. ship_options.py --current renders it; export_ships.py --current
-# writes its 3D files. The id stays ship-options so links keep working.
+# inside and on deck, written in Mason: ship_g1.mason.yaml (the ship alone, its 3D
+# files and close views) and its berth variant (the dock around it). The id stays
+# ship-options so links keep working.
 [[module]]
 id = "ship-options"
 title = "Ship at the crane berth"
 summary = "A caravel moored at the cliff dock's crane berth, under the boathouse hoist: 26 x 7 in dark oak with a two-tier aftcastle, a forecastle and a bowsprit, one mast with a 9 x 15 skull-and-crossbones sail and a black banner at the masthead, decorated inside (the captain's cabin and the navigation room) and on deck."
-scene = [{ path = "cliff-dock/ship_options.py", args = ["--current"] }, { path = "cliff-dock/export_ships.py", args = ["--current"] }]
+scene = ["cliff-dock/ship_g1.mason.yaml", "cliff-dock/ship_g1_berth.variant.toml"]
 outputs = [
   { glob = "out/ship_options_g1_berth.png", kind = "view", caption = "The ship at the crane berth: 26 x 7 in dark oak, one mast with a 9 x 15 pirate-flag sail, a black banner at the masthead, decorated inside and on deck" },
   { glob = "out/ship_options_g1_sail.png", kind = "view", caption = "The pirate-flag sail face-on from the bow: skull and crossbones, 9 x 15 wool (84 black, 51 white)" },
