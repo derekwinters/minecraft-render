@@ -1,0 +1,67 @@
+# The Palespire glassmaker: a stone hall with its gable to the street, the
+# one Palespire building with glass: a pointed portal with stained glass
+# sidelights and head, twin stained glass lancets either side, a stained
+# glass quatrefoil in the gable and lancets down the sides and the back.
+# Two stone brick kilns stand against the left wall, each with a lit blast
+# furnace for its mouth, a domed shoulder and a stack round an open flue,
+# the smoke rising from a campfire closed in the kiln under it; a deepslate
+# finial on each end of the ridge. A villager workplace (USER: "Maybe
+# villagers"): a librarian's lectern (librarians sell glass) inside the
+# front door; the rest of the interior stays plain and can change.
+# Places are counted from the hall's front-left corner, y 0 the floor
+# course (the walking surface inside y 1, the grass y -1).
+# Sources: USER = stated by the user, ESTIMATE = proposed here.
+theme: palespire
+site: 1x1 chunks                      # ESTIMATE: one chunk holds the hall, its kilns and the eaves
+
+buildings:
+  - name: house
+    at: {left: 4, front: 2}           # the hall's front-left corner on the site, the kilns to its left
+    workshop hall:
+      wide: 11                        # ESTIMATE (USER: compact halls, "smaller box"; roughly 7 x 9 to 11 x 13)
+      deep: 9                         # ESTIMATE
+      walls: 5                        # USER (tower hall): "Is it 4 blocks high before starting the ceiling on 5?"
+      pilasters: {wide: 2, at: every corner}   # ESTIMATE: the castle's 2-wide corner pilasters, scaled to a hall
+      corbels: {every: 2, along: left and right}   # ESTIMATE: under the eaves, as on the curtain wall
+      ridge: front to back            # ESTIMATE: the gable (and its quatrefoil) to the street
+      roof: 45-degree                 # ESTIMATE: the tower hall's accepted pitch (USER: "more shallow" than steep); ridge y 11
+      eaves: 1                        # ESTIMATE
+      finials: 2                      # ESTIMATE: a deepslate brick wall post and a chain on each end of the ridge
+      weathered: {row: 1, seed: 11}   # ESTIMATE: moss and cracks at the foot and the first stone row only
+    hall opening:
+      # the pointed portal, 3 wide in the middle: full width y 1-3, the head y 4, a ring of stone bricks (ESTIMATE)
+      - wall: front
+        at: 4 to 6
+        rows: 1 to 3
+        frame: ring
+        sidelights: [blue, light blue, red]
+        head glass: [yellow, purple]
+        door: yes
+      # a stained glass lancet either side of the portal, 4 tall under a lintel on row 5 (ESTIMATE)
+      - {wall: front, at: [2, 8], rows: 1 to 4, stained glass: [green, yellow, red, blue]}
+      - {wall: right, at: [2, 4, 6], rows: 1 to 4, stained glass: [orange, magenta, light blue, yellow]}   # ESTIMATE
+      - {wall: left, at: [4], rows: 1 to 4, stained glass: [orange, magenta, light blue, yellow]}   # between the kilns
+      - {wall: back, at: [2, 8], rows: 1 to 4, stained glass: [green, yellow, red, blue]}   # ESTIMATE
+      - {wall: back, at: [5], rows: 1 to 2, door: yes}   # ESTIMATE: the back door in the middle
+    quatrefoil:                       # ESTIMATE: the stained glass quatrefoil in the front gable
+      wall: front
+      centred at: 5 8
+      bottom: orange
+      sides: blue
+      middle: yellow
+      top: red
+    kilns:
+      against: left                   # ESTIMATE: clear of the corner pilasters
+      at: [2, 6]                      # ESTIMATE: the kilns' middles, from the front
+      wide: 3                         # ESTIMATE: 3 x 3 bodies, standing out 3 from the wall
+      bodies: 3                       # ESTIMATE: body rows y 0-2, the domed shoulder of stairs on y 3
+      mouths: 1                       # ESTIMATE: the lit blast furnace in the middle of the outer face
+      stacks: 10                      # ESTIMATE: past the eaves, under the ridge (y 11), open at the top
+      smoke: 4                        # ESTIMATE (the pictures only): puffs over each stack
+      block: stone bricks
+    hall blocks:
+      - furnace at 1 1 2, facing right, lit       # ESTIMATE: a working furnace inside, behind each kiln
+      - furnace at 1 1 6, facing right, lit
+      # ESTIMATE: the librarian's lectern (the villager job site), one left of the line from the front door,
+      # facing the front, a free block in front of it to stand on, clear of the back door's line
+      - lectern at 4 1 5, facing front

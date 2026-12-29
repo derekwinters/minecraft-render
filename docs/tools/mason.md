@@ -505,6 +505,14 @@ Python traceback; `--debug` shows it.
 | `stringers` | `stringers: stripped spruce log` | On a bridge on piers. Logs of that block along under the deck: both edges end to end, and the middle over the open bays. `sills:` is `stringers:`. |
 | `open to` | `room open to: house` | Optional. Takes out the wall this building shares with that one, so the two are one room: between their corner posts, on every storey the two have at one level, a row left over each opening as its lintel, the floors as they were (see [How a building opens into another](#how-a-building-opens-into-another)). Either building may say it (`open to: room` on the house is the same); `joined to`, `open into` and `opens into` are the same. Several are written `open to: house and shed`. |
 | `walk` | `walk: crenellated, railed` | Optional, on a wall run or a bridge. On a bridge, `parapet` (a row of the walls' block, `crenellated` merlons on it) or `railed` (the walls' wall block, or `railed with spruce fence`) runs along both edges of the deck, at the walking level. On a wall run its top row is a walk: `parapet` a row of the walls' block on the field face, `crenellated` merlons on it every other block (`crenellated` alone says both), counted from each corner of the ring or end of the run, or on the site's even blocks with `merlons on even blocks` (`odd` the others), `railed` a rail of the walls' wall block on the inner face (`railed with spruce fence` names it); `corbelled 1 out` stands the parapet a block out of the field face on a course of upside-down stairs of the walls (`on deepslate brick corbels` names their block; `parapet on deepslate brick corbels` says both), the walk a block wider. `parapet 2 tall` makes the parapet 2 rows of wall (on a bridge too), and `polished diorite coping` lays a slab on every column of it, on each merlon and between them (on a bridge too; not with a rail on the parapet). `rail on the parapet` stands a row of the walls' wall block along the parapet's top in place of merlons (`spruce fence rail on the parapet` names it; `a rail along the parapet` the same); in it, `posts every 5` sets a block of the walls every 5, and `lantern posts every 10` every 10 a block carrying two more of the rail's block and a lantern, the lantern 4 over the walk; the posts are counted along each side from its left (or front) end, `starting 1 from the left` the first that far in (on a wall run only so far). `wall walk:` is `walk:`. On a wall run, `corbelled on polished diorite, in 2 tiers` sets a second row of corbels under the first on every other block; `deepslate brick wall rail on the parapet` a rail along it; `posts every 5` and `lantern posts every 10` posts in the rail, `deepslate bricks posts` their block (a lantern post's foot too), counted from `starting 2 from the left and 6 from the front` (the front and back from the left, the sides from the front). |
+| `workshop hall` | `workshop hall: 11 wide, 9 deep, walls 5 tall, pilasters 2 wide at every corner, corbels every 2 along the left and right, ridge front to back, 45-degree roof, eaves 1, finials 2 tall, weathered to row 1 seed 11` | In place of `box:`: a compact stone hall from its `at:` corner, a course of the theme's foot under the theme's walls to the row `walls 5 tall`, the theme's floor at y 0 and as a ceiling on that row, 2 x 2 pilasters of the foot block at the corners named, a corbel every 2nd block under the eaves along two sides, a gable roof of the theme's roof (`45-degree` or `half-pitch`) with its ridge `front to back` or `along the front`, finials on the ridge's ends, moss and cracks low down only. Its `hall opening:`, `quatrefoil:`, `kilns:`, `round tower:`, `stone yard:`, `gantry crane:` and `hall blocks:` lines are its own, counted from the hall's front-left corner ([How a workshop hall is built](#how-a-workshop-hall-is-built)). |
+| `hall opening` | `hall opening: front, at 4 to 6, rows 1 to 3, ring frame, sidelights blue then light blue then red, head glass yellow then purple, door` | With `workshop hall:`, any number, cut in order. One 3-wide pointed opening (`at 4 to 6`) or 1-wide square-headed ones (`at 2 and 8`) in a wall, over `rows`, under a lintel of the trim (or a `ring frame` round it, or `no frame`); stained glass a colour a row, bottom up (`stained glass`, a 3-wide one's `sidelights` and `head glass`); a `door` in the middle with a step up to it, or a `step` across an open one. |
+| `quatrefoil` | `quatrefoil: front, centred at 5 8, orange bottom, blue sides, yellow middle, red top` | With `workshop hall:`. A plus of 5 stained glass cells in a gable wall, after the roof. |
+| `kilns` | `kilns: against the left wall, at 2 and 6, 3 wide, bodies 3 rows tall, mouths at row 1, stacks to row 10, smoke 4 puffs, stone bricks` | With `workshop hall:`. A kiln against a side wall at each place along it: a square body, a domed shoulder of its stairs, a stack of four arms round an open flue, a lit blast furnace for its mouth and a lit campfire closed in under the flue. |
+| `round tower` | `round tower: 7 across, centred at 0 0, walls to row 11, upper floor on row 5, opening into the hall at 2 2 3 and 2 tall, slits to the front and left at rows 2 to 4 and 8 to 10, spire radii 4.5 3.8 3.2 2.6 2.0 1.5 1.0, flue 2 tall` | With `workshop hall:`. A round two-storey tower on a block of the hall, the hall left out inside it: its ring of walls, floors, a way into the hall, slits, a corbel ring, a round cone spire a row a radius and a flue over a campfire closed in its top. |
+| `stone yard` | `stone yard: across 12 to 20, back -1 to 8, gravel floor, stone brick wall 1 high` | With `workshop hall:`. A gravel yard beside the hall with a low wall on its right and back, after the weathering; its stock goes in `blocks:` lines. |
+| `gantry crane` | `gantry crane: across 16, posts at 1 and 7, beam on row 7, hoist at 4 holding stone bricks on row 2, spruce wood` | With `workshop hall:`. Two log posts, a log beam along z with a brace inside each post, and a chain from the beam holding a block. |
+| `hall blocks` | `hall blocks: lectern at 4 1 5, facing front` | With `workshop hall:`, any number. Read as `blocks:` lines, from the hall's corner, but set before the hall's weathering (the trade's fittings: a lectern, furnaces, casks, stonecutters, blocks being worked). |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
 after a number may be left out (`raised: 1` is the same).
@@ -2253,6 +2261,41 @@ butcher, the apothecary), each said on the line it belongs to:
   building, its yard and the lane; `[placement] folder = "windmill"` writes
   them in `out/windmill/` in place of `out/<name>_3d/`.
 
+### How a workshop hall is built
+
+`workshop hall:` (blockrender/mason/workshop_hall.py) builds the
+Palespire workshops' family of halls in the hall's own frame, its
+front-left corner at x 0, z 0 and its floor course at y 0 (the walking
+surface inside y 1, the site's grass y -1), then stands it on the site
+at its `at:` corner; every place on its lines is counted from that corner,
+negative x and z outside it to the left and in front. In order:
+
+1. the hall: the foot's course and the walls round the rim (leaving out
+   the columns inside a `round tower:`'s circle), the floor and the
+   ceiling inside, the pilasters, the corbels;
+2. each `hall opening:` line in turn: its frame, its cells cut or glazed,
+   the stairs either side of a pointed head, its door and step;
+3. the gable roof (`45-degree`: a stair a row with a full block ridge;
+   `half-pitch`: a stair lip then slabs rising half a block a block, a full
+   block under a top slab at the gables), the gable walls filled up to it;
+4. the `quatrefoil:`, the finials, the `kilns:`, the `round tower:` (its
+   column cleared, its walls, floors, opening, slits, corbel ring, top
+   row, spire and flue);
+5. the `hall blocks:` lines, then the low weathering (`weathered to row 1
+   seed 11`: the Palespire castle's shares of mossy stone bricks in the
+   stone and of mossy and cracked stone bricks in the stone bricks, in the
+   rows up to that one only, the same seed giving the same blocks);
+6. the `stone yard:` and the `gantry crane:`, clean of the weathering;
+   the file's `blocks:` lines come last, as in any file.
+
+The blocks are the theme's: walls and foot, the trim for the frames and
+the flue, its stairs for the corbels and steps, the walls' stairs for the
+pointed heads, the roof's block, stairs, slab and wall, the floor (also
+the ceiling) and the door; a kiln's block is its line's (stone bricks),
+its mouth a blast furnace, the fires campfires, a finial's top a chain.
+A campfire carries the picture's smoke (`smoke 4 puffs`), which the 3D
+files leave out.
+
 ## Themes
 
 A theme says, once, what each part of a house is made of, so a house file
@@ -3189,6 +3232,33 @@ under its eave. `build` adds the room pictures: `bakery_mason_rooms`
 
 What it has not got yet: a flour loft hoist; the bakehouse's chimney is
 the stack Mason makes, not a flue drawn through the oven.
+
+## Toward palespire: the workshops
+
+The Palespire workshops are written in Mason:
+`scenes/palespire/workshops/glassmaker.mason.yaml`, `brewery.mason.yaml`
+and `stonemason.mason.yaml`, each a building of the `workshop hall:` kind
+(see [Words](#words) and [How a workshop hall is built](#how-a-workshop-hall-is-built)),
+every block the same as the Python builders they replace. The glassmaker:
+its stained glass portal, lancets and quatrefoil, its finials and its two
+kilns, a lectern and furnaces as `hall blocks:`. The brewery: the
+`round tower:` with its smoking spire, the casks, cauldrons and brewing
+stand as `hall blocks:`. The stonemason: two pointed arches with steps,
+the stonecutters and the blocks being worked as `hall blocks:`, the
+`stone yard:`, the `gantry crane:` and the yard's stock as `blocks:`
+lines. Each one's four pictures are its sidecar's cuts (their labels the
+sidecar's `[[labels]]`) under the module page's names, and its 3D files go
+in `out/palespire_<name>_3d/` at the same corner as before (the sidecar's
+placement offset takes the hall's corner back to X 0, Z 0).
+`workshops/workshop_street.py` stamps the three files beside a castle
+tower for the street.
+
+```
+workshop hall: {wide: 11, deep: 9, walls: 5, pilasters: {wide: 2, at: every corner}, ridge: front to back, roof: 45-degree, ...}
+hall opening: {wall: front, at: 4 to 6, rows: 1 to 3, frame: ring, sidelights: [blue, light blue, red], door: yes}
+kilns: {against: left, at: [2, 6], wide: 3, bodies: 3, mouths: 1, stacks: 10, block: stone bricks}
+round tower: {across: 7, centred at: 0 0, walls: 11, upper floor: 5, spire radii: 4.5 3.8 3.2 2.6 2.0 1.5 1.0, flue: 2}
+```
 
 ## Seeing a file
 
@@ -11050,3 +11120,26 @@ words they took:
 | `copper chest:` said once for each run | yes | Each copper chest has its own place, facing and golem; one line each reads better than a list. |
 | `animal pens:`, not `pen yard:` | yes | A word's first word names a second building (`pen yard:` read as the yard of a building named "pen"). |
 | `animal pen:` said once for each pen | yes | The pens are written front to back, as they stand. |
+
+### Palespire 1: the workshops
+
+The glassmaker, the brewery and the stonemason are Mason YAML files in
+`scenes/palespire/workshops/`, every block the Python builders' own
+(compared block for block, position, block and state, before those were
+removed), every picture under its name, their 3D files under their names
+and at the same corner; the street stamps the three files. The words they
+took:
+
+- The `workshop hall:` kind: a compact stone hall with corner pilasters, a
+  corbel table and a gable roof at 45 degrees or a half pitch, weathered
+  low down only; its `hall opening:` (pointed or square-headed, framed,
+  glazed a colour a row, with a door or a step), `quatrefoil:`, `kilns:`,
+  `round tower:` (a two-storey round tower under a cone spire with a
+  smoking flue), `stone yard:`, `gantry crane:` and `hall blocks:` lines.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `workshop hall:` a kind of its own | yes | The trade's parts (kilns against a wall, a tower over a corner, a yard beside) are placed from the hall's corner, not from a box's walls. |
+| `hall opening:`, not `windows:` and `door:` | yes | One line says a pointed doorway with its glass, frame and step, as the workshops are drawn; the general words place their own. |
+| `hall blocks:` beside `blocks:` | yes | The fittings are set before the low weathering, which reaches the stone among them, as the design was built. |
+| `round tower:`, not `tower:` | yes | `tower:` is a square tower on a box's corner; this one is round, its spire a row a radius. |

@@ -287,3 +287,36 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
     `scenes/greymantle/path/path.mason.yaml`
 
 </div>
+
+The Palespire workshops are written in Mason too, with the workshop hall
+words (`workshop hall:`, `hall opening:`, `kilns:`, `round tower:`,
+`stone yard:`, `gantry crane:`; [the reference](../tools/mason.md#how-a-workshop-hall-is-built)),
+each in `scenes/palespire/workshops/`:
+
+<div class="grid cards" markdown>
+
+-   **Glassmaker**
+
+    ![Palespire glassmaker in Mason](../styles/palespire/glassmaker/palespire_glassmaker_iso.png){ loading=lazy }
+
+    A stone hall with its gable to the street, a stained glass portal, lancets and quatrefoil, and two kilns smoking up their stacks. The module itself.
+
+    `scenes/palespire/workshops/glassmaker.mason.yaml`
+
+-   **Brewery**
+
+    ![Palespire brewery in Mason](../styles/palespire/brewery/palespire_brewery_iso.png){ loading=lazy }
+
+    A brewhouse hall with a round two-storey tower on its corner under a cone spire, a campfire smoking up its flue. The module itself.
+
+    `scenes/palespire/workshops/brewery.mason.yaml`
+
+-   **Stonemason**
+
+    ![Palespire stonemason in Mason](../styles/palespire/stonemason/palespire_stonemason_iso.png){ loading=lazy }
+
+    An open work bay of two pointed arches under a half-pitch roof, beside a stone yard with stacks and a gantry crane. The module itself.
+
+    `scenes/palespire/workshops/stonemason.mason.yaml`
+
+</div>

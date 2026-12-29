@@ -1,0 +1,230 @@
+# The brewery's pictures and 3D files
+# (python -m blockrender.mason build scenes/palespire/workshops/brewery.mason.yaml);
+# workshop_street.py stamps the same file into the street.
+name = "palespire_brewery"
+title = "Palespire brewery"
+views = ["iso", "iso_back", "front", "section"]
+exports = ["litematic", "nbt", "html"]
+
+# GROUND_Y 64 (ESTIMATE: no site given yet): the hall's own frame, the site's corner at X -4, Z -4
+[placement]
+offset = [-4, 64, -4]
+ground = false
+folder = "palespire_brewery_3d"
+note = """
+The Palespire brewery: an 11 x 9 brewhouse hall (ridge y 10) with a round tower 7 across on its
+front-left corner, 2 storeys to y 11, a deepslate brick cone spire to y 18 and a stone brick flue
+to y 20 round an open shaft over a lit campfire walled in at the spire top; casks, cauldrons and the
+brewing stand (cleric). Sizes are proposals (ESTIMATE). No site is given yet: x and z are the hall's
+own frame (its front-left corner at X 0, Z 0, the tower round it) and its floor course stands on a
+default ground at Y 64. The front faces north. The smoke in the pictures is a drawing only."""
+
+[cuts.iso]
+labels = false                 # only the labels below
+camera = "iso front-left"
+scale = 44                     # ESTIMATE (view only): px per block
+title = "from the front-left"
+
+[cuts.iso_back]
+labels = false                 # only the labels below
+camera = "iso back-right"
+title = "from the back-right: the tower over the hall's ridge"
+
+[cuts.front]
+labels = false                 # only the labels below
+camera = "ortho front"
+title = "front elevation (the tower on the hall's front-left corner, x 0)"
+
+[cuts.section]
+labels = false                 # only the labels below
+camera = "ortho left"
+clip = {x = [4, ""]}
+title = "section through the tower's axis (x = 0 from the hall's left), seen from the left"
+
+# labels (the site's frame: x and z the hall's plus 4 and 4, y from the floor course)
+
+[[labels]]
+text = "Smoke: up the open flue from a campfire in the spire top"
+at = [4.5, 21.8, 4.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Flue: stone bricks round an open shaft, top y 20"
+at = [4.5, 19.5, 3]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Spire: a round deepslate brick cone"
+at = [4.5, 14.5, 1]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Corbel ring: stepped, under the eave"
+at = [4.5, 11.5, 0]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Round tower: seven across, two storeys (USER)"
+at = [1, 6.5, 4.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Slits: open, one on each storey"
+at = [4.5, 3, 1]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Roof: a 45-degree gable, the eaves to the street"
+at = [11.5, 8, 6]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Doorway: pointed and open"
+at = [11.5, 4, 4]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Casks: barrels"
+at = [13.5, 1.5, 2]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Water cauldron: outside"
+at = [9.5, 0.8, 3]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Corner pilaster: stone bricks"
+at = [15, 3, 3]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Smoking spire: a campfire under its flue"
+at = [4.5, 18, 4.5]
+side = "left"
+views = ["iso_back"]
+
+[[labels]]
+text = "Right gable: two slits"
+at = [15, 3, 10.5]
+side = "left"
+views = ["iso_back"]
+
+[[labels]]
+text = "Goods door: spruce"
+at = [7.5, 1.5, 13]
+side = "right"
+views = ["iso_back"]
+
+[[labels]]
+text = "Back slits: open"
+at = [12.5, 3, 13]
+side = "right"
+views = ["iso_back"]
+
+[[labels]]
+text = "Flue: top y 20"
+at = [4.5, 20.5, 3]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Spire tip: y 18"
+at = [4.5, 18.5, 4]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Spire base: y 12, overhanging by one"
+at = [0, 12.5, 4]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Tower wall top: y 11"
+at = [1.5, 11.5, 1]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Upper storey floor: on y 5"
+at = [1.5, 5.5, 1]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Ridge: y 10"
+at = [12.5, 10.5, 4]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Eaves: on y 6"
+at = [14.5, 6.5, 3]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Pointed doorway: three wide, four tall"
+at = [12.5, 2.5, 4]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Brewing stand: the cleric's job block, between cauldrons inside"
+at = [11.5, 1.4, 7]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Casks: barrels"
+at = [14.5, 0.5, 2]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Campfire: closed in the spire's top row"
+at = [4, 18.5, 4.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Flue: open, one block, over the fire"
+at = [4, 19.5, 4.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Spire: a solid cone of deepslate bricks"
+at = [4, 14.5, 2.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Upper storey: five rows of air"
+at = [4, 8.5, 2.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Ground floor: spruce"
+at = [4, 2.5, 2.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Left gable wall: the hall's"
+at = [4, 3, 10.5]
+side = "right"
+views = ["section"]
