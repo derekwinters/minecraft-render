@@ -1,0 +1,57 @@
+# The palespire twin-tower castle: two of the palespire towers
+# (tower.mason.yaml) joined by a lower, set-back, crenellated curtain
+# wall, after the reference picture (not in the repo; the pixel
+# measurements are in the style README). The wall's flat face holds a row
+# of inset pointed-arch bays, a slit in each, stone brick stairs at its
+# foot, machicolation corbels, a stone brick band and a deepslate brick
+# parapet; a doorway from each tower onto its walk. Sources: USER = stated
+# by the user, COUNT = counted in the reference, ESTIMATE = measured in
+# pixels and scaled (10.5-10.6 px a block on the wall) or assumed. The
+# frame: x and z from the site's front-left corner (the left tower's shaft
+# x 4..14, the right tower's x 32..42, z 4..14), y 0 the first stone
+# course, the grass at y -1.
+theme: palespire
+site: 3x2 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 4}          # the left tower's front-left corner, 4 in from the plot's edge
+    twin towers:
+      towers: tower.mason.yaml       # both the tower file's tower, each with a doorway onto the walk
+      apart: 17                      # COUNT/ESTIMATE: 180 px between the towers at 10.5-10.6 px a block
+      grass: 4                       # ESTIMATE: grass round the build
+    # every row below from y 0, every x from the wall's left end (the left tower's right face)
+    curtain wall:
+      set back: 2                    # ESTIMATE: 17 px of the right tower's side face shows in front of it: the pilaster
+      thick: 3                       # ESTIMATE: not visible; a 2-wide walk behind the parapet
+      corbels: 15                    # ESTIMATE: machicolation corbels, 551-565 px
+      # USER: "This top looks like deepslate bricks, 2 block pilars and one block bottom, in deepslate. Then one
+      # block stone brick, and the supporting stairs": bottom up the corbels, one row of stone bricks, the
+      # deepslate brick parapet's 1-row base and the merlons on it (the walk's floor the row under the base)
+      band: {from: 16, to: 16}       # USER: "one block stone brick" over the supporting stairs
+      parapet: {block: deepslate bricks, row: 17}   # USER: the "one block bottom", continuous
+      merlons: 1                     # USER / COUNT: 1 over the base, 13-14 px against 10.6 px blocks
+      # USER: "These are inset arches in the original, not buttresses": a flat face with arched bays recessed
+      # into it, the piers between them the unrecessed face
+      bays: {wide: 3, every: 4, from: 2, deep: 1}   # COUNT: the pitch (reveals at 318, 362, 402 px); ESTIMATE: 3 wide,
+      #                                the first 2 in, the last bay's right reveal the right tower; USER (inset) depth 1
+      bay rows: {from: 6, to: 12}    # USER: "The top of the arch should be one block not two blocks high"; ESTIMATE foot
+      bay heads: {row: 13, cut: 1}   # USER: an upside-down stone stair each side, the middle open, one solid row over it
+      end inset: {from: 6, to: 12}   # ESTIMATE: the 1-wide inset against the left tower (262-271 px), flat top
+      slits: {from: 8, to: 11}       # ESTIMATE: 4 tall (597-636 px), centred, 1 deep into the bay's back
+      bay sills: {out: [0, 1, 2], rows: [5, 3, 1]}   # ESTIMATE: in the bay's recess at row 5, then down and out
+      pier feet: {out: [1, 2, 3], rows: [5, 3, 1]}   # ESTIMATE: 1 to 3 out; never above row 6, so no buttress
+      leaves along the foot: yes     # ESTIMATE: mossy, with leaves round them
+    low weathering:                  # the reference shows moss and a few cracked blocks low down only
+      seed: 7
+      swaps:
+        - {share: 6, from: stone, to: mossy stone bricks, row: 5}
+        - {share: 25, from: stone bricks, to: mossy stone bricks, row: 3}
+        - {share: 10, from: stone bricks, to: cracked stone bricks, row: 3}
+    growth:                          # counted from the left tower's front-left corner
+      block: oak leaves
+      clumps:
+        - {left: 1, front: -1, high: 1}
+        - {left: 9, front: -1, high: 1}
+        - {left: 29, front: -1, high: 1}
+        - {left: 37, front: -1, high: 1}

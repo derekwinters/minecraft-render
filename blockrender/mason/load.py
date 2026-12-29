@@ -49,7 +49,9 @@ YAMLS = ('.mason.yaml', '.mason.yml')
 KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'iso', 'scale', 'front_scale', 'top_scale', 'labels', 'compare',
         'placement', 'match', 'files', 'cuts', 'sheets', 'rulers'}
 COMPARE_KEYS = {'python', 'mason', 'label', 'mine', 'title', 'camera', 'gap', 'underground'}
-CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale', 'away', 'walls_away', 'yaw', 'pitch', 'only'}
+CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale', 'away', 'walls_away', 'yaw', 'pitch', 'only',
+            'note', 'guides', 'style', 'as_written'}   # under the title; dashed lines; render.Style's;
+#                                                         the sidecar's labels only, as written
 SHEET_KEYS = {'views', 'title', 'captions', 'down'}
 SIDES = ('front', 'back', 'left', 'right')
 CAMERAS = ('iso front-left', 'iso front-right', 'iso back-left', 'iso back-right', 'ortho front', 'ortho back',
@@ -124,7 +126,7 @@ class Settings:
     labels: list = field(default_factory=list)   # extra labels: {text, at, side, views}
     compare: dict | None = None # {python: 'file.py:function' or mason: 'other.mason', label, mine, title, camera, gap, underground}
     files: dict = field(default_factory=dict)   # {view: output stem}: out/<stem>.png in place of out/<name>_<view>.png
-    cuts: dict = field(default_factory=dict)    # {view: {camera, clip, away, only, walls_away, title, labels, yaw, pitch}}: views of the file's own
+    cuts: dict = field(default_factory=dict)    # {view: {camera, clip, away, only, walls_away, title, labels, yaw, pitch, note, guides, style, as_written}}: views of the file's own
     sheets: dict = field(default_factory=dict)  # {view: {views, title, captions, down}}: views side by side (or one under another) in one picture
     rulers: str = ''            # 'in game': the ortho views' rulers in in-game numbers (the placement's offset added)
     placement: dict = field(default_factory=dict)   # {offset: [x, y, z], rotate: 0..3, mirror_x, note, earth, ground, box, cut}

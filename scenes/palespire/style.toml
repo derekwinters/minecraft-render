@@ -2,24 +2,25 @@
 # picture (two square towers with corner pilasters and pointed-arch recesses,
 # corner turrets on stepped corbels, lit belfry slits and clusters of deepslate
 # brick spires, joined by a lower crenellated curtain wall). Plain stone walls
-# and deepslate brick roofs (USER). Its own palette (roles.py), builder (castle/castle.py) and Mason
-# theme (palespire.theme, used by the tower hall and the workshops written in Mason); it
+# and deepslate brick roofs (USER). Its own palette (roles.py, which the Mason theme follows) and Mason theme
+# (palespire.theme): the castle, its tower, the tower hall and the workshops are written in Mason; it
 # shares no code or docs with greymantle, and is told apart from it by shape and
 # height, not materials (README: What makes it Palespire). "palespire" is a working name.
 # Spec: docs/tools/style-manifest.md.
 title = "Palespire"
-summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle, its tower, the tower hall (written in Mason) and three work buildings for the town round the castle: the glassmaker, the brewery and the stonemason, shown together as a little street."
+summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle and its tower (written in Mason), the tower hall (written in Mason) and three work buildings for the town round the castle: the glassmaker, the brewery and the stonemason, shown together as a little street."
 order = 30
 hero = "twin-tower-castle/palespire_castle_iso.png"
 
 # ------------------------------------------------------------------ twin-tower castle
 # Tower width 11 and the materials are USER; every other size was measured in the reference picture
-# (ESTIMATE, see README.md). The reference itself is not in the repo.
+# (ESTIMATE, see README.md). The reference itself is not in the repo. castle/castle.mason.yaml
+# describes it, building two towers of castle/tower.mason.yaml; its sidecar names every view and the 3D files.
 [[module]]
 id = "twin-tower-castle"
 title = "Twin-tower castle"
 summary = "Two 11 x 11 gothic towers, 54 tall (corner pilasters, corbelled corner turrets, a central storey and nine spires each), joined by a 17-long crenellated curtain wall with four inset arched bays."
-scene = ["castle/castle_renders.py", "castle/castle_export.py"]
+scene = "castle/castle.mason.yaml"
 outputs = [
   { glob = "out/palespire_castle_iso.png", caption = "From the front-left, labelled" },
   { glob = "out/palespire_castle_iso_back.png", caption = "From the back-right" },
@@ -27,8 +28,8 @@ outputs = [
   { glob = "out/palespire_castle_side.png", caption = "Left side elevation with block rulers" },
   { glob = "out/palespire_castle_plan.png", caption = "Plan cut at the curtain walk (y 17)" },
   { glob = "out/palespire_castle_plan_belfry.png", caption = "Plan cut through the belfry slits and corner turrets (y 30)" },
-  { glob = "out/palespire_castle_section.png", caption = "Section through the left tower's left window bay (x = 3)" },
-  { glob = "out/palespire_castle_cutaway.png", caption = "Cutaway through the curtain walk (z >= 3)" },
+  { glob = "out/palespire_castle_section.png", caption = "Section through the left tower's left window bay (x = 7)" },
+  { glob = "out/palespire_castle_cutaway.png", caption = "Cutaway through the curtain walk (z >= 7)" },
 ]
 hero = "palespire_castle_iso.png"
 exports = [
@@ -40,16 +41,17 @@ exports = [
 readme = "castle/README.md"
 
 # ------------------------------------------------------------------ the tower on its own
+# castle/tower.mason.yaml describes it; its sidecar names every view and the 3D files.
 [[module]]
 id = "tower"
 title = "Tower"
 summary = "One palespire tower on its own, 11 x 11 at the base and 54 tall, to reuse elsewhere: the same on all four faces but for the corner slits, which open to the front and back."
-scene = ["castle/castle_renders.py", "castle/castle_export.py"]
+scene = "castle/tower.mason.yaml"
 outputs = [
   { glob = "out/palespire_tower_front.png", caption = "Front elevation, the 11-block base and 13-block turret span dimensioned" },
   { glob = "out/palespire_tower_plan.png", caption = "Plan cut at y 12: pilasters and the two recess layers" },
   { glob = "out/palespire_tower_iso.png", caption = "From the front-left" },
-  { glob = "out/palespire_tower_section.png", caption = "Section through the front window bay (z >= 3)" },
+  { glob = "out/palespire_tower_section.png", caption = "Section through the front window bay (z >= 7)" },
 ]
 hero = "palespire_tower_iso.png"
 exports = [
@@ -62,16 +64,15 @@ readme = "castle/TOWER.md"
 
 # ------------------------------------------------------------------ the tower hall
 # Named generically, since the building could be many things besides a store; first designed as a store.
-# Written in Mason (tower_hall/tower_hall.mason, theme palespire.theme) with only the words Mason has today: a
+# Written in Mason's YAML form (tower_hall/tower_hall.mason.yaml, theme palespire.theme) with only the words Mason has today: a
 # test of the language, to be upgraded later (USER). Goods list USER; one storey and a tower USER; 4 blocks of open air USER; walls a row taller, 4 rows of air under a ceiling on row 5, USER (no ceiling in Mason yet, #204); smaller box, shallower roof and shorter tower USER; 2-storey tower USER; the rest ESTIMATES.
 [[module]]
 id = "tower-hall"
 title = "Tower hall"
 summary = "A one-storey hall with a corner tower, written in Mason. First designed as a store selling netherite upgrades, netherrack, cobblestone and dirt, and copper, it can serve other uses: a shop, workshop, guild hall and so on. A 7 x 9 stone hall on one chunk, one storey with 5 blocks of open air to the eaves, open to the roof (Mason has no ceiling yet), with a gently pitched deepslate brick gable facing the street (ridge y 8), a door front and back, 3-tall windows with stone brick trim and a 3 x 3 tower at the front-left corner, 2 storeys, its walls to y 10 just above the ridge and its hip roof to y 12 (no way up yet). No arches, pilasters, turrets, spires or fittings yet: Mason can't say them."
-scene = ["tower_hall/tower_hall_mason.py"]
-mason = "tower_hall/tower_hall.mason"   # the module page shows it; tower_hall_mason.py builds from it
+scene = "tower_hall/tower_hall.mason.yaml"
 outputs = [
-  { glob = "out/palespire_tower_hall_iso.png", caption = "From the front-left; each label a caption from its line of tower_hall.mason" },
+  { glob = "out/palespire_tower_hall_iso.png", caption = "From the front-left; each label a caption from its line of tower_hall.mason.yaml" },
   { glob = "out/palespire_tower_hall_iso_back.png", caption = "From the back-right: the goods door, the side windows and the tower's hip roof" },
   { glob = "out/palespire_tower_hall_front.png", caption = "Front elevation with block rulers" },
   { glob = "out/palespire_tower_hall_side.png", caption = "Left side elevation with block rulers" },
