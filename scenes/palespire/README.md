@@ -27,8 +27,8 @@ On `main` the style holds these modules:
   cobblestone and dirt, and copper), it can serve as a workshop, guild hall
   and so on. See `tower_hall/README.md` for what Mason can't say yet.
 - **Glassmaker**, **Brewery** and **Stonemason** (`workshops/`): work
-  buildings to grow the town round the castle towers, built in Python with
-  blockrender. One family of compact stone halls (walls 5 rows to the eaves,
+  buildings to grow the town round the castle towers, written in Mason
+  (`workshops/<name>.mason.yaml`). One family of compact stone halls (walls 5 rows to the eaves,
   the ceiling on row 5, corner pilasters, corbel tables, pointed openings,
   deepslate brick roofs) with three outlines: the glassmaker's stained glass
   gable and smoking kilns (the one Palespire building with glass), the
@@ -50,8 +50,8 @@ Render and export with
 ```
 python -m blockrender.mason build scenes/palespire/castle/
 python -m blockrender.mason build scenes/palespire/tower_hall/tower_hall.mason.yaml
-python -m blockrender scenes/palespire/workshops/workshops_renders.py
-python -m blockrender scenes/palespire/workshops/workshops_export.py
+python -m blockrender.mason build scenes/palespire/workshops/
+python -m blockrender scenes/palespire/workshops/workshop_street.py
 ```
 
 ## What makes it Palespire
@@ -119,15 +119,11 @@ the picture.
 | `window_lit` | yellow stained glass | belfry and turret slits (light them from inside in game) |
 | `floor`, `ladder` | spruce planks, ladder | interiors |
 | `growth`, `ground` | oak leaves, grass | leafy growth at the foot, the plot |
-| `door`, `ceiling` | spruce door, spruce planks | the workshops' doors and their ceiling on row 5 (USER) |
-| `glass_red` ... `glass_magenta` | red, blue, yellow, green, purple, orange, light blue and magenta stained glass | the glassmaker's windows, the only glass in the workshops |
-| `kiln`, `kiln_stairs`, `kiln_fire` | stone bricks, stone brick stairs, blast furnace (lit) | the glassmaker's kilns and stacks |
-| `hearth` | campfire (lit) | the fires under the open kiln flues and the brewery's flue, walled in out of reach |
-| `furnace`, `barrel`, `cauldron` | furnace, barrel, water cauldron | the trades' work blocks |
-| `lectern`, `brewing`, `cutter` | lectern, brewing stand, stonecutter | the villager job sites: librarian (glassmaker), cleric (brewery), mason (stonemason) |
-| `timber`, `timber_stairs`, `hoist` | spruce log, spruce stairs, chain | the stonemason's gantry crane |
-| `yard`, `yard_wall`, `path` | gravel, stone brick wall, dirt path | the stone yard and the street |
-| `stock_*` | stone, stone bricks, cobblestone, cobbled deepslate, smooth stone, stone brick slab, stone stairs, polished deepslate slab | the stone yard's stacks and partly cut blocks |
+
+The workshops, written in Mason, take their walls, foot, trim, roof, floor
+and door from `palespire.theme` and name their other blocks (stained glass,
+kilns, casks, the stone yard's stock) on their own lines
+(`workshops/*.mason.yaml`).
 
 Weathering (seeded), low down only, as in the picture: mossy stone bricks
 replace 6 % of the stone up to y 5, and 25 % mossy and 10 % cracked stone

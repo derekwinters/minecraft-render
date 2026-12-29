@@ -162,6 +162,13 @@ it.
 
 ## `[[render]]` and `[[module]]`
 
+A building or structure is always a `[[module]]`, so it gets the
+[module page](module-page.md); a `[[render]]` group is for a view of
+several buildings or of none (a layout, a site plan, a demo sheet). The
+consistency check (`python -m blockrender.tools site-check`,
+[Site pages](site-pages.md#consistency-check)) fails on a `[[render]]`
+group that shows one Mason building.
+
 Render groups and modules share these fields. Their ids share one namespace
 within a style, because each becomes the output folder
 `<out-dir>/<style>/<id>/` of the render tool and a page of the site.
@@ -176,6 +183,7 @@ within a style, because each becomes the output folder
 | `hero` | optional | optional | file name | The headline image: a file name (not a path) that matches the base name of one output glob, or a pattern (not checked). Default: the first image the first output matches. |
 | `exports` | optional | optional | list of outputs | 3D files to offer for download: `.litematic`, `.nbt`, `.obj`, `_viewer.html` (embedded or linked), placement notes. Same forms as `outputs`. |
 | `readme` | optional | optional | path | Hand-written prose: the *Notes* section of the module page (for example `LOGGING_HUT.md`). Must exist. |
+| `mason` | not allowed | optional | path or list of paths | The Mason building file(s) the module is built from, shown whole under *Mason source* on its module page. Needed only when a `.py` scene builds the module from them (the gatehouse, the curtain wall); see *Mason source*. |
 | `variants` | not allowed | optional | tables | `[[module.variants]]`; see *Variants*. |
 
 ## Scenes
@@ -245,6 +253,7 @@ module's `scene`); it declares only its own files.
 | `outputs` | yes, non-empty | list of outputs | The variant's images. |
 | `exports` | no | list of outputs | The variant's 3D files. |
 | `hero` | no | file name | As for modules, matched against the variant's outputs. |
+| `mason` | no | path or list of paths | The variant's own Mason file(s) (its `.variant.toml` or shape variant's `.mason.yaml`), shown in its tab; see *Mason source*. |
 
 A module built in Mason keeps one building file, its `.mason.yaml`. A
 material variant is a `<name>.variant.toml` beside it (`of` the
@@ -262,8 +271,28 @@ outputs = ["out/cottage_iso.png"]
 [[module.variants]]
 id = "dark"
 title = "Dark oak"
+mason = "cottage/cottage_dark.variant.toml"   # shown in its tab, not the module's
 outputs = ["out/cottage_dark_iso.png"]
 ```
+
+## Mason source
+
+A module written in Mason shows its building file whole on its module page
+(*Mason source* in [Module page layout](module-page.md)): the site reads
+the file from the repository on every build, so it is never copied by hand
+and a module switched to Mason gets it with no other change. Which files:
+
+- the module's `mason` key when it has one, else every Mason file
+  (`.mason`, `.mason.yaml`, `.mason.yml`, `.variant.toml`) in its `scene`
+  list; a `.mason.toml` sidecar (picture settings) is not shown;
+- a file a variant names in its own `mason` key goes in that variant's tab
+  instead of the module's section.
+
+So a module whose `scene` is its `.mason.yaml` needs nothing more. Set
+`mason` on a module only when a `.py` scene builds it from a Mason file
+(`mason = "gatehouse.mason.yaml"`), and on a variant to put its own file
+in its tab (above). Paths are relative to the style folder, must stay
+inside it, exist and end in a Mason file ending; anything else is an error.
 
 ## Cities
 
@@ -301,9 +330,12 @@ for bp in discover():                 # every scenes/*/style.toml, by (order, sl
 
 `styles_only(bps)` keeps the styles of a `discover()` result and
 `cities(bps, style=None)` its cities (only those built in `style` when given);
-`BuildStyle.is_city` is `kind == 'city'`.
+`BuildStyle.is_city` is `kind == 'city'`. `Group.mason_files` is a module's
+Mason files as *Mason source* reads them (its `mason`, else the Mason files
+among its scenes).
 
 All paths in the loaded objects (`BuildStyle.path`, `BuildStyle.dir`,
-`BuildStyle.readme`, `Scene.path`, `Group.readme`) are relative to the root
+`BuildStyle.readme`, `Scene.path`, `Group.readme`, `Group.mason`,
+`Variant.mason`) are relative to the root
 with `/` separators. `ManifestError.problems` is a list of
 `(file, field, message)`.

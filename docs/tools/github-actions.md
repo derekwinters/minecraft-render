@@ -22,7 +22,7 @@ when a new commit arrives; deploys never cancel each other.
 | Job | Checks |
 |---|---|
 | Unit tests | `python -m unittest discover -s tests` with the docs toolchain installed, so the end-to-end site test runs too |
-| Style manifests | `python -m blockrender.style check` on the repository and on the fixture root |
+| Style manifests | `python -m blockrender.style check` on the repository and on the fixture root, then `python -m blockrender.tools site-check`, the docs site's consistency check ([Site pages](site-pages.md#consistency-check)) |
 | Render smoke test | Calls `render.yml` on the fixture style (`tests/fixtures/styles`) and uploads `fixture-renders` |
 | Render every style | Calls `render.yml` on every real style (about two minutes) and uploads `style-renders`, so a scene or library change that breaks any render fails the PR |
 | Docs build (strict) and site preview | Downloads `style-renders`, builds the real site with `--strict` and uploads it as the `site-preview` artifact (kept 7 days) |

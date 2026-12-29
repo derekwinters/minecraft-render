@@ -192,13 +192,14 @@ def _compile(text, src, folder, more=(), change=()):
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
-    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'gothic tower', 'twin towers'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'gothic tower', 'twin towers', 'workshop hall'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _swaps(_grounds(src, facts, looks, name), facts, looks)
     if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts \
             and 'windmill' not in facts and 'portal hall' not in facts and 'lighthouse' not in facts and 'lava house' not in facts \
             and 'enchanting tower' not in facts and 'keep' not in facts and 'vault workshop' not in facts \
-            and 'animal pens' not in facts and 'gothic tower' not in facts and 'twin towers' not in facts:
+            and 'animal pens' not in facts and 'gothic tower' not in facts and 'twin towers' not in facts \
+            and 'workshop hall' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
@@ -207,7 +208,7 @@ def _compile(text, src, folder, more=(), change=()):
     site.headland = facts['headland'][1] if 'headland' in facts else None
     site.folder = folder                                # for a file another names (twin towers: a tower file)
     house, ground = _house(src, facts, looks, name, site)
-    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'gothic tower', 'twin towers') if w_ in line)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'gothic tower', 'twin towers', 'workshop hall') if w_ in line)
     if site.ground and site.ground.river:               # under a bridge's middle, or the site's
         place_river(src, line['ground'], site, house.box if house.bridge else None)
     if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
@@ -452,6 +453,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         return _pen_yard(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'vault workshop' in got:                         # a workshop over a golem vault (vault_workshop.py)
         return _vault_workshop(src, facts, got, line, theme, themed, name, site, title, fail)
+    if 'workshop hall' in got:                          # a hall and its trade: kilns, a round tower, a stone yard (workshop_hall.py)
+        from .workshop_hall import compile_hall
+        return compile_hall(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'keep' in got:                                   # a keep in set-back tiers (keep.py)
         return _keep(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'gothic tower' in got or 'twin towers' in got:   # a palespire tower, or two and a curtain wall (gothic_tower.py)
