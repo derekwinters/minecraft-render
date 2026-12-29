@@ -3,11 +3,13 @@
 # as asked (mountain/mountain.py, plain Python on the style's terrain generator terrain.py; Mason
 # has no terrain words of that detail yet, USER), then four city concepts on that same mountain
 # (USER: "Make 4 cloud city concepts"), each a module with its own scene, sharing citykit.py, and
-# a comparison sheet. y is world Y; clouds are at y 192 (USER: cloud height); the cities' lowest
+# a comparison sheet; then three variations each of the two concepts picked, Driftholm and
+# Needlecrown (USER: "Driftholm and Needlecrown are cool try a few variations of those"), with a
+# family sheet each. y is world Y; clouds are at y 192 (USER: cloud height); the cities' lowest
 # floors sit at y 232 to 252, well above the summit (y 164); every other size is an ESTIMATE
 # (README.md). Spec: docs/tools/style-manifest.md.
 title = "Cloudreach"
-summary = "A concept for a city at cloud height, way higher than a mountain (working name): a procedural massif 208 x 208 blocks (foot y 40, snowy summit y 164) and four city concepts on it, their lowest floors at y 232 to 252 and spires up to y 309: floating isles, a deck on legs, a chained citadel and a needle grown from the summit."
+summary = "A concept for a city at cloud height, way higher than a mountain (working name): a procedural massif 208 x 208 blocks (foot y 40, snowy summit y 164) and four city concepts on it, their lowest floors at y 232 to 252 and spires up to y 309: floating isles, a deck on legs, a chained citadel and a needle grown from the summit. Then three variations each of Driftholm (Skystair, Atollmere, Rootholm) and Needlecrown (Spiralspire, Forkcrown, Halo), all with lowest floors at y 232 to 236 and tops at most y 316."
 order = 40
 hero = "concepts/cloudreach_concepts_compare.png"
 
@@ -19,6 +21,26 @@ summary = "The four cloud city concepts on the same mountain, from the same came
 scene = "compare.py"
 outputs = [
   { glob = "out/cloudreach_concepts_compare.png", caption = "Driftholm, Highstilt, Tetherfall and Needlecrown side by side: same camera and scale, the cloud layer at y 192 as white puffs" },
+]
+
+# ------------------------------------------------------------------ the two families side by side
+# USER: "Driftholm and Needlecrown are cool try a few variations of those."
+[[render]]
+id = "driftholm-variations"
+title = "Driftholm and three variations compared"
+summary = "The original Driftholm concept beside Skystair, Atollmere and Rootholm, on the same mountain, from the same camera at one scale, with their lowest floors and tops."
+scene = "driftholm_variations.py"
+outputs = [
+  { glob = "out/cloudreach_driftholm_variations.png", caption = "Driftholm, Skystair, Atollmere and Rootholm side by side: same camera and scale, the cloud layer at y 192 as white puffs" },
+]
+
+[[render]]
+id = "needlecrown-variations"
+title = "Needlecrown and three variations compared"
+summary = "The original Needlecrown concept beside Spiralspire, Forkcrown and Halo, on the same mountain, from the same camera at one scale, with their lowest floors and tops."
+scene = "needlecrown_variations.py"
+outputs = [
+  { glob = "out/cloudreach_needlecrown_variations.png", caption = "Needlecrown, Spiralspire, Forkcrown and Halo side by side: same camera and scale, the cloud layer at y 192 as white puffs" },
 ]
 
 # ------------------------------------------------------------------ the mountain
@@ -88,3 +110,79 @@ outputs = [
   { glob = "out/cloudreach_needlecrown_close.png", caption = "The crown city close up (cut at y 190)" },
 ]
 hero = "cloudreach_needlecrown_iso.png"
+
+# ------------------------------------------------------------------ Driftholm variations
+# USER: "Driftholm and Needlecrown are cool try a few variations of those." Each differs in layout
+# and silhouette; every size an ESTIMATE except the cloud height.
+[[module]]
+id = "skystair"
+title = "Driftholm variation A: Skystair, a spiral of isles"
+summary = "Eight floating isles climb a narrowing spiral round the summit, a quarter turn and 10 blocks up each step, from the gate isle with its beacon at y 232 to the top isle at y 302 with a temple spire (top y 316); stair bridges join each isle to the next and the isles shrink as they climb. Rock undersides down to y 211. Driftholm's calcite, quartz, teal roofs and gold."
+scene = "skystair/skystair.py"
+outputs = [
+  { glob = "out/cloudreach_skystair_iso.png", caption = "From the front-left, labelled, with the cloud layer at y 192" },
+  { glob = "out/cloudreach_skystair_front.png", caption = "Front elevation, world Y on the ruler: eight isle floors from y 232 to 302, 10 blocks apart" },
+  { glob = "out/cloudreach_skystair_close.png", caption = "The spiral of isles close up (cut below the lowest rock)" },
+]
+hero = "cloudreach_skystair_iso.png"
+
+[[module]]
+id = "atollmere"
+title = "Driftholm variation B: Atollmere, a citadel in a ring of atolls"
+summary = "A round citadel isle at y 250 with a moat and three waterfalls pouring off its rim, a palace with a gold dome and four minarets (top y 284), inside a ring of eight small atoll isles at y 236 and 240 with sand rims, palms, shrines and houses; ring bridges join the atolls and four spokes reach the citadel. Undersides down to y 210. Warm packed mud, mud bricks, acacia, terracotta and gold."
+scene = "atollmere/atollmere.py"
+outputs = [
+  { glob = "out/cloudreach_atollmere_iso.png", caption = "From the front-left, labelled, with the cloud layer at y 192" },
+  { glob = "out/cloudreach_atollmere_front.png", caption = "Front elevation, world Y on the ruler: the citadel at y 250 over the atoll ring at y 236 and 240" },
+  { glob = "out/cloudreach_atollmere_close.png", caption = "The citadel and atolls close up (cut at y 190)" },
+]
+hero = "cloudreach_atollmere_iso.png"
+
+[[module]]
+id = "rootholm"
+title = "Driftholm variation C: Rootholm, a great isle under a world tree"
+summary = "One great isle at y 252 carries a timber town round a world tree (canopy top y 300); its earth underside trails mangrove root strands and leaves down to y 195. Four small satellite isles (y 232 to 238) hang from its rim on iron and dark oak chains and are reached by lantern stair bridges. Timber, dark oak and green."
+scene = "rootholm/rootholm.py"
+outputs = [
+  { glob = "out/cloudreach_rootholm_iso.png", caption = "From the front-left, labelled, with the cloud layer at y 192" },
+  { glob = "out/cloudreach_rootholm_front.png", caption = "Front elevation, world Y on the ruler: the great isle at y 252, satellites at y 232 to 238, roots to y 195" },
+  { glob = "out/cloudreach_rootholm_close.png", caption = "The great isle and satellites close up (cut below the lowest root)" },
+]
+hero = "cloudreach_rootholm_iso.png"
+
+# ------------------------------------------------------------------ Needlecrown variations
+[[module]]
+id = "spiralspire"
+title = "Needlecrown variation A: Spiralspire, a road up a twisted needle"
+summary = "A twisted, two-lobed needle of the mountain's rock rises from the summit to y 282, wound by a spiral road from a landing just above the summit; balcony houses on corbels line the road from y 235 up, and a crown terrace at y 284 holds a tower with an amethyst spire (top y 311). Stone, stone bricks, purple roofs."
+scene = "spiralspire/spiralspire.py"
+outputs = [
+  { glob = "out/cloudreach_spiralspire_iso.png", caption = "From the front-left, labelled, with the cloud layer at y 192" },
+  { glob = "out/cloudreach_spiralspire_front.png", caption = "Front elevation, world Y on the ruler: the road winding up the needle, the first balcony at y 235, the crown terrace at y 284" },
+  { glob = "out/cloudreach_spiralspire_close.png", caption = "The upper needle close up (cut at y 216)" },
+]
+hero = "cloudreach_spiralspire_iso.png"
+
+[[module]]
+id = "forkcrown"
+title = "Needlecrown variation B: Forkcrown, three crowns on a forked needle"
+summary = "The needle forks at y 202 into three rock prongs, each carrying a crown on a corbel at its own height: a ring of houses round a tower at y 232, a garden with a chapel and cherry trees at y 246, and a spire crown at y 260 (top y 297); bridges join the crowns. Stone bricks, purple roofs, cherry gardens."
+scene = "forkcrown/forkcrown.py"
+outputs = [
+  { glob = "out/cloudreach_forkcrown_iso.png", caption = "From the front-left, labelled, with the cloud layer at y 192" },
+  { glob = "out/cloudreach_forkcrown_front.png", caption = "Front elevation, world Y on the ruler: the fork at y 202 and the crowns at y 232, 246 and 260" },
+  { glob = "out/cloudreach_forkcrown_close.png", caption = "The three crowns close up (cut at y 196)" },
+]
+hero = "cloudreach_forkcrown_iso.png"
+
+[[module]]
+id = "halo"
+title = "Needlecrown variation C: Halo, ring cities round the needle"
+summary = "A slim needle rises from the summit, rock to y 226 and a gold-banded stone brick shaft above, and the city rings it instead of sitting on it: a floating halo of houses 81 blocks across at y 236, held by six spoke bridges and six struts down to the needle at y 204, a cherry garden halo at y 268, and a shrine with a gold spire on the tip (top y 315). Quartz, calcite, gold and purple."
+scene = "halo/halo.py"
+outputs = [
+  { glob = "out/cloudreach_halo_iso.png", caption = "From the front-left, labelled, with the cloud layer at y 192" },
+  { glob = "out/cloudreach_halo_front.png", caption = "Front elevation, world Y on the ruler: the main halo at y 236 on its struts, the upper halo at y 268" },
+  { glob = "out/cloudreach_halo_close.png", caption = "The halos close up (cut at y 202)" },
+]
+hero = "cloudreach_halo_iso.png"

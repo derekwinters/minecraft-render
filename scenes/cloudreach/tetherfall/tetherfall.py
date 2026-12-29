@@ -191,6 +191,11 @@ def build_city(M, t):
     return w, a
 
 
+def city(M, t):
+    """The concept's city World and its lowest floor (for the comparison sheets)."""
+    return build_city(M, t)[0], RING_Y
+
+
 def main():
     M, t = K.load_mountain()
     city, a = build_city(M, t)

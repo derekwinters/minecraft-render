@@ -176,6 +176,11 @@ def build_city():
     return w, cells, low, a
 
 
+def city(M, t):
+    """The concept's city World and its lowest floor (for the comparison sheets)."""
+    return build_city()[0], min(v[3] for v in ISLES.values())
+
+
 def main():
     M, t = K.load_mountain()
     city, cells, low, a = build_city()

@@ -7,7 +7,10 @@ mountain, "maybe on a mountain but still way higher than the mountain"
 The first step, as asked, was the mountain alone, before any building. Then,
 as asked ("Make 4 cloud city concepts"), four city concepts stand on that
 same, unchanged mountain, each answering a different question: how does the
-city relate to the peak? Everything is plain Python with `blockrender`, not
+city relate to the peak? Driftholm and Needlecrown were picked ("Driftholm
+and Needlecrown are cool try a few variations of those"), so each has three
+variations that change its layout and silhouette, not just its palette.
+Everything is plain Python with `blockrender`, not
 Mason, because Mason has no terrain words of that detail yet.
 
 On `main` the style holds:
@@ -18,6 +21,12 @@ On `main` the style holds:
   `citykit.py`: `driftholm/`, `highstilt/`, `tetherfall/`, `needlecrown/`.
 - **The comparison sheet** (`compare.py`): the four side by side from the
   same camera at one scale.
+- **Six variations**, one module each: Driftholm's `skystair/`,
+  `atollmere/` and `rootholm/`; Needlecrown's `spiralspire/`, `forkcrown/`
+  and `halo/`.
+- **Two family sheets** (`driftholm_variations.py`,
+  `needlecrown_variations.py`): each original beside its three variations,
+  same camera and scale.
 
 ## The four concepts
 
@@ -43,6 +52,26 @@ summit, the cloud layer and the city floors, and a close-up of the city
 alone (cut a little below it). `compare.py` writes
 `out/cloudreach_concepts_compare.png` (tiles in `out/_cloudreach_compare/`).
 
+## The variations
+
+| Family | Variation | Idea | Lowest city floor | Top | Materials |
+|---|---|---|---|---|---|
+| Driftholm | **A. Skystair** | Eight isles climb a narrowing spiral round the summit, a quarter turn and 10 blocks up each step, joined by stair bridges | y 232 (gate isle; top isle 302) | y 316 (temple spire) | Driftholm's calcite, quartz, teal roofs, gold |
+| Driftholm | **B. Atollmere** | A citadel isle with a moat and three waterfalls inside a ring of eight small atoll isles, ring bridges and four spokes | y 236 (atolls 236 and 240; citadel 250) | y 284 (minarets) | packed mud, mud bricks, acacia, terracotta, gold |
+| Driftholm | **C. Rootholm** | One great isle with a world tree and a timber town, root strands hanging to y 195; four satellites hung on chains from its rim | y 232 (satellites 232 to 238; great isle 252) | y 300 (tree canopy) | timber, dark oak, mangrove roots, iron chains, leaves |
+| Needlecrown | **A. Spiralspire** | A twisted two-lobed needle wound by a spiral road, balcony houses along it, a crown terrace on top | y 235 (first balcony; crown terrace 284) | y 311 (amethyst spire) | the mountain's rock, stone bricks, purple roofs |
+| Needlecrown | **B. Forkcrown** | The needle forks at y 202 into three prongs, each with a crown at its own height, joined by bridges | y 232 (houses; garden 246, spire crown 260) | y 297 (spire) | stone bricks, purple roofs, cherry gardens |
+| Needlecrown | **C. Halo** | A slim needle ringed by a floating halo of houses 81 across, on six spokes and six struts, a garden halo above, a shrine on the tip | y 236 (main halo; upper halo 268) | y 315 (gold spire) | quartz, calcite, gold, purple glass |
+
+Each variation writes the same three views as a concept,
+`out/cloudreach_<variation>_{iso,front,close}.png`, titled "Driftholm
+variation" or "Needlecrown variation". The family sheets are
+`out/cloudreach_driftholm_variations.png` and
+`out/cloudreach_needlecrown_variations.png` (tiles in
+`out/_cloudreach_driftholm_variations/` and
+`out/_cloudreach_needlecrown_variations/`). Every module has a `city(M, t)`
+function returning its city World and lowest floor, which the sheets use.
+
 ### Shared builders (`citykit.py`)
 
 Style code, not library: `load_mountain()` (the Terrain from
@@ -52,7 +81,11 @@ inverted craggy cone with stalactites), `deck` and `stepped_underside`,
 `house` with a `hip_roof`, `tower`, `cylinder`, `cone`, `dome`, `grove`,
 `bridge`, `leg` and `chain_line` (thick 3D lines), `helix_stair`, `clouds`,
 `place_lots`, `front_point` (a label anchor the front-left camera can see)
-and `render_concept` (the three views of a concept).
+`render_concept` (the three views of a concept or variation), and for the
+variations `annulus`, `solid_of_revolution` (needles and corbels),
+`rock_pick` and `from_peak` (rock grown out of the peak without overhangs),
+`spiral_road`, `waterfall`, `drape`, `rim_toward`, `load_concept` and
+`compare_sheet` (the side-by-side sheets).
 
 ## Heights
 
@@ -60,8 +93,8 @@ The scenes use world Y as y, so every ruler and label reads as in the game.
 
 | What | World Y | Source |
 |---|---|---|
-| Tallest spire (Needlecrown) | 309 | estimate |
-| City band of the concepts | about 230 to 310 | estimate (from "way higher than the mountain") |
+| Tallest spire (Skystair) | 316 | estimate |
+| City band of the concepts and variations | about 230 to 316 | estimate (from "way higher than the mountain") |
 | Cloud layer | 192 | stated by the user ("cloud height") |
 | Summit | 164 | estimate |
 | Snow line | about 116 to 126 | estimate |
@@ -106,6 +139,9 @@ Render with
 python -m blockrender scenes/cloudreach/mountain/mountain.py
 python -m blockrender scenes/cloudreach/driftholm/driftholm.py    # and highstilt, tetherfall, needlecrown
 python -m blockrender scenes/cloudreach/compare.py
+python -m blockrender scenes/cloudreach/halo/halo.py              # and the other variations
+python -m blockrender scenes/cloudreach/driftholm_variations.py
+python -m blockrender scenes/cloudreach/needlecrown_variations.py
 ```
 
 or the whole style with `python -m blockrender.tools render --style cloudreach`.

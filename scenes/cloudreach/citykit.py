@@ -531,7 +531,7 @@ def cloud_keep(t, clear=34):
 
 
 def render_concept(slug, name, t, city, iso_labels, front_labels, close_labels, close_clip,
-                   levels, tagline, close_note=None, seed=3):
+                   levels, tagline, close_note=None, seed=3, heading='concept'):
     """Write out/cloudreach_<slug>_{iso,front,close}.png for one concept.
 
     levels: [(y, text)] dashed guides on the front elevation (the city's
@@ -547,18 +547,18 @@ def render_concept(slug, name, t, city, iso_labels, front_labels, close_labels, 
     sx, sy, sz = summit_point(t)
     out = f'out/cloudreach_{slug}'
     render(sky, iso('front-left'), f'{out}_iso.png',
-           title=f'Cloudreach concept: {name}, from the front-left',
+           title=f'Cloudreach {heading}: {name}, from the front-left',
            note=f'{tagline} White puffs: the cloud layer at y {CLOUD_Y}.',
            labels=iso_labels, min_long_side=2800, refine=True)
     size = t.y.shape[0]
     guides = [((0, CLOUD_Y, -1), (size, CLOUD_Y, -1)), ((0, sy + 1, -1), (size, sy + 1, -1))]
     guides += [((0, y, -1), (size, y, -1)) for y, _ in levels]
     render(sky, ortho('front'), f'{out}_front.png', ruler=True, ruler_vtitle='world Y',
-           title=f'Cloudreach concept: {name}, front elevation, world Y on the ruler',
+           title=f'Cloudreach {heading}: {name}, front elevation, world Y on the ruler',
            note='Dashed: the summit, the cloud layer and the city levels.',
            labels=front_labels, guides=guides, min_long_side=2400)
     render(full, iso('front-left'), f'{out}_close.png', clip=close_clip,
-           title=f'Cloudreach concept: {name}, the city close up',
+           title=f'Cloudreach {heading}: {name}, the city close up',
            note=close_note, labels=close_labels, min_long_side=2600, refine=True)
     print(f'{name}: {len(city.blocks)} city blocks, top y {top}, rendered in {time.time() - t0:.1f} s')
     return full
@@ -570,3 +570,189 @@ def front_point(world, pred):
     front-left iso can see."""
     x, y, z = min((p for p in world.blocks if pred(*p)), key=lambda p: (p[0] + p[2], -p[1]))
     return (x, y + 0.5, z + 0.5)
+
+
+# ------------------------------------------------------------------ more shapes (the variations)
+def annulus(cx, cz, r_in, r_out):
+    """Cells of a ring footprint between two radii."""
+    return disc(cx, cz, r_out) - disc(cx, cz, r_in)
+
+
+def solid_of_revolution(cx, cz, y0, y1, radius_at, rmax):
+    """Cells (x, y, z) inside radius_at(y, angle) round (cx, cz), y0..y1 (a needle,
+    a corbel, a twisted spire)."""
+    out = set()
+    for y in range(y0, y1 + 1):
+        for x in range(cx - rmax, cx + rmax + 1):
+            for z in range(cz - rmax, cz + rmax + 1):
+                dx, dz = x - cx, z - cz
+                r = radius_at(y, math.atan2(dz, dx))
+                if r > 0 and math.hypot(dx, dz) <= r + 0.5:
+                    out.add((x, y, z))
+    return out
+
+
+def rock_pick(rocks=('stone', 'andesite', 'stone', 'deepslate')):
+    """Block chooser for rock: the mountain's 4-block bands, slightly wavy."""
+    def pick(x, y, z):
+        wob = int(2 * math.sin(x * 0.4 + z * 0.23))
+        return rocks[((y + wob) // 4) % len(rocks)]
+    return pick
+
+
+def from_peak(t, hang=4, summit_y=None):
+    """Filter for a solid grown out of the peak: above the ground, and below the
+    summit at most `hang` blocks above the ground under it (no overhangs)."""
+    sy = summit_y if summit_y is not None else int(t.y.max())
+
+    def keep(x, y, z):
+        if not (0 <= x < t.y.shape[1] and 0 <= z < t.y.shape[0]):
+            return True
+        g = ground(t, x, z)
+        return y >= g and (y >= sy or y <= g + hang)
+    return keep
+
+
+def spiral_road(w, cx, cz, y0, y1, r_in, width, turn, block, rail=None, start=0.0):
+    """A ramp of slabs winding round (cx, cz) from y0 to y1, its inner edge at
+    r_in, `width` blocks wide, rising `turn` blocks per full turn, with an
+    optional rail on its outer edge. Returns the list of (x, y, z) centre-line points."""
+    pts = []
+    rmid = r_in + width / 2
+    steps = int((y1 - y0) / turn * 2 * math.pi * (r_in + width) * 1.6) + 1
+    for i in range(steps + 1):
+        s = i / steps
+        th = start + 2 * math.pi * (y1 - y0) / turn * s
+        hy = y0 + (y1 - y0) * s
+        yy, half = int(hy), ('top' if hy - int(hy) >= 0.5 else 'bottom')
+        for k in range(width + 1):
+            r = r_in + k
+            x = int(round(cx + r * math.cos(th)))
+            z = int(round(cz + r * math.sin(th)))
+            if w.get(x, yy, z) is None or w.get(x, yy, z).name == block:
+                w.put(x, yy, z, block, half=half)
+        if rail:
+            x = int(round(cx + (r_in + width + 1) * math.cos(th)))
+            z = int(round(cz + (r_in + width + 1) * math.sin(th)))
+            if w.get(x, yy + 1, z) is None:
+                w.put(x, yy + 1, z, rail)
+        pts.append((cx + rmid * math.cos(th), hy, cz + rmid * math.sin(th)))
+    return pts
+
+
+def waterfall(w, x, z, y_top, length, width=2, dx=1, dz=0):
+    """A falling sheet of water from y_top down `length` blocks, `width` wide
+    along (dx, dz)."""
+    for k in range(width):
+        for yy in range(y_top - length, y_top + 1):
+            w.put(x + dx * k, yy, z + dz * k, 'water')
+
+
+def drape(w, cells, floor_y, seed, share, lo, hi, block):
+    """Hang columns of `block` (leaves, roots) down the outside of a footprint's
+    rim: on `share` of the rim cells, in the cell just outside, lo..hi long."""
+    for x, z in sorted(perimeter(cells)):
+        if rnd(seed, x, z) >= share:
+            continue
+        for dx, dz in N4:
+            o = (x + dx, z + dz)
+            if o not in cells:
+                n = lo + int(rnd(seed, z, x) * (hi - lo + 1))
+                for yy in range(floor_y - 1 - n, floor_y - 1):
+                    if w.get(o[0], yy, o[1]) is None:
+                        w.put(o[0], yy, o[1], block)
+                break
+
+
+# ------------------------------------------------------------------ comparison sheets
+def wrap_text(d, text, f, width):
+    """Split text into lines no wider than width px."""
+    lines, cur = [], ''
+    for word in text.split():
+        trial = f'{cur} {word}'.strip()
+        if cur and d.textlength(trial, font=f) > width:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = trial
+    return lines + [cur]
+
+
+SHEET_SCALE = 3.4        # px per block on every comparison sheet (ESTIMATE, view only)
+
+
+def compare_sheet(t, entries, out, tiles_dir, title, footer):
+    """Render each (slug, name, idea, city World, lowest floor) on the mountain
+    from one camera at one scale, align the tiles on the mountain's front
+    corner, and lay them out in a row with names, ideas and heights."""
+    from PIL import Image, ImageChops, ImageDraw
+    from blockrender import render, iso
+    from blockrender.render import BG, INK, font
+    os.makedirs(tiles_dir, exist_ok=True)
+    sx, sy, sz = summit_point(t)
+    tiles = []
+    for slug, name, idea, city, low in entries:
+        w = copy(t.world)
+        w.blocks.update(city.blocks)
+        top = check_limits(w)
+        clouds(w, CLOUD_Y, 3, CLOUD_PUFFS, t.y.shape[0], cloud_keep(t))
+        path = f'{tiles_dir}/{slug}.png'
+        anchor = []                 # the canvas pixel of the mountain's front corner
+        render(w, iso('front-left'), path, scale=SHEET_SCALE,
+               overlay=lambda canvas, to_canvas: anchor.append(to_canvas((0, 0, 0))))
+        tiles.append((Image.open(path).convert('RGB'), name, idea, low, top, anchor[0]))
+        print(f'{name}: lowest floor y {low}, top y {top}')
+    pad, title_h, gap, margin, head = 30, 200, 30, 44, 120
+    rel = []
+    for im, *_, (ax, ay) in tiles:
+        b = ImageChops.difference(im, Image.new('RGB', im.size, BG)).getbbox()
+        rel.append((b[0] - ax, b[1] - ay, b[2] - ax, b[3] - ay))
+    bx0 = int(min(r[0] for r in rel)) - pad
+    by0 = int(min(r[1] for r in rel)) - pad
+    bx1 = int(max(r[2] for r in rel)) + pad
+    by1 = int(max(r[3] for r in rel)) + pad
+    crops = []
+    for im, *_, (ax, ay) in tiles:
+        c = Image.new('RGB', (bx1 - bx0, by1 - by0), BG)
+        c.paste(im, (-(bx0 + int(round(ax))), -(by0 + int(round(ay)))))
+        crops.append(c)
+    tw, th = crops[0].size
+    W = 2 * margin + len(crops) * tw + (len(crops) - 1) * gap
+    H = 2 * margin + head + title_h + th + 50
+    sheet = Image.new('RGB', (W, H), BG)
+    d = ImageDraw.Draw(sheet)
+    d.text((margin, margin), title, font=font(52), fill=INK)
+    d.text((margin, margin + 66),
+           f'Same camera and scale for all. Summit y {sy}, cloud layer y {CLOUD_Y} (white puffs), '
+           f'build limit y {WORLD_TOP_Y + 1}.', font=font(30), fill=INK)
+    for i, (crop, (_, name, idea, low, top, _a)) in enumerate(zip(crops, tiles)):
+        x = margin + i * (tw + gap)
+        y = margin + head
+        d.rounded_rectangle((x - 6, y - 6, x + tw + 6, y + title_h + th + 6), 14,
+                            fill=BG, outline=(200, 196, 188), width=2)
+        d.text((x + 16, y + 12), name, font=font(44), fill=INK)
+        for k, line in enumerate(wrap_text(d, idea, font(24), tw - 32)):
+            d.text((x + 16, y + 70 + 30 * k), line, font=font(24), fill=INK)
+        d.text((x + 16, y + 140), f'Lowest city floor y {low} ({low - sy} above the summit), top y {top}',
+               font=font(26), fill=INK)
+        sheet.paste(crop, (x, y + title_h))
+    d.text((margin, H - margin - 30), footer, font=font(24), fill=INK)
+    sheet.save(out)
+    print(f'wrote {out}  {W}x{H}')
+
+
+def load_concept(name):
+    """Import scenes/cloudreach/<name>/<name>.py as a module (it renders nothing on import)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(f'cloudreach_{name}', os.path.join(HERE, name, f'{name}.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def rim_toward(a, ra, b, inset=2):
+    """The cell on the rim of a round footprint at a (x, z), radius ra, facing
+    point b, `inset` blocks in (a bridge's end)."""
+    (ax, az), (bx, bz) = a, b
+    d = math.hypot(bx - ax, bz - az)
+    return (int(round(ax + (bx - ax) * (ra - inset) / d)), int(round(az + (bz - az) * (ra - inset) / d)))
