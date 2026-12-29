@@ -507,7 +507,9 @@ def partition_labels(b, storeys=None):
 def cut_views(b, s, title, only):
     """The sidecar's own cuts ([cuts.<name>]): each its camera and clip,
     the furniture and the yard's things inside the clip labelled, and the
-    sidecar's labels for it. Not in the standard set (ask for each by name)."""
+    sidecar's labels for it. Not in the standard set (ask for each by name).
+    `as_written = true`: only the sidecar's labels for it, word for word and on
+    the sides they name (no captions, no crowd tidying)."""
     out = []
     for name, cut in sorted(s.cuts.items()):
         kind, corner = cut['camera'].split()
@@ -534,11 +536,12 @@ def cut_views(b, s, title, only):
             opts['guides'] = [tuple(tuple(p) for p in g) for g in cut['guides']]
         if cut.get('style'):                          # the look: {ao = 0.3, sky = 0.7, ...} (render.Style)
             opts['style'] = Style(**cut['style'])
-        if cut.get('as_written'):                     # the labels as the sidecar writes them: text and side
+        head = f"{title}: {cut.get('title', name.replace('_', ' '))}"
+        if cut.get('as_written'):                     # only the sidecar's labels, word for word, on their sides
             opts['as_written'] = True
-        out.append(View(name, (kind, corner), f"{title}: {cut.get('title', name.replace('_', ' '))}",
-                        only(labs, name, own=True) if cut.get('as_written') else
-                        ordered(only(labs, name, own=True), (kind, corner)), opts,
+            out.append(View(name, (kind, corner), head, extra_labels(s, name), opts, standard=False, by_name=True))
+            continue
+        out.append(View(name, (kind, corner), head, ordered(only(labs, name, own=True), (kind, corner)), opts,
                         standard=False, by_name=True))
     return out
 

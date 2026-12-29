@@ -126,7 +126,7 @@ class Settings:
     labels: list = field(default_factory=list)   # extra labels: {text, at, side, views}
     compare: dict | None = None # {python: 'file.py:function' or mason: 'other.mason', label, mine, title, camera, gap, underground}
     files: dict = field(default_factory=dict)   # {view: output stem}: out/<stem>.png in place of out/<name>_<view>.png
-    cuts: dict = field(default_factory=dict)    # {view: {camera, clip, away, walls_away, title, labels}}: views of the file's own
+    cuts: dict = field(default_factory=dict)    # {view: {camera, clip, away, walls_away, title, labels, as_written}}: views of the file's own
     sheets: dict = field(default_factory=dict)  # {view: {views, title, captions}}: views side by side in one picture
     placement: dict = field(default_factory=dict)   # {offset: [x, y, z], rotate: 0..3, mirror_x, note, earth, ground, box, cut}
     sidecars: list = field(default_factory=list)    # the TOML files read, nearest last

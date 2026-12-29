@@ -22,7 +22,7 @@ On `main` the style holds these modules:
   (`castle/tower.mason.yaml`, the file the castle builds its two towers from).
 - **Tower hall** (`tower_hall/`): a one-storey stone hall with a gently
   pitched deepslate brick gable and a slender 2-storey corner tower, written
-  in Mason (`tower_hall/tower_hall.mason`) with only the words Mason has so
+  in Mason's YAML form (`tower_hall/tower_hall.mason.yaml`) with only the words Mason has so
   far. First designed as a store (netherite upgrades, netherrack,
   cobblestone and dirt, and copper), it can serve as a workshop, guild hall
   and so on. See `tower_hall/README.md` for what Mason can't say yet.
@@ -49,7 +49,7 @@ Render and export with
 
 ```
 python -m blockrender.mason build scenes/palespire/castle/
-python -m blockrender scenes/palespire/tower_hall/tower_hall_mason.py
+python -m blockrender.mason build scenes/palespire/tower_hall/tower_hall.mason.yaml
 python -m blockrender scenes/palespire/workshops/workshops_renders.py
 python -m blockrender scenes/palespire/workshops/workshops_export.py
 ```

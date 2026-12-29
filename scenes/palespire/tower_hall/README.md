@@ -1,8 +1,8 @@
 # Palespire tower hall (Mason)
 
 A one-storey stone hall with a slender corner tower, written in **Mason**,
-the repo's text building language (`docs/tools/mason.md`), as a test of the
-language. It can serve as a shop, workshop, guild hall or anything else a
+the repo's text building language (`docs/tools/mason.md`), in its YAML form,
+as a test of the language. It can serve as a shop, workshop, guild hall or anything else a
 hall with a tower suits.
 
 It was first designed as a store selling netherite upgrades, netherrack,
@@ -18,21 +18,22 @@ details wait for Mason to grow (see "What Mason can't say yet").
 
 | File | What it is |
 |---|---|
-| `tower_hall.mason` | the tower hall: nine lines of Mason, each with its source |
+| `tower_hall.mason.yaml` | the tower hall: nine Mason keys, each with its source; the only source of the build |
+| `tower_hall.mason.toml` | its pictures and 3D files: the views, each view's labels, the export's placement |
 | `../palespire.theme` | the Palespire theme: which block each part is made of (from `roles.py`) |
-| `tower_hall_mason.py` | the renders and the 3D export |
-| `../../../tests/test_palespire_tower_hall.py` | the 7 x 9 one-storey hall with 5 rows of air (no ceiling), the Palespire blocks with the roof not steep, the 2-storey tower with its walls above the ridge |
+| `../../../tests/test_palespire_tower_hall.py` | every block as the build has it, the 7 x 9 one-storey hall with 5 rows of air (no ceiling), the Palespire blocks with the roof not steep, the 2-storey tower with its walls above the ridge, the pictures' names and labels |
 
 ```
-python -m blockrender scenes/palespire/tower_hall/tower_hall_mason.py
+python -m blockrender.mason build scenes/palespire/tower_hall/tower_hall.mason.yaml
 ```
 
 writes `out/palespire_tower_hall_iso.png` (front-left), `_iso_back.png`
 (back-right), `_front.png` and `_side.png` (elevations with rulers) and
 `_section.png` (front and left walls cut away), each label quoting the line
-of `tower_hall.mason` it shows, the way the Mason farmhouse cottage is rendered;
-and `out/palespire_tower_hall_3d/` (`.litematic`, `.nbt`, the browser viewer and
-the placement note).
+of the file it shows (the sidecar's labels, word for word); and
+`out/palespire_tower_hall_3d/` (`.litematic`, `.nbt`, the browser viewer and
+the placement note). Each view keeps 4 blocks of the plot round the hall
+(x 0 to 14), so the hall fills the picture.
 
 ## What Mason covers
 
@@ -99,7 +100,7 @@ the build. The floor is level with the grass (floor blocks at y -1), the
 walls start at y 0. Overall 9 x 14 x 11 blocks (wide x tall x deep) with
 the roof's overhang; 379 blocks without the plot.
 
-| Line (tower_hall.mason) | Value | Source |
+| Key (tower_hall.mason.yaml) | Value | Source |
 |---|---|---|
 | goods (as a store) | netherite upgrades, netherrack, cobblestone and dirt, copper; room for later goods | USER |
 | `site` | 1 x 1 chunk (16 x 16), the smallest plot | ESTIMATE |
@@ -119,7 +120,7 @@ the roof's overhang; 379 blocks without the plot.
 
 - Named the **tower hall**, since the building could be many
   things besides a store: the module was `store` (`store/store.mason`,
-  `out/palespire_store_*`) and is now `tower-hall` (`tower_hall/tower_hall.mason`,
+  `out/palespire_store_*`) and is now `tower-hall` (`tower_hall/`,
   `out/palespire_tower_hall_*`). The build is unchanged; the store is its
   first intended use.
 - The hand-written Python store (stair tower, arches, turrets, spires, six
@@ -160,3 +161,7 @@ the roof's overhang; 379 blocks without the plot.
   whole wall, and Palespire weathers only low down.
 - The theme is Palespire's own (`scenes/palespire/palespire.theme`); nothing
   is read from greymantle.
+- Written in Mason's YAML form (`tower_hall.mason.yaml`), the only source,
+  like the greymantle buildings. Each picture is a sidecar cut with
+  `as_written = true`, so its labels quote the file's lines word for word
+  with the hall's measures, rather than Mason's short captions.
