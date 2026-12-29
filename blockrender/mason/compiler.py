@@ -192,13 +192,13 @@ def _compile(text, src, folder, more=(), change=()):
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
-    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _swaps(_grounds(src, facts, looks, name), facts, looks)
     if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts \
             and 'windmill' not in facts and 'portal hall' not in facts and 'lighthouse' not in facts and 'lava house' not in facts \
             and 'enchanting tower' not in facts and 'keep' not in facts and 'vault workshop' not in facts \
-            and 'animal pens' not in facts:
+            and 'animal pens' not in facts and 'hut' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
@@ -206,7 +206,7 @@ def _compile(text, src, folder, more=(), change=()):
     site.ground = facts['ground'][1] if 'ground' in facts else None
     site.headland = facts['headland'][1] if 'headland' in facts else None
     house, ground = _house(src, facts, looks, name, site)
-    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens') if w_ in line)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut') if w_ in line)
     if site.ground and site.ground.river:               # under a bridge's middle, or the site's
         place_river(src, line['ground'], site, house.box if house.bridge else None)
     if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
@@ -449,6 +449,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         return _lava_house(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'animal pens' in got:                               # animal pens behind a gated fence (animal_pens.py)
         return _pen_yard(src, facts, got, line, theme, themed, name, site, title, fail)
+    if 'hut' in got:                                    # a timber hut over a storage cellar (hut.py)
+        return _hut(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'vault workshop' in got:                         # a workshop over a golem vault (vault_workshop.py)
         return _vault_workshop(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'keep' in got:                                   # a keep in set-back tiers (keep.py)
@@ -1268,6 +1270,68 @@ def _vault_workshop(src, facts, got, line, theme, themed, name, site, title, fai
               themed=themed, title=title, at=at, furniture=things)
     b.vault_workshop = cells
     return b, ground
+
+
+def _hut(src, facts, got, line, theme, themed, name, site, title, fail):
+    """Build a timber hut (hut.py), its log yard and yard things, over a
+    storage cellar (storage_cellar.py): its box is the hut's, placed as a
+    box is -> (its Build, the site's ground blocks)."""
+    from . import hut as HT
+    from . import storage_cellar as SC
+    from .enchanting_tower import furnish
+    k = got['hut']
+    for word in got:
+        if word not in HT.WORDS and not word.startswith(('furniture ', 'copper chest ', 'chest run ')) \
+                and _one(word) not in YARD_WORDS:
+            fail(word, f"a hut has no {word} so far: it has {', '.join(HT.WORDS[5:])}")
+    coppers = [got[kk] for kk in got if kk == 'copper chest' or kk.startswith('copper chest ')]
+    runs = [got[kk] for kk in got if kk == 'chest run' or kk.startswith('chest run ')]
+    if (runs or coppers) and 'storage cellar' not in got:
+        fail('chest run' if runs else 'copper chest', "chest runs and copper chests are a storage cellar's: add a "
+                                                      "'storage cellar:' line")
+    for r in runs:
+        if not 1 <= r.copper <= len(coppers):
+            fail('chest run', f'a chest run is sorted by one of the {len(coppers)} copper chests')
+    box = Box(k.wide, k.deep, k.tall + 1)
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
+    box.walls, box.foot, _ = (t_ or '' if s_ is None else s_ for s_, t_ in zip(said, theme['walls']))
+    box.weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
+    at = got.get('at')
+    if isinstance(at, (str, Against, OnLot)):
+        fail('at', "a hut stands on its own: say where, like 'at: 5 from left, 5 from front'")
+    check_box_fits(site, box, lambda _, msg: fail('hut', msg.replace('the box', 'the hut')))
+    place_house(site, box, None, at)
+    check_box_on_site(src, line.get('at', line['hut']), site, box)
+    w = World()
+    yard = got.get('yard')
+    lay_ground(w, site, box, 0)
+    if yard:
+        build_yard_ground(w, site, yard)
+    glass = theme.get('windows') or 'glass_pane'
+    glass = glass[0] if isinstance(glass, tuple) else glass
+    door = theme.get('door') or 'dark_oak_door'
+    door = door if door.endswith('_door') else door + '_door'
+    roles = dict(wall=box.walls, base=box.foot or box.walls, floor=k.floor, roof=k.roof,
+                 roof_stairs=k.roof.removesuffix('_planks') + '_stairs', beam=k.beam, lintel=k.lintel,
+                 glass=glass, door=door, torch='torch', lantern='lantern',
+                 ground=yard.ground if yard else 'grass_block')
+    cellar = None
+    if 'storage cellar' in got:                         # dug first: the hut's floor is its ceiling
+        cellar = SC.build(w, got['storage cellar'], runs, coppers, site.width, site.depth)
+    cells = HT.build(w, box, k, roles, site.width, site.depth, yard.lane if yard else 0, got.get('log yard'),
+                     got.get('log stacks'), got.get('hand cart'), got.get('sawbuck'), cellar)
+    things = [(kk, got[kk]) for kk in got if kk == 'furniture' or kk.startswith('furniture ')]
+    furnish(w, things, [0], (box.x0 + 1, box.z0 + 1), fail)
+    if box.weathered:
+        from .walls import weather
+        for (x, y, z), blk in list(w.items()):
+            if y >= 0 and blk.name in (box.walls, box.foot):
+                weather(w, x, y, z, blk.name)
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
+              themed=themed, title=title, at=at, furniture=things)
+    b.hut = cells
+    return b, {}
 
 
 def _enchanting_tower(src, facts, got, line, theme, themed, name, site, title, fail):
