@@ -396,7 +396,7 @@ corner towers x/z 20..27 and 68..75. Details, renders and checks:
 | Corner towers FL / FR / BR / BL (8 x 8, local -2..5, 2 storeys, deck 21, ground door 1 wide in the inner corner) | x 20..27 / 68..75, z 20..27 / 68..75 | 9 | light / dark / light / dark | own plinth |
 | Gatehouse | x 41..53, z 19..27 (inner 2 rows z 26..27 on the gate plot), passage x 46..48 | 9 | light | plinth |
 | Workshop module (front-left + middle-left): workshop over material vault U (`FRONT_LEFT = 'workshop'`, `WORKSHOP_KEY = 'ore'`), turned so its door (x 39, z 34..35) faces +x onto the lane by the gate court; garden and well | workshop x 26..39, z 28..41 (x 38..39 in its border); vault x 26..41, z 27..42 to g-9; garden x 26..33, z 44..53; well x 35..37, z 45..47 | 9 | dark | pad, vault cut in |
-| Gate court (front-middle): path from the passage to the lane, stores, lanterns, hitching rail | usable x 42..53, z 26..37 | 9 | - | pad |
+| Gate court (front-middle, `gate_court.mason.yaml`, written in Mason): path from the passage to the lane, fountain basin, stores, lanterns, hitching rail | usable x 42..53, z 26..37 | 9 | - | pad |
 | Tall tower house (centre, door -z) | x 44..51, z 43..52 | 9 | light | pad (crown cut to 9) |
 | Stable module (front-right + middle-right): stable `'abut'` the right curtain + horse run | stable x 62..69, z 28..53 (eave x 61); run x 59..61, fence x 58, gates z 32..33 and 47..48 | 9 | - | own `kit.foundation` |
 | Enchanting module (back-left + back-middle): option J turned to face +x + forecourt | octagon x 30..42, z 57..69 (z 57 in its border); lantern posts x 43; forecourt x 44..53 | 9 | own accents | pad |

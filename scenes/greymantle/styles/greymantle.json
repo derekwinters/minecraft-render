@@ -290,17 +290,6 @@
         }
       }
     },
-    "court": {
-      "default": "gate_court",
-      "options": {
-        "gate_court": {
-          "posts": {"value": [[3, 5], [12, 5], [3, 12], [12, 12]], "source": "ESTIMATE", "note": "lantern posts, symmetric about the gate (v2)"},
-          "stores": {"value": [[2, 8, ["Bh", "hb", "B."]], [12, 8, ["bB", "hH"]]], "source": "ESTIMATE", "note": "yard stores: h hay, H hay x 2, b barrel, B barrel x 2"},
-          "rail": {"value": [[3, 13], [4, 13], [5, 13]], "source": "ESTIMATE", "note": "hitching rail"},
-          "route": {"value": [6, 4, 4, 12], "source": "DERIVED", "note": "x 6..9 = the 4-wide passage, from behind the gatehouse (local z 4) to the lane (z 12)"}
-        }
-      }
-    },
     "tower": {
       "default": "enchanting_bell_tower",
       "options": {

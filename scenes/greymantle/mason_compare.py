@@ -82,15 +82,3 @@ def path():
     _path('path')
     import path as P
     return _grassed(_cut(P.build('finished')[0], PATH_SHIFT, PATH_SITE), *PATH_SITE)
-
-
-def gate_court():
-    """The gate court's fountain variant (court_gate.py, as ward 1 builds it on its plot,
-    with the ward's pad: its grass, gravel lane and dirt route), in the plot's frame,
-    the walking level at y 0."""
-    _path()
-    from castlekit import Ward
-    wd = Ward(WARD)
-    w, _, _, _ = wd.build(ids=['court'], pads=True)
-    x0, _, z0, _ = wd.module_box('court')
-    return _cut(w, (-x0, -wd.g, -z0), (PLOT, PLOT))

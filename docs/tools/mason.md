@@ -3220,6 +3220,25 @@ dock slips: {count: 4, wide: 3, fingers: 2, long: 9, boats in: [1, 3], boats: 5}
 boathouse: {wide: 9, deep: 7, at: {x: 6, z: 18}, stone rows: 3, timber rows: 2, door: 3, loading bay: {from: 3, to: 5}}
 ```
 
+## Toward greymantle: the gate court
+
+The gate court module is written in Mason:
+`scenes/greymantle/gate_court.mason.yaml`, a yard on its own (see
+[Words](#words)): grass with a gravel lane, the main route 4 wide in dirt
+path from z 4 to 15, lantern posts on both sides, the 4 x 4 basin of stone
+bricks with a polished diorite coping on a stone floor, the stores laid cell
+by cell with `rows`, and the oak fence hitching rail as a `blocks:` line.
+Its pictures keep the module's names (`gate_court_iso`, `gate_court_front`),
+its 3D files go in `out/court_spec_3d/`, and ward 1 stamps the same file on
+its plot.
+
+```
+paths: {wide: 4, block: dirt path, routes: [{back: {left: 6, from: 4, to: 15}}]}
+fountain: {wide: 4, deep: 4, left: 10, front: 6, block: stone bricks, coping: polished diorite, floor: stone}
+stores:
+  - {left: 2, front: 8, rows: [b2 h, h b, b2 -]}
+```
+
 ## Seeing a file
 
 One command builds everything for a Mason file, or for every Mason file

@@ -18,6 +18,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 GREY = os.path.join(os.path.dirname(HERE), 'greymantle')   # the greymantle style: kits and data
 sys.path.insert(0, GREY)
+sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
 from blockrender import render, iso, ortho, Style      # noqa: E402
@@ -25,6 +26,7 @@ from castlekit import Ward                             # noqa: E402
 from castlekit import handed as H                      # noqa: E402
 from castlekit.handed import L                         # noqa: E402  label points mirrored
 from ward_scene import centre, top, plots, _box   # noqa: E402  greymantle helpers
+import ward_plan_top as WP                             # noqa: E402  the court's basin
 
 OUT = 'out'
 WARD = 'v10_ward'
@@ -64,7 +66,7 @@ def main():
         return centre(_box(own[bid]), g + up * (top(own, bid) - g))
 
     # -------------------------------------------------- whole ward from the gate side
-    fx0, fx1, fz0, fz1 = infos['court']['fountain']                     # court frame -> ward
+    fx0, fx1, fz0, fz1 = WP.court_fountain()                            # court frame -> ward
     fountain_pt = wd.module_point('court', (fx0 + fx1 + 1) / 2, 1.0, (fz0 + fz1 + 1) / 2)
     kx0, kx1, kz0, kz1 = _box(own['kitchen'])
     kitchen_roof = (kx0 + 1.5, (g + top(own, 'kitchen')) / 2, (kz0 + kz1 + 1) / 2)  # its door side hides behind the tower

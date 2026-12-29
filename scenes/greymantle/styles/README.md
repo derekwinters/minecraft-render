@@ -306,10 +306,9 @@ picture. The form above stays for `wards/v10_vision.json`.
 The fountain moved into the gate courtyard, the lava house moved down, and the farmhouse took the
 lava house's plot. In `wards/v10_ward.json`:
 
-* The fountain plot is gone. The gate court takes the variant `fountain` of `buildings/gate_court.json`:
-  a 4 x 4 basin (2 x 2 water, wall rim with an accent-slab coping) in the 4-wide strip east of the
-  main route (`court_gate.fountain`, which refuses a basin over the route), and the east yard stores
-  move behind it. The old plot's 6 x 6 basin, benches and flower beds do not fit beside the route.
+* The fountain plot is gone. The gate court (now `gate_court.mason.yaml`, stamped on its plot) has
+  a 4 x 4 basin (2 x 2 water, a stone-brick rim with a polished diorite slab coping) in the 4-wide
+  strip east of the main route, and the east yard stores behind it. The old plot's 6 x 6 basin, benches and flower beds do not fit beside the route.
   The fountain spec and form stay for `wards/v10_vision.json` (the identity reference).
 * The lava house moved from plot (3, 2) to (3, 1), the old fountain plot (chunk 168, -13).
 * The farmhouse cottage (`buildings/farmhouse_cottage.json`, form farmhouse / `cottage`,
@@ -354,7 +353,6 @@ from the ward, so nothing else changes.
 | enchanting tower | `buildings/enchant_tower.json` | tower / `enchanting_bell_tower` | 1,995 blocks against `enchant_tower_j11.build()` (less plinth and yard), and in the ward against `vision.enchant_module` with pads, ring and lanes (20,156); files byte-identical |
 | fountain | `buildings/fountain.json` | plaza / `fountain` | 280 blocks against `vision.fountain_module`, alone and in the ward |
 | open plots (8) | `buildings/open_plot.json` | open_plot / `staked` | 26 to 30 blocks each against `vision.open_module` (corners under a ring tower left out) |
-| gate court | `buildings/gate_court.json` | court / `gate_court` | 68 blocks in the ward against `vision.court_plot` |
 | pads and lanes | ward `pads` | - | 8,132 blocks against `vision.plot_pads` / `paint_lanes`; the whole ring ward (18,355 blocks) and its files byte-identical |
 
 `Ward.assemble()` builds the ward as `vision.build()` lays it out on level

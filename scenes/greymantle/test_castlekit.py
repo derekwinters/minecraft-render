@@ -58,7 +58,7 @@ class TestLayers(unittest.TestCase):
         self._identical('plots', 280, 27, 30, 26)
 
     def test_ward_identical_to_vision(self):
-        self._identical('ward', 789, 1995, 548, 2178, 280, 68, 23323)   # less the open plots the armory and the lava house replace and the Mason tall tower house
+        self._identical('ward', 789, 1995, 548, 2178, 280, 23295)   # less the open plots the armory and the lava house replace and the Mason tall tower house and gate court
 
     def test_module_export_unchanged(self):
         import contextlib
@@ -525,28 +525,14 @@ class TestLayers(unittest.TestCase):
         self.assertNotIn('fountain', wd.placements)
         self.assertEqual(len(held), 16)                               # every plot taken, once
 
-    def test_court_fountain_variant(self):
-        from castlekit.forms import court_gate
+    def test_court_from_its_mason_file(self):
+        # the gate court: its Mason file (gate_court.mason.yaml) stamped on plot (2, 0)
         wd = Ward('v10_ward')
-        w, own, infos, blds = wd.build(ids=['court'], pads=True)
-        info = infos['court']['local']
-        fx0, fx1, fz0, fz1 = info['fountain']
-        x0, width, za, zb = blds['court'].m['route']
-        self.assertTrue(fx0 > x0 + width - 1)                         # east of the route, off it
-        ux0, ux1, uz0, uz1 = wd.usable_box('court')
+        self.assertEqual(wd.placements['court']['mason'], 'gate_court.mason.yaml')
+        w, own, _, _ = wd.build(ids=['court'], pads=True)
         gx, _, gz, _ = wd.module_box('court')
-        self.assertTrue(ux0 <= gx + fx0 and gx + fx1 <= ux1 and uz0 <= gz + fz0 and gz + fz1 <= uz1)
-        water = [p for p in own['court'] if w.blocks[p].name == 'water']
-        self.assertEqual(len(water), (fx1 - fx0 - 1) * (fz1 - fz0 - 1))
-        for x in range(x0, x0 + width):                               # the route stays clear and painted
-            for z in range(za, zb + 1):
-                self.assertNotIn((gx + x, wd.g, gz + z), w.blocks)
-        stores = {(p[0] - gx, p[2] - gz) for p in own['court'] if w.blocks[p].name in ('barrel', 'hay_block')}
-        self.assertFalse(stores & {(x, z) for x in range(fx0, fx1 + 1) for z in range(fz0, fz1 + 1)})
-        with self.assertRaises(ValueError):                           # a basin over the route
-            court_gate.fountain(None, (5, 8, 6, 9), (6, 9))
-        base = Ward('v10_vision').build(ids=['court'], pads=True)[2]['court']   # reference: no fountain
-        self.assertNotIn('fountain', base)
+        water = sorted((p[0] - gx, p[2] - gz) for p in own['court'] if w.blocks[p].name == 'water')
+        self.assertEqual(water, [(11, 7), (11, 8), (12, 7), (12, 8)])   # the basin east of the route
 
     def test_farmhouse_in_ward(self):
         # the cottage on plot (3, 2): its Mason file (the white pale oak finish) stamped there,

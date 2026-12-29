@@ -95,8 +95,7 @@
      "_mason": "the animal pens, animal-pens/animal_pens.mason.yaml, stamped on the 1 x 3 west plot (castlekit Ward, key \"mason\"), chunks 165, -13..-11; its border lanes left to the ward. check_identity.py leaves them out of the comparison"},
     {"id": "food_farm", "spec": "food_farm", "mason": "food_farm.mason.yaml", "plots": [[1, 3], [2, 3], [3, 3]], "standalone": true, "trim": false,
      "_about": "the food farm, a 1x3 row along the south curtain: chunks 166..168,-11 (USER: 168-166, -11); food_farm.mason.yaml stamped on its plots (castlekit Ward, key \"mason\"); \"trim\": false: its fence and lanterns stand a block in from the strip's edge, on the lanes"},
-    {"id": "court", "spec": "gate_court", "plots": [[2, 0]], "variant": "fountain",
-     "_variant": "the courtyard fountain (USER, Dec 2026: in the gate courtyard): a 4 x 4 basin east of the main route (buildings/gate_court.json variant fountain); it was a whole plot (3, 1)",
-     "_plots": "drawn in place after the other plots, so its route is painted on the pad (vision.build order)"}
+    {"id": "court", "spec": "gate_court", "mason": "gate_court.mason.yaml", "plots": [[2, 0]],
+     "_mason": "the gate court with its courtyard fountain (USER, Dec 2026: in the gate courtyard): gate_court.mason.yaml, stamped on its plot (castlekit Ward, key \"mason\"), a 4 x 4 basin east of the main route; drawn in place after the other plots, so its route is laid on the pad"}
   ]
 }

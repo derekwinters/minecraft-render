@@ -40,7 +40,7 @@ class CliffDockLabels(unittest.TestCase):
         self.assertFalse(point_hidden(self.b.world, iso('front-right'), lb.at, 1.5))
 
     def test_a_paths_line_says_its_width_once(self):
-        b = compile_file(os.path.join(KIT, 'gate_court.mason'))
+        b = compile_file(os.path.join(KIT, 'gate_court.mason.yaml'))
         lb = next(lb for lb in labels(b, 'iso') if lb.text.startswith('paths:'))
         self.assertEqual(lb.text.count('4 wide'), 1)
 

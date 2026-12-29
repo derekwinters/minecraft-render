@@ -77,7 +77,7 @@
     {"id": "open_bl", "spec": "open_plot", "plots": [[0, 3]], "standalone": true},
     {"id": "open_bcr", "spec": "open_plot", "plots": [[2, 3]], "standalone": true},
     {"id": "open_br", "spec": "open_plot", "plots": [[3, 3]], "standalone": true},
-    {"id": "court", "spec": "gate_court", "plots": [[2, 0]],
-     "_plots": "drawn in place after the other plots, so its route is painted on the pad (vision.build order)"}
+    {"id": "court", "spec": "gate_court", "mason": "gate_court.mason.yaml", "plots": [[2, 0]],
+     "_mason": "the gate court, gate_court.mason.yaml, stamped on its plot (castlekit Ward, key \"mason\"); vision.py's court has no fountain, so check_identity.py leaves it out (MASON)"}
   ]
 }

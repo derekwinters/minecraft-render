@@ -145,7 +145,7 @@ def _stonemason():
 
 RING_IDS = ['gatehouse', 'seam_left', 'seam_right', 'seam_back',
             'corner_fl', 'corner_fr', 'corner_br', 'corner_bl']
-MASON = {'tall'}                                 # ward pieces stamped from a Mason file: checked by their own tests
+MASON = {'tall', 'court'}                        # ward pieces stamped from a Mason file: checked by their own tests
 NEW_DESIGNS = {'armory': 'open_fcl', 'lava_house': 'open_r2'}   # ward pieces vision.py does not have -> the open plot they replace
 OLD_KEY = {'gatehouse': 'gate', 'stonemason': 'workshop'}                  # new id -> vision.Owner key, where they differ
 
@@ -239,7 +239,8 @@ def vision_modules():
     """(key, builder) of every module the ward file now builds, in
     vision.build()'s order (the kitchen house is the _kitchen check, the
     workshop the stonemason, the enchanting tower the _enchant check). The
-    tall tower house is left out: the ward stamps its Mason file (MASON)."""
+    tall tower house and the gate court are left out: the ward stamps their
+    Mason files (MASON)."""
     import kit as K
     import vision as V
     mods = [('kitchen', lambda w, g, ctx: V.kitchen_module(w, g)),
@@ -249,7 +250,6 @@ def vision_modules():
     mods += [(k, (lambda k: lambda w, g, ctx: V.open_module(w, k, g))(k)) for k in V.OPEN_KEYS
              if k not in NEW_DESIGNS.values()]
     mods.append(('workshop', lambda w, g, ctx: V.workshop_module(w, g, key='stone')))
-    mods.append(('court', lambda w, g, ctx: V.court_plot(w, ctx['ground'], ctx['info'])))
     return mods
 
 

@@ -272,9 +272,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Gate court**
 
-    ![Gate court in Mason](../styles/greymantle/gate-court-mason/gate_court_mason_iso.png){ loading=lazy }
+    ![Gate court in Mason](../styles/greymantle/gate-court/gate_court_iso.png){ loading=lazy }
 
-    A yard on its own with a route, a fountain, stores and lantern posts.
+    A yard on its own with a route, a fountain, stores, a hitching rail and lantern posts. The module itself, written in Mason; ward 1 stamps it.
 
     `scenes/greymantle/gate_court.mason.yaml`
 

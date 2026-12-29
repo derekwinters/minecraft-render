@@ -1,5 +1,5 @@
-"""The path and the gate court written in Mason, beside their Python
-originals (mason_compare.py builds each, unchanged), and a label for each
+"""The path written in Mason, beside its Python
+original (mason_compare.py builds it, unchanged), and a label for each
 path.
 
     python -m pytest -q tests/test_mason_town_compare.py
@@ -20,7 +20,6 @@ from blockrender.mason.labels import labels, label_word   # noqa: E402
 
 FILES = {                                               # compare function: (file, least share of Mason in the Python)
     'path': ('path/path.mason', 0.95),
-    'gate_court': ('gate_court.mason', 0.95),
 }
 
 
@@ -45,11 +44,6 @@ class MasonTownCompare(unittest.TestCase):
             with self.subTest(f):
                 a, m = filled(py), filled(b.world)
                 self.assertGreater(len(a & m) / len(m), least)
-
-    def test_the_gate_court_with_its_ward_pad(self):
-        _, py, _ = self.got['gate_court']
-        names = {blk.name for (x, y, z), blk in py.items() if y == -1}
-        self.assertTrue({'gravel', 'dirt_path', 'grass_block'} <= names)
 
     def test_a_label_for_each_path(self):
         b = self.got['path'][0]
