@@ -11105,3 +11105,40 @@ Järngård's ward 2 now stamps gate B with ward 1's ring
 | the as-built wall a file of its own | yes | The change list compares two builds of the same frame; neither form is the other with lines left out (B's slits and paths move with the tower). |
 | ward 2's ring a variant adding `tower 8` | yes | It is ward 1's ring with one more tower and a passage; a copy of the ring's file would drift from it. |
 
+### Greymantle 109: switch-over batch 14, the tall tower house
+
+The tall tower house is one Mason YAML file,
+`tall-tower-house/tall_tower_house.mason.yaml`, which builds every block
+of the module itself: the shell, its turrets and chimney fire, the
+switchback stair and the furnished rooms, all 1,913 blocks the module's
+own by family, their states too. Ward 1 stamps the same file onto plot
+(2, 2); the ward's blocks are the same by family, only the weathering's
+pattern differs. Its pictures keep their names (the sidecar's cuts and
+two sheets), its 3D files their names in `out/tall_spec_3d/`, the same
+1,907 blocks in world coordinates. The floor 2 workshop the module page
+shows (option D, its stair at the far left) is
+`tower_workshop.mason.yaml`, its 399 blocks the same but for the panes'
+axis. The general-word form is a test fixture
+(`tests/fixtures/mason/tall_tower_house_form.mason`). The words it took:
+
+- `tower house:`, a kind of its own: storeys on floor slabs, its own
+  ground floor, long and short quoins, a crown on corbels, upstairs
+  windows and ground-storey slits, a door at the front under a lintel
+  with torches, banners, a steep crow-stepped roof with garret windows.
+- `corner turrets:` (corbelled corner turrets with spires and finials),
+  `chimney stack:` (a stack over a side wall with a campfire in trapdoors
+  and hay where it hides), `switchback stair:` (a 2-lane loop, one lap a
+  storey, turning only on flat landings, rails on the ground floor and
+  upstairs).
+- On furniture: `open` (a trapdoor, door or fence gate); in YAML,
+  `upside down` and `holding` too.
+- In a sidecar: `pitch` on a cut's iso, `away` as a list of boxes; the
+  sidecar's own labels now show on its cut views.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `tower house:` a kind of its own, not `box:` with `tower:` and `stairs:` | yes | Its storeys, slabs, crown and roof are placed from each other and from the tower's corner; the general words cannot say the slab under the garret as the walls' deck or the stair's landings in the floors. |
+| `corner turrets:`, not `turrets:` | yes | `turrets` already reads as `tower`, the general word. |
+| `switchback stair:` naming its lanes, not its loop's cells | yes | The loop is 2 lanes side by side; the lanes and their length say every cell and the turns follow. |
+| `hay under the fire` only where it hides | yes | The style's rule: on a 1-thick stack the hay would show, so the file leaves the phrase out. |
+| the pictures in the file's frame | yes | Every Mason picture is drawn in its file's frame; the labels and captions say left and right, not compass points. |
