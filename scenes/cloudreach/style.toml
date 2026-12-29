@@ -1,27 +1,90 @@
 # The cloudreach style: a concept for a city at cloud height, "maybe on a mountain but still
-# way higher than the mountain" (USER). "cloudreach" is a working name. The first step, asked for
-# by the user, is the mountain alone, before any building: mountain/mountain.py, plain Python
-# (Mason has no terrain words of that detail yet, USER), on the style's terrain generator
-# terrain.py. y is world Y; clouds are at y 192 (USER: cloud height); every other size is an
-# ESTIMATE (README.md). Spec: docs/tools/style-manifest.md.
+# way higher than the mountain" (USER). "cloudreach" is a working name. First the mountain alone,
+# as asked (mountain/mountain.py, plain Python on the style's terrain generator terrain.py; Mason
+# has no terrain words of that detail yet, USER), then four city concepts on that same mountain
+# (USER: "Make 4 cloud city concepts"), each a module with its own scene, sharing citykit.py, and
+# a comparison sheet. y is world Y; clouds are at y 192 (USER: cloud height); the cities' lowest
+# floors sit at y 232 to 252, well above the summit (y 164); every other size is an ESTIMATE
+# (README.md). Spec: docs/tools/style-manifest.md.
 title = "Cloudreach"
-summary = "A concept for a city at cloud height, high above a mountain (working name). So far only the mountain under it: a procedural massif 208 x 208 blocks, foot at y 40 and snowy summit at y 164, ridges, three lower tops, scree, a spruce forest and a tarn, leaving 28 blocks of open air below the cloud layer at y 192 where the city will sit."
+summary = "A concept for a city at cloud height, way higher than a mountain (working name): a procedural massif 208 x 208 blocks (foot y 40, snowy summit y 164) and four city concepts on it, their lowest floors at y 232 to 252 and spires up to y 309: floating isles, a deck on legs, a chained citadel and a needle grown from the summit."
 order = 40
-hero = "mountain/cloudreach_mountain_iso.png"
+hero = "concepts/cloudreach_concepts_compare.png"
+
+# ------------------------------------------------------------------ the four concepts side by side
+[[render]]
+id = "concepts"
+title = "Four city concepts compared"
+summary = "The four cloud city concepts on the same mountain, from the same camera at one scale, with their lowest floors and tops."
+scene = "compare.py"
+outputs = [
+  { glob = "out/cloudreach_concepts_compare.png", caption = "Driftholm, Highstilt, Tetherfall and Needlecrown side by side: same camera and scale, the cloud layer at y 192 as white puffs" },
+]
 
 # ------------------------------------------------------------------ the mountain
 # Terrain only: no buildings yet (USER: "First, build a mountain, before we start buildings").
 [[module]]
 id = "mountain"
 title = "Mountain"
-summary = "The mountain the cloud city will float above: one dominant peak (summit y 164) with five ridges, a west shoulder (y 127), an east subpeak (y 116) and a north shoulder (y 101), layered rock faces, scree, snow above about y 120, spruce forest below y 88 and a tarn at y 42. Only visible blocks are placed."
+summary = "The mountain under every city concept, unchanged by them: one dominant peak (summit y 164) with five ridges, a west shoulder (y 127), an east subpeak (y 116) and a north shoulder (y 101), layered rock faces, scree, snow above about y 120, spruce forest below y 88 and a tarn at y 42. Only visible blocks are placed."
 scene = "mountain/mountain.py"
 outputs = [
   { glob = "out/cloudreach_mountain_iso.png", caption = "From the front-left, labelled" },
   { glob = "out/cloudreach_mountain_iso_back.png", caption = "From the back-right" },
   { glob = "out/cloudreach_mountain_front.png", caption = "Front elevation, world Y on the ruler up to the cloud layer at y 192" },
   { glob = "out/cloudreach_mountain_plan.png", caption = "Plan with 10-block contours, trees left out" },
-  { glob = "out/cloudreach_mountain_headroom.png", caption = "Headroom: a glass frame where the city will sit, from the clouds (y 192) to about y 260, over the summit (y 164)" },
+  { glob = "out/cloudreach_mountain_headroom.png", caption = "Headroom: a glass frame over the summit (y 164) for the city band, from the lowest city floors (about y 230) to the tallest spires (about y 310), with the cloud layer (y 192) below it" },
 ]
 hero = "cloudreach_mountain_iso.png"
 readme = "mountain/README.md"
+
+# ------------------------------------------------------------------ the city concepts
+# Concept massing on the mountain above (USER: "Make 4 cloud city concepts"); every size an
+# ESTIMATE except the cloud height. Shared builders: citykit.py.
+[[module]]
+id = "driftholm"
+title = "Concept 1: Driftholm, floating isles"
+summary = "Six floating islands over the summit, nothing touching the mountain: grassy tops over inverted rock cones with stalactites, joined by arched calcite bridges; a domed quartz palace and the great tower (top y 299) on the middle isle, floors from y 232 (gate isle) to y 258 (temple isle). White calcite and quartz, teal roofs, gold finials, gardens."
+scene = "driftholm/driftholm.py"
+outputs = [
+  { glob = "out/cloudreach_driftholm_iso.png", caption = "From the front-left, labelled, with the cloud layer at y 192" },
+  { glob = "out/cloudreach_driftholm_front.png", caption = "Front elevation, world Y on the ruler: the isles from y 232 to 258 over the summit at y 164" },
+  { glob = "out/cloudreach_driftholm_close.png", caption = "The isles close up (cut below the lowest stalactite)" },
+]
+hero = "cloudreach_driftholm_iso.png"
+
+[[module]]
+id = "highstilt"
+title = "Concept 2: Highstilt, a deck on legs"
+summary = "One broad chamfered deck at y 236 held up by six slender granite legs, splayed from the west shoulder, the east subpeak, the north shoulder and three ridge crests; a walled grid town of terracotta and brick houses, a park and a raised acropolis (y 248) with a copper-domed temple and the clock tower (top y 302)."
+scene = "highstilt/highstilt.py"
+outputs = [
+  { glob = "out/cloudreach_highstilt_iso.png", caption = "From the front-left, labelled, with the cloud layer at y 192" },
+  { glob = "out/cloudreach_highstilt_front.png", caption = "Front elevation, world Y on the ruler: the deck at y 236 on its legs" },
+  { glob = "out/cloudreach_highstilt_close.png", caption = "The deck city close up (cut at y 196)" },
+]
+hero = "cloudreach_highstilt_iso.png"
+
+[[module]]
+id = "tetherfall"
+title = "Concept 3: Tetherfall, a chained citadel"
+summary = "A round blackstone citadel floating beside the peak, its outer ring at y 252 and inner ward at y 262, on an inverted stepped cone with a gold pendant; four heavy iron and blackstone chains anchor it to the shoulders and the front ridge, and a lift shaft wound by a spiral stair rises from the summit into it. Keep spire top y 303."
+scene = "tetherfall/tetherfall.py"
+outputs = [
+  { glob = "out/cloudreach_tetherfall_iso.png", caption = "From the front-left, labelled, with the cloud layer at y 192" },
+  { glob = "out/cloudreach_tetherfall_front.png", caption = "Front elevation, world Y on the ruler: the citadel at y 252, the chains and the lift" },
+  { glob = "out/cloudreach_tetherfall_close.png", caption = "The citadel close up (cut at y 196)" },
+]
+hero = "cloudreach_tetherfall_iso.png"
+
+[[module]]
+id = "needlecrown"
+title = "Concept 4: Needlecrown, a city grown from the summit"
+summary = "The summit goes on upward as a needle of the mountain's own banded rock, narrowest at y 200, then flares in a corbelled cone into a three-tier crown city: a ring of houses at y 232, a garden terrace at y 246 and the crown terrace at y 260 with the amethyst-capped spire (top y 309). Stone bricks and andesite, purple roofs and glass, cherry gardens."
+scene = "needlecrown/needlecrown.py"
+outputs = [
+  { glob = "out/cloudreach_needlecrown_iso.png", caption = "From the front-left, labelled, with the cloud layer at y 192" },
+  { glob = "out/cloudreach_needlecrown_front.png", caption = "Front elevation, world Y on the ruler: the needle from the summit to the tiers at y 232, 246 and 260" },
+  { glob = "out/cloudreach_needlecrown_close.png", caption = "The crown city close up (cut at y 190)" },
+]
+hero = "cloudreach_needlecrown_iso.png"

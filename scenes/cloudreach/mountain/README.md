@@ -9,7 +9,7 @@ mountain first, before any building). Built by `mountain.py` on the style's
 | Constant | Value | Source |
 |---|---|---|
 | `CLOUD_Y` | 192 | stated by the user ("cloud height"; Minecraft's cloud layer) |
-| `CITY_BOTTOM_Y`, `CITY_TOP_Y` | 190, 260 | the city band, around cloud height (user) to an estimated top |
+| `CITY_BOTTOM_Y`, `CITY_TOP_Y` | 230, 310 | the city band of the four concepts: lowest floors well above the summit (user: "way higher than the mountain"; 230 is an estimate) to the tallest spires (estimate) |
 | `BASE_Y` | 40 | estimate: the foot, below sea level so the relief fits under the clouds |
 | `RELIEF` | 124 | estimate: summit at y 164, 28 blocks below the clouds |
 | `FLOOR_Y` | 34 | estimate: bottom of the skirt at the map edge |
@@ -32,11 +32,16 @@ mountain first, before any building). Built by `mountain.py` on the style's
 The front-left, back-right and plan views are terrain only (the plan adds
 contour lines and leaves out the trees so the ground reads). The front
 elevation has a sparse row of glass at y 192 so its ruler reaches the cloud
-layer, and the headroom view has a sparse glass box over the summit, from the
-clouds to y 260, for where the city will sit.
+layer, and the headroom view has a sparse glass box over the summit: a ring at the
+clouds (y 192), a ring at the lowest city floors (about y 230) and a sparse
+ring at the tallest spires (about y 310), the band the four city concepts
+use (`../README.md`).
 
 ## Open
 
 - Every size but the cloud height is an estimate; change the constants.
-- The city's footprint, height band and how it relates to the mountain
-  (floating, on pillars, tethered) are still to decide.
+- How the city relates to the mountain is being explored in four concepts
+  (floating isles, a deck on legs, a chained citadel, a needle from the
+  summit); see `../README.md`.
+- `mountain.py` only runs `main()` when run as a scene, so the concepts can
+  import its `spec()` and stand on exactly this mountain.

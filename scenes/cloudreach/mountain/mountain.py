@@ -27,8 +27,9 @@ from terrain import MountainSpec, Ridge, Subpeak, build  # noqa: E402
 
 # ------------------------------------------------------------------ heights (world Y)
 CLOUD_Y = 192            # Minecraft's cloud layer; the city sits at "cloud height" (USER), y 192 in game
-CITY_BOTTOM_Y = 190      # planned city band, bottom: around cloud level (USER: "cloud height")
-CITY_TOP_Y = 260         # planned city band, top (ESTIMATE, from the brief: about y 190 to 260)
+CITY_BOTTOM_Y = 230      # city band, bottom: the concepts' lowest floors, well above the summit
+                         # (USER: "way higher than the mountain"; ESTIMATE: 230 to 260 in the brief)
+CITY_TOP_Y = 310         # city band, top: the concepts' tallest spires (ESTIMATE; build limit y 319)
 BASE_Y = 40              # foot of the massif / valley floor (ESTIMATE; below sea level 63 so the
                          # relief fits under the clouds with clear headroom)
 RELIEF = 124             # summit above the foot (ESTIMATE, brief: 120 to 150) -> summit y 164
@@ -165,13 +166,15 @@ def ring(w, y, x0, x1, z0, z1, step, block):
 
 
 def with_city_frame(terrain_world, sx, sz):
-    """The terrain plus a sparse glass box over the summit: a ring at cloud level,
-    corner posts and a ring at the top of the planned city band."""
+    """The terrain plus a sparse glass box over the summit: a full ring at cloud
+    level and at the bottom of the city band, corner posts and a sparse ring at
+    the top of the band."""
     w = World()
     w.blocks.update(terrain_world.blocks)
     h = CITY_SPAN // 2
     x0, x1, z0, z1 = sx - h, sx + h, sz - h, sz + h
     ring(w, CLOUD_Y, x0, x1, z0, z1, 1, MARK_BLOCK)            # the cloud level: a full ring
+    ring(w, CITY_BOTTOM_Y, x0, x1, z0, z1, 1, MARK_BLOCK)      # the lowest city floors: a full ring
     ring(w, CITY_TOP_Y, x0, x1, z0, z1, MARK_STEP, MARK_BLOCK)
     for x, z in ((x0, z0), (x1, z0), (x0, z1), (x1, z1)):
         for y in range(CLOUD_Y + MARK_STEP, CITY_TOP_Y, MARK_STEP):
@@ -235,7 +238,7 @@ def main():
     render(w, iso('front-left'), f'{OUT}_iso.png',
            title='Cloudreach: the mountain, from the front-left',
            note=f'{SIZE} x {SIZE} blocks; foot y {BASE_Y}, summit y {SUMMIT_Y}; '
-                f'clouds (and the planned city) at y {CLOUD_Y}',
+                f'clouds at y {CLOUD_Y}; the city concepts from about y {CITY_BOTTOM_Y} up',
            labels=[L(f'Summit, y {sy}', a['summit']),
                    L(f'West shoulder, y {int(a["shoulder"][1]) - 1}', a['shoulder']),
                    L(f'East subpeak, y {int(a["east"][1]) - 1}', a['east'], side='right'),
@@ -256,9 +259,9 @@ def main():
     wf = with_cloud_row(w)
     render(wf, ortho('front'), f'{OUT}_front.png', ruler=True,
            title='Cloudreach: front elevation, world Y on the ruler',
-           note=f'Dashed: the snow and forest lines. The glass dots mark the cloud layer at y {CLOUD_Y}, where the city will sit: '
-                f'{CLOUD_Y - SUMMIT_Y} blocks above the summit',
-           labels=[L(f'Cloud level, y {CLOUD_Y} (planned city)', (SIZE - 4 + 0.5, CLOUD_Y + 0.5, 0), side='right'),
+           note=f'Dashed: the snow and forest lines. The glass dots mark the cloud layer at y {CLOUD_Y}, '
+                f'{CLOUD_Y - SUMMIT_Y} blocks above the summit; the city concepts sit higher still, from about y {CITY_BOTTOM_Y}',
+           labels=[L(f'Cloud level, y {CLOUD_Y}', (SIZE - 4 + 0.5, CLOUD_Y + 0.5, 0), side='right'),
                    L(f'Summit, y {sy}', (sx + 0.5, sy + 1, 0), side='right'),
                    L(f'Snow line, about y {SNOW_Y - SNOW_ASPECT} to {SNOW_Y}', (1, SNOW_Y, -1), side='left'),
                    L(f'Forest line, about y {FOREST_TOP_Y}', (1, FOREST_TOP_Y, -1), side='left'),
@@ -281,16 +284,18 @@ def main():
     wh, (x0, x1, z0, z1) = with_city_frame(w, sx, sz)
     render(wh, iso('front-left'), f'{OUT}_headroom.png',
            title='Cloudreach: headroom for the city above the summit',
-           note=f'Glass frame: the planned city, {CITY_SPAN} x {CITY_SPAN} over the summit, '
-                f'from the cloud layer (y {CLOUD_Y}) to about y {CITY_TOP_Y}. '
-                f'The summit (y {SUMMIT_Y}) is {CLOUD_Y - SUMMIT_Y} blocks below the clouds.',
+           note=f'Glass frame: the city band, {CITY_SPAN} x {CITY_SPAN} over the summit, from the lowest city floors '
+                f'(about y {CITY_BOTTOM_Y}) to the tallest spires (about y {CITY_TOP_Y}); the lower ring is the cloud layer '
+                f'(y {CLOUD_Y}). The summit (y {SUMMIT_Y}) is {CITY_BOTTOM_Y - SUMMIT_Y} blocks below the city.',
            labels=[L(f'Top of the city band, about y {CITY_TOP_Y}', (x0 + 0.5, CITY_TOP_Y + 0.5, z1 + 0.5), side='left'),
-                   L(f'Cloud level, y {CLOUD_Y}: bottom of the city', (x0 + 0.5, CLOUD_Y + 0.5, z1 + 0.5), side='left'),
-                   L(f'Summit, y {sy}: {CLOUD_Y - sy} blocks below the clouds', a['summit'], side='right'),
+                   L(f'Lowest city floors, about y {CITY_BOTTOM_Y}', (x0 + 0.5, CITY_BOTTOM_Y + 0.5, z1 + 0.5), side='left'),
+                   L(f'Cloud level, y {CLOUD_Y}', (x0 + 0.5, CLOUD_Y + 0.5, z1 + 0.5), side='left'),
+                   L(f'Summit, y {sy}: {CITY_BOTTOM_Y - sy} blocks below the city', a['summit'], side='right'),
                    L(f'Foot, y {BASE_Y}', (0.5, BASE_Y + 1, 0.5), side='left')],
-           guides=[((sx + 0.5, sy + 1, sz + 0.5), (sx + 0.5, CLOUD_Y, sz + 0.5))],
+           guides=[((sx + 0.5, sy + 1, sz + 0.5), (sx + 0.5, CITY_BOTTOM_Y, sz + 0.5))],
            min_long_side=2400)
     print(f'rendered in {time.time() - t0:.1f} s')
 
 
-main()
+if __name__ == '__main__':     # the city concepts import spec() from here
+    main()
