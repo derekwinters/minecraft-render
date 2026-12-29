@@ -1,0 +1,9 @@
+# The fixture's wood hut as a Mason file, for the site tests: the module
+# page shows it whole under Mason source. Not built by any scene.
+# A run of backticks the page's code block must not end at: ````
+theme: greymantle
+site: 1x1 chunks
+
+house:
+  box: 3 wide, 3 deep, 2 tall
+  walls: oak planks

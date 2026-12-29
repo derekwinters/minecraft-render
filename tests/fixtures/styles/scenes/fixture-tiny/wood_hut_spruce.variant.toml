@@ -1,0 +1,4 @@
+# The fixture's wood hut in spruce, for the site tests: shown in the
+# Spruce variant's tab under Mason source.
+of = "wood_hut.mason.yaml"
+swap = { "oak planks" = "spruce planks" }

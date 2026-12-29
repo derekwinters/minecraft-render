@@ -38,6 +38,7 @@ exports = [
   "out/fixture_wood_hut/*_viewer.html",
 ]
 readme = "WOOD_HUT.md"
+mason = "wood_hut.mason.yaml"           # a .py scene builds it: the page shows this file
 
 [[module.variants]]
 id = "spruce"
@@ -45,3 +46,4 @@ title = "Spruce"
 summary = "The same hut in spruce planks."
 outputs = ["out/fixture_wood_hut_spruce_*.png"]
 hero = "fixture_wood_hut_spruce_iso.png"
+mason = "wood_hut_spruce.variant.toml"  # shown in the variant's tab
