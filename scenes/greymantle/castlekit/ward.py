@@ -36,6 +36,8 @@ def changed(w, before):
 
 FROM_WARD = object()   # variant argument: take the ward file's "variant" (the default)
 STYLE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # scenes/greymantle: "mason" paths are from here
+STUB_FILE = os.path.join(STYLE_DIR, 'gatehouse_curtain_stub.mason.yaml')   # Ward.build(stubs=6): the view-only curtain stub
+STUB_TALL = {7: os.path.join(STYLE_DIR, 'gatehouse_curtain_stub_walk7.variant.toml')}   # the stub beside a gate wall that tall
 
 
 def _pick(variant, placed):
@@ -326,7 +328,7 @@ class Ward:
         if pads:
             track('pads', self._pads, w)
         if stubs:
-            for pos in self._stubs(w, ids, boxes, stubs):
+            for pos in self._stubs(w, ids, boxes, stubs, forms):
                 of[pos] = 'curtain'
         self._rp = self.ring_p(variants.get('curtain', FROM_WARD))
         ring = self.ring_mason(variants.get('curtain', FROM_WARD))
@@ -763,24 +765,32 @@ class Ward:
         wf, df = self.module_frame(bid)
         return 0, wf - 1, 0, df - 1
 
-    def _stubs(self, w, ids, boxes, n):
-        p = getattr(self, '_rp', self.style.p)
-        rx0, rx1, rz0, rz1 = self.ring
-        c = Canvas(w, (0, self.g, rz0), 0, self.style.roles(self.data['curtain'].get('colourway')))
+    def _stubs(self, w, ids, boxes, n, forms=None):
+        """View-only curtain stubs either side of each building on the front
+        wall: the Mason stub (STUB_FILE, `n` columns long) stamped on the
+        ring's field face, a column inside another building's box left out.
+        Beside a gate form that is the wall itself (a Mason wall run with a
+        passage, the plain arch) the stub as tall as that wall (STUB_TALL)."""
+        from blockrender.mason.load import load
+        from blockrender.mason.stamp import stamp
+        rz0 = self.ring[2]
         made = set()
         for i in ids:
             if self.placements[i].get('wall') != 'front':
                 continue
+            path, stub = self.wall_mason(i, (forms or {}).get(i)), STUB_FILE
+            if path:
+                mb = load(path)
+                if getattr(mb, 'gatehouse', None) is None and mb.passage is not None:
+                    stub = STUB_TALL.get(mb.box.height, STUB_FILE)
             x0, x1 = boxes[i][0], boxes[i][1]
-            for a, b in ((x0 - n, x0 - 1), (x1 + 1, x1 + n)):
-                xs = [x for x in range(a, b + 1) if not any(
-                    bx[0] <= x <= bx[1] and bx[2] <= rz0 + p.walk_rows[0] <= bx[3]
-                    for bx in boxes.values())]
-                before = set(w.blocks)
-                P.foundation(c, [(x, z) for x in xs for z in range(p.wall_thick)],
-                             batter=(0, -1), batter_every=p.batter_every)
-                P.wall_run(c, xs, p, phase=0)
-                made |= set(w.blocks) - before
+            for a in (x0 - n, x1 + 1):
+                def keep(x, y, z, a=a):
+                    return not any(bx[0] <= a + x <= bx[1] and bx[2] <= rz0 + z <= bx[3] for bx in boxes.values())
+                st = stamp(w, stub, (a, self.g, rz0), keep=keep)
+                if st.size[0] != n:
+                    raise ValueError(f'{stub}: a stub {st.size[0]} long, asked for {n}')
+                made |= set(st.world.blocks)
         return made
 
     @staticmethod

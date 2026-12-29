@@ -1,0 +1,25 @@
+# A stub of plain curtain for the gatehouse's pictures and its
+# "with curtain" 3D files: the wall either side of a gate on the front
+# wall, view-only context, 6 columns long. The plain wall as first built:
+# 4 thick, solid, its walk at g + 6 behind a crenellated parapet with
+# polished diorite coping, the inner railing on its ward edge, a
+# cobblestone foot and foundation, as the castle kit first laid it. Sources: the wall standard
+# (styles/greymantle.json: wall_thick 4, walk_rows 1..2, rail_row 3); the
+# stub's length an estimate (view only). The ward stamps it either side
+# of each building on its front wall (castlekit Ward, stubs), its corner
+# on an even design column so the merlons fall on the ward's even
+# columns; y 0 the ward's ground g. The ward weathers it.
+theme: greymantle
+site: 6x4 blocks
+
+buildings:
+  - name: house
+    at: {left: 0, front: 0}
+    wall run: {long: 6, thick: 4, tall: 6}
+    walls: {foot: cobblestone, weathered: no}
+    field face: {foundation: cobblestone}
+    walk:
+      crenellated: yes
+      merlons: even
+      coping: polished diorite
+      railed: yes

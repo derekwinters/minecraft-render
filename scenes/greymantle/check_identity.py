@@ -46,7 +46,11 @@ def sub(w, keep):
 
 
 def lib_set(w):
-    return {(*p, b.name, tuple(sorted(b.props.items()))) for p, b in w.blocks.items()}
+    """Every block with its states; a slab's `half: bottom` left out, the game's default (a Mason
+    slab says it, a kit slab does not: the same block in game, as the export states show)."""
+    return {(*p, b.name, tuple(sorted(kv for kv in b.props.items()
+                                     if not (kv == ('half', 'bottom') and b.name.endswith('_slab')))))
+            for p, b in w.blocks.items()}
 
 
 def mc_set(w, pl):
