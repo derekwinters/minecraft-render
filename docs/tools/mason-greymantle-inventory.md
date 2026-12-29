@@ -47,9 +47,9 @@ numbers are the open GitHub issues for a gap.
 | Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | yes (the module itself: `cliff-dock/cliff_dock.mason.yaml`, the `cliff dock:` kind with its `cliff stair:`, `dock walk:`, `dock slips:`, `boathouse:`, `hoist:` and `trees:`, every block; the lettering variant `cliff_dock_lettering.mason.yaml` with `lettering:`, switch-over batch 15) | none |
 | Stone arch bridge | 5-wide deck on 20-block arched bays | yes (the module itself: `bridges/stone-arch/stone_arch_bridge.mason.yaml`, the `arch bridge:` kind with its `drawn arches:`, `cutwaters:`, `wall buttresses:`, `bridge posts:` and `river banks:`, every block, switch-over batch 15) | none |
 | Timber bridge | covered bridge on stone piers | yes (the module itself: `bridges/timber/timber_bridge.mason.yaml` and its short spans, on two piers or none, sills, stringer, braces, ties, lantern posts) | the posts dropped to the sills, the portal gable infill |
-| Path | 5-wide path network with posts | nearly (`path/path.mason`: the showcase's six paths leg by leg, 45 degree bends, the climb with its half steps, the gate stairs, crossing and tee posts, 598 of 618 cells at the Python's level) | the landing pad, the chevron walk's mix, inlays, the mound beyond the path, the gate stub, river and bridge (ground that isn't flat) |
+| Path | 5-wide path network with posts | yes (the module itself: `path/path.mason.yaml`, the `path network:` kind with its routes, junctions, landing, walk mix, posts, mound, river, gate stub and stamped bridge, every block; its rough stages as variants, switch-over batch 16) | none |
 
-**31 yes, 1 nearly, 0 no** (32 modules). Written in Mason so far: every module, all thirty-one of the `yes` and the `nearly` in its basic form (the path).
+**32 yes, 0 nearly, 0 no** (32 modules). Written in Mason so far: every module.
 
 ## Missing words, most needed first
 

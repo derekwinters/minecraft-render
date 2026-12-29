@@ -16,9 +16,8 @@ Where the source of a value is not `USER` (stated for the build) it is an
 ESTIMATE or COUNT (it follows from other values), recorded on its line of the
 file. Every block is in `blockrender/palette.py`.
 
-`arch_kit.py` and its tests (`test_arch_grid.py`) are not this module's: they
-stay in this folder only because the path's showcase (`../../path/path.py`)
-still builds its short span through them.
+The path's showcase stamps this bridge's short span, written in the same
+words: `../../path/path_bridge.mason.yaml` (one drawn arch, 41 long).
 
 ## Frame
 

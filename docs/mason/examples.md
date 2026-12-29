@@ -280,9 +280,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Path**
 
-    ![Path in Mason](../styles/greymantle/path-mason/path_mason_iso.png){ loading=lazy }
+    ![Path in Mason](../styles/greymantle/path/path_finished_iso.png){ loading=lazy }
 
-    Paths laid leg by leg, bending, climbing, with stairs and junctions.
+    A path network: a randomised chevron walk between edge rows, posts on the 0s, a landing, a crossing, curves, a climb, a tee and a stamped bridge. The module itself, written in Mason.
 
     `scenes/greymantle/path/path.mason.yaml`
 

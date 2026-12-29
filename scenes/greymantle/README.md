@@ -198,6 +198,8 @@ files (where it has them) in its own frame:
   torches, the full build with the lantern posts); with curves, a crossing, a T junction,
   slopes, a landing at the foot of the castle's 4-wide gate stairs, and a
   bridge head where the path meets the bridge's 5-wide deck row for row.
+  Written in Mason (`path/path.mason.yaml`, a path network; its rough
+  stages are variants).
 - **Standard chunk vault** (`vault/`, the standard since Dec 2026): the vault
   a city digs under every chunk before its building goes up. Each chunk's
   outer row is hall, so neighbours join into 2-wide halls on every chunk

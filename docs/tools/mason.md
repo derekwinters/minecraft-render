@@ -3249,6 +3249,45 @@ stores:
   - {left: 2, front: 8, rows: [b2 h, h b, b2 -]}
 ```
 
+## Toward greymantle: the path
+
+The path module is written in Mason: `scenes/greymantle/path/path.mason.yaml`,
+a building of the `path network:` kind with its `walk mix:`, `path posts:`,
+`route:`, `junction:`, `landing:`, `mound:`, `river:`, `gate stub:` and
+`path bridge:` lines (see [Words](#words)): the showcase layout of the 5-wide
+path, its randomised chevron walk between weathered stone-brick edge rows,
+chiseled inlays on the 5s and lantern posts in pairs on the 0s, the landing
+at the foot of the castle's 4-wide gate stairs, a crossing, curves, a climb
+over a mound, a tee, and the stone arch bridge's short span
+(`path_bridge.mason.yaml`, the bridge module's own words) stamped over its
+river. Every place is in game, so the posts' rule reads off the numbers.
+Its two rough stages are variants, the same file with its `path network:`
+line saying `rough dirt path` or `rough cobblestone`
+(`path_dirt.variant.toml`, `path_cobblestone.variant.toml`), and the curve
+plan a file of its own in marker blocks (`path_layout.mason.yaml`). The
+pictures keep the module's names (`path_finished_iso`, `_plan`, `_closeup`,
+`path_section`, `path_bridge_head`, `path_landing`, `path_crossing`,
+`path_tee`); the stage pictures are sheets of the variants' views
+(`path_compare`, `path_slope_stages`) and the curve plan a sheet of the
+plan file's (`path_curve_layout`), and the rulers read in game
+(`rulers = "in game"`). Its 3D files go in `out/path_3d/`, ground level at
+Y 64.
+
+```
+path network:
+  wide: 5
+  walk: 3
+  stage: finished
+  corner: {x: -15, z: -12}
+route:
+  - through: [2 24, 2 4, 8 -2, 49 -2]
+junction:
+  - {tee: 32 -2, branch: back}
+mound:
+  - {left: 14, right: 25, front: -10, back: 6, high: 3, run: 2}
+path bridge: {file: path_bridge.mason.yaml, at: 47 -8 -10}
+```
+
 ## Seeing a file
 
 One command builds everything for a Mason file, or for every Mason file
@@ -3466,8 +3505,7 @@ match), then `<stem>.mason.toml` beside the file (`x.mason.toml` for
 `scenes/examples/mason/mason.toml` names the steps `mason_<stem>` with
 every view; `scenes/greymantle/mason.toml` names the modules
 `<stem>_mason`, and each module's `<stem>.mason.toml` holds its title
-where it differs from the default and its comparison
-(`scenes/greymantle/mason_compare.py` builds the Python buildings).
+where it differs from the default, and its pictures' names.
 A style's `style.toml` lists a `.mason` or `.mason.yaml` file (or a
 folder of them) as the scene: `scene = "butcher/butcher.mason.yaml"`,
 `scene = "mason/step113_yaml.mason.yaml"`.

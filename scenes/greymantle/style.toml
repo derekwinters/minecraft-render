@@ -20,22 +20,6 @@ hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
 
 [[render]]
-id = "path-mason"
-title = "Path in Mason (paths laid leg by leg, bending, climbing, with stairs and junctions)"
-scene = "path/path.mason"
-outputs = [
-  { glob = "out/path_mason_compare.png", caption = "The Python path showcase, finished stage (front), and the same six paths written in Mason, path.mason (behind): polished andesite 5 wide between stone brick edges, a 45-degree bend, a climb over the mound in half steps, a flight of stairs up to the gate, a crossing and a tee with lantern posts every 10; Mason's walk is one stone where the Python's is a random chevron mix, and there is no landing pad, inlays, gate stub, river, bridge or mound beyond the path" },
-  { glob = "out/path_mason_iso.png", caption = "The Mason paths; each path labelled from the paths line of path.mason" },
-  { glob = "out/path_mason_front.png", caption = "Front elevation with rulers: the climb and the stairs" },
-]
-exports = [
-  { glob = "out/path_mason_3d/path_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/path_mason_3d/path_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/path_mason_3d/path_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/path_mason_3d/path_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "chapel-mason"
 title = "Wayside chapel in Mason (a new module written in Mason's YAML form first)"
 scene = "chapel/chapel.mason.yaml"
@@ -1049,15 +1033,17 @@ readme = "bridges/timber/README.md"
 # dirt path + torches, cobblestone + torches, the full build with the lantern posts).
 # One showcase layout (a demonstration, not a site) holds the landing at the foot of the
 # castle's 4-wide gate stairs (USER), a crossing, curves, a climb, a T junction and the
-# final bridge's short span, built by its own unchanged builder in grid mode. path.py renders
-# every view; sheet tiles go to out/_path/. Sizes other than the widths are estimates.
+# stone arch bridge's short span (path/path_bridge.mason.yaml, stamped). Written in Mason:
+# path/path.mason.yaml (a path network), its rough stages as variants and its curve plan
+# drawn in its sidecar's sheets; sheet tiles go to out/_path_<sheet>/. Sizes other than the
+# widths are estimates.
 [[module]]
 id = "path"
 title = "Path"
-summary = "A 5-wide path in the stone of the stone arch bridge (20-block bays, the drawn arch, 5 wide throughout): a 3-wide walk between two flush stone-brick edge rows (the deck's face rows), no curb and no railing. The walk is a randomised chevron: each block picked at random from the bridge's stones (stone bricks, polished andesite, a little cracked and mossy brick, andesite and cobblestone) with a faint chevron showing through, and never three of one block in a row. Chiseled inlays mark the edge rows on the 5s; the bridge's lantern posts (one stone brick, two stone-brick walls, a lantern at walking level + 3) stand in pairs on the edge rows wherever the path crosses an in-game x or z ending in 0, as on the bridge. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the bridge's 5-wide deck row for row, level with it. Three stages on the same cells: 1 dirt path only, 2 cobblestone only, each with a torch standing on the ground on every future post spot, 3 the full build with the lantern posts."
-scene = ["path/path.py"]
+summary = "A 5-wide path in the stone of the stone arch bridge (20-block bays, the drawn arch, 5 wide throughout): a 3-wide walk between two flush stone-brick edge rows (the deck's face rows), no curb and no railing. The walk is a randomised chevron: each block picked at random from the bridge's stones (stone bricks, polished andesite, a little cracked and mossy brick, andesite and cobblestone) with a faint chevron showing through, and never three of one block in a row. Chiseled inlays mark the edge rows on the 5s; the bridge's lantern posts (one stone brick, two stone-brick walls, a lantern at walking level + 3) stand in pairs on the edge rows wherever the path crosses an in-game x or z ending in 0, as on the bridge. Curves, crossings, T junctions, slab half steps right across on climbs, a 7 x 5 landing at the 4-wide gate stairs, and a bridge head where the path meets the bridge's 5-wide deck row for row, level with it. Three stages on the same cells: 1 dirt path only, 2 cobblestone only, each with a torch standing on the ground on every future post spot, 3 the full build with the lantern posts. Written in Mason (path/path.mason.yaml)."
+scene = "path/path.mason.yaml"
 outputs = [
-  { glob = "out/path_finished_iso.png", caption = "The showcase, finished: gate stairs and landing, crossing, 45 and 90 degree curves, the climb over a mound, T junction, the final stone arch bridge" },
+  { glob = "out/path_finished_iso.png", caption = "The showcase, finished: gate stairs and landing, crossing, 45 and 90 degree curves, the climb over a mound, T junction, the stone arch bridge" },
   { glob = "out/path_finished_closeup.png", caption = "A straight stretch close up: the randomised chevron walk, chiseled inlays on the 5s, a lantern pair on the 0s" },
   { glob = "out/path_finished_plan.png", caption = "From above, with in-game x and z rulers: 5 wide everywhere, lantern pairs on the edge rows on the 0-lines, inlays on the 5s" },
   { glob = "out/path_section.png", caption = "Cross-sections: the path at a lantern pair beside the bridge deck at its lantern posts over the crown, the same five rows and the same post", kind = "section" },
