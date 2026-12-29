@@ -1,19 +1,17 @@
-# birch: the look "L. Birch and spruce" from the greymantle tall tower house
-# study (scenes/greymantle/tall_tower_house_styles.py), for Mason houses
-# (docs/tools/mason.md, "Themes"): nordic birch plank walls on a cobblestone
-# foot, spruce log corners, spruce trim and roof.
-# Each line says what a part is made of when a house's own file doesn't; a
-# block in the house's file wins. The notes name the castlekit role each
-# part is in the tower; the roof is steep, as the tower's is.
-stairs: spruce                                # a wood for the look
-raised: on cobblestone                        # role base
-walls: birch planks, cobblestone at the foot  # roles wall and base
-corners: spruce log                           # accent a: quoins and turret band
-floor: spruce                                 # role floor
-door: spruce                                  # role door
-patio: spruce                                 # a wood for the look
-balcony: spruce                               # a wood for the look
-windows: glass panes                          # role glass
-trim: spruce planks                           # accent b: corbels
-roof: spruce, steep                           # roles roof and roof_stairs
-chimney: birch planks                         # the tower's stack is its wall block
+# birch: a material palette for Mason houses (docs/tools/mason.md,
+# "Themes"): nordic birch plank walls on a cobblestone foot, spruce log
+# corners, spruce trim and roof. Each line says what a part is made of
+# when a house's own file doesn't; a block in the house's file wins. The
+# roof is steep.
+stairs: spruce
+raised: on cobblestone
+walls: birch planks, cobblestone at the foot
+corners: spruce log
+floor: spruce
+door: spruce
+patio: spruce
+balcony: spruce
+windows: glass panes
+trim: spruce planks
+roof: spruce, steep
+chimney: birch planks

@@ -1,19 +1,17 @@
-# cherry: the look "C. Calcite and cherry" from the greymantle tall tower
-# house study (scenes/greymantle/tall_tower_house_styles.py), for Mason
-# houses (docs/tools/mason.md, "Themes"): white calcite walls on a quartz
-# foot, cherry corners and trim, a pink cherry roof.
-# Each line says what a part is made of when a house's own file doesn't; a
-# block in the house's file wins. The notes name the castlekit role each
-# part is in the tower; the roof is steep, as the tower's is.
-stairs: cherry                            # a wood for the look
-raised: on quartz block                   # role base
-walls: calcite, quartz block at the foot  # roles wall and base
-corners: cherry planks                    # accent a: quoins and turret band
-floor: pale oak                           # role floor
-door: pale oak                            # role door
-patio: cherry                             # a wood for the look
-balcony: cherry                           # a wood for the look
-windows: glass panes                      # role glass
-trim: cherry planks                       # accent b: corbels
-roof: cherry, steep                       # roles roof and roof_stairs
-chimney: calcite                          # the tower's stack is its wall block
+# cherry: a material palette for Mason houses (docs/tools/mason.md,
+# "Themes"): white calcite walls on a quartz foot, cherry corners and
+# trim, a pink cherry roof. Each line says what a part is made of when a
+# house's own file doesn't; a block in the house's file wins. The roof is
+# steep.
+stairs: cherry
+raised: on quartz block
+walls: calcite, quartz block at the foot
+corners: cherry planks
+floor: pale oak
+door: pale oak
+patio: cherry
+balcony: cherry
+windows: glass panes
+trim: cherry planks
+roof: cherry, steep
+chimney: calcite

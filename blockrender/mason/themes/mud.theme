@@ -1,19 +1,17 @@
-# mud: the look "G. Mud brick and mangrove" from the greymantle tall tower
-# house study (scenes/greymantle/tall_tower_house_styles.py), for Mason
-# houses (docs/tools/mason.md, "Themes"): earthy mud brick walls on a packed
-# mud foot, mangrove log corners, mangrove trim and roof.
-# Each line says what a part is made of when a house's own file doesn't; a
-# block in the house's file wins. The notes name the castlekit role each
-# part is in the tower; the roof is steep, as the tower's is.
-stairs: mangrove                           # a wood for the look
-raised: on packed mud                      # role base
-walls: mud bricks, packed mud at the foot  # roles wall and base
-corners: mangrove log                      # accent a: quoins and turret band
-floor: mangrove                            # role floor
-door: spruce                               # role door
-patio: mangrove                            # a wood for the look
-balcony: mangrove                          # a wood for the look
-windows: glass panes                       # role glass
-trim: mangrove planks                      # accent b: corbels
-roof: mangrove, steep                      # roles roof and roof_stairs
-chimney: mud bricks                        # the tower's stack is its wall block
+# mud: a material palette for Mason houses (docs/tools/mason.md,
+# "Themes"): earthy mud brick walls on a packed mud foot, mangrove log
+# corners, mangrove trim and roof. Each line says what a part is made of
+# when a house's own file doesn't; a block in the house's file wins. The
+# roof is steep.
+stairs: mangrove
+raised: on packed mud
+walls: mud bricks, packed mud at the foot
+corners: mangrove log
+floor: mangrove
+door: spruce
+patio: mangrove
+balcony: mangrove
+windows: glass panes
+trim: mangrove planks
+roof: mangrove, steep
+chimney: mud bricks

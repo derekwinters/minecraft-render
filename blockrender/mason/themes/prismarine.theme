@@ -1,19 +1,17 @@
-# prismarine: the look "F. Prismarine coastal" from the greymantle tall
-# tower house study (scenes/greymantle/tall_tower_house_styles.py), for
-# Mason houses (docs/tools/mason.md, "Themes"): prismarine brick walls on a
-# dark prismarine foot, pale oak corners and trim, a dark prismarine roof.
-# Each line says what a part is made of when a house's own file doesn't; a
-# block in the house's file wins. The notes name the castlekit role each
-# part is in the tower; the roof is steep, as the tower's is.
-stairs: pale oak                                       # a wood for the look
-raised: on dark prismarine                             # role base
-walls: prismarine bricks, dark prismarine at the foot  # roles wall and base
-corners: pale oak planks                               # accent a: quoins and turret band
-floor: birch                                           # role floor
-door: pale oak                                         # role door
-patio: pale oak                                        # a wood for the look
-balcony: pale oak                                      # a wood for the look
-windows: glass panes                                   # role glass
-trim: pale oak planks                                  # accent b: corbels
-roof: dark prismarine, steep                           # roles roof and roof_stairs
-chimney: prismarine bricks                             # the tower's stack is its wall block
+# prismarine: a material palette for Mason houses (docs/tools/mason.md,
+# "Themes"): prismarine brick walls on a dark prismarine foot, pale oak
+# corners and trim, a dark prismarine roof. Each line says what a part is
+# made of when a house's own file doesn't; a block in the house's file
+# wins. The roof is steep.
+stairs: pale oak
+raised: on dark prismarine
+walls: prismarine bricks, dark prismarine at the foot
+corners: pale oak planks
+floor: birch
+door: pale oak
+patio: pale oak
+balcony: pale oak
+windows: glass panes
+trim: pale oak planks
+roof: dark prismarine, steep
+chimney: prismarine bricks
