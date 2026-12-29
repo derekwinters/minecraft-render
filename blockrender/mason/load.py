@@ -49,7 +49,9 @@ YAMLS = ('.mason.yaml', '.mason.yml')
 KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'iso', 'scale', 'front_scale', 'top_scale', 'labels', 'compare',
         'placement', 'match', 'files', 'cuts', 'sheets'}
 COMPARE_KEYS = {'python', 'mason', 'label', 'mine', 'title', 'camera', 'gap', 'underground'}
-CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale', 'away', 'walls_away'}
+CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale', 'away', 'walls_away',
+            'note', 'yaw', 'pitch', 'guides', 'style', 'as_written'}   # under the title; an iso's turn; dashed lines;
+#                                                                 render.Style's; the labels' text and sides kept
 SHEET_KEYS = {'views', 'title', 'captions'}
 SIDES = ('front', 'back', 'left', 'right')
 CAMERAS = ('iso front-left', 'iso front-right', 'iso back-left', 'iso back-right', 'ortho front', 'ortho back',

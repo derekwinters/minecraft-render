@@ -1,0 +1,77 @@
+# The palespire tower: one square gothic tower of plain stone, 11 x 11 at
+# the base and 54 tall, the same on all four faces but for the corner
+# slits, which open to the front and back. Corner pilasters from the
+# ground to the belfry, the panel between them set back 1 under a pointed
+# arch, an inner recess 1 more with the quatrefoil, twin lancets and a
+# column of stair-pair slits by each pilaster; corbelled 3 x 3 corner
+# turrets with lit slits, deepslate brick eaves, a central storey with
+# turrets and nine round deepslate brick spires. After the reference
+# picture (not in the repo; the pixel measurements are in the style
+# README). Sources: USER = stated by the user, COUNT = counted in the
+# reference, ESTIMATE = measured in pixels and scaled (10.8 px a block) or
+# assumed. The frame: x and z from the site's front-left corner (the
+# tower's shaft x 4..14, z 4..14), y 0 the first stone course, the grass
+# at y -1. The castle (castle.mason.yaml) builds two of these towers.
+theme: palespire
+site: 2x2 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 4}          # the shaft's front-left corner, 4 in from the plot's edge
+    # every u below counts across a face from its left as seen from outside (0..10), every row from y 0
+    gothic tower:
+      wide: 11                       # USER: the base is 11 wide, outer face of one pilaster to the other
+      deep: 11                       # ESTIMATE: assumed square (both visible faces carry the same pattern)
+      pilasters: 2                   # COUNT: 22 px and 20 px at 10.8 px a block
+      panel set back: 1              # ESTIMATE: the right pilaster's reveal, 9-11 px on a receding face
+      walls: 3                       # ESTIMATE: pilaster to the inside, so the two recesses keep a 1-thick back
+      plinth: 4                      # ESTIMATE: rows 0..3 between the pilasters, flush with them (top at 688 px)
+      plinth openings: {tall: 3, at: [2, 4, 6, 8]}   # COUNT: 4 a face, every other block; ESTIMATE: 3 tall (700-732 px)
+      ledge: {block: stone brick slab, row: 4}   # ESTIMATE: the lit band at 688 px, in front of the panel
+      arch springs: 23               # ESTIMATE: the panel's jambs to row 23 (472 px), the head 5, 3, 1 wide over rows 24-26
+      inner arch springs: 22         # ESTIMATE: one row under the outer arch; USER: the inset wall spans the whole
+      #                                panel, symmetric, a slit column each side of the lancets
+      lancets: {at: [4, 6], from: 8, to: 17}   # COUNT: two 1-wide lancets, a 1-block mullion; ESTIMATE: 535-645 px
+      quatrefoil: {widths: [1, 3, 3, 1], row: 20}   # COUNT: 3 wide (33 px), arms 1 block; ESTIMATE: 469-512 px
+      stairs in the quatrefoil corners: yes   # USER: "stairs in the corners not blocks"
+      # USER: "These are actually stairs. One on the bottom and an upside down one on the top, to make a skinny
+      # half-block window", 2 high, in the inset wall's corner cells by the pilasters' reveals (u 2 and u 8, a
+      # face's u 8 the next face's u 2), half a block in from the reveal, a full block between them and the
+      # lancets; COUNT: 6 a column, 13-14 px tall, 28-29 px pitch
+      corner slits: {tall: 2, at: [2, 8], rows: [6, 9, 12, 15, 18, 21]}
+      slits open to: front and back  # ESTIMATE: where they showed best; the side faces show solid corners
+      belfry: {from: 28, tall: 5}    # ESTIMATE: the turrets' underside at 425 px; walls flush with the pilasters
+      belfry slits: {at: [3, 5, 7], from: 29, to: 31}   # COUNT: 3 a face; USER: 3 tall, a 1-block gap under the eaves
+      lit glass: yellow stained glass   # the belfry and turret slits, lit from inside; every other window is open
+      turrets: {wide: 3, out: 1, top: 33}   # COUNT: 3 wide (35 px, 32 px); ESTIMATE: 1 out on both axes, walls to row 33
+      turret slits: {from: 29, to: 32}   # USER: 4 tall, bottoms level with the belfry slits'
+      corbels: 3                     # ESTIMATE: the stepped corbel hangs 3 rows (425-460 px), rows 25..27
+      eaves: 33                      # ESTIMATE: deepslate brick eave band and roof deck (360-377 px)
+      # Spires (USER): one continuous taper to one peak each, round in plan: a row a radius, bottom up
+      corner spires: {radii: [2.3, 1.5, 1.5, 1.0, 0, 0], thin: 2}   # ESTIMATE rows: 34..39, tips at 274 px
+      central storey: {wide: 7, tall: 5}   # ESTIMATE: its corner spires 56 px either side of the axis; walls 34..38
+      central merlons: [4, 6]        # ESTIMATE: two a face between the turrets, row 39
+      central windows: {tall: 2, at: [4, 6], row: 36}   # COUNT: two a face, open; USER: "These should be two blocks high"
+      central turrets: {wide: 3, top: 41}   # ESTIMATE: tops at 285 px
+      central turret slits: {from: 38, to: 40}   # ESTIMATE: an open slit in each outer face, 2 deep
+      central spires: {radii: [2.3, 1.5, 1.0, 0], thin: 2}   # ESTIMATE rows: 42..45, tips at 205 px
+      middle spire foot: {from: 39, to: 40}   # ESTIMATE: dark 3 x 3 foot on the storey roof, plain (no flare, USER)
+      middle spire body: {from: 41, to: 45}   # ESTIMATE: pale 3 x 3 body (232-267 px), a 1-deep opening a face
+      middle spire: {radii: [2.3, 1.5, 1.5, 1.0, 0], thin: 2}   # ESTIMATE rows: 46..50, tip at 155 px -> y 53
+      spire walls: deepslate brick wall   # USER: the thin top of every spire
+      finials: {block: chain, tall: 1}   # ESTIMATE: a thin spike on every tip
+      floors: [3, 16]                # ESTIMATE: walking surfaces y 4 and 17 (the castle's curtain walk); belfry floor y 27
+      pier: 3                        # ESTIMATE: a solid pier up the middle and solid corners: a window looks into a dim bay
+      grass: 4                       # ESTIMATE: grass round the build
+    low weathering:                      # the reference shows moss and a few cracked blocks low down only
+      seed: 7
+      swaps:
+        - {share: 6, from: stone, to: mossy stone bricks, row: 5}
+        - {share: 25, from: stone bricks, to: mossy stone bricks, row: 3}
+        - {share: 10, from: stone bricks, to: cracked stone bricks, row: 3}
+    growth:                          # counted from the shaft's front-left corner
+      block: oak leaves
+      clumps:
+        - {left: 1, front: -1, high: 1}
+        - {left: 9, front: -1, high: 1}
+        - {left: -1, front: 3, high: 1}

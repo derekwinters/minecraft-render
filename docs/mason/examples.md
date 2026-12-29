@@ -287,3 +287,28 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
     `scenes/greymantle/path/path.mason.yaml`
 
 </div>
+
+The palespire style's castle and its tower are Mason YAML files too, in
+`scenes/palespire/castle/`; the castle builds both its towers from the
+tower's file. Their render sets are on the
+[Palespire](../styles/palespire/index.md) page.
+
+<div class="grid cards" markdown>
+
+-   **Twin-tower castle**
+
+    ![Twin-tower castle in Mason](../styles/palespire/twin-tower-castle/palespire_castle_iso.png){ loading=lazy }
+
+    Two tall gothic towers with corbelled corner turrets, lit belfries and nine round spires each, joined by a crenellated curtain wall with inset arched bays. The module itself, written in Mason.
+
+    `scenes/palespire/castle/castle.mason.yaml`
+
+-   **Palespire tower**
+
+    ![Palespire tower in Mason](../styles/palespire/tower/palespire_tower_iso.png){ loading=lazy }
+
+    One tower on its own, 11 x 11 and 54 tall: corner pilasters, a pointed-arch recess with a quatrefoil, lancets and stair-pair slits. The file the castle builds its towers from.
+
+    `scenes/palespire/castle/tower.mason.yaml`
+
+</div>

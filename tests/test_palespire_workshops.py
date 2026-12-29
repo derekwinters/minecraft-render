@@ -16,7 +16,9 @@ import workshop_kit as K                                 # noqa: E402
 import glassmaker as GM                                  # noqa: E402
 import brewery as BR                                     # noqa: E402
 import stonemason as SM                                  # noqa: E402
-import castle as C                                       # noqa: E402
+from blockrender.mason import compile_file                 # noqa: E402
+
+TOWER = os.path.join(ROOT, 'scenes', 'palespire', 'castle', 'tower.mason.yaml')
 
 CASTLE_TOP = 53          # the castle tower's tallest tip (y 0-53, 54 tall)
 
@@ -167,7 +169,8 @@ class Workshops(unittest.TestCase):
                     self.assertEqual(ys, list(range(K.WALL_TOP + 1, max(ys) + 1)), (name, x, z))
 
     def test_street_tower_is_the_castle_tower(self):
-        self.assertEqual((C.TOWER_W, C.TOWER_D), (11, 11))
+        t = compile_file(TOWER).gothic_tower
+        self.assertEqual((t.wide, t.deep), (11, 11))
 
 
 if __name__ == '__main__':

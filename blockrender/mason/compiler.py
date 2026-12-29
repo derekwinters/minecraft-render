@@ -192,21 +192,22 @@ def _compile(text, src, folder, more=(), change=()):
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
-    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'gothic tower', 'twin towers'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _swaps(_grounds(src, facts, looks, name), facts, looks)
     if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts \
             and 'windmill' not in facts and 'portal hall' not in facts and 'lighthouse' not in facts and 'lava house' not in facts \
             and 'enchanting tower' not in facts and 'keep' not in facts and 'vault workshop' not in facts \
-            and 'animal pens' not in facts:
+            and 'animal pens' not in facts and 'gothic tower' not in facts and 'twin towers' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
     site = facts['site'][1] if 'site' in facts else Site(CHUNK, CHUNK)
     site.ground = facts['ground'][1] if 'ground' in facts else None
     site.headland = facts['headland'][1] if 'headland' in facts else None
+    site.folder = folder                                # for a file another names (twin towers: a tower file)
     house, ground = _house(src, facts, looks, name, site)
-    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens') if w_ in line)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'gothic tower', 'twin towers') if w_ in line)
     if site.ground and site.ground.river:               # under a bridge's middle, or the site's
         place_river(src, line['ground'], site, house.box if house.bridge else None)
     if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
@@ -453,6 +454,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         return _vault_workshop(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'keep' in got:                                   # a keep in set-back tiers (keep.py)
         return _keep(src, facts, got, line, theme, themed, name, site, title, fail)
+    if 'gothic tower' in got or 'twin towers' in got:   # a palespire tower, or two and a curtain wall (gothic_tower.py)
+        return _gothic_tower(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'enchanting tower' in got:                       # an octagonal tower under a spire (enchanting_tower.py)
         return _enchanting_tower(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'lighthouse' in got:                             # a round lighthouse and its cottage (lighthouse.py)
@@ -1268,6 +1271,62 @@ def _vault_workshop(src, facts, got, line, theme, themed, name, site, title, fai
               themed=themed, title=title, at=at, furniture=things)
     b.vault_workshop = cells
     return b, ground
+
+
+def _gothic_tower(src, facts, got, line, theme, themed, name, site, title, fail):
+    """Build a gothic tower, or twin towers and their curtain wall
+    (gothic_tower.py): its box is the (left) tower's shaft, placed as a box
+    is, on its own grass plot -> (its Build, the site's ground blocks)."""
+    from . import gothic_tower as GT
+    twin = 'twin towers' in got
+    allowed = GT.CASTLE_WORDS if twin else GT.TOWER_WORDS
+    for word in got:
+        if word not in allowed:
+            fail(word, f"{'twin towers have' if twin else 'a gothic tower has'} no {word} so far: "
+                       f"{'they have' if twin else 'it has'} {', '.join(allowed[3:])}")
+    if twin and 'curtain wall' not in got:
+        fail('twin towers', "twin towers have their curtain wall: add a 'curtain wall:' line")
+    depends = []
+    if twin:
+        path = GT.tower_file(getattr(site, 'folder', None), got['twin towers'])
+        if not os.path.isfile(path):
+            fail('twin towers', f"there is no tower file {got['twin towers'].towers} beside this one")
+        tower = compile_file(path).gothic_tower
+        depends.append(path)
+    else:
+        tower = got['gothic tower']
+    box = Box(tower.wide, tower.deep, tower.eave_y + 1)
+    if twin:
+        box = Box(2 * tower.wide + got['twin towers'].apart, tower.deep, tower.eave_y + 1)
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
+    box.walls, box.foot, _ = (t_ or '' if s_ is None else s_ for s_, t_ in zip(said, theme['walls']))
+    at = got.get('at')
+    if isinstance(at, (str, Against, OnLot)) or at is None:
+        fail('at' if 'at' in got else ('twin towers' if twin else 'gothic tower'),
+             "a gothic tower stands on its own: say where its corner is, like 'at: 4 from left, 4 from front'")
+    check_box_fits(site, box, lambda _, msg: fail('at', msg.replace('the box', 'the tower')))
+    place_house(site, box, None, at)
+    check_box_on_site(src, line.get('at'), site, box)
+    w = World()
+    roof = theme.get('roof') or 'deepslate_bricks'
+    roof = roof[0] if isinstance(roof, tuple) else roof
+    roof = roof.removesuffix('_stairs') + 's' if roof.endswith('_stairs') else roof
+    trim = theme.get('trim') or 'stone_bricks'
+    stairs = theme.get('stairs') or 'stone_brick_stairs'
+    floor = theme.get('floor') or ('spruce_planks',)
+    floor = floor[0] if isinstance(floor, tuple) else floor
+    c = got.get('curtain wall')
+    P = GT.roles(box.walls, box.foot or box.walls, trim, stairs, roof, floor, tower, c)
+    if twin:
+        info = GT.build_castle(w, tower, got['twin towers'], c, box.x0, box.z0, P, got.get('low weathering'),
+                               got.get('growth'))
+    else:
+        info = GT.build_single(w, tower, box.x0, box.z0, P, got.get('low weathering'), got.get('growth'))
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
+              themed=themed, title=title, at=at)
+    b.gothic_tower, b.gothic_info, b.depends = tower, info, depends
+    return b, {}
 
 
 def _enchanting_tower(src, facts, got, line, theme, themed, name, site, title, fail):

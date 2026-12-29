@@ -526,7 +526,18 @@ def cut_views(b, s, title, only):
             labs = [lb for lb in labs if (int(lb.at[0] // 1), int(lb.at[2] // 1)) not in gone]
         if cut.get('scale'):                          # px per block (default: fit the canvas)
             opts['scale'] = cut['scale']
+        if cut.get('note'):                           # a line of words under the title
+            opts['note'] = cut['note'].strip()
+        if 'yaw' in cut or 'pitch' in cut:            # an iso turned toward the front, or a lower camera
+            opts['turn'] = {k: cut[k] for k in ('yaw', 'pitch') if k in cut}
+        if cut.get('guides'):                         # dashed lines between points: [[x, y, z], [x, y, z], [r, g, b]]
+            opts['guides'] = [tuple(tuple(p) for p in g) for g in cut['guides']]
+        if cut.get('style'):                          # the look: {ao = 0.3, sky = 0.7, ...} (render.Style)
+            opts['style'] = Style(**cut['style'])
+        if cut.get('as_written'):                     # the labels as the sidecar writes them: text and side
+            opts['as_written'] = True
         out.append(View(name, (kind, corner), f"{title}: {cut.get('title', name.replace('_', ' '))}",
+                        only(labs, name, own=True) if cut.get('as_written') else
                         ordered(only(labs, name, own=True), (kind, corner)), opts,
                         standard=False, by_name=True))
     return out
@@ -934,19 +945,23 @@ def draw(b, v, path, layout=None):
         return draw_sheet(b, v, path)
     world, labs = v.make() if v.make else (b.world, v.labels)
     tidied = any(lb.free for lb in labs)              # a standard view tidy.py arranged
-    if not tidied:                                    # the others keep their sides unless leaders cross
+    as_written = v.options.get('as_written')          # a cut's labels kept on the sides written
+    if not tidied and not as_written:                 # the others keep their sides unless leaders cross
         labs = [replace(lb, free=True) for lb in labs]
     kind, corner = v.camera
     opts = dict(v.options)
     if opts.get('drop'):                              # blocks a cut would leave floating (cut_strays)
         world = without(world, opts.pop('drop'))
     opts.pop('drop', None)
+    opts.pop('as_written', None)
+    turn = opts.pop('turn', {})
     if kind == 'iso':
-        cam, opts['style'] = iso(corner), Style(ao=0.3)
+        cam = iso(corner, **turn)
+        opts.setdefault('style', Style(ao=0.3))
     else:
         cam, opts['ruler'], opts['grid'] = ortho(corner), True, True
     render(world, cam, path, title=v.title, labels=labs, min_long_side=long_side(world, v, labs), layout=layout,
-           refine=True if tidied else 'crossings', **opts)
+           refine=True if tidied else False if as_written else 'crossings', **opts)
 
 
 WIDE = 48                        # blocks across past which a picture grows with the build

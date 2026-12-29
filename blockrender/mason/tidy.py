@@ -180,7 +180,7 @@ def arrange(b, views, given=()):
     shared = {n: every[n] for n in ('iso', 'front') if n in std}
     every.update(cap(drop_hidden(b, shared, {n: camera(std[n]) for n in shared})))
     for v in views:
-        if v.make:
+        if v.make or v.options.get('as_written'):     # a sidecar's cut with its labels as written: every one kept
             continue
         kept = uncrowd(near([(w, lb) for w, g in every[v.name] for lb in g], camera(v)), camera(v), rank)
         v.labels = [lb for _, g in limit([(w, [lb]) for w, lb in kept]) for lb in g]

@@ -25,10 +25,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 STYLE = os.path.dirname(HERE)
 sys.path.insert(0, STYLE)
-sys.path.insert(0, os.path.join(STYLE, 'castle'))
 
 import roles                                          # noqa: E402
-from castle import OPP, STEP, disc_row, disc, spire, pointed   # noqa: E402,F401  (reused from the castle)
+from blockrender.mason.gothic_tower import OPP, STEP, disc_row, disc, spire, pointed   # noqa: E402,F401  (the castle's)
 
 # ------------------------------------------------------------------ the shared hall
 FLOOR_Y = 0             # ESTIMATE: spruce floor blocks at y 0 (walking surface y 1), level with the stone brick foot

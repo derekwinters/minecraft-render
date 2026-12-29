@@ -31,9 +31,11 @@ import workshop_kit as K                               # noqa: E402
 import glassmaker as GM                                # noqa: E402
 import brewery as BR                                   # noqa: E402
 import stonemason as SM                                # noqa: E402
-import castle as C                                     # noqa: E402  (on the path through workshop_kit)
 import roles                                           # noqa: E402
 from blockrender import World, render, iso, ortho, L, Style   # noqa: E402
+from blockrender.mason.stamp import stamped              # noqa: E402
+
+TOWER = os.path.join(os.path.dirname(HERE), 'castle', 'tower.mason.yaml')   # the castle's tower, for scale
 
 LABEL_SIZE = 24          # ESTIMATE (view only): label font px
 ISO_YAW = 38             # ESTIMATE (view only): turned a little toward the front, as the castle's views
@@ -271,8 +273,9 @@ def street(parts):
     """The three side by side (fronts on z 0) with a castle tower at the left end."""
     P = roles.palette()
     w = World()
-    tw, _ = C.build_single_tower(with_ground=False)
-    pieces = [('tower', tw, None)] + parts
+    tw, tb = stamped(TOWER)                           # its grass left out
+    tw.blocks = {(x - tb.box.x0, y, z - tb.box.z0): blk for (x, y, z), blk in tw.blocks.items()}   # its front on z 0
+    pieces = [('tower', tw, tb.gothic_tower)] + parts
     cursor = 0
     placed = {}
     for name, pw, info in pieces:
@@ -300,17 +303,17 @@ def main():
     bw, bi = brewery()
     sw, si = stonemason()
     w, placed = street([('glassmaker', gw, gi), ('brewery', bw, bi), ('stonemason', sw, si)])
-    t, _ = placed['tower']
+    t, tower = placed['tower']
     g, _ = placed['glassmaker']
     b, _ = placed['brewery']
     s, _ = placed['stonemason']
-    tx = t + C.TOWER_W / 2
-    note = (f'Left to right: a castle tower ({C.TOWER_W} x {C.TOWER_D}, 54 tall) for scale, the glassmaker (to y '
+    tx = t + tower.wide / 2
+    note = (f'Left to right: a castle tower ({tower.wide} x {tower.deep}, 54 tall) for scale, the glassmaker (to y '
             f'{gi["top"]}), the brewery (flue to y {bi["flue_top"]}) and the stonemason (to y {si["top"]}), '
             f'{STREET_GAP} blocks apart along a 3-wide path. One or two storeys each, well under the castle.')
     render(w, cam(), 'out/palespire_workshops_street.png', title='Palespire workshops: a little street by the castle',
            note=note, scale=STREET_SCALE, min_long_side=MIN_LONG, style=style, labels=[
-               L(f'Castle tower, {C.TOWER_W} wide, 54 tall (castle.py)', (tx, 40, 0), side='left'),
+               L(f'Castle tower, {tower.wide} wide, 54 tall (tower.mason.yaml)', (tx, 40, 0), side='left'),
                L('Glassmaker: stained glass, two kilns', (g + 5.5, 8.5, 0), side='left'),
                L('Kiln stacks', (g - 1.5, gi['stack_top'], 2.5), side='left'),
                L('Brewery: round tower, smoking spire', (b + 0.5, bi['spire_tip'] - 2, -1.5), side='right'),
