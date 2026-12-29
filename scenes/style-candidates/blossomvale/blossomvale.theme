@@ -1,0 +1,8 @@
+# blossomvale: the garden look of the Blossomvale style candidate, for
+# Mason houses (docs/tools/mason.md, "Themes"). It starts from the
+# library's cherry theme (white calcite walls, cherry posts and trim, a pink
+# cherry roof) and lowers the roofs: Blossomvale's are low hips with wide
+# eaves, not steep gables, over cherry log posts.
+theme: cherry
+corners: cherry log
+roof: cherry, not steep

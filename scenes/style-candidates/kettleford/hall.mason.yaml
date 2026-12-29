@@ -1,0 +1,19 @@
+# Kettleford hall: a market hall, a brick colonnade across its front, two
+# storeys of tall windows, a copper hip roof with dormers and a pair of
+# chimneys.
+theme: kettleford
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 5}
+    box: {wide: 17, deep: 9, tall: 4, tall upstairs: 2}
+    storeys: 2
+    walls: bricks, stone bricks at the foot
+    door: {wall: front, wide: 2}
+    windows: {per wall: 4, tall: 3}
+    trim: yes
+    patio: front, 2 deep, 17 wide, on the ground, roofed flat with stone bricks, 6 bricks columns
+    dormers: 3 at the front
+    roof: {style: gable}
+    chimney: left, bricks, capped

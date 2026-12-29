@@ -1,0 +1,8 @@
+# embergate: the ember fortress look of the Embergate style candidate, for
+# Mason houses (docs/tools/mason.md, "Themes"). It starts from the
+# library's nether theme (nether bricks on blackstone, red nether brick
+# corners) and gives it flat, crenellated tops of polished blackstone in
+# place of pitched crimson roofs, with polished blackstone trim.
+theme: nether
+trim: polished blackstone
+roof: polished blackstone bricks, not steep

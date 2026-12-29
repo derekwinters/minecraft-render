@@ -1,0 +1,21 @@
+# Voidcrest hall: a square domed temple, purpur pillar pilasters standing
+# out at the corners, a flat deck behind a parapet and a low dome on a
+# drum with tall openings.
+theme: voidcrest
+site: 2x2 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 4}
+    box: {wide: 13, deep: 13, tall: 7}
+    corners: purpur pillar, standing out
+    door: {wall: front, wide: 2, arched: yes}
+    windows: {per wall: 2, tall: 4, wide: 2, arched: yes}
+    roof:
+      style: flat
+      block: purpur block
+      parapet: yes
+      spire: purpur
+      drum: 5
+      belfry: {wide: 1, tall: 2}
+      rows a ring: 1

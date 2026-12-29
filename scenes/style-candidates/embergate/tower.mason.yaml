@@ -1,0 +1,14 @@
+# Embergate tower: a tall square keep tower, battered, its top crenellated
+# on corbels, with slits up its faces.
+theme: embergate
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 4}
+    box: {wide: 7, deep: 7, tall: 5}
+    storeys: 5
+    walls: nether bricks, blackstone 2 high at the foot, battered 3 high, red nether bricks band at every floor
+    door: front
+    windows: {per wall: 1, tall: 2}
+    roof: flat, polished blackstone bricks, parapet on red nether brick corbels, crenellated

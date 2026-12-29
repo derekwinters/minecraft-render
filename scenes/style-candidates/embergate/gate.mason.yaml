@@ -1,0 +1,13 @@
+# Embergate gate: a buttressed, battered curtain with a crenellated walk on
+# corbels, big towers standing out at the ends and a portcullis gate.
+theme: embergate
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 5}
+    wall run: 23 long, 4 thick, 8 tall
+    walls: nether bricks, blackstone at the foot, battered, red nether bricks buttresses every 4
+    walk: crenellated, corbelled 1 out on red nether bricks
+    tower: both ends, 6 wide, 2 storeys, standing 2 out, crenellated on red nether brick corbels
+    passage: 3 wide, 5 tall, arched, portcullis

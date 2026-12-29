@@ -1,0 +1,15 @@
+# Voidcrest tower: a slender octagonal tower, its corners standing out as
+# purpur pillars, under a very tall needle topped with an amethyst finial.
+theme: voidcrest
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 4}
+    box: {wide: 7, deep: 7, tall: 5}
+    storeys: 4
+    walls: end stone bricks, purpur block at the foot, purpur block band at every floor
+    corners: purpur pillar, standing out
+    door: front
+    windows: {per wall: 1, tall: 3}
+    roof: {style: spire, rows a ring: 4, topped with: [amethyst block]}

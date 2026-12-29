@@ -1,0 +1,15 @@
+# Blossomvale house: a single wide storey on a quartz podium, a railed
+# veranda across the front under its own roof, wide windows and a low
+# cherry hip roof.
+theme: blossomvale
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 2, front: 4}
+    box: {wide: 11, deep: 7, tall: 4}
+    raised: 1 block
+    door: {wall: front, wide: 2}
+    windows: {per wall: 2, tall: 2, wide: 2}
+    patio: front, 3 deep, roofed, railed
+    roof: {style: hip, low pitched: yes}

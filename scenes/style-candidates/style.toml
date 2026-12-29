@@ -1,0 +1,93 @@
+# Style candidates: eight new whole-style looks, each a peer of greymantle, palespire and
+# dwarven, proposed for choosing new styles. Each candidate is a folder <slug>/ with its
+# Mason theme <slug>.theme (most start from a library theme in blockrender/mason/themes/)
+# and the same four buildings in the YAML form: house, tower, hall and gate (a wall run).
+# boards.py stamps them into one board per candidate and an overview of all eight. The
+# boards are [[render]] groups so the whole set reads on one page: the overview first,
+# then each board with its name, look, theme and forms. Names are working names.
+# Every size is an ESTIMATE. Spec: docs/tools/style-manifest.md.
+title = "Style candidates"
+summary = "Eight candidate looks for new whole styles, each distinct from greymantle, palespire and dwarven: Sunreach, Saltmere, Hearthholm, Blossomvale, Embergate, Mirehollow, Kettleford and Voidcrest. Each is a Mason theme plus the same four buildings (a house, a tower, a hall and a gate) written in Mason in that style, so the boards compare."
+order = 40
+hero = "overview/style_candidates_overview.png"
+
+[[render]]
+id = "overview"
+title = "All eight candidates"
+summary = "Every candidate on one sheet, a tile each: house, tower, hall and gate, left to right."
+scene = "boards.py"
+outputs = [
+  { glob = "out/style_candidates_overview.png", caption = "Overview: the eight style candidates" },
+]
+
+[[render]]
+id = "sunreach"
+title = "Sunreach"
+summary = "Sun-baked sandstone: flat roofs, terraces, colonnades and a domed tower. Theme: `scenes/style-candidates/sunreach/sunreach.theme`, starting from the library theme `sandstone`. Forms: Flat roofs behind parapets, never a pitch; upper storeys set back as roof terraces; porches and a two-storey portico of cut sandstone columns; open window holes, arched on the hall; an octagonal tower under a low dome; a battered, crenellated town wall. Buildings: `sunreach/house.mason.yaml`, `tower.mason.yaml`, `hall.mason.yaml` and `gate.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/style_candidates_sunreach.png", caption = "Sunreach: house, tower, hall and gate, labelled" },
+]
+
+[[render]]
+id = "saltmere"
+title = "Saltmere"
+summary = "Harbour town: blue and white walls, gables to the water, stone quays. Theme: `scenes/style-candidates/saltmere/saltmere.theme`, starting from the library theme `seaside`. Forms: Narrow houses with their gables to the water (ridge front to back) on raised stone quays; a white concrete upper storey over light blue terracotta; railed birch balconies and porches; a round banded harbour light under a spruce cone; a boathouse open at its water end; a stone sea wall with a fenced walk. Buildings: `saltmere/house.mason.yaml`, `tower.mason.yaml`, `hall.mason.yaml` and `gate.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/style_candidates_saltmere.png", caption = "Saltmere: house, tower, hall and gate, labelled" },
+]
+
+[[render]]
+id = "hearthholm"
+title = "Hearthholm"
+summary = "Northern timber: spruce and dark oak on cobblestone, steep turf roofs. Theme: `scenes/style-candidates/hearthholm/hearthholm.theme`, starting from the library theme `birch`. Forms: Low timber walls on a two-high cobblestone foot, framed by dark oak log posts every 3; very steep turf roofs (mossy cobblestone) running the length of the building; half storeys with dormers; fat three-wide chimneys; a jettied watch tower; a log palisade with turf-capped towers. Buildings: `hearthholm/house.mason.yaml`, `tower.mason.yaml`, `hall.mason.yaml` and `gate.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/style_candidates_hearthholm.png", caption = "Hearthholm: house, tower, hall and gate, labelled" },
+]
+
+[[render]]
+id = "blossomvale"
+title = "Blossomvale"
+summary = "Garden style: white calcite, cherry wood, low pink hip roofs, open pavilions. Theme: `scenes/style-candidates/blossomvale/blossomvale.theme`, starting from the library theme `cherry`. Forms: One wide storey on a quartz podium; low-pitched hip roofs with the eaves wide over railed verandas; wide paired windows; cherry log corners; a pagoda tower set back every storey with cherry bands for eaves and a stepped roof; an open pavilion with no walls; a low garden wall with cherry coping. Buildings: `blossomvale/house.mason.yaml`, `tower.mason.yaml`, `hall.mason.yaml` and `gate.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/style_candidates_blossomvale.png", caption = "Blossomvale: house, tower, hall and gate, labelled" },
+]
+
+[[render]]
+id = "embergate"
+title = "Embergate"
+summary = "Ember fortress: nether brick on blackstone, battered, buttressed, crenellated. Theme: `scenes/style-candidates/embergate/embergate.theme`, starting from the library theme `nether`. Forms: Squat, thick masses; battered feet of blackstone; buttresses every 4 blocks; slit windows; flat crenellated roofs with corner pinnacles and lanterns (glow kept subtle); a keep tower crenellated on corbels; a towered gate front with a portcullis; a curtain wall with its walk corbelled out. Buildings: `embergate/house.mason.yaml`, `tower.mason.yaml`, `hall.mason.yaml` and `gate.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/style_candidates_embergate.png", caption = "Embergate: house, tower, hall and gate, labelled" },
+]
+
+[[render]]
+id = "mirehollow"
+title = "Mirehollow"
+summary = "Marsh style: round mud-brick huts on mangrove roots, steep mangrove cones. Theme: `scenes/style-candidates/mirehollow/mirehollow.theme`, starting from the library theme `mud`. Forms: Round plans; steep mangrove cones in place of roofs; every building raised on a plinth of mangrove roots; mud brick walls banded or framed with mangrove; a long stilt hall with a railed deck and steps up; a mud wall with a fenced walk and cone-capped towers. Buildings: `mirehollow/house.mason.yaml`, `tower.mason.yaml`, `hall.mason.yaml` and `gate.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/style_candidates_mirehollow.png", caption = "Mirehollow: house, tower, hall and gate, labelled" },
+]
+
+[[render]]
+id = "kettleford"
+title = "Kettleford"
+summary = "Copper-and-brick town: tall brick houses, stone bands, green copper roofs. Theme: `scenes/style-candidates/kettleford/kettleford.theme`, starting from the library theme `brick`. Forms: Tall, narrow buildings of three storeys and more; a stone brick band at every floor; tall windows trimmed in quartz; oxidised copper hip roofs, spires and dormers; brick stacks; a clock tower with a belfry drum and a copper spire; a market hall behind a brick colonnade; a brick wall with towers under copper spires. Buildings: `kettleford/house.mason.yaml`, `tower.mason.yaml`, `hall.mason.yaml` and `gate.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/style_candidates_kettleford.png", caption = "Kettleford: house, tower, hall and gate, labelled" },
+]
+
+[[render]]
+id = "voidcrest"
+title = "Voidcrest"
+summary = "Arcane style: pale end stone, purpur pillars, octagons, needle spires, a dome. Theme: `scenes/style-candidates/voidcrest/voidcrest.theme`, starting from the library theme `purpur`. Forms: Octagonal plans; purpur pillar pilasters standing out at the corners; tall needle spires (three and four rows a ring) and an amethyst finial; a square temple with a low dome on a drum with openings; pointed arched windows; an end stone wall with towers under purpur spires. Buildings: `voidcrest/house.mason.yaml`, `tower.mason.yaml`, `hall.mason.yaml` and `gate.mason.yaml`."
+scene = "boards.py"
+outputs = [
+  { glob = "out/style_candidates_voidcrest.png", caption = "Voidcrest: house, tower, hall and gate, labelled" },
+]

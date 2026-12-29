@@ -1,0 +1,15 @@
+# Blossomvale hall: an open pavilion, no walls, a hip roof on stripped
+# cherry posts braced at the top, standing on a quartz podium.
+theme: blossomvale
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 4}
+    box: {wide: 15, deep: 9, tall: 5}
+    raised: 1 block
+    walls: open, cherry log beam, braced with cherry
+    corners: cherry log
+    roof: {style: hip, low pitched: yes}
+    trees:
+      - {kind: birch, left: 1, front: 13, seed: 2}

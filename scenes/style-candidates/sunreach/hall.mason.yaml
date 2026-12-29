@@ -1,0 +1,14 @@
+# Sunreach hall: a long flat-roofed hall behind a two-storey portico of
+# columns, arched openings and a parapet with orange terracotta coping.
+theme: sunreach
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 5}
+    box: {wide: 17, deep: 9, tall: 5}
+    storeys: 2
+    door: {wall: front, wide: 2, arched: yes}
+    windows: {per wall: 3, tall: 3, wide: 2, arched: yes}
+    patio: front, 2 deep, 17 wide, on the ground, roofed flat with smooth sandstone, 2 storeys tall, 6 cut sandstone columns
+    roof: {style: flat, parapet: yes, coping: orange terracotta}

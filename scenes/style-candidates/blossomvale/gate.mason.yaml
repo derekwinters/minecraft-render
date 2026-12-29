@@ -1,0 +1,13 @@
+# Blossomvale gate: a low white garden wall with a cherry-coped parapet and
+# small towers with cherry caps either side of an open gateway.
+theme: blossomvale
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 5}
+    wall run: 23 long, 2 thick, 4 tall
+    walls: {block: calcite, foot: quartz block}
+    walk: parapet, cherry coping
+    tower: both ends, 3 wide, 2 storeys, standing 1 out, spire
+    passage: 3 wide, 3 tall

@@ -1,0 +1,15 @@
+# Voidcrest house: an octagonal two-storey house of end stone bricks, a
+# purpur band at the upper floor and a tall purpur needle spire.
+theme: voidcrest
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 3, front: 3}
+    box: {wide: 9, deep: 9, tall: 4}
+    plan: octagon
+    storeys: 2
+    walls: end stone bricks, purpur block at the foot, purpur block band at the upper floor
+    door: front
+    windows: {per wall: 1, tall: 2}
+    roof: {style: spire, rows a ring: 3}
