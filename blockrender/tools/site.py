@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import sys
+import tomllib
 from dataclasses import dataclass, field
 
 from blockrender import style as B
@@ -55,6 +56,11 @@ LAYER_VARIANTS = ('See Variants: each variant tab\'s 3D viewer builds it one lay
                   'time; no layer-by-layer images yet.')
 IN_TABS = {'view': 'the views are', 'plan': 'the plans are',
            'section': 'the sections and cutaways are', 'layer': 'the layer-by-layer build is'}
+MASON_GAP = 'this module is not written in Mason yet.'
+MASON_IN_VARIANTS = 'the Mason source is in the variant tabs.'
+SOURCE_DIR = 'source'      # a module page's copies of its Mason files, under its folder
+# (file ending, the code block's language), first match wins
+SOURCE_LANGS = [('.yaml', 'yaml'), ('.yml', 'yaml'), ('.toml', 'toml'), ('.mason', 'text')]
 LINK_RE = re.compile(r'(!?\[[^\]]*\]\()([^)\s]+)((?:\s+"[^"]*")?\))')
 SCHEME_RE = re.compile(r'^[a-zA-Z][a-zA-Z0-9+.-]*:')
 
@@ -149,6 +155,36 @@ def demote_headings(text, levels=1):
             line = '#' * levels + line
         out.append(line)
     return '\n'.join(out)
+
+
+def mason_sources(g):
+    """(the module's own Mason files, {variant id: the variant's own}), paths relative
+    to the root: a file a variant names in `mason` goes in its tab, not the module's."""
+    claimed = {p for v in g.variants for p in v.mason}
+    own = [p for p in g.mason_files if p not in claimed]
+    return own, {v.id: list(v.mason) for v in g.variants}
+
+
+def code_fence(text):
+    """A backtick fence longer than any run of backticks in `text`, so the text
+    can never close its own code block."""
+    runs = re.findall(r'`+', text)
+    return '`' * max(3, 1 + max((len(r) for r in runs), default=0))
+
+
+def variant_of(root, rel):
+    """The building a `.variant.toml` builds on (its `of`), relative to the root,
+    or None."""
+    if not rel.endswith('.variant.toml'):
+        return None
+    try:
+        with open(os.path.join(root, rel), 'rb') as f:
+            of = tomllib.load(f).get('of')
+    except (OSError, tomllib.TOMLDecodeError):
+        return None
+    if not isinstance(of, str) or not of:
+        return None
+    return os.path.normpath(os.path.join(os.path.dirname(rel), of)).replace(os.sep, '/')
 
 
 def read_prose(root, rel, repo_url):
@@ -323,6 +359,35 @@ class _Gen:
                 '</iframe>', '</div>', '',
                 f'[Open the 3D viewer full screen]({link}){{ .md-button }}', '']
 
+    def source_block(self, rel, page_dir):
+        """One Mason building file shown whole: a code block titled with its path
+        (scrolls when long), a link to download it and, with a repository URL, to it
+        there. The file is copied next to the page (`source/<name>`)."""
+        src = os.path.join(self.root, rel)
+        try:
+            with open(src, encoding='utf-8') as f:
+                text = f.read()
+        except (OSError, UnicodeDecodeError):
+            return []
+        name = os.path.basename(rel)
+        self.pages.copies[f'{self.base}/{page_dir}/{SOURCE_DIR}/{name}'] = src
+        # pymdownx.snippets reads `--8<--` lines even inside code blocks; `;` escapes them
+        text = re.sub(r'^(\s*)(-{1,}8<-{1,})', r'\1;\2', text.rstrip(), flags=re.M)
+        lang = next((lg for end, lg in SOURCE_LANGS if name.endswith(end)), 'text')
+        fence = code_fence(text)
+        out = []
+        of = variant_of(self.root, rel)
+        if of:
+            out += [f'A variant of `{of}`: that building with the changes below.', '']
+        title = rel.replace('"', "'")
+        out += [f'{fence} {{ .{lang} .mr-source title="{title}" }}', *text.splitlines(),
+                fence, '']
+        links = [f'[Download `{name}`]({SOURCE_DIR}/{name}){{ download }}']
+        if self.repo_url:
+            links.append(f'[See it in the repository]'
+                         f'({self.repo_url.rstrip("/")}/blob/main/{rel})')
+        return out + [' · '.join(links), '']
+
     def footer(self, entries):
         entries = [e for e in entries if e]
         if not entries:
@@ -490,7 +555,8 @@ class _Gen:
         if not g.variants:
             out += ['<p class="mr-gap">None: this module has no variants.</p>', '']
         for v in g.variants:
-            body = self.variant_body(g, v, variants.get(v.id), d)
+            body = self.variant_body(g, v, variants.get(v.id), d,
+                                     mason_sources(g)[1].get(v.id))
             out += [f'=== "{v.title.replace(chr(34), chr(39))}"', '']
             out += [('    ' + line) if line else '' for line in body]
         out += ['## Downloads', '']
@@ -504,6 +570,10 @@ class _Gen:
         out += self.viewer_block(viewer, g.title) if viewer else self.gap(
             'no 3D viewer for this module.',
             vviewer and 'each variant tab has its own 3D viewer.')
+        out += ['## Mason source', '']
+        own, vmason = mason_sources(g)
+        blocks = [line for p in own for line in self.source_block(p, d)]
+        out += blocks or self.gap(MASON_GAP, any(vmason.values()) and MASON_IN_VARIANTS)
         out += ['## Notes', '']
         prose = read_prose(self.root, g.readme, self.repo_url)
         out += [demote_headings(prose), ''] if prose else self.gap(
@@ -511,10 +581,10 @@ class _Gen:
         out += self.footer([ge])
         self.pages.files[f'{self.base}/{d}/index.md'] = '\n'.join(out).rstrip() + '\n'
 
-    def variant_body(self, g, v, ve, page_dir):
+    def variant_body(self, g, v, ve, page_dir, mason=()):
         """A variant tab: summary, then the module page's image sections that the
-        variant has (in the same order, as labels), then its downloads and its 3D
-        viewer."""
+        variant has (in the same order, as labels), then its downloads, its 3D
+        viewer and its own Mason files."""
         body = [v.summary, ''] if v.summary else []
         body += self.problems(ve, v.title)
         kinds = self.by_kind(ve.get('images') if ve else None)
@@ -535,6 +605,9 @@ class _Gen:
             # The iframe is lazy: it loads when its tab is first shown.
             body += ['**3D viewer (layer by layer)**', '']
             body += self.viewer_block(vviewer, f'{g.title}, {v.title}')
+        blocks = [line for p in mason or () for line in self.source_block(p, page_dir)]
+        if blocks:
+            body += ['**Mason source**', ''] + blocks
         return body
 
     def cities_page(self, cities, by_slug):

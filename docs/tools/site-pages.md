@@ -49,6 +49,7 @@ The `site` command takes the same values as `--root` and `--renders`.
     | `styles/<style>/index.md` | Style page |
     | `styles/<style>/<module>/index.md` | Module page |
     | `styles/<path in index.json>` | Every image and export the pages use, copied (never linked) |
+    | `styles/<style>/<module>/source/<file>` | Each Mason building file a module page shows (S6), copied from the repository |
 
     Every page is an `index.md`, so a page's images sit next to it and the
     relative paths work with and without `use_directory_urls`.
@@ -66,8 +67,9 @@ The `site` command takes the same values as `--root` and `--renders`.
   order, specified in [Module page layout](module-page.md): title and
   summary, hero, Views, Plans, Sections and cutaways, Layer-by-layer build
   (the images sorted by their kind), Variants (one tab per variant),
-  Downloads, 3D viewer, Notes (the module's `readme`) and the provenance
-  footer. A section with nothing to show keeps its heading and says
+  Downloads, 3D viewer, Mason source (the module's Mason building file,
+  read from the repository and copied beside the page under `source/`),
+  Notes (the module's `readme`) and the provenance footer. A section with nothing to show keeps its heading and says
   *Not yet available: ...* in one line. The viewer goes where its export
   is: a module-level viewer under the `## 3D viewer` heading, a variant's
   viewer inside that variant's tab under a **3D viewer (layer by layer)**

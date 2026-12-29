@@ -123,6 +123,8 @@ class TestWithRenders(RenderedFixture):
             'cities/fixture-town/street/fixture_town_iso.png',
             'styles/fixture-tiny/stone-hut/fixture_stone_hut_iso.png',
             'styles/fixture-tiny/wood-hut/fixture_wood_hut_oak_iso.png',
+            'styles/fixture-tiny/wood-hut/source/wood_hut.mason.yaml',
+            'styles/fixture-tiny/wood-hut/source/wood_hut_spruce.variant.toml',
             'styles/fixture-tiny/wood-hut/spruce/fixture_wood_hut_spruce_iso.png',
             'styles/fixture-tiny/wood-hut/wood_hut.litematic',
             'styles/fixture-tiny/wood-hut/wood_hut.nbt',
@@ -132,7 +134,9 @@ class TestWithRenders(RenderedFixture):
         ])
         for rel, src in self.pages.copies.items():
             self.assertTrue(os.path.isfile(src), src)
-            self.assertTrue(src.startswith(self.renders), src)
+            # renders from the renders folder, Mason sources from the repository
+            self.assertTrue(src.startswith(self.root if '/source/' in rel else self.renders),
+                            src)
 
     def test_index_page(self):
         p = self.f['styles/index.md']
@@ -182,7 +186,7 @@ class TestWithRenders(RenderedFixture):
     def test_module_layout(self):                          # S6, module-page.md M1-M3
         heads = ['## Views', '## Plans', '## Sections and cutaways',
                  '## Layer-by-layer build', '## Variants', '## Downloads', '## 3D viewer',
-                 '## Notes']
+                 '## Mason source', '## Notes']
         for mod in ('wood-hut', 'stone-hut'):
             p = self.f[f'styles/fixture-tiny/{mod}/index.md']
             found = re.findall(r'^## .*$', p, re.M)
@@ -202,6 +206,51 @@ class TestWithRenders(RenderedFixture):
         self.assertLess(w.index('## Downloads'), w.index('## 3D viewer'))
         self.assertLess(w.index('## 3D viewer'), w.index('<iframe'))
         self.assertLess(w.index('## Notes'), w.index('Prose for the wood hut module page'))
+
+    def test_mason_source(self):                                     # module-page.md 10
+        w = self.f['styles/fixture-tiny/wood-hut/index.md']
+        sec = w[w.index('## Mason source'):w.index('## Notes')]
+        self.assertLess(w.index('## 3D viewer'), w.index('## Mason source'))
+        # the real file, whole, in a fence longer than the run of 4 backticks it holds
+        src = read(os.path.join(self.root, 'scenes', 'fixture-tiny', 'wood_hut.mason.yaml'))
+        self.assertIn('````` { .yaml .mr-source title="scenes/fixture-tiny/wood_hut.mason.yaml" }\n'
+                      + src.rstrip() + '\n`````\n', sec)
+        self.assertIn('[Download `wood_hut.mason.yaml`](source/wood_hut.mason.yaml){ download }',
+                      sec)
+        self.assertIn(f'({REPO_URL}/blob/main/scenes/fixture-tiny/wood_hut.mason.yaml)', sec)
+        self.assertNotIn('variant.toml', sec)                        # the variant's is in its tab
+        tab = w[w.index('=== "Spruce"'):w.index('## Downloads')]
+        self.assertIn('    **Mason source**', tab)
+        self.assertIn('    A variant of `scenes/fixture-tiny/wood_hut.mason.yaml`', tab)
+        self.assertIn('    ``` { .toml .mr-source title="scenes/fixture-tiny/'
+                      'wood_hut_spruce.variant.toml" }', tab)
+        self.assertIn('    swap = { "oak planks" = "spruce planks" }', tab)
+        for line in tab.splitlines()[1:]:                             # all inside the tab
+            self.assertTrue(line == '' or line.startswith('    '), line)
+        s = self.f['styles/fixture-tiny/stone-hut/index.md']            # not on Mason
+        sec = s[s.index('## Mason source'):s.index('## Notes')]
+        self.assertIn('<p class="mr-gap">Not yet available: this module is not written in '
+                      'Mason yet.</p>', sec)
+        self.assertNotIn('mr-source', s)
+
+    def test_mason_source_only_in_variants(self):                    # module-page.md
+        self.assertEqual(S.MASON_IN_VARIANTS, 'the Mason source is in the variant tabs.')
+        g = B.Group('module', 'm', 'M', scenes=[B.Scene('scenes/x/a.mason.yaml'),
+                                                B.Scene('scenes/x/b.variant.toml'),
+                                                B.Scene('scenes/x/ward.py')],
+                    variants=[B.Variant('a', 'A', mason=['scenes/x/a.mason.yaml']),
+                              B.Variant('b', 'B', mason=['scenes/x/b.variant.toml'])])
+        self.assertEqual(S.mason_sources(g), ([], {'a': ['scenes/x/a.mason.yaml'],
+                                                   'b': ['scenes/x/b.variant.toml']}))
+        g.variants[1].mason = []                                     # unclaimed: on the module
+        self.assertEqual(S.mason_sources(g)[0], ['scenes/x/b.variant.toml'])
+        g.mason = ['scenes/x/c.mason.yaml']                           # the key wins over scenes
+        self.assertEqual(S.mason_sources(g)[0], ['scenes/x/c.mason.yaml'])
+
+    def test_code_fence(self):
+        self.assertEqual(S.code_fence('a: 1'), '```')
+        self.assertEqual(S.code_fence('# ```yaml'), '````')
+        self.assertEqual(S.code_fence('``````'), '```````')
 
     def test_gap_points_at_variants(self):                           # module-page.md
         idx = json.loads(read(os.path.join(self.renders, 'index.json')))
@@ -335,7 +384,10 @@ class TestWithoutRenders(unittest.TestCase):                          # S2
 
     def test_pages_still_generated(self):
         self.assertEqual(len(self.pages.files), 8)
-        self.assertEqual(self.pages.copies, {})
+        # nothing from the renders; the Mason sources come from the repository
+        self.assertEqual(sorted(self.pages.copies), [
+            'styles/fixture-tiny/wood-hut/source/wood_hut.mason.yaml',
+            'styles/fixture-tiny/wood-hut/source/wood_hut_spruce.variant.toml'])
 
     def test_placeholders(self):
         f = self.pages.files
@@ -538,3 +590,4 @@ class TestMkdocsBuild(RenderedFixture):
 
 if __name__ == '__main__':
     unittest.main()
+

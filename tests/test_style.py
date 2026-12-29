@@ -389,6 +389,28 @@ class TestValidation(unittest.TestCase):
         self.assertIn("duplicate variant id 'a'", probs['module[0].variants[1].id'])
         self.assertIn('unknown key', probs['module[0].variants[1].colour'])
 
+    def test_mason(self):
+        base = MINIMAL + ('[[module]]\nid = "m"\ntitle = "M"\nsummary = "s"\n'
+                          'scene = ["full.py", "a.mason.yaml"]\noutputs = ["out/m_*.png"]\n')
+        files = ('full.py', 'a.mason.yaml', 'b.variant.toml', 'notes.md')
+        p = self.t.add('demo', base + 'mason = "a.mason.yaml"\n[[module.variants]]\nid = "b"\n'
+                                      'title = "B"\noutputs = ["out/b.png"]\n'
+                                      'mason = ["b.variant.toml"]\n', files)
+        g = B.load(p).modules[0]
+        self.assertEqual(g.mason, ['scenes/demo/a.mason.yaml'])
+        self.assertEqual(g.variants[0].mason, ['scenes/demo/b.variant.toml'])
+        g.mason = []                                         # without the key: the scene's
+        self.assertEqual(g.mason_files, ['scenes/demo/a.mason.yaml'])
+        self.assertProblem(base + 'mason = "gone.mason.yaml"\n', 'module[0].mason',
+                           'does not exist', files=files)
+        self.assertProblem(base + 'mason = ["notes.md"]\n', 'module[0].mason[0]',
+                           'must be a Mason building file', files=files)
+        self.assertProblem(base + 'mason = "../x.mason.yaml"\n', 'module[0].mason',
+                           'inside the style folder', files=files)
+        self.assertProblem(base + 'mason = 3\n', 'module[0].mason', 'path string', files=files)
+        self.assertProblem(MINIMAL + 'mason = "a.mason.yaml"\n', 'render[0].mason',
+                           'unknown key', files=files)
+
     def test_variants_only_on_modules(self):
         self.assertProblem(MINIMAL + '[[render.variants]]\nid = "a"\n', 'render[0].variants',
                            'unknown key')
