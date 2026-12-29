@@ -29,11 +29,10 @@ sys.path.insert(0, os.path.join(CASTLE, 'mini-gate'))
 sys.path.insert(0, os.path.dirname(os.path.dirname(CASTLE)))
 
 from blockrender import World                           # noqa: E402
-from blockrender.export import Placement                # noqa: E402
+from blockrender.mason.stamp import stamped             # noqa: E402
 from blockrender.palette import PALETTE                 # noqa: E402
 from castlekit import Ward                              # noqa: E402
 import farm_kit as FK                                   # noqa: E402
-import logging_hut_site as HS                           # noqa: E402
 import mini_gate_kit as MG                              # noqa: E402
 
 # ---------------------------------------------------------------- grid (ward 1's)
@@ -110,9 +109,11 @@ GATE_APRON = 4              # ESTIMATE: dirt path this far out in front of the g
 PLINTH = 1                  # FILE (curtain variant railed): ward 1's west curtain
                             # plinth stands 1 out, on column 2's last usable column (buttresses 2 out
                             # under the lantern posts, world Z ending in 0)
-HUT_TURN = 2                # ESTIMATE: the hut turned 180 degrees so its door faces north, onto
-                            # the mini gate's path (its own frame has the door on +z)
-HUT_GROUND = {'gravel': PATH, 'grass_block': 'grass_block'}   # USER: no gravel in ward 2
+HUT = os.path.join(CASTLE, 'logging-hut', 'logging_hut.mason.yaml')   # FILE: the style's logging hut;
+                            # its Mason frame has the door on its front (z 5), facing north onto the
+                            # mini gate's path, so it goes onto the plot unturned
+HUT_GROUND = {'gravel': PATH, 'grass_block': EDGE}   # USER: no gravel in ward 2; PLAN: the
+                            # grass apron coarse dirt
 
 
 # ================================================================= frames
@@ -424,43 +425,36 @@ def empty_plot(w, w2, i, j, blocked):
 
 # ================================================================= logging hut
 def hut(w, w2, i, j):
-    """The standalone logging hut module (logging_hut_site.build, unchanged) turned
-    HUT_TURN quarter turns onto plot (i, j). Render-time ground override (USER: dirt paths,
-    no gravel): its gravel lane becomes dirt path, its paved front apron coarse dirt with a
-    dirt-path strip from the front door to its fence opening; the blocks low over the
-    path and the fence line are trimmed as the ward kit does (Ward._plot_building)."""
-    hw, info, b, own = HS.build()
-    t = Placement(offset=(PLOT, 0, PLOT), rotate=HUT_TURN)
-    hw2 = t.apply(hw)
+    """The style's Mason logging hut (scenes/greymantle/logging-hut) on plot (i, j),
+    its site's corner on the plot's corner. Render-time ground override (USER: dirt
+    paths, no gravel): its gravel lane becomes dirt path, its grass front apron coarse
+    dirt with a dirt-path strip from the front door to its fence opening; the blocks
+    low over the path and the fence line are trimmed as the ward kit does
+    (Ward._plot_building)."""
+    hw, b = stamped(HUT, ground=True)                 # its own ground too: overridden below
+    cells = b.hut
     x0, _, z0, _ = w2.plot_box(i, j)
     g = w2.g
     lo, hi = USABLE
-    paving = b.roles('paving')
-    fx = info['front_door']
-    door_t = t.pos(fx, 0, info['box'][3])            # the front door cell in the turned frame
-    for (x, y, z), blk in hw2.items():
+    for (x, y, z), blk in hw.items():
         inside = lo <= x <= hi and lo <= z <= hi
         if not inside and -1 <= y < OVERHEAD:
             continue
         name = blk.name
         if y == -1:
             name = HUT_GROUND.get(name, name)
-            if name == paving:
-                name = EDGE
         w.put(x0 + x, g + y, z0 + z, name, **blk.props)
-    dx, _, dz = door_t
-    step = -1 if HUT_TURN == 2 else 1                 # from the door toward the path
-    z = dz + step
+    dx, _, dz = cells['door']
+    z = dz - 1                                        # from the front door toward the path
     while lo <= z <= hi:
         if w.get(x0 + dx, g, z0 + z) is None:
             w.put(x0 + dx, g - 1, z0 + z, PATH)
-        z += step
-    ridge = info['ridge']
-    bx0, bx1, bz0, bz1 = info['box']
-    c = lambda x, y, z: (x0 + PLOT - x, g + y, z0 + PLOT - z)                    # noqa: E731
-    return dict(info=info, door=c(fx + .5, 1.5, bz1 + 1), roof=c((bx0 + bx1 + 1) / 2, ridge - 1, (bz0 + bz1 + 1) / 2),
-                yard=c(6, .5, 12.5), logyard=c(12.5, 2, 6), box=(x0 + PLOT - 1 - bx1, x0 + PLOT - 1 - bx0,
-                                                                     z0 + PLOT - 1 - bz1, z0 + PLOT - 1 - bz0))
+        z -= 1
+    bx0, bx1, bz0, bz1 = cells['box']
+    return dict(info=cells, door=(x0 + dx + .5, g + 1.5, z0 + bz0),
+                roof=(x0 + (bx0 + bx1 + 1) / 2, g + cells['ridge'] - 1, z0 + (bz0 + bz1 + 1) / 2),
+                yard=(x0 + 10, g + .5, z0 + 3.5), logyard=(x0 + 3.5, g + 2, z0 + 10),
+                box=(x0 + bx0, x0 + bx1, z0 + bz0, z0 + bz1))
 
 
 def hut_plot(w, w2, i, j, blocked):

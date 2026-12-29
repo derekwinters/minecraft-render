@@ -585,7 +585,7 @@ corner, so the two never meet; turning stairs that would reach the
 back-right corner go to another.
 
 `cellar: 4 tall, under the whole site` digs it under the whole plot, as
-the greymantle stonemason's vault and the logging hut's basement are:
+the greymantle stonemason's vault was first written:
 its floor goes out to the site's edge and its walls stand on that edge,
 the walls' block, so the site's sides show them in place of earth.
 Round the house the ground (grass, the lane, the path) stays where it
@@ -2794,64 +2794,27 @@ service spot: {wide: 3, deep: 2, at: 10 3, water cauldrons: [12 3, 12 4], things
 
 ## Toward greymantle: the logging hut
 
-The twelfth greymantle module written in Mason is the logging hut,
-`scenes/greymantle/logging-hut/logging_hut.mason`, beside the Python
-logging hut (the form `castlekit/forms/logging_hut.py`, its sizes in
-`styles/greymantle.json`, `forms.lumber_store.options.logging_hut`, its
-blocks the roles of `buildings/logging_hut.json`; unchanged). The Python
-hut's door faces +z, so the file is its plot turned round (x is 15 - x, z
-is 15 - z), the east log yard on the left. Step 73 gave it its cellar
-under the whole plot, step 74 its log yard as a patio at the side, and
-that step's refinement the lean-to's steep pitch:
+The logging hut module is written in Mason:
+`scenes/greymantle/logging-hut/logging_hut.mason.yaml`, a building of the
+`hut:` kind with its `log yard:`, `log stacks:`, `hand cart:` and `sawbuck:`
+lines over a `storage cellar:` with its `chest run:` and `copper chest:`
+lines (see [Words](#words)), and a `furniture:` line for each piece of the
+fit-out: the 9 x 9 birch hut in its stripped spruce frame, its hearth and
+sawmill, the covered log yard along its left side, the chopping yard in
+front, and the golem-sorted cellar under the whole plot (54 double chests, 7
+copper chests and golems, the stair down a vestibule to one iron door). Each
+line's note names the measurement it follows. Its pictures are the module
+page's thirteen (the sidecar's cuts, their labels the sidecar's
+`[[labels]]`), and its 3D files go in `out/logging_hut_3d/`, in the module
+frame: the file's plot turned round, its front door to +Z, the paste corner
+the plot's corner at Y 84. Ward 2 stamps the same file onto its centre plot.
 
 ```
-theme: greymantle
-site: 1x1 chunks
-at: 5 from left, 5 from front
-box: 9 wide, 9 deep, 6 tall
-cellar: 4 tall, under the whole site, deepslate bricks
-walls: birch, stripped spruce log plate, not weathered
-corners: stripped spruce logs
-floor: spruce
-doors: front and left
-patio: left, 3 deep, coarse dirt, roofed with dark oak, steep
-windows: 2 tall, 2 at the front, 1 on the right
-roof: gable, dark oak, ridge side to side, flush, not steep
-chimney: inside, back, birch, with a hearth, capped with polished diorite, 1 above the ridge
-yard: grass, dirt path to the door, gravel lane 2 wide
+hut: {wide: 9, deep: 9, walls: 5, door: 9, double door: {wall: left, at: 9}, windows: {tall: 2, row: 2}, ...}
+log yard: {side: left, wide: 3, from: 2 to 13, roof: dark oak, posts: {block: dark oak log, tall: 3, at: [2, 12]}, ground: coarse dirt}
+storage cellar: {deep: 6, chests: 3, with spacers: yes, band: 2, cornice: 3, stair: {at: 12, from: 12, to: 7}, ...}
+chest run: {from: 9 14 to 2 14, facing: front, holding: [oak, spruce, birch], sorted by copper chest: 1}
 ```
-
-(the file adds a note on each line naming the Python measurement it
-follows). Both are in the plot frame, y 0 the walking level. `python -m
-blockrender.mason build scenes/greymantle/logging-hut/logging_hut.mason` renders
-it, with `out/logging_hut_mason_compare.png` beside the Python hut,
-turned round.
-
-What matches: the hut at x and z 5..13 (`body_x`, `body_z` turned
-round); birch plank walls (role `wall`) to y 5 (`wall_top`) on the
-cobblestone base course, unweathered; stripped spruce corner posts (role
-`frame_post`) and the wall plate round the walls' top row (role
-`frame_plate`, `stripped spruce log plate`, step 80); the dark oak gable at 45 degrees with no eaves or verge,
-row for row the Python's to its ridge row at y 10 on the centre row; the
-birch gable ends; the spruce floor; the front door at x 9 (`front_door`);
-the hearth's campfire in the back wall's middle (`hearth.x`), its stack
-through the roof; the log yard along the left wall, 3 wide
-(`yard.depth_x`), coarse dirt (role `worn_ground`), its dark oak stairs at
-y 5, 4 and 3 (the Python's `roof_stairs` rows), on posts 3 high; the
-deepslate cellar ring on the plot's edge; the grass, the dirt path to the
-door and the gravel border.
-
-What differs, or the Python logging hut has that Mason can't say yet:
-
-| Missing | Suggested Mason |
-|---|---|
-| The log yard's roof runs on past the hut's front to the plot's edge, over the front yard (z 2..4 here), its posts one in from the back and at that front end | `patio: left, ..., 3 past the front` (#212) |
-| The loading door on the log yard side is a pair (2 wide), the front door single; Mason's `2 wide` is for every door on the line | `doors: front, left 2 wide` (#213) |
-| The posts are dark oak logs (role `timber`); Mason's are fence of the deck's wood (oak, for coarse dirt) | `patio: ..., dark oak log posts` (#217) |
-| ~~Windows from y 2 (a row over the base course), the front's at x 7 and 11, the side's at z 8~~ | done, steps 120 and 121: `windows: 2 tall, 2 up, front at 2 and 6, right at 3` |
-| The stack a block wide inside the back wall, its diorite cap block at y 10 and a campfire on it; Mason carries the back wall up with it and caps it with a slab at y 12 | `chimney: ..., 1 wide, not the wall` |
-| The cellar's stair in a vestibule down the west wall, its iron door, the golem storage | `cellar: ..., stairs down` (#216); decor |
-| Spruce tie beams and lanterns, shutters, flower pots, the door's lintel and torches; the sawmill, axe rack, log stacks, hand cart, chopping blocks, sawbuck and lantern posts | decor |
 
 ## Toward greymantle: the Nether portal hall
 

@@ -77,11 +77,11 @@ Column 0 is the west column and column 2 is beside ward 1. Row 0 is the front
   wall, a tower or the gate apron cuts the fence. They light the plots' edges,
   the 2-wide paths and the crossings. There are no other posts in the plots
   (the curtains' lantern posts stand on the wall top).
-- **Logging hut (1, 1).** The standalone logging hut module
-  (`logging_hut_site.build`, unchanged, basement and all) is turned 180
-  degrees so its front door faces north onto the mini gate's path. At render
-  time only, its gravel lane becomes dirt path, its paved front apron becomes
-  coarse dirt, and a dirt-path strip runs from the door (local x 9) through
+- **Logging hut (1, 1).** The style's Mason logging hut
+  (`scenes/greymantle/logging-hut/logging_hut.mason.yaml`, unchanged, basement
+  and all) is stamped onto the plot, its site's corner on the plot's corner.
+  Its front door faces north onto the mini gate's path. At render time only,
+  its gravel lane becomes dirt path, its grass front apron becomes coarse dirt, and a dirt-path strip runs from the door (local x 9) through
   the fence's north opening to the path. Blocks low over the outer borders are
   trimmed, as the ward kit trims them. The hut module's own lights stay.
 - **Mini gate B.** It stands on ward 1's west curtain at its first seam, with
@@ -228,8 +228,8 @@ light 6 or more, so no mob spawns on it.
 | `GATE_SEAM` | 1 (first seam of ward 1's west side) | PLAN |
 | `GATE_APRON` | 4 (dirt path, no fence, in front of the passage) | ESTIMATE |
 | `PLINTH` | 1 (ward 1's west plinth, 1 out) | FILE (curtain variant railed) |
-| `HUT_TURN` | 2 (door to the north) | ESTIMATE |
-| `HUT_GROUND` | gravel -> dirt path | USER |
+| `HUT` | the style's Mason logging hut, door to the north | FILE |
+| `HUT_GROUND` | gravel -> dirt path, grass -> coarse dirt | USER, PLAN |
 
 ## Deviations and open points
 

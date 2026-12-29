@@ -20,24 +20,6 @@ hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
 
 [[render]]
-id = "logging-hut-mason"
-title = "Logging hut in Mason (the twelfth greymantle module in the Mason language)"
-scene = "logging-hut/logging_hut.mason"
-outputs = [
-  { glob = "out/logging_hut_mason_iso.png", caption = "The Mason logging hut; each label a caption from its line of logging_hut.mason" },
-  { glob = "out/logging_hut_mason_rear.png", caption = "From behind" },
-  { glob = "out/logging_hut_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/logging_hut_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/logging_hut_mason_compare.png", caption = "The Python logging hut, turned round so its door faces the camera (left), and the same form written in Mason, logging_hut.mason (right): the 9 x 9 birch hut on a cobblestone foot with stripped spruce corner posts and wall plate, the flush dark oak gable, the hearth's stack, the steep lean-to log yard along its side over coarse dirt, the deepslate cellar under the whole plot; no shutters, sawmill, log stacks, cart or yard decor yet, and the lean-to stops at the hut's front" },
-]
-exports = [
-  { glob = "out/logging_hut_mason_3d/logging_hut_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/logging_hut_mason_3d/logging_hut_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/logging_hut_mason_3d/logging_hut_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/logging_hut_mason_3d/logging_hut_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "tall-tower-house-mason"
 title = "Tall tower house in Mason (the fourteenth greymantle module in the Mason language)"
 scene = "tall-tower-house/tall_tower_house.mason"
@@ -536,11 +518,13 @@ exports = [
 ]
 
 # ------------------------------------------------------------------ standalone buildings and structures (not in ward 1)
+# The logging hut, written in Mason (logging-hut/logging_hut.mason.yaml): every view
+# and the 3D files come from it; ward 2 stamps the same file onto its centre plot.
 [[module]]
 id = "logging-hut"
 title = "Logging hut"
 summary = "A timber lumber store with a sawmill, a covered log yard and a golem storage vault under the plot."
-scene = ["logging_hut_scene.py", "logging_hut_export.py"]
+scene = "logging-hut/logging_hut.mason.yaml"
 outputs = [
   "out/logging_hut_iso_front_left.png",
   "out/logging_hut_iso_rear.png",
@@ -563,7 +547,7 @@ exports = [
   "out/logging_hut_3d/logging_hut_viewer.html",
   "out/logging_hut_3d/logging_hut_placement.txt",
 ]
-readme = "LOGGING_HUT.md"
+readme = "logging-hut/README.md"
 
 # The ward keep: a 100-block keep tower on a 2 x 2 plot (32 x 32), written in Mason
 # (ward-keep/keep.mason.yaml): every view and the 3D files come from it. The 75-block

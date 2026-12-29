@@ -152,9 +152,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Logging hut**
 
-    ![Logging hut in Mason](../styles/greymantle/logging-hut-mason/logging_hut_mason_iso.png){ loading=lazy }
+    ![Logging hut in Mason](../styles/greymantle/logging-hut/logging_hut_iso_front_left.png){ loading=lazy }
 
-    A timber-framed hut with a basement and a covered log yard at the side.
+    A timber-framed hut with a hearth and a sawmill, a covered log yard at the side, and a golem-sorted storage cellar under the whole plot. The module itself; ward 2 stamps it on its centre plot.
 
     `scenes/greymantle/logging-hut/logging_hut.mason.yaml`
 

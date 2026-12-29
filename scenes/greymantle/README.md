@@ -104,7 +104,8 @@ on the left, as in game (see `castlekit/handed.py`).
 Greymantle builds that are not placed in ward 1, each with its renders and 3D
 files (where it has them) in its own frame:
 
-- **Logging hut**: a plot module (`logging_hut_*.py`, `LOGGING_HUT.md`).
+- **Logging hut**: a plot module with a storage cellar under the whole plot,
+  written in Mason; ward 2 stamps it on its centre plot (`logging-hut/`).
 - **Ward keep**: a 100-block keep tower on a 2 x 2 plot, written in Mason,
   with a 75-block variant (two 24-tall tiers under a 16-wide spire, renders
   only) (`ward-keep/`).

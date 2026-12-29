@@ -60,18 +60,6 @@ def _ward(bid, **m):
     return w
 
 
-def logging_hut():
-    """With its decor and weathering, turned round so its door is at the front."""
-    _path('logging-hut')
-    import logging_hut_site
-    w, _, _, _ = logging_hut_site.build()
-    out = World()
-    for (x, y, z), blk in w.items():
-        props = {k: TURN.get(v, v) if k in ('facing', 'wall') else v for k, v in blk.props.items()}
-        out.put(PLOT - 1 - x, y, PLOT - 1 - z, blk.name, **props)
-    return out
-
-
 def tall_tower_house():
     return _ward('tall')
 

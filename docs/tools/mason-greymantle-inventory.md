@@ -22,7 +22,7 @@ numbers are the open GitHub issues for a gap.
 | Lava house | two-storey hall, hipped roof, heat-vent stack | yes (the module itself: `lava_house/lava_house.mason.yaml`, the `lava house:` kind, which ward 1 stamps on its plot; its lava strips, curb, viewing holes, gallery rails, stair, dripstone, smelting hall and heat vent in words) | none |
 | Kitchen house | one storey and loft, steep gable, front and back doors, chimney breast in the gable | yes (the module itself: `kitchen_house/kitchen_house.mason.yaml`, `gable walls up`; its counters, fed smoker, loft room, campfire chimney and `garden:` in words) | none |
 | Stonemason | 12 x 12 workshop, steep gable, 2-wide door, over a vault under the whole plot | yes (the module itself: `stonemason/stonemason.mason.yaml`, the `vault workshop:` kind with its `furnace bank:`, `golem vault:` and `copper chest:` lines; the door surround, lintels, tie beams, the golem storage and the stair in words, the fit-out `furniture:`) | none |
-| Logging hut | 9 x 9 timber-framed hut, gable, basement, covered log yard at the side | yes (done: `logging-hut/logging_hut.mason`, its log yard a patio at the side, its wall plate, its windows at the Python's blocks 2 up, steps 120 and 121: 325 of its blocks the same, 315 before) | the log yard's roof past the hut's front, a door pair beside a single door, log posts, the cellar's stair, decor |
+| Logging hut | 9 x 9 timber-framed hut, gable, storage cellar under the whole plot, covered log yard at the side | yes (the module itself: `logging-hut/logging_hut.mason.yaml`, the `hut:` kind with its `log yard:`, `log stacks:`, `hand cart:` and `sawbuck:` lines over a `storage cellar:` with its `chest run:` and `copper chest:` lines; the fit-out `furniture:`; ward 2 stamps it) | none |
 | Butcher | 7 x 7 front-gabled shop with loft and cellar, taller hipped smokehouse beside | yes (the module itself: `butcher/butcher.mason.yaml`, the smokehouse a second building; its open slits, lintel and pentice, cold store, rubble mix, deep chimney and walled back yard in words) | the hoist beam (one `blocks:` line) |
 | Nether portal hall | 9 x 6 hall crossed by a taller 7 x 5 bay | yes (the module itself: `nether-portal/nether_portal.mason.yaml`, the `portal hall:` kind; the bay, both roofs, the buttresses, the portal on its dais under its arch, the storage vault and its stair, the apron and the display island in words, the travel kit and the vault's fit-out `furniture:`) | none |
 | Watch tower | 7 x 7 stone tower 31 tall, corbelled lookout, roof on posts, walled yard | yes (the module itself: `watch-tower/watch_tower.mason.yaml`) | the shed's front eave slab |
@@ -117,8 +117,8 @@ gatehouse.
 The **stonemason** is written: step 73 dug its vault under the whole
 plot (`cellar: 4 tall, under the whole site`), and its refinement gave
 the vault deepslate bricks of its own. The **logging hut** is written
-too: step 74 laid its log yard as a patio along its side (`patio: left,
-3 deep, roofed`), its refinement pitched the lean-to steep.
+too, with words of its own: the `hut:` kind, its `log yard:` (a lean-to over a log yard) and
+the `storage cellar:` under the whole plot (switch-over batch 12).
 
 The yard (#171) is a word now (`yard: grass, dirt path to the door,
 gravel lane 2 wide, spruce fence, gate`, or `walled, 3 tall`): the

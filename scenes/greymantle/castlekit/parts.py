@@ -1358,7 +1358,7 @@ def worker_room(c, ox, oz, y, walls, door, door_facing, bed_at, bed_facing, ches
 # The ward's storage cellar: the golem store house 'one room' cellar
 # (golem_house.u1_room) as the stonemason vault builds it
 # (forms/workshop_vault), one builder for every building that has one (the
-# stonemason vault, the logging hut, the farmhouse cottages). Each building
+# stonemason vault, the farmhouse cottages; the logging hut's is in Mason). Each building
 # gives its own box, vestibule, stair, runs, spines and copper chests (a spec
 # dict, below); the rules and the order of the steps are the vault's.
 VAULT_ROLES = ('vault_wall', 'vault_wall_base', 'vault_slab', 'vault_floor', 'vault_floor_line',

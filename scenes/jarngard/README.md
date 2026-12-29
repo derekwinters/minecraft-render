@@ -139,7 +139,7 @@ plan, drawn without `--current`).
 sharing ward 1's west curtain, the animal farm wall (USER). It has a grove for each tree
 species: oak, birch, cherry, acacia, poplar (new in Minecraft 26.3), mangrove, dark oak,
 pale oak, giant spruce and giant jungle. The logging hut module stands on the centre plot,
-turned so that its door faces the gate lane, and one plot is **kept empty for a future
+with its door facing the gate lane, and one plot is **kept empty for a future
 species** (USER). The paths between the plots are 2 wide and all dirt path, and every plot has one
 fence with the middle 4 of each side left open (USER). The light sits on the fence posts
 (no scattered posts, USER), with a few shroomlights set flush into the grove floors, so
