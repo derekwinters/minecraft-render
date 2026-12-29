@@ -36,13 +36,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CASTLE = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'greymantle')   # the style
 sys.path.insert(0, CASTLE)
 sys.path.insert(0, os.path.join(CASTLE, 'dyehouse'))
-sys.path.insert(0, os.path.join(CASTLE, 'kiln_house'))
 sys.path.insert(0, os.path.dirname(os.path.dirname(CASTLE)))
 
 from blockrender import World                         # noqa: E402
+from blockrender.mason import compile_file           # noqa: E402
 from castlekit import Ward                            # noqa: E402
 import dyehouse_kit as DK                             # noqa: E402
-import kiln_house_kit as KK                           # noqa: E402
+
+KILN_FILE = os.path.join(CASTLE, 'kiln_house', 'kiln_house.mason.yaml')   # FILE: the Kiln house (Mason)
 
 # ---------------------------------------------------------------- grid
 WARD = 'v10_ward'           # FILE: ward 1's ward file: plot size, curtain spec and variant, towers
@@ -107,7 +108,7 @@ PEN_LAMPS_EVERY = 2         # ESTIMATE: a lantern on the walkway fence post of e
 
 # ---------------------------------------------------------------- buildings on the east column (PLAN, cleared)
 DYEHOUSE_AT = (DK.WARD_X0, DK.WARD_Z0)   # PLAN: x 34, z 18 (plot (2, 1); its vaults fill (2, 1) + (2, 2))
-KILN_AT = (KK.WARD_X0, KK.WARD_Z0)       # PLAN: x 34, z 50 (plot (2, 3))
+KILN_AT = (34, 50)                       # PLAN: x 34, z 50 (plot (2, 3))
 
 
 def pen_geometry():
@@ -328,11 +329,23 @@ def build(modules=True):
     res = dict(world=w, wd=wd, own=own, infos=infos, g=g, dy=dy, info=info)
     if modules:
         dw, dinfo = DK.build(context=False)
-        kw, kinfo = KK.build(context=False)
+        kw, kinfo = mason_module(KILN_FILE)
         place(w, dw, DYEHOUSE_AT, dy, keep)
         place(w, kw, KILN_AT, dy, keep)
         res.update(dye=(dw, dinfo), kiln=(kw, kinfo))
     return res
+
+
+def mason_module(path):
+    """A vault house's Mason file -> (World in its module frame: x and z from the house's
+    front-left corner, y world Y; dict(sealed=the sealed hall cells, module (x, z)))."""
+    b = compile_file(path)
+    vh = b.vault_house
+    cx, cz = vh['corner']
+    w = World()
+    for (x, y, z), blk in b.world.blocks.items():
+        w.blocks[(x - cx, y + vh['level'], z - cz)] = blk
+    return w, dict(sealed=vh['sealed'])
 
 
 # ================================================================= clearance

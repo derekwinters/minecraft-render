@@ -1122,12 +1122,13 @@ readme = "dyehouse/README.md"
 
 # The Kiln house (Dec 2026): Färgargården's back-east corner plot, 10 x 8, kept 2 blocks
 # clear of both curtains and the corner tower (USER rule): 2 furnaces for glass, terracotta,
-# glazed terracotta and green dye over the standard vault in the plot's chunk. Code in kiln_house/.
+# glazed terracotta and green dye over the standard vault in the plot's chunk. Written in Mason:
+# kiln_house/kiln_house.mason.yaml (the vault house kind) and its sidecar.
 [[module]]
 id = "kiln-house"
 title = "Kiln house (Färgargården)"
-summary = "The dye ward's kiln on its back-east corner plot, 10 x 8 so it keeps 2 open blocks to both curtains and the corner tower: 2 furnaces (sand to glass, cactus to green dye, clay to terracotta, terracotta to glazed), each with a hopper above for the items and one on its outer side for the fuel, both loaded by hand, under a chimney inside the footprint, over the standard chunk vault: 30 double chests (16 stained glass, 14 terracotta), 4 copper chests and golems fed from deposit barrels in the room; the last 2 terracotta, the 16 glazed terracotta and the raw stock stand in barrel stacks in the kiln room."
-scene = ["kiln_house/kiln_house.py", "kiln_house/export_kiln_house.py"]
+summary = "The dye ward's kiln on its back-east corner plot, 10 x 8 so it keeps 2 open blocks to both curtains and the corner tower: 2 furnaces (sand to glass, cactus to green dye, clay to terracotta, terracotta to glazed), each with a hopper above for the items and one on its outer side for the fuel, both loaded by hand, under a chimney inside the footprint, over the standard chunk vault: 30 double chests (16 stained glass, 14 terracotta), 4 copper chests and golems fed from deposit barrels in the room; the last 2 terracotta, the 16 glazed terracotta and the raw stock stand in barrel stacks in the kiln room. Written in Mason (kiln_house/kiln_house.mason.yaml)."
+scene = "kiln_house/kiln_house.mason.yaml"
 outputs = [
   { glob = "out/kiln_house_iso_front.png", caption = "From the front-west: the door, the gable vents and the chimney stack" },
   { glob = "out/kiln_house_iso_rear.png", caption = "From the back-east: the corner side, 2 open blocks to both curtains and the corner tower" },

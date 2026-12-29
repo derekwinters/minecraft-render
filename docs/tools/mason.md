@@ -11488,3 +11488,35 @@ gone. The words it took:
 | `ship things:` labelled groups | yes | The labels name the rooms in the materials list. |
 | the ship alone in the main file, the dock in a variant | yes | The 3D files are the ship alone, to paste into the dock's; only the berth picture needs the dock. |
 | the materials list's first line titled with the file's title | yes | The Python's said "Option G1"; the options are gone. |
+
+### Greymantle 116: switch-over batch 17, the kiln house
+
+The Kiln house of Färgargården is one Mason YAML file,
+`kiln_house/kiln_house.mason.yaml`, a building of the `vault house:` kind
+that builds every block of the module itself: the 10 x 8 kiln room's walls
+with their base course, band and quoins, the flush gable along x with its
+iron-bar vents, the standard chunk vault under the whole plot (turned
+`swap`, its stair up into the kiln room), the ground over it left out under
+the curtains and the corner tower and the outer hall rows sealed, the two
+furnaces with a hopper above and one beside each, the brick chimney breast,
+hood and stack, the barrel stacks, and the 4 deposit barrels with their
+hopper lines. 2,075 blocks, the Python's own block for block, states too.
+The pictures and 3D files keep their names (`kiln_house_*`,
+`out/kiln_house/`); the dye ward stamps the same file on plot (2, 3). The
+Python kit, scene, exporter and tests are gone. The words it took:
+
+- `vault house:`, a kind of its own, with `chunk vault:` (repeated),
+  `vault ground:`, `house doors:`, `house windows:`, `gable windows:`,
+  `storage stacks:` (repeated), `house things:` (repeated, labelled) and
+  `deposit feed:` (repeated); `blockrender/mason/chunk_vault.py` is the
+  standard chunk vault itself.
+- sidecar: a cut's `only` keeps only the blocks named inside its box (the
+  hopper lines under the floor, the hoppers over the furnaces).
+
+| Wording | Kept? | Why |
+|---|---|---|
+| places in the house's own frame (x, z from its corner, y the row over its walk) | yes | The Python placed everything from the building's corner; `corner at` puts the house on the site, and the vaults' corners lie outside it (-2 -2). |
+| `walking level y 93` on the house's line | yes | The weathering is picked by each block's place in game; the line keeps it the same wherever the site is drawn. |
+| the furnaces, chimney and rail as `house things:`, not words of their own | yes | They are blocks at places, each said once; a word for each would serve one module. |
+| the grass round the house and the path to the door in the 3D files and the ward | yes | The Python left them out of its 3D files and the ward; they are 4 rows of the plot's ground, the blocks the renders always showed. |
+| the labels re-sided by Mason's tidy, the rulers in game | yes | The pictures show the same blocks; their layout follows Mason's pictures. |

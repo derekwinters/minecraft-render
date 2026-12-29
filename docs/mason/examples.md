@@ -262,6 +262,14 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
     `scenes/greymantle/cliff-dock/ship_g1.mason.yaml`
 
+-   **Kiln house**
+
+    ![Kiln house in Mason](../styles/greymantle/kiln-house/kiln_house_iso_front.png){ loading=lazy }
+
+    The dye ward's kiln on its corner plot: two furnaces under a brick chimney, barrel stacks and four deposit barrels feeding the standard chunk vault under the whole plot. The module itself, written in Mason.
+
+    `scenes/greymantle/kiln_house/kiln_house.mason.yaml`
+
 -   **Food farm**
 
     ![Food farm in Mason](../styles/greymantle/food-farm/food_farm_iso_front.png){ loading=lazy }
