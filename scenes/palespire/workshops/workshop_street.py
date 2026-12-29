@@ -9,7 +9,7 @@ side along a dirt path, with a castle tower at the left end for scale.
 Each workshop is stamped from its Mason file (glassmaker.mason.yaml,
 brewery.mason.yaml, stonemason.mason.yaml; blockrender/mason/stamp.py),
 without its site's grass, the fronts on z 0; the tower is the castle's
-(castle/castle.py). The workshops' own sizes are in their Mason files.
+(castle/tower.mason.yaml), stamped the same way. The workshops' own sizes are in their Mason files.
 
 Sources: USER = stated by the user, ESTIMATE = proposed here.
 """
@@ -19,9 +19,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 STYLE = os.path.dirname(HERE)
 sys.path.insert(0, STYLE)
-sys.path.insert(0, os.path.join(STYLE, 'castle'))
 
-import castle as C                                     # noqa: E402
 from blockrender import World, render, iso, L, Style   # noqa: E402
 from blockrender.mason.stamp import stamp, stamped     # noqa: E402
 
@@ -40,6 +38,7 @@ STREET_SCALE = 22        # ESTIMATE (view only): px per block
 SKY, SKY_FULL, SKY_SPAN = 0.7, 14, 4   # ESTIMATE (view only): as the castle's renders
 style = Style(label_size=LABEL_SIZE, label_gap=14, ao=0.30, sky=SKY, sky_full=SKY_FULL, sky_span=SKY_SPAN)
 BUILDINGS = ('glassmaker', 'brewery', 'stonemason')
+TOWER = os.path.join(STYLE, 'castle', 'tower.mason.yaml')   # the castle's tower, for scale
 
 
 def cam(view='front-left'):
@@ -50,11 +49,11 @@ def street():
     """The tower and the three workshops left to right, fronts on z 0 ->
     (World, {name: x of its hall's left wall (the tower's own x 0)}, {name: its Mason info})."""
     w = World()
-    tw, _ = C.build_single_tower(with_ground=False)
+    tw, tb = stamped(TOWER)                         # its grass left out
+    hx, hz = tb.box.x0, tb.box.z0                   # the tower's own x 0 and front in its site
     (x0, _, _), (x1, _, _) = tw.bounds()
-    for (x, y, z), b in tw.items():
-        w.put(x - x0, y, z, b.name, **b.props)
-    placed, infos = {'tower': -x0}, {}              # the tower's own x 0, its pilasters standing out left of it
+    stamp(w, TOWER, at=(-x0, 0, -hz))
+    placed, infos = {'tower': hx - x0}, {'tower': tb.gothic_tower}   # its pilasters standing out left of its x 0
     cursor = x1 - x0 + 1 + STREET_GAP
     for name in BUILDINGS:
         path = os.path.join(HERE, f'{name}.mason.yaml')
@@ -85,13 +84,14 @@ def main():
     w, placed, infos = street()
     t, g, b, s = (placed[k] for k in ('tower',) + BUILDINGS)
     gi, bi, si = (infos[k] for k in BUILDINGS)
-    tx = t + C.TOWER_W / 2
-    note = (f'Left to right: a castle tower ({C.TOWER_W} x {C.TOWER_D}, 54 tall) for scale, the glassmaker (to y '
+    tower = infos['tower']
+    tx = t + tower.wide / 2
+    note = (f'Left to right: a castle tower ({tower.wide} x {tower.deep}, 54 tall) for scale, the glassmaker (to y '
             f'{gi["top"]}), the brewery (flue to y {bi["flue_top"]}) and the stonemason (to y {si["top"]}), '
             f'{STREET_GAP} blocks apart along a 3-wide path. One or two storeys each, well under the castle.')
     render(w, cam(), 'out/palespire_workshops_street.png', title='Palespire workshops: a little street by the castle',
            note=note, scale=STREET_SCALE, min_long_side=MIN_LONG, style=style, labels=[
-               L(f'Castle tower, {C.TOWER_W} wide, 54 tall (castle.py)', (tx, 40, 0), side='left'),
+               L(f'Castle tower, {tower.wide} wide, 54 tall (tower.mason.yaml)', (tx, 40, 0), side='left'),
                L('Glassmaker: stained glass, two kilns', (g + 5.5, 8.5, 0), side='left'),
                L('Kiln stacks', (g - 1.5, gi['stack_top'], 2.5), side='left'),
                L('Brewery: round tower, smoking spire', (b + 0.5, bi['spire_tip'] - 2, -1.5), side='right'),

@@ -16,13 +16,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 WORKSHOPS = os.path.join(ROOT, 'scenes', 'palespire', 'workshops')
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, 'scenes', 'palespire', 'castle'))
 
 from blockrender import World                            # noqa: E402
 from blockrender.mason import compile_file               # noqa: E402
 from blockrender.mason.compiler import compile_text      # noqa: E402
 from blockrender.mason.reading import MasonError         # noqa: E402
-import castle as C                                       # noqa: E402
+
+TOWER = os.path.join(ROOT, 'scenes', 'palespire', 'castle', 'tower.mason.yaml')
 
 CASTLE_TOP = 53          # the castle tower's tallest tip (y 0-53, 54 tall)
 FLOOR_Y = 0
@@ -187,7 +187,8 @@ class Workshops(unittest.TestCase):
                     self.assertEqual(ys, list(range(info['wall_top'] + 1, max(ys) + 1)), (name, x, z))
 
     def test_street_tower_is_the_castle_tower(self):
-        self.assertEqual((C.TOWER_W, C.TOWER_D), (11, 11))
+        t = compile_file(TOWER).gothic_tower
+        self.assertEqual((t.wide, t.deep), (11, 11))
 
     def test_the_street_stamps_each_workshop_whole(self):
         sys.path.insert(0, WORKSHOPS)

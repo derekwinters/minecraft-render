@@ -1,0 +1,267 @@
+# The palespire tower's pictures and 3D files
+# (python -m blockrender.mason build scenes/palespire/castle/tower.mason.yaml).
+# Every point below is in the file's frame: the shaft x 4..14, z 4..14, y 0 the first stone course.
+name = "palespire_tower"
+title = "Palespire tower"
+# the pictures the module page shows
+views = ["front", "plan", "iso", "section"]
+exports = ["litematic", "nbt", "html"]
+
+# The grass plot is left out: only the build. The design's y 0 is the first stone course, put on a
+# default superflat-style ground at Y 64 (ESTIMATE: no site given yet; change it to the corner you
+# want). X runs east, Z south: the front faces north.
+[placement]
+offset = [-4, 64, -4]          # the shaft's front-left corner at X 0, Z 0
+folder = "palespire_tower_3d"
+ground = false
+note = """
+Palespire tower: 11 x 11 (width USER), corner turrets span 13, spire tip y=53 (design y); the same
+on all four faces but for the corner slits, which open front and back. Design y 0 = in-game y 64."""
+
+[cuts.front]
+labels = false                 # only the labels below
+as_written = true              # each as written, on its side
+camera = "ortho front"
+away = {y = [-1, -1]}           # the grass left out
+guides = [[[4, 4.5, 2], [15, 4.5, 2], [200, 40, 40]], [[4, 3.5, 2], [4, 5.5, 2], [200, 40, 40]], [[15, 3.5, 2], [15, 5.5, 2], [200, 40, 40]], [[3, 24.5, 2], [16, 24.5, 2], [200, 40, 40]], [[3, 23.5, 2], [3, 25.5, 2], [200, 40, 40]], [[16, 23.5, 2], [16, 25.5, 2], [200, 40, 40]]]   # red: the 11-block base and the 13-block turret span
+style = {ao = 0.3, sky = 0.7, sky_full = 14, sky_span = 4}   # ESTIMATE (view only): faces deep in openings darken
+title = "front elevation"
+note = "Base 11 wide (USER), outer face of one pilaster to the other; turrets from y=28, eaves y=33, spire tips y=42, 48 and 53. Red lines: the 11-block base and the 13-block turret span."
+
+[cuts.iso]
+labels = false                 # only the labels below
+as_written = true              # each as written, on its side
+camera = "iso front-left"
+yaw = 38                       # ESTIMATE (view only): turned toward the front face, as in the reference
+pitch = 24                     # ESTIMATE (view only): a lower camera than true iso, closer to the reference
+style = {ao = 0.3, sky = 0.7, sky_full = 14, sky_span = 4}   # ESTIMATE (view only): faces deep in openings darken
+title = "from the front-left"
+note = "One tower on its own: the same on all four faces, but the corner slits open to the front and back faces only."
+
+[cuts.plan]
+labels = false                 # only the labels below
+as_written = true              # each as written, on its side
+camera = "ortho top"
+clip = {y = ["", 12]}
+style = {ao = 0.3, sky = 0.7, sky_full = 14, sky_span = 4}   # ESTIMATE (view only): faces deep in openings darken
+title = "plan cut at y = 12 (through the lancets)"
+note = "Front at the bottom. Corner pilasters 2 x 2; on every face the panel is set back 1 and the inner recess 1 more, with the lancets in its back."
+
+[cuts.section]
+labels = false                 # only the labels below
+as_written = true              # each as written, on its side
+camera = "ortho front"
+clip = {z = [7, ""]}
+style = {ao = 0.3}               # a cut: no sky light, read as a diagram
+title = "section (cut at z = 7, through the front window bay)"
+note = "Floors at walking surfaces y=4, 17 and 28 (belfry); behind the bay the solid 3 x 3 pier, solid corners either side. The ladders climb the pier in the left bay and the belfry wall."
+
+[[labels]]
+text = "Tallest spire, tip y=53"
+at = [9.5, 53.5, 4]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Central turret spire, tip y=48"
+at = [6.5, 48.5, 4]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Turrets span 13 (overhang 1 each side)"
+at = [15.5, 24.5, 2]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Corner turret 3 wide; turret slit, 4 tall (USER)"
+at = [4.5, 31, 3]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Stepped corbel, hangs 3 rows"
+at = [3.5, 25.5, 3]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Corner pilaster 2 wide, ground to turret"
+at = [5, 14, 4]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Slit column by the pilaster, mirrored (USER)"
+at = [6.75, 10, 6]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Tower base: 11 blocks wide (USER)"
+at = [6.5, 4.5, 2]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Corner turret spire, tip y=42"
+at = [14.5, 42.5, 4]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Central storey: 2 windows, 1 x 2 (USER)"
+at = [10.5, 37, 6]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Belfry wall: 3 lit slits, 3 tall, 1 below the eaves (USER)"
+at = [11.5, 31, 4]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Pointed arch, apex y=26"
+at = [9.5, 26.5, 5]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Quatrefoil 3 x 4, stairs in its corners"
+at = [10.5, 23.5, 6]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Panel 7 wide, set back 1"
+at = [6.5, 5.5, 5]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Stair-pair slits by the pilasters (USER): 6 a side, half a block in"
+at = [12.25, 16, 6]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Twin lancets, 10 tall"
+at = [10.5, 12, 6]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Plinth 4 tall, 4 openings"
+at = [12.5, 1.5, 5]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Corner turret, overhangs 1 on both axes"
+at = [3.5, 31, 3]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Inverted stepped corbel"
+at = [3.5, 25.5, 3]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Corner pilaster"
+at = [4, 12, 4]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Pointed-arch recess"
+at = [11.5, 23, 5]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Corner slits: stair pairs, half a block in (USER)"
+at = [12.25, 13, 6]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Side face: corner cells solid"
+at = [6, 19, 12.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Central storey, turrets and spires"
+at = [9.5, 36, 6]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Round spire: rows of stairs, corners pulled in"
+at = [9.5, 47, 7.5]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Corner pilaster"
+at = [4.5, 13, 4.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Panel, set back 1"
+at = [6.5, 13, 5.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Inner recess and lancets"
+at = [8.5, 13, 6.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Ladder on the pier"
+at = [7.5, 13, 9.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Solid pier, 3 x 3"
+at = [9.5, 13, 9.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Ground floor"
+at = [9.5, 4, 7]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Second floor"
+at = [9.5, 17, 7]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Belfry floor"
+at = [10.5, 28, 7]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Solid pier, 3 x 3"
+at = [9.5, 10, 8]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Solid corner"
+at = [7.5, 12, 7]
+side = "left"
+views = ["section"]
