@@ -14,7 +14,12 @@ that one room, from the user's screenshot, and furnishes it five ways:
               frames, two double chests, a station bench on the window wall
     storage_cozy  D: C plus B's comforts: a 4 x 4 blue and white rug with a
               runner to the stair, red + blue banners, potted flowers and
-              candles on the chests, two hanging lanterns, corner bookshelves
+              candles on the chests, two hanging lanterns, corner bookshelves;
+              drawn with the stair opening at the far left of the stair wall
+              (USER), the cask wall starting one block in from it
+
+D is drawn with the stair as the user placed it (STAIR_OPEN, the far left);
+the first studies keep the centred opening they were drawn with (OLD_STAIR_OPEN).
 
 USER: things can move too, so the stations move. Every option keeps the
 3 chests (or more storage), anvil, smithing table, loom and crafting table, a
@@ -54,10 +59,24 @@ RIGHT_WINDOWS = (1, 4)   # COUNT (approx.): right wall (x = 6) window rows
 TORCH_Y = 2              # COUNT: the wall torches between each pair of windows
 DIORITE_FAR = (0, 5)     # COUNT: lighter stone columns at both ends of the far wall
 DIORITE_RIGHT = (5,)     # COUNT: and at the far end of the right wall
-STAIR_OPEN = (2, 3)      # ESTIMATE: opening in the front wall onto the stair (x range)
+STAIR_OPEN = (0, 1)      # USER (Dec 2026): "the stairs open all the way left, not in the
+                         # middle": the opening in the front (stair-side) wall is at its far
+                         # left end seen from inside facing the windows, x 0..1 (2 wide:
+                         # ESTIMATE). The ward model agrees: tall_tower_house_stair.py's
+                         # switchback lands at the west end of its south-wall lane, the left
+                         # end seen from inside facing away from the stair.
 STAIR_DEPTH = 2          # ESTIMATE: stair strip in front of the room (z -3..-2), shown simply
-DOWN_X = (0, 1)          # ESTIMATE: flight down (to floor 1) at the left of the strip
-UP_X = (4, 5)            # ESTIMATE: flight up (to floor 3) at the right of the strip
+# The stair strip, as for D (the room as designed): a switchback as in the ward model, the
+# floor landing behind the opening (x 0..1), 3 treads up east along the inner lane (z -2) to
+# a half-landing at the east end (x 5), and the flight down east along the back lane (z -3).
+FLIGHT_X = (2, 4)        # ESTIMATE: the 3 treads of each flight (x range)
+UP_Z = -2                # ESTIMATE: inner lane, flight up (to floor 3)
+DOWN_Z = -3              # ESTIMATE: back lane, flight down (to floor 1)
+# The first studies (as built, A, B, C) were drawn before the user placed the opening: a
+# centred opening with a flight down on the left and up on the right. They keep that stair.
+OLD_STAIR_OPEN = (2, 3)  # ESTIMATE (superseded for D): centred opening
+DOWN_X = (0, 1)          # ESTIMATE (old stair): flight down (to floor 1) at the left of the strip
+UP_X = (4, 5)            # ESTIMATE (old stair): flight up (to floor 3) at the right of the strip
 
 # ------------------------------------------------------------------ render settings
 STYLE = Style(label_size=22)
@@ -81,7 +100,9 @@ NOTE = ('Room 6 x 6 (USER); 4 rows clear and window spots counted from the scree
 
 
 # ------------------------------------------------------------------ shell
-def shell():
+def shell(left=False):
+    """The room; left: the stair as placed by the user (opening at the far left,
+    switchback strip), else the first studies' centred opening."""
     w = World()
     x0, x1, z0, z1 = -1, W, -1 - STAIR_DEPTH - 1, D
     w.fill(x0, -1, z0, x1, -1, z1, FLOOR)                       # floor (top at y = 0)
@@ -105,8 +126,19 @@ def shell():
         for y in range(WIN_Y[0], WIN_Y[1] + 1):
             w.put(W, y, z, 'glass_pane')
     # stair strip in front of the room (simplified): opening, down and up flights
-    w.clear(STAIR_OPEN[0], 0, -1, STAIR_OPEN[1], 2, -1)
+    opening = STAIR_OPEN if left else OLD_STAIR_OPEN
+    w.clear(opening[0], 0, -1, opening[1], 2, -1)
     w.clear(0, 0, -1 - STAIR_DEPTH, W - 1, H - 1, -2)
+    if left:
+        for i, x in enumerate(range(FLIGHT_X[0], FLIGHT_X[1] + 1)):
+            w.put(x, i, UP_Z, 'stone_brick_stairs', facing='+x')         # up, rising east
+            if i:
+                w.fill(x, 0, UP_Z, x, i - 1, UP_Z, FLOOR)
+            w.clear(x, -1, DOWN_Z, x, -1, DOWN_Z)
+            w.put(x, -2 - i, DOWN_Z, 'stone_brick_stairs', facing='-x')  # down, rising west
+        w.fill(FLIGHT_X[1] + 1, 0, UP_Z, W - 1, FLIGHT_X[1] - FLIGHT_X[0], UP_Z, FLOOR)  # half-landing
+        w.clear(FLIGHT_X[0], H, UP_Z, W - 1, H, UP_Z)                    # stairwell opening above
+        return w
     zs = range(-1 - STAIR_DEPTH, -1)
     for z in zs:
         w.clear(DOWN_X[0], -1, z, DOWN_X[1], -1, z)
@@ -320,23 +352,26 @@ def storage(w):
 
 def storage_cozy(w):
     """D: C's storage wall with B's comforts: big rug and runner, banners,
-    flowers, candles, two lanterns and a corner bookshelf stack."""
+    flowers, candles, two lanterns and a corner bookshelf stack. Drawn with
+    the stair opening at the far left (STAIR_OPEN, x 0..1): the cask wall
+    starts one block in from the stair wall so the way in stays clear."""
     torches(w, far=False)
     F = D - 1
-    # left wall: the C cask wall, unchanged
-    for z in (0, F):
-        w.fill(0, 0, z, 0, H - 2, z, 'spruce_log')
-    w.fill(0, H - 1, 0, 0, H - 1, F, 'spruce_log', axis='z')
+    z_post = STAIR_OPEN[1] - STAIR_OPEN[0]      # 1: the frame's post, beside the way in
+    casks = range(z_post + 1, D)                # z 2..5: 4 columns of 3, into the far corner
+    # left wall: the cask wall, its post beside the way in, its last column in the far corner
+    w.fill(0, 0, z_post, 0, H - 2, z_post, 'spruce_log')
+    w.fill(0, H - 1, z_post, 0, H - 1, F, 'spruce_log', axis='z')
     icons = ('iron_ingot', 'gold_ingot', 'diamond', 'redstone')
-    for i, z in enumerate(range(1, 5)):
+    for i, z in enumerate(casks):
         for y in range(3):
             w.put(0, y, z, 'barrel', axis='x')
         w.put(1, 1, z, 'item_frame', wall='-x', item=icons[i])
-    # far wall: two double chests, flowers at the ends, candles in the middle
+    # far wall: two double chests (the left one under the last cask label), a flower,
+    # a candle and a flower on top
     for x in (1, 2, 3, 4):
         w.put(x, 0, F, 'chest', facing='-z')
-    w.put(1, 1, F, 'flower_pot', plant='red_tulip')
-    w.put(2, 1, F, 'candle', lit=True)
+    w.put(2, 1, F, 'flower_pot', plant='red_tulip')
     w.put(3, 1, F, 'candle', lit=True)
     w.put(4, 1, F, 'flower_pot', plant='cornflower')
     w.put(2, 3, F, 'red_banner', wall='+z')
@@ -360,14 +395,15 @@ def storage_cozy(w):
         w.put(x, 0, 0, RUG_BORDER)
     w.put(2, H - 1, 2, 'lantern', hanging=True)
     w.put(3, H - 1, 3, 'lantern', hanging=True)
+    zc = (casks[0] + casks[-1]) / 2
     labels = [
-        L('Cask wall: 12 barrels on their sides', c(0, 2, 3, .9), 'left'),
-        L('Item-frame labels', (0.95, 1.5, 2.5), 'left'),
-        L('Spruce log frame', c(0, 3, 0, .5), 'left'),
-        L('Double chest + potted tulip, candle', (1.5, 0.9, 5.7), 'left'),
+        L(f'Cask wall: {3 * len(casks)} barrels on their sides', c(0, 2, round(zc), .9), 'left'),
+        L('Item-frame labels', (0.95, 1.5, zc + .5), 'left'),
+        L('Spruce log frame, its post beside the way in', c(0, 3, z_post, .5), 'left'),
+        L('Double chest + potted tulip', (1.5, 0.9, 5.7), 'left'),
         L('Red + blue wall banners', c(2, 3, 5, .2), 'left'),
         L('Rug: blue border, white centre', c(2, 0, 2, .1), 'left'),
-        L('Carpet runner to the stair', (3.6, 0.1, 0.4), 'right'),
+        L('Carpet runner to the stair (far left)', (0.4, 0.1, 0.35), 'left'),
         L('Double chest + candle, potted cornflower', (4.5, 0.9, 5.7), 'right'),
         L('Bookshelves (2) + candle', (5.5, 1.6, 5.25), 'right'),
         L('Loom', c(5, 0, 4, 1), 'right'),
@@ -375,7 +411,7 @@ def storage_cozy(w):
         L('Crafting table + candle', c(5, 0, 2, 1), 'right'),
         L('Anvil', c(5, 0, 1, .9), 'right'),
         L('Two hanging lanterns', c(3, 3, 3, .5), 'right'),
-        L('Armour stand by the stair', c(5, 0, 0, .9), 'right'),
+        L('Armour stand, front-right corner', c(5, 0, 0, .9), 'right'),
     ]
     return labels, {}
 
@@ -395,7 +431,7 @@ OPTIONS = {   # key: (title, builder, short description for the sheet)
 
 
 # ------------------------------------------------------------------ checks and counts
-def check(key, w):
+def check(key, w, opening=OLD_STAIR_OPEN):
     """Every option keeps the stations, 3 chests' worth of storage and a
     clear way in from the stair."""
     names = Counter()
@@ -410,7 +446,7 @@ def check(key, w):
     slots = 27 * names['chest'] + 27 * names['barrel']
     assert names['chest'] >= 3 or slots >= 81, (key, 'storage')
     free = {'lantern', 'torch'}
-    for x in range(STAIR_OPEN[0], STAIR_OPEN[1] + 1):
+    for x in range(opening[0], opening[1] + 1):
         for y in (0, 1):
             b = w.get(x, y, 0)
             ok = b is None or b.name in free or b.name.endswith('_carpet')   # carpet is walkable
@@ -474,8 +510,8 @@ def write_md(results):
 
 
 # ------------------------------------------------------------------ renders
-def wall_cells():
-    base = shell()
+def wall_cells(left=False):
+    base = shell(left)
     cells = []
     for x in range(-1, W + 1):
         for z in range(-2 - STAIR_DEPTH, D + 1):
@@ -485,17 +521,29 @@ def wall_cells():
     return cells
 
 
-def plan_overlay(canvas, to_canvas):
+def stair_arrows(left):
+    """[(from, to)] in plan (x, z): each flight drawn as an arrow, uphill or downhill."""
+    if left:
+        x0, x1 = FLIGHT_X[0] + .2, FLIGHT_X[1] + .8
+        return [((x0, UP_Z + .5), (x1, UP_Z + .5)), ((x0, DOWN_Z + .5), (x1, DOWN_Z + .5))]
+    zm = -1 - STAIR_DEPTH / 2
+    return [((DOWN_X[1] + .8, zm), (DOWN_X[0] + .2, zm)), ((UP_X[0] + .2, zm), (UP_X[1] + .8, zm))]
+
+
+def plan_overlay(left=False):
+    return lambda canvas, to_canvas: _plan_overlay(canvas, to_canvas, left)
+
+
+def _plan_overlay(canvas, to_canvas, left):
     """Shade the wall tops; arrows up and down the two stair flights."""
     layer = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     y = PLAN_CUT + 1
-    for x, z in wall_cells():
+    for x, z in wall_cells(left):
         d.polygon([to_canvas((x, y, z)), to_canvas((x + 1, y, z)),
                    to_canvas((x + 1, y, z + 1)), to_canvas((x, y, z + 1))], fill=WALL_TINT)
-    zm = -1 - STAIR_DEPTH / 2
-    for xa, xb in ((DOWN_X[1] + .8, DOWN_X[0] + .2), (UP_X[0] + .2, UP_X[1] + .8)):
-        a, b = to_canvas((xa, y, zm)), to_canvas((xb, y, zm))
+    for (xa, za), (xb, zb) in stair_arrows(left):
+        a, b = to_canvas((xa, y, za)), to_canvas((xb, y, zb))
         d.line([a, b], fill=(30, 30, 30, 255), width=6)
         s = 1 if b[0] > a[0] else -1
         d.polygon([b, (b[0] - s * 28, b[1] - 16), (b[0] - s * 28, b[1] + 16)],
@@ -503,17 +551,26 @@ def plan_overlay(canvas, to_canvas):
     canvas.alpha_composite(layer)
 
 
-def plan(key, w, labels, title):
+def plan(key, w, labels, title, left=False):
     path = f'{OUT}/tower_workshop_{key}_plan.png'
     keep = [l for l in labels if l.at[1] <= PLAN_CUT + 1.01]
-    extra = [L('Stair down (to floor 1)', (DOWN_X[0] + .5, PLAN_CUT + 1, -1 - STAIR_DEPTH / 2),
-               'left'),
-             L('Stair up (to floor 3)', (UP_X[1] + .5, PLAN_CUT + 1, -1 - STAIR_DEPTH / 2),
-               'right'),
-             L('Way in from the stair: keep clear', (STAIR_OPEN[0] + 1, 0, 0.5), 'left')]
+    if left:
+        extra = [L('Stair down (to floor 1)', (FLIGHT_X[1] + .5, PLAN_CUT + 1, DOWN_Z + .5), 'right'),
+                 L('Stair up (to floor 3)', (FLIGHT_X[1] + .5, PLAN_CUT + 1, UP_Z + .5), 'right'),
+                 L('Stair landing', (STAIR_OPEN[0] + 1, PLAN_CUT + 1, -1 - STAIR_DEPTH / 2), 'left'),
+                 L('Way in from the stair, at the far left: keep clear',
+                   (STAIR_OPEN[1] + .5, 0, -0.5), 'left')]
+        note = NOTE + ' The stair opens at the far left of the stair wall (USER). Shaded = walls.'
+    else:
+        extra = [L('Stair down (to floor 1)', (DOWN_X[0] + .5, PLAN_CUT + 1, -1 - STAIR_DEPTH / 2),
+                   'left'),
+                 L('Stair up (to floor 3)', (UP_X[1] + .5, PLAN_CUT + 1, -1 - STAIR_DEPTH / 2),
+                   'right'),
+                 L('Way in from the stair: keep clear', (OLD_STAIR_OPEN[0] + 1, 0, 0.5), 'left')]
+        note = NOTE + ' Shaded = walls.'
     render(w, ortho('top'), path, labels=keep + extra, clip={'y': (None, PLAN_CUT)},
            title=f'Tower workshop, floor 2: {title} (plan, cut at 2 blocks up, front at the bottom)',
-           note=NOTE + ' Shaded = walls.', grid=True, overlay=plan_overlay,
+           note=note, grid=True, overlay=plan_overlay(left),
            min_long_side=MIN_SIDE, style=STYLE)
     return path
 
@@ -600,6 +657,7 @@ def sheet(rows):
 
 
 CURRENT = 'storage_cozy'       # USER: the design chosen for the room (option D)
+LEFT_STAIR = {'storage_cozy'}  # USER: drawn with the stair opening at the far left (D only)
 CURRENT_TITLE = 'storage wall and rug'
 
 
@@ -607,12 +665,12 @@ def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     current = '--current' in args
     os.makedirs(TILES, exist_ok=True)
-    base = shell()
     results, rows = {}, []
     for key, (title, build, desc) in OPTIONS.items():
-        w = shell()
+        left = key in LEFT_STAIR
+        base, w = shell(left), shell(left)
         labels, _ = build(w)
-        names = check(key, w)
+        names = check(key, w, STAIR_OPEN if left else OLD_STAIR_OPEN)
         mats = materials(base, w)
         print(f'{key}: chests {names["chest"]}, barrels {names["barrel"]}; '
               + ', '.join(f'{nice(k)} {v}' for k, v in sorted(mats.items())))
@@ -620,16 +678,16 @@ def main(argv=None):
             results[key] = (title, desc, mats)
         if current:
             if key == CURRENT:
-                plan(key, w, labels, CURRENT_TITLE)
+                plan(key, w, labels, CURRENT_TITLE, left)
                 for view in CUT_VIEWS:
                     cutaway(key, w, labels, CURRENT_TITLE, view)
             continue
-        plan(key, w, labels, title)
+        plan(key, w, labels, title, left)
         for view in CUT_VIEWS:
             cutaway(key, w, labels, title, view)
         tile_cut = cutaway(key, w, [], title, path=f'{TILES}/{key}_cut.png', bare=True)
         tile_plan = f'{TILES}/{key}_plan.png'
-        render(w, ortho('top'), tile_plan, clip={'y': (None, PLAN_CUT)}, overlay=plan_overlay,
+        render(w, ortho('top'), tile_plan, clip={'y': (None, PLAN_CUT)}, overlay=plan_overlay(left),
                min_long_side=1000, style=STYLE)
         rows.append((title, desc, tile_cut, tile_plan))
     if not current:
