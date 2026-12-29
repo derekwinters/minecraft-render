@@ -52,48 +52,12 @@ gable and the trough is against the front curtain. Before, the range stood at th
 by the gate court and the paddock gate opened onto the south lane.
 
 
-The tall tower house (Dec 2026: stairs added that fit within the tall tower house as
-designed): the shell had 2-block floors on every storey
-but no way between them. It has no turning treads: wherever the stair changes direction there is a
-flat block landing, so in place of the 3 x 3 newel stair of `interiors.py` it has a 2 x 5
-switchback along the south (back) wall instead: from a 3-cell floor landing at the west end, 3
-polished andesite treads up east, a flat 2-cell half-landing of polished andesite blocks across
-the east end at floor +3, 3 treads back west, the top one set in the next floor flush with it,
-where the floor landing turns flat into the next flight (3 stairs up one way, 3 up
-the other). Every tread is in a straight run; every change of direction is on a
-flat landing (checked). A 5-cell opening in each floor and guard rails. Walls, windows, door,
-turrets, roof, floor heights and footprint are unchanged, and every window stays clear. It is
-the `stair` measurement of `buildings/tall_tower_house.json` (`parts.landing_stair`);
-`tall_tower_house_stair.py` draws it (cutaways, sections, a plan of every floor) and checks it.
-In world coordinates the stair occupies X 2678..2682, Z -182..-181; the ground-floor landing is
-X 2678..2679 (Y 93), the half-landings are X 2682, Z -182..-181 at Y 96, 102, 108, 114, and the
-last tread up into the garret is at X 2679, Z -181 (stair block at Y 116, walked at Y 117),
-onto the garret landing at X 2678.
-
-Then the bottom level got a floor. The ground storey had walked on the plot's grass
-pad inside the walls; it now has its own 2-block floor like every other storey, smooth stone
-on stone (INTERIORS.md "Floors"), over the whole 6 x 8 interior, its top at the existing
-walking level, so the door, the stair's foot and every height stay where they were. It is the
-`ground_floor` measurement of `buildings/tall_tower_house.json` (style roles `ground_floor`
-and `ground_floor_base`; off by default, so the short tower house is unchanged). In world
-coordinates it fills X 2677..2682, Z -188..-181, smooth stone at Y 92 and stone at Y 91.
-
-Then the rooms (plan settled, Dec 2026): ground floor store (cask rack, upright
-barrels, a double chest, hay), storey 1 hall (long table with benches, lord's seat, red
-runner, sideboard, a fireplace, lanterns, candles), storey 2 the main bedroom (ROOMS.md, the
-wardrobe moved to the east wall clear of the stair landing), storey 3 personal storage
-(ROOMS.md, the back-left double chest moved to the north wall), garret (3 bunks, hay, chests,
-a lantern under the ridge). Furniture only: walls, windows, door, floors, stair and rails are
-untouched, nothing stands on a stair, landing or opening cell, on the way off a landing or in
-front of a window, and every chest, barrel, bed and work block is reachable on foot from the
-landing (`castlekit.fitouts.check_fit_out`). The shell has no chimney breast inside, so each
-fireplace is a campfire against the east wall under an upside-down stone-brick stair hood; the
-turrets have no closets (their insides are the tower's solid corners), so the storey 3 corner
-nooks under the turret corbels take a barrel each. It is the `fit_out` measurement of
-`buildings/tall_tower_house.json` (table `castlekit/fitouts.py` TALL_SWITCHBACK, every cell
-with its source; off by default, so the short tower house is unchanged);
-`tall_tower_house_rooms.py` draws every room (a cutaway, a view and a plan of each floor) and
-runs the checks. The 6 item frames are entities: the 3D files list them to place by hand.
+The tall tower house on plot (2, 2) is written in Mason
+(`tall-tower-house/tall_tower_house.mason.yaml`, the ward's key `mason`): the
+crow-stepped shell with its corner turrets, a switchback stair along the back that turns
+only on flat landings, its own ground floor and the furnished rooms (store, hall, the main
+bedroom, personal storage, garret bunks). Its README (`tall-tower-house/README.md`) has the
+stair, the room plan and the floor 2 workshop.
 
 The views draw the ward the right way round: looking south from outside the gate, east is
 on the left, as in game (see `castlekit/handed.py`).

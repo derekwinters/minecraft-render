@@ -60,10 +60,6 @@ def _ward(bid, **m):
     return w
 
 
-def tall_tower_house():
-    return _ward('tall')
-
-
 def _cut(pw, shift, site, low=-1):
     """`pw` moved by `shift` (dx, dy, dz) onto a site `site` (width, depth),
     without what falls off the site or below `low`."""

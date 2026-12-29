@@ -255,8 +255,9 @@ y1, opts)` (the stack, the cap, the fire and its housing) and
 `parts.chimney_fire(c, x, z, top, opts)` (the fire and its housing alone,
 for a form that draws its own stack and cap, `top` being the cap row;
 optional `role`, `cap`, `corbel`, `trapdoor` roles); a form gets `opts`
-from `parts.chimney_opts(p, m)`. The tall and short tower houses (one stack
-each) and the great hall (two stacks) use them.
+from `parts.chimney_opts(p, m)`. The short tower house (one stack) and the
+great hall (two stacks) use them; the tall tower house is a Mason file whose
+`chimney stack:` word draws the same trapdoor housing.
 
 `check_identity.py` compares with the fires off (`IDENTITY_OVERRIDES`,
 through `castlekit.style.overrides`), because the old builders have none;
@@ -268,8 +269,6 @@ sides covered; for `trapdoor`, that the campfire stands where the cap was,
 all 4 sides are a solid block or an open trapdoor (the stack's material)
 against it, the new trapdoors are exactly one row at the campfire's Y, and
 any hay is hidden on all 4 sides.
-
-    python scenes/greymantle/chimney_fire.py   # ward export per housing + renders
 
 ## Lava house (the lava supply, moved into the ward style)
 
@@ -350,7 +349,7 @@ from the ward, so nothing else changes.
 | corner towers (4) | `buildings/corner_tower.json` | corner_tower / `square_corner` | 610 blocks each against `kit.corner_tower` |
 | seam towers (3) | `buildings/seam_tower.json` | wall_tower / `seam_tower` | 257 blocks each against `vision.seam_tower` |
 | kitchen house | `buildings/kitchen_house.json` | kitchen / `kitchen_house_yard` | 789 blocks against `vision_modules.kitchen_house` as `vision.kitchen_module` sets it on plot (1, 2), alone and in the ward (19,072 with pads, ring and lanes); files byte-identical. No deliberate differences. The house's own garden (`rooms.kitchen`, behind the house) is not drawn, as in the old builder |
-| tower houses | `buildings/tall_tower_house.json`, `short_tower_house.json` | tower_house / `crow_stepped` | tall: 1,910 blocks against `kit.tower_house(TALL)` plus the switchback stair, the ground floor and the furniture (`check_identity.kit_tall`, `TALL_STAIR`, `TALL_GROUND_FLOOR`, `TALL_FIT_OUT` with `TALL_FIT_OUT_BLOCKS`; the spec's `stair`, `ground_floor` and `fit_out` measurements are the additions to the kit shell), alone and in the ward (20,169); short: 1,144 / 1,145 (door `-z` / `-x`) against `kit.tower_house(SHORT)` |
+| tower houses | `buildings/short_tower_house.json` | tower_house / `crow_stepped` | short: 1,144 / 1,145 (door `-z` / `-x`) against `kit.tower_house(SHORT)`; the tall tower house is a Mason file (`tall-tower-house/`), checked by `tests/test_mason_tall_tower_house.py` |
 | great hall | `buildings/great_hall.json` | hall / `great_hall` | 866 blocks against `kit.great_hall`, both colourways, door `+x` and `-x` (not placed in the v10 ward) |
 | enchanting tower | `buildings/enchant_tower.json` | tower / `enchanting_bell_tower` | 1,995 blocks against `enchant_tower_j11.build()` (less plinth and yard), and in the ward against `vision.enchant_module` with pads, ring and lanes (20,156); files byte-identical |
 | fountain | `buildings/fountain.json` | plaza / `fountain` | 280 blocks against `vision.fountain_module`, alone and in the ward |

@@ -242,10 +242,7 @@
           "turret_h": {"value": 6, "source": "ESTIMATE", "note": "turret walls, rows from wall head - 3"},
           "crown_rows": {"value": 2, "source": "agreed", "note": "crown = top 2 wall rows = the garret floor slab"},
           "quoin_rows": {"value": 3, "source": "ESTIMATE", "note": "rows per quoin stone: half a storey"},
-          "chimney_w": {"value": 2, "source": "agreed", "note": "stack 1 x 2 over the breast in the +x wall"},
-          "stair": {"value": null, "source": "CODE", "note": "stair between the floors, or null for none, in interior cells (ix, iz from the front-left inside corner): {cycle, start} a landing stair (parts.landing_stair: straight flights, every turn on a flat landing), {cycle, newel, start, landings} a newel stair (parts.newel_stair); buildings/tall_tower_house.json sets a landing stair"},
-          "ground_floor": {"value": false, "source": "CODE", "note": "true: a 2-thick ground floor inside the walls, its top at the walking level (rows -2 ground_floor_base, -1 ground_floor), in place of the plot's pad; false: none (the short tower house); buildings/tall_tower_house.json sets it"},
-          "fit_out": {"value": null, "source": "CODE", "note": "furniture: the name of a table in castlekit.fitouts (parts.fit_out, furniture only, checked by fitouts.check_fit_out), or null for none (the short tower house); buildings/tall_tower_house.json sets 'tall_switchback'"}
+          "chimney_w": {"value": 2, "source": "agreed", "note": "stack 1 x 2 over the breast in the +x wall"}
         }
       }
     },

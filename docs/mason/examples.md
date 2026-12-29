@@ -24,9 +24,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Tall tower house**
 
-    ![Tall tower house in Mason](../styles/greymantle/tall-tower-house-mason/tall_tower_house_mason_iso.png){ loading=lazy }
+    ![Tall tower house in Mason](../styles/greymantle/tall-tower-house/tall_tower_house_rooms_cutaway.png){ loading=lazy }
 
-    Four storeys with crow-stepped gables and corbelled corner turrets.
+    Four storeys with crow-stepped gables and corbelled corner turrets, a switchback stair and furnished rooms. The module itself, written in Mason; the floor 2 workshop is `tower_workshop.mason.yaml`.
 
     `scenes/greymantle/tall-tower-house/tall_tower_house.mason.yaml`
 

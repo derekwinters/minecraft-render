@@ -166,7 +166,7 @@ class YamlFiles(unittest.TestCase):
 
     def test_twins_build_the_same_blocks(self):
         for base in (os.path.join(STEPS, 'step83_open_to_the_house'),
-                     os.path.join(GREY, 'tall-tower-house', 'tall_tower_house')):
+                     os.path.join(GREY, 'bakery', 'bakery')):
             with self.subTest(base):
                 a, b = load(base + '.mason'), load(base + '.mason.yaml')
                 self.assertEqual(sorted((k, v.name) for k, v in a.world.items()),

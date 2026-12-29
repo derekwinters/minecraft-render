@@ -2877,64 +2877,28 @@ apron: {block: cobblestone, path: {block: polished andesite, wide: 3}}
 
 ## Toward greymantle: the tall tower house
 
-The fourteenth greymantle module written in Mason is the tall tower
-house, `scenes/greymantle/tall-tower-house/tall_tower_house.mason`, beside
-the Python tower house (the form `castlekit/forms/tower_house_crow.py`,
-its sizes in `styles/greymantle.json`, `forms.tower_house.options.crow_stepped`,
-and `buildings/tall_tower_house.json`; unchanged). Step 77 gave it its
-crow-stepped gables, step 78 its turrets corbelled out of the corners and
-that step's refinement their windows:
+The tall tower house module is written in Mason:
+`scenes/greymantle/tall-tower-house/tall_tower_house.mason.yaml`, a
+building of the `tower house:` kind with its `corner turrets:`,
+`chimney stack:` and `switchback stair:` lines (see [Words](#words)), and a
+`furniture:` line for each piece of the rooms: the 8 x 10 tower of four
+storeys and a garret under its crow-stepped roof, three turrets corbelled
+out of its corners, the chimney stack over the right wall with a lit
+campfire in its flue, the switchback stair along the back that turns only
+on flat landings, and the furnished rooms (store, hall, the main bedroom,
+personal storage, garret bunks). Each line's note names its source. Its
+pictures are the module page's (the sidecar's cuts, their labels the
+sidecar's `[[labels]]`, the plans two sheets), and its 3D files go in
+`out/tall_spec_3d/`, in world coordinates. Ward 1 stamps the same file onto
+plot (2, 2). `tower_workshop.mason.yaml` draws the in-game tower's floor 2
+workshop on its own.
 
 ```
-theme: greymantle
-site: 1x1 chunks
-at: 4 from left, 3 from front
-box: 8 wide, 10 deep, 4 tall
-storeys: 4
-walls: polished diorite band 2 high at the top, on deepslate brick corbels
-floor: smooth stone, stone bricks upstairs, 2 thick, under the roof
-corners: polished diorite
-door: front, 2 wide
-windows: 2 tall, none at the front, none at the back, 2 on each side, 2 per wall upstairs
-roof: gable, flush, crow-stepped
-tower: front left, front right and back left, 3 wide, 6 tall, corbelled on deepslate bricks, spire
-chimney: inside, right, 2 wide, stone bricks, capped
+tower house: {wide: 8, deep: 10, storeys: {count: 4, rows: 6}, floors: 2, ground floor: {under: stone, top: smooth stone}, ...}
+corner turrets: {where: front left and front right and back left, wide: 3, tall: 6, under the top: 3, finials: oak fence}
+chimney stack: {wall: right, wide: 2, caps: stone brick slab, campfire: {trapdoors: pale oak}}
+switchback stair: {lanes: {long: 5, at: 6 and 7, left: 1}, floor landing at the left end: yes, treads: polished andesite stairs, ...}
 ```
-
-(the file adds a note on each line naming the Python measurement it
-follows). Both are in the plot frame, y 0 the walking level. `python -m
-blockrender.mason build scenes/greymantle/tall-tower-house/tall_tower_house.mason`
-renders it, with `out/tall_tower_house_mason_compare.png` beside the
-Python tower house.
-
-What matches: the tower at x 4..11, z 3..12 (`offset`, `width`, `depth`);
-four storeys walking at y 0, 6, 12 and 18 (`storeys`, the style's storey
-of 6), each slab 2 thick (`floor_slab`) and the garret floor over the
-top storey (the crown rows, y 22..23), so the wall head is at y 23 and
-the ridge at y 31, as the Python's (step 79 and its refinement); the
-crown, the top 2 rows of wall and of each turret in diorite, over a
-deepslate brick corbel course a block out all round at y 21 (step 80 and
-its refinement); the weathered stone on its cobblestone base course; the smooth
-stone ground floor and stone brick floors; the 2-wide dark oak door at
-x 7..8; the windows upstairs at the front and back (x 6 and 9), 2 tall
-from a row over each floor; the steep slate gable front to back with no
-eaves or verge, its gable walls stepped a block over the slope, column by
-column; the turrets off the front left, front right and back left corners
-(`turrets`), 3 x 3 (`turret`) a block out of both walls, their walls 6
-rows (`turret_h`) from y 20 (3 under the wall head) on a ring of deepslate brick corbels, a pane
-in each outer face at y 22, under slate spires; the stack over the breast
-at x 10, z 7..8 (`chimney_w`).
-
-What differs, or the Python tower house has that Mason can't say yet:
-
-| Missing | Suggested Mason |
-|---|---|
-| ~~Long and short quoins (2 blocks, turning every 3 rows)~~ | done, step 107: `corners: polished diorite, quoins 3 high`, cell for cell |
-| The ground floor's side windows are open slits (the side windows at z 6 and 9 on every storey, the front and back x 6 and 9 upstairs, done, Greymantle 74) | `open` for one storey's windows |
-| The stack a block wide inside the wall from the roof up; Mason's breast runs from the floor with the wall carried up behind it | `chimney: ..., 1 wide, not the wall` |
-| The turrets are built before the roof, so the gables' steps cut their spires; Mason hangs them after, whole. Their inner corner is hollow over the eaves | a choice, said if the owner wants the Python's |
-| The ridge's top rows are full slate on the Python, stairs on Mason; its spires end in a fence finial | `roof: gable, full ridge` |
-| Banners, torches, the switchback stair, the rooms and the chimney's campfire | `stairs: ..., turning` (another stair); decor (#172) |
 
 ## Toward greymantle: the small bank
 

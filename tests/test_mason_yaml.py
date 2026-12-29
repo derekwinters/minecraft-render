@@ -28,7 +28,7 @@ from blockrender.mason.yaml_subset import Mapping, Scalar, Sequence, YamlError, 
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
 GREYMANTLE_TWINS = [os.path.join(ROOT, 'scenes', 'greymantle', *p) for p in
-                    (('tall-tower-house', 'tall_tower_house'),)]
+                    (('bakery', 'bakery'),)]
 EVERY = sorted(f for f in glob.glob(os.path.join(ROOT, 'scenes', '**', '*.mason'), recursive=True)
                if os.sep + 'themes' + os.sep not in f)
 
