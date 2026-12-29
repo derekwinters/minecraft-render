@@ -194,13 +194,14 @@ def _compile(text, src, folder, more=(), change=()):
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
-    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _swaps(_grounds(src, facts, looks, name), facts, looks)
     if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts \
             and 'windmill' not in facts and 'portal hall' not in facts and 'lighthouse' not in facts and 'lava house' not in facts \
             and 'enchanting tower' not in facts and 'keep' not in facts and 'vault workshop' not in facts \
-            and 'animal pens' not in facts and 'hut' not in facts and 'tower house' not in facts:
+            and 'animal pens' not in facts and 'hut' not in facts and 'tower house' not in facts \
+            and 'arch bridge' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
@@ -208,7 +209,7 @@ def _compile(text, src, folder, more=(), change=()):
     site.ground = facts['ground'][1] if 'ground' in facts else None
     site.headland = facts['headland'][1] if 'headland' in facts else None
     house, ground = _house(src, facts, looks, name, site)
-    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house') if w_ in line)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge') if w_ in line)
     if site.ground and site.ground.river:               # under a bridge's middle, or the site's
         place_river(src, line['ground'], site, house.box if house.bridge else None)
     if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
@@ -451,6 +452,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         return _lava_house(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'animal pens' in got:                               # animal pens behind a gated fence (animal_pens.py)
         return _pen_yard(src, facts, got, line, theme, themed, name, site, title, fail)
+    if 'arch bridge' in got:                            # a stone bridge on drawn arches over its river (arch_bridge.py)
+        return _arch_bridge(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'tower house' in got:                            # a tower house under a crow-stepped roof (tower_house.py)
         return _tower_house(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'hut' in got:                                    # a timber hut over a storage cellar (hut.py)
@@ -1274,6 +1277,50 @@ def _vault_workshop(src, facts, got, line, theme, themed, name, site, title, fai
               themed=themed, title=title, at=at, furniture=things)
     b.vault_workshop = cells
     return b, ground
+
+
+def _arch_bridge(src, facts, got, line, theme, themed, name, site, title, fail):
+    """Build a stone arch bridge and its river (arch_bridge.py): its box is
+    the deck's, from end to end -> (its Build, no ground of the site's)."""
+    from . import arch_bridge as AB
+    t = got['arch bridge']
+    for word in got:
+        if word not in AB.WORDS:
+            fail(word, f"an arch bridge has no {word} so far: it has {', '.join(AB.WORDS[3:])}")
+    if title:
+        fail('arch bridge', 'an arch bridge is the site\'s one building so far')
+    if 'at' in got:
+        fail('at', "an arch bridge stands where its banks put it: leave out 'at:'")
+    a = got.get('drawn arches') or AB.Arches()
+    c = got.get('cutwaters') or AB.Cutwaters()
+    bt = got.get('wall buttresses') or AB.Buttresses()
+    p = got.get('bridge posts') or AB.Posts()
+    k = got.get('river banks') or AB.Banks()
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
+    wall_block = said[0] or (theme['walls'][0] if theme.get('walls') else 'stone_bricks')
+    weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
+    if t.long + 2 * k.land != site.width or t.wide + 2 * k.reach != site.depth:
+        fail('arch bridge', f'the bridge and its banks are {t.long + 2 * k.land} x {t.wide + 2 * k.reach}: '
+                            f'make the site that, like \'site: {t.long + 2 * k.land}x{t.wide + 2 * k.reach} blocks\'')
+    box = Box(t.long, t.wide, t.walk + 4)
+    box.walls, box.weathered = wall_block, weathered
+    box.x0, box.z0 = k.land, k.reach
+    w = World()
+    roles = dict(wall=wall_block, slab=wall_block.removesuffix('s') + '_slab',
+                 stairs=wall_block.removesuffix('s') + '_stairs')
+    try:
+        cells = AB.build(w, k.land + t.abut, k.reach, t, a, c, bt, p, k, roles)
+    except ValueError as e:
+        fail('arch bridge', str(e))
+    if weathered:
+        from .walls import weather
+        for (x, y, z) in cells['walls']:
+            weather(w, x, y, z, wall_block)
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
+              themed=themed, title=title, at=None)
+    b.arch_bridge = cells
+    return b, {}
 
 
 def _tower_house(src, facts, got, line, theme, themed, name, site, title, fail):

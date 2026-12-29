@@ -38,6 +38,8 @@ from .tiers import read_tiers
 from .flights import read_flight
 from .hearth import read_hearth
 from .animal_pens import read_animal_pen, read_animal_pens, read_service_spot
+from .arch_bridge import (read_arch_bridge, read_bridge_posts, read_cutwaters, read_drawn_arches,
+                          read_river_banks, read_wall_buttresses)
 from .tower_house import read_chimney_stack, read_switchback, read_tower_house, read_turrets
 from .hut import read_hand_cart, read_hut, read_log_yard, read_log_stacks, read_sawbuck
 from .storage_cellar import read_cellar as read_storage_cellar, read_chest_run as read_cellar_run
@@ -147,6 +149,12 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'golem vault': read_golem_vault,
     'copper chest': read_copper,
     'tower house': read_tower_house,
+    'arch bridge': read_arch_bridge,
+    'drawn arches': read_drawn_arches,
+    'cutwaters': read_cutwaters,
+    'wall buttresses': read_wall_buttresses,
+    'bridge posts': read_bridge_posts,
+    'river banks': read_river_banks,
     'corner turrets': read_turrets,
     'chimney stack': read_chimney_stack,
     'switchback stair': read_switchback,
