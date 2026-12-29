@@ -1,12 +1,10 @@
-# The enchanting bell tower in Mason: the form of the Python tower
-# (enchant_tower_spec.py, built from buildings/enchant_tower.json through
-# castlekit; its sizes are enchant_tower.py's constants at width 11)
-# without its quoins, purple glass, corbel ring, bell or rooms. An
-# octagon 11 wide of the greymantle theme's weathered stone bricks on a
-# cobblestone foot, four storeys on floors 2 thick, the enchanting room
-# a row taller, a dark oak floor under the roof and a cone of deepslate
-# tiles over it. Sources: each number is the Python tower's; its plot
-# frame, y 0 its walking level.
+# An octagonal tower written with the general words (an octagon plan,
+# storeys on diorite bands, a staged spire with a finial): a regression
+# file for those words' tests. The enchanting tower itself is written with
+# the enchanting tower word (scenes/greymantle/enchanting-tower/
+# enchant_tower.mason.yaml); this file builds its outer form without the
+# quoins, purple glass, corbel ring, bell or rooms, in its plot frame,
+# y 0 the walking level.
 theme: greymantle
 site: 1x1 chunks                     # CELL 16: one plot
 at: 2 from left, 3 from front        # the octagon x 2..12, z 3..13

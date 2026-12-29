@@ -1,13 +1,10 @@
-# The ward keep in Mason: the form of the Python keep (keep_concept.py; its
-# sizes are the constants at its top) without its Gothic tracery or the
-# pilasters' quoins. Three tiers of two storeys in the greymantle theme's
-# weathered stone bricks on a cobblestone foot, each tier 2 in from the one
-# below, its panels recessed between corner pilasters, a crenellated walk on
-# each set-back deck and round the top, arched windows in pairs with open
-# arrow slits in the base tier, a belfried drum under the stepped spire, and
-# the gatehouse at the front, its passage under a lowered portcullis.
-# Sources: each number is the Python keep's (the names are its constants);
-# its plot frame, y 0 the ground walking level.
+# A tiered keep written with the general words (box, storeys set back,
+# panels and pilasters, a frontispiece with towers, windows with open
+# slits, a belfried drum under a stepped spire): a regression file for
+# those words' tests. The ward keep itself is written with the keep word
+# (scenes/greymantle/ward-keep/keep.mason.yaml); this file builds the
+# same keep without its Gothic tracery or the pilasters' quoins, in its
+# plot frame, y 0 the ground walking level.
 theme: greymantle
 site: 2x2 chunks                     # PLOT 32: a 2 x 2 plot
 at: 4 from left, 4 from front        # RING 4: the base x, z 4..27

@@ -72,41 +72,6 @@ exports = [
 ]
 
 [[render]]
-id = "enchanting-tower-mason"
-title = "Enchanting tower in Mason (the form of the greymantle enchanting bell tower in the Mason language)"
-scene = "enchant_tower.mason"
-outputs = [
-  { glob = "out/enchant_tower_mason_iso.png", caption = "The Mason enchanting tower; each label a caption from its line of enchant_tower.mason" },
-  { glob = "out/enchant_tower_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/enchant_tower_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/enchant_tower_mason_compare.png", caption = "The Python enchanting tower (left) and the same form written in Mason, enchant_tower.mason (right): the octagon 11 wide of weathered stone on a cobblestone foot, four storeys on floors 2 thick with the enchanting room a row taller, a diorite string course at each floor, the dark oak door, a window in each flat face, the bell stage's floor and a cone of deepslate tiles; no quoins, purple glass, corbel ring, bell chamber openings, finial or rooms yet" },
-]
-exports = [
-  { glob = "out/enchant_tower_mason_3d/enchant_tower_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/enchant_tower_mason_3d/enchant_tower_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/enchant_tower_mason_3d/enchant_tower_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/enchant_tower_mason_3d/enchant_tower_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "keep-mason"
-title = "Ward keep in Mason (its tiers in the Mason language)"
-scene = "ward-keep/keep.mason"
-outputs = [
-  { glob = "out/keep_mason_iso.png", caption = "The Mason keep; each label a caption from its line of keep.mason" },
-  { glob = "out/keep_mason_front.png", caption = "Front elevation with rulers: the tiers at y 0, 24 and 48" },
-  { glob = "out/keep_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/keep_mason_walls.png", caption = "Plan of the ground storey's walls, cut through the windows: the walls 3 thick and the room inside them" },
-  { glob = "out/keep_mason_compare.png", caption = "The Python keep (left) and its form written in Mason, keep.mason (right): the 24 x 24 base, its walls 3 thick, three tiers of two storeys each 2 in, crenellated walks on the decks and round the top, arched windows in pairs, the spire on its drum; no gatehouse, belfry, pilasters or Gothic tracery yet" },
-]
-exports = [
-  { glob = "out/keep_mason_3d/keep_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/keep_mason_3d/keep_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/keep_mason_3d/keep_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/keep_mason_3d/keep_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
 id = "mini-gate-mason"
 title = "Mini gate in Mason (a stretch of curtain with its seam tower opened as a passage)"
 scene = "mini-gate/mini_gate.mason"
@@ -388,17 +353,14 @@ exports = [
   "out/stonemason_3d/stonemason_with_curtain.litematic",
 ]
 
-# The enchanting bell tower as designed (Dec 2026): the short tower (3 storeys, building spec
-# variant short_spiral in buildings/enchant_tower.json) with the winding wall stair in place of
-# the ladder. enchant_tower_short.py --current draws its outside (identical to the short tower's),
-# enchant_tower_stairs.py --current its stair, and spec_export.py enchant --variant
-# short_spiral --stub 0 writes its 3D files (the same build, block for block:
-# tests/test_enchant_export.py).
+# The enchanting bell tower: the short tower of three storeys with the winding wall stair,
+# written in Mason (enchanting-tower/enchant_tower.mason.yaml): every view and the 3D files
+# come from it, the 3D files at ward 1's plot (1, 1).
 [[module]]
 id = "enchanting-tower"
 title = "Enchanting bell tower"
 summary = "An 11 x 11 octagonal tower of three storeys under a bell spire, 35 rows from the walking level to the finial, plot (1, 1): the entrance and worker's room, a workroom for potions and writing, and the enchanting room with its table and 15 bookshelves. A stair winds round the octagon's wall, 3 treads up each flat face and a flat landing across each chamfer, one lap over the two storeys, clear of the enchanting ring."
-scene = [{ path = "enchant_tower_short.py", args = ["--current"] }, { path = "enchant_tower_stairs.py", args = ["--current"] }, { path = "spec_export.py", args = ["enchant", "--variant", "short_spiral", "--stub", "0", "--title", "Enchanting bell tower"] }]
+scene = "enchanting-tower/enchant_tower.mason.yaml"
 outputs = [
   { glob = "out/enchant_tower_short_iso.png", caption = "From the front-left" },
   { glob = "out/enchant_tower_short_front.png", caption = "Front elevation, rows above the walking level" },
@@ -636,16 +598,15 @@ exports = [
 ]
 readme = "LOGGING_HUT.md"
 
-# The ward keep: a 100-block keep tower on a 2 x 2 plot
-# (32 x 32). keep_concept.py renders every view; keep_export.py writes the 3D files.
-# Interior: floors only, no furnishings or stairs yet. The 75-block keep is a
-# variant (renders only, no plans or 3D files): keep75_concept.py --no-compare, two
-# 24-tall tiers under a 16-wide spire.
+# The ward keep: a 100-block keep tower on a 2 x 2 plot (32 x 32), written in Mason
+# (ward-keep/keep.mason.yaml): every view and the 3D files come from it. The 75-block
+# keep is its variant (keep75.variant.toml): two 24-tall tiers under a 16-wide spire,
+# renders only.
 [[module]]
 id = "ward-keep"
 title = "Ward keep"
 summary = "A 100-block keep tower in the greymantle (ward stone) style: a 24 x 24 base on a 2 x 2 plot, three 24-tall tiers of two 12-tall storeys with Gothic windows, a spire with a beacon at the tip."
-scene = ["ward-keep/keep_concept.py", "ward-keep/keep_export.py", { path = "ward-keep/keep75_concept.py", args = ["--no-compare"] }]
+scene = ["ward-keep/keep.mason.yaml", "ward-keep/keep75.variant.toml"]
 outputs = [
   { glob = "out/ward_keep_iso.png", caption = "The keep on its 32 x 32 plot, from the front-left" },
   { glob = "out/ward_keep_iso_rear.png", caption = "From the back-right: the plain back face and the right face" },

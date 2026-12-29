@@ -14,8 +14,9 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 KEEP = os.path.join(ROOT, 'scenes', 'greymantle', 'ward-keep')
+FIXTURE = os.path.join(ROOT, 'tests', 'fixtures', 'mason', 'keep_tiers.mason')
+WARD_KEEP = os.path.join(KEEP, 'keep.mason.yaml')
 sys.path.insert(0, ROOT)
-sys.path.insert(0, KEEP)
 
 from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E402
 from blockrender.mason.roof import deck_spire_square                     # noqa: E402
@@ -85,18 +86,20 @@ class Step131bDrumRings(unittest.TestCase):
 
 
 class KeepBelfry(unittest.TestCase):
-    def test_as_keep_concept_builds_it(self):
-        import keep_concept as K
-        b = compile_file(os.path.join(KEEP, 'keep.mason'))
-        w, x0 = b.world, K.X0 + K.SPIRE_INSET
-        for i in K.KEEP.belfry_cols:
-            for y in range(K.SPIRE_Y + 2, K.SPIRE_Y + 2 + K.BELFRY_H):
-                self.assertIsNone(w.get(x0 + i, y, x0))
-            self.assertEqual(w.get(x0 + i, K.SPIRE_Y + 1, x0).name, 'polished_diorite_slab')
-            self.assertEqual(w.get(x0 + i, K.SPIRE_Y + 2 + K.BELFRY_H, x0).name, 'chiseled_stone_bricks')
-        self.assertEqual(w.get(x0 + 3, K.SPIRE_Y, x0).name, 'deepslate_bricks')
-        self.assertEqual(w.get(x0 + 3, K.PYR_Y - 1, x0).name, 'polished_diorite')
-
+    def test_as_the_ward_keep_builds_it(self):
+        # the ward keep's drum (keep.mason.yaml): 12 wide from x, z 10 and y 72,
+        # its belfry openings 8 tall at 5 and 6 along each face, the pyramid from y 86
+        x0, spire_y, belfry_h, pyr_y = 10, 72, 8, 86
+        for f in (FIXTURE, WARD_KEEP):
+            w = compile_file(f).world
+            with self.subTest(os.path.basename(f)):
+                for i in (5, 6):
+                    for y in range(spire_y + 2, spire_y + 2 + belfry_h):
+                        self.assertIsNone(w.get(x0 + i, y, x0))
+                    self.assertEqual(w.get(x0 + i, spire_y + 1, x0).name, 'polished_diorite_slab')
+                    self.assertEqual(w.get(x0 + i, spire_y + 2 + belfry_h, x0).name, 'chiseled_stone_bricks')
+                self.assertEqual(w.get(x0 + 3, spire_y, x0).name, 'deepslate_bricks')
+                self.assertEqual(w.get(x0 + 3, pyr_y - 1, x0).name, 'polished_diorite')
 
 if __name__ == '__main__':
     unittest.main()

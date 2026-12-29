@@ -45,7 +45,7 @@ class Step128CornerPinnacles(unittest.TestCase):
 
 class KeepPinnacles(unittest.TestCase):
     def test_a_lantern_on_every_walks_corners(self):
-        b = compile_file(os.path.join(ROOT, 'scenes', 'greymantle', 'ward-keep', 'keep.mason'))
+        b = compile_file(os.path.join(ROOT, 'tests', 'fixtures', 'mason', 'keep_tiers.mason'))
         ys = sorted({k[1] for k, v in b.world.items() if v.name == 'lantern'})
         self.assertEqual(ys, [28, 52, 76])                  # parapet_ring's y + 4 on the walks at 24, 48, 72
 

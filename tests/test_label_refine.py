@@ -86,7 +86,7 @@ def build(rel):
 
 class MasonPoints(unittest.TestCase):
     def test_window_row_labels_aim_at_the_window_middle(self):
-        b, _, vs = build('scenes/greymantle/ward-keep/keep.mason')
+        b, _, vs = build('tests/fixtures/mason/keep_tiers.mason')
         from blockrender.mason import labels as T                  # the labels as said, before their captions
         rows = [lb for lb in T.labels(b, 'front') if lb.text.startswith('Front window at row')]
         self.assertTrue(rows)
@@ -110,7 +110,7 @@ class MasonPoints(unittest.TestCase):
 
     def test_walls_close_up_cuts_through_the_ground_storeys_windows(self):
         from blockrender.mason.pictures import walls_cut
-        b, _, vs = build('scenes/greymantle/ward-keep/keep.mason')
+        b, _, vs = build('tests/fixtures/mason/keep_tiers.mason')
         self.assertEqual(walls_cut(b), (6, 'windows'))   # the base tier's lowest slits, not y = 1
         walls = next(v for v in vs if v.name == 'walls')
         self.assertEqual(walls.options['clip'], {'y': (6, 6)})

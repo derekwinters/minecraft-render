@@ -55,6 +55,7 @@ from . import labels as T
 from .swap import table as swap_table
 from .tidy import HIDDEN_SKIP, arrange
 from .load import load
+from .reading import MasonError
 
 CHUNK_LINE = (70, 90, 150)       # colour of the dashed chunk-edge guides
 PAIR_GAP = 4                     # blocks between two sites side by side (a proposal)
@@ -250,7 +251,8 @@ def plan(b, s):
     out = [v for v in out if v.name not in s.cuts] + cut_views(b, s, title, only)   # a cut of the sidecar's wins
     if s.compare:
         out.append(compare_view(b, s, title))
-    return renamed(b, arrange(b, out, {lb['text'] for lb in s.labels}))
+    out = renamed(b, arrange(b, out, {lb['text'] for lb in s.labels}))
+    return out + sheet_views(s, out, title)
 
 
 def renamed(b, views):
@@ -518,12 +520,79 @@ def cut_views(b, s, title, only):
             inside = lambda v, lo_hi: (lo_hi[0] is None or v >= lo_hi[0]) and (lo_hi[1] is None or v <= lo_hi[1])   # noqa: E731
             opts['drop'] = {p for p in b.world.blocks if all(inside(v, span[a]) for v, a in zip(p, 'xyz'))}
             labs = [lb for lb in labs if not all(inside(v, span[a]) for v, a in zip(lb.at, 'xyz'))]
+        if cut.get('walls_away'):                     # the walls on those sides of the middle taken away
+            gone = walls_on(b, cut['walls_away'])
+            opts['drop'] = opts.get('drop', set()) | {p for p in b.world.blocks if (p[0], p[2]) in gone}
+            labs = [lb for lb in labs if (int(lb.at[0] // 1), int(lb.at[2] // 1)) not in gone]
         if cut.get('scale'):                          # px per block (default: fit the canvas)
             opts['scale'] = cut['scale']
         out.append(View(name, (kind, corner), f"{title}: {cut.get('title', name.replace('_', ' '))}",
                         ordered(only(labs, name, own=True), (kind, corner)), opts,
                         standard=False, by_name=True))
     return out
+
+
+def walls_on(b, sides):
+    """The wall cells (x, z) on `sides` ('front and left') of the building's
+    middle: the cells of its walls (a kind's own, else the box's rim) past
+    the middle line, across a corner along the diagonal."""
+    x = b.box
+    cells = getattr(b, 'wall_cells', None) or {(cx, cz) for cx in range(x.x0, x.x1 + 1) for cz in range(x.z0, x.z1 + 1)
+                                                if cx in (x.x0, x.x1) or cz in (x.z0, x.z1)}
+    xm, zm = (x.x0 + x.x1) // 2, (x.z0 + x.z1) // 2
+    sx = -1 if 'left' in sides else 1 if 'right' in sides else 0
+    sz = -1 if 'front' in sides else 1 if 'back' in sides else 0
+    return {(cx, cz) for cx, cz in cells if sx * (cx - xm) + sz * (cz - zm) > 0}
+
+
+def sheet_views(s, views, title):
+    """The sidecar's sheets ([sheets.<name>]): views drawn side by side in
+    one picture, each under its caption."""
+    out = []
+    named = {v.name: v for v in views}
+    for name, sh in sorted(s.sheets.items()):
+        missing = [v for v in sh['views'] if v not in named]
+        if missing:
+            raise MasonError(f"{s.path}: the sheet {name!r} names no view {missing[0]!r}: make it a cut "
+                             f"([cuts.{missing[0]}])")
+        parts = [named[v] for v in sh['views']]
+        out.append(View(name, ('sheet', ''), f"{title}: {sh.get('title', name.replace('_', ' '))}",
+                        options={'parts': parts, 'captions': sh.get('captions', [v.title for v in parts])},
+                        standard=False, by_name=True))
+    return out
+
+
+SHEET_PANEL = 1300               # px: each view's height on a sheet
+SHEET_GAP = 30                   # px between and round the views
+SHEET_HEAD, SHEET_CAPTION = 60, 70   # px: the title's band, each caption's
+
+
+def draw_sheet(b, v, path):
+    """Draw a sheet's views (into out/_<its file name>/), then set them
+    side by side at one scale, each under its caption, under the title."""
+    from PIL import Image, ImageDraw
+    from ..render import BG, INK, font
+    tiles = os.path.join(os.path.dirname(path), '_' + os.path.splitext(os.path.basename(path))[0])
+    os.makedirs(tiles, exist_ok=True)
+    ims = []
+    for part in v.options['parts']:
+        p = os.path.join(tiles, part.name + '.png')
+        draw(b, part, p)
+        ims.append(Image.open(p).convert('RGB'))
+    k = SHEET_PANEL / max(im.height for im in ims)    # one factor: the views keep one scale
+    ims = [im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS) for im in ims]
+    width = sum(im.width for im in ims) + SHEET_GAP * (len(ims) + 1)
+    height = SHEET_PANEL + SHEET_CAPTION + 2 * SHEET_GAP + SHEET_HEAD
+    img = Image.new('RGB', (width, height), BG)
+    d = ImageDraw.Draw(img)
+    d.text((SHEET_GAP, SHEET_GAP), v.title, font=font(40), fill=INK)
+    x = SHEET_GAP
+    for im, caption in zip(ims, v.options['captions']):
+        y = SHEET_GAP + SHEET_HEAD
+        d.text((x + 10, y + 10), caption, font=font(34), fill=INK)
+        img.paste(im, (x, y + SHEET_CAPTION))
+        x += im.width + SHEET_GAP
+    img.save(path)
 
 
 def furnished(b):
@@ -861,6 +930,8 @@ def slug(name):
 def draw(b, v, path, layout=None):
     """Render the view `v` of the Build `b` to the PNG at `path` (`layout`:
     an optional list the drawn labels are appended to, see render.render)."""
+    if v.camera[0] == 'sheet':
+        return draw_sheet(b, v, path)
     world, labs = v.make() if v.make else (b.world, v.labels)
     tidied = any(lb.free for lb in labs)              # a standard view tidy.py arranged
     if not tidied:                                    # the others keep their sides unless leaders cross

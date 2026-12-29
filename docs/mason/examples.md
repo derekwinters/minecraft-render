@@ -80,9 +80,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Ward keep**
 
-    ![Ward keep in Mason](../styles/greymantle/keep-mason/keep_mason_iso.png){ loading=lazy }
+    ![Ward keep in Mason](../styles/greymantle/ward-keep/ward_keep_iso.png){ loading=lazy }
 
-    Three tiers of two storeys set back, crenellated walks, a belfried drum under a stepped spire, and a gatehouse.
+    A 100-block keep: three tiers of two storeys set back, Gothic windows, a gatehouse, and a belfry drum under a stepped spire with beacons on top. The module itself, with its 75-block variant.
 
     `scenes/greymantle/ward-keep/keep.mason.yaml`
 
@@ -168,11 +168,11 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Enchanting tower**
 
-    ![Enchanting tower in Mason](../styles/greymantle/enchanting-tower-mason/enchant_tower_mason_iso.png){ loading=lazy }
+    ![Enchanting tower in Mason](../styles/greymantle/enchanting-tower/enchant_tower_short_iso.png){ loading=lazy }
 
-    An octagon 11 wide, four storeys, under a cone of deepslate tiles.
+    An octagon of three storeys under a bell spire, the enchanting room in its ring of bookshelves, and a stair winding round the wall. The module itself.
 
-    `scenes/greymantle/enchant_tower.mason.yaml`
+    `scenes/greymantle/enchanting-tower/enchant_tower.mason.yaml`
 
 -   **Apothecary**
 
