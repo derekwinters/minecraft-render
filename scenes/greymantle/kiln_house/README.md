@@ -20,28 +20,28 @@ x 34..43, z 50..57), roof and chimney included. Below it the **standard chunk
 vault** fills plot (2, 3)'s whole chunk (ward x 32..47, z 48..63), running
 under both curtains and the tower (see *Ward edge*). Apart from the plot rules,
 walking level Y 93 and the vault's rules, **every size is an ESTIMATE** (the
-tagged constants in `kiln_house_kit.py`).
+numbers in `kiln_house.mason.yaml`, each line's source in its comments).
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `kiln_house_kit.py` | the constants, `build()` and `storage_counts()`; the role palette from the Dyehouse |
-| `kiln_house.py` | the nine renders (below) |
-| `export_kiln_house.py` | `.litematic`, `.nbt`, the HTML viewer and the placement note in `out/kiln_house/` |
-| `test_kiln_house.py` | footprint and clearance, the cellar is the full chunk and passes the vault kit's check, the ward edge (nothing at g-1 under the curtains or the tower, the sealed rows), storage counts, the colour order, every deposit barrel feeding its copper chest, no plain chest above ground, 2 furnaces with exactly 4 hoppers (above, pointing down; on the outer sides, pointing in) and the vault's 40 feed hoppers unchanged, everything within reach, subtle glow, vanilla export |
+| `kiln_house.mason.yaml` | the module in Mason: a `vault house:` (walls, flush gable, quoins, weathering) over one `chunk vault:` (the standard vault, turned `swap`), its `vault ground:`, doors, windows, gable vents, `storage stacks:` (the barrel stacks), `house things:` (the furnaces and their hoppers, the chimney, the rail, the grass and path round it) and the 4 `deposit feed:` lines |
+| `kiln_house.mason.toml` | its pictures (the nine views below, their cuts and labels) and its 3D files (the module frame, the placement note) |
+
+The Mason build is block for block the Python builder's it replaced (switch-over batch 17);
+`tests/test_mason_vault_house.py` pins it and checks the feeds, the ward edge and the furnaces.
 
 ```
-python -m blockrender scenes/greymantle/kiln_house/kiln_house.py
-python scenes/greymantle/kiln_house/export_kiln_house.py [OUT_DIR]
-python -m unittest scenes/greymantle/kiln_house/test_kiln_house.py
+python -m blockrender.mason build scenes/greymantle/kiln_house/kiln_house.mason.yaml
 ```
 
 Renders, all `out/*.png`: `kiln_house_iso_front`, `kiln_house_iso_rear`,
 `kiln_house_front`, `kiln_house_plan_ground`, `kiln_house_plan_cellar`,
 `kiln_house_plan_hoppers`, `kiln_house_cutaway_kiln`,
 `kiln_house_cutaway_cellar` and `kiln_house_section` (at z 6 through the
-2 furnaces, the chimney and the vault).
+2 furnaces, the chimney and the vault). The pictures are drawn in the file's frame,
+the rulers numbered in game (x and z from the building's north-west corner, Y world Y).
 
 ## Layout (the module frame)
 
@@ -122,28 +122,28 @@ golems, 4 deposit barrels, 40 feed hoppers. **Shortfall below ground: 2**
 `in2` core option holds 36 and would close the gap, but it needs its own slot
 and stair design under a 10 x 8 room.
 
-## Constants (all in `kiln_house_kit.py`, each tagged)
+## Sizes (in `kiln_house.mason.yaml`, each with its source)
 
-| Constant | Value | Source |
-|---|---|---|
-| WALL_CLEARANCE | 2 | ESTIMATE (the rule is USER) |
-| WARD_X0, WARD_Z0 | 34, 50 | PLAN (plot (2, 3)) |
-| W, D | 10, 8 | COUNT (usable 12 x 12 less the clearance to curtain and tower) |
-| GROUND, STOREY, CELLAR | 93, 6, 87 | USER, MODEL, MODEL (the vault, g-6) |
-| CHUNK | plot (2, 3), origin (-2, -2), turn 'swap' | PLAN, USER (the cellar is the full chunk) |
-| CURTAIN, TOWER, SEAL | 12, 9, 13 | PLAN, PLAN, USER (the ward-edge rule) |
-| WALL_TOP, ROOF_Y0, RIDGE_ROWS | 99, 100, 4 | ESTIMATE, COUNT, COUNT |
-| CHIMNEY | x 4..5, z 6..7, to Y 106 (cap Y 107) | ESTIMATE |
-| DOOR_X | (2, 3) | ESTIMATE |
-| FURNACES, BREAST | (4, 6), (5, 6); Y 95..96 | USER (two), ESTIMATE |
-| TOP_HOPPERS, SIDE_HOPPERS | over each furnace (down); (3, 6) east, (6, 6) west | USER |
-| RAILS, GLAZED, GLAZED_H, LEFT, STOCK, STOCK_H, RAW | see the kit; 4, 2 and 3 high | ESTIMATE |
-| CRAFT, WINDOWS, LAMPS | (8, 4); see the kit | ESTIMATE |
-| FEEDS | see the table above | ESTIMATE |
+| Size | Value | Line | Source |
+|---|---|---|---|
+| Clearance to the curtain and tower | 2 | the house's size and corner | ESTIMATE (the rule is USER) |
+| The house's corner in the ward | x 34, z 50 | `corner` (the site is the plot's chunk) | PLAN (plot (2, 3)) |
+| Width, depth | 10, 8 | `wide`, `deep` | COUNT (usable 12 x 12 less the clearance) |
+| Walking level, vault walk | Y 93, Y 87 | `level`; the standard vault | USER, MODEL |
+| The vault | plot (2, 3)'s chunk, turned `swap` | `chunk vault` | PLAN, USER (the cellar is the full chunk) |
+| Curtain, tower, sealed rows | x 12 / z 12, from 9 9; x 13 / z 13 | `vault ground` | PLAN, USER (the ward-edge rule) |
+| Walls, roof | 7 tall (Y 93..99), roof Y 100..103, cap Y 104 | `tall`, `ridge` | ESTIMATE, COUNT |
+| Chimney | x 4..5, z 6..7, to Y 106 (cap Y 107) | `house things` | ESTIMATE |
+| Door | x 2..3 | `house doors` | ESTIMATE |
+| Furnaces, breast | (4, 6), (5, 6); Y 95..96 | `house things` | USER (two), ESTIMATE |
+| Furnace hoppers | over each furnace (down); (3, 6) east, (6, 6) west | `house things` | USER |
+| Barrel stacks | 4, 2 and 3 high | `storage stacks` | ESTIMATE |
+| Crafting table, windows, lanterns | (8, 4); see the file | `house things`, `house windows` | ESTIMATE |
+| Feeds | see the table above | `deposit feed` | ESTIMATE |
 
 ## 3D files
 
-`python scenes/greymantle/kiln_house/export_kiln_house.py` writes
+The Mason build writes
 `out/kiln_house/kiln_house.litematic`, `kiln_house.nbt`,
 `kiln_house_viewer.html` and `kiln_house_placement.txt`, in the module frame
 (the ward has no world site yet). The box starts at the chunk corner: paste

@@ -111,12 +111,12 @@ files (where it has them) in its own frame:
   under the free yard behind, joined by their hall (8 copper chests fed by hidden
   hopper lines from deposit barrels in the building, one column per colour of dye,
   wool and concrete, plus the 10 dye inputs), a loft of single chests for
-  carpets, beds and banners, and the 16 banners on the west wall and the gable (`dyehouse/`; sizes estimates except the plot rules).
+  carpets, beds and banners, and the 16 banners on the west wall and the gable, written in Mason (`dyehouse/dyehouse.mason.yaml`; sizes estimates except the plot rules).
 - **Kiln house**: Färgargården's kiln on the ward's back-east corner plot,
   10 x 8 so it keeps 2 blocks to both curtains and the corner tower: 2
   furnaces with a hopper above and beside each, a chimney, and the standard chunk vault below (16
   stained glass and 14 terracotta; the last 2 terracotta, the glazed
-  terracotta and the raw stock in barrels in the kiln room) (`kiln_house/`; sizes estimates except the plot rules).
+  terracotta and the raw stock in barrels in the kiln room), written in Mason (`kiln_house/kiln_house.mason.yaml`; sizes estimates except the plot rules).
 - **Butcher**: the butcher villager's job site on **one 16 x 16 plot**
   (usable 12 x 12): a front-gabled stone shop with an open window over a
   stall board, meat on chains and a hoist beam, the butcher's bed in the loft
