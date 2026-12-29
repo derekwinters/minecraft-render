@@ -62,14 +62,12 @@ MODULES = {
     'stonemason': dict(
         key='workshop', build=lambda w, g: V.workshop_module(w, g, key='stone'),
         title='Stonemason over the stone vault',
-        what="the layered tooling's workshop / vault_workshop form (vision.py workshop_module "
-             "with workshop_vault_kit variant 'stone', vision_modules.workshop12('stone'), "
-             "block for block)",
+        what='stonemason/stonemason.mason.yaml, the Mason file the ward stamps on its plot',
         old_what="vision.py workshop_module with workshop_vault_kit variant 'stone' "
                  "(vision_modules.workshop12('stone')), vision.py's plot (1, 1)",
         context=True,        # the front-east corner plot (3, 0): curtain on two sides, NE corner tower
-        ward_id='stonemason', ward='v10_ward'),   # built from the layered tooling (buildings/
-                                 # stonemason.json + wards/v10_ward.json); --old draws it with vision.py
+        ward_id='stonemason', ward='v10_ward'),   # stamped from its Mason file by the ward
+                                 # (wards/v10_ward.json); --old draws it with vision.py
     'enchant': dict(
         key='enchant', build=V.enchant_module, ward_id='enchant',
         title='Enchanting bell tower (J, 11 x 11)',

@@ -238,10 +238,11 @@ class TestLayers(unittest.TestCase):
         # the stable: vision's builder on vision's plots (old), and the Mason module
         # (stable/stable.mason.yaml) the ward stamps on the settled plots (0, 0) + (1, 0)
         # of wards/v10_ward.json, turned (its stalls and paddock in words since Greymantle 96). The
-        # stonemason on its settled corner plot (3, 0) (Dec 2026): the pad layer stops at
-        # the curtain and the NE corner tower, so fewer blocks than on vision's plot (2,241)
+        # stonemason (stonemason/stonemason.mason.yaml) on its corner plot (3, 0): the pad
+        # layer stops at the curtain and the NE corner tower, and the stair opening down to
+        # the vault stays open
         self.assertEqual(counts, {('stable', True): 871, ('stable', False): 871,
-                                  ('stonemason', False): 2181})
+                                  ('stonemason', False): 2179})
 
     def test_stonemason_in_the_front_east_corner(self):
         # USER (Dec 2026): the stonemason moved to the front-east corner plot (3, 0), the

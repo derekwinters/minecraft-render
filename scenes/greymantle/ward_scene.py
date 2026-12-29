@@ -18,10 +18,12 @@ style): scenes/jarngard/ward1_scene.py, which reuses the label helpers here.
     out/lava_house_context.png the lava house on its plot beside the stonemason and the curtain
     out/lava_house_3d/lava_house_with_curtain.*
                                the lava house with the curtain and towers alongside, as 3D files
+    out/stonemason_3d/stonemason_with_curtain.*
+                               the stonemason with the curtain and the NE corner tower alongside
     out/ward_ring_iso.png      the curtain (with the ward file's field-face variant), the corner
                                and seam towers and the gatehouse
 
-The kitchen house, the farmhouse cottage, the stable, the food farm, the lava house and the armory are Mason files the
+The kitchen house, the farmhouse cottage, the stable, the food farm, the lava house, the stonemason and the armory are Mason files the
 ward stamps on their plots (placement key "mason"). Every number comes from the data files;
 the constants here only say what to show.
 """
@@ -55,6 +57,7 @@ ARMORY_REACH = 6            # ESTIMATE (view only): ring blocks this far round t
 ARMORY_FILES = (('plain', 'armory/armory.mason.yaml'), ('textured', 'armory/armory_textured.variant.toml'))
 LAVA_REACH = 6              # ESTIMATE (view only): ring blocks this far round the lava house's plot, in its 3D files
 LAVA_SCALE = 30             # ESTIMATE (view only): px per block, the lava house's context view
+STONEMASON_REACH = 6        # ESTIMATE (view only): ring blocks this far round the stonemason's plot, in its 3D files
 LAVA_YAW = 70               # ESTIMATE (view only): the context view from the west, the stonemason in front
 LAVA_NEIGHBOUR = 'stonemason'   # ward file: the plot across the lane in front of the lava house, (3, 0)
 CLOSE_UPS = (               # (placement id, file stem, title): plot buildings with no scene of their own
@@ -146,6 +149,9 @@ def main():
     # -------------------------------------------------- the lava house beside the stonemason and the curtain
     lava_house(wd, ring_ids, st, OUT)
 
+    # -------------------------------------------------- the stonemason with the curtain, as 3D files
+    stonemason_with_curtain(wd, ring_ids, OUT)
+
     # -------------------------------------------------- the armory on its last planned spot
     for variant, path in ARMORY_FILES:
         aw, cw, cown = armory_ward(path, ring_ids)
@@ -220,6 +226,34 @@ def lava_house(wd, ring_ids, st, out_dir=OUT):
            title='Lava house: beside the stonemason and the curtain wall',
            note=f'{wd.summary()}; {plot_text(wd, bid)}, {len(mine)} blocks with the pad layer',
            scale=LAVA_SCALE, style=st, compass=wd.rose())
+
+
+def stonemason_with_curtain(wd, ring_ids, out_dir=OUT):
+    """out/stonemason_3d/stonemason_with_curtain.*: the stonemason (a Mason file the ward
+    stamps on plot (3, 0)) and its plot's pad layer (less any column the curtain stands in)
+    plus the curtain and towers within STONEMASON_REACH, in the ward's world coordinates."""
+    bid = 'stonemason'
+    w, own, _, _ = wd.build(ids=ring_ids + [bid], pads=True, curtain=True)
+    g = wd.g
+    x0, x1, z0, z1 = wd.module_box(bid)
+    ring = set(own.get('curtain', ()))
+    for k in ring_ids:
+        ring |= own.get(k, set())
+    cols = {(x, z) for x, _, z in ring}
+    mine = set(own[bid]) | {p for p in own.get('pads', ()) if p[1] == g - 1 and x0 <= p[0] <= x1
+                            and z0 <= p[2] <= z1 and (p[0], p[2]) not in cols}
+    r = STONEMASON_REACH
+    near = {p for p in ring if x0 - r <= p[0] <= x1 + r and z0 - r <= p[2] <= z1 + r
+            and p not in own.get('gatehouse', ())}
+    part = World()
+    part.blocks = {p: w.blocks[p] for p in mine | near if p in w.blocks}
+    title = 'Stonemason over the stone vault with the curtain'
+    out = os.path.join(out_dir, 'stonemason_3d')
+    os.makedirs(out, exist_ok=True)
+    return export(part, os.path.join(out, 'stonemason_with_curtain'), ('litematic', 'nbt', 'html'),
+                  placement=wd.placement(), name='stonemason_with_curtain', title=title,
+                  note=f'{title}: stonemason/stonemason.mason.yaml on {plot_text(wd, bid)}, {wd.summary()}; '
+                       f'the curtain and towers within {r} blocks alongside for context.', quiet=True)
 
 
 def armory_ward(path, ring_ids=None):

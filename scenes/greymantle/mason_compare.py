@@ -72,10 +72,6 @@ def logging_hut():
     return out
 
 
-def stonemason():
-    return _ward('stonemason')
-
-
 def tall_tower_house():
     return _ward('tall')
 

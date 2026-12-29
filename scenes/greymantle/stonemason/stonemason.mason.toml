@@ -1,6 +1,110 @@
-# The stonemason.mason pictures (python -m blockrender.mason build scenes/greymantle/stonemason/stonemason.mason).
-[compare]                      # optional extra: the Python building beside the Mason one
-python = "../mason_compare.py:stonemason"
-label = "Python: vault_workshop (golem vault, furnace bank, door surround, fit-out)"
-gap = 4                       # ESTIMATE (view only): blocks between the two plots
-underground = true
+# The stonemason's pictures and 3D files
+# (python -m blockrender.mason build scenes/greymantle/stonemason/stonemason.mason.yaml).
+# ward_scene.py writes the 3D files with the curtain (the ward stamps this file on plot (3, 0)).
+name = "stonemason"
+title = "Stonemason over the stone vault"
+# the pictures the module page shows
+views = ["iso", "iso_back", "vault", "front"]
+exports = ["litematic", "nbt", "html"]
+
+# PLOT (3, 0) of ward 1, chunk 168, -14: the file's frame as drawn (the door faces north, onto the
+# front curtain), walking level Y 93
+[placement]
+offset = [2688, 93, -224]
+folder = "stonemason_3d"
+cut = [{x = [0, 15], y = [-1, -1], z = [0, 1]}, {x = [14, 15], y = [-1, -1], z = [0, 15]}]   # the lane under the curtain
+note = """
+The stonemason on its plot of ward 1, plot (3, 0), chunk 168, -14 (X 2688..2703, Z -224..-209),
+with its plot's gravel lanes; the curtain's columns on the north and east are left out. The
+door faces north onto the lane along the front curtain. Y is world Y: walking level Y 93, the pad
+Y 92, the vault's walk Y 87. Paste at the corner below, rotation none. The copper golems are
+entities in the game: place one by each copper chest by hand if a paste leaves them out."""
+
+[files]                        # the pictures' file names on the module page
+iso = "stonemason_spec_iso"
+iso_back = "stonemason_spec_iso_back"
+vault = "stonemason_spec_vault"
+front = "stonemason_spec_front"
+
+[cuts.iso]
+labels = false                 # only the labels below
+camera = "iso front-left"
+clip = {y = [-1, ""]}          # the plot above ground: the vault is under the pad
+scale = 34                     # ESTIMATE (view only): px per block
+title = "the workshop over its plot, the door (north) side"
+
+[cuts.iso_back]
+labels = false
+camera = "iso back-right"
+clip = {y = [-1, ""]}
+scale = 34
+title = "the back (south) side, onto the lane to the lava house"
+
+[cuts.vault]
+labels = false
+camera = "iso front-left"
+clip = {y = ["", -4]}          # the workshop and the vault's ceiling slab off
+scale = 44
+title = "the golem vault from above, the workshop and the ceiling off"
+
+[cuts.front]
+labels = false
+camera = "ortho front"
+clip = {y = [-1, ""]}
+scale = 44
+title = "front elevation, the door side (north, facing the front curtain)"
+
+# labels (the file's frame: x and z from the plot's front-left corner, y from the walking level)
+[[labels]]
+text = "Door: diorite surround under a chiseled lintel"
+at = [7.5, 2.5, 2]
+side = "left"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Quoins: polished diorite at the corners"
+at = [14, 2, 2]
+side = "right"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Roof: a steep slate gable"
+at = [8, 15, 2]
+side = "right"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Furnace bank: inside, feeding the vault"
+at = [2, 1.5, 9]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Iron door: from the stair vestibule, a stone button each side"
+at = [1.5, -4.5, 13]
+side = "left"
+views = ["vault"]
+
+[[labels]]
+text = "Chest columns: three high on a sunken strip"
+at = [13.9, -4.5, 8.5]
+side = "left"
+views = ["vault"]
+
+[[labels]]
+text = "Copper chest: fed by a hopper column from the deposit barrel"
+at = [6.5, -5, 3.5]
+side = "left"
+views = ["vault"]
+
+[[labels]]
+text = "Spine: double chests down the middle"
+at = [7.5, -3.5, 7.5]
+side = "right"
+views = ["vault"]
+
+[[labels]]
+text = "Copper golem: one by each copper chest"
+at = [12, -5, 6.5]
+side = "right"
+views = ["vault"]

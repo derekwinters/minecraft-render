@@ -144,9 +144,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Stonemason**
 
-    ![Stonemason in Mason](../styles/greymantle/stonemason-mason/stonemason_mason_iso.png){ loading=lazy }
+    ![Stonemason in Mason](../styles/greymantle/stonemason/stonemason_spec_iso.png){ loading=lazy }
 
-    A 12 x 12 workshop with a steep gable over a vault under the whole plot.
+    A 12 x 12 stone workshop with a steep gable and a furnace bank, over a golem storage vault under the whole plot. The module itself.
 
     `scenes/greymantle/stonemason/stonemason.mason.yaml`
 
