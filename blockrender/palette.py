@@ -139,6 +139,7 @@ block('glass_pane', T.glass, shape='pane', translucent=True, opaque=False, outli
 block('iron_bars', T.iron_bars, shape='pane', opaque=False, outline=False)
 block('grass_block', {'top': T.grass_top, 'side': T.grass_side, 'bottom': T.dirt})
 block('dirt', T.dirt)
+block('snow_block', T.snow)
 block('stone_bricks', T.stone_bricks)
 block('copper_block', T.copper_block)
 block('shroomlight', T.shroomlight, emissive=0.6, glow=FIRE)
