@@ -1,0 +1,65 @@
+# A worked example: the greymantle farmhouse cottage in its white pale oak
+# finish (scenes/greymantle/farmhouse_ranch/cottage_white_pale_oak.variant.toml,
+# its main floor and everything over it), unmoved on its plot (Järngård
+# ward 1, plot (3, 2)), over a standard chunk vault whose core is the
+# cottage's own cellar stair: a straight stair of 7 treads at x 10 from its
+# landing on the front ring, an arch into the front hall and the iron door
+# beside the landing, so the vault holds 36 double chests and 4 golems
+# (bays W 9, K 9, E 9, F 3, C 3, D 3). Copper chests E, K and CD stand in
+# the core's walls and W in a spacer, each fed from a deposit barrel in the
+# house through hoppers hidden in the raised floor (the house's floor
+# blocks at y 0); the 2 W hoppers under the yard have a path block over
+# them. Drawn as an example only: the cottage's own whole-plot cellar is
+# its own design.
+# Frame: world-true as standard_vault.mason.yaml (x from the plot's east
+# edge); the vault's own places (its core, runs, pillars, copper chests and
+# lines) are the vault's as drawn (x west to east), turned with it.
+# Sources: the stair, the door and the house (read from the cottage's
+# design); the landing's second cell, the arch, the square-off cells, the
+# slots and their lines (estimates on the slot rules).
+theme: greymantle
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    vault plot: bare
+    chunk vault:
+      corner: {x: 0, z: 0}
+      turned: mirror x
+      core: own
+      own stair: {from: 10 4, to: 10 10}  # the cottage's 7 treads, walk g-6 up to the house floor
+      stair top: 0                   # the ceiling opened up to the house's floor row
+      headroom: 3
+      landing: [10 2, 10 3]
+      door: {at: 9 3, facing: -x}
+      arches: [10 1]                 # into the front hall
+      approach: 9 10                 # the cottage's landing at the stair top
+      solid: [9 11, 11 11]           # the cottage's vestibule corners square off the core
+      runs:
+        - W +x from 2 4 to 2 11
+        - K -z from 4 13 to 11 13
+        - E -x from 13 4 to 13 11
+        - F +z from 4 2 to 7 2
+        - C -x from 8 4 to 8 6
+        - D -x from 8 8 to 8 9
+      pillars: [2 2, 3 2, 2 3, 12 2, 13 2, 13 3, 12 13, 13 13, 13 12, 2 13, 3 13, 2 12, 8 2]
+      building floor: {from: 5 7, to: 10 10}   # the house's room over the vault (the rest is yard)
+      slots: none
+      coppers:
+        - E at 11 8 facing +x golem at 12 8 line 9 -1 10 then 11 -1 10 then 11 -1 8 barrel at 9 0 10
+        - K at 9 11 facing +z golem at 9 12 line 8 -1 10 then 8 -1 11 then 9 -1 11 barrel at 8 0 10
+        - CD at 9 7 facing -x golem at 8 7 line 9 0 7 then 9 -1 7 barrel at 9 1 7
+        - W at 2 9 facing +x golem at 3 9 line 5 0 9 then 5 -1 9 then 2 -1 9 barrel at 5 1 9
+    vault ground:
+      yard: {block: grass block, from: 2 2, to: 13 13}
+      lanes: gravel
+    stamp:
+      file: ../farmhouse_ranch/cottage_white_pale_oak.variant.toml
+      at: 0 0 0
+      mirrored: yes
+      rows from: -1                    # the house from its floor row up, not its own cellar
+    house things:
+      - label: "Floor: the cottage's own deposit barrel left out"
+        things: [spruce planks at 8 -1 10 to 8 0 10, air at 8 1 10 to 8 2 10]
+      - label: "Yard: a path block over the W line's hoppers"
+        things: [dirt path at 12 0 9 to 13 0 9]

@@ -1,0 +1,15 @@
+# The 8 orientations: a panel of the core options sheet (standard_vault.mason.toml); no pictures or 3D files of its own.
+name = "standard_vault_orientations"
+title = "Any of 8 orientations"
+views = []
+exports = false
+
+[cuts.panel]  # ESTIMATE (view only): px per block
+camera = "ortho top"
+clip = {y = [-9, -5]}
+keep = [{blocks = ["polished diorite stairs"]}]
+without = ["hopper", "lantern"]
+labels = false
+scale = 10
+title = "corner core drawn"
+

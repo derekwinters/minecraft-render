@@ -1,0 +1,33 @@
+# The greymantle standard chunk vault: the vault a city digs under every
+# chunk before its building goes up (the standard since Dec 2026). One
+# chunk, 16 x 16: its outer row on every side is hall (walk g-6), so two
+# neighbours' rows make a 2-wide hall on every chunk line; a 1-thick ring
+# of deepslate bricks (g-9..g-2) seals a 12 x 12 golem vault on the golem
+# house's one-room rules (double chests 3 high, spacer pillars, L-pillars
+# in the corners, a sunk strip in front of every run, a frame band and a
+# cornice); the corner core holds the landing, the 5-tread stair, the open
+# arches into the halls and the one iron door; copper chests in the
+# recommended wall slots 1, 3, 5 and 13, a golem in front of each. The
+# words are the chunk vault's own (blockrender/mason/chunk_vault.py: every
+# size, block and rule of the standard, with its sources in vault/README.md).
+# Frame: drawn world-true, as the standard was always drawn: x across the
+# chunk from its east edge (world east on the left of every picture), z
+# from its front (north, z 0) to the back, y the row over the ground's
+# walking level g (Järngård: g = Y 93); `turned: mirror x` is the vault as
+# drawn in the design frame (x west to east) seen this way.
+# Sources: the plot, the dig, the levels, the hall and the ring (stated by
+# the user); the chest rules (the golem house's one-room model); the slot
+# set 1, 3, 5, 13 (stated by the user); the rest an estimate.
+# The core options, the slot menu, the feeds, the section, the network and
+# the farmhouse example are the files beside this one.
+theme: greymantle
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    vault plot: bare
+    chunk vault:
+      - corner: {x: 0, z: 0}
+        turned: mirror x
+        core: corner
+        slots: 1 3 5 13

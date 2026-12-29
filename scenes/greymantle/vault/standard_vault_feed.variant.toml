@@ -1,0 +1,61 @@
+# The standard chunk vault's feeds: a barrel set in the back wall straight
+# over slot 3 (no line: its hoppers drop down the spacer pillar) and a
+# barrel in the middle of the room feeding slot 1 through a line at g-2,
+# seen in the vault ceiling (stated by the user: the floor above stays
+# whole); a full-size building's walls on the plot lines 2 and 13 (spruce
+# planks stand for any building's). The places on the copper lines are the
+# vault's as drawn (x west to east); the walls' the file's.
+of = "standard_vault.mason.yaml"
+title = "Feed"
+views = ["feed"]
+sheets = {}
+
+[files]
+feed = "standard_vault_feed"
+
+[house]
+"chunk vault" = "corner at 0 0, turned mirror x, core corner, no slots, copper 3 line 9 -1 13 barrel at 9 0 13, copper 1 line 6 -1 6 then 6 -2 6 then 13 -2 6 barrel at 6 0 6"
+"house things" = "spruce planks at 2 0 2 to 2 2 13 then 13 0 2 to 13 2 13 then 3 0 13 to 12 2 13"
+
+[cuts.feed]  # ESTIMATE (view only): px per block 58
+camera = "ortho front"
+clip = {x = [1, 14], y = [-9, 2], z = [6, 14]}
+without = ["lantern"]
+tint = true
+labels = false
+scale = 58
+title = "section at z 6 looking south (east on the left), building walls on the plot lines 2 and 13"
+guides = [
+  {points = [[9, 0, 6], [10, 0, 6], [10, 1, 6], [9, 1, 6]], colour = [140, 50, 170]},
+  {points = [[6, 0, 13], [7, 0, 13], [7, 1, 13], [6, 1, 13]], colour = [140, 50, 170]},
+]
+
+[[labels]]
+text = "Barrel: anywhere on the floor"
+at = [9.85, 0.5, 6.5]
+side = "right"
+views = ["feed"]
+
+[[labels]]
+text = "Line at g-2: shows in the vault ceiling, the floor above stays whole"
+at = [5.5, -1.5, 6.5]
+side = "right"
+views = ["feed"]
+
+[[labels]]
+text = "Spacer pillar: the line drops to the copper chest (13 hoppers)"
+at = [2.5, -3.5, 6.5]
+side = "left"
+views = ["feed"]
+
+[[labels]]
+text = "Barrel in a wall over a slot: no line, hidden"
+at = [6.15, 0.5, 13.5]
+side = "left"
+views = ["feed"]
+
+[[labels]]
+text = "Golem: on the strip"
+at = [3.5, -6.5, 6.5]
+side = "left"
+views = ["feed"]
