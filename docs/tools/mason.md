@@ -11384,3 +11384,98 @@ bridge's short span over a river through it, and its pictures are composed
 sheets (the stages side by side, a plan of the curves in marker colours).
 It stays Python, its Mason form `nearly`, and `arch_kit.py` stays beside
 the bridge for it.
+
+### Greymantle 112: switch-over batch 16, the gate court
+
+The gate court is one Mason YAML file, `gate_court.mason.yaml`, a yard on
+its own that builds every block of the module itself: the grass and
+gravel lane, the main route in dirt path, the lantern posts, the 4 x 4
+basin on its stone floor with the polished diorite coping, the stores
+laid cell by cell and the oak fence hitching rail, all 568 blocks the
+module's own by family. Ward 1 stamps the same file on its plot (the
+placement's "mason"). Its pictures keep their names, its 3D files theirs
+in `out/court_spec_3d/`. The Python form (`castlekit/forms/court_gate.py`),
+its JSON spec, the `.mason` twin and the comparison entry are gone. The
+words it took:
+
+- `fountain:` takes `floor`, the block under the water.
+- `stores:` takes `rows`: cells front to back, left to right (`b` a
+  barrel, `h` a hay bale, a number its stack's height, `-` nothing).
+- a YAML route's `back: {left, from, to}`, a straight path over part of
+  the site.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `rows b2 h, h b, b2 -` for the stores | yes | The stores were placed cell by cell; a count of barrels and bales could not say which cell holds which. |
+| the coping's slabs without `half: bottom` | yes | Bottom is the game's default for a slab; the Python wrote it out, so 12 blocks differ in their written states only. |
+| the hitching rail as a `blocks:` line | yes | One fence run; a word of its own for it would serve one module. |
+
+### Greymantle 113: switch-over batch 16, the path
+
+The path is one Mason YAML file, `path/path.mason.yaml`, a building of the
+`path network:` kind that builds every block of the showcase itself: the
+ground shaped round its mound, hill and river, the 5-wide paths from their
+centreline waypoints with the chevron walk mix, the weathered edge rows,
+the inlays on the in-game 5s and the lantern posts in pairs on the 0s,
+the landing at the foot of the gate stairs, the junctions, the gate stub
+and the stone arch bridge's short span (`path_bridge.mason.yaml`, the
+bridge module's own words) stamped over the river. 23,835 blocks, the
+Python's own block for block, states too. Its rough stages are variants
+of it (`path_dirt.variant.toml`, 23,736 blocks, and
+`path_cobblestone.variant.toml`, 23,766, the same), and the curve plan a
+file of marker blocks (`path_layout.mason.yaml`, the same cells inside
+its views). The pictures keep their names; the stage and curve pictures
+are sidecar sheets of the variants' and the plan file's views. The Python
+path, its kit, the rejected proposals and their kit, `arch_kit.py` and
+`test_arch_grid.py`, the `.mason` twin and `mason_compare.py` are gone;
+the leg-by-leg yard paths are a test fixture
+(`tests/fixtures/mason/path_legs.mason`). The words it took:
+
+- `path network:`, a kind of its own (`finished`, `rough <block>`,
+  `markers`), with `walk mix:`, `path posts:`, `route:` and `junction:`
+  (repeated), `landing:`, `mound:` (repeated), `river:`, `gate stub:` and
+  `path bridge:`.
+- sidecar: a sheet may draw another file's view (`'file.variant.toml:cut'`)
+  and stack its views (`down = true`); `rulers = "in game"` numbers the
+  ortho rulers in game.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `path network:` a kind of its own, not `paths:` | yes | The walk is hashed on in-game cells and the posts sit on in-game lines, the ground is shaped round the paths and the bridge; the yard's `paths:` lays legs on flat ground (now the fixture). |
+| `path bridge:`, not `bridge:` | yes | `bridge:` is already the yard's word for a plank bridge. |
+| the rough stages as variants, not a stage list in one file | yes | Each stage is the same layout with one line changed, which is what a variant is. |
+| the stage pictures as sheets of other files' views | yes | A sheet already lays views side by side; drawing another file's view keeps one picture from three builds. |
+| the curve plan's grass across its whole site | yes | The Python laid grass only round the curves; inside every view the cells are the same. |
+| the labels re-sided by Mason's tidy, the sheets' captions and stacking Mason's own | yes | The pictures show the same blocks; their layout follows Mason's pictures. |
+
+### Greymantle 114: switch-over batch 16, the ship at the crane berth
+
+The ship at the crane berth is one Mason YAML file,
+`cliff-dock/ship_g1.mason.yaml`, a building of the `ship:` kind that
+builds every block of the chosen ship (G1) itself: the dark oak hull row
+by row from the water up, the two-tier aftcastle and the forecastle, the
+doors, hold ports, bowsprit, stern lanterns, rudder and gangway, the mast
+with the pirate-flag sail drawn from its rows and the black banner, and
+its decoration in three labelled groups. 846 blocks, the Python's own
+block for block, states too. Its berth view,
+`ship_g1_berth.variant.toml`, adds `berth:`, the cliff dock's own file
+stamped round the ship with its water deepened and run on west: 18,162
+blocks, the same. The pictures and 3D files keep their names
+(`ship_options_g1_*`, `out/ship_options/g1/`), and the decoration
+materials list is written by the Mason build beside the 3D files. The
+Python ship study (its other seven options, not on the site), its kit,
+renders, exporter and tests, and `dock.py`, which only the ship used, are
+gone. The words it took:
+
+- `ship:`, a kind of its own, with `ship castle:` (repeated), `ship
+  doors:`, `hold ports:`, `bowsprit:`, `stern lanterns:`, `rudder:`,
+  `gangway:`, `mast:`, `pattern sail:`, `pennant:`, `ship things:`
+  (repeated, labelled) and `berth:`.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| places along the ship (*u h v*), not the site's x y z | yes | The castles, ports and things were placed from the stern and the centreline; the line `stern at` puts the ship in game. |
+| `pattern sail:` rows of letters | yes | The sail is a picture; rows of letters show it as it reads. |
+| `ship things:` labelled groups | yes | The labels name the rooms in the materials list. |
+| the ship alone in the main file, the dock in a variant | yes | The 3D files are the ship alone, to paste into the dock's; only the berth picture needs the dock. |
+| the materials list's first line titled with the file's title | yes | The Python's said "Option G1"; the options are gone. |
