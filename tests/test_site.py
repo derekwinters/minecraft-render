@@ -154,9 +154,13 @@ class TestWithRenders(RenderedFixture):
         prose = p.index('Prose for the style overview page')
         full = p.index('## Whole-style render')
         mods = p.index('## Modules')
-        self.assertLess(hero, prose)
-        self.assertLess(prose, full)
+        notes = p.index('## Notes')                                   # the prose last, as Notes
+        self.assertLess(hero, full)
         self.assertLess(full, mods)
+        self.assertLess(mods, notes)
+        self.assertLess(notes, prose)
+        self.assertEqual(re.findall(r'^## (.*)$', p, re.M),
+                         ['Whole-style render', 'Modules', 'Notes'])
         self.assertNotIn('# Fixture: tiny yard\n\nProse', p)          # README H1 dropped
         self.assertIn('<img src="yard/fixture_yard_iso.png" alt="Isometric, from the front '
                       'left" loading="lazy">', p)

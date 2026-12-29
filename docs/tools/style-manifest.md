@@ -162,6 +162,13 @@ it.
 
 ## `[[render]]` and `[[module]]`
 
+A building or structure is always a `[[module]]`, so it gets the
+[module page](module-page.md); a `[[render]]` group is for a view of
+several buildings or of none (a layout, a site plan, a demo sheet). The
+consistency check (`python -m blockrender.tools site-check`,
+[Site pages](site-pages.md#consistency-check)) fails on a `[[render]]`
+group that shows one Mason building.
+
 Render groups and modules share these fields. Their ids share one namespace
 within a style, because each becomes the output folder
 `<out-dir>/<style>/<id>/` of the render tool and a page of the site.

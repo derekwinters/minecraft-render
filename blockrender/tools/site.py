@@ -48,6 +48,12 @@ KIND_SECTIONS = [
     ('section', 'Sections and cutaways', 'no sections or cutaways of this module.'),
     ('layer', 'Layer-by-layer build', 'no layer-by-layer build of this module.'),
 ]
+# Every module page's H2 headings, in order (the sections after the image kinds);
+# `python -m blockrender.tools site-check` holds every generated module page to it.
+MODULE_HEADINGS = [h for _, h, _ in KIND_SECTIONS] + [
+    'Variants', 'Downloads', '3D viewer', 'Mason source', 'Notes']
+# A style or city page's H2 headings, each optional, in this order.
+OVERVIEW_HEADINGS = ['Layouts', 'Whole-style render', 'Whole-style renders', 'Modules', 'Notes']
 GAP = 'Not yet available'
 IN_VARIANTS = 'See Variants'
 LAYER_VIEWER = ('See 3D viewer: its layer slider builds the module one layer at a time; '
@@ -479,9 +485,6 @@ class _Gen:
             out += [f'<p class="mr-built-in" markdown>Built in this style: {links}</p>', '']
         hero = self.style_hero(b, e)
         out += self.hero(hero, b.title, d)
-        prose = read_prose(self.root, b.readme, self.repo_url)
-        if prose:
-            out += [prose, '']
         shown = []
         if b.renders and b.is_city:
             out += ['## Layouts', '']
@@ -514,6 +517,10 @@ class _Gen:
                                  g.summary, chips, page_dir=d)
                 shown.append(ge)
             out += ['</div>', '']
+        prose = read_prose(self.root, b.readme, self.repo_url)
+        if prose:
+            # as on a module page: the hand-written prose last, its headings under Notes
+            out += ['## Notes', '', demote_headings(prose), '']
         out += self.footer(shown)
         self.pages.files[f'{self.base}/{d}/index.md'] = '\n'.join(out).rstrip() + '\n'
 

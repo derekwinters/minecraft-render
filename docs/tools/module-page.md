@@ -6,6 +6,16 @@ the keep. A reader learns the layout once and finds the plans, the 3D viewer
 or the downloads in the same place on every page, and a missing piece shows
 up as a gap instead of a page that is simply shorter.
 
+Every building or structure on the site is a module and gets this page:
+the greymantle and Palespire buildings and each step of the Mason language
+ladder. What is not one building (a ward layout, a site plan, the blocks
+demo) is a whole-style render on its style or city page instead
+([Site pages: Page templates](site-pages.md#page-templates)). The
+consistency check `python -m blockrender.tools site-check` holds every
+module page to the sections below (C1) and fails when a Mason building is
+shown any other way (C3); it skips the dwarven style for now, which may be
+redone.
+
 Nobody writes these pages: the [site generator](site-pages.md) builds them
 from the module's `[[module]]` table in its
 [style manifest](style-manifest.md), the renders in `index.json` and, for
