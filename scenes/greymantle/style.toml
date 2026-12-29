@@ -12,169 +12,14 @@
 #
 # Only the CURRENT designs are listed. Concepts, earlier layouts (vision.py v8/v9),
 # studies and retired designs (the old oak farmhouse, the ranch concepts, ...) stay in
-# the folder but are not rendered for the site. Spec: docs/tools/style-manifest.md.
+# the folder but are not rendered for the site, and so do the partial Mason forms of
+# modules still built in Python (stonemason.mason, path.mason, ...): the site shows
+# each module once, as it is now, with its Mason file once it is built from one. Spec: docs/tools/style-manifest.md.
 title = "Greymantle"
 summary = "The grey stone castle style: the curtain walls, gatehouse and buildings on 16 x 16 plots, the mini gate between wards, the ward keep, the watch tower, the cliff dock, the lighthouse, the Nether portal hall, the tavern, the apothecary, the butcher, the apiary, the bank (small and large), the barracks, the windmill, the wayside chapel, the bakery, the logging hut, the bridges, the path, the standard chunk vault, and the Dyehouse and Kiln house of Järngård's dye ward."
 order = 10
 hero = "gatehouse/gatehouse_spec_iso.png"
 readme = "README.md"
-
-[[render]]
-id = "logging-hut-mason"
-title = "Logging hut in Mason (the twelfth greymantle module in the Mason language)"
-scene = "logging-hut/logging_hut.mason"
-outputs = [
-  { glob = "out/logging_hut_mason_iso.png", caption = "The Mason logging hut; each label a caption from its line of logging_hut.mason" },
-  { glob = "out/logging_hut_mason_rear.png", caption = "From behind" },
-  { glob = "out/logging_hut_mason_front.png", caption = "Front elevation with rulers" },
-  { glob = "out/logging_hut_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/logging_hut_mason_compare.png", caption = "The Python logging hut, turned round so its door faces the camera (left), and the same form written in Mason, logging_hut.mason (right): the 9 x 9 birch hut on a cobblestone foot with stripped spruce corner posts and wall plate, the flush dark oak gable, the hearth's stack, the steep lean-to log yard along its side over coarse dirt, the deepslate cellar under the whole plot; no shutters, sawmill, log stacks, cart or yard decor yet, and the lean-to stops at the hut's front" },
-]
-exports = [
-  { glob = "out/logging_hut_mason_3d/logging_hut_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/logging_hut_mason_3d/logging_hut_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/logging_hut_mason_3d/logging_hut_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/logging_hut_mason_3d/logging_hut_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "tall-tower-house-mason"
-title = "Tall tower house in Mason (the fourteenth greymantle module in the Mason language)"
-scene = "tall-tower-house/tall_tower_house.mason"
-outputs = [
-  { glob = "out/tall_tower_house_mason_iso.png", caption = "The Mason tall tower house; each label a caption from its line of tall_tower_house.mason" },
-  { glob = "out/tall_tower_house_mason_front.png", caption = "Front elevation with rulers: the turrets from y 20 to 25 on corbels at y 19, the crow steps to y 31" },
-  { glob = "out/tall_tower_house_mason_section.png", caption = "Cut through the middle, seen from the front" },
-  { glob = "out/tall_tower_house_mason_compare.png", caption = "The Python tall tower house (left) and the same form written in Mason, tall_tower_house.mason (right): four storeys of weathered stone on a cobblestone foot, on floors 2 thick with the garret floor under the roof, the diorite crown on its deepslate corbel course, diorite quoins long and short in courses of 3, the 2-wide door, windows, the steep slate gable front to back with crow-stepped ends and no eaves, three turrets corbelled out of the corners on deepslate brick under slate spires, the chimney stack in the right wall; no banners, stair or rooms yet" },
-]
-exports = [
-  { glob = "out/tall_tower_house_mason_3d/tall_tower_house_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/tall_tower_house_mason_3d/tall_tower_house_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/tall_tower_house_mason_3d/tall_tower_house_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/tall_tower_house_mason_3d/tall_tower_house_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "mini-gate-mason"
-title = "Mini gate in Mason (a stretch of curtain with its seam tower opened as a passage)"
-scene = "mini-gate/mini_gate.mason"
-outputs = [
-  { glob = "out/mini_gate_mason_compare.png", caption = "The Python mini gate, form A (left), and the same form written in Mason, mini_gate.mason (right): a wall run 28 long, 4 thick, its walk behind a corbelled parapet with a rail and the stone wall rail on it, a block post every 5 and a lantern post every 10, buttresses every 10, the seam tower 4 wide standing 2 out, crenellated on a stone deck, its ground storey opened as a 2-wide arched passage with a portcullis; no plinth, arch rings, merlon copings or banners" },
-  { glob = "out/mini_gate_mason_iso.png", caption = "The Mason mini gate; each label a caption from its line of mini_gate.mason" },
-  { glob = "out/mini_gate_mason_front.png", caption = "Front elevation with rulers" },
-]
-exports = [
-  { glob = "out/mini_gate_mason_3d/mini_gate_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/mini_gate_mason_3d/mini_gate_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/mini_gate_mason_3d/mini_gate_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/mini_gate_mason_3d/mini_gate_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "stone-arch-bridge-mason"
-title = "Stone arch bridge in Mason (a bridge on three arches)"
-scene = "bridges/stone-arch/stone_arch_bridge.mason"
-outputs = [
-  { glob = "out/stone_arch_bridge_mason_compare.png", caption = "The chosen Python stone arch bridge over its river and banks (front), and the same form written in Mason, stone_arch_bridge.mason (behind): a deck 81 long and 5 wide on a solid body of weathered stone bricks, three arches 17 wide on piers 3 thick ringed in polished diorite and stepped in half blocks as the drawn arch, a stone brick wall rail on both edges, over a river 57 wide and 3 deep, the banks sloping a block a block up to the deck and running on to the site's edges where the Python's stop; the arches match the Python's block for block but the springers and keystones, and there are no buttresses, cutwaters, lantern or block posts" },
-  { glob = "out/stone_arch_bridge_mason_iso.png", caption = "The Mason stone arch bridge; each label a caption from its line of stone_arch_bridge.mason" },
-  { glob = "out/stone_arch_bridge_mason_front.png", caption = "Front elevation with rulers: the deck at y 7, walking at y 8, the three openings" },
-  { glob = "out/stone_arch_bridge_mason_arch.png", caption = "The first opening close up, from the front: top slabs at the crown, a run of blocks half a block lower, a stair a column, a stair on the springing line, the polished diorite ring" },
-]
-exports = [
-  { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/stone_arch_bridge_mason_3d/stone_arch_bridge_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "path-mason"
-title = "Path in Mason (paths laid leg by leg, bending, climbing, with stairs and junctions)"
-scene = "path/path.mason"
-outputs = [
-  { glob = "out/path_mason_compare.png", caption = "The Python path showcase, finished stage (front), and the same six paths written in Mason, path.mason (behind): polished andesite 5 wide between stone brick edges, a 45-degree bend, a climb over the mound in half steps, a flight of stairs up to the gate, a crossing and a tee with lantern posts every 10; Mason's walk is one stone where the Python's is a random chevron mix, and there is no landing pad, inlays, gate stub, river, bridge or mound beyond the path" },
-  { glob = "out/path_mason_iso.png", caption = "The Mason paths; each path labelled from the paths line of path.mason" },
-  { glob = "out/path_mason_front.png", caption = "Front elevation with rulers: the climb and the stairs" },
-]
-exports = [
-  { glob = "out/path_mason_3d/path_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/path_mason_3d/path_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/path_mason_3d/path_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/path_mason_3d/path_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "gate-court-mason"
-title = "Gate court in Mason (a yard on its own with a route, a fountain, stores and lantern posts)"
-scene = "gate_court.mason"
-outputs = [
-  { glob = "out/gate_court_mason_compare.png", caption = "The Python gate court, fountain variant, on its ward plot (left), and the same yard written in Mason, gate_court.mason (right): grass inside a gravel lane, a dirt route 4 wide from the gate back to the lane, a stone brick basin with polished diorite coping, two patches of barrels and hay, a lantern post either side of the route front and back; no hitching rail, and the stores are stacked in turn where the Python's follow its own pattern" },
-  { glob = "out/gate_court_mason_iso.png", caption = "The Mason gate court; each label a caption from its line of gate_court.mason" },
-  { glob = "out/gate_court_mason_front.png", caption = "Front elevation with rulers: the posts, the basin and the stores" },
-]
-exports = [
-  { glob = "out/gate_court_mason_3d/gate_court_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/gate_court_mason_3d/gate_court_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/gate_court_mason_3d/gate_court_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/gate_court_mason_3d/gate_court_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "cliff-dock-mason"
-title = "Cliff dock in Mason (a boathouse on a cliff, a stair cut down its face, a dock with slips at its foot)"
-scene = "cliff-dock/cliff_dock.mason"
-outputs = [
-  { glob = "out/cliff_dock_mason_compare.png", caption = "The Python cliff dock, dock.py (left), and the same form written in Mason, cliff_dock.mason (right): a cliff 7 high over water 3 deep; on the clifftop a 9 x 7 boathouse of stone bricks on a cobblestone course with a spruce band, spruce log corners and a deepslate gable; a stair 2 wide cut down the face in three flights with two landings, the face kept as a parapet, a tunnel at its foot; a spruce walkway 3 wide on piles with a fence rail, four slips between finger piers. Mason's site runs on to its 4 x 2 chunks where the Python's cliff stops; its roof sits a row lower, and there are no boats, hoist, loading bay, crates, trees or recessed rock" },
-  { glob = "out/cliff_dock_mason_iso.png", caption = "The Mason cliff dock; each label a caption from its line of cliff_dock.mason" },
-  { glob = "out/cliff_dock_mason_front.png", caption = "Front elevation from the water with rulers: the clifftop at y 0, the deck at y -7, the seabed at y -11" },
-  { glob = "out/cliff_dock_mason_cut.png", caption = "The cut close up: the stair down the face, its parapet, the landings and the tunnel at its foot" },
-  { glob = "out/cliff_dock_mason_section.png", caption = "Cut along the path, seen from the front: the three flights falling 2 each and the tunnel 3 rows clear" },
-  { glob = "out/cliff_dock_mason_dock.png", caption = "Cut along the walkway's outer row: the piles every 3 standing on the seabed" },
-]
-exports = [
-  { glob = "out/cliff_dock_mason_3d/cliff_dock_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/cliff_dock_mason_3d/cliff_dock_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/cliff_dock_mason_3d/cliff_dock_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/cliff_dock_mason_3d/cliff_dock_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "chapel-mason"
-title = "Wayside chapel in Mason (a new module written in Mason's YAML form first)"
-scene = "chapel/chapel.mason.yaml"
-outputs = [
-  { glob = "out/chapel_mason_iso.png", caption = "The wayside chapel, written in YAML first (chapel.mason.yaml): the nave on its plinth, the bell tower and spire beside it, the porch, the walled garden with its fountain, oak, birch and lantern posts; each label a caption from its line" },
-  { glob = "out/chapel_mason_rear.png", caption = "From behind: the chancel, a cross wing out of the nave's back wall" },
-  { glob = "out/chapel_mason_front.png", caption = "Front elevation with rulers: the arched double door under the porch, the tower's belfry light and its spire to y 23" },
-  { glob = "out/chapel_mason_section.png", caption = "Cut through the middle of the nave, seen from the front" },
-]
-exports = [
-  { glob = "out/chapel_mason_3d/chapel_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/chapel_mason_3d/chapel_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/chapel_mason_3d/chapel_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/chapel_mason_3d/chapel_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
-
-[[render]]
-id = "bakery-mason"
-title = "Bakery in Mason (a new greymantle building, written in YAML first)"
-scene = "bakery/bakery.mason.yaml"
-outputs = [
-  { glob = "out/bakery_mason_iso.png", caption = "The Mason bakery, written in YAML: the stone shop with its quoins, loft dormer, door hood and shop window, the brick bakehouse against its east wall, barrels and hay before it; each label a caption from its line of bakery.mason.yaml" },
-  { glob = "out/bakery_mason_rear.png", caption = "From behind: the bakehouse's chimney stack 3 wide on its back wall, over the oven inside" },
-  { glob = "out/bakery_mason_front.png", caption = "Front elevation with rulers: the shop's ridge at y 12, the dormer, the door at x 4 under its hood, the bakehouse's hip at y 6" },
-  { glob = "out/bakery_mason_section.png", caption = "Cut through the middle, seen from the front: the shop and its loft over a spruce floor, the doorway into the bakehouse, the oven's fire" },
-  { glob = "out/bakery_mason_rooms.png", caption = "Inside the shop, its front and left walls and ceiling cut away: the counter with its candles and cake, the window of cakes, the flour barrel and baker's board, the hanging lantern; each label names its furniture" },
-  { glob = "out/bakery_mason_rooms_bakehouse.png", caption = "Inside the bakehouse: the domed brick oven at the chimney's foot, its fire in the arched mouth, a flour barrel with a lantern on it" },
-  { glob = "out/bakery_mason_rooms_upstairs.png", caption = "The baker's loft cut out on its own: the red bed, the chest and its lantern, the ladder coming up" },
-  { glob = "out/bakery_mason_rooms_plan.png", caption = "Plan of the shop and bakehouse, cut at floor +2" },
-]
-exports = [
-  { glob = "out/bakery_mason_3d/bakery_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
-  { glob = "out/bakery_mason_3d/bakery_mason.litematic", caption = "Litematica schematic" },
-  { glob = "out/bakery_mason_3d/bakery_mason*.nbt", caption = "Structure-block file" },
-  { glob = "out/bakery_mason_3d/bakery_mason_placement.txt", caption = "Placement note: the corner to paste at" },
-]
 
 # ------------------------------------------------------------------ ward 1 modules
 [[module]]
@@ -182,6 +27,7 @@ id = "gatehouse"
 title = "Gatehouse"
 summary = "Twin-tower gatehouse in the front curtain, centred on the gate plot (2, 0), with ward 1's railed top (Dec 2026): no roof, the body's top a flat stone-brick deck, a stone parapet on diorite corbels and the deepslate rail with tall lantern posts at the corners, on the body and both towers; the walk enters at g + 7. Written in Mason (gatehouse.mason.yaml), which ward 1 builds on its gate plot."
 scene = ["gatehouse_spec.py", { path = "spec_export.py", args = ["gatehouse"] }]
+mason = "gatehouse.mason.yaml"   # the module page shows it; gatehouse_spec.py builds from it
 outputs = [
   { glob = "out/gatehouse_spec_iso.png", caption = "Field side" },
   { glob = "out/gatehouse_spec_iso_ward.png", caption = "Ward side" },
@@ -199,6 +45,7 @@ exports = [
 id = "plain-arch"
 title = "Plain arch"
 summary = "The plain-arch gate form on the same opening, written in Mason (gatehouse_plain_arch.mason.yaml)."
+mason = "gatehouse_plain_arch.mason.yaml"
 outputs = ["out/gatehouse_spec_plain_arch_iso.png"]
 
 [[module]]
@@ -206,6 +53,7 @@ id = "curtain"
 title = "Curtain wall and towers"
 summary = "Ward 1's curtain, the main design (Dec 2026): 4 thick on the plot seams, the walk at g + 7 (counted) behind a stone parapet on two tiers of polished diorite corbels, a deepslate brick wall rail with a deepslate block post every 5 and a deepslate lantern post every 10, a deepslate buttress under each lantern post (a long diorite quoin at row 2, diorite where it meets the corbels), a diorite base course over the cobblestone plinth and a 1 x 3 slit with a chiseled stone head in every bay. The corner towers, the seam towers and the gatehouse match: plain stone corners, diorite band and corbel ring, a stone parapet and the deepslate rail with tall lantern posts at the corners; the gatehouse has a flat stone-brick deck in place of its roof. Written in Mason (curtain.mason.yaml): ward 1 builds the ring and its towers from it."
 scene = ["ward_scene.py", "curtain_scene.py"]
+mason = "curtain.mason.yaml"     # the module page shows it; curtain_scene.py builds from it
 outputs = [
   { glob = "out/curtain_iso_field.png", kind = "view", caption = "The front run X 2645..2672 from the field side (north-west), ground to lanterns, with the north-west corner tower and the gatehouse: deepslate buttresses under the lantern posts on X 2650, 2660, 2670, block posts on X 2645, 2655, 2665, a slit in every bay" },
   { glob = "out/curtain_iso_ward.png", kind = "view", caption = "The same from the ward side (south-east): the 3-wide walk on Y 100, the inner railing, the gatehouse deck and the ladder up to the walk inside the corner tower (its south-east part cut away)" },
@@ -269,6 +117,7 @@ exports = [
 [[module.variants]]
 id = "textured"
 title = "Textured walls"
+mason = "armory/armory_textured.variant.toml"   # its tab shows it (armory.mason.yaml stays on the module)
 summary = "Corbelled eaves, plinth and buttresses on the end walls."
 outputs = [
   "out/armory_textured_iso_ward.png",
@@ -486,6 +335,7 @@ outputs = [
 [[module.variants]]
 id = "spruce"
 title = "Spruce"
+mason = "farmhouse_ranch/cottage.mason.yaml"    # each finish's tab shows its own Mason file
 summary = "The cottage in spruce. Build it layer by layer in the 3D viewer below the downloads: the slider starts at the storage vault's floor slab and climbs through the basement, main floor and upper floor to the ridge."
 outputs = [
   "out/cottage_kit_base_iso_front.png",
@@ -512,6 +362,7 @@ exports = [
 [[module.variants]]
 id = "white-pale-oak"
 title = "White pale oak"
+mason = "farmhouse_ranch/cottage_white_pale_oak.variant.toml"
 summary = "The white pale-oak farmhouse finish. Build it layer by layer in the 3D viewer below the downloads: the slider starts at the storage vault's floor slab and climbs through the basement, main floor and upper floor to the ridge."
 outputs = [
   "out/cottage_kit_a_iso_front.png",
@@ -597,6 +448,7 @@ readme = "ward-keep/README.md"
 [[module.variants]]
 id = "keep-75"
 title = "75 blocks"
+mason = "ward-keep/keep75.variant.toml"   # its tab shows it
 summary = "The keep at 75 blocks to the top of the beacon, in two 24-tall tiers (24 x 24 base, 20 x 20 upper shaft, four storeys) under a bigger spire: a 16 x 16 drum with paired belfry openings and a six-ring pyramid, 2 rows per ring."
 outputs = [
   { glob = "out/ward_keep75_iso.png", caption = "The 75-block keep on its 32 x 32 plot, from the front-left: two 24-tall tiers under a 16 x 16 spire drum, in 2 per side from the upper deck" },
@@ -1005,6 +857,50 @@ exports = [
   "out/windmill/windmill_placement.txt",
 ]
 readme = "windmill/README.md"
+
+# The wayside chapel: a new greymantle building, written in Mason's YAML form first
+# (chapel/chapel.mason.yaml, its only source; chapel.mason is its line-form twin).
+[[module]]
+id = "chapel"
+title = "Wayside chapel"
+summary = "A stone nave and chancel, a bell tower with a spire, and a walled garden; written in YAML first (chapel.mason.yaml)."
+scene = "chapel/chapel.mason.yaml"
+outputs = [
+  { glob = "out/chapel_mason_iso.png", caption = "The wayside chapel, written in YAML first (chapel.mason.yaml): the nave on its plinth, the bell tower and spire beside it, the porch, the walled garden with its fountain, oak, birch and lantern posts; each label a caption from its line" },
+  { glob = "out/chapel_mason_rear.png", caption = "From behind: the chancel, a cross wing out of the nave's back wall" },
+  { glob = "out/chapel_mason_front.png", caption = "Front elevation with rulers: the arched double door under the porch, the tower's belfry light and its spire to y 23" },
+  { glob = "out/chapel_mason_section.png", caption = "Cut through the middle of the nave, seen from the front" },
+]
+exports = [
+  { glob = "out/chapel_mason_3d/chapel_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/chapel_mason_3d/chapel_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/chapel_mason_3d/chapel_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/chapel_mason_3d/chapel_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+
+# The bakery: a new greymantle building, written in Mason's YAML form first
+# (bakery/bakery.mason.yaml, its only source; bakery.mason is its line-form twin).
+[[module]]
+id = "bakery"
+title = "Bakery"
+summary = "A baker's shop with dormers and a bakehouse against it, furnished inside; written in YAML first (bakery.mason.yaml)."
+scene = "bakery/bakery.mason.yaml"
+outputs = [
+  { glob = "out/bakery_mason_iso.png", caption = "The Mason bakery, written in YAML: the stone shop with its quoins, loft dormer, door hood and shop window, the brick bakehouse against its east wall, barrels and hay before it; each label a caption from its line of bakery.mason.yaml" },
+  { glob = "out/bakery_mason_rear.png", caption = "From behind: the bakehouse's chimney stack 3 wide on its back wall, over the oven inside" },
+  { glob = "out/bakery_mason_front.png", caption = "Front elevation with rulers: the shop's ridge at y 12, the dormer, the door at x 4 under its hood, the bakehouse's hip at y 6" },
+  { glob = "out/bakery_mason_section.png", caption = "Cut through the middle, seen from the front: the shop and its loft over a spruce floor, the doorway into the bakehouse, the oven's fire" },
+  { glob = "out/bakery_mason_rooms.png", caption = "Inside the shop, its front and left walls and ceiling cut away: the counter with its candles and cake, the window of cakes, the flour barrel and baker's board, the hanging lantern; each label names its furniture" },
+  { glob = "out/bakery_mason_rooms_bakehouse.png", caption = "Inside the bakehouse: the domed brick oven at the chimney's foot, its fire in the arched mouth, a flour barrel with a lantern on it" },
+  { glob = "out/bakery_mason_rooms_upstairs.png", caption = "The baker's loft cut out on its own: the red bed, the chest and its lantern, the ladder coming up" },
+  { glob = "out/bakery_mason_rooms_plan.png", caption = "Plan of the shop and bakehouse, cut at floor +2" },
+]
+exports = [
+  { glob = "out/bakery_mason_3d/bakery_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/bakery_mason_3d/bakery_mason.litematic", caption = "Litematica schematic" },
+  { glob = "out/bakery_mason_3d/bakery_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/bakery_mason_3d/bakery_mason_placement.txt", caption = "Placement note: the corner to paste at" },
+]
 
 # The mini gate between wards: ward 1's east curtain kept as the wall between ward 1 and a
 # new ward 2, pierced by a small gate on a plot seam (the lane carried through the wall).

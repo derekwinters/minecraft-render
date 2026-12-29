@@ -69,6 +69,7 @@ id = "tower-hall"
 title = "Tower hall"
 summary = "A one-storey hall with a corner tower, written in Mason. First designed as a store selling netherite upgrades, netherrack, cobblestone and dirt, and copper, it can serve other uses: a shop, workshop, guild hall and so on. A 7 x 9 stone hall on one chunk, one storey with 5 blocks of open air to the eaves, open to the roof (Mason has no ceiling yet), with a gently pitched deepslate brick gable facing the street (ridge y 8), a door front and back, 3-tall windows with stone brick trim and a 3 x 3 tower at the front-left corner, 2 storeys, its walls to y 10 just above the ridge and its hip roof to y 12 (no way up yet). No arches, pilasters, turrets, spires or fittings yet: Mason can't say them."
 scene = ["tower_hall/tower_hall_mason.py"]
+mason = "tower_hall/tower_hall.mason"   # the module page shows it; tower_hall_mason.py builds from it
 outputs = [
   { glob = "out/palespire_tower_hall_iso.png", caption = "From the front-left; each label a caption from its line of tower_hall.mason" },
   { glob = "out/palespire_tower_hall_iso_back.png", caption = "From the back-right: the goods door, the side windows and the tower's hip roof" },
