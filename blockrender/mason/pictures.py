@@ -545,17 +545,136 @@ def cut_views(b, s, title, only):
             gone = walls_on(b, cut['walls_away'])
             opts['drop'] = opts.get('drop', set()) | {p for p in b.world.blocks if (p[0], p[2]) in gone}
             labs = [lb for lb in labs if (int(lb.at[0] // 1), int(lb.at[2] // 1)) not in gone]
+        if cut.get('without'):                        # these blocks left out of the view everywhere
+            gone = {'_'.join(n.split()) for n in cut['without']}
+            opts['drop'] = opts.get('drop', set()) | {p for p, blk in b.world.blocks.items() if blk.name in gone}
+        if cut.get('keep') or cut.get('tint'):
+            opts = kept_and_tinted(b.world, cut, clip, opts, (kind, corner))
+        if cut.get('guides'):                         # dashed boxes and lines, in the file's frame
+            opts['guides'] = guide_lines(cut['guides'])
+        if cut.get('marks') or cut.get('tint'):
+            opts['overlay'] = marks_overlay(cut.get('marks', []), opts.pop('tint_faces', []))
+        if cut.get('note'):
+            opts['note'] = cut['note']
         if cut.get('scale'):                          # px per block (default: fit the canvas)
             opts['scale'] = cut['scale']
         if cut.get('yaw') and kind == 'iso':          # an iso turned off the corner's 45 degrees
             opts['yaw'] = cut['yaw']
         if cut.get('pitch') and kind == 'iso':        # an iso looking down more (or less) steeply
             opts['pitch'] = cut['pitch']
-        out.append(View(name, (kind, corner), f"{title}: {cut.get('title', name.replace('_', ' '))}",
+        heading = cut.get('title', name.replace('_', ' '))   # '' for none (a view drawn on a sheet)
+        out.append(View(name, (kind, corner), f"{title}: {heading}" if heading else '',
                         ordered(only(labs, name, own=True), (kind, corner),
                                 {lb['text'] for lb in s.labels if name in lb.get('views', ['iso'])}), opts,
                         standard=False, by_name=True))
     return out
+
+
+def _span(box):
+    """A box's {axis: (lo, hi)} with None for an open end."""
+    return {axis: tuple(None if v == '' else v for v in box.get(axis, ('', ''))) for axis in 'xyz'}
+
+
+def _in(p, span):
+    return all((span[a][0] is None or v >= span[a][0]) and (span[a][1] is None or v <= span[a][1])
+               for v, a in zip(p, 'xyz'))
+
+
+TOWARD = {'front': (0, 0, -1), 'back': (0, 0, 1), 'left': (-1, 0, 0), 'right': (1, 0, 0), 'top': (0, 1, 0)}
+TINT = (150, 40, 30, 45)         # the cut faces' tint (a section's)
+
+
+def kept_and_tinted(world, cut, clip, opts, camera):
+    """A cut's `keep` (boxes and blocks never taken away: the clip becomes
+    the blocks it leaves out, less those) and `tint` (an ortho cut's faces
+    where it cuts: each kept block's face toward the camera whose
+    neighbour there the clip or an away box takes away)."""
+    opts = dict(opts)
+    keeps = [(_span(k), {'_'.join(n.split()) for n in k.get('blocks', [])}) for k in cut.get('keep', [])]
+    span = {axis: clip.get(axis, (None, None)) for axis in 'xyz'}
+    aways = [_span(bx) for bx in ([cut['away']] if isinstance(cut.get('away'), dict) else cut.get('away') or [])]
+
+    def kept(p, blk):
+        return any(_in(p, sp) and (not names or blk.name in names) for sp, names in keeps)
+
+    def cut_away(p):
+        return not _in(p, span) or any(_in(p, a) for a in aways)
+    drop = set(opts.get('drop', ()))
+    if keeps:
+        drop |= {p for p in world.blocks if not _in(p, span)}
+        drop = {p for p in drop if not kept(p, world.blocks[p])}
+        opts.pop('clip', None)
+    opts['drop'] = drop
+    if cut.get('tint') and camera[0] == 'ortho':
+        d = TOWARD[camera[1]]
+        faces = []
+        for p, blk in world.blocks.items():
+            n = (p[0] + d[0], p[1] + d[1], p[2] + d[2])
+            if p in drop or not _in(p, span) and not kept(p, blk) or not cut_away(n):
+                continue
+            if n in world.blocks and n not in drop and _in(n, span) and not any(_in(n, a) for a in aways):
+                continue
+            x, y, z = p
+            if d[0]:
+                fx = x + (d[0] > 0)
+                faces.append([(fx, y, z), (fx, y + 1, z), (fx, y + 1, z + 1), (fx, y, z + 1)])
+            elif d[2]:
+                fz = z + (d[2] > 0)
+                faces.append([(x, y, fz), (x + 1, y, fz), (x + 1, y + 1, fz), (x, y + 1, fz)])
+            else:
+                faces.append([(x, y + 1, z), (x + 1, y + 1, z), (x + 1, y + 1, z + 1), (x, y + 1, z + 1)])
+        opts['tint_faces'] = faces
+    return opts
+
+
+def guide_lines(guides):
+    """A cut's guides -> render's dashed lines: a box on a level, a line, a
+    closed outline."""
+    out = []
+    for g in guides:
+        col = tuple(g.get('colour', (200, 60, 40)))
+        if 'box' in g:
+            (x0, x1), (z0, z1), y = g['box']['x'], g['box']['z'], g['y']
+            pts = [(x0, y, z0), (x1 + 1, y, z0), (x1 + 1, y, z1 + 1), (x0, y, z1 + 1)]
+        elif 'points' in g:
+            pts = [tuple(p) for p in g['points']]
+        else:
+            out.append((tuple(g['from']), tuple(g['to']), col))
+            continue
+        out += [(pts[i], pts[(i + 1) % len(pts)], col) for i in range(len(pts))]
+    return out
+
+
+MARK_R = 18                      # px: a mark's disc
+MARK_FONT = 19
+
+
+def marks_overlay(marks, faces):
+    """Draw the tinted cut faces, then each mark: a filled disc with its
+    text, a ring round it if `ringed`."""
+    from PIL import Image, ImageDraw
+    from ..render import font
+
+    def draw(canvas, to_canvas):
+        if faces:
+            lay = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
+            d = ImageDraw.Draw(lay)
+            for quad in faces:
+                d.polygon([to_canvas(p) for p in quad], fill=TINT)
+            canvas.alpha_composite(lay)
+        d = ImageDraw.Draw(canvas)
+        fnt = font(MARK_FONT)
+        for mk in marks:
+            cx, cy = to_canvas(tuple(mk['at']))
+            text = str(mk['text'])
+            rr = MARK_R + (2 if len(text) > 1 else 0)
+            if mk.get('ringed'):
+                d.ellipse((cx - rr - 7, cy - rr - 7, cx + rr + 7, cy + rr + 7), outline=(20, 20, 20), width=4)
+            d.ellipse((cx - rr, cy - rr, cx + rr, cy + rr), fill=tuple(mk.get('colour', (40, 110, 200))),
+                      outline=(255, 255, 255), width=3)
+            tw = d.textlength(text, font=fnt)
+            d.text((cx - tw / 2, cy - 11), text, font=fnt, fill=(255, 255, 255))
+    return draw
 
 
 def walls_on(b, sides):
@@ -591,7 +710,9 @@ def sheet_views(s, views, title):
             parts.append(named[ref])
         out.append(View(name, ('sheet', ''), f"{title}: {sh.get('title', name.replace('_', ' '))}",
                         options={'parts': parts, 'captions': sh.get('captions', [v.title for v in parts]),
-                                 'down': bool(sh.get('down'))},
+                                 'down': bool(sh.get('down')), 'columns': sh.get('columns'),
+                                 'notes': sh.get('notes'), 'subtitle': sh.get('subtitle'),
+                                 'footer': sh.get('footer', [])},
                         standard=False, by_name=True))
     return out
 
@@ -631,6 +752,8 @@ def draw_sheet(b, v, path):
         p = os.path.join(tiles, f'{i}_{part.name}.png')
         draw(b, part, p)
         ims.append(Image.open(p).convert('RGB'))
+    if v.options.get('columns'):
+        return grid_sheet(v, ims, path)
     if v.options.get('down'):                         # one under another, each as wide as the widest
         k = SHEET_PANEL * 2 / max(im.width for im in ims)
         ims = [im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS) for im in ims]
@@ -643,10 +766,13 @@ def draw_sheet(b, v, path):
         height = SHEET_PANEL + SHEET_CAPTION + 2 * SHEET_GAP + SHEET_HEAD
     probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))  # wide enough for its title
     width = max(width, int(probe.textlength(v.title, font=font(40))) + 2 * SHEET_GAP)
-    img = Image.new('RGB', (width, height), BG)
+    sub = SHEET_NOTE if v.options.get('subtitle') else 0   # a line under the title
+    img = Image.new('RGB', (width, height + sub), BG)
     d = ImageDraw.Draw(img)
     d.text((SHEET_GAP, SHEET_GAP), v.title, font=font(40), fill=INK)
-    x, y = SHEET_GAP, SHEET_GAP + SHEET_HEAD
+    if sub:
+        d.text((SHEET_GAP, SHEET_GAP + SHEET_HEAD), v.options['subtitle'], font=font(24, bold=False), fill=(70, 70, 70))
+    x, y = SHEET_GAP, SHEET_GAP + SHEET_HEAD + sub
     for im, caption in zip(ims, v.options['captions']):
         d.text((x + 10, y + 10), caption, font=font(34), fill=INK)
         img.paste(im, (x, y + SHEET_CAPTION))
@@ -654,6 +780,77 @@ def draw_sheet(b, v, path):
             y += im.height + SHEET_CAPTION + SHEET_GAP
         else:
             x += im.width + SHEET_GAP
+    img.save(path)
+
+
+SHEET_NOTE, SHEET_LINE = 40, 46   # px: a note's band under a view, a footer line's
+
+
+def trimmed(im, bg, pad=SHEET_GAP):
+    """A view cut to what it draws (its blocks, rulers, labels and title)
+    and `pad` round it: a grid's cells hold no empty canvas."""
+    from PIL import Image, ImageChops
+    box = ImageChops.difference(im, Image.new('RGB', im.size, bg)).getbbox()
+    if not box:
+        return im
+    x0, y0, x1, y1 = box
+    return im.crop((max(0, x0 - pad), max(0, y0 - pad), min(im.width, x1 + pad), min(im.height, y1 + pad)))
+
+
+def grid_sheet(v, ims, path):
+    """A sheet's views in a grid of `columns`, each at its own scale in a
+    cell as big as the biggest view, its caption over it and its note
+    under it; the subtitle under the title and the footer's lines in a box
+    at the bottom (a line starting with spaces in plain type)."""
+    from PIL import Image, ImageDraw
+    from ..render import BG, INK, font
+    o = v.options
+    ncol = o['columns']
+    ims = [trimmed(im, BG) for im in ims]
+    notes = o.get('notes') or [''] * len(ims)
+    cw, ch = max(im.width for im in ims), max(im.height for im in ims)
+    rows = (len(ims) + ncol - 1) // ncol
+    head = SHEET_GAP + SHEET_HEAD + (SHEET_NOTE if o.get('subtitle') else 0)
+    nf = font(22, bold=False)
+    probe = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+
+    def wrap(text):                                   # a note's lines, each no wider than a cell
+        lines, cur = [], ''
+        for word in text.split():
+            if cur and probe.textlength(cur + ' ' + word, font=nf) > cw - 20:
+                lines.append(cur)
+                cur = word
+            else:
+                cur = (cur + ' ' + word).strip()
+        return lines + ([cur] if cur else [])
+    wrapped = [wrap(n) for n in notes]
+    note_h = 12 + 28 * max(len(w_) for w_ in wrapped) if any(notes) else 0
+    cell_h = SHEET_CAPTION + ch + note_h
+    foot = SHEET_LINE * len(o['footer']) + 40 if o['footer'] else 0
+    width = ncol * cw + (ncol + 1) * SHEET_GAP
+    width = max(width, int(probe.textlength(v.title, font=font(40))) + 2 * SHEET_GAP)
+    height = head + rows * (cell_h + SHEET_GAP) + foot + SHEET_GAP
+    img = Image.new('RGB', (width, height), BG)
+    d = ImageDraw.Draw(img)
+    d.text((SHEET_GAP, SHEET_GAP), v.title, font=font(40), fill=INK)
+    if o.get('subtitle'):
+        d.text((SHEET_GAP, SHEET_GAP + SHEET_HEAD), o['subtitle'], font=font(24, bold=False), fill=(70, 70, 70))
+    for i, (im, caption, note) in enumerate(zip(ims, o['captions'], wrapped)):
+        r, c = divmod(i, ncol)
+        x = SHEET_GAP + c * (cw + SHEET_GAP)
+        y = head + r * (cell_h + SHEET_GAP)
+        d.text((x + 10, y + 10), caption, font=font(34), fill=INK)
+        img.paste(im, (x + (cw - im.width) // 2, y + SHEET_CAPTION))
+        for k, line in enumerate(note):
+            tw = d.textlength(line, font=nf)
+            d.text((x + (cw - tw) / 2, y + SHEET_CAPTION + ch + 8 + 28 * k), line, font=nf, fill=(60, 60, 60))
+    if o['footer']:
+        y = head + rows * (cell_h + SHEET_GAP)
+        d.rounded_rectangle((SHEET_GAP, y, width - SHEET_GAP, y + foot - 10), radius=14, fill=(255, 255, 255),
+                            outline=(190, 186, 178), width=2)
+        for i, t in enumerate(o['footer']):
+            d.text((SHEET_GAP + 24, y + 20 + SHEET_LINE * i), t, font=font(26, bold=not t.startswith('   ')),
+                   fill=(40, 40, 40))
     img.save(path)
 
 
@@ -1015,7 +1212,7 @@ def draw(b, v, path, layout=None):
             ha, va = _axis(cam.right)[0], _axis(-cam.down)[0]
             opts['ruler_hmap'], opts['ruler_vmap'] = (lambda n: n + off[ha]), (lambda n: n + off[va])
     opts.pop('in_game', None)
-    render(world, cam, path, title=v.title, labels=labs, min_long_side=long_side(world, v, labs), layout=layout,
+    render(world, cam, path, title=v.title or None, labels=labs, min_long_side=long_side(world, v, labs), layout=layout,
            refine=True if tidied else 'crossings', **opts)
 
 

@@ -49,8 +49,9 @@ YAMLS = ('.mason.yaml', '.mason.yml')
 KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'iso', 'scale', 'front_scale', 'top_scale', 'labels', 'compare',
         'placement', 'match', 'files', 'cuts', 'sheets', 'rulers'}
 COMPARE_KEYS = {'python', 'mason', 'label', 'mine', 'title', 'camera', 'gap', 'underground'}
-CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale', 'away', 'walls_away', 'yaw', 'pitch', 'only'}
-SHEET_KEYS = {'views', 'title', 'captions', 'down'}
+CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale', 'away', 'walls_away', 'yaw', 'pitch', 'only', 'keep', 'without',
+            'guides', 'marks', 'tint', 'note'}
+SHEET_KEYS = {'views', 'title', 'captions', 'down', 'columns', 'notes', 'subtitle', 'footer'}
 SIDES = ('front', 'back', 'left', 'right')
 CAMERAS = ('iso front-left', 'iso front-right', 'iso back-left', 'iso back-right', 'ortho front', 'ortho back',
            'ortho left', 'ortho right', 'ortho top')
@@ -182,6 +183,22 @@ def _read(path):
                 if axis not in ('x', 'y', 'z') or len(span) != 2:
                     raise MasonError(f"{path}: a cut's {key} is {{x = [lo, hi], y = [lo, hi], z = [lo, hi]}}, "
                                      f"each end a number or '' for none")
+        for k, part in enumerate(cut.get('keep', [])):
+            if not isinstance(part, dict) or not set(part) <= {'x', 'y', 'z', 'blocks'} or not part:
+                raise MasonError(f"{path}: [cuts.{view}] keep is a list of boxes and blocks kept whatever the cut "
+                                 f"takes away, like keep = [{{blocks = ['polished diorite stairs']}}, "
+                                 f"{{y = ['', -3], blocks = ['hopper']}}]")
+        for k, g in enumerate(cut.get('guides', [])):
+            if not isinstance(g, dict) or len({'box', 'from', 'points'} & set(g)) != 1 or \
+                    ('box' in g and 'y' not in g):
+                raise MasonError(f"{path}: [cuts.{view}] a guide is a dashed box on a level, {{box = {{x = [3, 3], "
+                                 f"z = [9, 9]}}, y = -4.8, colour = [200, 60, 40]}}, a line {{from = [x, y, z], to = "
+                                 f"[x, y, z]}} or a closed outline {{points = [[x, y, z], ...]}}")
+        for k, mk in enumerate(cut.get('marks', [])):
+            if not isinstance(mk, dict) or not set(mk) <= {'text', 'at', 'colour', 'ringed'} or \
+                    'text' not in mk or len(mk.get('at', ())) != 3:
+                raise MasonError(f"{path}: [cuts.{view}] a mark is a numbered disc, {{text = '3', at = [x, y, z], "
+                                 f"colour = [40, 110, 200], ringed = true}}")
         if 'walls_away' in cut and not re.fullmatch(r'(?:front|back)?(?: and )?(?:left|right)?', cut['walls_away']) \
                 or cut.get('walls_away') == '':
             raise MasonError(f"{path}: a cut's walls_away names the sides whose walls are taken away, like "
@@ -190,7 +207,7 @@ def _read(path):
         bad = sorted(set(sheet) - SHEET_KEYS)
         views = sheet.get('views')
         if bad or not isinstance(views, list) or not views or not re.fullmatch(r'[a-z0-9_]+', view) or \
-                len(sheet.get('captions', views)) != len(views):
+                len(sheet.get('captions', views)) != len(views) or len(sheet.get('notes', views)) != len(views):
             raise MasonError(f"{path}: a sheet is [sheets.<name>] with views = ['plan_1', 'plan_2'] (the views "
                              f"side by side, left to right, or one under another with down = true; another file's "
                              f"view as 'other.mason.yaml:cut'), a title and captions (one a view)"
