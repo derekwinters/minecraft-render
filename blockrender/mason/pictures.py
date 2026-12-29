@@ -533,6 +533,14 @@ def cut_views(b, s, title, only):
             opts['drop'] = opts.get('drop', set()) | {p for p in b.world.blocks
                                                       if all(inside(v, span[a]) for v, a in zip(p, 'xyz'))}
             labs = [lb for lb in labs if not all(inside(v, span[a]) for v, a in zip(lb.at, 'xyz'))]
+        kept = cut.get('only')                        # inside its box only the blocks named stay (a plan of the hopper lines)
+        if kept:
+            span = {axis: tuple(None if v == '' else v for v in kept.get(axis, ('', ''))) for axis in 'xyz'}
+            keep = {'_'.join(n.split()) for n in kept.get('blocks', [])}
+            opts['drop'] = opts.get('drop', set()) | {
+                p for p, blk in b.world.blocks.items() if blk.name not in keep and all(
+                    (span[a][0] is None or v >= span[a][0]) and (span[a][1] is None or v <= span[a][1])
+                    for v, a in zip(p, 'xyz'))}
         if cut.get('walls_away'):                     # the walls on those sides of the middle taken away
             gone = walls_on(b, cut['walls_away'])
             opts['drop'] = opts.get('drop', set()) | {p for p in b.world.blocks if (p[0], p[2]) in gone}
