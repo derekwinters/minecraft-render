@@ -1,79 +1,51 @@
-# The cliff dock in Mason: the form of the Python cliff dock (dock.py
-# beside this file) with less decor. A cliff 7 high over water 3 deep;
-# on the clifftop a 9 x 7 boathouse of stone bricks on a cobblestone
-# course, its top 2 rows spruce, spruce log corner posts, a deepslate
-# gable along x, its door in the east wall facing the stair head; a stair
-# 2 wide cut down the face to the right in three flights with two
-# landings, the face left as a stone brick wall parapet, a tunnel at its
-# foot; at the cliff's foot a spruce walkway 3 wide on piles, four slips
-# between finger piers at its right end. Sources: each number is dock.py's
-# (the names are its constants), moved so the site starts at its corner:
-# x is the Python's x + 6 (CLIFF_X0 -6), z is its z + 16 (WATER_REACH 16:
-# the face at z 16), y is its y - 70 (TOP 70: the clifftop, the house's
-# ground, at y 0; the water's surface WATER_SURFACE 63 at y -7).
-# Written from cliff_dock.mason by `python -m blockrender.mason to-yaml`.
+# The cliff dock: a four-slip dock at the foot of a 7-high cliff over the
+# sea, a stairway cut down the face, a boathouse with a hoist on the
+# clifftop. Every number is an estimate (a proposal) but the cliff's height,
+# 7 over the water, stated by the user. The site's x runs along the cliff
+# face, z into the cliff (the face at z 16), y 0 the clifftop's walking
+# level (the water's surface at y -7). The 3D files place the corner at
+# in-game (-6, 70, -16): the water's surface at Y 63.
 theme: greymantle
-site: 4x2 chunks                     # CLIFF_X0..CLIFF_X1 = -6..51 (58 wide), z -16..12 (29 deep)
-# CLIFF_HEIGHT 7 (USER), WATER_DEPTH 3; CLIFF_DEPTH 13 runs on to the site's back
-ground: {cliff: 7, back from the front: 16, water: 3}
-# HEAD_X - 1 = 10, STAIR_WIDTH 2 (z 1..2), RUN_STAIRS 2, RUNS 3, LANDING_LEN 2; FOOT_LEN 2,
-# FOOT_CLEAR 3
-paths:
-  wide: 2
-  block: stone bricks
-  routes:
-    - start: {left: 16, front: 17}
-      then:
-        - 2 to the right
-        - falling 2
-        - 2 to the right
-        - 2 to the right
-        - falling 2
-        - 2 to the right
-        - 2 to the right
-        - falling 2
-        - 2 to the right
-        - in a tunnel
-# WALK_W 3, WALK_X0..WALK_X1 = 0..45, SLIP_COUNT 4, SLIP_WIDTH 3, SLIP_LENGTH 9, FINGER_WIDTH 2,
-# PILE_EVERY 3; posts at x 0, 12, RAIL_X1 22
-dock:
-  wide: 3
-  long: 46
-  left: 6
-  block: spruce
-  railed: yes
-  lantern posts every: 12
-  slips: {count: 4, wide: 3, long: 9}
-lantern posts:
-  - left: [15]                       # the door's lantern posts (role post), x1 + 1, DOOR_Z -/+ 2
-    front: [19, 23]
-    block: spruce fence
-    # the stair head's gateposts, HEAD_X - 1, z 0 and 3 (the Python's base, wall and accent, a row
-    # taller)
-  - left: [16]
-    front: [16, 19]
-    block: stone brick wall
-trees:
-    # the clifftop trees, dock.py (x, z, seed): (24, 8, 1)
-  - {kind: oak, left: 30, front: 24, seed: 1}
-  - {kind: oak, left: 36, front: 26, seed: 2}   # (30, 10, 2)
-  - {kind: oak, left: 46, front: 23, seed: 3}   # (40, 7, 3)
-  - {kind: oak, left: 52, front: 26, seed: 4}   # (46, 10, 4)
-  - {kind: oak, left: 2, front: 26, seed: 5}   # (-4, 10, 5)
+site: 58x29 blocks                   # the cliff 58 long; its water 16 deep in front, the land 13 behind
 
 buildings:
   - name: house
-    at: {left: 6, front: 18}         # BH_X0..BH_X1 = 0..8, BH_Z0..BH_Z1 = 2..8
-    box: {wide: 9, deep: 7, tall: 5}   # STONE_ROWS 3 + TIMBER_ROWS 2: wall rows y 70..74
-    walls:                           # base course, 2 stone brick rows, the timber_planks rows
-      block: stone bricks
-      foot: cobblestone
-      band: {block: spruce, high: 2, at: the top}
-    corners: spruce logs             # the timber corner posts, full height
-    floor: spruce                    # timber_planks floor at TOP - 1
-    # DOOR_Z 5: the east gable wall's middle, facing the stair head
-    door: right
-    # glass at x 2, 6 front and back, z 4, 6 in the west gable
-    windows: {tall: 1, front: 2, back: 2, left: 2}
-    # gable along x, ridge over zm, ROOF_OVERHANG 1; the eaves a row over the walls' top (step 117)
-    roof: {style: gable, ridge: side to side, steep: no, eaves: above the walls}
+    cliff dock:
+      long: 58
+      cliff: 7                       # USER: 7 blocks high off the water
+      deep: 13
+      water: 3
+      reach: 16
+      rough face: 12                 # of every hundred face blocks, set a block back
+      seed: 7
+    cliff stair:
+      wide: 2
+      head: 17
+      flights: {count: 3, treads: 2}
+      landings: 2
+      foot: 2
+      clear: 3
+    dock walk:
+      wide: 3
+      from: 6
+      deck: spruce planks
+      piles: {block: spruce log, every: 3}
+      rail: {block: spruce fence, from: 7, to: 28}
+      gap: {from: 12, to: 14}        # under the hoist's hook
+      lantern posts: [6, 18, 28]
+    dock slips: {count: 4, wide: 3, fingers: 2, long: 9, boats in: [1, 3], boats: 5}
+    boathouse:
+      wide: 9
+      deep: 7
+      at: {x: 6, z: 18}              # its front wall 2 back from the cliff's edge
+      stone rows: 3
+      timber rows: 2
+      door: 3                        # in the right gable wall, facing the stair head
+      loading bay: {from: 3, to: 5}
+    hoist: {at: 7, hook: 3}
+    trees:                               # the clifftop's oaks
+      - {kind: oak, left: 30, front: 24, seed: 1}
+      - {kind: oak, left: 36, front: 26, seed: 2}
+      - {kind: oak, left: 46, front: 23, seed: 3}
+      - {kind: oak, left: 52, front: 26, seed: 4}
+      - {kind: oak, left: 2, front: 26, seed: 5}

@@ -1,0 +1,117 @@
+# The cliff dock lettering variant's pictures
+# (python -m blockrender.mason build scenes/greymantle/cliff-dock/cliff_dock_lettering.mason.yaml).
+name = "cliff_dock_lettering"
+title = "Cliff dock with JÄRNGÅRD on the cliff face"
+views = ["front", "iso", "closeup"]
+exports = false
+
+[files]                        # the pictures' file names on the module page
+front = "cliff_dock_lettering_front"
+iso = "cliff_dock_lettering_iso"
+closeup = "cliff_dock_lettering_closeup"
+
+[cuts.front]
+labels = false                 # only the labels below
+camera = "ortho front"
+scale = 26                     # ESTIMATE (view only): px per block
+title = "front elevation from the water (the labels name in-game Y)"
+
+[cuts.iso]
+labels = false                 # only the labels below
+camera = "iso front-left"
+yaw = 35                       # ESTIMATE (view only)
+scale = 24                     # ESTIMATE (view only): px per block
+title = "from the water"
+
+[cuts.closeup]
+labels = false                 # only the labels below
+camera = "ortho front"
+clip = {x = [27, 64], y = [-8, -1], z = [13, ""]}
+scale = 64                     # ESTIMATE (view only): px per block
+title = "the lettered wall, close up"
+
+# labels, in the file's frame
+
+[[labels]]
+text = "Cliff 7 high (USER): water y=63 to clifftop y=70"
+at = [0, -3, 16]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Boathouse and hoist"
+at = [9, 3, 18]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Stairway and foot tunnel"
+at = [28, -5, 16]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Umlaut on Ä: two blocks, y=69"
+at = [36.5, 0, 16]
+side = "left"
+views = ["front", "closeup"]
+
+[[labels]]
+text = "Ring on Å: diamond closing on the apex, y=68..69"
+at = [53.5, 0, 16]
+side = "right"
+views = ["front", "closeup"]
+
+[[labels]]
+text = "Polished blackstone, inlaid flush (z=0)"
+at = [62.5, -4.5, 16]
+side = "right"
+views = ["front", "closeup"]
+
+[[labels]]
+text = "Flat stone panel, 36 x 6"
+at = [64.5, -1.5, 16]
+side = "right"
+views = ["front", "closeup"]
+
+[[labels]]
+text = "Boathouse and hoist"
+at = [9, 6, 19]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Cliff face, 7 blocks above the water (USER)"
+at = [0, -2, 16]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "JÄRNGÅRD: 4-high inlaid capitals"
+at = [47.0, -4, 16]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Ring on Å and dots on Ä in the top row"
+at = [53.5, 0, 16]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Capitals 4 high, y=64..67"
+at = [33.5, -3.5, 16]
+side = "left"
+views = ["closeup"]
+
+[[labels]]
+text = "Deck walking level y=64"
+at = [29.5, -6, 15]
+side = "left"
+views = ["closeup"]
+
+[[labels]]
+text = "Word 32 wide, x 25..56"
+at = [44, -6, 16]
+side = "left"
+views = ["closeup"]

@@ -1,9 +1,19 @@
 # Cliffside dock and boathouse
 
 A standalone build, NOT part of the castle ward. It stands on a small cliff in
-front of the castle, a little away from it. Built in the `greymantle` style of
-the modular castle (roles, Canvas and parts from `scenes/greymantle/castlekit`,
-nothing in that folder changed).
+front of the castle, a little away from it, in the greymantle style.
+
+It is written in Mason: `cliff_dock.mason.yaml` builds every block of it, the
+cliff, water and trees included, with the `cliff dock:` kind and its words
+(`cliff stair:`, `dock walk:`, `dock slips:`, `boathouse:`, `hoist:`, `trees:`,
+and `lettering:` for the variant; see `docs/tools/mason.md`). Its sidecar
+`cliff_dock.mason.toml` names the seven pictures and the 3D files:
+
+    python -m blockrender.mason build scenes/greymantle/cliff-dock/cliff_dock.mason.yaml
+
+The file's site is 58 x 29 blocks: its x is in-game x + 6, its y in-game y - 70
+(the clifftop's walking level at y 0), its z in-game z + 16 (the cliff face at
+z 16). The places below are in-game, as the 3D files place them.
 
 ## Layout (x left to right along the cliff face seen from the water, y up, z into the cliff)
 
@@ -32,49 +42,40 @@ nothing in that folder changed).
   stair head, paved forecourt), 3-wide loading bay in the front wall facing the cliff
   edge. Hoist: spruce post in front of the bay wall at x=7, jib arm out over the edge
   to z=-4, brace, chain down to a hanging barrel over the walkway (crates on deck
-  below). Inside: chests, crates, tie beam with a hanging lantern.
+  below). Inside: chests, barrels, a tie beam with a hanging lantern.
 - **Context**: rock mass x -6..51, z 0..12, water z -16..-1 (3 deep) on a gravel bed,
   a few oak trees on the clifftop. All of it is also in the 3D export.
 
-## Constants (all in `dock.py`, each tagged)
+## Sizes
 
-USER: `CLIFF_HEIGHT = 7`. Everything else is an ESTIMATE or COUNT (derived):
-
-| Constant | Value | Source |
-|---|---|---|
-| CLIFF_HEIGHT | 7 | USER |
-| WATER_SURFACE | 63 | ESTIMATE (parameter; the water's top face is y=63) |
-| TOP (clifftop), RISE, SEABED, DECK_TOP, FOOT_X, SLIPS_X0, WALK_X1 | 70, 6, 59, 64, 21, 24, 45 | COUNT (derived) |
-| SLIP_COUNT | 4 | ESTIMATE |
-| SLIP_WIDTH, FINGER_WIDTH, SLIP_LENGTH | 3, 2, 9 | ESTIMATE |
-| WALK_W, WALK_X0 | 3, 0 | ESTIMATE |
-| STAIR_WIDTH, HEAD_X, RUN_STAIRS, RUNS, LANDING_LEN | 2, 11, 2, 3, 2 | ESTIMATE |
-| FOOT_LEN, FOOT_CLEAR | 2, 3 | ESTIMATE |
-| BH_X0..BH_X1, BH_Z0..BH_Z1 | 0..8, 2..8 | ESTIMATE |
-| STONE_ROWS, TIMBER_ROWS, DOOR_Z, BAY_X, HOIST_X, HOOK_Z | 3, 2, 5, 3..5, 7, -3 | ESTIMATE |
-| BOAT_SLIPS, BOAT_LEN, PILE_EVERY, WATER_DEPTH, WATER_REACH, CLIFF_DEPTH, CLIFF_X0/X1, FACE_RECESS | (0, 2), 5, 3, 3, 16, 13, -6/51, 0.12 | ESTIMATE |
+USER: the cliff 7 high over the water. Everything else is an ESTIMATE or follows
+from other sizes (each on its line of `cliff_dock.mason.yaml`): water 3 deep and
+16 in front of the face, the land 13 behind it; the stair 2 wide in 3 flights of
+2 with landings 2 long, its foot tunnel 2 long and 3 clear; the walkway 3 wide;
+4 slips 3 wide between fingers 2 wide, 9 long, boats in slips 1 and 3; the
+boathouse 9 x 7 with 3 stone rows and 2 timber rows, its door 3 back from its
+front, the loading bay 3 wide; the hoist's hook 3 out from the face.
 
 Open questions: the real water level, which way the stair should
 run (it descends toward +x here), slip count and size, and where on the real
 cliff the boathouse goes.
 
-## Renders
+## Pictures
 
-`python -m blockrender scenes/greymantle/cliff-dock/cliff_dock.py` writes `out/cliff_dock_*.png`:
-front, iso_water, iso_land, plan_dock, plan_top, section_stair (cut along the
-stairway at z=1), cutaway_boathouse.
+`out/cliff_dock_*.png`: front, iso_water, iso_land, plan_dock, plan_top,
+section_stair (cut along the stairway through the tread row), cutaway_boathouse.
 
 ## Variant: Järngård lettering
 
-`python -m blockrender scenes/greymantle/cliff-dock/cliff_dock_lettering.py` writes
-`out/cliff_dock_lettering_*.png`: front, iso, closeup. The word JÄRNGÅRD
-(USER) set in block capitals on the cliff face. The scene calls `dock.build()` and
-then letters the wall; the font is `lettering.py` (3- and 4-wide glyphs, 1-block gaps).
+`cliff_dock_lettering.mason.yaml` (pictures `out/cliff_dock_lettering_*.png`:
+front, iso, closeup) is the module's file with the cliff 7 longer and a
+`lettering:` line: the word JÄRNGÅRD (USER) set in block capitals on the cliff
+face (3- and 4-wide glyphs, 1-block gaps).
 
 - **Where**: the clear face east of the foot tunnel, x 23..58, y 64..69 (36 x 6: the
   rows above the deck blocks up to the old grass row). Only 29 columns were clear up to
   the old cliff end at x=51 and the word is 32 wide, so the variant runs the cliff
-  context to `CLIFF_X1 = 58` (ESTIMATE; the user calls the real wall "really large").
+  to x 58, `65 long` (ESTIMATE; the user calls the real wall "really large").
   The word sits at x 25..56, 2 blocks clear each side.
 - **Letters**: 4 high (y 64..67), polished blackstone, **inlaid flush** (they replace the
   face blocks at z = 0). Proud letters at z = -1 would stand on the walkway deck.
@@ -90,37 +91,20 @@ then letters the wall; the font is `lettering.py` (3- and 4-wide glyphs, 1-block
   mooring posts and lanterns stand in front of the lower letters; the close-up leaves
   the fingers out.
 
-## 3D export
+## 3D files
 
-`python scenes/greymantle/cliff-dock/export_dock.py [OUT_DIR] [X,Y,Z]` writes `cliff_dock.litematic`,
-`cliff_dock_tile_*.nbt` (2 tiles, larger than 48 wide), `cliff_dock_viewer.html` and
-`cliff_dock_placement.txt`. Design y is in-game y, default offset (0, 0, 0), so the
-paste corner is X -6, Y 59, Z -16 (58 x 21 x 29). Set `WATER_SURFACE` to your sea
-level or pass an offset. Verified with `python -m blockrender.export --info`:
-12810 blocks in the litematic and in the two nbt tiles (10641 + 2169).
+`out/cliff_dock/`: `cliff_dock.litematic`, `cliff_dock_tile_*.nbt` (2 tiles, larger
+than 48 wide), `cliff_dock_viewer.html` and `cliff_dock_placement.txt`: the
+paste corner at X -6, Y 59, Z -16, the water's surface at Y 63. 12810 blocks.
 
-## Block counts (12810 total)
+## dock.py
 
-Terrain: stone 4418, water 2616, andesite 1331, cobblestone 972, gravel 928, dirt 728,
-grass 652, oak leaves 260, oak log 23. Build: spruce planks 365, spruce log 217,
-deepslate tile stairs 88, spruce fence 57, stone bricks 33 (+ 10 cracked, 3 mossy),
-lanterns 19, smooth stone 13, stone-brick stairs 12, deepslate tiles 11, stone-brick
-wall 10, barrels 9, chain 7, oak slab 6, glass pane 6, oak stairs 4, oak fence 4,
-dark oak door 2, chests 2, polished diorite 2, chiseled stone bricks 1, spruce stairs 1.
+`dock.py` is not this module's: it stays only because the ship module beside it
+(below) builds the dock around its ship through it.
 
-## In Mason
+## The ship at the crane berth
 
-`cliff_dock.mason` writes the same form in Mason (theme greymantle): the
-cliff and water (`ground:`), the boathouse, the stair cut down the face
-with its tunnel (`paths:`), the dock and its slips (`dock:`) and the
-lantern posts; its tests are in `tests/test_mason_cliff_dock.py`. It has
-no renders of its own yet. Not written: the hoist, the loading bay, the
-trees, boats and crates, and the lanterns in the tunnel and on the
-landings.
-
-## Ship options
-
-Eight original ship designs to moor at the crane berth (under the boathouse
-hoist) are a separate module, *Ship options at the crane berth*, with its own
-page, notes (`ship-options.md`) and 3D files (`ships.py`, `ship_kit.py`,
-`ship_options.py`, `export_ships.py`, `test_ships.py`).
+The ship moored at the crane berth (under the boathouse hoist), G1 of the ship
+study, is a separate module, *Ship at the crane berth*, with its own page, notes
+(`ship-options.md`) and 3D files (`ships.py`, `ship_kit.py`, `ship_options.py
+--current`, `export_ships.py --current`, `test_ships.py`). It is still Python.

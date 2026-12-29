@@ -248,9 +248,9 @@ in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
 
 -   **Cliff dock**
 
-    ![Cliff dock in Mason](../styles/greymantle/cliff-dock-mason/cliff_dock_mason_iso.png){ loading=lazy }
+    ![Cliff dock in Mason](../styles/greymantle/cliff-dock/cliff_dock_iso_water.png){ loading=lazy }
 
-    A boathouse on a cliff, a stair cut down its face and a dock with slips at its foot.
+    A boathouse with a hoist on a cliff, a stair cut down its face and a dock with slips and boats at its foot; its lettering variant is a file beside it. The module itself, written in Mason.
 
     `scenes/greymantle/cliff-dock/cliff_dock.mason.yaml`
 

@@ -3197,6 +3197,29 @@ wall buttresses: {every: 20, from: 10, steps: 2, base: cobblestone, caps: deepsl
 bridge posts: {lanterns: 10, blocks: 5, rail: stone brick wall}
 ```
 
+## Toward greymantle: the cliff dock
+
+The cliff dock module is written in Mason:
+`scenes/greymantle/cliff-dock/cliff_dock.mason.yaml`, a building of the
+`cliff dock:` kind with its `cliff stair:`, `dock walk:`, `dock slips:`,
+`boathouse:`, `hoist:` and `trees:` lines (see [Words](#words)): the cliff 7
+high over the water, the stair cut down its face to a tunnel at its foot,
+the walkway on piles with four slips and two boats, the boathouse with its
+loading bay and the hoist over the edge, the clifftop's oaks. Its pictures
+keep the module's names (`cliff_dock_iso_water`, `_front`, the plans, the
+section and the cutaway, the sidecar's cuts and `[[labels]]`, in in-game
+numbers), and its 3D files go in `out/cliff_dock/`, the water's surface at
+Y 63. `cliff_dock_lettering.mason.yaml` is its lettering variant: the cliff 7
+longer and `lettering: JÄRNGÅRD, polished blackstone letters, on a stone
+panel`.
+
+```
+cliff dock: {long: 58, cliff: 7, deep: 13, water: 3, reach: 16, rough face: 12, seed: 7}
+cliff stair: {wide: 2, head: 17, flights: {count: 3, treads: 2}, landings: 2, foot: 2, clear: 3}
+dock slips: {count: 4, wide: 3, fingers: 2, long: 9, boats in: [1, 3], boats: 5}
+boathouse: {wide: 9, deep: 7, at: {x: 6, z: 18}, stone rows: 3, timber rows: 2, door: 3, loading bay: {from: 3, to: 5}}
+```
+
 ## Seeing a file
 
 One command builds everything for a Mason file, or for every Mason file

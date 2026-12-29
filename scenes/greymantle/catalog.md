@@ -948,12 +948,12 @@ mangrove, pale oak and poplar species to `farm_kit.SPECIES` / `grow`.
 
 ## Standalone builds (outside the ward)
 
-### Cliffside dock and boathouse (`scenes/greymantle/cliff-dock/`, branch `build/cliff-dock`)
+### Cliffside dock and boathouse (`scenes/greymantle/cliff-dock/`)
 
 Not part of the castle. On a small cliff in front of the castle, a little away.
-greymantle style (castlekit roles, Canvas and parts). Cliff 7 high (USER); every
-other size is an ESTIMATE (see `scenes/greymantle/cliff-dock/README.md` and the tagged
-constants in `dock.py`).
+greymantle style, written in Mason (`cliff_dock.mason.yaml`). Cliff 7 high (USER);
+every other size is an ESTIMATE (see `scenes/greymantle/cliff-dock/README.md` and the
+notes in the file).
 
 | Item | Value |
 |---|---|

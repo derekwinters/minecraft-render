@@ -44,12 +44,12 @@ numbers are the open GitHub issues for a gap.
 | Mini gate | passage through the curtain | yes (the module itself: `mini-gate/mini_gate.mason.yaml` form A, the east seam tower opened, and its shape variants `mini_gate_b.mason.yaml` (a gate tower) and `mini_gate_b2.mason.yaml` (a passage through the curtain), each on a stretch of the curtain with the wards' ground; the arch, fence gates, torches, the storeyed gate tower, machicolations and banners in words; `mini_gate_as_built` and `mini_gate_b_as_built.mason.yaml` the wall as built, for the change lists; ward 2 stamps gate B with ward 1's ring) | none |
 | Gate court | paved court with a fountain and stores | yes (done: `gate_court.mason`, a yard on its own: its route, lantern posts, basin and stores cell for cell) | the hitching rail, the stores stacked in the Python's pattern, the basin's stone floor |
 | Food farm | sixteen crop plots in a strip | yes (the module itself: `food_farm.mason.yaml`, a yard on its own; its plots (mixes, walks, cocoa), berry rows, service bay and lantern posts in words) | none |
-| Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | nearly (`cliff-dock/cliff_dock.mason`: the cliff and water, the boathouse, the stair cut down the face with its landings, parapet and foot tunnel, the walkway, fingers, slips and piles cell for cell; its eaves above the walls, step 117: 0.97 of all blocks shared, 0.69 of the built ones) | the hoist (post, jib, chain and crate), the loading bay 3 wide and 3 tall, boats, crates and lanterns in the tunnel (its clifftop trees done, step 130: 0.92 of the built blocks shared, 0.69 before) |
+| Cliff dock | four slips at a cliff's foot, a stair cut in the face, a boathouse with a hoist on top | yes (the module itself: `cliff-dock/cliff_dock.mason.yaml`, the `cliff dock:` kind with its `cliff stair:`, `dock walk:`, `dock slips:`, `boathouse:`, `hoist:` and `trees:`, every block; the lettering variant `cliff_dock_lettering.mason.yaml` with `lettering:`, switch-over batch 15) | none |
 | Stone arch bridge | 5-wide deck on 20-block arched bays | yes (the module itself: `bridges/stone-arch/stone_arch_bridge.mason.yaml`, the `arch bridge:` kind with its `drawn arches:`, `cutwaters:`, `wall buttresses:`, `bridge posts:` and `river banks:`, every block, switch-over batch 15) | none |
 | Timber bridge | covered bridge on stone piers | yes (the module itself: `bridges/timber/timber_bridge.mason.yaml` and its short spans, on two piers or none, sills, stringer, braces, ties, lantern posts) | the posts dropped to the sills, the portal gable infill |
 | Path | 5-wide path network with posts | nearly (`path/path.mason`: the showcase's six paths leg by leg, 45 degree bends, the climb with its half steps, the gate stairs, crossing and tee posts, 598 of 618 cells at the Python's level) | the landing pad, the chevron walk's mix, inlays, the mound beyond the path, the gate stub, river and bridge (ground that isn't flat) |
 
-**30 yes, 2 nearly, 0 no** (32 modules). Written in Mason so far: every module, all thirty of the `yes` and both `nearly` in their basic form (the cliff dock and the path).
+**31 yes, 1 nearly, 0 no** (32 modules). Written in Mason so far: every module, all thirty-one of the `yes` and the `nearly` in its basic form (the path).
 
 ## Missing words, most needed first
 
@@ -96,7 +96,7 @@ numbers are the open GitHub issues for a gap.
 | Windows at chosen blocks and rows, between the columns, a row higher, slits in the towers | done (`windows: front at 3 and 8, back at 5`, `2 up`, `between the columns`, `left at rows 2 and 7`, `slits in the towers at rows 15, 21 and 26`, steps 120 to 123b; in YAML `windows: {front: [3, 8], back: [5]}`): both banks, the keep, the tall tower house, the stonemason, the Nether portal hall, the logging hut, the lighthouse, the armory, the apothecary, the kitchen house, the butcher, the stable, the lava house and the cottage | #258, #215 |
 | A battered foot | done (`walls: battered`, `battered 3 high`, `tower: ..., battered 1 high`, step 94): the watch tower, the curtain wall and the mini gate written with it; the barracks' base | #233 |
 
-The rest are one module each: a pentice (butcher), sails (windmill), a hoist (cliff dock);
+The rest are one module each: a pentice (butcher), sails (windmill), a hoist (cliff dock, now its own kind's word);
 the river and banks under the bridges are written (`ground: river 57 wide, 3 deep, banks 8 high, sloping`, step 105); the path's river can now be said as ground (not yet written).
 
 ## Next to move
@@ -313,6 +313,11 @@ pictures label the cliff and water (the ground line, at the end of the
 cliff the iso sees), the stair, the parapet on the face and the tunnel,
 the dock's walkway, fingers, slips, piles and rail, the lantern posts and
 the paths line, which no longer repeats its width in brackets.
+Switch-over batch 15 made the cliff dock the module itself: the `cliff
+dock:` kind, with its stair, walkway, slips and boats, boathouse, hoist and
+trees, builds every block (its lettering variant too, with `lettering:`),
+and the Python scenes, the comparison and the general-word file (now a
+test fixture) are gone.
 
 Steps 105 to 105b gave `ground:` a river (#246, `ground: river 57 wide, 3
 deep, banks 8 high, sloping`): a channel running front to back under a
