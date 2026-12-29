@@ -11021,3 +11021,32 @@ under their names. The words they took:
 | `windows: [{at: [5, 13], tier: 2}, ...]` | yes | The Gothic windows' columns change from tier to tier. |
 | `bell spire:`, not `spire:` | yes | `spire:` is part of a roof; this one holds a bell chamber and stands on the tower's deck. |
 | `winding stair:` its own line | yes | It runs in the lane along an octagon's wall, not in a box's corner. |
+
+### Greymantle 106: switch-over batch 11, the stonemason and the animal pens
+
+The stonemason and the animal pens are Mason YAML files,
+`stonemason/stonemason.mason.yaml` and `animal-pens/animal_pens.mason.yaml`,
+every block the module's own, every picture under its name, their 3D
+files under their names; ward 1 stamps both files on their plots. The
+words they took:
+
+- The `vault workshop:` kind: a one-storey stone workshop with quoins, a
+  door in a diorite surround, panes under lintels and a steep gable on tie
+  beams, over a vault a storey down; its `furnace bank:` (furnaces fed from
+  barrels, their output handed to the vault), `golem vault:` (the ring,
+  band and cornice, chest runs on a sunken strip, posts and steps, the
+  spine, the vestibule stair and its iron door) and `copper chest:` (a
+  copper chest, its golem, a hopper column and a deposit barrel, one line
+  for each run) lines.
+- The `animal pens:` kind: a yard of pens behind a gated fence, the entry
+  lane's second gate, the keeper's spur and the border lanes; its
+  `animal pen:` (a pen with its airlock, trough and lanterns, `shade` or
+  `coop`, its animals spread over the free floor, one line for each pen)
+  and `service spot:` lines.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `vault workshop:` a kind of its own | yes | The workshop, its fit-out and the vault under the whole plot are placed from the plot's corner and from each other, not from a box's walls. |
+| `copper chest:` said once for each run | yes | Each copper chest has its own place, facing and golem; one line each reads better than a list. |
+| `animal pens:`, not `pen yard:` | yes | A word's first word names a second building (`pen yard:` read as the yard of a building named "pen"). |
+| `animal pen:` said once for each pen | yes | The pens are written front to back, as they stand. |
