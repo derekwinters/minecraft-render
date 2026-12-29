@@ -194,14 +194,14 @@ def _compile(text, src, folder, more=(), change=()):
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
-    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge', 'cliff dock'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _swaps(_grounds(src, facts, looks, name), facts, looks)
     if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts \
             and 'windmill' not in facts and 'portal hall' not in facts and 'lighthouse' not in facts and 'lava house' not in facts \
             and 'enchanting tower' not in facts and 'keep' not in facts and 'vault workshop' not in facts \
             and 'animal pens' not in facts and 'hut' not in facts and 'tower house' not in facts \
-            and 'arch bridge' not in facts:
+            and 'arch bridge' not in facts and 'cliff dock' not in facts:
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
@@ -209,7 +209,9 @@ def _compile(text, src, folder, more=(), change=()):
     site.ground = facts['ground'][1] if 'ground' in facts else None
     site.headland = facts['headland'][1] if 'headland' in facts else None
     house, ground = _house(src, facts, looks, name, site)
-    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge') if w_ in line)
+    if getattr(house, 'cliff_dock', None) is not None:   # its trees its own, on the clifftop
+        return _swaps(house, facts, looks)
+    first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge', 'cliff dock') if w_ in line)
     if site.ground and site.ground.river:               # under a bridge's middle, or the site's
         place_river(src, line['ground'], site, house.box if house.bridge else None)
     if site.ground and not (house.bridge and site.ground.river):   # y = 0 is the house's ground (ground.py)
@@ -452,6 +454,8 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         return _lava_house(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'animal pens' in got:                               # animal pens behind a gated fence (animal_pens.py)
         return _pen_yard(src, facts, got, line, theme, themed, name, site, title, fail)
+    if 'cliff dock' in got:                             # a dock at a cliff's foot, its stair and boathouse (cliff_dock.py)
+        return _cliff_dock(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'arch bridge' in got:                            # a stone bridge on drawn arches over its river (arch_bridge.py)
         return _arch_bridge(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'tower house' in got:                            # a tower house under a crow-stepped roof (tower_house.py)
@@ -1277,6 +1281,72 @@ def _vault_workshop(src, facts, got, line, theme, themed, name, site, title, fai
               themed=themed, title=title, at=at, furniture=things)
     b.vault_workshop = cells
     return b, ground
+
+
+def _cliff_dock(src, facts, got, line, theme, themed, name, site, title, fail):
+    """Build a dock at a cliff's foot, its stair, boathouse and hoist
+    (cliff_dock.py): its box is the boathouse's, on the clifftop -> (its
+    Build, no ground of the site's)."""
+    from . import cliff_dock as CD
+    t = got['cliff dock']
+    for word in got:
+        if re.sub(r' \d+$', '', word) not in CD.WORDS:
+            fail(word, f"a cliff dock has no {word} so far: it has {', '.join(CD.WORDS[3:])}")
+    if title:
+        fail('cliff dock', 'a cliff dock is the site\'s one building so far')
+    if 'at' in got:
+        fail('at', "a cliff dock stands where its boathouse's 'at' puts it: leave out 'at:'")
+    for word in ('cliff stair', 'boathouse'):
+        if word not in got:
+            fail('cliff dock', f"a cliff dock needs its '{word}:' line")
+    s, h = got['cliff stair'], got['boathouse']
+    k = got.get('dock walk') or CD.Walk()
+    sl = got.get('dock slips') or CD.Slips()
+    ho = got.get('hoist') or CD.Hoist()
+    lt = got.get('lettering')
+    trees = [v for word, v in got.items() if re.sub(r' \d+$', '', word) == 'trees']
+    said = got.get('walls', (None,) * 6 + ((), True, None, None, None, None))
+    wall_block = said[0] or theme['walls'][0] or 'stone_bricks'
+    weathered = bool(theme.get('weathered')) if said[3] is None else said[3]
+    if t.long != site.width or t.reach + t.deep != site.depth:
+        fail('cliff dock', f'the cliff and its water are {t.long} x {t.reach + t.deep}: '
+                           f'make the site that, like \'site: {t.long}x{t.reach + t.deep} blocks\'')
+    stem = wall_block.removesuffix('s')
+    planks = (theme.get('floor') or ('', 'spruce_planks'))[1] or 'spruce_planks'
+    roof = theme.get('roof') or 'deepslate_tile_stairs'
+    roles = dict(wall=wall_block, floor=wall_block, foot=theme['walls'][1] or 'cobblestone',
+                 stairs=stem + '_stairs', rail=stem + '_wall', feature='chiseled_' + wall_block,
+                 accent=theme.get('trim') or 'polished_diorite', paving=(theme.get('floor') or ('smooth_stone',))[0],
+                 door=theme.get('door') or 'dark_oak_door', glass=theme.get('windows') or 'glass_pane',
+                 roof=roof.removesuffix('_stairs') + 's', roof_stairs=roof, planks=planks,
+                 timber=planks.removesuffix('_planks') + '_log', plank_stairs=theme.get('stairs') or 'spruce_stairs')
+    inner = World()
+    try:
+        cells = CD.build(inner, t, s, k, sl, h, ho, trees, lt, roles)
+    except ValueError as e:
+        fail('cliff dock', str(e))
+    top = cells['top']
+    w = World()
+    for (x, y, z), blk in inner.items():               # the dock's frame -> the site's: y 0 the clifftop
+        w.put(x + h.x, y - top, z + t.reach, blk.name, **blk.props)
+    if weathered:
+        from .walls import weather
+        for (x, y, z), blk in list(w.items()):
+            if blk.name == wall_block:
+                weather(w, x, y, z, wall_block)
+    box = Box(h.wide, h.deep, h.stone + h.timber)
+    box.walls, box.weathered = wall_block, weathered
+    box.x0, box.z0 = h.x, h.z
+    b = Build(src, site, box, w, said={word: fact[2] for word, fact in facts.items()},
+              words={word: fact[3] for word, fact in facts.items()}, captions=captions_of(facts), theme=name,
+              themed=themed, title=title, at=None)
+    cells['frame'] = (h.x, -top, t.reach)
+    b.cliff_dock = cells
+    for tr in trees:                                    # for the trees' labels, as a yard's
+        tr.cells = [(tr.x, tr.z)]
+        tr.top = max(y for (x, y, z), blk in w.items() if (x, z) == (tr.x, tr.z) and blk.name.endswith('_log'))
+    b.yard_things = trees
+    return b, {}
 
 
 def _arch_bridge(src, facts, got, line, theme, themed, name, site, title, fail):

@@ -38,6 +38,8 @@ from .tiers import read_tiers
 from .flights import read_flight
 from .hearth import read_hearth
 from .animal_pens import read_animal_pen, read_animal_pens, read_service_spot
+from .cliff_dock import (read_boathouse, read_cliff_dock, read_cliff_stair, read_dock_slips,
+                         read_dock_walk, read_hoist, read_lettering)
 from .arch_bridge import (read_arch_bridge, read_bridge_posts, read_cutwaters, read_drawn_arches,
                           read_river_banks, read_wall_buttresses)
 from .tower_house import read_chimney_stack, read_switchback, read_tower_house, read_turrets
@@ -150,6 +152,13 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'copper chest': read_copper,
     'tower house': read_tower_house,
     'arch bridge': read_arch_bridge,
+    'cliff dock': read_cliff_dock,
+    'cliff stair': read_cliff_stair,
+    'dock walk': read_dock_walk,
+    'dock slips': read_dock_slips,
+    'boathouse': read_boathouse,
+    'hoist': read_hoist,
+    'lettering': read_lettering,
     'drawn arches': read_drawn_arches,
     'cutwaters': read_cutwaters,
     'wall buttresses': read_wall_buttresses,
