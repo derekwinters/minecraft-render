@@ -11020,3 +11020,37 @@ words they took:
 | `copper chest:` said once for each run | yes | Each copper chest has its own place, facing and golem; one line each reads better than a list. |
 | `animal pens:`, not `pen yard:` | yes | A word's first word names a second building (`pen yard:` read as the yard of a building named "pen"). |
 | `animal pen:` said once for each pen | yes | The pens are written front to back, as they stand. |
+
+### Greymantle 107: switch-over batch 12, the logging hut
+
+The logging hut is a Mason YAML file,
+`logging-hut/logging_hut.mason.yaml`, every block the module's own, its
+thirteen pictures under their names, its 3D files under their names in
+`out/logging_hut_3d/`; ward 2 stamps the same file on its centre plot.
+The words it took:
+
+- The `hut:` kind: a one-storey timber hut on a course of the theme's
+  foot, a flush 45-degree gable on tie beams with lanterns under them,
+  the front door under a lintel, a double door in a side wall, windows at
+  chosen places, the hearth in the back wall with its stack, cap and
+  chimney fire, the frame of corner posts and wall plate, shutters,
+  flower pots, torches and the path to the lane; its `log yard:` (a
+  steep lean-to along a side wall on log posts over its own ground, out
+  to the plot's edge), `log stacks:` (a stack of logs per wood),
+  `hand cart:` and `sawbuck:` lines.
+- The `storage cellar:` word: the golem-sorted cellar under the whole
+  plot, its stair up into the hut, the vestibule and its one iron door,
+  posts, the sunk strip and its steps, the spine, lanterns and the tool
+  chest; its `chest run:` lines (columns of double chests a wood each,
+  their frames labelled, each run naming the copper chest that sorts into
+  it), with one `copper chest:` line for each copper chest.
+- `full of water` (or `filled with water`) on a cauldron, a `things:` or
+  `furniture:` line.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `hut:` a kind of its own | yes | The hut, its log yard, its yard things and the cellar under the whole plot are placed from the plot's corner and from each other, not from a box's walls. |
+| `log yard:`, not `lean-to:` | yes | A building may be named `lean-to` (the apiary's shed), and a word may not be a building's name. |
+| `log yard:`, not a roofed `patio:` | yes | Its roof runs on past the hut's front to the plot's edge on log posts, over ground of its own, not a deck the box's depth. |
+| `chest run:` naming its copper chest | yes | Two runs may share one copper chest, so the copper chests are listed once and each run says which sorts into it. |
+| `dirt path to the lane` | yes | Reads as said; `dirt path path to the lane` did not. |
