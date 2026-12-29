@@ -78,12 +78,12 @@ class Step124bDeckSpireInStages(unittest.TestCase):
 
 class GreymantleSpires(unittest.TestCase):
     def test_the_keeps_pyramid_to_the_pythons_row(self):
-        b = compile_file(os.path.join(GREY, 'ward-keep', 'keep.mason'))
+        b = compile_file(os.path.join(ROOT, 'tests', 'fixtures', 'mason', 'keep_tiers.mason'))
         self.assertEqual(b.roof.spire_top, 97)              # IRON_Y 98 - 1
         self.assertEqual(len(row(b.world, 86)), 144)        # 12 x 12 from PYR_Y 86, no eave
 
     def test_the_enchanting_towers_point(self):
-        b = compile_file(os.path.join(GREY, 'enchant_tower.mason'))
+        b = compile_file(os.path.join(ROOT, 'tests', 'fixtures', 'mason', 'enchant_tower_form.mason'))
         self.assertEqual(b.roof.ridge_y, 41)
         self.assertEqual(len(row(b.world, 24)), 129)        # the eave on the floor's top row, 13 wide
 

@@ -17,7 +17,7 @@ from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E
 from blockrender.mason.yaml_form import parse_yaml                       # noqa: E402
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
-KEEP = os.path.join(ROOT, 'scenes', 'greymantle', 'ward-keep', 'keep.mason')
+KEEP = os.path.join(ROOT, 'tests', 'fixtures', 'mason', 'keep_tiers.mason')
 HOUSE = 'site: 1x1 chunks\nbox: 11 wide, 11 deep, 5 tall\n'
 
 
@@ -109,7 +109,7 @@ class KeepPanels(unittest.TestCase):
         b = compile_file(KEEP)
         w, x = b.world, b.box
         self.assertEqual((x.panels, x.pilasters, x.foot_rows), (1, 3, 2))
-        self.assertIsNone(w.get(x.x0 + 10, 5, x.z1))     # keep_concept: the back panel cleared y 2..21
+        self.assertIsNone(w.get(x.x0 + 10, 5, x.z1))     # as the ward keep: the back panel cleared y 2..21
         self.assertIsNotNone(w.get(x.x0 + 10, 5, x.z1 - 1))
         self.assertIsNotNone(w.get(x.x0 + 2, 5, x.z1))   # PILASTER_W 3
         self.assertTrue(w.get(x.x0 + 10, 1, x.z1).name.endswith('cobblestone'))   # BASE_COURSE 2

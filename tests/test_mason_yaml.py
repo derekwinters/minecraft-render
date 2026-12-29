@@ -27,7 +27,6 @@ from blockrender.mason.load import sources                                      
 from blockrender.mason.yaml_subset import Mapping, Scalar, Sequence, YamlError, load   # noqa: E402
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
-KEEP = os.path.join(ROOT, 'scenes', 'greymantle', 'ward-keep', 'keep')
 GREYMANTLE_TWINS = [os.path.join(ROOT, 'scenes', 'greymantle', *p) for p in
                     (('tall-tower-house', 'tall_tower_house'),)]
 EVERY = sorted(f for f in glob.glob(os.path.join(ROOT, 'scenes', '**', '*.mason'), recursive=True)
@@ -221,7 +220,7 @@ class EveryMasonFile(unittest.TestCase):
 
 class Twins(unittest.TestCase):
     def test_hand_written_twins_build_the_same(self):
-        for base in (os.path.join(STEPS, 'step83_open_to_the_house'), KEEP):
+        for base in (os.path.join(STEPS, 'step83_open_to_the_house'),):
             with self.subTest(base):
                 a, b = compile_file(base + '.mason'), compile_file(base + '.mason.yaml')
                 self.assertEqual(blocks(a), blocks(b))
@@ -247,8 +246,8 @@ class EveryTwin(unittest.TestCase):
 
     def test_there_are_twins(self):
         names = {os.path.basename(f) for f in TWINS}
-        self.assertGreaterEqual(len([f for f in TWINS if f'{os.sep}greymantle{os.sep}' in f]), 13)
-        self.assertTrue({'bakery.mason', 'keep.mason', 'path.mason', 'step83_open_to_the_house.mason'} <= names)
+        self.assertGreaterEqual(len([f for f in TWINS if f'{os.sep}greymantle{os.sep}' in f]), 11)
+        self.assertTrue({'bakery.mason', 'path.mason', 'step83_open_to_the_house.mason'} <= names)
 
     def test_twins_build_the_same_blocks(self):
         for path in TWINS:

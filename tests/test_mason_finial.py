@@ -53,13 +53,13 @@ class Step127Finial(unittest.TestCase):
 
 class GreymantleTops(unittest.TestCase):
     def test_the_keeps_iron_and_beacons(self):
-        b = compile_file(os.path.join(GREY, 'ward-keep', 'keep.mason'))
+        b = compile_file(os.path.join(ROOT, 'tests', 'fixtures', 'mason', 'keep_tiers.mason'))
         self.assertEqual(len([c for c in layer(b.world, 98) if c[1] == 'iron_block']), 16)   # SPIRE_TIP 4
         self.assertEqual(len([c for c in layer(b.world, 99) if c[1] == 'beacon']), 4)        # BEACON 2
         self.assertEqual(b.roof.finial_top, 99)
 
     def test_the_enchanting_towers_finial(self):
-        b = compile_file(os.path.join(GREY, 'enchant_tower.mason'))
+        b = compile_file(os.path.join(ROOT, 'tests', 'fixtures', 'mason', 'enchant_tower_form.mason'))
         self.assertEqual([layer(b.world, y) for y in (42, 43, 44)],
                          [[((7, 8), n)] for n in ('polished_diorite', 'amethyst_block', 'amethyst_cluster')])
 

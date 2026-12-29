@@ -83,7 +83,7 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
     [![Ward keep](../styles/greymantle/ward-keep/ward_keep_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/ward-keep/index.md)
 
-    Three tiers of two storeys set back, crenellated walks, a belfried drum under a stepped spire, and a gatehouse. A Mason form of the module so far: the module itself is still built in Python.
+    A 100-block keep: three tiers of two storeys set back, Gothic windows, a gatehouse, and a belfry drum under a stepped spire with beacons on top. The module itself, with its 75-block variant.
 
     `scenes/greymantle/ward-keep/keep.mason.yaml`
 
@@ -171,9 +171,9 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
     [![Enchanting tower](../styles/greymantle/enchanting-tower/enchant_tower_short_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/enchanting-tower/index.md)
 
-    An octagon 11 wide, four storeys, under a cone of deepslate tiles. A Mason form of the module so far: the module itself is still built in Python.
+    An octagon of three storeys under a bell spire, the enchanting room in its ring of bookshelves, and a stair winding round the wall. The module itself.
 
-    `scenes/greymantle/enchant_tower.mason.yaml`
+    `scenes/greymantle/enchanting-tower/enchant_tower.mason.yaml`
 
 -   **[Apothecary](../styles/greymantle/apothecary/index.md)**
 

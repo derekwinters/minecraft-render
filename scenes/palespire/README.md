@@ -70,7 +70,7 @@ rules (numbers from `castle/castle.py`):
   and the 11-wide enchanting bell tower stands 45 rows from its walking
   level to its finial (`enchant_tower_j11.py`), 9 less than a Palespire tower
   of the same width. Only the 100-block ward keep is taller, and it is 24
-  wide and steps in by tiers (`ward-keep/keep_concept.py`, about 4 : 1).
+  wide and steps in by tiers (`greymantle/ward-keep/keep.mason.yaml`, about 4 : 1).
 - **Square towers with corner pilasters.** A 2 x 2 pilaster on every corner
   from the ground to the turrets; between them the panel is set back 1 and
   closed by a stepped pointed arch, over a plinth flush with the pilasters.

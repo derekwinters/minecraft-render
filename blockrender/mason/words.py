@@ -49,6 +49,8 @@ from .gatehouse import read_gatehouse
 from .mill import read_machinery, read_sails, read_windmill
 from .headland import read_headland
 from .lighthouse import read_cottage, read_lighthouse
+from .enchanting_tower import read_enchanting_room, read_enchanting_tower, read_spire, read_winding_stair
+from .keep import read_beacon_spire, read_keep, read_keep_gate
 from .lava_house import read_dripstone, read_heat_vent, read_lava_house, read_lava_strips, read_smelting_hall
 from .portal_hall import read_apron, read_display, read_portal, read_portal_bay, read_portal_hall, read_storage_vault
 from .windows import read_windows
@@ -130,6 +132,13 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'machinery': read_machinery,
     'lighthouse': read_lighthouse,
     'lava house': read_lava_house,
+    'enchanting tower': read_enchanting_tower,
+    'keep': read_keep,
+    'keep gate': read_keep_gate,
+    'beacon spire': read_beacon_spire,
+    'bell spire': read_spire,
+    'enchanting room': read_enchanting_room,
+    'winding stair': read_winding_stair,
     'lava strips': read_lava_strips,
     'smelting hall': read_smelting_hall,
     'heat vent': read_heat_vent,

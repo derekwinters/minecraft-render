@@ -18,8 +18,9 @@ short variant's 3 storeys use 'level1' and 'workroom', the two merged).
 One ladder column against the back wall runs through every 2-thick floor,
 or, with the `stair` measurement, a landing stair (parts.landing_stair: a
 switchback, or a wall-hugging winding stair round the octagon) in its place,
-cut through the floors with guard rails, checked by the scene
-(enchant_tower_stairs.py, interiors.check_stair). `enchant_lectern` moves the
+cut through the floors with guard rails (interiors.check_stair checks
+one). The module itself is written in Mason
+(enchanting-tower/enchant_tower.mason.yaml). `enchant_lectern` moves the
 enchanting room's lectern off the stair's opening.
 Roof: amethyst post caps, an accent-A corbel cornice, slate eaves, the
 stepped octagonal spire with four purple lucarnes, a bell chamber hollowed
