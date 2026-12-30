@@ -887,3 +887,7 @@ def example(word, key=None, parts=None):
 
 from .workshop_hall import parts as _workshop_hall_parts   # noqa: E402  (the workshop hall words, workshop_hall.py)
 PARTS.update(_workshop_hall_parts())
+
+
+from .norse import parts as _norse_parts   # noqa: E402  (the Norse words, norse.py)
+PARTS.update(_norse_parts())

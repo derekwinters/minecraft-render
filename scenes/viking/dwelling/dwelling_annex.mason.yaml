@@ -1,0 +1,117 @@
+# The viking dwelling, annex variant: the dwelling (dwelling.mason.yaml) with a low
+# store wing 5 x 5 on its far gable, its ridge 2 below the house's, a side door
+# under its own eave; hay, barrels and a sheep inside.
+# Places are counted from the house's front-left corner (the front wall's left end),
+# y 0 the footing course (the floor in the grass row y -1). Every size: ESTIMATE
+# (design concept, no build yet). The `blocks:` lines are the fittings, the garden
+# and the yard no word says, written from the house the Python builder made
+# (scenes/viking/dwelling/dwelling.py, retired).
+theme: viking
+site: 26x23 blocks
+
+buildings:
+  - name: house
+    at: {left: 7, front: 10}
+    norse hall:   # the house, then its store wing on the far gable
+      - long: 11
+        wide: 7
+        walls: 3
+        eaves: 2
+        overhang: 1
+        sheer: 1 and 1
+        gable doors: left
+        inner posts: no
+        finials: small
+        seed: 0
+      - long: 5
+        wide: 5
+        walls: 3
+        from: 11 1
+        eaves: 1
+        overhang: 0 and 1
+        sheer: 0 and 0
+        gable doors: none
+        side door: 2
+        inner posts: no
+        finials: no
+        smoke louvre: no
+        props: no
+        seed: 7
+    woodpile:   # ESTIMATE: logs on their sides along the back eave line
+      - from: {from: 2, to: 8, at: 9}
+        tall: 2
+        logs along: x
+    lantern pole:   # ESTIMATE: by the door gable
+      - {at: -3 5, tall: 3}
+    drying rack:   # ESTIMATE: behind the house
+      - from: {from: 2, to: 4, at: 11}
+        tall: 2
+        hung with: leather
+    blocks:
+      # the yard: trodden earth, paths, beds of earth and sand
+      - coarse dirt at -3 -1 -2 to 18 -1 -2
+      - coarse dirt at -3 -1 -1 to 3 -1 -1
+      - coarse dirt at 5 -1 -1 to 7 -1 -1
+      - coarse dirt at 9 -1 -1 to 18 -1 -1
+      - coarse dirt at -3 -1 0 to -1 -1 2
+      - coarse dirt at 11 -1 0 to 18 -1 0
+      - coarse dirt at 16 -1 1 to 18 -1 8
+      - coarse dirt at -3 -1 4 to -1 -1 8
+      - coarse dirt at 11 -1 6 to 15 -1 8
+      - coarse dirt at 0 -1 7 to 3 -1 8
+      - coarse dirt at 5 -1 7 to 7 -1 8
+      - coarse dirt at 9 -1 7 to 10 -1 8
+      - coarse dirt at 4 -1 8
+      - coarse dirt at 8 -1 8
+      - cobblestone at 4 -1 2 to 6 -1 4
+      - cobblestone at 1 0 0
+      - cobblestone at 15 0 1
+      - cobblestone at 11 0 2
+      - cobblestone at 10 0 4
+      - cobblestone at 11 0 5
+      - cobblestone at 3 0 6
+      - cobblestone at 9 0 6
+      - dirt path at -4 -1 3 to -1 -1 3
+      - farmland at 6 -1 -8 to 9 -1 -4
+      - mossy cobblestone at 7 0 0
+      - mossy cobblestone at 9 0 0
+      - mossy cobblestone at 10 0 5
+      - mossy cobblestone at 6 0 6
+      # furniture and fittings
+      - campfire at 5 0 3
+      - chest at 9 0 3, facing left
+      - cobblestone slab at 5 0 2
+      - cobblestone slab at 4 0 3
+      - cobblestone slab at 6 0 3
+      - cobblestone slab at 5 0 4
+      - composter at 14 0 3
+      - crafting table at 2 0 5
+      - dark oak stairs at 16 7 2, facing back, half bottom
+      - dark oak stairs at 16 7 4, facing front, half bottom
+      - lantern at 7 4 3, hanging
+      - loom at 1 0 1, facing back
+      - red bed at 8 0 1, facing right, part foot
+      - red bed at 9 0 1, facing right, part head
+      - white bed at 8 0 5, facing right, part foot
+      - white bed at 9 0 5, facing right, part head
+      # stores and dressing
+      - barrel at -1 0 1
+      - barrel at 14 0 4
+      - barrel at 1 0 5
+      - beetroots at 6 0 -7 to 9 0 -7
+      - beetroots at 6 0 -4 to 9 0 -4
+      - carrots at 6 0 -8 to 9 0 -8
+      - carrots at 6 0 -5 to 9 0 -5
+      - stripped oak log at -2 0 0
+      - dark oak log at 16 6 2
+      - dark oak log at 16 6 4
+      - hay block at 12 0 4 to 12 1 4
+      - item frame at -1 1 5, item shield, wall +x
+      - sheep at 13 0 4, facing left
+      - spruce fence at 5 0 -9 to 10 0 -9
+      - spruce fence at 5 0 -8 to 5 0 -6
+      - spruce fence at 10 0 -8 to 10 0 -3
+      - spruce fence at 5 0 -4 to 5 0 -3
+      - spruce fence at 6 0 -3 to 9 0 -3
+      - spruce fence gate at 5 0 -5, facing right
+      - wheat at 6 0 -6 to 9 0 -6
