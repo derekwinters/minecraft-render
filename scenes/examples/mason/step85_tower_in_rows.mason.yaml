@@ -1,0 +1,16 @@
+# Step 85: the step 81b house with its towers' height in rows ('tower:
+# every corner, 3 wide, 13 tall, standing out, crenellated'): each tower's
+# walls 13 rows from its foot, to y 12, the top storey cut off there, and
+# its merlons on that, as the small bank's towers are counted.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 11, deep: 11, tall: 4}
+    storeys: 2
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 1, block: glass panes}
+    roof: {style: flat, block: oak, parapet: yes, crenellated: yes}
+    tower: every corner, 3 wide, 13 tall, standing out, crenellated

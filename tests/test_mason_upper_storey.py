@@ -12,11 +12,12 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
 from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E402
+from blockrender.mason.to_mason import to_mason   # noqa: E402
 from blockrender.mason.over import Over, read_over                     # noqa: E402
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
-STEP114 = os.path.join(STEPS, 'step114_upper_storey_over_part_of_the_plan.mason')
-TEXT = open(STEP114, encoding='utf-8').read()
+STEP114 = os.path.join(STEPS, 'step114_upper_storey_over_part_of_the_plan.mason.yaml')
+TEXT = to_mason(open(STEP114, encoding='utf-8').read(), STEP114)   # the step in Mason lines
 HOUSE = ('box: 9 wide, 6 deep, 4 tall\ndoor: front\nwindows: 2 per wall\nroof: gable, oak\n'
          'top box: 4 wide, 6 deep, 3 tall\ntop at: over the house, left\ntop windows: 1 per wall\ntop roof: gable, oak\n')
 

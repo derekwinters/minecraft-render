@@ -1,0 +1,16 @@
+# Step 20: the step 8 house with an oak balcony and no patio under it:
+# the upper floor carried out over the grass, on a post at each outer corner.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall per storey: 4}
+    storeys: 2
+    raised: 1 block on cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    balcony: {wall: front, block: oak, on posts: yes}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+    chimney: {where: back right, block: bricks}

@@ -1,0 +1,16 @@
+# Step 98: set-backs that differ side by side ('storeys: 3, set back 4
+# then 3 at the sides, 1 at the front'): three tiers, each its own
+# height ('box: ..., 5, 4 and 4 tall'), the second 4 in at each side and
+# 1 at the front, the third 3 more at each side and 1 more at the front,
+# the back sheer from the ground to the top; a crenellated parapet round
+# each terrace and the roof.
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    box: 22 wide, 10 deep, 5, 4 and 4 tall
+    storeys: {count: 3, set back: 4 then 3 at the sides, front: 1}
+    floor: {block: spruce, thick: 2, under the roof: stone bricks}
+    door: {wall: front, wide: 2}
+    windows: {front: 2, each side: 1}
+    roof: {style: flat, block: stone bricks, parapet: yes, crenellated: yes}

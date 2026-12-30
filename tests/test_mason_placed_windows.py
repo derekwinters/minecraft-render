@@ -15,6 +15,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
 from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E402
+from blockrender.mason.to_mason import to_mason   # noqa: E402
 from blockrender.mason.words import parse                              # noqa: E402
 from blockrender.mason.yaml_form import parse_yaml                     # noqa: E402
 
@@ -34,7 +35,7 @@ def glazed(b, z=None, x=None):
 
 class Step120AtChosenBlocks(unittest.TestCase):
     def test_the_front_and_back_at_their_blocks(self):
-        b = step('step120_windows_at_chosen_blocks.mason')
+        b = step('step120_windows_at_chosen_blocks.mason.yaml')
         x = b.box
         self.assertEqual(b.windows.at, {'front': [3, 8], 'back': [5]})
         self.assertEqual(sorted({c[0] - x.x0 for c in b.windows.cells if c[2] == x.z0}), [3, 8])
@@ -86,7 +87,7 @@ class Step120AtChosenBlocks(unittest.TestCase):
 
 class Step121Up(unittest.TestCase):
     def test_two_up(self):
-        b = step('step121_windows_up_over_a_base_course.mason')
+        b = step('step121_windows_up_over_a_base_course.mason.yaml')
         x = b.box
         self.assertEqual(sorted({c[1] for c in b.windows.cells}), [x.base + 2, x.storey_base(1) + 2])
         self.assertEqual(b.world.get(x.x0 + 3, x.base, x.z0).name, 'polished_andesite')   # the course, a row under it
@@ -105,7 +106,7 @@ class Step121Up(unittest.TestCase):
 
 class Step122BetweenTheColumns(unittest.TestCase):
     def test_a_pair_in_each_gap_but_the_doors(self):
-        b = step('step122_windows_between_the_columns.mason')
+        b = step('step122_windows_between_the_columns.mason.yaml')
         cols = sorted(x for x, _ in b.patio.posts)
         door = {x for x, _, _ in b.door.cells}
         front = sorted({c[0] for c in b.windows.cells if c[2] == b.box.z0 and c[1] == b.box.base + 1})
@@ -118,7 +119,7 @@ class Step122BetweenTheColumns(unittest.TestCase):
 
 class Step123AtRows(unittest.TestCase):
     def test_each_face_at_its_rows(self):
-        b = step('step123_windows_at_rows.mason')
+        b = step('step123_windows_at_rows.mason.yaml')
         x = b.box
         self.assertEqual(sorted(c[1] - x.base for c in b.windows.cells if c[2] == x.z0), [6, 11])
         self.assertEqual(sorted(c[1] - x.base for c in b.windows.cells if c[0] == x.x0), [2, 7])
@@ -129,7 +130,7 @@ class Step123AtRows(unittest.TestCase):
             compile_text(HOUSE + 'windows: 2 tall, left at rows 3\n')
 
     def test_slits_in_the_towers(self):
-        b = step('step123b_slits_in_the_towers.mason')
+        b = step('step123b_slits_in_the_towers.mason.yaml')
         self.assertEqual(b.windows.rows, {'towers': [6, 11, 16]})
         for tb, place in zip(b.tower.boxes, b.tower.places):
             front = 'front' in place
@@ -138,8 +139,8 @@ class Step123AtRows(unittest.TestCase):
             got = sorted(y for (xx, y, zz), v in b.world.items() if (xx, zz) == (mid, z) and v.name == 'iron_bars')
             self.assertEqual(got, [b.box.base + r + k for r in (6, 11, 16) for k in (0, 1)], place)
         with self.assertRaisesRegex(MasonError, 'out of the tower'):
-            compile_text(open(os.path.join(STEPS, 'step123b_slits_in_the_towers.mason')).read()
-                         .replace('rows 6, 11 and 16', 'rows 6 and 30'))
+            path = os.path.join(STEPS, 'step123b_slits_in_the_towers.mason.yaml')
+            compile_text(to_mason(open(path).read(), path).replace('rows 6, 11 and 16', 'rows 6 and 30'))
 
 
 if __name__ == '__main__':

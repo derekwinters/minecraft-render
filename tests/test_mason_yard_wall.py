@@ -20,7 +20,7 @@ PLAIN = lambda b: b and b.name.removeprefix('cracked_').removeprefix('mossy_')  
 
 class Step118CrenellatedYardWall(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step118_crenellated_yard_wall.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step118_crenellated_yard_wall.mason.yaml'))
         self.w = self.b.world
 
     def test_as_read(self):

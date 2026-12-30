@@ -1,0 +1,15 @@
+# Step 119: a spire's rows a ring ('roof: flat, oak, parapet, crenellated,
+# spire of deepslate tiles, drum 4 tall, 3 rows a ring'): the step 61
+# house, its spire climbing three rows to each ring in place of two, a
+# steeper point, as the greymantle ward keep's.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 15, deep: 15, tall: 4}
+    storeys: {count: 2, set back: 2 every storey}
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 1, block: glass panes}
+    roof: flat, oak, parapet, crenellated, spire of deepslate tiles, drum 4 tall, 3 rows a ring

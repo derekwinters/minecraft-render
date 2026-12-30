@@ -35,7 +35,7 @@ class OneColumnFillsTheLongSide(unittest.TestCase):
         """The rear views were about 1556 px wide: their labels moved to one
         column after the scale was chosen for two."""
         from blockrender.mason.pictures import draw
-        for path in (CHAPEL, os.path.join(ROOT, 'scenes', 'examples', 'mason', 'step49_door_upstairs.mason')):
+        for path in (CHAPEL, os.path.join(ROOT, 'scenes', 'examples', 'mason', 'step49_door_upstairs.mason.yaml')):
             with self.subTest(os.path.basename(path)), tempfile.TemporaryDirectory() as d:
                 b = load(path)
                 v = select(plan(b, settings(path)), ['rear'])[0]

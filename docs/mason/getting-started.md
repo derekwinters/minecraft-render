@@ -1,9 +1,10 @@
 # Getting started
 
 This guide writes a small Mason file in YAML, builds it, then grows it
-one step at a time. Everything here also works in Mason's line form
-(`*.mason`), which reads the same; the
-[language reference](../tools/mason.md) has every word in full.
+one step at a time. YAML is Mason's default form; everything here also
+works in Mason's line form (`*.mason`), which reads the same, and a short
+Mason phrase is a fine YAML value where it reads better than a mapping.
+The [language reference](../tools/mason.md) has every word in full.
 
 Mason needs only the library's dependencies (Python 3, Pillow, numpy).
 Run the commands from the repository's root:

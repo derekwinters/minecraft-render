@@ -13,6 +13,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
 from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E402
+from blockrender.mason.to_mason import to_mason   # noqa: E402
 from blockrender.mason.roof import deck_spire_square                   # noqa: E402
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
@@ -21,11 +22,11 @@ HOUSE = 'site: 1x1 chunks\nbox: 7 wide, 7 deep, 4 tall\nwalls: stone bricks\n'
 
 class Step119ThreeRowsARing(unittest.TestCase):
     def test_the_deck_spire_three_rows_a_ring(self):
-        b = compile_file(os.path.join(STEPS, 'step119_three_rows_a_ring.mason'))
+        b = compile_file(os.path.join(STEPS, 'step119_three_rows_a_ring.mason.yaml'))
         r, w = b.roof, b.world
         self.assertEqual(r.ring_rows, 3)
-        two = compile_text(open(os.path.join(STEPS, 'step119_three_rows_a_ring.mason')).read()
-                           .replace(', 3 rows a ring', ''))
+        path = os.path.join(STEPS, 'step119_three_rows_a_ring.mason.yaml')
+        two = compile_text(to_mason(open(path).read(), path).replace(', 3 rows a ring', ''))   # in Mason lines
         x0, z0, d = deck_spire_square(b.box.storey_box(b.box.storeys - 1), r)
         rings = d // 2 + 1                                   # 7 wide: rings 7, 5, 3 and the point
         self.assertEqual(r.spire_top - two.roof.spire_top, rings)   # a row more for each ring, the point too
@@ -34,7 +35,7 @@ class Step119ThreeRowsARing(unittest.TestCase):
                          ['deepslate_tiles', 'deepslate_tiles', 'deepslate_tile_stairs'])
 
     def test_a_cone_one_row_a_ring(self):
-        b = compile_file(os.path.join(STEPS, 'step119b_one_row_a_ring.mason'))
+        b = compile_file(os.path.join(STEPS, 'step119b_one_row_a_ring.mason.yaml'))
         x, w = b.box, b.world
         self.assertEqual(b.roof.ring_rows, 1)
         top = x.storey_box(x.storeys - 1).top

@@ -14,6 +14,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
 from blockrender.mason import MasonError, compile_file, compile_text   # noqa: E402
+from blockrender.mason.to_mason import to_mason   # noqa: E402
 from blockrender.mason.roof import deck_spire_square                   # noqa: E402
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
@@ -52,7 +53,8 @@ class Step124SpireInStages(unittest.TestCase):
         self.assertEqual(len(row(w, x.top + 9)), 12)       # the 5-wide stage cut 2 in: 13 cells, its middle hollow
 
     def test_same_as_the_line(self):
-        text = open(os.path.join(STEPS, 'step88_round_plan.mason')).read()
+        path = os.path.join(STEPS, 'step88_round_plan.mason.yaml')
+        text = to_mason(open(path).read(), path)                  # step 88 in Mason lines
         text = (text.replace('box: 9 wide, 9 deep', 'box: 11 wide, 11 deep').replace('plan: round', 'plan: octagon')
                 .replace('floor: spruce', 'floor: spruce, under the roof')
                 .replace('roof: spire, deepslate tiles', 'roof: spire, deepslate tiles, in stages of 1, 2, 3, 3, '
@@ -64,7 +66,7 @@ class Step124SpireInStages(unittest.TestCase):
 
 class Step124bDeckSpireInStages(unittest.TestCase):
     def test_three_stages_of_three_rows(self):
-        b = compile_file(os.path.join(STEPS, 'step124b_deck_spire_in_stages.mason'))
+        b = compile_file(os.path.join(STEPS, 'step124b_deck_spire_in_stages.mason.yaml'))
         r, w = b.roof, b.world
         self.assertEqual(r.stages, ((3, 0, None), (3, 1, None), (3, 2, None)))
         x0, z0, d = deck_spire_square(b.box.storey_box(b.box.storeys - 1), r)

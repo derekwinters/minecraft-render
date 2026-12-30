@@ -1,0 +1,8 @@
+# Step 2: the step 1 box with a gable roof.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall: 4}
+    walls: stone bricks
+    roof: {style: gable, block: oak}

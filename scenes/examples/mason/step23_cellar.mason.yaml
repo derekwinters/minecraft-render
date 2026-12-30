@@ -1,0 +1,17 @@
+# Step 23: the step 22 house with a cellar: a storey under the ground
+# floor, 3 blocks of headroom, reached by a ladder in the back right corner.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall per storey: 4}
+    storeys: 2
+    raised: 1 block on cobblestone
+    cellar: 3 tall
+    walls: {block: stone bricks, upstairs: spruce}
+    jetty: 1 block at the front
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+    chimney: {where: back right, block: bricks}

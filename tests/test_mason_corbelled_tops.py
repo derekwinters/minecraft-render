@@ -22,7 +22,7 @@ PLAIN = lambda b: b.name.removeprefix('cracked_').removeprefix('mossy_') if b el
 
 class Step112CorbelledTops(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step112_corbelled_tops.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step112_corbelled_tops.mason.yaml'))
         self.x, self.w = self.b.box, self.b.world
 
     def test_as_read(self):
@@ -57,7 +57,7 @@ class Step112CorbelledTops(unittest.TestCase):
 
 class RefinementAfterStep112(unittest.TestCase):
     def test_a_wall_runs_towers_and_walk(self):
-        b = compile_file(os.path.join(STEPS, 'step112b_corbelled_towers_on_a_wall.mason'))
+        b = compile_file(os.path.join(STEPS, 'step112b_corbelled_towers_on_a_wall.mason.yaml'))
         self.assertEqual((b.walk.corbel, b.walk.corbel_block), (1, 'deepslate_bricks'))
         tb, tw = b.towers[0]
         self.assertEqual(tw.top_corbels, 'deepslate_bricks')

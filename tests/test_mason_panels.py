@@ -80,7 +80,7 @@ class Step129RecessedPanels(unittest.TestCase):
 
 class Step129bFootTwoHigh(unittest.TestCase):
     def test_two_rows_of_cobblestone_and_the_panels_above(self):
-        b = compile_file(os.path.join(STEPS, 'step129b_foot_two_high.mason'))
+        b = compile_file(os.path.join(STEPS, 'step129b_foot_two_high.mason.yaml'))
         w, x = b.world, b.box
         self.assertEqual(x.foot_rows, 2)
         for y in (x.base, x.base + 1):
