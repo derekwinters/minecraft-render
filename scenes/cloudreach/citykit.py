@@ -543,6 +543,7 @@ def render_concept(slug, name, t, city, iso_labels, front_labels, close_labels, 
     t0 = time.time()
     full = copy(t.world)
     full.blocks.update(city.blocks)
+    carve(full, city)
     top = check_limits(full)
     sky = copy(full)
     clouds(sky, CLOUD_Y, seed, CLOUD_PUFFS, t.y.shape[0], cloud_keep(t))
@@ -564,6 +565,14 @@ def render_concept(slug, name, t, city, iso_labels, front_labels, close_labels, 
            note=close_note, labels=close_labels, min_long_side=2600, refine=True)
     print(f'{name}: {len(city.blocks)} city blocks, top y {top}, rendered in {time.time() - t0:.1f} s')
     return full
+
+
+def carve(full, city):
+    """Remove the terrain blocks in the cells a city marks as air (`city.carve`, optional):
+    stairwells and tunnels through the mountain."""
+    for c in getattr(city, 'carve', ()):
+        if c not in city.blocks:
+            full.blocks.pop(c, None)
 
 
 def front_point(world, pred):
@@ -696,6 +705,7 @@ def compare_sheet(t, entries, out, tiles_dir, title, footer):
     for slug, name, idea, city, low in entries:
         w = copy(t.world)
         w.blocks.update(city.blocks)
+        carve(w, city)
         top = check_limits(w)
         clouds(w, CLOUD_Y, 3, CLOUD_PUFFS, t.y.shape[0], cloud_keep(t))
         path = f'{tiles_dir}/{slug}.png'

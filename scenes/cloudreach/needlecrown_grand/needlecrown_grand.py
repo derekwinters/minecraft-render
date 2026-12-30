@@ -91,6 +91,19 @@ BRIDGE_ARCH = 3
 PILLAR_EVERY = 4         # arcade pillars where a bridge crosses a lower central terrace
 CORRIDOR = 3             # houses and trees keep this far from a bridge's line
 
+# ------------------------------------------------------------------ the needle stairs (ESTIMATES)
+# USER: "a spiral staircase around a ladder to each pillar". In every needle a lined stairwell: a
+# ladder up one face of a central stone brick column, and a spiral of stairs round it.
+WELL_R = 3.5             # the stairwell's open radius; its lining stands at 4 (9 across outside)
+SPIRAL_IN = 1.5          # the spiral's inner edge: 2 blocks wide (1.5 to 3.5 from the axis)
+STEPS_PER_TURN = 16      # one block of rise per step: 16 blocks of headroom per turn
+TOP_LANDING = 9          # steps' worth of floor (about 200 degrees) left as the top landing
+LANDING_END = 90         # the top landing runs from this angle (degrees, 0 = +x, 90 = +z) round to 292
+DOOR_ANGLE = 270         # foot corridor and crown door face -z (toward the viewer's side)
+FOOT_ABOVE = 3           # the foot door sits where the hillside is this far above the needle's foot
+SLIT_EVERY = 4           # a window slit beside every 4th step, between the peak top and the waist
+STAIR = 'stone_brick_stairs'
+
 WALL, TRIM, PAVE = 'polished_andesite', 'stone_bricks', 'smooth_stone'
 ROOF, ROOF_CAP = 'purple_concrete_stairs', 'amethyst_block'
 GLASS, GOLD, PARAPET = 'purple_stained_glass', 'gold_block', 'stone_brick_wall'
@@ -143,7 +156,9 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
         wob = int(2 * math.sin(x * 0.4 + z * 0.23))
         return ROCK[((y + wob) // 4) % len(ROCK)]
     keep_fn = K.from_peak(t, hang=hang, summit_y=top_y + 1)
-    K.put_shell(w, {c for c in solid if keep_fn(*c)}, pick)
+    solid = {c for c in solid if keep_fn(*c)}
+    K.put_shell(w, solid, pick)
+    a.update(solid=solid, from_y=from_y, top_y=top_y, waist_y=waist_y, fy=tiers[0][0], cx=cx, cz=cz)
     a['needle'] = K.front_point(w, lambda x, y, z: y == (top_y + waist_y) // 2
                                 and math.hypot(x - cx, z - cz) < r0)
     a['corbel'] = K.front_point(w, lambda x, y, z: y == (waist_y + t1) // 2 + 3
@@ -269,6 +284,156 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
     return a
 
 
+def cardinal(dx, dz):
+    """The cardinal side ('+x', '-x', '+z', '-z') nearest a direction."""
+    if abs(dx) >= abs(dz):
+        return '+x' if dx > 0 else '-x'
+    return '+z' if dz > 0 else '-z'
+
+
+def stairwell(w, t, n):
+    """A stairwell in needle n (needle_city's anchors): ladder on a central column, a spiral stair
+    round it, a corridor and door at the foot, a landing and a door in a small stair house on the
+    lowest crown floor, window slits along the spiral. Returns its anchors; adds the cells that
+    must stay empty to n['air']."""
+    cx, cz, solid, fy = n['cx'], n['cz'], n['solid'], n['fy']
+    air = set()
+    s = {}
+
+    def d(x, z):
+        return math.hypot(x - cx, z - cz)
+
+    def rock(x, y, z):
+        return (x, y, z) in solid or (0 <= x < t.y.shape[1] and 0 <= z < t.y.shape[0] and y < K.ground(t, x, z))
+    # the foot door: down the -z side to where the hillside is near the needle's foot
+    th_d = math.radians(DOOR_ANGLE)
+    ux, uz = round(math.cos(th_d)), round(math.sin(th_d))
+    for k in range(5, 60):
+        g = K.ground(t, cx + ux * k, cz + uz * k)
+        if g <= n['from_y'] + FOOT_ABOVE:
+            dd, door_y = k, g
+            break
+    s['door_y'], s['door'] = door_y, (cx + ux * dd, door_y, cz + uz * dd)
+    top = fy - 1                                     # the crown floor's blocks
+    H = top - door_y                                 # steps, one block each, the last at fy - 2
+    step = 2 * math.pi / STEPS_PER_TURN
+    th0 = math.radians(LANDING_END) - H * step
+    ring = [(x, z) for x in range(cx - 4, cx + 5) for z in range(cz - 4, cz + 5)]
+
+    def sector(x, z):                                # the step index (mod a turn) of a ring cell
+        return int(round((math.atan2(z - cz, x - cx) - th0) / step)) % STEPS_PER_TURN
+    # lining, floor, core column, ladder
+    for x, z in ring:
+        r = d(x, z)
+        if WELL_R < r <= WELL_R + 1:
+            for y in range(door_y - 1, top):
+                w.put(x, y, z, TRIM if (y - door_y) % 8 else CORBEL_BAND)
+        if r <= WELL_R:
+            w.put(x, door_y - 1, z, TRIM)
+            for y in range(door_y, top + 4):
+                air.add((x, y, z))
+    for y in range(door_y - 1, top + 4):
+        w.put(cx, y, cz, TRIM)
+    for y in range(door_y, top + 1):
+        w.put(cx - 1, y, cz, 'ladder', wall='+x')
+    s['ladder'] = (cx - 0.5, (door_y + top) / 2, cz + 0.5)
+    # the spiral: step k at y = door_y + k, in the sector at angle th0 + k * step
+    by_sector = {}
+    for x, z in ring:
+        if SPIRAL_IN <= d(x, z) <= WELL_R:
+            by_sector.setdefault(sector(x, z), []).append((x, z))
+    for k in range(H):
+        th = th0 + k * step
+        face = cardinal(-math.sin(th), math.cos(th))
+        for x, z in by_sector.get(k % STEPS_PER_TURN, []):
+            w.put(x, door_y + k, z, STAIR, facing=face)
+    s['spiral'] = (cx + 0.5 + 2.5 * math.cos(th0 + (H // 2) * step), door_y + H // 2 + 0.5,
+                   cz + 0.5 + 2.5 * math.sin(th0 + (H // 2) * step))
+    # the top landing: the crown floor over about 200 degrees of the well; open over the last steps
+    landing = {(H + j) % STEPS_PER_TURN for j in range(TOP_LANDING)}
+    for x, z in ring:
+        if d(x, z) <= WELL_R and (x, z) != (cx, cz):
+            if (x, z) != (cx - 1, cz) and sector(x, z) in landing and d(x, z) >= SPIRAL_IN - 0.6:
+                w.put(x, top, z, PAVE)
+                air.discard((x, top, z))
+            elif (x, z) != (cx - 1, cz):
+                w.remove(x, top, z)
+    w.put(cx - 1, top, cz, 'ladder', wall='+x')
+    # the stair house over the well on the crown floor, its door facing -z
+    for x, z in ring:
+        r = d(x, z)
+        if WELL_R < r <= WELL_R + 1:
+            for y in range(fy, fy + 3):
+                w.put(x, y, z, WALL if y < fy + 2 else TRIM)
+        if r <= WELL_R + 1:
+            w.put(x, fy + 3, z, TRIM)
+        if r <= WELL_R:
+            for y in range(fy, fy + 3):
+                if (x, y, z) in w.blocks and (x, z) != (cx, cz) and (x, z) != (cx - 1, cz):
+                    w.remove(x, y, z)
+    cdx, cdz = cx + ux * 4, cz + uz * 4
+    w.put(cdx, fy, cdz, 'spruce_door', facing=cardinal(ux, uz), half='lower')
+    w.put(cdx, fy + 1, cdz, 'spruce_door', facing=cardinal(ux, uz), half='upper')
+    w.put(cx + 1, fy + 1, cz, 'lantern', hanging=False)
+    s['crown_door'] = (cdx + 0.5, fy + 1, cdz + 0.5)
+    # the foot corridor and door
+    for k in range(4, dd + 1):
+        x, z = cx + ux * k, cz + uz * k
+        w.put(x, door_y - 1, z, TRIM)
+        for y in (door_y, door_y + 1):
+            w.remove(x, y, z)
+            air.add((x, y, z))
+        for sx_, sz_ in ((x + uz, z + ux), (x - uz, z - ux)):
+            for y in (door_y, door_y + 1):
+                if rock(sx_, y, sz_) or k == dd:
+                    w.put(sx_, y, sz_, TRIM)
+        if rock(x, door_y + 2, z) or k == dd:
+            w.put(x, door_y + 2, z, CORBEL_BAND if k == dd else TRIM)
+    w.put(cx + ux * dd, door_y, cz + uz * dd, 'spruce_door', facing=cardinal(ux, uz), half='lower')
+    w.put(cx + ux * dd, door_y + 1, cz + uz * dd, 'spruce_door', facing=cardinal(ux, uz), half='upper')
+    air -= {(cx + ux * dd, door_y, cz + uz * dd), (cx + ux * dd, door_y + 1, cz + uz * dd)}
+    # window slits beside the spiral where the needle stands free of the mountain
+    s['slits'] = []
+    for k in range(H):
+        y1 = door_y + k + 2
+        if k % SLIT_EVERY or not (n['top_y'] + 3 <= y1 <= n['waist_y'] + 3):
+            continue
+        th = th0 + k * step
+        cells = []
+        r = WELL_R + 0.6
+        while True:
+            x, z = int(round(cx + r * math.cos(th))), int(round(cz + r * math.sin(th)))
+            if (x, y1, z) not in solid and r > WELL_R + 2:
+                break
+            if (x, z) not in cells:
+                cells.append((x, z))
+            r += 0.5
+            if r > 20:
+                break
+        if not cells or K.ground(t, *cells[-1]) > y1 - 1:
+            continue
+        for x, z in cells:
+            for y in (y1, y1 + 1):
+                w.remove(x, y, z)
+                air.add((x, y, z))
+        for x, z in cells:
+            for nx, nz in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                if (nx, nz) not in cells:
+                    for y in (y1, y1 + 1):
+                        if (nx, y, nz) in solid and (nx, y, nz) not in w.blocks:
+                            w.put(nx, y, nz, TRIM)
+            for y in (y1 - 1, y1 + 2):
+                if (x, y, z) in solid and (x, y, z) not in w.blocks:
+                    w.put(x, y, z, TRIM)
+        ox, oz = cells[-1]
+        if (ox, y1 + 2, oz) in w.blocks:
+            w.put(ox, y1 + 2, oz, CORBEL_BAND)
+        s['slits'].append((ox + 0.5, y1 + 1, oz + 0.5))
+    s.update(top=fy, H=H, turns=H / STEPS_PER_TURN, foot_d=dd)
+    n.setdefault('air', set()).update(air)
+    return s
+
+
 def build_city(M, t):
     w = World()
     sx, sy, sz = K.summit_point(t)
@@ -359,6 +524,14 @@ def build_city(M, t):
             r_at = ta['rad'](y0, th) - 1
             P.brace(w, (p['x'] + 0.5 + r_at * math.cos(th), y0, p['z'] + 0.5 + r_at * math.sin(th)),
                     (bx + 0.5, yb, bz + 0.5), TRIM, CORBEL_BAND)
+
+    # the needle stairs, last, so they open the floors they come up through
+    w.carve = set()
+    a['stairs'] = stairwell(w, t, a)
+    w.carve |= a['air']
+    for name, (p, spec, ta) in towers.items():
+        ta['stairs'] = stairwell(w, t, ta)
+        w.carve |= ta['air']
     return w, a, towers
 
 
@@ -371,6 +544,18 @@ def back_point(world, pred):
     """A label anchor the back-right camera can see: the +x face of the block nearest that viewer."""
     x, y, z = max((p for p in world.blocks if pred(*p)), key=lambda p: (p[0] + p[2], p[1]))
     return (x + 1, y + 0.5, z + 0.5)
+
+
+def fill_cut(world, t, n, cells):
+    """Fill the given cut-face cells that are inside needle n's rock (or under the ground) and not
+    meant to be air: the renders place only visible blocks, so a cut face would show hollow."""
+    for x, y, z in cells:
+        if (x, y, z) in world.blocks or (x, y, z) in n['air']:
+            continue
+        inside = (x, y, z) in n['solid']
+        under = 0 <= x < t.y.shape[1] and 0 <= z < t.y.shape[0] and y < K.ground(t, x, z) - 1
+        if inside or under:
+            world.put(x, y, z, CUT_FACE)
 
 
 CLOSE_CUT = 200          # the close-up's cut: the central city and the peak needles' crowns
@@ -455,6 +640,104 @@ def main():
            note='The north shoulder needle and its bridge, hidden behind the city from the front.',
            labels=back_labels, min_long_side=2800, refine=True)
     print(f'back view in {time.time() - t0:.1f} s')
+    needle_views(t, full, city_w, a, towers)
+
+
+CUT_BELOW = 4            # the cutaway starts this far below the lowest foot door
+CUT_FACE = 'deepslate'   # cut rock is drawn dark, so the lit stairwells stand out
+SECTION_PAD = 6          # the section frames the central stairwell this far beyond its foot and head
+
+
+def needle_views(t, full, city_w, a, towers):
+    """The section through the central needle's stairwell and a cutaway of all four stairwells."""
+    from blockrender import render, iso, ortho
+    sx, sy, sz = K.summit_point(t)
+    st = a['stairs']
+    # ---- section: a 2-block slice through the axis (the ladder's and the core's columns), from -x
+    sec = K.copy(full)
+    R = max(int(math.hypot(x - sx, z - sz)) for x, y, z in a['solid'] if y == a['fy'] - 1) + 2
+    y0, y1 = st['door_y'] - SECTION_PAD, a['fy'] + SECTION_PAD + 4
+    fill_cut(sec, t, a, [(x, y, z) for x in (sx - 1, sx) for y in range(y0, y1) for z in range(sz - R, sz + R + 1)])
+    labels = [L(f'Crown door, y {a["fy"]}: into the hall under the market tier', st['crown_door'], side='right'),
+              L(f'Top landing on the lowest ring\'s floor, y {a["fy"] - 1}', (sx - 0.5, a['fy'], sz + 2.5),
+                side='right'),
+              L(f'Ladder shaft, y {st["door_y"]} to {a["fy"] - 1}, on a stone brick column', st['ladder']),
+              L(f'Spiral stair, 2 wide, {st["H"]} steps ({st["turns"]:.1f} turns)',
+                min(((x - 0.5, y + 0.5, z + 0.5) for (x, y, z), b in sec.blocks.items()
+                     if b.name == STAIR and x == sx - 1 and abs(y - (st['door_y'] + a['fy']) // 2) < 10),
+                    key=lambda p: abs(p[1] - (st['door_y'] + a['fy']) // 2)), side='right'),
+              L(f'Lined stairwell, {int(2 * WELL_R + 2)} across', (sx - 0.5, (st['door_y'] + a['fy']) // 2 + 9,
+                                                                 sz + WELL_R + 1)),
+              L(f'Foot door, y {st["door_y"]}, on the hillside', st['door']),
+              L(f'Summit, y {sy}', (sx - 0.5, sy, sz + 0.5)),
+              L(f'Corbel cone and lowest ring, y {a["fy"]}', (sx - 0.5, a['fy'] - 6, sz + R - 8), side='right')]
+    render(sec, ortho('left'), f'out/cloudreach_{SLUG}_section_needle.png',
+           clip={'x': (sx - 1, sx), 'y': (y0, y1), 'z': (sz - R, sz + R)},
+           title=f'Cloudreach Needlecrown variation: {NAME}, section through the central needle\'s stairwell',
+           note='Seen from -x, a 2-block slice through the axis; the cut rock is drawn dark. The needle\'s foot '
+                'door opens on the summit\'s hillside; the spiral and the ladder climb to the lowest ring.',
+           labels=labels, min_long_side=2400, ruler=True, ruler_vtitle='world Y')
+    # ---- cutaway: every needle's front half taken away (the side toward the camera), crowns cut off
+    needles = [('Central', a)] + [(name, ta) for name, (p, spec, ta) in towers.items()]
+    cut = K.copy(full)
+
+    def cap(x, z):                                   # cut everything above each crown's stair house
+        h = min(n['fy'] for _, n in needles) + 4
+        for _, n in needles:
+            if math.hypot(x - n['cx'], z - n['cz']) <= n['r0'] + 3:
+                h = max(h, n['fy'] + 4)
+        return h
+    radius = {}
+    for _, n in needles:
+        n['r0'] = max(math.hypot(x - n['cx'], z - n['cz']) for x, y, z in n['solid'] if y == n['fy'] - 1)
+        r = {}
+        for x, y, z in n['solid']:
+            r[y] = max(r.get(y, 0), math.hypot(x - n['cx'], z - n['cz']))
+        radius[id(n)] = r
+    caps = {}
+    for x, y, z in list(cut.blocks):
+        c = caps.get((x, z))
+        if c is None:
+            c = caps[(x, z)] = cap(x, z)
+        if y > c:
+            del cut.blocks[(x, y, z)]
+            continue
+        if cut.blocks[(x, y, z)].name == 'ladder':
+            continue
+        for _, n in needles:
+            if n['stairs']['door_y'] - 3 <= y <= n['fy'] + 4 and (x - n['cx']) + (z - n['cz']) < 0:
+                rr = max(radius[id(n)].get(y, 0), 14) + 2
+                if math.hypot(x - n['cx'], z - n['cz']) <= rr:
+                    del cut.blocks[(x, y, z)]
+                    break
+    for _, n in needles:
+        face = []
+        for y in range(n['stairs']['door_y'] - 3, n['fy']):
+            rr = int(max(radius[id(n)].get(y, 0), 14) + 2)
+            for dx in range(-rr, rr + 1):
+                if math.hypot(dx, dx) <= rr:
+                    face.append((n['cx'] + dx, y, n['cz'] - dx))
+        fill_cut(cut, t, n, face)
+    labels = []
+    sides = {'Central': 'right', 'West shoulder': 'left', 'East subpeak': 'right', 'North shoulder': 'left'}
+    for name, n in needles:
+        sw = n['stairs']
+        labels.append(L(f'{name} stairwell: foot door y {sw["door_y"]}, crown door y {n["fy"]}, '
+                        f'{sw["H"]} steps', (n['cx'] + 0.5, n['fy'] + 3.5, n['cz'] + 0.5), side=sides[name]))
+    labels += [L('Ladder on the central column', (sx - 0.5, (st['door_y'] + a['fy']) // 2 + 0.5, sz + 0.5),
+                 side='left'),
+               L('Spiral stair round it', (sx + 0.5 + 2 * math.cos(math.radians(45)),
+                                           (st['door_y'] + a['fy']) // 2 - 6.5, sz + 0.5 + 2 * math.sin(math.radians(45))),
+                 side='left')]
+    wst = towers['West shoulder'][2]['stairs']
+    if wst['slits']:
+        labels.append(L('Window slits along the spiral', max(wst['slits'], key=lambda p: p[1]), side='left'))
+    low = min(n['stairs']['door_y'] for _, n in needles) - CUT_BELOW
+    render(cut, iso('front-left'), f'out/cloudreach_{SLUG}_cutaway_needles.png', clip={'y': (low, None)},
+           title=f'Cloudreach Needlecrown variation: {NAME}, the four needle stairwells cut away',
+           note='The half of each needle (and of the mountain round it) nearer the viewer is taken away, the cut '
+                'rock drawn dark, and the crowns cut off above each stair house.',
+           labels=labels, min_long_side=3400, refine=True)
 
 
 if __name__ == '__main__':

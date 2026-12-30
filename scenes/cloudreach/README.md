@@ -137,8 +137,33 @@ The corbel cones flare later (a steeper curve) to carry the wider tops.
 
 The peak needles grow from their peaks like the central one, sheathing each
 peak's tip down to the slope; their lowest tiers carry full-size houses, the
-smaller upper tiers little flat-roofed ones, and each has a keep with turrets and an amethyst spire. The mountain is unchanged. Writes
-`out/cloudreach_needlecrown_grand_{iso,iso_back,front,close}.png` and
+smaller upper tiers little flat-roofed ones, and each has a keep with turrets and an amethyst spire. ### Needle stairs
+
+As asked ("a spiral staircase around a ladder to each pillar"), every needle
+holds a stairwell, built from real block states so an export would be
+buildable: a 1x1 ladder (facing +x) on the west face of a stone brick column
+on the needle's axis, and a 2-wide spiral of stone brick stairs (facing the
+way up, 16 steps and 16 blocks of headroom per turn) round it, inside a
+stone brick lining 9 across. A corridor runs in from a spruce foot door on
+the -z hillside, where the ground is about 3 blocks above the needle's
+foot; at the top the spiral arrives on a half-ring landing in the lowest
+crown floor, inside a small round stair house with a spruce door facing -z.
+Window slits open off every fourth step where the needle stands free of the
+mountain.
+
+| Needle | Foot door y | Crown door y | Steps (turns) |
+|---|---|---|---|
+| Central | 141 | 230 | 88 (5.5) |
+| West shoulder | 103 | 243 | 139 (8.7) |
+| East subpeak | 93 | 230 | 136 (8.5) |
+| North shoulder | 80 | 230 | 149 (9.3) |
+
+The renders place only visible blocks, so the section and cutaway fill the
+cut rock with dark deepslate; stairwells and tunnels carve the mountain's
+blocks through `city.carve` (citykit `carve`).
+
+The mountain is unchanged. Writes
+`out/cloudreach_needlecrown_grand_{iso,iso_back,front,close,section_needle,cutaway_needles}.png` and
 `out/cloudreach_needlecrown_grand_compare.png` (tiles in
 `out/_cloudreach_needlecrown_grand_compare/`).
 
