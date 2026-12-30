@@ -31,8 +31,8 @@ The `site` command takes the same values as `--root` and `--renders`.
 ## Requirements
 
 - S1. **Manifests drive the pages.** Every style found under the root
-  gets a style page and every `[[module]]` a module page, in manifest
-  order (styles by `order`, then slug). Titles and summaries come from the
+  gets a style page and every `[[module]]` a module page (styles in
+  `order`, then slug; modules alphabetically, see S4). Titles and summaries come from the
   manifests. Adding a module to a manifest adds its page and nav entry with no
   other change.
 - S2. **Renders fill the pages.** Images, heroes, captions, exports, status
@@ -54,13 +54,18 @@ The `site` command takes the same values as `--root` and `--renders`.
     Every page is an `index.md`, so a page's images sit next to it and the
     relative paths work with and without `use_directory_urls`.
 
-- S4. **Navigation.** Styles > *Style title* > one entry per module, in
-  manifest order. The Styles index is the section's index page, and each
+- S4. **Navigation.** Styles > *Style title* > one entry per module,
+  alphabetically by title: case- and accent-insensitive (*Järngård* sorts as
+  *jarngard*), numbers by value (*step 2* before *step 10*), ties broken by
+  module id. Styles keep their `order`. The
+  manifest order of modules still drives rendering and the render index; only
+  the site's listings sort. The Styles index is the section's index page, and each
   style page is its style section's index page (`navigation.indexes`).
 - S5. **Style page.** Title, summary, the hero render, a wide gallery per
   whole-style render (`[[render]]`, under *Whole-style render(s)*; the
   heading is left out when the style has none) with captions, a card
-  grid of the modules (hero, title, summary, variant count) linking to the
+  grid of the modules (hero, title, summary, variant count), in the nav's
+  alphabetical order (S4), linking to the
   module pages under *Modules*, then the style's README prose (`readme`,
   default `README.md`) under *Notes*, its headings moved one level down,
   as on a module page. A city page is the same with *Layouts* for its
@@ -126,7 +131,7 @@ The `site` command takes the same values as `--root` and `--renders`.
     | Docs path | What |
     |---|---|
     | `cities/index.md` | Cities index: a card per city (hero, title, summary, the style it is built in, layout count), or a *No cities yet* note |
-    | `cities/SUMMARY.md` | Navigation: Cities > *City title* > its modules, if any |
+    | `cities/SUMMARY.md` | Navigation: Cities > *City title* > its modules, if any, alphabetically as in S4 |
     | `cities/<city>/index.md` | City page: as a style page (S5), with a "A city built in the *Style* style." line linking to the style page, and its `[[render]]` galleries under *Layouts* |
     | `cities/<city>/<module>/index.md` | Module page of a city's own `[[module]]` (S6) |
     | `cities/<path in index.json>` | Every image and export the city pages use, copied |

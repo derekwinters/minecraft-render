@@ -178,7 +178,7 @@ within a style, because each becomes the output folder
 | Field | Render | Module | Type | Rule |
 |---|---|---|---|---|
 | `id` | required | required | id | Unique among the style's renders and modules. |
-| `title` | optional (default: id in title case) | required | string | Page or gallery title. |
+| `title` | optional (default: id in title case) | required | string | Page or gallery title. The site lists modules alphabetically by title (ignoring case and accents, numbers by value), in the nav and on the style page, whatever their order in the file. |
 | `summary` | optional | required | string | One line, shown on the module card. |
 | `scene` | required | required | scene or list | What to run; see *Scenes*. |
 | `outputs` | required, non-empty | required, non-empty | list of outputs | The images the scenes write; see *Outputs*. Order is gallery order; on a module page each image goes to the section of its `kind`. |
