@@ -42,6 +42,7 @@ from .frontispiece import build_frontispiece, check_frontispiece, wall_up
 from .furniture import build_furniture, build_signs, build_things, check_above_ladder
 from .partition import build_partitions, doorway_clear
 from .blocks import set_blocks
+from .norse import MAIN as NORSE_MAIN
 from .stalls import build_stalls
 from . import vault as VA
 from .passage import build_passage, check_passage, columns
@@ -198,7 +199,7 @@ def _compile(text, src, folder, more=(), change=()):
     name = facts['theme'][1] if 'theme' in facts else 'plain'
     later = frozenset(sw[2] for sw in (facts['swap'][1] if 'swap' in facts else ()) + tuple(more))
     looks = load_theme(find_theme(src, line.get('theme', 0), name, folder), later=later)
-    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge', 'cliff dock', 'path network', 'ship', 'vault house', 'vault plot', 'workshop hall', 'gothic tower', 'twin towers'} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
+    if not {'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge', 'cliff dock', 'path network', 'ship', 'vault house', 'vault plot', 'workshop hall', 'gothic tower', 'twin towers', *NORSE_MAIN} & set(facts) and set(YARD_WORDS) & {_one(k) for k in facts} \
             and not groups:
         return _swaps(_grounds(src, facts, looks, name), facts, looks)
     if 'box' not in facts and 'wall run' not in facts and 'bridge' not in facts and 'gatehouse' not in facts \
@@ -207,7 +208,7 @@ def _compile(text, src, folder, more=(), change=()):
             and 'animal pens' not in facts and 'hut' not in facts and 'tower house' not in facts \
             and 'arch bridge' not in facts and 'cliff dock' not in facts and 'path network' not in facts and 'ship' not in facts and 'vault house' not in facts and 'vault plot' not in facts \
             and 'gothic tower' not in facts and 'twin towers' not in facts \
-            and 'workshop hall' not in facts:
+            and 'workshop hall' not in facts and not set(NORSE_MAIN) & set(facts):
         raise MasonError(f"{src}: needs a 'box:' line, like 'box: 7 wide, 5 deep, 4 tall', a "
                          f"'wall run:' line, like 'wall run: 24 long, 4 thick, 6 tall', or a "
                          f"'bridge:' line, like 'bridge: 45 long, 5 wide, 4 high'")
@@ -216,7 +217,7 @@ def _compile(text, src, folder, more=(), change=()):
     site.headland = facts['headland'][1] if 'headland' in facts else None
     site.folder = folder                                # for a file another names (twin towers: a tower file)
     house, ground = _house(src, facts, looks, name, site)
-    if any(getattr(house, k, None) is not None for k in ('cliff_dock', 'path_network', 'ship', 'vault_house', 'vault_plot')):   # its own ground and yard
+    if any(getattr(house, k, None) is not None for k in ('cliff_dock', 'path_network', 'ship', 'vault_house', 'vault_plot', 'norse')):   # its own ground and yard
         return _swaps(house, facts, looks)
     first = next(w_ for w_ in ('at', 'box', 'wall run', 'bridge', 'gatehouse', 'windmill', 'portal hall', 'lighthouse', 'lava house', 'enchanting tower', 'keep', 'vault workshop', 'animal pens', 'hut', 'tower house', 'arch bridge', 'cliff dock', 'path network', 'ship', 'vault house', 'vault plot', 'workshop hall', 'gothic tower', 'twin towers') if w_ in line)
     if site.ground and site.ground.river:               # under a bridge's middle, or the site's
@@ -482,6 +483,9 @@ def _house(src, facts, looks, name, site, title='', house=None, others=None):
         return _hut(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'vault workshop' in got:                         # a workshop over a golem vault (vault_workshop.py)
         return _vault_workshop(src, facts, got, line, theme, themed, name, site, title, fail)
+    if set(NORSE_MAIN) & set(got):                      # a Norse timber hall and its village (norse.py)
+        from .norse import compile_norse
+        return compile_norse(src, facts, got, line, theme, themed, name, site, title, fail)
     if 'workshop hall' in got:                          # a hall and its trade: kilns, a round tower, a stone yard (workshop_hall.py)
         from .workshop_hall import compile_hall
         return compile_hall(src, facts, got, line, theme, themed, name, site, title, fail)

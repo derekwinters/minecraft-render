@@ -547,9 +547,13 @@ def cut_views(b, s, title, only):
             gone = walls_on(b, cut['walls_away'])
             opts['drop'] = opts.get('drop', set()) | {p for p in b.world.blocks if (p[0], p[2]) in gone}
             labs = [lb for lb in labs if (int(lb.at[0] // 1), int(lb.at[2] // 1)) not in gone]
-        if cut.get('without'):                        # these blocks left out of the view everywhere
-            gone = {'_'.join(n.split()) for n in cut['without']}
-            opts['drop'] = opts.get('drop', set()) | {p for p, blk in b.world.blocks.items() if blk.name in gone}
+        if cut.get('without'):                        # these blocks left out of the view everywhere (or in a box)
+            for entry in cut['without']:              # a block's name, or {blocks = [...], y = [lo, hi], ...}
+                names = [entry] if isinstance(entry, str) else entry.get('blocks', [])
+                gone = {'_'.join(n.split()) for n in names}
+                span = _span(entry) if isinstance(entry, dict) else _span({})
+                opts['drop'] = opts.get('drop', set()) | {p for p, blk in b.world.blocks.items()
+                                                          if blk.name in gone and _in(p, span)}
         if cut.get('keep') or cut.get('tint'):
             opts = kept_and_tinted(b.world, cut, clip, opts, (kind, corner))
         if cut.get('guides'):                         # dashed boxes and lines, in the file's frame (guide_lines)
