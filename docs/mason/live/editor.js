@@ -20,7 +20,7 @@
 // visitor's designs in this browser (My designs, the working copy, files and
 // share links).
 
-import { Reference, makePane, pathAt, entryOf, findKey, flowParts, flowSet, parseLine, valueOf } from './reference.js';
+import { Reference, makePane, pathAt, entryOf, findKey, flowParts, flowSet, parseLine, valueOf, usedWords } from './reference.js';
 import { setupLayout } from './layout.js';
 import { setupDesigns } from './designs.js';
 
@@ -140,7 +140,11 @@ async function codeMirrorEditor(parent, text, onChange, kind, hooks = {}) {
         const fix = hooks.fixOf ? hooks.fixOf(p, line.text) : null;
         widgets.push(Decoration.widget({ widget: new ProblemWidget(p, fix), block: true, side: 1 }).range(line.to));
       }
-      view.dispatch({ effects: setInline.of(Decoration.set(widgets, true)) });
+      const effects = [setInline.of(Decoration.set(widgets, true))];
+      // a problem on the line being typed: its note (and Fix) in sight under it
+      const here = doc.lineAt(view.state.selection.main.head);
+      if (view.hasFocus && seen.has(here.number)) effects.push(EditorView.scrollIntoView(here.to, { y: 'nearest', yMargin: 80 }));
+      view.dispatch({ effects });
     },
     goTo(n) {
       const line = view.state.doc.line(Math.min(Math.max(1, n), view.state.doc.lines));
@@ -176,6 +180,8 @@ async function codeMirrorEditor(parent, text, onChange, kind, hooks = {}) {
     },
     focus: () => view.focus(),
     hasFocus: () => view.hasFocus,
+    // the cursor's line back in sight (the editor got shorter: the keyboard came up)
+    reveal: () => view.dispatch({ effects: EditorView.scrollIntoView(view.state.selection.main.head, { y: 'nearest', yMargin: 24 }) }),
     applyFix,
     view,
   };
@@ -292,8 +298,7 @@ async function main() {
     cursorTimer = requestAnimationFrame(() => {
       if (!pane || !ed || S.tab !== 'building') return;
       const c = ed.cursor();
-      const at = pane.ref.at(pathAt(ed.get().split('\n'), c.line - 1, c.col));
-      if (at) pane.follow(at);
+      pane.follow(pane.ref.at(pathAt(ed.get().split('\n'), c.line - 1, c.col)));   // null: the list of words
     });
   };
   const fixed = () => { S.edited = performance.now(); schedule(0); };
@@ -318,6 +323,7 @@ async function main() {
   stats.text = tab => editors[tab || 'building'].get();     // for tests: the text in a tab
   const active = () => editors[S.tab];
   layout = setupLayout({ app: $('ml-app'), editor: active, check: () => { S.edited = performance.now(); schedule(0); },
+                         reveal: () => { const e = active(); if (e.reveal && e.hasFocus()) e.reveal(); },
                          refresh: () => { for (const e of Object.values(editors)) if (e.view) e.view.requestMeasure(); } });
   stats.layout = layout.state;
   const refReady = fetch(url(manifest.reference)).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
@@ -449,6 +455,7 @@ async function main() {
         else insertRows(lines, entry, rows);
       },
       opened: () => layout.showDocs(),
+      used: () => usedWords(ed.get(), pane.ref),
     };
   }
   // new rows at the end of an entry (a building's, or the top of the file, before 'buildings:')
