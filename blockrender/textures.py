@@ -4225,3 +4225,66 @@ def stripped_cherry_log_side():
 
 def stripped_cherry_log_top():
     return _log_top((204, 130, 132), (226, 162, 160), (190, 120, 122), 'stripped_cherry_log_top')
+
+
+# ---------------------------------------------------------------- smooth / chiseled quartz, vine, end rod
+def smooth_quartz():
+    """Smooth quartz: plain creamy white with almost no grain and no border,
+    so a wall of it reads as one seamless surface (as in the game)."""
+    rng = rng_for('smooth_quartz')
+    t = solid((236, 231, 224))
+    noise(t, rng, 2)
+    return done(t)
+
+
+def chiseled_quartz_side():
+    """Chiseled quartz: a framed face with a carved inner panel and a
+    horizontal band through the middle."""
+    rng = rng_for('chiseled_quartz_side')
+    t = bordered((232, 226, 218), rng, edge=-24, inner_hi=8, amp=2)
+    t[3, 3:13, :3] -= 22; t[12, 3:13, :3] += 8
+    t[3:13, 3, :3] -= 18; t[3:13, 12, :3] += 6
+    t[7, 4:12, :3] -= 16; t[8, 4:12, :3] += 6
+    return done(t)
+
+
+def chiseled_quartz_top():
+    """Chiseled quartz top: a framed face with a carved ring."""
+    rng = rng_for('chiseled_quartz_top')
+    t = bordered((236, 231, 224), rng, edge=-22, inner_hi=8, amp=2, inset=1)
+    yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+    d = np.sqrt((yy - 7.5) ** 2 + (xx - 7.5) ** 2)
+    t[(d > 3.6) & (d < 4.6), :3] -= 22
+    t[(d > 4.6) & (d < 5.4), :3] += 6
+    return done(t)
+
+
+def vine():
+    """Vine sprite (alpha-tested): leafy green tendrils that hang down a wall,
+    with gaps between them."""
+    rng = rng_for('vine')
+    t = _sprite()
+    for c in (1, 5, 9, 13):
+        c0 = c + int(rng.integers(0, 2))
+        ln = int(rng.integers(10, 17))
+        for r in range(ln):
+            cc = c0 + (1 if (r // 3) % 2 else 0)
+            _px(t, r, cc, (58, 104, 40))
+            if r % 3 == 1:
+                _px(t, r, cc - 1, (76, 128, 50))
+                _px(t, r, cc + 1, (70, 120, 46))
+                _px(t, r + 1, cc - 1, (48, 90, 34))
+    for _ in range(10):
+        r, c = rng.integers(0, 12), rng.integers(0, 16)
+        _px(t, r, c, (84, 138, 56))
+    noise(t, rng, 5)
+    return done(t)
+
+
+def end_rod():
+    """End rod: a white glowing rod (the shape draws it thin, on a small base)."""
+    rng = rng_for('end_rod')
+    t = solid((244, 240, 232))
+    noise(t, rng, 3)
+    t[:, 0, :3] -= 30; t[:, -1, :3] -= 30
+    return done(t)
