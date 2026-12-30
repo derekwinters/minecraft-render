@@ -1,0 +1,51 @@
+# The highneedle style: an elvish, slightly Zelda-like sky city on tall stone
+# needles (USER: name "Highneedle", its first city "Lothras"). An unfinished
+# concept: on main so far only a palette study, the same stand-in house in three
+# material mixes (palettes.py, palette_study/). The real building shapes are
+# designed separately. Every size is an ESTIMATE; every mix is a PROPOSAL.
+# Spec: docs/tools/style-manifest.md.
+title = "Highneedle"
+summary = "An elvish sky city style on tall stone needles (first city: Lothras). A concept so far: three candidate material mixes, Verdigris, Blossom and Warped, compared on one small stand-in house."
+order = 50
+hero = "palette-compare/highneedle_palette_compare.png"
+
+[[render]]
+id = "palette-compare"
+title = "Palette comparison"
+summary = "The three candidate material mixes side by side on the same stand-in house."
+scene = "palette_study/palette_study.py"
+outputs = [
+  { glob = "out/highneedle_palette_compare.png", caption = "Verdigris, Blossom and Warped on the same house, from the front-right" },
+]
+
+# The stand-in house: an octagonal tower with a needle spire and balcony and a
+# steep-gabled annex, 12 wide overall (USER: roughly 7-11 wide; sizes ESTIMATE).
+# Shape identical in every mix; only the role palette changes.
+[[module]]
+id = "palette-study"
+title = "Palette study house"
+summary = "A stand-in elvish house (octagonal tower with a needle spire and balcony, a steep-gabled annex, 12 wide, 14 x 9 on its plinth, 29 tall) built in each candidate material mix; Verdigris here, Blossom and Warped as variants. Every material is labelled."
+scene = "palette_study/palette_study.py"
+outputs = [
+  { glob = "out/highneedle_palette_verdigris_iso.png", caption = "Verdigris from the front-right, every material labelled" },
+  { glob = "out/highneedle_palette_verdigris_front.png", caption = "Verdigris front elevation with block rulers" },
+]
+readme = "palette_study/README.md"
+
+[[module.variants]]
+id = "blossom"
+title = "Blossom"
+summary = "Quartz brick walls on a mud brick base, stripped cherry columns, granite trim, deepslate tile roofs, pink glass."
+outputs = [
+  { glob = "out/highneedle_palette_blossom_iso.png", caption = "Blossom from the front-right, every material labelled" },
+  { glob = "out/highneedle_palette_blossom_front.png", caption = "Blossom front elevation with block rulers" },
+]
+
+[[module.variants]]
+id = "warped"
+title = "Warped"
+summary = "Diorite walls on a tuff base, quartz columns and trim, warped wood roofs, stems and doors, soul lanterns."
+outputs = [
+  { glob = "out/highneedle_palette_warped_iso.png", caption = "Warped from the front-right, every material labelled" },
+  { glob = "out/highneedle_palette_warped_front.png", caption = "Warped front elevation with block rulers" },
+]
