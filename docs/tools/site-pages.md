@@ -342,8 +342,16 @@ How the page works:
   The app is as tall as the visible part of the window under the site's
   header (`window.visualViewport`), so the key bar sits above the
   on-screen keyboard. The Reference is a sheet: folded to its first
-  lines over the 3D view (Split) or the editor (Edit), opened by its
-  handle; **Docs** shows it full width. In portrait the editor is full
+  lines under the 3D view (Split, 3D) or over the editor (Edit), opened
+  by its handle; **Docs** shows it full width. Under the 3D view, the
+  view shrinks to the space above the sheet (its height follows the
+  sheet's, measured with a `ResizeObserver`, in a 0.2 s transition) and
+  grows back when it folds or closes; the viewer resizes its own canvas.
+  Whenever the view's shape changes the camera backs off as far as a
+  narrower view needs (the viewer's lens is fixed top to bottom, so what
+  fits across goes with its width over its height; `FIT_ASPECT` in
+  `layout.js`), never coming in closer than the first build put it, and
+  keeping its angle. In portrait the editor is full
   width, the 3D view a picture-in-picture at its top right (its own panel
   hidden; tap it for the 3D view alone) and the sheet across the bottom,
   above the key bar. With a mouse the three panes sit side by side, the

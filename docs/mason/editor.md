@@ -96,7 +96,9 @@ under the editor gives what an on-screen keyboard hides (indent and
 outdent, `- `, `:`, `{ }`, `[ ]`, `,`, `#`, undo, redo, and **Check
 now**). A mistake is shown under its line, and when Mason has a guess
 ("Did you mean 'gable'?") a **Fix** button puts it in. The Reference is a
-sheet at the bottom: tap its handle to read it all. In
+sheet at the bottom: tap its handle to read it all. The 3D view shrinks
+to the space above the sheet, so the whole building stays in sight, and
+grows back when the sheet folds or closes. In
 portrait the 3D view is a small picture at the top right; tap it to see
 the building full screen.
 

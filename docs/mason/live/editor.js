@@ -510,6 +510,7 @@ async function main() {
     if (!S.theme && !T.edited && plainName !== T.name) loadTheme(plainName);
     res.data.atlas.url = url(manifest.atlas);
     frame.contentWindow.viewer.load(res.data);
+    layout.built();
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // drawn
     const total = Math.round(performance.now() - edited);
     stats.builds++;
