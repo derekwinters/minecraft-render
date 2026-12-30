@@ -323,7 +323,8 @@ def _viewer_json(path):
     import json
     with open(path, encoding='utf-8') as f:
         html = f.read()
-    return json.loads(html[html.index('const D = ') + 10:html.index(';\nconst O')])
+    start = html.index('const D = ') + 10
+    return json.loads(html[start:html.index(';\n', start)])
 
 
 def _hand_items(data):
@@ -365,7 +366,7 @@ class TestViewerHandPlaced(unittest.TestCase):
             # a show / hide toggle for them, shown only when the build has some
             self.assertIn('Show hand-placed items (entities, decor)', html)
             self.assertIn('id="showhand" checked', html)
-            self.assertIn("if (D.hand_total) $('handrow').hidden = false;", html)
+            self.assertIn("if (B.hand_total) $('handrow').hidden = false;", html)
             hand = _hand_items(data)
             self.assertEqual(hand[(101, 61, -19)], 'armor_stand')
             self.assertEqual(len(hand), 6)

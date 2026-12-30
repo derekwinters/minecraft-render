@@ -104,6 +104,17 @@ decor)" checkbox sits under "this layer only", checked by default.
 Unchecking it hides them from the view and from hover and click picking;
 the "Place by hand" list stays, greyed out.
 
+Another page can show builds in the viewer without reloading it, as the
+docs site's [live Mason editor](../mason/editor.md) does: a viewer page
+written with no data waits, and `window.viewer.load(data)` shows the data
+`_viewer_data()` makes. The first build frames the camera; each later one
+keeps the camera, and the layer slider stays at the top if it was there.
+The data's `atlas` may be `{png: base64, cols, rows}` or `{url, cols,
+rows}`; the same atlas is loaded once. `_viewer_data(model, title, note,
+looks=table)` takes each block's colours and tiles from an
+`export.viewer_looks()` table in place of the textures, so it needs
+neither numpy nor Pillow.
+
 ## Reproducible files
 
 The same world gives the same bytes. NBT files are gzip with `mtime=0`, and
