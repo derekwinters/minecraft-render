@@ -1,4 +1,4 @@
-"""The viking style's buildings in Mason (scenes/viking/*/*.mason.yaml): the
+"""The Frosthaven style's buildings in Mason (scenes/frosthaven/*/*.mason.yaml): the
 Norse words (`norse hall:`, `long fire:`, `palisade:`, `palisade gate:`,
 `watchtower:`, `open water:`, `plank jetty:`, `longship:` and the yard's
 `woodpile:`, `lantern pole:`, `drying rack:`, `spruce tree:`;
@@ -6,7 +6,7 @@ blockrender/mason/norse.py) with each file's `blocks:` lines, block for block
 the designs the Python builders made before the switch (their block maps'
 digests below, every block's name and state), and the village that stamps them.
 
-    python -m pytest -q tests/test_mason_viking.py
+    python -m pytest -q tests/test_mason_frosthaven.py
 """
 import hashlib
 import os
@@ -20,7 +20,7 @@ sys.path.insert(0, ROOT)
 from blockrender.mason import compile_file, compile_text        # noqa: E402
 from blockrender.mason.reading import MasonError                # noqa: E402
 
-VIKING = os.path.join(ROOT, 'scenes', 'viking')
+FROSTHAVEN = os.path.join(ROOT, 'scenes', 'frosthaven')
 
 # The Python builders' block maps (viking_kit.py and each module's place(), removed in the
 # switch), with the yard's grass, in the Mason frame: x and z from the hall's front-left corner
@@ -50,7 +50,7 @@ def digest(b):
 
 
 def path(stem):
-    return os.path.join(VIKING, stem + '.mason.yaml')
+    return os.path.join(FROSTHAVEN, stem + '.mason.yaml')
 
 
 class BlockForBlock(unittest.TestCase):
@@ -60,7 +60,7 @@ class BlockForBlock(unittest.TestCase):
                 self.assertEqual(digest(compile_file(path(stem))), want)
 
 
-SMALL = '''theme: viking
+SMALL = '''theme: frosthaven
 site: 16x14 blocks
 buildings:
   - name: house
@@ -76,7 +76,7 @@ buildings:
 
 class Words(unittest.TestCase):
     def build(self, text):
-        return compile_text(text, os.path.join(VIKING, 'scratch.mason.yaml'), VIKING)
+        return compile_text(text, os.path.join(FROSTHAVEN, 'scratch.mason.yaml'), FROSTHAVEN)
 
     def test_a_hall_stands_on_its_footing_course(self):
         b = self.build(SMALL)
@@ -85,13 +85,13 @@ class Words(unittest.TestCase):
         self.assertIn(b.world.get(2, 0, 3).name, ('cobblestone', 'mossy_cobblestone'))   # the footing at the corner
         self.assertEqual(b.world.get(0, -1, 0).name, 'grass_block')
 
-    def test_the_viking_theme_gives_the_builders_roles(self):
+    def test_the_frosthaven_theme_gives_the_builders_roles(self):
         from blockrender.mason import norse_kit as K
         self.build(SMALL)                                  # the compiler hands the builders the theme's roles
         self.assertEqual(K.P, K.ROLES)
 
     def test_a_swap_reaches_the_norse_blocks(self):
-        b = self.build(SMALL.replace('theme: viking', 'theme: viking\nswap: cobblestone with stone bricks'))
+        b = self.build(SMALL.replace('theme: frosthaven', 'theme: frosthaven\nswap: cobblestone with stone bricks'))
         names = {blk.name for _, blk in b.world.items()}
         self.assertIn('stone_bricks', names)
         self.assertNotIn('cobblestone', names)
@@ -109,7 +109,7 @@ class Words(unittest.TestCase):
 
 class Village(unittest.TestCase):
     def test_the_village_stamps_the_modules(self):
-        sys.path.insert(0, os.path.join(VIKING, 'village'))
+        sys.path.insert(0, os.path.join(FROSTHAVEN, 'village'))
         import importlib
         v = importlib.import_module('village')
         self.assertEqual(len(v.world.blocks), 27659)
@@ -119,8 +119,8 @@ class Village(unittest.TestCase):
         self.assertEqual([d['door_gable_x'] == d['x1'] for d in v.info['dw']], [True, False, True, False])
         self.assertEqual(v.world.get(0, 0, v.info['zg']).name, 'dirt_path')
 
-    def test_every_viking_block_is_vanilla(self):
-        sys.path.insert(0, os.path.join(VIKING, 'village'))
+    def test_every_frosthaven_block_is_vanilla(self):
+        sys.path.insert(0, os.path.join(FROSTHAVEN, 'village'))
         import importlib
         v = importlib.import_module('village')
         names = {blk.name for _, blk in v.world.items()}

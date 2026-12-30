@@ -1,4 +1,4 @@
-# The viking palisade, gate and watchtower: a 31-log stretch of the village ring.
+# The Frosthaven palisade, gate and watchtower: a 31-log stretch of the village ring.
 # Spruce logs on a cobble footing up to row 4, every other one a row taller with a
 # fence tip; a fighting walk of slabs on fence posts behind it on row 2; raking
 # buttresses on the field side every 6 logs; a 4 x 4 gate under a gabled hood with
@@ -8,8 +8,8 @@
 # field at negative z), y 0 the footing course (the grass row y -1). Every size:
 # ESTIMATE (design concept, no build yet). The `blocks:` lines are the earth strip,
 # the gate path and the walk ladders no word says, written from the stretch the
-# Python builder made (scenes/viking/palisade/palisade.py, retired).
-theme: viking
+# Python builder made (scenes/frosthaven/palisade/palisade.py, retired).
+theme: frosthaven
 site: 35x17 blocks
 
 buildings:

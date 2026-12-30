@@ -1,17 +1,17 @@
-# The viking palisade and gate's pictures and 3D files
-# (python -m blockrender.mason build scenes/viking/palisade/palisade.mason.yaml).
+# The Frosthaven palisade and gate's pictures and 3D files
+# (python -m blockrender.mason build scenes/frosthaven/palisade/palisade.mason.yaml).
 # Every place below is in the site's frame: x and z the hall's plus 17 and 6, y from the footing course.
 # Scales, yaws and label sizes: view only (ESTIMATE).
-name = "viking_palisade"
-title = "Viking palisade and gate"
+name = "frosthaven_palisade"
+title = "Frosthaven palisade and gate"
 views = ["iso_field", "iso_inside", "front", "plan"]
 exports = ["litematic", "nbt", "html"]
 
 [placement]
 offset = [-17, 65, -6]
-folder = "viking_palisade_3d"
+folder = "frosthaven_palisade_3d"
 note = """
-The viking palisade: a 31-log stretch with its gate and watchtower. Sizes are proposals (ESTIMATE).
+The Frosthaven palisade: a 31-log stretch with its gate and watchtower. Sizes are proposals (ESTIMATE).
 No site is chosen: the grass row lies at Y 64 and the gate's centre at X 0, Z 0 on the palisade line,
 as the Python builder placed it; the field side faces north. The gate's banners are exported; the
 leaves are shown swung open."""

@@ -1,17 +1,17 @@
-# The viking jetty and longship's pictures and 3D files
-# (python -m blockrender.mason build scenes/viking/jetty/jetty.mason.yaml).
+# The Frosthaven jetty and longship's pictures and 3D files
+# (python -m blockrender.mason build scenes/frosthaven/jetty/jetty.mason.yaml).
 # Every place below is in the site's frame: x and z the hall's plus 16 and 27, y from the footing course.
 # Scales, yaws and label sizes: view only (ESTIMATE).
-name = "viking_jetty"
-title = "Viking jetty and longship"
+name = "frosthaven_jetty"
+title = "Frosthaven jetty and longship"
 views = ["iso", "iso_sea", "ship_side", "plan"]
 exports = ["litematic", "nbt", "html"]
 
 [placement]
 offset = [-16, 65, -27]
-folder = "viking_jetty_3d"
+folder = "frosthaven_jetty_3d"
 note = """
-The viking jetty and longship. Sizes are proposals (ESTIMATE). No site is chosen: the yard's grass row
+The Frosthaven jetty and longship. Sizes are proposals (ESTIMATE). No site is chosen: the yard's grass row
 and the jetty deck lie at Y 64 (the water's surface at its top), the jetty's centre at X 0 and the
 shoreline at Z 0, as the Python builder placed it; the water lies to the north. The ship's shields
 are wool blocks, so they export."""
