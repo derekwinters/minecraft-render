@@ -1,4 +1,4 @@
-"""Procedural mountain terrain for the cloudreach style.
+"""Procedural mountain terrain for Lothras, the site of the Highneedle sky city.
 
 A deterministic heightmap (numpy only) for one dominant peak with ridges
 running out from the summit, a few shoulders and subpeaks, valleys between

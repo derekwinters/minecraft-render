@@ -1,62 +1,62 @@
-"""Cloudreach: Needlecrown Grand, a bigger Needlecrown with a needle city on every peak.
+"""Lothras: the sky city of the Highneedle style, a city of needles on every peak.
 
-    python -m blockrender scenes/cloudreach/needlecrown_grand/needlecrown_grand.py
+    python -m blockrender scenes/lothras/lothras.py
 
-The user: "I wanted to see a bigger needlecrown with multiple towers. I still
-like that design the most" (USER). The original Needlecrown's design
-(needlecrown/needlecrown.py), scaled up: a wider needle of the mountain's
-banded rock grows from the summit through the clouds and flares in a
-corbelled stone brick cone into five tiers instead of three: a broad ring of
-houses, a market tier with turrets, a cherry garden with chapels, a ring of
-turrets, and the keep with its amethyst spire. Terrace walls carry purple
-glass arcades; stairs climb the front.
+The design grew out of the cloud-city concepts (kept in git history): the user picked the
+needle grown from the summit ("I still like that design the most", USER), asked for it
+bigger with more towers and then "Let's make the tops bigger" (USER), and named it Lothras,
+a city in the Highneedle style (USER). A wide needle of the mountain's banded rock grows from
+the summit through the clouds and flares in a corbelled stone brick cone into five tiers: a
+broad ring of houses, a market tier with turrets, a cherry garden with chapels, a ring of
+turrets, and the keep with its spire. Terrace walls carry glass arcades; stairs climb the
+front.
 
-Then "Let's make the tops bigger" (USER): the crowns grew outward, the
-lowest ring to 101 across. Each of the mountain's lesser peaks (west
-shoulder, east subpeak, north shoulder) grows a crowned needle of the same
-design, about twice as wide as before, with two or three tiers of houses,
-turrets and a keep with its amethyst spire (the tallest on the highest
-peak). Big crowns that close to the centre would collide with the central
-rings, so two of them join it: the east crown shares the lowest ring's floor
-as a district, and the west crown shares the market tier's floor, its corbel
-drum rising through the lowest ring's edge. The north crown stops just short
-of the ring behind a short gate bridge. Arched bridges link the upper tiers,
-on pillars down to the floors below and braced where they fly free.
+Each of the mountain's lesser peaks (west shoulder, east subpeak, north shoulder) grows a
+crowned needle of the same design with two or three tiers of houses, turrets and a keep. Two
+crowns join the centre: the east crown shares the lowest ring's floor as a district, and the
+west crown shares the market tier's floor, its corbel drum rising through the lowest ring's
+edge. The north crown stops just short of the ring behind a short gate bridge. Arched bridges
+link the upper tiers, on pillars down to the floors below and braced where they fly free.
 
-Concept level (ESTIMATE throughout). y is world Y; the mountain is
-mountain/mountain.py unchanged (summit y 164; peaks y 127, 116, 101).
+Inside every needle a stairwell ("a spiral staircase around a ladder to each pillar", USER):
+a ladder up a central column with a spiral stair round it, from a foot door on the hillside to
+a stair house on the lowest crown floor.
 
-Writes out/cloudreach_needlecrown_grand_{iso,iso_back,front,close}.png.
+Massing level (ESTIMATE throughout); the materials are the concept's purple and grey, not yet
+the Highneedle palette. y is world Y; the mountain is mountain/mountain.py unchanged (summit
+y 164; peaks y 127, 116, 101).
+
+Writes out/lothras_{iso,iso_back,front,close,section_needle,cutaway_needles}.png.
 """
 import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
 
 import citykit as K                     # noqa: E402
 import peaktowers as P                  # noqa: E402
 from blockrender import World, L        # noqa: E402
 
-NAME = 'Needlecrown Grand'
-SLUG = 'needlecrown_grand'
+NAME = 'Lothras (Highneedle style)'
+SLUG = 'lothras'
 
 # ------------------------------------------------------------------ the central needle (ESTIMATES)
 SUMMIT_Y = 164
 NEEDLE_FROM_Y = 138      # starts on the peak, about 15 in radius there (terrain.py heightmap)
-NEEDLE_BASE_R = 15       # original Needlecrown: 14
-NEEDLE_SUMMIT_R = 12     # original: 8 (first Grand: 10)
-NEEDLE_WAIST_Y = 196     # original: 200
-NEEDLE_WAIST_R = 11      # original: 7 (23 across instead of 15; first Grand: 9)
+NEEDLE_BASE_R = 15       # the first concept: 14
+NEEDLE_SUMMIT_R = 12     # first concept: 8 (first enlarged version: 10)
+NEEDLE_WAIST_Y = 196     # first concept: 200
+NEEDLE_WAIST_R = 11      # first concept: 7 (23 across instead of 15; first enlarged version: 9)
 NEEDLE_HANG = 4          # below the summit: no needle block more than this above the ground
 FLARE = 1.8              # corbel curve from the waist to the lowest tier (flares late, under the wide tops)
 CRAG = 0.16
 
 # ------------------------------------------------------------------ the central tiers (ESTIMATES)
 # (floor top y, radius, what stands on it); lowest floor y 230 (USER: "way higher than the mountain")
-# original: (232, 32), (246, 22), (260, 13)
-# USER: "Let's make the tops bigger": first Grand (230, 37), (243, 27), (255, 19), (266, 14), (277, 9)
+# first concept: (232, 32), (246, 22), (260, 13)
+# USER: "Let's make the tops bigger": first enlarged version (230, 37), (243, 27), (255, 19), (266, 14), (277, 9)
 TIERS = [(230, 50, 'houses'), (243, 37, 'market'), (255, 26, 'garden'), (266, 17, 'turrets'),
          (277, 11, 'keep')]
 KEEP = (6, 17, 19)       # the central keep: radius, wall height, amethyst cone (top about y 314)
@@ -65,10 +65,10 @@ SMALL_HOUSES = 5         # tiny houses on a peak needle's tier
 HOUSE_SIZES = {'houses': [(4, 5), (5, 5), (4, 6), (5, 6)], 'market': [(3, 4), (4, 4), (3, 5)]}
 
 # ------------------------------------------------------------------ the peak needles (ESTIMATES)
-# Each a small Needlecrown: needle radius at its foot (24 below the peak top, the peak's own width
+# Each a small copy of the central design: needle radius at its foot (24 below the peak top, the peak's own width
 # there), at the peak top and at its waist; tiers as above; keep (radius, wall height, cone).
 FOOT_DEPTH = 24
-# First Grand: crowns 21, 21 and 21 across with one or two small tiers; now about twice as wide.
+# First enlarged version: crowns 21, 21 and 21 across with one or two small tiers; now about twice as wide.
 PEAK_NEEDLES = {
     'West shoulder': dict(r=(9.5, 7.0, 6.0), waist_y=212,
                           tiers=[(243, 26, 'houses'), (255, 15, 'market'), (266, 8, 'keep')], keep=(4, 12, 10)),
@@ -113,7 +113,7 @@ ROCK = ('stone', 'andesite', 'stone', 'deepslate')
 
 # ------------------------------------------------------------------ one needle city (central or on a peak)
 def needle_radius(y, th, from_y, base_r, top_y, top_r, waist_y, waist_r, t1, r_tier):
-    """A Needlecrown needle: base_r at from_y narrowing to top_r at its peak's top, to waist_r at
+    """A needle: base_r at from_y narrowing to top_r at its peak's top, to waist_r at
     waist_y, then the corbel flaring to r_tier under the lowest tier (floor blocks at t1)."""
     if y <= waist_y:
         if y <= top_y:
@@ -616,12 +616,11 @@ def main():
     for name, (p, spec, ta) in towers.items():
         close_labels.append(L(f'{name} needle crown', ta['spire'], side=side[name]))
     close_labels.append(L('Bridge arcade over the lower terraces', west_bridge, side='left'))
-    full = K.render_concept(SLUG, NAME, t, city_w, iso_labels, front_labels, close_labels,
+    full = K.render_city(SLUG, NAME, t, city_w, iso_labels, front_labels, close_labels,
                             {'y': (CLOSE_CUT, None)}, [(fy, '') for fy in fys],
-                            f'The original Needlecrown, bigger: five tiers from y {fys[0]} to {fys[4]} on a wider '
-                            'needle, and a crowned needle on each lesser peak, two joined to the city as districts.',
-                            close_note=f'Cut at y {CLOSE_CUT}: the needles go on down to the summit and the peaks.',
-                            heading='Needlecrown variation')
+                            f'Five tiers from y {fys[0]} to {fys[4]} on a needle from the summit, '
+                            'and a crowned needle on each lesser peak, two joined to the city as districts.',
+                            close_note=f'Cut at y {CLOSE_CUT}: the needles go on down to the summit and the peaks.')
     # the back view
     t0 = time.time()
     sky = K.copy(full)
@@ -635,8 +634,8 @@ def main():
                              side='left' if name == 'East subpeak' else 'right'))
     back_labels.append(L(f'Lowest ring, y {fys[0]}', back_point(city_w, lambda x, y, z: y == fys[0] - 1
                                                                   and math.hypot(x - sx, z - sz) < TIERS[0][1] + 1)))
-    render(sky, iso('back-right'), f'out/cloudreach_{SLUG}_iso_back.png',
-           title=f'Cloudreach Needlecrown variation: {NAME}, from the back-right',
+    render(sky, iso('back-right'), f'out/{SLUG}_iso_back.png',
+           title=f'{NAME}, from the back-right',
            note='The north shoulder needle and its bridge, hidden behind the city from the front.',
            labels=back_labels, min_long_side=2800, refine=True)
     print(f'back view in {time.time() - t0:.1f} s')
@@ -671,9 +670,9 @@ def needle_views(t, full, city_w, a, towers):
               L(f'Foot door, y {st["door_y"]}, on the hillside', st['door']),
               L(f'Summit, y {sy}', (sx - 0.5, sy, sz + 0.5)),
               L(f'Corbel cone and lowest ring, y {a["fy"]}', (sx - 0.5, a['fy'] - 6, sz + R - 8), side='right')]
-    render(sec, ortho('left'), f'out/cloudreach_{SLUG}_section_needle.png',
+    render(sec, ortho('left'), f'out/{SLUG}_section_needle.png',
            clip={'x': (sx - 1, sx), 'y': (y0, y1), 'z': (sz - R, sz + R)},
-           title=f'Cloudreach Needlecrown variation: {NAME}, section through the central needle\'s stairwell',
+           title=f'{NAME}, section through the central needle\'s stairwell',
            note='Seen from -x, a 2-block slice through the axis; the cut rock is drawn dark. The needle\'s foot '
                 'door opens on the summit\'s hillside; the spiral and the ladder climb to the lowest ring.',
            labels=labels, min_long_side=2400, ruler=True, ruler_vtitle='world Y')
@@ -733,8 +732,8 @@ def needle_views(t, full, city_w, a, towers):
     if wst['slits']:
         labels.append(L('Window slits along the spiral', max(wst['slits'], key=lambda p: p[1]), side='left'))
     low = min(n['stairs']['door_y'] for _, n in needles) - CUT_BELOW
-    render(cut, iso('front-left'), f'out/cloudreach_{SLUG}_cutaway_needles.png', clip={'y': (low, None)},
-           title=f'Cloudreach Needlecrown variation: {NAME}, the four needle stairwells cut away',
+    render(cut, iso('front-left'), f'out/{SLUG}_cutaway_needles.png', clip={'y': (low, None)},
+           title=f'{NAME}, the four needle stairwells cut away',
            note='The half of each needle (and of the mountain round it) nearer the viewer is taken away, the cut '
                 'rock drawn dark, and the crowns cut off above each stair house.',
            labels=labels, min_long_side=3400, refine=True)

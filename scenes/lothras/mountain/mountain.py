@@ -1,6 +1,6 @@
-"""Cloudreach: the mountain under the cloud city (terrain only, no buildings yet).
+"""Lothras site: the mountain under the sky city of Lothras (terrain only).
 
-    python -m blockrender scenes/cloudreach/mountain/mountain.py
+    python -m blockrender scenes/lothras/mountain/mountain.py
 
 The user wants a city at cloud height, "maybe on a mountain but still way
 higher than the mountain". This is the first step they asked for: the
@@ -8,7 +8,7 @@ mountain itself, before any building. y is world Y throughout (in-game
 height), so the rulers and labels read as in the game. Written in plain
 Python because Mason has no terrain words of that detail yet (USER).
 
-Writes out/cloudreach_mountain_{iso,iso_back,front,plan,headroom}.png.
+Writes out/lothras_site_{iso,iso_back,front,plan,headroom}.png.
 Only the plan and the headroom views show anything but terrain: the plan
 adds contour lines, and the headroom view and the front elevation carry a
 sparse glass marker at cloud level (y 192) so the picture reaches it.
@@ -27,9 +27,9 @@ from terrain import MountainSpec, Ridge, Subpeak, build  # noqa: E402
 
 # ------------------------------------------------------------------ heights (world Y)
 CLOUD_Y = 192            # Minecraft's cloud layer; the city sits at "cloud height" (USER), y 192 in game
-CITY_BOTTOM_Y = 230      # city band, bottom: the concepts' lowest floors, well above the summit
+CITY_BOTTOM_Y = 230      # city band, bottom: Lothras's lowest ring (y 230), well above the summit
                          # (USER: "way higher than the mountain"; ESTIMATE: 230 to 260 in the brief)
-CITY_TOP_Y = 310         # city band, top: the concepts' tallest spires (ESTIMATE; build limit y 319)
+CITY_TOP_Y = 314         # city band, top: Lothras's keep spire (y 314; build limit y 319)
 BASE_Y = 40              # foot of the massif / valley floor (ESTIMATE; below sea level 63 so the
                          # relief fits under the clouds with clear headroom)
 RELIEF = 124             # summit above the foot (ESTIMATE, brief: 120 to 150) -> summit y 164
@@ -67,7 +67,7 @@ MARK_STEP = 4            # every 4th block of the marker frames is placed (spars
 MARK_BLOCK = 'light_blue_stained_glass'
 CONTOUR = 10             # plan contour interval, blocks; every 50 drawn heavier (ESTIMATE)
 
-OUT = 'out/cloudreach_mountain'
+OUT = 'out/lothras_site'
 
 
 def spec():
@@ -236,9 +236,9 @@ def main():
     compass = {'+x': 'E', '-z': 'S'}   # the front-left view looks north-east (ESTIMATE, for orientation only)
 
     render(w, iso('front-left'), f'{OUT}_iso.png',
-           title='Cloudreach: the mountain, from the front-left',
+           title='Lothras site: the mountain, from the front-left',
            note=f'{SIZE} x {SIZE} blocks; foot y {BASE_Y}, summit y {SUMMIT_Y}; '
-                f'clouds at y {CLOUD_Y}; the city concepts from about y {CITY_BOTTOM_Y} up',
+                f'clouds at y {CLOUD_Y}; the city of Lothras from y {CITY_BOTTOM_Y} up',
            labels=[L(f'Summit, y {sy}', a['summit']),
                    L(f'West shoulder, y {int(a["shoulder"][1]) - 1}', a['shoulder']),
                    L(f'East subpeak, y {int(a["east"][1]) - 1}', a['east'], side='right'),
@@ -250,7 +250,7 @@ def main():
            compass=compass, min_long_side=2800, refine=True)
 
     render(w, iso('back-right'), f'{OUT}_iso_back.png',
-           title='Cloudreach: the mountain, from the back-right',
+           title='Lothras site: the mountain, from the back-right',
            labels=[L(f'Summit, y {sy}', a['summit']),
                    L(f'West shoulder, y {int(a["shoulder"][1]) - 1} (farther away)', a['shoulder']),
                    L(f'North shoulder, y {int(a["north"][1]) - 1}', a['north'])],
@@ -258,9 +258,9 @@ def main():
 
     wf = with_cloud_row(w)
     render(wf, ortho('front'), f'{OUT}_front.png', ruler=True,
-           title='Cloudreach: front elevation, world Y on the ruler',
+           title='Lothras site: front elevation, world Y on the ruler',
            note=f'Dashed: the snow and forest lines. The glass dots mark the cloud layer at y {CLOUD_Y}, '
-                f'{CLOUD_Y - SUMMIT_Y} blocks above the summit; the city concepts sit higher still, from about y {CITY_BOTTOM_Y}',
+                f'{CLOUD_Y - SUMMIT_Y} blocks above the summit; the city of Lothras sits higher still, from y {CITY_BOTTOM_Y}',
            labels=[L(f'Cloud level, y {CLOUD_Y}', (SIZE - 4 + 0.5, CLOUD_Y + 0.5, 0), side='right'),
                    L(f'Summit, y {sy}', (sx + 0.5, sy + 1, 0), side='right'),
                    L(f'Snow line, about y {SNOW_Y - SNOW_ASPECT} to {SNOW_Y}', (1, SNOW_Y, -1), side='left'),
@@ -273,7 +273,7 @@ def main():
     bare.blocks.update({k: v for k, v in w.blocks.items()
                         if v.name not in ('spruce_log', 'spruce_leaves')})
     render(bare, ortho('top'), f'{OUT}_plan.png',
-           title=f'Cloudreach: plan with {CONTOUR}-block contours (heavy every 50), trees left out',
+           title=f'Lothras site: plan with {CONTOUR}-block contours (heavy every 50), trees left out',
            labels=[L(f'Summit, y {sy}', a['summit']),
                    L(f'West shoulder, y {int(a["shoulder"][1]) - 1}', a['shoulder'], side='left'),
                    L(f'East subpeak, y {int(a["east"][1]) - 1}', a['east'], side='right'),
@@ -283,7 +283,7 @@ def main():
 
     wh, (x0, x1, z0, z1) = with_city_frame(w, sx, sz)
     render(wh, iso('front-left'), f'{OUT}_headroom.png',
-           title='Cloudreach: headroom for the city above the summit',
+           title='Lothras site: headroom for the city above the summit',
            note=f'Glass frame: the city band, {CITY_SPAN} x {CITY_SPAN} over the summit, from the lowest city floors '
                 f'(about y {CITY_BOTTOM_Y}) to the tallest spires (about y {CITY_TOP_Y}); the lower ring is the cloud layer '
                 f'(y {CLOUD_Y}). The summit (y {SUMMIT_Y}) is {CITY_BOTTOM_Y - SUMMIT_Y} blocks below the city.',
@@ -297,5 +297,5 @@ def main():
     print(f'rendered in {time.time() - t0:.1f} s')
 
 
-if __name__ == '__main__':     # the city concepts import spec() from here
+if __name__ == '__main__':     # lothras.py imports spec() from here
     main()

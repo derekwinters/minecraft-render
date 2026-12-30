@@ -1,15 +1,15 @@
-# Mountain
+# Lothras site: the mountain
 
-The mountain under the cloud city, terrain only (the user asked for the
-mountain first, before any building). Built by `mountain.py` on the style's
-`terrain.py`; every size is a named constant at the top of the scene.
+The mountain under the sky city of Lothras, terrain only (the user asked for the
+mountain first, before any building). Built by `mountain.py` on the city's
+`terrain.py`, in plain Python because Mason has no terrain words of that detail yet; every size is a named constant at the top of the scene.
 
 ## As built
 
 | Constant | Value | Source |
 |---|---|---|
 | `CLOUD_Y` | 192 | stated by the user ("cloud height"; Minecraft's cloud layer) |
-| `CITY_BOTTOM_Y`, `CITY_TOP_Y` | 230, 310 | the city band of the four concepts: lowest floors well above the summit (user: "way higher than the mountain"; 230 is an estimate) to the tallest spires (estimate) |
+| `CITY_BOTTOM_Y`, `CITY_TOP_Y` | 230, 314 | the city band of Lothras: its lowest ring well above the summit (user: "way higher than the mountain"; 230 is an estimate) to its keep spire |
 | `BASE_Y` | 40 | estimate: the foot, below sea level so the relief fits under the clouds |
 | `RELIEF` | 124 | estimate: summit at y 164, 28 blocks below the clouds |
 | `FLOOR_Y` | 34 | estimate: bottom of the skirt at the map edge |
@@ -33,15 +33,11 @@ The front-left, back-right and plan views are terrain only (the plan adds
 contour lines and leaves out the trees so the ground reads). The front
 elevation has a sparse row of glass at y 192 so its ruler reaches the cloud
 layer, and the headroom view has a sparse glass box over the summit: a ring at the
-clouds (y 192), a ring at the lowest city floors (about y 230) and a sparse
-ring at the tallest spires (about y 310), the band the four city concepts
-use (`../README.md`).
+clouds (y 192), a ring at Lothras's lowest ring (y 230) and a sparse
+ring at its keep spire (y 314) (`../README.md`).
 
 ## Open
 
 - Every size but the cloud height is an estimate; change the constants.
-- How the city relates to the mountain is being explored in four concepts
-  (floating isles, a deck on legs, a chained citadel, a needle from the
-  summit); see `../README.md`.
-- `mountain.py` only runs `main()` when run as a scene, so the concepts can
+- `mountain.py` only runs `main()` when run as a scene, so `lothras.py` can
   import its `spec()` and stand on exactly this mountain.
