@@ -708,6 +708,13 @@ block('resin_block', T.resin_block)
 block('lapis_block', T.lapis_block)
 block('quartz_bricks', T.quartz_bricks)
 block('quartz_pillar', {'side': T.quartz_pillar_side, 'top': T.quartz_block_top})
+block('smooth_quartz', T.smooth_quartz)
+block('smooth_quartz_stairs', T.smooth_quartz, shape='stairs')
+block('smooth_quartz_slab', T.smooth_quartz, shape='slab')
+block('chiseled_quartz_block', {'side': T.chiseled_quartz_side, 'top': T.chiseled_quartz_top})
+block('vine', T.vine, shape='ladder', opaque=False, outline=False)   # flat on the `wall` side
+block('end_rod', T.end_rod, shape='rod', opaque=False, emissive=0.6, glow=(255, 244, 220))
+STAIRS_FOR.update({'smooth_quartz': 'smooth_quartz_stairs'})
 STAIRS_FOR.update({'end_stone_bricks': 'end_stone_brick_stairs', 'warped_planks': 'warped_stairs',
                    'purpur_block': 'purpur_stairs', 'bamboo_planks': 'bamboo_stairs',
                    'bamboo_mosaic': 'bamboo_mosaic_stairs',

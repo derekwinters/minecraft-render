@@ -400,8 +400,15 @@ class Mapper:
                 p['facing'] = MC_DIR[OPP[wall]]
             else:
                 p['rotation'] = '0'
+        elif s == 'ladder' and name == 'vine':
+            # a vine grows on the faces it touches: true on the side of its wall
+            for d in HORIZ:
+                p[MC_DIR[d]] = 'true' if d == (wall or '+z') else 'false'
+            p['up'] = 'false'
         elif s == 'ladder':
             p['facing'] = MC_DIR[OPP[wall or '+z']]
+        elif s == 'rod':
+            p['facing'] = 'up'
         elif s == 'lever':
             w_ = wall or '+z'
             if w_ in ('-y', '+y'):
