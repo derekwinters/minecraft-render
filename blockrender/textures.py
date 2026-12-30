@@ -4174,3 +4174,54 @@ def quartz_pillar_side():
         t[1:15, c + 1, :3] += 6
     t[0, :, :3] += 6; t[-1, :, :3] -= 22
     return done(t)
+
+
+# ---------------------------------------------------------------- warped stem, birch / cherry / warped doors
+def warped_stem_side():
+    """Warped stem: dark blue-teal bark with bright cyan streaks running up it."""
+    rng = rng_for('warped_stem')
+    t = _log_side((58, 58, 76), (36, 34, 52), 'warped_stem').astype(np.float32)
+    for _ in range(7):
+        c, r = rng.integers(0, N), rng.integers(0, N - 4)
+        t[r:r + rng.integers(2, 5), c, :3] = (40, 150, 138)
+    return done(t)
+
+
+def warped_stem_top():
+    return _log_top((58, 58, 76), (52, 120, 112), (40, 96, 90), 'warped_stem_top')
+
+
+def birch_door(half='lower'):
+    rng = rng_for('birch_door' + half)
+    t = _door((214, 206, 178), (198, 178, 122), (150, 130, 86), half, rng,
+              window_color=(150, 164, 158))
+    if half == 'lower':
+        t[7:9, 12:14, :3] = (60, 60, 64)
+    return done(t)
+
+
+def cherry_door(half='lower'):
+    rng = rng_for('cherry_door' + half)
+    t = _door((196, 140, 136), (228, 180, 174), (170, 112, 112), half, rng,
+              window_color=(186, 150, 156))
+    if half == 'lower':
+        t[7:9, 12:14, :3] = (80, 50, 54)
+    return done(t)
+
+
+def warped_door(half='lower'):
+    rng = rng_for('warped_door' + half)
+    t = _door((30, 76, 72), (44, 106, 98), (24, 58, 56), half, rng,
+              window_color=(30, 140, 130))
+    if half == 'lower':
+        t[7:9, 12:14, :3] = (24, 30, 34)
+    return done(t)
+
+
+def stripped_cherry_log_side():
+    """Stripped cherry: soft rose-pink wood with faint vertical grain."""
+    return _stripped_side((214, 140, 140), 'stripped_cherry_log', 14)
+
+
+def stripped_cherry_log_top():
+    return _log_top((204, 130, 132), (226, 162, 160), (190, 120, 122), 'stripped_cherry_log_top')

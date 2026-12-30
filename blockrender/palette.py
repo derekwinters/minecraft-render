@@ -714,3 +714,8 @@ STAIRS_FOR.update({'end_stone_bricks': 'end_stone_brick_stairs', 'warped_planks'
                    'mossy_cobblestone': 'mossy_cobblestone_stairs',
                    'mossy_stone_bricks': 'mossy_stone_brick_stairs',
                    'resin_bricks': 'resin_brick_stairs'})
+block('warped_stem', {'side': T.warped_stem_side, 'top': T.warped_stem_top})
+block('birch_door', {'lower': lower(T.birch_door), 'upper': upper(T.birch_door), 'side': T.birch_planks}, shape='door', opaque=False)
+block('cherry_door', {'lower': lower(T.cherry_door), 'upper': upper(T.cherry_door), 'side': T.cherry_planks}, shape='door', opaque=False)
+block('warped_door', {'lower': lower(T.warped_door), 'upper': upper(T.warped_door), 'side': T.warped_planks}, shape='door', opaque=False)
+block('stripped_cherry_log', {'side': T.stripped_cherry_log_side, 'top': T.stripped_cherry_log_top})
