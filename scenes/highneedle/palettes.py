@@ -119,3 +119,123 @@ CAPTIONS = {
 def palette(name):
     """The role -> block dict of one mix (a copy, safe to edit)."""
     return dict(PALETTES[name])
+
+
+# ------------------------------------------------------------------ the warped family
+# The user leaned toward Warped and asked for more combinations around it,
+# including warped with blackstone added (USER). These mixes use the roles of
+# the style's own buildings (roles.py) so they re-skin the real house
+# (house/house.py), not the stand-in. Each is a set of overrides on the
+# working 'verdigris' table in roles.py; furnishing, greenery and setting
+# roles stay as they are. Every mix is a PROPOSAL.
+
+def _wood(stem='warped_stem'):
+    """The warped woodwork every mix of the family shares."""
+    return {
+        'post': stem,
+        'wood': 'warped_planks', 'wood_stairs': 'warped_stairs', 'wood_slab': 'warped_slab',
+        'fence': 'warped_fence', 'door': 'warped_door', 'trapdoor': 'warped_trapdoor',
+        'roof': 'warped_planks', 'roof_stairs': 'warped_stairs', 'roof_slab': 'warped_slab',
+        'eave': 'warped_planks', 'eave_stairs': 'warped_stairs', 'eave_slab': 'warped_slab',
+    }
+
+
+WARPED_FAMILY = {
+    # 0. The reference: the stand-in's Warped mapped onto the house roles.
+    'warped': dict(_wood(), **{
+        'base': 'tuff_bricks', 'base_stairs': 'tuff_brick_stairs', 'base_slab': 'tuff_brick_slab',
+        'wall': 'diorite', 'wall_smooth': 'diorite',
+        'trim': 'quartz_block', 'trim_stairs': 'quartz_stairs', 'trim_slab': 'quartz_slab',
+        'rib': 'quartz_pillar', 'keystone': 'chiseled_quartz_block',
+        'gold': 'warped_stem', 'finial': 'warped_fence',
+        'glass': 'cyan_stained_glass_pane', 'light': 'soul_lantern',
+    }),
+    # 1. Onyx: white walls drawn in black. Polished blackstone brick plinth,
+    # polished blackstone bands, arch surrounds and sills, gilded blackstone
+    # keystones, a gold collar under a white needle, teal roofs. The arch heads
+    # and corbels stay smooth quartz: in blackstone too they striped the walls.
+    'onyx': dict(_wood('stripped_warped_stem'), **{
+        'base': 'polished_blackstone_bricks', 'base_stairs': 'polished_blackstone_brick_stairs',
+        'base_slab': 'polished_blackstone_brick_slab',
+        'wall': 'calcite', 'wall_smooth': 'smooth_quartz',
+        'trim': 'polished_blackstone', 'trim_stairs': 'smooth_quartz_stairs',
+        'trim_slab': 'polished_blackstone_slab',
+        'rib': 'quartz_pillar', 'keystone': 'gilded_blackstone',
+        'gold': 'gold_block', 'finial': 'end_rod',
+        'glass': 'cyan_stained_glass_pane', 'light': 'soul_lantern',
+    }),
+    # 2. Nightstone: a dark blackstone brick ground storey under a white
+    # calcite upper storey, quartz brick bands and arches, teal stripped-stem
+    # ribs, gilded keystones. The most blackstone of the family.
+    'nightstone': dict(_wood(), **{
+        'base': 'blackstone', 'base_stairs': 'blackstone_stairs', 'base_slab': 'blackstone_slab',
+        'wall': 'polished_blackstone_bricks', 'wall_smooth': 'calcite',
+        'trim': 'quartz_bricks', 'trim_stairs': 'smooth_quartz_stairs', 'trim_slab': 'smooth_quartz_slab',
+        'rib': 'stripped_warped_stem', 'keystone': 'gilded_blackstone',
+        'gold': 'gold_block', 'finial': 'end_rod',
+        'glass': 'cyan_stained_glass_pane', 'light': 'soul_lantern',
+    }),
+    # 3. Tuff: a grey-green tuff brick ground storey under a white calcite
+    # upper storey, a deepslate brick plinth, polished tuff bands and arches,
+    # chiseled tuff keystones, teal stripped-stem ribs; warm lanterns. (All
+    # tuff and deepslate read too dark and gloomy, so the upper storey is calcite.)
+    'tuff': dict(_wood(), **{
+        'base': 'deepslate_bricks', 'base_stairs': 'deepslate_brick_stairs', 'base_slab': 'deepslate_brick_slab',
+        'wall': 'tuff_bricks', 'wall_smooth': 'calcite',
+        'trim': 'polished_tuff', 'trim_stairs': 'polished_tuff_stairs',
+        'trim_slab': 'tuff_brick_slab',
+        'rib': 'stripped_warped_stem', 'keystone': 'chiseled_tuff',
+        'gold': 'gold_block', 'finial': 'end_rod',
+        'glass': 'light_blue_stained_glass_pane', 'light': 'lantern',
+    }),
+    # 4. Clay: a warm packed mud ground storey under a white calcite upper
+    # storey, mud brick bands and arches, a polished deepslate plinth, warped
+    # stem ribs, warped wart keystones and collar: the warmest of the family.
+    # (Stripped warped trim made the walls teal on teal under teal roofs.)
+    'clay': dict(_wood('stripped_warped_stem'), **{
+        'base': 'polished_deepslate', 'base_stairs': 'polished_deepslate_stairs',
+        'base_slab': 'polished_deepslate_slab',
+        'wall': 'packed_mud', 'wall_smooth': 'calcite',
+        'trim': 'mud_bricks', 'trim_stairs': 'mud_brick_stairs', 'trim_slab': 'mud_brick_slab',
+        'rib': 'warped_stem', 'keystone': 'warped_wart_block',
+        'gold': 'warped_wart_block', 'finial': 'end_rod',
+        'glass': 'cyan_stained_glass_pane', 'light': 'lantern',
+    }),
+    # 5. Patina: the white stone of the working palette (calcite, smooth
+    # quartz, quartz bricks) on a stone brick plinth with warped wood and
+    # roofs, and oxidized copper at the eaves and spire flares.
+    'patina': dict(_wood('stripped_warped_stem'), **{
+        'base': 'stone_bricks', 'base_stairs': 'stone_brick_stairs', 'base_slab': 'stone_brick_slab',
+        'wall': 'calcite', 'wall_smooth': 'smooth_quartz',
+        'trim': 'quartz_bricks', 'trim_stairs': 'smooth_quartz_stairs', 'trim_slab': 'smooth_quartz_slab',
+        'rib': 'stripped_warped_stem', 'keystone': 'chiseled_quartz_block',
+        'eave': 'oxidized_cut_copper', 'eave_stairs': 'oxidized_cut_copper_stairs',
+        'eave_slab': 'oxidized_cut_copper_slab',
+        'gold': 'gold_block', 'finial': 'end_rod',
+        'glass': 'cyan_stained_glass_pane', 'light': 'lantern',
+    }),
+}
+
+WARPED_ORDER = ['warped', 'onyx', 'nightstone', 'tuff', 'clay', 'patina']
+
+WARPED_TITLES = {
+    'warped': 'Warped (reference)', 'onyx': 'Warped Onyx', 'nightstone': 'Warped Nightstone',
+    'tuff': 'Warped Tuff', 'clay': 'Warped Clay', 'patina': 'Warped Patina',
+}
+
+WARPED_CAPTIONS = {
+    'warped': 'Diorite walls, tuff brick plinth, quartz trim and pillars, warped roofs, soul lanterns',
+    'onyx': 'Calcite and smooth quartz walls, polished blackstone plinth and bands, gilded keystones, gold collar',
+    'nightstone': 'Blackstone brick ground storey, calcite upper storey, quartz brick trim, stripped warped ribs',
+    'tuff': 'Tuff brick ground storey, calcite upper storey, polished tuff trim, deepslate plinth, warm lanterns',
+    'clay': 'Packed mud and calcite walls, mud brick trim, polished deepslate plinth, warped wart accents',
+    'patina': 'Calcite and smooth quartz walls, quartz brick trim, stone brick plinth, oxidized copper eaves',
+}
+
+
+def warped_palette(name):
+    """Full house role table (roles.py vocabulary) of one warped-family mix."""
+    import roles
+    P = roles.palette('verdigris')
+    P.update(WARPED_FAMILY[name])
+    return P

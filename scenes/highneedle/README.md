@@ -46,6 +46,11 @@ one table (or add a palette there and pass `roles.palette('<name>')` to the
 builds). The table below is `verdigris`, the working palette. All of it is a
 working choice, pending the palette decision.
 
+The candidate mixes are compared in `palettes.py`. `palette_study/` shows
+three mixes on a stand-in house. `warped_study/` shows the warped family on
+this style's house, with `palettes.warped_palette(name)` giving a full role
+table in this vocabulary.
+
 | Role | Block | Used for |
 |---|---|---|
 | `wall` | calcite | main wall fields |

@@ -158,3 +158,23 @@ outputs = [
   { glob = "out/highneedle_palette_warped_iso.png", caption = "Warped from the front-right, every material labelled" },
   { glob = "out/highneedle_palette_warped_front.png", caption = "Warped front elevation with block rulers" },
 ]
+
+# ------------------------------------------------------------------ the warped family on the house
+# The user leaned toward Warped and asked for more combinations around it,
+# including warped with blackstone (USER). The style's house (house/house.py,
+# unchanged) re-skinned with each mix of palettes.WARPED_FAMILY. Proposals.
+[[render]]
+id = "warped-family"
+title = "Warped family on the house"
+summary = "The style's house in six warped-wood material mixes: the reference Warped and five new ones, Onyx and Nightstone (with blackstone), Tuff, Clay and Patina. Same shape in every mix."
+scene = "warped_study/warped_study.py"
+readme = "warped_study/README.md"
+outputs = [
+  { glob = "out/highneedle_warped_compare.png", caption = "All six warped mixes on the house, side by side" },
+  { glob = "out/highneedle_warped_warped_iso.png", caption = "Warped (reference): diorite, tuff bricks and quartz" },
+  { glob = "out/highneedle_warped_onyx_iso.png", caption = "Warped Onyx: white walls with polished blackstone bands and plinth" },
+  { glob = "out/highneedle_warped_nightstone_iso.png", caption = "Warped Nightstone: a blackstone brick ground storey under calcite" },
+  { glob = "out/highneedle_warped_tuff_iso.png", caption = "Warped Tuff: tuff bricks under calcite on a deepslate plinth" },
+  { glob = "out/highneedle_warped_clay_iso.png", caption = "Warped Clay: packed mud and mud bricks under calcite" },
+  { glob = "out/highneedle_warped_patina_iso.png", caption = "Warped Patina: white stone with oxidized copper eaves" },
+]
