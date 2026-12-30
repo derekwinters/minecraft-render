@@ -8,12 +8,14 @@
 # family sheet each; then the Needlecrown variations with a tower on each of the mountain's lesser
 # peaks (USER: "try the needlecrown variations with towers on each mountain peak"), with a sheet;
 # and Needlecrown Grand, the original Needlecrown bigger with a smaller Needlecrown on each peak
-# (USER: "I wanted to see a bigger needlecrown with multiple towers. I still like that design the most").
+# (USER: "I wanted to see a bigger needlecrown with multiple towers. I still like that design the most");
+# then four detailed small buildings in the Needlecrown Grand look (needlecrown_buildings/; USER:
+# "Start small just make some renders of small buildings to get the design more fleshed out").
 # y is world Y; clouds are at y 192 (USER: cloud height); the cities' lowest
 # floors sit at y 232 to 252, well above the summit (y 164); every other size is an ESTIMATE
 # (README.md). Spec: docs/tools/style-manifest.md.
 title = "Cloudreach"
-summary = "A concept for a city at cloud height, way higher than a mountain (working name): a procedural massif 208 x 208 blocks (foot y 40, snowy summit y 164) and four city concepts on it, their lowest floors at y 232 to 252 and spires up to y 309: floating isles, a deck on legs, a chained citadel and a needle grown from the summit. Then three variations each of Driftholm (Skystair, Atollmere, Rootholm) and Needlecrown (Spiralspire, Forkcrown, Halo), all with lowest floors at y 232 to 236 and tops at most y 316; and those three Needlecrown variations again with a tower on each of the mountain's lesser peaks, bridged to the city; and Needlecrown Grand, the original Needlecrown bigger (five tiers, y 230 to 277, lowest ring 101 across, spire y 314) with a crowned needle on each lesser peak, two of them joined to the city as districts."
+summary = "A concept for a city at cloud height, way higher than a mountain (working name): a procedural massif 208 x 208 blocks (foot y 40, snowy summit y 164) and four city concepts on it, their lowest floors at y 232 to 252 and spires up to y 309: floating isles, a deck on legs, a chained citadel and a needle grown from the summit. Then three variations each of Driftholm (Skystair, Atollmere, Rootholm) and Needlecrown (Spiralspire, Forkcrown, Halo), all with lowest floors at y 232 to 236 and tops at most y 316; and those three Needlecrown variations again with a tower on each of the mountain's lesser peaks, bridged to the city; and Needlecrown Grand, the original Needlecrown bigger (five tiers, y 230 to 277, lowest ring 101 across, spire y 314) with a crowned needle on each lesser peak, two of them joined to the city as districts; and four of its buildings drawn block by block: a terrace house, a market shop, a garden chapel and a turret."
 order = 40
 hero = "concepts/cloudreach_concepts_compare.png"
 
@@ -268,3 +270,73 @@ outputs = [
   { glob = "out/cloudreach_needlecrown_grand_close.png", caption = "The central city and the peak crowns close up, two joined to the rings as districts (cut at y 200)" },
 ]
 hero = "cloudreach_needlecrown_grand_iso.png"
+
+# ------------------------------------------------------------------ Needlecrown Grand buildings
+# Detailed small buildings in the Needlecrown Grand look, block by block (USER: "Start small just
+# make some renders of small buildings to get the design more fleshed out"). Each stands alone on
+# its terrace floor; the city does not use them yet. Shared helpers: needlecrown_buildings/nbkit.py,
+# materials taken from needlecrown_grand.py. Every size is an ESTIMATE.
+[[render]]
+id = "needlecrown-buildings"
+title = "Needlecrown Grand: four detailed buildings"
+summary = "The terrace house, market shop, garden chapel and turret side by side from the same camera at one scale, with the shared materials."
+scene = "needlecrown_buildings/overview.py"
+outputs = [
+  { glob = "out/cloudreach_needlecrown_buildings.png", caption = "Terrace house, market shop, garden chapel and turret side by side: same camera and scale" },
+]
+
+[[module]]
+id = "needlecrown-terrace-house"
+title = "Needlecrown Grand building: terrace house"
+summary = "A house from the lowest ring, 7 x 9, two storeys, ridge 13 up: polished andesite walls with stone brick corners, base course and floor band, purple glass windows with chiseled lintels and stair sills, a purple stair gable to the street with an amethyst ridge, a stone brick chimney with a campfire, a spruce door under a hanging lantern. Inside: a kitchen (furnace, smoker, crafting table, barrels), a table and chairs, a ladder through a hatch to a bedroom."
+scene = "needlecrown_buildings/terrace_house.py"
+outputs = [
+  { glob = "out/cloudreach_needlecrown_terrace_house_iso.png", caption = "From the front-left, labelled" },
+  { glob = "out/cloudreach_needlecrown_terrace_house_iso_back.png", caption = "From the back-right: back door and chimney" },
+  { glob = "out/cloudreach_needlecrown_terrace_house_front.png", caption = "Front elevation with a ruler" },
+  { glob = "out/cloudreach_needlecrown_terrace_house_plan.png", caption = "Plan of the ground floor, cut at 2 blocks up" },
+  { glob = "out/cloudreach_needlecrown_terrace_house_cutaway.png", caption = "Cutaway: front wall, left wall and roof removed, both floors furnished" },
+]
+hero = "cloudreach_needlecrown_terrace_house_iso.png"
+
+[[module]]
+id = "needlecrown-market-shop"
+title = "Needlecrown Grand building: market shop"
+summary = "A shop house from the market tier, 7 x 6 on the ground and 7 x 7 upstairs, ridge 13 up: an open shop front with a counter of barrels and spruce slabs between stone brick corner posts, a purple stair awning on spruce fence posts, goods inside and on the street (hay, barrels, composter, cauldron, potted flowers), the upper storey jettied one block out on upside-down stone brick stairs with window boxes, a purple gable along the front with an amethyst ridge, a ladder through a hatch to the living room."
+scene = "needlecrown_buildings/market_shop.py"
+outputs = [
+  { glob = "out/cloudreach_needlecrown_market_shop_iso.png", caption = "From the front-left, labelled" },
+  { glob = "out/cloudreach_needlecrown_market_shop_iso_back.png", caption = "From the back-right: back door and gable window" },
+  { glob = "out/cloudreach_needlecrown_market_shop_front.png", caption = "Front elevation with a ruler: counter, awning, jetty" },
+  { glob = "out/cloudreach_needlecrown_market_shop_plan.png", caption = "Plan of the shop floor, cut at 2 blocks up" },
+  { glob = "out/cloudreach_needlecrown_market_shop_cutaway.png", caption = "Cutaway: left wall, jetty front, awning and roof removed" },
+]
+hero = "cloudreach_needlecrown_market_shop_iso.png"
+
+[[module]]
+id = "needlecrown-garden-chapel"
+title = "Needlecrown Grand building: garden chapel"
+summary = "A chapel from the cherry garden tier, 7 x 11 (9 across the buttresses), walls 7 high, finial 21 up, in a grass plot under a cherry tree: a steep purple stair roof (2 up for 1 across) with an amethyst ridge, pointed purple glass lancets with chiseled heads between stone brick buttresses, a pointed three-light window over the spruce door, a rose window in the back gable, a stone bell-cote with a bell, a gold finial and an amethyst cluster. Inside: spruce stair pews, a purple carpet aisle, a lectern, an altar with candles and an amethyst cluster, a lantern on a chain."
+scene = "needlecrown_buildings/garden_chapel.py"
+outputs = [
+  { glob = "out/cloudreach_needlecrown_garden_chapel_iso.png", caption = "From the front-left, labelled" },
+  { glob = "out/cloudreach_needlecrown_garden_chapel_iso_back.png", caption = "From the back-right: the rose window and buttresses" },
+  { glob = "out/cloudreach_needlecrown_garden_chapel_front.png", caption = "Front elevation with a ruler: bell-cote and pointed window" },
+  { glob = "out/cloudreach_needlecrown_garden_chapel_plan.png", caption = "Plan cut at 2 blocks up: pews, aisle, lectern, altar" },
+  { glob = "out/cloudreach_needlecrown_garden_chapel_cutaway.png", caption = "Cutaway: front wall, left wall and roof removed" },
+]
+hero = "cloudreach_needlecrown_garden_chapel_iso.png"
+
+[[module]]
+id = "needlecrown-turret"
+title = "Needlecrown Grand building: turret"
+summary = "A turret from the turret ring: a round shaft 7 across with chiseled bands every 4 rows and open arrow slits at the compass points, a corbel of upside-down stone brick stairs under a watch chamber 9 across with purple glass windows, and an amethyst cone 9 high with a gold finial (26 up). Inside, a spiral stair of stone brick stairs (8 steps a turn, 11 steps) winds round a stone core from the spruce door up through the chamber floor. The ring parapet meets it on both sides."
+scene = "needlecrown_buildings/turret.py"
+outputs = [
+  { glob = "out/cloudreach_needlecrown_turret_iso.png", caption = "From the front-left, labelled" },
+  { glob = "out/cloudreach_needlecrown_turret_iso_back.png", caption = "From the back-right: slits on every side" },
+  { glob = "out/cloudreach_needlecrown_turret_front.png", caption = "Front elevation with a ruler: shaft, corbel, chamber and cone" },
+  { glob = "out/cloudreach_needlecrown_turret_plan.png", caption = "Plan cut at 3 blocks up, through the lower slits: the spiral stair round its core" },
+  { glob = "out/cloudreach_needlecrown_turret_cutaway.png", caption = "Cutaway: front half removed through the axis, the stair, chamber and ceiling" },
+]
+hero = "cloudreach_needlecrown_turret_iso.png"

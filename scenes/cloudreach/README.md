@@ -13,7 +13,8 @@ variations that change its layout and silhouette, not just its palette.
 Then the three Needlecrown variations were tried again "with towers on each
 mountain peak": the same cities with a tower on each lesser peak. Then, as
 the user put it, "I wanted to see a bigger needlecrown with multiple towers. I
-still like that design the most": Needlecrown Grand.
+still like that design the most": Needlecrown Grand. Then, to "get the design
+more fleshed out", four of its small buildings drawn block by block.
 Everything is plain Python with `blockrender`, not
 Mason, because Mason has no terrain words of that detail yet.
 
@@ -37,6 +38,9 @@ On `main` the style holds:
 - **Needlecrown Grand** (`needlecrown_grand/`): the original Needlecrown
   bigger, with a crowned needle on each lesser peak, and its sheet
   beside the original (`needlecrown_grand_compare.py`).
+- **Needlecrown Grand buildings** (`needlecrown_buildings/`): a terrace
+  house, a market shop, a garden chapel and a turret, each a module at
+  block scale, and their overview sheet (`overview.py`).
 
 ## The four concepts
 
@@ -166,6 +170,46 @@ The mountain is unchanged. Writes
 `out/cloudreach_needlecrown_grand_{iso,iso_back,front,close,section_needle,cutaway_needles}.png` and
 `out/cloudreach_needlecrown_grand_compare.png` (tiles in
 `out/_cloudreach_needlecrown_grand_compare/`).
+
+## Needlecrown Grand buildings
+
+As asked: "I want to get more accurate renders for needlecrown now with
+actual building designs. Start small just make some renders of small
+buildings to get the design more fleshed out." Four buildings, one from each
+kind of tier, are drawn block by block in the city's materials. Each stands
+alone on its own terrace floor, and the city does not use them yet. Each has
+five views: from the front-left (labelled), from the back-right, a front
+elevation with a ruler, a plan, and a cutaway with the interior furnished.
+The helpers are in `needlecrown_buildings/nbkit.py`. It takes its
+materials from `needlecrown_grand.py`, so the city and the buildings use
+the same palette.
+
+**Materials.**
+- Walls: polished andesite, with stone brick corners, base courses and
+  floor bands, and chiseled stone brick bands, lintels and window heads.
+- Paving: smooth stone.
+- Roofs: purple concrete stairs, with amethyst block ridges and cones and
+  gold finials.
+- Glass: purple stained glass and panes.
+- Woodwork: spruce for doors, floors, pews, trapdoors and fence posts.
+- Garden tier: cherry trees on grass.
+
+**Library gaps.** There is no cherry door, no purple bed and no full
+purple concrete block in the library, so the buildings use spruce doors,
+red beds and stairs throughout. No library blocks were added.
+
+| Building | Tier | Footprint | Height (top) | Inside |
+|---|---|---|---|---|
+| Terrace house | lowest ring | 7 x 9 | ridge 13, chimney 16 | kitchen, table, ladder to a bedroom |
+| Market shop | market | 7 x 6, 7 x 7 upstairs (jetty) | ridge 13 | open counter under an awning, living room above |
+| Garden chapel | cherry garden | 7 x 11 (9 over the buttresses) | ridge 16, finial 21 | pews, aisle, lectern, altar; bell-cote |
+| Turret | turret ring | 7 across, chamber 9 across | eaves 16, finial 26 | spiral stair round a core, watch chamber |
+
+Heights are blocks above the terrace floor. Every size is an estimate.
+Writes `out/cloudreach_needlecrown_<building>_{iso,iso_back,front,plan,cutaway}.png`
+for `terrace_house`, `market_shop`, `garden_chapel` and `turret`, plus
+`out/cloudreach_needlecrown_buildings.png` (tiles in
+`out/_cloudreach_needlecrown_buildings/`).
 
 ### Shared builders (`citykit.py`)
 
