@@ -1,0 +1,17 @@
+# Sablecourt tower: a stepped ziggurat tower, each storey set back a block,
+# a gold band at every set-back and gold corner pinnacles with lanterns on
+# its crenellated top.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: sablecourt
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 2, front: 2}
+    box: {wide: 11, deep: 11, tall: 4}
+    storeys: {count: 5, set back: 1 every storey}
+    walls: polished blackstone bricks, blackstone at the foot, gold block band at every set-back
+    door: front
+    windows: {per wall: 1, tall: 2}
+    roof: flat, polished blackstone bricks, parapet, crenellated, corner pinnacles of gold block with lanterns

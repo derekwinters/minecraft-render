@@ -55,7 +55,7 @@ class Family(unittest.TestCase):
         f = family('stone_bricks')
         self.assertEqual((f['stairs'], f['slab'], f['wall'], f['cracked']),
                          ('stone_brick_stairs', 'stone_brick_slab', 'stone_brick_wall', 'cracked_stone_bricks'))
-        self.assertEqual(family('quartz_block'), {})
+        self.assertEqual(family('calcite'), {})
         self.assertEqual(family('oak_stairs'), {})    # a kind of a block has no kinds
 
 
@@ -211,17 +211,17 @@ class Errors(unittest.TestCase):
         self.fails(HOUSE + 'shed swap: oak with spruce\n', "write 'swap:' once")
 
     def test_no_slabs_for_the_roof(self):
-        self.fails(NO_DOOR + 'swap: oak with cherry\n', "house.mason:3: there are no slabs of 'cherry'")
+        self.fails(NO_DOOR + 'swap: oak with polished tuff\n', "house.mason:3: there are no slabs of 'polished tuff'")
 
     def test_no_doors(self):
         self.fails(HOUSE + 'swap: oak with quartz\n', "there are no doors of 'quartz block'")
 
     def test_a_theme_swap_is_wrong_only_if_the_house_needs_it(self):
-        themes = {'ch': 'theme: timber\nswap: spruce with cherry\n'}
+        themes = {'ch': 'theme: timber\nswap: spruce with polished tuff\n'}
         compile_with(themes, 'theme: ch\nbox: 7 wide, 5 deep, 4 tall\n')          # no door, no roof: fine
-        self.fails('theme: ch\nbox: 7 wide, 5 deep, 4 tall\nroof: gable\n', "ch.theme:2: there are no slabs of 'cherry'",
+        self.fails('theme: ch\nbox: 7 wide, 5 deep, 4 tall\nroof: gable\n', "ch.theme:2: there are no slabs of 'polished tuff'",
                    themes)
-        self.fails('theme: ch\nbox: 7 wide, 5 deep, 4 tall\ndoor: front\n', "ch.theme:2: there are no doors of 'cherry'",
+        self.fails('theme: ch\nbox: 7 wide, 5 deep, 4 tall\ndoor: front\n', "ch.theme:2: there are no doors of 'polished tuff'",
                    themes)
 
     def test_errors_in_a_theme_file(self):

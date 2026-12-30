@@ -1,0 +1,22 @@
+# Saltmere house: a narrow gable-fronted house on a stone quay, its ridge
+# running back from the water, a white concrete upper storey
+# and a railed birch balcony over the porch.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: saltmere
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 4}
+    box: {wide: 7, deep: 9, tall: 4}
+    storeys: 2
+    raised: 2 blocks
+    walls: {block: light blue terracotta, foot: smooth stone, upstairs: white concrete}
+    door: front
+    windows: {per wall: 2, tall: 2}
+    trim: yes
+    patio: front, 2 deep, railed
+    balcony: front
+    roof: {style: gable, ridge: front to back}
+    chimney: back left, stone bricks, capped

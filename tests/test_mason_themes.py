@@ -403,5 +403,64 @@ class ThemeBand(unittest.TestCase):
         self.assertIn("the posts go in the house's own 'walls:' line", str(cm.exception))
 
 
+class LibraryThemes(unittest.TestCase):
+    """Every theme in blockrender/mason/themes loads and builds a house with every part
+    (the twelve material palettes among them)."""
+    HOUSE = ('box: 7 wide, 5 deep, 4 tall per storey\nstoreys: 2\nstairs: yes\nraised: 1 block\n'
+             'roof: gable\ndoor: front\npatio: front, 3 deep\nbalcony: front\n'
+             'windows: 2 per wall\ntrim: yes\nchimney: back right\n')
+    LOOKS = ('sandstone', 'brick', 'cherry', 'copper', 'blackstone', 'mud', 'nether',
+             'endstone', 'purpur', 'birch', 'seaside', 'lapis')
+
+    def themes(self):
+        from blockrender.mason import theme
+        folder = os.path.join(theme.HERE, 'themes')
+        return sorted(f[:-6] for f in os.listdir(folder) if f.endswith('.theme'))
+
+    def test_the_palettes_are_library_themes(self):
+        self.assertTrue(set(self.LOOKS) <= set(self.themes()))
+
+    def test_every_library_theme_builds_a_house(self):
+        for name in self.themes():
+            if name == 'plain':                   # names no trim block: a house names its own
+                continue
+            with self.subTest(name):
+                b = compile_text(f'theme: {name}\n' + self.HOUSE, 'house.mason')
+                self.assertEqual(b.theme, name)
+                self.assertTrue(len(b.world))
+
+    def test_the_palettes_have_steep_roofs(self):
+        for name in self.LOOKS:
+            with self.subTest(name):
+                b = compile_text(f'theme: {name}\n' + self.HOUSE, 'house.mason')
+                self.assertEqual(b.themed['roof'].split(', ')[-1], 'steep')
+
+
+class ColourThemeIdeas(unittest.TestCase):
+    """The colour theme ideas (scenes/colour-themes): twelve themes, each starting from
+    one of the library palettes, and every placeholder building of each builds in it."""
+    FOLDER = os.path.join(ROOT, 'scenes', 'colour-themes')
+
+    def slugs(self):
+        return sorted(d for d in os.listdir(self.FOLDER)
+                      if os.path.isfile(os.path.join(self.FOLDER, d, f'{d}.theme')))
+
+    def test_twelve_themes_one_per_library_palette(self):
+        bases = set()
+        for slug in self.slugs():
+            with open(os.path.join(self.FOLDER, slug, f'{slug}.theme')) as f:
+                bases |= {l.split(':', 1)[1].strip() for l in f if l.startswith('theme:')}
+        self.assertEqual(len(self.slugs()), 12)
+        self.assertEqual(bases, set(LibraryThemes.LOOKS))
+
+    def test_every_building_builds_in_its_theme(self):
+        for slug in self.slugs():
+            for kind in ('house', 'tower', 'hall', 'gate'):
+                with self.subTest(f'{slug}/{kind}'):
+                    b = compile_file(os.path.join(self.FOLDER, slug, f'{kind}.mason.yaml'))
+                    self.assertEqual(b.theme, slug)
+                    self.assertTrue(len(b.world))
+
+
 if __name__ == '__main__':
     unittest.main()

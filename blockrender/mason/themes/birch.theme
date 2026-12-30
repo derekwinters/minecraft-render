@@ -1,0 +1,17 @@
+# birch: a material palette for Mason houses (docs/tools/mason.md,
+# "Themes"): nordic birch plank walls on a cobblestone foot, spruce log
+# corners, spruce trim and roof. Each line says what a part is made of
+# when a house's own file doesn't; a block in the house's file wins. The
+# roof is steep.
+stairs: spruce
+raised: on cobblestone
+walls: birch planks, cobblestone at the foot
+corners: spruce log
+floor: spruce
+door: spruce
+patio: spruce
+balcony: spruce
+windows: glass panes
+trim: spruce planks
+roof: spruce, steep
+chimney: birch planks

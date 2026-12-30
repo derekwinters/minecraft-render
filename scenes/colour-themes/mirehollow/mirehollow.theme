@@ -1,0 +1,7 @@
+# mirehollow: the Mirehollow colour theme idea, for Mason
+# houses (docs/tools/mason.md, "Themes"). It starts from the library's mud
+# theme (mud bricks on packed mud, mangrove posts, trim and roofs) and
+# raises every house on a mangrove roots plinth against the wet; the roofs
+# stay steep, as cones over round plans.
+theme: mud
+raised: on mangrove roots
