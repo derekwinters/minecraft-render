@@ -1,0 +1,174 @@
+# The viking dwelling's pictures and 3D files
+# (python -m blockrender.mason build scenes/viking/dwelling/dwelling.mason.yaml).
+# Every place below is in the site's frame: x and z the hall's plus 7 and 10, y from the footing course.
+# Scales, yaws and label sizes: view only (ESTIMATE).
+name = "viking_dwelling"
+title = "Viking dwelling"
+views = ["iso_front", "iso_rear", "cutaway", "plan"]
+exports = ["litematic", "nbt", "html"]
+
+[placement]
+offset = [-7, 65, -4]
+folder = "viking_dwelling_3d"
+note = """
+The viking dwelling: an 11 x 7 timber house, walls to row 2, ridge row 6, with its yard and
+kitchen garden. Sizes are proposals (ESTIMATE). No site is chosen: the yard's grass row lies at
+Y 64, the house's left gable at X 0 and its front wall at Z 6, as the Python builder placed it.
+The front faces north. Shields in item frames and the sheep are not exported: place them by hand."""
+
+[cuts.iso_front]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 40
+scale = 40
+title = "from the front-left"
+note = "11 x 7 walls, walls to row 2, ridge row 6 (+1 at the gables), eaves row 1 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.iso_rear]
+labels = false
+as_written = true
+camera = "iso back-right"
+yaw = 40
+scale = 40
+title = "from the back-right"
+note = "11 x 7 walls, walls to row 2, ridge row 6 (+1 at the gables), eaves row 1 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.cutaway]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 35
+pitch = 45
+scale = 40
+clip = {y = ["", 2]}
+title = "cutaway above the wall tops"
+note = "11 x 7 walls, walls to row 2, ridge row 6 (+1 at the gables), eaves row 1 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+without = [{blocks = ["dark oak slab", "dark oak stairs", "spruce stairs"], y = [1, ""]}]
+style = {label_size = 24, ao = 0.3}
+
+[cuts.plan]
+labels = false
+as_written = true
+camera = "ortho top"
+clip = {y = ["", 1]}
+title = "plan cut at row 2 (front at the bottom)"
+note = "11 x 7 walls, walls to row 2, ridge row 6 (+1 at the gables), eaves row 1 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[[labels]]
+text = "Crossed horn finials"
+at = [6.5, 10.5, 10.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Gable door with a lantern"
+at = [7, 0.5, 13.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Roof down to one block above the yard"
+at = [10.5, 2, 8.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Fenced kitchen garden: wheat, carrots, beetroot"
+at = [14.5, 0.5, 3.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Smoke louvre: slab cap on fence posts"
+at = [12.5, 7.5, 13.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Chopping block"
+at = [5.5, 0.5, 10.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Logs stacked along the back eave line"
+at = [12.5, 0.5, 20]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Hide drying rack"
+at = [10.5, 1.5, 21.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Closed back gable: planks, dark oak triangle"
+at = [18, 3.5, 13.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Mossy cobble sill"
+at = [18, 0.5, 15.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Hearth: one campfire in a slab kerb"
+at = [12.5, 0.5, 13.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Beds at the back end"
+at = [15.5, 0.5, 15.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Chest"
+at = [16.5, 0.5, 13.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Barrel and crafting table (loom opposite) by the door"
+at = [8.5, 0.5, 15.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Hearth"
+at = [12.5, 1, 13.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Beds"
+at = [15.5, 1, 15.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Door"
+at = [7.5, 1, 13.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Garden"
+at = [14.5, 1, 3.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Woodpile"
+at = [12.5, 1, 19.5]
+side = "left"
+views = ["plan"]
+
