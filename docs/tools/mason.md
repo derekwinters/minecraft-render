@@ -2435,8 +2435,20 @@ chimney: deepslate bricks
   over both): the house file's own folder; a style's folder,
   `scenes/<style>/` (the greymantle theme is
   `scenes/greymantle/greymantle.theme`, beside the style's other files);
-  the library's `blockrender/mason/themes/` (generic themes: `plain`,
-  and `timber`, plaster between oak posts on a stone foot).
+  the library's `blockrender/mason/themes/` (generic themes: `plain`;
+  `timber`, plaster between oak posts on a stone foot; and twelve
+  material palettes, each with a steep roof: `sandstone` (sandstone,
+  polished granite), `brick` (red brick, dark oak, spruce roof), `cherry`
+  (calcite, cherry), `copper` (weathered deepslate bricks, oxidised
+  copper roof), `blackstone` (weathered polished blackstone bricks, gold
+  corners), `mud` (mud bricks, mangrove), `nether` (nether bricks, crimson
+  roof), `endstone` (end stone bricks, warped), `purpur` (purpur, end
+  stone bricks), `birch` (birch planks, spruce), `seaside` (light blue
+  terracotta, white concrete corners, quartz trim, spruce roof) and
+  `lapis` (lapis, quartz). Each is the starting point of one of the
+  colour theme ideas in `scenes/colour-themes/`, twelve palettes kept for
+  future styles, whose own themes live in that folder and are on the site
+  page Colour theme ideas).
 - A theme file follows the house file's rules: `#` notes, any order,
   singular or plural, and each word once. A mistake names the theme file
   and line, for example `greymantle.theme:3: there are no slabs of
@@ -2519,8 +2531,8 @@ dark oak roof, door and trim in place of spruce
   is no block called 'spruse'`), a block swapped with itself, the same
   block swapped twice, a whole block swapped with stairs or a slab
   (`swap like for like`), and a new block that lacks a kind the build
-  has: `swap: oak with cherry` on a house with a gable roof says
-  `there are no slabs of 'cherry', and the build has oak slab (from
+  has: `swap: oak with polished tuff` on a house with a gable roof says
+  `there are no slabs of 'polished tuff', and the build has oak slab (from
   swapping 'oak')`. A theme's swap is checked against what the house
   builds, so a theme that swaps spruce for a wood with no doors is fine
   for a house with no door. (A house that names that same block itself,

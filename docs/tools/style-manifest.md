@@ -26,15 +26,17 @@ greymantle building and structure as a module, standalone ones in subfolders suc
 `bridges/stone-arch/`), `scenes/dwarven/` (the dwarven bridge in
 `bridge/`) and `scenes/palespire/` (the stone gothic twin-tower castle and its
 tower in `castle/`, the tower hall in `tower_hall/` and the glassmaker, brewery
-and stonemason workshops in `workshops/`), `scenes/cloudreach/` (the cloud-height city
-concept: the mountain in `mountain/`, four city concepts in `driftholm/`,
-`highstilt/`, `tetherfall/` and `needlecrown/`, their comparison sheet, and three
-variations each of Driftholm and Needlecrown with a family sheet each, and the Needlecrown
-variations with towers on the mountain's lesser peaks with their sheet, and Needlecrown Grand
-in `needlecrown_grand/` with its comparison sheet), plus the tiny `scenes/examples/` (generic examples rather than a
-build style; the one CI renders on every pull request). The repo's one city is
+and stonemason workshops in `workshops/`), `scenes/highneedle/` (the tall
+white-stone, birch and verdigris copper elvish style: a house, a shop, a chapel
+and a lookout turret in `house/`, `shop/`, `chapel/` and `turret/`, side by
+side in `compare.py`) and `scenes/colour-themes/` (twelve
+colour palettes kept as ideas for future styles, each a Mason theme shown on
+placeholder buildings on one page), plus the tiny `scenes/examples/` (generic examples rather than a
+build style; the one CI renders on every pull request). The repo's cities are
 `scenes/jarngard/` (Järngård, the walled-ward city built in the greymantle
-style: ward 1, the proposed logging ward 2 and the wards 1 to 4 site plan).
+style: ward 1, the proposed logging ward 2 and the wards 1 to 4 site plan) and
+`scenes/lothras/` (Lothras, the cloud-height city built in the highneedle
+style: the mountain site in `mountain/`, the city of needles in `lothras.py`).
 `python -m blockrender.style list` shows them all.
 
 ## Words
@@ -181,7 +183,7 @@ within a style, because each becomes the output folder
 | Field | Render | Module | Type | Rule |
 |---|---|---|---|---|
 | `id` | required | required | id | Unique among the style's renders and modules. |
-| `title` | optional (default: id in title case) | required | string | Page or gallery title. |
+| `title` | optional (default: id in title case) | required | string | Page or gallery title. The site lists modules alphabetically by title (ignoring case and accents, numbers by value), in the nav and on the style page, whatever their order in the file. |
 | `summary` | optional | required | string | One line, shown on the module card. |
 | `scene` | required | required | scene or list | What to run; see *Scenes*. |
 | `outputs` | required, non-empty | required, non-empty | list of outputs | The images the scenes write; see *Outputs*. Order is gallery order; on a module page each image goes to the section of its `kind`. |

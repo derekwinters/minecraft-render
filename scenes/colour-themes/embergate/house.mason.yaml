@@ -1,0 +1,18 @@
+# Embergate house: a squat, thick-walled block house, battered at the foot
+# and buttressed, slit windows, a crenellated flat roof with corner
+# pinnacles carrying lanterns.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: embergate
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 3, front: 4}
+    box: {wide: 9, deep: 7, tall: 4}
+    storeys: 2
+    walls: nether bricks, blackstone at the foot, battered, red nether bricks buttresses every 4
+    door: front
+    windows: {per wall: 1, tall: 2}
+    trim: yes
+    roof: flat, polished blackstone bricks, parapet, crenellated, corner pinnacles of red nether bricks with lanterns

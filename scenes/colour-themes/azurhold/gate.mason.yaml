@@ -1,0 +1,15 @@
+# Azurhold gate: a lapis wall on a quartz foot with a quartz-coped parapet
+# walk, quartz-capped towers and an arched gate ringed in quartz.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: azurhold
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 5}
+    wall run: 23 long, 3 thick, 7 tall
+    walls: {block: lapis block, foot: quartz bricks}
+    walk: parapet, quartz coping
+    tower: both ends, 5 wide, 3 storeys, standing 1 out, spire
+    passage: 3 wide, 5 tall, quartz block voussoirs

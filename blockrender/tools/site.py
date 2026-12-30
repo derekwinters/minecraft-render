@@ -17,6 +17,7 @@ import re
 import shutil
 import sys
 import tomllib
+import unicodedata
 from dataclasses import dataclass, field
 
 from blockrender import style as B
@@ -504,7 +505,7 @@ class _Gen:
             shown.append(ge)
         if b.modules:
             out += ['## Modules', '', '<div class="mr-cards">']
-            for g in b.modules:
+            for g in alphabetical(b.modules):      # in the same order as the nav (S4)
                 ge = self.group_entry(b.slug, g.id)
                 chips = []
                 if g.variants:
@@ -650,9 +651,26 @@ class _Gen:
             # A section whose index page is the style (or city) page
             # (navigation.indexes): Styles > <style> > its modules.
             lines.append(f'* [{b.title}]({b.slug}/index.md)')
-            for g in b.modules:
+            for g in alphabetical(b.modules):
                 lines.append(f'    * [{g.title}]({b.slug}/{g.id}/index.md)')
         self.pages.files[f'{base}/SUMMARY.md'] = '\n'.join(lines) + '\n'
+
+
+def title_key(title):
+    """Sort key for a display title: case- and accent-insensitive, so "Järngård"
+    sorts as "jarngard" and "stone hut" beside "Stone hall"; numbers compare as
+    numbers, so "Mason step 2" comes before "Mason step 10"."""
+    plain = ''.join(c for c in unicodedata.normalize('NFKD', title)
+                    if not unicodedata.combining(c)).casefold()
+    # text and digit runs alternate, text first, so like compares with like
+    return tuple(int(p) if i % 2 else p for i, p in enumerate(re.split(r'(\d+)', plain)))
+
+
+def alphabetical(modules):
+    """Modules sorted by title (title_key), ties by id: the order of the nav and of
+    a style or city page's module cards (S4, S5). The manifest order is kept
+    everywhere else (rendering, the render index, the fallback hero)."""
+    return sorted(modules, key=lambda g: (title_key(g.title), g.id))
 
 
 def generate(root=None, renders=None, repo_url=None, directory_urls=True):

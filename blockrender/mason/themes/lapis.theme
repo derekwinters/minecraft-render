@@ -1,0 +1,17 @@
+# lapis: a material palette for Mason houses (docs/tools/mason.md,
+# "Themes"): royal blue lapis walls on a quartz brick foot, quartz pillar
+# corners, quartz trim and a white quartz roof. Each line says what a part
+# is made of when a house's own file doesn't; a block in the house's file
+# wins. The roof is steep.
+stairs: pale oak
+raised: on quartz bricks
+walls: lapis block, quartz bricks at the foot
+corners: quartz pillar
+floor: birch
+door: iron
+patio: pale oak
+balcony: pale oak
+windows: glass panes
+trim: quartz block
+roof: quartz, steep
+chimney: lapis block

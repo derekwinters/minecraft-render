@@ -1,0 +1,17 @@
+# seaside: a material palette for Mason houses (docs/tools/mason.md,
+# "Themes"): dusty light blue terracotta walls on a smooth stone foot,
+# white concrete corners, quartz trim, a spruce roof. Each line says what
+# a part is made of when a house's own file doesn't; a block in the
+# house's file wins. The roof is steep.
+stairs: birch
+raised: on smooth stone
+walls: light blue terracotta, smooth stone at the foot
+corners: white concrete
+floor: birch
+door: pale oak
+patio: birch
+balcony: birch
+windows: glass panes
+trim: quartz block
+roof: spruce, steep
+chimney: light blue terracotta

@@ -1,0 +1,18 @@
+# Mirehollow tower: a round mud-brick granary tower of four storeys,
+# banded in mangrove at every floor, under a tall mangrove cone.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: mirehollow
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 4}
+    box: {wide: 7, deep: 7, tall: 4}
+    plan: round
+    storeys: 4
+    raised: 2 blocks
+    walls: mud bricks, packed mud at the foot, mangrove planks band at every floor
+    door: front
+    windows: {per wall: 1}
+    roof: {style: spire, rows a ring: 3}

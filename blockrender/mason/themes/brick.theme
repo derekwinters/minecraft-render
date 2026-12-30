@@ -1,0 +1,17 @@
+# brick: a material palette for Mason houses (docs/tools/mason.md,
+# "Themes"): townhouse red brick walls on a stone brick foot, stripped
+# dark oak corners, dark oak trim, a spruce roof. Each line says what a
+# part is made of when a house's own file doesn't; a block in the house's
+# file wins. The roof is steep.
+stairs: dark oak
+raised: on stone bricks
+walls: bricks, stone bricks at the foot
+corners: stripped dark oak log
+floor: dark oak
+door: dark oak
+patio: dark oak
+balcony: dark oak
+windows: glass panes
+trim: dark oak planks
+roof: spruce, steep
+chimney: bricks

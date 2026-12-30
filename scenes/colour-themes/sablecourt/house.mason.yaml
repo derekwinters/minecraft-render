@@ -1,0 +1,20 @@
+# Sablecourt house: a symmetrical two-storey house with a pillared porch
+# at its middle door, gold quoins, a gold band at the upper floor and a
+# flat roof behind a parapet.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: sablecourt
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 2, front: 4}
+    box: {wide: 11, deep: 7, tall: 4}
+    storeys: 2
+    walls: polished blackstone bricks, blackstone at the foot, gold block band at the upper floor
+    corners: gold block, quoins
+    door: front
+    windows: {per wall: 2, tall: 2}
+    trim: yes
+    patio: front, 2 deep, 5 wide, on the ground, roofed flat with polished blackstone bricks, 4 polished blackstone columns
+    roof: {style: flat, parapet: yes}

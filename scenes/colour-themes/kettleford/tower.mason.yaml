@@ -1,0 +1,25 @@
+# Kettleford tower: a brick clock tower, banded at every floor, its flat
+# top behind a stone parapet with a copper spire on a belfry drum.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: kettleford
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 4}
+    box: {wide: 9, deep: 9, tall: 4}
+    storeys: 5
+    walls: bricks, stone bricks at the foot, stone bricks band at every floor
+    door: front
+    windows: {per wall: 1, tall: 2}
+    trim: yes
+    roof:
+      style: flat
+      block: stone bricks
+      parapet: yes
+      spire: oxidized cut copper
+      drum: 6
+      belfry: {wide: 1, tall: 3}
+      belfry sills: quartz block
+      rows a ring: 3

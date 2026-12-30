@@ -1,0 +1,17 @@
+# purpur: a material palette for Mason houses (docs/tools/mason.md,
+# "Themes"): lilac purpur walls on an end stone brick foot, end stone
+# brick corners and trim, a purpur roof. Each line says what a part is
+# made of when a house's own file doesn't; a block in the house's file
+# wins. The roof is steep.
+stairs: birch
+raised: on end stone bricks
+walls: purpur block, end stone bricks at the foot
+corners: end stone bricks
+floor: birch
+door: pale oak
+patio: birch
+balcony: birch
+windows: glass panes
+trim: end stone bricks
+roof: purpur, steep
+chimney: purpur block

@@ -1,0 +1,7 @@
+# capwold: the Capwold colour theme idea, for Mason
+# houses (docs/tools/mason.md, "Themes"). It starts from the library's
+# endstone theme (end stone brick walls, warped corners, trim and roofs)
+# and flattens the roofs into wide warped caps that overhang the walls,
+# over round stalk-like plans.
+theme: endstone
+roof: warped, not steep

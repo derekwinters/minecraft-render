@@ -1,0 +1,15 @@
+# Kettleford gate: a brick town wall on a stone foot, a parapet walk with
+# stone coping, and towers with copper spires either side of the gate.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: kettleford
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 4, front: 5}
+    wall run: 23 long, 3 thick, 6 tall
+    walls: {block: bricks, foot: stone bricks}
+    walk: parapet, stone bricks coping
+    tower: both ends, 5 wide, 3 storeys, standing 1 out, spire
+    passage: 3 wide, 4 tall, arched

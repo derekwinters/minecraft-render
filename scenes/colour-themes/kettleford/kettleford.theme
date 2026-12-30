@@ -1,0 +1,10 @@
+# kettleford: the Kettleford colour theme idea,
+# for Mason houses (docs/tools/mason.md, "Themes"). It starts
+# from the library's brick theme (red brick on stone bricks, dark oak) and
+# swaps the spruce roof for oxidised cut copper, with polished andesite
+# corners and white quartz trim round the windows.
+theme: brick
+corners: polished andesite
+trim: quartz block
+roof: oxidized cut copper, not steep
+chimney: bricks

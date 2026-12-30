@@ -1,0 +1,117 @@
+# The Highneedle style: a tall, slender, elvish (or "Zelda like", USER) look in white stone,
+# pale birch and verdigris copper, for the sky city Lothras (a city of its own, made
+# elsewhere). Its shape language comes from the Needlecrown concept: slender, tall, pointed
+# spires, rings and balconies. Four small buildings flesh out the architecture before the big
+# city is redone. Plain Python on the style's kit (highneedle_kit.py) and role palette
+# (roles.py): every block is a role, so the whole style re-skins from one table; the palette is
+# a WORKING choice pending the palette decision. Every size is an ESTIMATE (README.md).
+# Spec: docs/tools/style-manifest.md.
+title = "Highneedle"
+summary = "A tall, slender, elvish style in white stone of mixed textures (calcite, quartz, diorite), pale birch and verdigris copper: steep gables, flared needle spires with gold collars, pointed arches, corbelled rings and vines. Four small furnished buildings so far (a house, a shop, a chapel and a lookout turret), on a working palette that re-skins from one role table."
+order = 35
+hero = "compare/highneedle_compare.png"
+
+# ------------------------------------------------------------------ the four side by side
+[[render]]
+id = "compare"
+title = "The four buildings side by side"
+summary = "The house, the shop, the chapel and the lookout turret from one camera at one scale."
+scene = "compare.py"
+outputs = [
+  { glob = "out/highneedle_compare.png", caption = "From the front-left, one scale" },
+  { glob = "out/highneedle_compare_back.png", caption = "From the back-right" },
+  { glob = "out/highneedle_compare_front.png", caption = "Front elevations at one scale" },
+]
+
+# ------------------------------------------------------------------ house
+[[module]]
+id = "house"
+title = "House"
+summary = "A tall 7 x 9 two-storey house with its steep gable to the street (crest y 17), a birch balcony over a pointed door, a quartz brick band between a calcite and a smooth quartz storey, and a round turret 5 across corbelled out at the back-left corner under a flared copper needle spire (needle y 29). Kitchen and living room below, a bedroom and turret nook above."
+scene = "house/house.py"
+outputs = [
+  { glob = "out/highneedle_house_iso.png", caption = "From the front-left, labelled" },
+  { glob = "out/highneedle_house_iso_back.png", caption = "From the back-right" },
+  { glob = "out/highneedle_house_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/highneedle_house_plan.png", caption = "Plan cut at y 2: the ground floor" },
+  { glob = "out/highneedle_house_plan_upper.png", caption = "Plan cut at y 7: the upper floor" },
+  { glob = "out/highneedle_house_cutaway.png", caption = "Cutaway of the ground floor" },
+  { glob = "out/highneedle_house_cutaway_upper.png", caption = "Cutaway of the upper floor and the turret nook" },
+  { glob = "out/highneedle_house_section.png", caption = "Section through the stairs (x >= 4)" },
+]
+hero = "highneedle_house_iso.png"
+exports = [
+  "out/highneedle_house_3d/highneedle_house.litematic",
+  "out/highneedle_house_3d/highneedle_house*.nbt",
+  "out/highneedle_house_3d/highneedle_house_viewer.html",
+  "out/highneedle_house_3d/highneedle_house_placement.txt",
+]
+
+# ------------------------------------------------------------------ shop
+[[module]]
+id = "shop"
+title = "Shop"
+summary = "An 11 x 9 shop with two 3-wide arched shop windows either side of a pointed door, a half-timbered stripped birch and calcite upper storey jettied one over the street on birch brackets, a steep roof with its eaves to the street and a cross gable over the middle, and goods on barrels under the jetty. Laid out as a florist and herbalist; a living room upstairs reached by a ladder."
+scene = "shop/shop.py"
+outputs = [
+  { glob = "out/highneedle_shop_iso.png", caption = "From the front-left, labelled" },
+  { glob = "out/highneedle_shop_iso_back.png", caption = "From the back-right" },
+  { glob = "out/highneedle_shop_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/highneedle_shop_plan.png", caption = "Plan cut at y 2: the shop" },
+  { glob = "out/highneedle_shop_plan_upper.png", caption = "Plan cut at y 7: the living room" },
+  { glob = "out/highneedle_shop_cutaway.png", caption = "Cutaway of the shop" },
+  { glob = "out/highneedle_shop_cutaway_upper.png", caption = "Cutaway of the living room" },
+  { glob = "out/highneedle_shop_section.png", caption = "Section through the door and the cross gable (x >= 5)" },
+]
+hero = "highneedle_shop_iso.png"
+exports = [
+  "out/highneedle_shop_3d/highneedle_shop.litematic",
+  "out/highneedle_shop_3d/highneedle_shop*.nbt",
+  "out/highneedle_shop_3d/highneedle_shop_viewer.html",
+  "out/highneedle_shop_3d/highneedle_shop_placement.txt",
+]
+
+# ------------------------------------------------------------------ chapel
+[[module]]
+id = "chapel"
+title = "Chapel"
+summary = "A 9 x 15 nave with walls to y 8 under a steep copper roof (crest y 18), three buttressed lancet bays a side in blue glass with yellow heads, a yellow rose window over a 3-wide pointed double door, front pinnacles, an open belfry with a bell and a needle spire on the ridge (needle y 30), and a round apse 9 across under a half copper cone holding a chiseled quartz and gold altar. Birch pews either side of a green aisle."
+scene = "chapel/chapel.py"
+outputs = [
+  { glob = "out/highneedle_chapel_iso.png", caption = "From the front-left, labelled" },
+  { glob = "out/highneedle_chapel_iso_back.png", caption = "From the back-right: the apse" },
+  { glob = "out/highneedle_chapel_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/highneedle_chapel_plan.png", caption = "Plan cut at y 3" },
+  { glob = "out/highneedle_chapel_cutaway.png", caption = "Cutaway: the left wall removed" },
+  { glob = "out/highneedle_chapel_section.png", caption = "Long section on the axis (x >= 4)" },
+]
+hero = "highneedle_chapel_iso.png"
+exports = [
+  "out/highneedle_chapel_3d/highneedle_chapel.litematic",
+  "out/highneedle_chapel_3d/highneedle_chapel*.nbt",
+  "out/highneedle_chapel_3d/highneedle_chapel_viewer.html",
+  "out/highneedle_chapel_3d/highneedle_chapel_placement.txt",
+]
+
+# ------------------------------------------------------------------ lookout turret
+[[module]]
+id = "turret"
+title = "Lookout turret"
+summary = "A round shaft 7 across with quartz brick bands, a birch spiral stair (one step per cell, eight per turn) round a central quartz pillar, a lookout room corbelled out to 9 across with four open pointed arches, a bell and a map table (floor y 16), under a tall flared copper needle spire (needle y 38)."
+scene = "turret/turret.py"
+outputs = [
+  { glob = "out/highneedle_turret_iso.png", caption = "From the front-left, labelled" },
+  { glob = "out/highneedle_turret_iso_back.png", caption = "From the back-right" },
+  { glob = "out/highneedle_turret_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/highneedle_turret_plan.png", caption = "Plan cut at y 3: the spiral round the pillar" },
+  { glob = "out/highneedle_turret_plan_lookout.png", caption = "Plan cut at y 18: the lookout room" },
+  { glob = "out/highneedle_turret_cutaway.png", caption = "Cutaway: the front half removed" },
+  { glob = "out/highneedle_turret_section.png", caption = "Section on the axis (z >= 3)" },
+]
+hero = "highneedle_turret_iso.png"
+exports = [
+  "out/highneedle_turret_3d/highneedle_turret.litematic",
+  "out/highneedle_turret_3d/highneedle_turret*.nbt",
+  "out/highneedle_turret_3d/highneedle_turret_viewer.html",
+  "out/highneedle_turret_3d/highneedle_turret_placement.txt",
+]

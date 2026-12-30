@@ -1,0 +1,19 @@
+# Hearthholm house: a low cabin with a half storey under a steep dark oak
+# gable, dormers in the roof, posts every 3 and a fat cobblestone chimney.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: hearthholm
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 3, front: 4}
+    box: 9 wide, 7 deep, 4 tall, 2 tall upstairs
+    storeys: 2
+    walls: spruce, cobblestone 2 high at the foot, dark oak log posts every 3
+    door: front
+    windows: {per wall: 2, tall: 2}
+    trim: yes
+    dormers: 2 at the front
+    roof: {style: gable}
+    chimney: left, cobblestone, 3 wide, capped

@@ -1,0 +1,17 @@
+# Capwold tower: a thin round stalk of end stone, banded in warped at
+# every floor, under a wide mushroom cap of warped.
+# The shape is a placeholder that shows the theme's colours, not a settled
+# building style.
+theme: capwold
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    at: {left: 5, front: 5}
+    box: {wide: 5, deep: 5, tall: 4}
+    plan: round
+    storeys: 5
+    walls: end stone bricks, end stone at the foot, warped planks band at every floor
+    door: front
+    windows: {per wall: 1, tall: 2}
+    roof: {style: spire, stages: [1, 1], first: 2 out}
