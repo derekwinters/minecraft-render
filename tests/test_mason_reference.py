@@ -139,3 +139,42 @@ class Reference(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Groups(unittest.TestCase):
+    """Every word is in exactly one group of the live editor's list."""
+
+    @classmethod
+    def setUpClass(cls):
+        from blockrender.mason import reference as ref_mod
+        cls.mod = ref_mod
+        cls.ref = reference()
+
+    def test_every_word_once(self):
+        listed = [w for g in self.ref['groups'] for w in g['words']]
+        self.assertEqual(len(listed), len(set(listed)))
+        self.assertEqual(set(listed), set(WORDS))
+        for g in self.ref['groups']:
+            self.assertEqual(sorted(w for s in g['sets'] for w in s), sorted(g['words']))
+            for w in g['words']:
+                self.assertEqual(self.ref['words'][w]['group'], g['id'])
+
+    def test_groups_known_and_other_last(self):
+        ids = [g for g, _ in self.mod.GROUPS]
+        self.assertEqual(ids[-1], 'other')
+        self.assertTrue(set(self.mod.MODULE_GROUP.values()) <= set(ids))
+        self.assertEqual([g['id'] for g in self.ref['groups']], [g for g in ids if any(x['id'] == g for x in self.ref['groups'])])
+
+    def test_no_stale_module_names(self):
+        modules = {getattr(r, '__module__', '').rsplit('.', 1)[-1] for r in WORDS.values()}
+        self.assertEqual(set(self.mod.MODULE_GROUP) - modules, set())
+
+    def test_unnamed_module_is_other(self):
+        reader = type('R', (), {'__module__': 'blockrender.mason.not_a_module'})
+        self.assertEqual(self.mod.group_of(reader), 'other')
+
+    def test_some_groups(self):
+        w = self.ref['words']
+        self.assertEqual((w['roof']['group'], w['door']['group'], w['site']['group'], w['patio']['group'],
+                          w['furniture']['group'], w['ship']['group']),
+                         ('roof', 'openings', 'site', 'outside', 'inside', 'structures'))
