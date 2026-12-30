@@ -26,7 +26,10 @@ greymantle building and structure as a module, standalone ones in subfolders suc
 `bridges/stone-arch/`), `scenes/dwarven/` (the dwarven bridge in
 `bridge/`) and `scenes/palespire/` (the stone gothic twin-tower castle and its
 tower in `castle/`, the tower hall in `tower_hall/` and the glassmaker, brewery
-and stonemason workshops in `workshops/`) and `scenes/colour-themes/` (twelve
+and stonemason workshops in `workshops/`), `scenes/highneedle/` (the tall
+white-stone, birch and verdigris copper elvish style: a house, a shop, a chapel
+and a lookout turret in `house/`, `shop/`, `chapel/` and `turret/`, side by
+side in `compare.py`) and `scenes/colour-themes/` (twelve
 colour palettes kept as ideas for future styles, each a Mason theme shown on
 placeholder buildings on one page), plus the tiny `scenes/examples/` (generic examples rather than a
 build style; the one CI renders on every pull request). The repo's one city is
