@@ -191,7 +191,7 @@ page, are hand-written Markdown listed in the `nav:` of `mkdocs.yml`:
 
 | Tab | Pages |
 |---|---|
-| Mason | `mason/index.md` (overview), `mason/getting-started.md`, the language reference `tools/mason.md`, `mason/examples.md` and the greymantle inventory `tools/mason-greymantle-inventory.md`. The reference and the inventory keep their `tools/` paths, which code, manifests, themes and tests name, but sit in the Mason tab. |
+| Mason | `mason/index.md` (overview), `mason/getting-started.md`, the live editor `mason/editor.md` (below), the language reference `tools/mason.md`, `mason/examples.md` and the greymantle inventory `tools/mason-greymantle-inventory.md`. The reference and the inventory keep their `tools/` paths, which code, manifests, themes and tests name, but sit in the Mason tab. |
 | Tools | `tools/index.md` and the other `tools/*.md` pages |
 
 A hand-written page on the check's list (C5) may show a render the
@@ -210,6 +210,92 @@ fixture styles). Only images and page links whose path goes up into
 `styles/` are checked this way; any other broken link still fails the
 strict build.
 
+## The live Mason editor
+
+`mason/editor.md` is a hand-written page where a visitor edits a Mason
+building and sees it change, with no server: everything runs in the
+browser. Its own files are in `docs/mason/live/`:
+
+| File | Does |
+|---|---|
+| `boot.js` | A plain script: picks where Pyodide and CodeMirror come from, writes CodeMirror's import map, loads `editor.css`, then starts `editor.js`. |
+| `editor.js` | The page: the Building and Theme tabs, the example, form and theme pickers, the problem list, Reset and Download, the 3D view and **Render now**. |
+| `worker.js` | The Web Worker: Pyodide, the bundle, and the calls into `live.py`. |
+| `live.py` | The Python the worker runs (packed into the bundle as `mason_live.py`): `build` (check, compile, viewer data, with an edited theme when given), `check_theme`, `convert` (Mason lines and the YAML form, either way), `render_png`. |
+| `editor.css` | The page's layout. |
+
+The page says `LIVE_BASE` where its script's folder goes; `docs/hooks.py`
+puts the relative path to `mason/live/` there. After the build the hook
+runs `blockrender.tools.site_live`, which writes into `<site>/mason/live/`
+(all made from the repository at build time; none is committed):
+
+| File | Holds |
+|---|---|
+| `manifest.json` | The file names below, the examples (each its file, label, text and its folder's own themes), the theme names, and each shared theme's text (`theme_texts`: each style's, then the library's, the first of a name kept, as Mason finds them). |
+| `blockrender-<hash>.zip` | The library's `.py` and `.theme` files (not `blockrender/tools/`), every style's `scenes/<style>/*.theme`, each example's folder's Mason and theme files, and `mason_live.py`, in the repository's layout, so Mason finds its themes as it does here. |
+| `looks-<hash>.json` | `export.viewer_looks()` less its PNG: each block's viewer colours and texture tiles, worked out with numpy and Pillow at build time. |
+| `atlas-<hash>.png` | The texture tiles. |
+| `viewer.html` | `blockrender/viewer.html` with no build in it. |
+
+The examples are listed in `mkdocs.yml` under `extra: mason_live:
+examples:` (`file`, relative to the repo root, and `label`); the first is
+shown on load. A missing file fails the build. The same command writes the
+files without MkDocs:
+
+```
+python -m blockrender.tools site-live --out /tmp/live --example scenes/examples/mason/step07_chimney.mason
+```
+
+How the page works:
+
+- The worker loads Pyodide (version pinned in `boot.js`, from the jsDelivr
+  CDN), unpacks the bundle and imports `mason_live`. Importing the library
+  needs neither numpy nor Pillow (they are imported on first use), and the
+  viewer's data takes its colours and tiles from the looks table, so the
+  live path loads neither.
+- 300 ms after the typing stops, `build` runs Mason's own check
+  (`check.py`); each problem is underlined on its line and listed with a
+  button to go to it. When the check passes it compiles the text
+  (`compile_text`, with the example's folder as the file's folder) and
+  makes the viewer's data; the page hands that to the viewer in the frame
+  (`window.viewer.load`), which keeps its camera. A compiler error (a box
+  that doesn't fit its site) is shown as a problem too. Only the newest
+  text is built: an answer that arrives after more typing is dropped.
+- **Form**: Auto tells Mason lines from the YAML form (Mason lines are
+  never indented); **Convert form** rewrites the text in the other form.
+- **Theme** builds the text with its top-level `theme:` line replaced (or
+  added); the text in the editor is not changed.
+- **The Theme tab** holds the theme the building is built in: the one
+  picked in **Theme**, else the one the building's `theme:` line names
+  (loaded once it has built), its text from the manifest (the example's
+  folder first). Editing it marks the tab *(edited)* and shows **Reset**,
+  which loads the text again. An edited theme is built like this: the
+  worker writes it beside the building, in the example's folder in
+  Pyodide's file system, as `<name>-live.theme`, reads it on its own
+  (`load_theme`, which stops at the theme's first mistake: only that one
+  is listed), then compiles the building with `theme: <name>-live`. The
+  house's folder is where Mason looks first, so the bundled
+  `<name>.theme` is untouched, and a `theme: seaside` line in the edited
+  theme still finds the bundled seaside. Messages say
+  `<name>.theme (edited)` for the scratch file and never list it as a
+  theme. Each problem carries its file: the building's and the edited
+  theme's are underlined in their tab; one in a bundled theme (the base
+  an edited theme starts from) is listed with its file name only.
+- **Download** saves the tab shown as a file (`<example>.mason`,
+  `.mason.yaml`, or `<theme>.theme`); nothing is kept anywhere else.
+- **Render now** starts a second worker the first time, loads numpy and
+  Pillow into it (`pyodide.loadPackage`), and draws what
+  `python -m blockrender.mason render` draws (iso from the front left, no
+  labels), so the live view keeps working while it draws. If numpy or
+  Pillow can't be loaded, it says so.
+- Without CodeMirror (the CDN blocked) the editor is a plain text box: the
+  problems are listed but not underlined.
+
+For a local test or a mirror the page takes `?pyodide=<folder holding
+pyodide.mjs>` and `?codemirror=<URL pattern with {name}, {version} and
+{path}>` (or `?codemirror=none` for the plain text box); serve the built
+site with `python -m http.server`.
+
 ## Python API
 
 ```python
@@ -223,4 +309,9 @@ pages.write(out_dir)   # write both into a folder
 site.REDIRECTS         # {old page folder: new page folder}, from the site root
 site.redirect_files(site_url=None, directory_urls=True)
                        # {old folder/index.html: stub HTML} (S12)
+
+from blockrender.tools import site_live
+
+site_live.build(root=REPO, examples=())   # {file name: bytes}, manifest.json included
+site_live.write(out_dir, root=REPO, examples=())
 ```

@@ -81,3 +81,19 @@ class StyleLinks(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+@unittest.skipUnless(HAVE_MKDOCS, 'needs the docs toolchain (docs/requirements.txt)')
+class TestLiveEditorBase(unittest.TestCase):
+    """The live editor's page gets the relative path to its scripts' folder."""
+
+    def test_with_and_without_directory_urls(self):
+        hooks = load_hooks()
+        self.assertEqual(hooks.live_base('mason/editor/'), '../live')
+        self.assertEqual(hooks.live_base('mason/editor.html'), 'live')
+
+    def test_page_markdown(self):
+        hooks = load_hooks()
+        p = types.SimpleNamespace(file=types.SimpleNamespace(src_uri='mason/editor.md'), url='mason/editor/')
+        out = hooks.on_page_markdown('<script src="LIVE_BASE/boot.js"></script>', p, {}, Files([]))
+        self.assertEqual(out, '<script src="../live/boot.js"></script>')

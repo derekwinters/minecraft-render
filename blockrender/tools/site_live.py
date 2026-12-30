@@ -1,0 +1,186 @@
+"""Write the live Mason editor's files: what the browser needs to check,
+compile and show a Mason building with no server.
+
+    python -m blockrender.tools site-live --out DIR [--example PATH[=LABEL] ...]
+
+`mkdocs build` calls `write()` from docs/hooks.py (on_post_build) with the
+examples mkdocs.yml lists under `extra: mason_live: examples`, into
+<site>/mason/live/, next to the page's own script (docs/mason/live/). The
+specification is docs/tools/site-pages.md, "The live Mason editor". It writes:
+
+    manifest.json        what the page loads, with the file names below, the
+                         examples (each with its folder's own themes) and
+                         every shared theme's text, for the Theme tab
+    blockrender-<h>.zip  the library's .py files and Mason's themes (the
+                         library's and each style's), the example files'
+                         folders' Mason files, and the page's Python glue
+                         (docs/mason/live/live.py) as mason_live.py; the
+                         worker unpacks it into Pyodide's file system with
+                         the repository's layout, so Mason finds its themes
+    looks-<h>.json       export.viewer_looks() less the PNG: each block's
+                         viewer colours and texture tiles, worked out here so
+                         the browser needs neither numpy nor Pillow for the
+                         3D view
+    atlas-<h>.png        the tiles themselves
+    viewer.html          blockrender/viewer.html with no build in it; the
+                         page shows builds in it with window.viewer.load
+
+<h> is a hash of the file's bytes, so a browser never keeps an old copy.
+Every file is made from the repository at build time; none is committed.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import glob
+import hashlib
+import io
+import json
+import os
+import sys
+import zipfile
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+GLUE = os.path.join('docs', 'mason', 'live', 'live.py')    # the worker's Python, as mason_live.py
+OUT_DIR = os.path.join('mason', 'live')                    # under the built site
+SKIP_DIRS = ('__pycache__', 'tools')                       # the site tools never run in the browser
+MASON_ENDINGS = ('.mason', '.mason.yaml', '.mason.yml', '.theme')
+ZIP_DATE = (2020, 1, 1, 0, 0, 0)                           # the same files give the same bytes
+
+
+def bundle_files(root=REPO, examples=()):
+    """{path in the zip: path on disk}: the library's .py and .theme files,
+    every style's .theme files, the Mason and theme files of each example's
+    folder, and the glue module."""
+    files = {}
+    lib = os.path.join(root, 'blockrender')
+    for d, dirs, names in os.walk(lib):
+        dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS)
+        for n in names:
+            if n.endswith(('.py', '.theme')):
+                p = os.path.join(d, n)
+                files[os.path.relpath(p, root).replace(os.sep, '/')] = p
+    for p in glob.glob(os.path.join(root, 'scenes', '*', '*.theme')):
+        files[os.path.relpath(p, root).replace(os.sep, '/')] = p
+    for ex in examples:
+        folder = os.path.dirname(os.path.join(root, ex))
+        for n in os.listdir(folder):
+            if n.endswith(MASON_ENDINGS):
+                p = os.path.join(folder, n)
+                files[os.path.relpath(p, root).replace(os.sep, '/')] = p
+    files['mason_live.py'] = os.path.join(root, GLUE)
+    return dict(sorted(files.items()))
+
+
+def zip_bytes(files):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for arc, path in files.items():
+            info = zipfile.ZipInfo(arc, ZIP_DATE)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            with open(path, 'rb') as f:
+                z.writestr(info, f.read())
+    return buf.getvalue()
+
+
+def _hashed(stem, ext, data):
+    return f'{stem}-{hashlib.sha256(data).hexdigest()[:12]}{ext}'
+
+
+def parse_example(spec):
+    """'scenes/x/y.mason=Label' or {'file': ..., 'label': ...} -> (file, label)."""
+    if isinstance(spec, dict):
+        return spec['file'], spec.get('label') or _label(spec['file'])
+    file, _, label = spec.partition('=')
+    return file, label or _label(file)
+
+
+def _label(file):
+    return os.path.basename(file).split('.')[0].replace('_', ' ')
+
+
+def examples_of(root, examples):
+    """[{'file', 'label', 'text', 'themes'}] for each example ('themes': the
+    text of each .theme in its folder, which Mason looks in first); an
+    example missing from `root` fails the build (a typo in mkdocs.yml)."""
+    out = []
+    for spec in examples:
+        file, label = parse_example(spec)
+        path = os.path.join(root, file)
+        if not os.path.isfile(path):
+            raise FileNotFoundError(f'live editor example {file}: no such file')
+        if not file.endswith(MASON_ENDINGS[:3]):
+            raise ValueError(f'live editor example {file}: not a .mason or .mason.yaml file')
+        with open(path, encoding='utf-8') as f:
+            text = f.read()
+        own = {os.path.basename(p)[:-6]: _read(p) for p in sorted(glob.glob(os.path.join(os.path.dirname(path), '*.theme')))}
+        out.append({'file': file.replace(os.sep, '/'), 'label': label, 'text': text, 'themes': own})
+    return out
+
+
+def _read(path):
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
+def themes_of(files):
+    """{name: text} of the themes a building may pick (each style's, then the
+    library's: Mason's order, the first of a name kept), sorted by name."""
+    shared = sorted(a for a in files if a.endswith('.theme') and a.startswith('scenes/') and a.count('/') == 2)
+    shared += sorted(a for a in files if a.startswith('blockrender/mason/themes/') and a.endswith('.theme'))
+    found = {}
+    for a in shared:
+        found.setdefault(os.path.basename(a)[:-6], _read(files[a]))
+    return dict(sorted(found.items()))
+
+
+def build(root=REPO, examples=()):
+    """{file name: bytes} for every file the editor needs, manifest.json included."""
+    from blockrender.export import viewer_looks
+    files = bundle_files(root, [parse_example(e)[0] for e in examples])
+    out = {}
+    zipped = zip_bytes(files)
+    looks = viewer_looks()
+    atlas = looks.pop('atlas')
+    png = base64.b64decode(atlas.pop('png'))
+    looks['atlas'] = atlas                                   # cols and rows; the page adds the image's URL
+    looks_json = json.dumps(looks, separators=(',', ':'), sort_keys=True).encode()
+    names = {'bundle': _hashed('blockrender', '.zip', zipped), 'looks': _hashed('looks', '.json', looks_json),
+             'atlas': _hashed('atlas', '.png', png), 'viewer': 'viewer.html'}
+    out[names['bundle']], out[names['looks']], out[names['atlas']] = zipped, looks_json, png
+    with open(os.path.join(root, 'blockrender', 'viewer.html'), encoding='utf-8') as f:
+        out['viewer.html'] = f.read().replace('__TITLE__', 'Mason live view').encode()
+    texts = themes_of(files)
+    manifest = {**names, 'examples': examples_of(root, examples), 'themes': list(texts), 'theme_texts': texts}
+    out['manifest.json'] = json.dumps(manifest, indent=1, sort_keys=True).encode()
+    return out
+
+
+def write(out_dir, root=REPO, examples=()):
+    """Write build()'s files into `out_dir` -> their paths."""
+    os.makedirs(out_dir, exist_ok=True)
+    paths = []
+    for name, data in build(root, examples).items():
+        p = os.path.join(out_dir, name)
+        with open(p, 'wb') as f:
+            f.write(data)
+        paths.append(p)
+    return paths
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog='python -m blockrender.tools site-live',
+                                 description="Write the live Mason editor's bundle, viewer data and manifest.")
+    ap.add_argument('--out', required=True, help='folder to write into (the site build uses <site>/mason/live)')
+    ap.add_argument('--root', default=REPO, help='repository root (holds blockrender/ and scenes/)')
+    ap.add_argument('--example', action='append', default=[], metavar='PATH[=LABEL]',
+                    help='an example building, relative to the root (repeatable)')
+    a = ap.parse_args(argv)
+    for p in write(a.out, a.root, a.example):
+        print(p)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

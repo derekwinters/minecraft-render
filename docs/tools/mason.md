@@ -6,6 +6,10 @@ the language is reread and simplified before the next step. The steps are
 in `scenes/examples/mason/`, and the [Language log](#language-log) below
 says what each step added and what each refinement changed.
 
+To try a building without installing anything, open the
+[live editor](../mason/editor.md): it checks Mason as you type,
+underlines mistakes and shows the building in 3D, in the browser.
+
 ## Start here: a file in YAML
 
 The easiest way to write a Mason file is its YAML form, a file named

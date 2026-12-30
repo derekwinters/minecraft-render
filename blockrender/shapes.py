@@ -9,7 +9,9 @@ Add a shape by writing a function and registering it in SHAPES.
 """
 from __future__ import annotations
 
-import numpy as np
+from .lazy import lazy_module
+
+np = lazy_module('numpy')   # imported on first use (lazy.py): the viewer's hand_boxes imports this module
 
 from .world import DIRS
 
