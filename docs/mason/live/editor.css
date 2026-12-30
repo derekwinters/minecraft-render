@@ -1,0 +1,33 @@
+/* The live Mason editor (docs/mason/editor.md). */
+.ml-app { margin: 1em 0; }
+.ml-bar { display: flex; flex-wrap: wrap; gap: .5em 1em; align-items: center; margin-bottom: .6em; font-size: .75rem; }
+.ml-bar label { display: inline-flex; gap: .4em; align-items: center; }
+.ml-bar select { font: inherit; padding: .2em .3em; border: 1px solid var(--md-default-fg-color--lighter); border-radius: 4px;
+                 background: var(--md-default-bg-color); color: var(--md-default-fg-color); }
+.ml-bar .md-button { margin: 0; padding: .3em 1em; font-size: .75rem; }
+.ml-bar .md-button[disabled] { opacity: .5; cursor: progress; }
+.ml-main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1em; }
+@media (max-width: 960px) { .ml-main { grid-template-columns: 1fr; } }
+.ml-left { display: flex; flex-direction: column; min-width: 0; }
+.ml-editor { height: 62vh; min-height: 320px; border: 1px solid var(--md-default-fg-color--lighter); border-radius: 4px; overflow: hidden;
+             background: #fff; color: #222; font-size: .7rem; }
+.ml-editor .cm-editor { height: 100%; }
+.ml-editor .cm-scroller { font-family: var(--md-code-font-family, monospace); }
+.ml-textarea { box-sizing: border-box; width: 100%; height: 100%; border: 0; padding: .6em; resize: none; font: .7rem/1.5 var(--md-code-font-family, monospace); }
+.ml-textarea.ml-bad { outline: 2px solid #c62828; outline-offset: -2px; }
+.ml-view { width: 100%; height: 62vh; min-height: 320px; border: 1px solid var(--md-default-fg-color--lighter); border-radius: 4px; background: #ece9e2; }
+.ml-problems-head { margin: .6em 0 .2em; font-weight: 700; font-size: .75rem; }
+.ml-problems { margin: 0; padding: 0; list-style: none; font-size: .7rem; max-height: 12em; overflow-y: auto; }
+.md-typeset .ml-problems li { margin: 0 0 .3em; padding-left: 0; color: #b71c1c; }
+[data-md-color-scheme="slate"] .md-typeset .ml-problems li { color: #ef9a9a; }
+.ml-at { font: inherit; font-weight: 700; padding: 0 .3em; margin-right: .2em; border: 0; border-radius: 3px; background: #fde0dc; color: #b71c1c; cursor: pointer; }
+.ml-status { font-size: .7rem; margin: .5em 0; color: var(--md-default-fg-color--light); }
+.ml-status[data-kind="error"] { color: #b71c1c; }
+[data-md-color-scheme="slate"] .ml-status[data-kind="error"] { color: #ef9a9a; }
+.ml-note { font-size: .7rem; color: var(--md-default-fg-color--light); }
+.ml-picture { position: relative; }
+.ml-picture img { max-width: 100%; border-radius: 4px; }
+.ml-picture.ml-loading::after { content: ""; position: absolute; left: 0; top: .1em; width: 1em; height: 1em; border: 2px solid var(--md-accent-fg-color);
+                                border-right-color: transparent; border-radius: 50%; animation: ml-spin .8s linear infinite; }
+.ml-picture.ml-loading .ml-note { padding-left: 1.6em; }
+@keyframes ml-spin { to { transform: rotate(360deg); } }

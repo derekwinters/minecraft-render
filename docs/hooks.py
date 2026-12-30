@@ -16,6 +16,13 @@
   whose new page is not in the built site when the site is built from this
   repository's scenes (a build from another root, such as the test fixture,
   skips the redirects whose page it does not have).
+- The live Mason editor (docs/mason/editor.md): its page says LIVE_BASE
+  where its scripts' folder goes, replaced here by the path from the page
+  to mason/live/ (with or without `use_directory_urls`); after the build,
+  blockrender.tools.site_live writes the editor's bundle, viewer data and
+  manifest into <site>/mason/live/, with the examples mkdocs.yml lists
+  under `extra: mason_live: examples` (docs/tools/site-pages.md, "The live
+  Mason editor").
 """
 import logging
 import os
@@ -30,9 +37,10 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if REPO not in sys.path:
     sys.path.insert(0, REPO)
 
-from blockrender.tools import site  # noqa: E402
+from blockrender.tools import site, site_live  # noqa: E402
 
 NAV_FILES = ('styles/SUMMARY.md', 'cities/SUMMARY.md')
+LIVE_PAGE = 'mason/editor.md'
 log = logging.getLogger('mkdocs.hooks.redirects')
 RENDER_IMAGE = re.compile(r'!\[([^\]]*)\]\(((?:\.\./)+styles/[^)\s]+)\)(\{[^}]*\})?')
 # A link (not an image) to a generated style page: a build from fixture renders
@@ -52,6 +60,8 @@ def on_page_markdown(markdown, page, config, files):
     """Replace each render image whose file this build does not have with a note,
     and keep as plain text each link to a style page this build does not have."""
     page_dir = posixpath.dirname(page.file.src_uri)
+    if page.file.src_uri == LIVE_PAGE:
+        markdown = markdown.replace('LIVE_BASE', live_base(page.url))
 
     def keep_or_note(m):
         target = posixpath.normpath(posixpath.join(page_dir, m.group(2)))
@@ -68,8 +78,17 @@ def on_page_markdown(markdown, page, config, files):
     return STYLE_LINK.sub(keep_or_text, RENDER_IMAGE.sub(keep_or_note, markdown))
 
 
+def live_base(url):
+    """The path from the page at `url` ('mason/editor/' or 'mason/editor.html')
+    to the live editor's folder."""
+    url_dir = url.rstrip('/') if url.endswith('/') else posixpath.dirname(url)
+    return posixpath.relpath(site_live.OUT_DIR.replace(os.sep, '/'), url_dir or '.')
+
+
 def on_post_build(config):
     out = config['site_dir']
+    live = (config.get('extra') or {}).get('mason_live') or {}
+    site_live.write(os.path.join(out, site_live.OUT_DIR), REPO, live.get('examples', ()))
     directory_urls = config.get('use_directory_urls', True)
     root, _ = site.resolve_inputs()
     this_repo = os.path.realpath(root) == os.path.realpath(REPO)

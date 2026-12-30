@@ -54,6 +54,15 @@ file into YAML. These pages lead with YAML.
 
     [:octicons-arrow-right-24: Start building](getting-started.md)
 
+-   :material-pencil-box-outline:{ .lg .middle } **Live editor**
+
+    ---
+
+    Write Mason in the browser: mistakes underlined as you type, the
+    building in 3D, any theme, and the full picture on demand.
+
+    [:octicons-arrow-right-24: Open the editor](editor.md)
+
 -   :material-book-open-variant:{ .lg .middle } **Language reference**
 
     ---
