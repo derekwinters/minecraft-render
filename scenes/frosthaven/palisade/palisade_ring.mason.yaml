@@ -1,0 +1,21 @@
+# The Frosthaven village's ring palisade: the palisade module's logs, walk, gate and
+# watchtower (palisade.mason.yaml) round a circle 81 across, the gate on its front
+# (water) side, the watchtower just inside it on the west, ladders up to the walk
+# either side of the gate. No pictures of its own: the village concept
+# (scenes/frosthaven/village/village.py) stamps it round the longhouse.
+# Places are counted from the ring's centre (x 0, z 0; the water at negative z), y 0
+# the footing course (the grass row y -1). Every size: ESTIMATE (a layout proposal).
+# The `blocks:` lines are the ladders, written from the ring the Python village made.
+theme: frosthaven
+site: 83x84 blocks
+
+buildings:
+  - name: house
+    at: {left: 41, front: 42}
+    palisade: {ring: 81, centred at: 0 0, gate gap: 4}   # ESTIMATE: round the whole village
+    palisade gate: {wide: 4, tall: 4, at: 0}   # ESTIMATE: on the ring's front row, toward the water
+    watchtower: {corner: -9 -37, square: 5, deck: 7}   # ESTIMATE: just inside the gate on the west
+    blocks:
+      # furniture and fittings
+      - ladder at 7 0 -38 to 7 2 -38, wall -z
+      - ladder at -12 0 -37 to -12 2 -37, wall -z

@@ -106,30 +106,35 @@
 </div>
 <script>
 "use strict";
+// The build's data: written into the page by export.write_html (D), or handed
+// over later (and again, as often as wanted) with window.viewer.load(data), as
+// the docs site's live Mason editor does; the camera stays where it is then.
 const D = /*__DATA__*/null;
-const O = D.origin, SZ = D.size, PAL = D.palette;
-const NB = D.blocks.length / 4;
-// layer range: the files' box, grown for any place-by-hand item outside it
-const YLO = D.ylo !== undefined ? D.ylo : O[1], YHI = D.yhi !== undefined ? D.yhi : D.max[1];
+let B = null, O, SZ, PAL, NB, YLO, YHI;
 const BG = [236/255, 233/255, 226/255];
 const $ = id => document.getElementById(id);
 
 // ------------------------------------------------------------ side panel text
-$('title').textContent = D.title;
-$('note').textContent = D.note || '';
+function panel() {
+$('title').textContent = B.title;
+$('note').textContent = B.note || '';
 $('place').innerHTML =
   '<div class="big">Paste corner: X ' + O[0] + ' &nbsp;Y ' + O[1] + ' &nbsp;Z ' + O[2] + '</div>' +
   '<div class="muted">the minimum corner (north-west, bottom) of the box</div>' +
-  '<div>World box X ' + O[0] + '..' + D.max[0] + ', Y ' + O[1] + '..' + D.max[1] + ', Z ' + O[2] + '..' + D.max[2] + '</div>' +
-  '<div>Size ' + SZ[0] + ' (E-W) &times; ' + SZ[1] + ' (up) &times; ' + SZ[2] + ' (N-S) &middot; ' + D.total + ' blocks' +
-  (D.hand_total ? ' + ' + D.hand_total + ' to place by hand' : '') + '</div>' +
+  '<div>World box X ' + O[0] + '..' + B.max[0] + ', Y ' + O[1] + '..' + B.max[1] + ', Z ' + O[2] + '..' + B.max[2] + '</div>' +
+  '<div>Size ' + SZ[0] + ' (E-W) &times; ' + SZ[1] + ' (up) &times; ' + SZ[2] + ' (N-S) &middot; ' + B.total + ' blocks' +
+  (B.hand_total ? ' + ' + B.hand_total + ' to place by hand' : '') + '</div>' +
   '<div class="muted">Minecraft axes: +X east, +Z south, +Y up (as in game, not mirrored)</div>';
-if (D.unmapped && D.unmapped.length) $('unm').textContent = 'Not in the .litematic / .nbt: ' + D.unmapped.join('; ');
+$('unm').textContent = B.unmapped && B.unmapped.length ? 'Not in the .litematic / .nbt: ' + B.unmapped.join('; ') : '';
+}
 
 // ------------------------------------------------------------ occupancy
 const occ = new Map();
 const key = (x, y, z) => (x * 4096 + y) * 4096 + z + 1;     // relative coords, small
-for (let i = 0; i < NB; i++) { const b = D.blocks; occ.set(key(b[4*i], b[4*i+1], b[4*i+2]), b[4*i+3]); }
+function occupancy() {
+  occ.clear();
+  for (let i = 0; i < NB; i++) { const b = B.blocks; occ.set(key(b[4*i], b[4*i+1], b[4*i+2]), b[4*i+3]); }
+}
 const isFull = (x, y, z) => { const p = occ.get(key(x, y, z)); return p !== undefined && PAL[p].full; };
 
 // ------------------------------------------------------------ GL
@@ -163,7 +168,8 @@ void main() {
     return;
   }
   // face index: 0 +x, 1 -x, 2 +y, 3 -y, 4 +z, 5 -z ; three-tone shading
-  float sh = aFace < 0.5 ? 0.92 : aFace < 1.5 ? 0.76 : aFace < 2.5 ? 1.0 : aFace < 3.5 ? 0.56 : aFace < 4.5 ? 0.82 : 0.96;
+  // 6 + u: an upright sprite plane (campfire fire), unshaded, u across it
+  float sh = aFace < 0.5 ? 0.92 : aFace < 1.5 ? 0.76 : aFace < 2.5 ? 1.0 : aFace < 3.5 ? 0.56 : aFace < 4.5 ? 0.82 : aFace < 5.5 ? 0.96 : 1.0;
   vec3 c = aCol.rgb * sh;
   float a = aCol.a;
   if (abs(aId - uSel) < 0.5) c = mix(c, vec3(1.0, 0.85, 0.2), 0.45);
@@ -181,6 +187,7 @@ void main() {
     // real procedural texture: the tile maps onto the world-aligned 1x1 block face
     vec2 f = vF < 1.5 ? vec2(vP.z, vP.y) : vF < 3.5 ? vec2(vP.x, vP.z) : vec2(vP.x, vP.y);
     f = clamp(fract(f + 0.0001), 0.002, 0.998);
+    if (vF > 5.5) f = vec2(clamp(vF - 6.0, 0.002, 0.998), clamp(fract(vP.y - 0.0001), 0.002, 0.998));
     f.y = 1.0 - f.y;
     float col = mod(vT, uAtlasN.x), row = floor(vT / uAtlasN.x);
     vec4 t = texture2D(uAtlas, vec2((col + f.x) / uAtlasN.x, (row + f.y) / uAtlasN.y));
@@ -207,7 +214,7 @@ const STEP = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
 function buildMesh(translucent) {
   const v = [], hv = [];   // x y z face r g b a id y cap tile (12 floats); hv: place-by-hand items, drawn last
   for (let i = 0; i < NB; i++) {
-    const b = D.blocks, x = b[4*i], y = b[4*i+1], z = b[4*i+2], e = PAL[b[4*i+3]];
+    const b = B.blocks, x = b[4*i], y = b[4*i+1], z = b[4*i+2], e = PAL[b[4*i+3]];
     if ((e.alpha < 1) !== translucent) continue;
     const out = e.hand ? hv : v;
     for (const bx of e.boxes) {
@@ -227,6 +234,13 @@ function buildMesh(translucent) {
         for (const k of [0, 1, 2, 0, 2, 3]) out.push(q[k][0], q[k][1], q[k][2], f, cc[0], cc[1], cc[2], e.alpha, i, y, cap, tile);
       }
     }
+    // upright sprite planes (a campfire's crossed fire): bottom corner lo to top corner hi,
+    // double-sided, alpha-tested; drawn only once the atlas has loaded
+    if (ATLAS) for (const p of e.planes || []) {
+      if (p.length < 7) continue;
+      const q = [[p[0], p[1], p[2], 0], [p[3], p[1], p[5], 1], [p[3], p[4], p[5], 1], [p[0], p[4], p[2], 0]];
+      for (const k of [0, 1, 2, 0, 2, 3]) out.push(x + q[k][0], y + q[k][1], z + q[k][2], 6 + q[k][3], 1, 1, 1, e.alpha, i, y, 0, p[6]);
+    }
   }
   const nb = v.length / 12;
   for (const x of hv) v.push(x);
@@ -235,30 +249,40 @@ function buildMesh(translucent) {
   // hand-placed items sit after the first nb vertices: hiding them only shortens the draw
   return { buf, n: v.length / 12, nb };
 }
-let opaque, glass;
-function buildAll() { opaque = buildMesh(false); glass = buildMesh(true); }
-// texture atlas: D.atlas = { png: base64, cols, rows }; palette entry .tile = top tile, .tile + 1 = side tile
-let ATLAS = null;
-buildAll();
-if (D.atlas) {
+let opaque = null, glass = null;
+function buildAll() {
+  for (const m of [opaque, glass]) if (m) gl.deleteBuffer(m.buf);
+  opaque = buildMesh(false); glass = buildMesh(true);
+}
+// texture atlas: B.atlas = { png: base64, cols, rows } (or { url, cols, rows }: an
+// image file, as the live editor sends); palette entry .tile = top tile, .tile + 1 = side tile.
+// The same atlas handed over again is not loaded again.
+let ATLAS = null, atlasSrc = null;
+function setAtlas(a) {
+  const src = !a ? null : a.png ? 'data:image/png;base64,' + a.png : a.url;
+  if (src === atlasSrc) { if (ATLAS) ATLAS = a; return; }
+  atlasSrc = src; ATLAS = null;
+  if (!src) return;
   const img = new Image();
   img.onload = () => {
+    if (src !== atlasSrc) return;
     const t = gl.createTexture();
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.activeTexture(gl.TEXTURE0);
-    ATLAS = D.atlas; buildAll(); draw();
+    ATLAS = a; if (B) { buildAll(); draw(); }
   };
-  img.src = 'data:image/png;base64,' + D.atlas.png;
+  img.src = src;
 }
 
 // ground grid (one block, chunk lines darker) and axes, relative coords
 function lineBuf(arr) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { buf: b, n: arr.length / 7 }; }
 const PADG = 6;
-const gx0 = -PADG, gx1 = SZ[0] + PADG, gz0 = -PADG, gz1 = SZ[2] + PADG;
+let gx0, gx1, gz0, gz1, grid = null;
 function gridLines() {
+  gx0 = -PADG; gx1 = SZ[0] + PADG; gz0 = -PADG; gz1 = SZ[2] + PADG;
   const a = [];
   const add = (p, q, c) => a.push(...p, ...c, ...q, ...c);
   for (let x = gx0; x <= gx1; x++) {
@@ -275,11 +299,11 @@ function gridLines() {
   add([0, 0, 0], [0, 0, L], [0.1, 0.3, 0.85, 1]);    // +Z south
   return lineBuf(a);
 }
-const grid = gridLines();
 const selBuf = gl.createBuffer();
 
 // ------------------------------------------------------------ camera
-const C = { tx: SZ[0] / 2, ty: SZ[1] * 0.4, tz: SZ[2] / 2, yaw: Math.PI * 0.8, pitch: 0.5, dist: Math.max(SZ[0], SZ[1], SZ[2]) * 2.0 };
+const C = {};     // set from the first build's size (load); later builds keep it
+function frame() { Object.assign(C, { tx: SZ[0] / 2, ty: SZ[1] * 0.4, tz: SZ[2] / 2, yaw: Math.PI * 0.8, pitch: 0.5, dist: Math.max(SZ[0], SZ[1], SZ[2]) * 2.0 }); }
 function mat4mul(a, b) { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
 function eyePos() { const cp = Math.cos(C.pitch); return [C.tx + C.dist * cp * Math.sin(C.yaw), C.ty + C.dist * Math.sin(C.pitch), C.tz + C.dist * cp * Math.cos(C.yaw)]; }
 function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
@@ -310,9 +334,8 @@ const VIEWS = { n: [Math.PI, 0.35], s: [0, 0.35], e: [Math.PI / 2, 0.35], w: [-M
 
 // ------------------------------------------------------------ layers
 const ys = $('ys');
-ys.min = YLO; ys.max = YHI; ys.value = YHI;
-let maxY = SZ[1] - 1, only = false, sel = -1, pinned = -1, matMode = 'layer', showHand = true;
-function setY(wy) { wy = Math.max(YLO, Math.min(YHI, wy)); ys.value = wy; maxY = wy - O[1]; $('yval').textContent = 'Y ' + wy; materials(); draw(); }
+let maxY = 0, only = false, sel = -1, pinned = -1, matMode = 'layer', showHand = true;
+function setY(wy) { if (!B) return; wy = Math.max(YLO, Math.min(YHI, wy)); ys.value = wy; maxY = wy - O[1]; $('yval').textContent = 'Y ' + wy; materials(); draw(); }
 ys.oninput = () => setY(+ys.value);
 $('ydn').onclick = () => setY(+ys.value - 1);
 $('yup').onclick = () => setY(+ys.value + 1);
@@ -321,12 +344,15 @@ $('only').onchange = () => { only = $('only').checked; draw(); };
 // entities and non-vanilla decor: a cheap show / hide (no mesh rebuild); hidden ones are not picked either
 function setShowHand(on) {
   showHand = on; $('showhand').checked = on; $('hand').classList.toggle('off', !on);
-  const isHand = i => i >= 0 && PAL[D.blocks[4*i+3]].hand;
+  const isHand = i => i >= 0 && PAL[B.blocks[4*i+3]].hand;
   if (!on && isHand(pinned)) { pinned = -1; showInfo(-1, false); }
   if (!on && isHand(sel)) sel = pinned;
   draw();
 }
-if (D.hand_total) $('handrow').hidden = false;
+function handRow() {
+  $('handrow').hidden = true;
+  if (B.hand_total) $('handrow').hidden = false;
+}
 $('showhand').onchange = () => setShowHand($('showhand').checked);
 $('tl').onclick = () => { matMode = 'layer'; $('tl').className = 'on'; $('tw').className = ''; materials(); };
 $('tw').onclick = () => { matMode = 'all'; $('tw').className = 'on'; $('tl').className = ''; materials(); };
@@ -340,9 +366,10 @@ function pretty(n) { return n.replace(/_/g, ' '); }
 function rgb(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
 function stacks(n) { const s = Math.floor(n / 64), r = n % 64; return s ? (s + '&times;64' + (r ? ' + ' + r : '')) : ''; }
 function materials() {
+  if (!B) return;
   const cnt = new Map(), col = new Map(), hand = new Map();
   for (let i = 0; i < NB; i++) {
-    const b = D.blocks, e = PAL[b[4*i+3]];
+    const b = B.blocks, e = PAL[b[4*i+3]];
     if (matMode === 'layer' && b[4*i+1] !== maxY) continue;
     if (e.hand) { const h = hand.get(e.id) || { n: 0, e }; h.n++; hand.set(e.id, h); continue; }
     if (!e.count) continue;
@@ -355,7 +382,7 @@ function materials() {
   $('mat').innerHTML = '<div class="muted">' + head + ': ' + tot + ' items</div><table>' +
     rows.map(r => '<tr><td><span class="sw" style="background:' + rgb(col.get(r[0])) + '"></span>' + pretty(r[0]) + '</td><td class="n">' + r[1] + '</td><td class="n muted">' + stacks(r[1]) + '</td></tr>').join('') + '</table>';
   // entities and library-only decor: not blocks, not in the .litematic / .nbt
-  if (!D.hand_total) { $('hand').innerHTML = ''; return; }
+  if (!B.hand_total) { $('hand').innerHTML = ''; return; }
   const hr = [...hand.values()].sort((a, b) => b.n - a.n);
   let hn = 0; hr.forEach(h => hn += h.n);
   $('hand').innerHTML = '<h2>Place by hand (entities / non-vanilla decor)</h2>' +
@@ -374,7 +401,7 @@ function idleText() {
 function showInfo(i, pin) {
   $('infoh').textContent = COARSE.matches ? 'Tapped block' : 'Block under the mouse';
   if (i < 0) { $('info').innerHTML = '<span class="muted">' + idleText() + '</span>'; $('tip').innerHTML = '<span class="muted">' + idleText() + '</span>'; return; }
-  const b = D.blocks, e = PAL[b[4*i+3]];
+  const b = B.blocks, e = PAL[b[4*i+3]];
   const X = b[4*i] + O[0], Y = b[4*i+1] + O[1], Z = b[4*i+2] + O[2];
   const name = '<div class="big"><span class="sw" style="background:' + rgb(e.side) + '"></span>' + pretty(e.id.replace('minecraft:', '')) + '</div>';
   const hand = e.hand ? '<div><b>Place by hand</b>: ' + (e.hand === 'entity' ? 'an entity' : 'decor with no vanilla block') + ', not in the .litematic / .nbt</div>' : '';
@@ -443,7 +470,7 @@ function resize() {
   const r = $('view').getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
   // first fit only: on a tall narrow (portrait) view, back off so the build fits across
-  if (!fitted && r.width > 0 && r.height > 0) { fitted = true; C.dist *= Math.pow(Math.max(1, r.height / r.width), 0.75); }
+  if (!fitted && C.dist && r.width > 0 && r.height > 0) { fitted = true; C.dist *= Math.pow(Math.max(1, r.height / r.width), 0.75); }
   for (const c of [cv, ov]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
 }
 function scene(pick) {
@@ -460,7 +487,7 @@ function scene(pick) {
   gl.useProgram(prog); uniforms(false); bindMesh(glass);
   gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, cnt(glass)); gl.depthMask(true);
   if (sel >= 0) {
-    const b = D.blocks, x = b[4*sel], y = b[4*sel+1], z = b[4*sel+2], c = [0.1, 0.1, 0.1, 1], e = 0.02;
+    const b = B.blocks, x = b[4*sel], y = b[4*sel+1], z = b[4*sel+2], c = [0.1, 0.1, 0.1, 1], e = 0.02;
     const P = [[x-e,y-e,z-e],[x+1+e,y-e,z-e],[x+1+e,y+1+e,z-e],[x-e,y+1+e,z-e],[x-e,y-e,z+1+e],[x+1+e,y-e,z+1+e],[x+1+e,y+1+e,z+1+e],[x-e,y+1+e,z+1+e]];
     const E = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
     const a = []; E.forEach(([i, j]) => a.push(...P[i], ...c, ...P[j], ...c));
@@ -496,11 +523,12 @@ function overlay() {
   for (let z = gz0; z <= gz1; z++) { const wz = z + O[2]; if (((wz % 16) + 16) % 16 === 8) lab([gx0 - 1.5, 0, z], 'chunk z ' + Math.floor(wz / 16), '#55507a', 11, false, true); }
 }
 let pending = false;
-function draw() { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; matrices(); scene(false); overlay(); }); }
+function draw() { if (pending || !B) return; pending = true; requestAnimationFrame(() => { pending = false; matrices(); scene(false); overlay(); }); }
 
 // ------------------------------------------------------------ picking
 const fb = gl.createFramebuffer(), tex = gl.createTexture(), rb = gl.createRenderbuffer();
 function pickAt(px, py) {
+  if (!B) return -1;
   const w = cv.width, h = cv.height;
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -594,9 +622,32 @@ window.addEventListener('resize', layout);
 window.addEventListener('orientationchange', () => setTimeout(layout, 120));
 if (window.ResizeObserver) { new ResizeObserver(() => { resize(); draw(); }).observe(view); new ResizeObserver(() => { if (COMPACT.matches) layout(); }).observe(side); }
 
+// ------------------------------------------------------------ loading a build
+// load(data): show a build. The first one frames the camera and shows the top
+// layer; a later one (the same building edited) keeps the camera, and the layer
+// slider stays at the top if it was there.
+let loaded = false;
+function load(data) {
+  const first = !loaded, wasTop = loaded && +ys.value >= YHI;
+  loaded = true;
+  B = data; O = B.origin; SZ = B.size; PAL = B.palette; NB = B.blocks.length / 4;
+  // layer range: the files' box, grown for any place-by-hand item outside it
+  YLO = B.ylo !== undefined ? B.ylo : O[1]; YHI = B.yhi !== undefined ? B.yhi : B.max[1];
+  $('err').textContent = '';
+  panel(); occupancy(); handRow();
+  if (grid) gl.deleteBuffer(grid.buf);
+  grid = gridLines();
+  setAtlas(B.atlas); buildAll();
+  pinned = sel = -1; showInfo(-1, false);
+  ys.min = YLO; ys.max = YHI;
+  if (first) { frame(); fitted = false; resize(); }
+  setY(first || wasTop ? YHI : +ys.value);
+}
+
 // test hooks (used by automated checks): window.viewer.setY(93) etc.
-window.viewer = { setY, view: v => { const a = VIEWS[v]; C.yaw = a[0]; C.pitch = a[1]; draw(); }, only: on => { $('only').checked = on; only = on; draw(); }, showHand: setShowHand, camera: C, draw, pickAt, open: setOpen, state: () => ({ pinned, sel, showHand, compact: COMPACT.matches, open: document.body.classList.contains('open') }) };
-showInfo(-1, false); setOpen(false); setY(YHI);
+window.viewer = { load, setY, view: v => { const a = VIEWS[v]; C.yaw = a[0]; C.pitch = a[1]; draw(); }, only: on => { $('only').checked = on; only = on; draw(); }, showHand: setShowHand, camera: C, draw, pickAt, open: setOpen, state: () => ({ pinned, sel, showHand, compact: COMPACT.matches, open: document.body.classList.contains('open') }) };
+setOpen(false);
+if (D) load(D); else $('err').textContent = 'No build loaded yet.';
 </script>
 </body>
 </html>

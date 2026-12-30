@@ -1,0 +1,19 @@
+# frosthaven: the Norse (viking) timber look of the Frosthaven style, for Mason buildings
+# (docs/tools/mason.md, "Themes"). Each line says what a part is made of
+# when a building's own file doesn't. The `norse hall:` words take their
+# blocks from these lines (blockrender/mason/norse.py, "Roles"): the stave
+# walls and the cobble footing from `walls`, the dark oak corner and gate
+# posts from `corners`, the stripped spruce posts, sill and tie beams from
+# `trim`, the shingles from `roof`, the dark oak verges, shingle bands,
+# ridge cap and gable boards from `stairs`, the floors and roof boarding
+# from `floor`, and the doors, hatches and fences from `door`. The daub
+# (packed mud and mud bricks), the moss in the footing and the red and
+# gold accents are the words' own. Every choice: ESTIMATE (design concept).
+walls: spruce planks, cobblestone at the foot   # stave walls on a cobble sill course
+corners: dark oak logs                          # corner posts, gate posts, finial horns
+trim: stripped spruce logs                      # wall posts, sill beams, tie beams, door frames
+floor: spruce                                   # floors and the inner roof boarding
+roof: spruce                                    # the shingled roof skin
+stairs: dark oak                                # verges, shingle bands, ridge cap, gable triangles
+door: spruce                                    # doors, vent hatches, fences
+chimney: cobblestone                            # the smithy's chimney

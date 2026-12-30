@@ -6,6 +6,10 @@ the language is reread and simplified before the next step. The steps are
 in `scenes/examples/mason/`, and the [Language log](#language-log) below
 says what each step added and what each refinement changed.
 
+To try a building without installing anything, open the
+[live editor](../mason/editor.md): it checks Mason as you type,
+underlines mistakes and shows the building in 3D, in the browser.
+
 ## Start here: a file in YAML
 
 The easiest way to write a Mason file is its YAML form, a file named
@@ -577,6 +581,13 @@ Python traceback; `--debug` shows it.
 | `stone yard` | `stone yard: across 12 to 20, back -1 to 8, gravel floor, stone brick wall 1 high` | With `workshop hall:`. A gravel yard beside the hall with a low wall on its right and back, after the weathering; its stock goes in `blocks:` lines. |
 | `gantry crane` | `gantry crane: across 16, posts at 1 and 7, beam on row 7, hoist at 4 holding stone bricks on row 2, spruce wood` | With `workshop hall:`. Two log posts, a log beam along z with a brace inside each post, and a chain from the beam holding a block. |
 | `hall blocks` | `hall blocks: lectern at 4 1 5, facing front` | With `workshop hall:`, any number. Read as `blocks:` lines, from the hall's corner, but set before the hall's weathering (the trade's fittings: a lectern, furnaces, casks, stonecutters, blocks being worked). |
+| `norse hall` | `norse hall: 29 long, 11 wide, walls 4 tall, eaves 2, overhang 1, bowed 1 over the end 5, sheer 1 and 2, posts every 4, side door at 10, porch, gable doors left and right, dragon finials` | In place of `box:`, on a Norse site (the Frosthaven style): the timber hall every Frosthaven building is made from, its front-left corner (the front wall's left end, at its widest) at the file's `at:` ([How a Norse site is built](#how-a-norse-site-is-built)). A footing course (a third mossy) under a sill beam, posts `every` N and daub panels to the row under `walls N tall`; a roof of the theme's roof stairs `eaves` past the long walls and `overhang` past the gables, banded in the theme's stairs, on props, with a trapdoor fringe; `bowed B over the end L` steps the long walls in near the gables; `sheer A and B` lifts the ridge over the end bays and the overhang; a `side door` (with a gabled `porch`), hooded `gable doors`, an `open left gable`, crossed `dragon` or `small` finials (or `no`); `no inner posts`, `no smoke louvre`, `no daub`, `no props`, `no fascia`, `no bands`; `seed`. Said twice (a list in YAML), the second hall, `from X Z`, is a wing. YAML: `long`, `wide`, `walls`, `eaves`, `overhang`, `bowed: {by, end}`, `sheer`, `posts`, `side door`, `porch`, `gable doors`, `finials`, `open left gable`, `inner posts: no`, ... |
+| `long fire` | `long fire: at 14 5, 3 each way` | On a Norse site: campfires in a cobble kerb along x, N each way of the place, a cauldron at the right end. |
+| `palisade` | `palisade: run from -15 to 15, gap for a 4 wide gate, buttresses every 6 from -13` or `palisade: ring 81 across, centred at 0 0, gap for a 4 wide gate` | On a Norse site: spruce logs on a cobble footing, every other one a row taller with a fence tip, a fighting walk of slabs on fence posts inside (`walk on row N`, default row 2), raking buttresses outside (a run only); the gap in the run's middle or on the ring's front row. `logs N tall`, `seed`. |
+| `palisade gate` | `palisade gate: 4 wide, 4 tall, at 0` | On a Norse site: the gate in the palisade's gap at column `at`: dark oak posts, a carved lintel, a gabled hood with horn finials, banners, plank leaves swung open. |
+| `watchtower` | `watchtower: corner 4 2, 5 square, deck on row 7` | On a Norse site: dark oak posts, knee braces under an overhanging deck with a fence rail, a hipped banded roof with a gilded finial, a ladder inside. |
+| `open water`, `plank jetty`, `longship` | `open water: across -15 to 17, out -27 to -1, 3 deep`; `plank jetty: across -1 to 1, out -1 to -13`; `longship: stern at -11, centred on -20, 23 long, beam 7, oars to the front` | On a Norse site: water over a sand bed (its surface a row below the yard, the grass over it taken away); a plank deck on log piles (`deck on row N`, default -1, flush with the yard); a clinker longship with a dragon prow, stern scroll, shield row, oars (`to the front`, `back`, `both` or `none`) and a striped sail (`no mast`, `no shields`). Each may be said more than once but the longship. |
+| `woodpile`, `lantern pole`, `drying rack`, `spruce tree` | `woodpile: from 2 to 8 at 9, 2 tall, logs along x`; `lantern pole: at 6 -5, 3 tall`; `drying rack: from -4 to -2 at 2, 2 tall, hung with leather`; `spruce tree: at 3 9, 7 tall` | On a Norse site, each said as often as wanted: the yard's dressing, counted from the hall's corner. |
 
 `box` is the only line needed; the rest are optional. `block` or `blocks`
 after a number may be left out (`raised: 1` is the same).
@@ -2360,6 +2371,25 @@ its mouth a blast furnace, the fires campfires, a finial's top a chain.
 A campfire carries the picture's smoke (`smoke 4 puffs`), which the 3D
 files leave out.
 
+### How a Norse site is built
+
+`norse hall:`, `palisade:`, `plank jetty:` and `longship:`
+(blockrender/mason/norse.py, the builders in norse_kit.py) build the Frosthaven
+style's buildings in the words' own frame, its corner (`at:`) at x 0, z 0
+and the yard at y 0 below the footing course, then stand it on the site
+one row down, so the footing course is the site's y 0 and the grass y -1;
+every place on their lines is counted from that corner. In order: the
+halls, the long fires, the palisade (its gap for the gate), the gate on
+the palisade's front row, the watchtower, the open water (the grass over
+it taken away), the jetties, the longship, then the woodpiles, lantern
+poles, drying racks and trees; the file's `blocks:` lines come last, as in
+any file. A Norse site is the file's one building, with no other main
+word. The roles come from the theme (`roles_from`): its walls and foot,
+the corners (the frame and props), the trim (sill beam and posts), the
+floor, the roof (shingles, the palisade's logs), the stairs (verges and
+bands) and the door; the daub, accents, banners and lights are the
+builders' own.
+
 ## Themes
 
 A theme says, once, what each part of a house is made of, so a house file
@@ -3661,7 +3691,7 @@ match), then `<stem>.mason.toml` beside the file (`x.mason.toml` for
 | `front_scale` | fitted | px per block in the front elevation |
 | `top_scale` | fitted | px per block in the plan from above (`top`): a long, narrow site's plan reads larger |
 | `files` | none | `{ rear = "watch_tower_iso_rear", plan_storey2 = "watch_tower_plan_bunk" }`: a view's picture under that name, `out/<file>.png`, in place of `out/<name>_<view>.png` (a module switched to Mason keeps its pictures' old names) |
-| `cuts` | none | `[cuts.section]` with `camera = "ortho left"` (`ortho front`, `back`, `right`, `top`; `iso front-left`, ...), `clip = { x = [7, ""], z = [3, 10] }` (`""` for no end, inclusive), `title`, `labels = false`, `scale` (px per block) and `away = { x = ["", 15], z = ["", 13], y = [0, ""] }` (a box taken away, a tower's quarter for a cutaway) and `only = { y = [-1, 0], blocks = ["hopper", "barrel"] }` (inside that box only those blocks stay: the hopper lines under a floor) and `walls_away = "front and left"` (those walls taken away, their labels with them, for a cutaway down into the rooms) and `yaw = 30` (an iso turned that many degrees off the line along x, in place of 45) and `pitch = 30` (an iso looking down at that many degrees, for a lower or a steeper look); `away` may be a list of boxes, `away = [{ x = [4, 7], y = [24, ] }, { x = [8, 11], y = [27, ] }]`, taken away together (a lifted roof slope); `note` (a line under the picture), `guides` (dashed lines, below), `style = {ao = 0.3, sky = 0.7, sky_full = 14, sky_span = 4}` (the look, render.Style's) and `as_written = true` (only the sidecar's labels for that view, word for word and on the sides they name: no captions, no crowd tidying, no furniture labels): a view of its own, the things and furniture inside the clip labelled; a cut of a view's name (`section`, `cutaway`) takes that view's place; `keep = [{ x = [0, 3], y = [-7, -2], z = [0, 3] }]` keeps boxes whatever the clip, `away` or `without` take, `without = ["lantern"]` leaves those blocks out, `tint = [{ x = [6, 6], y = [-7, -5], z = [12, 12] }]` shades the cut faces of the kept blocks in those boxes (a section's cut); `guides` draws dashed lines: `[[[x, y, z], [x, y, z], [r, g, b]]]` (each a line from, to and its colour) or tables, `[{ box = { x = [4, 5], z = [4, 5] }, y = -5, colour = [200, 60, 40] }]` a dashed box at that height (or `from`/`to`, or `points` closed into a line); `marks = [{ at = [6.5, -6, 2.5], text = "5", colour = [40, 90, 200], ringed = true }]` numbered discs at points |
+| `cuts` | none | `[cuts.section]` with `camera = "ortho left"` (`ortho front`, `back`, `right`, `top`; `iso front-left`, ...), `clip = { x = [7, ""], z = [3, 10] }` (`""` for no end, inclusive), `title`, `labels = false`, `scale` (px per block) and `away = { x = ["", 15], z = ["", 13], y = [0, ""] }` (a box taken away, a tower's quarter for a cutaway) and `only = { y = [-1, 0], blocks = ["hopper", "barrel"] }` (inside that box only those blocks stay: the hopper lines under a floor) and `walls_away = "front and left"` (those walls taken away, their labels with them, for a cutaway down into the rooms) and `yaw = 30` (an iso turned that many degrees off the line along x, in place of 45) and `pitch = 30` (an iso looking down at that many degrees, for a lower or a steeper look); `away` may be a list of boxes, `away = [{ x = [4, 7], y = [24, ] }, { x = [8, 11], y = [27, ] }]`, taken away together (a lifted roof slope); `note` (a line under the picture), `guides` (dashed lines, below), `style = {ao = 0.3, sky = 0.7, sky_full = 14, sky_span = 4}` (the look, render.Style's) and `as_written = true` (only the sidecar's labels for that view, word for word and on the sides they name: no captions, no crowd tidying, no furniture labels): a view of its own, the things and furniture inside the clip labelled; a cut of a view's name (`section`, `cutaway`) takes that view's place; `keep = [{ x = [0, 3], y = [-7, -2], z = [0, 3] }]` keeps boxes whatever the clip, `away` or `without` take, `without = ["lantern"]` leaves those blocks out (an entry may be a box with its blocks, `{ blocks = ["spruce stairs"], y = [2, 3] }`: those blocks left out inside it only, a roof's eaves for a cutaway), `tint = [{ x = [6, 6], y = [-7, -5], z = [12, 12] }]` shades the cut faces of the kept blocks in those boxes (a section's cut); `guides` draws dashed lines: `[[[x, y, z], [x, y, z], [r, g, b]]]` (each a line from, to and its colour) or tables, `[{ box = { x = [4, 5], z = [4, 5] }, y = -5, colour = [200, 60, 40] }]` a dashed box at that height (or `from`/`to`, or `points` closed into a line); `marks = [{ at = [6.5, -6, 2.5], text = "5", colour = [40, 90, 200], ringed = true }]` numbered discs at points |
 | `sheets` | none | `[sheets.stair_plans]` with `views = ["level_1", "level_2", "level_3"]`, `title` and `captions` (one a view): one picture of those views side by side, each under its caption, its tiles in `out/_<file>/`; `down = true` sets them one under another; a view `"path_dirt.variant.toml:stage_tile"` is another file's (a variant or a building file beside this one), drawn from its own world with its own sidecar's cut and labels; a sheet's name is a view name too (not `plans`, which means every plan, nor `compare`); `columns = 4` lays them in a grid instead, every cell the same size, the pictures trimmed to their blocks, `notes` (one a view) a wrapped line under each caption, `subtitle` a line under the title, `footer` a box of lines under the grid (a line starting with spaces runs on from the one before, not bold) |
 | `rulers` | none | `"in game"`: the ortho views' rulers number the blocks in game, the placement's `offset` added (a site whose corner is in-game x -15 shows -15 at its left edge) |
 | `focus` | none | `"theme"`: a theme example, as above |
@@ -11872,3 +11902,35 @@ from the tower file and the workshop street stamps it. The words they took:
 | `low weathering:`, not `weathering:` | yes | `weathering` is the walls line's word (`walls: stone bricks, weathered`), which reaches the whole wall; the castle weathers only low down. |
 | `corner slits ... at 2 and 8 from rows 6 and 9 and ...` | yes | A list longer than two is joined by `and` on a Mason line, as a comma splits the line's parts. |
 
+### Frosthaven 1: switch-over, the Frosthaven buildings
+
+(Written while the style was still called viking; renamed Frosthaven since.)
+The Frosthaven style's buildings are Mason YAML files in the new `frosthaven`
+theme (`scenes/frosthaven/frosthaven.theme`): the longhouse, the dwelling and its
+porch and store-wing variants (shape variants, files of their own), the
+smithy, the palisade with its gate and watchtower, the jetty with the
+longship, and the village's ring palisade, which `village.py` stamps with
+the rest. Every file builds block for block what the Python builders made
+(tests/test_mason_frosthaven.py), every picture under its name; each module
+now writes its 3D files too. The words they took:
+
+- The Norse words (`norse hall:`, `long fire:`, `palisade:`, `palisade
+  gate:`, `watchtower:`, `open water:`, `plank jetty:`, `longship:`,
+  `woodpile:`, `lantern pole:`, `drying rack:`, `spruce tree:`): the
+  Python builders moved into the library (norse_kit.py) behind word
+  readers, as the workshop hall and the gothic tower were. Their roles
+  come from the theme, so a theme with other woods gives the same
+  buildings in them.
+- What no word says (furniture, the yards' paths and gardens, the
+  smithy's forge and lean-to, the porch's posts, the beach) is in each
+  file's `blocks:` lines, grouped under comments.
+- A sidecar cut's `without` entry may be a box with its blocks (`{blocks
+  = [...], y = [2, ""]}`): the cutaways take the roof skin off above the
+  wall tops as the Python scenes' copies without it did.
+
+| Wording | Kept? | Why |
+|---|---|---|
+| `norse hall:`, not `hall:` | yes | A hall is a room word elsewhere (the greymantle halls); the Norse one is a whole timber building with its roof. |
+| `palisade:` with `run from A to B` or `ring N across` | yes | One word for the straight module and the village's ring, the same logs, walk and gap. |
+| `walls 4 tall` counting the yard's row | yes | The builders' own number (the wall's top row is 3 on the site): the files read as the designs' constants did. |
+| `deck on row 7` for the watchtower | yes | A site row, as every other line counts. |

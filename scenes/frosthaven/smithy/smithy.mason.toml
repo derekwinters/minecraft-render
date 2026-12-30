@@ -1,0 +1,206 @@
+# The Frosthaven smithy's pictures and 3D files
+# (python -m blockrender.mason build scenes/frosthaven/smithy/smithy.mason.yaml).
+# Every place below is in the site's frame: x and z the hall's plus 4 and 3, y from the footing course.
+# Scales, yaws and label sizes: view only (ESTIMATE).
+name = "frosthaven_smithy"
+title = "Frosthaven smithy"
+views = ["iso_front", "cutaway", "iso_rear", "plan"]
+exports = ["litematic", "nbt", "html"]
+
+[placement]
+offset = [-4, 65, 0]
+folder = "frosthaven_smithy_3d"
+note = """
+The Frosthaven smithy: a 9 x 7 timber workshop, its left gable open, walls to row 3, ridge row 7, with its
+lean-to store, apron and yard. Sizes are proposals (ESTIMATE). No site is chosen: the yard's grass row
+lies at Y 64, the open gable at X 0 and the front wall at Z 3, as the Python builder placed it. The front
+faces north. Item frames (tools, shields) and the weapon rack (an armour stand) are not exported: place
+them by hand."""
+
+[cuts.iso_front]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 50
+scale = 44
+title = "from the front-left"
+note = "9 x 7, the left gable open under a lintel, ridge row 7 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.cutaway]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 40
+pitch = 45
+scale = 44
+title = "cutaway, roof and front wall taken off"
+note = "9 x 7, the left gable open under a lintel, ridge row 7 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+without = [{blocks = ["dark oak slab", "dark oak stairs", "spruce stairs"], y = [3, ""]}]
+away = [{y = [6, ""]}, {z = ["", 3], y = [0, ""]}]
+only = {blocks = ["cobblestone"], y = [4, 5]}
+style = {label_size = 24, ao = 0.3}
+
+[cuts.iso_rear]
+labels = false
+as_written = true
+camera = "iso back-right"
+yaw = 40
+scale = 44
+title = "from the back-right"
+note = "9 x 7, the left gable open under a lintel, ridge row 7 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.plan]
+labels = false
+as_written = true
+camera = "ortho top"
+clip = {y = ["", 1]}
+title = "plan cut at row 2 (open gable on the left)"
+note = "9 x 7, the left gable open under a lintel, ridge row 7 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[[labels]]
+text = "Open gable under a stripped-log lintel"
+at = [4, 3.5, 4.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Stone chimney through the roof"
+at = [11.5, 9.5, 7.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Gravel apron: weapon rack, barrels and chests"
+at = [1.5, 0, 5.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Shields hung on the front wall"
+at = [10.5, 2.5, 3]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Crossed horn finials"
+at = [3.5, 10.5, 4.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Daub panels between stripped-log posts"
+at = [10.5, 1.5, 3]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Forge: cobble hearth, lava pot, fire"
+at = [11.5, 1.5, 6.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Stone chimney"
+at = [11.5, 4.5, 7.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Anvil"
+at = [8.5, 0.5, 6.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Quench pot"
+at = [8.5, 0.5, 4.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Smithing table and grindstone"
+at = [7, 0.5, 8.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Barrel and chest"
+at = [9.5, 0.5, 8.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Bellows: barrel and hinged board"
+at = [11.5, 0.5, 4.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Tool rack: axe, sword, saw, bar stock"
+at = [7.5, 2.5, 9]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Log and charcoal stack"
+at = [14.5, 1, 7.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Lean-to on dark oak posts over logs and charcoal"
+at = [8.5, 0.5, 13.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Back slope carried 2 further down over the lean-to"
+at = [6.5, 2.6, 11.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Chimney"
+at = [11.5, 9.5, 7.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Forge and chimney"
+at = [11.5, 1, 6.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Anvil"
+at = [8.5, 1, 6.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Smithing table, grindstone"
+at = [6.5, 1, 8.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Open gable"
+at = [4.5, 1, 4.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Bellows"
+at = [11.5, 1, 4.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Lean-to store: logs, charcoal"
+at = [9.5, 1, 10.5]
+side = "right"
+views = ["plan"]
+

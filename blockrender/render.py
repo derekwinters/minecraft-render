@@ -13,8 +13,15 @@ import math
 import os
 from dataclasses import dataclass, field
 
-import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from .lazy import lazy_module
+
+# numpy and Pillow are imported on first use (lazy.py): `import blockrender`
+# reaches this module, and building a World or compiling Mason needs neither.
+np = lazy_module('numpy')
+Image = lazy_module('PIL.Image')
+ImageDraw = lazy_module('PIL.ImageDraw')
+ImageFilter = lazy_module('PIL.ImageFilter')
+ImageFont = lazy_module('PIL.ImageFont')
 
 from .shapes import block_quads
 from .world import DIRS, World

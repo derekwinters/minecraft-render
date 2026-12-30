@@ -515,7 +515,7 @@ class TestHelpers(unittest.TestCase):
 class TestRedirects(unittest.TestCase):                           # S12
     """Every page address of the site before the blueprint -> style rename (built
     from main at that time), and the page of each removed module, lands on the
-    page that holds it now."""
+    page that holds it now; and the viking style's pages, renamed Frosthaven."""
 
     OLD_PAGES = (
         ['blueprints', 'blueprints/examples', 'blueprints/modular-castle',
@@ -529,11 +529,13 @@ class TestRedirects(unittest.TestCase):                           # S12
         + [f'blueprints/{b}{s}' for b in ('ward-bridge', 'stone-arch-bridge',
                                           'timber-bridge', 'dwarven-bridge')
            for s in ('', '/short-span', '/long-span')]
-        + ['styles/greymantle/ward-stone-bridge'])
+        + ['styles/greymantle/ward-stone-bridge']
+        + ['styles/viking'] + [f'styles/viking/{m}' for m in (
+            'dwelling', 'jetty', 'longhouse', 'palisade', 'smithy')])
 
     def test_every_old_page_redirects(self):
         self.assertEqual(sorted(S.REDIRECTS), sorted(self.OLD_PAGES))
-        self.assertEqual(len(S.REDIRECTS), 36)
+        self.assertEqual(len(S.REDIRECTS), 42)
 
     def test_mapping(self):
         self.assertEqual(S.REDIRECTS['blueprints/modular-castle/gatehouse'],

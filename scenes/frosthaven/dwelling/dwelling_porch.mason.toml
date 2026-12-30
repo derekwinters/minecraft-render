@@ -1,0 +1,52 @@
+# The Frosthaven dwelling, porch variant's pictures and 3D files
+# (python -m blockrender.mason build scenes/frosthaven/dwelling/dwelling_porch.mason.yaml).
+# Every place below is in the site's frame: x and z the hall's plus 7 and 10, y from the footing course.
+# Scales, yaws and label sizes: view only (ESTIMATE).
+name = "frosthaven_dwelling_porch"
+title = "Frosthaven dwelling, porch variant"
+views = ["iso"]
+exports = ["litematic", "nbt", "html"]
+
+[placement]
+offset = [-7, 65, -4]
+folder = "frosthaven_dwelling_porch_3d"
+note = """
+The Frosthaven dwelling (porch variant): an 11 x 7 timber house, walls to row 2, ridge row 6, with its yard and
+kitchen garden. Sizes are proposals (ESTIMATE). No site is chosen: the yard's grass row lies at
+Y 64, the house's left gable at X 0 and its front wall at Z 6, as the Python builder placed it.
+The front faces north. Shields in item frames and the sheep are not exported: place them by hand."""
+
+[cuts.iso]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 40
+scale = 40
+title = "from the front-left"
+note = "11 x 7 walls, walls to row 2, ridge row 6 (+1 at the gables), eaves row 1 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[[labels]]
+text = "Roof carried 3 past the door gable on two dark oak posts"
+at = [4.5, 2, 11.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Benches and shields under the porch"
+at = [5.5, 0.5, 15.5]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Timber-framed walls: sill beam, posts, daub panels"
+at = [9.5, 1.5, 10]
+side = "left"
+views = ["iso"]
+
+[[labels]]
+text = "Crossed horn finials"
+at = [18.5, 9.5, 12.5]
+side = "right"
+views = ["iso"]
+

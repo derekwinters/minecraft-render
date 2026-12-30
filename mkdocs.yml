@@ -101,6 +101,7 @@ exclude_docs: |
   /requirements.txt
   /gen_pages.py
   /hooks.py
+  /mason/live/live.py
   __pycache__/
 
 # inventory.md is the modular castle's working index (plots, paste corners,
@@ -119,6 +120,7 @@ nav:
   - Mason:
       - mason/index.md
       - Getting started: mason/getting-started.md
+      - Live editor: mason/editor.md
       - Language reference: tools/mason.md
       - Examples: mason/examples.md
       - Greymantle inventory: tools/mason-greymantle-inventory.md
@@ -135,6 +137,29 @@ nav:
       - GitHub Actions: tools/github-actions.md
 
 extra:
+  # The live Mason editor's example picker (docs/mason/editor.md), first one
+  # shown on load. docs/hooks.py packs each file's folder into the editor's
+  # bundle (docs/tools/site-pages.md, "The live Mason editor").
+  mason_live:
+    examples:
+      - file: scenes/examples/mason/step07_chimney.mason
+        label: "Step 7: a house with a chimney (Mason lines)"
+      - file: scenes/examples/mason/theme01_greymantle.mason
+        label: "Theme 1: a house the greymantle theme dresses"
+      - file: scenes/examples/mason/step39_dormers.mason
+        label: "Step 39: dormers"
+      - file: scenes/examples/mason/step78_corbelled_turrets.mason
+        label: "Step 78: corbelled turrets"
+      - file: scenes/examples/mason/step113_yaml.mason.yaml
+        label: "Step 113: four buildings on one plot (YAML)"
+      - file: scenes/examples/mason/step136_cottage.mason.yaml
+        label: "Step 136: a cottage (YAML)"
+      - file: scenes/greymantle/bakery/bakery.mason
+        label: "Greymantle bakery"
+      - file: scenes/palespire/tower_hall/tower_hall.mason.yaml
+        label: "Palespire tower hall"
+      - file: scenes/frosthaven/longhouse/longhouse.mason.yaml
+        label: "Frosthaven longhouse"
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/derekwinters/minecraft-render

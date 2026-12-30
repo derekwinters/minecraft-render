@@ -1,0 +1,46 @@
+# Lothras: the sky city built in the Highneedle style (kind = "city"; USER: "Highneedle theme name,
+# Lothras city name"). A city at cloud height, "maybe on a mountain but still way higher than the
+# mountain" (USER): the mountain site first (mountain/mountain.py on the city's terrain generator
+# terrain.py, plain Python because Mason has no terrain words of that detail yet, USER), then the
+# city of needles on it (lothras.py, on the city's builders citykit.py and peaktowers.py). The
+# city is at massing level in the concept's materials; the Highneedle buildings and palette live in
+# scenes/highneedle/. y is world Y; clouds are at y 192 (USER: cloud height); every other size is
+# an ESTIMATE (README.md). The earlier cloud-city concepts and variations are in git history.
+# Spec: docs/tools/style-manifest.md ("Cities").
+kind = "city"
+style = "highneedle"
+title = "Lothras"
+summary = "The sky city built in the Highneedle style, way higher than its mountain: a procedural massif 208 x 208 blocks (foot y 40, snowy summit y 164) with a needle of rock grown from the summit through the clouds (y 192) into five tiers from y 230 to 277 (lowest ring 101 across, keep spire y 314), and a crowned needle on each lesser peak, two of them joined to the city as districts. A ladder-and-spiral stairwell climbs inside every needle."
+order = 20
+hero = "city/lothras_iso.png"
+readme = "README.md"
+
+# ------------------------------------------------------------------ the site
+# Terrain only, before any building (USER: "First, build a mountain, before we start buildings").
+[[render]]
+id = "site"
+title = "The site: the mountain"
+summary = "The mountain under Lothras, unchanged by the city: one dominant peak (summit y 164) with five ridges, a west shoulder (y 127), an east subpeak (y 116) and a north shoulder (y 101), layered rock faces, scree, snow above about y 120, spruce forest below y 88 and a tarn at y 42. Only visible blocks are placed."
+scene = "mountain/mountain.py"
+outputs = [
+  { glob = "out/lothras_site_iso.png", caption = "From the front-left, labelled" },
+  { glob = "out/lothras_site_iso_back.png", caption = "From the back-right" },
+  { glob = "out/lothras_site_front.png", caption = "Front elevation, world Y on the ruler up to the cloud layer at y 192" },
+  { glob = "out/lothras_site_plan.png", caption = "Plan with 10-block contours, trees left out" },
+  { glob = "out/lothras_site_headroom.png", caption = "Headroom: a glass frame over the summit (y 164) for the city band, from Lothras's lowest ring (y 230) to its keep spire (y 314), with the cloud layer (y 192) below it" },
+]
+
+# ------------------------------------------------------------------ the city
+[[render]]
+id = "city"
+title = "Lothras"
+summary = "A needle of banded rock 31 across at y 138, 25 at the summit and 23 at its waist (y 196) flares in a corbelled stone brick cone into five tiers: a ring of houses at y 230 (101 across), a market tier with turrets at y 243 (75), a cherry garden with eight chapels at y 255 (53), a ring of eight turrets at y 266 (35) and the keep at y 277 (23) with six turrets and its spire (top y 314). Each lesser peak grows a crowned needle of the same design: the west shoulder crown (53 across, tiers y 243, 255 and 266, top y 289) joins the market tier as a district and overhangs the lowest ring on its corbel drum; the east subpeak crown (37 across, tiers y 230 and 243, top y 263) joins the lowest ring as a district; the north shoulder crown (41 across, tiers y 230 and 242, top y 261) stands just off the ring behind a short gate bridge. Arched bridges at y 230, 243 and 255 link the upper tiers. Inside every needle a stairwell (USER: \"a spiral staircase around a ladder to each pillar\"): a ladder up a central stone brick column and a 2-wide spiral of stone brick stairs round it in a lined well 9 across, from a foot door on the hillside to a stair house on the lowest crown floor."
+scene = "lothras.py"
+outputs = [
+  { glob = "out/lothras_iso.png", caption = "From the front-left, labelled, with each peak needle's peak, tiers and top" },
+  { glob = "out/lothras_iso_back.png", caption = "From the back-right: the north shoulder needle and its bridge, hidden from the front" },
+  { glob = "out/lothras_front.png", caption = "Front elevation, world Y on the ruler: the five tiers, the west crown over the ring edge at y 243 and the east crown joined at y 230" },
+  { glob = "out/lothras_section_needle.png", caption = "Section through the central needle's stairwell from -x: ladder on the central column, spiral stair, foot door at y 141 and crown door at y 230" },
+  { glob = "out/lothras_cutaway_needles.png", caption = "The four needle stairwells cut away (the half of each needle nearer the viewer removed, cut rock drawn dark), with foot and crown doors" },
+  { glob = "out/lothras_close.png", caption = "The central city and the peak crowns close up, two joined to the rings as districts (cut at y 200)" },
+]

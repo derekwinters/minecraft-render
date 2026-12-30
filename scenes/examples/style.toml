@@ -1,9 +1,9 @@
 # Generic examples rather than a build style: the library's block and shape demo
-# (the smallest complete manifest, and the one CI smoke tests render), and the
-# Mason language ladder, one module a step.
+# (the smallest complete manifest, and the one CI smoke tests render), a campfire
+# close-up, and the Mason language ladder, one module a step.
 # Spec: docs/tools/style-manifest.md.
 title = "Examples"
-summary = "Every shape type and a selection of blocks (the blockrender demo scene), and the Mason language ladder: one small building a step, each with its Mason file."
+summary = "Every shape type and a selection of blocks (the blockrender demo scene), a close-up of the campfire block in its states, and the Mason language ladder: one small building a step, each with its Mason file."
 order = 900
 
 [[render]]
@@ -14,6 +14,22 @@ outputs = [
   { glob = "out/blocks_demo_iso.png", caption = "Isometric view" },
   { glob = "out/blocks_demo_front.png", caption = "Front elevation with rulers" },
   { glob = "out/blocks_demo_top.png", caption = "Top view with rulers" },
+]
+
+[[render]]
+id = "campfire-demo"
+title = "Campfire demo"
+scene = "campfire_demo.py"
+outputs = [
+  { glob = "out/campfire_demo_iso.png", caption = "Campfires facing -z and +x, one on a hay bale with smoke, and a soul campfire" },
+  { glob = "out/campfire_demo_front.png", caption = "Front elevation: the same fires in a row" },
+  { glob = "out/campfire_demo_closeup.png", caption = "A campfire close up: crossed logs, ember log, crossed fire planes" },
+]
+exports = [
+  { glob = "out/campfire_demo_3d/campfire_demo_viewer.html", caption = "3D viewer" },
+  { glob = "out/campfire_demo_3d/campfire_demo.litematic", caption = "Litematica schematic" },
+  { glob = "out/campfire_demo_3d/campfire_demo.nbt", caption = "Structure-block file" },
+  { glob = "out/campfire_demo_3d/campfire_demo_placement.txt", caption = "Placement note" },
 ]
 
 # The Mason language ladder: one plain-text .mason file per step, each adding

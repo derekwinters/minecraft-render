@@ -130,8 +130,12 @@ block('torch', {'all': T.stick, 'flame': T.flame}, shape='torch', opaque=False,
       emissive=2.2, glow=FIRE)
 block('lantern', {'all': T.lantern_body, 'cap': T.iron_dark}, shape='lantern',
       opaque=False, emissive=1.2, glow=FIRE)
-block('campfire', {'all': T.log_side, 'ash': T.ash, 'flame': T.flame, 'smoke': T.smoke}, shape='campfire',
+block('campfire', {'all': T.campfire_bark, 'log': T.campfire_log, 'ember': T.campfire_ember,
+                   'fire': T.campfire_fire, 'smoke': T.smoke}, shape='campfire',
       opaque=False, emissive=1.6, glow=FIRE)
+block('soul_campfire', {'all': T.campfire_bark, 'log': T.soul_campfire_log, 'ember': T.soul_campfire_ember,
+                        'fire': T.soul_campfire_fire, 'smoke': T.smoke}, shape='campfire',
+      opaque=False, emissive=1.6, glow=(120, 220, 230))
 
 # --------------------------------------------------------------- other
 block('glass', T.glass, translucent=True, opaque=False, outline=False)
@@ -139,6 +143,7 @@ block('glass_pane', T.glass, shape='pane', translucent=True, opaque=False, outli
 block('iron_bars', T.iron_bars, shape='pane', opaque=False, outline=False)
 block('grass_block', {'top': T.grass_top, 'side': T.grass_side, 'bottom': T.dirt})
 block('dirt', T.dirt)
+block('snow_block', T.snow)
 block('stone_bricks', T.stone_bricks)
 block('copper_block', T.copper_block)
 block('shroomlight', T.shroomlight, emissive=0.6, glow=FIRE)
