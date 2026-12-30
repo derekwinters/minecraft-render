@@ -1,7 +1,7 @@
 """Write the live Mason editor's files: what the browser needs to check,
 compile and show a Mason building with no server.
 
-    python -m blockrender.tools site-live --out DIR [--example PATH[=LABEL] ...]
+    python -m blockrender.tools site-live --out DIR [--example PATH[=LABEL] ...] [--site DIR]
 
 `mkdocs build` calls `write()` from docs/hooks.py (on_post_build) with the
 examples mkdocs.yml lists under `extra: mason_live: examples`, into
@@ -25,6 +25,15 @@ specification is docs/tools/site-pages.md, "The live Mason editor". It writes:
     atlas-<h>.png        the tiles themselves
     viewer.html          blockrender/viewer.html with no build in it; the
                          page shows builds in it with window.viewer.load
+                         (and hides its panel in the picture-in-picture)
+    reference-<h>.json   Mason's reference as data (python -m
+                         blockrender.mason reference --json), for the page's
+                         Reference pane; each ladder step whose picture the
+                         built site has (styles/.../mason_<stem>_iso.png,
+                         copied in by the Styles pages) gets 'image', its
+                         path from this folder; a build with no renders
+                         (pull request CI) has none, and the pane shows the
+                         step's words alone
 
 <h> is a hash of the file's bytes, so a browser never keeps an old copy.
 Every file is made from the repository at build time; none is committed.
@@ -151,8 +160,43 @@ def themes_of(files):
     return dict(sorted(found.items()))
 
 
-def build(root=REPO, examples=()):
-    """{file name: bytes} for every file the editor needs, manifest.json included."""
+# The editor's picture-in-picture (portrait tablets) shows the building alone: the
+# page sets this class on the viewer's body (docs/mason/live/layout.js).
+VIEWER_PIP = '<style>body.ml-pip #side, body.ml-pip #tip, body.ml-pip #help { display: none; }</style>\n'
+STEP_IMAGE = 'mason_{stem}_iso.png'                         # mason.toml: name = "mason_{stem}"
+
+
+def step_images(site_dir, stems):
+    """{stem: path of its iso picture in the built site, relative to the
+    editor's folder}, for the steps whose picture the site has."""
+    if not site_dir:
+        return {}
+    want = {STEP_IMAGE.format(stem=s): s for s in stems}
+    found = {}
+    for d, dirs, names in os.walk(os.path.join(site_dir, 'styles')):
+        dirs.sort()
+        for n in sorted(names):
+            if n in want and want[n] not in found:
+                rel = os.path.relpath(os.path.join(d, n), os.path.join(site_dir, OUT_DIR))
+                found[want[n]] = rel.replace(os.sep, '/')
+    return found
+
+
+def reference_json(root=REPO, site_dir=None):
+    """Mason's reference (blockrender.mason.reference) as compact JSON, each
+    ladder step with the picture the built site has, if any."""
+    from blockrender.mason.reference import reference
+    ref = reference(root)
+    images = step_images(site_dir, [s['stem'] for s in ref['steps'].values()])
+    for s in ref['steps'].values():
+        if s['stem'] in images:
+            s['image'] = images[s['stem']]
+    return json.dumps(ref, separators=(',', ':'), sort_keys=True, ensure_ascii=False).encode()
+
+
+def build(root=REPO, examples=(), site_dir=None):
+    """{file name: bytes} for every file the editor needs, manifest.json
+    included; `site_dir` is the built site, for the ladder's pictures."""
     from blockrender.export import viewer_looks
     files = bundle_files(root, [parse_example(e)[0] for e in examples])
     out = {}
@@ -162,22 +206,26 @@ def build(root=REPO, examples=()):
     png = base64.b64decode(atlas.pop('png'))
     looks['atlas'] = atlas                                   # cols and rows; the page adds the image's URL
     looks_json = json.dumps(looks, separators=(',', ':'), sort_keys=True).encode()
+    ref_json = reference_json(root, site_dir)
     names = {'bundle': _hashed('blockrender', '.zip', zipped), 'looks': _hashed('looks', '.json', looks_json),
-             'atlas': _hashed('atlas', '.png', png), 'viewer': 'viewer.html'}
+             'atlas': _hashed('atlas', '.png', png), 'viewer': 'viewer.html',
+             'reference': _hashed('reference', '.json', ref_json)}
     out[names['bundle']], out[names['looks']], out[names['atlas']] = zipped, looks_json, png
+    out[names['reference']] = ref_json
     with open(os.path.join(root, 'blockrender', 'viewer.html'), encoding='utf-8') as f:
-        out['viewer.html'] = f.read().replace('__TITLE__', 'Mason live view').encode()
+        out['viewer.html'] = f.read().replace('__TITLE__', 'Mason live view').replace(
+            '</head>', VIEWER_PIP + '</head>', 1).encode()
     texts = themes_of(files)
     manifest = {**names, 'examples': examples_of(root, examples), 'themes': list(texts), 'theme_texts': texts}
     out['manifest.json'] = json.dumps(manifest, indent=1, sort_keys=True).encode()
     return out
 
 
-def write(out_dir, root=REPO, examples=()):
+def write(out_dir, root=REPO, examples=(), site_dir=None):
     """Write build()'s files into `out_dir` -> their paths."""
     os.makedirs(out_dir, exist_ok=True)
     paths = []
-    for name, data in build(root, examples).items():
+    for name, data in build(root, examples, site_dir).items():
         p = os.path.join(out_dir, name)
         with open(p, 'wb') as f:
             f.write(data)
@@ -192,8 +240,10 @@ def main(argv=None):
     ap.add_argument('--root', default=REPO, help='repository root (holds blockrender/ and scenes/)')
     ap.add_argument('--example', action='append', default=[], metavar='PATH[=LABEL]',
                     help='an example building, relative to the root (repeatable)')
+    ap.add_argument('--site', help="the built site, whose ladder pictures the Reference pane shows "
+                                   "(the site build passes its own)")
     a = ap.parse_args(argv)
-    for p in write(a.out, a.root, a.example):
+    for p in write(a.out, a.root, a.example, a.site):
         print(p)
     return 0
 

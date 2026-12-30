@@ -50,7 +50,7 @@ class TestBuild(unittest.TestCase):
 
     def test_manifest_names_every_file(self):
         m = self.manifest
-        for k in ('bundle', 'looks', 'atlas', 'viewer'):
+        for k in ('bundle', 'looks', 'atlas', 'viewer', 'reference'):
             self.assertIn(m[k], self.files)
         self.assertEqual([e['label'] for e in m['examples']], ['Step 7', 'Bakery'])
         first = m['examples'][0]
@@ -86,6 +86,26 @@ class TestBuild(unittest.TestCase):
         html = self.files['viewer.html'].decode()
         self.assertIn('const D = /*__DATA__*/null;', html)
         self.assertIn('window.viewer = { load,', html)
+
+    def test_viewer_hides_its_panel_in_the_picture_in_picture(self):
+        html = self.files['viewer.html'].decode()
+        self.assertIn(site_live.VIEWER_PIP + '</head>', html)
+
+    def test_reference_is_masons_with_no_pictures_when_the_site_has_none(self):
+        from blockrender.mason.reference import reference
+        ref = json.loads(self.files[self.manifest['reference']])
+        self.assertEqual(ref, json.loads(json.dumps(reference(REPO))))
+        self.assertFalse([s for s in ref['steps'].values() if 'image' in s])     # no site given: no renders
+
+    def test_reference_points_at_the_ladder_pictures_the_site_has(self):
+        with tempfile.TemporaryDirectory() as site:
+            pics = os.path.join(site, 'styles', 'examples', 'some-page')
+            os.makedirs(pics)
+            for name in ('mason_step39_dormers_iso.png', 'mason_step39_dormers_front.png', 'other_iso.png'):
+                open(os.path.join(pics, name), 'wb').close()
+            ref = json.loads(site_live.reference_json(REPO, site))
+        with_image = {n: s['image'] for n, s in ref['steps'].items() if 'image' in s}
+        self.assertEqual(with_image, {'39': '../../styles/examples/some-page/mason_step39_dormers_iso.png'})
 
     def test_looks_have_no_png(self):
         looks = json.loads(self.files[self.manifest['looks']])
@@ -148,6 +168,13 @@ class TestGlue(unittest.TestCase):
         r = subprocess.run([sys.executable, '-c', script], capture_output=True, text=True, cwd=self.root)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout.strip().splitlines()[-1])
+
+    def test_as_mapping(self):
+        out = self.run_glue('''
+            print(json.dumps([L.as_mapping('roof', 'gable, oak'), L.as_mapping('porch', 'front, 3 deep'),
+                              L.as_mapping('dormers', '2 at the front'), L.as_mapping('roof', 'pointy, glass')]))
+        ''')
+        self.assertEqual(out, ['{style: gable, block: oak}', '{wall: front, deep: 3}', '', ''])
 
     def test_build_check_and_theme(self):
         roof = next(i for i, r in enumerate(self.house.splitlines(), 1) if 'style: gable' in r)

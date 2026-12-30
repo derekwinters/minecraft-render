@@ -13,14 +13,26 @@ and every example is shown in it. A moment after you stop typing, Mason checks t
 the editor; when the check passes, the 3D view shows the building, with
 the camera left where you put it. **Theme** builds it in another look,
 and the **Theme** tab lets you edit that theme too; **Render now** draws
-the full house-style picture. It all runs in your
+the full house-style picture. The **Reference** beside the editor says
+what the key under the cursor means, with its choices to tap, an example
+to insert and the steps of the [Mason ladder](../styles/examples/index.md) that add it. It all runs in your
 browser (the first visit downloads Python, about 13 MB), and nothing you
-type leaves the page; see [How it works](#how-it-works).
+type leaves the page; see [How it works](#how-it-works). **Save** keeps
+your design in this browser, and **My designs** (the folder button) lists
+what you have saved; see [Saving your designs](#saving-your-designs).
 
 <div class="ml-app" id="ml-app">
   <div class="ml-bar">
-    <label>Example <select id="ml-example"></select></label>
-    <label>Theme <select id="ml-theme" title="Build in another theme without changing the text"><option value="">As the file says</option></select></label>
+    <label><span class="ml-lab">Example</span> <select id="ml-example"></select></label>
+    <label><span class="ml-lab">Theme</span> <select id="ml-theme" title="Build in another theme without changing the text"><option value="">As the file says</option></select></label>
+    <span class="ml-switch" role="group" aria-label="Show">
+      <button type="button" data-mode="edit">Edit</button><button type="button" data-mode="view">3D</button><button type="button" data-mode="docs">Docs</button>
+    </span>
+    <button id="ml-split" class="ml-small ml-touch-only" type="button" title="Edit and 3D side by side">Split</button>
+    <button id="ml-designs" class="ml-small ml-designs" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="ml-dpanel"><span class="ml-dname">Designs</span><span class="ml-dirty" hidden aria-label="unsaved changes">●</span></button>
+    <button id="ml-save" class="ml-small" type="button" title="Save this design in this browser (Ctrl+S)">Save</button>
+    <span class="ml-fill"></span>
+    <button id="ml-ref-toggle" class="ml-small" type="button" title="Show or hide the Reference">Reference</button>
     <button id="ml-render" class="md-button md-button--primary" type="button" disabled>Render now</button>
   </div>
   <div class="ml-main">
@@ -35,14 +47,29 @@ type leaves the page; see [How it works](#how-it-works).
       </div>
       <div id="ml-editor" class="ml-editor"></div>
       <div id="ml-theme-editor" class="ml-editor" hidden></div>
+      <div class="ml-keybar" role="toolbar" aria-label="Keys"></div>
       <p id="ml-plain" class="ml-note" hidden>The code editor could not be loaded, so this is a plain text box: mistakes are listed below but not underlined.</p>
       <p id="ml-problems-head" class="ml-problems-head">Problems</p>
       <ul id="ml-problems" class="ml-problems"></ul>
     </div>
     <div class="ml-right">
       <iframe id="ml-view" class="ml-view" title="3D view of the building"></iframe>
+      <button class="ml-pip-open" type="button"><span>3D · tap to open</span></button>
     </div>
+    <aside id="ml-ref" class="ml-ref" aria-label="Reference">
+      <div class="ml-ref-head">
+        <button class="ml-ref-grab" type="button" title="Open or fold the Reference" aria-label="Open or fold the Reference"></button>
+        <span class="ml-ref-name"></span>
+        <input class="ml-ref-search" type="search" list="ml-ref-words" placeholder="Look up a word" aria-label="Look up a word" autocapitalize="off" autocomplete="off">
+        <datalist id="ml-ref-words"></datalist>
+        <button class="ml-ref-pin ml-small" type="button" aria-pressed="false" title="Keep this word, wherever the cursor goes">Pin</button>
+        <button class="ml-ref-close ml-small" type="button" title="Close the Reference" aria-label="Close the Reference">✕</button>
+      </div>
+      <div class="ml-ref-body"><p class="ml-ref-empty">Loading the reference…</p></div>
+    </aside>
   </div>
+  <div id="ml-dpanel" class="ml-dpanel" role="dialog" aria-label="My designs" hidden></div>
+  <div id="ml-toast" class="ml-toast" role="status" aria-live="polite" hidden></div>
   <p id="ml-status" class="ml-status" role="status" aria-live="polite">This editor needs JavaScript.</p>
   <div id="ml-picture" class="ml-picture">
     <p id="ml-render-status" class="ml-note"></p>
@@ -50,6 +77,37 @@ type leaves the page; see [How it works](#how-it-works).
   </div>
 </div>
 <script src="LIVE_BASE/boot.js"></script>
+
+## The Reference
+
+Put the cursor on a key, such as `roof:`, and the Reference shows what
+Mason's [language reference](../tools/mason.md#words) says about it: the
+first sentences (**More** for the rest), the keys it takes in YAML, an
+example, and the steps of the ladder that add it, with their pictures.
+On a key with a set of choices (`style:` under a roof) the choices are
+buttons: tap one and the line changes and builds, as if you had typed
+it. **Insert** adds the example to the building the cursor is in, or
+**Replace my line** puts it in place of the one you have. **Pin** keeps
+the word shown wherever the cursor goes, and the search box looks up any
+word, or another name for one (`porch` is `patio`). Everything in it
+comes from Mason's own reference (`python -m blockrender.mason
+reference`), so it says only what the language reference says.
+
+## On a tablet
+
+On a touch screen the page switches to a touch layout: **Edit**, **3D**
+and **Docs** show one pane at a time and **Split** the editor and the 3D
+view together; the text and the buttons are larger, and a row of keys
+under the editor gives what an on-screen keyboard hides (indent and
+outdent, `- `, `:`, `{ }`, `[ ]`, `,`, `#`, undo, redo, and **Check
+now**). A mistake is shown under its line, and when Mason has a guess
+("Did you mean 'gable'?") a **Fix** button puts it in. The Reference is a
+sheet at the bottom: tap its handle to read it all. The 3D view shrinks
+to the space above the sheet, so the whole building stays in sight, and
+grows back when the sheet folds or closes. In
+portrait the 3D view is a small picture at the top right; tap it to see
+the building full screen. **My designs** opens as a panel over the
+panes, with big buttons.
 
 ## Editing a theme
 
@@ -68,7 +126,47 @@ shows best on a building that leaves the blocks to it, such as the
 listed with the theme's name; Mason reads a theme one line at a time and
 stops at its first mistake, so only that one is shown until it is
 fixed. **Download** saves the tab you are on as a file
-(`<name>.mason.yaml` or `<name>.theme`); nothing is kept anywhere else.
+(`<name>.mason.yaml` or `<name>.theme`).
+
+## Saving your designs
+
+**Save** keeps the design you are working on in this browser: the
+building, the theme picked in **Theme**, and the Theme tab's text if you
+edited it. The first time, it asks for a name. The folder button shows
+the design's name, with a dot while it has changes that aren't saved;
+**Save** (or Ctrl+S) saves them. The button opens **My designs**:
+
+- **This design**: its name (change it and **Save** to rename it),
+  **Save**, **Save as new** (keeps the saved one as it is), and **Start
+  again from the example**.
+- **Saved in this browser**: each design with a small picture of its 3D
+  view and when it last changed, and **Open**, **Rename**, **Duplicate**
+  and **Delete**. **Delete** deletes at once and offers **Undo** for a
+  few seconds.
+- **Import a file**: a building (`.mason.yaml`) opens as a new, unsaved
+  design; a theme (`.theme`) goes into the Theme tab. **Export** saves
+  the design as files: the building, and its theme when edited.
+- **Copy share link**: a link that holds the whole design, packed into
+  the part after `#`, which the browser never sends to the site. Whoever
+  opens it gets the design as an unsaved copy; their own saved designs
+  are not touched. The panel says how long the link is and warns when it
+  is long enough that some apps may cut it.
+- **Back up all designs** downloads one file with every saved design;
+  **Restore from backup** adds the designs in such a file to the ones
+  here (a design already here is skipped, and a name already taken gets
+  a number), on this device or another.
+
+The page also keeps a copy of what you are typing, so a reload or a
+closed tab loses nothing: the next visit opens it again and says so,
+with a button to start from the example instead. Opening another design,
+an example or a share link while you have unsaved changes puts them
+aside, with a button to bring them back.
+
+Designs stay in this browser, on this device. Nothing is uploaded, and
+clearing the site's data (or the browser's history and data) removes
+them, so back up the ones you want to keep. In a private window, or
+when the browser blocks site data, nothing can be saved; the page says
+so, and **Export** still saves a design as files.
 
 ## How it works
 
@@ -84,6 +182,7 @@ Checking and compiling a building usually takes a few milliseconds; the
 picture takes several seconds, which is why it waits for the button, and
 its first use also downloads numpy and Pillow, a few MB more.
 
-To keep a building, download it or copy the text into a `.mason.yaml` file;
-the [language reference](../tools/mason.md) lists every word. The details
+To keep a building, save it (see [Saving your designs](#saving-your-designs)),
+or download it or copy the text into a `.mason.yaml` file; the
+[language reference](../tools/mason.md) lists every word. The details
 are in [Site pages](../tools/site-pages.md#the-live-mason-editor).

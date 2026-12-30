@@ -21,7 +21,8 @@
   to mason/live/ (with or without `use_directory_urls`); after the build,
   blockrender.tools.site_live writes the editor's bundle, viewer data and
   manifest into <site>/mason/live/, with the examples mkdocs.yml lists
-  under `extra: mason_live: examples` (docs/tools/site-pages.md, "The live
+  under `extra: mason_live: examples`, and Mason's reference with the
+  ladder pictures the built site has (docs/tools/site-pages.md, "The live
   Mason editor").
 """
 import logging
@@ -88,7 +89,7 @@ def live_base(url):
 def on_post_build(config):
     out = config['site_dir']
     live = (config.get('extra') or {}).get('mason_live') or {}
-    site_live.write(os.path.join(out, site_live.OUT_DIR), REPO, live.get('examples', ()))
+    site_live.write(os.path.join(out, site_live.OUT_DIR), REPO, live.get('examples', ()), out)
     directory_urls = config.get('use_directory_urls', True)
     root, _ = site.resolve_inputs()
     this_repo = os.path.realpath(root) == os.path.realpath(REPO)

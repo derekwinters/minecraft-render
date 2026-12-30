@@ -12,6 +12,17 @@
 // viewer (blockrender/viewer.html, in the frame), keeping the camera where it
 // was. The theme picker builds again in another theme. "Render now" draws the
 // house-style picture in a second worker, so the live view never waits for it.
+//
+// Each problem is also shown under its line, with a Fix button when Mason
+// guessed ("Did you mean 'gable'?"). The Reference pane (reference.js) says what
+// the key under the cursor means; its buttons edit the text here. layout.js
+// lays the page out for a mouse or a touch screen. designs.js keeps the
+// visitor's designs in this browser (My designs, the working copy, files and
+// share links).
+
+import { Reference, makePane, pathAt, entryOf, findKey, flowParts, flowSet, parseLine, valueOf } from './reference.js';
+import { setupLayout } from './layout.js';
+import { setupDesigns } from './designs.js';
 
 const CFG = window.MASON_LIVE;
 const DEBOUNCE_MS = 300;
@@ -54,16 +65,62 @@ function masonLanguage(StreamLanguage) {
   });
 }
 
-// kind 'yaml': a building (CodeMirror's YAML language); 'theme': a .theme file, Mason lines
-async function codeMirrorEditor(parent, text, onChange, kind) {
-  const [{ EditorView, basicSetup }, { StreamLanguage }, lint, { yaml }] = await Promise.all([
-    import('codemirror'), import('@codemirror/language'), import('@codemirror/lint'), import('@codemirror/lang-yaml')]);
+// kind 'yaml': a building (CodeMirror's YAML language); 'theme': a .theme file, Mason lines.
+// hooks: {onCursor(), fixOf(problem, lineText) -> {at, len, text} | null, onFix()}
+async function codeMirrorEditor(parent, text, onChange, kind, hooks = {}) {
+  const [{ EditorView, basicSetup }, { StreamLanguage }, lint, { yaml }, view6, state6, commands] = await Promise.all([
+    import('codemirror'), import('@codemirror/language'), import('@codemirror/lint'), import('@codemirror/lang-yaml'),
+    import('@codemirror/view'), import('@codemirror/state'), import('@codemirror/commands')]);
+  const { Decoration, WidgetType } = view6;
+  const { StateField, StateEffect } = state6;
+
+  // each problem under its line, with a one-tap fix when Mason's message says "Did you mean 'x'?"
+  const setInline = StateEffect.define();
+  class ProblemWidget extends WidgetType {
+    constructor(p, fix) { super(); this.p = p; this.fix = fix; }
+    eq(o) { return o.p.msg === this.p.msg && o.p.line === this.p.line; }
+    toDOM() {
+      const d = document.createElement('div');
+      d.className = 'ml-inline';
+      d.append(document.createTextNode(`line ${this.p.line}: ${this.p.msg.replace(/ Did you mean '[^']+'\?.*$/s, '')}`));
+      if (this.fix) {
+        d.append(document.createTextNode(` Did you mean '${this.fix.text}'? `));
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'ml-fix'; b.textContent = `Fix: ${this.fix.text}`;
+        b.onmousedown = e => e.preventDefault();
+        b.onclick = () => applyFix(this.p.line, this.fix);
+        d.append(b);
+      }
+      return d;
+    }
+    ignoreEvent() { return true; }
+  }
+  const inlineField = StateField.define({
+    create: () => Decoration.none,
+    update(deco, tr) {
+      deco = deco.map(tr.changes);
+      for (const e of tr.effects) if (e.is(setInline)) deco = e.value;
+      return deco;
+    },
+    provide: f => EditorView.decorations.from(f),
+  });
+
   const view = new EditorView({
     doc: text, parent,
     extensions: [basicSetup, kind === 'yaml' ? yaml() : masonLanguage(StreamLanguage), lint.lintGutter(), EditorView.lineWrapping,
-                 EditorView.updateListener.of(u => { if (u.docChanged) onChange(); })],
+                 inlineField,
+                 EditorView.updateListener.of(u => {
+                   if (u.docChanged) onChange();
+                   if ((u.selectionSet || u.docChanged) && hooks.onCursor) hooks.onCursor();
+                 })],
   });
-  return {
+  function applyFix(n, fix) {
+    const line = view.state.doc.line(n);
+    view.dispatch({ changes: { from: line.from + fix.at, to: line.from + fix.at + fix.len, insert: fix.text },
+                    selection: { anchor: line.from + fix.at + fix.text.length } });
+    if (hooks.onFix) hooks.onFix();
+  }
+  const ed = {
     kind: 'codemirror',
     get: () => view.state.doc.toString(),
     set: t => view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: t } }),
@@ -75,33 +132,128 @@ async function codeMirrorEditor(parent, text, onChange, kind) {
         return { from, to: Math.max(line.to, from), severity: 'error', message: p.msg };
       });
       view.dispatch(lint.setDiagnostics(view.state, diags));
+      const seen = new Set(), widgets = [];
+      for (const p of list) {
+        if (!p.line || seen.has(p.line) || p.line > doc.lines) continue;
+        seen.add(p.line);
+        const line = doc.line(p.line);
+        const fix = hooks.fixOf ? hooks.fixOf(p, line.text) : null;
+        widgets.push(Decoration.widget({ widget: new ProblemWidget(p, fix), block: true, side: 1 }).range(line.to));
+      }
+      view.dispatch({ effects: setInline.of(Decoration.set(widgets, true)) });
     },
     goTo(n) {
       const line = view.state.doc.line(Math.min(Math.max(1, n), view.state.doc.lines));
       view.dispatch({ selection: { anchor: line.from, head: line.to }, scrollIntoView: true });
       view.focus();
     },
+    // the cursor: {line (from 1), col (from 0)}
+    cursor() {
+      const h = view.state.selection.main.head, line = view.state.doc.lineAt(h);
+      return { line: line.number, col: h - line.from };
+    },
+    // lines a..b (from 1, inclusive; b = a - 1 inserts before a) -> rows, selected
+    replaceLines(a, b, rows) {
+      const doc = view.state.doc;
+      const insert = rows.join('\n');
+      let from, to, text;
+      if (a > doc.lines) { from = to = doc.length; text = '\n' + insert; }
+      else if (b < a) { from = to = doc.line(a).from; text = insert + '\n'; }
+      else { from = doc.line(a).from; to = doc.line(b).to; text = insert; }
+      const start = from + (text.startsWith('\n') ? 1 : 0);
+      view.dispatch({ changes: { from, to, insert: text }, selection: { anchor: start, head: start + insert.length },
+                      scrollIntoView: true });
+    },
+    insert(t, back = 0) {
+      const r = view.state.selection.main;
+      view.dispatch({ changes: { from: r.from, to: r.to, insert: t }, selection: { anchor: r.from + t.length - back },
+                      scrollIntoView: true });
+    },
+    command(name) {
+      const c = { indent: commands.indentMore, outdent: commands.indentLess, undo: commands.undo, redo: commands.redo,
+                  left: commands.cursorCharLeft, right: commands.cursorCharRight }[name];
+      if (c) c(view);
+    },
+    focus: () => view.focus(),
+    hasFocus: () => view.hasFocus,
+    applyFix,
     view,
   };
+  return ed;
 }
 
-function textareaEditor(parent, text, onChange) {
+function textareaEditor(parent, text, onChange, hooks = {}) {
   const ta = document.createElement('textarea');
   ta.className = 'ml-textarea'; ta.spellcheck = false; ta.value = text;
   ta.setAttribute('aria-label', 'Mason text');
-  ta.addEventListener('input', onChange);
+  ta.setAttribute('autocapitalize', 'off'); ta.setAttribute('autocomplete', 'off');
+  ta.addEventListener('input', () => { onChange(); if (hooks.onCursor) hooks.onCursor(); });
+  for (const ev of ['click', 'keyup', 'select']) ta.addEventListener(ev, () => hooks.onCursor && hooks.onCursor());
   parent.appendChild(ta);
-  return {
+  const rowsStart = n => { const rows = ta.value.split('\n'); let at = 0; for (let i = 0; i < Math.min(n - 1, rows.length); i++) at += rows[i].length + 1; return at; };
+  const ed = {
     kind: 'textarea',
     get: () => ta.value,
     set: t => { ta.value = t; onChange(); },
     problems(list) { ta.classList.toggle('ml-bad', list.length > 0); },
     goTo(n) {
-      const rows = ta.value.split('\n'); let at = 0;
-      for (let i = 0; i < Math.min(n - 1, rows.length); i++) at += rows[i].length + 1;
-      ta.focus(); ta.setSelectionRange(at, at + (rows[n - 1] || '').length);
+      const at = rowsStart(n);
+      ta.focus(); ta.setSelectionRange(at, at + (ta.value.split('\n')[n - 1] || '').length);
+    },
+    cursor() {
+      const before = ta.value.slice(0, ta.selectionStart).split('\n');
+      return { line: before.length, col: before[before.length - 1].length };
+    },
+    replaceLines(a, b, rows) {
+      const all = ta.value.split('\n');
+      const at = Math.min(a - 1, all.length);
+      all.splice(at, Math.max(0, b - a + 1), ...rows);
+      ta.value = all.join('\n');
+      const start = rowsStart(at + 1);
+      ta.focus(); ta.setSelectionRange(start, start + rows.join('\n').length);
+      onChange();
+    },
+    insert(t, back = 0) {
+      ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, 'end');
+      ta.selectionStart = ta.selectionEnd = ta.selectionEnd - back;
+      ta.focus(); onChange();
+    },
+    command(name) {
+      if (name === 'undo' || name === 'redo') { ta.focus(); document.execCommand(name); return; }
+      if (name === 'left' || name === 'right') {
+        const p = Math.max(0, ta.selectionStart + (name === 'left' ? -1 : 1));
+        ta.setSelectionRange(p, p); return;
+      }
+      const c = ed.cursor(), start = rowsStart(c.line);
+      if (name === 'indent') { ta.setRangeText('  ', start, start, 'end'); }
+      else if (name === 'outdent' && ta.value.startsWith('  ', start)) { ta.setRangeText('', start, start + 2, 'end'); }
+      onChange();
+    },
+    focus: () => ta.focus(),
+    hasFocus: () => document.activeElement === ta,
+    applyFix(n, fix) {
+      const start = rowsStart(n) + fix.at;
+      ta.setRangeText(fix.text, start, start + fix.len, 'end'); onChange();
+      if (hooks.onFix) hooks.onFix();
     },
   };
+  return ed;
+}
+
+// A one-tap fix for a problem whose message says "Did you mean 'x'?": the quoted
+// word just before it ('gabel' in "'gabel' is not a roof style. Did you mean
+// 'gable'?") is replaced by x, where the problem's column puts it on its line,
+// else where it first appears there. -> {at, len, text} or null.
+export function fixOf(p, lineText) {
+  const m = /Did you mean '([^']+)'\?/.exec(p.msg || '');
+  if (!m) return null;
+  const quoted = [...p.msg.slice(0, m.index).matchAll(/'([^']+)'/g)].map(q => q[1]).filter(q => !q.endsWith(':'));
+  const wrong = quoted.pop();
+  if (!wrong) return null;
+  const low = lineText.toLowerCase();
+  let at = p.col && low.startsWith(wrong.toLowerCase(), p.col - 1) ? p.col - 1 : low.indexOf(wrong.toLowerCase());
+  if (at < 0) return null;
+  return { at, len: wrong.length, text: m[1] };
 }
 
 // ------------------------------------------------------------ the page
@@ -124,29 +276,59 @@ async function main() {
   const th = $('ml-theme');
   manifest.themes.forEach(t => th.add(new Option(t, t)));
 
-  const changed = () => { S.edited = performance.now(); schedule(DEBOUNCE_MS); };
+  let designs = null;                             // designs.js, once the editors are up
+  const changed = () => { S.edited = performance.now(); schedule(DEBOUNCE_MS); if (designs) designs.changed(); };
   const themeChanged = () => {
     if (T.loading) return;
     T.edited = te.get() !== T.original;
     themeLabel();
     changed();
   };
+  // the Reference pane follows the building editor's cursor (reference.js)
+  let pane = null, cursorTimer = 0, layout = null, quietUntil = 0;
+  const follow = () => {
+    if (performance.now() < quietUntil) return;   // an edit the pane made: it stays on its word
+    cancelAnimationFrame(cursorTimer);
+    cursorTimer = requestAnimationFrame(() => {
+      if (!pane || !ed || S.tab !== 'building') return;
+      const c = ed.cursor();
+      const at = pane.ref.at(pathAt(ed.get().split('\n'), c.line - 1, c.col));
+      if (at) pane.follow(at);
+    });
+  };
+  const fixed = () => { S.edited = performance.now(); schedule(0); };
+  const edHooks = { onCursor: follow, fixOf, onFix: fixed };
+  const teHooks = { fixOf, onFix: fixed };
   const first = manifest.examples[0] || { file: '', label: 'building', text: 'box: 7 wide, 5 deep, 4 tall\n', themes: {} };
   let ed = null, te = null;
   if (CFG.codemirror) {
     try {
-      ed = await codeMirrorEditor($('ml-editor'), first.text, changed, 'yaml');
-      te = await codeMirrorEditor($('ml-theme-editor'), '', themeChanged, 'theme');
+      ed = await codeMirrorEditor($('ml-editor'), first.text, changed, 'yaml', edHooks);
+      te = await codeMirrorEditor($('ml-theme-editor'), '', themeChanged, 'theme', teHooks);
     } catch (e) { console.warn('CodeMirror did not load; using a plain text box.', e); ed = null; }
   }
   if (!ed) {
     $('ml-editor').innerHTML = $('ml-theme-editor').innerHTML = '';
-    ed = textareaEditor($('ml-editor'), first.text, changed);
-    te = textareaEditor($('ml-theme-editor'), '', themeChanged);
+    ed = textareaEditor($('ml-editor'), first.text, changed, edHooks);
+    te = textareaEditor($('ml-theme-editor'), '', themeChanged, teHooks);
     $('ml-plain').hidden = false;
   }
   stats.editor = ed.kind;
   const editors = { building: ed, theme: te };
+  stats.text = tab => editors[tab || 'building'].get();     // for tests: the text in a tab
+  const active = () => editors[S.tab];
+  layout = setupLayout({ app: $('ml-app'), editor: active, check: () => { S.edited = performance.now(); schedule(0); },
+                         refresh: () => { for (const e of Object.values(editors)) if (e.view) e.view.requestMeasure(); } });
+  stats.layout = layout.state;
+  const refReady = fetch(url(manifest.reference)).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+    .then(data => {
+      const ref = new Reference(data);
+      pane = makePane($('ml-ref'), ref, paneHooks());
+      pane.ref = ref;
+      stats.reference = Object.keys(data.words).length;
+      pane.show('', '');
+      follow();
+    }).catch(e => { $('ml-ref').querySelector('.ml-ref-body').textContent = 'The reference could not be loaded: ' + e.message; });
 
   // ---- tabs
   function showTab(tab) {
@@ -161,6 +343,7 @@ async function main() {
     $('ml-download').textContent = tab === 'theme' ? 'Download .theme' : 'Download';
     const e = editors[tab];
     if (e.view) e.view.requestMeasure();
+    if (typeof follow === 'function') follow();
   }
   $('ml-tab-building').onclick = () => showTab('building');
   $('ml-tab-theme').onclick = () => showTab('theme');
@@ -180,7 +363,16 @@ async function main() {
     T.missing = text === undefined;
     themeLabel();
   }
-  $('ml-theme-reset').onclick = () => { loadTheme(T.name); S.edited = performance.now(); schedule(0); };
+  // an edited theme's text, put back (a saved design, a .theme file)
+  function setThemeText(name, text) {
+    T.name = name || 'theme';
+    const orig = themeText(T.name);
+    T.original = orig ?? ''; T.missing = false;
+    T.loading = true; te.set(text); T.loading = false;
+    T.edited = text !== T.original;
+    themeLabel();
+  }
+  $('ml-theme-reset').onclick = () => { loadTheme(T.name); S.edited = performance.now(); schedule(0); if (designs) designs.changed(); };
 
   // ---- downloads: nothing is kept on a server; this saves the text as a file
   $('ml-download').onclick = () => {
@@ -195,31 +387,144 @@ async function main() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
 
-  function pick(e) {
-    S.example = e; S.file = e.file; S.title = e.label;
-    ed.set(e.text);
-    S.edited = performance.now();
-    schedule(0);
+  let send = null;                                // the live worker, once the viewer is up
+  // ---- the Reference pane's edits: as typing would, so they are checked and built the same way
+  function docUrl() {
+    const a = document.querySelector('.md-content a[href*="tools/mason"]');
+    return a ? a.getAttribute('href').split('#')[0] : '../../tools/mason/';
   }
-  ex.onchange = () => pick(manifest.examples[+ex.value]);
+  function wordAt(word, scope) {
+    const lines = ed.get().split('\n'), c = ed.cursor();
+    const entry = entryOf(lines, c.line - 1, scope);
+    const e = pane.ref.words[word];
+    const names = [word, ...(e.aliases || [])];
+    return { lines, entry, at: findKey(lines, entry, names) };
+  }
+  function paneHooks() {
+    return {
+      docUrl,
+      url: f => url(f),
+      has: word => !!wordAt(word, pane.ref.words[word].scope).at,
+      valueOf(word, key, choices) {
+        const { lines, at } = wordAt(word, pane.ref.words[word].scope);
+        return at ? valueOf(lines, at, key, choices) : '';
+      },
+      async setKey(word, key, value) {
+        quietUntil = performance.now() + 500;
+        const scope = pane.ref.words[word].scope;
+        const { lines, entry, at } = wordAt(word, scope);
+        const pad = ' '.repeat(entry.indent);
+        if (!at) {                                    // no such line yet: add it
+          insertRows(lines, entry, [`${pad}${word}: {${key}: ${value}}`]);
+          return true;
+        }
+        const p = at.p, v = p.value.trim();
+        const line = lines[at.line];
+        if (!v) {                                     // a mapping on the lines under it
+          for (let k = at.line + 1; k <= at.end; k++) {
+            const q = parseLine(lines[k]);
+            if (q.key === key && q.indent > p.indent) { ed.replaceLines(k + 1, k + 1, [`${' '.repeat(q.indent)}${key}: ${value}${q.comment}`]); return true; }
+          }
+          const child = at.end > at.line ? parseLine(lines[at.line + 1]).indent : p.indent + 2;
+          ed.replaceLines(at.end + 2, at.end + 1, [`${' '.repeat(child)}${key}: ${value}`]);
+          return true;
+        }
+        let map = flowParts(v) ? v : '';
+        if (!map) {                                   // a Mason line: its keys, from Mason itself
+          if (!S.ready) { status('Python is still starting; try again in a moment.', 'busy'); return false; }
+          const r = await send({ type: 'mapping', word, text: v });
+          map = r.ok ? r.text : '';
+          if (!map) { status(`This ${word} line doesn't split into keys; change it as text.`, 'error'); return false; }
+        }
+        ed.replaceLines(at.line + 1, at.line + 1, [line.slice(0, p.at) + flowSet(map, key, value) + p.comment]);
+        return true;
+      },
+      async insertExample(word) {
+        quietUntil = performance.now() + 500;
+        const e = pane.ref.words[word];
+        const { lines, entry, at } = wordAt(word, e.scope);
+        const pad = ' '.repeat(entry.indent);
+        const rows = e.example.yaml.split('\n').map(r => pad + r);
+        if (at) ed.replaceLines(at.line + 1, at.end + 1, rows);
+        else insertRows(lines, entry, rows);
+      },
+      opened: () => layout.showDocs(),
+    };
+  }
+  // new rows at the end of an entry (a building's, or the top of the file, before 'buildings:')
+  function insertRows(lines, entry, rows) {
+    if (entry.empty) { ed.replaceLines(entry.buildings + 2, entry.buildings + 1, ['  - name: house', ...rows]); return; }
+    let end = entry.end;
+    while (end >= entry.start && (!lines[end].trim() || entry.top && lines[end].trim().startsWith('#') && end === entry.end)) end--;
+    if (entry.top && end < entry.start) {                 // only notes: after them
+      end = -1;
+      while (end + 1 < lines.length && lines[end + 1].trim().startsWith('#')) end++;
+    }
+    ed.replaceLines(end + 2, end + 1, rows);
+  }
+
+  // ---- what is being edited, as one design (designs.js saves and opens these)
+  const exampleContent = e => ({ building: e.text, file: e.file, title: e.label, theme: '', themeName: '', themeText: null });
+  const page = {
+    get: () => ({ building: ed.get(), file: S.file, title: S.title, theme: S.theme, themeName: T.name,
+                  themeText: T.edited && !T.missing ? te.get() : null }),
+    put(c) {
+      S.file = c.file || ''; S.title = c.title || 'building';
+      const i = S.file ? manifest.examples.findIndex(e => e.file === S.file) : -1;
+      S.example = i >= 0 ? manifest.examples[i] : null;
+      if (i < 0 && !ex.querySelector('option[value=""]')) ex.add(new Option('Your own building', ''));
+      ex.value = i >= 0 ? String(i) : '';         // a building of the visitor's own: no example's name
+      S.theme = manifest.themes.includes(c.theme) ? c.theme : '';
+      th.value = S.theme;
+      ed.set(c.building);
+      if (c.themeText != null) setThemeText(c.themeName, c.themeText);
+      else if (S.theme) loadTheme(S.theme);
+      else { const n = c.themeName || T.name; if (n) loadTheme(n); else T.edited = false; }
+      themeLabel();
+      S.edited = performance.now(); schedule(0);
+    },
+    // a small picture of the 3D view for the list (the viewer keeps its drawing buffer)
+    thumb() {
+      try {
+        const cv = frame.contentDocument.getElementById('gl');
+        if (!cv || !cv.width || !cv.height || !stats.builds) return null;
+        const W = 160, H = 120, t = document.createElement('canvas');
+        t.width = W; t.height = H;
+        const g = t.getContext('2d');
+        g.fillStyle = '#ece9e2'; g.fillRect(0, 0, W, H);
+        const k = Math.min(W / cv.width, H / cv.height) * 1.15, w = cv.width * k, h = cv.height * k;
+        g.drawImage(cv, (W - w) / 2, (H - h) / 2, w, h);
+        return t.toDataURL('image/jpeg', 0.75);
+      } catch (e) { return null; }
+    },
+    example: () => ({ name: first.label, content: exampleContent(first) }),
+    showTab: tab => showTab(tab),
+  };
+  ex.onchange = () => { if (ex.value === '') return; const e = manifest.examples[+ex.value]; designs.open(exampleContent(e), { name: e.label }, ''); };
   th.onchange = () => {
     S.theme = th.value;
     if (th.value) loadTheme(th.value);
     else T.edited = false;                    // the file's own theme: loaded once it has built
     themeLabel();
     S.edited = performance.now(); schedule(0);
+    designs.changed();
   };
   // what to build with: the picked theme (or the one the file names), and its edited text when edited
   const themeArgs = () => T.edited && !T.missing ? { theme: T.name, themeText: te.get() } : { theme: S.theme, themeText: null };
 
-  // the viewer, in a frame so its page and the site's keep their own styles
+  // the viewer frame, before the first design is put in (its picture is the list's thumbnail)
   const frame = $('ml-view');
+  designs = setupDesigns($('ml-app'), page);
+  stats.designs = designs;
+  await designs.start();
+
+  // the viewer, in a frame so its page and the site's keep their own styles
   const viewerReady = new Promise(res => { frame.onload = res; });
   frame.src = url(manifest.viewer);
   await viewerReady;
 
   // the live worker
-  const send = startWorker();
+  send = startWorker();
   status('Starting Python (Pyodide ' + CFG.pyodideVersion + '): the first visit downloads about 13 MB…');
   const t0 = performance.now();
   const init = { type: 'init', pyodide: CFG.pyodide, bundle: url(manifest.bundle), looks: url(manifest.looks), atlas: url(manifest.atlas) };
@@ -227,7 +532,7 @@ async function main() {
   if (!r.ok) { status('Python could not start: ' + r.error, 'error'); return; }
   stats.boot = { ...r.ms, total: Math.round(performance.now() - t0) };
   S.ready = true;
-  pick(first);
+  S.edited = performance.now(); schedule(0);      // what designs.start() put in the editor
 
   function schedule(ms) {
     clearTimeout(S.timer);
@@ -256,6 +561,7 @@ async function main() {
     if (!S.theme && !T.edited && plainName !== T.name) loadTheme(plainName);
     res.data.atlas.url = url(manifest.atlas);
     frame.contentWindow.viewer.load(res.data);
+    layout.built();
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // drawn
     const total = Math.round(performance.now() - edited);
     stats.builds++;
@@ -283,6 +589,14 @@ async function main() {
       at.textContent = where + (p.line ? ', line ' + p.line : '');
       if (p.line && tab) at.onclick = () => { showTab(tab); editors[tab].goTo(p.line); };
       li.append(at, document.createTextNode(' ' + p.msg));
+      const ln = tab && p.line ? editors[tab].get().split('\n')[p.line - 1] : null;
+      const fix = ln != null ? fixOf(p, ln) : null;
+      if (fix) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'ml-fix'; b.textContent = `Fix: ${fix.text}`;
+        b.onclick = () => editors[tab].applyFix(p.line, fix);
+        li.append(' ', b);
+      }
       ul.appendChild(li);
     }
   }

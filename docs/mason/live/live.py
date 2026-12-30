@@ -144,6 +144,24 @@ def build(text, file='', theme='', title='building', theme_text=None):
     return json.dumps(out, separators=(',', ':'))
 
 
+def as_mapping(word, text):
+    """A word's value written as its Mason line ('gable, oak') -> the same
+    as a YAML mapping on one line ('{style: gable, block: oak}'), for the
+    Reference pane to set one key of it; '' when the line doesn't split
+    into the word's keys (yaml_parts.split), or a key holds a list of
+    mappings (no one line)."""
+    from blockrender.mason.yaml_form import _flow
+    from blockrender.mason.yaml_parts import split
+    from blockrender.mason.words import _known
+    try:
+        pairs = split(_known(word), text.strip())
+    except Exception:                                  # a reader that fell over: say no, never hang
+        return ''
+    if not pairs or any(isinstance(v, list) and v and isinstance(v[0], list) for _, v in pairs):
+        return ''
+    return _flow(dict(pairs))
+
+
 def render_png(text, file='', theme='', title='building', theme_text=None):
     """The house-style picture `python -m blockrender.mason render` draws
     (iso from the front left, no labels) -> PNG bytes. Needs numpy and
