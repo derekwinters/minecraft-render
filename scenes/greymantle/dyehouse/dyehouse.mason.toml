@@ -15,13 +15,18 @@ offset = [-18, 93, -2]
 folder = "dyehouse"
 ground = false
 note = """
-MODULE FRAME, NOT A WORLD SITE: the dye ward (Färgargården) has no site yet. X and Z count
-from the Dyehouse's north-west corner (10 x 12); the front door faces north (-Z). The cellar is
-the full chunks of plots (1, 1) and (2, 1), two standard vaults side by side; the box starts at
-the west chunk's corner, X -18, Z -2 from the house's corner. Y is world Y (walking level Y 93;
-the vault floor slab is the lowest row, Y 84). In the ward's design frame the house's corner is
-x 34, z 18: paste corner = that corner's world X - 18, Y 84, world Z - 2. Not exported
-(entities, place by hand): the 8 copper golems and the item frames."""
+MODULE FRAME, NOT THE WORLD: X and Z count from the Dyehouse's north-west corner (10 x 12) as
+the module is drawn; the front door faces north (-Z). The cellar is the full chunks of plots
+(1, 1) and (2, 1), two standard vaults side by side; the box starts at the west chunk's corner,
+X -18, Z -2 from the house's corner. Y is world Y (walking level Y 93; the vault floor slab is
+the lowest row, Y 84).
+IN FÄRGARGÅRDEN THE DYEHOUSE IS BUILT MIRRORED EAST-WEST: the dye ward stands west of ward 1
+(USER), so its frame is mirrored into the world, and this module with it. There the house
+stands at X 2596..2605, Z -206..-195, its module east wall on the WEST (the gate side), the
+banners on its east wall and north gable, the second vault under the yard to its east, and the
+two vaults' dig is X 2592..2623, Z -208..-193, Y 84..92. Build it from the dye ward's viewer and
+placement note (out/ward_dye/), not from these unmirrored files. Not exported (entities, place
+by hand): the 8 copper golems and the item frames."""
 
 [cuts.iso_front]
 labels = false

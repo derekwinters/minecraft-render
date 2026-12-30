@@ -1,19 +1,23 @@
-"""Färgargården, the whole dye ward, as 3D files: Litematica schematic, structure .nbt (in tiles),
-a self-contained HTML viewer and a placement note, plus two check renders.
+"""Färgargården, the whole dye ward, as 3D files placed at its world site: a self-contained HTML
+viewer, a placement note with the world coordinates to build by hand, and (for Java tools only) a
+Litematica schematic and structure .nbt tiles; plus two check renders.
 
     python scenes/jarngard/ward_dye/export_ward_dye.py [OUT_DIR]
 
-Writes OUT_DIR/ward_dye.litematic, ward_dye*.nbt, ward_dye_viewer.html and ward_dye_placement.txt
+Writes OUT_DIR/ward_dye_viewer.html, ward_dye_placement.txt, ward_dye.litematic and ward_dye*.nbt
 (default OUT_DIR out/ward_dye), and out/ward_dye_export_iso.png and out/ward_dye_export_vaults.png.
 The build is ward_dye_kit.build() as the ward renders draw it (layout v5): the curtain with the
 wall gate in its right side, the corner towers, the lanes, the dye garden, the sheep pens with
 their locks, the Kiln house, the yard and the Dyehouse with their standard chunk vaults.
 
-The ward has no confirmed site in Järngård (USER), so the files are in the ward's own design
-frame, not mirrored: +X is design x (toward the gate side), +Z is design z (toward the pens),
-moved so the front-left corner tower's outer corner (design x -5, z -5) is X 0, Z 0; Y is world
-Y (walking level Y 93). That is the world's frame if the ward joins ward 1's east side; on its
-west side the frame would have to be mirrored (README: orientation).
+The site (USER): WEST of ward 1, sharing ward 1's west curtain (ward 1's plots are world
+X 2640..2703, Z -224..-161). The design's x 0 side is that wall, so the design frame is mirrored
+east-west: world X = 2639 - x, Z = -224 + z, Y = design y + 84 (walking level Y 93). The files
+are placed with Placement(mirror_x=True), which mirrors every block's facing, wall side, stair
+corner and door hinge; fences, panes and stair shapes are worked out again from their mirrored
+neighbours. The two buildings come out mirrored too (their own module files stay unmirrored).
+The shared left curtain and its two corner towers are ward 1's own wall and towers: they are left
+out of the files.
 """
 import os
 import sys
@@ -24,38 +28,63 @@ sys.path.insert(0, HERE)
 import ward_dye_kit as K                                    # noqa: E402
 from blockrender import World, render, iso, Style           # noqa: E402
 from blockrender.export import export, Placement            # noqa: E402
-from castlekit import handed as H                           # noqa: E402  (the path set by the kit)
-from castlekit.handed import L                              # noqa: E402  label points mirrored
+from castlekit import handed as H                           # noqa: E402  (compass names; the path set by the kit)
+from blockrender import L                                   # noqa: E402  design-frame labels (world-true here)
 
 NAME = 'ward_dye'
 FORMATS = ('litematic', 'nbt', 'html')   # as the Dyehouse and Kiln house exports (no OBJ)
 AUTHOR = 'modular-castle'
 WALK_Y = 93                 # USER (Järngård): walking level Y 93
 VAULT_DEPTH = 6             # CODE (standard vault): its hall walks at g-6, Y 87
-CORNER = 'corner_fl'        # FILE: the front-left corner tower (design x and z low); its outer corner is
-#                             the reference point for the paste corner (no site chosen, USER)
+WORLD_X0, WORLD_Z0 = K.WORLD_X0, K.WORLD_Z0   # USER, CODE (the kit): X = 2639 - x, Z = -224 + z
+SHARED = ('corner_fl', 'corner_bl')   # USER: ward 1's NW and SW corner towers stand there (not exported)
+SHARED_X = 1                # FILE: the shared left curtain is design x <= 1 (x -2..1, ward 1's X 2638..2641)
 VIEW_SCALE = 14             # ESTIMATE (view only): px per block in the check renders
 LABEL_SIZE = 24             # ESTIMATE (view only)
 
 
-def frame(res):
-    """(dx, dz) moving the design frame so the front-left tower's outer corner is (0, 0), and
-    that corner in the design frame."""
-    cells = res['own'][CORNER]
-    x0, z0 = min(p[0] for p in cells), min(p[2] for p in cells)
-    return (-x0, -z0), (x0, z0)
+def wx(x):
+    """World X of design column x (the frame mirrored east-west)."""
+    return WORLD_X0 - x
+
+
+def wz(z):
+    return WORLD_Z0 + z
+
+
+def wxr(x0, x1):
+    """World X range (low..high) of design columns x0..x1."""
+    return f'X {min(wx(x0), wx(x1))}..{max(wx(x0), wx(x1))}'
+
+
+def wzr(z0, z1):
+    return f'Z {wz(z0)}..{wz(z1)}'
 
 
 def placement(res):
-    (dx, dz), _ = frame(res)
-    return Placement(offset=(dx, WALK_Y - res['g'], dz))
+    """Design -> world: x mirrored (X = WORLD_X0 - x), y + (93 - g), z + WORLD_Z0."""
+    return Placement(offset=(WORLD_X0 + 1, WALK_Y - res['g'], WORLD_Z0), mirror_x=True)
 
 
-def note_lines(res, model, unmapped):
+def shared_cells(res):
+    """The blocks of the shared left curtain and its two corner towers (ward 1's wall)."""
+    own = res['own']
+    out = {p for k in SHARED for p in own[k]}
+    out |= {p for p in own['curtain'] if p[0] <= SHARED_X}
+    return out
+
+
+def files_world(res):
+    """The ward as exported: everything but ward 1's wall and towers."""
+    gone = shared_cells(res)
+    w = World()
+    w.blocks = {p: b for p, b in res['world'].blocks.items() if p not in gone}
+    return w, len(gone)
+
+
+def note_lines(res, model, unmapped, left_out):
+    """The placement note for building by hand on the Bedrock realm (world coordinates)."""
     g, dy = res['g'], WALK_Y - res['g']
-    (dx, dz), (cx, cz) = frame(res)
-    lo, hi = model.min, model.max
-    size = tuple(b - a + 1 for a, b in zip(lo, hi))
     by, sheep = {}, 0
     for k, n in unmapped.items():
         k = k.split(' ')[0]
@@ -69,89 +98,124 @@ def note_lines(res, model, unmapped):
     hand = ', '.join(hand)
     gx = sorted({x for x, z in res['info']['gate']})
     gz = sorted({z for x, z in res['info']['gate']})
+    kb, db = K.KILN_AT, K.DYEHOUSE_AT
+    kiln = (kb[0], kb[0] + 9, kb[1], kb[1] + 7)
+    dye = (db[0], db[0] + 9, db[1], db[1] + 11)
+    y0, y1 = K.YARD[0], K.YARD[1]
+    pg = res['info']['pens']
+    strips = res['info']['strips']
+    lo, hi = model.min, model.max
+    size = tuple(b - a + 1 for a, b in zip(lo, hi))
+    rows = [f'    {s["name"]:<22} {wxr(*s["x"])}' for s in strips[:len(K.REGROW)]]
+    spare = strips[len(K.REGROW):]
     return [
         '',
-        'NO CONFIRMED SITE: which side of ward 1 Färgargården joins is not confirmed (USER), so X and Z',
-        'below are the ward\'s own design frame, NOT MIRRORED: +X runs from the shared wall (design x 0',
-        'side) to the gate side (x 48), +Z from the garden (front, z 0) to the pens (back, z 63).',
-        f'X 0, Z 0 is the outer corner of the front-left corner tower (design x {cx}, z {cz}; the files add',
-        f'{dx} to x and {dz} to z). Placed as is, +X is east and +Z south: that fits the ward on ward 1\'s',
-        'EAST side (the gate facing east, the garden north). On ward 1\'s west side the build would have',
-        'to be mirrored east-west, and these files do not do that.',
-        f'Size {size[0]} x {size[1]} x {size[2]} (along X x height x along Z), {len(model.states)} blocks.',
-        f'Paste corner (the box\'s minimum, Litematica origin): X {lo[0]}, Y {lo[1]}, Z {lo[2]}, counted from that corner.',
-        f'Gate: a wall gate through the right (x 48) curtain, X {gx[0] + dx}..{gx[-1] + dx}, Z {gz[0] + dz}..{gz[-1] + dz} from that',
-        'corner (design x 46..49, z 30..33), on the lane between the middle row and the pens.',
-        'Shared wall: the left curtain (design x -2..1) and its two corner towers stand where ward 1\'s',
-        'wall stands if the wards share it; leave them out of the paste there (the left curtain is plain).',
-        f'Levels: walking level Y {WALK_Y} (the grass at Y {WALK_Y - 1}). The cellars are three standard chunk',
-        'vaults on the middle row: one under the Kiln house (plot (0, 1)) and two side by side under the',
-        f'yard and the Dyehouse (plots (1, 1) and (2, 1)), walking level Y {WALK_Y - VAULT_DEPTH}; their floor slab',
-        f'is the lowest row of the build, Y {lo[1]}. Dig the three middle-row chunks out to that row first.',
-        f'Place by hand (entities, not in the files): {hand}.',
+        'FOR THE BEDROCK REALM: build by hand from the world coordinates below (the viewer shows every',
+        'block, layer by layer). The .litematic and .nbt files are for Java tools only; Bedrock cannot',
+        'load them.',
+        '',
+        'SITE (USER): west of ward 1, sharing ward 1\'s west curtain, on the spot the logging ward 2',
+        'proposal had (chunks 162..164, -14..-11). The design is mirrored east-west to fit:',
+        f'world X = {WORLD_X0} - design x, world Z = {WORLD_Z0} + design z. North is the front (the garden),',
+        'west is the gate side, east is the wall shared with ward 1. The two buildings are built mirrored',
+        'in this ward: their own module pictures (dyehouse_*, kiln_house_*) show them unmirrored, so',
+        'their "east" walls stand on the west here.',
+        f'Walking level Y {WALK_Y}: ground blocks (grass, gravel, path) at Y {WALK_Y - 1}.',
+        '',
+        f'Ward plots (inside the curtain): {wxr(0, 47)}, {wzr(0, 63)}.',
+        f'Front (north) curtain: {wxr(4, 43)}, {wzr(-2, 1)}; back (south) curtain {wxr(4, 43)}, {wzr(62, 65)};',
+        f'west curtain (the gate side): {wxr(46, 49)}, {wzr(4, 59)}.',
+        f'New corner towers (8 x 8): north-west {wxr(44, 51)}, {wzr(-4, 3)}; south-west {wxr(44, 51)}, {wzr(60, 67)}.',
+        f'Shared (east) side: ward 1\'s west curtain ({wxr(-2, 1)}) and its NW and SW corner towers',
+        f'({wxr(-4, 3)}) stand there already. They are NOT in the files ({left_out} blocks left out).',
+        f'Gate: a wall gate through the west curtain, {wxr(gx[0], gx[-1])}, {wzr(gz[0], gz[-1])}, Y {WALK_Y}..{WALK_Y + 3}',
+        '(a 4 wide, 4 tall arch, a portcullis, spruce fence gates 2 in), on the lane',
+        f'{wzr(30, 33)} that crosses the ward between the middle row and the pens.',
+        '',
+        f'Dye garden (front row): {wxr(*K.GARDEN[:2])}, {wzr(*K.GARDEN[2:])}; 2 x 8 strips at {wzr(*K.STRIP_Z)},',
+        'east to west:', *rows,
+        f'    then {len(spare)} spare strips from {wxr(*spare[0]["x"])} to {wxr(*spare[-1]["x"])} (every 3 blocks);',
+        f'    composters along Z {wz(K.COMPOSTERS[2])}, {wxr(K.COMPOSTERS[0], K.COMPOSTERS[1])}, behind the spares.',
+        f'Kiln house: {wxr(kiln[0], kiln[1])}, {wzr(kiln[2], kiln[3])}, door on the north side.',
+        f'Yard (open, a vault below): {wxr(y0, y1)}, {wzr(K.YARD[2], K.YARD[3])}; vault hatch at X {wx(19)}, {wzr(23, 24)}.',
+        f'Dyehouse: {wxr(dye[0], dye[1])}, {wzr(dye[2], dye[3])} (banners hang 1 out on its east wall and north gable).',
+        f'Sheep pens: fences {wxr(*K.PEN_X)}; north row {wzr(*K.FRONT_ROW)}, the 4-wide path {wzr(*K.WALK_Z)}',
+        f'wall to wall, south row {wzr(*K.BACK_ROW)} (its back fence on the south curtain); the 2-wide cross path',
+        f'{wxr(*K.CROSS_X)}, {wzr(*K.CROSS_Z)}. North row white .. yellow and south row lime .. pink, east to west.',
+        '',
+        f'Vault digs: dig each to Y {lo[1]} (the vault floor slab) up to Y {WALK_Y - 1}:',
+        f'    Kiln house vault: {wxr(0, 15)}, {wzr(16, 31)} (chunk 164, -13), walking level Y {WALK_Y - VAULT_DEPTH};',
+        f'    Dyehouse vaults: {wxr(16, 47)}, {wzr(16, 31)} (chunks 162..163, -13), the two side by side, joined',
+        f'    by their hall under the lane at X {wx(32)}..{wx(31)}. The west one runs under the west curtain; the',
+        '    Kiln house vault runs under the shared wall (its outer hall row sealed by its own wall).',
+        '',
+        f'Build by hand, not in any file (entities): {hand}.',
+        'Bedrock: the hoppers, copper golems, item frames and plants get a separate Bedrock check.',
+        '',
+        'JAVA TOOLS ONLY from here on (Litematica, structure blocks); none of it applies on the Bedrock realm.',
+        f'  box X {lo[0]}..{hi[0]}, Y {lo[1]}..{hi[1]}, Z {lo[2]}..{hi[2]} ({size[0]} x {size[1]} x {size[2]}), {len(model.states)} blocks.',
     ]
 
 
-def check_views(res, out='out'):
-    """Two check renders of the exported build, world-true for the files as placed (the design
-    frame mirrored in x for the view only, castlekit/handed.py): the whole ward, and its vault level."""
-    w, g = res['world'], res['g']
-    (dx, dz), (cx, cz) = frame(res)
+def check_views(res, w, out='out'):
+    """Two check renders of the exported build (`w`, ward 1's wall left out), world-true: the
+    design frame drawn straight is the world's here (+x west, +z south; facing south, west is on
+    the right, as the library draws +x). The whole ward, and its vault level."""
+    g = res['g']
     st = Style(label_size=LABEL_SIZE, label_gap=12, glow=0.3)
-    rose = H.rose(res['wd'].rose())
-    lo_z = min(p[2] for p in w.blocks)
-    lo_y = min(p[1] for p in w.blocks)
-    lo_x = min(p[0] for p in w.blocks)
+    rose = H.rose(res['wd'].rose())          # design directions named for +x west
     gate = res['info']['gate']
-    corner = L(f'Reference corner: the front-left tower\'s outer corner, X 0, Z 0 (design x {cx}, z {cz})',
-               (cx, g, cz), 'right')
-    render(H.world(w), iso('front-left'), f'{out}/ward_dye_export_iso.png', scale=VIEW_SCALE, style=st,
-           title='Färgargården as exported: the whole ward in one build (ward_dye.litematic), the frame as placed',
-           note=(f'Everything in the files: curtain with its wall gate, corner towers, lanes, garden, pens, Kiln house, '
-                 f'yard, Dyehouse and their vaults.\nPaste corner X {lo_x + dx}, Y {lo_y + WALK_Y - g}, Z {lo_z + dz} '
-                 f'from the reference corner; walking level Y {WALK_Y}. Compass: placed as is (east of ward 1).'),
+    lo_y = min(p[1] for p in w.blocks)
+    render(w, iso('front-right'), f'{out}/ward_dye_export_iso.png', scale=VIEW_SCALE, style=st,
+           title='Färgargården as exported, at its site west of ward 1 (from the north-west)',
+           note=(f'Everything in the files: the north, south and west curtains with the wall gate, the two new corner '
+                 f'towers, lanes, garden, pens, Kiln house, yard, Dyehouse and their vaults.\nLeft out: the shared east '
+                 f'wall and its two towers (ward 1\'s, already standing at {wxr(-4, 3)}). World X = {WORLD_X0} - design x, '
+                 f'Z = {WORLD_Z0} + design z; walking level Y {WALK_Y}.'),
            compass=rose,
-           labels=[corner,
-                   L('Gate: wall gate in the right (x 48) side', (gate[-1][0] + 1, g + 2, gate[-1][1] + 0.5), 'left'),
-                   L('Dyehouse', (39, g + 8, 24), 'left'),
-                   L('Kiln house', (8, g + 6, 22), 'right'),
-                   L('Sheep pens (16, two rows of 8)', (36, g, 52), 'left'),
-                   L('Shared wall (plain): left out where ward 1\'s wall stands', (-2, g + 6, 40), 'right')])
+           labels=[L(f'Gate: wall gate in the west curtain, {wxr(46, 49)}, {wzr(gate[0][1], gate[-1][1])}',
+                     (gate[-1][0] + 1, g + 2, gate[-1][1] + 0.5), 'right'),
+                   L(f'Dyehouse {wxr(34, 43)}', (39, g + 8, 24), 'right'),
+                   L(f'Kiln house {wxr(4, 13)}', (8, g + 6, 22), 'left'),
+                   L('Sheep pens (16, two rows of 8)', (36, g, 52), 'right'),
+                   L(f'Shared wall: ward 1\'s, not in the files ({wxr(-2, 1)})', (2, g, 40), 'left'),
+                   L(f'North-west corner tower {wxr(44, 51)}, {wzr(-4, 3)}', (48, g + 13, -1), 'right')])
     under = World()
     for p, b in w.blocks.items():
         if p[1] <= g - 3:
             under.blocks[p] = b
-    render(H.world(under), iso('front-left', pitch=50), f'{out}/ward_dye_export_vaults.png', scale=VIEW_SCALE,
+    render(under, iso('front-right', pitch=50), f'{out}/ward_dye_export_vaults.png', scale=VIEW_SCALE,
            style=st, compass=rose,
            title=f'Färgargården as exported: the vault level (everything above Y {WALK_Y - 3} taken off)',
-           note=(f'The three standard chunk vaults in the files, all on the middle row: the Kiln house\'s, and the '
-                 f'Dyehouse\'s two side by side under the yard and the house; the curtain and tower foundations stop '
-                 f'at Y {WALK_Y - 1}.\nTheir floor slab, Y {lo_y + WALK_Y - g}, is the lowest row of the build.'),
-           labels=[L('Dyehouse vault, plot (2, 1)', (40, g - 4, 24), 'left'),
-                   L('Second Dyehouse vault, under the yard (1, 1)', (24, g - 4, 24), 'left'),
-                   L('Joined hall under the lane', (31.5, g - 6, 20), 'left'),
-                   L('Kiln house vault, plot (0, 1)', (8, g - 4, 24), 'right')])
+           note=(f'The three standard chunk vaults in the files, all on the middle row ({wzr(16, 31)}): the Kiln house\'s '
+                 f'({wxr(0, 15)}) and the Dyehouse\'s two side by side ({wxr(16, 47)}).\nTheir floor slab, '
+                 f'Y {lo_y + WALK_Y - g}, is the lowest row; dig to it.'),
+           labels=[L(f'Dyehouse vault {wxr(32, 47)}', (40, g - 4, 24), 'right'),
+                   L(f'Second Dyehouse vault, under the yard {wxr(16, 31)}', (24, g - 4, 24), 'right'),
+                   L('Joined hall under the lane', (31.5, g - 6, 20), 'right'),
+                   L(f'Kiln house vault {wxr(0, 15)}', (8, g - 4, 24), 'left')])
 
 
 def main(out='out/' + NAME):
     res = K.build()
     place = placement(res)
-    res_files = export(res['world'], os.path.join(out, NAME), FORMATS, placement=place, name=NAME,
-                       author=AUTHOR, title='Färgargården, the dye ward (whole ward)',
-                       note=('Greymantle dye ward Färgargården, 3 x 4 plots (layout v5), the whole ward with the '
-                             'Kiln house, the Dyehouse and their standard chunk vaults. No confirmed site: the design '
-                             'frame unmirrored, X, Z from the front-left outer corner; the gate in the +X side; '
-                             'walking level Y 93.'),
+    w, left_out = files_world(res)
+    res_files = export(w, os.path.join(out, NAME), FORMATS, placement=place, name=NAME,
+                       author=AUTHOR, title='Färgargården, the dye ward (whole ward, at its site)',
+                       note=('Greymantle dye ward Färgargården, 3 x 4 plots (layout v5), at its site west of ward 1 '
+                             f'(X {WORLD_X0} - design x, Z {WORLD_Z0} + design z, mirrored east-west): the Kiln house, the '
+                             'Dyehouse and their standard chunk vaults; the shared east wall and its towers are ward 1\'s '
+                             'and left out. Walking level Y 93.'),
                        quiet=True)
     m = res_files['model']
     txt = os.path.join(out, NAME + '_placement.txt')
     with open(txt, encoding='utf-8') as f:
         lines = f.read().split('\n')
-    lines[1:1] = note_lines(res, m, dict(m.unmapped))
+    lines[1:1] = note_lines(res, m, dict(m.unmapped), left_out)
     with open(txt, 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines))
-    check_views(res)
-    print(f'{len(res["world"].blocks)} world blocks, {len(m.states)} exported, paste corner {m.min}, '
+    check_views(res, w)
+    print(f'{len(res["world"].blocks)} world blocks, {left_out} left out (ward 1\'s wall), {len(m.states)} exported, '
           f'box {m.min}..{m.max}' + (f'; NOT EXPORTED {dict(m.unmapped)}' if m.unmapped else ''))
     return res_files
 

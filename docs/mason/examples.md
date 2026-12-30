@@ -275,7 +275,7 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
     [![Kiln house](../styles/greymantle/kiln-house/kiln_house_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/kiln-house/index.md)
 
-    The dye ward's kiln on the middle row's west plot: two furnaces under a brick chimney, barrel stacks and four deposit barrels feeding the standard chunk vault under the whole plot. The module itself, written in Mason.
+    The dye ward's kiln beside the wall shared with ward 1: two furnaces under a brick chimney, barrel stacks and four deposit barrels feeding the standard chunk vault under the whole plot. The module itself, written in Mason.
 
     `scenes/greymantle/kiln_house/kiln_house.mason.yaml`
 

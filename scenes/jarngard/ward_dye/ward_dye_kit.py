@@ -7,12 +7,13 @@ open yard on plot (1, 1) and the Dyehouse on plot (2, 1) (its two vaults under (
 (2, 1)), and the 16 sheep pens across the back two rows as built in game: two rows the full
 width, a 4-wide path between them wall to wall and a 2-wide cross path through the middle.
 The ward gate is a wall gate in the right (x 48) side, centred on z 32, at the lane between
-the middle row and the pens (USER). Its place in Järngård is not chosen (USER), and no ward
-number is assigned yet, so it is drawn in its own design frame.
+the middle row and the pens (USER). It stands west of ward 1, sharing ward 1's west
+curtain (USER), drawn in its own design frame and mirrored east-west into the world
+(WORLD_X0, WORLD_Z0).
 
 Frame: x 0..47 across the front, y up (walking level g = 9 = world Y 93, as ward 1), z 0..63
-into the ward. How the frame meets the world (which side of ward 1, where north is) is not
-confirmed: see the README. The curtain and its corner towers are the ring this proposal was
+into the ward; world X = WORLD_X0 - x, Z = WORLD_Z0 + z (USER: west of ward 1), so +x is
+west, the front north and the x 0 side east (README: orientation and world coordinates). The curtain and its corner towers are the ring this proposal was
 laid out against (ward 1's earlier stone-rail wall and the plain corner towers in two
 colourways), written in Mason (ward_dye_curtain.mason.yaml, with the gate's passage) and
 stamped by the castle kit's Ward on ward 1's ward file (RING_FILE): the curtain is 4 thick
@@ -27,8 +28,8 @@ never touch the curtain, the gate or the corner towers: every building keeps WAL
 open blocks to them above ground. The sheep pens are as built (USER): their fences touch both
 side curtains and the back curtain, and the two back corner pens are cut round the towers.
 Below ground the cellar rule (USER) wins: a building's cellar is the full chunk(s) of its plot,
-fitted with the standard vault, so the Kiln house's vault reaches under the west curtain and
-the Dyehouse's under the east curtain. Those foundations go only one row down (g-1, on the
+fitted with the standard vault, so the Kiln house's vault reaches under the shared (x 0, east) curtain
+and the Dyehouse's under the gate-side (x 47, west) curtain. Those foundations go only one row down (g-1, on the
 vaults' ceiling slab); the vaults leave that row to them and seal the outer hall rows under
 them with a 1-thick wall (the ward's edge).
 
@@ -69,6 +70,10 @@ GATE_Z = (30, 33)           # USER: centred on z 32, on the lane z 30..33 (COUNT
 GATE_FORM = 'wall gate'     # ESTIMATE: the mini gate's form B2 (a 4 x 4 arched passage, nothing built
 #                             up): a gatehouse would stand 3 into the ward, onto the pens and the Dyehouse
 SHARED_SIDE = 'left'        # USER: the x 0 side is shared with ward 1, to be taken down later: plain
+WORLD_X0 = 2639             # USER (west of ward 1, sharing its west curtain at X 2638..2641; CODE: ward
+#                             1's plots start at X 2640): world X = WORLD_X0 - design x (mirrored)
+WORLD_Z0 = -224             # CODE (ward 1's plots run Z -224..-161, and this ward lines up with them):
+#                             world Z = WORLD_Z0 + design z
 WALL_CLEARANCE = 2          # ESTIMATE (USER rule): open blocks between a building and
 #                             the curtain's inner face, the gate or a tower
 DY = None                   # set in build(): world Y 93 -> design g (9)
@@ -115,10 +120,10 @@ FENCE_GATE = 'spruce_fence_gate'
 PEN_SHEEP = 2               # ESTIMATE: sheep drawn per pen (USER: 2 to 8 per colour)
 
 # ---------------------------------------------------------------- the middle row (PLAN v5, cleared)
-KILN_AT = (4, 18)           # PLAN (v5): x 4..13, z 18..25 on plot (0, 1), 2 clear of the west curtain
+KILN_AT = (4, 18)           # PLAN (v5): x 4..13, z 18..25 on plot (0, 1), 2 clear of the shared (east) curtain
 YARD = (18, 29, 18, 29)     # PLAN (v5): plot (1, 1), an open grass yard over the Dyehouse's second vault
 DYEHOUSE_AT = (34, 18)      # PLAN (v5): x 34..43, z 18..29 on plot (2, 1); its vaults fill (1, 1) + (2, 1);
-#                             2 clear of the east curtain and of the gate (x 46, z 30..33)
+#                             2 clear of the gate-side (west) curtain and of the gate (x 46, z 30..33)
 MIDDLE_PLOTS = ((2, 13), (18, 29), (34, 45))   # COUNT: the three plots' x inside their lanes, z 18..29
 
 

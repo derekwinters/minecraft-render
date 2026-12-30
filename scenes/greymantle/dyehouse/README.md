@@ -38,6 +38,13 @@ Y 93 and the vault's rules, **every size is an ESTIMATE** (the numbers in
 Colour order everywhere (USER): white, light gray, gray, black, brown, red,
 orange, yellow, lime, green, cyan, light blue, blue, purple, magenta, pink.
 
+
+**Directions in this README** are the module's and the ward design's (+x =
+east, the front north). Färgargården stands west of ward 1, so the ward and
+this building are built **mirrored east-west** in the world: there "west"
+here is east, and the "east curtain" and the gate are on the west (see *3D
+files*).
+
 ## Files
 
 | File | What it is |
@@ -186,6 +193,12 @@ The vault's own sizes (slab, ring, hall, slots) are the standard's
 (`scenes/greymantle/vault/README.md`, built by `chunk vault:`).
 
 ## 3D files
+
+**In Färgargården the Dyehouse is built mirrored east-west** (the ward stands
+west of ward 1, USER): it stands at world X 2596..2605, Z -206..-195, its
+module east wall on the west (the gate side) and the yard vault to its east.
+The pictures and files here stay in the module frame, unmirrored; build it
+from the dye ward's viewer and placement note (`scenes/jarngard/ward_dye/`).
 
 The Mason build writes
 `out/dyehouse/dyehouse.litematic`, `dyehouse.nbt`, `dyehouse_viewer.html` and

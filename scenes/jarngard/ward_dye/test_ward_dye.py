@@ -8,7 +8,8 @@ g-1: no block of a vault lands on a curtain or tower block, and the outer hall r
 are sealed with a 1-thick wall; the Dyehouse's two vaults joined by their hall under the lane);
 the 16 pens as built (two rows the full width, fences on the side and back curtains, the back
 corner pens cut round the towers), one per colour in the colour order, with a shared airlock
-for every two pens; the 14 garden strips; the whole-ward export.
+for every two pens; the 14 garden strips; the whole-ward export at its site west of ward 1
+(mirrored east-west, ward 1's wall left out).
 
     python -m unittest scenes/jarngard/ward_dye/test_ward_dye.py
 """
@@ -187,19 +188,36 @@ class TestWardDye(unittest.TestCase):
             self.assertTrue(K.GARDEN[0] <= s['x'][0] and s['x'][1] <= K.GARDEN[1])
 
     def test_whole_ward_export(self):
+        """The files at the site west of ward 1 (USER): mirrored east-west, X = 2639 - x,
+        Z = -224 + z, Y = y + 84; ward 1's wall and its two towers left out."""
         import export_ward_dye as E
         from blockrender.export import Model
-        m = Model(RES['world'], E.placement(RES), name=E.NAME)
-        (dx, dz), (cx, cz) = E.frame(RES)
-        self.assertEqual((cx, cz), (-5, -5))           # the front-left tower's plinth corner
-        self.assertEqual(m.min, (0, 84, 0))            # no gatehouse in front now
+        w, left_out = E.files_world(RES)
+        m = Model(w, E.placement(RES), name=E.NAME)
+        g = RES['g']
+        self.assertEqual(E.placement(RES).pos(0, g, 0), (2639, 93, -224))   # design (0, g, 0) -> world
+        self.assertEqual(E.placement(RES).pos(47, g, 63), (2592, 93, -161))
+        self.assertEqual(m.min, (2587, 84, -229))        # the west towers' battered foot, the vault floor
+        self.assertEqual(m.max[0], 2639)                 # nothing east of design x 0: ward 1's wall stays
+        self.assertGreater(left_out, 0)
+        shared = E.shared_cells(RES)
+        self.assertTrue(all(p[0] <= 3 or p in RES['own']['corner_bl'] or p in RES['own']['corner_fl']
+                            for p in shared))
+        gate = RES['info']['gate']                       # the gate opens on the west, at Z -194..-191
+        xs = {E.wx(x) for x, z in gate}
+        zs = {E.wz(z) for x, z in gate}
+        self.assertEqual((min(xs), max(xs), min(zs), max(zs)), (2590, 2593, -194, -191))
+        # a block's facing mirrors with it: a hopper pointing +x in the design points west in the world
+        hop = [(p, b) for p, b in RES['world'].blocks.items() if b.name == 'hopper' and b.get('facing') == '+x']
+        self.assertTrue(hop)
+        p, _ = hop[0]
+        self.assertEqual(dict(m.states[E.placement(RES).pos(*p)][1])['facing'], 'west')
         left = {k.split(' ')[0] for k in m.unmapped}
         self.assertTrue(left <= {'item_frame', 'copper_golem'} | {n for n in left if n.endswith('sheep')}, left)
         self.assertEqual(sum(n for k, n in m.unmapped.items() if 'sheep' in k), 2 * 16)
         banners = {st[0].split(':')[1].replace('_wall_banner', '').replace('_banner', '')
                    for st in m.states.values() if st[0].endswith('banner')}
         self.assertEqual(len(banners), 16)             # the banners are blocks: all 16 colours in the files
-
 
 if __name__ == '__main__':
     unittest.main()

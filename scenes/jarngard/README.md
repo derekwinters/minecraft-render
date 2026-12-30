@@ -11,7 +11,7 @@ and the plans for growing it.
 - `ward1_scene.py`: ward 1 as a whole (from outside the gate, from the back, top view).
 - `ward_plan_top.py`: ward 1's flat plot map; `ward_gate_front.py`: its front row.
 - `wards_site_plan.py`: the wards 1 to 4 site plan.
-- `ward2/`: the logging ward 2 (proposal).
+- `ward2/`: the logging ward 2 (proposal; its spot west of ward 1 is now Färgargården's).
 - `ward_dye/`: Färgargården, the dye ward.
 - `ward_map.py`: a plain-text map of a ward file with chunk addresses and paste corners.
 - `concepts/`: the early castle layout concepts 1 to 5 (`compare.py` puts them on one sheet with concept 6, which stays in greymantle because its tower-house studies build on it); not rendered for the site.
@@ -123,7 +123,8 @@ place of the food farm module, for a crop layout of its own), with open grass ou
 the walls elsewhere. Ward 1 is drawn with the uses it gets once ward 4 exists (Nether
 portal hall in the back-west corner plot 165,-11, the tavern on the plot planned for
 the small bank, which is no longer placed, armory, barracks, two freed plots), outlined
-in yellow; the ward file is not changed yet. Gates between wards (G1 to G5) carry a
+in yellow; the ward file is not changed yet. Ward 2's west spot is now taken by
+Färgargården (162..164, -14..-11), as the plan's notes say; ward 2 is not redrawn. Gates between wards (G1 to G5) carry a
 lane through the wall. The top view is made to read on a phone: no leader lines, just
 each plot's chunk id drawn on it (chunk x over chunk z), ward names and gate codes on
 the plan, and a legend below it that lists every building by chunk id, ward by ward,
@@ -133,6 +134,10 @@ plan, drawn without `--current`).
 
 
 ## Ward 2: the logging ward (proposal)
+
+**The spot is now taken by Färgargården**, the dye ward, west of ward 1 on chunks
+162..164, -14..-11 (USER, Dec 2026); the plan below is kept as drawn, and ward 2's new
+place is open.
 
 `ward2/` (Dec 2026, a proposal) plans a 3 x 4 plot logging ward **west of ward 1**,
 sharing ward 1's west curtain, the animal farm wall (USER). It has a grove for each tree
@@ -153,27 +158,29 @@ Ward 1's ward file is unchanged. Details, sources and the open points are in
 ## Färgargården: the dye ward
 
 `ward_dye/` (Dec 2026) plans a 3 x 4 plot ward for everything made with dye, the first
-ward added to Järngård (USER), its left wall shared with ward 1 (to be taken down later, so
-drawn plain). Which side of ward 1 it joins is not confirmed, so it is drawn in its own
-frame; `ward_dye/README.md` gives the world coordinates for both sides and notes where the
-layout plans are a mirror of the in-game view. Layout v5 (USER, as built): a dye garden of
-2 x 8 strips across the front row; a middle row with the greymantle **Kiln house** (furnaces
-for glass, terracotta, glazed terracotta and green dye over one standard vault) on the west
-plot, an open grass yard in the middle and the **Dyehouse** (one plot, 10 x 12: dye room,
-textile room, a loft of carpets, beds and banners, over two standard chunk vaults side by
-side under the yard and its own plot, one column of dye, wool and concrete per colour) on
-the east plot; and 16 sheep pens across the back two rows, two rows the full width with a
-4-wide path between them and a 2-wide cross path, entered through airlocks (outer gate,
-vestibule, inner gate) shared by each two neighbouring pens. The gate is a wall gate in the
-right (x 48) curtain at z 30..33, on the lane between the middle row and the pens (USER);
-the front wall is closed. Every cellar is its plot's full chunk (USER rule): the vaults run
-under the side curtains, whose foundations stop one row below grade, and their outer hall
-rows there are sealed. Every building keeps 2 open blocks to the curtain, the gate and the
-corner towers above ground (USER rule); the pen fences touch the curtain, as built. The whole
-ward exports as one build (`ward_dye/export_ward_dye.py`: `.litematic`, structure-block
-tiles, a 3D viewer and a placement note), 58 x 25 x 74 and 19,966 blocks, pasted at X 0,
-Y 84, Z 0 from the ward's front-left outer corner until a site is chosen. Details, sources
-and the open points are in `ward_dye/README.md`.
+ward added to Järngård (USER). It stands **west of ward 1** on chunks 162..164, -14..-11
+(world X 2592..2639, Z -224..-161; USER), sharing ward 1's west curtain, behind which stand
+ward 1's stable, the planned Nether portal hall and the animal pens; that is the spot the
+logging ward 2 proposal had. The design is drawn with that wall on its left and mirrored
+east-west into the world (X = 2639 - design x, Z = -224 + design z), so its plans read as
+the in-game top view, north at the bottom and east on the left. Layout v5 (USER, as built):
+a dye garden of 2 x 8 strips across the front (north) row; a middle row with the greymantle
+**Kiln house** (furnaces for glass, terracotta, glazed terracotta and green dye over one
+standard vault) beside ward 1's wall, an open grass yard in the middle and the **Dyehouse**
+(one plot, 10 x 12: dye room, textile room, a loft of carpets, beds and banners, over two
+standard chunk vaults side by side under the yard and its own plot, one column of dye, wool
+and concrete per colour) on the west plot; and 16 sheep pens across the back two rows, two
+rows the full width with a 4-wide path between them and a 2-wide cross path, entered
+through airlocks (outer gate, vestibule, inner gate) shared by each two neighbouring pens.
+The gate is a wall gate in the west curtain at X 2590..2593, Z -194..-191, on the lane
+between the middle row and the pens (USER); the north wall is closed. Every cellar is its
+plot's full chunk (USER rule); every building keeps 2 open blocks to the curtain, the gate
+and the corner towers above ground (USER rule); the pen fences touch the curtain, as built.
+The shared wall is drawn plain (it is to come down) and is left out of the files with ward
+1's two corner towers. The realm is Bedrock, so the useful outputs are the 3D viewer, the
+plan and the placement note's world coordinates; the whole-ward `.litematic` and `.nbt`
+tiles (`ward_dye/export_ward_dye.py`, at the world site, 53 x 25 x 74, 17,116 blocks) are for
+Java tools only. Details, sources and the open points are in `ward_dye/README.md`.
 
 ## Standard chunk vault
 

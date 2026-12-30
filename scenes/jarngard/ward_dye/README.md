@@ -3,9 +3,11 @@
 A Järngård ward (Dec 2026) that holds everything made with dye
 (USER: wool, banners, carpets, beds, stained glass, terracotta). It is the
 **first ward added to Järngård** (USER), built against ward 1: its left
-(design x 0) wall is the wall it shares with ward 1, to be taken down later
-(USER). Which side of ward 1 that is has not been confirmed, so the ward is
-drawn in its own design frame and *Orientation* below gives both cases. Its
+(design x 0) wall is ward 1's **west curtain**, to be taken down later (USER):
+the ward stands **west of ward 1** on chunks 162..164, -14..-11 (USER), behind
+ward 1's stable, planned Nether portal hall and animal pens, on the spot the
+logging ward 2 proposal had. The design is drawn in its own frame and mirrored
+east-west into the world (*Orientation and world coordinates* below). Its
 buildings are greymantle modules written in Mason: the **Dyehouse**
 (`scenes/greymantle/dyehouse/dyehouse.mason.yaml`) and the **Kiln house**
 (`scenes/greymantle/kiln_house/kiln_house.mason.yaml`); `ward_dye_kit.py`
@@ -56,7 +58,7 @@ carried across (ESTIMATE, the form; the place is USER).
 | Opening | 4 wide, 4 tall, round-arched, polished diorite voussoirs, chiseled keystones, deepslate brick springers on both faces |
 | Closing | a portcullis (iron bars teeth) and spruce fence gates 2 blocks in |
 | Light | torches on the field face only (an inner torch would stand 1 from the Dyehouse) |
-| Inner face | x 46; the Dyehouse's back-east corner (43, 29) keeps 2 open blocks to it diagonally, the pens' front fence (z 36) 2 |
+| Inner face | x 46; the Dyehouse's back corner on the gate side (43, 29) keeps 2 open blocks to it diagonally, the pens' front fence (z 36) 2 |
 
 ## The clearance rule and the ward edge
 
@@ -76,7 +78,8 @@ it on the built World (Chebyshev gap, in blocks of air between the two):
 
 Rule (USER): a building's cellar is always the full chunk(s) of its plot,
 built to the standard vault layout (`scenes/greymantle/vault/`). The three
-middle-row chunks reach under the west and east curtains. Every curtain block
+middle-row chunks reach under both side curtains (the west curtain and ward 1's
+wall on the east). Every curtain block
 goes down only one row below the walking level (g-1), so the vault's ceiling
 slab (g-2) lies under it; each building leaves the g-1 row there to the
 curtain, and the outer hall rows under the curtains (design x 0 and x 47) are
@@ -90,8 +93,9 @@ curtain and the sealed rows, and the test checks them.
 
 ## The shared wall
 
-The left curtain (design x -2..1) is the wall shared with ward 1, to be taken
-down (USER). It is drawn **plain**: no lanterns, banners or stairs on it, a
+The left curtain (design x -2..1) is ward 1's west curtain (world X
+2638..2641), to be taken down (USER); it and ward 1's NW and SW corner towers
+are not in the files. It is drawn **plain**: no lanterns, banners or stairs on it, a
 plain stone-brick parapet on the field side. Nothing in the ward depends on
 it: the Kiln house keeps 2 blocks from it, the Kiln vault's outer hall row
 under it is sealed by the vault's own wall (which stays when the curtain
@@ -148,38 +152,61 @@ two neighbours, in the render and in the exported blockstates alike.
 Each pen has a water cauldron on its far fence row and 2 sheep drawn (2 to 8
 kept, USER); lanterns stand on the path fence posts.
 
-## Orientation
+## Orientation and world coordinates
 
 The design frame is **x 0..47 left to right across the front (the garden),
-z 0..63 into the ward (to the pens), y up** (walking level Y 93). The export
-writes that frame **as is**: design x becomes world +X (east) and z becomes
-world +Z (south), with **no mirror** (`Placement(offset=...)` only shifts).
-Library renders of the frame draw +x to the right looking along +z, so a plain
-top view of the frame (x right, z up the page, as the layout plans draw it) is
-a **mirror** of the in-game top view when +X is east. Ward 1's plans
-(`ward_plan_top.py`) draw the world true: north at the bottom, **east on the
-left**. `ward_dye_plan` draws the world-true view (assuming the frame is the
-world's); `ward_dye_plan_design` draws the frame as the layout plans do. Both
-carry a compass and design-x / design-z rulers.
+z 0..63 into the ward (to the pens), y up** (walking level Y 93). The ward
+stands west of ward 1 (USER), so the frame is **mirrored east-west** into the
+world:
 
-Ward 1's plots are world X 2640..2703, Z -224..-161, its front (gate) facing
-north. The dye ward's left side has the same length (64), so it fits on
-either side wall of ward 1, z running north to south:
+**world X = 2639 - x, world Z = -224 + z, world Y = 84 + y** (g = 9 is Y 93).
 
-| | **A: east of ward 1** (shares ward 1's east curtain) | **B: west of ward 1** (shares ward 1's west curtain) |
+Design +x (right, the gate side) is **west**, the front (z 0) is **north**, the
+back is south and the left (x 0) side is **east**, ward 1's west curtain. The
+library draws +x to the right looking along +z (south), and facing south west
+is on your right, so every render of the design frame is world-true as drawn:
+the plans read as the in-game top view, north at the bottom and east on the
+left (as ward 1's `ward_plan_top.py`). `ward_dye_plan` carries world X / Z
+rulers and `ward_dye_plan_design` design x / z rulers; the picture is the same.
+The buildings' own module pictures (`dyehouse_*`, `kiln_house_*`) stay in their
+module frames, unmirrored (their "east" is +x): in this ward both buildings
+are built **mirrored**, so a module's east wall stands on the west.
+
+| | Design | World |
 |---|---|---|
-| Design to world | X = 2704 + x, Z = -224 + z | X = 2639 - x, Z = -224 + z (**mirrored** in x) |
-| Shared side (design x 0) | east curtain, X 2702..2705: ward 1's east curtain | west curtain, X 2638..2641: ward 1's west curtain |
-| The gate (design x 48) | east curtain X 2750..2753, Z -194..-191, opening **east** | west curtain X 2590..2593, Z -194..-191, opening **west** |
-| Garden / pens | north / south | north / south |
-| The export | fits as is: paste corner **X 2699, Y 84, Z -229** | needs mirroring east-west: not made (the buildings would mirror too) |
-| The layout plans (x right, z up) | a mirror of the in-game top view | world-true, north at the bottom (as ward 1's plans) |
+| Ward plots | x 0..47, z 0..63 | X 2592..2639, Z -224..-161 (chunks 162..164, -14..-11) |
+| North (front) curtain | x 4..43, z -2..1 | X 2596..2635, Z -226..-223 |
+| South (back) curtain | x 4..43, z 62..65 | X 2596..2635, Z -162..-159 |
+| West curtain (gate side) | x 46..49, z 4..59 | X 2590..2593, Z -220..-165 |
+| North-west corner tower | x 44..51, z -4..3 | X 2588..2595, Z -228..-221 |
+| South-west corner tower | x 44..51, z 60..67 | X 2588..2595, Z -164..-157 |
+| East side: ward 1's west curtain and its NW, SW towers | x -2..1; x -4..3 | X 2638..2641; X 2636..2643 (already built, not in the files) |
+| Gate (wall gate) | x 46..49, z 30..33 | X 2590..2593, Z -194..-191, Y 93..96, opening west |
+| Lane from the gate | z 30..33 | Z -194..-191 |
+| Dye garden | x 2..45, z 2..13; strips z 5..12 | X 2594..2637, Z -222..-211; strips Z -219..-212 |
+| Kiln house | x 4..13, z 18..25 | X 2626..2635, Z -206..-199 |
+| Yard (hatch) | x 18..29, z 18..29 (x 19, z 23..24) | X 2610..2621, Z -206..-195 (X 2620, Z -201..-200) |
+| Dyehouse | x 34..43, z 18..29 | X 2596..2605, Z -206..-195 |
+| Kiln house vault dig | x 0..15, z 16..31 | X 2624..2639, Z -208..-193, Y 84..92 (chunk 164, -13) |
+| Dyehouse vaults dig | x 16..47, z 16..31 | X 2592..2623, Z -208..-193, Y 84..92 (chunks 162..163, -13) |
+| Sheep pens (fences) | x 2..45; z 36..46, path 47..50, 51..61 | X 2594..2637; Z -188..-178, path Z -177..-174, Z -173..-163 |
+| Cross path | x 23..24, z 34..61 | X 2615..2616, Z -190..-163 |
 
-The phrase "the left wall connects to the right wall of ward 1" fits case A
-with the design's naming (+x = right = east), but that is not confirmed. In
-both cases the left curtain and its two left corner towers stand where ward
-1's wall and towers stand: leave them out of the paste (or paste first and
-let ward 1's wall stand).
+The garden's strips run east to west: rose bush X 2635..2636, beetroot
+2632..2633, sunflower 2629..2630, peony 2626..2627, lilac 2623..2624, cactus
+2620..2621, cocoa 2617..2618, then 7 spare strips every 3 blocks to
+X 2596..2597. The pens' colours run east to west, white .. yellow in the north
+row and lime .. pink in the south row.
+
+**Ward 1's wall as drawn by ward 1's model.** Ward 1's curtain model dresses its
+west (field) face, which faces this ward: a plinth 1 block out, buttresses 2
+out under the lantern posts (design z 14, 24, 44, 54), a corbelled parapet 1
+out and the west seam tower 3 out at design z 30..34, the lane's east end. Built
+like that, a buttress would stand against the Kiln house's east wall (design
+x 3, z 24: no gap) and the plinth on the end pen fences' line. The shared wall
+in game is undecorated (USER), so the design keeps it plain; whether the seam
+tower stands there in game is worth a look before building the lane's east
+end.
 
 ## Files
 
@@ -198,20 +225,19 @@ python -m unittest scenes/jarngard/ward_dye/test_ward_dye.py
 
 Renders, all `out/*.png`:
 
-- `ward_dye_plan`, the top view world-true **if the design frame is the
-  world's** (case A): north (the garden) at the bottom, east (the gate) on the
-  left; plants drawn as flat colours, because plant sprites vanish seen from
-  straight above;
-- `ward_dye_plan_design`, the same top view in the design frame as the layout
-  plans draw it (x right, z up);
-- `ward_dye_iso_front` (from the front-east, the gate side) and
-  `ward_dye_iso_back` (from the back-west, the pens and the plain shared
+- `ward_dye_plan`, the in-game top view (north at the bottom, east and ward
+  1's wall on the left, the gate on the right), world X / Z rulers; plants
+  drawn as flat colours, because plant sprites vanish seen from straight above;
+- `ward_dye_plan_design`, the same picture with design x / z rulers, labelled
+  as the design view;
+- `ward_dye_iso_front` (from the north-west, the gate side) and
+  `ward_dye_iso_back` (from the south-east, the pens and the plain shared
   wall);
 - `ward_dye_clearance`, the middle row from above with the 2-block gaps;
 - `ward_dye_gate`, the wall gate from outside;
-- `ward_dye_pens`, the west half of the pens: the paths and the airlock gates;
+- `ward_dye_pens`, the east half of the pens (the shared-wall side): the paths and the airlock gates;
 - `ward_dye_export_iso` and `ward_dye_export_vaults`, the whole-ward export
-  as built and its vault level (from `export_ward_dye.py`).
+  at its site and its vault level (from `export_ward_dye.py`).
 
 ## Constants (all in `ward_dye_kit.py`, each tagged)
 
@@ -222,6 +248,7 @@ Renders, all `out/*.png`:
 | GATE_SIDE, GATE_Z | right (x 48), z 30..33 | USER |
 | GATE_FORM | wall gate | ESTIMATE |
 | SHARED_SIDE | left (x 0) | USER |
+| WORLD_X0, WORLD_Z0 | 2639, -224 (X = 2639 - x, Z = -224 + z) | USER (west of ward 1), CODE |
 | WALL_CLEARANCE | 2 | ESTIMATE (the rule is USER) |
 | GARDEN | x 2..45, z 2..13 | PLAN |
 | STRIP_W, STRIP_L | 2, 8 | USER |
@@ -237,33 +264,38 @@ Renders, all `out/*.png`:
 
 ## The whole-ward export (to build it)
 
-`export_ward_dye.py` writes the whole ward as one build, in its own design
-frame: the curtain, the corner towers, the wall gate, the lanes, the dye
-garden, the sheep pens with their airlocks, the Kiln house, the yard, the
-Dyehouse and their three standard chunk vaults (the same World the renders
-draw, `ward_dye_kit.build()`).
+The realm is **Bedrock**, so the useful outputs are the **3D viewer**
+(`ward_dye_viewer.html`, layer by layer, vaults included, at the world
+coordinates), the plans and the **placement note**
+(`ward_dye_placement.txt`), which lists the world coordinates of every
+corner, the gate, both buildings, both vault digs, the pens and the garden and
+what to place by hand. `export_ward_dye.py` writes them from the same World
+the renders draw (`ward_dye_kit.build()`), placed at the world site with the
+frame mirrored east-west (`Placement(mirror_x=True)`: every block's facing,
+wall side, stair corner and door hinge mirrors with it; fences, panes and
+stair shapes are worked out again from their mirrored neighbours). The shared
+east curtain and ward 1's two corner towers are **left out** (2,850 blocks):
+they are ward 1's and already stand there.
 
 ```
 python scenes/jarngard/ward_dye/export_ward_dye.py
 ```
 
-It writes `out/ward_dye/`: `ward_dye.litematic`, four structure-block tiles
-`ward_dye_tile_*.nbt`, `ward_dye_viewer.html` (layer by layer, vaults
-included) and `ward_dye_placement.txt`, plus two check renders,
+It writes `out/ward_dye/`: `ward_dye_viewer.html`, `ward_dye_placement.txt`,
+and for **Java tools only** (Bedrock cannot load them) `ward_dye.litematic` and
+four structure-block tiles `ward_dye_tile_*.nbt`; plus two check renders,
 `out/ward_dye_export_iso.png` and `out/ward_dye_export_vaults.png`.
 
-- **No confirmed site** (USER): X and Z count from the outer corner of the
-  front-left corner tower (design x -5, z -5) as X 0, Z 0, not mirrored. Placed
-  as is, +X is east: case A above (paste corner X 2699, Y 84, Z -229 there).
-- **Size** 58 x 25 x 74 (along X x height x along Z), 19,966 blocks.
-- **Paste corner** (Litematica origin): **X 0, Y 84, Z 0** from that corner.
-- **The gate**: X 51..54, Z 35..38 from that corner.
-- **Levels**: walking level Y 93; the vaults walk at Y 87 and their floor slab,
-  Y 84, is the lowest row. Dig the middle row's three chunks (plots (0, 1),
-  (1, 1) and (2, 1)) out to Y 84 first.
-- **Place by hand** (entities, not in the files): 12 copper golems (8 in the
+- **Box** X 2587..2639, Y 84..108, Z -229..-156 (53 x 25 x 74), 17,116 blocks.
+- **Levels**: walking level Y 93 (ground blocks at Y 92); the vaults walk at
+  Y 87 and their floor slab, Y 84, is the lowest row. Dig the middle row's
+  three chunks out to Y 84 first (X 2592..2639, Z -208..-193).
+- **Place by hand** (entities, in no file): 12 copper golems (8 in the
   Dyehouse vaults, 4 in the Kiln house vault), 150 item frames and 32 sheep
-  (2 of each colour, one colour per pen). The banners are blocks and are in the
-  files.
+  (2 of each colour, one colour per pen). The banners are blocks.
+- **Bedrock:** the hoppers, copper golems, item frames and plants get a
+  separate Bedrock check; this design has not been checked against Bedrock's
+  rules yet.
 
-The two buildings also export on their own from their module folders.
+The two buildings also export on their own from their module folders, in
+their module frames (unmirrored).

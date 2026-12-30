@@ -24,6 +24,13 @@ x 15..16. Apart from the plot rules,
 walking level Y 93 and the vault's rules, **every size is an ESTIMATE** (the
 numbers in `kiln_house.mason.yaml`, each line's source in its comments).
 
+
+**Directions in this README** are the module's and the ward design's (+x =
+east, the front north). Färgargården stands west of ward 1, so the ward and
+this building are built **mirrored east-west** in the world: there "west"
+here is east, and the "west curtain" is ward 1's west curtain (see *3D
+files*).
+
 ## Files
 
 | File | What it is |
@@ -146,6 +153,12 @@ and stair design under a 10 x 8 room.
 | Feeds | see the table above | `deposit feed` | ESTIMATE |
 
 ## 3D files
+
+**In Färgargården the Kiln house is built mirrored east-west** (the ward
+stands west of ward 1, USER): it stands at world X 2626..2635, Z -206..-199,
+its module west wall on the east, 2 clear of ward 1's west curtain. The
+pictures and files here stay in the module frame, unmirrored; build it from
+the dye ward's viewer and placement note (`scenes/jarngard/ward_dye/`).
 
 The Mason build writes
 `out/kiln_house/kiln_house.litematic`, `kiln_house.nbt`,
