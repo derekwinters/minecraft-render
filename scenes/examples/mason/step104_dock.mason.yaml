@@ -1,0 +1,25 @@
+# Step 104: a dock ('dock: 3 wide, ...') at the foot of the step 103 cliff,
+# by its path down the face: a walkway of spruce planks 3 wide on the
+# water against the face, 28 long from 2 from the left, on spruce log
+# piles; at its right end 3 slips 3 wide between finger piers 2 wide, 8
+# long out from the walkway, mooring posts and a lantern at each tip; a
+# spruce fence along the walkway's water edge with lantern posts every 4.
+site: 2x2 chunks
+ground: {cliff: 7, back from the front: 12, water: 3}
+paths:
+  wide: 2
+  block: stone bricks
+  routes:
+    - start: {left: 6, front: 13}
+      then:
+        - 2 to the right
+        - falling 2
+        - 2 to the right
+        - 2 to the right
+        - falling 2
+        - 2 to the right
+        - 2 to the right
+        - falling 2
+        - 2 to the right
+        - in a tunnel
+dock: 3 wide, 28 long, 2 from left, spruce, railed, lantern posts every 4, 3 slips 3 wide, 8 long

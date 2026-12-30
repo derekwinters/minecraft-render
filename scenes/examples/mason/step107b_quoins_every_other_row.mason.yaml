@@ -1,0 +1,16 @@
+# Refinement after step 107: the step 81b house with quoins every other
+# row ('corners: polished andesite, every other row'): the corner stone
+# alone in every other row, the walls' block between, in the box's
+# corners and each tower's, as the greymantle banks' towers.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 11, deep: 11, tall: 4}
+    storeys: 2
+    walls: stone bricks
+    corners: {block: polished andesite, every other row: yes}
+    door: {wall: front, block: oak}
+    windows: {per wall: 1, block: glass panes}
+    roof: {style: flat, block: oak, parapet: yes, crenellated: yes}
+    tower: every corner, 3 wide, 3 storeys, standing out, crenellated

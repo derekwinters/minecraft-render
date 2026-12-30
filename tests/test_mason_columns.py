@@ -20,7 +20,7 @@ STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
 
 class Step108BasesCapitalsCornice(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step108_bases_capitals_and_cornice.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step108_bases_capitals_and_cornice.mason.yaml'))
         self.p, self.w = self.b.patio, self.b.world
 
     def test_as_read(self):
@@ -44,14 +44,14 @@ class Step108BasesCapitalsCornice(unittest.TestCase):
                              ('stone_brick_stairs', '+z', 'bottom'))
 
     def test_only_the_portico_changes_from_step_87b(self):
-        a = compile_file(os.path.join(STEPS, 'step87b_portico.mason')).world
+        a = compile_file(os.path.join(STEPS, 'step87b_portico.mason.yaml')).world
         changed = {k for k, v in self.w.items() if a.get(*k) is None or a.get(*k).name != v.name}
         self.assertEqual({self.w.get(*k).name for k in changed}, {'chiseled_stone_bricks', 'stone_brick_stairs'})
 
 
 class Step108bBandAlongTheEntablature(unittest.TestCase):
     def test_the_band_on_the_beam(self):
-        b = compile_file(os.path.join(STEPS, 'step108b_band_along_the_entablature.mason'))
+        b = compile_file(os.path.join(STEPS, 'step108b_band_along_the_entablature.mason.yaml'))
         low, high = b.patio.roof_y
         for x in range(b.patio.x0, b.patio.x1 + 1):
             for z in range(b.patio.z0, b.box.z0):

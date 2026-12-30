@@ -873,7 +873,7 @@ exports = [
 readme = "windmill/README.md"
 
 # The wayside chapel: a new greymantle building, written in Mason's YAML form first
-# (chapel/chapel.mason.yaml, its only source; chapel.mason is its line-form twin).
+# (chapel/chapel.mason.yaml, its only source).
 [[module]]
 id = "chapel"
 title = "Wayside chapel"
@@ -893,7 +893,7 @@ exports = [
 ]
 
 # The bakery: a new greymantle building, written in Mason's YAML form first
-# (bakery/bakery.mason.yaml, its only source; bakery.mason is its line-form twin).
+# (bakery/bakery.mason.yaml, its only source).
 [[module]]
 id = "bakery"
 title = "Bakery"

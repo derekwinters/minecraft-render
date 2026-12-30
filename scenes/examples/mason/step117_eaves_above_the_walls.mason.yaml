@@ -1,0 +1,14 @@
+# Step 117: the eaves above the walls ('roof: gable, oak, eaves above the
+# walls'): the step 2 house, its roof's first row of stairs a row over the
+# walls' top row instead of level with it, the gable walls carried up a
+# row to meet it, as the greymantle lighthouse's cottage, the apothecary's
+# shop and the cliff dock's boathouse are roofed.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall: 4}
+    walls: stone bricks
+    door: {wall: front, block: oak}
+    windows: {front: 2, block: glass panes}
+    roof: {style: gable, block: oak, eaves: above the walls}

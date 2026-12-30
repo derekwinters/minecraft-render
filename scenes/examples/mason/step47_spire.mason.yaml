@@ -1,0 +1,16 @@
+# Step 47: the step 46 house with a tower in its front left corner under
+# a spire: a point of deepslate tiles stepping in a block every two rows,
+# and the house's roof of deepslate tiles too.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 9, deep: 6, tall: 5}
+    raised: 1 block on cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak, wide: 2, arched: yes}
+    windows: {per wall: 2, open: yes, wide: 2, tall: 3, arched: yes}
+    trim: polished andesite
+    roof: {style: gable, block: deepslate tiles}
+    tower: {where: front left, wide: 3, storeys: 2, spire: yes}

@@ -19,7 +19,7 @@ STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
 
 class Step107LongAndShort(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step107_quoins.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step107_quoins.mason.yaml'))
         self.x, self.w = self.b.box, self.b.world
 
     def test_as_read(self):
@@ -43,7 +43,7 @@ class Step107LongAndShort(unittest.TestCase):
         self.assertEqual(w.get(x.x0 + 1, x.top - 1, x.z0).name, 'polished_diorite')
 
     def test_only_the_corners_change_from_step_80b(self):
-        a = compile_file(os.path.join(STEPS, 'step80b_on_corbels.mason')).world
+        a = compile_file(os.path.join(STEPS, 'step80b_on_corbels.mason.yaml')).world
         changed = {k for k, v in self.w.items() if a.get(*k) is None or a.get(*k).name != v.name}
         self.assertTrue(changed)
         self.assertEqual({self.w.get(*k).name for k in changed}, {'polished_diorite'})
@@ -51,7 +51,7 @@ class Step107LongAndShort(unittest.TestCase):
 
 class Step107bEveryOtherRow(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step107b_quoins_every_other_row.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step107b_quoins_every_other_row.mason.yaml'))
         self.x, self.w = self.b.box, self.b.world
 
     def test_each_towers_corners(self):

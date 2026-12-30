@@ -19,7 +19,7 @@ HOUSE = 'site: 1x1 chunks\nbox: 7 wide, 5 deep, 4 tall\nwalls: stone bricks\n'
 
 class Step117EavesAboveTheWalls(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step117_eaves_above_the_walls.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step117_eaves_above_the_walls.mason.yaml'))
         self.plain = compile_text(HOUSE + 'roof: gable, oak\n')
 
     def test_as_read(self):

@@ -1,0 +1,15 @@
+# Step 59: the step 58 house made 11 x 11 and three storeys tall, each
+# storey set back 2 blocks on every side from the one below: a stepped
+# tower, the floor round each upper storey a terrace with its own
+# crenellated parapet.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 11, deep: 11, tall: 4}
+    storeys: {count: 3, set back: 2 every storey}
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 1, block: glass panes}
+    roof: {style: flat, block: oak, parapet: yes, crenellated: yes}

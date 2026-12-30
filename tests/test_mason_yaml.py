@@ -1,7 +1,9 @@
 """Tests for Mason's YAML form (blockrender/mason/yaml_form.py, the
-YAML-subset reader yaml_subset.py, `python -m blockrender.mason to-yaml`):
-step 113, and every .mason file's .mason.yaml twin (step 83's, written
-by hand, and every greymantle module's, written by to-yaml).
+YAML-subset reader yaml_subset.py, `python -m blockrender.mason to-yaml`
+and `to-mason`): step 113, and every building in the repo both ways round.
+The repo's buildings are written in YAML (the ladder, every greymantle
+module); each is written as Mason lines by to-mason, and those lines (and
+the line fixtures in tests/fixtures/mason) go back through to-yaml.
 
     python -m pytest -q tests/test_mason_yaml.py
 """
@@ -27,10 +29,35 @@ from blockrender.mason.load import sources                                      
 from blockrender.mason.yaml_subset import Mapping, Scalar, Sequence, YamlError, load   # noqa: E402
 
 STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
-GREYMANTLE_TWINS = [os.path.join(ROOT, 'scenes', 'greymantle', *p) for p in
-                    (('bakery', 'bakery'),)]
-EVERY = sorted(f for f in glob.glob(os.path.join(ROOT, 'scenes', '**', '*.mason'), recursive=True)
-               if os.sep + 'themes' + os.sep not in f)
+FIXTURES = os.path.join(HERE, 'fixtures', 'mason')
+CHAPEL = os.path.join(ROOT, 'scenes', 'greymantle', 'chapel', 'chapel.mason.yaml')
+EVERY_YAML = sorted(glob.glob(os.path.join(ROOT, 'scenes', '**', '*.mason.y*ml'), recursive=True))
+
+
+def _line_sources():
+    """{path: (Mason lines, src, folder)}: each .mason file's own lines
+    (the fixtures, any in scenes/), and each building that was a .mason
+    file before YAML became the default (the ladder, the bakery and the
+    chapel) written as Mason lines by to-mason from its .mason.yaml, its src
+    the .mason name it had. (Every other YAML file goes through to-mason in
+    YamlOnly.)"""
+    out = {}
+    lines = glob.glob(os.path.join(ROOT, 'scenes', '**', '*.mason'), recursive=True) + \
+        glob.glob(os.path.join(FIXTURES, '*.mason'))
+    for path in lines:
+        with open(path, encoding='utf-8') as f:
+            out[path] = (f.read(), os.path.basename(path), os.path.dirname(path))
+    for path in EVERY_YAML:
+        if os.path.dirname(path) != STEPS and os.path.basename(path) not in ('bakery.mason.yaml', 'chapel.mason.yaml'):
+            continue
+        name = os.path.basename(path).split('.mason')[0] + '.mason'
+        with open(path, encoding='utf-8') as f:
+            out[path] = (to_mason(f.read(), os.path.basename(path)), name, os.path.dirname(path))
+    return {p: v for p, v in sorted(out.items()) if os.sep + 'themes' + os.sep not in p}
+
+
+EVERY = _line_sources()     # path -> (Mason lines, src, folder)
+LADDER_LINES = {p: v for p, v in EVERY.items() if p.endswith('.yaml')}   # the ladder, the bakery, the chapel
 
 
 def blocks(b):
@@ -194,22 +221,19 @@ class Reading(unittest.TestCase):
 
 
 class EveryMasonFile(unittest.TestCase):
-    """Every .mason file in the repo, converted to YAML and read back: the
-    same facts, and built, the same blocks."""
+    """Every building in the repo in Mason lines (EVERY), converted to YAML
+    and read back: the same facts, and built, the same blocks."""
 
     def test_every_file_reads_the_same(self):
-        self.assertGreater(len(EVERY), 150)
-        for path in EVERY:
+        self.assertGreater(len(EVERY), 200)
+        self.assertGreaterEqual(len([p for p in EVERY if p.endswith('.mason')]), 10)   # the line fixtures
+        for path, (text, src, _) in EVERY.items():
             with self.subTest(os.path.relpath(path, ROOT)):
-                text = open(path, encoding='utf-8').read()
-                src = os.path.basename(path)
                 self.assertEqual(said(parse_yaml(to_yaml(text, src), src + '.yaml')), said(parse(text, src)))
 
     def test_every_file_builds_the_same_blocks(self):
-        for path in EVERY:
+        for path, (text, src, folder) in EVERY.items():
             with self.subTest(os.path.relpath(path, ROOT)):
-                text = open(path, encoding='utf-8').read()
-                src, folder = os.path.basename(path), os.path.dirname(path)
                 a = compile_text(text, src, folder)
                 b = compile_text(to_yaml(text, src), src + '.yaml', folder)
                 self.assertEqual(blocks(a), blocks(b))
@@ -218,63 +242,73 @@ class EveryMasonFile(unittest.TestCase):
                     self.assertEqual((a.others[t].said, a.others[t].words), (b.others[t].said, b.others[t].words))
 
 
+def _twins(folder):
+    """Write, in `folder`, the bakery and step 83 YAML and each one's Mason
+    twin from to-mason, and a line fixture with its YAML twin from to-yaml
+    -> [(.mason path, .mason.yaml path, the form written first)]."""
+    out = []
+    for path in (os.path.join(ROOT, 'scenes', 'greymantle', 'bakery', 'bakery.mason.yaml'),
+                 os.path.join(STEPS, 'step83_open_to_the_house.mason.yaml')):
+        yaml = os.path.join(folder, os.path.basename(path))
+        with open(path, encoding='utf-8') as f, open(yaml, 'w', encoding='utf-8') as g:
+            text = f.read()
+            g.write(text)
+        with open(yaml.removesuffix('.yaml'), 'w', encoding='utf-8') as g:
+            g.write(to_mason(text, os.path.basename(yaml)))
+        out.append((yaml.removesuffix('.yaml'), yaml, 'yaml'))
+    lines = os.path.join(folder, 'addition_back_windows.mason')
+    with open(os.path.join(FIXTURES, 'addition_back_windows.mason'), encoding='utf-8') as f, \
+            open(lines, 'w', encoding='utf-8') as g:
+        text = f.read()
+        g.write(text)
+    with open(lines + '.yaml', 'w', encoding='utf-8') as g:
+        g.write(to_yaml(text, os.path.basename(lines)))
+    out.append((lines, lines + '.yaml', 'lines'))
+    return out
+
+
 class Twins(unittest.TestCase):
-    def test_hand_written_twins_build_the_same(self):
-        for base in (os.path.join(STEPS, 'step83_open_to_the_house'),):
-            with self.subTest(base):
-                a, b = compile_file(base + '.mason'), compile_file(base + '.mason.yaml')
-                self.assertEqual(blocks(a), blocks(b))
-                self.assertEqual(a.said, b.said)
+    """A building in both forms side by side (a twin written by to-mason or
+    to-yaml): the two build the same block at every cell, every building;
+    the checks pass while the twin is what it writes now; a folder builds
+    each building once, from the form written first."""
 
-    def test_greymantle_twins_build_the_same(self):
-        """The greymantle YAML twins (to-yaml's): the same blocks as their
-        .mason files, every building."""
-        for base in GREYMANTLE_TWINS:
-            with self.subTest(base):
-                a, b = compile_file(base + '.mason'), compile_file(base + '.mason.yaml')
-                self.assertEqual(blocks(a), blocks(b))
-                self.assertEqual(set(a.others), set(b.others))
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.twins = _twins(cls.tmp.name)
+        cls.theme_folder = os.path.join(ROOT, 'scenes', 'greymantle')   # the bakery's theme
 
-
-TWINS = sorted(f for f in EVERY if os.path.isfile(f + '.yaml'))
-
-
-class EveryTwin(unittest.TestCase):
-    """Every .mason file with a .mason.yaml twin: the two build the same
-    block at every cell, and a twin to-yaml wrote (its note says so) is
-    exactly what to-yaml writes now, so the two can't drift apart."""
-
-    def test_there_are_twins(self):
-        names = {os.path.basename(f) for f in TWINS}
-        self.assertTrue([f for f in TWINS if f'{os.sep}greymantle{os.sep}' in f])   # fewer as modules move to YAML alone
-        self.assertTrue({'bakery.mason', 'step83_open_to_the_house.mason'} <= names)
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
 
     def test_twins_build_the_same_blocks(self):
-        for path in TWINS:
-            with self.subTest(os.path.relpath(path, ROOT)):
-                a, b = compile_file(path), compile_file(path + '.yaml')
+        for lines, yaml, _ in self.twins:
+            with self.subTest(os.path.basename(lines)):
+                with open(lines, encoding='utf-8') as f, open(yaml, encoding='utf-8') as g:
+                    a = compile_text(f.read(), os.path.basename(lines), self.theme_folder)
+                    b = compile_text(g.read(), os.path.basename(yaml), self.theme_folder)
                 self.assertEqual(blocks(a), blocks(b))
+                self.assertEqual(a.said, b.said)
                 self.assertEqual(set(a.others), set(b.others))
                 for t in a.others:
-                    self.assertEqual(blocks(a.others[t]) if hasattr(a.others[t], 'world') else None,
-                                     blocks(b.others[t]) if hasattr(b.others[t], 'world') else None)
+                    self.assertEqual(a.others[t].said, b.others[t].said)
 
-    def test_written_twins_are_to_yamls_text(self):
-        written = [f for f in TWINS if WRITTEN in open(f + '.yaml', encoding='utf-8').read()]
-        yaml_first = {f for f in TWINS if WRITTEN_MASON in open(f, encoding='utf-8').read()}
-        self.assertTrue({f for f in TWINS if f'{os.sep}greymantle{os.sep}' in f} - yaml_first <= set(written))
-        for path in written:
-            with self.subTest(os.path.relpath(path, ROOT)):
-                text = open(path, encoding='utf-8').read()
-                self.assertEqual(to_yaml(text, os.path.basename(path)), open(path + '.yaml', encoding='utf-8').read(),
-                                 f'stale: python -m blockrender.mason to-yaml {os.path.relpath(path, ROOT)} '
-                                 f'-o {os.path.relpath(path, ROOT)}.yaml')
+    def test_the_checks_pass_and_a_folder_builds_each_once(self):
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(mason_main(['to-yaml', '--check', self.tmp.name]), 0)
+            self.assertEqual(mason_main(['to-mason', '--check', self.tmp.name]), 0)
+        got = sources(self.tmp.name)
+        for lines, yaml, first in self.twins:
+            with self.subTest(os.path.basename(lines)):
+                self.assertEqual([p for p in got if p in (lines, yaml)], [yaml if first == 'yaml' else lines])
 
 
 SWITCHED = [os.path.join(ROOT, 'scenes', 'greymantle', p) for p in (
     'watch-tower/watch_tower', 'apiary/apiary', 'bridges/timber/timber_bridge', 'bridges/timber/timber_bridge_short',
     'bridges/timber/timber_bridge_short_land', 'kitchen_house/kitchen_house', 'stable/stable', 'food_farm',
-    'farmhouse_ranch/cottage')]
+    'farmhouse_ranch/cottage', 'bakery/bakery', 'chapel/chapel')]
 
 
 class SwitchedModules(unittest.TestCase):
@@ -291,32 +325,23 @@ class SwitchedModules(unittest.TestCase):
                 self.assertIn(WRITTEN_MASON, to_mason(open(base + '.mason.yaml', encoding='utf-8').read(),
                                                       os.path.basename(base) + '.mason.yaml'))
 
+    def test_the_ladder_is_yaml(self):
+        """The Mason ladder is written in YAML, its default form: no step in
+        Mason lines (to-mason prints a step's lines on demand)."""
+        self.assertEqual(glob.glob(os.path.join(STEPS, '*.mason')), [])
+        self.assertGreaterEqual(len(glob.glob(os.path.join(STEPS, '*.mason.yaml'))), 200)
+
     def test_the_checks_pass_with_no_twins(self):
-        folders = sorted({os.path.dirname(b) for b in SWITCHED})
+        folders = sorted({os.path.dirname(b) for b in SWITCHED} | {STEPS})
         with redirect_stdout(io.StringIO()):
             self.assertEqual(mason_main(['to-mason', '--check', *folders]), 0)
             self.assertEqual(mason_main(['to-yaml', '--check', *folders]), 0)
 
 
-YAML_FIRST = sorted(f for f in TWINS if WRITTEN_MASON in open(f, encoding='utf-8').read())
-
-
 class ToMason(unittest.TestCase):
-    """`to-mason` (to_mason.py): a building written first in YAML gets its
-    .mason twin, the same facts and blocks; a twin it wrote is exactly what
-    it writes now, and a folder builds the YAML, the source."""
-
-    def test_the_bakery_is_written_yaml_first(self):
-        self.assertIn(os.path.join(ROOT, 'scenes', 'greymantle', 'bakery', 'bakery.mason'), YAML_FIRST)
-
-    def test_yaml_first_twins_are_to_masons_text(self):
-        for path in YAML_FIRST:
-            with self.subTest(os.path.relpath(path, ROOT)):
-                text = open(path + '.yaml', encoding='utf-8').read()
-                self.assertEqual(to_mason(text, os.path.basename(path) + '.yaml'),
-                                 open(path, encoding='utf-8').read(),
-                                 f'stale: python -m blockrender.mason to-mason {os.path.relpath(path, ROOT)}.yaml '
-                                 f'-o {os.path.relpath(path, ROOT)}')
+    """`to-mason` (to_mason.py): a building written in YAML gets its .mason
+    lines, the same facts and blocks; `--check` names a twin it wrote that
+    is no longer what it writes (Twins has a folder of twins)."""
 
     def test_every_yaml_file_reads_the_same_as_its_lines(self):
         """Every .mason.yaml in the repo, written as Mason lines and read
@@ -356,10 +381,13 @@ class ToMason(unittest.TestCase):
                          'shed box: 3 wide, 2 deep, 3 tall\n')
 
     def test_a_folder_builds_the_yaml_of_a_yaml_first_twin(self):
-        for path in YAML_FIRST:
-            got = sources(os.path.dirname(path))
-            self.assertIn(path + '.yaml', got)
-            self.assertNotIn(path, got)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, os.path.basename(CHAPEL))
+            with open(CHAPEL, encoding='utf-8') as f, open(path, 'w', encoding='utf-8') as g:
+                g.write(f.read())
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(mason_main(['to-mason', path, '-o', path.removesuffix('.yaml')]), 0)
+            self.assertEqual(sources(d), [path])
 
     def test_check_names_stale_twins(self):
         with tempfile.TemporaryDirectory() as d:
@@ -398,20 +426,23 @@ class Step113Yaml(unittest.TestCase):
         self.assertEqual(self.b.others['workshop'].said['roof'], 'gable, spruce, ridge front to back')
 
     def test_the_step_83_house_as_it_was(self):
-        a = compile_file(os.path.join(STEPS, 'step83_open_to_the_house.mason'))
+        a = compile_file(os.path.join(STEPS, 'step83_open_to_the_house.mason.yaml'))
         self.assertEqual((a.box.x0, a.box.z0), (self.b.box.x0, self.b.box.z0))
         self.assertEqual(a.said | {'site': '2x1 chunks'}, self.b.said)
 
 
 class ToYamlCommand(unittest.TestCase):
     def test_prints_and_writes(self):
-        path = os.path.join(STEPS, 'step83_open_to_the_house.mason')
-        out = io.StringIO()
-        with redirect_stdout(out):
-            self.assertEqual(mason_main(['to-yaml', path]), 0)
-        self.assertIn('buildings:\n  - name: house\n', out.getvalue())
-        self.assertIn('  - name: room\n    box: {wide: 5, deep: 3, tall: 3}\n', out.getvalue())
+        step = os.path.join(STEPS, 'step83_open_to_the_house.mason.yaml')
         with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'step83.mason')                  # the step in Mason lines
+            with open(step, encoding='utf-8') as f, open(path, 'w', encoding='utf-8') as g:
+                g.write(to_mason(f.read(), os.path.basename(step)))
+            out = io.StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(mason_main(['to-yaml', path]), 0)
+            self.assertIn('buildings:\n  - name: house\n', out.getvalue())
+            self.assertIn('  - name: room\n    box: {wide: 5, deep: 3, tall: 3}\n', out.getvalue())
             target = os.path.join(d, 'house.mason.yaml')
             self.assertEqual(mason_main(['to-yaml', path, '-o', target]), 0)
             self.assertEqual(blocks(compile_file(target)), blocks(compile_file(path)))
@@ -631,8 +662,9 @@ class Structured(unittest.TestCase):
         back its very text; every greymantle one splits."""
         from blockrender.mason.yaml_parts import PARTS, split, text_of
         unsplit = []
-        for path in EVERY:
-            for name, mine in parse(open(path, encoding='utf-8').read(), path).items():
+        self.assertGreater(len(LADDER_LINES), 190)
+        for path, (text, src, _) in LADDER_LINES.items():
+            for name, mine in parse(text, src).items():
                 for key, (_, _, value, *_) in mine.items():
                     word = key.rsplit(' ', 1)[0] if key.split(' ')[-1].isdigit() else key
                     if word not in PARTS or ', ' not in value:
@@ -646,10 +678,11 @@ class Structured(unittest.TestCase):
         self.assertLess(len(unsplit), 5, unsplit)
 
     def test_twins_lines_are_short_and_unquoted(self):
-        for path in TWINS:
-            y = open(path + '.yaml', encoding='utf-8').read()
-            if WRITTEN not in y or f'{os.sep}greymantle{os.sep}' not in path:
+        """What to-yaml writes from the greymantle bakery's and chapel's lines."""
+        for path, (text, src, _) in LADDER_LINES.items():
+            if f'{os.sep}greymantle{os.sep}' not in path:
                 continue
+            y = to_yaml(text, src)
             with self.subTest(os.path.relpath(path, ROOT)):
                 self.assertTrue(all(len(r) <= 100 for r in y.splitlines()))
                 self.assertFalse([r for r in y.splitlines() if '"' in r.split('#', 1)[0]])
@@ -668,19 +701,14 @@ class Structured(unittest.TestCase):
         self.assertEqual(facts['']['windows'][2], '2 tall, none at the front, left at 3, 1 at the front upstairs')
 
 
-CHAPEL = os.path.join(ROOT, 'scenes', 'greymantle', 'chapel', 'chapel.mason.yaml')
-EVERY_YAML = sorted(glob.glob(os.path.join(ROOT, 'scenes', '**', '*.mason.y*ml'), recursive=True))
-
-
 class YamlOnly(unittest.TestCase):
-    """A building written in YAML first (the chapel, the bakery) is
-    first-class: it builds, passes the check and to-yaml --check, its
-    .mason twin is written by to-mason and a folder builds the YAML; a
-    YAML file with no .mason beside it builds too, and every YAML file in
-    Mason lines builds the same blocks."""
+    """A building written in YAML (the chapel, the bakery) is first-class:
+    it builds, passes the check and to-yaml --check, and to-mason writes its
+    lines; a YAML file with no .mason beside it builds too, and every YAML
+    file in Mason lines builds the same blocks."""
 
-    def test_the_chapel_is_written_yaml_first_and_builds(self):
-        self.assertIn(CHAPEL.removesuffix('.yaml'), YAML_FIRST)
+    def test_the_chapel_is_written_in_yaml_and_builds(self):
+        self.assertFalse(os.path.exists(CHAPEL.removesuffix('.yaml')))
         self.assertEqual(sources(os.path.dirname(CHAPEL)), [CHAPEL])
         b = compile_file(CHAPEL)
         self.assertEqual(b.wing.side, 'back')

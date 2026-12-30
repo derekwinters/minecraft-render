@@ -1,0 +1,16 @@
+# Step 40: the step 39 house with its front door one block right of the
+# middle; the window and step beside it keep clear of it as before.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall: 4, tall upstairs: 2}
+    storeys: 2
+    raised: 1 block on cobblestone
+    walls: {block: stone bricks, upstairs: spruce}
+    corners: oak logs
+    door: {wall: front, block: oak, move: 1 right}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+    dormers: 2 at the front
+    chimney: {where: back right, block: bricks}

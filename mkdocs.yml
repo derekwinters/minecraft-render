@@ -138,24 +138,24 @@ nav:
 
 extra:
   # The live Mason editor's example picker (docs/mason/editor.md), first one
-  # shown on load. The editor shows each in Mason's YAML form (a .mason file
-  # by its .mason.yaml twin, else written as YAML at build time). docs/hooks.py packs each file's folder into the editor's
+  # shown on load. The editor shows each in Mason's YAML form (a .mason file,
+  # if one is listed, by its .mason.yaml twin, else written as YAML at build time). docs/hooks.py packs each file's folder into the editor's
   # bundle (docs/tools/site-pages.md, "The live Mason editor").
   mason_live:
     examples:
-      - file: scenes/examples/mason/step07_chimney.mason
+      - file: scenes/examples/mason/step07_chimney.mason.yaml
         label: "Step 7: a house with a chimney"
-      - file: scenes/examples/mason/theme01_greymantle.mason
+      - file: scenes/examples/mason/theme01_greymantle.mason.yaml
         label: "Theme 1: a house the greymantle theme dresses"
-      - file: scenes/examples/mason/step39_dormers.mason
+      - file: scenes/examples/mason/step39_dormers.mason.yaml
         label: "Step 39: dormers"
-      - file: scenes/examples/mason/step78_corbelled_turrets.mason
+      - file: scenes/examples/mason/step78_corbelled_turrets.mason.yaml
         label: "Step 78: corbelled turrets"
       - file: scenes/examples/mason/step113_yaml.mason.yaml
         label: "Step 113: four buildings on one plot"
       - file: scenes/examples/mason/step136_cottage.mason.yaml
         label: "Step 136: a cottage"
-      - file: scenes/greymantle/bakery/bakery.mason
+      - file: scenes/greymantle/bakery/bakery.mason.yaml
         label: "Greymantle bakery"
       - file: scenes/palespire/tower_hall/tower_hall.mason.yaml
         label: "Palespire tower hall"

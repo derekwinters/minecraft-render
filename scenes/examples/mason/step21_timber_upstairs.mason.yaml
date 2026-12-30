@@ -1,0 +1,15 @@
+# Step 21: the step 8 house with timber walls upstairs: stone bricks on
+# the ground storey, spruce planks above, standing on an oak log beam.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall per storey: 4}
+    storeys: 2
+    raised: 1 block on cobblestone
+    walls: {block: stone bricks, upstairs: spruce}
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+    chimney: {where: back right, block: bricks}

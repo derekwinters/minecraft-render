@@ -1,0 +1,21 @@
+# Step 66b: the step 66 house with the lean-to's roof turned to face the
+# yard: high at its open front and falling to its back wall ('high at the
+# front'), as the apiary's beekeeper's lean-to is.
+site: 1x1 chunks
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence to the shed, gate
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall: 4}
+    raised: 1 block on cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+
+  - name: shed
+    box: {wide: 5, deep: 3, tall: 3}
+    at: {left: 2, front: 11}
+    walls: {block: stone bricks, open: at the front}
+    roof: {style: shed, block: spruce, flush: yes, high at: the front}

@@ -1,0 +1,16 @@
+# Step 79: floors 2 thick ('floor: spruce, 2 thick'): a three-storey stone
+# house, each floor between storeys two rows, stone bricks under a spruce
+# top, as the greymantle style's floor slabs are; each storey keeps its 4
+# rows of room, so it is 6 floor to floor, and the stairs climb 5.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 8, deep: 6, tall: 4}
+    storeys: 3
+    stairs: spruce
+    walls: stone bricks
+    floor: {block: spruce, thick: 2}
+    door: {wall: front, block: oak}
+    windows: {per wall: 1, block: glass panes, tall: 2}
+    roof: {style: gable, block: deepslate tiles}

@@ -1,0 +1,21 @@
+# Step 72b: the step 67b house with its deck corbelled a block out on
+# deepslate brick corbels ('corbelled 1 out, on deepslate brick
+# corbels'): the parapet on the ring outside the walls, so the lookout's
+# posts stand on the walk at the walls' corners, clear of the merlons,
+# as the greymantle watch tower's roof posts.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 7, tall: 4}
+    storeys: 2
+    walls: stone bricks
+    corners: oak logs
+    roof: flat, oak, parapet, crenellated, corbelled 1 out, on deepslate brick corbels
+
+  - name: lookout
+    box: {wide: 7, deep: 7, tall: 4}
+    at: on the roof
+    walls: {open: yes, beam: no}
+    corners: oak logs
+    roof: {style: hip, block: spruce, flush: yes}

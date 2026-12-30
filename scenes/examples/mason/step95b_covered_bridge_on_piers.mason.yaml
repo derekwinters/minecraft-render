@@ -1,0 +1,22 @@
+# Refinement after step 95: a covered bridge on piers ('piers: 2, 3
+# thick', 'cover at: on the bridge'): a spruce deck 33 long, 4 over the
+# ground, on two stone piers 3 thick and solid ends as long, the bays
+# between equal; a spruce fence along both edges; and a second building
+# on the deck, its walls open on posts every 4 under a dark oak beam, a
+# dark oak gable over it: the sides and roof of a covered bridge.
+site: 3x1 chunks
+
+buildings:
+  - name: house
+    bridge: {long: 33, wide: 5, high: 4}
+    walls: {block: stone bricks, foot: cobblestone}
+    floor: spruce
+    piers: {count: 2, thick: 3}
+    walk: railed with spruce fence
+
+  - name: cover
+    box: {wide: 33, deep: 5, tall: 4}
+    at: on the bridge
+    walls: open, dark oak log beam, stripped spruce log posts every 4
+    corners: stripped spruce logs
+    roof: {style: gable, block: dark oak}

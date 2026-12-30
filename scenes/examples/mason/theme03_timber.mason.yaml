@@ -1,0 +1,17 @@
+# Theme 3: the theme 2 house in the timber theme. The file is the same
+# but for its theme line, so every block changes and nothing else.
+theme: timber
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall per storey: 4}
+    storeys: 2
+    stairs: yes
+    raised: 1 block
+    door: front
+    patio: {wall: front, deep: 3}
+    balcony: front
+    windows: 2 per wall
+    trim: yes
+    roof: gable
+    chimney: back right
