@@ -164,7 +164,10 @@ Every cellar is its plot's full chunk (USER rule): the vaults run under the curt
 corner tower, whose foundations stop one row below grade, and their outer hall rows there
 are sealed. Every building and the pens keep 2 open blocks to the curtain and the
 corner towers above ground (USER rule), and the pens' fences 2 off the curtain, clear of the towers; the pens are 9 x 4 inside, entered through an airlock
-(outer gate, vestibule, inner gate) shared by each two neighbouring pens. Details, sources and
+(outer gate, vestibule, inner gate) shared by each two neighbouring pens. The whole ward
+exports as one build (`ward_dye/export_ward_dye.py`: `.litematic`, structure-block tiles, a
+3D viewer and a placement note), 58 x 29 x 75 and 21,076 blocks, pasted at X 0, Y 84, Z -1
+from the ward's front-left (north-west) outer corner until a site is chosen. Details, sources and
 the open points are in `ward_dye/README.md`.
 
 ## Standard chunk vault

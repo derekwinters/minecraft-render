@@ -6,7 +6,8 @@ sheep pens keep WALL_CLEARANCE open blocks to the curtain and every tower above 
 ward edge below ground (the buildings' full-chunk vaults reach under the curtain and the
 back-east tower, whose foundations stop at g-1: no block of a vault lands on a curtain or
 tower block, and the outer hall rows under them are sealed with a 1-thick wall; the hall
-joins the Dyehouse's and the Kiln house's vaults under the lane); 16 pens, one per colour, in the colour order, with their
+joins the Dyehouse's and the Kiln house's vaults under the lane); the whole-ward export
+(export_ward_dye.py: paste corner from the front-left outer corner, only entities left out); 16 pens, one per colour, in the colour order, with their
 an airlock vestibule (outer gate, vestibule, inner gate) for every pen; the 12 garden strips.
 
     python -m unittest scenes/jarngard/ward_dye/test_ward_dye.py
@@ -149,6 +150,21 @@ class TestWardDye(unittest.TestCase):
         self.assertEqual(sum(s['colour'] is not None for s in strips), 7)
         for s in strips:
             self.assertEqual((s['x'][1] - s['x'][0] + 1, s['z'][1] - s['z'][0] + 1), (K.STRIP_W, K.STRIP_L))
+
+    def test_whole_ward_export(self):
+        import export_ward_dye as E
+        from blockrender.export import Model
+        m = Model(RES['world'], E.placement(RES), name=E.NAME)
+        (dx, dz), (cx, cz) = E.frame(RES)
+        self.assertEqual((cx, cz), (-5, -5))           # the front-left tower's plinth corner
+        self.assertEqual(m.min, (0, 84, -1))           # the gatehouse 1 out in front
+        self.assertEqual(m.size, (58, 29, 75))
+        left = {k.split(' ')[0] for k in m.unmapped}
+        self.assertTrue(left <= {'item_frame', 'copper_golem'} | {n for n in left if n.endswith('sheep')}, left)
+        self.assertEqual(sum(n for k, n in m.unmapped.items() if 'sheep' in k), 2 * 16)
+        banners = {st[0].split(':')[1].replace('_wall_banner', '').replace('_banner', '')
+                   for st in m.states.values() if st[0].endswith('banner')}
+        self.assertEqual(len(banners), 16)             # the banners are blocks: all 16 colours in the files
 
 
 if __name__ == '__main__':

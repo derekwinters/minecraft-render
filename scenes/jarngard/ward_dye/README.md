@@ -151,7 +151,9 @@ Renders, all `out/*.png`:
 - `ward_dye_iso_front` (from outside the gate) and `ward_dye_iso_back` (from
   the back, the Kiln house in its corner);
 - `ward_dye_clearance`, the east column from above with the 2-block gaps;
-- `ward_dye_pens`, the pens' front end: the walkway and the airlock gates.
+- `ward_dye_pens`, the pens' front end: the walkway and the airlock gates;
+- `ward_dye_export_iso` and `ward_dye_export_vaults`, the whole-ward export
+  as built and its vault level (from `export_ward_dye.py`).
 
 ## Constants (all in `ward_dye_kit.py`, each tagged)
 
@@ -176,5 +178,36 @@ Renders, all `out/*.png`:
 | PEN_SHEEP, PEN_LAMPS_EVERY | 2, 2 | ESTIMATE |
 | DYEHOUSE_AT, KILN_AT | (34, 18), (34, 50) | PLAN |
 
-The ward has no 3D export of its own: it has no world site yet. The two
-buildings export from their module folders.
+## The whole-ward export (to build it)
+
+`export_ward_dye.py` writes the whole ward as one build, in its own design
+frame: the curtain, the corner towers, the gatehouse, the lanes, the dye
+garden, the sheep pens with their airlocks, the Dyehouse, the Kiln house and
+their three standard chunk vaults (the same World the renders draw,
+`ward_dye_kit.build()`).
+
+```
+python scenes/jarngard/ward_dye/export_ward_dye.py
+```
+
+It writes `out/ward_dye/`: `ward_dye.litematic`, four structure-block tiles
+`ward_dye_tile_*.nbt`, `ward_dye_viewer.html` (layer by layer, vaults
+included) and `ward_dye_placement.txt`, plus two check renders,
+`out/ward_dye_export_iso.png` and `out/ward_dye_export_vaults.png`.
+
+- **No site yet** (USER): X and Z count from the ward's **front-left
+  (north-west) outer corner**, the outer corner of the front-left corner
+  tower (design x -5, z -5), as X 0, Z 0. The gate faces **north** (-Z), as
+  in ward 1; Y is world Y.
+- **Size** 58 x 29 x 75 (east-west x height x north-south), 21,076 blocks.
+- **Paste corner** (Litematica origin): **X 0, Y 84, Z -1** from that corner;
+  the gatehouse stands 1 block out in front of the corner towers.
+- **Levels**: walking level Y 93; the vaults walk at Y 87 and their floor slab,
+  Y 84, is the lowest row. Dig the east column's three chunks (plots (2, 1),
+  (2, 2) and (2, 3)) out to Y 84 first.
+- **Place by hand** (entities, not in the files): 12 copper golems (8 in the
+  Dyehouse vaults, 4 in the Kiln house vault), 150 item frames and 32 sheep
+  (2 of each colour, one colour per pen). The banners are blocks and are in the
+  files.
+
+The two buildings also export on their own from their module folders.
