@@ -15,50 +15,68 @@ watchtower's finial. Light comes from lanterns and campfires, kept subtle.
 
 This is a **first design concept** (Dec 2026). No build exists yet, so every
 size is an ESTIMATE and every layout a proposal; correct any number in the
-named constants at the top of a scene.
+building's Mason file (each word's line, or a `blocks:` line).
 
-## Kit
+## Written in Mason
 
-`viking_kit.py` holds the role palette (`PALETTE`) and the shared builders:
-
-- `hall(...)`: the timber hall every building is made from. Length and width,
-  wall height, eave reach, an optional bow (long walls narrower at the ends),
-  the sheer (ridge lift toward the gables), timber-framed walls with daub
-  panels (`infill`), eave props (`ext_posts`), dark oak shingle bands
-  (`bands`), the eave fringe and barge boards (`fascia`), hooded gable doors,
-  a side door with an eave notch or a gabled porch (`porch`, built by
-  `gable_porch`), an open gable (workshops), inner roof posts and tie beams, a
-  smoke louvre and the finials (`'dragon'` or `'small'`).
-- `gable_porch(...)`: a small gabled porch on posts with a carved lintel and
-  benches.
-- `palisade`, `gate`, `watchtower`: the defence.
-- `jetty`, `longship`: the landing.
-- yard dressing: `shield`, `drying_rack`, `weapon_rack`, `crates`, `planter`,
-  `woodpile`.
-- small helpers: `long_hearth`, `lantern_post`, `spruce_tree`,
-  `merge_mirrored` (a mirrored copy, used to turn dwellings' doors toward the
-  village centre).
-
-Each module's scene has a `place(w, x0, z0, ...)` function that builds it into
-any `World`; the village concept lays the modules out with those.
-
-## Modules and renders
-
-- **Longhouse** (`longhouse/`): the chieftain's hall, the centrepiece.
-- **Dwelling** (`dwelling/`): the standard family house, with porch and
-  store-wing variants.
-- **Smithy** (`smithy/`): an open-gabled forge shed with a lean-to store.
-- **Palisade, gate and watchtower** (`palisade/`): one straight run.
-- **Jetty and longship** (`jetty/`).
-- **Village concept** (`village/`, a whole-style render): all of them together
-  inside a ring palisade by the water, with an iso from each side and a
-  labelled site plan, plus a 3D viewer and schematic of the whole village.
+Every building is a Mason file (`<module>/<module>.mason.yaml`) in the
+`viking` theme, with a sidecar (`.mason.toml`) naming its views, labels and 3D
+files:
 
 ```
-python -m blockrender scenes/viking/longhouse/longhouse.py
+python -m blockrender.mason build scenes/viking/longhouse/longhouse.mason.yaml
 python -m blockrender scenes/viking/village/village.py
 python -m blockrender.tools render --style viking
 ```
+
+**The theme** (`viking.theme`): spruce plank walls on a cobblestone foot, dark
+oak log corners (the frame and props), stripped spruce log trim (the sill
+beam and posts), a spruce floor and roof, dark oak stairs (the verges and
+shingle bands), a spruce door, a cobblestone chimney. The Norse words read
+their roles from it (`norse_kit.roles_from`): a theme with other woods gives
+the same buildings in them.
+
+**The Norse words** (`blockrender/mason/norse.py`, builders in
+`norse_kit.py`; docs/tools/mason.md):
+
+- `norse hall:` the timber hall every building is made from: `long`, `wide`,
+  `walls N tall`, `eaves`, `overhang` past the gables, `bowed B over the end
+  L`, `sheer` (the ridge's lift toward the gables), `posts every`, a
+  `side door` (with `porch`), `gable doors`, `open left gable` (workshops),
+  `dragon`/`small`/`no finials`, and `no` for the inner posts, smoke louvre,
+  daub, props, fascia or bands. Said twice (a list), the second hall is a wing
+  (the dwelling's store wing).
+- `long fire:` the longhouse's hearth.
+- `palisade:` a straight `run from A to B` or a `ring N across`, with a gap
+  for its `palisade gate:`, the fighting walk and buttresses; `watchtower:`.
+- `open water:`, `plank jetty:`, `longship:` the landing.
+- `woodpile:`, `lantern pole:`, `drying rack:`, `spruce tree:` yard dressing.
+
+Places count from the hall's front-left corner (the file's `at:`), y 0 the
+footing course. What no word says (the furniture, the yard's paths and
+gardens, the smithy's forge and lean-to, the porch's posts) is in each file's
+`blocks:` lines, grouped under comments. Each file builds block for block the
+design the Python builders made before the switch
+(tests/test_mason_viking.py).
+
+## Modules and renders
+
+- **Longhouse** (`longhouse/longhouse.mason.yaml`): the chieftain's hall, the
+  centrepiece.
+- **Dwelling** (`dwelling/dwelling.mason.yaml`): the standard family house;
+  its porch and store-wing variants are shape variants, files of their own
+  (`dwelling_porch.mason.yaml`, `dwelling_annex.mason.yaml`).
+- **Smithy** (`smithy/smithy.mason.yaml`): an open-gabled forge shed with a
+  lean-to store.
+- **Palisade, gate and watchtower** (`palisade/palisade.mason.yaml`): one
+  straight run; `palisade_ring.mason.yaml` is the village's ring (no
+  pictures of its own).
+- **Jetty and longship** (`jetty/jetty.mason.yaml`).
+- **Village concept** (`village/village.py`, a whole-style render): the
+  modules' Mason files stamped inside the ring by the water
+  (`blockrender/mason/stamp.py`), the western dwellings mirrored, the ground
+  between them dressed with the Norse builders; an iso from each side, a
+  labelled site plan, and a 3D viewer and schematic of the whole village.
 
 ## Open questions for the next round
 

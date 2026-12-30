@@ -1,0 +1,408 @@
+# The viking longhouse's pictures and 3D files
+# (python -m blockrender.mason build scenes/viking/longhouse/longhouse.mason.yaml).
+# Every place below is in the site's frame: x and z the hall's plus 5 and 6, y from the footing course.
+# Scales, yaws and label sizes: view only (ESTIMATE).
+name = "viking_longhouse"
+title = "Viking longhouse"
+views = ["iso_front", "iso_rear", "front", "gable", "cutaway", "section", "plan"]
+exports = ["litematic", "nbt", "html"]
+
+[placement]
+offset = [-5, 65, -4]
+folder = "viking_longhouse_3d"
+note = """
+The viking longhouse: a 29 x 11 bow-sided timber hall (9 at the gables), walls to row 3, ridge row 9
+rising to row 11 at the gables, with its porch, props and dressed yard. Sizes are proposals
+(ESTIMATE). No site is chosen: the yard's grass row lies at Y 64 and the hall's left gable at X 0,
+its front wall (at its widest) at Z 2, as the Python builder placed it. The front faces north.
+Shields and hides in item frames, the weapon rack (an armour stand), the split-log piles and the
+chopping block are not exported: place them by hand."""
+
+[cuts.iso_front]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 30
+scale = 30
+title = "from the front-left"
+note = "29 x 11 walls (bow-sided, 9 at the gables), walls to row 3, ridge row 9 rising to row 11 at the gables, eaves row 2 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.iso_rear]
+labels = false
+as_written = true
+camera = "iso back-right"
+yaw = 35
+scale = 30
+title = "from the back-right"
+note = "29 x 11 walls (bow-sided, 9 at the gables), walls to row 3, ridge row 9 rising to row 11 at the gables, eaves row 2 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.front]
+labels = false
+as_written = true
+camera = "ortho front"
+scale = 34
+title = "front elevation"
+note = "29 x 11 walls (bow-sided, 9 at the gables), walls to row 3, ridge row 9 rising to row 11 at the gables, eaves row 2 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[cuts.gable]
+labels = false
+as_written = true
+camera = "ortho left"
+scale = 34
+title = "gable end (left) elevation"
+note = "29 x 11 walls (bow-sided, 9 at the gables), walls to row 3, ridge row 9 rising to row 11 at the gables, eaves row 2 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[cuts.cutaway]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 35
+pitch = 45
+scale = 30
+clip = {y = ["", 3]}
+title = "cutaway above the wall tops"
+note = "29 x 11 walls (bow-sided, 9 at the gables), walls to row 3, ridge row 9 rising to row 11 at the gables, eaves row 2 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+without = [{blocks = ["dark oak slab", "dark oak stairs", "red terracotta stairs", "spruce stairs"], y = [2, ""]}]
+style = {label_size = 24, ao = 0.3}
+
+[cuts.section]
+labels = false
+as_written = true
+camera = "ortho front"
+scale = 34
+clip = {z = [11, ""]}
+title = "long section on the ridge line, looking at the back wall"
+note = "29 x 11 walls (bow-sided, 9 at the gables), walls to row 3, ridge row 9 rising to row 11 at the gables, eaves row 2 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[cuts.plan]
+labels = false
+as_written = true
+camera = "ortho top"
+clip = {y = ["", 1]}
+title = "plan cut at row 2 (front at the bottom)"
+note = "29 x 11 walls (bow-sided, 9 at the gables), walls to row 3, ridge row 9 rising to row 11 at the gables, eaves row 2 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[[labels]]
+text = "Dragon-head finials on crossed bargeboards"
+at = [4.5, 14.5, 8.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Ridge sweeps up 2 toward each gable (upturned hull)"
+at = [6.5, 11, 11]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Gable door under a carved hood and hatch vent"
+at = [5, 1.5, 10.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Gabled porch: carved lintel, red-painted ends, benches"
+at = [15.5, 5.5, 2.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Weapon rack, barrels and crates by the porch"
+at = [10.5, 0.5, 3.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Smoke louvre: slab cap on fence posts"
+at = [19.5, 11.5, 11.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Spruce shingles with dark oak bands, dark oak verges"
+at = [24.5, 6, 7.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Trapdoor fringe under the eave"
+at = [27.5, 1.8, 4.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Dark oak props on cobble pads carry the eave"
+at = [21.5, 0.5, 5.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Shields hung on the wall between the props"
+at = [27.5, 2.5, 6]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Timber frame: stripped sill beam and posts, daub panels"
+at = [31.5, 2, 7]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Gable door under a carved hood, red board above"
+at = [34, 1.5, 11.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Woodpile and chopping block"
+at = [35.5, 0.5, 14.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Firewood stacked along the back wall"
+at = [15.5, 0.5, 17.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Back slope runs unbroken, gable to gable"
+at = [19.5, 7, 14.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Dragon-head finials"
+at = [34.5, 14.5, 13.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Ridge row 9, 11 at the gables"
+at = [22.5, 10, 4]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Eave line sweeps up toward the gables"
+at = [31.5, 4.5, 4]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Finials: horns and dragon heads"
+at = [4.5, 14.5, 4]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Side door under the gabled porch"
+at = [15.5, 0.5, 4]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Crossed bargeboards end in carved dragon heads"
+at = [4, 14.5, 13.5]
+side = "left"
+views = ["gable"]
+
+[[labels]]
+text = "Red-painted tongues"
+at = [4, 13.5, 8.5]
+side = "right"
+views = ["gable"]
+
+[[labels]]
+text = "Dark oak verge"
+at = [4, 8.5, 14.5]
+side = "left"
+views = ["gable"]
+
+[[labels]]
+text = "Hatch vent"
+at = [5, 6.5, 11.5]
+side = "right"
+views = ["gable"]
+
+[[labels]]
+text = "Gabled porch over the side door"
+at = [5, 2.5, 2.5]
+side = "right"
+views = ["gable"]
+
+[[labels]]
+text = "Gable door: stripped-log frame, carved hood, red board"
+at = [5, 0.5, 11.5]
+side = "right"
+views = ["gable"]
+
+[[labels]]
+text = "Eaves sweep down to 2 above the yard"
+at = [5, 3.5, 4.5]
+side = "right"
+views = ["gable"]
+
+[[labels]]
+text = "Long fire: campfires in a cobble kerb, cauldron"
+at = [17.5, 0.5, 11.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Roof posts in two rows, every 4"
+at = [13.5, 3, 8.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Wall benches"
+at = [14.5, 0.5, 15.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "High seat with banners and lanterns"
+at = [19.5, 0.5, 15.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Sleeping end: beds, chest, loom"
+at = [7.5, 0.5, 13.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Store end: barrels, chests, hay"
+at = [31.5, 1, 8.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Tapestries: blue and black banners on the back wall"
+at = [26.5, 2.5, 15.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Trestle tables beside the fire"
+at = [17.5, 0.5, 13.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Loft over the store end, ladder up"
+at = [28.5, 3.5, 11.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Daub panels in a stripped-log frame"
+at = [11.5, 2, 6]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Smoke louvre over the long fire"
+at = [19.5, 10.5, 11]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Roof posts and tie beams"
+at = [13.5, 3.5, 11]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Long fire in its cobble kerb"
+at = [16.5, -0.5, 11]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "High seat lanterns, banners either side"
+at = [20.5, 1.5, 15]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Loft over the store end"
+at = [30.5, 3.5, 11]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Loft post with the ladder on its face"
+at = [29.5, 1.5, 11]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Hanging lanterns"
+at = [11.5, 7.5, 11]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Sleeping end"
+at = [7.5, 0.5, 13]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Long fire"
+at = [19.5, 1, 11.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Roof post"
+at = [13.5, 1, 8.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Wall bench"
+at = [15.5, 1, 7.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "High seat"
+at = [19.5, 1, 15.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Beds"
+at = [6.5, 1, 13.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Stores"
+at = [31.5, 1, 8.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Side door"
+at = [15.5, 1, 6.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Gable doors"
+at = [33.5, 1, 11.5]
+side = "right"
+views = ["plan"]
+

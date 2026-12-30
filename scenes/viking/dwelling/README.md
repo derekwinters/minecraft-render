@@ -1,14 +1,14 @@
 # Dwelling
 
-The standard family house of the village, built with the same
-`viking_kit.hall` as the longhouse but shorter, narrower and lower. Every
-number is an ESTIMATE (design concept); they are the constants at the top of
-`dwelling.py`.
+The standard family house of the village, written in Mason
+(`dwelling.mason.yaml`): the same `norse hall:` word as the longhouse but
+shorter, narrower and lower, the hearth, furniture, garden and yard in its
+`blocks:` lines. Every number is an ESTIMATE (design concept). Rows (y) count from the footing course, y 0, as in the Mason file; the yard's grass is row -1.
 
 | What | Value |
 |---|---|
-| Walls | 11 x 7, straight (no bow), cobble footing at y=1, timber frame (stripped sill beam and posts, daub panels) y=2..3 |
-| Roof | shingles banded with dark oak, eaves 2 past the walls at y=2 (one above the yard) on dark oak props, ridge y=7, +1 over the end bays and the overhang, a smoke louvre |
+| Walls | 11 x 7, straight (no bow), cobble footing on row 0, timber frame (stripped sill beam and posts, daub panels) rows 1 and 2 |
+| Roof | shingles banded with dark oak, eaves 2 past the walls on row 1 (one above the yard) on dark oak props, ridge row 6, +1 over the end bays and the overhang, a smoke louvre |
 | Finials | two short crossed horns with stair-cut heads (the dragon heads are kept for the longhouse) |
 | Door | one spruce door in the west gable under a carved hood, lantern on a chain under the overhang |
 | Inside | one campfire in a cobble kerb under the louvre, two beds at the back end, a chest, a loom, a barrel and a crafting table |
@@ -16,14 +16,14 @@ number is an ESTIMATE (design concept); they are the constants at the top of
 
 ## Variants
 
-`place(..., variant=...)` gives the village some variety instead of four copies:
+Shape variants, each a Mason file of its own, give the village some variety instead of four copies:
 
 | Variant | What changes |
 |---|---|
-| `'plain'` | the house above |
-| `'porch'` | the roof carried 3 past the door gable (`PORCH_DEEP`) on two dark oak posts over a plank floor, benches, shields and a lantern under it |
-| `'annex'` | a 5 x 5 store wing (`ANNEX_LEN`, `ANNEX_W`) on the far gable, walls to y=3 with eaves 1, its ridge 2 below the house ridge, its own door, small horn finials, hay, barrels, a composter and a sheep |
+| `dwelling.mason.yaml` | the house above |
+| `dwelling_porch.mason.yaml` | the roof carried 3 past the door gable (`overhang: 3 and 1`) on two dark oak posts over a plank floor, benches, shields and a lantern under it |
+| `dwelling_annex.mason.yaml` | a 5 x 5 store wing (a second `norse hall:`) on the far gable, walls to row 2 with eaves 1, its ridge 2 below the house ridge, its own door, small horn finials, hay, barrels, a composter and a sheep |
 
-`place(..., mirror=True)` builds it mirrored, the door in the east gable; the
-village uses that so every door faces the centre. The village uses two porch
+The village stamps the western two mirrored (`stamp(..., mirror=True)`), the
+door in the east gable, so every door faces the centre. The village uses two porch
 houses (toward the gate) and two with store wings (behind the hall).

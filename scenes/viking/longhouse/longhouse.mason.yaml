@@ -1,0 +1,156 @@
+# The viking longhouse: the chieftain's hall, centrepiece of the viking village
+# concept. A bow-sided timber hall 29 x 11 (9 at the gables) on a cobble footing,
+# walls to row 3, its roof down to 2 above the yard and sweeping up toward both
+# gables, crossed bargeboards with dragon heads, a gabled porch over the side door,
+# a long fire under a smoke louvre; benches, tables, tapestries, a high seat and a
+# loft over the stores inside; a dressed yard round it.
+# Places are counted from the hall's front-left corner at its widest (the front
+# wall's left end), y 0 the footing course (the walking surface inside y 0, the
+# floor in the grass row y -1). Every size: ESTIMATE (design concept, no build yet).
+# The `blocks:` lines are the fittings and the yard no word says, written from
+# the hall the Python builder made (scenes/viking/longhouse/longhouse.py, retired).
+theme: viking
+site: 39x23 blocks
+
+buildings:
+  - name: house
+    at: {left: 5, front: 6}
+    norse hall:
+      long: 29
+      wide: 11
+      walls: 4
+      eaves: 2
+      overhang: 1
+      bowed: {by: 1, end: 5}
+      sheer: 1 and 2
+      posts: 4
+      side door: 10
+      porch: yes
+      gable doors: left and right
+      finials: dragon
+    long fire: {at: 14 5, each way: 3}   # ESTIMATE: 7 long on the centre line, a cauldron at the right end
+    woodpile:   # ESTIMATE: by the east gable
+      - from: {from: 30, to: 30, at: 8}
+        tall: 2
+        logs along: z
+    lantern pole:   # ESTIMATE: either side of the porch
+      - {at: 6 -5, tall: 3}
+      - {at: 14 -5, tall: 3}
+    drying rack:   # ESTIMATE: off the west gable
+      - from: {from: -4, to: -2, at: 2}
+        tall: 2
+        hung with: leather
+    blocks:
+      # the yard: trodden earth, paths, beds of earth and sand
+      - coarse dirt at -1 -1 -6 to -1 -1 16
+      - coarse dirt at 29 -1 -6 to 29 -1 16
+      - coarse dirt at -2 -1 -2 to -2 -1 3
+      - coarse dirt at 0 -1 -2 to 7 -1 -1
+      - coarse dirt at 13 -1 -2 to 28 -1 -2
+      - coarse dirt at 30 -1 -2 to 30 -1 3
+      - coarse dirt at 13 -1 -1 to 15 -1 -1
+      - coarse dirt at 17 -1 -1 to 19 -1 -1
+      - coarse dirt at 21 -1 -1 to 28 -1 -1
+      - coarse dirt at 0 -1 0 to 3 -1 0
+      - coarse dirt at 25 -1 0 to 28 -1 0
+      - coarse dirt at -2 -1 7 to -2 -1 12
+      - coarse dirt at 30 -1 7 to 30 -1 12
+      - coarse dirt at 0 -1 10 to 3 -1 12
+      - coarse dirt at 25 -1 10 to 28 -1 12
+      - coarse dirt at 4 -1 11 to 15 -1 12
+      - coarse dirt at 17 -1 11 to 19 -1 12
+      - coarse dirt at 21 -1 11 to 24 -1 12
+      - coarse dirt at 16 -1 12
+      - coarse dirt at 20 -1 12
+      - cobblestone at 4 0 1
+      - cobblestone at 24 0 1 to 26 0 1
+      - cobblestone at 28 0 1
+      - cobblestone at 0 0 3
+      - cobblestone at 0 0 8
+      - cobblestone at 1 0 9 to 2 0 9
+      - cobblestone at 4 0 9
+      - cobblestone at 24 0 9
+      - cobblestone at 27 0 9
+      - cobblestone at 5 0 10
+      - cobblestone at 8 0 10
+      - cobblestone at 12 0 10 to 13 0 10
+      - cobblestone at 23 0 10
+      - dirt at 17 -1 -3 to 21 -1 -3
+      - dirt path at 9 -1 -6 to 11 -1 -5
+      - dirt path at -5 -1 4 to -2 -1 6
+      - dirt path at 30 -1 4 to 33 -1 6
+      - mossy cobblestone at 6 0 0 to 8 0 0
+      - mossy cobblestone at 22 0 0
+      - mossy cobblestone at 0 0 1 to 1 0 1
+      - mossy cobblestone at 3 0 9
+      - mossy cobblestone at 28 0 9
+      - mossy cobblestone at 6 0 10 to 7 0 10
+      - mossy cobblestone at 17 0 10
+      - mossy cobblestone at 21 0 10 to 22 0 10
+      - spruce planks at 25 3 2 to 27 3 8
+      - spruce planks at 24 3 3 to 24 3 7
+      # furniture and fittings
+      - black banner at 10 2 9, wall +z
+      - black banner at 18 2 9, wall +z
+      - blue banner at 6 2 9, wall +z
+      - blue banner at 22 2 9, wall +z
+      - chest at 2 0 2, facing back
+      - chest at 25 4 3, facing back
+      - chest at 5 0 -2, facing front
+      - chest at 26 0 8, facing front
+      - dark oak slab at 12 0 7 to 13 0 7, half top
+      - dark oak slab at 15 0 7 to 16 0 7, half top
+      - dark oak stairs at 5 0 9 to 9 0 9, facing back
+      - dark oak stairs at 11 0 9 to 12 0 9, facing back
+      - dark oak stairs at 14 0 9, facing back
+      - dark oak stairs at 16 0 9 to 23 0 9, facing back
+      - dark oak stairs at 5 0 1 to 9 0 1, facing front
+      - dark oak stairs at 11 0 1 to 23 0 1, facing front
+      - ladder at 23 0 5 to 23 3 5, wall +x
+      - lantern at 13 1 9
+      - lantern at 15 1 9
+      - lantern at 6 7 5, hanging
+      - lantern at 22 7 5, hanging
+      - loom at 2 0 8, facing front
+      - red banner at 12 2 9, wall +z
+      - red banner at 16 2 9, wall +z
+      - red bed at 1 0 7, facing back, part foot
+      - red bed at 1 0 8, facing back, part head
+      - red bed at 1 0 3, facing front, part foot
+      - red bed at 1 0 2, facing front, part head
+      - red carpet at 14 0 8
+      - white bed at 3 0 7, facing back, part foot
+      - white bed at 3 0 8, facing back, part head
+      - white bed at 3 0 3, facing front, part foot
+      - white bed at 3 0 2, facing front, part head
+      # stores and dressing
+      - armor stand at 15 0 -3, facing front
+      - barrel at 26 0 2 to 27 0 2
+      - barrel at 27 0 3
+      - barrel at 27 0 7 to 27 0 8
+      - barrel at 26 1 2
+      - barrel at 25 4 7
+      - barrel at 4 0 -3 to 5 0 -3, facing front
+      - barrel at 5 1 -3, facing front
+      - chopping block at 30 0 2
+      - cornflower at 17 0 -3
+      - cornflower at 20 0 -3
+      - dandelion at 19 0 -3
+      - dark oak planks at 13 0 9
+      - dark oak planks at 15 0 9
+      - hay block at 25 0 8
+      - hay block at 26 4 3
+      - hay block at 26 4 7
+      - item frame at 18 2 -1, item shield, wall +z
+      - item frame at 22 2 -1, item shield, wall +z
+      - item frame at 12 2 1, item shield, wall -z
+      - item frame at 16 2 1, item shield, wall -z
+      - item frame at 20 2 1, item shield, wall -z
+      - log pile at 5 0 11 to 7 0 11, axis x
+      - log pile at 9 0 11 to 11 0 11, axis x
+      - log pile at 13 0 11 to 15 0 11, axis x
+      - log pile at 17 0 11 to 19 0 11, axis x
+      - log pile at 21 0 11 to 23 0 11, axis x
+      - poppy at 18 0 -3
+      - poppy at 21 0 -3
+      - stripped spruce log at 24 0 5 to 24 2 5

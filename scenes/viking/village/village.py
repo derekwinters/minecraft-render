@@ -8,29 +8,37 @@ palisade, its gate facing the water, a jetty with the longship below it.
     out/viking_village_plan.png        site plan from above, water at the bottom, every building labelled
     out/viking_village_3d/...          Litematica, structure-block tiles and the 3D viewer
 
-Every building is a viking module, placed by its own place() function; this
-scene only lays them out. Front (-z) is the water side. Every position and
-size here is an ESTIMATE (a layout proposal; no site chosen yet).
+Every building is a viking module's Mason file, stamped here
+(blockrender/mason/stamp.py): the longhouse, the dwellings (porch and annex
+variants, the western two mirrored), the smithy, the jetty with its longship,
+and the ring palisade with its gate and watchtower
+(palisade/palisade_ring.mason.yaml). This scene lays them out and dresses the
+open ground between them (paths, the meeting place, trees, stores, the beach)
+with the Norse builders (blockrender/mason/norse_kit.py). Its frame is the
+builders': the yard row at y = 0, so each file goes in one row up. Front (-z)
+is the water side. Every position and size here is an ESTIMATE (a layout
+proposal; no site chosen yet).
 """
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STYLE_DIR = os.path.dirname(HERE)
-for sub in ('', 'longhouse', 'dwelling', 'smithy', 'jetty'):
-    sys.path.insert(0, os.path.join(STYLE_DIR, sub))
+sys.path.insert(0, os.path.dirname(os.path.dirname(STYLE_DIR)))
 
-import viking_kit as K                                        # noqa: E402
-import longhouse as LH                                        # noqa: E402
-import dwelling as DW                                         # noqa: E402
-import smithy as SM                                           # noqa: E402
-import jetty as JT                                            # noqa: E402
 from blockrender import World, render, iso, ortho, L, Style   # noqa: E402
-from blockrender.world import disc, ring                      # noqa: E402
+from blockrender.mason import norse_kit as K                  # noqa: E402
+from blockrender.mason.stamp import stamp, stamped            # noqa: E402
+
+LONGHOUSE = os.path.join(STYLE_DIR, 'longhouse', 'longhouse.mason.yaml')
+DWELLING = {v: os.path.join(STYLE_DIR, 'dwelling', f'dwelling_{v}.mason.yaml') for v in ('porch', 'annex')}
+SMITHY = os.path.join(STYLE_DIR, 'smithy', 'smithy.mason.yaml')
+JETTY = os.path.join(STYLE_DIR, 'jetty', 'jetty.mason.yaml')
+RING = os.path.join(STYLE_DIR, 'palisade', 'palisade_ring.mason.yaml')
 
 # ---------------------------------------------------------------- layout (all ESTIMATE)
-RING_D = 81                      # ESTIMATE: palisade ring diameter, centred on the longhouse
-GATE_W = 4                       # ESTIMATE: as the palisade module
+RING_D = 81                      # ESTIMATE: palisade ring diameter, centred on the longhouse (said in palisade_ring.mason.yaml)
+GATE_W = 4                       # ESTIMATE: as the palisade module (said in palisade_ring.mason.yaml)
 LONGHOUSE_AT = (-14, -5)         # ESTIMATE: left gable x, front wall z (centre line z = 0)
 DWELLINGS = [                    # ESTIMATE: (left gable x, front wall z, variant) of each dwelling
     (-31, -9, 'porch'),          # west, toward the gate: roof carried out over a porch
@@ -39,7 +47,7 @@ DWELLINGS = [                    # ESTIMATE: (left gable x, front wall z, varian
     (16, 14, 'annex'),           # north-east, behind the longhouse
 ]
 SMITHY_AT = (16, -28)            # ESTIMATE: by the gate on the east, downwind of the houses
-TOWER_AT = (-9, -37)             # ESTIMATE: watchtower posts' corner, just inside the gate on the west
+TOWER_AT = (-9, -37)             # ESTIMATE: watchtower posts' corner, just inside the gate on the west (said in palisade_ring.mason.yaml)
 GROUND = 45                      # ESTIMATE: grass out to |x|, z <= 45
 SHORE_Z = -46                    # ESTIMATE: beach line; water below it
 WATER_TO = -78                   # ESTIMATE: water shown out to this z
@@ -73,30 +81,61 @@ def lay(w, x, z, block):
         w.put(x, 0, z, block)
 
 
+def shifted(h, dx, dz):
+    """A builder's key points (a hall's, the ship's) moved by (dx, dz): its x
+    keys and z keys, and its roof-top function."""
+    out = {}
+    for k, v in h.items():
+        if callable(v):
+            out[k] = (lambda f: lambda x, z: f(x - dx, z - dz))(v)
+        elif isinstance(v, int) and k[0] in 'xz' or k in ('bow', 'stern', 'mid', 'door_x') and v is not None:
+            out[k] = v + (dz if k[0] == 'z' else dx)
+        else:
+            out[k] = v
+    return out
+
+
+def place(w, path, x, z, mirror=False):
+    """Stamp a viking module's Mason file with its hall's front-left corner
+    (the words' corner) at (x, z), one row up (its footing course on the
+    yard row); mirror=True mirrors it left-right about the hall. -> its
+    Norse key points moved to the village's frame."""
+    _, b = stamped(path)
+    halls = b.norse['halls']
+    ax = b.box.x0
+    if mirror:                     # the hall keeps its columns: the site flips round it
+        ax = b.site.width - (halls[0]['x1'] - halls[0]['x0'] + 1) - b.box.x0
+    stamp(w, path, at=(x - ax, 1, z - b.box.z0), mirror=mirror)
+    info = dict(b.norse)
+    info['halls'] = [shifted(h, x, z) for h in halls]
+    for k in ('ship', 'gate', 'tower'):
+        if k in info:
+            info[k] = shifted(info[k], x, z)
+    return info
+
+
 def build():
     w = World()
     # land, beach and water
     K.ground(w, -GROUND, GROUND, SHORE_Z + 2, GROUND)
     w.fill(-GROUND, 0, SHORE_Z, GROUND, 0, SHORE_Z + 1, 'sand')
-    JT.water(w, -GROUND, GROUND, WATER_TO, SHORE_Z - 1)
+    K.water(w, -GROUND, GROUND, WATER_TO, SHORE_Z - 1)
 
-    # palisade ring with the gate on the water side
-    area = set(disc(RING_D, 0, 0))
-    wall = set(ring(list(area)))
-    zg = min(z for (x, z) in wall if x == 0)
-    gaps = [(x, zg) for x in range(-(GATE_W // 2) - 1, -(GATE_W // 2) + GATE_W + 1)]
-    inside = lambda x, z: (x, z) in area and (x, z) not in wall      # noqa: E731
-    K.palisade(w, sorted(wall), inside, gaps=gaps)
-    gate = K.gate(w, 0, zg, width=GATE_W, height=4)
+    # palisade ring with the gate on the water side, the watchtower inside it
+    ring = place(w, RING, 0, 0)
+    gate, zg = ring['gate'], ring['gate']['z']
 
     # buildings
-    lh = LH.place(w, *LONGHOUSE_AT, ground=False)
-    # doors toward the middle: the western dwellings are built mirrored (door in the east gable)
-    dw = [DW.place(w, x, z, seed=i, ground=False, mirror=x < 0, variant=v)
-          for i, (x, z, v) in enumerate(DWELLINGS)]
-    sm = SM.place(w, *SMITHY_AT, ground=False)
-    tw = K.watchtower(w, *TOWER_AT, size=5, deck=8)
-    jt = JT.place(w, xc=0, zs=SHORE_Z, with_shore=False)
+    lh = place(w, LONGHOUSE, *LONGHOUSE_AT)['halls'][0]
+    # doors toward the middle: the western dwellings are mirrored (door in the east gable)
+    dw = []
+    for x, z, v in DWELLINGS:
+        d = place(w, DWELLING[v], x, z, mirror=x < 0)['halls'][0]
+        d['door_gable_x'] = d['x1'] if x < 0 else d['x0']
+        dw.append(d)
+    sm = place(w, SMITHY, *SMITHY_AT)['halls'][0]
+    jt = {'ship': place(w, JETTY, 0, SHORE_Z)['ship']}
+    tw = ring['tower']
 
     # paths: gate to the longhouse door and on round it, branches to each door
     door = (lh['door_x'], lh['z0'] - 1)
@@ -106,7 +145,7 @@ def build():
     line(w, (0, zg - 1), (0, SHORE_Z + 2), 4)                       # gate down to the jetty
     for x in range(-2, 2):
         w.put(x, 0, SHORE_Z + 1, 'spruce_planks'); w.put(x, 0, SHORE_Z, 'spruce_planks')
-    yard_z = lh['zc'] - LH.WIDTH // 2 - LH.EAVE - 2                 # the lane in front of the hall
+    yard_z = lh['z0'] - lh['eave'] - 2                 # the lane in front of the hall
     line(w, (lh['x0'] - 4, yard_z), (lh['x1'] + 4, yard_z), 2)
     line(w, (lh['x0'] - 4, yard_z), (lh['x0'] - 4, lh['zc'] + 10), 2)
     line(w, (lh['x1'] + 4, yard_z), (lh['x1'] + 4, lh['zc'] + 10), 2)
@@ -145,12 +184,6 @@ def build():
     for xr in (-12, 6):
         K.drying_rack(w, xr, xr + 4, SHORE_Z + 1, hang='food')
     K.crates(w, [(3, SHORE_Z + 3, 2), (4, SHORE_Z + 3, 1), (-5, SHORE_Z + 3, 1)])
-    # ladders up to the fighting walk either side of the gate
-    for lx in (-12, 7):
-        zl = min(z for (x, z) in wall if x == lx) + 1
-        for y in range(1, K.PAL_WALK_Y + 1):
-            if w.get(lx, y, zl + 1) is None:
-                w.put(lx, y, zl + 1, 'ladder', wall='-z')
     return w, {'lh': lh, 'dw': dw, 'sm': sm, 'tw': tw, 'jt': jt, 'gate': gate, 'zg': zg, 'door': door}
 
 
@@ -164,9 +197,9 @@ def main():
     zc, top = lh['zc'], lh['top']
     ship = jt['ship']
     tx, tz = TOWER_AT
-    note = (f'Palisade ring {RING_D} across, gate {GATE_W} wide toward the water; longhouse {LH.LENGTH} x {LH.WIDTH}, '
-            f'four dwellings {DW.LENGTH} x {DW.WIDTH} (two with porches, two with store wings), smithy {SM.LENGTH} x {SM.WIDTH}, jetty and a '
-            f'{JT.SHIP_LEN}-long longship. All positions and sizes ESTIMATE (layout proposal).')
+    note = (f'Palisade ring {RING_D} across, gate {GATE_W} wide toward the water; longhouse 29 x 11, '
+            f'four dwellings 11 x 7 (two with porches, two with store wings), smithy 9 x 7, jetty and a '
+            f'23-long longship. All positions and sizes ESTIMATE (layout proposal).')
     labels = [
         L('Longhouse: the chieftain\'s hall', (lh['xm'] + 0.5, top(lh['xm'], zc) + 1, zc + 0.5), 'left'),
         L('Dwelling with a porch', (dw[0]['xm'] + 0.5, dw[0]['top'](dw[0]['xm'], dw[0]['zc']) + 1, dw[0]['zc']), 'left'),
