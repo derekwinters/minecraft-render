@@ -95,7 +95,7 @@ side = "left"
 views = ["iso_front"]
 
 [[labels]]
-text = "Split logs stacked along the back eave line"
+text = "Logs stacked along the back eave line"
 at = [12.5, 0.5, 20]
 side = "right"
 views = ["iso_rear"]

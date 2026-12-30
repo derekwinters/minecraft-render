@@ -16,7 +16,7 @@ ESTIMATE (design concept). Rows (y) count from the footing course, y 0, as in th
 | Finials | dark oak horns crossing at each apex, stair-carved dragon heads, red terracotta tongues |
 | Doors | a spruce door in each gable in a stripped-log frame under a carved hood (stair brackets and a slab canopy) with a red board above, a hatch vent and a lantern on a chain; the side door at x=10 under a gabled porch 3 deep: dark oak posts, a stripped lintel with red-painted ends, benches, a horned finial |
 | Inside | a 7-long fire (campfires in a cobble-slab kerb, a cauldron at one end) under a smoke louvre (a slab cap on fence posts over a gap in the ridge); two rows of stripped-log roof posts every 4 with tie beams; dark oak wall benches and trestle tables; a high seat with banners and lanterns on the back wall, blue and black banner tapestries between the posts, shields on the front wall; beds, a chest and a loom at the west end; barrels, chests and hay at the east end under a 4-deep loft (row 4) reached by a ladder on a post |
-| Yard | lantern posts by the porch, shields on the wall between the props, firewood stacked along the back wall, a weapon rack, barrels and chests, a flower planter, a hide rack off the west gable, a woodpile and chopping block by the east gable |
+| Yard | lantern posts by the porch, shields on the wall between the props, firewood (spruce logs on their sides) along the back wall, a weapon rack, barrels and chests, a flower planter, a hide rack off the west gable, a woodpile and chopping block by the east gable |
 
 ## Decisions
 

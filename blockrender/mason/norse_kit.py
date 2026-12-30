@@ -525,10 +525,11 @@ def planter(w, x0, x1, z, plant='poppy'):
 
 
 def woodpile(w, x0, x1, z, h=2, axis='z'):
-    """A stack of split logs against a wall."""
+    """A stack of logs laid on their sides against a wall (vanilla logs, so
+    the 3D files carry them): spruce, with an oak log here and there."""
     for x in _rng(x0, x1):
         for y in _rng(1, h):
-            w.put(x, y, z, 'log_pile', axis=axis)
+            w.put(x, y, z, 'oak_log' if (x + 2 * y + 3 * z) % 5 == 0 else 'spruce_log', axis=axis)
 
 
 # ---------------------------------------------------------------- palisade

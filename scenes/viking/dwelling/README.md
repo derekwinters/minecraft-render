@@ -12,7 +12,7 @@ shorter, narrower and lower, the hearth, furniture, garden and yard in its
 | Finials | two short crossed horns with stair-cut heads (the dragon heads are kept for the longhouse) |
 | Door | one spruce door in the west gable under a carved hood, lantern on a chain under the overhang |
 | Inside | one campfire in a cobble kerb under the louvre, two beds at the back end, a chest, a loom, a barrel and a crafting table |
-| Outside | split logs stacked along the back eave line, a hide drying rack, a chopping block, a lantern post, a barrel and a shield by the door, a 4 x 5 fenced kitchen garden (wheat, carrots, beetroot) in front |
+| Outside | spruce logs stacked on their sides along the back eave line, a hide drying rack, a chopping block (an upright stripped oak log), a lantern post, a barrel and a shield by the door, a 4 x 5 fenced kitchen garden (wheat, carrots, beetroot) in front |
 
 ## Variants
 

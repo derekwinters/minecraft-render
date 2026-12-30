@@ -25,13 +25,16 @@ VIKING = os.path.join(ROOT, 'scenes', 'viking')
 # The Python builders' block maps (viking_kit.py and each module's place(), removed in the
 # switch), with the yard's grass, in the Mason frame: x and z from the hall's front-left corner
 # (the palisade's gate centre, the jetty's shoreline centre, the ring's centre), y from the
-# footing course. (blocks, sha256 of the sorted (x, y, z, name, state)).
+# footing course. (blocks, sha256 of the sorted (x, y, z, name, state)). Since then the woodpiles,
+# firewood and chopping blocks are vanilla logs (spruce on their sides, an oak log here and there; an
+# upright stripped oak log) in place of the library-only log pile and chopping block: those five files'
+# digests are of that, every other block unchanged.
 DESIGN = {
-    'longhouse/longhouse': (2406, 'f0bf4e0d34a31e940614473203fd2acedadcd77146949b9aac6a6aec99167bf2'),
-    'dwelling/dwelling': (1066, 'da5122e70a4ee8a45a7c3d55c128258bad5aed20c353a1bc03aac419c051de25'),
-    'dwelling/dwelling_porch': (1106, '9d1783ffaa9492ff4e8f09f5274875c9e1cd8c8d68fa075e8dee1bbcccf0eabf'),
-    'dwelling/dwelling_annex': (1201, '97eb2e09a7072680af709cb04ad5d0866bd29c0b896aa83a1fac65e3933a52b1'),
-    'smithy/smithy': (633, 'f5568701af8c729427097d2c588a820cd687efc6e58053e45ba0329e3afccec0'),
+    'longhouse/longhouse': (2406, 'fa3b98f61f349e9251ee224adccbd82cd99483aa153ea6738a2690dea3bd5331'),
+    'dwelling/dwelling': (1066, '2475936ef9b30b3956053c4fa45fa1848f81cd47ce16a52b403e42bcd03be39a'),
+    'dwelling/dwelling_porch': (1106, '793fc14f0586c84aec2281b5e18a0e5f3d88586f3658673ad71a8151c50cb124'),
+    'dwelling/dwelling_annex': (1201, '0390fd0692fc0dbcea1615c101dcd3cda981de6982b33ec5fff96d72476ed8fc'),
+    'smithy/smithy': (633, '7f6b99d5f1191c58a2982c493a87d9fd258836b87119d79467aff2f6b9dd09c1'),
     'palisade/palisade': (1118, '01bc75bd0949a12302c65bd3dab684d56fff2ea704e533d3939eeea9d77bc973'),
     'jetty/jetty': (4238, '1d8ee6b7ac21e313ee4151c1c4cbd8185f1bfad1d8b9b68bda4638dd217196d2'),
     'palisade/palisade_ring': (9003, '800ddcaa51e106c78e2ee83c329cfa3c9190a38544cdd2877f383fef95846a50'),
@@ -115,6 +118,15 @@ class Village(unittest.TestCase):
         # the western dwellings are mirrored: the door in the east gable
         self.assertEqual([d['door_gable_x'] == d['x1'] for d in v.info['dw']], [True, False, True, False])
         self.assertEqual(v.world.get(0, 0, v.info['zg']).name, 'dirt_path')
+
+    def test_every_viking_block_is_vanilla(self):
+        sys.path.insert(0, os.path.join(VIKING, 'village'))
+        import importlib
+        v = importlib.import_module('village')
+        names = {blk.name for _, blk in v.world.items()}
+        for stem in DESIGN:
+            names |= {blk.name for _, blk in compile_file(path(stem)).world.items()}
+        self.assertFalse(names & {'log_pile', 'chopping_block'})
 
 
 if __name__ == '__main__':

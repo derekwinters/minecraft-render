@@ -84,7 +84,8 @@ design the Python builders made before the switch
 - Roof finish: spruce shingles now; a turf roof would need a moss or grass
   stair the palette does not have yet.
 - Whether the village sits by water at all, and which side faces it.
-- Logs and charcoal stacks (`log_pile`) and chopping blocks are library
-  dressing with no vanilla block, and shields and hides in item frames, the
-  weapon racks (armour stands) and sheep are entities: the 3D exports leave
-  them out and list them in the placement note.
+- Shields and hides in item frames, the weapon racks (armour stands) and
+  sheep are entities: the 3D exports leave them out and list them in the
+  placement note. Woodpiles and firewood are vanilla logs laid on their sides
+  (spruce, an oak log here and there) and chopping blocks an upright stripped
+  oak log, so the 3D files carry them.

@@ -15,8 +15,8 @@ The viking longhouse: a 29 x 11 bow-sided timber hall (9 at the gables), walls t
 rising to row 11 at the gables, with its porch, props and dressed yard. Sizes are proposals
 (ESTIMATE). No site is chosen: the yard's grass row lies at Y 64 and the hall's left gable at X 0,
 its front wall (at its widest) at Z 2, as the Python builder placed it. The front faces north.
-Shields and hides in item frames, the weapon rack (an armour stand), the split-log piles and the
-chopping block are not exported: place them by hand."""
+Shields and hides in item frames and the weapon rack (an armour stand) are not exported: place them
+by hand."""
 
 [cuts.iso_front]
 labels = false
