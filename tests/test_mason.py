@@ -5107,6 +5107,12 @@ class RefinementAfterStep92(unittest.TestCase):
         b = compile_text('site: 2x2 chunks\nwall run: 20 wide, 20 deep, 3 thick, 5 tall\npassage: 2 wide, 3 tall, left\n')
         self.assertEqual({c[0] for c in b.passage.cells}, {b.box.x0, b.box.x0 + 1, b.box.x0 + 2})
 
+    def test_front_torches_go_on_the_field_face_of_any_side(self):
+        b = compile_text('site: 2x2 chunks\nwall run: 20 wide, 20 deep, 3 thick, 5 tall\n'
+                         'passage: 2 wide, 3 tall, right, torches either side in front\n')
+        torches = [p for p, blk in b.world.items() if blk.name == 'torch']
+        self.assertEqual({x for x, y, z in torches}, {b.box.x1 + 1})          # outside the right wall
+
 
 class Step93Buttresses(unittest.TestCase):
     """Stepped buttresses along a wall run's field face."""

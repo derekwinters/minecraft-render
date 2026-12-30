@@ -182,14 +182,15 @@ def build_arch(w, x0, x1, h, z, ring, key, springer, teeth, side=False):
 def arch_faces(w, passage, x0, x1, faces):
     """The passage's arch (its voussoirs, keystones, springers and teeth)
     on each face z in `faces` (z, outward dz), and a torch either side
-    on both faces (`torches either side`) or the front's (`in front`); a
-    passage through a side wall: along z, each face an x."""
+    on both faces (`torches either side`) or the front's (`in front`: the
+    field face, the first in `faces`, whichever way it looks); a passage
+    through a side wall: along z, each face an x."""
     p = passage
     side = p.side in ('left', 'right')
     across = 'x' if side else 'z'
-    for z, dz in faces:
+    for i, (z, dz) in enumerate(faces):
         build_arch(w, x0, x1, p.tall, z, p.voussoirs, p.keystones, p.springers, p.teeth, side)
-        if p.torches == 'both' or p.torches == 'front' and dz < 0:
+        if p.torches == 'both' or p.torches == 'front' and i == 0:
             wall = ('+' if dz < 0 else '-') + across
             for x in (x0 - 1, x1 + 1):
                 w.put(*((z + dz, 2, x) if side else (x, 2, z + dz)), 'torch', wall=wall)
