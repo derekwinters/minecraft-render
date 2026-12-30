@@ -1153,4 +1153,15 @@ def s_cocoa(world, pos, b, mat, cam):
 
 
 SHAPES['cactus'] = s_cactus
+
+
+def s_rod(world, pos, b, mat, cam):
+    """Rod (end rod): a thin upright rod on a small square base, standing on
+    the block below, as an end rod facing up."""
+    q = box(world, pos, mat, b, (.31, 0, .31), (.69, .06, .69), cull=False)
+    q += box(world, pos, mat, b, (.44, .06, .44), (.56, 1, .56), emissive=0.6, cull=False)
+    return q
+
+
+SHAPES['rod'] = s_rod
 SHAPES['cocoa'] = s_cocoa
