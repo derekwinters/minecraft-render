@@ -492,8 +492,9 @@ def state_boxes(mid, props):
         return [_edge_box(w, 2 / 16, 6 / 16, 10 / 16, 5 / 16, 11 / 16)]
     if n == 'lever':
         return [((5 / 16, 4 / 16, 5 / 16), (11 / 16, 12 / 16, 11 / 16))]
-    if n in ('campfire', 'soul_campfire'):
-        return [((0, 0, 0), (1, 7 / 16, 1))]
+    if n in ('campfire', 'soul_campfire'):            # the logs and the ember log, as drawn
+        from .shapes import campfire_parts
+        return [(lo, hi) for lo, hi, _, _ in campfire_parts(f or '-z')]
     if n in ('enchanting_table',):
         return [((0, 0, 0), (1, 12 / 16, 1))]
     if n in ('stonecutter',):

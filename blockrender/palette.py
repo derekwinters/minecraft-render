@@ -130,8 +130,14 @@ block('torch', {'all': T.stick, 'flame': T.flame}, shape='torch', opaque=False,
       emissive=2.2, glow=FIRE)
 block('lantern', {'all': T.lantern_body, 'cap': T.iron_dark}, shape='lantern',
       opaque=False, emissive=1.2, glow=FIRE)
-block('campfire', {'all': T.log_side, 'ash': T.ash, 'flame': T.flame, 'smoke': T.smoke}, shape='campfire',
+block('campfire', {'all': T.campfire_bark, 'log': T.campfire_log, 'log_lit': T.campfire_log_lit,
+                   'ember': T.campfire_ember, 'ember_cold': T.campfire_ember_cold,
+                   'fire': T.campfire_fire, 'smoke': T.smoke}, shape='campfire',
       opaque=False, emissive=1.6, glow=FIRE)
+block('soul_campfire', {'all': T.campfire_bark, 'log': T.campfire_log, 'log_lit': T.soul_campfire_log_lit,
+                        'ember': T.soul_campfire_ember, 'ember_cold': T.campfire_ember_cold,
+                        'fire': T.soul_campfire_fire, 'smoke': T.smoke}, shape='campfire',
+      opaque=False, emissive=1.6, glow=(120, 220, 230))
 
 # --------------------------------------------------------------- other
 block('glass', T.glass, translucent=True, opaque=False, outline=False)

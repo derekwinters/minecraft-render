@@ -334,17 +334,119 @@ def s_lantern(world, pos, b, mat, cam):
     return q
 
 
-def s_campfire(world, pos, b, mat, cam):
-    log = mat.texture('all')
+# campfire parts in 16ths, for facing '+z' / '-z' (as the game's model: the
+# bottom logs run front to back, the upper logs cross on top of them):
+# (lo, hi, axis the log runs along, kind). Facing '+x' / '-x' swaps x and z.
+# Shared with the 3D viewer (export.state_boxes).
+CAMPFIRE_PARTS = [((1, 0, 0), (5, 4, 16), 'z', 'log'),        # bottom logs
+                  ((11, 0, 0), (15, 4, 16), 'z', 'log'),
+                  ((0, 3, 1), (16, 7, 5), 'x', 'log'),        # upper logs
+                  ((0, 3, 11), (16, 7, 15), 'x', 'log'),
+                  ((5, 0, 0), (11, 1, 16), 'z', 'ember')]     # the ember log between
+
+
+def campfire_parts(facing='-z'):
+    """CAMPFIRE_PARTS turned to `facing`, in block units: [(lo, hi, axis, kind)]."""
+    out = []
+    for lo, hi, ax, kind in CAMPFIRE_PARTS:
+        lo, hi = tuple(v / 16 for v in lo), tuple(v / 16 for v in hi)
+        if facing in ('+x', '-x'):
+            lo, hi, ax = (lo[2], lo[1], lo[0]), (hi[2], hi[1], hi[0]), 'z' if ax == 'x' else 'x'
+        out.append((lo, hi, ax, kind))
+    return out
+
+
+# rows of the campfire log sheet (blockrender/textures.py, "campfire")
+_LOG_ROWS = {'outer': 0, 'top': 4, 'inner': 8}
+
+
+def _campfire_log(world, pos, mat, lo, hi, ax, tex, lit_glow):
+    """One campfire log: bark along its length (outer side and top), the
+    sheet's inner rows on the faces toward the fire and underneath (lit:
+    ember cracks, glowing a little), end grain on its two ends."""
+    o = np.array(pos, float)
+    lo, hi = np.array(lo, float), np.array(hi, float)
+    a = 0 if ax == 'x' else 2                     # axis index the log runs along
+    c = 2 - a                                     # the horizontal axis across it
     q = []
-    q += box(world, pos, mat, b, (.06, 0, .25), (.94, .25, .44), tex=log, cull=False)
-    q += box(world, pos, mat, b, (.06, 0, .56), (.94, .25, .75), tex=log, cull=False)
-    q += box(world, pos, mat, b, (.25, .19, .06), (.44, .44, .94), tex=log, cull=False)
-    q += box(world, pos, mat, b, (.56, .19, .06), (.75, .44, .94), tex=log, cull=False)
-    q += box(world, pos, mat, b, (.3, .05, .3), (.7, .2, .7), tex=mat.texture('ash'), cull=False)
-    if b.get('lit', True):
-        ctr = np.array(pos, float) + (.5, .44 + .38, .5)
-        q.append(billboard(cam, ctr, .8, .76, mat.texture('flame'), 1.0, glow=mat.emissive))
+    for key, (p0, e1, e2) in _box_faces(lo, hi).items():
+        n = DIRS[key]
+        k = {'+x': 0, '-x': 0, '+y': 1, '-y': 1, '+z': 2, '-z': 2}[key]
+        if k == a:                                # an end: 4 x 4 end grain
+            uv, part = (0, 12 / 16, 4 / 16, 1), 'end'
+        else:
+            if k == 1:
+                part = 'top' if n[1] > 0 else 'inner'
+            else:                                 # a side: toward the fire or away
+                mid = (lo[c] + hi[c]) / 2
+                part = 'inner' if (n[c] > 0) == (mid < .5) else 'outer'
+            # lay the face out with u along the log, as the sheet is drawn
+            ea = np.zeros(3); ea[a] = hi[a] - lo[a]
+            other = (e1 if abs(e1[a]) < 1e-9 else e2)
+            p0 = np.array(p0, float)
+            if np.dot(e1, ea) < 0 or np.dot(e2, ea) < 0:
+                p0 = p0 - ea
+            r = _LOG_ROWS[part]
+            e1, e2 = ea, np.asarray(other, float)
+            uv = (lo[a], r / 16, hi[a], (r + 4) / 16)
+        on_edge = {'+x': hi[0] == 1, '-x': lo[0] == 0, '+y': hi[1] == 1, '-y': lo[1] == 0,
+                   '+z': hi[2] == 1, '-z': lo[2] == 0}[key]
+        if on_edge and full_neighbor(world, pos, key):
+            continue
+        qq = Quad(o + p0, e1, e2, tex, uv, key, outline=mat.outline)
+        if part == 'inner' and lit_glow:
+            qq.emissive, qq.glow = .35, lit_glow
+        q.append(qq)
+    return q
+
+
+def _box_faces(lo, hi):
+    """The six faces of box lo..hi: {key: (p0, e1, e2)} as box() lays them out."""
+    (x0, y0, z0), (x1, y1, z1) = lo, hi
+    dx, dy, dz = x1 - x0, y1 - y0, z1 - z0
+    return {'-z': ((x0, y1, z0), (dx, 0, 0), (0, -dy, 0)),
+            '+z': ((x1, y1, z1), (-dx, 0, 0), (0, -dy, 0)),
+            '-x': ((x0, y1, z1), (0, 0, -dz), (0, -dy, 0)),
+            '+x': ((x1, y1, z0), (0, 0, dz), (0, -dy, 0)),
+            '+y': ((x0, y1, z1), (dx, 0, 0), (0, 0, -dz)),
+            '-y': ((x0, y0, z0), (dx, 0, 0), (0, 0, dz))}
+
+
+def crossed_quads(pos, center, width, y0, y1, tex, emissive=0.0, glow=None):
+    """Two upright double-sided quads crossed in an X along the cell's
+    diagonals (fixed in the world, unlike a billboard): `width` across each,
+    from y0 to y1 in block units, centred on `center` (x, z). For crossed
+    sprites such as campfire flames; the texture is alpha-tested."""
+    o = np.array(pos, float)
+    cx, cz = center
+    d = width / 2 / np.sqrt(2)
+    h = y1 - y0
+    return [Quad(o + (cx - d, y1, cz - d), (2 * d, 0, 2 * d), (0, -h, 0), tex, emissive=emissive,
+                 outline=False, two_sided=True, glow=glow),
+            Quad(o + (cx + d, y1, cz - d), (-2 * d, 0, 2 * d), (0, -h, 0), tex, emissive=emissive,
+                 outline=False, two_sided=True, glow=glow)]
+
+
+def s_campfire(world, pos, b, mat, cam):
+    """Campfire, as the game's model: two bottom logs on the ground, two
+    upper logs crossing on top of them (which pair is on top follows
+    `facing`), an ember log on the ground between, and (lit, the default)
+    fire on two crossed planes, the logs' inner faces and the embers
+    glowing a little. lit=False: no fire, cold logs, ash in the embers."""
+    lit = b.get('lit', True)
+    facing = b.get('facing', '-z')
+    log = mat.texture('log_lit' if lit else 'log')
+    q = []
+    for lo, hi, ax, kind in campfire_parts(facing):
+        if kind == 'ember':
+            q += box(world, pos, mat, b, lo, hi, tex=mat.texture('ember' if lit else 'ember_cold'),
+                     emissive=.6 if lit else 0.0)
+        else:
+            q += _campfire_log(world, pos, mat, lo, hi, ax, log, .35 if lit else None)
+    if lit:
+        # the fire: two crossed planes as wide as the logs, a block high, as in the game
+        q += crossed_quads(pos, (.5, .5), 14.4 / 16, 1 / 16, 17 / 16, mat.texture('fire'), 1.0,
+                           glow=mat.emissive)
         # smoke=N (render only, not exported): N soft puffs rising over the fire;
         # smoke_lift=H starts them H blocks higher (a fire under a chimney: the
         # puffs leave the stack's top, not the hearth)
