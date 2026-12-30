@@ -795,6 +795,8 @@ hero = "apiary_iso.png"
 exports = [
   "out/apiary_3d/apiary.litematic",
   "out/apiary_3d/apiary.nbt",
+  "out/apiary_3d/apiary.mcstructure",
+  "out/apiary_3d/apiary_bedrock.mcpack",
   "out/apiary_3d/apiary_viewer.html",
   "out/apiary_3d/apiary.obj",
   "out/apiary_3d/apiary.mtl",
