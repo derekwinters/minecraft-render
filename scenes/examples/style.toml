@@ -21,9 +21,15 @@ id = "campfire-demo"
 title = "Campfire demo"
 scene = "campfire_demo.py"
 outputs = [
-  { glob = "out/campfire_demo_iso.png", caption = "Lit, unlit, smoking (facing +x) and soul campfires" },
+  { glob = "out/campfire_demo_iso.png", caption = "Campfires facing -z and +x, one on a hay bale with smoke, and a soul campfire" },
   { glob = "out/campfire_demo_front.png", caption = "Front elevation: the same fires in a row" },
-  { glob = "out/campfire_demo_closeup.png", caption = "A lit campfire close up: crossed logs, ember log, crossed fire planes" },
+  { glob = "out/campfire_demo_closeup.png", caption = "A campfire close up: crossed logs, ember log, crossed fire planes" },
+]
+exports = [
+  { glob = "out/campfire_demo_3d/campfire_demo_viewer.html", caption = "3D viewer" },
+  { glob = "out/campfire_demo_3d/campfire_demo.litematic", caption = "Litematica schematic" },
+  { glob = "out/campfire_demo_3d/campfire_demo.nbt", caption = "Structure-block file" },
+  { glob = "out/campfire_demo_3d/campfire_demo_placement.txt", caption = "Placement note" },
 ]
 
 # The Mason language ladder: one plain-text .mason file per step, each adding
