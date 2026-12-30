@@ -1,10 +1,11 @@
 """The Mason words the dye ward's ring took (switch-over batch 20): a
 field face's `stair on the plinth`, a storeyed tower's own battered foot
 on a wall run, a tower's banner on a named face, and the gatehouse's
-`machicolated` top with its `hip` roof. The ring and the gatehouse files
-(scenes/jarngard/ward_dye/ward_dye_curtain.mason.yaml,
-scenes/greymantle/gatehouse_roofed.mason.yaml) are checked against the
-castle kit's ring they replaced in scenes/jarngard/ward_dye/test_ward_dye.py.
+`machicolated` top with its `hip` roof. The ring file
+(scenes/jarngard/ward_dye/ward_dye_curtain.mason.yaml) is checked in
+scenes/jarngard/ward_dye/test_ward_dye.py; the roofed gatehouse
+(scenes/greymantle/gatehouse_roofed.mason.yaml) is here only, since the dye
+ward now has a wall gate.
 
     python -m pytest -q tests/test_mason_roofed_ring.py
 """

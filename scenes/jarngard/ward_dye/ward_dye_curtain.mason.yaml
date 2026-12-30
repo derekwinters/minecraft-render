@@ -10,13 +10,20 @@
 # right towers light (polished diorite base course, stair ring and merlon
 # caps), the front right and back left dark (deepslate bricks), each 8 x 8
 # and 2 out, walls to g + 11 under crenellations, floors at g + 6 and the
-# deck. The gap in the front is the gatehouse's
-# (scenes/greymantle/gatehouse_roofed.mason.yaml). Sources: the wall
+# deck. The ward's gate is a wall gate in the right (east, design x 48)
+# side, centred on z 32 at the lane between the middle row and the pens:
+# a 4-wide, 4-high arched passage through the curtain with nothing built
+# up (the mini gate's form B2, scenes/greymantle/mini-gate/), the walk
+# crossing over it; the front wall is closed. The left (west) side is
+# the wall shared with ward 1, to be taken down later: the ward kit
+# strips its field-face dressing (ward_dye_kit.plain_side). Sources: the wall
 # standard (styles/greymantle.json: wall_thick 4, walk_rows 1..2, rail_row
 # 3, floor_slab 2, storey 6); the curtain's variant (buildings/curtain.json
 # buttressed_wallrail); the corner towers (styles/greymantle.json
 # square_corner: 8 wide, 2 out, 2 storeys) and their colourways (ward 1's
-# ward file then); the ward's size (stated by the user: 3 x 4 plots). The
+# ward file then); the ward's size, the gate in the right side at z 32 and
+# the plain shared left side (stated by the user: 3 x 4 plots); the
+# passage 4 wide (the gatehouse's opening) and 4 high (the mini gate). The
 # site is the ward's design frame from design x and z -16; y 0 the ward's
 # ground g (Y 93). The ward weathers the walls with the rest of the ward.
 theme: greymantle
@@ -43,7 +50,18 @@ buildings:
       posts every: 5
       lantern posts every: 10
       starting: 2 from the left and 6 from the front   # the posts on design x and z ending in 0 and 5 (sides: z ending in 4 and 9)
-    gap: {wide: 12}                  # the gatehouse's body, design x 18..29
+    passage:                         # the ward gate: design x 46..49, z 30..33 (the lane)
+      wide: 4
+      tall: 4
+      side: right
+      portcullis: yes
+      voussoirs: polished diorite
+      keystones: chiseled stone bricks
+      springers: deepslate bricks
+      teeth: iron bars
+      torches: front                 # on the field face only: an inner torch would stand 1 from the Dyehouse
+      fence gates: {block: spruce, in: 2}
+      face cleared below the corbels: yes
     tower:
         # the corner towers (square_corner): 8 x 8 at -2..5 on both sides, walls to g + 11, floors
         # 2 thick under g + 6 and the deck, crenellated on the even squares with a slab on each

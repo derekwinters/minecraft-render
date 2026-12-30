@@ -249,6 +249,26 @@ class TestPlacement(unittest.TestCase):
         w2 = Placement(mirror_x=True).apply(w)
         self.assertEqual(state(w2, (-1, 0, 0))[1]['hinge'], 'left')
 
+    def test_mirror_flips_facings_walls_and_stair_corners(self):
+        w = World()
+        w.put(0, 0, 0, 'stone_brick_stairs', facing='-z')     # an L of stairs: an inner corner at (0, 0, 0)
+        w.put(1, 0, 0, 'stone_brick_stairs', facing='-z')
+        w.put(0, 0, 1, 'stone_brick_stairs', facing='-x')
+        w.put(5, 0, 0, 'hopper', facing='+x')
+        w.put(6, 0, 0, 'white_banner', wall='+x')
+        w.put(7, 0, 0, 'spruce_trapdoor', facing='-x', half='top')
+        w.put(9, 0, 0, 'wall_torch', wall='-x')
+        m0, m1 = Model(w), Model(w, Placement(mirror_x=True))
+        p = Placement(mirror_x=True).pos
+        flip = {'east': 'west', 'west': 'east', 'north': 'north', 'south': 'south', 'down': 'down'}
+        for q, (mid, props) in m0.states.items():
+            a, b = dict(props), dict(m1.states[p(*q)][1])
+            self.assertEqual(m1.states[p(*q)][0], mid)
+            self.assertEqual(b.get('facing'), flip.get(a.get('facing'), a.get('facing')), (mid, q))
+            if 'shape' in a:
+                self.assertEqual(b['shape'], a['shape'].replace('left', 'L').replace('right', 'left').replace('L', 'right'))
+        self.assertEqual(dict(m0.states[(0, 0, 0)][1])['shape'], 'inner_left')
+
 
 class TestFiles(unittest.TestCase):
     def world(self):

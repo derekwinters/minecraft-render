@@ -3,13 +3,20 @@ ward_dye_kit.py; the constants here only say what to show.
 
     python -m blockrender scenes/jarngard/ward_dye/ward_dye_scene.py
 
-    out/ward_dye_plan.png        top view, north (the gate) at the bottom, east on the left, every part labelled
-    out/ward_dye_iso_front.png   the ward from outside the gate (north-west)
-    out/ward_dye_iso_back.png    the ward from the back (south-east): the Kiln house in its corner
-    out/ward_dye_clearance.png   top view of the east column with the clearances to the curtain and tower
-    out/ward_dye_pens.png        close-up: the sheep pens' front end, walkway, airlock gates
+    out/ward_dye_plan.png          top view as in game (the ward west of ward 1, USER): north at the
+                                   bottom, east on the left (ward 1's plans), world X / Z rulers
+    out/ward_dye_plan_design.png   the same view in the design frame: design x / z rulers
+    out/ward_dye_iso_front.png     from the north-west: the closed front wall and the gate side
+    out/ward_dye_iso_back.png      from the south-east: the pens on the back curtain, the plain shared wall
+    out/ward_dye_clearance.png     top view of the middle row: the clearances to the curtain and the gate
+    out/ward_dye_gate.png          the gate in the right side, from outside
+    out/ward_dye_pens.png          close-up: the sheep pens, the paths and the airlock gates
 
-Every view is drawn world-true (castlekit/handed.py: the design frame mirrored in x).
+The ward stands WEST of ward 1, sharing ward 1's west curtain (USER): world X = 2639 - x,
+Z = -224 + z, so design +x is west and +z south. The library draws +x to the right looking along
++z (south), and facing south west is on your right, so every render straight from the design
+frame is world-true: no view mirror is needed (castlekit/handed.py is for frames where x runs
+east). Label sides here are given for that frame.
 """
 import os
 import sys
@@ -19,15 +26,24 @@ sys.path.insert(0, HERE)
 
 import ward_dye_kit as K                               # noqa: E402  (sets the import paths)
 from blockrender import render, iso, ortho, Style      # noqa: E402
-from castlekit import handed as H                      # noqa: E402
-from castlekit.handed import L                         # noqa: E402
+from blockrender import L as DL                        # noqa: E402  labels in the design frame (not mirrored)
+from castlekit import handed as H                      # noqa: E402  (the compass names only)
 
 OUT = os.environ.get('OUT', 'out')
+WORLD_X0, WORLD_Z0 = K.WORLD_X0, K.WORLD_Z0   # the kit's: world X = 2639 - x, Z = -224 + z
+_SIDE = {'left': 'right', 'right': 'left'}
+
+
+def L(text, at, side='auto'):
+    """A label in the design frame (world-true here). The sides below were laid out for the
+    views as first drawn (mirrored); these views are their mirror images, so the sides swap."""
+    return DL(text, at, _SIDE.get(side, side))
 LABEL_SIZE = 26             # ESTIMATE (view only): label font px
 PLAN_SCALE = 22             # ESTIMATE (view only): px per block
 ISO_SCALE = 18
 CLEAR_SCALE = 30
-PENS_SCALE = 40
+GATE_SCALE = 34
+PENS_SCALE = 30
 GUIDE = (210, 60, 40)       # view only: clearance guide colour
 # plan views only: plant sprites vanish seen from straight above, so the plans draw each
 # dye plant as a flat carpet of its dye's colour (as the apothecary's plans)
@@ -53,127 +69,163 @@ def main():
     w, wd, g = res['world'], res['wd'], res['g']
     cl = K.clearances(res)
     pg = res['info']['pens']
+    gate = res['info']['gate']
     st = Style(label_size=LABEL_SIZE, label_gap=12, glow=0.3)
-    rose = H.rose(wd.rose())
-    tw = H.world(w)
-    dye, kiln = cl['Dyehouse'], cl['Kiln house']
+    rose = H.rose(wd.rose())   # the design frame's directions named for the ward west of ward 1 (+x west)
+    tw = w
+    dye, kiln, pen = cl['Dyehouse'], cl['Kiln house'], cl['Sheep pens']
     under = {'y': (g - 2, None)}
-    note = (f'PROPOSAL, not placed in the world yet. 3 x 4 plots of 16 x 16 (x 0..47, z 0..63), walking level Y 93; '
-            f'curtain, corner towers and gatehouse: ward 1\'s earlier ring, from Mason files.\n'
-            f'Rule (USER): buildings keep {K.WALL_CLEARANCE}+ open blocks to the curtain and towers. '
-            f'Dyehouse x {dye["box"][0] + 1}..{dye["box"][1]}, z {dye["box"][2] + 1}..{dye["box"][3]} (gap {dye["gap"]}; banners overhang 1); '
+    gz = (gate[0][1], gate[-1][1])
+    gx = (min(c[0] for c in gate), max(c[0] for c in gate))
+    note = (f'PROPOSAL (layout v5, the pens as built in game). 3 x 4 plots of 16 x 16 (x 0..47, z 0..63), walking level Y 93; '
+            f'curtain and corner towers: ward 1\'s earlier ring, from a Mason file.\n'
+            f'Gate (USER): a wall gate in the right side (x {gx[0]}..{gx[1]}), z {gz[0]}..{gz[1]}, on the lane. '
+            f'Left side: the wall shared with ward 1, plain, to be taken down. '
+            f'Rule (USER): buildings keep {K.WALL_CLEARANCE}+ open blocks to the curtain, the gate and the towers: '
             f'Kiln house x {kiln["box"][0]}..{kiln["box"][1]}, z {kiln["box"][2]}..{kiln["box"][3]} (gap {kiln["gap"]}); '
-            f'sheep pen fences {cl["Sheep pens"]["gap"]} from the curtain, {cl["Sheep pens"]["gap_tower"]} from a tower.\n'
-            f'Cellars: each building\'s full chunk(s), a standard vault; curtain and tower foundations go one row below the walking level, '
-            f'the vault slab lies below them and the outer hall rows under the curtain are sealed.')
-    gx0, gx1, gz0, gz1 = K.GARDEN
-    walk = pg['walk']
-    wrow, erow = pg['rows']
-    gate_pt = (24, g, -6)
+            f'Dyehouse x {dye["box"][0] + 1}..{dye["box"][1]}, z {dye["box"][2] + 1}..{dye["box"][3]} '
+            f'(gap {dye["gap"]}, to the gate {dye["gate_gap"]}; banners overhang 1).\n'
+            f'Pens (USER, as built): fences x {pen["box"][0]}..{pen["box"][1]} on both side curtains and the back curtain, '
+            f'the back corner pens cut round the towers. Cellars: each building\'s full chunk(s), a standard vault; '
+            f'the outer hall rows under the curtain are sealed.')
+    kpt = (K.KILN_AT[0] + 5, g + 12, K.KILN_AT[1] + 4)
     dpt = (K.DYEHOUSE_AT[0] + 5, g + 14, K.DYEHOUSE_AT[1] + 6)
-    ypt = (K.DYEHOUSE_AT[0] + 5, g, K.DYEHOUSE_AT[1] + 20)    # the yard on plot (2, 2)
-    kpt = (K.KILN_AT[0] + 5, g + 10, K.KILN_AT[1] + 4)
-
-    # -------------------------------------------------- plan
+    ypt = ((K.YARD[0] + K.YARD[1] + 1) / 2, g, (K.YARD[2] + K.YARD[3] + 1) / 2)
+    gpt = (gx[1] + 1, g + 2, (gz[0] + gz[1] + 1) / 2)
+    front, back = pg['rows']
+    v0 = pg['vestibules'][0]
     strips = res['info']['strips']
-    plan = [
-        L('Kiln house: glass, terracotta, glazed, cactus > green dye; standard vault (30 double chests)',
-          (K.KILN_AT[0] + 5, g + 12, K.KILN_AT[1] + 4), 'left'),
-        L('Dyehouse (plot 2, 1): dye room, textile room, loft; two standard vaults (60 double chests)', dpt, 'left'),
-        L('Plot (2, 2): free above ground (a Dyehouse vault below)', ypt, 'left'),
-        L(f'Gap to the east curtain: {dye["gap"]} blocks of grass', (45, g, 26), 'left'),
-        L('Composters (garden back edge)', (35, g + 1, K.COMPOSTERS[2] + 0.5), 'left'),
-        L('Dye garden: spare strips (farmland)', (strips[9]['x'][0] + 1, g, 8.5), 'left'),
-        L('Gate (front wall)', gate_pt, 'left'),
-        L(f'Sheep pens: 16 colours, {K.PEN_IN_X} x {K.PEN_PITCH - 1} inside', (8, g + 1, pg['z_f'][4] + 2), 'right'),
-        L(f'{K.WALK_W}-wide walkway; an airlock vestibule per 2 pens', ((walk[0] + walk[1] + 1) / 2, g, pg['z_f'][6] + 2), 'right'),
-        L(f'Yellow pen, full size: {cl["Sheep pens"]["gap_tower"]} open block to the tower corner', (4.5, g + 0.5, pg['z_f'][-1] + 0.5), 'right'),
-        L('Grass strip behind the pens', (24, g, pg['back_strip'][0] + 1.5), 'right'),
-        L('Dye garden: 7 regrowing strips (rose bush .. cocoa)', (strips[2]['x'][0] + 1, g + 1, 8.5), 'right'),
-        L('Gate path through the garden', ((K.GATE_PATH_X[0] + K.GATE_PATH_X[1] + 1) / 2, g, 10), 'right'),
-    ]
-    render(H.world(plan_world(w)), ortho('top'), f'{OUT}/ward_dye_plan.png', labels=plan, clip=under,
-           title='Färgargården, the dye ward (proposal): top view, north (gate) at the bottom, east on the left',
-           note=note + ('\nPens: west row (right in this view) white .. yellow, east row lime .. pink, front to back. '
-                        'Strips 2 x 8: rose bush, beetroot, sunflower, peony, lilac, cactus, cocoa, then 5 spare\n'
-                        '(plants drawn as flat carpets of their dye\'s colour).'),
-           scale=PLAN_SCALE, style=st, compass=rose)
+    cut = [p for r in pg['rows'] for p in r['pens'] if p['cut']]
+
+    # -------------------------------------------------- plans: world-true and design frame
+    def plan_labels(Lf, flip=False):
+        def side(t, at, sd):
+            return Lf(t, at, {'left': 'right', 'right': 'left'}[sd] if flip else sd)
+        return [
+            side('Kiln house (plot 0, 1): glass, terracotta, glazed, green dye; one standard vault', kpt, 'right'),
+            side('Yard (plot 1, 1): open, the Dyehouse\'s second vault below, its hatch', ypt, 'right'),
+            side('Dyehouse (plot 2, 1): dye room, textile room, loft; two vaults side by side', dpt, 'left'),
+            side(f'Gate: wall gate in the right side, z {gz[0]}..{gz[1]}, on the lane', gpt, 'left'),
+            side('Lane z 30..33: from the gate across the ward', (30, g, 31.5), 'left'),
+            side('Front row: 8 pens, 4 x 9 inside, white .. yellow', (39, g + 1, 41), 'left'),
+            side('4-wide path between the rows, wall to wall; locks open onto it', (36, g, 48.5), 'left'),
+            side(f'Back row: lime .. pink, back fence on the back curtain; corner pens cut round the towers',
+               (39, g + 1, 61), 'left'),
+            side('Composters (garden back edge)', (35, g + 1, K.COMPOSTERS[2] + 0.5), 'left'),
+            side(f'Dye garden: {len(strips) - len(K.REGROW)} spare strips (farmland)', (strips[10]['x'][0] + 1, g, 8.5), 'left'),
+            side('Shared wall: ward 1\'s west curtain, plain, to be taken down', (-1, g + 7, 33), 'right'),
+            side('2-wide cross path, lane to the back curtain', (23.5, g, 41), 'right'),
+            side('Back-left pen leans on the corner tower', (4.5, g + 1, 58.5), 'right'),
+            side('Dye garden: 7 regrowing strips (rose bush .. cocoa)', (strips[2]['x'][0] + 1, g + 1, 8.5), 'right'),
+            side('Front wall: closed, plain run', (12, g + 7, -1), 'right'),
+        ]
+    pw = plan_world(w)
+    tail = ('\nPens: front row white .. yellow, back row lime .. pink, from x 0 to x 47. Strips 2 x 8: rose bush, beetroot, '
+            'sunflower, peony, lilac, cactus, cocoa, then 7 spare (plants drawn as flat carpets of their dye\'s colour).')
+    render(pw, ortho('top'), f'{OUT}/ward_dye_plan.png', labels=plan_labels(DL, flip=True), clip=under,
+           title='Färgargården (proposal): top view as in game, west of ward 1: north at the bottom, east on the left',
+           note=note + tail + (f'\nWorld X = {WORLD_X0} - design x, world Z = {WORLD_Z0} + design z (the rulers). '
+                               'The shared wall on the left is ward 1\'s west curtain.'),
+           ruler=True, ruler_every=4, ruler_major=8, ruler_hmap=lambda h: WORLD_X0 - h,
+           ruler_vmap=lambda v: WORLD_Z0 + v, ruler_htitle='world X', ruler_vtitle='world Z',
+           ruler_size=18, scale=PLAN_SCALE, style=st, compass=rose)
+    render(pw, ortho('top'), f'{OUT}/ward_dye_plan_design.png', labels=plan_labels(DL, flip=True), clip=under,
+           title='Färgargården (proposal): the design frame (x to the right, z up), as the layout plans and the code count it',
+           note=note + tail + ('\nThe design view: the same picture as the in-game top view (the ward west of ward 1), '
+                               f'counted in design x and z. World X = {WORLD_X0} - x, world Z = {WORLD_Z0} + z.'),
+           ruler=True, ruler_every=4, ruler_major=8, ruler_htitle='design x (blocks)', ruler_vtitle='design z (blocks)',
+           ruler_size=22, scale=PLAN_SCALE, style=st)
 
     # -------------------------------------------------- iso views
     iso_l = [
-        L('Gatehouse (front wall, x 24)', (24, g + 16, -2), 'right'),
-        L('Dye garden across the front row (behind the wall)', (18.5, g + 1, 9), 'right'),
-        L('Sheep pens (two rows of 8)', (8, g + 1, 40), 'right'),
-        L('Dyehouse: the 16 banners over the lane', (K.DYEHOUSE_AT[0] - 1, g + 8, K.DYEHOUSE_AT[1] + 6), 'left'),
-        L('Kiln house: chimney', (K.KILN_AT[0] + 4.5, g + 13, K.KILN_AT[1] + 6.5), 'left'),
-        L('Back-east corner tower', (48, g + 13, 64), 'left'),
+        L('Gate: a 4 x 4 arched passage, nothing built up', (gx[1] + 1, g + 2, gz[1] + 0.5), 'left'),
+        L('Dyehouse: 2 clear of the curtain and the gate', (K.DYEHOUSE_AT[0] + 10, g + 9, K.DYEHOUSE_AT[1] + 3), 'left'),
+        L('Sheep pens: two rows the full width', (36, g + 1, 52), 'left'),
+        L('Front wall: closed', (24, g + 8, -2), 'right'),
+        L('Dye garden across the front row', (18.5, g + 1, 9), 'right'),
+        L('Kiln house: chimney', (K.KILN_AT[0] + 4.5, g + 13, K.KILN_AT[1] + 6.5), 'right'),
     ]
     render(tw, iso('front-right'), f'{OUT}/ward_dye_iso_front.png', labels=iso_l, clip=under,
-           title='Färgargården (proposal) from outside the gate (north-west)', note=note,
-           scale=ISO_SCALE, style=st, compass=rose)
-    back = [
-        L(f'Kiln house: {kiln["gap"]} clear of the back-east tower and both curtains', kpt, 'left'),
-        L('Back-east corner tower', (48, g + 14, 64), 'left'),
-        L('Dyehouse, east wall: 2 clear of the curtain', (K.DYEHOUSE_AT[0] + 10, g + 6, K.DYEHOUSE_AT[1] + 6), 'right'),
-        L('Back-west corner tower', (0, g + 14, 64), 'right'),
+           title='Färgargården (proposal) from the north-west: the gate side (west)',
+           note=note, scale=ISO_SCALE, style=st, compass=rose)
+    back_l = [
+        L('Shared wall: ward 1\'s west curtain, plain (no buttresses, posts or corbels)', (-2, g + 6, 30), 'left'),
+        L('Back-left (south-east) corner tower: the corner pen cut round it', (0, g + 13, 64), 'right'),
+        L('Back row: fences on the back curtain', (12, g + 1, 61), 'right'),
+        L('Kiln house: 2 clear of the shared wall', (K.KILN_AT[0], g + 6, K.KILN_AT[1] + 4), 'left'),
+        L('Cross path through both rows', (23.5, g, 56), 'right'),
+        L('Back-right (south-west) corner tower', (48, g + 13, 64), 'right'),
     ]
-    render(tw, iso('back-left'), f'{OUT}/ward_dye_iso_back.png', labels=back, clip=under,
-           title='Färgargården (proposal) from the back (south-east)', note=note,
-           scale=ISO_SCALE, style=st, compass=rose)
+    render(tw, iso('back-left'), f'{OUT}/ward_dye_iso_back.png', labels=back_l, clip=under,
+           title='Färgargården (proposal) from the south-east: the shared wall with ward 1 (east)',
+           note=note, scale=ISO_SCALE, style=st, compass=rose)
 
-    # -------------------------------------------------- clearance close-up (east column)
+    # -------------------------------------------------- clearance close-up (the middle row)
     y = g + 30
     db, kb = dye['box'], kiln['box']
     guides = [
-        (H.pt((db[1] + 1, y, 23.5)), H.pt((46, y, 23.5)), GUIDE),          # dyehouse -> east curtain
-        (H.pt((kb[1] + 1, y, 53.5)), H.pt((46, y, 53.5)), GUIDE),          # kiln -> east curtain
-        (H.pt((38.5, y, kb[3] + 1)), H.pt((38.5, y, 62)), GUIDE),          # kiln -> back curtain
-        (H.pt((kb[1] + 1, y, kb[3] + 1)), H.pt((44, y, 60)), GUIDE),       # kiln corner -> tower corner
+        ((db[1] + 1, y, 24.5), (46, y, 24.5), GUIDE),                      # dyehouse -> gate-side (west) curtain
+        ((db[1] + 1, y, db[3] + 1), (46, y, gz[0]), GUIDE),                # dyehouse corner -> gate
+        ((kb[0], y, 21.5), (2, y, 21.5), GUIDE),                           # kiln -> shared (east) curtain
     ]
     cl_l = [
-        L(f'Dyehouse east wall x {db[1]}: x 44..45 open, curtain from x 46', (44.5, g, 23.5), 'left'),
-        L(f'Kiln house x {kb[0]}..{kb[1]}, z {kb[2]}..{kb[3]} (10 x 8)', (39, g + 8, 54), 'left'),
-        L('Kiln to the back curtain (z 62): z 58..61 open', (38.5, g, 59.5), 'left'),
-        L('Kiln corner to the tower corner (44, 60): 2 open diagonally', (44, g, 58.5), 'left'),
-        L('East curtain, inner face x 46', (46.5, g + 6, 40), 'left'),
-        L('Back-east corner tower x 44..51, z 60..67', (46, g + 10, 61), 'right'),
-        L('Plot (2, 2): free above ground; a Dyehouse vault below', (38, g, 38), 'right'),
-        L('Under the curtain: vault rings, outer hall rows sealed', (46.5, g + 10, 30), 'right'),
-        L('Lane between the Dyehouse and the Kiln house (z 46..49)', (36, g, 47.5), 'right'),
+        L(f'Dyehouse west wall x {db[1]}: x 44..45 open, curtain from x 46', (44.5, g, 23.5), 'left'),
+        L(f'Dyehouse corner to the gate (x 46, z {gz[0]}): 2 open diagonally', (44.5, g, 30), 'left'),
+        L(f'Gate passage x {gx[0]}..{gx[1]}, z {gz[0]}..{gz[1]}', (47.5, g + 4, 31.5), 'left'),
+        L('Lane z 30..33 from the gate', (38, g, 31.5), 'left'),
+        L('Dyehouse (plot 2, 1)', (39, g + 14, 24), 'left'),
+        L(f'Kiln house east wall x {kb[0]}: x 2..3 open, curtain to x 1', (3, g, 21.5), 'right'),
+        L(f'Kiln house x {kb[0]}..{kb[1]}, z {kb[2]}..{kb[3]} (10 x 8)', (9, g + 10, 22), 'right'),
+        L('Yard (plot 1, 1): the hatch to the second vault', (19.5, g, 23.5), 'right'),
+        L('Shared wall: inner face x 1', (0.5, g + 6, 27), 'right'),
     ]
     render(tw, ortho('top'), f'{OUT}/ward_dye_clearance.png', labels=cl_l, guides=guides,
-           clip=H.clip({'x': (28, 53), 'z': (12, 68), 'y': (g - 2, None)}),
-           title=f'Färgargården: the east column, {K.WALL_CLEARANCE}-block clearance to the curtain and the corner tower',
+           clip={'x': (-5, 52), 'z': (12, 37), 'y': (g - 2, None)},
+           title=f'Färgargården: the middle row, {K.WALL_CLEARANCE}-block clearance to the curtain and the gate '
+                 '(north at the bottom, east on the left)',
            note=('Red dashes: the open gap, measured from the building\'s outermost block (wall, roof, chimney) to the '
-                 'curtain\'s inner face or the tower.\nRule: buildings keep open space round them, even in a corner, and never '
-                 'touch the curtain or the corner towers. Clearance '
-                 f'{K.WALL_CLEARANCE} = ESTIMATE.'),
+                 'curtain\'s inner face or the gate.\nRule: buildings keep open space round them and never touch the '
+                 f'curtain, the gate or the corner towers. Clearance {K.WALL_CLEARANCE} = ESTIMATE.'),
            scale=CLEAR_SCALE, style=st, compass=rose)
 
-    # -------------------------------------------------- pens close-up
-    p0, p1 = wrow['pens'][0], wrow['pens'][1]
-    pe = erow['pens'][0]
-    v0 = pg['vestibules'][0]
-    grass = res['info']['pen_grass']
-    pl = [
-        L(f'White pen: {K.PEN_IN_X} x {K.PEN_PITCH - 1} inside, {grass["white"]} grass, a water cauldron',
-          ((p0['inside'][0] + p0['inside'][1]) / 2 - 2, g + 1, p0['inside'][2] + 1), 'right'),
-        L(f'Airlock vestibule, {K.VESTIBULE[0]} x {K.VESTIBULE[1]} inside', (v0['cells'][1][0] + 0.5, g, v0['cells'][1][1] + 0.5), 'right'),
-        L('Inner gates: one into each pen (white, light gray)', (v0['inner'][1][0] + 0.5, g + 0.5, v0['inner'][1][1] + 0.5), 'right'),
-        L(f'West back fence x {K.PEN_X[0]}: {K.FENCE_CLEARANCE} open blocks to the curtain', (K.PEN_X[0] + 0.5, g + 0.5, K.PEN_Z[0] + 0.5), 'right'),
-        L('Outer gate on the walkway fence', (v0['outer'][0] + 0.5, g + 0.5, v0['outer'][1] + 0.5), 'left'),
-        L(f'{K.WALK_W}-wide walkway, open to the lane', ((walk[0] + walk[1] + 1) / 2, g, K.PEN_Z[0] + 1), 'left'),
-        L('Lime pen (east row starts lime)', ((pe['inside'][0] + pe['inside'][1]) / 2, g + 1, pe['inside'][2] + 1), 'left'),
-        L('Lantern on the walkway fence post', (erow['near'] + 0.5, g + 1.5, pg['z_f'][2] + 0.5), 'left'),
+    # -------------------------------------------------- the gate
+    gl = [
+        L('Arch: polished diorite voussoirs, a chiseled keystone', (gx[1] + 1, g + 4.5, gz[0] + 2), 'left'),
+        L('Passage: 4 wide, 4 high, the walk carried over it', (gx[1] + 1, g + 1, gz[0] + 1.5), 'left'),
+        L('Fence gates: a row 2 in', (gx[1] - 1.5, g + 0.5, gz[0] + 0.5), 'left'),
+        L('Torches either side, on the field face', (gx[1] + 1.5, g + 2.5, gz[1] + 1.5), 'right'),
+        L('Face cleared below the corbels: no buttress or plinth in front', (gx[1] + 1, g + 6, gz[1] + 0.5), 'right'),
+        L('Lane z 30..33 inside, from the gate across the ward', (44.5, g, 32), 'right'),
     ]
-    render(tw, iso('front-right', pitch=50), f'{OUT}/ward_dye_pens.png', labels=pl,
-           clip=H.clip({'x': (-3, 31), 'z': (14, 34), 'y': (g - 2, g + 3)}),
-           title='Färgargården: the sheep pens\' front end, with the airlock gates (from the north-west)',
-           note=('Each pair of pens shares a lock-style entrance, so one gate can be closed before the next is opened.\n'
-                 'One vestibule per two neighbouring pens: outer gate from the walkway, close it, '
-                 f'then the inner gate into either pen. Pens {K.PEN_IN_X} x {K.PEN_PITCH - 1} inside, '
-                 f'fences x {K.PEN_X[0]}..{K.PEN_X[1]}, z {pg["z_f"][0]}..{pg["z_f"][-1]}, '
-                 f'{K.FENCE_CLEARANCE} clear of the curtain.'),
+    render(tw, iso('front-right', yaw=62, pitch=22), f'{OUT}/ward_dye_gate.png', labels=gl,
+           clip={'x': (44, 54), 'z': (20, 44), 'y': (g - 2, None)},
+           title=f'Färgargården: the gate, a wall gate in the right side at z {gz[0]}..{gz[1]} (from outside, north-west)',
+           note=(f'The mini gate\'s form B2 (scenes/greymantle/mini-gate): an arched passage straight through the 4-thick '
+                 f'curtain, x {gx[0]}..{gx[1]}, z {gz[0]}..{gz[1]}, nothing built up, so the Dyehouse (2 clear) and the pens '
+                 f'keep their clearance.\nA raised portcullis in its top row. Only the curtain stretch z 20..44 is drawn.'),
+           scale=GATE_SCALE, style=st, compass=rose)
+
+    # -------------------------------------------------- pens close-up
+    grass = res['info']['pen_grass']
+    p0 = front['pens'][0]
+    pl = [
+        L(f'White pen: 4 x 9 inside, {grass["white"]} grass, a water cauldron', (p0['inside'][0] + 1.5, g + 1, p0['inside'][2] + 3), 'right'),
+        L('Shared lock: outer gate on the path fence', (v0['outer'][0] + 0.5, g + 0.5, v0['outer'][1] + 0.5), 'right'),
+        L(f'Lock: {K.VESTIBULE[0]} x {K.VESTIBULE[1]} inside, an inner gate into each pen', (v0['inner'][1][0] + 0.5, g + 0.5, v0['inner'][1][1] + 0.5), 'right'),
+        L('End fence on the shared wall\'s inner face', (2.5, g + 0.5, 40), 'right'),
+        L(f'{cut[0]["colour"].title()} pen: cut round the corner tower', (4.5, g + 1, 59), 'right'),
+        L('4-wide path, wall to wall', (14, g, 48.5), 'left'),
+        L('2-wide cross path, lane to the back curtain', (23.5, g, 54), 'left'),
+        L('Back fence on the back curtain', (17, g + 0.5, 61.5), 'left'),
+        L('Lantern on a plain post of the path fence', (12.5, g + 1.5, 46.5), 'left'),
+    ]
+    render(tw, iso('front-left', pitch=50), f'{OUT}/ward_dye_pens.png', labels=pl,
+           clip={'x': (-5, 27), 'z': (32, 68), 'y': (g - 2, g + 3)},
+           title='Färgargården: the east half of the sheep pens (the shared-wall side), as built, with the shared locks (from the north-east)',
+           note=('Each pair of pens shares a lock-style entrance on the 4-wide path, so one gate can be closed before the '
+                 'next is opened: outer gate, close it, then the inner gate into either pen.\n'
+                 f'Pens 4 x 9 inside, fences x {pen["box"][0]}..{pen["box"][1]}, z {pen["box"][2]}..{pen["box"][3]} '
+                 '(the front row z 36..46, the back row z 51..61); they touch the side and back curtains (USER, as built).'),
            scale=PENS_SCALE, style=st, compass=rose)
 
 
