@@ -7,6 +7,8 @@
 //   {type: 'build', text, file, theme, title, themeText}
 //                                                     check, compile, viewer data;
 //                                                     themeText: the theme edited (or null)
+//   {type: 'mapping', word, text}                    a word's Mason line as a YAML
+//                                                     mapping on one line ('' if not)
 //   {type: 'render', text, file, theme, title, themeText}
 //                                                     the house-style PNG (loads
 //                                                     numpy and Pillow first time)
@@ -57,6 +59,8 @@ self.onmessage = async (e) => {
       const out = JSON.parse(live.build(m.text, m.file || '', m.theme || '', m.title || 'building', m.themeText ?? undefined));
       out.ms.worker = Math.round(performance.now() - t0);
       self.postMessage({ id: m.id, ok: true, ...out });
+    } else if (m.type === 'mapping') {
+      self.postMessage({ id: m.id, ok: true, text: live.as_mapping(m.word, m.text) });
     } else if (m.type === 'render') {
       const t0 = performance.now();
       try {

@@ -219,9 +219,11 @@ browser. Its own files are in `docs/mason/live/`:
 | File | Does |
 |---|---|
 | `boot.js` | A plain script: picks where Pyodide and CodeMirror come from, writes CodeMirror's import map, loads `editor.css`, then starts `editor.js`. |
-| `editor.js` | The page: the Building and Theme tabs, the example and theme pickers, the problem list, Reset and Download, the 3D view and **Render now**. |
+| `editor.js` | The page: the Building and Theme tabs, the example and theme pickers, the problem list (each problem also under its line, with a one-tap fix), Reset and Download, the 3D view, **Render now**, and the edits the Reference pane makes. |
+| `reference.js` | The Reference pane: which YAML key the cursor is on, what Mason's reference says about it, and the line edits behind its buttons. |
+| `layout.js` | The layout: three columns with a mouse; the touch layout (switcher, Split, key bar, sheet, picture-in-picture) on a touch screen. |
 | `worker.js` | The Web Worker: Pyodide, the bundle, and the calls into `live.py`. |
-| `live.py` | The Python the worker runs (packed into the bundle as `mason_live.py`): `build` (check, compile, viewer data, with an edited theme when given), `check_theme`, `render_png`. Buildings are always read in the YAML form (`building.mason.yaml`). |
+| `live.py` | The Python the worker runs (packed into the bundle as `mason_live.py`): `build` (check, compile, viewer data, with an edited theme when given), `check_theme`, `as_mapping` (a word's Mason line as a one-line YAML mapping, `yaml_parts.split`), `render_png`. Buildings are always read in the YAML form (`building.mason.yaml`). |
 | `editor.css` | The page's layout. |
 
 The page says `LIVE_BASE` where its script's folder goes; `docs/hooks.py`
@@ -235,7 +237,8 @@ runs `blockrender.tools.site_live`, which writes into `<site>/mason/live/`
 | `blockrender-<hash>.zip` | The library's `.py` and `.theme` files (not `blockrender/tools/`), every style's `scenes/<style>/*.theme`, each example's folder's Mason and theme files, and `mason_live.py`, in the repository's layout, so Mason finds its themes as it does here. |
 | `looks-<hash>.json` | `export.viewer_looks()` less its PNG: each block's viewer colours and texture tiles, worked out with numpy and Pillow at build time. |
 | `atlas-<hash>.png` | The texture tiles. |
-| `viewer.html` | `blockrender/viewer.html` with no build in it. |
+| `viewer.html` | `blockrender/viewer.html` with no build in it, and a style that hides its panel when the page puts it in the picture-in-picture. |
+| `reference-<hash>.json` | Mason's reference as data (`python -m blockrender.mason reference --json`, [Mason](mason.md)): each word's "Means" text from the Words table, its example in the YAML form, its keys with their value kinds and choices, its other names, the sections its row links to, and the ladder steps that add it. A step whose iso picture the built site has (`styles/.../mason_<stem>_iso.png`, which the Styles pages copy in) gets `image`, the picture's path from `mason/live/`; a build with no renders (pull request CI) has none. |
 
 The examples are listed in `mkdocs.yml` under `extra: mason_live:
 examples:` (`file`, relative to the repo root, and `label`); the first is
@@ -250,6 +253,9 @@ files without MkDocs:
 ```
 python -m blockrender.tools site-live --out /tmp/live --example scenes/examples/mason/step07_chimney.mason
 ```
+
+(`--site <built site>` adds the ladder pictures that site has to the
+reference; the site build passes its own.)
 
 How the page works:
 
@@ -296,8 +302,63 @@ How the page works:
   `python -m blockrender.mason render` draws (iso from the front left, no
   labels), so the live view keeps working while it draws. If numpy or
   Pillow can't be loaded, it says so.
+- **Problems under their line**: each problem of the building or the
+  edited theme is also shown under its line. When Mason's message ends
+  "Did you mean 'x'?", a **Fix** button (there and in the list) replaces
+  the quoted word just before it (`'gabel'`, `'stone brickz'`, the key
+  `'chimny'`) with x: at the problem's column when the word is there,
+  else where it first appears on the line.
+- **The Reference pane** loads `reference-<hash>.json` and follows the
+  Building tab's cursor: the YAML key under it, found from the lines'
+  indentation and, inside a `{ }` mapping, the part the cursor is in, so
+  `roof:` shows the roof and `style: gable` under it (or in its `{ }`)
+  shows `roof.style`. Names Mason reads as a word (`porch`, `window`)
+  show that word. It shows only what the reference says: the summary
+  (its first sentences, **More** for the rest, with its own links into
+  [Mason](mason.md)), the key's choices to tap, the keys table, the
+  example, the ladder steps (with their pictures when the site has them,
+  else their notes alone) and links to the Words table and the sections
+  the row links to. Tapping a choice sets that key on the word's line in
+  the building the cursor is in: in its `{ }` mapping, on its line under
+  it, or, on a line written as Mason words, in the mapping
+  `as_mapping` makes of it (a line that doesn't split says so and is left
+  alone); a word with no line yet gets one. **Insert** adds the example
+  at the end of the building's entry (a whole-file word before
+  `buildings:`), indented as its keys are; **Replace my line** (when the
+  word is there) replaces that line and the lines under it. The edits
+  are typing as far as the page is concerned: checked and built the
+  same way, undone with Undo. **Pin** keeps the word wherever the cursor
+  goes; the search box looks any word or other name up (and pins it);
+  the close button hides the pane (**Reference** in the bar brings it
+  back).
+- **The touch layout** (`layout.js`), on a touch screen (a coarse
+  pointer; `?layout=touch` or `?layout=desktop` forces one): an **Edit /
+  3D / Docs** switcher and **Split** (the editor and the 3D view side by
+  side, the default), 18 px text and targets at least 44 px, and a key
+  bar under the editor for what an on-screen keyboard hides: indent and
+  outdent, `- `, `:`, `{ }` and `[ ]` (the cursor between), `,`, `#`,
+  Undo, Redo, the cursor left and right, and **Check now** (build without
+  waiting); its buttons never take the focus, so the keyboard stays up.
+  The app is as tall as the visible part of the window under the site's
+  header (`window.visualViewport`), so the key bar sits above the
+  on-screen keyboard. The Reference is a sheet: folded to its first
+  lines under the 3D view (Split, 3D) or over the editor (Edit), opened
+  by its handle; **Docs** shows it full width. Under the 3D view, the
+  view shrinks to the space above the sheet (its height follows the
+  sheet's, measured with a `ResizeObserver`, in a 0.2 s transition) and
+  grows back when it folds or closes; the viewer resizes its own canvas.
+  Whenever the view's shape changes the camera backs off as far as a
+  narrower view needs (the viewer's lens is fixed top to bottom, so what
+  fits across goes with its width over its height; `FIT_ASPECT` in
+  `layout.js`), never coming in closer than the first build put it, and
+  keeping its angle. In portrait the editor is full
+  width, the 3D view a picture-in-picture at its top right (its own panel
+  hidden; tap it for the 3D view alone) and the sheet across the bottom,
+  above the key bar. With a mouse the three panes sit side by side, the
+  Reference a column on the right.
 - Without CodeMirror (the CDN blocked) the editor is a plain text box: the
-  problems are listed but not underlined.
+  problems are listed but not underlined; the Reference pane, the key bar
+  and the fixes in the list still work.
 
 For a local test or a mirror the page takes `?pyodide=<folder holding
 pyodide.mjs>` and `?codemirror=<URL pattern with {name}, {version} and
