@@ -159,3 +159,56 @@
 .ml-portrait .ml-lab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .ml-portrait #ml-example { max-width: 330px; }
 .ml-portrait #ml-theme { max-width: 200px; }
+
+/* ---- My designs (designs.js): the name and Save in the bar, a panel and a toast */
+.ml-app { position: relative; }
+.ml-designs { display: inline-flex; align-items: center; gap: .4em; max-width: 16em; white-space: nowrap; }
+.ml-designs::before { content: "\1F4C1"; }
+.ml-dname { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ml-dirty { color: #e65100; font-weight: 700; }
+.ml-dirty[hidden] { display: none; }
+.ml-touch #ml-example { max-width: 320px; }
+.ml-unsaved #ml-save { border-color: #e65100; }
+.ml-dpanel { position: absolute; z-index: 20; top: 3.2em; right: 0; width: min(600px, 100%); max-height: min(80vh, 900px); overflow-y: auto;
+             box-sizing: border-box; padding: .6em 1em 1em; border: 1px solid var(--md-default-fg-color--lighter); border-radius: 10px;
+             background: var(--md-default-bg-color); box-shadow: 0 8px 32px rgba(0, 0, 0, .25); font-size: .72rem; }
+.ml-dpanel[hidden], .ml-toast[hidden] { display: none; }
+.ml-dtop { display: flex; align-items: center; justify-content: space-between; }
+.md-typeset .ml-dtop h2 { margin: .2em 0; font-size: 1rem; font-weight: 700; }
+.md-typeset .ml-dpanel h3 { margin: .8em 0 .4em; font-size: .62rem; letter-spacing: .05em; text-transform: uppercase; color: var(--md-default-fg-color--light); }
+.ml-dlabel { display: block; font-weight: 700; margin: .3em 0; }
+.ml-dname-in, .ml-dlink { flex: 1; min-width: 8em; font: inherit; padding: .4em .6em; border: 1px solid var(--md-default-fg-color--lighter); border-radius: 6px;
+                          background: var(--md-default-bg-color); color: var(--md-default-fg-color); }
+.ml-dlink { width: 100%; box-sizing: border-box; font-family: var(--md-code-font-family, monospace); font-size: .9em; }
+.md-typeset .ml-dstate { margin: .4em 0; color: var(--md-default-fg-color--light); }
+.md-typeset .ml-dstate.ml-warn { color: #e65100; font-weight: 600; }
+.ml-btn.ml-primary { background: var(--md-primary-fg-color); color: var(--md-primary-bg-color); }
+.ml-btn.ml-danger { border-color: #c62828; color: #c62828; }
+.ml-dpanel .ml-row { align-items: center; margin: .3em 0; }
+.md-typeset ul.ml-dlist { list-style: none; margin: 0; padding: 0; }
+.md-typeset ul.ml-dlist > li { margin: 0; }
+.md-typeset .ml-ditem { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: .3em .8em; margin: 0; padding: .5em 0;
+                        border-top: 1px solid var(--md-default-fg-color--lightest); align-items: center; }
+.md-typeset .ml-ditem.on { background: var(--md-accent-fg-color--transparent); }
+.ml-dthumb { grid-row: span 2; display: block; width: 120px; height: 90px; border-radius: 6px; background: #ece9e2; object-fit: contain; }
+.ml-dn { display: flex; flex-direction: column; gap: .15em; min-width: 0; }
+.ml-dn strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ml-dn span { color: var(--md-default-fg-color--light); }
+.ml-dact { display: flex; flex-wrap: wrap; gap: .35em; align-items: center; }
+.ml-dopen { font-weight: 700; color: var(--md-primary-fg-color); padding: 0 .4em; }
+.md-typeset .ml-dempty { color: var(--md-default-fg-color--light); margin: .4em 0; }
+.md-typeset .ml-dnote { margin: 1em 0 0; padding-top: .6em; border-top: 1px solid var(--md-default-fg-color--lightest); color: var(--md-default-fg-color--light); }
+.ml-dshare { margin: .4em 0; }
+.ml-toast { position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: .8em;
+            max-width: min(720px, 92vw); padding: .6em .8em .6em 1.2em; border-radius: 10px; background: #323232; color: #fff;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, .35); font-size: .75rem; }
+.ml-toast .ml-btn { background: transparent; color: #ffcc80; border-color: #ffcc80; white-space: nowrap; }
+.ml-toast-x { font: inherit; border: 0; background: none; color: inherit; opacity: .7; cursor: pointer; padding: .2em .4em; }
+/* on a touch screen: a sheet down the right of the editor, big targets */
+.ml-touch .ml-dpanel { font-size: .8rem; width: min(680px, 100%); max-height: none; }   /* top and height: designs.js, over the panes */
+.ml-touch .ml-dpanel .ml-btn, .ml-touch .ml-dname-in, .ml-touch .ml-dlink, .ml-touch .ml-toast .ml-btn { min-height: 44px; }
+.ml-touch .ml-dclose, .ml-touch .ml-toast-x { min-width: 44px; min-height: 44px; }
+.ml-touch .ml-dthumb { width: 140px; height: 105px; }
+.ml-touch .md-typeset .ml-ditem, .md-typeset .ml-touch .ml-ditem { grid-template-columns: 140px minmax(0, 1fr); }
+.ml-touch .ml-toast { font-size: .85rem; }
+.ml-portrait .ml-dpanel { width: 100%; }

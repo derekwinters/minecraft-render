@@ -16,10 +16,13 @@
 // Each problem is also shown under its line, with a Fix button when Mason
 // guessed ("Did you mean 'gable'?"). The Reference pane (reference.js) says what
 // the key under the cursor means; its buttons edit the text here. layout.js
-// lays the page out for a mouse or a touch screen.
+// lays the page out for a mouse or a touch screen. designs.js keeps the
+// visitor's designs in this browser (My designs, the working copy, files and
+// share links).
 
 import { Reference, makePane, pathAt, entryOf, findKey, flowParts, flowSet, parseLine, valueOf } from './reference.js';
 import { setupLayout } from './layout.js';
+import { setupDesigns } from './designs.js';
 
 const CFG = window.MASON_LIVE;
 const DEBOUNCE_MS = 300;
@@ -273,7 +276,8 @@ async function main() {
   const th = $('ml-theme');
   manifest.themes.forEach(t => th.add(new Option(t, t)));
 
-  const changed = () => { S.edited = performance.now(); schedule(DEBOUNCE_MS); };
+  let designs = null;                             // designs.js, once the editors are up
+  const changed = () => { S.edited = performance.now(); schedule(DEBOUNCE_MS); if (designs) designs.changed(); };
   const themeChanged = () => {
     if (T.loading) return;
     T.edited = te.get() !== T.original;
@@ -311,6 +315,7 @@ async function main() {
   }
   stats.editor = ed.kind;
   const editors = { building: ed, theme: te };
+  stats.text = tab => editors[tab || 'building'].get();     // for tests: the text in a tab
   const active = () => editors[S.tab];
   layout = setupLayout({ app: $('ml-app'), editor: active, check: () => { S.edited = performance.now(); schedule(0); },
                          refresh: () => { for (const e of Object.values(editors)) if (e.view) e.view.requestMeasure(); } });
@@ -358,7 +363,16 @@ async function main() {
     T.missing = text === undefined;
     themeLabel();
   }
-  $('ml-theme-reset').onclick = () => { loadTheme(T.name); S.edited = performance.now(); schedule(0); };
+  // an edited theme's text, put back (a saved design, a .theme file)
+  function setThemeText(name, text) {
+    T.name = name || 'theme';
+    const orig = themeText(T.name);
+    T.original = orig ?? ''; T.missing = false;
+    T.loading = true; te.set(text); T.loading = false;
+    T.edited = text !== T.original;
+    themeLabel();
+  }
+  $('ml-theme-reset').onclick = () => { loadTheme(T.name); S.edited = performance.now(); schedule(0); if (designs) designs.changed(); };
 
   // ---- downloads: nothing is kept on a server; this saves the text as a file
   $('ml-download').onclick = () => {
@@ -449,25 +463,62 @@ async function main() {
     ed.replaceLines(end + 2, end + 1, rows);
   }
 
-  function pick(e) {
-    S.example = e; S.file = e.file; S.title = e.label;
-    ed.set(e.text);
-    S.edited = performance.now();
-    schedule(0);
-  }
-  ex.onchange = () => pick(manifest.examples[+ex.value]);
+  // ---- what is being edited, as one design (designs.js saves and opens these)
+  const exampleContent = e => ({ building: e.text, file: e.file, title: e.label, theme: '', themeName: '', themeText: null });
+  const page = {
+    get: () => ({ building: ed.get(), file: S.file, title: S.title, theme: S.theme, themeName: T.name,
+                  themeText: T.edited && !T.missing ? te.get() : null }),
+    put(c) {
+      S.file = c.file || ''; S.title = c.title || 'building';
+      const i = S.file ? manifest.examples.findIndex(e => e.file === S.file) : -1;
+      S.example = i >= 0 ? manifest.examples[i] : null;
+      if (i < 0 && !ex.querySelector('option[value=""]')) ex.add(new Option('Your own building', ''));
+      ex.value = i >= 0 ? String(i) : '';         // a building of the visitor's own: no example's name
+      S.theme = manifest.themes.includes(c.theme) ? c.theme : '';
+      th.value = S.theme;
+      ed.set(c.building);
+      if (c.themeText != null) setThemeText(c.themeName, c.themeText);
+      else if (S.theme) loadTheme(S.theme);
+      else { const n = c.themeName || T.name; if (n) loadTheme(n); else T.edited = false; }
+      themeLabel();
+      S.edited = performance.now(); schedule(0);
+    },
+    // a small picture of the 3D view for the list (the viewer keeps its drawing buffer)
+    thumb() {
+      try {
+        const cv = frame.contentDocument.getElementById('gl');
+        if (!cv || !cv.width || !cv.height || !stats.builds) return null;
+        const W = 160, H = 120, t = document.createElement('canvas');
+        t.width = W; t.height = H;
+        const g = t.getContext('2d');
+        g.fillStyle = '#ece9e2'; g.fillRect(0, 0, W, H);
+        const k = Math.min(W / cv.width, H / cv.height) * 1.15, w = cv.width * k, h = cv.height * k;
+        g.drawImage(cv, (W - w) / 2, (H - h) / 2, w, h);
+        return t.toDataURL('image/jpeg', 0.75);
+      } catch (e) { return null; }
+    },
+    example: () => ({ name: first.label, content: exampleContent(first) }),
+    showTab: tab => showTab(tab),
+  };
+  ex.onchange = () => { if (ex.value === '') return; const e = manifest.examples[+ex.value]; designs.open(exampleContent(e), { name: e.label }, ''); };
   th.onchange = () => {
     S.theme = th.value;
     if (th.value) loadTheme(th.value);
     else T.edited = false;                    // the file's own theme: loaded once it has built
     themeLabel();
     S.edited = performance.now(); schedule(0);
+    designs.changed();
   };
   // what to build with: the picked theme (or the one the file names), and its edited text when edited
   const themeArgs = () => T.edited && !T.missing ? { theme: T.name, themeText: te.get() } : { theme: S.theme, themeText: null };
 
-  // the viewer, in a frame so its page and the site's keep their own styles
+  // the viewer frame, before the first design is put in (its picture is the list's thumbnail)
   const frame = $('ml-view');
+  designs = setupDesigns($('ml-app'), page);
+  stats.designs = designs;
+  await designs.start();
+
+  // the viewer, in a frame so its page and the site's keep their own styles
   const viewerReady = new Promise(res => { frame.onload = res; });
   frame.src = url(manifest.viewer);
   await viewerReady;
@@ -481,7 +532,7 @@ async function main() {
   if (!r.ok) { status('Python could not start: ' + r.error, 'error'); return; }
   stats.boot = { ...r.ms, total: Math.round(performance.now() - t0) };
   S.ready = true;
-  pick(first);
+  S.edited = performance.now(); schedule(0);      // what designs.start() put in the editor
 
   function schedule(ms) {
     clearTimeout(S.timer);
