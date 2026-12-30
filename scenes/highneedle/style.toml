@@ -178,3 +178,22 @@ outputs = [
   { glob = "out/highneedle_warped_clay_iso.png", caption = "Warped Clay: packed mud and mud bricks under calcite" },
   { glob = "out/highneedle_warped_patina_iso.png", caption = "Warped Patina: white stone with oxidized copper eaves" },
 ]
+
+# ------------------------------------------------------------------ Onyx and Nightstone variants
+# The user narrowed it to "Warped onyx or nightstone. Try a few more variants of
+# those." (USER). Three variants of each, on the same house (palettes.VARIANT_CHANGES).
+[[render]]
+id = "onyx-nightstone"
+title = "Onyx and Nightstone variants"
+summary = "Warped Onyx and Warped Nightstone on the style's house, each with three variants: Onyx Gilt, Onyx Brick and Onyx Grove; Nightstone Moon, Nightstone Gilt and Nightstone Dusk."
+scene = "warped_study/warped_study.py"
+readme = "warped_study/README.md"
+outputs = [
+  { glob = "out/highneedle_onyx_nightstone_compare.png", caption = "Onyx and Nightstone, each with its three variants, one row per family" },
+  { glob = "out/highneedle_warped_onyx_gilt_iso.png", caption = "Onyx Gilt: honey-gold windows and plain lanterns" },
+  { glob = "out/highneedle_warped_onyx_brick_iso.png", caption = "Onyx Brick: quartz brick walls, polished blackstone brick bands, rough blackstone plinth" },
+  { glob = "out/highneedle_warped_onyx_grove_iso.png", caption = "Onyx Grove: stripped warped stem ribs, calcite in both storeys" },
+  { glob = "out/highneedle_warped_nightstone_moon_iso.png", caption = "Nightstone Moon: smooth quartz upper storey, quartz pillar ribs" },
+  { glob = "out/highneedle_warped_nightstone_gilt_iso.png", caption = "Nightstone Gilt: a gilded blackstone plinth, warm windows and lanterns" },
+  { glob = "out/highneedle_warped_nightstone_dusk_iso.png", caption = "Nightstone Dusk: tuff brick upper storey, deepslate tile plinth, warped wart accents" },
+]

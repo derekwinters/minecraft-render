@@ -10,8 +10,12 @@ Patina). Shape identical in every mix; every mix is a PROPOSAL.
     python -m blockrender scenes/highneedle/warped_study/warped_study.py
 
 Writes out/highneedle_warped_<mix>_iso.png (from the front-left, every
-material labelled) for each mix and out/highneedle_warped_compare.png (all
-six side by side, two rows of three).
+material labelled) for each mix, out/highneedle_warped_compare.png (the
+first six side by side, two rows of three) and
+out/highneedle_onyx_nightstone_compare.png (Onyx and Nightstone, each with its
+three variants, one row per family). The variants (palettes.VARIANT_CHANGES)
+followed the user's pick: "Warped onyx or nightstone. Try a few more
+variants of those." (USER)
 """
 import importlib.util
 import os
@@ -137,10 +141,46 @@ def sheet(tiles):
     print('wrote', path, s.size)
 
 
+def grouped_sheet(groups, tiles):
+    """One row per family: a heading, then the parent and its variants."""
+    cols = max(len(keys) for _, keys in groups)
+    tw = 600
+    th = max(round(im.height * tw / im.width) for im, *_ in tiles.values())
+    head_h, group_h = 120, 56
+    cell_h = TITLE_H + th
+    W = 2 * MARGIN + cols * tw + (cols - 1) * GAP
+    H = 2 * MARGIN + head_h + len(groups) * (group_h + cell_h) + (len(groups) - 1) * 2 * GAP
+    s = Image.new('RGB', (W, H), BG)
+    d = ImageDraw.Draw(s)
+    d.text((MARGIN, MARGIN), 'Highneedle: Warped Onyx and Warped Nightstone variants', font=font(44), fill=INK)
+    d.text((MARGIN, MARGIN + 58), 'The style\'s house in each family\'s original (first) and three variants; '
+           'identical shape. Every variant is a proposal.', font=font(22, bold=False), fill=(90, 88, 84))
+    f = font(19, bold=False)
+    y = MARGIN + head_h
+    for heading, keys in groups:
+        d.text((MARGIN, y + 8), heading, font=font(30), fill=INK)
+        y += group_h
+        for c, key in enumerate(keys):
+            im, title, cap = tiles[key]
+            x = MARGIN + c * (tw + GAP)
+            d.rounded_rectangle((x - 6, y - 6, x + tw + 6, y + cell_h + 6), 14,
+                                fill=BG, outline=(200, 196, 188), width=2)
+            d.text((x + 12, y + 8), title + (' (original)' if c == 0 else ''), font=font(30), fill=INK)
+            for j, ln in enumerate(wrap(d, cap, f, tw - 24)[:2]):
+                d.text((x + 12, y + 50 + j * 23), ln, font=f, fill=(90, 88, 84))
+            im = im.resize((tw, round(im.height * tw / im.width)), Image.LANCZOS)
+            s.paste(im, (x, y + cell_h - im.height))
+        y += cell_h + 2 * GAP
+    path = f'{OUT}/highneedle_onyx_nightstone_compare.png'
+    s.save(path)
+    print('wrote', path, s.size)
+
+
 def main():
     H = load_house()
-    tiles = []
-    for name in PAL.WARPED_ORDER:
+    tiles = {}
+    names = PAL.WARPED_ORDER + [k for k in PAL.VARIANT_CHANGES]
+    for name in names:
         P = PAL.warped_palette(name)
         w = H.build(P)
         title = PAL.WARPED_TITLES[name]
@@ -148,8 +188,9 @@ def main():
                labels=labels(H, P, w), title=f'Highneedle house: {title}',
                note='The style\'s house re-skinned; same shape in every mix (proposal)',
                refine='crossings', min_long_side=2600)
-        tiles.append((tile(name, w), title, PAL.WARPED_CAPTIONS[name]))
-    sheet(tiles)
+        tiles[name] = (tile(name, w), title, PAL.WARPED_CAPTIONS[name])
+    sheet([tiles[n] for n in PAL.WARPED_ORDER])
+    grouped_sheet(PAL.ONYX_NIGHTSTONE_GROUPS, tiles)
 
 
 if __name__ == '__main__':

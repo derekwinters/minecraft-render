@@ -239,3 +239,83 @@ def warped_palette(name):
     P = roles.palette('verdigris')
     P.update(WARPED_FAMILY[name])
     return P
+
+
+# ------------------------------------------------------------------ Onyx and Nightstone variants
+# The user narrowed it to "Warped onyx or nightstone. Try a few more variants of
+# those." (USER). Each variant keeps its family's identity:
+# Onyx: white walls drawn in polished blackstone bands, gilded keystones, a gold collar.
+# Nightstone: a blackstone ground storey under a light upper storey.
+# Each is the parent mix with a few roles changed. Every variant is a PROPOSAL.
+VARIANT_CHANGES = {
+    # Onyx Gilt: the warm one. Honey-gold windows and plain lanterns glow
+    # against the black and white; gilded keystones and the gold collar stay.
+    'onyx_gilt': ('onyx', {
+        'glass': 'yellow_stained_glass_pane', 'light': 'lantern',
+    }),
+    # Onyx Brick: more texture. Quartz brick walls in both storeys, polished
+    # blackstone brick bands, a rough blackstone plinth and chiseled polished
+    # blackstone keystones in place of the gilded ones.
+    'onyx_brick': ('onyx', {
+        'wall': 'quartz_bricks', 'wall_smooth': 'quartz_bricks',
+        'trim': 'polished_blackstone_bricks', 'trim_slab': 'polished_blackstone_brick_slab',
+        'base': 'blackstone', 'base_stairs': 'blackstone_stairs', 'base_slab': 'blackstone_slab',
+        'keystone': 'chiseled_polished_blackstone',
+    }),
+    # Onyx Grove: more warped. Teal stripped warped stem ribs in place of the
+    # quartz pillars, matte calcite in both storeys, dark warped stem posts.
+    'onyx_grove': ('onyx', {
+        'rib': 'stripped_warped_stem', 'wall_smooth': 'calcite', 'post': 'warped_stem',
+    }),
+    # Nightstone Moon: silver and black. A rough blackstone plinth under the
+    # polished blackstone brick storey, smooth quartz above, fluted quartz
+    # pillar ribs, chiseled polished blackstone keystones.
+    'nightstone_moon': ('nightstone', {
+        'wall_smooth': 'smooth_quartz', 'rib': 'quartz_pillar',
+        'keystone': 'chiseled_polished_blackstone',
+    }),
+    # Nightstone Gilt: gold-flecked. A gilded blackstone plinth under the
+    # blackstone brick storey, warm windows and lanterns. (Gilded blackstone
+    # as the trim covered every window surround and turned the light upper
+    # storey black, so the gold went to the plinth.)
+    'nightstone_gilt': ('nightstone', {
+        'base': 'gilded_blackstone', 'base_stairs': 'polished_blackstone_stairs',
+        'base_slab': 'polished_blackstone_slab',
+        'light': 'lantern', 'glass': 'yellow_stained_glass_pane',
+    }),
+    # Nightstone Dusk: the darker one. A grey-green tuff brick upper storey,
+    # a deepslate tile plinth, polished tuff arch heads and warped wart
+    # keystones and collar.
+    'nightstone_dusk': ('nightstone', {
+        'wall_smooth': 'tuff_bricks',
+        'trim_stairs': 'polished_tuff_stairs', 'trim_slab': 'tuff_brick_slab',
+        'base': 'deepslate_tiles', 'base_stairs': 'deepslate_tile_stairs', 'base_slab': 'deepslate_tile_slab',
+        'keystone': 'warped_wart_block', 'gold': 'warped_wart_block',
+    }),
+}
+
+for _k, (_parent, _changes) in VARIANT_CHANGES.items():
+    WARPED_FAMILY[_k] = dict(WARPED_FAMILY[_parent], **_changes)
+
+WARPED_TITLES.update({
+    'onyx_gilt': 'Onyx Gilt', 'onyx_brick': 'Onyx Brick', 'onyx_grove': 'Onyx Grove',
+    'nightstone_moon': 'Nightstone Moon', 'nightstone_gilt': 'Nightstone Gilt',
+    'nightstone_dusk': 'Nightstone Dusk',
+})
+
+WARPED_CAPTIONS.update({
+    'onyx_gilt': 'The warm Onyx: honey-gold windows and plain lanterns against the black and white',
+    'onyx_brick': 'Textured Onyx: quartz brick walls, polished blackstone brick bands, rough blackstone plinth',
+    'onyx_grove': 'More warped: teal stripped stem ribs, matte calcite in both storeys',
+    'nightstone_moon': 'Silver and black: smooth quartz upper storey, quartz pillar ribs, carved keystones',
+    'nightstone_gilt': 'Gold-flecked: a gilded blackstone plinth, warm windows and lanterns',
+    'nightstone_dusk': 'Darker: tuff brick upper storey, deepslate tile plinth, warped wart accents',
+})
+
+# The Onyx / Nightstone sheet: each family's parent first, then its variants.
+ONYX_NIGHTSTONE_GROUPS = [
+    ('Onyx: white walls, polished blackstone bands, gilded keystones, gold collar',
+     ['onyx', 'onyx_gilt', 'onyx_brick', 'onyx_grove']),
+    ('Nightstone: a blackstone ground storey under a light upper storey',
+     ['nightstone', 'nightstone_moon', 'nightstone_gilt', 'nightstone_dusk']),
+]

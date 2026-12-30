@@ -40,8 +40,8 @@ doors and trapdoors.
 ## Decisions and swaps
 
 - New library blocks: warped wart block, stripped warped stem, warped
-  trapdoor, polished blackstone slab and chiseled polished blackstone. The
-  chiseled block is not used yet.
+  trapdoor, polished blackstone slab and chiseled polished blackstone (used
+  by two of the variants below).
 - **Onyx**: the arch heads and corbels are smooth quartz, not polished
   blackstone. All-blackstone trim striped the white walls black and white.
 - **Tuff**: the upper storey is calcite. All tuff and deepslate came out too
@@ -50,3 +50,30 @@ doors and trapdoors.
   Stripped warped trim made the walls teal on teal under the teal roofs.
 - **Reference Warped**: the stand-in's accent (a warped stem) becomes the
   spire collar, and its warped fence finial stays the needle.
+
+## Onyx and Nightstone variants
+
+The user narrowed it to "Warped onyx or nightstone. Try a few more variants of
+those." (USER). There are three variants of each family on the same house
+(`palettes.VARIANT_CHANGES`). Each keeps its family's identity:
+
+- **Onyx:** white walls with polished blackstone bands, gilded keystones and a
+  gold collar.
+- **Nightstone:** a blackstone ground storey under a light upper storey.
+
+The table lists only the roles each variant changes from its parent.
+
+| Variant | Parent | Changes |
+|---|---|---|
+| Onyx Gilt | Onyx | windows yellow stained glass pane; lanterns lantern (not soul) |
+| Onyx Brick | Onyx | both storeys quartz bricks; bands polished blackstone bricks (sills polished blackstone brick slab); plinth blackstone (stairs, slab); keystones chiseled polished blackstone |
+| Onyx Grove | Onyx | ribs stripped warped stem; upper storey calcite; posts warped stem |
+| Nightstone Moon | Nightstone | upper storey smooth quartz; ribs quartz pillar; keystones chiseled polished blackstone |
+| Nightstone Gilt | Nightstone | plinth gilded blackstone (polished blackstone stairs and slab); windows yellow stained glass pane; lanterns lantern |
+| Nightstone Dusk | Nightstone | upper storey tuff bricks; arch heads polished tuff stairs, sills tuff brick slab; plinth deepslate tiles (stairs, slab); keystones and collar warped wart block |
+
+- **Nightstone Gilt** first used gilded blackstone as the trim. That covered
+  every window surround and turned the light upper storey black, so the gold
+  went to the plinth instead.
+- Chiseled polished blackstone, added earlier, is now used as the keystones
+  of Onyx Brick and Nightstone Moon.
