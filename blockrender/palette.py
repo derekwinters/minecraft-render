@@ -726,3 +726,8 @@ block('birch_door', {'lower': lower(T.birch_door), 'upper': upper(T.birch_door),
 block('cherry_door', {'lower': lower(T.cherry_door), 'upper': upper(T.cherry_door), 'side': T.cherry_planks}, shape='door', opaque=False)
 block('warped_door', {'lower': lower(T.warped_door), 'upper': upper(T.warped_door), 'side': T.warped_planks}, shape='door', opaque=False)
 block('stripped_cherry_log', {'side': T.stripped_cherry_log_side, 'top': T.stripped_cherry_log_top})
+block('warped_wart_block', T.warped_wart_block)
+block('stripped_warped_stem', {'side': T.stripped_warped_stem_side, 'top': T.stripped_warped_stem_top})
+block('warped_trapdoor', T.warped_trapdoor, shape='trapdoor', opaque=False)
+block('polished_blackstone_slab', T.polished_blackstone, shape='slab')
+block('chiseled_polished_blackstone', T.chiseled_polished_blackstone)

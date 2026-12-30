@@ -4288,3 +4288,37 @@ def end_rod():
     noise(t, rng, 3)
     t[:, 0, :3] -= 30; t[:, -1, :3] -= 30
     return done(t)
+
+
+# ---------------------------------------------------------------- warped wart, stripped warped stem, warped trapdoor, chiseled blackstone
+def warped_wart_block():
+    """Warped wart block: bright teal-cyan with darker and paler knots."""
+    rng = rng_for('warped_wart_block')
+    t = blobs((22, 120, 118), [(14, 92, 92), (40, 150, 142), (18, 106, 104)], rng,
+              count=16, rmin=1, rmax=2.4)
+    noise(t, rng, 7)
+    return done(t)
+
+
+def stripped_warped_stem_side():
+    """Stripped warped stem: smooth teal wood with faint vertical grain."""
+    return _stripped_side((52, 128, 118), 'stripped_warped_stem', 14)
+
+
+def stripped_warped_stem_top():
+    return _log_top((48, 120, 112), (62, 140, 128), (40, 104, 98), 'stripped_warped_stem_top')
+
+
+def warped_trapdoor():
+    return trapdoor((44, 106, 98), (24, 62, 58), 'warped_trapdoor')
+
+
+def chiseled_polished_blackstone():
+    """Polished blackstone with a carved, lighter diamond motif in the middle."""
+    rng = rng_for('chiseled_polished_blackstone')
+    t = bordered((56, 50, 58), rng, edge=-18, inner_hi=12)
+    yy, xx = np.mgrid[0:N, 0:N]
+    d = np.abs(yy - 7.5) + np.abs(xx - 7.5)
+    t[(d > 3.5) & (d < 5.0), :3] += 22
+    t[d < 2.0, :3] -= 12
+    return done(calibrate(t, 'polished_blackstone'))
