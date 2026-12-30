@@ -2,7 +2,9 @@
 
 `blockrender/` draws a `World` of blocks as a PNG: textured isometric and
 axonometric views, orthographic elevations with block rulers, and cutaways.
-It needs only Python 3, Pillow and numpy.
+It needs only Python 3, Pillow and numpy. They are imported on first use
+(`blockrender/lazy.py`), so building a `World`, compiling Mason and making
+the 3D viewer's data need neither; drawing a picture needs both.
 
 ```
 blockrender/   world.py     World and footprint helpers
@@ -13,6 +15,7 @@ blockrender/   world.py     World and footprint helpers
                __main__.py  scene runner: python -m blockrender <scene.py>
                export.py  states.py  nbt.py  viewer.html   (see Exports)
                style.py (style.toml loader)
+               lazy.py (imports put off until first use)
 blockrender/tools/          render CLI
 ```
 

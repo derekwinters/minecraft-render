@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import zlib
 
-import numpy as np
+from .lazy import lazy_module
+
+np = lazy_module('numpy')   # imported on first use (lazy.py): palette.py imports this module
 
 N = 16
 
@@ -83,7 +85,7 @@ REFERENCE_MEANS = {
 }
 
 
-LUMA = np.array([0.299, 0.587, 0.114], np.float32)
+LUMA = (0.299, 0.587, 0.114)     # luma weights (calibrate)
 
 
 def calibrate(t, name, hue=True):
@@ -95,12 +97,13 @@ def calibrate(t, name, hue=True):
     ref = np.array(REFERENCE_MEANS[name], np.float32)
     t = np.clip(t, 0, 255).astype(np.float32)
     op = t[..., 3] > 0
+    luma = np.array(LUMA, np.float32)
     for _ in range(3):           # repeat: clipping at 255 can leave a small shortfall
         mean = t[..., :3][op].mean(axis=0)
         if hue:
             k = ref / np.maximum(mean, 1.0)
         else:
-            k = float(ref @ LUMA) / max(float(mean @ LUMA), 1.0)
+            k = float(ref @ luma) / max(float(mean @ luma), 1.0)
         t[..., :3] = np.clip(t[..., :3] * k, 0, 255)
     return t
 

@@ -638,11 +638,15 @@ def block_colours(libname):
 # ====================================================================== html viewer
 class _Atlas:
     """The library's procedural textures for the viewer: one 16x16 tile for the
-    top and one for the side of every palette block, packed into a PNG (base64)."""
+    top and one for the side of every palette block, packed into a PNG (base64).
+    A pair of tiles two blocks share is stored once."""
     T = 16
 
     def __init__(self):
-        self.tiles, self.index = [], {}
+        self.tiles, self.index, self.pairs = [], {}, {}
+
+    def colours(self, libname):
+        return block_colours(libname)
 
     def _tile(self, m, keys):
         import numpy as np
@@ -662,17 +666,21 @@ class _Atlas:
         ys, xs = np.arange(self.T) * h // self.T, np.arange(self.T) * w // self.T
         return a[ys][:, xs].astype('uint8')
 
+    def _pair(self, top, side):
+        """The index of the top tile of a (top, side) pair, added when new."""
+        key = top.tobytes() + side.tobytes()
+        if key not in self.pairs:
+            self.pairs[key] = len(self.tiles)
+            self.tiles += [top, side]
+        return self.pairs[key]
+
     def add(self, libname):
         if libname in self.index:
             return self.index[libname]
         m = PALETTE.get(libname)
         top = self._tile(m, ['+y', 'upper', 'lower', 'all']) if m else None
         side = self._tile(m, ['+x', 'lower', 'upper', 'all']) if m else None
-        if top is None or side is None:
-            self.index[libname] = None
-            return None
-        self.index[libname] = len(self.tiles)
-        self.tiles += [top, side]
+        self.index[libname] = None if top is None or side is None else self._pair(top, side)
         return self.index[libname]
 
     def add_part(self, libname, key):
@@ -682,9 +690,7 @@ class _Atlas:
         if k not in self.index:
             m = PALETTE.get(libname)
             t = self._tile(m, [key]) if m else None
-            self.index[k] = None if t is None else len(self.tiles)
-            if t is not None:
-                self.tiles += [t, t]
+            self.index[k] = None if t is None else self._pair(t, t)
         return self.index[k]
 
     def pack(self):
@@ -704,16 +710,75 @@ class _Atlas:
         return {'png': base64.b64encode(buf.getvalue()).decode(), 'cols': cols, 'rows': rows}
 
 
-def _viewer_data(model: Model, title, note):
+# The shapes hand_boxes draws in parts, and every texture key a part may ask for.
+HAND_SHAPES = ('armor_stand', 'copper_golem', 'animal', 'chopping_block', 'item_frame', 'bottles')
+HAND_KEYS = ('all', 'stand', 'body', 'head', 'handle', 'map', 'frame', 'a', 'b', 'c', 'neck')
+
+
+def viewer_looks():
+    """Every palette block's viewer colours and texture tiles, worked out once
+    (this needs numpy and Pillow) so `_viewer_data(..., looks=...)` can make a
+    viewer's data without them: {'blocks': {name: {'top', 'side', 'alpha',
+    'tile'}}, 'parts': {'name|key': tile}, 'atlas': {'png', 'cols', 'rows'}}.
+    The docs site's live Mason editor builds this at site-build time and runs
+    the rest in the browser (docs/tools/site-pages.md)."""
+    from .shapes import ANIMALS
+    atlas, blocks, parts = _Atlas(), {}, {}
+    keys = set(HAND_KEYS) | {k for kind in ANIMALS.values() for k, _, _ in kind}
+    for name in sorted(PALETTE):
+        top, side, alpha = block_colours(name)
+        e = {'top': list(top), 'side': list(side), 'alpha': alpha}
+        tile = atlas.add(name)
+        if tile is not None:
+            e['tile'] = tile
+        blocks[name] = e
+        m = PALETTE[name]
+        if m.shape in HAND_SHAPES:
+            for key in sorted(keys | set(m.tex)):
+                t = atlas.add_part(name, key)
+                if t is not None:
+                    parts[f'{name}|{key}'] = t
+    return {'blocks': blocks, 'parts': parts, 'atlas': atlas.pack()}
+
+
+class _Looks:
+    """viewer_looks()'s table in place of an _Atlas: the same answers, with no
+    numpy or Pillow. Its atlas is the table's, less the PNG when the caller
+    left it out (the live editor loads the PNG once, apart)."""
+
+    def __init__(self, table):
+        self.table = table
+
+    def colours(self, libname):
+        e = self.table['blocks'].get(libname)
+        if e is None:
+            return (200, 60, 200), (200, 60, 200), 1.0
+        return tuple(e['top']), tuple(e['side']), e['alpha']
+
+    def add(self, libname):
+        e = self.table['blocks'].get(libname)
+        return e.get('tile') if e else None
+
+    def add_part(self, libname, key):
+        return self.table['parts'].get(f'{libname}|{key}')
+
+    def pack(self):
+        return self.table.get('atlas')
+
+
+def _viewer_data(model: Model, title, note, looks=None):
+    """The viewer's data for a model. `looks` is a viewer_looks() table to
+    take colours and tiles from in place of the textures (no numpy or
+    Pillow needed then)."""
     pal, idx = model.palette(include_air=False)
     first_lib = {}
     for pos, st in model.states.items():
         first_lib.setdefault(st, model.libname[pos])
     entries = []
-    atlas = _Atlas()
+    atlas = _Looks(looks) if looks is not None else _Atlas()
     for st in pal:
         mid, props = st
-        top, side, alpha = block_colours(first_lib[st])
+        top, side, alpha = atlas.colours(first_lib[st])
         boxes = state_boxes(mid, props)
         full = boxes == [((0, 0, 0), (1, 1, 1))] and alpha == 1.0
         item, cnt = item_count(mid, dict(props))
@@ -754,7 +819,7 @@ def _viewer_data(model: Model, title, note):
         k = (lib, parts)
         if k not in hand:
             hand[k] = len(entries)
-            top, side, alpha = block_colours(lib)
+            top, side, alpha = atlas.colours(lib)
             boxes = []
             for lo, hi, key in parts:
                 bx = [round(v, 4) for v in (*lo, *hi)]
