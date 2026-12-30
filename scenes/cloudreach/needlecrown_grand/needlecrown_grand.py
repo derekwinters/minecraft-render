@@ -11,13 +11,17 @@ houses, a market tier with turrets, a cherry garden with chapels, a ring of
 turrets, and the keep with its amethyst spire. Terrace walls carry purple
 glass arcades; stairs climb the front.
 
-Each of the mountain's lesser peaks (west shoulder, east subpeak, north
-shoulder) grows a smaller Needlecrown of the same design, sized to its peak
-(the tallest on the highest): a rock needle into one or two tiers with
-houses, a keep and turrets and an amethyst spire. Long arched bridges join
-their tiers to the central tier at the same height; where a bridge crosses a
-lower central terrace it stands on an arcade of pillars, and its free span is
-braced from the needles below.
+Then "Let's make the tops bigger" (USER): the crowns grew outward, the
+lowest ring to 101 across. Each of the mountain's lesser peaks (west
+shoulder, east subpeak, north shoulder) grows a crowned needle of the same
+design, about twice as wide as before, with two or three tiers of houses,
+turrets and a keep with its amethyst spire (the tallest on the highest
+peak). Big crowns that close to the centre would collide with the central
+rings, so two of them join it: the east crown shares the lowest ring's floor
+as a district, and the west crown shares the market tier's floor, its corbel
+drum rising through the lowest ring's edge. The north crown stops just short
+of the ring behind a short gate bridge. Arched bridges link the upper tiers,
+on pillars down to the floors below and braced where they fly free.
 
 Concept level (ESTIMATE throughout). y is world Y; the mountain is
 mountain/mountain.py unchanged (summit y 164; peaks y 127, 116, 101).
@@ -42,21 +46,21 @@ SLUG = 'needlecrown_grand'
 SUMMIT_Y = 164
 NEEDLE_FROM_Y = 138      # starts on the peak, about 15 in radius there (terrain.py heightmap)
 NEEDLE_BASE_R = 15       # original Needlecrown: 14
-NEEDLE_SUMMIT_R = 10     # original: 8
+NEEDLE_SUMMIT_R = 12     # original: 8 (first Grand: 10)
 NEEDLE_WAIST_Y = 196     # original: 200
-NEEDLE_WAIST_R = 9       # original: 7 (19 across instead of 15)
+NEEDLE_WAIST_R = 11      # original: 7 (23 across instead of 15; first Grand: 9)
 NEEDLE_HANG = 4          # below the summit: no needle block more than this above the ground
-FLARE = 1.5              # corbel curve from the waist to the lowest tier
+FLARE = 1.8              # corbel curve from the waist to the lowest tier (flares late, under the wide tops)
 CRAG = 0.16
 
 # ------------------------------------------------------------------ the central tiers (ESTIMATES)
 # (floor top y, radius, what stands on it); lowest floor y 230 (USER: "way higher than the mountain")
 # original: (232, 32), (246, 22), (260, 13)
-# (the radii leave the peak needles 13 to 26 blocks of open air for their bridges)
-TIERS = [(230, 37, 'houses'), (243, 27, 'market'), (255, 19, 'garden'), (266, 14, 'turrets'),
-         (277, 9, 'keep')]
-KEEP = (5, 18, 18)       # the central keep: radius, wall height, amethyst cone (top about y 314)
-HOUSES = (40, 16)        # houses attempted on the lowest ring and on the market tier
+# USER: "Let's make the tops bigger": first Grand (230, 37), (243, 27), (255, 19), (266, 14), (277, 9)
+TIERS = [(230, 50, 'houses'), (243, 37, 'market'), (255, 26, 'garden'), (266, 17, 'turrets'),
+         (277, 11, 'keep')]
+KEEP = (6, 17, 19)       # the central keep: radius, wall height, amethyst cone (top about y 314)
+HOUSES = (70, 36)        # houses attempted on the lowest ring and on the market tier
 SMALL_HOUSES = 5         # tiny houses on a peak needle's tier
 HOUSE_SIZES = {'houses': [(4, 5), (5, 5), (4, 6), (5, 6)], 'market': [(3, 4), (4, 4), (3, 5)]}
 
@@ -64,17 +68,24 @@ HOUSE_SIZES = {'houses': [(4, 5), (5, 5), (4, 6), (5, 6)], 'market': [(3, 4), (4
 # Each a small Needlecrown: needle radius at its foot (24 below the peak top, the peak's own width
 # there), at the peak top and at its waist; tiers as above; keep (radius, wall height, cone).
 FOOT_DEPTH = 24
+# First Grand: crowns 21, 21 and 21 across with one or two small tiers; now about twice as wide.
 PEAK_NEEDLES = {
-    'West shoulder': dict(r=(8.0, 5.5, 4.5), waist_y=208, tiers=[(243, 10, 'houses'), (255, 7, 'keep')],
-                          keep=(3, 11, 9)),
-    'East subpeak': dict(r=(8.0, 5.0, 4.0), waist_y=198, tiers=[(230, 10, 'houses'), (243, 7, 'keep')],
-                         keep=(3, 9, 8)),
-    'North shoulder': dict(r=(8.5, 5.0, 4.0), waist_y=200, tiers=[(230, 10, 'keep')], keep=(3, 8, 7)),
+    'West shoulder': dict(r=(9.5, 7.0, 6.0), waist_y=212,
+                          tiers=[(243, 26, 'houses'), (255, 15, 'market'), (266, 8, 'keep')], keep=(4, 12, 10)),
+    'East subpeak': dict(r=(9.0, 6.5, 5.5), waist_y=200,
+                         tiers=[(230, 18, 'houses'), (243, 11, 'keep')], keep=(4, 10, 9)),
+    'North shoulder': dict(r=(9.0, 6.5, 5.5), waist_y=200,
+                           tiers=[(230, 20, 'houses'), (242, 11, 'keep')], keep=(4, 10, 8)),
 }
+# The bigger crowns would collide with the central rings, so two of them join a central tier as a
+# district on the same floor: (peak, its tier index, central tier index). The east crown joins the
+# lowest ring at y 230; the west crown joins the market tier at y 243, standing over the lowest
+# ring's edge on its corbel drum. The north crown stops just short of the ring.
+MERGES = [('West shoulder', 0, 1), ('East subpeak', 0, 0)]
 # Bridges: (peak, its tier index, central tier index, sideways turn of the central landing in degrees)
-BRIDGES = [('West shoulder', 0, 1, -7), ('West shoulder', 1, 2, 7),
-           ('East subpeak', 0, 0, 0), ('East subpeak', 1, 1, 9),
-           ('North shoulder', 0, 0, 0)]
+BRIDGES = [('West shoulder', 1, 2, 0), ('East subpeak', 1, 1, 0), ('North shoulder', 0, 0, 0)]
+PILLAR_REACH = 18        # a bridge pillar stands on whatever floor is at most this far below it
+BRACE_RUN = 6            # a free (unsupported) run of the bridge at least this long gets a brace
 BRIDGE_W = 3
 BRIDGE_ARCH = 3
 PILLAR_EVERY = 4         # arcade pillars where a bridge crosses a lower central terrace
@@ -205,8 +216,9 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
             for x, z in garden:
                 w.put(x, fy - 1, z, 'grass_block')
             tk = set(blocked)
-            for k in range(6):
-                th = math.pi / 6 + k * math.pi / 3
+            nc = 8 if r >= 24 else 6
+            for k in range(nc):
+                th = math.pi / nc + k * 2 * math.pi / nc
                 d = (r + tiers[i + 1][1]) / 2                   # between this rim and the wall above
                 hx = int(round(cx + d * math.cos(th))) - 2
                 hz = int(round(cz + d * math.sin(th))) - 2
@@ -218,8 +230,9 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
             K.grove(w, garden - tk, fy, seed + 70, density=0.08, log='cherry_log', leaves='cherry_leaves')
             a['garden'] = K.front_point(w, lambda x, y, z, fy=fy, g=garden: y == fy + 3 and (x, z) in g)
         elif kind == 'turrets':
-            for k in range(6):
-                th = k * math.pi / 3
+            nt = 8 if r >= 16 else 6
+            for k in range(nt):
+                th = k * 2 * math.pi / nt
                 K.tower(w, int(round(cx + (r - 3) * math.cos(th))), int(round(cz + (r - 3) * math.sin(th))), fy,
                         10, 1, TRIM, ROOF_CAP, roof_h=5, tip=GOLD)
             a['turrets'] = K.front_point(w, lambda x, y, z, fy=fy: y == fy + 6 and math.hypot(x - cx, z - cz) <= r)
@@ -235,8 +248,9 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
                     w.put(x, fy + kh, z, TRIM)
             K.cone(w, cx, cz, fy + kh, kc, kr, 'amethyst_block', tip=GOLD)
             a['spire'] = (cx + 0.5, fy + kh + kc + 1.5, cz + 0.5)
-            for k in range(4 if r >= 9 else 2):
-                th = k * (math.pi / 2 if r >= 9 else math.pi) + math.pi / 4
+            nk = 6 if r >= 11 else (4 if r >= 8 else 2)
+            for k in range(nk):
+                th = k * 2 * math.pi / nk + math.pi / 4
                 d = r - 2 if r >= 9 else r - 2
                 K.tower(w, int(round(cx + d * math.cos(th))), int(round(cz + d * math.sin(th))), fy,
                         9 if r >= 9 else 6, 1, TRIM, ROOF_CAP, roof_h=4, tip=GOLD)
@@ -278,6 +292,14 @@ def build_city(M, t):
         blocked_c |= c
         blocked_p[name] |= c
 
+    for name, p in peaks.items():                        # no central houses under or in a peak crown
+        blocked_c |= K.disc(p['x'], p['z'], PEAK_NEEDLES[name]['tiers'][0][1] + 2)
+    for name, pi, ci in MERGES:
+        p = peaks[name]
+        d = math.dist((sx, sz), (p['x'], p['z']))
+        assert d < PEAK_NEEDLES[name]['tiers'][pi][1] + TIERS[ci][1] - 1, f'{name} does not reach the ring'
+        assert PEAK_NEEDLES[name]['tiers'][pi][0] == TIERS[ci][0]
+
     a = needle_city(w, t, sx, sz, NEEDLE_FROM_Y, (NEEDLE_BASE_R, NEEDLE_SUMMIT_R, NEEDLE_WAIST_R), SUMMIT_Y,
                     NEEDLE_WAIST_Y, TIERS, KEEP, NEEDLE_HANG, 700, blocked_c, stairs=True)
     a['foot'] = K.front_point(w, lambda x, y, z: y == sy + 2)
@@ -288,7 +310,24 @@ def build_city(M, t):
                          spec['tiers'], spec['keep'], 40, 800 + p['x'], blocked_p[name])
         towers[name] = (p, spec, ta)
 
-    # the bridges: arched, level, an arcade where they cross a lower central terrace, braced elsewhere
+    # joined districts: open the parapets where a peak crown and a central tier share a floor
+    for name, pi, ci in MERGES:
+        p = peaks[name]
+        fy, pr, _ = PEAK_NEEDLES[name]['tiers'][pi]
+        cr = TIERS[ci][1]
+        pd, cd = K.disc(p['x'], p['z'], pr), K.disc(sx, sz, cr)
+        inside = K.disc(p['x'], p['z'], pr - 1) | K.disc(sx, sz, cr - 1)
+        for x, z in (K.perimeter(pd) | K.perimeter(cd)) & inside:
+            if (x, z) in pd and (x, z) in cd or (x, z) in K.disc(p['x'], p['z'], pr - 1) and (x, z) in cd \
+                    or (x, z) in K.disc(sx, sz, cr - 1) and (x, z) in pd:
+                b = w.get(x, fy, z)
+                if b is not None and b.name == PARAPET:
+                    w.remove(x, fy, z)
+                w.put(x, fy - 1, z, PAVE)
+        a.setdefault('merges', []).append((name, fy, K.front_point(
+            w, lambda x, y, z, pd=pd, cd=cd, fy=fy: y == fy - 1 and (x, z) in pd and (x, z) in cd)))
+
+    # the bridges: arched, level, on pillars down to the floor below, braced where they fly free
     a['bridges'] = []
     for name, ti, ci, fy, start, land in plans:
         for x, z in corridor(start, land, 1.5):           # open the parapets where the bridge lands
@@ -298,39 +337,28 @@ def build_city(M, t):
         mid = K.bridge(w, start, land, fy, fy, BRIDGE_W, PAVE, PARAPET, arch=BRIDGE_ARCH, under=TRIM)
         a['bridges'].append((name, fy, mid))
         L_ = math.dist(start, land)
-        free_to = 0.0                                        # share of the span (from the peak) before the city
+        free = []
         for k in range(0, int(L_) + 1):
             s = k / L_
-            x = start[0] + (land[0] - start[0]) * s
-            z = start[1] + (land[1] - start[1]) * s
+            x = int(round(start[0] + (land[0] - start[0]) * s))
+            z = int(round(start[1] + (land[1] - start[1]) * s))
             deck = int(round(fy + BRIDGE_ARCH * 4 * s * (1 - s))) - 2
-            below = [tfy for tfy, tr, _ in TIERS[:ci] if math.hypot(x - sx, z - sz) <= tr - 0.5]
-            if not below:
-                free_to = s
-                continue
-            if k % PILLAR_EVERY == 0:
-                floor = max(below)
-                for yy in range(floor, deck):
-                    w.put(int(round(x)), yy, int(round(z)), TRIM if (yy - floor) % 4 else CORBEL_BAND)
-        p, spec, ta = towers[name]
-        # a brace from the peak needle up to the free span, and one from the central corbel if it is long
-        th = P.heading((p['x'], p['z']), land)
-        s_b = free_to * 0.45
-        bx, bz = start[0] + (land[0] - start[0]) * s_b, start[1] + (land[1] - start[1]) * s_b
-        yb = fy + BRIDGE_ARCH * 4 * s_b * (1 - s_b) - 3
-        y0 = spec['waist_y'] - 4
-        r_at = ta['rad'](y0, th) - 1
-        P.brace(w, (p['x'] + 0.5 + r_at * math.cos(th), y0, p['z'] + 0.5 + r_at * math.sin(th)),
-                (bx + 0.5, yb, bz + 0.5), TRIM, CORBEL_BAND)
-        a.setdefault('braces', []).append(((p['x'] + bx) / 2 + 0.5, (y0 + yb) / 2, (p['z'] + bz) / 2 + 0.5))
-        if ci == 0:
-            tc = P.heading((sx, sz), start)
-            y1 = fy - 20
-            r1 = a['rad'](y1, tc) - 1
-            s_c = 1 - (1 - free_to) - (free_to * 0.3)
-            cx_, cz_ = start[0] + (land[0] - start[0]) * s_c, start[1] + (land[1] - start[1]) * s_c
-            P.brace(w, (sx + 0.5 + r1 * math.cos(tc), y1, sz + 0.5 + r1 * math.sin(tc)),
-                    (cx_ + 0.5, fy + BRIDGE_ARCH * 4 * s_c * (1 - s_c) - 3, cz_ + 0.5), TRIM, CORBEL_BAND)
+            floor = next((yy for yy in range(deck - 1, deck - PILLAR_REACH, -1) if w.get(x, yy, z)), None)
+            if floor is None:
+                free.append(s)
+            elif k % PILLAR_EVERY == 0:
+                for yy in range(floor + 1, deck):
+                    w.put(x, yy, z, TRIM if (yy - floor) % 4 else CORBEL_BAND)
+        if len(free) * L_ / max(1, int(L_)) >= BRACE_RUN:  # a brace from the peak needle to the free run
+            p, spec, ta = towers[name]
+            th = P.heading((p['x'], p['z']), land)
+            s_b = free[len(free) // 2]
+            bx, bz = start[0] + (land[0] - start[0]) * s_b, start[1] + (land[1] - start[1]) * s_b
+            yb = fy + BRIDGE_ARCH * 4 * s_b * (1 - s_b) - 3
+            y0 = spec['waist_y'] - 4
+            r_at = ta['rad'](y0, th) - 1
+            P.brace(w, (p['x'] + 0.5 + r_at * math.cos(th), y0, p['z'] + 0.5 + r_at * math.sin(th)),
+                    (bx + 0.5, yb, bz + 0.5), TRIM, CORBEL_BAND)
     return w, a, towers
 
 
@@ -360,7 +388,7 @@ def main():
 
     def tower_text(name):
         p, spec, ta = towers[name]
-        tops = max(y for x, y, z in city_w.blocks if math.hypot(x - p['x'], z - p['z']) < 14 and y > 200)
+        tops = max(y for x, y, z in city_w.blocks if math.hypot(x - p['x'], z - p['z']) < 6 and y > 200)
         tiers = ' and '.join(str(fy) for fy, _, _ in spec['tiers'])
         return f'{name} needle: peak y {p["top"]}, tier{"s" if len(spec["tiers"]) > 1 else ""} y {tiers}, ' \
                f'top y {tops}', tops
@@ -406,7 +434,7 @@ def main():
     full = K.render_concept(SLUG, NAME, t, city_w, iso_labels, front_labels, close_labels,
                             {'y': (CLOSE_CUT, None)}, [(fy, '') for fy in fys],
                             f'The original Needlecrown, bigger: five tiers from y {fys[0]} to {fys[4]} on a wider '
-                            'needle, and a smaller Needlecrown on each lesser peak, bridged at the tier levels.',
+                            'needle, and a crowned needle on each lesser peak, two joined to the city as districts.',
                             close_note=f'Cut at y {CLOSE_CUT}: the needles go on down to the summit and the peaks.',
                             heading='Needlecrown variation')
     # the back view
@@ -418,7 +446,7 @@ def main():
         fy = spec['tiers'][-1][0]
         back_labels.append(L(f'{name} needle, top y {tops[name]}',
                              back_point(city_w, lambda x, y, z, p=p, fy=fy: y == fy + 3
-                                        and math.hypot(x - p['x'], z - p['z']) < 4),
+                                        and math.hypot(x - p['x'], z - p['z']) < 5.5),
                              side='left' if name == 'East subpeak' else 'right'))
     back_labels.append(L(f'Lowest ring, y {fys[0]}', back_point(city_w, lambda x, y, z: y == fys[0] - 1
                                                                   and math.hypot(x - sx, z - sz) < TIERS[0][1] + 1)))

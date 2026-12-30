@@ -35,7 +35,7 @@ On `main` the style holds:
   `spiralspire_peaks/`, `forkcrown_peaks/`, `halo_peaks/`, on the shared
   tower foot in `peaktowers.py`, and their sheet `needlecrown_peaks.py`.
 - **Needlecrown Grand** (`needlecrown_grand/`): the original Needlecrown
-  bigger, with a smaller Needlecrown on each lesser peak, and its sheet
+  bigger, with a crowned needle on each lesser peak, and its sheet
   beside the original (`needlecrown_grand_compare.py`).
 
 ## The four concepts
@@ -114,19 +114,30 @@ garden with chapels, turrets, amethyst-capped keep), bigger, and repeated
 smaller on the mountain's three lesser peaks. One builder
 (`needle_city` in the module) makes the central city and the peak needles.
 
-| Part | Original Needlecrown | Needlecrown Grand |
-|---|---|---|
-| Needle | 29 across at y 140, 17 at the summit, 15 at the waist (y 200) | 31 across at y 138, 21 at the summit, 19 at the waist (y 196) |
-| Tiers | 3: y 232 (65 across), 246, 260 | 5: houses y 230 (75 across), market with turrets y 243, cherry garden and chapels y 255, ring of turrets y 266, keep terrace y 277 |
-| Crown | crown tower, 4 turrets, spire top y 309 | keep with 4 turrets, spire top y 314 |
-| Peak needles | none | west shoulder: tiers y 243 and 255, top y 276; east subpeak: tiers y 230 and 243, top y 261; north shoulder: tier y 230, top y 246 |
-| Bridges | none | five arched bridges, level with the tiers they join (y 230, 243, 255); arcades of pillars where they cross a lower terrace, braced from the needles below |
+Then, as asked ("Let's make the tops bigger"), the crowns grew outward (the
+spire was already near the build limit):
+
+| Part | Original Needlecrown | Needlecrown Grand (first) | Needlecrown Grand (bigger tops, current) |
+|---|---|---|---|
+| Needle | 29 across at y 140, 17 at the summit, 15 at the waist (y 200) | 31 / 21 / 19 (waist y 196) | 31 at y 138, 25 at the summit, 23 at the waist (y 196) |
+| Tiers (floor y, across) | 3: y 232 (65), 246, 260 | 5: y 230 (75), 243 (55), 255 (39), 266 (29), 277 (19) | 5: houses y 230 (101), market y 243 (75), garden y 255 (53), turrets y 266 (35), keep y 277 (23) |
+| Crown | crown tower, 4 turrets, spire top y 309 | keep, 4 turrets, top y 314 | keep, 6 turrets, top y 314 |
+| West shoulder crown | none | 21 across, y 243 and 255, top y 276 | 53 across, y 243, 255, 266, top y 289; joins the market tier as a district |
+| East subpeak crown | none | 21 across, y 230 and 243, top y 261 | 37 across, y 230 and 243, top y 263; joins the lowest ring as a district |
+| North shoulder crown | none | 21 across, y 230, top y 246 | 41 across, y 230 and 242, top y 261; a short gate bridge to the ring |
+| Bridges | none | five, y 230, 243, 255 | three, y 230, 243, 255, on pillars down to the floors below |
+
+The bigger crowns would have collided with the central rings, so two now
+join them: the east crown shares the lowest ring's floor (y 230) and the
+west crown shares the market tier's (y 243), its corbel drum rising through
+the lowest ring's edge, so it overhangs that ring one tier up. The parapets
+are opened where the floors meet, and no central houses stand under or in a
+peak crown. The north crown, farthest out, stops just short of the ring.
+The corbel cones flare later (a steeper curve) to carry the wider tops.
 
 The peak needles grow from their peaks like the central one, sheathing each
-peak's tip down to the slope; their tiers carry tiny flat-roofed houses, and
-each has a keep with turrets and an amethyst spire. The central tiers are
-spaced so the peak needles keep 13 to 26 blocks of open air for the bridges.
-The mountain is unchanged. Writes
+peak's tip down to the slope; their lowest tiers carry full-size houses, the
+smaller upper tiers little flat-roofed ones, and each has a keep with turrets and an amethyst spire. The mountain is unchanged. Writes
 `out/cloudreach_needlecrown_grand_{iso,iso_back,front,close}.png` and
 `out/cloudreach_needlecrown_grand_compare.png` (tiles in
 `out/_cloudreach_needlecrown_grand_compare/`).

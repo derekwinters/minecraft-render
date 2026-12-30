@@ -20,8 +20,8 @@ import citykit as K                                  # noqa: E402
 
 PAIR = [
     ('needlecrown', 'Needlecrown (original)', 'A needle from the summit into three tiers, lowest ring 65 across'),
-    ('needlecrown_grand', 'Needlecrown Grand', 'A wider needle into five tiers, lowest ring 75 across, and a smaller '
-                                               'Needlecrown on each lesser peak, bridged at the tier levels'),
+    ('needlecrown_grand', 'Needlecrown Grand', 'A wider needle into five tiers, lowest ring 101 across, and a crowned '
+                                               'needle on each lesser peak, two joined to the city as districts'),
 ]
 
 
