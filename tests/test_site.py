@@ -430,8 +430,43 @@ class TestWithoutRenders(unittest.TestCase):                          # S2
             '* [Styles](index.md)', '* [Huts](huts/index.md)',
             '    * [Hut](huts/hut/index.md)']) + '\n')
 
+    def test_modules_listed_alphabetically(self):                     # S4, S5
+        """The nav and the style page's module cards sort by title, ignoring case
+        and accents, whatever the manifest order; the manifest keeps its order."""
+        root = os.path.join(self.tmp.name, 'unsorted')
+        d = os.path.join(root, 'scenes', 'mixed')
+        os.makedirs(d)
+        write(os.path.join(d, 'm.py'), '')
+        mods = [('well', 'well'), ('zeal', 'Zeal tower'), ('jarn', 'Järn hall'),
+                ('apse', 'apse'), ('jade', 'Jade gate')]
+        lines = ['title = "Mixed"', 'summary = "Unsorted."']
+        for mid, title in mods:
+            lines += ['[[module]]', f'id = "{mid}"', f'title = "{title}"',
+                      'summary = "x."', 'scene = "m.py"', f'outputs = ["out/{mid}_*.png"]']
+        write(os.path.join(d, 'style.toml'), '\n'.join(lines) + '\n')
+        f = S.generate(root, os.path.join(self.tmp.name, 'none')).files
+        want = ['apse', 'jade', 'jarn', 'well', 'zeal']
+        titles = dict(mods)
+        self.assertEqual(f['styles/SUMMARY.md'], '\n'.join(
+            ['* [Styles](index.md)', '* [Mixed](mixed/index.md)']
+            + [f'    * [{titles[m]}](mixed/{m}/index.md)' for m in want]) + '\n')
+        page = f['styles/mixed/index.md']
+        cards = [page.index(f'href="{m}/"') for m in want]
+        self.assertEqual(cards, sorted(cards))                       # same order as the nav
+        self.assertEqual([g.id for g in B.discover(root)[0].modules],
+                         [m for m, _ in mods])                       # manifest order kept
+
 
 class TestHelpers(unittest.TestCase):
+
+    def test_title_key(self):
+        self.assertEqual(S.title_key('Järngård'), S.title_key('jarngard'))
+        self.assertEqual(S.title_key('Éclair'), S.title_key('eclair'))
+        steps = ['Step 10: x', 'Step 2b: y', 'Step 2: z', 'step 1: w']
+        self.assertEqual(sorted(steps, key=S.title_key),
+                         ['step 1: w', 'Step 2: z', 'Step 2b: y', 'Step 10: x'])
+        self.assertLess(S.title_key('apse'), S.title_key('Bell tower'))
+        self.assertLess(S.title_key('Järn hall'), S.title_key('Keep'))
 
     def test_resolve_inputs(self):
         root, renders = S.resolve_inputs(environ={})
