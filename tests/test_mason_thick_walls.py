@@ -18,7 +18,7 @@ STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
 
 class Step109ThickWalls(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step109_thick_walls.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step109_thick_walls.mason.yaml'))
         self.x, self.w = self.b.box, self.b.world
 
     def test_as_read(self):
@@ -53,7 +53,7 @@ class Step109ThickWalls(unittest.TestCase):
         self.assertEqual(lz, x.z1 - 2)
 
     def test_only_the_walls_change_from_step_59b(self):
-        a = compile_file(os.path.join(STEPS, 'step59b_tiers_of_two.mason')).world
+        a = compile_file(os.path.join(STEPS, 'step59b_tiers_of_two.mason.yaml')).world
         gone = {k for k, v in a.items() if self.w.get(*k) is None}
         self.assertLessEqual(len(gone), 20)             # the old ladder, and the openings' reveals
 

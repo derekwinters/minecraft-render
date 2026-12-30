@@ -1,0 +1,7 @@
+# Step 1: one stone box, in the middle of a one-chunk site.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall: 4}
+    walls: stone bricks

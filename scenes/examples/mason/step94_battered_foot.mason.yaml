@@ -1,0 +1,13 @@
+# Step 94: a battered foot ('walls: ..., battered'): the step 93b house
+# without its buttresses, its walls standing on a sloped foot a block out
+# all round: a row of cobblestone, then a row of cobblestone stairs, their
+# backs to the wall, none in front of the door.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 10, deep: 7, tall: 5}
+    walls: {block: stone bricks, foot: cobblestone, battered: yes}
+    door: {wall: front, block: oak, wide: 2}
+    windows: {per wall: 2, block: glass panes, tall: 2}
+    roof: {style: gable, block: deepslate tiles}

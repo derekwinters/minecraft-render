@@ -21,11 +21,12 @@ sys.path.insert(0, REPO)
 
 from blockrender.tools import site_live                               # noqa: E402
 
-EXAMPLES = [{'file': 'scenes/examples/mason/step07_chimney.mason', 'label': 'Step 7'},
-            'scenes/greymantle/bakery/bakery.mason=Bakery']
-HOUSE = 'scenes/examples/mason/step07_chimney.mason'           # Mason lines, no YAML twin: written as YAML
-HOUSE_YAML = HOUSE + '.yaml'                                    # where the page says it is
-DRESSED = 'scenes/examples/mason/theme01_greymantle.mason'     # names no blocks: the theme gives them
+EXAMPLES = [{'file': 'scenes/examples/mason/step07_chimney.mason.yaml', 'label': 'Step 7'},
+            'scenes/greymantle/bakery/bakery.mason.yaml=Bakery']
+HOUSE = 'scenes/examples/mason/step07_chimney.mason.yaml'       # in YAML: shown as it is
+HOUSE_YAML = HOUSE                                              # where the page says it is
+DRESSED = 'scenes/examples/mason/theme01_greymantle.mason.yaml'  # names no blocks: the theme gives them
+LINES = 'tests/fixtures/mason/addition_back_windows.mason'      # Mason lines, no YAML twin: written as YAML
 
 
 def listed_examples():
@@ -56,8 +57,8 @@ class TestBuild(unittest.TestCase):
         first = m['examples'][0]
         self.assertEqual((first['file'], first['source']), (HOUSE_YAML, HOUSE))
         self.assertEqual(first['text'], yaml_of(HOUSE))
-        self.assertIn('buildings:', first['text'])               # the YAML form, written at build time
-        self.assertEqual(m['examples'][1]['file'], 'scenes/greymantle/bakery/bakery.mason.yaml')   # its twin
+        self.assertIn('buildings:', first['text'])               # the YAML form
+        self.assertEqual(m['examples'][1]['file'], 'scenes/greymantle/bakery/bakery.mason.yaml')
         self.assertIn('plain', m['themes'])
         self.assertIn('greymantle', m['themes'])        # a style's theme (scenes/greymantle/)
         self.assertTrue(self.files[m['atlas']].startswith(b'\x89PNG'))
@@ -73,7 +74,7 @@ class TestBuild(unittest.TestCase):
         self.assertIn('blockrender/mason/themes/plain.theme', names)
         self.assertIn('scenes/greymantle/greymantle.theme', names)
         self.assertIn(HOUSE, names)
-        self.assertIn('scenes/greymantle/bakery/bakery.mason', names)
+        self.assertIn('scenes/greymantle/bakery/bakery.mason.yaml', names)
         self.assertFalse([n for n in names if n.startswith('blockrender/tools/') or '__pycache__' in n
                           or not n.endswith(('.py', '.theme', '.mason', '.mason.yaml', '.mason.yml'))])
 
@@ -125,6 +126,17 @@ class TestBuild(unittest.TestCase):
                 want = compile_file(os.path.join(REPO, file)).world.blocks
                 self.assertEqual({p: (b.name, sorted(b.props.items(), key=str)) for p, b in got.items()},
                                  {p: (b.name, sorted(b.props.items(), key=str)) for p, b in want.items()})
+
+    def test_an_example_in_mason_lines_is_shown_in_yaml(self):
+        """A .mason example with no YAML twin is written as YAML at build
+        time, and that YAML builds the same blocks as its lines."""
+        from blockrender.mason import compile_file, compile_text
+        files = site_live.build(REPO, [LINES])
+        first = json.loads(files['manifest.json'])['examples'][0]
+        self.assertEqual((first['file'], first['source']), (LINES + '.yaml', LINES))
+        self.assertIn('buildings:', first['text'])
+        got = compile_text(first['text'], os.path.basename(first['file']), os.path.dirname(os.path.join(REPO, LINES)))
+        self.assertEqual(sorted(got.world.blocks), sorted(compile_file(os.path.join(REPO, LINES)).world.blocks))
 
     def test_bad_example_fails(self):
         with self.assertRaises(FileNotFoundError):
@@ -208,7 +220,7 @@ class TestGlue(unittest.TestCase):
             def ids(r):
                 return sorted({{e['id'] for e in r['data']['palette']}}) if 'data' in r else None
             def build(theme, edited=None):
-                return json.loads(L.build(text, {DRESSED + '.yaml'!r}, theme, 'x', edited))
+                return json.loads(L.build(text, {DRESSED!r}, theme, 'x', edited))
             as_is = build('greymantle')
             same = build('greymantle', grey)
             mud = build('greymantle', grey.replace('walls: stone bricks', 'walls: mud bricks'))

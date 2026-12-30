@@ -179,11 +179,11 @@ class ThemeSwap(unittest.TestCase):
         self.assertNotIn('oak_planks', got)
 
     def test_the_example_theme_step(self):
-        b = compile_file(os.path.join(STEPS, 'theme05b_theme_built_on_another.mason'))
+        b = compile_file(os.path.join(STEPS, 'theme05b_theme_built_on_another.mason.yaml'))
         self.assertEqual(b.theme, 'harbour')
         self.assertIn('pale_oak_planks', names(b))
         self.assertIn('dark_oak_stairs', names(b))
-        b = compile_file(os.path.join(STEPS, 'theme05_swap.mason'))
+        b = compile_file(os.path.join(STEPS, 'theme05_swap.mason.yaml'))
         self.assertIn('quartz_block', names(b))
         self.assertNotIn('calcite', names(b))
 

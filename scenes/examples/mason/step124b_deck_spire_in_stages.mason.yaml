@@ -1,0 +1,25 @@
+# Refinement after step 124: the step 61 house, its spire on the drum in
+# three stages of three rows ('spire of deepslate tiles, drum 4 tall,
+# solid, in 3 stages of 3 rows'), as the greymantle ward keep's pyramid:
+# 7, 5 and 3 wide, each a block in from the one under it, the first on
+# the drum's walls with no eave, filled, its top a flat 3 x 3 for a
+# beacon or a finial.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 15, deep: 15, tall: 4}
+    storeys: {count: 2, set back: 2 every storey}
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 1, block: glass panes}
+    roof:
+      style: flat
+      block: oak
+      parapet: yes
+      crenellated: yes
+      spire: deepslate tiles
+      drum: 4
+      solid: yes
+      stages: {count: 3, rows: 3}

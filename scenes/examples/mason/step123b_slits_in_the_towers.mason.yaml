@@ -1,0 +1,17 @@
+# Refinement after step 123: slits in the towers at rows ('windows: 1
+# per wall, iron bars, 2 tall, slits in the towers at rows 6, 11 and
+# 16'): the step 115 house, a slit of iron bars a block wide in the
+# middle of each solid tower's two outer faces at each of those rows, cut
+# into the masonry, as the greymantle large bank's tower slits.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 11, deep: 11, tall: 4}
+    storeys: 2
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: 1 per wall, iron bars, 2 tall, slits in the towers at rows 6, 11 and 16
+    roof: {style: flat, block: oak, parapet: yes, crenellated: yes}
+    tower: every corner, 3 wide, 4 storeys, standing out, crenellated, solid

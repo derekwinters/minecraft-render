@@ -20,7 +20,7 @@ PLAIN = lambda b: b.name.removeprefix('cracked_').removeprefix('mossy_')   # noq
 
 class Step110WallRail(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step110_wall_rail_and_lantern_posts.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step110_wall_rail_and_lantern_posts.mason.yaml'))
         self.x, self.w, self.k = self.b.box, self.b.world, self.b.walk
 
     def test_as_read(self):

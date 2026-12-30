@@ -22,7 +22,7 @@ PLAIN = lambda b: b.name.removeprefix('cracked_').removeprefix('mossy_') if b el
 
 class Step111Coping(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step111_coping.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step111_coping.mason.yaml'))
         self.x, self.w = self.b.box, self.b.world
 
     def test_as_read(self):
@@ -51,7 +51,7 @@ class Step111Coping(unittest.TestCase):
 
 class RefinementAfterStep111(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step111b_parapet_two_tall.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step111b_parapet_two_tall.mason.yaml'))
         self.x, self.w = self.b.box, self.b.world
 
     def test_two_rows_and_a_coping_round_the_terraces_and_the_top(self):

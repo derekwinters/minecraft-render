@@ -25,7 +25,7 @@ walls: stone bricks
 
 class Step115SolidTowers(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step115_solid_towers.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step115_solid_towers.mason.yaml'))
 
     def test_as_read(self):
         self.assertTrue(self.b.tower.solid)
@@ -60,7 +60,7 @@ class Step115SolidTowers(unittest.TestCase):
 
 class RefinementAfterStep115(unittest.TestCase):
     def test_the_spire_filled_down_to_the_drum(self):
-        b = compile_file(os.path.join(STEPS, 'step115b_solid_spire.mason'))
+        b = compile_file(os.path.join(STEPS, 'step115b_solid_spire.mason.yaml'))
         r, w = b.roof, b.world
         self.assertTrue(r.solid)
         top = b.box.storey_box(b.box.storeys - 1)

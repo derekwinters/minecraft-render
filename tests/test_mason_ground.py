@@ -26,7 +26,7 @@ def column(w, x, z):
 class Step102Cliff(unittest.TestCase):
     """A cliff with water in front, a cottage on the clifftop."""
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step102_cliff.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step102_cliff.mason.yaml'))
 
     def test_the_ground_as_read(self):
         g = self.b.site.ground
@@ -89,7 +89,7 @@ class Step102Cliff(unittest.TestCase):
 class Step103StairsCutIntoTheCliff(unittest.TestCase):
     """A path 2 wide down a cliff's face: cut in, flights and landings, a parapet, a tunnel at the foot."""
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step103_stairs_cut_into_the_cliff.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step103_stairs_cut_into_the_cliff.mason.yaml'))
 
     def test_the_route_starts_on_the_clifftop(self):
         r = self.b.paths.routes[0]
@@ -141,7 +141,7 @@ class Step103StairsCutIntoTheCliff(unittest.TestCase):
 class Step104Dock(unittest.TestCase):
     """A walkway on piles at the cliff's foot, slips at its right end, a rail and lantern posts."""
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step104_dock.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step104_dock.mason.yaml'))
         self.d = self.b.dock
 
     def test_the_walkway_on_the_water_against_the_face(self):
@@ -208,7 +208,7 @@ RIVER = 'site: 3x1 chunks\nground: river 27 wide, 3 deep, banks 3 high\n'
 class Step105River(unittest.TestCase):
     """A river across the site front to back under a bridge on piers, sheer banks either side."""
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step105_river.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step105_river.mason.yaml'))
         self.g = self.b.site.ground
 
     def test_the_river_as_read_and_laid_out(self):
@@ -274,7 +274,7 @@ class Step105River(unittest.TestCase):
 class Step105bSlopingBanks(unittest.TestCase):
     """Banks climbing a block a block from the water's edge, under a bridge on arches."""
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step105b_sloping_banks.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step105b_sloping_banks.mason.yaml'))
         self.g = self.b.site.ground
 
     def test_the_slope(self):

@@ -33,7 +33,7 @@ class Step127Finial(unittest.TestCase):
         self.assertEqual(r.finial_top, r.ridge_y + 3)
 
     def test_each_layer_a_block_in(self):
-        b = compile_file(os.path.join(STEPS, 'step127b_beacon_on_the_spire.mason'))
+        b = compile_file(os.path.join(STEPS, 'step127b_beacon_on_the_spire.mason.yaml'))
         r, w = b.roof, b.world
         self.assertEqual(layer(w, r.spire_top + 1), [((7, 7), 'iron_block')])   # the 3 x 3 top, a block in
         self.assertEqual(layer(w, r.spire_top + 2), [((7, 7), 'beacon')])

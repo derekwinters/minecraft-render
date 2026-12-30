@@ -1,0 +1,14 @@
+# Step 96: crop plots in a yard ('plots: 2 wide, 6 deep, ...'): a yard on
+# its own, no building, gravel inside an oak fence along its front and
+# left with a gate 2 wide; in it a strip of eight crop plots 2 wide and 6
+# deep, in pairs either side of a channel of water, a path between every
+# four, each crop on the ground it needs and as tall as it grows.
+site: 2x1 chunks
+yard: gravel, 1 in from the edge, oak fence along the front and left, gate 2 wide, 15 from left
+plots:
+  wide: 2
+  deep: 6
+  left: 3
+  front: 4
+  path every: 4
+  crops: [sugar cane, cactus, wheat, carrots, potatoes, beetroot, pumpkins, nether wart]

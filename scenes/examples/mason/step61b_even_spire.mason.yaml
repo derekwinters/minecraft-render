@@ -1,0 +1,13 @@
+# Step 61b: the step 61 house as one storey 12 x 12, its spire standing
+# on the deck itself (no drum), written the way a reader might: an
+# 8-wide spire, even, stepping in to a top of 2 x 2.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 12, deep: 12, tall: 4}
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 1, block: glass panes}
+    roof: flat, oak, crenellated parapet, a deepslate tile spire

@@ -21,7 +21,7 @@ HOUSE = 'site: 1x1 chunks\nat: 3 from left, 3 from front\nbox: 10 wide, 9 deep, 
 
 class Step116MerlonsOnEvenBlocks(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step116_merlons_on_even_blocks.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step116_merlons_on_even_blocks.mason.yaml'))
 
     def test_as_read(self):
         self.assertEqual(self.b.walk.merlons, 0)

@@ -20,7 +20,7 @@ STEPS = os.path.join(ROOT, 'scenes', 'examples', 'mason')
 class Step106SmoothArches(unittest.TestCase):
     """Openings stepped in half blocks: slabs and blocks in runs from the crown, stairs to the springing."""
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step106_smooth_arches.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step106_smooth_arches.mason.yaml'))
         self.a, self.w, self.x = self.b.arches, self.b.world, self.b.box
 
     def test_the_profile_as_read(self):

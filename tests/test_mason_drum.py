@@ -21,7 +21,7 @@ HOUSE = 'site: 1x1 chunks\nbox: 11 wide, 11 deep, 4 tall\nwalls: stone bricks\n'
 
 class Step125DrumTwoThick(unittest.TestCase):
     def test_two_rings_and_a_room_inside(self):
-        b = compile_file(os.path.join(STEPS, 'step125_drum_two_thick.mason'))
+        b = compile_file(os.path.join(STEPS, 'step125_drum_two_thick.mason.yaml'))
         r, w = b.roof, b.world
         self.assertEqual(r.drum_thick, 2)
         x0, z0, d = deck_spire_square(b.box.storey_box(b.box.storeys - 1), r)

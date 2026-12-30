@@ -1,0 +1,16 @@
+# Step 99: towers standing out by different amounts ('tower: every
+# corner, 5 wide, 4 storeys, standing 1 out, 2 out at the front,
+# crenellated'): a long two-storey block with a 5 x 5 tower at each
+# corner, standing 2 out of the front wall and 1 out of the sides and the
+# back, rising a storey past the roof to a crenellated top.
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 26, deep: 9, tall: 4}
+    storeys: 2
+    floor: {block: spruce, thick: 2, under the roof: stone bricks}
+    door: {wall: front, wide: 2}
+    windows: {front: 3, back: 3}
+    roof: {style: flat, block: stone bricks, parapet: yes}
+    tower: every corner, 5 wide, 3 storeys, standing 1 out, 2 out at the front, crenellated

@@ -77,7 +77,7 @@ class Step133Frontispiece(unittest.TestCase):
 class Step133bArchRingAndDoors(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.b = compile_file(os.path.join(STEPS, 'step133b_arch_ring_and_doors.mason'))
+        cls.b = compile_file(os.path.join(STEPS, 'step133b_arch_ring_and_doors.mason.yaml'))
 
     def test_ring_keystone_tip_springers_teeth(self):
         w, y, z = self.b.world, self.b.box.base, self.b.box.z0

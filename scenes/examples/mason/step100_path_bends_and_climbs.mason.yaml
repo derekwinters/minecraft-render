@@ -1,0 +1,24 @@
+# Step 100: a path that bends and climbs ('paths: 5 wide, ..., starting
+# at 4 from left and 24 from front, then 4 to the right, then 6 to the
+# front right, ...'): from its start the path runs 4 to the right, bends
+# 45 degrees for 6 steps toward the front right, runs on, climbs 3 over 6
+# blocks with a half step of slab at each rise and comes down again over
+# 6, then runs to the site's far side; edge rows of stone bricks and
+# lantern posts in pairs where it crosses a line ending in 0.
+site: 3x2 chunks
+paths:
+  wide: 5
+  block: polished andesite
+  edges: stone brick
+  lantern posts: {block: stone brick wall, every: 10}
+  routes:
+    - start: {left: 4, front: 24}
+      then:
+        - 4 to the right
+        - 6 to the front right
+        - 4 to the right
+        - 6 to the right
+        - rising 3
+        - 6 to the right
+        - falling 3
+        - 8 to the right

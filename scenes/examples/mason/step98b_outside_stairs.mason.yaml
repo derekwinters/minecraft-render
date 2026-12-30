@@ -1,0 +1,17 @@
+# Refinement after step 98: outside stairs ('stairs: stone bricks,
+# outside at the sides'): the step 98 tiers, and on the lower terrace a
+# flight against each side of the middle tier, climbing from the back
+# toward the front, solid under, to a landing level with the upper
+# terrace through a gap in its parapet, a door out of the middle tier
+# under each landing.
+site: 2x1 chunks
+
+buildings:
+  - name: house
+    box: 22 wide, 10 deep, 5, 4 and 4 tall
+    storeys: {count: 3, set back: 4 then 3 at the sides, front: 1}
+    floor: {block: spruce, thick: 2, under the roof: stone bricks}
+    door: {wall: front, wide: 2}
+    windows: {front: 2, each side: 1}
+    roof: {style: flat, block: stone bricks, parapet: yes, crenellated: yes}
+    stairs: {block: stone bricks, outside: at the sides}

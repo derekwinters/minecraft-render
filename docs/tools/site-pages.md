@@ -252,7 +252,7 @@ example's YAML to the same blocks as the file it comes from. The same command wr
 files without MkDocs:
 
 ```
-python -m blockrender.tools site-live --out /tmp/live --example scenes/examples/mason/step07_chimney.mason
+python -m blockrender.tools site-live --out /tmp/live --example scenes/examples/mason/step07_chimney.mason.yaml
 ```
 
 (`--site <built site>` adds the ladder pictures that site has to the

@@ -20,7 +20,7 @@ HOUSE = 'site: 1x1 chunks\nbox: 9 wide, 9 deep, 4 tall\nwalls: stone bricks\n'
 
 class Step128CornerPinnacles(unittest.TestCase):
     def test_every_parapets_corners(self):
-        b = compile_file(os.path.join(STEPS, 'step128_corner_pinnacles.mason'))
+        b = compile_file(os.path.join(STEPS, 'step128_corner_pinnacles.mason.yaml'))
         w, x = b.world, b.box
         lanterns = sorted(k for k, v in w.items() if v.name == 'lantern')
         self.assertEqual(len(lanterns), 12)                 # two terraces and the roof, four corners each

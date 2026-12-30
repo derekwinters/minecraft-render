@@ -38,10 +38,14 @@ workshop on one plot, written in YAML:
 
 [![Step 113: four buildings on one plot, written as a YAML list of buildings](../styles/examples/mason-step113-yaml/mason_step113_yaml_iso.png){ loading=lazy .no-lightbox }](../styles/examples/mason-step113-yaml/index.md)
 
-Mason has a second form, Mason lines (`*.mason`): one word a line, such
-as `box: 7 wide, 5 deep, 4 tall`. It reads the same and builds exactly
-the same blocks, and `python -m blockrender.mason to-yaml` turns a line
-file into YAML. These pages lead with YAML.
+YAML is Mason's default form: every step of the language ladder and
+every greymantle module is a `.mason.yaml` file. A value may be a short
+Mason phrase where that reads better than a mapping (`chimney: back
+right, bricks`; under `furniture:`, `- barrel, 5 from left, 0 from
+front`). Mason has a second form, Mason lines (`*.mason`): one word a
+line, such as `box: 7 wide, 5 deep, 4 tall`. It reads the same and builds
+exactly the same blocks; `python -m blockrender.mason to-mason` and
+`to-yaml` turn one form into the other. These pages lead with YAML.
 
 <div class="grid cards" markdown>
 

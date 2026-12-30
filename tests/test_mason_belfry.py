@@ -74,7 +74,7 @@ class Step131BelfryOpenings(unittest.TestCase):
 
 class Step131bDrumRings(unittest.TestCase):
     def test_corners_foot_and_band(self):
-        b = compile_file(os.path.join(STEPS, 'step131b_drum_rings.mason'))
+        b = compile_file(os.path.join(STEPS, 'step131b_drum_rings.mason.yaml'))
         w = b.world
         x0, z0, d, y0 = drum(b)
         y1 = y0 + b.roof.drum - 1

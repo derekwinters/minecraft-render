@@ -19,7 +19,7 @@ from blockrender import World                                         # noqa: E4
 from blockrender.export import Model, _viewer_data, viewer_looks       # noqa: E402
 from blockrender.lazy import lazy_module                              # noqa: E402
 
-HOUSE = os.path.join(REPO, 'scenes', 'examples', 'mason', 'step07_chimney.mason')
+HOUSE = os.path.join(REPO, 'scenes', 'examples', 'mason', 'step07_chimney.mason.yaml')
 
 
 def hand_world():
@@ -125,11 +125,11 @@ class TestWithoutNumpyOrPillow(unittest.TestCase):
                 sys.path.insert(0, {os.path.join(REPO, 'tests')!r})
                 from test_lazy_imports import hand_world
                 text = open({HOUSE!r}).read()
-                assert check_text(text, 'house.mason') == []
-                bad = check_text(text.replace('gable', 'gabel'), 'house.mason')
+                assert check_text(text, 'house.mason.yaml') == []
+                bad = check_text(text.replace('gable', 'gabel'), 'house.mason.yaml')
                 assert bad and 'gable' in str(bad[0]), bad
                 looks = json.load(open({looks!r}))
-                b = compile_text(text, 'house.mason', {os.path.dirname(HOUSE)!r})
+                b = compile_text(text, 'house.mason.yaml', {os.path.dirname(HOUSE)!r})
                 d1 = _viewer_data(Model(b.world), 'house', '', looks=looks)
                 d2 = _viewer_data(Model(hand_world()), 'yard', '', looks=looks)
                 assert 'png' not in d1['atlas']

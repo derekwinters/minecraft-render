@@ -90,7 +90,7 @@ numbers are the open GitHub issues for a gap.
 | A crenellated yard wall under a coping | done (`yard: ..., walled, 3 tall, crenellated, polished diorite coping`, step 118): the watch tower | #256 |
 | A spire's rows a ring | done (`roof: spire, ..., 1 row a ring`, steps 119 to 119b): the lighthouse's lantern cap | #257 |
 | Bands at every set-back, with a plinth | done (`walls: ..., polished diorite then deepslate brick band at every set-back, with a plinth`, YAML `set-back bands: [...]`, step 132): the ward keep | #271 |
-| A frontispiece with towers and a gate passage | done (`frontispiece: 12 wide, 14 tall, flush, deepslate brick band, parapet, crenellated, polished diorite coping, towers 3 wide by 20 tall, ..., passage 4 wide by 5 tall, polished diorite arch ring, ..., portcullis lowered, doors 3 in`, YAML a `frontispiece:` mapping, steps 133 to 133b): sayable for the ward keep's gatehouse, not yet in `keep.mason` | #274 |
+| A frontispiece with towers and a gate passage | done (`frontispiece: 12 wide, 14 tall, flush, deepslate brick band, parapet, crenellated, polished diorite coping, towers 3 wide by 20 tall, ..., passage 4 wide by 5 tall, polished diorite arch ring, ..., portcullis lowered, doors 3 in`, YAML a `frontispiece:` mapping, steps 133 to 133b): sayable for the ward keep's gatehouse, not yet in `keep.mason.yaml` | #274 |
 | Belfry openings in a spire's drum, its rings and corners | done (`roof: flat, ..., spire, drum 14 tall, 2 thick, belfry openings 2 wide by 8 tall, polished diorite belfry sills, deepslate brick drum corners, ...`, steps 131 to 131b): the ward keep | #270 |
 | Trees | done (`trees: oak, 6 from left, 17 from front, seed 3`, YAML a list of `{kind, left, front, seed}`, step 130, the castle kit's trees cell for cell): the stable, the cliff dock | #269 |
 | Recessed panels between corner pilasters, a foot 2 high | done (`walls: ..., cobblestone 2 high at the foot, 3 thick, panels recessed 1 between pilasters 3 wide`, YAML `pilasters: 3, recessed: 1, foot rows: 2`, steps 129 to 129b): the ward keep | #266 |
@@ -117,7 +117,7 @@ lack one thing fewer.
 
 Set-back tiers (#196) are a word too (`storeys: 6, set back 2 every 2
 storeys`): the **ward keep** is written in its basic form
-(`scenes/greymantle/ward-keep/keep.mason`), all but its spire and
+(`scenes/greymantle/ward-keep/keep.mason.yaml`), all but its spire and
 gatehouse.
 
 The **stonemason** is written: step 73 dug its vault under the whole

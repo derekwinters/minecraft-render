@@ -1,0 +1,18 @@
+# Refinement after step 89: the step 89 house with its stairs winding
+# round a newel ('stairs: winding round a newel, stone bricks'): the 8
+# blocks round a column of stone bricks in the middle of the room, a
+# stair up on each side and a landing at each corner, 4 up a lap.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 9, deep: 9, tall: 4}
+    plan: round
+    storeys: 3
+    raised: 1 block on cobblestone
+    walls: stone bricks, cobblestone at the foot, polished diorite band at the upper floor
+    floor: spruce
+    door: {wall: front, block: oak}
+    stairs: {winding: round a newel, block: stone bricks}
+    windows: {per wall: 1, block: glass panes, tall: 2}
+    roof: {style: spire, block: deepslate tiles}
