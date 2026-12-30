@@ -340,13 +340,13 @@ views = ["plan_cellar"]
 
 [[labels]]
 text = "(1, 1) A: cyan, light blue, blue"
-at = [13.5, -4.5, 8]
-side = "right"
+at = [13.5, -4.5, 5.5]
+side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "(1, 1) stair: up to the hatch in the yard"
-at = [3.5, -5, 7]
+at = [3.5, -5, 4]
 side = "left"
 views = ["plan_cellar"]
 
