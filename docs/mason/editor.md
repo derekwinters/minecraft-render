@@ -7,8 +7,9 @@ hide:
 
 # Live editor
 
-Write a Mason building and watch it change. A moment after you stop
-typing, Mason checks the text, underlines any mistake and lists it below
+Write a Mason building in YAML and watch it change. Buildings here are
+in Mason's YAML form (`.mason.yaml`, the form these pages lead with),
+and every example is shown in it. A moment after you stop typing, Mason checks the text, underlines any mistake and lists it below
 the editor; when the check passes, the 3D view shows the building, with
 the camera left where you put it. **Theme** builds it in another look,
 and the **Theme** tab lets you edit that theme too; **Render now** draws
@@ -19,8 +20,6 @@ type leaves the page; see [How it works](#how-it-works).
 <div class="ml-app" id="ml-app">
   <div class="ml-bar">
     <label>Example <select id="ml-example"></select></label>
-    <label>Form <select id="ml-form" title="Mason lines (.mason) or the YAML form (.mason.yaml); Auto tells them apart"><option value="auto">Auto</option><option value="lines">Mason lines</option><option value="yaml">YAML</option></select></label>
-    <button id="ml-convert" class="md-button" type="button" title="Write the building in the other form">Convert form</button>
     <label>Theme <select id="ml-theme" title="Build in another theme without changing the text"><option value="">As the file says</option></select></label>
     <button id="ml-render" class="md-button md-button--primary" type="button" disabled>Render now</button>
   </div>
@@ -68,8 +67,8 @@ shows best on a building that leaves the blocks to it, such as the
 *Theme 1* example. A mistake in the theme is underlined in its tab and
 listed with the theme's name; Mason reads a theme one line at a time and
 stops at its first mistake, so only that one is shown until it is
-fixed. **Download** saves the tab you are on as a file (`.mason`,
-`.mason.yaml` or `.theme`); nothing is kept anywhere else.
+fixed. **Download** saves the tab you are on as a file
+(`<name>.mason.yaml` or `<name>.theme`); nothing is kept anywhere else.
 
 ## How it works
 
@@ -85,6 +84,6 @@ Checking and compiling a building usually takes a few milliseconds; the
 picture takes several seconds, which is why it waits for the button, and
 its first use also downloads numpy and Pillow, a few MB more.
 
-To keep a building, copy the text into a `.mason` or `.mason.yaml` file;
+To keep a building, download it or copy the text into a `.mason.yaml` file;
 the [language reference](../tools/mason.md) lists every word. The details
 are in [Site pages](../tools/site-pages.md#the-live-mason-editor).
