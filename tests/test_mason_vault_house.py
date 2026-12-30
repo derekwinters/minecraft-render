@@ -152,3 +152,14 @@ class TheWords(unittest.TestCase):
         w, m = CV.placed('swap', (0, 0))
         self.assertEqual(m['entry'], (9, 3))
         self.assertEqual(len([b for b in w.blocks.values() if b.name == 'chest']), 60)
+
+    def test_under_the_wall_to_leaves_the_row_out_at_and_below(self):
+        from blockrender.mason.vault_house import read_vault_ground
+        g = read_vault_ground('x', 1, 'grass block yard from 0 0 to 9 9, gravel lanes, under the wall to x -3')
+        self.assertEqual(g.under, [('x<', -3)])
+        b = compile_text(open(os.path.join(GREY, 'kiln_house', 'kiln_house.mason.yaml'), encoding='utf-8').read()
+                         .replace('under the wall: [', 'under the wall: [to x 1, '), 'x.mason.yaml',
+                         os.path.join(GREY, 'kiln_house'))
+        under = set(b.vault_house['under'])
+        self.assertTrue({(x, z) for x, z in under if x <= 1})
+        self.assertTrue(all((x, z) in under for x in range(-2, 2) for z in range(-2, 14)))
