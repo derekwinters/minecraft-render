@@ -8,7 +8,9 @@ examples mkdocs.yml lists under `extra: mason_live: examples`, into
 <site>/mason/live/, next to the page's own script (docs/mason/live/). The
 specification is docs/tools/site-pages.md, "The live Mason editor". It writes:
 
-    manifest.json        what the page loads, with the file names below
+    manifest.json        what the page loads, with the file names below, the
+                         examples (each with its folder's own themes) and
+                         every shared theme's text, for the Theme tab
     blockrender-<h>.zip  the library's .py files and Mason's themes (the
                          library's and each style's), the example files'
                          folders' Mason files, and the page's Python glue
@@ -99,8 +101,9 @@ def _label(file):
 
 
 def examples_of(root, examples):
-    """[{'file', 'label', 'text'}] for each example; an example missing from
-    `root` fails the build (a typo in mkdocs.yml)."""
+    """[{'file', 'label', 'text', 'themes'}] for each example ('themes': the
+    text of each .theme in its folder, which Mason looks in first); an
+    example missing from `root` fails the build (a typo in mkdocs.yml)."""
     out = []
     for spec in examples:
         file, label = parse_example(spec)
@@ -110,16 +113,26 @@ def examples_of(root, examples):
         if not file.endswith(MASON_ENDINGS[:3]):
             raise ValueError(f'live editor example {file}: not a .mason or .mason.yaml file')
         with open(path, encoding='utf-8') as f:
-            out.append({'file': file.replace(os.sep, '/'), 'label': label, 'text': f.read()})
+            text = f.read()
+        own = {os.path.basename(p)[:-6]: _read(p) for p in sorted(glob.glob(os.path.join(os.path.dirname(path), '*.theme')))}
+        out.append({'file': file.replace(os.sep, '/'), 'label': label, 'text': text, 'themes': own})
     return out
 
 
+def _read(path):
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
 def themes_of(files):
-    """The theme names a building may pick, sorted, each once (Mason's own
-    first-found rule is the compiler's to apply)."""
-    names = {os.path.basename(a)[:-6] for a in files if a.endswith('.theme')
-             and (a.startswith('blockrender/mason/themes/') or a.count('/') == 2)}
-    return sorted(names)
+    """{name: text} of the themes a building may pick (each style's, then the
+    library's: Mason's order, the first of a name kept), sorted by name."""
+    shared = sorted(a for a in files if a.endswith('.theme') and a.startswith('scenes/') and a.count('/') == 2)
+    shared += sorted(a for a in files if a.startswith('blockrender/mason/themes/') and a.endswith('.theme'))
+    found = {}
+    for a in shared:
+        found.setdefault(os.path.basename(a)[:-6], _read(files[a]))
+    return dict(sorted(found.items()))
 
 
 def build(root=REPO, examples=()):
@@ -138,7 +151,8 @@ def build(root=REPO, examples=()):
     out[names['bundle']], out[names['looks']], out[names['atlas']] = zipped, looks_json, png
     with open(os.path.join(root, 'blockrender', 'viewer.html'), encoding='utf-8') as f:
         out['viewer.html'] = f.read().replace('__TITLE__', 'Mason live view').encode()
-    manifest = {**names, 'examples': examples_of(root, examples), 'themes': themes_of(files)}
+    texts = themes_of(files)
+    manifest = {**names, 'examples': examples_of(root, examples), 'themes': list(texts), 'theme_texts': texts}
     out['manifest.json'] = json.dumps(manifest, indent=1, sort_keys=True).encode()
     return out
 

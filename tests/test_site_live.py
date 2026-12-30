@@ -23,6 +23,7 @@ from blockrender.tools import site_live                               # noqa: E4
 EXAMPLES = [{'file': 'scenes/examples/mason/step07_chimney.mason', 'label': 'Step 7'},
             'scenes/greymantle/bakery/bakery.mason=Bakery']
 HOUSE = 'scenes/examples/mason/step07_chimney.mason'
+DRESSED = 'scenes/examples/mason/theme01_greymantle.mason'     # names no blocks: the theme gives them
 
 
 class TestBuild(unittest.TestCase):
@@ -42,6 +43,10 @@ class TestBuild(unittest.TestCase):
         self.assertIn('plain', m['themes'])
         self.assertIn('greymantle', m['themes'])        # a style's theme (scenes/greymantle/)
         self.assertTrue(self.files[m['atlas']].startswith(b'\x89PNG'))
+        with open(os.path.join(REPO, 'scenes', 'greymantle', 'greymantle.theme'), encoding='utf-8') as f:
+            self.assertEqual(m['theme_texts']['greymantle'], f.read())
+        self.assertEqual(sorted(m['theme_texts']), m['themes'])
+        self.assertIn('harbour', m['examples'][0]['themes'])     # the examples folder's own theme
 
     def test_bundle_holds_the_library_themes_and_glue(self):
         names = set(self.zip.namelist())
@@ -88,6 +93,10 @@ class TestGlue(unittest.TestCase):
         cls.looks = files[m['looks']].decode()
         with open(os.path.join(REPO, HOUSE), encoding='utf-8') as f:
             cls.house = f.read()
+        with open(os.path.join(REPO, DRESSED), encoding='utf-8') as f:
+            cls.dressed = f.read()
+        with open(os.path.join(REPO, 'scenes', 'greymantle', 'greymantle.theme'), encoding='utf-8') as f:
+            cls.grey = f.read()
 
     @classmethod
     def tearDownClass(cls):
@@ -132,6 +141,40 @@ class TestGlue(unittest.TestCase):
         self.assertFalse(bad_data)
         self.assertEqual(grey, 'greymantle')
         self.assertEqual(big[0]['line'], 4)               # the compiler's own error, with its line
+
+    def test_edited_theme(self):
+        out = self.run_glue(f'''
+            import os
+            text, grey = {self.dressed!r}, {self.grey!r}
+            def ids(r):
+                return sorted({{e['id'] for e in r['data']['palette']}}) if 'data' in r else None
+            def build(theme, edited=None):
+                return json.loads(L.build(text, 'lines', {DRESSED!r}, theme, 'x', edited))
+            as_is = build('greymantle')
+            same = build('greymantle', grey)
+            mud = build('greymantle', grey.replace('walls: stone bricks', 'walls: mud bricks'))
+            typo = build('greymantle', grey.replace('walls: stone bricks', 'walls: mud brikcs'))
+            based = build('greymantle', 'theme: seaside\\nwalls: oak planks\\n')
+            ring = build('greymantle', 'theme: nosuch\\n')
+            bundled = open(os.path.join({self.root!r}, 'scenes', 'greymantle', 'greymantle.theme')).read()
+            print(json.dumps([ids(as_is), ids(same), same['theme'], ids(mud), typo['problems'],
+                              ids(based), ring['problems'][0]['msg'], bundled == grey]))
+        ''')
+        as_is, same, theme, mud, typo, based, missing, untouched = out
+        self.assertEqual(as_is, same)                           # the theme unedited builds the same blocks
+        self.assertEqual(theme, 'greymantle (edited)')
+        self.assertIn('minecraft:mud_bricks', mud)
+        self.assertNotIn('minecraft:stone_bricks', mud)
+        self.assertEqual(len(typo), 1)
+        self.assertEqual(typo[0]['file'], 'theme')
+        self.assertEqual(typo[0]['line'], 11)
+        self.assertIn("Did you mean 'mud bricks'?", typo[0]['msg'])
+        self.assertIn('greymantle.theme (edited):11:', typo[0]['text'])
+        self.assertIn('minecraft:oak_planks', based)            # its own line
+        self.assertIn('minecraft:white_concrete', based)        # seaside's corners: the bundled base was found
+        self.assertIn("there is no theme called 'nosuch'", missing)
+        self.assertNotIn('-live', missing)                      # the scratch file is never offered
+        self.assertTrue(untouched)                              # the bundled theme is left as it was
 
     def test_convert_both_ways(self):
         out = self.run_glue(f'''
