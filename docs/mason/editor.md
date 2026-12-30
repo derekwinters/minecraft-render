@@ -34,6 +34,7 @@ what you have saved; see [Saving your designs](#saving-your-designs).
     <span class="ml-fill"></span>
     <button id="ml-ref-toggle" class="ml-small" type="button" title="Show or hide the Reference">Reference</button>
     <button id="ml-render" class="md-button md-button--primary" type="button" disabled>Render now</button>
+    <button id="ml-full" class="ml-small ml-touch-only ml-full" type="button" aria-pressed="false">⛶<span>Full screen</span></button>
   </div>
   <div class="ml-main">
     <div class="ml-left">
@@ -52,10 +53,12 @@ what you have saved; see [Saving your designs](#saving-your-designs).
       <p id="ml-problems-head" class="ml-problems-head">Problems</p>
       <ul id="ml-problems" class="ml-problems"></ul>
     </div>
+    <div class="ml-div" role="separator" aria-orientation="vertical" title="Drag to widen a column; double-tap for the usual widths"></div>
     <div class="ml-right">
       <iframe id="ml-view" class="ml-view" title="3D view of the building"></iframe>
       <button class="ml-pip-open" type="button"><span>3D · tap to open</span></button>
     </div>
+    <div class="ml-div" role="separator" aria-orientation="vertical" title="Drag to widen a column; double-tap for the usual widths"></div>
     <aside id="ml-ref" class="ml-ref" aria-label="Reference">
       <div class="ml-ref-head">
         <button class="ml-ref-grab" type="button" title="Open or fold the Reference" aria-label="Open or fold the Reference"></button>
@@ -95,19 +98,44 @@ reference`), so it says only what the language reference says.
 
 ## On a tablet
 
-On a touch screen the page switches to a touch layout: **Edit**, **3D**
-and **Docs** show one pane at a time and **Split** the editor and the 3D
-view together; the text and the buttons are larger, and a row of keys
-under the editor gives what an on-screen keyboard hides (indent and
-outdent, `- `, `:`, `{ }`, `[ ]`, `,`, `#`, undo, redo, and **Check
-now**). A mistake is shown under its line, and when Mason has a guess
-("Did you mean 'gable'?") a **Fix** button puts it in. The Reference is a
-sheet at the bottom: tap its handle to read it all. The 3D view shrinks
-to the space above the sheet, so the whole building stays in sight, and
-grows back when the sheet folds or closes. In
-portrait the 3D view is a small picture at the top right; tap it to see
-the building full screen. **My designs** opens as a panel over the
-panes, with big buttons.
+On a touch screen the page switches to a touch layout, with larger text
+and buttons and a row of keys under the editor for what an on-screen
+keyboard hides (indent and outdent, `- `, `:`, `{ }`, `[ ]`, `,`, `#`,
+undo, redo, and **Check now**). A mistake is shown under its line, and
+when Mason has a guess ("Did you mean 'gable'?") a **Fix** button puts
+it in.
+
+- **Landscape**: three columns side by side, the editor, the 3D view and
+  the Reference. Drag the handles between them to widen one (double-tap
+  a handle for the usual widths). **Edit** widens the editor and keeps
+  the Reference beside it, **3D** and **Docs** show one pane, and tapping
+  the same button again (or **Split**) brings back all three. ✕ on the
+  Reference closes its column; **Reference** opens it again.
+- **Portrait**: the editor is full width, the 3D view a small picture at
+  the top right (tap it to see the building full screen), and the
+  Reference a sheet at the bottom; tap its handle to read it all. The
+  sheet never covers the text: the editor (or, in **3D**, the 3D view)
+  stops above it.
+
+When the on-screen keyboard comes up, the editor fills the space above
+it: the bar becomes one slim row, the problems move above the row of
+keys, the row of keys sits right on top of the keyboard, and the line
+you are typing stays in sight. In landscape all three columns stay, and
+the 3D view frames the building again in its shorter box; in portrait
+the small 3D picture hides (**3D** shows it) and the Reference folds to
+one row. **My designs** opens as a panel over the panes, with big
+buttons.
+
+## Full screen
+
+**⛶** in the bar (on a touch screen) shows only the editor: it asks the
+browser for full screen, which hides the browser's address bar and
+buttons, and hides the site's header, menus and this page's text. Where
+the browser won't go full screen for a page (Safari on an iPhone or
+iPad), the site is still hidden and the editor fills the window. **✕**
+in the same place, or Esc, brings everything back. The page remembers
+the choice until the tab is closed; after a reload the site stays
+hidden, and a tap on **✕** then **⛶** asks for full screen again.
 
 ## Editing a theme
 

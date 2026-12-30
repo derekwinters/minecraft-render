@@ -108,10 +108,11 @@
 .ml-touch .ml-bar select, .ml-touch .ml-small, .ml-touch .ml-bar .md-button { min-height: 44px; }
 .ml-touch .ml-small { padding: .3em 1em; }
 .ml-touch .ml-tab { min-height: 44px; padding: .35em 1.1em; }
-.ml-touch .ml-main { height: var(--ml-h, 70vh); grid-template-columns: minmax(0, 53fr) minmax(0, 47fr); grid-template-rows: 100%; gap: .6em; }
+.ml-touch .ml-main { height: var(--ml-h, 70vh); grid-template-columns: minmax(0, 1fr); grid-template-rows: 100%; gap: 0; }
 .ml-touch .ml-left { min-height: 0; }
 .ml-touch .ml-editor { flex: 1; height: auto; min-height: 0; font-size: 18px; }
 .ml-touch .ml-textarea { font-size: 18px; }
+.ml-touch .ml-right { min-height: 0; }
 .ml-touch .ml-view { height: 100%; min-height: 0; }
 .ml-touch .ml-problems { max-height: 5.5em; }
 .ml-touch .ml-problems-head { margin-top: .3em; }
@@ -125,28 +126,44 @@
 .ml-touch .ml-keyname { min-height: 36px; }
 .ml-touch .ml-inline { font-size: 15px; }
 .ml-touch .ml-fix { min-height: 40px; }
-/* the Reference as a sheet under the view (split, 3D) or over the editor (edit) */
-.ml-touch .ml-ref-grab { display: block; flex: none; width: 44px; height: 32px; border: 0; background: none; cursor: pointer; position: relative; }
-.ml-touch .ml-ref-grab::after { content: ""; position: absolute; left: 8px; right: 8px; top: 13px; height: 6px; border-radius: 3px;
-                                background: var(--md-default-fg-color--lighter); }
-.ml-touch.ml-mode-split .ml-ref, .ml-touch.ml-mode-edit .ml-ref, .ml-touch.ml-mode-view .ml-ref {
-  position: absolute; z-index: 4; bottom: 0; right: 0; left: calc(53% + .3em); max-height: 132px;
+.ml-touch #ml-ref-toggle { display: none; }
+.ml-touch .ml-bar { gap: .5em .6em; }
+.ml-touch .ml-lab, .ml-touch .ml-full span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ml-touch .ml-full { font-size: 1.1em; padding: .2em .7em; }
+.ml-touch .ml-designs { max-width: 13em; }
+
+/* landscape: three columns, editor | 3D | Reference (layout.js sets the columns), with dividers to drag */
+.ml-div { display: none; }
+.ml-landscape .ml-div { display: block; position: relative; cursor: col-resize; touch-action: none; }
+.ml-landscape .ml-div::after { content: ""; position: absolute; top: 50%; left: 4px; width: 6px; height: 56px; margin-top: -28px; border-radius: 3px;
+                               background: var(--md-default-fg-color--lighter); }
+.ml-landscape .ml-div.on::after { background: var(--md-accent-fg-color); }
+.ml-landscape .ml-ref { height: 100%; }
+.ml-landscape #ml-ref-toggle { display: inline-block; }
+.ml-landscape .ml-ref { max-height: none; }
+.ml-landscape .ml-keybar { gap: 5px; }
+.ml-landscape .ml-keybar button { min-width: 34px; padding: 0 .25em; font-size: 16px; }
+.ml-landscape .ml-keybar .ml-go { padding: 0 .6em; font-size: 14px; }
+.md-typeset .ml-touch ul.ml-problems { margin: 0; }
+.ml-landscape .ml-ref-body section, .ml-landscape .ml-ref-also { display: block; }
+
+/* portrait: the editor full width, the 3D view a picture-in-picture, the Reference a sheet at the bottom */
+.ml-portrait .ml-ref-grab { display: block; flex: none; width: 44px; height: 32px; border: 0; background: none; cursor: pointer; position: relative; }
+.ml-portrait .ml-ref-grab::after { content: ""; position: absolute; left: 8px; right: 8px; top: 13px; height: 6px; border-radius: 3px;
+                                   background: var(--md-default-fg-color--lighter); }
+.ml-portrait.ml-mode-split .ml-ref, .ml-portrait.ml-mode-edit .ml-ref, .ml-portrait.ml-mode-view .ml-ref {
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: var(--ml-under, 0); max-height: 132px;
   border-radius: 14px 14px 0 0; box-shadow: 0 -4px 24px rgba(0, 0, 0, .2); }
-.ml-touch.ml-mode-edit .ml-ref { left: 0; bottom: var(--ml-under, 0); }
-.ml-touch.ml-mode-view .ml-ref { left: 0; }
-.ml-touch.ml-sheet-open.ml-mode-split .ml-ref, .ml-touch.ml-sheet-open.ml-mode-edit .ml-ref,
-.ml-touch.ml-sheet-open.ml-mode-view .ml-ref { max-height: 56%; height: 56%; }
-/* the 3D view stands above the sheet, never under it (layout.js measures the sheet) */
+.ml-portrait.ml-mode-view .ml-ref { bottom: 0; }
+.ml-portrait.ml-sheet-open .ml-ref { max-height: 56%; height: 56%; }
+.ml-portrait:not(.ml-sheet-open) .ml-ref-body section, .ml-portrait:not(.ml-sheet-open) .ml-ref-also { display: none; }
+.ml-portrait:not(.ml-sheet-open) .ml-ref-lead { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: .2em; }
+/* the sheet never covers the text: the editor stops above it (Split, Edit), the 3D view too (3D) */
+.ml-touch.ml-over .ml-left .ml-editor { margin-bottom: var(--ml-sheet, 0px); }
 .ml-touch.ml-shrink .ml-right { align-self: start; height: calc(100% - var(--ml-sheet, 0px)); transition: height .2s ease; }
-.ml-touch:not(.ml-sheet-open) .ml-ref-body section, .ml-touch:not(.ml-sheet-open) .ml-ref-also { display: none; }
-.ml-touch:not(.ml-sheet-open) .ml-ref-lead { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: .2em; }
-.ml-touch.ml-mode-edit .ml-left { grid-column: 1 / -1; }
-.ml-touch.ml-mode-edit .ml-right, .ml-touch.ml-mode-docs .ml-right, .ml-touch.ml-mode-docs .ml-left,
-.ml-touch.ml-mode-view .ml-left { display: none; }
-.ml-touch.ml-mode-view .ml-right, .ml-touch.ml-mode-docs .ml-ref { grid-column: 1 / -1; }
-.ml-touch.ml-mode-docs .ml-ref-grab { display: none; }
-/* portrait: the editor full width, the 3D view a picture-in-picture, the sheet across */
-.ml-portrait.ml-mode-split .ml-main { grid-template-columns: minmax(0, 1fr); }
+.ml-portrait.ml-mode-edit .ml-right, .ml-portrait.ml-mode-docs .ml-right, .ml-portrait.ml-mode-docs .ml-left,
+.ml-portrait.ml-mode-view .ml-left { display: none; }
+.ml-portrait.ml-mode-docs .ml-ref-grab { display: none; }
 .ml-portrait.ml-mode-split .ml-right { position: absolute; z-index: 3; top: 52px; right: 8px; width: 340px; height: 240px;
                                        border: 3px solid #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 24px rgba(0, 0, 0, .3); }
 .ml-portrait.ml-mode-split .ml-view { border: 0; border-radius: 0; }
@@ -154,11 +171,41 @@
                                            border: 0; background: none; cursor: pointer; }
 .ml-pip-open span { padding: .2em .6em; border-radius: 8px; background: rgba(255, 255, 255, .9); color: #222;
                     font: .65rem var(--md-text-font-family, sans-serif); }
-.ml-portrait.ml-mode-split .ml-ref { left: 0; bottom: var(--ml-under, 0); }
-.ml-touch #ml-ref-toggle { display: none; }
-.ml-portrait .ml-lab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.ml-portrait #ml-example { max-width: 330px; }
-.ml-portrait #ml-theme { max-width: 200px; }
+.ml-app.ml-portrait #ml-example { max-width: 250px; }
+.ml-app.ml-portrait #ml-theme { max-width: 150px; }
+.ml-app.ml-portrait .ml-designs { max-width: 8em; }
+.ml-app.ml-portrait .ml-bar { gap: .5em .45em; }
+
+/* the keyboard up (ml-kb) or full screen: the app pinned over the visible part of the window */
+.ml-app.ml-pinned { position: fixed; z-index: 60; margin: 0; padding: 6px 8px 4px; box-sizing: border-box; overflow: hidden;
+             background: var(--md-default-bg-color); }
+.ml-pinned .ml-bar { margin-bottom: 6px; }
+.ml-pinned .ml-picture:has(img:not([hidden])) { position: absolute; z-index: 8; right: 12px; bottom: 12px; max-width: 45%; max-height: 60%; overflow: auto;
+                                                padding: 6px; border-radius: 10px; background: var(--md-default-bg-color); box-shadow: 0 6px 24px rgba(0, 0, 0, .3); }
+/* while typing: the problems above the key bar, so it sits on the keyboard; the 3D picture-in-picture
+   hides behind the 3D button (portrait); the folded sheet is one row */
+.ml-kb .ml-left > .ml-editor { order: 1; }
+.ml-kb .ml-left > .ml-problems-head, .ml-kb .ml-left > .ml-problems, .ml-kb .ml-left > .ml-note { order: 2; }
+.ml-kb .ml-left > .ml-keybar { order: 3; padding-bottom: 2px; }
+.ml-kb .ml-problems { max-height: 3.2em; }
+.ml-kb .ml-toast { bottom: auto; top: 56px; }
+.ml-kb .ml-problems-head { margin: .2em 0 0; }
+.ml-portrait.ml-kb.ml-mode-split .ml-right { display: none; }
+.ml-portrait.ml-kb:not(.ml-sheet-open) .ml-ref-body { display: none; }
+/* a short window (the keyboard up, a small tablet): one slim bar, no labels, no status line */
+:is(.ml-short, .ml-kb) .ml-bar { flex-wrap: nowrap; gap: .4em; font-size: .7rem; overflow-x: auto; }
+:is(.ml-short, .ml-kb) .ml-bar select, :is(.ml-short, .ml-kb) .ml-small, :is(.ml-short, .ml-kb) .ml-bar .md-button, :is(.ml-short, .ml-kb) .ml-switch button { min-height: 38px; }
+:is(.ml-short, .ml-kb) .ml-switch button { padding: 0 .8em; }
+:is(.ml-short, .ml-kb) #ml-example { max-width: 220px; }
+:is(.ml-short, .ml-kb) #ml-theme { max-width: 150px; }
+:is(.ml-short, .ml-kb) .ml-designs { max-width: 10em; }
+.ml-short .ml-status, .ml-kb .ml-status { display: none; }
+:is(.ml-short, .ml-kb) .ml-tab { min-height: 36px; padding: .2em .9em; }
+:is(.ml-short, .ml-kb) .ml-keybar button { height: 42px; }
+/* full screen: only the editor; the site's header, tabs, footer and page text hidden */
+.ml-focus-page { overflow: hidden; }
+.ml-focus-page .md-header, .ml-focus-page .md-tabs, .ml-focus-page .md-footer, .ml-focus-page .md-sidebar,
+.ml-focus-page .md-content__inner > :not(.ml-app):not(.ml-holder), .ml-focus-page .md-announce { display: none; }
 
 /* ---- My designs (designs.js): the name and Save in the bar, a panel and a toast */
 .ml-app { position: relative; }
