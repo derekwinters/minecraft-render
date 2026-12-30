@@ -219,9 +219,9 @@ browser. Its own files are in `docs/mason/live/`:
 | File | Does |
 |---|---|
 | `boot.js` | A plain script: picks where Pyodide and CodeMirror come from, writes CodeMirror's import map, loads `editor.css`, then starts `editor.js`. |
-| `editor.js` | The page: the Building and Theme tabs, the example, form and theme pickers, the problem list, Reset and Download, the 3D view and **Render now**. |
+| `editor.js` | The page: the Building and Theme tabs, the example and theme pickers, the problem list, Reset and Download, the 3D view and **Render now**. |
 | `worker.js` | The Web Worker: Pyodide, the bundle, and the calls into `live.py`. |
-| `live.py` | The Python the worker runs (packed into the bundle as `mason_live.py`): `build` (check, compile, viewer data, with an edited theme when given), `check_theme`, `convert` (Mason lines and the YAML form, either way), `render_png`. |
+| `live.py` | The Python the worker runs (packed into the bundle as `mason_live.py`): `build` (check, compile, viewer data, with an edited theme when given), `check_theme`, `render_png`. Buildings are always read in the YAML form (`building.mason.yaml`). |
 | `editor.css` | The page's layout. |
 
 The page says `LIVE_BASE` where its script's folder goes; `docs/hooks.py`
@@ -231,7 +231,7 @@ runs `blockrender.tools.site_live`, which writes into `<site>/mason/live/`
 
 | File | Holds |
 |---|---|
-| `manifest.json` | The file names below, the examples (each its file, label, text and its folder's own themes), the theme names, and each shared theme's text (`theme_texts`: each style's, then the library's, the first of a name kept, as Mason finds them). |
+| `manifest.json` | The file names below, the examples (each in the YAML form: its file, the file `mkdocs.yml` names as `source`, label, text and its folder's own themes), the theme names, and each shared theme's text (`theme_texts`: each style's, then the library's, the first of a name kept, as Mason finds them). |
 | `blockrender-<hash>.zip` | The library's `.py` and `.theme` files (not `blockrender/tools/`), every style's `scenes/<style>/*.theme`, each example's folder's Mason and theme files, and `mason_live.py`, in the repository's layout, so Mason finds its themes as it does here. |
 | `looks-<hash>.json` | `export.viewer_looks()` less its PNG: each block's viewer colours and texture tiles, worked out with numpy and Pillow at build time. |
 | `atlas-<hash>.png` | The texture tiles. |
@@ -239,7 +239,12 @@ runs `blockrender.tools.site_live`, which writes into `<site>/mason/live/`
 
 The examples are listed in `mkdocs.yml` under `extra: mason_live:
 examples:` (`file`, relative to the repo root, and `label`); the first is
-shown on load. A missing file fails the build. The same command writes the
+shown on load. A missing file fails the build. The page edits buildings in
+Mason's YAML form only, so each example is shown as YAML: a `.mason.yaml`
+example as it is, a `.mason` example by its `.mason.yaml` twin beside it
+when there is one, else written as YAML at build time
+(`yaml_form.to_yaml`, never in the browser); a test holds every listed
+example's YAML to the same blocks as the file it comes from. The same command writes the
 files without MkDocs:
 
 ```
@@ -261,10 +266,13 @@ How the page works:
   (`window.viewer.load`), which keeps its camera. A compiler error (a box
   that doesn't fit its site) is shown as a problem too. Only the newest
   text is built: an answer that arrives after more typing is dropped.
-- **Form**: Auto tells Mason lines from the YAML form (Mason lines are
-  never indented); **Convert form** rewrites the text in the other form.
-- **Theme** builds the text with its top-level `theme:` line replaced (or
-  added); the text in the editor is not changed.
+- **The Building tab** is YAML only, highlighted by CodeMirror's YAML
+  language; the worker checks and compiles it as a `.mason.yaml` file, so
+  every problem's line is the YAML's.
+- **Theme** builds the text with the YAML form's top-level `theme:` key
+  replaced (or added before the first line that is not a note); a
+  `theme:` under a building entry is indented and left alone, and the
+  text in the editor is not changed.
 - **The Theme tab** holds the theme the building is built in: the one
   picked in **Theme**, else the one the building's `theme:` line names
   (loaded once it has built), its text from the manifest (the example's
@@ -281,8 +289,8 @@ How the page works:
   theme. Each problem carries its file: the building's and the edited
   theme's are underlined in their tab; one in a bundled theme (the base
   an edited theme starts from) is listed with its file name only.
-- **Download** saves the tab shown as a file (`<example>.mason`,
-  `.mason.yaml`, or `<theme>.theme`); nothing is kept anywhere else.
+- **Download** saves the tab shown as a file (`<example>.mason.yaml` or
+  `<theme>.theme`); nothing is kept anywhere else.
 - **Render now** starts a second worker the first time, loads numpy and
   Pillow into it (`pyodide.loadPackage`), and draws what
   `python -m blockrender.mason render` draws (iso from the front left, no

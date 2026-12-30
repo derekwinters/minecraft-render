@@ -4,6 +4,9 @@ Worker under Pyodide as `mason_live`, from the bundle the site build writes
 values (text, numbers, JSON strings) so the worker can pass them on as they
 are. Only render_png needs numpy and Pillow; the rest needs neither.
 
+The page edits buildings in Mason's YAML form only: every building is read
+as a '.mason.yaml' file (SRC), so its lines and messages are the YAML's.
+
 An edited theme (the page's Theme tab) is written beside the building, in
 its folder in the bundle, as <name>-live.theme, and the building is built
 with `theme: <name>-live`: the house's folder is where Mason looks for a
@@ -22,8 +25,8 @@ from blockrender.mason.theme import load_theme
 
 ROOT = os.path.dirname(os.path.abspath(__file__))     # the bundle: the repository's layout
 LOOKS = {}                                            # export.viewer_looks() less the PNG (init)
-NAMES = {'lines': 'building.mason', 'yaml': 'building.mason.yaml'}
-THEME_LINE = re.compile(r'^theme[ \t]*:.*$', re.M)   # a top-level theme line, in either form
+SRC = 'building.mason.yaml'                           # the YAML form, the only one the page edits
+THEME_LINE = re.compile(r'^theme[ \t]*:.*$', re.M)   # the YAML form's top-level `theme:` key (not indented)
 AT_LINE = re.compile(r'^[^:\n]*?:(\d+)(?::\d+)?: ')
 LIVE = '-live'                                        # an edited theme's name: <name>-live
 
@@ -41,16 +44,19 @@ def folder_of(file):
 
 
 def with_theme(text, theme):
-    """The text with its top-level `theme:` line saying `theme` (added
-    before the first line that is not a note or blank, when it has none).
-    The editor's text is never changed: only what is compiled."""
+    """The YAML text with its top-level `theme:` key saying `theme` (added
+    before the first line that is not a note, a blank or a '---' / '%'
+    marker, when it has none; a `theme:` under a building entry is indented
+    and left alone). The editor's text is never changed: only what is
+    compiled."""
     if not theme:
         return text
     line = f'theme: {theme}'
     if THEME_LINE.search(text):
         return THEME_LINE.sub(line, text, count=1)
     rows = text.split('\n')
-    i = next((k for k, r in enumerate(rows) if r.strip() and not r.lstrip().startswith('#')), len(rows))
+    i = next((k for k, r in enumerate(rows) if r.strip() and not r.lstrip().startswith(('#', '%'))
+              and r.strip() != '---'), len(rows))
     return '\n'.join(rows[:i] + [line] + rows[i:])
 
 
@@ -99,22 +105,22 @@ def check_theme(file, theme, theme_text):
     return '[]'
 
 
-def check(text, form):
-    """Mason's own check (check.py) -> JSON [{'line', 'col', 'msg'}]."""
+def check(text):
+    """Mason's own check of the YAML form (check.py) -> JSON [problem]."""
     try:
-        problems = check_text(text, NAMES[form])
+        problems = check_text(text, SRC)
     except Exception as e:                            # a reader that fell over: say it, never hang
         return json.dumps([_error(e)])
     return json.dumps([_problem(p.line, p.col, str(p)) for p in problems])
 
 
-def build(text, form, file='', theme='', title='building', theme_text=None):
+def build(text, file='', theme='', title='building', theme_text=None):
     """Check, then compile and make the viewer's data -> JSON {'problems',
     'data' (when it built), 'blocks', 'theme', 'ms': {'check', 'compile',
     'viewer'}}. `theme` (when set) replaces the file's own `theme:` line;
     `theme_text` (with `theme`) is that theme edited, built in its place."""
     t0 = time.perf_counter()
-    problems = json.loads(check(text, form))
+    problems = json.loads(check(text))
     if theme and isinstance(theme_text, str):        # (None, or the page's null, when not edited)
         problems += json.loads(check_theme(file, theme, theme_text))
         built = f'{theme}{LIVE}'
@@ -125,7 +131,7 @@ def build(text, form, file='', theme='', title='building', theme_text=None):
     if problems:
         return json.dumps(out)
     try:
-        b = compile_text(with_theme(text, built), NAMES[form], folder_of(file))
+        b = compile_text(with_theme(text, built), SRC, folder_of(file))
     except Exception as e:
         out['problems'] = [_error(e, theme if built != theme else '')]
         return json.dumps(out)
@@ -138,20 +144,7 @@ def build(text, form, file='', theme='', title='building', theme_text=None):
     return json.dumps(out, separators=(',', ':'))
 
 
-def convert(text, form):
-    """The text in the other form -> JSON {'text', 'form'} or {'problems'}:
-    Mason lines to YAML (yaml_form.to_yaml), YAML to lines (to_mason)."""
-    from blockrender.mason.to_mason import to_mason
-    from blockrender.mason.yaml_form import to_yaml
-    try:
-        if form == 'lines':
-            return json.dumps({'text': to_yaml(text, NAMES['lines']), 'form': 'yaml'})
-        return json.dumps({'text': to_mason(text, NAMES['yaml']), 'form': 'lines'})
-    except Exception as e:
-        return json.dumps({'problems': [_error(e)]})
-
-
-def render_png(text, form, file='', theme='', title='building', theme_text=None):
+def render_png(text, file='', theme='', title='building', theme_text=None):
     """The house-style picture `python -m blockrender.mason render` draws
     (iso from the front left, no labels) -> PNG bytes. Needs numpy and
     Pillow. `theme` and `theme_text` as for build."""
@@ -159,7 +152,7 @@ def render_png(text, form, file='', theme='', title='building', theme_text=None)
     if theme and isinstance(theme_text, str):        # (None, or the page's null, when not edited)
         write_theme(file, theme, theme_text)
         theme = f'{theme}{LIVE}'
-    b = compile_text(with_theme(text, theme), NAMES[form], folder_of(file))
+    b = compile_text(with_theme(text, theme), SRC, folder_of(file))
     path = '/tmp/mason_live_render.png'
     render(b.world, iso('front-left'), path, style=Style(ao=0.3), title=title)
     with open(path, 'rb') as f:

@@ -9,7 +9,8 @@ examples mkdocs.yml lists under `extra: mason_live: examples`, into
 specification is docs/tools/site-pages.md, "The live Mason editor". It writes:
 
     manifest.json        what the page loads, with the file names below, the
-                         examples (each with its folder's own themes) and
+                         examples (each in Mason's YAML form, with its
+                         folder's own themes) and
                          every shared theme's text, for the Theme tab
     blockrender-<h>.zip  the library's .py files and Mason's themes (the
                          library's and each style's), the example files'
@@ -100,10 +101,25 @@ def _label(file):
     return os.path.basename(file).split('.')[0].replace('_', ' ')
 
 
+def yaml_form(root, file):
+    """(the .mason.yaml path, its text) for an example: the file itself when it
+    is YAML, else its .mason.yaml twin beside it when there is one, else the
+    Mason lines written as YAML here (yaml_form.to_yaml), at site-build time."""
+    if file.endswith(MASON_ENDINGS[1:3]):
+        return file, _read(os.path.join(root, file))
+    twin = file + '.yaml'
+    if os.path.isfile(os.path.join(root, twin)):
+        return twin, _read(os.path.join(root, twin))
+    from blockrender.mason.yaml_form import to_yaml
+    return twin, to_yaml(_read(os.path.join(root, file)), os.path.basename(file))
+
+
 def examples_of(root, examples):
-    """[{'file', 'label', 'text', 'themes'}] for each example ('themes': the
-    text of each .theme in its folder, which Mason looks in first); an
-    example missing from `root` fails the build (a typo in mkdocs.yml)."""
+    """[{'file', 'source', 'label', 'text', 'themes'}] for each example: the
+    editor shows Mason's YAML form only, so 'file' and 'text' are the YAML
+    (yaml_form), 'source' the file mkdocs.yml names; 'themes' is the text of
+    each .theme in its folder, which Mason looks in first. An example missing
+    from `root` fails the build (a typo in mkdocs.yml)."""
     out = []
     for spec in examples:
         file, label = parse_example(spec)
@@ -112,10 +128,10 @@ def examples_of(root, examples):
             raise FileNotFoundError(f'live editor example {file}: no such file')
         if not file.endswith(MASON_ENDINGS[:3]):
             raise ValueError(f'live editor example {file}: not a .mason or .mason.yaml file')
-        with open(path, encoding='utf-8') as f:
-            text = f.read()
+        shown, text = yaml_form(root, file)
         own = {os.path.basename(p)[:-6]: _read(p) for p in sorted(glob.glob(os.path.join(os.path.dirname(path), '*.theme')))}
-        out.append({'file': file.replace(os.sep, '/'), 'label': label, 'text': text, 'themes': own})
+        out.append({'file': shown.replace(os.sep, '/'), 'source': file.replace(os.sep, '/'), 'label': label,
+                    'text': text, 'themes': own})
     return out
 
 

@@ -5,7 +5,8 @@
 // loads a theme's text into the Theme tab; an edited theme is built in its
 // place (the worker writes it beside the building as <name>-live.theme).
 //
-// Type Mason; 300 ms after the typing stops a Web Worker (worker.js) runs
+// Type a building in Mason's YAML form (the only form the page edits); 300 ms
+// after the typing stops a Web Worker (worker.js) runs
 // Mason's own check, underlines each mistake and lists it, and, when the
 // check passes, compiles the building and shows it in the library's 3D
 // viewer (blockrender/viewer.html, in the frame), keeping the camera where it
@@ -53,12 +54,13 @@ function masonLanguage(StreamLanguage) {
   });
 }
 
-async function codeMirrorEditor(parent, text, onChange) {
-  const [{ EditorView, basicSetup }, { StreamLanguage }, lint] = await Promise.all([
-    import('codemirror'), import('@codemirror/language'), import('@codemirror/lint')]);
+// kind 'yaml': a building (CodeMirror's YAML language); 'theme': a .theme file, Mason lines
+async function codeMirrorEditor(parent, text, onChange, kind) {
+  const [{ EditorView, basicSetup }, { StreamLanguage }, lint, { yaml }] = await Promise.all([
+    import('codemirror'), import('@codemirror/language'), import('@codemirror/lint'), import('@codemirror/lang-yaml')]);
   const view = new EditorView({
     doc: text, parent,
-    extensions: [basicSetup, masonLanguage(StreamLanguage), lint.lintGutter(), EditorView.lineWrapping,
+    extensions: [basicSetup, kind === 'yaml' ? yaml() : masonLanguage(StreamLanguage), lint.lintGutter(), EditorView.lineWrapping,
                  EditorView.updateListener.of(u => { if (u.docChanged) onChange(); })],
   });
   return {
@@ -103,15 +105,13 @@ function textareaEditor(parent, text, onChange) {
 }
 
 // ------------------------------------------------------------ the page
-// Mason lines are never indented; the YAML form has 'buildings:', indented keys or {…} values
-const looksYaml = t => /^buildings[ \t]*:/m.test(t) || /^[ \t]+[^ \t#\r\n]/m.test(t) || /:[ \t]*[{\[]/.test(t);
 
 async function main() {
   status('Loading…');
   const manifest = await (await fetch(CFG.base + 'manifest.json', { cache: 'no-cache' })).json();
   const url = f => new URL(f, CFG.base).href;
   const S = {                                   // what is being edited
-    file: '', form: 'lines', theme: '', title: 'building', example: null, tab: 'building',
+    file: '', theme: '', title: 'building', example: null, tab: 'building',
     edited: 0, timer: 0, wait: 0, busy: false, again: false, ready: false, renderId: 0,
   };
   // the Theme tab: which theme it holds, its text as loaded, and whether it was edited since
@@ -135,8 +135,8 @@ async function main() {
   let ed = null, te = null;
   if (CFG.codemirror) {
     try {
-      ed = await codeMirrorEditor($('ml-editor'), first.text, changed);
-      te = await codeMirrorEditor($('ml-theme-editor'), '', themeChanged);
+      ed = await codeMirrorEditor($('ml-editor'), first.text, changed, 'yaml');
+      te = await codeMirrorEditor($('ml-theme-editor'), '', themeChanged, 'theme');
     } catch (e) { console.warn('CodeMirror did not load; using a plain text box.', e); ed = null; }
   }
   if (!ed) {
@@ -187,7 +187,7 @@ async function main() {
     const theme = S.tab === 'theme';
     const text = (theme ? te : ed).get();
     const base = S.file ? S.file.split('/').pop().replace(/\.mason(\.ya?ml)?$/, '') : 'building';
-    const name = theme ? T.name + '.theme' : base + (formOf(ed.get()) === 'yaml' ? '.mason.yaml' : '.mason');
+    const name = theme ? T.name + '.theme' : base + '.mason.yaml';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
     a.download = name;
@@ -197,8 +197,6 @@ async function main() {
 
   function pick(e) {
     S.example = e; S.file = e.file; S.title = e.label;
-    S.form = /\.mason\.ya?ml$/.test(e.file) ? 'yaml' : 'lines';
-    $('ml-form').value = 'auto';
     ed.set(e.text);
     S.edited = performance.now();
     schedule(0);
@@ -211,8 +209,6 @@ async function main() {
     themeLabel();
     S.edited = performance.now(); schedule(0);
   };
-  $('ml-form').onchange = () => schedule(0);
-  const formOf = text => { const f = $('ml-form').value; return f === 'auto' ? (looksYaml(text) ? 'yaml' : 'lines') : f; };
   // what to build with: the picked theme (or the one the file names), and its edited text when edited
   const themeArgs = () => T.edited && !T.missing ? { theme: T.name, themeText: te.get() } : { theme: S.theme, themeText: null };
 
@@ -242,10 +238,9 @@ async function main() {
   async function build() {
     if (S.busy) { S.again = true; return; }      // one at a time; only the newest text is built next
     S.busy = true; S.again = false;
-    const text = ed.get(), form = formOf(text), edited = S.edited, wait = S.wait;
-    S.form = form;
+    const text = ed.get(), edited = S.edited, wait = S.wait;
     status('Checking…', 'busy');
-    const res = await send({ type: 'build', text, form, file: S.file, title: S.title, ...themeArgs() });
+    const res = await send({ type: 'build', text, file: S.file, title: S.title, ...themeArgs() });
     S.busy = false;
     if (S.again) { build(); return; }               // typed meanwhile: this answer is already old
     if (!res.ok) { status('Something went wrong: ' + res.error, 'error'); return; }
@@ -264,9 +259,9 @@ async function main() {
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // drawn
     const total = Math.round(performance.now() - edited);
     stats.builds++;
-    stats.last = { ...res.ms, blocks: res.blocks, theme: res.theme, sinceEdit: total, waited: wait, form,
+    stats.last = { ...res.ms, blocks: res.blocks, theme: res.theme, sinceEdit: total, waited: wait,
                    ids: [...new Set(res.data.palette.map(e => e.id))].sort() };
-    status(`${res.blocks} blocks, theme ${res.theme}, ${form === 'yaml' ? 'YAML form' : 'Mason lines'}. ` +
+    status(`${res.blocks} blocks, theme ${res.theme}. ` +
            `Checked in ${res.ms.check} ms, built in ${res.ms.compile} ms; shown ${total} ms after the last change` +
            (wait ? ` (${wait} ms of it waiting for the typing to stop).` : '.'), 'ok');
   }
@@ -292,18 +287,6 @@ async function main() {
     }
   }
 
-  // Mason lines <-> YAML form
-  $('ml-convert').onclick = async () => {
-    const text = ed.get(), form = formOf(text);
-    const res = await send({ type: 'convert', text, form });
-    if (!res.ok || res.problems) { showProblems(res.problems || [{ line: null, msg: res.error, file: 'building' }]); return; }
-    $('ml-form').value = 'auto';
-    showTab('building');
-    ed.set(res.text);
-    S.edited = performance.now();
-    schedule(0);
-  };
-
   // Render now: the house-style picture, in a worker of its own
   let renderSend = null;
   $('ml-render').onclick = async () => {
@@ -317,7 +300,7 @@ async function main() {
       if (!r.ok) { renderSend = null; done('Could not start Python for the picture: ' + r.error); return; }
     }
     const text = ed.get();
-    const res = await renderSend({ type: 'render', text, form: formOf(text), file: S.file, title: S.title, ...themeArgs() });
+    const res = await renderSend({ type: 'render', text, file: S.file, title: S.title, ...themeArgs() });
     if (id !== S.renderId) return;
     if (!res.ok) { done(res.error); return; }
     const img = $('ml-png');
