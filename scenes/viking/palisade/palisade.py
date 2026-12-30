@@ -26,10 +26,23 @@ GATE_H = 4           # ESTIMATE: clear opening height (lintel at y=5)
 TOWER = 5            # ESTIMATE: watchtower post square
 TOWER_DECK = 8       # ESTIMATE: deck row (walking surface y=9)
 TOWER_OFF = 4        # ESTIMATE: tower's left posts 4 right of the gate centre, 2 behind the palisade
+BUTTRESS_STEP = 6    # ESTIMATE: a raking dark oak buttress on the field side every 6 logs
 LABEL_SIZE = 24      # view only
 SC_ISO = 34          # view only: px per block
 OUT = 'out'
 STYLE = Style(label_size=LABEL_SIZE, ao=0.30)
+
+
+def place_buttresses(w, xs, z, out=-1):
+    """Raking buttresses against the field side of a palisade running along x at
+    row z: a dark oak post two high on a cobble pad, capped by a stair whose
+    tall back leans on the logs. `out` is the field-side step in z."""
+    for x in xs:
+        w.put(x, 0, z + out, K.PALETTE['footing'])
+        for y in (1, 2):
+            w.put(x, y, z + out, K.PALETTE['frame'])
+        w.put(x, 3, z + out, K.PALETTE['verge'], facing='+z' if out < 0 else '-z')
+    return list(xs)
 
 
 def build():
@@ -44,6 +57,8 @@ def build():
     gaps = [(x, 0) for x in range(-(GATE_W // 2) - 1, -(GATE_W // 2) + GATE_W + 1)]
     walk = K.palisade(w, cells, inside=lambda x, z: z > 0, gaps=gaps)
     g = K.gate(w, 0, 0, width=GATE_W, height=GATE_H)
+    buttresses = place_buttresses(w, [x for x in range(x0 + 2, x1 - 1, BUTTRESS_STEP)
+                                      if abs(x) > GATE_W // 2 + 2], 0)
     # the road through the gate
     for x in range(g['xl'], g['xr'] + 1):
         for z in range(-6, 11):
@@ -54,7 +69,7 @@ def build():
             w.put(lx, y, 2, 'ladder', wall='-z')
     tx0 = TOWER_OFF
     t = K.watchtower(w, tx0, 2, size=TOWER, deck=TOWER_DECK)
-    return w, {'x0': x0, 'x1': x1, 'gate': g, 'tower': (tx0, 2), 't': t, 'walk': walk}
+    return w, {'x0': x0, 'x1': x1, 'gate': g, 'tower': (tx0, 2), 't': t, 'walk': walk, 'buttresses': buttresses}
 
 
 world, info = build()
@@ -71,10 +86,14 @@ def main():
            title='Viking palisade and gate: from the field side', note=note, refine=True, labels=[
                L('Spruce logs, every other one taller with a sharpened tip', (i['x0'] + 4.5, 4, 0), 'left'),
                L('Cobble footing', (i['x0'] + 2.5, 0.5, 0), 'left'),
-               L('Gate: dark oak posts, stripped-log lintel, gabled hood', (g['xl'] + 0.5, g['top'] + 2, -1), 'left'),
+               L('Gate hood: dark oak verges, horn finials', (g['xl'] + 0.5, g['ridge'] + 1.5, -1.5), 'left'),
+               L('Carved lintel: red ends on stair corbels', (g['xl'] + 0.5, g['top'] - 0.5, -0.1), 'left'),
+               L('Raking buttress every %d logs' % BUTTRESS_STEP, (i['buttresses'][0] + 0.5, 2, -1.5), 'left'),
                L('Red banners on the gate posts', (g['xl'] - 0.5, g['top'] - 1.5, -0.9), 'left'),
-               L('Watchtower: deck at y=%d, fence rail, hipped roof' % (TOWER_DECK + 1), (tm + 0.5, TOWER_DECK + 2, tz - 1), 'right'),
-               L('Gilded finial', (tm + 0.5, TOWER_DECK + 9.5, tz + 2.5), 'right'),
+               L('Watchtower: deck at y=%d, fence rail' % (TOWER_DECK + 1), (tx + TOWER + 0.5, TOWER_DECK + 1.8, tz - 0.5), 'right'),
+               L('Knee braces carry the deck rim', (tx + TOWER + 0.5, TOWER_DECK - 0.5, tz + 0.5), 'right'),
+               L('Hipped roof with dark oak rings', (tx + TOWER + 1, i['t']['roof_y'] - 1, tz + 2.5), 'right'),
+               L('Carved post finial, gilded knob', (tm + 0.5, i['t']['roof_y'] + 3.5, tz + 2.5), 'right'),
                L('Plank leaves, shown swung open', (g['xr'] + 0.5, 2.5, 1.5), 'right'),
            ])
     render(w, iso('back-left', yaw=40), f'{OUT}/viking_palisade_iso_inside.png', style=STYLE, scale=SC_ISO,
@@ -82,6 +101,7 @@ def main():
                L('Fighting walk: top slabs on fence posts', (i['x0'] + 8.5, K.PAL_WALK_Y + 1, 1.5), 'right'),
                L('Ladder up to the walk', (i['x0'] + 3.5, 2, 2), 'right'),
                L('Tower ladder', (tm + 0.5, 4, tz + TOWER - 1 + 1), 'left'),
+               L('Knee braces on every corner post', (tx - 0.5, TOWER_DECK - 0.5, tz + TOWER - 0.5), 'left'),
                L('Gate leaves open against the palisade', (g['xl'] + 0.5, 2.5, 2.5), 'right'),
            ])
     render(w, ortho('front'), f'{OUT}/viking_palisade_front.png', style=STYLE, ruler=True, grid=True, scale=28,

@@ -32,11 +32,11 @@ from blockrender.world import disc, ring                      # noqa: E402
 RING_D = 81                      # ESTIMATE: palisade ring diameter, centred on the longhouse
 GATE_W = 4                       # ESTIMATE: as the palisade module
 LONGHOUSE_AT = (-14, -5)         # ESTIMATE: left gable x, front wall z (centre line z = 0)
-DWELLINGS = [                    # ESTIMATE: (left gable x, front wall z) of each dwelling
-    (-31, -9),                   # west, toward the gate
-    (21, -9),                    # east, toward the gate
-    (-28, 14),                   # north-west, behind the longhouse
-    (16, 14),                    # north-east, behind the longhouse
+DWELLINGS = [                    # ESTIMATE: (left gable x, front wall z, variant) of each dwelling
+    (-31, -9, 'porch'),          # west, toward the gate: roof carried out over a porch
+    (21, -9, 'porch'),           # east, toward the gate
+    (-28, 14, 'annex'),          # north-west, behind the longhouse: a store wing on the far gable
+    (16, 14, 'annex'),           # north-east, behind the longhouse
 ]
 SMITHY_AT = (16, -28)            # ESTIMATE: by the gate on the east, downwind of the houses
 TOWER_AT = (-9, -37)             # ESTIMATE: watchtower posts' corner, just inside the gate on the west
@@ -92,7 +92,8 @@ def build():
     # buildings
     lh = LH.place(w, *LONGHOUSE_AT, ground=False)
     # doors toward the middle: the western dwellings are built mirrored (door in the east gable)
-    dw = [DW.place(w, x, z, seed=i, ground=False, mirror=x < 0) for i, (x, z) in enumerate(DWELLINGS)]
+    dw = [DW.place(w, x, z, seed=i, ground=False, mirror=x < 0, variant=v)
+          for i, (x, z, v) in enumerate(DWELLINGS)]
     sm = SM.place(w, *SMITHY_AT, ground=False)
     tw = K.watchtower(w, *TOWER_AT, size=5, deck=8)
     jt = JT.place(w, xc=0, zs=SHORE_Z, with_shore=False)
@@ -117,6 +118,9 @@ def build():
         line(w, (start, d['zc']), (tx, d['zc']), 2)
         line(w, (tx, d['zc']), (tx, max(min(d['zc'], lh['zc'] + 10), yard_z)), 2)
     line(w, (sm['x0'] - 3, sm['zc']), (0, sm['zc']), 2)
+    # gravel edging along the main path, gate to the hall
+    for z in range(zg + 1, -19):
+        lay(w, -3, z, 'gravel'); lay(w, 2, z, 'gravel')
 
     # the meeting place: a fire ring with log seats and lanterns
     mx, mz = MEETING_AT
@@ -137,6 +141,16 @@ def build():
     for x in range(-6, -2):
         w.put(x, 1, lh['zc'] + 14, 'hay_block')
     K.woodpile(w, 3, 7, lh['zc'] + 14, h=2, axis='x')
+    # the shore: fish racks on the beach either side of the landing, crates at the jetty foot
+    for xr in (-12, 6):
+        K.drying_rack(w, xr, xr + 4, SHORE_Z + 1, hang='food')
+    K.crates(w, [(3, SHORE_Z + 3, 2), (4, SHORE_Z + 3, 1), (-5, SHORE_Z + 3, 1)])
+    # ladders up to the fighting walk either side of the gate
+    for lx in (-12, 7):
+        zl = min(z for (x, z) in wall if x == lx) + 1
+        for y in range(1, K.PAL_WALK_Y + 1):
+            if w.get(lx, y, zl + 1) is None:
+                w.put(lx, y, zl + 1, 'ladder', wall='-z')
     return w, {'lh': lh, 'dw': dw, 'sm': sm, 'tw': tw, 'jt': jt, 'gate': gate, 'zg': zg, 'door': door}
 
 
@@ -151,17 +165,19 @@ def main():
     ship = jt['ship']
     tx, tz = TOWER_AT
     note = (f'Palisade ring {RING_D} across, gate {GATE_W} wide toward the water; longhouse {LH.LENGTH} x {LH.WIDTH}, '
-            f'four dwellings {DW.LENGTH} x {DW.WIDTH}, smithy {SM.LENGTH} x {SM.WIDTH}, jetty and a '
+            f'four dwellings {DW.LENGTH} x {DW.WIDTH} (two with porches, two with store wings), smithy {SM.LENGTH} x {SM.WIDTH}, jetty and a '
             f'{JT.SHIP_LEN}-long longship. All positions and sizes ESTIMATE (layout proposal).')
     labels = [
         L('Longhouse: the chieftain\'s hall', (lh['xm'] + 0.5, top(lh['xm'], zc) + 1, zc + 0.5), 'left'),
-        L('Dwellings with kitchen gardens', (dw[0]['xm'] + 0.5, dw[0]['top'](dw[0]['xm'], dw[0]['zc']) + 1, dw[0]['zc']), 'left'),
+        L('Dwelling with a porch', (dw[0]['xm'] + 0.5, dw[0]['top'](dw[0]['xm'], dw[0]['zc']) + 1, dw[0]['zc']), 'left'),
+        L('Dwelling with a store wing', (dw[3]['xm'] + 0.5, dw[3]['top'](dw[3]['xm'], dw[3]['zc']) + 1, dw[3]['zc']), 'right'),
         L('Smithy', (sm['xm'] + 0.5, sm['top'](sm['xm'], sm['zc']) + 1, sm['zc']), 'right'),
         L('Ring palisade with fighting walk', (-28.5, 6, -28.5), 'left'),
         L('Gate toward the water', (0, g['top'] + 2, i['zg']), 'right'),
         L('Watchtower', (tx + 2.5, 15, tz + 2.5), 'left'),
         L('Meeting place: fire ring and log seats', (MEETING_AT[0] + 0.5, 1.5, MEETING_AT[1] + 0.5), 'right'),
         L('Jetty', (0.5, 0.5, SHORE_Z - 6.5), 'left'),
+        L('Fish racks on the beach', (-9.5, 2.5, SHORE_Z + 1), 'left'),
         L('Longship', (ship['mid'] + 1.5, ship['deck'] + 8, ship['zc']), 'right'),
     ]
     render(w, iso('front-left', yaw=35, pitch=40), f'{OUT}/viking_village_iso.png', style=STYLE, scale=SC_ISO,
@@ -169,7 +185,7 @@ def main():
     render(w, iso('back-right', yaw=35, pitch=40), f'{OUT}/viking_village_iso_back.png', style=STYLE, scale=SC_ISO,
            title='Viking village concept: from the landward side', note=note, refine=True, labels=[
                L('Longhouse: back slope and dragon finials', (lh['xb'] + 0.5, top(lh['xb'], zc) + 3.5, zc + 2.5), 'right'),
-               L('Dwellings behind the hall', (dw[3]['xm'] + 0.5, dw[3]['top'](dw[3]['xm'], dw[3]['zc']) + 1, dw[3]['zc']), 'right'),
+               L('Dwellings with store wings behind the hall', (dw[3]['xm'] + 0.5, dw[3]['top'](dw[3]['xm'], dw[3]['zc']) + 1, dw[3]['zc']), 'right'),
                L('Hay and wood stores', (5.5, 2, zc + 14.5), 'left'),
                L('Spruce woods outside the ring', (TREES[3][0] + 0.5, 6, TREES[3][1] + 0.5), 'right'),
                L('Palisade: logs with sharpened tips', (28.5, 6, 28.5), 'left'),
@@ -179,10 +195,10 @@ def main():
            ruler_every=5, title='Viking village concept: site plan (water at the bottom)', note=note, refine=True,
            labels=[
                L('Longhouse (29 x 11)', (lh['xm'] + 4.5, 15, zc + 0.5), 'right'),
-               L('Dwelling', (d[0]['xm'] + 0.5, 15, d[0]['zc'] + 0.5), 'left'),
-               L('Dwelling', (d[2]['xm'] + 0.5, 15, d[2]['zc'] + 0.5), 'left'),
-               L('Dwelling', (d[1]['xm'] + 0.5, 15, d[1]['zc'] + 0.5), 'right'),
-               L('Dwelling', (d[3]['xm'] + 0.5, 15, d[3]['zc'] + 0.5), 'right'),
+               L('Dwelling, porch', (d[0]['xm'] + 0.5, 15, d[0]['zc'] + 0.5), 'left'),
+               L('Dwelling, store wing', (d[2]['xm'] + 0.5, 15, d[2]['zc'] + 0.5), 'left'),
+               L('Dwelling, porch', (d[1]['xm'] + 0.5, 15, d[1]['zc'] + 0.5), 'right'),
+               L('Dwelling, store wing', (d[3]['xm'] + 0.5, 15, d[3]['zc'] + 0.5), 'right'),
                L('Smithy', (sm['xm'] + 0.5, 15, sm['zc'] + 0.5), 'right'),
                L('Watchtower', (tx + 2.5, 15, tz + 2.5), 'left'),
                L('Gate', (0, 15, i['zg'] + 0.5), 'left'),
@@ -191,6 +207,7 @@ def main():
                L('Kitchen gardens', (d[1]['x1'] - 2.5, 15, d[1]['z0'] - 6.5), 'right'),
                L('Hay and wood stores', (5.5, 15, zc + 14.5), 'right'),
                L('Jetty', (0.5, 15, SHORE_Z - 6.5), 'left'),
+               L('Fish racks', (-9.5, 15, SHORE_Z + 1.5), 'left'),
                L('Longship', (ship['mid'] + 4.5, 15, ship['zc'] + 0.5), 'right'),
                L('Beach', (-30.5, 15, SHORE_Z + 0.5), 'left'),
            ])

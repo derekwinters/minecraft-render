@@ -63,7 +63,7 @@ def place(w, xc=0, zs=0, ship=True, with_shore=True):
     if ship:
         zc = zh0 - 1 - SHIP_BEAM // 2
         xs = xc - SHIP_LEN // 2
-        info['ship'] = K.longship(w, xs, zc, length=SHIP_LEN, beam=SHIP_BEAM)
+        info['ship'] = K.longship(w, xs, zc, length=SHIP_LEN, beam=SHIP_BEAM, oars=(-1,))  # oars shipped on the jetty side
         info['ship'].update({'zc': zc, 'xs': xs})
         # a gangplank from the head down onto the gunwale
         w.put(xc - 3, 1, zh0 - 1, 'spruce_slab')
@@ -84,40 +84,43 @@ def main():
     s = i['ship']
     zc, deck = s['zc'], s['deck']
     note = (f'Jetty {JETTY_W} wide, {JETTY_LEN} out to a {HEAD[0]} x {HEAD[1]} head, deck flush with the yard (y=0); '
-            f'longship {SHIP_LEN} long (+ stem and stern), beam {SHIP_BEAM}, mast to y={deck + 10}. '
+            f'longship {SHIP_LEN} long (+ stem and stern), beam {SHIP_BEAM}, mast to y={deck + 11}. '
             'All sizes ESTIMATE (design concept).')
     hb = SHIP_BEAM // 2
     render(w, iso('back-left', yaw=35), f'{OUT}/viking_jetty_iso.png', style=STYLE, scale=SC_ISO,
            title='Viking jetty and longship: from the shore', note=note, refine=True, labels=[
                L('Jetty: spruce deck on log piles', (i['jx0'] + 0.5, 0.5, i['zs'] - 5.5), 'left'),
                L('T-head with lantern posts', (i['hx1'] + 0.5, 3, i['zh1'] + 0.5), 'left'),
-               L('Striped wool sail on a stripped-log yard', (s['mid'] + 1.5, deck + 7, zc - 1.5), 'right'),
+               L('Striped sail with a red border, on a yard', (s['mid'] + 1.5, deck + 7, zc - 1.5), 'right'),
                L('Dragon-head prow, gilded eye, red tongue', (s['bow'] + 2.5, deck + 6.5, zc + 0.5), 'left'),
                L('Steering oar on the starboard quarter', (i['ship']['xs'] + 2.5, deck + 1.5, zc + hb + 1.5), 'right'),
-               L('Rowing benches', (s['mid'] - 3.5, deck + 1.5, zc + 0.5), 'right'),
+               L('Benches across the beam, deck on cross beams', (s['mid'] - 3.5, deck + 1.5, zc + 0.5), 'right'),
            ])
     render(w, iso('front-right', yaw=35), f'{OUT}/viking_jetty_iso_sea.png', style=STYLE, scale=SC_ISO,
            title='Viking jetty and longship: from the water', note=note, refine=True, labels=[
-               L('Shields along the gunwale: red, yellow, white', (s['mid'] - 4.5, deck + 1.5, zc - hb), 'left'),
+               L('Shield row: red, yellow, white, black', (s['mid'] - 4.5, deck + 1.5, zc - hb), 'left'),
+               L('Oars run out between the shields', (s['mid'] - 2.5, deck + 0.2, zc - hb - 2.5), 'left'),
                L('Clinker hull, dark oak, tapering to both ends', (s['mid'] - 7.5, deck + 0.5, zc - hb + 1), 'left'),
-               L('Curling stern post', (s['stern'] - 0.5, deck + 5.5, zc + 0.5), 'left'),
+               L('Stern post rolled into a scroll, gilded boss', (s['stern'] - 2.5, deck + 7.5, zc + 0.5), 'left'),
                L('Dragon-head prow', (s['bow'] + 2.5, deck + 6.5, zc + 0.5), 'right'),
-               L('Mast and yard', (s['mid'] + 0.5, deck + 10.5, zc + hb + 0.5), 'right'),
+               L('Mast and yard', (s['mid'] + 0.5, deck + 11.5, zc + hb + 1.5), 'right'),
            ])
     side = w.clipped(z=(None, i['zh0'] - 1))
     render(side, ortho('front'), f'{OUT}/viking_jetty_ship_side.png', style=STYLE, ruler=True, grid=True, scale=30,
            title='Viking longship: side elevation', note=note, labels=[
                L('Sheer rising to stem and stern posts', (s['bow'] - 2.5, deck + 3.5, zc), 'right'),
                L('Dragon head', (s['bow'] + 3.5, deck + 6.5, zc), 'right'),
-               L('Shield row on the gunwale', (s['mid'] - 4.5, deck + 1.5, zc), 'left'),
+               L('Shield row along the gunwale', (s['mid'] - 4.5, deck + 1.5, zc - hb), 'left'),
+               L('Oars', (s['mid'] - 2.5, deck + 0.1, zc - hb - 2), 'left'),
+               L('Stern scroll', (s['stern'] - 3.5, deck + 7.5, zc), 'left'),
                L('Waterline (water surface y=0)', (s['stern'] + 3, -0.5, zc), 'left'),
-               L('Sail: 7 wide, 6 deep', (s['mid'] + 1.5, deck + 7, zc), 'right'),
+               L('Sail: %d wide, 7 deep, red border' % (SHIP_BEAM + 2), (s['mid'] + 1.5, deck + 7, zc), 'right'),
            ])
     render(w, ortho('top'), f'{OUT}/viking_jetty_plan.png', style=STYLE, ruler=True, grid=True,
            title='Viking jetty and longship: plan (water at the bottom)', note=note, labels=[
                L('Jetty', (i['jx0'] + 1.5, 1, i['zs'] - 6.5), 'left'),
                L('T-head', (i['hx0'] + 1.5, 1, i['zh1'] - 0.5), 'left'),
-               L('Longship', (s['mid'] - 5.5, 2, zc + 0.5), 'right'),
+               L('Longship', (s['mid'] + 5.5, 2, zc + 0.5), 'right'),
                L('Prow', (s['bow'] + 2.5, 6, zc + 0.5), 'right'),
                L('Beach', (i['hx1'] + 6.5, 1, i['zs'] + 0.5), 'right'),
            ])

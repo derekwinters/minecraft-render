@@ -6,6 +6,7 @@
     out/viking_longhouse_iso_rear.png     from the back-right: the far gable and the back slope
     out/viking_longhouse_front.png        front elevation with block rulers
     out/viking_longhouse_cutaway.png      roof lifted off (cut above the wall tops): hearth, benches, posts, high seat
+    out/viking_longhouse_section.png      long section on the ridge line: posts, tie beams, loft, louvre
     out/viking_longhouse_plan.png         plan cut at row 2: posts, hearth, benches, beds, stores
     out/viking_longhouse_3d/...           Litematica, structure-block files and the 3D viewer
 
@@ -28,7 +29,9 @@ BOW_LEN = 5          # ESTIMATE
 WALL_TOP = 4         # ESTIMATE: top row of the long walls (sill at y=1, walls y=2..4)
 EAVE = 2             # ESTIMATE: eave reach past the long walls; eaves at y=3, 2 above the yard
 SHEER = (1, 2)       # ESTIMATE: ridge lift over the last 3 wall blocks and over the gable overhang
-SIDE_DOOR_X = 10     # ESTIMATE: the front side door, from the left gable
+SIDE_DOOR_X = 10     # ESTIMATE: the front side door, from the left gable, under a gabled porch
+LOFT_LEN = 4         # ESTIMATE: the loft over the store end, 4 blocks deep from the east gable
+LOFT_Y = 4           # ESTIMATE: loft floor row (walking surface y=5)
 HEARTH_HALF = 3      # ESTIMATE: long fire 7 long on the centre line
 YARD = 4             # ESTIMATE: trodden yard round the hall
 EXPORT_OFFSET = (0, 64, 0)   # ESTIMATE: placeholder world corner for the 3D files (no site yet)
@@ -77,6 +80,32 @@ def furnish(w, h):
     # hanging lanterns between posts
     for x in (x0 + 6, x1 - 6):
         w.put(x, h['top'](x, zc) - 2, zc, 'lantern', hanging=True)
+    # tapestries: banners in the house colours between the roof posts on the back wall
+    for x, col in ((x0 + 6, 'blue_banner'), (x0 + 10, 'black_banner'), (x1 - 10, 'black_banner'),
+                   (x1 - 6, 'blue_banner')):
+        zb2 = zc + hw(x) - 1
+        if w.get(x, 3, zb2) is None:
+            w.put(x, 3, zb2, col, wall='+z')
+    # weapons on the front wall inside: shields and an armour stand by the side door
+    zf1 = zc - hw(xm) + 1
+    for x in (xm - 2, xm + 2, xm + 6):
+        K.shield(w, x, 3, zf1, wall='-z')
+    # trestle tables either side of the fire
+    for x in range(xm - 2, xm + 3):
+        if x != xm:
+            w.put(x, 1, zc + 2, 'dark_oak_slab', half='top')
+    # the loft over the store end, with a ladder up to it
+    for x in range(x1 - LOFT_LEN, x1):
+        for z in range(zc - hw(x) + 1, zc + hw(x)):
+            if w.get(x, LOFT_Y, z) is None:
+                w.put(x, LOFT_Y, z, 'spruce_planks')
+    for z in (zc - 2, zc + 2):
+        w.put(x1 - 2, LOFT_Y + 1, z, 'hay_block')
+    w.put(x1 - 3, LOFT_Y + 1, zc + 2, 'barrel'); w.put(x1 - 3, LOFT_Y + 1, zc - 2, 'chest', facing='+z')
+    for y in range(1, LOFT_Y):        # a post under the loft edge carries the ladder
+        w.put(x1 - LOFT_LEN, y, zc, 'stripped_spruce_log')
+    for y in range(1, LOFT_Y + 1):
+        w.put(x1 - LOFT_LEN - 1, y, zc, 'ladder', wall='+x')
 
 
 def yard(w, h, ground=True):
@@ -98,20 +127,44 @@ def yard(w, h, ground=True):
             w.put(x, 0, zc + dz, 'dirt_path')
     K.woodpile(w, x1 + 2, x1 + 2, zc + 3, h=2, axis='z')
     w.put(x1 + 2, 1, zc - 3, 'chopping_block')
-    K.lantern_post(w, h['door_x'] - 2, h['z0'] - EAVE - 2)
-    K.lantern_post(w, h['door_x'] + 2, h['z0'] - EAVE - 2)
+
+
+def dress(w, h):
+    """Yard dressing, after the hall: lanterns by the porch, shields on the long
+    walls, firewood against the back wall, a rack, barrels and a planter."""
+    x0, x1, zc, xd = h['x0'], h['x1'], h['zc'], h['door_x']
+    hw = h['hw']
+    zp = h['porch']['zp']
+    K.lantern_post(w, xd - 4, zp - 1)
+    K.lantern_post(w, xd + 4, zp - 1)
+    # shields on the front wall between the props, under the eave
+    for x in range(x0 + 6, x1 - 4, 4):
+        if abs(x - xd) > 4:
+            K.shield(w, x, 3, zc - hw(x) - 1, wall='+z')
+    # firewood stacked against the back wall between the props
+    for x in range(x0 + 5, x1 - 4):
+        if (x - x0) % 4 and w.get(x, 1, zc + hw(x) + 1) is None:
+            w.put(x, 1, zc + hw(x) + 1, 'log_pile', axis='x')
+    # by the porch: a weapon rack, barrels and a flower strip along the front
+    K.weapon_rack(w, xd + 5, zp + 1)
+    K.crates(w, [(xd - 5, zp + 1, 2), (xd - 6, zp + 1, 1), (xd - 5, zp + 2, 1)])
+    K.planter(w, xd + 7, xd + 11, zc - hw(xd) - EAVE - 1)
+    # a drying rack off the west gable
+    K.drying_rack(w, x0 - 4, x0 - 2, zc - 3, hang='leather')
 
 
 def place(w, x0=X0, z0=Z0, with_yard=True, ground=True):
     """Build the longhouse into `w` with its left gable wall at x0 and its front
     wall (at the widest) at z0; returns the hall's key points."""
     kw = dict(wall_top=WALL_TOP, eave=EAVE, bow=BOW, bow_len=BOW_LEN, sheer=SHEER,
-              side_door=x0 + SIDE_DOOR_X - X0)
+              side_door=x0 + SIDE_DOOR_X - X0, porch=True)
     if with_yard:
         h = K.hall(World(), x0, z0, LENGTH, WIDTH, **kw)  # key points only, for the yard
         yard(w, h, ground)                                 # ground first; the hall builds over it
     h = K.hall(w, x0, z0, LENGTH, WIDTH, **kw)
     furnish(w, h)
+    if with_yard:
+        dress(w, h)
     return h
 
 
@@ -137,15 +190,20 @@ def labels_front(h):
     zc, x0, x1, xm = h['zc'], h['x0'], h['x1'], h['xm']
     top = h['top']
     zf = zc - WIDTH // 2
+    xd, zp = h['door_x'], h['porch']['zp']
+    xp = x0 + 16                      # a wall post clear of the porch and planter: its prop stands at zf - 1
     return [
         L('Dragon-head finials on crossed bargeboards', (h['xa'] + 0.5, top(h['xa'], zc) + 3.5, zc - 2.5), 'left'),
         L('Ridge sweeps up 2 toward each gable (upturned hull)', (x0 + 1.5, top(x0 + 1, zc) + 1, zc), 'left'),
-        L('Gable door under a hatch vent, lantern on a chain', (x0, 2, zc - 0.5), 'left'),
-        L('Smoke hole over the long fire', (xm + 0.5, top(xm, zc) + 1, zc + 0.5), 'right'),
-        L('Spruce shingle roof, dark oak verges and ridge cap', (x1 - 8.5, top(x1 - 8, zc - 4) + 1, zc - 3.5), 'right'),
-        L('Side door, eave notched under a spruce hood', (h['door_x'] + 0.5, 2.5, zf), 'left'),
-        L('Bow-sided wall: 1 narrower at each end', (x1 - 1.5, 3, zc - (WIDTH // 2 - BOW)), 'right'),
-        L('Cobble sill with moss', (x1 - 0.5, 1.5, zc - (WIDTH // 2 - BOW)), 'right'),
+        L('Gable door under a carved hood and hatch vent', (x0, 2.5, zc - 0.5), 'left'),
+        L('Gabled porch: carved lintel, red-painted ends, benches', (xd + 0.5, h['porch']['ridge'] + 0.5, zp + 0.5), 'left'),
+        L('Weapon rack, barrels and crates by the porch', (xd - 4.5, 1.5, zp + 1.5), 'left'),
+        L('Smoke louvre: slab cap on fence posts', (xm + 0.5, top(xm, zc) + 2.5, zc + 0.5), 'right'),
+        L('Spruce shingles with dark oak bands, dark oak verges', (x1 - 8.5, top(x1 - 8, zc - 4) + 1, zc - 3.5), 'right'),
+        L('Trapdoor fringe under the eave', (x1 - 5.5, top(x1 - 5, zf - EAVE) - 0.2, zf - EAVE + 0.5), 'right'),
+        L('Dark oak props on cobble pads carry the eave', (xp + 0.5, 1.5, zf - 0.5), 'right'),
+        L('Shields hung on the wall between the props', (x0 + 22.5, 3.5, zf), 'right'),
+        L('Timber frame: stripped sill beam and posts, daub panels', (x1 - 1.5, 3, zc - (WIDTH // 2 - BOW)), 'right'),
     ]
 
 
@@ -161,8 +219,9 @@ def main():
            title='Viking longhouse: from the front-left', note=note, labels=labels_front(h), refine=True)
     render(w, iso('back-right', yaw=35), f'{OUT}/viking_longhouse_iso_rear.png', style=STYLE, scale=SC_ISO,
            title='Viking longhouse: from the back-right', note=note, labels=[
-               L('Gable door with a stripped-log frame', (x1 + 1, 2, zc + 0.5), 'right'),
+               L('Gable door under a carved hood, red board above', (x1 + 1, 2.5, zc + 0.5), 'right'),
                L('Woodpile and chopping block', (x1 + 2.5, 1.5, zc + 3.5), 'right'),
+               L('Firewood stacked along the back wall', (xm - 3.5, 1.5, zc + WIDTH // 2 + 1.5), 'left'),
                L('Back slope runs unbroken, gable to gable', (xm + 0.5, top(xm, zc + 3) + 1, zc + 3.5), 'left'),
                L('Dragon-head finials', (h['xb'] + 0.5, top(h['xb'], zc) + 3.5, zc + 2.5), 'right'),
            ], refine=True)
@@ -171,7 +230,7 @@ def main():
                L('Ridge y=%d, %d at the gables' % (h['ridge'], h['ridge'] + SHEER[1]), (xm + 3.5, top(xm + 3, zc) + 1, 0), 'right'),
                L('Eave line sweeps up toward the gables', (x1 - 1.5, top(x1 - 1, zc - 6) + 0.5, 0), 'right'),
                L('Finials: horns and dragon heads', (h['xa'] + 0.5, top(h['xa'], zc) + 3.5, 0), 'left'),
-               L('Side door under the hood', (h['door_x'] + 0.5, 1.5, 0), 'left'),
+               L('Side door under the gabled porch', (h['door_x'] + 0.5, 1.5, 0), 'left'),
            ])
     cut = {'y': (None, WALL_TOP)}
     render(w, ortho('left'), f'{OUT}/viking_longhouse_gable.png', style=STYLE, scale=SC_ELEV, ruler=True, grid=True,
@@ -179,8 +238,9 @@ def main():
                L('Crossed bargeboards end in carved dragon heads', (h['xa'], top(h['xa'], zc) + 3.5, zc + 2.5), 'left'),
                L('Red-painted tongues', (h['xa'], top(h['xa'], zc) + 2.5, zc - 2.5), 'right'),
                L('Dark oak verge', (h['xa'], top(h['xa'], zc + 3) + 0.5, zc + 3.5), 'left'),
-               L('Hatch vent', (x0, WALL_TOP + 2.5, zc + 0.5), 'right'),
-               L('Gable door in a stripped-log frame', (x0, 1.5, zc + 0.5), 'right'),
+               L('Hatch vent', (x0, WALL_TOP + 3.5, zc + 0.5), 'right'),
+               L('Gabled porch over the side door', (x0, 3.5, zc - WIDTH // 2 - EAVE - 1.5), 'right'),
+               L('Gable door: stripped-log frame, carved hood, red board', (x0, 1.5, zc + 0.5), 'right'),
                L('Eaves sweep down to 2 above the yard', (x0, top(x0 + 6, zc - 6) + 0.5, zc - 6.5), 'right'),
            ])
     zf = zc - WIDTH // 2
@@ -191,11 +251,26 @@ def main():
         L('High seat with banners and lanterns', (xm + 0.5, 1.5, zc + WIDTH // 2 - 0.5), 'right'),
         L('Sleeping end: beds, chest, loom', (x0 + 2.5, 1.5, zc + 2.5), 'left'),
         L('Store end: barrels, chests, hay', (x1 - 1.5, 2, zc - 2.5), 'right'),
-        L('Packed-mud daub between stripped-log posts', (x0 + 6.5, 3, zf), 'left'),
+        L('Tapestries: blue and black banners on the back wall', (x1 - 6.5, 3.5, zc + WIDTH // 2 - 0.5), 'right'),
+        L('Trestle tables beside the fire', (xm - 1.5, 1.5, zc + 2.5), 'right'),
+        L('Loft over the store end, ladder up', (x1 - LOFT_LEN - 0.5, LOFT_Y + 0.5, zc + 0.5), 'right'),
+        L('Daub panels in a stripped-log frame', (x0 + 6.5, 3, zf), 'left'),
     ]
     open_w = roofless(w)
     render(open_w, iso('front-left', yaw=35, pitch=45), f'{OUT}/viking_longhouse_cutaway.png', style=STYLE, scale=SC_ISO,
            clip=cut, title='Viking longhouse: cutaway above the wall tops', note=note, labels=inner, refine=True)
+    render(w, ortho('front'), f'{OUT}/viking_longhouse_section.png', style=STYLE, scale=SC_ELEV, ruler=True,
+           grid=True, clip={'z': (zc, None)},
+           title='Viking longhouse: long section on the ridge line, looking at the back wall', note=note, labels=[
+               L('Smoke louvre over the long fire', (xm + 0.5, top(xm, zc) + 1.5, zc), 'right'),
+               L('Roof posts and tie beams', (x0 + 8.5, WALL_TOP + 0.5, zc), 'left'),
+               L('Long fire in its cobble kerb', (xm - 2.5, 0.5, zc), 'left'),
+               L('High seat lanterns, banners either side', (xm + 1.5, 2.5, zc + WIDTH // 2 - 1), 'right'),
+               L('Loft over the store end', (x1 - 2.5, LOFT_Y + 0.5, zc), 'right'),
+               L('Loft post with the ladder on its face', (x1 - LOFT_LEN + 0.5, 2.5, zc), 'right'),
+               L('Hanging lanterns', (x0 + 6.5, top(x0 + 6, zc) - 1.5, zc), 'left'),
+               L('Sleeping end', (x0 + 2.5, 1.5, zc + 2), 'left'),
+           ])
     render(w, ortho('top'), f'{OUT}/viking_longhouse_plan.png', style=STYLE, ruler=True, grid=True,
            clip={'y': (None, 2)}, title='Viking longhouse: plan cut at row 2 (front at the bottom)', note=note,
            labels=[

@@ -1,12 +1,16 @@
 # Viking
 
 The *viking* style is a Norse timber look for a lakeside or fjord village:
-spruce and dark oak, stripped spruce logs for posts and beams, packed-mud daub
-between the posts on a mossy cobblestone sill, and steep spruce-shingle roofs
-that come down almost to the yard. The roofs carry an upturned-hull line: the
+spruce and dark oak, timber-framed walls (a stripped spruce sill beam and posts
+with panels of packed mud and mud brick between them) on a mossy cobblestone
+footing, and steep spruce-shingle roofs banded with dark oak that come down
+almost to the yard, a dark oak trapdoor fringe under the eaves and dark oak
+props carrying them. The roofs carry an upturned-hull line: the
 ridge and the eaves lift toward both gables, and the gables end in crossed
-bargeboards with carved dragon heads. Red (terracotta, banners, wool) and gold
-are accents only: the finial tongues, the longship's prow and shields, the
+bargeboards with carved dragon heads. Doors sit under carved hoods; the yards
+are dressed with shields on the walls, weapon racks, barrels, firewood, drying
+racks and planters. Red (terracotta, banners, wool) and gold are accents only:
+the finial tongues, painted lintel ends, the longship's prow and shields, the
 watchtower's finial. Light comes from lanterns and campfires, kept subtle.
 
 This is a **first design concept** (Dec 2026). No build exists yet, so every
@@ -19,12 +23,19 @@ named constants at the top of a scene.
 
 - `hall(...)`: the timber hall every building is made from. Length and width,
   wall height, eave reach, an optional bow (long walls narrower at the ends),
-  the sheer (ridge lift toward the gables), gable doors, a side door with an
-  eave notch, an open gable (workshops), inner roof posts and tie beams, a
-  smoke hole and the finials (`'dragon'` or `'small'`).
+  the sheer (ridge lift toward the gables), timber-framed walls with daub
+  panels (`infill`), eave props (`ext_posts`), dark oak shingle bands
+  (`bands`), the eave fringe and barge boards (`fascia`), hooded gable doors,
+  a side door with an eave notch or a gabled porch (`porch`, built by
+  `gable_porch`), an open gable (workshops), inner roof posts and tie beams, a
+  smoke louvre and the finials (`'dragon'` or `'small'`).
+- `gable_porch(...)`: a small gabled porch on posts with a carved lintel and
+  benches.
 - `palisade`, `gate`, `watchtower`: the defence.
 - `jetty`, `longship`: the landing.
-- small helpers: `long_hearth`, `lantern_post`, `spruce_tree`, `woodpile`,
+- yard dressing: `shield`, `drying_rack`, `weapon_rack`, `crates`, `planter`,
+  `woodpile`.
+- small helpers: `long_hearth`, `lantern_post`, `spruce_tree`,
   `merge_mirrored` (a mirrored copy, used to turn dwellings' doors toward the
   village centre).
 
@@ -34,8 +45,9 @@ any `World`; the village concept lays the modules out with those.
 ## Modules and renders
 
 - **Longhouse** (`longhouse/`): the chieftain's hall, the centrepiece.
-- **Dwelling** (`dwelling/`): the standard family house.
-- **Smithy** (`smithy/`): an open-gabled forge shed.
+- **Dwelling** (`dwelling/`): the standard family house, with porch and
+  store-wing variants.
+- **Smithy** (`smithy/`): an open-gabled forge shed with a lean-to store.
 - **Palisade, gate and watchtower** (`palisade/`): one straight run.
 - **Jetty and longship** (`jetty/`).
 - **Village concept** (`village/`, a whole-style render): all of them together
@@ -55,5 +67,6 @@ python -m blockrender.tools render --style viking
   stair the palette does not have yet.
 - Whether the village sits by water at all, and which side faces it.
 - Logs and charcoal stacks (`log_pile`) and chopping blocks are library
-  dressing with no vanilla block: the 3D exports leave them out and list them
-  in the placement note.
+  dressing with no vanilla block, and shields and hides in item frames, the
+  weapon racks (armour stands) and sheep are entities: the 3D exports leave
+  them out and list them in the placement note.
