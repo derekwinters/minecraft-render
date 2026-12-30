@@ -726,6 +726,10 @@ REDIRECTS = {
         ('dwarven-bridge', 'dwarven/dwarven-bridge'))
        for span in ('', '/short-span', '/long-span')},
     'styles/greymantle/ward-stone-bridge': 'styles/greymantle/stone-arch-bridge',
+    # the viking style, renamed Frosthaven
+    'styles/viking': 'styles/frosthaven',
+    **{f'styles/viking/{m}': f'styles/frosthaven/{m}'
+       for m in ('dwelling', 'jetty', 'longhouse', 'palisade', 'smithy')},
     'tools/adding-a-blueprint': 'tools/adding-a-style',
     'tools/blueprint-manifest': 'tools/style-manifest',
 }
