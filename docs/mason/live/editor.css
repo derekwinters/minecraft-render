@@ -90,6 +90,32 @@
 .md-typeset .ml-steps figcaption { margin: 0; padding: .3em .4em; font-size: .6rem; text-align: left; max-width: none;
                                    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .ml-see a { display: block; margin: .2em 0; }
+/* the Reference's home: every word, by group (reference.js) */
+.md-typeset .ml-ref-hint { margin: .6em 0 .2em; color: var(--md-default-fg-color--light); }
+.md-typeset .ml-ref-body .ml-group { margin-top: .4em; padding-top: .2em; }
+.md-typeset .ml-ref-body .ml-group h3 { margin: 0; }
+.ml-group-head { display: flex; align-items: center; gap: .5em; width: 100%; font: inherit; font-size: .62rem; font-weight: 700; letter-spacing: .05em;
+                 text-transform: uppercase; color: var(--md-default-fg-color--light); background: none; border: 0; padding: .3em 0; cursor: pointer; text-align: left; }
+.ml-group-head::before { content: "\25B8"; transition: transform .15s; }
+.ml-group-head[aria-expanded="true"]::before { transform: rotate(90deg); }
+.ml-count { margin-left: auto; font-weight: 400; letter-spacing: 0; }
+.md-typeset ul.ml-entries { list-style: none; margin: 0 0 .3em; padding: 0; }
+.md-typeset ul.ml-entries > li { margin: 0; }
+.md-typeset ul.ml-entries > li.ml-set { margin: .4em 0 0; font-size: .85em; font-weight: 700; color: var(--md-default-fg-color--light); }
+.ml-entry { display: flex; align-items: baseline; gap: .5em; width: 100%; min-width: 0; font: inherit; text-align: left; padding: .3em .4em; border: 0;
+            border-radius: 4px; background: none; color: var(--md-default-fg-color); cursor: pointer; position: relative; }
+.ml-entry:hover { background: var(--md-default-fg-color--lightest); }
+.ml-entry code { flex: none; color: #1a1aa6; background: none; padding: 0; }
+[data-md-color-scheme="slate"] .ml-entry code { color: #9fa8da; }
+.ml-entry-sum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--md-default-fg-color--light); }
+.ml-via { flex: none; color: var(--md-default-fg-color--light); font-style: italic; }
+.ml-dot, .ml-entry.ml-used::before { display: inline-block; width: .5em; height: .5em; border-radius: 50%; background: #43a047; vertical-align: middle; }
+.ml-entry::before { content: ""; flex: none; width: .5em; height: .5em; }
+.ml-entry.ml-used::before { content: ""; }
+.ml-ref-back { font-size: 1.1em; padding: 0 .6em; }
+.ml-touch .ml-entry { min-height: 44px; align-items: center; }
+.ml-touch .ml-group-head { min-height: 40px; }
+.ml-portrait:not(.ml-sheet-open) .ml-ref-hint { margin-top: .2em; }
 
 /* ---- problems under their line, with a one-tap fix */
 .ml-inline { margin: .2em 0 .3em 1.5em; padding: .3em .6em; border: 1px solid #f5c2bd; border-radius: 6px; background: #fdecea; color: #b71c1c;

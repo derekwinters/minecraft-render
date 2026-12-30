@@ -62,9 +62,9 @@ what you have saved; see [Saving your designs](#saving-your-designs).
     <aside id="ml-ref" class="ml-ref" aria-label="Reference">
       <div class="ml-ref-head">
         <button class="ml-ref-grab" type="button" title="Open or fold the Reference" aria-label="Open or fold the Reference"></button>
+        <button class="ml-ref-back ml-small" type="button" hidden title="Back to all the words" aria-label="Back to all the words">‹</button>
         <span class="ml-ref-name"></span>
-        <input class="ml-ref-search" type="search" list="ml-ref-words" placeholder="Look up a word" aria-label="Look up a word" autocapitalize="off" autocomplete="off">
-        <datalist id="ml-ref-words"></datalist>
+        <input class="ml-ref-search" type="search" placeholder="Find a word" aria-label="Find a word" autocapitalize="off" autocomplete="off">
         <button class="ml-ref-pin ml-small" type="button" aria-pressed="false" title="Keep this word, wherever the cursor goes">Pin</button>
         <button class="ml-ref-close ml-small" type="button" title="Close the Reference" aria-label="Close the Reference">✕</button>
       </div>
@@ -83,6 +83,16 @@ what you have saved; see [Saving your designs](#saving-your-designs).
 
 ## The Reference
 
+With the cursor on no key (a blank line or a note), the Reference lists
+every word Mason knows, grouped by what it is for: the site and the
+file, the box and its storeys, walls, roofs, doors and windows, chimneys
+and towers, outside, inside, other buildings and structures. Each word
+has the start of what it means, and a green dot marks the words this
+building already uses. Tap a group's name to fold it; the long groups
+start folded. Typing in **Find a word** narrows the list as you type,
+by a word's name or another name for it (`porch` finds `patio`); Enter
+opens the word when only one is left. Tap a word to open its page.
+
 Put the cursor on a key, such as `roof:`, and the Reference shows what
 Mason's [language reference](../tools/mason.md#words) says about it: the
 first sentences (**More** for the rest), the keys it takes in YAML, an
@@ -91,8 +101,10 @@ On a key with a set of choices (`style:` under a roof) the choices are
 buttons: tap one and the line changes and builds, as if you had typed
 it. **Insert** adds the example to the building the cursor is in, or
 **Replace my line** puts it in place of the one you have. **Pin** keeps
-the word shown wherever the cursor goes, and the search box looks up any
-word, or another name for one (`porch` is `patio`). Everything in it
+the word shown wherever the cursor goes. **‹** or **✕** on a word's page
+goes back to the list; **✕** on the list closes the Reference
+(**Reference** in the bar, or **Docs** in portrait, opens it again).
+Everything in it
 comes from Mason's own reference (`python -m blockrender.mason
 reference`), so it says only what the language reference says.
 

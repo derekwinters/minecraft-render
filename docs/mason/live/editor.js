@@ -20,7 +20,7 @@
 // visitor's designs in this browser (My designs, the working copy, files and
 // share links).
 
-import { Reference, makePane, pathAt, entryOf, findKey, flowParts, flowSet, parseLine, valueOf } from './reference.js';
+import { Reference, makePane, pathAt, entryOf, findKey, flowParts, flowSet, parseLine, valueOf, usedWords } from './reference.js';
 import { setupLayout } from './layout.js';
 import { setupDesigns } from './designs.js';
 
@@ -298,8 +298,7 @@ async function main() {
     cursorTimer = requestAnimationFrame(() => {
       if (!pane || !ed || S.tab !== 'building') return;
       const c = ed.cursor();
-      const at = pane.ref.at(pathAt(ed.get().split('\n'), c.line - 1, c.col));
-      if (at) pane.follow(at);
+      pane.follow(pane.ref.at(pathAt(ed.get().split('\n'), c.line - 1, c.col)));   // null: the list of words
     });
   };
   const fixed = () => { S.edited = performance.now(); schedule(0); };
@@ -456,6 +455,7 @@ async function main() {
         else insertRows(lines, entry, rows);
       },
       opened: () => layout.showDocs(),
+      used: () => usedWords(ed.get(), pane.ref),
     };
   }
   // new rows at the end of an entry (a building's, or the top of the file, before 'buildings:')

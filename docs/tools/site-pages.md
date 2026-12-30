@@ -239,7 +239,7 @@ runs `blockrender.tools.site_live`, which writes into `<site>/mason/live/`
 | `looks-<hash>.json` | `export.viewer_looks()` less its PNG: each block's viewer colours and texture tiles, worked out with numpy and Pillow at build time. |
 | `atlas-<hash>.png` | The texture tiles. |
 | `viewer.html` | `blockrender/viewer.html` with no build in it, and a style that hides its panel when the page puts it in the picture-in-picture. |
-| `reference-<hash>.json` | Mason's reference as data (`python -m blockrender.mason reference --json`, [Mason](mason.md)): each word's "Means" text from the Words table, its example in the YAML form, its keys with their value kinds and choices, its other names, the sections its row links to, and the ladder steps that add it. A step whose iso picture the built site has (`styles/.../mason_<stem>_iso.png`, which the Styles pages copy in) gets `image`, the picture's path from `mason/live/`; a build with no renders (pull request CI) has none. |
+| `reference-<hash>.json` | Mason's reference as data (`python -m blockrender.mason reference --json`, [Mason](mason.md)): each word's "Means" text from the Words table, its example in the YAML form, its keys with their value kinds and choices, its other names, the sections its row links to, the ladder steps that add it, and its group (with the top-level `groups`, each group's words in the Words table's order, in sets by the module that reads them). A step whose iso picture the built site has (`styles/.../mason_<stem>_iso.png`, which the Styles pages copy in) gets `image`, the picture's path from `mason/live/`; a build with no renders (pull request CI) has none. |
 
 The examples are listed in `mkdocs.yml` under `extra: mason_live:
 examples:` (`file`, relative to the repo root, and `label`); the first is
@@ -369,9 +369,17 @@ How the page works:
   word is there) replaces that line and the lines under it. The edits
   are typing as far as the page is concerned: checked and built the
   same way, undone with Undo. **Pin** keeps the word wherever the cursor
-  goes; the search box looks any word or other name up (and pins it);
-  the close button hides the pane (**Reference** in the bar brings it
-  back).
+  goes. With the cursor on no key (and nothing pinned) the pane shows
+  its home: every word, in the reference's `groups` (by the module of
+  Mason's that reads it, `MODULE_GROUP` in `reference.py`; the
+  structures' words under the building they belong to), each with its
+  summary as one line, a dot on the words the building uses (its
+  top-level and entry keys); the long groups start folded. The search
+  box filters the list as it is typed, by name or other name; Enter
+  opens the word (pinned) when the name is whole or one is left. ‹, or ✕
+  on a word's page, goes back to the list; ✕ on the list hides the pane
+  (**Reference** in the bar, or **Docs**, brings it back). The pane's
+  buttons don't take the focus, so an on-screen keyboard stays up.
 - **The touch layout** (`layout.js`), on a touch screen (a coarse
   pointer; `?layout=touch` or `?layout=desktop` forces one): 18 px text,
   targets at least 44 px, an **Edit / 3D / Docs** switcher and **Split**,
