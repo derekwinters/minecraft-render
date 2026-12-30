@@ -1,4 +1,4 @@
-"""The Norse timber words (the viking style): a timber hall with an
+"""The Norse timber words (the Frosthaven style): a timber hall with an
 upturned roof, and the village round it: its long fire, the yard's lantern
 poles, woodpiles, drying racks and spruces, a log palisade with its gate and
 a watchtower, a plank jetty over open water and a longship.

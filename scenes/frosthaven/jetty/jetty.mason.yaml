@@ -1,4 +1,4 @@
-# The viking jetty and longship: a plank jetty 3 wide on log piles, running 14 out
+# The Frosthaven jetty and longship: a plank jetty 3 wide on log piles, running 14 out
 # from the beach to an 11 x 3 T-head with lantern posts, its deck flush with the yard;
 # a longship 23 long (with stem and stern posts), beam 7, moored along the head:
 # clinker hull of dark oak, dragon-head prow, stern scroll, a shield row on the
@@ -7,9 +7,9 @@
 # negative z), y 0 the footing course (the yard's grass and the jetty deck in row
 # y -1, the water's surface at y -1's top). Every size: ESTIMATE (design concept, no
 # build yet). The `blocks:` lines are the beach, the gangplank and the barrel no word
-# says, written from the scene the Python builder made (scenes/viking/jetty/jetty.py,
+# says, written from the scene the Python builder made (scenes/frosthaven/jetty/jetty.py,
 # retired).
-theme: viking
+theme: frosthaven
 site: 34x34 blocks
 
 buildings:

@@ -1,12 +1,12 @@
-# The viking dwelling, porch variant: the dwelling (dwelling.mason.yaml) with its roof
+# The Frosthaven dwelling, porch variant: the dwelling (dwelling.mason.yaml) with its roof
 # carried 3 past the door gable on two dark oak posts over a plank floor, with
 # benches and shields under it.
 # Places are counted from the house's front-left corner (the front wall's left end),
 # y 0 the footing course (the floor in the grass row y -1). Every size: ESTIMATE
 # (design concept, no build yet). The `blocks:` lines are the fittings, the garden
 # and the yard no word says, written from the house the Python builder made
-# (scenes/viking/dwelling/dwelling.py, retired).
-theme: viking
+# (scenes/frosthaven/dwelling/dwelling.py, retired).
+theme: frosthaven
 site: 26x23 blocks
 
 buildings:

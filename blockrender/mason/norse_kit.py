@@ -1,4 +1,4 @@
-"""The Norse timber builders behind Mason's viking words (norse.py): the
+"""The Norse timber builders behind Mason's Norse words (norse.py): the
 timber hall, its porch and finials, the long fire, the yard's lantern poles,
 woodpiles, drying racks and spruces, the log palisade, its gate and the
 watchtower, the plank jetty, open water and the longship.
@@ -11,15 +11,15 @@ front, z into the build, ranges are inclusive.
 
 Every block a builder puts comes from the roles in `P`: norse.py fills it
 from the file's theme for each build (roles_from), the rest from ROLES, the
-viking style's own (scenes/viking/viking.theme). All proportions are
-ESTIMATE (the viking style's first design concept, Dec 2026).
+Frosthaven style's own (scenes/frosthaven/frosthaven.theme). All proportions are
+ESTIMATE (the Frosthaven style's first design concept, Dec 2026).
 """
 import math
 
 from ..palette import PALETTE
 
 # ---------------------------------------------------------------- roles
-# Every value: ESTIMATE (the viking style's design choice). The theme's lines
+# Every value: ESTIMATE (the Frosthaven style's design choice). The theme's lines
 # replace the first group (roles_from); the second group is the words' own.
 ROLES = {
     'wall': 'spruce_planks',           # theme walls: stave (vertical plank) walls
@@ -70,7 +70,7 @@ def _have(block, fallback):
 def roles_from(theme):
     """The roles for a build in this theme: its walls, corners, trim, floor,
     roof, stairs and door lines over ROLES (a block the palette lacks keeps
-    the viking one)."""
+    the Frosthaven one)."""
     def one(key):
         v = theme.get(key)
         return v[0] if isinstance(v, tuple) else v

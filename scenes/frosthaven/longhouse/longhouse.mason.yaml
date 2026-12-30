@@ -1,4 +1,4 @@
-# The viking longhouse: the chieftain's hall, centrepiece of the viking village
+# The Frosthaven longhouse: the chieftain's hall, centrepiece of the Frosthaven village
 # concept. A bow-sided timber hall 29 x 11 (9 at the gables) on a cobble footing,
 # walls to row 3, its roof down to 2 above the yard and sweeping up toward both
 # gables, crossed bargeboards with dragon heads, a gabled porch over the side door,
@@ -8,8 +8,8 @@
 # wall's left end), y 0 the footing course (the walking surface inside y 0, the
 # floor in the grass row y -1). Every size: ESTIMATE (design concept, no build yet).
 # The `blocks:` lines are the fittings and the yard no word says, written from
-# the hall the Python builder made (scenes/viking/longhouse/longhouse.py, retired).
-theme: viking
+# the hall the Python builder made (scenes/frosthaven/longhouse/longhouse.py, retired).
+theme: frosthaven
 site: 39x23 blocks
 
 buildings:

@@ -1,17 +1,17 @@
-# The viking longhouse's pictures and 3D files
-# (python -m blockrender.mason build scenes/viking/longhouse/longhouse.mason.yaml).
+# The Frosthaven longhouse's pictures and 3D files
+# (python -m blockrender.mason build scenes/frosthaven/longhouse/longhouse.mason.yaml).
 # Every place below is in the site's frame: x and z the hall's plus 5 and 6, y from the footing course.
 # Scales, yaws and label sizes: view only (ESTIMATE).
-name = "viking_longhouse"
-title = "Viking longhouse"
+name = "frosthaven_longhouse"
+title = "Frosthaven longhouse"
 views = ["iso_front", "iso_rear", "front", "gable", "cutaway", "section", "plan"]
 exports = ["litematic", "nbt", "html"]
 
 [placement]
 offset = [-5, 65, -4]
-folder = "viking_longhouse_3d"
+folder = "frosthaven_longhouse_3d"
 note = """
-The viking longhouse: a 29 x 11 bow-sided timber hall (9 at the gables), walls to row 3, ridge row 9
+The Frosthaven longhouse: a 29 x 11 bow-sided timber hall (9 at the gables), walls to row 3, ridge row 9
 rising to row 11 at the gables, with its porch, props and dressed yard. Sizes are proposals
 (ESTIMATE). No site is chosen: the yard's grass row lies at Y 64 and the hall's left gable at X 0,
 its front wall (at its widest) at Z 2, as the Python builder placed it. The front faces north.

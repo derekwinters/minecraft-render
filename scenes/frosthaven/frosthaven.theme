@@ -1,4 +1,4 @@
-# viking: the Norse timber look of the viking style, for Mason buildings
+# frosthaven: the Norse (viking) timber look of the Frosthaven style, for Mason buildings
 # (docs/tools/mason.md, "Themes"). Each line says what a part is made of
 # when a building's own file doesn't. The `norse hall:` words take their
 # blocks from these lines (blockrender/mason/norse.py, "Roles"): the stave

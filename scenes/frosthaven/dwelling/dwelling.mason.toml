@@ -1,17 +1,17 @@
-# The viking dwelling's pictures and 3D files
-# (python -m blockrender.mason build scenes/viking/dwelling/dwelling.mason.yaml).
+# The Frosthaven dwelling's pictures and 3D files
+# (python -m blockrender.mason build scenes/frosthaven/dwelling/dwelling.mason.yaml).
 # Every place below is in the site's frame: x and z the hall's plus 7 and 10, y from the footing course.
 # Scales, yaws and label sizes: view only (ESTIMATE).
-name = "viking_dwelling"
-title = "Viking dwelling"
+name = "frosthaven_dwelling"
+title = "Frosthaven dwelling"
 views = ["iso_front", "iso_rear", "cutaway", "plan"]
 exports = ["litematic", "nbt", "html"]
 
 [placement]
 offset = [-7, 65, -4]
-folder = "viking_dwelling_3d"
+folder = "frosthaven_dwelling_3d"
 note = """
-The viking dwelling: an 11 x 7 timber house, walls to row 2, ridge row 6, with its yard and
+The Frosthaven dwelling: an 11 x 7 timber house, walls to row 2, ridge row 6, with its yard and
 kitchen garden. Sizes are proposals (ESTIMATE). No site is chosen: the yard's grass row lies at
 Y 64, the house's left gable at X 0 and its front wall at Z 6, as the Python builder placed it.
 The front faces north. Shields in item frames and the sheep are not exported: place them by hand."""

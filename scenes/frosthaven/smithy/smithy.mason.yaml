@@ -1,4 +1,4 @@
-# The viking smithy: a short, tall timber workshop on the hall pattern, 9 x 7,
+# The Frosthaven smithy: a short, tall timber workshop on the hall pattern, 9 x 7,
 # walls to row 3, its left gable open under a stripped-log lintel; a forge with a
 # stone chimney through the roof, an anvil, quench pot, bellows and tool rack inside;
 # the back slope carried 2 further down over a lean-to log and charcoal store; a
@@ -7,8 +7,8 @@
 # y 0 the footing course (the floor in the grass row y -1). Every size: ESTIMATE
 # (design concept, no build yet). The `blocks:` lines are the forge, the lean-to, the
 # fittings and the yard no word says, written from the smithy the Python builder made
-# (scenes/viking/smithy/smithy.py, retired).
-theme: viking
+# (scenes/frosthaven/smithy/smithy.py, retired).
+theme: frosthaven
 site: 16x15 blocks
 
 buildings:

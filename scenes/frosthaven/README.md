@@ -1,6 +1,6 @@
-# Viking
+# Frosthaven
 
-The *viking* style is a Norse timber look for a lakeside or fjord village:
+*Frosthaven* (first called *viking*) is a Norse viking-age timber look for a lakeside or fjord village:
 spruce and dark oak, timber-framed walls (a stripped spruce sill beam and posts
 with panels of packed mud and mud brick between them) on a mossy cobblestone
 footing, and steep spruce-shingle roofs banded with dark oak that come down
@@ -20,16 +20,16 @@ building's Mason file (each word's line, or a `blocks:` line).
 ## Written in Mason
 
 Every building is a Mason file (`<module>/<module>.mason.yaml`) in the
-`viking` theme, with a sidecar (`.mason.toml`) naming its views, labels and 3D
+`frosthaven` theme, with a sidecar (`.mason.toml`) naming its views, labels and 3D
 files:
 
 ```
-python -m blockrender.mason build scenes/viking/longhouse/longhouse.mason.yaml
-python -m blockrender scenes/viking/village/village.py
-python -m blockrender.tools render --style viking
+python -m blockrender.mason build scenes/frosthaven/longhouse/longhouse.mason.yaml
+python -m blockrender scenes/frosthaven/village/village.py
+python -m blockrender.tools render --style frosthaven
 ```
 
-**The theme** (`viking.theme`): spruce plank walls on a cobblestone foot, dark
+**The theme** (`frosthaven.theme`): spruce plank walls on a cobblestone foot, dark
 oak log corners (the frame and props), stripped spruce log trim (the sill
 beam and posts), a spruce floor and roof, dark oak stairs (the verges and
 shingle bands), a spruce door, a cobblestone chimney. The Norse words read
@@ -57,7 +57,7 @@ footing course. What no word says (the furniture, the yard's paths and
 gardens, the smithy's forge and lean-to, the porch's posts) is in each file's
 `blocks:` lines, grouped under comments. Each file builds block for block the
 design the Python builders made before the switch
-(tests/test_mason_viking.py).
+(tests/test_mason_frosthaven.py).
 
 ## Modules and renders
 

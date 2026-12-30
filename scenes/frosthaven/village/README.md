@@ -1,6 +1,6 @@
 # Village concept
 
-All the viking modules together: a layout proposal, every position an
+All the Frosthaven modules together: a layout proposal, every position an
 ESTIMATE (the constants at the top of `village.py`; every building's sizes are
 in its Mason file). `village.py` stamps the modules' Mason files
 (`blockrender/mason/stamp.py`): the longhouse, the porch and annex dwellings,
@@ -29,7 +29,7 @@ Front (-z) is the water side.
 
 The 3D exports (viewer, Litematica, structure-block tiles) are placed with a
 placeholder offset that puts the yard row (y = 0) at Y 64; the paste corner is
-in `viking_village_placement.txt`. No site has been chosen.
+in `frosthaven_village_placement.txt`. No site has been chosen.
 
 ## Decisions
 

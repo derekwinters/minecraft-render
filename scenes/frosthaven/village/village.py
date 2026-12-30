@@ -1,14 +1,14 @@
-"""Viking village concept: the longhouse, dwellings and smithy inside a ring
+"""Frosthaven village concept: the longhouse, dwellings and smithy inside a ring
 palisade, its gate facing the water, a jetty with the longship below it.
 
-    python -m blockrender scenes/viking/village/village.py
+    python -m blockrender scenes/frosthaven/village/village.py
 
-    out/viking_village_iso.png         the whole village from the water side (front-left)
-    out/viking_village_iso_back.png    from the landward side (back-right)
-    out/viking_village_plan.png        site plan from above, water at the bottom, every building labelled
-    out/viking_village_3d/...          Litematica, structure-block tiles and the 3D viewer
+    out/frosthaven_village_iso.png         the whole village from the water side (front-left)
+    out/frosthaven_village_iso_back.png    from the landward side (back-right)
+    out/frosthaven_village_plan.png        site plan from above, water at the bottom, every building labelled
+    out/frosthaven_village_3d/...          Litematica, structure-block tiles and the 3D viewer
 
-Every building is a viking module's Mason file, stamped here
+Every building is a Frosthaven module's Mason file, stamped here
 (blockrender/mason/stamp.py): the longhouse, the dwellings (porch and annex
 variants, the western two mirrored), the smithy, the jetty with its longship,
 and the ring palisade with its gate and watchtower
@@ -96,7 +96,7 @@ def shifted(h, dx, dz):
 
 
 def place(w, path, x, z, mirror=False):
-    """Stamp a viking module's Mason file with its hall's front-left corner
+    """Stamp a Frosthaven module's Mason file with its hall's front-left corner
     (the words' corner) at (x, z), one row up (its footing course on the
     yard row); mirror=True mirrors it left-right about the hall. -> its
     Norse key points moved to the village's frame."""
@@ -213,10 +213,10 @@ def main():
         L('Fish racks on the beach', (-9.5, 2.5, SHORE_Z + 1), 'left'),
         L('Longship', (ship['mid'] + 1.5, ship['deck'] + 8, ship['zc']), 'right'),
     ]
-    render(w, iso('front-left', yaw=35, pitch=40), f'{OUT}/viking_village_iso.png', style=STYLE, scale=SC_ISO,
-           title='Viking village concept: from the water', note=note, labels=labels, refine=True)
-    render(w, iso('back-right', yaw=35, pitch=40), f'{OUT}/viking_village_iso_back.png', style=STYLE, scale=SC_ISO,
-           title='Viking village concept: from the landward side', note=note, refine=True, labels=[
+    render(w, iso('front-left', yaw=35, pitch=40), f'{OUT}/frosthaven_village_iso.png', style=STYLE, scale=SC_ISO,
+           title='Frosthaven village concept: from the water', note=note, labels=labels, refine=True)
+    render(w, iso('back-right', yaw=35, pitch=40), f'{OUT}/frosthaven_village_iso_back.png', style=STYLE, scale=SC_ISO,
+           title='Frosthaven village concept: from the landward side', note=note, refine=True, labels=[
                L('Longhouse: back slope and dragon finials', (lh['xb'] + 0.5, top(lh['xb'], zc) + 3.5, zc + 2.5), 'right'),
                L('Dwellings with store wings behind the hall', (dw[3]['xm'] + 0.5, dw[3]['top'](dw[3]['xm'], dw[3]['zc']) + 1, dw[3]['zc']), 'right'),
                L('Hay and wood stores', (5.5, 2, zc + 14.5), 'left'),
@@ -224,8 +224,8 @@ def main():
                L('Palisade: logs with sharpened tips', (28.5, 6, 28.5), 'left'),
            ])
     d = dw
-    render(w, ortho('top'), f'{OUT}/viking_village_plan.png', style=STYLE, scale=SC_PLAN, ruler=True, grid=False,
-           ruler_every=5, title='Viking village concept: site plan (water at the bottom)', note=note, refine=True,
+    render(w, ortho('top'), f'{OUT}/frosthaven_village_plan.png', style=STYLE, scale=SC_PLAN, ruler=True, grid=False,
+           ruler_every=5, title='Frosthaven village concept: site plan (water at the bottom)', note=note, refine=True,
            labels=[
                L('Longhouse (29 x 11)', (lh['xm'] + 4.5, 15, zc + 0.5), 'right'),
                L('Dwelling, porch', (d[0]['xm'] + 0.5, 15, d[0]['zc'] + 0.5), 'left'),
@@ -245,9 +245,9 @@ def main():
                L('Beach', (-30.5, 15, SHORE_Z + 0.5), 'left'),
            ])
     from blockrender.export import export, Placement
-    export(w, f'{OUT}/viking_village_3d/viking_village', formats=('litematic', 'nbt', 'html'),
-           placement=Placement(offset=EXPORT_OFFSET), name='viking_village',
-           title='Viking village concept', note='Layout proposal; all sizes estimates. Paste corner is a placeholder.')
+    export(w, f'{OUT}/frosthaven_village_3d/frosthaven_village', formats=('litematic', 'nbt', 'html'),
+           placement=Placement(offset=EXPORT_OFFSET), name='frosthaven_village',
+           title='Frosthaven village concept', note='Layout proposal; all sizes estimates. Paste corner is a placeholder.')
 
 
 if __name__ == '__main__':

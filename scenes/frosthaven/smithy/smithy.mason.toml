@@ -1,17 +1,17 @@
-# The viking smithy's pictures and 3D files
-# (python -m blockrender.mason build scenes/viking/smithy/smithy.mason.yaml).
+# The Frosthaven smithy's pictures and 3D files
+# (python -m blockrender.mason build scenes/frosthaven/smithy/smithy.mason.yaml).
 # Every place below is in the site's frame: x and z the hall's plus 4 and 3, y from the footing course.
 # Scales, yaws and label sizes: view only (ESTIMATE).
-name = "viking_smithy"
-title = "Viking smithy"
+name = "frosthaven_smithy"
+title = "Frosthaven smithy"
 views = ["iso_front", "cutaway", "iso_rear", "plan"]
 exports = ["litematic", "nbt", "html"]
 
 [placement]
 offset = [-4, 65, 0]
-folder = "viking_smithy_3d"
+folder = "frosthaven_smithy_3d"
 note = """
-The viking smithy: a 9 x 7 timber workshop, its left gable open, walls to row 3, ridge row 7, with its
+The Frosthaven smithy: a 9 x 7 timber workshop, its left gable open, walls to row 3, ridge row 7, with its
 lean-to store, apron and yard. Sizes are proposals (ESTIMATE). No site is chosen: the yard's grass row
 lies at Y 64, the open gable at X 0 and the front wall at Z 3, as the Python builder placed it. The front
 faces north. Item frames (tools, shields) and the weapon rack (an armour stand) are not exported: place
