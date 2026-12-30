@@ -38,6 +38,7 @@ import re
 
 from .words import LINE_OF, REPEATS, SAME_AS, SHARED, WORDS, _known, _named, lines
 from .yaml_form import parse_yaml, to_yaml
+from .to_mason import to_mason
 from .yaml_parts import PARTS, _sample
 from .reading import MasonError
 from .roof import ROOF_STYLES
@@ -57,6 +58,7 @@ BUILDS_ON = re.compile(r'\bthe step (\d+[a-z]?) ')
 WORD_ALTS = re.compile(r"^[a-z][a-z' -]*$")
 KIND_NAMES = {'n': 'number', 'ns': 'numbers', 't': 'words', 'b': 'block', 'p': 'place', 'then': 'blocks',
               'each': 'list', 'style': 'style'}
+STEP_ENDINGS = ('.mason.yaml', '.mason.yml', '.mason')   # a step's file: YAML, or Mason lines
 TO_YAML_NOTE = re.compile(r'^# Written from .*\n')
 
 
@@ -176,28 +178,36 @@ def _first_note(text):
     return ' '.join(out)
 
 
+def _yaml_first(path):
+    """Sort key: a step's YAML file before a .mason of the same name."""
+    return (path.removesuffix('.yaml').removesuffix('.yml'), path.endswith('.mason'))
+
+
 def ladder(root=REPO):
     """[{'step', 'file', 'stem', 'what', 'builds_on', 'words'}] for each step of
     the Mason ladder, in step order; 'what' is its first note after 'Step N: '."""
-    out = []
-    for path in glob.glob(os.path.join(root, LADDER, 'step*.mason')):
+    out, seen = [], set()
+    for path in sorted(glob.glob(os.path.join(root, LADDER, 'step*.mason*')), key=_yaml_first):
         name = os.path.basename(path)
         m = STEP_FILE.match(name)
-        if not m:
-            continue
+        ending = next((e for e in STEP_ENDINGS if name.endswith(e)), None)
+        if not m or not ending or name[:-len(ending)] in seen:
+            continue                                  # a .mason beside its YAML twin: the step once
+        seen.add(name[:-len(ending)])
         with open(path, encoding='utf-8') as f:
             text = f.read()
         note = STEP_NOTE.match(_first_note(text))
         what = note[3] if note else ''
         on = BUILDS_ON.search(what)
         on = on[1] if on else note[2] if note else None
-        try:
-            used = sorted({LINE_OF.get(w, w) for _, w, *_ in lines(text, name)})
+        try:                                          # a YAML step's words: those of its Mason lines
+            said = text if ending == '.mason' else to_mason(text, name)
+            used = sorted({LINE_OF.get(w, w) for _, w, *_ in lines(said, name)})
         except MasonError:
             used = []
         number = note[1] if note and note[1] else m[1].lstrip('0') or '0'
         quoted = [LINE_OF.get(_known(q), _known(q)) for q in QUOTED_LINE.findall(what)]
-        out.append({'step': number, 'file': f'{LADDER}/{name}', 'stem': name[:-len('.mason')], 'what': what,
+        out.append({'step': number, 'file': f'{LADDER}/{name}', 'stem': name[:-len(ending)], 'what': what,
                     'builds_on': on, 'words': used, 'says': [q for q in dict.fromkeys(quoted) if q in used]})
     key = lambda s: (int(re.match(r'\d+', s['step'])[0]), s['step'])
     return sorted(out, key=key)

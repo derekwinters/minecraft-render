@@ -9,7 +9,7 @@
     python -m blockrender.mason to-mason --check <file-or-folder> [more ...]
     python -m blockrender.mason keys [word ...]
     python -m blockrender.mason reference [word ...] [--json]
-    python -m blockrender.mason render house.mason [--swap "OLD=NEW" ...] [--view iso|front|...] [-o out.png]
+    python -m blockrender.mason render house.mason.yaml [--swap "OLD=NEW" ...] [--view iso|front|...] [-o out.png]
 
 Every file is checked first (check.py): each mistake in every file is
 said on a line of its own (file:line:column, the building, the key, what
@@ -20,10 +20,10 @@ of an error.
 out/<file>_<view>.png (or -o); each `--swap` comes after the file's own
 swaps and wins for the same block (swap.py).
 
-A building file is Mason lines (`.mason`) or Mason's YAML form
-(`.mason.yaml`, `.mason.yml`); `to-yaml` writes the second from the first,
-`to-mason` the first from the second. A YAML file needs no `.mason` beside
-it. `keys` lists each word's YAML mapping keys (`keys tower`: every key of
+A building file is Mason's YAML form (`.mason.yaml`, `.mason.yml`), the
+default, or Mason lines (`.mason`); `to-mason` writes the second from the
+first, `to-yaml` the first from the second. A YAML file needs no `.mason`
+beside it. `keys` lists each word's YAML mapping keys (`keys tower`: every key of
 the tower's and how it is written). `reference` (reference.py) gives
 the language reference as data: each word's meaning, example and keys,
 from the docs' Words table and yaml_parts, and the ladder steps that add it.
