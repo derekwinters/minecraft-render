@@ -6,6 +6,12 @@ the same blocks as
     litematic  Litematica schematic (.litematic), one region
     nbt        vanilla structure-block file (.nbt); split into 48x48x48 tiles
                when the build is bigger than one structure block can load
+    mcstructure  Bedrock Edition structure file (.mcstructure, little-endian
+               uncompressed NBT); Java block states turned into Bedrock ones
+               by bedrock.py; split into 64x384x64 tiles like the .nbt
+    mcpack     Bedrock behaviour pack (<name>_bedrock.mcpack) holding the
+               .mcstructure file(s), for /structure load in a world or Realm
+               (implies mcstructure)
     html       self-contained interactive 3D viewer (one file, no network):
                orbit / zoom / pan, layer slider, block info on hover,
                material lists per layer and for the whole build; also
@@ -39,6 +45,7 @@ exports a World it defines):
         --offset 2616,84,-248 --formats litematic,nbt,html --out out/house
 
     python -m blockrender.export --info out/house.litematic   # decode a file
+    python -m blockrender.export --info out/house.mcstructure
 
 --world names a World variable, or a function returning a World (or a tuple
 whose first item is one); by default the first `build()` or World found.
@@ -55,7 +62,7 @@ from collections import Counter
 from dataclasses import dataclass
 
 from . import nbt
-from .nbt import Int, Long, LongArray, List, COMPOUND
+from .nbt import Int, Long, LongArray, List, COMPOUND, INT, LIST
 from .palette import PALETTE
 from .states import Mapper, item_count, CW, ENTITIES, MC_DIR
 from .world import World, Block
@@ -66,6 +73,8 @@ from .world import World, Block
 DATA_VERSION = 3953
 LITEMATIC_VERSION = 6              # Litematica schematic format version
 STRUCTURE_MAX = 48                 # structure block load limit per axis
+BEDROCK_MAX = (64, 384, 64)        # Bedrock structure block limit (x, y, z)
+BEDROCK_NAMESPACE = 'blockrender'  # structure ids in the behaviour pack: blockrender:<name>
 AIR = ('minecraft:air', ())
 
 
@@ -300,14 +309,16 @@ def read_litematic(path):
 
 # ====================================================================== structure nbt
 def structure_tiles(model: Model, limit=STRUCTURE_MAX):
-    """[(tile index (i, j, k), world min corner, size)] covering the build."""
+    """[(tile index (i, j, k), world min corner, size)] covering the build;
+    `limit` is one size for every axis or (x, y, z)."""
     out = []
-    n = [math.ceil(s / limit) for s in model.size]
+    lim = tuple(limit) if isinstance(limit, (tuple, list)) else (limit,) * 3
+    n = [math.ceil(s / m) for s, m in zip(model.size, lim)]
     for i in range(n[0]):
         for j in range(n[1]):
             for k in range(n[2]):
-                lo = (model.min[0] + i * limit, model.min[1] + j * limit, model.min[2] + k * limit)
-                sz = tuple(min(limit, model.max[a] - lo[a] + 1) for a in range(3))
+                lo = (model.min[0] + i * lim[0], model.min[1] + j * lim[1], model.min[2] + k * lim[2])
+                sz = tuple(min(lim[a], model.max[a] - lo[a] + 1) for a in range(3))
                 out.append(((i, j, k), lo, sz))
     return out
 
@@ -358,6 +369,139 @@ def read_structure(path):
         if st[0] != 'minecraft:air':
             out[tuple(b['pos'])] = st
     return out, root
+
+
+# ====================================================================== bedrock .mcstructure
+def mcstructure_id(path):
+    """Structure id of a .mcstructure in the behaviour pack (blockrender:<file stem>)."""
+    return f'{BEDROCK_NAMESPACE}:{os.path.splitext(os.path.basename(path))[0]}'
+
+
+def mcstructure_prefix(path_prefix):
+    """The path prefix of the Bedrock files: the file name part in lower case
+    letters, digits and _ only (Bedrock structure names)."""
+    d, b = os.path.split(path_prefix)
+    b = ''.join(c if c.isalnum() or c == '_' else '_' for c in b.lower())
+    return os.path.join(d, b)
+
+
+def write_mcstructure(model: Model, path_prefix, include_air=True, limit=BEDROCK_MAX):
+    """Write one Bedrock .mcstructure (or one per 64 x 384 x 64 tile).
+
+    Little-endian, uncompressed NBT, format_version 1 (the version every
+    Bedrock release and Structura read). Blocks go through bedrock.convert;
+    cells with no block are air, as in the .nbt (include_air=False: void, -1,
+    so pasting keeps what is there). Waterlogged blocks get water in the second
+    layer. Returns ([(path, corner, size)], {issue: count})."""
+    from . import bedrock as BR
+    prefix = mcstructure_prefix(path_prefix)
+    tiles = structure_tiles(model, limit)
+    conv, issues, written = {}, Counter(), []
+    air = BR.Converted('minecraft:air', {})
+    water = BR.Converted('minecraft:water', {'liquid_depth': 0})
+    for (i, j, k), lo, size in tiles:
+        sx, sy, sz = size
+        # air is always palette entry 0: Structura takes entry 0 as air when a
+        # structure has none
+        pal, idx = [air], {air.key(): 0}
+
+        def index(c):
+            if c.key() not in idx:
+                idx[c.key()] = len(pal)
+                pal.append(c)
+            return idx[c.key()]
+
+        layer0 = [0 if include_air else -1] * (sx * sy * sz)
+        layer1 = [-1] * (sx * sy * sz)
+        position_data = {}
+        for (x, y, z), st in model.states.items():
+            rx, ry, rz = x - lo[0], y - lo[1], z - lo[2]
+            if not (0 <= rx < sx and 0 <= ry < sy and 0 <= rz < sz):
+                continue
+            if st not in conv:
+                conv[st] = BR.convert(*st)
+            c = conv[st]
+            if c.issue:
+                issues[c.issue] += 1
+            n = (rx * sy + ry) * sz + rz          # x slowest, z fastest
+            layer0[n] = index(c)
+            if c.waterlogged:
+                layer1[n] = index(water)
+            be = BR.block_entity(st[0], st[1], (x, y, z))
+            if be is not None:
+                position_data[str(n)] = {'block_entity_data': be}
+        root = {
+            'format_version': Int(1),
+            'size': List(INT, [Int(v) for v in size]),
+            'structure': {
+                'block_indices': List(LIST, [List(INT, layer0), List(INT, layer1)]),
+                'entities': List(COMPOUND),
+                'palette': {'default': {
+                    'block_palette': List(COMPOUND, [BR.palette_entry(c) for c in pal]),
+                    'block_position_data': position_data,
+                }},
+            },
+            'structure_world_origin': List(INT, [Int(v) for v in lo]),
+        }
+        p = f'{prefix}.mcstructure' if len(tiles) == 1 else f'{prefix}_tile_{i}_{j}_{k}.mcstructure'
+        nbt.write(p, root, little=True)
+        written.append((p, lo, size))
+    return written, dict(issues)
+
+
+def read_mcstructure(path):
+    """{(x, y, z) relative to the structure corner: (name, states tuple)} of the
+    first layer (air and void left out), plus the root compound."""
+    root = nbt.read(path, little=True)
+    sx, sy, sz = root['size']
+    st = root['structure']
+    pal = [(e['name'], tuple(sorted(e['states'].items())))
+           for e in st['palette']['default']['block_palette']]
+    out = {}
+    for n, v in enumerate(st['block_indices'][0]):
+        if v < 0 or pal[v][0] == 'minecraft:air':
+            continue
+        out[(n // (sy * sz), (n // sz) % sy, n % sz)] = pal[v]
+    return out, root
+
+
+def write_mcpack(model: Model, path, structures):
+    """A Bedrock behaviour pack (.mcpack, a zip) holding the .mcstructure
+    files under structures/blockrender/, so `/structure load blockrender:<name>`
+    finds them once the pack is applied to a world or Realm. Its UUIDs come from
+    the build's name and its version from the files' contents, so the same
+    build always gives the same pack and a changed build a newer version."""
+    import hashlib
+    import uuid
+    import zipfile
+    files = []
+    for p, _, _ in structures:
+        with open(p, 'rb') as f:
+            files.append((f'structures/{BEDROCK_NAMESPACE}/{os.path.basename(p)}', f.read()))
+    digest = hashlib.sha256(b''.join(data for _, data in files)).hexdigest()
+    ns = uuid.uuid5(uuid.NAMESPACE_URL, 'blockrender/mcpack')
+    ver = [1, 0, int(digest[:6], 16) % 100000]
+    manifest = {
+        'format_version': 2,
+        'header': {
+            'name': f'{model.name} (blockrender structures)',
+            'description': 'Load with /structure load ' + ', '.join(
+                mcstructure_id(p) for p, _, _ in structures),
+            'uuid': str(uuid.uuid5(ns, model.name + '/header')),
+            'version': ver,
+            'min_engine_version': [1, 21, 0],
+        },
+        'modules': [{'type': 'data', 'uuid': str(uuid.uuid5(ns, model.name + '/data')),
+                     'version': ver}],
+    }
+    entries = [('manifest.json', (json.dumps(manifest, indent=2) + '\n').encode())] + files
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
+        for name, data in entries:
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            z.writestr(info, data)
+    return path
 
 
 # ====================================================================== geometry (viewer / obj)
@@ -946,7 +1090,8 @@ def read_snapshot(path):
 
 
 # ====================================================================== notes
-def placement_text(model: Model, files, structures=(), data_version=DATA_VERSION):
+def placement_text(model: Model, files, structures=(), data_version=DATA_VERSION,
+                   bedrock=(), bedrock_issues=None, mcpack=None):
     x, y, z = model.min
     X, Y, Z = model.max
     sx, sy, sz = model.size
@@ -971,6 +1116,8 @@ def placement_text(model: Model, files, structures=(), data_version=DATA_VERSION
         for p, lo, size in structures:
             lines.append(f'  {os.path.basename(p)}: corner X {lo[0]} Y {lo[1]} Z {lo[2]}, '
                          f'size {size[0]} x {size[1]} x {size[2]}')
+    if bedrock:
+        lines += bedrock_text(model, bedrock, bedrock_issues or {}, mcpack)
     if model.unmapped:
         lines += ['', 'Not exported (no Minecraft block, or an entity; the HTML viewer shows the',
                   'ones the library can draw, marked "place by hand"):']
@@ -981,16 +1128,52 @@ def placement_text(model: Model, files, structures=(), data_version=DATA_VERSION
     return '\n'.join(lines) + '\n'
 
 
+def bedrock_text(model: Model, structures, issues, mcpack=None):
+    """The Bedrock part of the placement note."""
+    x, y, z = model.min
+    ids = [mcstructure_id(p) for p, _, _ in structures]
+    lines = ['', 'Bedrock Edition (.mcstructure; also for Realms). Same axes as Java:',
+             'east = +X, south = +Z, up = +Y; the corner below is the north-west bottom corner.',
+             'Step 3 needs cheats on (world or Realm settings) and operator rights.']
+    if mcpack:
+        lines += [f'  1. Import {os.path.basename(mcpack)} (open it with Minecraft; on Windows',
+                  '     double-click it). It is a behaviour pack holding the structure file(s).']
+    else:
+        lines += ['  1. Make a behaviour pack with the .mcstructure file(s) in',
+                  f'     <pack>/structures/{BEDROCK_NAMESPACE}/ and import it.']
+    lines += ['  2. Single-player world: Edit world > Behavior Packs > activate the pack.',
+              '     Realm: Edit Realm > Behavior Packs > activate the pack (it is uploaded',
+              '     with the Realm); if the pack is not offered there, download the Realm',
+              '     world, activate the pack on it and upload it again (Replace World).',
+              '  3. Stand near the spot and run (the structure\'s corner lands on X Y Z):']
+    for sid, (p, lo, size) in zip(ids, structures):
+        lines.append(f'       /structure load {sid} {lo[0]} {lo[1]} {lo[2]}'
+                     f'      (size {size[0]} x {size[1]} x {size[2]})')
+    lines += ['     or place a structure block in Load mode, type the name above, and set',
+              '     its relative position so the structure starts at that corner.',
+              '  Structura (free tool by RavinMaddHatter, GitHub RavinMaddHatter/Structura):',
+              '     open the .mcstructure in it to get a resource pack that shows the build',
+              '     as see-through ghost blocks around an armour stand, layer by layer.',
+              '     It needs no behaviour pack and no cheats.']
+    if issues:
+        lines += ['  Placed differently in Bedrock:'] + [
+            f'    {k} (x{v})' for k, v in sorted(issues.items())]
+    lines += ['  Not in the file: chest contents, sign text and other block entity data',
+              '  except bed and banner colours and potted plants.']
+    return lines
+
+
 # ====================================================================== entry point
-FORMATS = ('litematic', 'nbt', 'html', 'obj', 'json')
+FORMATS = ('litematic', 'nbt', 'mcstructure', 'mcpack', 'html', 'obj', 'json')
 
 
 def export(world: World, path_prefix, formats=('litematic', 'nbt', 'html'), placement=None,
            name=None, author='blockrender', title=None, note='', data_version=DATA_VERSION,
            fallback=None, include_air=True, quiet=False):
-    """Write `world` as <path_prefix>.litematic / .nbt / _viewer.html / .obj and
-    <path_prefix>_placement.txt. Returns a dict with the Model, the written files
-    and the structure tiles."""
+    """Write `world` as <path_prefix>.litematic / .nbt / .mcstructure /
+    _bedrock.mcpack / _viewer.html / .obj and <path_prefix>_placement.txt.
+    Returns a dict with the Model, the written files, the structure tiles
+    (.nbt and Bedrock) and the Bedrock substitutions ({issue: count})."""
     for f in formats:
         if f not in FORMATS:
             raise ValueError(f'unknown format {f!r}; choose from {FORMATS}')
@@ -999,13 +1182,19 @@ def export(world: World, path_prefix, formats=('litematic', 'nbt', 'html'), plac
     if d:
         os.makedirs(d, exist_ok=True)
     model = Model(world, placement, fallback=fallback, name=name)
-    files, tiles = [], []
+    files, tiles, btiles, bissues, mcpack = [], [], [], {}, None
     if 'litematic' in formats:
         files.append(write_litematic(model, path_prefix + '.litematic', author=author,
                                      description=note, data_version=data_version))
     if 'nbt' in formats:
         tiles = write_structure(model, path_prefix, data_version, include_air=include_air)
         files += [t[0] for t in tiles]
+    if 'mcstructure' in formats or 'mcpack' in formats:
+        btiles, bissues = write_mcstructure(model, path_prefix, include_air=include_air)
+        files += [t[0] for t in btiles]
+    if 'mcpack' in formats:
+        mcpack = write_mcpack(model, mcstructure_prefix(path_prefix) + '_bedrock.mcpack', btiles)
+        files.append(mcpack)
     if 'html' in formats:
         files.append(write_html(model, path_prefix + '_viewer.html', title=title or name,
                                 note=note))
@@ -1016,7 +1205,7 @@ def export(world: World, path_prefix, formats=('litematic', 'nbt', 'html'), plac
         files.append(write_snapshot(model, path_prefix + '_blocks.json', data_version))
     txt = path_prefix + '_placement.txt'
     with open(txt, 'w') as f:
-        f.write(placement_text(model, files, tiles, data_version))
+        f.write(placement_text(model, files, tiles, data_version, btiles, bissues, mcpack))
     files.append(txt)
     if not quiet:
         print(f'{name}: {len(model.states)} blocks, world X {model.min[0]}..{model.max[0]} '
@@ -1028,9 +1217,14 @@ def export(world: World, path_prefix, formats=('litematic', 'nbt', 'html'), plac
             print(f'  WARNING not exported: {k} x{v}')
         for k, v in sorted(model.notes.items()):
             print(f'  note: {k} (x{v})')
+        if len(btiles) > 1:
+            print(f'  larger than 64 x 384 x 64: .mcstructure split into {len(btiles)} tiles')
+        for k, v in sorted(bissues.items()):
+            print(f'  Bedrock: {k} (x{v})')
         for f_ in files:
             print(f'  -> {f_}')
-    return {'model': model, 'files': files, 'tiles': tiles}
+    return {'model': model, 'files': files, 'tiles': tiles, 'bedrock_tiles': btiles,
+            'bedrock_issues': bissues}
 
 
 # ====================================================================== cli
@@ -1066,7 +1260,18 @@ def _triple(s):
 
 
 def info(path):
-    """Short text summary of a .litematic, .nbt or _blocks.json file."""
+    """Short text summary of a .litematic, .nbt, .mcstructure or _blocks.json file."""
+    if path.endswith('.mcstructure'):
+        blocks, root = read_mcstructure(path)
+        st = root['structure']
+        pal = st['palette']['default']['block_palette']
+        wet = sum(1 for v in st['block_indices'][1] if v >= 0)
+        head = (f'{path}: Bedrock structure v{root["format_version"]}, size {list(root["size"])}, '
+                f'origin {list(root["structure_world_origin"])}, {len(blocks)} blocks, '
+                f'{len(pal)} palette entries, {wet} waterlogged, '
+                f'{len(st["palette"]["default"]["block_position_data"])} block entities')
+        c = Counter(b[0] for b in blocks.values())
+        return head + '\n' + '\n'.join(f'  {n:5d}  {k}' for k, n in c.most_common())
     if path.endswith('.json'):
         blocks, root = read_snapshot(path)
         head = (f'{path}: block snapshot, data version {root["data_version"]}, '
@@ -1099,8 +1304,10 @@ def main(argv=None):
     ap.add_argument('--author', default='blockrender')
     ap.add_argument('--data-version', type=int, default=DATA_VERSION)
     ap.add_argument('--fallback', help='Minecraft id for unmapped blocks (default: leave out)')
-    ap.add_argument('--no-air', action='store_true', help='leave air out of the .nbt')
-    ap.add_argument('--info', metavar='FILE', help="decode a .litematic / .nbt / _blocks.json and print a summary")
+    ap.add_argument('--no-air', action='store_true',
+                    help='leave air out of the .nbt and .mcstructure (pasting keeps what is there)')
+    ap.add_argument('--info', metavar='FILE',
+                    help="decode a .litematic / .nbt / .mcstructure / _blocks.json and print a summary")
     a = ap.parse_args(argv)
     if a.info:
         print(info(a.info))

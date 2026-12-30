@@ -14,6 +14,7 @@ blockrender/   world.py     World and footprint helpers
                shapes.py    block shapes (SHAPES)
                __main__.py  scene runner: python -m blockrender <scene.py>
                export.py  states.py  nbt.py  viewer.html   (see Exports)
+               bedrock.py  bedrock_blocks.json   (Bedrock blocks, see Exports)
                style.py (style.toml loader)
                lazy.py (imports put off until first use)
 blockrender/tools/          render CLI

@@ -3536,6 +3536,7 @@ It writes, under `out/` (`--out` to change):
 | `<name>_rooms_plan.png` | a plan of the furnished ground storeys, cut at floor +2 (as ROOMS.md draws a room) |
 | `<name>_3d/<name>_viewer.html` | the layer-by-layer 3D viewer ([Exports](exports.md)) |
 | `<name>_3d/<name>.litematic`, `.nbt` | Litematica schematic and structure-block file |
+| `<name>_3d/<name>.mcstructure`, `_bedrock.mcpack` | Bedrock structure file and behaviour pack, when the sidecar's `exports` lists `mcstructure` or `mcpack` |
 | `<name>_3d/<name>_placement.txt` | the corner to paste at |
 
 Those are the standard views. `--views all` (or `views = "all"` in a
@@ -3686,7 +3687,7 @@ match), then `<stem>.mason.toml` beside the file (`x.mason.toml` for
 | `name` | `"{stem}"` | output name: `out/<name>_<view>.png`; may use `{stem}` |
 | `title` | `"{words} in Mason ({file})"` | the pictures' title; may use `{stem}`, `{file}`, `{words}` (the stem in words), and for a numbered stem (`step11b_shed_roof`) `{kind}`, `{number}`, `{what}` |
 | `views` | `"standard"` | `"standard"`, `"all"`, or a list of view names |
-| `exports` | `true` | `false` for pictures only, or a list of formats (`litematic`, `nbt`, `html`, `obj`, `json`) |
+| `exports` | `true` | `false` for pictures only, or a list of formats (`litematic`, `nbt`, `mcstructure`, `mcpack`, `html`, `obj`, `json`; [Exports](exports.md)) |
 | `placement` | origin | `{ offset = [x, y, z], rotate = 0, mirror_x = false, note = "..." }` for the schematics' world corner; `note` is written at the top of the placement note (where the frame is, say); `ground = false` leaves the site's plain grass at y -1 out of the 3D files, `box = { x = [0, 13], z = [0, 29] }` keeps only the blocks inside it and `cut = [{ x = [11, 13], y = [-1, -1], z = [27, 29] }]` none inside those (inclusive, in the file's own frame); `folder = "mini_gate_3d"` names the 3D files' folder; `changes = "mini_gate_as_built.mason.yaml"` also writes `<name>_changes.txt`, the work from that file's build (the same site and frame, the build as it stands) to this one, block by block in world coordinates: each block to take out, each to place (into air, or replacing the one shown after "was") |
 | `scale` | fitted | px per block in the isometric views |
 | `front_scale` | fitted | px per block in the front elevation |

@@ -66,7 +66,7 @@ import os
 import sys
 import time
 
-from ..export import Placement, export
+from ..export import Placement, export, mcstructure_prefix
 from .site import EARTH, GROUND
 from .labels import parent_of, theme_file, REPO
 from .load import load, settings, sources
@@ -166,15 +166,19 @@ def outputs(path, overrides, out, views=None):
     fm = formats(s)
     if fm:
         prefix = os.path.join(out, export_folder(s), s.name)
-        files = [prefix + {'litematic': '.litematic', 'nbt': '.nbt', 'html': '_viewer.html', 'obj': '.obj',
-                           'json': '_blocks.json'}[f] for f in fm] + [prefix + '_placement.txt']
+        bprefix = mcstructure_prefix(prefix)               # Bedrock names: lower case
+        files = [{'litematic': prefix + '.litematic', 'nbt': prefix + '.nbt', 'html': prefix + '_viewer.html',
+                  'obj': prefix + '.obj', 'json': prefix + '_blocks.json',
+                  'mcstructure': bprefix + '.mcstructure', 'mcpack': bprefix + '_bedrock.mcpack'}[f]
+                 for f in fm] + [prefix + '_placement.txt']
         if s.placement.get('changes'):                    # the work from the build as it stands
             files.append(prefix + '_changes.txt')
         if 'obj' in fm:                                   # the .obj's materials, written with it
             files.insert(files.index(prefix + '.obj') + 1, prefix + '.mtl')
-        if 'nbt' in fm and not os.path.exists(files[list(fm).index('nbt')]):   # a big build: in tiles,
-            files[list(fm).index('nbt'):list(fm).index('nbt') + 1] = sorted(   # kept current with the rest
-                glob.glob(glob.escape(prefix) + '_tile_*.nbt'))
+        for f, pre, ext in (('nbt', prefix, '.nbt'), ('mcstructure', bprefix, '.mcstructure')):
+            if f in fm and not os.path.exists(pre + ext):      # a big build: in tiles,
+                i = files.index(pre + ext)                      # kept current with the rest
+                files[i:i + 1] = sorted(glob.glob(glob.escape(pre) + '_tile_*' + ext))
         jobs.append(((path, '3d'), files, hashlib.sha256((base + '3d' + repr(fm)).encode()).hexdigest()))
     return s, jobs
 
