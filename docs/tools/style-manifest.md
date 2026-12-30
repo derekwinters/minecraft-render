@@ -34,9 +34,11 @@ colour palettes kept as ideas for future styles, each a Mason theme shown on
 placeholder buildings on one page) and `scenes/frosthaven/` (Frosthaven, the Norse viking timber
 village concept: the longhouse, dwelling, smithy, palisade and jetty modules,
 written in Mason with the Norse words, and the whole-village render in `village/`), plus the tiny `scenes/examples/` (generic examples rather than a
-build style; the one CI renders on every pull request). The repo's one city is
+build style; the one CI renders on every pull request). The repo's cities are
 `scenes/jarngard/` (Järngård, the walled-ward city built in the greymantle
-style: ward 1, the proposed logging ward 2 and the wards 1 to 4 site plan).
+style: ward 1, the proposed logging ward 2 and the wards 1 to 4 site plan) and
+`scenes/lothras/` (Lothras, the cloud-height city built in the highneedle
+style: the mountain site in `mountain/`, the city of needles in `lothras.py`).
 `python -m blockrender.style list` shows them all.
 
 ## Words

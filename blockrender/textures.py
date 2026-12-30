@@ -1192,6 +1192,15 @@ def white_wool():
     return done(t)
 
 
+def snow():
+    """Snow block: near white with a faint cold tint and soft drifts of shade."""
+    rng = rng_for('snow')
+    t = blobs((240, 245, 248), [(226, 233, 240), (250, 252, 253), (232, 238, 244)], rng,
+              count=10, rmin=1.0, rmax=2.4)
+    noise(t, rng, 4)
+    return done(t)
+
+
 def red_terracotta():
     rng = rng_for('red_terracotta')
     t = solid((176, 64, 48))
