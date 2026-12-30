@@ -221,6 +221,7 @@ browser. Its own files are in `docs/mason/live/`:
 | `boot.js` | A plain script: picks where Pyodide and CodeMirror come from, writes CodeMirror's import map, loads `editor.css`, then starts `editor.js`. |
 | `editor.js` | The page: the Building and Theme tabs, the example and theme pickers, the problem list (each problem also under its line, with a one-tap fix), Reset and Download, the 3D view, **Render now**, and the edits the Reference pane makes. |
 | `reference.js` | The Reference pane: which YAML key the cursor is on, what Mason's reference says about it, and the line edits behind its buttons. |
+| `designs.js` | Saved designs: My designs, Save, the unsaved marker, the working copy, files (import, export, backup, restore) and share links, all in the browser's `localStorage`. |
 | `layout.js` | The layout: three columns with a mouse; the touch layout (switcher, Split, key bar, sheet, picture-in-picture) on a touch screen. |
 | `worker.js` | The Web Worker: Pyodide, the bundle, and the calls into `live.py`. |
 | `live.py` | The Python the worker runs (packed into the bundle as `mason_live.py`): `build` (check, compile, viewer data, with an edited theme when given), `check_theme`, `as_mapping` (a word's Mason line as a one-line YAML mapping, `yaml_parts.split`), `render_png`. Buildings are always read in the YAML form (`building.mason.yaml`). |
@@ -296,7 +297,47 @@ How the page works:
   theme's are underlined in their tab; one in a bundled theme (the base
   an edited theme starts from) is listed with its file name only.
 - **Download** saves the tab shown as a file (`<example>.mason.yaml` or
-  `<theme>.theme`); nothing is kept anywhere else.
+  `<theme>.theme`).
+- **Saved designs** (`designs.js`) need no server: they live in the
+  browser's `localStorage`. localStorage rather than IndexedDB, because a
+  design is a few kB of text and the working copy has to be written as
+  the page closes, which only a synchronous store allows. Every site on
+  the same `github.io` host shares one storage, so every key starts
+  `minecraft-render:mason-live:v1:`:
+
+    | Key | Holds |
+    |---|---|
+    | `…design:<id>` | One saved design: `{v, id, name, created, changed, building, file, title, theme, themeName, themeText}`. Times are in ms; `theme` is the **Theme** picker (`""` for "As the file says"), `themeText` the Theme tab's text when edited, else `null`; `file` and `title` are the example it came from (`""` for a building of the visitor's own). |
+    | `…thumb:<id>` | `{v, src}`: a 160×120 JPEG data URL of the 3D view when it was saved (the viewer keeps its drawing buffer). Written after the design, and left out when it doesn't fit. |
+    | `…working` | The working copy, `{v, at, id, name, base, content}`, written 800 ms after each change and when the page is hidden or closed. `base` is a fingerprint of the content as last opened or saved; the design has unsaved changes when the content's fingerprint differs. |
+    | `…previous` | The unsaved work put aside when something else was opened. |
+
+    Every record carries `v` (now 1). A reader passes each record through
+    `migrate()`, where a later format adds its steps, and skips one from
+    a newer page; the `v1` in the prefix lets a later format keep its own
+    keys while it reads these. On load the page opens a share link if
+    there is one, else the working copy (with a toast offering the
+    example instead), else the first example. Opening a design, an
+    example, a file or a link while the open one has unsaved changes
+    writes them to `previous` and offers them back in a toast; Delete
+    deletes and offers Undo (the record kept in memory) rather than
+    asking first. The first save asks for persistent storage
+    (`navigator.storage.persist()`). A write that fails (the storage is
+    full, `QuotaExceededError`, or unavailable, as in some private
+    windows) says so and changes nothing else; the editor's text is never
+    touched.
+
+    A **backup** is `{format: "minecraft-render/mason-live-backup", v,
+    exported, designs: [design with thumb]}`; restoring merges: a design
+    whose id is here with the same content, or with the same name and
+    content, is skipped, and a name already taken gets ` (2)`. A **share
+    link** is the page's address with `#design=1z.<data>`: the JSON
+    `{v, n (name), b (building), f (file), t (theme), tn, tt (edited
+    theme)}`, compressed with `CompressionStream('deflate-raw')` and
+    written as base64url (`1j.` and no compression where the browser has
+    no `CompressionStream`). The fragment never reaches the server. The
+    page opens the link as an unsaved design and then takes the fragment
+    out of the address, so a reload keeps the visitor's working copy.
 - **Render now** starts a second worker the first time, loads numpy and
   Pillow into it (`pyodide.loadPackage`), and draws what
   `python -m blockrender.mason render` draws (iso from the front left, no
