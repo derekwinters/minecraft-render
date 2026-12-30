@@ -30,7 +30,8 @@ and stonemason workshops in `workshops/`), `scenes/cloudreach/` (the cloud-heigh
 concept: the mountain in `mountain/`, four city concepts in `driftholm/`,
 `highstilt/`, `tetherfall/` and `needlecrown/`, their comparison sheet, and three
 variations each of Driftholm and Needlecrown with a family sheet each, and the Needlecrown
-variations with towers on the mountain's lesser peaks with their sheet), plus the tiny `scenes/examples/` (generic examples rather than a
+variations with towers on the mountain's lesser peaks with their sheet, and Needlecrown Grand
+in `needlecrown_grand/` with its comparison sheet), plus the tiny `scenes/examples/` (generic examples rather than a
 build style; the one CI renders on every pull request). The repo's one city is
 `scenes/jarngard/` (Järngård, the walled-ward city built in the greymantle
 style: ward 1, the proposed logging ward 2 and the wards 1 to 4 site plan).

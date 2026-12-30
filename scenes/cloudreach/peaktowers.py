@@ -1,6 +1,6 @@
 """Cloudreach: shared builders for the towered Needlecrown versions.
 
-Derek asked to "try the needlecrown variations with towers on each mountain
+The user asked to "try the needlecrown variations with towers on each mountain
 peak" (USER). The needle keeps the main summit; these helpers find the
 mountain's three lesser peaks (the west shoulder, the east subpeak and the
 north shoulder, mountain/mountain.py) and grow a tower's rock foot out of

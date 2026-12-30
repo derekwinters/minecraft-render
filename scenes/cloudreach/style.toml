@@ -6,12 +6,14 @@
 # a comparison sheet; then three variations each of the two concepts picked, Driftholm and
 # Needlecrown (USER: "Driftholm and Needlecrown are cool try a few variations of those"), with a
 # family sheet each; then the Needlecrown variations with a tower on each of the mountain's lesser
-# peaks (USER: "try the needlecrown variations with towers on each mountain peak"), with a sheet.
+# peaks (USER: "try the needlecrown variations with towers on each mountain peak"), with a sheet;
+# and Needlecrown Grand, the original Needlecrown bigger with a smaller Needlecrown on each peak
+# (USER: "I wanted to see a bigger needlecrown with multiple towers. I still like that design the most").
 # y is world Y; clouds are at y 192 (USER: cloud height); the cities' lowest
 # floors sit at y 232 to 252, well above the summit (y 164); every other size is an ESTIMATE
 # (README.md). Spec: docs/tools/style-manifest.md.
 title = "Cloudreach"
-summary = "A concept for a city at cloud height, way higher than a mountain (working name): a procedural massif 208 x 208 blocks (foot y 40, snowy summit y 164) and four city concepts on it, their lowest floors at y 232 to 252 and spires up to y 309: floating isles, a deck on legs, a chained citadel and a needle grown from the summit. Then three variations each of Driftholm (Skystair, Atollmere, Rootholm) and Needlecrown (Spiralspire, Forkcrown, Halo), all with lowest floors at y 232 to 236 and tops at most y 316; and those three Needlecrown variations again with a tower on each of the mountain's lesser peaks, bridged to the city."
+summary = "A concept for a city at cloud height, way higher than a mountain (working name): a procedural massif 208 x 208 blocks (foot y 40, snowy summit y 164) and four city concepts on it, their lowest floors at y 232 to 252 and spires up to y 309: floating isles, a deck on legs, a chained citadel and a needle grown from the summit. Then three variations each of Driftholm (Skystair, Atollmere, Rootholm) and Needlecrown (Spiralspire, Forkcrown, Halo), all with lowest floors at y 232 to 236 and tops at most y 316; and those three Needlecrown variations again with a tower on each of the mountain's lesser peaks, bridged to the city; and Needlecrown Grand, the original Needlecrown bigger (five tiers, y 230 to 277, spire y 314) with a smaller Needlecrown on each lesser peak bridged at the tier levels."
 order = 40
 hero = "concepts/cloudreach_concepts_compare.png"
 
@@ -53,6 +55,16 @@ summary = "The original Needlecrown for reference beside Spiralspire, Forkcrown 
 scene = "needlecrown_peaks.py"
 outputs = [
   { glob = "out/cloudreach_needlecrown_peaks.png", caption = "Needlecrown for reference, then Spiralspire, Forkcrown and Halo with peak towers: same camera and scale, the cloud layer at y 192 as white puffs" },
+]
+
+# USER: "I wanted to see a bigger needlecrown with multiple towers."
+[[render]]
+id = "needlecrown-grand-compare"
+title = "Needlecrown and Needlecrown Grand compared"
+summary = "The original Needlecrown beside Needlecrown Grand on the same mountain, from the same camera at one scale."
+scene = "needlecrown_grand_compare.py"
+outputs = [
+  { glob = "out/cloudreach_needlecrown_grand_compare.png", caption = "Needlecrown and Needlecrown Grand side by side: same camera and scale, the cloud layer at y 192 as white puffs" },
 ]
 
 # ------------------------------------------------------------------ the mountain
@@ -238,3 +250,19 @@ outputs = [
   { glob = "out/cloudreach_halo_peaks_close.png", caption = "The halos and tower tops close up (cut at y 200)" },
 ]
 hero = "cloudreach_halo_peaks_iso.png"
+
+# ------------------------------------------------------------------ Needlecrown Grand
+# USER: "I wanted to see a bigger needlecrown with multiple towers. I still like that design the
+# most." Every size an ESTIMATE; the mountain is unchanged.
+[[module]]
+id = "needlecrown-grand"
+title = "Needlecrown Grand, a bigger Needlecrown with a needle city on every peak"
+summary = "The original Needlecrown's design, bigger: a needle of banded rock 31 across at y 138, 21 at the summit and 19 at its waist (y 196) flares in a corbelled stone brick cone into five tiers: a ring of houses at y 230 (75 across), a market tier with turrets at y 243, a cherry garden with chapels at y 255, a ring of turrets at y 266 and the keep at y 277 with turrets and its amethyst spire (top y 314). A smaller Needlecrown grows from each lesser peak: the west shoulder (tiers y 243 and 255, top y 276), the east subpeak (tiers y 230 and 243, top y 261) and the north shoulder (one tier, y 230, top y 246). Five arched bridges join their tiers to the central tier at the same height, on arcades of pillars where they cross a lower terrace and braced from the needles below."
+scene = "needlecrown_grand/needlecrown_grand.py"
+outputs = [
+  { glob = "out/cloudreach_needlecrown_grand_iso.png", caption = "From the front-left, labelled, with each peak needle's peak, tiers and top" },
+  { glob = "out/cloudreach_needlecrown_grand_iso_back.png", caption = "From the back-right: the north shoulder needle and its bridge, hidden from the front" },
+  { glob = "out/cloudreach_needlecrown_grand_front.png", caption = "Front elevation, world Y on the ruler: the five tiers and the west and east needles on their peaks" },
+  { glob = "out/cloudreach_needlecrown_grand_close.png", caption = "The central city and the peak needles' crowns close up (cut at y 200)" },
+]
+hero = "cloudreach_needlecrown_grand_iso.png"

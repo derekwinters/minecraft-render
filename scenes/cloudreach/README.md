@@ -11,7 +11,9 @@ city relate to the peak? Driftholm and Needlecrown were picked ("Driftholm
 and Needlecrown are cool try a few variations of those"), so each has three
 variations that change its layout and silhouette, not just its palette.
 Then the three Needlecrown variations were tried again "with towers on each
-mountain peak": the same cities with a tower on each lesser peak.
+mountain peak": the same cities with a tower on each lesser peak. Then, as
+the user put it, "I wanted to see a bigger needlecrown with multiple towers. I
+still like that design the most": Needlecrown Grand.
 Everything is plain Python with `blockrender`, not
 Mason, because Mason has no terrain words of that detail yet.
 
@@ -32,6 +34,9 @@ On `main` the style holds:
 - **Peak-tower versions** of the Needlecrown variations, one module each:
   `spiralspire_peaks/`, `forkcrown_peaks/`, `halo_peaks/`, on the shared
   tower foot in `peaktowers.py`, and their sheet `needlecrown_peaks.py`.
+- **Needlecrown Grand** (`needlecrown_grand/`): the original Needlecrown
+  bigger, with a smaller Needlecrown on each lesser peak, and its sheet
+  beside the original (`needlecrown_grand_compare.py`).
 
 ## The four concepts
 
@@ -100,6 +105,31 @@ peaks out of frame. The sheet is `out/cloudreach_needlecrown_peaks.png`
 Needlecrown as a reference tile. In the front elevations the north shoulder
 tower stands behind the needle. Cloud puffs never overwrite a tower or a
 needle (`clouds` fills around blocks already there).
+
+## Needlecrown Grand
+
+The original Needlecrown's design (banded rock needle, corbelled stone brick
+cone, terraces with purple glass arcades, purple-roofed houses, cherry
+garden with chapels, turrets, amethyst-capped keep), bigger, and repeated
+smaller on the mountain's three lesser peaks. One builder
+(`needle_city` in the module) makes the central city and the peak needles.
+
+| Part | Original Needlecrown | Needlecrown Grand |
+|---|---|---|
+| Needle | 29 across at y 140, 17 at the summit, 15 at the waist (y 200) | 31 across at y 138, 21 at the summit, 19 at the waist (y 196) |
+| Tiers | 3: y 232 (65 across), 246, 260 | 5: houses y 230 (75 across), market with turrets y 243, cherry garden and chapels y 255, ring of turrets y 266, keep terrace y 277 |
+| Crown | crown tower, 4 turrets, spire top y 309 | keep with 4 turrets, spire top y 314 |
+| Peak needles | none | west shoulder: tiers y 243 and 255, top y 276; east subpeak: tiers y 230 and 243, top y 261; north shoulder: tier y 230, top y 246 |
+| Bridges | none | five arched bridges, level with the tiers they join (y 230, 243, 255); arcades of pillars where they cross a lower terrace, braced from the needles below |
+
+The peak needles grow from their peaks like the central one, sheathing each
+peak's tip down to the slope; their tiers carry tiny flat-roofed houses, and
+each has a keep with turrets and an amethyst spire. The central tiers are
+spaced so the peak needles keep 13 to 26 blocks of open air for the bridges.
+The mountain is unchanged. Writes
+`out/cloudreach_needlecrown_grand_{iso,iso_back,front,close}.png` and
+`out/cloudreach_needlecrown_grand_compare.png` (tiles in
+`out/_cloudreach_needlecrown_grand_compare/`).
 
 ### Shared builders (`citykit.py`)
 
@@ -173,6 +203,8 @@ python -m blockrender scenes/cloudreach/driftholm_variations.py
 python -m blockrender scenes/cloudreach/needlecrown_variations.py
 python -m blockrender scenes/cloudreach/halo_peaks/halo_peaks.py  # and spiralspire_peaks, forkcrown_peaks
 python -m blockrender scenes/cloudreach/needlecrown_peaks.py
+python -m blockrender scenes/cloudreach/needlecrown_grand/needlecrown_grand.py
+python -m blockrender scenes/cloudreach/needlecrown_grand_compare.py
 ```
 
 or the whole style with `python -m blockrender.tools render --style cloudreach`.
