@@ -1,58 +1,117 @@
-"""Viking style kit: the role palette and the shared builders of the viking style.
+"""The Norse timber builders behind Mason's viking words (norse.py): the
+timber hall, its porch and finials, the long fire, the yard's lantern poles,
+woodpiles, drying racks and spruces, the log palisade, its gate and the
+watchtower, the plank jetty, open water and the longship.
 
-Every viking module and the village concept are built from these helpers, so
-a material change in PALETTE (or a proportion in a builder's defaults) reaches
-every render. Coordinates follow the repo rules: x across the front, y up,
-z into the build, inclusive ranges, a block at (x, y, z) fills [x, x+1].
+They work in the builders' own frame: the yard's ground blocks at y = 0
+(walking surface y = 1), a building's floor flush with the yard, water at
+y = -1 and below; norse.py moves what they build down one row into Mason's
+frame (the floor course y 0, the site's grass y -1). x runs across the
+front, z into the build, ranges are inclusive.
 
-Ground convention used by every viking scene: the ground blocks sit at y = 0
-(walking surface y = 1); a building's floor blocks replace the ground at
-y = 0, so floors are flush with the yard; water blocks sit at y = -1 (surface
-one block below the yard).
-
-All proportions are ESTIMATE (a first design concept; nothing here is measured
-from a build). The numbers are the builders' keyword defaults, named in
-UPPER_CASE below, so a scene can override any of them.
+Every block a builder puts comes from the roles in `P`: norse.py fills it
+from the file's theme for each build (roles_from), the rest from ROLES, the
+viking style's own (scenes/viking/viking.theme). All proportions are
+ESTIMATE (the viking style's first design concept, Dec 2026).
 """
 import math
 
-# ---------------------------------------------------------------- role palette
-# Every value: ESTIMATE (design choice for the concept).
-PALETTE = {
+from ..palette import PALETTE
+
+# ---------------------------------------------------------------- roles
+# Every value: ESTIMATE (the viking style's design choice). The theme's lines
+# replace the first group (roles_from); the second group is the words' own.
+ROLES = {
+    'wall': 'spruce_planks',           # theme walls: stave (vertical plank) walls
+    'footing': 'cobblestone',          # theme walls' foot: the stone sill course under every timber wall
+    'frame': 'dark_oak_log',           # theme corners: corner posts, gate posts, finial horns
+    'post': 'stripped_spruce_log',     # theme trim: posts, sill and tie beams, door frames
+    'floor': 'spruce_planks',          # theme floor
+    'roof_full': 'spruce_planks',      # theme floor: the ridge course under the cap
+    'roof_under': 'spruce_planks',     # theme floor: inner roof boarding
+    'roof': 'spruce_stairs',           # theme roof: the shingled roof skin
+    'trim': 'spruce_stairs',           # theme roof: porch and tower roofs
+    'trim_slab': 'spruce_slab',        # theme roof: the palisade walk, benches in the ship
+    'roof_band': 'dark_oak_stairs',    # theme stairs: a darker shingle band every fourth row
+    'verge': 'dark_oak_stairs',        # theme stairs: bargeboards along the gable verges
+    'roof_slab': 'dark_oak_slab',      # theme stairs: ridge cap
+    'gable': 'dark_oak_planks',        # theme stairs: gable triangles
+    'door': 'spruce_door',             # theme door
+    'hatch': 'spruce_trapdoor',        # theme door: vent hatches, oars
+    'fence': 'spruce_fence',           # theme door: fences, palisade tips, lantern poles
+    'palisade': 'spruce_log',          # theme roof: the palisade logs
+    # the words' own
     'ground': 'grass_block',
-    'yard': 'coarse_dirt',             # trodden yards round doors and hearths
     'path': 'dirt_path',
-    'gravel': 'gravel',
-    'shore': 'sand',
-    'water': 'water',
-    'footing': 'cobblestone',          # stone sill course under every timber wall
     'footing_moss': 'mossy_cobblestone',
-    'floor': 'spruce_planks',
-    'post': 'stripped_spruce_log',     # posts, tie beams, door frames
-    'frame': 'dark_oak_log',           # corner posts, gate posts, finial horns
-    'wall': 'spruce_planks',           # stave (vertical plank) walls
     'infill': 'packed_mud',            # daub panels between posts on long walls
     'infill2': 'mud_bricks',           # every other bay, so the panels read as panels
-    'gable': 'dark_oak_planks',        # gable triangles
-    'roof': 'spruce_stairs',           # shingled roof skin
-    'roof_band': 'dark_oak_stairs',    # a darker shingle band every fourth row
-    'roof_slab': 'dark_oak_slab',      # ridge cap
-    'roof_full': 'spruce_planks',
-    'verge': 'dark_oak_stairs',        # bargeboards along the gable verges
-    'roof_under': 'spruce_planks',     # inner roof boarding
-    'trim': 'spruce_stairs',           # bargeboards, porch and tower roofs
-    'trim_slab': 'spruce_slab',
-    'fence': 'spruce_fence',
-    'door': 'spruce_door',
-    'hatch': 'spruce_trapdoor',
-    'palisade': 'spruce_log',
     'accent_red': 'red_terracotta',    # carved and painted accents, used sparingly
     'accent_gold': 'gold_block',
     'banner': 'red_banner',
     'light': 'lantern',
     'fire': 'campfire',
 }
-P = PALETTE
+P = dict(ROLES)
+
+
+def _wood(block):
+    """'spruce_stairs', 'spruce_planks', 'spruce_door', 'dark_oak_log' -> 'spruce', ..., 'dark_oak'."""
+    for end in ('_stairs', '_planks', '_door', '_slab', '_log', '_trapdoor', '_fence'):
+        if block.endswith(end):
+            return block.removesuffix(end).removeprefix('stripped_')
+    return block
+
+
+def _have(block, fallback):
+    return block if block in PALETTE else fallback
+
+
+def roles_from(theme):
+    """The roles for a build in this theme: its walls, corners, trim, floor,
+    roof, stairs and door lines over ROLES (a block the palette lacks keeps
+    the viking one)."""
+    def one(key):
+        v = theme.get(key)
+        return v[0] if isinstance(v, tuple) else v
+    r = dict(ROLES)
+    walls = theme.get('walls')
+    if walls:
+        r['wall'] = walls[0] or r['wall']
+        r['footing'] = walls[1] or r['footing']
+    if one('corners'):
+        r['frame'] = one('corners')
+    if one('trim'):
+        r['post'] = one('trim')
+    floor = one('floor')
+    if floor:
+        r['floor'] = r['roof_full'] = r['roof_under'] = floor
+    roof = one('roof')
+    if roof:
+        wood = _wood(roof)
+        r['roof'] = r['trim'] = roof
+        r['trim_slab'] = _have(f'{wood}_slab', r['trim_slab'])
+        r['palisade'] = _have(f'{wood}_log', r['palisade'])
+    stairs = one('stairs')
+    if stairs:
+        wood = _wood(stairs)
+        r['verge'] = r['roof_band'] = stairs
+        r['roof_slab'] = _have(f'{wood}_slab', r['roof_slab'])
+        r['gable'] = _have(f'{wood}_planks', r['gable'])
+    door = one('door')
+    if door:
+        wood = _wood(door)
+        r['door'] = door
+        r['hatch'] = _have(f'{wood}_trapdoor', r['hatch'])
+        r['fence'] = _have(f'{wood}_fence', r['fence'])
+    return r
+
+
+def use(roles):
+    """Build with these roles from now on (norse.py, before each build)."""
+    P.clear()
+    P.update(roles)
+
 
 # ---------------------------------------------------------------- hall defaults
 HALL_WALL_TOP = 4        # ESTIMATE: top row of the long walls (floor top y=1, so walls 4 rows incl. sill)
@@ -63,22 +122,6 @@ HALL_POST_STEP = 4       # ESTIMATE: spacing of the inner roof posts and the wal
 
 def _rng(a, b):
     return range(min(a, b), max(a, b) + 1)
-
-
-_FLIP = {'+x': '-x', '-x': '+x'}
-
-
-def merge_mirrored(w, src, x0, x1):
-    """Copy the blocks of `src` into `w` mirrored left-right across the span
-    x0..x1 (x -> x0 + x1 - x), turning facings, walls and door hinges with them."""
-    for (x, y, z), b in src.items():
-        props = dict(b.props)
-        for k in ('facing', 'wall'):
-            if props.get(k) in _FLIP:
-                props[k] = _FLIP[props[k]]
-        if 'hinge' in props:
-            props['hinge'] = 'right' if props['hinge'] == 'left' else 'left'
-        w.put(x0 + x1 - x, y, z, b.name, **props)
 
 
 def ground(w, x0, x1, z0, z1, block=None):
@@ -529,6 +572,16 @@ def palisade(w, cells, inside, *, height=PAL_HEIGHT, walk_y=PAL_WALK_Y, gaps=(),
     return walk
 
 
+def buttress(w, x, z, out=-1):
+    """A raking buttress against the field side of a palisade running along x
+    at row z: a frame post two high on a footing pad, capped by a verge stair
+    whose tall back leans on the logs. `out` is the field-side step in z."""
+    w.put(x, 0, z + out, P['footing'])
+    for y in (1, 2):
+        w.put(x, y, z + out, P['frame'])
+    w.put(x, 3, z + out, P['verge'], facing='+z' if out < 0 else '-z')
+
+
 def gate(w, xc, z, *, width=4, height=4, inside_dir=1):
     """A gateway in a palisade line running along x at row z: dark oak gate
     posts, a stripped-log lintel with red-painted ends on stair corbels, a deep
@@ -652,6 +705,12 @@ def watchtower(w, x0, z0, *, size=5, deck=8, roof_h=3):
 
 
 # ---------------------------------------------------------------- jetty and longship
+def water(w, x0, x1, z0, z1, depth=3):
+    """Open water `depth` rows deep (y = -depth .. -1) over a sand bed."""
+    w.fill(x0, -depth - 1, z0, x1, -depth - 1, z1, 'sand')
+    w.fill(x0, -depth, z0, x1, -1, z1, 'water')
+
+
 def jetty(w, x0, x1, z0, z1, *, deck_y=0):
     """A plank jetty on log piles: a deck of spruce planks over x0..x1, z0..z1
     at row `deck_y`, piles every 3 down into the water, mooring posts."""

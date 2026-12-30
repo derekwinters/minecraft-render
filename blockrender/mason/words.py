@@ -55,6 +55,7 @@ from .hut import read_hand_cart, read_hut, read_log_yard, read_log_stacks, read_
 from .storage_cellar import read_cellar as read_storage_cellar, read_chest_run as read_cellar_run
 from .vault_workshop import read_bank, read_copper, read_vault as read_golem_vault, read_workshop
 from .workshop_hall import WORD_READERS as WORKSHOP_HALL_WORDS
+from .norse import REPEATED as NORSE_REPEATED, WORD_READERS as NORSE_WORDS
 from .stairs import read_ladder, read_stairs
 from .swap import read_swap
 from .theme import LOOKS, read_theme
@@ -225,6 +226,7 @@ WORDS = {                 # in the order a file is read: the look, then ground u
     'storage cellar': read_storage_cellar,
     'chest run': read_cellar_run,
     **WORKSHOP_HALL_WORDS,
+    **NORSE_WORDS,
     'keep gate': read_keep_gate,
     'beacon spire': read_beacon_spire,
     'bell spire': read_spire,
@@ -321,7 +323,7 @@ PART_OF = {word: say for words, say in {   # words that are a part of another wo
 }.items() for word in words}
 
 
-REPEATS = ('tiers', 'flight', 'tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign', 'partition', 'blocks', 'chest wall', 'chest spine', 'sorting', 'garden', 'copper chest', 'animal pen', 'chest run', 'route', 'junction', 'mound', 'ship castle', 'ship things', 'chunk vault', 'storage stacks', 'house things', 'deposit feed', 'stamp', 'hall opening', 'hall blocks')   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
+REPEATS = ('tiers', 'flight', 'tower', 'stores', 'fountain', 'lantern posts', 'trees', 'things', 'flowers', 'furniture', 'sign', 'partition', 'blocks', 'chest wall', 'chest spine', 'sorting', 'garden', 'copper chest', 'animal pen', 'chest run', 'route', 'junction', 'mound', 'ship castle', 'ship things', 'chunk vault', 'storage stacks', 'house things', 'deposit feed', 'stamp', 'hall opening', 'hall blocks', *NORSE_REPEATED)   # words said more than once, each line a set of its own ('tower 2'): a wall run's towers, a yard's stores, fountains and posts, a room's things, a wall's signs
 
 
 LINE_OF = {'against': 'at'}   # words read onto another word's line: 'against: house' is 'at: against the house'
