@@ -492,8 +492,9 @@ def state_boxes(mid, props):
         return [_edge_box(w, 2 / 16, 6 / 16, 10 / 16, 5 / 16, 11 / 16)]
     if n == 'lever':
         return [((5 / 16, 4 / 16, 5 / 16), (11 / 16, 12 / 16, 11 / 16))]
-    if n in ('campfire', 'soul_campfire'):
-        return [((0, 0, 0), (1, 7 / 16, 1))]
+    if n in ('campfire', 'soul_campfire'):            # the logs and the ember log, as drawn
+        from .shapes import campfire_parts
+        return [(lo, hi) for lo, hi, _, _ in campfire_parts(f or '-z')]
     if n in ('enchanting_table',):
         return [((0, 0, 0), (1, 12 / 16, 1))]
     if n in ('stonecutter',):
@@ -524,6 +525,28 @@ def state_boxes(mid, props):
     if n in ('water', 'lava'):
         return [((0, 0, 0), (1, 14 / 16, 1))]
     return [((0, 0, 0), (1, 1, 1))]
+
+
+def state_planes(mid, props):
+    """Upright double-sided sprite planes [(lo, hi, texture key)] of a block
+    state, for the viewer: each runs from its bottom corner `lo` to its top
+    corner `hi` across one cell, its texture alpha-tested. A campfire's fire:
+    two planes crossed in an X, as wide as the logs (blockrender/shapes.py)."""
+    n = mid.split(':', 1)[-1]
+    if n in ('campfire', 'soul_campfire'):
+        from .shapes import CAMPFIRE_FIRE_CENTRE, CAMPFIRE_FIRE_WIDTH
+        (cx, cz), d = CAMPFIRE_FIRE_CENTRE, CAMPFIRE_FIRE_WIDTH / 2 / 2 ** .5
+        return [((cx - d, 0, cz - d), (cx + d, 1, cz + d), 'fire'),
+                ((cx + d, 0, cz - d), (cx - d, 1, cz + d), 'fire')]
+    return []
+
+
+def state_box_keys(mid, props):
+    """Texture key per box of state_boxes (None = the block's own tile)."""
+    n = mid.split(':', 1)[-1]
+    if n in ('campfire', 'soul_campfire'):
+        return [None] * 4 + ['ember']
+    return None
 
 
 def hand_boxes(b, mapper=None, pos=None):
@@ -702,6 +725,21 @@ def _viewer_data(model: Model, title, note):
         tile = atlas.add(first_lib[st])
         if tile is not None:
             entries[-1]['tile'] = tile
+        keys = state_box_keys(mid, props)
+        if keys:                                        # a box with a texture of its own
+            for bx, key in zip(entries[-1]['boxes'], keys):
+                t = atlas.add_part(first_lib[st], key) if key else None
+                if t is not None:
+                    bx.append(t)
+        planes = []
+        for lo, hi, key in state_planes(mid, props):
+            pl = [round(v, 4) for v in (*lo, *hi)]
+            t = atlas.add_part(first_lib[st], key)
+            if t is not None:
+                pl.append(t)
+            planes.append(pl)
+        if planes:
+            entries[-1]['planes'] = planes
     blocks = []
     for (x, y, z), st in model.states.items():
         blocks += [x - model.min[0], y - model.min[1], z - model.min[2], idx[st]]

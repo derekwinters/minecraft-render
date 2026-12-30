@@ -197,6 +197,19 @@ Shapes: `full`, `slab`, `stairs`, `door`, `candle`, `torch`, `lantern`,
 `cracked_for(block)` look up a block's stair and cracked variants
 (`STAIRS_FOR`, `CRACKED_FOR`).
 
+The `campfire` shape (blocks `campfire` and `soul_campfire`) follows the
+game's model: two bottom logs on the ground, two upper logs crossing on top
+(`facing` `-z`/`+z` puts the upper logs across x, `+x`/`-x` across z), an
+ember log between the bottom logs, and fire on two crossed planes about a
+block high (`crossed_quads` in `shapes.py`, fixed in the world rather than a
+billboard). A campfire always burns: `lit` is ignored, and the schematics
+always write `lit=true`. Its textures are keys on the palette line: `log`
+(one sheet holding the bark, the inner face with its ember cracks and the end
+grain), `ember`, `fire` and `smoke`. `smoke=N` and `smoke_lift=H` draw N soft
+puffs over the fire (render only). The 3D viewer draws the logs, the ember
+log and the two fire planes (`state_planes` in `export.py`).
+The demo is `scenes/examples/campfire_demo.py`.
+
 A new texture is a 16 x 16 RGBA generator in `blockrender/textures.py`,
 built from the helpers there (`bricks`, `tiles`, `bordered`, `blobs`,
 `draw_mask`, `noise`). Textures are drawn procedurally; never copy Minecraft

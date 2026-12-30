@@ -630,6 +630,144 @@ def flame():
     return done(t)
 
 
+# ---------------------------------------------------------------- campfire
+# A campfire log is 4 x 4 px across and 16 px long. Its faces are cut from one
+# 16 x 16 sheet (blockrender/shapes.py s_campfire maps them):
+#   rows 0-3   the outer long side (bark, grain along the log)
+#   rows 4-7   the top (bark)
+#   rows 8-11  the inner face, toward the fire (charred, with ember cracks)
+#   rows 12-15 columns 0-3: the end grain (charred rim, pale rings); the rest bark
+CAMPFIRE_BARK = (104, 80, 48)
+CAMPFIRE_GRAIN = (66, 50, 30)
+
+
+def _campfire_bark(rng, rows=N):
+    """Lying-log bark: grain streaks running along the log (along u)."""
+    t = np.zeros((rows, N, 4), np.float32)
+    t[..., :3] = CAMPFIRE_BARK
+    t[..., 3] = 255
+    for r in range(rows):                       # broken dark grain streaks
+        if r % 2 == 0:
+            start = int(rng.integers(0, 4))
+            for c0 in range(start, N, int(rng.integers(5, 8))):
+                ln = int(rng.integers(2, 5))
+                t[r, c0:c0 + ln, :3] = CAMPFIRE_GRAIN
+    for _ in range(rows // 2):                  # a few light knots
+        r, c = int(rng.integers(0, rows)), int(rng.integers(0, N))
+        t[r, c, :3] = (134, 104, 64)
+    t[..., :3] += rng.uniform(-6, 6, (rows, N, 1))
+    return t
+
+
+def campfire_bark():
+    """Plain lying-log bark (the campfire's 'all' texture: the 3D viewer's tile)."""
+    return done(_campfire_bark(rng_for('campfire_bark')))
+
+
+def _campfire_log(soul=False):
+    name = 'campfire_log' + ('_soul' if soul else '')
+    rng = rng_for(name)
+    t = _campfire_bark(rng_for('campfire_log'))         # the same bark on both fires
+    # inner face (rows 8-11): charred toward the fire, with glowing ember cracks
+    inner = t[8:12]
+    inner[..., :3] = (46, 36, 30)
+    inner[..., :3] += rng.uniform(-6, 6, (4, N, 1))
+    hot, core = ((64, 214, 226), (190, 252, 255)) if soul else ((236, 112, 28), (255, 204, 84))
+    r = 1                                               # a zigzag crack along the log
+    for c in range(N):
+        if rng.random() < 0.35:
+            r = int(np.clip(r + rng.choice((-1, 1)), 0, 3))
+        if rng.random() < 0.8:
+            inner[r, c, :3] = hot
+            if rng.random() < 0.3:
+                inner[r, c, :3] = core
+    for _ in range(4):                                  # loose glowing flecks
+        inner[int(rng.integers(0, 4)), int(rng.integers(0, N)), :3] = hot
+    # end grain (rows 12-15, columns 0-3): charred rim round pale rings
+    end = t[12:16, 0:4]
+    end[..., :3] = (52, 40, 30)
+    end[1:3, 1:3, :3] = (168, 132, 82)
+    end[1, 1, :3] = (184, 148, 96)
+    end[2, 2, :3] = (120, 92, 56)                       # the heart of the rings
+    end[3, 1:3, :3] = (40, 120, 130) if soul else (150, 80, 30)   # warm char at the base
+    return done(t)
+
+
+def campfire_log():
+    return _campfire_log()
+
+
+def soul_campfire_log():
+    return _campfire_log(soul=True)
+
+
+def _campfire_ember(soul=False):
+    """Coals of the ember log between the bottom logs: dark coal with glowing
+    pixels."""
+    rng = rng_for('campfire_ember')
+    t = solid((40, 32, 28))
+    glowing = rng.random((N, N)) < 0.45
+    hot, core = ((40, 176, 200), (170, 250, 255)) if soul else ((226, 98, 24), (255, 190, 70))
+    t[glowing, :3] = hot
+    t[glowing & (rng.random((N, N)) < 0.35), :3] = core
+    t[..., :3] += rng.uniform(-5, 5, (N, N, 1))
+    return done(t)
+
+
+def campfire_ember():
+    return _campfire_ember()
+
+
+def soul_campfire_ember():
+    return _campfire_ember(soul=True)
+
+
+# flame tongues of the fire sheet: (centre column, height px, half width px);
+# the sheet's height in each column is the tallest tongue there
+_FIRE_TONGUES = [(3.0, 11, 3.6), (7.5, 16, 4.6), (12.5, 13, 4.0)]
+_FIRE_BASE = 4                                           # the solid bed of flame along the bottom
+_FIRE_SPARKS = [(2, 3), (0, 12), (4, 10)]               # (row, column) loose flickers
+_FIRE_HOLES = [(7, 5), (8, 10), (12, 1)]                 # (row, column) gaps where the tongues flicker
+
+
+def _fire(colours):
+    """Campfire fire sheet: several flickering tongues rising from a solid
+    base, transparent between them (alpha-tested), coloured in four bands
+    from the edge in: `colours` = (edge, outer, inner, core)."""
+    t = np.zeros((N, N, 4), np.float32)
+    yy, xx = np.mgrid[0:N, 0:N]
+    x = np.arange(N) + 0.5
+    h = np.where((x > 1) & (x < N - 1), _FIRE_BASE, 0).astype(float)
+    for c, ht, w in _FIRE_TONGUES:
+        h = np.maximum(h, ht * np.clip(1 - np.abs(x - c - .5) / w, 0, 1))
+    m = (N - 1 - yy) < np.round(h)[xx]
+    for r, c in _FIRE_SPARKS:
+        m[r, c] = True
+    for r, c in _FIRE_HOLES:
+        m[r, c] = False
+
+    def erode(a):
+        p = np.pad(a, 1, constant_values=False)
+        p[-1, :] = True                                  # the base runs on below the sheet
+        return a & p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]
+    layers = [m]
+    for _ in range(3):
+        layers.append(erode(layers[-1]))
+    for k, col in enumerate(colours):
+        band = layers[k] & ~layers[k + 1] if k < 3 else layers[3]
+        t[band, :3] = col
+    t[m, 3] = 255
+    return done(t)
+
+
+def campfire_fire():
+    return _fire(((214, 70, 16), (246, 138, 30), (255, 198, 64), (255, 240, 168)))
+
+
+def soul_campfire_fire():
+    return _fire(((20, 104, 150), (36, 176, 214), (110, 232, 242), (214, 255, 255)))
+
+
 def shroomlight():
     """Warm glowing block (window fill)."""
     rng = rng_for('shroomlight')
