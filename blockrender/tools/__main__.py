@@ -3,6 +3,8 @@
 Commands:
     render   render styles from their manifests (docs/tools/render-cli.md)
     site     write the generated Styles pages (docs/tools/site-pages.md)
+    site-live
+             write the live Mason editor's bundle and viewer data (docs/tools/site-pages.md)
     site-coverage
              fail when a render is missing from the docs site (docs/tools/render-cli.md)
     site-check
@@ -17,6 +19,7 @@ import sys
 COMMANDS = {
     'render': 'blockrender.tools.render',
     'site': 'blockrender.tools.site',
+    'site-live': 'blockrender.tools.site_live',
     'site-coverage': 'blockrender.tools.site_coverage',
     'site-check': 'blockrender.tools.site_check',
     'label-report': 'blockrender.tools.label_report',
