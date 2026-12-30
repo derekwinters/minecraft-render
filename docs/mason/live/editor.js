@@ -1,6 +1,10 @@
 // The live Mason editor (docs/mason/editor.md; specification in
 // docs/tools/site-pages.md, "The live Mason editor").
 //
+// Two tabs: the building, and the theme it is built in. The theme picker
+// loads a theme's text into the Theme tab; an edited theme is built in its
+// place (the worker writes it beside the building as <name>-live.theme).
+//
 // Type Mason; 300 ms after the typing stops a Web Worker (worker.js) runs
 // Mason's own check, underlines each mistake and lists it, and, when the
 // check passes, compiles the building and shows it in the library's 3D
@@ -54,7 +58,7 @@ async function codeMirrorEditor(parent, text, onChange) {
     import('codemirror'), import('@codemirror/language'), import('@codemirror/lint')]);
   const view = new EditorView({
     doc: text, parent,
-    extensions: [basicSetup, masonLanguage(StreamLanguage), lint.lintGutter(),
+    extensions: [basicSetup, masonLanguage(StreamLanguage), lint.lintGutter(), EditorView.lineWrapping,
                  EditorView.updateListener.of(u => { if (u.docChanged) onChange(); })],
   });
   return {
@@ -107,9 +111,11 @@ async function main() {
   const manifest = await (await fetch(CFG.base + 'manifest.json', { cache: 'no-cache' })).json();
   const url = f => new URL(f, CFG.base).href;
   const S = {                                   // what is being edited
-    file: '', form: 'lines', theme: '', title: 'building',
-    edited: 0, timer: 0, busy: false, again: false, ready: false, renderId: 0,
+    file: '', form: 'lines', theme: '', title: 'building', example: null, tab: 'building',
+    edited: 0, timer: 0, wait: 0, busy: false, again: false, ready: false, renderId: 0,
   };
+  // the Theme tab: which theme it holds, its text as loaded, and whether it was edited since
+  const T = { name: '', original: '', edited: false, loading: false, missing: false };
   const stats = window.masonLive = { builds: 0, last: null, boot: null };
 
   // the pickers
@@ -119,20 +125,78 @@ async function main() {
   manifest.themes.forEach(t => th.add(new Option(t, t)));
 
   const changed = () => { S.edited = performance.now(); schedule(DEBOUNCE_MS); };
-  const first = manifest.examples[0] || { file: '', label: 'building', text: 'box: 7 wide, 5 deep, 4 tall\n' };
-  let ed = null;
+  const themeChanged = () => {
+    if (T.loading) return;
+    T.edited = te.get() !== T.original;
+    themeLabel();
+    changed();
+  };
+  const first = manifest.examples[0] || { file: '', label: 'building', text: 'box: 7 wide, 5 deep, 4 tall\n', themes: {} };
+  let ed = null, te = null;
   if (CFG.codemirror) {
-    try { ed = await codeMirrorEditor($('ml-editor'), first.text, changed); }
-    catch (e) { console.warn('CodeMirror did not load; using a plain text box.', e); }
+    try {
+      ed = await codeMirrorEditor($('ml-editor'), first.text, changed);
+      te = await codeMirrorEditor($('ml-theme-editor'), '', themeChanged);
+    } catch (e) { console.warn('CodeMirror did not load; using a plain text box.', e); ed = null; }
   }
   if (!ed) {
+    $('ml-editor').innerHTML = $('ml-theme-editor').innerHTML = '';
     ed = textareaEditor($('ml-editor'), first.text, changed);
+    te = textareaEditor($('ml-theme-editor'), '', themeChanged);
     $('ml-plain').hidden = false;
   }
   stats.editor = ed.kind;
+  const editors = { building: ed, theme: te };
+
+  // ---- tabs
+  function showTab(tab) {
+    S.tab = tab;
+    for (const [k, id] of [['building', 'ml-tab-building'], ['theme', 'ml-tab-theme']]) {
+      $(id).setAttribute('aria-selected', String(k === tab));
+      $(id).classList.toggle('on', k === tab);
+    }
+    $('ml-editor').hidden = tab !== 'building';
+    $('ml-theme-editor').hidden = tab !== 'theme';
+    $('ml-theme-reset').hidden = tab !== 'theme' || !T.edited;
+    $('ml-download').textContent = tab === 'theme' ? 'Download .theme' : 'Download';
+    const e = editors[tab];
+    if (e.view) e.view.requestMeasure();
+  }
+  $('ml-tab-building').onclick = () => showTab('building');
+  $('ml-tab-theme').onclick = () => showTab('theme');
+  showTab('building');
+
+  // ---- the theme in the Theme tab
+  const themeText = name => (S.example && S.example.themes && S.example.themes[name]) ?? manifest.theme_texts[name];
+  function themeLabel() {
+    $('ml-theme-name').textContent = T.name + (T.edited ? ' (edited)' : '');
+    $('ml-theme-reset').hidden = S.tab !== 'theme' || !T.edited;
+  }
+  function loadTheme(name) {
+    const text = themeText(name);
+    T.name = name; T.edited = false;
+    T.original = text ?? `# The theme '${name}' is not in this page's download, so it can't be edited here.\n`;
+    T.loading = true; te.set(T.original); T.loading = false;
+    T.missing = text === undefined;
+    themeLabel();
+  }
+  $('ml-theme-reset').onclick = () => { loadTheme(T.name); S.edited = performance.now(); schedule(0); };
+
+  // ---- downloads: nothing is kept on a server; this saves the text as a file
+  $('ml-download').onclick = () => {
+    const theme = S.tab === 'theme';
+    const text = (theme ? te : ed).get();
+    const base = S.file ? S.file.split('/').pop().replace(/\.mason(\.ya?ml)?$/, '') : 'building';
+    const name = theme ? T.name + '.theme' : base + (formOf(ed.get()) === 'yaml' ? '.mason.yaml' : '.mason');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
 
   function pick(e) {
-    S.file = e.file; S.title = e.label;
+    S.example = e; S.file = e.file; S.title = e.label;
     S.form = /\.mason\.ya?ml$/.test(e.file) ? 'yaml' : 'lines';
     $('ml-form').value = 'auto';
     ed.set(e.text);
@@ -140,9 +204,17 @@ async function main() {
     schedule(0);
   }
   ex.onchange = () => pick(manifest.examples[+ex.value]);
-  th.onchange = () => { S.theme = th.value; S.edited = performance.now(); schedule(0); };
+  th.onchange = () => {
+    S.theme = th.value;
+    if (th.value) loadTheme(th.value);
+    else T.edited = false;                    // the file's own theme: loaded once it has built
+    themeLabel();
+    S.edited = performance.now(); schedule(0);
+  };
   $('ml-form').onchange = () => schedule(0);
   const formOf = text => { const f = $('ml-form').value; return f === 'auto' ? (looksYaml(text) ? 'yaml' : 'lines') : f; };
+  // what to build with: the picked theme (or the one the file names), and its edited text when edited
+  const themeArgs = () => T.edited && !T.missing ? { theme: T.name, themeText: te.get() } : { theme: S.theme, themeText: null };
 
   // the viewer, in a frame so its page and the site's keep their own styles
   const frame = $('ml-view');
@@ -170,10 +242,10 @@ async function main() {
   async function build() {
     if (S.busy) { S.again = true; return; }      // one at a time; only the newest text is built next
     S.busy = true; S.again = false;
-    const text = ed.get(), form = formOf(text), edited = S.edited;
+    const text = ed.get(), form = formOf(text), edited = S.edited, wait = S.wait;
     S.form = form;
     status('Checking…', 'busy');
-    const res = await send({ type: 'build', text, form, file: S.file, theme: S.theme, title: S.title });
+    const res = await send({ type: 'build', text, form, file: S.file, title: S.title, ...themeArgs() });
     S.busy = false;
     if (S.again) { build(); return; }               // typed meanwhile: this answer is already old
     if (!res.ok) { status('Something went wrong: ' + res.error, 'error'); return; }
@@ -184,29 +256,37 @@ async function main() {
              n + ' problems: the 3D view shows the last version that built.', 'error');
       return;
     }
+    // "As the file says": the Theme tab follows the theme the file names, until it is edited
+    const plainName = res.theme.replace(/ \(edited\)$/, '');
+    if (!S.theme && !T.edited && plainName !== T.name) loadTheme(plainName);
     res.data.atlas.url = url(manifest.atlas);
     frame.contentWindow.viewer.load(res.data);
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));   // drawn
     const total = Math.round(performance.now() - edited);
     stats.builds++;
-    stats.last = { ...res.ms, blocks: res.blocks, theme: res.theme, sinceEdit: total, waited: S.wait, form,
+    stats.last = { ...res.ms, blocks: res.blocks, theme: res.theme, sinceEdit: total, waited: wait, form,
                    ids: [...new Set(res.data.palette.map(e => e.id))].sort() };
     status(`${res.blocks} blocks, theme ${res.theme}, ${form === 'yaml' ? 'YAML form' : 'Mason lines'}. ` +
            `Checked in ${res.ms.check} ms, built in ${res.ms.compile} ms; shown ${total} ms after the last change` +
-           (S.wait ? ` (${S.wait} ms of it waiting for the typing to stop).` : '.'), 'ok');
+           (wait ? ` (${wait} ms of it waiting for the typing to stop).` : '.'), 'ok');
   }
 
   function showProblems(list) {
-    ed.problems(list);
+    ed.problems(list.filter(p => p.file === 'building'));
+    te.problems(list.filter(p => p.file === 'theme'));
+    $('ml-tab-building').classList.toggle('ml-has-problems', list.some(p => p.file === 'building'));
+    $('ml-tab-theme').classList.toggle('ml-has-problems', list.some(p => p.file === 'theme'));
     const ul = $('ml-problems');
     ul.innerHTML = '';
     $('ml-problems-head').textContent = list.length ? `Problems (${list.length})` : 'Problems: none';
     for (const p of list) {
       const li = document.createElement('li');
-      const at = document.createElement(p.line ? 'button' : 'span');
+      const where = p.file === 'theme' ? T.name + '.theme' : p.file === 'building' ? 'building' : p.file;
+      const tab = p.file === 'theme' ? 'theme' : p.file === 'building' ? 'building' : null;
+      const at = document.createElement(p.line && tab ? 'button' : 'span');
       at.className = 'ml-at';
-      at.textContent = p.line ? 'line ' + p.line : '';
-      if (p.line) at.onclick = () => ed.goTo(p.line);
+      at.textContent = where + (p.line ? ', line ' + p.line : '');
+      if (p.line && tab) at.onclick = () => { showTab(tab); editors[tab].goTo(p.line); };
       li.append(at, document.createTextNode(' ' + p.msg));
       ul.appendChild(li);
     }
@@ -216,8 +296,9 @@ async function main() {
   $('ml-convert').onclick = async () => {
     const text = ed.get(), form = formOf(text);
     const res = await send({ type: 'convert', text, form });
-    if (!res.ok || res.problems) { showProblems(res.problems || [{ line: null, msg: res.error }]); return; }
+    if (!res.ok || res.problems) { showProblems(res.problems || [{ line: null, msg: res.error, file: 'building' }]); return; }
     $('ml-form').value = 'auto';
+    showTab('building');
     ed.set(res.text);
     S.edited = performance.now();
     schedule(0);
@@ -236,7 +317,7 @@ async function main() {
       if (!r.ok) { renderSend = null; done('Could not start Python for the picture: ' + r.error); return; }
     }
     const text = ed.get();
-    const res = await renderSend({ type: 'render', text, form: formOf(text), file: S.file, theme: S.theme, title: S.title });
+    const res = await renderSend({ type: 'render', text, form: formOf(text), file: S.file, title: S.title, ...themeArgs() });
     if (id !== S.renderId) return;
     if (!res.ok) { done(res.error); return; }
     const img = $('ml-png');

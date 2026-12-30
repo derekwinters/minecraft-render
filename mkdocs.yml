@@ -144,6 +144,8 @@ extra:
     examples:
       - file: scenes/examples/mason/step07_chimney.mason
         label: "Step 7: a house with a chimney (Mason lines)"
+      - file: scenes/examples/mason/theme01_greymantle.mason
+        label: "Theme 1: a house the greymantle theme dresses"
       - file: scenes/examples/mason/step39_dormers.mason
         label: "Step 39: dormers"
       - file: scenes/examples/mason/step78_corbelled_turrets.mason

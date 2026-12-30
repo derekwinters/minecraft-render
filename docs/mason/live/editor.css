@@ -31,3 +31,14 @@
                                 border-right-color: transparent; border-radius: 50%; animation: ml-spin .8s linear infinite; }
 .ml-picture.ml-loading .ml-note { padding-left: 1.6em; }
 @keyframes ml-spin { to { transform: rotate(360deg); } }
+.ml-tabs { display: flex; align-items: flex-end; gap: .2em; font-size: .7rem; }
+.ml-tab { font: inherit; padding: .35em .9em; border: 1px solid var(--md-default-fg-color--lighter); border-bottom: 0; border-radius: 4px 4px 0 0;
+          background: var(--md-default-fg-color--lightest); color: var(--md-default-fg-color--light); cursor: pointer; }
+.ml-tab.on { background: #fff; color: #222; font-weight: 700; }
+.ml-tab.ml-has-problems::after { content: " \25CF"; color: #c62828; }
+.ml-tools { margin-left: auto; display: inline-flex; gap: .4em; padding-bottom: .2em; }
+.ml-small { font: inherit; padding: .15em .7em; border: 1px solid var(--md-default-fg-color--lighter); border-radius: 4px;
+            background: var(--md-default-bg-color); color: var(--md-default-fg-color); cursor: pointer; }
+.ml-small:hover { border-color: var(--md-accent-fg-color); }
+.ml-editor[hidden] { display: none; }
+.ml-tabs + .ml-editor, .ml-tabs ~ .ml-editor { border-top-left-radius: 0; }

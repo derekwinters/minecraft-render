@@ -219,9 +219,9 @@ browser. Its own files are in `docs/mason/live/`:
 | File | Does |
 |---|---|
 | `boot.js` | A plain script: picks where Pyodide and CodeMirror come from, writes CodeMirror's import map, loads `editor.css`, then starts `editor.js`. |
-| `editor.js` | The page: the editor, the example, form and theme pickers, the problem list, the 3D view and **Render now**. |
+| `editor.js` | The page: the Building and Theme tabs, the example, form and theme pickers, the problem list, Reset and Download, the 3D view and **Render now**. |
 | `worker.js` | The Web Worker: Pyodide, the bundle, and the calls into `live.py`. |
-| `live.py` | The Python the worker runs (packed into the bundle as `mason_live.py`): `build` (check, compile, viewer data), `convert` (Mason lines and the YAML form, either way), `render_png`. |
+| `live.py` | The Python the worker runs (packed into the bundle as `mason_live.py`): `build` (check, compile, viewer data, with an edited theme when given), `check_theme`, `convert` (Mason lines and the YAML form, either way), `render_png`. |
 | `editor.css` | The page's layout. |
 
 The page says `LIVE_BASE` where its script's folder goes; `docs/hooks.py`
@@ -231,7 +231,7 @@ runs `blockrender.tools.site_live`, which writes into `<site>/mason/live/`
 
 | File | Holds |
 |---|---|
-| `manifest.json` | The file names below, the examples (each its file, label and text) and the theme names. |
+| `manifest.json` | The file names below, the examples (each its file, label, text and its folder's own themes), the theme names, and each shared theme's text (`theme_texts`: each style's, then the library's, the first of a name kept, as Mason finds them). |
 | `blockrender-<hash>.zip` | The library's `.py` and `.theme` files (not `blockrender/tools/`), every style's `scenes/<style>/*.theme`, each example's folder's Mason and theme files, and `mason_live.py`, in the repository's layout, so Mason finds its themes as it does here. |
 | `looks-<hash>.json` | `export.viewer_looks()` less its PNG: each block's viewer colours and texture tiles, worked out with numpy and Pillow at build time. |
 | `atlas-<hash>.png` | The texture tiles. |
@@ -265,6 +265,24 @@ How the page works:
   never indented); **Convert form** rewrites the text in the other form.
 - **Theme** builds the text with its top-level `theme:` line replaced (or
   added); the text in the editor is not changed.
+- **The Theme tab** holds the theme the building is built in: the one
+  picked in **Theme**, else the one the building's `theme:` line names
+  (loaded once it has built), its text from the manifest (the example's
+  folder first). Editing it marks the tab *(edited)* and shows **Reset**,
+  which loads the text again. An edited theme is built like this: the
+  worker writes it beside the building, in the example's folder in
+  Pyodide's file system, as `<name>-live.theme`, reads it on its own
+  (`load_theme`, which stops at the theme's first mistake: only that one
+  is listed), then compiles the building with `theme: <name>-live`. The
+  house's folder is where Mason looks first, so the bundled
+  `<name>.theme` is untouched, and a `theme: seaside` line in the edited
+  theme still finds the bundled seaside. Messages say
+  `<name>.theme (edited)` for the scratch file and never list it as a
+  theme. Each problem carries its file: the building's and the edited
+  theme's are underlined in their tab; one in a bundled theme (the base
+  an edited theme starts from) is listed with its file name only.
+- **Download** saves the tab shown as a file (`<example>.mason`,
+  `.mason.yaml`, or `<theme>.theme`); nothing is kept anywhere else.
 - **Render now** starts a second worker the first time, loads numpy and
   Pillow into it (`pyodide.loadPackage`), and draws what
   `python -m blockrender.mason render` draws (iso from the front left, no

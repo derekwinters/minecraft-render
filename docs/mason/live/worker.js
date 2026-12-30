@@ -3,9 +3,12 @@
 //
 // Messages in (each with an id, answered with the same id):
 //   {type: 'init', pyodide, bundle, looks, atlas}   load Pyodide and the bundle
-//   {type: 'build', text, form, file, theme, title}  check, compile, viewer data
+//   {type: 'build', text, form, file, theme, title, themeText}
+//                                                     check, compile, viewer data;
+//                                                     themeText: the theme edited (or null)
 //   {type: 'convert', text, form}                     Mason lines <-> YAML form
-//   {type: 'render', text, form, file, theme, title} the house-style PNG (loads
+//   {type: 'render', text, form, file, theme, title, themeText}
+//                                                     the house-style PNG (loads
 //                                                     numpy and Pillow first time)
 // Messages out: {id, ok: true, ...result} or {id, ok: false, error}.
 // The page runs a second copy of this worker for 'render', so a picture that
@@ -51,7 +54,7 @@ self.onmessage = async (e) => {
     await booting;
     if (m.type === 'build') {
       const t0 = performance.now();
-      const out = JSON.parse(live.build(m.text, m.form, m.file || '', m.theme || '', m.title || 'building'));
+      const out = JSON.parse(live.build(m.text, m.form, m.file || '', m.theme || '', m.title || 'building', m.themeText ?? undefined));
       out.ms.worker = Math.round(performance.now() - t0);
       self.postMessage({ id: m.id, ok: true, ...out });
     } else if (m.type === 'convert') {
@@ -67,7 +70,7 @@ self.onmessage = async (e) => {
                         (why ? ' (' + why.pop() + ')' : '') + '.');
       }
       const tLoad = performance.now();
-      const res = live.render_png(m.text, m.form, m.file || '', m.theme || '', m.title || 'building');
+      const res = live.render_png(m.text, m.form, m.file || '', m.theme || '', m.title || 'building', m.themeText ?? undefined);
       const png = res.toJs();
       res.destroy();
       self.postMessage({ id: m.id, ok: true, png, ms: { load: Math.round(tLoad - t0), render: Math.round(performance.now() - tLoad) } },
