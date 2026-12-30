@@ -357,7 +357,7 @@ class Mapper:
         elif s == 'lantern':
             p['hanging'] = 'true' if b.get('hanging') else 'false'
         elif s == 'campfire':
-            p['lit'] = 'true' if b.get('lit', True) else 'false'
+            p['lit'] = 'true'                   # a campfire always burns (lit=False is ignored)
             p['facing'] = MC_DIR[facing or '-z']
             # Minecraft sets signal_fire over a hay bale (taller smoke column)
             below = self._n(pos, '-y')

@@ -635,7 +635,7 @@ def flame():
 # 16 x 16 sheet (blockrender/shapes.py s_campfire maps them):
 #   rows 0-3   the outer long side (bark, grain along the log)
 #   rows 4-7   the top (bark)
-#   rows 8-11  the inner face, toward the fire (scorched; lit: ember cracks)
+#   rows 8-11  the inner face, toward the fire (charred, with ember cracks)
 #   rows 12-15 columns 0-3: the end grain (charred rim, pale rings); the rest bark
 CAMPFIRE_BARK = (104, 80, 48)
 CAMPFIRE_GRAIN = (66, 50, 30)
@@ -664,79 +664,62 @@ def campfire_bark():
     return done(_campfire_bark(rng_for('campfire_bark')))
 
 
-def _campfire_log(lit, soul=False):
-    name = 'campfire_log' + ('_lit' if lit else '') + ('_soul' if soul else '')
+def _campfire_log(soul=False):
+    name = 'campfire_log' + ('_soul' if soul else '')
     rng = rng_for(name)
-    t = _campfire_bark(rng_for('campfire_log'))         # the same bark on lit and unlit logs
-    # inner face (rows 8-11): scorched toward the fire
+    t = _campfire_bark(rng_for('campfire_log'))         # the same bark on both fires
+    # inner face (rows 8-11): charred toward the fire, with glowing ember cracks
     inner = t[8:12]
-    if lit:
-        inner[..., :3] = (46, 36, 30)
-        inner[..., :3] += rng.uniform(-6, 6, (4, N, 1))
-        hot, core = ((64, 214, 226), (190, 252, 255)) if soul else ((236, 112, 28), (255, 204, 84))
-        r = 1                                           # a zigzag crack along the log
-        for c in range(N):
-            if rng.random() < 0.35:
-                r = int(np.clip(r + rng.choice((-1, 1)), 0, 3))
-            if rng.random() < 0.8:
-                inner[r, c, :3] = hot
-                if rng.random() < 0.3:
-                    inner[r, c, :3] = core
-        for _ in range(4):                              # loose glowing flecks
-            inner[int(rng.integers(0, 4)), int(rng.integers(0, N)), :3] = hot
-    else:
-        inner[..., :3] *= 0.62                          # cold soot
-        for _ in range(10):
-            inner[int(rng.integers(0, 4)), int(rng.integers(0, N)), :3] = (34, 30, 28)
+    inner[..., :3] = (46, 36, 30)
+    inner[..., :3] += rng.uniform(-6, 6, (4, N, 1))
+    hot, core = ((64, 214, 226), (190, 252, 255)) if soul else ((236, 112, 28), (255, 204, 84))
+    r = 1                                               # a zigzag crack along the log
+    for c in range(N):
+        if rng.random() < 0.35:
+            r = int(np.clip(r + rng.choice((-1, 1)), 0, 3))
+        if rng.random() < 0.8:
+            inner[r, c, :3] = hot
+            if rng.random() < 0.3:
+                inner[r, c, :3] = core
+    for _ in range(4):                                  # loose glowing flecks
+        inner[int(rng.integers(0, 4)), int(rng.integers(0, N)), :3] = hot
     # end grain (rows 12-15, columns 0-3): charred rim round pale rings
     end = t[12:16, 0:4]
     end[..., :3] = (52, 40, 30)
     end[1:3, 1:3, :3] = (168, 132, 82)
     end[1, 1, :3] = (184, 148, 96)
     end[2, 2, :3] = (120, 92, 56)                       # the heart of the rings
-    if lit:
-        end[3, 1:3, :3] = (150, 80, 30) if not soul else (40, 120, 130)   # warm char at the base
+    end[3, 1:3, :3] = (40, 120, 130) if soul else (150, 80, 30)   # warm char at the base
     return done(t)
 
 
 def campfire_log():
-    return _campfire_log(False)
+    return _campfire_log()
 
 
-def campfire_log_lit():
-    return _campfire_log(True)
+def soul_campfire_log():
+    return _campfire_log(soul=True)
 
 
-def soul_campfire_log_lit():
-    return _campfire_log(True, soul=True)
-
-
-def _campfire_ember(lit, soul=False):
+def _campfire_ember(soul=False):
     """Coals of the ember log between the bottom logs: dark coal with glowing
-    pixels when lit, grey ash and soot when not."""
+    pixels."""
     rng = rng_for('campfire_ember')
     t = solid((40, 32, 28))
     glowing = rng.random((N, N)) < 0.45
-    if lit:
-        hot, core = ((40, 176, 200), (170, 250, 255)) if soul else ((226, 98, 24), (255, 190, 70))
-        t[glowing, :3] = hot
-        t[glowing & (rng.random((N, N)) < 0.35), :3] = core
-    else:
-        t[glowing, :3] = (88, 82, 78)                   # ash
+    hot, core = ((40, 176, 200), (170, 250, 255)) if soul else ((226, 98, 24), (255, 190, 70))
+    t[glowing, :3] = hot
+    t[glowing & (rng.random((N, N)) < 0.35), :3] = core
     t[..., :3] += rng.uniform(-5, 5, (N, N, 1))
     return done(t)
 
 
 def campfire_ember():
-    return _campfire_ember(True)
-
-
-def campfire_ember_cold():
-    return _campfire_ember(False)
+    return _campfire_ember()
 
 
 def soul_campfire_ember():
-    return _campfire_ember(True, soul=True)
+    return _campfire_ember(soul=True)
 
 
 # flame tongues of the fire sheet: (centre column, height px, half width px);

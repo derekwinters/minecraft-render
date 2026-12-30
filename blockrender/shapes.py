@@ -343,6 +343,8 @@ CAMPFIRE_PARTS = [((1, 0, 0), (5, 4, 16), 'z', 'log'),        # bottom logs
                   ((0, 3, 1), (16, 7, 5), 'x', 'log'),        # upper logs
                   ((0, 3, 11), (16, 7, 15), 'x', 'log'),
                   ((5, 0, 0), (11, 1, 16), 'z', 'ember')]     # the ember log between
+CAMPFIRE_FIRE_CENTRE = (.5, .5)     # (x, z) where the two fire planes cross
+CAMPFIRE_FIRE_WIDTH = 14.4 / 16     # across each fire plane, as in the game's model
 
 
 def campfire_parts(facing='-z'):
@@ -360,10 +362,10 @@ def campfire_parts(facing='-z'):
 _LOG_ROWS = {'outer': 0, 'top': 4, 'inner': 8}
 
 
-def _campfire_log(world, pos, mat, lo, hi, ax, tex, lit_glow):
+def _campfire_log(world, pos, mat, lo, hi, ax, tex, glow):
     """One campfire log: bark along its length (outer side and top), the
-    sheet's inner rows on the faces toward the fire and underneath (lit:
-    ember cracks, glowing a little), end grain on its two ends."""
+    sheet's inner rows on the faces toward the fire and underneath (ember
+    cracks, glowing a little), end grain on its two ends."""
     o = np.array(pos, float)
     lo, hi = np.array(lo, float), np.array(hi, float)
     a = 0 if ax == 'x' else 2                     # axis index the log runs along
@@ -394,8 +396,8 @@ def _campfire_log(world, pos, mat, lo, hi, ax, tex, lit_glow):
         if on_edge and full_neighbor(world, pos, key):
             continue
         qq = Quad(o + p0, e1, e2, tex, uv, key, outline=mat.outline)
-        if part == 'inner' and lit_glow:
-            qq.emissive, qq.glow = .35, lit_glow
+        if part == 'inner':
+            qq.emissive, qq.glow = .35, glow
         q.append(qq)
     return q
 
@@ -430,33 +432,30 @@ def crossed_quads(pos, center, width, y0, y1, tex, emissive=0.0, glow=None):
 def s_campfire(world, pos, b, mat, cam):
     """Campfire, as the game's model: two bottom logs on the ground, two
     upper logs crossing on top of them (which pair is on top follows
-    `facing`), an ember log on the ground between, and (lit, the default)
-    fire on two crossed planes, the logs' inner faces and the embers
-    glowing a little. lit=False: no fire, cold logs, ash in the embers."""
-    lit = b.get('lit', True)
+    `facing`), an ember log on the ground between, and fire on two crossed
+    planes, the logs' inner faces and the embers glowing a little. A
+    campfire always burns: a `lit` property is ignored."""
     facing = b.get('facing', '-z')
-    log = mat.texture('log_lit' if lit else 'log')
+    log = mat.texture('log')
     q = []
     for lo, hi, ax, kind in campfire_parts(facing):
         if kind == 'ember':
-            q += box(world, pos, mat, b, lo, hi, tex=mat.texture('ember' if lit else 'ember_cold'),
-                     emissive=.6 if lit else 0.0)
+            q += box(world, pos, mat, b, lo, hi, tex=mat.texture('ember'), emissive=.6)
         else:
-            q += _campfire_log(world, pos, mat, lo, hi, ax, log, .35 if lit else None)
-    if lit:
-        # the fire: two crossed planes as wide as the logs, a block high, as in the game
-        q += crossed_quads(pos, (.5, .5), 14.4 / 16, 1 / 16, 17 / 16, mat.texture('fire'), 1.0,
-                           glow=mat.emissive)
-        # smoke=N (render only, not exported): N soft puffs rising over the fire;
-        # smoke_lift=H starts them H blocks higher (a fire under a chimney: the
-        # puffs leave the stack's top, not the hearth)
-        lift = float(b.get('smoke_lift', 0))
-        for k in range(int(b.get('smoke', 0))):
-            s = .6 + .1 * k
-            c = np.array(pos, float) + (.5 + .1 * np.sin(k * 1.7), 1.1 + lift + .5 * k, .5)
-            p = billboard(cam, c, s, s, mat.texture('smoke'))
-            p.translucent = True
-            q.append(p)
+            q += _campfire_log(world, pos, mat, lo, hi, ax, log, .35)
+    # the fire: two crossed planes as wide as the logs, a block high, as in the game
+    q += crossed_quads(pos, CAMPFIRE_FIRE_CENTRE, CAMPFIRE_FIRE_WIDTH, 1 / 16, 17 / 16,
+                       mat.texture('fire'), 1.0, glow=mat.emissive)
+    # smoke=N (render only, not exported): N soft puffs rising over the fire;
+    # smoke_lift=H starts them H blocks higher (a fire under a chimney: the
+    # puffs leave the stack's top, not the hearth)
+    lift = float(b.get('smoke_lift', 0))
+    for k in range(int(b.get('smoke', 0))):
+        s = .6 + .1 * k
+        c = np.array(pos, float) + (.5 + .1 * np.sin(k * 1.7), 1.1 + lift + .5 * k, .5)
+        p = billboard(cam, c, s, s, mat.texture('smoke'))
+        p.translucent = True
+        q.append(p)
     return q
 
 
