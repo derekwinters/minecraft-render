@@ -4,8 +4,8 @@ Every greymantle building below is written in Mason's YAML form, so any
 of them is a file to copy from. Each sits in `scenes/greymantle/`, and
 most were written from a Python module of the same style; the note at the
 top of each file says which, and the notes on its lines say where each
-size comes from. Most also have a `.mason` twin in the line form beside
-them, which builds the same blocks.
+size comes from. `python -m blockrender.mason to-mason <file>` prints
+any of them in the line form, which builds the same blocks.
 
 Build any of them with
 
@@ -18,8 +18,8 @@ Each card links to its module's page in the
 its 3D viewer and downloads and, for a module written in Mason, the file
 itself under *Mason source*. The steps of the language ladder, one
 feature each, are on the [Examples style](../styles/examples/index.md)
-page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), such as step 113,
-`step113_yaml.mason.yaml`.
+page, each a YAML file too (`scenes/examples/mason/*.mason.yaml`), such
+as step 113, `step113_yaml.mason.yaml`.
 
 <div class="grid cards" markdown>
 
