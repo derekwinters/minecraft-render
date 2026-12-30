@@ -156,8 +156,8 @@ extra:
         label: "Greymantle bakery"
       - file: scenes/palespire/tower_hall/tower_hall.mason.yaml
         label: "Palespire tower hall"
-      - file: scenes/viking/longhouse/longhouse.mason.yaml
-        label: "Viking longhouse"
+      - file: scenes/frosthaven/longhouse/longhouse.mason.yaml
+        label: "Frosthaven longhouse"
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/derekwinters/minecraft-render
