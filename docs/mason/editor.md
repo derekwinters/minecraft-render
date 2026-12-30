@@ -13,14 +13,22 @@ and every example is shown in it. A moment after you stop typing, Mason checks t
 the editor; when the check passes, the 3D view shows the building, with
 the camera left where you put it. **Theme** builds it in another look,
 and the **Theme** tab lets you edit that theme too; **Render now** draws
-the full house-style picture. It all runs in your
+the full house-style picture. The **Reference** beside the editor says
+what the key under the cursor means, with its choices to tap, an example
+to insert and the steps of the [Mason ladder](../styles/examples/index.md) that add it. It all runs in your
 browser (the first visit downloads Python, about 13 MB), and nothing you
 type leaves the page; see [How it works](#how-it-works).
 
 <div class="ml-app" id="ml-app">
   <div class="ml-bar">
-    <label>Example <select id="ml-example"></select></label>
-    <label>Theme <select id="ml-theme" title="Build in another theme without changing the text"><option value="">As the file says</option></select></label>
+    <label><span class="ml-lab">Example</span> <select id="ml-example"></select></label>
+    <label><span class="ml-lab">Theme</span> <select id="ml-theme" title="Build in another theme without changing the text"><option value="">As the file says</option></select></label>
+    <span class="ml-switch" role="group" aria-label="Show">
+      <button type="button" data-mode="edit">Edit</button><button type="button" data-mode="view">3D</button><button type="button" data-mode="docs">Docs</button>
+    </span>
+    <button id="ml-split" class="ml-small ml-touch-only" type="button" title="Edit and 3D side by side">Split</button>
+    <span class="ml-fill"></span>
+    <button id="ml-ref-toggle" class="ml-small" type="button" title="Show or hide the Reference">Reference</button>
     <button id="ml-render" class="md-button md-button--primary" type="button" disabled>Render now</button>
   </div>
   <div class="ml-main">
@@ -35,13 +43,26 @@ type leaves the page; see [How it works](#how-it-works).
       </div>
       <div id="ml-editor" class="ml-editor"></div>
       <div id="ml-theme-editor" class="ml-editor" hidden></div>
+      <div class="ml-keybar" role="toolbar" aria-label="Keys"></div>
       <p id="ml-plain" class="ml-note" hidden>The code editor could not be loaded, so this is a plain text box: mistakes are listed below but not underlined.</p>
       <p id="ml-problems-head" class="ml-problems-head">Problems</p>
       <ul id="ml-problems" class="ml-problems"></ul>
     </div>
     <div class="ml-right">
       <iframe id="ml-view" class="ml-view" title="3D view of the building"></iframe>
+      <button class="ml-pip-open" type="button"><span>3D · tap to open</span></button>
     </div>
+    <aside id="ml-ref" class="ml-ref" aria-label="Reference">
+      <div class="ml-ref-head">
+        <button class="ml-ref-grab" type="button" title="Open or fold the Reference" aria-label="Open or fold the Reference"></button>
+        <span class="ml-ref-name"></span>
+        <input class="ml-ref-search" type="search" list="ml-ref-words" placeholder="Look up a word" aria-label="Look up a word" autocapitalize="off" autocomplete="off">
+        <datalist id="ml-ref-words"></datalist>
+        <button class="ml-ref-pin ml-small" type="button" aria-pressed="false" title="Keep this word, wherever the cursor goes">Pin</button>
+        <button class="ml-ref-close ml-small" type="button" title="Close the Reference" aria-label="Close the Reference">✕</button>
+      </div>
+      <div class="ml-ref-body"><p class="ml-ref-empty">Loading the reference…</p></div>
+    </aside>
   </div>
   <p id="ml-status" class="ml-status" role="status" aria-live="polite">This editor needs JavaScript.</p>
   <div id="ml-picture" class="ml-picture">
@@ -50,6 +71,34 @@ type leaves the page; see [How it works](#how-it-works).
   </div>
 </div>
 <script src="LIVE_BASE/boot.js"></script>
+
+## The Reference
+
+Put the cursor on a key, such as `roof:`, and the Reference shows what
+Mason's [language reference](../tools/mason.md#words) says about it: the
+first sentences (**More** for the rest), the keys it takes in YAML, an
+example, and the steps of the ladder that add it, with their pictures.
+On a key with a set of choices (`style:` under a roof) the choices are
+buttons: tap one and the line changes and builds, as if you had typed
+it. **Insert** adds the example to the building the cursor is in, or
+**Replace my line** puts it in place of the one you have. **Pin** keeps
+the word shown wherever the cursor goes, and the search box looks up any
+word, or another name for one (`porch` is `patio`). Everything in it
+comes from Mason's own reference (`python -m blockrender.mason
+reference`), so it says only what the language reference says.
+
+## On a tablet
+
+On a touch screen the page switches to a touch layout: **Edit**, **3D**
+and **Docs** show one pane at a time and **Split** the editor and the 3D
+view together; the text and the buttons are larger, and a row of keys
+under the editor gives what an on-screen keyboard hides (indent and
+outdent, `- `, `:`, `{ }`, `[ ]`, `,`, `#`, undo, redo, and **Check
+now**). A mistake is shown under its line, and when Mason has a guess
+("Did you mean 'gable'?") a **Fix** button puts it in. The Reference is a
+sheet at the bottom: tap its handle to read it all. In
+portrait the 3D view is a small picture at the top right; tap it to see
+the building full screen.
 
 ## Editing a theme
 
