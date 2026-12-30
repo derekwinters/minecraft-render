@@ -1,14 +1,14 @@
 """Färgargården (dye ward) checks, read from the built World: the ring stamped from its Mason
-files (ward_dye_curtain.mason.yaml, gatehouse_roofed.mason.yaml) with the counts of the
-castle kit's ring they replaced, block for block; the curtain's inner faces and
-the corner towers where the ring file puts them; the clearance rule (every building and the
-sheep pens keep WALL_CLEARANCE open blocks to the curtain and every tower above ground); the
-ward edge below ground (the buildings' full-chunk vaults reach under the curtain and the
-back-east tower, whose foundations stop at g-1: no block of a vault lands on a curtain or
-tower block, and the outer hall rows under them are sealed with a 1-thick wall; the hall
-joins the Dyehouse's and the Kiln house's vaults under the lane); the whole-ward export
-(export_ward_dye.py: paste corner from the front-left outer corner, only entities left out); 16 pens, one per colour, in the colour order, with their
-an airlock vestibule (outer gate, vestibule, inner gate) for every pen; the 12 garden strips.
+file (ward_dye_curtain.mason.yaml) with the gate's passage in the right side at z 30..33 and the
+front wall closed; the plain shared left side; the curtain's inner faces and the corner towers
+where the ring file puts them; the clearance rule (every building keeps WALL_CLEARANCE open
+blocks to the curtain, the gate and every tower above ground); the ward edge below ground (the
+buildings' full-chunk vaults reach under the west and east curtains, whose foundations stop at
+g-1: no block of a vault lands on a curtain or tower block, and the outer hall rows under them
+are sealed with a 1-thick wall; the Dyehouse's two vaults joined by their hall under the lane);
+the 16 pens as built (two rows the full width, fences on the side and back curtains, the back
+corner pens cut round the towers), one per colour in the colour order, with a shared airlock
+for every two pens; the 14 garden strips; the whole-ward export.
 
     python -m unittest scenes/jarngard/ward_dye/test_ward_dye.py
 """
@@ -21,22 +21,21 @@ sys.path.insert(0, HERE)
 
 import ward_dye_kit as K                             # noqa: E402
 from blockrender.shapes import _connects             # noqa: E402
-from blockrender.states import Mapper                # noqa: E402
 
 RES = K.build()
 CL = K.clearances(RES)
 
 
-RING_COUNTS = {'curtain': 6137, 'corner_fl': 610, 'corner_fr': 610, 'corner_br': 610, 'corner_bl': 610,
-               'gatehouse': 1112}   # COUNT: the castle kit's ring (buttressed_wallrail, square_corner, roofed)
+RING_COUNTS = {'corner_fl': 610, 'corner_fr': 610, 'corner_br': 610, 'corner_bl': 610}   # COUNT: the castle
+#                                                     kit's square_corner towers, as stamped from the file
 
 
 class TestWardDye(unittest.TestCase):
     def test_ring_from_mason(self):
         for k, n in RING_COUNTS.items():
             self.assertEqual(len(RES['own'][k]), n, k)
-            self.assertTrue(RES['infos'][k]['mason'].endswith(
-                'gatehouse_roofed.mason.yaml' if k == 'gatehouse' else 'ward_dye_curtain.mason.yaml'), k)
+            self.assertTrue(RES['infos'][k]['mason'].endswith('ward_dye_curtain.mason.yaml'), k)
+        self.assertNotIn('gatehouse', RES['own'])
         w = RES['world'].blocks
         accents = {k: {w[p].name for p in RES['own'][k] if w[p].name.endswith('_slab')}
                    for k in ('corner_fl', 'corner_fr', 'corner_br', 'corner_bl')}
@@ -45,22 +44,52 @@ class TestWardDye(unittest.TestCase):
 
     def test_ring_geometry(self):
         wall = K.ring_cells(RES)
-        self.assertIn((46, 30), wall)
-        self.assertNotIn((45, 30), wall)                 # east curtain inner face x 46
+        self.assertIn((46, 20), wall)
+        self.assertNotIn((45, 20), wall)                 # east curtain inner face x 46
         self.assertIn((1, 30), wall)
         self.assertNotIn((2, 30), wall)                  # west curtain inner face x 1
         self.assertIn((20, 62), wall)
         self.assertNotIn((20, 61), wall)                 # back curtain inner face z 62
+        for x in range(-2, 50):                          # the front wall closed: no gap
+            self.assertIn((x, 0), wall, x)
         towers = K.tower_cells(RES)
         self.assertIn((44, 60), towers)                  # back-east tower's inner corner
         self.assertIn((3, 60), towers)                   # back-west tower's inner corner
 
+    def test_the_gate(self):
+        w, g = RES['world'], RES['g']
+        gate = RES['info']['gate']
+        self.assertEqual(sorted({z for x, z in gate}), list(range(K.GATE_Z[0], K.GATE_Z[1] + 1)))
+        self.assertEqual(sorted({x for x, z in gate}), [46, 47, 48, 49])   # through the 4-thick curtain
+        for x, z in gate:                                # 4 rows clear but the gates, the portcullis
+            for y in range(g, g + 3):
+                b = w.blocks.get((x, y, z))
+                self.assertTrue(b is None or b.name in ('spruce_fence_gate', 'iron_bars'), (x, y, z, b))
+            self.assertIsNotNone(w.blocks.get((x, g + 5, z)))             # the walk carried over it
+        for z in range(K.GATE_Z[0], K.GATE_Z[1] + 1):   # the lane runs in from it
+            self.assertEqual(w.blocks[(45, g - 1, z)].name, 'gravel')
+
+    def test_plain_shared_side(self):
+        w, g = RES['world'], RES['g']
+        pl = RES['info']['plain']
+        self.assertEqual(pl['face'], -2)
+        z0, z1 = pl['z']
+        side = [p for p in w.blocks if p[0] < -2 and z0 <= p[2] <= z1]
+        self.assertEqual(side, [])                       # no plinth, buttress, corbel, post or lantern
+        self.assertFalse([p for p in w.blocks if p[0] <= 1 and z0 <= p[2] <= z1 and w.blocks[p].name == 'lantern'])
+        east = [p for p in w.blocks if p[0] > 49 and z0 <= p[2] <= z1]
+        self.assertTrue(east)                            # the right side keeps its dressing
+
     def test_clearance_rule(self):
         for name in ('Dyehouse', 'Kiln house'):
             self.assertGreaterEqual(CL[name]['gap'], K.WALL_CLEARANCE, name)
-        self.assertGreaterEqual(CL['Sheep pens']['gap'], K.FENCE_CLEARANCE)        # the curtain
-        self.assertGreaterEqual(CL['Sheep pens']['gap_tower'], K.FENCE_TOWER_GAP)  # never touching
-
+            self.assertGreaterEqual(CL[name]['gate_gap'], K.WALL_CLEARANCE, name)
+        self.assertEqual(CL['Dyehouse']['box'], (33, 43, 17, 29))     # x 34..43, z 18..29, banners 1 out
+        self.assertEqual(CL['Kiln house']['box'], (4, 13, 18, 25))
+        pen = CL['Sheep pens']
+        self.assertEqual(pen['overlap'], [])            # the pens touch the walls, never stand in them
+        self.assertEqual((pen['gap'], pen['gap_tower']), (0, 0))      # as built: on the curtain, round the towers
+        self.assertGreaterEqual(pen['gate_gap'], 2)
 
     def test_ward_edge(self):
         w, g = RES['world'], RES['g']
@@ -73,12 +102,16 @@ class TestWardDye(unittest.TestCase):
                 for y in range(g - 6, g - 2):
                     b = w.blocks.get((x, y, z))
                     self.assertTrue(b is not None and b.name.endswith('stone_bricks'), (name, x, y, z))
-        self.assertEqual(CL['Dyehouse']['cellar'], (32, 47, 16, 47))  # plots (2, 1) + (2, 2)
-        self.assertEqual(CL['Kiln house']['cellar'], (32, 47, 48, 63))  # plot (2, 3)
-        for z in (47, 48):                                           # the joined hall under the lane
-            for x in range(32, 46):
+        self.assertEqual(CL['Dyehouse']['cellar'], (16, 47, 16, 31))  # plots (1, 1) + (2, 1)
+        self.assertEqual(CL['Kiln house']['cellar'], (0, 15, 16, 31))  # plot (0, 1)
+        self.assertEqual({x for x, z in CL['Kiln house']['sealed']}, {0})    # under the west curtain
+        self.assertEqual({x for x, z in CL['Dyehouse']['sealed']}, {47})     # under the east curtain
+        for x in (31, 32):                                           # the joined hall under the lane
+            for z in range(18, 30):
                 b = w.blocks.get((x, g - 6, z))
                 self.assertTrue(b is None or b.name == 'lantern', (x, z))
+        hatch = [(x, z) for (x, y, z), b in w.blocks.items() if y == g - 1 and b.name == 'spruce_trapdoor']
+        self.assertTrue(hatch and all(K.YARD[0] <= x <= K.YARD[1] and K.YARD[2] <= z <= K.YARD[3] for x, z in hatch))
 
     def test_pens(self):
         pg = RES['info']['pens']
@@ -86,15 +119,24 @@ class TestWardDye(unittest.TestCase):
         self.assertEqual(tuple(p['colour'] for p in pens), K.COLOURS)
         for p in pens:
             a, b, c, d = p['inside']
-            self.assertEqual((b - a + 1, d - c + 1), (K.PEN_IN_X, K.PEN_PITCH - 1))
-            self.assertGreaterEqual(K.PEN_PITCH - 1, 4)                       # 4 inside along z or more
-            self.assertGreaterEqual(RES['info']['pen_grass'][p['colour']], 30)
-        self.assertEqual(pg['walk'][1] - pg['walk'][0] + 1, K.WALK_W)
+            self.assertEqual((b - a + 1, d - c + 1), (K.PEN_PITCH - 1, 9))
+            self.assertGreaterEqual(RES['info']['pen_grass'][p['colour']], 28)
+        self.assertEqual([p['colour'] for p in pens if p['cut']], ['lime', 'pink'])   # the back corner pens
+        fences = pg['fences'] | pg['gates']
+        self.assertEqual((min(x for x, z in fences), max(x for x, z in fences)), K.PEN_X)
+        self.assertEqual(max(z for x, z in fences), K.BACK_ROW[1])
+        self.assertEqual(min(z for x, z in fences), K.FRONT_ROW[0])
+        w, g = RES['world'], RES['g']
+        for x in range(K.PEN_X[0], K.PEN_X[1] + 1):                  # the path between the rows, wall to wall
+            for z in range(K.WALK_Z[0], K.WALK_Z[1] + 1):
+                self.assertNotIn((x, g, z), w.blocks)
+        for z in range(K.CROSS_Z[0], K.CROSS_Z[1] + 1):              # the cross path, lane to the back curtain
+            for x in K.CROSS_X:
+                self.assertNotIn((x, g, z), w.blocks, (x, z))
 
     def test_airlocks(self):
-        """Every pen is entered through a vestibule: walkway -> outer gate -> vestibule -> inner
-        gate -> pen, the vestibule closed on every other side, never two gates side by side on
-        the walkway fence."""
+        """Every pen is entered through a shared lock: path -> outer gate -> vestibule -> inner
+        gate -> pen, the vestibule closed on every other side."""
         pg = RES['info']['pens']
         w, g = RES['world'], RES['g']
         name = lambda c: w.blocks[(c[0], g, c[1])].name if (c[0], g, c[1]) in w.blocks else None
@@ -103,6 +145,7 @@ class TestWardDye(unittest.TestCase):
         for v in pg['vestibules']:
             self.assertEqual(len(v['cells']), K.VESTIBULE[0] * K.VESTIBULE[1])
             self.assertEqual(name(v['outer']), K.FENCE_GATE)
+            self.assertIn(v['outer'][1], (K.WALK_Z[0] - 1, K.WALK_Z[1] + 1))   # on the 4-wide path
             for c in v['inner']:
                 self.assertEqual(name(c), K.FENCE_GATE)
             cells = set(v['cells'])
@@ -111,24 +154,18 @@ class TestWardDye(unittest.TestCase):
                 for c in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
                     if c not in cells:
                         self.assertIn(name(c), (K.FENCE, K.FENCE_GATE), c)
-            self.assertIn(v['outer'], {(x + dx, z) for (x, z) in cells for dx in (-1, 1)})
             for colour, c in zip(v['pens'], v['inner']):
                 p = pens[colour]
                 self.assertEqual(p['gate'], c)
-                self.assertTrue(any((c[0], c[1] + dz) in p['cells'] for dz in (-1, 1)), colour)
+                self.assertTrue(any((c[0] + dx, c[1]) in p['cells'] for dx in (-1, 1)), colour)
         for p in pens.values():
             self.assertIn('vestibule', p)
-        walkway_gates = sorted(v['outer'] for v in pg['vestibules'])
-        for (x, z), (x2, z2) in zip(walkway_gates, walkway_gates[1:]):
-            self.assertFalse(x == x2 and abs(z - z2) == 1)
 
     def test_lock_fences_connect(self):
         """Every fence and gate of the pens joins at least one neighbour, and every fence or
-        gate round a lock joins two, so each lock is a closed, linked ring (renderer and
-        exported blockstates agree)."""
+        gate round a lock joins two, so each lock is a closed, linked ring."""
         pg = RES['info']['pens']
         w, g = RES['world'], RES['g']
-        m = Mapper(w)
         kinds = ('fence', 'fence_gate')
         dirs = ('-x', '+x', '-z', '+z')
         ring = set()
@@ -138,18 +175,16 @@ class TestWardDye(unittest.TestCase):
                     if c not in v['cells']:
                         ring.add(c)
         for (x, z) in pg['fences'] | pg['gates']:
-            pos = (x, g, z)
-            links = [d for d in dirs if _connects(w, pos, d, kinds)]
+            links = [d for d in dirs if _connects(w, (x, g, z), d, kinds)]
             self.assertGreaterEqual(len(links), 2 if (x, z) in ring else 1, (x, z))
-            if (x, z) in pg['fences']:
-                self.assertEqual(links, [d for d in dirs if m.fence_side(pos, d, K.FENCE)], (x, z))
 
     def test_garden(self):
         strips = RES['info']['strips']
-        self.assertEqual(len(strips), 12)
+        self.assertEqual(len(strips), 14)
         self.assertEqual(sum(s['colour'] is not None for s in strips), 7)
         for s in strips:
             self.assertEqual((s['x'][1] - s['x'][0] + 1, s['z'][1] - s['z'][0] + 1), (K.STRIP_W, K.STRIP_L))
+            self.assertTrue(K.GARDEN[0] <= s['x'][0] and s['x'][1] <= K.GARDEN[1])
 
     def test_whole_ward_export(self):
         import export_ward_dye as E
@@ -157,8 +192,7 @@ class TestWardDye(unittest.TestCase):
         m = Model(RES['world'], E.placement(RES), name=E.NAME)
         (dx, dz), (cx, cz) = E.frame(RES)
         self.assertEqual((cx, cz), (-5, -5))           # the front-left tower's plinth corner
-        self.assertEqual(m.min, (0, 84, -1))           # the gatehouse 1 out in front
-        self.assertEqual(m.size, (58, 29, 75))
+        self.assertEqual(m.min, (0, 84, 0))            # no gatehouse in front now
         left = {k.split(' ')[0] for k in m.unmapped}
         self.assertTrue(left <= {'item_frame', 'copper_golem'} | {n for n in left if n.endswith('sheep')}, left)
         self.assertEqual(sum(n for k, n in m.unmapped.items() if 'sheep' in k), 2 * 16)

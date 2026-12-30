@@ -219,7 +219,7 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
     [![Gatehouse](../styles/greymantle/gatehouse/gatehouse_spec_iso.png){ loading=lazy .no-lightbox }](../styles/greymantle/gatehouse/index.md)
 
-    Twin towers either side of a passage framed by a diorite arch, a portcullis behind it, the railed top over the body and both towers. The module itself, written in Mason; its plain-arch form is `gatehouse_plain_arch.mason.yaml`, and the dye ward's roofed gatehouse, machicolated under a low hipped roof, is `gatehouse_roofed.mason.yaml`.
+    Twin towers either side of a passage framed by a diorite arch, a portcullis behind it, the railed top over the body and both towers. The module itself, written in Mason; its plain-arch form is `gatehouse_plain_arch.mason.yaml`, and the roofed gatehouse laid out for the dye ward (which now has a wall gate), machicolated under a low hipped roof, is `gatehouse_roofed.mason.yaml`.
 
     `scenes/greymantle/gatehouse.mason.yaml`
 
@@ -267,7 +267,7 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
     [![Dyehouse](../styles/greymantle/dyehouse/dyehouse_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/dyehouse/index.md)
 
-    The dye ward's workshop: a dye room, a textile room and a loft of single chests under a flush gable hung with the 16 banners, over two standard chunk vaults joined by their hall, eight deposit barrels feeding them. The module itself, written in Mason.
+    The dye ward's workshop: a dye room, a textile room and a loft of single chests under a flush gable hung with the 16 banners, over two standard chunk vaults side by side, joined by their hall, eight deposit barrels feeding them. The module itself, written in Mason.
 
     `scenes/greymantle/dyehouse/dyehouse.mason.yaml`
 
@@ -275,7 +275,7 @@ page; the newer steps are in YAML too (`scenes/examples/mason/*.mason.yaml`), su
 
     [![Kiln house](../styles/greymantle/kiln-house/kiln_house_iso_front.png){ loading=lazy .no-lightbox }](../styles/greymantle/kiln-house/index.md)
 
-    The dye ward's kiln on its corner plot: two furnaces under a brick chimney, barrel stacks and four deposit barrels feeding the standard chunk vault under the whole plot. The module itself, written in Mason.
+    The dye ward's kiln on the middle row's west plot: two furnaces under a brick chimney, barrel stacks and four deposit barrels feeding the standard chunk vault under the whole plot. The module itself, written in Mason.
 
     `scenes/greymantle/kiln_house/kiln_house.mason.yaml`
 

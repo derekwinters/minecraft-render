@@ -152,23 +152,28 @@ Ward 1's ward file is unchanged. Details, sources and the open points are in
 
 ## Färgargården: the dye ward
 
-`ward_dye/` (Dec 2026) plans a 3 x 4 plot ward for everything made with dye.
-Its place in Järngård and its ward number are not chosen yet (USER), so it is drawn in its own frame. The front row is a dye garden of 2 x 8 strips;
-the west two columns behind it hold 16 sheep pens, one per colour, either side of a
-4-wide walkway; the east column holds the greymantle **Dyehouse** (one plot, 10 x 12: dye room,
-textile room, a loft of carpets, beds and banners, over two standard chunk vaults with one
-column of dye, wool and concrete per colour; the second vault lies under the next plot,
-which stays free above ground) and, in the back-east corner, the **Kiln house**
-(furnaces for glass, terracotta, glazed terracotta and green dye over one standard vault).
-Every cellar is its plot's full chunk (USER rule): the vaults run under the curtain and the
-corner tower, whose foundations stop one row below grade, and their outer hall rows there
-are sealed. Every building and the pens keep 2 open blocks to the curtain and the
-corner towers above ground (USER rule), and the pens' fences 2 off the curtain, clear of the towers; the pens are 9 x 4 inside, entered through an airlock
-(outer gate, vestibule, inner gate) shared by each two neighbouring pens. The whole ward
-exports as one build (`ward_dye/export_ward_dye.py`: `.litematic`, structure-block tiles, a
-3D viewer and a placement note), 58 x 29 x 75 and 21,076 blocks, pasted at X 0, Y 84, Z -1
-from the ward's front-left (north-west) outer corner until a site is chosen. Details, sources and
-the open points are in `ward_dye/README.md`.
+`ward_dye/` (Dec 2026) plans a 3 x 4 plot ward for everything made with dye, the first
+ward added to Järngård (USER), its left wall shared with ward 1 (to be taken down later, so
+drawn plain). Which side of ward 1 it joins is not confirmed, so it is drawn in its own
+frame; `ward_dye/README.md` gives the world coordinates for both sides and notes where the
+layout plans are a mirror of the in-game view. Layout v5 (USER, as built): a dye garden of
+2 x 8 strips across the front row; a middle row with the greymantle **Kiln house** (furnaces
+for glass, terracotta, glazed terracotta and green dye over one standard vault) on the west
+plot, an open grass yard in the middle and the **Dyehouse** (one plot, 10 x 12: dye room,
+textile room, a loft of carpets, beds and banners, over two standard chunk vaults side by
+side under the yard and its own plot, one column of dye, wool and concrete per colour) on
+the east plot; and 16 sheep pens across the back two rows, two rows the full width with a
+4-wide path between them and a 2-wide cross path, entered through airlocks (outer gate,
+vestibule, inner gate) shared by each two neighbouring pens. The gate is a wall gate in the
+right (x 48) curtain at z 30..33, on the lane between the middle row and the pens (USER);
+the front wall is closed. Every cellar is its plot's full chunk (USER rule): the vaults run
+under the side curtains, whose foundations stop one row below grade, and their outer hall
+rows there are sealed. Every building keeps 2 open blocks to the curtain, the gate and the
+corner towers above ground (USER rule); the pen fences touch the curtain, as built. The whole
+ward exports as one build (`ward_dye/export_ward_dye.py`: `.litematic`, structure-block
+tiles, a 3D viewer and a placement note), 58 x 25 x 74 and 19,966 blocks, pasted at X 0,
+Y 84, Z 0 from the ward's front-left outer corner until a site is chosen. Details, sources
+and the open points are in `ward_dye/README.md`.
 
 ## Standard chunk vault
 

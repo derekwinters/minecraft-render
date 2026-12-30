@@ -1,33 +1,39 @@
 """Färgargården, the dye ward (PROPOSAL): the builders for ward_dye_scene.py and test_ward_dye.py.
 
 A 3 x 4 plot ward for everything made with dye (USER, Dec 2026: wool, banners, carpets,
-beds, stained glass, terracotta): a dye garden across the front row, 16 small sheep pens
-on the west two columns, the Dyehouse on one plot of the east column (its cellar
-under the free yard behind) and the Kiln house
-on the back-east corner plot. Its place in Järngård is not chosen (USER), and no ward number is assigned yet, so it is drawn in its own design frame.
+beds, stained glass, terracotta), the first ward added to Järngård (USER). Layout v5 (USER):
+the dye garden across the front row, the middle row with the Kiln house on plot (0, 1), an
+open yard on plot (1, 1) and the Dyehouse on plot (2, 1) (its two vaults under (1, 1) and
+(2, 1)), and the 16 sheep pens across the back two rows as built in game: two rows the full
+width, a 4-wide path between them wall to wall and a 2-wide cross path through the middle.
+The ward gate is a wall gate in the right (x 48) side, centred on z 32, at the lane between
+the middle row and the pens (USER). Its place in Järngård is not chosen (USER), and no ward
+number is assigned yet, so it is drawn in its own design frame.
 
-Frame: x 0..47 across the front (+x = east), y up (walking level g = 9 = world Y 93, as
-ward 1), z 0..63 into the ward (+z = south, the gate faces north). The curtain, its corner
-towers and the gatehouse are the ring this proposal was laid out against (ward 1's earlier
-stone-rail wall, the plain corner towers in two colourways and the roofed gatehouse), written
-in Mason: ward_dye_curtain.mason.yaml (the curtain and its four towers) and the style's
-gatehouse_roofed.mason.yaml, stamped by the castle kit's Ward on ward 1's ward file (RING_FILE,
-GATE_FILE): the curtain is 4 thick centred on the outer plot seams (x -2..1 and 46..49, z -2..1
-and 62..65), the 8 x 8 corner towers are centred on the corner seam points (x -4..3 / 44..51,
-z -4..3 / 60..67) and the gatehouse stands on the front wall, centred on plot (1, 0) (x 24).
-The geometry tests read these from the built World, not from these notes.
+Frame: x 0..47 across the front, y up (walking level g = 9 = world Y 93, as ward 1), z 0..63
+into the ward. How the frame meets the world (which side of ward 1, where north is) is not
+confirmed: see the README. The curtain and its corner towers are the ring this proposal was
+laid out against (ward 1's earlier stone-rail wall and the plain corner towers in two
+colourways), written in Mason (ward_dye_curtain.mason.yaml, with the gate's passage) and
+stamped by the castle kit's Ward on ward 1's ward file (RING_FILE): the curtain is 4 thick
+centred on the outer plot seams (x -2..1 and 46..49, z -2..1 and 62..65) and the 8 x 8 corner
+towers are centred on the corner seam points (x -4..3 / 44..51, z -4..3 / 60..67). The left
+(x 0) side is the wall shared with ward 1, to be taken down later (USER): it is drawn plain
+(plain_side) and nothing in the ward depends on it. The geometry tests read these from the
+built World, not from these notes.
 
 The clearance rule (USER): buildings keep open space round them, even in a corner, and
-never touch the curtain or the corner towers. Every building keeps WALL_CLEARANCE open
-blocks to the curtain's inner face and to every tower above ground; the sheep pens follow
-the same rule. Below ground the cellar rule (USER) wins: a building's cellar is the full
-chunk(s) of its plot, fitted with the standard vault, so the east column's vaults reach under
-the inner half of the curtain and, on plot (2, 3), under the back-east tower. Those
-foundations go only one row down (g-1, on the vaults' ceiling slab); the vaults leave that
-row to them and seal the outer hall rows under them with a 1-thick wall (ward edge).
+never touch the curtain, the gate or the corner towers: every building keeps WALL_CLEARANCE
+open blocks to them above ground. The sheep pens are as built (USER): their fences touch both
+side curtains and the back curtain, and the two back corner pens are cut round the towers.
+Below ground the cellar rule (USER) wins: a building's cellar is the full chunk(s) of its plot,
+fitted with the standard vault, so the Kiln house's vault reaches under the west curtain and
+the Dyehouse's under the east curtain. Those foundations go only one row down (g-1, on the
+vaults' ceiling slab); the vaults leave that row to them and seal the outer hall rows under
+them with a 1-thick wall (the ward's edge).
 
-Source tags: USER (the player), PLAN (the agreed plan v3), FILE / CODE (ward 1's data and
-kits), COUNT (derived), ESTIMATE (a proposal made here).
+Source tags: USER (the player), PLAN (the agreed plans, v5 the latest), FILE / CODE (ward 1's
+data and kits), COUNT (derived), ESTIMATE (a proposal made here).
 """
 import copy
 import os
@@ -58,11 +64,13 @@ CURTAIN_VARIANT = 'buttressed_wallrail'   # FILE: the ward 1 ring this proposal 
 RING_FILE = os.path.join(HERE, 'ward_dye_curtain.mason.yaml')   # FILE: that ring's curtain and corner
                             # towers in Mason (the front right and back left towers dark, the others light)
 RING_AT = (-16, -16)        # FILE: that file's site corner in the ward's design frame
-GATE_FILE = os.path.join(CASTLE, 'gatehouse_roofed.mason.yaml')   # FILE: the roofed gatehouse in Mason
-GATE_AT = (16, -8)          # FILE: its site's corner (the gate plot's columns) in the design frame
-GATE_PLOT = (1, 0)          # PLAN: the gatehouse centred on the front wall (x 24)
+GATE_SIDE = 'right'         # USER: the gate in the x 48 side, not the front wall
+GATE_Z = (30, 33)           # USER: centred on z 32, on the lane z 30..33 (COUNT: the passage's 4 columns)
+GATE_FORM = 'wall gate'     # ESTIMATE: the mini gate's form B2 (a 4 x 4 arched passage, nothing built
+#                             up): a gatehouse would stand 3 into the ward, onto the pens and the Dyehouse
+SHARED_SIDE = 'left'        # USER: the x 0 side is shared with ward 1, to be taken down later: plain
 WALL_CLEARANCE = 2          # ESTIMATE (USER rule): open blocks between a building and
-#                             the curtain's inner face or a tower
+#                             the curtain's inner face, the gate or a tower
 DY = None                   # set in build(): world Y 93 -> design g (9)
 COLOURS = ('white', 'light_gray', 'gray', 'black', 'brown', 'red', 'orange', 'yellow',
            'lime', 'green', 'cyan', 'light_blue', 'blue', 'purple', 'magenta', 'pink')   # USER: one order everywhere
@@ -70,93 +78,88 @@ GROUND = 93                 # USER (Järngård): the modules' walking level, wor
 
 # ---------------------------------------------------------------- front row j 0: the dye garden (PLAN)
 GARDEN = (2, 45, 2, 13)     # PLAN: plots (0..2, 0) merged, usable x 2..45, z 2..13
-GATE_PATH_X = (22, 25)      # PLAN: 4-wide path from the gate through the garden to the lane
 STRIP_W, STRIP_L = 2, 8     # USER: 2 x 8 strips
-STRIP_Z = (5, 12)           # ESTIMATE: z 5..12 (the plan's z 4..11 moved 1 back: the gatehouse's
-#                             inner face stands at z 4 for x 17..30, and two strips sit in front of it)
-SLOTS_X = (3, 6, 9, 12, 15, 18, 27, 30, 33, 36, 39, 42)   # PLAN: strip x0, west then east of the path
+STRIP_Z = (5, 12)           # ESTIMATE: z 5..12, as before (grass in front, the composters behind)
+STRIP_PITCH = 3             # PLAN (v5): a strip and a 1-wide walk
+SLOTS_X = tuple(range(3, 43, STRIP_PITCH))   # COUNT: 14 strips across the full width, x 3..43 (no
+#                             gate path now): the 7 regrowing ones, then 7 spare
 REGROW = (('Rose bush', 'red', 'rose_bush'), ('Beetroot', 'red', 'beetroots'),
           ('Sunflower', 'yellow', 'sunflower'), ('Peony', 'pink', 'peony'),
           ('Lilac', 'magenta', 'lilac'), ('Cactus', 'green', 'cactus'),
-          ('Cocoa on jungle logs', 'brown', 'cocoa'))       # PLAN: 7 regrowing strips, then 5 spare
-COMPOSTERS = (27, 43, 13)   # PLAN: composters on the garden's back edge, east of the path
-LIGHT_POSTS = ((14, 13), (31, 13))   # ESTIMATE: two lanterns on posts at the garden's back edge
+          ('Cocoa on jungle logs', 'brown', 'cocoa'))       # PLAN: 7 regrowing strips, then the spares
+COMPOSTERS = (27, 43, 13)   # PLAN: composters on the garden's back edge, behind the spare strips
+LIGHT_POSTS = ((14, 13), (24, 13))   # ESTIMATE: two lanterns on posts at the garden's back edge
 
-# ---------------------------------------------------------------- sheep pens: plots (0..1, 1..3) (PLAN)
-PEN_AREA = (2, 29, 18, 61)  # PLAN: usable x 2..29, z 18..61 (28 x 44)
-FENCE_CLEARANCE = 2         # ESTIMATE: fences stay 2 open blocks off the curtain (the 2-block
-#                             rule is for buildings; fences only have to stay off the wall)
-FENCE_TOWER_GAP = 1         # USER: the last west pen's back corner (x 4, z 58) is 1 open block
-#                             (diagonally) from the back-west tower's corner (3, 60): enough, so
-#                             the pen is not cut
-PEN_X = (4, 29)             # COUNT: west back fence x 4 (2 clear of the west curtain's inner face
-#                             x 1), east back fence x 29 (the usable edge, on the lane)
-PEN_Z = (18, 58)            # COUNT: front fence z 18 on the lane's edge (no entrance apron: the
-#                             4-wide lane z 14..17 in front serves), back fence z 58 (3 clear of
-#                             the back curtain z 62; z 59..61 left as a grass strip)
-WALK_W = 4                  # USER: 4-wide walkway down the middle
-PEN_IN_X = 9                # COUNT: (26 - 4 fences - 4 walkway) / 2 = 9 inside across
-PEN_PITCH = 5               # COUNT: fences every 5, 4 inside along z: 8 pens from z 18 to z 58
+# ---------------------------------------------------------------- sheep pens: the back two rows (USER, as built)
+PEN_AREA = (2, 45, 34, 61)  # PLAN: the back two plot rows inside the curtain, x 2..45, z 34..61
+PEN_X = (2, 45)             # USER: the end fences on x 2 and x 45, touching the side curtains' inner faces
+FRONT_ROW = (36, 46)        # USER: the front row's fences z 36 (far) .. 46 (on the path)
+WALK_Z = (47, 50)           # USER: the 4-wide path between the rows, wall to wall
+BACK_ROW = (51, 61)         # USER: the back row's fences z 51 (on the path) .. 61, on the back curtain
+GROUPS = ((2, 7, 12, 17, 22), (25, 30, 35, 40, 45))   # COUNT: the fences of the 2 groups of 4 pens a row
+#                             (4 inside along x, PEN_PITCH 5), the cross path between them
+PEN_PITCH = 5               # USER: 4 inside along the row
+CROSS_X = (23, 24)          # USER: the 2-wide cross path through both rows
+CROSS_Z = (34, 61)          # USER: from the lane (z 30..33) to the back curtain
 PENS_PER_ROW = 8            # USER: 16 colours, two rows of 8
 # The double gate is an airlock (USER): each pair of pens shares a lock-style entrance, so one
 # gate can be closed before the next is opened and no sheep follows you out. One vestibule is shared
-# by two neighbouring pens: on the fence between them, at the walkway, 1 wide x 2 deep inside
-# (ESTIMATE), with ONE outer gate on the walkway fence and an inner gate into each of the two pens.
-# The lock is a closed fence ring: its side fences run one past its inner end to meet the divider
-# fence in a corner, so every fence and gate joins a neighbour (no diagonal gap a sheep could slip
-# through). It costs each pen 3 cells (its inner gate and two fences beside it).
-VESTIBULE = (1, 2)          # ESTIMATE: inside, wide (along z) x deep (along x, into the row)
+# by two neighbouring pens: on the divider fence between them, at the path, 1 wide x 2 deep inside
+# (USER, as built), with ONE outer gate on the path fence and an inner gate into each of the two
+# pens. The lock is a closed fence ring: its side fences run one past its inner end to meet the
+# divider fence in a corner, so every fence and gate joins a neighbour (no diagonal gap a sheep could
+# slip through). It costs each pen 3 cells (its inner gate and two fences beside it).
+VESTIBULE = (1, 2)          # USER: inside, wide (along x) x deep (along z, into the row)
 FENCE = 'spruce_fence'
 FENCE_GATE = 'spruce_fence_gate'
 PEN_SHEEP = 2               # ESTIMATE: sheep drawn per pen (USER: 2 to 8 per colour)
-PEN_LAMPS_EVERY = 2         # ESTIMATE: a lantern on the walkway fence post of every 2nd divider
-#                             (the dividers without a vestibule)
 
-# ---------------------------------------------------------------- buildings on the east column (PLAN, cleared)
-DYEHOUSE_AT = (34, 18)                   # PLAN: x 34, z 18 (plot (2, 1); its vaults fill (2, 1) + (2, 2))
-KILN_AT = (34, 50)                       # PLAN: x 34, z 50 (plot (2, 3))
+# ---------------------------------------------------------------- the middle row (PLAN v5, cleared)
+KILN_AT = (4, 18)           # PLAN (v5): x 4..13, z 18..25 on plot (0, 1), 2 clear of the west curtain
+YARD = (18, 29, 18, 29)     # PLAN (v5): plot (1, 1), an open grass yard over the Dyehouse's second vault
+DYEHOUSE_AT = (34, 18)      # PLAN (v5): x 34..43, z 18..29 on plot (2, 1); its vaults fill (1, 1) + (2, 1);
+#                             2 clear of the east curtain and of the gate (x 46, z 30..33)
+MIDDLE_PLOTS = ((2, 13), (18, 29), (34, 45))   # COUNT: the three plots' x inside their lanes, z 18..29
 
 
-def pen_geometry():
+def pen_geometry(towers=frozenset()):
     """Fences, airlock vestibules, gates and pens of the two rows (ward design x, z).
 
-    Each pen: colour, rect (its fence rectangle before any cut), cells (the grass inside),
-    gate (its inner gate), vestibule (index into vestibules). Each vestibule: cells, outer
-    (the gate on the walkway fence), inner (the two inner gates), pens."""
-    x0, x1 = PEN_X
-    wf = x0 + 1 + PEN_IN_X                    # west row's walkway fence (x 14)
-    walk = (wf + 1, wf + WALK_W)              # walkway x 15..18
-    ef = walk[1] + 1                          # east row's walkway fence (x 19)
-    assert ef + PEN_IN_X + 1 == x1, (ef, x1)
-    z_f = [PEN_Z[0] + PEN_PITCH * n for n in range(PENS_PER_ROW + 1)]
-    assert z_f[-1] == PEN_Z[1], z_f
+    `towers`: the corner towers' (x, z) cells at the walking level, which the back corner pens
+    are cut round (the tower stands in for the fence there). Each pen: colour, rect (its fence
+    rectangle before any cut), cells (the grass inside), gate (its inner gate), vestibule (index
+    into vestibules), cut (cells lost to a tower). Each vestibule: cells, outer (the gate on
+    the path fence), inner (the two inner gates), pens, row."""
     rows, vests, fences, gates = [], [], set(), set()
-    for r, (near, far, cols) in enumerate(((wf, x0, COLOURS[:8]), (ef, x1, COLOURS[8:]))):
+    colour = iter(COLOURS)
+    for r, (near, far) in enumerate(((FRONT_ROW[1], FRONT_ROW[0]), (BACK_ROW[0], BACK_ROW[1]))):
         lo, hi = min(near, far), max(near, far)
-        s = -1 if near > far else 1           # into the row from the walkway
+        s = -1 if near > far else 1           # into the row from the path
         pens = []
-        for n in range(PENS_PER_ROW):
-            za, zb = z_f[n], z_f[n + 1]
-            cells = {(x, z) for x in range(lo + 1, hi) for z in range(za + 1, zb)}
-            pens.append(dict(colour=cols[n], rect=(lo, hi, za, zb), cells=cells))
-        for n in range(1, PENS_PER_ROW, 2):   # a vestibule on every 2nd divider
-            zf = z_f[n]
-            vc = [(near + s * k, zf) for k in range(1, VESTIBULE[1] + 1)]
-            inner = [(near + s, zf - 1), (near + s, zf + 1)]
-            # the lock's side fences, out to one past its end so they meet the divider
-            # fence in a corner (no diagonal gap): x near+2s .. near+(deep+1)s on z = zf -/+ 1
-            side = [(near + s * k, zf + d) for k in range(2, VESTIBULE[1] + 2) for d in (-1, 1)]
-            for pn, cell in ((n - 1, inner[0]), (n, inner[1])):
-                p = pens[pn]
-                p['cells'] -= set(inner) | set(side)
-                p['gate'] = cell
-                p['vestibule'] = len(vests)
-            vests.append(dict(cells=vc, outer=(near, zf), inner=inner, pens=(cols[n - 1], cols[n]),
-                              row=r))
-        rows.append(dict(near=near, far=far, lo=lo, hi=hi, pens=pens))
+        for g in GROUPS:
+            ps = []
+            for xa, xb in zip(g, g[1:]):
+                cells = {(x, z) for x in range(xa + 1, xb) for z in range(lo + 1, hi)}
+                ps.append(dict(colour=next(colour), rect=(xa, xb, lo, hi), cells=cells))
+            for k in range(0, len(ps), 2):    # a vestibule on every 2nd divider of the group
+                xf = g[k + 1]
+                vc = [(xf, near + s * j) for j in range(1, VESTIBULE[1] + 1)]
+                inner = [(xf - 1, near + s), (xf + 1, near + s)]
+                side = [(xf + d, near + s * j) for j in range(2, VESTIBULE[1] + 2) for d in (-1, 1)]
+                for p, cell in ((ps[k], inner[0]), (ps[k + 1], inner[1])):
+                    p['cells'] -= set(inner) | set(side)
+                    p['gate'] = cell
+                    p['vestibule'] = len(vests)
+                vests.append(dict(cells=vc, outer=(xf, near), inner=inner,
+                                  pens=(ps[k]['colour'], ps[k + 1]['colour']), row=r))
+            pens += ps
+        for p in pens:
+            p['cut'] = len(p['cells'] & towers)
+            p['cells'] -= towers
+        rows.append(dict(near=near, far=far, lo=lo, hi=hi, s=s, pens=pens))
     inside = set().union(*(p['cells'] for r in rows for p in r['pens']))
     open_ = inside | {c for v in vests for c in v['cells']}
-    for (x, z) in inside:                     # the fence: every cell round the grass (8 ways)
+    for (x, z) in open_:                      # the fence: every cell round the grass (8 ways)
         for dx in (-1, 0, 1):
             for dz in (-1, 0, 1):
                 c = (x + dx, z + dz)
@@ -166,21 +169,21 @@ def pen_geometry():
         gates.add(v['outer'])
         gates.update(v['inner'])
     fences -= gates
+    fences -= set(towers)
     for r in rows:
         for p in r['pens']:
             p['inside'] = (min(c[0] for c in p['cells']), max(c[0] for c in p['cells']),
                            min(c[1] for c in p['cells']), max(c[1] for c in p['cells']))
-    return dict(walk=walk, z_f=z_f, rows=rows, vestibules=vests, fences=fences, gates=gates,
-                back_strip=(z_f[-1] + 1, PEN_AREA[3]))
+    return dict(walk=WALK_Z, rows=rows, vestibules=vests, fences=fences, gates=gates)
 
 
 # ================================================================= the ward
 def ward():
     """The dye ward as a castlekit Ward on ward 1's data: 3 x 4 plots from (0, 0), the curtain
-    on all four sides, the four corner towers and the gatehouse on plot (1, 0), all stamped from
-    their Mason files (RING_FILE at RING_AT, GATE_FILE at GATE_AT). No seam towers:
-    with 3 plots across, the front and back walls have no middle seam, and a seam tower in
-    the middle of the east side would stand at the Dyehouse (ESTIMATE, see README)."""
+    on all four sides with the gate's passage in its right side, and the four corner towers,
+    all stamped from their Mason file (RING_FILE at RING_AT). No gatehouse and no seam towers:
+    the gate is a wall gate, and a seam tower in the middle of a side would stand on the pens
+    or the gate (ESTIMATE, see README)."""
     wd = Ward(WARD)
     w2 = copy.copy(wd)
     w2.data = copy.deepcopy(wd.data)
@@ -193,19 +196,46 @@ def ward():
     w2.ring = (gb[0] - out, gb[1] + out, gb[2] - out, gb[3] + out)
     w2.data['grid']['plots'] = [ni, nj]
     w2.data['grid']['origin'] = [0, 0]
-    keep = ('gatehouse', 'corner_fl', 'corner_fr', 'corner_br', 'corner_bl')
+    keep = ('corner_fl', 'corner_fr', 'corner_br', 'corner_bl')
     w2.data['curtain']['variant'] = CURTAIN_VARIANT
-    w2.data['buildings'] = [{k: v for k, v in (dict(b, plot=list(GATE_PLOT)) if b['id'] == 'gatehouse'
-                                               else b).items() if k != 'variant'}
+    w2.data['buildings'] = [{k: v for k, v in b.items() if k != 'variant'}
                             for b in wd.data['buildings'] if b['id'] in keep]
     w2.placements = {p['id']: p for p in w2.data['buildings']}
     w2.__dict__.pop('_tower_boxes', None)
     w2.__dict__.pop('_ring_stamp', None)
     w2.ring_mason = lambda variant=None: RING_FILE      # the ring and its towers stamped from Mason
     w2.ring_at = RING_AT
-    w2.placements['gatehouse']['mason_at'] = list(GATE_AT)
-    w2.wall_mason = lambda bid, form=None: GATE_FILE if bid == 'gatehouse' else None   # the gatehouse too
     return w2
+
+
+def gate_cells():
+    """The design (x, z) columns of the gate's passage through the curtain, from the ring's
+    Mason file (its passage, set where it was built)."""
+    b = compile_file(RING_FILE)
+    return sorted((x + RING_AT[0], z + RING_AT[1]) for x, z in b.passage.cells)
+
+
+def plain_side(w, own, g):
+    """The shared left curtain drawn plain (USER: to be taken down, so not dressed): between
+    the corner towers, everything outside its field face (x -2) goes, the plinth, the buttresses,
+    the corbelled parapet with its rail, posts and lanterns, and a plain parapet 2 high stands on
+    the field face instead. The curtain's own cells in `own` are kept in step."""
+    cur = own['curtain']
+    towers = {(x, z) for k in ('corner_fl', 'corner_bl') for (x, y, z) in own[k]}
+    z0 = max(z for (x, z) in towers if z < 32) + 1
+    z1 = min(z for (x, z) in towers if z > 32) - 1
+    face = min(x for (x, y, z) in cur if z0 <= z <= z1 and y == g)   # the field face's x at grade
+    face = max(face, -2)
+    walk = max(y for (x, y, z) in cur if x == 0 and z == (z0 + z1) // 2)   # the walk's floor row
+    gone = [p for p in cur if p[0] < face and z0 <= p[2] <= z1]
+    for p in gone:
+        w.blocks.pop(p, None)
+        cur.discard(p)
+    for z in range(z0, z1 + 1):
+        for y in (walk + 1, walk + 2):
+            w.put(face, y, z, 'stone_bricks')
+            cur.add((face, y, z))
+    return dict(z=(z0, z1), face=face, removed=len(gone))
 
 
 def place(w, src, at, dy, keep=()):
@@ -220,8 +250,8 @@ def place(w, src, at, dy, keep=()):
 
 
 def ground(w, g, keep=()):
-    """Grass over the merged areas (their inner lanes dropped), the gate path; never over the
-    curtain's or a tower's own foundation (`keep`)."""
+    """Grass over the merged areas (their inner lanes dropped) and the middle row's plots;
+    never over the curtain's or a tower's own foundation (`keep`)."""
     keep = set(keep)
 
     def fill(x0, x1, z0, z1, name):
@@ -233,9 +263,8 @@ def ground(w, g, keep=()):
     fill(gx0, gx1, gz0, gz1, 'grass_block')
     a, b, c, d = PEN_AREA
     fill(a, b, c, d, 'grass_block')
-    fill(DYEHOUSE_AT[0], 45, DYEHOUSE_AT[1], 45, 'grass_block')
-    fill(KILN_AT[0], 45, KILN_AT[1], 61, 'grass_block')
-    fill(GATE_PATH_X[0], GATE_PATH_X[1], 2, PLOT + 1, 'dirt_path')
+    for x0, x1 in MIDDLE_PLOTS:
+        fill(x0, x1, 18, 29, 'grass_block')
 
 
 def garden(w, g, info):
@@ -273,7 +302,7 @@ def garden(w, g, info):
         strips.append(dict(name=name, colour=colour, x=(x0, x0 + STRIP_W - 1), z=STRIP_Z))
     for k, x0 in enumerate(SLOTS_X):                               # 1-wide walks between the strips
         xw = x0 + STRIP_W
-        if xw not in GATE_PATH_X and xw < GARDEN[1] and k not in (5, 11):
+        if xw < GARDEN[1] and k < len(SLOTS_X) - 1:
             w.fill(xw, g - 1, STRIP_Z[0], xw, g - 1, STRIP_Z[1], 'dirt_path')
     for k, x0 in enumerate(SLOTS_X):                               # water for the farmland strips
         plant = REGROW[k][2] if k < len(REGROW) else None
@@ -288,35 +317,43 @@ def garden(w, g, info):
     info['strips'] = strips
 
 
-def pens(w, g, info):
-    pg = pen_geometry()
-    wx0, wx1 = pg['walk']
-    w.fill(wx0, g - 1, PEN_Z[0], wx1, g - 1, PEN_Z[1], 'dirt_path')   # walkway
+def tower_cells_at(own, g):
+    """The corner towers' (x, z) footprint from the walking level up (their batter and their
+    doorways included)."""
+    return {(x, z) for k in ('corner_fl', 'corner_fr', 'corner_br', 'corner_bl')
+            for (x, y, z) in own.get(k, ()) if y >= g}
+
+
+def pens(w, g, info, own):
+    pg = pen_geometry(frozenset(tower_cells_at(own, g)))
+    w.fill(PEN_X[0], g - 1, WALK_Z[0], PEN_X[1], g - 1, WALK_Z[1], 'dirt_path')    # the path between the rows
+    w.fill(CROSS_X[0], g - 1, CROSS_Z[0], CROSS_X[1], g - 1, CROSS_Z[1], 'dirt_path')   # the cross path
     for (x, z) in pg['fences']:
         w.put(x, g, z, FENCE)
     for v in pg['vestibules']:
         x, z = v['outer']
-        w.put(x, g, z, FENCE_GATE, facing='+x')            # on the walkway fence (runs along z)
+        w.put(x, g, z, FENCE_GATE, facing='+z')            # on the path fence (runs along x)
         for (x, z) in v['inner']:
-            w.put(x, g, z, FENCE_GATE, facing='+z')        # in a short fence along x
+            w.put(x, g, z, FENCE_GATE, facing='+x')        # in a short fence along z
         for (x, z) in [v['outer']] + v['cells'] + v['inner']:
             w.put(x, g - 1, z, 'dirt_path')
     for r in pg['rows']:
-        inward = 1 if r['far'] == r['lo'] else -1
+        fz = r['far'] - r['s']                             # the row of grass along the far fence
         for p in r['pens']:
             ia, ib, ic, idd = p['inside']
-            sheep = 'sheep' if p['colour'] == 'white' else 'black_sheep' if p['colour'] == 'black' \
-                else f"{p['colour']}_sheep"
+            sheep = 'sheep' if p['colour'] == 'white' else f"{p['colour']}_sheep"
+            mid = (ic + idd) // 2
             for k in range(PEN_SHEEP):
-                w.put(ia + 2 + 4 * k, g, ic + 2, sheep, facing='+z' if k else '-z')
-            cz = idd if (r['far'] + inward, idd) in p['cells'] else ic
-            p['cauldron'] = (r['far'] + inward, cz)
-            w.put(p['cauldron'][0], g, cz, 'water_cauldron')   # a drink at the back fence
-    for k, z in enumerate(pg['z_f']):
-        if k % PEN_LAMPS_EVERY == 0:
-            for r in pg['rows']:
-                w.put(r['near'], g + 1, z, 'lantern')
+                w.put(ia + 1 + k, g, mid - 1 + 3 * k, sheep, facing='+x' if k else '-x')
+            xs = sorted(x for (x, z) in p['cells'] if z == fz)
+            p['cauldron'] = (xs[0] if p['rect'][0] > 20 or not p['cut'] else xs[-1], fz)
+            w.put(p['cauldron'][0], g, fz, 'water_cauldron')    # a drink at the far fence
+    for r in pg['rows']:                                   # lanterns on the path fence's plain posts
+        for grp in GROUPS:
+            for x in grp[::2]:
+                w.put(x, g + 1, r['near'], 'lantern')
     info['pens'] = pg
+
     def grass(x, z):                          # a grass block with nothing on it but sheep
         top = w.blocks.get((x, g, z))
         return w.blocks[(x, g - 1, z)].name == 'grass_block' and (top is None or top.name.endswith('sheep'))
@@ -331,10 +368,12 @@ def build(modules=True):
     g = wd.g
     dy = g - GROUND
     info = {}
+    info['plain'] = plain_side(w, own, g)
+    info['gate'] = gate_cells()
     keep = own_cells(own)
     ground(w, g, keep)
     garden(w, g, info)
-    pens(w, g, info)
+    pens(w, g, info, own)
     res = dict(world=w, wd=wd, own=own, infos=infos, g=g, dy=dy, info=info)
     if modules:
         dw, dinfo = mason_module(DYEHOUSE_FILE)
@@ -358,17 +397,17 @@ def mason_module(path):
 
 
 # ================================================================= clearance
-RING_PARTS = ('curtain', 'corner_fl', 'corner_fr', 'corner_br', 'corner_bl', 'gatehouse')
+RING_PARTS = ('curtain', 'corner_fl', 'corner_fr', 'corner_br', 'corner_bl')
 
 
 def own_cells(own):
-    """Every (x, y, z) block of the curtain, the towers and the gatehouse."""
+    """Every (x, y, z) block of the curtain (its gate's passage in it) and the towers."""
     return {p for k in RING_PARTS for p in own.get(k, ())}
 
 
 
 def ring_cells(res, above=True):
-    """Design (x, z) cells of the curtain, towers and gatehouse at or above the walking level
+    """Design (x, z) cells of the curtain and towers at or above the walking level
     (above=True) or anywhere (above=False, the foundations too)."""
     g = res['g']
     out = set()
@@ -404,34 +443,34 @@ def gap(cells, obstacles):
 
 
 def clearances(res):
-    """{name: dict(gap to the curtain / towers above ground, footprint box, cellar box, clash:
-    module blocks that would fall on a curtain or tower block, sealed: the hall rows under the
-    curtain, under_ring: cellar cells under the curtain or a tower, foundation: the lowest
-    curtain / tower row (relative to g))} for the Dyehouse and the Kiln house, and the pens."""
+    """{name: dict(gap to the curtain, the gate and the towers above ground, footprint box, cellar
+    box, clash: module blocks that would fall on a curtain or tower block, sealed: the hall rows
+    under the curtain, under_ring: cellar cells under the curtain or a tower, foundation: the
+    lowest curtain / tower row (relative to g), gate_gap: open blocks to the gate's passage)}
+    for the Dyehouse and the Kiln house, and the pens (their gaps; the pens may touch the walls)."""
     wall = ring_cells(res)
     deep = ring_cells(res, above=False)
     g = res['g']
     own = own_cells(res['own'])
+    gate = set(res['info']['gate'])
     out = {}
     for name, key, at in (('Dyehouse', 'dye', DYEHOUSE_AT), ('Kiln house', 'kiln', KILN_AT)):
         src, minfo = res[key]
         above = module_cells(src, at, y_min=GROUND)
         below = module_cells(src, at, y_max=GROUND - 2)
-        east = {c for c in above if c[0] >= 30}                    # the side facing the curtain
         xs, zs = [c[0] for c in above], [c[1] for c in above]
         bx = (min(c[0] for c in below), max(c[0] for c in below), min(c[1] for c in below), max(c[1] for c in below))
         dy = res['dy']
         clash = sorted(p for p in ((x + at[0], y + dy, z + at[1]) for (x, y, z) in src.blocks) if p in own)
         sealed = [(x + at[0], z + at[1]) for x, z in minfo['sealed']]
-        out[name] = dict(gap=gap(east, wall), box=(min(xs), max(xs), min(zs), max(zs)), cellar=bx,
-                         clash=clash, sealed=sealed, under_ring=sorted(below & deep),
+        out[name] = dict(gap=gap(above, wall), gate_gap=gap(above, gate), box=(min(xs), max(xs), min(zs), max(zs)),
+                         cellar=bx, clash=clash, sealed=sealed, under_ring=sorted(below & deep),
                          foundation=min(y for (x, y, z) in own) - g)
     pg = res['info']['pens']
-    g = res['g']
-    pen = {(x, z) for (x, y, z), b in res['world'].blocks.items()
-           if y == g and b.name in (FENCE, FENCE_GATE) and x <= PEN_X[1] and z >= PEN_AREA[2]}
+    pen = set(pg['fences']) | set(pg['gates'])
     towers = tower_cells(res)
-    out['Sheep pens'] = dict(gap=gap(pen, wall - towers), gap_tower=gap(pen, towers),
+    out['Sheep pens'] = dict(gap=gap(pen, wall - towers), gap_tower=gap(pen, towers), gate_gap=gap(pen, gate),
+                             overlap=sorted(pen & wall),
                              box=(min(c[0] for c in pen), max(c[0] for c in pen),
                                   min(c[1] for c in pen), max(c[1] for c in pen)), cellar=None)
     return out

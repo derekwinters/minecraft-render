@@ -57,27 +57,30 @@ outputs = [
 hero = "ward2_iso_front.png"
 readme = "ward2/README.md"
 
-# Färgargården, the dye ward (Dec 2026): 3 x 4 plots, no site or ward number yet (USER):
-# dye garden on the front row, 16 sheep pens on the west two columns, the greymantle Dyehouse
-# and Kiln house on the east column, every building 2 clear of the curtain and towers (USER
-# rule). Code, constants and sources in ward_dye/.
+# Färgargården, the dye ward (Dec 2026): 3 x 4 plots, the first ward added to Järngård, its
+# left wall shared with ward 1 (USER); the side of ward 1 is not confirmed, so it is drawn in
+# its design frame. Layout v5 (USER, as built): dye garden on the front row, Kiln house, yard
+# and Dyehouse on the middle row, 16 sheep pens across the back two rows, a wall gate in the
+# right (x 48) curtain at z 30..33. Code, constants and sources in ward_dye/.
 [[render]]
 id = "ward-dye"
 title = "Färgargården: the dye ward"
-summary = "A 3 x 4 plot ward for everything made with dye: a dye garden of 2 x 8 strips across the front row, 16 sheep pens 9 x 4 inside (one per colour, an airlock vestibule per two pens) on the west two columns, the Dyehouse on one plot (two standard chunk vaults, the second under the free yard behind) and the Kiln house on the back-east corner plot over its own vault, every building kept 2 open blocks from the curtain and the corner towers above ground (the vaults run under the curtain, their outer hall rows sealed) and the pen fences 2 from the curtain."
+summary = "A 3 x 4 plot ward for everything made with dye, its left wall shared with ward 1 and drawn plain: a dye garden of 2 x 8 strips across the front row; the Kiln house on the middle row's west plot, an open yard in the middle and the Dyehouse on the east plot, over three standard chunk vaults side by side (the vaults run under the side curtains, their outer hall rows sealed); 16 sheep pens 4 x 9 inside across the back two rows, as built, with a 4-wide path between the rows, a 2-wide cross path and an airlock per two pens; a wall gate in the right curtain at the lane. Every building keeps 2 open blocks to the curtain, the gate and the towers above ground. The README gives the world coordinates for either side of ward 1."
 scene = ["ward_dye/ward_dye_scene.py", "ward_dye/export_ward_dye.py"]
 outputs = [
-  { glob = "out/ward_dye_plan.png", caption = "Top view, north (gate) at the bottom, east on the left: garden, pens, Dyehouse, Kiln house, lanes" },
-  { glob = "out/ward_dye_iso_front.png", caption = "From outside the gate (north-west)" },
-  { glob = "out/ward_dye_iso_back.png", caption = "From the back (south-east): the Kiln house in its corner" },
-  { glob = "out/ward_dye_clearance.png", caption = "The east column from above: the 2-block gaps to the curtain and the back-east corner tower" },
-  { glob = "out/ward_dye_pens.png", caption = "The sheep pens' front end: the walkway and the airlock gates (outer gate, vestibule, an inner gate into each of two pens)" },
+  { glob = "out/ward_dye_plan.png", caption = "Top view as in game if the design frame is the world's (east of ward 1): north (the garden) at the bottom, east (the gate) on the left, with a compass and design-x / design-z rulers" },
+  { glob = "out/ward_dye_plan_design.png", caption = "The same top view in the design frame, as the layout plans draw it (x to the right, z up): a mirror of the in-game view if x runs east" },
+  { glob = "out/ward_dye_iso_front.png", caption = "From the front-east: the closed front wall, the garden and the gate side" },
+  { glob = "out/ward_dye_iso_back.png", caption = "From the back-west: the pens on the back curtain and the plain shared wall" },
+  { glob = "out/ward_dye_clearance.png", caption = "The middle row from above: the 2-block gaps to the curtain and the gate" },
+  { glob = "out/ward_dye_gate.png", caption = "The wall gate in the right curtain from outside: a 4 x 4 arched passage at z 30..33, portcullis and fence gates" },
+  { glob = "out/ward_dye_pens.png", caption = "The west half of the sheep pens as built: the paths and the shared airlock gates, the corner pen cut round the tower" },
   { glob = "out/ward_dye_export_iso.png", caption = "The whole-ward export as built: everything in ward_dye.litematic, with the reference corner for the paste" },
-  { glob = "out/ward_dye_export_vaults.png", caption = "The whole-ward export's vault level: the three standard chunk vaults, floor slab Y 84" },
+  { glob = "out/ward_dye_export_vaults.png", caption = "The whole-ward export's vault level: the three standard chunk vaults side by side under the middle row, floor slab Y 84" },
 ]
 exports = [
   { glob = "out/ward_dye/ward_dye_viewer.html", caption = "Layer-by-layer 3D viewer of the whole ward, vaults included" },
-  { glob = "out/ward_dye/ward_dye.litematic", caption = "Litematica schematic of the whole ward (paste corner from the front-left outer corner)" },
+  { glob = "out/ward_dye/ward_dye.litematic", caption = "Litematica schematic of the whole ward in its design frame, not mirrored (paste corner from the front-left outer corner)" },
   { glob = "out/ward_dye/ward_dye*.nbt", caption = "Structure-block tiles" },
   { glob = "out/ward_dye/ward_dye_placement.txt", caption = "Placement note: paste corner, levels, what to place by hand" },
 ]
