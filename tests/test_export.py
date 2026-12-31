@@ -262,6 +262,26 @@ class TestPlacement(unittest.TestCase):
         w2 = Placement(mirror_x=True).apply(w)
         self.assertEqual(state(w2, (-1, 0, 0))[1]['hinge'], 'left')
 
+    def test_mirror_flips_facings_walls_and_stair_corners(self):
+        w = World()
+        w.put(0, 0, 0, 'stone_brick_stairs', facing='-z')     # an L of stairs: an inner corner at (0, 0, 0)
+        w.put(1, 0, 0, 'stone_brick_stairs', facing='-z')
+        w.put(0, 0, 1, 'stone_brick_stairs', facing='-x')
+        w.put(5, 0, 0, 'hopper', facing='+x')
+        w.put(6, 0, 0, 'white_banner', wall='+x')
+        w.put(7, 0, 0, 'spruce_trapdoor', facing='-x', half='top')
+        w.put(9, 0, 0, 'wall_torch', wall='-x')
+        m0, m1 = Model(w), Model(w, Placement(mirror_x=True))
+        p = Placement(mirror_x=True).pos
+        flip = {'east': 'west', 'west': 'east', 'north': 'north', 'south': 'south', 'down': 'down'}
+        for q, (mid, props) in m0.states.items():
+            a, b = dict(props), dict(m1.states[p(*q)][1])
+            self.assertEqual(m1.states[p(*q)][0], mid)
+            self.assertEqual(b.get('facing'), flip.get(a.get('facing'), a.get('facing')), (mid, q))
+            if 'shape' in a:
+                self.assertEqual(b['shape'], a['shape'].replace('left', 'L').replace('right', 'left').replace('L', 'right'))
+        self.assertEqual(dict(m0.states[(0, 0, 0)][1])['shape'], 'inner_left')
+
 
 class TestFiles(unittest.TestCase):
     def world(self):
@@ -301,6 +321,21 @@ class TestFiles(unittest.TestCase):
             self.assertNotIn('http', html.split('<script>')[1].split('</script>')[0].replace(
                 'http-equiv', ''))
             self.assertIn('2600', html)
+
+    def test_viewer_grid_lines_toggle(self):
+        """Grid lines on the blocks: off by default, a checkbox, a compact-layout
+        button and the G key, drawn by the block shader, never in the pick pass."""
+        with tempfile.TemporaryDirectory() as d:
+            export(self.world(), os.path.join(d, 'hut'), ('html',), quiet=True)
+            with open(os.path.join(d, 'hut_viewer.html')) as f:
+                html = f.read()
+        self.assertIn('<input type="checkbox" id="lines"> Grid lines on blocks (G)', html)
+        self.assertIn('<button id="gbtn" aria-pressed="false"', html)
+        self.assertIn("lines = false;", html)
+        self.assertIn("e.key === 'g' || e.key === 'G'", html)
+        self.assertIn('G: grid lines', html)
+        self.assertIn("'uGrid'), lines && !pick ? 1 : 0", html)
+        self.assertIn('uPick < 0.5 && uGrid > 0.5 && vF < 5.5', html)
 
     def test_snapshot_round_trip(self):
         w = self.world()

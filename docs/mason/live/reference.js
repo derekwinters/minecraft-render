@@ -238,22 +238,94 @@ export function keyText(k) {
   return out.join(', ') || 'a mapping';
 }
 
-// The pane: render(word, key) fills it; the page's hooks do the edits.
+// A summary as one line of plain text for the list: no Markdown, no leading "Optional."
+export function oneLine(md) {
+  return (md || '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '')
+    .replace(/^Optional(?: \([^)]*\))?[^.(]*?\.\s*/, '').replace(/\s+/g, ' ').trim();
+}
+
+// The words a building uses: its top-level keys and its entries' keys, as Mason knows them.
+export function usedWords(text, ref) {
+  const out = new Set();
+  let entry = -1;
+  for (const line of text.split('\n')) {
+    const p = parseLine(line);
+    if (!p.key) continue;
+    if (p.dash) entry = p.indent;
+    if (p.indent === 0 || p.indent === entry) { const w = ref.known(p.key); if (w) out.add(w); }
+  }
+  return out;
+}
+
+// The groups shown folded at first (long lists of whole buildings' parts).
+const FOLDED = new Set(['structures', 'other']);
+
+// The pane: its home (every word, by group, with a search) when no word is shown;
+// render(word, key) shows a word's page; the page's hooks do the edits.
 export function makePane(el, ref, hooks) {
   const body = el.querySelector('.ml-ref-body');
-  const S = { word: '', key: '', pinned: false, more: false, allKeys: false };
-  const list = el.querySelector('#ml-ref-words');
-  list.innerHTML = ref.names().map(n => `<option value="${esc(n)}">`).join('');
+  const S = { word: '', key: '', pinned: false, more: false, allKeys: false, filter: '', folded: new Set(FOLDED), view: '' };
+  const groups = ref.data.groups || [{ id: 'all', title: 'Words', words: Object.keys(ref.words).sort(), sets: [Object.keys(ref.words).sort()] }];
+  const back = el.querySelector('.ml-ref-back'), close = el.querySelector('.ml-ref-close');
+  const pin = el.querySelector('.ml-ref-pin');
+  const search = el.querySelector('.ml-ref-search');
+
+  // ---- home: every word, by what it is for
+  function matches(w, q) {
+    if (!q) return '';
+    if (w.includes(q)) return w;
+    return (ref.words[w].aliases || []).find(a => a.includes(q)) || null;
+  }
+  function home() {
+    S.word = ''; S.key = ''; S.view = 'home';
+    el.dataset.view = 'home';
+    el.querySelector('.ml-ref-name').textContent = '';
+    back.hidden = true; pin.hidden = true;
+    close.title = 'Close the Reference'; close.setAttribute('aria-label', 'Close the Reference');
+    const q = S.filter.toLowerCase().trim().replace(/\s+/g, ' ');
+    const used = hooks.used ? hooks.used() : new Set();
+    const html = [q ? '' : '<p class="ml-ref-hint">Put the cursor on a key, like <code>roof:</code>, to see what it means, or pick a word.</p>'];
+    let shown = 0;
+    for (const g of groups) {
+      const rows = [];
+      for (const set of g.sets || [g.words]) {
+        const hits = set.filter(w => !q || matches(w, q) !== null);
+        if (!hits.length) continue;
+        if (g.id === 'structures' && set.length > 1 && !q) rows.push(`<li class="ml-set">${esc(set[0])} and its parts</li>`);
+        for (const w of hits) {
+          const via = q ? matches(w, q) : '';
+          rows.push(`<li><button type="button" class="ml-entry${used.has(w) ? ' ml-used' : ''}" data-act="open" data-word="${esc(w)}">` +
+            `<code>${esc(w)}</code>${via && via !== w ? ` <span class="ml-via">(${esc(via)})</span>` : ''}` +
+            `<span class="ml-entry-sum">${esc(oneLine(ref.words[w].summary))}</span></button></li>`);
+        }
+      }
+      const n = rows.filter(r => r.includes('ml-entry')).length;
+      if (!n) continue;
+      shown += n;
+      const open = q || !S.folded.has(g.id);
+      html.push(`<section class="ml-group" data-group="${esc(g.id)}"><h3><button type="button" class="ml-group-head" data-act="fold" ` +
+        `data-group="${esc(g.id)}" aria-expanded="${open}">${esc(g.title)} <span class="ml-count">${n}</span></button></h3>` +
+        (open ? `<ul class="ml-entries">${rows.join('')}</ul>` : '') + '</section>');
+    }
+    if (!shown) html.push(`<p class="ml-ref-empty">No word has '${esc(S.filter)}' in it.</p>`);
+    else if (used.size && !q) html.push('<p class="ml-ref-also"><span class="ml-dot"></span> in this building</p>');
+    body.innerHTML = html.join('');
+  }
+  // the dots, after an edit, without drawing the list again
+  function marks() {
+    if (S.view !== 'home' || !hooks.used) return;
+    const used = hooks.used();
+    for (const b of body.querySelectorAll('.ml-entry')) b.classList.toggle('ml-used', used.has(b.dataset.word));
+  }
 
   function render(word, key, ctxKey) {
+    if (!word) { home(); return; }
     if (word !== S.word) { S.more = false; S.allKeys = false; }
-    S.word = word; S.key = key || '';
-    el.querySelector('.ml-ref-name').textContent = word ? word + (S.key ? '.' + S.key : '') : '';
-    if (!word) {
-      body.innerHTML = '<p class="ml-ref-empty">Put the cursor on a key, like <code>roof:</code>, to see what it means, ' +
-        'or look a word up above.</p>';
-      return;
-    }
+    S.word = word; S.key = key || ''; S.view = 'word';
+    el.dataset.view = 'word';
+    el.querySelector('.ml-ref-name').textContent = word + (S.key ? '.' + S.key : '');
+    back.hidden = false; pin.hidden = false;
+    close.title = 'Back to all the words'; close.setAttribute('aria-label', 'Back to all the words');
     const e = ref.words[word];
     const docUrl = hooks.docUrl();
     const html = [];
@@ -314,6 +386,8 @@ export function makePane(el, ref, hooks) {
     const b = ev.target.closest('[data-act]');
     if (!b) return;
     const act = b.dataset.act;
+    if (act === 'open') { render(b.dataset.word, ''); body.scrollTop = 0; hooks.opened(); return; }
+    if (act === 'fold') { const g = b.dataset.group; if (S.folded.has(g)) S.folded.delete(g); else S.folded.add(g); home(); return; }
     if (act === 'more') { S.more = !S.more; render(S.word, S.key); }
     else if (act === 'allkeys') { S.allKeys = true; render(S.word, S.key); }
     else if (act === 'key') render(S.word, b.dataset.key === S.key ? '' : b.dataset.key);
@@ -326,23 +400,44 @@ export function makePane(el, ref, hooks) {
     }
   });
 
-  const pin = el.querySelector('.ml-ref-pin');
+  // a tap on the pane's buttons leaves the focus where it was, so an on-screen keyboard stays up
+  for (const ev of ['pointerdown', 'mousedown']) el.addEventListener(ev, e => { if (e.target.closest('button')) e.preventDefault(); });
   const setPin = on => { S.pinned = on; pin.setAttribute('aria-pressed', String(on)); pin.classList.toggle('on', on); };
   pin.onclick = () => setPin(!S.pinned);
-  const search = el.querySelector('.ml-ref-search');
-  const look = () => {
-    const w = ref.known(search.value);
+  // back to the list: ‹, or ✕ on a word's page (✕ on the list closes the pane: layout.js)
+  const toHome = () => { setPin(false); home(); body.scrollTop = 0; };
+  back.onclick = toHome;
+  close.addEventListener('click', e => { if (S.view === 'word') { e.stopImmediatePropagation(); toHome(); } }, true);
+  // the search filters the list as it is typed; Enter on a word's whole name opens it, pinned
+  search.addEventListener('input', () => {
+    S.filter = search.value;
+    if (S.view !== 'home') setPin(false);
+    home();
+    if (S.filter) hooks.opened();
+  });
+  search.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const w = ref.known(search.value) || (body.querySelectorAll('.ml-entry').length === 1 ? body.querySelector('.ml-entry').dataset.word : null);
     if (!w) return;
-    setPin(true); render(w, ''); search.value = ''; search.blur();
+    S.filter = ''; search.value = ''; search.blur();
+    setPin(true); render(w, '');
     hooks.opened();
-  };
-  search.addEventListener('change', look);
-  search.addEventListener('keydown', e => { if (e.key === 'Enter') look(); });
+  });
 
   return {
-    follow(at) { if (!S.pinned && at && (at.word !== S.word || at.key !== S.key)) render(at.word, at.key); },
+    // the cursor's word, or the list when it is on no key (unless a word is pinned or the list filtered)
+    follow(at) {
+      if (S.pinned) return;
+      if (at) {
+        if (S.filter) { S.filter = ''; search.value = ''; }
+        if (at.word !== S.word || at.key !== S.key || S.view !== 'word') render(at.word, at.key);
+      }
+      else if (S.view !== 'home') home();
+      else marks();
+    },
     show: (w, k) => render(w, k),
     refresh: () => render(S.word, S.key),
+    marks,
     state: S,
   };
 }

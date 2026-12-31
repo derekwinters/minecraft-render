@@ -222,7 +222,7 @@ browser. Its own files are in `docs/mason/live/`:
 | `editor.js` | The page: the Building and Theme tabs, the example and theme pickers, the problem list (each problem also under its line, with a one-tap fix), Reset and Download, the 3D view, **Render now**, and the edits the Reference pane makes. |
 | `reference.js` | The Reference pane: which YAML key the cursor is on, what Mason's reference says about it, and the line edits behind its buttons. |
 | `designs.js` | Saved designs: My designs, Save, the unsaved marker, the working copy, files (import, export, backup, restore) and share links, all in the browser's `localStorage`. |
-| `layout.js` | The layout: three columns with a mouse; the touch layout (switcher, Split, key bar, sheet, picture-in-picture) on a touch screen. |
+| `layout.js` | The layout: three columns with a mouse; the touch layout on a touch screen (three resizable columns in landscape; picture-in-picture and sheet in portrait; switcher, key bar, the keyboard, full screen). |
 | `worker.js` | The Web Worker: Pyodide, the bundle, and the calls into `live.py`. |
 | `live.py` | The Python the worker runs (packed into the bundle as `mason_live.py`): `build` (check, compile, viewer data, with an edited theme when given), `check_theme`, `as_mapping` (a word's Mason line as a one-line YAML mapping, `yaml_parts.split`), `render_png`. Buildings are always read in the YAML form (`building.mason.yaml`). |
 | `editor.css` | The page's layout. |
@@ -239,7 +239,7 @@ runs `blockrender.tools.site_live`, which writes into `<site>/mason/live/`
 | `looks-<hash>.json` | `export.viewer_looks()` less its PNG: each block's viewer colours and texture tiles, worked out with numpy and Pillow at build time. |
 | `atlas-<hash>.png` | The texture tiles. |
 | `viewer.html` | `blockrender/viewer.html` with no build in it, and a style that hides its panel when the page puts it in the picture-in-picture. |
-| `reference-<hash>.json` | Mason's reference as data (`python -m blockrender.mason reference --json`, [Mason](mason.md)): each word's "Means" text from the Words table, its example in the YAML form, its keys with their value kinds and choices, its other names, the sections its row links to, and the ladder steps that add it. A step whose iso picture the built site has (`styles/.../mason_<stem>_iso.png`, which the Styles pages copy in) gets `image`, the picture's path from `mason/live/`; a build with no renders (pull request CI) has none. |
+| `reference-<hash>.json` | Mason's reference as data (`python -m blockrender.mason reference --json`, [Mason](mason.md)): each word's "Means" text from the Words table, its example in the YAML form, its keys with their value kinds and choices, its other names, the sections its row links to, the ladder steps that add it, and its group (with the top-level `groups`, each group's words in the Words table's order, in sets by the module that reads them). A step whose iso picture the built site has (`styles/.../mason_<stem>_iso.png`, which the Styles pages copy in) gets `image`, the picture's path from `mason/live/`; a build with no renders (pull request CI) has none. |
 
 The examples are listed in `mkdocs.yml` under `extra: mason_live:
 examples:` (`file`, relative to the repo root, and `label`); the first is
@@ -369,34 +369,79 @@ How the page works:
   word is there) replaces that line and the lines under it. The edits
   are typing as far as the page is concerned: checked and built the
   same way, undone with Undo. **Pin** keeps the word wherever the cursor
-  goes; the search box looks any word or other name up (and pins it);
-  the close button hides the pane (**Reference** in the bar brings it
-  back).
+  goes. With the cursor on no key (and nothing pinned) the pane shows
+  its home: every word, in the reference's `groups` (by the module of
+  Mason's that reads it, `MODULE_GROUP` in `reference.py`; the
+  structures' words under the building they belong to), each with its
+  summary as one line, a dot on the words the building uses (its
+  top-level and entry keys); the long groups start folded. The search
+  box filters the list as it is typed, by name or other name; Enter
+  opens the word (pinned) when the name is whole or one is left. ‹, or ✕
+  on a word's page, goes back to the list; ✕ on the list hides the pane
+  (**Reference** in the bar, or **Docs**, brings it back). The pane's
+  buttons don't take the focus, so an on-screen keyboard stays up.
 - **The touch layout** (`layout.js`), on a touch screen (a coarse
-  pointer; `?layout=touch` or `?layout=desktop` forces one): an **Edit /
-  3D / Docs** switcher and **Split** (the editor and the 3D view side by
-  side, the default), 18 px text and targets at least 44 px, and a key
-  bar under the editor for what an on-screen keyboard hides: indent and
-  outdent, `- `, `:`, `{ }` and `[ ]` (the cursor between), `,`, `#`,
-  Undo, Redo, the cursor left and right, and **Check now** (build without
-  waiting); its buttons never take the focus, so the keyboard stays up.
-  The app is as tall as the visible part of the window under the site's
-  header (`window.visualViewport`), so the key bar sits above the
-  on-screen keyboard. The Reference is a sheet: folded to its first
-  lines under the 3D view (Split, 3D) or over the editor (Edit), opened
-  by its handle; **Docs** shows it full width. Under the 3D view, the
-  view shrinks to the space above the sheet (its height follows the
-  sheet's, measured with a `ResizeObserver`, in a 0.2 s transition) and
-  grows back when it folds or closes; the viewer resizes its own canvas.
-  Whenever the view's shape changes the camera backs off as far as a
-  narrower view needs (the viewer's lens is fixed top to bottom, so what
-  fits across goes with its width over its height; `FIT_ASPECT` in
-  `layout.js`), never coming in closer than the first build put it, and
-  keeping its angle. In portrait the editor is full
-  width, the 3D view a picture-in-picture at its top right (its own panel
-  hidden; tap it for the 3D view alone) and the sheet across the bottom,
-  above the key bar. With a mouse the three panes sit side by side, the
-  Reference a column on the right.
+  pointer; `?layout=touch` or `?layout=desktop` forces one): 18 px text,
+  targets at least 44 px, an **Edit / 3D / Docs** switcher and **Split**,
+  and a key bar under the editor for what an on-screen keyboard hides:
+  indent and outdent, `- `, `:`, `{ }` and `[ ]` (the cursor between),
+  `,`, `#`, Undo, Redo, the cursor left and right, and **Check now**
+  (build without waiting); its buttons never take the focus, so the
+  keyboard stays up.
+  - **Landscape**: three columns, editor | 3D | Reference (40/35/25 by
+    default), with dividers to drag (no column under 14 %; a double-tap
+    resets; the widths are kept in `sessionStorage` for the tab). Split
+    (the default) shows all three; Edit the editor and the Reference;
+    3D or Docs one pane; the same button again goes back to Split.
+    `layout.js` sets the grid's columns from the panes shown.
+  - **Portrait**: the editor full width, the 3D view a picture-in-picture
+    at its top right (its own panel hidden; tap it for the 3D view
+    alone), the Reference a sheet across the bottom, folded to its
+    first lines and opened by its handle. The sheet stops above the key
+    bar, and the editor (Split, Edit) or the 3D view (3D) stops above
+    the sheet (its height measured with a `ResizeObserver`; the 3D view
+    in a 0.2 s transition).
+  - **Portrait or landscape** follows the window's shape, except while
+    typing: a keyboard that shrinks the window would make a portrait
+    window look landscape, so it is kept (or, if the width changed,
+    taken from the screen's shape).
+  - **The keyboard**: the app is sized to the visible part of the window
+    (`window.visualViewport`, its `resize` and `scroll` events). While
+    an editor or a text box of the app has the focus and the visible
+    height is more than 120 px under the tallest seen in that
+    orientation, the keyboard is taken to be up: the app is pinned
+    (`position: fixed`) over the visible part, above the keyboard, and
+    a placeholder keeps the page's length; the bar is one slim row with
+    no status line, the problem list moves above the key bar, which
+    sits on the keyboard, the portrait picture-in-picture hides and the
+    folded sheet is one row, and the editor scrolls its cursor's line
+    (and a problem under it) back into sight. Under 700 px of visible
+    height the bar is slim even without a keyboard. The page's viewport
+    tag says `interactive-widget=resizes-content` (added by
+    `docs/hooks.py`), so where the browser supports it the keyboard
+    shrinks the window instead of covering it; `?keyboard=overlay`
+    tries Chrome's VirtualKeyboard API instead (the keyboard over the
+    page, its height from `navigator.virtualKeyboard.boundingRect`).
+  - **Full screen** (⛶ in the bar): `requestFullscreen` on the page
+    (the whole document, so the toasts and the My designs panel come
+    along) and a focus mode that hides the site's header, tabs, footer,
+    sidebars and the page's text and pins the app over the window.
+    Where full screen is refused (iOS Safari, a headless browser), the
+    focus mode alone. ✕, Esc, or leaving the browser's full screen ends
+    both. The choice is kept in `sessionStorage`; after a reload it
+    comes back as focus mode (full screen needs a tap).
+  - **The 3D view's framing**: whenever the view's shape changes
+    (columns, the keyboard, the sheet, the picture-in-picture) the
+    camera moves so the building fits: the viewer's lens is fixed top
+    to bottom, so what fits across goes with the width over the height.
+    The distance is the viewer's own framing (for a view at least that
+    wide) times `max(1, FIT_ASPECT × height / width)` (`FIT_ASPECT` =
+    1.1 in `layout.js`), applied as a ratio, so the angle and any zoom
+    of the visitor's are kept. The viewer's own panel hides in the
+    picture-in-picture and while typing.
+
+  With a mouse the three panes sit side by side, the Reference a column
+  on the right.
 - Without CodeMirror (the CDN blocked) the editor is a plain text box: the
   problems are listed but not underlined; the Reference pane, the key bar
   and the fixes in the list still work.

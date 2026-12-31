@@ -26,6 +26,13 @@ written here by hand:
     steps     the steps of the Mason ladder (scenes/examples/mason) whose
               file has the word and the step it builds on (its first
               note: 'the step 38 house with ...') does not
+    group     what the word is for (GROUPS), from the module of Mason's
+              that reads it (roof.py: 'roof'; ship.py: 'structures'),
+              through MODULE_GROUP, the one table here written by hand;
+              a module it doesn't name is 'other'. The top-level 'groups'
+              lists each group's words in the Words table's order, and
+              its 'sets': the words one module reads, together (a ship's
+              mast and sails with the ship)
 
 `reference()` gives it all as one dict; the live editor (docs/mason/
 editor.md) reads it as JSON. Leaving a field out (None or empty) means no
@@ -60,6 +67,45 @@ KIND_NAMES = {'n': 'number', 'ns': 'numbers', 't': 'words', 'b': 'block', 'p': '
               'each': 'list', 'style': 'style'}
 STEP_ENDINGS = ('.mason.yaml', '.mason.yml', '.mason')   # a step's file: YAML, or Mason lines
 TO_YAML_NOTE = re.compile(r'^# Written from .*\n')
+
+# What each word is for, by the module that reads it (the live editor lists
+# the words in these groups). A module not named here goes in 'other'.
+GROUPS = (
+    ('site', 'The site and the file'),
+    ('box', 'Box, plan and storeys'),
+    ('walls', 'Walls'),
+    ('roof', 'Roofs'),
+    ('openings', 'Doors and windows'),
+    ('chimneys', 'Chimneys and towers'),
+    ('outside', 'Outside: patio, yard, paths'),
+    ('inside', 'Inside: stairs, rooms, furniture'),
+    ('structures', 'Other buildings and structures'),
+    ('other', 'Other'),
+)
+MODULE_GROUP = {
+    'site': 'site', 'theme': 'site', 'swap': 'site', 'ground': 'site', 'headland': 'site',
+    'box': 'box', 'plan': 'box', 'raised_and_sunk': 'box', 'reading': 'box', 'cellar': 'box', 'wing': 'box',
+    'tiers': 'box', 'jetty': 'box',
+    'walls': 'walls', 'trim': 'walls', 'skirt': 'walls', 'frontispiece': 'walls',
+    'roof': 'roof', 'dormers': 'roof',
+    'doors': 'openings', 'windows': 'openings', 'balcony': 'openings',
+    'chimney': 'chimneys', 'tower': 'chimneys',
+    'patio': 'outside', 'yard': 'outside', 'plots': 'outside', 'animal_pens': 'outside', 'path_network': 'outside',
+    'stalls': 'outside',
+    'furniture': 'inside', 'stairs': 'inside', 'flights': 'inside', 'hearth': 'inside', 'partition': 'inside',
+    'arch_bridge': 'structures', 'bridge': 'structures', 'cliff_dock': 'structures', 'dock': 'structures',
+    'enchanting_tower': 'structures', 'gatehouse': 'structures', 'gothic_tower': 'structures', 'hut': 'structures',
+    'keep': 'structures', 'lava_house': 'structures', 'lighthouse': 'structures', 'mill': 'structures',
+    'norse': 'structures', 'portal_hall': 'structures', 'ship': 'structures', 'tower_house': 'structures',
+    'vault': 'structures', 'vault_house': 'structures', 'vault_workshop': 'structures', 'wallrun': 'structures',
+    'workshop_hall': 'structures', 'rampart': 'structures', 'passage': 'structures', 'storage_cellar': 'structures',
+    'others': 'structures',
+}
+
+
+def group_of(reader):
+    """The group (GROUPS) of the word a reader reads, by the reader's module."""
+    return MODULE_GROUP.get((getattr(reader, '__module__', '') or '').rsplit('.', 1)[-1], 'other')
 
 
 # ------------------------------------------------------------------ the Words table
@@ -240,7 +286,7 @@ def reference(root=REPO):
     aliases = {}
     for other, word in SAME_AS.items():
         aliases.setdefault(word, []).append(other)
-    out = {}
+    out, modules = {}, {}
     for word, reader in WORDS.items():
         row = table.get(word)
         entry = {'word': word}
@@ -266,8 +312,18 @@ def reference(root=REPO):
             entry['shared'] = SHARED[word]
         if adding.get(word):
             entry['steps'] = adding[word]
+        entry['group'] = group_of(reader)
+        modules[word] = getattr(reader, '__module__', '') or ''
         out[word] = entry
-    return {'doc': DOC, 'words_anchor': WORDS_ANCHOR, 'words': out,
+    order = {w: i for i, w in enumerate(table)}
+    groups = []
+    for g, title in GROUPS:
+        words = sorted((w for w in out if out[w]['group'] == g), key=lambda w: (order.get(w, len(order)), w))
+        sets = {}
+        for w in words:
+            sets.setdefault(modules[w], []).append(w)
+        groups.append({'id': g, 'title': title, 'words': words, 'sets': list(sets.values())})
+    return {'doc': DOC, 'words_anchor': WORDS_ANCHOR, 'words': out, 'groups': [g for g in groups if g['words']],
             'steps': {s['step']: {k: s[k] for k in ('file', 'stem', 'what', 'builds_on')} for s in steps}}
 
 

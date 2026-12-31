@@ -49,7 +49,8 @@ its stair comes up through the house's floor, which is opened over it,
 unless it has a `hatch` (a closed trapdoor over a stair top in the yard).
 `vault ground:` lays the floor row (-1) over every vault's chunk: the
 `yard` block inside its square, the `lanes` block round it; `under the
-wall from x 12` (`from z 12`, `from 9 9`: both) leaves that row out where
+wall from x 12` (`from z 12`, `from 9 9`: both; `to x -3`, `to z -3`: at
+and below it, a wall on the left or the front) leaves that row out where
 a wall's foundation stands on the vault's ceiling, and `sealed at x 13`
 fills that hall row with a 1-thick wall of the `seal` block over its
 clear height.
@@ -365,6 +366,7 @@ def read_vault_ground(src, n, value):
          lambda g: put(yard=_block(src, n, g[1]), box=(int(g[2]), int(g[4]), int(g[3]), int(g[5])))),
         (rf'under the wall from (x|z) ({N})', lambda g: t.under.append((g[1], int(g[2])))),
         (rf'under the wall from ({N}) ({N})', lambda g: t.under.append(('xz', (int(g[1]), int(g[2]))))),
+        (rf'under the wall to (x|z) ({N})', lambda g: t.under.append((g[1] + '<', int(g[2])))),
         (rf'sealed at (x|z) ({N})', lambda g: t.sealed.append((g[1], int(g[2])))),
         (r'(.+?) lanes', lambda g: put(lanes=_block(src, n, g[1]))),
         (r'(.+?) seal', lambda g: put(seal=_block(src, n, g[1]))),
@@ -603,6 +605,7 @@ def build(h, vaults, ground, doors, windows, gable, stacks_things, feeds):
         for x, z in cells:
             for axis, at in ground.under:
                 if axis == 'x' and x >= at or axis == 'z' and z >= at or \
+                        axis == 'x<' and x <= at or axis == 'z<' and z <= at or \
                         axis == 'xz' and x >= at[0] and z >= at[1]:
                     under.add((x, z))
     for vw, _ in placed:

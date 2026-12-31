@@ -3,9 +3,9 @@
 (scenes/greymantle/dyehouse/dyehouse.mason.yaml, two vaults) and the
 Kiln house (scenes/greymantle/kiln_house/kiln_house.mason.yaml).
 
-The counts and fingerprints are those of the Python builders they
-replaced, which they matched block for block, states too (switch-over
-batch 17).
+The counts and fingerprints were first those of the Python builders they
+replaced (switch-over batch 17); they changed with the dye ward's layout v5
+(the Kiln house on plot (0, 1), the Dyehouse's two vaults side by side).
 
     python -m pytest -q tests/test_mason_vault_house.py
 """
@@ -68,7 +68,8 @@ class Common:
     def test_two_clear_of_the_curtain_above_ground(self):
         w = module(self.b)
         xs = [x for (x, y, z), blk in w.items() if y >= 93]
-        self.assertEqual(max(xs), 9)                   # ward x 43: the curtain's inner face is x 46
+        self.assertEqual(max(xs), 9)                   # ward x 43 (Dyehouse; the curtain's inner face x 46),
+        #                                                ward x 13 (Kiln house, its west wall x 4 at the west curtain's 1 + 3)
 
 
 class TheDyehouse(Common, unittest.TestCase):
@@ -78,17 +79,17 @@ class TheDyehouse(Common, unittest.TestCase):
 
     def test_the_counts(self):
         w = self.b.world
-        self.assertEqual(len(w), 4232)
-        self.assertEqual(fingerprint(module(self.b)), 'c7b0f1203d4958997f6f6aba80e2d95865f18237')
+        self.assertEqual(len(w), 4201)
+        self.assertEqual(fingerprint(module(self.b)), 'a20d9f1abe24bbbee93b125d5ec142129a267384')
         c = Counter(blk.name for blk in w.blocks.values())
         self.assertEqual((c['hopper'], c['chest'], c['copper_chest'], c['copper_golem'], c['barrel'], c['item_frame']),
-                         (103, 168, 8, 8, 12, 116))
+                         (93, 168, 8, 8, 12, 116))
 
     def test_the_feeds(self):
         fd = self.b.vault_house['feeds']
-        self.assertEqual(sum(len(f['chain']) for f in fd.values()), 103)
-        self.assertEqual(sum(len(f['seen']) for f in fd.values()), 26)
-        self.assertEqual(max(len(f['chain']) for f in fd.values()), 25)
+        self.assertEqual(sum(len(f['chain']) for f in fd.values()), 93)
+        self.assertEqual(sum(len(f['seen']) for f in fd.values()), 29)
+        self.assertEqual(max(len(f['chain']) for f in fd.values()), 20)
         self.assertEqual([m['double'] for m in self.b.vault_house['vaults']], [30, 30])
 
     def test_the_yard_vault_has_its_hatch(self):
@@ -115,16 +116,16 @@ class TheKilnHouse(Common, unittest.TestCase):
 
     def test_the_counts(self):
         w = self.b.world
-        self.assertEqual(len(w), 2075)
-        self.assertEqual(fingerprint(module(self.b)), '3043f4f1adedb945774082315f5e106ac5a71a2d')
+        self.assertEqual(len(w), 2053)
+        self.assertEqual(fingerprint(module(self.b)), 'a8ea196a20d5199fb245553e5bcd4b76756ab30e')
         c = Counter(blk.name for blk in w.blocks.values())
         self.assertEqual((c['hopper'], c['chest'], c['copper_chest'], c['copper_golem'], c['barrel'], c['furnace']),
-                         (44, 60, 4, 4, 28, 2))
+                         (42, 60, 4, 4, 28, 2))
 
     def test_the_feeds(self):
         fd = self.b.vault_house['feeds']
-        self.assertEqual(sum(len(f['chain']) for f in fd.values()), 40)
-        self.assertEqual(sum(len(f['seen']) for f in fd.values()), 8)
+        self.assertEqual(sum(len(f['chain']) for f in fd.values()), 38)
+        self.assertEqual(sum(len(f['seen']) for f in fd.values()), 7)
         self.assertEqual(self.b.vault_house['vaults'][0]['double'], 30)
 
     def test_two_furnaces_and_their_four_hoppers(self):
@@ -135,16 +136,16 @@ class TheKilnHouse(Common, unittest.TestCase):
         self.assertEqual(w[(3, 93, 6)].props['facing'], '+x')
         self.assertEqual(w[(6, 93, 6)].props['facing'], '-x')
 
-    def test_the_footprint_keeps_clear_of_the_tower(self):
+    def test_the_footprint_keeps_clear_of_the_west_curtain(self):
         w = module(self.b)
-        zs = [z for (x, y, z), blk in w.items() if y >= 93]
-        self.assertEqual(max(zs), 7)                   # ward z 57: the tower's north face is z 60
+        xs = [x for (x, y, z), blk in w.items() if y >= 93]
+        self.assertEqual(min(xs), 0)                   # ward x 4: the west curtain's inner face is x 1
 
 
 class TheWords(unittest.TestCase):
     def test_a_line_that_climbs_is_refused(self):
         text = open(os.path.join(GREY, 'kiln_house', 'kiln_house.mason.yaml'), encoding='utf-8').read()
-        bad = text.replace('line: [1 -1 7, 1 -2 7, 1 -2 11, 4 -2 11]', 'line: [1 -2 7, 1 -1 7, 1 -2 11, 4 -2 11]')
+        bad = text.replace('line: [1 -1 7, 1 -2 7, 1 -2 11, 2 -2 11]', 'line: [1 -2 7, 1 -1 7, 1 -2 11, 2 -2 11]')
         with self.assertRaises(MasonError):
             compile_text(bad, 'x.mason.yaml', os.path.join(GREY, 'kiln_house'))
 
@@ -152,3 +153,11 @@ class TheWords(unittest.TestCase):
         w, m = CV.placed('swap', (0, 0))
         self.assertEqual(m['entry'], (9, 3))
         self.assertEqual(len([b for b in w.blocks.values() if b.name == 'chest']), 60)
+
+    def test_under_the_wall_to_leaves_the_row_out_at_and_below(self):
+        from blockrender.mason.vault_house import read_vault_ground
+        g = read_vault_ground('x', 1, 'grass block yard from 0 0 to 9 9, gravel lanes, under the wall to x -3')
+        self.assertEqual(g.under, [('x<', -3)])
+        b = compile_file(os.path.join(GREY, 'kiln_house', 'kiln_house.mason.yaml'))   # under the wall: [to x -3]
+        under = set(b.vault_house['under'])
+        self.assertEqual(under, {(x, z) for x in (-4, -3) for z in range(-2, 14)})

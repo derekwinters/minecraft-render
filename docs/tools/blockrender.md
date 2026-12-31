@@ -176,7 +176,9 @@ changes (stone bricks next to andesite): in the game a wall reads as one
 continuous surface, so a scene should not look busier than the build. Blocks
 with `outline=False` in the palette (glass, water, plants) draw no crease
 or silhouette line against each other either. The 3D viewer draws no block
-edges at all and relies on face shading, as the game does.
+edges by default and relies on face shading, as the game does; its "Grid
+lines on blocks" toggle draws every block's edges for counting
+([Exports, Browser viewer](exports.md#browser-viewer)).
 
 A block that has a visible frame in the game (smooth stone, the polished
 stones, chiseled stone bricks, quartz block, metal blocks, crafting table
