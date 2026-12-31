@@ -74,7 +74,7 @@ def compare_files(name, old, new, pl0, pl1):
         paths = {}
         for tag, w, pl in (('old', old, pl0), ('new', new, pl1)):
             pre = os.path.join(d, tag, name)
-            export(w, pre, ('litematic', 'nbt', 'obj'), placement=pl, name=name, quiet=True)
+            export(w, pre, ('litematic', 'nbt', 'obj'), placement=pl, name=name, quiet=True, bedrock=False)
             paths[tag] = pre
         lo, ln = (read_litematic(paths[t] + '.litematic')[0] for t in ('old', 'new'))
         nbts = {t: sorted(f for f in os.listdir(os.path.dirname(paths[t]))

@@ -35,6 +35,8 @@ hero = "palespire_castle_iso.png"
 exports = [
   "out/palespire_castle_3d/palespire_castle.litematic",
   "out/palespire_castle_3d/palespire_castle_tile_*.nbt",
+  "out/palespire_castle_3d/palespire_castle.mcstructure",
+  "out/palespire_castle_3d/palespire_castle_bedrock.mcpack",
   "out/palespire_castle_3d/palespire_castle_viewer.html",
   "out/palespire_castle_3d/palespire_castle_placement.txt",
 ]
@@ -57,6 +59,8 @@ hero = "palespire_tower_iso.png"
 exports = [
   "out/palespire_tower_3d/palespire_tower.litematic",
   "out/palespire_tower_3d/palespire_tower_tile_*.nbt",
+  "out/palespire_tower_3d/palespire_tower.mcstructure",
+  "out/palespire_tower_3d/palespire_tower_bedrock.mcpack",
   "out/palespire_tower_3d/palespire_tower_viewer.html",
   "out/palespire_tower_3d/palespire_tower_placement.txt",
 ]
@@ -82,6 +86,8 @@ hero = "palespire_tower_hall_iso.png"
 exports = [
   "out/palespire_tower_hall_3d/palespire_tower_hall.litematic",
   "out/palespire_tower_hall_3d/palespire_tower_hall*.nbt",
+  "out/palespire_tower_hall_3d/palespire_tower_hall.mcstructure",
+  "out/palespire_tower_hall_3d/palespire_tower_hall_bedrock.mcpack",
   "out/palespire_tower_hall_3d/palespire_tower_hall_viewer.html",
   "out/palespire_tower_hall_3d/palespire_tower_hall_placement.txt",
 ]
@@ -110,6 +116,8 @@ hero = "palespire_glassmaker_iso.png"
 exports = [
   "out/palespire_glassmaker_3d/palespire_glassmaker.litematic",
   "out/palespire_glassmaker_3d/palespire_glassmaker*.nbt",
+  "out/palespire_glassmaker_3d/palespire_glassmaker.mcstructure",
+  "out/palespire_glassmaker_3d/palespire_glassmaker_bedrock.mcpack",
   "out/palespire_glassmaker_3d/palespire_glassmaker_viewer.html",
   "out/palespire_glassmaker_3d/palespire_glassmaker_placement.txt",
 ]
@@ -130,6 +138,8 @@ hero = "palespire_brewery_iso.png"
 exports = [
   "out/palespire_brewery_3d/palespire_brewery.litematic",
   "out/palespire_brewery_3d/palespire_brewery*.nbt",
+  "out/palespire_brewery_3d/palespire_brewery.mcstructure",
+  "out/palespire_brewery_3d/palespire_brewery_bedrock.mcpack",
   "out/palespire_brewery_3d/palespire_brewery_viewer.html",
   "out/palespire_brewery_3d/palespire_brewery_placement.txt",
 ]
@@ -150,6 +160,8 @@ hero = "palespire_stonemason_iso.png"
 exports = [
   "out/palespire_stonemason_3d/palespire_stonemason.litematic",
   "out/palespire_stonemason_3d/palespire_stonemason*.nbt",
+  "out/palespire_stonemason_3d/palespire_stonemason.mcstructure",
+  "out/palespire_stonemason_3d/palespire_stonemason_bedrock.mcpack",
   "out/palespire_stonemason_3d/palespire_stonemason_viewer.html",
   "out/palespire_stonemason_3d/palespire_stonemason_placement.txt",
 ]
@@ -189,6 +201,8 @@ hero = "palespire_quarry_iso.png"
 exports = [
   "out/palespire_quarry_3d/palespire_quarry.litematic",
   "out/palespire_quarry_3d/palespire_quarry*.nbt",
+  "out/palespire_quarry_3d/palespire_quarry.mcstructure",
+  "out/palespire_quarry_3d/palespire_quarry_bedrock.mcpack",
   "out/palespire_quarry_3d/palespire_quarry_viewer.html",
   "out/palespire_quarry_3d/palespire_quarry_placement.txt",
 ]

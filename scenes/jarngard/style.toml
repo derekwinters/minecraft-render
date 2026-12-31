@@ -82,6 +82,8 @@ exports = [
   { glob = "out/ward_dye/ward_dye_viewer.html", caption = "Layer-by-layer 3D viewer of the whole ward at its world coordinates, vaults included (the one for the Bedrock realm)" },
   { glob = "out/ward_dye/ward_dye.litematic", caption = "Litematica schematic of the whole ward at its world site (Java tools only)" },
   { glob = "out/ward_dye/ward_dye*.nbt", caption = "Structure-block tiles (Java only)" },
+  { glob = "out/ward_dye/ward_dye_tile_*.mcstructure", caption = "Bedrock structure tiles (.mcstructure), ward 1's wall columns void" },
+  { glob = "out/ward_dye/ward_dye_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load each tile (see the placement note)" },
   { glob = "out/ward_dye/ward_dye_placement.txt", caption = "Placement note for building by hand: world coordinates of every corner, the gate, both buildings, the vault digs, the pens and the garden" },
 ]
 hero = "ward_dye_plan.png"

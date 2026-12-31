@@ -571,9 +571,9 @@ block('mangrove_propagule', T.mangrove_propagule, shape='cross', opaque=False, o
 block('pale_oak_leaves', T.pale_oak_leaves)
 block('pale_oak_sapling', T.pale_oak_sapling, shape='cross', opaque=False, outline=False)
 block('pale_moss_block', T.pale_moss_block)
-block('poplar_log', {'side': T.poplar_log_side, 'top': T.poplar_log_top})   # Minecraft 26.3 (proposal)
+block('poplar_log', {'side': T.poplar_log_side, 'top': T.poplar_log_top})   # Minecraft 26.3 / Bedrock 26.50
 for _c in ('red', 'orange', 'yellow'):
-    block(f'poplar_leaves_{_c}', getattr(T, f'poplar_leaves_{_c}'))
+    block(f'poplar_leaves_{_c}', getattr(T, f'poplar_leaves_{_c}'))   # exported as <colour>_poplar_leaves
 block('poplar_sapling', T.poplar_sapling, shape='cross', opaque=False, outline=False)
 
 # --------------------------------------------------------------- nether materials

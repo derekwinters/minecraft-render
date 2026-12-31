@@ -46,11 +46,6 @@ RENAMED = {
 }
 # library blocks with no Bedrock block: placed as the nearest real block
 SUBSTITUTES = {
-    'minecraft:poplar_log': 'minecraft:birch_log',              # proposal block, not in the game
-    'minecraft:poplar_leaves_yellow': 'minecraft:birch_leaves',
-    'minecraft:poplar_leaves_orange': 'minecraft:birch_leaves',
-    'minecraft:poplar_leaves_red': 'minecraft:birch_leaves',
-    'minecraft:poplar_sapling': 'minecraft:birch_sapling',
     'minecraft:red_terracotta_stairs': 'minecraft:granite_stairs',   # no terracotta stairs
 }
 # any other unknown id: a block of the same kind, keeping its state

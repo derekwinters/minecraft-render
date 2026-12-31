@@ -53,7 +53,9 @@ CARTS = {'minecart', 'chest_minecart'}
 NOT_VANILLA = {'log_pile', 'chopping_block', 'potion_bottles', 'sulfur_brick_stairs',
                'lime_concrete_stairs', 'purple_concrete_stairs', 'red_terracotta_stairs'}
 # library name -> Minecraft id where they differ
-ALIASES = {'bed': 'red_bed'}
+ALIASES = {'bed': 'red_bed',
+           # poplar (Java 26.3, Bedrock 26.50): the game names the leaves <colour>_poplar_leaves
+           **{f'poplar_leaves_{_c}': f'{_c}_poplar_leaves' for _c in ('red', 'orange', 'yellow')}}
 
 AXIS_SUFFIX = ('_log', '_wood', '_hyphae')
 AXIS_NAMES = {'deepslate', 'basalt', 'polished_basalt', 'hay_block', 'bone_block', 'purpur_pillar',

@@ -44,6 +44,8 @@ hero = "highneedle_house_iso.png"
 exports = [
   "out/highneedle_house_3d/highneedle_house.litematic",
   "out/highneedle_house_3d/highneedle_house*.nbt",
+  "out/highneedle_house_3d/highneedle_house.mcstructure",
+  "out/highneedle_house_3d/highneedle_house_bedrock.mcpack",
   "out/highneedle_house_3d/highneedle_house_viewer.html",
   "out/highneedle_house_3d/highneedle_house_placement.txt",
 ]
@@ -68,6 +70,8 @@ hero = "highneedle_shop_iso.png"
 exports = [
   "out/highneedle_shop_3d/highneedle_shop.litematic",
   "out/highneedle_shop_3d/highneedle_shop*.nbt",
+  "out/highneedle_shop_3d/highneedle_shop.mcstructure",
+  "out/highneedle_shop_3d/highneedle_shop_bedrock.mcpack",
   "out/highneedle_shop_3d/highneedle_shop_viewer.html",
   "out/highneedle_shop_3d/highneedle_shop_placement.txt",
 ]
@@ -90,6 +94,8 @@ hero = "highneedle_chapel_iso.png"
 exports = [
   "out/highneedle_chapel_3d/highneedle_chapel.litematic",
   "out/highneedle_chapel_3d/highneedle_chapel*.nbt",
+  "out/highneedle_chapel_3d/highneedle_chapel.mcstructure",
+  "out/highneedle_chapel_3d/highneedle_chapel_bedrock.mcpack",
   "out/highneedle_chapel_3d/highneedle_chapel_viewer.html",
   "out/highneedle_chapel_3d/highneedle_chapel_placement.txt",
 ]
@@ -113,6 +119,8 @@ hero = "highneedle_turret_iso.png"
 exports = [
   "out/highneedle_turret_3d/highneedle_turret.litematic",
   "out/highneedle_turret_3d/highneedle_turret*.nbt",
+  "out/highneedle_turret_3d/highneedle_turret.mcstructure",
+  "out/highneedle_turret_3d/highneedle_turret_bedrock.mcpack",
   "out/highneedle_turret_3d/highneedle_turret_viewer.html",
   "out/highneedle_turret_3d/highneedle_turret_placement.txt",
 ]

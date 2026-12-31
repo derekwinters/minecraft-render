@@ -1,6 +1,6 @@
 """Färgargården, the whole dye ward, as 3D files placed at its world site: a self-contained HTML
-viewer, a placement note with the world coordinates to build by hand, and (for Java tools only) a
-Litematica schematic and structure .nbt tiles; plus two check renders.
+viewer, a placement note with the world coordinates to build by hand, a Litematica schematic,
+structure .nbt tiles, and for Bedrock .mcstructure tiles in a behaviour pack; plus two check renders.
 
     python scenes/jarngard/ward_dye/export_ward_dye.py [OUT_DIR]
 
@@ -32,7 +32,7 @@ from castlekit import handed as H                           # noqa: E402  (the f
 from blockrender import L                                   # noqa: E402  design-frame labels
 
 NAME = 'ward_dye'
-FORMATS = ('litematic', 'nbt', 'html')   # as the Dyehouse and Kiln house exports (no OBJ)
+FORMATS = ('litematic', 'nbt', 'mcstructure', 'mcpack', 'html')   # as the Dyehouse and Kiln house exports (no OBJ)
 AUTHOR = 'modular-castle'
 WALK_Y = 93                 # USER (Järngård): walking level Y 93
 VAULT_DEPTH = 6             # CODE (standard vault): its hall walks at g-6, Y 87
@@ -168,9 +168,9 @@ def note_lines(res, model, unmapped, left_out):
     spare = strips[len(K.DYE_PLANTS):]
     return [
         '',
-        'FOR THE BEDROCK REALM: build by hand from the world coordinates below (the viewer shows every',
-        'block, layer by layer). The .litematic and .nbt files are for Java tools only; Bedrock cannot',
-        'load them.',
+        'FOR THE BEDROCK REALM: load the .mcstructure tiles from ward_dye_bedrock.mcpack with the',
+        '/structure load commands under "Bedrock Edition" below, or build by hand from the world',
+        'coordinates (the viewer shows every block, layer by layer). The .litematic and .nbt files are for Java.',
         '',
         'SITE (USER): west of ward 1, sharing ward 1\'s west curtain, on the spot the logging ward 2',
         'proposal had (chunks 162..164, -14..-11). The design is mirrored east-west to fit:',
@@ -228,11 +228,12 @@ def note_lines(res, model, unmapped, left_out):
         f'Also by hand (they stand over ward 1\'s tower foot, so the files leave them out): {over}.',
         'Bedrock: the hoppers, copper golems, item frames and plants get a separate Bedrock check.',
         '',
-        'JAVA TOOLS ONLY from here on (Litematica, structure blocks); none of it applies on the Bedrock realm.',
+        'THE FILES (Litematica, structure blocks, Bedrock /structure load):',
         f'  box X {lo[0]}..{hi[0]}, Y {lo[1]}..{hi[1]}, Z {lo[2]}..{hi[2]} ({size[0]} x {size[1]} x {size[2]}), {len(model.states)} blocks.',
         f'  The box reaches over ward 1\'s west curtain and NW and SW towers (their footprint at {wxr(0, 4)} inside the box).',
         f'  Those columns, and the box columns the ward does not use, are not the ward\'s: {len(model.void)} empty cells.',
-        '  The .nbt tiles hold them as structure_void, so a structure block paste keeps ward 1\'s wall and towers.',
+        '  The .nbt and .mcstructure tiles hold them as structure void, so a structure block paste or',
+        '  /structure load keeps ward 1\'s wall and towers.',
         '  The .litematic holds them as air: paste it with Litematica\'s replace behaviour set to "None"',
         '  (only into air) or it clears ward 1\'s wall and towers. Nothing of the ward is in those columns',
         f'  from Y {WALK_Y - 1} (ward 1\'s curtain foundation) up; below that the ward\'s ground pad is left out',

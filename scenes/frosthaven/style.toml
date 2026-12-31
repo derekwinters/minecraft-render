@@ -30,6 +30,8 @@ exports = [
   { glob = "out/frosthaven_village_3d/frosthaven_village_viewer.html", caption = "Layer-by-layer 3D viewer of the whole village" },
   { glob = "out/frosthaven_village_3d/frosthaven_village.litematic", caption = "Litematica schematic (placeholder paste corner)" },
   { glob = "out/frosthaven_village_3d/frosthaven_village*.nbt", caption = "Structure-block tiles" },
+  { glob = "out/frosthaven_village_3d/frosthaven_village_tile_*.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/frosthaven_village_3d/frosthaven_village_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/frosthaven_village_3d/frosthaven_village_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 readme = "village/README.md"
@@ -55,6 +57,8 @@ exports = [
   { glob = "out/frosthaven_longhouse_3d/frosthaven_longhouse_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/frosthaven_longhouse_3d/frosthaven_longhouse.litematic", caption = "Litematica schematic (placeholder paste corner)" },
   { glob = "out/frosthaven_longhouse_3d/frosthaven_longhouse.nbt", caption = "Structure-block file" },
+  { glob = "out/frosthaven_longhouse_3d/frosthaven_longhouse.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/frosthaven_longhouse_3d/frosthaven_longhouse_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/frosthaven_longhouse_3d/frosthaven_longhouse_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 readme = "longhouse/README.md"
@@ -75,6 +79,8 @@ exports = [
   { glob = "out/frosthaven_dwelling_3d/frosthaven_dwelling_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/frosthaven_dwelling_3d/frosthaven_dwelling.litematic", caption = "Litematica schematic (placeholder paste corner)" },
   { glob = "out/frosthaven_dwelling_3d/frosthaven_dwelling.nbt", caption = "Structure-block file" },
+  { glob = "out/frosthaven_dwelling_3d/frosthaven_dwelling.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/frosthaven_dwelling_3d/frosthaven_dwelling_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/frosthaven_dwelling_3d/frosthaven_dwelling_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 readme = "dwelling/README.md"
@@ -91,6 +97,8 @@ exports = [
   { glob = "out/frosthaven_dwelling_porch_3d/frosthaven_dwelling_porch_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/frosthaven_dwelling_porch_3d/frosthaven_dwelling_porch.litematic", caption = "Litematica schematic (placeholder paste corner)" },
   { glob = "out/frosthaven_dwelling_porch_3d/frosthaven_dwelling_porch.nbt", caption = "Structure-block file" },
+  { glob = "out/frosthaven_dwelling_porch_3d/frosthaven_dwelling_porch.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/frosthaven_dwelling_porch_3d/frosthaven_dwelling_porch_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/frosthaven_dwelling_porch_3d/frosthaven_dwelling_porch_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -106,6 +114,8 @@ exports = [
   { glob = "out/frosthaven_dwelling_annex_3d/frosthaven_dwelling_annex_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/frosthaven_dwelling_annex_3d/frosthaven_dwelling_annex.litematic", caption = "Litematica schematic (placeholder paste corner)" },
   { glob = "out/frosthaven_dwelling_annex_3d/frosthaven_dwelling_annex.nbt", caption = "Structure-block file" },
+  { glob = "out/frosthaven_dwelling_annex_3d/frosthaven_dwelling_annex.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/frosthaven_dwelling_annex_3d/frosthaven_dwelling_annex_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/frosthaven_dwelling_annex_3d/frosthaven_dwelling_annex_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -124,6 +134,8 @@ exports = [
   { glob = "out/frosthaven_smithy_3d/frosthaven_smithy_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/frosthaven_smithy_3d/frosthaven_smithy.litematic", caption = "Litematica schematic (placeholder paste corner)" },
   { glob = "out/frosthaven_smithy_3d/frosthaven_smithy.nbt", caption = "Structure-block file" },
+  { glob = "out/frosthaven_smithy_3d/frosthaven_smithy.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/frosthaven_smithy_3d/frosthaven_smithy_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/frosthaven_smithy_3d/frosthaven_smithy_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 readme = "smithy/README.md"
@@ -147,6 +159,8 @@ exports = [
   { glob = "out/frosthaven_mining_outpost_3d/frosthaven_mining_outpost_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/frosthaven_mining_outpost_3d/frosthaven_mining_outpost.litematic", caption = "Litematica schematic (placeholder paste corner)" },
   { glob = "out/frosthaven_mining_outpost_3d/frosthaven_mining_outpost.nbt", caption = "Structure-block file" },
+  { glob = "out/frosthaven_mining_outpost_3d/frosthaven_mining_outpost.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/frosthaven_mining_outpost_3d/frosthaven_mining_outpost_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/frosthaven_mining_outpost_3d/frosthaven_mining_outpost_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 readme = "mining_outpost/README.md"
@@ -169,6 +183,8 @@ exports = [
   { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house.litematic", caption = "Litematica schematic (placeholder paste corner)" },
   { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house.nbt", caption = "Structure-block file" },
+  { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 readme = "enchanting_house/README.md"
@@ -189,6 +205,8 @@ exports = [
   { glob = "out/frosthaven_palisade_3d/frosthaven_palisade_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/frosthaven_palisade_3d/frosthaven_palisade.litematic", caption = "Litematica schematic (placeholder paste corner)" },
   { glob = "out/frosthaven_palisade_3d/frosthaven_palisade.nbt", caption = "Structure-block file" },
+  { glob = "out/frosthaven_palisade_3d/frosthaven_palisade.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/frosthaven_palisade_3d/frosthaven_palisade_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/frosthaven_palisade_3d/frosthaven_palisade_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 readme = "palisade/README.md"
@@ -208,6 +226,8 @@ exports = [
   { glob = "out/frosthaven_jetty_3d/frosthaven_jetty_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/frosthaven_jetty_3d/frosthaven_jetty.litematic", caption = "Litematica schematic (placeholder paste corner)" },
   { glob = "out/frosthaven_jetty_3d/frosthaven_jetty.nbt", caption = "Structure-block file" },
+  { glob = "out/frosthaven_jetty_3d/frosthaven_jetty.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/frosthaven_jetty_3d/frosthaven_jetty_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/frosthaven_jetty_3d/frosthaven_jetty_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 readme = "jetty/README.md"

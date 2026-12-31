@@ -17,7 +17,7 @@ from blockrender import World                                         # noqa: E4
 from blockrender import nbt                                           # noqa: E402
 from blockrender import bedrock as BR                                 # noqa: E402
 from blockrender.export import (Model, Placement, export, info, read_mcstructure,  # noqa: E402
-                                structure_tiles, BEDROCK_MAX)
+                                structure_tiles, BEDROCK_MAX, export_formats, DEFAULT_FORMATS)
 from blockrender.palette import PALETTE                               # noqa: E402
 from blockrender.states import Mapper, ENTITIES, NOT_VANILLA          # noqa: E402
 
@@ -95,6 +95,32 @@ class TestMapping(unittest.TestCase):
                 if c.issue and st[0] not in BR.SUBSTITUTES:
                     missing.setdefault(name, c.issue)
         self.assertEqual(missing, {}, 'add the block to the table or to bedrock.SUBSTITUTES')
+
+    def test_poplar_is_its_own_block(self):
+        """Poplar (Java 26.3, Bedrock 26.50): the log keeps its axis, each leaf colour
+        is its own Bedrock block (persistent once pasted), the sapling is real; none
+        is substituted."""
+        for axis in ('x', 'y', 'z'):
+            w = World()
+            w.put(0, 0, 0, 'poplar_log', axis=axis)
+            st = Mapper(w).state((0, 0, 0))
+            self.assertEqual(st, ('minecraft:poplar_log', {'axis': axis}))
+            c = BR.convert(*st)
+            self.assertEqual((c.name, c.states, c.issue), ('minecraft:poplar_log', {'pillar_axis': axis}, None))
+        for colour in ('red', 'orange', 'yellow'):
+            w = World()
+            w.put(0, 0, 0, f'poplar_leaves_{colour}')
+            st = Mapper(w).state((0, 0, 0))
+            self.assertEqual(st[0], f'minecraft:{colour}_poplar_leaves')
+            c = BR.convert(*st)
+            self.assertEqual(c.name, f'minecraft:{colour}_poplar_leaves')
+            self.assertEqual(c.states['persistent_bit'], True)
+            self.assertIsNone(c.issue)
+        c = BR.convert('minecraft:poplar_sapling', {'stage': '0'})
+        self.assertEqual((c.name, c.issue), ('minecraft:poplar_sapling', None))
+        for name in ('stripped_poplar_log', 'poplar_wood', 'poplar_planks', 'poplar_stairs', 'poplar_door'):
+            self.assertEqual(BR.convert('minecraft:' + name).name, 'minecraft:' + name)
+        self.assertFalse([k for k in BR.SUBSTITUTES if 'poplar' in k])
 
     def test_substitutes_are_real_bedrock_blocks(self):
         blocks = BR.table()['blocks']
@@ -236,8 +262,8 @@ class TestMapping(unittest.TestCase):
         self.assertEqual(c.states['weirdo_direction'], 0)
         self.assertIn('no Bedrock block', c.issue)
         self.assertEqual(BR.convert('minecraft:not_a_block').name, 'minecraft:stone')
-        c = BR.convert('minecraft:poplar_log', {'axis': 'y'})
-        self.assertEqual((c.name, c.states), ('minecraft:birch_log', {'pillar_axis': 'y'}))
+        c = BR.convert('minecraft:red_terracotta_stairs', {'facing': 'east'})
+        self.assertEqual(c.name, 'minecraft:granite_stairs')
         self.assertIn('not in Bedrock', c.issue)
 
     def test_block_entities(self):
@@ -412,13 +438,50 @@ class TestMcstructure(unittest.TestCase):
 
     def test_placement_note_lists_substitutes(self):
         w = World()
-        w.put(0, 0, 0, 'poplar_log')
+        w.put(0, 0, 0, 'red_terracotta', shape='stairs')     # Java's id, which Bedrock lacks
         with tempfile.TemporaryDirectory() as d:
             r = self.export(w, d)
             self.assertEqual(r['bedrock_issues'],
-                             {'minecraft:poplar_log: not in Bedrock, placed as minecraft:birch_log': 1})
+                             {'minecraft:red_terracotta_stairs: not in Bedrock, placed as minecraft:granite_stairs': 1})
             with open(os.path.join(d, 'hut_placement.txt')) as f:
-                self.assertIn('placed as minecraft:birch_log (x1)', f.read())
+                self.assertIn('placed as minecraft:granite_stairs (x1)', f.read())
+
+
+class TestBedrockByDefault(unittest.TestCase):
+    def test_export_formats(self):
+        self.assertEqual(export_formats(('litematic', 'html')),
+                         ('litematic', 'html', 'mcstructure', 'mcpack'))
+        self.assertEqual(export_formats(('nbt',)), ('nbt', 'mcstructure', 'mcpack'))
+        self.assertEqual(export_formats(('html', 'obj')), ('html', 'obj'))       # no Java schematic
+        self.assertEqual(export_formats(('litematic',), bedrock=False), ('litematic',))
+        self.assertEqual(export_formats(('html',), bedrock=True), ('html', 'mcstructure', 'mcpack'))
+        self.assertEqual(export_formats(('mcstructure', 'nbt')), ('mcstructure', 'nbt', 'mcpack'))
+        self.assertIn('mcpack', DEFAULT_FORMATS)
+
+    def test_java_exports_bring_the_bedrock_pair(self):
+        w = World()
+        w.put(0, 0, 0, 'stone')
+        with tempfile.TemporaryDirectory() as d:
+            names = lambda r: sorted(os.path.basename(f) for f in r['files'])
+            self.assertEqual(names(export(w, os.path.join(d, 'a'), quiet=True)),
+                             ['a.litematic', 'a.mcstructure', 'a.nbt', 'a_bedrock.mcpack',
+                              'a_placement.txt', 'a_viewer.html'])
+            self.assertEqual(names(export(w, os.path.join(d, 'b'), ('litematic',), quiet=True)),
+                             ['b.litematic', 'b.mcstructure', 'b_bedrock.mcpack', 'b_placement.txt'])
+            self.assertEqual(names(export(w, os.path.join(d, 'c'), ('litematic',), quiet=True,
+                                          bedrock=False)),
+                             ['c.litematic', 'c_placement.txt'])
+
+    def test_mason_sidecar_opt_out(self):
+        from blockrender.mason import cli
+        from blockrender.mason.load import Settings
+        s = Settings('x.mason', 'x', 'X')
+        self.assertEqual(cli.formats(s), ('litematic', 'nbt', 'mcstructure', 'mcpack', 'html'))
+        s = Settings('x.mason', 'x', 'X', exports=['litematic', 'html'])
+        self.assertEqual(cli.formats(s), ('litematic', 'html', 'mcstructure', 'mcpack'))
+        s = Settings('x.mason', 'x', 'X', exports=['litematic', 'html'], bedrock=False)
+        self.assertEqual(cli.formats(s), ('litematic', 'html'))
+        self.assertEqual(cli.formats(Settings('x.mason', 'x', 'X', exports=False)), ())
 
 
 if __name__ == '__main__':

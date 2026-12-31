@@ -16,7 +16,16 @@ read off a picture.
 | `json` | `<name>_blocks.json` | block snapshot: one `[X, Y, Z, id, state]` per line, sorted, for diffs and tests (not loadable in game) |
 
 Every export also writes `<name>_placement.txt` with the world box and the
-corner to paste at. The default formats are `litematic`, `nbt` and `html`.
+corner to paste at. The default formats are `litematic`, `nbt`, `mcstructure`,
+`mcpack` and `html`.
+
+An export that writes a `.litematic` or `.nbt` writes the Bedrock
+`.mcstructure` and `_bedrock.mcpack` too, even when `formats=` leaves them
+out, so every build that can be pasted in Java can be loaded in Bedrock.
+To leave them out, pass `bedrock=False` (CLI: `--no-bedrock`; Mason sidecar:
+`bedrock = false`). A build that shares a wall with one already standing
+needs no opt-out: its `void=` cells are void in the `.mcstructure` as in the
+`.nbt`, so `/structure load` keeps that wall.
 
 ## From a scene
 
@@ -32,7 +41,7 @@ structure tiles (`tiles` for the `.nbt`, `bedrock_tiles` for the
 `.mcstructure`) and `bedrock_issues`, the Bedrock substitutions with their
 counts. Other arguments: `title=` (viewer title), `note=` (written
 into the schematic description and shown in the viewer), `author=`,
-`data_version=`, `fallback=`, `include_air=` and `void=`.
+`data_version=`, `fallback=`, `include_air=`, `void=` and `bedrock=`.
 
 `void=` lists library-frame positions the build does not own, such as a
 neighbour's wall that falls inside the export box. The ones the build leaves
@@ -55,7 +64,8 @@ The CLI runs the scene file without its `__main__` block and exports a
 returns a `World` (or a tuple whose first item is one); by default it takes
 the first `build()` or `World` it finds. Other options: `--rotate`,
 `--mirror-x`, `--name`, `--author`, `--data-version`, `--fallback`,
-`--no-air` (leave air out of the `.nbt` and `.mcstructure`). `--info` decodes a
+`--no-air` (leave air out of the `.nbt` and `.mcstructure`), `--no-bedrock`
+(no `.mcstructure` or `.mcpack` beside the Java files). `--info` decodes a
 `.litematic`, `.nbt`, `.mcstructure` or `_blocks.json` and prints a summary.
 
 ## World coordinates
@@ -135,14 +145,25 @@ with `direction`, chests and furnaces `minecraft:cardinal_direction`
 water and lava `liquid_depth`. Buttons, levers and vines, where two Java
 properties make one Bedrock state, are stored state by state.
 
+Poplar (Java 26.3, Bedrock 26.50) is newer than blocksJ2B, so the table
+makes the poplar wood set from pale oak's rows with the names swapped
+(`DERIVED_WOODS` in `bedrock_table.py`), for every poplar block that
+`bedrock/1.26.70/blockStates.json` lists: `poplar_log` (`pillar_axis`),
+`stripped_poplar_log`, `poplar_wood`, `poplar_planks`, stairs, slabs,
+doors, fences and the rest, `poplar_sapling` (`age_bit`) and the three leaf
+colours `red_poplar_leaves`, `orange_poplar_leaves` and
+`yellow_poplar_leaves` (`persistent_bit`). minecraft-data has no Java 26.3
+yet (`pc` stops at 26.1), so the Java ids are taken to be the Bedrock names,
+as for every wood set since 1.20: the library's `poplar_leaves_<colour>`
+blocks are exported as `<colour>_poplar_leaves` in Java and Bedrock alike.
+
 What Bedrock keeps in block entities goes into `block_position_data`: bed
 colours (`color`), banner colours (`Base`) and the plant in a flower pot
 (`PlantBlock`). Chest contents and sign text are not exported (nor in the
 `.nbt`).
 
-A block with no Bedrock block never stops an export. The proposal poplar
-blocks become birch, red terracotta stairs become granite stairs
-(`bedrock.SUBSTITUTES`); any other unknown id becomes a block of the same
+A block with no Bedrock block never stops an export. Red terracotta stairs
+become granite stairs (`bedrock.SUBSTITUTES`); any other unknown id becomes a block of the same
 kind keeping its state (an unknown `*_stairs` becomes stone brick stairs) or
 stone. Each one is printed, returned in `bedrock_issues` and listed in the
 placement note. A test tries every palette block in its shapes' states and

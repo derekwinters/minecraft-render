@@ -18,6 +18,12 @@ states Bedrock added since (stair corners, fence and pane connections) are
 filled from the Java property with the same meaning (see upgrade()), and every
 Bedrock state written is checked against blockStates.
 
+Wood sets newer than blocksJ2B (poplar: Bedrock 26.50, Java 26.3) are made
+from the newest set it has (pale oak), with the names swapped, when the newest
+blockStates lists the new Bedrock block (see derive()). Their Java ids are the
+Bedrock names, as for every wood set since 1.20: minecraft-data has no Java
+release with them yet (pc stops at 26.1).
+
 For every Java block the table stores the Bedrock state of its default Java
 state plus, per Java property value, the Bedrock states (or name) it changes.
 Applying the changes of each given property to the default reproduces
@@ -94,6 +100,41 @@ def bedrock_domains(block_states):
                 val = 'true' if val else 'false'
             dd.setdefault(k, set()).add(str(val))
     return d
+
+
+# wood sets blocksJ2B lacks: (new, template); a template row is copied when
+# blockStates lists the copy's Bedrock block
+DERIVED_WOODS = (('poplar', 'pale_oak'),)
+
+
+def derive(j2b, defaults, domains, woods=DERIVED_WOODS):
+    """Copy the template wood's blocksJ2B rows and Java defaults to each new wood
+    set (j2b and defaults are changed in place) -> sorted new Java ids. Leaves
+    come in the colours blockStates lists (<colour>_poplar_leaves), each copied
+    from the template's leaves; a Java id blocksJ2B already has is left as it is."""
+    have = {parse(k)[0] for k in j2b}
+    added = set()
+    for new, old in woods:
+        leaves = sorted(n[len('minecraft:'):-len(f'_{new}_leaves')] for n in domains
+                        if n.endswith(f'_{new}_leaves'))
+        for jk, bk in list(j2b.items()):
+            if old not in jk:
+                continue
+            if f'{old}_leaves' in jk:
+                swaps = [(f'{old}_leaves', f'{c}_{new}_leaves') for c in leaves]
+            else:
+                swaps = [(old, new)]
+            tid = parse(jk)[0]
+            for a, b in swaps:
+                jk2, bk2 = jk.replace(a, b), bk.replace(a, b)
+                jid, bname = parse(jk2)[0], parse(bk2)[0]
+                if jid in have or bname not in domains:
+                    continue
+                j2b[jk2] = bk2
+                added.add(jid)
+                if jid not in defaults and tid in defaults:
+                    defaults[jid] = dict(defaults[tid])
+    return sorted(added)
 
 
 def upgrade(jp, bname, bst, domains):
@@ -260,7 +301,9 @@ def main(argv=None):
     j2b, bstates, pc = load('blocksJ2B.json'), load('blockStates.json'), load('pc_blocks.json')
     versions = {s['version'] for s in bstates}
     domains = bedrock_domains(bstates)
-    blocks, irregular = build(j2b, java_defaults(pc), bedrock_types(bstates), domains)
+    defaults = java_defaults(pc)
+    derived = derive(j2b, defaults, domains)
+    blocks, irregular = build(j2b, defaults, bedrock_types(bstates), domains)
     bad = check(blocks, domains)
     if bad:
         print(f'{len(bad)} Bedrock states not in blockStates.json:', *bad[:20], sep='\n  ')
@@ -272,6 +315,7 @@ def main(argv=None):
                   'blockStates': f'data/bedrock/{a.bedrock}/blockStates.json',
                   'java_blocks': f'data/pc/{a.java}/blocks.json'},
         'block_version': max(versions),
+        'derived': {'from': {new: old for new, old in DERIVED_WOODS}, 'blocks': derived},
         'irregular': irregular,
         'blocks': blocks,
     }
@@ -285,7 +329,8 @@ def main(argv=None):
                            for k, v in blocks.items()))
         f.write('\n}}\n')
     print(f'{len(blocks)} Java blocks -> {a.out} ({os.path.getsize(a.out)} bytes); '
-          f'{len(irregular)} stored state by state: {", ".join(irregular)}')
+          f'{len(irregular)} stored state by state: {", ".join(irregular)}; '
+          f'{len(derived)} derived: {", ".join(derived)}')
     return 0
 
 
