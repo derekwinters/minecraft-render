@@ -60,7 +60,8 @@ bedroom, personal storage, garret bunks). Its README (`tall-tower-house/README.m
 stair, the room plan and the floor 2 workshop.
 
 The views draw the ward the right way round: looking south from outside the gate, east is
-on the left, as in game (see `castlekit/handed.py`).
+on the left, as in game and in the 3D viewer (the library draws every frame world-true; a
+frame placed mirrored is drawn with `castlekit/handed.py`).
 
 
 ## Standalone buildings and structures

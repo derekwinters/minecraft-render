@@ -66,13 +66,19 @@ Renders go to `out/`, which is ignored by git. PNGs are never committed.
         |   /
         |  /
         | /
-        +----------- x (left -> right across the front)
+        +----------- x (across the front)
    z = 0 is the front face plane; z < 0 is outside, in front of the build
 ```
 
 A block at `(x, y, z)` fills the unit cube from `(x, y, z)` to `(x+1, y+1, z+1)`.
 All ranges (`fill`, `clear`, clip ranges) are inclusive. A floor whose walking
 surface is at y = N has its blocks at y = N-1.
+
+The frame is Minecraft's (right-handed: the default export puts x on world X,
+east, and z on Z, south), and every render is world-true, as the game and the
+3D viewer show the build: seen from the front, +x runs to the **left**. Left
+and right in view names and Mason words mean -x and +x, the build's left and
+right as seen from inside it looking out through its front.
 
 ## Documentation
 
