@@ -1,0 +1,33 @@
+# The Palespire granary hall: the storage half of the mill and granary
+# (mill.py stamps it beside the windmill tower and builds the tower, the
+# cellar, the stairs, the sails, the fittings and the lights). A compact
+# stone hall of the workshop family with its 45-degree deepslate brick gable
+# to the street, a pointed front door and, in the gable over it, the grain
+# loft's loading door under a hoist beam (mill.py). The ceiling on row 5 is
+# the grain loft's floor, open under the roof.
+# Places are counted from the hall's front-left corner, y 0 the floor
+# course (the walking surface inside y 1, the grass y -1).
+# Sources: USER = stated by the user, ESTIMATE = proposed here.
+theme: palespire
+site: 1x1 chunks                      # ESTIMATE: mill.py stamps the hall alone, the tower at its left
+
+buildings:
+  - name: house
+    at: {left: 2, front: 2}           # the hall's front-left corner on the site
+    workshop hall:
+      wide: 11                        # ESTIMATE (USER: workshop halls about 11 x 9)
+      deep: 9                         # ESTIMATE
+      walls: 5                        # USER (tower hall): 4 rows of air and the ceiling on row 5
+      pilasters: {wide: 2, at: front right and back right}   # ESTIMATE: the windmill tower stands against the left wall
+      corbels: {every: 2, along: left and right}   # ESTIMATE: under the eaves, as the glassmaker
+      ridge: front to back            # ESTIMATE: the gable and its loading door to the street
+      roof: 45-degree                 # ESTIMATE: the workshops' pitch; ridge y 11, room for the loft under it
+      eaves: 1                        # ESTIMATE
+      finials: 2                      # ESTIMATE: a deepslate brick post and a chain on the ridge's ends
+      weathered: {row: 1, seed: 23}   # ESTIMATE: moss and cracks low down only
+    hall opening:
+      - {wall: front, at: 4 to 6, rows: 1 to 3, frame: ring, door: yes}   # ESTIMATE: the pointed front door
+      - {wall: front, at: [2, 8], rows: 2 to 4}      # ESTIMATE: an open lancet either side
+      - {wall: right, at: [2, 6], rows: 2 to 4}      # ESTIMATE: two lancets down the right, beside the cellar stair
+      - {wall: back, at: [4], rows: 1 to 2, door: yes}   # ESTIMATE: a back door to the fields (6 from the left seen from the front)
+      - {wall: back, at: [7], rows: 2 to 4}          # ESTIMATE: a lancet behind the loft stair (3 from the left seen from the front; the oven takes the right end), out of line with the front lancets and the front door's open sidelights
