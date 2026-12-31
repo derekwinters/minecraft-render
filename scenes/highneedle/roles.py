@@ -5,8 +5,10 @@ Every builder and scene of the style asks for a role (P['wall'], P['roof'],
 adding) one table here. Scenes pick the palette with palette(); the default is
 DEFAULT.
 
-The final palette is NOT chosen yet: another study is comparing colour mixes.
-'verdigris' is the WORKING palette, picked to fit the user's words:
+The style's palette is 'nightstone_moon' (DEFAULT), the user's pick from the
+palette studies (palettes.py, palette_study/, warped_study/). 'verdigris', below,
+was the WORKING palette before it, picked to fit the user's words; it stays as a
+named palette for the comparisons:
 
 - USER: "Quartz is an option for white too. Nether quartz isn't hard to get."
 - USER: "We can pivot from purple too or mix in colors. It needs to be a little
@@ -91,7 +93,30 @@ PALETTES = {
     },
 }
 
-DEFAULT = 'verdigris'
+# Nightstone Moon: the chosen palette (USER: "Nightstone Moon", after the palette
+# studies in palettes.py). The verdigris table with the stone, wood, roofs and
+# lights swapped: a polished blackstone brick ground storey on a rough blackstone
+# plinth, a smooth quartz upper storey, quartz brick bands and smooth quartz arches,
+# fluted quartz pillar ribs, chiseled polished blackstone keystones, warped wood and
+# teal warped roofs, a gold collar under a white end-rod needle, cyan glass and soul
+# lanterns. palettes.warped_palette('nightstone_moon') builds the same table (a test
+# checks they agree).
+PALETTES['nightstone_moon'] = dict(PALETTES['verdigris'], **{
+    'base': 'blackstone', 'base_stairs': 'blackstone_stairs', 'base_slab': 'blackstone_slab',
+    'wall': 'polished_blackstone_bricks',        # ground storeys, lower shafts: dark
+    'wall_smooth': 'smooth_quartz',               # upper storeys, turrets, gables: light
+    'trim': 'quartz_bricks', 'trim_stairs': 'smooth_quartz_stairs', 'trim_slab': 'smooth_quartz_slab',
+    'rib': 'quartz_pillar', 'keystone': 'chiseled_polished_blackstone',
+    'post': 'warped_stem',
+    'wood': 'warped_planks', 'wood_stairs': 'warped_stairs', 'wood_slab': 'warped_slab',
+    'fence': 'warped_fence', 'door': 'warped_door', 'trapdoor': 'warped_trapdoor',
+    'roof': 'warped_planks', 'roof_stairs': 'warped_stairs', 'roof_slab': 'warped_slab',
+    'eave': 'warped_planks', 'eave_stairs': 'warped_stairs', 'eave_slab': 'warped_slab',
+    'gold': 'gold_block', 'finial': 'end_rod',
+    'glass': 'cyan_stained_glass_pane', 'light': 'soul_lantern',
+})
+
+DEFAULT = 'nightstone_moon'   # the style's palette (USER); 'verdigris' was the working one before it
 
 
 def palette(name=DEFAULT):
