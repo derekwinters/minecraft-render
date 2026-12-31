@@ -450,6 +450,8 @@ hero = "ward_keep_iso.png"
 exports = [
   "out/ward_keep_3d/ward_keep.litematic",
   "out/ward_keep_3d/ward_keep_tile_*.nbt",
+  "out/ward_keep_3d/ward_keep.mcstructure",
+  "out/ward_keep_3d/ward_keep_bedrock.mcpack",
   "out/ward_keep_3d/ward_keep_viewer.html",
   "out/ward_keep_3d/ward_keep_placement.txt",
 ]
