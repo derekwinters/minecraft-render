@@ -194,6 +194,10 @@ The vault's own sizes (slab, ring, hall, slots) are the standard's
 
 ## 3D files
 
+**In Färgargården the apiary stands on plot (1, 1)** (USER), over the second
+vault; the module still draws that plot as its grass yard. The hatch stays
+where it is, on the apiary's walk (see `scenes/jarngard/ward_dye/README.md`).
+
 **In Färgargården the Dyehouse is built mirrored east-west** (the ward stands
 west of ward 1, USER): it stands at world X 2596..2605, Z -206..-195, its
 module east wall on the west (the gate side) and the yard vault to its east.

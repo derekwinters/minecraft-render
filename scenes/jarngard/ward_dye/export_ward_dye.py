@@ -8,7 +8,7 @@ Writes OUT_DIR/ward_dye_viewer.html, ward_dye_placement.txt, ward_dye.litematic 
 (default OUT_DIR out/ward_dye), and out/ward_dye_export_iso.png and out/ward_dye_export_vaults.png.
 The build is ward_dye_kit.build() as the ward renders draw it (layout v5): the curtain with the
 wall gate in its right side, the corner towers, the lanes, the dye garden, the sheep pens with
-their locks, the Kiln house, the yard and the Dyehouse with their standard chunk vaults.
+their locks, the Kiln house, the apiary and the Dyehouse with their standard chunk vaults.
 
 The site (USER): WEST of ward 1, sharing ward 1's west curtain (ward 1's plots are world
 X 2640..2703, Z -224..-161). The design's x 0 side is that wall, so the design frame is mirrored
@@ -74,12 +74,61 @@ def shared_cells(res):
     return out
 
 
+def shared_columns(res):
+    """The (x, z) columns of ward 1's wall and towers (their footprint)."""
+    return {(x, z) for x, y, z in shared_cells(res)}
+
+
 def files_world(res):
-    """The ward as exported: everything but ward 1's wall and towers."""
-    gone = shared_cells(res)
-    w = World()
-    w.blocks = {p: b for p, b in res['world'].blocks.items() if p not in gone}
+    """The ward as exported: everything but ward 1's wall and towers, and nothing at all in their
+    columns from the ground row (g-1, where ward 1's curtain foundation is) up; below that the
+    ward's ground pad is left out too, except over the Kiln house vault, whose ceiling (g-2) runs
+    under the shared wall."""
+    w, gone, _ = _files(res)
     return w, len(gone)
+
+
+def by_hand_over_wall(res):
+    """The ward's own blocks (not its ground pad) that stand in ward 1's wall and tower columns
+    and so are not in the files: build them by hand."""
+    return _files(res)[2]
+
+
+def _files(res):
+    gone = shared_cells(res)
+    cols = shared_columns(res)
+    pads = res['own']['pads']
+    g = res['g']
+    vault = {(x, z) for (x, y, z) in res['world'].blocks if (x, z) in cols and y < g - 2}
+    w = World()
+    hand = {}
+    for p, b in res['world'].blocks.items():
+        c = (p[0], p[2])
+        if p in gone:
+            continue
+        if c in cols and p[1] >= g - 1:
+            if p not in pads:
+                hand[p] = b
+            continue
+        if p in pads and c in cols and c not in vault:
+            continue
+        w.blocks[p] = b
+    return w, gone, hand
+
+
+def void_cells(res, w):
+    """Design cells inside the export box that the ward does not own: every empty cell over ward 1's
+    wall and tower footprint, and every cell of a box column the ward has no block in. The .nbt holds
+    them as structure_void so a structure block paste keeps what stands there."""
+    xs, ys, zs = zip(*w.blocks)
+    own = {(x, z) for x, y, z in w.blocks}
+    cols = shared_columns(res)
+    out = set()
+    for x in range(min(xs), max(xs) + 1):
+        for z in range(min(zs), max(zs) + 1):
+            if (x, z) in cols or (x, z) not in own:
+                out |= {(x, y, z) for y in range(min(ys), max(ys) + 1) if (x, y, z) not in w.blocks}
+    return out
 
 
 def note_lines(res, model, unmapped, left_out):
@@ -102,6 +151,15 @@ def note_lines(res, model, unmapped, left_out):
     kiln = (kb[0], kb[0] + 9, kb[1], kb[1] + 7)
     dye = (db[0], db[0] + 9, db[1], db[1] + 11)
     y0, y1 = K.YARD[0], K.YARD[1]
+    aw = res['apiary']['world']
+    hives = [p for p, b in aw.blocks.items() if b.name == 'beehive']
+    hx = (min(p[0] for p in hives), max(p[0] for p in hives))
+    hz = (min(p[2] for p in hives), max(p[2] for p in hives))
+    hy = hives[0][1] + dy
+    ag = next((p[0], p[2]) for p, b in aw.blocks.items() if b.name == 'spruce_fence_gate')
+    hb = by_hand_over_wall(res)
+    over = '; '.join(f'{b.name.replace("_", " ")} at X {wx(x)} Y {y + dy} Z {wz(z)}'
+                     for (x, y, z), b in sorted(hb.items(), key=lambda t: (t[0][2], t[0][1], t[0][0])))
     pg = res['info']['pens']
     strips = res['info']['strips']
     lo, hi = model.min, model.max
@@ -137,7 +195,13 @@ def note_lines(res, model, unmapped, left_out):
         f'    then {len(spare)} spare strips from {wxr(*spare[0]["x"])} to {wxr(*spare[-1]["x"])} (every 3 blocks);',
         f'    composters along Z {wz(K.COMPOSTERS[2])}, {wxr(K.COMPOSTERS[0], K.COMPOSTERS[1])}, behind the spares.',
         f'Kiln house: {wxr(kiln[0], kiln[1])}, {wzr(kiln[2], kiln[3])}, door on the north side.',
-        f'Yard (open, a vault below): {wxr(y0, y1)}, {wzr(K.YARD[2], K.YARD[3])}; vault hatch at X {wx(19)}, {wzr(23, 24)}.',
+        f'Apiary (the greymantle apiary module, over the second Dyehouse vault): its plot {wxr(16, 31)}, {wzr(16, 31)};',
+        f'    fence and lean-to {wxr(y0, y1)}, {wzr(K.YARD[2], K.YARD[3])}; gate in the north fence at X {wx(ag[0])}, Z {wz(ag[1])};',
+        f'    12 beehives in two rows {wxr(*hx)}, {wzr(*hz)} at Y {hy} (each on a yellow carpet on a lit',
+        f'    campfire at Y {hy - 2}), under the open shelter; the beekeeper\'s lean-to on the west, {wxr(26, 29)}, {wzr(27, 29)}.',
+        '    In game it is the apiary module exactly as its own pictures draw it (unmirrored).',
+        f'    Vault hatch (a spruce trapdoor at Y {WALK_Y - 1}, flush): X {wx(19)}, {wzr(23, 24)}, on the keeper\'s',
+        '    walk round the hives; keep it clear.',
         f'Dyehouse: {wxr(dye[0], dye[1])}, {wzr(dye[2], dye[3])} (banners hang 1 out on its east wall and north gable).',
         f'Sheep pens: fences {wxr(*K.PEN_X)}; north row {wzr(*K.FRONT_ROW)}, the 4-wide path {wzr(*K.WALK_Z)}',
         f'wall to wall, south row {wzr(*K.BACK_ROW)} (its back fence on the south curtain); the 2-wide cross path',
@@ -150,10 +214,18 @@ def note_lines(res, model, unmapped, left_out):
         '    Kiln house vault runs under the shared wall (its outer hall row sealed by its own wall).',
         '',
         f'Build by hand, not in any file (entities): {hand}.',
+        f'Also by hand (they stand over ward 1\'s tower foot, so the files leave them out): {over}.',
         'Bedrock: the hoppers, copper golems, item frames and plants get a separate Bedrock check.',
         '',
         'JAVA TOOLS ONLY from here on (Litematica, structure blocks); none of it applies on the Bedrock realm.',
         f'  box X {lo[0]}..{hi[0]}, Y {lo[1]}..{hi[1]}, Z {lo[2]}..{hi[2]} ({size[0]} x {size[1]} x {size[2]}), {len(model.states)} blocks.',
+        f'  The box reaches over ward 1\'s west curtain and NW and SW towers (their footprint at {wxr(0, 4)} inside the box).',
+        f'  Those columns, and the box columns the ward does not use, are not the ward\'s: {len(model.void)} empty cells.',
+        '  The .nbt tiles hold them as structure_void, so a structure block paste keeps ward 1\'s wall and towers.',
+        '  The .litematic holds them as air: paste it with Litematica\'s replace behaviour set to "None"',
+        '  (only into air) or it clears ward 1\'s wall and towers. Nothing of the ward is in those columns',
+        f'  from Y {WALK_Y - 1} (ward 1\'s curtain foundation) up; below that the ward\'s ground pad is left out',
+        f'  too, except the Kiln house vault\'s ceiling at Y {WALK_Y - 2}.',
     ]
 
 
@@ -170,7 +242,7 @@ def check_views(res, w, out='out'):
     render(w, H.camera(iso('front-right')), f'{out}/ward_dye_export_iso.png', scale=VIEW_SCALE, style=st,
            title='Färgargården as exported, at its site west of ward 1 (from the north-west)',
            note=(f'Everything in the files: the north, south and west curtains with the wall gate, the two new corner '
-                 f'towers, lanes, garden, pens, Kiln house, yard, Dyehouse and their vaults.\nLeft out: the shared east '
+                 f'towers, lanes, garden, pens, Kiln house, apiary, Dyehouse and their vaults.\nLeft out: the shared east '
                  f'wall and its two towers (ward 1\'s, already standing at {wxr(-4, 3)}). World X = {WORLD_X0} - design x, '
                  f'Z = {WORLD_Z0} + design z; walking level Y {WALK_Y}.'),
            compass=rose,
@@ -178,6 +250,7 @@ def check_views(res, w, out='out'):
                      (gate[-1][0] + 1, g + 2, gate[-1][1] + 0.5), 'right'),
                    L(f'Dyehouse {wxr(34, 43)}', (39, g + 8, 24), 'right'),
                    L(f'Kiln house {wxr(4, 13)}', (8, g + 6, 22), 'left'),
+                   L(f'Apiary {wxr(16, 31)}: gate north, lean-to west', (22.5, g + 5, 22.5), 'left'),
                    L('Sheep pens (16, two rows of 8)', (36, g, 52), 'right'),
                    L(f'Shared wall: ward 1\'s, not in the files ({wxr(-2, 1)})', (2, g, 40), 'left'),
                    L(f'North-west corner tower {wxr(44, 51)}, {wzr(-4, 3)}', (48, g + 13, -1), 'right')])
@@ -192,7 +265,7 @@ def check_views(res, w, out='out'):
                  f'({wxr(0, 15)}) and the Dyehouse\'s two side by side ({wxr(16, 47)}).\nTheir floor slab, '
                  f'Y {lo_y + WALK_Y - g}, is the lowest row; dig to it.'),
            labels=[L(f'Dyehouse vault {wxr(32, 47)}', (40, g - 4, 24), 'right'),
-                   L(f'Second Dyehouse vault, under the yard {wxr(16, 31)}', (24, g - 4, 24), 'right'),
+                   L(f'Second Dyehouse vault, under the apiary {wxr(16, 31)}', (24, g - 4, 24), 'right'),
                    L('Joined hall under the lane', (31.5, g - 6, 20), 'right'),
                    L(f'Kiln house vault {wxr(0, 15)}', (8, g - 4, 24), 'left')])
 
@@ -201,13 +274,14 @@ def main(out='out/' + NAME):
     res = K.build()
     place = placement(res)
     w, left_out = files_world(res)
+    void = void_cells(res, w)
     res_files = export(w, os.path.join(out, NAME), FORMATS, placement=place, name=NAME,
                        author=AUTHOR, title='Färgargården, the dye ward (whole ward, at its site)',
                        note=('Greymantle dye ward Färgargården, 3 x 4 plots (layout v5), at its site west of ward 1 '
                              f'(X {WORLD_X0} - design x, Z {WORLD_Z0} + design z, mirrored east-west): the Kiln house, the '
-                             'Dyehouse and their standard chunk vaults; the shared east wall and its towers are ward 1\'s '
+                             'Dyehouse and their standard chunk vaults, the apiary on the middle plot; the shared east wall and its towers are ward 1\'s '
                              'and left out. Walking level Y 93.'),
-                       quiet=True)
+                       quiet=True, void=void)
     m = res_files['model']
     txt = os.path.join(out, NAME + '_placement.txt')
     with open(txt, encoding='utf-8') as f:

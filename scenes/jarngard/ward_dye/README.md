@@ -35,8 +35,8 @@ Layout v5 (USER, the layout as built in game):
   regrow), then 7 spare strips; composters behind the spares and two lantern
   posts on the back edge. The front curtain is plain.
 - **Middle row (plots (0..2, 1))** (USER): the **Kiln house** on plot (0, 1)
-  (10 x 8, x 4..13, z 18..25) over its own vault; plot (1, 1) an **open grass
-  yard** over the Dyehouse's second vault; the **Dyehouse** on plot (2, 1)
+  (10 x 8, x 4..13, z 18..25) over its own vault; plot (1, 1) the **apiary**
+  (USER: the style's apiary module) over the Dyehouse's second vault; the **Dyehouse** on plot (2, 1)
   (10 x 12, x 34..43, z 18..29), beside the gate.
 - **Back two rows (plots (0..2, 2..3)) — the sheep pens** (USER, as built):
   16 pens, one per colour, in two rows the full width, a 4-wide path between
@@ -87,9 +87,27 @@ curtain, and the outer hall rows under the curtains (design x 0 and x 47) are
 the curtains' inner halves. The three vaults stand side by side, so their
 halls join: the Dyehouse's two under the lane at x 31..32, and the Kiln
 house's with the yard vault's at x 15..16. The yard vault's stair comes up
-under a flush spruce hatch in the yard (x 19, z 23..24). `clearances()`
+under a flush spruce hatch on the apiary's walk (x 19, z 23..24; see *The
+apiary*). `clearances()`
 reports the overlap (`clash`, none), the foundation depth, the cells under the
 curtain and the sealed rows, and the test checks them.
+
+## The apiary
+
+The apiary (USER, Dec 2026) is the style's module
+(`scenes/greymantle/apiary/apiary.mason.yaml`), stamped whole on plot (1, 1)
+between the Kiln house and the Dyehouse, its gate north toward the lane in
+front of the middle row. Drawn as the module is, a flower bed would cover the
+yard vault's hatch (x 19, z 23..24), so the kit mirrors the module left-right
+on the plot (`APIARY_MIRROR`): the hatch then lies on the keeper's dirt-path
+walk round the hives, with 4 open rows over it to the shelter's beam, and
+the vault is not changed. The ward's own east-west mirror into the world
+mirrors the apiary back, so in game it is the module exactly as its own
+pictures draw it, the lean-to on the west. Nothing of the apiary goes below
+the ground row (g-1, Y 92): on that row it only relays grass, gravel and path
+over the vault's ceiling slab (g-2) and leaves the hatch; its campfires
+stand at Y 93. `test_ward_dye.py` checks all of it, and that the apiary in
+the exported files equals the module block for block.
 
 ## The shared wall
 
@@ -189,7 +207,8 @@ coordinates), which show them as they stand here.
 | Lane from the gate | z 30..33 | Z -194..-191 |
 | Dye garden | x 2..45, z 2..13; strips z 5..12 | X 2594..2637, Z -222..-211; strips Z -219..-212 |
 | Kiln house | x 4..13, z 18..25 | X 2626..2635, Z -206..-199 |
-| Yard (hatch) | x 18..29, z 18..29 (x 19, z 23..24) | X 2610..2621, Z -206..-195 (X 2620, Z -201..-200) |
+| Apiary: plot; fence and lean-to (hatch) | x 16..31, z 16..31; x 18..29, z 18..29 (x 19, z 23..24) | X 2608..2623, Z -208..-193; X 2610..2621, Z -206..-195 (X 2620, Z -201..-200) |
+| Apiary gate; hives | x 24, z 18; x 20..25, z 22..23 | X 2615, Z -206; X 2614..2619, Z -202..-201, Y 95 |
 | Dyehouse | x 34..43, z 18..29 | X 2596..2605, Z -206..-195 |
 | Kiln house vault dig | x 0..15, z 16..31 | X 2624..2639, Z -208..-193, Y 84..92 (chunk 164, -13) |
 | Dyehouse vaults dig | x 16..47, z 16..31 | X 2592..2623, Z -208..-193, Y 84..92 (chunks 162..163, -13) |
@@ -265,6 +284,7 @@ Renders, all `out/*.png`:
 | VESTIBULE | 1 x 2 inside | USER |
 | PEN_SHEEP | 2 | ESTIMATE |
 | KILN_AT, YARD, DYEHOUSE_AT | (4, 18); x 18..29, z 18..29; (34, 18) | PLAN |
+| APIARY_AT, APIARY_MIRROR | (16, 16), mirrored on the plot | USER (the apiary on plot (1, 1)), ESTIMATE (the mirror) |
 
 ## The whole-ward export (to build it)
 
@@ -279,7 +299,22 @@ frame mirrored east-west (`Placement(mirror_x=True)`: every block's facing,
 wall side, stair corner and door hinge mirrors with it; fences, panes and
 stair shapes are worked out again from their mirrored neighbours). The shared
 east curtain and ward 1's two corner towers are **left out** (2,850 blocks):
-they are ward 1's and already stand there.
+they are ward 1's and already stand there. Nothing of the ward is written in
+their columns from Y 92 (ward 1's curtain foundation, g-1) up. Below that the
+ward's ground pad is left out too, except the Kiln house vault's ceiling at
+Y 91 (g-2), which runs under the shared wall. Ten of the ward's own blocks
+stand over ward 1's tower foot, so they are not in the files: two pen fence
+posts and the front and back curtains' corbel ends. The placement note lists
+them to build by hand.
+
+The box still reaches over ward 1's wall and towers (X 2635..2639). So a paste
+cannot clear them, every empty cell the ward does not own is marked: every
+empty cell over ward 1's wall and tower footprint, and every cell of a box
+column the ward does not use (10,929 cells). The `.nbt` tiles hold them as
+`structure_void`, so a structure block keeps what stands there. A `.litematic`
+can only hold them as air, so paste it with Litematica's replace behaviour set
+to **None** (only into air), or it clears ward 1's wall and towers. The
+placement note says the same.
 
 ```
 python scenes/jarngard/ward_dye/export_ward_dye.py
@@ -290,7 +325,7 @@ and for **Java tools only** (Bedrock cannot load them) `ward_dye.litematic` and
 four structure-block tiles `ward_dye_tile_*.nbt`; plus two check renders,
 `out/ward_dye_export_iso.png` and `out/ward_dye_export_vaults.png`.
 
-- **Box** X 2587..2639, Y 84..108, Z -229..-156 (53 x 25 x 74), 17,116 blocks.
+- **Box** X 2587..2639, Y 84..108, Z -229..-156 (53 x 25 x 74), 17,121 blocks.
 - **Levels**: walking level Y 93 (ground blocks at Y 92); the vaults walk at
   Y 87 and their floor slab, Y 84, is the lowest row. Dig the middle row's
   three chunks out to Y 84 first (X 2592..2639, Z -208..-193).

@@ -76,6 +76,7 @@ STRUCTURE_MAX = 48                 # structure block load limit per axis
 BEDROCK_MAX = (64, 384, 64)        # Bedrock structure block limit (x, y, z)
 BEDROCK_NAMESPACE = 'blockrender'  # structure ids in the behaviour pack: blockrender:<name>
 AIR = ('minecraft:air', ())
+VOID = ('minecraft:structure_void', ())
 
 
 # ====================================================================== placement
@@ -134,10 +135,14 @@ class Model:
     """Block states of a World in world coordinates, ready to write."""
 
     def __init__(self, world: World, placement: Placement | None = None, fallback=None,
-                 name='build'):
+                 name='build', void=()):
         self.name = name
         self.placement = placement or Placement()
         self.world = self.placement.apply(world)
+        # world positions the build does not own (another build stands there):
+        # empty ones are written as structure_void in the .nbt, so a structure
+        # block paste keeps what is there instead of clearing it to air
+        self.void = {self.placement.pos(*p) for p in void}
         self.mapper = Mapper(self.world, fallback=fallback)
         self.states = {}                     # pos -> (id, props tuple)
         self.libname = {}                    # pos -> library block name
@@ -167,6 +172,9 @@ class Model:
         self.size = tuple(b - a + 1 for a, b in zip(self.min, self.max))
         self.unmapped = self.mapper.unmapped
         self.notes = self.mapper.notes
+        lo, hi = self.min, self.max
+        self.void = {p for p in self.void - set(self.states)
+                     if all(lo[a] <= p[a] <= hi[a] for a in range(3))}
 
     def palette(self, include_air=True):
         """Ordered state list (air first) and state -> index."""
@@ -341,9 +349,12 @@ def write_structure(model: Model, path_prefix, data_version=DATA_VERSION, includ
                     wp = (lo[0] + x, lo[1] + y, lo[2] + z)
                     st = model.states.get(wp)
                     if st is None:
-                        if not include_air:
+                        if wp in model.void:
+                            st = VOID
+                        elif not include_air:
                             continue
-                        st = AIR
+                        else:
+                            st = AIR
                     if st not in idx:
                         idx[st] = len(pal)
                         pal.append(st)
@@ -395,7 +406,8 @@ def write_mcstructure(model: Model, path_prefix, include_air=True, limit=BEDROCK
     Little-endian, uncompressed NBT, format_version 1 (the version every
     Bedrock release and Structura read). Blocks go through bedrock.convert;
     cells with no block are air, as in the .nbt (include_air=False: void, -1,
-    so pasting keeps what is there). Waterlogged blocks get water in the second
+    so pasting keeps what is there); model.void cells are always void (-1).
+    Waterlogged blocks get water in the second
     layer. Returns ([(path, corner, size)], {issue: count})."""
     from . import bedrock as BR
     prefix = mcstructure_prefix(path_prefix)
@@ -417,6 +429,11 @@ def write_mcstructure(model: Model, path_prefix, include_air=True, limit=BEDROCK
 
         layer0 = [0 if include_air else -1] * (sx * sy * sz)
         layer1 = [-1] * (sx * sy * sz)
+        if include_air:
+            for (x, y, z) in model.void:
+                rx, ry, rz = x - lo[0], y - lo[1], z - lo[2]
+                if 0 <= rx < sx and 0 <= ry < sy and 0 <= rz < sz:
+                    layer0[(rx * sy + ry) * sz + rz] = -1
         position_data = {}
         for (x, y, z), st in model.states.items():
             rx, ry, rz = x - lo[0], y - lo[1], z - lo[2]
@@ -1201,6 +1218,13 @@ def placement_text(model: Model, files, structures=(), data_version=DATA_VERSION
         for p, lo, size in structures:
             lines.append(f'  {os.path.basename(p)}: corner X {lo[0]} Y {lo[1]} Z {lo[2]}, '
                          f'size {size[0]} x {size[1]} x {size[2]}')
+    if model.void:
+        lines += ['', f'Kept cells: {len(model.void)} empty cells in the box belong to another build.',
+                  'The .nbt holds them as structure_void and the .mcstructure as structure void',
+                  '(-1), so a structure load keeps what stands there. The .litematic can only',
+                  'hold them as air: paste it',
+                  'with Litematica\'s replace behaviour set to "None" (only into air), or those',
+                  'blocks are cleared.']
     if bedrock:
         lines += bedrock_text(model, bedrock, bedrock_issues or {}, mcpack)
     if model.unmapped:
@@ -1254,11 +1278,13 @@ FORMATS = ('litematic', 'nbt', 'mcstructure', 'mcpack', 'html', 'obj', 'json')
 
 def export(world: World, path_prefix, formats=('litematic', 'nbt', 'html'), placement=None,
            name=None, author='blockrender', title=None, note='', data_version=DATA_VERSION,
-           fallback=None, include_air=True, quiet=False):
+           fallback=None, include_air=True, quiet=False, void=()):
     """Write `world` as <path_prefix>.litematic / .nbt / .mcstructure /
     _bedrock.mcpack / _viewer.html / .obj and <path_prefix>_placement.txt.
     Returns a dict with the Model, the written files, the structure tiles
-    (.nbt and Bedrock) and the Bedrock substitutions ({issue: count})."""
+    (.nbt and Bedrock) and the Bedrock substitutions ({issue: count}).
+    `void`: library-frame positions the build does not own; those left empty
+    are structure void in the .nbt and .mcstructure (see Model)."""
     for f in formats:
         if f not in FORMATS:
             raise ValueError(f'unknown format {f!r}; choose from {FORMATS}')
@@ -1266,7 +1292,7 @@ def export(world: World, path_prefix, formats=('litematic', 'nbt', 'html'), plac
     d = os.path.dirname(path_prefix)
     if d:
         os.makedirs(d, exist_ok=True)
-    model = Model(world, placement, fallback=fallback, name=name)
+    model = Model(world, placement, fallback=fallback, name=name, void=void)
     files, tiles, btiles, bissues, mcpack = [], [], [], {}, None
     if 'litematic' in formats:
         files.append(write_litematic(model, path_prefix + '.litematic', author=author,
