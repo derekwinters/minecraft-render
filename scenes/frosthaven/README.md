@@ -55,11 +55,11 @@ the same buildings in them.
 Places count from the hall's front-left corner (the file's `at:`), y 0 the
 footing course. What no word says (the furniture, the yard's paths and
 gardens, the smithy's forge and lean-to, the outpost's shaft, gallery and cart
-shed, the porch's posts) is in each file's
+shed, the enchanting house's lantern and bookshelf ring, the porch's posts) is in each file's
 `blocks:` lines, grouped under comments. Each file builds block for block the
 design the Python builders made before the switch
-(tests/test_mason_frosthaven.py); the mining outpost came later and was
-written in Mason from the start.
+(tests/test_mason_frosthaven.py); the mining outpost and the enchanting house came
+later and were written in Mason from the start.
 
 ## Modules and renders
 
@@ -73,6 +73,10 @@ written in Mason from the start.
 - **Mining outpost** (`mining_outpost/mining_outpost.mason.yaml`): a compact
   timber head house over a laddered mine shaft, its roof carried on one bay
   as an open cart shed with rails, minecarts and stores.
+- **Enchanting house** (`enchanting_house/enchanting_house.mason.yaml`): a
+  seer's house with a timber lantern rising through the ridge over the
+  enchanting table and its ring of 15 bookshelves; rune stones in the yard.
+  Not in the village yet.
 - **Palisade, gate and watchtower** (`palisade/palisade.mason.yaml`): one
   straight run; `palisade_ring.mason.yaml` is the village's ring (no
   pictures of its own).
