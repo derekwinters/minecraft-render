@@ -8,6 +8,7 @@ import os
 import sys
 import tempfile
 import unittest
+import uuid
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -362,16 +363,35 @@ class TestMcstructure(unittest.TestCase):
                                      'big_hall_bedrock.mcpack'])
             pack = os.path.join(d, 'big_hall_bedrock.mcpack')
             with zipfile.ZipFile(pack) as z:
-                self.assertEqual(z.namelist(), ['manifest.json',
+                self.assertEqual(z.namelist(), ['manifest.json', 'pack_icon.png', 'structures/',
+                                                'structures/blockrender/',
                                                 'structures/blockrender/big_hall.mcstructure'])
+                self.assertTrue(z.getinfo('structures/').is_dir())
+                self.assertEqual(z.read('pack_icon.png')[:8], b'\x89PNG\r\n\x1a\n')
                 man = json.loads(z.read('manifest.json'))
             self.assertEqual(man['format_version'], 2)
-            self.assertEqual(man['modules'][0]['type'], 'data')
+            head, mod = man['header'], man['modules'][0]
+            self.assertEqual(head['name'], 'Big Hall structure')
+            self.assertEqual(head['min_engine_version'], [1, 20, 0])
+            self.assertEqual(mod['type'], 'data')
+            for u in (head['uuid'], mod['uuid']):
+                self.assertEqual(uuid.UUID(u).version, 4)
+                self.assertIn(u[19], '89ab')
+            self.assertNotEqual(head['uuid'], mod['uuid'])
+            self.assertEqual(head['version'][:2], [1, 0])
+            self.assertTrue(1 <= head['version'][2] <= 999)
+            self.assertEqual(mod['version'], head['version'])
             with open(pack, 'rb') as f:
                 first = f.read()
             export(w, os.path.join(d, 'Big-Hall'), ('mcpack',), quiet=True)
             with open(pack, 'rb') as f:
                 self.assertEqual(f.read(), first)                 # reproducible
+            w.put(1, 0, 0, 'stone')                               # a changed build: same pack, new version
+            export(w, os.path.join(d, 'Big-Hall'), ('mcpack',), quiet=True)
+            with zipfile.ZipFile(pack) as z:
+                man2 = json.loads(z.read('manifest.json'))
+            self.assertEqual(man2['header']['uuid'], head['uuid'])
+            self.assertNotEqual(man2['header']['version'], head['version'])
             with open(os.path.join(d, 'Big-Hall_placement.txt')) as f:
                 note = f.read()
             self.assertIn('/structure load blockrender:big_hall 0 0 0', note)

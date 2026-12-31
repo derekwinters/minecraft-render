@@ -465,39 +465,80 @@ def read_mcstructure(path):
     return out, root
 
 
+def _pack_uuid(key):
+    """A UUID in the standard random (version 4) form, but derived from `key`
+    so a re-export keeps the same pack identity."""
+    import hashlib
+    import uuid
+    h = bytearray(hashlib.sha256(('blockrender/mcpack/' + key).encode()).digest()[:16])
+    h[6] = (h[6] & 0x0F) | 0x40               # version 4
+    h[8] = (h[8] & 0x3F) | 0x80               # RFC 4122 variant (8, 9, a or b)
+    return str(uuid.UUID(bytes=bytes(h)))
+
+
+def pack_icon_png():
+    """A 64 x 64 pack_icon.png: one block drawn in the renders' three-tone
+    shading (stone grey on the light background); procedural, no game assets."""
+    import io
+    from PIL import Image, ImageDraw
+    im = Image.new('RGB', (64, 64), (236, 233, 226))
+    d = ImageDraw.Draw(im)
+    c, t = (32, 32), 18                        # centre, half-width of the cube
+    top = [(c[0], c[1] - 2 * t + 4), (c[0] + t + 6, c[1] - t + 6),
+           (c[0], c[1] + 2), (c[0] - t - 6, c[1] - t + 6)]
+    left = [top[3], top[2], (c[0], c[1] + 2 * t - 2), (c[0] - t - 6, c[1] + t - 2)]
+    right = [top[2], top[1], (c[0] + t + 6, c[1] + t - 2), (c[0], c[1] + 2 * t - 2)]
+    for poly, col in ((top, (176, 176, 172)), (left, (138, 138, 134)), (right, (112, 112, 108))):
+        d.polygon(poly, fill=col, outline=(60, 60, 58))
+    out = io.BytesIO()
+    im.save(out, 'PNG', optimize=False)
+    return out.getvalue()
+
+
 def write_mcpack(model: Model, path, structures):
     """A Bedrock behaviour pack (.mcpack, a zip) holding the .mcstructure
     files under structures/blockrender/, so `/structure load blockrender:<name>`
-    finds them once the pack is applied to a world or Realm. Its UUIDs come from
-    the build's name and its version from the files' contents, so the same
-    build always gives the same pack and a changed build a newer version."""
+    finds them once the pack is applied to a world or Realm.
+
+    Laid out as the game imports it: manifest.json (format 2, header named
+    "<Name> structure", min_engine_version 1.20.0), pack_icon.png, and the
+    folders as their own zip entries. The header and module UUIDs are in the
+    random (version 4) form but derived from the build's name, so a re-export
+    is the same pack; the version is [1, 0, N] with N = 1 + (a hash of the
+    structure files mod 999), small, and different when the build changes.
+    The same build always gives the same bytes."""
     import hashlib
-    import uuid
     import zipfile
     files = []
     for p, _, _ in structures:
         with open(p, 'rb') as f:
             files.append((f'structures/{BEDROCK_NAMESPACE}/{os.path.basename(p)}', f.read()))
     digest = hashlib.sha256(b''.join(data for _, data in files)).hexdigest()
-    ns = uuid.uuid5(uuid.NAMESPACE_URL, 'blockrender/mcpack')
-    ver = [1, 0, int(digest[:6], 16) % 100000]
+    ver = [1, 0, 1 + int(digest[:8], 16) % 999]
+    title = model.name.replace('_', ' ').replace('-', ' ').strip().title() or 'Build'
     manifest = {
         'format_version': 2,
         'header': {
-            'name': f'{model.name} (blockrender structures)',
+            'name': f'{title} structure',
             'description': 'Load with /structure load ' + ', '.join(
                 mcstructure_id(p) for p, _, _ in structures),
-            'uuid': str(uuid.uuid5(ns, model.name + '/header')),
+            'uuid': _pack_uuid(model.name + '/header'),
             'version': ver,
-            'min_engine_version': [1, 21, 0],
+            'min_engine_version': [1, 20, 0],
         },
-        'modules': [{'type': 'data', 'uuid': str(uuid.uuid5(ns, model.name + '/data')),
+        'modules': [{'type': 'data', 'uuid': _pack_uuid(model.name + '/data'),
                      'version': ver}],
     }
-    entries = [('manifest.json', (json.dumps(manifest, indent=2) + '\n').encode())] + files
+    entries = [('manifest.json', (json.dumps(manifest, indent=2) + '\n').encode()),
+               ('pack_icon.png', pack_icon_png()),
+               ('structures/', None), (f'structures/{BEDROCK_NAMESPACE}/', None)] + files
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
         for name, data in entries:
             info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            if data is None:                   # a folder entry
+                info.external_attr = (0o40755 << 16) | 0x10
+                z.writestr(info, b'')
+                continue
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
             z.writestr(info, data)

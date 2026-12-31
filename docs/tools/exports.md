@@ -143,11 +143,20 @@ every Bedrock state it writes is listed in blockStates.
 
 ### Loading it in Bedrock and on a Realm
 
-The `mcpack` format wraps the structure file(s) in a behaviour pack
-(`structures/blockrender/<name>.mcstructure` and a `manifest.json` whose
-UUIDs come from the build's name and whose version changes with the
-contents), so the structure is called `blockrender:<name>`. The placement
-note gives the steps and the exact command:
+The `mcpack` format wraps the structure file(s) in a behaviour pack, so the
+structure is called `blockrender:<name>`. The zip holds `manifest.json`, a
+procedural 64 x 64 `pack_icon.png` (one stone-grey block in the renders'
+shading), the folders `structures/` and `structures/blockrender/` as their
+own entries, and `structures/blockrender/<name>.mcstructure`. The manifest
+(format 2) names the pack "<Name> structure" (the build's name in title
+case) and asks for `min_engine_version` 1.20.0. Its header and module UUIDs
+are in the standard random (version 4) form but derived from a hash of the
+build's name, so a re-export updates the same pack; its version is
+`[1, 0, N]` with N = 1 + (a hash of the structure files mod 999), small, the
+same for the same build and different (barring a 1-in-999 clash) when the
+build changes. The game refused an earlier layout (version 5 UUIDs, a
+six-digit version, no icon, no folder entries) with "unknown pack name"; this
+one imports. The placement note gives the steps and the exact command:
 
 1. Import `<name>_bedrock.mcpack` by opening it with Minecraft (double-click
    it on Windows).
