@@ -68,6 +68,17 @@ prismarine, deepslate tile or oxidized copper). It renders a lineup, a
 materials. Nothing in the city or `roles.py` changes; the study names its
 blocks directly, since comparing blocks is its point.
 
+The same scene also previews roof shapes ("Should we add different roof
+styles?", USER), built with the kit's `steep_roof` and `spire` and taking
+each house's roof blocks from its material set, so shape and material vary
+independently: today's hip, a steep front gable (the most common, as the
+style house), a steep side gable, a side gable with a 5-wide wall dormer over
+the door (lots 8 wide only), a hip with a 3 x 3 corner turret under a needle
+spire (rare), and a flat roof with a parapet and a roof garden (small lots
+only). Gable ends are filled in the house's wall block. It renders a roof
+lineup, the ward block with both mixed (no two neighbours alike in both) and
+a three-way comparison.
+
 | Role | Block | Used for |
 |---|---|---|
 | `wall` | polished blackstone bricks | ground storeys, the chapel's lower walls, the turret below its first band |

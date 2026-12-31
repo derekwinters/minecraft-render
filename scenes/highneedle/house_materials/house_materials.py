@@ -24,11 +24,15 @@ Writes
 Comparison tiles go under out/_highneedle_house_materials/.
 """
 import os
+import sys
 
 from PIL import Image, ImageChops, ImageDraw
 
 from blockrender import World, L, iso, render
 from blockrender.render import BG, INK, font
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import highneedle_kit as K                      # noqa: E402  the style's steep roof and spire builders
 
 OUT = 'out'
 TILE_DIR = f'{OUT}/_highneedle_house_materials'
@@ -45,6 +49,32 @@ CLUSTER_COLS = 5                          # houses per row (ESTIMATE): 15 houses
 HOUSE_GAP = 3                             # blocks between neighbours in a row: eaves overhang 1 each (ESTIMATE)
 LANE_W = 4                                # lane between rows, doors open onto it (ESTIMATE)
 SEED = 7                                  # picks the lot sizes and the material mix (a picture choice)
+
+# ------------------------------------------------------------------ roof shapes (the follow-up study)
+# The user asked: "Should we add different roof styles?" (USER). Every city house has the same
+# low hip roof today. Shapes from the style's own builders (highneedle_kit.steep_roof and
+# spire); every one is a PROPOSAL except 'hip'.
+ROOF_RISE = 2                             # one in, two up: every Highneedle roof (style house, ROOF_RISE)
+CROSS_W = 5                               # the cross gable over the door is 5 wide with no overhang, flush
+                                          # with the front wall, inside the side gable ends (ESTIMATE)
+CROSS_LIFT = 2                            # the dormer's front wall rises 2 above the eave (ESTIMATE)
+CROSS_BACK = 4                            # it runs 4 back from the front wall, into the main roof (ESTIMATE)
+CROSS_MIN_W = 8                           # cross gables only on lots this wide or wider (ESTIMATE: "bigger lots")
+FLAT_MAX_AREA = 6 * 8                     # flat garden roofs only on lots this small or smaller (ESTIMATE)
+TURRET_UP = 3                             # the corner turret's 3 x 3 shaft rises 3 above the eave (ESTIMATE)
+SPIRE_D, SPIRE_H = 3, 10                  # its needle spire: 3 across at the foot, 10 layers (ESTIMATE)
+SPIRE_POWER = 0.9                         # its sides, as the style house's turret spire (house.py, 0.9)
+ROOFS = {                                 # key: (label, weight in the mixed block of 15)
+    'front_gable': ('Steep front gable (as the style house)', 5),
+    'side_gable': ('Steep side gable, ridge along the street', 3),
+    'cross_gable': ('Side gable with a cross gable over the door', 2),
+    'hip': ('Hip roof (today)', 2),
+    'hip_spire': ('Hip roof with a corner needle spire', 1),
+    'flat_garden': ('Flat roof, parapet and roof garden', 2),
+}
+ROOF_ORDER = ['hip', 'front_gable', 'side_gable', 'cross_gable', 'hip_spire', 'flat_garden']
+SLAB = {'warped_planks': 'warped_slab', 'dark_prismarine': 'dark_prismarine_slab',
+        'deepslate_tiles': 'deepslate_tile_slab', 'oxidized_cut_copper': 'oxidized_cut_copper_slab'}
 
 # ------------------------------------------------------------------ the city's paving (lothras.py)
 PAVE, PAVE_ALT, PAVE_EDGE = 'calcite', 'quartz_bricks', 'polished_blackstone'
@@ -130,10 +160,18 @@ def hip_roof(w, x0, z0, x1, z1, y, stair, cap):
     return y - 1
 
 
-def house(w, x0, z0, wx, wz, y0, h, s):
+def roles(s):
+    """The kit's roles for material set `s`: its roof stair and cap for every roof part,
+    its wall for the gable ends, its corner block as trim; the style's needle and planters."""
+    return dict(wall=s['wall'], trim=s['corner'], roof=s['cap'], roof_stairs=s['roof'],
+                eave_stairs=s['roof'], roof_slab=SLAB[s['cap']], finial='end_rod',
+                gold='gold_block', moss='moss_block', bush='flowering_azalea', bush_plain='azalea')
+
+
+def house(w, x0, z0, wx, wz, y0, h, s, roof='hip'):
     """citykit.house's shape in material set `s`: a hollow wx x wz box on floor top y0,
-    h rows of wall, windows every other block, a hip roof; plus a door mid-front (z0).
-    Returns the roof's top y."""
+    h rows of wall, windows every other block; plus a door mid-front (z0) and a roof of
+    shape `roof` (ROOFS) in the set's roof blocks. Returns the roof's top y."""
     x1, z1 = x0 + wx - 1, z0 + wz - 1
 
     def wall_at(y):
@@ -165,8 +203,69 @@ def house(w, x0, z0, wx, wz, y0, h, s):
             for z in range(z0 + 1, z1, 2):
                 w.put(x0, wy, z, s['glass'])
                 w.put(x1, wy, z, s['glass'])
-    w.door(x0 + wx // 2, y0, z0, s['door'], facing='-z')
-    return hip_roof(w, x0 - 1, z0 - 1, x1 + 1, z1 + 1, y0 + h, s['roof'], s['cap'])
+    door = x0 + wx // 2
+    w.door(door, y0, z0, s['door'], facing='-z')
+    return put_roof(w, x0, z0, x1, z1, y0, y0 + h, s, roof, door)
+
+
+def put_roof(w, x0, z0, x1, z1, y0, ye, s, roof, door):
+    """A roof of shape `roof` on walls x0..x1, z0..z1 standing on y0, whose top row is ye - 1."""
+    P = roles(s)
+    if roof in ('hip', 'hip_spire'):
+        top = hip_roof(w, x0 - 1, z0 - 1, x1 + 1, z1 + 1, ye, s['roof'], s['cap'])
+        if roof == 'hip_spire':          # a 3 x 3 turret on the back-right corner (+x, +z) under a needle spire
+            w.fill(x1 - 1, y0, z1 - 1, x1 + 1, ye + TURRET_UP - 1, z1 + 1, s['corner'])
+            w.put(x1 + 1, ye + 1, z1, s['glass'])      # a window on each outer face
+            w.put(x1, ye + 1, z1 + 1, s['glass'])
+            top = K.spire(w, P, x1 + 0.5, z1 + 0.5, ye + TURRET_UP, SPIRE_D, SPIRE_H, power=SPIRE_POWER)
+        return top
+    if roof == 'front_gable':
+        low = K.steep_roof(w, P, x0, x1, z0, z1, ye, ridge='z', rise=ROOF_RISE)
+        return max(low.values()) + 2
+    if roof in ('side_gable', 'cross_gable'):
+        low = K.steep_roof(w, P, z0, z1, x0, x1, ye, ridge='x', rise=ROOF_RISE)
+        if roof == 'cross_gable':
+            c0, c1 = door - CROSS_W // 2, door + CROSS_W // 2
+            cb = z0 + CROSS_BACK
+            ce = ye + CROSS_LIFT                   # a wall dormer: the front wall rises CROSS_LIFT more under it
+            main = {(x, y, z): w.get(x, y, z) for x in range(c0, c1 + 1) for z in range(z0, cb + 2)
+                    for y in range(ce, ce + 4 * ROOF_RISE + 8) if w.get(x, y, z) is not None}
+            for x in range(c0, c1 + 1):            # open the main roof where the dormer stands, its eave too,
+                for z in range(z0 - 1, cb + 1):    # so the dormer's wall runs straight up from the front wall
+                    for y in range(ye, ce):
+                        w.remove(x, y, z)
+            cross = K.steep_roof(w, P, c0, c1, z0, cb, ce, ridge='z', rise=ROOF_RISE, over=0, ends=(z0,))
+            for x in range(c0 + 1, c1):            # fill it solid under its slopes, so no stair notch
+                for z in range(z0 + 1, cb + 1):    # shows daylight through the roof
+                    for y in range(ce, cross[x]):
+                        w.put(x, y, z, P['roof'])
+            for y in range(ye, ce):                # the dormer's front wall and its two cheeks
+                for x in range(c0, c1 + 1):
+                    w.put(x, y, z0, P['wall'])
+                for z in range(z0 + 1, cb + 1):
+                    for x in (c0, c1):
+                        if w.get(x, y, z) is None:
+                            w.put(x, y, z, P['wall'])
+            w.put(door, ye, z0, s['glass'])         # a window in the dormer over the door
+            top = {}                               # where the main roof stands as high as the dormer's crest,
+            for (x, y, z) in main:                 # the main roof wins: put back what the dormer overwrote
+                top[z] = max(top.get(z, y), y)
+            cr = max(cross.values()) + 1           # the dormer's crest (its ridge slab)
+            for (x, y, z), b in main.items():
+                if top[z] >= cr:
+                    w.put(x, y, z, b.name, **b.props)
+        return max(low.values()) + 2
+    if roof == 'flat_garden':
+        w.fill(x0 + 1, ye - 1, z0 + 1, x1 - 1, ye - 1, z1 - 1, s['cap'])        # the roof deck
+        for x in range(x0, x1 + 1):                                                # parapet
+            for z in range(z0, z1 + 1):
+                if x in (x0, x1) or z in (z0, z1):
+                    w.put(x, ye, z, s['corner'])
+        K.planter(w, P, [(x, z1 - 1) for x in range(x0 + 1, x1)], ye)            # a planter bed along the back
+        K.planter(w, P, [(x0 + 1, z0 + 1), (x1 - 1, z0 + 1)], ye)                # and one in each front corner
+        w.put(x0, ye + 1, z0, 'soul_lantern')                                     # a lantern on the parapet
+        return ye + 1
+    raise ValueError(roof)
 
 
 def paving(w, x0, z0, x1, z1):
@@ -242,21 +341,89 @@ def mix():
     raise RuntimeError('no arrangement without matching neighbours')
 
 
-def cluster(today=False):
+def quota(weights, n):
+    """Whole counts for n items in proportion to `weights` (largest remainder)."""
+    total = sum(weights.values())
+    share = {k: v * n / total for k, v in weights.items()}
+    count = {k: int(v) for k, v in share.items()}
+    for k in sorted(share, key=lambda k: share[k] - count[k], reverse=True)[:n - sum(count.values())]:
+        count[k] += 1
+    return count
+
+
+def roof_mix(lots_, sets):
+    """A roof shape per lot from ROOFS' weights: cross gables only on lots CROSS_MIN_W wide or
+    more, flat garden roofs only on lots FLAT_MAX_AREA or smaller, and never two neighbours
+    (beside in a row, or straight in front) with the same material set AND the same roof."""
+    n = len(lots_)
+    count = quota({k: v[1] for k, v in ROOFS.items()}, n)
+    ok = {'cross_gable': lambda l: l[2] >= CROSS_MIN_W, 'flat_garden': lambda l: l[2] * l[3] <= FLAT_MAX_AREA}
+    for t in range(5000):
+        order = sorted(range(n), key=lambda j: rnd(SEED, t, j, 5))
+        left = dict(count)
+        pick = [None] * n
+        for key in ('cross_gable', 'flat_garden'):          # the constrained shapes first
+            for j in order:
+                if left[key] and pick[j] is None and ok[key](lots_[j]):
+                    pick[j] = key
+                    left[key] -= 1
+        if left['cross_gable'] or left['flat_garden']:
+            raise RuntimeError('not enough lots for the cross gables or flat roofs')
+        rest = [k for k in ROOF_ORDER for _ in range(left[k])]
+        free = [j for j in order if pick[j] is None]
+        rest = sorted(rest, key=lambda k, i=iter(range(n)): rnd(SEED, t, next(i), 6))
+        for j, k in zip(free, rest):
+            pick[j] = k
+        same = lambda a, b: pick[a] == pick[b] and sets[a] == sets[b]      # noqa: E731
+        if all((j % CLUSTER_COLS == 0 or not same(j, j - 1)) and
+               (j < CLUSTER_COLS or not same(j, j - CLUSTER_COLS)) for j in range(n)):
+            return pick
+    raise RuntimeError('no roof arrangement without matching neighbours')
+
+
+def cluster(today=False, roofs=False):
+    """The ward block: today's materials (alternating as the city), the material mix, or
+    (roofs=True) the material mix with a mix of roof shapes. Labels name the material sets,
+    or with roofs=True the roof shapes, each on its first house."""
     w = World()
     L_ = lots()
     picks = ['today_brick' if j % 2 else 'today_smooth' for j in range(len(L_))] if today else mix()
+    shapes = roof_mix(L_, picks) if roofs else ['hip'] * len(L_)
     first = {}
-    for j, ((x0, z0, wx, wz, h), key) in enumerate(zip(L_, picks)):
-        top = house(w, x0, z0, wx, wz, 0, h, SETS[key])
-        first.setdefault(key, (x0 + wx / 2, top + 0.5, z0 + wz / 2))
+    for j, ((x0, z0, wx, wz, h), key, shape) in enumerate(zip(L_, picks, shapes)):
+        top = house(w, x0, z0, wx, wz, 0, h, SETS[key], shape)
+        tag = shape if roofs else key
+        first.setdefault(tag, (x0 + wx / 2, top + 0.5, z0 + wz / 2))
     xs = [x for x, _, wx, _, _ in L_] + [x + wx for x, _, wx, _, _ in L_]
     zs = [z + wz for _, z, _, wz, _ in L_]
     x1 = max(xs) + PAVE_RIM
     paving(w, -PAVE_RIM - 1, -LANE_W - 1, x1, max(zs) + PAVE_RIM)
-    labels = [L(SETS[k]['title'], p, side='auto')
-              for k, p in sorted(first.items(), key=lambda kp: ORDER.index(kp[0]))]
-    return w, labels, picks
+    if roofs:
+        labels = [L(ROOFS[k][0], p, side='auto')
+                  for k, p in sorted(first.items(), key=lambda kp: ROOF_ORDER.index(kp[0]))]
+    else:
+        labels = [L(SETS[k]['title'], p, side='auto')
+                  for k, p in sorted(first.items(), key=lambda kp: ORDER.index(kp[0]))]
+    return w, labels, picks, shapes
+
+
+ROOF_LINEUP = (8, 9, 6)          # the roof lineup's house: a big city lot (8 x 9, walls 6) so the cross gable fits
+
+
+def roof_lineup():
+    """Every roof shape on one house in today's smooth quartz and warped materials."""
+    w = World()
+    labels = []
+    wx, wz, h = ROOF_LINEUP
+    step = wx + LINEUP_GAP
+    n = len(ROOF_ORDER)
+    for i, key in enumerate(ROOF_ORDER):
+        x0 = i * step
+        top = house(w, x0, 0, wx, wz, 0, h, SETS['today_smooth'], key)
+        side = 'left' if i >= n // 2 else 'right'
+        labels.append(L(f'{i + 1} {ROOFS[key][0]}', (x0 + wx / 2, min(top, h + 6) + 0.5, wz / 2), side=side))
+    paving(w, -PAVE_RIM - 1, -PAVE_RIM - 1, (n - 1) * step + wx + PAVE_RIM, wz + PAVE_RIM)
+    return w, labels
 
 
 # ------------------------------------------------------------------ compare sheet
@@ -271,23 +438,21 @@ def tile(name, world, camera):
                     min(box[2] + pad, im.width), min(box[3] + pad, im.height)))
 
 
-def compare(tiles):
+def compare(tiles, path, title, sub):
     tw, margin, gap, head_h, cap_h = 1200, 40, 32, 120, 60
     th = max(round(im.height * tw / im.width) for im, _ in tiles)
     W = 2 * margin + len(tiles) * tw + (len(tiles) - 1) * gap
     H = 2 * margin + head_h + cap_h + th
     s = Image.new('RGB', (W, H), BG)
     d = ImageDraw.Draw(s)
-    d.text((margin, margin), 'Lothras houses: today and a varied material mix', font=font(44), fill=INK)
-    d.text((margin, margin + 58), 'The same 15 lots, sizes and roofs; only the materials change. '
-           'The mix is a proposal.', font=font(22, bold=False), fill=(90, 88, 84))
+    d.text((margin, margin), title, font=font(44), fill=INK)
+    d.text((margin, margin + 58), sub, font=font(22, bold=False), fill=(90, 88, 84))
     for i, (im, cap) in enumerate(tiles):
         x = margin + i * (tw + gap)
         y = margin + head_h
         d.text((x + 8, y + 8), cap, font=font(32), fill=INK)
         im = im.resize((tw, round(im.height * tw / im.width)), Image.LANCZOS)
         s.paste(im, (x, y + cap_h + th - im.height))
-    path = f'{OUT}/highneedle_house_materials_compare.png'
     s.save(path)
     print('wrote', path, s.size)
 
@@ -295,33 +460,54 @@ def compare(tiles):
 HIGH = dict(view='front-left', pitch=55.0)     # a high angle to read the roofs together (picture choice)
 
 
-def main():
-    w, labels = lineup()
-    render(w, iso('front-left'), f'{OUT}/highneedle_house_materials_lineup.png', labels=labels,
-           title='Lothras houses: material sets on one city house (7 x 8, walls 6)',
-           note='Sets 1 and 2 are today\'s houses; 3 to 8 are proposals in nearby shades',
-           min_long_side=3000)
+def main(parts=('materials', 'roofs')):
+    wt, lt, _, _ = cluster(today=True)
+    wm, lm, picks, _ = cluster()
+    if 'materials' in parts:
+        w, labels = lineup()
+        render(w, iso('front-left'), f'{OUT}/highneedle_house_materials_lineup.png', labels=labels,
+               title='Lothras houses: material sets on one city house (7 x 8, walls 6)',
+               note='Sets 1 and 2 are today\'s houses; 3 to 8 are proposals in nearby shades',
+               min_long_side=3000)
+        render(wm, iso(**HIGH), f'{OUT}/highneedle_house_materials_cluster.png', labels=lm,
+               title='Lothras houses: a ward block in the weighted material mix',
+               note='15 lots in the city\'s sizes; each house consistent, neighbours differ (proposal)',
+               min_long_side=2600)
+        render(wm, iso('front-right'), f'{OUT}/highneedle_house_materials_cluster_right.png',
+               title='Lothras houses: the mixed ward block from the front-right', min_long_side=2600)
+        render(wt, iso(**HIGH), f'{OUT}/highneedle_house_materials_today.png', labels=lt,
+               title='Lothras houses: the same ward block in today\'s materials', min_long_side=2600)
+        compare([(tile('today', wt, iso(**HIGH)), 'Today: smooth quartz and quartz bricks, warped roofs'),
+                 (tile('mix', wm, iso(**HIGH)), 'Mixed: eight material sets, weighted')],
+                f'{OUT}/highneedle_house_materials_compare.png',
+                'Lothras houses: today and a varied material mix',
+                'The same 15 lots, sizes and roofs; only the materials change. The mix is a proposal.')
 
-    wm, lm, picks = cluster()
-    render(wm, iso(**HIGH), f'{OUT}/highneedle_house_materials_cluster.png', labels=lm,
-           title='Lothras houses: a ward block in the weighted material mix',
-           note='15 lots in the city\'s sizes; each house consistent, neighbours differ (proposal)',
-           min_long_side=2600)
-    render(wm, iso('front-right'), f'{OUT}/highneedle_house_materials_cluster_right.png',
-           title='Lothras houses: the mixed ward block from the front-right', min_long_side=2600)
+    if 'roofs' in parts:
+        w, labels = roof_lineup()
+        render(w, iso('front-left'), f'{OUT}/highneedle_house_roofs_lineup.png', labels=labels,
+               title='Lothras houses: roof shapes on one city house (8 x 9, walls 6, today\'s materials)',
+               note='1 is today\'s roof; 2 to 6 are proposals from the style\'s own steep roof and spire builders',
+               min_long_side=3000)
+        wr, lr, _, shapes = cluster(roofs=True)
+        render(wr, iso(**HIGH), f'{OUT}/highneedle_house_roofs_cluster.png', labels=lr,
+               title='Lothras houses: the ward block with mixed roof shapes and materials',
+               note='Roof shape and material set chosen independently; no two neighbours alike in both (proposal)',
+               min_long_side=2600)
+        render(wr, iso('front-right'), f'{OUT}/highneedle_house_roofs_cluster_right.png',
+               title='Lothras houses: mixed roofs and materials from the front-right', min_long_side=2600)
+        compare([(tile('today', wt, iso(**HIGH)), 'Today'),
+                 (tile('mix', wm, iso(**HIGH)), 'Materials mixed'),
+                 (tile('roofs', wr, iso(**HIGH)), 'Materials and roofs mixed')],
+                f'{OUT}/highneedle_house_roofs_compare.png',
+                'Lothras houses: today, mixed materials, mixed materials and roofs',
+                'The same 15 lots and wall heights in each. Both mixes are proposals.')
+        print('roofs:', {k: shapes.count(k) for k in ROOF_ORDER})
 
-    wt, lt, _ = cluster(today=True)
-    render(wt, iso(**HIGH), f'{OUT}/highneedle_house_materials_today.png', labels=lt,
-           title='Lothras houses: the same ward block in today\'s materials', min_long_side=2600)
-
-    compare([(tile('today', wt, iso(**HIGH)), 'Today: smooth quartz and quartz bricks, warped roofs'),
-             (tile('mix', wm, iso(**HIGH)), 'Mixed: eight material sets, weighted')])
-
-    counts = {k: picks.count(k) for k in ORDER}
-    print('mix:', counts)
+    print('mix:', {k: picks.count(k) for k in ORDER})
     for k in ORDER:
         print(f"{SETS[k]['title']}: {describe(SETS[k])}")
 
 
 if __name__ == '__main__':
-    main()
+    main(tuple(a for a in sys.argv[1:] if a in ('materials', 'roofs')) or ('materials', 'roofs'))

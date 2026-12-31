@@ -221,3 +221,17 @@ outputs = [
   { glob = "out/highneedle_house_materials_cluster_right.png", caption = "The mixed ward block from the front-right" },
   { glob = "out/highneedle_house_materials_today.png", caption = "The same ward block in today's materials" },
 ]
+
+# The follow-up: "Should we add different roof styles?" (USER). Roof shapes from the style's own
+# steep roof and spire builders, chosen independently of the material set. A preview only.
+[[render]]
+id = "house-roofs"
+title = "Roof shapes for Lothras houses (preview)"
+summary = "The city's house under six roof shapes, today's hip and five proposals (steep front gable, side gable, a side gable with a wall dormer over the door, a hip with a corner needle turret, a flat roof garden), then the 15-house ward block with roof shapes and material sets mixed independently."
+scene = "house_materials/house_materials.py"
+outputs = [
+  { glob = "out/highneedle_house_roofs_lineup.png", caption = "Every roof shape on one city house in today's materials, labelled" },
+  { glob = "out/highneedle_house_roofs_compare.png", caption = "The ward block today, with mixed materials, and with mixed materials and roofs" },
+  { glob = "out/highneedle_house_roofs_cluster.png", caption = "The ward block with mixed roofs and materials, from high up, one label per roof shape" },
+  { glob = "out/highneedle_house_roofs_cluster_right.png", caption = "Mixed roofs and materials from the front-right" },
+]
