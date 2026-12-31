@@ -69,15 +69,20 @@ materials. Nothing in the city or `roles.py` changes; the study names its
 blocks directly, since comparing blocks is its point.
 
 The same scene also previews roof shapes ("Should we add different roof
-styles?", USER), built with the kit's `steep_roof` and `spire` and taking
-each house's roof blocks from its material set, so shape and material vary
-independently: today's hip, a steep front gable (the most common, as the
-style house), a steep side gable, a side gable with a 5-wide wall dormer over
-the door (lots 8 wide only), a hip with a 3 x 3 corner turret under a needle
-spire (rare), and a flat roof with a parapet and a roof garden (small lots
-only). Gable ends are filled in the house's wall block. It renders a roof
-lineup, the ward block with both mixed (no two neighbours alike in both) and
-a three-way comparison.
+styles?", then "I do still want most to be the hip/round style maybe just
+different heights", USER), each house taking its roof blocks from its
+material set, so shape and material vary independently. The hip family keeps
+today's shape and changes only how far each course rises: today's low hip
+(one up per course), a mid hip (one up, then two up), a steep hip (two up),
+a rounded hip (two up at the eaves, then one up over the top) and a mid hip
+with a 3 x 3 corner turret under a needle spire. The accents use the kit's
+`steep_roof`: a steep front gable, a steep side gable, a side gable with a
+dormer gable over the door (lots 8 wide only) and a flat roof with a parapet
+and a roof garden (small lots only). Gable ends are filled in the house's
+wall block. The ward block keeps 11 of its 15 houses in the hip family. A
+round cone over the whole house and a flared "bell" hip were tried and
+dropped (the cone's stairs scattered over a square plan; the bell read as
+the mid hip).
 
 | Role | Block | Used for |
 |---|---|---|

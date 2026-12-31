@@ -227,11 +227,12 @@ outputs = [
 [[render]]
 id = "house-roofs"
 title = "Roof shapes for Lothras houses (preview)"
-summary = "The city's house under six roof shapes, today's hip and five proposals (steep front gable, side gable, a side gable with a wall dormer over the door, a hip with a corner needle turret, a flat roof garden), then the 15-house ward block with roof shapes and material sets mixed independently."
+summary = "The city's house under nine roof shapes: the hip family at different heights (today's low hip, a mid hip, a steep hip, a rounded hip, a mid hip with a corner needle turret) and four accents (steep front gable, side gable, a side gable with a dormer gable over the door, a flat roof garden). The 15-house ward block keeps 11 houses in the hip family, with roof shapes and material sets mixed independently."
 scene = "house_materials/house_materials.py"
 outputs = [
-  { glob = "out/highneedle_house_roofs_lineup.png", caption = "Every roof shape on one city house in today's materials, labelled" },
+  { glob = "out/highneedle_house_roofs_hips.png", caption = "The hip family at different heights on one city house, labelled" },
+  { glob = "out/highneedle_house_roofs_lineup.png", caption = "Today's hip, the gables, the needle turret and the flat roof garden on one city house" },
   { glob = "out/highneedle_house_roofs_compare.png", caption = "The ward block today, with mixed materials, and with mixed materials and roofs" },
-  { glob = "out/highneedle_house_roofs_cluster.png", caption = "The ward block with mixed roofs and materials, from high up, one label per roof shape" },
+  { glob = "out/highneedle_house_roofs_cluster.png", caption = "The ward block, mostly hips at varied heights, from high up, one label per roof shape" },
   { glob = "out/highneedle_house_roofs_cluster_right.png", caption = "Mixed roofs and materials from the front-right" },
 ]

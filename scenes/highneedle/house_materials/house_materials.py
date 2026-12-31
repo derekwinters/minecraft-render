@@ -65,14 +65,23 @@ TURRET_UP = 3                             # the corner turret's 3 x 3 shaft rise
 SPIRE_D, SPIRE_H = 3, 10                  # its needle spire: 3 across at the foot, 10 layers (ESTIMATE)
 SPIRE_POWER = 0.9                         # its sides, as the style house's turret spire (house.py, 0.9)
 ROOFS = {                                 # key: (label, weight in the mixed block of 15)
-    'front_gable': ('Steep front gable (as the style house)', 5),
-    'side_gable': ('Steep side gable, ridge along the street', 3),
-    'cross_gable': ('Side gable with a cross gable over the door', 2),
-    'hip': ('Hip roof (today)', 2),
-    'hip_spire': ('Hip roof with a corner needle spire', 1),
-    'flat_garden': ('Flat roof, parapet and roof garden', 2),
+    # the hip family, at least 2/3 of the block (USER: "I do still want most to be the hip/round
+    # style maybe just different heights")
+    'hip': ('Low hip, one up per course (today)', 3),
+    'hip_mid': ('Mid hip, one up then two up', 3),
+    'hip_steep': ('Steep hip, two up per course', 2),
+    'hip_dome': ('Rounded hip, steep eaves easing over the top', 2),
+    'hip_spire': ('Mid hip with a corner needle turret', 1),
+    # accents
+    'front_gable': ('Steep front gable (as the style house)', 1),
+    'side_gable': ('Steep side gable, ridge along the street', 1),
+    'cross_gable': ('Side gable with a dormer gable over the door', 1),
+    'flat_garden': ('Flat roof, parapet and roof garden', 1),
 }
-ROOF_ORDER = ['hip', 'front_gable', 'side_gable', 'cross_gable', 'hip_spire', 'flat_garden']
+HIP_PROFILES = {'hip_mid': 'mid', 'hip_steep': 'steep', 'hip_dome': 'dome'}
+HIP_ORDER = ['hip', 'hip_mid', 'hip_steep', 'hip_dome', 'hip_spire']
+ROOF_ORDER = HIP_ORDER + ['front_gable', 'side_gable', 'cross_gable', 'flat_garden']
+GABLE_ORDER = ['hip', 'front_gable', 'side_gable', 'cross_gable', 'hip_spire', 'flat_garden']   # the first lineup
 SLAB = {'warped_planks': 'warped_slab', 'dark_prismarine': 'dark_prismarine_slab',
         'deepslate_tiles': 'deepslate_tile_slab', 'oxidized_cut_copper': 'oxidized_cut_copper_slab'}
 
@@ -160,6 +169,54 @@ def hip_roof(w, x0, z0, x1, z1, y, stair, cap):
     return y - 1
 
 
+def rises(profile, n):
+    """Rise of each roof course k = 1..n-1 above the one below (course 0 is the eave)."""
+    out = []
+    for k in range(1, max(n, 2)):
+        t = (k - 1) / max(1, n - 2)
+        out.append({'mid': 1 if k % 2 else 2,                   # one up, two up, ...: between low and steep
+                    'steep': ROOF_RISE,                         # one in, two up: the Highneedle pitch
+                    'dome': 2 if t < 0.5 else 1,                # convex: steep at the eaves, rounding over the top
+                    }[profile])
+    return out
+
+
+def hip_profile(w, x0, z0, x1, z1, y, stair, cap, profile):
+    """A hip roof over the box x0..x1, z0..z1 (eaves included) whose courses step one in and
+    rises(profile) up: a stair on top of a column of `cap` blocks, as the kit's steep_roof does
+    for gables. Returns the top y."""
+    n = (min(x1 - x0, z1 - z0) + 2) // 2 + 1
+    r = rises(profile, n)
+    k, prev, yk = 0, y - 1, y
+    while x0 <= x1 and z0 <= z1:
+        ridge = x0 == x1 or z0 == z1
+        if ridge:
+            yk = prev + 1                      # the ridge sits one above the last course, never a tall cap
+        cells = [(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)] if ridge else \
+            [(x, z0) for x in range(x0, x1 + 1)] + [(x, z1) for x in range(x0, x1 + 1)] + \
+            [(x0, z) for z in range(z0 + 1, z1)] + [(x1, z) for z in range(z0 + 1, z1)]
+        for x, z in cells:
+            for yy in range(prev + 1, yk):
+                w.put(x, yy, z, cap)
+            if ridge:
+                w.put(x, yk, z, cap)
+            elif z == z0:
+                w.put(x, yk, z, stair, facing='+z')
+            elif z == z1:
+                w.put(x, yk, z, stair, facing='-z')
+            elif x == x0:
+                w.put(x, yk, z, stair, facing='+x')
+            else:
+                w.put(x, yk, z, stair, facing='-x')
+        if ridge:
+            return yk
+        x0, z0, x1, z1 = x0 + 1, z0 + 1, x1 - 1, z1 - 1
+        prev = yk
+        yk += r[min(k, len(r) - 1)]
+        k += 1
+    return prev
+
+
 def roles(s):
     """The kit's roles for material set `s`: its roof stair and cap for every roof part,
     its wall for the gable ends, its corner block as trim; the style's needle and planters."""
@@ -211,8 +268,12 @@ def house(w, x0, z0, wx, wz, y0, h, s, roof='hip'):
 def put_roof(w, x0, z0, x1, z1, y0, ye, s, roof, door):
     """A roof of shape `roof` on walls x0..x1, z0..z1 standing on y0, whose top row is ye - 1."""
     P = roles(s)
+    if roof in HIP_PROFILES:
+        return hip_profile(w, x0 - 1, z0 - 1, x1 + 1, z1 + 1, ye, s['roof'], s['cap'], HIP_PROFILES[roof])
     if roof in ('hip', 'hip_spire'):
-        top = hip_roof(w, x0 - 1, z0 - 1, x1 + 1, z1 + 1, ye, s['roof'], s['cap'])
+        if roof == 'hip':
+            return hip_roof(w, x0 - 1, z0 - 1, x1 + 1, z1 + 1, ye, s['roof'], s['cap'])
+        top = hip_profile(w, x0 - 1, z0 - 1, x1 + 1, z1 + 1, ye, s['roof'], s['cap'], 'mid')
         if roof == 'hip_spire':          # a 3 x 3 turret on the back-right corner (+x, +z) under a needle spire
             w.fill(x1 - 1, y0, z1 - 1, x1 + 1, ye + TURRET_UP - 1, z1 + 1, s['corner'])
             w.put(x1 + 1, ye + 1, z1, s['glass'])      # a window on each outer face
@@ -410,14 +471,14 @@ def cluster(today=False, roofs=False):
 ROOF_LINEUP = (8, 9, 6)          # the roof lineup's house: a big city lot (8 x 9, walls 6) so the cross gable fits
 
 
-def roof_lineup():
-    """Every roof shape on one house in today's smooth quartz and warped materials."""
+def roof_lineup(order):
+    """The roof shapes `order` on one house in today's smooth quartz and warped materials."""
     w = World()
     labels = []
     wx, wz, h = ROOF_LINEUP
     step = wx + LINEUP_GAP
-    n = len(ROOF_ORDER)
-    for i, key in enumerate(ROOF_ORDER):
+    n = len(order)
+    for i, key in enumerate(order):
         x0 = i * step
         top = house(w, x0, 0, wx, wz, 0, h, SETS['today_smooth'], key)
         side = 'left' if i >= n // 2 else 'right'
@@ -484,24 +545,31 @@ def main(parts=('materials', 'roofs')):
                 'The same 15 lots, sizes and roofs; only the materials change. The mix is a proposal.')
 
     if 'roofs' in parts:
-        w, labels = roof_lineup()
+        w, labels = roof_lineup(GABLE_ORDER)
         render(w, iso('front-left'), f'{OUT}/highneedle_house_roofs_lineup.png', labels=labels,
                title='Lothras houses: roof shapes on one city house (8 x 9, walls 6, today\'s materials)',
                note='1 is today\'s roof; 2 to 6 are proposals from the style\'s own steep roof and spire builders',
                min_long_side=3000)
+        w, labels = roof_lineup(HIP_ORDER)
+        render(w, iso('front-left'), f'{OUT}/highneedle_house_roofs_hips.png', labels=labels,
+               title='Lothras houses: the hip family at different heights (8 x 9, walls 6, today\'s materials)',
+               note='1 is today\'s roof; 2 to 5 are proposals: the courses still step one in, only their rise changes',
+               min_long_side=3000)
         wr, lr, _, shapes = cluster(roofs=True)
         render(wr, iso(**HIGH), f'{OUT}/highneedle_house_roofs_cluster.png', labels=lr,
-               title='Lothras houses: the ward block with mixed roof shapes and materials',
-               note='Roof shape and material set chosen independently; no two neighbours alike in both (proposal)',
+               title='Lothras houses: the ward block, mostly hips at varied heights, mixed materials',
+               note='11 of 15 hip-family roofs, 4 accents; roof and material chosen independently, '
+                    'no two neighbours alike in both (proposal)',
                min_long_side=2600)
         render(wr, iso('front-right'), f'{OUT}/highneedle_house_roofs_cluster_right.png',
                title='Lothras houses: mixed roofs and materials from the front-right', min_long_side=2600)
         compare([(tile('today', wt, iso(**HIGH)), 'Today'),
                  (tile('mix', wm, iso(**HIGH)), 'Materials mixed'),
-                 (tile('roofs', wr, iso(**HIGH)), 'Materials and roofs mixed')],
+                 (tile('roofs', wr, iso(**HIGH)), 'Materials and roofs mixed (mostly hips)')],
                 f'{OUT}/highneedle_house_roofs_compare.png',
                 'Lothras houses: today, mixed materials, mixed materials and roofs',
-                'The same 15 lots and wall heights in each. Both mixes are proposals.')
+                'The same 15 lots and wall heights in each. Both mixes are proposals; '
+                'the roof mix keeps 11 of 15 houses in the hip family.')
         print('roofs:', {k: shapes.count(k) for k in ROOF_ORDER})
 
     print('mix:', {k: picks.count(k) for k in ORDER})
