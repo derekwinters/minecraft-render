@@ -1,0 +1,10 @@
+# Step 11b: the step 3 house with a shed roof: one slope, rising from
+# the front to the back.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall: 4}
+    walls: stone bricks
+    corners: oak logs
+    roof: {style: shed, high at: the back, block: oak}

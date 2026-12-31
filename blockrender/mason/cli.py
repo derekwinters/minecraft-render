@@ -8,7 +8,8 @@
     python -m blockrender.mason to-mason house.mason.yaml [-o house.mason] [--debug]
     python -m blockrender.mason to-mason --check <file-or-folder> [more ...]
     python -m blockrender.mason keys [word ...]
-    python -m blockrender.mason render house.mason [--swap "OLD=NEW" ...] [--view iso|front|...] [-o out.png]
+    python -m blockrender.mason reference [word ...] [--json]
+    python -m blockrender.mason render house.mason.yaml [--swap "OLD=NEW" ...] [--view iso|front|...] [-o out.png]
 
 Every file is checked first (check.py): each mistake in every file is
 said on a line of its own (file:line:column, the building, the key, what
@@ -19,11 +20,13 @@ of an error.
 out/<file>_<view>.png (or -o); each `--swap` comes after the file's own
 swaps and wins for the same block (swap.py).
 
-A building file is Mason lines (`.mason`) or Mason's YAML form
-(`.mason.yaml`, `.mason.yml`); `to-yaml` writes the second from the first,
-`to-mason` the first from the second. A YAML file needs no `.mason` beside
-it. `keys` lists each word's YAML mapping keys (`keys tower`: every key of
-the tower's and how it is written).
+A building file is Mason's YAML form (`.mason.yaml`, `.mason.yml`), the
+default, or Mason lines (`.mason`); `to-mason` writes the second from the
+first, `to-yaml` the first from the second. A YAML file needs no `.mason`
+beside it. `keys` lists each word's YAML mapping keys (`keys tower`: every key of
+the tower's and how it is written). `reference` (reference.py) gives
+the language reference as data: each word's meaning, example and keys,
+from the docs' Words table and yaml_parts, and the ladder steps that add it.
 `to-yaml --check` writes nothing: it names each `.mason.yaml` twin that
 `to-yaml` wrote (of the files named, or under the folders) and that is
 not what it writes now, and exits 1 if there is one.
@@ -446,6 +449,24 @@ def _keys(a):
     return 0
 
 
+def _reference(a):
+    """`reference`: reference.py's data, as JSON or a few lines a word."""
+    from .reference import describe, reference
+    from .words import _known
+    ref = reference()
+    unknown = [w for w in a.words if _known(w) not in ref['words']]
+    if unknown:
+        raise MasonError(f"not a Mason word: {', '.join(unknown)}")
+    if a.json:
+        if a.words:
+            ref = {**ref, 'words': {_known(w): ref['words'][_known(w)] for w in a.words}}
+        print(json.dumps(ref, indent=1, ensure_ascii=False))
+        return 0
+    for w in a.words or ref['words']:
+        print(describe(ref['words'][_known(w)]))
+    return 0
+
+
 def _render(a):
     """`render`: one view of one file, no labels, with any `--swap`s after the file's own."""
     from .. import Style, iso, ortho, render
@@ -507,6 +528,11 @@ def main(argv=None):
     kp = sub.add_parser('keys', help="list the keys of each word's YAML mapping and how each is written")
     kp.add_argument('words', nargs='*', help='words to show every key of (default: every word, one line each)')
     kp.set_defaults(run=_keys)
+    fp = sub.add_parser('reference', help="the language reference as data: each word's meaning, example, keys "
+                                         'and ladder steps')
+    fp.add_argument('words', nargs='*', help='words to show (default: every word)')
+    fp.add_argument('--json', action='store_true', help='print it all as JSON, as the live editor reads it')
+    fp.set_defaults(run=_reference)
     rp = sub.add_parser('render', help='build a building file and draw one view of it, with no labels')
     rp.add_argument('file', help='the .mason (or .mason.yaml) file')
     rp.add_argument('--swap', action='append', default=[], metavar='"OLD=NEW"',
@@ -515,7 +541,7 @@ def main(argv=None):
     rp.add_argument('--view', default='iso', choices=('iso', 'front', 'back', 'left', 'right', 'top'))
     rp.add_argument('-o', '--out', help='the PNG to write (default out/<file>_<view>.png)')
     rp.set_defaults(run=_render)
-    for p in (bp, tp, mp, kp, rp):
+    for p in (bp, tp, mp, kp, fp, rp):
         p.add_argument('--debug', action='store_true', help='show the Python traceback of an error')
     a = ap.parse_args(argv)
     try:

@@ -1,0 +1,17 @@
+# Refinement after step 119: a low cone ('roof: spire, deepslate tiles,
+# flush, 1 row a ring'): the step 88 round tower, its cone a row to each
+# ring from the walls, a low cap, as the greymantle lighthouse's lantern
+# roof (rings 5, 3 and 1, a row each).
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 9, deep: 9, tall: 4}
+    plan: round
+    storeys: 2
+    raised: 1 block on cobblestone
+    walls: stone bricks, cobblestone at the foot, polished diorite band at the upper floor
+    floor: spruce
+    door: {wall: front, block: oak}
+    windows: {per wall: 1, block: glass panes, tall: 2}
+    roof: {style: spire, block: deepslate tiles, flush: yes, rows a ring: 1}

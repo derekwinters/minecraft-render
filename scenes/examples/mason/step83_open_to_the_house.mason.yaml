@@ -1,6 +1,8 @@
-# The step 83 house in Mason's YAML form: the same three buildings as
-# step83_open_to_the_house.mason, each an entry in the buildings list.
-# It builds the same blocks (tests/test_mason_yaml.py checks it).
+# Step 83: the step 82 house with its back room, a block wider, opened
+# into it ('room open to: house'): the wall the two share taken out
+# between their corner posts, a row left over the opening as its lintel,
+# the floors and roofs as they were, so the house and the room are one
+# room.
 site: 1x1 chunks
 yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
 

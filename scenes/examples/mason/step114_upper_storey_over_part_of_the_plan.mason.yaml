@@ -1,0 +1,38 @@
+# Step 114: the step 83 house, its shed left out, its back room a block
+# deeper and as tall as the house, and an upper storey over the room and
+# the strip of the house beside it ('upper at: over the house, back
+# right'): a box 5 wide and 8 deep over the house and the room, which
+# opens into it, one plan, at that plan's back right corner. Its floor is
+# where a second storey's would be, its walls over the walls below on the
+# plan's edge; the house's roof stops at its wall, the room needs none
+# under it, and a ladder climbs to it from the room.
+site: 1x1 chunks
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+
+buildings:
+  - name: house
+    at: {left: 6, front: 4}
+    box: {wide: 7, deep: 5, tall: 4}
+    raised: 1 block on cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+
+  - name: room
+    box: {wide: 5, deep: 4, tall: 4}
+    at: {against: house, wall: back right}
+    raised: 1 block on cobblestone
+    walls: cobblestone
+    corners: oak logs
+    windows: {per wall: 1, block: glass panes}
+    open to: house
+
+  - name: upper
+    box: {wide: 5, deep: 8, tall: 4}
+    at: {over: house, wall: back right}
+    walls: spruce
+    corners: oak logs
+    windows: {per wall: 1, block: glass panes}
+    roof: {style: gable, block: spruce, ridge: front to back}

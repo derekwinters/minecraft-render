@@ -1,0 +1,23 @@
+# Step 71b: the step 71 house with its shed's beam of another wood
+# ('shed walls: open, dark oak log beam'): spruce posts on stone piers
+# under a dark oak beam, as the greymantle apiary's shelter.
+site: 1x1 chunks
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+
+buildings:
+  - name: house
+    at: {left: 6, front: 6}
+    box: {wide: 7, deep: 5, tall: 4}
+    raised: 1 block on cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+
+  - name: shed
+    box: {wide: 3, deep: 2, tall: 3}
+    at: {left: 3, front: 3}
+    walls: {open: yes, beam: dark oak log}
+    roof: {style: shed, block: spruce}
+    corners: spruce logs on stone bricks

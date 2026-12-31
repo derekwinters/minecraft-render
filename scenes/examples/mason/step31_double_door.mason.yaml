@@ -1,0 +1,18 @@
+# Step 31: the step 30 house with a double front door: a pair of dark oak
+# doors, left of the middle (a 7-wide wall has no middle pair).
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall per storey: 4}
+    storeys: 2
+    raised: 1 block on cobblestone
+    cellar: 3 tall
+    walls: stone bricks, cobblestone at the foot, calcite upstairs, weathered
+    jetty: 1 block at the front
+    corners: oak logs
+    door: {wall: front, block: dark oak, wide: 2}
+    windows: {per wall: 2, block: glass panes, tall: 2}
+    trim: deepslate bricks
+    roof: {style: gable, block: deepslate tiles, steep: yes}
+    chimney: {where: left, block: stone bricks, hearth: yes}

@@ -96,14 +96,14 @@ class MasonPoints(unittest.TestCase):
 
     def test_storeys_point_on_a_block_of_a_round_tower(self):
         import math
-        b, _, vs = build('scenes/examples/mason/step90b_stairs_up_to_the_roof.mason')
+        b, _, vs = build('scenes/examples/mason/step90b_stairs_up_to_the_roof.mason.yaml')
         from blockrender.mason import labels as T
         lb = next(lb for lb in T.labels(b, 'iso') if lb.text.startswith('storeys'))
         x, y, z = lb.at
         self.assertIn((math.floor(x), math.floor(y), math.floor(z)), b.world)
 
     def test_upstairs_windows_on_their_own_storeys_face(self):
-        b, _, vs = build('scenes/examples/mason/step33_windows_upstairs.mason')
+        b, _, vs = build('scenes/examples/mason/step33_windows_upstairs.mason.yaml')
         iso = next(v for v in vs if v.name == 'iso')
         lb = next(lb for lb in iso.labels if lb.text.startswith('Upstairs'))
         self.assertEqual(lb.at[2], b.box.storey_box(1).z0)   # the jettied storey's front, not a side wall
@@ -114,7 +114,7 @@ class MasonPoints(unittest.TestCase):
         self.assertEqual(walls_cut(b), (6, 'windows'))   # the base tier's lowest slits, not y = 1
         walls = next(v for v in vs if v.name == 'walls')
         self.assertEqual(walls.options['clip'], {'y': (6, 6)})
-        b, _, _ = build('scenes/examples/mason/step109_thick_walls.mason')
+        b, _, _ = build('scenes/examples/mason/step109_thick_walls.mason.yaml')
         self.assertEqual(walls_cut(b)[1], 'door and windows')
 
     def test_standard_views_are_free_to_move(self):
@@ -128,7 +128,7 @@ class MasonPoints(unittest.TestCase):
 class Report(unittest.TestCase):
     def test_rows_totals_and_compare(self):
         from blockrender.tools import label_report
-        f = os.path.join(REPO, 'scenes/examples/mason/step01_box.mason')
+        f = os.path.join(REPO, 'scenes/examples/mason/step01_box.mason.yaml')
         if not os.path.exists(f):
             f = label_report.files([os.path.join(REPO, 'scenes/examples/mason')])[0]
         rows = label_report.report([f], 'iso', jobs=1)

@@ -1,0 +1,32 @@
+# Step 131b: a drum's rings and corners ('deepslate brick drum corners,
+# deepslate brick drum foot, polished diorite drum band'): the step 131
+# house, its drum's four outer corners deepslate bricks every row, a ring
+# of deepslate bricks round its face in its lowest row and of polished
+# diorite in its top row, as the greymantle ward keep's drum. In YAML:
+# roof: {..., drum corners: deepslate bricks, drum foot: deepslate
+# bricks, drum band: polished diorite}.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 14, deep: 14, tall: 5}
+    walls: {block: stone bricks, foot: cobblestone}
+    floor: {block: spruce, thick: 2, under the roof: stone bricks}
+    door: {wall: front, wide: 2, arched: yes}
+    windows: {per wall: 2, tall: 2}
+    roof:
+      style: flat
+      block: stone bricks
+      parapet: yes
+      crenellated: yes
+      spire: deepslate tiles
+      drum: 10
+      thick: 2
+      belfry: {wide: 2, tall: 6}
+      belfry sills: polished diorite
+      belfry heads: chiseled stone brick
+      drum corners: deepslate brick
+      drum foot: deepslate brick
+      drum band: polished diorite
+      solid: yes
+      stages: {count: 5, rows: 2}

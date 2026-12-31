@@ -1,0 +1,19 @@
+# Step 129b: a foot 2 high ('cobblestone 2 high at the foot'): the step
+# 129 house on a base course of two rows of cobblestone, its panels from
+# the row above it, as the greymantle ward keep's BASE_COURSE. In YAML:
+# walls: {block: stone bricks, foot: cobblestone, foot rows: 2, ...}.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 15, deep: 15, tall: 6}
+    storeys: {count: 2, set back: 2 every storey}
+    walls:
+      block: stone bricks
+      foot: cobblestone 2 high
+      thick: 3
+      panels: 1 between pilasters 3 wide
+    floor: stone bricks, spruce upstairs, 2 thick, stone bricks under the roof
+    door: {wall: front, wide: 2, arched: yes}
+    windows: front at 4 and 9, back at 4 and 9, each side at 4 and 9, 2 wide, 3 tall, arched
+    roof: {style: flat, block: stone bricks, parapet: yes, crenellated: yes}

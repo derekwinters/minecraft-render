@@ -99,6 +99,17 @@ on an otherwise empty top layer), only the layer slider's range grows to
 reach it. `Model.extras` holds them (position -> library name); the files
 never do.
 
+A "Grid lines on blocks (G)" checkbox under "this layer only" draws thin
+dark lines along every block's edges on each visible face, so blocks can
+be told apart and counted; it is off by default, as the build reads as in
+the game without them. The `G` key toggles it too, and in the compact
+(phone and narrow-pane) layout a **Grid** button sits in the always-visible
+bar beside **Controls**. The lines keep about the same width on screen,
+fade where blocks are drawn too small to count and fade with layers
+ghosted by "this layer only"; sprites (a campfire's fire) and hover
+picking ignore them. The choice is remembered in the browser
+(`localStorage`) where it allows that.
+
 When a build has any such items, a "Show hand-placed items (entities,
 decor)" checkbox sits under "this layer only", checked by default.
 Unchecking it hides them from the view and from hover and click picking;

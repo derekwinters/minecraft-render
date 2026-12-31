@@ -26,7 +26,7 @@ id = "gatehouse"
 title = "Gatehouse"
 summary = "Twin-tower gatehouse in the front curtain, centred on the gate plot (2, 0), with ward 1's railed top (Dec 2026): no roof, the body's top a flat stone-brick deck, a stone parapet on diorite corbels and the deepslate rail with tall lantern posts at the corners, on the body and both towers; the walk enters at g + 7. Written in Mason (gatehouse.mason.yaml), which ward 1 builds on its gate plot."
 scene = ["gatehouse_spec.py", { path = "spec_export.py", args = ["gatehouse"] }]
-mason = ["gatehouse.mason.yaml", "gatehouse_curtain_stub.mason.yaml", "gatehouse_curtain_stub_walk7.variant.toml", "gatehouse_roofed.mason.yaml"]   # the module page shows them; gatehouse_spec.py builds from them (the curtain stubs beside it in the views); the roofed gatehouse is the dye ward's (Järngård)
+mason = ["gatehouse.mason.yaml", "gatehouse_curtain_stub.mason.yaml", "gatehouse_curtain_stub_walk7.variant.toml", "gatehouse_roofed.mason.yaml"]   # the module page shows them; gatehouse_spec.py builds from them (the curtain stubs beside it in the views); the roofed gatehouse was laid out for the dye ward, which now has a wall gate
 outputs = [
   { glob = "out/gatehouse_spec_iso.png", caption = "Field side" },
   { glob = "out/gatehouse_spec_iso_ward.png", caption = "Ward side" },
@@ -873,7 +873,7 @@ exports = [
 readme = "windmill/README.md"
 
 # The wayside chapel: a new greymantle building, written in Mason's YAML form first
-# (chapel/chapel.mason.yaml, its only source; chapel.mason is its line-form twin).
+# (chapel/chapel.mason.yaml, its only source).
 [[module]]
 id = "chapel"
 title = "Wayside chapel"
@@ -893,7 +893,7 @@ exports = [
 ]
 
 # The bakery: a new greymantle building, written in Mason's YAML form first
-# (bakery/bakery.mason.yaml, its only source; bakery.mason is its line-form twin).
+# (bakery/bakery.mason.yaml, its only source).
 [[module]]
 id = "bakery"
 title = "Bakery"
@@ -1123,29 +1123,29 @@ outputs = [
 hero = "standard_vault_sheet.png"
 readme = "vault/README.md"
 
-# The Dyehouse (Dec 2026): Färgargården's workshop, 10 x 12 on one plot of the dye ward's
-# east column, kept 2 blocks clear of the curtain (USER rule). Its cellar is the full chunks of
-# plots (2, 1) and (2, 2) (USER rule), a standard vault in each, joined by their hall: one column
+# The Dyehouse (Dec 2026): Färgargården's workshop, 10 x 12 on the gate-side plot of the dye ward's
+# middle row, kept 2 blocks clear of the curtain and the gate (USER rule). Its cellar is the full chunks of
+# plots (2, 1) and (1, 1) (USER rule), a standard vault in each, side by side and joined by their hall: one column
 # per colour, dye / wool / concrete, 8 copper chests fed from deposit barrels in the building;
 # a loft of single chests for carpets, beds and banners. Written in Mason:
 # dyehouse/dyehouse.mason.yaml (the vault house kind, two chunk vaults) and its sidecar.
 [[module]]
 id = "dyehouse"
 title = "Dyehouse (Färgargården)"
-summary = "The dye ward's workshop, 10 x 12 on one plot and kept 2 blocks clear of the curtain: a dye room (cauldrons for leather, a crafting table, dye barrels) and a textile room (looms) with 8 deposit barrels, over two standard chunk vaults, one under the building and one under the free yard behind, joined by their hall: 60 double chests, one column per colour (dye, wool, concrete), the 10 dye inputs and 2 spare, 8 copper chests and golems fed by hidden hopper lines; a loft of 48 single chests (carpet, bed, banner per colour); the 16 banners hang on the west wall and the north gable. Written in Mason (dyehouse/dyehouse.mason.yaml)."
+summary = "The dye ward's workshop, 10 x 12 on one plot and kept 2 blocks clear of the curtain: a dye room (cauldrons for leather, a crafting table, dye barrels) and a textile room (looms) with 8 deposit barrels, over two standard chunk vaults side by side, one under the building and one under the free yard beside it, joined by their hall: 60 double chests, one column per colour (dye, wool, concrete), the 10 dye inputs and 2 spare, 8 copper chests and golems fed by hidden hopper lines; a loft of 48 single chests (carpet, bed, banner per colour); the 16 banners hang on the west wall and the north gable. In Färgargården, west of ward 1, it is built mirrored east-west. Written in Mason (dyehouse/dyehouse.mason.yaml)."
 scene = "dyehouse/dyehouse.mason.yaml"
 outputs = [
-  { glob = "out/dyehouse_iso_front.png", caption = "From the front-west: the north gable door, the banners on the west wall and the gable, the flush deepslate-tile roof, the yard behind with the second vault's hatch" },
-  { glob = "out/dyehouse_iso_rear.png", caption = "From the back-east: the east wall, which keeps 2 open blocks to the curtain, and the yard over the second vault" },
+  { glob = "out/dyehouse_iso_front.png", caption = "From the front-west: the north gable door, the banners on the west wall and the gable, the flush deepslate-tile roof, the yard across the lane with the second vault's hatch" },
+  { glob = "out/dyehouse_iso_rear.png", caption = "From the back-east: the east wall, which keeps 2 open blocks to the curtain, and the yard over the second vault beyond" },
   { glob = "out/dyehouse_front.png", caption = "Front elevation of the north gable in in-game Y, with the vault ring below grade" },
-  { glob = "out/dyehouse_plan_cellar.png", caption = "Vault plan: two standard chunk vaults joined by their hall, 4 copper chests and golems each; one column per colour, dye / wool / concrete, the inputs on the core faces" },
-  { glob = "out/dyehouse_plan_hoppers.png", caption = "Hopper lines from the 8 deposit barrels in the building to their copper chests, hidden under walls, over pillars and in the rings" },
+  { glob = "out/dyehouse_plan_cellar.png", caption = "Vault plan: two standard chunk vaults side by side, joined by their hall under the lane, 4 copper chests and golems each; one column per colour, dye / wool / concrete, the inputs on the core faces" },
+  { glob = "out/dyehouse_plan_hoppers.png", caption = "Hopper lines from the 8 deposit barrels in the building to their copper chests, under the walls and west through the vault ceilings to the yard vault" },
   { glob = "out/dyehouse_plan_ground.png", caption = "Ground plan: dye room and textile room, the 8 deposit barrels, looms, cauldrons, the vault stair and the loft ladder" },
   { glob = "out/dyehouse_plan_loft.png", caption = "Loft plan: carpets, beds and banners in single-chest colour columns on the walls and a back-to-back island" },
   { glob = "out/dyehouse_cutaway_cellar.png", caption = "The two vaults in 3D: chest columns 3 high, copper chests and golems in wall slots, the joined hall, the sealed row under the curtain" },
   { glob = "out/dyehouse_cutaway_ground.png", caption = "The dye room and textile room in 3D" },
   { glob = "out/dyehouse_cutaway_loft.png", caption = "The loft in 3D: the single-chest colour columns" },
-  { glob = "out/dyehouse_section.png", caption = "Long section at x 4: the building, the yard, both vaults and their hall, a hopper line in the ceiling, in-game Y" },
+  { glob = "out/dyehouse_section.png", caption = "Long section across the ward at z 6, looking toward the back: the yard, the building, both vaults and their hall, in-game Y" },
 ]
 hero = "dyehouse_iso_front.png"
 exports = [
@@ -1156,24 +1156,24 @@ exports = [
 ]
 readme = "dyehouse/README.md"
 
-# The Kiln house (Dec 2026): Färgargården's back-east corner plot, 10 x 8, kept 2 blocks
-# clear of both curtains and the corner tower (USER rule): 2 furnaces for glass, terracotta,
+# The Kiln house (Dec 2026): Färgargården's middle-row plot (0, 1) beside the wall shared with
+# ward 1, 10 x 8, kept 2 blocks clear of it (USER rule): 2 furnaces for glass, terracotta,
 # glazed terracotta and green dye over the standard vault in the plot's chunk. Written in Mason:
 # kiln_house/kiln_house.mason.yaml (the vault house kind) and its sidecar.
 [[module]]
 id = "kiln-house"
 title = "Kiln house (Färgargården)"
-summary = "The dye ward's kiln on its back-east corner plot, 10 x 8 so it keeps 2 open blocks to both curtains and the corner tower: 2 furnaces (sand to glass, cactus to green dye, clay to terracotta, terracotta to glazed), each with a hopper above for the items and one on its outer side for the fuel, both loaded by hand, under a chimney inside the footprint, over the standard chunk vault: 30 double chests (16 stained glass, 14 terracotta), 4 copper chests and golems fed from deposit barrels in the room; the last 2 terracotta, the 16 glazed terracotta and the raw stock stand in barrel stacks in the kiln room. Written in Mason (kiln_house/kiln_house.mason.yaml)."
+summary = "The dye ward's kiln on the middle row's plot beside the wall shared with ward 1 (built mirrored there, the ward lying west of ward 1), 10 x 8 and kept 2 open blocks from the curtain: 2 furnaces (sand to glass, cactus to green dye, clay to terracotta, terracotta to glazed), each with a hopper above for the items and one on its outer side for the fuel, both loaded by hand, under a chimney inside the footprint, over the standard chunk vault: 30 double chests (16 stained glass, 14 terracotta), 4 copper chests and golems fed from deposit barrels in the room; the last 2 terracotta, the 16 glazed terracotta and the raw stock stand in barrel stacks in the kiln room. Written in Mason (kiln_house/kiln_house.mason.yaml)."
 scene = "kiln_house/kiln_house.mason.yaml"
 outputs = [
   { glob = "out/kiln_house_iso_front.png", caption = "From the front-west: the door, the gable vents and the chimney stack" },
-  { glob = "out/kiln_house_iso_rear.png", caption = "From the back-east: the corner side, 2 open blocks to both curtains and the corner tower" },
+  { glob = "out/kiln_house_iso_rear.png", caption = "From the back-east: the side toward the lane" },
   { glob = "out/kiln_house_front.png", caption = "Front elevation in in-game Y, the vault ring below grade" },
   { glob = "out/kiln_house_plan_ground.png", caption = "Kiln room plan: 2 furnaces with a hopper above and one beside each, the barrel stacks, the crafting table, 4 deposit barrels, the vault stair" },
   { glob = "out/kiln_house_plan_cellar.png", caption = "Vault plan: the standard chunk vault, 16 stained glass then 14 terracotta, one copper chest and golem per bay" },
   { glob = "out/kiln_house_plan_hoppers.png", caption = "Hopper lines from the 4 deposit barrels in the kiln room to their copper chests" },
   { glob = "out/kiln_house_cutaway_kiln.png", caption = "The kiln room in 3D: 2 furnaces and their 4 hoppers in a brick chimney breast, the smoke hood, the barrel stacks" },
-  { glob = "out/kiln_house_cutaway_cellar.png", caption = "The vault in 3D, the outer hall rows sealed under the curtains and the tower" },
+  { glob = "out/kiln_house_cutaway_cellar.png", caption = "The vault in 3D, the outer hall row sealed under the shared curtain" },
   { glob = "out/kiln_house_section.png", caption = "Section at z 6 through the furnaces, the chimney and the vault, in-game Y" },
 ]
 hero = "kiln_house_iso_front.png"

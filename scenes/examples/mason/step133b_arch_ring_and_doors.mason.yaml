@@ -1,0 +1,49 @@
+# Step 133b: an arch ring, a lowered portcullis and doors in a
+# frontispiece's passage: the step 133 house, its passage 3 wide and 4
+# tall ringed in polished diorite (jambs from its second row, a head over
+# it with chiseled stone brick keystones in its middle and a tip over
+# them), deepslate brick springers in its top corners and iron bar teeth
+# between them, the portcullis lowered a block in, and a row of oak doors
+# 3 in, as the greymantle ward keep's gate. The same file in YAML
+# says 'arch ring: polished diorite', 'keystones: chiseled stone bricks',
+# 'springers: deepslate bricks', 'portcullis: lowered' and 'doors: 3 in'.
+site: 2x2 chunks
+
+buildings:
+  - name: house
+    at: {left: 6, front: 6}
+    box: {wide: 19, deep: 19, tall: 12}
+    storeys: {count: 3, set back: 2 every storey}
+    walls:
+      block: stone bricks
+      foot: cobblestone
+      thick: 3
+      panels: 1 between pilasters 3 wide
+      band: {block: polished diorite then deepslate bricks, at: every set-back}
+      plinth: yes
+    floor: stone bricks, spruce upstairs, 2 thick, stone bricks under the roof
+    frontispiece:
+      wide: 11
+      tall: 7
+      out: flush
+      band: deepslate brick
+      parapet: yes
+      crenellated: yes
+      coping: polished diorite
+      towers: {wide: 3, tall: 10}
+      tower band: polished diorite
+      slits: {tall: 2, rows: [2, 6]}
+      passage: {wide: 3, tall: 4}
+      arch ring: polished diorite
+      keystones: chiseled stone brick
+      springers: deepslate brick
+      portcullis: lowered
+      doors: 3
+    windows:
+      tall: 3
+      wide: 2
+      back: [5, 12]
+      each side: [5, 12]
+      front upstairs: [5, 12]
+      arched: yes
+    roof: {style: flat, block: stone bricks, parapet: yes, crenellated: yes}

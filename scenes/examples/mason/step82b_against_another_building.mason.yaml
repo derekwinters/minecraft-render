@@ -1,0 +1,43 @@
+# Refinement after step 82: the step 82 house with its shed moved to the
+# front left corner of the yard ('shed at: front left'), its roof flush at
+# the sides, and an open log
+# store against the shed's right wall ('log store against: shed, right'):
+# any building can be stood against, not only the house, and 'against:'
+# is a short way to write 'at: against the shed, right'. A wall alone is
+# its middle.
+site: 1x1 chunks
+yard: grass, dirt path to the door, gravel lane 2 wide, oak fence, gate
+
+buildings:
+  - name: house
+    at: {left: 6, front: 6}
+    box: {wide: 7, deep: 5, tall: 4}
+    raised: 1 block on cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+
+  - name: shed
+    box: {wide: 3, deep: 2, tall: 3}
+    at: front left
+    walls: spruce
+    door: {wall: front, block: spruce}
+    roof: {style: shed, block: spruce, flush: at the sides}
+
+  - name: room
+    box: {wide: 4, deep: 3, tall: 3}
+    at: {against: house, wall: back right}
+    raised: 1 block on cobblestone
+    walls: cobblestone
+    corners: oak logs
+    windows: {per wall: 1, block: glass panes}
+    roof: {style: shed, block: dark oak, high at: the front}
+
+  - name: log store
+    box: {wide: 2, deep: 2, tall: 3}
+    against: shed, right
+    walls: open
+    corners: spruce logs
+    roof: {style: shed, block: birch}

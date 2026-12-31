@@ -47,7 +47,7 @@ class StepFilesUnchanged(unittest.TestCase):
 
 class Theme1WallsCornersRoof(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'theme01_greymantle.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'theme01_greymantle.mason.yaml'))
 
     def test_greymantle_gives_walls_foot_corners_and_roof(self):
         x = self.b.box
@@ -57,7 +57,7 @@ class Theme1WallsCornersRoof(unittest.TestCase):
         self.assertEqual(self.b.themed['roof'], 'deepslate tiles, steep')   # since theme step 4
 
     def test_a_block_in_the_file_wins(self):
-        b = compile_file(os.path.join(STEPS, 'theme01b_override.mason'))
+        b = compile_file(os.path.join(STEPS, 'theme01b_override.mason.yaml'))
         self.assertEqual((b.roof.style, b.roof.block), ('hip', 'oak_stairs'))
         self.assertEqual(b.box.corners, 'stone_bricks')
         self.assertEqual(b.box.foot, 'cobblestone')          # still the theme's
@@ -139,7 +139,7 @@ class Theme1Errors(unittest.TestCase):
 
 class Theme2EveryPart(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'theme02_every_part.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'theme02_every_part.mason.yaml'))
 
     def test_every_block_from_greymantle(self):
         b, x = self.b, self.b.box
@@ -232,8 +232,8 @@ class RefinementAfterTheme3(unittest.TestCase):
 
 class Theme3Timber(unittest.TestCase):
     def setUp(self):
-        self.grey = compile_file(os.path.join(STEPS, 'theme02_every_part.mason'))
-        self.timber = compile_file(os.path.join(STEPS, 'theme03_timber.mason'))
+        self.grey = compile_file(os.path.join(STEPS, 'theme02_every_part.mason.yaml'))
+        self.timber = compile_file(os.path.join(STEPS, 'theme03_timber.mason.yaml'))
 
     def test_the_same_lines_but_the_theme(self):
         self.assertEqual({k: v for k, v in self.grey.said.items() if k != 'theme'},
@@ -260,8 +260,8 @@ class Theme4Marks(unittest.TestCase):
     """A theme line carries a mark (weathered, steep); 'not' in the file turns it off."""
 
     def setUp(self):
-        self.on = compile_file(os.path.join(STEPS, 'theme04_marks.mason'))
-        self.off = compile_file(os.path.join(STEPS, 'theme04b_not_weathered.mason'))
+        self.on = compile_file(os.path.join(STEPS, 'theme04_marks.mason.yaml'))
+        self.off = compile_file(os.path.join(STEPS, 'theme04b_not_weathered.mason.yaml'))
 
     def test_greymantle_weathers_and_steepens(self):
         self.assertTrue(self.on.box.weathered)

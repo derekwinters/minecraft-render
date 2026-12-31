@@ -1,0 +1,20 @@
+# Theme 5: the theme 3 house with two of the timber theme's blocks
+# swapped. 'swap:' changes a block everywhere the house uses it, and
+# what is made of it with it: the spruce roof's stairs and slabs, the
+# door and the trim all turn dark oak. The rest is still timber.
+theme: timber
+swap: {calcite: quartz, spruce: dark oak}
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall per storey: 4}
+    storeys: 2
+    stairs: yes
+    raised: 1 block
+    door: front
+    patio: {wall: front, deep: 3}
+    balcony: front
+    windows: 2 per wall
+    trim: yes
+    roof: gable
+    chimney: back right

@@ -222,11 +222,11 @@ class TheCommand(unittest.TestCase):
             with open(path, 'w', encoding='utf-8') as f:
                 f.write(BASE)
             with open(os.path.join(d, 'house.mason.toml'), 'w', encoding='utf-8') as f:
-                f.write('builds_on = "step112_nope.mason"\n')
+                f.write('builds_on = "step112_nope.mason.yaml"\n')
             self.assertIn('builds_on names', str(check_file(path)[0]))
             code, err = self.run_main('build', path, '--list', '--out', d)
         self.assertEqual(code, 1)
-        self.assertIn("house.mason.toml:1: builds_on names 'step112_nope.mason'", err)
+        self.assertIn("house.mason.toml:1: builds_on names 'step112_nope.mason.yaml'", err)
         self.assertNotIn('Traceback', err)
 
     def test_debug_shows_the_traceback(self):

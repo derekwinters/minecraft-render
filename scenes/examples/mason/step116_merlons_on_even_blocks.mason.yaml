@@ -1,0 +1,18 @@
+# Step 116: merlons on the site's even blocks ('walk: crenellated, merlons
+# on even blocks, railed'): the step 91b ring, its walk's merlons on every
+# even x along the front and back and every even z along the sides, counted
+# from the site's corner, not from each corner of the wall, so the rhythm
+# runs on unbroken past the towers, as the greymantle curtain's
+# (ward 1's merlons stand on the world's even columns). Counted from the
+# corners, the 32-wide front and back each had a gap 2 wide in the middle.
+site: 3x2 chunks
+
+buildings:
+  - name: house
+    wall run: {wide: 32, deep: 24, thick: 4, tall: 6}
+    walls: {block: stone bricks, foot: cobblestone}
+    floor: {block: spruce, thick: 2}
+    walk: {crenellated: yes, merlons: even, railed: yes}
+    tower:
+      - every corner, 6 wide, 2 storeys, standing 2 out, crenellated
+      - left and right, 4 wide, 2 storeys, standing 2 out, crenellated

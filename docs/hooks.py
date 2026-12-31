@@ -21,8 +21,11 @@
   to mason/live/ (with or without `use_directory_urls`); after the build,
   blockrender.tools.site_live writes the editor's bundle, viewer data and
   manifest into <site>/mason/live/, with the examples mkdocs.yml lists
-  under `extra: mason_live: examples` (docs/tools/site-pages.md, "The live
-  Mason editor").
+  under `extra: mason_live: examples`, and Mason's reference with the
+  ladder pictures the built site has (docs/tools/site-pages.md, "The live
+  Mason editor"). Its page's viewport tag also gets
+  `interactive-widget=resizes-content`, so an on-screen keyboard shrinks
+  the page rather than covering it, where the browser supports that.
 """
 import logging
 import os
@@ -78,6 +81,17 @@ def on_page_markdown(markdown, page, config, files):
     return STYLE_LINK.sub(keep_or_text, RENDER_IMAGE.sub(keep_or_note, markdown))
 
 
+VIEWPORT = re.compile(r'(<meta\s+name="viewport"\s+content=")([^"]*)(")')
+
+
+def on_post_page(output, page, config):
+    """On the live editor's page, ask for the keyboard to resize the page."""
+    if page.file.src_uri != LIVE_PAGE:
+        return output
+    return VIEWPORT.sub(lambda m: m.group(0) if 'interactive-widget' in m.group(2)
+                        else f'{m.group(1)}{m.group(2)},interactive-widget=resizes-content{m.group(3)}', output, count=1)
+
+
 def live_base(url):
     """The path from the page at `url` ('mason/editor/' or 'mason/editor.html')
     to the live editor's folder."""
@@ -88,7 +102,7 @@ def live_base(url):
 def on_post_build(config):
     out = config['site_dir']
     live = (config.get('extra') or {}).get('mason_live') or {}
-    site_live.write(os.path.join(out, site_live.OUT_DIR), REPO, live.get('examples', ()))
+    site_live.write(os.path.join(out, site_live.OUT_DIR), REPO, live.get('examples', ()), out)
     directory_urls = config.get('use_directory_urls', True)
     root, _ = site.resolve_inputs()
     this_repo = os.path.realpath(root) == os.path.realpath(REPO)

@@ -1,0 +1,16 @@
+# Step 9: the step 8 house with an oak patio across the whole front,
+# level with the floor; the step down moves to the patio's edge.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall per storey: 4}
+    storeys: 2
+    raised: 1 block on cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    patio: {wall: front, deep: 3, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+    chimney: {where: back right, block: bricks}

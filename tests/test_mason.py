@@ -24,7 +24,7 @@ def names_at(world, y):
 
 class Step1Box(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step01_box.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step01_box.mason.yaml'))
 
     def test_site_is_one_chunk_of_grass(self):
         self.assertEqual((self.b.site.width, self.b.site.depth), (16, 16))
@@ -55,7 +55,7 @@ class Step1Box(unittest.TestCase):
         self.assertEqual((b.box.x0, b.box.z0), (12, 5))
 
     def test_same_file_same_blocks(self):
-        again = compile_file(os.path.join(STEPS, 'step01_box.mason'))
+        again = compile_file(os.path.join(STEPS, 'step01_box.mason.yaml'))
         self.assertEqual(list(self.b.world.items()), list(again.world.items()))
 
 
@@ -88,10 +88,10 @@ class Step1Options(unittest.TestCase):
 
 class Step2Gable(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step02_gable.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step02_gable.mason.yaml'))
 
     def test_box_is_unchanged_from_step1(self):
-        one = compile_file(os.path.join(STEPS, 'step01_box.mason'))
+        one = compile_file(os.path.join(STEPS, 'step01_box.mason.yaml'))
         for p, blk in one.world.items():
             self.assertEqual(self.b.world.get(*p).name, blk.name, p)
 
@@ -141,7 +141,7 @@ class Step2Gable(unittest.TestCase):
 
 class Step3Corners(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step03_corners.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step03_corners.mason.yaml'))
 
     def test_four_corner_posts_full_height(self):
         w, box = self.b.world, self.b.box
@@ -154,7 +154,7 @@ class Step3Corners(unittest.TestCase):
         self.assertEqual(w.get(box.x0, -1, box.z0).name, 'stone_bricks')      # floor stays
 
     def test_only_the_corners_change_from_step2(self):
-        two = compile_file(os.path.join(STEPS, 'step02_gable.mason'))
+        two = compile_file(os.path.join(STEPS, 'step02_gable.mason.yaml'))
         box = self.b.box
         posts = {(x, y, z) for x in (box.x0, box.x1) for z in (box.z0, box.z1)
                  for y in range(box.height)}
@@ -171,7 +171,7 @@ class Step3Corners(unittest.TestCase):
 
 class Step4Raised(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step04_raised.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step04_raised.mason.yaml'))
 
     def test_plinth_ring_and_floor_at_y0(self):
         w, box = self.b.world, self.b.box
@@ -191,7 +191,7 @@ class Step4Raised(unittest.TestCase):
         self.assertNotIn((box.x0 + 1, 1, box.z0 + 1), w)                   # room above the floor
 
     def test_everything_above_is_step3_lifted_by_one(self):
-        three = compile_file(os.path.join(STEPS, 'step03_corners.mason'))
+        three = compile_file(os.path.join(STEPS, 'step03_corners.mason.yaml'))
         for (x, y, z), blk in three.world.items():
             if y >= 0:
                 self.assertEqual(self.b.world.get(x, y + 1, z).name, blk.name, (x, y, z))
@@ -225,7 +225,7 @@ class Step4Raised(unittest.TestCase):
 
 class Step5Sunk(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step05_sunk.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step05_sunk.mason.yaml'))
 
     def test_floor_one_below_the_grass(self):
         w, box = self.b.world, self.b.box
@@ -251,7 +251,7 @@ class Step5Sunk(unittest.TestCase):
         self.assertNotIn((0, -3, 0), w)
 
     def test_everything_above_is_step3_lowered_by_one(self):
-        three = compile_file(os.path.join(STEPS, 'step03_corners.mason'))
+        three = compile_file(os.path.join(STEPS, 'step03_corners.mason.yaml'))
         for (x, y, z), blk in three.world.items():
             if y >= 0:
                 self.assertEqual(self.b.world.get(x, y - 1, z).name, blk.name, (x, y, z))
@@ -260,7 +260,7 @@ class Step5Sunk(unittest.TestCase):
 
 class Step6DoorAndWindows(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step06_door_and_windows.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step06_door_and_windows.mason.yaml'))
 
     def test_door_in_the_middle_of_the_front_at_the_top_of_the_step(self):
         w, box, d = self.b.world, self.b.box, self.b.door
@@ -284,7 +284,7 @@ class Step6DoorAndWindows(unittest.TestCase):
         self.assertEqual(w.get(6, 2, box.z0).name, 'stone_bricks')          # beside the door
 
     def test_only_door_and_windows_change_from_step4(self):
-        four = compile_file(os.path.join(STEPS, 'step04_raised.mason'))
+        four = compile_file(os.path.join(STEPS, 'step04_raised.mason.yaml'))
         changed = {p for p, blk in four.world.items() if self.b.world.get(*p).name != blk.name}
         self.assertEqual(changed, {(7, 1, 5), (7, 2, 5)} | set(self.b.windows.cells))
 
@@ -318,7 +318,7 @@ class Step6DoorAndWindows(unittest.TestCase):
 
 class Step7Chimney(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step07_chimney.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step07_chimney.mason.yaml'))
 
     def test_column_outside_the_right_wall_at_the_back(self):
         c, box, w = self.b.chimney, self.b.box, self.b.world
@@ -331,7 +331,7 @@ class Step7Chimney(unittest.TestCase):
         self.assertEqual(w.get(c.x, -1, c.z).name, 'grass_block')          # stands on the ground
 
     def test_only_the_column_changes_from_step6(self):
-        six = compile_file(os.path.join(STEPS, 'step06_door_and_windows.mason'))
+        six = compile_file(os.path.join(STEPS, 'step06_door_and_windows.mason.yaml'))
         c = self.b.chimney
         column = {(c.x, y, c.z) for y in range(0, c.top + 1)}
         changed = {p for p, blk in self.b.world.items()
@@ -349,7 +349,7 @@ class Step7Chimney(unittest.TestCase):
 
 class Step8TwoStoreys(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason.yaml'))
 
     def test_two_storeys_of_four_with_a_floor_between(self):
         box, w = self.b.box, self.b.world
@@ -379,7 +379,7 @@ class Step8TwoStoreys(unittest.TestCase):
         self.assertEqual((self.b.roof.ridge_y, self.b.chimney.top), (12, 14))
 
     def test_only_the_storey_ladder_and_chimney_change_from_step7(self):
-        seven = compile_file(os.path.join(STEPS, 'step07_chimney.mason'))
+        seven = compile_file(os.path.join(STEPS, 'step07_chimney.mason.yaml'))
         w, up = self.b.world, 5                          # one storey and a floor
         ladder = set(self.b.ladder)
         for (x, y, z), blk in seven.world.items():
@@ -407,7 +407,7 @@ class Step8TwoStoreys(unittest.TestCase):
 
 class Step9Patio(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step09_patio.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step09_patio.mason.yaml'))
 
     def test_deck_across_the_front_level_with_the_floor(self):
         p, box, w = self.b.patio, self.b.box, self.b.world
@@ -427,7 +427,7 @@ class Step9Patio(unittest.TestCase):
         self.assertNotIn((6, 0, 1), w)
 
     def test_only_the_patio_and_step_change_from_step8(self):
-        eight = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason'))
+        eight = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason.yaml'))
         box = self.b.box
         deck = {(x, 0, z) for x in range(box.x0, box.x1 + 1) for z in range(2, box.z0)}
         changed = {p for p in set(eight.world.blocks) | set(self.b.world.blocks)
@@ -471,7 +471,7 @@ def changed(a, b):
 
 class Step10Stairs(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step10_stairs.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step10_stairs.mason.yaml'))
 
     def test_a_straight_flight_along_the_back_wall(self):
         st, w = self.b.stairs, self.b.world
@@ -495,7 +495,7 @@ class Step10Stairs(unittest.TestCase):
             self.assertNotIn((x, y + 2, z), w)
 
     def test_no_ladder_and_only_the_stairs_change_from_step9(self):
-        nine = compile_file(os.path.join(STEPS, 'step09_patio.mason'))
+        nine = compile_file(os.path.join(STEPS, 'step09_patio.mason.yaml'))
         self.assertEqual(self.b.ladder, [])
         expect = set(nine.ladder) | set(self.b.stairs.cells) | {(6, 5, 8), (7, 5, 8), (8, 5, 8)}
         expect.add((6, 2, 9))           # since step 13: the back window behind a stair stays wall
@@ -516,9 +516,9 @@ class Step10Stairs(unittest.TestCase):
 
 class Step11RoofStyles(unittest.TestCase):
     def setUp(self):
-        self.three = compile_file(os.path.join(STEPS, 'step03_corners.mason'))
-        self.hip = compile_file(os.path.join(STEPS, 'step11_hip_roof.mason'))
-        self.shed = compile_file(os.path.join(STEPS, 'step11b_shed_roof.mason'))
+        self.three = compile_file(os.path.join(STEPS, 'step03_corners.mason.yaml'))
+        self.hip = compile_file(os.path.join(STEPS, 'step11_hip_roof.mason.yaml'))
+        self.shed = compile_file(os.path.join(STEPS, 'step11b_shed_roof.mason.yaml'))
 
     def test_only_the_roof_changes_from_step3(self):
         for b in (self.hip, self.shed):
@@ -572,7 +572,7 @@ class RefinementAfterStep7(unittest.TestCase):
                          (1, 'oak_log', 'oak_door'))
 
     def test_each_line_is_kept_as_written(self):
-        b = compile_file(os.path.join(STEPS, 'step07_chimney.mason'))
+        b = compile_file(os.path.join(STEPS, 'step07_chimney.mason.yaml'))
         self.assertEqual(b.said['windows'], '2 per wall, glass panes')
         self.assertEqual(b.said['chimney'], 'back right, bricks')
 
@@ -610,7 +610,7 @@ class RefinementAfterStep9(unittest.TestCase):
 
 class Step12Wing(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step12_wing.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step12_wing.mason.yaml'))
 
     def test_the_house_is_centred_and_the_wing_shares_the_right_wall(self):
         box, wb = self.b.box, self.b.wing.box
@@ -643,7 +643,7 @@ class Step12Wing(unittest.TestCase):
         self.assertEqual(w.get(13, 4, 8).name, 'stone_bricks')              # the wing's own gable end
 
     def test_only_the_wing_changes_from_step3(self):
-        three = compile_file(os.path.join(STEPS, 'step03_corners.mason'))
+        three = compile_file(os.path.join(STEPS, 'step03_corners.mason.yaml'))
         moved = World()
         for (x, y, z), blk in three.world.items():                       # the house moved 2 left
             if y >= 0:
@@ -711,8 +711,8 @@ class RefinementAfterStep12(unittest.TestCase):
 
 class Step13WingDoorAndWindows(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step13_wing_door_and_windows.mason'))
-        self.twelve = compile_file(os.path.join(STEPS, 'step12_wing.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step13_wing_door_and_windows.mason.yaml'))
+        self.twelve = compile_file(os.path.join(STEPS, 'step12_wing.mason.yaml'))
 
     def test_a_door_in_the_front_and_one_in_the_wing_front(self):
         d, w = self.b.door, self.b.world
@@ -742,7 +742,7 @@ class Step13WingDoorAndWindows(unittest.TestCase):
         self.assertEqual(len([p for p in b.windows.cells if p[2] == b.box.z1]), 3)
 
     def test_no_window_behind_a_stair(self):
-        b = compile_file(os.path.join(STEPS, 'step10_stairs.mason'))
+        b = compile_file(os.path.join(STEPS, 'step10_stairs.mason.yaml'))
         self.assertNotIn((6, 2, 9), b.windows.cells)                        # stair at (6, 2, 8)
         self.assertEqual(b.world.get(6, 2, 9).name, 'stone_bricks')
         self.assertIn((8, 2, 9), b.windows.cells)                           # its stair is 2 higher
@@ -767,7 +767,7 @@ class Step13WingDoorAndWindows(unittest.TestCase):
 
 class Step14FlatRoof(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step14_flat_roof.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step14_flat_roof.mason.yaml'))
 
     def test_one_layer_of_slabs_with_an_overhang(self):
         w, r, box = self.b.world, self.b.roof, self.b.box
@@ -779,7 +779,7 @@ class Step14FlatRoof(unittest.TestCase):
         self.assertEqual(names_at(w, 5), {})                                 # nothing above it
 
     def test_only_the_roof_changes_from_step3(self):
-        three = compile_file(os.path.join(STEPS, 'step03_corners.mason'))
+        three = compile_file(os.path.join(STEPS, 'step03_corners.mason.yaml'))
         roof3 = {p for p, _ in three.world.items() if p[1] >= 3 and three.world.get(*p).name
                  in ('oak_stairs', 'oak_slab')} | {p for p, blk in three.world.items()
                                                    if p[1] > 3}
@@ -794,7 +794,7 @@ class Step14FlatRoof(unittest.TestCase):
 
 class Step15Balcony(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step15_balcony.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step15_balcony.mason.yaml'))
 
     def test_the_upper_floor_carried_out_over_the_patio(self):
         w, box, p = self.b.world, self.b.box, self.b.patio
@@ -816,7 +816,7 @@ class Step15Balcony(unittest.TestCase):
         self.assertEqual((w.get(7, 6, 5).name, w.get(7, 7, 5).name), ('oak_door', 'oak_door'))
 
     def test_only_the_balcony_changes_from_step10(self):
-        ten = compile_file(os.path.join(STEPS, 'step10_stairs.mason'))
+        ten = compile_file(os.path.join(STEPS, 'step10_stairs.mason.yaml'))
         expect = {(x, 5, z) for x in range(4, 11) for z in range(2, 5)}
         expect |= {(x, 6, z) for x, z in [(x, 2) for x in range(4, 11)] + [(4, 3), (4, 4), (10, 3), (10, 4)]}
         expect |= {(7, 6, 5), (7, 7, 5)}
@@ -879,7 +879,7 @@ class RefinementAfterStep15(unittest.TestCase):
 
 class Step16BackDoor(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step16_back_door.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step16_back_door.mason.yaml'))
 
     def test_a_door_in_the_middle_of_the_back_wall(self):
         w, d = self.b.world, self.b.door
@@ -894,7 +894,7 @@ class Step16BackDoor(unittest.TestCase):
         self.assertIn((7, 0, 10), self.b.steps)
 
     def test_only_the_back_door_changes_from_step6(self):
-        six = compile_file(os.path.join(STEPS, 'step06_door_and_windows.mason'))
+        six = compile_file(os.path.join(STEPS, 'step06_door_and_windows.mason.yaml'))
         door_and_step = {(7, 1, 9), (7, 2, 9), (7, 0, 10)}
         windows_move = {(6, 2, 9), (8, 2, 9), (5, 2, 9), (9, 2, 9)}   # out to keep clear of the door
         self.assertEqual(changed(six.world, self.b.world), door_and_step | windows_move)
@@ -926,7 +926,7 @@ class Step16BackDoor(unittest.TestCase):
 
 class Step17Parapet(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step17_parapet.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step17_parapet.mason.yaml'))
 
     def test_a_ring_of_wall_round_the_slabs(self):
         w, box = self.b.world, self.b.box
@@ -940,7 +940,7 @@ class Step17Parapet(unittest.TestCase):
         self.assertEqual(names_at(w, 5), {})
 
     def test_only_the_roof_edge_changes_from_step14(self):
-        f = compile_file(os.path.join(STEPS, 'step14_flat_roof.mason'))
+        f = compile_file(os.path.join(STEPS, 'step14_flat_roof.mason.yaml'))
         box = f.box
         overhang = {(x, 4, z) for x in range(3, 12) for z in range(4, 11)
                     if x in (3, 11) or z in (4, 10)}
@@ -964,7 +964,7 @@ class Step17Parapet(unittest.TestCase):
 
 class Step18RoofedPatio(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step18_roofed_patio.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step18_roofed_patio.mason.yaml'))
 
     def test_a_lean_to_over_the_patio(self):
         w, p = self.b.world, self.b.patio
@@ -982,7 +982,7 @@ class Step18RoofedPatio(unittest.TestCase):
             self.assertEqual({w.get(x, y, z).name for y in range(1, 5)}, {'oak_fence'})
 
     def test_only_the_patio_roof_changes_from_step9(self):
-        nine = compile_file(os.path.join(STEPS, 'step09_patio.mason'))
+        nine = compile_file(os.path.join(STEPS, 'step09_patio.mason.yaml'))
         expect = {(x, y, z) for x in range(4, 11) for y, z in ((5, 2), (6, 3), (6, 4))}
         expect |= {(x, y, 2) for x in (4, 10) for y in range(1, 5)}
         self.assertEqual(changed(nine.world, self.b.world), expect)
@@ -1027,7 +1027,7 @@ class RefinementAfterStep18(unittest.TestCase):
 
 class Step19SideDoor(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step19_side_door.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step19_side_door.mason.yaml'))
 
     def test_a_door_in_the_middle_of_the_left_wall(self):
         w, d = self.b.world, self.b.door
@@ -1042,7 +1042,7 @@ class Step19SideDoor(unittest.TestCase):
         self.assertEqual(self.b.steps, [(3, 0, 7), (7, 0, 4)])     # the front step stays last
 
     def test_only_the_side_door_changes_from_step6(self):
-        six = compile_file(os.path.join(STEPS, 'step06_door_and_windows.mason'))
+        six = compile_file(os.path.join(STEPS, 'step06_door_and_windows.mason.yaml'))
         door_and_step = {(4, 1, 7), (4, 2, 7), (3, 0, 7)}
         windows_go = {(4, 2, 6), (4, 2, 8)}           # no room beside the door on a 5-deep wall
         self.assertEqual(changed(six.world, self.b.world), door_and_step | windows_go)
@@ -1081,7 +1081,7 @@ class Step19SideDoor(unittest.TestCase):
 
 class Step20BalconyOnPosts(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step20_balcony_on_posts.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step20_balcony_on_posts.mason.yaml'))
 
     def test_the_upper_floor_out_over_the_grass(self):
         w, bal = self.b.world, self.b.balcony
@@ -1100,7 +1100,7 @@ class Step20BalconyOnPosts(unittest.TestCase):
         self.assertEqual(w.get(4, -1, 2).name, 'grass_block')
 
     def test_only_the_balcony_and_posts_change_from_step8(self):
-        eight = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason'))
+        eight = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason.yaml'))
         expect = {(x, 5, z) for x in range(4, 11) for z in range(2, 5)}
         expect |= {(x, 6, z) for x, z in [(x, 2) for x in range(4, 11)] + [(4, 3), (4, 4), (10, 3), (10, 4)]}
         expect |= {(7, 6, 5), (7, 7, 5)}
@@ -1144,7 +1144,7 @@ class RefinementAfterStep20(unittest.TestCase):
 
 class Step21TimberUpstairs(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason.yaml'))
 
     def test_stone_below_spruce_above(self):
         w, box = self.b.world, self.b.box
@@ -1166,7 +1166,7 @@ class Step21TimberUpstairs(unittest.TestCase):
         self.assertEqual(self.b.world.get(4, 10, 7).name, 'spruce_planks')
 
     def test_only_the_upper_walls_and_beam_change_from_step8(self):
-        eight = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason'))
+        eight = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason.yaml'))
         diff = changed(eight.world, self.b.world)
         self.assertEqual({self.b.world.get(*p).name for p in diff}, {'spruce_planks', 'oak_log'})
         self.assertEqual(min(y for _, y, _ in diff), 5)
@@ -1201,7 +1201,7 @@ class RefinementAfterStep21(unittest.TestCase):
 
 class Step22Jetty(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step22_jetty.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step22_jetty.mason.yaml'))
 
     def test_the_upper_storey_sticks_out_one_at_the_front(self):
         w, box = self.b.world, self.b.box
@@ -1221,7 +1221,7 @@ class Step22Jetty(unittest.TestCase):
         self.assertEqual(w.get(6, 4, 5).name, 'stone_bricks')      # the ground wall stays put
 
     def test_only_the_upper_storey_and_roof_change_from_step21(self):
-        one = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason'))
+        one = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason.yaml'))
         diff = changed(one.world, self.b.world)
         self.assertEqual(min(y for _, y, _ in diff), 5)
         self.assertEqual(self.b.roof.ridge_y, one.roof.ridge_y)
@@ -1264,7 +1264,7 @@ class RefinementAfterStep22(unittest.TestCase):
 
 class Step23Cellar(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step23_cellar.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step23_cellar.mason.yaml'))
 
     def test_a_storey_under_the_ground_floor(self):
         w, box = self.b.world, self.b.box
@@ -1288,7 +1288,7 @@ class Step23Cellar(unittest.TestCase):
         self.assertEqual(self.b.ladder[0], (5, 1, 8))                # the ladder up stays put
 
     def test_only_what_is_under_the_floor_changes_from_step22(self):
-        jetty = compile_file(os.path.join(STEPS, 'step22_jetty.mason'))
+        jetty = compile_file(os.path.join(STEPS, 'step22_jetty.mason.yaml'))
         diff = changed(jetty.world, self.b.world)
         self.assertEqual(max(y for _, y, _ in diff), 0)
         self.assertEqual([p for p in diff if p[1] == 0], [(9, 0, 8)])   # the hole for the ladder
@@ -1321,7 +1321,7 @@ class RefinementAfterStep23(unittest.TestCase):
 
 class Step24TileRoof(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step24_tile_roof.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step24_tile_roof.mason.yaml'))
 
     def test_a_deepslate_tile_roof_and_calcite_upstairs(self):
         w = self.b.world
@@ -1331,7 +1331,7 @@ class Step24TileRoof(unittest.TestCase):
         self.assertEqual(w.get(7, 3, 5).name, 'stone_bricks')       # the ground storey stays stone
 
     def test_only_the_roof_and_upper_walls_change_from_step23(self):
-        cellar = compile_file(os.path.join(STEPS, 'step23_cellar.mason'))
+        cellar = compile_file(os.path.join(STEPS, 'step23_cellar.mason.yaml'))
         diff = changed(cellar.world, self.b.world)
         self.assertEqual({self.b.world.get(*p).name for p in diff}, {'deepslate_tile_stairs', 'calcite'})
         self.assertEqual({cellar.world.get(*p).name for p in diff}, {'oak_stairs', 'spruce_planks'})
@@ -1363,7 +1363,7 @@ class RefinementAfterStep24(unittest.TestCase):
 
 class Step25BaseCourse(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step25_base_course.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step25_base_course.mason.yaml'))
 
     def test_the_bottom_row_of_wall_is_cobblestone(self):
         w, box = self.b.world, self.b.box
@@ -1375,7 +1375,7 @@ class Step25BaseCourse(unittest.TestCase):
         self.assertEqual(w.get(7, 1, 5).name, 'oak_door')           # the door cuts through it
 
     def test_only_the_foot_changes_from_step24(self):
-        tiles = compile_file(os.path.join(STEPS, 'step24_tile_roof.mason'))
+        tiles = compile_file(os.path.join(STEPS, 'step24_tile_roof.mason.yaml'))
         diff = changed(tiles.world, self.b.world)
         self.assertEqual({p[1] for p in diff}, {1})
         self.assertEqual(len(diff), 2 * 7 + 2 * 5 - 4 - 1)          # the ring, less the door
@@ -1406,7 +1406,7 @@ class RefinementAfterStep25(unittest.TestCase):
 
 class Step26SideChimney(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step26_side_chimney.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step26_side_chimney.mason.yaml'))
 
     def test_a_stone_chimney_in_the_middle_of_the_left_wall(self):
         c, w = self.b.chimney, self.b.world
@@ -1425,7 +1425,7 @@ class Step26SideChimney(unittest.TestCase):
         self.assertEqual(left, [(4, 7, 5)])                          # only upstairs, by the jettied front
 
     def test_only_the_chimney_and_its_windows_change_from_step25(self):
-        base = compile_file(os.path.join(STEPS, 'step25_base_course.mason'))
+        base = compile_file(os.path.join(STEPS, 'step25_base_course.mason.yaml'))
         diff = changed(base.world, self.b.world)
         self.assertEqual({p for p in diff if p[0] == 11}, {(11, y, 9) for y in range(15)})   # the old one
         self.assertEqual({p for p in diff if p[0] == 3}, {(3, y, 7) for y in range(15)})     # the new one
@@ -1470,7 +1470,7 @@ class RefinementAfterStep26(unittest.TestCase):
 
 class Step27SteepRoof(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step27_steep_roof.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step27_steep_roof.mason.yaml'))
 
     def test_two_up_for_each_one_in(self):
         w, r = self.b.world, self.b.roof
@@ -1483,7 +1483,7 @@ class Step27SteepRoof(unittest.TestCase):
         self.assertEqual(w.get(4, 13, 6).name, 'calcite')              # the gable end, filled up
 
     def test_only_the_roof_and_chimney_change_from_step26(self):
-        base = compile_file(os.path.join(STEPS, 'step26_side_chimney.mason'))
+        base = compile_file(os.path.join(STEPS, 'step26_side_chimney.mason.yaml'))
         diff = changed(base.world, self.b.world)
         self.assertEqual(min(p[1] for p in diff), 10)                 # all above the walls' top (y = 9)
         self.assertTrue({self.b.world.get(*p).name for p in diff if p in self.b.world}
@@ -1510,7 +1510,7 @@ class RefinementAfterStep27(unittest.TestCase):
 
 class Step28Trim(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step28_trim.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step28_trim.mason.yaml'))
 
     def test_lintels_and_sills(self):
         w = self.b.world
@@ -1522,7 +1522,7 @@ class Step28Trim(unittest.TestCase):
         self.assertEqual(w.get(6, 3, 5).name, 'stone_bricks')    # beside the door's lintel: wall
 
     def test_only_the_trim_changes_from_step27(self):
-        steep = compile_file(os.path.join(STEPS, 'step27_steep_roof.mason'))
+        steep = compile_file(os.path.join(STEPS, 'step27_steep_roof.mason.yaml'))
         diff = changed(steep.world, self.b.world)
         self.assertEqual(diff, set(self.b.trim))
         self.assertEqual(len(diff), 13 * 2 + 1 + 1)           # 13 windows, the door and the hearth
@@ -1544,10 +1544,10 @@ class Step28Trim(unittest.TestCase):
 
 class Step29WeatheredWalls(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step29_weathered_walls.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step29_weathered_walls.mason.yaml'))
 
     def test_only_wall_blocks_change_from_step28_to_their_kinds(self):
-        trim = compile_file(os.path.join(STEPS, 'step28_trim.mason'))
+        trim = compile_file(os.path.join(STEPS, 'step28_trim.mason.yaml'))
         kinds = {'stone_bricks': {'cracked_stone_bricks', 'mossy_stone_bricks'},
                  'cobblestone': {'mossy_cobblestone'}}
         diff = changed(trim.world, self.b.world)
@@ -1557,7 +1557,7 @@ class Step29WeatheredWalls(unittest.TestCase):
             self.assertTrue(p[0] in (4, 10) or p[2] in (4, 5, 9), p)   # the walls' edge, not the chimney (x = 3)
 
     def test_the_same_every_time(self):
-        again = compile_file(os.path.join(STEPS, 'step29_weathered_walls.mason'))
+        again = compile_file(os.path.join(STEPS, 'step29_weathered_walls.mason.yaml'))
         self.assertEqual(changed(again.world, self.b.world), set())
 
     def test_about_18_cracked_and_12_mossy_in_100(self):
@@ -1589,7 +1589,7 @@ class RefinementAfterStep29(unittest.TestCase):
 
 class Step30TallWindows(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step30_tall_windows.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step30_tall_windows.mason.yaml'))
 
     def test_two_high_from_one_above_the_floor(self):
         w = self.b.world
@@ -1601,7 +1601,7 @@ class Step30TallWindows(unittest.TestCase):
         self.assertEqual(w.get(7, 3, 5).name, 'deepslate_bricks')    # the door's lintel stays put
 
     def test_only_the_windows_and_their_lintels_change_from_step29(self):
-        old = compile_file(os.path.join(STEPS, 'step29_weathered_walls.mason'))
+        old = compile_file(os.path.join(STEPS, 'step29_weathered_walls.mason.yaml'))
         diff = changed(old.world, self.b.world)
         tops = {(x, y + 1, z) for x, y, z in self.b.windows.cells}           # the old lintels: glass now
         lintels = {(x, y + 2, z) for x, y, z in self.b.windows.cells}
@@ -1637,7 +1637,7 @@ class RefinementAfterStep30(unittest.TestCase):
 
 class Step31DoubleDoor(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step31_double_door.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step31_double_door.mason.yaml'))
 
     def test_a_pair_left_of_the_middle_hinged_outside(self):
         w, d = self.b.world, self.b.door
@@ -1648,7 +1648,7 @@ class Step31DoubleDoor(unittest.TestCase):
         self.assertEqual(sorted(p for p in self.b.windows.cells if (p[2], p[1]) in ((5, 2), (4, 7))), [(9, 2, 5), (9, 7, 4)])
 
     def test_only_the_door_and_what_keeps_clear_of_it_change_from_step30(self):
-        old = compile_file(os.path.join(STEPS, 'step30_tall_windows.mason'))
+        old = compile_file(os.path.join(STEPS, 'step30_tall_windows.mason.yaml'))
         diff = changed(old.world, self.b.world)
         door = {(x, y + k, 5) for x, y, _ in self.b.door.cells for k in (0, 1)}
         gone = {(5, y, z) for y, z in ((1, 5), (2, 5), (3, 5), (4, 5), (6, 4), (7, 4), (8, 4), (9, 4))}
@@ -1687,7 +1687,7 @@ class RefinementAfterStep31(unittest.TestCase):
 
 class Step32FrontGable(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step32_front_gable.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step32_front_gable.mason.yaml'))
 
     def test_the_ridge_runs_front_to_back(self):
         w, r = self.b.world, self.b.roof
@@ -1698,7 +1698,7 @@ class Step32FrontGable(unittest.TestCase):
         self.assertEqual(self.b.chimney.top, 19)
 
     def test_only_the_roof_and_what_rises_with_it_change_from_step31(self):
-        old = compile_file(os.path.join(STEPS, 'step31_double_door.mason'))
+        old = compile_file(os.path.join(STEPS, 'step31_double_door.mason.yaml'))
         diff = changed(old.world, self.b.world)
         self.assertEqual(min(y for _, y, _ in diff), old.box.top)             # the eaves' row and up
         under = {p for p, blk in old.world.items() if p[1] < old.box.top}
@@ -1734,7 +1734,7 @@ class RefinementAfterStep32(unittest.TestCase):
 
 class Step33WindowsUpstairs(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step33_windows_upstairs.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step33_windows_upstairs.mason.yaml'))
 
     def test_one_window_in_the_middle_of_each_upper_wall(self):
         cells = self.b.windows.cells
@@ -1745,12 +1745,12 @@ class Step33WindowsUpstairs(unittest.TestCase):
         self.assertEqual(self.b.world.get(7, 6, 4).name, 'deepslate_bricks')  # its sill
 
     def test_the_ground_storey_keeps_two_to_a_wall(self):
-        old = compile_file(os.path.join(STEPS, 'step32_front_gable.mason'))
+        old = compile_file(os.path.join(STEPS, 'step32_front_gable.mason.yaml'))
         self.assertEqual(sorted(p for p in self.b.windows.cells if p[1] == 2),
                          sorted(p for p in old.windows.cells if p[1] == 2))
 
     def test_only_the_upper_walls_change_from_step32(self):
-        old = compile_file(os.path.join(STEPS, 'step32_front_gable.mason'))
+        old = compile_file(os.path.join(STEPS, 'step32_front_gable.mason.yaml'))
         diff = changed(old.world, self.b.world)
         up = old.box.storey_base(1)
         self.assertTrue(diff)
@@ -1787,7 +1787,7 @@ class RefinementAfterStep33(unittest.TestCase):
 
 class Step34LowerWing(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step34_lower_wing.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step34_lower_wing.mason.yaml'))
 
     def test_the_wing_is_one_storey_on_the_left(self):
         b, w = self.b, self.b.world
@@ -1804,7 +1804,7 @@ class Step34LowerWing(unittest.TestCase):
         self.assertEqual(self.b.world.get(7, 7, 8).name, 'glass_pane')
 
     def test_only_the_wing_and_the_shared_wall_change_from_step21(self):
-        old = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason'))
+        old = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason.yaml'))
         dx = self.b.box.x0 - old.box.x0                                       # the house moves to stay centred
         self.assertEqual(dx, 3)
         w = self.b.world
@@ -1843,7 +1843,7 @@ class RefinementAfterStep34(unittest.TestCase):
 
 class Step35PairedWindows(unittest.TestCase):
     def setUp(self):
-        self.path = os.path.join(STEPS, 'step35_paired_windows.mason')
+        self.path = os.path.join(STEPS, 'step35_paired_windows.mason.yaml')
         self.b = compile_file(self.path)
 
     def test_pairs_either_side_of_the_door_and_centred_on_the_sides(self):
@@ -1855,7 +1855,7 @@ class Step35PairedWindows(unittest.TestCase):
 
     def test_only_the_windows_change_from_single_ones(self):
         with open(self.path) as f:
-            single = compile_text(f.read().replace(', 2 wide', ''))
+            single = compile_text(f.read().replace(', wide: 2', ''), self.path)
         diff = changed(single.world, self.b.world)
         self.assertTrue(diff)
         self.assertTrue(all(y == 2 for _, y, _ in diff), diff)
@@ -1888,7 +1888,7 @@ class RefinementAfterStep35(unittest.TestCase):
 
 class Step36ShedOnTheWing(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step36_shed_on_the_wing.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step36_shed_on_the_wing.mason.yaml'))
 
     def test_the_shed_slopes_down_away_from_the_house(self):
         w, b = self.b.world, self.b
@@ -1906,7 +1906,7 @@ class Step36ShedOnTheWing(unittest.TestCase):
         self.assertEqual(w.get(6, 5, 7).name, 'stone_bricks')                 # by the house: built up to y = 5
 
     def test_only_the_wing_roof_changes_from_step34(self):
-        old = compile_file(os.path.join(STEPS, 'step34_lower_wing.mason'))
+        old = compile_file(os.path.join(STEPS, 'step34_lower_wing.mason.yaml'))
         diff = changed(old.world, self.b.world)
         self.assertTrue(diff)
         self.assertTrue(all(x < old.box.x0 for x, _, _ in diff), diff)
@@ -1940,7 +1940,7 @@ class RefinementAfterStep36(unittest.TestCase):
 
 class Step37CornerTower(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step37_corner_tower.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step37_corner_tower.mason.yaml'))
 
     def test_the_tower_rises_a_storey_above_the_eaves(self):
         b, w = self.b, self.b.world
@@ -1954,7 +1954,7 @@ class Step37CornerTower(unittest.TestCase):
                          [(4, 12, 6), (5, 12, 5), (5, 12, 7), (6, 12, 6)])     # one in each wall, above the roof
 
     def test_only_the_corner_changes_from_step21(self):
-        old = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason'))
+        old = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason.yaml'))
         diff = changed(old.world, self.b.world)
         self.assertTrue(diff)
         self.assertTrue(all(y > old.box.top and x <= 7 and z <= 8 for x, y, z in diff), diff)
@@ -1996,7 +1996,7 @@ class RefinementAfterStep37(unittest.TestCase):
 
 class Step38HalfStorey(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step38_half_storey.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step38_half_storey.mason.yaml'))
 
     def test_a_knee_wall_under_the_roof(self):
         b, w, x = self.b, self.b.world, self.b.box
@@ -2013,17 +2013,18 @@ class Step38HalfStorey(unittest.TestCase):
             self.assertEqual(b.world.get(wx, wy + 1, wz).name, 'spruce_planks')
 
     def test_a_tall_window_reaches_into_the_gable(self):
-        text = open(os.path.join(STEPS, 'step38_half_storey.mason')).read()
-        b = compile_text(text.replace('glass panes', 'glass panes, 2 tall'))
+        path = os.path.join(STEPS, 'step38_half_storey.mason.yaml')
+        text = open(path).read()
+        b = compile_text(text.replace('glass panes}', 'glass panes, tall: 2}'), path)
         self.assertFalse([p for p in b.windows.cells if p[1] > b.box.base + 1])   # no wall over z 6 or 8
-        b = compile_text(text.replace('glass panes', 'glass panes, 2 tall, 1 per wall upstairs'))
+        b = compile_text(text.replace('glass panes}', 'glass panes, tall: 2, per wall upstairs: 1}'), path)
         ups = sorted(p for p in b.windows.cells if p[1] > b.box.base + 1)
         self.assertEqual(ups, [(4, 7, 7), (10, 7, 7)])                       # the middle has wall over it
         self.assertEqual(b.world.get(4, 8, 7).name, 'glass_pane')
         self.assertEqual(b.world.get(4, 9, 7).name, 'spruce_planks')
 
     def test_the_ground_storey_is_step21s(self):
-        old = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason'))
+        old = compile_file(os.path.join(STEPS, 'step21_timber_upstairs.mason.yaml'))
         self.assertTrue(all(y >= 6 for x, y, z in changed(old.world, self.b.world)))
 
     def test_words(self):
@@ -2057,7 +2058,7 @@ class RefinementAfterStep38(unittest.TestCase):
 
 class Step39Dormers(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step39_dormers.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step39_dormers.mason.yaml'))
 
     def test_two_dormers_on_the_front_slope(self):
         b, w = self.b, self.b.world
@@ -2072,7 +2073,7 @@ class Step39Dormers(unittest.TestCase):
         self.assertEqual(w.get(7, 7, 4).name, 'oak_stairs')                     # between them, the eave stays
 
     def test_only_the_front_slope_changes_from_step38(self):
-        old = compile_file(os.path.join(STEPS, 'step38_half_storey.mason'))
+        old = compile_file(os.path.join(STEPS, 'step38_half_storey.mason.yaml'))
         diff = changed(old.world, self.b.world)
         self.assertTrue(diff and all(y >= 7 and z <= 7 for x, y, z in diff), diff)
 
@@ -2117,7 +2118,7 @@ class RefinementAfterStep39(unittest.TestCase):
 
 class Step40OffCentreDoor(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step40_off_centre_door.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step40_off_centre_door.mason.yaml'))
 
     def test_the_door_and_what_follows_it(self):
         b, w = self.b, self.b.world
@@ -2126,7 +2127,7 @@ class Step40OffCentreDoor(unittest.TestCase):
         self.assertEqual(sorted(p for p in b.windows.cells if p[2] == 5 and p[1] == 2), [(6, 2, 5)])   # clear of x 7 to 9
 
     def test_only_the_front_wall_changes_from_step39(self):
-        old = compile_file(os.path.join(STEPS, 'step39_dormers.mason'))
+        old = compile_file(os.path.join(STEPS, 'step39_dormers.mason.yaml'))
         diff = changed(old.world, self.b.world)
         self.assertTrue(diff and all(z in (4, 5) and y <= 3 for x, y, z in diff), diff)
 
@@ -2159,7 +2160,7 @@ class RefinementAfterStep40(unittest.TestCase):
 
 class Step41WindowsPerWall(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step41_windows_per_wall.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step41_windows_per_wall.mason.yaml'))
 
     def test_each_wall_its_own_number(self):
         cells = self.b.windows.cells
@@ -2168,7 +2169,7 @@ class Step41WindowsPerWall(unittest.TestCase):
         self.assertEqual(len([p for p in cells if p[0] in (4, 10) and p[1] == 2]), 4)   # 2 a side
 
     def test_only_the_back_changes_from_step40(self):
-        old = compile_file(os.path.join(STEPS, 'step40_off_centre_door.mason'))
+        old = compile_file(os.path.join(STEPS, 'step40_off_centre_door.mason.yaml'))
         diff = changed(old.world, self.b.world)
         self.assertTrue(diff and all(z == 9 for x, y, z in diff), diff)
 
@@ -2199,7 +2200,7 @@ class RefinementAfterStep41(unittest.TestCase):
 
 class Step42TurningStairs(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step42_turning_stairs.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step42_turning_stairs.mason.yaml'))
 
     def test_up_the_left_wall_a_landing_then_along_the_back(self):
         st, w = self.b.stairs, self.b.world
@@ -2215,7 +2216,7 @@ class Step42TurningStairs(unittest.TestCase):
         self.assertIn((5, up, 6), w)
 
     def test_only_the_stairs_and_the_floor_above_change_from_step41(self):
-        old = compile_file(os.path.join(STEPS, 'step41_windows_per_wall.mason'))
+        old = compile_file(os.path.join(STEPS, 'step41_windows_per_wall.mason.yaml'))
         diff = changed(old.world, self.b.world)
         ladder = set(old.ladder)
         up = self.b.box.storey_base(1) - 1
@@ -2272,7 +2273,7 @@ class RefinementAfterStep42(unittest.TestCase):
 
 class Step43Porch(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step43_porch.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step43_porch.mason.yaml'))
 
     def test_a_dark_oak_roof_against_the_half_storeys_floor(self):
         p, w = self.b.patio, self.b.world
@@ -2327,7 +2328,7 @@ class RefinementAfterStep43(unittest.TestCase):
 
 class Step44InsideChimney(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step44_inside_chimney.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step44_inside_chimney.mason.yaml'))
 
     def test_a_stack_a_block_in_from_both_walls_up_through_the_roof(self):
         c, x, w = self.b.chimney, self.b.box, self.b.world
@@ -2373,7 +2374,7 @@ class RefinementAfterStep44(unittest.TestCase):
 
 class Step45OpenWindows(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step45_open_windows.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step45_open_windows.mason.yaml'))
 
     def test_every_window_an_empty_hole(self):
         win, w = self.b.windows, self.b.world
@@ -2421,7 +2422,7 @@ class RefinementAfterStep45(unittest.TestCase):
 
 class Step46Arches(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step46_arches.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step46_arches.mason.yaml'))
 
     def test_each_window_steps_in_to_a_point(self):
         win, w = self.b.windows, self.b.world
@@ -2482,7 +2483,7 @@ class RefinementAfterStep46(unittest.TestCase):
 
 class Step47Spire(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step47_spire.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step47_spire.mason.yaml'))
 
     def test_the_tower_steps_in_to_a_point(self):
         t, w = self.b.tower, self.b.world
@@ -2498,7 +2499,7 @@ class Step47Spire(unittest.TestCase):
         self.assertFalse([p for p in w.items() if p[0][1] > t.roof_y])
 
     def test_a_square_box_under_a_spire(self):
-        b = compile_file(os.path.join(STEPS, 'step47b_spire_roof.mason'))
+        b = compile_file(os.path.join(STEPS, 'step47b_spire_roof.mason.yaml'))
         x = b.box
         self.assertEqual(b.roof.style, 'spire')
         self.assertEqual(b.roof.ridge_y, x.top + 1 + 2 * 5)              # the eave, 4 rings and the point
@@ -2543,7 +2544,7 @@ class RefinementAfterStep47(unittest.TestCase):
 
 class Step48Pilasters(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step48_pilasters.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step48_pilasters.mason.yaml'))
 
     def test_each_corner_a_2_by_2_pilaster_a_block_out(self):
         x, w = self.b.box, self.b.world
@@ -2601,7 +2602,7 @@ class RefinementAfterStep48(unittest.TestCase):
 
 class Step49DoorUpstairs(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step49_door_upstairs.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step49_door_upstairs.mason.yaml'))
 
     def test_a_pair_upstairs_in_the_back_wall_on_a_ledge(self):
         d, w, x = self.b.door, self.b.world, self.b.box
@@ -2655,7 +2656,7 @@ class RefinementAfterStep49(unittest.TestCase):
 
 class Step50TowerOutside(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step50_tower_outside.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step50_tower_outside.mason.yaml'))
 
     def test_beside_the_left_wall_from_the_ground_with_a_doorway(self):
         b, w = self.b, self.b.world
@@ -2710,7 +2711,7 @@ class RefinementAfterStep50(unittest.TestCase):
 
 class Step51CornersUpstairs(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step51_corners_upstairs.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step51_corners_upstairs.mason.yaml'))
 
     def test_stone_corners_below_and_oak_posts_upstairs(self):
         x, w = self.b.box, self.b.world
@@ -2760,7 +2761,7 @@ class RefinementAfterStep51(unittest.TestCase):
 
 class Step52WideChimney(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step52_wide_chimney.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step52_wide_chimney.mason.yaml'))
 
     def test_a_stack_three_blocks_along_the_left_wall(self):
         c, w = self.b.chimney, self.b.world
@@ -2779,7 +2780,7 @@ class Step52WideChimney(unittest.TestCase):
         self.assertEqual(sorted(z for x, _, z in b.windows.cells if x == b.box.x0), [5, 9])   # the middle one, z 7, would open onto it
 
     def test_only_the_stack_changes_from_step26(self):
-        base = compile_file(os.path.join(STEPS, 'step26_side_chimney.mason'))
+        base = compile_file(os.path.join(STEPS, 'step26_side_chimney.mason.yaml'))
         diff = changed(base.world, self.b.world)
         self.assertEqual({p for p in diff if p[0] == 3}, {(3, y, z) for y in range(15) for z in (6, 8)})
         self.assertFalse({p for p in diff if p[0] != 3})
@@ -2826,7 +2827,7 @@ class RefinementAfterStep52(unittest.TestCase):
 
 class Step53ChimneyBreast(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step53_chimney_breast.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step53_chimney_breast.mason.yaml'))
 
     def test_a_breast_two_wide_against_the_left_wall_in_the_room(self):
         c, x, w = self.b.chimney, self.b.box, self.b.world
@@ -2873,7 +2874,7 @@ class RefinementAfterStep53(unittest.TestCase):
 
 class Step54Band(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step54_band.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step54_band.mason.yaml'))
 
     def test_a_row_round_the_walls_at_the_upper_floor(self):
         b, x, w = self.b, self.b.box, self.b.world
@@ -2886,7 +2887,7 @@ class Step54Band(unittest.TestCase):
             self.assertEqual(w.get(i, y, z).name, 'oak_log' if (i, z) in corners else 'polished_diorite', (i, z))
 
     def test_only_the_band_changes_from_step8(self):
-        base = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason'))
+        base = compile_file(os.path.join(STEPS, 'step08_two_storeys.mason.yaml'))
         self.assertEqual({p[1] for p in changed(base.world, self.b.world)}, {5})
 
     def test_under_the_upper_floor_and_round_a_jetty(self):
@@ -2933,7 +2934,7 @@ class RefinementAfterStep54(unittest.TestCase):
 
 class Step55Posts(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step55_posts.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step55_posts.mason.yaml'))
 
     def test_posts_every_3_upstairs_between_the_corners(self):
         b, x, w = self.b, self.b.box, self.b.world
@@ -2947,7 +2948,7 @@ class Step55Posts(unittest.TestCase):
                           and (p[0], p[2]) not in corners})   # none on the stone storey
 
     def test_only_the_posts_change_from_step51(self):
-        base = compile_file(os.path.join(STEPS, 'step51_corners_upstairs.mason'))
+        base = compile_file(os.path.join(STEPS, 'step51_corners_upstairs.mason.yaml'))
         diff = changed(base.world, self.b.world)
         self.assertTrue(diff)
         self.assertEqual({self.b.world.get(*p).name for p in diff}, {'oak_log'})
@@ -2998,11 +2999,11 @@ class RefinementAfterStep55(unittest.TestCase):
 
 class Step56FlushEaves(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step56_flush_eaves.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step56_flush_eaves.mason.yaml'))
 
     def test_no_overhang_and_the_same_ridge(self):
         b, x = self.b, self.b.box
-        base = compile_file(os.path.join(STEPS, 'step11_hip_roof.mason'))
+        base = compile_file(os.path.join(STEPS, 'step11_hip_roof.mason.yaml'))
         self.assertTrue(b.roof.flush)
         self.assertEqual(b.roof.ridge_y, base.roof.ridge_y)
         roof = [p for p, blk in b.world.items() if blk.name.startswith('oak_s')]
@@ -3033,8 +3034,8 @@ class Step56FlushEaves(unittest.TestCase):
 
 class RefinementAfterStep56(unittest.TestCase):
     def test_a_flush_steep_gable_keeps_its_ridge_and_chimney(self):
-        a = compile_file(os.path.join(STEPS, 'step27_steep_roof.mason'))
-        b = compile_file(os.path.join(STEPS, 'step56b_flush_gable.mason'))
+        a = compile_file(os.path.join(STEPS, 'step27_steep_roof.mason.yaml'))
+        b = compile_file(os.path.join(STEPS, 'step56b_flush_gable.mason.yaml'))
         self.assertEqual((b.roof.ridge_y, b.chimney.top), (a.roof.ridge_y, a.chimney.top))
         tiles = [p for p, blk in b.world.items() if blk.name.startswith('deepslate_tile')]
         self.assertEqual(min(p[2] for p in tiles), b.box.storey_box(1).z0)   # the jettied front, no further
@@ -3052,11 +3053,11 @@ class RefinementAfterStep56(unittest.TestCase):
 
 class Step57ChimneyCap(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step57_chimney_cap.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step57_chimney_cap.mason.yaml'))
 
     def test_a_slab_on_every_column_and_nothing_else_changes(self):
         b, c = self.b, self.b.chimney
-        base = compile_file(os.path.join(STEPS, 'step52_wide_chimney.mason'))
+        base = compile_file(os.path.join(STEPS, 'step52_wide_chimney.mason.yaml'))
         self.assertTrue(c.capped)
         self.assertEqual(c.top, base.chimney.top)
         caps = {(x, z) for (x, y, z), blk in b.world.items() if y == c.top + 1}
@@ -3095,8 +3096,8 @@ class Step57ChimneyCap(unittest.TestCase):
 
 class RefinementAfterStep57(unittest.TestCase):
     def test_the_cap_stands_where_step_57s_top_was(self):
-        a = compile_file(os.path.join(STEPS, 'step57_chimney_cap.mason'))
-        b = compile_file(os.path.join(STEPS, 'step57b_cap_above_the_ridge.mason'))
+        a = compile_file(os.path.join(STEPS, 'step57_chimney_cap.mason.yaml'))
+        b = compile_file(os.path.join(STEPS, 'step57b_cap_above_the_ridge.mason.yaml'))
         self.assertEqual(b.chimney.top + 1, a.chimney.top)
         c = b.chimney
         self.assertEqual({b.world.get(x, c.top + 1, z).name for x, z in c.cells}, {'deepslate_brick_slab'})
@@ -3110,7 +3111,7 @@ class RefinementAfterStep57(unittest.TestCase):
 
 class Step58Crenellations(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step58_crenellations.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step58_crenellations.mason.yaml'))
 
     def test_merlons_every_other_block_from_each_corner(self):
         b, x = self.b, self.b.box
@@ -3119,7 +3120,7 @@ class Step58Crenellations(unittest.TestCase):
         self.assertEqual({mx for mx, mz in merlons if mz == x.z0}, {x.x0, x.x0 + 2, x.x1 - 2, x.x1})
         self.assertEqual({mz for mx, mz in merlons if mx == x.x0}, {x.z0, x.z0 + 2, x.z1})
         self.assertEqual({b.world.get(mx, y, mz).name for mx, mz in merlons}, {'stone_bricks'})
-        base = compile_file(os.path.join(STEPS, 'step17_parapet.mason'))
+        base = compile_file(os.path.join(STEPS, 'step17_parapet.mason.yaml'))
         self.assertEqual(changed(base.world, b.world), {(mx, y, mz) for mx, mz in merlons})
 
     def test_an_even_wall_is_the_same_from_either_end(self):
@@ -3149,7 +3150,7 @@ class Step58Crenellations(unittest.TestCase):
 
 class RefinementAfterStep58(unittest.TestCase):
     def test_a_keep_and_its_lower_wing_each_crenellated(self):
-        b = compile_file(os.path.join(STEPS, 'step58b_crenellated_wing.mason'))
+        b = compile_file(os.path.join(STEPS, 'step58b_crenellated_wing.mason.yaml'))
         x, wb = b.box, b.wing.box
         self.assertIsNotNone(b.world.get(x.x0, b.roof.ridge_y + 1, x.z0))     # the keep's corner merlon
         self.assertIsNotNone(b.world.get(wb.x0, b.wing.roof_y + 1, wb.z0))    # the wing's
@@ -3164,7 +3165,7 @@ class RefinementAfterStep58(unittest.TestCase):
 
 class Step59SetBack(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step59_set_back.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step59_set_back.mason.yaml'))
 
     def test_each_storey_2_in_on_every_side(self):
         x = self.b.box
@@ -3222,7 +3223,7 @@ class Step59SetBack(unittest.TestCase):
 
 class RefinementAfterStep59(unittest.TestCase):
     def test_two_tiers_of_two_and_a_plain_terrace(self):
-        b = compile_file(os.path.join(STEPS, 'step59b_tiers_of_two.mason'))
+        b = compile_file(os.path.join(STEPS, 'step59b_tiers_of_two.mason.yaml'))
         x = b.box
         self.assertEqual([x.storey_box(i).width for i in range(4)], [11, 11, 7, 7])
         y = x.storey_base(2) - 1
@@ -3238,7 +3239,7 @@ class RefinementAfterStep59(unittest.TestCase):
 
 class Step60Yard(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step60_yard.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step60_yard.mason.yaml'))
 
     def test_a_gravel_lane_round_the_site_and_grass_inside(self):
         w = self.b.world
@@ -3261,7 +3262,7 @@ class Step60Yard(unittest.TestCase):
         self.assertEqual(yd.gap, [(self.b.door.at['front'][0], 2)])
 
     def test_the_house_is_the_step_6_house(self):
-        a = compile_file(os.path.join(STEPS, 'step06_door_and_windows.mason')).world
+        a = compile_file(os.path.join(STEPS, 'step06_door_and_windows.mason.yaml')).world
         b = self.b.world
         self.assertEqual({p: k.name for p, k in a.items() if p[1] >= 0 and 2 < p[0] < 13 and 2 < p[2] < 13},
                          {p: k.name for p, k in b.items() if p[1] >= 0 and 2 < p[0] < 13 and 2 < p[2] < 13})
@@ -3299,7 +3300,7 @@ class Step60Yard(unittest.TestCase):
 
 class RefinementAfterStep60(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step60b_walled_yard.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step60b_walled_yard.mason.yaml'))
 
     def test_a_paved_yard_walled_round_the_site_in_the_house_walls(self):
         w, yd = self.b.world, self.b.yard
@@ -3328,7 +3329,7 @@ class RefinementAfterStep60(unittest.TestCase):
 
 class Step61SpireOnTheDeck(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step61_spire_on_the_deck.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step61_spire_on_the_deck.mason.yaml'))
 
     def test_a_hollow_drum_in_the_middle_of_the_deck(self):
         b, x, r = self.b, self.b.box, self.b.roof
@@ -3377,7 +3378,7 @@ class Step61SpireOnTheDeck(unittest.TestCase):
 
 class RefinementAfterStep61(unittest.TestCase):
     def test_an_8_wide_spire_on_the_deck_itself(self):
-        b = compile_file(os.path.join(STEPS, 'step61b_even_spire.mason'))
+        b = compile_file(os.path.join(STEPS, 'step61b_even_spire.mason.yaml'))
         r, x = b.roof, b.box
         self.assertEqual((r.drum, r.spire_top), (0, 13))
         tips = sorted((p[0], p[2]) for p, k in b.world.items() if p[1] == r.spire_top)
@@ -3397,7 +3398,7 @@ class RefinementAfterStep61(unittest.TestCase):
 
 class Step62TwoBuildings(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step62_two_buildings.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step62_two_buildings.mason.yaml'))
 
     def test_a_shed_of_its_own_beside_the_house(self):
         o = self.b.others['shed']
@@ -3411,7 +3412,7 @@ class Step62TwoBuildings(unittest.TestCase):
         self.assertEqual(o.words['roof'], 'shed roof')
 
     def test_the_house_is_the_step_60_house_moved(self):
-        a = compile_file(os.path.join(STEPS, 'step60_yard.mason'))
+        a = compile_file(os.path.join(STEPS, 'step60_yard.mason.yaml'))
         dx, dz = self.b.box.x0 - a.box.x0, self.b.box.z0 - a.box.z0
         x = a.box
         for (px, py, pz), k in a.world.items():
@@ -3463,7 +3464,7 @@ class Step62TwoBuildings(unittest.TestCase):
 
 class RefinementAfterStep62(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step62b_shared_wall.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step62b_shared_wall.mason.yaml'))
 
     def test_right_of_the_house_shares_its_wall(self):
         h, o = self.b.box, self.b.others['smokehouse'].box
@@ -3499,7 +3500,7 @@ class RefinementAfterStep62(unittest.TestCase):
 
 class Step63OpenOnPosts(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step63_open_on_posts.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step63_open_on_posts.mason.yaml'))
 
     def test_posts_at_the_corners_and_a_beam_on_top(self):
         w, x = self.b.world, self.b.others['shed'].box
@@ -3561,7 +3562,7 @@ class Step63OpenOnPosts(unittest.TestCase):
 
 class RefinementAfterStep63(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step63b_open_front.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step63b_open_front.mason.yaml'))
 
     def test_open_at_the_front_on_posts_every_2(self):
         w, x = self.b.world, self.b.others['shed'].box
@@ -3585,7 +3586,7 @@ class RefinementAfterStep63(unittest.TestCase):
 
 class Step64PostsInTheOpenFront(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step64_posts_in_the_open_front.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step64_posts_in_the_open_front.mason.yaml'))
 
     def test_posts_in_the_open_front_only(self):
         w, x = self.b.world, self.b.others['shed'].box
@@ -3627,7 +3628,7 @@ class Step64PostsInTheOpenFront(unittest.TestCase):
 
 class RefinementAfterStep64(unittest.TestCase):
     def test_posts_counted_from_the_right(self):
-        b = compile_file(os.path.join(STEPS, 'step64b_posts_from_the_right.mason'))
+        b = compile_file(os.path.join(STEPS, 'step64b_posts_from_the_right.mason.yaml'))
         w, x = b.world, b.others['shed'].box
         self.assertEqual(x.posts_from, 'right')
         self.assertEqual([px for px in range(x.x0 + 1, x.x1) if w.get(px, 0, x.z0)], [x.x1 - 3])
@@ -3647,7 +3648,7 @@ class RefinementAfterStep64(unittest.TestCase):
 
 class Step65FenceIntoTheHouse(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step65_fence_into_the_house.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step65_fence_into_the_house.mason.yaml'))
 
     def test_on_the_front_and_left_only(self):
         y = self.b.yard
@@ -3684,7 +3685,7 @@ class Step65FenceIntoTheHouse(unittest.TestCase):
 
 class RefinementAfterStep65(unittest.TestCase):
     def test_walled_along_the_front_and_left(self):
-        b = compile_file(os.path.join(STEPS, 'step65b_walled_along_the_sides.mason'))
+        b = compile_file(os.path.join(STEPS, 'step65b_walled_along_the_sides.mason.yaml'))
         y = b.yard
         self.assertEqual((y.fence, y.tall, y.sides), ('wall', 2, ('front', 'left')))
         self.assertEqual(max(z for x, z in y.ring if x == 2), b.box.z0 - 1)
@@ -3702,7 +3703,7 @@ class RefinementAfterStep65(unittest.TestCase):
 
 class Step66FenceToTheShed(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step66_fence_to_the_shed.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step66_fence_to_the_shed.mason.yaml'))
 
     def test_its_back_edge_along_the_sheds_front(self):
         y, o = self.b.yard, self.b.others['shed'].box
@@ -3733,7 +3734,7 @@ class Step66FenceToTheShed(unittest.TestCase):
 
 class RefinementAfterStep66(unittest.TestCase):
     def test_a_lean_to_high_at_the_front(self):
-        b = compile_file(os.path.join(STEPS, 'step66b_high_at_the_front.mason'))
+        b = compile_file(os.path.join(STEPS, 'step66b_high_at_the_front.mason.yaml'))
         o, w = b.others['shed'], b.world
         x = o.box
         self.assertEqual(o.roof.high, 'front')
@@ -3750,7 +3751,7 @@ class RefinementAfterStep66(unittest.TestCase):
 
 class Step67LookoutOnTheRoof(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step67_lookout_on_the_roof.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step67_lookout_on_the_roof.mason.yaml'))
 
     def test_it_stands_on_the_deck(self):
         o, x = self.b.others['lookout'], self.b.box
@@ -3791,7 +3792,7 @@ class Step67LookoutOnTheRoof(unittest.TestCase):
 
 class RefinementAfterStep67(unittest.TestCase):
     def test_the_roof_on_its_posts_alone(self):
-        b = compile_file(os.path.join(STEPS, 'step67b_no_beam.mason'))
+        b = compile_file(os.path.join(STEPS, 'step67b_no_beam.mason.yaml'))
         o, w = b.others['lookout'].box, b.world
         self.assertFalse(o.beam)
         self.assertIsNone(w.get(o.x0 + 3, o.top, o.z0))                          # no beam: open to the roof
@@ -3806,11 +3807,11 @@ class RefinementAfterStep67(unittest.TestCase):
 
 class Step68InFromTheEdge(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step68_in_from_the_edge.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step68_in_from_the_edge.mason.yaml'))
 
     def test_grass_to_the_edge_and_the_fence_where_it_was(self):
         b, y = self.b, self.b.yard
-        a = compile_file(os.path.join(STEPS, 'step65_fence_into_the_house.mason'))
+        a = compile_file(os.path.join(STEPS, 'step65_fence_into_the_house.mason.yaml'))
         self.assertEqual(sorted(y.ring), sorted(a.yard.ring))                    # the fence 2 in, as inside the lane
         self.assertEqual({b.world.get(x, -1, z).name for x in (0, 1, 14, 15) for z in range(16)}, {'grass_block'})
         self.assertEqual((y.lane, y.lane_block), (2, ''))
@@ -3830,7 +3831,7 @@ class Step68InFromTheEdge(unittest.TestCase):
 
 class RefinementAfterStep68(unittest.TestCase):
     def test_walled_in_from_the_edge(self):
-        b = compile_file(os.path.join(STEPS, 'step68b_walled_in_from_the_edge.mason'))
+        b = compile_file(os.path.join(STEPS, 'step68b_walled_in_from_the_edge.mason.yaml'))
         y = b.yard
         self.assertEqual((y.fence, y.lane, y.lane_block), ('wall', 2, ''))
         self.assertEqual(b.world.get(2, 1, 5).name, 'stone_bricks')
@@ -3846,7 +3847,7 @@ class RefinementAfterStep68(unittest.TestCase):
 
 class Step69GatePlaced(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step69_gate_placed.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step69_gate_placed.mason.yaml'))
 
     def test_two_gates_9_from_left(self):
         y, w = self.b.yard, self.b.world
@@ -3879,7 +3880,7 @@ class Step69GatePlaced(unittest.TestCase):
 
 class RefinementAfterStep69(unittest.TestCase):
     def test_a_wide_gate_round_the_path(self):
-        b = compile_file(os.path.join(STEPS, 'step69b_wide_gate_round_the_path.mason'))
+        b = compile_file(os.path.join(STEPS, 'step69b_wide_gate_round_the_path.mason.yaml'))
         y = b.yard
         self.assertEqual([x for x, _ in y.gap], [4, 5, 6])
         self.assertEqual({x for x, _ in y.paths}, {5})                            # through its middle
@@ -3894,7 +3895,7 @@ class RefinementAfterStep69(unittest.TestCase):
 
 class Step70FlushAtTheSides(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step70_flush_at_the_sides.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step70_flush_at_the_sides.mason.yaml'))
 
     def test_only_the_front_overhangs(self):
         b, x = self.b, self.b.box
@@ -3902,7 +3903,7 @@ class Step70FlushAtTheSides(unittest.TestCase):
         self.assertEqual(min(pz for _, pz in roof), x.z0 - 1)                    # the front eave
         self.assertEqual(max(pz for _, pz in roof), x.z1)                        # the back flush
         self.assertEqual((min(px for px, _ in roof), max(px for px, _ in roof)), (x.x0, x.x1))   # the gable ends
-        self.assertEqual(b.roof.ridge_y, compile_file(os.path.join(STEPS, 'step02_gable.mason')).roof.ridge_y)
+        self.assertEqual(b.roof.ridge_y, compile_file(os.path.join(STEPS, 'step02_gable.mason.yaml')).roof.ridge_y)
 
     def test_said_other_ways(self):
         for said, sides in (('flush at the back and sides', ('back', 'left', 'right')),
@@ -3930,7 +3931,7 @@ class Step70FlushAtTheSides(unittest.TestCase):
 
 class RefinementAfterStep70(unittest.TestCase):
     def test_the_sides_are_the_boxs_whichever_way_the_ridge_runs(self):
-        b = compile_file(os.path.join(STEPS, 'step70b_turned_flush_at_the_sides.mason'))
+        b = compile_file(os.path.join(STEPS, 'step70b_turned_flush_at_the_sides.mason.yaml'))
         x = b.box
         roof = [(px, pz) for (px, y, pz) in b.world.blocks if y >= x.top]
         self.assertEqual(b.roof.ridge_along, 'z')
@@ -3946,7 +3947,7 @@ class RefinementAfterStep70(unittest.TestCase):
 
 class Step71PostsOnPiers(unittest.TestCase):
     def test_spruce_posts_on_stone_piers(self):
-        b = compile_file(os.path.join(STEPS, 'step71_posts_on_piers.mason'))
+        b = compile_file(os.path.join(STEPS, 'step71_posts_on_piers.mason.yaml'))
         x, w = b.others['shed'].box, b.world
         for px in (x.x0, x.x1):
             for pz in (x.z0, x.z1):
@@ -3970,7 +3971,7 @@ class Step71PostsOnPiers(unittest.TestCase):
 
 class RefinementAfterStep71(unittest.TestCase):
     def test_a_beam_of_another_wood(self):
-        b = compile_file(os.path.join(STEPS, 'step71b_beam_of_another_wood.mason'))
+        b = compile_file(os.path.join(STEPS, 'step71b_beam_of_another_wood.mason.yaml'))
         x, w = b.others['shed'].box, b.world
         self.assertEqual(x.beam_block, 'dark_oak_log')
         self.assertEqual(w.get(x.x0 + 1, x.top, x.z0).name, 'dark_oak_log')
@@ -3991,7 +3992,7 @@ class RefinementAfterStep71(unittest.TestCase):
 
 class Step72CorbelledDeck(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step72_corbelled_deck.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step72_corbelled_deck.mason.yaml'))
 
     def test_the_deck_a_block_out_on_corbels(self):
         b, x, w = self.b, self.b.box, self.b.world
@@ -4022,7 +4023,7 @@ class Step72CorbelledDeck(unittest.TestCase):
 
 class RefinementAfterStep72(unittest.TestCase):
     def test_the_lookouts_posts_clear_of_the_merlons(self):
-        b = compile_file(os.path.join(STEPS, 'step72b_lookout_on_a_corbelled_deck.mason'))
+        b = compile_file(os.path.join(STEPS, 'step72b_lookout_on_a_corbelled_deck.mason.yaml'))
         o, x, w = b.others['lookout'].box, b.box, b.world
         self.assertEqual((o.x0, o.z0), (x.x0, x.z0))                               # on the walls' corners
         self.assertEqual(w.get(o.x0, o.base, o.z0).name, 'oak_log')
@@ -4038,7 +4039,7 @@ class RefinementAfterStep72(unittest.TestCase):
 
 class Step73CellarUnderTheSite(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step73_cellar_under_the_site.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step73_cellar_under_the_site.mason.yaml'))
 
     def test_dug_under_the_whole_site(self):
         b, x, w = self.b, self.b.box, self.b.world
@@ -4070,7 +4071,7 @@ class Step73CellarUnderTheSite(unittest.TestCase):
 
 class RefinementAfterStep73(unittest.TestCase):
     def test_a_cellar_of_its_own_block(self):
-        b = compile_file(os.path.join(STEPS, 'step73b_cellar_of_its_own_block.mason'))
+        b = compile_file(os.path.join(STEPS, 'step73b_cellar_of_its_own_block.mason.yaml'))
         w, x = b.world, b.box
         self.assertEqual(x.cellar_walls, 'deepslate_bricks')
         self.assertEqual(w.get(0, -3, 7).name, 'deepslate_bricks')
@@ -4089,7 +4090,7 @@ class RefinementAfterStep73(unittest.TestCase):
 
 class Step74PatioAtASide(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step74_patio_at_a_side.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step74_patio_at_a_side.mason.yaml'))
 
     def test_a_deck_along_the_left_wall_under_a_lean_to(self):
         b, x, w = self.b, self.b.box, self.b.world
@@ -4131,7 +4132,7 @@ class Step74PatioAtASide(unittest.TestCase):
 
 class RefinementAfterStep74(unittest.TestCase):
     def test_a_steep_patio_roof(self):
-        b = compile_file(os.path.join(STEPS, 'step74b_steep_patio_roof.mason'))
+        b = compile_file(os.path.join(STEPS, 'step74b_steep_patio_roof.mason.yaml'))
         x, w, p = b.box, b.world, b.patio
         self.assertTrue(p.steep)
         self.assertEqual(p.roof_y, (2, 4))
@@ -4153,7 +4154,7 @@ class RefinementAfterStep74(unittest.TestCase):
 
 class Step75TowersAtEveryCorner(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step75_towers_at_every_corner.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step75_towers_at_every_corner.mason.yaml'))
 
     def test_a_tower_in_each_corner(self):
         b, x, w = self.b, self.b.box, self.b.world
@@ -4188,7 +4189,7 @@ class Step75TowersAtEveryCorner(unittest.TestCase):
 
 class RefinementAfterStep75(unittest.TestCase):
     def test_the_front_corners(self):
-        b = compile_file(os.path.join(STEPS, 'step75b_towers_at_the_front_corners.mason'))
+        b = compile_file(os.path.join(STEPS, 'step75b_towers_at_the_front_corners.mason.yaml'))
         x, t = b.box, b.tower
         self.assertEqual(t.places, ('front left', 'front right'))
         self.assertEqual([(k.x0, k.z0) for k in t.boxes], [(x.x0, x.z0), (x.x1 - 2, x.z0)])
@@ -4208,7 +4209,7 @@ class RefinementAfterStep75(unittest.TestCase):
 
 class Step76CrossWing(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step76_cross_wing.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step76_cross_wing.mason.yaml'))
 
     def test_the_wing_behind_the_middle_of_the_back_wall(self):
         b, x = self.b, self.b.box
@@ -4249,7 +4250,7 @@ class Step76CrossWing(unittest.TestCase):
 
 class RefinementAfterStep76(unittest.TestCase):
     def test_a_taller_cross_wing(self):
-        b = compile_file(os.path.join(STEPS, 'step76b_taller_cross_wing.mason'))
+        b = compile_file(os.path.join(STEPS, 'step76b_taller_cross_wing.mason.yaml'))
         x, wb, w = b.box, b.wing.box, b.world
         self.assertEqual((wb.x0, wb.x1, wb.top, x.top), (4, 10, 6, 3))
         self.assertEqual((b.roof.ridge_y, b.wing.roof_y), (6, 10))
@@ -4272,7 +4273,7 @@ class RefinementAfterStep76(unittest.TestCase):
 
 class Step77CrowSteppedGables(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step77_crow_stepped_gables.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step77_crow_stepped_gables.mason.yaml'))
 
     def test_each_gable_a_block_above_the_roof(self):
         b, x, w = self.b, self.b.box, self.b.world
@@ -4299,7 +4300,7 @@ class Step77CrowSteppedGables(unittest.TestCase):
 
 class RefinementAfterStep77(unittest.TestCase):
     def test_steps_of_their_own_block(self):
-        b = compile_file(os.path.join(STEPS, 'step77b_crow_steps_of_their_own_block.mason'))
+        b = compile_file(os.path.join(STEPS, 'step77b_crow_steps_of_their_own_block.mason.yaml'))
         x, w, r = b.box, b.world, b.roof
         self.assertEqual(r.crow_block, 'polished_diorite')
         self.assertEqual(w.get(x.x0, x.top + 3, x.z0).name, 'polished_diorite')      # the step
@@ -4311,7 +4312,7 @@ class RefinementAfterStep77(unittest.TestCase):
 
 class Step78CorbelledTurrets(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step78_corbelled_turrets.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step78_corbelled_turrets.mason.yaml'))
 
     def test_a_turret_off_each_front_corner(self):
         b, x, w = self.b, self.b.box, self.b.world
@@ -4344,7 +4345,7 @@ class Step78CorbelledTurrets(unittest.TestCase):
 
 class RefinementAfterStep78(unittest.TestCase):
     def test_windows_in_each_turrets_outer_walls(self):
-        b = compile_file(os.path.join(STEPS, 'step78b_turret_windows.mason'))
+        b = compile_file(os.path.join(STEPS, 'step78b_turret_windows.mason.yaml'))
         x, w, t = b.box, b.world, b.tower
         self.assertEqual(t.places, ('front left', 'front right', 'back left'))
         k = t.boxes[0]                                                          # front left: its front and left faces
@@ -4358,7 +4359,7 @@ class RefinementAfterStep78(unittest.TestCase):
 
 class Step79FloorsTwoThick(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step79_floors_two_thick.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step79_floors_two_thick.mason.yaml'))
 
     def test_each_floor_two_rows_and_the_storeys_six_apart(self):
         b, x, w = self.b, self.b.box, self.b.world
@@ -4393,7 +4394,7 @@ class Step79FloorsTwoThick(unittest.TestCase):
 
 class RefinementAfterStep79(unittest.TestCase):
     def test_a_floor_under_the_roof(self):
-        b = compile_file(os.path.join(STEPS, 'step79b_floor_under_the_roof.mason'))
+        b = compile_file(os.path.join(STEPS, 'step79b_floor_under_the_roof.mason.yaml'))
         x, w = b.box, b.world
         self.assertEqual((x.lid, x.top), ('stone_bricks', 17))                 # the walls up round it
         mx, mz = x.x0 + 3, x.z0 + 2
@@ -4415,7 +4416,7 @@ class RefinementAfterStep79(unittest.TestCase):
 
 class Step80BandAtTheTop(unittest.TestCase):
     def test_the_walls_top_two_rows(self):
-        b = compile_file(os.path.join(STEPS, 'step80_band_at_the_top.mason'))
+        b = compile_file(os.path.join(STEPS, 'step80_band_at_the_top.mason.yaml'))
         x, w = b.box, b.world
         self.assertEqual((x.crown, x.crown_high, x.corbels), ('polished_diorite', 2, ''))
         for y in (16, 17):
@@ -4446,7 +4447,7 @@ class Step80BandAtTheTop(unittest.TestCase):
 
 class RefinementAfterStep80(unittest.TestCase):
     def test_a_course_of_corbels_under_it(self):
-        b = compile_file(os.path.join(STEPS, 'step80b_on_corbels.mason'))
+        b = compile_file(os.path.join(STEPS, 'step80b_on_corbels.mason.yaml'))
         x, w = b.box, b.world
         self.assertEqual(x.corbels, 'deepslate_bricks')
         c = w.get(x.x0 + 2, 15, x.z0 - 1)
@@ -4467,7 +4468,7 @@ class RefinementAfterStep80(unittest.TestCase):
 
 class Step81TowersStandingOut(unittest.TestCase):
     def test_a_block_out_of_both_walls_from_the_ground(self):
-        b = compile_file(os.path.join(STEPS, 'step81_towers_standing_out.mason'))
+        b = compile_file(os.path.join(STEPS, 'step81_towers_standing_out.mason.yaml'))
         x, w, t = b.box, b.world, b.tower
         self.assertTrue(t.out)
         self.assertEqual([(k.x0, k.z0, k.x1, k.z1) for k in t.boxes],
@@ -4495,7 +4496,7 @@ class Step81TowersStandingOut(unittest.TestCase):
 
 class RefinementAfterStep81(unittest.TestCase):
     def test_crenellated_towers(self):
-        b = compile_file(os.path.join(STEPS, 'step81b_crenellated_towers.mason'))
+        b = compile_file(os.path.join(STEPS, 'step81b_crenellated_towers.mason.yaml'))
         w, k = b.world, b.tower.boxes[0]
         self.assertTrue(b.tower.crenellated)
         self.assertEqual(b.tower.roof_y, k.top + 1)
@@ -4507,7 +4508,7 @@ class RefinementAfterStep81(unittest.TestCase):
 
 class Step82ByTheLotCorner(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step82_by_the_lot_corner.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step82_by_the_lot_corner.mason.yaml'))
 
     def test_a_shed_in_the_back_left_corner_inside_the_lane(self):
         x = self.b.others['shed'].box                    # the lane 2, the eaves 1
@@ -4560,7 +4561,7 @@ class Step82ByTheLotCorner(unittest.TestCase):
 
 class RefinementAfterStep82(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step82b_against_another_building.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step82b_against_another_building.mason.yaml'))
 
     def test_a_log_store_against_the_sheds_right_wall(self):
         s, x = self.b.others['shed'].box, self.b.others['log store'].box
@@ -4589,7 +4590,7 @@ class RefinementAfterStep82(unittest.TestCase):
 
 class Step83OpenToTheHouse(unittest.TestCase):
     def setUp(self):
-        self.b = compile_file(os.path.join(STEPS, 'step83_open_to_the_house.mason'))
+        self.b = compile_file(os.path.join(STEPS, 'step83_open_to_the_house.mason.yaml'))
 
     def test_the_shared_wall_open_between_the_corners_under_a_lintel(self):
         w, h, r = self.b.world, self.b.box, self.b.others['room'].box
@@ -4604,8 +4605,9 @@ class Step83OpenToTheHouse(unittest.TestCase):
 
     def test_only_that_wall_changes(self):
         a = self.b
-        text = open(os.path.join(STEPS, 'step83_open_to_the_house.mason')).read().replace('room open to: house\n', '')
-        shut = compile_text(text)
+        path = os.path.join(STEPS, 'step83_open_to_the_house.mason.yaml')
+        text = open(path).read().replace('    open to: house\n', '')
+        shut = compile_text(text, path)
         gone = {p for p in shut.world.blocks if p not in a.world.blocks}
         self.assertEqual(gone, {(x, y, 10) for x in (9, 10, 11) for y in (1, 2)})
         self.assertFalse({p for p in a.world.blocks if p not in shut.world.blocks})
@@ -4647,7 +4649,7 @@ class Step83OpenToTheHouse(unittest.TestCase):
 
 class RefinementAfterStep83(unittest.TestCase):
     def test_open_on_every_storey_the_floor_between_kept(self):
-        b = compile_file(os.path.join(STEPS, 'step83b_open_on_every_storey.mason'))
+        b = compile_file(os.path.join(STEPS, 'step83b_open_on_every_storey.mason.yaml'))
         w, z = b.world, b.box.z1
         self.assertEqual(b.openings[0][3], [(1, 3), (6, 8)])
         for y in (1, 2, 3, 6, 7, 8):
@@ -4663,7 +4665,7 @@ class RefinementAfterStep83(unittest.TestCase):
 
 class Step84DeckOnTheFloorUnderTheRoof(unittest.TestCase):
     def test_the_floor_under_the_roof_is_the_deck(self):
-        b = compile_file(os.path.join(STEPS, 'step84_deck_on_the_floor_under_the_roof.mason'))
+        b = compile_file(os.path.join(STEPS, 'step84_deck_on_the_floor_under_the_roof.mason.yaml'))
         x, r, w = b.box, b.roof, b.world
         self.assertEqual((x.top, r.ridge_y), (17, 17))                          # the deck: the floor's top row
         mx, mz = x.x0 + 3, x.z0 + 2
@@ -4689,7 +4691,7 @@ class Step84DeckOnTheFloorUnderTheRoof(unittest.TestCase):
 
 class Step85TowerInRows(unittest.TestCase):
     def test_the_towers_walls_in_rows_from_their_foot(self):
-        b = compile_file(os.path.join(STEPS, 'step85_tower_in_rows.mason'))
+        b = compile_file(os.path.join(STEPS, 'step85_tower_in_rows.mason.yaml'))
         t, w = b.tower, b.world
         self.assertEqual((t.tall, t.storeys), (13, 3))                           # the third storey cut off
         for k in t.boxes:
@@ -4717,7 +4719,7 @@ class Step85TowerInRows(unittest.TestCase):
 
 class Step86BandAtEveryFloor(unittest.TestCase):
     def test_a_band_at_each_floor_and_the_floor_under_the_roof(self):
-        b = compile_file(os.path.join(STEPS, 'step86_band_at_every_floor.mason'))
+        b = compile_file(os.path.join(STEPS, 'step86_band_at_every_floor.mason.yaml'))
         x, w = b.box, b.world
         self.assertEqual((x.band, x.band_at, x.band_every, x.band_high), ('polished_diorite', 'at', True, 0))
         for y in (4, 5, 10, 11, 16, 17):
@@ -4743,7 +4745,7 @@ class Step86BandAtEveryFloor(unittest.TestCase):
 
 class RefinementAfterStep86(unittest.TestCase):
     def test_one_high_and_round_the_towers(self):
-        b = compile_file(os.path.join(STEPS, 'step86b_band_one_high_round_the_towers.mason'))
+        b = compile_file(os.path.join(STEPS, 'step86b_band_one_high_round_the_towers.mason.yaml'))
         x, w, t = b.box, b.world, b.tower
         self.assertEqual(x.band_high, 1)
         for y in (4, 10, 16):
@@ -4756,7 +4758,7 @@ class RefinementAfterStep86(unittest.TestCase):
 
 class Step87PorchInTheMiddle(unittest.TestCase):
     def test_a_porch_3_wide_at_the_door(self):
-        b = compile_file(os.path.join(STEPS, 'step87_porch_in_the_middle.mason'))
+        b = compile_file(os.path.join(STEPS, 'step87_porch_in_the_middle.mason.yaml'))
         p, x, w = b.patio, b.box, b.world
         door_x = min(c[0] for c in b.door.cells)
         self.assertEqual((p.wide, p.x0, p.x1), (3, door_x - 1, door_x + 1))
@@ -4780,7 +4782,7 @@ class Step87PorchInTheMiddle(unittest.TestCase):
 
 class RefinementAfterStep87(unittest.TestCase):
     def test_a_portico_flat_on_columns_two_storeys_tall(self):
-        b = compile_file(os.path.join(STEPS, 'step87b_portico.mason'))
+        b = compile_file(os.path.join(STEPS, 'step87b_portico.mason.yaml'))
         p, x, w = b.patio, b.box, b.world
         self.assertTrue(p.flat and p.tall == 2)
         self.assertEqual(p.roof_y, (x.storey_base(2) - 1, x.storey_base(2)))   # level with the floor over storey 2
@@ -4804,7 +4806,7 @@ class RefinementAfterStep87(unittest.TestCase):
 
 class Step88RoundPlan(unittest.TestCase):
     def test_a_round_tower_9_wide(self):
-        b = compile_file(os.path.join(STEPS, 'step88_round_plan.mason'))
+        b = compile_file(os.path.join(STEPS, 'step88_round_plan.mason.yaml'))
         x, w = b.box, b.world
         self.assertEqual(x.shape, 'round')
         row = lambda z, y: [xx - x.x0 for xx in range(x.x0, x.x1 + 1) if w.get(xx, y, z)]
@@ -4826,7 +4828,7 @@ class Step88RoundPlan(unittest.TestCase):
         self.assertEqual(b.roof.ridge_y, a.roof.ridge_y - 1)
 
     def test_the_cone_rings_follow_the_plan(self):
-        b = compile_file(os.path.join(STEPS, 'step88_round_plan.mason'))
+        b = compile_file(os.path.join(STEPS, 'step88_round_plan.mason.yaml'))
         x, w = b.box, b.world
         self.assertEqual(w.get(x.x0 - 1, 10, x.z0 + 4).name, 'deepslate_tile_stairs')   # the eave, a block out
         self.assertIsNone(w.get(x.x0 - 1, 10, x.z0))
@@ -4866,7 +4868,7 @@ class Step88RoundPlan(unittest.TestCase):
 
 class RefinementAfterStep88(unittest.TestCase):
     def test_an_octagon_set_back_with_a_crenellated_parapet(self):
-        b = compile_file(os.path.join(STEPS, 'step88b_octagon_set_back.mason'))
+        b = compile_file(os.path.join(STEPS, 'step88b_octagon_set_back.mason.yaml'))
         x, w = b.box, b.world
         lo, up = x.storey_box(1), x.storey_box(2)
         self.assertEqual((up.width, up.shape), (9, 'octagon'))
@@ -4883,7 +4885,7 @@ class RefinementAfterStep88(unittest.TestCase):
 
 class Step89WindingStairs(unittest.TestCase):
     def test_round_and_round_inside_the_wall(self):
-        b = compile_file(os.path.join(STEPS, 'step89_winding_stairs.mason'))
+        b = compile_file(os.path.join(STEPS, 'step89_winding_stairs.mason.yaml'))
         x, st, w = b.box, b.stairs, b.world
         self.assertTrue(st.winding)
         self.assertEqual(st.way, 'winding round the walls')
@@ -4900,7 +4902,7 @@ class Step89WindingStairs(unittest.TestCase):
                 self.assertFalse(got and got.name == 'spruce_planks', (cx, cy, cz, yy))
 
     def test_a_flat_landing_where_it_turns(self):
-        b = compile_file(os.path.join(STEPS, 'step89_winding_stairs.mason'))
+        b = compile_file(os.path.join(STEPS, 'step89_winding_stairs.mason.yaml'))
         names = [b.world.get(*c).name for c in b.stairs.cells if c[1] >= b.box.base]
         self.assertIn('stone_bricks', names)
         self.assertEqual((names.count('stone_brick_stairs'), names.count('stone_bricks')), (8, 8))   # 4 up to each floor, landings on the slants
@@ -4918,7 +4920,7 @@ class Step89WindingStairs(unittest.TestCase):
 
 class RefinementAfterStep89(unittest.TestCase):
     def test_round_a_newel(self):
-        b = compile_file(os.path.join(STEPS, 'step89b_round_a_newel.mason'))
+        b = compile_file(os.path.join(STEPS, 'step89b_round_a_newel.mason.yaml'))
         x, st, w = b.box, b.stairs, b.world
         self.assertTrue(st.newel)
         cx, cz = st.newel_at
@@ -4938,7 +4940,7 @@ class RefinementAfterStep89(unittest.TestCase):
 
 class Step90TopStoreyOfItsOwn(unittest.TestCase):
     def test_the_top_storey_6_tall(self):
-        b = compile_file(os.path.join(STEPS, 'step90_top_storey_of_its_own.mason'))
+        b = compile_file(os.path.join(STEPS, 'step90_top_storey_of_its_own.mason.yaml'))
         x, w = b.box, b.world
         self.assertEqual((x.height, x.last), (4, 6))
         self.assertEqual([x.height_of(i) for i in range(3)], [4, 4, 6])
@@ -4959,7 +4961,7 @@ class Step90TopStoreyOfItsOwn(unittest.TestCase):
 class RefinementAfterStep90(unittest.TestCase):
     """Winding stairs up to the roof, through a storey set back."""
     def test_up_through_the_deck(self):
-        b = compile_file(os.path.join(STEPS, 'step90b_stairs_up_to_the_roof.mason'))
+        b = compile_file(os.path.join(STEPS, 'step90b_stairs_up_to_the_roof.mason.yaml'))
         x, s, w = b.box, b.stairs, b.world
         self.assertTrue(s.to_roof and s.newel)
         self.assertEqual(max(y for _, y, _ in s.cells), x.top - 1)          # a stair under the deck's row
@@ -4988,7 +4990,7 @@ class RefinementAfterStep90(unittest.TestCase):
 class Step91WallRun(unittest.TestCase):
     """A building that is a wall: solid, a walk on top, towers at its ends."""
     def test_a_solid_wall_with_a_walk(self):
-        b = compile_file(os.path.join(STEPS, 'step91_wall_run.mason'))
+        b = compile_file(os.path.join(STEPS, 'step91_wall_run.mason.yaml'))
         x, w, r = b.box, b.world, b.run
         self.assertEqual((r.width, r.depth, r.height, r.thick, r.ring), (24, 4, 6, 4, False))
         self.assertIsNone(b.roof)
@@ -5003,7 +5005,7 @@ class Step91WallRun(unittest.TestCase):
         self.assertTrue(any(merlons) and not all(merlons))
 
     def test_towers_at_both_ends(self):
-        b = compile_file(os.path.join(STEPS, 'step91_wall_run.mason'))
+        b = compile_file(os.path.join(STEPS, 'step91_wall_run.mason.yaml'))
         x, w = b.box, b.world
         (left, t), (right, _) = b.towers
         self.assertEqual((left.x0, left.z0, left.width, left.depth), (x.x0, x.z0 - 1, 5, 5))
@@ -5041,7 +5043,7 @@ class Step91WallRun(unittest.TestCase):
 class RefinementAfterStep91(unittest.TestCase):
     """The wall round a square, towers at its corners and in its sides' middles."""
     def test_a_ring_round_a_yard(self):
-        b = compile_file(os.path.join(STEPS, 'step91b_round_a_square.mason'))
+        b = compile_file(os.path.join(STEPS, 'step91b_round_a_square.mason.yaml'))
         x, w, r = b.box, b.world, b.run
         self.assertTrue(r.ring)
         self.assertIsNotNone(w.get(x.x0 + 12, 3, x.z0 + 3))                 # the wall, 4 thick
@@ -5051,7 +5053,7 @@ class RefinementAfterStep91(unittest.TestCase):
         self.assertEqual(w.get(x.x0 + 12, 6, x.z1 - 3).name, 'stone_brick_wall')   # its rail inside
 
     def test_corner_and_side_towers(self):
-        b = compile_file(os.path.join(STEPS, 'step91b_round_a_square.mason'))
+        b = compile_file(os.path.join(STEPS, 'step91b_round_a_square.mason.yaml'))
         x = b.box
         boxes = [(t.x0, t.z0, t.width, t.depth) for t, _ in b.towers]
         self.assertEqual(len(boxes), 6)
@@ -5064,7 +5066,7 @@ class RefinementAfterStep91(unittest.TestCase):
 class Step92GatePassage(unittest.TestCase):
     """A way through a wall run, arched, with a portcullis."""
     def test_through_the_wall(self):
-        b = compile_file(os.path.join(STEPS, 'step92_gate_passage.mason'))
+        b = compile_file(os.path.join(STEPS, 'step92_gate_passage.mason.yaml'))
         x, w, p = b.box, b.world, b.passage
         xs = sorted({c[0] for c in p.cells})
         self.assertEqual(xs, [x.x0 + 10, x.x0 + 11, x.x0 + 12, x.x0 + 13])   # in the middle, 4 wide
@@ -5093,7 +5095,7 @@ class Step92GatePassage(unittest.TestCase):
 class RefinementAfterStep92(unittest.TestCase):
     """A passage through a box: its front and back walls opened, the gate hall between."""
     def test_through_a_box(self):
-        b = compile_file(os.path.join(STEPS, 'step92b_through_a_box.mason'))
+        b = compile_file(os.path.join(STEPS, 'step92b_through_a_box.mason.yaml'))
         x, w, p = b.box, b.world, b.passage
         xs = sorted({c[0] for c in p.cells})
         self.assertEqual(xs, list(range(x.x0 + 4, x.x0 + 8)))
@@ -5107,11 +5109,17 @@ class RefinementAfterStep92(unittest.TestCase):
         b = compile_text('site: 2x2 chunks\nwall run: 20 wide, 20 deep, 3 thick, 5 tall\npassage: 2 wide, 3 tall, left\n')
         self.assertEqual({c[0] for c in b.passage.cells}, {b.box.x0, b.box.x0 + 1, b.box.x0 + 2})
 
+    def test_front_torches_go_on_the_field_face_of_any_side(self):
+        b = compile_text('site: 2x2 chunks\nwall run: 20 wide, 20 deep, 3 thick, 5 tall\n'
+                         'passage: 2 wide, 3 tall, right, torches either side in front\n')
+        torches = [p for p, blk in b.world.items() if blk.name == 'torch']
+        self.assertEqual({x for x, y, z in torches}, {b.box.x1 + 1})          # outside the right wall
+
 
 class Step93Buttresses(unittest.TestCase):
     """Stepped buttresses along a wall run's field face."""
     def test_along_the_field_face(self):
-        b = compile_file(os.path.join(STEPS, 'step93_buttresses.mason'))
+        b = compile_file(os.path.join(STEPS, 'step93_buttresses.mason.yaml'))
         x, w = b.box, b.world
         self.assertEqual((x.buttresses, x.buttress_every), ('stone_bricks', 6))
         bx = x.x0 + 6
@@ -5135,7 +5143,7 @@ class Step93Buttresses(unittest.TestCase):
 class RefinementAfterStep93(unittest.TestCase):
     """Buttresses along a box's walls, where the wall is whole."""
     def test_on_a_box(self):
-        b = compile_file(os.path.join(STEPS, 'step93b_buttresses_on_a_box.mason'))
+        b = compile_file(os.path.join(STEPS, 'step93b_buttresses_on_a_box.mason.yaml'))
         x, w = b.box, b.world
         self.assertEqual(w.get(x.x0 + 3, 2, x.z0 - 1).name, 'stone_bricks')   # beside the door
         self.assertEqual(w.get(x.x0 + 3, x.top - 1, x.z0 - 1).name, 'stone_brick_stairs')
@@ -5149,7 +5157,7 @@ class RefinementAfterStep93(unittest.TestCase):
 class Step94BatteredFoot(unittest.TestCase):
     """A battered foot a block out round a box's walls."""
     def test_round_the_box(self):
-        b = compile_file(os.path.join(STEPS, 'step94_battered_foot.mason'))
+        b = compile_file(os.path.join(STEPS, 'step94_battered_foot.mason.yaml'))
         x, w = b.box, b.world
         self.assertEqual(x.batter, 2)
         self.assertEqual(w.get(x.x0, 0, x.z0 - 1).name, 'cobblestone')      # a full row
@@ -5182,7 +5190,7 @@ class Step94BatteredFoot(unittest.TestCase):
 class RefinementAfterStep94(unittest.TestCase):
     """A battered field face, clear of the towers and the passage, and towers ringed by a stair."""
     def test_field_face_and_towers(self):
-        b = compile_file(os.path.join(STEPS, 'step94b_battered_wall_and_towers.mason'))
+        b = compile_file(os.path.join(STEPS, 'step94b_battered_wall_and_towers.mason.yaml'))
         x, w = b.box, b.world
         (left, tw), (right, _) = b.towers
         self.assertEqual(tw.batter, 1)
@@ -5201,7 +5209,7 @@ class RefinementAfterStep94(unittest.TestCase):
 class Step95Bridge(unittest.TestCase):
     """A bridge: a deck on a solid body with arches through it."""
     def test_on_arches(self):
-        b = compile_file(os.path.join(STEPS, 'step95_bridge_on_arches.mason'))
+        b = compile_file(os.path.join(STEPS, 'step95_bridge_on_arches.mason.yaml'))
         x, w, a = b.box, b.world, b.arches
         self.assertEqual((x.width, x.depth, x.height), (41, 5, 7))
         self.assertEqual(a.spans, [(x.x0 + 4, x.x0 + 12), (x.x0 + 16, x.x0 + 24), (x.x0 + 28, x.x0 + 36)])
@@ -5236,7 +5244,7 @@ class Step95Bridge(unittest.TestCase):
 class RefinementAfterStep95(unittest.TestCase):
     """A covered bridge: piers, and a building open on posts standing on the deck."""
     def test_on_piers_covered(self):
-        b = compile_file(os.path.join(STEPS, 'step95b_covered_bridge_on_piers.mason'))
+        b = compile_file(os.path.join(STEPS, 'step95b_covered_bridge_on_piers.mason.yaml'))
         x, w, p = b.box, b.world, b.piers
         self.assertEqual(p.spans, [(x.x0 + 10, x.x0 + 12), (x.x0 + 20, x.x0 + 22)])   # bays of 7, ends 3
         self.assertEqual(p.ends, [(x.x0, x.x0 + 2), (x.x1 - 2, x.x1)])
@@ -5259,7 +5267,7 @@ class RefinementAfterStep95(unittest.TestCase):
 class Step96CropPlots(unittest.TestCase):
     """A yard on its own, with crop plots in pairs round water."""
     def test_the_strip(self):
-        b = compile_file(os.path.join(STEPS, 'step96_crop_plots.mason'))
+        b = compile_file(os.path.join(STEPS, 'step96_crop_plots.mason.yaml'))
         w, p = b.world, b.plots
         self.assertEqual(len(p.cells), 8)
         self.assertEqual(sorted({x for x, _ in p.water}), [5, 10, 16, 21])          # a channel in each pair
@@ -5290,7 +5298,7 @@ class Step96CropPlots(unittest.TestCase):
 class RefinementAfterStep96(unittest.TestCase):
     """Fenced pens one behind the other, and paths, in a yard."""
     def test_pens(self):
-        b = compile_file(os.path.join(STEPS, 'step96b_pens.mason'))
+        b = compile_file(os.path.join(STEPS, 'step96b_pens.mason.yaml'))
         w, pe = b.world, b.pens
         self.assertEqual(pe.boxes, [(5, 11, 6, 9), (5, 11, 11, 15), (5, 11, 17, 22)])   # sharing a fence row
         self.assertEqual(pe.gate_cells, [(4, 6), (4, 11), (4, 17)])
@@ -5305,7 +5313,7 @@ class RefinementAfterStep96(unittest.TestCase):
 class Step97Paths(unittest.TestCase):
     """Straight paths with edge rows and lantern posts."""
     def test_crossing(self):
-        b = compile_file(os.path.join(STEPS, 'step97_paths.mason'))
+        b = compile_file(os.path.join(STEPS, 'step97_paths.mason.yaml'))
         w, pa = b.world, b.paths
         self.assertEqual(w.get(5, -1, 16).name, 'polished_andesite')                # the walk
         self.assertEqual(w.get(5, -1, 14).name, 'stone_bricks')                     # an edge row
@@ -5326,7 +5334,7 @@ class Step97Paths(unittest.TestCase):
 class Step98SetBackBySide(unittest.TestCase):
     """Tiers set back by side, each storey its own height."""
     def test_tiers(self):
-        b = compile_file(os.path.join(STEPS, 'step98_set_back_by_side.mason'))
+        b = compile_file(os.path.join(STEPS, 'step98_set_back_by_side.mason.yaml'))
         x = b.box
         self.assertEqual(x.heights, (5, 4, 4))
         self.assertEqual(x.setback_sides, {'left': (4, 3), 'right': (4, 3), 'front': (1,)})
@@ -5351,7 +5359,7 @@ class Step98SetBackBySide(unittest.TestCase):
 class RefinementAfterStep98(unittest.TestCase):
     """Outside stairs up the sides of a tier, from terrace to terrace."""
     def test_outside(self):
-        b = compile_file(os.path.join(STEPS, 'step98b_outside_stairs.mason'))
+        b = compile_file(os.path.join(STEPS, 'step98b_outside_stairs.mason.yaml'))
         x, w, st = b.box, b.world, b.stairs
         self.assertEqual(st.outside, ('left', 'right'))
         up = x.storey_box(1)
@@ -5379,7 +5387,7 @@ class RefinementAfterStep98(unittest.TestCase):
 class Step99TowersOutBySide(unittest.TestCase):
     """Towers standing out of each wall by its own amount."""
     def test_towers(self):
-        b = compile_file(os.path.join(STEPS, 'step99_towers_out_by_side.mason'))
+        b = compile_file(os.path.join(STEPS, 'step99_towers_out_by_side.mason.yaml'))
         x, t = b.box, b.tower
         self.assertEqual(t.out_at, {'front': 2})
         fl = next(tb for tb in t.boxes if tb.x0 < x.x0 and tb.z0 < x.z0)
@@ -5407,7 +5415,7 @@ class Step99TowersOutBySide(unittest.TestCase):
 class RefinementAfterStep99(unittest.TestCase):
     """A colonnade of six columns, and an attic set back at the sides."""
     def test_colonnade_and_attic(self):
-        b = compile_file(os.path.join(STEPS, 'step99b_colonnade_and_attic.mason'))
+        b = compile_file(os.path.join(STEPS, 'step99b_colonnade_and_attic.mason.yaml'))
         x, p, w = b.box, b.patio, b.world
         self.assertEqual([c for c, _ in p.posts], [8, 11, 14, 17, 20, 23])           # even, the door's opening between
         self.assertEqual(w.get(14, 0, p.z0).name, 'polished_diorite')
@@ -5426,7 +5434,7 @@ class RefinementAfterStep99(unittest.TestCase):
 class Step100PathBendsAndClimbs(unittest.TestCase):
     """A path laid leg by leg: a 45 degree bend, a climb and a descent."""
     def test_route(self):
-        b = compile_file(os.path.join(STEPS, 'step100_path_bends_and_climbs.mason'))
+        b = compile_file(os.path.join(STEPS, 'step100_path_bends_and_climbs.mason.yaml'))
         pa, w = b.paths, b.world
         r = pa.routes[0]
         self.assertEqual([leg[0] for leg in r.legs][:2], ['right', 'front right'])
@@ -5454,7 +5462,7 @@ class Step100PathBendsAndClimbs(unittest.TestCase):
 class RefinementAfterStep100(unittest.TestCase):
     """A flight of stairs where a path climbs a block a block, and paths that meet."""
     def test_stairs_and_junctions(self):
-        b = compile_file(os.path.join(STEPS, 'step100b_path_stairs_and_junctions.mason'))
+        b = compile_file(os.path.join(STEPS, 'step100b_path_stairs_and_junctions.mason.yaml'))
         pa, w = b.paths, b.world
         self.assertEqual(w.get(20, 0, 21).name, 'polished_andesite_stairs')               # the first tread
         self.assertEqual(w.get(20, 0, 21).props['facing'], '+z')
@@ -5470,7 +5478,7 @@ class RefinementAfterStep100(unittest.TestCase):
 class Step101Fountain(unittest.TestCase):
     """A fountain in a paved yard."""
     def test_fountain(self):
-        b = compile_file(os.path.join(STEPS, 'step101_fountain.mason'))
+        b = compile_file(os.path.join(STEPS, 'step101_fountain.mason.yaml'))
         f, w = b.yard_things[0], b.world
         self.assertEqual(len(f.water), 9)                                               # 3 x 3 inside the rim
         self.assertEqual((w.get(6, 0, 6).name, w.get(6, 1, 6).name), ('stone_bricks', 'polished_diorite_slab'))
@@ -5492,7 +5500,7 @@ class Step101Fountain(unittest.TestCase):
 class RefinementAfterStep101(unittest.TestCase):
     """Yard stores and lantern posts, each line said more than once if need be."""
     def test_stores_and_posts(self):
-        b = compile_file(os.path.join(STEPS, 'step101b_stores_and_lantern_posts.mason'))
+        b = compile_file(os.path.join(STEPS, 'step101b_stores_and_lantern_posts.mason.yaml'))
         w = b.world
         first, second = [t for t in b.yard_things if hasattr(t, 'blocks')]
         self.assertEqual((w.get(2, 0, 11).name, w.get(3, 0, 11).name), ('barrel', 'hay_block'))   # in turn
@@ -5514,13 +5522,13 @@ class StepLabels(unittest.TestCase):
     """The pictures label the site, the box and what each step adds."""
     def test_a_step_labels_only_its_new_lines(self):
         from blockrender.mason import labels as ms
-        path = os.path.join(STEPS, 'step32_front_gable.mason')
+        path = os.path.join(STEPS, 'step32_front_gable.mason.yaml')
         b = compile_file(path)
         parent = compile_file(ms.parent_of(path))
         self.assertEqual(ms.new_lines(b, parent), {'roof'})
         words = {ms.label_word(b, lb) for lb in ms.only_new(b, ms.labels(b, 'iso'), {'roof'})}
         self.assertEqual(words - {''}, {'site', 'box', 'roof'})   # '': the roof's fact, split under it
-        first = os.path.join(STEPS, 'step01_box.mason')
+        first = os.path.join(STEPS, 'step01_box.mason.yaml')
         self.assertIsNone(ms.parent_of(first))
         self.assertEqual(ms.new_lines(compile_file(first)), {'site', 'box', 'walls'})
 
@@ -5549,8 +5557,8 @@ class StepLabels(unittest.TestCase):
         from blockrender import iso, ortho
         ms = self.steps()
         cases = [(os.path.join(HERE, 'fixtures', 'mason', 'addition_back_windows.mason'), 'addition'),
-                 (os.path.join(STEPS, 'step66_fence_to_the_shed.mason'), 'shed'),
-                 (os.path.join(STEPS, 'step62b_shared_wall.mason'), 'smokehouse')]
+                 (os.path.join(STEPS, 'step66_fence_to_the_shed.mason.yaml'), 'shed'),
+                 (os.path.join(STEPS, 'step62b_shared_wall.mason.yaml'), 'smokehouse')]
         for path, title in cases:
             b = compile_file(path)
             o, cells = b.others[title], ms.occluders(b, b.others[title])

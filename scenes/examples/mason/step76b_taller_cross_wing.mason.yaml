@@ -1,0 +1,15 @@
+# Step 76b: the step 76 hall with its cross wing 7 wide and taller than
+# the hall ('wing: back, 7 wide, 4 deep, 7 tall'): the wing's walls go up
+# through the hall's roof, and its front gable rises out of the hall's
+# back slope, as the Nether portal hall's bay.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 9, deep: 6, tall: 4}
+    wing: {wall: back, wide: 7, deep: 4, tall: 7}
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}

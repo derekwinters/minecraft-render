@@ -1,13 +1,15 @@
 // The live Mason editor's Web Worker (docs/mason/editor.md): Python under
 // Pyodide, off the page's thread, so typing never waits for it.
 //
-// Messages in (each with an id, answered with the same id):
+// Messages in (each with an id, answered with the same id); `text` is always
+// a building in Mason's YAML form:
 //   {type: 'init', pyodide, bundle, looks, atlas}   load Pyodide and the bundle
-//   {type: 'build', text, form, file, theme, title, themeText}
+//   {type: 'build', text, file, theme, title, themeText}
 //                                                     check, compile, viewer data;
 //                                                     themeText: the theme edited (or null)
-//   {type: 'convert', text, form}                     Mason lines <-> YAML form
-//   {type: 'render', text, form, file, theme, title, themeText}
+//   {type: 'mapping', word, text}                    a word's Mason line as a YAML
+//                                                     mapping on one line ('' if not)
+//   {type: 'render', text, file, theme, title, themeText}
 //                                                     the house-style PNG (loads
 //                                                     numpy and Pillow first time)
 // Messages out: {id, ok: true, ...result} or {id, ok: false, error}.
@@ -54,11 +56,11 @@ self.onmessage = async (e) => {
     await booting;
     if (m.type === 'build') {
       const t0 = performance.now();
-      const out = JSON.parse(live.build(m.text, m.form, m.file || '', m.theme || '', m.title || 'building', m.themeText ?? undefined));
+      const out = JSON.parse(live.build(m.text, m.file || '', m.theme || '', m.title || 'building', m.themeText ?? undefined));
       out.ms.worker = Math.round(performance.now() - t0);
       self.postMessage({ id: m.id, ok: true, ...out });
-    } else if (m.type === 'convert') {
-      self.postMessage({ id: m.id, ok: true, ...JSON.parse(live.convert(m.text, m.form)) });
+    } else if (m.type === 'mapping') {
+      self.postMessage({ id: m.id, ok: true, text: live.as_mapping(m.word, m.text) });
     } else if (m.type === 'render') {
       const t0 = performance.now();
       try {
@@ -70,7 +72,7 @@ self.onmessage = async (e) => {
                         (why ? ' (' + why.pop() + ')' : '') + '.');
       }
       const tLoad = performance.now();
-      const res = live.render_png(m.text, m.form, m.file || '', m.theme || '', m.title || 'building', m.themeText ?? undefined);
+      const res = live.render_png(m.text, m.file || '', m.theme || '', m.title || 'building', m.themeText ?? undefined);
       const png = res.toJs();
       res.destroy();
       self.postMessage({ id: m.id, ok: true, png, ms: { load: Math.round(tLoad - t0), render: Math.round(performance.now() - tLoad) } },

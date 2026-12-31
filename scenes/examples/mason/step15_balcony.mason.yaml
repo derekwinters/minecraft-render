@@ -1,0 +1,18 @@
+# Step 15: the step 10 house with an oak balcony: the upper floor carried
+# out over the patio, a fence round its edge, and a door onto it.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall per storey: 4}
+    storeys: 2
+    stairs: oak
+    raised: 1 block on cobblestone
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    patio: {wall: front, deep: 3, block: oak}
+    balcony: {wall: front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}
+    chimney: {where: back right, block: bricks}

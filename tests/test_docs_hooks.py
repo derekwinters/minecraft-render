@@ -97,3 +97,21 @@ class TestLiveEditorBase(unittest.TestCase):
         p = types.SimpleNamespace(file=types.SimpleNamespace(src_uri='mason/editor.md'), url='mason/editor/')
         out = hooks.on_page_markdown('<script src="LIVE_BASE/boot.js"></script>', p, {}, Files([]))
         self.assertEqual(out, '<script src="../live/boot.js"></script>')
+
+
+@unittest.skipUnless(HAVE_MKDOCS, 'needs the docs toolchain (docs/requirements.txt)')
+class TestLiveEditorViewport(unittest.TestCase):
+    """The live editor's page asks for an on-screen keyboard to resize the page."""
+    HTML = '<head><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
+
+    def test_editor_page(self):
+        out = load_hooks().on_post_page(self.HTML, page('mason/editor.md'), {})
+        self.assertIn('content="width=device-width,initial-scale=1,interactive-widget=resizes-content"', out)
+
+    def test_only_once(self):
+        hooks = load_hooks()
+        once = hooks.on_post_page(self.HTML, page('mason/editor.md'), {})
+        self.assertEqual(hooks.on_post_page(once, page('mason/editor.md'), {}), once)
+
+    def test_other_pages_untouched(self):
+        self.assertEqual(load_hooks().on_post_page(self.HTML, page('mason/index.md'), {}), self.HTML)

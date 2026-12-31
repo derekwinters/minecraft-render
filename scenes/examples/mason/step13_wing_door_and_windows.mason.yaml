@@ -1,0 +1,14 @@
+# Step 13: the step 12 house with doors and windows: a door in the front
+# of the house and another in the front of the wing, and two windows in
+# every outside wall, the wing's too.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 7, deep: 5, tall: 4}
+    wing: {wall: right, wide: 5, deep: 3}
+    walls: stone bricks
+    corners: oak logs
+    doors: {wall: front and wing front, block: oak}
+    windows: {per wall: 2, block: glass panes}
+    roof: {style: gable, block: oak}

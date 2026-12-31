@@ -9,6 +9,9 @@ species. Every walking surface is dirt path, the paths between the plots are
 The light sits on the fence line (lanterns on the fence posts) plus a few
 shroomlights set flush into the grove floors, so nothing stands about between
 the trees. Mini gate form B carries ward 1's lane through the shared wall.
+**Its spot is now taken:** Färgargården, the dye ward (`../ward_dye/`), stands
+west of ward 1 on chunks 162..164, -14..-11, sharing that same west curtain
+(USER, Dec 2026). This plan is kept as drawn; ward 2's new place is open.
 Everything here is a **proposal**. Ward 1's ward file (`scenes/greymantle/wards/v10_ward.json`, kept with the style's data) and its renders
 are not changed.
 

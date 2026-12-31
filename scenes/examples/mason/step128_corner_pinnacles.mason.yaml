@@ -1,0 +1,16 @@
+# Step 128: corner pinnacles ('roof: flat, oak, parapet, crenellated,
+# corner pinnacles of polished diorite with lanterns'): the step 59 house,
+# each corner of its parapets, the terraces' and the roof's, carried a row
+# over the merlons, a block of polished diorite on it and a lantern on
+# that, as the greymantle ward keep's walks.
+site: 1x1 chunks
+
+buildings:
+  - name: house
+    box: {wide: 11, deep: 11, tall: 4}
+    storeys: {count: 3, set back: 2 every storey}
+    walls: stone bricks
+    corners: oak logs
+    door: {wall: front, block: oak}
+    windows: {per wall: 1, block: glass panes}
+    roof: flat, oak, parapet, crenellated, corner pinnacles of polished diorite with lanterns

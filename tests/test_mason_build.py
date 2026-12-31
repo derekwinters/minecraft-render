@@ -20,10 +20,11 @@ from blockrender.mason import labels as T                                 # noqa
 from blockrender.mason.cli import build                                   # noqa: E402
 from blockrender.mason.load import LOADERS, load, settings, sources       # noqa: E402
 from blockrender.mason.pictures import plan, select                       # noqa: E402
+from blockrender.mason.to_mason import WRITTEN as WRITTEN_MASON, to_mason  # noqa: E402
 
 STEPS = os.path.join(REPO, 'scenes', 'examples', 'mason')
 GREY = os.path.join(REPO, 'scenes', 'greymantle')
-BOX = os.path.join(STEPS, 'step01_box.mason')
+BOX = os.path.join(STEPS, 'step01_box.mason.yaml')
 
 
 def tree_hashes(root):
@@ -120,7 +121,7 @@ class Labels(unittest.TestCase):
         self.assertTrue(any(t.startswith('Bakehouse chimney:') for t in rear))
 
     def test_a_step_labels_its_new_lines(self):
-        path = os.path.join(STEPS, 'step23_cellar.mason')
+        path = os.path.join(STEPS, 'step23_cellar.mason.yaml')
         b = load(path)
         iso = select(plan(b, settings(path)), ['iso'])[0]
         self.assertEqual({lb.text.split(':')[0] for lb in iso.labels}, {'Site', 'Building', 'Cellar'})
@@ -128,9 +129,9 @@ class Labels(unittest.TestCase):
 
 class Settings(unittest.TestCase):
     def test_names_and_titles(self):
-        s = settings(os.path.join(STEPS, 'step11b_shed_roof.mason'))
+        s = settings(os.path.join(STEPS, 'step11b_shed_roof.mason.yaml'))
         self.assertEqual((s.name, s.title, s.views), ('mason_step11b_shed_roof', 'Mason step 11b: shed roof', 'all'))
-        t = settings(os.path.join(STEPS, 'theme01_greymantle.mason'))
+        t = settings(os.path.join(STEPS, 'theme01_greymantle.mason.yaml'))
         self.assertEqual(t.focus, 'theme')
         g = settings(os.path.join(GREY, 'path', 'path.mason.yaml'))
         self.assertEqual((g.name, g.title, g.rulers), ('path_finished', 'Greymantle path, 5 wide', 'in game'))
@@ -165,19 +166,32 @@ class YamlFiles(unittest.TestCase):
     """The build command reads Mason's YAML form (.mason.yaml, .mason.yml) too."""
 
     def test_twins_build_the_same_blocks(self):
+        """A .mason twin, written here from the YAML by to-mason, loads to the same blocks."""
         for base in (os.path.join(STEPS, 'step83_open_to_the_house'),
                      os.path.join(GREY, 'bakery', 'bakery')):
-            with self.subTest(base):
-                a, b = load(base + '.mason'), load(base + '.mason.yaml')
+            with self.subTest(base), tempfile.TemporaryDirectory() as d:
+                lines = os.path.join(d, os.path.basename(base) + '.mason')
+                with open(base + '.mason.yaml', encoding='utf-8') as f, open(lines, 'w', encoding='utf-8') as g:
+                    g.write(to_mason(f.read(), base + '.mason.yaml'))
+                a, b = load(lines), load(base + '.mason.yaml')
                 self.assertEqual(sorted((k, v.name) for k, v in a.world.items()),
                                  sorted((k, v.name) for k, v in b.world.items()))
 
     def test_a_folder_builds_a_twin_once(self):
         found = [os.path.basename(p) for p in sources(STEPS)]
-        self.assertIn('step83_open_to_the_house.mason', found)
-        self.assertNotIn('step83_open_to_the_house.mason.yaml', found)
+        self.assertIn('step83_open_to_the_house.mason.yaml', found)
         self.assertIn('step113_yaml.mason.yaml', found)              # no .mason beside it: built
         self.assertNotIn('mason.toml', found)
+        with open(os.path.join(STEPS, 'step83_open_to_the_house.mason.yaml'), encoding='utf-8') as f:
+            yaml = f.read()
+        written = to_mason(yaml, 'house.mason.yaml')
+        by_hand = '\n'.join(r for r in written.splitlines() if WRITTEN_MASON not in r) + '\n'
+        for mason, built in ((by_hand, 'house.mason'), (written, 'house.mason.yaml')):
+            with self.subTest(built), tempfile.TemporaryDirectory() as d:
+                for name, text in (('house.mason', mason), ('house.mason.yaml', yaml)):
+                    with open(os.path.join(d, name), 'w', encoding='utf-8') as f:
+                        f.write(text)
+                self.assertEqual([os.path.basename(p) for p in sources(d)], [built])   # each building once
 
     def test_names_and_sidecar(self):
         s = settings(os.path.join(STEPS, 'step113_yaml.mason.yaml'))

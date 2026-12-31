@@ -11,6 +11,8 @@ file and every building stay as they are.
 
 - Ward 2 (logging): 3 x 4 plots west of ward 1, behind ward 1's west curtain. One tree
   grove per plot (one species each) and the logging hut in the centre plot.
+  That spot is now taken by Färgargården, the dye ward (162..164, -14..-11; USER, Dec 2026):
+  the notes under both plans say so; ward 2 is not redrawn.
 - Ward 3: 7 x 2 plots behind (south of) wards 2 and 1: the ward keep (2 x 2), the
   apothecary, the watch tower and free plots (the tavern moves to ward 1, on the bank's plot).
 - Ward 4 (farms): 2 x 6 plots east of wards 1 and 3: the animal pens and the food farm
@@ -210,7 +212,8 @@ VARIANTS = {
         # ward name tags: (text, world (X, Z) on a lane seam between two rows of the ward)
         tags=[('WARD 1', (2680, -192)), ('WARD 2', (2616, -192)),
               ('WARD 3', (2616, -144)), ('WARD 4', (2728, -176))],
-        notes=[],
+        notes=['Now taken: Färgargården, the dye ward, stands on ward 2\'s spot west of ward 1 '
+               '(162..164, -14..-11; USER, Dec 2026). Ward 2 is not moved here (its new place is open).'],
     ),
     # core and offshoots (USER): each expansion a little offset or uniquely shaped or placed,
     # no row -14 in ward 4, ward 3 a 4 x 4 ward like 1, wards 2 and 4 offshoots; the exact chunks below are ESTIMATE (this plan). Walls and
@@ -269,7 +272,10 @@ VARIANTS = {
                'offshoots on the west and east; ward 4 skips row -14. Other chunks are open grass '
                'outside the walls.',
                'The food farm module from ward 1 is not moved: it is replaced by one 3 x 2 farm '
-               'field on 169..171, -10..-9, laid out with a custom crop layout.'],
+               'field on 169..171, -10..-9, laid out with a custom crop layout.',
+               'Now taken: Färgargården, the dye ward, stands west of ward 1 on 162..164, -14..-11 (USER, '
+               'Dec 2026), the spot ward 2 had in the first plan; it overlaps this ward 2 on rows -12..-11. '
+               'Ward 2 is not moved here (its new place is open).'],
     ),
 }
 
