@@ -121,9 +121,12 @@ def house(w, x0, z0, wx, wz, y0, h, wall, roof=None, cap=None, window='glass',
           corner=None, flat=None):
     """A hollow box building on floor top y0 (first wall row at y0): wx by wz,
     h rows of wall, windows every other block, then a hip roof of `roof`
-    stairs (with `cap` on the ridge) or a flat top of `flat`. Returns the top y."""
+    stairs (with `cap` on the ridge) or a flat top of `flat`. Inside, it is open
+    from the floor below (top y0) to its ceiling (y0 + h - 1). Returns the top y."""
     x1, z1 = x0 + wx - 1, z0 + wz - 1
     w.hollow(x0, y0, z0, x1, y0 + h - 1, z1, wall)
+    w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y0, z1 - 1)   # no floor of its own: it stands on the floor below,
+                                                      # so a door at y0 opens level with the street
     if corner:
         for x, z in ((x0, z0), (x1, z0), (x0, z1), (x1, z1)):
             w.fill(x, y0, z, x, y0 + h - 1, z, corner)
@@ -207,16 +210,40 @@ def grove(w, cells, y, seed, density=0.06, log='oak_log', leaves='oak_leaves', h
 
 
 # ------------------------------------------------------------------ lines: bridges, legs, chains
-def bridge(w, a, b, ya, yb, width, deck_block, rail=None, arch=0, under=None):
-    """A straight bridge from cell a to cell b (x, z), floor top rising from ya to
-    yb (plus an arch of `arch` blocks at mid-span), `width` blocks wide, rails
-    on its edges. Returns the mid-span point (x, y, z)."""
+MAX_SLOPE = 0.5          # a walkable deck rises at most half a block per block (a slab step; blockrender.walk)
+
+
+def bridge_arch(L, ya, yb, arch):
+    """The arch a deck of length L from floor top ya to yb can take and still rise at most
+    MAX_SLOPE per block: the requested arch, lowered on short spans."""
+    room = MAX_SLOPE * L - abs(yb - ya)
+    assert room >= 0, f'a deck rising {abs(yb - ya)} over {L:.1f} blocks is too steep to walk'
+    return max(0.0, min(arch, 0.95 * room / 4))
+
+
+def bridge_surface(ya, yb, arch, t):
+    """The deck's walking surface (floor top, in blocks) at t in [0, 1] along a bridge, rounded to
+    half blocks: whole numbers on full deck blocks, halves on slabs."""
+    f = ya + (yb - ya) * t + arch * 4 * t * (1 - t)
+    return math.floor(f * 2 + 0.5) / 2
+
+
+def bridge(w, a, b, ya, yb, width, deck_block, rail=None, arch=0, under=None, slab=None):
+    """A straight walkable bridge from cell a to cell b (x, z): its floor top rises from ya to yb
+    (plus an arch at mid-span, lowered where it would be steeper than MAX_SLOPE) in half-block
+    steps, so a player crosses without jumping (blockrender.walk). The walking path is `width`
+    blocks wide and clear; `rail` blocks stand on an edge row of deck either side of it, never on
+    the path. Each cell's deck is a `deck_block` under a whole-block surface, or that block with a
+    bottom `slab` on it under a half; `under` goes one below the deck. Returns the mid-span point
+    (x, y, z) and the arch used."""
     (ax, az), (bx, bz) = a, b
     L = math.hypot(bx - ax, bz - az)
     ux, uz = (bx - ax) / L, (bz - az) / L
+    arch = bridge_arch(L, ya, yb, arch)
     hw = width / 2
-    xs = range(int(min(ax, bx) - hw - 1), int(max(ax, bx) + hw + 2))
-    zs = range(int(min(az, bz) - hw - 1), int(max(az, bz) + hw + 2))
+    reach = hw + (1 if rail else 0)
+    xs = range(int(min(ax, bx) - reach - 1), int(max(ax, bx) + reach + 2))
+    zs = range(int(min(az, bz) - reach - 1), int(max(az, bz) + reach + 2))
     for x in xs:
         for z in zs:
             px, pz = x + 0.5 - (ax + 0.5), z + 0.5 - (az + 0.5)
@@ -224,16 +251,25 @@ def bridge(w, a, b, ya, yb, width, deck_block, rail=None, arch=0, under=None):
             if s < 0 or s > L:
                 continue
             d = abs(px * uz - pz * ux)
-            if d > hw:
+            if d > reach:
                 continue
-            t = s / L
-            fy = int(round(ya + (yb - ya) * t + arch * 4 * t * (1 - t)))
-            w.put(x, fy - 1, z, deck_block)
+            fy = bridge_surface(ya, yb, arch, s / L)
+            base = math.floor(fy)
+            w.put(x, base - 1, z, deck_block)
             if under:
-                w.put(x, fy - 2, z, under)
-            if rail and d > hw - 1:
-                w.put(x, fy, z, rail)
-    return ((ax + bx) / 2 + 0.5, (ya + yb) / 2 + arch + 1, (az + bz) / 2 + 0.5)
+                w.put(x, base - 2, z, under)
+            if d > hw:                                   # the edge row: a rail on the deck
+                w.put(x, base, z, rail)
+                if fy > base:                            # beside a slab: the rail stands as high as on a full deck
+                    w.put(x, base + 1, z, rail)
+                    w.put(x, base, z, deck_block)
+            elif fy > base:
+                w.put(x, base, z, slab or deck_block, **({'half': 'bottom'} if slab else {}))
+            if d <= hw:                                    # a clear path, 3 high: nothing left standing on it
+                clear_from = base + 1 if fy > base else base
+                for y in range(clear_from, clear_from + 3):
+                    w.remove(x, y, z)
+    return ((ax + bx) / 2 + 0.5, bridge_surface(ya, yb, arch, 0.5) + 1, (az + bz) / 2 + 0.5), arch
 
 
 def thick_line(p0, p1, r):
@@ -454,3 +490,64 @@ def rim_toward(a, ra, b, inset=2):
     (ax, az), (bx, bz) = a, b
     d = math.hypot(bx - ax, bz - az)
     return (int(round(ax + (bx - ax) * (ra - inset) / d)), int(round(az + (bz - az) * (ra - inset) / d)))
+
+
+# ------------------------------------------------------------------ stairs between tiers
+SIDES = {'-z': ((1, 0), (0, 1)), '+x': ((0, 1), (-1, 0)), '+z': ((-1, 0), (0, -1)), '-x': ((0, -1), (1, 0))}
+# a side's rotation, as the world (x, z) of the canonical axes: the flight is planned on the -z side,
+# climbing +x; on side '+x' it stands on the +x side, climbing +z, and so on (exact quarter turns)
+
+
+def to_world(cx, cz, side, dx, dz):
+    """The world cell of canonical offset (dx, dz) from centre (cx, cz) on a side."""
+    (ax, az), (bx, bz) = SIDES[side]
+    return cx + dx * ax + dz * bx, cz + dx * az + dz * bz
+
+
+def side_dir(side, d):
+    """The world facing ('+x', '-z'...) of a canonical one on a side."""
+    vx, vz = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}[d]
+    (ax, az), (bx, bz) = SIDES[side]
+    wx, wz = vx * ax + vz * bx, vx * az + vz * bz
+    return {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}[(wx, wz)]
+
+
+def tier_flight(r, nr, rise, widths=(3, 2), landings=(3, 2), walkway=2, approach=2):
+    """Plan a walkable flight of stairs from a tier of radius r up `rise` blocks to the tier of
+    radius nr above it, in canonical offsets from the needle's axis: on the -z side, along the
+    front of the upper terrace wall, climbing +x. The flight is `width` stairs wide (the first of
+    `widths` that fits), one stair per block of rise, from `approach` blocks of lower floor to a
+    landing (the first of `landings` blocks wide that fits) that runs from the flight to the upper floor's rim. Every cell of
+    approach, flight and landing row stays on the lower floor's walkable cells (inside its parapet),
+    and `walkway` rows of them stay free outside the flight along its length, so the floor stays
+    passable 2 wide past it and round to its foot.
+    Returns {'width', 'approach', 'stairs': [(dx, k, dz)], 'landing': [(dx, dz)], 'rim': [(dx, dz)]}
+    or None when it does not fit."""
+    lower = edge_distance(disc(0, 0, r))
+    upper = disc(0, 0, nr)
+    for width, landing in [(wd, ld) for wd in widths for ld in landings]:
+        rows = [-(nr + 1 + j) for j in range(width)]
+        n = rise + approach + landing                # approach, stairs, landing columns
+        a0 = -(n // 2)
+        for shift in sorted(range(-n, n + 1), key=abs):
+            a = a0 + shift
+            cols = range(a, a + n)
+            walk = [rows[-1] - 1 - j for j in range(walkway)]
+            if not all(lower.get((x, z), 0) >= 2 for x in cols for z in rows + walk):
+                continue
+            stairs = [(a + approach + k, k, z) for k in range(rise) for z in rows]
+            land, rim = [], []
+            for x in range(a + approach + rise, a + n):
+                z = rows[0]
+                while (x, z) not in upper:
+                    land.append((x, z))
+                    z += 1
+                    if z > 0:
+                        break
+                rim.append((x, z))
+                land += [(x, zz) for zz in rows[1:]]
+            if not all(lower.get(c, 0) >= 2 or c in upper for c in land):
+                continue
+            return dict(width=width, landing_w=landing, approach=[(x, z) for x in range(a, a + approach) for z in rows], stairs=stairs,
+                        landing=land, rim=rim)
+    return None

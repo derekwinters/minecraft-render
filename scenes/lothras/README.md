@@ -25,6 +25,7 @@ The city's folder holds:
 - **The site** (`mountain/`): the mountain under the city, terrain only,
   built by the city's terrain generator `terrain.py`. See `mountain/README.md`.
 - **The city** (`lothras.py`): the needles, crowns, bridges and stairwells.
+- **The routes** (`routes.py`): the walks through the city that the walkability test checks.
   It uses the builders in `citykit.py` and the lesser-peak helpers in
   `peaktowers.py`.
 
@@ -41,11 +42,12 @@ smaller, on the mountain's three lesser peaks. One builder (`needle_city` in
 |---|---|
 | Needle | 31 across at y 138, 25 at the summit, 23 at the waist (y 196) |
 | Tiers (floor y, across) | houses y 230 (101), market y 243 (75), garden y 255 (53), turrets y 266 (35), keep y 277 (23) |
-| Crown | keep with 6 turrets, spire top y 314 |
+| Crown | keep with 4 turrets on its rim, spire top y 314 |
 | West shoulder crown | 53 across, tiers y 243, 255 and 266, top y 289; joins the market tier as a district |
 | East subpeak crown | 37 across, tiers y 230 and 243, top y 263; joins the lowest ring as a district |
 | South shoulder crown | 41 across, tiers y 230 and 242, top y 261; a short gate bridge to the ring |
-| Bridges | three, at y 230, 243 and 255, on pillars down to the floors below |
+| Bridges | three, at y 230, 243 and 255, on pillars down to the floors below; decks 3 clear blocks wide between parapet rows, rising in half-block steps |
+| Tier stairs | a flight between every pair of tiers of every needle, 3 wide (2 on the small rings), along the front of each terrace wall |
 
 **Joined crowns.** Two crowns join the central rings:
 
@@ -73,19 +75,23 @@ too. The constants at the top of `lothras.py` map each part to a role:
 | Part | Role | Block |
 |---|---|---|
 | House and keep walls | `wall_smooth` | smooth quartz |
-| House corners, bands, terrace stairs, bridge pillars and braces, stairwell column and lining | `trim`, `keystone` (bands) | quartz bricks, chiseled polished blackstone |
+| House corners, bands, landing piers, bridge pillars and braces, stairwell column and lining | `trim`, `keystone` (bands) | quartz bricks, chiseled polished blackstone |
+| Flights between the tiers | `trim_stairs` | smooth quartz stairs |
+| Half steps of the bridge decks | `trim_slab` | smooth quartz slab |
 | Terrace walls under each floor | `trim`, bands every 7 up `wall` | quartz bricks, polished blackstone brick bands |
 | Corbel cones under the crowns | `wall`, `keystone` (bands) | polished blackstone bricks, chiseled polished blackstone |
 | Roofs; tower cones, the keep's spire, roof caps | `roof_stairs`; `roof` | warped stairs; warped planks |
 | Arcades and windows | `glass` as a full block | cyan stained glass |
 | Spire tips | `gold` | gold block |
-| Spiral stairs | `base_stairs` | blackstone stairs |
+| Spiral ramps in the stairwells | `base_slab` | blackstone slab (bottom and top halves) |
 | Doors, stair-house lantern | `door`, `light` | warped door, soul lantern |
+| Lamps in the stairwells, corridors and halls | none (chosen) | sea lantern, set flush into walls, ceilings and floors |
 
 No role names a paving or a wall block, so these are chosen. The floors are a
 checker of calcite and quartz bricks inside a 2-wide ring of polished
 blackstone, which runs under and just inside the parapet; the bridge decks and
-landings are calcite. The parapets are polished blackstone brick wall. The first
+landings are calcite. Calcite has no stairs or slabs in the game, so the slopes
+use the style's smooth quartz stairs and slabs, the nearest light block that has both. The parapets are polished blackstone brick wall. The first
 recolour paved every floor and walled every terrace in blackstone, and from
 above the city read too heavy ("I agree the floors are heavy when that dark",
 USER), so the floors and terraces went light and the black stayed only as edges
@@ -100,22 +106,98 @@ buildable.
 
 - **Ladder:** a 1x1 ladder (facing +x) on the west face of a quartz brick
   column on the needle's axis.
-- **Spiral:** 2-wide blackstone stairs round the column, facing the way up,
-  with 16 steps and 16 blocks of headroom per turn.
-- **Lining:** quartz bricks with chiseled polished blackstone bands, 9 across.
-- **Foot:** a corridor runs in from a warped door on the -z hillside, where
-  the ground is about 3 blocks above the needle's foot.
-- **Top:** the spiral arrives on a half-ring landing in the lowest crown
-  floor, inside a small round stair house with a warped door facing -z.
-- **Slits:** a window slit opens off every fourth step where the needle
+- **Spiral:** a 2-wide ramp of blackstone slabs round the column (1.4 to
+  3.65 blocks from the axis), rising half a block at a time and just under 6
+  blocks a turn, so it is walked without jumping with 5 blocks of headroom.
+  It replaced 2-wide blackstone stairs, 16 to a turn, whose steps on the
+  diagonals could only be reached from the side (not walkable).
+- **Lining:** quartz bricks with chiseled polished blackstone bands, 9 across
+  outside, 7 open inside.
+- **Foot:** a corridor 2 wide and 3 high runs in from a warped double door on
+  the -z hillside, where the ground is about 3 blocks above the needle's foot.
+- **Top:** the spiral arrives at 240 degrees on a landing in the lowest crown
+  floor, just inside a small round stair house with a warped double door
+  facing -z. The floor is open over the spiral's last turn below it, for
+  headroom.
+- **Way out:** the stair house stands in the hall under the next tier, which
+  was walled all round; a gateway 3 wide and 3 high now opens the terrace wall
+  on the -z side, under a band of chiseled polished blackstone.
+- **Slits:** a window slit opens every 4 blocks of rise where the needle
   stands free of the mountain.
 
-| Needle | Foot door y | Crown door y | Steps (turns) |
+| Needle | Foot door y | Crown door y | Rise (turns) |
 |---|---|---|---|
-| Central | 141 | 230 | 88 (5.5) |
-| West shoulder | 103 | 243 | 139 (8.7) |
-| East subpeak | 93 | 230 | 136 (8.5) |
-| South shoulder | 80 | 230 | 149 (9.3) |
+| Central | 141 | 230 | 89 (14.9) |
+| West shoulder | 103 | 243 | 140 (23.9) |
+| East subpeak | 93 | 230 | 137 (22.9) |
+| South shoulder | 80 | 230 | 150 (25.9) |
+
+### Walking
+
+The user walked the city in game: "All the bridges I've looked at weren't
+walkable" (USER). Bridge decks climbed in whole-block steps, their parapet
+blocks stood on the walking path, the tier stairs were bare blocks one up
+each, the peak crowns had no stairs between their tiers, each crown stair
+house opened into a hall walled all round, and the stairwell spirals could
+not be climbed without jumping. Now every route can be walked without
+jumping, on a path at least 2 blocks wide:
+
+- **Bridges:** the deck rises in half-block steps (calcite, with smooth quartz
+  slabs on the halves); the arch is lowered on short spans so it never rises
+  more than half a block per block. The walking path is 3 wide and clear, the
+  polished blackstone brick wall stands on an edge row either side, and the
+  parapets of the floors open where it lands.
+- **Tier stairs:** a flight of smooth quartz stairs, one per block of rise,
+  runs along the front of each terrace wall (on the +x side for the north
+  crown, whose -z side is its bridge's) from a 2-deep approach to a calcite
+  landing that meets the floor above, with quartz brick piers under it. It is
+  3 wide, or 2 where the ring is small (central y 266, west y 255, east y 230),
+  leaves a 2-wide walk outside it and keeps a plaza clear to the parapet.
+- **Walks:** houses and trees keep 2 blocks clear inside every parapet; the
+  turret ring's turrets moved 1 block in against the terrace wall above, and
+  the market turrets 1 block in, so the walk passes them 2 wide. Turrets,
+  chapels and houses give way where a stair or a landing stands: the cherry
+  garden keeps 5 of its 8 chapels (one gave way to the west bridge before,
+  two to its stair) and the turret ring 6 of its 8 turrets.
+- **Check:** `routes.py` lists the routes (bridges, joined districts, tier
+  stairs, stairwells); `tests/test_lothras_walkable.py` walks each with
+  `blockrender.walk` (rises of half a block or a stair, 2 blocks of headroom,
+  2 wide) and checks every route's ends are reached from the central
+  stairwell's top. It also checks every building's door (reached, a floor
+  inside), the light on every enclosed walk, and the corners.
+
+- **Keep terraces:** the keep turrets stood 2 in from the rim, where at the
+  diagonals they touched both the keep and the parapet and cut each keep
+  terrace into closed pockets. They now stand on the rim in the parapet line,
+  on corbels where they overhang (moved up to 20 degrees round it to clear the
+  turret ring's roofs below), and the tiny houses round a keep stand 1 in from
+  the rim, midway between the turrets: a walk 2 wide or more runs round every
+  keep. The central keep keeps 4 turrets (one gave way to its flight, one to
+  the turret ring's roofs) and 2 tiny houses.
+- **Corners:** no flight turns on its stairs (`blockrender.walk.stair_turns`);
+  each climbs straight to a landing. The spiral ramps have no corners: every
+  slab of every turn is passed 2 wide.
+
+### Doors and light
+
+The user, in game: "none of the buildings have doors yet", and of a pitch-dark
+stairwell, "the staircase towers need lighting".
+
+- **Doors:** every building (houses, market houses, chapels, the turret ring's
+  and the market's turrets, keeps, keep turrets, tiny houses, stair houses) has
+  a warped door. Houses stand open on the floor below (no raised floor of their
+  own), so a door opens level with the street. `doors()` puts each door where
+  the walk network reaches its outside and the cell inside is a floor with 2
+  blocks of headroom, on the wall facing away from the needle's axis when it
+  can. No building is solid or without a floor inside; the interiors are empty.
+- **Light:** sea lanterns (light 15) are set flush, off the walking path: 4 to a
+  turn in each stairwell's lining at head height over the ramp, over the well's
+  floor and in the stair house's wall; in the foot corridor's ceiling every 4
+  blocks; and in the floor of the hall round each stair house every 5 blocks.
+  Every place a player stands in a stairwell, a foot corridor, a stair house
+  or its hall has block light 8 or more (`blockrender.light`, Bedrock levels; 8
+  is the least anywhere), so no hostile mob spawns there. House interiors are
+  not lit yet.
 
 The renders place only visible blocks, so the section and the cutaway fill
 the cut rock with dark deepslate. Stairwells and tunnels remove the
@@ -135,7 +217,8 @@ These are city code, not library code.
   - Footprints: `disc`, `perimeter`, `edge_distance`, `rect`.
   - Buildings: `house` with a `hip_roof`, `tower`, `cylinder`, `cone`,
     `grove`, `place_lots`.
-  - Lines: `bridge`, `leg`, `thick_line`.
+  - Lines: `bridge` (walkable decks: `bridge_arch`, `bridge_surface`), `leg`, `thick_line`.
+  - Stairs between tiers: `tier_flight` (plans a flight in a canonical frame), `to_world`, `side_dir`.
   - Rock: `solid_of_revolution` (needles and corbels); `rock_pick` and
     `from_peak` (rock grown out of a peak without overhangs).
   - Clouds and views: `clouds`, `carve`, `front_point` (a label anchor the
