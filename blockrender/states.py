@@ -16,6 +16,7 @@ translated with their documented meaning in shapes.py / world.py:
       stands against)
     wall=<side> (torch, banner,     wall_torch / *_wall_banner / ladder /
       ladder, lever, button)          lever / button facing = away from the wall
+    rail axis x / z                 rail shape east_west / north_south
     hanging sign facing (the side   ceiling hanging sign rotation 0 / 4 / 8 / 12
       the board's face looks to)      (south / west / north / east), not attached
     chest / furnace / beehive       facing = the front side (same)
@@ -42,9 +43,11 @@ HORIZ = ('-z', '+x', '+z', '-x')            # north, east, south, west
 
 # library names that are not Minecraft blocks: mobs / entities (placed by hand)
 ENTITIES = {'cow', 'sheep', 'pig', 'chicken', 'horse', 'black_sheep', 'bee', 'armor_stand',
-            'item_frame', 'copper_golem', 'villager'} | {
+            'item_frame', 'copper_golem', 'villager', 'minecart', 'chest_minecart'} | {
     f'{_c}_sheep' for _c in ('light_gray', 'gray', 'brown', 'red', 'orange', 'yellow', 'lime',
                              'green', 'cyan', 'light_blue', 'blue', 'purple', 'magenta', 'pink')}
+# minecarts: entities standing on a rail, which they draw and export under them (rail=False: none)
+CARTS = {'minecart', 'chest_minecart'}
 # library decor that has no vanilla block
 NOT_VANILLA = {'log_pile', 'chopping_block', 'potion_bottles', 'sulfur_brick_stairs',
                'lime_concrete_stairs', 'purple_concrete_stairs'}
@@ -299,6 +302,10 @@ class Mapper:
         if b is None:
             return None
         name = b.name
+        if name in CARTS and b.get('rail', True):
+            self._miss(name, 'an entity, place it by hand on the rail exported under it')
+            return 'minecraft:rail', {'shape': 'east_west' if b.get('axis', 'z') == 'x' else 'north_south',
+                                      'waterlogged': 'false'}
         if name in ENTITIES:
             return self._miss(name, 'an entity, place it by hand')
         if name in NOT_VANILLA:
@@ -407,6 +414,9 @@ class Mapper:
             p['up'] = 'false'
         elif s == 'ladder':
             p['facing'] = MC_DIR[OPP[wall or '+z']]
+        elif s == 'rail':
+            p['shape'] = 'east_west' if b.get('axis', 'z') == 'x' else 'north_south'
+            p['waterlogged'] = 'false'
         elif s == 'rod':
             p['facing'] = 'up'
         elif s == 'lever':

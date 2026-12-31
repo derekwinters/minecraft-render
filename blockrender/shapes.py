@@ -1275,3 +1275,54 @@ def s_rod(world, pos, b, mat, cam):
 
 SHAPES['rod'] = s_rod
 SHAPES['cocoa'] = s_cocoa
+
+
+def s_rail(world, pos, b, mat, cam):
+    """Rail: a flat sleepers-and-rails panel just above the floor, running
+    along `axis` ('x' or 'z', default 'z'), alpha-tested like a ladder."""
+    o = np.array(pos, float)
+    h = 1 / 16
+    t = mat.texture('all')
+    if b.get('axis', 'z') == 'x':
+        return [Quad(o + (0, h, 0), (0, 0, 1), (1, 0, 0), t, normal='+y', outline=False, two_sided=True)]
+    return [Quad(o + (0, h, 1), (1, 0, 0), (0, 0, -1), t, normal='+y', outline=False, two_sided=True)]
+
+
+# minecart parts (lo, hi, texture key), given for a cart running along z;
+# shared with the 3D viewer (export.hand_boxes). The tub sits on four wheels
+# a little above the rail, open at the top.
+MINECART_PARTS = [((.14, .12, .04), (.86, .2, .96), 'all'),               # floor
+                  ((.14, .12, .04), (.86, .7, .1), 'all'),                # end plates
+                  ((.14, .12, .9), (.86, .7, .96), 'all'),
+                  ((.1, .12, .04), (.16, .7, .96), 'all'),                # side plates
+                  ((.84, .12, .04), (.9, .7, .96), 'all'),
+                  ((.06, 0, .16), (.14, .16, .32), 'wheel'),              # wheels
+                  ((.86, 0, .16), (.94, .16, .32), 'wheel'),
+                  ((.06, 0, .68), (.14, .16, .84), 'wheel'),
+                  ((.86, 0, .68), (.94, .16, .84), 'wheel')]
+MINECART_CHEST = ((.2, .2, .18), (.8, .86, .82))       # a chest minecart's chest, in the tub
+
+
+def s_minecart(world, pos, b, mat, cam):
+    """Minecart on a rail running along `axis` ('x' or 'z', default 'z'): an
+    open iron tub on four wheels. A material with a 'chest' texture (the
+    chest minecart) carries a chest in the tub; load=<block> heaps that
+    block's texture in the tub (a cart of ore, drawn only: the game's carts
+    carry no blocks). It stands on a rail along the same axis, drawn with it
+    (rail=False: on the bare floor)."""
+    from .palette import material
+    facing = '+x' if b.get('axis', 'z') == 'x' else '+z'
+    parts = [(lo, hi, mat.texture(k)) for lo, hi, k in MINECART_PARTS]
+    if 'chest' in mat.tex:
+        lo, hi = MINECART_CHEST
+        parts.append((lo, hi, mat.texture('chest')))
+    elif b.get('load'):
+        parts.append(((.18, .2, .1), (.82, .62, .9), material(b.get('load')).texture('+y')))
+    q = _boxes(world, pos, b, mat, parts, facing)
+    if b.get('rail', True):                            # the rail it stands on (the cell holds the cart)
+        q += s_rail(world, pos, b, material('rail'), cam)
+    return q
+
+
+SHAPES['rail'] = s_rail
+SHAPES['minecart'] = s_minecart
