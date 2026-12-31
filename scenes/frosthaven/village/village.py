@@ -1,5 +1,6 @@
-"""Frosthaven village concept: the longhouse, dwellings and smithy inside a ring
-palisade, its gate facing the water, a jetty with the longship below it.
+"""Frosthaven village concept: the longhouse, dwellings, smithy and enchanting
+house inside a ring palisade, its gate facing the water, a jetty with the
+longship below it.
 
     python -m blockrender scenes/frosthaven/village/village.py
 
@@ -10,7 +11,9 @@ palisade, its gate facing the water, a jetty with the longship below it.
 
 Every building is a Frosthaven module's Mason file, stamped here
 (blockrender/mason/stamp.py): the longhouse, the dwellings (porch and annex
-variants, the western two mirrored), the smithy, the jetty with its longship,
+variants, the western two mirrored), the smithy, the enchanting house (at the
+head of the village behind the longhouse, on the gate's axis, its lot's
+front-right spruce left out), the jetty with its longship,
 and the ring palisade with its gate and watchtower
 (palisade/palisade_ring.mason.yaml). This scene lays them out and dresses the
 open ground between them (paths, the meeting place, trees, stores, the beach)
@@ -35,17 +38,23 @@ DWELLING = {v: os.path.join(STYLE_DIR, 'dwelling', f'dwelling_{v}.mason.yaml') f
 SMITHY = os.path.join(STYLE_DIR, 'smithy', 'smithy.mason.yaml')
 JETTY = os.path.join(STYLE_DIR, 'jetty', 'jetty.mason.yaml')
 RING = os.path.join(STYLE_DIR, 'palisade', 'palisade_ring.mason.yaml')
+ENCHANTING = os.path.join(STYLE_DIR, 'enchanting_house', 'enchanting_house.mason.yaml')
 
 # ---------------------------------------------------------------- layout (all ESTIMATE)
 RING_D = 81                      # ESTIMATE: palisade ring diameter, centred on the longhouse (said in palisade_ring.mason.yaml)
 GATE_W = 4                       # ESTIMATE: as the palisade module (said in palisade_ring.mason.yaml)
 LONGHOUSE_AT = (-14, -5)         # ESTIMATE: left gable x, front wall z (centre line z = 0)
 DWELLINGS = [                    # ESTIMATE: (left gable x, front wall z, variant) of each dwelling
-    (-31, -9, 'porch'),          # west, toward the gate: roof carried out over a porch
-    (21, -9, 'porch'),           # east, toward the gate
+    (-33, -9, 'porch'),          # west, toward the gate: roof carried out over a porch (2 out from the hall's
+                                 #   side lanes, so the porch stands clear of them; -31 before the enchanting house)
+    (23, -9, 'porch'),           # east, toward the gate (21 before)
     (-28, 14, 'annex'),          # north-west, behind the longhouse: a store wing on the far gable
     (16, 14, 'annex'),           # north-east, behind the longhouse
 ]
+ENCHANTING_AT = (-6, 22)         # ESTIMATE: hall's front-left corner (x, front wall z): the head of the village,
+                                 # behind the longhouse on the gate's axis (door at x 0), its back to the woods
+ENCHANTING_DROP = ((23, 29, 2, 8),)   # ESTIMATE: the lot's site cells (x0, x1, z0, z1) left out in the village:
+                                 # its front-right spruce, which would stand in the store-wing dwelling's roof
 SMITHY_AT = (16, -28)            # ESTIMATE: by the gate on the east, downwind of the houses
 TOWER_AT = (-9, -37)             # ESTIMATE: watchtower posts' corner, just inside the gate on the west (said in palisade_ring.mason.yaml)
 GROUND = 45                      # ESTIMATE: grass out to |x|, z <= 45
@@ -95,17 +104,23 @@ def shifted(h, dx, dz):
     return out
 
 
-def place(w, path, x, z, mirror=False):
+STAMPS = []                      # (file name, Stamp) of every module place() stamps, in order
+
+
+def place(w, path, x, z, mirror=False, keep=None):
     """Stamp a Frosthaven module's Mason file with its hall's front-left corner
     (the words' corner) at (x, z), one row up (its footing course on the
-    yard row); mirror=True mirrors it left-right about the hall. -> its
-    Norse key points moved to the village's frame."""
+    yard row); mirror=True mirrors it left-right about the hall; `keep`, given,
+    says which of the site's blocks go in (stamp()'s). -> its
+    Norse key points moved to the village's frame. What it put down goes
+    on STAMPS (the tests check nothing stands in another's way)."""
     _, b = stamped(path)
     halls = b.norse['halls']
     ax = b.box.x0
     if mirror:                     # the hall keeps its columns: the site flips round it
         ax = b.site.width - (halls[0]['x1'] - halls[0]['x0'] + 1) - b.box.x0
-    stamp(w, path, at=(x - ax, 1, z - b.box.z0), mirror=mirror)
+    st = stamp(w, path, at=(x - ax, 1, z - b.box.z0), mirror=mirror, keep=keep)
+    STAMPS.append((os.path.basename(path), st))
     info = dict(b.norse)
     info['halls'] = [shifted(h, x, z) for h in halls]
     for k in ('ship', 'gate', 'tower'):
@@ -115,6 +130,7 @@ def place(w, path, x, z, mirror=False):
 
 
 def build():
+    STAMPS.clear()
     w = World()
     # land, beach and water
     K.ground(w, -GROUND, GROUND, SHORE_Z + 2, GROUND)
@@ -134,6 +150,9 @@ def build():
         d['door_gable_x'] = d['x1'] if x < 0 else d['x0']
         dw.append(d)
     sm = place(w, SMITHY, *SMITHY_AT)['halls'][0]
+    ex, ez = ENCHANTING_AT
+    eh = place(w, ENCHANTING, ex, ez, keep=lambda x, y, z: not any(
+        x0 <= x <= x1 and z0 <= z <= z1 for x0, x1, z0, z1 in ENCHANTING_DROP))['halls'][0]
     jt = {'ship': place(w, JETTY, 0, SHORE_Z)['ship']}
     tw = ring['tower']
 
@@ -153,10 +172,18 @@ def build():
     for d in dw:
         east = d['door_gable_x'] == d['x1']
         start = d['door_gable_x'] + (2 if east else -2)
-        tx = lh['x0'] - 4 if east else lh['x1'] + 4
+        tx = lh['x0'] - 4 if east else lh['x1'] + 4          # the hall's side lane on the door's side
+        if abs(start) < abs(tx):                             # a door inside the lane (behind the hall): straight down
+            tx = d['door_gable_x'] + (4 if east else -3)     # to the back lane 3 and 4 out, clear of the chopping block
         line(w, (start, d['zc']), (tx, d['zc']), 2)
         line(w, (tx, d['zc']), (tx, max(min(d['zc'], lh['zc'] + 10), yard_z)), 2)
     line(w, (sm['x0'] - 3, sm['zc']), (0, sm['zc']), 2)
+    # on up the axis from the back lane to the enchanting house's porch path, edged in gravel
+    back_z = lh['zc'] + 10
+    porch_z = eh['z0'] + eh['porch']['zp'] - 1          # the porch's front step (zp: from the front wall)
+    line(w, (eh['door_x'], back_z), (eh['door_x'], porch_z), 3)
+    for z in range(back_z + 2, porch_z + 1):
+        lay(w, eh['door_x'] - 2, z, 'gravel'); lay(w, eh['door_x'] + 2, z, 'gravel')
     # gravel edging along the main path, gate to the hall
     for z in range(zg + 1, -19):
         lay(w, -3, z, 'gravel'); lay(w, 2, z, 'gravel')
@@ -184,7 +211,7 @@ def build():
     for xr in (-12, 6):
         K.drying_rack(w, xr, xr + 4, SHORE_Z + 1, hang='food')
     K.crates(w, [(3, SHORE_Z + 3, 2), (4, SHORE_Z + 3, 1), (-5, SHORE_Z + 3, 1)])
-    return w, {'lh': lh, 'dw': dw, 'sm': sm, 'tw': tw, 'jt': jt, 'gate': gate, 'zg': zg, 'door': door}
+    return w, {'lh': lh, 'dw': dw, 'sm': sm, 'tw': tw, 'jt': jt, 'gate': gate, 'zg': zg, 'door': door, 'eh': eh}
 
 
 world, info = build()
@@ -193,18 +220,21 @@ world, info = build()
 def main():
     os.makedirs(OUT, exist_ok=True)
     w, i = world, info
-    lh, dw, sm, jt, g = i['lh'], i['dw'], i['sm'], i['jt'], i['gate']
+    lh, dw, sm, jt, g, eh = i['lh'], i['dw'], i['sm'], i['jt'], i['gate'], i['eh']
+    lantern = (eh['xm'] + 0.5, eh['top'](eh['xm'], eh['zc']) + 8, eh['zc'] + 0.5)   # the lantern's roof, over the table
+    runes = (eh['x0'] + 17.5, 3, eh['z0'] + 4.5)                                   # the amethyst seeing stone
     zc, top = lh['zc'], lh['top']
     ship = jt['ship']
     tx, tz = TOWER_AT
     note = (f'Palisade ring {RING_D} across, gate {GATE_W} wide toward the water; longhouse 29 x 11, '
-            f'four dwellings 11 x 7 (two with porches, two with store wings), smithy 9 x 7, jetty and a '
-            f'23-long longship. All positions and sizes ESTIMATE (layout proposal).')
+            f'four dwellings 11 x 7 (two porch, two store-wing), smithy 9 x 7, enchanting house 13 x 9, '
+            f'jetty, 23-long longship. All positions and sizes ESTIMATE (layout proposal).')
     labels = [
         L('Longhouse: the chieftain\'s hall', (lh['xm'] + 0.5, top(lh['xm'], zc) + 1, zc + 0.5), 'right'),
         L('Dwelling with a porch', (dw[0]['xm'] + 0.5, dw[0]['top'](dw[0]['xm'], dw[0]['zc']) + 1, dw[0]['zc']), 'right'),
         L('Dwelling with a store wing', (dw[3]['xm'] + 0.5, dw[3]['top'](dw[3]['xm'], dw[3]['zc']) + 1, dw[3]['zc']), 'left'),
         L('Smithy', (sm['xm'] + 0.5, sm['top'](sm['xm'], sm['zc']) + 1, sm['zc']), 'left'),
+        L('Enchanting house: the seer\'s lantern', lantern, 'left'),
         L('Ring palisade with fighting walk', (-28.5, 6, -28.5), 'right'),
         L('Gate toward the water', (0, g['top'] + 2, i['zg']), 'left'),
         L('Watchtower', (tx + 2.5, 15, tz + 2.5), 'right'),
@@ -220,6 +250,8 @@ def main():
                L('Longhouse: back slope and dragon finials', (lh['xb'] + 0.5, top(lh['xb'], zc) + 3.5, zc + 2.5), 'left'),
                L('Dwellings with store wings behind the hall', (dw[3]['xm'] + 0.5, dw[3]['top'](dw[3]['xm'], dw[3]['zc']) + 1, dw[3]['zc']), 'left'),
                L('Hay and wood stores', (5.5, 2, zc + 14.5), 'right'),
+               L('Enchanting house: lantern over its enchanting table', lantern, 'right'),
+               L('Rune stones round an amethyst seeing stone', runes, 'right'),
                L('Spruce woods outside the ring', (TREES[3][0] + 0.5, 6, TREES[3][1] + 0.5), 'left'),
                L('Palisade: logs with sharpened tips', (28.5, 6, 28.5), 'right'),
            ])
@@ -233,6 +265,8 @@ def main():
                L('Dwelling, porch', (d[1]['xm'] + 0.5, 15, d[1]['zc'] + 0.5), 'left'),
                L('Dwelling, store wing', (d[3]['xm'] + 0.5, 15, d[3]['zc'] + 0.5), 'left'),
                L('Smithy', (sm['xm'] + 0.5, 15, sm['zc'] + 0.5), 'left'),
+               L('Enchanting house (13 x 9)', (eh['xm'] + 0.5, 20, eh['zc'] + 4.5), 'left'),
+               L('Rune stones', (runes[0], 20, runes[2]), 'left'),
                L('Watchtower', (tx + 2.5, 15, tz + 2.5), 'right'),
                L('Gate', (0, 15, i['zg'] + 0.5), 'right'),
                L('Meeting place', (MEETING_AT[0] + 0.5, 15, MEETING_AT[1] + 0.5), 'left'),

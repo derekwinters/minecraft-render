@@ -76,14 +76,15 @@ later and were written in Mason from the start.
 - **Enchanting house** (`enchanting_house/enchanting_house.mason.yaml`): a
   seer's house with a timber lantern rising through the ridge over the
   enchanting table and its ring of 15 bookshelves; rune stones in the yard.
-  Not in the village yet.
+  The village stamps it at its head, behind the longhouse.
 - **Palisade, gate and watchtower** (`palisade/palisade.mason.yaml`): one
   straight run; `palisade_ring.mason.yaml` is the village's ring (no
   pictures of its own).
 - **Jetty and longship** (`jetty/jetty.mason.yaml`).
 - **Village concept** (`village/village.py`, a whole-style render): the
   modules' Mason files stamped inside the ring by the water
-  (`blockrender/mason/stamp.py`), the western dwellings mirrored, the ground
+  (`blockrender/mason/stamp.py`), the western dwellings mirrored, the
+  enchanting house at the head of the village behind the hall, the ground
   between them dressed with the Norse builders; an iso from each side, a
   labelled site plan, and a 3D viewer and schematic of the whole village.
 
