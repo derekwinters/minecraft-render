@@ -22,7 +22,7 @@ class Quad:
     s runs along texture u (left->right), t along texture v (top->bottom).
     """
     __slots__ = ('p0', 'e1', 'e2', 'tex', 'uv', 'normal', 'emissive', 'outline',
-                 'translucent', 'two_sided', 'glow', 'ao')
+                 'translucent', 'two_sided', 'glow', 'ao', 'sprite')
 
     def __init__(self, p0, e1, e2, tex, uv=(0, 0, 1, 1), normal=None, emissive=0.0,
                  outline=True, translucent=False, two_sided=False, glow=None):
@@ -38,6 +38,7 @@ class Quad:
         self.two_sided = two_sided
         self.glow = glow
         self.ao = None                # (s0, s1, t0, t1) edges next to a solid block
+        self.sprite = False           # built along the camera's screen right (billboard)
 
 
 def full_neighbor(world, pos, d):
@@ -126,8 +127,10 @@ def billboard(camera, center, w, h, tex, emissive=0.0, glow=None):
     r = camera.right_world()
     c = np.asarray(center, float)
     p0 = c - r * (w / 2) + np.array([0, h / 2, 0])
-    return Quad(p0, r * w, (0, -h, 0), tex, (0, 0, 1, 1), None, emissive,
-                outline=False, two_sided=True, glow=glow)
+    q = Quad(p0, r * w, (0, -h, 0), tex, (0, 0, 1, 1), None, emissive,
+             outline=False, two_sided=True, glow=glow)
+    q.sprite = True
+    return q
 
 
 # ------------------------------------------------------------------ shapes
@@ -274,8 +277,12 @@ def s_door(world, pos, b, mat, cam):
               '-x': ((0, 0, 0), (t, 1, 1)), '+x': ((1 - t, 0, 0), (1, 1, 1))}[facing]
     big = {'-z', '+z'} if facing in ('-z', '+z') else {'-x', '+x'}
     ft = {k: (face if k in big else edge) for k in DIRS}
-    return box(world, pos, mat, b, lo, hi, face_tex=ft,
-               flip_u=b.get('hinge', 'left') == 'right', cull=False)
+    # the handle stands on the side away from the hinge: the texture's u is
+    # turned round with the hinge, and once more on a right-handed camera
+    # (which turns every texture round, see render._raster_quad), so the
+    # handle stays opposite the hinge as the door's geometry is drawn
+    flip = (b.get('hinge', 'left') == 'right') == bool(cam is None or cam.mirrored)
+    return box(world, pos, mat, b, lo, hi, face_tex=ft, flip_u=flip, cull=False)
 
 
 def _wall_offset(b, amount):
