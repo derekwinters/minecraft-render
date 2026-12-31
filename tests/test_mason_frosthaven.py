@@ -28,9 +28,11 @@ FROSTHAVEN = os.path.join(ROOT, 'scenes', 'frosthaven')
 # footing course. (blocks, sha256 of the sorted (x, y, z, name, state)). Since then the woodpiles,
 # firewood and chopping blocks are vanilla logs (spruce on their sides, an oak log here and there; an
 # upright stripped oak log) in place of the library-only log pile and chopping block: those five files'
-# digests are of that, every other block unchanged.
+# digests are of that, every other block unchanged. The longhouse's digest is since of its
+# feasting tables (two 7-long tables either side of the fire, stools, props, kegs; the old
+# 2-long slab tables gone, the front wall bench shortened).
 DESIGN = {
-    'longhouse/longhouse': (2406, 'fa3b98f61f349e9251ee224adccbd82cd99483aa153ea6738a2690dea3bd5331'),
+    'longhouse/longhouse': (2429, '6a4e09627fb15b2df800ce6eddaffbe3fe9c6d71da295ea366119624cbb32d18'),
     'dwelling/dwelling': (1066, '2475936ef9b30b3956053c4fa45fa1848f81cd47ce16a52b403e42bcd03be39a'),
     'dwelling/dwelling_porch': (1106, '793fc14f0586c84aec2281b5e18a0e5f3d88586f3658673ad71a8151c50cb124'),
     'dwelling/dwelling_annex': (1201, '0390fd0692fc0dbcea1615c101dcd3cda981de6982b33ec5fff96d72476ed8fc'),
@@ -112,7 +114,7 @@ class Village(unittest.TestCase):
         sys.path.insert(0, os.path.join(FROSTHAVEN, 'village'))
         import importlib
         v = importlib.import_module('village')
-        self.assertEqual(len(v.world.blocks), 27659)
+        self.assertEqual(len(v.world.blocks), 27682)   # 27659 before the longhouse's feasting tables
         lh = v.info['lh']
         self.assertEqual((lh['x0'], lh['z0'], lh['x1']), (-14, -5, 14))
         # the western dwellings are mirrored: the door in the east gable
