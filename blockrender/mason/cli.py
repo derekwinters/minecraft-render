@@ -177,6 +177,8 @@ def outputs(path, overrides, out, views=None):
                  for f in fm] + [prefix + '_placement.txt']
         if s.placement.get('changes'):                    # the work from the build as it stands
             files.append(prefix + '_changes.txt')
+        if getattr(b, 'materials', None):                 # a ship's things, written with the 3D files
+            files.append(prefix + '_decor_materials.txt')
         if 'obj' in fm:                                   # the .obj's materials, written with it
             files.insert(files.index(prefix + '.obj') + 1, prefix + '.mtl')
         for f, pre, ext in (('nbt', prefix, '.nbt'), ('mcstructure', bprefix, '.mcstructure')):
