@@ -81,6 +81,24 @@ def perimeter(cells):
     return {(x, z) for x, z in cells if any((x + dx, z + dz) not in cells for dx, dz in N4)}
 
 
+def components(cells):
+    """The 4-connected patches of a footprint, each a set of cells."""
+    left, out = set(cells), []
+    while left:
+        seed = left.pop()
+        part, todo = {seed}, deque([seed])
+        while todo:
+            x, z = todo.popleft()
+            for dx, dz in N4:
+                c = (x + dx, z + dz)
+                if c in left:
+                    left.discard(c)
+                    part.add(c)
+                    todo.append(c)
+        out.append(part)
+    return out
+
+
 def edge_distance(cells):
     """Steps from each cell to the nearest cell outside (4-neighbour BFS), rim = 1."""
     d = {}
