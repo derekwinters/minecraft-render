@@ -10,7 +10,7 @@
 # each module is a Mason file (<module>/<module>.mason.yaml) with a sidecar naming its
 # views and 3D files, and the village concept stamps them. Spec: docs/tools/style-manifest.md.
 title = "Frosthaven"
-summary = "Frosthaven: a Norse viking village style in spruce and dark oak: timber-framed walls with daub panels, banded shingle roofs on props, the bow-sided longhouse with its porch, upturned ridge and dragon-head finials, dwellings with porches or store wings, an open-gabled smithy with a lean-to, a compact mining outpost whose head house sits over a laddered shaft, its roof carried on one bay as a cart shed, a log palisade with a carved gate and a braced watchtower, and a jetty with an oared longship. All sizes are estimates."
+summary = "Frosthaven: a Norse viking village style in spruce and dark oak: timber-framed walls with daub panels, banded shingle roofs on props, the bow-sided longhouse with its porch, upturned ridge and dragon-head finials, dwellings with porches or store wings, an open-gabled smithy with a lean-to, a compact mining outpost whose head house sits over a laddered shaft, its roof carried on one bay as a cart shed, a seer's enchanting house with a timber lantern over its enchanting table and ring of bookshelves, a log palisade with a carved gate and a braced watchtower, and a jetty with an oared longship. All sizes are estimates."
 order = 40
 hero = "village/frosthaven_village_iso.png"
 readme = "README.md"
@@ -164,6 +164,28 @@ exports = [
   { glob = "out/frosthaven_mining_outpost_3d/frosthaven_mining_outpost_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 readme = "mining_outpost/README.md"
+
+[[module]]
+id = "enchanting-house"
+title = "Enchanting house"
+summary = "A seer's and rune-carver's house, 13 x 9: a timber-framed hall with daub panels on a mossy cobble footing, a banded shingle roof, dragon-head finials and a gabled porch with a carved lintel over a door in the middle of the front wall; a square timber lantern rises through the ridge over the enchanting table, fence louvres on all four sides and its own small gabled roof across the hall's, crossed horns at its gables. Inside, the table stands on a lapis-inlaid stone floor at the centre of a 5 x 5 ring of 15 bookshelves (level 30 by the vanilla rule), open toward the door, candles on its corners, a lantern let down the shaft on a chain; an anvil and grindstone corner, a lectern, chests of lapis, an amethyst geode and a brewing stand round it. Four rune stones round an amethyst seeing stone in the yard."
+scene = ["enchanting_house/enchanting_house.mason.yaml"]
+outputs = [
+  { glob = "out/frosthaven_enchanting_house_iso_front.png", caption = "From the front-left: the porch with its carved lintel, the lantern with its louvres and horned gable over the ridge, the rune stones beyond" },
+  { glob = "out/frosthaven_enchanting_house_iso_rear.png", caption = "From the back-right: the lantern's louvres, the props under the back eave, the woodpile, the rune stones round the amethyst seeing stone" },
+  { glob = "out/frosthaven_enchanting_house_front.png", caption = "Front elevation with rulers: the lantern rising over the porch to its ridge on row 15" },
+  { glob = "out/frosthaven_enchanting_house_cutaway.png", caption = "Cutaway, roof, lantern and front wall taken off: the enchanting table in its ring of 15 bookshelves, the anvil and grindstone corner, the lectern, the lapis store, the amethyst geode" },
+  { glob = "out/frosthaven_enchanting_house_section.png", caption = "Section through the enchanting table: the ring's back row, the tie beams, the shaft open up the lantern, the lantern on its chain" },
+  { glob = "out/frosthaven_enchanting_house_plan.png", caption = "Plan cut at row 2: the ring of 15 bookshelves round the table, open toward the door" },
+]
+hero = "frosthaven_enchanting_house_iso_front.png"
+exports = [
+  { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house.litematic", caption = "Litematica schematic (placeholder paste corner)" },
+  { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house.nbt", caption = "Structure-block file" },
+  { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+readme = "enchanting_house/README.md"
 
 [[module]]
 id = "palisade"

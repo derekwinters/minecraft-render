@@ -475,7 +475,7 @@ readme = "logging-hut/README.md"
 [[module]]
 id = "ward-keep"
 title = "Ward keep"
-summary = "A 100-block keep tower in the greymantle (ward stone) style: a 24 x 24 base on a 2 x 2 plot, three 24-tall tiers of two 12-tall storeys with Gothic windows, a spire with a beacon at the tip."
+summary = "A 100-block keep tower in the greymantle (ward stone) style: a 24 x 24 base on a 2 x 2 plot, three 24-tall tiers of two 12-tall storeys with Gothic windows, walkable newel stairs (a flat landing at every corner, lanterns all the way) from the ground to the spire floor, doors out onto the set-back walks, glass in the openings, a spire with a beacon at the tip."
 scene = ["ward-keep/keep.mason.yaml", "ward-keep/keep75.variant.toml"]
 outputs = [
   { glob = "out/ward_keep_iso.png", caption = "The keep on its 32 x 32 plot, from the front-left" },
@@ -487,6 +487,15 @@ outputs = [
   { glob = "out/ward_keep_plan_roof.png", caption = "Roof plan: the setback walks and the spire from above" },
   { glob = "out/ward_keep_section.png", caption = "Section through the middle: storey floors and the Gothic windows from inside" },
   { glob = "out/ward_keep_cutaway.png", caption = "Cutaway: the back half in 3D, storeys and windows from inside" },
+  { glob = "out/ward_keep_stairs_cutaway.png", caption = "Stairs cutaway: the newel stair core in each tier's back-left corner, its stair towers cut away, from the ground to the spire floor" },
+  { glob = "out/ward_keep_stairs_flight.png", caption = "One lap of the stairs close up: a flat landing at each corner, a stair between, a lantern in the tower wall" },
+  { glob = "out/ward_keep_stairs_base.png", caption = "Stairs in the base tier: storeys 1 and 2, up to floor 24" },
+  { glob = "out/ward_keep_stairs_middle.png", caption = "Stairs in the middle tier: storeys 3 and 4, up to floor 48" },
+  { glob = "out/ward_keep_stairs_upper.png", caption = "Stairs in the upper tier: storeys 5 and 6, up to the spire drum's floor at 72" },
+  { glob = "out/ward_keep_stairs_section.png", caption = "Section through the stair core, cut in steps along each ring's front" },
+  { glob = "out/ward_keep_plan_stairs_*.png", caption = "Stair plans at each floor (0 to 72): the ring, its stair tower and doorway, each step's height (blue a stair, orange a landing)" },
+  { glob = "out/ward_keep_walk_door.png", caption = "Walk door: a spruce door from floor 24 out onto the first set-back walk, the parapet cut away" },
+  { glob = "out/ward_keep_belfry_stile.png", caption = "Belfry stile: a step over the front belfry opening's sill onto the spire walk" },
 ]
 hero = "ward_keep_iso.png"
 exports = [

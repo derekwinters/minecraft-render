@@ -108,7 +108,7 @@ class Wording(unittest.TestCase):
 class KeepBaseSlits(unittest.TestCase):
     """The general words' base-tier slits (tests/fixtures/mason/keep_tiers.mason):
     every slit cell of the ward keep (keep.mason.yaml; each face's columns
-    and rows, through the wall) is open in the fixture too, but the front's
+    and rows, through the wall; glazed there) is open in the fixture too, but the front's
     outer row at 8 and 15, which the gatehouse covers in both (the keep
     gate, the fixture's frontispiece)."""
 
@@ -125,8 +125,9 @@ class KeepBaseSlits(unittest.TestCase):
         gx0 = 10                                          # the keep gate (12 wide) stands over the front's
         hidden = [c for c in cells if c[2] == z0 and gx0 <= c[0] < gx0 + 12]   # 8 and 15
         self.assertEqual(len(hidden), 2 * 3 * 3)
-        self.assertEqual([c for c in cells if name(pw, *c) is not None], hidden)
-        self.assertEqual([c for c in cells if c not in hidden and name(mw, *c) != name(pw, *c)], [])
+        opening = lambda w, c: name(w, *c) in (None, 'glass_pane')   # noqa: E731  the ward keep's are glazed
+        self.assertEqual([c for c in cells if not opening(pw, c)], hidden)
+        self.assertEqual([c for c in cells if c not in hidden and name(mw, *c) is not None], [])
         self.assertEqual([c for c in hidden if name(mw, *c) is None], [])   # the frontispiece over them
 
 

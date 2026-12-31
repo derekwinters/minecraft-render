@@ -34,13 +34,51 @@ outputs = [
 [[render]]
 id = "city"
 title = "Lothras"
-summary = "A needle of banded rock 31 across at y 138, 25 at the summit and 23 at its waist (y 196) flares in a corbelled cone of polished blackstone bricks into five tiers: a ring of houses at y 230 (101 across), a market tier with turrets at y 243 (75), a cherry garden with eight chapels at y 255 (53), a ring of eight turrets at y 266 (35) and the keep at y 277 (23) with six turrets and its spire (top y 314). Each lesser peak grows a crowned needle of the same design: the west shoulder crown (53 across, tiers y 243, 255 and 266, top y 289) joins the market tier as a district and overhangs the lowest ring on its corbel drum; the east subpeak crown (37 across, tiers y 230 and 243, top y 263) joins the lowest ring as a district; the south shoulder crown (41 across, tiers y 230 and 242, top y 261) stands just off the ring behind a short gate bridge. Arched bridges at y 230, 243 and 255 link the upper tiers. Inside every needle a stairwell (USER: \"a spiral staircase around a ladder to each pillar\"): a ladder up a central quartz brick column and a 2-wide spiral of blackstone stairs round it in a lined well 9 across, from a foot door on the hillside to a stair house on the lowest crown floor. Materials come from the Highneedle style's palette (Nightstone Moon): quartz houses with warped roofs on light calcite and quartz brick floors ringed in blackstone, quartz brick terraces with cyan glass arcades."
+summary = "A needle of banded rock 31 across at y 138, 25 at the summit and 23 at its waist (y 196) flares in a corbelled cone of polished blackstone bricks into five tiers: a ring of houses at y 230 (101 across), a market tier of shops with turrets at y 243 (75), a cherry garden at y 255 (53), a ring of six turrets at y 266 (35) and the keep at y 277 (23) with four turrets on its rim and its spire (top y 314). Each lesser peak grows a crowned needle of the same design: the west shoulder crown (53 across, tiers y 243, 255 and 266, top y 289) joins the market tier as a district and overhangs the lowest ring on its corbel drum; the east subpeak crown (37 across, tiers y 230 and 243, top y 263) joins the lowest ring as a district; the south shoulder crown (41 across, tiers y 230 and 242, top y 261) stands just off the ring behind a short gate bridge. Arched bridges at y 230, 243 and 255 link the upper tiers, their decks 3 clear blocks wide between blackstone parapet rows and rising in half-block steps; flights of smooth quartz stairs climb between all the tiers of every needle, so every route is walked without jumping (USER: \"All the bridges I've looked at weren't walkable\"). Inside every needle a stairwell (USER: \"a spiral staircase around a ladder to each pillar\"): a ladder up a central quartz brick column and a 2-wide spiral ramp of blackstone slabs round it, half a block up at a time, in a lined well 9 across, from a double door on the hillside to a stair house on the lowest crown floor, which opens through a gateway onto the city. Every building has a warped door (USER: \"none of the buildings have doors yet\"), and sea lanterns set into the stairwell linings, corridor ceilings and hall floors light every enclosed walk to level 8 or more (USER: \"the staircase towers need lighting\"). Every building is furnished and lit (USER: \"I want to add interiors to all the buildings\"; see the interiors render). Materials come from the Highneedle style's palette (Nightstone Moon): quartz houses with warped roofs on light calcite and quartz brick floors ringed in blackstone, quartz brick terraces with cyan glass arcades."
 scene = "lothras.py"
 outputs = [
   { glob = "out/lothras_iso.png", caption = "From the front-left, labelled, with each peak needle's peak, tiers and top" },
   { glob = "out/lothras_iso_back.png", caption = "From the back-right: the south shoulder needle and its bridge, hidden from the front" },
   { glob = "out/lothras_front.png", caption = "Front elevation, world Y on the ruler: the five tiers, the west crown over the ring edge at y 243 and the east crown joined at y 230" },
-  { glob = "out/lothras_section_needle.png", caption = "Section through the central needle's stairwell from -x: ladder on the central column, spiral stair, foot door at y 141 and crown door at y 230" },
-  { glob = "out/lothras_cutaway_needles.png", caption = "The four needle stairwells cut away (the half of each needle nearer the viewer removed, cut rock drawn dark), with foot and crown doors" },
+  { glob = "out/lothras_section_needle.png", caption = "Section through the central needle's stairwell from -x: ladder on the central column, spiral ramp of slabs, foot door at y 141 and crown door at y 230" },
+  { glob = "out/lothras_cutaway_needles.png", caption = "The four needle stairwells cut away (the half of each needle nearer the viewer removed, cut rock drawn dark), with foot and crown doors, the sea lanterns in the linings and the hall floors" },
   { glob = "out/lothras_close.png", caption = "The central city and the peak crowns close up, two joined to the rings as districts (cut at y 200)" },
+]
+
+# ------------------------------------------------------------------ the interiors
+# USER: "I want to add interiors to all the buildings ... make sure to leave walking paths".
+[[render]]
+id = "interiors"
+title = "Interiors"
+summary = "Every building furnished, with walks 2 wide and 2 high and block light 8 or more everywhere a player stands (tests/test_lothras_interiors.py). Houses are dwellings (17, at least 4 x 5 inside: beds, kitchen, table, storage, plants; lanterns and candles); market houses are shops by trade (baker, herbalist, cartographer, fletcher, weaver): counter, wares, workstation. The Arcanum in the hall under the cherry garden, entered from the market tier through a portal of three warped doors: an enchanting chamber (table ringed by 26 bookshelves at the 1-block gap, 15 needed for full power, crying obsidian, amethyst and end rods), an alchemy lab (brewing stands, cauldrons, ingredient barrels labelled by item frames, a soul campfire) and, upstairs, an arcane library. The armory in the west crown's hall: a smithy (forge with a lava cauldron behind an iron grate, blast furnaces, anvils), weapon storage per type (sword, axe, bow, arrow, crossbow, trident, shield) with item frames, armour stands, and an archery range of 4 lanes 15 to 18 blocks long; above it a lounge and library with two fireplaces and chimneys. The chapel in the hall under the turret ring: pews either side of a centre aisle 3 wide, altar, blue and yellow glass. Keeps hold a great hall (central keep) or guard rooms; turrets are lookouts and stores, tiny houses wayshrines."
+scene = "interiors_render.py"
+outputs = [
+  { glob = "out/lothras_interiors_dwellings_iso.png", caption = "Three dwellings (single, scholar, couple) cut open" },
+  { glob = "out/lothras_interiors_dwellings_plan.png", caption = "The dwellings in plan, with their walks" },
+  { glob = "out/lothras_interiors_shops_iso.png", caption = "The market's shops cut open, one per trade" },
+  { glob = "out/lothras_interiors_shops_plan.png", caption = "The shops in plan" },
+  { glob = "out/lothras_interiors_arcanum_ground_iso.png", caption = "The Arcanum's ground floor: enchanting chamber, foyer and stair, alchemy lab" },
+  { glob = "out/lothras_interiors_arcanum_ground_plan.png", caption = "The Arcanum's ground floor in plan" },
+  { glob = "out/lothras_interiors_arcanum_upper_iso.png", caption = "The Arcanum's upper floor: the arcane library" },
+  { glob = "out/lothras_interiors_arcanum_upper_plan.png", caption = "The arcane library in plan" },
+  { glob = "out/lothras_interiors_armory_iso.png", caption = "The armory: weapon hall, smithy and archery range round the stair house" },
+  { glob = "out/lothras_interiors_armory_plan.png", caption = "The armory in plan" },
+  { glob = "out/lothras_interiors_armory_smithy.png", caption = "The smithy's forge, anvils and metal barrels" },
+  { glob = "out/lothras_interiors_armory_range.png", caption = "Down the archery range from the shooting line" },
+  { glob = "out/lothras_interiors_lounge_iso.png", caption = "The lounge and library over the armory, two fireplaces" },
+  { glob = "out/lothras_interiors_lounge_plan.png", caption = "The lounge in plan" },
+  { glob = "out/lothras_interiors_chapel_iso.png", caption = "The chapel: pews, centre aisle, altar" },
+  { glob = "out/lothras_interiors_chapel_plan.png", caption = "The chapel in plan" },
+  { glob = "out/lothras_interiors_keep_iso.png", caption = "The central keep's great hall" },
+  { glob = "out/lothras_interiors_keep_plan.png", caption = "The great hall in plan" },
+]
+exports = [
+  { glob = "out/lothras_armory_3d/lothras_armory.mcstructure", caption = "Armory and lounge: Bedrock structure" },
+  { glob = "out/lothras_armory_3d/lothras_armory.litematic", caption = "Armory and lounge: Litematica schematic" },
+  { glob = "out/lothras_armory_3d/lothras_armory_viewer.html", caption = "Armory and lounge: 3D viewer" },
+  { glob = "out/lothras_armory_3d/lothras_armory_placement.txt", caption = "Armory and lounge: placement notes" },
+  { glob = "out/lothras_arcanum_3d/lothras_arcanum.mcstructure", caption = "Arcanum: Bedrock structure" },
+  { glob = "out/lothras_arcanum_3d/lothras_arcanum.litematic", caption = "Arcanum: Litematica schematic" },
+  { glob = "out/lothras_arcanum_3d/lothras_arcanum_viewer.html", caption = "Arcanum: 3D viewer" },
+  { glob = "out/lothras_arcanum_3d/lothras_arcanum_placement.txt", caption = "Arcanum: placement notes" },
 ]

@@ -1,0 +1,356 @@
+# The Frosthaven enchanting house's pictures and 3D files
+# (python -m blockrender.mason build scenes/frosthaven/enchanting_house/enchanting_house.mason.yaml).
+# Every place below is in the site's frame: x and z the hall's plus 4 and 10, y from the footing course.
+# Scales, yaws and label sizes: view only (ESTIMATE).
+name = "frosthaven_enchanting_house"
+title = "Frosthaven enchanting house"
+views = ["iso_front", "iso_rear", "front", "cutaway", "section", "plan"]
+exports = ["litematic", "nbt", "html"]
+
+[placement]
+offset = [-4, 65, -10]
+folder = "frosthaven_enchanting_house_3d"
+note = """
+The Frosthaven enchanting house: a 13 x 9 timber hall with a porch, a square lantern over the enchanting
+table rising through the ridge, the table in a ring of 15 bookshelves (level 30), rune stones in the yard.
+Sizes are proposals (ESTIMATE). No site is chosen: the yard's grass row lies at Y 64, the left gable at
+X 0 and the front wall at Z 0. The front faces north. Item frames (tools, shields, lapis, a book) are not
+exported: place them by hand."""
+
+[cuts.iso_front]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 40
+scale = 48
+title = "from the front-left"
+note = "13 x 9 hall, walls to row 3, ridge row 8 (9 at the gables); a 5 x 5 lantern over the enchanting table to row 12, its own ridge row 15; table in a ring of 15 bookshelves (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.iso_rear]
+labels = false
+as_written = true
+camera = "iso back-right"
+yaw = 40
+scale = 48
+title = "from the back-right"
+note = "13 x 9 hall, walls to row 3, ridge row 8 (9 at the gables); a 5 x 5 lantern over the enchanting table to row 12, its own ridge row 15; table in a ring of 15 bookshelves (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.front]
+labels = false
+as_written = true
+camera = "ortho front"
+scale = 40
+title = "front elevation"
+note = "13 x 9 hall, walls to row 3, ridge row 8 (9 at the gables); a 5 x 5 lantern over the enchanting table to row 12, its own ridge row 15; table in a ring of 15 bookshelves (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[cuts.cutaway]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 35
+pitch = 45
+scale = 64
+away = [{y = [4, ""]}, {z = ["", 10], y = [1, ""]}, {x = ["", 2]}, {x = [19, ""]}, {z = ["", 5]}, {z = [22, ""]}]
+title = "cutaway: roof, lantern and the front wall taken off, the yard cropped"
+note = "13 x 9 hall, walls to row 3, ridge row 8 (9 at the gables); a 5 x 5 lantern over the enchanting table to row 12, its own ridge row 15; table in a ring of 15 bookshelves (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.section]
+labels = false
+as_written = true
+camera = "ortho front"
+scale = 40
+clip = {z = [14, ""]}
+title = "section through the enchanting table, looking at the back of the ring and up the lantern"
+note = "13 x 9 hall, walls to row 3, ridge row 8 (9 at the gables); a 5 x 5 lantern over the enchanting table to row 12, its own ridge row 15; table in a ring of 15 bookshelves (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[cuts.plan]
+labels = false
+as_written = true
+camera = "ortho top"
+clip = {y = ["", 1]}
+title = "plan cut at row 2 (front at the bottom)"
+note = "13 x 9 hall, walls to row 3, ridge row 8 (9 at the gables); a 5 x 5 lantern over the enchanting table to row 12, its own ridge row 15; table in a ring of 15 bookshelves (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+# ------------------------------------------------------------------ labels
+
+[[labels]]
+text = "Lantern over the enchanting table: fence louvres"
+at = [10.5, 10.5, 12]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Lantern roof across the ridge, crossed horns"
+at = [9.5, 16.5, 11.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Dragon-head finials on crossed bargeboards"
+at = [3.5, 12.5, 11.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Porch: carved lintel with red-painted ends"
+at = [10.5, 2.5, 6]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Banded spruce-shingle roof"
+at = [6.5, 5.5, 10.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Mossy cobble footing, plank gable"
+at = [4, 0.5, 14.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Rune stones round an amethyst seeing stone"
+at = [21.5, 2.8, 14.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Lantern: fence louvres on all four sides"
+at = [10.5, 10.5, 17]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Dragon-head finials"
+at = [17.5, 12.5, 17.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Dark oak props under the back eave"
+at = [12.5, 1.5, 19.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Woodpile along the back eave line"
+at = [6.5, 1, 21.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Rune stones and the amethyst seeing stone"
+at = [21.5, 2.5, 14.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Plank gable on a mossy cobble footing"
+at = [17, 2.5, 16.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Lantern: louvres rows 9 to 11"
+at = [10.5, 10.5, 12]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Lantern gable: red board, crossed horns"
+at = [10.5, 13.5, 12]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Dragon-head finial"
+at = [3.5, 12.5, 11.5]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Porch with a carved lintel"
+at = [10.5, 2.5, 6]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Rune stones, amethyst seeing stone"
+at = [21.5, 2.5, 14.5]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Enchanting table"
+at = [10.5, 1, 14.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "15 bookshelves, 2 out: a ring of air between"
+at = [12.5, 1, 16.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Open ring cell facing the door"
+at = [10.5, 0.2, 12.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Candles on the ring's corners"
+at = [8.5, 1.2, 16.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Lapis-inlaid stone floor"
+at = [11.5, 0.05, 15.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Anvil and grindstone corner"
+at = [6.5, 1, 17.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Lapis store: chests, a lapis block"
+at = [6.5, 1, 11.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Lectern facing the table"
+at = [14.5, 1, 14.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Amethyst geode on a stand"
+at = [15.5, 1.8, 12.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Brewing stand"
+at = [15.5, 1, 11.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Lantern louvres"
+at = [11.5, 10.5, 16]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Lantern on a chain over the table"
+at = [10.5, 6.5, 14.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Shaft open from row 4 to the lantern roof"
+at = [9.5, 9, 14.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Tie beam on the ring's line"
+at = [8.5, 4.5, 14.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Enchanting table"
+at = [10.5, 0.5, 14.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Bookshelves, the ring's back row"
+at = [12.5, 0.5, 16]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Anvil"
+at = [6.5, 0.5, 17.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Rune stones"
+at = [23.5, 1.5, 16]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Enchanting table"
+at = [10.5, 1, 14.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Ring of 15 bookshelves"
+at = [12.5, 1, 16.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Open cell toward the door"
+at = [10.5, 1, 12.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Anvil, grindstone"
+at = [6.5, 1, 17.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Lapis chests"
+at = [5.5, 1, 12]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Lectern"
+at = [14.5, 1, 14.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Amethyst geode, brewing stand"
+at = [15.5, 1, 12]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Porch"
+at = [10.5, 1, 7.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Rune stones"
+at = [21.5, 1, 14.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Props under the back eave"
+at = [12.5, 1, 19.5]
+side = "left"
+views = ["plan"]

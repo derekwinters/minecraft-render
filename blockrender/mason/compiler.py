@@ -1218,6 +1218,8 @@ def _keep(src, facts, got, line, theme, themed, name, site, title, fail):
     door = door if door.endswith('_door') else door + '_door'
     cells = KP.build_keep(w, box, k, got.get('keep gate'), got['beacon spire'], box.walls, box.foot or box.walls,
                           roof, door, glass)
+    if k.stairs and not cells['stairs']:
+        fail('keep', "the newel stairs find no way up from floor to floor in that corner: try another corner")
     if box.weathered:
         from .walls import weather
         for (x, y, z), blk in list(w.items()):

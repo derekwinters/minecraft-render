@@ -742,3 +742,4 @@ block('stripped_warped_stem', {'side': T.stripped_warped_stem_side, 'top': T.str
 block('warped_trapdoor', T.warped_trapdoor, shape='trapdoor', opaque=False)
 block('polished_blackstone_slab', T.polished_blackstone, shape='slab')
 block('chiseled_polished_blackstone', T.chiseled_polished_blackstone)
+block('target', {'side': T.target_face, 'top': T.target_top})   # archery target (redstone target block)

@@ -30,10 +30,23 @@ Layout v5 (USER, the layout as built in game):
   through the right curtain at the lane between the middle row and the pens.
   The front wall is closed (no gatehouse). See *The gate*.
 - **Front row (plots (0..2, 0)) — the dye garden** (USER): 2 x 8 strips (USER)
-  at pitch 3 across the full width, no gate path: rose bush, beetroot,
-  sunflower, peony, lilac, cactus and cocoa on jungle logs (the plants that
-  regrow), then 7 spare strips; composters behind the spares and two lantern
-  posts on the back edge. The front curtain is plain.
+  at pitch 3 across the full width, no gate path. There is one strip for each
+  dye a plant gives directly (USER), in this order: beetroot (red; USER: it is
+  food too, so it replaces the rose bush), orange tulip (orange), sunflower
+  (yellow), peony (pink), lilac (magenta), blue orchid (light blue),
+  cornflower (blue), lily of the valley (white), cactus (green) and cocoa on
+  jungle logs (brown). Then come 4 spare farmland strips, with composters
+  behind them and two lantern posts on the back edge. Beetroot grows on
+  farmland watered from its strip. The tall flowers stand on grass. The small
+  flowers (orange tulip, blue orchid, cornflower, lily of the valley) grow on
+  grass in a checkerboard, so half the cells stay open grass. In Bedrock, bone
+  meal on one flower spreads copies onto that open grass. Every strip is
+  ringed by dirt path: the 1-wide walks between strips, plus a walk along
+  each end (`GARDEN_WALK_Z`, z 4 and z 13). No strip's grass touches
+  another's, so bone meal can't spread a flower into the next strip. Lapis
+  gives blue too. The other dyes need no strip: black comes from squid; lime,
+  cyan, purple, gray and light gray are crafted. The placement note says how
+  to plant and refill each strip in Bedrock. The front curtain is plain.
 - **Middle row (plots (0..2, 1))** (USER): the **Kiln house** on plot (0, 1)
   (10 x 8, x 4..13, z 18..25) over its own vault; plot (1, 1) the **apiary**
   (USER: the style's apiary module) over the Dyehouse's second vault; the **Dyehouse** on plot (2, 1)
@@ -215,9 +228,10 @@ coordinates), which show them as they stand here.
 | Sheep pens (fences) | x 2..45; z 36..46, path 47..50, 51..61 | X 2594..2637; Z -188..-178, path Z -177..-174, Z -173..-163 |
 | Cross path | x 23..24, z 34..61 | X 2615..2616, Z -190..-163 |
 
-The garden's strips run east to west: rose bush X 2635..2636, beetroot
-2632..2633, sunflower 2629..2630, peony 2626..2627, lilac 2623..2624, cactus
-2620..2621, cocoa 2617..2618, then 7 spare strips every 3 blocks to
+The garden's strips run east to west: beetroot X 2635..2636, orange tulip
+2632..2633, sunflower 2629..2630, peony 2626..2627, lilac 2623..2624, blue
+orchid 2620..2621, cornflower 2617..2618, lily of the valley 2614..2615, cactus
+2611..2612, cocoa 2608..2609, then 4 spare strips every 3 blocks to
 X 2596..2597. The pens' colours run east to west, white .. yellow in the north
 row and lime .. pink in the south row.
 
@@ -239,7 +253,7 @@ end.
 | `ward_dye_curtain.mason.yaml` | the curtain, its four corner towers and the wall gate in Mason |
 | `ward_dye_scene.py` | the seven renders (below) |
 | `export_ward_dye.py` | the whole-ward export and its two check renders |
-| `test_ward_dye.py` | the ring geometry, the gate, the plain shared side, the clearance rule, the ward edge, the pens (16, the colour order, sizes, grass), the airlocks, the lock fences joining up, the garden strips and the export |
+| `test_ward_dye.py` | the ring geometry, the gate, the plain shared side, the clearance rule, the ward edge, the pens (16, the colour order, sizes, grass), the airlocks, the lock fences joining up, the garden strips (one per plant dye in the order given, beetroot on watered farmland, small flowers in a checkerboard on grass, no grass touching another strip's, 4 spare farmland, the composters) and the export |
 
 ```
 python -m blockrender scenes/jarngard/ward_dye/ward_dye_scene.py
@@ -276,7 +290,7 @@ Renders, all `out/*.png`:
 | GARDEN | x 2..45, z 2..13 | PLAN |
 | STRIP_W, STRIP_L | 2, 8 | USER |
 | STRIP_Z, STRIP_PITCH | z 5..12, 3 | ESTIMATE, PLAN |
-| SLOTS_X, REGROW, COMPOSTERS | 14 strips from x 3; see the kit | COUNT, PLAN |
+| SLOTS_X, DYE_PLANTS, SMALL_FLOWERS, GARDEN_WALK_Z, COMPOSTERS | 14 strips from x 3: 10 dye plants in the order given (beetroot first), 4 spare; small flowers in a checkerboard; dirt-path walks at z 4 and 13; composters x 33..43 | COUNT, USER, CODE, PLAN |
 | LIGHT_POSTS | (14, 13), (24, 13) | ESTIMATE |
 | PEN_X, FRONT_ROW, WALK_Z, BACK_ROW | x 2..45; z 36..46, 47..50, 51..61 | USER |
 | CROSS_X, CROSS_Z | x 23..24, z 34..61 | USER |
@@ -323,12 +337,12 @@ python scenes/jarngard/ward_dye/export_ward_dye.py
 
 It writes `out/ward_dye/`: `ward_dye_viewer.html`, `ward_dye_placement.txt`,
 for Java `ward_dye.litematic` and four structure-block tiles
-`ward_dye_tile_*.nbt`, and for **Bedrock** four `ward_dye_tile_*.mcstructure`
+`ward_dye_tile_*.nbt`, and for **Bedrock** two `ward_dye_tile_*.mcstructure`
 tiles in the behaviour pack `ward_dye_bedrock.mcpack` (the placement note
 gives the `/structure load` command for each tile); plus two check
 renders, `out/ward_dye_export_iso.png` and `out/ward_dye_export_vaults.png`.
 
-- **Box** X 2587..2639, Y 84..108, Z -229..-156 (53 x 25 x 74), 17,121 blocks.
+- **Box** X 2587..2639, Y 84..108, Z -229..-156 (53 x 25 x 74), 17,115 blocks.
 - **Levels**: walking level Y 93 (ground blocks at Y 92); the vaults walk at
   Y 87 and their floor slab, Y 84, is the lowest row. Dig the middle row's
   three chunks out to Y 84 first (X 2592..2639, Z -208..-193).

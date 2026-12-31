@@ -170,3 +170,48 @@ class MiningOutpost(unittest.TestCase):
     def test_a_compact_hall_not_a_longhouse(self):
         h = self.b.norse['halls'][0]
         self.assertEqual(h['x1'] - h['x0'] + 1, 14)
+
+
+class EnchantingHouse(unittest.TestCase):
+    """The enchanting house (enchanting_house/enchanting_house.mason.yaml): the
+    table's bookshelves count by the game's rule to the full 15 (level 30),
+    and the lantern over it is open from the hall floor to its roof."""
+
+    TABLE = (6, 0, 4)
+
+    def setUp(self):
+        self.b = compile_file(path('enchanting_house/enchanting_house'))
+        self.at = (self.b.box.x0, self.b.box.z0)
+
+    def get(self, x, y, z):
+        return self.b.world.get(x + self.at[0], y, z + self.at[1])
+
+    def test_fifteen_bookshelves_count_by_the_vanilla_rule(self):
+        # Minecraft (EnchantingTableBlock.BOOKSHELF_OFFSETS): every cell 2 out on the 5 x 5 ring,
+        # at the table's row and the one over it; a bookshelf there counts when the block half-way
+        # back to the table (the offset halved toward zero) lets power through (air here).
+        tx, ty, tz = self.TABLE
+        self.assertEqual(self.get(tx, ty, tz).name, 'enchanting_table')
+        counted = 0
+        for dy in (0, 1):
+            for dx in range(-2, 3):
+                for dz in range(-2, 3):
+                    if max(abs(dx), abs(dz)) != 2:
+                        continue
+                    s = self.get(tx + dx, ty + dy, tz + dz)
+                    if s is not None and s.name == 'bookshelf' \
+                            and self.get(tx + int(dx / 2), ty + dy, tz + int(dz / 2)) is None:
+                        counted += 1
+        self.assertEqual(counted, 15)
+        self.assertIsNone(self.get(tx, ty, tz - 2))                    # the ring's open cell, toward the door
+        self.assertEqual(self.get(tx, 1, tz - 4).name, 'spruce_door')  # the door in line with it
+
+    def test_the_lantern_is_open_over_the_table(self):
+        tx, _, tz = self.TABLE
+        for y in range(1, 14):
+            with self.subTest(y=y):
+                self.assertIsNone(self.get(tx - 1, y, tz))             # beside the chain, clear to the lantern roof
+        self.assertEqual(self.get(tx, 15, tz).name, 'spruce_planks')   # the lantern's ridge
+
+    def test_every_block_is_vanilla(self):
+        self.assertFalse({blk.name for _, blk in self.b.world.items()} & NOT_VANILLA)

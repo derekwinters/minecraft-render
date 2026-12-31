@@ -9,8 +9,15 @@
 # Sources: the plot, the 24 x 24 base, the ring of 4, the height of 100,
 # tiers of 24 set back 2, storeys of 12 on slabs 2 thick, the Gothic
 # windows 2 wide and 6 tall from 2 up reaching about 8, and the beacon at
-# the tip (stated by the user); every other size an estimate. The plot's
-# frame, y 0 the ground walking level.
+# the tip (stated by the user); every other size an estimate. Inside, the
+# storey floors and newel stairs from the ground floor to the spire drum's
+# floor (staircases through the whole building: stated by the user; their
+# type, corner and blocks an estimate; a flat landing at every turn,
+# 3 clear rows over every tread and lanterns all the way up: stated by
+# the user). Glass in every window: stated by the user. Ways out onto
+# the set-back walks (doors at floors 24 and 48, a stile through a belfry
+# opening): stated by the user; their places and blocks an estimate. The
+# plot's frame, y 0 the ground walking level.
 theme: greymantle
 site: 2x2 chunks
 
@@ -35,6 +42,12 @@ buildings:
       windows:
         - {at: [5, 13], tier: 2}
         - {at: [4, 10], tier: 3}
+      newel stairs: {block: spruce stairs, newel: stone bricks, corner: back left}   # a ring round a newel in each tier's corner
+      stair railing: spruce fence    # round the drum floor's stairwell, open at the way off
+      glazed openings: yes           # glass panes in every arrow slit, gate tower slit and belfry opening (USER)
+      walk doors:                    # from floors 24 and 48 onto the set-back walks (USER: reach the walks)
+        - {door: spruce door, face: left, at: 9, tier: 2}    # x 6..8, z 16, onto walk 1 at y 24
+        - {door: spruce door, face: back, at: 7, tier: 3}    # x 16, z 21..23, onto walk 2 at y 48
     keep gate:
       wide: 12                       # x 10..21, flush with the pilasters
       towers: {wide: 3, tall: 20}
@@ -54,3 +67,4 @@ buildings:
       rows a ring: 3                 # rings 12, 10, 8 and 6 wide, y 86..97
       top: {block: iron block, wide: 4}   # y 98
       beacons: 2                     # y 99, the top face at 100
+      stile: {at: [5, 6], face: front}   # over the front belfry opening's sill onto walk 3 (USER: reach the walks)

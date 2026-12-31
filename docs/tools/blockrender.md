@@ -203,6 +203,58 @@ tiles seamlessly in the game (stone, cobblestone, every brick and plank,
 terracotta, concrete, wool) must have no border, and its pattern must line
 up from block to block.
 
+## Walkability
+
+`blockrender.walk` checks that a player can cross a build without jumping, for
+routes through it (bridges, terraces, stairs between floors):
+
+```python
+from blockrender.walk import Walker
+wk = Walker(world, box=((x0, y0, z0), (x1, y1, z1)))   # box: inclusive, optional
+wk.connected((ax, 230, az), (bx, 243, bz))             # walkable at all
+wk.connected((ax, 230, az), (bx, 243, bz), wide=True)  # on a path 2 blocks wide
+wk.nearest((x, 230, z), 6, wide=True)                   # snap a point to a floor
+```
+
+Points are `(x, y, z)`: a cell and its floor top (a half on a slab). It works on
+a half-block grid, as the game does:
+
+- Full blocks, slabs and stairs (their real half and corner shapes) can be
+  stood on. Walls, fences and fence gates are 1.5 high and never stood on.
+  Plants, torches, ladders, doors, carpets and signs are walked through;
+  anything else (lanterns, panes) is in the way.
+- The player moves half a block at a time and rises or falls at most half a
+  block per move: a slab step or a stair climbed the way it faces is fine, a
+  bare full-block step is not. Moves go both ways, so no drops either.
+- It needs `headroom` blocks clear above its feet (default 2).
+- `wide=True` moves a window 2 blocks square that must stand on a continuous
+  surface: a post or merlon on the path, a gap, or a 1-wide stair fails it.
+
+`stair_turns(world, box, names)` lists the corners of stair flights that have
+no landing: a stair whose next step up stands to its side, or faces another
+way. A flight that turns should do it on a level landing.
+
+`tests/test_walk.py` shows each rule; Lothras's `tests/test_lothras_walkable.py`
+walks a whole city's routes.
+
+## Lighting
+
+`blockrender.light` works out the block light in each cell, for lit routes
+(stairwells and corridors dark enough for mobs to spawn in):
+
+```python
+from blockrender.light import block_light, feet_cell
+lit = block_light(world, box=((x0, y0, z0), (x1, y1, z1)))   # {(x, y, z): 1..15}
+lit.get(feet_cell(*walker_position), 0)
+```
+
+Light spreads from every source at its Bedrock level (`LEVELS`: lantern 15,
+soul lantern 10, torch 14, sea lantern 15, candle 3 per candle...) and drops by
+1 per step to a neighbouring cell. Opaque full blocks take none; glass, leaves
+and anything not full let it through; slabs and stairs stop it at their solid
+faces, so a slab floor is not lit from below. Sky light is left out, as at
+night in a closed room. `tests/test_light.py` shows each rule.
+
 ## Adding a block or a shape
 
 A new block is one line in `blockrender/palette.py`:
