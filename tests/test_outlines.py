@@ -78,7 +78,7 @@ class OutlineTest(unittest.TestCase):
         # the top-front edge of a block: a darker line where the top meets the front
         w = World()
         w.fill(0, 0, 0, 2, 0, 2, 'stone')
-        img, ts = self.render(w, iso('front-left'))
+        img, ts = self.render(w, iso('front-right'))         # the front face on the lit (screen-right) side
         a = np.asarray(img, np.float32).mean(axis=2)
         x, y = ts((1.5, 1, 0))
         r, c = int(round(y)), int(round(x))

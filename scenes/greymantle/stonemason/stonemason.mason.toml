@@ -58,53 +58,53 @@ title = "front elevation, the door side (north, facing the front curtain)"
 [[labels]]
 text = "Door: diorite surround under a chiseled lintel"
 at = [7.5, 2.5, 2]
-side = "left"
+side = "right"
 views = ["iso", "front"]
 
 [[labels]]
 text = "Quoins: polished diorite at the corners"
 at = [14, 2, 2]
-side = "right"
+side = "left"
 views = ["iso", "front"]
 
 [[labels]]
 text = "Roof: a steep slate gable"
 at = [8, 15, 2]
-side = "right"
+side = "left"
 views = ["iso", "front"]
 
 [[labels]]
 text = "Furnace bank: inside, feeding the vault"
 at = [2, 1.5, 9]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Iron door: from the stair vestibule, a stone button each side"
 at = [1.5, -4.5, 13]
-side = "left"
+side = "right"
 views = ["vault"]
 
 [[labels]]
 text = "Chest columns: three high on a sunken strip"
 at = [13.9, -4.5, 8.5]
-side = "left"
+side = "right"
 views = ["vault"]
 
 [[labels]]
 text = "Copper chest: fed by a hopper column from the deposit barrel"
 at = [6.5, -5, 3.5]
-side = "left"
+side = "right"
 views = ["vault"]
 
 [[labels]]
 text = "Spine: double chests down the middle"
 at = [7.5, -3.5, 7.5]
-side = "right"
+side = "left"
 views = ["vault"]
 
 [[labels]]
 text = "Copper golem: one by each copper chest"
 at = [12, -5, 6.5]
-side = "right"
+side = "left"
 views = ["vault"]

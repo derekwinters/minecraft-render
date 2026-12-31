@@ -28,29 +28,29 @@ FRONT_BACK and rotation CLOCKWISE_90, the box's north-west bottom corner at X 26
 [[labels]]
 text = "Stalls: three, each a gate pair, hay and water"
 at = [9.0, 1.0, 26.5]
-side = "right"
+side = "left"
 views = ["plan_ground", "cutaway_ground"]
 
 [[labels]]
 text = "Tack corner: a door, a chest, a barrel, the ladder to the loft"
 at = [3.5, 1.0, 24.5]
-side = "left"
+side = "right"
 views = ["plan_ground", "cutaway_ground"]
 
 [[labels]]
 text = "Paddock trough: three water cauldrons"
 at = [13.5, 1.0, 15.5]
-side = "right"
+side = "left"
 views = ["plan_ground", "cutaway_ground"]
 
 [[labels]]
 text = "Hay rack: hay between fence posts"
 at = [6.5, 1.0, 3.5]
-side = "left"
+side = "right"
 views = ["plan_ground", "cutaway_ground"]
 
 [[labels]]
 text = "Paddock gate: oak, 2 wide"
 at = [10.0, 1.0, 2.5]
-side = "right"
+side = "left"
 views = ["plan_ground", "cutaway_ground"]

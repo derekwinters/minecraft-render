@@ -21,10 +21,8 @@ sys.path.insert(0, GREY)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
-from blockrender import render, iso, ortho, Style      # noqa: E402
+from blockrender import render, iso, ortho, L, Style   # noqa: E402
 from castlekit import Ward                             # noqa: E402
-from castlekit import handed as H                      # noqa: E402
-from castlekit.handed import L                         # noqa: E402  label points mirrored
 from ward_scene import centre, top, plots, _box   # noqa: E402  greymantle helpers
 import ward_plan_top as WP                             # noqa: E402  the court's basin
 
@@ -42,8 +40,8 @@ def main():
     wd = Ward(WARD)
     w, own, infos, blds = wd.build(pads=True, curtain=True)
     st = Style(label_size=LABEL_SIZE, label_gap=12)
-    rose = H.rose(wd.rose())        # every view is drawn world-true: see castlekit/handed.py
-    tw = H.world(w)
+    rose = wd.rose()        # the ward's design frame is the world's: every view is world-true
+    tw = w
     g = wd.g
     note = f'{wd.summary()}; {len(w.blocks)} blocks'
     free = tuple(p['id'] for p in wd.data['buildings'] if p['spec'] == 'open_plot')   # free plots
@@ -90,7 +88,7 @@ def main():
     wl = wd.world()                                 # seed and gate position (ward file, USER)
     note += (f'\nWorld seed {wl["seed"]}; gate at X {wl["gate_point"][0]}, Y {wl["gate_point"][1]}, '
              f'Z {wl["gate_point"][2]}')
-    render(tw, iso('front-right'), f'{OUT}/ward_iso_gate.png', labels=gate, clip=under,
+    render(tw, iso('front-left'), f'{OUT}/ward_iso_gate.png', labels=gate, clip=under,
            title='Järngård ward 1: the whole ward from outside the gate', note=note,
            scale=ISO_SCALE, style=st, compass=rose)
 
@@ -108,7 +106,7 @@ def main():
         L('Kitchen house and yard', mid('kitchen'), 'left'),
         L(f'Food farm (16 crops), plots {plots(wd, "food_farm")}', mid('food_farm'), 'left'),
     ] + [L(f'Free plot {plots(wd, b)}', centre(wd.module_box(b), g), 'right') for b in free]
-    render(tw, iso('back-left'), f'{OUT}/ward_iso_back.png', labels=back, clip=under,
+    render(tw, iso('back-right'), f'{OUT}/ward_iso_back.png', labels=back, clip=under,
            title='Järngård ward 1: the whole ward from the back (south-east)', note=note,
            scale=ISO_SCALE, style=st, compass=rose)
 

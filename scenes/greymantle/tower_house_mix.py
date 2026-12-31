@@ -183,26 +183,26 @@ def _pts():
 def _labels(key):
     p = _pts()
     return {
-        'm1': [L('Front-left: diorite quoins + lintels (E)', p['corner'], 'left'),
-               L('Stone bricks + cracked / mossy', p['low'], 'right')],
-        'm2': [L('Diorite long/short quoins', p['corner'], 'left'),
-               L('Stone bricks + cracked / mossy', p['low'], 'right'),
-               L('Stone-brick string course', p['course'], 'right'),
-               L('Diorite crown (top 3 rows)', p['crown'], 'right'),
-               L('Diorite turrets', p['turret'], 'left')],
-        'm3': [L('Diorite long/short quoins', p['corner'], 'left'),
-               L('Diorite window lintels', p['lintel'], 'right'),
-               L('Deepslate-brick corbel ring', p['ring'], 'right'),
-               L('Stone-brick turrets and gables', p['turret'], 'left')],
-        'm4': [L('Deepslate-brick course every 2nd floor', p['band'], 'right'),
-               L('Deepslate-brick corbel ring', p['ring'], 'right'),
-               L('Diorite wall-head course', p['head'], 'right'),
-               L('Diorite turrets', p['turret'], 'left'),
-               L('Diorite gable copings', p['coping'], 'left')],
-        'm5': [L('Diorite long/short quoins', p['corner'], 'left'),
-               L('Deepslate-brick band every 2nd floor', p['band'], 'right'),
-               L('Stone bricks + cracked / mossy', p['low'], 'right'),
-               L('Diorite turrets', p['turret'], 'left')],
+        'm1': [L('Front-left: diorite quoins + lintels (E)', p['corner'], 'right'),
+               L('Stone bricks + cracked / mossy', p['low'], 'left')],
+        'm2': [L('Diorite long/short quoins', p['corner'], 'right'),
+               L('Stone bricks + cracked / mossy', p['low'], 'left'),
+               L('Stone-brick string course', p['course'], 'left'),
+               L('Diorite crown (top 3 rows)', p['crown'], 'left'),
+               L('Diorite turrets', p['turret'], 'right')],
+        'm3': [L('Diorite long/short quoins', p['corner'], 'right'),
+               L('Diorite window lintels', p['lintel'], 'left'),
+               L('Deepslate-brick corbel ring', p['ring'], 'left'),
+               L('Stone-brick turrets and gables', p['turret'], 'right')],
+        'm4': [L('Deepslate-brick course every 2nd floor', p['band'], 'left'),
+               L('Deepslate-brick corbel ring', p['ring'], 'left'),
+               L('Diorite wall-head course', p['head'], 'left'),
+               L('Diorite turrets', p['turret'], 'right'),
+               L('Diorite gable copings', p['coping'], 'right')],
+        'm5': [L('Diorite long/short quoins', p['corner'], 'right'),
+               L('Deepslate-brick band every 2nd floor', p['band'], 'left'),
+               L('Stone bricks + cracked / mossy', p['low'], 'left'),
+               L('Diorite turrets', p['turret'], 'right')],
     }[key]
 
 
@@ -222,7 +222,7 @@ def _m1_labels():
               'b2': (tx + 4.5, top - 0.5, tz),                 # crown, front face
               'h': (tx + 4.5, top + CORBEL_DY + 0.7, tz - 1),  # corbel ring, front
               }[key]
-        side = 'left' if key in ('e', 'f') else 'right'
+        side = 'right' if key in ('e', 'f') else 'left'
         out.append(L(f'{names[key]}', at, side))
     return out
 

@@ -77,12 +77,12 @@ def build(c, m, p):
     ox, oz = P.OUT_VEC[out]
     xc, zc = (x0 + x1) / 2 + 0.5, (z0 + z1) / 2 + 0.5
     face = (xc + ox * (x1 - x0 + 1) / 2, zc + oz * (z1 - z0 + 1) / 2)
-    acc = [('Merlon caps ({A})', (x0 + 0.5, top + 2.5, z0), 'left'),
-           ('Base batter + base course ({A})', (x0 + 2.5, 0.5, z0 - 1), 'left'),
-           ('Deck at g+12 (walls to g+11)', (x1 - 1.5, top + 1, z0 + 2), 'right'),
-           ('Walk door 2 x 3 at g+6', doors[0], 'right')]
+    acc = [('Merlon caps ({A})', (x0 + 0.5, top + 2.5, z0), 'right'),
+           ('Base batter + base course ({A})', (x0 + 2.5, 0.5, z0 - 1), 'right'),
+           ('Deck at g+12 (walls to g+11)', (x1 - 1.5, top + 1, z0 + 2), 'left'),
+           ('Walk door 2 x 3 at g+6', doors[0], 'left')]
     if ground_door:
-        acc.append(('Ground door 1 wide in the inner corner', (lx + 0.5, 1, lz + 0.5), 'right'))
+        acc.append(('Ground door 1 wide in the inner corner', (lx + 0.5, 1, lz + 0.5), 'left'))
     return dict(footprint=box, top=top, doors=doors, walk=walk,
                 ground_door=(lx + 0.5, 1, lz + 0.5) if ground_door else None,
                 lane=step_in if ground_door else None,

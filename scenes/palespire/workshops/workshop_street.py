@@ -91,24 +91,24 @@ def main():
             f'{STREET_GAP} blocks apart along a 3-wide path. One or two storeys each, well under the castle.')
     render(w, cam(), 'out/palespire_workshops_street.png', title='Palespire workshops: a little street by the castle',
            note=note, scale=STREET_SCALE, min_long_side=MIN_LONG, style=style, labels=[
-               L(f'Castle tower, {tower.wide} wide, 54 tall (tower.mason.yaml)', (tx, 40, 0), side='left'),
-               L('Glassmaker: stained glass, two kilns', (g + 5.5, 8.5, 0), side='left'),
-               L('Kiln stacks', (g - 1.5, gi['stack_top'], 2.5), side='left'),
-               L('Brewery: round tower, smoking spire', (b + 0.5, bi['spire_tip'] - 2, -1.5), side='right'),
-               L('Brewhouse hall', (b + 7.5, 3.5, 0), side='right'),
-               L('Stonemason: open work bay', (s + 5.5, 3, 0), side='right'),
-               L('Stone yard and gantry crane', (s + si['crane_x'] + 0.5, si['crane_top'] + 1, 3.5), side='right'),
-               L('The street: a dirt path', (s + 8.5, 0, PATH_Z[0] + 1.5), side='right'),
+               L(f'Castle tower, {tower.wide} wide, 54 tall (tower.mason.yaml)', (tx, 40, 0), side='right'),
+               L('Glassmaker: stained glass, two kilns', (g + 5.5, 8.5, 0), side='right'),
+               L('Kiln stacks', (g - 1.5, gi['stack_top'], 2.5), side='right'),
+               L('Brewery: round tower, smoking spire', (b + 0.5, bi['spire_tip'] - 2, -1.5), side='left'),
+               L('Brewhouse hall', (b + 7.5, 3.5, 0), side='left'),
+               L('Stonemason: open work bay', (s + 5.5, 3, 0), side='left'),
+               L('Stone yard and gantry crane', (s + si['crane_x'] + 0.5, si['crane_top'] + 1, 3.5), side='left'),
+               L('The street: a dirt path', (s + 8.5, 0, PATH_Z[0] + 1.5), side='left'),
            ])
     render(w, cam('back-right'), 'out/palespire_workshops_street_back.png',
            title='Palespire workshops, from the back-right', scale=STREET_SCALE, min_long_side=MIN_LONG, style=style,
            note='The backs: a door in each, the stone yard\'s wall, the brewery tower over its hall.',
            labels=[
-               L('Stone yard', (s + 16.5, 1, 8), side='left'),
-               L('Stonemason', (s + 5.5, 4, 9), side='left'),
-               L('Brewery', (b + 5.5, 4, 9), side='right'),
-               L('Glassmaker', (g + 5.5, 4, 9), side='right'),
-               L('Castle tower', (t + 5.5, 20, 11), side='right'),
+               L('Stone yard', (s + 16.5, 1, 8), side='right'),
+               L('Stonemason', (s + 5.5, 4, 9), side='right'),
+               L('Brewery', (b + 5.5, 4, 9), side='left'),
+               L('Glassmaker', (g + 5.5, 4, 9), side='left'),
+               L('Castle tower', (t + 5.5, 20, 11), side='left'),
            ])
 
 

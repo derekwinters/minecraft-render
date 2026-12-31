@@ -46,7 +46,7 @@ def build():
         top = max(y for _, y, _ in st.world.blocks)
         how = f'turned {turn * 90} degrees' if turn else 'mirrored' if mirror else 'as drawn'
         labels.append(L(f'{name}, {how}', ((x0 + x1 + 1) / 2, top + 1, (z0 + z1 + 1) / 2),
-                        side='left' if i == 0 else 'right'))
+                        side='right' if i == 0 else 'left'))
     return w, labels
 
 

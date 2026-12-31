@@ -174,18 +174,18 @@ def room_bedroom(w, t, F, top):
     P(w, t, 4, F, 0, 'lectern')
     P(w, t, 5, F, 0, 'barrel')                                # spare blankets
     lantern(w, t, 2, F, 3)
-    return [it('Red bed: sleeping sets your respawn point', (0.5, 1, 3), 'left', True),
-            it('Night stands (barrels) + candles', (0, 1.4, 2), 'left', True),
-            it('Red banner over the bed', (0, 3, 3), 'left'),
-            it('Wardrobe: planks + open trapdoors', (0, 2, 6.5), 'left'),
-            it('Clothes chest', (0, 1, 5), 'left', True),
-            it('Rug (red carpet)', (2, 0.1, 3), 'left'),
-            it('Writing desk + candle', (2.5, 1, 0), 'right', True),
-            it('Chair', (3, 0.5, 1), 'right'),
-            it('Lectern (journal)', (4, 1, 0), 'right', True),
-            it('Blanket barrel', (5, 1, 0), 'right', True),
-            it('Fireplace on the chimney breast', (5, 1, 3.5), 'right'),
-            it('Hearth stones', (4, 0, 3.5), 'right', only='plan')]
+    return [it('Red bed: sleeping sets your respawn point', (0.5, 1, 3), 'right', True),
+            it('Night stands (barrels) + candles', (0, 1.4, 2), 'right', True),
+            it('Red banner over the bed', (0, 3, 3), 'right'),
+            it('Wardrobe: planks + open trapdoors', (0, 2, 6.5), 'right'),
+            it('Clothes chest', (0, 1, 5), 'right', True),
+            it('Rug (red carpet)', (2, 0.1, 3), 'right'),
+            it('Writing desk + candle', (2.5, 1, 0), 'left', True),
+            it('Chair', (3, 0.5, 1), 'left'),
+            it('Lectern (journal)', (4, 1, 0), 'left', True),
+            it('Blanket barrel', (5, 1, 0), 'left', True),
+            it('Fireplace on the chimney breast', (5, 1, 3.5), 'left'),
+            it('Hearth stones', (4, 0, 3.5), 'left', only='plan')]
 
 
 def room_storage(w, t, F, top):
@@ -211,19 +211,19 @@ def room_storage(w, t, F, top):
     for name, (step, cl) in closet_cells(t).items():          # a chest in each closet
         cx, cz = cl[1]
         P(w, t, cx, t.top - 3, cz, 'chest', facing='+x' if cx < 0 else '-x')
-    return [it('Double chest, 2 high, item-frame labels above', (0, 2, 3.5), 'left', True),
-            it('Double chest, 2 high', (1, 2, 6.5), 'left', True),
-            it('Barrels under the windows', (0, 1, 2), 'left', True),
-            it('Barrel row (2 high) + frames', (2.5, 2, 0.3), 'right', True),
-            it('Crafting table', (1, 1, 0), 'left', True),
-            it('Shulker-box shelf (lids need air above)', (5, 1, 1.5), 'right', True),
-            it('Ender chest', (2, 0.8, 4), 'left', True),
-            it('Turret closet: chest + candle', (0, 2.5, -1), 'left', only='plan'),
-            it('Turret closet: chest + candle ', (6, 2.5, 0), 'right', only='plan'),
-            it('Turret closet (3 in all): chest + candle', (6, 2.5, 0), 'right', only='cut'),
-            it('Turret closet: chest + candle  ', (-1, 2.5, 7), 'left', only='plan'),
-            it('Step up into the closet', (5, 0.5, 0), 'right', only='plan'),
-            it('Chimney flue (no fire on this floor)', (5, 1, 3.5), 'right')]
+    return [it('Double chest, 2 high, item-frame labels above', (0, 2, 3.5), 'right', True),
+            it('Double chest, 2 high', (1, 2, 6.5), 'right', True),
+            it('Barrels under the windows', (0, 1, 2), 'right', True),
+            it('Barrel row (2 high) + frames', (2.5, 2, 0.3), 'left', True),
+            it('Crafting table', (1, 1, 0), 'right', True),
+            it('Shulker-box shelf (lids need air above)', (5, 1, 1.5), 'left', True),
+            it('Ender chest', (2, 0.8, 4), 'right', True),
+            it('Turret closet: chest + candle', (0, 2.5, -1), 'right', only='plan'),
+            it('Turret closet: chest + candle ', (6, 2.5, 0), 'left', only='plan'),
+            it('Turret closet (3 in all): chest + candle', (6, 2.5, 0), 'left', only='cut'),
+            it('Turret closet: chest + candle  ', (-1, 2.5, 7), 'right', only='plan'),
+            it('Step up into the closet', (5, 0.5, 0), 'left', only='plan'),
+            it('Chimney flue (no fire on this floor)', (5, 1, 3.5), 'left')]
 
 
 INGREDIENTS = ['blaze_powder', 'nether_wart', 'glowstone', 'redstone', 'gunpowder']
@@ -243,14 +243,14 @@ def room_potion(w, t, F, top):
     frame_on(w, t, 0, F + 1, 5, '+z', 'bottle')               # never pairs with a chest)
     P(w, t, 2, F, 3, 'lectern')                               # recipe book, at the stair head
     lantern(w, t, 3, F, 3)
-    return [it('Brewing stand on a deepslate counter', (4, 1.5, 0), 'right', True),
-            it('Counter end guards the stair', (3, 0.5, 0), 'right', only='cut'),
-            it('Water cauldron (fill bottles)', (5, 1, 1), 'right', True),
+    return [it('Brewing stand on a deepslate counter', (4, 1.5, 0), 'left', True),
+            it('Counter end guards the stair', (3, 0.5, 0), 'left', only='cut'),
+            it('Water cauldron (fill bottles)', (5, 1, 1), 'left', True),
             it('5 ingredient barrels, item-frame labels (open from the top)', (3, 1, 5),
-               'right', True),
-            it('Glass-bottle barrel, label on the wall above', (0, 1.2, 5), 'left', True),
-            it('Lectern with the recipe book', (2, 1, 3), 'left', True),
-            it('Fireplace', (5, 1, 2.5), 'right')]
+               'left', True),
+            it('Glass-bottle barrel, label on the wall above', (0, 1.2, 5), 'right', True),
+            it('Lectern with the recipe book', (2, 1, 3), 'right', True),
+            it('Fireplace', (5, 1, 2.5), 'left')]
 
 
 def room_potion_store(w, t, F, top):
@@ -274,16 +274,16 @@ def room_potion_store(w, t, F, top):
             P(w, t, cx, ty - 1, cz, 'soul_sand')
             P(w, t, cx, ty, cz, 'nether_wart')
     return [it('Nether wart in sunk soul sand (4 x 2, no light needed)', (2.5, 0.3, 4.5),
-               'left', True),
-            it('Potion chest (double) + label', (5, 1, 4.5), 'right', True),
-            it('Cauldron of stored potion', (5, 1, 1), 'right', True),
-            it('Wart harvest barrel + label', (4, 1, 0), 'right', True),
-            it('Turret closet: wart on soul sand', (5, 1.9, -1), 'right', only='plan'),
-            it('Turret closet: wart on soul sand ', (-1, 1.9, 5), 'left', only='plan'),
+               'right', True),
+            it('Potion chest (double) + label', (5, 1, 4.5), 'left', True),
+            it('Cauldron of stored potion', (5, 1, 1), 'left', True),
+            it('Wart harvest barrel + label', (4, 1, 0), 'left', True),
+            it('Turret closet: wart on soul sand', (5, 1.9, -1), 'left', only='plan'),
+            it('Turret closet: wart on soul sand ', (-1, 1.9, 5), 'right', only='plan'),
             it('Turret closet floor: soul sand (wart above the cut; 2 closets)', (6, 1.9, 0),
-               'right', only='cut'),
-            it('Step up into the closet', (5, 0.5, 0.3), 'right', only='plan'),
-            it('Fireplace', (5, 1, 2.5), 'right')]
+               'left', only='cut'),
+            it('Step up into the closet', (5, 0.5, 0.3), 'left', only='plan'),
+            it('Fireplace', (5, 1, 2.5), 'left')]
 
 
 TALL_ROOMS = ['store', 'hall', 'bedroom', 'storage', 'garret']
@@ -319,7 +319,7 @@ def tower(w, x0, z0, g, size, rooms):
             mz = sum(c[1] for c in land) / len(land)
             n = f' ({len(land)} cells)' if len(land) > 1 else ''
             items[r] = ROOM_FN[r](w, t, F, k == t.n - 1) + [
-                it(f'Stair landing{n}', (mx, 0, mz), 'left' if mx < t.IW / 2 else 'right')]
+                it(f'Stair landing{n}', (mx, 0, mz), 'right' if mx < t.IW / 2 else 'left')]
         else:
             I.ROOM_FN[(size, r)](w, t, F)
             items[r] = []
@@ -389,19 +389,19 @@ def room_armory(w, t, F):
         P(w, t, 10, F, iz, 'chest', facing='-x')              # spare-gear double chest
     lantern(w, t, 3, F, 2)
     lantern(w, t, 8, F, 2)
-    return [it('Armour stands: a pair flanking the back-wall centre', (4, 1.6, 4), 'left', True),
-            it('Banner above each stand', (6, 3.4, 4), 'right', only='cut'),
-            it('Weapon rack: item frames (swords, bows, crossbow, tridents)', (0, 2.5, 3.5), 'left'),
-            it('Spare-gear double chest + labels', (0.5, 1, 0), 'left', True),
-            it('Smithing table', (2, 1, 0), 'left', True),
-            it('Anvil', (3, 1, 0), 'left', True),
-            it('Grindstone', (4, 1, 0), 'right', True),
-            it('Fletching table', (6, 1, 0), 'right', True),
-            it('Barrel of arrows', (7, 1, 0), 'right', True),
-            it('Arrow double chest', (8.5, 1, 0), 'right', True),
-            it('Double chest: spare armour', (10, 1, 3.5), 'right', True),
-            it('Wall-walk door (both side walls)', (10.6, 1, 1.5), 'right'),
-            it('Ladder hatch from the guardroom below', (HATCH[0], 0, HATCH[1]), 'right')]
+    return [it('Armour stands: a pair flanking the back-wall centre', (4, 1.6, 4), 'right', True),
+            it('Banner above each stand', (6, 3.4, 4), 'left', only='cut'),
+            it('Weapon rack: item frames (swords, bows, crossbow, tridents)', (0, 2.5, 3.5), 'right'),
+            it('Spare-gear double chest + labels', (0.5, 1, 0), 'right', True),
+            it('Smithing table', (2, 1, 0), 'right', True),
+            it('Anvil', (3, 1, 0), 'right', True),
+            it('Grindstone', (4, 1, 0), 'left', True),
+            it('Fletching table', (6, 1, 0), 'left', True),
+            it('Barrel of arrows', (7, 1, 0), 'left', True),
+            it('Arrow double chest', (8.5, 1, 0), 'left', True),
+            it('Double chest: spare armour', (10, 1, 3.5), 'left', True),
+            it('Wall-walk door (both side walls)', (10.6, 1, 1.5), 'left'),
+            it('Ladder hatch from the guardroom below', (HATCH[0], 0, HATCH[1]), 'left')]
 
 
 # ================================================================ plain shell for new modules
@@ -533,18 +533,18 @@ def room_loom(w, t, F):
         P(w, t, ix, F, iz, f'{c}_carpet')
     lantern(w, t, 5, F, 2)
     lantern(w, t, 8, F, 3)
-    return [it('Loom', (4, 1, 0), 'left', True),
-            it('Water cauldron (Bedrock: dye leather armour)', (6, 1, 0), 'right', True),
-            it('Banner display (left wall)', (0, 3, 4.5), 'left', only='cut'),
-            it('Carpet sampler', (5.5, 0.1, 2.5), 'left'),
-            it('Straight stair up (5 treads)', (3, 3, 5), 'left'),
-            it('Wool barrels, one per colour + frames', (10, 1, 1.5), 'right', True),
-            it('Dye barrels + frames', (7.5, 1, 5), 'right', True),
-            it('Chest: banner patterns, spare banners', (10, 1, 5), 'right', True),
-            it('Bed corner: crafting table', (9, 1, 0), 'right', True),
-            it('Bed corner: planks chest', (8, 1, 0), 'right', True),
-            it('Finished bed', (7, 0.6, 0.5), 'right'),
-            it('Front door', (5, 1, -0.5), 'right', only='plan')]
+    return [it('Loom', (4, 1, 0), 'right', True),
+            it('Water cauldron (Bedrock: dye leather armour)', (6, 1, 0), 'left', True),
+            it('Banner display (left wall)', (0, 3, 4.5), 'right', only='cut'),
+            it('Carpet sampler', (5.5, 0.1, 2.5), 'right'),
+            it('Straight stair up (5 treads)', (3, 3, 5), 'right'),
+            it('Wool barrels, one per colour + frames', (10, 1, 1.5), 'left', True),
+            it('Dye barrels + frames', (7.5, 1, 5), 'left', True),
+            it('Chest: banner patterns, spare banners', (10, 1, 5), 'left', True),
+            it('Bed corner: crafting table', (9, 1, 0), 'left', True),
+            it('Bed corner: planks chest', (8, 1, 0), 'left', True),
+            it('Finished bed', (7, 0.6, 0.5), 'left'),
+            it('Front door', (5, 1, -0.5), 'left', only='plan')]
 
 
 def room_cartography(w, t, F):
@@ -571,16 +571,16 @@ def room_cartography(w, t, F):
     lantern(w, t, 2, F, 2)
     lantern(w, t, 8, F, 2)
     lantern(w, t, 5, F, 1)
-    return [it('Map wall: 11 x 3 = 33 maps in item frames', (2, 2.5, 5), 'left'),
-            it('Cartography table', (1, 1, 0), 'left', True),
-            it('Cartography table ', (9, 1, 0), 'right', True),
-            it('Planning table (slabs + carpet charts)', (4, 1, 2.5), 'left'),
-            it('Lectern (atlas)', (0, 1, 2), 'left', True),
-            it('Chest: paper, compasses, maps + labels', (10, 1, 1.5), 'right', True),
-            it('Barrel: blank maps', (10, 1, 4), 'right', True),
-            it('Stair arrives (landing)', (6, 0, 5), 'right'),
-            it('Rail round the stair opening', (4, 0.6, 4), 'right'),
-            it('Lanterns', (8, 3.3, 2), 'right')]
+    return [it('Map wall: 11 x 3 = 33 maps in item frames', (2, 2.5, 5), 'right'),
+            it('Cartography table', (1, 1, 0), 'right', True),
+            it('Cartography table ', (9, 1, 0), 'left', True),
+            it('Planning table (slabs + carpet charts)', (4, 1, 2.5), 'right'),
+            it('Lectern (atlas)', (0, 1, 2), 'right', True),
+            it('Chest: paper, compasses, maps + labels', (10, 1, 1.5), 'left', True),
+            it('Barrel: blank maps', (10, 1, 4), 'left', True),
+            it('Stair arrives (landing)', (6, 0, 5), 'left'),
+            it('Rail round the stair opening', (4, 0.6, 4), 'left'),
+            it('Lanterns', (8, 3.3, 2), 'left')]
 
 
 # ================================================================ kitchen
@@ -631,10 +631,10 @@ def kitchen(w, cx0, cz0, g):
         P(w, t, ix, loft, t.ID - 1, 'barrel')
     P(w, t, 9, loft, t.ID - 2, 'barrel')
     P(w, t, 5, loft, 1, 'hay_block')
-    loft_items = wi + [it('Ladder up from the kitchen', (0, -0.5, 5), 'left'),
-                       it('Loft store: hay bales', (5.5, 1, 0), 'right'),
-                       it('Loft store: barrels', (7, 1, 5), 'right'),
-                       it('Chimney breast', (9, 1, 2.5), 'right')]
+    loft_items = wi + [it('Ladder up from the kitchen', (0, -0.5, 5), 'right'),
+                       it('Loft store: hay bales', (5.5, 1, 0), 'left'),
+                       it('Loft store: barrels', (7, 1, 5), 'left'),
+                       it('Chimney breast', (9, 1, 2.5), 'left')]
     # kitchen garden in the yard behind
     gx0, gx1, gz0, gz1 = cx0 + 1, cx0 + 14, cz0 + 11, cz0 + 15
     crops = ['wheat'] * 3 + ['carrots'] * 3 + ['potatoes'] * 3 + ['beetroots'] * 3
@@ -686,20 +686,20 @@ def room_kitchen(w, t, F):
     lantern(w, t, 3, F, 1)
     lantern(w, t, 8, F, 2)
     s = SMOKERS[0]
-    return [it('Input chest (raw food) on a hopper pointing DOWN', (s, 3.9, b), 'left', True),
-            it('Smoker, raised 1 (smoker at floor + 1)', (s, 1.5, b), 'left', True, only='cut'),
-            it('Output chest (cooked food)', (s, 0.9, b - 1), 'left', True),
-            it('Fuel chest on a hopper into the smoker side (back)', (s, 2.9, b + 1), 'right', True),
-            it('Prep counter either side of the smoker', (s + 1, 1, b), 'right'),
-            it('Service aisle behind the smoker (fuel)', (4.5, 0, 5), 'right', only='plan'),
-            it('Water cauldron = sink', (0, 1, 0), 'left', True),
-            it('Counter (spruce top slabs)', (0, 1, 2.5), 'left'),
-            it('Hearth: one campfire under the chimney', (9, 0.5, HEARTH_IZ), 'right', True),
-            it('Long serving table + bench', (6, 1, 1.5), 'right'),
-            it('Cake', (6, 1.5, 2), 'right', True, only='plan'),
-            it('Composter', (9, 1, 0), 'right', True, only='plan'),
-            it('Food barrels + hay bale', (9, 1, 4.5), 'right', True),
-            it('Ladder to the loft', (0, 1.5, 5), 'left')]
+    return [it('Input chest (raw food) on a hopper pointing DOWN', (s, 3.9, b), 'right', True),
+            it('Smoker, raised 1 (smoker at floor + 1)', (s, 1.5, b), 'right', True, only='cut'),
+            it('Output chest (cooked food)', (s, 0.9, b - 1), 'right', True),
+            it('Fuel chest on a hopper into the smoker side (back)', (s, 2.9, b + 1), 'left', True),
+            it('Prep counter either side of the smoker', (s + 1, 1, b), 'left'),
+            it('Service aisle behind the smoker (fuel)', (4.5, 0, 5), 'left', only='plan'),
+            it('Water cauldron = sink', (0, 1, 0), 'right', True),
+            it('Counter (spruce top slabs)', (0, 1, 2.5), 'right'),
+            it('Hearth: one campfire under the chimney', (9, 0.5, HEARTH_IZ), 'left', True),
+            it('Long serving table + bench', (6, 1, 1.5), 'left'),
+            it('Cake', (6, 1.5, 2), 'left', True, only='plan'),
+            it('Composter', (9, 1, 0), 'left', True, only='plan'),
+            it('Food barrels + hay bale', (9, 1, 4.5), 'left', True),
+            it('Ladder to the loft', (0, 1.5, 5), 'right')]
 
 
 # ================================================================ stable (SUPERSEDED)
@@ -762,9 +762,9 @@ def stable(w, cx0, cz0, g):
             if ix > 3 or iz > 4:                              # not inside the groom's room
                 P(w, t, ix, loft, iz, 'hay_block')
     P(w, t, 4, loft + 1, 0, 'hay_block')
-    loft_items = wi + [it('Ladder up from the feed bay', (0, -0.5, 10), 'left'),
-                       it('Hay bales along the eaves', (10, 1, 0), 'right'),
-                       it('Hay bales along the eaves ', (12, 1, 10), 'right')]
+    loft_items = wi + [it('Ladder up from the feed bay', (0, -0.5, 10), 'right'),
+                       it('Hay bales along the eaves', (10, 1, 0), 'left'),
+                       it('Hay bales along the eaves ', (12, 1, 10), 'left')]
     # paddock: the rest of the two-cell pair, oak fence
     px0, px1, pz0, pz1 = t.x1 + 2, cx0 + 31, cz0 + 1, cz0 + 14
     for x in range(px0, px1 + 1):
@@ -839,21 +839,21 @@ def room_stable(w, t, F):
     lantern(w, t, 9, F, 5)
     lantern(w, t, 17, F, 5)
     s0 = stall_x(0)
-    return [it('Stall 3 x 3 (clear) with fence-gate front', (s0 + 1, 0.3, 1), 'left'),
-            it('Hay bale (feed)', (s0, 1, 0), 'left', True),
-            it('Water trough (water cauldron)', (s0 + 2, 1, 0), 'left', True),
-            it('Fence gate into the stall', (s0 + 1, 1, 3), 'left'),
-            it('Oak-fence divider', (stall_x(1) - 1, 1, 1), 'left', only='plan'),
-            it('Tack room: chests (saddles, leads)', (0.5, 1, 0), 'left', True),
-            it('Golden-carrot barrel', (2, 1, 0), 'left', True, only='plan'),
-            it('Horse armour in item frames (stands cannot hold it)', (0, 2, 1.5), 'left'),
-            it('Lectern (stud book)', (2, 1, 2), 'left', True, only='plan'),
-            it('Feed bay: hay stacks', (2, 1.5, 8.5), 'left'),
-            it('Ladder to the hay loft', (0, 1.5, 10), 'left'),
-            it('Aisle 3 wide (x), wagon gates both gables', (10, 0, 5), 'right'),
-            it('Wagon gate: 3 fence gates (open shown)', (19, 1, 5), 'right'),
-            it('Horse (placeholder)', (stall_x(2) + 1, 1.5, 1), 'right'),
-            it('Stall lantern', (stall_x(3) + 1, 3.3, 9), 'right', only='plan')]
+    return [it('Stall 3 x 3 (clear) with fence-gate front', (s0 + 1, 0.3, 1), 'right'),
+            it('Hay bale (feed)', (s0, 1, 0), 'right', True),
+            it('Water trough (water cauldron)', (s0 + 2, 1, 0), 'right', True),
+            it('Fence gate into the stall', (s0 + 1, 1, 3), 'right'),
+            it('Oak-fence divider', (stall_x(1) - 1, 1, 1), 'right', only='plan'),
+            it('Tack room: chests (saddles, leads)', (0.5, 1, 0), 'right', True),
+            it('Golden-carrot barrel', (2, 1, 0), 'right', True, only='plan'),
+            it('Horse armour in item frames (stands cannot hold it)', (0, 2, 1.5), 'right'),
+            it('Lectern (stud book)', (2, 1, 2), 'right', True, only='plan'),
+            it('Feed bay: hay stacks', (2, 1.5, 8.5), 'right'),
+            it('Ladder to the hay loft', (0, 1.5, 10), 'right'),
+            it('Aisle 3 wide (x), wagon gates both gables', (10, 0, 5), 'left'),
+            it('Wagon gate: 3 fence gates (open shown)', (19, 1, 5), 'left'),
+            it('Horse (placeholder)', (stall_x(2) + 1, 1.5, 1), 'left'),
+            it('Stall lantern', (stall_x(3) + 1, 3.3, 9), 'left', only='plan')]
 
 
 # ================================================================ checks
@@ -1165,10 +1165,10 @@ def wall_stalls(w, t, F, ix_first, n, close_last):
         items += [it(f'stall {k + 1} hay', (x0, 1, back), work=True, only='check'),
                   it(f'stall {k + 1} trough', (x0 + 2, 1, back), work=True, only='check')]
     s0 = ix_first + (n // 2) * (STALL + 1)                   # label a middle stall
-    items = [it('Stall 3 x 3 (clear), fence-gate front', (s0 + 1, 0.3, rows[0]), 'right'),
-             it('Hay bale (feed) against the curtain', (s0, 1, back), 'right'),
-             it('Water trough (water cauldron)', (s0 + 2, 1, back), 'right'),
-             it('Fence gate into the stall', (s0 + 1, 1, fz), 'right')] + items
+    items = [it('Stall 3 x 3 (clear), fence-gate front', (s0 + 1, 0.3, rows[0]), 'left'),
+             it('Hay bale (feed) against the curtain', (s0, 1, back), 'left'),
+             it('Water trough (water cauldron)', (s0 + 2, 1, back), 'left'),
+             it('Fence gate into the stall', (s0 + 1, 1, fz), 'left')] + items
     return starts, items
 
 
@@ -1188,10 +1188,10 @@ def tack_fit(w, t, F, cells_x, iz_back, frame_wall_x, lect, light):
     frame_on(w, t, fx, F + 2, fa, '-x', 'diamond_horse_armor')
     P(w, t, lect[0], F, lect[1], 'lectern', facing='-x')
     lantern(w, t, light[0], F, light[1])
-    return [it('Tack room: chests (saddles, leads)', (cx[0] + 0.5, 1, iz_back), 'left', True),
-            it('Golden-carrot barrel', (cx[2], 1, iz_back), 'left', True),
-            it('Horse armour in item frames', (fx, 1.5, fa + 0.5), 'left'),
-            it('Lectern (stud book)', (lect[0], 1, lect[1]), 'left', True)]
+    return [it('Tack room: chests (saddles, leads)', (cx[0] + 0.5, 1, iz_back), 'right', True),
+            it('Golden-carrot barrel', (cx[2], 1, iz_back), 'right', True),
+            it('Horse armour in item frames', (fx, 1.5, fa + 0.5), 'right'),
+            it('Lectern (stud book)', (lect[0], 1, lect[1]), 'right', True)]
 
 
 A_WINDOWS = (2, 9, 17, 20, 29)   # ESTIMATE: ix of A's ward-wall windows
@@ -1269,12 +1269,12 @@ def stable_wall_a(w, zc, g, roof=True, closed=False, x1=WS_X1, stalls=A_STALLS,
             P(w, t, ladder[0], y, ladder[1], 'ladder', wall='+z')
     for ix in lights:
         lantern(w, t, ix, F, 1)                                # aisle lights
-    items += [it('Tack room (closed, door to the aisle)', (1.5, 0.2, 4.5), 'left', only='plan'),
-              it('Ladder: tack room to the loft', (0, 1.5, 6), 'left'),
-              it('Aisle 3 wide along the wall', (16, 0, 1), 'right'),
-              it('Wagon door: 3 fence gates, 3 high', (wagon[1][0] + 1, 1.2, -1), 'right'),
-              it('Curtain = back wall of every stall', (22, 2.5, 7), 'right'),
-              it('Horse (placeholder)', (A_TACK + 1 + 2 * (STALL + 1) + 1, 1.5, 5), 'right', only='cut')]
+    items += [it('Tack room (closed, door to the aisle)', (1.5, 0.2, 4.5), 'right', only='plan'),
+              it('Ladder: tack room to the loft', (0, 1.5, 6), 'right'),
+              it('Aisle 3 wide along the wall', (16, 0, 1), 'left'),
+              it('Wagon door: 3 fence gates, 3 high', (wagon[1][0] + 1, 1.2, -1), 'left'),
+              it('Curtain = back wall of every stall', (22, 2.5, 7), 'left'),
+              it('Horse (placeholder)', (A_TACK + 1 + 2 * (STALL + 1) + 1, 1.5, 5), 'left', only='cut')]
     # ---- loft at the walk level
     hay = []
     for ix in range(1, t.IW - 5):
@@ -1303,14 +1303,14 @@ def stable_wall_a(w, zc, g, roof=True, closed=False, x1=WS_X1, stalls=A_STALLS,
             w.door(t.X(ix), loft, t.Z(iz), 'dark_oak_door', facing='+z')
             made.append(ix)
     loft_items = wi + [
-        it('Hay loft floor = wall-walk level (g+6)', (12, 0, 4), 'left'),
+        it('Hay loft floor = wall-walk level (g+6)', (12, 0, 4), 'right'),
         (it('Loft closed on the walk side: stone-brick wall, 2 doors', (loft_doors[0], 1.5, 6),
-            'left') if closed else
-         it('Loft open to the walk: step straight off it', (4, 0.5, 6), 'left')),
-        it('Hay bales under the low eaves', (hay[3], 1, 2), 'left', True),
-        it('Ladder up from the tack room', (0, 0.5, 6), 'left'),
-        it('Roof post on the walk edge', (posts[1], 1.5, 6), 'right'),
-        it('Roof: 1 in 2 from 3 above the walk', (18, 3.2, 6), 'right', only='cut')]
+            'right') if closed else
+         it('Loft open to the walk: step straight off it', (4, 0.5, 6), 'right')),
+        it('Hay bales under the low eaves', (hay[3], 1, 2), 'right', True),
+        it('Ladder up from the tack room', (0, 0.5, 6), 'right'),
+        it('Roof post on the walk edge', (posts[1], 1.5, 6), 'left'),
+        it('Roof: 1 in 2 from 3 above the walk', (18, 3.2, 6), 'left', only='cut')]
     return t, items, dict(loft=loft, starts=starts, worker=wr, loft_items=loft_items,
                           doors=doors, roof_top=y_hi, under=under, ladder=ladder,
                           closed=closed, loft_doors=made)
@@ -1362,10 +1362,10 @@ def stable_wall_b(w, zc, g, p, roof=True):
         w.put(T.x0, y, T.Z(3), K.BARS)                        # ground slit
     # ---- tack room (ground)
     titems = tack_fit(w, T, g, (1, 2, 3), T.ID - 1, (0, (4, 5)), lect=(4, 6), light=(2, 5))
-    titems += [it('Tack room in the tower (ground)', (2, 0.2, 2), 'right'),
-               it('Door from the stable aisle', (T.IW, 1, 1), 'right'),
-               it('Ward door', (2, 1, -1), 'right'),
-               it('Ladder to the walk, groom, loft, deck', (lad[0], 1.5, lad[1]), 'left')]
+    titems += [it('Tack room in the tower (ground)', (2, 0.2, 2), 'left'),
+               it('Door from the stable aisle', (T.IW, 1, 1), 'left'),
+               it('Ward door', (2, 1, -1), 'left'),
+               it('Ladder to the walk, groom, loft, deck', (lad[0], 1.5, lad[1]), 'right')]
     # ---- walk passage + groom's room (+6)
     F1 = K.floor_level(g, 1)
     part = K.WALL_THICK                                      # partition 3 rows in from the field side
@@ -1374,10 +1374,10 @@ def stable_wall_b(w, zc, g, p, roof=True):
                          [(ix, piz) for ix in range(T.IW)], door=(2, piz), door_facing='+z',
                          bed=(0, 2), bed_facing='-z', chest=(0, 4), chest_facing='+x',
                          light=(T.IW - 1, 0), hanging=False, mat='oak_planks', side='right')
-    witems = wi + [it('Walk passage: the walk runs through the tower', (2, 0.3, T.ID - 2), 'left'),
-                   it('Walk door (both side walls), 2 x 3', (0, 1.5, zc - T.Z(0)), 'left'),
-                   it("Door to the groom's room", (2, 1, piz), 'left'),
-                   it('Ladder (through every floor)', (lad[0], 1.5, lad[1]), 'left')]
+    witems = wi + [it('Walk passage: the walk runs through the tower', (2, 0.3, T.ID - 2), 'right'),
+                   it('Walk door (both side walls), 2 x 3', (0, 1.5, zc - T.Z(0)), 'right'),
+                   it("Door to the groom's room", (2, 1, piz), 'right'),
+                   it('Ladder (through every floor)', (lad[0], 1.5, lad[1]), 'right')]
     # ---- hay loft (+12)
     F2 = K.floor_level(g, 2)
     for ix in range(1, T.IW):
@@ -1386,8 +1386,8 @@ def stable_wall_b(w, zc, g, p, roof=True):
             if iz < 2 and ix > 1:
                 P(w, T, ix, F2 + 1, iz, 'hay_block')
     lantern(w, T, 2, F2, 6)
-    hitems = [it('Hay loft (+12): hay bales', (3, 1, 3), 'right', True),
-              it('Ladder up from the tack room', (lad[0], 1.5, lad[1]), 'left')]
+    hitems = [it('Hay loft (+12): hay bales', (3, 1, 3), 'left', True),
+              it('Ladder up from the tack room', (lad[0], 1.5, lad[1]), 'right')]
     # ---- range (lean-to under the walk)
     x0, x1 = T.x1, WS_X1
     R = Frame(x0, z0, x1 - x0 + 1, WS_DEPTH + 1, g, K.STOREY)
@@ -1415,11 +1415,11 @@ def stable_wall_b(w, zc, g, p, roof=True):
     wagon_door(w, front, g, 2, '-z', opened=front[:1])
     endd = [(x1, R.Z(iz)) for iz in range(3)]
     wagon_door(w, endd, g, 2, '+x')
-    items += [it('Aisle 3 wide (2 clear at the ward wall)', (9, 0, 1), 'right'),
-              it('Wagon door: 3 gates, 2 high', (B_WAGON[0] + 1, 1, -1), 'right'),
-              it('End wagon door to the lane', (R.IW, 1, 1), 'right'),
-              it('Feed bay: hay stacks', (fb + 0.5, 1, 6), 'right'),
-              it('Horse (placeholder)', (2 * (STALL + 1) + 1, 1.5, 5), 'right', only='cut')]
+    items += [it('Aisle 3 wide (2 clear at the ward wall)', (9, 0, 1), 'left'),
+              it('Wagon door: 3 gates, 2 high', (B_WAGON[0] + 1, 1, -1), 'left'),
+              it('End wagon door to the lane', (R.IW, 1, 1), 'left'),
+              it('Feed bay: hay stacks', (fb + 0.5, 1, 6), 'left'),
+              it('Horse (placeholder)', (2 * (STALL + 1) + 1, 1.5, 5), 'left', only='cut')]
     return R, T, dict(ground=items, tack=titems, walk=witems, hay=hitems), dict(
         starts=starts, worker=wr, F1=F1, F2=F2, ladder=lad, aisle_door=aisle_door,
         under=under, roof_top=y_hi, front=front, end=endd)

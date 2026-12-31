@@ -13,17 +13,17 @@ exports = false
 [[labels]]
 text = "Walk: dirt path only"
 at = [10.5, 0, 28.5]
-side = "left"
+side = "right"
 views = ["stage_tile"]
 
 [[labels]]
 text = "Edge rows: dirt path, flush with the walk"
 at = [10.5, 0, 26.5]
-side = "left"
+side = "right"
 views = ["stage_tile"]
 
 [[labels]]
 text = "Torch on the ground, on a future post spot"
 at = [25.5, 0.5, 30.5]
-side = "right"
+side = "left"
 views = ["stage_tile"]

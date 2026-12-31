@@ -69,24 +69,24 @@ def labels(H, P, w):
     house's own label points (house.labels_front) where the role sits there."""
     nx, ny, nz = 0.5, H.NEEDLE_Y, 8.5
     out = [
-        L(f'Needle: {nice(P["finial"])}', (nx, ny + .5, nz), side='left'),
-        L(f'Collar: {nice(P["gold"])}', (nx, ny - 1.5, nz - .5), side='left'),
-        L(f'Roofs: {nice(P["roof"])}, {nice(P["roof_stairs"])}', (0.5, 19.5, 7), side='left'),
-        L(f'Upper storey: {nice(P["wall_smooth"])}', (0, 8.5, 4.5), side='left'),
-        L(f'Band and arches: {nice(P["trim"])}, {nice(P["trim_stairs"])}', (0, 5.5, 4), side='left'),
-        L(f'Ground storey: {nice(P["wall"])}', (1.5, 2.5, 0), side='left'),
-        L(f'Plinth: {nice(P["base"])}', (0, 0.5, 6), side='left'),
-        L(f'Ribs: {nice(P["rib"])}', (7, 8, 0), side='right'),
-        L(f'Balcony: {nice(P["wood"])}, {nice(P["fence"])}', (5.5, 6.5, -2), side='right'),
-        L(f'Windows: {nice(P["glass"])}', (2.5, 7.5, 0), side='right'),
-        L(f'Keystone: {nice(P["keystone"])}', (3.5, 4.5, 0), side='right'),
-        L(f'Door: {nice(P["door"])}', (3.5, 1.5, 0), side='right'),
-        L(f'Eaves: {nice(P["eave_stairs"])}', (7.5, 10.5, 3), side='right'),
+        L(f'Needle: {nice(P["finial"])}', (nx, ny + .5, nz), side='right'),
+        L(f'Collar: {nice(P["gold"])}', (nx, ny - 1.5, nz - .5), side='right'),
+        L(f'Roofs: {nice(P["roof"])}, {nice(P["roof_stairs"])}', (0.5, 19.5, 7), side='right'),
+        L(f'Upper storey: {nice(P["wall_smooth"])}', (0, 8.5, 4.5), side='right'),
+        L(f'Band and arches: {nice(P["trim"])}, {nice(P["trim_stairs"])}', (0, 5.5, 4), side='right'),
+        L(f'Ground storey: {nice(P["wall"])}', (1.5, 2.5, 0), side='right'),
+        L(f'Plinth: {nice(P["base"])}', (0, 0.5, 6), side='right'),
+        L(f'Ribs: {nice(P["rib"])}', (7, 8, 0), side='left'),
+        L(f'Balcony: {nice(P["wood"])}, {nice(P["fence"])}', (5.5, 6.5, -2), side='left'),
+        L(f'Windows: {nice(P["glass"])}', (2.5, 7.5, 0), side='left'),
+        L(f'Keystone: {nice(P["keystone"])}', (3.5, 4.5, 0), side='left'),
+        L(f'Door: {nice(P["door"])}', (3.5, 1.5, 0), side='left'),
+        L(f'Eaves: {nice(P["eave_stairs"])}', (7.5, 10.5, 3), side='left'),
     ]
     lamp = first(w, P['light'], key=lambda p: (p[2], -p[1]))       # the one under the balcony
     if lamp:
         out.append(L(f'Lanterns: {nice(P["light"])}', (lamp[0] + .5, lamp[1] + .4, lamp[2] + .5),
-                     side='right'))
+                     side='left'))
     return out
 
 

@@ -99,329 +99,329 @@ style = {label_size = 24}
 [[labels]]
 text = "Open gable: rails out of the cart shed to a log buffer"
 at = [8.5, 1.5, 13.5]
-side = "left"
+side = "right"
 views = ["iso_front"]
 
 [[labels]]
 text = "Spoil heap of gravel and ore below the buffer"
 at = [6.5, 1.5, 13.5]
-side = "left"
+side = "right"
 views = ["iso_front"]
 
 [[labels]]
 text = "Collar beam whose ends stand out of the roof"
 at = [9.5, 5.5, 8]
-side = "left"
+side = "right"
 views = ["iso_front"]
 
 [[labels]]
 text = "Dragon-head finials on crossed bargeboards"
 at = [8.5, 12.5, 11.5]
-side = "left"
+side = "right"
 views = ["iso_front"]
 
 [[labels]]
 text = "King post over the ridge, ridge beam end below"
 at = [8.5, 11.5, 13.5]
-side = "left"
+side = "right"
 views = ["iso_front"]
 
 [[labels]]
 text = "One-bay cart shed on thick dark oak posts"
 at = [9.5, 1.5, 8.9]
-side = "left"
+side = "right"
 views = ["iso_front"]
 
 [[labels]]
 text = "Low roof: spruce shingles banded in dark oak"
 at = [16.5, 7, 11.5]
-side = "right"
+side = "left"
 views = ["iso_front"]
 
 [[labels]]
 text = "Head house: daub panels between stripped-log posts"
 at = [20.5, 2.5, 9]
-side = "right"
+side = "left"
 views = ["iso_front"]
 
 [[labels]]
 text = "Raised plank porch: a step and a fence rail"
 at = [20.5, 1, 6.5]
-side = "right"
+side = "left"
 views = ["iso_front"]
 
 [[labels]]
 text = "Lantern pole by the path"
 at = [21.5, 3.5, 3.5]
-side = "right"
+side = "left"
 views = ["iso_front"]
 
 [[labels]]
 text = "Stone back gable: cobble, stone bricks over the collar beam"
 at = [23, 3.5, 14.5]
-side = "left"
+side = "right"
 views = ["iso_rear"]
 
 [[labels]]
 text = "King post over the ridge"
 at = [23.5, 12, 13.5]
-side = "left"
+side = "right"
 views = ["iso_rear"]
 
 [[labels]]
 text = "Pit props stacked behind the house"
 at = [17.5, 1.5, 20]
-side = "right"
+side = "left"
 views = ["iso_rear"]
 
 [[labels]]
 text = "Back of the cart shed open between posts"
 at = [11.5, 1.5, 18]
-side = "right"
+side = "left"
 views = ["iso_rear"]
 
 [[labels]]
 text = "Ridge beam end"
 at = [7.5, 8.5, 13.5]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Collar beam ends standing out of the roof"
 at = [8.5, 5.5, 8]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Cart shed: one bay open under a log plate"
 at = [12, 1.5, 9]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Head house door"
 at = [16.5, 1.5, 9]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Porch step and fence rail"
 at = [18.5, 0.5, 5]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Lantern pole"
 at = [21.5, 3.5, 3.5]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Rails from the shaft head through the cross wall"
 at = [13.5, 1.1, 13.5]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Chest minecart"
 at = [11.5, 1.6, 13.5]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Barrels and chests: ore and supply stores"
 at = [10.5, 1.5, 16.5]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Windlass beam on two posts over the shaft"
 at = [20, 3.5, 13.5]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Shaft opening ringed by a fence rail"
 at = [19.5, 1, 12]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Tool rack: pickaxes and a shovel; grindstone"
 at = [16.5, 2.5, 16.9]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Crate store: barrels and a chest"
 at = [21.5, 2, 16]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Bench along the front wall"
 at = [20.5, 1.5, 10.5]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Ladder down the shaft's back wall"
 at = [19.5, -6, 14.9]
-side = "right"
+side = "left"
 views = ["cutaway_shaft"]
 
 [[labels]]
 text = "Timber cribbing through the soil"
 at = [20.5, -3, 15]
-side = "right"
+side = "left"
 views = ["cutaway_shaft"]
 
 [[labels]]
 text = "Lantern let down on a chain from the windlass"
 at = [20.5, -2.5, 13.5]
-side = "right"
+side = "left"
 views = ["cutaway_shaft"]
 
 [[labels]]
 text = "Wall torch halfway down"
 at = [20.6, -7.5, 13.5]
-side = "right"
+side = "left"
 views = ["cutaway_shaft"]
 
 [[labels]]
 text = "Gallery: timber sets, rails, an ore cart"
 at = [17.5, -11, 13.5]
-side = "left"
+side = "right"
 views = ["cutaway_shaft"]
 
 [[labels]]
 text = "Soil over rock"
 at = [23.5, -3, 13]
-side = "right"
+side = "left"
 views = ["cutaway_shaft"]
 
 [[labels]]
 text = "Cart at the shaft head"
 at = [17.5, 1.6, 13.5]
-side = "left"
+side = "right"
 views = ["cutaway_shaft"]
 
 [[labels]]
 text = "Ladder down the shaft's back wall, 13 rows"
 at = [19.5, -6, 14.9]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Timber cribbing through the soil"
 at = [18.5, -3, 13]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Lantern on a chain from the windlass beam"
 at = [20.5, -2.5, 13.5]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Wall torch"
 at = [20.6, -7.5, 13.5]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Stone back gable"
 at = [22.5, 6.5, 13]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Cart at the shaft head, fence rail round the opening"
 at = [17.5, 1.5, 13.5]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Gallery 3 high: timber sets, rails, an ore cart"
 at = [14.5, -11, 14]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Coal and iron ore in the face"
 at = [11.5, -10.5, 13]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Raised gravel loading platform (row 0)"
 at = [11.5, 0.5, 13]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Soil (rows -4 to -2) over rock"
 at = [6.5, -3, 13]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Shaft 2 x 2, fence rail on three sides"
 at = [19.5, 1, 13.5]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "Rails and minecarts"
 at = [12.5, 1, 13.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Log buffer over the spoil heap"
 at = [8.5, 1, 13.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Stores in the shed"
 at = [10.5, 1, 16]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Porch deck and step"
 at = [20, 1, 6.5]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "Tool rack and grindstone"
 at = [15.5, 1, 16]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "Crate store"
 at = [21.5, 1, 16]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "Bench"
 at = [20.5, 1, 10]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "Door"
 at = [16.5, 1, 9]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Pit props"
 at = [18, 1, 19]
-side = "right"
+side = "left"
 views = ["plan"]

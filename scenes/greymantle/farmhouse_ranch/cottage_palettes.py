@@ -119,31 +119,31 @@ def labels(key, info, Q, Y):
     dx, dz = info['door']
     walls, roof, acc = cap
     front = [
-        L(walls, Q(3.05, 7, 3.0), 'left'),
+        L(walls, Q(3.05, 7, 3.0), 'right'),
         L(f'{roof.split(";")[0]}, ridge Y {Y(info["ridge"])}', Q(4, 9, t[(4, 9)] + 0.6),
-          'left'),
-        L('Two gabled dormers on the porch roof', Q(6, 6, S.D1_DORMER_WIN_Y + 1), 'left'),
-        L('Trim: corner posts and the girt at the upper floor', Q(4, 10.5, S.D1_GIRT_Y + 0.5),
-          'left'),
-        L(f'Plinth: {pal["plinth"].replace("_", " ")}', Q(3.05, 11, 0.4), 'left'),
-        L('Porch: ' + roof.split('porch: ')[1], Q(6, 4, 1.6), 'right'),
-        L(f'Shutters: {pal["shutters"].replace("_", " ")}', Q(4, 5.4, 2.5), 'right'),
-        L(f'Door: {pal["door"].replace("_", " ")}', Q(dx, dz - 0.4, 2.0), 'right'),
-        L(f'Chimney: {pal["chimney"]}', Q(hx, hz, st - 1.5), 'right'),
-        L(f'Same yard: path, {pal["railings"].replace("_", " ")} picket, flowers', Q(7.5, 2, 0.3),
           'right'),
+        L('Two gabled dormers on the porch roof', Q(6, 6, S.D1_DORMER_WIN_Y + 1), 'right'),
+        L('Trim: corner posts and the girt at the upper floor', Q(4, 10.5, S.D1_GIRT_Y + 0.5),
+          'right'),
+        L(f'Plinth: {pal["plinth"].replace("_", " ")}', Q(3.05, 11, 0.4), 'right'),
+        L('Porch: ' + roof.split('porch: ')[1], Q(6, 4, 1.6), 'left'),
+        L(f'Shutters: {pal["shutters"].replace("_", " ")}', Q(4, 5.4, 2.5), 'left'),
+        L(f'Door: {pal["door"].replace("_", " ")}', Q(dx, dz - 0.4, 2.0), 'left'),
+        L(f'Chimney: {pal["chimney"]}', Q(hx, hz, st - 1.5), 'left'),
+        L(f'Same yard: path, {pal["railings"].replace("_", " ")} picket, flowers', Q(7.5, 2, 0.3),
+          'left'),
     ]
     rear = [
-        L('Back door and ground-floor windows', Q(8, 11.4, 2.0), 'left'),
-        L(walls, Q(11.55, 10, 4.0), 'left'),
+        L('Back door and ground-floor windows', Q(8, 11.4, 2.0), 'right'),
+        L(walls, Q(11.55, 10, 4.0), 'right'),
         L(f'Roof: {pal["roof"][0].replace("_stairs", "").replace("_", " ")}, one block past the gables',
-          Q(6, 10, t[(6, 10)] + 0.6), 'right'),
-        L(f'Chimney: {pal["chimney"]}', Q(hx, hz, st - 0.5), 'left'),
-        L(f'Window sills: {pal["window_frame"].replace("_", " ")}', Q(10, 12, 1.75), 'right'),
+          Q(6, 10, t[(6, 10)] + 0.6), 'left'),
+        L(f'Chimney: {pal["chimney"]}', Q(hx, hz, st - 0.5), 'right'),
+        L(f'Window sills: {pal["window_frame"].replace("_", " ")}', Q(10, 12, 1.75), 'left'),
     ]
-    elev = [L('Dormer windows', Q(10, 5, S.D1_DORMER_WIN_Y + 0.5), 'right'),
-            L('Porch roof eave', Q(4, 4, S.D1_PORCH_EAVE + 0.5), 'left'),
-            L('Picket fence along the lane', Q(3, 2, 0.5), 'left')]
+    elev = [L('Dormer windows', Q(10, 5, S.D1_DORMER_WIN_Y + 0.5), 'left'),
+            L('Porch roof eave', Q(4, 4, S.D1_PORCH_EAVE + 0.5), 'right'),
+            L('Picket fence along the lane', Q(3, 2, 0.5), 'right')]
     return front, rear, elev
 
 
@@ -174,9 +174,9 @@ def views(key):
     rx, rz = min((k for k, v in info['tops'].items() if v == info['ridge']),
                  key=lambda k: (k[1], -k[0]))
     dx, dz = info['door']
-    elev = [L(f'Ridge Y {Y(info["ridge"])}', Q(rx, rz, info['ridge'] + 0.5), 'right'),
+    elev = [L(f'Ridge Y {Y(info["ridge"])}', Q(rx, rz, info['ridge'] + 0.5), 'left'),
             L(f'Ground floor Y {Y(X.FLOOR)}, one step above the yard (Y {Y(0)})',
-              Q(dx, dz, X.FLOOR + 0.1), 'right')] + elev
+              Q(dx, dz, X.FLOOR + 0.1), 'left')] + elev
     render(alone, ortho('front'), f'{stem}_elevation_front.png', labels=elev,
            title=f'{title}: north elevation', scale=ELEV_SCALE, ruler=True,
            ruler_hmap=lambda x: wd.xz(x, 0)[0], ruler_vmap=lambda y: y + wd.dy(),
