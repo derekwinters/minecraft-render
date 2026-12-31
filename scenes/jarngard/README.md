@@ -179,7 +179,7 @@ and the corner towers above ground (USER rule); the pen fences touch the curtain
 The shared wall is drawn plain (it is to come down) and is left out of the files with ward
 1's two corner towers. The realm is Bedrock, so the useful outputs are the 3D viewer, the
 plan and the placement note's world coordinates; the whole-ward `.litematic` and `.nbt`
-tiles (`ward_dye/export_ward_dye.py`, at the world site, 53 x 25 x 74, 17,116 blocks) are for
+tiles (`ward_dye/export_ward_dye.py`, at the world site, 53 x 25 x 74, 17,163 blocks) are for
 Java tools only. Details, sources and the open points are in `ward_dye/README.md`.
 
 ## Standard chunk vault

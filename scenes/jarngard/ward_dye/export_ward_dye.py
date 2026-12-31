@@ -74,12 +74,38 @@ def shared_cells(res):
     return out
 
 
+def shared_columns(res):
+    """The (x, z) columns of ward 1's wall and towers (their footprint)."""
+    return {(x, z) for x, y, z in shared_cells(res)}
+
+
 def files_world(res):
-    """The ward as exported: everything but ward 1's wall and towers."""
+    """The ward as exported: everything but ward 1's wall and towers, and but the ward's ground pad
+    under them (ward 1's own ground and footings are there), except over the Kiln house vault, whose
+    ceiling runs under the shared wall."""
     gone = shared_cells(res)
+    cols = shared_columns(res)
+    pads = res['own']['pads']
+    vault = {(x, z) for (x, y, z) in res['world'].blocks if (x, z) in cols and y < res['g'] - 2}
     w = World()
-    w.blocks = {p: b for p, b in res['world'].blocks.items() if p not in gone}
+    w.blocks = {p: b for p, b in res['world'].blocks.items() if p not in gone
+                and not (p in pads and (p[0], p[2]) in cols and (p[0], p[2]) not in vault)}
     return w, len(gone)
+
+
+def void_cells(res, w):
+    """Design cells inside the export box that the ward does not own: every empty cell over ward 1's
+    wall and tower footprint, and every cell of a box column the ward has no block in. The .nbt holds
+    them as structure_void so a structure block paste keeps what stands there."""
+    xs, ys, zs = zip(*w.blocks)
+    own = {(x, z) for x, y, z in w.blocks}
+    cols = shared_columns(res)
+    out = set()
+    for x in range(min(xs), max(xs) + 1):
+        for z in range(min(zs), max(zs) + 1):
+            if (x, z) in cols or (x, z) not in own:
+                out |= {(x, y, z) for y in range(min(ys), max(ys) + 1) if (x, y, z) not in w.blocks}
+    return out
 
 
 def note_lines(res, model, unmapped, left_out):
@@ -166,6 +192,12 @@ def note_lines(res, model, unmapped, left_out):
         '',
         'JAVA TOOLS ONLY from here on (Litematica, structure blocks); none of it applies on the Bedrock realm.',
         f'  box X {lo[0]}..{hi[0]}, Y {lo[1]}..{hi[1]}, Z {lo[2]}..{hi[2]} ({size[0]} x {size[1]} x {size[2]}), {len(model.states)} blocks.',
+        f'  The box reaches over ward 1\'s west curtain and NW and SW towers (their footprint at {wxr(0, 4)} inside the box).',
+        f'  Those columns, and the box columns the ward does not use, are not the ward\'s: {len(model.void)} empty cells.',
+        '  The .nbt tiles hold them as structure_void, so a structure block paste keeps ward 1\'s wall and towers.',
+        '  The .litematic holds them as air: paste it with Litematica\'s replace behaviour set to "None"',
+        '  (only into air) or it clears ward 1\'s wall and towers. The ward\'s ground pad under them is left',
+        '  out too, except over the Kiln house vault.',
     ]
 
 
@@ -212,13 +244,14 @@ def main(out='out/' + NAME):
     res = K.build()
     place = placement(res)
     w, left_out = files_world(res)
+    void = void_cells(res, w)
     res_files = export(w, os.path.join(out, NAME), FORMATS, placement=place, name=NAME,
                        author=AUTHOR, title='Färgargården, the dye ward (whole ward, at its site)',
                        note=('Greymantle dye ward Färgargården, 3 x 4 plots (layout v5), at its site west of ward 1 '
                              f'(X {WORLD_X0} - design x, Z {WORLD_Z0} + design z, mirrored east-west): the Kiln house, the '
                              'Dyehouse and their standard chunk vaults, the apiary on the middle plot; the shared east wall and its towers are ward 1\'s '
                              'and left out. Walking level Y 93.'),
-                       quiet=True)
+                       quiet=True, void=void)
     m = res_files['model']
     txt = os.path.join(out, NAME + '_placement.txt')
     with open(txt, encoding='utf-8') as f:

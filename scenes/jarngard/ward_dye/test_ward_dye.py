@@ -9,7 +9,7 @@ are sealed with a 1-thick wall; the Dyehouse's two vaults joined by their hall u
 the 16 pens as built (two rows the full width, fences on the side and back curtains, the back
 corner pens cut round the towers), one per colour in the colour order, with a shared airlock
 for every two pens; the 14 garden strips; the whole-ward export at its site west of ward 1
-(mirrored east-west, ward 1's wall left out).
+(mirrored east-west, ward 1's wall left out and kept as structure_void in the .nbt).
 
     python -m unittest scenes/jarngard/ward_dye/test_ward_dye.py
 """
@@ -218,6 +218,45 @@ class TestWardDye(unittest.TestCase):
         banners = {st[0].split(':')[1].replace('_wall_banner', '').replace('_banner', '')
                    for st in m.states.values() if st[0].endswith('banner')}
         self.assertEqual(len(banners), 16)             # the banners are blocks: all 16 colours in the files
+
+    def test_export_keeps_ward_1(self):
+        """The export box reaches over ward 1's west curtain and NW and SW towers (world X
+        2635..2639): in the .nbt tiles no cell over their footprint is air (each is a ward block or
+        structure_void), and no ward 1 cell holds a ward block in any file; the .litematic, which can
+        only hold air, has no block on ward 1's cells, and the note says to paste it with "None"."""
+        import tempfile
+        import export_ward_dye as E
+        from blockrender.export import read_structure, read_litematic
+        g = RES['g']
+        pl = E.placement(RES)
+        shared = {pl.pos(*p) for p in E.shared_cells(RES)}
+        cols = {(pl.pos(x, g, z)[0], pl.pos(x, g, z)[2]) for x, z in E.shared_columns(RES)}
+        with tempfile.TemporaryDirectory() as d:
+            r = E.main(d)
+            m = r['model']
+            self.assertEqual(m.max[0], 2639)
+            seen, n = {}, 0
+            for path, lo, size in r['tiles']:
+                st, root = read_structure(path)
+                self.assertEqual(len(root['blocks']), size[0] * size[1] * size[2])
+                for b in root['blocks']:
+                    q = tuple(b['pos'][a] + lo[a] for a in range(3))
+                    s = root['palette'][b['state']]['Name']
+                    seen[q] = s
+            for q, s in seen.items():
+                if (q[0], q[2]) in cols:
+                    n += 1
+                    self.assertNotEqual(s, 'minecraft:air', q)
+                    if q in shared:
+                        self.assertEqual(s, 'minecraft:structure_void', q)
+            self.assertGreater(n, 1000)
+            lit, _ = read_litematic(os.path.join(d, E.NAME + '.litematic'))
+            got = {tuple(p[a] + m.min[a] for a in range(3)) for p in lit}
+            self.assertFalse(got & shared)
+            with open(os.path.join(d, E.NAME + '_placement.txt'), encoding='utf-8') as f:
+                note = f.read()
+            self.assertIn('replace behaviour set to "None"', note)
+            self.assertIn('structure_void', note)
 
     def test_apiary(self):
         """The apiary on plot (1, 1) (USER), mirrored on the plot so the yard vault's hatch lands
