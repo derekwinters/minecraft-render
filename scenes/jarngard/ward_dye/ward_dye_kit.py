@@ -90,14 +90,14 @@ STRIP_PITCH = 3             # PLAN (v5): a strip and a 1-wide walk
 SLOTS_X = tuple(range(3, 43, STRIP_PITCH))   # COUNT: 14 strips across the full width, x 3..43 (no
 #                             gate path now): one per plant dye, then the spares
 # USER: one strip for each dye a plant gives directly, in this order (no beetroot). Blue comes
-# from lapis and black from squid; lime, cyan, purple and the grays are crafted.
+# from cornflower (lapis as an alternative), black from squid; lime, cyan, purple and the grays are crafted.
 DYE_PLANTS = (('Rose bush', 'red', 'rose_bush'), ('Orange tulip', 'orange', 'orange_tulip'),
               ('Sunflower', 'yellow', 'sunflower'), ('Peony', 'pink', 'peony'),
-              ('Lilac', 'magenta', 'lilac'), ('Blue orchid', 'light blue', 'blue_orchid'),
+              ('Lilac', 'magenta', 'lilac'), ('Blue orchid', 'light blue', 'blue_orchid'), ('Cornflower', 'blue', 'cornflower'),
               ('Lily of the valley', 'white', 'lily_of_the_valley'), ('Cactus', 'green', 'cactus'),
               ('Cocoa on jungle logs', 'brown', 'cocoa'))
-SMALL_FLOWERS = ('orange_tulip', 'blue_orchid', 'lily_of_the_valley')   # one block tall, on grass
-COMPOSTERS = (30, 43, 13)   # PLAN: composters on the garden's back edge, behind the spare strips
+SMALL_FLOWERS = ('orange_tulip', 'blue_orchid', 'cornflower', 'lily_of_the_valley')   # one block tall, on grass
+COMPOSTERS = (33, 43, 13)   # PLAN: composters on the garden's back edge, behind the spare strips
 LIGHT_POSTS = ((14, 13), (24, 13))   # ESTIMATE: two lanterns on posts at the garden's back edge
 
 # ---------------------------------------------------------------- sheep pens: the back two rows (USER, as built)

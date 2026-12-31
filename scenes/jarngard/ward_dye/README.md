@@ -33,11 +33,12 @@ Layout v5 (USER, the layout as built in game):
   at pitch 3 across the full width, no gate path. There is one strip for each
   dye a plant gives directly (USER), in this order: rose bush (red), orange
   tulip (orange), sunflower (yellow), peony (pink), lilac (magenta), blue
-  orchid (light blue), lily of the valley (white), cactus (green) and cocoa on
-  jungle logs (brown). Then come 5 spare farmland strips, with composters
-  behind them and two lantern posts on the back edge. Every flower stands on
-  grass. The other dyes need no strip: blue comes from lapis and black from
-  squid; lime, cyan, purple, gray and light gray are crafted. The placement
+  orchid (light blue), cornflower (blue), lily of the valley (white), cactus
+  (green) and cocoa on jungle logs (brown). Then come 4 spare farmland strips,
+  with composters behind them and two lantern posts on the back edge. Every
+  flower stands on grass. Lapis gives blue too. The other dyes need no strip:
+  black comes from squid; lime, cyan, purple, gray and light gray are
+  crafted. The placement
   note says how to plant and multiply each plant in Bedrock. The front
   curtain is plain.
 - **Middle row (plots (0..2, 1))** (USER): the **Kiln house** on plot (0, 1)
@@ -223,8 +224,9 @@ coordinates), which show them as they stand here.
 
 The garden's strips run east to west: rose bush X 2635..2636, orange tulip
 2632..2633, sunflower 2629..2630, peony 2626..2627, lilac 2623..2624, blue
-orchid 2620..2621, lily of the valley 2617..2618, cactus 2614..2615, cocoa
-2611..2612, then 5 spare strips every 3 blocks to X 2596..2597. The pens' colours run east to west, white .. yellow in the north
+orchid 2620..2621, cornflower 2617..2618, lily of the valley 2614..2615, cactus
+2611..2612, cocoa 2608..2609, then 4 spare strips every 3 blocks to
+X 2596..2597. The pens' colours run east to west, white .. yellow in the north
 row and lime .. pink in the south row.
 
 **Ward 1's wall as drawn by ward 1's model.** Ward 1's curtain model dresses its
@@ -245,7 +247,7 @@ end.
 | `ward_dye_curtain.mason.yaml` | the curtain, its four corner towers and the wall gate in Mason |
 | `ward_dye_scene.py` | the seven renders (below) |
 | `export_ward_dye.py` | the whole-ward export and its two check renders |
-| `test_ward_dye.py` | the ring geometry, the gate, the plain shared side, the clearance rule, the ward edge, the pens (16, the colour order, sizes, grass), the airlocks, the lock fences joining up, the garden strips (one per plant dye in the order given, small flowers on grass, 5 spare farmland, the composters) and the export |
+| `test_ward_dye.py` | the ring geometry, the gate, the plain shared side, the clearance rule, the ward edge, the pens (16, the colour order, sizes, grass), the airlocks, the lock fences joining up, the garden strips (one per plant dye in the order given, small flowers on grass, 4 spare farmland, the composters) and the export |
 
 ```
 python -m blockrender scenes/jarngard/ward_dye/ward_dye_scene.py
@@ -282,7 +284,7 @@ Renders, all `out/*.png`:
 | GARDEN | x 2..45, z 2..13 | PLAN |
 | STRIP_W, STRIP_L | 2, 8 | USER |
 | STRIP_Z, STRIP_PITCH | z 5..12, 3 | ESTIMATE, PLAN |
-| SLOTS_X, DYE_PLANTS, COMPOSTERS | 14 strips from x 3: 9 dye plants in the order given, 5 spare; composters x 30..43 | COUNT, USER, PLAN |
+| SLOTS_X, DYE_PLANTS, COMPOSTERS | 14 strips from x 3: 10 dye plants in the order given, 4 spare; composters x 33..43 | COUNT, USER, PLAN |
 | LIGHT_POSTS | (14, 13), (24, 13) | ESTIMATE |
 | PEN_X, FRONT_ROW, WALK_Z, BACK_ROW | x 2..45; z 36..46, 47..50, 51..61 | USER |
 | CROSS_X, CROSS_Z | x 23..24, z 34..61 | USER |
@@ -331,7 +333,7 @@ and for **Java tools only** (Bedrock cannot load them) `ward_dye.litematic` and
 four structure-block tiles `ward_dye_tile_*.nbt`; plus two check renders,
 `out/ward_dye_export_iso.png` and `out/ward_dye_export_vaults.png`.
 
-- **Box** X 2587..2639, Y 84..108, Z -229..-156 (53 x 25 x 74), 17,151 blocks.
+- **Box** X 2587..2639, Y 84..108, Z -229..-156 (53 x 25 x 74), 17,164 blocks.
 - **Levels**: walking level Y 93 (ground blocks at Y 92); the vaults walk at
   Y 87 and their floor slab, Y 84, is the lowest row. Dig the middle row's
   three chunks out to Y 84 first (X 2592..2639, Z -208..-193).

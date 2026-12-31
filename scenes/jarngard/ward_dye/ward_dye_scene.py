@@ -50,7 +50,7 @@ GUIDE = (210, 60, 40)       # view only: clearance guide colour
 # plan views only: plant sprites vanish seen from straight above, so the plans draw each
 # dye plant as a flat carpet of its dye's colour (as the apothecary's plans)
 STAND_IN = {'rose_bush': 'red_carpet', 'orange_tulip': 'orange_carpet', 'sunflower': 'yellow_carpet',
-            'peony': 'pink_carpet', 'lilac': 'magenta_carpet', 'blue_orchid': 'light_blue_carpet',
+            'peony': 'pink_carpet', 'lilac': 'magenta_carpet', 'blue_orchid': 'light_blue_carpet', 'cornflower': 'blue_carpet',
             'lily_of_the_valley': 'white_carpet', 'cocoa': 'brown_carpet'}
 
 
@@ -124,8 +124,8 @@ def main():
         ]
     pw = plan_world(w)
     tail = ('\nPens: front row white .. yellow, back row lime .. pink, from x 0 to x 47. Strips 2 x 8, one per plant dye: rose bush, '
-            'orange tulip, sunflower, peony, lilac, blue orchid, lily of the valley, cactus, cocoa, then 5 spare (plants drawn as '
-            'flat carpets of their dye\'s colour).\nBlue from lapis, black from squid; lime, cyan, purple and the grays are crafted.')
+            'orange tulip, sunflower, peony, lilac, blue orchid, cornflower, lily of the valley, cactus, cocoa, then 4 spare (plants drawn as '
+            'flat carpets of their dye\'s colour).\nBlue from cornflower (or lapis), black from squid; lime, cyan, purple and the grays are crafted.')
     render(pw, H.camera(ortho('top')), f'{OUT}/ward_dye_plan.png', labels=plan_labels(DL, flip=True), clip=under,
            title='Färgargården (proposal): top view as in game, west of ward 1: north at the bottom, east on the left',
            note=note + tail + (f'\nWorld X = {WORLD_X0} - design x, world Z = {WORLD_Z0} + design z (the rulers). '
