@@ -70,9 +70,9 @@ written in Mason from the start.
   (`dwelling_porch.mason.yaml`, `dwelling_annex.mason.yaml`).
 - **Smithy** (`smithy/smithy.mason.yaml`): an open-gabled forge shed with a
   lean-to store.
-- **Mining outpost** (`mining_outpost/mining_outpost.mason.yaml`): a timber
-  head house over a laddered mine shaft, its long roof carried on as an
-  open-sided cart shed with rails, minecarts and stores.
+- **Mining outpost** (`mining_outpost/mining_outpost.mason.yaml`): a compact
+  timber head house over a laddered mine shaft, its roof carried on one bay
+  as an open cart shed with rails, minecarts and stores.
 - **Palisade, gate and watchtower** (`palisade/palisade.mason.yaml`): one
   straight run; `palisade_ring.mason.yaml` is the village's ring (no
   pictures of its own).
