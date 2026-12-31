@@ -92,83 +92,83 @@ def labels(key, info, close=False):
     vx = X0 + CHAMFER                          # front-left vertex post (x)
     pz = Z0 - 1 if o['pilaster'] else Z0       # front plane of the posts
     sb = info['spire_base']
-    labs = [L('Amethyst finial', (XM + 0.5, info['spire_top'] - 0.5, ZM + 0.5), 'right')]
+    labs = [L('Amethyst finial', (XM + 0.5, info['spire_top'] - 0.5, ZM + 0.5), 'left')]
     if o['hips']:
-        labs.append(L('Amethyst studs up the 8 spire hip lines', (X0 + 2.5, sb + 1.5, Z0), 'left'))
+        labs.append(L('Amethyst studs up the 8 spire hip lines', (X0 + 2.5, sb + 1.5, Z0), 'right'))
     else:
-        labs.append(L('Octagonal deepslate-tile spire', (XM + 0.5, sb + 6, Z0 + 4), 'left'))
+        labs.append(L('Octagonal deepslate-tile spire', (XM + 0.5, sb + 6, Z0 + 4), 'right'))
     if o['eaves']:
-        labs.append(L('Amethyst roof trim on the eaves', (XM - 2.5, TOP + 1.5, Z0 - 1), 'right'))
+        labs.append(L('Amethyst roof trim on the eaves', (XM - 2.5, TOP + 1.5, Z0 - 1), 'left'))
     if o['caps'] == 'top':
         labs.append(L('Amethyst post caps in the cornice (top only)',
-                      (vx + 0.5, TOP + 0.5, Z0 - 1), 'left'))
+                      (vx + 0.5, TOP + 0.5, Z0 - 1), 'right'))
     # bell stage
     if o['bell'] == 'arches':
         labs.append(L('Bell stage: diorite arches, amethyst keystone',
-                      (XM + 2.5, BY + 2, Z0), 'right'))
+                      (XM + 2.5, BY + 2, Z0), 'left'))
     elif o['bell'] == 'open':
         labs.append(L('Open belvedere: every bay open between posts',
-                      (XM + 1.5, BY + 2, Z0 + 0.5), 'right'))
+                      (XM + 1.5, BY + 2, Z0 + 0.5), 'left'))
         labs.append(L('Posts run unbroken through both stages',
-                      (vx + 0.5, BY + 2, Z0), 'left'))
+                      (vx + 0.5, BY + 2, Z0), 'right'))
     else:
         labs.append(L('Bell stage: twin openings beside the mid post',
-                      (XM + 1.5, BY + 2, Z0 + 0.5), 'right'))
+                      (XM + 1.5, BY + 2, Z0 + 0.5), 'left'))
     # enchanting storey
     if o['ench'] == 'windows':
-        labs += [L('Enchanting room: 3 x 3 purple glass', (XM + 1.5, EY + 2.5, Z0), 'right'),
-                 L('Amethyst sill + clusters', (XM - 0.5, EY + 0.5, Z0), 'left'),
-                 L('Purple glass on the chamfers', (X0 + 2.5, EY + 2.3, Z0 + 1), 'left')]
+        labs += [L('Enchanting room: 3 x 3 purple glass', (XM + 1.5, EY + 2.5, Z0), 'left'),
+                 L('Amethyst sill + clusters', (XM - 0.5, EY + 0.5, Z0), 'right'),
+                 L('Purple glass on the chamfers', (X0 + 2.5, EY + 2.3, Z0 + 1), 'right')]
     else:
         gl = 'purple glass blocks' if o['glass'] == 'block' else 'purple glass panes'
         labs.append(L(f'Enchanting storey: {gl} in every bay',
-                      (XM + 2, EY + 2, Z0 - (0 if o['glass'] == 'pane' else 0)), 'right'))
+                      (XM + 2, EY + 2, Z0 - (0 if o['glass'] == 'pane' else 0)), 'left'))
         labs.append(L('Purple glass on the chamfer bays', (X0 + 2.5, EY + 1.5, Z0 + 1),
-                      'left'))
+                      'right'))
         if o['pilaster']:
-            labs.append(L('Diorite pilasters, 1 block proud', (vx + 0.5, EY + 0.5, pz), 'left'))
+            labs.append(L('Diorite pilasters, 1 block proud', (vx + 0.5, EY + 0.5, pz), 'right'))
             labs.append(L('Diorite stair corbel under each pilaster',
-                          (XM + 0.5, ET.floor_y(ENCH) + 0.5, Z0 - 1), 'right'))
+                          (XM + 0.5, ET.floor_y(ENCH) + 0.5, Z0 - 1), 'left'))
         else:
-            labs.append(L('Polished diorite post (vertex)', (vx + 0.5, EY + 2, pz), 'left'))
-        labs.append(L('Mid-face post', (XM + 0.5, EY + 3, pz), 'right'))
+            labs.append(L('Polished diorite post (vertex)', (vx + 0.5, EY + 2, pz), 'right'))
+        labs.append(L('Mid-face post', (XM + 0.5, EY + 3, pz), 'left'))
         if o['caps'] == 'ench':
-            labs.append(L('Amethyst post caps', (vx + 0.5, CAP_Y + 0.5, pz), 'left'))
+            labs.append(L('Amethyst post caps', (vx + 0.5, CAP_Y + 0.5, pz), 'right'))
     if close:
         labs.append(L('Diorite string course at the floor', (X0, ET.floor_y(ENCH) + 1.5,
-                                                             Z0 + CHAMFER + 0.5), 'left'))
+                                                             Z0 + CHAMFER + 0.5), 'right'))
         return labs
     # lower storeys
     if o['lower'] == 'twin':
         labs.append(L('Twin purple lancets beside each mid post',
-                      (XM - 0.5, ET.walk_y(1) + 1.5, Z0), 'right'))
+                      (XM - 0.5, ET.walk_y(1) + 1.5, Z0), 'left'))
         labs.append(L('Diorite posts from the base course up', (X0, ET.walk_y(1), ZM + 0.5),
-                      'left'))
+                      'right'))
     else:
         labs.append(L('Purple glass panes, diorite sill + head',
-                      (X0, ET.walk_y(1) + 1.5, ZM + 0.5), 'left'))
+                      (X0, ET.walk_y(1) + 1.5, ZM + 0.5), 'right'))
         top = 'full height' if o['quoins'] == 'top' else 'up to the caps'
         labs.append(L(f'Diorite quoins on the vertices ({top})',
-                      (X1 - CHAMFER + 0.5, ET.walk_y(1) + 2, Z0), 'right'))
+                      (X1 - CHAMFER + 0.5, ET.walk_y(1) + 2, Z0), 'left'))
     labs += [L('Door: diorite jambs, amethyst keystone', (XM + 0.5, ET.walk_y(0) + 1, Z0),
-               'right'),
-             L('Cobblestone plinth (16 x 16)', (ET.CELL - 1, ET.GROUND + 1.5, 2), 'right')]
+               'left'),
+             L('Cobblestone plinth (16 x 16)', (ET.CELL - 1, ET.GROUND + 1.5, 2), 'left')]
     return labs
 
 
 def cut_labels(key):
     tx, ty, tz = TABLE
     return [
-        L('Bell + spruce beam', (XM + 0.5, BY + ARCH_H - 0.5, ZM + 0.5), 'right'),
-        L('Bell floor: 2 thick', (X0 + 1.5, ET.BELL_FLOOR + 1, ZM), 'left'),
-        L('Purple glass blocks between the posts', (XM + 2, EY + 1, ET.Z1), 'right'),
-        L('Diorite post (back mid-face)', (XM + 0.5, EY + 1.5, ET.Z1), 'left'),
-        L('Enchanting table', (tx + 0.5, ty + 0.8, tz + 0.5), 'right'),
+        L('Bell + spruce beam', (XM + 0.5, BY + ARCH_H - 0.5, ZM + 0.5), 'left'),
+        L('Bell floor: 2 thick', (X0 + 1.5, ET.BELL_FLOOR + 1, ZM), 'right'),
+        L('Purple glass blocks between the posts', (XM + 2, EY + 1, ET.Z1), 'left'),
+        L('Diorite post (back mid-face)', (XM + 0.5, EY + 1.5, ET.Z1), 'right'),
+        L('Enchanting table', (tx + 0.5, ty + 0.8, tz + 0.5), 'left'),
         L('Bookshelf ring: 15 in all (back half shown)', (tx - 1.5, ty + 2, tz + 1.5),
-          'left'),
-        L('Amethyst floor inlay', (tx + 1.5, ty, tz + 0.5), 'right'),
-        L('Ladder', (LADDER[0] + 0.5, EY + 2, LADDER[1] + 0.9), 'right'),
-        L('Enchanting floor: 2 thick', (X0 + 1.5, ET.floor_y(ENCH) + 1, ZM), 'left'),
+          'right'),
+        L('Amethyst floor inlay', (tx + 1.5, ty, tz + 0.5), 'left'),
+        L('Ladder', (LADDER[0] + 0.5, EY + 2, LADDER[1] + 0.9), 'left'),
+        L('Enchanting floor: 2 thick', (X0 + 1.5, ET.floor_y(ENCH) + 1, ZM), 'right'),
     ]
 
 

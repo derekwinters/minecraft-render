@@ -33,29 +33,29 @@ guides = [
 [[labels]]
 text = "Barrel: anywhere on the floor"
 at = [9.85, 0.5, 6.5]
-side = "right"
+side = "left"
 views = ["feed"]
 
 [[labels]]
 text = "Line at g-2: shows in the vault ceiling, the floor above stays whole"
 at = [5.5, -1.5, 6.5]
-side = "right"
+side = "left"
 views = ["feed"]
 
 [[labels]]
 text = "Spacer pillar: the line drops to the copper chest (13 hoppers)"
 at = [2.5, -3.5, 6.5]
-side = "left"
+side = "right"
 views = ["feed"]
 
 [[labels]]
 text = "Barrel in a wall over a slot: no line, hidden"
 at = [6.15, 0.5, 13.5]
-side = "left"
+side = "right"
 views = ["feed"]
 
 [[labels]]
 text = "Golem: on the strip"
 at = [3.5, -6.5, 6.5]
-side = "left"
+side = "right"
 views = ["feed"]

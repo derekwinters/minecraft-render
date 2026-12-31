@@ -14,6 +14,7 @@ blockrender/   world.py     World and footprint helpers
                shapes.py    block shapes (SHAPES)
                __main__.py  scene runner: python -m blockrender <scene.py>
                export.py  states.py  nbt.py  viewer.html   (see Exports)
+               bedrock.py  bedrock_blocks.json   (Bedrock blocks, see Exports)
                style.py (style.toml loader)
                lazy.py (imports put off until first use)
 blockrender/tools/          render CLI
@@ -28,7 +29,7 @@ blockrender/tools/          render CLI
         |   /
         |  /
         | /
-        +----------- x (left -> right across the front)
+        +----------- x (across the front)
    z = 0 is the front face plane; z < 0 is outside, in front of the build
 ```
 
@@ -36,6 +37,17 @@ blockrender/tools/          render CLI
   `(x+1, y+1, z+1)`.
 - All ranges (`fill`, `hollow`, `clear`, clip ranges) are **inclusive**.
 - A floor whose walking surface is at y = N has its blocks at y = N-1.
+- The frame is Minecraft's: right-handed, and the default export puts x on
+  world X (east), y on Y and z on Z (south). Every render is **world-true**:
+  it shows the build as the game and the 3D viewer show its export, never
+  the mirror image. Seen from the front (looking along +z, south), +x (east)
+  runs to the **left**; on a plan (`ortho('top')`, front at the bottom) +x
+  runs right to left too.
+- Left and right in names (`iso('front-left')`, `ortho('left')`, Mason
+  words such as `5 from left`) mean -x and +x: the build's left and right as
+  seen from inside it, looking out through its front. So `iso('front-left')`
+  stands at -x, -z, the front's right-hand corner as seen from outside, and
+  `ortho('left')` looks from -x.
 
 These rules are fixed; every scene relies on them.
 
@@ -82,7 +94,12 @@ from blockrender import World, render, iso, ortho, L, Style
   (`from blockrender.render import LOW_SUN`) gives raking light so insets
   read.
 - `ortho('front' | 'back' | 'left' | 'right' | 'top')`: one block is one
-  square.
+  square. `top` is the plan with the front (z = 0) at the bottom.
+- `mirrored(camera)`: the camera drawing the mirror image. Use it for a
+  World built in a frame the export places mirrored (a design placed with
+  `Placement(mirror_x=True)`, or a site plan laid out with
+  `x = X_max - X`), so its pictures still show the world as built. Mason
+  does this itself for a file whose `[placement]` has `mirror_x`.
 
 `render(world, camera, path, ...)` writes the PNG at `path`:
 

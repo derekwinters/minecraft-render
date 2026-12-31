@@ -457,6 +457,8 @@ hero = "ward_keep_iso.png"
 exports = [
   "out/ward_keep_3d/ward_keep.litematic",
   "out/ward_keep_3d/ward_keep_tile_*.nbt",
+  "out/ward_keep_3d/ward_keep.mcstructure",
+  "out/ward_keep_3d/ward_keep_bedrock.mcpack",
   "out/ward_keep_3d/ward_keep_viewer.html",
   "out/ward_keep_3d/ward_keep_placement.txt",
 ]
@@ -802,6 +804,8 @@ hero = "apiary_iso.png"
 exports = [
   "out/apiary_3d/apiary.litematic",
   "out/apiary_3d/apiary.nbt",
+  "out/apiary_3d/apiary.mcstructure",
+  "out/apiary_3d/apiary_bedrock.mcpack",
   "out/apiary_3d/apiary_viewer.html",
   "out/apiary_3d/apiary.obj",
   "out/apiary_3d/apiary.mtl",

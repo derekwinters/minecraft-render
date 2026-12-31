@@ -39,156 +39,156 @@ title = "section through the middle, storeys and windows"
 [[labels]]
 text = "Beacon: two by two beacons on a 4 x 4 iron layer, its top at y 75"
 at = [16, 75, 16]
-side = "right"
+side = "left"
 views = ["iso", "front"]
 
 [[labels]]
 text = "Spire: deepslate tiles 16 wide in six rings of two rows from y 61 to 72"
 at = [16, 67, 11]
-side = "right"
+side = "left"
 views = ["iso", "front"]
 
 [[labels]]
 text = "Spire drum: sixteen square from y 48 to 60, paired belfry openings"
 at = [19.5, 53, 8]
-side = "right"
+side = "left"
 views = ["iso", "front"]
 
 [[labels]]
 text = "Setback 2: a walk round the spire at y 48, the drum in 2 a side"
 at = [8.5, 49.5, 6]
-side = "left"
+side = "right"
 views = ["iso", "front"]
 
 [[labels]]
 text = "Upper shaft: twenty square from y 24 to 47, two storeys with Gothic windows"
 at = [11.5, 31, 7]
-side = "left"
+side = "right"
 views = ["iso", "front"]
 
 [[labels]]
 text = "Setback 1: in 2 a side at y 24, lantern pinnacles"
 at = [4.5, 27, 4.5]
-side = "left"
+side = "right"
 views = ["iso", "front"]
 
 [[labels]]
 text = "String course: a diorite band under a deepslate brick edge"
 at = [25.5, 22.5, 4]
-side = "right"
+side = "left"
 views = ["iso", "front"]
 
 [[labels]]
 text = "Corner pilasters: diorite quoins"
 at = [4.5, 14, 4]
-side = "left"
+side = "right"
 views = ["iso", "front"]
 
 [[labels]]
 text = "Gate towers: either side of the arch"
 at = [11.5, 17, 4]
-side = "right"
+side = "left"
 views = ["iso", "front"]
 
 [[labels]]
 text = "Gatehouse: a portcullis in a diorite arch"
 at = [16, 2.5, 5.5]
-side = "right"
+side = "left"
 views = ["iso", "front"]
 
 [[labels]]
 text = "Base: twenty four square from y 0 to 23, two storeys with arrow slits"
 at = [4, 13.5, 23.5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Free ring: grass 4 wide inside the plot"
 at = [2, 0, 20]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Base: twenty four square from y 0 to 23, two storeys with arrow slits"
 at = [8.5, 19.5, 4]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Free ring: grass 4 wide on the left"
 at = [2, -0.5, 0]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Free ring: grass 4 wide on the right"
 at = [30, -0.5, 0]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Storey 1: its floor at y 0 over a slab under the ground, ten clear rows"
 at = [8.5, -0.5, 16]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Storey 2: its floor at y 12 over a slab at y 10 and 11"
 at = [8.5, 11.5, 16]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Storey 3: its floor at y 24 on the set-back deck"
 at = [10.5, 23.5, 16]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Storey 4: its floor at y 36 over a slab at y 34 and 35"
 at = [10.5, 35.5, 16]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Spire walk: y 48 on the upper shaft's deck, the drum hollow above"
 at = [6.5, 47.5, 16]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Upper storey window: the same window from inside"
 at = [19.5, 41, 24]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Gothic window: glass 2 x 6 from 2 over the floor"
 at = [19.5, 27.5, 24]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Point: diorite stairs with glass behind, a keystone over them"
 at = [19.5, 32.5, 23]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Floor slab: two thick over the window head, bare wall outside"
 at = [21.5, 34.5, 23]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Arrow slits: in the base, both storeys"
 at = [23.5, 13.5, 26]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Shell: three thick, cut at z 16"
 at = [5.5, 16, 16]
-side = "left"
+side = "right"
 views = ["section"]
 

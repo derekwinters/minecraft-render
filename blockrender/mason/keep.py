@@ -242,7 +242,7 @@ def read_beacon_spire(src, n, value):
 
 class Face:
     """One outer face of a box, as the wall's own frame: x along the face
-    (its left corner 0, seen from outside), z into the wall (0 its face
+    (its right-hand corner 0, seen from outside), z into the wall (0 its face
     plane), y the site's."""
 
     def __init__(self, w, box, face):

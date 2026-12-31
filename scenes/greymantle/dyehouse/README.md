@@ -197,8 +197,10 @@ The vault's own sizes (slab, ring, hall, slots) are the standard's
 **In Färgargården the Dyehouse is built mirrored east-west** (the ward stands
 west of ward 1, USER): it stands at world X 2596..2605, Z -206..-195, its
 module east wall on the west (the gate side) and the yard vault to its east.
-The pictures and files here stay in the module frame, unmirrored; build it
-from the dye ward's viewer and placement note (`scenes/jarngard/ward_dye/`).
+The pictures and files here show the module frame, unmirrored (the pictures
+as its own 3D viewer shows it); build it from the dye ward's plan, viewer and
+placement note (`scenes/jarngard/ward_dye/`), which show it mirrored, as it
+stands in the ward.
 
 The Mason build writes
 `out/dyehouse/dyehouse.litematic`, `dyehouse.nbt`, `dyehouse_viewer.html` and

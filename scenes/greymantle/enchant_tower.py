@@ -580,45 +580,45 @@ def build(option='A'):
 def iso_labels(info):
     sb = info['spire_base']
     return [
-        L('Octagonal deepslate-tile spire', (XM + 0.5, sb + 6, Z0 + 4), 'left'),
-        L('Amethyst finial', (XM + 0.5, info['spire_top'] - 0.5, ZM + 0.5), 'right'),
-        L('Purple glass lucarnes', (XM + 0.5, info['lucarne'] + 1.5, Z0 + 1), 'right'),
-        L('Polished diorite corbel cornice', (X0 + 0.5, TOP + 0.6, Z0 + 3), 'left'),
-        L('Bell stage: open arches, bell', (XM + 0.5, BY + 2, Z0), 'right'),
+        L('Octagonal deepslate-tile spire', (XM + 0.5, sb + 6, Z0 + 4), 'right'),
+        L('Amethyst finial', (XM + 0.5, info['spire_top'] - 0.5, ZM + 0.5), 'left'),
+        L('Purple glass lucarnes', (XM + 0.5, info['lucarne'] + 1.5, Z0 + 1), 'left'),
+        L('Polished diorite corbel cornice', (X0 + 0.5, TOP + 0.6, Z0 + 3), 'right'),
+        L('Bell stage: open arches, bell', (XM + 0.5, BY + 2, Z0), 'left'),
         L('Diorite arch surround, amethyst keystone', (XM - 1, BY + ARCH_H + 0.5, Z0),
-          'left'),
-        L('Enchanting room: 3 x 3 purple glass', (XM + 1.5, EY + 2.5, Z0), 'right'),
-        L('Amethyst sill + clusters', (XM - 0.5, EY + 0.5, Z0), 'left'),
-        L('Purple glass on the chamfers', (X0 + 2.5, EY + 1.5, Z0 + 1), 'left'),
+          'right'),
+        L('Enchanting room: 3 x 3 purple glass', (XM + 1.5, EY + 2.5, Z0), 'left'),
+        L('Amethyst sill + clusters', (XM - 0.5, EY + 0.5, Z0), 'right'),
+        L('Purple glass on the chamfers', (X0 + 2.5, EY + 1.5, Z0 + 1), 'right'),
         L('Polished diorite quoins (8 vertices)', (X1 - CHAMFER + 0.5, walk_y(1) + 2, Z0),
-          'right'),
+          'left'),
         L('Diorite string course at each floor', (X0 + 0.5, floor_y(1) + 1.5, Z0 + 4.5),
-          'left'),
+          'right'),
         L('Purple glass panes, diorite sill + head', (X0, walk_y(1) + 1.5, ZM + 0.5),
-          'left'),
-        L('Base course: cobblestone + diorite', (X0 + 0.5, GROUND + 3, Z0 + 5), 'left'),
+          'right'),
+        L('Base course: cobblestone + diorite', (X0 + 0.5, GROUND + 3, Z0 + 5), 'right'),
         L('Door: diorite jambs, amethyst keystone', (XM + 0.5, walk_y(0) + 1, Z0),
-          'right'),
+          'left'),
         L('Cobblestone plinth, diorite coping (16 x 16)', (CELL - 1, GROUND + 1.5, 2),
-          'right'),
+          'left'),
     ]
 
 
 def cut_labels(info):
     tx, ty, tz = TABLE
     labs = [
-        L('Bell stage + bell', (XM + 0.5, BY + ARCH_H + 0.3, ZM + 0.5), 'right'),
-        L('Bell floor: 2 thick', (X0 + 1.5, BELL_FLOOR + 1, ZM), 'left'),
-        L(STOREYS[2] + ' (4 rows headroom)', (X0 + 2, EY + 3, ZM + 2), 'left'),
-        L('Enchanting table', (tx + 0.5, ty + 0.8, tz + 0.5), 'right'),
-        L('Bookshelf ring: 15 in all (back half shown)', (tx - 1.5, ty + 2, tz + 1.5), 'left'),
-        L('Floor: 2 thick', (X0 + 1.5, floor_y(2) + 1, ZM), 'left'),
-        L(STOREYS[1], (X0 + 3, walk_y(1) + 2, ZM + 2), 'left'),
-        L('Floor: 2 thick', (X0 + 1.5, floor_y(1) + 1, ZM), 'left'),
-        L(STOREYS[0], (X0 + 3, walk_y(0) + 2, ZM + 2), 'left'),
-        L('Ground floor: 2 thick', (X0 + 1.5, floor_y(0) + 1, ZM), 'left'),
+        L('Bell stage + bell', (XM + 0.5, BY + ARCH_H + 0.3, ZM + 0.5), 'left'),
+        L('Bell floor: 2 thick', (X0 + 1.5, BELL_FLOOR + 1, ZM), 'right'),
+        L(STOREYS[2] + ' (4 rows headroom)', (X0 + 2, EY + 3, ZM + 2), 'right'),
+        L('Enchanting table', (tx + 0.5, ty + 0.8, tz + 0.5), 'left'),
+        L('Bookshelf ring: 15 in all (back half shown)', (tx - 1.5, ty + 2, tz + 1.5), 'right'),
+        L('Floor: 2 thick', (X0 + 1.5, floor_y(2) + 1, ZM), 'right'),
+        L(STOREYS[1], (X0 + 3, walk_y(1) + 2, ZM + 2), 'right'),
+        L('Floor: 2 thick', (X0 + 1.5, floor_y(1) + 1, ZM), 'right'),
+        L(STOREYS[0], (X0 + 3, walk_y(0) + 2, ZM + 2), 'right'),
+        L('Ground floor: 2 thick', (X0 + 1.5, floor_y(0) + 1, ZM), 'right'),
         L('Ladder through 1 x 1 floor openings', (LADDER[0] + 0.5, walk_y(1) + 2,
-                                                   LADDER[1] + 0.9), 'right'),
+                                                   LADDER[1] + 0.9), 'left'),
     ]
     return labs
 
@@ -626,19 +626,19 @@ def cut_labels(info):
 def plan_labels():
     tx, ty, tz = TABLE
     return [
-        L('Enchanting table', (tx + 0.5, ty + 0.75, tz + 0.5), 'right'),
+        L('Enchanting table', (tx + 0.5, ty + 0.75, tz + 0.5), 'left'),
         L('15 bookshelves (11 at table level + 4 one up)', (tx + 1.5, ty + 1, tz - 1.5),
-          'right'),
-        L('Shelf one block up', (tx - 1.5, ty + 2, tz - 0.5), 'left'),
-        L('Shelf one block up', (tx + 2.5, ty + 2, tz + 1.5), 'right'),
-        L('Air gap: 3 x 3 ring round the table', (tx - 0.5, ty, tz + 1.5), 'left'),
-        L('Entrance gap (1 wide)', (GAP[0] + 0.5, ty, GAP[1] + 0.5), 'left'),
-        L('Amethyst block + cluster (ring corner)', (tx + 2.5, ty + 1, tz + 2.5), 'right'),
-        L('Lectern', (tx + 0.5, ty + 1, tz + 4.5), 'right'),
-        L('Ladder in a 1 x 1 floor opening', (LADDER[0] + 0.5, ty + 1, LADDER[1] + 0.5), 'right'),
-        L('Chests', (X0 + 2.5, ty + 1, tz + 4.5), 'left'),
-        L('Purple glass windows (3 wide)', (X0 + 0.5, ty + 2, ZM + 0.5), 'left'),
-        L('Purple glass on the chamfers', (X1 - 0.5, ty + 2, Z0 + 2.5), 'right'),
+          'left'),
+        L('Shelf one block up', (tx - 1.5, ty + 2, tz - 0.5), 'right'),
+        L('Shelf one block up', (tx + 2.5, ty + 2, tz + 1.5), 'left'),
+        L('Air gap: 3 x 3 ring round the table', (tx - 0.5, ty, tz + 1.5), 'right'),
+        L('Entrance gap (1 wide)', (GAP[0] + 0.5, ty, GAP[1] + 0.5), 'right'),
+        L('Amethyst block + cluster (ring corner)', (tx + 2.5, ty + 1, tz + 2.5), 'left'),
+        L('Lectern', (tx + 0.5, ty + 1, tz + 4.5), 'left'),
+        L('Ladder in a 1 x 1 floor opening', (LADDER[0] + 0.5, ty + 1, LADDER[1] + 0.5), 'left'),
+        L('Chests', (X0 + 2.5, ty + 1, tz + 4.5), 'right'),
+        L('Purple glass windows (3 wide)', (X0 + 0.5, ty + 2, ZM + 0.5), 'right'),
+        L('Purple glass on the chamfers', (X1 - 0.5, ty + 2, Z0 + 2.5), 'left'),
     ]
 
 
@@ -647,15 +647,15 @@ def elev_labels(info):
     names = ('Ground floor (hall)', 'First floor (store)', 'Second floor (enchanting)')
     for k, name in enumerate(names):
         labs.append(L(f'{name}: floor y {floor_y(k)}-{floor_y(k) + 1}, walk y {walk_y(k)}',
-                      (X1 + 0.5, walk_y(k) + 1.5, Z0), 'right'))
+                      (X1 + 0.5, walk_y(k) + 1.5, Z0), 'left'))
     labs.append(L(f'Bell stage: floor y {BELL_FLOOR}-{BELL_FLOOR + 1}, walk y {BY}',
-                  (X1 + 0.5, BY + 1.5, Z0), 'right'))
+                  (X1 + 0.5, BY + 1.5, Z0), 'left'))
     labs.append(L(f'Spire: y {TOP + 1}-{info["spire_top"]}', (XM - 1.5, TOP + 8, Z0),
-                  'left'))
+                  'right'))
     labs.append(L(f'Storey = {FLOOR_T} floor + {HEADROOM} headroom = {STOREY}',
-                  (X0 + 0.5, floor_y(1) + 1, Z0), 'left'))
+                  (X0 + 0.5, floor_y(1) + 1, Z0), 'right'))
     labs.append(L(f'Tower {TOWER} x {TOWER}, chamfer {CHAMFER}',
-                  (X0 + 0.5, walk_y(0) + 0.5, Z0 + 4), 'left'))
+                  (X0 + 0.5, walk_y(0) + 0.5, Z0 + 4), 'right'))
     return labs
 
 

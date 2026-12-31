@@ -46,7 +46,7 @@ def build(c, m, p):
         footprint=(0, W - 1, 0, zb), passage=(ax0, ax1, 0, zb), opening=(aw, ah),
         passage_depth=p.wall_thick, wall_ends=(0, W - 1), walk=p.wall_walk, mid=mid, xc=xc,
         at=(xc, ah + 1, 0),
-        accents=[('Arch voussoirs ({A})', (ax0 - 0.5, ah + 0.5, 0), 'left'),
-                 ('Keystones (chiseled)', (xc, ah + 0.5, 0), 'left'),
-                 ('Springers ({B})', (ax1 + 0.5, ah - 0.4, 0), 'right'),
-                 ('Walk continues over the arch', (xc, p.wall_walk + 0.5, 1.5), 'right')])
+        accents=[('Arch voussoirs ({A})', (ax0 - 0.5, ah + 0.5, 0), 'right'),
+                 ('Keystones (chiseled)', (xc, ah + 0.5, 0), 'right'),
+                 ('Springers ({B})', (ax1 + 0.5, ah - 0.4, 0), 'left'),
+                 ('Walk continues over the arch', (xc, p.wall_walk + 0.5, 1.5), 'left')])

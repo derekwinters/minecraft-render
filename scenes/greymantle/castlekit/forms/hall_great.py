@@ -80,8 +80,8 @@ def build(c, m, p):
     return dict(
         footprint=footprint(m, p), at=(x0 + 4.5, top, z0), top=top, ridge=ridge,
         box=(x0, x1, z0, z1), door=(xd, zm), fires=[f for f in fires if f],
-        accents=[('Sill band ({A})', (x0 + 11.5, g + 1.5, z0), 'right'),
-                 ('Eaves band ({A})', (x0, top + 0.5, z0 + 2.5), 'left'),
-                 ('Window surrounds ({A})', (x0 + w0 + 1.5, g + 5.5, z0), 'left'),
-                 ('Stone buttresses', (x0 + 4.5, g + 4.5, z0 - 1), 'left'),
-                 ('Steep slate roof', (x0 + 6, ridge - 3, z0 + 2), 'left')])
+        accents=[('Sill band ({A})', (x0 + 11.5, g + 1.5, z0), 'left'),
+                 ('Eaves band ({A})', (x0, top + 0.5, z0 + 2.5), 'right'),
+                 ('Window surrounds ({A})', (x0 + w0 + 1.5, g + 5.5, z0), 'right'),
+                 ('Stone buttresses', (x0 + 4.5, g + 4.5, z0 - 1), 'right'),
+                 ('Steep slate roof', (x0 + 6, ridge - 3, z0 + 2), 'right')])

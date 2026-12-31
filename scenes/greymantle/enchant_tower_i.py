@@ -201,24 +201,24 @@ def iso_labels(info):
     sb = info['spire_base']
     g0, g1, g2 = walk_y(0), walk_y(1), walk_y(2)
     return [
-        L('Amethyst finial', (XM + 0.5, info['spire_top'] - 0.5, ZM + 0.5), 'right'),
-        L("Octagonal deepslate-tile spire (E's)", (XM + 0.5, sb + 9, Z0 + 4), 'left'),
+        L('Amethyst finial', (XM + 0.5, info['spire_top'] - 0.5, ZM + 0.5), 'left'),
+        L("Octagonal deepslate-tile spire (E's)", (XM + 0.5, sb + 9, Z0 + 4), 'right'),
         L('Purple glass lucarnes (bell chamber behind)',
-          (XM + 0.5, info['lucarne'] + 1.5, Z0 + 1), 'right'),
-        L('Polished diorite corbel cornice', (X0 + 0.5, TOP + 0.6, Z0 + 3), 'left'),
-        L('Amethyst post caps', (X1 - CHAMFER + 0.5, TOP + 0.5, Z0 - 1), 'right'),
-        L('Level 4 enchanting room: full-height purple glass', (XM + 2, EY + 2.5, Z0), 'right'),
-        L('Polished diorite posts (level 4)', (F.VX + 0.5, EY + 3, Z0), 'left'),
+          (XM + 0.5, info['lucarne'] + 1.5, Z0 + 1), 'left'),
+        L('Polished diorite corbel cornice', (X0 + 0.5, TOP + 0.6, Z0 + 3), 'right'),
+        L('Amethyst post caps', (X1 - CHAMFER + 0.5, TOP + 0.5, Z0 - 1), 'left'),
+        L('Level 4 enchanting room: full-height purple glass', (XM + 2, EY + 2.5, Z0), 'left'),
+        L('Polished diorite posts (level 4)', (F.VX + 0.5, EY + 3, Z0), 'right'),
         L('Diorite string course: base of level 4', (X0, BAND_Y + 0.5, Z0 + CHAMFER + 1.5),
-          'left'),
-        L('Diorite string course: floor 3', (X0, BANDS[1] + 0.5, ZM + 1.5), 'left'),
-        L('Diorite string course: floor 2', (X1 - CHAMFER + 0.5, BANDS[0] + 0.5, Z0), 'right'),
-        L('Diorite quoins, alternating long / short', (F.VX, g2 + 3.5, Z0), 'left'),
-        L('Diorite sill + head on each small window', (XM + 0.5, g1 + 3.5, Z0), 'right'),
-        L('Door: diorite jambs, chiseled keystone', (XM + 1.5, g0 + 1, Z0), 'right'),
-        L('Stone bricks, cracked + mossy (levels 1-3)', (X0, g1 + 1.5, ZM - 2.5), 'left'),
-        L('Cobblestone base course', (X0, GROUND + 2.5, Z0 + 4.5), 'left'),
-        L('Cobblestone plinth (16 x 16)', (CELL - 1, GROUND + 1.5, 2), 'right'),
+          'right'),
+        L('Diorite string course: floor 3', (X0, BANDS[1] + 0.5, ZM + 1.5), 'right'),
+        L('Diorite string course: floor 2', (X1 - CHAMFER + 0.5, BANDS[0] + 0.5, Z0), 'left'),
+        L('Diorite quoins, alternating long / short', (F.VX, g2 + 3.5, Z0), 'right'),
+        L('Diorite sill + head on each small window', (XM + 0.5, g1 + 3.5, Z0), 'left'),
+        L('Door: diorite jambs, chiseled keystone', (XM + 1.5, g0 + 1, Z0), 'left'),
+        L('Stone bricks, cracked + mossy (levels 1-3)', (X0, g1 + 1.5, ZM - 2.5), 'right'),
+        L('Cobblestone base course', (X0, GROUND + 2.5, Z0 + 4.5), 'right'),
+        L('Cobblestone plinth (16 x 16)', (CELL - 1, GROUND + 1.5, 2), 'left'),
     ]
 
 
@@ -226,54 +226,54 @@ def cut_labels(info):
     tx, ty, tz = TABLE
     g0, g1, g2 = walk_y(0), walk_y(1), walk_y(2)
     return [
-        L(f'{STOREYS[3]} (5 rows headroom)', (X0 + 1.5, EY + 3.5, ZM + 1), 'left'),
-        L('Diorite string course (transition)', (X0 + 0.5, BAND_Y + 0.5, ZM + 3), 'left'),
-        L('Floor: 2 thick', (X0 + 1.5, floor_y(3) + 1, ZM), 'left'),
-        L(STOREYS[2], (X0 + 2.5, g2, ZM + 1), 'left'),
-        L('Sugar cane planter under the window', (2.5, g2 + 1, ZM + 1.5), 'left'),
-        L('Floor: 2 thick', (X0 + 1.5, floor_y(2) + 1, ZM), 'left'),
-        L(STOREYS[1], (X0 + 2.5, g1, ZM + 1), 'left'),
-        L('Nether wart in soul sand (back wall)', (4.5, g1 + 1.3, 13.5), 'left'),
-        L('Floor: 2 thick', (X0 + 1.5, floor_y(1) + 1, ZM), 'left'),
-        L(STOREYS[0], (X0 + 2.5, g0, ZM + 1), 'left'),
+        L(f'{STOREYS[3]} (5 rows headroom)', (X0 + 1.5, EY + 3.5, ZM + 1), 'right'),
+        L('Diorite string course (transition)', (X0 + 0.5, BAND_Y + 0.5, ZM + 3), 'right'),
+        L('Floor: 2 thick', (X0 + 1.5, floor_y(3) + 1, ZM), 'right'),
+        L(STOREYS[2], (X0 + 2.5, g2, ZM + 1), 'right'),
+        L('Sugar cane planter under the window', (2.5, g2 + 1, ZM + 1.5), 'right'),
+        L('Floor: 2 thick', (X0 + 1.5, floor_y(2) + 1, ZM), 'right'),
+        L(STOREYS[1], (X0 + 2.5, g1, ZM + 1), 'right'),
+        L('Nether wart in soul sand (back wall)', (4.5, g1 + 1.3, 13.5), 'right'),
+        L('Floor: 2 thick', (X0 + 1.5, floor_y(1) + 1, ZM), 'right'),
+        L(STOREYS[0], (X0 + 2.5, g0, ZM + 1), 'right'),
         L('Bed (head to the wall), chest, bedside barrel', (BED_FOOT[0] + 0.5, g0 + 0.6, 10.5),
-          'left'),
-        L('Ground floor: 2 thick', (X0 + 1.5, floor_y(0) + 1, ZM), 'left'),
-        L('Purple glass blocks, full height', (XM - 1.5, EY + 3, Z1), 'right'),
-        L('Enchanting table, 15 bookshelves', (tx + 0.5, ty + 0.8, tz + 0.5), 'right'),
-        L('Ladder x 10 z 13, all floors', (LADDER[0] + 0.5, g2 + 1.5, LADDER[1] + 0.9),
           'right'),
-        L('Bookshelves + chests (back wall)', (6.5, g2 + 1.5, Z1 - 1), 'left'),
-        L('Lecterns', (8.5, g2 + 0.9, 10.5), 'right'),
-        L('Second desk + chair, desks', (12.5, g2 + 1, 9.5), 'right'),
-        L('Potion shelves', (8.5, g1 + 1.3, Z1 - 0.5), 'left'),
-        L('Brewing stands on a counter', (12.5, g1 + 1.5, 11.5), 'right'),
-        L('Cauldron with water', (11.5, g1 + 0.8, 12.5), 'right'),
-        L('Rug (red + blue carpet)', (7.5, g0 + 0.1, 6.5), 'left'),
-        L('Desk + crafting table, barrels', (12.5, g0 + 1, 9.5), 'right'),
-        L('Small glass-pane window, diorite sill + head', (X0 + 0.5, g1 + 2, ZM + 0.5), 'left'),
+        L('Ground floor: 2 thick', (X0 + 1.5, floor_y(0) + 1, ZM), 'right'),
+        L('Purple glass blocks, full height', (XM - 1.5, EY + 3, Z1), 'left'),
+        L('Enchanting table, 15 bookshelves', (tx + 0.5, ty + 0.8, tz + 0.5), 'left'),
+        L('Ladder x 10 z 13, all floors', (LADDER[0] + 0.5, g2 + 1.5, LADDER[1] + 0.9),
+          'left'),
+        L('Bookshelves + chests (back wall)', (6.5, g2 + 1.5, Z1 - 1), 'right'),
+        L('Lecterns', (8.5, g2 + 0.9, 10.5), 'left'),
+        L('Second desk + chair, desks', (12.5, g2 + 1, 9.5), 'left'),
+        L('Potion shelves', (8.5, g1 + 1.3, Z1 - 0.5), 'right'),
+        L('Brewing stands on a counter', (12.5, g1 + 1.5, 11.5), 'left'),
+        L('Cauldron with water', (11.5, g1 + 0.8, 12.5), 'left'),
+        L('Rug (red + blue carpet)', (7.5, g0 + 0.1, 6.5), 'right'),
+        L('Desk + crafting table, barrels', (12.5, g0 + 1, 9.5), 'left'),
+        L('Small glass-pane window, diorite sill + head', (X0 + 0.5, g1 + 2, ZM + 0.5), 'right'),
     ]
 
 
 def plan_labels(k):
     g = walk_y(k)
     if k == 0:
-        return [L('Door', (XM + 0.5, g, Z0 + 0.5), 'left'),
-                L('Bed', (BED_HEAD[0] + 1, g + 1, BED_HEAD[1] + 0.5), 'left'),
-                L('Chest', (BED_CHEST[0] + 0.5, g + 1, BED_CHEST[1] + 0.5), 'left'),
+        return [L('Door', (XM + 0.5, g, Z0 + 0.5), 'right'),
+                L('Bed', (BED_HEAD[0] + 1, g + 1, BED_HEAD[1] + 0.5), 'right'),
+                L('Chest', (BED_CHEST[0] + 0.5, g + 1, BED_CHEST[1] + 0.5), 'right'),
                 L('Bedside barrel + candle', (BED_BARREL[0] + 0.5, g + 1, BED_BARREL[1] + 0.5),
-                  'left'),
-                L('Rug', (RUG[0][0] + 0.5, g, RUG[0][1] + 0.5), 'left'),
-                L('Ladder', (LADDER[0] + 0.5, g + 1, LADDER[1] + 0.5), 'right'),
-                L('Barrel', (L1_BARRELS[1][0] + 0.5, g + 1, L1_BARRELS[1][1] + 0.5), 'right'),
-                L('Chair + desk', (DESK[0] + 0.5, g + 1, DESK[1] + 0.5), 'right'),
-                L('Crafting table', (CRAFT[0] + 0.5, g + 1, CRAFT[1] + 0.5), 'right'),
-                L('Barrel', (L1_BARRELS[0][0] + 0.5, g + 1, L1_BARRELS[0][1] + 0.5), 'right'),
-                L('Window (x 3)', (X1 + 0.5, g + 2, ZM + 0.5), 'right')]
+                  'right'),
+                L('Rug', (RUG[0][0] + 0.5, g, RUG[0][1] + 0.5), 'right'),
+                L('Ladder', (LADDER[0] + 0.5, g + 1, LADDER[1] + 0.5), 'left'),
+                L('Barrel', (L1_BARRELS[1][0] + 0.5, g + 1, L1_BARRELS[1][1] + 0.5), 'left'),
+                L('Chair + desk', (DESK[0] + 0.5, g + 1, DESK[1] + 0.5), 'left'),
+                L('Crafting table', (CRAFT[0] + 0.5, g + 1, CRAFT[1] + 0.5), 'left'),
+                L('Barrel', (L1_BARRELS[0][0] + 0.5, g + 1, L1_BARRELS[0][1] + 0.5), 'left'),
+                L('Window (x 3)', (X1 + 0.5, g + 2, ZM + 0.5), 'left')]
     out = H.plan_labels(k)
     if k == 2:
         out = [lab for lab in out if lab.text != 'Cartography table']
-        out.append(L('Second desk + chair', (12.5, g + 1, 9.5), 'right'))
+        out.append(L('Second desk + chair', (12.5, g + 1, 9.5), 'left'))
     return out
 
 

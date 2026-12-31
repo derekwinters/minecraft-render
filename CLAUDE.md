@@ -36,8 +36,14 @@ This repo renders Minecraft-style block builds as PNG images with the
   `python -m blockrender.tools site-coverage`.
 
 ## Coordinates (do not change)
-- x: left -> right across the build's front. y: up. z: INTO the build.
+- x: across the build's front. y: up. z: INTO the build.
 - z = 0 is the front face plane; negative z is outside, in front of the build.
+- Renders are world-true, as the game and the 3D viewer show the default export
+  (x -> world X east, z -> world Z south): seen from the front, +x runs to the
+  LEFT. Left and right in names (`iso('front-left')`, `ortho('left')`, Mason
+  words) mean -x and +x: the build's left and right as seen from inside it,
+  looking out through its front. A frame the export places mirrored is drawn
+  with `mirrored(camera)`.
 - A block at (x, y, z) fills the cube [x, x+1] x [y, y+1] x [z, z+1].
 - All box helpers (`fill`, `hollow`, `clear`, clip ranges) take INCLUSIVE ranges.
 - "Floor top at y=N" means the floor blocks sit at y = N-1.

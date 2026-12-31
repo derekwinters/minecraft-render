@@ -67,7 +67,7 @@ CLASS_BLOCK = {'cut': 'yellow_concrete', 'split': 'light_blue_concrete',
 CLASS_NAME = {'cut': 'Cut pad', 'split': 'Split pad', 'plinth': 'Plinth',
               'step': 'No terrace datum fits'}
 PLAN_SCALE = 22
-EXAMPLES = {(0, 0): 'left', (0, 2): 'left', (2, 2): 'right', (3, 0): 'right'}  # labelled plots
+EXAMPLES = {(0, 0): 'right', (0, 2): 'right', (2, 2): 'left', (3, 0): 'left'}  # labelled plots
 
 
 def plot_x(i):
@@ -114,22 +114,22 @@ def compare_labels(info, view='iso'):
         i = info[key]
         out.append(L(f'{title}: datum y={i["d"]} (rise {i["rise"]}, drop {i["drop"]})',
                      (i['x0'] + 11.5, i['d'] + 1, 0),
-                     {'cut': 'left', 'split': 'left', 'plinth': 'right'}[key]
-                     if view == 'iso' else 'right'))
+                     {'cut': 'right', 'split': 'right', 'plinth': 'left'}[key]
+                     if view == 'iso' else 'left'))
     if view == 'iso':
         out += [
             L('Retaining wall, slab cap (uphill sides)', (c['x0'] - 2, slope_g(13) - 0.5, 13.5),
-              'left'),
-            L('Apron 1 wide at datum', (c['x0'] + 4.5, c['d'], -0.5), 'left'),
+              'right'),
+            L('Apron 1 wide at datum', (c['x0'] + 4.5, c['d'], -0.5), 'right'),
             L('Split: cut uphill half, retaining wall', (s['x0'] - 2, slope_g(13) - 0.5, 13.5),
-              'left'),
-            L('Split: plinth under the downhill half', (s['x0'] - 0.5, s['d'] - 2, 2), 'left'),
+              'right'),
+            L('Split: plinth under the downhill half', (s['x0'] - 0.5, s['d'] - 2, 2), 'right'),
             L('Plinth course: deepslate brick at datum-1', (p['x0'] + 3.5, p['d'] - 0.5, 0),
-              'right'),
+              'left'),
             L('Battered plinth: steps out 1 per 4 rows', (p['x0'] + 3.5, p['d'] - 5.5, -1),
-              'right'),
+              'left'),
             L('Buttress every 4 on the downhill face', (p['x0'] + 5.5, p['d'] - 3, -0.5),
-              'right'),
+              'left'),
         ]
     return out
 
@@ -143,17 +143,17 @@ def side_sections(w, info):
         xm = i['x0'] + P // 2 - 1          # cut just left of the door slots
         d = i['d']
         clip = {'x': (xm, i['x0'] + P - 3), 'z': (-MARGIN, P - 1 + MARGIN)}   # east wall + its slot panels left out
-        labels = [L(f'Datum y={d}: rise {i["rise"]}, drop {i["drop"]}', (xm, d, 4.5), 'right'),
-                  L('Floors 2 thick, 6 apart', (xm, d + 5, 10), 'right')]
+        labels = [L(f'Datum y={d}: rise {i["rise"]}, drop {i["drop"]}', (xm, d, 4.5), 'left'),
+                  L('Floors 2 thick, 6 apart', (xm, d + 5, 10), 'left')]
         if key in ('cut', 'split'):
             labels.append(L('Retaining wall + slab cap', (xm, slope_g(P + 1) - 0.5, P + 1.5),
-                            'left'))
-            labels.append(L('Apron at datum', (xm, d - 0.5, P + 0.5), 'left'))
+                            'right'))
+            labels.append(L('Apron at datum', (xm, d - 0.5, P + 0.5), 'right'))
         if key in ('split', 'plinth'):
-            labels.append(L('Plinth course (datum-1)', (xm, d - 0.5, 0), 'right'))
-            labels.append(L('Buttress (stair cap)', (xm, d - 2.5, -1), 'right'))
+            labels.append(L('Plinth course (datum-1)', (xm, d - 0.5, 0), 'left'))
+            labels.append(L('Buttress (stair cap)', (xm, d - 2.5, -1), 'left'))
         if key == 'plinth':
-            labels.append(L('Batter: out 1 per 4 rows', (xm, d - 5.5, -1.5), 'right'))
+            labels.append(L('Batter: out 1 per 4 rows', (xm, d - 5.5, -1.5), 'left'))
         tmp = f'{OUT}/_tiles/foundations_side_{key}.png'
         render(w, ortho('left'), tmp, clip=clip, labels=labels, scale=SIDE_SCALE, ruler=True,
                title=f'{title}: section through the plot centre (downhill to the right)')

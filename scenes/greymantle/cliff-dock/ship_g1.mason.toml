@@ -76,215 +76,215 @@ title = "plan at the upper room, quarterdeck and forecastle roof (walk Y 68); bo
 [[labels]]
 text = "Skull"
 at = [22.5, 14.5, 8.5]
-side = "right"
+side = "left"
 views = ["sail"]
 
 [[labels]]
 text = "Crossbones"
 at = [22.5, 7.5, 10.5]
-side = "right"
+side = "left"
 views = ["sail"]
 
 [[labels]]
 text = "Black banner at the masthead (seen edge-on)"
 at = [23.5, 20.5, 7.93]
-side = "right"
+side = "left"
 views = ["sail"]
 
 [[labels]]
 text = "Dark oak hull, deck walk y=65"
 at = [22.5, 1.5, 4.5]
-side = "right"
+side = "left"
 views = ["sail"]
 
 [[labels]]
 text = "Bunk (red bed) across the stern alcove, 1 deep x 3 wide"
 at = [34.5, 2.5, 9]
-side = "right"
+side = "left"
 views = ["lower_room"]
 
 [[labels]]
 text = "Treasure chest"
 at = [34.5, 2.5, 7.5]
-side = "right"
+side = "left"
 views = ["lower_room"]
 
 [[labels]]
 text = "Bookshelves, a lantern on the water-side one"
 at = [33.5, 3.5, 6.5]
-side = "left"
+side = "right"
 views = ["lower_room"]
 
 [[labels]]
 text = "Chart table (dark oak slabs) with candles"
 at = [32.5, 2.5, 7.5]
-side = "left"
+side = "right"
 views = ["lower_room"]
 
 [[labels]]
 text = "Lantern hanging over the table"
 at = [31.5, 3.5, 7.5]
-side = "left"
+side = "right"
 views = ["lower_room"]
 
 [[labels]]
 text = "Two chairs (oak stairs)"
 at = [31.5, 2.5, 6.5]
-side = "left"
+side = "right"
 views = ["lower_room"]
 
 [[labels]]
 text = "Lectern: the captain's log"
 at = [30.5, 2.5, 6.5]
-side = "left"
+side = "right"
 views = ["lower_room"]
 
 [[labels]]
 text = "Barrels and a sea chest on the dock side"
 at = [31.5, 2.5, 10.5]
-side = "right"
+side = "left"
 views = ["lower_room"]
 
 [[labels]]
 text = "Blue carpet runner from the door"
 at = [31.5, 2.1, 8.5]
-side = "right"
+side = "left"
 views = ["lower_room"]
 
 [[labels]]
 text = "Door to the main deck (kept clear)"
 at = [29.5, 2.5, 8.5]
-side = "right"
+side = "left"
 views = ["lower_room"]
 
 [[labels]]
 text = "Cartography table with a candle, under the stern windows"
 at = [34.5, 5.5, 8.5]
-side = "right"
+side = "left"
 views = ["upper_room"]
 
 [[labels]]
 text = "Chest (charts)"
 at = [34.5, 5.5, 7.5]
-side = "left"
+side = "right"
 views = ["upper_room"]
 
 [[labels]]
 text = "Barrel (rope and canvas)"
 at = [34.5, 5.5, 9.5]
-side = "right"
+side = "left"
 views = ["upper_room"]
 
 [[labels]]
 text = "Lectern"
 at = [33.5, 5.5, 7.5]
-side = "left"
+side = "right"
 views = ["upper_room"]
 
 [[labels]]
 text = "Barrels in the side cells, a lantern on one"
 at = [33.5, 5.5, 10.5]
-side = "right"
+side = "left"
 views = ["upper_room"]
 
 [[labels]]
 text = "Barrel"
 at = [33.5, 5.5, 6.5]
-side = "left"
+side = "right"
 views = ["upper_room"]
 
 [[labels]]
 text = "Door to the quarterdeck (kept clear)"
 at = [32.5, 5.5, 8.5]
-side = "right"
+side = "left"
 views = ["upper_room"]
 
 [[labels]]
 text = "Helm: fence post with an open trapdoor wheel"
 at = [30.5, 6.5, 8.5]
-side = "right"
+side = "left"
 views = ["upper_room"]
 
 [[labels]]
 text = "Lower room below"
 at = [31.5, 2.5, 6.5]
-side = "left"
+side = "right"
 views = ["upper_room"]
 
 [[labels]]
 text = "Lower room: captain's cabin"
 at = [32.5, 2.5, 9.5]
-side = "right"
+side = "left"
 views = ["plan_lower"]
 
 [[labels]]
 text = "Stern alcove: bunk and treasure chest"
 at = [34.5, 2.5, 7.5]
-side = "right"
+side = "left"
 views = ["plan_lower"]
 
 [[labels]]
 text = "Cargo: barrels and chests"
 at = [27.5, 2.5, 6.5]
-side = "left"
+side = "right"
 views = ["plan_lower"]
 
 [[labels]]
 text = "Deck guns (anvils)"
 at = [19.5, 2.5, 6.5]
-side = "left"
+side = "right"
 views = ["plan_lower"]
 
 [[labels]]
 text = "Lanterns on the bulwark"
 at = [17.5, 3.5, 5.5]
-side = "left"
+side = "right"
 views = ["plan_lower"]
 
 [[labels]]
 text = "Gangway (kept clear)"
 at = [21.5, 2.5, 11.5]
-side = "right"
+side = "left"
 views = ["plan_lower"]
 
 [[labels]]
 text = "Mast"
 at = [23.5, 2.5, 8.5]
-side = "left"
+side = "right"
 views = ["plan_lower"]
 
 [[labels]]
 text = "Forecastle store: two barrels"
 at = [11.5, 2.5, 8.5]
-side = "left"
+side = "right"
 views = ["plan_lower"]
 
 [[labels]]
 text = "Powder and shot: barrel and chest"
 at = [16.5, 2.5, 10.5]
-side = "right"
+side = "left"
 views = ["plan_lower"]
 
 [[labels]]
 text = "Upper room: navigation room"
 at = [34.5, 5.5, 8.5]
-side = "right"
+side = "left"
 views = ["plan_upper"]
 
 [[labels]]
 text = "Helm on the quarterdeck"
 at = [30.5, 5.5, 8.5]
-side = "right"
+side = "left"
 views = ["plan_upper"]
 
 [[labels]]
 text = "Ship's bell on the forecastle roof"
 at = [11.5, 5.5, 8.5]
-side = "left"
+side = "right"
 views = ["plan_upper"]
 
 [[labels]]
 text = "Main deck below"
 at = [25.5, 2.5, 8.5]
-side = "left"
+side = "right"
 views = ["plan_upper"]

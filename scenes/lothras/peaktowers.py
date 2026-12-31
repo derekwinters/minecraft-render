@@ -1,6 +1,6 @@
 """Lothras: helpers for the needles on the mountain's lesser peaks.
 
-Find the mountain's three lesser peaks (the west shoulder, the east subpeak and the north
+Find the mountain's three lesser peaks (the west shoulder, the east subpeak and the south
 shoulder, mountain/mountain.py) so each can grow a crowned needle, and draw the braces under
 the bridges. City code, used by lothras.py.
 """
@@ -8,7 +8,7 @@ import math
 
 import citykit as K
 
-PEAK_NAMES = ('West shoulder', 'East subpeak', 'North shoulder')   # mountain/mountain.py's SUBPEAKS order
+PEAK_NAMES = ('West shoulder', 'East subpeak', 'South shoulder')   # mountain/mountain.py's SUBPEAKS order
 
 
 def peaks(M, t):

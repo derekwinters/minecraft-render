@@ -63,144 +63,144 @@ style = {label_size = 24}
 [[labels]]
 text = "Open gable under a stripped-log lintel"
 at = [4, 3.5, 4.5]
-side = "left"
+side = "right"
 views = ["iso_front"]
 
 [[labels]]
 text = "Stone chimney through the roof"
 at = [11.5, 9.5, 7.5]
-side = "right"
+side = "left"
 views = ["iso_front"]
 
 [[labels]]
 text = "Gravel apron: weapon rack, barrels and chests"
 at = [1.5, 0, 5.5]
-side = "left"
+side = "right"
 views = ["iso_front"]
 
 [[labels]]
 text = "Shields hung on the front wall"
 at = [10.5, 2.5, 3]
-side = "right"
+side = "left"
 views = ["iso_front"]
 
 [[labels]]
 text = "Crossed horn finials"
 at = [3.5, 10.5, 4.5]
-side = "left"
+side = "right"
 views = ["iso_front"]
 
 [[labels]]
 text = "Daub panels between stripped-log posts"
 at = [10.5, 1.5, 3]
-side = "right"
+side = "left"
 views = ["iso_front"]
 
 [[labels]]
 text = "Forge: cobble hearth, lava pot, fire"
 at = [11.5, 1.5, 6.5]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Stone chimney"
 at = [11.5, 4.5, 7.5]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Anvil"
 at = [8.5, 0.5, 6.5]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Quench pot"
 at = [8.5, 0.5, 4.5]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Smithing table and grindstone"
 at = [7, 0.5, 8.5]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Barrel and chest"
 at = [9.5, 0.5, 8.5]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Bellows: barrel and hinged board"
 at = [11.5, 0.5, 4.5]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Tool rack: axe, sword, saw, bar stock"
 at = [7.5, 2.5, 9]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Log and charcoal stack"
 at = [14.5, 1, 7.5]
-side = "left"
+side = "right"
 views = ["iso_rear"]
 
 [[labels]]
 text = "Lean-to on dark oak posts over logs and charcoal"
 at = [8.5, 0.5, 13.5]
-side = "right"
+side = "left"
 views = ["iso_rear"]
 
 [[labels]]
 text = "Back slope carried 2 further down over the lean-to"
 at = [6.5, 2.6, 11.5]
-side = "right"
+side = "left"
 views = ["iso_rear"]
 
 [[labels]]
 text = "Chimney"
 at = [11.5, 9.5, 7.5]
-side = "right"
+side = "left"
 views = ["iso_rear"]
 
 [[labels]]
 text = "Forge and chimney"
 at = [11.5, 1, 6.5]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "Anvil"
 at = [8.5, 1, 6.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Smithing table, grindstone"
 at = [6.5, 1, 8.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Open gable"
 at = [4.5, 1, 4.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Bellows"
 at = [11.5, 1, 4.5]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "Lean-to store: logs, charcoal"
 at = [9.5, 1, 10.5]
-side = "right"
+side = "left"
 views = ["plan"]
 

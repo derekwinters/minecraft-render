@@ -176,9 +176,24 @@ def blocks(n):
 
 def on_edges(out):
     """In an elevation, left-hand leaders cross the y ruler: aim them at a
-    whole y (a block edge) so they pass between its numbers, not through them."""
-    return [replace(lb, at=(lb.at[0], round(lb.at[1]), lb.at[2]))
-            if lb.side == 'left' else lb for lb in out]
+    whole y (a block edge) so they pass between its numbers, not through them.
+    Labels at different points never come to share one: when the nearest
+    edge is another label's point, the edge on the other side of the point
+    is taken, and when that is taken too the label keeps its own point (the
+    pieces of a label split in pieces share a point, and move together)."""
+    taken = {lb.at for lb in out}
+    moved = {}
+    for lb in out:
+        x, y, z = lb.at
+        if lb.side != 'left' or lb.at in moved or y == round(y):
+            continue
+        near = round(y)
+        for e in (near, math.floor(y) if near != math.floor(y) else math.ceil(y)):
+            if (x, e, z) not in taken:
+                taken.add((x, e, z))
+                moved[lb.at] = (x, e, z)
+                break
+    return [replace(lb, at=moved[lb.at]) if lb.side == 'left' and lb.at in moved else lb for lb in out]
 
 
 def line(b, word, extra=''):

@@ -51,6 +51,19 @@ class TestNBT(unittest.TestCase):
                 self.assertEqual(f.read(2), b'\x1f\x8b')
             self.assertEqual(nbt.read(p)['DataVersion'], 3953)
 
+    def test_little_endian_uncompressed(self):
+        root = {'i': 1, 'l': nbt.List(nbt.INT, [nbt.Int(-2)]), 'b': True, 's': 'ab'}
+        data = nbt.dumps(root, little=True)
+        # TAG_Compound, empty name, then TAG_Int "i" = 1, all little-endian
+        self.assertEqual(data[:12], b'\x0a\x00\x00\x03\x01\x00i\x01\x00\x00\x00\x09')
+        self.assertEqual(nbt.loads(data, little=True)[1], {'i': 1, 'l': [-2], 'b': 1, 's': 'ab'})
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'a.mcstructure')
+            nbt.write(p, root, little=True)
+            with open(p, 'rb') as f:
+                self.assertEqual(f.read(), data)           # uncompressed by default
+            self.assertEqual(nbt.read(p, little=True)['l'], [-2])
+
 
 class TestBitPacking(unittest.TestCase):
     def test_known_values(self):

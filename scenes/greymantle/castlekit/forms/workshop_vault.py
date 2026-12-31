@@ -277,8 +277,8 @@ def build(c, m, p):
         door=(sum(m['door_x']) / 2 + .5, 1, z0), room=room,
         at=((x0 + x1) / 2 + .5, 2.5, z0 - 1),
         accents=[('Door with {A} surround, chiseled lintel', (m['door_x'][0] + .5, 2.5, z0),
-                  'left'),
-                 ('Corner quoins in {A}', (x1 + 1.0, 2.0, z0), 'right'),
-                 ('Steep slate gable', ((x0 + x1) / 2 + .5, ridge - 1.0, z0), 'right'),
+                  'right'),
+                 ('Corner quoins in {A}', (x1 + 1.0, 2.0, z0), 'left'),
+                 ('Steep slate gable', ((x0 + x1) / 2 + .5, ridge - 1.0, z0), 'left'),
                  ('Furnace bank inside, feeding the vault', (x0, 1.5, m['bank_z'][0] + 1.0),
-                  'left')])
+                  'right')])

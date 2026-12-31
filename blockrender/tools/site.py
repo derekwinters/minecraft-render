@@ -36,6 +36,8 @@ EXPORT_KINDS = [
     (lambda f: f.endswith('_viewer.html'), '3D viewer (opens in the browser)'),
     (lambda f: f.endswith('.litematic'), 'Litematica schematic'),
     (lambda f: f.endswith('.nbt'), 'Structure block (NBT)'),
+    (lambda f: f.endswith('.mcstructure'), 'Bedrock structure (.mcstructure)'),
+    (lambda f: f.endswith('.mcpack'), 'Bedrock behaviour pack (structures)'),
     (lambda f: f.endswith('.obj'), 'Wavefront OBJ model'),
     (lambda f: f.endswith('.mtl'), 'OBJ materials'),
     (lambda f: f.endswith('_placement.txt'), 'Placement notes'),

@@ -105,16 +105,16 @@ def build(c, m, p):
     sx, sr, sz, so = slits[0]
     sox, soz = P.OUT_VEC[so]
     acc = [(f'Corner lantern post, deepslate (rail at g+{top + 2})',
-            (pc[0] + 0.5, top + 2 + m['post_rows'] + 1.4, pc[1] + 0.5), 'left'),
-           ('Corbel ring ({A}) under a stone parapet', (fc[0], top + 0.5, fc[1]), 'left'),
+            (pc[0] + 0.5, top + 2 + m['post_rows'] + 1.4, pc[1] + 0.5), 'right'),
+           ('Corbel ring ({A}) under a stone parapet', (fc[0], top + 0.5, fc[1]), 'right'),
            ('Band ({A})', (fc[0] + (0.5 if oz else 0), band + 0.5, fc[1] + (0.5 if ox else 0)),
-            'left'),
+            'right'),
            ('Slit 1 x 2 over a sill ({A})', (sx + 0.5 + 0.5 * sox, sr + 1, sz + 0.5 + 0.5 * soz),
-            'left'),
-           ('Smooth stone skirt', (x0 + 2.5, 1.25, z0 - 1), 'left'),
-           (f'Walk door 2 x 3 at g+{walk}', doors[0], 'right')]
+            'right'),
+           ('Smooth stone skirt', (x0 + 2.5, 1.25, z0 - 1), 'right'),
+           (f'Walk door 2 x 3 at g+{walk}', doors[0], 'left')]
     if ground_door:
-        acc.append(('Ground door 1 wide in the inner corner', (lx + 0.5, 1, lz + 0.5), 'right'))
+        acc.append(('Ground door 1 wide in the inner corner', (lx + 0.5, 1, lz + 0.5), 'left'))
     return dict(footprint=box, top=top, doors=doors, walk=walk,
                 ground_door=(lx + 0.5, 1, lz + 0.5) if ground_door else None,
                 lane=step_in if ground_door else None,

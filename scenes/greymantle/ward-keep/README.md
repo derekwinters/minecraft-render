@@ -15,16 +15,22 @@ The render set covers the outside (front-left and back-right isos, front
 elevation), a plan per tier and a roof plan, a section and a cutaway, the
 stairs (a cutaway of the whole stair core, one per tier, one lap close up, a
 section through it and a plan at every floor), and the 3D files (Litematica,
-structure block, browser viewer and a placement note). The interior is the
-storey floors and the stairs between them (see Stairs); no rooms or
-furnishings yet. Every opening is glazed (see Glass). The 75-block keep has
-three views and no 3D files, and no stairs.
+structure block, Bedrock structure and behaviour pack, browser viewer and a
+placement note). The interior is the storey floors and the stairs between them
+(see Stairs); no rooms or furnishings yet. Every opening is glazed (see
+Glass). The 75-block keep has three views and no 3D files, and no stairs.
 
 ## Frame
 
-x runs left to right across the front, y is up, z runs into the build; the plot
+x runs across the front, y is up, z runs into the build; the plot
 is x, z 0..31 and z = 0 is its front edge. y = 0 is the ground walking level
 (ground blocks at y = -1), so a block's y is its height above the ground.
+Left and right (the stairs' back-left corner, a left face) are the keep's own,
+as seen from inside looking out through the front: left is low x, right high
+x. The pictures are world-true, as in the game and the 3D viewer, so seen from
+the front (the front elevation, the plans with the front at the bottom) +x
+runs to the left and the stair core in the back-left corner shows on the
+right.
 
 ## Design
 
@@ -84,11 +90,12 @@ change to the outside is the glass (see Glass and Exterior check).
   on each side between them, so a lap is 8 cells and 4 rows, and the lap above
   passes exactly 3 clear rows over the one below (no underside blocks: they
   would eat that headroom). 72 stairs and 70 landings from floor 0 to 72.
-- **Where**: in each tier's inside back-left corner (left = low x, back =
-  high z), against both walls, so every storey keeps the rest of its floor as
-  one clear L. A tier set back 2 puts the next tier's newel 2 in along the
-  diagonal, so two rings share a corner landing: the way crosses there to the
-  next ring, on the flat. The core steps in with the tiers.
+- **Where**: in each tier's inside back-left corner (left = low x, back = high
+  z; on the right in the front-view pictures), against both walls, so every
+  storey keeps the rest of its floor as one clear L. A tier set back 2 puts
+  the next tier's newel 2 in along the diagonal, so two rings share a corner
+  landing: the way crosses there to the next ring, on the flat. The core steps
+  in with the tiers.
 
   | Ring | Newel (x, z) | Walk (top of the steps) | Floors met |
   |---|---|---|---|
@@ -296,3 +303,11 @@ self-contained browser viewer with a layer slider) and
 `ward_keep_placement.txt` (the paste corner and the tile corners). 18,164
 blocks, box 32 x 102 x 32, paste corner X 0, Y 91, Z 0 in the plot frame (see
 Decisions).
+
+For Bedrock it also writes `ward_keep.mcstructure` (one file: Bedrock's
+structure limit is 64 x 384 x 64, so the 102-tall keep needs no tiles) and
+`ward_keep_bedrock.mcpack`, a behaviour pack holding it: activate the pack,
+then `/structure load blockrender:ward_keep X 91 Z` at the plot's north-west
+corner, or open the `.mcstructure` in Structura for a ghost-block guide. The
+placement note has the steps (docs/tools/exports.md, "Bedrock"). Every block
+has a Bedrock block of its own; none is substituted.
