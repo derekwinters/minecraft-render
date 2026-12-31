@@ -9,7 +9,7 @@ props carrying them. The roofs carry an upturned-hull line: the
 ridge and the eaves lift toward both gables, and the gables end in crossed
 bargeboards with carved dragon heads. Doors sit under carved hoods; the yards
 are dressed with shields on the walls, weapon racks, barrels, firewood, drying
-racks and planters. Red (terracotta, banners, wool) and gold are accents only:
+racks and planters. Red (terracotta, red nether brick stairs, banners, wool) and gold are accents only:
 the finial tongues, painted lintel ends, the longship's prow and shields, the
 watchtower's finial. Light comes from lanterns and campfires, kept subtle.
 

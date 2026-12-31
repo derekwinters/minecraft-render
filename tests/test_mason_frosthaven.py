@@ -19,6 +19,7 @@ sys.path.insert(0, ROOT)
 
 from blockrender.mason import compile_file, compile_text        # noqa: E402
 from blockrender.mason.reading import MasonError                # noqa: E402
+from blockrender.states import NOT_VANILLA                      # noqa: E402
 
 FROSTHAVEN = os.path.join(ROOT, 'scenes', 'frosthaven')
 
@@ -29,16 +30,17 @@ FROSTHAVEN = os.path.join(ROOT, 'scenes', 'frosthaven')
 # firewood and chopping blocks are vanilla logs (spruce on their sides, an oak log here and there; an
 # upright stripped oak log) in place of the library-only log pile and chopping block: those five files'
 # digests are of that, every other block unchanged. The longhouse's digest is since of its
-# feasting tables (two 18-long tables the length of the hall either side of the fire,
-# stools, props, kegs; the old 2-long slab tables gone).
+# feasting tables (two tables in line with the fire off both ends of its kerb, stools, props,
+# a keg; the old 2-long slab tables gone), and the longhouse's and the jetty's of the dragon
+# tongues in red nether brick stairs (red terracotta has no stairs).
 DESIGN = {
-    'longhouse/longhouse': (2485, 'bab6d06d092d6e70dd2143902ac35696e84ebd3407ba42684a19457b9c79560f'),
+    'longhouse/longhouse': (2431, 'cd0341a2a28a067a6e0505c06da40e4711f4c9b9c44e73ff9765d9e95111d304'),
     'dwelling/dwelling': (1066, '2475936ef9b30b3956053c4fa45fa1848f81cd47ce16a52b403e42bcd03be39a'),
     'dwelling/dwelling_porch': (1106, '793fc14f0586c84aec2281b5e18a0e5f3d88586f3658673ad71a8151c50cb124'),
     'dwelling/dwelling_annex': (1201, '0390fd0692fc0dbcea1615c101dcd3cda981de6982b33ec5fff96d72476ed8fc'),
     'smithy/smithy': (633, '7f6b99d5f1191c58a2982c493a87d9fd258836b87119d79467aff2f6b9dd09c1'),
     'palisade/palisade': (1118, '01bc75bd0949a12302c65bd3dab684d56fff2ea704e533d3939eeea9d77bc973'),
-    'jetty/jetty': (4238, '1d8ee6b7ac21e313ee4151c1c4cbd8185f1bfad1d8b9b68bda4638dd217196d2'),
+    'jetty/jetty': (4238, '0a7033596e11742f71ff713020e876d767984235f01483ffbdc0d837ff8b82d2'),
     'palisade/palisade_ring': (9003, '800ddcaa51e106c78e2ee83c329cfa3c9190a38544cdd2877f383fef95846a50'),
 }
 
@@ -114,7 +116,7 @@ class Village(unittest.TestCase):
         sys.path.insert(0, os.path.join(FROSTHAVEN, 'village'))
         import importlib
         v = importlib.import_module('village')
-        self.assertEqual(len(v.world.blocks), 27738)   # 27659 before the longhouse's feasting tables
+        self.assertEqual(len(v.world.blocks), 27684)   # 27659 before the longhouse's feasting tables
         lh = v.info['lh']
         self.assertEqual((lh['x0'], lh['z0'], lh['x1']), (-14, -5, 14))
         # the western dwellings are mirrored: the door in the east gable
@@ -128,7 +130,8 @@ class Village(unittest.TestCase):
         names = {blk.name for _, blk in v.world.items()}
         for stem in DESIGN:
             names |= {blk.name for _, blk in compile_file(path(stem)).world.items()}
-        self.assertFalse(names & {'log_pile', 'chopping_block'})
+        self.assertFalse(names & {'log_pile', 'chopping_block', 'red_terracotta_stairs'})
+        self.assertFalse(names & NOT_VANILLA)
 
 
 if __name__ == '__main__':
