@@ -51,7 +51,7 @@ ENTITIES = {'cow', 'sheep', 'pig', 'chicken', 'horse', 'black_sheep', 'bee', 'ar
 CARTS = {'minecart', 'chest_minecart'}
 # library decor that has no vanilla block
 NOT_VANILLA = {'log_pile', 'chopping_block', 'potion_bottles', 'sulfur_brick_stairs',
-               'lime_concrete_stairs', 'purple_concrete_stairs'}
+               'lime_concrete_stairs', 'purple_concrete_stairs', 'red_terracotta_stairs'}
 # library name -> Minecraft id where they differ
 ALIASES = {'bed': 'red_bed'}
 
