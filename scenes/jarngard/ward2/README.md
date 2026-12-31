@@ -157,8 +157,9 @@ New blocks (library, `blockrender/palette.py`, procedural textures):
 acacia_leaves, acacia_sapling, mangrove_log, mangrove_leaves, mangrove_roots,
 mangrove_propagule, pale_oak_leaves, pale_oak_sapling, pale_moss_block,
 poplar_log, poplar_leaves_red, poplar_leaves_orange, poplar_leaves_yellow and
-poplar_sapling. The names of the poplar blocks are guesses until 26.3's real
-ids are known.
+poplar_sapling. The poplar blocks are real (Bedrock 26.50 lists `poplar_log`,
+`poplar_sapling` and `red_`, `orange_` and `yellow_poplar_leaves`); the leaves
+export as `<colour>_poplar_leaves` (docs/tools/exports.md, "Java to Bedrock blocks").
 
 ## Light (USER: lights keep mobs away; no scattered posts)
 
@@ -271,5 +272,5 @@ light 6 or more, so no mob spawns on it.
   are left out because the tower stands in their growth column.
 - The pale oak grove has no sapling in its current mix of states (2 grown, 1
   stump). Its spots pass the kit check as if planted.
-- Poplar: its size and its block ids are guesses (see above).
+- Poplar: its size is a guess (see above).
 - 3D export: none yet (renders only).

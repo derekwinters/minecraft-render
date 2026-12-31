@@ -96,6 +96,32 @@ class TestMapping(unittest.TestCase):
                     missing.setdefault(name, c.issue)
         self.assertEqual(missing, {}, 'add the block to the table or to bedrock.SUBSTITUTES')
 
+    def test_poplar_is_its_own_block(self):
+        """Poplar (Java 26.3, Bedrock 26.50): the log keeps its axis, each leaf colour
+        is its own Bedrock block (persistent once pasted), the sapling is real; none
+        is substituted."""
+        for axis in ('x', 'y', 'z'):
+            w = World()
+            w.put(0, 0, 0, 'poplar_log', axis=axis)
+            st = Mapper(w).state((0, 0, 0))
+            self.assertEqual(st, ('minecraft:poplar_log', {'axis': axis}))
+            c = BR.convert(*st)
+            self.assertEqual((c.name, c.states, c.issue), ('minecraft:poplar_log', {'pillar_axis': axis}, None))
+        for colour in ('red', 'orange', 'yellow'):
+            w = World()
+            w.put(0, 0, 0, f'poplar_leaves_{colour}')
+            st = Mapper(w).state((0, 0, 0))
+            self.assertEqual(st[0], f'minecraft:{colour}_poplar_leaves')
+            c = BR.convert(*st)
+            self.assertEqual(c.name, f'minecraft:{colour}_poplar_leaves')
+            self.assertEqual(c.states['persistent_bit'], True)
+            self.assertIsNone(c.issue)
+        c = BR.convert('minecraft:poplar_sapling', {'stage': '0'})
+        self.assertEqual((c.name, c.issue), ('minecraft:poplar_sapling', None))
+        for name in ('stripped_poplar_log', 'poplar_wood', 'poplar_planks', 'poplar_stairs', 'poplar_door'):
+            self.assertEqual(BR.convert('minecraft:' + name).name, 'minecraft:' + name)
+        self.assertFalse([k for k in BR.SUBSTITUTES if 'poplar' in k])
+
     def test_substitutes_are_real_bedrock_blocks(self):
         blocks = BR.table()['blocks']
         for java, sub in BR.SUBSTITUTES.items():
@@ -236,8 +262,8 @@ class TestMapping(unittest.TestCase):
         self.assertEqual(c.states['weirdo_direction'], 0)
         self.assertIn('no Bedrock block', c.issue)
         self.assertEqual(BR.convert('minecraft:not_a_block').name, 'minecraft:stone')
-        c = BR.convert('minecraft:poplar_log', {'axis': 'y'})
-        self.assertEqual((c.name, c.states), ('minecraft:birch_log', {'pillar_axis': 'y'}))
+        c = BR.convert('minecraft:red_terracotta_stairs', {'facing': 'east'})
+        self.assertEqual(c.name, 'minecraft:granite_stairs')
         self.assertIn('not in Bedrock', c.issue)
 
     def test_block_entities(self):
@@ -412,13 +438,13 @@ class TestMcstructure(unittest.TestCase):
 
     def test_placement_note_lists_substitutes(self):
         w = World()
-        w.put(0, 0, 0, 'poplar_log')
+        w.put(0, 0, 0, 'red_terracotta', shape='stairs')     # Java's id, which Bedrock lacks
         with tempfile.TemporaryDirectory() as d:
             r = self.export(w, d)
             self.assertEqual(r['bedrock_issues'],
-                             {'minecraft:poplar_log: not in Bedrock, placed as minecraft:birch_log': 1})
+                             {'minecraft:red_terracotta_stairs: not in Bedrock, placed as minecraft:granite_stairs': 1})
             with open(os.path.join(d, 'hut_placement.txt')) as f:
-                self.assertIn('placed as minecraft:birch_log (x1)', f.read())
+                self.assertIn('placed as minecraft:granite_stairs (x1)', f.read())
 
 
 class TestBedrockByDefault(unittest.TestCase):

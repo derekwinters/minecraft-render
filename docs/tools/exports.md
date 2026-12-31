@@ -145,14 +145,25 @@ with `direction`, chests and furnaces `minecraft:cardinal_direction`
 water and lava `liquid_depth`. Buttons, levers and vines, where two Java
 properties make one Bedrock state, are stored state by state.
 
+Poplar (Java 26.3, Bedrock 26.50) is newer than blocksJ2B, so the table
+makes the poplar wood set from pale oak's rows with the names swapped
+(`DERIVED_WOODS` in `bedrock_table.py`), for every poplar block that
+`bedrock/1.26.70/blockStates.json` lists: `poplar_log` (`pillar_axis`),
+`stripped_poplar_log`, `poplar_wood`, `poplar_planks`, stairs, slabs,
+doors, fences and the rest, `poplar_sapling` (`age_bit`) and the three leaf
+colours `red_poplar_leaves`, `orange_poplar_leaves` and
+`yellow_poplar_leaves` (`persistent_bit`). minecraft-data has no Java 26.3
+yet (`pc` stops at 26.1), so the Java ids are taken to be the Bedrock names,
+as for every wood set since 1.20: the library's `poplar_leaves_<colour>`
+blocks are exported as `<colour>_poplar_leaves` in Java and Bedrock alike.
+
 What Bedrock keeps in block entities goes into `block_position_data`: bed
 colours (`color`), banner colours (`Base`) and the plant in a flower pot
 (`PlantBlock`). Chest contents and sign text are not exported (nor in the
 `.nbt`).
 
-A block with no Bedrock block never stops an export. The proposal poplar
-blocks become birch, red terracotta stairs become granite stairs
-(`bedrock.SUBSTITUTES`); any other unknown id becomes a block of the same
+A block with no Bedrock block never stops an export. Red terracotta stairs
+become granite stairs (`bedrock.SUBSTITUTES`); any other unknown id becomes a block of the same
 kind keeping its state (an unknown `*_stairs` becomes stone brick stairs) or
 stone. Each one is printed, returned in `bedrock_issues` and listed in the
 placement note. A test tries every palette block in its shapes' states and
