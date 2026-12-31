@@ -9,13 +9,14 @@ with its `keep gate:` and `beacon spire:` lines.
           gothic windows 2 wide 6 tall 2 up reaching 8, windows at 5 and 13 in tier 2,
           windows at 4 and 10 in tier 3,
           newel stairs of spruce stairs on a stone bricks newel in the back left corner, spruce fence stair railing,
-          glazed openings
+          glazed openings, spruce door walk door at left 9 in tier 2
     keep gate: 12 wide, towers 3 wide 20 tall, wall 14 tall, tower slits at rows 6 and 12,
                passage 4 wide 4 tall, chiseled stone bricks keystones, deepslate brick springers,
                iron bars portcullis 1 in, doors 3 in, torches either side, smooth stone paving,
                dirt path 4 wide to the front
     beacon spire: drum 14 tall 6 in, belfry openings 8 tall at 5 and 6, 3 rows a ring,
-                  iron block top 4 wide, beacons 2 wide
+                  iron block top 4 wide, beacons 2 wide,
+                  stile through the belfry openings at 5 and 6 on the front
 
 The keep's base (`24 wide`, square) stands where `at:` puts it, `3 tiers
 of 24 rows`, each `set back 2` a side from the one below; every tier holds
@@ -43,7 +44,12 @@ corner, stepping in 2 along the diagonal with the tiers (plan_newel_stairs),
 in a stair tower on each storey lit by lanterns (build_newel_stairs), the
 `stair railing` round the stairwell on the drum's floor. `glazed openings` sets the theme's glass panes in every arrow
 slit (in the panels' plane), tower slit and belfry opening (1 in from the
-face); the gate's passage stays open.
+face); the gate's passage stays open. `spruce door walk door at left 9 in
+tier 2` cuts a doorway through that face's wall at the place along it
+(counted as the windows are) in the tier's lowest storey, out onto the
+set-back walk below it: the wall cleared 2 rows from the storey's floor, a
+door of the block named in the panel's plane, the `heads`' block over it,
+level with floor and walk (tier 2 and up; one line a door).
 
 `keep gate`: a frontispiece flush with the base's pilasters in the middle
 of its front, `12 wide`: `towers` at its ends, crenellated, the `wall`
@@ -61,6 +67,10 @@ along it (a trim slab sill, the `heads`' block over them); then a
 stepped pyramid of the theme's roof, a ring in each `3 rows`, the last row
 of each ring of stairs, up to a layer of the `top` block `4 wide` and the
 `beacons` on it. A walk round the drum, crenellated, as the set-backs'.
+`stile through the belfry openings at 5 and 6 on the front` makes those
+openings (among the belfry's) a way out onto that walk with no jump: a
+stair up off the walk, a second trim slab behind the sill, a stair down
+onto the drum's floor, and the opening's glass taken out.
 """
 import itertools
 import re
@@ -72,6 +82,7 @@ from .reading import _block, _err, _phrases
 EXAMPLE = 'keep: 24 wide, 3 tiers of 24 rows, set back 2 a tier, storeys of 12 rows on floors 2 thick'
 KEEP_WORDS = ('theme', 'site', 'yard', 'at', 'keep', 'keep gate', 'beacon spire', 'walls')
 CW = {'+x': '+z', '+z': '-x', '-x': '-z', '-z': '+x'}
+FACES = {'front': '-z', 'right': '+x', 'back': '+z', 'left': '-x'}   # left and right as seen from inside
 
 
 @dataclass
@@ -104,6 +115,7 @@ class Keep:
     stair_corner: str = 'back left'
     railing: str = ''           # 'spruce fence stair railing': round the stairwells, '' for none
     glazed: bool = False        # 'glazed openings': the theme's glass in every slit and belfry opening
+    walk_doors: list = None     # [(tier index, face, column, door block)]: doors from a storey onto a set-back walk
 
 
 @dataclass
@@ -136,6 +148,7 @@ class Spire:
     top: str = 'iron_block'
     top_wide: int = 4
     beacons: int = 2
+    stile: tuple = ()           # (face, (column, ...)): a step over the sill through those belfry openings
 
 
 def _read(src, n, value, word, table, example):
@@ -154,7 +167,7 @@ def _ints(s):
 
 
 def read_keep(src, n, value):
-    k = Keep(windows={})
+    k = Keep(windows={}, walk_doors=[])
     b = lambda s: _block(src, n, s)                     # noqa: E731
     put = lambda **kw: k.__dict__.update(kw)           # noqa: E731
     _read(src, n, value, 'a keep', [
@@ -179,6 +192,8 @@ def read_keep(src, n, value):
          lambda g: put(stairs=_stairs_block(b(g[1])), newel=b(g[2]), stair_corner=g[3])),
         (r'(.+?) stair railing', lambda g: put(railing=b(g[1]))),
         (r'glazed openings', lambda g: put(glazed=True)),
+        (r'(.+?) walk door at (left|right|front|back) (\d+) in tier (\d+)',
+         lambda g: k.walk_doors.append((int(g[4]) - 1, FACES[g[2]], int(g[3]), b(g[1])))),
     ], EXAMPLE)
     if not (k.wide and k.tiers and k.tier_rows):
         _err(src, n, f"say how wide, and its tiers, like '{EXAMPLE}'")
@@ -191,6 +206,8 @@ def read_keep(src, n, value):
                      "bricks newel in the back left corner'")
     if k.stairs and k.step != 2:
         _err(src, n, "the newel stairs step in a corner with each tier: they need the tiers set back 2")
+    if any(t < 1 or t >= k.tiers for t, _, _, _ in k.walk_doors):
+        _err(src, n, f'a walk door goes from a tier over a set-back walk: tier 2 to {k.tiers}')
     if k.win_up + k.win_reach > k.storey - k.slab:
         _err(src, n, "the windows' heads reach into the slab over them: make them shorter")
     return k
@@ -234,7 +251,11 @@ def read_beacon_spire(src, n, value):
         (r'(\d+) rows a ring', lambda g: put(steep=int(g[1]))),
         (r'(.+?) top (\d+) wide', lambda g: put(top=b(g[1]), top_wide=int(g[2]))),
         (r'beacons (\d+) wide', lambda g: put(beacons=int(g[1]))),
+        (r'stile through the belfry openings? at ([\d and]+) on the (front|back|left|right)',
+         lambda g: put(stile=(FACES[g[2]], _ints(g[1])))),
     ], 'beacon spire: drum 14 tall 6 in, belfry openings 8 tall at 5 and 6, 3 rows a ring')
+    if s.stile and not set(s.stile[1]) <= set(s.belfry_at):
+        _err(src, n, "a stile goes through belfry openings: name columns of the 'belfry openings'")
     if not (s.drum and s.inset):
         _err(src, n, "say the drum's rows and how far in it stands, like 'drum 14 tall 6 in'")
     return s
@@ -373,6 +394,9 @@ def build_keep(w, box, k, gate, sp, walls, foot, roof, door, glass, site_front=0
             for x in k.windows.get(t, ()):
                 for fl in floors(t):
                     _gothic(f, x, fl, k, glass, A, slab, stairs, head)
+            for tt, fc, x, wdoor in k.walk_doors:
+                if tt == t and fc == face:
+                    _walk_door(f, x, ty0, k, wdoor, head)
         if t > 0:
             px0, px1, pz0, pz1, _, _ = tier_box(t - 1)
             _parapet(w, px0, px1, pz0, pz1, ty0, walls, A, slab)
@@ -388,6 +412,18 @@ def build_keep(w, box, k, gate, sp, walls, foot, roof, door, glass, site_front=0
     st = build_newel_stairs(w, box, k, sp, k.newel) if k.stairs else None
     return dict(tiers=tiers, floors=[floors(t) for t in range(k.tiers)], gate=g, spire=s, stairs=st,
                 top=max(y for _, y, _ in w.blocks) if w.blocks else 0)
+
+
+def _walk_door(f, x, y, k, door, head):
+    """A door from the tier's lowest storey out onto the set-back walk at
+    its foot, level with both: the walls cut through 2 rows (the edge row on
+    the walk too), the door in the panel's plane under a block of the heads."""
+    for yy in (y, y + 1):
+        for z in range(k.thick):
+            f.remove(x, yy, z)
+    for half, dy in (('lower', 0), ('upper', 1)):
+        f.put(x, y + dy, k.recess, door, facing='-z', hinge='left', open=False, half=half)
+    f.put(x, y + 2, k.recess, head)
 
 
 def _gothic(f, x, fl, k, glass, A, slab, stairs, head):
@@ -500,6 +536,14 @@ def _spire(w, box, k, sp, walls, A, B, slab, roof, roof_stairs, head, glass):
                 if k.glazed:
                     f.put(x, y, 1, glass, axis='x')
             f.put(x, y0 + 2 + sp.belfry, 0, head)
+            if sp.stile and sp.stile[0] == face and x in sp.stile[1]:
+                # a stile over the sill, walked both ways: a stair up off the walk, the sill's slab
+                # and a slab on the wall behind it, a stair down onto the drum's floor; no glass
+                f.put(x, y0, -1, STAIRS_FOR.get(walls, walls + '_stairs'), facing='+z', half='bottom')
+                f.put(x, y0 + 1, 1, slab, half='bottom')
+                f.put(x, y0, 2, STAIRS_FOR.get(walls, walls + '_stairs'), facing='-z', half='bottom')
+                for y in range(y0 + 2, y0 + 2 + sp.belfry):
+                    f.remove(x, y, 1)
     a, b, az, bz, y = x0, x1, z0, z1, pyr
     rings = (x1 - x0 + 1 - sp.top_wide) // 2
     for _ in range(rings):
