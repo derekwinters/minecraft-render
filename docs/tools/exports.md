@@ -32,7 +32,15 @@ structure tiles (`tiles` for the `.nbt`, `bedrock_tiles` for the
 `.mcstructure`) and `bedrock_issues`, the Bedrock substitutions with their
 counts. Other arguments: `title=` (viewer title), `note=` (written
 into the schematic description and shown in the viewer), `author=`,
-`data_version=`, `fallback=` and `include_air=`.
+`data_version=`, `fallback=`, `include_air=` and `void=`.
+
+`void=` lists library-frame positions the build does not own, such as a
+neighbour's wall that falls inside the export box. The ones the build leaves
+empty are written as `structure_void` in the `.nbt` and as void (-1) in the
+`.mcstructure`, so a structure block or `/structure load`
+paste keeps what stands there instead of clearing it. A `.litematic` can only
+hold them as air, so the placement note tells Litematica users to paste with
+the replace behaviour set to "None".
 
 ## From the command line
 
@@ -99,7 +107,7 @@ version 2.
 
 Cells with no block are air, as in the `.nbt`, so pasting clears the box;
 `include_air=False` (`--no-air`) writes them as void (-1) instead, which keeps
-what is already there. Air is always palette entry 0. A waterlogged block
+what is already there; `void=` cells are always void. Air is always palette entry 0. A waterlogged block
 (a waterlogged trapdoor) gets water in the second layer; every other cell of
 that layer is void, as in the game's own files.
 

@@ -775,15 +775,15 @@ exports = [
 ]
 readme = "bank/README.md"
 
-# The apiary: a beekeeper's yard on one 16 x 16 plot (no site chosen yet; the 3D
-# files are in the plot frame), written in Mason (apiary.mason.yaml): every
+# The apiary: a beekeeper's yard on one 16 x 16 plot (placed in Färgargården, the dye ward, on
+# its plot (1, 1); the module's own 3D files are in the plot frame), written in Mason (apiary.mason.yaml): every
 # view and the 3D files come from it. The hive stack (campfire, carpet, hive), the flowers, the 2 x 6 hives under a double-sided tile gable (kept small, just over the hives and their walk), the fence meeting
 # the lean-to and the lean-to's roof tall at the front are USER; every other
 # size is an estimate.
 [[module]]
 id = "apiary"
 title = "Apiary"
-summary = "A beekeeper's yard on one 16 x 16 plot: twelve beehives in two back-to-back rows of six, each on a yellow carpet laid on a lit campfire, under a small open timber honeycomb building with a low double-sided deepslate-tile gable and a dirt-path walk all round the hives; a spruce fence and gate that run into the apiary shed's front corners, the gravel lane walking round the outside; flower beds, tall flowers and flowering azaleas; and the apiary shed, a small stone-brick lean-to, its spruce roof tall at the open front, with a cauldron, barrels, a chest, a honey block and a bench."
+summary = "A beekeeper's yard on one 16 x 16 plot, placed in Järngård's dye ward Färgargården: twelve beehives in two back-to-back rows of six, each on a yellow carpet laid on a lit campfire, under a small open timber honeycomb building with a low double-sided deepslate-tile gable and a dirt-path walk all round the hives; a spruce fence and gate that run into the apiary shed's front corners, the gravel lane walking round the outside; flower beds, tall flowers and flowering azaleas; and the apiary shed, a small stone-brick lean-to, its spruce roof tall at the open front, with a cauldron, barrels, a chest, a honey block and a bench."
 scene = "apiary/apiary.mason.yaml"
 outputs = [
   { glob = "out/apiary_iso.png", caption = "From the front-left (the gate side): the honeycomb building (two rows of six hives under a double-sided gable), the walk round the hives, the fence and gate with lantern posts, the flower beds, the apiary shed behind with its roof tall at the front" },
