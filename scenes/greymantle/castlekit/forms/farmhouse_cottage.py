@@ -55,9 +55,9 @@ def build(c, m, p):
     dx, dz = info['door']
     return dict(info, footprint=fp, top=ck.S.D1_WALL_TOP, door=(dx + 0.5, ck.F, dz),
                 at=(dx + 0.5, ck.F + 2.0, dz), cellar_box=ck.CELLAR, basement_y=ck.B,
-                accents=[('Front porch and door onto the lane', (dx + 0.5, ck.F + 1.0, fp[2]), 'left'),
+                accents=[('Front porch and door onto the lane', (dx + 0.5, ck.F + 1.0, fp[2]), 'right'),
                          ('Two dormers in the half storey', (5.5, ck.S.D1_DORMER_WIN_Y + 1.0, ck.BODY[2]),
-                          'right'),
+                          'left'),
                          ('Chimney (kitchen hearth)', (ck.CHIMNEY[0] + 0.5, info['stack_top'] + 0.5,
-                                                      ck.CHIMNEY[1] + 0.5), 'right'),
-                         ('Storage cellar under the whole plot', (ck.CELLAR[0], ck.B + 1.0, 8.0), 'left')])
+                                                      ck.CHIMNEY[1] + 0.5), 'left'),
+                         ('Storage cellar under the whole plot', (ck.CELLAR[0], ck.B + 1.0, 8.0), 'right')])

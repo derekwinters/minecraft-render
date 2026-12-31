@@ -6,7 +6,8 @@ water channels) run along the whole strip, one crop per plot.
 
 View: flat top-down plan in the plan orientation used for these plans, as plans A/B/C: NORTH (gate)
 at the BOTTOM, EAST on the LEFT. A block at local (lx, lz) goes on library
-x = X_MAX - lx, z = lz - Z_MIN.
+x = X_MAX - lx, z = lz - Z_MIN: x runs west, the world's frame mirrored, so the plan is drawn
+with a mirrored camera (blockrender.mirrored) and shows the world as built.
 
 Local frame: lx 0 = world X 2656 (x grows east), lz 0 = world Z -176 (z grows
 south). The strip is lx 0..47, lz 0..15.
@@ -39,7 +40,7 @@ crop rules are Minecraft rules (MC).
 """
 import os
 
-from blockrender import World, render, ortho, L, Style
+from blockrender import World, render, ortho, mirrored, L, Style
 
 # ---------------------------------------------------------------- site
 STRIP_X = (0, 47)         # the farm's 1x3 strip, local x (USER: chunks 166..168,-11)
@@ -514,7 +515,7 @@ def main():
     guides = [((X_MAX + 1 - c, 5.1, 0), (X_MAX + 1 - c, 5.1, Z_MAX - Z_MIN + 1)) for c in CHUNK_LINES_LX]
     guides += [((X_MAX + 1 - c, 5.1, 0), (X_MAX + 1 - c, 5.1, Z_MAX - Z_MIN + 1)) for c in (0, 48)]
     guides += [((0, 5.1, -Z_MIN), (X_MAX - X_MIN + 1, 5.1, -Z_MIN))]
-    render(w, ortho('top'), path, title='Food farm, plan D: 1x3 strip, 16 crops', note=note,
+    render(w, mirrored(ortho('top')), path, title='Food farm, plan D: 1x3 strip, 16 crops', note=note,
            labels=labels(p), ruler=True, grid=False,
            ruler_hmap=lambda v: WORLD_X0 + X_MAX - v, ruler_htitle='world X',
            ruler_vmap=lambda v: WORLD_Z0 + Z_MIN + v, ruler_vtitle='world Z',

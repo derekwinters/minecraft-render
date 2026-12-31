@@ -153,20 +153,20 @@ def _labels(key):
     gable = (tx + 4, top + 4.5, tz)            # front crow-stepped gable
     roof = (tx + 1.5, top + 2.5, tz + 5)       # left roof slope
     return {
-        'a': [L('Polished diorite walls', low, 'right'),
-              L('Diorite turrets and gables', turret_pt, 'left'),
-              L('Deepslate tile roofs (all variants)', roof, 'left')],
-        'b': [L('Stone bricks + cracked / mossy (lower 2/3)', low, 'right'),
-              L('Polished diorite upper storeys', high, 'right'),
-              L('Diorite turrets and gables', turret_pt, 'left')],
-        'c': [L('Polished andesite + andesite walls', low, 'right'),
-              L('Stone-brick quoins', corner, 'left'),
-              L('Stone-brick window surrounds', sill, 'right'),
-              L('Polished andesite gables, turrets', gable, 'left')],
-        'd': [L('Tuff brick walls and gables', low, 'right'),
-              L('Calcite quoins', corner, 'left'),
-              L('Polished tuff sills and lintels', sill, 'right'),
-              L('Polished tuff turrets', turret_pt, 'left')],
+        'a': [L('Polished diorite walls', low, 'left'),
+              L('Diorite turrets and gables', turret_pt, 'right'),
+              L('Deepslate tile roofs (all variants)', roof, 'right')],
+        'b': [L('Stone bricks + cracked / mossy (lower 2/3)', low, 'left'),
+              L('Polished diorite upper storeys', high, 'left'),
+              L('Diorite turrets and gables', turret_pt, 'right')],
+        'c': [L('Polished andesite + andesite walls', low, 'left'),
+              L('Stone-brick quoins', corner, 'right'),
+              L('Stone-brick window surrounds', sill, 'left'),
+              L('Polished andesite gables, turrets', gable, 'right')],
+        'd': [L('Tuff brick walls and gables', low, 'left'),
+              L('Calcite quoins', corner, 'right'),
+              L('Polished tuff sills and lintels', sill, 'left'),
+              L('Polished tuff turrets', turret_pt, 'right')],
     }[key]
 
 

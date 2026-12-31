@@ -91,71 +91,71 @@ notes = ["2 arches; the west wall carries no chests", "the stair-side building w
 [[labels]]
 text = "Hall: the outer row of every chunk, walk g-6"
 at = [15.5, -6, 8.5]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "Stair: the landing, open arches into the halls"
 at = [12.5, -3, 6.5]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "Iron door: the only way into the vault"
 at = [11.5, -5.5, 3.5]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "Ring: 1 thick"
 at = [1.5, -4, 8.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Chests: 30 double, 3 high, in 4 wall bays"
 at = [2.5, -4, 10.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Copper chests: in wall slots, 4 a vault"
 at = [2.5, -6, 6.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Hall: walk g-6"
 at = [7.5, -6, 0.5]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Arch: 2 high"
 at = [13.5, -5.5, 1.5]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Stair: 5 treads, solid under"
 at = [12.5, -2, 7.5]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Iron door: one a vault"
 at = [11.5, -4.5, 3.5]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Copper chest: hoppers flush in the wall over it"
 at = [6.5, -4.5, 13.5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Chest bays: on the Model one room rules"
 at = [2.5, -4, 8.5]
-side = "left"
+side = "right"
 views = ["iso"]

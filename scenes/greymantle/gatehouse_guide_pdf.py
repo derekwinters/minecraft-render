@@ -176,12 +176,11 @@ def build(d):
                    f'Upper floor Y {YW(walk)} = the wall walk. Roof deck slab {Y_(g + 10, T)}, '
                    f'deck Y {YW(T + 1)}. Tower walls to Y {YW(TT - 1)}, tower deck Y {YW(TT + 1)}. '
                    f'Highest block Y {YW(TT + 2)} (tower merlons).'],
-        ['Reading the pictures', f'The renders are drawn as if seen from outside the gate. Because '
-                                 f'Minecraft\'s axes have the other handedness, every picture is '
-                                 f'<b>mirrored left-right</b> from what you see standing outside '
-                                 f'facing {WARD}. Always trust the coordinates and the compass '
-                                 f'words (and the N / E / S / W rose on each picture), never '
-                                 f'"left" or "right".'],
+        ['Reading the pictures', f'The renders are drawn as the game (and the 3D viewer) shows '
+                                 f'the build, not mirrored: what is on the left of a picture seen '
+                                 f'from outside the gate is on your left standing outside facing '
+                                 f'{WARD}. The coordinates and the compass words (and the '
+                                 f'N / E / S / W rose on each picture) name every side.'],
         ['Blocks', f'{d["structure_above_g"]:,} above the foundation (fixed) + foundation: 117 on '
                    f'level ground (total {d["level_ground_total"]:,}), more where the ground is '
                    f'lower. Published v10 total {d["published_total"]:,} (checked on the Materials page).'],
@@ -493,7 +492,7 @@ def build(d):
             story.append(PageBreak())
             story.append(P(f'Stage {s}: layer plans' + (' (continued)' if i else '') +
                            f' (one layer each; world {GW.AX_X} / {GW.AX_Z} on the rulers, '
-                           f'{FIELD} at the bottom, mirrored: go by the numbers)', 'h3'))
+                           f'{FIELD} at the bottom, as in game)', 'h3'))
             for pl in pls[i:i + 2]:
                 story += [img(pl, max_h=3.25 * inch), Spacer(1, 4)]
         story.append(PageBreak())

@@ -66,19 +66,19 @@ def cut_view(w, info):
     room_pts = {0: (6, 0, 6), 1: (5, 0, 6), 2: (5, 0, 8), 3: (2, 0, 5)}
     for k in range(len(f)):
         lx, dy, lz = room_pts[k]
-        labels.append(L(floor_name(info, k), P(t, lx, f[k] + dy, lz), 'left'))
+        labels.append(L(floor_name(info, k), P(t, lx, f[k] + dy, lz), 'right'))
     labels += [
-        L('Belfry deck, floor +24 (2-block slab)', P(t, 8, t.deck - 0.5, 4), 'left'),
+        L('Belfry deck, floor +24 (2-block slab)', P(t, 8, t.deck - 0.5, 4), 'right'),
         L('Open belfry lantern + bell',
-          (t.x0 + t.bell[0] + .5, t.bell[1] + .5, t.z0 + t.bell[2] + .5), 'right'),
-        L('Slate spire', P(t, 6, t.spire_top - 5, 6), 'right'),
-        L('Purple stained-glass windows', (t.x0 + 4.5, f[3] + 2, t.z0 + 10), 'right'),
-        L('Amethyst panels + sills', P(t, 9, f[3] + 2, 2), 'right'),
-        L('Enchanting table', P(t, 5, f[3] + .8, 5), 'right'),
-        L('Bookshelf ring (15)', P(t, 7, f[3] + 1, 6), 'right'),
-        L('2-block floor', (t.x0 + 6.5, f[2] - 1, t.z0 + 1), 'right'),
-        L('Stair along the wall (6 rises per storey)', P(t, 3, f[2] + 3, 2), 'right'),
-        L('Door to the chapel (-x side)', (t.x0 + .5, f[0] + 1, t.z0 + 5.5), 'left'),
+          (t.x0 + t.bell[0] + .5, t.bell[1] + .5, t.z0 + t.bell[2] + .5), 'left'),
+        L('Slate spire', P(t, 6, t.spire_top - 5, 6), 'left'),
+        L('Purple stained-glass windows', (t.x0 + 4.5, f[3] + 2, t.z0 + 10), 'left'),
+        L('Amethyst panels + sills', P(t, 9, f[3] + 2, 2), 'left'),
+        L('Enchanting table', P(t, 5, f[3] + .8, 5), 'left'),
+        L('Bookshelf ring (15)', P(t, 7, f[3] + 1, 6), 'left'),
+        L('2-block floor', (t.x0 + 6.5, f[2] - 1, t.z0 + 1), 'left'),
+        L('Stair along the wall (6 rises per storey)', P(t, 3, f[2] + 3, 2), 'left'),
+        L('Door to the chapel (-x side)', (t.x0 + .5, f[0] + 1, t.z0 + 5.5), 'right'),
     ]
     render(w, iso('front-left', pitch=CUT_PITCH), f'{OUT}_cut.png', labels=labels,
            title='Bell tower (stand-in shell) with an enchanting room: cutaway, near walls off',
@@ -90,18 +90,18 @@ def enchanting_view(w, info):
     F = t.floors[3]
     clip = {'y': (F - 2, F + ENCH_CUT_UP)}
     labels = [
-        L('Enchanting table (centre)', P(t, 5, F + .8, 5), 'right'),
-        L('15 bookshelves, 2 out from the table', P(t, 7, F + 1, 6), 'right'),
-        L('Air between table and shelves', P(t, 6, F, 5), 'right'),
-        L('Entrance gap in the ring', P(t, B.SHELF_GAP[0], F, B.SHELF_GAP[1]), 'right'),
-        L('Stair lands outside the ring', P(t, 5, F, 1), 'left'),
-        L('Stair opening (from below)', P(t, 3, F - 1, 1), 'left'),
-        L('Purple stained-glass windows', P(t, 10, F + 2, 5), 'right'),
-        L('Amethyst cluster on the ring', P(t, 7, F + 1.5, 5), 'right'),
-        L('Amethyst panels on the chamfers', P(t, 9, F + 2, 9), 'right'),
-        L('Amethyst plinth + cluster', P(t, 8, F + 1, 8), 'right'),
-        L('Lectern', P(t, 1, F + 1, 5), 'left'),
-        L('Candles on the ring corners', P(t, 3, F + 1.3, 7), 'left'),
+        L('Enchanting table (centre)', P(t, 5, F + .8, 5), 'left'),
+        L('15 bookshelves, 2 out from the table', P(t, 7, F + 1, 6), 'left'),
+        L('Air between table and shelves', P(t, 6, F, 5), 'left'),
+        L('Entrance gap in the ring', P(t, B.SHELF_GAP[0], F, B.SHELF_GAP[1]), 'left'),
+        L('Stair lands outside the ring', P(t, 5, F, 1), 'right'),
+        L('Stair opening (from below)', P(t, 3, F - 1, 1), 'right'),
+        L('Purple stained-glass windows', P(t, 10, F + 2, 5), 'left'),
+        L('Amethyst cluster on the ring', P(t, 7, F + 1.5, 5), 'left'),
+        L('Amethyst panels on the chamfers', P(t, 9, F + 2, 9), 'left'),
+        L('Amethyst plinth + cluster', P(t, 8, F + 1, 8), 'left'),
+        L('Lectern', P(t, 1, F + 1, 5), 'right'),
+        L('Candles on the ring corners', P(t, 3, F + 1.3, 7), 'right'),
     ]
     render(w, iso('front-left', yaw=ENCH_YAW, pitch=ENCH_PITCH), f'{OUT}_enchanting.png', clip=clip,
            labels=labels, style=STYLE, min_long_side=1800,
@@ -135,23 +135,23 @@ def plans(w, info):
         clip = {'x': (t.x0, t.x1), 'z': (t.z0, t.z1), 'y': (F - 2, F + cut)}
         labels = []
         for text, (lx, dy, lz) in PLAN_LABELS.get(room, []):
-            side = 'left' if lx < 5 else 'right'
+            side = 'right' if lx < 5 else 'left'
             labels.append(L(text.strip(), P(t, lx, F - 1 + dy, lz), side))
         if k < 4:
             up = [(c, s) for (c, s, kind) in info['path'] if kind == 'step' and s == F + 1]
             if up:
                 c, s = up[0]
-                labels.append(L('Stair up', (c[0] + .5, s, c[1] + .5), 'right'))
+                labels.append(L('Stair up', (c[0] + .5, s, c[1] + .5), 'left'))
             dn = [(c, s) for (c, s, kind) in info['path'] if kind == 'step' and s == F - 1]
             if dn:
                 c, s = dn[0]
-                labels.append(L('Stair down (opening)', (c[0] + .5, s, c[1] + .5), 'left'))
+                labels.append(L('Stair down (opening)', (c[0] + .5, s, c[1] + .5), 'right'))
             caption = floor_name(info, k)
         else:
             labels += [L('Bell', (t.x0 + t.bell[0] + .5, t.bell[1] + .8, t.z0 + t.bell[2] + .5),
-                         'right'),
-                       L('Lantern posts', P(t, 7, F + 4, 3), 'right'),
-                       L('Slate skirt', P(t, 9, F + 1, 7), 'right')]
+                         'left'),
+                       L('Lantern posts', P(t, 7, F + 4, 3), 'left'),
+                       L('Slate skirt', P(t, 9, F + 1, 7), 'left')]
             caption = f'Belfry deck, floor +{F - t.g}'
         p = f'{OUT}_plan_{room}.png'
         render(w, ortho('top'), p, clip=clip, ruler=True, grid=True, labels=labels,

@@ -225,16 +225,16 @@ def build(c, m, p):
         stair=stair_info, spire_base=spire_base,
         spire_top=spire_top, bell=bell, ceil=CEIL, octagon=(X0, X1, Z0, Z1),
         at=(XM + 0.5, TOP + 2, Z0 + 2),
-        accents=[('Amethyst finial', (XM + 0.5, spire_top - 0.5, ZM + 0.5), 'right'),
+        accents=[('Amethyst finial', (XM + 0.5, spire_top - 0.5, ZM + 0.5), 'left'),
                  (f'Polished {{A}} posts and purple glass: level {n}, the enchanting room',
-                  (XM + 2, EY + 2.5, Z0), 'right'),
+                  (XM + 2, EY + 2.5, Z0), 'left'),
                  ('Deepslate-tile spire with the bell chamber', (XM + 0.5, spire_base + 9, Z0 + 4),
-                  'left'),
+                  'right'),
                  ('String courses in {A} at each floor band',
                   (cx - 1, floor0[min(2, ENCH - 1)] + 1.5, Z0 + 3),
-                  'left'),
+                  'right'),
                  ('Door: {A} jambs, chiseled head, lantern posts', (XM + 0.5, g + 1, Z0 - 1),
-                  'left')])
+                  'right')])
 
 
 def _stair(c, st, o, floors, p):

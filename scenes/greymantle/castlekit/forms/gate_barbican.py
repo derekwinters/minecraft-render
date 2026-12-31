@@ -115,11 +115,11 @@ def build(c, m, p):
         passage_depth=L + p.wall_thick, wall_ends=(0, W - 1), walk=walk, T=T,
         outer=(0, W - 1, gz0, gz1), side_walls=[(w[0], w[1]) for w in walls],
         at=(xc, T, gz0 - 1),
-        accents=[('Outer arch voussoirs ({A})', (ax0 - 0.5, ah + 0.5, gz0), 'left'),
-                 ('Springers ({B})', (ax1 + 0.5, ah - 0.4, gz0), 'right'),
-                 ('Machicolation corbels ({A})', (xc, T + 0.7, gz0 - 1), 'right'),
+        accents=[('Outer arch voussoirs ({A})', (ax0 - 0.5, ah + 0.5, gz0), 'right'),
+                 ('Springers ({B})', (ax1 + 0.5, ah - 0.4, gz0), 'left'),
+                 ('Machicolation corbels ({A})', (xc, T + 0.7, gz0 - 1), 'left'),
                  ('Killing ground: open passage between the side walls',
-                  (xc, 0.5, (gz1 + 1) / 2), 'left'),
+                  (xc, 0.5, (gz1 + 1) / 2), 'right'),
                  ('Walk on the side walls into the outer gate', (1.5, walk + 0.5, gz1 + 2.5),
-                  'left'),
-                 ('Inner arch in the curtain ({A})', (ax1 + 0.5, ah + 0.5, 0), 'right')])
+                  'right'),
+                 ('Inner arch in the curtain ({A})', (ax1 + 0.5, ah + 0.5, 0), 'left')])

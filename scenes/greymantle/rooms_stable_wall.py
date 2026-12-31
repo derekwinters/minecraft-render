@@ -261,21 +261,21 @@ def lift_roof(w, x0, x1, z0, z1, y0):
 
 def iso_a(w, t, info):
     lift_roof(w, t.X(ROOF_LIFT_IX), t.x1, t.z0 - 1, ZC - 1, info['loft'])
-    lab = [L('Corner tower (kit v4): walk door at g+6, ladder inside', W(1, WALK + 7, ZC), 'left'),
-           L('Curtain 3 thick, walk at g+6, no yard rail', W(4, WALK, ZC + 1), 'left'),
+    lab = [L('Corner tower (kit v4): walk door at g+6, ladder inside', W(1, WALK + 7, ZC), 'right'),
+           L('Curtain 3 thick, walk at g+6, no yard rail', W(4, WALK, ZC + 1), 'right'),
            L('Mono-pitch roof, 1 in 2, from 3 above the walk', W(20, info['roof_top'], ZC - 1),
-             'left'),
-           L('Roof post on the walk edge', W(t.X(R.A_POSTS[2]), WALK + 1.5, ZC - 1), 'right'),
+             'right'),
+           L('Roof post on the walk edge', W(t.X(R.A_POSTS[2]), WALK + 1.5, ZC - 1), 'left'),
            L('Hay loft at walk level, open to the walk (roof lifted here)',
-             W(t.X(26), WALK, ZC - 3), 'right'),
-           L("Groom's room in the loft (east end)", W(t.X(29), WALK + 1, ZC - 3), 'right'),
-           L('Ward wall: 6 high to the loft floor', W(t.X(2), G + 2, t.z0), 'left'),
-           L('Wagon door to the paddock (3 gates, 3 high)', W(t.X(12), G + 1, t.z0 - .4), 'left'),
-           L('Paddock (oak fence)', W(t.X(12) - 3, G + .8, t.z0 - 6), 'left'),
-           L('Walk runs on, past the range, to the far tower', W(42, WALK, ZC + 1), 'right'),
-           L('Gable end, 3 clear of the tower door lane', W(t.x1, WALK + 1, ZC - 3), 'right'),
-           L('Wagon door to the ward (open gate shown)', W(t.X(24), G + 1, t.z0 - .4), 'right'),
-           L('Range 34 x 9 against the curtain (7 stalls)', W(t.X(28), G + 3, t.z0), 'right')]
+             W(t.X(26), WALK, ZC - 3), 'left'),
+           L("Groom's room in the loft (east end)", W(t.X(29), WALK + 1, ZC - 3), 'left'),
+           L('Ward wall: 6 high to the loft floor', W(t.X(2), G + 2, t.z0), 'right'),
+           L('Wagon door to the paddock (3 gates, 3 high)', W(t.X(12), G + 1, t.z0 - .4), 'right'),
+           L('Paddock (oak fence)', W(t.X(12) - 3, G + .8, t.z0 - 6), 'right'),
+           L('Walk runs on, past the range, to the far tower', W(42, WALK, ZC + 1), 'left'),
+           L('Gable end, 3 clear of the tower door lane', W(t.x1, WALK + 1, ZC - 3), 'left'),
+           L('Wagon door to the ward (open gate shown)', W(t.X(24), G + 1, t.z0 - .4), 'left'),
+           L('Range 34 x 9 against the curtain (7 stalls)', W(t.X(28), G + 3, t.z0), 'left')]
     render(w, iso('front-left'), f'{OUT}_a_iso.png', labels=lab, style=STYLE, min_long_side=2200,
            title='Option A: lean-to range against the curtain, hay loft off the wall walk',
            note='Real kit v4 wall (kit.curtain + kit.corner_tower), one 48-long side. Roof lifted '
@@ -283,17 +283,17 @@ def iso_a(w, t, info):
 
 
 def iso_b(w, rt, T, info):
-    lab = [L('Corner tower (kit v4)', W(1, WALK + 7, ZC), 'left'),
-           L('Stable tower astride the curtain, 3 storeys + deck', W(T.x0, G + 15, T.z0), 'left'),
-           L('Walk enters the tower: 2 x 3 walk door', W(T.x0, WALK + 1.5, ZC), 'left'),
-           L('Ward door to the tack room', W(T.X(2), G + 1, T.z0), 'left'),
-           L('Paddock (oak fence)', W(rt.X(R.B_WAGON[0]) - 3, G + .8, rt.z0 - 6), 'left'),
-           L('Walk leaves the tower and runs on, open to the ward', W(30, WALK, ZC), 'right'),
+    lab = [L('Corner tower (kit v4)', W(1, WALK + 7, ZC), 'right'),
+           L('Stable tower astride the curtain, 3 storeys + deck', W(T.x0, G + 15, T.z0), 'right'),
+           L('Walk enters the tower: 2 x 3 walk door', W(T.x0, WALK + 1.5, ZC), 'right'),
+           L('Ward door to the tack room', W(T.X(2), G + 1, T.z0), 'right'),
+           L('Paddock (oak fence)', W(rt.X(R.B_WAGON[0]) - 3, G + .8, rt.z0 - 6), 'right'),
+           L('Walk leaves the tower and runs on, open to the ward', W(30, WALK, ZC), 'left'),
            L('Lean-to roof: top flush with the walk (catalog rule)', W(24, WALK - 1, ZC - 1),
-             'right'),
-           L('Range 28 x 9 (6 stalls + feed bay)', W(34, G + 3.5, ZC - 5), 'right'),
-           L('Low ward wall (2 high) under the eave', W(rt.X(20), G + .3, rt.z0), 'right'),
-           L('Wagon door: 3 gates, 2 high', W(rt.X(R.B_WAGON[0] + 1), G + .5, rt.z0), 'right')]
+             'left'),
+           L('Range 28 x 9 (6 stalls + feed bay)', W(34, G + 3.5, ZC - 5), 'left'),
+           L('Low ward wall (2 high) under the eave', W(rt.X(20), G + .3, rt.z0), 'left'),
+           L('Wagon door: 3 gates, 2 high', W(rt.X(R.B_WAGON[0] + 1), G + .5, rt.z0), 'left')]
     render(w, iso('front-left'), f'{OUT}_b_iso.png', labels=lab, style=STYLE, min_long_side=2200,
            title='Option B: low lean-to + stable tower, the wall walk passes through the tower',
            note='Real kit v4 wall (kit.curtain + kit.corner_tower), one 48-long side. '
@@ -309,7 +309,7 @@ def cut_labels(t, items, split, F=G, view='cut'):
             continue
         ix, dy, iz = i.at
         out.append(L(i.text.strip(), (t.X(0) + ix + .5, F + dy, t.Z(0) + iz + .5),
-                     'left' if t.X(0) + ix < split else 'right'))
+                     'right' if t.X(0) + ix < split else 'left'))
     return out
 
 
@@ -384,15 +384,15 @@ def main():
             'ward wall off)', cut_labels(tc, [i for i in ic if 'Wagon' not in i.text], tc.X(8)),
             'Stalls against the curtain, aisle on the ward side, tack room at the west end.')
     xs = t.X(R.A_TACK + 1 + 3 * (R.STALL + 1) + 1)            # through the middle of stall 4
-    sec = [L('Field side', W(xs, G + 2, ZF + 2), 'right'),
-           L('Walk g+6, 2 wide; parapet + merlons', W(xs, WALK, ZC + 1), 'right'),
-           L('Loft floor = walk level, open to it', W(xs, WALK, ZC - 2), 'left'),
+    sec = [L('Field side', W(xs, G + 2, ZF + 2), 'left'),
+           L('Walk g+6, 2 wide; parapet + merlons', W(xs, WALK, ZC + 1), 'left'),
+           L('Loft floor = walk level, open to it', W(xs, WALK, ZC - 2), 'right'),
            L('Mono-pitch roof (3 above the walk at the edge)', W(xs, info['roof_top'], ZC - 1),
-             'left'),
-           L('2-block slab (g+4..g+5)', W(xs, G + 4.5, ZC - 4), 'left'),
-           L('Stall 3 deep: curtain is its back wall', W(xs, G + .5, ZC - 2), 'right'),
-           L('Aisle 3 wide, 4 clear', W(xs, G + .2, ZC - 6), 'left'),
-           L('Ward wall + roof eave', W(xs, G + 4, t.z0), 'left')]
+             'right'),
+           L('2-block slab (g+4..g+5)', W(xs, G + 4.5, ZC - 4), 'right'),
+           L('Stall 3 deep: curtain is its back wall', W(xs, G + .5, ZC - 2), 'left'),
+           L('Aisle 3 wide, 4 clear', W(xs, G + .2, ZC - 6), 'right'),
+           L('Ward wall + roof eave', W(xs, G + 4, t.z0), 'right')]
     section(w, xs, f'{OUT}_a_section.png', 'Option A section through a stall (looking west)', sec,
             'Ward on the left, field on the right.')
 
@@ -408,8 +408,8 @@ def main():
          'Option B plan: ground storey (cut at floor +2; curtain at the top, ward at the bottom)')
     F1, F2 = info['F1'], info['F2']
     plan(w, F1, 2, cut_labels(T, items['walk'], T.X(2), F=F1, view='plan') +
-         [L('Lean-to roof below the walk', W(28, WALK - 1, ZC - 3), 'right'),
-          L('Walk g+6 continues east', W(40, WALK, ZC), 'right')],
+         [L('Lean-to roof below the walk', W(28, WALK - 1, ZC - 3), 'left'),
+          L('Walk g+6 continues east', W(40, WALK, ZC), 'left')],
          f'{OUT}_b_plan_walk.png', "Option B plan: walk level g+6 (groom's room in the tower)")
     plan(w, F2, 2, cut_labels(T, items['hay'], T.X(2), F=F2, view='plan'),
          f'{OUT}_b_plan_hay.png', 'Option B plan: tower hay loft g+12')
@@ -420,14 +420,14 @@ def main():
             cut_labels(Tc, [i for i in ic['tack'] if i.text != 'Ward door'], 999),
             'Tack room in the tower (left), stalls against the curtain, feed bay at the east end.')
     xs = T.X(1)
-    sec = [L('Field side', W(xs, G + 2, ZF + 3), 'right'),
-           L('Deck g+18, merlons', W(xs, G + 18, T.Z(4)), 'left'),
-           L('Hay loft g+12', W(xs, F2 + .5, T.Z(2)), 'left'),
-           L("Groom's room g+6", W(xs, F1 + .5, T.Z(2)), 'left'),
-           L('Tack room g', W(xs, G + .5, T.Z(3)), 'left'),
-           L('Walk passage g+6 (walk doors in both side walls)', W(xs, F1 + .5, ZC + 1), 'right'),
-           L('2-block slabs at g+4, g+10, g+16', W(xs, G + 10.5, T.Z(5)), 'right'),
-           L("Partition + door to the groom's room", W(xs, F1 + 2, ZC - 1), 'right')]
+    sec = [L('Field side', W(xs, G + 2, ZF + 3), 'left'),
+           L('Deck g+18, merlons', W(xs, G + 18, T.Z(4)), 'right'),
+           L('Hay loft g+12', W(xs, F2 + .5, T.Z(2)), 'right'),
+           L("Groom's room g+6", W(xs, F1 + .5, T.Z(2)), 'right'),
+           L('Tack room g', W(xs, G + .5, T.Z(3)), 'right'),
+           L('Walk passage g+6 (walk doors in both side walls)', W(xs, F1 + .5, ZC + 1), 'left'),
+           L('2-block slabs at g+4, g+10, g+16', W(xs, G + 10.5, T.Z(5)), 'left'),
+           L("Partition + door to the groom's room", W(xs, F1 + 2, ZC - 1), 'left')]
     section(w, xs, f'{OUT}_b_section.png', 'Option B section through the stable tower (looking west)',
             sec, 'Ward on the left, field on the right. The ladder (field-side corner, x 8) runs through '
             'every floor to the deck; the walk doors are in the side walls, outside this slice.')

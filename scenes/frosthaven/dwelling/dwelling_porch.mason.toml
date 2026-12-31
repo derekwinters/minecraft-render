@@ -29,24 +29,24 @@ style = {label_size = 24, ao = 0.3}
 [[labels]]
 text = "Roof carried 3 past the door gable on two dark oak posts"
 at = [4.5, 2, 11.5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Benches and shields under the porch"
 at = [5.5, 0.5, 15.5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Timber-framed walls: sill beam, posts, daub panels"
 at = [9.5, 1.5, 10]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Crossed horn finials"
 at = [18.5, 9.5, 12.5]
-side = "right"
+side = "left"
 views = ["iso"]
 

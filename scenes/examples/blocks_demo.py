@@ -46,12 +46,12 @@ world = build()
 if __name__ == '__main__':
     render(world, iso('front-left'), 'out/blocks_demo_iso.png', style=Style(ao=0.3),
            title='Block and shape demo',
-           labels=[L('Stairs, 4 facings', (1.5, 0.8, 3.5), side='left'),
-                   L('Bottom and top slabs', (5, 0.8, 3.5), side='right'),
-                   L('Torch, lantern, campfire, candle', (1.5, 1.5, 0.5), side='left'),
-                   L('Iron bars, glass panes, walls', (1, 0.8, 4.5), side='left'),
-                   L('Door (2 tall)', (6.5, 1.5, 2), side='right'),
-                   L('Lava (emissive)', (6.5, 1, 0.5), side='right')])
+           labels=[L('Stairs, 4 facings', (1.5, 0.8, 3.5), side='right'),
+                   L('Bottom and top slabs', (5, 0.8, 3.5), side='left'),
+                   L('Torch, lantern, campfire, candle', (1.5, 1.5, 0.5), side='right'),
+                   L('Iron bars, glass panes, walls', (1, 0.8, 4.5), side='right'),
+                   L('Door (2 tall)', (6.5, 1.5, 2), side='left'),
+                   L('Lava (emissive)', (6.5, 1, 0.5), side='left')])
     render(world, ortho('front'), 'out/blocks_demo_front.png', ruler=True, grid=True,
            title='Block and shape demo: front elevation')
     render(world, ortho('top'), 'out/blocks_demo_top.png', ruler=True, grid=True,

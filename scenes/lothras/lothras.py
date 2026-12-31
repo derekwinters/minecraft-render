@@ -569,7 +569,7 @@ def main():
     sx, sy, sz = K.summit_point(t)
     top = max(y for _, y, _ in city_w.blocks)
     fys = [fy for fy, _, _ in TIERS]
-    side = {'West shoulder': 'left', 'East subpeak': 'right', 'North shoulder': 'left'}
+    side = {'West shoulder': 'right', 'East subpeak': 'left', 'North shoulder': 'right'}
 
     def tower_text(name):
         p, spec, ta = towers[name]
@@ -579,10 +579,10 @@ def main():
                f'top y {tops}', tops
     tops = {n: tower_text(n)[1] for n in towers}
     iso_labels = [
-        L(f'Keep and amethyst spire, top y {top}', a['spire'], side='right'),
-        L(f'Keep terrace y {fys[4]}, turret ring y {fys[3]}', a['turrets'], side='right'),
-        L(f'Cherry garden and chapels, y {fys[2]}', a['garden'], side='right'),
-        L(f'Market tier with turrets, y {fys[1]}', a['market'], side='right'),
+        L(f'Keep and amethyst spire, top y {top}', a['spire'], side='left'),
+        L(f'Keep terrace y {fys[4]}, turret ring y {fys[3]}', a['turrets'], side='left'),
+        L(f'Cherry garden and chapels, y {fys[2]}', a['garden'], side='left'),
+        L(f'Market tier with turrets, y {fys[1]}', a['market'], side='left'),
         L(f'Lowest ring of houses, y {fys[0]}, {TIERS[0][1] * 2 + 1} across', a['houses']),
         L('Corbelled stone brick cone', a['corbel']),
         L(f'Needle of banded rock, {NEEDLE_WAIST_R * 2 + 1} across at its waist', a['needle']),
@@ -591,31 +591,31 @@ def main():
         iso_labels.append(L(tower_text(name)[0], ta['spire'], side=side[name]))
     west_bridge = next(m for n, fy, m in a['bridges'] if n == 'West shoulder' and fy == 255)
     iso_labels.append(L('Arched bridges at the tier levels, on arcades over the terraces', west_bridge,
-                        side='left'))
-    front_labels = [L(f'Keep spire, top y {top}', a['spire'], side='right')]
+                        side='right'))
+    front_labels = [L(f'Keep spire, top y {top}', a['spire'], side='left')]
     for i, (fy, r, _) in enumerate(TIERS[:4]):
         front_labels.append(L(f'Tier {i + 1}, y {fy}' + (' (lowest city floor)' if i == 0 else ''),
-                              (sx + (r if i % 2 else -r) + 0.5, fy, 0), side='right' if i % 2 else 'left'))
+                              (sx + (r if i % 2 else -r) + 0.5, fy, 0), side='left' if i % 2 else 'right'))
     for name in ('West shoulder', 'East subpeak'):
         p, spec, ta = towers[name]
         front_labels.append(L(f'{name} needle, top y {tops[name]}', (p['x'] + 0.5, tops[name], 0), side=side[name]))
         front_labels.append(L(f'{name}, peak y {p["top"]}', (p['x'] + 0.5, p['top'] + 1, 0), side=side[name]))
     front_labels += [L(f'Needle waist, y {NEEDLE_WAIST_Y}', (sx + NEEDLE_WAIST_R + 0.5, NEEDLE_WAIST_Y, 0),
-                       side='right'),
-                     L(f'Cloud layer, y {K.CLOUD_Y}', (4.5, K.CLOUD_Y, 0), side='left'),
-                     L(f'Summit, y {sy}', (sx + 0.5, sy + 1, 0), side='right'),
-                     L('Foot of the mountain, y 40', (2, 41, 0), side='left')]
+                       side='left'),
+                     L(f'Cloud layer, y {K.CLOUD_Y}', (4.5, K.CLOUD_Y, 0), side='right'),
+                     L(f'Summit, y {sy}', (sx + 0.5, sy + 1, 0), side='left'),
+                     L('Foot of the mountain, y 40', (2, 41, 0), side='right')]
     close_labels = [
-        L(f'Keep, amethyst spire, top y {top}', a['spire'], side='right'),
-        L('Ring of turrets', a['turrets'], side='right'),
-        L('Cherry garden with chapels', a['garden'], side='right'),
-        L('Market tier: houses and turrets', a['market'], side='right'),
+        L(f'Keep, amethyst spire, top y {top}', a['spire'], side='left'),
+        L('Ring of turrets', a['turrets'], side='left'),
+        L('Cherry garden with chapels', a['garden'], side='left'),
+        L('Market tier: houses and turrets', a['market'], side='left'),
         L('Purple glass arcades in the terrace walls', a['tier1']),
         L('Lowest ring: stone houses, purple roofs', a['houses']),
     ]
     for name, (p, spec, ta) in towers.items():
         close_labels.append(L(f'{name} needle crown', ta['spire'], side=side[name]))
-    close_labels.append(L('Bridge arcade over the lower terraces', west_bridge, side='left'))
+    close_labels.append(L('Bridge arcade over the lower terraces', west_bridge, side='right'))
     full = K.render_city(SLUG, NAME, t, city_w, iso_labels, front_labels, close_labels,
                             {'y': (CLOSE_CUT, None)}, [(fy, '') for fy in fys],
                             f'Five tiers from y {fys[0]} to {fys[4]} on a needle from the summit, '
@@ -625,13 +625,13 @@ def main():
     t0 = time.time()
     sky = K.copy(full)
     K.clouds(sky, K.CLOUD_Y, 3, K.CLOUD_PUFFS, t.y.shape[0], K.cloud_keep(t))
-    back_labels = [L(f'Keep spire, top y {top}', back_point(city_w, lambda x, y, z: y == top), side='right')]
+    back_labels = [L(f'Keep spire, top y {top}', back_point(city_w, lambda x, y, z: y == top), side='left')]
     for name, (p, spec, ta) in towers.items():
         fy = spec['tiers'][-1][0]
         back_labels.append(L(f'{name} needle, top y {tops[name]}',
                              back_point(city_w, lambda x, y, z, p=p, fy=fy: y == fy + 3
                                         and math.hypot(x - p['x'], z - p['z']) < 5.5),
-                             side='left' if name == 'East subpeak' else 'right'))
+                             side='right' if name == 'East subpeak' else 'left'))
     back_labels.append(L(f'Lowest ring, y {fys[0]}', back_point(city_w, lambda x, y, z: y == fys[0] - 1
                                                                   and math.hypot(x - sx, z - sz) < TIERS[0][1] + 1)))
     render(sky, iso('back-right'), f'out/{SLUG}_iso_back.png',
@@ -657,19 +657,19 @@ def needle_views(t, full, city_w, a, towers):
     R = max(int(math.hypot(x - sx, z - sz)) for x, y, z in a['solid'] if y == a['fy'] - 1) + 2
     y0, y1 = st['door_y'] - SECTION_PAD, a['fy'] + SECTION_PAD + 4
     fill_cut(sec, t, a, [(x, y, z) for x in (sx - 1, sx) for y in range(y0, y1) for z in range(sz - R, sz + R + 1)])
-    labels = [L(f'Crown door, y {a["fy"]}: into the hall under the market tier', st['crown_door'], side='right'),
+    labels = [L(f'Crown door, y {a["fy"]}: into the hall under the market tier', st['crown_door'], side='left'),
               L(f'Top landing on the lowest ring\'s floor, y {a["fy"] - 1}', (sx - 0.5, a['fy'], sz + 2.5),
-                side='right'),
+                side='left'),
               L(f'Ladder shaft, y {st["door_y"]} to {a["fy"] - 1}, on a stone brick column', st['ladder']),
               L(f'Spiral stair, 2 wide, {st["H"]} steps ({st["turns"]:.1f} turns)',
                 min(((x - 0.5, y + 0.5, z + 0.5) for (x, y, z), b in sec.blocks.items()
                      if b.name == STAIR and x == sx - 1 and abs(y - (st['door_y'] + a['fy']) // 2) < 10),
-                    key=lambda p: abs(p[1] - (st['door_y'] + a['fy']) // 2)), side='right'),
+                    key=lambda p: abs(p[1] - (st['door_y'] + a['fy']) // 2)), side='left'),
               L(f'Lined stairwell, {int(2 * WELL_R + 2)} across', (sx - 0.5, (st['door_y'] + a['fy']) // 2 + 9,
                                                                  sz + WELL_R + 1)),
               L(f'Foot door, y {st["door_y"]}, on the hillside', st['door']),
               L(f'Summit, y {sy}', (sx - 0.5, sy, sz + 0.5)),
-              L(f'Corbel cone and lowest ring, y {a["fy"]}', (sx - 0.5, a['fy'] - 6, sz + R - 8), side='right')]
+              L(f'Corbel cone and lowest ring, y {a["fy"]}', (sx - 0.5, a['fy'] - 6, sz + R - 8), side='left')]
     render(sec, ortho('left'), f'out/{SLUG}_section_needle.png',
            clip={'x': (sx - 1, sx), 'y': (y0, y1), 'z': (sz - R, sz + R)},
            title=f'{NAME}, section through the central needle\'s stairwell',
@@ -718,19 +718,19 @@ def needle_views(t, full, city_w, a, towers):
                     face.append((n['cx'] + dx, y, n['cz'] - dx))
         fill_cut(cut, t, n, face)
     labels = []
-    sides = {'Central': 'right', 'West shoulder': 'left', 'East subpeak': 'right', 'North shoulder': 'left'}
+    sides = {'Central': 'left', 'West shoulder': 'right', 'East subpeak': 'left', 'North shoulder': 'right'}
     for name, n in needles:
         sw = n['stairs']
         labels.append(L(f'{name} stairwell: foot door y {sw["door_y"]}, crown door y {n["fy"]}, '
                         f'{sw["H"]} steps', (n['cx'] + 0.5, n['fy'] + 3.5, n['cz'] + 0.5), side=sides[name]))
     labels += [L('Ladder on the central column', (sx - 0.5, (st['door_y'] + a['fy']) // 2 + 0.5, sz + 0.5),
-                 side='left'),
+                 side='right'),
                L('Spiral stair round it', (sx + 0.5 + 2 * math.cos(math.radians(45)),
                                            (st['door_y'] + a['fy']) // 2 - 6.5, sz + 0.5 + 2 * math.sin(math.radians(45))),
-                 side='left')]
+                 side='right')]
     wst = towers['West shoulder'][2]['stairs']
     if wst['slits']:
-        labels.append(L('Window slits along the spiral', max(wst['slits'], key=lambda p: p[1]), side='left'))
+        labels.append(L('Window slits along the spiral', max(wst['slits'], key=lambda p: p[1]), side='right'))
     low = min(n['stairs']['door_y'] for _, n in needles) - CUT_BELOW
     render(cut, iso('front-left'), f'out/{SLUG}_cutaway_needles.png', clip={'y': (low, None)},
            title=f'{NAME}, the four needle stairwells cut away',
