@@ -217,7 +217,10 @@ are packed into one download, with each block's viewer colours and
 textures worked out ahead (so the 3D view needs neither numpy nor
 Pillow). A Web Worker loads them into Pyodide and, for each change, runs
 the same check and compiler as `python -m blockrender.mason build`; the
-3D view is the same viewer the build writes as `<name>_viewer.html`.
+3D view is the same viewer the build writes as `<name>_viewer.html`,
+with the same controls (its **Grid** button, or `G`, draws block edges
+for counting blocks; see
+[Exports, Browser viewer](../tools/exports.md#browser-viewer)).
 Checking and compiling a building usually takes a few milliseconds; the
 picture takes several seconds, which is why it waits for the button, and
 its first use also downloads numpy and Pillow, a few MB more.
