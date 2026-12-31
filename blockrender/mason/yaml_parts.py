@@ -335,7 +335,10 @@ PARTS = {   # each word's parts, in the order they are tried: the closer fits fi
              P('foot', 'foot {n} high'),
              P('arrow slits', 'arrow slits {tall=n} tall at {at=each} from rows {rows=each}'),
              P('gothic windows', 'gothic windows {wide=n} wide {tall=n} tall {up=n} up reaching {reaching=n}'),
-             P('windows[]', 'windows at {at=each} in tier {tier=n}')],
+             P('windows[]', 'windows at {at=each} in tier {tier=n}'),
+             P('newel stairs', 'newel stairs of {block=t} on a {newel=t} newel in the '
+                               '{corner=~back left|back right|front left|front right} corner'),
+             P('stair railing', '{t} stair railing')],
     'keep gate': [WIDE, P('towers', 'towers {wide=n} wide {tall=n} tall'), P('wall', 'wall {n} tall'),
                   P('tower slits at rows', 'tower slits at rows {each}'), P('passage', 'passage {wide=n} wide {tall=n} tall'),
                   P('keystones', '{t} keystones'), P('springers', '{t} springers'),

@@ -7,7 +7,8 @@ with its `keep gate:` and `beacon spire:` lines.
           polished diorite trim, deepslate bricks edge, chiseled stone bricks heads, quoins every 3 rows, foot 2 high,
           arrow slits 3 tall at 4 and 8 and 15 and 19 from rows 6 and 12 and 18,
           gothic windows 2 wide 6 tall 2 up reaching 8, windows at 5 and 13 in tier 2,
-          windows at 4 and 10 in tier 3
+          windows at 4 and 10 in tier 3,
+          newel stairs of spruce stairs on a stone bricks newel in the back left corner, spruce fence stair railing
     keep gate: 12 wide, towers 3 wide 20 tall, wall 14 tall, tower slits at rows 6 and 12,
                passage 4 wide 4 tall, chiseled stone bricks keystones, deepslate brick springers,
                iron bars portcullis 1 in, doors 3 in, torches either side, smooth stone paving,
@@ -35,7 +36,10 @@ stairs over them with glass behind, and the `heads`' block up to
 `reaching 8` over the sill; `windows at 5 and 13 in tier 2` sets a pair
 on each face of that tier, counted from its left corner. Each set-back's
 walk is crenellated round its edge, a pinnacle with a lantern at each
-corner.
+corner. `newel stairs` climb from the ground floor to the spire drum's floor
+round a newel in that inside corner of each tier, stepping in 2 along the
+diagonal with the tiers (plan_newel_stairs), the `stair railing` round each
+stairwell.
 
 `keep gate`: a frontispiece flush with the base's pilasters in the middle
 of its front, `12 wide`: `towers` at its ends, crenellated, the `wall`
@@ -90,6 +94,10 @@ class Keep:
     win_up: int = 2
     win_reach: int = 8
     windows: dict = None        # {tier index: (column, ...)}
+    stairs: str = ''            # 'newel stairs of ...': the stairs block, '' for none
+    newel: str = 'stone_bricks'
+    stair_corner: str = 'back left'
+    railing: str = ''           # 'spruce fence stair railing': round the stairwells, '' for none
 
 
 @dataclass
@@ -161,6 +169,9 @@ def read_keep(src, n, value):
         (r'gothic windows (\d+) wide (\d+) tall (\d+) up reaching (\d+)',
          lambda g: put(win_wide=int(g[1]), win_tall=int(g[2]), win_up=int(g[3]), win_reach=int(g[4]))),
         (r'windows at ([\d and]+) in tier (\d+)', lambda g: k.windows.update({int(g[2]) - 1: _ints(g[1])})),
+        (r'newel stairs of (.+?) on an? (.+?) newel in the (back left|back right|front left|front right) corner',
+         lambda g: put(stairs=_stairs_block(b(g[1])), newel=b(g[2]), stair_corner=g[3])),
+        (r'(.+?) stair railing', lambda g: put(railing=b(g[1]))),
     ], EXAMPLE)
     if not (k.wide and k.tiers and k.tier_rows):
         _err(src, n, f"say how wide, and its tiers, like '{EXAMPLE}'")
@@ -168,9 +179,18 @@ def read_keep(src, n, value):
         _err(src, n, f'a tier of {k.tier_rows} rows is not whole storeys of {k.storey}')
     if any(t >= k.tiers for t in k.windows):
         _err(src, n, f'the keep has {k.tiers} tiers')
+    if k.railing and not k.stairs:
+        _err(src, n, "a stair railing goes round the stairwells: add 'newel stairs of stone brick stairs on a stone "
+                     "bricks newel in the back left corner'")
+    if k.stairs and k.step != 2:
+        _err(src, n, "the newel stairs step in a corner with each tier: they need the tiers set back 2")
     if k.win_up + k.win_reach > k.storey - k.slab:
         _err(src, n, "the windows' heads reach into the slab over them: make them shorter")
     return k
+
+
+def _stairs_block(name):
+    return name if name.endswith('_stairs') else STAIRS_FOR.get(name, name.removesuffix('s') + '_stairs')
 
 
 def read_keep_gate(src, n, value):
@@ -356,7 +376,8 @@ def build_keep(w, box, k, gate, sp, walls, foot, roof, door, glass, site_front=0
                 w.put(x, -1, z, gate.path)
     s = _spire(w, box, k, sp, walls, A, B, slab, roof, roof_stairs, head)
     _parapet(w, *tier_box(k.tiers - 1)[:4], k.tiers * k.tier_rows, walls, A, slab)
-    return dict(tiers=tiers, floors=[floors(t) for t in range(k.tiers)], gate=g, spire=s,
+    st = build_newel_stairs(w, box, k, sp, k.newel) if k.stairs else None
+    return dict(tiers=tiers, floors=[floors(t) for t in range(k.tiers)], gate=g, spire=s, stairs=st,
                 top=max(y for _, y, _ in w.blocks) if w.blocks else 0)
 
 
@@ -485,3 +506,226 @@ def _spire(w, box, k, sp, walls, A, B, slab, roof, roof_stairs, head):
     _fill(w, bo, y + 1, bzo, bo + sp.beacons - 1, y + 1, bzo + sp.beacons - 1, 'beacon')
     return dict(drum=(x0, x1, z0, z1), base=y0, pyramid=pyr, iron=y, beacon=y + 1, rings=rings,
                 beacons=(bo, bzo))
+
+
+MIRROR = {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}
+STAIR_HEAD = 3                  # clear rows over every tread the newel stairs keep where they can (2 at the least)
+STAIR_LANDINGS = 2              # flat steps the newel stairs may take to meet each floor
+
+
+def plan_newel_stairs(box, k, sp):
+    """The newel stairs' way up, worked out in the keep's back-left frame:
+    a stair round a newel 3 x 3 in each tier's inside back-left corner, a
+    stair on every cell (8 rows a lap), from the ground floor to the spire
+    drum's floor. A tier set back 2 puts the next tier's newel 2 in along the
+    diagonal, so the two rings share one corner cell: the way crosses there to
+    the next ring, which turns the other way. Each floor is met by a tread
+    level with it beside a cell of the room (its way off); the top one by a
+    last tread out of the ring into the drum. A tread under the next tier's
+    walls keeps STAIR_HEAD clear rows. -> dict(treads=[(x, y, z, facing)],
+    newels=[(x, z, y0, y1)], exits={floor: (x, z)}, entry=(x, z), rings) in
+    the keep's real corner, or None when no way fits."""
+    T, R, S, th, st, W = k.tiers, k.tier_rows, k.storey, k.thick, k.step, k.wide
+    x0, z0 = box.x0, box.z0
+
+    def inner(t):
+        if t >= T:
+            return x0 + sp.inset + 2, x0 + W - 1 - sp.inset - 2
+        return x0 + t * st + th, x0 + W - 1 - t * st - th
+
+    def inside(c, t):
+        a, b = inner(t)
+        return a <= c[0] <= b and a <= c[1] <= b
+
+    rings, newels = [], []
+    for t in range(T):
+        a, b = inner(t)
+        nx, nz = a + 1, b - 1
+        cw = [(nx - 1, nz + 1), (nx, nz + 1), (nx + 1, nz + 1), (nx + 1, nz), (nx + 1, nz - 1), (nx, nz - 1),
+              (nx - 1, nz - 1), (nx - 1, nz)]
+        rings.append(cw)
+        newels.append((nx, nz))
+    shaft = {c for r in rings for c in r} | set(newels)
+    top = T * R
+
+    def exit_of(c, F):
+        t = min(F // R, T)
+        for d in ((-1, 0), (0, -1), (1, 0), (0, 1)):
+            e = (c[0] + d[0], c[1] + d[1])
+            if inside(e, t) and e not in shaft:
+                return e
+        return None
+
+    def stub(c):                               # a last tread out of the ring onto the drum's floor
+        for d in ((0, -1), (1, 0), (-1, 0), (0, 1)):
+            s1 = (c[0] + d[0], c[1] + d[1])
+            e = (s1[0] + d[0], s1[1] + d[1])
+            if inside(s1, T) and inside(e, T) and s1 not in shaft and e not in shaft:
+                return s1, e
+        return None
+
+    best = []
+
+    def dfs(path, senses, t, i, s, land, head):
+        cell = (rings[t] if senses[t] > 0 else rings[t][::-1])[i]
+        if s == top - 1 and inside(cell, T) and (got := stub(cell)):
+            best.append((land, -sum(p[3] for p in path if p[4]), list(path), got, senses))
+            return
+        if s >= top:
+            return
+        steps = [(t, (i + 1) % 8, s + 1, land, False)]
+        if land < most:
+            steps.append((t, (i + 1) % 8, s, land + 1, False))
+        if t + 1 < T and cell in rings[t + 1]:
+            nxt = rings[t + 1] if senses[t + 1] > 0 else rings[t + 1][::-1]
+            steps.append((t + 1, (nxt.index(cell) + 1) % 8, s + 1, land, True))
+        for t2, i2, s2, l2, crossed in steps:
+            c2 = (rings[t2] if senses[t2] > 0 else rings[t2][::-1])[i2]
+            if not inside(c2, t2 + 1) and s2 > (t2 + 1) * R - head:
+                continue
+            if s2 % S == 0 and s2 != s and s2 < top and not exit_of(c2, s2):
+                continue
+            if s2 == top:
+                continue
+            path.append((c2, s2, t2, s2 if crossed else 0, crossed))
+            dfs(path, senses, t2, i2, s2, l2, head)
+            path.pop()
+
+    most = 0
+    for head, most in ((h, m) for h in (STAIR_HEAD, 2) for m in range(STAIR_LANDINGS + 1)):
+        for first in (1, -1):
+            senses = [first * (-1) ** t for t in range(T)]
+            order = rings[0] if first > 0 else rings[0][::-1]
+            for i, c in enumerate(order):
+                prev = order[i - 1]
+                if exit_of(prev, 0) or exit_of(c, 0):
+                    dfs([(c, 1, 0, 0, False)], senses, 0, i, 1, 0, head)
+        if best:
+            break
+    if not best:
+        return None
+    land, _, path, (last, out), senses = min(best, key=lambda b: (b[0], b[1]))
+    cells = [p[0] for p in path] + [last]
+    surf = [p[1] for p in path] + [top]
+    treads = []
+    for j, (c, s) in enumerate(zip(cells, surf)):
+        nxt = cells[j + 1] if j + 1 < len(cells) else out
+        d = (nxt[0] - c[0], nxt[1] - c[1])
+        face = {(1, 0): '+x', (-1, 0): '-x', (0, 1): '+z', (0, -1): '-z'}[d]
+        flat = j > 0 and s == surf[j - 1]
+        treads.append((c[0], s - 1, c[1], None if flat else face))
+    exits = {}
+    for c, s in zip(cells, surf):
+        if s % S == 0 and s not in exits and s < top:
+            exits[s] = exit_of(c, s)
+    exits[top] = out
+    order = rings[0] if senses[0] > 0 else rings[0][::-1]
+    i0 = order.index(cells[0])
+    entry = order[i0 - 1] if exit_of(order[i0 - 1], 0) else cells[0]
+    ring_of = [p[2] for p in path] + [T - 1]
+    nw = []
+    for t, (nx, nz) in enumerate(newels):
+        ys = [y for (x, y, z, _), r in zip(treads, ring_of) if r == t]
+        if not ys:
+            continue
+        lo, hi = min(ys), max(ys)
+        F = lo // S * S
+        nw.append((nx, nz, lo if lo >= F + S - k.slab else F, hi))
+    spans = []
+    for t in range(T):
+        ys = [y for (x, y, z, _), r in zip(treads, ring_of) if r == t]
+        spans.append((min(ys), max(ys) + STAIR_HEAD) if ys else None)
+    plan = dict(treads=treads, newels=nw, exits=exits, entry=entry, rings=rings, spans=spans, landings=land,
+                head=head)
+    return _mirror(plan, box, k)
+
+
+def _mirror(plan, box, k):
+    """The plan worked out in the back-left corner -> in the keep's corner."""
+    fx = 'right' in k.stair_corner
+    fz = 'front' in k.stair_corner
+    mx = lambda x: 2 * box.x0 + k.wide - 1 - x if fx else x        # noqa: E731
+    mz = lambda z: 2 * box.z0 + k.wide - 1 - z if fz else z        # noqa: E731
+
+    def face(f):
+        if f and (fx and 'x' in f or fz and 'z' in f):
+            return MIRROR[f]
+        return f
+    return dict(plan, treads=[(mx(x), y, mz(z), face(f)) for x, y, z, f in plan['treads']],
+                newels=[(mx(x), mz(z), a, b) for x, z, a, b in plan['newels']],
+                exits={F: (mx(x), mz(z)) for F, (x, z) in plan['exits'].items()},
+                entry=(mx(plan['entry'][0]), mz(plan['entry'][1])),
+                rings=[[(mx(x), mz(z)) for x, z in r] for r in plan['rings']])
+
+
+def build_newel_stairs(w, box, k, sp, walls):
+    """Lay the newel stairs (plan_newel_stairs) in the built keep: each tread
+    a stair of the stairs block (a full block where it is flat), each ring's
+    newel from the floor under its lowest tread to its highest, the storey
+    slabs cut out STAIR_HEAD rows over every tread (never a wall), and the
+    railing round each stairwell's hole on the floor over it, but at the way
+    off. -> the plan with its cut cells and railings, for labels and checks."""
+    p = plan_newel_stairs(box, k, sp)
+    if p is None:
+        return None
+    T, R, S = k.tiers, k.tier_rows, k.storey
+    top = T * R
+    x0, W, th, st = box.x0, k.wide, k.thick, k.step
+
+    def inner(t):
+        if t >= T:
+            return x0 + sp.inset + 2, x0 + W - 1 - sp.inset - 2
+        return x0 + t * st + th, x0 + W - 1 - t * st - th
+
+    def inside(x, z, y):
+        a, b = inner(min(y // R, T))
+        za, zb = a - box.x0 + box.z0, b - box.x0 + box.z0
+        return a <= x <= b and za <= z <= zb
+
+    for x, z, y0, y1 in p['newels']:
+        for y in range(y0, y1 + 1):
+            w.put(x, y, z, walls)
+    cut = []
+    taken = {(x, y, z) for x, y, z, _ in p['treads']} | \
+        {(x, y, z) for x, z, y0, y1 in p['newels'] for y in range(y0, y1 + 1)}
+    newel_at = {(x, z) for x, z, _, _ in p['newels']}
+    for ring, span in zip(p['rings'], p['spans']):          # each ring's shaft open from its lowest tread up
+        for x, z in (ring if span else ()):
+            for yy in range(span[0], span[1] + 1):
+                if (x, yy, z) in w.blocks and (x, yy, z) not in taken and (x, z) not in newel_at \
+                        and inside(x, z, yy):
+                    w.remove(x, yy, z)
+                    cut.append((x, yy, z))
+    for x, y, z, f in p['treads']:
+        for yy in range(y + 1, y + 1 + STAIR_HEAD):
+            if (x, yy, z) in w.blocks and (x, yy, z) not in taken and inside(x, z, yy):
+                w.remove(x, yy, z)
+                cut.append((x, yy, z))
+    for x, y, z, f in p['treads']:
+        if f:
+            w.put(x, y, z, k.stairs, facing=f, half='bottom')
+        else:
+            w.put(x, y, z, next((b for b, s_ in STAIRS_FOR.items() if s_ == k.stairs), k.newel))
+    heads = {(x, yy, z) for x, y, z, _ in p['treads'] for yy in range(y + 1, y + 1 + STAIR_HEAD)}
+    for x, y, z, f in p['treads']:                 # under each tread an upside-down stair: one ribbon
+        if f and (x, y - 1, z) not in w.blocks and (x, y - 1, z) not in heads:
+            w.put(x, y - 1, z, k.stairs, facing=MIRROR[f], half='top')
+            taken.add((x, y - 1, z))
+    rails = []
+    if k.railing:
+        for F in range(S, top + 1, S):
+            busy = {(x, z) for x, y, z, _ in p['treads'] if F - 1 <= y <= F + 1}
+            for ring, span, (nx, nz, n0, n1) in zip(p['rings'], p['spans'], p['newels']):
+                if span and span[0] <= F and span[1] >= F - 1:
+                    busy |= set(ring) | {(nx, nz)}
+            holes = {(x, z) for x, y, z in cut if y == F - 1 and (x, y, z) not in w.blocks}
+            for hx, hz in sorted(holes):
+                for dx in (-1, 0, 1):
+                    for dz in (-1, 0, 1):
+                        x, z = hx + dx, hz + dz
+                        if (x, z) in busy or (x, z) == p['exits'].get(F) or not inside(x, z, F):
+                            continue
+                        if (x, F - 1, z) in w.blocks and (x, F, z) not in w.blocks and (x, F + 1, z) not in w.blocks:
+                            w.put(x, F, z, k.railing)
+                            rails.append((x, F, z))
+    return dict(p, cut=cut, rails=rails)
