@@ -47,6 +47,7 @@ ROLES = {
     'infill': 'packed_mud',            # daub panels between posts on long walls
     'infill2': 'mud_bricks',           # every other bay, so the panels read as panels
     'accent_red': 'red_terracotta',    # carved and painted accents, used sparingly
+    'accent_red_stairs': 'red_nether_brick_stairs',  # the dragon heads' tongues: terracotta has no stairs
     'accent_gold': 'gold_block',
     'banner': 'red_banner',
     'light': 'lantern',
@@ -439,7 +440,7 @@ def dragon_finial(w, x, apex, zc):
         w.put(x, apex + 2, zc + 2 * s, P['frame'])
         w.put(x, apex + 3, zc + 2 * s, 'dark_oak_stairs', facing='+z' if s > 0 else '-z', half='bottom')
         w.put(x, apex + 3, zc + 3 * s, 'dark_oak_stairs', facing='+z' if s > 0 else '-z', half='top')
-        w.put(x, apex + 2, zc + 3 * s, P['accent_red'] + '_stairs', facing='+z' if s > 0 else '-z', half='top')
+        w.put(x, apex + 2, zc + 3 * s, P['accent_red_stairs'], facing='+z' if s > 0 else '-z', half='top')
 
 
 def small_finial(w, x, apex, zc):
@@ -782,7 +783,7 @@ def longship(w, xs, zc, *, length=23, beam=7, water_y=-1, mast=True, shields=Tru
     w.put(xb + 1, deck + 6, zc, 'dark_oak_planks')
     w.put(xb + 2, deck + 6, zc, P['accent_gold'])                                   # head, gilded eye
     w.put(xb + 3, deck + 6, zc, 'dark_oak_stairs', facing='-x', half='top')         # snout
-    w.put(xb + 3, deck + 5, zc, P['accent_red'] + '_stairs', facing='-x', half='top')   # tongue
+    w.put(xb + 3, deck + 5, zc, P['accent_red_stairs'], facing='-x', half='top')   # tongue
     w.put(xb + 2, deck + 7, zc, 'dark_oak_stairs', facing='+x')                      # crest
     # stern post (-x): rises as high as the stem and rolls back over into a scroll
     xt = xs - 1

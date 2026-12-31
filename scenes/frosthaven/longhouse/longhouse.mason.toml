@@ -4,7 +4,7 @@
 # Scales, yaws and label sizes: view only (ESTIMATE).
 name = "frosthaven_longhouse"
 title = "Frosthaven longhouse"
-views = ["iso_front", "iso_rear", "front", "gable", "cutaway", "section", "plan"]
+views = ["iso_front", "iso_rear", "front", "gable", "cutaway", "tables", "section", "plan"]
 exports = ["litematic", "nbt", "html"]
 
 [placement]
@@ -66,7 +66,19 @@ scale = 30
 clip = {y = ["", 3]}
 title = "cutaway above the wall tops"
 note = "29 x 11 walls (bow-sided, 9 at the gables), walls to row 3, ridge row 9 rising to row 11 at the gables, eaves row 2 (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
-without = [{blocks = ["dark oak slab", "dark oak stairs", "red terracotta stairs", "spruce stairs"], y = [2, ""]}]
+without = [{blocks = ["dark oak slab", "dark oak stairs", "red nether brick stairs", "spruce stairs"], y = [2, ""]}]
+style = {label_size = 24, ao = 0.3}
+
+[cuts.tables]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 35
+pitch = 50
+scale = 48
+clip = {x = [8, 30], y = ["", 1]}
+title = "the feasting tables in line with the long fire (cut above row 1)"
+note = "Two tables of oak top slabs (scrubbed boards, light against the spruce floor) on the fire's centre line, one off each end of its kerb: 4 long to the west, 3 long to the east; dark oak stair stools down both sides, the walk round them a row further out. All sizes ESTIMATE (design concept)."
 style = {label_size = 24, ao = 0.3}
 
 [cuts.section]
@@ -293,9 +305,9 @@ side = "left"
 views = ["cutaway"]
 
 [[labels]]
-text = "Trestle tables beside the fire"
-at = [17.5, 0.5, 13.5]
-side = "left"
+text = "Feasting tables in line with the fire, off both its ends"
+at = [11.5, 1, 11.5]
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
@@ -359,6 +371,18 @@ side = "right"
 views = ["section"]
 
 [[labels]]
+text = "Feasting table (west)"
+at = [13.5, 1, 11.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Feasting table (east)"
+at = [25.5, 1, 11.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
 text = "Long fire"
 at = [19.5, 1, 11.5]
 side = "left"
@@ -372,7 +396,7 @@ views = ["plan"]
 
 [[labels]]
 text = "Wall bench"
-at = [15.5, 1, 7.5]
+at = [12.5, 1, 7.5]
 side = "right"
 views = ["plan"]
 
@@ -406,3 +430,44 @@ at = [33.5, 1, 11.5]
 side = "left"
 views = ["plan"]
 
+[[labels]]
+text = "West table: oak top slabs, 4 long"
+at = [13.5, 1, 11.5]
+side = "right"
+views = ["tables"]
+
+[[labels]]
+text = "Stools: dark oak stairs down both sides"
+at = [12.5, 0.5, 10.5]
+side = "right"
+views = ["tables"]
+
+[[labels]]
+text = "Side door: the way in stays clear"
+at = [15.5, 0.5, 6.5]
+side = "right"
+views = ["tables"]
+
+[[labels]]
+text = "Long fire between the two tables"
+at = [19.5, 1, 11.5]
+side = "right"
+views = ["tables"]
+
+[[labels]]
+text = "East table: 3 long, clear of the cauldron and ladder"
+at = [24.5, 1, 11.5]
+side = "left"
+views = ["tables"]
+
+[[labels]]
+text = "Candles, cakes, a flower pot, one lantern"
+at = [25.5, 1.3, 11.5]
+side = "left"
+views = ["tables"]
+
+[[labels]]
+text = "Barrel keg by the east table"
+at = [27.5, 1, 10.5]
+side = "left"
+views = ["tables"]
