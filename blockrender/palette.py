@@ -356,6 +356,12 @@ block('yellow_carpet', T.yellow_wool, shape='carpet', opaque=False)
 block('barrel', {'side': T.barrel_side, 'top': T.barrel_top})
 block('lever', {'base': T.cobblestone, 'handle': T.stick}, shape='lever', opaque=False)
 block('chain', T.iron_dark, shape='chain', opaque=False)
+block('rail', T.rail, shape='rail', opaque=False, outline=False)
+block('minecart', {'all': T.minecart_body, 'wheel': T.minecart_wheel}, shape='minecart', opaque=False)
+block('chest_minecart', {'all': T.minecart_body, 'wheel': T.minecart_wheel, 'chest': T.chest_side},
+      shape='minecart', opaque=False)
+block('iron_ore', T.iron_ore)
+block('coal_ore', T.coal_ore)
 
 # --------------------------------------------------------------- enchanting room / bell tower
 block('purple_stained_glass', T.purple_glass, translucent=True, opaque=False, outline=False)

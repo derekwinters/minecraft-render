@@ -464,6 +464,36 @@ class TestViewerHandPlaced(unittest.TestCase):
                 self.assertEqual(len(blocks), len(m.states))
 
 
+class TestRailsAndCarts(unittest.TestCase):
+    """Rails export as rail states along their axis; a minecart is an entity
+    on a rail: the rail goes in the files, the cart is drawn by hand."""
+
+    def world(self):
+        w = World()
+        w.put(0, 0, 0, 'stone')
+        w.put(0, 1, 0, 'rail', axis='x')
+        w.put(1, 1, 0, 'minecart', axis='x')
+        w.put(2, 1, 0, 'chest_minecart')
+        w.put(3, 1, 0, 'minecart', rail=False)
+        w.put(4, 0, 0, 'iron_ore')
+        return w
+
+    def test_rail_states(self):
+        w = self.world()
+        self.assertEqual(state(w, (0, 1, 0)), ('minecraft:rail', {'shape': 'east_west', 'waterlogged': 'false'}))
+        self.assertEqual(state(w, (2, 1, 0))[1]['shape'], 'north_south')
+        self.assertEqual(state(w, (4, 0, 0)), ('minecraft:iron_ore', {}))
+        self.assertIsNone(Mapper(w).state((3, 1, 0)))           # a cart off the rails: the entity alone
+
+    def test_carts_by_hand_rails_in_the_files(self):
+        m = Model(self.world())
+        self.assertEqual(sorted(m.extras.values()), ['chest_minecart', 'minecart', 'minecart'])
+        self.assertEqual(m.libname[(1, 1, 0)], 'rail')
+        self.assertEqual(sum(1 for mid, _ in m.states.values() if mid == 'minecraft:rail'), 3)
+        self.assertEqual(len(hand_boxes(self.world().get(1, 1, 0))), 9)       # floor, 4 plates, 4 wheels
+        self.assertEqual(len(hand_boxes(self.world().get(2, 1, 0))), 10)      # and the chest
+
+
 def _mirror_boxes(boxes):
     """Boxes mirrored across the cell's east-west middle, as the viewer's Flip draws them."""
     return sorted((round(1 - hi[0], 4), round(lo[1], 4), round(lo[2], 4),
@@ -489,6 +519,7 @@ class TestViewerFlip(unittest.TestCase):
         self.assertEqual(m(east='low', west='tall', up='true'), {'east': 'tall', 'west': 'low', 'up': 'true'})
         self.assertEqual(m(shape='ascending_east'), {'shape': 'ascending_west'})
         self.assertEqual(m(shape='north_west'), {'shape': 'north_east'})
+        self.assertEqual(m(shape='east_west'), {'shape': 'east_west'})        # a straight rail
         self.assertEqual(m(axis='x'), {'axis': 'x'})
         self.assertEqual(m(facing='up'), {'facing': 'up'})
         self.assertEqual([m(rotation=str(r))['rotation'] for r in (0, 4, 8, 12, 1, 15)],

@@ -32,7 +32,7 @@ and a lookout turret in `house/`, `shop/`, `chapel/` and `turret/`, side by
 side in `compare.py`) and `scenes/colour-themes/` (twelve
 colour palettes kept as ideas for future styles, each a Mason theme shown on
 placeholder buildings on one page) and `scenes/frosthaven/` (Frosthaven, the Norse viking timber
-village concept: the longhouse, dwelling, smithy, palisade and jetty modules,
+village concept: the longhouse, dwelling, smithy, mining outpost, palisade and jetty modules,
 written in Mason with the Norse words, and the whole-village render in `village/`), plus the tiny `scenes/examples/` (generic examples rather than a
 build style; the one CI renders on every pull request). The repo's cities are
 `scenes/jarngard/` (Järngård, the walled-ward city built in the greymantle
