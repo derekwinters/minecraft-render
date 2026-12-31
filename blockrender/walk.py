@@ -216,3 +216,35 @@ class Walker:
                     seen.add(m)
                     q.append(m)
         return seen
+
+
+_STEP = {'+x': (1, 0), '-x': (-1, 0), '+z': (0, 1), '-z': (0, -1)}
+
+
+def stair_turns(world, box=None, names=None):
+    """Corners of stair flights with no landing: pairs (p, q) of stair blocks where q stands one
+    block above a 4-neighbour of p but not straight ahead of p's climb (p's facing), or faces
+    another way. A flight that turns must do it on a landing (a level floor at least as wide as
+    the flight) before it climbs on; a stair that steps up sideways or round a corner is the
+    kind a player stumbles on. names: only stairs with these block names; box as in Walker."""
+    out = []
+    for (x, y, z), b in world.blocks.items():
+        if names is not None and b.name not in names:
+            continue
+        if box is not None:
+            (x0, y0, z0), (x1, y1, z1) = box
+            if not (x0 <= x <= x1 and y0 <= y <= y1 and z0 <= z <= z1):
+                continue
+        if b.get('shape', material(b.name).shape) != 'stairs' or b.get('half', 'bottom') == 'top':
+            continue
+        f = b.get('facing', '+z')
+        for d, (dx, dz) in _STEP.items():
+            q = (x + dx, y + 1, z + dz)
+            c = world.blocks.get(q)
+            if c is None or c.get('shape', material(c.name).shape) != 'stairs' or c.get('half', 'bottom') == 'top':
+                continue
+            if names is not None and c.name not in names:
+                continue
+            if d != f or c.get('facing', '+z') != f:
+                out.append(((x, y, z), q))
+    return out

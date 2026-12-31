@@ -2,7 +2,7 @@
 import unittest
 
 from blockrender import World
-from blockrender.walk import Walker
+from blockrender.walk import Walker, stair_turns
 
 
 def floor(x1=9, z1=9, y=9):
@@ -100,6 +100,21 @@ class WalkTest(unittest.TestCase):
         self.assertFalse(wk.can_stand((4, 10, 4)))
         p = wk.nearest((4, 10, 4), 3)
         self.assertTrue(p and wk.can_stand(p))
+
+
+    def test_a_flight_turning_a_corner_needs_a_landing(self):
+        w = World()
+        w.fill(-3, -1, -3, 8, -1, 8, 'stone')
+        for k in range(3):                                   # up toward +x
+            w.put(k, k, 0, 'smooth_quartz_stairs', facing='+x')
+        self.assertEqual(stair_turns(w), [])
+        w.put(2, 3, 1, 'smooth_quartz_stairs', facing='+z')  # then round the corner toward +z, no landing
+        self.assertEqual(stair_turns(w), [((2, 2, 0), (2, 3, 1))])
+        w.remove(2, 3, 1)
+        w.fill(3, 2, 0, 4, 2, 1, 'stone')                   # a 2 x 2 landing, then on toward +z
+        w.put(3, 3, 2, 'smooth_quartz_stairs', facing='+z')
+        w.put(4, 3, 2, 'smooth_quartz_stairs', facing='+z')
+        self.assertEqual(stair_turns(w), [])
 
 
 if __name__ == '__main__':
