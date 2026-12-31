@@ -35,9 +35,13 @@ outputs = [
 exports = [
   "out/gatehouse_spec_3d/gatehouse.litematic",
   "out/gatehouse_spec_3d/gatehouse.nbt",
+  "out/gatehouse_spec_3d/gatehouse.mcstructure",
+  "out/gatehouse_spec_3d/gatehouse_bedrock.mcpack",
   "out/gatehouse_spec_3d/gatehouse_viewer.html",
   "out/gatehouse_spec_3d/gatehouse_placement.txt",
   "out/gatehouse_spec_3d/gatehouse_with_curtain.litematic",
+  "out/gatehouse_spec_3d/gatehouse_with_curtain.mcstructure",
+  "out/gatehouse_spec_3d/gatehouse_with_curtain_bedrock.mcpack",
 ]
 
 [[module.variants]]
@@ -67,6 +71,8 @@ exports = [
   { glob = "out/curtain_3d/curtain_viewer.html", caption = "Layer-by-layer 3D viewer of the front run with the corner tower and the gatehouse" },
   { glob = "out/curtain_3d/curtain.litematic", caption = "Litematica schematic, world coordinates" },
   { glob = "out/curtain_3d/curtain*.nbt", caption = "Structure-block file" },
+  { glob = "out/curtain_3d/curtain.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/curtain_3d/curtain_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/curtain_3d/curtain_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -86,6 +92,8 @@ outputs = [
 exports = [
   "out/stable_3d/stable.litematic",
   "out/stable_3d/stable.nbt",
+  "out/stable_3d/stable.mcstructure",
+  "out/stable_3d/stable_bedrock.mcpack",
   "out/stable_3d/stable_viewer.html",
   "out/stable_3d/stable_placement.txt",
 ]
@@ -108,9 +116,13 @@ hero = "armory_plain_iso_ward.png"
 exports = [
   "out/armory_3d/armory.litematic",
   "out/armory_3d/armory.nbt",
+  "out/armory_3d/armory.mcstructure",
+  "out/armory_3d/armory_bedrock.mcpack",
   "out/armory_3d/armory_viewer.html",
   "out/armory_3d/armory_placement.txt",
   { glob = "out/armory_3d/armory_with_curtain.litematic", caption = "Litematica schematic with the curtain wall and towers alongside" },
+  { glob = "out/armory_3d/armory_with_curtain.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/armory_3d/armory_with_curtain_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
 ]
 
 [[module.variants]]
@@ -131,9 +143,13 @@ hero = "armory_textured_iso_ward.png"
 exports = [
   "out/armory_textured_3d/armory_textured.litematic",
   "out/armory_textured_3d/armory_textured.nbt",
+  "out/armory_textured_3d/armory_textured.mcstructure",
+  "out/armory_textured_3d/armory_textured_bedrock.mcpack",
   "out/armory_textured_3d/armory_textured_viewer.html",
   "out/armory_textured_3d/armory_textured_placement.txt",
   { glob = "out/armory_textured_3d/armory_textured_with_curtain.litematic", caption = "Litematica schematic with the curtain wall and towers alongside" },
+  { glob = "out/armory_textured_3d/armory_textured_with_curtain.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/armory_textured_3d/armory_textured_with_curtain_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
 ]
 
 [[module]]
@@ -149,6 +165,8 @@ outputs = [
 exports = [
   "out/court_spec_3d/court_gate_court.litematic",
   "out/court_spec_3d/court_gate_court.nbt",
+  "out/court_spec_3d/court_gate_court.mcstructure",
+  "out/court_spec_3d/court_gate_court_bedrock.mcpack",
   "out/court_spec_3d/court_gate_court_viewer.html",
   "out/court_spec_3d/court_gate_court_placement.txt",
 ]
@@ -167,9 +185,13 @@ outputs = [
 exports = [
   "out/stonemason_3d/stonemason.litematic",
   "out/stonemason_3d/stonemason.nbt",
+  "out/stonemason_3d/stonemason.mcstructure",
+  "out/stonemason_3d/stonemason_bedrock.mcpack",
   "out/stonemason_3d/stonemason_viewer.html",
   "out/stonemason_3d/stonemason_placement.txt",
   "out/stonemason_3d/stonemason_with_curtain.litematic",
+  "out/stonemason_3d/stonemason_with_curtain.mcstructure",
+  "out/stonemason_3d/stonemason_with_curtain_bedrock.mcpack",
 ]
 
 # The enchanting bell tower: the short tower of three storeys with the winding wall stair,
@@ -191,6 +213,8 @@ exports = [
   "out/enchant_spec_3d/enchant_short_spiral_viewer.html",
   "out/enchant_spec_3d/enchant_short_spiral.litematic",
   "out/enchant_spec_3d/enchant_short_spiral.nbt",
+  "out/enchant_spec_3d/enchant_short_spiral.mcstructure",
+  "out/enchant_spec_3d/enchant_short_spiral_bedrock.mcpack",
   "out/enchant_spec_3d/enchant_short_spiral_placement.txt",
 ]
 
@@ -212,6 +236,8 @@ outputs = [
 exports = [
   "out/kitchen_3d/kitchen.litematic",
   "out/kitchen_3d/kitchen.nbt",
+  "out/kitchen_3d/kitchen.mcstructure",
+  "out/kitchen_3d/kitchen_bedrock.mcpack",
   "out/kitchen_3d/kitchen_viewer.html",
   "out/kitchen_3d/kitchen_placement.txt",
 ]
@@ -256,6 +282,8 @@ outputs = [
 exports = [
   "out/tall_spec_3d/tall.litematic",
   "out/tall_spec_3d/tall.nbt",
+  "out/tall_spec_3d/tall.mcstructure",
+  "out/tall_spec_3d/tall_bedrock.mcpack",
   "out/tall_spec_3d/tall_viewer.html",
   "out/tall_spec_3d/tall_placement.txt",
 ]
@@ -284,9 +312,13 @@ outputs = [
 exports = [
   "out/lava_house_3d/lava_house.litematic",
   "out/lava_house_3d/lava_house.nbt",
+  "out/lava_house_3d/lava_house.mcstructure",
+  "out/lava_house_3d/lava_house_bedrock.mcpack",
   "out/lava_house_3d/lava_house_viewer.html",
   "out/lava_house_3d/lava_house_placement.txt",
   "out/lava_house_3d/lava_house_with_curtain.litematic",
+  "out/lava_house_3d/lava_house_with_curtain.mcstructure",
+  "out/lava_house_3d/lava_house_with_curtain_bedrock.mcpack",
 ]
 
 [[module]]
@@ -305,6 +337,8 @@ outputs = [
 exports = [
   "out/animal_pen_3d/animal_pen.litematic",
   "out/animal_pen_3d/animal_pen.nbt",
+  "out/animal_pen_3d/animal_pen.mcstructure",
+  "out/animal_pen_3d/animal_pen_bedrock.mcpack",
   "out/animal_pen_3d/animal_pen_viewer.html",
   "out/animal_pen_3d/animal_pen_placement.txt",
 ]
@@ -327,6 +361,8 @@ outputs = [
 exports = [
   "out/food_farm_3d/food_farm.litematic",
   "out/food_farm_3d/food_farm.nbt",
+  "out/food_farm_3d/food_farm.mcstructure",
+  "out/food_farm_3d/food_farm_bedrock.mcpack",
   "out/food_farm_3d/food_farm_viewer.html",
   "out/food_farm_3d/food_farm_placement.txt",
 ]
@@ -363,6 +399,8 @@ hero = "cottage_kit_base_iso_front.png"
 exports = [
   "out/farmhouse_cottage_spruce_3d/farmhouse_cottage_spruce.litematic",
   "out/farmhouse_cottage_spruce_3d/farmhouse_cottage_spruce.nbt",
+  "out/farmhouse_cottage_spruce_3d/farmhouse_cottage_spruce.mcstructure",
+  "out/farmhouse_cottage_spruce_3d/farmhouse_cottage_spruce_bedrock.mcpack",
   "out/farmhouse_cottage_spruce_3d/farmhouse_cottage_spruce_viewer.html",
   "out/farmhouse_cottage_spruce_3d/farmhouse_cottage_spruce_placement.txt",
 ]
@@ -390,6 +428,8 @@ hero = "cottage_kit_a_iso_front.png"
 exports = [
   "out/farmhouse_cottage_white_pale_oak_3d/farmhouse_cottage_white_pale_oak.litematic",
   "out/farmhouse_cottage_white_pale_oak_3d/farmhouse_cottage_white_pale_oak.nbt",
+  "out/farmhouse_cottage_white_pale_oak_3d/farmhouse_cottage_white_pale_oak.mcstructure",
+  "out/farmhouse_cottage_white_pale_oak_3d/farmhouse_cottage_white_pale_oak_bedrock.mcpack",
   "out/farmhouse_cottage_white_pale_oak_3d/farmhouse_cottage_white_pale_oak_viewer.html",
   "out/farmhouse_cottage_white_pale_oak_3d/farmhouse_cottage_white_pale_oak_placement.txt",
 ]
@@ -421,6 +461,8 @@ hero = "logging_hut_iso_front_left.png"
 exports = [
   "out/logging_hut_3d/logging_hut.litematic",
   "out/logging_hut_3d/logging_hut.nbt",
+  "out/logging_hut_3d/logging_hut.mcstructure",
+  "out/logging_hut_3d/logging_hut_bedrock.mcpack",
   "out/logging_hut_3d/logging_hut_viewer.html",
   "out/logging_hut_3d/logging_hut_placement.txt",
 ]
@@ -493,6 +535,8 @@ hero = "watch_tower_iso.png"
 exports = [
   "out/watch_tower_3d/watch_tower.litematic",
   "out/watch_tower_3d/watch_tower.nbt",
+  "out/watch_tower_3d/watch_tower.mcstructure",
+  "out/watch_tower_3d/watch_tower_bedrock.mcpack",
   "out/watch_tower_3d/watch_tower_viewer.html",
   "out/watch_tower_3d/watch_tower_placement.txt",
 ]
@@ -520,6 +564,8 @@ hero = "cliff_dock_iso_water.png"
 exports = [
   "out/cliff_dock/cliff_dock.litematic",
   { glob = "out/cliff_dock/cliff_dock*.nbt", caption = "Structure-block file" },
+  { glob = "out/cliff_dock/cliff_dock.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/cliff_dock/cliff_dock_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   "out/cliff_dock/cliff_dock_viewer.html",
   "out/cliff_dock/cliff_dock_placement.txt",
 ]
@@ -557,6 +603,8 @@ outputs = [
 hero = "ship_options_g1_berth.png"
 exports = [
   "out/ship_options/g1/ship_g1.litematic",
+  "out/ship_options/g1/ship_g1.mcstructure",
+  "out/ship_options/g1/ship_g1_bedrock.mcpack",
   "out/ship_options/g1/ship_g1_viewer.html",
   "out/ship_options/g1/ship_g1_placement.txt",
   "out/ship_options/g1/ship_g1_decor_materials.txt",
@@ -585,6 +633,8 @@ hero = "lighthouse_round_iso_sea.png"
 exports = [
   "out/lighthouse_round/lighthouse_round.litematic",
   "out/lighthouse_round/lighthouse_round.nbt",
+  "out/lighthouse_round/lighthouse_round.mcstructure",
+  "out/lighthouse_round/lighthouse_round_bedrock.mcpack",
   "out/lighthouse_round/lighthouse_round_viewer.html",
   "out/lighthouse_round/lighthouse_round_placement.txt",
 ]
@@ -614,6 +664,8 @@ hero = "nether_portal_iso.png"
 exports = [
   "out/nether_portal_3d/nether_portal.litematic",
   "out/nether_portal_3d/nether_portal.nbt",
+  "out/nether_portal_3d/nether_portal.mcstructure",
+  "out/nether_portal_3d/nether_portal_bedrock.mcpack",
   "out/nether_portal_3d/nether_portal_viewer.html",
   "out/nether_portal_3d/nether_portal_placement.txt",
 ]
@@ -644,6 +696,8 @@ hero = "tavern_iso_front.png"
 exports = [
   "out/tavern_3d/tavern.litematic",
   "out/tavern_3d/tavern.nbt",
+  "out/tavern_3d/tavern.mcstructure",
+  "out/tavern_3d/tavern_bedrock.mcpack",
   "out/tavern_3d/tavern_viewer.html",
   "out/tavern_3d/tavern_placement.txt",
 ]
@@ -676,6 +730,8 @@ hero = "apothecary_iso_front.png"
 exports = [
   "out/apothecary_3d/apothecary.litematic",
   "out/apothecary_3d/apothecary.nbt",
+  "out/apothecary_3d/apothecary.mcstructure",
+  "out/apothecary_3d/apothecary_bedrock.mcpack",
   "out/apothecary_3d/apothecary_viewer.html",
   "out/apothecary_3d/apothecary_placement.txt",
 ]
@@ -710,6 +766,8 @@ hero = "butcher_iso_front.png"
 exports = [
   "out/butcher_3d/butcher.litematic",
   "out/butcher_3d/butcher.nbt",
+  "out/butcher_3d/butcher.mcstructure",
+  "out/butcher_3d/butcher_bedrock.mcpack",
   "out/butcher_3d/butcher_viewer.html",
   "out/butcher_3d/butcher_placement.txt",
 ]
@@ -742,6 +800,8 @@ hero = "bank_small_iso_front.png"
 exports = [
   "out/bank_small_3d/bank_small.litematic",
   "out/bank_small_3d/bank_small.nbt",
+  "out/bank_small_3d/bank_small.mcstructure",
+  "out/bank_small_3d/bank_small_bedrock.mcpack",
   "out/bank_small_3d/bank_small_viewer.html",
   "out/bank_small_3d/bank_small_placement.txt",
 ]
@@ -770,6 +830,8 @@ hero = "bank_large_iso_front.png"
 exports = [
   "out/bank_large_3d/bank_large.litematic",
   "out/bank_large_3d/bank_large.nbt",
+  "out/bank_large_3d/bank_large.mcstructure",
+  "out/bank_large_3d/bank_large_bedrock.mcpack",
   "out/bank_large_3d/bank_large_viewer.html",
   "out/bank_large_3d/bank_large_placement.txt",
 ]
@@ -834,6 +896,8 @@ hero = "barracks_iso_front.png"
 exports = [
   "out/barracks_3d/barracks.litematic",
   "out/barracks_3d/barracks.nbt",
+  "out/barracks_3d/barracks.mcstructure",
+  "out/barracks_3d/barracks_bedrock.mcpack",
   "out/barracks_3d/barracks_viewer.html",
   "out/barracks_3d/barracks_placement.txt",
 ]
@@ -871,6 +935,8 @@ hero = "windmill_iso_front.png"
 exports = [
   "out/windmill/windmill.litematic",
   "out/windmill/windmill.nbt",
+  "out/windmill/windmill.mcstructure",
+  "out/windmill/windmill_bedrock.mcpack",
   "out/windmill/windmill_viewer.html",
   "out/windmill/windmill_placement.txt",
 ]
@@ -893,6 +959,8 @@ exports = [
   { glob = "out/chapel_mason_3d/chapel_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/chapel_mason_3d/chapel_mason.litematic", caption = "Litematica schematic" },
   { glob = "out/chapel_mason_3d/chapel_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/chapel_mason_3d/chapel_mason.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/chapel_mason_3d/chapel_mason_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/chapel_mason_3d/chapel_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -917,6 +985,8 @@ exports = [
   { glob = "out/bakery_mason_3d/bakery_mason_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/bakery_mason_3d/bakery_mason.litematic", caption = "Litematica schematic" },
   { glob = "out/bakery_mason_3d/bakery_mason*.nbt", caption = "Structure-block file" },
+  { glob = "out/bakery_mason_3d/bakery_mason.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/bakery_mason_3d/bakery_mason_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/bakery_mason_3d/bakery_mason_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -948,6 +1018,8 @@ hero = "mini_gate_context_iso.png"
 exports = [
   "out/mini_gate_3d/mini_gate_a.litematic",
   "out/mini_gate_3d/mini_gate_a.nbt",
+  "out/mini_gate_3d/mini_gate_a.mcstructure",
+  "out/mini_gate_3d/mini_gate_a_bedrock.mcpack",
   "out/mini_gate_3d/mini_gate_a.obj",
   "out/mini_gate_3d/mini_gate_a_viewer.html",
   "out/mini_gate_3d/mini_gate_a_placement.txt",
@@ -972,6 +1044,8 @@ hero = "mini_gate_b_iso_ward2.png"
 exports = [
   "out/mini_gate_3d/mini_gate_b.litematic",
   "out/mini_gate_3d/mini_gate_b.nbt",
+  "out/mini_gate_3d/mini_gate_b.mcstructure",
+  "out/mini_gate_3d/mini_gate_b_bedrock.mcpack",
   "out/mini_gate_3d/mini_gate_b.obj",
   "out/mini_gate_3d/mini_gate_b_viewer.html",
   "out/mini_gate_3d/mini_gate_b_placement.txt",
@@ -994,6 +1068,8 @@ hero = "mini_gate_b2_iso_ward2.png"
 exports = [
   "out/mini_gate_3d/mini_gate_b2.litematic",
   "out/mini_gate_3d/mini_gate_b2.nbt",
+  "out/mini_gate_3d/mini_gate_b2.mcstructure",
+  "out/mini_gate_3d/mini_gate_b2_bedrock.mcpack",
   "out/mini_gate_3d/mini_gate_b2.obj",
   "out/mini_gate_3d/mini_gate_b2_viewer.html",
   "out/mini_gate_3d/mini_gate_b2_placement.txt",
@@ -1021,6 +1097,8 @@ hero = "arch_bridge_long_iso.png"
 exports = [
   "out/arch_bridge_3d/arch_bridge.litematic",
   { glob = "out/arch_bridge_3d/arch_bridge*.nbt", caption = "Structure-block file" },
+  { glob = "out/arch_bridge_3d/arch_bridge_tile_*.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/arch_bridge_3d/arch_bridge_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   "out/arch_bridge_3d/arch_bridge_viewer.html",
   "out/arch_bridge_3d/arch_bridge_placement.txt",
 ]
@@ -1081,6 +1159,8 @@ outputs = [
 ]
 exports = [
   "out/path_3d/path_finished.litematic",
+  "out/path_3d/path_finished_tile_*.mcstructure",
+  "out/path_3d/path_finished_bedrock.mcpack",
   "out/path_3d/path_finished_viewer.html",
   "out/path_3d/path_finished_placement.txt",
 ]
@@ -1155,6 +1235,8 @@ hero = "dyehouse_iso_front.png"
 exports = [
   "out/dyehouse/dyehouse.litematic",
   "out/dyehouse/dyehouse.nbt",
+  "out/dyehouse/dyehouse.mcstructure",
+  "out/dyehouse/dyehouse_bedrock.mcpack",
   "out/dyehouse/dyehouse_viewer.html",
   "out/dyehouse/dyehouse_placement.txt",
 ]
@@ -1184,6 +1266,8 @@ hero = "kiln_house_iso_front.png"
 exports = [
   "out/kiln_house/kiln_house.litematic",
   "out/kiln_house/kiln_house.nbt",
+  "out/kiln_house/kiln_house.mcstructure",
+  "out/kiln_house/kiln_house_bedrock.mcpack",
   "out/kiln_house/kiln_house_viewer.html",
   "out/kiln_house/kiln_house_placement.txt",
 ]

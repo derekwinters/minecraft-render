@@ -311,7 +311,8 @@ The box still reaches over ward 1's wall and towers (X 2635..2639). So a paste
 cannot clear them, every empty cell the ward does not own is marked: every
 empty cell over ward 1's wall and tower footprint, and every cell of a box
 column the ward does not use (10,929 cells). The `.nbt` tiles hold them as
-`structure_void`, so a structure block keeps what stands there. A `.litematic`
+`structure_void` and the `.mcstructure` tiles as void, so a structure block or
+Bedrock's `/structure load` keeps what stands there. A `.litematic`
 can only hold them as air, so paste it with Litematica's replace behaviour set
 to **None** (only into air), or it clears ward 1's wall and towers. The
 placement note says the same.
@@ -321,9 +322,11 @@ python scenes/jarngard/ward_dye/export_ward_dye.py
 ```
 
 It writes `out/ward_dye/`: `ward_dye_viewer.html`, `ward_dye_placement.txt`,
-and for **Java tools only** (Bedrock cannot load them) `ward_dye.litematic` and
-four structure-block tiles `ward_dye_tile_*.nbt`; plus two check renders,
-`out/ward_dye_export_iso.png` and `out/ward_dye_export_vaults.png`.
+for Java `ward_dye.litematic` and four structure-block tiles
+`ward_dye_tile_*.nbt`, and for **Bedrock** four `ward_dye_tile_*.mcstructure`
+tiles in the behaviour pack `ward_dye_bedrock.mcpack` (the placement note
+gives the `/structure load` command for each tile); plus two check
+renders, `out/ward_dye_export_iso.png` and `out/ward_dye_export_vaults.png`.
 
 - **Box** X 2587..2639, Y 84..108, Z -229..-156 (53 x 25 x 74), 17,121 blocks.
 - **Levels**: walking level Y 93 (ground blocks at Y 92); the vaults walk at

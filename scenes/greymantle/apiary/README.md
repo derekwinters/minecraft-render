@@ -232,8 +232,7 @@ layer slider) and `apiary_placement.txt` (the paste corner and how to place
 it). 529 blocks, box 16 x 9 x 16, in the plot frame: paste corner = the plot's
 north-west corner X, Y 92, Z once a site is chosen (see Site).
 
-For Bedrock (the first module with Bedrock files, to try on a Realm before
-the other modules get them) it also writes `apiary.mcstructure` and
+For Bedrock it also writes `apiary.mcstructure` and
 `apiary_bedrock.mcpack`, a behaviour pack holding it: activate the pack,
 then `/structure load blockrender:apiary X 92 Z` at the plot's north-west
 corner; or open the `.mcstructure` in Structura for a ghost-block guide. The

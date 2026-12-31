@@ -29,6 +29,8 @@ exports = [
   { glob = "out/campfire_demo_3d/campfire_demo_viewer.html", caption = "3D viewer" },
   { glob = "out/campfire_demo_3d/campfire_demo.litematic", caption = "Litematica schematic" },
   { glob = "out/campfire_demo_3d/campfire_demo.nbt", caption = "Structure-block file" },
+  { glob = "out/campfire_demo_3d/campfire_demo.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/campfire_demo_3d/campfire_demo_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/campfire_demo_3d/campfire_demo_placement.txt", caption = "Placement note" },
 ]
 
@@ -50,6 +52,8 @@ exports = [
   { glob = "out/mason_step01_box_3d/mason_step01_box_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step01_box_3d/mason_step01_box.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step01_box_3d/mason_step01_box*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step01_box_3d/mason_step01_box.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step01_box_3d/mason_step01_box_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step01_box_3d/mason_step01_box_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -67,6 +71,8 @@ exports = [
   { glob = "out/mason_step02_gable_3d/mason_step02_gable_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step02_gable_3d/mason_step02_gable.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step02_gable_3d/mason_step02_gable*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step02_gable_3d/mason_step02_gable.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step02_gable_3d/mason_step02_gable_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step02_gable_3d/mason_step02_gable_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -84,6 +90,8 @@ exports = [
   { glob = "out/mason_step03_corners_3d/mason_step03_corners_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step03_corners_3d/mason_step03_corners.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step03_corners_3d/mason_step03_corners*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step03_corners_3d/mason_step03_corners.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step03_corners_3d/mason_step03_corners_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step03_corners_3d/mason_step03_corners_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -102,6 +110,8 @@ exports = [
   { glob = "out/mason_step04_raised_3d/mason_step04_raised_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step04_raised_3d/mason_step04_raised.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step04_raised_3d/mason_step04_raised*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step04_raised_3d/mason_step04_raised.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step04_raised_3d/mason_step04_raised_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step04_raised_3d/mason_step04_raised_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -120,6 +130,8 @@ exports = [
   { glob = "out/mason_step05_sunk_3d/mason_step05_sunk_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step05_sunk_3d/mason_step05_sunk.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step05_sunk_3d/mason_step05_sunk*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step05_sunk_3d/mason_step05_sunk.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step05_sunk_3d/mason_step05_sunk_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step05_sunk_3d/mason_step05_sunk_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -138,6 +150,8 @@ exports = [
   { glob = "out/mason_step06_door_and_windows_3d/mason_step06_door_and_windows_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step06_door_and_windows_3d/mason_step06_door_and_windows.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step06_door_and_windows_3d/mason_step06_door_and_windows*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step06_door_and_windows_3d/mason_step06_door_and_windows.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step06_door_and_windows_3d/mason_step06_door_and_windows_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step06_door_and_windows_3d/mason_step06_door_and_windows_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -157,6 +171,8 @@ exports = [
   { glob = "out/mason_step07_chimney_3d/mason_step07_chimney_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step07_chimney_3d/mason_step07_chimney.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step07_chimney_3d/mason_step07_chimney*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step07_chimney_3d/mason_step07_chimney.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step07_chimney_3d/mason_step07_chimney_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step07_chimney_3d/mason_step07_chimney_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -176,6 +192,8 @@ exports = [
   { glob = "out/mason_step08_two_storeys_3d/mason_step08_two_storeys_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step08_two_storeys_3d/mason_step08_two_storeys.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step08_two_storeys_3d/mason_step08_two_storeys*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step08_two_storeys_3d/mason_step08_two_storeys.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step08_two_storeys_3d/mason_step08_two_storeys_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step08_two_storeys_3d/mason_step08_two_storeys_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -196,6 +214,8 @@ exports = [
   { glob = "out/mason_step09_patio_3d/mason_step09_patio_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step09_patio_3d/mason_step09_patio.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step09_patio_3d/mason_step09_patio*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step09_patio_3d/mason_step09_patio.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step09_patio_3d/mason_step09_patio_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step09_patio_3d/mason_step09_patio_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -218,6 +238,8 @@ exports = [
   { glob = "out/mason_step10_stairs_3d/mason_step10_stairs_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step10_stairs_3d/mason_step10_stairs.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step10_stairs_3d/mason_step10_stairs*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step10_stairs_3d/mason_step10_stairs.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step10_stairs_3d/mason_step10_stairs_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step10_stairs_3d/mason_step10_stairs_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -235,6 +257,8 @@ exports = [
   { glob = "out/mason_step11_hip_roof_3d/mason_step11_hip_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step11_hip_roof_3d/mason_step11_hip_roof.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step11_hip_roof_3d/mason_step11_hip_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step11_hip_roof_3d/mason_step11_hip_roof.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step11_hip_roof_3d/mason_step11_hip_roof_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step11_hip_roof_3d/mason_step11_hip_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -253,6 +277,8 @@ exports = [
   { glob = "out/mason_step11b_shed_roof_3d/mason_step11b_shed_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step11b_shed_roof_3d/mason_step11b_shed_roof.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step11b_shed_roof_3d/mason_step11b_shed_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step11b_shed_roof_3d/mason_step11b_shed_roof.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step11b_shed_roof_3d/mason_step11b_shed_roof_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step11b_shed_roof_3d/mason_step11b_shed_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -271,6 +297,8 @@ exports = [
   { glob = "out/mason_step12_wing_3d/mason_step12_wing_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step12_wing_3d/mason_step12_wing.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step12_wing_3d/mason_step12_wing*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step12_wing_3d/mason_step12_wing.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step12_wing_3d/mason_step12_wing_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step12_wing_3d/mason_step12_wing_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -289,6 +317,8 @@ exports = [
   { glob = "out/mason_step13_wing_door_and_windows_3d/mason_step13_wing_door_and_windows_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step13_wing_door_and_windows_3d/mason_step13_wing_door_and_windows.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step13_wing_door_and_windows_3d/mason_step13_wing_door_and_windows*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step13_wing_door_and_windows_3d/mason_step13_wing_door_and_windows.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step13_wing_door_and_windows_3d/mason_step13_wing_door_and_windows_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step13_wing_door_and_windows_3d/mason_step13_wing_door_and_windows_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -306,6 +336,8 @@ exports = [
   { glob = "out/mason_step14_flat_roof_3d/mason_step14_flat_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step14_flat_roof_3d/mason_step14_flat_roof.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step14_flat_roof_3d/mason_step14_flat_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step14_flat_roof_3d/mason_step14_flat_roof.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step14_flat_roof_3d/mason_step14_flat_roof_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step14_flat_roof_3d/mason_step14_flat_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -328,6 +360,8 @@ exports = [
   { glob = "out/mason_step15_balcony_3d/mason_step15_balcony_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step15_balcony_3d/mason_step15_balcony.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step15_balcony_3d/mason_step15_balcony*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step15_balcony_3d/mason_step15_balcony.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step15_balcony_3d/mason_step15_balcony_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step15_balcony_3d/mason_step15_balcony_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -347,6 +381,8 @@ exports = [
   { glob = "out/mason_step16_back_door_3d/mason_step16_back_door_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step16_back_door_3d/mason_step16_back_door.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step16_back_door_3d/mason_step16_back_door*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step16_back_door_3d/mason_step16_back_door.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step16_back_door_3d/mason_step16_back_door_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step16_back_door_3d/mason_step16_back_door_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -364,6 +400,8 @@ exports = [
   { glob = "out/mason_step17_parapet_3d/mason_step17_parapet_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step17_parapet_3d/mason_step17_parapet.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step17_parapet_3d/mason_step17_parapet*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step17_parapet_3d/mason_step17_parapet.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step17_parapet_3d/mason_step17_parapet_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step17_parapet_3d/mason_step17_parapet_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -384,6 +422,8 @@ exports = [
   { glob = "out/mason_step18_roofed_patio_3d/mason_step18_roofed_patio_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step18_roofed_patio_3d/mason_step18_roofed_patio.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step18_roofed_patio_3d/mason_step18_roofed_patio*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step18_roofed_patio_3d/mason_step18_roofed_patio.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step18_roofed_patio_3d/mason_step18_roofed_patio_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step18_roofed_patio_3d/mason_step18_roofed_patio_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -403,6 +443,8 @@ exports = [
   { glob = "out/mason_step19_side_door_3d/mason_step19_side_door_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step19_side_door_3d/mason_step19_side_door.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step19_side_door_3d/mason_step19_side_door*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step19_side_door_3d/mason_step19_side_door.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step19_side_door_3d/mason_step19_side_door_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step19_side_door_3d/mason_step19_side_door_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -423,6 +465,8 @@ exports = [
   { glob = "out/mason_step20_balcony_on_posts_3d/mason_step20_balcony_on_posts_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step20_balcony_on_posts_3d/mason_step20_balcony_on_posts.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step20_balcony_on_posts_3d/mason_step20_balcony_on_posts*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step20_balcony_on_posts_3d/mason_step20_balcony_on_posts.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step20_balcony_on_posts_3d/mason_step20_balcony_on_posts_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step20_balcony_on_posts_3d/mason_step20_balcony_on_posts_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -442,6 +486,8 @@ exports = [
   { glob = "out/mason_step21_timber_upstairs_3d/mason_step21_timber_upstairs_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step21_timber_upstairs_3d/mason_step21_timber_upstairs.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step21_timber_upstairs_3d/mason_step21_timber_upstairs*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step21_timber_upstairs_3d/mason_step21_timber_upstairs.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step21_timber_upstairs_3d/mason_step21_timber_upstairs_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step21_timber_upstairs_3d/mason_step21_timber_upstairs_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -462,6 +508,8 @@ exports = [
   { glob = "out/mason_step22_jetty_3d/mason_step22_jetty_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step22_jetty_3d/mason_step22_jetty.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step22_jetty_3d/mason_step22_jetty*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step22_jetty_3d/mason_step22_jetty.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step22_jetty_3d/mason_step22_jetty_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step22_jetty_3d/mason_step22_jetty_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -482,6 +530,8 @@ exports = [
   { glob = "out/mason_step23_cellar_3d/mason_step23_cellar_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step23_cellar_3d/mason_step23_cellar.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step23_cellar_3d/mason_step23_cellar*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step23_cellar_3d/mason_step23_cellar.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step23_cellar_3d/mason_step23_cellar_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step23_cellar_3d/mason_step23_cellar_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -502,6 +552,8 @@ exports = [
   { glob = "out/mason_step24_tile_roof_3d/mason_step24_tile_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step24_tile_roof_3d/mason_step24_tile_roof.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step24_tile_roof_3d/mason_step24_tile_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step24_tile_roof_3d/mason_step24_tile_roof.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step24_tile_roof_3d/mason_step24_tile_roof_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step24_tile_roof_3d/mason_step24_tile_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -522,6 +574,8 @@ exports = [
   { glob = "out/mason_step25_base_course_3d/mason_step25_base_course_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step25_base_course_3d/mason_step25_base_course.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step25_base_course_3d/mason_step25_base_course*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step25_base_course_3d/mason_step25_base_course.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step25_base_course_3d/mason_step25_base_course_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step25_base_course_3d/mason_step25_base_course_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -542,6 +596,8 @@ exports = [
   { glob = "out/mason_step26_side_chimney_3d/mason_step26_side_chimney_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step26_side_chimney_3d/mason_step26_side_chimney.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step26_side_chimney_3d/mason_step26_side_chimney*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step26_side_chimney_3d/mason_step26_side_chimney.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step26_side_chimney_3d/mason_step26_side_chimney_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step26_side_chimney_3d/mason_step26_side_chimney_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -562,6 +618,8 @@ exports = [
   { glob = "out/mason_step27_steep_roof_3d/mason_step27_steep_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step27_steep_roof_3d/mason_step27_steep_roof.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step27_steep_roof_3d/mason_step27_steep_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step27_steep_roof_3d/mason_step27_steep_roof.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step27_steep_roof_3d/mason_step27_steep_roof_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step27_steep_roof_3d/mason_step27_steep_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -582,6 +640,8 @@ exports = [
   { glob = "out/mason_step28_trim_3d/mason_step28_trim_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step28_trim_3d/mason_step28_trim.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step28_trim_3d/mason_step28_trim*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step28_trim_3d/mason_step28_trim.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step28_trim_3d/mason_step28_trim_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step28_trim_3d/mason_step28_trim_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -603,6 +663,8 @@ exports = [
   { glob = "out/mason_step29_weathered_walls_3d/mason_step29_weathered_walls_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step29_weathered_walls_3d/mason_step29_weathered_walls.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step29_weathered_walls_3d/mason_step29_weathered_walls*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step29_weathered_walls_3d/mason_step29_weathered_walls.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step29_weathered_walls_3d/mason_step29_weathered_walls_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step29_weathered_walls_3d/mason_step29_weathered_walls_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -624,6 +686,8 @@ exports = [
   { glob = "out/mason_step30_tall_windows_3d/mason_step30_tall_windows_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step30_tall_windows_3d/mason_step30_tall_windows.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step30_tall_windows_3d/mason_step30_tall_windows*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step30_tall_windows_3d/mason_step30_tall_windows.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step30_tall_windows_3d/mason_step30_tall_windows_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step30_tall_windows_3d/mason_step30_tall_windows_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -645,6 +709,8 @@ exports = [
   { glob = "out/mason_step31_double_door_3d/mason_step31_double_door_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step31_double_door_3d/mason_step31_double_door.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step31_double_door_3d/mason_step31_double_door*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step31_double_door_3d/mason_step31_double_door.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step31_double_door_3d/mason_step31_double_door_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step31_double_door_3d/mason_step31_double_door_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -666,6 +732,8 @@ exports = [
   { glob = "out/mason_step32_front_gable_3d/mason_step32_front_gable_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step32_front_gable_3d/mason_step32_front_gable.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step32_front_gable_3d/mason_step32_front_gable*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step32_front_gable_3d/mason_step32_front_gable.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step32_front_gable_3d/mason_step32_front_gable_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step32_front_gable_3d/mason_step32_front_gable_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -687,6 +755,8 @@ exports = [
   { glob = "out/mason_step33_windows_upstairs_3d/mason_step33_windows_upstairs_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step33_windows_upstairs_3d/mason_step33_windows_upstairs.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step33_windows_upstairs_3d/mason_step33_windows_upstairs*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step33_windows_upstairs_3d/mason_step33_windows_upstairs.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step33_windows_upstairs_3d/mason_step33_windows_upstairs_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step33_windows_upstairs_3d/mason_step33_windows_upstairs_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -706,6 +776,8 @@ exports = [
   { glob = "out/mason_step34_lower_wing_3d/mason_step34_lower_wing_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step34_lower_wing_3d/mason_step34_lower_wing.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step34_lower_wing_3d/mason_step34_lower_wing*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step34_lower_wing_3d/mason_step34_lower_wing.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step34_lower_wing_3d/mason_step34_lower_wing_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step34_lower_wing_3d/mason_step34_lower_wing_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -724,6 +796,8 @@ exports = [
   { glob = "out/mason_step35_paired_windows_3d/mason_step35_paired_windows_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step35_paired_windows_3d/mason_step35_paired_windows.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step35_paired_windows_3d/mason_step35_paired_windows*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step35_paired_windows_3d/mason_step35_paired_windows.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step35_paired_windows_3d/mason_step35_paired_windows_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step35_paired_windows_3d/mason_step35_paired_windows_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -743,6 +817,8 @@ exports = [
   { glob = "out/mason_step36_shed_on_the_wing_3d/mason_step36_shed_on_the_wing_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step36_shed_on_the_wing_3d/mason_step36_shed_on_the_wing.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step36_shed_on_the_wing_3d/mason_step36_shed_on_the_wing*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step36_shed_on_the_wing_3d/mason_step36_shed_on_the_wing.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step36_shed_on_the_wing_3d/mason_step36_shed_on_the_wing_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step36_shed_on_the_wing_3d/mason_step36_shed_on_the_wing_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -762,6 +838,8 @@ exports = [
   { glob = "out/mason_step37_corner_tower_3d/mason_step37_corner_tower_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step37_corner_tower_3d/mason_step37_corner_tower.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step37_corner_tower_3d/mason_step37_corner_tower*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step37_corner_tower_3d/mason_step37_corner_tower.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step37_corner_tower_3d/mason_step37_corner_tower_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step37_corner_tower_3d/mason_step37_corner_tower_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -781,6 +859,8 @@ exports = [
   { glob = "out/mason_step38_half_storey_3d/mason_step38_half_storey_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step38_half_storey_3d/mason_step38_half_storey.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step38_half_storey_3d/mason_step38_half_storey*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step38_half_storey_3d/mason_step38_half_storey.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step38_half_storey_3d/mason_step38_half_storey_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step38_half_storey_3d/mason_step38_half_storey_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -800,6 +880,8 @@ exports = [
   { glob = "out/mason_step39_dormers_3d/mason_step39_dormers_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step39_dormers_3d/mason_step39_dormers.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step39_dormers_3d/mason_step39_dormers*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step39_dormers_3d/mason_step39_dormers.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step39_dormers_3d/mason_step39_dormers_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step39_dormers_3d/mason_step39_dormers_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -819,6 +901,8 @@ exports = [
   { glob = "out/mason_step40_off_centre_door_3d/mason_step40_off_centre_door_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step40_off_centre_door_3d/mason_step40_off_centre_door.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step40_off_centre_door_3d/mason_step40_off_centre_door*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step40_off_centre_door_3d/mason_step40_off_centre_door.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step40_off_centre_door_3d/mason_step40_off_centre_door_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step40_off_centre_door_3d/mason_step40_off_centre_door_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -838,6 +922,8 @@ exports = [
   { glob = "out/mason_step41_windows_per_wall_3d/mason_step41_windows_per_wall_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step41_windows_per_wall_3d/mason_step41_windows_per_wall.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step41_windows_per_wall_3d/mason_step41_windows_per_wall*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step41_windows_per_wall_3d/mason_step41_windows_per_wall.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step41_windows_per_wall_3d/mason_step41_windows_per_wall_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step41_windows_per_wall_3d/mason_step41_windows_per_wall_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -859,6 +945,8 @@ exports = [
   { glob = "out/mason_step42_turning_stairs_3d/mason_step42_turning_stairs_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step42_turning_stairs_3d/mason_step42_turning_stairs.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step42_turning_stairs_3d/mason_step42_turning_stairs*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step42_turning_stairs_3d/mason_step42_turning_stairs.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step42_turning_stairs_3d/mason_step42_turning_stairs_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step42_turning_stairs_3d/mason_step42_turning_stairs_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -881,6 +969,8 @@ exports = [
   { glob = "out/mason_step43_porch_3d/mason_step43_porch_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step43_porch_3d/mason_step43_porch.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step43_porch_3d/mason_step43_porch*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step43_porch_3d/mason_step43_porch.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step43_porch_3d/mason_step43_porch_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step43_porch_3d/mason_step43_porch_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -904,6 +994,8 @@ exports = [
   { glob = "out/mason_step44_inside_chimney_3d/mason_step44_inside_chimney_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step44_inside_chimney_3d/mason_step44_inside_chimney.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step44_inside_chimney_3d/mason_step44_inside_chimney*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step44_inside_chimney_3d/mason_step44_inside_chimney.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step44_inside_chimney_3d/mason_step44_inside_chimney_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step44_inside_chimney_3d/mason_step44_inside_chimney_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -922,6 +1014,8 @@ exports = [
   { glob = "out/mason_step45_open_windows_3d/mason_step45_open_windows_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step45_open_windows_3d/mason_step45_open_windows.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step45_open_windows_3d/mason_step45_open_windows*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step45_open_windows_3d/mason_step45_open_windows.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step45_open_windows_3d/mason_step45_open_windows_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step45_open_windows_3d/mason_step45_open_windows_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -941,6 +1035,8 @@ exports = [
   { glob = "out/mason_step46_arches_3d/mason_step46_arches_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step46_arches_3d/mason_step46_arches.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step46_arches_3d/mason_step46_arches*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step46_arches_3d/mason_step46_arches.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step46_arches_3d/mason_step46_arches_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step46_arches_3d/mason_step46_arches_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -960,6 +1056,8 @@ exports = [
   { glob = "out/mason_step47_spire_3d/mason_step47_spire_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step47_spire_3d/mason_step47_spire.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step47_spire_3d/mason_step47_spire*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step47_spire_3d/mason_step47_spire.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step47_spire_3d/mason_step47_spire_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step47_spire_3d/mason_step47_spire_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -979,6 +1077,8 @@ exports = [
   { glob = "out/mason_step47b_spire_roof_3d/mason_step47b_spire_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step47b_spire_roof_3d/mason_step47b_spire_roof.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step47b_spire_roof_3d/mason_step47b_spire_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step47b_spire_roof_3d/mason_step47b_spire_roof.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step47b_spire_roof_3d/mason_step47b_spire_roof_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step47b_spire_roof_3d/mason_step47b_spire_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -998,6 +1098,8 @@ exports = [
   { glob = "out/mason_step48_pilasters_3d/mason_step48_pilasters_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step48_pilasters_3d/mason_step48_pilasters.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step48_pilasters_3d/mason_step48_pilasters*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step48_pilasters_3d/mason_step48_pilasters.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step48_pilasters_3d/mason_step48_pilasters_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step48_pilasters_3d/mason_step48_pilasters_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1019,6 +1121,8 @@ exports = [
   { glob = "out/mason_step49_door_upstairs_3d/mason_step49_door_upstairs_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step49_door_upstairs_3d/mason_step49_door_upstairs.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step49_door_upstairs_3d/mason_step49_door_upstairs*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step49_door_upstairs_3d/mason_step49_door_upstairs.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step49_door_upstairs_3d/mason_step49_door_upstairs_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step49_door_upstairs_3d/mason_step49_door_upstairs_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1041,6 +1145,8 @@ exports = [
   { glob = "out/mason_step50_tower_outside_3d/mason_step50_tower_outside_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step50_tower_outside_3d/mason_step50_tower_outside.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step50_tower_outside_3d/mason_step50_tower_outside*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step50_tower_outside_3d/mason_step50_tower_outside.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step50_tower_outside_3d/mason_step50_tower_outside_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step50_tower_outside_3d/mason_step50_tower_outside_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1061,6 +1167,8 @@ exports = [
   { glob = "out/mason_step51_corners_upstairs_3d/mason_step51_corners_upstairs_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step51_corners_upstairs_3d/mason_step51_corners_upstairs.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step51_corners_upstairs_3d/mason_step51_corners_upstairs*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step51_corners_upstairs_3d/mason_step51_corners_upstairs.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step51_corners_upstairs_3d/mason_step51_corners_upstairs_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step51_corners_upstairs_3d/mason_step51_corners_upstairs_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1081,6 +1189,8 @@ exports = [
   { glob = "out/mason_step52_wide_chimney_3d/mason_step52_wide_chimney_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step52_wide_chimney_3d/mason_step52_wide_chimney.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step52_wide_chimney_3d/mason_step52_wide_chimney*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step52_wide_chimney_3d/mason_step52_wide_chimney.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step52_wide_chimney_3d/mason_step52_wide_chimney_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step52_wide_chimney_3d/mason_step52_wide_chimney_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1101,6 +1211,8 @@ exports = [
   { glob = "out/mason_step53_chimney_breast_3d/mason_step53_chimney_breast_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step53_chimney_breast_3d/mason_step53_chimney_breast.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step53_chimney_breast_3d/mason_step53_chimney_breast*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step53_chimney_breast_3d/mason_step53_chimney_breast.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step53_chimney_breast_3d/mason_step53_chimney_breast_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step53_chimney_breast_3d/mason_step53_chimney_breast_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1120,6 +1232,8 @@ exports = [
   { glob = "out/mason_step54_band_3d/mason_step54_band_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step54_band_3d/mason_step54_band.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step54_band_3d/mason_step54_band*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step54_band_3d/mason_step54_band.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step54_band_3d/mason_step54_band_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step54_band_3d/mason_step54_band_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1140,6 +1254,8 @@ exports = [
   { glob = "out/mason_step55_posts_3d/mason_step55_posts_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step55_posts_3d/mason_step55_posts.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step55_posts_3d/mason_step55_posts*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step55_posts_3d/mason_step55_posts.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step55_posts_3d/mason_step55_posts_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step55_posts_3d/mason_step55_posts_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1157,6 +1273,8 @@ exports = [
   { glob = "out/mason_step56_flush_eaves_3d/mason_step56_flush_eaves_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step56_flush_eaves_3d/mason_step56_flush_eaves.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step56_flush_eaves_3d/mason_step56_flush_eaves*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step56_flush_eaves_3d/mason_step56_flush_eaves.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step56_flush_eaves_3d/mason_step56_flush_eaves_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step56_flush_eaves_3d/mason_step56_flush_eaves_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1177,6 +1295,8 @@ exports = [
   { glob = "out/mason_step56b_flush_gable_3d/mason_step56b_flush_gable_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step56b_flush_gable_3d/mason_step56b_flush_gable.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step56b_flush_gable_3d/mason_step56b_flush_gable*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step56b_flush_gable_3d/mason_step56b_flush_gable.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step56b_flush_gable_3d/mason_step56b_flush_gable_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step56b_flush_gable_3d/mason_step56b_flush_gable_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1197,6 +1317,8 @@ exports = [
   { glob = "out/mason_step57_chimney_cap_3d/mason_step57_chimney_cap_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step57_chimney_cap_3d/mason_step57_chimney_cap.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step57_chimney_cap_3d/mason_step57_chimney_cap*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step57_chimney_cap_3d/mason_step57_chimney_cap.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step57_chimney_cap_3d/mason_step57_chimney_cap_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step57_chimney_cap_3d/mason_step57_chimney_cap_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1217,6 +1339,8 @@ exports = [
   { glob = "out/mason_step57b_cap_above_the_ridge_3d/mason_step57b_cap_above_the_ridge_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step57b_cap_above_the_ridge_3d/mason_step57b_cap_above_the_ridge.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step57b_cap_above_the_ridge_3d/mason_step57b_cap_above_the_ridge*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step57b_cap_above_the_ridge_3d/mason_step57b_cap_above_the_ridge.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step57b_cap_above_the_ridge_3d/mason_step57b_cap_above_the_ridge_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step57b_cap_above_the_ridge_3d/mason_step57b_cap_above_the_ridge_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1234,6 +1358,8 @@ exports = [
   { glob = "out/mason_step58_crenellations_3d/mason_step58_crenellations_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step58_crenellations_3d/mason_step58_crenellations.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step58_crenellations_3d/mason_step58_crenellations*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step58_crenellations_3d/mason_step58_crenellations.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step58_crenellations_3d/mason_step58_crenellations_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step58_crenellations_3d/mason_step58_crenellations_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1253,6 +1379,8 @@ exports = [
   { glob = "out/mason_step58b_crenellated_wing_3d/mason_step58b_crenellated_wing_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step58b_crenellated_wing_3d/mason_step58b_crenellated_wing.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step58b_crenellated_wing_3d/mason_step58b_crenellated_wing*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step58b_crenellated_wing_3d/mason_step58b_crenellated_wing.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step58b_crenellated_wing_3d/mason_step58b_crenellated_wing_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step58b_crenellated_wing_3d/mason_step58b_crenellated_wing_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1271,6 +1399,8 @@ exports = [
   { glob = "out/mason_step59_set_back_3d/mason_step59_set_back_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step59_set_back_3d/mason_step59_set_back.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step59_set_back_3d/mason_step59_set_back*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step59_set_back_3d/mason_step59_set_back.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step59_set_back_3d/mason_step59_set_back_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step59_set_back_3d/mason_step59_set_back_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1289,6 +1419,8 @@ exports = [
   { glob = "out/mason_step59b_tiers_of_two_3d/mason_step59b_tiers_of_two_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step59b_tiers_of_two_3d/mason_step59b_tiers_of_two.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step59b_tiers_of_two_3d/mason_step59b_tiers_of_two*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step59b_tiers_of_two_3d/mason_step59b_tiers_of_two.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step59b_tiers_of_two_3d/mason_step59b_tiers_of_two_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step59b_tiers_of_two_3d/mason_step59b_tiers_of_two_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1307,6 +1439,8 @@ exports = [
   { glob = "out/mason_step60_yard_3d/mason_step60_yard_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step60_yard_3d/mason_step60_yard.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step60_yard_3d/mason_step60_yard*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step60_yard_3d/mason_step60_yard.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step60_yard_3d/mason_step60_yard_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step60_yard_3d/mason_step60_yard_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1326,6 +1460,8 @@ exports = [
   { glob = "out/mason_step60b_walled_yard_3d/mason_step60b_walled_yard_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step60b_walled_yard_3d/mason_step60b_walled_yard.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step60b_walled_yard_3d/mason_step60b_walled_yard*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step60b_walled_yard_3d/mason_step60b_walled_yard.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step60b_walled_yard_3d/mason_step60b_walled_yard_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step60b_walled_yard_3d/mason_step60b_walled_yard_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1344,6 +1480,8 @@ exports = [
   { glob = "out/mason_step61_spire_on_the_deck_3d/mason_step61_spire_on_the_deck_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step61_spire_on_the_deck_3d/mason_step61_spire_on_the_deck.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step61_spire_on_the_deck_3d/mason_step61_spire_on_the_deck*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step61_spire_on_the_deck_3d/mason_step61_spire_on_the_deck.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step61_spire_on_the_deck_3d/mason_step61_spire_on_the_deck_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step61_spire_on_the_deck_3d/mason_step61_spire_on_the_deck_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1361,6 +1499,8 @@ exports = [
   { glob = "out/mason_step61b_even_spire_3d/mason_step61b_even_spire_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step61b_even_spire_3d/mason_step61b_even_spire.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step61b_even_spire_3d/mason_step61b_even_spire*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step61b_even_spire_3d/mason_step61b_even_spire.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step61b_even_spire_3d/mason_step61b_even_spire_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step61b_even_spire_3d/mason_step61b_even_spire_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1379,6 +1519,8 @@ exports = [
   { glob = "out/mason_step62_two_buildings_3d/mason_step62_two_buildings_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step62_two_buildings_3d/mason_step62_two_buildings.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step62_two_buildings_3d/mason_step62_two_buildings*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step62_two_buildings_3d/mason_step62_two_buildings.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step62_two_buildings_3d/mason_step62_two_buildings_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step62_two_buildings_3d/mason_step62_two_buildings_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1397,6 +1539,8 @@ exports = [
   { glob = "out/mason_step62b_shared_wall_3d/mason_step62b_shared_wall_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step62b_shared_wall_3d/mason_step62b_shared_wall.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step62b_shared_wall_3d/mason_step62b_shared_wall*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step62b_shared_wall_3d/mason_step62b_shared_wall.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step62b_shared_wall_3d/mason_step62b_shared_wall_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step62b_shared_wall_3d/mason_step62b_shared_wall_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1415,6 +1559,8 @@ exports = [
   { glob = "out/mason_step63_open_on_posts_3d/mason_step63_open_on_posts_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step63_open_on_posts_3d/mason_step63_open_on_posts.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step63_open_on_posts_3d/mason_step63_open_on_posts*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step63_open_on_posts_3d/mason_step63_open_on_posts.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step63_open_on_posts_3d/mason_step63_open_on_posts_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step63_open_on_posts_3d/mason_step63_open_on_posts_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1433,6 +1579,8 @@ exports = [
   { glob = "out/mason_step63b_open_front_3d/mason_step63b_open_front_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step63b_open_front_3d/mason_step63b_open_front.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step63b_open_front_3d/mason_step63b_open_front*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step63b_open_front_3d/mason_step63b_open_front.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step63b_open_front_3d/mason_step63b_open_front_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step63b_open_front_3d/mason_step63b_open_front_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1451,6 +1599,8 @@ exports = [
   { glob = "out/mason_step64_posts_in_the_open_front_3d/mason_step64_posts_in_the_open_front_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step64_posts_in_the_open_front_3d/mason_step64_posts_in_the_open_front.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step64_posts_in_the_open_front_3d/mason_step64_posts_in_the_open_front*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step64_posts_in_the_open_front_3d/mason_step64_posts_in_the_open_front.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step64_posts_in_the_open_front_3d/mason_step64_posts_in_the_open_front_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step64_posts_in_the_open_front_3d/mason_step64_posts_in_the_open_front_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1469,6 +1619,8 @@ exports = [
   { glob = "out/mason_step64b_posts_from_the_right_3d/mason_step64b_posts_from_the_right_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step64b_posts_from_the_right_3d/mason_step64b_posts_from_the_right.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step64b_posts_from_the_right_3d/mason_step64b_posts_from_the_right*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step64b_posts_from_the_right_3d/mason_step64b_posts_from_the_right.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step64b_posts_from_the_right_3d/mason_step64b_posts_from_the_right_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step64b_posts_from_the_right_3d/mason_step64b_posts_from_the_right_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1487,6 +1639,8 @@ exports = [
   { glob = "out/mason_step65_fence_into_the_house_3d/mason_step65_fence_into_the_house_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step65_fence_into_the_house_3d/mason_step65_fence_into_the_house.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step65_fence_into_the_house_3d/mason_step65_fence_into_the_house*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step65_fence_into_the_house_3d/mason_step65_fence_into_the_house.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step65_fence_into_the_house_3d/mason_step65_fence_into_the_house_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step65_fence_into_the_house_3d/mason_step65_fence_into_the_house_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1505,6 +1659,8 @@ exports = [
   { glob = "out/mason_step65b_walled_along_the_sides_3d/mason_step65b_walled_along_the_sides_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step65b_walled_along_the_sides_3d/mason_step65b_walled_along_the_sides.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step65b_walled_along_the_sides_3d/mason_step65b_walled_along_the_sides*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step65b_walled_along_the_sides_3d/mason_step65b_walled_along_the_sides.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step65b_walled_along_the_sides_3d/mason_step65b_walled_along_the_sides_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step65b_walled_along_the_sides_3d/mason_step65b_walled_along_the_sides_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1523,6 +1679,8 @@ exports = [
   { glob = "out/mason_step66_fence_to_the_shed_3d/mason_step66_fence_to_the_shed_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step66_fence_to_the_shed_3d/mason_step66_fence_to_the_shed.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step66_fence_to_the_shed_3d/mason_step66_fence_to_the_shed*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step66_fence_to_the_shed_3d/mason_step66_fence_to_the_shed.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step66_fence_to_the_shed_3d/mason_step66_fence_to_the_shed_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step66_fence_to_the_shed_3d/mason_step66_fence_to_the_shed_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1541,6 +1699,8 @@ exports = [
   { glob = "out/mason_step66b_high_at_the_front_3d/mason_step66b_high_at_the_front_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step66b_high_at_the_front_3d/mason_step66b_high_at_the_front.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step66b_high_at_the_front_3d/mason_step66b_high_at_the_front*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step66b_high_at_the_front_3d/mason_step66b_high_at_the_front.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step66b_high_at_the_front_3d/mason_step66b_high_at_the_front_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step66b_high_at_the_front_3d/mason_step66b_high_at_the_front_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1559,6 +1719,8 @@ exports = [
   { glob = "out/mason_step67_lookout_on_the_roof_3d/mason_step67_lookout_on_the_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step67_lookout_on_the_roof_3d/mason_step67_lookout_on_the_roof.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step67_lookout_on_the_roof_3d/mason_step67_lookout_on_the_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step67_lookout_on_the_roof_3d/mason_step67_lookout_on_the_roof.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step67_lookout_on_the_roof_3d/mason_step67_lookout_on_the_roof_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step67_lookout_on_the_roof_3d/mason_step67_lookout_on_the_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1577,6 +1739,8 @@ exports = [
   { glob = "out/mason_step67b_no_beam_3d/mason_step67b_no_beam_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step67b_no_beam_3d/mason_step67b_no_beam.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step67b_no_beam_3d/mason_step67b_no_beam*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step67b_no_beam_3d/mason_step67b_no_beam.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step67b_no_beam_3d/mason_step67b_no_beam_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step67b_no_beam_3d/mason_step67b_no_beam_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1595,6 +1759,8 @@ exports = [
   { glob = "out/mason_step68_in_from_the_edge_3d/mason_step68_in_from_the_edge_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step68_in_from_the_edge_3d/mason_step68_in_from_the_edge.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step68_in_from_the_edge_3d/mason_step68_in_from_the_edge*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step68_in_from_the_edge_3d/mason_step68_in_from_the_edge.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step68_in_from_the_edge_3d/mason_step68_in_from_the_edge_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step68_in_from_the_edge_3d/mason_step68_in_from_the_edge_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1613,6 +1779,8 @@ exports = [
   { glob = "out/mason_step68b_walled_in_from_the_edge_3d/mason_step68b_walled_in_from_the_edge_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step68b_walled_in_from_the_edge_3d/mason_step68b_walled_in_from_the_edge.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step68b_walled_in_from_the_edge_3d/mason_step68b_walled_in_from_the_edge*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step68b_walled_in_from_the_edge_3d/mason_step68b_walled_in_from_the_edge.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step68b_walled_in_from_the_edge_3d/mason_step68b_walled_in_from_the_edge_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step68b_walled_in_from_the_edge_3d/mason_step68b_walled_in_from_the_edge_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1631,6 +1799,8 @@ exports = [
   { glob = "out/mason_step69_gate_placed_3d/mason_step69_gate_placed_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step69_gate_placed_3d/mason_step69_gate_placed.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step69_gate_placed_3d/mason_step69_gate_placed*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step69_gate_placed_3d/mason_step69_gate_placed.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step69_gate_placed_3d/mason_step69_gate_placed_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step69_gate_placed_3d/mason_step69_gate_placed_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1649,6 +1819,8 @@ exports = [
   { glob = "out/mason_step69b_wide_gate_round_the_path_3d/mason_step69b_wide_gate_round_the_path_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step69b_wide_gate_round_the_path_3d/mason_step69b_wide_gate_round_the_path.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step69b_wide_gate_round_the_path_3d/mason_step69b_wide_gate_round_the_path*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step69b_wide_gate_round_the_path_3d/mason_step69b_wide_gate_round_the_path.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step69b_wide_gate_round_the_path_3d/mason_step69b_wide_gate_round_the_path_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step69b_wide_gate_round_the_path_3d/mason_step69b_wide_gate_round_the_path_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1666,6 +1838,8 @@ exports = [
   { glob = "out/mason_step70_flush_at_the_sides_3d/mason_step70_flush_at_the_sides_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step70_flush_at_the_sides_3d/mason_step70_flush_at_the_sides.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step70_flush_at_the_sides_3d/mason_step70_flush_at_the_sides*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step70_flush_at_the_sides_3d/mason_step70_flush_at_the_sides.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step70_flush_at_the_sides_3d/mason_step70_flush_at_the_sides_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step70_flush_at_the_sides_3d/mason_step70_flush_at_the_sides_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1683,6 +1857,8 @@ exports = [
   { glob = "out/mason_step70b_turned_flush_at_the_sides_3d/mason_step70b_turned_flush_at_the_sides_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step70b_turned_flush_at_the_sides_3d/mason_step70b_turned_flush_at_the_sides.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step70b_turned_flush_at_the_sides_3d/mason_step70b_turned_flush_at_the_sides*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step70b_turned_flush_at_the_sides_3d/mason_step70b_turned_flush_at_the_sides.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step70b_turned_flush_at_the_sides_3d/mason_step70b_turned_flush_at_the_sides_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step70b_turned_flush_at_the_sides_3d/mason_step70b_turned_flush_at_the_sides_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1701,6 +1877,8 @@ exports = [
   { glob = "out/mason_step71_posts_on_piers_3d/mason_step71_posts_on_piers_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step71_posts_on_piers_3d/mason_step71_posts_on_piers.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step71_posts_on_piers_3d/mason_step71_posts_on_piers*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step71_posts_on_piers_3d/mason_step71_posts_on_piers.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step71_posts_on_piers_3d/mason_step71_posts_on_piers_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step71_posts_on_piers_3d/mason_step71_posts_on_piers_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1719,6 +1897,8 @@ exports = [
   { glob = "out/mason_step71b_beam_of_another_wood_3d/mason_step71b_beam_of_another_wood_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step71b_beam_of_another_wood_3d/mason_step71b_beam_of_another_wood.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step71b_beam_of_another_wood_3d/mason_step71b_beam_of_another_wood*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step71b_beam_of_another_wood_3d/mason_step71b_beam_of_another_wood.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step71b_beam_of_another_wood_3d/mason_step71b_beam_of_another_wood_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step71b_beam_of_another_wood_3d/mason_step71b_beam_of_another_wood_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1736,6 +1916,8 @@ exports = [
   { glob = "out/mason_step72_corbelled_deck_3d/mason_step72_corbelled_deck_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step72_corbelled_deck_3d/mason_step72_corbelled_deck.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step72_corbelled_deck_3d/mason_step72_corbelled_deck*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step72_corbelled_deck_3d/mason_step72_corbelled_deck.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step72_corbelled_deck_3d/mason_step72_corbelled_deck_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step72_corbelled_deck_3d/mason_step72_corbelled_deck_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1754,6 +1936,8 @@ exports = [
   { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_3d/mason_step72b_lookout_on_a_corbelled_deck_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_3d/mason_step72b_lookout_on_a_corbelled_deck.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_3d/mason_step72b_lookout_on_a_corbelled_deck*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_3d/mason_step72b_lookout_on_a_corbelled_deck.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_3d/mason_step72b_lookout_on_a_corbelled_deck_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step72b_lookout_on_a_corbelled_deck_3d/mason_step72b_lookout_on_a_corbelled_deck_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1772,6 +1956,8 @@ exports = [
   { glob = "out/mason_step73_cellar_under_the_site_3d/mason_step73_cellar_under_the_site_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step73_cellar_under_the_site_3d/mason_step73_cellar_under_the_site.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step73_cellar_under_the_site_3d/mason_step73_cellar_under_the_site*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step73_cellar_under_the_site_3d/mason_step73_cellar_under_the_site.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step73_cellar_under_the_site_3d/mason_step73_cellar_under_the_site_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step73_cellar_under_the_site_3d/mason_step73_cellar_under_the_site_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1790,6 +1976,8 @@ exports = [
   { glob = "out/mason_step73b_cellar_of_its_own_block_3d/mason_step73b_cellar_of_its_own_block_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step73b_cellar_of_its_own_block_3d/mason_step73b_cellar_of_its_own_block.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step73b_cellar_of_its_own_block_3d/mason_step73b_cellar_of_its_own_block*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step73b_cellar_of_its_own_block_3d/mason_step73b_cellar_of_its_own_block.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step73b_cellar_of_its_own_block_3d/mason_step73b_cellar_of_its_own_block_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step73b_cellar_of_its_own_block_3d/mason_step73b_cellar_of_its_own_block_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1809,6 +1997,8 @@ exports = [
   { glob = "out/mason_step74_patio_at_a_side_3d/mason_step74_patio_at_a_side_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step74_patio_at_a_side_3d/mason_step74_patio_at_a_side.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step74_patio_at_a_side_3d/mason_step74_patio_at_a_side*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step74_patio_at_a_side_3d/mason_step74_patio_at_a_side.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step74_patio_at_a_side_3d/mason_step74_patio_at_a_side_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step74_patio_at_a_side_3d/mason_step74_patio_at_a_side_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1828,6 +2018,8 @@ exports = [
   { glob = "out/mason_step74b_steep_patio_roof_3d/mason_step74b_steep_patio_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step74b_steep_patio_roof_3d/mason_step74b_steep_patio_roof.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step74b_steep_patio_roof_3d/mason_step74b_steep_patio_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step74b_steep_patio_roof_3d/mason_step74b_steep_patio_roof.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step74b_steep_patio_roof_3d/mason_step74b_steep_patio_roof_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step74b_steep_patio_roof_3d/mason_step74b_steep_patio_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1846,6 +2038,8 @@ exports = [
   { glob = "out/mason_step75_towers_at_every_corner_3d/mason_step75_towers_at_every_corner_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step75_towers_at_every_corner_3d/mason_step75_towers_at_every_corner.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step75_towers_at_every_corner_3d/mason_step75_towers_at_every_corner*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step75_towers_at_every_corner_3d/mason_step75_towers_at_every_corner.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step75_towers_at_every_corner_3d/mason_step75_towers_at_every_corner_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step75_towers_at_every_corner_3d/mason_step75_towers_at_every_corner_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1864,6 +2058,8 @@ exports = [
   { glob = "out/mason_step75b_towers_at_the_front_corners_3d/mason_step75b_towers_at_the_front_corners_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step75b_towers_at_the_front_corners_3d/mason_step75b_towers_at_the_front_corners.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step75b_towers_at_the_front_corners_3d/mason_step75b_towers_at_the_front_corners*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step75b_towers_at_the_front_corners_3d/mason_step75b_towers_at_the_front_corners.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step75b_towers_at_the_front_corners_3d/mason_step75b_towers_at_the_front_corners_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step75b_towers_at_the_front_corners_3d/mason_step75b_towers_at_the_front_corners_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1882,6 +2078,8 @@ exports = [
   { glob = "out/mason_step76_cross_wing_3d/mason_step76_cross_wing_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step76_cross_wing_3d/mason_step76_cross_wing.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step76_cross_wing_3d/mason_step76_cross_wing*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step76_cross_wing_3d/mason_step76_cross_wing.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step76_cross_wing_3d/mason_step76_cross_wing_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step76_cross_wing_3d/mason_step76_cross_wing_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1900,6 +2098,8 @@ exports = [
   { glob = "out/mason_step76b_taller_cross_wing_3d/mason_step76b_taller_cross_wing_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step76b_taller_cross_wing_3d/mason_step76b_taller_cross_wing.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step76b_taller_cross_wing_3d/mason_step76b_taller_cross_wing*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step76b_taller_cross_wing_3d/mason_step76b_taller_cross_wing.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step76b_taller_cross_wing_3d/mason_step76b_taller_cross_wing_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step76b_taller_cross_wing_3d/mason_step76b_taller_cross_wing_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1918,6 +2118,8 @@ exports = [
   { glob = "out/mason_step77_crow_stepped_gables_3d/mason_step77_crow_stepped_gables_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step77_crow_stepped_gables_3d/mason_step77_crow_stepped_gables.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step77_crow_stepped_gables_3d/mason_step77_crow_stepped_gables*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step77_crow_stepped_gables_3d/mason_step77_crow_stepped_gables.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step77_crow_stepped_gables_3d/mason_step77_crow_stepped_gables_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step77_crow_stepped_gables_3d/mason_step77_crow_stepped_gables_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1936,6 +2138,8 @@ exports = [
   { glob = "out/mason_step77b_crow_steps_of_their_own_block_3d/mason_step77b_crow_steps_of_their_own_block_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step77b_crow_steps_of_their_own_block_3d/mason_step77b_crow_steps_of_their_own_block.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step77b_crow_steps_of_their_own_block_3d/mason_step77b_crow_steps_of_their_own_block*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step77b_crow_steps_of_their_own_block_3d/mason_step77b_crow_steps_of_their_own_block.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step77b_crow_steps_of_their_own_block_3d/mason_step77b_crow_steps_of_their_own_block_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step77b_crow_steps_of_their_own_block_3d/mason_step77b_crow_steps_of_their_own_block_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1954,6 +2158,8 @@ exports = [
   { glob = "out/mason_step78_corbelled_turrets_3d/mason_step78_corbelled_turrets_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step78_corbelled_turrets_3d/mason_step78_corbelled_turrets.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step78_corbelled_turrets_3d/mason_step78_corbelled_turrets*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step78_corbelled_turrets_3d/mason_step78_corbelled_turrets.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step78_corbelled_turrets_3d/mason_step78_corbelled_turrets_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step78_corbelled_turrets_3d/mason_step78_corbelled_turrets_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1972,6 +2178,8 @@ exports = [
   { glob = "out/mason_step78b_turret_windows_3d/mason_step78b_turret_windows_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step78b_turret_windows_3d/mason_step78b_turret_windows.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step78b_turret_windows_3d/mason_step78b_turret_windows*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step78b_turret_windows_3d/mason_step78b_turret_windows.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step78b_turret_windows_3d/mason_step78b_turret_windows_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step78b_turret_windows_3d/mason_step78b_turret_windows_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -1992,6 +2200,8 @@ exports = [
   { glob = "out/mason_step79_floors_two_thick_3d/mason_step79_floors_two_thick_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step79_floors_two_thick_3d/mason_step79_floors_two_thick.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step79_floors_two_thick_3d/mason_step79_floors_two_thick*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step79_floors_two_thick_3d/mason_step79_floors_two_thick.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step79_floors_two_thick_3d/mason_step79_floors_two_thick_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step79_floors_two_thick_3d/mason_step79_floors_two_thick_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2012,6 +2222,8 @@ exports = [
   { glob = "out/mason_step79b_floor_under_the_roof_3d/mason_step79b_floor_under_the_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step79b_floor_under_the_roof_3d/mason_step79b_floor_under_the_roof.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step79b_floor_under_the_roof_3d/mason_step79b_floor_under_the_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step79b_floor_under_the_roof_3d/mason_step79b_floor_under_the_roof.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step79b_floor_under_the_roof_3d/mason_step79b_floor_under_the_roof_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step79b_floor_under_the_roof_3d/mason_step79b_floor_under_the_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2032,6 +2244,8 @@ exports = [
   { glob = "out/mason_step80_band_at_the_top_3d/mason_step80_band_at_the_top_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step80_band_at_the_top_3d/mason_step80_band_at_the_top.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step80_band_at_the_top_3d/mason_step80_band_at_the_top*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step80_band_at_the_top_3d/mason_step80_band_at_the_top.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step80_band_at_the_top_3d/mason_step80_band_at_the_top_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step80_band_at_the_top_3d/mason_step80_band_at_the_top_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2052,6 +2266,8 @@ exports = [
   { glob = "out/mason_step80b_on_corbels_3d/mason_step80b_on_corbels_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step80b_on_corbels_3d/mason_step80b_on_corbels.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step80b_on_corbels_3d/mason_step80b_on_corbels*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step80b_on_corbels_3d/mason_step80b_on_corbels.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step80b_on_corbels_3d/mason_step80b_on_corbels_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step80b_on_corbels_3d/mason_step80b_on_corbels_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2070,6 +2286,8 @@ exports = [
   { glob = "out/mason_step81_towers_standing_out_3d/mason_step81_towers_standing_out_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step81_towers_standing_out_3d/mason_step81_towers_standing_out.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step81_towers_standing_out_3d/mason_step81_towers_standing_out*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step81_towers_standing_out_3d/mason_step81_towers_standing_out.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step81_towers_standing_out_3d/mason_step81_towers_standing_out_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step81_towers_standing_out_3d/mason_step81_towers_standing_out_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2088,6 +2306,8 @@ exports = [
   { glob = "out/mason_step81b_crenellated_towers_3d/mason_step81b_crenellated_towers_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step81b_crenellated_towers_3d/mason_step81b_crenellated_towers.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step81b_crenellated_towers_3d/mason_step81b_crenellated_towers*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step81b_crenellated_towers_3d/mason_step81b_crenellated_towers.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step81b_crenellated_towers_3d/mason_step81b_crenellated_towers_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step81b_crenellated_towers_3d/mason_step81b_crenellated_towers_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2107,6 +2327,8 @@ exports = [
   { glob = "out/mason_step82_by_the_lot_corner_3d/mason_step82_by_the_lot_corner_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step82_by_the_lot_corner_3d/mason_step82_by_the_lot_corner.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step82_by_the_lot_corner_3d/mason_step82_by_the_lot_corner*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step82_by_the_lot_corner_3d/mason_step82_by_the_lot_corner.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step82_by_the_lot_corner_3d/mason_step82_by_the_lot_corner_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step82_by_the_lot_corner_3d/mason_step82_by_the_lot_corner_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2126,6 +2348,8 @@ exports = [
   { glob = "out/mason_step82b_against_another_building_3d/mason_step82b_against_another_building_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step82b_against_another_building_3d/mason_step82b_against_another_building.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step82b_against_another_building_3d/mason_step82b_against_another_building*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step82b_against_another_building_3d/mason_step82b_against_another_building.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step82b_against_another_building_3d/mason_step82b_against_another_building_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step82b_against_another_building_3d/mason_step82b_against_another_building_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2147,6 +2371,8 @@ exports = [
   { glob = "out/mason_step83_open_to_the_house_3d/mason_step83_open_to_the_house_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step83_open_to_the_house_3d/mason_step83_open_to_the_house.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step83_open_to_the_house_3d/mason_step83_open_to_the_house*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step83_open_to_the_house_3d/mason_step83_open_to_the_house.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step83_open_to_the_house_3d/mason_step83_open_to_the_house_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step83_open_to_the_house_3d/mason_step83_open_to_the_house_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2168,6 +2394,8 @@ exports = [
   { glob = "out/mason_step83b_open_on_every_storey_3d/mason_step83b_open_on_every_storey_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step83b_open_on_every_storey_3d/mason_step83b_open_on_every_storey.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step83b_open_on_every_storey_3d/mason_step83b_open_on_every_storey*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step83b_open_on_every_storey_3d/mason_step83b_open_on_every_storey.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step83b_open_on_every_storey_3d/mason_step83b_open_on_every_storey_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step83b_open_on_every_storey_3d/mason_step83b_open_on_every_storey_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2188,6 +2416,8 @@ exports = [
   { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_3d/mason_step84_deck_on_the_floor_under_the_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_3d/mason_step84_deck_on_the_floor_under_the_roof.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_3d/mason_step84_deck_on_the_floor_under_the_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_3d/mason_step84_deck_on_the_floor_under_the_roof.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_3d/mason_step84_deck_on_the_floor_under_the_roof_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step84_deck_on_the_floor_under_the_roof_3d/mason_step84_deck_on_the_floor_under_the_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2206,6 +2436,8 @@ exports = [
   { glob = "out/mason_step85_tower_in_rows_3d/mason_step85_tower_in_rows_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step85_tower_in_rows_3d/mason_step85_tower_in_rows.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step85_tower_in_rows_3d/mason_step85_tower_in_rows*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step85_tower_in_rows_3d/mason_step85_tower_in_rows.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step85_tower_in_rows_3d/mason_step85_tower_in_rows_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step85_tower_in_rows_3d/mason_step85_tower_in_rows_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2226,6 +2458,8 @@ exports = [
   { glob = "out/mason_step86_band_at_every_floor_3d/mason_step86_band_at_every_floor_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step86_band_at_every_floor_3d/mason_step86_band_at_every_floor.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step86_band_at_every_floor_3d/mason_step86_band_at_every_floor*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step86_band_at_every_floor_3d/mason_step86_band_at_every_floor.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step86_band_at_every_floor_3d/mason_step86_band_at_every_floor_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step86_band_at_every_floor_3d/mason_step86_band_at_every_floor_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2246,6 +2480,8 @@ exports = [
   { glob = "out/mason_step86b_band_one_high_round_the_towers_3d/mason_step86b_band_one_high_round_the_towers_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step86b_band_one_high_round_the_towers_3d/mason_step86b_band_one_high_round_the_towers.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step86b_band_one_high_round_the_towers_3d/mason_step86b_band_one_high_round_the_towers*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step86b_band_one_high_round_the_towers_3d/mason_step86b_band_one_high_round_the_towers.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step86b_band_one_high_round_the_towers_3d/mason_step86b_band_one_high_round_the_towers_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step86b_band_one_high_round_the_towers_3d/mason_step86b_band_one_high_round_the_towers_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2266,6 +2502,8 @@ exports = [
   { glob = "out/mason_step87_porch_in_the_middle_3d/mason_step87_porch_in_the_middle_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step87_porch_in_the_middle_3d/mason_step87_porch_in_the_middle.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step87_porch_in_the_middle_3d/mason_step87_porch_in_the_middle*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step87_porch_in_the_middle_3d/mason_step87_porch_in_the_middle.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step87_porch_in_the_middle_3d/mason_step87_porch_in_the_middle_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step87_porch_in_the_middle_3d/mason_step87_porch_in_the_middle_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2286,6 +2524,8 @@ exports = [
   { glob = "out/mason_step87b_portico_3d/mason_step87b_portico_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step87b_portico_3d/mason_step87b_portico.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step87b_portico_3d/mason_step87b_portico*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step87b_portico_3d/mason_step87b_portico.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step87b_portico_3d/mason_step87b_portico_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step87b_portico_3d/mason_step87b_portico_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2304,6 +2544,8 @@ exports = [
   { glob = "out/mason_step88_round_plan_3d/mason_step88_round_plan_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step88_round_plan_3d/mason_step88_round_plan.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step88_round_plan_3d/mason_step88_round_plan*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step88_round_plan_3d/mason_step88_round_plan.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step88_round_plan_3d/mason_step88_round_plan_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step88_round_plan_3d/mason_step88_round_plan_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2322,6 +2564,8 @@ exports = [
   { glob = "out/mason_step88b_octagon_set_back_3d/mason_step88b_octagon_set_back_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step88b_octagon_set_back_3d/mason_step88b_octagon_set_back.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step88b_octagon_set_back_3d/mason_step88b_octagon_set_back*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step88b_octagon_set_back_3d/mason_step88b_octagon_set_back.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step88b_octagon_set_back_3d/mason_step88b_octagon_set_back_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step88b_octagon_set_back_3d/mason_step88b_octagon_set_back_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2342,6 +2586,8 @@ exports = [
   { glob = "out/mason_step89_winding_stairs_3d/mason_step89_winding_stairs_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step89_winding_stairs_3d/mason_step89_winding_stairs.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step89_winding_stairs_3d/mason_step89_winding_stairs*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step89_winding_stairs_3d/mason_step89_winding_stairs.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step89_winding_stairs_3d/mason_step89_winding_stairs_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step89_winding_stairs_3d/mason_step89_winding_stairs_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2362,6 +2608,8 @@ exports = [
   { glob = "out/mason_step89b_round_a_newel_3d/mason_step89b_round_a_newel_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step89b_round_a_newel_3d/mason_step89b_round_a_newel.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step89b_round_a_newel_3d/mason_step89b_round_a_newel*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step89b_round_a_newel_3d/mason_step89b_round_a_newel.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step89b_round_a_newel_3d/mason_step89b_round_a_newel_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step89b_round_a_newel_3d/mason_step89b_round_a_newel_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2382,6 +2630,8 @@ exports = [
   { glob = "out/mason_step90_top_storey_of_its_own_3d/mason_step90_top_storey_of_its_own_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step90_top_storey_of_its_own_3d/mason_step90_top_storey_of_its_own.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step90_top_storey_of_its_own_3d/mason_step90_top_storey_of_its_own*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step90_top_storey_of_its_own_3d/mason_step90_top_storey_of_its_own.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step90_top_storey_of_its_own_3d/mason_step90_top_storey_of_its_own_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step90_top_storey_of_its_own_3d/mason_step90_top_storey_of_its_own_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2402,6 +2652,8 @@ exports = [
   { glob = "out/mason_step90b_stairs_up_to_the_roof_3d/mason_step90b_stairs_up_to_the_roof_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step90b_stairs_up_to_the_roof_3d/mason_step90b_stairs_up_to_the_roof.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step90b_stairs_up_to_the_roof_3d/mason_step90b_stairs_up_to_the_roof*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step90b_stairs_up_to_the_roof_3d/mason_step90b_stairs_up_to_the_roof.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step90b_stairs_up_to_the_roof_3d/mason_step90b_stairs_up_to_the_roof_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step90b_stairs_up_to_the_roof_3d/mason_step90b_stairs_up_to_the_roof_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2419,6 +2671,8 @@ exports = [
   { glob = "out/mason_step91_wall_run_3d/mason_step91_wall_run_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step91_wall_run_3d/mason_step91_wall_run.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step91_wall_run_3d/mason_step91_wall_run*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step91_wall_run_3d/mason_step91_wall_run.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step91_wall_run_3d/mason_step91_wall_run_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step91_wall_run_3d/mason_step91_wall_run_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2436,6 +2690,8 @@ exports = [
   { glob = "out/mason_step91b_round_a_square_3d/mason_step91b_round_a_square_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step91b_round_a_square_3d/mason_step91b_round_a_square.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step91b_round_a_square_3d/mason_step91b_round_a_square*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step91b_round_a_square_3d/mason_step91b_round_a_square.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step91b_round_a_square_3d/mason_step91b_round_a_square_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step91b_round_a_square_3d/mason_step91b_round_a_square_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2453,6 +2709,8 @@ exports = [
   { glob = "out/mason_step92_gate_passage_3d/mason_step92_gate_passage_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step92_gate_passage_3d/mason_step92_gate_passage.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step92_gate_passage_3d/mason_step92_gate_passage*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step92_gate_passage_3d/mason_step92_gate_passage.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step92_gate_passage_3d/mason_step92_gate_passage_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step92_gate_passage_3d/mason_step92_gate_passage_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2471,6 +2729,8 @@ exports = [
   { glob = "out/mason_step92b_through_a_box_3d/mason_step92b_through_a_box_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step92b_through_a_box_3d/mason_step92b_through_a_box.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step92b_through_a_box_3d/mason_step92b_through_a_box*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step92b_through_a_box_3d/mason_step92b_through_a_box.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step92b_through_a_box_3d/mason_step92b_through_a_box_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step92b_through_a_box_3d/mason_step92b_through_a_box_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2488,6 +2748,8 @@ exports = [
   { glob = "out/mason_step93_buttresses_3d/mason_step93_buttresses_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step93_buttresses_3d/mason_step93_buttresses.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step93_buttresses_3d/mason_step93_buttresses*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step93_buttresses_3d/mason_step93_buttresses.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step93_buttresses_3d/mason_step93_buttresses_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step93_buttresses_3d/mason_step93_buttresses_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2505,6 +2767,8 @@ exports = [
   { glob = "out/mason_step93b_buttresses_on_a_box_3d/mason_step93b_buttresses_on_a_box_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step93b_buttresses_on_a_box_3d/mason_step93b_buttresses_on_a_box.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step93b_buttresses_on_a_box_3d/mason_step93b_buttresses_on_a_box*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step93b_buttresses_on_a_box_3d/mason_step93b_buttresses_on_a_box.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step93b_buttresses_on_a_box_3d/mason_step93b_buttresses_on_a_box_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step93b_buttresses_on_a_box_3d/mason_step93b_buttresses_on_a_box_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2522,6 +2786,8 @@ exports = [
   { glob = "out/mason_step94_battered_foot_3d/mason_step94_battered_foot_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step94_battered_foot_3d/mason_step94_battered_foot.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step94_battered_foot_3d/mason_step94_battered_foot*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step94_battered_foot_3d/mason_step94_battered_foot.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step94_battered_foot_3d/mason_step94_battered_foot_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step94_battered_foot_3d/mason_step94_battered_foot_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2539,6 +2805,8 @@ exports = [
   { glob = "out/mason_step94b_battered_wall_and_towers_3d/mason_step94b_battered_wall_and_towers_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step94b_battered_wall_and_towers_3d/mason_step94b_battered_wall_and_towers.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step94b_battered_wall_and_towers_3d/mason_step94b_battered_wall_and_towers*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step94b_battered_wall_and_towers_3d/mason_step94b_battered_wall_and_towers.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step94b_battered_wall_and_towers_3d/mason_step94b_battered_wall_and_towers_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step94b_battered_wall_and_towers_3d/mason_step94b_battered_wall_and_towers_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2556,6 +2824,8 @@ exports = [
   { glob = "out/mason_step95_bridge_on_arches_3d/mason_step95_bridge_on_arches_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step95_bridge_on_arches_3d/mason_step95_bridge_on_arches.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step95_bridge_on_arches_3d/mason_step95_bridge_on_arches*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step95_bridge_on_arches_3d/mason_step95_bridge_on_arches.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step95_bridge_on_arches_3d/mason_step95_bridge_on_arches_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step95_bridge_on_arches_3d/mason_step95_bridge_on_arches_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2573,6 +2843,8 @@ exports = [
   { glob = "out/mason_step95b_covered_bridge_on_piers_3d/mason_step95b_covered_bridge_on_piers_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step95b_covered_bridge_on_piers_3d/mason_step95b_covered_bridge_on_piers.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step95b_covered_bridge_on_piers_3d/mason_step95b_covered_bridge_on_piers*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step95b_covered_bridge_on_piers_3d/mason_step95b_covered_bridge_on_piers.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step95b_covered_bridge_on_piers_3d/mason_step95b_covered_bridge_on_piers_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step95b_covered_bridge_on_piers_3d/mason_step95b_covered_bridge_on_piers_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2590,6 +2862,8 @@ exports = [
   { glob = "out/mason_step96_crop_plots_3d/mason_step96_crop_plots_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step96_crop_plots_3d/mason_step96_crop_plots.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step96_crop_plots_3d/mason_step96_crop_plots*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step96_crop_plots_3d/mason_step96_crop_plots.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step96_crop_plots_3d/mason_step96_crop_plots_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step96_crop_plots_3d/mason_step96_crop_plots_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2607,6 +2881,8 @@ exports = [
   { glob = "out/mason_step96b_pens_3d/mason_step96b_pens_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step96b_pens_3d/mason_step96b_pens.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step96b_pens_3d/mason_step96b_pens*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step96b_pens_3d/mason_step96b_pens.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step96b_pens_3d/mason_step96b_pens_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step96b_pens_3d/mason_step96b_pens_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -2624,6 +2900,8 @@ exports = [
   { glob = "out/mason_step97_paths_3d/mason_step97_paths_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_step97_paths_3d/mason_step97_paths.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_step97_paths_3d/mason_step97_paths*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_step97_paths_3d/mason_step97_paths.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_step97_paths_3d/mason_step97_paths_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_step97_paths_3d/mason_step97_paths_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -3060,6 +3338,8 @@ exports = [
   { glob = "out/mason_theme01_greymantle_3d/mason_theme01_greymantle_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_theme01_greymantle_3d/mason_theme01_greymantle.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_theme01_greymantle_3d/mason_theme01_greymantle*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_theme01_greymantle_3d/mason_theme01_greymantle.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_theme01_greymantle_3d/mason_theme01_greymantle_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_theme01_greymantle_3d/mason_theme01_greymantle_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -3076,6 +3356,8 @@ exports = [
   { glob = "out/mason_theme01b_override_3d/mason_theme01b_override_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_theme01b_override_3d/mason_theme01b_override.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_theme01b_override_3d/mason_theme01b_override*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_theme01b_override_3d/mason_theme01b_override.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_theme01b_override_3d/mason_theme01b_override_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_theme01b_override_3d/mason_theme01b_override_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -3092,6 +3374,8 @@ exports = [
   { glob = "out/mason_theme02_every_part_3d/mason_theme02_every_part_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_theme02_every_part_3d/mason_theme02_every_part.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_theme02_every_part_3d/mason_theme02_every_part*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_theme02_every_part_3d/mason_theme02_every_part.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_theme02_every_part_3d/mason_theme02_every_part_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_theme02_every_part_3d/mason_theme02_every_part_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -3109,6 +3393,8 @@ exports = [
   { glob = "out/mason_theme03_timber_3d/mason_theme03_timber_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_theme03_timber_3d/mason_theme03_timber.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_theme03_timber_3d/mason_theme03_timber*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_theme03_timber_3d/mason_theme03_timber.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_theme03_timber_3d/mason_theme03_timber_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_theme03_timber_3d/mason_theme03_timber_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -3125,6 +3411,8 @@ exports = [
   { glob = "out/mason_theme04_marks_3d/mason_theme04_marks_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_theme04_marks_3d/mason_theme04_marks.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_theme04_marks_3d/mason_theme04_marks*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_theme04_marks_3d/mason_theme04_marks.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_theme04_marks_3d/mason_theme04_marks_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_theme04_marks_3d/mason_theme04_marks_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
@@ -3142,6 +3430,8 @@ exports = [
   { glob = "out/mason_theme04b_not_weathered_3d/mason_theme04b_not_weathered_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/mason_theme04b_not_weathered_3d/mason_theme04b_not_weathered.litematic", caption = "Litematica schematic" },
   { glob = "out/mason_theme04b_not_weathered_3d/mason_theme04b_not_weathered*.nbt", caption = "Structure-block file" },
+  { glob = "out/mason_theme04b_not_weathered_3d/mason_theme04b_not_weathered.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/mason_theme04b_not_weathered_3d/mason_theme04b_not_weathered_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/mason_theme04b_not_weathered_3d/mason_theme04b_not_weathered_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 
