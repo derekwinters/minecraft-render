@@ -116,12 +116,97 @@ class Village(unittest.TestCase):
         sys.path.insert(0, os.path.join(FROSTHAVEN, 'village'))
         import importlib
         v = importlib.import_module('village')
-        self.assertEqual(len(v.world.blocks), 27684)   # 27659 before the longhouse's feasting tables
+        self.assertEqual(len(v.world.blocks), 28623)   # 27659 before the longhouse's feasting tables, 27684 before the enchanting house
         lh = v.info['lh']
         self.assertEqual((lh['x0'], lh['z0'], lh['x1']), (-14, -5, 14))
         # the western dwellings are mirrored: the door in the east gable
         self.assertEqual([d['door_gable_x'] == d['x1'] for d in v.info['dw']], [True, False, True, False])
         self.assertEqual(v.world.get(0, 0, v.info['zg']).name, 'dirt_path')
+
+    # what a player walks through at feet and head height (an open trapdoor is a door's hood, an
+    # item frame flat on a wall), and what the yard row can't be
+    THROUGH = ('ladder', 'torch', 'wall_torch', 'candle', 'item_frame', 'poppy', 'dandelion', 'cornflower')
+
+    def village(self):
+        sys.path.insert(0, os.path.join(FROSTHAVEN, 'village'))
+        import importlib
+        return importlib.import_module('village')
+
+    def through(self, b):
+        return (b is None or b.name in self.THROUGH or b.name.endswith(('_door', '_carpet', '_pressure_plate'))
+                or b.name.endswith('_trapdoor') and str(b.props.get('open')).lower() == 'true')
+
+    def reach(self, w, start, on=None):
+        """The yard cells walkable from `start` (feet and head clear, ground under them; only
+        ground blocks named in `on`, given)."""
+        from collections import deque
+
+        def ok(x, z):
+            g = w.get(x, 0, z)
+            if g is None or g.name == 'water' or on is not None and g.name not in on:
+                return False
+            return self.through(w.get(x, 1, z)) and self.through(w.get(x, 2, z))
+        seen, todo = {start}, deque([start])
+        while todo:
+            x, z = todo.popleft()
+            for n in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                if n not in seen and max(abs(n[0]), abs(n[1])) <= 80 and ok(*n):
+                    seen.add(n)
+                    todo.append(n)
+        return seen
+
+    def test_the_enchanting_house_stands_inside_the_palisade_in_nobodys_way(self):
+        v = self.village()
+        stamps = dict(v.STAMPS)                                 # the house and the ring are stamped once each
+        house = stamps['enchanting_house.mason.yaml']
+        cells = {(x, y, z) for (x, y, z), _ in house.world.items() if y >= 1}
+        self.assertGreater(len(cells), 900)
+        # every block is the house's as the village shows it: nothing laid over it afterwards
+        for (x, y, z), blk in house.world.items():
+            self.assertEqual(v.world.get(x, y, z).name, blk.name, (x, y, z))
+        # nothing of any other module above the yard row in the house's own blocks or under its roof
+        eh = v.info['eh']
+        roof = (eh['xa'], eh['xb'], eh['z0'] + eh['porch']['zp'], 2 * eh['zc'] - eh['z0'] + eh['eave'])
+        for name, st in v.STAMPS:
+            if st is house:
+                continue
+            with self.subTest(name):
+                above = {(x, y, z) for (x, y, z), _ in st.world.items() if y >= 1}
+                self.assertFalse(above & cells)
+                self.assertFalse([c for c in above if roof[0] <= c[0] <= roof[1] and roof[2] <= c[2] <= roof[3]])
+        # inside the ring: the ring's logs (or its gate) further out every way from each of its columns
+        logs = {(x, z) for (x, y, z), b in stamps['palisade_ring.mason.yaml'].world.items() if y >= 1}
+        for x, z in {(x, z) for x, _, z in cells}:
+            self.assertTrue(any(lx > x and lz == z for lx, lz in logs), (x, z))
+            self.assertTrue(any(lx < x and lz == z for lx, lz in logs), (x, z))
+            self.assertTrue(any(lz > z and lx == x for lx, lz in logs), (x, z))
+            self.assertTrue(any(lz < z and lx == x for lx, lz in logs), (x, z))
+        self.assertLess(max(x * x + z * z for x, _, z in cells), 37 ** 2)   # well clear of the fighting walk
+
+    def test_every_door_is_reachable_from_the_gate(self):
+        v = self.village()
+        w, zg = v.world, v.info['zg']
+        seen = self.reach(w, (0, zg - 3))                        # on the beach path outside the gate
+        doors = {(x, z) for (x, y, z), b in w.items() if y == 1 and b.name.endswith('_door')}
+        self.assertGreaterEqual(len(doors), 10)
+        self.assertEqual(sorted(doors - seen), [])
+        # on the paths alone: from the gate to the longhouse door, each dwelling's door, the smithy,
+        # and on up the axis to the enchanting house's porch, edged in gravel behind the hall
+        paths = self.reach(w, (0, zg), on=('dirt_path',))
+        lh, eh = v.info['lh'], v.info['eh']
+        self.assertTrue((v.info['door'][0], lh['z0'] - lh['eave'] - 3) in paths)   # at the foot of the hall's porch
+        for d in v.info['dw']:
+            east = d['door_gable_x'] == d['x1']
+            out = 1 if east else -1                              # the path comes to the door, or its porch's step
+            self.assertTrue(any((d['door_gable_x'] + k * out, d['zc']) in paths for k in range(1, 5)), d['x0'])
+        sm = v.info['sm']                                        # to the smithy's gravel apron
+        self.assertTrue(any((sm['x0'] - k, sm['zc']) in paths for k in range(1, 6)))
+        porch = (eh['door_x'], eh['z0'] + eh['porch']['zp'] - 1)
+        self.assertTrue(porch in paths, porch)
+        self.assertEqual(w.get(eh['door_x'], 1, eh['z0']).name, 'spruce_door')
+        for z in range(lh['zc'] + 12, porch[1] + 1):
+            self.assertEqual((w.get(eh['door_x'] - 2, 0, z).name, w.get(eh['door_x'] + 2, 0, z).name),
+                             ('gravel', 'gravel'), z)
 
     def test_every_frosthaven_block_is_vanilla(self):
         sys.path.insert(0, os.path.join(FROSTHAVEN, 'village'))

@@ -30,16 +30,17 @@ The ring is laid by `blocks:` lines, not the greymantle enchanting tower's
 `enchanting room:` word, which belongs to that tower's octagon. The ring's
 count is checked in tests/test_mason_frosthaven.py.
 
-Not in the village concept: the free ground inside the ring palisade (west of
-the gate, opposite the smithy) is too tight for the 13 x 9 hall with its porch
-and eaves between the palisade, the watchtower and the porch dwelling's
-kitchen garden, and the lot's rune stones and trees would come with it. A
-place for it is an open question.
+In the village concept (`village/village.py`) it stands at the head of the
+village, behind the longhouse on the gate's axis between the two store-wing
+dwellings, its porch facing the hall and its back to the woods; the path from
+the gate runs on up the axis to the porch, edged in gravel. The whole lot
+comes with it, rune stones and all, but for its front-right spruce, which
+would stand in the store-wing dwelling's roof.
 
 ## Open questions
 
 - Every size: the hall, the lantern's height, the ring's place.
 - Whether the bookshelves should be two high (more than 15 adds nothing) or
   have the ring's corners left for posts or candles instead.
-- Where in the village it goes, if anywhere (outside the palisade, by the
-  woods, would suit a seer).
+- Its place in the village is a proposal: behind the hall now; outside the
+  palisade, by the woods, would also suit a seer.
