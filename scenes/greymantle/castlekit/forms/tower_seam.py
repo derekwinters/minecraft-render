@@ -62,6 +62,6 @@ def build(c, m, p):
                 ground_door=(gx + 0.5 - (0.5 if side in ('front', 'back') else 0), 1,
                              gz + 0.5 - (0.5 if side in ('left', 'right') else 0)),
                 lane=(lx, lz), inward=(-ox, -oz), at=(fx + 0.5, top - 3, fz + 0.5),
-                accents=[('Walk-door surrounds ({A})', doors[0], 'left'),
-                         ('String course at the deck ({B})', (fx + 0.5, top + 0.5, fz), 'right'),
-                         ('Ground door, ward side', (gx + 0.5, 1, gz + 0.5), 'right')])
+                accents=[('Walk-door surrounds ({A})', doors[0], 'right'),
+                         ('String course at the deck ({B})', (fx + 0.5, top + 0.5, fz), 'left'),
+                         ('Ground door, ward side', (gx + 0.5, 1, gz + 0.5), 'left')])

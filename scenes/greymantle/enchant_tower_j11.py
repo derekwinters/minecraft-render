@@ -196,7 +196,7 @@ def iso_labels(info):
     return [lab for lab in J.iso_labels(info)
             if not lab.text.startswith('Cobblestone plinth')] + \
         [L(f'Octagon {TOWER} x {TOWER} (J: 13 x 13), chamfer {ET.CHAMFER}',
-           (X1 - 1.5, walk_y(1) + 1, Z0 + 1.5), 'right')]
+           (X1 - 1.5, walk_y(1) + 1, Z0 + 1.5), 'left')]
 
 
 def cut_labels(info):
@@ -204,19 +204,19 @@ def cut_labels(info):
     g0, g1, g2 = walk_y(0), walk_y(1), walk_y(2)
     st = ROOM_NAMES
     return [
-        L('Level 4: enchanting room (5 rows headroom)', (X0 + 1.5, EY + 3.5, ZM + 1), 'left'),
-        L('Floor: 2 thick', (X0 + 1.5, floor_y(3) + 1, ZM), 'left'),
-        L(f'{st[2]}: lectern, desk, shelves', (X0 + 2.5, g2, ZM + 1), 'left'),
-        L(f'{st[1]}: brewing stands, cauldron, nether wart', (X0 + 2.5, g1, ZM + 1), 'left'),
-        L(f'{st[0]}: rug, bed, desk', (X0 + 2.5, g0, ZM + 1), 'left'),
-        L('Ground floor: 2 thick', (X0 + 1.5, floor_y(0) + 1, ZM), 'left'),
-        L('Purple glass blocks, full height', (XM - 1.5, EY + 3, Z1), 'right'),
+        L('Level 4: enchanting room (5 rows headroom)', (X0 + 1.5, EY + 3.5, ZM + 1), 'right'),
+        L('Floor: 2 thick', (X0 + 1.5, floor_y(3) + 1, ZM), 'right'),
+        L(f'{st[2]}: lectern, desk, shelves', (X0 + 2.5, g2, ZM + 1), 'right'),
+        L(f'{st[1]}: brewing stands, cauldron, nether wart', (X0 + 2.5, g1, ZM + 1), 'right'),
+        L(f'{st[0]}: rug, bed, desk', (X0 + 2.5, g0, ZM + 1), 'right'),
+        L('Ground floor: 2 thick', (X0 + 1.5, floor_y(0) + 1, ZM), 'right'),
+        L('Purple glass blocks, full height', (XM - 1.5, EY + 3, Z1), 'left'),
         L('Enchanting table, 15 bookshelves (5 x 5 ring)', (tx + 0.5, ty + 0.8, tz + 0.5),
-          'right'),
+          'left'),
         L(f'Ladder x {LADDER[0]} z {LADDER[1]}, all floors, outside the shelf ring',
-          (LADDER[0] + 0.5, g2 + 1.5, LADDER[1] + 0.9), 'right'),
-        L('Bookshelves (back wall)', (5.5, g2 + 1.5, L3_SHELVES[0][1] + 0.5), 'right'),
-        L('Nether wart in soul sand (back wall)', (5.5, g1 + 1.3, WART[0][1] + 0.5), 'right'),
+          (LADDER[0] + 0.5, g2 + 1.5, LADDER[1] + 0.9), 'left'),
+        L('Bookshelves (back wall)', (5.5, g2 + 1.5, L3_SHELVES[0][1] + 0.5), 'left'),
+        L('Nether wart in soul sand (back wall)', (5.5, g1 + 1.3, WART[0][1] + 0.5), 'left'),
     ]
 
 

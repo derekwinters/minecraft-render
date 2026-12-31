@@ -98,401 +98,401 @@ note = "Plank floors at the plinth top, the walk and the belfry; a doorway from 
 [[labels]]
 text = "Tallest spire, tip y=53"
 at = [9.5, 53.5, 9.5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Central storey 7 x 7, turret spires to y=48"
 at = [8.5, 37, 6]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Corner turret spire: one round cone, tip y=42"
 at = [4.5, 42, 4.5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Deepslate brick eaves"
 at = [9.5, 33.5, 3]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Corner turret 3 x 3, overhangs 1"
 at = [4.5, 31, 3]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Stepped turret corbel, 3 rows"
 at = [3.5, 25.5, 3]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Quatrefoil, stairs in its corners"
 at = [9.5, 22, 6]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Pointed arch: panel set back 1, inner recess 1 more"
 at = [11.5, 24.5, 5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Corner pilaster, 2 wide"
 at = [5, 20, 4]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Twin lancets, 10 tall"
 at = [8.5, 9, 6]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Side face: corner cells solid"
 at = [6, 19, 12.5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Plinth with openings"
 at = [8.5, 1.5, 5]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Stair-pair slits, half a block in (USER)"
 at = [40.25, 13, 6]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Turret slit, 4 tall (USER)"
 at = [42.5, 32, 3]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Belfry wall: 3 lit slits, 3 tall, 1 below the eaves (USER)"
 at = [39.5, 29.5, 4]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Tower 11 wide (USER), 11 deep"
 at = [37.5, 25, 4]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Deepslate brick crenellation: a 1-row base, merlons 1 above it"
 at = [25.5, 19, 5]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Stone brick band, 1 row"
 at = [30.5, 16.5, 5]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Machicolation corbels"
 at = [21.5, 15.75, 5]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Inset arched bay, recessed 1, stepped head"
 at = [26.5, 13.5, 7]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Slit, centred in the bay"
 at = [30.5, 9.5, 7]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Pier: the unrecessed wall face"
 at = [28.5, 8, 6]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Stepped stone brick sills and pier plinths"
 at = [28.5, 3, 4]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Curtain walk and back parapet"
 at = [24.5, 17.5, 9]
-side = "left"
+side = "right"
 views = ["iso_back"]
 
 [[labels]]
 text = "Back face: same pilasters and arch"
 at = [11.5, 12, 15]
-side = "right"
+side = "left"
 views = ["iso_back"]
 
 [[labels]]
 text = "Corner turret spire"
 at = [14.5, 42, 14.5]
-side = "right"
+side = "left"
 views = ["iso_back"]
 
 [[labels]]
 text = "Tallest spire tip"
 at = [9.5, 53.5, 4]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Deepslate brick eaves"
 at = [7.5, 33.5, 4]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Corner turret base"
 at = [3, 28.5, 4]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Turret corbel foot"
 at = [3, 25.5, 4]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Plinth top"
 at = [6, 4, 4]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Deepslate brick merlons (y=18)"
 at = [23.5, 18.5, 4]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Deepslate brick parapet base (y=17)"
 at = [30.5, 17.5, 4]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Stone brick band (y=16)"
 at = [26.5, 16.5, 4]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Machicolation corbels (y=15)"
 at = [25.5, 15.75, 4]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Wall walk (surface y=17, behind the parapet)"
 at = [28.5, 17, 4]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Front face (z = 4)"
 at = [4, 10, 4]
-side = "right"
+side = "left"
 views = ["side"]
 
 [[labels]]
 text = "Corner turret, overhangs 1"
 at = [3, 30, 3]
-side = "right"
+side = "left"
 views = ["side"]
 
 [[labels]]
 text = "Deepslate brick eaves (y=33)"
 at = [3, 33.5, 9.5]
-side = "right"
+side = "left"
 views = ["side"]
 
 [[labels]]
 text = "Walk-level floor (surface y=17)"
 at = [9.5, 17, 7.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Corner pilaster"
 at = [4.5, 17, 4.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Panel and inner recess"
 at = [9.5, 17, 5.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Ladder on the pier"
 at = [7.5, 17, 9.5]
-side = "left"
+side = "right"
 views = ["plan"]
 
 [[labels]]
 text = "Doorway onto the walk"
 at = [33, 17, 7.5]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "Walk, 2 wide"
 at = [29.5, 17, 7]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "Deepslate brick parapet base (merlons above the cut)"
 at = [29.5, 18, 5.5]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "Stepped plinth at a pier foot"
 at = [28.5, 6, 4.5]
-side = "right"
+side = "left"
 views = ["plan"]
 
 [[labels]]
 text = "Belfry floor"
 at = [9.5, 28, 7.5]
-side = "left"
+side = "right"
 views = ["plan_belfry"]
 
 [[labels]]
 text = "Corner turret"
 at = [3.5, 30, 3.5]
-side = "left"
+side = "right"
 views = ["plan_belfry"]
 
 [[labels]]
 text = "Lit slit"
 at = [9.5, 30, 4.5]
-side = "left"
+side = "right"
 views = ["plan_belfry"]
 
 [[labels]]
 text = "Ladder to the roof deck"
 at = [5.5, 30, 8.5]
-side = "left"
+side = "right"
 views = ["plan_belfry"]
 
 [[labels]]
 text = "Curtain walk"
 at = [23.5, 17, 7.5]
-side = "right"
+side = "left"
 views = ["plan_belfry"]
 
 [[labels]]
 text = "Right belfry"
 at = [37.5, 28, 9.5]
-side = "right"
+side = "left"
 views = ["plan_belfry"]
 
 [[labels]]
 text = "Ground floor (surface y=4)"
 at = [7, 4, 8.5]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Walk-level floor (y=17)"
 at = [7, 17, 10.5]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Belfry floor (y=28)"
 at = [7, 28, 11.5]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Roof deck"
 at = [7, 34, 13.5]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Front wall behind the two recesses"
 at = [7, 12, 6.5]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Ladder on the pier"
 at = [7.9, 10, 9.5]
-side = "right"
+side = "left"
 views = ["section"]
 
 [[labels]]
 text = "Solid corner"
 at = [7, 12, 11.5]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Back wall behind its recesses"
 at = [7, 9, 12.5]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Central storey"
 at = [7, 36, 6.5]
-side = "left"
+side = "right"
 views = ["section"]
 
 [[labels]]
 text = "Walk-level floor"
 at = [9.5, 17, 7]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Belfry"
 at = [9.5, 28, 7]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Curtain wall, cut through the walk"
 at = [23.5, 6, 7]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Doorway onto the walk"
 at = [32.5, 17.5, 7]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Right tower interior"
 at = [38.5, 17, 11]
-side = "right"
+side = "left"
 views = ["cutaway"]

@@ -58,41 +58,41 @@ title = "section through the plots (z 7): the crops on their beds, the channels"
 [[labels]]
 text = "Berry bed: sweet berry bushes along the back"
 at = [39.5, 1.0, 12.5]
-side = "right"
+side = "left"
 views = ["iso_back", "iso_east"]
 
 [[labels]]
 text = "Service bay: composters, a chest, a barrel, a crafting table"
 at = [5.0, 1.0, 13.5]
-side = "left"
+side = "right"
 views = ["iso_back", "iso_west"]
 
 [[labels]]
 text = "Bamboo: the east plot, beside a water channel"
 at = [44.5, 8.0, 7.5]
-side = "right"
+side = "left"
 views = ["iso_back", "iso_east"]
 
 [[labels]]
 text = "Cocoa: on jungle log posts"
 at = [40.0, 3.0, 8.0]
-side = "left"
+side = "right"
 views = ["iso_east"]
 
 [[labels]]
 text = "Sugar cane: on sand beside water"
 at = [3.5, 3.0, 7.5]
-side = "left"
+side = "right"
 views = ["iso_west"]
 
 [[labels]]
 text = "Gate: oak fence gate, 2 wide, onto the walk in"
 at = [24.0, 1.0, 1.5]
-side = "right"
+side = "left"
 views = ["iso_west", "iso_gate"]
 
 [[labels]]
 text = "Lanterns: on the fence and walk posts"
 at = [13.5, 2.5, 11.5]
-side = "left"
+side = "right"
 views = ["iso_gate"]

@@ -205,547 +205,547 @@ captions = ["Ground floor (+0): Store", "Storey 1 (+6): Hall", "Storey 2 (+12): 
 [[labels]]
 text = "Ground floor, floor +0"
 at = [5.5, 0, 9.5]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Storey 1, floor +6"
 at = [5.5, 6, 9.5]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Storey 2, floor +12"
 at = [5.5, 12, 9.5]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Storey 3, floor +18"
 at = [5.5, 18, 9.5]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Garret, floor +24"
 at = [5.5, 24, 9.5]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Half-landing, floor +3 (flat turn)"
 at = [10.5, 2.5, 10.5]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Half-landing, floor +9 (flat turn)"
 at = [10.5, 8.5, 10.5]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Half-landing, floor +15 (flat turn)"
 at = [10.5, 14.5, 10.5]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Half-landing, floor +21 (flat turn)"
 at = [10.5, 20.5, 10.5]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "3 treads up to the right (inner lane)"
 at = [8.5, 13.5, 10.5]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "3 treads back to the left (back wall lane)"
 at = [8.5, 4.5, 11.5]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Floor landing: turns into the next flight"
 at = [6.5, 6, 10.5]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Top tread, flush with the garret floor"
 at = [7.5, 23.5, 11.5]
-side = "left"
+side = "right"
 views = ["cutaway"]
 
 [[labels]]
 text = "Ground floor: smooth stone on stone, 2 thick"
 at = [8.5, -1, 9]
-side = "right"
+side = "left"
 views = ["cutaway"]
 
 [[labels]]
 text = "Ground floor, floor +0"
 at = [9.5, 0, 5.5]
-side = "left"
+side = "right"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "Storey 1, floor +6"
 at = [9.5, 6, 5.5]
-side = "left"
+side = "right"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "Storey 2, floor +12"
 at = [9.5, 12, 5.5]
-side = "left"
+side = "right"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "Storey 3, floor +18"
 at = [9.5, 18, 5.5]
-side = "left"
+side = "right"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "Garret, floor +24"
 at = [6.5, 24, 10.5]
-side = "left"
+side = "right"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "Half-landing, floor +3"
 at = [10.5, 2.5, 11.5]
-side = "right"
+side = "left"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "Half-landing, floor +9"
 at = [10.5, 8.5, 11.5]
-side = "right"
+side = "left"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "Half-landing, floor +15"
 at = [10.5, 14.5, 11.5]
-side = "right"
+side = "left"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "Half-landing, floor +21"
 at = [10.5, 20.5, 11.5]
-side = "right"
+side = "left"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "3 treads up to the left, the top one set in the floor"
 at = [7.5, 11.5, 11.5]
-side = "right"
+side = "left"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "Top landing in the garret"
 at = [6.5, 24, 11.5]
-side = "right"
+side = "left"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "Ground floor: smooth stone on stone, 2 thick"
 at = [7.5, -1, 12]
-side = "right"
+side = "left"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "Opening in each floor (5 cells)"
 at = [9.5, 11, 10.5]
-side = "left"
+side = "right"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "Guard rail (spruce fence)"
 at = [9.5, 6.7, 9.5]
-side = "left"
+side = "right"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "Guard rail (stone brick wall)"
 at = [9.5, 0.7, 9.5]
-side = "left"
+side = "right"
 views = ["cutaway_stair"]
 
 [[labels]]
 text = "Ground floor, floor +0"
 at = [5.5, 0, 11.5]
-side = "right"
+side = "left"
 views = ["section_front"]
 
 [[labels]]
 text = "Storey 1, floor +6"
 at = [5.5, 5.5, 11.5]
-side = "right"
+side = "left"
 views = ["section_front"]
 
 [[labels]]
 text = "Storey 2, floor +12"
 at = [5.5, 11.5, 11.5]
-side = "right"
+side = "left"
 views = ["section_front"]
 
 [[labels]]
 text = "Storey 3, floor +18"
 at = [5.5, 17.5, 11.5]
-side = "right"
+side = "left"
 views = ["section_front"]
 
 [[labels]]
 text = "Garret, floor +24"
 at = [5.5, 23.5, 11.5]
-side = "right"
+side = "left"
 views = ["section_front"]
 
 [[labels]]
 text = "2-block floor (rows +4, +5)"
 at = [5.5, 5, 11.5]
-side = "right"
+side = "left"
 views = ["section_front"]
 
 [[labels]]
 text = "Tread up to the left (2nd of 3)"
 at = [8.5, 10.5, 11.5]
-side = "left"
+side = "right"
 views = ["section_front"]
 
 [[labels]]
 text = "Top tread (3rd of 3), set in the floor flush with it"
 at = [7.5, 17.5, 11.5]
-side = "left"
+side = "right"
 views = ["section_front"]
 
 [[labels]]
 text = "First tread back to the left, off the half-landing"
 at = [9.5, 9.5, 11.5]
-side = "left"
+side = "right"
 views = ["section_front"]
 
 [[labels]]
 text = "Half-landing block (flat turn)"
 at = [10.5, 14.5, 11.5]
-side = "left"
+side = "right"
 views = ["section_front"]
 
 [[labels]]
 text = "Floor landing (flat turn)"
 at = [6.5, 5.5, 11.5]
-side = "left"
+side = "right"
 views = ["section_front"]
 
 [[labels]]
 text = "Opening in the floor"
 at = [10.5, 17, 11.5]
-side = "left"
+side = "right"
 views = ["section_front"]
 
 [[labels]]
 text = "Garret floor = top 2 wall rows"
 at = [5.5, 23, 11.5]
-side = "right"
+side = "left"
 views = ["section_front"]
 
 [[labels]]
 text = "Ground floor: smooth stone on stone, 2 thick (rows -2, -1)"
 at = [8.5, -1, 11.5]
-side = "left"
+side = "right"
 views = ["section_front"]
 
 [[labels]]
 text = "Ground floor, floor +0"
 at = [9, 0, 5.5]
-side = "right"
+side = "left"
 views = ["section_side"]
 
 [[labels]]
 text = "Storey 1, floor +6"
 at = [9, 5.5, 5.5]
-side = "right"
+side = "left"
 views = ["section_side"]
 
 [[labels]]
 text = "Storey 2, floor +12"
 at = [9, 11.5, 5.5]
-side = "right"
+side = "left"
 views = ["section_side"]
 
 [[labels]]
 text = "Storey 3, floor +18"
 at = [9, 17.5, 5.5]
-side = "right"
+side = "left"
 views = ["section_side"]
 
 [[labels]]
 text = "Garret, floor +24"
 at = [9, 23.5, 5.5]
-side = "right"
+side = "left"
 views = ["section_side"]
 
 [[labels]]
 text = "Last tread up to the right (inner lane)"
 at = [9, 8.5, 10.5]
-side = "left"
+side = "right"
 views = ["section_side"]
 
 [[labels]]
 text = "First tread back to the left (back wall lane)"
 at = [9, 15.5, 11.5]
-side = "left"
+side = "right"
 views = ["section_side"]
 
 [[labels]]
 text = "Half-landing beyond (flat turn, level with the last tread up)"
 at = [10.5, 2.5, 11.5]
-side = "left"
+side = "right"
 views = ["section_side"]
 
 [[labels]]
 text = "Guard rail"
 at = [9.5, 12.7, 9.5]
-side = "right"
+side = "left"
 views = ["section_side"]
 
 [[labels]]
 text = "Stair up to the right (3 treads)"
 at = [7.5, 1, 10.5]
-side = "left"
+side = "right"
 views = ["plan_0_groundfloor"]
 
 [[labels]]
 text = "Half-landing at +3 (flat turn)"
 at = [10.5, 3, 10.5]
-side = "right"
+side = "left"
 views = ["plan_0_groundfloor"]
 
 [[labels]]
 text = "Floor landing (3 cells, the turn is flat)"
 at = [7.5, 0, 11.5]
-side = "left"
+side = "right"
 views = ["plan_0_groundfloor"]
 
 [[labels]]
 text = "Guard rail (stone brick wall)"
 at = [10.5, 1, 9.5]
-side = "right"
+side = "left"
 views = ["plan_0_groundfloor"]
 
 [[labels]]
 text = "Front door"
 at = [7.5, 1, 3.5]
-side = "left"
+side = "right"
 views = ["plan_0_groundfloor"]
 
 [[labels]]
 text = "Ground floor: smooth stone on stone, 2 thick"
 at = [7.5, 0, 7.5]
-side = "left"
+side = "right"
 views = ["plan_0_groundfloor"]
 
 [[labels]]
 text = "Stair up to the right (3 treads)"
 at = [7.5, 7, 10.5]
-side = "left"
+side = "right"
 views = ["plan_1_storey1"]
 
 [[labels]]
 text = "Half-landing at +9 (flat turn)"
 at = [10.5, 9, 10.5]
-side = "right"
+side = "left"
 views = ["plan_1_storey1"]
 
 [[labels]]
 text = "Opening in the floor, stair down"
 at = [9.5, 4, 11.5]
-side = "right"
+side = "left"
 views = ["plan_1_storey1"]
 
 [[labels]]
 text = "Top tread of the flight up, flush with the floor"
 at = [7.5, 6, 11.5]
-side = "right"
+side = "left"
 views = ["plan_1_storey1"]
 
 [[labels]]
 text = "Floor landing (2 cells, the turn is flat)"
 at = [6.5, 6, 11.5]
-side = "left"
+side = "right"
 views = ["plan_1_storey1"]
 
 [[labels]]
 text = "Guard rail (spruce fence)"
 at = [10.5, 7, 9.5]
-side = "right"
+side = "left"
 views = ["plan_1_storey1"]
 
 [[labels]]
 text = "Stair up to the right (3 treads)"
 at = [7.5, 13, 10.5]
-side = "left"
+side = "right"
 views = ["plan_2_storey2"]
 
 [[labels]]
 text = "Half-landing at +15 (flat turn)"
 at = [10.5, 15, 10.5]
-side = "right"
+side = "left"
 views = ["plan_2_storey2"]
 
 [[labels]]
 text = "Opening in the floor, stair down"
 at = [9.5, 10, 11.5]
-side = "right"
+side = "left"
 views = ["plan_2_storey2"]
 
 [[labels]]
 text = "Top tread of the flight up, flush with the floor"
 at = [7.5, 12, 11.5]
-side = "right"
+side = "left"
 views = ["plan_2_storey2"]
 
 [[labels]]
 text = "Floor landing (2 cells, the turn is flat)"
 at = [6.5, 12, 11.5]
-side = "left"
+side = "right"
 views = ["plan_2_storey2"]
 
 [[labels]]
 text = "Guard rail (spruce fence)"
 at = [10.5, 13, 9.5]
-side = "right"
+side = "left"
 views = ["plan_2_storey2"]
 
 [[labels]]
 text = "Stair up to the right (3 treads)"
 at = [7.5, 19, 10.5]
-side = "left"
+side = "right"
 views = ["plan_3_storey3"]
 
 [[labels]]
 text = "Half-landing at +21 (flat turn)"
 at = [10.5, 21, 10.5]
-side = "right"
+side = "left"
 views = ["plan_3_storey3"]
 
 [[labels]]
 text = "Opening in the floor, stair down"
 at = [9.5, 16, 11.5]
-side = "right"
+side = "left"
 views = ["plan_3_storey3"]
 
 [[labels]]
 text = "Top tread of the flight up, flush with the floor"
 at = [7.5, 18, 11.5]
-side = "right"
+side = "left"
 views = ["plan_3_storey3"]
 
 [[labels]]
 text = "Floor landing (2 cells, the turn is flat)"
 at = [6.5, 18, 11.5]
-side = "left"
+side = "right"
 views = ["plan_3_storey3"]
 
 [[labels]]
 text = "Guard rail (spruce fence)"
 at = [10.5, 19, 9.5]
-side = "right"
+side = "left"
 views = ["plan_3_storey3"]
 
 [[labels]]
 text = "Opening in the floor, stair down"
 at = [9.5, 22, 10.5]
-side = "right"
+side = "left"
 views = ["plan_4_garret"]
 
 [[labels]]
 text = "Top tread of the flight up, flush with the floor"
 at = [7.5, 24, 11.5]
-side = "right"
+side = "left"
 views = ["plan_4_garret"]
 
 [[labels]]
 text = "Garret landing (1 cell)"
 at = [6.5, 24, 11.5]
-side = "left"
+side = "right"
 views = ["plan_4_garret"]
 
 [[labels]]
 text = "Guard rail (spruce fence)"
 at = [10.5, 25, 9.5]
-side = "right"
+side = "left"
 views = ["plan_4_garret"]
 
 [[labels]]
 text = "Chimney stack"
 at = [10.5, 25, 7.5]
-side = "right"
+side = "left"
 views = ["plan_4_garret"]
 
 [[labels]]
 text = "Ground floor (+0): Store"
 at = [5, 0, 4]
-side = "right"
+side = "left"
 views = ["rooms_cutaway"]
 
 [[labels]]
 text = "Storey 1 (+6): Hall"
 at = [5, 6, 4]
-side = "right"
+side = "left"
 views = ["rooms_cutaway"]
 
 [[labels]]
 text = "Storey 2 (+12): Main bedroom"
 at = [5, 12, 4]
-side = "right"
+side = "left"
 views = ["rooms_cutaway"]
 
 [[labels]]
 text = "Storey 3 (+18): Personal storage / wardrobe"
 at = [5, 18, 4]
-side = "right"
+side = "left"
 views = ["rooms_cutaway"]
 
 [[labels]]
 text = "Garret (+24): Bunks"
 at = [5, 24, 4]
-side = "right"
+side = "left"
 views = ["rooms_cutaway"]
 
 [[labels]]
 text = "Cask rack: barrels on their side, 2 high"
 at = [10.5, 1.5, 5]
-side = "left"
+side = "right"
 views = ["rooms_cutaway"]
 
 [[labels]]
 text = "Fireplace: 2 campfires under a stone-brick hood"
 at = [10.5, 6.5, 8]
-side = "left"
+side = "right"
 views = ["rooms_cutaway"]
 
 [[labels]]
 text = "Red bed (sleeping sets the respawn point)"
 at = [6, 12.5, 7.5]
-side = "left"
+side = "right"
 views = ["rooms_cutaway"]
 
 [[labels]]
 text = "Double chest, 2 high (moved to the front wall), labels"
 at = [8, 19.5, 4.5]
-side = "left"
+side = "right"
 views = ["rooms_cutaway"]
 
 [[labels]]
 text = "Bunks, heads to the left eave (3 beds)"
 at = [6, 24.5, 6.5]
-side = "left"
+side = "right"
 views = ["rooms_cutaway"]
 
 [[labels]]
@@ -859,7 +859,7 @@ views = ["room_2_storey2"]
 [[labels]]
 text = "Rug (red carpet)"
 at = [8, 12.5, 7.5]
-side = "right"
+side = "left"
 views = ["room_2_storey2"]
 
 [[labels]]
@@ -871,7 +871,7 @@ views = ["room_2_storey2"]
 [[labels]]
 text = "Chair"
 at = [8.5, 12.5, 5.5]
-side = "right"
+side = "left"
 views = ["room_2_storey2"]
 
 [[labels]]
@@ -913,7 +913,7 @@ views = ["room_3_storey3"]
 [[labels]]
 text = "Double chest, 2 high (moved to the front wall), labels"
 at = [8, 19.5, 4.5]
-side = "right"
+side = "left"
 views = ["room_3_storey3"]
 
 [[labels]]
@@ -1093,7 +1093,7 @@ views = ["rooms_plan_2_storey2"]
 [[labels]]
 text = "Rug (red carpet)"
 at = [8, 12.5, 7.5]
-side = "right"
+side = "left"
 views = ["rooms_plan_2_storey2"]
 
 [[labels]]
@@ -1105,7 +1105,7 @@ views = ["rooms_plan_2_storey2"]
 [[labels]]
 text = "Chair"
 at = [8.5, 12.5, 5.5]
-side = "right"
+side = "left"
 views = ["rooms_plan_2_storey2"]
 
 [[labels]]
@@ -1147,7 +1147,7 @@ views = ["rooms_plan_3_storey3"]
 [[labels]]
 text = "Double chest, 2 high (moved to the front wall), labels"
 at = [8, 19.5, 4.5]
-side = "right"
+side = "left"
 views = ["rooms_plan_3_storey3"]
 
 [[labels]]

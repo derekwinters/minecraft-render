@@ -124,18 +124,18 @@ def gatehouse(report, closeups):
           f"{TITLES['gatehouse']}: cutaways, front wall, one side wall and the flanking "
           'towers removed', f'{OUT}_gatehouse_cut.png')
     box = (0, 16, -3, 6)
-    ground = [("Worker's room (gatekeeper): bed", pt(2, g, 3.5), 'left'),
-              ('Chest', pt(4, g, 4), 'left'), ('Barrel + candle', pt(3, g + 1, 4), 'left'),
-              ('Crafting table', pt(2, g, 0), 'left'), ('Door to the passage', pt(5, g, 2), 'left'),
-              ('Gate passage', pt(7, g - 1, 2), 'left'),
-              ('Winch drum + chain', pt(10, g + 1, 0), 'right'), ('Lever', pt(10, g + 1, 1), 'right'),
-              ('Weapon chests', pt(12, g, 0.5), 'right'), ('Stool', pt(12, g, 2), 'right'),
-              ('Armour stand', pt(12, g + 1, 3), 'right'), ('Ladder up (hatch)', pt(11, g, 4), 'right')]
-    upper = [('Armory (function rooms)', pt(5, F, 2), 'left'),
-             ('Weapon rack (item frames)', pt(2, F + 1, 3.5), 'left'),
-             ('Wall-walk door', pt(1, F, 1.5), 'left'),
-             ('Hatch: ladder from the guardroom', pt(11, F - 1, 4), 'right'),
-             ('Wall-walk door ', pt(13, F, 1.5), 'right')]
+    ground = [("Worker's room (gatekeeper): bed", pt(2, g, 3.5), 'right'),
+              ('Chest', pt(4, g, 4), 'right'), ('Barrel + candle', pt(3, g + 1, 4), 'right'),
+              ('Crafting table', pt(2, g, 0), 'right'), ('Door to the passage', pt(5, g, 2), 'right'),
+              ('Gate passage', pt(7, g - 1, 2), 'right'),
+              ('Winch drum + chain', pt(10, g + 1, 0), 'left'), ('Lever', pt(10, g + 1, 1), 'left'),
+              ('Weapon chests', pt(12, g, 0.5), 'left'), ('Stool', pt(12, g, 2), 'left'),
+              ('Armour stand', pt(12, g + 1, 3), 'left'), ('Ladder up (hatch)', pt(11, g, 4), 'left')]
+    upper = [('Armory (function rooms)', pt(5, F, 2), 'right'),
+             ('Weapon rack (item frames)', pt(2, F + 1, 3.5), 'right'),
+             ('Wall-walk door', pt(1, F, 1.5), 'right'),
+             ('Hatch: ladder from the guardroom', pt(11, F - 1, 4), 'left'),
+             ('Wall-walk door ', pt(13, F, 1.5), 'left')]
     p1 = plan(w, info, 'gatehouse_plan_ground', g, box, ground,
               'Gatehouse ground floor: guard rooms either side of the gate passage')
     p2 = plan(w, info, 'gatehouse_plan_upper', F, box, upper,
@@ -154,24 +154,24 @@ def great_hall(report, closeups):
         f"{TITLES['great_hall']}: cutaway, front wall and door gable removed",
         yaw=HALL_YAW)
     box = (0, 14, 0, 9)
-    ground = [('Door (west gable)', pt(1, g, 4.5), 'left'),
-              ('Screens passage', pt(3, g - 1, 4.5), 'left'),
-              ('Buttery: cask rack + chest', pt(2.5, g + 1, 2.5), 'left'),
-              ('Pantry: barrels + chest', pt(3, g + 1, 6.5), 'left'),
-              ('Ladder up to the gallery', pt(2, g, 7), 'left'),
-              ('Screen', pt(4, g + 2, 7), 'left'),
-              ('Long tables + benches', pt(7.5, g, 3), 'right'),
-              ('Fireplace under the x 5 stack', pt(5, g, 7.3), 'right'),
-              ('Fireplace under the x 10 stack', pt(10, g, 6.8), 'right'),
-              ('High table on the dais', pt(11, g + 1, 4.5), 'right'),
-              ('Dais (1 block)', pt(12, g, 2), 'right')]
-    gallery = [("Worker's room: bed", pt(2, F, 3.5), 'left'),
-               ('Crafting table', pt(2, F, 2), 'left'), ('Chest', pt(2, F, 5), 'left'),
-               ('Barrel + candle', pt(2, F + 1, 6), 'left'),
-               ('Ladder hatch', pt(2, F - 1, 7), 'left'),
-               ("Minstrels' gallery rail", pt(4, F, 6), 'right'),
-               ('Hall below (open to the roof)', pt(8, g, 4.5), 'right'),
-               ('Chandeliers', pt(9, top - 3, 3), 'right')]
+    ground = [('Door (west gable)', pt(1, g, 4.5), 'right'),
+              ('Screens passage', pt(3, g - 1, 4.5), 'right'),
+              ('Buttery: cask rack + chest', pt(2.5, g + 1, 2.5), 'right'),
+              ('Pantry: barrels + chest', pt(3, g + 1, 6.5), 'right'),
+              ('Ladder up to the gallery', pt(2, g, 7), 'right'),
+              ('Screen', pt(4, g + 2, 7), 'right'),
+              ('Long tables + benches', pt(7.5, g, 3), 'left'),
+              ('Fireplace under the x 5 stack', pt(5, g, 7.3), 'left'),
+              ('Fireplace under the x 10 stack', pt(10, g, 6.8), 'left'),
+              ('High table on the dais', pt(11, g + 1, 4.5), 'left'),
+              ('Dais (1 block)', pt(12, g, 2), 'left')]
+    gallery = [("Worker's room: bed", pt(2, F, 3.5), 'right'),
+               ('Crafting table', pt(2, F, 2), 'right'), ('Chest', pt(2, F, 5), 'right'),
+               ('Barrel + candle', pt(2, F + 1, 6), 'right'),
+               ('Ladder hatch', pt(2, F - 1, 7), 'right'),
+               ("Minstrels' gallery rail", pt(4, F, 6), 'left'),
+               ('Hall below (open to the roof)', pt(8, g, 4.5), 'left'),
+               ('Chandeliers', pt(9, top - 3, 3), 'left')]
     p1 = plan(w, info, 'great_hall_plan_ground', g, box, ground,
               'Great hall ground floor (cut at floor +2)')
     p2 = plan(w, info, 'great_hall_plan_gallery', F, box, gallery,
@@ -180,18 +180,18 @@ def great_hall(report, closeups):
     sheet([(p1, 'Ground floor (walk g)'), (p2, f'Gallery (walk g+{F - G}) over the hall')],
           'Great hall plans (front at the bottom)', f'{OUT}_great_hall_plan.png')
     # section across the end bay (cut at x 2, the gable removed), looking east
-    sec = [("Worker's room: bed", pt(2, F + .5, 3.5), 'right'),
-           ('Chest', pt(2, F + .5, 5), 'left'),
-           ('Barrel + candle', pt(2, F + 1.2, 6), 'left'),
-           ("Minstrels' gallery rail (x 4)", pt(4, F + .7, 7), 'left'),
-           (f'2-block gallery slab (g+{F - 2 - G}, g+{F - 1 - G})', pt(2, F - 1.5, 5.5), 'left'),
-           ('Ladder hatch: the only opening in the slab', pt(2, F - 1, 7), 'left'),
-           ('Ladder against the gable', pt(2, g + 2.5, 7), 'right'),
-           ('Screens passage (door at z 4..5)', pt(2, g + .5, 4.5), 'right'),
-           ('Buttery: cask rack', pt(2, g + 1.5, 2), 'right'),
-           ('Pantry chest + barrels', pt(3, g + .5, 6), 'right'),
-           ('Hall beyond: chandeliers', pt(6, top - 2.6, 3), 'right'),
-           ('Crafting table', pt(2, F + .5, 2), 'right')]
+    sec = [("Worker's room: bed", pt(2, F + .5, 3.5), 'left'),
+           ('Chest', pt(2, F + .5, 5), 'right'),
+           ('Barrel + candle', pt(2, F + 1.2, 6), 'right'),
+           ("Minstrels' gallery rail (x 4)", pt(4, F + .7, 7), 'right'),
+           (f'2-block gallery slab (g+{F - 2 - G}, g+{F - 1 - G})', pt(2, F - 1.5, 5.5), 'right'),
+           ('Ladder hatch: the only opening in the slab', pt(2, F - 1, 7), 'right'),
+           ('Ladder against the gable', pt(2, g + 2.5, 7), 'left'),
+           ('Screens passage (door at z 4..5)', pt(2, g + .5, 4.5), 'left'),
+           ('Buttery: cask rack', pt(2, g + 1.5, 2), 'left'),
+           ('Pantry chest + barrels', pt(3, g + .5, 6), 'left'),
+           ('Hall beyond: chandeliers', pt(6, top - 2.6, 3), 'left'),
+           ('Crafting table', pt(2, F + .5, 2), 'left')]
     render(w, ortho('left'), f'{OUT}_great_hall_section.png', clip={'x': (2, None)},
            ruler=True, grid=True, labels=labels(sec), style=STYLE, min_long_side=2000,
            ruler_vfmt=lambda y: f'{y - G:+d}', ruler_vtitle='height above the hall floor',
@@ -210,13 +210,13 @@ def towers(report, closeups):
         '(with the walk doors) and the curtains removed', cam='back-right')
     pt, F = ci['pt'], ci['F']
     cb = (x0 - 1, x1 + 3, z0 - 1, z1 + 3)
-    cg = [('Barrels (store)', pt(-2, G + 1, -1.5), 'left'), ('Chests', pt(-2, G, 1.5), 'left'),
-          ('Hay', pt(0, G, -2), 'right'), ('Ladder foot', pt(2, G, -2), 'right'),
-          ('Ground door (kit, inner corner)', pt(3, G, 3), 'right')]
-    cu = [("Worker's bunk: bed", pt(-1.5, F, -2), 'left'), ('Chest', pt(-2, F, 0), 'left'),
-          ('Barrel + candle', pt(-2, F + 1, 1), 'left'),
-          ('Crafting table', pt(0, F, -2), 'right'), ('Ladder to the deck', pt(2, F, -2), 'right'),
-          ('Walk doors (curtain)', pt(2, F, 2), 'right')]
+    cg = [('Barrels (store)', pt(-2, G + 1, -1.5), 'right'), ('Chests', pt(-2, G, 1.5), 'right'),
+          ('Hay', pt(0, G, -2), 'left'), ('Ladder foot', pt(2, G, -2), 'left'),
+          ('Ground door (kit, inner corner)', pt(3, G, 3), 'left')]
+    cu = [("Worker's bunk: bed", pt(-1.5, F, -2), 'right'), ('Chest', pt(-2, F, 0), 'right'),
+          ('Barrel + candle', pt(-2, F + 1, 1), 'right'),
+          ('Crafting table', pt(0, F, -2), 'left'), ('Ladder to the deck', pt(2, F, -2), 'left'),
+          ('Walk doors (curtain)', pt(2, F, 2), 'left')]
     p1 = plan(w, ci, 'corner_tower_plan_ground', G, cb, cg, 'Corner tower ground: store')
     p2 = plan(w, ci, 'corner_tower_plan_1', F, cb, cu,
               f"Corner tower storey 1 (+{F - G}): worker's bunk")
@@ -230,12 +230,12 @@ def towers(report, closeups):
         'the right side wall removed', cam='back-right')
     pt, F = ii['pt'], ii['F']
     ib = (x0 - 2, x1 + 2, z0 - 1, z1 + 2)
-    ig = [('Barrels', pt(15, G + 1, -2), 'left'), ('Chest', pt(15, G, -1), 'left'),
-          ('Hay', pt(15, G, 0), 'left'), ('Ladder foot', pt(17, G, -2), 'right'),
-          ('Ground door (ward side)', pt(16, G, 2), 'right')]
-    iu = [("Worker's bunk: bed", pt(15, F, -1.5), 'left'), ('Barrel + candle', pt(15, F + 1, 0), 'left'),
-          ('Chest', pt(16, F, -2), 'right'), ('Ladder to the deck', pt(17, F, -2), 'right'),
-          ('Walk doors both sides', pt(18, F, 1.5), 'right')]
+    ig = [('Barrels', pt(15, G + 1, -2), 'right'), ('Chest', pt(15, G, -1), 'right'),
+          ('Hay', pt(15, G, 0), 'right'), ('Ladder foot', pt(17, G, -2), 'left'),
+          ('Ground door (ward side)', pt(16, G, 2), 'left')]
+    iu = [("Worker's bunk: bed", pt(15, F, -1.5), 'right'), ('Barrel + candle', pt(15, F + 1, 0), 'right'),
+          ('Chest', pt(16, F, -2), 'left'), ('Ladder to the deck', pt(17, F, -2), 'left'),
+          ('Walk doors both sides', pt(18, F, 1.5), 'left')]
     p3 = plan(w, ii, 'interval_tower_plan_ground', G, ib, ig, 'Interval tower ground: store')
     p4 = plan(w, ii, 'interval_tower_plan_1', F, ib, iu,
               f"Interval tower storey 1 (+{F - G}): worker's bunk")
@@ -250,8 +250,8 @@ def towers(report, closeups):
 def chapel(report, closeups):
     w, info = build('chapel')
     pt, g, F, fb = info['pt'], G, info['F'], info['bell_floor']
-    nave_l = [lb for lb in info['labels'] if lb[2] == 'left']
-    tower_l = [lb for lb in info['labels'] if lb[2] == 'right']
+    nave_l = [lb for lb in info['labels'] if lb[2] == 'right']   # the nave's labels stand in the right column
+    tower_l = [lb for lb in info['labels'] if lb[2] == 'left']
     cut(w, info, 'chapel_cut_nave', {'x': (2, 7), 'z': (4, None), 'y': (None, g + 8)}, nave_l,
         'Nave from the front-left (front gable, west wall and roof removed)', scale=CH_SCALE)
     cut(w, info, 'chapel_cut_tower', {'x': (7, 13), 'z': (3, None)}, tower_l,
@@ -262,21 +262,21 @@ def chapel(report, closeups):
                f"{TITLES['chapel']}: cutaways", f'{OUT}_chapel_cut.png')
     nb = (0, 15, 0, 15)
     tb = (7, 15, 0, 8)
-    ground = [('Door (front gable)', pt(4, g, 3), 'left'), ('Centre aisle', pt(4, g - 1, 7), 'left'),
-              ('Pews (spruce stairs)', pt(2.5, g, 8), 'left'),
-              ('Altar step', pt(2, g, 12.5), 'left'), ('Altar + candles', pt(4, g + 1, 13), 'left'),
-              ('Lectern', pt(5, g + 1, 12), 'right'),
-              ('Door nave -> tower', pt(7.5, g, 4), 'right'),
-              ('Vestry: chest', pt(13, g, 3), 'right'), ('Barrel', pt(13, g, 5), 'right'),
-              ('Vestment stand + bench', pt(11.5, g + 1, 6), 'right'),
-              ('Ladder foot', pt(10, g, 6), 'right')]
-    cell = [("Worker's cell: bed", pt(9, F, 3.5), 'left'), ('Chest', pt(9, F, 5), 'left'),
-            ('Ladder (on up)', pt(10, F, 6), 'left'),
-            ('Crafting table', pt(13, F, 3), 'right'), ('Barrel + candle', pt(12, F + 1, 6), 'right'),
-            ('Window', pt(11, F + 1, 1), 'right')]
-    bell = [('Bell (hangs from the deck slab)', pt(11, fb + 1, 4), 'left'),
-            ('Ladder arrives', pt(10, fb - 1, 6), 'left'),
-            ('Bell-stage openings', pt(14, fb + 1, 4), 'right')]
+    ground = [('Door (front gable)', pt(4, g, 3), 'right'), ('Centre aisle', pt(4, g - 1, 7), 'right'),
+              ('Pews (spruce stairs)', pt(2.5, g, 8), 'right'),
+              ('Altar step', pt(2, g, 12.5), 'right'), ('Altar + candles', pt(4, g + 1, 13), 'right'),
+              ('Lectern', pt(5, g + 1, 12), 'left'),
+              ('Door nave -> tower', pt(7.5, g, 4), 'left'),
+              ('Vestry: chest', pt(13, g, 3), 'left'), ('Barrel', pt(13, g, 5), 'left'),
+              ('Vestment stand + bench', pt(11.5, g + 1, 6), 'left'),
+              ('Ladder foot', pt(10, g, 6), 'left')]
+    cell = [("Worker's cell: bed", pt(9, F, 3.5), 'right'), ('Chest', pt(9, F, 5), 'right'),
+            ('Ladder (on up)', pt(10, F, 6), 'right'),
+            ('Crafting table', pt(13, F, 3), 'left'), ('Barrel + candle', pt(12, F + 1, 6), 'left'),
+            ('Window', pt(11, F + 1, 1), 'left')]
+    bell = [('Bell (hangs from the deck slab)', pt(11, fb + 1, 4), 'right'),
+            ('Ladder arrives', pt(10, fb - 1, 6), 'right'),
+            ('Bell-stage openings', pt(14, fb + 1, 4), 'left')]
     p1 = plan(w, info, 'chapel_plan_ground', g, nb, ground, 'Chapel ground: nave and vestry')
     p2 = plan(w, info, 'chapel_plan_cell', F, tb, cell, f"Bell tower +{F - G}: priest's / worker's cell")
     p3 = plan(w, info, 'chapel_plan_bell', fb, tb, bell, f'Bell tower +{fb - G}: bell stage',

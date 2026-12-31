@@ -48,7 +48,8 @@ plan lists each building by chunk id, ward by ward. The iso keeps ordinary L() l
 
 View: as ward_plan_top.py, NORTH (the gate) at the BOTTOM, EAST on the LEFT (a true top
 view turned 180 degrees). A block at world (X, Z) goes on library x = X_HI - X,
-z = Z - Z_LO.
+z = Z - Z_LO: x runs west, the world's frame mirrored, so both views are drawn with a
+mirrored camera (blockrender.mirrored) and show the world as built.
 
 Sources: ward 1's grid, ring, towers and gatehouse come from the ward file (USER) via
 ward_map.Geo (tower footprints from the building forms, CODE). Every other plot box, wall,
@@ -60,7 +61,7 @@ import sys
 
 from PIL import Image, ImageDraw
 
-from blockrender import World, render, ortho, iso, L, Style
+from blockrender import World, render, ortho, iso, mirrored, L, Style
 from blockrender.render import font, INK
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -492,7 +493,7 @@ def site_plan(v, rows, geo):
     marks = {}       # filled by the overlay: pad colours, sampled from the drawing
     os.makedirs('out', exist_ok=True)
     out = v['out']
-    render(w, ortho('top'), out, title=v['title'],
+    render(w, mirrored(ortho('top')), out, title=v['title'],
            ruler=True, grid=False,
            ruler_hmap=lambda q: X_HI - q, ruler_htitle='world X',
            ruler_vmap=lambda q: Z_LO + q, ruler_vtitle='world Z',
@@ -533,7 +534,7 @@ def main(argv=None):
     def pt(X, y, Z):
         return (X_HI - X + 0.5, y, Z - Z_LO + 0.5)
     labs = [L(t, pt(*p), side=s) for t, p, s in iso_labels(towers)]
-    render(wi, iso('front-right'), 'out/wards_site_plan_iso.png',
+    render(wi, mirrored(iso('front-right')), 'out/wards_site_plan_iso.png',
            title='Järngård wards 1 to 4 (proposal): pads and walls from outside the gate',
            note='Low detail: plot pads coloured as in the site plan, walls and towers as blocks. '
                 'Seen from the north-west, outside ward 1\'s gate.\n' + world,

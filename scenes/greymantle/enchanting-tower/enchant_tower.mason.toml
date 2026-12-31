@@ -73,288 +73,288 @@ captions = ["Level 1: entrance, floor +0", "Level 2: workroom, floor +6", "Level
 [[labels]]
 text = "Finial: polished diorite, an amethyst block and its cluster"
 at = [7.5, 33.5, 8.5]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Enchanting room: polished diorite posts and purple glass, level 3"
 at = [9, 14.5, 3]
-side = "right"
+side = "left"
 views = ["iso"]
 
 [[labels]]
 text = "Spire: deepslate tiles, the bell chamber inside"
 at = [7.5, 27, 7]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Level 2: the workroom, for potions and writing"
 at = [2.5, 8, 7]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "String courses: polished diorite at each floor"
 at = [2.5, 5.5, 6]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Door: diorite jambs, a chiseled head, lantern posts"
 at = [7.5, 1, 2]
-side = "left"
+side = "right"
 views = ["iso"]
 
 [[labels]]
 text = "Finial: its tip at row 35 over the walking level"
 at = [7.5, 34.5, 3]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Spire: five stages under the finial"
 at = [7.5, 24, 6]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Level 3: the enchanting room, purple glass between diorite posts"
 at = [9.5, 14, 3]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Level 2: the workroom"
 at = [7.5, 7.5, 3]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Level 1: the entrance and the worker's room"
 at = [7.5, 1, 2]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Level 1: entrance, floor +0"
 at = [11.5, 0.5, 10.5]
-side = "right"
+side = "left"
 views = ["stair_cut"]
 
 [[labels]]
 text = "Level 2: workroom, floor +6"
 at = [11.5, 6.5, 10.5]
-side = "right"
+side = "left"
 views = ["stair_cut"]
 
 [[labels]]
 text = "Level 3: enchanting room, floor +12"
 at = [11.5, 12.5, 10.5]
-side = "right"
+side = "left"
 views = ["stair_cut"]
 
 [[labels]]
 text = "Enchanting table: fifteen bookshelves, the air round it kept"
 at = [7.5, 12.8, 8.5]
-side = "right"
+side = "left"
 views = ["stair_cut"]
 
 [[labels]]
 text = "Stair: up the east wall, three treads"
 at = [11.5, 1.7, 8.5]
-side = "right"
+side = "left"
 views = ["stair_cut"]
 
 [[labels]]
 text = "Stair: up the north wall, over the door, three treads"
 at = [7.5, 4.7, 4.5]
-side = "left"
+side = "right"
 views = ["stair_cut"]
 
 [[labels]]
 text = "Landing: across the chamfer at +3, flat"
 at = [10.5, 2.7, 5.5]
-side = "left"
+side = "right"
 views = ["stair_cut"]
 
 [[labels]]
 text = "Stair: up the west wall, three treads"
 at = [3.5, 7.7, 8.5]
-side = "left"
+side = "right"
 views = ["stair_cut"]
 
 [[labels]]
 text = "Stair: up the south wall, three treads"
 at = [7.5, 10.7, 12.5]
-side = "left"
+side = "right"
 views = ["stair_cut"]
 
 [[labels]]
 text = "Landing: across the chamfer at +9, flat"
 at = [4.5, 8.7, 11.5]
-side = "right"
+side = "left"
 views = ["stair_cut"]
 
 [[labels]]
 text = "Level 2 landing: across the chamfer"
 at = [4.5, 6, 5.5]
-side = "left"
+side = "right"
 views = ["stair_cut"]
 
 [[labels]]
 text = "Door: four rows clear under the flight"
 at = [7.5, 1, 4.5]
-side = "left"
+side = "right"
 views = ["stair_cut"]
 
 [[labels]]
 text = "Arrival: in the enchanting room"
 at = [9.5, 12, 12.5]
-side = "right"
+side = "left"
 views = ["stair_cut"]
 
 [[labels]]
 text = "Stair up: to level 2, six treads"
 at = [11.5, 1.5, 9.5]
-side = "right"
+side = "left"
 views = ["level_1"]
 
 [[labels]]
 text = "Half-landing: at +3, a flat turn"
 at = [10.5, 3.5, 5.5]
-side = "right"
+side = "left"
 views = ["level_1"]
 
 [[labels]]
 text = "Floor landing: six cells"
 at = [10.5, 0, 11.5]
-side = "right"
+side = "left"
 views = ["level_1"]
 
 [[labels]]
 text = "Guard rail: stone brick wall"
 at = [10.5, 1, 7.5]
-side = "right"
+side = "left"
 views = ["level_1"]
 
 [[labels]]
 text = "Front door: north"
 at = [7.5, 1, 3.5]
-side = "left"
+side = "right"
 views = ["level_1"]
 
 [[labels]]
 text = "Worker's corner: bed, barrel and chest"
 at = [3.5, 1, 8.5]
-side = "left"
+side = "right"
 views = ["level_1"]
 
 [[labels]]
 text = "Desk: chair and crafting table"
 at = [6.5, 1, 12.5]
-side = "left"
+side = "right"
 views = ["level_1"]
 
 [[labels]]
 text = "Stair up: to level 3, six treads"
 at = [3.5, 7.5, 7.5]
-side = "left"
+side = "right"
 views = ["level_2"]
 
 [[labels]]
 text = "Half-landing: at +9, a flat turn"
 at = [4.5, 9.5, 11.5]
-side = "left"
+side = "right"
 views = ["level_2"]
 
 [[labels]]
 text = "Floor landing: five cells"
 at = [4.5, 6, 5.5]
-side = "left"
+side = "right"
 views = ["level_2"]
 
 [[labels]]
 text = "Opening in the floor: the stair down"
 at = [10.5, 4, 5.5]
-side = "right"
+side = "left"
 views = ["level_2"]
 
 [[labels]]
 text = "Top tread: flush with the floor"
 at = [6.5, 6, 4.5]
-side = "left"
+side = "right"
 views = ["level_2"]
 
 [[labels]]
 text = "Guard rail: spruce fence"
 at = [7.5, 7, 5.5]
-side = "right"
+side = "left"
 views = ["level_2"]
 
 [[labels]]
 text = "Brewing counter: brewing stands and cauldron"
 at = [11.5, 7, 9.5]
-side = "right"
+side = "left"
 views = ["level_2"]
 
 [[labels]]
 text = "Bookshelves: either side of the room"
 at = [5.5, 7, 8.5]
-side = "left"
+side = "right"
 views = ["level_2"]
 
 [[labels]]
 text = "Potion chests"
 at = [10.5, 7, 10.5]
-side = "right"
+side = "left"
 views = ["level_2"]
 
 [[labels]]
 text = "Floor landing: one cell"
 at = [9.5, 12, 12.5]
-side = "right"
+side = "left"
 views = ["level_3"]
 
 [[labels]]
 text = "Opening in the floor: the stair down"
 at = [5.5, 10, 11.5]
-side = "left"
+side = "right"
 views = ["level_3"]
 
 [[labels]]
 text = "Top tread: flush with the floor"
 at = [8.5, 12, 12.5]
-side = "right"
+side = "left"
 views = ["level_3"]
 
 [[labels]]
 text = "Guard rail: spruce fence"
 at = [6.5, 13, 11.5]
-side = "left"
+side = "right"
 views = ["level_3"]
 
 [[labels]]
 text = "Enchanting table: fifteen bookshelves, the gap round it air"
 at = [7.5, 13, 8.5]
-side = "right"
+side = "left"
 views = ["level_3"]
 
 [[labels]]
 text = "Ring entrance"
 at = [7.5, 12, 6.5]
-side = "left"
+side = "right"
 views = ["level_3"]
 
 [[labels]]
 text = "Lectern: by the ring entrance"
 at = [7.5, 13, 4.5]
-side = "right"
+side = "left"
 views = ["level_3"]
 
 [[labels]]
 text = "Chests: along the left wall"
 at = [4.5, 13, 5.5]
-side = "left"
+side = "right"
 views = ["level_3"]
 

@@ -85,31 +85,31 @@ def cut_labels(info, view):
     room_cell = {('tall', 'fl'): (2, 1), ('tall', 'bl'): (2, 6),
                  ('short', 'fl'): (4, 4), ('short', 'bl'): (3, 4)}[(t.size, view)]
     for k in range(t.n + 1):
-        out.append(L(floor_label(info, k), c(room_cell[0], f[k], room_cell[1]), 'left'))
+        out.append(L(floor_label(info, k), c(room_cell[0], f[k], room_cell[1]), 'right'))
     hk = 1                                                     # hall fireplace storey
     if view == 'fl':
         out += [
-            L('2-block floor (2 solid layers)', (t.X(1) + .5, f[1] - 1, t.Z(0)), 'right'),
-            L('Fireplace on the chimney breast', c(t.IW - 1, f[hk] + .5, bz), 'right'),
-            L('Newel stair (polished andesite)', tread(info, t.n - 2 if tall else 1), 'right'),
+            L('2-block floor (2 solid layers)', (t.X(1) + .5, f[1] - 1, t.Z(0)), 'left'),
+            L('Fireplace on the chimney breast', c(t.IW - 1, f[hk] + .5, bz), 'left'),
+            L('Newel stair (polished andesite)', tread(info, t.n - 2 if tall else 1), 'left'),
             L('Chimney stack', (t.kit['chimney'][0] + .5, t.ridge, t.kit['chimney'][1] + .5),
-              'right'),
+              'left'),
         ]
         if tall:
             out.append(L('Step up into a turret closet',
-                         (t.X(t.IW - 1) + .5, f[t.n - 1] + .8, t.Z(0) + .5), 'right'))
+                         (t.X(t.IW - 1) + .5, f[t.n - 1] + .8, t.Z(0) + .5), 'left'))
     else:
         out += [
-            L('Newel stair, treads round a post', tread(info, 1, (1, -1)), 'right'),
+            L('Newel stair, treads round a post', tread(info, 1, (1, -1)), 'left'),
             L('Stair opening in the 2-block floor',
-              _opening_point(info, 2 if tall else 1), 'right'),
-            L('Hall fireplace', c(t.IW - 1, f[1] + .5, bz), 'right'),
-            L('Chamber fireplace', c(t.IW - 1, f[2] + .5, bz), 'right'),
+              _opening_point(info, 2 if tall else 1), 'left'),
+            L('Hall fireplace', c(t.IW - 1, f[1] + .5, bz), 'left'),
+            L('Chamber fireplace', c(t.IW - 1, f[2] + .5, bz), 'left'),
             L('Timber floor: dark oak beams + planks',
-              (t.X(0) + .5, f[2] - 1.5, t.Z(t.ID - 1) + 1), 'right'),
+              (t.X(0) + .5, f[2] - 1.5, t.Z(t.ID - 1) + 1), 'left'),
         ]
         if not tall:
-            out.append(L('Guard rail', _rail_point(w_cache[t.size], info, 2), 'right'))
+            out.append(L('Guard rail', _rail_point(w_cache[t.size], info, 2), 'left'))
     return out
 
 
@@ -209,11 +209,11 @@ def stair_plan_labels(info, k):
     up = [(c, s) for (c, s, kind) in info['path'] if kind == 'step' and s == F + 1]
     if up:
         c, s = up[0]
-        out.append(L('Stair up', (c[0] + .5, s, c[1] + .5), 'right'))
+        out.append(L('Stair up', (c[0] + .5, s, c[1] + .5), 'left'))
     down = [(c, s) for (c, s, kind) in info['path'] if kind == 'step' and s == F - 1]
     if down:
         c, s = down[0]
-        out.append(L('Stair down (opening)', (c[0] + .5, s, c[1] + .5), 'right'))
+        out.append(L('Stair down (opening)', (c[0] + .5, s, c[1] + .5), 'left'))
     return out
 
 
@@ -229,7 +229,7 @@ def plans(size):
         clip = {'x': (t.x0 - m, t.x1 + m), 'z': (t.z0 - m, t.z1 + m), 'y': (F - 2, F + cut)}
         labels = []
         for text, (ix, dy, iz) in PLAN_LABELS[(size, room)]:
-            side = 'left' if ix <= t.IW // 2 - 1 else 'right'
+            side = 'right' if ix <= t.IW // 2 - 1 else 'left'
             labels.append(L(text.strip(), (t.X(ix) + .5, F - 1 + dy, t.Z(iz) + .5), side))
         labels += stair_plan_labels(info, k)
         p = f'{prefix}plan_{room}.png'
@@ -267,17 +267,17 @@ def section(w, info):
     zc = t.Z(bz)
     labels = []
     for k in range(t.n + 1):
-        labels.append(L(floor_label(info, k), (t.X(2) + .5, t.floors[k] + .5, zc), 'right'))
+        labels.append(L(floor_label(info, k), (t.X(2) + .5, t.floors[k] + .5, zc), 'left'))
     for k in (1, 2):
         labels.append(L(f'2-block floor (rows {t.floors[k] - 2 - t.g:+d}, '
                         f'{t.floors[k] - 1 - t.g:+d})',
-                        (t.X(1) + .5, t.floors[k] - 1, zc), 'right'))
+                        (t.X(1) + .5, t.floors[k] - 1, zc), 'left'))
     xb = t.X(t.IW - 1) + .5
-    labels += [L('Hall fireplace', (xb, t.floors[1] + .5, zc), 'right'),
-               L('Chamber fireplace', (xb, t.floors[2] + .5, zc), 'right'),
-               L('Chimney breast + stack', (xb, t.floors[3] + 2, zc), 'right'),
-               L('Newel stair', (t.X(t.spec['newel'][0]) + .5, t.floors[2] + 2.5, zc), 'right'),
-               L('Garret floor = top 2 wall rows', (t.X(3) + .5, t.top, zc), 'right')]
+    labels += [L('Hall fireplace', (xb, t.floors[1] + .5, zc), 'left'),
+               L('Chamber fireplace', (xb, t.floors[2] + .5, zc), 'left'),
+               L('Chimney breast + stack', (xb, t.floors[3] + 2, zc), 'left'),
+               L('Newel stair', (t.X(t.spec['newel'][0]) + .5, t.floors[2] + 2.5, zc), 'left'),
+               L('Garret floor = top 2 wall rows', (t.X(3) + .5, t.top, zc), 'left')]
     render(w, ortho('front'), f'{OUT}_section.png', clip={'z': (zc, None)}, ruler=True,
            grid=True, labels=labels, style=STYLE, min_long_side=1800,
            ruler_vfmt=lambda y: f'{y - t.g:+d}', ruler_vtitle='height above ground floor',

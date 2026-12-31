@@ -224,7 +224,7 @@ def labels(slug, w, spans):
             x0, x1 = spans[kind]
             if any(b.name in names and x0 <= x <= x1 and y >= 0 for (x, y, z), b in w.items()):
                 break
-        side = 'left' if kind in ('house', 'tower') else 'right'
+        side = 'right' if kind in ('house', 'tower') else 'left'
         out.append(L(text, face_point(w, spans[kind], names, where), side=side))
     return out
 

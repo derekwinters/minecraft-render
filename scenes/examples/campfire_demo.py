@@ -64,11 +64,11 @@ single = build_single()
 
 
 def labels():
-    out = [L('Campfire: crossed flames over glowing logs', (PLAIN[0] + .5, .8, PLAIN[1] + .5), side='left'),
-           L('On a hay bale (signal fire), with smoke', (SIGNAL[0] + .5, .5, SIGNAL[1]), side='right'),
-           L('Facing +x: the upper logs turned', (TURNED[0] + .5, .45, TURNED[1] + .2), side='right')]
+    out = [L('Campfire: crossed flames over glowing logs', (PLAIN[0] + .5, .8, PLAIN[1] + .5), side='right'),
+           L('On a hay bale (signal fire), with smoke', (SIGNAL[0] + .5, .5, SIGNAL[1]), side='left'),
+           L('Facing +x: the upper logs turned', (TURNED[0] + .5, .45, TURNED[1] + .2), side='left')]
     if HAS_SOUL:
-        out.append(L('Soul campfire: blue soul flames', (SOUL[0] + .5, .8, SOUL[1] + .5), side='left'))
+        out.append(L('Soul campfire: blue soul flames', (SOUL[0] + .5, .8, SOUL[1] + .5), side='right'))
     return out
 
 
@@ -83,9 +83,9 @@ if __name__ == '__main__':
                  + (', soul' if HAS_SOUL else ''))
     render(single, iso('front-left'), 'out/campfire_demo_closeup.png', style=style, scale=CLOSEUP_SCALE,
            title='Campfire, close up',
-           labels=[L('Upper logs cross on top', (.75, 7 / 16, 3 / 16), side='right'),
-                   L('Bottom logs on the ground (end grain)', (3 / 16, 2 / 16, 0), side='left'),
-                   L('Fire on two crossed planes', (.5, .9, .5), side='right'),
-                   L('Glowing ember log, ember cracks on the inner faces', (.55, 1 / 16, .5 / 16), side='right')])
+           labels=[L('Upper logs cross on top', (.75, 7 / 16, 3 / 16), side='left'),
+                   L('Bottom logs on the ground (end grain)', (3 / 16, 2 / 16, 0), side='right'),
+                   L('Fire on two crossed planes', (.5, .9, .5), side='left'),
+                   L('Glowing ember log, ember cracks on the inner faces', (.55, 1 / 16, .5 / 16), side='left')])
     export(world, 'out/campfire_demo_3d/campfire_demo', ('litematic', 'nbt', 'html'), name='campfire_demo',
            title='Campfire demo', quiet=True)

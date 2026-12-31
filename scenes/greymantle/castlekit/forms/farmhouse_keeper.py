@@ -351,11 +351,11 @@ def build(c, m, p):
             c.put(x, cap - 1, Z(iz), 'accent_a')
     P.chimney_fire(c, X(0), Z(cz[0]), cap, P.chimney_opts(p, m))
     accents = [
-        ('Front door ({A} surrounds)', (dx + 0.5, g + 1.0, z0), 'left'),
-        ('Low gable roof, 2-wide ridge', (x0 + 3.0, top + 3.0, z0 + 1.0), 'left'),
-        ('Chimney on the west gable', (X(0) + 0.5, cap, Z(cz[0]) + 1.0), 'left'),
-        ('Farm door (east wall)', (x1 + 1.0, g + 1.0, fz + 0.5), 'right'),
-        ('Window sills ({B})', (X(m['windows']['ground_front'][0]) + 0.5, g + 0.5, z0), 'left')]
+        ('Front door ({A} surrounds)', (dx + 0.5, g + 1.0, z0), 'right'),
+        ('Low gable roof, 2-wide ridge', (x0 + 3.0, top + 3.0, z0 + 1.0), 'right'),
+        ('Chimney on the west gable', (X(0) + 0.5, cap, Z(cz[0]) + 1.0), 'right'),
+        ('Farm door (east wall)', (x1 + 1.0, g + 1.0, fz + 0.5), 'left'),
+        ('Window sills ({B})', (X(m['windows']['ground_front'][0]) + 0.5, g + 0.5, z0), 'right')]
     return dict(
         footprint=footprint(m, p), g=g, top=top, ridge=ridge, loft=loft, f1=f1, box=(x0, x1, z0, z1),
         basement=B, down=down, up=up, stairs_ix=sx,

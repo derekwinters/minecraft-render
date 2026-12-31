@@ -53,6 +53,6 @@ def build(c, m, p):
         P.lantern_post(c, x, 0, z)
     bc = (b0 + b1) / 2 + 0.5
     return dict(footprint=footprint(m, p), at=(bc, 1, bc), basin=(bc, 1, bc),
-                accents=[('Basin coping ({A})', (b0 + 1.5, 1.5, b0), 'left'),
-                         ('Upper bowl rim ({A})', (p1 + 0.5, 3.5, p0 - 1), 'right'),
-                         ('Stair benches', (2.5, 0.5, 7.5), 'left')])
+                accents=[('Basin coping ({A})', (b0 + 1.5, 1.5, b0), 'right'),
+                         ('Upper bowl rim ({A})', (p1 + 0.5, 3.5, p0 - 1), 'left'),
+                         ('Stair benches', (2.5, 0.5, 7.5), 'right')])

@@ -43,7 +43,7 @@ smaller, on the mountain's three lesser peaks. One builder (`needle_city` in
 | Crown | keep with 6 turrets, spire top y 314 |
 | West shoulder crown | 53 across, tiers y 243, 255 and 266, top y 289; joins the market tier as a district |
 | East subpeak crown | 37 across, tiers y 230 and 243, top y 263; joins the lowest ring as a district |
-| North shoulder crown | 41 across, tiers y 230 and 242, top y 261; a short gate bridge to the ring |
+| South shoulder crown | 41 across, tiers y 230 and 242, top y 261; a short gate bridge to the ring |
 | Bridges | three, at y 230, 243 and 255, on pillars down to the floors below |
 
 **Joined crowns.** Two crowns join the central rings:
@@ -53,7 +53,7 @@ smaller, on the mountain's three lesser peaks. One builder (`needle_city` in
   rises through the lowest ring's edge, so it overhangs that ring one tier up.
 
 The parapets are opened where the floors meet, and no central houses stand
-under or in a peak crown. The north crown, farthest out, stops just short of
+under or in a peak crown. The south crown, farthest out, stops just short of
 the ring.
 
 **Peak needles.** They grow from their peaks like the central one, sheathing
@@ -85,7 +85,7 @@ buildable.
 | Central | 141 | 230 | 88 (5.5) |
 | West shoulder | 103 | 243 | 139 (8.7) |
 | East subpeak | 93 | 230 | 136 (8.5) |
-| North shoulder | 80 | 230 | 149 (9.3) |
+| South shoulder | 80 | 230 | 149 (9.3) |
 
 The renders place only visible blocks, so the section and the cutaway fill
 the cut rock with dark deepslate. Stairwells and tunnels remove the
