@@ -1,7 +1,7 @@
 """The ward keep in Mason (scenes/greymantle/ward-keep/keep.mason.yaml) and
 its 75-block variant (keep75.variant.toml): the tiers set back, the storeys,
-the keep gate, the beacon spire, the newel stairs, the glazing and the
-export's place in the world.
+the keep gate, the beacon spire, the newel stairs, the glazing, the ways
+out onto the set-back walks and the export's place in the world.
 
     python -m pytest -q tests/test_mason_keep.py
 """
@@ -26,11 +26,12 @@ def name(w, x, y, z):
     return blk.name if blk else None
 
 
-def leaks(b):
+def leaks(b, open_cells=()):
     """Air cells inside the keep's rooms or drum that the air outside reaches
-    without passing a block: an opening with no glass."""
+    without passing a block: an opening with no glass. `open_cells` are
+    openings left open on purpose, counted as shut."""
     from collections import deque
-    W = b.world.blocks
+    W = set(b.world.blocks) | set(open_cells)
     rooms = [(x0 + 3, x1 - 3, z0 + 3, z1 - 3, y0, y1) for x0, x1, z0, z1, y0, y1 in b.keep['tiers']]
     x0, x1, z0, z1 = b.keep['spire']['drum']
     rooms.append((x0 + 2, x1 - 2, z0 + 2, z1 - 2, b.keep['spire']['base'], b.keep['spire']['pyramid'] - 1))
@@ -130,15 +131,21 @@ class WardKeep(unittest.TestCase):
 
     def test_glass_in_every_opening(self):
         """glazed openings: no way for the air outside into a room but the
-        gate's passage, shut by its doors; the gate towers' slits and the belfry
-        openings glazed 1 in from their faces."""
-        self.assertEqual(leaks(self.b), set())
+        gate's passage and the walk doors, shut by their doors, and the one
+        belfry opening the stile goes through; the gate towers' slits and the
+        other belfry openings glazed 1 in from their faces."""
+        self.assertEqual(leaks(self.b, STILE_OPENING), set())
+        self.assertTrue(leaks(self.b))                          # the stile's opening is open
         for x in (11, 20):
             for y in (6, 7, 8, 12, 13, 14):
                 self.assertEqual(name(self.w, x, y, 5), 'glass_pane', (x, y))
         for y in range(74, 82):
-            self.assertIsNone(self.w.get(15, y, 10))
-            self.assertEqual(name(self.w, 15, y, 11), 'glass_pane')
+            for x in (15, 16):
+                self.assertIsNone(self.w.get(x, y, 10))
+                self.assertIsNone(self.w.get(x, y, 11))         # the stile's opening: no glass
+                self.assertEqual(name(self.w, x, y, 20), 'glass_pane')   # the back's
+                self.assertEqual(name(self.w, 11, y, x), 'glass_pane')   # the left's
+                self.assertEqual(name(self.w, 20, y, x), 'glass_pane')   # the right's
 
     def test_the_spire_and_beacons(self):
         s = self.k['spire']
@@ -149,6 +156,92 @@ class WardKeep(unittest.TestCase):
             self.assertEqual(name(self.w, x, 99, 15), 'beacon')
             self.assertEqual(name(self.w, x, 98, 15), 'iron_block')
         self.assertIsNone(self.w.get(15, 76, 10))               # a belfry opening at 5 along the front
+
+
+STILE_OPENING = {(x, y, 11) for x in (15, 16) for y in range(74, 82)}
+PASS = (None, 'spruce_door')
+
+
+def flat_way(w, start, goal, F, head=2):
+    """A way on the level from `start` to `goal`, cells (x, z) at floor F:
+    each over a block, `head` rows of air or door above it, no jump."""
+    from collections import deque
+    seen, q = {start}, deque([start])
+
+    def ok(x, z):
+        return w.get(x, F - 1, z) is not None and all(name(w, x, F + h, z) in PASS for h in range(head))
+    if not ok(*start):
+        return False
+    while q:
+        c = q.popleft()
+        if c == goal:
+            return True
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (c[0] + dx, c[1] + dz)
+            if n not in seen and abs(n[0] - start[0]) + abs(n[1] - start[1]) < 30 and ok(*n):
+                seen.add(n)
+                q.append(n)
+    return False
+
+
+def surface(w, x, z, y, toward):
+    """The heights a foot stands on in column (x, z) with its floor at y or
+    under: (near, far) halves as walked in direction `toward`."""
+    for yy in (y + 1, y, y - 1):
+        blk = w.get(x, yy, z)
+        if blk is None:
+            continue
+        if blk.name.endswith('_stairs') and blk.props.get('half') == 'bottom':
+            up = STEP[blk.props['facing']] == toward
+            return (yy + 0.5, yy + 1) if up else (yy + 1, yy + 0.5)
+        if blk.name.endswith('_slab') and blk.props.get('half') == 'bottom':
+            return (yy + 0.5, yy + 0.5)
+        return (yy + 1, yy + 1)
+
+
+class WalkDoors(unittest.TestCase):
+    """walk doors, stile: a spruce door from floor 24 onto walk 1 and from
+    floor 48 onto walk 2, and a stile over a belfry opening's sill onto
+    walk 3, each reached from the stairs without a jump."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.b = compile_file(FILE)
+        cls.w = cls.b.world
+        cls.exits = cls.b.keep['stairs']['exits']
+
+    def check_door(self, F, door, walk, along):
+        w = self.w
+        self.assertEqual(name(w, *door), 'spruce_door')
+        self.assertEqual(w.get(*door).props['half'], 'lower')
+        self.assertEqual(name(w, door[0], F + 1, door[2]), 'spruce_door')
+        self.assertTrue(flat_way(w, self.exits[F], walk, F))    # the stair's way off to the walk, level
+        for x, z in [walk] + along:                             # the walk clear by the door
+            self.assertIsNotNone(w.get(x, F - 1, z))
+            for h in range(3):
+                self.assertIsNone(w.get(x, F + h, z), (x, F + h, z))
+
+    def test_floor_24_onto_walk_1(self):
+        self.check_door(24, (7, 24, 16), (5, 16), [(5, 15), (5, 17)])
+
+    def test_floor_48_onto_walk_2(self):
+        self.check_door(48, (16, 48, 22), (16, 24), [(15, 24), (17, 24)])
+
+    def test_the_stile_both_ways(self):
+        for x in (15, 16):
+            line = [(x, z) for z in range(9, 14)]               # walk 3 at z 9, through the opening, the drum's floor
+            for d in ((0, 1), (0, -1)):
+                cells = line if d == (0, 1) else line[::-1]
+                feet = [72] if d == (0, 1) else []
+                for cx, cz in cells:
+                    feet += surface(self.w, cx, cz, 72, d)
+                feet += [72] if d == (0, -1) else []
+                steps = [b - a for a, b in zip(feet, feet[1:])]
+                self.assertLessEqual(max(abs(s) for s in steps), 0.5, (x, d, feet))
+                for (cx, cz), f in zip(cells, feet[1::2] if d == (0, 1) else feet[0::2]):
+                    for h in range(2):                          # head room over every foot
+                        self.assertIsNone(self.w.get(cx, int(f + 0.5) + h, cz), (cx, cz, f, h))
+            self.assertIsNone(self.w.get(x, 72, 13))            # the drum's floor inside
 
 
 class NewelStairs(unittest.TestCase):

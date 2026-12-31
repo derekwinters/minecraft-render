@@ -4,7 +4,7 @@ name = "ward_keep"
 title = "Ward keep"
 # the pictures the module page shows
 views = ["iso", "iso_rear", "front", "plan_ground", "plan_middle", "plan_upper", "plan_roof", "section", "cutaway",
-         "stairs_cutaway", "stairs_base", "stairs_middle", "stairs_upper", "stairs_flight", "stairs_section",
+         "stairs_cutaway", "stairs_base", "stairs_middle", "stairs_upper", "stairs_flight", "stairs_section", "walk_door", "belfry_stile",
          "plan_stairs_0", "plan_stairs_12", "plan_stairs_24", "plan_stairs_36", "plan_stairs_48", "plan_stairs_60", "plan_stairs_72"]
 exports = ["litematic", "nbt", "mcstructure", "mcpack", "html"]   # mcstructure + mcpack: Bedrock
 
@@ -91,7 +91,7 @@ side = "left"
 views = ["iso", "front"]
 
 [[labels]]
-text = "Spire drum: glazed belfry openings from y 72 to 85"
+text = "Spire drum: belfry openings from y 72 to 85, the front one open for the stile, the others glazed"
 at = [16, 75, 10]
 side = "left"
 views = ["iso", "front"]
@@ -590,6 +590,21 @@ keep = [{ x = [13, 13], y = [69, 72], z = [15, 17] }]
 scale = 21
 title = "section through the stair core, cut in steps along each ring's front"
 
+# the ways out onto the set-back walks
+[cuts.walk_door]
+labels = false
+camera = "iso front-left"
+clip = {x = [5, 10], y = [21, 29], z = [12, 20]}   # the door from floor 24 onto walk 1, through the left wall (parapet cut away to show the walk)
+scale = 90
+title = "walk door: from floor 24 out onto the first set-back walk"
+
+[cuts.belfry_stile]
+labels = false
+camera = "iso front-left"
+clip = {x = [12, 19], y = [70, 84], z = [7, 14]}   # the front belfry opening and the walk round the drum
+scale = 70
+title = "belfry stile: over the sill of the front belfry opening onto the spire walk"
+
 [cuts.plan_stairs_0]
 labels = false
 camera = "ortho top"
@@ -694,7 +709,7 @@ marks = [
 [cuts.plan_stairs_72]
 labels = false
 camera = "ortho top"
-clip = {x = [4, 17], y = ["", 74], z = [12, 27]}   # the back-left corner, 2 over floor 72
+clip = {x = [4, 17], y = ["", 74], z = [8, 27]}   # the back-left corner, 2 over floor 72
 scale = 100
 title = "stairs at floor 72 (the spire drum), cut at y 74"
 guides = [{ box = { x = [11, 13], z = [18, 20] }, y = 72, colour = [200, 60, 40] }]
@@ -930,6 +945,90 @@ text = "Lanterns: in niches beside the landings"
 at = [6.5, 19.5, 22]
 side = "right"
 views = ["stairs_section"]
+
+[[labels]]
+text = "Walk door: spruce, from floor 24 out onto walk 1"
+at = [7, 25, 16.5]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Belfry stile: a step over the sill onto the spire walk"
+at = [15.5, 74, 10]
+side = "left"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Walk door: spruce, from floor 48 out onto walk 2"
+at = [16.5, 49, 23]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Walk door: a spruce door 2 tall in the panel, its sill level with floor and walk"
+at = [7, 24.5, 16.5]
+side = "left"
+views = ["walk_door"]
+
+[[labels]]
+text = "Head: a chiseled stone brick over the door"
+at = [7, 26.5, 16.5]
+side = "right"
+views = ["walk_door"]
+
+[[labels]]
+text = "Walk 1: the base tier's deck at y 24, 1 wide (its parapet cut away here)"
+at = [5.5, 24, 18.5]
+side = "right"
+views = ["walk_door"]
+
+[[labels]]
+text = "Stair up off the spire walk"
+at = [15.5, 72.5, 9.5]
+side = "left"
+views = ["belfry_stile"]
+
+[[labels]]
+text = "Sill: the opening's slab, with a second slab behind it"
+at = [16.5, 73.5, 10.5]
+side = "right"
+views = ["belfry_stile"]
+
+[[labels]]
+text = "Stair down onto the drum's floor at 72"
+at = [15.5, 72.5, 12.5]
+side = "left"
+views = ["belfry_stile"]
+
+[[labels]]
+text = "Opening: no glass here, every other opening glazed"
+at = [16.5, 78, 11]
+side = "right"
+views = ["belfry_stile"]
+
+[[labels]]
+text = "Spire walk: y 72 round the drum, inside the parapet"
+at = [13.5, 72, 9.5]
+side = "left"
+views = ["belfry_stile"]
+
+[[labels]]
+text = "Walk door: onto walk 1 through the left wall"
+at = [7.5, 26, 16.5]
+side = "left"
+views = ["plan_stairs_24"]
+
+[[labels]]
+text = "Walk door: onto walk 2 through the back wall"
+at = [16.5, 50, 22.5]
+side = "left"
+views = ["plan_stairs_48"]
+
+[[labels]]
+text = "Stile: over the front belfry opening's sill onto the spire walk"
+at = [15.5, 73.5, 10.5]
+side = "left"
+views = ["plan_stairs_72"]
 
 [[labels]]
 text = "Way in: the doorway in the stair tower"

@@ -132,13 +132,33 @@ change to the outside is the glass (see Glass and Exterior check).
 - **Materials**: spruce stairs, spruce plank landings, a stone brick newel
   and tower walls (weathered with the shell), lanterns, spruce fence; all in
   Bedrock Edition.
-- **The set-back walks are not reached** (open, unchanged): the walks at 24,
-  48 and 72 have no opening onto them from inside. Reaching them needs a door
-  through the outside, left for a decision: a door through the middle shaft's
-  wall at floor 24 and the upper shaft's at 48 (2 tall, in a panel), and a
-  door or a step at one belfry opening for the spire walk.
 - **Floors**: none added or moved; each storey of 12 rows is 3 laps.
 
+## Walk doors and the belfry stile
+
+Each set-back walk is reached from the stairs without a jump (USER: reach
+the walks; the places and blocks are estimates). `walk doors:` and the spire's
+`stile:` say them.
+
+| Walk | Way out | Blocks |
+|---|---|---|
+| 1 (y 24) | from floor 24 through the middle shaft's left wall, column 9 of that face: z 16, x 8 to 6, out onto the walk at x 5 | a spruce door 2 tall (y 24, 25) in the panel's plane at x 7, closed, under a chiseled stone brick head; the wall cleared in front and behind it |
+| 2 (y 48) | from floor 48 through the upper shaft's back wall, column 7: x 16, z 21 to 23, out onto the walk at z 24 | the same: a spruce door at z 22, y 48, 49, head at y 50 |
+| 3 (y 72) | from the spire drum's floor through the front belfry opening (x 15, 16), both ways | a stone brick stair facing in on the walk (z 9), the opening's diorite slab sill (z 10) and a second slab behind it (z 11), a stone brick stair facing out on the drum's floor (z 12); that opening's glass (16 panes) taken out |
+
+- **Doors**: each door is in a panel between the pilasters, clear of the
+  Gothic windows (left face of the middle shaft at z 19, 20 and 11, 12; back
+  face of the upper shaft at x 18, 19 and 12, 13) and under the string course;
+  its sill is level with the storey's floor and the walk, so the way from the
+  stair tower's doorway (floor 24 at 9, 19; floor 48 at 14, 20) to the walk
+  is level across the room. Spruce doors are in Bedrock Edition.
+- **Outside**: the walk cell in front of each door and those either side of
+  it have 3 clear rows; no merlon, pinnacle or lantern stands there (the
+  pinnacles are at the corners).
+- **Stile**: the feet go 72, 72.5, 73, 73.5, 73.5, 73, 72.5, 72 from the walk
+  to the drum's floor, never more than half a block, and back the same way;
+  the opening stays clear from y 74 for the head. Walking along walk 3 past
+  the front opening goes over the low half of the outside stair.
 ## Glass
 
 `glazed openings: yes` (USER: all the ward keep windows should have glass)
@@ -149,22 +169,25 @@ windows were glazed already.
 |---|---|---|
 | Arrow slits | base, every face, columns 4, 8, 15, 19 from rows 6, 12, 18, 3 tall (48 slits) | in the panels' plane, as the Gothic windows' glass |
 | Gate tower slits | both gate towers, rows 6 and 12, 3 tall (4 slits) | 1 in from the towers' face |
-| Belfry openings | spire drum, every face, columns 5 and 6, y 74 to 81 | 1 in from the drum's face |
+| Belfry openings | spire drum, every face, columns 5 and 6, y 74 to 81 | 1 in from the drum's face; the front one has none (the stile goes through it) |
 | Gothic windows | middle and upper shafts | unchanged (glass already) |
 
-The gate passage stays open (its portcullis and doors are the way in). 220
-panes; with them no air from outside reaches a room or the drum (a test fills
-the air from outside and finds no way in). The 75-block keep says
+The gate passage stays open (its portcullis and doors are the way in), and
+so does the front belfry opening, for the stile. 204 panes; with them no air
+from outside reaches a room or the drum but through that opening (a test fills
+the air from outside and finds no other way in). The 75-block keep says
 `glazed openings` too: its slits and belfry openings take 268 panes.
 
 ### Exterior check
 
-Block by block, the keep's outside is the same as before the stairs but for
-the 220 panes in the openings (and 4 lantern niches in the shell's inner
-layer, which don't reach the outer face). Rendered without labels, the
-outside pictures (iso, rear iso, front) differ only inside the openings (the
-glass, and the towers and stairs seen through it); the roof plan is
-pixel-identical.
+Block by block, the keep's outside is the same as on main but for the 204
+panes in the openings, the two walk doors with their heads, and the stile's
+two stairs and slab (and 4 lantern niches in the shell's inner layer, which
+don't reach the outer face). Rendered without labels, the outside pictures
+differ only there: iso 7,998 px (the openings, walk door 1 and the stile),
+rear iso 10,494 px (the openings and walk door 2), front 30,809 px (the
+openings and the stile's sill); the roof plan 320 px, the stile's stair on
+walk 3.
 
 ## Decisions
 
@@ -228,7 +251,7 @@ it is 1 row inside the parapet with lantern pinnacles at the corners.
 | Belfry openings | one 2-wide per face, 8 tall | two 2-wide per face, 7 tall |
 | Pyramid rings | 12, 10, 8, 6; 3 rows each; y 86..97 | 16, 14, 12, 10, 8, 6; 2 rows each; y 61..72 |
 | Iron layer, beacons | y 98, y 99 (top 100) | y 73, y 74 (top 75) |
-| Blocks (with the plot's grass) | 18,164 (17,228 before the stairs and glass) | 14,996 (14,728 before the glass) |
+| Blocks (with the plot's grass) | 18,146 (17,228 before the stairs, glass and walk doors) | 14,996 (14,728 before the glass) |
 
 ## Sizes (the lines of `keep.mason.yaml`)
 
@@ -249,8 +272,9 @@ it is 1 row inside the parapet with lantern pinnacles at the corners.
 | Stairs (`newel stairs`, `stair railing`) | a newel stair 3 x 3 in each tier's back-left corner, spruce stairs and plank landings on a stone brick newel, stair towers, spruce fence railing on the drum floor | ESTIMATE (USER: staircases through the whole building) |
 | Stair rules | a flat landing at every turn, stairs walked from the low side, 3 clear rows over every step, a lantern within 4 of every step | USER |
 | Glass (`glazed openings`) | glass panes in every slit and belfry opening | USER |
+| Walk doors (`walk doors`, `stile`) | spruce doors from floor 24 (left face, column 9) and 48 (back face, column 7); a stile through the front belfry opening | ESTIMATE (USER: reach the set-back walks) |
 
-Open: doors onto the set-back walks (see Stairs), rooms and furnishings, and
+Open: rooms and furnishings, and
 which plot the keep goes on (the 3D files are in the plot frame until then).
 
 ## Renders
@@ -286,6 +310,10 @@ writes, in `out/`:
   above numbered with the height of its top (blue a stair, orange a landing,
   grey below that floor). The numbers are `marks` in `keep.mason.toml`, written from the
   built stairs; they need writing again if the stairs change.
+- `ward_keep_walk_door.png`: the door from floor 24 out onto walk 1 close up,
+  the parapet in front cut away;
+- `ward_keep_belfry_stile.png`: the stile over the front belfry opening's sill
+  onto the spire walk.
 
 `python -m blockrender.mason build scenes/greymantle/ward-keep/keep75.variant.toml`
 writes the 75-block keep's three views: `out/ward_keep75_iso.png`,
@@ -300,7 +328,7 @@ The same build writes, in `out/ward_keep_3d/`: `ward_keep.litematic`, the
 structure-block pieces `ward_keep_tile_0_{0,1,2}_0.nbt` (the keep is 102 tall,
 so the `.nbt` is split into 48-high tiles), `ward_keep_viewer.html` (a
 self-contained browser viewer with a layer slider) and
-`ward_keep_placement.txt` (the paste corner and the tile corners). 18,164
+`ward_keep_placement.txt` (the paste corner and the tile corners). 18,146
 blocks, box 32 x 102 x 32, paste corner X 0, Y 91, Z 0 in the plot frame (see
 Decisions).
 
