@@ -88,12 +88,16 @@ STRIP_W, STRIP_L = 2, 8     # USER: 2 x 8 strips
 STRIP_Z = (5, 12)           # ESTIMATE: z 5..12, as before (grass in front, the composters behind)
 STRIP_PITCH = 3             # PLAN (v5): a strip and a 1-wide walk
 SLOTS_X = tuple(range(3, 43, STRIP_PITCH))   # COUNT: 14 strips across the full width, x 3..43 (no
-#                             gate path now): the 7 regrowing ones, then 7 spare
-REGROW = (('Rose bush', 'red', 'rose_bush'), ('Beetroot', 'red', 'beetroots'),
-          ('Sunflower', 'yellow', 'sunflower'), ('Peony', 'pink', 'peony'),
-          ('Lilac', 'magenta', 'lilac'), ('Cactus', 'green', 'cactus'),
-          ('Cocoa on jungle logs', 'brown', 'cocoa'))       # PLAN: 7 regrowing strips, then the spares
-COMPOSTERS = (27, 43, 13)   # PLAN: composters on the garden's back edge, behind the spare strips
+#                             gate path now): one per plant dye, then the spares
+# USER: one strip for each dye a plant gives directly, in this order (no beetroot). Blue comes
+# from lapis and black from squid; lime, cyan, purple and the grays are crafted.
+DYE_PLANTS = (('Rose bush', 'red', 'rose_bush'), ('Orange tulip', 'orange', 'orange_tulip'),
+              ('Sunflower', 'yellow', 'sunflower'), ('Peony', 'pink', 'peony'),
+              ('Lilac', 'magenta', 'lilac'), ('Blue orchid', 'light blue', 'blue_orchid'),
+              ('Lily of the valley', 'white', 'lily_of_the_valley'), ('Cactus', 'green', 'cactus'),
+              ('Cocoa on jungle logs', 'brown', 'cocoa'))
+SMALL_FLOWERS = ('orange_tulip', 'blue_orchid', 'lily_of_the_valley')   # one block tall, on grass
+COMPOSTERS = (30, 43, 13)   # PLAN: composters on the garden's back edge, behind the spare strips
 LIGHT_POSTS = ((14, 13), (24, 13))   # ESTIMATE: two lanterns on posts at the garden's back edge
 
 # ---------------------------------------------------------------- sheep pens: the back two rows (USER, as built)
@@ -316,8 +320,8 @@ def garden(w, g, info):
     strips = []
     for k, x0 in enumerate(SLOTS_X):
         cells = [(x, z) for x in range(x0, x0 + STRIP_W) for z in range(STRIP_Z[0], STRIP_Z[1] + 1)]
-        if k < len(REGROW):
-            name, colour, plant = REGROW[k]
+        if k < len(DYE_PLANTS):
+            name, colour, plant = DYE_PLANTS[k]
         else:
             name, colour, plant = 'Spare', None, None
         for x, z in cells:
@@ -339,9 +343,9 @@ def garden(w, g, info):
                 else:
                     w.put(x, g, z, plant)
                     w.put(x, g + 1, z, plant, half='upper')
-            elif plant == 'beetroots':
-                w.put(x, g - 1, z, 'farmland')
-                w.put(x, g, z, 'beetroots')
+            elif plant in SMALL_FLOWERS:                           # small flowers on grass (Bedrock and Java)
+                w.put(x, g - 1, z, 'grass_block')
+                w.put(x, g, z, plant)
             else:
                 w.put(x, g - 1, z, 'farmland')
         strips.append(dict(name=name, colour=colour, x=(x0, x0 + STRIP_W - 1), z=STRIP_Z))
@@ -350,8 +354,7 @@ def garden(w, g, info):
         if xw < GARDEN[1] and k < len(SLOTS_X) - 1:
             w.fill(xw, g - 1, STRIP_Z[0], xw, g - 1, STRIP_Z[1], 'dirt_path')
     for k, x0 in enumerate(SLOTS_X):                               # water for the farmland strips
-        plant = REGROW[k][2] if k < len(REGROW) else None
-        if plant in (None, 'beetroots'):
+        if k >= len(DYE_PLANTS):
             w.put(x0, g - 1, (STRIP_Z[0] + STRIP_Z[1]) // 2, 'water')
             w.remove(x0, g, (STRIP_Z[0] + STRIP_Z[1]) // 2)
     cx0, cx1, cz = COMPOSTERS

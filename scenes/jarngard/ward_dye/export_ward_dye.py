@@ -164,8 +164,8 @@ def note_lines(res, model, unmapped, left_out):
     strips = res['info']['strips']
     lo, hi = model.min, model.max
     size = tuple(b - a + 1 for a, b in zip(lo, hi))
-    rows = [f'    {s["name"]:<22} {wxr(*s["x"])}' for s in strips[:len(K.REGROW)]]
-    spare = strips[len(K.REGROW):]
+    rows = [f'    {s["name"]:<22} {wxr(*s["x"])}  ({s["colour"]} dye)' for s in strips[:len(K.DYE_PLANTS)]]
+    spare = strips[len(K.DYE_PLANTS):]
     return [
         '',
         'FOR THE BEDROCK REALM: build by hand from the world coordinates below (the viewer shows every',
@@ -191,9 +191,11 @@ def note_lines(res, model, unmapped, left_out):
         f'{wzr(30, 33)} that crosses the ward between the middle row and the pens.',
         '',
         f'Dye garden (front row): {wxr(*K.GARDEN[:2])}, {wzr(*K.GARDEN[2:])}; 2 x 8 strips at {wzr(*K.STRIP_Z)},',
-        'east to west:', *rows,
+        'one strip per dye a plant gives directly, east to west:', *rows,
         f'    then {len(spare)} spare strips from {wxr(*spare[0]["x"])} to {wxr(*spare[-1]["x"])} (every 3 blocks);',
         f'    composters along Z {wz(K.COMPOSTERS[2])}, {wxr(K.COMPOSTERS[0], K.COMPOSTERS[1])}, behind the spares.',
+        '    The other dyes: blue from lapis, black from squid ink sacs; lime, cyan, purple, gray and light',
+        '    gray are crafted from two dyes.',
         f'Kiln house: {wxr(kiln[0], kiln[1])}, {wzr(kiln[2], kiln[3])}, door on the north side.',
         f'Apiary (the greymantle apiary module, over the second Dyehouse vault): its plot {wxr(16, 31)}, {wzr(16, 31)};',
         f'    fence and lean-to {wxr(y0, y1)}, {wzr(K.YARD[2], K.YARD[3])}; gate in the north fence at X {wx(ag[0])}, Z {wz(ag[1])};',
@@ -214,6 +216,11 @@ def note_lines(res, model, unmapped, left_out):
         '    Kiln house vault runs under the shared wall (its outer hall row sealed by its own wall).',
         '',
         f'Build by hand, not in any file (entities): {hand}.',
+        'Planting the garden (Bedrock): every flower on grass. The tall flowers (rose bush, sunflower, peony,',
+        'lilac) drop a copy when you use bone meal on them. Small flowers (orange tulip, blue orchid, lily of',
+        'the valley): in Bedrock, bone meal on one spreads copies onto the grass round it (not in Java), so',
+        'one of each fills its strip. Cactus on sand with nothing beside it; it grows by itself.',
+        'Cocoa beans on the jungle logs; replant a bean from each harvest.',
         f'Also by hand (they stand over ward 1\'s tower foot, so the files leave them out): {over}.',
         'Bedrock: the hoppers, copper golems, item frames and plants get a separate Bedrock check.',
         '',
