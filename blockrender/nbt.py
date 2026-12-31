@@ -13,7 +13,9 @@ Standard library only. Python values map to tags like this when writing:
 
 `read()` returns plain Python values (int, float, str, dict, list) with
 arrays as IntArray / LongArray / ByteArray, so files can be checked in tests.
-Files are gzip-compressed big-endian NBT with an unnamed (or named) root.
+Files are gzip-compressed big-endian NBT (Java Edition) with an unnamed (or
+named) root; `little=True` reads and writes little-endian NBT, uncompressed by
+default (Bedrock Edition, e.g. .mcstructure).
 """
 from __future__ import annotations
 
@@ -101,76 +103,88 @@ def _tag_of(v):
     raise TypeError(f'no NBT tag for {type(v).__name__}')
 
 
-def _w_str(out, s):
+def _w_str(out, s, e='>'):
     b = s.encode('utf-8')          # (modified UTF-8 only differs for NUL / astral chars)
-    out.write(struct.pack('>H', len(b)))
+    out.write(struct.pack(e + 'H', len(b)))
     out.write(b)
 
 
-def _w_payload(out, tag, v):
+def _w_payload(out, tag, v, e='>'):
     if isinstance(v, _Num):
         v = v.v
     if tag == BYTE:
-        out.write(struct.pack('>b', int(v)))
+        out.write(struct.pack(e + 'b', int(v)))
     elif tag == SHORT:
-        out.write(struct.pack('>h', v))
+        out.write(struct.pack(e + 'h', v))
     elif tag == INT:
-        out.write(struct.pack('>i', v))
+        out.write(struct.pack(e + 'i', v))
     elif tag == LONG:
-        out.write(struct.pack('>q', v))
+        out.write(struct.pack(e + 'q', v))
     elif tag == FLOAT:
-        out.write(struct.pack('>f', v))
+        out.write(struct.pack(e + 'f', v))
     elif tag == DOUBLE:
-        out.write(struct.pack('>d', v))
+        out.write(struct.pack(e + 'd', v))
     elif tag == BYTE_ARRAY:
-        out.write(struct.pack('>i', len(v)))
+        out.write(struct.pack(e + 'i', len(v)))
         out.write(bytes(v))
     elif tag == STRING:
-        _w_str(out, v)
+        _w_str(out, v, e)
     elif tag == LIST:
         et = getattr(v, 'tag_type', None)
         if et is None:
             et = _tag_of(v[0]) if v else END
-        out.write(struct.pack('>bi', et, len(v)))
+        out.write(struct.pack(e + 'bi', et, len(v)))
         for item in v:
-            _w_payload(out, et, item)
+            _w_payload(out, et, item, e)
     elif tag == COMPOUND:
         for k, item in v.items():
             t = _tag_of(item)
-            out.write(struct.pack('>b', t))
-            _w_str(out, k)
-            _w_payload(out, t, item)
+            out.write(struct.pack(e + 'b', t))
+            _w_str(out, k, e)
+            _w_payload(out, t, item, e)
         out.write(b'\x00')
     elif tag == INT_ARRAY:
-        out.write(struct.pack(f'>i{len(v)}i', len(v), *v))
+        out.write(struct.pack(f'{e}i{len(v)}i', len(v), *v))
     elif tag == LONG_ARRAY:
-        out.write(struct.pack(f'>i{len(v)}q', len(v), *v))
+        out.write(struct.pack(f'{e}i{len(v)}q', len(v), *v))
     else:
         raise ValueError(tag)
 
 
-def dumps(root: dict, name='') -> bytes:
-    """Uncompressed NBT bytes for a root compound."""
+def dumps(root: dict, name='', little=False) -> bytes:
+    """Uncompressed NBT bytes for a root compound (big-endian as in Java
+    Edition, or little-endian as in Bedrock Edition files)."""
+    e = '<' if little else '>'
     out = io.BytesIO()
-    out.write(struct.pack('>b', COMPOUND))
-    _w_str(out, name)
-    _w_payload(out, COMPOUND, root)
+    out.write(struct.pack(e + 'b', COMPOUND))
+    _w_str(out, name, e)
+    _w_payload(out, COMPOUND, root, e)
     return out.getvalue()
 
 
-def write(path, root: dict, name=''):
-    """Write a gzip-compressed NBT file (mtime 0, so output is reproducible)."""
+def write(path, root: dict, name='', little=False, compress=None):
+    """Write an NBT file: gzip-compressed big-endian by default (mtime 0, so
+    output is reproducible); `little=True` writes little-endian, uncompressed
+    unless `compress=True` (Bedrock's .mcstructure is uncompressed)."""
+    data = dumps(root, name, little)
+    if compress is None:
+        compress = not little
     with open(path, 'wb') as f:
+        if not compress:
+            f.write(data)
+            return
         with gzip.GzipFile(fileobj=f, mode='wb', mtime=0) as g:
-            g.write(dumps(root, name))
+            g.write(data)
 
 
 # ---------------------------------------------------------------- reader
 class _R:
-    def __init__(self, data):
+    def __init__(self, data, little=False):
         self.d, self.i = data, 0
+        self.e = '<' if little else '>'
 
     def take(self, fmt):
+        fmt = self.e + fmt[1:]
         v = struct.unpack_from(fmt, self.d, self.i)
         self.i += struct.calcsize(fmt)
         return v
@@ -221,9 +235,9 @@ class _R:
         raise ValueError(f'bad tag {tag}')
 
 
-def loads(data: bytes):
+def loads(data: bytes, little=False):
     """(root name, root compound) from uncompressed NBT bytes."""
-    r = _R(data)
+    r = _R(data, little)
     (t,) = r.take('>b')
     if t != COMPOUND:
         raise ValueError('root is not a compound')
@@ -231,10 +245,11 @@ def loads(data: bytes):
     return name, r.payload(COMPOUND)
 
 
-def read(path):
-    """Root compound of a (gzip-compressed or raw) NBT file."""
+def read(path, little=False):
+    """Root compound of a (gzip-compressed or raw) NBT file; `little=True` for
+    little-endian (Bedrock) files."""
     with open(path, 'rb') as f:
         data = f.read()
     if data[:2] == b'\x1f\x8b':
         data = gzip.decompress(data)
-    return loads(data)[1]
+    return loads(data, little)[1]

@@ -107,8 +107,9 @@ private Pages.
   manifests, `index.json`, determinism.
 - [Site pages](docs/tools/site-pages.md): how the Styles pages are
   generated from the manifests and `index.json`.
-- [Exports](docs/tools/exports.md): Litematica, structure block, OBJ, block
-  snapshot and the browser 3D viewer.
+- [Exports](docs/tools/exports.md): Litematica, structure block, Bedrock
+  `.mcstructure` and behaviour pack (Realms, Structura), OBJ, block snapshot
+  and the browser 3D viewer.
 - [GitHub Actions](docs/tools/github-actions.md): the reusable actions
   (`setup-blockrender`, `render-styles`, `build-docs`), the reusable
   render workflow, the pull request CI (with a `site-preview` artifact) and
@@ -118,11 +119,13 @@ private Pages.
 ```
 blockrender/       world.py  textures.py  palette.py  shapes.py  render.py  __main__.py
                    export.py  states.py  nbt.py  viewer.html   (3D export)
+                   bedrock.py  bedrock_blocks.json   (Java -> Bedrock blocks)
                    style.py       (style.toml loader: list / check)
 blockrender/tools/ render.py (render CLI: python -m blockrender.tools render),
                    site.py (Styles pages for the docs site), run_scene.py,
                    site_coverage.py (fails when a render is missing from the site),
-                   label_report.py (label-report: label counts, crossings, leader over Mason pictures)
+                   label_report.py (label-report: label counts, crossings, leader over Mason pictures),
+                   bedrock_table.py (regenerates bedrock_blocks.json)
 tests/             unit tests (exporters, manifest loader, render CLI, site pages, site coverage); fixtures/ holds a
                    tiny test style
 scenes/examples/   blocks_demo.py and a tiny style.toml (the smallest manifest; generic examples)
