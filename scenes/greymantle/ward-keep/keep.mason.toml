@@ -4,7 +4,7 @@ name = "ward_keep"
 title = "Ward keep"
 # the pictures the module page shows
 views = ["iso", "iso_rear", "front", "plan_ground", "plan_middle", "plan_upper", "plan_roof", "section", "cutaway"]
-exports = ["litematic", "nbt", "html"]
+exports = ["litematic", "nbt", "mcstructure", "mcpack", "html"]   # mcstructure + mcpack: Bedrock
 
 # the file's frame to world X, Y, Z: the plot's corner, the walking level at Y 93
 [placement]

@@ -5,7 +5,7 @@ scale = 44                     # ESTIMATE (view only): px per block in the isome
 # the pictures the module page shows, under its file names
 views = ["iso", "rear", "front", "plan_ground", "section", "cutaway"]
 files = {rear = "apiary_iso_rear", plan_ground = "apiary_plan"}
-exports = ["litematic", "nbt", "html", "obj"]   # the .obj comes with its .mtl
+exports = ["litematic", "nbt", "mcstructure", "mcpack", "html", "obj"]   # the .obj comes with its .mtl; mcstructure + mcpack: Bedrock (first building with them)
 
 # the hives and the beds, which no line's label names (things: x 6..11, z 6 and 7, the hives at y 2)
 [[labels]]
