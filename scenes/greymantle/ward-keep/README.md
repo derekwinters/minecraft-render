@@ -13,7 +13,8 @@ for two tiers under a bigger spire.
 
 The render set covers the outside (front-left and back-right isos, front
 elevation), a plan per tier and a roof plan, a section and a cutaway, and the
-3D files (Litematica, structure block, browser viewer and a placement note).
+3D files (Litematica, structure block, Bedrock structure and behaviour pack,
+browser viewer and a placement note).
 The interior is the storey floors only. The 75-block keep has three views and
 no 3D files.
 
@@ -179,3 +180,11 @@ self-contained browser viewer with a layer slider) and
 `ward_keep_placement.txt` (the paste corner and the tile corners). 17,228
 blocks, box 32 x 102 x 32, paste corner X 0, Y 91, Z 0 in the plot frame (see
 Decisions).
+
+For Bedrock it also writes `ward_keep.mcstructure` (one file: Bedrock's
+structure limit is 64 x 384 x 64, so the 102-tall keep needs no tiles) and
+`ward_keep_bedrock.mcpack`, a behaviour pack holding it: activate the pack,
+then `/structure load blockrender:ward_keep X 91 Z` at the plot's north-west
+corner, or open the `.mcstructure` in Structura for a ghost-block guide. The
+placement note has the steps (docs/tools/exports.md, "Bedrock"). Every block
+has a Bedrock block of its own; none is substituted.

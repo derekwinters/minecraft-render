@@ -1,0 +1,43 @@
+# The Palespire quarry house: the small work building on the rim of the
+# mining quarry (quarry.py stamps it beside the pit). A compact stone hall,
+# smaller than the workshops (USER: "make the quarry building smaller"),
+# one storey with a 45-degree deepslate brick gable to the street, a
+# pointed front door, a side door toward the pit and open slits. A
+# villager workplace: a stonecutter inside (a mason's job site) to dress
+# the quarried stone; the rest of the interior stays plain and can change.
+# Places are counted from the hall's front-left corner, y 0 the floor
+# course (the walking surface inside y 1, the grass y -1).
+# Sources: USER = stated by the user, ESTIMATE = proposed here.
+theme: palespire
+site: 1x1 chunks                      # ESTIMATE: the house alone; quarry.py stamps it on the rim
+
+buildings:
+  - name: house
+    at: {left: 3, front: 3}           # ESTIMATE: the hall's front-left corner on the site
+    workshop hall:
+      wide: 7                         # ESTIMATE (USER: smaller than the workshops' 11 x 9)
+      deep: 7                         # ESTIMATE
+      walls: 5                        # USER (tower hall): 4 rows of air and the ceiling on row 5
+      pilasters: {wide: 1, at: every corner}   # ESTIMATE: slimmer than the workshops' for the small hall
+      corbels: {every: 2, along: left and right}   # ESTIMATE: under the eaves
+      ridge: front to back            # ESTIMATE: the gable to the street
+      roof: 45-degree                 # ESTIMATE: as the glassmaker, ridge y 9
+      eaves: 1                        # ESTIMATE
+      weathered: {row: 1, seed: 7}    # ESTIMATE: moss and cracks low down only
+    hall opening:
+      - {wall: front, at: 3 to 3, rows: 1 to 2, frame: ring, door: yes, step: yes}   # ESTIMATE: a pointed front door
+      - {wall: front, at: [1, 5], rows: 2 to 3}      # ESTIMATE: open slits either side of the door
+      - {wall: right, at: 3 to 3, rows: 1 to 2, door: yes}   # ESTIMATE: the side door toward the pit
+      - {wall: right, at: [5], rows: 2 to 3}
+      - {wall: left, at: [2, 4], rows: 2 to 3}
+      - {wall: back, at: [3], rows: 2 to 3}
+    hall blocks:
+      - stonecutter at 2 1 4, axis x                # ESTIMATE: the mason's job block
+      - grindstone at 1 1 2                         # ESTIMATE: tools kept sharp
+      - barrel at 1 1 5, facing up                  # ESTIMATE: stores
+      - barrel at 1 1 4, facing up
+      - stone bricks at 4 1 5 to 5 1 5              # ESTIMATE: dressed blocks waiting to go
+      - stone brick slab at 5 2 5, half bottom
+      - lantern at 3 4 3, hanging yes               # ESTIMATE: a light from the ceiling
+      - stone bricks at 1 5 5 to 1 10 5             # ESTIMATE: a stone brick chimney through the left slope, to y 10
+      - stone brick wall at 1 11 5

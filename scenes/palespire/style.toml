@@ -3,12 +3,12 @@
 # corner turrets on stepped corbels, lit belfry slits and clusters of deepslate
 # brick spires, joined by a lower crenellated curtain wall). Plain stone walls
 # and deepslate brick roofs (USER). Its own palette (roles.py, which the Mason theme follows) and Mason theme
-# (palespire.theme): the castle, its tower, the tower hall and the workshops are written in Mason; it
+# (palespire.theme): the castle, its tower, the tower hall and the workshops are written in Mason (the quarry's house too, stamped by quarry/quarry.py); it
 # shares no code or docs with greymantle, and is told apart from it by shape and
 # height, not materials (README: What makes it Palespire). "palespire" is a working name.
 # Spec: docs/tools/style-manifest.md.
 title = "Palespire"
-summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle and its tower (written in Mason), the tower hall (written in Mason) and three work buildings for the town round the castle: the glassmaker, the brewery and the stonemason, shown together as a little street."
+summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle and its tower (written in Mason), the tower hall (written in Mason) and three work buildings for the town round the castle: the glassmaker, the brewery and the stonemason, shown together as a little street, and a small mining quarry with a timber crane tower and a quarry house."
 order = 30
 hero = "twin-tower-castle/palespire_castle_iso.png"
 
@@ -166,3 +166,30 @@ outputs = [
 ]
 hero = "palespire_workshops_street.png"
 readme = "workshops/README.md"
+
+# ------------------------------------------------------------------ the mining quarry
+# A small stepped stone pit with a timber crane tower and a small quarry house (quarry/quarry.py, which stamps
+# the house from quarry/quarry_house.mason.yaml, the workshop hall words). USER: a mining quarry for Palespire,
+# the pit small, the crane tower kept, the quarry building small; then the pit deeper and the crane on the house
+# side. Every size is an ESTIMATE (see quarry/README.md).
+[[module]]
+id = "quarry"
+title = "Mining quarry"
+summary = "A small, deep open stone quarry: a 15 x 13 pit stepped down its front and right sides (ledges 3, 6 and 9 down, each 2 wide) to a floor 12 below the grass, its left and back walls sheer and shored with spruce posts and log walers; on the house side of the pit a 3 x 3 spruce crane tower on the pit floor to a railed platform at y 6, a mast and a jib on y 10 reaching out over the pit with a chain hoist holding a block of stone and a counterweight on its tail over the rim; loose stone piles round the rim and in the pit; and on the rim a small 7 x 7 stone quarry house (a workshop hall with a 45-degree deepslate brick gable, ridge y 9, and a chimney) with a stonecutter, the mason's job block, and a path from its side door to the tower's ladder."
+scene = ["quarry/quarry.py"]
+outputs = [
+  { glob = "out/palespire_quarry_iso.png", caption = "From the front-left, labelled" },
+  { glob = "out/palespire_quarry_iso_back.png", caption = "From the back-right: the steps, the shored left wall behind the tower and the house's side door" },
+  { glob = "out/palespire_quarry_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/palespire_quarry_plan.png", caption = "Plan cut at y 1: the pit's ledges and floor, the crane tower by the house and the path to it" },
+  { glob = "out/palespire_quarry_section.png", caption = "Section through the crane tower (z >= 6): the sheer left wall, the tower, the jib, the hoist and the steps" },
+  { glob = "out/palespire_quarry_cutaway.png", caption = "The quarry house cut away above y 2: the stonecutter, grindstone and barrels" },
+]
+hero = "palespire_quarry_iso.png"
+exports = [
+  "out/palespire_quarry_3d/palespire_quarry.litematic",
+  "out/palespire_quarry_3d/palespire_quarry*.nbt",
+  "out/palespire_quarry_3d/palespire_quarry_viewer.html",
+  "out/palespire_quarry_3d/palespire_quarry_placement.txt",
+]
+readme = "quarry/README.md"

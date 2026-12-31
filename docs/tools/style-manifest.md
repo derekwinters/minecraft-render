@@ -32,7 +32,7 @@ and a lookout turret in `house/`, `shop/`, `chapel/` and `turret/`, side by
 side in `compare.py`) and `scenes/colour-themes/` (twelve
 colour palettes kept as ideas for future styles, each a Mason theme shown on
 placeholder buildings on one page) and `scenes/frosthaven/` (Frosthaven, the Norse viking timber
-village concept: the longhouse, dwelling, smithy, palisade and jetty modules,
+village concept: the longhouse, dwelling, smithy, mining outpost, palisade and jetty modules,
 written in Mason with the Norse words, and the whole-village render in `village/`), plus the tiny `scenes/examples/` (generic examples rather than a
 build style; the one CI renders on every pull request). The repo's cities are
 `scenes/jarngard/` (Järngård, the walled-ward city built in the greymantle
@@ -190,7 +190,7 @@ within a style, because each becomes the output folder
 | `scene` | required | required | scene or list | What to run; see *Scenes*. |
 | `outputs` | required, non-empty | required, non-empty | list of outputs | The images the scenes write; see *Outputs*. Order is gallery order; on a module page each image goes to the section of its `kind`. |
 | `hero` | optional | optional | file name | The headline image: a file name (not a path) that matches the base name of one output glob, or a pattern (not checked). Default: the first image the first output matches. |
-| `exports` | optional | optional | list of outputs | 3D files to offer for download: `.litematic`, `.nbt`, `.obj`, `_viewer.html` (embedded or linked), placement notes. Same forms as `outputs`. |
+| `exports` | optional | optional | list of outputs | 3D files to offer for download: `.litematic`, `.nbt`, `.mcstructure` and `_bedrock.mcpack` (Bedrock), `.obj`, `_viewer.html` (embedded or linked), placement notes. Same forms as `outputs`. |
 | `readme` | optional | optional | path | Hand-written prose: the *Notes* section of the module page (for example `LOGGING_HUT.md`). Must exist. |
 | `mason` | not allowed | optional | path or list of paths | The Mason building file(s) the module is built from, shown whole under *Mason source* on its module page. Needed only when a `.py` scene builds the module from them (the gatehouse, the curtain wall); see *Mason source*. |
 | `variants` | not allowed | optional | tables | `[[module.variants]]`; see *Variants*. |
