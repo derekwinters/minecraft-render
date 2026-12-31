@@ -77,8 +77,8 @@ yaw = 35
 pitch = 50
 scale = 48
 clip = {x = [8, 30], y = ["", 1]}
-title = "the feasting tables either side of the long fire (cut above row 1)"
-note = "Two tables of oak top slabs (scrubbed boards, light against the spruce floor), 7 long like the fire's kerb, between the kerb and the roof posts; dark oak stair stools between the posts, barrels as kegs at the cauldron end. All sizes ESTIMATE (design concept)."
+title = "the feasting tables the length of the hall, either side of the fire (cut above row 1)"
+note = "Two tables of oak top slabs (scrubbed boards, light against the spruce floor) running the long way of the hall either side of the fire, 18 long (the front one with a gap at the side door), between the kerb and the roof posts; dark oak stair stools between the posts, barrels as kegs at the east ends. All sizes ESTIMATE (design concept)."
 style = {label_size = 24, ao = 0.3}
 
 [cuts.section]
@@ -305,7 +305,7 @@ side = "right"
 views = ["cutaway"]
 
 [[labels]]
-text = "Feasting tables either side of the fire"
+text = "Feasting tables the length of the hall, either side of the fire"
 at = [17.5, 0.5, 13.5]
 side = "right"
 views = ["cutaway"]
@@ -426,8 +426,8 @@ views = ["plan"]
 
 
 [[labels]]
-text = "Front table: oak top slabs, 7 long"
-at = [16.5, 1, 9.5]
+text = "Front table: oak top slabs, gap at the side door"
+at = [12.5, 1, 9.5]
 side = "left"
 views = ["tables"]
 
@@ -462,7 +462,7 @@ side = "right"
 views = ["tables"]
 
 [[labels]]
-text = "Barrels as kegs at the cauldron end"
-at = [23.5, 1, 9.5]
+text = "Tables run 18 long, to a barrel keg by the ladder"
+at = [28.5, 1, 9.5]
 side = "right"
 views = ["tables"]

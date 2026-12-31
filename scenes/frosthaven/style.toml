@@ -38,15 +38,15 @@ readme = "village/README.md"
 [[module]]
 id = "longhouse"
 title = "Longhouse"
-summary = "The chieftain's hall, 29 x 11: bow-sided timber-framed walls (stripped sill beam and posts, daub panels) on a mossy cobble footing, a dark-oak-banded shingle roof down to 2 above the yard on dark oak props, ridge and eaves sweeping up toward both gables, crossed bargeboards with dragon heads, a gabled porch with a carved lintel, carved hoods over the gable doors, a smoke louvre over the long fire; inside, wall benches, feasting tables either side of the fire, tapestries, a high seat and a loft over the stores; shields, a weapon rack, firewood and barrels round the yard."
+summary = "The chieftain's hall, 29 x 11: bow-sided timber-framed walls (stripped sill beam and posts, daub panels) on a mossy cobble footing, a dark-oak-banded shingle roof down to 2 above the yard on dark oak props, ridge and eaves sweeping up toward both gables, crossed bargeboards with dragon heads, a gabled porch with a carved lintel, carved hoods over the gable doors, a smoke louvre over the long fire; inside, wall benches, feasting tables the length of the hall either side of the fire, tapestries, a high seat and a loft over the stores; shields, a weapon rack, firewood and barrels round the yard."
 scene = ["longhouse/longhouse.mason.yaml"]
 outputs = [
   { glob = "out/frosthaven_longhouse_iso_front.png", caption = "From the front-left: the porch, props and shields along the long side, the banded roof and its smoke louvre" },
   { glob = "out/frosthaven_longhouse_iso_rear.png", caption = "From the back-right: the far gable door under its hood, firewood along the back wall, the back slope" },
   { glob = "out/frosthaven_longhouse_front.png", caption = "Front elevation with rulers: the ridge and eave lines rising toward the gables" },
   { glob = "out/frosthaven_longhouse_gable.png", caption = "Gable end elevation: the crossed bargeboards and dragon-head finials, the hooded door, vent and porch" },
-  { glob = "out/frosthaven_longhouse_cutaway.png", caption = "Cutaway, roof taken off: long fire with a table each side, benches, roof posts, tapestries, high seat, the loft over the store end" },
-  { glob = "out/frosthaven_longhouse_tables.png", caption = "The feasting tables either side of the long fire: dark oak top slabs, stools between the roof posts, the high table before the high seat" },
+  { glob = "out/frosthaven_longhouse_cutaway.png", caption = "Cutaway, roof taken off: long fire with a long table each side, benches, roof posts, tapestries, high seat, the loft over the store end" },
+  { glob = "out/frosthaven_longhouse_tables.png", caption = "The feasting tables running the length of the hall either side of the long fire: oak top slabs, stools between the roof posts, the high table before the high seat" },
   { glob = "out/frosthaven_longhouse_section.png", caption = "Long section on the ridge line: roof posts and tie beams, the loft and its ladder, the long fire under the louvre" },
   { glob = "out/frosthaven_longhouse_plan.png", caption = "Plan cut at row 2" },
 ]
