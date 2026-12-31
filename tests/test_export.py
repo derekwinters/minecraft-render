@@ -14,7 +14,8 @@ from blockrender import World                                         # noqa: E4
 from blockrender import nbt                                           # noqa: E402
 from blockrender.export import (Model, Placement, export, pack_bits, unpack_bits,  # noqa: E402
                                 litematic_bits, read_litematic, read_snapshot, read_structure,
-                                structure_tiles, state_boxes, info, hand_boxes, _viewer_data)
+                                structure_tiles, state_boxes, info, hand_boxes, _viewer_data,
+                                mirror_x_props)
 from blockrender.states import Mapper, item_count                    # noqa: E402
 
 
@@ -446,3 +447,107 @@ class TestViewerHandPlaced(unittest.TestCase):
                 self.assertNotIn(rel, blocks)
                 self.assertFalse(any('armor_stand' in v[0] for v in blocks.values()))
                 self.assertEqual(len(blocks), len(m.states))
+
+
+def _mirror_boxes(boxes):
+    """Boxes mirrored across the cell's east-west middle, as the viewer's Flip draws them."""
+    return sorted((round(1 - hi[0], 4), round(lo[1], 4), round(lo[2], 4),
+                   round(1 - lo[0], 4), round(hi[1], 4), round(hi[2], 4)) for lo, hi in boxes)
+
+
+def _boxes(boxes):
+    return sorted(tuple(round(v, 4) for v in (*lo, *hi)) for lo, hi in boxes)
+
+
+class TestViewerFlip(unittest.TestCase):
+    """The viewer's Flip toggle: block states mirrored east <-> west (export.mirror_x_props)."""
+
+    def test_props(self):
+        m = lambda **p: dict(mirror_x_props(list(p.items())))         # noqa: E731
+        self.assertEqual(m(facing='east', half='top', shape='inner_left'),
+                         {'facing': 'west', 'half': 'top', 'shape': 'inner_right'})
+        self.assertEqual(m(facing='north', shape='outer_right'), {'facing': 'north', 'shape': 'outer_left'})
+        self.assertEqual(m(facing='south', hinge='left', open='true')['hinge'], 'right')
+        self.assertEqual(m(facing='west', type='left'), {'facing': 'east', 'type': 'right'})
+        self.assertEqual(m(north='true', east='true', south='false', west='false'),
+                         {'north': 'true', 'east': 'false', 'south': 'false', 'west': 'true'})
+        self.assertEqual(m(east='low', west='tall', up='true'), {'east': 'tall', 'west': 'low', 'up': 'true'})
+        self.assertEqual(m(shape='ascending_east'), {'shape': 'ascending_west'})
+        self.assertEqual(m(shape='north_west'), {'shape': 'north_east'})
+        self.assertEqual(m(axis='x'), {'axis': 'x'})
+        self.assertEqual(m(facing='up'), {'facing': 'up'})
+        self.assertEqual([m(rotation=str(r))['rotation'] for r in (0, 4, 8, 12, 1, 15)],
+                         ['0', '12', '8', '4', '15', '1'])
+        self.assertEqual(m(facing='+x', wall='-x'), {'facing': '-x', 'wall': '+x'})   # library props (by hand)
+        self.assertEqual(list(mirror_x_props([('west', 'true'), ('north', 'x')])),   # a lone side moves
+                         [('east', 'true'), ('north', 'x')])
+
+    def test_states_mirror_their_shapes(self):
+        # the mirrored state is drawn exactly as the mirror image of the original
+        hz = ('north', 'east', 'south', 'west')
+        states = []
+        for f in hz:
+            for half in ('bottom', 'top'):
+                for sh in ('straight', 'inner_left', 'inner_right', 'outer_left', 'outer_right'):
+                    states.append(('minecraft:oak_stairs', {'facing': f, 'half': half, 'shape': sh}))
+            for hinge in ('left', 'right'):
+                for op in ('false', 'true'):
+                    states.append(('minecraft:oak_door', {'facing': f, 'half': 'lower', 'hinge': hinge, 'open': op}))
+            for op in ('false', 'true'):
+                states.append(('minecraft:oak_trapdoor', {'facing': f, 'half': 'bottom', 'open': op}))
+            for mid in ('minecraft:wall_torch', 'minecraft:white_wall_banner', 'minecraft:ladder',
+                        'minecraft:stone_button', 'minecraft:oak_fence_gate', 'minecraft:cocoa'):
+                states.append((mid, {'facing': f}))
+        for e in ('true', 'false'):
+            for wv in ('true', 'false'):
+                for mid in ('minecraft:oak_fence', 'minecraft:glass_pane'):
+                    states.append((mid, {'north': 'true', 'east': e, 'south': 'false', 'west': wv}))
+        states.append(('minecraft:stone_brick_wall', {'up': 'true', 'north': 'none', 'east': 'low',
+                                                      'south': 'tall', 'west': 'none'}))
+        for mid, p in states:
+            props = tuple(p.items())
+            self.assertEqual(_boxes(state_boxes(mid, tuple(mirror_x_props(props)))),
+                             _mirror_boxes(state_boxes(mid, props)), (mid, p))
+
+    def test_matches_a_mirrored_world(self):
+        # the same states as the build mirrored in the library and mapped afresh
+        w = World()
+        w.put(0, 0, 0, 'stone_brick_stairs', facing='-z')      # inner and outer stair corners
+        w.put(1, 0, 0, 'stone_brick_stairs', facing='-z')
+        w.put(0, 0, 1, 'stone_brick_stairs', facing='-x')
+        w.put(4, 0, 0, 'stone_brick_stairs', facing='+z')
+        w.put(4, 0, 1, 'stone_brick_stairs', facing='+x')
+        w.door(7, 0, 0, 'dark_oak_door', facing='-z', hinge='left')
+        w.door(9, 0, 0, 'dark_oak_door', facing='+x', hinge='right', open=True)
+        w.put(11, 0, 0, 'oak_fence')
+        w.put(12, 0, 0, 'oak_fence')
+        w.put(11, 0, 1, 'oak_fence')
+        w.put(14, 0, 0, 'glass_pane')
+        w.put(15, 0, 0, 'glass_pane')
+        w.put(14, 0, 2, 'stone_brick_wall')
+        w.put(15, 0, 2, 'stone_brick_wall')
+        w.put(17, 0, 0, 'chest', facing='+x')
+        w.put(18, 0, 0, 'spruce_trapdoor', facing='-x', half='top')
+        w.put(19, 0, 0, 'wall_torch', wall='-x')
+        w.put(20, 0, 0, 'white_banner', wall='+x')
+        m0, m1 = Model(w), Model(w, Placement(mirror_x=True))
+        p = Placement(mirror_x=True).pos
+        for q, (mid, props) in m0.states.items():
+            self.assertEqual(dict(mirror_x_props(props)), dict(m1.states[p(*q)][1]), (q, mid, props))
+
+    def test_viewer_has_the_toggle(self):
+        w = World()
+        w.put(0, 0, 0, 'oak_stairs', facing='+x')
+        w.put(1, 0, 0, 'armor_stand', facing='+x')
+        data = _viewer_data(Model(w), 't', '')
+        stair = next(e for e in data['palette'] if e['id'] == 'minecraft:oak_stairs')
+        self.assertIn('facing=east', stair['props'])
+        self.assertIn('facing=west', stair['mprops'])
+        stand = next(e for e in data['palette'] if e.get('hand'))
+        self.assertEqual(stand['mprops'], 'facing=-x')
+        tpl = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'blockrender', 'viewer.html')
+        with open(tpl, encoding='utf-8') as f:
+            html = f.read()
+        self.assertIn('<button id="flip" aria-pressed="false"', html)
+        self.assertIn('function mirrorData(d)', html)
+        self.assertIn('window.viewer.flip = setFlip;', html)
