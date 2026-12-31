@@ -205,3 +205,19 @@ outputs = [
   { glob = "out/highneedle_warped_nightstone_gilt_iso.png", caption = "Nightstone Gilt: a gilded blackstone plinth, warm windows and lanterns" },
   { glob = "out/highneedle_warped_nightstone_dusk_iso.png", caption = "Nightstone Dusk: tuff brick upper storey, deepslate tile plinth, warped wart accents" },
 ]
+
+# ------------------------------------------------------------------ house materials for Lothras
+# The user asked for other house materials "similar but other shades", each house consistent
+# but not every house the same (USER). A preview only: the city and roles.py are unchanged.
+[[render]]
+id = "house-materials"
+title = "House materials for Lothras (preview)"
+summary = "The city's house in eight consistent material sets, today's two and six proposals in nearby shades, then a 15-house ward block in a weighted mix next to the same block in today's materials."
+scene = "house_materials/house_materials.py"
+outputs = [
+  { glob = "out/highneedle_house_materials_lineup.png", caption = "Every material set on one city house, labelled" },
+  { glob = "out/highneedle_house_materials_compare.png", caption = "The ward block today and in the mix, side by side" },
+  { glob = "out/highneedle_house_materials_cluster.png", caption = "The ward block in the weighted mix, from high up, one label per set" },
+  { glob = "out/highneedle_house_materials_cluster_right.png", caption = "The mixed ward block from the front-right" },
+  { glob = "out/highneedle_house_materials_today.png", caption = "The same ward block in today's materials" },
+]
