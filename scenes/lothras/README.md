@@ -33,7 +33,7 @@ The city's folder holds:
 
 A banded rock needle carries a corbelled cone of polished blackstone bricks.
 On it stand quartz brick terraces banded in blackstone, with cyan glass arcades, quartz houses with
-warped roofs, a cherry garden with chapels, turrets, and a keep under a warped
+warped roofs, a cherry garden, turrets, and a keep under a warped
 spire. The same design repeats,
 smaller, on the mountain's three lesser peaks. One builder (`needle_city` in
 `lothras.py`) makes the central city and the peak needles.
@@ -155,10 +155,10 @@ jumping, on a path at least 2 blocks wide:
   leaves a 2-wide walk outside it and keeps a plaza clear to the parapet.
 - **Walks:** houses and trees keep 2 blocks clear inside every parapet; the
   turret ring's turrets moved 1 block in against the terrace wall above, and
-  the market turrets 1 block in, so the walk passes them 2 wide. Turrets,
-  chapels and houses give way where a stair or a landing stands: the cherry
-  garden keeps 5 of its 8 chapels (one gave way to the west bridge before,
-  two to its stair) and the turret ring 6 of its 8 turrets.
+  the market turrets 1 block in, so the walk passes them 2 wide. Turrets
+  and houses give way where a stair or a landing stands: the turret ring
+  keeps 6 of its 8 turrets. (The cherry garden's small chapels gave way to
+  one chapel in the hall under the turret ring; see *Interiors*.)
 - **Check:** `routes.py` lists the routes (bridges, joined districts, tier
   stairs, stairwells); `tests/test_lothras_walkable.py` walks each with
   `blockrender.walk` (rises of half a block or a stair, 2 blocks of headroom,
@@ -183,21 +183,62 @@ jumping, on a path at least 2 blocks wide:
 The user, in game: "none of the buildings have doors yet", and of a pitch-dark
 stairwell, "the staircase towers need lighting".
 
-- **Doors:** every building (houses, market houses, chapels, the turret ring's
+- **Doors:** every building (houses, market houses, the chapel, the Arcanum, the armory and its lounge, the turret ring's
   and the market's turrets, keeps, keep turrets, tiny houses, stair houses) has
   a warped door. Houses stand open on the floor below (no raised floor of their
   own), so a door opens level with the street. `doors()` puts each door where
   the walk network reaches its outside and the cell inside is a floor with 2
   blocks of headroom, on the wall facing away from the needle's axis when it
-  can. No building is solid or without a floor inside; the interiors are empty.
+  can. No building is solid or without a floor inside.
 - **Light:** sea lanterns (light 15) are set flush, off the walking path: 4 to a
   turn in each stairwell's lining at head height over the ramp, over the well's
   floor and in the stair house's wall; in the foot corridor's ceiling every 4
   blocks; and in the floor of the hall round each stair house every 5 blocks.
   Every place a player stands in a stairwell, a foot corridor, a stair house
   or its hall has block light 8 or more (`blockrender.light`, Bedrock levels; 8
-  is the least anywhere), so no hostile mob spawns there. House interiors are
-  not lit yet.
+  is the least anywhere), so no hostile mob spawns there. Every building's
+  interior is lit too (see *Interiors*).
+
+### Interiors
+
+The user: "I want to add interiors to all the buildings. Small houses would be dwellings. Other buildings
+would have different dedicated roles like an enchantments and potions building ... An armory/smithy/blacksmith
+with storage for each type of weapon with item frames ... an archery range, and a lounge/library with seats and
+chairs and fireplaces ... make sure everything has good lighting but be creative with sources to match the theme
+of the building, and make sure to leave walking paths through the areas." Every block is a Bedrock block
+(the user plays Bedrock). Item frames and armour stands are entities: the exports list them to place by hand.
+
+`interiors.py` is the kit: a seeded wall packer puts furniture against the walls and keeps the middle free,
+then `light_up` places the fewest themed lights that bring every standing cell to light 8. The halls have their
+own modules: `arcanum.py`, `armory.py`, `chapel.py`. `interiors_render.py` draws them and exports the armory
+and the Arcanum.
+
+| Building | Where | Inside | Light |
+|---|---|---|---|
+| Dwellings (17) | houses on the lowest rings | 4 x 5 inside or more; seeded layouts (single, couple, scholar, family): beds, kitchen (smoker, crafting table), table and chairs, chests and barrels, bookshelf and lectern, plants, rugs | a lantern on the furniture, candles on the table, a lantern on chains, a shroomlight in the ceiling |
+| Shops (5) | market houses | a counter, wares (barrels with item frames), the trade's workstation: baker (smoker), herbalist (composter), cartographer, fletcher, weaver (loom); a sixth trade, jeweller, waits for a sixth shop | a lantern on the counter or on chains |
+| Arcanum | hall under the cherry garden, portal of 3 warped doors from the market tier | ground: foyer with a 2-wide stair, enchanting chamber (table, 26 bookshelves at the 1-block gap, crying obsidian, amethyst pillars, lectern, lapis chest), alchemy lab (brewing stands, water cauldrons, a soul campfire, 6 ingredient barrels with item frames); upper floor: arcane library (shelf rows 3 high, aisles 2 wide, lecterns, reading desks) | end rods, candles, sea lanterns set in the floor between the storeys, crying obsidian |
+| Armory | west crown hall (y 243) round the stair house | weapon hall: a double chest and item frames per weapon (sword, axe, bow, arrow, crossbow, trident, shield), armour stands; smithy: forge with a lava cauldron behind iron bars between lit blast furnaces, a flue to a chimney, anvils, smithing table, grindstone, quench cauldron, metal barrels; archery range: 4 lanes, target blocks in a hay backstop 15 to 18 blocks from a red-carpet shooting line behind a fence rail | lanterns on chains, glowstone behind iron bars, the forge |
+| Lounge and library | west crown hall above (y 255) | two fireplaces (campfires in blackstone hearths, chimney breasts outside the wall), armchairs and a table at each, a round reading table with 8 chairs, bookshelves and lecterns | the fires, lanterns on bookshelves and chains |
+| Chapel | hall under the turret ring, door from the cherry garden | pews either side of a centre aisle 3 wide (cyan carpet), altar of chiseled blackstone and gold, lecterns, blue and yellow glass | candles, lanterns on chains |
+| Keeps | every needle's top | central keep: great hall (long table, chairs, throne on a dais, banners); the peak keeps: guard rooms (beds, table, chests, armour stand) | lanterns on chains |
+| Turrets, keep turrets | rings and keep rims | lookouts and stores (chests, barrels) | a lantern |
+| Tiny houses (3 x 3) | round the keeps | wayshrines: candles on a bracket, a banner | candles |
+
+`tests/test_lothras_interiors.py` checks that every building has an interior, every floor cell and room is
+reached 2 wide with 2 of headroom from the door (1 wide only in the tiny buildings), every furniture face that is
+used is reached, no floor is more than 45% full, every standing cell has block light 8 or more, the enchanting
+table has 15 bookshelves or more at the gap, every weapon section has its frames, the range is 15 or more long,
+and every interior block exists in Bedrock.
+
+To make room for dwellings and halls the lots changed: a house is now 6 x 7 to 8 x 9 (4 x 5 inside or more)
+and a market house 5 x 7 to 6 x 8, a lot keeps 2 blocks clear all round (so the diagonal walks stay 2 wide) and
+may stand 1 block from the terrace wall above. Fewer, bigger houses fit: 14 dwellings on the central ring
+(20 before), 3 on the west crown (10 before), none on the south crown (2 before; the east crown had none),
+and the 8 tiny houses are wayshrines, and 5 shops (15 market houses before).
+
+`interiors_render.py` writes `out/lothras_interiors_*.png` and the armory and Arcanum exports in
+`out/lothras_armory_3d/` and `out/lothras_arcanum_3d/` (litematic, mcstructure, 3D viewer, placement notes).
 
 The renders place only visible blocks, so the section and the cutaway fill
 the cut rock with dark deepslate. Stairwells and tunnels remove the
