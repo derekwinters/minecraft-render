@@ -104,7 +104,8 @@ half of the front and east curtains and under the corner tower's footprint
 
 
 The views draw the ward the right way round: looking south from outside the gate, east is
-on the left, as in game (see `castlekit/handed.py`).
+on the left, as in game and in the 3D viewer (the library draws every frame world-true; the
+ward's design frame is the world's).
 
 
 ## Wards 1 to 4 site plan
@@ -162,8 +163,9 @@ ward added to Järngård (USER). It stands **west of ward 1** on chunks 162..164
 (world X 2592..2639, Z -224..-161; USER), sharing ward 1's west curtain, behind which stand
 ward 1's stable, the planned Nether portal hall and the animal pens; that is the spot the
 logging ward 2 proposal had. The design is drawn with that wall on its left and mirrored
-east-west into the world (X = 2639 - design x, Z = -224 + design z), so its plans read as
-the in-game top view, north at the bottom and east on the left. Layout v5 (USER, as built):
+east-west into the world (X = 2639 - design x, Z = -224 + design z); its renders draw the
+design frame mirrored (`castlekit/handed.py`), so they show the ward as built: the plans
+read as the in-game top view, north at the bottom and east on the left. Layout v5 (USER, as built):
 a dye garden of 2 x 8 strips across the front (north) row; a middle row with the greymantle
 **Kiln house** (furnaces for glass, terracotta, glazed terracotta and green dye over one
 standard vault) beside ward 1's wall, the style's **apiary** in the middle (USER) and the **Dyehouse**

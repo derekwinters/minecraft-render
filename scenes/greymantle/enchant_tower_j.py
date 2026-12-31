@@ -77,9 +77,9 @@ def iso_labels(info):
     for lab in I.iso_labels(info):
         t = lab.text
         if t.startswith('Diorite quoins'):
-            lab = L('Diorite vertex quoins, every other step', (F.VX, walk_y(2) + 3.5, Z0), 'left')
+            lab = L('Diorite vertex quoins, every other step', (F.VX, walk_y(2) + 3.5, Z0), 'right')
         elif t.startswith('Diorite sill + head'):
-            lab = L('Diorite sill under each small window', (XM + 0.5, walk_y(1) + 2, Z0), 'right')
+            lab = L('Diorite sill under each small window', (XM + 0.5, walk_y(1) + 2, Z0), 'left')
         out.append(lab)
     return out
 

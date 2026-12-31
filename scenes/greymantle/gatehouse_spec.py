@@ -39,19 +39,19 @@ def parts(info):
     ax0, ax1, z0, _ = info['passage']
     ah = info['opening'][1]
     xc = (ax0 + ax1 + 1) / 2
-    labs = [L(f'Arch voussoirs ({p.voussoirs.replace("_", " ")})', (ax0 - 0.5, WD.g + ah + 0.5, z0), 'left'),
+    labs = [L(f'Arch voussoirs ({p.voussoirs.replace("_", " ")})', (ax0 - 0.5, WD.g + ah + 0.5, z0), 'right'),
             L('Keystones (chiseled, a pair)' if p.wide % 2 == 0 else 'Keystone (chiseled)',
-              (xc, WD.g + ah + 0.5, z0), 'left'),
-            L(f'Springers ({p.springers.replace("_", " ").replace("bricks", "brick")} stairs)', (ax1 + 0.5, WD.g + ah - 0.4, z0), 'right')]
+              (xc, WD.g + ah + 0.5, z0), 'right'),
+            L(f'Springers ({p.springers.replace("_", " ").replace("bricks", "brick")} stairs)', (ax1 + 0.5, WD.g + ah - 0.4, z0), 'left')]
     if 'T' in info:                                   # the twin-tower gatehouse
         x0, x1, tz0, _ = info['footprint']
         T, TT = WD.g + info['T'], WD.g + info['TT']
-        labs += [L('Corbels (polished diorite) under a stone parapet', (xc, T + 0.7, z0 - 1), 'right'),
-                 L('Tower corbels, parapet and deepslate rail', (x0 + 1.5, TT + 0.7, tz0 - 1), 'left'),
-                 L('Wall walk enters the upper floor', (x0, info['walk_y'] + 1.5, z0 + 2), 'left'),
-                 L('Deepslate rail round a flat stone-brick deck', (xc + 2, T + 2.5, z0 - 1.5), 'left')]
+        labs += [L('Corbels (polished diorite) under a stone parapet', (xc, T + 0.7, z0 - 1), 'left'),
+                 L('Tower corbels, parapet and deepslate rail', (x0 + 1.5, TT + 0.7, tz0 - 1), 'right'),
+                 L('Wall walk enters the upper floor', (x0, info['walk_y'] + 1.5, z0 + 2), 'right'),
+                 L('Deepslate rail round a flat stone-brick deck', (xc + 2, T + 2.5, z0 - 1.5), 'right')]
     else:
-        labs.append(L('Walk continues over the arch', (xc, info['walk_y'] + 0.5, z0 + 1.5), 'right'))
+        labs.append(L('Walk continues over the arch', (xc, info['walk_y'] + 0.5, z0 + 1.5), 'left'))
     return labs
 
 
@@ -64,11 +64,11 @@ def labels(wd, info, b, front_only=False):
     labs = [l for l in parts(info) if not (front_only and 'deck' in l.text)]
     labs += [
         L(f'Passage {info["opening"][0]} wide x {info["opening"][1]} high: X {X(ps[0])}..{X(ps[1])}',
-          (ps[1] + 0.5, wd.g + 1, ps[2]), 'right'),
+          (ps[1] + 0.5, wd.g + 1, ps[2]), 'left'),
         L(f'Foundation pad ({R("base")}), top at Y {Y(wd.g - 1)}',
-          (fp[0] + 2, wd.g - 0.5, fp[2]), 'left'),
+          (fp[0] + 2, wd.g - 0.5, fp[2]), 'right'),
         L(f'Curtain stub (context), field face Z {Z(wd.ring[2])}',
-          (fp[1] + STUB - 0.5, info['walk_y'] + 1.5, wd.ring[2] + 0.5), 'right'),
+          (fp[1] + STUB - 0.5, info['walk_y'] + 1.5, wd.ring[2] + 0.5), 'left'),
     ]
     return labs
 
@@ -92,7 +92,7 @@ def main():
     render(w, iso('back-right'), f'{OUT}/gatehouse_spec_iso_ward.png',
            title=f'{title}: ward side', note=sub, scale=ISO_SCALE, style=st, compass=rose)
     render(w, ortho('front'), f'{OUT}/gatehouse_spec_front.png',
-           labels=[L(l.text, l.at, 'right') for l in labels(wd, info, b, front_only=True)],
+           labels=[L(l.text, l.at, 'left') for l in labels(wd, info, b, front_only=True)],
            title=f'{title}: front elevation (field side)', note=sub, scale=FRONT_SCALE,
            style=st, compass=rose, ruler=True,
            ruler_hmap=lambda x: wd.xz(x, 0)[0], ruler_vmap=lambda y: y + wd.dy(),

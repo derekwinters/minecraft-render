@@ -65,13 +65,13 @@ class Layout(unittest.TestCase):
 
 class Sides(unittest.TestCase):
     def test_by_screen_x_and_given_sides_kept(self):
-        cam = ortho('front')
-        labs = [L('l', (0, 0, 0)), L('r', (10, 0, 0)), L('pinned', (0, 1, 0), side='right')]
-        self.assertEqual(choose_sides(labs, cam, 5, 10), ['left', 'right', 'right'])
+        cam = ortho('front')                                     # seen from the front, +x is on the left
+        labs = [L('l', (10, 0, 0)), L('r', (0, 0, 0)), L('pinned', (10, 1, 0), side='right')]
+        self.assertEqual(choose_sides(labs, cam, -5, 10), ['left', 'right', 'right'])
 
     def test_a_long_column_hands_its_middle_points_across(self):
         cam = ortho('front')
-        labs = [L(f'{x}', (x, 0, 0)) for x in (0, 1, 2, 3, 4, 5, 9)]
+        labs = [L(f'{x}', (-x, 0, 0)) for x in (0, 1, 2, 3, 4, 5, 9)]   # screen x = x (+x drawn leftward)
         sides = choose_sides(labs, cam, 10, 10, slack=1)
         self.assertLessEqual(abs(sides.count('left') - sides.count('right')), 1)
         self.assertEqual(sides[0], 'left')                       # the farthest left stays left

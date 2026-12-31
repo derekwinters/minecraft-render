@@ -28,8 +28,8 @@ sys.path.insert(0, HERE)
 import ward_dye_kit as K                                    # noqa: E402
 from blockrender import World, render, iso, Style           # noqa: E402
 from blockrender.export import export, Placement            # noqa: E402
-from castlekit import handed as H                           # noqa: E402  (compass names; the path set by the kit)
-from blockrender import L                                   # noqa: E402  design-frame labels (world-true here)
+from castlekit import handed as H                           # noqa: E402  (the frame placed mirrored; the path set by the kit)
+from blockrender import L                                   # noqa: E402  design-frame labels
 
 NAME = 'ward_dye'
 FORMATS = ('litematic', 'nbt', 'html')   # as the Dyehouse and Kiln house exports (no OBJ)
@@ -231,14 +231,15 @@ def note_lines(res, model, unmapped, left_out):
 
 def check_views(res, w, out='out'):
     """Two check renders of the exported build (`w`, ward 1's wall left out), world-true: the
-    design frame drawn straight is the world's here (+x west, +z south; facing south, west is on
-    the right, as the library draws +x). The whole ward, and its vault level."""
+    design frame (+x west, +z south) is placed mirrored, so it is drawn mirrored
+    (castlekit/handed.py camera()), as the 3D viewer shows the files. The whole ward, and its
+    vault level."""
     g = res['g']
     st = Style(label_size=LABEL_SIZE, label_gap=12, glow=0.3)
     rose = H.rose(res['wd'].rose())          # design directions named for +x west
     gate = res['info']['gate']
     lo_y = min(p[1] for p in w.blocks)
-    render(w, iso('front-right'), f'{out}/ward_dye_export_iso.png', scale=VIEW_SCALE, style=st,
+    render(w, H.camera(iso('front-right')), f'{out}/ward_dye_export_iso.png', scale=VIEW_SCALE, style=st,
            title='Färgargården as exported, at its site west of ward 1 (from the north-west)',
            note=(f'Everything in the files: the north, south and west curtains with the wall gate, the two new corner '
                  f'towers, lanes, garden, pens, Kiln house, apiary, Dyehouse and their vaults.\nLeft out: the shared east '
@@ -256,7 +257,7 @@ def check_views(res, w, out='out'):
     for p, b in w.blocks.items():
         if p[1] <= g - 3:
             under.blocks[p] = b
-    render(under, iso('front-right', pitch=50), f'{out}/ward_dye_export_vaults.png', scale=VIEW_SCALE,
+    render(under, H.camera(iso('front-right', pitch=50)), f'{out}/ward_dye_export_vaults.png', scale=VIEW_SCALE,
            style=st, compass=rose,
            title=f'Färgargården as exported: the vault level (everything above Y {WALK_Y - 3} taken off)',
            note=(f'The three standard chunk vaults in the files, all on the middle row ({wzr(16, 31)}): the Kiln house\'s '

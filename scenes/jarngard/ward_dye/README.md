@@ -181,14 +181,18 @@ world:
 
 Design +x (right, the gate side) is **west**, the front (z 0) is **north**, the
 back is south and the left (x 0) side is **east**, ward 1's west curtain. The
-library draws +x to the right looking along +z (south), and facing south west
-is on your right, so every render of the design frame is world-true as drawn:
-the plans read as the in-game top view, north at the bottom and east on the
-left (as ward 1's `ward_plan_top.py`). `ward_dye_plan` carries world X / Z
-rulers and `ward_dye_plan_design` design x / z rulers; the picture is the same.
-The buildings' own module pictures (`dyehouse_*`, `kiln_house_*`) stay in their
-module frames, unmirrored (their "east" is +x): in this ward both buildings
-are built **mirrored**, so a module's east wall stands on the west.
+library draws every frame as the game does (+x east on the left looking along
++z, south), so the scenes here draw the design frame **mirrored**
+(`castlekit/handed.py`, `camera()`) and every render is world-true: the plans
+read as the in-game top view, north at the bottom and east on the left (as
+ward 1's `ward_plan_top.py`), and the isos match the ward's 3D viewer.
+`ward_dye_plan` carries world X / Z rulers and `ward_dye_plan_design` design
+x / z rulers; the picture is the same. The buildings' own module pictures
+(`dyehouse_*`, `kiln_house_*`) show each module as its own 3D files place it
+(the module frame, unmirrored, their "east" +x); in this ward both buildings
+are built **mirrored**, so a module's east wall stands on the west. Build
+them from the ward's plan, its viewer and its placement note (world
+coordinates), which show them as they stand here.
 
 | | Design | World |
 |---|---|---|
@@ -333,4 +337,6 @@ four structure-block tiles `ward_dye_tile_*.nbt`; plus two check renders,
   rules yet.
 
 The two buildings also export on their own from their module folders, in
-their module frames (unmirrored).
+their module frames (unmirrored, as their own pictures show them); in this
+ward they stand mirrored, as the ward's renders, viewer and placement note
+show them.

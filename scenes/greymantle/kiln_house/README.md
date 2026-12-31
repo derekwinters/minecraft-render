@@ -157,8 +157,10 @@ and stair design under a 10 x 8 room.
 **In Färgargården the Kiln house is built mirrored east-west** (the ward
 stands west of ward 1, USER): it stands at world X 2626..2635, Z -206..-199,
 its module west wall on the east, 2 clear of ward 1's west curtain. The
-pictures and files here stay in the module frame, unmirrored; build it from
-the dye ward's viewer and placement note (`scenes/jarngard/ward_dye/`).
+pictures and files here show the module frame, unmirrored (the pictures as
+its own 3D viewer shows it); build it from the dye ward's plan, viewer and
+placement note (`scenes/jarngard/ward_dye/`), which show it mirrored, as it
+stands in the ward.
 
 The Mason build writes
 `out/kiln_house/kiln_house.litematic`, `kiln_house.nbt`,

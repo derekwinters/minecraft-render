@@ -232,36 +232,36 @@ def plan_labels(high, spacer, inner, info):
     Lf = lambda pref: free_v(info, 1, pref)                        # noqa: E731
     labels = [
         L('Vestibule stair from the drop room (tags = step tops)',
-          c(info['stair'][1], dy=1, dz=.88), 'left'),
-        L('Iron door + blackstone buttons: the only way in', top(info['door']['door']), 'left'),
+          c(info['stair'][1], dy=1, dz=.88), 'right'),
+        L('Iron door + blackstone buttons: the only way in', top(info['door']['door']), 'right'),
         L('H1: bay 1.1 copper chest in the vestibule wall (+ forge output)',
-          top(c1['cu'], dx=.1), 'left'),
-        L('End pillar: the run stops before the door landing', (1.5, C + 1, 11.5), 'left'),
-        L('Bay 1.1 = left wall (H1, golem G1)', (.5, C + 1, Lf(5.6)), 'left'),
-        L('Corner L-pillar: no chest in or round a corner', (1.5, C + 1, 1.5), 'left'),
+          top(c1['cu'], dx=.1), 'right'),
+        L('End pillar: the run stops before the door landing', (1.5, C + 1, 11.5), 'right'),
+        L('Bay 1.1 = left wall (H1, golem G1)', (.5, C + 1, Lf(5.6)), 'right'),
+        L('Corner L-pillar: no chest in or round a corner', (1.5, C + 1, 1.5), 'right'),
         L('Bay 1.2 = front wall; H2 + G2 in front of it',
-          (c2['cu'][0] + .2, C + 1, Lf(3.2)), 'left'),
-        L('Bay 1.4 = back wall; H4 + G4', (c4['cu'][0] + .5, C + 1, R(12.6)), 'right'),
-        L('Bay 1.3 = right wall; H3 + G3', (c3['cu'][0] + .9, C + 1, R(6.6)), 'right'),
+          (c2['cu'][0] + .2, C + 1, Lf(3.2)), 'right'),
+        L('Bay 1.4 = back wall; H4 + G4', (c4['cu'][0] + .5, C + 1, R(12.6)), 'left'),
+        L('Bay 1.3 = right wall; H3 + G3', (c3['cu'][0] + .9, C + 1, R(6.6)), 'left'),
     ]
     if spacer:
         sp = right['spacers'][1]
         labels.append(L('Spacer pillar between columns (full block, never a stair)',
-                        (sp[0] + .5, C + 1, sp[1] + .5), 'right'))
+                        (sp[0] + .5, C + 1, sp[1] + .5), 'left'))
     else:
-        labels.append(L('No spacer: columns side by side', (14.9, C + 1, R(9)), 'right'))
+        labels.append(L('No spacer: columns side by side', (14.9, C + 1, R(9)), 'left'))
     if high == 3:
         labels += [
             L('Sunken strip, 1 row down (walk g-7), in front of every run',
-              (13.5, C - 1, R(2.4)), 'right'),
-            L('Stair down into the strip at each end', (2.85, C, 11.5), 'left'),
+              (13.5, C - 1, R(2.4)), 'left'),
+            L('Stair down into the strip at each end', (2.85, C, 11.5), 'right'),
         ]
     else:
         labels.append(L('Flat floor: the golem reaches both chests from g-6',
-                        (12.5, C + 1, R(3.4)), 'right'))
+                        (12.5, C + 1, R(3.4)), 'left'))
     if inner:
         labels.append(L('Inner ring (if needed): 1 spine, 2 high both sides',
-                        (GH.U1_SPINE_U[0] + .05, C + 1, Lf(8.5)), 'left'))
+                        (GH.U1_SPINE_U[0] + .05, C + 1, Lf(8.5)), 'right'))
     return labels
 
 
@@ -311,27 +311,27 @@ def iso_labels(info):
     back = next(r for r in u1['runs'] if r['bay'] == 4)
     col = right['cols'][1]
     return [
-        L('Stair down from the drop room (vestibule)', c(info['stair'][3], dy=1), 'left'),
-        L('Iron door + blackstone buttons', c(info['door']['door'], dy=1.6), 'left'),
+        L('Stair down from the drop room (vestibule)', c(info['stair'][3], dy=1), 'right'),
+        L('Iron door + blackstone buttons', c(info['door']['door'], dy=1.6), 'right'),
         L('H1: bay 1.1 copper chest + column in the vestibule wall', c(c1['col'][-1], dy=.5),
-          'left'),
-        L('Stair into the sunken strip (end of the back run)',
-          c((7, C - 1, 13), dy=.6), 'left'),
-        L('Bay 1.1 (left wall): chests 3 high, backs seen through the cut',
-          (1, C - .5, 6.5), 'left'),
-        L('H2 + golem G2 (bay 1.2)', c(c2['col'][-1], dy=.5), 'left'),
-        L('Corner L-pillar', c((1, C, 1), dy=.9, dx=.9), 'left'),
-        L('Bay 1.4 (back wall): 2 columns x 3', c((back['cols'][1][0][0], C + 1, 14), dy=.9),
           'right'),
-        L('H4 + golem G4', c(c4['col'][-1], dy=.5), 'right'),
+        L('Stair into the sunken strip (end of the back run)',
+          c((7, C - 1, 13), dy=.6), 'right'),
+        L('Bay 1.1 (left wall): chests 3 high, backs seen through the cut',
+          (1, C - .5, 6.5), 'right'),
+        L('H2 + golem G2 (bay 1.2)', c(c2['col'][-1], dy=.5), 'right'),
+        L('Corner L-pillar', c((1, C, 1), dy=.9, dx=.9), 'right'),
+        L('Bay 1.4 (back wall): 2 columns x 3', c((back['cols'][1][0][0], C + 1, 14), dy=.9),
+          'left'),
+        L('H4 + golem G4', c(c4['col'][-1], dy=.5), 'left'),
         L('Inner ring (if needed): 1 spine, 2 high both sides',
-          c((u1['inner_cols'][0]['cells'][0][0], C + 2, 6), dy=.9), 'right'),
+          c((u1['inner_cols'][0]['cells'][0][0], C + 2, 6), dy=.9), 'left'),
         L('Spacer pillar (full block, not a stair)',
-          c((right['spacers'][0][0], C + 1, right['spacers'][0][1]), dx=0, dy=.6), 'right'),
+          c((right['spacers'][0][0], C + 1, right['spacers'][0][1]), dx=0, dy=.6), 'left'),
         L('Item frames on the band (2 per column)',
-          (col[0][0], C + GH.BAND_UP + .5, col[0][1] + 1), 'right'),
-        L('Sunken strip (g-7): golem reaches the bottom 2', c((13, C - 1, 4), dy=.1), 'right'),
-        L('H3 + golem G3 (bay 1.3)', c(c3['col'][-1], dy=.5), 'right'),
+          (col[0][0], C + GH.BAND_UP + .5, col[0][1] + 1), 'left'),
+        L('Sunken strip (g-7): golem reaches the bottom 2', c((13, C - 1, 4), dy=.1), 'left'),
+        L('H3 + golem G3 (bay 1.3)', c(c3['col'][-1], dy=.5), 'left'),
     ]
 
 
@@ -404,20 +404,20 @@ def section_view():
     z3 = SEC_GAP
     labels = [
         L('Ceiling slab g-2, g-1 (the drop room floor): never on a chest', (U, G - 1.5, 4.5),
-          'left'),
-        L('Band g-4 with the item frames (air over the top chest)', (U, C + 2.5, 1.5), 'left'),
-        L('2 high: chests g-6, g-5', (U, C + 1, 1.5), 'left'),
-        L('Golem on the floor (g-6) reaches both', (U, C + .5, 3.5), 'left'),
-        L('Floor slab g-8, g-7 (2 thick)', (U, C - 1.5, 4.5), 'left'),
-        L('Perimeter ring (plot edge row v 0), cornice g-3', (U, C + 3.5, .5), 'left'),
+          'right'),
+        L('Band g-4 with the item frames (air over the top chest)', (U, C + 2.5, 1.5), 'right'),
+        L('2 high: chests g-6, g-5', (U, C + 1, 1.5), 'right'),
+        L('Golem on the floor (g-6) reaches both', (U, C + .5, 3.5), 'right'),
+        L('Floor slab g-8, g-7 (2 thick)', (U, C - 1.5, 4.5), 'right'),
+        L('Perimeter ring (plot edge row v 0), cornice g-3', (U, C + 3.5, .5), 'right'),
         L('3 high: chests g-7, g-6, g-5; top chest still has air over it', (U, C + 1.5, 1.5 + z3),
-          'right'),
-        L('Golem on the floor (g-6): top 2 chests', (U, C + .5, 3.6 + z3), 'right'),
-        L('Golem in the sunken strip (g-7): bottom 2 chests', (U, C - .4, 2.5 + z3), 'right'),
-        L('Bottom chest: item frame on the riser opposite', (U, C - .5, 3 + z3), 'right'),
+          'left'),
+        L('Golem on the floor (g-6): top 2 chests', (U, C + .5, 3.6 + z3), 'left'),
+        L('Golem in the sunken strip (g-7): bottom 2 chests', (U, C - .4, 2.5 + z3), 'left'),
+        L('Bottom chest: item frame on the riser opposite', (U, C - .5, 3 + z3), 'left'),
         L('Slab stepped down under the strip and chests: g-9, g-8', (U, C - 2.5, 1.5 + z3),
-          'right'),
-        L('Ring goes down to g-9', (U, C - 2.85, .3 + z3), 'right'),
+          'left'),
+        L('Ring goes down to g-9', (U, C - 2.85, .3 + z3), 'left'),
     ]
     render(w, ortho('right'), f'{OUT}_section.png', labels=labels, style=GH.STYLE,
            scale=SEC_SCALE, overlay=section_overlay,

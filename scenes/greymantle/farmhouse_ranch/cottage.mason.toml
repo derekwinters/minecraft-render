@@ -60,25 +60,25 @@ scale = 48                       # ESTIMATE (view only): px per block
 [[labels]]
 text = "Storage walls: double chests 3 high, item frames"
 at = [4.5, -3, 8.5]
-side = "left"
+side = "right"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Copper golems: sorting into copper chests"
 at = [7.5, -5, 6.5]
-side = "right"
+side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Iron door: the one way in, at the foot of the stair"
 at = [9.5, -3, 3.5]
-side = "right"
+side = "left"
 views = ["plan_cellar"]
 
 [[labels]]
 text = "Cellar stair: down from the house"
 at = [10.5, -3, 8.5]
-side = "right"
+side = "left"
 views = ["plan_cellar"]
 
 # the cellar cutaway: the house and the ground lifted off, the vault's rows from the front-left
@@ -92,96 +92,96 @@ scale = 44                       # ESTIMATE (view only): px per block
 [[labels]]
 text = "Storage walls: double chests 3 high, item frames"
 at = [4.5, -3, 8.5]
-side = "left"
+side = "right"
 views = ["cutaway_cellar"]
 
 [[labels]]
 text = "Copper golems: sorting into copper chests"
 at = [7.5, -5, 6.5]
-side = "right"
+side = "left"
 views = ["cutaway_cellar"]
 
 [[labels]]
 text = "Storage vault: chest walls and a chest spine"
 at = [1.5, -5, 6.5]
-side = "left"
+side = "right"
 views = ["cutaway_vault"]
 
 [[labels]]
 text = "Vault stair: down to the iron door"
 at = [10.5, -3, 7.5]
-side = "right"
+side = "left"
 views = ["cutaway_vault"]
 
 [[labels]]
 text = "Kitchen: smoker, furnace, counter"
 at = [6.5, 2, 7.5]
-side = "right"
+side = "left"
 views = ["cutaway_vault"]
 
 [[labels]]
 text = "Beds: three, under the roof"
 at = [7.5, 6.5, 7.5]
-side = "left"
+side = "right"
 views = ["cutaway_vault"]
 
 # the rooms (site frame), on the storey plans and cutaways
 [[labels]]
 text = "Kitchen: a sink, a furnace, a counter"
 at = [4.5, 2, 7.5]
-side = "left"
+side = "right"
 views = ["plan_ground", "cutaway_ground"]
 
 [[labels]]
 text = "Dining table: a cake on it"
 at = [6.5, 2, 9.5]
-side = "left"
+side = "right"
 views = ["plan_ground", "cutaway_ground"]
 
 [[labels]]
 text = "Main stair: carpeted, up along the back"
 at = [8.5, 2, 9.5]
-side = "right"
+side = "left"
 views = ["plan_ground", "cutaway_ground"]
 
 [[labels]]
 text = "Hearth: bricks, the chimney's"
 at = [9.5, 2, 8.5]
-side = "right"
+side = "left"
 views = ["plan_ground", "cutaway_ground"]
 
 [[labels]]
 text = "Cellar stair: down the east column"
 at = [10.5, 2, 7.5]
-side = "right"
+side = "left"
 views = ["plan_ground", "cutaway_ground"]
 
 [[labels]]
 text = "Porch: birch, 4 posts, two lanterns"
 at = [7.0, 2, 4.5]
-side = "left"
+side = "right"
 views = ["plan_ground"]
 
 [[labels]]
 text = "Beds: three, under the roof"
 at = [7.5, 6.5, 7.5]
-side = "left"
+side = "right"
 views = ["plan_storey2", "cutaway_storey2"]
 
 [[labels]]
 text = "Landing: carpet along the stair's head"
 at = [6.5, 6, 8.5]
-side = "right"
+side = "left"
 views = ["plan_storey2", "cutaway_storey2"]
 
 [[labels]]
 text = "Cellar stair: from the hall down to the vault's iron door"
 at = [10.5, -2.5, 8.0]
-side = "right"
+side = "left"
 views = ["section_stairs"]
 
 [[labels]]
 text = "Main stair: up along the back wall to storey 2"
 at = [8.0, 3.5, 10.5]
-side = "right"
+side = "left"
 views = ["section_upstairs"]

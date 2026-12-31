@@ -13,10 +13,12 @@ ward_dye_kit.py; the constants here only say what to show.
     out/ward_dye_pens.png          close-up: the sheep pens, the paths and the airlock gates
 
 The ward stands WEST of ward 1, sharing ward 1's west curtain (USER): world X = 2639 - x,
-Z = -224 + z, so design +x is west and +z south. The library draws +x to the right looking along
-+z (south), and facing south west is on your right, so every render straight from the design
-frame is world-true: no view mirror is needed (castlekit/handed.py is for frames where x runs
-east). Label sides here are given for that frame.
+Z = -224 + z, so design +x is west and +z south: the 3D files place the design frame mirrored
+(export_ward_dye.py). The library draws a frame as the world's (facing south, +x east on the
+left), so every render here draws the design frame mirrored (castlekit/handed.py camera()):
+the pictures show the ward as it stands in the world, as its 3D viewer does, with the Kiln
+house and the Dyehouse mirrored from their own module pictures, as the ward builds them.
+Label sides here are given for that drawing.
 """
 import os
 import sys
@@ -27,7 +29,7 @@ sys.path.insert(0, HERE)
 import ward_dye_kit as K                               # noqa: E402  (sets the import paths)
 from blockrender import render, iso, ortho, Style      # noqa: E402
 from blockrender import L as DL                        # noqa: E402  labels in the design frame (not mirrored)
-from castlekit import handed as H                      # noqa: E402  (the compass names only)
+from castlekit import handed as H                      # noqa: E402  (the frame placed mirrored)
 
 OUT = os.environ.get('OUT', 'out')
 WORLD_X0, WORLD_Z0 = K.WORLD_X0, K.WORLD_Z0   # the kit's: world X = 2639 - x, Z = -224 + z
@@ -35,8 +37,8 @@ _SIDE = {'left': 'right', 'right': 'left'}
 
 
 def L(text, at, side='auto'):
-    """A label in the design frame (world-true here). The sides below were laid out for the
-    views as first drawn (mirrored); these views are their mirror images, so the sides swap."""
+    """A label in the design frame. The sides below were laid out for the design frame drawn
+    straight; these views draw it mirrored (world-true), so the sides swap."""
     return DL(text, at, _SIDE.get(side, side))
 LABEL_SIZE = 26             # ESTIMATE (view only): label font px
 PLAN_SCALE = 22             # ESTIMATE (view only): px per block
@@ -122,14 +124,14 @@ def main():
     pw = plan_world(w)
     tail = ('\nPens: front row white .. yellow, back row lime .. pink, from x 0 to x 47. Strips 2 x 8: rose bush, beetroot, '
             'sunflower, peony, lilac, cactus, cocoa, then 7 spare (plants drawn as flat carpets of their dye\'s colour).')
-    render(pw, ortho('top'), f'{OUT}/ward_dye_plan.png', labels=plan_labels(DL, flip=True), clip=under,
+    render(pw, H.camera(ortho('top')), f'{OUT}/ward_dye_plan.png', labels=plan_labels(DL, flip=True), clip=under,
            title='Färgargården (proposal): top view as in game, west of ward 1: north at the bottom, east on the left',
            note=note + tail + (f'\nWorld X = {WORLD_X0} - design x, world Z = {WORLD_Z0} + design z (the rulers). '
                                'The shared wall on the left is ward 1\'s west curtain.'),
            ruler=True, ruler_every=4, ruler_major=8, ruler_hmap=lambda h: WORLD_X0 - h,
            ruler_vmap=lambda v: WORLD_Z0 + v, ruler_htitle='world X', ruler_vtitle='world Z',
            ruler_size=18, scale=PLAN_SCALE, style=st, compass=rose)
-    render(pw, ortho('top'), f'{OUT}/ward_dye_plan_design.png', labels=plan_labels(DL, flip=True), clip=under,
+    render(pw, H.camera(ortho('top')), f'{OUT}/ward_dye_plan_design.png', labels=plan_labels(DL, flip=True), clip=under,
            title='Färgargården (proposal): the design frame (x to the right, z up), as the layout plans and the code count it',
            note=note + tail + ('\nThe design view: the same picture as the in-game top view (the ward west of ward 1), '
                                f'counted in design x and z. World X = {WORLD_X0} - x, world Z = {WORLD_Z0} + z.'),
@@ -145,7 +147,7 @@ def main():
         L('Dye garden across the front row', (18.5, g + 1, 9), 'right'),
         L('Kiln house: chimney', (K.KILN_AT[0] + 4.5, g + 13, K.KILN_AT[1] + 6.5), 'right'),
     ]
-    render(tw, iso('front-right'), f'{OUT}/ward_dye_iso_front.png', labels=iso_l, clip=under,
+    render(tw, H.camera(iso('front-right')), f'{OUT}/ward_dye_iso_front.png', labels=iso_l, clip=under,
            title='Färgargården (proposal) from the north-west: the gate side (west)',
            note=note, scale=ISO_SCALE, style=st, compass=rose)
     back_l = [
@@ -156,7 +158,7 @@ def main():
         L('Cross path through both rows', (23.5, g, 56), 'right'),
         L('Back-right (south-west) corner tower', (48, g + 13, 64), 'right'),
     ]
-    render(tw, iso('back-left'), f'{OUT}/ward_dye_iso_back.png', labels=back_l, clip=under,
+    render(tw, H.camera(iso('back-left')), f'{OUT}/ward_dye_iso_back.png', labels=back_l, clip=under,
            title='Färgargården (proposal) from the south-east: the shared wall with ward 1 (east)',
            note=note, scale=ISO_SCALE, style=st, compass=rose)
 
@@ -179,7 +181,7 @@ def main():
         L('Apiary (plot 1, 1): the hatch to the second vault on its walk', (19.5, g, 23.5), 'right'),
         L('Shared wall: inner face x 1', (0.5, g + 6, 27), 'right'),
     ]
-    render(tw, ortho('top'), f'{OUT}/ward_dye_clearance.png', labels=cl_l, guides=guides,
+    render(tw, H.camera(ortho('top')), f'{OUT}/ward_dye_clearance.png', labels=cl_l, guides=guides,
            clip={'x': (-5, 52), 'z': (12, 37), 'y': (g - 2, None)},
            title=f'Färgargården: the middle row, {K.WALL_CLEARANCE}-block clearance to the curtain and the gate '
                  '(north at the bottom, east on the left)',
@@ -197,7 +199,7 @@ def main():
         L('Face cleared below the corbels: no buttress or plinth in front', (gx[1] + 1, g + 6, gz[1] + 0.5), 'right'),
         L('Lane z 30..33 inside, from the gate across the ward', (44.5, g, 32), 'right'),
     ]
-    render(tw, iso('front-right', yaw=62, pitch=22), f'{OUT}/ward_dye_gate.png', labels=gl,
+    render(tw, H.camera(iso('front-right', yaw=62, pitch=22)), f'{OUT}/ward_dye_gate.png', labels=gl,
            clip={'x': (44, 54), 'z': (20, 44), 'y': (g - 2, None)},
            title=f'Färgargården: the gate, a wall gate in the right side at z {gz[0]}..{gz[1]} (from outside, north-west)',
            note=(f'The mini gate\'s form B2 (scenes/greymantle/mini-gate): an arched passage straight through the 4-thick '
@@ -219,7 +221,7 @@ def main():
         L('Back fence on the back curtain', (17, g + 0.5, 61.5), 'left'),
         L('Lantern on a plain post of the path fence', (12.5, g + 1.5, 46.5), 'left'),
     ]
-    render(tw, iso('front-left', pitch=50), f'{OUT}/ward_dye_pens.png', labels=pl,
+    render(tw, H.camera(iso('front-left', pitch=50)), f'{OUT}/ward_dye_pens.png', labels=pl,
            clip={'x': (-5, 27), 'z': (32, 68), 'y': (g - 2, g + 3)},
            title='Färgargården: the east half of the sheep pens (the shared-wall side), as built, with the shared locks (from the north-east)',
            note=('Each pair of pens shares a lock-style entrance on the 4-wide path, so one gate can be closed before the '

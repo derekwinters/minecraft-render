@@ -36,11 +36,10 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
 from blockrender import World, render, iso, ortho, Style   # noqa: E402
-from blockrender import L as WL                        # noqa: E402  labels on a view drawn as built (not mirrored)
+from blockrender import L                              # noqa: E402
+WL = L                                                 # (the lava house and pens views' labels)
 from blockrender.export import export                  # noqa: E402
 from castlekit import Ward                             # noqa: E402
-from castlekit import handed as H                      # noqa: E402
-from castlekit.handed import L                         # noqa: E402  label points mirrored
 
 OUT = 'out'
 WARD = 'v10_ward'
@@ -88,7 +87,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     wd = Ward(WARD)
     st = Style(label_size=LABEL_SIZE, label_gap=12)
-    rose = H.rose(wd.rose())        # every view is drawn world-true: see castlekit/handed.py
+    rose = wd.rose()        # the ward's design frame is the world's: every view is world-true
     rx0, rx1, rz0, rz1 = wd.ring
 
     # -------------------------------------------------- plot close-ups
@@ -96,16 +95,15 @@ def main():
         cw, cown, cinfos, cblds = wd.build(ids=[bid], pads=True)
         x0, x1, z0, z1 = wd.module_box(bid)
         b = cblds[bid]
-        swap = {'left': 'right', 'right': 'left'}       # the view is the mirror of the form's
         if b.kind == 'mason':                           # a Mason file: its pictures label its parts
             mid = centre(_box(cown[bid]), wd.g + 0.6 * (top(cown, bid) - wd.g))   # up the middle of the building
             labs = [L(b.data['title'], mid, 'right')]
             what = f'Mason {os.path.basename(b.path)}'
         else:
-            labs = [L(b.roles.text(t), pt, swap.get(side, side)) for t, pt, side in cinfos[bid]['accents']]
+            labs = [L(b.roles.text(t), pt, side) for t, pt, side in cinfos[bid]['accents']]
             what = f'form {b.form_name}'
-        render(H.world(cw), iso('front-right'), f'{OUT}/{stem}_iso.png', labels=labs,
-               clip=H.clip({'x': (x0, x1), 'z': (z0, z1)}),
+        render(cw, iso('front-left'), f'{OUT}/{stem}_iso.png', labels=labs,
+               clip={'x': (x0, x1), 'z': (z0, z1)},
                title=f'{name}: plot {plots(wd, bid)}, {what}',
                note=f'{wd.summary()}; {len(cown[bid])} blocks', scale=CLOSE_SCALE, style=st, compass=rose)
 
@@ -129,7 +127,7 @@ def main():
                    (bx + 0.5, by + 1.5, bz + 1), 'left'),
                  L('Parapet on two tiers of polished diorite corbels, deepslate rail and lantern posts',
                    (bx + 3.5, wd.g + wd.ring_p().wall_walk - 0.5, rz0 - 1), 'left')]
-    render(H.world(rw), iso('front-right'), f'{OUT}/ward_ring_iso.png', labels=ring,
+    render(rw, iso('front-left'), f'{OUT}/ward_ring_iso.png', labels=ring,
            title='Ward 1: the curtain, corner and seam towers and the gatehouse',
            note=f'{wd.summary()}; {len(rw.blocks)} blocks', scale=RING_SCALE, style=st, compass=rose)
 
@@ -145,7 +143,7 @@ def main():
     ctx = [L('Stable range in the NW corner (plots (0, 0) + (1, 0))', centre(_box(ridge), top(cown, 'stable') - 2), 'left'),
            L('NW corner tower', centre(_box(cown['corner_fl']), top(cown, 'corner_fl')), 'left'),
            L('Front (north) curtain', ((sx0 + sx1) / 2, top(cown, 'curtain') - 2, sz0 - 2), 'right')]
-    render(H.world(cw), iso('back-left', yaw=CONTEXT_YAW), f'{OUT}/stable_context.png', labels=ctx,
+    render(cw, iso('back-right', yaw=CONTEXT_YAW), f'{OUT}/stable_context.png', labels=ctx,
            title='Stable range (3 stalls) + open paddock: in its row along the front curtain (from the south-east)',
            note=f'{wd.summary()}; plots {plots(wd, "stable")}', scale=CONTEXT_SCALE, style=st, compass=rose)
 
@@ -171,7 +169,7 @@ def main():
                  centre(_box(cown['armory']), top(cown, 'armory')), 'right'),
                L('Curtain wall, east run', (aw.ring[1] - 1.5, g + 3.5, az0 + 10.5), 'left'),
                L('NE corner tower', (aw.ring[1] - 3.5, g + 9.5, aw.ring[2] + 3.5), 'left')]
-        render(H.world(cw), iso('back-right', yaw=CONTEXT_YAW), f'{OUT}/armory_{variant}_context.png', labels=ctx,
+        render(cw, iso('back-left', yaw=CONTEXT_YAW), f'{OUT}/armory_{variant}_context.png', labels=ctx,
                title=f'Armory and smithy, {variant} walls: beside the curtain wall',
                note=f'{aw.summary()}; plot (3, 0), last planned spot (not placed in ward 1 for now)',
                scale=ARMORY_SCALE, style=st, compass=rose)
@@ -224,10 +222,10 @@ def lava_house(wd, ring_ids, st, out_dir=OUT):
                    if p in w.blocks}
     ntop = max(p[1] for p in own[nb] if tx0 + 2 <= p[0] <= tx1 - 2 and tz0 + 2 <= p[2] <= tz1 - 2)
     ridge = max(p[1] for p in own[bid] if x0 + 6 <= p[0] <= x0 + 9 and z0 + 6 <= p[2] <= z0 + 9) + 1
-    labs = [WL(f'Lava house ({plot_text(wd, bid)})', (x0 + 7.5, ridge, z0 + 7.5), 'left'),
-            WL(f'Stonemason ({plot_text(wd, nb)})', (tx0 + 8, ntop - 1.0, tz0 + 8), 'right'),
-            WL('Curtain wall, right-hand run', (x0 + 16.5, g + 7.0, z0 - 1.0), 'left'),
-            WL('Lane between the stonemason and the lava house', (x0 - 0.5, g, z0 - 0.5), 'right')]
+    labs = [WL(f'Lava house ({plot_text(wd, bid)})', (x0 + 7.5, ridge, z0 + 7.5), 'right'),
+            WL(f'Stonemason ({plot_text(wd, nb)})', (tx0 + 8, ntop - 1.0, tz0 + 8), 'left'),
+            WL('Curtain wall, east run', (x0 + 16.5, g + 7.0, z0 - 1.0), 'right'),
+            WL('Lane between the stonemason and the lava house', (x0 - 0.5, g, z0 - 0.5), 'left')]
     render(view, iso('back-left', yaw=LAVA_YAW), f'{out_dir}/lava_house_context.png', labels=labs,
            title='Lava house: beside the stonemason and the curtain wall',
            note=f'{wd.summary()}; {plot_text(wd, bid)}, {len(mine)} blocks with the pad layer',
@@ -254,14 +252,14 @@ def animal_pens_top(wd, ring_ids, out_dir=OUT):
     view = World()
     view.blocks = {p: w.blocks[p] for p in mine | near if p in w.blocks}
     P = lambda lx, y, lz: (x0 + lx, g + y, z0 + lz)                            # noqa: E731
-    labs = [WL('Chicken pen: 9 x 7, the coop, 12 chickens', P(8, 1, 9), 'left'),
-            WL('Sheep pen: 9 x 11, 29 sheep', P(8, 1, 19), 'left'),
-            WL('Cow pen: 9 x 19, one trough, 32 cows', P(8, 1, 35), 'left'),
-            WL('Airlock vestibules: 2 x 1, one per pen', P(5, 1, 14), 'right'),
-            WL('Keeper spur: 1 wide', P(2.5, 0, 30), 'right'),
-            WL('Entry lane: 2 wide, beside the service spot', P(9, 1, 3.5), 'right'),
-            WL('Border: gravel, kept clear', P(14.5, 0, 10), 'left'),
-            WL("Corner tower: its notch left empty", P(3, 0, 45), 'right')]
+    labs = [WL('Chicken pen: 9 x 7, the coop, 12 chickens', P(8, 1, 9), 'right'),
+            WL('Sheep pen: 9 x 11, 29 sheep', P(8, 1, 19), 'right'),
+            WL('Cow pen: 9 x 19, one trough, 32 cows', P(8, 1, 35), 'right'),
+            WL('Airlock vestibules: 2 x 1, one per pen', P(5, 1, 14), 'left'),
+            WL('Keeper spur: 1 wide', P(2.5, 0, 30), 'left'),
+            WL('Entry lane: 2 wide, beside the service spot', P(9, 1, 3.5), 'left'),
+            WL('Border: gravel, kept clear', P(14.5, 0, 10), 'right'),
+            WL("Corner tower: its notch left empty", P(3, 0, 45), 'left')]
     st = Style(label_size=LABEL_SIZE, label_gap=14, glow=0.25)
     X0, Z0 = wd.xz(x0, z0)
     render(view, ortho('top'), f'{out_dir}/animal_pen_top.png', labels=labs,

@@ -254,21 +254,21 @@ def labels_finished(p):
     labs = [L(K.accent_text(t, p).replace('(g+6)', f'(Y {YW(WALK)})'), pt, side)
             for t, pt, side in INFO['accents'] if not t.startswith('Hipped')]
     labs += [
-        L(f'Body {K.GATE_W} x {K.GATE_D}: {X_(X0, X1)}, {Z_(BZ0, BZ1)}', (X1 + 0.5, G + 6, BZ0), 'right'),
+        L(f'Body {K.GATE_W} x {K.GATE_D}: {X_(X0, X1)}, {Z_(BZ0, BZ1)}', (X1 + 0.5, G + 6, BZ0), 'left'),
         L(f'Flanking towers 3 x 3 to {Z_(TZ0)}; tower deck Y {YW(TT + 1)}',
-          (X1 - 0.5, TT + 1, TZ0), 'right'),
+          (X1 - 0.5, TT + 1, TZ0), 'left'),
         L(f'Passage {K.ARCH_W} wide x {K.ARCH_H} high: {X_(AX0, AX1)}, {Y_(G, G + 3)}', (AX1 + 0.5, G + 1, BZ0),
-          'right'),
-        L('Hipped slate roof inside the parapet', (XM + 3.5, T + 2.5, BZ0 + 4), 'right'),
-        L('Curtain stub (context, built with the wall)', (X1 + STUB - 1, WALK + 1, RZ0), 'right'),
-        L(f'Cobblestone foundation, top at Y {YW(G - 1)}', (X0 + 2, G - 0.5, TZ0), 'left'),
+          'left'),
+        L('Hipped slate roof inside the parapet', (XM + 3.5, T + 2.5, BZ0 + 4), 'left'),
+        L('Curtain stub (context, built with the wall)', (X1 + STUB - 1, WALK + 1, RZ0), 'left'),
+        L(f'Cobblestone foundation, top at Y {YW(G - 1)}', (X0 + 2, G - 0.5, TZ0), 'right'),
     ]
     return labs
 
 
 def right(labs):
     """All labels in the right column (ortho views: keeps the rulers clear)."""
-    return [L(l.text, l.at, 'right') for l in labs]
+    return [L(l.text, l.at, 'left') for l in labs]
 
 
 # ---------------------------------------------------------------- site plan (whole ward)
@@ -310,7 +310,7 @@ def site_plan(vw):
     labs = []
 
     def lab(key, text, at, side=None):
-        side = side or ('left' if at[0] < (V.GRID[0] + V.GRID[1]) / 2 else 'right')
+        side = side or ('right' if at[0] < (V.GRID[0] + V.GRID[1]) / 2 else 'left')   # low x on the right
         labs.append(L(text, (at[0], ytop, at[1]), side))
 
     def abbr(name):
@@ -325,34 +325,34 @@ def site_plan(vw):
         wb = boxes[key][2]
         return f'X {wb[0]}..{wb[1]}, Z {wb[2]}..{wb[3]}'
     gp = boxes['gate_plot'][1]
-    lab('gate_plot', f'GATE CHUNK {GW.GATE_CHUNK[0]}, {GW.GATE_CHUNK[1]}: {wtxt("gate_plot")}', ((gp[0] + gp[1]) / 2 + 3, (gp[2] + gp[3]) / 2 + 2), 'right')
+    lab('gate_plot', f'GATE CHUNK {GW.GATE_CHUNK[0]}, {GW.GATE_CHUNK[1]}: {wtxt("gate_plot")}', ((gp[0] + gp[1]) / 2 + 3, (gp[2] + gp[3]) / 2 + 2), 'left')
     gb = boxes['gate'][1]
-    lab('gate', f'Gatehouse {wtxt("gate")}', (gb[1] + 0.5, gb[2] + 1.5), 'right')
+    lab('gate', f'Gatehouse {wtxt("gate")}', (gb[1] + 0.5, gb[2] + 1.5), 'left')
     pb = boxes['passage'][1]
     lab('passage', f'Passage centre line {X_((pb[0] + pb[1]) // 2)}',
-        ((pb[0] + pb[1]) / 2 + 0.5, pb[2] - 2), 'right')
+        ((pb[0] + pb[1]) / 2 + 0.5, pb[2] - 2), 'left')
     wd = boxes['ward'][1]
-    lab('ward', f'Ward (plot grid) {wtxt("ward")}', (wd[0] + 6, wd[2] + 0.2), 'left')
+    lab('ward', f'Ward (plot grid) {wtxt("ward")}', (wd[0] + 6, wd[2] + 0.2), 'right')
     rg = boxes['ring'][1]
     lab('ring', f'Curtain outer face {wtxt("ring")}', (rg[0] + 0.2, (rg[2] + rg[3]) / 2 + 8),
-        'left')
+        'right')
     for key in ('corner_fl', 'corner_bl'):
         b = boxes[key][1]
         lab(key, f'{abbr(boxes[key][0])} {wtxt(key)}', ((b[0] + b[1]) / 2 + 0.5,
-                                                                  (b[2] + b[3]) / 2 + 0.5), 'left')
+                                                                  (b[2] + b[3]) / 2 + 0.5), 'right')
     for key in ('corner_fr', 'corner_br'):
         b = boxes[key][1]
         lab(key, f'{abbr(boxes[key][0])} {wtxt(key)}', ((b[0] + b[1]) / 2 + 0.5,
-                                                                  (b[2] + b[3]) / 2 + 0.5), 'right')
+                                                                  (b[2] + b[3]) / 2 + 0.5), 'left')
     for key in ('seam_left', 'seam_right', 'seam_back'):
         b = boxes[key][1]
         lab(key, f'{abbr(boxes[key][0])} {wtxt(key)}', ((b[0] + b[1]) / 2 + 0.5, (b[2] + b[3]) / 2 + 0.5),
-            'left' if key == 'seam_left' else 'right')
+            'right' if key == 'seam_left' else 'left')
     title = (f'v10 ward on the site: world X / Z, chunk boundaries dashed blue, gate chunk '
              f'({GW.GATE_CHUNK[0]}, {GW.GATE_CHUNK[1]}) dashed red')
     note = (f'Top view, {FIELD} (outside the gate) at the bottom. Rulers: world {GW.AX_X} / '
             f'{GW.AX_Z} at each chunk edge ("ch" = chunk number in the middle of each chunk).\n'
-            'Drawn mirrored (Minecraft axes): trust the coordinates and the compass, not left / right.')
+            'Drawn as in game (Minecraft axes, as the 3D viewer shows it); the coordinates and the compass name every side.')
     render(world, ortho('top'), f'{PREFIX}_site.png', labels=labs, ruler=True, grid=False,
            scale=SITE_SCALE, guides=guides, ruler_hfmt=rfmt(GW.fx), ruler_vfmt=rfmt(GW.fz),
            ruler_hmap=GW.fx, ruler_vmap=GW.fz, ruler_major=GW.CHUNK, ruler_size=SITE_RULER_PX,
@@ -475,52 +475,52 @@ def main():
            scale=ISO_SCALE,
            title=f'Gatehouse (light colourway): {FIELD} (field) side, seen from the {VIEW_FRONT_LEFT}')
     wl = [L(f'Walk door 2 x 3 ({X_(X1)}, {Z_(*WALK_Z)})', (X1 + 0.5, WALK + 1.5, WALK_Z[0] + 1),
-            'left'),
-          L(f'Back arch ({Z_(BZ1)})', (XC, G + 4.5, BZ1 + 1), 'right'),
-          L('Banner over the gate', (XC, G + 9.5, BZ1 + 1), 'left'),
+            'right'),
+          L(f'Back arch ({Z_(BZ1)})', (XC, G + 4.5, BZ1 + 1), 'left'),
+          L('Banner over the gate', (XC, G + 9.5, BZ1 + 1), 'right'),
           L(f'Windows {X_(AX0 - 1)} / {fx_(AX1 + 1)}, {Y_(G + 7, G + 8)}',
-            (AX0 - 0.5, G + 7.5, BZ1 + 1), 'right'),
-          L('Inner railing (curtain row 3)', (X1 + 3.5, WALK + 0.5, RZ0 + 3.5), 'left')]
+            (AX0 - 0.5, G + 7.5, BZ1 + 1), 'left'),
+          L('Inner railing (curtain row 3)', (X1 + 3.5, WALK + 0.5, RZ0 + 3.5), 'right')]
     render(with_ter(full), iso('back-right', yaw=40), f'{PREFIX}_iso_ward.png', labels=wl,
            scale=ISO_SCALE, title=f'Gatehouse, {WARD} (ward) side, seen from the {VIEW_BACK_RIGHT}')
 
     # ---------------- stages
     stage_labels = {
         1: [L(f'Cobblestone, all {FOOT_N} columns of the {K.GATE_W} x {FOOT_D} footprint, top at Y {YW(G - 1)}',
-              (XC, G, BZ0 + 2), 'right'),
+              (XC, G, BZ0 + 2), 'left'),
             L(f'Footprint corners {XZ(X0, TZ0)} .. {XZ(X1, BZ1)}', (X0 + 0.5, G - 0.5, TZ0),
-              'left'),
-            L('Curtain stubs (context only, not in this bill)', (X0 - 3, WALK, RZ0), 'left')],
-        2: [L(f'Cobblestone base course, Y {YW(G)}', (X0 + 0.5, G + 0.5, BZ0 + 3), 'left'),
-            L('Arch: diorite jambs and head, chiseled keystone pair', (AX0 - 0.5, G + 4.5, BZ0), 'left'),
-            L(f'Springers (deepslate brick stairs) + {K.ARCH_W - 2} iron bars, Y {YW(G + 3)}',
-              (AX1 + 0.5, G + 3.5, BZ0), 'right'),
-            L(f'Arrow slits: towers, Y {YW(G + 1)}..{YW(G + 2)}', (X1 - 1 + 0.5, G + 1.5, TZ0),
               'right'),
-            L(f'Passage {X_(AX0, AX1)} left open, 4 high', (XC, G, BZ0 + 3), 'right')],
+            L('Curtain stubs (context only, not in this bill)', (X0 - 3, WALK, RZ0), 'right')],
+        2: [L(f'Cobblestone base course, Y {YW(G)}', (X0 + 0.5, G + 0.5, BZ0 + 3), 'right'),
+            L('Arch: diorite jambs and head, chiseled keystone pair', (AX0 - 0.5, G + 4.5, BZ0), 'right'),
+            L(f'Springers (deepslate brick stairs) + {K.ARCH_W - 2} iron bars, Y {YW(G + 3)}',
+              (AX1 + 0.5, G + 3.5, BZ0), 'left'),
+            L(f'Arrow slits: towers, Y {YW(G + 1)}..{YW(G + 2)}', (X1 - 1 + 0.5, G + 1.5, TZ0),
+              'left'),
+            L(f'Passage {X_(AX0, AX1)} left open, 4 high', (XC, G, BZ0 + 3), 'left')],
         3: [L(f'Slab: 2 solid rows {Y_(G + 4, G + 5)} over the whole body',
-              (XM + 3.5, G + 6, BZ0 + 3), 'right'),
-            L('Tower walls keep rising (hollow 1 x 1 shaft)', (X0 + 1.5, G + 6, TZ0), 'left')],
+              (XM + 3.5, G + 6, BZ0 + 3), 'left'),
+            L('Tower walls keep rising (hollow 1 x 1 shaft)', (X0 + 1.5, G + 6, TZ0), 'right')],
         4: [L(f'Walk door 2 wide x 3 high, {Z_(*WALK_Z)} (both side walls)',
-              (X0, WALK + 1.5, WALK_Z[0] + 1), 'left'),
+              (X0, WALK + 1.5, WALK_Z[0] + 1), 'right'),
             L(f'Glass panes {X_(AX0 - 1)} / {fx_(AX1 + 1)}, {Y_(G + 7, G + 8)}, both faces',
-              (AX1 + 1.5, G + 7.5, BZ0), 'right'),
-            L(f'Second tower slits, {Y_(G + 7, G + 8)}', (X1 - 0.5, G + 7.5, TZ0), 'right')],
-        5: [L(f'Roof deck slab {Y_(G + 10, G + 11)}', (XM + 4.5, T + 1, BZ0 + 4), 'right'),
+              (AX1 + 1.5, G + 7.5, BZ0), 'left'),
+            L(f'Second tower slits, {Y_(G + 7, G + 8)}', (X1 - 0.5, G + 7.5, TZ0), 'left')],
+        5: [L(f'Roof deck slab {Y_(G + 10, G + 11)}', (XM + 4.5, T + 1, BZ0 + 4), 'left'),
             L(f'Machicolation corbels: diorite stairs upside down, Y {YW(T)}',
-              (XC, T + 0.5, BZ0 - 1), 'right'),
-            L(f'Parapet Y {YW(T + 1)}, merlons Y {YW(T + 2)}', (X0 - 0.5, T + 2.5, BZ0 + 3), 'left'),
+              (XC, T + 0.5, BZ0 - 1), 'left'),
+            L(f'Parapet Y {YW(T + 1)}, merlons Y {YW(T + 2)}', (X0 - 0.5, T + 2.5, BZ0 + 3), 'right'),
             L(f'Deck walk: 1-wide strip {Z_(BZ0)}, {X_(TOWERS[0][1] + 1, TOWERS[1][0] - 1)}',
-              (XC, T + 1, BZ0 + 0.5), 'left')],
+              (XC, T + 1, BZ0 + 0.5), 'right')],
         6: [L(f'Tower walls up to Y {YW(TT - 1)}, solid deck row Y {YW(TT)}',
-              (X0 + 1.5, TT - 2, TZ0), 'left'),
+              (X0 + 1.5, TT - 2, TZ0), 'right'),
             L(f'Tower corbels Y {YW(TT)}, parapet Y {YW(TT + 1)}, merlons Y {YW(TT + 2)}',
-              (X1 - 0.5, TT + 2.5, TZ0 - 1), 'right')],
-        7: [L(f'Hipped slate roof from Y {YW(T + 1)}', (XM + 3.5, T + 2.5, BZ0 + 3), 'right'),
+              (X1 - 0.5, TT + 2.5, TZ0 - 1), 'left')],
+        7: [L(f'Hipped slate roof from Y {YW(T + 1)}', (XM + 3.5, T + 2.5, BZ0 + 3), 'left'),
             L(f'Raised portcullis: {K.ARCH_W} iron bars, {Z_(BZ0 + 1)}, Y {YW(G + 3)}',
-              (XC, G + 3.5, BZ0 + 1), 'right'),
-            L(f'Red banners ({len(MID)}) over the gate, Y {YW(G + 9)}', (XC, G + 9.5, BZ0 - 1), 'left'),
-            L('Torches either side of both arches', (AX0 - 1 + 0.5, G + 2.5, BZ0 - 1), 'left')],
+              (XC, G + 3.5, BZ0 + 1), 'left'),
+            L(f'Red banners ({len(MID)}) over the gate, Y {YW(G + 9)}', (XC, G + 9.5, BZ0 - 1), 'right'),
+            L('Torches either side of both arches', (AX0 - 1 + 0.5, G + 2.5, BZ0 - 1), 'right')],
     }
     for s, nm in STAGES:
         keep = {q for q in gate if stage_of(*q, w.get(*q).name) <= s} | cur
@@ -536,29 +536,29 @@ def main():
                title=f'Layer Y {YW(y)}: {title}',
                note=f'One layer only; curtain stubs either side are context. Rulers: world '
                     f'{GW.AX_X} / {GW.AX_Z}. {FIELD.capitalize()} (field side) at the bottom; '
-                    f'drawn mirrored, trust the numbers and the compass.')
+                    f'drawn as in game; the numbers and the compass name every side.')
 
     # ---------------- elevation and sections
-    fl = [L(f'Body walls {Y_(G, T)}', (X0 + 3.5, G + 8.5, BZ0), 'left'),
-          L(f'Tower walls to Y {YW(TT)}, merlons Y {YW(TT + 2)}', (X0, TT + 2.5, TZ0), 'left'),
-          L(f'Passage {K.ARCH_W} x {K.ARCH_H} ({X_(AX0, AX1)})', (XC, G + 2, BZ0), 'right'),
-          L(f'Curtain walk Y {YW(WALK)}', (X1 + 3.5, WALK + 1, RZ0), 'right'),
+    fl = [L(f'Body walls {Y_(G, T)}', (X0 + 3.5, G + 8.5, BZ0), 'right'),
+          L(f'Tower walls to Y {YW(TT)}, merlons Y {YW(TT + 2)}', (X0, TT + 2.5, TZ0), 'right'),
+          L(f'Passage {K.ARCH_W} x {K.ARCH_H} ({X_(AX0, AX1)})', (XC, G + 2, BZ0), 'left'),
+          L(f'Curtain walk Y {YW(WALK)}', (X1 + 3.5, WALK + 1, RZ0), 'left'),
           L(f'Ground = foundation top Y {YW(G - 1)} (foundation hidden behind it)',
-            (X0 + 3.5, G - 0.5, TZ0), 'left')]
+            (X0 + 3.5, G - 0.5, TZ0), 'right')]
     render(with_ter(full).clipped(z=(None, BZ1)), ortho('front'), f'{PREFIX}_front.png',
            labels=right(fl), ruler=True, grid=True, scale=56, ruler_size=RULER_PX,
            **GW.ruler_kwargs('front'),
            title=f'Front elevation: {FIELD} (field) face, seen from outside the gate')
     sx = sub(with_ter(full), lambda q: q[0] == XM and q[2] <= BZ1 + 2)
-    sxl = [L(f'Passage floor = foundation top Y {YW(G - 1)}', (XM, G - 0.5, BZ0 + 3), 'left'),
-           L(f'Raised portcullis, {Z_(BZ0 + 1)}', (XM, G + 3.5, BZ0 + 1.5), 'left'),
-           L(f'Slab {Y_(G + 4, G + 5)}', (XM, G + 5, BZ0 + 4.5), 'right'),
-           L(f'Upper floor {Y_(WALK, WALK + 3)} (4 clear)', (XM, WALK + 1.5, BZ0 + 3.5), 'right'),
-           L(f'Roof deck slab {Y_(G + 10, G + 11)}', (XM, G + 10.5, BZ0 + 1.5), 'right'),
-           L('Hipped roof', (XM, T + 2.5, BZ0 + 3.5), 'right'),
-           L(f'Deck walk {Z_(BZ0)} behind the parapet', (XM, T + 1.2, BZ0 + 0.5), 'left'),
-           L(f'Machicolation corbel + parapet, {FIELD} face', (XM, T + 0.5, BZ0 - 0.5), 'left'),
-           L('Banner over the gate', (XM, G + 9.5, BZ1 + 1.5), 'right')]
+    sxl = [L(f'Passage floor = foundation top Y {YW(G - 1)}', (XM, G - 0.5, BZ0 + 3), 'right'),
+           L(f'Raised portcullis, {Z_(BZ0 + 1)}', (XM, G + 3.5, BZ0 + 1.5), 'right'),
+           L(f'Slab {Y_(G + 4, G + 5)}', (XM, G + 5, BZ0 + 4.5), 'left'),
+           L(f'Upper floor {Y_(WALK, WALK + 3)} (4 clear)', (XM, WALK + 1.5, BZ0 + 3.5), 'left'),
+           L(f'Roof deck slab {Y_(G + 10, G + 11)}', (XM, G + 10.5, BZ0 + 1.5), 'left'),
+           L('Hipped roof', (XM, T + 2.5, BZ0 + 3.5), 'left'),
+           L(f'Deck walk {Z_(BZ0)} behind the parapet', (XM, T + 1.2, BZ0 + 0.5), 'right'),
+           L(f'Machicolation corbel + parapet, {FIELD} face', (XM, T + 0.5, BZ0 - 0.5), 'right'),
+           L('Banner over the gate', (XM, G + 9.5, BZ1 + 1.5), 'left')]
     render(sx, ortho('right'), f'{PREFIX}_section_x.png', labels=right(sxl), ruler=True, grid=True,
            scale=58, ruler_size=RULER_PX, **GW.ruler_kwargs('right'),
            title=f'Section: one slice at {X_(XM)} (passage, west of the centre line); {FIELD} (field side) left',
@@ -566,13 +566,13 @@ def main():
                 f'{X_(*TOWERS[0])} / {fx_(TOWERS[1][0])}..{fx_(TOWERS[1][1])}).')
     sz = sub(full, lambda q: q[2] == WALK_Z[0])
     szl = [L(f'Upper floor: one room {K.GATE_W - 2} x {K.GATE_D - 2} ({X_(X0 + 1, X1 - 1)}), {Y_(WALK, WALK + 3)}',
-             (X1 - 2.5, WALK + 2.5, WALK_Z[0]), 'right'),
+             (X1 - 2.5, WALK + 2.5, WALK_Z[0]), 'left'),
            L(f'Walk doors 2 x 3 in both side walls ({X_(X0)} and {fx_(X1)}, '
-             f'{Y_(WALK, WALK + 2)})', (X1 + 0.5, WALK + 1, WALK_Z[0]), 'right'),
+             f'{Y_(WALK, WALK + 2)})', (X1 + 0.5, WALK + 1, WALK_Z[0]), 'left'),
            L('No stair, ladder or hatch between the floors in the kit',
-             (X1 - 2.5, G + 4.5, WALK_Z[0]), 'right'),
+             (X1 - 2.5, G + 4.5, WALK_Z[0]), 'left'),
            L(f'Ground floor one open space; the passage ({X_(AX0, AX1)}) runs through it',
-             (X1 - 2.5, G + 1.5, WALK_Z[0]), 'right')]
+             (X1 - 2.5, G + 1.5, WALK_Z[0]), 'left')]
     render(sz, ortho('front'), f'{PREFIX}_section_z.png', labels=right(szl), ruler=True, grid=True,
            scale=56, ruler_size=RULER_PX, **GW.ruler_kwargs('front'),
            title=f'Section: one slice at {Z_(WALK_Z[0])} (through the wall-walk doors), '
@@ -653,7 +653,7 @@ def plan_specs():
             P('Parapet ring 5 x 5 on the corbels', X1 + 1.5, TZ0 + 2.5),
             P('Standing area 3 x 3 (no hatch or stair up to it)', X1 - 0.5, TZ0 + 1.5)]),
     ]
-    return [(y, title, [L(t, (x, y + 1, z), 'right') for t, x, z in lst])
+    return [(y, title, [L(t, (x, y + 1, z), 'left') for t, x, z in lst])
             for y, title, lst in specs]
 
 

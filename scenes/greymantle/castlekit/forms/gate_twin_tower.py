@@ -124,13 +124,13 @@ def build(c, m, p):
         passage_depth=D, wall_ends=(x0, x1), walk=walk,
         T=T, TT=TT, mid=mid, xc=xc, towers=towers, body=(x0, x1, bz0, bz1),
         at=(xc, T, bz0 - 1),
-        accents=[('Arch voussoirs ({A})', (ax0 - 0.5, ah + 0.5, bz0), 'left'),
+        accents=[('Arch voussoirs ({A})', (ax0 - 0.5, ah + 0.5, bz0), 'right'),
                  ('Keystone (chiseled)' if len(mid) == 1 else 'Keystones (chiseled, a pair)',
                   (xc, ah + 0.5, bz0), 'left'),
-                 ('Springers ({B})', (ax1 + 0.5, ah - 0.4, bz0), 'right'),
-                 ('Machicolation corbels ({A})', (xc, T + 0.7, bz0 - 1), 'right'),
-                 ('Tower machicolations ({A})', (x0 + 1.5, TT + 0.7, tz0 - 1), 'left'),
-                 ('Wall walk enters the upper floor', (x0, walk + 1.5, p.walk_rows[1]), 'left'),
-                 (('Deepslate rail round a flat stone-brick deck', (xc + 2, T + 2.5, bz0 - 1.5), 'left')
+                 ('Springers ({B})', (ax1 + 0.5, ah - 0.4, bz0), 'left'),
+                 ('Machicolation corbels ({A})', (xc, T + 0.7, bz0 - 1), 'left'),
+                 ('Tower machicolations ({A})', (x0 + 1.5, TT + 0.7, tz0 - 1), 'right'),
+                 ('Wall walk enters the upper floor', (x0, walk + 1.5, p.walk_rows[1]), 'right'),
+                 (('Deepslate rail round a flat stone-brick deck', (xc + 2, T + 2.5, bz0 - 1.5), 'right')
                   if railed else
-                  ('Hipped slate roof', (xc + 3, T + 3.5, bz0 + D / 2), 'left'))])
+                  ('Hipped slate roof', (xc + 3, T + 3.5, bz0 + D / 2), 'right'))])

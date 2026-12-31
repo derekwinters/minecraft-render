@@ -7,7 +7,8 @@ through ward_map.Geo (castlekit).
 
 View: flat top-down plan in the plan orientation used for these plans, as the farm plans: NORTH (the gate /
 street side) at the BOTTOM, EAST on the LEFT (a true top view turned 180 degrees, not
-mirrored). A block at world (X, Z) goes on library x = X_HI - X, z = Z - Z_LO.
+mirrored). A block at world (X, Z) goes on library x = X_HI - X, z = Z - Z_LO: x runs west,
+the world's frame mirrored, so the map is drawn with a mirrored camera (blockrender.mirrored).
 
 Drawn: the curtain ring (4 thick, centred on the plot seam: ward_map.py ASSUMPTION),
 the corner and seam towers and the gatehouse in grey stone; every plot module's usable
@@ -23,7 +24,7 @@ import json
 import os
 import sys
 
-from blockrender import World, render, ortho, L, Style
+from blockrender import World, render, ortho, mirrored, L, Style
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GREY = os.path.join(os.path.dirname(HERE), 'greymantle')   # the greymantle style: kits and data
@@ -228,7 +229,7 @@ def main():
             f'lines (each plot is one chunk). North (gate) at the bottom, east on the left.\n'
             f'{world_line(geo.w)}')
     os.makedirs('out', exist_ok=True)
-    render(w, ortho('top'), 'out/ward_plan_top.png', title='Järngård ward 1: top-down map', note=note,
+    render(w, mirrored(ortho('top')), 'out/ward_plan_top.png', title='Järngård ward 1: top-down map', note=note,
            labels=labs, ruler=True, grid=False,
            ruler_hmap=lambda v: X_HI - v, ruler_htitle='world X',
            ruler_vmap=lambda v: Z_LO + v, ruler_vtitle='world Z',

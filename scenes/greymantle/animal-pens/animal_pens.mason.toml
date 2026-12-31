@@ -61,203 +61,203 @@ title = "an airlock and the chicken coop, close up"
 [[labels]]
 text = "Main gate: a 2-wide oak gate between stone brick piers"
 at = [8, 1, 2]
-side = "left"
+side = "right"
 views = ["iso_gate"]
 
 [[labels]]
 text = "Airlock gate: a second 2-wide gate across the entry lane"
 at = [6, 1, 3.5]
-side = "right"
+side = "left"
 views = ["iso_gate"]
 
 [[labels]]
 text = "Service spot: trough, barrel, chest, composter and hay"
 at = [11, 1, 3.5]
-side = "left"
+side = "right"
 views = ["iso_gate"]
 
 [[labels]]
 text = "Chicken coop: on stilts, for twelve chickens"
 at = [6, 5, 11]
-side = "right"
+side = "left"
 views = ["iso_gate"]
 
 [[labels]]
 text = "Airlock: two gates, the outer on the keeper spur"
 at = [3.5, 1, 14.5]
-side = "right"
+side = "left"
 views = ["iso_gate"]
 
 [[labels]]
 text = "Sheep pen: twenty-nine sheep"
 at = [8, 1, 19]
-side = "left"
+side = "right"
 views = ["iso_gate"]
 
 [[labels]]
 text = "Pergola: oak log posts under a slab roof"
 at = [5.5, 4, 23]
-side = "right"
+side = "left"
 views = ["iso_gate"]
 
 [[labels]]
 text = "Cow pen: one continuous pen, one trough, thirty-two cows"
 at = [8, 1, 36]
-side = "left"
+side = "right"
 views = ["iso_gate"]
 
 [[labels]]
 text = "Keeper spur: a path one block wide"
 at = [2.5, 0, 30]
-side = "right"
+side = "left"
 views = ["iso_gate"]
 
 [[labels]]
 text = "Border: two blocks of gravel, kept clear"
 at = [14.5, 0, 20]
-side = "left"
+side = "right"
 views = ["iso_gate"]
 
 [[labels]]
 text = "Corner kept clear: the corner tower's notch"
 at = [3, 0, 45]
-side = "left"
+side = "right"
 views = ["iso_back"]
 
 [[labels]]
 text = "Fence: one oak fence, its collision height stops a jump"
 at = [8, 1, 45]
-side = "right"
+side = "left"
 views = ["iso_back"]
 
 [[labels]]
 text = "Lanterns: on the fence posts"
 at = [13.5, 2, 45]
-side = "left"
+side = "right"
 views = ["iso_back"]
 
 [[labels]]
 text = "Cow pen: one trough, no fence inside"
 at = [11.5, 1, 26.5]
-side = "right"
+side = "left"
 views = ["iso_back"]
 
 [[labels]]
 text = "Pergola: shade"
 at = [5, 4, 43]
-side = "left"
+side = "right"
 views = ["iso_back"]
 
 [[labels]]
 text = "Chicken coop: a raised spruce hen house"
 at = [6, 5, 11]
-side = "right"
+side = "left"
 views = ["iso_back"]
 
 [[labels]]
 text = "Main gate: between stone brick piers"
 at = [8, 1, 2]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Coop: its roof"
 at = [6, 5.5, 11]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Pergolas: their roofs"
 at = [5.5, 3.5, 23]
-side = "right"
+side = "left"
 views = ["front"]
 
 [[labels]]
 text = "Fence: one oak fence, its collision height stops a jump"
 at = [11, 1, 13]
-side = "left"
+side = "right"
 views = ["front"]
 
 [[labels]]
 text = "Roof: a spruce stair gable with a ridge slab"
 at = [6, 5, 11]
-side = "left"
+side = "right"
 views = ["coop_section"]
 
 [[labels]]
 text = "Hen house: spruce walls, the pop hole on the east side"
 at = [7, 2, 11]
-side = "right"
+side = "left"
 views = ["coop_section"]
 
 [[labels]]
 text = "Floor: raised spruce on oak log stilts at the corners"
 at = [5, 1, 11]
-side = "left"
+side = "right"
 views = ["coop_section"]
 
 [[labels]]
 text = "Ramp: a top slab then a bottom slab"
 at = [8.5, 0.5, 11]
-side = "right"
+side = "left"
 views = ["coop_section"]
 
 [[labels]]
 text = "Perch: spruce fence posts"
 at = [10.5, 0.5, 11]
-side = "right"
+side = "left"
 views = ["coop_section"]
 
 [[labels]]
 text = "Outer gate: onto the keeper spur"
 at = [3.5, 1, 6.5]
-side = "left"
+side = "right"
 views = ["closeup"]
 
 [[labels]]
 text = "Vestibule: close the outer gate before opening the inner"
 at = [5, 1, 6.5]
-side = "left"
+side = "right"
 views = ["closeup"]
 
 [[labels]]
 text = "Inner gate: a cell along from the outer one"
 at = [5.5, 1, 7.5]
-side = "left"
+side = "right"
 views = ["closeup"]
 
 [[labels]]
 text = "Hen house: on oak log stilts"
 at = [6, 3, 11]
-side = "right"
+side = "left"
 views = ["closeup"]
 
 [[labels]]
 text = "Ramp: up to the pop hole"
 at = [8.5, 1, 11]
-side = "right"
+side = "left"
 views = ["closeup"]
 
 [[labels]]
 text = "Nest boxes: hoppers feeding the egg chest"
 at = [6, 1, 9]
-side = "left"
+side = "right"
 views = ["closeup"]
 
 [[labels]]
 text = "Seed feeder: a composter and a barrel"
 at = [11.5, 1, 12.5]
-side = "right"
+side = "left"
 views = ["closeup"]
 
 [[labels]]
 text = "Dust bath: gravel and coarse dirt"
 at = [11.5, 0, 9.5]
-side = "right"
+side = "left"
 views = ["closeup"]
 
 [[labels]]
 text = "Water trough: two cauldrons"
 at = [11.5, 1, 6.5]
-side = "right"
+side = "left"
 views = ["closeup"]

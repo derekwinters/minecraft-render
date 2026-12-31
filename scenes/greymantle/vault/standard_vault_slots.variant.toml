@@ -40,23 +40,23 @@ note = "Every copper chest and its hoppers sit in a wall line, flush with the ch
 [[labels]]
 text = "Spacer slots 1-6: chest at the foot of a spacer, costs no chest"
 at = [2.0, -4, 9.5]
-side = "left"
+side = "right"
 views = ["copper_slots"]
 
 [[labels]]
 text = "Corner slots 7-12: the end of an L-pillar or end pillar"
 at = [2.0, -4, 12.5]
-side = "left"
+side = "right"
 views = ["copper_slots"]
 
 [[labels]]
 text = "Core-wall slot 13: in the core wall, on the walk"
 at = [12.0, -4, 9.5]
-side = "right"
+side = "left"
 views = ["copper_slots"]
 
 [[labels]]
 text = "Golem: waits on the strip in front of its slot"
 at = [3.5, -6.5, 6.5]
-side = "left"
+side = "right"
 views = ["copper_slots"]

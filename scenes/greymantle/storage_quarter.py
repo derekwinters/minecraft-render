@@ -438,23 +438,23 @@ def quarter_iso(opt):
     w, tot = quarter(opt)
     I = ISLE
     labels = [L('Drop-off: barrels for unsorted loot at the lane mouth',
-                (LANE_X[0] + .5, G + 2, DROP_Z[0] + .5), 'left')]
+                (LANE_X[0] + .5, G + 2, DROP_Z[0] + .5), 'right')]
     c = cells(CUT_HOUSE)[0]
     labels.append(L(f'Golem cell (bays {c["codes"]}): 8 double chests, copper input chest, 1 golem',
-                    to_world(CUT_HOUSE, c['u0'] + 2.5, G + 1, CELL_V0 + 6.5), 'left'))
+                    to_world(CUT_HOUSE, c['u0'] + 2.5, G + 1, CELL_V0 + 6.5), 'right'))
     for n in LEFT_COL:
         roofed = n != CUT_HOUSE
         labels.append(L(f"{n}  {I[n]['name']}" + ('' if roofed else ' (roof off)'),
-                        house_label_point(n, roofed), 'left'))
+                        house_label_point(n, roofed), 'right'))
     for n in RIGHT_COL:
-        labels.append(L(f"{n}  {I[n]['name']}", house_label_point(n), 'right'))
+        labels.append(L(f"{n}  {I[n]['name']}", house_label_point(n), 'left'))
     if CUT_HOUSE == FORGE_HOUSE:
         b0 = tot['forge']['bank']['groups'][0]
         labels.append(L('Loft forge in house 1: 4 blast furnaces + 4 furnaces (roof cut away)',
                         to_world(FORGE_HOUSE, b0['input'][0] + .5, b0['input'][1] + 1,
-                                 b0['input'][2] + .5), 'left'))
+                                 b0['input'][2] + .5), 'right'))
     labels.append(L('Lane, 4 wide: every store house door opens onto it',
-                    (MOD, G, 9.5), 'right'))
+                    (MOD, G, 9.5), 'left'))
     p = f'{OUT}_{opt}_iso.png'
     render(w, iso('front-left', yaw=QUARTER_YAW, pitch=QUARTER_PITCH), p, labels=labels,
            style=STYLE, scale=QUARTER_SCALE,
@@ -489,36 +489,36 @@ def house_cut(opt, n=CUT_HOUSE):
     acc = ISLE[n]['accent']
     labels = [
         L(f'Golem cell A: bays {A["codes"]}, 8 double chests', (A['u0'] + 2.5, G + CUT_UP + 1,
-                                                                CELL_V0 + 4.5), 'left'),
-        L('Item frame on the band: the slot item (sheet)', (A['u1'] - .1, G + BAND_UP + .5,
-                                                            bay_v0(2) + .5), 'left'),
-        L('Air over each chest (no barrels: nothing solid on a chest)', (A['u1'] + .5, G + 1.5,
-                                                                       bay_v0(2) + 2.5), 'left'),
-        L('Double chest = golem target (floor row)', (A['u1'], G + .4, bay_v0(1) + 2.5), 'left'),
-        L('Copper golem (stand-in), one per cell', (A['golem'][0] + .5, G + 1,
-                                                    A['golem'][1] + .5), 'left'),
-        L('Cell door (keeps the golem in)', (A['door'][0] + .5, G + 1.5, A['door'][1]), 'left'),
-        L(f'Copper input chest, cell A (bays {A["codes"]})', (A['cu'][0] + .5, G + .8,
-                                                              A['cu'][1]), 'left'),
-        L('Glass over the copper chest (window into the cell)', (A['cu'][0] + .5, G + 1.5,
-                                                                 A['cu'][1] + .5), 'left'),
-        L(f'Golem cell B: bays {B["codes"]}, 8 double chests', (B['u0'] + 2.5, G + CUT_UP + 1,
                                                                 CELL_V0 + 4.5), 'right'),
-        L('Partition, 2 thick, full height', (DOOR_U[1] + .5, top, CELL_V0 + 6.5), 'right'),
+        L('Item frame on the band: the slot item (sheet)', (A['u1'] - .1, G + BAND_UP + .5,
+                                                            bay_v0(2) + .5), 'right'),
+        L('Air over each chest (no barrels: nothing solid on a chest)', (A['u1'] + .5, G + 1.5,
+                                                                       bay_v0(2) + 2.5), 'right'),
+        L('Double chest = golem target (floor row)', (A['u1'], G + .4, bay_v0(1) + 2.5), 'right'),
+        L('Copper golem (stand-in), one per cell', (A['golem'][0] + .5, G + 1,
+                                                    A['golem'][1] + .5), 'right'),
+        L('Cell door (keeps the golem in)', (A['door'][0] + .5, G + 1.5, A['door'][1]), 'right'),
+        L(f'Copper input chest, cell A (bays {A["codes"]})', (A['cu'][0] + .5, G + .8,
+                                                              A['cu'][1]), 'right'),
+        L('Glass over the copper chest (window into the cell)', (A['cu'][0] + .5, G + 1.5,
+                                                                 A['cu'][1] + .5), 'right'),
+        L(f'Golem cell B: bays {B["codes"]}, 8 double chests', (B['u0'] + 2.5, G + CUT_UP + 1,
+                                                                CELL_V0 + 4.5), 'left'),
+        L('Partition, 2 thick, full height', (DOOR_U[1] + .5, top, CELL_V0 + 6.5), 'left'),
         L(f'Copper input chest + frame, cell B (bays {B["codes"]})', (B['cu'][0] + .5, G + 1.5,
-                                                              B['cu'][1]), 'right'),
-        L('Vestibule: the player drops items here', (WINDOW_U[1] - .5, G, VEST_V[0] + .5), 'right'),
+                                                              B['cu'][1]), 'left'),
+        L('Vestibule: the player drops items here', (WINDOW_U[1] - .5, G, VEST_V[0] + .5), 'left'),
         L(f'Accent lintel: {acc} (isle {n} colour)', (LINTEL_U[1] + .5, G + CORNICE_UP + .5,
-                                                       FRONT_V - .5), 'right'),
-        L('Door from the lane (2 wide)', (DOOR_U[1] + .5, G + 1, FRONT_V), 'right'),
+                                                       FRONT_V - .5), 'left'),
+        L('Door from the lane (2 wide)', (DOOR_U[1] + .5, G + 1, FRONT_V), 'left'),
     ]
     if n == FORGE_HOUSE:
         fg = info['forge']
         b0 = fg['bank']['groups'][0]
         labels += [
             L('Hopper drop from the loft forge (above, not shown): ingots into copper chest A',
-              (fg['drop'][-1][0] + .5, fg['drop'][-1][1] + 1, fg['drop'][-1][2] + .5), 'left'),
-            L('Ladder up to the loft (forge + overflow barrels)', (LADDER_U + .5, G + 3.5, VEST_V[0] + .1), 'right'),
+              (fg['drop'][-1][0] + .5, fg['drop'][-1][1] + 1, fg['drop'][-1][2] + .5), 'right'),
+            L('Ladder up to the loft (forge + overflow barrels)', (LADDER_U + .5, G + 3.5, VEST_V[0] + .1), 'left'),
         ]
     p = f'{OUT}_{opt}_cut.png'
     render(cw, iso('front-left', pitch=CUT_PITCH), p, labels=labels, style=STYLE,
@@ -548,24 +548,24 @@ def forge_closeup(opt='B', n=FORGE_HOUSE):
     b, f = bk['groups']
     c = lambda p, dx=.5, dy=.5, dz=.5: (p[0] + dx, p[1] + dy, p[2] + dz)   # noqa: E731
     labels = [
-        L('Input barrel: raw ores (blast furnaces)', c(b['input'], dy=.9), 'left'),
-        L('Fuel barrel (coal or charcoal blocks)', c(bk['fuel']['chest'], dy=.9), 'left'),
-        L('Input line: hoppers along the row', c(b['line'][0], dx=1), 'left'),
-        L('Fuel line + side hoppers behind the furnaces', c(bk['fuel']['line'][0], dz=.2), 'left'),
-        L('4 blast furnaces: output runs to the FRONT', c(bk['at'](1), dx=1), 'left'),
+        L('Input barrel: raw ores (blast furnaces)', c(b['input'], dy=.9), 'right'),
+        L('Fuel barrel (coal or charcoal blocks)', c(bk['fuel']['chest'], dy=.9), 'right'),
+        L('Input line: hoppers along the row', c(b['line'][0], dx=1), 'right'),
+        L('Fuel line + side hoppers behind the furnaces', c(bk['fuel']['line'][0], dz=.2), 'right'),
+        L('4 blast furnaces: output runs to the FRONT', c(bk['at'](1), dx=1), 'right'),
         L('Output hoppers in the ceiling slab (loft floor)', c(b['output'][1], dx=1, dy=.6),
-          'left'),
-        L('Hand-over hopper (points -u) in the slab', c(fg['drop'][0], dx=1), 'left'),
+          'right'),
+        L('Hand-over hopper (points -u) in the slab', c(fg['drop'][0], dx=1), 'right'),
         L('Hopper drop inside the cell wall (wall cut open here)', c(fg['drop'][3], dx=.8),
-          'left'),
-        L('Copper input chest, cell A: the golem sorts the ingots', c(cu, dx=.9, dy=.4), 'left'),
-        L('Input barrel: sand, cobble, logs... (furnaces)', c(f['input'], dy=.9), 'right'),
-        L('Down hoppers: feed each furnace from the top', c(f['down'][1], dx=1), 'right'),
-        L('4 furnaces: output runs to the BACK', c(bk['at'](6), dx=1), 'right'),
-        L('Furnace output barrel, set in the loft floor', c(fg['barrel'], dy=.95), 'right'),
+          'right'),
+        L('Copper input chest, cell A: the golem sorts the ingots', c(cu, dx=.9, dy=.4), 'right'),
+        L('Input barrel: sand, cobble, logs... (furnaces)', c(f['input'], dy=.9), 'left'),
+        L('Down hoppers: feed each furnace from the top', c(f['down'][1], dx=1), 'left'),
+        L('4 furnaces: output runs to the BACK', c(bk['at'](6), dx=1), 'left'),
+        L('Furnace output barrel, set in the loft floor', c(fg['barrel'], dy=.95), 'left'),
         L('Loft barrels: manual overflow (moved off the chests)',
-          c(info['loft_barrels'][1], dx=.3, dy=1), 'left'),
-        L('Golem cell A (bays 1.1 + 1.2)', (cu[0] - 1, G + 1.5, CELL_V0 + 7.5), 'right'),
+          c(info['loft_barrels'][1], dx=.3, dy=1), 'right'),
+        L('Golem cell A (bays 1.1 + 1.2)', (cu[0] - 1, G + 1.5, CELL_V0 + 7.5), 'left'),
     ]
     k = bk['kinds']
     render(w, iso('front-right', yaw=FORGE_YAW, pitch=FORGE_PITCH), f'{OUT}_furnace_bank.png',
@@ -620,18 +620,18 @@ def quarter_plan():
 
     A = cells(1)[0]
     labels = [
-        L('Drop-off barrels (lane mouth)', (LANE_X[0] + .5, top, DROP_Z[0] + .5), 'left'),
+        L('Drop-off barrels (lane mouth)', (LANE_X[0] + .5, top, DROP_Z[0] + .5), 'right'),
         L('Copper input chest (one per cell). House 1, cell A: also fed by the loft forge',
-          to_world(1, A['cu'][0] + .5, top, A['cu'][1] + .5), 'left'),
+          to_world(1, A['cu'][0] + .5, top, A['cu'][1] + .5), 'right'),
         L('Ladder up to the loft: overflow barrels (+ forge in house 1)', to_world(FORGE_HOUSE, LADDER_U + .5, top,
-                                                                 VEST_V[0] + .3), 'left'),
+                                                                 VEST_V[0] + .3), 'right'),
         L('Store-house door (2 wide, local 7-8)', to_world(1, DOOR_U[0] + .2, top, FRONT_V + .5),
-          'left'),
-        L('2-wide seam path between houses', (6, top - 1, MOD - .5), 'left'),
-        L('Lane, 4 wide', (MOD, top - 1, MOD - .5), 'right'),
+          'right'),
+        L('2-wide seam path between houses', (6, top - 1, MOD - .5), 'right'),
+        L('Lane, 4 wide', (MOD, top - 1, MOD - .5), 'left'),
         L('Stair bay 2.4 of the sheet: barrels', to_world(2, CELL_U0[1] + .5, top,
-                                                          bay_v0(4) + 2), 'left'),
-        L('Front of the quarter (entrance)', (MOD + 8, top - 1, .5), 'right'),
+                                                          bay_v0(4) + 2), 'right'),
+        L('Front of the quarter (entrance)', (MOD + 8, top - 1, .5), 'left'),
     ]
     p = f'{OUT}_plan.png'
     render(w, ortho('top'), p, clip={'y': (None, top)}, labels=labels, style=STYLE,
@@ -694,9 +694,9 @@ def house_tile(n):
 
     A, B = cells(n)
     labels = [
-        L(f"Copper input, cell A ({A['codes']})", (A['cu'][0] + .5, top, A['cu'][1] + .5), 'left'),
-        L(f"Copper input, cell B ({B['codes']})", (B['cu'][0] + .5, top, B['cu'][1] + .5), 'right'),
-        L('Door to the lane', (DOOR_U[1], top, FRONT_V + .5), 'right'),
+        L(f"Copper input, cell A ({A['codes']})", (A['cu'][0] + .5, top, A['cu'][1] + .5), 'right'),
+        L(f"Copper input, cell B ({B['codes']})", (B['cu'][0] + .5, top, B['cu'][1] + .5), 'left'),
+        L('Door to the lane', (DOOR_U[1], top, FRONT_V + .5), 'left'),
     ]
     p = f'out/_tiles/storage_quarter_house_{n}.png'
     os.makedirs('out/_tiles', exist_ok=True)

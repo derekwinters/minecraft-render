@@ -140,341 +140,341 @@ title = "the mound cut along the centre line"
 [[labels]]
 text = "Castle gate, 4 wide (stub)"
 at = [17, 11, 48]
-side = "left"
+side = "right"
 views = ["finished_iso"]
 
 [[labels]]
 text = "4-wide stairs down the hill"
 at = [16.5, 3.5, 43.5]
-side = "left"
+side = "right"
 views = ["finished_iso"]
 
 [[labels]]
 text = "Landing 7 x 5"
 at = [17.5, 0, 38.5]
-side = "left"
+side = "right"
 views = ["finished_iso"]
 
 [[labels]]
 text = "4-way crossing"
 at = [17.5, 0, 28.5]
-side = "left"
+side = "right"
 views = ["finished_iso"]
 
 [[labels]]
 text = "Straight run: 3-wide walk, flush edge row each side"
 at = [6.5, 0, 27.5]
-side = "left"
+side = "right"
 views = ["finished_iso"]
 
 [[labels]]
 text = "45° bend"
 at = [27.5, 0, 28.5]
-side = "left"
+side = "right"
 views = ["finished_iso"]
 
 [[labels]]
 text = "Smooth 90° curve: two 45° bends"
 at = [20.5, 0, 13.5]
-side = "left"
+side = "right"
 views = ["finished_iso"]
 
 [[labels]]
 text = "Light posts on the edge rows, on lines x or z = ..0 (here x = 20)"
 at = [35.5, 6.5, 8.5]
-side = "right"
+side = "left"
 views = ["finished_iso"]
 
 [[labels]]
 text = "Walk: randomised chevron, no straight lines"
 at = [26.5, 0, 10.5]
-side = "right"
+side = "left"
 views = ["finished_iso"]
 
 [[labels]]
 text = "Chiseled inlay in each edge row on the 5s (here x = 25)"
 at = [40.5, 1, 8.5]
-side = "right"
+side = "left"
 views = ["finished_iso"]
 
 [[labels]]
 text = "Climb over a mound: slab half steps, 1 up per 2 along"
 at = [30.5, 1, 10.5]
-side = "right"
+side = "left"
 views = ["finished_iso"]
 
 [[labels]]
 text = "T junction (its branch)"
 at = [47.5, 0, 19.5]
-side = "right"
+side = "left"
 views = ["finished_iso"]
 
 [[labels]]
 text = "Stone arch bridge: deck rows line up with the path"
 at = [81.5, 0.5, 10.5]
-side = "right"
+side = "left"
 views = ["finished_iso"]
 
 [[labels]]
 text = "Path carries on past the far bank"
 at = [109.5, 0, 10.5]
-side = "right"
+side = "left"
 views = ["finished_iso"]
 
 [[labels]]
 text = "Walk: each block picked at random from the bridge's stones"
 at = [7.5, 0, 28.5]
-side = "left"
+side = "right"
 views = ["closeup"]
 
 [[labels]]
 text = "Faint chevron bands, 2 blocks along: andesite-leaning, then brick-leaning"
 at = [12.5, 0, 29.5]
-side = "right"
+side = "left"
 views = ["closeup"]
 
 [[labels]]
 text = "Never three of one block in a row along or across"
 at = [4.5, 0, 27.5]
-side = "left"
+side = "right"
 views = ["closeup"]
 
 [[labels]]
 text = "Chiseled inlay in each edge row on x -5"
 at = [10.5, 0, 26.5]
-side = "right"
+side = "left"
 views = ["closeup"]
 
 [[labels]]
 text = "Edge row: weathered stone bricks, flush"
 at = [8.5, 0, 26.5]
-side = "left"
+side = "right"
 views = ["closeup"]
 
 [[labels]]
 text = "Lantern pair on x -10"
 at = [5.5, 3.5, 30.5]
-side = "left"
+side = "right"
 views = ["closeup"]
 
 [[labels]]
 text = "Edge row: stone bricks"
 at = [25.5, -0.2, 8.5]
-side = "left"
+side = "right"
 views = ["section_path"]
 
 [[labels]]
 text = "Walk: 3 wide, each block from the random chevron mix"
 at = [25.5, -0.5, 10.5]
-side = "right"
+side = "left"
 views = ["section_path"]
 
 [[labels]]
 text = "Edge row, all five flush"
 at = [25.5, -0.2, 12.5]
-side = "right"
+side = "left"
 views = ["section_path"]
 
 [[labels]]
 text = "Lantern post on each edge row"
 at = [25.5, 3.5, 8.5]
-side = "left"
+side = "right"
 views = ["section_path"]
 
 [[labels]]
 text = "Kerb: polished andesite"
 at = [85.5, -0.5, 9.5]
-side = "left"
+side = "right"
 views = ["section_bridge"]
 
 [[labels]]
 text = "Paving: stone bricks"
 at = [85.5, -0.5, 10.5]
-side = "right"
+side = "left"
 views = ["section_bridge"]
 
 [[labels]]
 text = "Deck face row: stone bricks, the posts stand on it"
 at = [85.5, -0.3, 8.5]
-side = "left"
+side = "right"
 views = ["section_bridge"]
 
 [[labels]]
 text = "Keystone course: chiseled stone bricks"
 at = [85.5, -1.5, 12.5]
-side = "right"
+side = "left"
 views = ["section_bridge"]
 
 [[labels]]
 text = "Lantern post: stone brick, 2 stone-brick walls, lantern"
 at = [85.5, 3.5, 12.5]
-side = "right"
+side = "left"
 views = ["section_bridge"]
 
 [[labels]]
 text = "Edge rows run into the deck face rows"
 at = [64.5, 0, 8.5]
-side = "left"
+side = "right"
 views = ["bridge_head"]
 
 [[labels]]
 text = "3-wide walk runs onto the 3-wide deck walk, level"
 at = [63.5, 0, 10.5]
-side = "left"
+side = "right"
 views = ["bridge_head"]
 
 [[labels]]
 text = "Bridge bank-end lantern post on x 50 (the bridge's)"
 at = [65.5, 3.5, 8.5]
-side = "left"
+side = "right"
 views = ["bridge_head"]
 
 [[labels]]
 text = "Bridge lantern posts on x 60, 70 (and 80): the path's post"
 at = [75.5, 3.5, 8.5]
-side = "right"
+side = "left"
 views = ["bridge_head"]
 
 [[labels]]
 text = "Bridge railing: wall rail, block posts on the 5s (the path has inlays instead)"
 at = [70.5, 1, 8.5]
-side = "right"
+side = "left"
 views = ["bridge_head"]
 
 [[labels]]
 text = "Stone arch bridge: 20-block bays, the drawn arch, 5 wide throughout"
 at = [85.5, -3, 8]
-side = "right"
+side = "left"
 views = ["bridge_head"]
 
 [[labels]]
 text = "Buttress on a 20-line"
 at = [75.5, -4, 7.5]
-side = "right"
+side = "left"
 views = ["bridge_head"]
 
 [[labels]]
 text = "Banks slope 1:1 down to the water; the path meets the deck level"
 at = [71.5, -3, 5.5]
-side = "left"
+side = "right"
 views = ["bridge_head"]
 
 [[labels]]
 text = "Path lantern pair on x 40: the bridge's 0-line rhythm"
 at = [55.5, 3.5, 12.5]
-side = "left"
+side = "right"
 views = ["bridge_head"]
 
 [[labels]]
 text = "Path inlays on x 45"
 at = [60.5, 0, 8.5]
-side = "left"
+side = "right"
 views = ["bridge_head"]
 
 [[labels]]
 text = "Stairs, 4 wide (x 0..3)"
 at = [16.5, 1.5, 41.5]
-side = "left"
+side = "right"
 views = ["landing"]
 
 [[labels]]
 text = "Landing pad 7 x 5: a 5-wide walk inside an edge ring"
 at = [14.5, 0, 37.5]
-side = "left"
+side = "right"
 views = ["landing"]
 
 [[labels]]
 text = "The stairs land on walk: no edge row across their foot"
 at = [17.5, 0, 39.5]
-side = "right"
+side = "left"
 views = ["landing"]
 
 [[labels]]
 text = "Spare column on the side the path turns to"
 at = [19.5, 0, 37.5]
-side = "right"
+side = "left"
 views = ["landing"]
 
 [[labels]]
 text = "Chiseled stone bricks at the pad's centre"
 at = [17.5, 0, 37.5]
-side = "right"
+side = "left"
 views = ["landing"]
 
 [[labels]]
 text = "Path: edge x 0, walk x 1..3, edge x 4"
 at = [17.5, 0, 31.5]
-side = "right"
+side = "left"
 views = ["landing"]
 
 [[labels]]
 text = "Posts on the pad's front corners"
 at = [14.5, 3.5, 35.5]
-side = "left"
+side = "right"
 views = ["landing"]
 
 [[labels]]
 text = "Chiseled stone bricks at the centre"
 at = [17.5, 0, 28.5]
-side = "left"
+side = "right"
 views = ["crossing"]
 
 [[labels]]
 text = "Posts on the edge rows' four inner corners"
 at = [15.5, 3.5, 30.5]
-side = "left"
+side = "right"
 views = ["crossing"]
 
 [[labels]]
 text = "Edge rows turn the corners; the walks stay open"
 at = [21.5, 0, 26.5]
-side = "right"
+side = "left"
 views = ["crossing"]
 
 [[labels]]
 text = "The random walk carries through: no straight lines"
 at = [16.5, 0, 22.5]
-side = "left"
+side = "right"
 views = ["crossing"]
 
 [[labels]]
 text = "Posts on the branch mouth's corners"
 at = [45.5, 3.5, 12.5]
-side = "left"
+side = "right"
 views = ["tee"]
 
 [[labels]]
 text = "A third post on the far edge row"
 at = [47.5, 3.5, 8.5]
-side = "right"
+side = "left"
 views = ["tee"]
 
 [[labels]]
 text = "Chiseled stone bricks at the junction centre"
 at = [47.5, 0, 10.5]
-side = "right"
+side = "left"
 views = ["tee"]
 
 [[labels]]
 text = "Branch"
 at = [47.5, 0, 16.5]
-side = "right"
+side = "left"
 views = ["tee"]
 
 [[labels]]
 text = "Walk: the randomised chevron"
 at = [10.5, 0, 28.5]
-side = "left"
+side = "right"
 views = ["stage_tile"]
 
 [[labels]]
 text = "Edge rows: weathered stone bricks, chiseled inlay on x -5"
 at = [10.5, 0, 26.5]
-side = "left"
+side = "right"
 views = ["stage_tile"]
 
 [[labels]]
 text = "Lantern post on x 10, where the torch stood"
 at = [25.5, 3.5, 30.5]
-side = "right"
+side = "left"
 views = ["stage_tile"]

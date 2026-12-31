@@ -58,7 +58,7 @@ RIDGES = [Ridge(-100, 0.55, 0.16), Ridge(-20, 0.70, 0.14), Ridge(60, 0.50, 0.15)
 # and width (share of RADIUS) (ESTIMATES)
 SUBPEAKS = [Subpeak(-0.60, -0.20, 0.74, 0.42),     # west shoulder, front-left (top about y 127)
             Subpeak(0.58, 0.25, 0.66, 0.40),       # east subpeak, right (about y 116)
-            Subpeak(0.05, 0.66, 0.58, 0.36)]       # north shoulder, behind (about y 101)
+            Subpeak(0.05, 0.66, 0.58, 0.36)]       # south shoulder, behind (about y 101)
 LAKE = (46, 44, 9)       # tarn in the front-left valley: x, z, radius; level from its rim (ESTIMATE)
 
 # ------------------------------------------------------------------ markers (headroom view only)
@@ -129,7 +129,7 @@ def anchors(t):
     a['summit'] = top_point(t, sx, sz)
     a['shoulder'] = top_point(t, *peak_near(t, SUBPEAKS[0].u, SUBPEAKS[0].v))
     a['east'] = top_point(t, *peak_near(t, SUBPEAKS[1].u, SUBPEAKS[1].v))
-    a['north'] = top_point(t, *peak_near(t, SUBPEAKS[2].u, SUBPEAKS[2].v))
+    a['south'] = top_point(t, *peak_near(t, SUBPEAKS[2].u, SUBPEAKS[2].v))
     # the lowest snow on the front faces: where the snow line is
     p = first(t, lambda x, z: t.top[z, x] == 'snow_block' and front_side(x, z),
               lambda x, z: t.y[z, x], cam)
@@ -233,7 +233,7 @@ def main():
     w = t.world
     print(f'terrain: {len(w.blocks)} blocks, {len(t.trees)} trees, summit y {sy}, '
           f'tarn level y {t.water_y}, built in {time.time() - t0:.1f} s')
-    compass = {'+x': 'E', '-z': 'S'}   # the front-left view looks north-east (ESTIMATE, for orientation only)
+    compass = {'+x': 'E', '-z': 'N'}   # as a default export would place it: the front-left view looks south-east (ESTIMATE, for orientation only)
 
     render(w, iso('front-left'), f'{OUT}_iso.png',
            title='Lothras site: the mountain, from the front-left',
@@ -241,11 +241,11 @@ def main():
                 f'clouds at y {CLOUD_Y}; the city of Lothras from y {CITY_BOTTOM_Y} up',
            labels=[L(f'Summit, y {sy}', a['summit']),
                    L(f'West shoulder, y {int(a["shoulder"][1]) - 1}', a['shoulder']),
-                   L(f'East subpeak, y {int(a["east"][1]) - 1}', a['east'], side='right'),
+                   L(f'East subpeak, y {int(a["east"][1]) - 1}', a['east'], side='left'),
                    L(f'Snow line, about y {SNOW_Y - SNOW_ASPECT} to {SNOW_Y}', a['snow']),
-                   L('Layered rock face', a['rock'], side='right'),
+                   L('Layered rock face', a['rock'], side='left'),
                    L('Scree (gravel, andesite)', a['scree']),
-                   L(f'Forest line, about y {FOREST_TOP_Y}', a['forest'], side='right'),
+                   L(f'Forest line, about y {FOREST_TOP_Y}', a['forest'], side='left'),
                    L(f'Tarn, water at y {t.water_y}', a['tarn'])],
            compass=compass, min_long_side=2800, refine=True)
 
@@ -253,7 +253,7 @@ def main():
            title='Lothras site: the mountain, from the back-right',
            labels=[L(f'Summit, y {sy}', a['summit']),
                    L(f'West shoulder, y {int(a["shoulder"][1]) - 1} (farther away)', a['shoulder']),
-                   L(f'North shoulder, y {int(a["north"][1]) - 1}', a['north'])],
+                   L(f'South shoulder, y {int(a["south"][1]) - 1}', a["south"])],
            compass=compass, min_long_side=2000, refine=True)
 
     wf = with_cloud_row(w)
@@ -261,11 +261,11 @@ def main():
            title='Lothras site: front elevation, world Y on the ruler',
            note=f'Dashed: the snow and forest lines. The glass dots mark the cloud layer at y {CLOUD_Y}, '
                 f'{CLOUD_Y - SUMMIT_Y} blocks above the summit; the city of Lothras sits higher still, from y {CITY_BOTTOM_Y}',
-           labels=[L(f'Cloud level, y {CLOUD_Y}', (SIZE - 4 + 0.5, CLOUD_Y + 0.5, 0), side='right'),
-                   L(f'Summit, y {sy}', (sx + 0.5, sy + 1, 0), side='right'),
-                   L(f'Snow line, about y {SNOW_Y - SNOW_ASPECT} to {SNOW_Y}', (1, SNOW_Y, -1), side='left'),
-                   L(f'Forest line, about y {FOREST_TOP_Y}', (1, FOREST_TOP_Y, -1), side='left'),
-                   L(f'Foot of the massif, y {BASE_Y}', (2, BASE_Y + 1, 0), side='left')],
+           labels=[L(f'Cloud level, y {CLOUD_Y}', (SIZE - 4 + 0.5, CLOUD_Y + 0.5, 0), side='left'),
+                   L(f'Summit, y {sy}', (sx + 0.5, sy + 1, 0), side='left'),
+                   L(f'Snow line, about y {SNOW_Y - SNOW_ASPECT} to {SNOW_Y}', (1, SNOW_Y, -1), side='right'),
+                   L(f'Forest line, about y {FOREST_TOP_Y}', (1, FOREST_TOP_Y, -1), side='right'),
+                   L(f'Foot of the massif, y {BASE_Y}', (2, BASE_Y + 1, 0), side='right')],
            guides=[((0, SNOW_Y, -1), (SIZE, SNOW_Y, -1)), ((0, FOREST_TOP_Y, -1), (SIZE, FOREST_TOP_Y, -1))],
            ruler_vtitle='world Y', min_long_side=2000)
 
@@ -275,10 +275,10 @@ def main():
     render(bare, ortho('top'), f'{OUT}_plan.png',
            title=f'Lothras site: plan with {CONTOUR}-block contours (heavy every 50), trees left out',
            labels=[L(f'Summit, y {sy}', a['summit']),
-                   L(f'West shoulder, y {int(a["shoulder"][1]) - 1}', a['shoulder'], side='left'),
-                   L(f'East subpeak, y {int(a["east"][1]) - 1}', a['east'], side='right'),
-                   L(f'North shoulder, y {int(a["north"][1]) - 1}', a['north'], side='right'),
-                   L(f'Tarn, y {t.water_y}', a['tarn'], side='left')],
+                   L(f'West shoulder, y {int(a["shoulder"][1]) - 1}', a['shoulder'], side='right'),
+                   L(f'East subpeak, y {int(a["east"][1]) - 1}', a['east'], side='left'),
+                   L(f'South shoulder, y {int(a["south"][1]) - 1}', a["south"], side='left'),
+                   L(f'Tarn, y {t.water_y}', a['tarn'], side='right')],
            overlay=contour_overlay(t), compass=compass, min_long_side=2000)
 
     wh, (x0, x1, z0, z1) = with_city_frame(w, sx, sz)
@@ -287,11 +287,11 @@ def main():
            note=f'Glass frame: the city band, {CITY_SPAN} x {CITY_SPAN} over the summit, from the lowest city floors '
                 f'(about y {CITY_BOTTOM_Y}) to the tallest spires (about y {CITY_TOP_Y}); the lower ring is the cloud layer '
                 f'(y {CLOUD_Y}). The summit (y {SUMMIT_Y}) is {CITY_BOTTOM_Y - SUMMIT_Y} blocks below the city.',
-           labels=[L(f'Top of the city band, about y {CITY_TOP_Y}', (x0 + 0.5, CITY_TOP_Y + 0.5, z1 + 0.5), side='left'),
-                   L(f'Lowest city floors, about y {CITY_BOTTOM_Y}', (x0 + 0.5, CITY_BOTTOM_Y + 0.5, z1 + 0.5), side='left'),
-                   L(f'Cloud level, y {CLOUD_Y}', (x0 + 0.5, CLOUD_Y + 0.5, z1 + 0.5), side='left'),
-                   L(f'Summit, y {sy}: {CITY_BOTTOM_Y - sy} blocks below the city', a['summit'], side='right'),
-                   L(f'Foot, y {BASE_Y}', (0.5, BASE_Y + 1, 0.5), side='left')],
+           labels=[L(f'Top of the city band, about y {CITY_TOP_Y}', (x0 + 0.5, CITY_TOP_Y + 0.5, z1 + 0.5), side='right'),
+                   L(f'Lowest city floors, about y {CITY_BOTTOM_Y}', (x0 + 0.5, CITY_BOTTOM_Y + 0.5, z1 + 0.5), side='right'),
+                   L(f'Cloud level, y {CLOUD_Y}', (x0 + 0.5, CLOUD_Y + 0.5, z1 + 0.5), side='right'),
+                   L(f'Summit, y {sy}: {CITY_BOTTOM_Y - sy} blocks below the city', a['summit'], side='left'),
+                   L(f'Foot, y {BASE_Y}', (0.5, BASE_Y + 1, 0.5), side='right')],
            guides=[((sx + 0.5, sy + 1, sz + 0.5), (sx + 0.5, CITY_BOTTOM_Y, sz + 0.5))],
            min_long_side=2400)
     print(f'rendered in {time.time() - t0:.1f} s')
