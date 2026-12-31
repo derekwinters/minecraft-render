@@ -58,7 +58,7 @@ RIDGES = [Ridge(-100, 0.55, 0.16), Ridge(-20, 0.70, 0.14), Ridge(60, 0.50, 0.15)
 # and width (share of RADIUS) (ESTIMATES)
 SUBPEAKS = [Subpeak(-0.60, -0.20, 0.74, 0.42),     # west shoulder, front-left (top about y 127)
             Subpeak(0.58, 0.25, 0.66, 0.40),       # east subpeak, right (about y 116)
-            Subpeak(0.05, 0.66, 0.58, 0.36)]       # north shoulder, behind (about y 101)
+            Subpeak(0.05, 0.66, 0.58, 0.36)]       # south shoulder, behind (about y 101)
 LAKE = (46, 44, 9)       # tarn in the front-left valley: x, z, radius; level from its rim (ESTIMATE)
 
 # ------------------------------------------------------------------ markers (headroom view only)
@@ -129,7 +129,7 @@ def anchors(t):
     a['summit'] = top_point(t, sx, sz)
     a['shoulder'] = top_point(t, *peak_near(t, SUBPEAKS[0].u, SUBPEAKS[0].v))
     a['east'] = top_point(t, *peak_near(t, SUBPEAKS[1].u, SUBPEAKS[1].v))
-    a['north'] = top_point(t, *peak_near(t, SUBPEAKS[2].u, SUBPEAKS[2].v))
+    a['south'] = top_point(t, *peak_near(t, SUBPEAKS[2].u, SUBPEAKS[2].v))
     # the lowest snow on the front faces: where the snow line is
     p = first(t, lambda x, z: t.top[z, x] == 'snow_block' and front_side(x, z),
               lambda x, z: t.y[z, x], cam)
@@ -253,7 +253,7 @@ def main():
            title='Lothras site: the mountain, from the back-right',
            labels=[L(f'Summit, y {sy}', a['summit']),
                    L(f'West shoulder, y {int(a["shoulder"][1]) - 1} (farther away)', a['shoulder']),
-                   L(f'North shoulder, y {int(a["north"][1]) - 1}', a['north'])],
+                   L(f'South shoulder, y {int(a["south"][1]) - 1}', a["south"])],
            compass=compass, min_long_side=2000, refine=True)
 
     wf = with_cloud_row(w)
@@ -277,7 +277,7 @@ def main():
            labels=[L(f'Summit, y {sy}', a['summit']),
                    L(f'West shoulder, y {int(a["shoulder"][1]) - 1}', a['shoulder'], side='right'),
                    L(f'East subpeak, y {int(a["east"][1]) - 1}', a['east'], side='left'),
-                   L(f'North shoulder, y {int(a["north"][1]) - 1}', a['north'], side='left'),
+                   L(f'South shoulder, y {int(a["south"][1]) - 1}', a["south"], side='left'),
                    L(f'Tarn, y {t.water_y}', a['tarn'], side='right')],
            overlay=contour_overlay(t), compass=compass, min_long_side=2000)
 

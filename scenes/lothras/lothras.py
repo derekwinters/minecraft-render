@@ -11,11 +11,11 @@ broad ring of houses, a market tier with turrets, a cherry garden with chapels, 
 turrets, and the keep with its spire. Terrace walls carry glass arcades; stairs climb the
 front.
 
-Each of the mountain's lesser peaks (west shoulder, east subpeak, north shoulder) grows a
+Each of the mountain's lesser peaks (west shoulder, east subpeak, south shoulder) grows a
 crowned needle of the same design with two or three tiers of houses, turrets and a keep. Two
 crowns join the centre: the east crown shares the lowest ring's floor as a district, and the
 west crown shares the market tier's floor, its corbel drum rising through the lowest ring's
-edge. The north crown stops just short of the ring behind a short gate bridge. Arched bridges
+edge. The south crown stops just short of the ring behind a short gate bridge. Arched bridges
 link the upper tiers, on pillars down to the floors below and braced where they fly free.
 
 Inside every needle a stairwell ("a spiral staircase around a ladder to each pillar", USER):
@@ -74,16 +74,16 @@ PEAK_NEEDLES = {
                           tiers=[(243, 26, 'houses'), (255, 15, 'market'), (266, 8, 'keep')], keep=(4, 12, 10)),
     'East subpeak': dict(r=(9.0, 6.5, 5.5), waist_y=200,
                          tiers=[(230, 18, 'houses'), (243, 11, 'keep')], keep=(4, 10, 9)),
-    'North shoulder': dict(r=(9.0, 6.5, 5.5), waist_y=200,
+    'South shoulder': dict(r=(9.0, 6.5, 5.5), waist_y=200,
                            tiers=[(230, 20, 'houses'), (242, 11, 'keep')], keep=(4, 10, 8)),
 }
 # The bigger crowns would collide with the central rings, so two of them join a central tier as a
 # district on the same floor: (peak, its tier index, central tier index). The east crown joins the
 # lowest ring at y 230; the west crown joins the market tier at y 243, standing over the lowest
-# ring's edge on its corbel drum. The north crown stops just short of the ring.
+# ring's edge on its corbel drum. The south crown stops just short of the ring.
 MERGES = [('West shoulder', 0, 1), ('East subpeak', 0, 0)]
 # Bridges: (peak, its tier index, central tier index, sideways turn of the central landing in degrees)
-BRIDGES = [('West shoulder', 1, 2, 0), ('East subpeak', 1, 1, 0), ('North shoulder', 0, 0, 0)]
+BRIDGES = [('West shoulder', 1, 2, 0), ('East subpeak', 1, 1, 0), ('South shoulder', 0, 0, 0)]
 PILLAR_REACH = 18        # a bridge pillar stands on whatever floor is at most this far below it
 BRACE_RUN = 6            # a free (unsupported) run of the bridge at least this long gets a brace
 BRIDGE_W = 3
@@ -569,7 +569,7 @@ def main():
     sx, sy, sz = K.summit_point(t)
     top = max(y for _, y, _ in city_w.blocks)
     fys = [fy for fy, _, _ in TIERS]
-    side = {'West shoulder': 'right', 'East subpeak': 'left', 'North shoulder': 'right'}
+    side = {'West shoulder': 'right', 'East subpeak': 'left', 'South shoulder': 'right'}
 
     def tower_text(name):
         p, spec, ta = towers[name]
@@ -636,7 +636,7 @@ def main():
                                                                   and math.hypot(x - sx, z - sz) < TIERS[0][1] + 1)))
     render(sky, iso('back-right'), f'out/{SLUG}_iso_back.png',
            title=f'{NAME}, from the back-right',
-           note='The north shoulder needle and its bridge, hidden behind the city from the front.',
+           note='The south shoulder needle and its bridge, hidden behind the city from the front.',
            labels=back_labels, min_long_side=2800, refine=True)
     print(f'back view in {time.time() - t0:.1f} s')
     needle_views(t, full, city_w, a, towers)
@@ -718,7 +718,7 @@ def needle_views(t, full, city_w, a, towers):
                     face.append((n['cx'] + dx, y, n['cz'] - dx))
         fill_cut(cut, t, n, face)
     labels = []
-    sides = {'Central': 'left', 'West shoulder': 'right', 'East subpeak': 'left', 'North shoulder': 'right'}
+    sides = {'Central': 'left', 'West shoulder': 'right', 'East subpeak': 'left', 'South shoulder': 'right'}
     for name, n in needles:
         sw = n['stairs']
         labels.append(L(f'{name} stairwell: foot door y {sw["door_y"]}, crown door y {n["fy"]}, '
