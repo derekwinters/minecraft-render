@@ -16,7 +16,16 @@ read off a picture.
 | `json` | `<name>_blocks.json` | block snapshot: one `[X, Y, Z, id, state]` per line, sorted, for diffs and tests (not loadable in game) |
 
 Every export also writes `<name>_placement.txt` with the world box and the
-corner to paste at. The default formats are `litematic`, `nbt` and `html`.
+corner to paste at. The default formats are `litematic`, `nbt`, `mcstructure`,
+`mcpack` and `html`.
+
+An export that writes a `.litematic` or `.nbt` writes the Bedrock
+`.mcstructure` and `_bedrock.mcpack` too, even when `formats=` leaves them
+out, so every build that can be pasted in Java can be loaded in Bedrock.
+To leave them out, pass `bedrock=False` (CLI: `--no-bedrock`; Mason sidecar:
+`bedrock = false`). A build that shares a wall with one already standing
+needs no opt-out: its `void=` cells are void in the `.mcstructure` as in the
+`.nbt`, so `/structure load` keeps that wall.
 
 ## From a scene
 
@@ -32,7 +41,7 @@ structure tiles (`tiles` for the `.nbt`, `bedrock_tiles` for the
 `.mcstructure`) and `bedrock_issues`, the Bedrock substitutions with their
 counts. Other arguments: `title=` (viewer title), `note=` (written
 into the schematic description and shown in the viewer), `author=`,
-`data_version=`, `fallback=`, `include_air=` and `void=`.
+`data_version=`, `fallback=`, `include_air=`, `void=` and `bedrock=`.
 
 `void=` lists library-frame positions the build does not own, such as a
 neighbour's wall that falls inside the export box. The ones the build leaves
@@ -55,7 +64,8 @@ The CLI runs the scene file without its `__main__` block and exports a
 returns a `World` (or a tuple whose first item is one); by default it takes
 the first `build()` or `World` it finds. Other options: `--rotate`,
 `--mirror-x`, `--name`, `--author`, `--data-version`, `--fallback`,
-`--no-air` (leave air out of the `.nbt` and `.mcstructure`). `--info` decodes a
+`--no-air` (leave air out of the `.nbt` and `.mcstructure`), `--no-bedrock`
+(no `.mcstructure` or `.mcpack` beside the Java files). `--info` decodes a
 `.litematic`, `.nbt`, `.mcstructure` or `_blocks.json` and prints a summary.
 
 ## World coordinates

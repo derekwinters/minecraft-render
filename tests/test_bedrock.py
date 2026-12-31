@@ -17,7 +17,7 @@ from blockrender import World                                         # noqa: E4
 from blockrender import nbt                                           # noqa: E402
 from blockrender import bedrock as BR                                 # noqa: E402
 from blockrender.export import (Model, Placement, export, info, read_mcstructure,  # noqa: E402
-                                structure_tiles, BEDROCK_MAX)
+                                structure_tiles, BEDROCK_MAX, export_formats, DEFAULT_FORMATS)
 from blockrender.palette import PALETTE                               # noqa: E402
 from blockrender.states import Mapper, ENTITIES, NOT_VANILLA          # noqa: E402
 
@@ -419,6 +419,43 @@ class TestMcstructure(unittest.TestCase):
                              {'minecraft:poplar_log: not in Bedrock, placed as minecraft:birch_log': 1})
             with open(os.path.join(d, 'hut_placement.txt')) as f:
                 self.assertIn('placed as minecraft:birch_log (x1)', f.read())
+
+
+class TestBedrockByDefault(unittest.TestCase):
+    def test_export_formats(self):
+        self.assertEqual(export_formats(('litematic', 'html')),
+                         ('litematic', 'html', 'mcstructure', 'mcpack'))
+        self.assertEqual(export_formats(('nbt',)), ('nbt', 'mcstructure', 'mcpack'))
+        self.assertEqual(export_formats(('html', 'obj')), ('html', 'obj'))       # no Java schematic
+        self.assertEqual(export_formats(('litematic',), bedrock=False), ('litematic',))
+        self.assertEqual(export_formats(('html',), bedrock=True), ('html', 'mcstructure', 'mcpack'))
+        self.assertEqual(export_formats(('mcstructure', 'nbt')), ('mcstructure', 'nbt', 'mcpack'))
+        self.assertIn('mcpack', DEFAULT_FORMATS)
+
+    def test_java_exports_bring_the_bedrock_pair(self):
+        w = World()
+        w.put(0, 0, 0, 'stone')
+        with tempfile.TemporaryDirectory() as d:
+            names = lambda r: sorted(os.path.basename(f) for f in r['files'])
+            self.assertEqual(names(export(w, os.path.join(d, 'a'), quiet=True)),
+                             ['a.litematic', 'a.mcstructure', 'a.nbt', 'a_bedrock.mcpack',
+                              'a_placement.txt', 'a_viewer.html'])
+            self.assertEqual(names(export(w, os.path.join(d, 'b'), ('litematic',), quiet=True)),
+                             ['b.litematic', 'b.mcstructure', 'b_bedrock.mcpack', 'b_placement.txt'])
+            self.assertEqual(names(export(w, os.path.join(d, 'c'), ('litematic',), quiet=True,
+                                          bedrock=False)),
+                             ['c.litematic', 'c_placement.txt'])
+
+    def test_mason_sidecar_opt_out(self):
+        from blockrender.mason import cli
+        from blockrender.mason.load import Settings
+        s = Settings('x.mason', 'x', 'X')
+        self.assertEqual(cli.formats(s), ('litematic', 'nbt', 'mcstructure', 'mcpack', 'html'))
+        s = Settings('x.mason', 'x', 'X', exports=['litematic', 'html'])
+        self.assertEqual(cli.formats(s), ('litematic', 'html', 'mcstructure', 'mcpack'))
+        s = Settings('x.mason', 'x', 'X', exports=['litematic', 'html'], bedrock=False)
+        self.assertEqual(cli.formats(s), ('litematic', 'html'))
+        self.assertEqual(cli.formats(Settings('x.mason', 'x', 'X', exports=False)), ())
 
 
 if __name__ == '__main__':

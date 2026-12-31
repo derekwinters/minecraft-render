@@ -1,6 +1,6 @@
 ---
 name: minecraft-render
-description: Render Minecraft builds as PNG images (3D views, front/side/top elevations, cutaways) and export them as 3D files (Litematica, structure block, browser viewer) with this repo's blockrender library. Use for any request to render, visualize, compare or export a Minecraft build design.
+description: Render Minecraft builds as PNG images (3D views, front/side/top elevations, cutaways) and export them as 3D files (Litematica, structure block, Bedrock structure and behaviour pack, browser viewer) with this repo's blockrender library. Use for any request to render, visualize, compare or export a Minecraft build design.
 ---
 
 # Minecraft build renderer
@@ -30,7 +30,7 @@ Use this repo's `blockrender` library for every Minecraft build render instead o
 - Ask questions in plain text; the question dialog doesn't work for this user.
 
 ## 3D models
-- When the user wants something to build from or to paste, export the scene's World with `blockrender.export` (see docs/tools/exports.md): a Litematica `.litematic`, a structure-block `.nbt` and a self-contained HTML viewer with a layer slider.
+- When the user wants something to build from or to paste, export the scene's World with `blockrender.export` (see docs/tools/exports.md): a Litematica `.litematic`, a structure-block `.nbt`, the Bedrock `.mcstructure` and `_bedrock.mcpack` (written by default beside the Java files; `bedrock=False` opts out) and a self-contained HTML viewer with a layer slider. List the Bedrock files in the style's `exports` too.
 - Pass a `Placement` so the files are in the user's world coordinates, and give the user the paste corner (minimum X, Y, Z) printed in `<name>_placement.txt`.
 - Check the export: `python -m blockrender.export --info <file>` must show the same block count as the World, the placement note must list no unexpected unexported blocks, and open the viewer in headless Chromium (Playwright) to screenshot it and check the console.
 - Minecraft is +X east, +Z south; the viewer and every 2D render show the build as in game (world-true): seen from the front (looking toward +z), +x runs to the left. Left and right in view names and Mason words mean -x and +x. A World whose export is placed mirrored (`Placement(mirror_x=True)`) is drawn with `mirrored(camera)`, so its pictures still match the game.

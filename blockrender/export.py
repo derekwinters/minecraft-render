@@ -23,7 +23,8 @@ the same blocks as
                for diffs and tests (not loadable in game)
 
 plus a short placement note (<name>_placement.txt) with the world corner to
-paste at.
+paste at. An export that writes a .litematic or .nbt writes the Bedrock
+.mcstructure and .mcpack too, unless bedrock=False (--no-bedrock).
 
 Coordinates: a Placement maps library coordinates to Minecraft world
 coordinates (east = +X, up = +Y, south = +Z). By default library x -> X,
@@ -1274,17 +1275,36 @@ def bedrock_text(model: Model, structures, issues, mcpack=None):
 
 # ====================================================================== entry point
 FORMATS = ('litematic', 'nbt', 'mcstructure', 'mcpack', 'html', 'obj', 'json')
+BEDROCK_FORMATS = ('mcstructure', 'mcpack')
+JAVA_SCHEMATICS = ('litematic', 'nbt')
+DEFAULT_FORMATS = ('litematic', 'nbt', 'mcstructure', 'mcpack', 'html')
 
 
-def export(world: World, path_prefix, formats=('litematic', 'nbt', 'html'), placement=None,
+def export_formats(formats, bedrock=None):
+    """The formats export() writes for `formats`: every export that writes a
+    Java schematic (.litematic or .nbt) also writes the Bedrock pair
+    (.mcstructure and .mcpack) unless `bedrock` is False; bedrock=True adds the
+    pair to any export. Listed formats are always written."""
+    f = tuple(formats)
+    if bedrock is None:
+        bedrock = any(x in f for x in JAVA_SCHEMATICS)
+    if bedrock:
+        f += tuple(x for x in BEDROCK_FORMATS if x not in f)
+    return f
+
+
+def export(world: World, path_prefix, formats=DEFAULT_FORMATS, placement=None,
            name=None, author='blockrender', title=None, note='', data_version=DATA_VERSION,
-           fallback=None, include_air=True, quiet=False, void=()):
+           fallback=None, include_air=True, quiet=False, void=(), bedrock=None):
     """Write `world` as <path_prefix>.litematic / .nbt / .mcstructure /
     _bedrock.mcpack / _viewer.html / .obj and <path_prefix>_placement.txt.
     Returns a dict with the Model, the written files, the structure tiles
     (.nbt and Bedrock) and the Bedrock substitutions ({issue: count}).
     `void`: library-frame positions the build does not own; those left empty
-    are structure void in the .nbt and .mcstructure (see Model)."""
+    are structure void in the .nbt and .mcstructure (see Model).
+    Writing a .litematic or .nbt writes the Bedrock pair too (export_formats);
+    bedrock=False leaves it out."""
+    formats = export_formats(formats, bedrock)
     for f in formats:
         if f not in FORMATS:
             raise ValueError(f'unknown format {f!r}; choose from {FORMATS}')
@@ -1405,8 +1425,11 @@ def main(argv=None):
     ap.add_argument('scene', nargs='?', help='scene .py file defining a World')
     ap.add_argument('--world', help='World variable or function in the scene (default: build())')
     ap.add_argument('--out', help='output path prefix (default out/<scene name>)')
-    ap.add_argument('--formats', default='litematic,nbt,html',
-                    help=f'comma list from {",".join(FORMATS)}')
+    ap.add_argument('--formats', default=','.join(DEFAULT_FORMATS),
+                    help=f'comma list from {",".join(FORMATS)}; a .litematic or .nbt brings the '
+                         'Bedrock .mcstructure and .mcpack with it (see --no-bedrock)')
+    ap.add_argument('--no-bedrock', action='store_true',
+                    help='do not add the Bedrock .mcstructure and .mcpack to Java exports')
     ap.add_argument('--offset', type=_triple, default=(0, 0, 0),
                     help='dx,dy,dz added to library coordinates to get world coordinates')
     ap.add_argument('--rotate', type=int, default=0, help='quarter turns clockwise seen from above')
@@ -1437,7 +1460,7 @@ def main(argv=None):
     export(w, out, formats=tuple(f.strip() for f in a.formats.split(',') if f.strip()),
            placement=Placement(a.offset, a.rotate, a.mirror_x), name=a.name,
            author=a.author, data_version=a.data_version, fallback=a.fallback,
-           include_air=not a.no_air)
+           include_air=not a.no_air, bedrock=False if a.no_bedrock else None)
     return 0
 
 

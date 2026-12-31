@@ -46,7 +46,7 @@ LOADERS = {'.mason': compile_file,       # ending -> function(path) -> Build
            V.ENDING: V.compile_variant}  # a building file again with its blocks swapped (variant.py)
 YAMLS = ('.mason.yaml', '.mason.yml')
 
-KEYS = {'name', 'title', 'views', 'exports', 'focus', 'builds_on', 'iso', 'scale', 'front_scale', 'top_scale', 'labels', 'compare',
+KEYS = {'name', 'title', 'views', 'exports', 'bedrock', 'focus', 'builds_on', 'iso', 'scale', 'front_scale', 'top_scale', 'labels', 'compare',
         'placement', 'match', 'files', 'cuts', 'sheets', 'rulers'}
 COMPARE_KEYS = {'python', 'mason', 'label', 'mine', 'title', 'camera', 'gap', 'underground'}
 CUT_KEYS = {'camera', 'clip', 'title', 'labels', 'scale', 'away', 'walls_away', 'yaw', 'pitch', 'only',
@@ -118,6 +118,7 @@ class Settings:
     title: str                  # every picture's title starts with it
     views: object = 'standard'  # 'standard', 'all' or a list of view names
     exports: object = True      # True, False, or a list of formats (litematic, nbt, mcstructure, mcpack, html, obj, json)
+    bedrock: bool | None = None # False: no Bedrock .mcstructure / .mcpack beside the Java schematics (default: with them)
     focus: str = ''             # 'theme': only the lines a theme gave, and the pair beside its parent
     builds_on: str | None = None   # the file it builds on: only its new lines are labelled
     iso: str = ''               # 'front-right' or 'front-left': the corner the iso view looks from; '' Mason picks

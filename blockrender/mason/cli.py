@@ -66,7 +66,7 @@ import os
 import sys
 import time
 
-from ..export import Placement, export, mcstructure_prefix
+from ..export import Placement, export, export_formats, mcstructure_prefix
 from .site import EARTH, GROUND
 from .labels import parent_of, theme_file, REPO
 from .load import load, settings, sources
@@ -76,7 +76,7 @@ from .reading import MasonError
 from .yaml_form import WRITTEN, to_yaml
 from . import to_mason as mason_form
 
-FORMATS = ('litematic', 'nbt', 'html')
+FORMATS = ('litematic', 'nbt', 'mcstructure', 'mcpack', 'html')
 CACHE = '_mason'                 # <out>/_mason/<name>.json: the key of each output written
 _PLANNED = {}                    # {path: (Build, Settings, [View])}, shared with forked workers
 _LIB = None
@@ -151,7 +151,11 @@ def prepare(path, overrides):
 
 
 def formats(s):
-    return () if s.exports is False else FORMATS if s.exports is True else tuple(s.exports)
+    """The formats a file's exports write: the sidecar's list (or the default), with the
+    Bedrock pair beside any Java schematic unless the sidecar says bedrock = false."""
+    if s.exports is False:
+        return ()
+    return export_formats(FORMATS if s.exports is True else tuple(s.exports), s.bedrock)
 
 
 def outputs(path, overrides, out, views=None):
@@ -269,7 +273,7 @@ def run_job(args):
             world = earthless
         export(world, os.path.join(out, export_folder(s), s.name), formats=formats(s), placement=place,
                name=s.name, title=s.title, note=f'Built from {os.path.basename(path)} by blockrender.mason',
-               quiet=True)
+               quiet=True, bedrock=False)                # formats(s) has already added the Bedrock pair
         if p.get('note'):                             # the sidecar's words on where it goes, at the note's top
             txt = os.path.join(out, export_folder(s), f'{s.name}_placement.txt')
             with open(txt, encoding='utf-8') as f:
