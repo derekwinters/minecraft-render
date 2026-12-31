@@ -1,13 +1,13 @@
 """Highneedle house: a tall, narrow two-storey house with its steep gable to
 the street, a balcony over the door and a round corner turret with a flared
-copper needle spire.
+needle spire.
 
     python -m blockrender scenes/highneedle/house/house.py
 
 Every number is a proposal for the style study (ESTIMATE): the user asked for
 "renders of small buildings to get the design more fleshed out" and gave no
-sizes. Materials are roles (../roles.py), the working palette pending the
-palette decision.
+sizes. Materials are roles (../roles.py), in the style's Nightstone Moon
+palette.
 
 Writes out/highneedle_house_*.png and out/highneedle_house_3d/.
 """
@@ -53,7 +53,7 @@ def build(P=None):
     # plinth course and floors
     w.hollow(x0, 0, z0, x1, 0, z1, P['base'])
     w.fill(x0 + 1, 0, z0 + 1, x1 - 1, 0, z1 - 1, P['wood'])
-    # ground storey: calcite; quartz brick band at the upper floor; upper storey: smooth quartz
+    # ground storey: 'wall'; a 'trim' band at the upper floor; upper storey: 'wall_smooth'
     w.hollow(x0, 1, z0, x1, FLOOR2_TOP - 2, z1, P['wall'])
     w.clear(x0 + 1, 1, z0 + 1, x1 - 1, FLOOR2_TOP - 2, z1 - 1)
     w.hollow(x0, FLOOR2_TOP - 1, z0, x1, FLOOR2_TOP - 1, z1, P['trim'])
@@ -182,47 +182,53 @@ def build(P=None):
 
 
 RIDGE_Y = WALL_TOP + 1 + ROOF_RISE * 3 + 1      # the crest slab over x 3 (the kicked roof: y 17)
-NEEDLE_Y = TURRET_TOP + 2 + SPIRE_H + 2   # the end rod (gold collar and one copper block under it)
+NEEDLE_Y = TURRET_TOP + 2 + SPIRE_H + 2   # the end rod (gold collar and one roof block under it)
 
 
-def labels_front():
+def labels_front(P=None):
+    P = P or roles.palette()
+    m = lambda r: K.mat(P, r)          # noqa: E731
     return [
-        L('Needle: an end rod on a gold collar', (0.5, NEEDLE_Y - 1.5, 8.5), side='left'),
-        L('Spire: verdigris copper, a weathered copper flare at its foot', (0.5, 19.5, 7), side='left'),
+        L(f'Needle: {m("finial")} on a {m("gold")} collar', (0.5, NEEDLE_Y - 1.5, 8.5), side='left'),
+        L(f'Spire: {m("roof")}, a {m("eave_stairs")} flare at its foot', (0.5, 19.5, 7), side='left'),
         L('Round turret: corbelled out from the upper floor', (-1.5, 8.5, 7), side='left'),
         L('Steep gable: one in, two up per course', (1, 13.5, -1), side='left'),
-        L('Upper storey: smooth quartz', (0, 8, 3), side='left'),
-        L('Band: quartz bricks at the floor', (0, 5.5, 4), side='left'),
-        L('Ground storey: calcite', (0, 3, 4), side='left'),
-        L('Plinth: polished diorite', (0, 0.5, 6), side='left'),
+        L(f'Upper storey: {m("wall_smooth")}', (0, 8, 3), side='left'),
+        L(f'Band: {m("trim")} at the floor', (0, 5.5, 4), side='left'),
+        L(f'Ground storey: {m("wall")}', (0, 3, 4), side='left'),
+        L(f'Plinth: {m("base")}', (0, 0.5, 6), side='left'),
         L('Round gable window', (4.5, GABLE_WINDOW_Y + 0.5, 0), side='right'),
-        L('Ribs: fluted quartz pillar corners', (7, 8, 0), side='right'),
-        L('Balcony: birch, on stair brackets', (5.5, 6.5, -2), side='right'),
-        L('Pointed arch: smooth quartz stairs', (2, 8.5, 0), side='right'),
-        L('Keystone: chiseled quartz', (3.5, 4.5, 0), side='right'),
-        L('Door: pale oak under a glass transom', (3.5, 1.5, 0), side='right'),
-        L('Planter: flowering azalea on moss', (5.5, 1.5, -1), side='right'),
-        L('Eaves: weathered copper', (7.5, 10.5, 3), side='right'),
+        L(f'Ribs: {m("rib")} corners', (7, 8, 0), side='right'),
+        L(f'Balcony: {m("wood")}, on stair brackets', (5.5, 6.5, -2), side='right'),
+        L(f'Pointed arch: {m("trim_stairs")}', (2, 8.5, 0), side='right'),
+        L(f'Keystone: {m("keystone")}', (3.5, 4.5, 0), side='right'),
+        L(f'Door: {m("door")} under a glass transom', (3.5, 1.5, 0), side='right'),
+        L(f'Planter: {m("bush")} on {m("moss")}', (5.5, 1.5, -1), side='right'),
+        L(f'Eaves: {m("eave_stairs")}', (7.5, 10.5, 3), side='right'),
     ]
 
 
-def labels_back():
+def labels_back(P=None):
+    P = P or roles.palette()
+    m = lambda r: K.mat(P, r)          # noqa: E731
     return [
         L('Turret spire over the ridge', (0.5, 21, 9.5), side='left'),
         L('Turret lancets', (0.5, 7.5, 10.5), side='left'),
-        L('Corbels: upside-down smooth quartz stairs', (2, 4.5, 10), side='left'),
+        L(f'Corbels: upside-down {m("trim_stairs")}', (2, 4.5, 10), side='left'),
         L('Upper back window', (4.5, 7.5, 9), side='right'),
         L('Kitchen window: sill and vines', (3.5, 2.5, 9), side='right'),
-        L('Ridge crest: copper slab', (3.5, RIDGE_Y + 0.5, 3), side='right'),
+        L(f'Ridge crest: {m("roof_slab")}', (3.5, RIDGE_Y + 0.5, 3), side='right'),
     ]
 
 
-def views(w):
+def views(w, P=None):
+    P = P or roles.palette()
+    m = lambda r: K.mat(P, r)          # noqa: E731
     return [
         dict(view='iso', cam=iso('front-left'), title='from the front-left',
-             labels=labels_front()),
+             labels=labels_front(P)),
         dict(view='iso_back', cam=iso('back-right'), title='from the back-right',
-             labels=labels_back()),
+             labels=labels_back(P)),
         dict(view='front', cam=ortho('front'), title='front elevation', ruler=True),
         dict(view='plan', cam=ortho('top'), title='plan cut at y 2 (ground floor)',
              clip={'y': (None, 2)}, labels=[
@@ -239,7 +245,7 @@ def views(w):
                  L('Turret nook: a seat by the lancets', (-0.5, 7, 8.5), side='left'),
                  L('Bookshelves', (1.5, 7, 1.5), side='left'),
                  L('Lectern', (4.5, 7, 7.5), side='right'),
-                 L('Stair well, birch rail', (4.5, 7, 4.5), side='right'),
+                 L(f'Stair well, {m("fence")} rail', (4.5, 7, 4.5), side='right'),
                  L('Balcony', (3.5, 7, -1.5), side='right'),
              ]),
         dict(view='cutaway', cam=iso('front-left'),
@@ -260,7 +266,7 @@ def views(w):
                  L('White rug', (2, 6.1, 3), side='left'),
                  L('Bed (double): green', (4, 6.5, 7), side='right'),
                  L('Lectern', (5.5, 6.8, 7.5), side='right'),
-                 L('Stair well with a birch rail', (4.5, 6.5, 4.5), side='right'),
+                 L(f'Stair well with a {m("fence")} rail', (4.5, 6.5, 4.5), side='right'),
              ]),
         dict(view='section', cam=ortho('left'), title='section through the stairs (x >= 4), seen from the left',
              clip={'x': (4, None)}, ruler=True),
@@ -269,9 +275,9 @@ def views(w):
 
 NOTE = """Highneedle house (style study, every size an ESTIMATE): a 7 x 9 two-storey house with
 its steep gable to the street (ridge y 18), a balcony over the door and a round turret 5 across
-corbelled out at the back-left corner, its spire needle at about y 26. Working palette: calcite,
-smooth quartz, quartz bricks and pillars, polished diorite, birch, oxidized and weathered cut
-copper (wax it), a gold collar. The front faces north. Ground surface at Y 64."""
+corbelled out at the back-left corner, its spire needle at about y 26. Nightstone Moon palette:
+blackstone and polished blackstone bricks below, smooth quartz, quartz bricks and pillars above,
+warped stems, planks and stairs for the timber and roofs, cyan glass, a gold collar. The front faces north. Ground surface at Y 64."""
 
 if __name__ == '__main__':
     world = build()

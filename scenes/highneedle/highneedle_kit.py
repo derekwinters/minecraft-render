@@ -52,6 +52,15 @@ class Face:
         return OPP[self.out]
 
 
+def mat(P, role):
+    """The block a role is in this palette, as label text ('smooth quartz')."""
+    name = P[role]
+    for long, short in (('_stained_glass_pane', '_glass'), ('_stained_glass', '_glass'),
+                        ('gold_block', 'gold')):
+        name = name.replace(long, short)
+    return name.replace('_', ' ')
+
+
 def put(w, cell, block, **props):
     w.put(*cell, block, **props)
 
@@ -146,7 +155,7 @@ def steep_roof(w, P, a0, a1, b0, b1, y_eave, ridge='z', rise=2, over=1, gable=Tr
                gable_block='wall', finials=True, kick=True, ends=None):
     """A steep gable roof over the walls a0..a1 (across the slopes) and b0..b1
     (along the ridge): each course steps one block in and `rise` blocks up, a
-    stair on top of full roof blocks, with weathered copper eave stairs
+    stair on top of full roof blocks, with 'eave_stairs'
     overhanging the walls by `over` and a slab crest on the ridge. ridge='z'
     runs the ridge front to back (gables to the front and back), ridge='x'
     left to right (eaves to the front). gable=True fills the two gable walls
@@ -211,8 +220,8 @@ def spire(w, P, cx, cz, y0, d0, height, power=1.6, square=False, flare=True,
     sides curve in like a flared needle (power > 1). Round (disc) or square
     footprints centred on the block-edge point (cx, cz). Stairs face the
     axis wherever the next layer steps in; flare=True adds a ring of
-    weathered copper eave stairs one wider at the foot. On top: a gold
-    collar, one more copper block and the white needle (finial); needle=False
+    'eave_stairs' one wider at the foot. On top: a gold
+    collar, one more 'roof' block and the white needle (finial); needle=False
     stops at the cone. keep(x, z) -> bool limits it to some cells (a half
     cone for an apse). Returns the y of the needle."""
     keep = keep or (lambda x, z: True)
@@ -289,7 +298,7 @@ def rib(w, P, x, z, y0, y1):
 
 
 def buttress(w, P, face, u, y0, y1):
-    """A slender buttress standing one block out of `face` at u: a diorite
+    """A slender buttress standing one block out of `face` at u: a 'base'
     step at the foot, a quartz pillar shaft to y1 and a smooth quartz stair
     cap leaning on the wall."""
     put(w, face.at(u, y0, 1), P['base'])
@@ -313,7 +322,7 @@ def planter(w, P, cells, y):
 
 
 def table(w, P, x, y, z):
-    """A small table: a top-half birch slab (its top at floor + 1, like a table)."""
+    """A small table: a top-half 'wood_slab' (its top at floor + 1, like a table)."""
     w.put(x, y, z, P['wood_slab'], half='top')
 
 

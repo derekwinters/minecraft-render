@@ -1,12 +1,12 @@
 """Highneedle shop: a two-storey shop with its eaves to the street, two arched
 shop windows either side of a pointed door, a half-timbered upper storey in
-pale birch jettied out over the street, a steep cross gable in the middle and
+warped stems and smooth quartz jettied out over the street, a steep cross gable in the middle and
 goods set out on barrels under the jetty.
 
     python -m blockrender scenes/highneedle/shop/shop.py
 
 Every number is a proposal for the style study (ESTIMATE); materials are roles
-(../roles.py), the working palette pending the palette decision. The shop is
+(../roles.py), in the style's Nightstone Moon palette. The shop is
 laid out as a florist and herbalist (pots, azaleas, barrels); its counters and
 shelves suit any trade.
 
@@ -28,10 +28,10 @@ TITLE = 'Highneedle shop'
 # ------------------------------------------------------------------ dimensions (all ESTIMATE)
 W = 11                # front width, x 0..10
 D = 9                 # ground floor depth, z 0..8
-FLOOR2_TOP = 6        # upper floor surface (floor blocks y 5, a birch beam outside)
+FLOOR2_TOP = 6        # upper floor surface (floor blocks y 5, a 'wood' beam outside)
 WALL_TOP = 9          # last upper wall row; eaves on y 10
 JETTY = 1             # the upper storey stands 1 out over the street (front wall at z -1)
-POSTS = (0, 3, 7, 10)  # stripped birch posts of the half-timbered front (x)
+POSTS = (0, 3, 7, 10)  # 'post' posts of the half-timbered front (x)
 SHOP_WINDOWS = (1, 7)  # 3-wide arched shop windows (left x), y 1..3 with glass
 DORMER = (2, 8)       # the cross gable over x 2..8, its gable flush with the jettied front
 DORMER_BACK = 3        # it runs back until the main roof stands over its ridge
@@ -49,7 +49,7 @@ def build(P=None):
     left, right = K.Face('z', x0, '-x'), K.Face('z', x1, '+x')
     back = K.Face('x', z1, '+z')
 
-    # ground storey: diorite plinth, calcite walls, rib corners
+    # ground storey: 'base' plinth, 'wall' walls, rib corners
     w.hollow(x0, 0, z0, x1, 0, z1, P['base'])
     w.fill(x0 + 1, 0, z0 + 1, x1 - 1, 0, z1 - 1, P['wood'])
     w.hollow(x0, 1, z0, x1, FLOOR2_TOP - 2, z1, P['wall'])
@@ -62,16 +62,16 @@ def build(P=None):
     for x, z in ((x0, z0), (x1, z0), (x0, z1), (x1, z1)):
         K.rib(w, P, x, z, 1, FLOOR2_TOP - 2)
 
-    # upper storey: jettied out over the street, half-timbered in birch
+    # upper storey: jettied out over the street, half-timbered (posts with 'wall_smooth' infill)
     y5 = FLOOR2_TOP - 1
     w.fill(x0, y5, zf, x1, y5, z1, P['wood'])             # floor, its edge the beam outside
     for y in range(FLOOR2_TOP, WALL_TOP + 1):
         for x in range(x0, x1 + 1):
-            w.put(x, y, zf, P['wall'])
-            w.put(x, y, z1, P['wall'])
+            w.put(x, y, zf, P['wall_smooth'])
+            w.put(x, y, z1, P['wall_smooth'])
         for z in range(zf, z1 + 1):
-            w.put(x0, y, z, P['wall'])
-            w.put(x1, y, z, P['wall'])
+            w.put(x0, y, z, P['wall_smooth'])
+            w.put(x1, y, z, P['wall_smooth'])
     for x in POSTS:                                      # posts on the front and back
         for zz in (zf, z1):
             w.fill(x, FLOOR2_TOP, zz, x, WALL_TOP, zz, P['post'])
@@ -166,29 +166,31 @@ def build(P=None):
     return w
 
 
-def views():
+def views(P=None):
+    P = P or roles.palette()
+    m = lambda r: K.mat(P, r)          # noqa: E731
     return [
         dict(view='iso', cam=iso('front-left'), title='from the front-left', labels=[
             L('Finial: a needle on each gable', (-1, 19.5, 3.5), side='left'),
             L('Steep roof: eaves to the street', (1, 15, 0), side='left'),
             L('Round gable window', (0, 13.5, 3.5), side='left'),
-            L('Half-timbered upper storey: stripped birch and calcite', (0, 8, -1), side='left'),
-            L('Jetty: one out, on birch brackets', (0, 4.5, -1), side='left'),
+            L(f'Half-timbered upper storey: {m("post")} and {m("wall_smooth")}', (0, 8, -1), side='left'),
+            L(f'Jetty: one out, on {m("wood_stairs")} brackets', (0, 4.5, -1), side='left'),
             L('Shop window: a 3-wide pointed arch', (1.5, 2, 0), side='left'),
             L('Goods on barrels', (1.5, 1.5, -1), side='left'),
             L('Cross gable with a needle', (5.5, 18, -2), side='right'),
             L('Lancet in the gable', (5.5, 12.5, -1), side='right'),
             L('Paired lancets', (9, 7.5, -1), side='right'),
             L('Hanging sign', (5.5, 4, -1), side='right'),
-            L('Door: pale oak', (5.5, 1.5, 0), side='right'),
+            L(f'Door: {m("door")}', (5.5, 1.5, 0), side='right'),
             L('Lanterns under the jetty', (8.5, 3.6, -1), side='right'),
         ]),
         dict(view='iso_back', cam=iso('back-right'), title='from the back-right', labels=[
-            L('Ridge crest: copper slabs', (5.5, 19.5, 3.5), side='left'),
+            L(f'Ridge crest: {m("roof_slab")}', (5.5, 19.5, 3.5), side='left'),
             L('Back lancet', (3.5, 7.5, 9), side='left'),
             L('Right gable: round window', (11, 13.5, 3.5), side='right'),
             L('Window with sill and vines', (11, 3, 5.5), side='right'),
-            L('Plinth: polished diorite', (10, 0.5, 8), side='right'),
+            L(f'Plinth: {m("base")}', (10, 0.5, 8), side='right'),
         ]),
         dict(view='front', cam=ortho('front'), title='front elevation', ruler=True),
         dict(view='plan', cam=ortho('top'), title='plan cut at y 2: the shop', clip={'y': (None, 2)},
@@ -233,11 +235,11 @@ def views():
 
 
 NOTE = """Highneedle shop (style study, every size an ESTIMATE): an 11 x 9 shop with two 3-wide
-arched shop windows and a pointed door, a half-timbered birch and calcite upper storey jettied 1
+arched shop windows and a pointed door, a half-timbered warped and quartz upper storey jettied 1
 over the street, a steep roof with its eaves to the street (gables left and right) and a cross
-gable over the middle; laid out as a florist and herbalist. Working palette (calcite, smooth
-quartz, quartz bricks and pillars, polished diorite, stripped birch, birch, oxidized and
-weathered cut copper). The front faces north. Ground surface at Y 64."""
+gable over the middle; laid out as a florist and herbalist. Nightstone Moon palette
+(blackstone, polished blackstone bricks, smooth quartz, quartz bricks and pillars, warped
+stems, planks and stairs). The front faces north. Ground surface at Y 64."""
 
 if __name__ == '__main__':
     world = build()

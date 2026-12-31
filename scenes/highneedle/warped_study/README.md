@@ -77,3 +77,9 @@ The table lists only the roles each variant changes from its parent.
   went to the plinth instead.
 - Chiseled polished blackstone, added earlier, is now used as the keystones
   of Onyx Brick and Nightstone Moon.
+- **The pick.** The user chose Nightstone Moon ("Nightstone Moon", USER). It is
+  now the style's palette (`roles.DEFAULT = 'nightstone_moon'` in
+  `../roles.py`, the same table `palettes.warped_palette('nightstone_moon')`
+  builds), and the buildings and the city Lothras use it. This study still
+  builds each mix as overrides on the `verdigris` table, so its pictures are
+  unchanged.

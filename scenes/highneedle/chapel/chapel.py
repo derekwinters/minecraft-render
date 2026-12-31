@@ -1,11 +1,11 @@
-"""Highneedle chapel: a small, tall nave with a steep copper roof, buttressed
+"""Highneedle chapel: a small, tall nave with a steep warped roof, buttressed
 lancet bays, a rose window over a pointed double door, an open belfry with a
 needle spire on the ridge and a round apse at the back holding the altar.
 
     python -m blockrender scenes/highneedle/chapel/chapel.py
 
 Every number is a proposal for the style study (ESTIMATE); materials are roles
-(../roles.py), the working palette pending the palette decision.
+(../roles.py), in the style's Nightstone Moon palette.
 
 Writes out/highneedle_chapel_*.png and out/highneedle_chapel_3d/.
 """
@@ -27,6 +27,7 @@ W = 9                 # nave width, x 0..8
 D = 15                # nave length, z 0..14 (the apse beyond)
 FLOOR_TOP = 1         # floor blocks y 0
 WALL_TOP = 8          # last wall row: 8 rows of air under the eaves, open to the roof inside
+WALL_LOW_TO = 4       # the nave's lower wall ('wall', dark in Nightstone Moon) to y 4, 'wall_smooth' above
 ROOF_RISE = 2         # one in, two up (crest slab on y 18)
 BAYS = (2, 6, 10)     # lancet windows along each side (z)
 BUTTRESSES = (4, 8, 12)   # buttresses between the bays (z), capped at y 7
@@ -34,7 +35,7 @@ LANCET = (2, 5)       # lancet bottom row and height (y 2..6)
 DOOR_W, DOOR_H = 3, 4  # the pointed front doorway, x 3..5, y 1..4
 ROSE_Y = 11           # centre of the rose window in the front gable
 APSE_D = 9            # the round apse: a disc 9 across on the back wall's line
-APSE_CONE_H = 7       # its half cone of copper, under the nave ridge
+APSE_CONE_H = 7       # its half cone of 'roof', under the nave ridge
 BELFRY_Z = (2, 4)     # the belfry on the ridge: x 3..5, z 2..4
 BELFRY_POSTS = 4      # post height over the ridge (y 17..20)
 FLECHE_H = 5          # its needle spire: 3 x 3, a plus, then the stem (needle on y 30)
@@ -54,7 +55,8 @@ def build(P=None):
     # plinth, floor and walls
     w.hollow(x0, 0, z0, x1, 0, z1, P['base'])
     w.fill(x0 + 1, 0, z0 + 1, x1 - 1, 0, z1 - 1, P['trim'])
-    w.hollow(x0, 1, z0, x1, WALL_TOP, z1, P['wall'])
+    w.hollow(x0, 1, z0, x1, WALL_LOW_TO, z1, P['wall'])
+    w.hollow(x0, WALL_LOW_TO + 1, z0, x1, WALL_TOP, z1, P['wall_smooth'])
     w.clear(x0 + 1, 1, z0 + 1, x1 - 1, WALL_TOP, z1 - 1)
     w.hollow(x0, WALL_TOP, z0, x1, WALL_TOP, z1, P['trim'])     # a quartz brick eave course
     w.clear(x0 + 1, WALL_TOP, z0 + 1, x1 - 1, WALL_TOP, z1 - 1)
@@ -172,35 +174,37 @@ CREST_Y = WALL_TOP + 1 + ROOF_RISE * 4 + 1   # 18: the ridge crest (kicked roof)
 NEEDLE_Y = CREST_Y + BELFRY_POSTS + 1 + FLECHE_H + 2   # 30: the fleche needle
 
 
-def views(w):
+def views(w, P=None):
+    P = P or roles.palette()
+    m = lambda r: K.mat(P, r)          # noqa: E731
     return [
         dict(view='iso', cam=iso('front-left'), title='from the front-left', labels=[
-            L('Needle: end rod on a gold collar', (4.5, NEEDLE_Y - 1.5, 3.5), side='left'),
+            L(f'Needle: {m("finial")} on a {m("gold")} collar', (4.5, NEEDLE_Y - 1.5, 3.5), side='left'),
             L('Fleche: a slender needle spire', (4.5, NEEDLE_Y - 5, 3.5), side='left'),
-            L('Belfry: quartz pillar posts and a bell', (3.5, CREST_Y + 2, 2), side='left'),
+            L(f'Belfry: {m("rib")} posts and a bell', (3.5, CREST_Y + 2, 2), side='left'),
             L('Front pinnacles: rib, keystone, needle', (0.5, WALL_TOP + PINNACLE + 1.5, 0), side='left'),
-            L('Steep nave roof: oxidized copper', (0, 12, 7), side='left'),
-            L('Lancets: blue glass, yellow heads', (-0.2, 4, 10.5), side='left'),
-            L('Buttress: quartz pillar on diorite', (-1, 3, 8.5), side='left'),
-            L('Plinth: polished diorite', (0, 0.5, 13), side='left'),
-            L('Rose window: yellow glass', (5.5, 11.5, 0), side='right'),
-            L('Eave course: quartz bricks', (8.5, 8.5, 1), side='right'),
-            L('Pointed doorway: pale oak double door', (5.5, 2.5, 0), side='right'),
+            L(f'Steep nave roof: {m("roof")}', (0, 12, 7), side='left'),
+            L(f'Lancets: {m("glass_holy")}, {m("glass_warm")} heads', (-0.2, 4, 10.5), side='left'),
+            L(f'Buttress: {m("rib")} on {m("base")}', (-1, 3, 8.5), side='left'),
+            L(f'Plinth: {m("base")}', (0, 0.5, 13), side='left'),
+            L(f'Rose window: {m("glass_warm")}', (5.5, 11.5, 0), side='right'),
+            L(f'Eave course: {m("trim")}', (8.5, 8.5, 1), side='right'),
+            L(f'Pointed doorway: a double {m("door")}', (5.5, 2.5, 0), side='right'),
             L('Planters', (7.5, 1.5, -1), side='right'),
         ]),
         dict(view='iso_back', cam=iso('back-right'), title='from the back-right', labels=[
             L('Fleche over the front of the ridge', (4.5, NEEDLE_Y - 5, 3.5), side='left'),
-            L('Gable: smooth quartz', (4.5, 12, 14), side='left'),
-            L('Apse: a half cone of copper', (4.5, 12, 17), side='right'),
+            L(f'Gable: {m("wall_smooth")}', (4.5, 12, 14), side='left'),
+            L(f'Apse: a half cone of {m("roof")}', (4.5, 12, 17), side='right'),
             L('Apse lancets', (4.5, 4, 19), side='right'),
             L('Buttresses between the bays', (9, 4, 8.5), side='right'),
         ]),
         dict(view='front', cam=ortho('front'), title='front elevation', ruler=True),
         dict(view='plan', cam=ortho('top'), title='plan cut at y 3', clip={'y': (None, 3)},
              labels=[
-                 L('Pews: birch stairs', (2, 3, 5.5), side='left'),
-                 L('Aisle: green carpet', (4.5, 3, 7.5), side='left'),
-                 L('Apse: altar of chiseled quartz and gold', (4.5, 3, 16.5), side='left'),
+                 L(f'Pews: {m("wood_stairs")}', (2, 3, 5.5), side='left'),
+                 L(f'Aisle: {m("carpet")}', (4.5, 3, 7.5), side='left'),
+                 L(f'Apse: altar of {m("keystone")} and {m("gold")}', (4.5, 3, 16.5), side='left'),
                  L('Lectern', (2.5, 3, 13.5), side='right'),
                  L('Buttresses', (9.5, 3, 8.5), side='right'),
                  L('Doorway', (5.5, 3, 0.5), side='right'),
@@ -208,7 +212,7 @@ def views(w):
         dict(view='cutaway', cam=iso('front-left'),
              title='cutaway: the left wall removed (x >= 2), up to the eaves',
              clip={'x': (2, None), 'y': (None, 12)}, labels=[
-                 L('Altar: candles on chiseled quartz and gold', (4.5, 2.5, 16.5), side='left'),
+                 L(f'Altar: candles on {m("keystone")} and {m("gold")}', (4.5, 2.5, 16.5), side='left'),
                  L('Chancel arch into the apse', (4.5, 6.5, 14), side='left'),
                  L('Pews either side of the aisle', (2.5, 1.5, 5.5), side='left'),
                  L('Lanterns on chains', (4.5, 9.5, 9.5), side='right'),
@@ -222,11 +226,11 @@ def views(w):
 
 
 NOTE = """Highneedle chapel (style study, every size an ESTIMATE): a 9 x 15 nave, walls to y 8,
-a steep copper roof (crest y 18), three buttressed lancet bays a side, a rose window over a
+a steep warped roof (crest y 18), three buttressed lancet bays a side, a rose window over a
 3-wide pointed double door, an open belfry with a bell and a needle spire on the ridge
-(needle y 30), and a round apse 9 across with a half copper cone holding the altar. Working
-palette (calcite, smooth quartz, quartz bricks and pillars, polished diorite, birch,
-oxidized and weathered cut copper, gold, blue and yellow glass). The front faces north.
+(needle y 30), and a round apse 9 across with a half warped cone holding the altar. Nightstone
+Moon palette (blackstone plinth, polished blackstone bricks to y 4 and smooth quartz above,
+quartz bricks and pillars, warped planks, stairs and stems, gold, blue and yellow glass). The front faces north.
 Ground surface at Y 64."""
 
 if __name__ == '__main__':

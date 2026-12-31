@@ -1,14 +1,14 @@
 # The Highneedle style: a tall, slender, elvish (or "Zelda like", USER) look in white stone,
-# pale birch and verdigris copper, for the sky city Lothras (a city of its own, made
+# black stone and warped wood (the Nightstone Moon palette, USER), for the sky city Lothras (a city of its own, made
 # elsewhere). Its shape language comes from the Needlecrown concept: slender, tall, pointed
 # spires, rings and balconies. Four small buildings flesh out the architecture before the big
 # city is redone. Plain Python on the style's kit (highneedle_kit.py) and role palette
 # (roles.py): every block is a role, so the whole style re-skins from one table; the palette is
-# a WORKING choice pending the palette decision; the palette study (palettes.py,
+# Nightstone Moon (roles.DEFAULT, USER), with the working verdigris kept by name; the palette study (palettes.py,
 # palette_study/) compares candidate mixes. Every size is an ESTIMATE (README.md).
 # Spec: docs/tools/style-manifest.md.
 title = "Highneedle"
-summary = "A tall, slender, elvish style in white stone of mixed textures (calcite, quartz, diorite), pale birch and verdigris copper: steep gables, flared needle spires with gold collars, pointed arches, corbelled rings and vines. Four small furnished buildings so far (a house, a shop, a chapel and a lookout turret), on a working palette that re-skins from one role table."
+summary = "A tall, slender, elvish style in the Nightstone Moon palette: white quartz of mixed textures over blackstone ground storeys, warped wood roofs, timber and doors, cyan glass: steep gables, flared needle spires with gold collars, pointed arches, corbelled rings and vines. Four small furnished buildings so far (a house, a shop, a chapel and a lookout turret), in one role table that also colours the city Lothras."
 order = 35
 hero = "compare/highneedle_compare.png"
 
@@ -28,7 +28,7 @@ outputs = [
 [[module]]
 id = "house"
 title = "House"
-summary = "A tall 7 x 9 two-storey house with its steep gable to the street (crest y 17), a birch balcony over a pointed door, a quartz brick band between a calcite and a smooth quartz storey, and a round turret 5 across corbelled out at the back-left corner under a flared copper needle spire (needle y 29). Kitchen and living room below, a bedroom and turret nook above."
+summary = "A tall 7 x 9 two-storey house with its steep gable to the street (crest y 17), a warped balcony over a pointed door, a quartz brick band between a polished blackstone brick and a smooth quartz storey, and a round turret 5 across corbelled out at the back-left corner under a flared warped needle spire (needle y 29). Kitchen and living room below, a bedroom and turret nook above."
 scene = "house/house.py"
 outputs = [
   { glob = "out/highneedle_house_iso.png", caption = "From the front-left, labelled" },
@@ -52,7 +52,7 @@ exports = [
 [[module]]
 id = "shop"
 title = "Shop"
-summary = "An 11 x 9 shop with two 3-wide arched shop windows either side of a pointed door, a half-timbered stripped birch and calcite upper storey jettied one over the street on birch brackets, a steep roof with its eaves to the street and a cross gable over the middle, and goods on barrels under the jetty. Laid out as a florist and herbalist; a living room upstairs reached by a ladder."
+summary = "An 11 x 9 shop with two 3-wide arched shop windows either side of a pointed door, a half-timbered warped stem and smooth quartz upper storey jettied one over the street on warped brackets, a steep roof with its eaves to the street and a cross gable over the middle, and goods on barrels under the jetty. Laid out as a florist and herbalist; a living room upstairs reached by a ladder."
 scene = "shop/shop.py"
 outputs = [
   { glob = "out/highneedle_shop_iso.png", caption = "From the front-left, labelled" },
@@ -76,7 +76,7 @@ exports = [
 [[module]]
 id = "chapel"
 title = "Chapel"
-summary = "A 9 x 15 nave with walls to y 8 under a steep copper roof (crest y 18), three buttressed lancet bays a side in blue glass with yellow heads, a yellow rose window over a 3-wide pointed double door, front pinnacles, an open belfry with a bell and a needle spire on the ridge (needle y 30), and a round apse 9 across under a half copper cone holding a chiseled quartz and gold altar. Birch pews either side of a green aisle."
+summary = "A 9 x 15 nave with walls to y 8 (blackstone bricks to y 4, quartz above) under a steep warped roof (crest y 18), three buttressed lancet bays a side in blue glass with yellow heads, a yellow rose window over a 3-wide pointed double door, front pinnacles, an open belfry with a bell and a needle spire on the ridge (needle y 30), and a round apse 9 across under a half warped cone holding a chiseled blackstone and gold altar. Warped pews either side of a green aisle."
 scene = "chapel/chapel.py"
 outputs = [
   { glob = "out/highneedle_chapel_iso.png", caption = "From the front-left, labelled" },
@@ -98,7 +98,7 @@ exports = [
 [[module]]
 id = "turret"
 title = "Lookout turret"
-summary = "A round shaft 7 across with quartz brick bands, a birch spiral stair (one step per cell, eight per turn) round a central quartz pillar, a lookout room corbelled out to 9 across with four open pointed arches, a bell and a map table (floor y 16), under a tall flared copper needle spire (needle y 38)."
+summary = "A round shaft 7 across with quartz brick bands, a warped spiral stair (one step per cell, eight per turn) round a central quartz pillar, a lookout room corbelled out to 9 across with four open pointed arches, a bell and a map table (floor y 16), under a tall flared warped needle spire (needle y 38)."
 scene = "turret/turret.py"
 outputs = [
   { glob = "out/highneedle_turret_iso.png", caption = "From the front-left, labelled" },
@@ -185,7 +185,7 @@ outputs = [
 [[render]]
 id = "onyx-nightstone"
 title = "Onyx and Nightstone variants"
-summary = "Warped Onyx and Warped Nightstone on the style's house, each with three variants: Onyx Gilt, Onyx Brick and Onyx Grove; Nightstone Moon, Nightstone Gilt and Nightstone Dusk."
+summary = "Warped Onyx and Warped Nightstone on the style's house, each with three variants: Onyx Gilt, Onyx Brick and Onyx Grove; Nightstone Moon (the user's pick, now the style's palette), Nightstone Gilt and Nightstone Dusk."
 scene = "warped_study/warped_study.py"
 readme = "warped_study/README.md"
 outputs = [
@@ -193,7 +193,7 @@ outputs = [
   { glob = "out/highneedle_warped_onyx_gilt_iso.png", caption = "Onyx Gilt: honey-gold windows and plain lanterns" },
   { glob = "out/highneedle_warped_onyx_brick_iso.png", caption = "Onyx Brick: quartz brick walls, polished blackstone brick bands, rough blackstone plinth" },
   { glob = "out/highneedle_warped_onyx_grove_iso.png", caption = "Onyx Grove: stripped warped stem ribs, calcite in both storeys" },
-  { glob = "out/highneedle_warped_nightstone_moon_iso.png", caption = "Nightstone Moon: smooth quartz upper storey, quartz pillar ribs" },
+  { glob = "out/highneedle_warped_nightstone_moon_iso.png", caption = "Nightstone Moon (picked, now the style palette): smooth quartz upper storey, quartz pillar ribs" },
   { glob = "out/highneedle_warped_nightstone_gilt_iso.png", caption = "Nightstone Gilt: a gilded blackstone plinth, warm windows and lanterns" },
   { glob = "out/highneedle_warped_nightstone_dusk_iso.png", caption = "Nightstone Dusk: tuff brick upper storey, deepslate tile plinth, warped wart accents" },
 ]

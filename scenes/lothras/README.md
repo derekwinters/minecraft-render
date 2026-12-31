@@ -14,8 +14,8 @@ picked: "I still like that design the most". It was then made bigger
 ladder to each pillar"). The other concepts are kept in git history only.
 
 The Highneedle style itself is in `scenes/highneedle/`: its buildings, kit and
-role palette. Lothras is still at massing level in the concept's purple and
-grey materials. It does not use the Highneedle buildings or palette yet.
+role palette. Lothras is at massing level, built in the style's palette,
+Nightstone Moon (see *Materials* below).
 
 Everything here is plain Python with `blockrender`, not Mason, because Mason
 has no terrain words of the detail the mountain needs yet.
@@ -30,9 +30,10 @@ The city's folder holds:
 
 ## The city
 
-A banded rock needle carries a corbelled stone brick cone. On it stand
-terraces with glass arcades, houses with purple roofs, a cherry garden with
-chapels, turrets, and a keep capped with amethyst. The same design repeats,
+A banded rock needle carries a corbelled cone of polished blackstone bricks.
+On it stand blackstone terraces with cyan glass arcades, quartz houses with
+warped roofs, a cherry garden with chapels, turrets, and a keep under a warped
+spire. The same design repeats,
 smaller, on the mountain's three lesser peaks. One builder (`needle_city` in
 `lothras.py`) makes the central city and the peak needles.
 
@@ -59,8 +60,32 @@ the ring.
 **Peak needles.** They grow from their peaks like the central one, sheathing
 each peak's tip down to the slope. Their lowest tiers carry full-size houses
 and the smaller upper tiers little flat-roofed ones. Each has a keep with
-turrets and an amethyst spire. Cloud puffs never overwrite a needle (`clouds`
+turrets and a warped spire. Cloud puffs never overwrite a needle (`clouds`
 fills around blocks already there).
+
+### Materials
+
+The city takes its blocks from the Highneedle style's role table
+(`scenes/highneedle/roles.py`, `roles.palette()`), so it follows the style's
+palette, Nightstone Moon, and a change of palette there recolours the city
+too. The constants at the top of `lothras.py` map each part to a role:
+
+| Part | Role | Block |
+|---|---|---|
+| House and keep walls | `wall_smooth` | smooth quartz |
+| House corners, bands, terrace stairs, bridge pillars and braces, stairwell column and lining | `trim`, `keystone` (bands) | quartz bricks, chiseled polished blackstone |
+| Terrace walls under each floor | `wall` | polished blackstone bricks |
+| Corbel cones under the crowns | `wall`, `keystone` (bands) | polished blackstone bricks, chiseled polished blackstone |
+| Roofs; tower cones, the keep's spire, roof caps | `roof_stairs`; `roof` | warped stairs; warped planks |
+| Arcades and windows | `glass` as a full block | cyan stained glass |
+| Spire tips | `gold` | gold block |
+| Spiral stairs | `base_stairs` | blackstone stairs |
+| Doors, stair-house lantern | `door`, `light` | warped door, soul lantern |
+
+No role names a paving or a wall block, so the floors and bridge decks are
+polished blackstone and the parapets polished blackstone brick wall (chosen
+to match). The gardens keep their cherry trees for the pink. The needles'
+rock below the waist, the mountain, the terrain and the clouds stay natural.
 
 ### Needle stairs
 
@@ -68,15 +93,15 @@ Every needle holds a stairwell, as asked: "a spiral staircase around a ladder
 to each pillar". It is built from real block states, so an export would be
 buildable.
 
-- **Ladder:** a 1x1 ladder (facing +x) on the west face of a stone brick
+- **Ladder:** a 1x1 ladder (facing +x) on the west face of a quartz brick
   column on the needle's axis.
-- **Spiral:** 2-wide stone brick stairs round the column, facing the way up,
+- **Spiral:** 2-wide blackstone stairs round the column, facing the way up,
   with 16 steps and 16 blocks of headroom per turn.
-- **Lining:** stone brick, 9 across.
-- **Foot:** a corridor runs in from a spruce door on the -z hillside, where
+- **Lining:** quartz bricks with chiseled polished blackstone bands, 9 across.
+- **Foot:** a corridor runs in from a warped door on the -z hillside, where
   the ground is about 3 blocks above the needle's foot.
 - **Top:** the spiral arrives on a half-ring landing in the lowest crown
-  floor, inside a small round stair house with a spruce door facing -z.
+  floor, inside a small round stair house with a warped door facing -z.
 - **Slits:** a window slit opens off every fourth step where the needle
   stands free of the mountain.
 

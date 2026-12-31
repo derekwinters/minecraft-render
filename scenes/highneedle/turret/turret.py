@@ -1,11 +1,11 @@
 """Highneedle lookout turret: a slender round tower with a spiral stair round a
 central quartz pillar, a corbelled lookout room with four open pointed arches
-and a bell, under a tall flared copper needle spire.
+and a bell, under a tall flared warped needle spire.
 
     python -m blockrender scenes/highneedle/turret/turret.py
 
 Every number is a proposal for the style study (ESTIMATE); materials are roles
-(../roles.py), the working palette pending the palette decision.
+(../roles.py), in the style's Nightstone Moon palette.
 
 Writes out/highneedle_turret_*.png and out/highneedle_turret_3d/.
 """
@@ -26,7 +26,7 @@ TITLE = 'Highneedle lookout turret'
 SHAFT_D = 7           # round shaft, 7 across (x, z 0..6), rows 3-5-7-7-7-5-3
 C = (3.5, 3.5)        # its axis, on the block (3, 3): the central pillar
 BANDS = (5, 10)       # quartz brick bands round the shaft
-CALCITE_TO = 4        # calcite below the first band, smooth quartz above
+CALCITE_TO = 4        # 'wall' below the first band (dark in Nightstone Moon), 'wall_smooth' above
 LOOK_FLOOR = 16       # lookout floor blocks (walking surface y 17)
 LOOK_D = 9            # the lookout room, corbelled out to 9 across
 LOOK_TOP = 21         # last lookout wall row
@@ -126,20 +126,22 @@ def build(P=None):
     return w, ytip
 
 
-def views():
+def views(P=None):
+    P = P or roles.palette()
+    m = lambda r: K.mat(P, r)          # noqa: E731
     return [
         dict(view='iso', cam=iso('front-left'), title='from the front-left', labels=[
-            L('Needle: end rod on a gold collar', (3.5, 37.5, 3.5), side='left'),
-            L('Spire: verdigris copper, flared', (3.5, 29, 2), side='left'),
-            L('Flare: weathered copper', (0, 22.5, 1), side='left'),
+            L(f'Needle: {m("finial")} on a {m("gold")} collar', (3.5, 37.5, 3.5), side='left'),
+            L(f'Spire: {m("roof")}, flared', (3.5, 29, 2), side='left'),
+            L(f'Flare: {m("eave_stairs")}', (0, 22.5, 1), side='left'),
             L('Lookout: four open pointed arches', (-1, 19, 3.5), side='left'),
-            L('Corbels: upside-down smooth quartz stairs', (2.5, 15.5, -1), side='left'),
+            L(f'Corbels: upside-down {m("trim_stairs")}', (2.5, 15.5, -1), side='left'),
             L('Vines', (-0.5, 7.5, 2.5), side='left'),
             L('Stair slits', (0, 11.5, 3.5), side='left'),
-            L('Bands: quartz bricks', (0.5, 5.5, 1.5), side='left'),
-            L('Shaft: smooth quartz over calcite', (4.5, 12.5, 0), side='right'),
-            L('Calcite below the first band', (4.5, 3, 0), side='right'),
-            L('Door: pale oak, pointed arch', (3.5, 2, 0), side='right'),
+            L(f'Bands: {m("trim")}', (0.5, 5.5, 1.5), side='left'),
+            L(f'Shaft: {m("wall_smooth")} over {m("wall")}', (4.5, 12.5, 0), side='right'),
+            L(f'{m("wall").capitalize()} below the first band', (0, 2.5, 3.5), side='left'),
+            L(f'Door: {m("door")}, pointed arch', (3.5, 2, 0), side='right'),
             L('Planters', (5.5, 1.5, -1), side='right'),
         ]),
         dict(view='iso_back', cam=iso('back-right'), title='from the back-right', labels=[
@@ -151,10 +153,10 @@ def views():
         dict(view='front', cam=ortho('front'), title='front elevation', ruler=True),
         dict(view='plan', cam=ortho('top'), title='plan cut at y 3: the spiral round the pillar',
              clip={'y': (None, 3)}, labels=[
-                 L('Central pillar: quartz pillar', (3.5, 3, 3.5), side='left'),
+                 L(f'Central pillar: {m("rib")}', (3.5, 3, 3.5), side='left'),
                  L('Chest', (1.5, 2, 2.5), side='left'),
                  L('Lantern', (1.5, 2, 3.5), side='left'),
-                 L('Spiral stair: birch, one up per cell', (4.5, 3, 2.5), side='right'),
+                 L(f'Spiral stair: {m("wood_stairs")}, one up per cell', (4.5, 3, 2.5), side='right'),
                  L('Barrel', (5.5, 2, 3.5), side='right'),
                  L('Door', (3.5, 3, 0.5), side='right'),
              ]),
@@ -182,10 +184,10 @@ def views():
 
 
 NOTE = """Highneedle lookout turret (style study, every size an ESTIMATE): a round shaft 7 across
-with a birch spiral stair (one step per cell, 8 per turn) round a quartz pillar, a lookout room
+with a warped spiral stair (one step per cell, 8 per turn) round a quartz pillar, a lookout room
 corbelled out to 9 across (floor y 16, four open pointed arches, a bell, a map table) and a
-flared copper spire with its needle on y 38. Working palette (calcite, smooth quartz, quartz
-bricks and pillar, polished diorite, birch, oxidized and weathered cut copper, gold).
+flared warped spire with its needle on y 38. Nightstone Moon palette (blackstone, polished
+blackstone bricks, smooth quartz, quartz bricks and pillar, warped planks and stairs, gold).
 The door faces north. Ground surface at Y 64."""
 
 if __name__ == '__main__':

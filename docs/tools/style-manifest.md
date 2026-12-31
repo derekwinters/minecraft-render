@@ -27,7 +27,7 @@ greymantle building and structure as a module, standalone ones in subfolders suc
 `bridge/`) and `scenes/palespire/` (the stone gothic twin-tower castle and its
 tower in `castle/`, the tower hall in `tower_hall/` and the glassmaker, brewery
 and stonemason workshops in `workshops/`), `scenes/highneedle/` (the tall
-white-stone, birch and verdigris copper elvish style: a house, a shop, a chapel
+elvish style in its Nightstone Moon palette of quartz, blackstone and warped wood: a house, a shop, a chapel
 and a lookout turret in `house/`, `shop/`, `chapel/` and `turret/`, side by
 side in `compare.py`, and a palette study comparing candidate material mixes
 in `palette_study/`) and `scenes/colour-themes/` (twelve
