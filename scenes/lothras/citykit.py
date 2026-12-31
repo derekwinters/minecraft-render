@@ -121,9 +121,12 @@ def house(w, x0, z0, wx, wz, y0, h, wall, roof=None, cap=None, window='glass',
           corner=None, flat=None):
     """A hollow box building on floor top y0 (first wall row at y0): wx by wz,
     h rows of wall, windows every other block, then a hip roof of `roof`
-    stairs (with `cap` on the ridge) or a flat top of `flat`. Returns the top y."""
+    stairs (with `cap` on the ridge) or a flat top of `flat`. Inside, it is open
+    from the floor below (top y0) to its ceiling (y0 + h - 1). Returns the top y."""
     x1, z1 = x0 + wx - 1, z0 + wz - 1
     w.hollow(x0, y0, z0, x1, y0 + h - 1, z1, wall)
+    w.clear(x0 + 1, y0, z0 + 1, x1 - 1, y0, z1 - 1)   # no floor of its own: it stands on the floor below,
+                                                      # so a door at y0 opens level with the street
     if corner:
         for x, z in ((x0, z0), (x1, z0), (x0, z1), (x1, z1)):
             w.fill(x, y0, z, x, y0 + h - 1, z, corner)

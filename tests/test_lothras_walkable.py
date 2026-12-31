@@ -7,6 +7,12 @@ needle and the needle stairwells from their foot doors on the hillside to the cr
 route must be walkable by a player (rises of half a block or a stair, 2 blocks of headroom, no gaps)
 on a path at least 2 blocks wide, and every route's ends must be reachable from the central
 stairwell's top, so the city is one network.
+
+Doors (USER: "none of the buildings have doors yet"): every building has a door the network reaches, onto a
+floor inside with 2 blocks of headroom. Light (USER: "the staircase towers need lighting"): every place a
+player stands in a stairwell, a foot corridor, a stair house or the hall round it has block light
+city.MIN_LIGHT or more (blockrender.light). Corners (USER: "corners like this aren't navigable"): no flight
+of stairs turns without a landing, and every turn of every spiral ramp is passed 2 wide.
 """
 import importlib
 import os
@@ -39,6 +45,7 @@ class LothrasWalkableTest(unittest.TestCase):
         cls.full.blocks.update(cls.w.blocks)
         cls.K.carve(cls.full, cls.w)
         cls.routes = cls.R.routes(cls.city, cls.t, cls.a, cls.towers)
+        cls.needles = [('central', cls.a)] + [(name, ta) for name, (p, spec, ta) in cls.towers.items()]
 
     def _ends(self, wk, route, wide):
         s = wk.nearest(route.start, self.R.SNAP, wide=wide)
@@ -83,6 +90,82 @@ class LothrasWalkableTest(unittest.TestCase):
                     q = wk.nearest(p, self.R.SNAP, wide=True)
                     self.assertTrue(q and any(s in reach for s in wk.positions(q, True)),
                                     f'{route.name}: {p} cannot be reached 2 wide from the central stairwell')
+
+
+    # ---- doors
+    def test_every_building_has_a_door(self):
+        buildings = [b for _, n in self.needles for b in n['buildings']]
+        kinds = {b['kind'] for b in buildings}
+        self.assertTrue({'house', 'market house', 'chapel', 'turret', 'market turret', 'keep', 'keep turret',
+                         'small house', 'stair house'} <= kinds, kinds)
+        missing = [(b['needle'], b['kind'], b['box'] or b['round']) for b in buildings if b['door'] is None]
+        self.assertEqual(missing, [], 'buildings with no door')
+
+    def test_every_door_is_reached_and_opens_onto_a_floor(self):
+        wk = self.Walker(self.w, box=((0, self.K.CITY_LOW_Y - 4, 0), (230, self.K.WORLD_TOP_Y, 230)))
+        hub = next(r for r in self.routes if r.name.startswith('stairwell: central')).end
+        reach = wk.reach(wk.nearest(hub, self.R.SNAP))
+        for name, n in self.needles:
+            for b in n['buildings']:
+                if b['door'] is None:
+                    continue
+                with self.subTest(building=f"{name} {b['kind']} {b['box'] or b['round']}"):
+                    door = self.w.get(*b['door'])
+                    self.assertIsNotNone(door)
+                    self.assertTrue(door.name.endswith('_door'), door.name)
+                    self.assertTrue(wk.can_stand(b['inside']), f"no floor with headroom inside at {b['inside']}")
+                    self.assertTrue(any(p in reach for p in wk.positions(b['outside'])),
+                                    f"the door's outside {b['outside']} is not reached from the network")
+                    self.assertTrue(wk.connected(b['outside'], b['inside']), 'cannot walk in through the door')
+
+    # ---- light
+    def test_enclosed_walks_are_lit(self):
+        from blockrender.light import block_light, feet_cell
+        stairwells = {r.name.split(': ')[1].split(' needle')[0]: r for r in self.routes
+                      if r.name.startswith('stairwell')}
+        for name, n in self.needles:
+            with self.subTest(needle=name):
+                enc = n['enclosed']
+                lo = tuple(min(c[i] for c in enc) - 2 for i in range(3))
+                hi = tuple(max(c[i] for c in enc) + 3 for i in range(3))
+                wk = self.Walker(self.full, box=(lo, hi))
+                reach = wk.reach(wk.nearest(stairwells[name].start, self.R.SNAP))
+                cells = {feet_cell(*p) for p in reach} & enc
+                self.assertGreater(len(cells), 500)
+                lit = block_light(self.full, box=(lo, hi))
+                dark = sorted((lit.get(c, 0), c) for c in cells if lit.get(c, 0) < self.city.MIN_LIGHT)
+                self.assertEqual(dark[:5], [], f'{len(dark)} dark places to stand (light, cell)')
+
+    # ---- corners
+    def test_flights_turn_only_on_landings(self):
+        from blockrender.walk import stair_turns
+        self.assertEqual(stair_turns(self.full, names={self.city.STEP}), [])
+
+    def test_every_turn_of_the_spiral_ramps_is_two_wide(self):
+        # the ramp is the only way up the well (the walker climbs no ladder): every slab of every turn must lie
+        # under a window 2 blocks square that the player reaches from the foot door at the slab's height
+        stairwells = {r.name.split(': ')[1].split(' needle')[0]: r for r in self.routes
+                      if r.name.startswith('stairwell')}
+        for name, n in self.needles:
+            with self.subTest(needle=name):
+                st, cx, cz = n['stairs'], n['cx'], n['cz']
+                (sx, _, sz) = stairwells[name].start
+                box = ((min(cx - 6, sx - 2), st['door_y'] - 2, min(cz - 6, sz - 2)),
+                       (max(cx + 6, sx + 2), n['fy'] + 4, max(cz + 6, sz + 2)))
+                wk = self.Walker(self.full, box=box)
+                reach = wk.reach(wk.nearest(stairwells[name].start, self.R.SNAP, wide=True), wide=True)
+                covered = {(qx + i, qz + j, h) for qx, qz, h in reach for i in range(4) for j in range(4)}
+                ramp = [(x, y, z, b) for (x, y, z), b in self.full.blocks.items() if b.name == self.city.RAMP
+                        and box[0][0] <= x <= box[1][0] and box[0][2] <= z <= box[1][2]
+                        and box[0][1] <= y <= box[1][1]]
+                self.assertGreater(len(ramp), 100)
+                missed = []
+                for x, y, z, b in ramp:
+                    h = 2 * y + (1 if b.get('half', 'bottom') == 'bottom' else 2)    # the slab's top
+                    if not any((2 * x + i, 2 * z + j, hh) in covered for i in (0, 1) for j in (0, 1)
+                               for hh in (h, h + 1)):      # the window rests on the slab, or half a step up beside it
+                        missed.append((x, y, z))
+                self.assertEqual(missed[:5], [], f'{len(missed)} ramp cells not passed 2 wide')
 
 
 if __name__ == '__main__':

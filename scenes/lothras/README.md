@@ -42,7 +42,7 @@ smaller, on the mountain's three lesser peaks. One builder (`needle_city` in
 |---|---|
 | Needle | 31 across at y 138, 25 at the summit, 23 at the waist (y 196) |
 | Tiers (floor y, across) | houses y 230 (101), market y 243 (75), garden y 255 (53), turrets y 266 (35), keep y 277 (23) |
-| Crown | keep with 6 turrets, spire top y 314 |
+| Crown | keep with 4 turrets on its rim, spire top y 314 |
 | West shoulder crown | 53 across, tiers y 243, 255 and 266, top y 289; joins the market tier as a district |
 | East subpeak crown | 37 across, tiers y 230 and 243, top y 263; joins the lowest ring as a district |
 | South shoulder crown | 41 across, tiers y 230 and 242, top y 261; a short gate bridge to the ring |
@@ -85,6 +85,7 @@ too. The constants at the top of `lothras.py` map each part to a role:
 | Spire tips | `gold` | gold block |
 | Spiral ramps in the stairwells | `base_slab` | blackstone slab (bottom and top halves) |
 | Doors, stair-house lantern | `door`, `light` | warped door, soul lantern |
+| Lamps in the stairwells, corridors and halls | none (chosen) | sea lantern, set flush into walls, ceilings and floors |
 
 No role names a paving or a wall block, so these are chosen. The floors are a
 checker of calcite and quartz bricks inside a 2-wide ring of polished
@@ -162,11 +163,41 @@ jumping, on a path at least 2 blocks wide:
   stairs, stairwells); `tests/test_lothras_walkable.py` walks each with
   `blockrender.walk` (rises of half a block or a stair, 2 blocks of headroom,
   2 wide) and checks every route's ends are reached from the central
-  stairwell's top.
+  stairwell's top. It also checks every building's door (reached, a floor
+  inside), the light on every enclosed walk, and the corners.
 
-The keep terraces round the closed keeps are walkable, but their turrets
-leave passages only 1 wide in places (the central keep's and the west crown's);
-they lead nowhere, so they were left as built.
+- **Keep terraces:** the keep turrets stood 2 in from the rim, where at the
+  diagonals they touched both the keep and the parapet and cut each keep
+  terrace into closed pockets. They now stand on the rim in the parapet line,
+  on corbels where they overhang (moved up to 20 degrees round it to clear the
+  turret ring's roofs below), and the tiny houses round a keep stand 1 in from
+  the rim, midway between the turrets: a walk 2 wide or more runs round every
+  keep. The central keep keeps 4 turrets (one gave way to its flight, one to
+  the turret ring's roofs) and 2 tiny houses.
+- **Corners:** no flight turns on its stairs (`blockrender.walk.stair_turns`);
+  each climbs straight to a landing. The spiral ramps have no corners: every
+  slab of every turn is passed 2 wide.
+
+### Doors and light
+
+The user, in game: "none of the buildings have doors yet", and of a pitch-dark
+stairwell, "the staircase towers need lighting".
+
+- **Doors:** every building (houses, market houses, chapels, the turret ring's
+  and the market's turrets, keeps, keep turrets, tiny houses, stair houses) has
+  a warped door. Houses stand open on the floor below (no raised floor of their
+  own), so a door opens level with the street. `doors()` puts each door where
+  the walk network reaches its outside and the cell inside is a floor with 2
+  blocks of headroom, on the wall facing away from the needle's axis when it
+  can. No building is solid or without a floor inside; the interiors are empty.
+- **Light:** sea lanterns (light 15) are set flush, off the walking path: 4 to a
+  turn in each stairwell's lining at head height over the ramp, over the well's
+  floor and in the stair house's wall; in the foot corridor's ceiling every 4
+  blocks; and in the floor of the hall round each stair house every 5 blocks.
+  Every place a player stands in a stairwell, a foot corridor, a stair house
+  or its hall has block light 8 or more (`blockrender.light`, Bedrock levels; 8
+  is the least anywhere), so no hostile mob spawns there. House interiors are
+  not lit yet.
 
 The renders place only visible blocks, so the section and the cutaway fill
 the cut rock with dark deepslate. Stairwells and tunnels remove the
