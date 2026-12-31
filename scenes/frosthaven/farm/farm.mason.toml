@@ -1,0 +1,363 @@
+# The Frosthaven farm's pictures and 3D files
+# (python -m blockrender.mason build scenes/frosthaven/farm/farm.mason.yaml).
+# Every place below is in the site's frame: x and z the barn's plus 9 and 32, y from the footing course.
+# Scales, yaws and label sizes: view only (ESTIMATE).
+name = "frosthaven_farm"
+title = "Frosthaven farm"
+views = ["iso_front", "iso_rear", "front", "cutaway", "section", "plan"]
+exports = ["litematic", "nbt", "html"]
+
+[placement]
+offset = [-9, 65, -32]
+folder = "frosthaven_farm_3d"
+note = """
+The Frosthaven farm: a fenced plot 25 x 40 with four crop beds of 9 x 9 (wheat, carrots, potatoes,
+beetroot), each with a water channel and two lanterns in it, paths between them, and an 11 x 7 field barn
+with a porch at the back. Sizes are proposals (ESTIMATE). No site is chosen: the yard's grass row lies at
+Y 64, the barn's left gable at X 0 and its front wall at Z 0; the fields lie north of it, toward -Z, and the
+barn's porch faces them (north). Item frames (the tools on the barn's back wall, the seed sign) are not
+exported: hang them by hand. The crops are pasted fully grown."""
+
+[cuts.iso_front]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 40
+scale = 34
+title = "from the front-left, the gate nearest"
+note = "Barn 11 x 7 (walls to row 3, ridge row 7); four beds 9 x 9 with a water channel each; plot fenced 25 x 40; rows counted from the footing course, y 0. All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.iso_rear]
+labels = false
+as_written = true
+camera = "iso back-right"
+yaw = 40
+scale = 34
+title = "from the back-right, the barn nearest"
+note = "Barn 11 x 7 (walls to row 3, ridge row 7); four beds 9 x 9 with a water channel each; plot fenced 25 x 40; rows counted from the footing course, y 0. All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.front]
+labels = false
+as_written = true
+camera = "ortho front"
+scale = 34
+title = "front elevation, from the gate"
+note = "Barn 11 x 7 (walls to row 3, ridge row 7); four beds 9 x 9 with a water channel each; plot fenced 25 x 40; rows counted from the footing course, y 0. All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[cuts.cutaway]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 35
+pitch = 58
+scale = 60
+away = [{y = [4, ""]}, {z = ["", 32], y = [0, ""]}, {z = ["", 30]}, {x = ["", 6]}, {x = [22, ""]}, {z = [41, ""]}]
+title = "barn cutaway: roof and front wall taken off, the yard cropped"
+note = "Barn 11 x 7: hay at the left end, chests of seed under the tool rack, a grindstone and barrels by the gable door, the floor's middle clear. All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.section]
+labels = false
+as_written = true
+camera = "ortho front"
+scale = 44
+clip = {z = [9, 14]}
+title = "section through the front beds at the scarecrow, looking back toward the barn"
+note = "Each bed 9 x 9: farmland round a water channel, two lanterns on stones in it; every crop within 6 of a lantern (light 9). All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[cuts.plan]
+labels = false
+as_written = true
+camera = "ortho top"
+clip = {y = ["", 2]}
+title = "plan cut at row 2 (the gate at the bottom)"
+note = "Barn 11 x 7 (walls to row 3, ridge row 7); four beds 9 x 9 with a water channel each; plot fenced 25 x 40; rows counted from the footing course, y 0. All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+# ------------------------------------------------------------------ labels
+
+[[labels]]
+text = "Wheat, with a scarecrow"
+at = [10.5, 2.5, 9.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Carrots"
+at = [22.5, 0.5, 8.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Potatoes"
+at = [6.5, 0.5, 22.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Beetroot"
+at = [22.5, 0.5, 22.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Water channel: every cell within 4"
+at = [20.5, -0.5, 6.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Lanterns on stones in the channel"
+at = [8.5, 0.5, 11.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Gate 3 wide on the middle path"
+at = [14.5, 0.5, 3.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Lantern posts at the crossing"
+at = [12.5, 2.5, 13.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Field barn: porch facing the fields"
+at = [14.5, 2.5, 29.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Spruce fence, lanterns on its posts"
+at = [2.5, 1.5, 3.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Hooded gable door to the side path"
+at = [19.9, 1.5, 35.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Hay bales and a water barrel"
+at = [23.5, 1.5, 39.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Hay stack"
+at = [5.5, 1.5, 38.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Woodpile under the back eave"
+at = [12.5, 0.5, 40.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Small crossed finials"
+at = [20.5, 8.5, 35.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Gate on the middle path"
+at = [14.5, 0.5, 3]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Scarecrow"
+at = [10.5, 2.5, 9]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Lantern posts at the crossing"
+at = [12.5, 2.5, 14]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Field barn"
+at = [14.5, 5, 32]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Lanterns on the fence posts"
+at = [2.5, 1.5, 3]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Hay at the left end"
+at = [10.5, 1.5, 34.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Chests of seed"
+at = [14.5, 0.8, 37.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Tool rack: hoes, shovel, axe, shears"
+at = [14.5, 2.5, 37.1]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Grindstone"
+at = [17.5, 0.8, 33.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Barrels"
+at = [18.5, 0.8, 37.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Gable door"
+at = [19.5, 1, 35.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Porch door, the floor's middle clear"
+at = [14.5, 0, 33.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Composter"
+at = [11.5, 0.8, 33.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Scarecrow: hay body, fence arms, pumpkin head"
+at = [10.5, 2.5, 9.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Lantern on a stone in the channel"
+at = [8.5, 0.5, 11.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Water channel"
+at = [20.5, -0.5, 11.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Wheat"
+at = [5.5, 0.5, 9.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Carrots"
+at = [23.5, 0.5, 9.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Middle path"
+at = [14.5, -0.5, 9.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Fence"
+at = [26.5, 0.5, 10.5]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Wheat"
+at = [6.5, 1, 7.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Carrots"
+at = [22.5, 1, 7.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Potatoes"
+at = [6.5, 1, 22.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Beetroot"
+at = [22.5, 1, 22.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Scarecrow"
+at = [10.5, 1, 9.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Water channels, lanterns on stones"
+at = [20.5, 1, 9.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Gate"
+at = [14.5, 1, 3.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Cross path, lantern posts at its corners"
+at = [14.5, 1, 15.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Barn: hay, seed chests, tool rack"
+at = [12.5, 1, 35.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Porch"
+at = [14.5, 1, 30.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Composters, hay stack"
+at = [5.5, 1, 35.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Hay bales, barrel"
+at = [23.5, 1, 38.5]
+side = "left"
+views = ["plan"]

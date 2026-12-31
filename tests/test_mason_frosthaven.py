@@ -300,3 +300,92 @@ class EnchantingHouse(unittest.TestCase):
 
     def test_every_block_is_vanilla(self):
         self.assertFalse({blk.name for _, blk in self.b.world.items()} & NOT_VANILLA)
+
+
+class RaisedHall(unittest.TestCase):
+    """`raised N on stilts` (norse_kit.on_stilts): the whole hall lifted N rows, a stilt on a
+    pad under every corner and wall post, the props carried down to the yard."""
+
+    def build(self, text):
+        return compile_text(text, os.path.join(FROSTHAVEN, 'scratch.mason.yaml'), FROSTHAVEN)
+
+    def test_the_hall_stands_on_stilts(self):
+        flat = self.build(SMALL)
+        b = self.build(SMALL.replace('      inner posts: no', '      inner posts: no\n      raised: 3'))
+        self.assertEqual(b.norse['halls'][0]['raised'], 3)
+        # every block of the hall on the ground is there 3 rows up (but the props' pads, carried down)
+        for (x, y, z), blk in flat.world.items():
+            if y >= 0 or y == -1 and blk.name == 'spruce_planks':
+                self.assertEqual(b.world.get(x, y + 3, z).name, blk.name, (x, y, z))
+        # a stilt under each corner: dark oak up to the floor (row 2) on a cobble pad in the grass row
+        for x, z in ((2, 3), (10, 3), (2, 9), (10, 9)):
+            self.assertIn((x - 2, z - 3), b.norse['halls'][0]['stilts'])
+            self.assertEqual(b.world.get(x, -1, z).name, 'cobblestone')
+            for y in (0, 1):
+                self.assertEqual(b.world.get(x, y, z).name, 'dark_oak_log', (x, y, z))
+        self.assertIsNone(b.world.get(6, 0, 6))                   # open under the floor
+
+    def test_a_raised_hall_has_no_porch(self):
+        with self.assertRaises(MasonError):
+            self.build(SMALL.replace('      gable doors: left', '      side door: 4\n      porch: yes\n      raised: 3'))
+
+
+class Granary(unittest.TestCase):
+    """The granary (granary/granary.mason.yaml): raised 3 on stilts, its door reached by steps,
+    a clear aisle 3 wide from the door to the far gable, lit under the floor."""
+
+    def setUp(self):
+        self.b = compile_file(path('granary/granary'))
+        self.at = (self.b.box.x0, self.b.box.z0)
+
+    def get(self, x, y, z):
+        return self.b.world.get(x + self.at[0], y, z + self.at[1])
+
+    def test_the_granary_is_raised_with_steps_to_its_door(self):
+        self.assertEqual(self.b.norse['halls'][0]['raised'], 3)
+        self.assertEqual(self.get(0, 3, 3).name, 'spruce_door')       # the left gable door on the floor's row
+        self.assertEqual(self.get(-1, 2, 3).name, 'spruce_planks')    # the landing, level with the floor
+        self.assertEqual(self.get(-2, 1, 3).name, 'spruce_stairs')
+        self.assertEqual(self.get(-3, 0, 3).name, 'spruce_stairs')
+
+    def test_the_aisle_is_clear_from_the_door_to_the_far_gable(self):
+        for x in range(1, 10):
+            for z in ((2, 3, 4) if x < 9 else (3,)):              # the seed chests either side at the far end
+                for y in (3, 4):
+                    self.assertIsNone(self.get(x, y, z), (x, y, z))
+
+    def test_the_store_house_has_its_hearth_under_the_louvre(self):
+        self.assertEqual(self.get(24, 0, 4).name, 'campfire')
+        self.assertIsNone(self.get(24, 1, 4))
+
+    def test_every_block_is_vanilla(self):
+        self.assertFalse({blk.name for _, blk in self.b.world.items()} & NOT_VANILLA)
+
+
+class Farm(unittest.TestCase):
+    """The farm (farm/farm.mason.yaml): every bed's farmland within 4 of water, every crop within
+    6 blocks (light 9 or more, so it grows at night) of a lantern, the paths clear."""
+
+    def setUp(self):
+        self.b = compile_file(path('farm/farm'))
+
+    def cells(self, name, y):
+        return [(x, z) for (x, yy, z), blk in self.b.world.items() if yy == y and blk.name == name]
+
+    def test_every_farmland_is_watered(self):
+        water = self.cells('water', -1)
+        farmland = self.cells('farmland', -1)
+        self.assertEqual(len(farmland), 4 * 72 - 4 - 1)   # four 9 x 9 beds less their channels, the lantern posts, the scarecrow
+        for x, z in farmland:
+            self.assertTrue(any(abs(x - wx) <= 4 and abs(z - wz) <= 4 for wx, wz in water), (x, z))
+
+    def test_every_crop_is_lit_at_night(self):
+        lights = [(x, y, z) for (x, y, z), blk in self.b.world.items() if blk.name == 'lantern']
+        crops = [(x, y, z) for (x, y, z), blk in self.b.world.items()
+                 if blk.name in ('wheat', 'carrots', 'potatoes', 'beetroots')]
+        self.assertEqual(len(crops), 4 * 72 - 4 - 1)
+        for x, y, z in crops:                 # light falls 1 a block, counted along x, y and z: 15 - 6 = 9
+            self.assertTrue(any(abs(x - lx) + abs(y - ly) + abs(z - lz) <= 6 for lx, ly, lz in lights), (x, y, z))
+
+    def test_every_block_is_vanilla(self):
+        self.assertFalse({blk.name for _, blk in self.b.world.items()} & NOT_VANILLA)
