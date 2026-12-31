@@ -208,9 +208,9 @@ chairs and fireplaces ... make sure everything has good lighting but be creative
 of the building, and make sure to leave walking paths through the areas." Every block is a Bedrock block
 (the user plays Bedrock). Item frames and armour stands are entities: the exports list them to place by hand.
 
-`interiors.py` is the kit: a seeded wall packer puts furniture against the walls and keeps the middle free,
+`lothras_interiors.py` is the kit: a seeded wall packer puts furniture against the walls and keeps the middle free,
 then `light_up` places the fewest themed lights that bring every standing cell to light 8. The halls have their
-own modules: `arcanum.py`, `armory.py`, `chapel.py`. `interiors_render.py` draws them and exports the armory
+own modules: `lothras_arcanum.py`, `lothras_armory.py`, `lothras_chapel.py`. `interiors_render.py` draws them and exports the armory
 and the Arcanum.
 
 | Building | Where | Inside | Light |

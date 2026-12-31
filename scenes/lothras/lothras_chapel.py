@@ -17,7 +17,7 @@ from __future__ import annotations
 import math
 
 import citykit as K
-import interiors as I
+import lothras_interiors as I
 
 PAL = I.PAL
 ALTAR_AT = 13            # the altar stands 13 from the axis, opposite the door

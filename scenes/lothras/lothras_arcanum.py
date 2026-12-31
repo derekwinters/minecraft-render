@@ -24,7 +24,7 @@ Every size is an ESTIMATE.
 from __future__ import annotations
 
 import citykit as K
-import interiors as I
+import lothras_interiors as I
 
 PAL = I.PAL
 # ------------------------------------------------------------------ the hall (ESTIMATES)

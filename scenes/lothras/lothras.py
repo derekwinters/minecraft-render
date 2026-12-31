@@ -33,10 +33,10 @@ Every building has a door where the walk reaches it (USER: "none of the building
 sea lanterns set into the stairwell linings, the foot corridors' ceilings and the hall floors light every
 enclosed walk (USER: "the staircase towers need lighting"; checked with blockrender.light).
 
-Every building is furnished (USER: "I want to add interiors to all the buildings"): interiors.py furnishes
-houses as dwellings, market houses as shops, keeps, turrets and small houses; arcanum.py builds the Arcanum
-(enchanting, alchemy, library) in the hall under the garden, armory.py the armory, smithy, archery range and
-lounge in the west crown's halls, chapel.py the chapel in the hall under the turret ring. Every interior
+Every building is furnished (USER: "I want to add interiors to all the buildings"): lothras_interiors.py furnishes
+houses as dwellings, market houses as shops, keeps, turrets and small houses; lothras_arcanum.py builds the Arcanum
+(enchanting, alchemy, library) in the hall under the garden, lothras_armory.py the armory, smithy, archery range and
+lounge in the west crown's halls, lothras_chapel.py the chapel in the hall under the turret ring. Every interior
 keeps 2-wide walks and is lit to level 8 or more with themed lights (tests/test_lothras_interiors.py);
 interiors_render.py draws them.
 
@@ -59,10 +59,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'highneedle'))
 
 import citykit as K                     # noqa: E402
 import peaktowers as P                  # noqa: E402
-import interiors as I                   # noqa: E402  (furnishing, light and walk checks of every building)
-import arcanum                          # noqa: E402  (the enchanting and potions hall)
-import armory                           # noqa: E402  (the armory, smithy, archery range and lounge)
-import chapel                           # noqa: E402  (the chapel in the hall under the turret ring)
+import lothras_interiors as I                   # noqa: E402  (furnishing, light and walk checks of every building)
+import lothras_arcanum as arcanum                        # noqa: E402  (the enchanting and potions hall)
+import lothras_armory as armory                         # noqa: E402  (the armory, smithy, archery range and lounge)
+import lothras_chapel as chapel                         # noqa: E402  (the chapel in the hall under the turret ring)
 import roles as style_roles             # noqa: E402  (the Highneedle style's role palettes)
 from blockrender import World, L        # noqa: E402
 
@@ -371,7 +371,7 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
             for x, z in garden:
                 w.put(x, fy - 1, z, 'grass_block')
             tk = set(blocked) | K.disc(cx, cz, tiers[i + 1][1] + 1)
-            # the chapel stands in the hall under the next tier (chapel.py): the ring here is too shallow for a nave
+            # the chapel stands in the hall under the next tier (lothras_chapel.py): the ring here is too shallow for a nave
             # with pews either side of a 2-wide aisle (first: 4 x 4 chapels round the garden, 2 x 2 inside)
             K.grove(w, garden - tk, fy, seed + 70, density=0.08, log=GROVE_LOG, leaves=GROVE_LEAVES)
             a['garden'] = K.front_point(w, lambda x, y, z, fy=fy, g=garden: y == fy + 3 and (x, z) in g)

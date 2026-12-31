@@ -3,7 +3,7 @@
 The user: "I want to add interiors to all the buildings [...] Make sure everything has good lighting [...] and make
 sure to leave walking paths through the areas. Sometimes you have put too many things close together with no room
 to walk." This builds the city (scenes/lothras/lothras.py, which furnishes every building with
-scenes/lothras/interiors.py, arcanum.py, armory.py and chapel.py) and checks each interior with blockrender.walk and
+scenes/lothras/lothras_interiors.py, lothras_arcanum.py, lothras_armory.py and lothras_chapel.py) and checks each interior with blockrender.walk and
 blockrender.light:
 
 - every building but the stair houses has an interior;
@@ -12,8 +12,8 @@ blockrender.light:
 - every use face (the cell in front of a bed, chest, furnace, enchanting table, brewing stand, weapon rack...) is
   reached on a walk 2 blocks wide with 2 blocks of headroom (1 wide only in the one-cell lookouts and wayshrines
   and the turret stores);
-- every cell a player stands on inside has block light interiors.MIN_LIGHT or more;
-- no floor is overfilled (at most interiors.MAX_FILL of it carries furniture);
+- every cell a player stands on inside has block light lothras_interiors.MIN_LIGHT or more;
+- no floor is overfilled (at most lothras_interiors.MAX_FILL of it carries furniture);
 - the enchanting table gets the most powerful enchantments (15 or more bookshelves at the 1-block gap, the gap
   clear); every weapon section of the armory has item frames showing it; the archery range is at least 16 long;
 - every block of every interior is a Bedrock block (the user plays Bedrock), or an entity placed by hand.
@@ -42,8 +42,8 @@ class LothrasInteriorsTest(unittest.TestCase):
         cls.Walker = Walker
         cls.city = _load('lothras')
         cls.K = _load('citykit')
-        cls.I = _load('interiors')
-        cls.armory = _load('armory')
+        cls.I = _load('lothras_interiors')
+        cls.armory = _load('lothras_armory')
         M, t = cls.K.load_mountain()
         cls.w, cls.a, cls.towers = cls.city.build_city(M, t)
         cls.idx = cls.I.Index(cls.w)

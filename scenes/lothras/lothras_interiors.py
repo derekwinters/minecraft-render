@@ -21,7 +21,7 @@ So every room here is laid out round a clear walk first and furnished second:
   blockrender.walk and lights it with blockrender.light: every room reached from the door, every use face
   reached 2 wide, every standing cell lit, the floor not overfilled.
 
-The big halls (the Arcanum, the armory and its lounge) are in arcanum.py and armory.py, on this kit.
+The big halls (the Arcanum, the armory and its lounge) are in lothras_arcanum.py and lothras_armory.py, on this kit.
 Every size is an ESTIMATE unless marked USER. Bedrock blocks only (the user plays Bedrock); item frames
 and armour stands are entities, which the exports list for placing by hand.
 """

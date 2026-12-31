@@ -3,7 +3,7 @@
     python -m blockrender scenes/lothras/interiors_render.py
 
 USER: "I want to add interiors to all the buildings [...] I want you to design it all." Builds the city (lothras.py,
-which furnishes every building: interiors.py, arcanum.py, armory.py, chapel.py) and draws each kind of interior
+which furnishes every building: lothras_interiors.py, lothras_arcanum.py, lothras_armory.py, lothras_chapel.py) and draws each kind of interior
 cut open (the walls nearest the camera and everything over the room taken away) and in plan: three dwellings side
 by side, the shops, the Arcanum's two floors, the armory (and a view down its archery range), its lounge, the chapel
 and the central keep's great hall. Labels name the furniture and the light sources. Also exports the armory and
@@ -21,9 +21,9 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'highneedle'))
 
 import citykit as K                     # noqa: E402
-import interiors as I                   # noqa: E402
+import lothras_interiors as I                   # noqa: E402
 import lothras as C                     # noqa: E402
-import armory                           # noqa: E402
+import lothras_armory as armory                         # noqa: E402
 from blockrender import World, L, render, iso, ortho   # noqa: E402
 
 SLUG = 'lothras_interiors'
