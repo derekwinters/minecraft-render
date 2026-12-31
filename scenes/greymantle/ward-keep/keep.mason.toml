@@ -3,7 +3,9 @@
 name = "ward_keep"
 title = "Ward keep"
 # the pictures the module page shows
-views = ["iso", "iso_rear", "front", "plan_ground", "plan_middle", "plan_upper", "plan_roof", "section", "cutaway"]
+views = ["iso", "iso_rear", "front", "plan_ground", "plan_middle", "plan_upper", "plan_roof", "section", "cutaway",
+         "stairs_cutaway", "stairs_base", "stairs_middle", "stairs_upper", "stairs_flight", "stairs_section", "walk_door", "belfry_stile",
+         "plan_stairs_0", "plan_stairs_12", "plan_stairs_24", "plan_stairs_36", "plan_stairs_48", "plan_stairs_60", "plan_stairs_72"]
 exports = ["litematic", "nbt", "mcstructure", "mcpack", "html"]   # mcstructure + mcpack: Bedrock
 
 # the file's frame to world X, Y, Z: the plot's corner, the walking level at Y 93
@@ -89,7 +91,7 @@ side = "left"
 views = ["iso", "front"]
 
 [[labels]]
-text = "Spire drum: belfry openings from y 72 to 85"
+text = "Spire drum: belfry openings from y 72 to 85, the front one open for the stile, the others glazed"
 at = [16, 75, 10]
 side = "left"
 views = ["iso", "front"]
@@ -149,7 +151,7 @@ side = "left"
 views = ["iso", "front"]
 
 [[labels]]
-text = "Base: twenty four square from y 0 to 23, two storeys with arrow slits"
+text = "Base: twenty four square from y 0 to 23, two storeys with glazed arrow slits"
 at = [4, 13.5, 23.5]
 side = "right"
 views = ["iso"]
@@ -161,7 +163,7 @@ side = "right"
 views = ["iso"]
 
 [[labels]]
-text = "Base: twenty four square from y 0 to 23, two storeys with arrow slits"
+text = "Base: twenty four square from y 0 to 23, two storeys with glazed arrow slits"
 at = [8.5, 19.5, 4]
 side = "right"
 views = ["front"]
@@ -245,7 +247,7 @@ side = "left"
 views = ["section"]
 
 [[labels]]
-text = "Arrow slits: in the base, both storeys"
+text = "Arrow slits: glass panes in the base, both storeys"
 at = [23.5, 13.5, 26]
 side = "left"
 views = ["section"]
@@ -269,7 +271,7 @@ side = "right"
 views = ["iso_rear"]
 
 [[labels]]
-text = "Belfry openings: on every face of the drum"
+text = "Belfry openings: glass panes on every face of the drum"
 at = [22, 78, 16.5]
 side = "right"
 views = ["iso_rear"]
@@ -305,7 +307,7 @@ side = "left"
 views = ["iso_rear"]
 
 [[labels]]
-text = "Back of the base: no gate, arrow slits on both storeys"
+text = "Back of the base: no gate, glazed arrow slits on both storeys"
 at = [23.5, 13.5, 26.5]
 side = "right"
 views = ["iso_rear"]
@@ -341,7 +343,7 @@ side = "right"
 views = ["plan_ground"]
 
 [[labels]]
-text = "Gate towers: slits from y 6 over this cut"
+text = "Gate towers: glazed slits from y 6 over this cut"
 at = [20, 3, 4.5]
 side = "left"
 views = ["plan_ground"]
@@ -473,7 +475,7 @@ side = "left"
 views = ["cutaway"]
 
 [[labels]]
-text = "Spire drum: hollow, belfry openings from y 72 to 85"
+text = "Spire drum: hollow, glazed belfry openings from y 72 to 85"
 at = [12.5, 78, 16]
 side = "right"
 views = ["cutaway"]
@@ -509,7 +511,7 @@ side = "right"
 views = ["cutaway"]
 
 [[labels]]
-text = "Arrow slits: in the base, both storeys"
+text = "Arrow slits: glass panes in the base, both storeys"
 at = [23.5, 13.5, 25]
 side = "left"
 views = ["cutaway"]
@@ -526,3 +528,624 @@ at = [5.5, 6, 16]
 side = "right"
 views = ["cutaway"]
 
+# the newel stairs: the core with its stair towers cut away in steps
+[cuts.stairs_cutaway]
+labels = false
+camera = "iso front-right"
+clip = {x = ["", 13], y = ["", 74], z = [14, ""]}   # the back-left quarter: the stair core, up to the drum floor
+away = [{ x = [10, ""], y = ["", 20] }, { z = ["", 21], y = ["", 20] }, { x = [12, ""], y = [21, 42] },
+        { z = ["", 19], y = [21, 42] }, { z = ["", 17], y = [43, 67] }, { x = [12, 12], z = ["", 17], y = [68, ""] },
+        { z = ["", 13], y = [68, ""] }]   # each tier's tower walls in front of its ring
+keep = [{ x = [9, 9], y = [0, 1], z = [25, 25] }, { x = [6, 6], y = [6, 7], z = [22, 22] }, { x = [9, 9], y = [12, 13], z = [25, 25] }, { x = [6, 6], y = [18, 19], z = [22, 22] }, { x = [12, 12], y = [22, 23], z = [22, 22] }, { x = [9, 9], y = [28, 29], z = [19, 19] }, { x = [12, 12], y = [34, 35], z = [22, 22] }, { x = [9, 9], y = [40, 41], z = [19, 19] }, { x = [14, 14], y = [45, 46], z = [18, 18] }, { x = [11, 11], y = [50, 51], z = [17, 17] }, { x = [14, 14], y = [56, 57], z = [20, 20] }, { x = [11, 11], y = [62, 63], z = [17, 17] }, { x = [11, 11], y = [66, 67], z = [17, 17] }, { x = [14, 14], y = [69, 70], z = [18, 18] }]
+scale = 20
+title = "stairs cutaway, the newel stair core from the ground to the spire floor"
+
+[cuts.stairs_base]
+labels = false
+camera = "iso front-right"
+clip = {x = ["", 9], y = [-2, 24], z = [22, ""]}   # inside the base tier's stair tower
+keep = [{ x = [9, 9], y = [0, 1], z = [25, 25] }, { x = [6, 6], y = [6, 7], z = [22, 22] }, { x = [9, 9], y = [12, 13], z = [25, 25] }, { x = [6, 6], y = [18, 19], z = [22, 22] }, { x = [12, 12], y = [22, 23], z = [22, 22] }]
+scale = 52
+title = "stairs in the base tier: storeys 1 and 2, up to floor 24"
+
+[cuts.stairs_middle]
+labels = false
+camera = "iso front-right"
+clip = {x = ["", 11], y = [20, 46], z = [20, ""]}   # inside the middle tier's stair tower
+keep = [{ x = [12, 12], y = [22, 23], z = [22, 22] }, { x = [9, 9], y = [28, 29], z = [19, 19] }, { x = [12, 12], y = [34, 35], z = [22, 22] }, { x = [9, 9], y = [40, 41], z = [19, 19] }, { x = [14, 14], y = [45, 46], z = [18, 18] }]
+scale = 52
+title = "stairs in the middle tier: storeys 3 and 4, up to floor 48"
+
+[cuts.stairs_upper]
+labels = false
+camera = "iso front-right"
+clip = {x = ["", 13], y = [42, 75], z = [18, ""]}   # inside the upper tier's stair tower
+keep = [{ x = [14, 14], y = [45, 46], z = [18, 18] }, { x = [11, 11], y = [50, 51], z = [17, 17] }, { x = [14, 14], y = [56, 57], z = [20, 20] }, { x = [11, 11], y = [62, 63], z = [17, 17] }, { x = [11, 11], y = [66, 67], z = [17, 17] }, { x = [14, 14], y = [69, 70], z = [18, 18] }, { x = [13, 13], y = [69, 72], z = [15, 17] }]
+scale = 52
+title = "stairs in the upper tier: storeys 5 and 6, up to the spire floor at 72"
+
+[cuts.stairs_flight]
+labels = false
+camera = "iso front-right"
+clip = {x = ["", 12], y = [22, 29], z = [19, ""]}   # one lap round the middle newel, from floor 24 up 4
+away = [{ x = [12, 12], z = [19, 22], y = [23, 29] }, { x = [9, 12], z = [19, 19], y = [23, 29] }, { x = [10, 11], y = [29, 29], z = [22, 22] }]
+keep = [{ x = [9, 9], y = [28, 29], z = [19, 19] }]
+scale = 96
+marks = [
+  { at = [11.5, 26, 22.5], text = "26", colour = [200, 120, 30] },
+  { at = [11.5, 27, 21.5], text = "27", colour = [40, 110, 200] },
+  { at = [11.5, 27, 20.5], text = "27", colour = [200, 120, 30] },
+  { at = [10.5, 28, 20.5], text = "28", colour = [40, 110, 200] },
+  { at = [9.5, 28, 20.5], text = "28", colour = [200, 120, 30] },
+  { at = [9.5, 29, 21.5], text = "29", colour = [40, 110, 200] },
+]   # each step's top height: blue a stair, orange a landing
+title = "one lap of the stairs: a flat landing at each corner, a lantern in the wall"
+
+[cuts.stairs_section]
+labels = false
+camera = "ortho front"
+clip = {z = [18, ""]}
+away = [{ z = ["", 21], y = ["", 20] }, { z = ["", 19], y = [21, 42] }]   # each ring cut along its front
+keep = [{ x = [13, 13], y = [69, 72], z = [15, 17] }]
+scale = 21
+title = "section through the stair core, cut in steps along each ring's front"
+
+# the ways out onto the set-back walks
+[cuts.walk_door]
+labels = false
+camera = "iso front-left"
+clip = {x = [5, 10], y = [21, 29], z = [12, 20]}   # the door from floor 24 onto walk 1, through the left wall (parapet cut away to show the walk)
+scale = 90
+title = "walk door: from floor 24 out onto the first set-back walk"
+
+[cuts.belfry_stile]
+labels = false
+camera = "iso front-left"
+clip = {x = [12, 19], y = [70, 84], z = [7, 14]}   # the front belfry opening and the walk round the drum
+scale = 70
+title = "belfry stile: over the sill of the front belfry opening onto the spire walk"
+
+[cuts.plan_stairs_0]
+labels = false
+camera = "ortho top"
+clip = {x = [4, 17], y = ["", 2], z = [12, 27]}   # the back-left corner, 2 over floor 0
+scale = 100
+title = "stairs at floor 0 (storey 1), cut at y 2"
+guides = [{ box = { x = [7, 9], z = [22, 24] }, y = 0, colour = [200, 60, 40] }]
+style = {ao = 0.35}
+marks = [
+  { at = [7.5, 2, 22.5], text = "2", colour = [200, 120, 30] },
+  { at = [8.5, 2, 22.5], text = "2", colour = [40, 110, 200] },
+  { at = [9.5, 1, 22.5], text = "1", colour = [200, 120, 30] },
+  { at = [9.5, 1, 23.5], text = "1", colour = [40, 110, 200] },
+  { at = [9.5, 0, 24.5], text = "0", colour = [200, 120, 30] },
+]   # each step seen from above, its top's height: blue a stair, orange a landing, grey below this floor
+
+[cuts.plan_stairs_12]
+labels = false
+camera = "ortho top"
+clip = {x = [4, 17], y = ["", 14], z = [12, 27]}   # the back-left corner, 2 over floor 12
+scale = 100
+title = "stairs at floor 12 (storey 2), cut at y 14"
+guides = [{ box = { x = [7, 9], z = [22, 24] }, y = 12, colour = [200, 60, 40] }]
+style = {ao = 0.35}
+marks = [
+  { at = [7.5, 14, 22.5], text = "14", colour = [200, 120, 30] },
+  { at = [8.5, 14, 22.5], text = "14", colour = [40, 110, 200] },
+  { at = [8.5, 12, 24.5], text = "12", colour = [40, 110, 200] },
+  { at = [9.5, 13, 22.5], text = "13", colour = [200, 120, 30] },
+  { at = [9.5, 13, 23.5], text = "13", colour = [40, 110, 200] },
+  { at = [9.5, 12, 24.5], text = "12", colour = [200, 120, 30] },
+]   # each step seen from above, its top's height: blue a stair, orange a landing, grey below this floor
+
+[cuts.plan_stairs_24]
+labels = false
+camera = "ortho top"
+clip = {x = [4, 17], y = ["", 26], z = [12, 27]}   # the back-left corner, 2 over floor 24
+scale = 100
+title = "stairs at floor 24 (storey 3), cut at y 26"
+guides = [{ box = { x = [9, 11], z = [20, 22] }, y = 24, colour = [200, 60, 40] }]
+style = {ao = 0.35}
+marks = [
+  { at = [9.5, 24, 20.5], text = "24", colour = [200, 120, 30] },
+  { at = [9.5, 25, 21.5], text = "25", colour = [40, 110, 200] },
+  { at = [9.5, 25, 22.5], text = "25", colour = [200, 120, 30] },
+  { at = [10.5, 24, 20.5], text = "24", colour = [40, 110, 200] },
+  { at = [10.5, 26, 22.5], text = "26", colour = [40, 110, 200] },
+  { at = [11.5, 26, 22.5], text = "26", colour = [200, 120, 30] },
+]   # each step seen from above, its top's height: blue a stair, orange a landing, grey below this floor
+
+[cuts.plan_stairs_36]
+labels = false
+camera = "ortho top"
+clip = {x = [4, 17], y = ["", 38], z = [12, 27]}   # the back-left corner, 2 over floor 36
+scale = 100
+title = "stairs at floor 36 (storey 4), cut at y 38"
+guides = [{ box = { x = [9, 11], z = [20, 22] }, y = 36, colour = [200, 60, 40] }]
+style = {ao = 0.35}
+marks = [
+  { at = [9.5, 36, 20.5], text = "36", colour = [200, 120, 30] },
+  { at = [9.5, 37, 21.5], text = "37", colour = [40, 110, 200] },
+  { at = [9.5, 37, 22.5], text = "37", colour = [200, 120, 30] },
+  { at = [10.5, 36, 20.5], text = "36", colour = [40, 110, 200] },
+  { at = [10.5, 38, 22.5], text = "38", colour = [40, 110, 200] },
+  { at = [11.5, 38, 22.5], text = "38", colour = [200, 120, 30] },
+]   # each step seen from above, its top's height: blue a stair, orange a landing, grey below this floor
+
+[cuts.plan_stairs_48]
+labels = false
+camera = "ortho top"
+clip = {x = [4, 17], y = ["", 50], z = [12, 27]}   # the back-left corner, 2 over floor 48
+scale = 100
+title = "stairs at floor 48 (storey 5), cut at y 50"
+guides = [{ box = { x = [11, 13], z = [18, 20] }, y = 48, colour = [200, 60, 40] }]
+style = {ao = 0.35}
+marks = [
+  { at = [11.5, 50, 18.5], text = "50", colour = [200, 120, 30] },
+  { at = [12.5, 50, 18.5], text = "50", colour = [40, 110, 200] },
+  { at = [12.5, 48, 20.5], text = "48", colour = [40, 110, 200] },
+  { at = [13.5, 49, 18.5], text = "49", colour = [200, 120, 30] },
+  { at = [13.5, 49, 19.5], text = "49", colour = [40, 110, 200] },
+  { at = [13.5, 48, 20.5], text = "48", colour = [200, 120, 30] },
+]   # each step seen from above, its top's height: blue a stair, orange a landing, grey below this floor
+
+[cuts.plan_stairs_60]
+labels = false
+camera = "ortho top"
+clip = {x = [4, 17], y = ["", 62], z = [12, 27]}   # the back-left corner, 2 over floor 60
+scale = 100
+title = "stairs at floor 60 (storey 6), cut at y 62"
+guides = [{ box = { x = [11, 13], z = [18, 20] }, y = 60, colour = [200, 60, 40] }]
+style = {ao = 0.35}
+marks = [
+  { at = [11.5, 62, 18.5], text = "62", colour = [200, 120, 30] },
+  { at = [12.5, 62, 18.5], text = "62", colour = [40, 110, 200] },
+  { at = [12.5, 60, 20.5], text = "60", colour = [40, 110, 200] },
+  { at = [13.5, 61, 18.5], text = "61", colour = [200, 120, 30] },
+  { at = [13.5, 61, 19.5], text = "61", colour = [40, 110, 200] },
+  { at = [13.5, 60, 20.5], text = "60", colour = [200, 120, 30] },
+]   # each step seen from above, its top's height: blue a stair, orange a landing, grey below this floor
+
+[cuts.plan_stairs_72]
+labels = false
+camera = "ortho top"
+clip = {x = [4, 17], y = ["", 74], z = [8, 27]}   # the back-left corner, 2 over floor 72
+scale = 100
+title = "stairs at floor 72 (the spire drum), cut at y 74"
+guides = [{ box = { x = [11, 13], z = [18, 20] }, y = 72, colour = [200, 60, 40] }]
+style = {ao = 0.35}
+marks = [
+  { at = [13.5, 72, 15.5], text = "72", colour = [40, 110, 200] },
+  { at = [13.5, 71, 16.5], text = "71", colour = [120, 120, 120] },
+  { at = [13.5, 70, 17.5], text = "70", colour = [120, 120, 120] },
+  { at = [13.5, 69, 18.5], text = "69", colour = [120, 120, 120] },
+  { at = [13.5, 69, 19.5], text = "69", colour = [120, 120, 120] },
+]   # each step seen from above, its top's height: blue a stair, orange a landing, grey below this floor
+
+
+# the newel stairs (keep: newel stairs, stair railing)
+[[labels]]
+text = "Stair tower: the newel stairs in the back corner at low x, a door to the room"
+at = [10.5, 3, 22.5]
+side = "right"
+views = ["plan_ground"]
+
+[[labels]]
+text = "Stair tower: the middle ring's walls, a door to the room"
+at = [12.5, 29, 21.5]
+side = "right"
+views = ["plan_middle"]
+
+[[labels]]
+text = "Stair tower: the upper ring's walls, a door to the room"
+at = [11.5, 53, 17.5]
+side = "right"
+views = ["plan_upper"]
+
+[[labels]]
+text = "Base ring: round its newel from the ground floor, past floor 12"
+at = [7.5, 6, 22.5]
+side = "right"
+views = ["stairs_cutaway"]
+
+[[labels]]
+text = "Crossing: a corner landing shared with the middle ring, y 21"
+at = [9.5, 21, 22.5]
+side = "right"
+views = ["stairs_cutaway"]
+
+[[labels]]
+text = "Middle ring: past floors 24 and 36"
+at = [10.5, 32, 20.5]
+side = "left"
+views = ["stairs_cutaway"]
+
+[[labels]]
+text = "Crossing: onto the upper ring at y 43"
+at = [11.5, 43, 20.5]
+side = "left"
+views = ["stairs_cutaway"]
+
+[[labels]]
+text = "Upper ring: past floors 48 and 60"
+at = [12.5, 58, 18.5]
+side = "left"
+views = ["stairs_cutaway"]
+
+[[labels]]
+text = "Last flight: straight on out onto the spire drum's floor at 72"
+at = [13.5, 72, 14.5]
+side = "left"
+views = ["stairs_cutaway"]
+
+[[labels]]
+text = "Lanterns: in niches beside the landings, every step within 4 blocks of one"
+at = [6.5, 19.5, 22.5]
+side = "right"
+views = ["stairs_cutaway"]
+
+[[labels]]
+text = "Start: the ground floor's corner, the tower's door beside it"
+at = [9.5, 0, 24.5]
+side = "left"
+views = ["stairs_base"]
+
+[[labels]]
+text = "Landing: flat on every corner, where the way turns"
+at = [7.5, 6, 22.5]
+side = "right"
+views = ["stairs_base"]
+
+[[labels]]
+text = "Stair: walked onto from its low side, one row up"
+at = [8.5, 9.5, 22.5]
+side = "right"
+views = ["stairs_base"]
+
+[[labels]]
+text = "Floor 12: the landing level with it, the doorway beside"
+at = [9.5, 12, 24.5]
+side = "left"
+views = ["stairs_base"]
+
+[[labels]]
+text = "Lantern: in a niche of the back wall"
+at = [9.5, 13.5, 25.2]
+side = "left"
+views = ["stairs_base"]
+
+[[labels]]
+text = "Crossing: up onto the middle ring at y 21"
+at = [9.5, 21, 22.5]
+side = "right"
+views = ["stairs_base"]
+
+[[labels]]
+text = "Floor 24: the landing level with it, the doorway beside"
+at = [9.5, 24, 20.5]
+side = "right"
+views = ["stairs_middle"]
+
+[[labels]]
+text = "Floor 36: the same corner 3 laps higher"
+at = [9.5, 36, 20.5]
+side = "right"
+views = ["stairs_middle"]
+
+[[labels]]
+text = "Lantern: in the stair tower's wall"
+at = [9.5, 29.5, 19.5]
+side = "right"
+views = ["stairs_middle"]
+
+[[labels]]
+text = "Crossing: up onto the upper ring at y 43"
+at = [11.5, 43, 20.5]
+side = "left"
+views = ["stairs_middle"]
+
+[[labels]]
+text = "From the base ring: the crossing at y 21"
+at = [9.5, 21, 22.5]
+side = "left"
+views = ["stairs_middle"]
+
+[[labels]]
+text = "Floor 48: the landing level with it, the doorway beside"
+at = [13.5, 48, 20.5]
+side = "left"
+views = ["stairs_upper"]
+
+[[labels]]
+text = "Floor 60: the same corner 3 laps higher"
+at = [13.5, 60, 20.5]
+side = "left"
+views = ["stairs_upper"]
+
+[[labels]]
+text = "Lantern: in the stair tower's wall"
+at = [11.5, 51.5, 17.5]
+side = "right"
+views = ["stairs_upper"]
+
+[[labels]]
+text = "Last flight: three stairs straight on up through the deck"
+at = [13.5, 70.5, 16.5]
+side = "right"
+views = ["stairs_upper"]
+
+[[labels]]
+text = "Spire drum's floor at 72: the way off"
+at = [13.5, 72, 14.5]
+side = "left"
+views = ["stairs_upper"]
+
+[[labels]]
+text = "Landing: flat, where the way turns"
+at = [11.5, 26.5, 20]
+side = "left"
+views = ["stairs_flight"]
+
+[[labels]]
+text = "Stair: walked onto from its low side, one row up"
+at = [10.5, 27.25, 20]
+side = "left"
+views = ["stairs_flight"]
+
+[[labels]]
+text = "Landing: flat again at the next corner"
+at = [9.5, 27.5, 20]
+side = "right"
+views = ["stairs_flight"]
+
+[[labels]]
+text = "Lantern: in a niche of the tower wall over the landing"
+at = [9.5, 29.5, 19.5]
+side = "right"
+views = ["stairs_flight"]
+
+[[labels]]
+text = "Newel: stone bricks at the ring's middle"
+at = [10.5, 29, 21.5]
+side = "left"
+views = ["stairs_flight"]
+
+[[labels]]
+text = "Gothic window: glass, lighting the stair"
+at = [7.2, 27.5, 20]
+side = "right"
+views = ["stairs_flight"]
+
+[[labels]]
+text = "Base ring: y 0 to 21"
+at = [8.5, 10, 22]
+side = "right"
+views = ["stairs_section"]
+
+[[labels]]
+text = "Middle ring: y 21 to 43"
+at = [10.5, 32, 20]
+side = "right"
+views = ["stairs_section"]
+
+[[labels]]
+text = "Upper ring: y 43 to 69"
+at = [12.5, 56, 18]
+side = "right"
+views = ["stairs_section"]
+
+[[labels]]
+text = "Last flight: up through the deck to the drum's floor at 72"
+at = [13.5, 71.5, 15]
+side = "left"
+views = ["stairs_section"]
+
+[[labels]]
+text = "Lanterns: in niches beside the landings"
+at = [6.5, 19.5, 22]
+side = "right"
+views = ["stairs_section"]
+
+[[labels]]
+text = "Walk door: spruce, from floor 24 out onto walk 1"
+at = [7, 25, 16.5]
+side = "right"
+views = ["iso"]
+
+[[labels]]
+text = "Belfry stile: a step over the sill onto the spire walk"
+at = [15.5, 74, 10]
+side = "left"
+views = ["iso", "front"]
+
+[[labels]]
+text = "Walk door: spruce, from floor 48 out onto walk 2"
+at = [16.5, 49, 23]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Walk door: a spruce door 2 tall in the panel, its sill level with floor and walk"
+at = [7, 24.5, 16.5]
+side = "left"
+views = ["walk_door"]
+
+[[labels]]
+text = "Head: a chiseled stone brick over the door"
+at = [7, 26.5, 16.5]
+side = "right"
+views = ["walk_door"]
+
+[[labels]]
+text = "Walk 1: the base tier's deck at y 24, 1 wide (its parapet cut away here)"
+at = [5.5, 24, 18.5]
+side = "right"
+views = ["walk_door"]
+
+[[labels]]
+text = "Stair up off the spire walk"
+at = [15.5, 72.5, 9.5]
+side = "left"
+views = ["belfry_stile"]
+
+[[labels]]
+text = "Sill: the opening's slab, with a second slab behind it"
+at = [16.5, 73.5, 10.5]
+side = "right"
+views = ["belfry_stile"]
+
+[[labels]]
+text = "Stair down onto the drum's floor at 72"
+at = [15.5, 72.5, 12.5]
+side = "left"
+views = ["belfry_stile"]
+
+[[labels]]
+text = "Opening: no glass here, every other opening glazed"
+at = [16.5, 78, 11]
+side = "right"
+views = ["belfry_stile"]
+
+[[labels]]
+text = "Spire walk: y 72 round the drum, inside the parapet"
+at = [13.5, 72, 9.5]
+side = "left"
+views = ["belfry_stile"]
+
+[[labels]]
+text = "Walk door: onto walk 1 through the left wall"
+at = [7.5, 26, 16.5]
+side = "left"
+views = ["plan_stairs_24"]
+
+[[labels]]
+text = "Walk door: onto walk 2 through the back wall"
+at = [16.5, 50, 22.5]
+side = "left"
+views = ["plan_stairs_48"]
+
+[[labels]]
+text = "Stile: over the front belfry opening's sill onto the spire walk"
+at = [15.5, 73.5, 10.5]
+side = "left"
+views = ["plan_stairs_72"]
+
+[[labels]]
+text = "Way in: the doorway in the stair tower"
+at = [10.5, 0, 24.5]
+side = "left"
+views = ["plan_stairs_0"]
+
+[[labels]]
+text = "Newel: stone bricks"
+at = [8.5, 3, 23.5]
+side = "right"
+views = ["plan_stairs_0"]
+
+[[labels]]
+text = "Stair tower: walls round the stairs"
+at = [10.5, 3, 22.5]
+side = "left"
+views = ["plan_stairs_0"]
+
+[[labels]]
+text = "Way off: the doorway in the stair tower"
+at = [10.5, 12, 24.5]
+side = "left"
+views = ["plan_stairs_12"]
+
+[[labels]]
+text = "Newel: stone bricks"
+at = [8.5, 15, 23.5]
+side = "right"
+views = ["plan_stairs_12"]
+
+[[labels]]
+text = "Stair tower: walls round the stairs"
+at = [11.5, 15, 22.5]
+side = "left"
+views = ["plan_stairs_12"]
+
+[[labels]]
+text = "Way off: the doorway in the stair tower"
+at = [9.5, 24, 19.5]
+side = "left"
+views = ["plan_stairs_24"]
+
+[[labels]]
+text = "Newel: stone bricks"
+at = [10.5, 27, 21.5]
+side = "right"
+views = ["plan_stairs_24"]
+
+[[labels]]
+text = "Stair tower: walls round the stairs"
+at = [12.5, 27, 19.5]
+side = "left"
+views = ["plan_stairs_24"]
+
+[[labels]]
+text = "Way off: the doorway in the stair tower"
+at = [9.5, 36, 19.5]
+side = "left"
+views = ["plan_stairs_36"]
+
+[[labels]]
+text = "Newel: stone bricks"
+at = [10.5, 39, 21.5]
+side = "right"
+views = ["plan_stairs_36"]
+
+[[labels]]
+text = "Stair tower: walls round the stairs"
+at = [11.5, 39, 19.5]
+side = "left"
+views = ["plan_stairs_36"]
+
+[[labels]]
+text = "Way off: the doorway in the stair tower"
+at = [14.5, 48, 20.5]
+side = "left"
+views = ["plan_stairs_48"]
+
+[[labels]]
+text = "Newel: stone bricks"
+at = [12.5, 51, 19.5]
+side = "right"
+views = ["plan_stairs_48"]
+
+[[labels]]
+text = "Stair tower: walls round the stairs"
+at = [14.5, 51, 17.5]
+side = "left"
+views = ["plan_stairs_48"]
+
+[[labels]]
+text = "Way off: the doorway in the stair tower"
+at = [14.5, 60, 20.5]
+side = "left"
+views = ["plan_stairs_60"]
+
+[[labels]]
+text = "Newel: stone bricks"
+at = [12.5, 63, 19.5]
+side = "right"
+views = ["plan_stairs_60"]
+
+[[labels]]
+text = "Stair tower: walls round the stairs"
+at = [14.5, 63, 17.5]
+side = "left"
+views = ["plan_stairs_60"]
+
+[[labels]]
+text = "Way off: the doorway in the stair tower"
+at = [13.5, 72, 14.5]
+side = "left"
+views = ["plan_stairs_72"]
+
+[[labels]]
+text = "Railing: spruce fence round the stairwell"
+at = [14.5, 73, 17.5]
+side = "left"
+views = ["plan_stairs_72"]
