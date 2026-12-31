@@ -2935,6 +2935,7 @@ ICON_SHAPES = {
     'axe': ['   ###   ', '  ######', '  #######', '  ## #+#', '     #+', '     #+', '     #+', '     #+'],
     'shovel': ['   ##', '  ####', '  ####', '  ####', '   #+', '   #+', '   #+', '   #+', '   #+'],
     'hoe': ['  ####### ', ' ##     ##', '#    #+', '     #+', '     #+', '     #+', '     #+'],
+    'fish': ['      # ', '  #### ##', ' ##+####', '#########', ' ####### ', '  #### ##', '      # '],
     'feather': ['      ##', '     ###', '    ### ', '   ###  ', '  ###   ', ' ###    ', '###     ',
                 '#       '],
 }
@@ -2973,6 +2974,9 @@ ICONS = {   # name: (shape, colour)
     'egg': ('egg', (218, 190, 150)), 'feather': ('feather', (236, 236, 232)),
     'leather': ('square', (150, 92, 50)), 'raw_meat': ('food', (200, 90, 90)),
     'raw_chicken': ('food', (232, 190, 160)), 'bone_meal': ('dust', (238, 238, 226)),
+    'cod': ('fish', (176, 150, 110)), 'salmon': ('fish', (170, 70, 60)),
+    'cooked_cod': ('fish', (214, 186, 130)), 'porkchop': ('food', (226, 140, 140)),
+    'beef': ('food', (180, 50, 50)),
 }
 # wood goods: <wood>_log, stripped_<wood>_log and <wood>_planks for each wood, in the
 # wood's plank colour (the log's bark ring is drawn darker)
