@@ -74,10 +74,12 @@ outputs = [
 ]
 exports = [
   { glob = "out/lothras_armory_3d/lothras_armory.mcstructure", caption = "Armory and lounge: Bedrock structure" },
+  { glob = "out/lothras_armory_3d/lothras_armory_bedrock.mcpack", caption = "Armory and lounge: Bedrock behaviour pack (import it, then /structure load; see the placement notes)" },
   { glob = "out/lothras_armory_3d/lothras_armory.litematic", caption = "Armory and lounge: Litematica schematic" },
   { glob = "out/lothras_armory_3d/lothras_armory_viewer.html", caption = "Armory and lounge: 3D viewer" },
   { glob = "out/lothras_armory_3d/lothras_armory_placement.txt", caption = "Armory and lounge: placement notes" },
   { glob = "out/lothras_arcanum_3d/lothras_arcanum.mcstructure", caption = "Arcanum: Bedrock structure" },
+  { glob = "out/lothras_arcanum_3d/lothras_arcanum_bedrock.mcpack", caption = "Arcanum: Bedrock behaviour pack (import it, then /structure load; see the placement notes)" },
   { glob = "out/lothras_arcanum_3d/lothras_arcanum.litematic", caption = "Arcanum: Litematica schematic" },
   { glob = "out/lothras_arcanum_3d/lothras_arcanum_viewer.html", caption = "Arcanum: 3D viewer" },
   { glob = "out/lothras_arcanum_3d/lothras_arcanum_placement.txt", caption = "Arcanum: placement notes" },

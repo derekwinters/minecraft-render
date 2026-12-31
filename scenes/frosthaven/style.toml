@@ -183,6 +183,8 @@ exports = [
   { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house_viewer.html", caption = "Layer-by-layer 3D viewer" },
   { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house.litematic", caption = "Litematica schematic (placeholder paste corner)" },
   { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house.nbt", caption = "Structure-block file" },
+  { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house.mcstructure", caption = "Bedrock structure (.mcstructure)" },
+  { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
   { glob = "out/frosthaven_enchanting_house_3d/frosthaven_enchanting_house_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 readme = "enchanting_house/README.md"
