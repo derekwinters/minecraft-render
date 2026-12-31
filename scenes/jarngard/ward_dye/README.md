@@ -295,14 +295,18 @@ frame mirrored east-west (`Placement(mirror_x=True)`: every block's facing,
 wall side, stair corner and door hinge mirrors with it; fences, panes and
 stair shapes are worked out again from their mirrored neighbours). The shared
 east curtain and ward 1's two corner towers are **left out** (2,850 blocks):
-they are ward 1's and already stand there. The ward's ground pad under them is
-left out too (ward 1's own ground is there), except over the Kiln house vault,
-whose ceiling runs under the shared wall.
+they are ward 1's and already stand there. Nothing of the ward is written in
+their columns from Y 92 (ward 1's curtain foundation, g-1) up. Below that the
+ward's ground pad is left out too, except the Kiln house vault's ceiling at
+Y 91 (g-2), which runs under the shared wall. Ten of the ward's own blocks
+stand over ward 1's tower foot, so they are not in the files: two pen fence
+posts and the front and back curtains' corbel ends. The placement note lists
+them to build by hand.
 
 The box still reaches over ward 1's wall and towers (X 2635..2639). So a paste
 cannot clear them, every empty cell the ward does not own is marked: every
 empty cell over ward 1's wall and tower footprint, and every cell of a box
-column the ward does not use (10,887 cells). The `.nbt` tiles hold them as
+column the ward does not use (10,929 cells). The `.nbt` tiles hold them as
 `structure_void`, so a structure block keeps what stands there. A `.litematic`
 can only hold them as air, so paste it with Litematica's replace behaviour set
 to **None** (only into air), or it clears ward 1's wall and towers. The
@@ -317,7 +321,7 @@ and for **Java tools only** (Bedrock cannot load them) `ward_dye.litematic` and
 four structure-block tiles `ward_dye_tile_*.nbt`; plus two check renders,
 `out/ward_dye_export_iso.png` and `out/ward_dye_export_vaults.png`.
 
-- **Box** X 2587..2639, Y 84..108, Z -229..-156 (53 x 25 x 74), 17,163 blocks.
+- **Box** X 2587..2639, Y 84..108, Z -229..-156 (53 x 25 x 74), 17,121 blocks.
 - **Levels**: walking level Y 93 (ground blocks at Y 92); the vaults walk at
   Y 87 and their floor slab, Y 84, is the lowest row. Dig the middle row's
   three chunks out to Y 84 first (X 2592..2639, Z -208..-193).

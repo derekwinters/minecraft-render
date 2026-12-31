@@ -80,17 +80,40 @@ def shared_columns(res):
 
 
 def files_world(res):
-    """The ward as exported: everything but ward 1's wall and towers, and but the ward's ground pad
-    under them (ward 1's own ground and footings are there), except over the Kiln house vault, whose
-    ceiling runs under the shared wall."""
+    """The ward as exported: everything but ward 1's wall and towers, and nothing at all in their
+    columns from the ground row (g-1, where ward 1's curtain foundation is) up; below that the
+    ward's ground pad is left out too, except over the Kiln house vault, whose ceiling (g-2) runs
+    under the shared wall."""
+    w, gone, _ = _files(res)
+    return w, len(gone)
+
+
+def by_hand_over_wall(res):
+    """The ward's own blocks (not its ground pad) that stand in ward 1's wall and tower columns
+    and so are not in the files: build them by hand."""
+    return _files(res)[2]
+
+
+def _files(res):
     gone = shared_cells(res)
     cols = shared_columns(res)
     pads = res['own']['pads']
-    vault = {(x, z) for (x, y, z) in res['world'].blocks if (x, z) in cols and y < res['g'] - 2}
+    g = res['g']
+    vault = {(x, z) for (x, y, z) in res['world'].blocks if (x, z) in cols and y < g - 2}
     w = World()
-    w.blocks = {p: b for p, b in res['world'].blocks.items() if p not in gone
-                and not (p in pads and (p[0], p[2]) in cols and (p[0], p[2]) not in vault)}
-    return w, len(gone)
+    hand = {}
+    for p, b in res['world'].blocks.items():
+        c = (p[0], p[2])
+        if p in gone:
+            continue
+        if c in cols and p[1] >= g - 1:
+            if p not in pads:
+                hand[p] = b
+            continue
+        if p in pads and c in cols and c not in vault:
+            continue
+        w.blocks[p] = b
+    return w, gone, hand
 
 
 def void_cells(res, w):
@@ -134,6 +157,9 @@ def note_lines(res, model, unmapped, left_out):
     hz = (min(p[2] for p in hives), max(p[2] for p in hives))
     hy = hives[0][1] + dy
     ag = next((p[0], p[2]) for p, b in aw.blocks.items() if b.name == 'spruce_fence_gate')
+    hb = by_hand_over_wall(res)
+    over = '; '.join(f'{b.name.replace("_", " ")} at X {wx(x)} Y {y + dy} Z {wz(z)}'
+                     for (x, y, z), b in sorted(hb.items(), key=lambda t: (t[0][2], t[0][1], t[0][0])))
     pg = res['info']['pens']
     strips = res['info']['strips']
     lo, hi = model.min, model.max
@@ -188,6 +214,7 @@ def note_lines(res, model, unmapped, left_out):
         '    Kiln house vault runs under the shared wall (its outer hall row sealed by its own wall).',
         '',
         f'Build by hand, not in any file (entities): {hand}.',
+        f'Also by hand (they stand over ward 1\'s tower foot, so the files leave them out): {over}.',
         'Bedrock: the hoppers, copper golems, item frames and plants get a separate Bedrock check.',
         '',
         'JAVA TOOLS ONLY from here on (Litematica, structure blocks); none of it applies on the Bedrock realm.',
@@ -196,8 +223,9 @@ def note_lines(res, model, unmapped, left_out):
         f'  Those columns, and the box columns the ward does not use, are not the ward\'s: {len(model.void)} empty cells.',
         '  The .nbt tiles hold them as structure_void, so a structure block paste keeps ward 1\'s wall and towers.',
         '  The .litematic holds them as air: paste it with Litematica\'s replace behaviour set to "None"',
-        '  (only into air) or it clears ward 1\'s wall and towers. The ward\'s ground pad under them is left',
-        '  out too, except over the Kiln house vault.',
+        '  (only into air) or it clears ward 1\'s wall and towers. Nothing of the ward is in those columns',
+        f'  from Y {WALK_Y - 1} (ward 1\'s curtain foundation) up; below that the ward\'s ground pad is left out',
+        f'  too, except the Kiln house vault\'s ceiling at Y {WALK_Y - 2}.',
     ]
 
 

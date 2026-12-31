@@ -223,7 +223,9 @@ class TestWardDye(unittest.TestCase):
         """The export box reaches over ward 1's west curtain and NW and SW towers (world X
         2635..2639): in the .nbt tiles no cell over their footprint is air (each is a ward block or
         structure_void), and no ward 1 cell holds a ward block in any file; the .litematic, which can
-        only hold air, has no block on ward 1's cells, and the note says to paste it with "None"."""
+        only hold air, has no block on ward 1's cells, and the note says to paste it with "None".
+        Nothing at all is written in ward 1's wall and tower columns from Y 92 (its curtain
+        foundation, g-1) up; the Kiln house vault's ceiling below them (Y 91, g-2) stays."""
         import tempfile
         import export_ward_dye as E
         from blockrender.export import read_structure, read_litematic
@@ -247,12 +249,16 @@ class TestWardDye(unittest.TestCase):
                 if (q[0], q[2]) in cols:
                     n += 1
                     self.assertNotEqual(s, 'minecraft:air', q)
-                    if q in shared:
+                    if q in shared or q[1] >= 92:       # nothing from ward 1's foundation row up
                         self.assertEqual(s, 'minecraft:structure_void', q)
+            self.assertFalse([q for q in m.states if (q[0], q[2]) in cols and q[1] >= 92])
             self.assertGreater(n, 1000)
             lit, _ = read_litematic(os.path.join(d, E.NAME + '.litematic'))
             got = {tuple(p[a] + m.min[a] for a in range(3)) for p in lit}
             self.assertFalse(got & shared)
+            self.assertFalse([q for q in got if (q[0], q[2]) in cols and q[1] >= 92])
+            ceiling = [q for q in got if (q[0], q[2]) in cols and q[1] == 91]   # the Kiln vault's, g-2
+            self.assertEqual(len(ceiling), 32)
             with open(os.path.join(d, E.NAME + '_placement.txt'), encoding='utf-8') as f:
                 note = f.read()
             self.assertIn('replace behaviour set to "None"', note)
