@@ -309,6 +309,21 @@ class TestFiles(unittest.TestCase):
                 'http-equiv', ''))
             self.assertIn('2600', html)
 
+    def test_viewer_grid_lines_toggle(self):
+        """Grid lines on the blocks: off by default, a checkbox, a compact-layout
+        button and the G key, drawn by the block shader, never in the pick pass."""
+        with tempfile.TemporaryDirectory() as d:
+            export(self.world(), os.path.join(d, 'hut'), ('html',), quiet=True)
+            with open(os.path.join(d, 'hut_viewer.html')) as f:
+                html = f.read()
+        self.assertIn('<input type="checkbox" id="lines"> Grid lines on blocks (G)', html)
+        self.assertIn('<button id="gbtn" aria-pressed="false"', html)
+        self.assertIn("lines = false;", html)
+        self.assertIn("e.key === 'g' || e.key === 'G'", html)
+        self.assertIn('G: grid lines', html)
+        self.assertIn("'uGrid'), lines && !pick ? 1 : 0", html)
+        self.assertIn('uPick < 0.5 && uGrid > 0.5 && vF < 5.5', html)
+
     def test_snapshot_round_trip(self):
         w = self.world()
         with tempfile.TemporaryDirectory() as d:
