@@ -8,8 +8,8 @@ bigger with more towers and then "Let's make the tops bigger" (USER), and named 
 a city in the Highneedle style (USER). A wide needle of the mountain's banded rock grows from
 the summit through the clouds and flares in a corbelled cone of dark blackstone bricks into
 five tiers: a broad ring of houses, a market tier with turrets, a cherry garden with chapels, a ring of
-turrets, and the keep with its spire. Terrace walls carry glass arcades; stairs climb the
-front.
+turrets, and the keep with its spire. Terrace walls carry glass arcades; flights of stairs climb
+between the tiers.
 
 Each of the mountain's lesser peaks (west shoulder, east subpeak, north shoulder) grows a
 crowned needle of the same design with two or three tiers of houses, turrets and a keep. Two
@@ -19,8 +19,15 @@ edge. The north crown stops just short of the ring behind a short gate bridge. A
 link the upper tiers, on pillars down to the floors below and braced where they fly free.
 
 Inside every needle a stairwell ("a spiral staircase around a ladder to each pillar", USER):
-a ladder up a central column with a spiral stair round it, from a foot door on the hillside to
-a stair house on the lowest crown floor.
+a ladder up a central column with a spiral ramp of slabs round it, from a 2-wide foot door on the
+hillside to a stair house on the lowest crown floor, which opens through a gateway in the terrace
+wall above it onto the city.
+
+Every route is walkable without jumping (USER, in game: "All the bridges I've looked at weren't
+walkable"): bridge decks rise in half-block steps with their parapets on edge rows beside a clear
+path 3 wide, flights of smooth quartz stairs climb between all the tiers of every needle, house
+rings keep a 2-wide walk inside their parapets, and the stairwells climb half a block at a time.
+routes.py lists the routes; tests/test_lothras_walkable.py walks them with blockrender.walk.
 
 Massing level (ESTIMATE throughout). The materials are the Highneedle style's roles in its
 palette (Nightstone Moon, USER: scenes/highneedle/roles.py): the city takes its blocks from
@@ -96,23 +103,48 @@ BRIDGE_ARCH = 3
 PILLAR_EVERY = 4         # arcade pillars where a bridge crosses a lower central terrace
 CORRIDOR = 3             # houses and trees keep this far from a bridge's line
 
+# ------------------------------------------------------------------ walking (ESTIMATES): every route walkable without jumping
+# USER, walking the city in game: "All the bridges I've looked at weren't walkable." Every bridge deck, tier stair, gateway
+# and stairwell is laid out so a player crosses without jumping (blockrender.walk; routes.py lists the routes,
+# tests/test_lothras_walkable.py walks them): rises of half a block (slabs) or a stair, paths 2 to 3 wide and clear,
+# 2 blocks of headroom or more.
+FLIGHT_W = (3, 2)        # a flight between tiers is 3 stairs wide, 2 where 3 do not fit
+FLIGHT_CLEAR = 2         # houses, trees and turrets keep this far from a flight and its landing
+STAIR_SIDE = {'central': '-z', 'West shoulder': '-z', 'East subpeak': '-z',
+              'North shoulder': '+x'}   # the north crown's -z side is its bridge's: its flights stand on +x
+PROMENADE = 2            # houses and trees keep this many blocks clear inside each tier's parapet: a walk 2 wide round it
+MARKET_TURRET_IN = 5     # the market turrets stand this far in from the rim, clear of that walk (first: 4)
+TURRET_IN = 4            # the turret ring's turrets stand this far in from its rim, against the terrace wall above,
+                         # leaving a walk 2 wide inside the parapet (first: 3, a gap of 1)
+GATE_W, GATE_H = 3, 3    # the gateway out of the hall round each crown stair house, in the next tier's terrace wall
+GATE_CLEAR = 6           # and a way out kept clear this far beyond it
+
 # ------------------------------------------------------------------ the needle stairs (ESTIMATES)
 # USER: "a spiral staircase around a ladder to each pillar". In every needle a lined stairwell: a
-# ladder up one face of a central quartz brick column ('trim'), and a spiral of stairs round it.
-WELL_R = 3.5             # the stairwell's open radius; its lining stands at 4 (9 across outside)
-SPIRAL_IN = 1.5          # the spiral's inner edge: 2 blocks wide (1.5 to 3.5 from the axis)
-STEPS_PER_TURN = 16      # one block of rise per step: 16 blocks of headroom per turn
-TOP_LANDING = 9          # steps' worth of floor (about 200 degrees) left as the top landing
-LANDING_END = 90         # the top landing runs from this angle (degrees, 0 = +x, 90 = +z) round to 292
+# ladder up one face of a central quartz brick column ('trim'), and a spiral round it. The spiral was
+# one blackstone stair per block of rise, 16 to a turn; on the diagonals a step could only be reached from
+# its side, so it could not be walked without jumping. It is now a walkable spiral ramp of blackstone
+# slabs rising half a block at a time (blockrender.walk).
+WELL_R = 3.65            # the stairwell's open radius (7 across); its lining stands round it (9 across outside)
+SPIRAL_IN = 1.4          # the spiral's inner edge: 2 blocks wide (1.4 to 3.65 from the axis), round the ladder's eye
+RISE_PER_TURN = 6        # at most this many blocks of rise per turn: half a block between neighbouring cells, 5.5 blocks
+                         # of headroom (each stairwell takes a little less, to start at its door and end at LANDING_END)
+LANDING_END = 240        # the spiral reaches the crown floor at this angle (degrees, 0 = +x, 90 = +z), just short of
+                         # the door (DOOR_ANGLE); the top landing runs on round to it, open over the spiral below
+LANDING_OVER = 4.5       # the landing floor covers the spiral only where it runs at least this far below (headroom)
 DOOR_ANGLE = 270         # foot corridor and crown door face -z (toward the viewer's side)
+DOOR_W = 2               # foot corridor, foot door and crown door: 2 wide (double doors)
+FOOT_H = 3               # the foot corridor is 3 high (the doors 2, under a lintel)
 FOOT_ABOVE = 3           # the foot door sits where the hillside is this far above the needle's foot
-SLIT_EVERY = 4           # a window slit beside every 4th step, between the peak top and the waist
+SLIT_EVERY = 4           # a window slit every 4 blocks of rise, between the peak top and the waist
 
 # ------------------------------------------------------------------ materials: the style's roles
 # Every block below comes from the Highneedle palette (roles.DEFAULT, Nightstone Moon), so the city
 # follows the style. Where the city needs a block no role names, the choice is noted (ESTIMATE).
 PAL = style_roles.palette()
-STAIR = PAL['base_stairs']           # stairwell spiral: blackstone stairs
+RAMP = PAL['base_slab']              # stairwell spiral: blackstone slabs, half a block up at a time (bottom and top halves)
+STEP = PAL['trim_stairs']            # flights between tiers: smooth quartz stairs (no calcite stairs exist)
+DECK_SLAB = PAL['trim_slab']         # the half steps of the bridge decks: smooth quartz slabs (no calcite slabs exist)
 WALL = PAL['wall_smooth']            # house and keep walls: smooth quartz
 TRIM = PAL['trim']                   # house corners, bands, columns, pillars: quartz bricks
 TERRACE = PAL['trim']                # terrace walls under each tier floor: quartz bricks (first: blackstone, too heavy)
@@ -170,9 +202,10 @@ def corridor(a, b, half):
     return out
 
 
-def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, seed, blocked, stairs=False):
+def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, seed, blocked, stairs='-z'):
     """Build a needle with its corbel and tiered crown city into w. radii = (foot, peak top, waist).
-    blocked: cells kept clear of houses, trees and chapels (bridge corridors). Returns anchors."""
+    blocked: cells kept clear of houses, trees, chapels and turrets (bridge corridors, stairs).
+    stairs: the side ('-z', '+x'...) of the flights between the tiers (None: no flights). Returns anchors."""
     a = {}
     base_r, top_r, waist_r = radii
     t1 = tiers[0][0] - 1
@@ -211,20 +244,16 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
                     w.put(x, yy, z, GLASS if arch else (TERRACE_BAND if (yy - prev) % 7 == 0 else TERRACE))
         for x, z in K.perimeter(cells):
             w.put(x, fy, z, PARAPET)
-        if stairs and i + 1 < len(tiers):
-            nfy, nr, _ = tiers[i + 1]
-            rise = nfy - fy
-            for k in range(rise):
-                for x in range(cx - 1, cx + 2):
-                    w.put(x, fy + k, cz - nr - rise + k, TRIM)
-            for x in range(cx - 1, cx + 2):
-                w.remove(x, nfy, cz - nr)
-            blocked |= K.rect(cx - 2, cz - nr - rise - 2, cx + 2, cz - nr)
+    corridors = set(blocked)                            # the bridge corridors handed in
+    a['stair_cells'] = set()
+    if stairs:
+        flights(w, cx, cz, tiers, stairs, blocked, a)
+        gateway(w, cx, cz, tiers, blocked)
 
     # what stands on each tier
     for i, (fy, r, kind) in enumerate(tiers):
         inner_r = tiers[i + 1][1] + 2 if i + 1 < len(tiers) else 0
-        edge = 1 if kind == 'market' else 2
+        edge = 1 + PROMENADE                 # a walk round the tier inside its parapet (first: houses from 1 or 2 in)
         ring = {c for c, e in K.edge_distance(K.disc(cx, cz, r)).items() if e > edge} - K.disc(cx, cz, inner_r)
         ring -= blocked
         if kind in ('houses', 'market'):
@@ -233,8 +262,9 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
             if kind == 'market':
                 for k in range(4):
                     th = math.pi / 4 + k * math.pi / 2
-                    tx, tz = int(round(cx + (r - 4) * math.cos(th))), int(round(cz + (r - 4) * math.sin(th)))
-                    if (tx, tz) in ring:
+                    tx, tz = int(round(cx + (r - MARKET_TURRET_IN) * math.cos(th))), \
+                        int(round(cz + (r - MARKET_TURRET_IN) * math.sin(th)))
+                    if (tx, tz) in ring and not K.disc(tx, tz, 2) & (a['stair_cells'] | corridors):
                         K.tower(w, tx, tz, fy, 14, 2, TRIM, ROOF_CAP, window=GLASS, roof_h=6, tip=GOLD)
                         taken |= K.disc(tx, tz, 4)
                 a['market'] = K.front_point(w, lambda x, y, z, fy=fy: y == fy + 10
@@ -281,8 +311,11 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
             nt = 8 if r >= 16 else 6
             for k in range(nt):
                 th = k * 2 * math.pi / nt
-                K.tower(w, int(round(cx + (r - 3) * math.cos(th))), int(round(cz + (r - 3) * math.sin(th))), fy,
-                        10, 1, TRIM, ROOF_CAP, roof_h=5, tip=GOLD)
+                d = r - TURRET_IN
+                tx, tz = int(round(cx + d * math.cos(th))), int(round(cz + d * math.sin(th)))
+                if K.disc(tx, tz, 1) & (a['stair_cells'] | corridors):     # gives way to a stair
+                    continue
+                K.tower(w, tx, tz, fy, 10, 1, TRIM, ROOF_CAP, roof_h=5, tip=GOLD)
             a['turrets'] = K.front_point(w, lambda x, y, z, fy=fy: y == fy + 6 and math.hypot(x - cx, z - cz) <= r)
         if kind == 'keep':
             kr, kh, kc = keep
@@ -299,9 +332,11 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
             nk = 6 if r >= 11 else (4 if r >= 8 else 2)
             for k in range(nk):
                 th = k * 2 * math.pi / nk + math.pi / 4
-                d = r - 2 if r >= 9 else r - 2
-                K.tower(w, int(round(cx + d * math.cos(th))), int(round(cz + d * math.sin(th))), fy,
-                        9 if r >= 9 else 6, 1, TRIM, ROOF_CAP, roof_h=4, tip=GOLD)
+                d = r - 2
+                tx, tz = int(round(cx + d * math.cos(th))), int(round(cz + d * math.sin(th)))
+                if K.disc(tx, tz, 1) & (a['stair_cells'] | corridors):     # gives way to a stair or a bridge
+                    continue
+                K.tower(w, tx, tz, fy, 9 if r >= 9 else 6, 1, TRIM, ROOF_CAP, roof_h=4, tip=GOLD)
             a['keep'] = K.front_point(w, lambda x, y, z, fy=fy: y == fy + kh // 2
                                       and math.hypot(x - cx, z - cz) <= kr + 0.6)
             if r >= 10:                      # a single-tier needle: tiny houses round its keep
@@ -317,6 +352,78 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
     return a
 
 
+def flights(w, cx, cz, tiers, side, blocked, a):
+    """Walkable stairs between every pair of tiers (K.tier_flight): a flight of STEP stairs along the
+    front of each terrace wall on `side`, onto a landing of PAVE that meets the upper floor, whose
+    parapet opens there; a TRIM pier under each outer corner of the landing. Their cells go into
+    `blocked` (with a margin) so nothing is built on them; their anchors into a['flights']."""
+    a['flights'] = []
+    a.setdefault('stair_cells', set())                  # the stairs' own cells and 1 round them: turrets give way
+    for (fy, r, _), (nfy, nr, _) in zip(tiers, tiers[1:]):
+        f = K.tier_flight(r, nr, nfy - fy, widths=FLIGHT_W)
+        assert f, f'no room for a stair from the tier y {fy} (radius {r}) to y {nfy} (radius {nr})'
+        up = K.side_dir(side, '+x')
+        cells = set()
+        for dx, k, dz in f['stairs']:
+            x, z = K.to_world(cx, cz, side, dx, dz)
+            w.put(x, fy + k, z, STEP, facing=up)
+            for y in range(fy + k + 1, fy + k + 4):       # headroom over every step
+                w.remove(x, y, z)
+            cells.add((x, z))
+        for dx, dz in f['landing']:
+            x, z = K.to_world(cx, cz, side, dx, dz)
+            w.put(x, nfy - 1, z, PAVE)
+            cells.add((x, z))
+        joins = set()
+        for dx, dz in f['rim'] + f['landing']:
+            x, z = K.to_world(cx, cz, side, dx, dz)
+            joins |= {(x + i, z + j) for i in (-1, 0, 1) for j in (-1, 0, 1)}
+            if (dx, dz) in f['rim']:
+                cells.add((x, z))
+        for x, z in joins:                                 # open the parapet where the landing meets the floor
+            b = w.get(x, nfy, z)
+            if b is not None and b.name == PARAPET:
+                w.remove(x, nfy, z)
+        far = min(z for _, z in f['landing'])
+        edge = [c for c in f['landing'] if c[1] == far]
+        for dx, dz in (min(edge), max(edge)):             # piers under the landing's outer corners
+            x, z = K.to_world(cx, cz, side, dx, dz)
+            for y in range(fy, nfy - 1):
+                w.put(x, y, z, TRIM if (y - fy) % 4 else CORBEL_BAND)
+        for dx, dz in f['approach']:
+            cells.add(K.to_world(cx, cz, side, dx, dz))
+        for x, z in cells:
+            blocked |= K.rect(x - FLIGHT_CLEAR, z - FLIGHT_CLEAR, x + FLIGHT_CLEAR, z + FLIGHT_CLEAR)
+            a['stair_cells'] |= K.rect(x - 1, z - 1, x + 1, z + 1)
+        xs = [dx for dx, _ in f['approach']] + [dx for dx, _ in f['landing']]
+        outer = min(dz for _, _, dz in f['stairs'])
+        for dx in range(min(xs), max(xs) + 1):              # a plaza from the flight out to the parapet
+            for dz in range(-r, outer):
+                blocked.add(K.to_world(cx, cz, side, dx, dz))
+        mid = f['stairs'][len(f['stairs']) // 2]
+        mx, mz = K.to_world(cx, cz, side, mid[0], mid[2])
+        a['flights'].append((fy, nfy, f['width'], (mx + 0.5, fy + mid[1] + 1, mz + 0.5)))
+
+
+def gateway(w, cx, cz, tiers, blocked):
+    """A gateway out of the hall under the second tier, where the needle's stair house stands: the
+    terrace wall opened GATE_W wide and GATE_H high on the stairwell door's side (-z), a band of
+    CORBEL_BAND over it, and a clear way out kept free of houses."""
+    if len(tiers) < 2:
+        return
+    fy, nr = tiers[0][0], tiers[1][1]
+    half = GATE_W // 2
+    wall = K.perimeter(K.disc(cx, cz, nr))
+    for x in range(cx - half, cx + half + 1):
+        for z in range(cz - nr - 1, cz):
+            if (x, z) not in wall:
+                continue
+            for y in range(fy, fy + GATE_H):
+                w.remove(x, y, z)
+            w.put(x, fy + GATE_H, z, CORBEL_BAND)
+    blocked |= K.rect(cx - half - 1, cz - nr - GATE_CLEAR, cx + half + 1, cz)
+
+
 def cardinal(dx, dz):
     """The cardinal side ('+x', '-x', '+z', '-z') nearest a direction."""
     if abs(dx) >= abs(dz):
@@ -325,10 +432,11 @@ def cardinal(dx, dz):
 
 
 def stairwell(w, t, n):
-    """A stairwell in needle n (needle_city's anchors): ladder on a central column, a spiral stair
-    round it, a corridor and door at the foot, a landing and a door in a small stair house on the
-    lowest crown floor, window slits along the spiral. Returns its anchors; adds the cells that
-    must stay empty to n['air']."""
+    """A stairwell in needle n (needle_city's anchors): ladder on a central column, a spiral ramp of
+    slabs round it (half a block up at a time, so it is walked without jumping), a 2-wide corridor and
+    double door at the foot, a landing and a double door in a small stair house on the lowest crown
+    floor, window slits along the spiral. Returns its anchors; adds the cells that must stay empty to
+    n['air']."""
     cx, cz, solid, fy = n['cx'], n['cz'], n['solid'], n['fy']
     air = set()
     s = {}
@@ -341,6 +449,7 @@ def stairwell(w, t, n):
     # the foot door: down the -z side to where the hillside is near the needle's foot
     th_d = math.radians(DOOR_ANGLE)
     ux, uz = round(math.cos(th_d)), round(math.sin(th_d))
+    px, pz = -uz, ux                                 # across the corridor: its second lane
     for k in range(5, 60):
         g = K.ground(t, cx + ux * k, cz + uz * k)
         if g <= n['from_y'] + FOOT_ABOVE:
@@ -348,13 +457,24 @@ def stairwell(w, t, n):
             break
     s['door_y'], s['door'] = door_y, (cx + ux * dd, door_y, cz + uz * dd)
     top = fy - 1                                     # the crown floor's blocks
-    H = top - door_y                                 # steps, one block each, the last at fy - 2
-    step = 2 * math.pi / STEPS_PER_TURN
-    th0 = math.radians(LANDING_END) - H * step
-    ring = [(x, z) for x in range(cx - 4, cx + 5) for z in range(cz - 4, cz + 5)]
+    rise = fy - door_y                               # from the well floor (top door_y) to the crown floor (top fy)
+    th_end = LANDING_END                             # the spiral starts at the corridor (DOOR_ANGLE) and ends here:
+    frac = ((th_end - DOOR_ANGLE) % 360) / 360       # whole turns plus this, each rising at most RISE_PER_TURN
+    turns = math.ceil(rise / RISE_PER_TURN - frac) + frac
+    per_turn = rise / turns
+    th_s = th_end - 360 * turns
+    ring = [(x, z) for x in range(cx - 5, cx + 6) for z in range(cz - 5, cz + 6)]
+    ladder = (cx - 1, cz)
 
-    def sector(x, z):                                # the step index (mod a turn) of a ring cell
-        return int(round((math.atan2(z - cz, x - cx) - th0) / step)) % STEPS_PER_TURN
+    def ang(x, z):
+        return math.degrees(math.atan2(z - cz, x - cx)) % 360
+
+    def surface(th):                                 # the ramp's floor top at unwrapped angle th, in half blocks
+        return math.floor(2 * (door_y + (th - th_s) / 360 * per_turn) + 0.5) / 2
+    for x, z in ring:                                # clear the well: the needle's rock shell crosses it where the
+        if d(x, z) <= WELL_R:                        # needle meets the hillside
+            for y in range(door_y, top):
+                w.remove(x, y, z)
     # lining, floor, core column, ladder
     for x, z in ring:
         r = d(x, z)
@@ -370,29 +490,39 @@ def stairwell(w, t, n):
     for y in range(door_y, top + 1):
         w.put(cx - 1, y, cz, 'ladder', wall='+x')
     s['ladder'] = (cx - 0.5, (door_y + top) / 2, cz + 0.5)
-    # the spiral: step k at y = door_y + k, in the sector at angle th0 + k * step
-    by_sector = {}
+    # the spiral ramp: every turn of it over each cell of the 2-wide band, a bottom slab under a half,
+    # a top slab under a whole block (an even ribbon half a block thick)
+    band = [(x, z) for x, z in ring if SPIRAL_IN <= d(x, z) <= WELL_R and (x, z) != ladder]
+    last = {}
+    for x, z in band:
+        phi = ang(x, z)
+        th = th_end - ((th_end - phi) % 360)         # this cell's angle on the spiral's last turn
+        last[(x, z)] = surface(th)
+        while th >= th_s - 360:
+            f = surface(th)
+            if door_y < f < fy:
+                if f % 1:
+                    w.put(x, math.floor(f), z, RAMP, half='bottom')
+                else:
+                    w.put(x, int(f) - 1, z, RAMP, half='top')
+            th -= 360
+    mid = th_s + 360 * turns / 2
+    s['spiral'] = (cx + 0.5 + 2.5 * math.cos(math.radians(mid)), surface(mid) + 0.5,
+                   cz + 0.5 + 2.5 * math.sin(math.radians(mid)))
+    # the top landing: the crown floor over the well, open over the spiral's last half turn below it
     for x, z in ring:
-        if SPIRAL_IN <= d(x, z) <= WELL_R:
-            by_sector.setdefault(sector(x, z), []).append((x, z))
-    for k in range(H):
-        th = th0 + k * step
-        face = cardinal(-math.sin(th), math.cos(th))
-        for x, z in by_sector.get(k % STEPS_PER_TURN, []):
-            w.put(x, door_y + k, z, STAIR, facing=face)
-    s['spiral'] = (cx + 0.5 + 2.5 * math.cos(th0 + (H // 2) * step), door_y + H // 2 + 0.5,
-                   cz + 0.5 + 2.5 * math.sin(th0 + (H // 2) * step))
-    # the top landing: the crown floor over about 200 degrees of the well; open over the last steps
-    landing = {(H + j) % STEPS_PER_TURN for j in range(TOP_LANDING)}
-    for x, z in ring:
-        if d(x, z) <= WELL_R and (x, z) != (cx, cz):
-            if (x, z) != (cx - 1, cz) and sector(x, z) in landing and d(x, z) >= SPIRAL_IN - 0.6:
-                w.put(x, top, z, PAVE)
-                air.discard((x, top, z))
-            elif (x, z) != (cx - 1, cz):
-                w.remove(x, top, z)
+        if d(x, z) > WELL_R or (x, z) in ((cx, cz), ladder):
+            continue
+        f = last.get((x, z))
+        if f is None or f >= fy or f <= fy - LANDING_OVER:   # the landing itself, or 2 blocks of headroom under it
+            w.put(x, top, z, PAVE)
+            air.discard((x, top, z))
+        elif f == fy - 0.5:                          # the ramp's last half step, level with the floor blocks
+            air.discard((x, top, z))
+        else:
+            w.remove(x, top, z)
     w.put(cx - 1, top, cz, 'ladder', wall='+x')
-    # the stair house over the well on the crown floor, its door facing -z
+    # the stair house over the well on the crown floor, its double door facing -z
     for x, z in ring:
         r = d(x, z)
         if WELL_R < r <= WELL_R + 1:
@@ -402,36 +532,48 @@ def stairwell(w, t, n):
             w.put(x, fy + 3, z, TRIM)
         if r <= WELL_R:
             for y in range(fy, fy + 3):
-                if (x, y, z) in w.blocks and (x, z) != (cx, cz) and (x, z) != (cx - 1, cz):
+                if (x, y, z) in w.blocks and (x, z) != (cx, cz) and (x, z) != ladder:
                     w.remove(x, y, z)
+    face = cardinal(ux, uz)
     cdx, cdz = cx + ux * 4, cz + uz * 4
-    w.put(cdx, fy, cdz, DOOR, facing=cardinal(ux, uz), half='lower')
-    w.put(cdx, fy + 1, cdz, DOOR, facing=cardinal(ux, uz), half='upper')
-    w.put(cx + 1, fy + 1, cz, LIGHT, hanging=False)
+    for j, hinge in enumerate(('left', 'right')[:DOOR_W]):
+        w.door(cdx + px * j, fy, cdz + pz * j, DOOR, facing=face, hinge=hinge)
+    w.put(cx + 1, fy + 2, cz, LIGHT, hanging=True)
     s['crown_door'] = (cdx + 0.5, fy + 1, cdz + 0.5)
-    # the foot corridor and door
+    # the foot corridor, DOOR_W wide, and its double door
+    lanes = [(px * j, pz * j) for j in range(DOOR_W)]
+    sides = [(-px, -pz), (px * DOOR_W, pz * DOOR_W)]
     for k in range(4, dd + 1):
-        x, z = cx + ux * k, cz + uz * k
-        w.put(x, door_y - 1, z, TRIM)
-        for y in (door_y, door_y + 1):
-            w.remove(x, y, z)
-            air.add((x, y, z))
-        for sx_, sz_ in ((x + uz, z + ux), (x - uz, z - ux)):
-            for y in (door_y, door_y + 1):
-                if rock(sx_, y, sz_) or k == dd:
-                    w.put(sx_, y, sz_, TRIM)
-        if rock(x, door_y + 2, z) or k == dd:
-            w.put(x, door_y + 2, z, CORBEL_BAND if k == dd else TRIM)
-    w.put(cx + ux * dd, door_y, cz + uz * dd, DOOR, facing=cardinal(ux, uz), half='lower')
-    w.put(cx + ux * dd, door_y + 1, cz + uz * dd, DOOR, facing=cardinal(ux, uz), half='upper')
-    air -= {(cx + ux * dd, door_y, cz + uz * dd), (cx + ux * dd, door_y + 1, cz + uz * dd)}
+        bx, bz = cx + ux * k, cz + uz * k
+        for ox, oz in lanes:                         # 3 high inside, 2 at the door under a lintel
+            x, z = bx + ox, bz + oz
+            w.put(x, door_y - 1, z, TRIM)
+            for y in range(door_y, door_y + FOOT_H):
+                w.remove(x, y, z)
+                air.add((x, y, z))
+            if k == dd:
+                w.put(x, door_y + 2, z, CORBEL_BAND)
+                air.discard((x, door_y + 2, z))
+            elif rock(x, door_y + FOOT_H, z):
+                w.put(x, door_y + FOOT_H, z, TRIM)
+        for ox, oz in sides:
+            x, z = bx + ox, bz + oz
+            if d(x, z) <= WELL_R:
+                continue
+            for y in range(door_y, door_y + FOOT_H):
+                if rock(x, y, z) or k == dd:
+                    w.put(x, y, z, TRIM)
+    for j, hinge in enumerate(('left', 'right')[:DOOR_W]):
+        x, z = cx + ux * dd + px * j, cz + uz * dd + pz * j
+        w.door(x, door_y, z, DOOR, facing=face, hinge=hinge)
+        air -= {(x, door_y, z), (x, door_y + 1, z)}
     # window slits beside the spiral where the needle stands free of the mountain
     s['slits'] = []
-    for k in range(H):
+    for k in range(rise):
         y1 = door_y + k + 2
         if k % SLIT_EVERY or not (n['top_y'] + 3 <= y1 <= n['waist_y'] + 3):
             continue
-        th = th0 + k * step
+        th = math.radians(th_s + 360 * k / per_turn)
         cells = []
         r = WELL_R + 0.6
         while True:
@@ -451,18 +593,18 @@ def stairwell(w, t, n):
                 air.add((x, y, z))
         for x, z in cells:
             for nx, nz in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
-                if (nx, nz) not in cells:
+                if (nx, nz) not in cells and d(nx, nz) > WELL_R:     # frame the slit in the rock, not in the well
                     for y in (y1, y1 + 1):
                         if (nx, y, nz) in solid and (nx, y, nz) not in w.blocks:
                             w.put(nx, y, nz, TRIM)
             for y in (y1 - 1, y1 + 2):
-                if (x, y, z) in solid and (x, y, z) not in w.blocks:
+                if (x, y, z) in solid and (x, y, z) not in w.blocks and d(x, z) > WELL_R:
                     w.put(x, y, z, TRIM)
         ox, oz = cells[-1]
         if (ox, y1 + 2, oz) in w.blocks:
             w.put(ox, y1 + 2, oz, CORBEL_BAND)
         s['slits'].append((ox + 0.5, y1 + 1, oz + 0.5))
-    s.update(top=fy, H=H, turns=H / STEPS_PER_TURN, foot_d=dd)
+    s.update(top=fy, rise=rise, turns=turns, per_turn=per_turn, foot_d=dd)
     n.setdefault('air', set()).update(air)
     return s
 
@@ -499,13 +641,13 @@ def build_city(M, t):
         assert PEAK_NEEDLES[name]['tiers'][pi][0] == TIERS[ci][0]
 
     a = needle_city(w, t, sx, sz, NEEDLE_FROM_Y, (NEEDLE_BASE_R, NEEDLE_SUMMIT_R, NEEDLE_WAIST_R), SUMMIT_Y,
-                    NEEDLE_WAIST_Y, TIERS, KEEP, NEEDLE_HANG, 700, blocked_c, stairs=True)
+                    NEEDLE_WAIST_Y, TIERS, KEEP, NEEDLE_HANG, 700, blocked_c, stairs=STAIR_SIDE['central'])
     a['foot'] = K.front_point(w, lambda x, y, z: y == sy + 2)
     towers = {}
     for name, p in peaks.items():
         spec = PEAK_NEEDLES[name]
         ta = needle_city(w, t, p['x'], p['z'], p['top'] - FOOT_DEPTH, spec['r'], p['top'], spec['waist_y'],
-                         spec['tiers'], spec['keep'], 40, 800 + p['x'], blocked_p[name])
+                         spec['tiers'], spec['keep'], 40, 800 + p['x'], blocked_p[name], stairs=STAIR_SIDE[name])
         towers[name] = (p, spec, ta)
 
     # joined districts: open the parapets where a peak crown and a central tier share a floor
@@ -525,14 +667,16 @@ def build_city(M, t):
         a.setdefault('merges', []).append((name, fy, K.front_point(
             w, lambda x, y, z, pd=pd, cd=cd, fy=fy: y == fy - 1 and (x, z) in pd and (x, z) in cd)))
 
-    # the bridges: arched, level, on pillars down to the floor below, braced where they fly free
+    # the bridges: arched, walkable (half-block steps, a clear path between the rails), on pillars down to
+    # the floor below, braced where they fly free
     a['bridges'] = []
     for name, ti, ci, fy, start, land in plans:
-        for x, z in corridor(start, land, 1.5):           # open the parapets where the bridge lands
+        for x, z in corridor(start, land, BRIDGE_W / 2 + 1):   # open the parapets where the bridge lands
             b = w.get(x, fy, z)
             if b is not None and b.name == PARAPET:
                 w.remove(x, fy, z)
-        mid = K.bridge(w, start, land, fy, fy, BRIDGE_W, PAVE, PARAPET, arch=BRIDGE_ARCH, under=TRIM)
+        mid, arch = K.bridge(w, start, land, fy, fy, BRIDGE_W, PAVE, PARAPET, arch=BRIDGE_ARCH, under=TRIM,
+                             slab=DECK_SLAB)
         a['bridges'].append((name, fy, mid))
         L_ = math.dist(start, land)
         free = []
@@ -540,7 +684,7 @@ def build_city(M, t):
             s = k / L_
             x = int(round(start[0] + (land[0] - start[0]) * s))
             z = int(round(start[1] + (land[1] - start[1]) * s))
-            deck = int(round(fy + BRIDGE_ARCH * 4 * s * (1 - s))) - 2
+            deck = math.floor(K.bridge_surface(fy, fy, arch, s)) - 2
             floor = next((yy for yy in range(deck - 1, deck - PILLAR_REACH, -1) if w.get(x, yy, z)), None)
             if floor is None:
                 free.append(s)
@@ -552,7 +696,7 @@ def build_city(M, t):
             th = P.heading((p['x'], p['z']), land)
             s_b = free[len(free) // 2]
             bx, bz = start[0] + (land[0] - start[0]) * s_b, start[1] + (land[1] - start[1]) * s_b
-            yb = fy + BRIDGE_ARCH * 4 * s_b * (1 - s_b) - 3
+            yb = K.bridge_surface(fy, fy, arch, s_b) - 3
             y0 = spec['waist_y'] - 4
             r_at = ta['rad'](y0, th) - 1
             P.brace(w, (p['x'] + 0.5 + r_at * math.cos(th), y0, p['z'] + 0.5 + r_at * math.sin(th)),
@@ -694,9 +838,9 @@ def needle_views(t, full, city_w, a, towers):
               L(f'Top landing on the lowest ring\'s floor, y {a["fy"] - 1}', (sx - 0.5, a['fy'], sz + 2.5),
                 side='right'),
               L(f'Ladder shaft, y {st["door_y"]} to {a["fy"] - 1}, on a quartz brick column', st['ladder']),
-              L(f'Spiral stair, 2 wide, {st["H"]} steps ({st["turns"]:.1f} turns)',
+              L(f'Spiral ramp of slabs, 2 wide, half a block up at a time ({st["turns"]:.1f} turns)',
                 min(((x - 0.5, y + 0.5, z + 0.5) for (x, y, z), b in sec.blocks.items()
-                     if b.name == STAIR and x == sx - 1 and abs(y - (st['door_y'] + a['fy']) // 2) < 10),
+                     if b.name == RAMP and x == sx - 1 and abs(y - (st['door_y'] + a['fy']) // 2) < 10),
                     key=lambda p: abs(p[1] - (st['door_y'] + a['fy']) // 2)), side='right'),
               L(f'Lined stairwell, {int(2 * WELL_R + 2)} across', (sx - 0.5, (st['door_y'] + a['fy']) // 2 + 9,
                                                                  sz + WELL_R + 1)),
@@ -755,10 +899,10 @@ def needle_views(t, full, city_w, a, towers):
     for name, n in needles:
         sw = n['stairs']
         labels.append(L(f'{name} stairwell: foot door y {sw["door_y"]}, crown door y {n["fy"]}, '
-                        f'{sw["H"]} steps', (n['cx'] + 0.5, n['fy'] + 3.5, n['cz'] + 0.5), side=sides[name]))
+                        f'{sw["turns"]:.0f} turns', (n['cx'] + 0.5, n['fy'] + 3.5, n['cz'] + 0.5), side=sides[name]))
     labels += [L('Ladder on the central column', (sx - 0.5, (st['door_y'] + a['fy']) // 2 + 0.5, sz + 0.5),
                  side='left'),
-               L('Spiral stair round it', (sx + 0.5 + 2 * math.cos(math.radians(45)),
+               L('Spiral ramp round it', (sx + 0.5 + 2 * math.cos(math.radians(45)),
                                            (st['door_y'] + a['fy']) // 2 - 6.5, sz + 0.5 + 2 * math.sin(math.radians(45))),
                  side='left')]
     wst = towers['West shoulder'][2]['stairs']
