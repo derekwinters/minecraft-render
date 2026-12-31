@@ -40,13 +40,18 @@ lounge in the west crown's halls, lothras_chapel.py the chapel in the hall under
 keeps 2-wide walks and is lit to level 8 or more with themed lights (tests/test_lothras_interiors.py);
 interiors_render.py draws them.
 
+Green space (USER: "I'd like to add green space to lothras. The lawn area up there looks cool I'd like more space like
+that but not everywhere"): four lawns in the cherry garden's look, grass and cherry trees with the light paving kept as
+walks through and round them, in a chosen few places: the east and south crowns' rings and two open stretches of the
+central lowest ring (GREENS, greens()). out/lothras_greens_plan.png shows them from above.
+
 Massing level (ESTIMATE throughout). The materials are the Highneedle style's roles in its
 palette (Nightstone Moon, USER: scenes/highneedle/roles.py): the city takes its blocks from
 roles.palette(), so a change of the style's palette recolours the city in one edit. The
 needle's rock below the waist, the mountain, the terrain and the clouds stay natural. y is world Y; the mountain is mountain/mountain.py unchanged (summit
 y 164; peaks y 127, 116, 101).
 
-Writes out/lothras_{iso,iso_back,front,close,section_needle,cutaway_needles}.png.
+Writes out/lothras_{iso,iso_back,front,close,greens_plan,section_needle,cutaway_needles}.png.
 """
 import math
 import os
@@ -179,6 +184,37 @@ CORRIDOR_LAMP_EVERY = 4  # a lamp in the foot corridor's ceiling every 4 blocks
 HALL_LAMP_EVERY = 5      # a lamp in the hall floor every 5 blocks each way (block light 10 or more between them)
 MIN_LIGHT = 8            # the least block light on any enclosed walk (no hostile mobs spawn at 8 or more)
 ARMORY_NEEDLE = 'West shoulder'   # the armory fills this crown's hall (its interiors light it: no floor lamps)
+
+# ------------------------------------------------------------------ lawns (ESTIMATES): green spaces in a few chosen places
+# USER: "I'd like to add green space to lothras. The lawn area up there looks cool I'd like more space like that but not
+# everywhere." The lawn up there is the cherry garden (y 255): grass with a sparse grove of cherry trees. Four more lawns
+# in its look, a chosen few on open paving (greens()): grass_block floor, cherry trees at the garden's density, and the
+# light paving kept as paths through and round them. Every lawn is open to the sky and leaves paved: the walk 2 wide
+# inside the parapet (PROMENADE), a walk GREEN_WALL_WALK wide along the terrace wall of the tier above, GREEN_BUILDING_GAP
+# round every building (its door included), every flight, landing, gateway and bridge corridor (the needle's blocked
+# cells), the floor where a crown joins a central ring, and radial paths GREEN_PATH_W wide across the grass.
+# Each lawn: name, needle, tier index, where on the ring (angle in degrees, 0 = +x, 90 = +z, None: all round), half its
+# arc in degrees, the angles of its radial paths (none on the narrow central stretches, which have walks either side),
+# its label side. Spots chosen on the floors left open (ESTIMATE): the east and south crowns' rings, which hold no houses,
+# and two open stretches of the central lowest ring, on its west side and at its front, both seen from the front-left.
+GREENS = [
+    dict(name='West lawn', needle='central', tier=0, angle=156, span=12, paths=(), side='right'),
+    dict(name='Front lawn', needle='central', tier=0, angle=232, span=13, paths=(), side='left'),
+    dict(name='East crown lawn', needle='East subpeak', tier=0, angle=None, span=None, paths=(0, 90, 180),
+         side='left'),
+    dict(name='South crown lawn', needle='South shoulder', tier=0, angle=None, span=None, paths=(45, 135, 225, 315),
+         side='right'),
+]
+GREENS_SEEN = ('West lawn', 'Front lawn', 'South crown lawn')  # labelled on the front-left views; the rest on the back
+GREEN_WALL_WALK = 2      # a paved walk this wide kept along the terrace wall of the tier above
+GREEN_BUILDING_GAP = 2   # paving kept this far round every building
+GREEN_PATH_W = 3         # each radial path across a lawn
+GREEN_MIN_PATCH = 8      # grass patches smaller than this stay paved (no specks)
+GREEN_CELLS_PER_TREE = 33   # a cherry tree to this many cells of grass, as in the cherry garden (980 cells, 30 trees: counted)
+GREEN_MIN_TREES = 2      # and at least this many on every lawn (the small central ones: 2)
+GREEN_TREE_H = (4, 6)    # trunk heights, as the garden's (K.grove)
+GREEN_TREE_ROOM = 2      # a tree stands only where its crown (this far round its log) is free of all but cherry leaves
+GREEN_TREE_GAP = 3       # and at least this far from another tree's log (the garden's grove spacing)
 
 # ------------------------------------------------------------------ materials: the style's roles
 # Every block below comes from the Highneedle palette (roles.DEFAULT, Nightstone Moon), so the city
@@ -375,6 +411,8 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
             # with pews either side of a 2-wide aisle (first: 4 x 4 chapels round the garden, 2 x 2 inside)
             K.grove(w, garden - tk, fy, seed + 70, density=0.08, log=GROVE_LOG, leaves=GROVE_LEAVES)
             a['garden'] = K.front_point(w, lambda x, y, z, fy=fy, g=garden: y == fy + 3 and (x, z) in g)
+            a['garden_cells'] = garden
+            a['garden_trees'] = sum(1 for x, z in garden if (b := w.get(x, fy, z)) is not None and b.name == GROVE_LOG)
         elif kind == 'turrets':
             nt = 8 if r >= 16 else 6
             for k in range(nt):
@@ -435,6 +473,7 @@ def needle_city(w, t, cx, cz, from_y, radii, top_y, waist_y, tiers, keep, hang, 
                     on_rim(w, K.rect(hx, hz, hx + 2, hz + 2), {(hx + 1, hz + 1)}, K.disc(cx, cz, r), fy)
                     building(a, 'small house', fy, box=(hx, hz, hx + 2, hz + 2), h=4)
         a[f'tier{i}'] = K.front_point(w, lambda x, y, z, fy=fy, r=r: y == fy and math.hypot(x - cx, z - cz) <= r + 0.6)
+    a['blocked'] = blocked                              # the flights, gateways and bridge corridors: kept paved by greens()
     return a
 
 
@@ -803,6 +842,82 @@ def doors(w, needles):
                 break
 
 
+def greens(w, needles):
+    """The lawns (GREENS), in the cherry garden's look: grass laid over the open paving of a few chosen floors and a
+    sparse grove of cherry trees on it, the paving kept as paths (see the GREENS notes). Runs after doors(), so the
+    paving round every building and door is known. Records each lawn in its needle's anchors as n['greens']: name, fy,
+    cells, trees, and label points for the front-left (front) and back-right (back) views."""
+    by_name = {n['name']: n for n in needles}
+    tree_blocks = (GROVE_LOG, GROVE_LEAVES)
+    for k, g in enumerate(GREENS):
+        n = by_name[g['needle']]
+        cx, cz, tiers = n['cx'], n['cz'], n['tiers']
+        fy, r, _ = tiers[g['tier']]
+        nr = tiers[g['tier'] + 1][1] if g['tier'] + 1 < len(tiers) else -1
+        keep = set(n['blocked'])                         # paving kept: flights, gateways, bridge corridors
+        for m in needles:                                # round every building on this floor, any needle's
+            for b in m['buildings']:
+                if b['fy'] != fy:
+                    continue
+                cells = K.rect(*b['box']) if b['box'] else K.disc(*b['round'])
+                gp = GREEN_BUILDING_GAP
+                for x, z in cells:
+                    keep |= K.rect(x - gp, z - gp, x + gp, z + gp)
+            if m is not n:                               # where another needle's floor meets this one (a district)
+                for mfy, mr, _ in m['tiers']:
+                    if mfy == fy:
+                        keep |= K.disc(m['cx'], m['cz'], mr + 1)
+        for th in g['paths']:                            # radial paths across the lawn
+            u, v = math.cos(math.radians(th)), math.sin(math.radians(th))
+            for x, z in K.disc(cx, cz, r):
+                along, across = (x - cx) * u + (z - cz) * v, abs(-(x - cx) * v + (z - cz) * u)
+                if along > 0 and across <= GREEN_PATH_W / 2:
+                    keep.add((x, z))
+        top = K.WORLD_TOP_Y
+        lawn = set()
+        for (x, z), e in K.edge_distance(K.disc(cx, cz, r)).items():
+            if e <= 1 + PROMENADE or (x, z) in keep or math.hypot(x - cx, z - cz) <= nr + GREEN_WALL_WALK + 0.5:
+                continue
+            if g['angle'] is not None:
+                off = (math.degrees(math.atan2(z - cz, x - cx)) - g['angle'] + 180) % 360 - 180
+                if abs(off) > g['span']:
+                    continue
+            b = w.get(x, fy - 1, z)
+            if b is None or b.name not in (PAVE, PAVE_ALT):
+                continue
+            if any((o := w.get(x, y, z)) is not None and o.name not in tree_blocks for y in range(fy, top + 1)):
+                continue                                 # open to the sky: no grass under a building, deck or floor
+            lawn.add((x, z))
+        lawn = set().union(*([()] + [p for p in K.components(lawn) if len(p) >= GREEN_MIN_PATCH]))
+        for x, z in lawn:
+            w.put(x, fy - 1, z, 'grass_block')
+        # cherry trees: those already standing on it count, then more up to the garden's share
+        trees = sorted(c for c in lawn if (b := w.get(c[0], fy, c[1])) is not None and b.name == GROVE_LOG)
+        room = GREEN_TREE_ROOM
+        want = max(GREEN_MIN_TREES, round(len(lawn) / GREEN_CELLS_PER_TREE))
+        for x, z in sorted(lawn, key=lambda c: K.rnd(900 + k, *c)):
+            if len(trees) >= want:
+                break
+            if not all((x + i, z + j) in lawn for i, j in K.N4) or w.get(x, fy, z) is not None \
+                    or w.get(x, fy + 1, z) is not None:
+                continue                                 # a log has grass round it, off the paths
+            if any(abs(x - tx) <= GREEN_TREE_GAP and abs(z - tz) <= GREEN_TREE_GAP for tx, tz in trees):
+                continue                                 # apart from the other trees, as in K.grove
+            if any((o := w.get(x + i, y, z + j)) is not None and o.name != GROVE_LEAVES for i in range(-room, room + 1)
+                   for j in range(-room, room + 1) for y in range(fy + 2, fy + 8)):
+                continue                                 # its crown clear of buildings, decks and bridges
+            K.tree(w, x, fy, z, GREEN_TREE_H[0] + int(K.rnd(900 + k, z, x) * (GREEN_TREE_H[1] - GREEN_TREE_H[0] + 1)),
+                   GROVE_LOG, GROVE_LEAVES)
+            trees.append((x, z))
+        assert lawn, f'{g["name"]}: no open paving to lay it on'
+        xs, zs = [x for x, _ in lawn], [z for _, z in lawn]
+        mx, mz = sum(xs) / len(xs), sum(zs) / len(zs)     # label points: the grass nearest its middle, toward each view
+        fx, fz = min(lawn, key=lambda c: math.hypot(c[0] - mx, c[1] - mz) + 0.3 * ((c[0] - mx) + (c[1] - mz)))
+        bx, bz = min(lawn, key=lambda c: math.hypot(c[0] - mx, c[1] - mz) - 0.3 * ((c[0] - mx) + (c[1] - mz)))
+        n.setdefault('greens', []).append(dict(name=g['name'], fy=fy, cells=lawn, trees=trees, side=g['side'],
+                                               front=(fx + 0.5, fy, fz + 0.5), back=(bx + 0.5, fy, bz + 0.5)))
+
+
 def build_city(M, t):
     w = World()
     sx, sy, sz = K.summit_point(t)
@@ -914,6 +1029,7 @@ def build_city(M, t):
     armory.prepare(w, towers[ARMORY_NEEDLE][2])      # the lounge's door is found with the others
     chapel.prepare(w, a)                             # and the chapel's
     doors(w, needles)
+    greens(w, needles)                               # the lawns, round the doors (USER: "more space like that")
     # the interiors (USER: "I want to add interiors to all the buildings"): the Arcanum in the hall under the
     # cherry garden, the armory in the west crown's hall, and every other building furnished and lit
     a['interiors'] = I.furnish_city(w, needles, extra=[
@@ -977,6 +1093,10 @@ def main():
     ]
     for name, (p, spec, ta) in towers.items():
         iso_labels.append(L(tower_text(name)[0], ta['spire'], side=side[name]))
+    lawns = [g for n in [a] + [ta for p, spec, ta in towers.values()] for g in n.get('greens', [])]
+    seen_lawns = [g for g in lawns if g['name'] in GREENS_SEEN]
+    for g in seen_lawns:                             # the lawns the front-left views show (the south crown's: the back view)
+        iso_labels.append(L(f'{g["name"]}: grass and cherry trees, y {g["fy"]}', g['front'], side=g['side']))
     west_bridge = next(m for n, fy, m in a['bridges'] if n == 'West shoulder' and fy == 255)
     iso_labels.append(L('Arched bridges at the tier levels, on arcades over the terraces', west_bridge,
                         side='right'))
@@ -998,12 +1118,14 @@ def main():
         L('Ring of turrets', a['turrets'], side='left'),
         L('Cherry garden; the chapel opens off it', a['garden'], side='left'),
         L('Market tier: shops and turrets', a['market'], side='left'),
-        L('Cyan glass arcades in quartz brick terrace walls', a['tier1']),
+        L('Cyan glass arcades in quartz brick terrace walls', a['tier1'], side='left'),
         L('Lowest ring: quartz dwellings, warped roofs', a['houses']),
     ]
     for name, (p, spec, ta) in towers.items():
         close_labels.append(L(f'{name} needle crown', ta['spire'], side=side[name]))
     close_labels.append(L('Bridge arcade over the lower terraces', west_bridge, side='right'))
+    for g in seen_lawns:
+        close_labels.append(L(f'{g["name"]}, like the cherry garden', g['front'], side=g['side']))
     seen = [b for b in a['buildings'] if b['kind'] == 'house' and b['door'] and b['facing'] in ('-x', '-z')]
     if seen:                                         # the door nearest the front-left camera
         b = min(seen, key=lambda b: b['door'][0] + b['door'][2])
@@ -1028,12 +1150,40 @@ def main():
                              side='right' if name == 'East subpeak' else 'left'))
     back_labels.append(L(f'Lowest ring, y {fys[0]}', back_point(city_w, lambda x, y, z: y == fys[0] - 1
                                                                   and math.hypot(x - sx, z - sz) < TIERS[0][1] + 1)))
+    for g in lawns:
+        if g['name'] not in GREENS_SEEN:             # hidden behind the city from the front-left
+            back_labels.append(L(f'{g["name"]}: grass and cherry trees, y {g["fy"]}', g['back'], side='right'))
     render(sky, iso('back-right'), f'out/{SLUG}_iso_back.png',
            title=f'{NAME}, from the back-right',
            note='The south shoulder needle and its bridge, hidden behind the city from the front.',
            labels=back_labels, min_long_side=2800, refine=True)
     print(f'back view in {time.time() - t0:.1f} s')
+    greens_plan(full, a, lawns)
     needle_views(t, full, city_w, a, towers)
+
+
+GREENS_PLAN_FROM = TIERS[0][0] - 3   # the green spaces plan shows the city from just under its lowest floor up
+
+
+def greens_plan(full, a, lawns):
+    """The green spaces from above: the cherry garden and the lawns (GREENS), each labelled with its size."""
+    from blockrender import render, ortho
+    sx, sz = a['cx'], a['cz']
+    fy, r, _ = TIERS[2]
+    gx, gz = min((c for c in a['garden_cells']), key=lambda c: (c[1], -c[0]))     # the garden's front edge
+    labels = [L(f'Cherry garden, y {fy}, the model: {len(a["garden_cells"])} grass, {a["garden_trees"]} trees',
+                (gx + 0.5, fy, gz + 0.5), side='left')]
+    for g in lawns:
+        xs, zs = [x for x, _ in g['cells']], [z for _, z in g['cells']]
+        cx, cz = (min(xs) + max(xs)) // 2, (min(zs) + max(zs)) // 2
+        px, pz = min(g['cells'], key=lambda c: math.hypot(c[0] - cx, c[1] - cz))
+        labels.append(L(f'{g["name"]}, y {g["fy"]}: {len(g["cells"])} grass, {len(g["trees"])} trees',
+                        (px + 0.5, g['fy'], pz + 0.5), side='left' if px > sx else 'right'))   # +x is drawn left
+    render(full, ortho('top'), f'out/{SLUG}_greens_plan.png', clip={'y': (GREENS_PLAN_FROM, None)},
+           title=f'{NAME}, green spaces from above',
+           note='The cherry garden and the four lawns made in its look: grass, cherry trees, and the light paving '
+                'kept as walks through and round them. Counts in blocks of grass and cherry trees. Front at the bottom.',
+           labels=labels, min_long_side=3600)
 
 
 CUT_BELOW = 4            # the cutaway starts this far below the lowest foot door

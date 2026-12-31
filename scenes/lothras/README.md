@@ -33,7 +33,7 @@ The city's folder holds:
 
 A banded rock needle carries a corbelled cone of polished blackstone bricks.
 On it stand quartz brick terraces banded in blackstone, with cyan glass arcades, quartz houses with
-warped roofs, a cherry garden, turrets, and a keep under a warped
+warped roofs, a cherry garden and four lawns in its look, turrets, and a keep under a warped
 spire. The same design repeats,
 smaller, on the mountain's three lesser peaks. One builder (`needle_city` in
 `lothras.py`) makes the central city and the peak needles.
@@ -178,6 +178,32 @@ jumping, on a path at least 2 blocks wide:
   each climbs straight to a landing. The spiral ramps have no corners: every
   slab of every turn is passed 2 wide.
 
+### Lawns
+
+The user: "I'd like to add green space to lothras. The lawn area up there looks cool I'd like more space like that
+but not everywhere." The lawn up there is the cherry garden (y 255): grass with a sparse grove of cherry trees
+(984 blocks of grass, 30 trees). Four more lawns are made in its look, in a chosen few places on paving left open
+(`GREENS` and `greens()` in `lothras.py`; every size an ESTIMATE):
+
+| Lawn | Where | Size |
+|---|---|---|
+| East crown lawn | the east subpeak crown's ring (y 230), which holds no houses, round its keep terrace | 107 blocks of grass, 3 cherry trees, 3 radial paths |
+| South crown lawn | the south shoulder crown's ring (y 230), round its keep terrace | 239 blocks of grass, 7 cherry trees, 4 radial paths |
+| West lawn | an open stretch of the central lowest ring (y 230) on its west side, about 10 x 13 | 64 blocks of grass, 2 cherry trees |
+| Front lawn | an open stretch of the lowest ring at its front-left, about 10 x 14 | 76 blocks of grass, 2 cherry trees |
+
+- **Look:** grass blocks over the light paving, and cherry trees (4 to 6 high) at the garden's share, one to about
+  33 blocks of grass, at least 2 on a lawn; trees already standing there count.
+- **Paths kept:** the 2-wide walk inside every parapet, a 2-wide walk along the terrace wall above, 2 blocks of
+  paving round every building and its door, every flight, landing, gateway and bridge corridor, the floor where a
+  crown joins a central ring, and radial paths 3 wide across the crown lawns stay paved. Grass goes only where the
+  sky is open (none under the west crown's overhang) and patches under 8 blocks stay paved.
+- **Not everywhere:** together the lawns cover under a tenth of the city's floors; the market tier, the turret
+  ring, the keeps and the west crown keep their paving.
+- **Check:** `tests/test_lothras_walkable.py` checks that each lawn has grass and trees, keeps door steps, flights,
+  gateways and bridges paved, and that the lawns stay under a tenth of the floors; the walk, door and light checks
+  run on the city with its lawns. `out/lothras_greens_plan.png` shows them from above.
+
 ### Doors and light
 
 The user, in game: "none of the buildings have doors yet", and of a pitch-dark
@@ -245,7 +271,7 @@ the cut rock with dark deepslate. Stairwells and tunnels remove the
 mountain's blocks through `city.carve` (citykit's `carve`).
 
 `lothras.py` writes
-`out/lothras_{iso,iso_back,front,close,section_needle,cutaway_needles}.png`.
+`out/lothras_{iso,iso_back,front,close,greens_plan,section_needle,cutaway_needles}.png`.
 The mountain scene writes `out/lothras_site_{iso,iso_back,front,plan,headroom}.png`.
 
 ## City builders (`citykit.py`, `peaktowers.py`)
@@ -255,7 +281,7 @@ These are city code, not library code.
 - **`citykit.py`:**
   - The site: `load_mountain()`, which builds the Terrain from
     `mountain/mountain.py`'s own `spec()`.
-  - Footprints: `disc`, `perimeter`, `edge_distance`, `rect`.
+  - Footprints: `disc`, `perimeter`, `edge_distance`, `rect`, `components` (4-connected patches).
   - Buildings: `house` with a `hip_roof`, `tower`, `cylinder`, `cone`,
     `grove`, `place_lots`.
   - Lines: `bridge` (walkable decks: `bridge_arch`, `bridge_surface`), `leg`, `thick_line`.

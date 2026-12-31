@@ -12,7 +12,9 @@ Doors (USER: "none of the buildings have doors yet"): every building has a door 
 floor inside with 2 blocks of headroom. Light (USER: "the staircase towers need lighting"): every place a
 player stands in a stairwell, a foot corridor, a stair house or the hall round it has block light
 city.MIN_LIGHT or more (blockrender.light). Corners (USER: "corners like this aren't navigable"): no flight
-of stairs turns without a landing, and every turn of every spiral ramp is passed 2 wide.
+of stairs turns without a landing, and every turn of every spiral ramp is passed 2 wide. Lawns (USER: "more space like
+that but not everywhere"): each lawn has grass and cherry trees, keeps door steps, flights, gateways and bridge corridors
+paved, and all of them together cover under a tenth of the city's floors.
 """
 import importlib
 import os
@@ -135,6 +137,30 @@ class LothrasWalkableTest(unittest.TestCase):
                 lit = block_light(self.full, box=(lo, hi))
                 dark = sorted((lit.get(c, 0), c) for c in cells if lit.get(c, 0) < self.city.MIN_LIGHT)
                 self.assertEqual(dark[:5], [], f'{len(dark)} dark places to stand (light, cell)')
+
+    # ---- lawns (USER: "more space like that [the cherry garden] but not everywhere")
+    def test_lawns_are_a_chosen_few_and_keep_the_walks_paved(self):
+        lawns = [g for _, n in self.needles for g in n.get('greens', [])]
+        self.assertEqual(sorted(g['name'] for g in lawns), sorted(g['name'] for g in self.city.GREENS))
+        doors = {(b['outside'][0], b['outside'][2]) for _, n in self.needles for b in n['buildings'] if b['door']}
+        floors = 0
+        for _, n in self.needles:
+            for fy, r, _ in n['tiers']:
+                floors += len(self.K.disc(n['cx'], n['cz'], r))
+        grass = 0
+        for g in lawns:
+            with self.subTest(lawn=g['name']):
+                self.assertGreaterEqual(len(g['cells']), 30, 'too small to read as a lawn')
+                self.assertGreaterEqual(len(g['trees']), self.city.GREEN_MIN_TREES, 'no cherry grove on it')
+                self.assertEqual(doors & g['cells'], set(), "grass on a door's step")
+                self.assertEqual(g['cells'] & self.towers_blocked(g), set(), 'grass on a flight, gateway or bridge')
+                for x, z in g['cells']:
+                    self.assertEqual(self.w.get(x, g['fy'] - 1, z).name, 'grass_block')
+                grass += len(g['cells'])
+        self.assertLess(grass, 0.1 * floors, 'lawns everywhere: the user asked for a few')
+
+    def towers_blocked(self, g):
+        return next(n for name, n in self.needles if g in n.get('greens', []))['blocked']
 
     # ---- corners
     def test_flights_turn_only_on_landings(self):
