@@ -166,7 +166,7 @@ logging ward 2 proposal had. The design is drawn with that wall on its left and 
 east-west into the world (X = 2639 - design x, Z = -224 + design z); its renders draw the
 design frame mirrored (`castlekit/handed.py`), so they show the ward as built: the plans
 read as the in-game top view, north at the bottom and east on the left. Layout v5 (USER, as built):
-a dye garden of 2 x 8 strips across the front (north) row; a middle row with the greymantle
+a dye garden of 2 x 8 strips across the front (north) row (one per plant dye, 10 from beetroot to cocoa, small flowers in a checkerboard, then 4 spare); a middle row with the greymantle
 **Kiln house** (furnaces for glass, terracotta, glazed terracotta and green dye over one
 standard vault) beside ward 1's wall, the style's **apiary** in the middle (USER) and the **Dyehouse**
 (one plot, 10 x 12: dye room, textile room, a loft of carpets, beds and banners, over two
@@ -181,7 +181,7 @@ and the corner towers above ground (USER rule); the pen fences touch the curtain
 The shared wall is drawn plain (it is to come down) and is left out of the files with ward
 1's two corner towers. The realm is Bedrock, so the useful outputs are the 3D viewer, the
 plan and the placement note's world coordinates; the whole-ward `.litematic` and `.nbt`
-tiles (`ward_dye/export_ward_dye.py`, at the world site, 53 x 25 x 74, 17,121 blocks) are for
+tiles (`ward_dye/export_ward_dye.py`, at the world site, 53 x 25 x 74, 17,115 blocks) are for
 Java tools only. Details, sources and the open points are in `ward_dye/README.md`.
 
 ## Standard chunk vault

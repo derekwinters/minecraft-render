@@ -8,7 +8,7 @@ g-1: no block of a vault lands on a curtain or tower block, and the outer hall r
 are sealed with a 1-thick wall; the Dyehouse's two vaults joined by their hall under the lane);
 the 16 pens as built (two rows the full width, fences on the side and back curtains, the back
 corner pens cut round the towers), one per colour in the colour order, with a shared airlock
-for every two pens; the 14 garden strips; the whole-ward export at its site west of ward 1
+for every two pens; the 14 garden strips (one per plant dye, then 4 spare); the whole-ward export at its site west of ward 1
 (mirrored east-west, ward 1's wall left out and kept as structure_void in the .nbt).
 
     python -m unittest scenes/jarngard/ward_dye/test_ward_dye.py
@@ -182,10 +182,60 @@ class TestWardDye(unittest.TestCase):
     def test_garden(self):
         strips = RES['info']['strips']
         self.assertEqual(len(strips), 14)
-        self.assertEqual(sum(s['colour'] is not None for s in strips), 7)
+        # USER: one strip per plant dye, in this order, then 4 spare (farmland)
+        self.assertEqual([s['colour'] for s in strips[:10]],
+                         ['red', 'orange', 'yellow', 'pink', 'magenta', 'light blue', 'blue', 'white', 'green', 'brown'])
+        self.assertEqual(len({s['colour'] for s in strips if s['colour']}), 10)
+        self.assertTrue(all(s['colour'] is None for s in strips[10:]))
         for s in strips:
             self.assertEqual((s['x'][1] - s['x'][0] + 1, s['z'][1] - s['z'][0] + 1), (K.STRIP_W, K.STRIP_L))
             self.assertTrue(K.GARDEN[0] <= s['x'][0] and s['x'][1] <= K.GARDEN[1])
+        w, g = RES['world'], RES['g']
+        gx0, gx1, gz0, gz1 = K.GARDEN
+        names = {b.name for (x, y, z), b in w.blocks.items() if gx0 <= x <= gx1 and gz0 <= z <= gz1}
+        self.assertNotIn('rose_bush', names)        # USER: beetroot for red (food too), no rose bush
+        self.assertEqual(K.DYE_PLANTS[0][2], 'beetroots')
+
+        def cells_of(s):
+            return [(x, z) for x in range(s['x'][0], s['x'][1] + 1) for z in range(s['z'][0], s['z'][1] + 1)]
+        for s, (_, _, plant) in zip(strips, K.DYE_PLANTS):
+            cells = cells_of(s)
+            if plant in K.SMALL_FLOWERS:            # a checkerboard on grass: half the cells open grass
+                flowers = [(x, z) for x, z in cells if w.get(x, g, z) is not None]
+                self.assertTrue(all(w.get(x, g - 1, z).name == 'grass_block' for x, z in cells))
+                self.assertTrue(all(w.get(x, g, z).name == plant for x, z in flowers))
+                self.assertEqual(len(flowers), len(cells) // 2, plant)
+                for x, z in flowers:                # every flower has open grass beside it
+                    self.assertTrue(any((x + dx, z + dz) in cells and w.get(x + dx, g, z + dz) is None
+                                        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))), (x, z))
+            elif plant == 'beetroots':              # beetroot on hydrated farmland, as the old strip
+                self.assertTrue(all(w.get(x, g - 1, z).name in ('farmland', 'water') for x, z in cells))
+                self.assertEqual(sum(w.get(x, g - 1, z).name == 'water' for x, z in cells), 1)
+                self.assertTrue(all(w.get(x, g, z).name == 'beetroots'
+                                    for x, z in cells if w.get(x, g - 1, z).name == 'farmland'))
+            else:
+                self.assertTrue(any(w.get(x, y, z) is not None and w.get(x, y, z).name == plant
+                                    for x, z in cells for y in (g, g + 1)), plant)
+        # no grass touches another strip's grass (8 neighbours), so bone meal cannot spread a
+        # flower into the next strip; every strip is ringed by dirt path
+        owner = {c: k for k, s in enumerate(strips) for c in cells_of(s)}
+        for (x, z), k in owner.items():
+            if w.get(x, g - 1, z).name != 'grass_block':
+                continue
+            for dx in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    n = (x + dx, z + dz)
+                    b = w.get(n[0], g - 1, n[1])
+                    if b is not None and b.name == 'grass_block':
+                        self.assertEqual(owner.get(n), k, ((x, z), n))
+        for z in K.GARDEN_WALK_Z:
+            self.assertTrue(all(w.get(x, g - 1, z).name == 'dirt_path' for x in range(gx0, gx1 + 1)), z)
+        for s in strips[10:]:                        # spare strips: farmland, watered, nothing planted
+            self.assertTrue(all(w.get(x, g - 1, z).name in ('farmland', 'water')
+                                for x in range(s['x'][0], s['x'][1] + 1) for z in range(s['z'][0], s['z'][1] + 1)))
+        cx0, cx1, cz = K.COMPOSTERS                 # the composters stand behind the spares
+        self.assertGreaterEqual(cx0, strips[10]['x'][0])
+        self.assertTrue(all(w.get(x, g, cz).name == 'composter' for x in range(cx0, cx1 + 1)))
 
     def test_whole_ward_export(self):
         """The files at the site west of ward 1 (USER): mirrored east-west, X = 2639 - x,
