@@ -82,8 +82,9 @@ them on load. Pass `data_version=` or `--data-version` to change it.
 
 `<name>_viewer.html` is one self-contained file that needs no network:
 orbit, zoom and pan; a layer slider with "this layer only"; block type and
-world X/Y/Z on hover; a compass and chunk lines; and a material list per
-layer and for the whole build.
+world X/Y/Z on hover; a compass and chunk lines; a material list per
+layer and for the whole build; and a Flip toggle that shows the build
+mirrored east-west (below).
 
 The viewer also draws what the stills show but no vanilla block can hold:
 entities (armour stands, item frames, animals, villagers, copper golems) and
@@ -114,6 +115,25 @@ When a build has any such items, a "Show hand-placed items (entities,
 decor)" checkbox sits under "this layer only", checked by default.
 Unchecking it hides them from the view and from hover and click picking;
 the "Place by hand" list stays, greyed out.
+
+A "Flip (mirror east–west)" button under the camera buttons (key: F) shows
+the build mirrored left to right, to build it flipped. It mirrors across the
+middle of the box along world X, east <-> west (x -> size X - 1 - x, so the
+box and paste corner stay the same); X is the axis that runs left to right
+across the default view from the north. Everything the viewer shows follows
+the mirror image: the blocks, the layer view and material lists, the
+hand-placed items, hover and click info, and the world X/Y/Z given there.
+Block states are mirrored as Minecraft's mirror does it
+(`mirror_x_props()` in `blockrender/export.py`; the data's `mprops` per
+palette entry): facings and rail shapes east <-> west, stair corners
+(`inner_`/`outer_`), door `hinge` and chest `type` left <-> right, the east
+and west sides of walls, panes, fences and vines swapped, and `rotation`
+(0-15) r -> (16 - r) % 16; axes stay. The compass, chunk lines and the
+"From north / east / south / west" buttons stay true to the world, and the
+camera stays where it is. Flip is off when the page opens and is not saved.
+Only the viewer flips: the pictures, `.litematic`, `.nbt`, `.obj` and block
+snapshot are not mirrored (for mirrored files, export with
+`Placement(mirror_x=True)` or `--mirror-x`).
 
 Another page can show builds in the viewer without reloading it, as the
 docs site's [live Mason editor](../mason/editor.md) does: a viewer page
