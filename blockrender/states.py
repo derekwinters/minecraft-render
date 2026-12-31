@@ -47,7 +47,7 @@ ENTITIES = {'cow', 'sheep', 'pig', 'chicken', 'horse', 'black_sheep', 'bee', 'ar
                              'green', 'cyan', 'light_blue', 'blue', 'purple', 'magenta', 'pink')}
 # library decor that has no vanilla block
 NOT_VANILLA = {'log_pile', 'chopping_block', 'potion_bottles', 'sulfur_brick_stairs',
-               'lime_concrete_stairs', 'purple_concrete_stairs'}
+               'lime_concrete_stairs', 'purple_concrete_stairs', 'red_terracotta_stairs'}
 # library name -> Minecraft id where they differ
 ALIASES = {'bed': 'red_bed'}
 
