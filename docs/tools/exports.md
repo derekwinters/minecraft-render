@@ -66,12 +66,16 @@ library's properties into block states:
 - wall torches, wall banners, ladders, levers and buttons (Minecraft facing
   points away from the wall), lanterns, beds, chests and trapdoors;
 - wall, pane, iron bar and fence connections computed from the neighbours,
-  because Litematica pastes states as they are stored.
+  because Litematica pastes states as they are stored;
+- rails (`axis` x or z) as `shape` east_west or north_south.
 
-Entities (animals, armour stands, item frames) and library-only decor are
+Entities (animals, armour stands, item frames, minecarts) and library-only decor are
 left out of the `.litematic`, `.nbt`, `.obj` and block snapshot and listed in
 the placement note; `fallback='minecraft:...'` substitutes a block instead.
 The browser viewer still shows them (below), marked "place by hand".
+A minecart (`minecart`, `chest_minecart`) stands on a rail along its own
+`axis`, which the stills draw under it and the files hold in its cell; only
+the cart itself is placed by hand (`rail=False`: a cart on the bare floor).
 
 ## Data version
 
@@ -86,7 +90,7 @@ world X/Y/Z on hover; a compass and chunk lines; and a material list per
 layer and for the whole build.
 
 The viewer also draws what the stills show but no vanilla block can hold:
-entities (armour stands, item frames, animals, villagers, copper golems) and
+entities (armour stands, item frames, animals, villagers, copper golems, minecarts) and
 library-only decor (log piles, chopping blocks, potion bottles). Each is a
 few boxes following its library shape (`hand_boxes()` in
 `blockrender/export.py`, which shares part tables with
