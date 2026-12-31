@@ -3,12 +3,12 @@
 # corner turrets on stepped corbels, lit belfry slits and clusters of deepslate
 # brick spires, joined by a lower crenellated curtain wall). Plain stone walls
 # and deepslate brick roofs (USER). Its own palette (roles.py, which the Mason theme follows) and Mason theme
-# (palespire.theme): the castle, its tower, the tower hall and the workshops are written in Mason (the quarry's house too, stamped by quarry/quarry.py); it
+# (palespire.theme): the castle, its tower, the tower hall, the workshops and the homes are written in Mason (the quarry's house too, stamped by quarry/quarry.py); it
 # shares no code or docs with greymantle, and is told apart from it by shape and
 # height, not materials (README: What makes it Palespire). "palespire" is a working name.
 # Spec: docs/tools/style-manifest.md.
 title = "Palespire"
-summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle and its tower (written in Mason), the tower hall (written in Mason) and three work buildings for the town round the castle: the glassmaker, the brewery and the stonemason, shown together as a little street, and a small mining quarry with a timber crane tower and a quarry house."
+summary = "A tall, slender stone gothic style, told apart from greymantle by shape and height rather than materials: square towers about five times as tall as they are wide (11 wide, 54 tall), with corner pilasters, pointed-arch recesses, corbelled corner turrets, lit belfries and clusters of round deepslate brick spires. On main so far: the twin-tower castle and its tower (written in Mason), the tower hall (written in Mason) and three work buildings for the town round the castle: the glassmaker, the brewery and the stonemason, shown together as a little street, a small mining quarry with a timber crane tower and a quarry house, and three furnished homes (a cottage with a corbelled corner turret, a family house with twin corner towers and a tall townhouse with a round stair turret), shown side by side by the tower hall."
 order = 30
 hero = "twin-tower-castle/palespire_castle_iso.png"
 
@@ -207,3 +207,103 @@ exports = [
   "out/palespire_quarry_3d/palespire_quarry_placement.txt",
 ]
 readme = "quarry/README.md"
+
+# ------------------------------------------------------------------ the homes
+# Three homes for the town round the castle (homes/<name>.mason.yaml), one family by their stone, pilasters,
+# pointed doors and windows and deepslate brick roofs, told apart by size, shape and height: a small cottage
+# with a corbelled corner turret, a wide family house with twin corner towers and a tall narrow townhouse with
+# a round stair turret. Furnished: beds, kitchen and hearth, storage and a table, walkways kept clear, every
+# walking cell lit to 8 or more. Every size is an ESTIMATE (see homes/README.md); storeys of 4 rows and the
+# 45-degree gable follow the tower hall and the workshops (USER).
+[[module]]
+id = "cottage"
+title = "Cottage"
+summary = "The smallest home: a 9 x 9 stone house of 2 storeys (ridge y 14) with stone brick corner pilasters, a 45-degree deepslate brick gable to the street, a chimney up the left wall with the hearth at its foot, and a 3 x 3 corbelled turret hung on the front-right corner, its stepped deepslate brick spire to y 18. Downstairs a kitchen along the right wall (barrel, smoker, crafting table, water cauldron), a table of slabs with stair chairs, a food chest and the hearth; a straight stair up the back wall to one bedroom with a double bed, candle-lit night stands and a clothes chest."
+scene = ["homes/cottage.mason.yaml"]
+outputs = [
+  { glob = "out/palespire_cottage_iso.png", caption = "From the front-left: the corbelled turret over the right-hand corner, labelled" },
+  { glob = "out/palespire_cottage_rear.png", caption = "From the back-left: the chimney and the back windows" },
+  { glob = "out/palespire_cottage_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/palespire_cottage_section.png", caption = "Section through the hearth (z = 7): both floors, the stair and the ceiling under the roof" },
+  { glob = "out/palespire_cottage_plan_ground.png", caption = "Plan of the ground floor, cut at y 1: kitchen, table and hearth" },
+  { glob = "out/palespire_cottage_plan_storey2.png", caption = "Plan of storey 2, cut at y 6: the bedroom" },
+  { glob = "out/palespire_cottage_cutaway_ground.png", caption = "The ground floor cut away above y 2" },
+  { glob = "out/palespire_cottage_cutaway_storey2.png", caption = "Storey 2 cut away above y 7: the bedroom" },
+]
+hero = "palespire_cottage_iso.png"
+exports = [
+  "out/palespire_cottage_3d/palespire_cottage.litematic",
+  "out/palespire_cottage_3d/palespire_cottage*.nbt",
+  "out/palespire_cottage_3d/palespire_cottage.mcstructure",
+  "out/palespire_cottage_3d/palespire_cottage_bedrock.mcpack",
+  "out/palespire_cottage_3d/palespire_cottage_viewer.html",
+  "out/palespire_cottage_3d/palespire_cottage_placement.txt",
+]
+readme = "homes/README.md"
+
+[[module]]
+id = "family-house"
+title = "Family house"
+summary = "The widest home: a 12 x 9 stone house of 2 storeys with its eaves to the street (ridge y 14), stone brick corner pilasters, a pointed double door between pointed windows, a chimney up the left wall with the hearth at its foot and two 3 x 3 towers in the front corners, 4 storeys up through the roof to stepped deepslate brick spires at y 24. Downstairs one big room: a kitchen along the right wall (barrel, smoker, crafting table, furnace, water cauldron), a food chest, a dining table with stair chairs and the hearth; a straight stair up the back wall to a landing, a children's room with two beds, a main bedroom with a double bed and a store room of chests and barrels, behind stone partitions with doors."
+scene = ["homes/family_house.mason.yaml"]
+outputs = [
+  { glob = "out/palespire_family_house_iso.png", caption = "From the front-right: the twin corner towers, labelled" },
+  { glob = "out/palespire_family_house_rear.png", caption = "From the back-left: the chimney and the back slope" },
+  { glob = "out/palespire_family_house_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/palespire_family_house_section.png", caption = "Section through the hearth (z = 7): both floors, the bedroom doors and the stair" },
+  { glob = "out/palespire_family_house_plan_ground.png", caption = "Plan of the ground floor, cut at y 1: kitchen, dining table, hearth and the stair" },
+  { glob = "out/palespire_family_house_plan_storey2.png", caption = "Plan of storey 2, cut at y 6: children's room, main bedroom, store room and landing" },
+  { glob = "out/palespire_family_house_cutaway_ground.png", caption = "The ground floor cut away above y 2" },
+  { glob = "out/palespire_family_house_cutaway_storey2.png", caption = "Storey 2 cut away above y 6: the bedrooms, the store room and the landing" },
+]
+hero = "palespire_family_house_iso.png"
+exports = [
+  "out/palespire_family_house_3d/palespire_family_house.litematic",
+  "out/palespire_family_house_3d/palespire_family_house*.nbt",
+  "out/palespire_family_house_3d/palespire_family_house.mcstructure",
+  "out/palespire_family_house_3d/palespire_family_house_bedrock.mcpack",
+  "out/palespire_family_house_3d/palespire_family_house_viewer.html",
+  "out/palespire_family_house_3d/palespire_family_house_placement.txt",
+]
+readme = "homes/README.md"
+
+[[module]]
+id = "townhouse"
+title = "Townhouse"
+summary = "The tallest home: a narrow 8 x 11 stone house of 3 storeys with its 45-degree deepslate brick gable to the street (ridge y 18), stone brick corner pilasters, a pointed double door, tall pointed windows and a chimney up the left wall with the hearth at its foot, and on its right side a round stone stair turret 7 across, 5 storeys, its newel stair climbing to a lookout under a round deepslate brick cone spire at y 32. Kitchen and dining room on the ground floor, a parlour and study (bookshelves, lectern, armchairs) on storey 2 and the bedroom on storey 3, each floor off the turret stair."
+scene = ["homes/townhouse.mason.yaml"]
+outputs = [
+  { glob = "out/palespire_townhouse_iso.png", caption = "From the front-right: the round stair turret, labelled" },
+  { glob = "out/palespire_townhouse_rear.png", caption = "From the back-left: the chimney and the back windows" },
+  { glob = "out/palespire_townhouse_front.png", caption = "Front elevation with block rulers" },
+  { glob = "out/palespire_townhouse_section.png", caption = "Section through the turret's newel (z = 7): the stair, the three floors and the lookout" },
+  { glob = "out/palespire_townhouse_plan_ground.png", caption = "Plan of the ground floor, cut at y 1: kitchen and dining room" },
+  { glob = "out/palespire_townhouse_plan_storey2.png", caption = "Plan of storey 2: the parlour and study" },
+  { glob = "out/palespire_townhouse_plan_storey3.png", caption = "Plan of storey 3: the bedroom" },
+  { glob = "out/palespire_townhouse_plan_lookout.png", caption = "Plan of the turret's lookout" },
+  { glob = "out/palespire_townhouse_cutaway_ground.png", caption = "The ground floor cut away" },
+  { glob = "out/palespire_townhouse_cutaway_storey2.png", caption = "Storey 2 cut away: the parlour and study" },
+  { glob = "out/palespire_townhouse_cutaway_storey3.png", caption = "Storey 3 cut away: the bedroom" },
+]
+hero = "palespire_townhouse_iso.png"
+exports = [
+  "out/palespire_townhouse_3d/palespire_townhouse.litematic",
+  "out/palespire_townhouse_3d/palespire_townhouse*.nbt",
+  "out/palespire_townhouse_3d/palespire_townhouse.mcstructure",
+  "out/palespire_townhouse_3d/palespire_townhouse_bedrock.mcpack",
+  "out/palespire_townhouse_3d/palespire_townhouse_viewer.html",
+  "out/palespire_townhouse_3d/palespire_townhouse_placement.txt",
+]
+readme = "homes/README.md"
+
+[[module]]
+id = "homes-street"
+title = "Homes side by side"
+summary = "The cottage, the family house and the townhouse side by side, 4 blocks apart along a 3-wide dirt path, with the tower hall at one end for scale: one family of stone, pilasters and deepslate brick roofs, told apart by shape and height (spires at y 18, 24 and 32 beside the hall's 12)."
+scene = ["homes/homes_street.py"]
+outputs = [
+  { glob = "out/palespire_homes_street.png", caption = "The three homes and the tower hall from the front-left, labelled" },
+  { glob = "out/palespire_homes_street_front.png", caption = "The row as a front elevation with block rulers: the heights side by side" },
+]
+hero = "palespire_homes_street.png"
+readme = "homes/README.md"
