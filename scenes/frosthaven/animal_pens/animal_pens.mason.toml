@@ -1,0 +1,392 @@
+# The Frosthaven animal pens' pictures and 3D files
+# (python -m blockrender.mason build scenes/frosthaven/animal_pens/animal_pens.mason.yaml).
+# Every place below is in the site's frame: x and z the byre's plus 14 and 22, y from the footing course.
+# Scales, yaws and label sizes: view only (ESTIMATE).
+name = "frosthaven_animal_pens"
+title = "Frosthaven animal pens"
+views = ["iso_front", "iso_rear", "cutaway", "section", "plan"]
+exports = ["litematic", "nbt", "html"]
+
+[placement]
+offset = [-14, 65, -22]
+folder = "frosthaven_animal_pens_3d"
+note = """
+The Frosthaven animal pens: a pig pen (7 x 9 inside) and a sheep fold (9 x 11 inside) either side of a
+3-wide path, each entered from the path through a 3 x 3 airlock between two fence gates (the sheep's is
+the shearing stall), each with a lean-to shelter, a water trough and hay; a 9 x 7 feed byre at the
+path's head. Sizes are proposals (ESTIMATE). No site is chosen: the yard's grass row lies at Y 64, the
+byre's left gable at X 0 and its front wall at Z 0; the path runs north from the byre door to the
+entrance. Item frames (shears, a carrot) are not exported, nor the pigs and sheep: place them by hand
+(lead or tempt the animals in, or use spawn eggs)."""
+
+[cuts.iso_front]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 40
+scale = 40
+title = "from the front-left"
+note = "Pig pen 7 x 9 and sheep fold 9 x 11 inside their single spruce fences, either side of a 3-wide path; a 3 x 3 airlock between two gates off the path into each; lean-to shelters on dark oak props; a 9 x 7 feed byre at the path's head; 33 x 30 over all. All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.iso_rear]
+labels = false
+as_written = true
+camera = "iso back-right"
+yaw = 40
+scale = 40
+title = "from the back-right"
+note = "Pig pen 7 x 9 and sheep fold 9 x 11 inside their single spruce fences, either side of a 3-wide path; a 3 x 3 airlock between two gates off the path into each; lean-to shelters on dark oak props; a 9 x 7 feed byre at the path's head; 33 x 30 over all. All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.cutaway]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 35
+pitch = 45
+scale = 44
+away = [{y = [2, ""]}]
+title = "cutaway: every roof and everything from row 2 up taken off"
+note = "Pig pen 7 x 9 and sheep fold 9 x 11 inside their single spruce fences, either side of a 3-wide path; a 3 x 3 airlock between two gates off the path into each; lean-to shelters on dark oak props; a 9 x 7 feed byre at the path's head; 33 x 30 over all. All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.section]
+labels = false
+as_written = true
+camera = "ortho front"
+scale = 40
+clip = {z = [13, 19]}
+title = "section on the gates' row, looking toward the byre (the byre and the trees left out)"
+note = "Pig pen 7 x 9 and sheep fold 9 x 11 inside their single spruce fences, either side of a 3-wide path; a 3 x 3 airlock between two gates off the path into each; lean-to shelters on dark oak props; a 9 x 7 feed byre at the path's head; 33 x 30 over all. All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[cuts.plan]
+labels = false
+as_written = true
+camera = "ortho top"
+scale = 44
+clip = {y = ["", 1]}
+title = "plan cut at row 2 (entrance at the bottom)"
+note = "Pig pen 7 x 9 and sheep fold 9 x 11 inside their single spruce fences, either side of a 3-wide path; a 3 x 3 airlock between two gates off the path into each; lean-to shelters on dark oak props; a 9 x 7 feed byre at the path's head; 33 x 30 over all. All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+# ------------------------------------------------------------------ labels
+
+[[labels]]
+text = "Feed byre: hay, feed barrels, a loom"
+at = [18.5, 5, 25.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Pig pen, 7 x 9 inside, a mud wallow"
+at = [27.5, 0.1, 16.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Pig lean-to on dark oak props"
+at = [30.5, 2.5, 12]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Feeding pen: airlock between two gates"
+at = [22.5, 0.1, 12.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Feed store: composter, carrot barrels"
+at = [22.5, 1, 10.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Water trough, a block in from the fence"
+at = [26.5, 1, 10.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Path 3 wide, entrance to byre door"
+at = [18.5, 0.05, 7]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Shearing stall: airlock between two gates"
+at = [14.5, 0.1, 12.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Sheep fold, 9 x 11 inside, kept in grass"
+at = [7.5, 0.1, 12.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Sheep lean-to: plank back wall in the fence line"
+at = [3, 2.5, 10]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Woodpile along the byre's back eave"
+at = [18.5, 1, 30.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Lean-to back wall closes the fold"
+at = [1.5, 1.5, 10]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Sheep trough"
+at = [9, 1, 8.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Gate from the path into the shearing stall"
+at = [16.5, 0.5, 13.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Entrance between two lantern poles"
+at = [15.5, 3.5, 3.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Lean-to back wall closes the pig pen"
+at = [32.5, 1.5, 12]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Mud wallow"
+at = [27.5, 0.1, 16.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Feeding pen, the pigs' airlock"
+at = [22.5, 0.1, 13.5]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Hay stacked in the byre"
+at = [15.5, 1.5, 24]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Loom for the wool"
+at = [21.5, 1, 27.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Feed barrels, chest"
+at = [21, 1, 23.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Hay bedding under the lean-to"
+at = [3.5, 1, 8.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Hay bedding under the lean-to"
+at = [31.5, 1, 11]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Gate: path to shearing stall"
+at = [16.5, 0.5, 13.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Gate: shearing stall to fold"
+at = [12.5, 0.5, 13.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Gate: path to feeding pen"
+at = [20.5, 0.5, 13.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Gate: feeding pen to pig pen"
+at = [24.5, 0.5, 13.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Mud wallow"
+at = [27.5, 0.1, 16.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Troughs: water cauldrons"
+at = [9, 1, 8.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Pig lean-to: 3 rows under the back, 2 at the eave"
+at = [30.5, 1.5, 13]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Gate into the pig pen"
+at = [24.5, 0.7, 13]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Gate from the path, feeding pen"
+at = [20.5, 0.3, 13]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Gate from the path, shearing stall"
+at = [16.5, 0.3, 13]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Gate into the sheep fold"
+at = [12.5, 0.7, 13]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Sheep lean-to on dark oak props"
+at = [3.5, 1.5, 13]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Roof falling toward the path, dark oak verge"
+at = [3.5, 2.5, 13.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Pig pen, 7 x 9 inside"
+at = [28.5, 1, 13.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Mud wallow"
+at = [27.5, 1, 16.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Pig lean-to (its roof cut away), hay"
+at = [30.5, 1, 12]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Pig trough"
+at = [27, 1, 10.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Feeding pen (airlock), gates on its middle row"
+at = [22.5, 1, 13.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Feed store"
+at = [22.5, 1, 10.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Feed byre: hay, barrels, chest, loom"
+at = [19, 1, 25]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Lantern poles at the byre door"
+at = [20.5, 1, 20.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Entrance lantern poles"
+at = [21.5, 1, 3.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Path 3 wide"
+at = [18.5, 1, 7]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Shearing stall (airlock), gates on its middle row"
+at = [14.5, 1, 13.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Shearer's stump, wool barrel"
+at = [13.5, 1, 10.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Sheep fold, 9 x 11 inside"
+at = [7.5, 1, 13.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Sheep trough"
+at = [9, 1, 8.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Sheep lean-to (its roof cut away), hay"
+at = [3.5, 1, 8.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Lanterns on the corner posts"
+at = [24.5, 1.5, 8.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Lantern poles at the entrance"
+at = [21.5, 3.5, 3.5]
+side = "left"
+views = ["iso_front"]
