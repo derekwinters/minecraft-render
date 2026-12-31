@@ -208,6 +208,8 @@ exports = [
   { glob = "out/frosthaven_animal_pens_3d/frosthaven_animal_pens.nbt", caption = "Structure-block file" },
   { glob = "out/frosthaven_animal_pens_3d/frosthaven_animal_pens.mcstructure", caption = "Bedrock structure (.mcstructure)" },
   { glob = "out/frosthaven_animal_pens_3d/frosthaven_animal_pens_bedrock.mcpack", caption = "Bedrock behaviour pack: import it, then /structure load (see the placement note)" },
+  { glob = "out/frosthaven_animal_pens_3d/frosthaven_animal_pens.obj", caption = "Flat-coloured mesh for Blender and other 3D tools (.obj)" },
+  { glob = "out/frosthaven_animal_pens_3d/frosthaven_animal_pens.mtl", caption = "The mesh's materials (.mtl)" },
   { glob = "out/frosthaven_animal_pens_3d/frosthaven_animal_pens_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 readme = "animal_pens/README.md"
