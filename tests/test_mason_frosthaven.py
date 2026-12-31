@@ -131,3 +131,37 @@ class Village(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class MiningOutpost(unittest.TestCase):
+    """The mining outpost (mining_outpost/mining_outpost.mason.yaml): a ladder
+    runs the shaft's full depth from the house floor to the gallery, which
+    opens off the shaft's foot; rails run from the shaft head out of the open
+    gable."""
+
+    def setUp(self):
+        self.b = compile_file(path('mining_outpost/mining_outpost'))
+        self.at = (self.b.box.x0, self.b.box.z0)
+
+    def get(self, x, y, z):
+        return self.b.world.get(x + self.at[0], y, z + self.at[1])
+
+    def test_a_ladder_runs_down_the_shaft_to_the_gallery(self):
+        for y in range(-12, 1):
+            with self.subTest(y=y):
+                self.assertEqual(self.get(10, y, 5).name, 'ladder')
+                self.assertIsNone(self.get(11, y, 5))                 # the shaft open beside it
+                self.assertIsNotNone(self.get(10, y, 6))           # the wall behind it
+        self.assertIn(self.get(10, -13, 5).name, ('stone', 'andesite'))   # the gallery floor
+        for x in range(4, 10):
+            self.assertIsNone(self.get(x, -11, 4))                 # the gallery's open length
+
+    def test_rails_run_from_the_shaft_head_out_of_the_open_gable(self):
+        for x in range(0, 9):
+            with self.subTest(x=x):
+                self.assertIn(self.get(x, 1, 4).name, ('rail', 'minecart', 'chest_minecart'))
+        self.assertEqual(self.get(9, 1, 4).name, 'spruce_fence')    # the rail round the opening
+
+    def test_a_compact_hall_not_a_longhouse(self):
+        h = self.b.norse['halls'][0]
+        self.assertEqual(h['x1'] - h['x0'] + 1, 14)

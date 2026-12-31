@@ -57,7 +57,7 @@ from dataclasses import dataclass
 from . import nbt
 from .nbt import Int, Long, LongArray, List, COMPOUND
 from .palette import PALETTE
-from .states import Mapper, item_count, CW, ENTITIES, MC_DIR
+from .states import Mapper, item_count, CARTS, CW, ENTITIES, MC_DIR
 from .world import World, Block
 
 # Java Edition data version written into the files. 3953 = 1.21 (newer
@@ -145,7 +145,11 @@ class Model:
                 continue
             mid, props = st
             self.states[pos] = (mid, tuple(sorted(props.items())))
-            self.libname[pos] = self.world.blocks[pos].name
+            name = self.world.blocks[pos].name
+            if name in CARTS:                # a minecart: its rail in the files, the cart by hand
+                self.extras[pos] = name
+                name = 'rail'
+            self.libname[pos] = name
         if not self.states:
             raise ValueError('nothing to export: the world has no exportable blocks')
         xs, ys, zs = zip(*self.states)
@@ -473,7 +477,7 @@ def state_boxes(mid, props):
     if n == 'ladder':
         w = {'+x': '-x', '-x': '+x', '+z': '-z', '-z': '+z'}[f]
         return [_edge_box(w, 2 / 16)]
-    if n.endswith('_carpet'):
+    if n.endswith('_carpet') or n == 'rail':
         return [((0, 0, 0), (1, 1 / 16, 1))]
     if n.endswith('_bed'):
         return [((0, 0, 0), (1, 9 / 16, 1))]
@@ -531,7 +535,7 @@ def state_boxes(mid, props):
 # in place: each block's state is mirrored as Minecraft's own mirror does it.
 _MX_KEY = {'east': 'west', 'west': 'east'}
 _MX_TOKEN = {'east': 'west', 'west': 'east', 'left': 'right', 'right': 'left',
-             '+x': '-x', '-x': '+x'}
+             '+x': '-x', '-x': '+x', 'east_west': 'east_west'}   # a straight rail stays put
 
 
 def mirror_x_props(props):
@@ -587,7 +591,7 @@ def hand_boxes(b, mapper=None, pos=None):
     viewer only. Follows blockrender/shapes.py; key None = the block's own
     top / side textures. Figures may reach outside their cell, as drawn."""
     from .shapes import (ARMOR_STAND_PARTS, COPPER_GOLEM_PARTS, CHOPPING_BLOCK_PARTS,
-                         ANIMALS, _turn)
+                         MINECART_CHEST, MINECART_PARTS, ANIMALS, _turn)
     m = PALETTE.get(b.name)
     shape = b.get('shape') or (m.shape if m else 'full')
     facing = b.get('facing')
@@ -605,6 +609,12 @@ def hand_boxes(b, mapper=None, pos=None):
                 for k, lo, hi in ANIMALS.get(kind, ANIMALS['cow'])]
     if shape == 'chopping_block':
         return list(CHOPPING_BLOCK_PARTS)
+    if shape == 'minecart':
+        f = '+x' if b.get('axis', 'z') == 'x' else '+z'
+        parts = list(MINECART_PARTS)
+        if m is not None and 'chest' in m.tex:
+            parts.append((*MINECART_CHEST, 'chest'))
+        return [(*_turn(lo, hi, f), k) for lo, hi, k in parts]
     if shape == 'item_frame':
         w, th = b.get('wall', '+z'), 1 / 16
         a0, a1 = (0, 1) if b.get('item') == 'map' else (2 / 16, 14 / 16)
@@ -742,8 +752,8 @@ class _Atlas:
 
 
 # The shapes hand_boxes draws in parts, and every texture key a part may ask for.
-HAND_SHAPES = ('armor_stand', 'copper_golem', 'animal', 'chopping_block', 'item_frame', 'bottles')
-HAND_KEYS = ('all', 'stand', 'body', 'head', 'handle', 'map', 'frame', 'a', 'b', 'c', 'neck')
+HAND_SHAPES = ('armor_stand', 'copper_golem', 'animal', 'chopping_block', 'item_frame', 'bottles', 'minecart')
+HAND_KEYS = ('all', 'stand', 'body', 'head', 'handle', 'map', 'frame', 'a', 'b', 'c', 'neck', 'wheel', 'chest')
 
 
 def viewer_looks():

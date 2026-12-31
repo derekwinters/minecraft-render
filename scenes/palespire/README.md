@@ -39,6 +39,11 @@ On `main` the style holds these modules:
   `workshops/README.md`.
 - **Workshop street**: the three side by side along a path, a castle tower at
   one end for scale.
+- **Mining quarry** (`quarry/`): a small stepped stone pit with a timber
+  crane tower standing on its floor, shoring on its sheer walls, loose stone
+  piles, and a small 7 x 7 quarry house on the rim (a workshop hall written in
+  Mason, `quarry/quarry_house.mason.yaml`, with a stonecutter for a mason),
+  stamped into the scene `quarry/quarry.py`. See `quarry/README.md`.
 
 Mason buildings take their blocks from the style's theme,
 `palespire.theme` (`theme: palespire`): stone walls on a stone brick foot,
@@ -52,6 +57,7 @@ python -m blockrender.mason build scenes/palespire/castle/
 python -m blockrender.mason build scenes/palespire/tower_hall/tower_hall.mason.yaml
 python -m blockrender.mason build scenes/palespire/workshops/
 python -m blockrender scenes/palespire/workshops/workshop_street.py
+python -m blockrender scenes/palespire/quarry/quarry.py
 ```
 
 ## What makes it Palespire

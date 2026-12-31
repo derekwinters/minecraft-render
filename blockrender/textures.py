@@ -2161,6 +2161,65 @@ def ladder():
     return done(t)
 
 
+def rail():
+    """Rail: two iron rails running along the texture's height on spruce-dark
+    sleepers across it; transparent between the sleepers."""
+    rng = rng_for('rail')
+    t = np.zeros((N, N, 4), np.float32)
+    for r in (1, 5, 9, 13):                          # sleepers across
+        t[r:r + 2, 1:15, :3] = (104, 78, 48); t[r:r + 2, 1:15, 3] = 255
+        t[r + 1, 1:15, :3] = (78, 56, 34)
+    for c in (2, 12):                                # the two rails along
+        t[:, c:c + 2, :3] = (150, 150, 158); t[:, c:c + 2, 3] = 255
+        t[:, c, :3] = (186, 186, 194)
+    noise(t, rng, 5)
+    return done(t)
+
+
+def _ore(name, spot, dark):
+    """Stone with clusters of mineral in it (iron, coal): each cluster a few
+    pixels of `spot` with a `dark` rim on their lower right."""
+    rng = rng_for(name)
+    t = stone().astype(np.float32)
+    for cy, cx in ((3, 3), (4, 11), (9, 6), (12, 12), (12, 2)):
+        for dy, dx in ((0, 0), (0, 1), (1, 0), (1, 1), (-1, 1), (1, 2)):
+            if rng.random() < 0.85:
+                y, x = (cy + dy) % N, (cx + dx) % N
+                t[y, x, :3] = spot
+                yy, xx = (y + 1) % N, (x + 1) % N
+                if tuple(t[yy, xx, :3]) != tuple(spot):
+                    t[yy, xx, :3] = dark
+    noise(t, rng, 4)
+    return done(t)
+
+
+def iron_ore():
+    return _ore('iron_ore', (216, 175, 147), (150, 110, 86))
+
+
+def coal_ore():
+    return _ore('coal_ore', (46, 46, 48), (28, 28, 30))
+
+
+def minecart_body():
+    """A minecart's iron tub: grey plates with darker riveted seams."""
+    rng = rng_for('minecart_body')
+    t = solid((122, 124, 130))
+    t[0, :, :3] = (88, 90, 96); t[-1, :, :3] = (70, 72, 78)
+    t[:, 0, :3] = (88, 90, 96); t[:, -1, :3] = (70, 72, 78)
+    for r in (2, 13):
+        for c in (2, 7, 13):
+            t[r, c, :3] = (176, 178, 184)
+    noise(t, rng, 5)
+    return done(t)
+
+
+def minecart_wheel():
+    t = solid((44, 44, 50))
+    t[6:10, 6:10, :3] = (96, 96, 104)
+    return done(t)
+
+
 def _chest_wood(name):
     rng = rng_for(name)
     t = solid((160, 110, 48))
