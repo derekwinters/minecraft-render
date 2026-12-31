@@ -1,0 +1,433 @@
+# The Frosthaven mining outpost's pictures and 3D files
+# (python -m blockrender.mason build scenes/frosthaven/mining_outpost/mining_outpost.mason.yaml).
+# Every place below is in the site's frame: x and z the hall's plus 9 and 9, y from the footing course.
+# Scales, yaws and label sizes: view only (ESTIMATE).
+name = "frosthaven_mining_outpost"
+title = "Frosthaven mining outpost"
+views = ["iso_front", "iso_rear", "front", "cutaway", "cutaway_shaft", "section", "plan"]
+exports = ["litematic", "nbt", "html"]
+
+[placement]
+offset = [-9, 65, -9]
+folder = "frosthaven_mining_outpost_3d"
+note = """
+The Frosthaven mining outpost: a 21 x 9 timber hall, its left 12 an open cart shed, its right 7 bays
+the head house over a 2 x 2 mine shaft 13 rows deep to a short gallery. Sizes are proposals
+(ESTIMATE). No site is chosen: the yard's grass row lies at Y 64, the open gable at X 0 and the front
+wall at Z 0. The front faces north. The files carry the block of soil and rock round the shaft and
+gallery (Y 51 to 63) so the shaft pastes whole. The minecarts (their rails are in the files) and the
+item frames (tools) are not exported: place them by hand."""
+
+[cuts.iso_front]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 50
+scale = 30
+away = {y = ["", -2]}
+title = "from the front-left"
+note = "21 x 9 hall: cart shed 12 long, head house 7 x 7 inside, ridge row 8 (9 over the end bays); shaft 13 rows deep (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.iso_rear]
+labels = false
+as_written = true
+camera = "iso back-right"
+yaw = 35
+scale = 30
+away = {y = ["", -2]}
+title = "from the back-right"
+note = "21 x 9 hall: cart shed 12 long, head house 7 x 7 inside, ridge row 8 (9 over the end bays); shaft 13 rows deep (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.front]
+labels = false
+as_written = true
+camera = "ortho front"
+scale = 34
+away = {y = ["", -2]}
+title = "front elevation"
+note = "21 x 9 hall: cart shed 12 long, head house 7 x 7 inside, ridge row 8 (9 over the end bays); shaft 13 rows deep (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[cuts.cutaway]
+labels = false
+as_written = true
+camera = "iso front-left"
+yaw = 35
+pitch = 40
+scale = 30
+away = [{x = [6, 32], z = [7, 19], y = [4, ""]}, {x = [22, 28], z = [9, 9], y = [1, 3]}, {y = ["", -2]}]
+without = [{blocks = ["spruce stairs", "dark oak stairs", "dark oak trapdoor"], y = [2, 3], z = ["", 8]}]
+title = "cutaway: roof and the house's front wall taken off"
+note = "21 x 9 hall: cart shed 12 long, head house 7 x 7 inside, ridge row 8 (9 over the end bays); shaft 13 rows deep (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.cutaway_shaft]
+labels = false
+as_written = true
+camera = "iso front-right"
+yaw = 35
+pitch = 35
+scale = 30
+away = [{x = [6, 32], z = [7, 19], y = [4, ""]}, {x = [21, ""], z = ["", 12]}, {x = ["", 20], y = ["", -2]}, {z = [22, ""], y = ["", -2]}]
+without = [{blocks = ["spruce stairs", "dark oak stairs", "dark oak trapdoor"], y = [2, 3], z = ["", 8]}]
+title = "the shaft cut open: roof off, the front of the house and the ground in front of the shaft taken away"
+note = "21 x 9 hall: cart shed 12 long, head house 7 x 7 inside, ridge row 8 (9 over the end bays); shaft 13 rows deep (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24, ao = 0.3}
+
+[cuts.section]
+labels = false
+as_written = true
+camera = "ortho front"
+scale = 30
+clip = {z = [13, ""]}
+title = "section through the shaft and gallery, looking at the ladder on the shaft's back wall"
+note = "21 x 9 hall: cart shed 12 long, head house 7 x 7 inside, ridge row 8 (9 over the end bays); shaft 13 rows deep (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+[cuts.plan]
+labels = false
+as_written = true
+camera = "ortho top"
+clip = {y = ["", 1]}
+title = "plan cut at row 2 (front at the bottom)"
+note = "21 x 9 hall: cart shed 12 long, head house 7 x 7 inside, ridge row 8 (9 over the end bays); shaft 13 rows deep (rows counted from the footing course, y 0). All sizes ESTIMATE (design concept)."
+style = {label_size = 24}
+
+# ------------------------------------------------------------------ labels
+[[labels]]
+text = "Open gable: rails out of the cart shed to a log buffer"
+at = [8.5, 1.5, 13.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Spoil heap of gravel and ore below the buffer"
+at = [6.5, 1.5, 13.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Collar beam whose ends stand out of the roof"
+at = [9.5, 5.5, 8]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Dragon-head finials on crossed bargeboards"
+at = [8.5, 12.5, 11.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "King post over the ridge, ridge beam end below"
+at = [8.5, 11.5, 13.5]
+side = "left"
+views = ["iso_front"]
+
+[[labels]]
+text = "Open-sided cart shed on thick dark oak posts"
+at = [9.5, 1.5, 8.9]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Long low roof: spruce shingles banded in dark oak"
+at = [20.5, 7, 11.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Head house: daub panels between stripped-log posts"
+at = [27.5, 2.5, 9]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Raised plank porch: a step and a fence rail"
+at = [27.5, 1, 6.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Lantern pole by the path"
+at = [28.5, 4.5, 3.5]
+side = "right"
+views = ["iso_front"]
+
+[[labels]]
+text = "Stone back gable: cobble, stone bricks over the collar beam"
+at = [30, 3.5, 14.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "King post over the ridge"
+at = [30.5, 12, 13.5]
+side = "left"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Pit props stacked behind the house"
+at = [24.5, 1.5, 20]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Back of the cart shed open between posts"
+at = [14.5, 1.5, 18]
+side = "right"
+views = ["iso_rear"]
+
+[[labels]]
+text = "Ridge beam end"
+at = [7.5, 8.5, 13.5]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Collar beam ends standing out of the roof"
+at = [8.5, 5.5, 8]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Cart shed: openings between posts under a log plate"
+at = [14.5, 1.5, 9]
+side = "left"
+views = ["front"]
+
+[[labels]]
+text = "Head house door"
+at = [23.5, 1.5, 9]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Porch step and fence rail"
+at = [25.5, 0.5, 5]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Lantern pole"
+at = [28.5, 4.5, 3.5]
+side = "right"
+views = ["front"]
+
+[[labels]]
+text = "Rails from the shaft head through the cross wall"
+at = [19.5, 1.1, 13.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Chest minecart"
+at = [17.5, 1.6, 13.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Minecart of iron ore"
+at = [12.5, 1.6, 13.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Barrels and chests: ore and supply stores"
+at = [11.5, 1.5, 16.5]
+side = "left"
+views = ["cutaway"]
+
+[[labels]]
+text = "Windlass beam on two posts over the shaft"
+at = [27, 3.5, 13.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Shaft opening ringed by a fence rail"
+at = [26.5, 1, 12]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Tool rack: pickaxes and a shovel; grindstone"
+at = [23.5, 2.5, 16.9]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Crate store: barrels and a chest"
+at = [28.5, 2, 16]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Bench along the front wall"
+at = [27.5, 1.5, 10.5]
+side = "right"
+views = ["cutaway"]
+
+[[labels]]
+text = "Ladder down the shaft's back wall"
+at = [26.5, -6, 14.9]
+side = "right"
+views = ["cutaway_shaft"]
+
+[[labels]]
+text = "Timber cribbing through the soil"
+at = [27.5, -3, 15]
+side = "right"
+views = ["cutaway_shaft"]
+
+[[labels]]
+text = "Lantern let down on a chain from the windlass"
+at = [27.5, -2.5, 13.5]
+side = "right"
+views = ["cutaway_shaft"]
+
+[[labels]]
+text = "Wall torch halfway down"
+at = [27.6, -7.5, 13.5]
+side = "right"
+views = ["cutaway_shaft"]
+
+[[labels]]
+text = "Gallery: timber sets, rails, an ore cart"
+at = [24.5, -11, 13.5]
+side = "left"
+views = ["cutaway_shaft"]
+
+[[labels]]
+text = "Soil over rock"
+at = [30.5, -3, 13]
+side = "right"
+views = ["cutaway_shaft"]
+
+[[labels]]
+text = "Cart at the shaft head"
+at = [24.5, 1.6, 13.5]
+side = "left"
+views = ["cutaway_shaft"]
+
+[[labels]]
+text = "Ladder down the shaft's back wall, 13 rows"
+at = [26.5, -6, 14.9]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Timber cribbing through the soil"
+at = [25.5, -3, 13]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Lantern on a chain from the windlass beam"
+at = [27.5, -2.5, 13.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Wall torch"
+at = [27.6, -7.5, 13.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Stone back gable"
+at = [29.5, 6.5, 13]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Cart at the shaft head, fence rail round the opening"
+at = [24.5, 1.5, 13.5]
+side = "right"
+views = ["section"]
+
+[[labels]]
+text = "Gallery 3 high: timber sets, rails, an ore cart"
+at = [20.5, -11, 14]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Coal and iron ore in the face"
+at = [15.5, -10.5, 13]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Raised gravel loading platform (row 0)"
+at = [13.5, 0.5, 13]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Soil (rows -4 to -2) over rock"
+at = [9.5, -3, 13]
+side = "left"
+views = ["section"]
+
+[[labels]]
+text = "Shaft 2 x 2, fence rail on three sides"
+at = [26.5, 1, 13.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Rails, three minecarts"
+at = [14.5, 1, 13.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Log buffer over the spoil heap"
+at = [8.5, 1, 13.5]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Stores along the back of the shed"
+at = [11, 1, 16]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Porch deck and step"
+at = [27, 1, 6.5]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Tool rack and grindstone"
+at = [22.5, 1, 16]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Crate store"
+at = [28.5, 1, 16]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Bench"
+at = [27.5, 1, 10]
+side = "right"
+views = ["plan"]
+
+[[labels]]
+text = "Door"
+at = [23.5, 1, 9]
+side = "left"
+views = ["plan"]
+
+[[labels]]
+text = "Pit props"
+at = [25, 1, 19]
+side = "right"
+views = ["plan"]

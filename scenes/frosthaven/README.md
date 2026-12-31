@@ -54,10 +54,12 @@ the same buildings in them.
 
 Places count from the hall's front-left corner (the file's `at:`), y 0 the
 footing course. What no word says (the furniture, the yard's paths and
-gardens, the smithy's forge and lean-to, the porch's posts) is in each file's
+gardens, the smithy's forge and lean-to, the outpost's shaft, gallery and cart
+shed, the porch's posts) is in each file's
 `blocks:` lines, grouped under comments. Each file builds block for block the
 design the Python builders made before the switch
-(tests/test_mason_frosthaven.py).
+(tests/test_mason_frosthaven.py); the mining outpost came later and was
+written in Mason from the start.
 
 ## Modules and renders
 
@@ -68,6 +70,9 @@ design the Python builders made before the switch
   (`dwelling_porch.mason.yaml`, `dwelling_annex.mason.yaml`).
 - **Smithy** (`smithy/smithy.mason.yaml`): an open-gabled forge shed with a
   lean-to store.
+- **Mining outpost** (`mining_outpost/mining_outpost.mason.yaml`): a timber
+  head house over a laddered mine shaft, its long roof carried on as an
+  open-sided cart shed with rails, minecarts and stores.
 - **Palisade, gate and watchtower** (`palisade/palisade.mason.yaml`): one
   straight run; `palisade_ring.mason.yaml` is the village's ring (no
   pictures of its own).

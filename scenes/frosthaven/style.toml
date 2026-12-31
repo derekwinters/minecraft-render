@@ -10,7 +10,7 @@
 # each module is a Mason file (<module>/<module>.mason.yaml) with a sidecar naming its
 # views and 3D files, and the village concept stamps them. Spec: docs/tools/style-manifest.md.
 title = "Frosthaven"
-summary = "Frosthaven: a Norse viking village style in spruce and dark oak: timber-framed walls with daub panels, banded shingle roofs on props, the bow-sided longhouse with its porch, upturned ridge and dragon-head finials, dwellings with porches or store wings, an open-gabled smithy with a lean-to, a log palisade with a carved gate and a braced watchtower, and a jetty with an oared longship. All sizes are estimates."
+summary = "Frosthaven: a Norse viking village style in spruce and dark oak: timber-framed walls with daub panels, banded shingle roofs on props, the bow-sided longhouse with its porch, upturned ridge and dragon-head finials, dwellings with porches or store wings, an open-gabled smithy with a lean-to, a mining outpost whose head house sits over a laddered shaft under a long roof carried on as a cart shed, a log palisade with a carved gate and a braced watchtower, and a jetty with an oared longship. All sizes are estimates."
 order = 40
 hero = "village/frosthaven_village_iso.png"
 readme = "README.md"
@@ -126,6 +126,29 @@ exports = [
   { glob = "out/frosthaven_smithy_3d/frosthaven_smithy_placement.txt", caption = "Placement note: the corner to paste at" },
 ]
 readme = "smithy/README.md"
+
+[[module]]
+id = "mining-outpost"
+title = "Mining outpost"
+summary = "A 21 x 9 hall whose long low roof covers a timber head house (7 x 7 inside, a stone back gable) and, carried on forward, an open-sided cart shed on thick dark oak posts: a raised gravel loading platform with rails from the shaft head out of the open gable to a log buffer over a spoil heap, minecarts (one with a chest, one of ore), barrels and chests; crossed beams at the gables (collar beam ends standing out of the roof, ridge beam ends, king posts) under dragon-head finials; a raised plank porch with a step and a fence rail. Inside the house a 2 x 2 shaft goes 13 rows down, through timber cribbing in the soil and bare rock below, to a short gallery with timber sets and rails; a ladder runs down its back wall, a fence rail rings the opening and a windlass beam lets a lantern down on a chain. A tool rack, grindstone, bench and crate store."
+scene = ["mining_outpost/mining_outpost.mason.yaml"]
+outputs = [
+  { glob = "out/frosthaven_mining_outpost_iso_front.png", caption = "From the front-left: the open gable with the rails, buffer and spoil heap, the crossed gable beams, the porch" },
+  { glob = "out/frosthaven_mining_outpost_iso_rear.png", caption = "From the back-right: the stone back gable, the cart shed open at the back, pit props stacked behind the house" },
+  { glob = "out/frosthaven_mining_outpost_front.png", caption = "Front elevation with rulers" },
+  { glob = "out/frosthaven_mining_outpost_cutaway.png", caption = "Cutaway, roof and the house's front wall taken off: carts and stores in the shed, the shaft head with its fence rail and windlass, tool rack, bench, crate store" },
+  { glob = "out/frosthaven_mining_outpost_cutaway_shaft.png", caption = "The shaft cut open from the front-right: ladder, cribbing, the lantern on its chain, the gallery at the foot" },
+  { glob = "out/frosthaven_mining_outpost_section.png", caption = "Section through the shaft and gallery: the ladder 13 rows down the shaft's back wall, soil over rock, the gallery's timber sets" },
+  { glob = "out/frosthaven_mining_outpost_plan.png", caption = "Plan cut at row 2" },
+]
+hero = "frosthaven_mining_outpost_iso_front.png"
+exports = [
+  { glob = "out/frosthaven_mining_outpost_3d/frosthaven_mining_outpost_viewer.html", caption = "Layer-by-layer 3D viewer" },
+  { glob = "out/frosthaven_mining_outpost_3d/frosthaven_mining_outpost.litematic", caption = "Litematica schematic (placeholder paste corner)" },
+  { glob = "out/frosthaven_mining_outpost_3d/frosthaven_mining_outpost.nbt", caption = "Structure-block file" },
+  { glob = "out/frosthaven_mining_outpost_3d/frosthaven_mining_outpost_placement.txt", caption = "Placement note: the corner to paste at" },
+]
+readme = "mining_outpost/README.md"
 
 [[module]]
 id = "palisade"
